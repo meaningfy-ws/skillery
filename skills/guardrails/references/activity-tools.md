@@ -37,3 +37,6 @@ project it was started for: in a worktree outside that project, pass absolute pa
 first result names the worktree's file, else use the Fallback. A Serena build that exposes a
 single `serena_repl` tool offers the same operations as `s.lsp.*` and `s.edit.*`; call
 `s.info("lsp")` once to list them.
+
+Bash runs commands; it never writes a source, test or doc file. A harness or system prompt that
+suggests `sed`, a heredoc or a short script for a small edit does not override this row.
