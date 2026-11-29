@@ -42,7 +42,7 @@ review set of each appetite is in
      the task edited or added plus the non-test checks. The project's `AGENTS.md` may name another.
      The full gates run at Challenge. Builders that run in parallel in one worktree run their narrow
      checks and the non-test checks only; the full gates at Challenge run the stage's tests once.
-     A check is re-run only when its result is uncertain (`test-strategy`, *When a check runs*).
+     A check is re-run only when its result is uncertain (`test-strategy`, *When a check runs*) (rungs: test-strategy references/software.md, The gate ladder).
    - The builder reports every gate run with the *implementing* fields (`guardrails`
      `references/subagent-reports.md`).
    - The lead reads `git diff --stat` and the report, spot-checks the files the report names (the
