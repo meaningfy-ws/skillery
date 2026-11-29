@@ -89,7 +89,9 @@ contract, and a service's `entrypoints/api` consumes it, never redefines the dom
 
 **Diagrams beside the model.** Generate or keep Mermaid (and other) diagrams from or beside the model,
 so the human and formal views stay in step; architecture's C4 and UML diagrams consume the same
-concepts, but the model is the source of truth.
+concepts, but the model is the source of truth. Once the model is LinkML, the diagrams shown for
+inspection and in the docs are the ones generated from it, never hand-drawn or editor exports. A
+model change updates the architecture docs (model page, glossary, ADRs) in the same change.
 
 **The model is the glossary.** Every class is a term with a definition, and OpenSpec specs reference
 model classes as ubiquitous language. Read `references/terminology-management.md` when defining,

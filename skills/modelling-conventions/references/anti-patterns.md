@@ -36,6 +36,15 @@ every copy.
 
 **Fix:** the reusable-property principle — define once, reference everywhere.
 
+## A fact stated twice
+
+An association drawn again in reverse as a second association, or an attribute that repeats a slot
+the class already inherits (from a superclass or a toolkit). The two copies drift and the model is
+no longer consistent.
+
+**Fix:** state each fact once: one association, read in both directions; inherit the slot, do not
+re-declare it.
+
 ## Identity as an afterthought
 
 Elements with no stable identity, or identity encoded from mutable facts (a version number or file path
