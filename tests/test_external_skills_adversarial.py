@@ -204,6 +204,6 @@ def test_real_book_skills_are_lowercase_kebab_and_unique():
 def test_changing_a_bundle_entry_makes_the_setup_docs_stale():
     entries = _real()
     next(d for d in entries if "bundle" in d)["skills"].append("zzz-new")
-    for rel in ("docs/environment/dual-cli/setup-claude.md",):
+    for rel in ("docs/environment/setup-claude.md",):
         text = (REPO / rel).read_text(encoding="utf-8")
         assert skill_inventory.splice_dependencies(text, entries) != text, rel

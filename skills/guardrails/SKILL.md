@@ -155,7 +155,7 @@ already exists; this skill is the map.
   above from `assets/session-thresholds.json` and offers or warns, never decides. The `quiet-tools`
   mod of `meaningfy-core` is the signal for the tool-output bullet: it warns, never denies. The
   per-CLI commands (fresh session, compact, context size, rewind) are in
-  `docs/environment/dual-cli/context-commands.md`.
+  `docs/environment/context-commands.md`.
 
 ## Quick Start
 

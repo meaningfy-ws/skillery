@@ -3,7 +3,7 @@ kind: rule
 id: P-0007
 type: constraint
 strength: default
-status: active
+status: dropped
 scope:
   - repo:skillery
 when: changing skillery's skills, agents, mods or hooks
@@ -13,5 +13,7 @@ source: 2026-11-22 'abandon opencode evolution for now (Claude CLI mainly)'; 202
 added: 2026-11-22
 approved: 2026-11-22
 last_confirmed: 2026-11-22
+retired: 2026-11-29
+retired_reason: superseded by P-0008
 private: false
 ---

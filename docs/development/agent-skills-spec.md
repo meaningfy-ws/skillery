@@ -21,6 +21,3 @@ as written; this page does not restate it. How to write a skill in this reposito
 - **Strict YAML.** Quote a `description` that contains `: `.
 - **`## Boundary & Related Skills`** is a required body section, not a frontmatter key (see
   [`skill-template.md`](skill-template.md)).
-
-How each field maps onto opencode is in
-[`docs/environment/dual-cli/mapping.md`](../environment/dual-cli/mapping.md).

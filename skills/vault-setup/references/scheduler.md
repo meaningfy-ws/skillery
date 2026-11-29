@@ -49,13 +49,6 @@ Then, in `cmd`:
 schtasks /create /tn "vault-daily" /sc weekly /d MON,TUE,WED,THU,FRI /st 07:30 /tr "\"<owner folder>\vault-daily.cmd\""
 ```
 
-## opencode
-
-opencode has no slash invocation for skills; use
-`OPENCODE_CONFIG=opencode.scheduled.json opencode run "run the vault-daily skill"` in the same entry
-(on Windows, `set OPENCODE_CONFIG=opencode.scheduled.json` on the line before). The scheduled config
-denies `mv` and `rm` ([`permissions-opencode.md`](permissions-opencode.md)). **UNVERIFIED.**
-
 ## Check
 
 Run the command by hand once; today's note appears in `04 Daily/`, and the log shows no permission

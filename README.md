@@ -2,15 +2,15 @@
 
 The company-wide home for working with LLM agents **consistently**: reusable agent **skills**, thin
 **agents**, human **methodology & standards** docs, and the **binding templates** that wire them into
-any project. Runs identically on **Claude Code** and **opencode** from one set of sources — see
-[`docs/environment/dual-cli/`](docs/environment/dual-cli/README.md).
+any project. Runs on **Claude Code**; the other CLI's distribution is retired, see
+[`docs/environment/opencode-retired.md`](docs/environment/opencode-retired.md).
 
 ## What this is
 
 A curated, self-validating catalogue. **Skills** carry reusable knowledge; **agents** are thin
 execution wrappers; `docs/` is written for people (the development method, company practice, setup);
 `project-setup` ships the agentic-file templates. The root binding is **`AGENTS.md`-canonical**:
-`AGENTS.md` is the CLI-agnostic operating manual (read natively by opencode) and `CLAUDE.md` is a
+`AGENTS.md` is the CLI-agnostic operating manual and `CLAUDE.md` is a
 thin pointer that adds only Claude-specific guidance (no symlink between them). It also carries the
 **spine** — *the durable, traceable spec backbone*
 (an [OpenSpec](https://github.com/Fission-AI/OpenSpec) instance + a forked `meaningfy` schema under
@@ -61,8 +61,7 @@ the agents: [the roster](docs/development/catalogue-architecture.md#agent-roster
 bundle* such as `vault-assistant` is a different thing: a bundle for one personal routine.
 
 > **Moved:** `proposal-writing` and `estimation` left `meaningfy-consulting` for the new
-> **`meaningfy-sales`** bundle. Install it with `/plugin install meaningfy-sales@meaningfy-skillery`
-> (Claude Code) or `skillery-opencode install meaningfy-sales` (opencode).
+> **`meaningfy-sales`** bundle. Install it with `/plugin install meaningfy-sales@meaningfy-skillery`.
 
 > **The spine is a *capability*, not a bundle.** `meaningfy-building` carries the skills that drive
 > it; the durable spine **assets** (`openspec/` + the forked schema + `docs/development/` docs) are *projected*
@@ -71,11 +70,10 @@ bundle* such as `vault-assistant` is a different thing: a bundle for one persona
 
 ## Installation
 
-Runs on **Claude Code** and **opencode**, from the same sources, with gate-verified parity — pick
-either, you don't need both.
+Runs on **Claude Code**.
 
-**Start here:** [`docs/environment/setup.md`](docs/environment/setup.md). It's the canonical,
-CLI-agnostic entry point — what to install and why — and links you into your CLI's literal,
+**Start here:** [`docs/environment/setup.md`](docs/environment/setup.md). It's the canonical
+entry point — what to install and why — and links you into the literal,
 copy-paste step-by-step (bundles, mandatory deps, root binding, spine commands, an MCP server if you
 want one, and a verify step) from there. You shouldn't need to go looking for any other doc to get
 installed.
@@ -85,13 +83,8 @@ only at a release ([the convention](docs/development/releasing.md)). `develop` i
 and is not installable.
 
 ```bash
-# Claude Code
 /plugin marketplace add meaningfy-ws/skillery#releases
 /plugin install meaningfy-core@meaningfy-skillery        # then the bundles for your role
-
-# opencode
-npm exec --yes --package='git+https://github.com/meaningfy-ws/skillery.git#releases' \
-  -- skillery-opencode install meaningfy-core --global
 ```
 
 Pin one exact release with `#vX.Y.Z` instead of `#releases` (from the release after 3.3.0).
@@ -167,15 +160,13 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases` (from the release af
 
 Skillery is additive — it rarely *conflicts*, but it can **overlap** with plugins you already have.
 
-**Check what you have:** on **Claude Code**, open the `/plugin` menu (or inspect `enabledPlugins` in
-`~/.claude/settings.json`); on **opencode**, list installed plugins via its plugin manager (or inspect
-`opencode.json`). The overlaps below are **Claude-plugin** overlaps (`feature-dev`, `code-review` are
-`@claude-plugins-official`); on opencode they simply don't apply — the catalogue's skills are loaded
-natively instead.
+**Check what you have:** open the `/plugin` menu (or inspect `enabledPlugins` in
+`~/.claude/settings.json`). The overlaps below are **Claude-plugin** overlaps (`feature-dev`,
+`code-review` are `@claude-plugins-official`).
 
 | Situation | What it is | What to do |
 |---|---|---|
-| Upgrading from ≤ 2.11 | 3.0.0 changed the install layout (agents only in `meaningfy-building`; per-bundle plugin roots; opencode installs agents) | **Follow the action list** in the [CHANGELOG migration note](CHANGELOG.md#300---2026-10-26). |
+| Upgrading from ≤ 2.11 | 3.0.0 changed the install layout (agents only in `meaningfy-building`; per-bundle plugin roots) | **Follow the action list** in the [CHANGELOG migration note](CHANGELOG.md#300---2026-10-26). |
 | `feature-dev@claude-plugins-official` | official agents (code-architect/explorer/reviewer) overlapping `epic-planner`/`implementer`/`code-reviewer` | **Redundant, not breaking.** Optionally disable `feature-dev` to avoid two voices on the same task. |
 | `code-review@claude-plugins-official` | a read-only review *runner* | **Keep** — complementary: it *runs*, `meaningfy-code-review` is the *checklist*. |
 | `commit-commands@claude-plugins-official` | commit/push/PR mechanics | **Keep** — `meaningfy-git-workflow` delegates to it. |
@@ -187,12 +178,11 @@ Three doors, by what you came to do.
 
 ### Install
 
-Set up the catalogue on your machine, for Claude Code or opencode.
+Set up the catalogue on your machine, for Claude Code.
 
 | Where | What | Read it when… |
 |---|---|---|
-| [`docs/environment/`](docs/environment/setup.md) | machine/tooling setup: external deps, the dual-CLI reference annex, the `openspec/` setup guide | you're installing or extending the catalogue |
-| [`docs/environment/dual-cli/`](docs/environment/dual-cli/README.md) | per-CLI setup, the source→CLI mapping and the external-dependency compatibility matrix | you're installing on one CLI or checking what works on both |
+| [`docs/environment/`](docs/environment/setup.md) | machine/tooling setup: Claude Code setup, external dependencies, MCP servers, the `openspec/` setup guide | you're installing or extending the catalogue |
 
 ### Use
 
@@ -231,10 +221,9 @@ skillery/
 ├── docs/          # development/ (the method's one home) · practice/ (company practice) · environment/ · use cases, catalogue map, future features
 ├── use-cases/     # one White use case per file: what the catalogue serves (the golden thread's root)
 ├── openspec/      # live OpenSpec instance + forked `meaningfy` schema (skillery runs the spine on itself)
-├── tools/ + tests/# the validator (make validate), the bundle renderer (make bundles), the opencode installer
+├── tools/ + tests/# the validator (make validate), the bundle renderer (make bundles)
 ├── bundles.yaml   # the one bundle definition: each skill and agent in exactly one bundle
 ├── bundles/       # GENERATED per-bundle plugin roots (committed copies; never hand-edit, run make bundles)
-├── tools/opencode-catalogue.json  # RENDERED opencode catalogue (membership + agent frontmatter); make bundles — never hand-edit
 └── .claude-plugin/# RENDERED marketplace (7 role bundles + 1 workflow bundle); make bundles — never hand-edit
 ```
 

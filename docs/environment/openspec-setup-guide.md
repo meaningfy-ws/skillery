@@ -67,11 +67,10 @@ dying at implementation) towards the durable `openspec/` store — see
 
 ## 4. `AGENTS.md` canonical — `CLAUDE.md` is a thin pointer
 
-`AGENTS.md` at the root is the one, CLI-agnostic agent-instructions file (opencode reads it
-natively). `CLAUDE.md` is a short regular file that says "read `AGENTS.md`", imports it with a line
+`AGENTS.md` at the root is the one, CLI-agnostic agent-instructions file. `CLAUDE.md` is a short regular file that says "read `AGENTS.md`", imports it with a line
 `@AGENTS.md`, and adds only Claude Code-specific guidance. Both are regular files — **never a
 symlink** between them, in either direction, and no copy-sync hook. One source, two entry points.
-The rule is the `dual-cli-distribution` spec's requirement "AGENTS.md canonical, CLAUDE.md pointer,
+The rule is the `distribution` spec's requirement "AGENTS.md canonical, CLAUDE.md pointer,
 no symlink".
 
 ---

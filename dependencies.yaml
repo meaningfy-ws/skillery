@@ -1,6 +1,6 @@
 # External dependency register (rebundle-by-activity D-7): one entry per dependency the catalogue
 # references but does not ship. `make skill-inventory` renders the tables in
-# docs/environment/dual-cli/compatibility.md and mcp-setup.md; `make validate` checks the fields.
+# docs/environment/external-dependencies.md and mcp-setup.md; `make validate` checks the fields.
 - name: superpowers
   kind: plugin
   summary: brainstorming, test-driven-development, systematic-debugging, verification-before-completion,
@@ -177,7 +177,7 @@
   pin: '>=5.8 (tested 5.8.2)'
   provenance: not reviewed
   used_by: formal-reasoning (`scripts/run_rules.py`, `scripts/check_env.py`)
-  claude_install: pip, as [`setup.md`](../setup.md#reasoning-engines-for-formal-reasoning-optional) says
+  claude_install: pip, as [`setup.md`](setup.md#reasoning-engines-for-formal-reasoning-optional) says
 - name: SWI-Prolog
   kind: cli-tool
   summary: 'the Prolog engine (`swipl`, with tabling) run by formal-reasoning for closure and competency questions; BSD-2-Clause, [swi-prolog.org](https://www.swi-prolog.org); its scripts need Python >= 3.11'
@@ -185,7 +185,7 @@
   pin: 'unpinned: the OS package (tested 10.0.2)'
   provenance: not reviewed
   used_by: formal-reasoning (`scripts/run_rules.py`, `scripts/check_env.py`)
-  claude_install: a system package per OS, as [`setup.md`](../setup.md#reasoning-engines-for-formal-reasoning-optional) says
+  claude_install: a system package per OS, as [`setup.md`](setup.md#reasoning-engines-for-formal-reasoning-optional) says
 - name: Langfuse
   kind: service
   summary: session traces, read by `rule-steward` for rule usage

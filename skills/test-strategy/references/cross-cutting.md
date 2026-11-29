@@ -21,9 +21,8 @@ Checks that apply to every family: how agents report and check each other, the h
 | VER | CHK-126 Lint group, links and cross-references | repository lint | `tools/repo_lint` | `make validate`; CI | the verifier | exists |
 | VER | CHK-127 Lint group, bundles and agents | repository lint | `tools/repo_lint` | `make validate`; CI | the verifier | exists |
 | VER | CHK-128 Lint group, use cases and dependencies | repository lint | `tools/repo_lint` | `make validate`; CI | the verifier | exists |
-| VER | CHK-129 Lint group, dual-CLI parity and hooks | repository lint | `tools/repo_lint` | `make validate`; CI | the verifier | exists |
+| VER | CHK-129 Lint group, agents and hooks | repository lint | `tools/repo_lint` | `make validate`; CI | the verifier | exists |
 | VER | CHK-131 `make validate` pytest suites | repository tests | pytest | `make validate`; CI | the verifier | exists |
-| VER | CHK-132 opencode installer node tests | repository tests | node test runner | CI job `opencode-installer` | the verifier | exists |
 | VER | CHK-133 `validate-spine` job | `spec-stewardship` | `make validate-spine` | CI; on demand | the verifier | exists |
 | VER | CHK-134 Definition of Done checklist | `docs/development/README.md` | the section 9 checklist | before a PR | the verifier | exists |
 | VER | CHK-135 `make skill-inventory` freshness | repository tests | `tests/test_skill_inventory.py` | `make validate` | the verifier | exists |

@@ -5,7 +5,7 @@ how far its tasks have got, which step of the Meaningfy workflow you are in, and
 subagents are running. When a step of the workflow is skipped, it says so and offers the command
 that puts it right. It draws in two places: one
 line in the status bar, and a band just above the prompt. It works in the terminal (CLI) and in the
-desktop app. It does not exist for opencode.
+desktop app.
 
 ## Install
 

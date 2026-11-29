@@ -43,9 +43,6 @@ it into the vault; **do not**: skills never live in a vault.
 
 - **Claude Code:** `/plugin marketplace add kepano/obsidian-skills`, then
   `/plugin install obsidian@obsidian-skills`.
-- **opencode:** clone the repository somewhere outside the vault, then copy each of its
-  `skills/<name>/` folders into the user's global skills folder (`~/.config/opencode/skills/<name>/`),
-  so each `SKILL.md` sits one level down as opencode expects. **UNVERIFIED** on the pinned opencode.
 
 ## 6. Ignore Obsidian's per-machine files in sync
 

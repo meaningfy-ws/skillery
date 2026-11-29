@@ -13,8 +13,7 @@ skillery has two mods. `navigator` is the modules mod; people install it through
 `meaningfy-navigator` bundle, and the user guide is
 [`docs/environment/navigator.md`](../environment/navigator.md). `no-poll-loops` is the plain one:
 a `PreToolUse` hook on `Bash` that runs `no-poll-loops.mjs` and denies a sleep loop (exit 2 with a
-message); `meaningfy-core` carries it, and `tools/opencode-plugin.mjs` calls the same `check` on
-opencode. This page is for whoever changes them; the sections below describe the modules form, and
+message); `meaningfy-core` carries it. This page is for whoever changes them; the sections below describe the modules form, and
 [`no-poll-loops`](#no-poll-loops) has its own section. The design it follows is the PLAN of the `navigator` change
 (`openspec/changes/navigator/design.md`); this page points to it and does not restate it.
 
@@ -85,9 +84,7 @@ The mod reads its data only under `${plugin root}/data/`, which is the same path
 after install. That is the modules mod's seam. A plain mod has a second one: it may read
 `${plugin root}/skills/<owner>/` when the owner skill is in the same bundle (`rules-first` reads
 `skills/rulebook/assets/` and `scripts/`, and `meaningfy-core` carries `rulebook`). It reads no skill of
-another bundle, which may not be installed. Nothing checks this yet; a reviewer does. A bundle that holds only mods is left out of the opencode catalogue: mods are
-Claude Code only, a recorded gap in
-[`docs/environment/dual-cli/compatibility.md`](../environment/dual-cli/compatibility.md).
+another bundle, which may not be installed. Nothing checks this yet; a reviewer does.
 
 ## Workflow files
 
@@ -185,8 +182,7 @@ command word inside a `while`, `until` or `for` loop body, and `watch` whose own
 interval (`-n`, `--interval`). A single `sleep N`, `gh pr checks --watch`, `grep watch -n` and
 `wait` run. The hook exits 2 with the message on stderr (the text is in the lean-delivery D-5);
 any error, a malformed input and a missing `node` let the command run. Input over 64 KB is not
-checked. The opencode plugin imports `check` and throws the same message from `tool.execute.before`
-for `bash`; a failed import disables only that check. Its id in `hooks.yaml` is the folder name, and
+checked. Its id in `hooks.yaml` is the folder name, and
 `mod_bindings_match` requires the pair both ways.
 
 ## no-shell-edits
@@ -199,8 +195,7 @@ not under `/tmp`, `/dev` or `$TMPDIR`, and `git checkout`/`git restore` of a pat
 with a file extension; `git restore --staged` and branch checkouts run). Quoted text and heredoc
 bodies fed to other commands (a commit message, a PR body) are not read. It exits 2 with the
 message; errors fail open. The failure case is a builder that edited a worktree with
-`python3 - <<E … open(p,'w')` under the sandbox bypass; the commands are in its test. The opencode
-plugin calls the same `check`.
+`python3 - <<E … open(p,'w')` under the sandbox bypass; the commands are in its test.
 
 ## lawyer-refusals
 
@@ -217,8 +212,7 @@ The exit is 2 with a message that tells him to ask the owner to confirm that one
 the owner for the Odoo values; errors fail open. The contract workflow names no command, so the
 match is by name, not by the repository's own file: a command named otherwise is not caught (the
 `Refuses` prose still holds). His `Agent` tool is scoped to `Explore` and `checker`, so no subagent
-reaches what the hook denies. opencode has neither the scope nor the hook; both gaps are in
-[`compatibility.md`](../environment/dual-cli/compatibility.md).
+reaches what the hook denies.
 
 ## quiet-tools
 
@@ -231,9 +225,7 @@ unwarned. The warning names the quiet form: the Read tool with a range, the Grep
 `-q -rfE`. The hook prints `{"hookSpecificOutput": {"hookEventName": "PreToolUse",
 "additionalContext": "<text>"}}` on stdout and exits 0, because stderr at exit 0 does not reach the
 model; with no warning, a malformed input or an error it prints nothing and exits 0. The forms
-come from skillery-performance-improvement D-10. The mod has no opencode plugin: opencode has no
-way to add context to a tool call, so the gap is recorded rather than denied.
-
+come from skillery-performance-improvement D-10.
 ## Checks
 
 - `make mods` (part of `make validate`) runs the `lib/` unit tests and each mod's `*.test.mjs` with

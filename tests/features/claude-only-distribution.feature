@@ -1,4 +1,5 @@
-# Parent: openspec/changes/retire-opencode-distribution (proposal P1, P3; design D-3, D-6).
+# Parent: openspec/specs/distribution/spec.md, from the Claude-only EPIC of 2026-11-29
+# (proposal P1, P3; design D-3, D-6).
 # Manual acceptance checks run by the lead at the stage checks (tasks 1.7 and 2.6).
 Feature: The Claude distribution survives the retirement unchanged
 

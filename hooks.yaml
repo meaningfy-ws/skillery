@@ -51,30 +51,24 @@ hooks:
     provenance: { skill: spec-stewardship }
     bindings: [{ mechanism: git, phase: quality, trigger: post-merge }]
 
-  # ---- dual-CLI distribution (this change) ----
+  # ---- distribution (this change) ----
   - id: regenerate-no-drift
-    intent: Regenerate both CLI trees + fail if dirty (no drift committed)
-    provenance: { skill: dual-cli-distribution }
+    intent: Regenerate the bundles tree + fail if dirty (no drift committed)
+    provenance: { skill: distribution }
     bindings:
       - { mechanism: git, phase: quality, trigger: pre-commit }
       - { mechanism: agent, phase: quality, trigger: PostToolUse(Edit on skills/agents/marketplace/MCP/VERSION) }
   - id: version-single-source
-    intent: VERSION single-source consistency (marketplace/opencode == VERSION)
-    provenance: { skill: dual-cli-distribution }
+    intent: VERSION single-source consistency (marketplace/plugin.json == VERSION)
+    provenance: { skill: distribution }
     bindings: [{ mechanism: git, phase: quality, trigger: pre-commit }]
-  - id: parity-check
-    intent: Parity — every first-party artifact has both CLI configs
-    provenance: { skill: dual-cli-distribution }
-    bindings:
-      - { mechanism: git, phase: quality, trigger: pre-commit }
-      - { mechanism: ci, phase: phase-gate, trigger: PR }
   - id: secret-scan
-    intent: Block committed secrets, esp. in opencode.json / MCP config
+    intent: Block committed secrets, esp. in MCP config
     provenance: { rule: "No committed secrets (DEC-9)" }
     bindings: [{ mechanism: git, phase: quality, trigger: pre-commit }]
   - id: generated-tree-guard
     intent: Forbid hand-edits to generated trees / protected files
-    provenance: { skill: dual-cli-distribution }
+    provenance: { skill: distribution }
     bindings:
       - { mechanism: git, phase: quality, trigger: pre-commit }
       - { mechanism: agent, phase: quality, trigger: PreToolUse(Edit) }
@@ -84,7 +78,7 @@ hooks:
     bindings: [{ mechanism: git, phase: quality, trigger: pre-commit }]
   - id: body-agnosticism
     intent: No new /opsx:- or .claude/-style Claude-isms in skill bodies
-    provenance: { skill: dual-cli-distribution }
+    provenance: { skill: distribution }
     bindings: [{ mechanism: git, phase: quality, trigger: pre-commit }]
   - id: skill-frontmatter-lint
     intent: Skill frontmatter has boundary/related_skills; single-source-of-authority
@@ -290,7 +284,7 @@ hooks:
     intent: Ensure on a feature branch before git commit
     provenance: { skill: meaningfy-git-workflow }
     bindings: [{ mechanism: agent, phase: quality, trigger: PreToolUse(Bash) }]
-  # ---- navigator strict mode (Claude Code only, a mod; opencode: recorded gap) ----
+  # ---- navigator strict mode (a mod) ----
   - id: navigator-strict-commit
     intent: In strict repos, block a commit while the phase's expected skill or gate is missing
     provenance: { skill: epic-delivery }

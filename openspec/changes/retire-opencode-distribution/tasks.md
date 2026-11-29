@@ -46,14 +46,14 @@
 
 ## 2. Stage 2 — spine, docs, skills, rule (builders by file set; P3 last)
 
-- [ ] 2.0 Write the MODIFIED or REMOVED deltas for the eight live specs in design.md#d-4b, under
+- [x] 2.0 Write the MODIFIED or REMOVED deltas for the eight live specs in design.md#d-4b, under
   `specs/<name>/spec.md`. Re-check the list with the D-3 pattern, and run
   `openspec validate retire-opencode-distribution --strict`.
-- [ ] 2.1 Docs moves (design.md#d-5) and `docs/environment/opencode-retired.md` (what was removed,
+- [x] 2.1 Docs moves (design.md#d-5) and `docs/environment/opencode-retired.md` (what was removed,
   why, the revival release = the last tag before this change, revival is an EPIC). Fix every
   inbound link and `skill_inventory.py`'s setup-page list. Spec: *Claude install runbook*,
   *MCP setup is documented, never committed*, *opencode is retired*.
-- [ ] 2.2 Bindings and development docs: `AGENTS.md` (replace *Dual-CLI distribution* and
+- [x] 2.2 Bindings and development docs: `AGENTS.md` (replace *Dual-CLI distribution* and
   *Dual-CLI authoring rules* with one short *Claude Code target* section: DEC-2 habits, link to
   `opencode-retired.md`), `CLAUDE.md`, `README.md`, `docs/development/{README,creating-skills,
   agent-template,mods,governance,releasing,hook-bindings,hooks,agent-skills-spec}.md`,
@@ -62,7 +62,7 @@
   global-prompt,langfuse-deployment-spec,langfuse-setup,navigator,rules,sales-agent}.md`,
   `hooks.yaml` (intents and `provenance` → `distribution`) (design.md#stages). Spec:
   *Single-home authoring rule*, *Hook intent inventory*. Split 2.2 between two builders by file set if it runs long.
-- [ ] 2.3 Skills sweep: delete or neutralise each opencode sentence in `vault-setup` (and delete
+- [x] 2.3 Skills sweep: delete or neutralise each opencode sentence in `vault-setup` (and delete
   `assets/permissions/opencode*.json` and `references/permissions-opencode.md`), `guardrails`
   (drop the `activity-tools.md` opencode column, its lint docstring and its test), `project-setup`
   (including `AGENTS.md.tmpl`), `rulebook` (the `rules.py` opencode routing path and its
@@ -70,13 +70,13 @@
   (workflow json), `rule-learner` (`SKILL.md:39`, "both CLIs"), and the `mods/no-poll-loops` and
   `mods/no-shell-edits` header comments (design.md#stages; the P3 pattern of design.md#d-3 finds
   the rest). Spec: *Skill bodies are CLI-agnostic*.
-- [ ] 2.4 Supersede P-0007 through `rule-learner` and `rules.py` (DEC-6); write the CHANGELOG
+- [x] 2.4 Supersede P-0007 through `rule-learner` and `rules.py` (DEC-6); write the CHANGELOG
   *Unreleased → Removed* entry naming the revival release (DEC-3) (design.md#stages).
-- [ ] 2.5 Add `lint.opencode_retired` with its allow-list and its tests (design.md#d-3), wired into
+- [x] 2.5 Add `lint.opencode_retired` with its allow-list and its tests (design.md#d-3), wired into
   the lint run, and delete `test_no_table_renders_for_a_retired_name` in
   `tests/test_skill_inventory.py`, which names the retired table (stage-1 review L5-3). Spec:
   *opencode is retired*.
-- [ ] 2.6 Stage check: `make skill-inventory`, `make bundles`; P1 (stage-2 form, `@manual`
+- [x] 2.6 Stage check: `make skill-inventory`, `make bundles`; P1 (stage-2 form, `@manual`
   scenario 2); P3 green, and the reviewed `git grep -n -iE 'opencode|dual[- ]cli|both CLIs'` of
   `lint.py` and its test file (design.md#d-3, `@manual` scenario 3);
   `make validate` and `make validate-spine` green; `openspec validate retire-opencode-distribution
@@ -84,14 +84,16 @@
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [ ] 2.0 · [ ] 2.1
-  · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 2.0 · [x] 2.1
+  · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6
 
 ## Archive notes (for `spec-stewardship`)
 
 - Delete the emptied `openspec/specs/dual-cli-distribution/` and `openspec/specs/dual-cli-generation/`.
 - Rewrite the *Purpose* of `openspec/specs/rules-first-routing/spec.md` without its opencode
   sentence: a delta cannot change a Purpose (design.md#d-4).
+- The same for the *Purpose* of `external-dependency-register` (line 4, "dual-CLI compatibility
+  tables") and `subagent-dispatch` (line 4, "on both CLIs"), found by task 2.0.
 
 ## Verification
 

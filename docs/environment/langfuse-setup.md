@@ -113,7 +113,6 @@ traces it too. **Chat** mode and cloud sessions are not traced. Two things to ch
 
 ## Known limits
 
-- **opencode is not traced.** There is no Langfuse plugin for it, so rules used only there look unused.
 - **Langfuse v4 `events_only` servers** accept traces only through OpenTelemetry and serve reads only
   from `GET /api/public/v2/observations`. The plugin and `stats` both use those.
 - **Long outputs are cut** at 20,000 characters by default (`CC_LANGFUSE_MAX_CHARS`). `stats` counts a
