@@ -6,8 +6,8 @@
 **Read:** `design.md#d-<n>`; `tests/features/<f>.feature`; the task's spec requirement.
 **Decided:** <DEC-n, D-n ids>.
 **Out of scope:** <...>.
-**Gate:** `<the project's task gate command>` (own worktree), or narrow and non-test checks only (shared worktree; `stage-loop.md` step 2). Its report is your verification; do not run it twice.
-**Worktree:** `<path>` at `<sha>`, `own` or `shared with <task ids>`; run `git rev-parse HEAD` first, stop if it differs.
+**Gate:** `<the project's task gate command>` (own), or narrow and non-test checks only (shared; `stage-loop.md` step 2). Its report is your verification; do not run it twice.
+**Worktree:** `<path>` at `<sha>`, `own` (alone, or after other builders) or `shared with <task ids>` (concurrent); run `git rev-parse HEAD` first, stop if it differs.
 **Rules:** <paste `rules.py load --brief` output>. No workaround of our library: stop and report it.
 **Impact:** <at most 10 lines from the lead>.
 **Edits:** Edit or Serena only; Bash runs commands and never writes a file.

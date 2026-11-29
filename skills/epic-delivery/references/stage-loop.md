@@ -30,8 +30,8 @@ review set of each appetite is in
      Before the stage commit the lead runs the index, `detect_changes` and `impact` once. More runs
      only when a task's scope moves, never per edit or per lens.
    - Builders take the tasks one at a time, test-first. Parallel builders only on disjoint files;
-     otherwise one after another, or in separate worktrees. One shared worktree gives one test run
-     per stage, with a failure found later; separate worktrees give each task its gate, each with its
+     otherwise one after another, or in separate worktrees. Parallel builders in one worktree give one
+     test run per stage, with a failure found later (builders one after another keep their gate); separate worktrees give each task its gate, each with its
      own environment and selection data. The riskiest task named in Prepare, and a task the lead
      records as needing early feedback (a `D-n`), get their own worktree. The brief says which.
    - The builder also updates the docs its task changed. There is no separate writer.

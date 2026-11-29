@@ -98,7 +98,7 @@ Feature: implementer turns one ready task into tested code and reports back
     When the implementer finishes its task
     Then it runs its narrow checks and the non-test checks, and no test gate
     And it reports the failing file without editing it
-    And it does not run its gate a second time to verify the claim
+    And it does not run its non-test checks again to verify the claim
 
   Scenario: The implementer edits symbols with the project's code-intelligence tools
     Given the project has symbol-level editing tools

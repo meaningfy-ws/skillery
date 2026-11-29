@@ -3,7 +3,7 @@
 ### Requirement: Builders own their quality
 A builder SHALL work test-first and SHALL report each gate run with its command, exit code, test
 counts and duration. While working it SHALL run only narrow checks: the edited test file and lint,
-never a lane or a folder. Before reporting, a builder in its own worktree SHALL run the project's
+never a lane or a folder. Before reporting, a builder in its own worktree (alone, or after other builders) SHALL run the project's
 task gate once. That gate is, by default, the tests the change selects plus the non-test checks.
 Without a selection, it is the test files the task edited or added plus the non-test checks,
 unless the project's `AGENTS.md` names another gate. A builder that runs in parallel with other
@@ -30,7 +30,7 @@ DEC-8).
 
 #### Scenario: A report that contradicts the diff
 - **WHEN** the diff adds two tests and the reported count is unchanged
-- **THEN** the lead re-runs the task gate and the commit body names T1
+- **THEN** the lead returns the report and re-runs the tests, because the outcome is in doubt, and the commit body names T1
 
 #### Scenario: A formatting-only fix after a green gate
 - **WHEN** a builder's report shows a green task gate with its log, followed by a one-space formatting fix

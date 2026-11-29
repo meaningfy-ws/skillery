@@ -51,6 +51,7 @@ The EPIC's DEC-1 to DEC-12 hold. The rule text is the spec deltas, `specs/epic-d
 
 - **D-7 The lead edits inline.** Each task rewords at most about ten lines in a file the lead
   already read, so the lead edits and briefs no builder (`lead-fixed: task <n>` in commits).
+- **D-8 Fix pass.** PR #396's review: 6 findings, 0 Critical; all fixed (developer).
 
 ## Attack (inline, P-0006 at SMALL)
 
@@ -60,7 +61,7 @@ The EPIC's DEC-1 to DEC-12 hold. The rule text is the spec deltas, `specs/epic-d
 | Fixers in one batch share a worktree | error row 6; no change |
 | An own worktree has no selection data | error row 7 |
 | Text pins the old rules | only `epic-delivery.feature:206-207`, `stage-loop.md:37, 50, 176` (tasks 1.2, 1.6) |
-| A parallel branch edits the same bullets | D-6 |
+| A parallel branch, same bullets | D-6 |
 
 ## Algorithm / approach
 
@@ -119,9 +120,9 @@ and task 1.3 edits `tests/conftest.py` and `pytest.ini`.
 | 4 | No selection, and no test file edited | the gate line names no tests | non-test checks only; tests at Challenge | the full gates |
 | 5 | T1: the log is missing | the report lacks the path | the report goes back for the path | no log: the task gate re-runs |
 | 6 | Fixers in one batch share a worktree | the fix-pass brief | each runs only its failing ids (DEC-9) | T3 |
-| 7 | An own worktree has no selection data | `test-changed` reports no data | the project's fallback | the lead accepted this cost when it chose the own worktree |
+| 7 | An own worktree has no selection data | `test-changed` says so | the project's fallback | a cost the lead accepted |
 | 8 | Builders work one after another in one worktree | the briefs are sequential | the normal task gate (D-5) | — |
-| 9 | A gate started in the foreground times out | the tool's timeout result | restarted once in the background (DEC-10) | re-brief (T1) |
+| 9 | A foreground gate times out | the timeout result | restarted in the background (DEC-10) | re-brief |
 
 ## Risks / Trade-offs
 
