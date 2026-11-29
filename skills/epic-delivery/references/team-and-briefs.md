@@ -113,6 +113,8 @@ reads every changed site back.
 **Parallel builders** (spawned in one message, per [`stage-loop.md`](stage-loop.md), step 3) each get a scratch directory, `<scratchpad>/<task-id>/`, and never run a
 script from another builder's directory. They never kill processes by pattern, never use
 `git stash` (the stack is shared by all worktrees) and never start a second background run.
+In a shared worktree a red check on a file outside the builder's scope is reported, not fixed, and
+does not block its report.
 
 A **fixer** is a builder whose task is a set of accepted findings, named by their `design.md`
 decision, except a light chore: at most ten lines in files the lead has already read in this

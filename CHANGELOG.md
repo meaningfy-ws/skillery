@@ -14,6 +14,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- **Fewer test runs in an epic** (#390, #393).
+  - `test-strategy` says to run a check only when its result is uncertain.
+  - In `epic-delivery`, the task gate is now the tests the change selects plus lint, types and architecture. It used to be the full gates.
+  - T1 re-runs tests only when the outcome is in doubt, and T2 runs only the shared file's tests.
+  - Builders working in parallel in one worktree run no test gate. The lead's full gates run the stage's tests once.
+  - A project that wants the full gates per task keeps them by naming them as its task gate in `AGENTS.md`.
 - **Rules learned in project repositories, moved into the skills that own them** (#368–#383):
   `meaningfy-git-workflow` resolves a generated-file conflict from its sources, keeps a binary
   model file on one branch at a time and rebases before each PR when sessions run in parallel;

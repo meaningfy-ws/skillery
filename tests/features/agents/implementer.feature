@@ -91,6 +91,15 @@ Feature: implementer turns one ready task into tested code and reports back
     When the implementer reports
     Then the report names the command, exit code, test counts and duration of that run
 
+  # Traces to: epic-delivery-test-gates DEC-7, DEC-8. Spec epic-delivery: Builders own their quality.
+  Scenario: A builder in a shared worktree reports, not fixes, another builder's red file
+    Given the brief says the worktree is shared with two other tasks
+    And lint fails on a file outside the implementer's task
+    When the implementer finishes its task
+    Then it runs its narrow checks and the non-test checks, and no test gate
+    And it reports the failing file without editing it
+    And it does not run its non-test checks again to verify the claim
+
   Scenario: The implementer edits symbols with the project's code-intelligence tools
     Given the project has symbol-level editing tools
     When the task changes one function body
