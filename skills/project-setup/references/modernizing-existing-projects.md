@@ -28,7 +28,7 @@ finding reads as a constraint.
    becomes the pointer, the standard stays global (DEC-12). `.claude/memory/epics/` moves to
    `openspec/changes/` (in flight), `openspec/specs/` (kept truth), `config.yaml`'s `context:`.
 4. pyproject normalization, Poetry → uv.
-5. Ruff replaces the old linters; add mypy.
+5. Ruff replaces the old linters (lint debt in its own commits); add mypy.
 6. Tests into tiers with the marker hook and the coverage gate.
 7. The `/src` lift, alone, with `git mv`: the highest blast radius.
 8. Tighten `.importlinter` to the real contracts; violations fixed in their own commits.

@@ -61,8 +61,7 @@ it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared check
    skillery bundles `meaningfy-core` and `meaningfy-building` from `meaningfy-ws/skillery#releases`,
    `superpowers`, `ponytail`) with the running CLI's commands (`dependencies.yaml`, skillery's
    `docs/environment/setup-claude.md`); summarise what is made, stubbed and next. If the person declines
-   one, its routes will not resolve: say so. The first EPIC is `/opsx:propose`; its PLAN passes
-   `clarity-gate` before `/opsx:apply`.
+   one, its routes will not resolve: say so. The first EPIC is `/opsx:propose`.
 
 ## Rules
 
@@ -110,7 +109,7 @@ settings pattern in `assets/settings/config_resolver.py`.
 pages point to the skills and keep only the project's slots. API reference is generated from
 OpenAPI (`make openapi`, `make api-docs` with the openapi-generator `asciidoc` generator; a
 separate docs repo pulls it with `make update-api-docs`), never hand-written: ignored and
-regenerated in CI, or committed with a codegen check. Prose is `technical-writing`'s.
+regenerated in CI, or committed with a codegen check.
 
 ## Before you hand over
 
