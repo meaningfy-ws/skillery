@@ -10,12 +10,15 @@ Authorities:
 - [`cosmic-python`](../../../skills/cosmic-python/SKILL.md) — what each layer's tests check
   (real tests per layer are linked from [worked examples](worked-examples.md)).
 - [`bdd-gherkin`](../../../skills/bdd-gherkin/SKILL.md) — `.feature` authoring and test data.
+- [`test-strategy`](../../../skills/test-strategy/SKILL.md) — which gate each role runs, when, and
+  which runs take the machine's test queue ([*The gate ladder*](../../../skills/test-strategy/references/software.md#the-gate-ladder)).
 
 ## The test taxonomy
 
 Four test types, each with its own marker and CI lane. The marker is applied **by directory path**,
 not by per-file decorators (the scaffold's conftest hook — see the `project-setup` testing-setup
-reference for the mechanism).
+reference for the mechanism). The `slow` and `quarantine` markers are the exception: they are set
+on each test, never by folder.
 
 | Type | Marker | May do | May NOT do | CI lane |
 |------|--------|--------|------------|---------|
@@ -31,7 +34,9 @@ reference for the mechanism).
 - **conftest scope** — shared fixtures and the marker-injection hook live in `tests/conftest.py`;
   keep fixture scope as narrow as the tests need.
 - **polyfactory** for fabricating model instances; **testcontainers** for spinning up real
-  dependencies in the integration lane.
+  dependencies in the integration lane. Each test session gets its own compose project and free
+  port, so two sessions on one machine never collide (the `project-setup` testing-setup reference
+  says how).
 
 ## Tools
 
