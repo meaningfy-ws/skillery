@@ -90,7 +90,7 @@ with `make check-all`:
 | D2 ✱ | each tool config in its own root file; `pyproject.toml` minimal |
 | D3 | uv, PEP 735 groups, `uv.lock`, `uv_build`; not Poetry or `requirements.txt` |
 | D4 | Ruff replaces black, isort, flake8, pylint; mypy; radon and xenon for trends |
-| D5 | pytest + pytest-bdd, tests split by folder, marker stamped by path, coverage ≥ 80 % |
+| D5 | pytest + pytest-bdd, tests split by folder |
 | D6 | TDD (`superpowers:test-driven-development`), BDD (`bdd-gherkin`) features before code |
 | D7 | `cosmic-python` layers enforced by import-linter |
 | D8 ✱ | canonical `AGENTS.md`, thin `CLAUDE.md` pointer, both regular files, never a symlink |

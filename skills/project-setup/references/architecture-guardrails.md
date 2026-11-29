@@ -1,8 +1,8 @@
 # Architecture guardrails
 
 Every Meaningfy repo gets `.importlinter` (D7): layering by convention erodes. The layers are
-`cosmic-python`'s; the scaffold deliberately names the innermost one `domain/`, not `models/`
-(as do `.importlinter` and `scripts/scaffold.sh`); do not rename it.
+`cosmic-python`'s; the scaffold deliberately names the innermost one `domain/`, not `models/`;
+do not rename it.
 
 ## When to add tiers
 
@@ -18,8 +18,7 @@ own top-level package, `<pkg>_dags/` (D1).
 Never write contracts from intuition. First write the dependency spec as `code-anatomy.md`:
 overview (root package, components, layers); assumptions (current vs target names, exclusions from
 enforcement, components not yet built); component inventory (package · tier · layers · exists?);
-layer rules; tier rules; global prohibitions (no upward or same-tier imports, no cycles). The bar:
-an agent translates it without guessing. Then: `layers` for layer and tier order; `forbidden` (one
+layer rules; tier rules; global prohibitions (no upward or same-tier imports, no cycles). Then: `layers` for layer and tier order; `forbidden` (one
 contract per source module) or `independence` for peer isolation and for `commons`; `layers` with
 `exhaustive = true` to restrict a tier-0 package's layers.
 

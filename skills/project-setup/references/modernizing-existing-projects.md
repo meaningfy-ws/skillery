@@ -1,7 +1,6 @@
 # Modernizing an existing project
 
-The upgrade is a shaped change in the repo's own spine, never big-bang patching, even for a small
-repo: audit; imagine this repo's ideal target; propose the EPIC (`proposal.md`: appetite, slices,
+The upgrade is a shaped change in the repo's own spine, never big-bang patching: audit; imagine this repo's ideal target; propose the EPIC (`proposal.md`: appetite, slices,
 key decisions such as "lift `/src` last", rabbit-holes, no-gos) and the PLAN (`design.md` +
 `tasks.md`, the order below), gated by `clarity-gate`; the human approves before any slice lands;
 apply in slices; archive into `openspec/specs/`.
@@ -29,7 +28,7 @@ finding reads as a constraint.
    becomes the pointer, the standard stays global (DEC-12). `.claude/memory/epics/` moves to
    `openspec/changes/` (in flight), `openspec/specs/` (kept truth), `config.yaml`'s `context:`.
 4. pyproject normalization, Poetry → uv.
-5. Ruff replaces the old linters (lint debt in its own commits); add mypy.
+5. Ruff replaces the old linters; add mypy.
 6. Tests into tiers with the marker hook and the coverage gate.
 7. The `/src` lift, alone, with `git mv`: the highest blast radius.
 8. Tighten `.importlinter` to the real contracts; violations fixed in their own commits.
