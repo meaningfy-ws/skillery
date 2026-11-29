@@ -1,7 +1,7 @@
 # subagent-dispatch Specification
 
 ## Purpose
-How a coordinating agent uses subagents as cheaply as the work allows, on both CLIs: it spawns
+How a coordinating agent uses subagents as cheaply as the work allows: it spawns
 one only when it pays, starts it fresh from a brief, picks the agent and model, takes back the base
 report, and has finished work checked by a second, fresh subagent.
 
@@ -134,8 +134,8 @@ report extended for verifying (DEC-5).
 - **THEN** no checker is dispatched yet
 
 ### Requirement: The coordinator meets the discipline at session start
-The discipline SHALL live in the `guardrails` skill, name no particular agent, and hold on both
-Claude Code and opencode (DEC-8, DEC-11). The repository's `AGENTS.md` and the `AGENTS.md` template of
+The discipline SHALL live in the `guardrails` skill, name no particular agent, and hold on
+Claude Code (DEC-8, DEC-11). The repository's `AGENTS.md` and the `AGENTS.md` template of
 `project-setup` SHALL each mandate it in one line.
 
 #### Scenario: A project set up from the template carries the mandate
@@ -181,8 +181,8 @@ test counts (passed, failed, skipped) and the duration, and SHALL list the narro
 ### Requirement: Long commands are awaited without polling
 A command that fits the tool's timeout SHALL run in the foreground; a longer one SHALL run in the
 background and be awaited by one completion notice or one blocking wait. A sleep loop SHALL NOT be
-used. A hook shipped in the bundle every Meaningfy session installs, with the same check in the
-catalogue's opencode plugin, SHALL deny sleep loops only, SHALL allow a single sleep and a blocking wait,
+used. A hook shipped in the bundle every Meaningfy session installs SHALL deny sleep loops only,
+SHALL allow a single sleep and a blocking wait,
 SHALL fail open on its own error, and its message SHALL offer the foreground first
 (lean-delivery DEC-12).
 

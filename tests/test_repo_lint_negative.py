@@ -4,6 +4,7 @@ A check that never fails is worse than no check. We build minimal synthetic
 repos in tmp_path and assert each function reports the planted defect.
 """
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -47,14 +48,6 @@ def _feature(root: Path, name: str, skills: list[str], outline: bool = True):
     (d / f"{name}.feature").write_text(
         f"Feature: {name}\n  Background:\n    Given the {name} agent is installed with skills {named}\n\n"
         f"  {scenario}", encoding="utf-8")
-
-
-def _agent_map(root: Path):
-    (root / "tools").mkdir(exist_ok=True)
-    (root / "tools" / "opencode-agent-map.json").write_text(json.dumps({
-        "modelAliases": {"opus": "o", "sonnet": "s", "haiku": "h"},
-        "agentModes": {"delegated": "subagent", "lead": "primary", "scheduled": "subagent"},
-        "toolNames": {}, "toolPermission": {}}), encoding="utf-8")
 
 
 def test_missing_skill_dir_is_flagged(tmp_path):
@@ -230,7 +223,7 @@ def test_reciprocal_related_symmetry_passes(tmp_path):
     assert lint.reciprocal_related_report(tmp_path) == []
 
 
-# ---- dual-CLI foundation invariants (DEC-12/13) ----
+# ---- foundation invariants (DEC-12/13) ----
 def test_agents_symlink_is_flagged(tmp_path):
     (tmp_path / "AGENTS.md").write_text("canonical manual\n", encoding="utf-8")
     (tmp_path / "CLAUDE.md").symlink_to("AGENTS.md")  # the forbidden symlink
@@ -423,7 +416,6 @@ def _good_fm(name: str = "x") -> dict:
 def _conforming(root: Path, fm_changes: dict | None = None, drop: tuple[str, ...] = (),
                 body: str = _GOOD_BODY, feature: bool = True) -> list[str]:
     """A conforming agent `x` with one planted defect; returns agent_conformance(root)."""
-    _agent_map(root)
     fm = {**_good_fm(), **(fm_changes or {})}
     for k in drop:
         fm.pop(k)
@@ -556,7 +548,6 @@ def test_agent_body_cli_ism_is_flagged(tmp_path):
 
 def _persona(root: Path, role_line: str, description: str) -> list[str]:
     """Agent `x` with the given role line and description; returns agent_persona(root)."""
-    _agent_map(root)
     body = _GOOD_BODY.replace("You are the **X**.", role_line)
     _agent(root, "x", {**_good_fm(), "description": description}, body)
     return lint.agent_persona(root)
@@ -773,7 +764,6 @@ def test_agent_without_feature_is_flagged(tmp_path):
 
 
 def test_agent_feature_without_outline_is_flagged(tmp_path):
-    _agent_map(tmp_path)
     _agent(tmp_path, "x", _good_fm(), _GOOD_BODY)
     _feature(tmp_path, "x", ["cosmic-python"], outline=False)
     assert lint.agent_conformance(tmp_path) == [
@@ -782,7 +772,6 @@ def test_agent_feature_without_outline_is_flagged(tmp_path):
 
 def test_agent_feature_missing_skill_is_flagged(tmp_path):
     # TC-06: a skill whose name is a prefix of a named one does not count (backtick-delimited)
-    _agent_map(tmp_path)
     _agent(tmp_path, "x", {**_good_fm(), "skills": ["cosmic-python", "clarity-gate"]}, _GOOD_BODY)
     _feature(tmp_path, "x", ["cosmic-python", "clarity-gate-lite"])
     assert lint.agent_conformance(tmp_path) == [
@@ -791,7 +780,6 @@ def test_agent_feature_missing_skill_is_flagged(tmp_path):
 
 def test_agent_primary_skill_in_other_bundle_is_flagged(tmp_path):
     # TC-07: the namespaced first skill is skipped; the primary skill is meaningfy-code-review
-    _agent_map(tmp_path)
     _agent(tmp_path, "code-reviewer", {**_good_fm("code-reviewer"),
                                        "skills": ["superpowers:x", "meaningfy-code-review"]})
     _bundles(tmp_path, [{"name": "b1", "skills": ["cosmic-python"], "agents": ["code-reviewer"]},
@@ -802,14 +790,12 @@ def test_agent_primary_skill_in_other_bundle_is_flagged(tmp_path):
 
 def test_agent_preloading_no_local_skill_passes(tmp_path):
     # delivery-process-and-tools D-25: no local skill, no primary skill to place
-    _agent_map(tmp_path)
     _agent(tmp_path, "x", {**_good_fm(), "skills": ["superpowers:test-driven-development"]})
     _bundles(tmp_path, [{"name": "b1", "agents": ["x"]}])
     assert lint.agent_bundle_membership(tmp_path) == []
 
 
 def test_agent_with_external_and_namespaced_skills_only_passes(tmp_path):
-    _agent_map(tmp_path)
     _agent(tmp_path, "x", {**_good_fm(), "skills": ["stream-coding", "superpowers:x"]})
     _bundles(tmp_path, [{"name": "b1", "agents": ["x"]}])
     assert lint.agent_bundle_membership(tmp_path) == []
@@ -823,17 +809,8 @@ def test_agent_non_string_type_and_color_are_flagged_not_crashing(tmp_path):
         "agents/x.md: color '['yellow']' is not a Claude agent colour"]
 
 
-def test_agent_map_without_agent_modes_is_reported_once(tmp_path):
-    # F-3: error-matrix row — one message, M4 skipped
-    _conforming(tmp_path)
-    (tmp_path / "tools" / "opencode-agent-map.json").write_text(
-        json.dumps({"modelAliases": {"opus": "o"}}), encoding="utf-8")
-    assert lint.agent_conformance(tmp_path) == ["tools/opencode-agent-map.json has no 'agentModes'"]
-
-
 def test_agent_unparsable_frontmatter_is_reported(tmp_path):
     # F-3: error-matrix row — the file is reported and skipped
-    _agent_map(tmp_path)
     (tmp_path / "agents").mkdir()
     (tmp_path / "agents" / "x.md").write_text("---\nname: [unclosed\n---\nbody\n", encoding="utf-8")
     errs = lint.agent_conformance(tmp_path)
@@ -1179,8 +1156,7 @@ def test_mods_top_level_folder_is_allowed(tmp_path):
 # ------------------------------------------ external dependency register (rebundle-by-activity D-7)
 _DEP = {"name": "obsidian-skills", "kind": "plugin", "source": "kepano/obsidian-skills",
         "pin": "unpinned: marketplace head", "provenance": "MIT, not reviewed", "used_by": "vault-*",
-        "opencode_status": "unverified (plain SKILL.md files)", "claude_install": "x",
-        "opencode_install": "y"}
+        "claude_install": "x"}
 
 
 def _deps(tmp_path, *entries):
@@ -1202,10 +1178,9 @@ def test_dependency_missing_pin_is_flagged(tmp_path):
         "dependencies.yaml: 'obsidian-skills' missing 'pin'"]
 
 
-def test_dependency_status_without_keyword_is_flagged(tmp_path):
-    assert _deps(tmp_path, {**_DEP, "opencode_status": "maybe"}) == [
-        "dependencies.yaml: 'obsidian-skills' opencode_status must start with native, claude-compat,"
-        " unsupported or unverified"]
+def test_dependency_without_claude_install_is_flagged(tmp_path):
+    assert _deps(tmp_path, {k: v for k, v in _DEP.items() if k != "claude_install"}) == [
+        "dependencies.yaml: 'obsidian-skills' missing 'claude_install'"]
 
 
 def test_dependency_unknown_key_is_flagged(tmp_path):
@@ -1252,13 +1227,13 @@ def test_dependency_skill_shadowing_a_skills_dir_is_flagged(tmp_path):
 def test_dependency_block_skills_list_is_flagged(tmp_path):
     text = _dep_yaml("a", "skills:\n    - brainstorming")
     assert _deps_text(tmp_path, text) == [
-        "dependencies.yaml: line 10: 'skills:' must be an inline list of bare names, `skills: [a, b]`"]
+        "dependencies.yaml: line 8: 'skills:' must be an inline list of bare names, `skills: [a, b]`"]
 
 
 def test_dependency_skills_not_a_list_is_flagged(tmp_path):
     assert _deps_text(tmp_path, _dep_yaml("a", "skills: brainstorming")) == [
         "dependencies.yaml: 'a' 'skills' must be a list",
-        "dependencies.yaml: line 10: 'skills:' must be an inline list of bare names, `skills: [a, b]`"]
+        "dependencies.yaml: line 8: 'skills:' must be an inline list of bare names, `skills: [a, b]`"]
 
 
 @pytest.mark.parametrize("name", ["mods2", "Mods", "mod", "node_modules2", "module"])
@@ -1292,7 +1267,6 @@ _REAL = Path(__file__).resolve().parent.parent
 
 def _lawyer_repo(root: Path, swap: bool = False) -> Path:
     """The real agents/lawyer.md and contract workflow in a scratch repo; `swap` lists corpus-repository first."""
-    _agent_map(root)
     wf = "skills/contract-practice/assets/workflows/contract.workflow.json"
     (root / wf).parent.mkdir(parents=True)
     (root / wf).write_text((_REAL / wf).read_text(encoding="utf-8"), encoding="utf-8")
@@ -1595,7 +1569,7 @@ def _tools_repo(root: Path, rows: list[str], agents: dict[str, list[str]]):
         _agent(root, name, {"name": name, "description": "x", "tools": tools})
     table = root / _TABLE_REL
     table.parent.mkdir(parents=True)
-    table.write_text("| Activity | Agents | Claude Code | opencode | Fallback |\n|---|---|---|---|---|\n"
+    table.write_text("| Activity | Agents | Claude Code | Fallback |\n|---|---|---|---|\n"
                      + "\n".join(rows) + "\n", encoding="utf-8")
     return root
 
@@ -1605,32 +1579,32 @@ def test_activity_tools_silent_without_the_table(tmp_path):
 
 
 def test_activity_tools_fails_on_a_tool_the_agent_lacks(tmp_path):
-    _tools_repo(tmp_path, ["| Code search | `implementer` | `mcp__context7__query` | x | y |"],
+    _tools_repo(tmp_path, ["| Code search | `implementer` | `mcp__context7__query` | x |"],
                 {"implementer": ["Read", "mcp__serena__*"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and all(s in errs[0] for s in ("Code search", "implementer", "mcp__context7__query"))
 
 
 def test_activity_tools_glob_entry_matches(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `mcp__serena__serena_repl`, `Read` | x | y |"],
+    _tools_repo(tmp_path, ["| Code | implementer | `mcp__serena__serena_repl`, `Read` | x |"],
                 {"implementer": ["Read", "mcp__serena__*"]})
     assert lint.activity_tools_table(tmp_path) == []
 
 
 def test_activity_tools_unknown_agent_is_named(tmp_path):
-    _tools_repo(tmp_path, ["| Code | `ghost` | `Read` | x | y |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, ["| Code | `ghost` | `Read` | x |"], {"implementer": ["Read"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "ghost" in errs[0] and "Code" in errs[0]
 
 
 def test_activity_tools_lead_is_team_lead(tmp_path):
-    _tools_repo(tmp_path, ["| Plan | lead | `Agent`, `Bash` | x | y |"], {"team-lead": ["Read", "Bash"]})
+    _tools_repo(tmp_path, ["| Plan | lead | `Agent`, `Bash` | x |"], {"team-lead": ["Read", "Bash"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "team-lead" in errs[0] and "Agent" in errs[0]
 
 
-def test_activity_tools_opencode_and_fallback_cells_are_not_checked(tmp_path):
-    _tools_repo(tmp_path, ["| Code | `implementer` | `Read` | `serena_find_symbol` | `mcp__nope__x` |"],
+def test_activity_tools_fallback_cell_is_not_checked(tmp_path):
+    _tools_repo(tmp_path, ["| Code | `implementer` | `Read` | `mcp__nope__x` |"],
                 {"implementer": ["Read"]})
     assert lint.activity_tools_table(tmp_path) == []
 
@@ -1648,74 +1622,74 @@ def _tools_raw(root: Path, text: str, agents: dict[str, object]):
     table.write_text(text, encoding="utf-8")
 
 
-_HDR = "| Activity | Agents | Claude Code | opencode | Fallback |\n|---|---|---|---|---|\n"
+_HDR = "| Activity | Agents | Claude Code | Fallback |\n|---|---|---|---|\n"
 
 
 def test_activity_tools_extra_spaces_still_checked(tmp_path):
-    _tools_repo(tmp_path, ["|   Code   |   implementer  |   `Read`  ,  `Bash`   | x | y |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, ["|   Code   |   implementer  |   `Read`  ,  `Bash`   | x |"], {"implementer": ["Read"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "Bash" in errs[0]
 
 
 def test_activity_tools_agents_cell_trailing_comma_and_backticks(tmp_path):
-    _tools_repo(tmp_path, ["| Code | `implementer`, `code-reviewer`, | `Read` | x | y |"],
+    _tools_repo(tmp_path, ["| Code | `implementer`, `code-reviewer`, | `Read` | x |"],
                 {"implementer": ["Read"], "code-reviewer": ["Grep"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "code-reviewer" in errs[0]
 
 
 def test_activity_tools_both_agents_lacking_gives_two_errors(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer, code-reviewer | `Edit` | x | y |"],
+    _tools_repo(tmp_path, ["| Code | implementer, code-reviewer | `Edit` | x |"],
                 {"implementer": ["Read"], "code-reviewer": ["Grep"]})
     assert len(lint.activity_tools_table(tmp_path)) == 2
 
 
 def test_activity_tools_tool_matching_only_as_prefix_fails(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `Read` | x | y |"], {"implementer": ["ReadFile"]})
+    _tools_repo(tmp_path, ["| Code | implementer | `Read` | x |"], {"implementer": ["ReadFile"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_tool_matching_only_as_substring_fails(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `Bash` | x | y |"], {"implementer": ["NotBash"]})
+    _tools_repo(tmp_path, ["| Code | implementer | `Bash` | x |"], {"implementer": ["NotBash"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_agent_entry_is_prefix_of_tool_fails(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `mcp__serena__serena_repl` | x | y |"],
+    _tools_repo(tmp_path, ["| Code | implementer | `mcp__serena__serena_repl` | x |"],
                 {"implementer": ["mcp__serena__serena"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_tool_case_differs_fails(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `read` | x | y |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, ["| Code | implementer | `read` | x |"], {"implementer": ["Read"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_agent_name_case_differs_is_unknown(tmp_path):
-    _tools_repo(tmp_path, ["| Code | Implementer | `Read` | x | y |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, ["| Code | Implementer | `Read` | x |"], {"implementer": ["Read"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "Implementer" in errs[0]
 
 
 def test_activity_tools_uppercase_lead_is_not_the_lead_mapping(tmp_path):
-    _tools_repo(tmp_path, ["| Plan | Lead | `Bash` | x | y |"], {"team-lead": ["Bash"]})
+    _tools_repo(tmp_path, ["| Plan | Lead | `Bash` | x |"], {"team-lead": ["Bash"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_lead_without_team_lead_agent_is_named(tmp_path):
-    _tools_repo(tmp_path, ["| Plan | lead | `Bash` | x | y |"], {"implementer": ["Bash"]})
+    _tools_repo(tmp_path, ["| Plan | lead | `Bash` | x |"], {"implementer": ["Bash"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "lead" in errs[0]
 
 
 def test_activity_tools_agent_named_lead_is_not_used_for_lead(tmp_path):
-    _tools_repo(tmp_path, ["| Plan | lead | `Bash` | x | y |"], {"lead": ["Bash"], "team-lead": ["Read"]})
+    _tools_repo(tmp_path, ["| Plan | lead | `Bash` | x |"], {"lead": ["Bash"], "team-lead": ["Read"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "team-lead" in errs[0]
 
 
 def test_activity_tools_agent_without_tools_key_carries_nothing(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `Read` | x | y |"], {})
+    _tools_repo(tmp_path, ["| Code | implementer | `Read` | x |"], {})
     _tools_raw_agent = {"implementer": None}
     for name, t in _tools_raw_agent.items():
         _agent(tmp_path, name, {"name": name, "description": "x"})
@@ -1723,27 +1697,27 @@ def test_activity_tools_agent_without_tools_key_carries_nothing(tmp_path):
 
 
 def test_activity_tools_tools_null_does_not_crash(tmp_path):
-    _tools_raw(tmp_path, _HDR + "| Code | implementer | `Read` | x | y |\n", {"implementer": None})
+    _tools_raw(tmp_path, _HDR + "| Code | implementer | `Read` | x |\n", {"implementer": None})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_empty_claude_code_cell_passes(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer |  | x | y |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, ["| Code | implementer |  | x |"], {"implementer": ["Read"]})
     assert lint.activity_tools_table(tmp_path) == []
 
 
 def test_activity_tools_empty_agents_cell_with_tools_passes_silently(tmp_path):
-    _tools_repo(tmp_path, ["| Code |  | `Nope` | x | y |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, ["| Code |  | `Nope` | x |"], {"implementer": ["Read"]})
     assert lint.activity_tools_table(tmp_path) == []
 
 
 def test_activity_tools_plain_text_tool_names_are_not_checked(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | Edit, flag run_in_background | x | y |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, ["| Code | implementer | Edit, flag run_in_background | x |"], {"implementer": ["Read"]})
     assert lint.activity_tools_table(tmp_path) == []
 
 
 def test_activity_tools_backticked_tool_with_inner_space_fails(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `Read ` | x | y |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, ["| Code | implementer | `Read ` | x |"], {"implementer": ["Read"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
@@ -1754,23 +1728,23 @@ def test_activity_tools_alignment_row_with_colons_and_spaces_is_skipped(tmp_path
 
 
 def test_activity_tools_glob_in_cell_is_not_matched_by_a_narrower_entry(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `mcp__serena__*` | x | y |"],
+    _tools_repo(tmp_path, ["| Code | implementer | `mcp__serena__*` | x |"],
                 {"implementer": ["mcp__serena__serena_repl"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_glob_does_not_cross_server_prefix(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `mcp__serena2__x` | x | y |"], {"implementer": ["mcp__serena__*"]})
+    _tools_repo(tmp_path, ["| Code | implementer | `mcp__serena2__x` | x |"], {"implementer": ["mcp__serena__*"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_unknown_agent_in_a_mixed_cell_still_checks_the_known_one(tmp_path):
-    _tools_repo(tmp_path, ["| Code | ghost, implementer | `Edit` | x | y |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, ["| Code | ghost, implementer | `Edit` | x |"], {"implementer": ["Read"]})
     assert len(lint.activity_tools_table(tmp_path)) == 2
 
 
 def test_activity_tools_agent_cell_with_and_between_names_is_unknown(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer and code-reviewer | `Read` | x | y |"],
+    _tools_repo(tmp_path, ["| Code | implementer and code-reviewer | `Read` | x |"],
                 {"implementer": ["Read"], "code-reviewer": ["Read"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
@@ -1784,8 +1758,7 @@ def _cmd(agent, skills="technical-documentation", sha=_SHA, cli="1.8.1"):
 
 
 _BUNDLE_DEP = {**_DEP, "kind": "skill", "bundle": "meaningfy-core", "skills": ["technical-documentation"],
-               "pin": f"{_SHA} (the commit read in full)", "claude_install": _cmd("claude-code"),
-               "opencode_install": _cmd("opencode")}
+               "pin": f"{_SHA} (the commit read in full)", "claude_install": _cmd("claude-code")}
 _SKILLS_CLI = {**_DEP, "kind": "cli-tool", "pin": "1.8.1"}
 
 
@@ -1833,8 +1806,8 @@ def test_tc16_dependency_pin_not_a_commit_is_flagged(tmp_path):
 
 
 def test_tc17_install_command_without_the_pin_is_flagged(tmp_path):
-    out = _bundle_repo(tmp_path, {**_BUNDLE_DEP, "opencode_install": _cmd("opencode", sha="a" * 40)})
-    assert out == [f"dependencies.yaml: 'obsidian-skills' 'opencode_install' must carry '#{_SHA}'"]
+    out = _bundle_repo(tmp_path, {**_BUNDLE_DEP, "claude_install": _cmd("claude-code", sha="a" * 40)})
+    assert out == [f"dependencies.yaml: 'obsidian-skills' 'claude_install' must carry '#{_SHA}'"]
 
 
 def test_tc18_install_skill_names_differing_from_skills_are_flagged(tmp_path):
@@ -2036,3 +2009,67 @@ def test_binding_size_astral_characters_count_once(tmp_path):
     _write(tmp_path, _TMPL_REL, (_BUDGET + "\n" + "\U0001F600" * 50).encode())
     _write(tmp_path, "AGENTS.md", ("\U0001F600" * 50).encode())
     assert lint.binding_size(tmp_path) == []
+
+
+# ---- opencode is retired (P3, design D-3) ----
+def _tracked(root: Path, files: dict, links: dict | None = None, deleted: tuple = ()) -> Path:
+    """A git repo with `files` (path -> bytes|str) and `links` (path -> target) tracked."""
+    root.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    for rel, content in files.items():
+        p = root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(content if isinstance(content, bytes) else content.encode("utf-8"))
+    for rel, target in (links or {}).items():
+        (root / rel).symlink_to(target)
+    subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+    for rel in deleted:
+        (root / rel).unlink()
+    return root
+
+
+_RETIRED = "opencode is retired (docs/environment/opencode-retired.md)"
+
+
+def test_opencode_hit_outside_allow_list_names_path_and_line(tmp_path):
+    r = _tracked(tmp_path, {"skills/a/SKILL.md": "fine\nruns on OpenCode too\n"})
+    assert lint.opencode_retired(r) == [f"skills/a/SKILL.md:2: {_RETIRED}"]
+
+
+def test_opencode_hit_inside_allow_list_passes(tmp_path):
+    r = _tracked(tmp_path, {"openspec/specs/x/spec.md": "opencode\n", "CHANGELOG.md": "opencode\n",
+                            "docs/rules/R.md": "opencode\n", "tests/test_repo_lint_negative.py": "opencode\n"})
+    assert lint.opencode_retired(r) == []
+
+
+def test_opencode_path_match_reports_line_zero(tmp_path):
+    r = _tracked(tmp_path, {".opencode-version": "1\n"})
+    assert lint.opencode_retired(r) == [f".opencode-version:0: {_RETIRED}"]
+
+
+@pytest.mark.parametrize("term", ["dual-cli", "dual CLI", "both CLIs", "Dual-CLI"])
+def test_opencode_alternative_terms_hit(tmp_path, term):
+    r = _tracked(tmp_path, {"docs/a.md": f"x\nruns on {term} setups\n"})
+    assert lint.opencode_retired(r) == [f"docs/a.md:2: {_RETIRED}"]
+
+
+def test_opencode_symlink_and_deleted_path_are_skipped_not_double_counted(tmp_path):
+    r = _tracked(tmp_path, {"skills/a/SKILL.md": "opencode\n", "gone.md": "opencode\n"},
+                 links={"dir-link": "skills/a", "file-link": "skills/a/SKILL.md"},
+                 deleted=("gone.md",))
+    assert lint.opencode_retired(r) == [f"skills/a/SKILL.md:1: {_RETIRED}"]
+
+
+def test_opencode_binary_file_is_skipped(tmp_path):
+    r = _tracked(tmp_path, {"img.bin": b"\xff\xfe\x00opencode\x80"})
+    assert lint.opencode_retired(r) == []
+
+
+def test_opencode_line_that_only_links_the_note_passes(tmp_path):
+    r = _tracked(tmp_path, {"docs/a.md": "See [why](docs/environment/opencode-retired.md).\n"})
+    assert lint.opencode_retired(r) == []
+
+
+def test_opencode_line_linking_the_note_and_naming_opencode_fails(tmp_path):
+    r = _tracked(tmp_path, {"docs/a.md": "opencode: see docs/environment/opencode-retired.md\n"})
+    assert lint.opencode_retired(r) == [f"docs/a.md:1: {_RETIRED}"]

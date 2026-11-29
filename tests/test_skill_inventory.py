@@ -65,15 +65,14 @@ def test_use_cases_render_groups_by_area_in_facet_order():
 
 
 _DEP = {"name": "stream-coding", "kind": "skill", "summary": "doc-first method", "used_by": "clarity-gate",
-        "opencode_status": "claude-compat", "claude_install": "plugin", "opencode_install": "copy it"}
-_COMPAT = "docs/environment/dual-cli/compatibility.md"
+        "claude_install": "plugin"}
+_COMPAT = "docs/environment/external-dependencies.md"
 
 
-def test_dependency_status_keyword_renders_in_todays_form():
-    table = skill_inventory.render_dependencies([_DEP, {**_DEP, "name": "x",
-                                                 "opencode_status": "unverified (plain files)"}], "plugins")
-    assert "| **stream-coding** (doc-first method) | clarity-gate | `.claude/`-compat | plugin | copy it |" in table
-    assert "| **x** (doc-first method) | clarity-gate | **UNVERIFIED** (plain files) |" in table
+def test_plugins_table_has_the_claude_columns_only():
+    table = skill_inventory.render_dependencies([_DEP], "plugins")
+    assert table.splitlines()[0] == "| Dependency | Used by | Claude install |"
+    assert "| **stream-coding** (doc-first method) | clarity-gate | plugin |" in table
 
 
 def test_dependency_register_edit_without_regeneration_is_drift(tmp_path, monkeypatch):
@@ -105,7 +104,7 @@ def test_confidence_and_first_question_are_read_from_open_points():
 
 
 _EXT = {"name": "x", "kind": "skill", "bundle": "meaningfy-core", "skills": ["technical-documentation"],
-        "claude_install": "`claude cmd`", "opencode_install": "`opencode cmd`"}
+        "claude_install": "`claude cmd`"}
 
 
 def test_tc4_external_skills_claude_table_renders_bundle_skills_install():
@@ -118,10 +117,7 @@ def test_tc4_external_skills_claude_table_renders_bundle_skills_install():
         "| meaningfy-devops | a, b | `c2` |\n")
 
 
-def test_tc5_external_skills_opencode_table_renders_and_is_header_only_without_bundles():
-    entries = [{**_EXT, "skills": ["a", "b"]}]
-    assert skill_inventory.render_dependencies(entries, "external-skills-opencode") == (
-        "| Bundle | Skills | Install |\n|---|---|---|\n| meaningfy-core | a, b | `opencode cmd` |\n")
+def test_tc5_external_skills_claude_table_is_header_only_without_bundles():
     plain = {k: v for k, v in _EXT.items() if k != "bundle"}
-    assert skill_inventory.render_dependencies([plain], "external-skills-opencode") == (
+    assert skill_inventory.render_dependencies([plain], "external-skills-claude") == (
         "| Bundle | Skills | Install |\n|---|---|---|\n")

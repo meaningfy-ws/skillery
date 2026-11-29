@@ -12,7 +12,7 @@ check a sample and decide.
    Claude Code, refresh the catalogue with `/plugin marketplace update meaningfy-skillery`, then
    `/plugin install meaningfy-building@meaningfy-skillery` (or `/plugin update` if it is already
    installed); first-time setup is in
-   [`docs/environment/dual-cli/setup-claude.md`](../../environment/dual-cli/setup-claude.md).
+   [`docs/environment/setup-claude.md`](../../environment/setup-claude.md).
 2. **Check the project.** The audit covers pytest suites only; for another runner the agent says
    so and stops. It needs `pytest-cov` in the project's test dependencies for the coverage run;
    without it the agent measures times only and looks for fewer kinds of waste.

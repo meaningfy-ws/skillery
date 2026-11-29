@@ -8,7 +8,9 @@ skills. Governs what the catalogue SHALL ship for generic naming discipline, mod
 editor-guiding guardrails — including the two load-bearing principles (attributes decoupled into reusable
 first-class properties; everything identified by a stable URI, implicit by default) — and the rule that
 representation-specific mechanics stay with the consuming skill.
+
 ## Requirements
+
 ### Requirement: modelling-conventions is the shared modelling-craft layer
 
 The catalogue SHALL provide a `modelling-conventions` skill in the `meaningfy-architecture` bundle that
@@ -55,14 +57,13 @@ the representation-specific identifier mechanics to the consuming skills.
 - **THEN** the convention ensures it is identifiable by a stable URI without requiring an explicit URI
   literal unless one is needed
 
-### Requirement: Dual-CLI parity
+### Requirement: Single-source shipping
 
-The skill SHALL ship to both Claude Code and opencode from its single source in `skills/` (installed
-from there on both CLIs, with no committed per-CLI copy), and its body SHALL stay CLI-agnostic.
+The skill SHALL ship to Claude Code from its single source in `skills/` (installed from there, with
+no committed per-CLI copy), and its body SHALL stay CLI-agnostic.
 
 #### Scenario: The catalogue is validated
 
 - **WHEN** `make validate` runs over the change
 - **THEN** `modelling-conventions` resolves under `meaningfy-architecture` in `bundles.yaml`, the
   bundle renderings are in sync, and the body-agnosticism gate passes
-

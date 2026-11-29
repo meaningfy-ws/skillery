@@ -1,4 +1,4 @@
-.PHONY: install validate lint test mods validate-spine fix-spec-links bundles opencode-report skill-inventory
+.PHONY: install validate lint test mods validate-spine fix-spec-links bundles skill-inventory
 
 install:
 	python3 -m venv .venv && . .venv/bin/activate && pip install -q -r requirements-dev.txt -r requirements-quality.txt
@@ -17,15 +17,11 @@ fix-spec-links:
 	. .venv/bin/activate && python -m tools.repo_lint --fix
 
 # bundles = render everything derived from bundles.yaml (+ agent frontmatter + VERSION):
-# .claude-plugin/marketplace.json, the bundles/ copy tree (+ openspec/schemas/meaningfy), tools/opencode-catalogue.json,
+# .claude-plugin/marketplace.json, the bundles/ copy tree (+ openspec/schemas/meaningfy)
 # and package.json version. Run after a membership, agent-frontmatter or VERSION change; the
 # gate (bundle_gates) runs inside `lint`.
 bundles:
 	. .venv/bin/activate && python -m tools.bundle_gen generate
-
-# opencode-report = print the opencode parity and gap tables (every agent rendered; nothing written).
-opencode-report:
-	node tools/skillery-opencode.mjs report
 
 test:
 	. .venv/bin/activate && python -m pytest tests/ -q

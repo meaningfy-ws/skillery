@@ -8,8 +8,7 @@ This README is the human-readable index; it summarises and points, it does not r
 Each hook intent has one or more **bindings**, classified on two axes:
 
 - **mechanism** — `git` (CLI-agnostic, one shared implementation via a git-hook manager),
-  `ci` (shared PR/Actions check), `agent` (same intent, rendered into each CLI's native binding:
-  Claude settings hooks vs opencode plugin hooks), or `mod` (a rule inside a Claude Code mod, such as
+  `ci` (shared PR/Actions check), `agent` (an intent declared for the agent runtime, not projected), or `mod` (a rule inside a Claude Code mod, such as
   navigator's strict mode; Claude Code only).
 - **phase** — `quality` (fires on commit/push) or `phase-gate` (fires on workflow transitions:
   pre-apply, pre-PR, archive).
@@ -21,8 +20,8 @@ binding (`AGENTS.md`/`CLAUDE.md`).
 ## Adoption at setup
 
 `project-setup` projects the inventory into a repo: the shared git/CI config once, and the
-agent-hook bindings for each targeted CLI. How each `mechanism` becomes a concrete, projectable
-artifact — the shared pre-commit/CI config and the per-CLI Claude/opencode agent bindings — is the
+agent-hook bindings for Claude Code. How each `mechanism` becomes a concrete, projectable
+artifact — the shared pre-commit/CI config and the Claude Code agent bindings — is the
 [binding reference](hook-bindings.md).
 
 ## Catalogue (60 intents, 70 bindings — full detail in [`inventory.yaml`](../../hooks.yaml))
@@ -30,7 +29,7 @@ artifact — the shared pre-commit/CI config and the per-CLI Claude/opencode age
 | Group | Intents | Mechanism (mostly) | Source skills |
 |-------|--------:|--------------------|---------------|
 | git / quality | 10 | git | meaningfy-git-workflow, guardrails, spec-stewardship, project-setup, epic-planning |
-| dual-CLI distribution | 7 | git · agent | this change (drift/parity/version/secret/AGENTS/body-agnosticism) |
+| distribution | 7 | git · agent | this change (drift/parity/version/secret/AGENTS/body-agnosticism) |
 | writing / quality | 6 | git · ci | technical-writing, proposal-writing, executive-communication |
 | architecture / cosmic-python | 4 | git · ci | cosmic-python, architecture |
 | conceptual-modelling / LinkML | 3 | git · agent | conceptual-modelling |

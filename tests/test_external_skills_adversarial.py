@@ -105,8 +105,8 @@ def test_bundle_on_wrong_kind_with_unknown_bundle_reports_both(tmp_path):
 
 # --- rendering
 _E = {"name": "x", "kind": "skill", "bundle": "meaningfy-core", "skills": ["a"],
-      "claude_install": "`c`", "opencode_install": "`o`"}
-TABLES = ("external-skills-claude", "external-skills-opencode")
+      "claude_install": "`c`"}
+TABLES = ("external-skills-claude",)
 
 
 @pytest.mark.parametrize("table", TABLES)
@@ -145,15 +145,15 @@ def test_entries_keep_register_order_in_the_table():
 
 
 def test_existing_tables_ignore_bundle_entries_and_keep_the_bold_name():
-    e = {**_E, "summary": "s", "opencode_status": "native", "used_by": "u"}
+    e = {**_E, "summary": "s", "used_by": "u"}
     out = skill_inventory.render_dependencies([e], "plugins")
-    assert out.splitlines()[2] == "| **x** (s) | u | native | `c` | `o` |"
+    assert out.splitlines()[2] == "| **x** (s) | u | `c` |"
 
 
 def test_existing_tables_render_a_list_cell_unchanged_for_scalars():
-    e = {"name": "x", "kind": "mcp-server", "opencode_status": "native", "transport": "t", "notes": "n"}
+    e = {"name": "x", "kind": "mcp-server", "transport": "t", "notes": "n"}
     assert skill_inventory.render_dependencies([e], "mcp").splitlines()[2] == (
-        "| **x** | t | native | n |")
+        "| **x** | t | n |")
 
 
 # --- the real register
@@ -178,14 +178,12 @@ def test_real_tables_have_one_row_per_bundle_entry_and_three_cells():
         assert all(len(re.split(r"(?<!\\)\|", r.strip("|"))) == 3 for r in rows)
 
 
-@pytest.mark.parametrize("agent,field", [("claude-code", "claude_install"), ("opencode", "opencode_install")])
-def test_real_install_commands_carry_pin_skills_and_agent(agent, field):
+def test_real_install_commands_carry_pin_skills_and_agent():
     for d in (x for x in _real() if "bundle" in x):
-        cmd = d[field]
+        cmd = d["claude_install"]
         sha = re.match(r"[0-9a-f]{40}", d["pin"]).group(0)
         assert "DO_NOT_TRACK=1 npx skills@1.8.1 add" in cmd and f"#{sha}" in cmd, d["name"]
-        assert f"--agent {agent} --global --yes" in cmd and "--agent " + (
-            "opencode" if agent == "claude-code" else "claude-code") not in cmd, d["name"]
+        assert "--agent claude-code --global --yes" in cmd, d["name"]
         listed = re.search(r"--skill (.*?) --agent", cmd).group(1).split()
         assert listed == d["skills"], d["name"]
 
@@ -206,6 +204,6 @@ def test_real_book_skills_are_lowercase_kebab_and_unique():
 def test_changing_a_bundle_entry_makes_the_setup_docs_stale():
     entries = _real()
     next(d for d in entries if "bundle" in d)["skills"].append("zzz-new")
-    for rel in skill_inventory.DEPENDENCY_DOCS[2:]:
+    for rel in ("docs/environment/setup-claude.md",):
         text = (REPO / rel).read_text(encoding="utf-8")
         assert skill_inventory.splice_dependencies(text, entries) != text, rel

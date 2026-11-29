@@ -21,6 +21,9 @@ When you add or change a modelled element, confirm:
 - **Cohesion held.** Did this class just grow a fifth unrelated responsibility? If so, split it.
 - **Vocabulary reuse considered.** Is there a published term this maps onto? Prefer mapping over
   minting.
+- **Reused term verified.** Is every external term (RML, R2RML, SKOS, …) and its namespace checked
+  against the published specification before you propose or apply it? Versions of a vocabulary
+  rename terms (RML-Core against legacy RML), and a mix goes unnoticed.
 
 ## Turning guardrails into guardrails-as-code
 

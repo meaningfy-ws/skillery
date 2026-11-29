@@ -2,12 +2,12 @@
 
 This file is the **canonical, CLI-agnostic Binding** for this repo: it mandates and routes.
 It carries no reusable knowledge — every substantive topic lives in the skill or doc it points to.
-It is consumed natively by **opencode** (`AGENTS.md`) and pointed to by **Claude Code** (`CLAUDE.md`).
-CLI-specific guidance lives in that CLI's binding, never here.
+**Claude Code** is pointed to it by `CLAUDE.md`.
+Claude Code-specific guidance lives in `CLAUDE.md`, never here.
 
 ## What this repo is
 
-A company-wide skills/agents/docs catalogue for **Claude Code and opencode**. Every artifact is
+A company-wide skills/agents/docs catalogue for **Claude Code**. Every artifact is
 exactly one of six types (defined in [`docs/development/governance.md`](docs/development/governance.md)):
 
 | Type | Home | Rule |
@@ -22,14 +22,18 @@ exactly one of six types (defined in [`docs/development/governance.md`](docs/dev
 **Single-source-of-authority rule:** if a fact belongs to a skill, it lives there and nowhere else.
 See [`docs/development/governance.md`](docs/development/governance.md) for placement rules.
 
-## Dual-CLI distribution
+## Claude Code target
 
-This catalogue runs on both Claude Code and opencode from one set of sources. **Claude Code is the
-first target for now** (P-0007): the opencode distribution is kept
-working by the existing `make validate` gates, and nothing more is owed to it. See the durable capability spec [`openspec/specs/dual-cli-distribution`](openspec/specs/dual-cli-distribution/spec.md)
-and [`docs/environment/dual-cli/`](docs/environment/dual-cli/README.md) (per-CLI setup + the source→CLI mapping + the
-external-dependency compatibility matrix). `AGENTS.md` is canonical; `CLAUDE.md` is a thin pointer
-that adds only Claude-specific guidance. **Both CLIs install only from the `releases` branch**
+The catalogue targets Claude Code only (P-0008, superseding P-0007). The second CLI's distribution
+is retired: [`docs/environment/opencode-retired.md`](docs/environment/opencode-retired.md) and the
+`distribution` spec. Four habits stay enforced:
+
+- `AGENTS.md` is canonical and `CLAUDE.md` is a thin pointer that adds only Claude Code guidance.
+- Frontmatter is strict YAML.
+- Skill bodies stay CLI-agnostic.
+- One [`VERSION`](VERSION) and one [`bundles.yaml`](bundles.yaml) manifest.
+
+The catalogue installs only from the `releases` branch
 (`meaningfy-ws/skillery#releases`), the one branch that holds the release tags and the bundles as
 real files; `.github/workflows/releases.yml` publishes it when a release lands on `main`. The
 convention and the release steps are in [`docs/development/releasing.md`](docs/development/releasing.md).
@@ -73,27 +77,17 @@ improvement loop and the Definition of Done. This binding mandates it; it does n
 - **Assigning to a bundle** — every skill and every agent is declared in exactly one bundle of
   [`bundles.yaml`](bundles.yaml), the one bundle definition. Then run `make bundles`, which renders
   `.claude-plugin/marketplace.json`, the committed `bundles/` tree (symlinks into skills/agents plus one
-  `.claude-plugin/plugin.json` per bundle), the `openspec/schemas/meaningfy` copy and
-  `tools/opencode-catalogue.json`. **Never write into `bundles/` (or those two files) by hand —
+  `.claude-plugin/plugin.json` per bundle), and the `openspec/schemas/meaningfy` copy.
+  **Never write into `bundles/` (or those generated files) by hand —
   always regenerate them with `make bundles` and commit the result;** `make validate` and CI fail on
   any difference.
 - **Boundary / related-skills** — every skill's body carries a `## Boundary & Related Skills`
   section (a body section, not frontmatter) that states its boundary and names its related skills.
   This keeps triggers crisp and prevents collisions with external neighbours.
-- **Versioning** — the root [`VERSION`](VERSION) file is the single source of version truth; both
-  CLI distributions derive their version from it.
+- **Versioning** — the root [`VERSION`](VERSION) file is the single source of version truth; the
+  marketplace and every bundle's `plugin.json` derive their version from it.
 - **Claude Code first** — anything you add or change must work on Claude Code and keep the
-  existing `make validate` gates green, the opencode ones included; the rules are below.
-
-### Dual-CLI authoring rules
-
-Skills and agents, bodies, commands, versions and hooks are written for Claude Code first (P-0007).
-The gates that `make validate` already runs for opencode stay and must pass. Beyond them, opencode
-parity is not required: no manual opencode check, no new opencode-only work, and parity is no
-reason to hold or widen a change. The rules the gates enforce are in
-[`docs/environment/dual-cli/`](docs/environment/dual-cli/README.md) and the
-[`dual-cli-distribution`](openspec/specs/dual-cli-distribution/spec.md) spec. Dropping those gates
-or that spec is a spine change: an EPIC.
+  existing `make validate` gates green; the habits that stay are in *Claude Code target* above.
 
 ## How to validate
 
@@ -104,8 +98,7 @@ what turned first full runs red in lean-delivery (finding F-1).
 
 `make validate` is the guardrail. Run it before every PR; CI runs it too (without the reasoning
 engines and the LinkML toolchain, whose tests run only locally), plus the
-`validate-spine` job (`make validate-spine`) and the `opencode-installer` job (`npm run test:opencode-installer`, the node tests of the opencode installer
-and agent renderer). See
+`validate-spine` job (`make validate-spine`). See
 [`docs/development/governance.md`](docs/development/governance.md) for what the validator enforces.
 
 ## Working conventions
@@ -124,7 +117,7 @@ and agent renderer). See
 - **Commits** — conventional commits are mandatory; see the
   [`skills/meaningfy-git-workflow`](skills/meaningfy-git-workflow) skill for the full standard.
 - **Spine / OpenSpec conventions** — the durable spec spine lives in [`openspec/`](openspec/) (the live OpenSpec instance + the forked `meaningfy` schema); how this repo runs it is in [`docs/development/spine.md`](docs/development/spine.md).
-- **External method skills land in the spine (binding).** `superpowers` (brainstorming, writing-plans, executing-plans, TDD, …) provides *disciplines*, not a parallel spec system. In a spine-wired repo, their artifacts MUST land in the spine, never in a `docs/superpowers/` tree: a **brainstorming** design feeds the **EPIC** (`openspec/changes/<id>/proposal.md`); **writing-plans is SUPERSEDED** by the **PLAN** (`design.md` + `tasks.md`, gated by `clarity-gate`); execution uses `superpowers:test-driven-development` / `subagent-driven-development`, tracked via the opsx apply command (`/opsx:apply` on Claude, `opsx-apply` on opencode). The verb↔artifact map is in [`docs/development/workflows.md`](docs/development/workflows.md#superpowers--spine). skillery **dogfoods this**: its own non-trivial changes are `openspec/changes/` EPICs.
+- **External method skills land in the spine (binding).** `superpowers` (brainstorming, writing-plans, executing-plans, TDD, …) provides *disciplines*, not a parallel spec system. In a spine-wired repo, their artifacts MUST land in the spine, never in a `docs/superpowers/` tree: a **brainstorming** design feeds the **EPIC** (`openspec/changes/<id>/proposal.md`); **writing-plans is SUPERSEDED** by the **PLAN** (`design.md` + `tasks.md`, gated by `clarity-gate`); execution uses `superpowers:test-driven-development` / `subagent-driven-development`, tracked via the opsx apply command (`/opsx:apply`). The verb↔artifact map is in [`docs/development/workflows.md`](docs/development/workflows.md#superpowers--spine). skillery **dogfoods this**: its own non-trivial changes are `openspec/changes/` EPICs.
 - **Subagents** — before spawning one, follow *Subagent dispatch* in the `guardrails` skill: spawn
   only when it pays, brief it fresh, take the base report back, and have finished work checked by a
   second subagent.
@@ -132,7 +125,7 @@ and agent renderer). See
   boundary, compact at a phase boundary right after a commit, never mid-step.
 - **Success and failure first** — for every activity, state how the work succeeds and how it fails
   before you start it. The method is the [`test-strategy`](skills/test-strategy) skill.
-- **Hooks** — hook *intent* is single-sourced in [`hooks.yaml`](hooks.yaml) (see [`docs/development/hooks.md`](docs/development/hooks.md)); git-mechanism hooks are shared across CLIs, agent-mechanism hooks are rendered per CLI.
+- **Hooks** — hook *intent* is single-sourced in [`hooks.yaml`](hooks.yaml) (see [`docs/development/hooks.md`](docs/development/hooks.md)); git-mechanism hooks run at commit, agent-mechanism hooks run in Claude Code.
 
 GitNexus scope in this repo: the code in `tools/`, `tests/` and skills' `scripts/`. This block lives here only (not in
 `CLAUDE.md`, a lint check enforces it); re-index with `npx gitnexus analyze --skip-agents-md`, which

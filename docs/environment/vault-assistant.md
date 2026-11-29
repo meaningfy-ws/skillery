@@ -20,8 +20,7 @@ the infrastructure owner.
 
 ## Start
 
-1. Install the bundle: [`dual-cli/setup-claude.md`](dual-cli/setup-claude.md) or
-   [`dual-cli/setup-opencode.md`](dual-cli/setup-opencode.md), Step 3.
+1. Install the bundle: [`setup-claude.md`](setup-claude.md), Step 3.
 2. From your owner folder (`obsidian/<you>/`, not inside the vault), run
    [`vault-setup`](../../skills/vault-setup/SKILL.md) and follow it to its final check. It also writes
    the vault's `README.md` from its README asset (never over an existing one).
@@ -49,13 +48,6 @@ here. How they work together: [`rules.md`](rules.md).
 
 `vault-conventions` is used by all of them whenever a note is written. Moving, renaming and deleting
 notes follow its one procedure: [Moving and deleting](../../skills/vault-conventions/SKILL.md#moving-and-deleting).
-
-## On opencode
-
-The skills work, with two recorded gaps: skills have no slash form, so ask for `vault-setup`,
-`vault-promote`, `vault-tidy` or `vault-daily` by name; and the vault's permission settings on opencode
-are unverified. Rules load and check on opencode, but opencode sessions are not traced, so rule
-monitoring does not see them. See [`dual-cli/compatibility.md`](dual-cli/compatibility.md).
 
 ## Changing the method
 

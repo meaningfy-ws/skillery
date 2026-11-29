@@ -5,8 +5,7 @@ Where an agent puts what the user states about how work should be done. Preferen
 corrections go to the rulebook (`rule-learner`'s approval card, then `rules.py add`), never to the
 CLI's own memory; project state goes to the spine and the repository's docs. On Claude Code the
 `rules-first` mod in `meaningfy-core` prints the stores and the routing text at session start and
-denies `feedback` and `user` notes in the auto-memory folder; on opencode the routing text in the
-global policy and `AGENTS.md` carries it alone.
+denies `feedback` and `user` notes in the auto-memory folder.
 
 ## Requirements
 
@@ -81,16 +80,6 @@ session with `meaningfy-core` installed and no global instructions (DEC-5, DEC-7
 - **THEN** the statement is a row of the rule approval card before the final summary
 - **AND** the approved rule is written by `rules.py` to the repository store by default
 - **AND** no new memory note of any type appears in auto-memory
-
-### Requirement: opencode is handled by the policy and a recorded gap
-On opencode the memory-write deny SHALL NOT apply, as there is no auto-memory. The session-start
-block SHALL be a recorded gap in `docs/environment/dual-cli/compatibility.md`, and the global policy
-SHALL route there (DEC-12).
-
-#### Scenario: opencode session
-- **WHEN** a session runs on opencode
-- **THEN** no block is injected and no write is denied
-- **AND** the global policy carries the routing, and the gap is listed in `compatibility.md`
 
 ### Requirement: Rules reach a subagent through its brief
 `rulebook` SHALL offer `load --brief --activity <a>`, which prints the `R-` and `P-` rule lines in force

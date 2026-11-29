@@ -203,9 +203,54 @@ Feature: The lead delivers a gated PLAN with a team scaled to the appetite
     Examples:
       | situation                                                    | action                                                       |
       | the report is complete and agrees with the diff              | commits without re-running any gate                          |
-      | the diff adds two tests and the reported count is unchanged  | re-runs the task gate and names the trigger in the commit    |
-      | a parallel builder touched the same file                     | re-runs the task gate and names the trigger in the commit    |
+      | the diff adds two tests and the reported count is unchanged  | returns the report and re-runs the tests, naming T1          |
+      | a parallel builder touched the same file                     | runs only the tests that file selects and names T2           |
+      | a formatting-only fix followed a green gate with its log     | re-runs no test and commits                                  |
       | the one fix pass has just ended                              | runs the full gates once and names the trigger in the commit |
+
+  # epic-delivery-test-gates DEC-7. Spec: Builders own their quality.
+  Scenario: Builders in a shared worktree run no test gate
+    Given four builders work in parallel in one worktree
+    And one of them edits the root conftest.py
+    When each builder reports its task
+    Then no builder has run a test gate, only its narrow and non-test checks
+    And the stage's tests run once, in the lead's full gates at Challenge
+
+  # epic-delivery-test-gates DEC-7, D-4, D-5. Spec: Builders own their quality.
+  Scenario Outline: Which builder runs the task gate
+    Given <builder>
+    When the lead writes its brief
+    Then the card's worktree line reads <worktree> and the builder <gate>
+
+    Examples:
+      | builder                                                     | worktree                    | gate                                              |
+      | three builders work at once in one worktree                 | shared with tasks 1.2, 1.3  | runs narrow and non-test checks only              |
+      | the riskiest task named in Prepare runs beside them         | own                         | runs the task gate                                |
+      | a task the lead recorded as needing early feedback (D-n)    | own                         | runs the task gate                                |
+      | a builder works after another in the same worktree          | own                         | runs the task gate                                |
+
+  # epic-delivery-test-gates DEC-3. Spec: Builders own their quality.
+  Scenario: A project with no test selection
+    Given a project with no change-based selection whose AGENTS.md names no task gate
+    When a builder finishes a task that added one test file
+    Then its task gate runs that test file plus the non-test checks
+
+  # epic-delivery-test-gates DEC-2. Spec test-strategy: A check runs only when its result is uncertain.
+  Scenario Outline: A check runs only when its result is uncertain
+    Given <situation>
+    When the next check is due
+    Then <outcome>
+
+    Examples:
+      | situation                                                   | outcome                                              |
+      | a test's last run was green and nothing it reads has changed | it is not re-run; the next scheduled gate is its evidence |
+      | a formatting fix follows a green lint run                   | lint may be re-run, and no test is                   |
+
+  # epic-delivery-test-gates DEC-10. Spec: guardrails Waiting.
+  Scenario: A gate runs in the background
+    Given a builder is about to run its task gate behind the machine's test queue
+    When it starts the gate
+    Then the gate runs in the background and the builder waits for its completion notice
 
   # DEC-4; D-3. Spec: Each check runs once, at its moment, with one owner.
   Scenario: Each check runs once in a stage

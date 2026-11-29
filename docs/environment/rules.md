@@ -43,7 +43,6 @@ If no vault is reachable, `load` says so once and the session carries on without
 | Claude Desktop, Code tab (local) | yes; set `MEANINGFY_VAULT` in the `env` key of `~/.claude/settings.json` ([`setup.md`](setup.md)) |
 | Claude Desktop, Cowork | not yet verified |
 | Claude Desktop chat, claude.ai | no: skill code runs in an Anthropic container with no path to your machine |
-| opencode | yes; sessions are not traced ([Known limits](#known-limits)) |
 
 Scheduled and unattended agents do not load your rules.
 
@@ -210,9 +209,6 @@ What the mod leaves alone:
 - The mod fails open: if it cannot read its input, or the deny data it takes from the rulebook
   (`memory-deny.json`), the session and the write go on.
 
-On opencode the block is a recorded gap and the deny does not apply
-([`dual-cli/compatibility.md`](dual-cli/compatibility.md)).
-
 ## Where to read more
 
 - [`rule-model.md`](../../skills/rulebook/references/rule-model.md): the twelve types, strength,
@@ -227,9 +223,6 @@ On opencode the block is a recorded gap and the deny does not apply
 
 ## Known limits
 
-- **opencode sessions are not traced.** Rules load and check there, but Langfuse does not see them,
-  so a rule used only on opencode looks unused. See
-  [`dual-cli/compatibility.md`](dual-cli/compatibility.md).
 - **Partly confirmed on a live Langfuse.** `stats` reads the company server and its response shape
   matches; a traced `rules.py` call has not been counted yet. If the format differs, `stats` warns and
   raises no usage flag instead of calling every rule unused.

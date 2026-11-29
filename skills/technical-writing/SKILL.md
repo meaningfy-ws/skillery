@@ -93,6 +93,9 @@ loading this skill starts it. When it runs in a delivery, and the load order, ar
 ## Writing style
 
 - Direct language, no fluff. Prefer tables and lists over long prose.
+- Reuse before writing: summarise what a specification of record states and link to it, never
+  restate its requirements; keep passages that already explain well and polish them for coherence
+  rather than rewrite them; strengthen the project's existing example rather than invent a second.
 - Code examples where they clarify; file:line references when explaining code.
 - AsciiDoc: follow Antora conventions (`docs/antora.yml`, `docs/antora-playbook.yml`).
 - Markdown: standard GitHub-flavored.

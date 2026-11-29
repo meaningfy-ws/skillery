@@ -19,9 +19,6 @@ def _matrix(root: Path, matrix: dict | None = None, raw: str | None = None) -> N
     (root / "skills" / "guardrails" / "assets").mkdir(parents=True, exist_ok=True)
     (root / MATRIX_FILE).write_text(
         raw if raw is not None else json.dumps(MATRIX if matrix is None else matrix), encoding="utf-8")
-    (root / "tools").mkdir(exist_ok=True)
-    (root / "tools" / "opencode-agent-map.json").write_text(
-        json.dumps({"modelAliases": {"opus": "o", "sonnet": "s", "haiku": "h"}}), encoding="utf-8")
 
 
 def _agent(root: Path, name: str, model: str | None, role: object = None) -> None:

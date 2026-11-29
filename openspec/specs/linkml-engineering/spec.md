@@ -8,7 +8,9 @@ ship for deriving LinkML from an upstream source, authoring it with LinkML-speci
 complete-and-correct OWL/SHACL plus the wider target set through custom templates and make-target
 automation, generating per-module artefacts, and establishing quality gates chosen with the user — and
 the three-way boundary with `modelling-conventions` (reused) and `conceptual-modelling` (delegated to).
+
 ## Requirements
+
 ### Requirement: linkml-engineering owns the operational LinkML craft
 
 The catalogue SHALL provide a `linkml-engineering` skill in the `meaningfy-architecture` bundle that
@@ -160,10 +162,10 @@ layout, and skip them otherwise.
 - **WHEN** the project does not use LinkML
 - **THEN** it skips the LinkML scaffolding entirely
 
-### Requirement: Dual-CLI parity and deferred scope
+### Requirement: Single-source shipping and deferred scope
 
-The skill SHALL ship to both Claude Code and opencode from its single source in `skills/` (installed
-from there on both CLIs, with no committed per-CLI copy), and its body SHALL stay CLI-agnostic. This
+The skill SHALL ship to Claude Code from its single source in `skills/` (installed from there, with
+no committed per-CLI copy), and its body SHALL stay CLI-agnostic. This
 skill SHALL NOT introduce a model2owl configuration/transformation skill, an ontology/semantic-modelling
 skill, or a greenfield LinkML workflow. Custom generator code IS in scope for the
 skill — tested, projectable scripts shipped in its `scripts/linkml_neo4j/` (see the generators
@@ -245,4 +247,3 @@ discipline already used for the `meaningfy` OpenSpec schema.
 - **WHEN** a change proposes adding or modifying generator code under `skills/linkml-engineering/`
 - **THEN** it is accepted when the code lives in `scripts/linkml_neo4j/` and passes the generators'
   tests in skillery's `tests/`
-

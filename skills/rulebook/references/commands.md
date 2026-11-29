@@ -99,19 +99,3 @@ In `~/.claude/settings.json`, under `permissions.allow`; it covers the vault and
   `Bash(python3 *rules.py *)` would allow any other Python program.
 - **Not yet tested live.** On the owner's first `load`, confirm it runs without a prompt. If Claude
   Code warns about the wildcard, drop the rule and approve the script.
-
-### opencode
-
-In the user-level `~/.config/opencode/opencode.json`:
-
-```json
-{ "permission": { "bash": { "python3 <home>/.config/opencode/skills/rulebook/scripts/rules.py *": "allow" } } }
-```
-
-- `<home>` is the home folder written out; on Windows, `python` and its path.
-- For a project install (`skillery-opencode install --project`), the path is
-  `<repo>/.opencode/skills/rulebook/scripts/rules.py`; add the rule to the repository's settings.
-- opencode's `*` matches any text, so a pinned path is the narrowest rule: `python3 *rules.py *` would
-  allow any Python program naming `rules.py`. The last matching rule in a map wins; how opencode
-  merges the user file with the vault's `"*": "ask"` is not verified, so if the script still prompts
-  in the vault, approve it. **Not tested live.**

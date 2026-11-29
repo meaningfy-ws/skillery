@@ -5,9 +5,8 @@
 mechanisms are only declared. It points at templates; it does not duplicate the inventory.
 
 The rule the whole design turns on: **one intent, mechanism decides duplication.**
-`git` and `ci` bindings are CLI-agnostic — a *single* shared implementation serves both Claude Code
-and opencode. `agent` bindings are declared only; the agent-runtime hooks that run are mods
-(Claude Code) and the catalogue's plugin (opencode).
+`git` and `ci` bindings are CLI-agnostic — a *single* shared implementation serves them. `agent`
+bindings are declared only; the agent-runtime hooks that run are mods (Claude Code).
 
 ## `git` mechanism — one shared implementation
 
@@ -37,9 +36,9 @@ and a `ci` binding (server-side branch protection); the `ci` half is the authori
 
 ## `ci` mechanism — one shared PR check
 
-`ci`-mechanism intents (`parity-check`, `reference-discipline`, `import-linter-contracts`'s PR half,
-the phase-gate reviews) are GitHub Actions jobs that call `make` targets. Shared across CLIs — CI
-does not know or care which agent authored the branch. Templates live in
+`ci`-mechanism intents (`reference-discipline`, `import-linter-contracts`'s PR half,
+the phase-gate reviews) are GitHub Actions jobs that call `make` targets. CI does not know or care which
+agent authored the branch. Templates live in
 [`../skills/project-setup/assets/templates/ci/`](../../skills/project-setup/assets/templates/ci/)
 (`ci.yaml.tmpl` calls `make validate`).
 
@@ -47,12 +46,11 @@ does not know or care which agent authored the branch. Templates live in
 
 `agent`-mechanism intents name an event inside the agent runtime (PreToolUse, PostToolUse, Stop,
 SessionStart, …) where a check would belong. They are **declared only**: nothing renders a
-`settings.json` hook, a `scripts/hooks/*.sh` script or a `.opencode/plugin/*` file for them, and
+`settings.json` hook or a `scripts/hooks/*.sh` script for them, and
 `project-setup` does not project them. An `agent` binding records the intent and its trigger so a
 later binding has one place to start from.
 
-The agent-runtime hooks that do run ship with the catalogue, as a `mod` (next section) in a bundle
-and, for opencode, through the catalogue's plugin.
+The agent-runtime hooks that do run ship with the catalogue, as a `mod` (next section) in a bundle.
 
 ## `mod` mechanism — a hooks module shipped in a bundle
 
@@ -64,9 +62,5 @@ declares `"mode": "strict"`, or in any session switched with `/navigator mode st
 `no-poll-loops`. Each `navigator-strict-*` id equals the `id` of one rule in
 `mods/navigator/lib/strict.ts`; `no-poll-loops` is the folder name of a plain mod. The lint check
 `mod_bindings_match` keeps each side equal to its intents. Nothing is projected at setup:
-installing the bundle is the binding.
-
-opencode has no navigator, a recorded gap in
-[`compatibility.md`](../environment/dual-cli/compatibility.md). `no-poll-loops` does run there:
-`tools/opencode-plugin.mjs` reuses the mod's `check`, whatever the bundle selection (see
-[`mods.md`](mods.md#no-poll-loops)).
+installing the bundle is the binding. The plain mod is described in
+[`mods.md`](mods.md#no-poll-loops).
