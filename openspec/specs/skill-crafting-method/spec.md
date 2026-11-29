@@ -4,7 +4,9 @@
 What skillery's skill-development method owns and what it adopts by reference from the published
 methods: proportionate tests, the description rule, hooks for must-hold rules, third-party content,
 on-demand evals, and why the method stays inside skillery for now.
+
 ## Requirements
+
 ### Requirement: The method states what it owns and what it adopts by reference
 
 `docs/development/README.md` SHALL keep as its own text only what no published method covers: the
@@ -97,8 +99,7 @@ SHALL cite OWASP AST01, AST02, AST03, AST05, AST07 and AST10 for these rules.
 Skill evals SHALL use `skill-creator` on Claude Code, as shipped, with the agentskills.io trigger
 method as the default numbers. The repository SHALL provide a GitHub Actions workflow that runs
 `claude plugin eval` for one bundle, started by hand only, with a cost ceiling, a pinned model and no
-publication of the report. It SHALL NOT run on push, pull request or release. The absence of an
-opencode eval runner SHALL be stated in the method as a gap.
+publication of the report. It SHALL NOT run on push, pull request or release.
 
 #### Scenario: Someone wants evidence for a bundle
 
@@ -123,4 +124,3 @@ repository root that has a `skills/` directory, so a later separation needs no r
 - **WHEN** the method checks run on a root containing only `skills/foo/SKILL.md` with a
   `## Boundary & Related Skills` section
 - **THEN** they report no error; the catalogue checks are not part of that run
-
