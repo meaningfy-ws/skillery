@@ -1,29 +1,9 @@
 {
   "name": "meaningfy-skillery",
   "version": "3.24.0",
-  "description": "Meaningfy skill catalogue and OpenCode bundle installer",
-  "type": "module",
+  "description": "Dev manifest of the Meaningfy skillery mods (TypeScript types and checks)",
   "private": true,
-  "main": "tools/opencode-plugin.mjs",
-  "bin": {
-    "skillery-opencode": "tools/skillery-opencode.mjs"
-  },
-  "files": [
-    "skills",
-    "agents",
-    "tools/opencode-catalogue.json",
-    "tools/opencode-agent-map.json",
-    "tools/opencode-plugin.mjs",
-    "tools/opencode-bundle-lib.mjs",
-    "tools/skillery-opencode.mjs",
-    "mods/no-poll-loops/no-poll-loops.mjs",
-    "mods/no-shell-edits/no-shell-edits.mjs",
-    "README.md",
-    "LICENSE"
-  ],
-  "scripts": {
-    "test:opencode-installer": "node --test tests/opencode-bundle-installer.test.mjs"
-  },
+  "type": "module",
   "engines": {
     "node": ">=22.6"
   },

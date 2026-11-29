@@ -1,6 +1,6 @@
 # bundles.yaml — the one bundle definition (single-source-distribution DEC-2).
 # After any membership change, or any agent-frontmatter change, run `make bundles`.
-# Never edit .claude-plugin/marketplace.json, bundles/ or tools/opencode-catalogue.json by hand.
+# Never edit .claude-plugin/marketplace.json, or bundles/ by hand.
 name: meaningfy-skillery
 owner: {name: Meaningfy, email: info@meaningfy.ws}
 description: Meaningfy company-wide skills, agents, methodologies, and engineering standards for working with LLM agents consistently

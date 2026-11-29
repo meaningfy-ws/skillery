@@ -47,9 +47,6 @@ DEPENDENCIES_FILE = "dependencies.yaml"
 DEPENDENCY_DOCS = ("docs/environment/dual-cli/compatibility.md", "docs/environment/dual-cli/mcp-setup.md",
                    "docs/environment/dual-cli/setup-claude.md", "docs/environment/dual-cli/setup-opencode.md")
 DEPENDENCY_KINDS = ("plugin", "skill", "cli-tool", "mcp-server", "service", "framework")
-# opencode_status keyword -> how the matrix shows it; the qualifier after the keyword is kept.
-DEPENDENCY_STATUSES = {"native": "native", "claude-compat": "`.claude/`-compat",
-                       "unsupported": "unsupported", "unverified": "**UNVERIFIED**"}
 USE_CASE_STATUSES = ("covered", "partial", "missing")
 CORE_BUNDLE = "meaningfy-core"
 
@@ -548,25 +545,18 @@ def generate_use_cases(repo: Path) -> str:
 
 _DEP_TABLES = {
     "plugins": (lambda d: d["kind"] != "mcp-server",
-                ("Dependency", "Used by", "opencode status", "Claude install", "opencode install / gap"),
-                ("used_by", "opencode_status", "claude_install", "opencode_install")),
+                ("Dependency", "Used by", "Claude install"),
+                ("used_by", "claude_install")),
     "mcp": (lambda d: d["kind"] == "mcp-server",
-            ("MCP server", "Transport", "opencode status", "Notes"),
-            ("transport", "opencode_status", "notes")),
+            ("MCP server", "Transport", "Notes"),
+            ("transport", "notes")),
     "mcp-setup": (lambda d: d["kind"] == "mcp-server" and "why" in d,
                   ("Server", "Why", "Local package or hosted?"), ("why", "hosting")),
     # First cell is the bundle, not the bold name (orchestrate-external-skills D-7).
     "external-skills-claude": (lambda d: "bundle" in d, ("Bundle", "Skills", "Install"),
                                ("bundle", "skills", "claude_install")),
-    "external-skills-opencode": (lambda d: "bundle" in d, ("Bundle", "Skills", "Install"),
-                                 ("bundle", "skills", "opencode_install")),
 }
 _DEP_BLOCK = re.compile(r"(<!-- GENERATED:dependencies:([a-z-]+) -->\n).*?(<!-- /GENERATED -->)", re.DOTALL)
-
-
-def _dep_status(status: str) -> str:
-    key, _, rest = status.partition(" ")
-    return DEPENDENCY_STATUSES.get(key, key) + (f" {rest}" if rest else "")
 
 
 def render_dependencies(entries: list[dict], table: str) -> str:
@@ -575,8 +565,7 @@ def render_dependencies(entries: list[dict], table: str) -> str:
     keep, heads, fields = _DEP_TABLES[table]
     lines = ["| " + " | ".join(heads) + " |", "|" + "---|" * len(heads)]
     for d in filter(keep, entries):
-        cells = [_dep_status(d[f]) if f == "opencode_status"
-                 else ", ".join(d[f]) if isinstance(d.get(f), list) else str(d.get(f, "")) for f in fields]
+        cells = [", ".join(d[f]) if isinstance(d.get(f), list) else str(d.get(f, "")) for f in fields]
         if not table.startswith("external-skills-"):
             cells.insert(0, f"**{d['name']}**" + (f" ({d['summary']})" if d.get("summary") else ""))
         lines.append("| " + " | ".join(cells) + " |")

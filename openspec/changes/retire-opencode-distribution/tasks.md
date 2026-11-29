@@ -2,23 +2,23 @@
 
 ## 0. Before the first edit (lead)
 
-- [ ] 0.1 Record `evidence/p1-before.txt` (design.md#d-6), and run GitNexus `impact` upstream on
+- [x] 0.1 Record `evidence/p1-before.txt` (design.md#d-6), and run GitNexus `impact` upstream on
   `render`, `agent_frontmatter`, `_agent_map` and `render_dependencies`, plus a `git grep` for each
   path to be deleted (RISK-3). A HIGH or CRITICAL result goes to the developer before the briefs.
 
 ## 1. Stage 1 — tooling (one builder; the generator, lint and inventory share tests)
 
-- [ ] 1.1 `gen.py`: add the `MODEL_ALIASES` and `AGENT_TYPES` constants; delete `AGENT_MAP`,
+- [x] 1.1 `gen.py`: add the `MODEL_ALIASES` and `AGENT_TYPES` constants; delete `AGENT_MAP`,
   `_agent_map` and `CATALOGUE`; `render()` returns two values; update `write`, `gate_errors`,
   `_version_errors` and `__main__.py`'s docstring (design.md#d-1, #d-2). Spec: *Agent vocabulary is
   checked*, *Generation traces to a single source*, *Single version source*.
-- [ ] 1.2 `lint.py`: `_agent_modes` and `agent_model_matrix` read the constants; drop the `.opencode`
+- [x] 1.2 `lint.py`: `_agent_modes` and `agent_model_matrix` read the constants; drop the `.opencode`
   skip dir; drop `opencode_status` and `opencode_install` from `_DEP_REQUIRED` and their status-keyword
   check (design.md#d-1). Remove or neutralise every other opencode mention in the file, because the
   P3 allow-list hides them: the comments and docstrings at lines 30, 66, 384, 669, 1369, 1585 and
   1596 (1596 goes with the activity-tools column in 2.3). Spec: *Agent vocabulary is checked*, *External dependencies are registered
   once*.
-- [ ] 1.3 `skill_inventory.py`: drop the opencode columns and the `external-skills-opencode` table.
+- [x] 1.3 `skill_inventory.py`: drop the opencode columns and the `external-skills-opencode` table.
   In the same task, delete the `external-skills-opencode` GENERATED block from
   `docs/environment/dual-cli/setup-opencode.md`. The file itself goes in 2.1, so stage 1 breaks
   no link. This leaves no marker for a removed table (design.md#stages, error matrix).
@@ -27,18 +27,18 @@
   `opencode.json` mcp ``), which becomes the Claude `.mcp.json` shape. Then confirm with
   `grep -n -iE 'opencode|both CLIs' dependencies.yaml` that nothing is left. Run
   `make skill-inventory`. Spec: *External dependencies are registered once*.
-- [ ] 1.4 Delete `tools/skillery-opencode.mjs`, `tools/opencode-bundle-lib.mjs`,
+- [x] 1.4 Delete `tools/skillery-opencode.mjs`, `tools/opencode-bundle-lib.mjs`,
   `tools/opencode-plugin.mjs`, `tools/opencode-agent-map.json`, `tools/opencode-catalogue.json`,
   `tools/opencode_gen/`, `.opencode-version` and `tests/opencode-bundle-installer.test.mjs`. Strip
   `package.json` to `name`, `version`, `private`, `type`, `engines`, `license`, `repository` and
   `devDependencies`, and set its description to the mods' dev manifest (DEC-7). Update
   `package-lock.json` with `npm install --package-lock-only` (design.md#stages).
-- [ ] 1.5 `Makefile` (drop `opencode-report` and fix the `bundles` comment); `validate.yml` (drop
+- [x] 1.5 `Makefile` (drop `opencode-report` and fix the `bundles` comment); `validate.yml` (drop
   the `opencode-installer` job and the catalogue from the drift diff); `releases.yml` comment;
   `.gitignore` (drop the `.opencode/` entry); `bundles.yaml` header comment;
   `tools/bundle_gen/__init__.py` docstring; `.github/ISSUE_TEMPLATE/defect.yml` (line 22)
   (design.md#stages).
-- [ ] 1.6 Rewrite the tests in design.md#tests, except the rulebook, activity-tools and P3 rows,
+- [x] 1.6 Rewrite the tests in design.md#tests, except the rulebook, activity-tools and P3 rows,
   which belong to stage 2.
 - [ ] 1.7 Stage check: P1 diff empty (design.md#d-6; `@manual` scenario 1 of
   `tests/features/claude-only-distribution.feature`); `make bundles` leaves no diff;
@@ -82,7 +82,7 @@
 
 ## Roadmap
 
-- [ ] 0.1 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 2.0 · [ ] 2.1
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] 1.7 · [ ] 2.0 · [ ] 2.1
   · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6
 
 ## Archive notes (for `spec-stewardship`)
