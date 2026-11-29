@@ -53,6 +53,12 @@ reader finishes the how-to without asking a question" is a test. "This section f
 turn it into a criterion ("a reader cannot find the install step in under a minute") or record it as
 an opinion. A finding without a criterion is never a failed test.
 
+### When a check runs
+
+Run a check when its result is uncertain. A test run whose result you already know is not run: the
+next gate that runs it anyway is its evidence. A non-test check (lint, types, architecture, docs) is
+cheap and may be re-run. `epic-delivery` applies this to the stage loop.
+
 ### Verification and validation
 
 Verification asks "did we build it right?": each artefact against its own specification, mostly by
@@ -138,9 +144,9 @@ fill a row.
 
 | Question | If not | Action |
 |---|---|---|
-| Were success and failure stated before the work? | the criteria are hindsight | restate them, then re-run the checks |
+| Were success and failure stated before the work? | the criteria are hindsight | restate them, then re-run the checks whose result is now uncertain |
 | Has each question of the family a check or a named gap? | a question goes unanswered | add the gap, state the criterion, let a person judge |
-| Did every failed criterion go back to the work? | a patch hides the miss | revise the work and run the check again |
+| Did every failed criterion go back to the work? | a patch hides the miss | revise the work and re-run the checks whose result is now uncertain |
 | Is each `VAL` result and each accepted miss a person's decision? | an agent closed it | hand it to the developer or the owner |
 
 ## Boundary & Related Skills

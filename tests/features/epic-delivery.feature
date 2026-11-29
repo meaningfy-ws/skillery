@@ -204,8 +204,17 @@ Feature: The lead delivers a gated PLAN with a team scaled to the appetite
       | situation                                                    | action                                                       |
       | the report is complete and agrees with the diff              | commits without re-running any gate                          |
       | the diff adds two tests and the reported count is unchanged  | re-runs the task gate and names the trigger in the commit    |
-      | a parallel builder touched the same file                     | re-runs the task gate and names the trigger in the commit    |
+      | a parallel builder touched the same file                     | runs only the tests that file selects and names T2           |
+      | a formatting-only fix followed a green gate with its log     | re-runs no test and commits                                  |
       | the one fix pass has just ended                              | runs the full gates once and names the trigger in the commit |
+
+  # epic-delivery-test-gates DEC-7. Spec: Builders own their quality.
+  Scenario: Builders in a shared worktree run no test gate
+    Given four builders work in parallel in one worktree
+    And one of them edits the root conftest.py
+    When each builder reports its task
+    Then no builder has run a test gate, only its narrow and non-test checks
+    And the stage's tests run once, in the lead's full gates at Challenge
 
   # DEC-4; D-3. Spec: Each check runs once, at its moment, with one owner.
   Scenario: Each check runs once in a stage

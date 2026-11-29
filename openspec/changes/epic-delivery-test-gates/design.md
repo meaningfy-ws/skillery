@@ -11,15 +11,15 @@ Three rules still run tests whose result is already known:
 - parallel builders in one worktree each run a change-based gate over every builder's edits
   (`stage-loop.md:32-33`, `team-and-briefs.md:113`).
 
-`test-strategy` re-runs unconditionally (`SKILL.md:141, 143`). `guardrails` *Waiting*
-(`SKILL.md:98-100`) puts a command in the background only when it is longer than the timeout, but a
-queued gate's length is not known in advance. The failure cases are in `inputs/seeds/`.
+`test-strategy` re-runs unconditionally (`SKILL.md:141, 143`). `guardrails` *Waiting* backgrounds
+only a command longer than the timeout; a queued gate's length is unknown. Failure cases:
+`inputs/seeds/`.
 
 ## Goals / Non-Goals
 
 **Goals:** each test runs once per stage in the full gates, plus narrow runs whose result is
 uncertain. The principle lives in `test-strategy` and its application in `epic-delivery`.
-**Non-goals:** the proposal's no-gos.
+**Non-goals:** the no-gos.
 
 ## Decisions
 
@@ -45,13 +45,12 @@ The EPIC's DEC-1 to DEC-12 hold. The rule text is the spec deltas, `specs/epic-d
 - **D-6 Order with the parallel branch.** PR #394 (`feat/learned-rules-into-skills`, session
   `agent-skills-73`) edits the same `guardrails` *Waiting* bullet, the Worktrees paragraph of
   `team-and-briefs.md` and the CHANGELOG `[Unreleased]` block. It merges first; this branch rebases
-  on it before task 1.1, and DEC-10's sentence goes after theirs.
+  on it before task 1.1 (done), and DEC-10's sentence goes after theirs.
 
 ## Delivery decisions
 
-- **D-7 The lead edits inline.** Every task is a rewording of at most about ten lines in a file the
-  lead read while planning, so the lead applies the edits with Edit and briefs no builder: a brief
-  would re-read the same context. The commit bodies say `lead-fixed: task <n>`.
+- **D-7 The lead edits inline.** Each task rewords at most about ten lines in a file the lead
+  already read, so the lead edits and briefs no builder (`lead-fixed: task <n>` in commits).
 
 ## Attack (inline, P-0006 at SMALL)
 
@@ -60,7 +59,7 @@ The EPIC's DEC-1 to DEC-12 hold. The rule text is the spec deltas, `specs/epic-d
 | Two builders in sequence in one worktree lose their gate | D-5; the spec says "in parallel" |
 | Fixers in one batch share a worktree | error row 6; no change |
 | An own worktree has no selection data | error row 7 |
-| Text pins the old rules | only `epic-delivery.feature:206-207` and `stage-loop.md:37, 50, 176`, in tasks 1.2 and 1.6 (searched tests, tools, mods, agents, docs) |
+| Text pins the old rules | only `epic-delivery.feature:206-207`, `stage-loop.md:37, 50, 176` (tasks 1.2, 1.6) |
 | A parallel branch edits the same bullets | D-6 |
 
 ## Algorithm / approach

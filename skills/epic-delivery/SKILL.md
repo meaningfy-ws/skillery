@@ -139,7 +139,7 @@ the demo's rule by appetite, the review's questions and the evidence folder.
 
 | Question | If not | Action |
 |---|---|---|
-| Does every worker report agree with its diff and carry every field? | T1 | Re-run the task gate; fix the brief whose report line was unclear |
+| Does every worker report agree with its diff and carry every field? | T1 | Return the report for the field; re-run tests only if the outcome is in doubt; fix the brief whose report line was unclear |
 | Is the review set the appetite's, no larger? | Wasted rounds | Scale it from the workflow file |
 | Are the result lines, `accepted=<n>`, under `Results` in the PR body? | The round is not counted | Add them |
 | Is every finding below Critical listed "under the floor"? | A silent drop | One line each under `## Delivery decisions` |
