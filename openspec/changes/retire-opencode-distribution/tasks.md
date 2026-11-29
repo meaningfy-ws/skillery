@@ -40,7 +40,7 @@
   (design.md#stages).
 - [x] 1.6 Rewrite the tests in design.md#tests, except the rulebook, activity-tools and P3 rows,
   which belong to stage 2.
-- [ ] 1.7 Stage check: P1 diff empty (design.md#d-6; `@manual` scenario 1 of
+- [x] 1.7 Stage check: P1 diff empty (design.md#d-6; `@manual` scenario 1 of
   `tests/features/claude-only-distribution.feature`); `make bundles` leaves no diff;
   `make validate` green.
 
@@ -73,7 +73,9 @@
 - [ ] 2.4 Supersede P-0007 through `rule-learner` and `rules.py` (DEC-6); write the CHANGELOG
   *Unreleased → Removed* entry naming the revival release (DEC-3) (design.md#stages).
 - [ ] 2.5 Add `lint.opencode_retired` with its allow-list and its tests (design.md#d-3), wired into
-  the lint run. Spec: *opencode is retired*.
+  the lint run, and delete `test_no_table_renders_for_a_retired_name` in
+  `tests/test_skill_inventory.py`, which names the retired table (stage-1 review L5-3). Spec:
+  *opencode is retired*.
 - [ ] 2.6 Stage check: `make skill-inventory`, `make bundles`; P1 (stage-2 form, `@manual`
   scenario 2); P3 green, and the reviewed `git grep -n -iE 'opencode|dual[- ]cli|both CLIs'` of
   `lint.py` and its test file (design.md#d-3, `@manual` scenario 3);
@@ -82,7 +84,7 @@
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] 1.7 · [ ] 2.0 · [ ] 2.1
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [ ] 2.0 · [ ] 2.1
   · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6
 
 ## Archive notes (for `spec-stewardship`)
