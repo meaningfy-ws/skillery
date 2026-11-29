@@ -6,7 +6,9 @@ work starts: the `test-strategy` skill. This capability covers what that skill o
 definition of a test, the six questions, the five stances), the matrix that maps each activity
 family and question to the check that answers it, the inventory behind the matrix, and the proofs
 that keep them honest (inventory coverage, one home per fact, the trigger probes).
+
 ## Requirements
+
 ### Requirement: One discipline, stated once
 The catalogue SHALL hold one skill, `test-strategy` in `meaningfy-core`, that owns the loop every
 activity follows (state how the work succeeds and how it fails before doing it, do it, challenge it
@@ -100,3 +102,17 @@ design D-7).
 - **WHEN** someone reads the `ADQ` row of the UI matrix
 - **THEN** it names the broken-screen check, its id, the owner `ui-testing` and status `exists`
 
+### Requirement: A check runs only when its result is uncertain
+`test-strategy` SHALL state, once, that a test run whose result is already known is not run, and
+that the next gate which runs that test anyway is its evidence. A non-test check (lint, types,
+architecture, docs) MAY be re-run, because it is cheap. Its *Before you hand over* rows SHALL
+re-run only the checks whose result is now uncertain. `epic-delivery` SHALL apply the principle
+and cite it, never restate it (epic-delivery-test-gates DEC-2).
+
+#### Scenario: A certain result
+- **WHEN** a check's last run was green and nothing it reads has changed in a way that could change the outcome
+- **THEN** it is not re-run, and the next scheduled gate is its evidence
+
+#### Scenario: A cheap non-test check
+- **WHEN** a formatting fix follows a green lint run
+- **THEN** lint may be re-run, and no test is

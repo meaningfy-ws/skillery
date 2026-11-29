@@ -135,6 +135,22 @@ None.
 - `epic-delivery`: the builder's checks, the triggers and the shared worktree.
 - `test-strategy`: a check runs only when its result is uncertain.
 
+## Delivered (2026-11-29)
+
+One stage, PR #396, merged. The solution outline items 1–6 were delivered as shaped. Evidence:
+- the gates: `make validate` green before and after the fix pass;
+- the replay (`evidence/replay.md`): 1 test run in place of 5–6;
+- the clarity gate: 9.2/10.
+
+Differences from the shape:
+- The lead edited inline and briefed no builder (D-7).
+- The review's six findings, none Critical, were all fixed at the developer's choice (D-8). The fixes:
+  - `test-strategy` inventory CHK-20 updated;
+  - "shared" means concurrent;
+  - the run-once rule lives on the card only;
+  - four more scenarios.
+- Not delivered, as decided: #390 item 7 (#395, DEC-11) and #366 (it waits for #363).
+
 ## Impact
 
 Skills `epic-delivery` and `implementer` (meaningfy-building); `test-strategy` and `guardrails`
