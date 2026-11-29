@@ -1,8 +1,10 @@
 # external-dependency-register Specification
 
 ## Purpose
-One structured record per external dependency the catalogue relies on (plugin, skill-pack, CLI tool, MCP server, service or framework), validated by lint, from which the dual-CLI compatibility tables and the MCP setup table are rendered.
+One structured record per external dependency the catalogue relies on (plugin, skill-pack, CLI tool, MCP server, service or framework), validated by lint, from which the external-dependency tables and the MCP setup table are rendered.
+
 ## Requirements
+
 ### Requirement: External dependencies are recorded once, in a structured register
 
 Every external plugin, skill, CLI tool, MCP server, service or framework the catalogue relies on SHALL
@@ -17,12 +19,11 @@ an unknown key, an unknown `kind` or `status`, or a missing `pin`.
 
 ### Requirement: The compatibility tables are rendered from the register
 
-The dependency tables in `docs/environment/dual-cli/compatibility.md` and `mcp-setup.md` SHALL be
+The dependency tables in `docs/environment/external-dependencies.md` and `mcp-setup.md` SHALL be
 generated from `dependencies.yaml` between generated-section markers, and drift between the register
 and the docs SHALL fail validation. The prose around the tables stays hand-written.
 
 #### Scenario: A register edit without regeneration
 
-- **WHEN** a contributor changes a dependency's opencode status and does not run `make skill-inventory`
+- **WHEN** a contributor changes a dependency's `claude_install` and does not run `make skill-inventory`
 - **THEN** validation fails and names the regeneration command
-

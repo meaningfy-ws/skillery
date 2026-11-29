@@ -73,7 +73,7 @@ The root `AGENTS.md` SHALL mandate the repo work loop — the change path (EPIC 
 
 #### Scenario: The checklist matches the tooling
 - **WHEN** the Definition of Done names a command
-- **THEN** that command is a `make` target that exists, and no step names `make generate-opencode`
+- **THEN** that command is a `make` target that exists
 
 ### Requirement: External skills are referenced, vendored only with provenance
 External skills SHALL be declared as dependencies and linked, not copied into `skills/`; this rule SHALL be stated in `docs/development/governance.md` and checked by the Definition of Done. A skill adopted into `skills/` from an external source SHALL carry a provenance note (source, commit, licence, date) and SHALL be reviewed in full before any upstream change is pulled.
