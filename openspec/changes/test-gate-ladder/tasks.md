@@ -37,7 +37,7 @@ Branch: `feat/365-test-gate-ladder`, off `develop`. Before 1.2, rebase on `devel
   1.2 and 1.3. It covers rdf-persistence's `AGENTS.md:72-86` gate table and
   `fixtures.py:86-114` through the merged text. Acceptance: every row and the fixture map to a rung
   or bullet, with nothing missing or contradicting, or the gap is listed and fixed.
-- [ ] 1.6 Close-out. Depends on all.
+- [x] 1.6 Close-out. Depends on all.
   - A CHANGELOG `[Unreleased]` line for the installer: the ladder in `test-strategy`, and parallel
     test sessions in `project-setup`.
   - A comment on #363 that its method is in place, drafted in the PR body and posted only with the
@@ -51,7 +51,7 @@ and in CI.
 
 ## Roadmap
 
-- [x] 1.1 → [x] 1.2 · [x] 1.3 → [x] 1.4 · [ ] 1.5 → [ ] 1.6
+- [x] 1.1 → [x] 1.2 · [x] 1.3 → [x] 1.4 · [x] 1.5 → [x] 1.6
 
 ## Verification
 

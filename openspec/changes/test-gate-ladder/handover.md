@@ -1,23 +1,26 @@
-# Hand-over: test-gate-ladder, after planning
+# Hand-over: test-gate-ladder, after stage 1
 
 ## Done
-The EPIC is shaped and the PLAN is gated at 9.1/10 (`evidence/clarity-gate.md`). The developer
-signed off all 11 scenarios on 2026-11-29. Committed on `feat/365-test-gate-ladder`, in the worktree
-`../skillery-test-gate-ladder`; not pushed.
+Stage 1 (tasks 1.1 to 1.6) is delivered in PR #401: the gate ladder in `test-strategy`, parallel
+test sessions in `project-setup`, the stage-loop citation, the single-home test and the replay
+(`evidence/replay.md`, no gap). One review pass (L2+L3), one fix pass (DD-4), full gates twice.
 
 ## Decided since the PLAN
-None.
+DD-1 to DD-4 in `deviations.md` (lead's delivery decisions, for the developer to validate).
 
 ## Open
-- RISK-6: `project-setup` has 6 bytes of prose headroom; the trim follows design.md D-4, then one
-  question to the developer.
-- RISK-3: rebase on `develop` before task 1.2 if `harden-checks-and-tests` has touched `software.md`.
+- #402: the three `test_quality` ruff errors (pre-existing; they appear wherever ruff 0.17.5 is
+  installed). `make validate` is red on them until it is fixed.
+- The comment on #363 is drafted in the PR body; it is posted only with the developer's OK.
+- Under the floor, for a later wording pass: `make test-seed` has no "where the project has it"
+  (#363 adds the target); the stage-loop citation's form; two borderline colour cuts in
+  `architecture-guardrails.md` and `interview.md`.
 - #363 and #366 follow this EPIC, in that order.
 
 ## Next
-Stage 1, task 1.1 (the failing single-home test). Read first: tasks.md §1, design.md D-1 to D-5,
-`specs/test-strategy/spec.md` and `specs/lean-project-templates/spec.md`.
+Close: accept (SMALL; the demo may be skipped, recorded in `evidence/acceptance.md`), docs owed
+(`evidence/docs-owed.md`), then archive per `spec-stewardship`.
 
 ## Prompt
-Act as the team lead. Deliver stage 1 of openspec/changes/test-gate-ladder from handover.md, in the
-worktree ../skillery-test-gate-ladder.
+Act as the team lead. Close openspec/changes/test-gate-ladder from handover.md: acceptance, docs
+owed, archive.
