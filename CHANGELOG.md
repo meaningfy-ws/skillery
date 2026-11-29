@@ -12,6 +12,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [3.25.0] - 2026-11-29
+
 ### Removed
 
 - **The opencode distribution is retired.** The catalogue now installs on Claude Code only.
