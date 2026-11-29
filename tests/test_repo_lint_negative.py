@@ -4,6 +4,7 @@ A check that never fails is worse than no check. We build minimal synthetic
 repos in tmp_path and assert each function reports the planted defect.
 """
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -222,7 +223,7 @@ def test_reciprocal_related_symmetry_passes(tmp_path):
     assert lint.reciprocal_related_report(tmp_path) == []
 
 
-# ---- dual-CLI foundation invariants (DEC-12/13) ----
+# ---- foundation invariants (DEC-12/13) ----
 def test_agents_symlink_is_flagged(tmp_path):
     (tmp_path / "AGENTS.md").write_text("canonical manual\n", encoding="utf-8")
     (tmp_path / "CLAUDE.md").symlink_to("AGENTS.md")  # the forbidden symlink
@@ -2008,3 +2009,67 @@ def test_binding_size_astral_characters_count_once(tmp_path):
     _write(tmp_path, _TMPL_REL, (_BUDGET + "\n" + "\U0001F600" * 50).encode())
     _write(tmp_path, "AGENTS.md", ("\U0001F600" * 50).encode())
     assert lint.binding_size(tmp_path) == []
+
+
+# ---- opencode is retired (P3, design D-3) ----
+def _tracked(root: Path, files: dict, links: dict | None = None, deleted: tuple = ()) -> Path:
+    """A git repo with `files` (path -> bytes|str) and `links` (path -> target) tracked."""
+    root.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    for rel, content in files.items():
+        p = root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(content if isinstance(content, bytes) else content.encode("utf-8"))
+    for rel, target in (links or {}).items():
+        (root / rel).symlink_to(target)
+    subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+    for rel in deleted:
+        (root / rel).unlink()
+    return root
+
+
+_RETIRED = "opencode is retired (docs/environment/opencode-retired.md)"
+
+
+def test_opencode_hit_outside_allow_list_names_path_and_line(tmp_path):
+    r = _tracked(tmp_path, {"skills/a/SKILL.md": "fine\nruns on OpenCode too\n"})
+    assert lint.opencode_retired(r) == [f"skills/a/SKILL.md:2: {_RETIRED}"]
+
+
+def test_opencode_hit_inside_allow_list_passes(tmp_path):
+    r = _tracked(tmp_path, {"openspec/specs/x/spec.md": "opencode\n", "CHANGELOG.md": "opencode\n",
+                            "docs/rules/R.md": "opencode\n", "tests/test_repo_lint_negative.py": "opencode\n"})
+    assert lint.opencode_retired(r) == []
+
+
+def test_opencode_path_match_reports_line_zero(tmp_path):
+    r = _tracked(tmp_path, {".opencode-version": "1\n"})
+    assert lint.opencode_retired(r) == [f".opencode-version:0: {_RETIRED}"]
+
+
+@pytest.mark.parametrize("term", ["dual-cli", "dual CLI", "both CLIs", "Dual-CLI"])
+def test_opencode_alternative_terms_hit(tmp_path, term):
+    r = _tracked(tmp_path, {"docs/a.md": f"x\nruns on {term} setups\n"})
+    assert lint.opencode_retired(r) == [f"docs/a.md:2: {_RETIRED}"]
+
+
+def test_opencode_symlink_and_deleted_path_are_skipped_not_double_counted(tmp_path):
+    r = _tracked(tmp_path, {"skills/a/SKILL.md": "opencode\n", "gone.md": "opencode\n"},
+                 links={"dir-link": "skills/a", "file-link": "skills/a/SKILL.md"},
+                 deleted=("gone.md",))
+    assert lint.opencode_retired(r) == [f"skills/a/SKILL.md:1: {_RETIRED}"]
+
+
+def test_opencode_binary_file_is_skipped(tmp_path):
+    r = _tracked(tmp_path, {"img.bin": b"\xff\xfe\x00opencode\x80"})
+    assert lint.opencode_retired(r) == []
+
+
+def test_opencode_line_that_only_links_the_note_passes(tmp_path):
+    r = _tracked(tmp_path, {"docs/a.md": "See [why](docs/environment/opencode-retired.md).\n"})
+    assert lint.opencode_retired(r) == []
+
+
+def test_opencode_line_linking_the_note_and_naming_opencode_fails(tmp_path):
+    r = _tracked(tmp_path, {"docs/a.md": "opencode: see docs/environment/opencode-retired.md\n"})
+    assert lint.opencode_retired(r) == [f"docs/a.md:1: {_RETIRED}"]

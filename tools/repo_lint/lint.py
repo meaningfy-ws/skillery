@@ -12,6 +12,7 @@ import fnmatch
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import unquote
@@ -1230,13 +1231,13 @@ def reciprocal_related_report(repo: Path) -> list[str]:
             if a not in related.get(b, set())]
 
 
-# ------------------------------------------- dual-CLI foundation invariants (DEC-12/13)
+# ------------------------------------------- foundation invariants (DEC-12/13)
 VERSION_FILE = "VERSION"
 HOOKS_INVENTORY = "hooks.yaml"
 _VALID_MECHANISM = {"git", "ci", "agent", "mod"}
 _VALID_PHASE = {"quality", "phase-gate"}
 # The ONLY skill bodies allowed to carry a CLI-specific (/opsx: or .claude/) reference.
-# Seeded from docs/environment/dual-cli/body-agnosticism-audit.md — any other body fails the guard.
+# Source: the `distribution` spec, requirement "Skill bodies are CLI-agnostic" — any other body fails the guard.
 _BODY_AGNOSTIC_ALLOWLIST = {"epic-planning", "spec-stewardship", "guardrails", "project-setup"}
 _CLI_ISM = re.compile(r"/opsx:|\.claude/")
 
@@ -1767,6 +1768,39 @@ def design_budget(repo: Path) -> list[str]:
     return out
 
 
+# ---------------------------------------------------- opencode is retired (P3, design D-3)
+_OPENCODE_RE = re.compile(r"opencode|dual[- ]cli|both CLIs", re.IGNORECASE)
+_OPENCODE_NOTE = "opencode-retired.md"  # the pointer every doc uses; removed before matching
+_OPENCODE_MESSAGE = "opencode is retired (docs/environment/opencode-retired.md)"
+_OPENCODE_ALLOWED = (
+    "openspec/", "CHANGELOG.md", "docs/environment/opencode-retired.md", "docs/rules/",
+    "tools/repo_lint/lint.py", "tests/test_repo_lint_negative.py",
+)
+
+
+def opencode_retired(repo: Path) -> list[str]:
+    """P3: no tracked path or line outside the closed allow-list names opencode (or says "dual-cli"
+    or "both CLIs"). Symlinks, directories and paths deleted on disk are not read; binaries are
+    skipped. A path match reports line 0."""
+    listed = subprocess.run(["git", "ls-files", "-z"], cwd=repo, capture_output=True, text=True)
+    out: list[str] = []
+    for rel in filter(None, listed.stdout.split("\0")):
+        if rel.startswith(_OPENCODE_ALLOWED):
+            continue
+        if _OPENCODE_RE.search(rel.replace(_OPENCODE_NOTE, "")):
+            out.append(f"{rel}:0: {_OPENCODE_MESSAGE}")
+        p = repo / rel
+        if p.is_symlink() or not p.is_file():
+            continue
+        try:
+            lines = p.read_text(encoding="utf-8").splitlines()
+        except UnicodeDecodeError:
+            continue
+        out += [f"{rel}:{n}: {_OPENCODE_MESSAGE}" for n, line in enumerate(lines, 1)
+                if _OPENCODE_RE.search(line.replace(_OPENCODE_NOTE, ""))]
+    return out
+
+
 ALL_CHECKS = (
     missing_skill_dirs, wip_isolation, frontmatter_present_errors,
     frontmatter_errors, frontmatter_strict_yaml, frontmatter_keys, description_too_long, description_angle_brackets,
@@ -1779,7 +1813,7 @@ ALL_CHECKS = (
     bundle_gates, facets_declared, bundle_requirements, doc_register_complete, use_case_catalogue,
     cross_skill_paths, use_case_coverage, use_case_changes_registered, dependencies_register,
     top_level_folders, quality_files, prose_budget, reference_pointers, activity_tools_table,
-    binding_size, agent_model_matrix, design_budget,
+    binding_size, agent_model_matrix, design_budget, opencode_retired,
 )
 
 # The method checks (skill-crafting-method DEC-6, H-6): they hold in any catalogue repo with a

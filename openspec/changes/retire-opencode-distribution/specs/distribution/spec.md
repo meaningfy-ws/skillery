@@ -353,7 +353,9 @@ skillery SHALL NOT ship, generate, test or document an opencode distribution. A 
 or `both CLIs`, in a tracked file's path or text, outside a closed allow-list of path prefixes
 (`openspec/`, `CHANGELOG.md`, `docs/environment/opencode-retired.md`, `docs/rules/`, the lint's
 own file and its tests), SHALL skip a tracked path that no longer exists on disk, and SHALL report
-each hit as `<path>:<line>`. `docs/environment/opencode-retired.md` SHALL
+each hit as `<path>:<line>`. Before matching, the lint SHALL remove the substring
+`opencode-retired.md` from each path and each line, so a line that only links the retirement note
+passes and a line that also names opencode elsewhere fails. `docs/environment/opencode-retired.md` SHALL
 say what was removed and why, and SHALL name the last release that held the opencode distribution
 as the point a revival starts from.
 
@@ -364,6 +366,10 @@ as the point a revival starts from.
 #### Scenario: An allow-listed mention passes
 - **WHEN** only files under the allow-list mention opencode
 - **THEN** the lint passes
+
+#### Scenario: A link to the retirement note passes
+- **WHEN** a line outside the allow-list only links `opencode-retired.md`
+- **THEN** the lint passes; a line that also says opencode elsewhere still fails
 
 #### Scenario: The revival release is named
 - **WHEN** a reader opens `docs/environment/opencode-retired.md`
