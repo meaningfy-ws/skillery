@@ -243,6 +243,8 @@ def ruff_expectations(text):
 
 
 def render_placeholders(text):
+    # As scaffold.sh without a UI tool: a line holding only a UI placeholder goes (#402).
+    text = re.sub(r"^<<UI_[A-Z_]+>>\n", "", text, flags=re.MULTILINE)
     return re.sub(r"<<[A-Z_]+>>", "pkg", text.replace("<<PYTHON_VERSION_NODOT>>", "312"))
 
 
