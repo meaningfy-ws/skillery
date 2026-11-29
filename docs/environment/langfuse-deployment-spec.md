@@ -42,4 +42,4 @@ benefit. Langfuse holds traces only, never the rules themselves.
 
 ## Out of scope
 
-Cloud Langfuse, enterprise features, and opencode tracing (no known plugin; the skillery side records this as a gap).
+Cloud Langfuse and enterprise features.

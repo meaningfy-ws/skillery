@@ -65,6 +65,9 @@ entrypoints → services → models
   entrypoint is the composition root: it may construct adapters and pass them to the service, but
   never calls an adapter itself.
 - Input is validated once, at the boundary (`BP-VALIDATE-AT-BOUNDARY`).
+- Technology-bound DTOs (wire records, template parameters, log context) are not models: they are
+  written or generated, from their own technical schema, into the layer that owns the technology,
+  and `models/` never imports them.
 
 **Component organisation** (`PR-COMPONENT-FIRST`). A small service stays one level: the four
 layers. A larger project is component-first, layers inside each component:
@@ -97,10 +100,13 @@ holds the rules every test follows, from where it lives to fakes, assertions and
 
 **Observability.** Logging lives in `services/` and `entrypoints/`, structured (JSON with
 context), never `print`. Tracing (OpenTelemetry) is a decorator on service functions and adapter
-classes, not spans written inline.
+classes, not spans written inline. Follow OpenTelemetry practice: a constant message, context in
+semantic-convention attribute names, `exc_info` for errors, and only `opentelemetry-api` in code.
 
 **Configuration.** Code reads settings without knowing their source (`PR-CONFIG-DECOUPLED`); the
-resolver pattern is `project-setup`'s.
+resolver pattern is `project-setup`'s. A value that can vary per deployment (timeout, TTL, limit,
+URL) is a field of the central settings model near the package root; a protocol constant (a path
+slug) stays beside its use.
 
 **When not to layer.** Spikes, throwaway prototypes and single-file scripts. Move a spike into the
 layers once it is kept.

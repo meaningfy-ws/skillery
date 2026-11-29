@@ -625,7 +625,7 @@ def test_t1_the_three_skills_ship_in_meaningfy_core():
 def test_t2_the_global_prompt_routes_sessions_to_the_rule_skills():
     prompt = _text("docs/environment/global-prompt.md")
     assert all(w in prompt for w in ("meaningfy-core:rulebook", "meaningfy-core:rule-learner", "unattended",
-                                     "final summary", "say so once", "~/.config/opencode/AGENTS.md"))
+                                     "final summary", "say so once"))
 
 
 def test_t3_the_allow_rule_names_meaningfy_core_and_the_old_one_is_gone():
@@ -983,14 +983,6 @@ def test_t2_policy_present_via_claude_config_dir(tmp_path):
     (cfg / "CLAUDE.md").write_text(f"# mine\n{_sentence()}\n", encoding="utf-8")
     assert _policy(tmp_path, {"CLAUDE_CONFIG_DIR": str(cfg)}) == [
         f"routing policy: present ({cfg / 'CLAUDE.md'})"]
-
-
-def test_t2_policy_present_via_xdg_config_home(tmp_path):
-    xdg = tmp_path / "xdg"
-    (xdg / "opencode").mkdir(parents=True)
-    (xdg / "opencode/AGENTS.md").write_text(_sentence(), encoding="utf-8")
-    assert _policy(tmp_path, {"XDG_CONFIG_HOME": str(xdg)}) == [
-        f"routing policy: present ({xdg / 'opencode/AGENTS.md'})"]
 
 
 def test_t2_policy_present_when_wrapped_and_with_a_curly_apostrophe(tmp_path):

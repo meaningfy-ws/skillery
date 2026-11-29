@@ -52,7 +52,7 @@ decision, and a retired rule stays readable. The rule model and the script are `
 ## Workflow: the weekly procedure
 
 Every read and write goes through the rulebook script. The rulebook skill ships in the same bundle,
-so its folder is a sibling of this one on both CLIs: take the parent of this skill's base directory
+so its folder is a sibling of this one: take the parent of this skill's base directory
 and add `rulebook/scripts/rules.py`. Run it by that full path, written out with no `..` and
 unquoted, the way the rulebook skill says, so your permission settings match it. If no file
 is there, stop and say in one line: "The rulebook skill is not installed; the rules cannot be reviewed."
@@ -64,12 +64,11 @@ is there, stop and say in one line: "The rulebook skill is not installed; the ru
    to start the review at the vault root or set the variable. The owner may ask to go on with
    the lint, the golden examples and the candidates without usage. Read `references/langfuse.md`
    when `stats` cannot reach Langfuse or its counts look wrong: it adds the settings, how events are
-   found and counted, and the opencode gap.
+   found and counted.
 2. **Format check.** If `stats` warns that it found no `rules.py` events, the trace format may have
    changed; if it warns of no usage data, no session was traced in the window. Report either, and
    raise no usage flag this week. If it reports truncated outputs, say how
-   many: those loads counted without ids. If the owner also works in opencode, say that rules used
-   only there look unused.
+   many: those loads counted without ids.
 3. **Lint.** Run `lint --store vault`. Every error and warning is a flag.
 4. **Golden examples.** Run `check --golden`. A failing example is a flag.
 5. **Candidates.** List the `kind: rule` notes in `00 Inbox/proposed/` (`status: idea`).

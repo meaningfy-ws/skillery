@@ -135,9 +135,7 @@ On Claude Code, the navigator SHALL warn, once per session and at the end of the
 has dispatched a worker (an `implementer` or `code-reviewer` it spawned itself) in a session that
 has an open change and has shown no mark line. A mark counts when it stands as a whole line, outside
 a code block, in a turn's last message, the only text the navigator receives (design D-22). The
-warning SHALL NOT block the dispatch, also in strict mode. On
-opencode there is no warning; the `guessed` label is the only signal, recorded as a parity gap
-(proposal DEC-10).
+warning SHALL NOT block the dispatch, also in strict mode.
 
 #### Scenario: First worker without a mark
 - **WHEN** the lead dispatches the first worker of a session with an open change and no mark line

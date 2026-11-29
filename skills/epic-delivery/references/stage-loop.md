@@ -30,11 +30,19 @@ review set of each appetite is in
      Before the stage commit the lead runs the index, `detect_changes` and `impact` once. More runs
      only when a task's scope moves, never per edit or per lens.
    - Builders take the tasks one at a time, test-first. Parallel builders only on disjoint files;
-     otherwise one after another, or in separate worktrees.
+     otherwise one after another, or in separate worktrees. Parallel builders in one worktree give one
+     test run per stage, with a failure found later (builders one after another keep their gate); separate worktrees give each task its gate, each with its
+     own environment and selection data. The riskiest task named in Prepare, and a task the lead
+     records as needing early feedback (a `D-n`), get their own worktree. The brief says which.
    - The builder also updates the docs its task changed. There is no separate writer.
-   - While a task is in progress the builder runs only the narrow checks its edit touches.
-   - Before it reports, the builder runs the project's task gate once. The project's `AGENTS.md`
-     names it: the full gates by default, a narrower gate where the project says so.
+   - While a task is in progress the builder runs only narrow checks: the edited test file and
+     lint, never a lane or a folder.
+   - Before it reports, the builder runs the project's task gate once: the tests the change selects
+     plus the non-test checks (lint, types, architecture, docs); without a selection, the test files
+     the task edited or added plus the non-test checks. The project's `AGENTS.md` may name another.
+     The full gates run at Challenge. Builders that run in parallel in one worktree run their narrow
+     checks and the non-test checks only; the full gates at Challenge run the stage's tests once.
+     A check is re-run only when its result is uncertain (`test-strategy`, *When a check runs*) (rungs: test-strategy references/software.md, The gate ladder).
    - The builder reports every gate run with the *implementing* fields (`guardrails`
      `references/subagent-reports.md`).
    - The lead reads `git diff --stat` and the report, spot-checks the files the report names (the
@@ -44,10 +52,13 @@ review set of each appetite is in
      commit body (`Re-run: T1, <reason>`):
      - **T1** the report lacks a field, or contradicts the diff: tests added but the count
        unchanged; exit 0 with failures listed; no gate for a file type the diff touches. The lead
-       re-runs the task gate. Example: a builder reports `exit 0, 41 passed`, the diff adds two
-       tests and the previous count was 41; the commit body reads
-       `Re-run: T1, count unchanged after two added tests`.
-     - **T2** parallel builders touched a shared file. The lead re-runs the task gate.
+       returns the report for the missing field or log path, and re-runs tests only when the log is
+       missing or the diff puts the outcome in doubt; non-test checks may be re-run. Example: a
+       builder reports `exit 0, 41 passed`, the diff adds two tests and the previous count was 41;
+       the commit body reads `Re-run: T1, count unchanged after two added tests`. A one-space
+       formatting fix after a green gate puts nothing in doubt: no test re-runs.
+     - **T2** parallel builders touched a shared file. The lead runs only the tests that file
+       selects (the project's selection on that file, or the tests that import it), unqueued.
      - **T3** the lead's full-gates run after a fix round (step 4).
    - **Tester after the riskiest task** (LARGE and up, tester condition holds): right after the
      commit of the task Prepare named, the lead runs the tester on that task's diff only (the
@@ -90,7 +101,7 @@ review set of each appetite is in
    - Each accepted finding is a decision in `design.md` before any code (the Rule of Divergence),
      or an upstream issue when it is our library's. The PR body gets the result lines again.
    - **One fix pass:** fixers in one batch, security first, then structure; a fixer re-runs
-     only the narrow checks its edit touches and the failing tests, never the full gates, at most `max_red_runs` red runs (`fixer_max_red_runs`, default 3),
+     only the narrow checks its edit touches and the failing test ids, never the full gates, at most `max_red_runs` red runs (`fixer_max_red_runs`, default 3),
      then stops with a `blocked` report (below); then the full gates once (T3) and CI. A red CI run or a
      refused merge is no review round: only that failure is fixed.
    - **After a `blocked` report** the lead chooses one of two: a fresh fixer briefed with that
@@ -172,15 +183,15 @@ a row.
 | Clarity gate (at most 2 runs, any appetite) | In shaping, before the epic session | Planner; the developer decides gaps | — |
 | Scenario sign-off | At the PLAN gate; a changed scenario alone | Developer | The scenario changed |
 | Impact (GitNexus, lead only) | Two points: index and `impact` per task at stage start (≤ 10 lines per brief); index, `detect_changes` and `impact` once before the stage commit | Lead | A task's scope moves |
-| Narrow checks | While a task is in progress | Builder | Each edit |
-| Task gate | Once per task, before the report | Builder | T1, T2 (lead) |
+| Narrow checks (the edited test file, lint) | While a task is in progress | Builder | Each edit |
+| Task gate | Once per task, before the report; builders in parallel in one worktree run its non-test part only | Builder | T1, T2 (lead), tests only when the outcome is in doubt |
 | Diff reading | Each task, before its commit | Lead | — |
 | Full gates | Once per stage before the PR (skipped only if the last report ran them on the PR's head commit); once after the fix pass | Lead | T3 is the second |
 | Review set of the appetite (incl. L2 doc agreement, `meaningfy-code-review`) | Once per stage, on the PR | Reviewers | — |
 | Adversarial tester | On its opt-in condition (Prepare): MEDIUM once per stage, at Challenge; LARGE and up right after the riskiest task's commit, and at Challenge again only if the rest of the stage still meets the condition; a Critical finding that blocks the next task goes to a fixer before the next brief | Tester | Distilled in step 4 |
 | Floor and fix pass; failing tests | Once per stage; failing tests after a red run, at most `max_red_runs` | Lead (floor), fixer | — |
 | Checker (also the cold reader when no how-to or tutorial page changed) | Once per stage, after the fix pass | Checker | — (unmet → developer) |
-| Evidence before a claim (`verification-before-completion`) | Before the lead reports a stage done | Lead | — |
+| Evidence before a claim (`verification-before-completion`) | Before the lead reports a stage done: the T3 or CI report on the head commit, no new run | Lead | — |
 | Cold reader (separate agent) | A how-to or tutorial changed in a stage; every task-oriented page of the docs stage | Cold reader | The page changed again |
 | CI | Each push | CI | — |
 | Acceptance demo or skip record | After the last build stage | Developer | Rejection → fix stage |

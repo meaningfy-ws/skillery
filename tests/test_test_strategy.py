@@ -200,6 +200,35 @@ def test_real_repo_has_one_home_per_fact():
     assert not errors, "\n".join(errors)
 
 
+# The seed's testmon traps are stated once (design D-5): each token's files under skills/ equal {home}.
+TOKEN_HOMES = {
+    "--testmon-forceselect": "test-strategy/references/software.md",
+    "TestmonException": "test-strategy/references/software.md",
+    "COMPOSE_PROJECT_NAME": "project-setup/references/testing-setup.md",
+}
+
+
+def files_containing(root: Path, token: str) -> set[str]:
+    found = set()
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue  # a binary file
+        if token in text:
+            found.add(path.relative_to(root).as_posix())
+    return found
+
+
+@pytest.mark.parametrize("token", sorted(TOKEN_HOMES))
+def test_real_repo_states_each_testmon_trap_in_one_home(token):
+    home = TOKEN_HOMES[token]
+    found = files_containing(SKILLS, token)
+    assert found == {home}, f"{token}: expected only {home}; found {sorted(found)}"
+
+
 def test_real_repo_pointer_lines_agree_with_the_matrix():
     matrix = {n: _read(REFERENCES / n) or "" for n in MATRIX_FILES}
     skill_texts = {p.parent.name: p.read_text(encoding="utf-8") for p in sorted(SKILLS.glob("*/SKILL.md"))}

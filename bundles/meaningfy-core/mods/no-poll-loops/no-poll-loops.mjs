@@ -1,5 +1,5 @@
-// Denies a Bash command that polls with a sleep loop (lean-delivery D-5). Dependency-free; shared by
-// the Claude Code command hook (CLI below) and the opencode plugin (imports `check`).
+// Denies a Bash command that polls with a sleep loop (lean-delivery D-5). Dependency-free; the Claude
+// Code command hook (CLI below) calls `check`.
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 

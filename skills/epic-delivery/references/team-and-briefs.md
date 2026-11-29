@@ -98,7 +98,10 @@ default branch. The brief names the path and the base commit. The builder runs
 lead use the sandbox bypass only for commands that write `.git` or the environment (`git commit`,
 `uv sync`). Parallel sessions each started in their own worktree need none of this; the lead of a
 long session with parallel builders works in its own worktree from the start, so another session
-cannot take its checkout.
+cannot take its checkout. While other sessions share the repository, nobody reads, edits or runs
+in the main checkout. The brief gives the worktree's absolute path for every read and edit, and
+for Serena too (its project activated on that path): a relative path or a Serena project rooted
+elsewhere edits the main checkout or another worktree.
 
 **Edits.** Beyond the card's line: Makefiles one recipe at a time, never `sed -i`, an inline
 `python`/`node` write, a `cat`/`tee` heredoc or a `git checkout`/`git restore` of a file; the
@@ -110,6 +113,8 @@ reads every changed site back.
 **Parallel builders** (spawned in one message, per [`stage-loop.md`](stage-loop.md), step 3) each get a scratch directory, `<scratchpad>/<task-id>/`, and never run a
 script from another builder's directory. They never kill processes by pattern, never use
 `git stash` (the stack is shared by all worktrees) and never start a second background run.
+In a shared worktree a red check on a file outside the builder's scope is reported, not fixed, and
+does not block its report.
 
 A **fixer** is a builder whose task is a set of accepted findings, named by their `design.md`
 decision, except a light chore: at most ten lines in files the lead has already read in this

@@ -72,7 +72,8 @@ already exists; this skill is the map.
   - **Spawn when it pays.** Spawn for independent work that can run in parallel, for reading that
     would flood the coordinator's context, or for an unanchored second read. Do the work inline
     when it is a lookup of a few calls (at most `lookup_max_tool_calls`), a step that depends on another in sequence, or a parallel
-    task that would touch the same files as another. Every spawn pays a setup cost; a fan-out of N
+    task that would touch the same files as another (builders sharing a worktree: `epic-delivery`,
+    step 2). Every spawn pays a setup cost; a fan-out of N
     pays it N times.
   - **Fresh, not a copy.** A subagent starts from a brief, never from a copy of the conversation. A
     copy (a fork, where the CLI offers one) is only for a short task that needs nuance from the
@@ -95,9 +96,10 @@ already exists; this skill is the map.
     when you name the report in a brief or judge one that came back: it gives the base report, the
     fields per purpose and the upstream findings. Long material goes to a file; the report carries the path.
     A report longer than `subagent_report_max_lines` is oversized.
-  - **Waiting.** A command that fits the tool's timeout runs in the foreground; a longer one runs
-    in the background and is awaited by one completion notice or one blocking wait. Never a sleep
-    loop.
+  - **Waiting.** A command that fits the tool's timeout runs in the foreground; a longer one, and
+    every gate (its queue wait is unknown), runs in the background and is awaited by one completion notice or one blocking wait. Never a sleep
+    loop. While it runs, start the steps that do not depend on it (checks that take no queue
+    slot, work in another worktree, GitHub and spine work); hold only what writes the files it reads.
   - **Tools for each activity.** Read `references/activity-tools.md` when you pick a tool for a
     step or write one into a brief: it gives the recommended tool per activity, its name on each CLI
     and its fallback.
@@ -153,7 +155,7 @@ already exists; this skill is the map.
   above from `assets/session-thresholds.json` and offers or warns, never decides. The `quiet-tools`
   mod of `meaningfy-core` is the signal for the tool-output bullet: it warns, never denies. The
   per-CLI commands (fresh session, compact, context size, rewind) are in
-  `docs/environment/dual-cli/context-commands.md`.
+  `docs/environment/context-commands.md`.
 
 ## Quick Start
 

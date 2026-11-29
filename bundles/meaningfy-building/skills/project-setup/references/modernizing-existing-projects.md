@@ -1,7 +1,6 @@
 # Modernizing an existing project
 
-The upgrade is a shaped change in the repo's own spine, never big-bang patching, even for a small
-repo: audit; imagine this repo's ideal target; propose the EPIC (`proposal.md`: appetite, slices,
+The upgrade is a shaped change in the repo's own spine, never big-bang patching: audit; imagine this repo's ideal target; propose the EPIC (`proposal.md`: appetite, slices,
 key decisions such as "lift `/src` last", rabbit-holes, no-gos) and the PLAN (`design.md` +
 `tasks.md`, the order below), gated by `clarity-gate`; the human approves before any slice lands;
 apply in slices; archive into `openspec/specs/`.

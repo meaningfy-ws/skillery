@@ -13,7 +13,7 @@ convention on top of it.
 | `main` | the released sources, one merge per release | release PRs | no |
 | **`releases`** | each released tree with its generated `bundles/`, minus work in progress; one commit per release, tagged `vX.Y.Z` | only `.github/workflows/releases.yml` | **yes, the only install source** |
 
-- **Install only from `releases`.** Claude Code, the opencode installer and `npx skills add` all read
+- **Install only from `releases`.** Claude Code and `npx skills add` both read
   `meaningfy-ws/skillery#releases`. A marketplace added without `#releases` tracks `develop` and
   picks up unreleased work: re-add it. claude.ai (Claude Desktop) has no branch field and reads the
   default branch, `develop`, so `develop` must always carry a valid `bundles/` tree.
@@ -37,7 +37,7 @@ convention on top of it.
 1. From an up-to-date `develop`, branch `release/X.Y.Z` (MINOR for additions, MAJOR when users must
    act, PATCH for fixes).
 2. Set `VERSION` to `X.Y.Z`, set `version:` in `hooks.yaml` to match, run `make bundles` (it writes
-   the version into `.claude-plugin/marketplace.json`, `tools/opencode-catalogue.json`,
+   the version into `.claude-plugin/marketplace.json`,
    `package.json` and the `QUALITY_VERSION` pin of
    `skills/project-setup/assets/templates/root/Makefile.tmpl`), and turn `## [Unreleased]` into `## [X.Y.Z] - <date>` under a fresh empty
    `## [Unreleased]`.

@@ -68,12 +68,12 @@ If a change helps the agent but confuses the user, it is not done.
    read when a pointer says so, and material (templates, scripts) never read as instructions, each
    within the budget of [the lean standard](creating-skills.md#the-lean-standard). Context is the
    scarcest resource.
-8. **CLI-agnostic bodies.** Skills and agents run on Claude Code and opencode from one source; the
-   body names no CLI command forms or paths (the `body_agnosticism` gate checks).
+8. **CLI-agnostic bodies.** A body names no CLI command forms or paths, so the text stays valid
+   whichever agent CLI reads it (the `body_agnosticism` gate checks).
 9. **Nothing secret, nothing local.** No hosts, credentials, ports, personal paths or client names in
    a skill or agent; method only.
 10. **Installable or it does not exist.** A skill belongs to exactly one bundle; an agent to exactly
-    one bundle; every external dependency is declared; a fresh install on both CLIs is the last check.
+    one bundle; every external dependency is declared; a fresh install is the last check.
 11. **A rule that must hold every time is a hook, not skill prose.** Declare its intent in
     [`hooks.yaml`](../../hooks.yaml), rendered per CLI; never in skill frontmatter
     `hooks`, which only Claude Code reads.
@@ -114,7 +114,7 @@ default; a P fix adds a guardrail with an enforcement home.
 | 2 | **Write the failure case** — the prompt, what came out, what should have | A dated note in the EPIC's `inputs/` or the PR | — |
 | 3 | **Shape the boundary** — name, the `## Boundary & Related Skills` body section, owned facts, description-as-trigger | Frontmatter and boundary-section draft; `ownership.yaml` entries | [`docs/development/agent-skills-spec.md`](agent-skills-spec.md) |
 | 4 | **Write it lean** — template, Quick Start with one worked example, "when not to use", details in `references/` | `skills/<name>/` | [`docs/development/skill-template.md`](skill-template.md), [`docs/development/creating-skills.md`](creating-skills.md) |
-| 5 | **Prove it** — one positive probe, one near-miss probe for the closest neighbour; baseline or before/after per principle 5; evals with `skill-creator` (used as is) or the hand-started workflow `.github/workflows/plugin-eval.yml`; opencode has no eval runner (a recorded gap) | `tests/trigger_probes.yaml` entries; baseline or before/after in the PR | [`tests/trigger_probes.yaml`](../../tests/trigger_probes.yaml) |
+| 5 | **Prove it** — one positive probe, one near-miss probe for the closest neighbour; baseline or before/after per principle 5; evals with `skill-creator` (used as is) or the hand-started workflow `.github/workflows/plugin-eval.yml` | `tests/trigger_probes.yaml` entries; baseline or before/after in the PR | [`tests/trigger_probes.yaml`](../../tests/trigger_probes.yaml) |
 | 6 | **Register and regenerate** — bundle (`bundles.yaml` + `make bundles`), the six facets, inventory, validate | Green `make validate` | [`AGENTS.md` → How to maintain](../../AGENTS.md#how-to-maintain--extend-the-catalogue) |
 | 7 | **Document for the user** — README "I want to…" row if it is a new entry point; CHANGELOG line in user language ("you can now…", not "refactored…") | README, CHANGELOG | [`README.md`](../../README.md) |
 | 8 | **Ship** — conventional commit, PR, review; version only via the release flow | A release note users can read | [`skills/meaningfy-git-workflow`](../../skills/meaningfy-git-workflow), [`skills/meaningfy-release`](../../skills/meaningfy-release) |
@@ -139,7 +139,7 @@ Agents follow the same eight steps with four additions. The normative shape is
   variables in the step text, under `tests/features/`. An agent is "in" when its scenarios reference
   the installed skills by name.
 
-Model names are family aliases (`opus`, `sonnet`, `haiku`); the opencode mapper resolves them.
+Model names are family aliases (`opus`, `sonnet`, `haiku`).
 
 ## 5. Documentation standard — what every skill and agent must carry
 
@@ -180,11 +180,11 @@ A stranger must be able to use it from its own files, without asking the author.
 - **Only released items are installable (hard rule).** A skill or agent listed in no bundle is work
   in progress: it may live on `develop`, the catalogue map lists it under "Unreleased (WIP)", nothing
   released may depend on it (`wip_isolation`), and the `releases` branch leaves it out.
-- **Both CLIs, one source, one release branch.** Every install reads the `releases` branch, which
+- **One source, one release branch.** Every install reads the `releases` branch, which
   moves only at a release and carries the release tags: the Claude marketplace
-  (`meaningfy-ws/skillery#releases`), the opencode installer (`git+…skillery.git#releases`) and
+  (`meaningfy-ws/skillery#releases`) and
   `npx skills add meaningfy-ws/skillery#releases`. How a release is cut and published:
-  [`releasing.md`](releasing.md). The body-agnosticism gate keeps the text valid for both CLIs.
+  [`releasing.md`](releasing.md).
 - **Declared dependencies.** External skills, MCP servers and tools a bundle needs are listed where
   the user installs (`docs/environment/setup.md`), with the exact command and the version that was
   tested.
@@ -242,7 +242,7 @@ at any depth below it.
 | `docs/future-features.md` | hand-written | the features still to build: use cases, bundle, agents and skills to build, material needed and in hand, and the change (`use_case_changes_registered` checks every partial or missing use case's change is listed) | — |
 | `tests/evals/README.md` | hand-written | how to run trigger sets and outcome suites, isolated and within an approved spend | — |
 | `README.md` | hand-written | What the catalogue is and how to install it | — |
-| `AGENTS.md` | hand-written | The repo operating rules for any CLI, including the [dual-CLI authoring rules](../../AGENTS.md#dual-cli-authoring-rules) | — |
+| `AGENTS.md` | hand-written | The repo operating rules for any CLI, and the pointer `CLAUDE.md` adds to | — |
 | `CLAUDE.md` | hand-written | Claude Code-only additions to `AGENTS.md` | — |
 | `docs/development/README.md` | hand-written | How skills and agents are built, changed and accepted | — |
 | `docs/practice/roles-and-raci.md` | hand-written | Roles and who is accountable | — |
@@ -256,7 +256,11 @@ at any depth below it.
 | `docs/rules/**` | generated | This repository's rules for agents, one note per rule (`P-NNNN`), approved by the owner | the rulebook script (`rules.py add --store repo`) |
 | `docs/environment/langfuse-deployment-spec.md` | hand-written | The Langfuse deployment rule-steward needs, specified for the infrastructure stacks repository | — |
 | `docs/environment/langfuse-setup.md` | hand-written | Connect a machine to Langfuse: the plugin for the CLI and Claude Desktop, the user id, the read variables | — |
-| `docs/environment/dual-cli/**` | hand-written | Dual-CLI setup, mapping and gates; the dependency tables in `compatibility.md` and `mcp-setup.md` are generated from [`dependencies.yaml`](../../dependencies.yaml) between `GENERATED:dependencies` markers | `make skill-inventory` (those tables) |
+| `docs/environment/setup-claude.md` | hand-written | Setting up Claude Code for the catalogue | — |
+| `docs/environment/mcp-setup.md` | hand-written | The MCP servers the bundles use; its dependency table is generated from [`dependencies.yaml`](../../dependencies.yaml) between `GENERATED:dependencies` markers | `make skill-inventory` (that table) |
+| `docs/environment/external-dependencies.md` | hand-written | The external-dependency register; its tables are generated from [`dependencies.yaml`](../../dependencies.yaml) between `GENERATED:dependencies` markers | `make skill-inventory` (those tables) |
+| `docs/environment/context-commands.md` | hand-written | The context commands and what each costs | — |
+| `docs/environment/opencode-retired.md` | hand-written | Why the second CLI's distribution was retired and what a user of it does | — |
 | `docs/practice/ai-coding/**` | hand-written | The AI-assisted build lifecycle and its role playbooks | — |
 | `docs/practice/ai-consulting/**` | hand-written | The advisory runbook, methods and playbook | — |
 | `docs/practice/ai-sales/**` | hand-written | The sales runbook, service offers and playbook | — |
@@ -295,8 +299,8 @@ Routing for questions the table does not answer by name:
   [`tests/trigger_probes.yaml`](../../tests/trigger_probes.yaml); facets:
   [`facets.yaml`](../../facets.yaml); per-skill purpose, facets and dependencies:
   [`skill-inventory.md`](../skill-inventory.md).
-- Dual-CLI rules and gates: [`AGENTS.md`](../../AGENTS.md#dual-cli-authoring-rules),
-  [`environment/dual-cli/`](../environment/dual-cli/README.md); installing:
+- Operating rules: [`AGENTS.md`](../../AGENTS.md); Claude Code setup:
+  [`environment/setup-claude.md`](../environment/setup-claude.md); installing:
   [`environment/setup.md`](../environment/setup.md).
 - Commits, branches, PRs: [`skills/meaningfy-git-workflow`](../../skills/meaningfy-git-workflow);
   versions and releases: [`skills/meaningfy-release`](../../skills/meaningfy-release); roles:
@@ -322,5 +326,5 @@ A skill or agent change is done when every line below is true. It is the review 
       where it differs from the repo's, `THIRD_PARTY_NOTICES.md`, and a provenance note (source,
       commit, licence, date, reviewer) per [principle 4](#2-principles).
 - [ ] README row if it is a new entry point; CHANGELOG line in user language; issue referenced.
-- [ ] Fresh install on both CLIs shows the expected skills (release-time).
+- [ ] Fresh install shows the expected skills (release-time).
 - [ ] EPIC: scenarios signed off at the PLAN gate; the trial-run acceptance recorded in `evidence/acceptance.md` before archive ([§3](#3-lifecycle--skills)).

@@ -18,7 +18,7 @@ jobs:
       - run: python -m tools.repo_lint
       # bundles/ is generated and committed: regenerate it and prove nothing changed (never hand-edited).
       - run: python -m tools.bundle_gen generate
-      - run: git diff --exit-code -- .claude-plugin tools/opencode-catalogue.json package.json skills/project-setup/assets/templates/root/Makefile.tmpl bundles openspec/schemas
+      - run: git diff --exit-code -- .claude-plugin package.json skills/project-setup/assets/templates/root/Makefile.tmpl bundles openspec/schemas
       - run: test -z "$(git status --porcelain -- bundles)"
       # tracked symlinks only under bundles/ (generated links into skills/ and agents/)
       - run: test -z "$(git ls-files -s | awk '$1 == 120000 && $4 !~ /^bundles\//')"
@@ -45,14 +45,3 @@ jobs:
           test "$v" = "$installed"
       - name: Validate the meaningfy schema + changes (structural gate)
         run: make validate-spine
-
-  # The opencode installer (skillery-opencode) and its agent renderer. No `npm install`:
-  # the package has no dependencies (single-source-distribution D6, D16).
-  opencode-installer:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-      - run: npm run test:opencode-installer

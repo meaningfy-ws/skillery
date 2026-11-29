@@ -12,11 +12,10 @@ The vault skills need `recall`; they never use `remember` or `forget` (see `vaul
 - **Claude Code:** `claude mcp add --scope user --transport http <memory-server> <url from the runbook>`
   with the authentication header the runbook names. Choose a short `<memory-server>` name; the
   permission settings refer to it.
-- **opencode:** add it under `mcp` in the user's global `opencode.json`.
 - Do **not** install Cognee's own Claude Code plugin: it records every prompt and tool trace into the
   graph, which a vault session must never do.
 
-Check: `claude mcp list` (or opencode's MCP list) shows the server connected.
+Check: `claude mcp list` shows the server connected.
 
 ## Mail and calendar connectors
 

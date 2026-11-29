@@ -53,12 +53,10 @@ Google Calendar, `Europe/Luxembourg`, Insync, no ingestion yet, daily note at 07
    - `README.md` from [`assets/README.md`](assets/README.md), the page a person reads first, with its
      blanks filled in. It never overwrites an existing `README.md`: compare and report the
      differences, and the owner decides.
-4. **Write the permission settings** for the CLI in use, exactly as its reference says. Read
-   [`references/permissions-claude-code.md`](references/permissions-claude-code.md) and
-   [`references/permissions-opencode.md`](references/permissions-opencode.md) before writing the
-   settings, only the one for the CLI in use: it gives the files to copy, what to adapt (the memory server's name, Outlook's tools), the stated gaps
-   and how to verify the denies. opencode also gets `opencode.scheduled.json` when the daily run is
-   scheduled. Tell the person any deny or ask the CLI cannot express. Then, per machine, add the
+4. **Write the permission settings**, exactly as the reference says. Read
+   [`references/permissions-claude-code.md`](references/permissions-claude-code.md) before writing the
+   settings: it gives the files to copy, what to adapt (the memory server's name, Outlook's tools), the stated gaps
+   and how to verify the denies. Tell the person any deny or ask the CLI cannot express. Then, per machine, add the
    rulebook script's allow rule to the person's user settings, as `rulebook` says; its path holds the
    home folder, so it never goes in the vault.
 5. **Guide the machine and accounts**, skipping what is already in place:
@@ -71,7 +69,7 @@ Google Calendar, `Europe/Luxembourg`, Insync, no ingestion yet, daily note at 07
      company memory, the mail and calendar connectors or the ingestion opt-in: it gives the user-scope
      MCP setup, the connector names to record and the three folders that may be shared.
    - Read [`references/scheduler.md`](references/scheduler.md) if the owner wants the daily note
-     scheduled: it gives the cron, Task Scheduler and opencode command lines that deny `mv` and `rm`.
+     scheduled: it gives the cron and Task Scheduler command lines that deny `mv` and `rm`.
 6. **Check.** Read [`references/final-check.md`](references/final-check.md) once everything is set up,
    or when the person asks to check the vault: it holds every check, what each missing item blocks
    and the order to fix them.

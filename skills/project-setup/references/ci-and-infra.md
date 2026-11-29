@@ -2,7 +2,7 @@
 
 ## CI philosophy
 
-CI is a light lint; the heavy checks run locally, in parallel (CI takes 1 minute, the local gate 5).
+CI is a light lint; the heavy checks run locally, in parallel.
 
 - **CI** (`ci.yaml`): the spec check and the linters only (`validate-spine`, `lint`,
   `check-bindings`), each one `make` target (D12); `install-lint` installs the lint group only. No
@@ -12,8 +12,8 @@ CI is a light lint; the heavy checks run locally, in parallel (CI takes 1 minute
   that writes the same file (`coverage-report`) stays out of `CHECKS`, serial.
 - **Pull request**: the body carries the result line of `make check-all`.
 
-The `SKILL.md` archetype table lists the gates; all but the CI three are local. A `doc-only` repo
-gets a spec-check `ci.yaml` and a `docs.yaml` that only publishes to Pages (default branch). Deploy and release are `ci-cd-delivery`'s. `_reusable-tests.yml` stays opt-in.
+A `doc-only` repo gets a spec-check `ci.yaml` and a `docs.yaml` that only publishes to Pages
+(default branch). `_reusable-tests.yml` stays opt-in.
 
 ## The CD seam
 

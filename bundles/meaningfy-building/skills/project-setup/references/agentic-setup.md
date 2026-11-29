@@ -1,16 +1,15 @@
 # Agentic setup
 
-**D8.** `AGENTS.md` is the one source, CLI-agnostic; opencode reads it natively. `CLAUDE.md` says
+**D8.** `AGENTS.md` is the one source, CLI-agnostic. `CLAUDE.md` says
 "read `AGENTS.md`", imports it with a line `@AGENTS.md` and adds only Claude Code guidance. Both are
 regular, committed files: never a symlink either way, never two copies synced by a hook (they drift). Edit only `AGENTS.md`. The scaffolder reports
 an existing symlink for reconciliation instead of replacing it.
 
-**Global vs repo (DEC-12).** The global instructions (`~/.claude/CLAUDE.md`,
-`~/.config/opencode/AGENTS.md`) carry the company standard. The repo `AGENTS.md` routes to it, to
+**Global vs repo (DEC-12).** The global instructions (`~/.claude/CLAUDE.md`) carry the company standard. The repo `AGENTS.md` routes to it, to
 the skills and to the spine, and records only repo facts (packages, datastores, archetype, our
 libraries); it never restates the standard.
 
-**Thin template.** The method is one pointer line per skill; never paste a rule back. *Project
+**Thin template.** One pointer line per skill, no pasted rule. *Project
 specifics* holds the `Checks` gate table and names the `no-poll-loops` and `quiet-tools` mods of
 `meaningfy-core` (no hook of our own). The GitNexus block lives in `AGENTS.md` only
 (`make check-bindings`); `make reindex` runs `--skip-agents-md`. **Serena:** `.serena/project.yml`

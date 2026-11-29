@@ -15,10 +15,6 @@ from tools.bundle_gen import gen
 
 REPO = Path(__file__).resolve().parents[1]
 
-MAP = {"modelAliases": {"opus": "anthropic/claude-opus-4-8"},
-       "toolNames": {"Read": "read"}, "toolPermission": {"Write": "edit"}}
-
-
 def _doc(**over):
     doc = {
         "name": "mkt",
@@ -45,8 +41,6 @@ def _repo(tmp_path: Path, doc: dict | None = None, version: str = "1.2.3") -> Pa
     (tmp_path / "agents" / "ag.md").write_text(
         "---\nname: ag\ndescription: Agent\nmodel: opus\ncolor: blue\ntools: [Read]\n---\nBody\n",
         encoding="utf-8")
-    (tmp_path / "tools").mkdir()
-    (tmp_path / "tools" / "opencode-agent-map.json").write_text(json.dumps(MAP), encoding="utf-8")
     (tmp_path / "package.json").write_text(json.dumps({"name": "p", "version": "0.0.0"}) + "\n",
                                            encoding="utf-8")
     return tmp_path
@@ -54,7 +48,7 @@ def _repo(tmp_path: Path, doc: dict | None = None, version: str = "1.2.3") -> Pa
 
 # ---------------------------------------------------------------- render
 def test_tc01_marketplace_entries(tmp_path):
-    market, _, _ = gen.render(_repo(tmp_path))
+    market, _ = gen.render(_repo(tmp_path))
     data = json.loads(market)
     assert list(data) == ["name", "owner", "metadata", "plugins"]
     assert data["metadata"] == {"description": "Catalogue", "version": "1.2.3"}
@@ -68,7 +62,7 @@ def test_tc01_marketplace_entries(tmp_path):
 
 
 def test_tc02_links(tmp_path):
-    _, links, _ = gen.render(_repo(tmp_path))
+    _, links = gen.render(_repo(tmp_path))
     assert links == {
         "bundles/b-one/skills/s1": "../../../skills/s1",
         "bundles/b-one/agents/ag.md": "../../../agents/ag.md",
@@ -87,7 +81,7 @@ def test_plugin_manifests(tmp_path):
 
 
 def _snapshot(repo: Path) -> dict:
-    out = {p: (repo / p).read_bytes() for p in (gen.MARKETPLACE, gen.CATALOGUE, gen.PACKAGE_JSON)}
+    out = {p: (repo / p).read_bytes() for p in (gen.MARKETPLACE, gen.PACKAGE_JSON)}
     for dirpath, dirnames, filenames in os.walk(repo / "bundles"):
         for n in dirnames + filenames:
             p = Path(dirpath) / n
@@ -117,16 +111,6 @@ def test_tc04_stale_marketplace(tmp_path):
     doc["bundles"][1]["description"] = "Changed"
     (repo / "bundles.yaml").write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
     assert any("marketplace.json is stale" in e for e in gen.gate_errors(repo))
-
-
-def test_tc04_stale_catalogue_after_agent_color_edit(tmp_path):
-    repo = _repo(tmp_path)
-    gen.write(repo)
-    p = repo / "agents" / "ag.md"
-    p.write_text(p.read_text().replace("color: blue", "color: red"), encoding="utf-8")
-    errs = gen.gate_errors(repo)
-    assert any("opencode-catalogue.json is stale" in e for e in errs)
-    assert not any("marketplace.json" in e for e in errs)
 
 
 def test_tc05_link_gate(tmp_path):
@@ -159,13 +143,20 @@ def test_tc06_version_sync_package(tmp_path):
     assert any("package.json" in e and "VERSION" in e for e in errs)
 
 
-def test_tc06_version_sync_catalogue(tmp_path):
+def test_unknown_model_alias_fails_the_bundle_gate_and_the_render(tmp_path):
+    # D-2: render() still calls agent_frontmatter for every bundled agent, so an unknown alias
+    # fails `make bundles` (write) and the gate, with no catalogue to carry the check.
     repo = _repo(tmp_path)
-    gen.write(repo)
-    cat = json.loads((repo / gen.CATALOGUE).read_text())
-    cat["version"] = "0.0.1"
-    (repo / gen.CATALOGUE).write_text(json.dumps(cat))
-    assert any("opencode-catalogue.json version" in e for e in gen.gate_errors(repo))
+    p = repo / "agents" / "ag.md"
+    p.write_text(p.read_text().replace("model: opus", "model: gpt"), encoding="utf-8")
+    assert gen.gate_errors(repo) == ["agent 'ag': unknown model alias 'gpt'"]
+    with pytest.raises(ValueError, match="unknown model alias 'gpt'"):
+        gen.write(repo)
+
+
+def test_vocabularies_are_two_constants():
+    assert gen.MODEL_ALIASES == ("opus", "sonnet", "haiku")
+    assert gen.AGENT_TYPES == ("delegated", "lead", "scheduled")
 
 
 # ------------------------------------------------------------------ load
@@ -234,19 +225,6 @@ def test_tc23_folded_description_parses(tmp_path):
     fm, body = gen.agent_frontmatter(repo, "ag")
     assert fm["description"].strip() == "a: b c"
     assert body == "Body\n"
-
-
-# ------------------------------------------------------------- catalogue
-def test_tc24_catalogue(tmp_path):
-    _, _, cat_bytes = gen.render(_repo(tmp_path))
-    cat = json.loads(cat_bytes)
-    assert cat["version"] == "1.2.3"
-    assert cat["bundles"] == [{"name": "b-one", "skills": ["s1"], "agents": ["ag"]},
-                              {"name": "b-two", "skills": ["s2"], "agents": []}]
-    assert cat["agents"] == {"ag": {"name": "ag", "description": "Agent", "model": "opus",
-                                    "color": "blue", "tools": ["Read"]}}
-    assert "skills" not in cat["agents"]["ag"]  # an agent with no skills stays without the key
-    assert cat_bytes.endswith(b"\n")
 
 
 # ------------------------------------------------------------- live repo
@@ -341,10 +319,11 @@ def test_mod_links_data_links_and_manifest(tmp_path):
     assert any(e.startswith("stale copy") and "bundles/b-mod/mods/nav" in e for e in gen.gate_errors(repo))
 
 
-def test_mod_only_bundle_is_in_marketplace_not_in_opencode_catalogue(tmp_path):
-    market, _, cat = gen.render(_mod_repo(tmp_path))
+def test_mod_only_bundle_is_in_marketplace_and_has_a_manifest(tmp_path):
+    repo = _mod_repo(tmp_path)
+    market, _ = gen.render(repo)
     assert "b-mod" in [p["name"] for p in json.loads(market)["plugins"]]
-    assert "b-mod" not in [b["name"] for b in json.loads(cat)["bundles"]]
+    assert "bundles/b-mod/.claude-plugin/plugin.json" in gen.plugin_manifests(repo)
 
 
 def test_mod_missing_files_is_rejected(tmp_path):
@@ -630,17 +609,17 @@ def test_two_skills_with_the_same_workflow_file_name_are_not_silently_merged(tmp
         gen.render(repo)
 
 
-def test_mod_only_bundle_with_requires_loads_and_stays_out_of_opencode(tmp_path):
+def test_mod_only_bundle_with_requires_loads_and_is_in_the_marketplace(tmp_path):
     repo = _mod_repo(tmp_path)
     doc = yaml.safe_load((repo / "bundles.yaml").read_text())
     doc["bundles"][-1]["requires"] = ["b-one"]
     (repo / "bundles.yaml").write_text(yaml.safe_dump(doc), encoding="utf-8")
     assert gen.load(repo)["bundles"][-1]["requires"] == ["b-one"]
-    _, _, cat = gen.render(repo)
-    assert [b["name"] for b in json.loads(cat)["bundles"]] == ["b-one", "b-two"]
+    market, _ = gen.render(repo)
+    assert [p["name"] for p in json.loads(market)["plugins"]] == ["b-one", "b-two", "b-mod"]
 
 
-def test_bundle_with_skills_and_a_mod_stays_in_the_opencode_catalogue(tmp_path):
+def test_bundle_with_skills_and_a_mod_is_in_the_marketplace_and_bundles_tree(tmp_path):
     repo = _mod_repo(tmp_path)
     doc = yaml.safe_load((repo / "bundles.yaml").read_text())
     doc["bundles"][-1]["skills"] = []
@@ -648,8 +627,11 @@ def test_bundle_with_skills_and_a_mod_stays_in_the_opencode_catalogue(tmp_path):
     doc["bundles"][1]["mods"] = ["nav"]
     doc["bundles"][-1]["mods"] = []
     (repo / "bundles.yaml").write_text(yaml.safe_dump(doc), encoding="utf-8")
-    _, _, cat = gen.render(repo)
-    assert "b-two" in [b["name"] for b in json.loads(cat)["bundles"]]
+    market, links = gen.render(repo)
+    assert "b-two" in [p["name"] for p in json.loads(market)["plugins"]]
+    assert "bundles/b-two/skills/s2" in links
+    assert json.loads(gen.plugin_manifests(repo)["bundles/b-two/.claude-plugin/plugin.json"])["hooks"] == [
+        "./mods/nav/hooks.json"]
 
 
 def test_unreleased_ignores_files_under_mods_and_works_without_a_mods_folder(tmp_path):

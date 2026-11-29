@@ -1,4 +1,4 @@
-# Publishes a release on the `releases` branch, the only one Claude Code and opencode users install from
+# Publishes a release on the `releases` branch, the only one Claude Code users install from
 # (repo convention: docs/development/releasing.md). It runs when a
 # release/X.Y.Z merge lands on main: the released tree minus work in progress (skills/agents in no
 # bundle), appended as one commit, tagged vVERSION on that commit, with a GitHub Release

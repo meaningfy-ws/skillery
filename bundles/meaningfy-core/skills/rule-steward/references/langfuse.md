@@ -46,12 +46,6 @@ counts, without ids, and `stats` reports it as truncated.
 If a window holds observations but no `rules.py` event at all, the trace format has probably
 changed. `stats` warns and raises no usage flag rather than calling every rule unused.
 
-## The opencode gap
-
-There is no Langfuse plugin for opencode that we know of. Sessions on opencode can `load`, `cite`
-and `check`, but nothing records them, so rules used only there look unused. This is a recorded
-parity gap of rule monitoring; say so in the report when the owner also works in opencode.
-
 ## Confirmed shape
 
 Checked on 2026-10-29 against the company server (Langfuse 4.72, `events_only` mode): the response

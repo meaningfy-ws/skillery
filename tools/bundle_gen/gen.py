@@ -2,7 +2,7 @@
 
 ``load`` is the only parser and validator of ``bundles.yaml`` in Python (cross-EPIC contract
 item 2); ``repo_lint`` and ``skill_inventory`` derive from it. ``agent_frontmatter`` is the only
-agent-frontmatter parser for the opencode catalogue: strict, with no fallback.
+agent-frontmatter parser: strict, with no fallback.
 """
 from __future__ import annotations
 
@@ -17,8 +17,8 @@ import yaml
 BUNDLES_FILE = "bundles.yaml"
 BUNDLES_DIR = "bundles"
 MARKETPLACE = ".claude-plugin/marketplace.json"
-CATALOGUE = "tools/opencode-catalogue.json"
-AGENT_MAP = "tools/opencode-agent-map.json"
+MODEL_ALIASES = ("opus", "sonnet", "haiku")
+AGENT_TYPES = ("delegated", "lead", "scheduled")
 PACKAGE_JSON = "package.json"
 VERSION_FILE = "VERSION"
 # The fourth rendered file: the project Makefile template pins the shared checks at this release.
@@ -177,10 +177,6 @@ def load(repo: Path) -> dict:
             "bundles": bundles}
 
 
-def _agent_map(repo: Path) -> dict:
-    return json.loads((repo / AGENT_MAP).read_text(encoding="utf-8"))
-
-
 def agent_frontmatter(repo: Path, stem: str) -> tuple[dict, str]:
     """Strictly parse agents/<stem>.md frontmatter (no fallback) and check its model alias."""
     path = repo / AGENTS_DIR / f"{stem}.md"
@@ -195,7 +191,7 @@ def agent_frontmatter(repo: Path, stem: str) -> tuple[dict, str]:
     if not isinstance(fm, dict):
         raise ValueError(f"agent '{stem}': frontmatter is not valid YAML ({reason})")
     model = fm.get("model")
-    if model is not None and model not in _agent_map(repo)["modelAliases"]:
+    if model is not None and model not in MODEL_ALIASES:
         raise ValueError(f"agent '{stem}': unknown model alias '{model}'")
     return fm, m.group(2)
 
@@ -205,8 +201,8 @@ def _json_bytes(obj) -> bytes:
     return (json.dumps(obj, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
 
-def render(repo: Path) -> tuple[bytes, dict[str, str], bytes]:
-    """Return (marketplace bytes, link map path→target, opencode catalogue bytes)."""
+def render(repo: Path) -> tuple[bytes, dict[str, str]]:
+    """Return (marketplace bytes, link map path→target)."""
     doc, ver = load(repo), version(repo)
     market = {
         "name": doc["name"],
@@ -229,14 +225,9 @@ def render(repo: Path) -> tuple[bytes, dict[str, str], bytes]:
                         raise ValueError(f"two skills ship {sub}/{src.name}: {src.relative_to(repo)} and "
                                          f"{(rel.parent / links[rel.as_posix()]).as_posix()}; rename one")
                     links[rel.as_posix()] = os.path.relpath(src, repo / rel.parent)
-    stems = sorted({a for b in doc["bundles"] for a in b["agents"]})
-    catalogue = {
-        "version": ver,
-        "bundles": [{"name": b["name"], "skills": b["skills"], "agents": b["agents"]}
-                    for b in doc["bundles"] if b["skills"] or b["agents"]],  # mod-only: Claude only (DD-6)
-        "agents": {a: agent_frontmatter(repo, a)[0] for a in stems},
-    }
-    return _json_bytes(market), links, _json_bytes(catalogue)
+    for a in sorted({a for b in doc["bundles"] for a in b["agents"]}):
+        agent_frontmatter(repo, a)  # the bundle gate's alias check: an unknown alias fails make bundles
+    return _json_bytes(market), links
 
 
 def plugin_manifests(repo: Path) -> dict[str, bytes]:
@@ -275,12 +266,12 @@ def _sync_makefile_pin(repo: Path, ver: str) -> None:
 
 
 def write(repo: Path) -> list[str]:
-    """Write both JSON renderings, recreate bundles/ (links + plugin.json), refresh the schema copy
+    """Write the marketplace, recreate bundles/ (links + plugin.json), refresh the schema copy
     and sync package.json (idempotent)."""
-    market, links, catalogue = render(repo)  # raises before anything is written
+    market, links = render(repo)  # raises before anything is written
     manifests = plugin_manifests(repo)
     shutil.rmtree(repo / BUNDLES_DIR, ignore_errors=True)
-    for rel, data in ((MARKETPLACE, market), (CATALOGUE, catalogue), *manifests.items()):
+    for rel, data in ((MARKETPLACE, market), *manifests.items()):
         (repo / rel).parent.mkdir(parents=True, exist_ok=True)
         (repo / rel).write_bytes(data)
     for rel, target in links.items():
@@ -301,7 +292,7 @@ def write(repo: Path) -> list[str]:
             shutil.copy2(src, dst)
     _sync_package_version(repo, version(repo))
     _sync_makefile_pin(repo, version(repo))
-    return [MARKETPLACE, CATALOGUE, *manifests, *links, *copies]
+    return [MARKETPLACE, *manifests, *links, *copies]
 
 
 def _schema_copy(repo: Path) -> dict[str, str]:
@@ -380,7 +371,6 @@ def _link_errors(repo: Path, links: dict[str, str], files: dict[str, bytes],
 def _version_errors(repo: Path, ver: str) -> list[str]:
     out: list[str] = []
     for rel, read in ((MARKETPLACE, lambda d: d.get("metadata", {}).get("version")),
-                      (CATALOGUE, lambda d: d.get("version")),
                       (PACKAGE_JSON, lambda d: d.get("version"))):
         path = repo / rel
         if not path.exists():
@@ -414,14 +404,13 @@ def gate_errors(repo: Path) -> list[str]:
     """Renderings match bundles.yaml + agents, bundles/ and the schema copy equal their sources,
     versions agree. [] == clean."""
     try:
-        market, links, catalogue = render(repo)
+        market, links = render(repo)
     except ValueError as exc:
         return [str(exc)]
     out: list[str] = []
-    for rel, data in ((MARKETPLACE, market), (CATALOGUE, catalogue)):
-        path = repo / rel
-        if not path.exists() or path.read_bytes() != data:
-            out.append(f"{rel} {_STALE}")
+    path = repo / MARKETPLACE
+    if not path.exists() or path.read_bytes() != market:
+        out.append(f"{MARKETPLACE} {_STALE}")
     copies = _copies(repo)
     out += _link_errors(repo, links, plugin_manifests(repo), copies)
     out += _copy_errors(repo, copies)

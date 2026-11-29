@@ -160,12 +160,11 @@ Pointers, good and bad:
 The check sees that both halves are there, not that they are good: "when needed" says nothing, and
 review rejects it. A path into another skill's `references/` and fenced code are not pointers.
 
-### Both CLIs
+### CLI-agnostic bodies
 
-The catalogue ships to Claude Code and opencode from one source. Keep the body CLI-agnostic: no
-`/opsx:`-style command forms and no `.claude/` paths, unless the case is on the recorded allow-list.
-The rules and their gates are in
-[`AGENTS.md` → Dual-CLI authoring rules](../../AGENTS.md#dual-cli-authoring-rules).
+Keep the body CLI-agnostic: no `/opsx:`-style command forms and no `.claude/` paths, unless the case
+is on the recorded allow-list. The `body_agnosticism` gate checks it; the principle is in
+[the development method](README.md#2-principles).
 
 ### Activity skills
 
@@ -227,7 +226,7 @@ Put the before/after on the failure case in the PR.
 1. Add the skill to exactly one bundle in [`bundles.yaml`](../../bundles.yaml), the one bundle
    definition. Bundles follow roles (`meaningfy-core` plus one per role); use the bundle whose role
    the skill serves rather than adding a bundle. Then run `make bundles`, which renders
-   `.claude-plugin/marketplace.json`, `bundles/` and `tools/opencode-catalogue.json`. Never edit
+   `.claude-plugin/marketplace.json` and `bundles/`. Never edit
    those by hand.
 2. Run `make skill-inventory` to regenerate the catalogue map
    [`docs/skill-inventory.md`](../skill-inventory.md). Run it again after any rename,

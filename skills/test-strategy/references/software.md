@@ -49,3 +49,19 @@ Checks on code, tests, projects and their delivery. Manual acceptance checks, su
 | RSK | CHK-24 Impact check in Prepare | `epic-delivery` | the project's impact tool | per stage, before the first build | the developer, on a high or critical result | exists |
 | RSK | CHK-25 Clean-tree check before the fix round | `epic-delivery` | `git status` | before the fix round | the adversary | exists |
 | RSK | CHK-27 Library dependency rule | `epic-delivery` | L3 lens, reviewer brief | build; review | the adversary | exists |
+
+## The gate ladder
+
+A rung is skipped when its result is certain (`test-strategy`, *When a check runs*), and `epic-delivery` applies the rungs to the stage loop.
+
+| Rung | Owner, moment | Runs | Queue |
+|---|---|---|---|
+| Narrow check | builder, each edit | the edited test file by name, and lint | no |
+| Task gate | builder, once per task, background | the tests the change selects (`make test-changed`) plus the non-test checks | no; its fast-lane fallback does |
+| Seed | lead, at stage start when builders follow, background | the fast lane with slow tests, no coverage, recording selection (`make test-seed`) | yes |
+| Full gates | lead, once per stage before the PR, once after the fix pass | every lane (`make check-all`) | yes |
+
+- **Queue.** Where the project has the queue (`rdf_persistence.testkit.run_queue`, one lock per user at `$XDG_CACHE_HOME/meaningfy/pytest.lock`), each heavy lane runs through it. Narrow runs and CI do not.
+- **Seed facts, for testmon 2.4.0.**
+  - `-m` or `-k` turns selection off unless `--testmon-forceselect` is set.
+  - Beside pytest-cov with branch coverage on, it raises `TestmonException` and records nothing. So the seed runs without coverage, as its own run.

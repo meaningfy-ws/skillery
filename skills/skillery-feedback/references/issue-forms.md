@@ -10,8 +10,8 @@ Title: `[defect] <skill-or-agent>: <one line>` · Label: `bug` (the defect form'
 | Field | What to write |
 |---|---|
 | Skill or agent | its name, or "install / docs" |
-| Kind | trigger (fired / did not fire), content (wrong or missing guidance), agent behaviour, install / packaging, docs, dual-CLI (works on one CLI only) |
-| Where | Claude Code, Claude Desktop / Cowork, opencode, other |
+| Kind | trigger (fired / did not fire), content (wrong or missing guidance), agent behaviour, install / packaging, docs |
+| Where | Claude Code, Claude Desktop / Cowork, other |
 | Catalogue version | the plugin version the CLI shows |
 | What you asked | the prompt, verbatim, sanitized |
 | What came out | quoted |

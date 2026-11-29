@@ -1,7 +1,7 @@
 <!-- size budget: 12000 characters -->
 <!-- meaningfy-template-version: 3.1.0 -->
-<!-- CANONICAL, CLI-agnostic agent instruction file (opencode reads AGENTS.md natively; Claude Code
-     reads it through the @AGENTS.md import in CLAUDE.md). Edit THIS file. CLAUDE.md is a thin
+<!-- CANONICAL, CLI-agnostic agent instruction file (Claude Code reads it through the @AGENTS.md
+     import in CLAUDE.md). Edit THIS file. CLAUDE.md is a thin
      pointer that adds only Claude-specific guidance — never a symlink, never a copy. This file
      holds what is specific to THIS repository and points to the owning skill for the rest (DEC-12,
      global vs repo split); it never restates a skill. The GitNexus block lives here, never in
@@ -10,8 +10,7 @@
 # Project: <<PROJECT_NAME>>
 
 Meaningfy project: clean, layered, well-tested code. The company-wide standard lives in your
-**global agent instructions** (`~/.claude/CLAUDE.md` on Claude Code, `~/.config/opencode/AGENTS.md`
-on opencode) and in the installed skills. This file records only what is specific to **this** repo.
+**global agent instructions** (`~/.claude/CLAUDE.md` on Claude Code) and in the installed skills. This file records only what is specific to **this** repo.
 If a request conflicts with the standard, flag it before proceeding.
 
 ## Skill routing
@@ -27,7 +26,7 @@ release and image (deployable repos) → **ci-cd-delivery**. Commits, branches a
 Work is shaped and remembered under `openspec/` (schema `meaningfy`): the EPIC is
 `changes/<id>/proposal.md`, the PLAN is `design.md` + `tasks.md` (clarity gate ≥ 9/10), requirements
 are `changes/<id>/specs/<cap>/spec.md` and merge into `openspec/specs/`, the durable truth, on
-archive. Drive it with `/opsx:*` on Claude Code or `opsx-*` on opencode; `superpowers` artifacts land
+archive. Drive it with `/opsx:*`; `superpowers` artifacts land
 here, never in `docs/superpowers/`. Method: **epic-planning**, **clarity-gate**, **spec-stewardship**.
 
 ## How work runs here

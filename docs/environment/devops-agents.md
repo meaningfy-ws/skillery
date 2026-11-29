@@ -27,15 +27,14 @@ another location.
 
 ## Interactive sessions: devops-engineer
 
-1. Install the bundle: [`dual-cli/setup-claude.md`](dual-cli/setup-claude.md) or
-   [`dual-cli/setup-opencode.md`](dual-cli/setup-opencode.md), Step 3.
+1. Install the bundle: [`setup-claude.md`](setup-claude.md), Step 3.
 2. Unlock your Vaultwarden session in the terminal you start the agent from (`bw unlock`, then export
    the session as `bw` tells you). The agent uses **your** session: it pipes each credential from
    `bw` straight into the command that needs it, and never prints, stores, commits or reports a
    value. The rule and the safe command shapes are in the `infrastructure-security` skill
    (`references/secrets.md`).
 3. In Claude Code: `claude --agent meaningfy-devops:devops-engineer` and say what you need, in your
-   own words. In opencode: `opencode --agent devops-engineer`.
+   own words.
 4. Before anything is applied, you get a consent card: what changes, who notices, for how long, at
    what cost, how it is undone. Nothing is applied until you answer yes.
 5. For a non-trivial change the agent has `infra-reviewer` read the plan, and again on the branch; it
@@ -60,10 +59,8 @@ The allow-listed operations are workflows in `infrastructure-stacks`, one per *a
 policy in the `service-reliability` skill (`assets/unattended-actions.yaml`), each idempotent and
 logged. Until a workflow exists, the agent parks that action and reports the missing operation.
 
-To run the check-up by hand: `claude --agent meaningfy-devops:ops-watch "daily check-up"` (or
-`opencode run --agent ops-watch "daily check-up"`). Claude Desktop scheduled tasks load skills, not
-agent files (gap G-4 in [`dual-cli/mapping.md`](dual-cli/mapping.md)); opencode has no scheduler
-(gap G-5).
+To run the check-up by hand: `claude --agent meaningfy-devops:ops-watch "daily check-up"`. Claude Desktop scheduled tasks load
+skills, not agent files.
 
 ## Where the agents report
 

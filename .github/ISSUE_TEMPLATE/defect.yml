@@ -13,13 +13,13 @@ body:
     id: kind
     attributes:
       label: Kind
-      options: ["trigger (fired / did not fire)", "content (wrong or missing guidance)", "agent behaviour", "install / packaging", "docs", "dual-CLI (works on one CLI only)"]
+      options: ["trigger (fired / did not fire)", "content (wrong or missing guidance)", "agent behaviour", "install / packaging", "docs"]
     validations: { required: true }
   - type: dropdown
     id: cli
     attributes:
       label: Where
-      options: ["Claude Code", "Claude Desktop / Cowork", "opencode", "other"]
+      options: ["Claude Code", "Claude Desktop / Cowork", "other"]
     validations: { required: true }
   - type: input
     id: version

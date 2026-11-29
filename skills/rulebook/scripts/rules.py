@@ -806,8 +806,7 @@ def _normalise_sentence(text: str) -> str:
 
 def _global_files() -> list[Path]:
     claude = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
-    xdg = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-    return [claude / "CLAUDE.md", xdg / "opencode/AGENTS.md"]
+    return [claude / "CLAUDE.md"]
 
 
 def _routing_policy() -> str:
