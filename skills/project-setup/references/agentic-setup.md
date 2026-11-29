@@ -9,7 +9,7 @@ an existing symlink for reconciliation instead of replacing it.
 the skills and to the spine, and records only repo facts (packages, datastores, archetype, our
 libraries); it never restates the standard.
 
-**Thin template.** The method is one pointer line per skill; never paste a rule back. *Project
+**Thin template.** One pointer line per skill, no pasted rule. *Project
 specifics* holds the `Checks` gate table and names the `no-poll-loops` and `quiet-tools` mods of
 `meaningfy-core` (no hook of our own). The GitNexus block lives in `AGENTS.md` only
 (`make check-bindings`); `make reindex` runs `--skip-agents-md`. **Serena:** `.serena/project.yml`

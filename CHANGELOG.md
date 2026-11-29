@@ -20,6 +20,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- **The gate ladder, and test sessions that do not collide** (#365, #364).
+  - `test-strategy` now has the gate ladder: who runs which gate, which runs queue, and the seed's testmon traps.
+  - `project-setup`'s testing reference keeps parallel test sessions apart: one compose project and free port per session, the container plugin loaded only in container folders, and lane conventions.
 - **Fewer test runs in an epic** (#390, #393).
   - `test-strategy` says to run a check only when its result is uncertain.
   - In `epic-delivery`, the task gate is now the tests the change selects plus lint, types and architecture. It used to be the full gates.
