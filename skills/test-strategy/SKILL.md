@@ -58,6 +58,7 @@ an opinion. A finding without a criterion is never a failed test.
 Run a check when its result is uncertain. A test run whose result you already know is not run: the
 next gate that runs it anyway is its evidence. A non-test check (lint, types, architecture, docs) is
 cheap and may be re-run. `epic-delivery` applies this to the stage loop.
+Read `references/software.md` when you need which gate each role runs, and which runs queue: it adds *The gate ladder*.
 
 ### Verification and validation
 
