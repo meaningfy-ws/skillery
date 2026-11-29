@@ -95,6 +95,11 @@ Prefer the ticketing system's branch-name feature (e.g. Jira) to generate a `fea
   again for its lifetime (unless redoing the whole history before final merge).
 - After a **force-push** of a rebased branch, notify other developers to `reset --hard` (or
   delete + refetch); they must stash/save work first — it is destructive.
+- A **conflict in a generated file** is never hand-merged: read the diff on both sides, find the
+  source change (schema, generator, template) each side made, carry every one into the sources,
+  then take the base branch's version of the generated file and regenerate.
+- A **binary file** (an EA `.qea` model, a `.docx`) cannot be merged: start from its latest version
+  on any open branch, and let only one branch change it at a time.
 
 ## Pull Requests
 
@@ -105,6 +110,7 @@ Prefer the ticketing system's branch-name feature (e.g. Jira) to generate a `fea
 - Mark work-in-progress with a **`[WIP]`** title prefix or the draft feature; remove it and
   notify reviewers when ready.
 - Keep the PR branch up to date against its base (rebase for small changes; merge for large).
+  When other sessions merge into the base in parallel, rebase just before opening each PR.
 
 ## Free-tier GitHub constraints
 

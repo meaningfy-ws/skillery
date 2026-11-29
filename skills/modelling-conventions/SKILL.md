@@ -44,13 +44,16 @@ a specific value is required, chiefly when reusing a published vocabulary term. 
 this way renders to OWL and SHACL completely, with no identity retrofitted; identity is a modelling
 decision, not a serialisation detail.
 
+**Simpler means smaller.** Asked to make a model more elegant, crisper or simpler, propose fewer
+concepts and links that still satisfy every requirement, never more classes or associations.
+
 Read `references/naming-and-identity.md` when naming an element, writing a definition or minting
 identity: it holds the property rules, the naming discipline, the conceptual-definition rule and the
 identity rules (opaque, permanent, reuse before minting).
 
 Read `references/anti-patterns.md` when reviewing a model for smells: it holds each modelling
 anti-pattern (free strings for closed sets, god-class, validation in code, redefined attributes,
-late identity, missing definitions, flattened value objects) with its fix.
+late identity, missing definitions, flattened value objects, a fact stated twice) with its fix.
 
 ## Before you hand over
 

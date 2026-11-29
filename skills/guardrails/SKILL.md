@@ -97,7 +97,8 @@ already exists; this skill is the map.
     A report longer than `subagent_report_max_lines` is oversized.
   - **Waiting.** A command that fits the tool's timeout runs in the foreground; a longer one runs
     in the background and is awaited by one completion notice or one blocking wait. Never a sleep
-    loop.
+    loop. While it runs, start the steps that do not depend on it (checks that take no queue
+    slot, work in another worktree, GitHub and spine work); hold only what writes the files it reads.
   - **Tools for each activity.** Read `references/activity-tools.md` when you pick a tool for a
     step or write one into a brief: it gives the recommended tool per activity, its name on each CLI
     and its fallback.

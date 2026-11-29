@@ -12,6 +12,20 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Changed
+
+- **Rules learned in project repositories, moved into the skills that own them** (#368–#383):
+  `meaningfy-git-workflow` resolves a generated-file conflict from its sources, keeps a binary
+  model file on one branch at a time and rebases before each PR when sessions run in parallel;
+  `cosmic-python` keeps technology-bound DTOs out of `models/`, adds OpenTelemetry logging practice
+  and says which values belong in the settings model; `epic-delivery` pins a co-developed library
+  to a release tag, never names the consumer in the library, and keeps builders out of the main
+  checkout with absolute worktree paths; `spec-stewardship` reconciles `proposal.md` before the last
+  merge; `guardrails` starts independent steps while a long run waits; `modelling-conventions`
+  verifies reused vocabulary terms, adds the "fact stated twice" anti-pattern and reads "simpler"
+  as smaller; `technical-writing` reuses specs, good passages and the existing example;
+  `conceptual-modelling` makes generated diagrams the reference and updates the docs with the model.
+
 ## [3.24.0] - 2026-11-22
 
 ### Added

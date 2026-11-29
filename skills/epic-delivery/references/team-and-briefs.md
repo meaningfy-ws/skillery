@@ -98,7 +98,10 @@ default branch. The brief names the path and the base commit. The builder runs
 lead use the sandbox bypass only for commands that write `.git` or the environment (`git commit`,
 `uv sync`). Parallel sessions each started in their own worktree need none of this; the lead of a
 long session with parallel builders works in its own worktree from the start, so another session
-cannot take its checkout.
+cannot take its checkout. While other sessions share the repository, nobody reads, edits or runs
+in the main checkout. The brief gives the worktree's absolute path for every read and edit, and
+for Serena too (its project activated on that path): a relative path or a Serena project rooted
+elsewhere edits the main checkout or another worktree.
 
 **Edits.** Beyond the card's line: Makefiles one recipe at a time, never `sed -i`, an inline
 `python`/`node` write, a `cat`/`tee` heredoc or a `git checkout`/`git restore` of a file; the

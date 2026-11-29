@@ -29,8 +29,10 @@ What to do when a library falls short. The rule depends on who owns the library.
    `design.md`, list the issue under the change's dependencies with one line on what waits.
 6. **Tell the developer**: the link, what is blocked, what goes on meanwhile. The developer decides
    when the library fix is scheduled.
-7. **Resume after the upstream merge.** The fix is a change in the library's own repository. Once
-   it is merged, refresh the lock in the consumer's PR and unblock the task.
+7. **Resume after the upstream release.** The fix is a change in the library's own repository.
+   Once a release holds it, pin that release tag in the consumer (`tag = "vX.Y.Z"` in
+   `[tool.uv.sources]`, never a branch or an unreleased commit), refresh the lock in the
+   consumer's PR and unblock the task.
 
 Other tasks go on while one is blocked. If the whole stage is blocked, it waits; it does not ship
 around the gap.
@@ -51,8 +53,11 @@ can be lifted straight into the library's own EPIC.
   following that repository's `AGENTS.md` and gates.
 - To try an unmerged fix, install the worktree as editable into the consumer's environment. Never
   commit a lock or project file that points at it.
-- **Library first.** The library PR merges; then the consumer PR refreshes the lock and uses it.
+- **Library first.** The library PR merges and is released; then the consumer PR pins that release
+  and uses it.
 - **One repository per commit**, each citing its own change id.
+- **References point one way.** Nothing written into the library (an issue, a comment, docs,
+  code) names the consumer; the consumer keeps the link on its own side.
 - Remove the worktree after its PR merges.
 
 ## External library: a recorded decision
