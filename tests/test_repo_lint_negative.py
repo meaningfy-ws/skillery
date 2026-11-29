@@ -49,14 +49,6 @@ def _feature(root: Path, name: str, skills: list[str], outline: bool = True):
         f"  {scenario}", encoding="utf-8")
 
 
-def _agent_map(root: Path):
-    (root / "tools").mkdir(exist_ok=True)
-    (root / "tools" / "opencode-agent-map.json").write_text(json.dumps({
-        "modelAliases": {"opus": "o", "sonnet": "s", "haiku": "h"},
-        "agentModes": {"delegated": "subagent", "lead": "primary", "scheduled": "subagent"},
-        "toolNames": {}, "toolPermission": {}}), encoding="utf-8")
-
-
 def test_missing_skill_dir_is_flagged(tmp_path):
     # TC-11: listed in bundles.yaml but the dir is absent.
     _bundles(tmp_path, [{"name": "meaningfy-building", "skills": ["cosmic-python"]}])
@@ -423,7 +415,6 @@ def _good_fm(name: str = "x") -> dict:
 def _conforming(root: Path, fm_changes: dict | None = None, drop: tuple[str, ...] = (),
                 body: str = _GOOD_BODY, feature: bool = True) -> list[str]:
     """A conforming agent `x` with one planted defect; returns agent_conformance(root)."""
-    _agent_map(root)
     fm = {**_good_fm(), **(fm_changes or {})}
     for k in drop:
         fm.pop(k)
@@ -556,7 +547,6 @@ def test_agent_body_cli_ism_is_flagged(tmp_path):
 
 def _persona(root: Path, role_line: str, description: str) -> list[str]:
     """Agent `x` with the given role line and description; returns agent_persona(root)."""
-    _agent_map(root)
     body = _GOOD_BODY.replace("You are the **X**.", role_line)
     _agent(root, "x", {**_good_fm(), "description": description}, body)
     return lint.agent_persona(root)
@@ -773,7 +763,6 @@ def test_agent_without_feature_is_flagged(tmp_path):
 
 
 def test_agent_feature_without_outline_is_flagged(tmp_path):
-    _agent_map(tmp_path)
     _agent(tmp_path, "x", _good_fm(), _GOOD_BODY)
     _feature(tmp_path, "x", ["cosmic-python"], outline=False)
     assert lint.agent_conformance(tmp_path) == [
@@ -782,7 +771,6 @@ def test_agent_feature_without_outline_is_flagged(tmp_path):
 
 def test_agent_feature_missing_skill_is_flagged(tmp_path):
     # TC-06: a skill whose name is a prefix of a named one does not count (backtick-delimited)
-    _agent_map(tmp_path)
     _agent(tmp_path, "x", {**_good_fm(), "skills": ["cosmic-python", "clarity-gate"]}, _GOOD_BODY)
     _feature(tmp_path, "x", ["cosmic-python", "clarity-gate-lite"])
     assert lint.agent_conformance(tmp_path) == [
@@ -791,7 +779,6 @@ def test_agent_feature_missing_skill_is_flagged(tmp_path):
 
 def test_agent_primary_skill_in_other_bundle_is_flagged(tmp_path):
     # TC-07: the namespaced first skill is skipped; the primary skill is meaningfy-code-review
-    _agent_map(tmp_path)
     _agent(tmp_path, "code-reviewer", {**_good_fm("code-reviewer"),
                                        "skills": ["superpowers:x", "meaningfy-code-review"]})
     _bundles(tmp_path, [{"name": "b1", "skills": ["cosmic-python"], "agents": ["code-reviewer"]},
@@ -802,14 +789,12 @@ def test_agent_primary_skill_in_other_bundle_is_flagged(tmp_path):
 
 def test_agent_preloading_no_local_skill_passes(tmp_path):
     # delivery-process-and-tools D-25: no local skill, no primary skill to place
-    _agent_map(tmp_path)
     _agent(tmp_path, "x", {**_good_fm(), "skills": ["superpowers:test-driven-development"]})
     _bundles(tmp_path, [{"name": "b1", "agents": ["x"]}])
     assert lint.agent_bundle_membership(tmp_path) == []
 
 
 def test_agent_with_external_and_namespaced_skills_only_passes(tmp_path):
-    _agent_map(tmp_path)
     _agent(tmp_path, "x", {**_good_fm(), "skills": ["stream-coding", "superpowers:x"]})
     _bundles(tmp_path, [{"name": "b1", "agents": ["x"]}])
     assert lint.agent_bundle_membership(tmp_path) == []
@@ -823,17 +808,8 @@ def test_agent_non_string_type_and_color_are_flagged_not_crashing(tmp_path):
         "agents/x.md: color '['yellow']' is not a Claude agent colour"]
 
 
-def test_agent_map_without_agent_modes_is_reported_once(tmp_path):
-    # F-3: error-matrix row — one message, M4 skipped
-    _conforming(tmp_path)
-    (tmp_path / "tools" / "opencode-agent-map.json").write_text(
-        json.dumps({"modelAliases": {"opus": "o"}}), encoding="utf-8")
-    assert lint.agent_conformance(tmp_path) == ["tools/opencode-agent-map.json has no 'agentModes'"]
-
-
 def test_agent_unparsable_frontmatter_is_reported(tmp_path):
     # F-3: error-matrix row — the file is reported and skipped
-    _agent_map(tmp_path)
     (tmp_path / "agents").mkdir()
     (tmp_path / "agents" / "x.md").write_text("---\nname: [unclosed\n---\nbody\n", encoding="utf-8")
     errs = lint.agent_conformance(tmp_path)
@@ -1179,8 +1155,7 @@ def test_mods_top_level_folder_is_allowed(tmp_path):
 # ------------------------------------------ external dependency register (rebundle-by-activity D-7)
 _DEP = {"name": "obsidian-skills", "kind": "plugin", "source": "kepano/obsidian-skills",
         "pin": "unpinned: marketplace head", "provenance": "MIT, not reviewed", "used_by": "vault-*",
-        "opencode_status": "unverified (plain SKILL.md files)", "claude_install": "x",
-        "opencode_install": "y"}
+        "claude_install": "x"}
 
 
 def _deps(tmp_path, *entries):
@@ -1202,10 +1177,9 @@ def test_dependency_missing_pin_is_flagged(tmp_path):
         "dependencies.yaml: 'obsidian-skills' missing 'pin'"]
 
 
-def test_dependency_status_without_keyword_is_flagged(tmp_path):
-    assert _deps(tmp_path, {**_DEP, "opencode_status": "maybe"}) == [
-        "dependencies.yaml: 'obsidian-skills' opencode_status must start with native, claude-compat,"
-        " unsupported or unverified"]
+def test_dependency_without_claude_install_is_flagged(tmp_path):
+    assert _deps(tmp_path, {k: v for k, v in _DEP.items() if k != "claude_install"}) == [
+        "dependencies.yaml: 'obsidian-skills' missing 'claude_install'"]
 
 
 def test_dependency_unknown_key_is_flagged(tmp_path):
@@ -1252,13 +1226,13 @@ def test_dependency_skill_shadowing_a_skills_dir_is_flagged(tmp_path):
 def test_dependency_block_skills_list_is_flagged(tmp_path):
     text = _dep_yaml("a", "skills:\n    - brainstorming")
     assert _deps_text(tmp_path, text) == [
-        "dependencies.yaml: line 10: 'skills:' must be an inline list of bare names, `skills: [a, b]`"]
+        "dependencies.yaml: line 8: 'skills:' must be an inline list of bare names, `skills: [a, b]`"]
 
 
 def test_dependency_skills_not_a_list_is_flagged(tmp_path):
     assert _deps_text(tmp_path, _dep_yaml("a", "skills: brainstorming")) == [
         "dependencies.yaml: 'a' 'skills' must be a list",
-        "dependencies.yaml: line 10: 'skills:' must be an inline list of bare names, `skills: [a, b]`"]
+        "dependencies.yaml: line 8: 'skills:' must be an inline list of bare names, `skills: [a, b]`"]
 
 
 @pytest.mark.parametrize("name", ["mods2", "Mods", "mod", "node_modules2", "module"])
@@ -1292,7 +1266,6 @@ _REAL = Path(__file__).resolve().parent.parent
 
 def _lawyer_repo(root: Path, swap: bool = False) -> Path:
     """The real agents/lawyer.md and contract workflow in a scratch repo; `swap` lists corpus-repository first."""
-    _agent_map(root)
     wf = "skills/contract-practice/assets/workflows/contract.workflow.json"
     (root / wf).parent.mkdir(parents=True)
     (root / wf).write_text((_REAL / wf).read_text(encoding="utf-8"), encoding="utf-8")
@@ -1784,8 +1757,7 @@ def _cmd(agent, skills="technical-documentation", sha=_SHA, cli="1.8.1"):
 
 
 _BUNDLE_DEP = {**_DEP, "kind": "skill", "bundle": "meaningfy-core", "skills": ["technical-documentation"],
-               "pin": f"{_SHA} (the commit read in full)", "claude_install": _cmd("claude-code"),
-               "opencode_install": _cmd("opencode")}
+               "pin": f"{_SHA} (the commit read in full)", "claude_install": _cmd("claude-code")}
 _SKILLS_CLI = {**_DEP, "kind": "cli-tool", "pin": "1.8.1"}
 
 
@@ -1833,8 +1805,8 @@ def test_tc16_dependency_pin_not_a_commit_is_flagged(tmp_path):
 
 
 def test_tc17_install_command_without_the_pin_is_flagged(tmp_path):
-    out = _bundle_repo(tmp_path, {**_BUNDLE_DEP, "opencode_install": _cmd("opencode", sha="a" * 40)})
-    assert out == [f"dependencies.yaml: 'obsidian-skills' 'opencode_install' must carry '#{_SHA}'"]
+    out = _bundle_repo(tmp_path, {**_BUNDLE_DEP, "claude_install": _cmd("claude-code", sha="a" * 40)})
+    assert out == [f"dependencies.yaml: 'obsidian-skills' 'claude_install' must carry '#{_SHA}'"]
 
 
 def test_tc18_install_skill_names_differing_from_skills_are_flagged(tmp_path):

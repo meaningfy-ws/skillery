@@ -19,7 +19,7 @@ body:
     id: cli
     attributes:
       label: Where
-      options: ["Claude Code", "Claude Desktop / Cowork", "opencode", "other"]
+      options: ["Claude Code", "Claude Desktop / Cowork", "other"]
     validations: { required: true }
   - type: input
     id: version

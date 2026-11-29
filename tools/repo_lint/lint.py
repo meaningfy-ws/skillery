@@ -27,7 +27,7 @@ README = "README.md"
 # in CONTRIBUTING. The established `architecture` skill is ~618 lines and fine.
 MAX_SKILL_LINES = 650
 # The Agent Skills specification's top-level frontmatter keys (agentskills.io/specification), and
-# the Claude-only keys skillery accepts on top of them (ignored by opencode; recorded dual-CLI gap).
+# the Claude-only keys skillery accepts on top of them.
 SPEC_SKILL_KEYS = ("name", "description", "license", "compatibility", "metadata", "allowed-tools")
 CLAUDE_ONLY_SKILL_KEYS = ("argument-hint", "disable-model-invocation")
 MAX_DESCRIPTION_CHARS = 1024  # the specification's hard limit
@@ -63,11 +63,9 @@ _DELEGATES = re.compile(r"→\s*follow|\bfollow\b|\bsee\b|\bowned by\b|\bdelegat
 # `.claude/` is agent/tool working-state — planning docs (EPIC/PLAN/RESEARCH) and
 # tool-installed skills (e.g. GitNexus's own) — not the published catalogue, so prose
 # checks skip it. (`.claude-plugin/` is a distinct part and is NOT skipped.)
-# `.opencode/` is local installer output (`skillery-opencode install --project`), never part
-# of the authored catalogue. `bundles/` holds symlinks into skills/ and agents/ (rendered from
-# bundles.yaml); walking it would report every skill twice. Prose/link checks skip both.
-_SKIP_DIRS = {".git", ".venv", "node_modules", ".idea", "__pycache__", ".claude", ".opencode",
-              "bundles"}
+# `bundles/` holds symlinks into skills/ and agents/ (rendered from bundles.yaml); walking it
+# would report every skill twice. Prose/link checks skip it.
+_SKIP_DIRS = {".git", ".venv", "node_modules", ".idea", "__pycache__", ".claude", "bundles"}
 
 
 # ---------------------------------------------------------------- read layer
@@ -373,22 +371,20 @@ def use_case_coverage(repo: Path) -> list[str]:
             if item not in served]
 
 
-_DEP_REQUIRED = ("name", "kind", "source", "pin", "provenance", "used_by", "opencode_status",
-                 "claude_install", "opencode_install")
+_DEP_REQUIRED = ("name", "kind", "source", "pin", "provenance", "used_by", "claude_install")
 _DEP_OPTIONAL = ("summary", "transport", "notes", "why", "hosting", "skills", "bundle")
 _KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
 def dependencies_register(repo: Path) -> list[str]:
     """dependencies.yaml entries carry the D-7 fields (rebundle-by-activity): known keys, a known
-    kind, the required fields, and an opencode_status that starts with a status keyword."""
+    kind and the required fields."""
     path = repo / skill_inventory.DEPENDENCIES_FILE
     if not path.exists():
         return []
     entries = yaml.safe_load(path.read_text(encoding="utf-8")) or []
     if not isinstance(entries, list):
         return [f"{path.name}: must be a list of entries"]
-    keywords = list(skill_inventory.DEPENDENCY_STATUSES)
     out: list[str] = []
     owners: dict[str, str] = {}
     listed = _bundle_list(repo)  # None: invalid file, `bundle_gates` reports it and membership skips
@@ -405,9 +401,6 @@ def dependencies_register(repo: Path) -> list[str]:
             out.append(f"{who} kind '{d['kind']}'; allowed: {', '.join(skill_inventory.DEPENDENCY_KINDS)}")
         if d.get("kind") == "mcp-server" and not d.get("transport"):
             out.append(f"{who} missing 'transport' (required for an mcp-server)")
-        status = str(d.get("opencode_status") or "")
-        if status and status.split(" ")[0] not in keywords:
-            out.append(f"{who} opencode_status must start with {', '.join(keywords[:-1])} or {keywords[-1]}")
         out += _dep_skills(repo, d, who, owners)
         out += _dep_bundle(d, who, bundle_names, cli_pin)
     # The navigator's TC-16 reads `skills:` with a line reader: only the inline `[a, b]` form, bare
@@ -447,16 +440,16 @@ def _dep_commands(d: dict, who: str, skills: list | None, cli_pin: str | None) -
     names exactly `skills` after `--skill`, and runs the `skills-cli` pin."""
     commit = _COMMIT.match(str(d.get("pin") or ""))
     out = [] if commit else [f"{who} 'pin' must start with a 40-character commit"]
-    for field in ("claude_install", "opencode_install"):
-        cmd = str(d.get(field) or "")
-        if commit and f"#{commit.group(0)}" not in cmd:
-            out.append(f"{who} '{field}' must carry '#{commit.group(0)}'")
-        named = re.search(r"--skill (.*?) --", cmd)
-        if skills and named and named.group(1).split() != skills:
-            out.append(f"{who} '{field}' names skills '{named.group(1)}', not '{' '.join(map(str, skills))}'")
-        version = re.search(r"skills@(\S+)", cmd)
-        if cli_pin and version and version.group(1) != cli_pin:
-            out.append(f"{who} '{field}' uses skills@{version.group(1)}, not the skills-cli pin {cli_pin}")
+    field = "claude_install"
+    cmd = str(d.get(field) or "")
+    if commit and f"#{commit.group(0)}" not in cmd:
+        out.append(f"{who} '{field}' must carry '#{commit.group(0)}'")
+    named = re.search(r"--skill (.*?) --", cmd)
+    if skills and named and named.group(1).split() != skills:
+        out.append(f"{who} '{field}' names skills '{named.group(1)}', not '{' '.join(map(str, skills))}'")
+    version = re.search(r"skills@(\S+)", cmd)
+    if cli_pin and version and version.group(1) != cli_pin:
+        out.append(f"{who} '{field}' uses skills@{version.group(1)}, not the skills-cli pin {cli_pin}")
     return out
 
 
@@ -666,7 +659,7 @@ def doc_register_complete(repo: Path) -> list[str]:
 
 
 def frontmatter_strict_yaml(repo: Path) -> list[str]:
-    """Strict loaders (opencode, `npx skills`) skip a skill whose frontmatter is not valid YAML, so
+    """Strict loaders (`npx skills`) skip a skill whose frontmatter is not valid YAML, so
     every skill and agent frontmatter block must parse with `yaml.safe_load` to a dict. The tolerant
     `_frontmatter` stays for the other checks, so each fault is reported once, here."""
     files = [p for p in _skill_paths(repo).values()]
@@ -1365,15 +1358,6 @@ HUMAN_SESSION = "human session"  # the **Input** trigger that lets a scheduled a
 _FENCED = re.compile(r"^```.*?^```[^\n]*$", re.MULTILINE | re.DOTALL)
 
 
-def _agent_modes(repo: Path) -> set[str] | None:
-    """The `agentModes` keys of tools/opencode-agent-map.json (json only, never the .mjs)."""
-    try:
-        modes = json.loads(_read(repo, bundle_gen.AGENT_MAP)).get("agentModes")
-    except (OSError, ValueError):
-        return None
-    return set(modes) if isinstance(modes, dict) else None
-
-
 def _grants_agent(fm: dict) -> bool:
     """Whether the agent may spawn subagents (named-workers-and-legal D-2)."""
     if AGENT_TOOL in (fm.get("disallowedTools") or []):
@@ -1384,7 +1368,7 @@ def _grants_agent(fm: dict) -> bool:
     return any(t == AGENT_TOOL or str(t).startswith(f"{AGENT_TOOL}(") for t in tools)
 
 
-def _agent_frontmatter_errors(rel: str, stem: str, fm: dict, modes: set[str] | None) -> list[str]:
+def _agent_frontmatter_errors(rel: str, stem: str, fm: dict) -> list[str]:
     out = [f"{rel}: missing required frontmatter field '{k}'" for k in AGENT_REQUIRED_FIELDS if k not in fm]
     allowed = AGENT_REQUIRED_FIELDS + AGENT_OPTIONAL_FIELDS
     out += [f"{rel}: frontmatter field '{k}' is not in the agent contract (docs/development/agent-template.md)"
@@ -1396,8 +1380,8 @@ def _agent_frontmatter_errors(rel: str, stem: str, fm: dict, modes: set[str] | N
         out.append(f"{rel}: a lead agent's tools must include 'Agent' (docs/development/agent-template.md)")
     if "name" in fm and fm["name"] != stem:
         out.append(f"{rel}: name '{fm['name']}' does not match the filename")
-    if "type" in fm and modes is not None and not (isinstance(fm["type"], str) and fm["type"] in modes):
-        out.append(f"{rel}: type '{fm['type']}' is not one of {', '.join(sorted(modes))}")
+    if "type" in fm and not (isinstance(fm["type"], str) and fm["type"] in bundle_gen.AGENT_TYPES):
+        out.append(f"{rel}: type '{fm['type']}' is not one of {', '.join(sorted(bundle_gen.AGENT_TYPES))}")
     out += [f"{rel}: '{k}' must be a YAML list" for k in _AGENT_LIST_FIELDS
             if k in fm and not isinstance(fm[k], list)]
     if "color" in fm and not (isinstance(fm["color"], str) and fm["color"] in CLAUDE_AGENT_COLORS):
@@ -1458,8 +1442,7 @@ def agent_conformance(repo: Path) -> list[str]:
     agents_dir = repo / "agents"
     if not agents_dir.exists():
         return []
-    modes = _agent_modes(repo)
-    out = [] if modes is not None else [f"{bundle_gen.AGENT_MAP} has no 'agentModes'"]
+    out: list[str] = []
     for p in sorted(agents_dir.glob("*.md")):
         rel = f"agents/{p.name}"
         try:
@@ -1468,7 +1451,7 @@ def agent_conformance(repo: Path) -> list[str]:
             if "unknown model alias" not in str(exc):  # the alias error is bundle_gates' to report
                 out.append(f"{rel}: frontmatter is rejected ({exc})")
             continue
-        out += _agent_frontmatter_errors(rel, p.stem, fm, modes)
+        out += _agent_frontmatter_errors(rel, p.stem, fm)
         out += _agent_body_errors(rel, body)
         out += _agent_feature_errors(repo, rel, p.stem, fm.get("skills"))
     return out
@@ -1582,7 +1565,7 @@ def workflow_criteria(repo: Path) -> list[str]:
 
 def bundle_gates(repo: Path) -> list[str]:
     """Delegate to tools.bundle_gen: bundles.yaml validates, the renderings
-    (marketplace.json, bundles/ links, tools/opencode-catalogue.json) match it, and versions agree."""
+    (marketplace.json, bundles/ links) match it, and versions agree."""
     return bundle_gen.gate_errors(repo)
 
 
@@ -1677,7 +1660,7 @@ def agent_model_matrix(repo: Path) -> list[str]:
     roles, error = _model_matrix(repo)
     if roles is None:
         return [error]
-    aliases = bundle_gen._agent_map(repo)["modelAliases"]
+    aliases = bundle_gen.MODEL_ALIASES
     out: list[str] = [f"{MODEL_MATRIX}: role '{r}' takes '{m}', which is not a model alias ({', '.join(aliases)})"
                       for r, m in roles.items() if m not in aliases]
     for who, role, model in _agent_roles(repo):

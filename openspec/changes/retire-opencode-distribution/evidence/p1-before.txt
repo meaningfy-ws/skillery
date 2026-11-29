@@ -1,0 +1,125 @@
+01747ee62d42acccb3105ec89c466d68333dddfdb93a72734909b845c4f17e97  bundles/meaningfy-navigator/mods/navigator/types.d.ts
+02cacb9de3f363c058e7ef95085b26612d45a060f3e65df87442aa7986e09715  bundles/meaningfy-core/mods/rules-first/rules-first.mjs
+0b9508f20745344956e68d9f382c9e717f054edcaa2728e465f26b7c5004edd2  bundles/meaningfy-legal/mods/lawyer-refusals/hooks.json
+194bd24fe629a8c69c80a1249eba3d7f1a9cfaff4c10c175f60e0ded0addad8b  bundles/meaningfy-core/.claude-plugin/plugin.json
+1e59be873db1f7cb89a18db0cebca3889ff9f0a6aeba356e53012b690117a8e7  bundles/meaningfy-navigator/mods/navigator/lib/root.ts
+211013c5b0dacf1718963deb592da798d7c28a70551f0a5a4fc9d8c42a43bf22  bundles/meaningfy-navigator/mods/navigator/lib/attribution.ts
+21b1075dac3460e34347084725872afa1a7c46ac82291f8841342f1f2ae6d566  bundles/meaningfy-navigator/mods/navigator/config.json
+2a4345a3bad157f716f7f91feaf1d1b472490b3fda86218dfba2b3cf8e85099d  bundles/meaningfy-navigator/mods/navigator/lib/actions.ts
+2a6ad03265f7f7f0dfc07ac561ddac516eae6df2eb84cbb3a65c94159c032788  bundles/meaningfy-navigator/mods/navigator/lib/phase.ts
+328ed6194ccc969c7193fda685766fd6a61e1866b22ab7d5d6238d3d02e4a0ee  bundles/meaningfy-sales/.claude-plugin/plugin.json
+3d18536e392aa86cdf67e313e333ffe6f258ebd0fa26f36c7f11a25fd7be96f7  bundles/meaningfy-navigator/mods/navigator/lib/plan-hash.ts
+3eab7f3fbe5e265836c8551fe8adfcc162f44fc6ba1a192f873b026ce4087b6c  bundles/meaningfy-core/mods/no-poll-loops/no-poll-loops.mjs
+44f15441128364787535929a3faf55feea448c1300fd98936633e672ad0ace91  bundles/meaningfy-core/mods/no-shell-edits/hooks.json
+45c964962be03bc421162d77e146d1882bde7ed8a6a82570c69741b25ae68281  bundles/meaningfy-navigator/mods/navigator/lib/hygiene.ts
+46a4b3fc3baba4aea39b0a23fc2eb2a4babd891be299625c0ebb842d97996839  bundles/meaningfy-navigator/mods/navigator/lib/mark.ts
+4cbd81a9ba4872779a18921ad8e11dac08ff0b01daaed9fd533b6be1db58fb8a  bundles/meaningfy-navigator/mods/navigator/lib/process-drift.ts
+5688580f31f653cb2845660b761e629e211f148b69fbfb01c248edac14e3f6f4  bundles/meaningfy-navigator/mods/navigator/io.ts
+587c1d4e3dfda356cbf23a8fcc29e6f1d51a5a69ce96bf1c9ee79a9c361f3ba2  bundles/meaningfy-navigator/mods/navigator/lib/state.ts
+58860573ad52bc6eb9b05aacf051b215917fe5d605b01f42d387c9a868339f5a  bundles/meaningfy-navigator/mods/navigator/hooks.json
+58f73693db0297e4e4367c9a84be364af99cd40f6a966a2aec6595c3906d1d52  bundles/meaningfy-navigator/mods/navigator/tsconfig.json
+599c7c3bd065ea94f3a8efcb6e9209031ac64e40907b2150a25e990bb1941413  bundles/vault-assistant/.claude-plugin/plugin.json
+5d65570e155b5ae159c08c8c791bac4a992aba01fcde62c54ca9ac200586d5d8  bundles/meaningfy-core/mods/no-poll-loops/hooks.json
+60ba3875ff58c2ec2448a3448281df219ecb0aa08fbc7939d297aa5d8c29d569  bundles/meaningfy-navigator/.claude-plugin/plugin.json
+705a66dd11946f3d815e44f5308d27a10840745ac9fa65c28b1e8b6b5dda9326  bundles/meaningfy-consulting/.claude-plugin/plugin.json
+72aa500c82ed5f35d1c5cd53a78d7b1c37f57460d032ff4579ed231d0e366a5b  bundles/meaningfy-core/mods/rules-first/hooks.json
+7f7513585513125bccbb3843bdb72244c1f30ed296a0c07c99f3d7f4c1131c25  bundles/meaningfy-navigator/mods/navigator/lib/fixtures.test-helpers.ts
+8c562055d5c7059658078c9dc18b0fe11f8bdf94ef8d3a8db89358210797ebcb  bundles/meaningfy-navigator/mods/navigator/lib/lean.ts
+a964d1d9e00f779ce53723efcf567d335270b7965737c5e4958237e8470505b3  bundles/meaningfy-devops/.claude-plugin/plugin.json
+b3fa9011cb9f5e0dcb507f92661b75c1f92602ddb9b3331b19c3796e13f99030  bundles/meaningfy-architecture/.claude-plugin/plugin.json
+c62384bedc35c8aebef54491277c939f780e88e91800c28d0c6696b0a19ed3e4  bundles/meaningfy-navigator/mods/navigator/lib/strict.ts
+c93c7a58b5bae966b71489241cb36759cb13886b0c5b76efda847dcb1e45b07f  bundles/meaningfy-navigator/mods/navigator/lib/view.ts
+ca4fc6f5f6bbf49e11b0d8979a8e8b86fc80750f0b913ca3496c9cf2d3f73d73  bundles/meaningfy-navigator/mods/navigator/register.tsx
+cb8cc76912b3efd1899cf1264f11dff49aa3d8ee48aa87f70612009504a5b779  bundles/meaningfy-navigator/mods/navigator/lib/change.ts
+d482974f270b73b3c16d6b0abd052a6fe511060c443363f9bb6951a004829505  bundles/meaningfy-building/.claude-plugin/plugin.json
+de857cb5139561ded40edf732ec4ff123ff499f4a57588a6d029d6fc014497ff  bundles/meaningfy-navigator/mods/navigator/lib/plan-drift.ts
+de8caea37a7c8f7af2311a8946d8263a7b6050b47d1ef9e511d34c570c4f7034  bundles/meaningfy-navigator/mods/navigator/lib/workflow.ts
+e4045c37c6f9b0710965da70a722177b31fb243e4399628a3f22fa7cd2d2489b  .claude-plugin/marketplace.json
+e9094eaaec0149db11e0ac9e19e8e4657fbfb3e98bd9a2dea2b14307c04027da  bundles/meaningfy-navigator/mods/navigator/lib/dispatch.ts
+ecd2ba51dbf91a39a4c210d7c32d7b02503ce7d977c23987fc53777b7f65f68b  bundles/meaningfy-navigator/mods/navigator/lib/deviations.ts
+edd59ba92602c60743b9fb0b7165a9e28f367692e7d406def7d0a04e9ec30c3d  bundles/meaningfy-core/mods/quiet-tools/quiet-tools.mjs
+f1a9856b4909a98d0e4587575b2e902fb4bfe0a52a66b77f2f5cc064cb3393a1  bundles/meaningfy-legal/mods/lawyer-refusals/lawyer-refusals.mjs
+f31756d3ac161a1f7e566c8417b6a07271883d22ce6ffe4df8ec27b28b0a2315  bundles/meaningfy-navigator/mods/navigator/lib/pr.ts
+f4643a6f33936e4393326989a70ac89196befee9ad6ff6a76e2d9b414c3a95c7  bundles/meaningfy-core/mods/no-shell-edits/no-shell-edits.mjs
+fbee3f8e15d96306218f90bb0ceb7e458afd0e50b46fef60a2e66890dc4d6630  bundles/meaningfy-legal/.claude-plugin/plugin.json
+feccb19e1d4c9657464078e3709cec8d07c93c54d8ab7222b45a6d95f55b1aec  bundles/meaningfy-core/mods/quiet-tools/hooks.json
+L bundles/meaningfy-architecture/agents/conceptual-modeller.md -> ../../../agents/conceptual-modeller.md
+L bundles/meaningfy-architecture/agents/system-architect.md -> ../../../agents/system-architect.md
+L bundles/meaningfy-architecture/skills/architecture -> ../../../skills/architecture
+L bundles/meaningfy-architecture/skills/conceptual-modelling -> ../../../skills/conceptual-modelling
+L bundles/meaningfy-architecture/skills/formal-reasoning -> ../../../skills/formal-reasoning
+L bundles/meaningfy-architecture/skills/linkml-engineering -> ../../../skills/linkml-engineering
+L bundles/meaningfy-architecture/skills/modelling-conventions -> ../../../skills/modelling-conventions
+L bundles/meaningfy-building/agents/checker.md -> ../../../agents/checker.md
+L bundles/meaningfy-building/agents/code-reviewer.md -> ../../../agents/code-reviewer.md
+L bundles/meaningfy-building/agents/epic-planner.md -> ../../../agents/epic-planner.md
+L bundles/meaningfy-building/agents/implementer.md -> ../../../agents/implementer.md
+L bundles/meaningfy-building/agents/release-manager.md -> ../../../agents/release-manager.md
+L bundles/meaningfy-building/agents/team-lead.md -> ../../../agents/team-lead.md
+L bundles/meaningfy-building/skills/bdd-gherkin -> ../../../skills/bdd-gherkin
+L bundles/meaningfy-building/skills/ci-cd-delivery -> ../../../skills/ci-cd-delivery
+L bundles/meaningfy-building/skills/clarity-gate -> ../../../skills/clarity-gate
+L bundles/meaningfy-building/skills/cosmic-python -> ../../../skills/cosmic-python
+L bundles/meaningfy-building/skills/epic-delivery -> ../../../skills/epic-delivery
+L bundles/meaningfy-building/skills/epic-planning -> ../../../skills/epic-planning
+L bundles/meaningfy-building/skills/meaningfy-code-review -> ../../../skills/meaningfy-code-review
+L bundles/meaningfy-building/skills/meaningfy-release -> ../../../skills/meaningfy-release
+L bundles/meaningfy-building/skills/project-setup -> ../../../skills/project-setup
+L bundles/meaningfy-building/skills/session-retrospective -> ../../../skills/session-retrospective
+L bundles/meaningfy-building/skills/spec-stewardship -> ../../../skills/spec-stewardship
+L bundles/meaningfy-building/skills/stage-check -> ../../../skills/stage-check
+L bundles/meaningfy-building/skills/test-suite-care -> ../../../skills/test-suite-care
+L bundles/meaningfy-building/skills/ui-testing -> ../../../skills/ui-testing
+L bundles/meaningfy-consulting/skills/decision-package -> ../../../skills/decision-package
+L bundles/meaningfy-consulting/skills/executive-communication -> ../../../skills/executive-communication
+L bundles/meaningfy-consulting/skills/semantic-consulting-coach -> ../../../skills/semantic-consulting-coach
+L bundles/meaningfy-core/agents/technical-writer.md -> ../../../agents/technical-writer.md
+L bundles/meaningfy-core/skills/corpus-repository -> ../../../skills/corpus-repository
+L bundles/meaningfy-core/skills/explanatory-writing -> ../../../skills/explanatory-writing
+L bundles/meaningfy-core/skills/guardrails -> ../../../skills/guardrails
+L bundles/meaningfy-core/skills/meaningfy-git-workflow -> ../../../skills/meaningfy-git-workflow
+L bundles/meaningfy-core/skills/meaningfy-voice -> ../../../skills/meaningfy-voice
+L bundles/meaningfy-core/skills/rulebook -> ../../../skills/rulebook
+L bundles/meaningfy-core/skills/rule-learner -> ../../../skills/rule-learner
+L bundles/meaningfy-core/skills/rule-steward -> ../../../skills/rule-steward
+L bundles/meaningfy-core/skills/skillery-feedback -> ../../../skills/skillery-feedback
+L bundles/meaningfy-core/skills/technical-writing -> ../../../skills/technical-writing
+L bundles/meaningfy-core/skills/test-strategy -> ../../../skills/test-strategy
+L bundles/meaningfy-core/skills/writing-antipatterns -> ../../../skills/writing-antipatterns
+L bundles/meaningfy-devops/agents/devops-engineer.md -> ../../../agents/devops-engineer.md
+L bundles/meaningfy-devops/agents/infra-reviewer.md -> ../../../agents/infra-reviewer.md
+L bundles/meaningfy-devops/agents/ops-watch.md -> ../../../agents/ops-watch.md
+L bundles/meaningfy-devops/skills/infrastructure-operations -> ../../../skills/infrastructure-operations
+L bundles/meaningfy-devops/skills/infrastructure-security -> ../../../skills/infrastructure-security
+L bundles/meaningfy-devops/skills/service-reliability -> ../../../skills/service-reliability
+L bundles/meaningfy-devops/skills/stack-operations -> ../../../skills/stack-operations
+L bundles/meaningfy-legal/agents/lawyer.md -> ../../../agents/lawyer.md
+L bundles/meaningfy-legal/skills/contract-practice -> ../../../skills/contract-practice
+L bundles/meaningfy-navigator/data/session-thresholds.json -> ../../../skills/guardrails/assets/session-thresholds.json
+L bundles/meaningfy-navigator/data/workflows/architecting.workflow.json -> ../../../../skills/architecture/assets/workflows/architecting.workflow.json
+L bundles/meaningfy-navigator/data/workflows/contract.workflow.json -> ../../../../skills/contract-practice/assets/workflows/contract.workflow.json
+L bundles/meaningfy-navigator/data/workflows/devops.workflow.json -> ../../../../skills/infrastructure-operations/assets/workflows/devops.workflow.json
+L bundles/meaningfy-navigator/data/workflows/documentation.workflow.json -> ../../../../skills/technical-writing/assets/workflows/documentation.workflow.json
+L bundles/meaningfy-navigator/data/workflows/epic-delivery.workflow.json -> ../../../../skills/epic-delivery/assets/workflows/epic-delivery.workflow.json
+L bundles/meaningfy-navigator/data/workflows/epic-shaping.workflow.json -> ../../../../skills/epic-planning/assets/workflows/epic-shaping.workflow.json
+L bundles/meaningfy-navigator/data/workflows/modelling.workflow.json -> ../../../../skills/conceptual-modelling/assets/workflows/modelling.workflow.json
+L bundles/meaningfy-navigator/data/workflows/release.workflow.json -> ../../../../skills/meaningfy-release/assets/workflows/release.workflow.json
+L bundles/meaningfy-navigator/data/workflows/sales.workflow.json -> ../../../../skills/sales-operations/assets/workflows/sales.workflow.json
+L bundles/meaningfy-sales/agents/proposal-writer.md -> ../../../agents/proposal-writer.md
+L bundles/meaningfy-sales/agents/sales-agent.md -> ../../../agents/sales-agent.md
+L bundles/meaningfy-sales/skills/estimation -> ../../../skills/estimation
+L bundles/meaningfy-sales/skills/proposal-writing -> ../../../skills/proposal-writing
+L bundles/meaningfy-sales/skills/sales-accounts -> ../../../skills/sales-accounts
+L bundles/meaningfy-sales/skills/sales-conversations -> ../../../skills/sales-conversations
+L bundles/meaningfy-sales/skills/sales-operations -> ../../../skills/sales-operations
+L bundles/meaningfy-sales/skills/sales-pipeline-custody -> ../../../skills/sales-pipeline-custody
+L bundles/meaningfy-sales/skills/sales-qualification -> ../../../skills/sales-qualification
+L bundles/vault-assistant/skills/vault-capture -> ../../../skills/vault-capture
+L bundles/vault-assistant/skills/vault-conventions -> ../../../skills/vault-conventions
+L bundles/vault-assistant/skills/vault-daily -> ../../../skills/vault-daily
+L bundles/vault-assistant/skills/vault-planning -> ../../../skills/vault-planning
+L bundles/vault-assistant/skills/vault-project -> ../../../skills/vault-project
+L bundles/vault-assistant/skills/vault-promote -> ../../../skills/vault-promote
+L bundles/vault-assistant/skills/vault-resume -> ../../../skills/vault-resume
+L bundles/vault-assistant/skills/vault-setup -> ../../../skills/vault-setup
+L bundles/vault-assistant/skills/vault-tidy -> ../../../skills/vault-tidy
