@@ -33,7 +33,7 @@ Branch: `feat/365-test-gate-ladder`, off `develop`. Before 1.2, rebase on `devel
   - the PR body lists every cut sentence and where its rule still lives.
 - [x] 1.4 `epic-delivery/references/stage-loop.md` step 2: the citation (DEC-2; design.md#d-3). Depends on 1.2.
   Acceptance: `git diff --stat` shows one line changed in `epic-delivery`.
-- [ ] 1.5 `evidence/replay.md` (DEC-6; design.md#algorithm--approach worked example). Depends on
+- [x] 1.5 `evidence/replay.md` (DEC-6; design.md#algorithm--approach worked example). Depends on
   1.2 and 1.3. It covers rdf-persistence's `AGENTS.md:72-86` gate table and
   `fixtures.py:86-114` through the merged text. Acceptance: every row and the fixture map to a rung
   or bullet, with nothing missing or contradicting, or the gap is listed and fixed.
