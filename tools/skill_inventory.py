@@ -44,8 +44,8 @@ USE_CASES_DIR = "use-cases"
 USE_CASES_OUTPUT = "docs/use-cases.md"
 DEPENDENCIES_FILE = "dependencies.yaml"
 # The docs whose tables render from the register, between GENERATED:dependencies:<table> markers.
-DEPENDENCY_DOCS = ("docs/environment/dual-cli/compatibility.md", "docs/environment/dual-cli/mcp-setup.md",
-                   "docs/environment/dual-cli/setup-claude.md", "docs/environment/dual-cli/setup-opencode.md")
+DEPENDENCY_DOCS = ("docs/environment/external-dependencies.md", "docs/environment/mcp-setup.md",
+                   "docs/environment/setup-claude.md")
 DEPENDENCY_KINDS = ("plugin", "skill", "cli-tool", "mcp-server", "service", "framework")
 USE_CASE_STATUSES = ("covered", "partial", "missing")
 CORE_BUNDLE = "meaningfy-core"

@@ -13,12 +13,11 @@ Every artifact is exactly one of these, and that decides its home:
 | **Agent** | Harness | Isolated context | `agents/` | Thin wrapper — see [`agent-template.md`](agent-template.md); a named agent is a worker ([§ *Workers*](agent-template.md#workers)) |
 | **Doc** | Humans | Never auto-loaded | `docs/` | Written for people; narrates & points, never restates skill rules |
 | **Binding** | Harness (every session) | Always | root agentic files (`AGENTS.md`, `CLAUDE.md`) + `project-setup`'s agentic templates | Mandates & routes to skills; never carries the standard |
-| **Mod** | People, in the session (Claude Code; opencode reuses a plain mod's check through its plugin) | Every session it is installed in | `mods/` | Observes session events, displays state, runs commands a person could type or denies a command; carries no method — reads rules, thresholds and phases from skill assets |
+| **Mod** | People, in the session (Claude Code) | Every session it is installed in | `mods/` | Observes session events, displays state, runs commands a person could type or denies a command; carries no method — reads rules, thresholds and phases from skill assets |
 | **Quality check** | Tools, in a project's `make` targets and in skillery's tests | Run by `make`, never loaded | `quality/` | An executable check (a rule file or a configuration) and no rule text; the rule lives in the owning skill and the check's message cites it — see [`quality.md`](quality.md) |
 
 Authoring governance (`docs/development/`, incl. `docs/development/skill-template.md`) and distribution
-(`bundles.yaml`, rendered to `.claude-plugin/`, `bundles/` and
-`tools/opencode-catalogue.json`) sit alongside as supporting infrastructure. The durable
+(`bundles.yaml`, rendered to `.claude-plugin/` and `bundles/`) sit alongside as supporting infrastructure. The durable
 spec **spine** (`docs/development/` + `openspec/`) is projected into project repos by the
 `project-setup` skill.
 
@@ -29,9 +28,8 @@ spec **spine** (`docs/development/` + `openspec/`) is projected into project rep
    vendored**; an adopted copy carries a provenance note and a review, as set out in
    [principle 4 of the development method](README.md#2-principles).
 2. **An agent carries no knowledge.** Keep an agent only when it is a named worker others dispatch,
-   needs a declared runtime type, or needs a model pin or a tool denial that must hold on both CLIs
-   (skill-level `model`, `allowed-tools`, `context: fork` are Claude-only; a tool restriction holds on
-   both CLIs only as a denial, `disallowedTools`). Refusals a tool
+   needs a declared runtime type, or needs a model pin or a tool denial that must hold
+   (a tool restriction holds as a denial, `disallowedTools`). Refusals a tool
    restriction can enforce are enforced, not written — see
    [`agent-template.md`](agent-template.md#deterministic-before-prose).
 3. **A doc narrates and points.** Single source of *authority* + marked derivations (e.g. a human

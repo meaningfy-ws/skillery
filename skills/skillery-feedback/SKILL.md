@@ -62,7 +62,7 @@ the installed Docker Compose does not have; the person says "report this to skil
 
 - **Which skill or agent**, by its name (or "install / docs").
 - **The catalogue version**, as the CLI shows it for the installed bundle.
-- **Where:** Claude Code, Claude Desktop / Cowork, or opencode.
+- **Where:** Claude Code, Claude Desktop / Cowork, or other.
 - **What you asked, verbatim.** It becomes the failure case and the trigger probe; without it the
   issue is answered, not fixed.
 - **What came out**, quoted, and **what should have come out**, concretely.

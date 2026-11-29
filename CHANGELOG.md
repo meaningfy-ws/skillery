@@ -12,6 +12,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Removed
+
+- **The opencode distribution is retired.** The catalogue now installs on Claude Code only.
+  If you use opencode, pin `meaningfy-ws/skillery#v3.24.0`, the last release that carries it.
+  What was removed, why, and how to bring it back: [`docs/environment/opencode-retired.md`](docs/environment/opencode-retired.md).
+
 ### Changed
 
 - **Fewer test runs in an epic** (#390, #393).

@@ -1576,8 +1576,7 @@ _LEAD_AGENT = "team-lead"  # the table's `lead` is the lead's agent
 def activity_tools_table(repo: Path) -> list[str]:
     """The activity-tools table must never name a tool an agent cannot call: every backticked token
     in a row's Claude Code cell must match (fnmatch, globs included) a `tools:` entry of each agent
-    in its Agents cell, and every such agent must exist. The opencode and Fallback cells are not
-    checked (G-6). Silent when the table is absent."""
+    in its Agents cell, and every such agent must exist. The Fallback cell is not checked (G-6). Silent when the table is absent."""
     table = repo / ACTIVITY_TOOLS_TABLE
     if not table.exists():
         return []

@@ -1,8 +1,7 @@
 <!-- meaningfy-template-version: 3.0.0 -->
 # Meaningfy engineering policy (personal global default)
 
-Paste into `~/.claude/CLAUDE.md` (Claude Code) or `~/.config/opencode/AGENTS.md` (opencode, where
-the skills are asked for by their bare name, for example `rulebook`, without the bundle prefix). This is the thin, always-on routing policy —
+Paste into `~/.claude/CLAUDE.md` (Claude Code). This is the thin, always-on routing policy —
 not the full standard (that lives in the skills and `docs/practice/engineering-standards/`).
 
 Use the installed skills; they are the authoritative, tested standards. Do not improvise

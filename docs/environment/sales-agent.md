@@ -9,7 +9,7 @@ The `meaningfy-sales` bundle ships the `sales-agent` agent and five skills (`sal
 `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`). They need:
 
 1. **Odoo CRM** with the five sales teams and their stages (the skills hold the expected stages),
-   reached through the Odoo MCP server named **`odoo`** ([`dual-cli/mcp-setup.md`](dual-cli/mcp-setup.md),
+   reached through the Odoo MCP server named **`odoo`** ([`mcp-setup.md`](mcp-setup.md),
    Step 3d). The agent acts as your Odoo user.
 2. **Google Workspace** (mail and calendar) through the server named **`google-workspace`**
    (Step 3c), or the CLI's built-in connectors.
@@ -28,8 +28,7 @@ Keep the server names `odoo` and `google-workspace`: the agent's tool rules name
 
 ## Start
 
-1. Install the bundle: [`dual-cli/setup-claude.md`](dual-cli/setup-claude.md) or
-   [`dual-cli/setup-opencode.md`](dual-cli/setup-opencode.md), Step 3.
+1. Install the bundle: [`setup-claude.md`](setup-claude.md), Step 3.
 2. Write `sales-config.yaml` and your offer catalogue from the examples.
 3. Run one close day by hand, read-only first: in Claude Code, `claude --agent meaningfy-sales:sales-agent`
    and say "close day"; check that the run note opens with the decisions it needs from you.
@@ -43,14 +42,11 @@ Keep the server names `odoo` and `google-workspace`: the agent's tool rules name
 | Close day | Mon–Fri, late afternoon | `Run sales-operations, run type close day.` |
 | Weekly review and plan | Saturday and Sunday, morning (the first that runs writes it) | `Run sales-operations, run type weekly review.` |
 
-- **Claude Desktop or Cowork scheduled tasks** load skills, not agent files (gap G-4 in
-  [`dual-cli/mapping.md`](dual-cli/mapping.md)): paste the prompt above into the task; the skill
+- **Claude Desktop or Cowork scheduled tasks** load skills, not agent files: paste the prompt above into the task; the skill
   carries the same contract as the agent.
 - **Claude Code from a scheduler** (cron, launchd): `claude -p --agent meaningfy-sales:sales-agent
   "close day"`, following the scheduler pattern of the `vault-setup` skill
   (`references/scheduler.md`).
-- **opencode** has no scheduler (gap G-5): run `opencode run --agent sales-agent "close day"` from an
-  external scheduler.
 
 ## Your day and your week
 
@@ -83,7 +79,7 @@ text to file in skillery.
 
 - **Enforced by the tools:** Odoo `unlink` and `import_records` are denied to the agent on Claude Code.
 - **Enforced by the rules only:** mail send and delete (the Google Workspace tool names are not
-  fixed), and everything on opencode, where MCP allow and deny entries have no analogue. The write
+  fixed). The write
   policy's never-tier and the auditor's HALT cover them.
 - **Accepted:** the agent uses your own accounts, so a change it did not log cannot be told from
   yours (it is listed as "unattributed"); your answers in a run note are unauthenticated text.

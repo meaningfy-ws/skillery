@@ -92,6 +92,8 @@
 - Delete the emptied `openspec/specs/dual-cli-distribution/` and `openspec/specs/dual-cli-generation/`.
 - Rewrite the *Purpose* of `openspec/specs/rules-first-routing/spec.md` without its opencode
   sentence: a delta cannot change a Purpose (design.md#d-4).
+- The same for the *Purpose* of `external-dependency-register` (line 4, "dual-CLI compatibility
+  tables") and `subagent-dispatch` (line 4, "on both CLIs"), found by task 2.0.
 
 ## Verification
 

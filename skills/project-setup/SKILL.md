@@ -60,7 +60,7 @@ it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared check
 6. **Hand off.** Install what `AGENTS.md` routes to (OpenSpec 1.4.1 with `--profile core`, the
    skillery bundles `meaningfy-core` and `meaningfy-building` from `meaningfy-ws/skillery#releases`,
    `superpowers`, `ponytail`) with the running CLI's commands (`dependencies.yaml`, skillery's
-   `docs/environment/dual-cli/`); summarise what is made, stubbed and next. If the person declines
+   `docs/environment/setup-claude.md`); summarise what is made, stubbed and next. If the person declines
    one, its routes will not resolve: say so. The first EPIC is `/opsx:propose`; its PLAN passes
    `clarity-gate` before `/opsx:apply`.
 

@@ -4,8 +4,6 @@ file, so a skill/bundle change without regeneration fails the build."""
 
 from pathlib import Path
 
-import pytest
-
 from tools import skill_inventory
 
 REPO = Path(__file__).resolve().parents[1]
@@ -68,7 +66,7 @@ def test_use_cases_render_groups_by_area_in_facet_order():
 
 _DEP = {"name": "stream-coding", "kind": "skill", "summary": "doc-first method", "used_by": "clarity-gate",
         "claude_install": "plugin"}
-_COMPAT = "docs/environment/dual-cli/compatibility.md"
+_COMPAT = "docs/environment/external-dependencies.md"
 
 
 def test_plugins_table_has_the_claude_columns_only():
@@ -123,8 +121,3 @@ def test_tc5_external_skills_claude_table_is_header_only_without_bundles():
     plain = {k: v for k, v in _EXT.items() if k != "bundle"}
     assert skill_inventory.render_dependencies([plain], "external-skills-claude") == (
         "| Bundle | Skills | Install |\n|---|---|---|\n")
-
-
-def test_no_table_renders_for_a_retired_name():
-    with pytest.raises(KeyError):
-        skill_inventory.render_dependencies([_EXT], "external-skills-opencode")

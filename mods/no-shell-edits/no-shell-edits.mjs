@@ -1,6 +1,6 @@
 // Denies a Bash command that writes or reverts a file in place (guardrails: edits go through the
-// Edit tool or Serena; Bash runs commands). Dependency-free; shared by the Claude Code command hook
-// (CLI below) and the opencode plugin (imports `check`).
+// Edit tool or Serena; Bash runs commands). Dependency-free; the Claude Code command hook
+// (CLI below) calls `check`.
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 

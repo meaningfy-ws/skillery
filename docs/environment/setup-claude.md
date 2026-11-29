@@ -1,8 +1,7 @@
 # Setup — Claude Code
 
-Install the skillery catalogue on Claude Code, one step at a time. Follow every step in order —
-you do **not** need the opencode page. Each step is one command or one link; run it, then move on.
-The source→CLI contract behind these steps is in [`mapping.md`](mapping.md).
+Install the skillery catalogue on Claude Code, one step at a time. Follow every step in order.
+Each step is one command or one link; run it, then move on.
 
 ## Step 1 — Check your prerequisites
 
@@ -20,7 +19,7 @@ The source→CLI contract behind these steps is in [`mapping.md`](mapping.md).
 
 Keep the `#releases`: it is the only branch that holds released bundles. Without it the marketplace
 tracks `develop`, which has no bundles and unreleased work. To pin one release, use `#vX.Y.Z`
-(releases after 3.3.0). See [`releasing.md`](../../development/releasing.md).
+(releases after 3.3.0). See [`releasing.md`](../development/releasing.md).
 
 ## Step 3 — Install the bundle(s) for your role
 
@@ -34,7 +33,7 @@ Pick your role(s) from the table, then run the matching install command(s). Ever
 | `meaningfy-architecture` | …design systems or model a domain |
 | `meaningfy-consulting` | …do advisory work |
 | `meaningfy-sales` | …write proposals and offers, or estimate work (requires `meaningfy-consulting`; `/plugin install meaningfy-sales@meaningfy-skillery`). `proposal-writing` and `estimation` moved here from `meaningfy-consulting` |
-| `vault-assistant` | …keep a personal Obsidian vault (workflow bundle; see [`../vault-assistant.md`](../vault-assistant.md) for its prerequisites) |
+| `vault-assistant` | …keep a personal Obsidian vault (workflow bundle; see [`vault-assistant.md`](vault-assistant.md) for its prerequisites) |
 
 ```bash
 /plugin install meaningfy-core@meaningfy-skillery
@@ -45,7 +44,7 @@ Pick your role(s) from the table, then run the matching install command(s). Ever
 
 These are referenced by skillery's skills but are separate installs. Pinned versions and the
 full optional-dependency list live in
-[`setup.md`](../setup.md#2-external-dependencies) — this step only covers
+[`setup.md`](setup.md#2-external-dependencies) — this step only covers
 what's mandatory.
 
 **4a. superpowers** — TDD, systematic debugging, verification-before-completion, brainstorming.
@@ -60,7 +59,7 @@ what's mandatory.
 ```
 
 **4c. OpenSpec** — the spine engine (`/opsx:*` commands). Upstream: https://github.com/Fission-AI/OpenSpec.
-Pinned version: [`openspec/openspec-version.txt`](../../../openspec/openspec-version.txt).
+Pinned version: [`openspec/openspec-version.txt`](../../openspec/openspec-version.txt).
 ```bash
 npm i -g @fission-ai/openspec
 ```
@@ -75,8 +74,7 @@ cp /tmp/stream-coding/SKILL.md ~/.claude/skills/stream-coding/SKILL.md   # adjus
 
 ## External skills of your bundles (per role)
 
-These skills come from Meaningfy's forks of public skill sources. Install only the rows of the bundles you installed in Step 3 and the bundles they require (for example `meaningfy-building` brings `meaningfy-architecture`). Until the `skill-orchestration` skill ships, these skills inform reasoning only; on a conflict the Meaningfy skill that owns the subject wins (`cosmic-python` for the book sets), while `good-strategy-bad-strategy` and `high-output-management` may also guide executive writing and strategy. The owner's recorded answers are in the change `orchestrate-external-skills`. Each command pins the commit Meaningfy read and turns the installer's telemetry off with `DO_NOT_TRACK=1`; that is POSIX-shell syntax, so in PowerShell set the variable first. If you use both Claude Code and opencode, run only the claude-code command, because both CLIs read the folder it installs to.
-
+These skills come from Meaningfy's forks of public skill sources. Install only the rows of the bundles you installed in Step 3 and the bundles they require (for example `meaningfy-building` brings `meaningfy-architecture`). Until the `skill-orchestration` skill ships, these skills inform reasoning only; on a conflict the Meaningfy skill that owns the subject wins (`cosmic-python` for the book sets), while `good-strategy-bad-strategy` and `high-output-management` may also guide executive writing and strategy. The owner's recorded answers are in the change `orchestrate-external-skills`. Each command pins the commit Meaningfy read and turns the installer's telemetry off with `DO_NOT_TRACK=1`; that is POSIX-shell syntax, so in PowerShell set the variable first.
 <!-- GENERATED:dependencies:external-skills-claude -->
 | Bundle | Skills | Install |
 |---|---|---|
@@ -106,17 +104,17 @@ Step 6 only registers the `/opsx:*` *commands* — skillery's forked `meaningfy`
 **separate action**: in the target repo, ask Claude Code to run the **`project-setup`** skill (e.g.
 *"project the spine / set up openspec here"*); it is a conversational skill invocation, not a shell
 command. What gets projected and how to refresh the pinned copy:
-[`../../../skills/project-setup/references/spine-projection.md`](../../../skills/project-setup/references/spine-projection.md).
+[`skills/project-setup/references/spine-projection.md`](../../skills/project-setup/references/spine-projection.md).
 
 ## Step 8 — Optional: hooks, MCP servers, extra plugins
 
 - **Hooks** — written for you by `project-setup` when you scaffold a repo. Reference:
-  [`../../../hooks/README.md`](../../development/hooks.md).
+  [`hooks.md`](../development/hooks.md).
 - **MCP servers** (GitNexus, Atlassian, Google Workspace, Odoo, Neo4j, MongoDB, context7, …) —
   install one by one, per-tool packages/links and config templates in
   [`mcp-setup.md`](mcp-setup.md).
 - **Optional plugins** (`commit-commands`, `code-review`) — see the table in
-  [`setup.md`](../setup.md#2-external-dependencies).
+  [`setup.md`](setup.md#2-external-dependencies).
 
 ## Step 9 — Verify
 
@@ -132,10 +130,7 @@ confirm the spine registered by running `/opsx:propose` — it should prompt you
 description rather than say the command is unknown.
 
 **Testing a branch** (maintainers): every branch carries the committed `bundles/` tree, so
-`#releases` moves only at releases ([`releasing.md`](../../development/releasing.md)). To test unreleased work, push a throwaway branch (after
+`#releases` moves only at releases ([`releasing.md`](../development/releasing.md)). To test unreleased work, push a throwaway branch (after
 `make bundles`) and install that
 (`/plugin marketplace add meaningfy-ws/skillery#<branch>`); never install from a local path — a
 local-path marketplace does not load the bundles' agents.
-
-There are no recorded Claude-side capability gaps; if you're curious what differs on opencode, see
-[`compatibility.md`](compatibility.md).

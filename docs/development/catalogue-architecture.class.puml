@@ -92,7 +92,6 @@ package "4. External: what it relies on" <<Rectangle>> #FCE4EC {
     pin : version, commit, hash
     provenance
     installCheck
-    cliSupport : claude, opencode, both
   }
   class MemoryStore <<new>> #F48FB1 {
     kind : odoo, confluence, vault, cognee
