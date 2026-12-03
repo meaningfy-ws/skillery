@@ -179,6 +179,27 @@ def pointer_errors(matrix: dict[str, str], skill_texts: dict[str, str]) -> list[
     return errors
 
 
+# --- closed families (design D-11) ------------------------------------------------------------------
+
+ACCEPTED, CHECK_COLUMN, ROW_CELLS = "accepted", 1, STATUS_COLUMN + 1
+
+
+def closed_family_errors(name: str, text: str | None) -> list[str]:
+    """A closed family has only `exists` or `accepted` rows, each `accepted` with a reason (its Check cell)."""
+    if text is None:
+        return [f"{name} is missing"]
+    errors = []
+    for cells in rows(text):
+        where = f"{name}: row {cells[0]}"
+        if len(cells) != ROW_CELLS:
+            errors.append(f"{where}: a pipe splits the row into {len(cells)} cells")
+        elif cells[STATUS_COLUMN] not in (EXISTS, ACCEPTED):
+            errors.append(f"{where}: status '{cells[STATUS_COLUMN]}' is not exists or accepted")
+        elif cells[STATUS_COLUMN] == ACCEPTED and not cells[CHECK_COLUMN]:
+            errors.append(f"{where}: accepted without a reason")
+    return errors
+
+
 # --- real-repo tests ----------------------------------------------------------------------------
 
 def _read(path: Path) -> str | None:
@@ -413,3 +434,36 @@ def test_pointers_name_a_skill_the_matrix_does_not_list_as_owner():
     assert _pointer_errors(alpha=LINE_ALPHA, beta=LINE_BETA, gamma=LINE_BETA) == [
         "gamma: points to the matrix but no `exists` row names it as owner"
     ]
+
+
+# --- closed families (design D-11): fixture cases ---------------------------------------------------
+
+def _closed_row(status: str, check: str = "CHK-1 x") -> str:
+    return f"| VAL | {check} | `alpha` | tool | moment | the developer | {status} |"
+
+
+def _closed(*body: str) -> str:
+    return HEADER + "\n".join(body)
+
+
+@pytest.mark.parametrize("name, text, expected", [
+    ("a.md", _closed(_closed_row("gap → C", "none yet")), ["a.md: row VAL: status 'gap → C' is not exists or accepted"]),
+    ("a.md", _closed(_closed_row("**exists**")), ["a.md: row VAL: status '**exists**' is not exists or accepted"]),
+    ("a.md", _closed(_closed_row("`accepted`")), ["a.md: row VAL: status '`accepted`' is not exists or accepted"]),
+    ("a.md", _closed(_closed_row("exist")), ["a.md: row VAL: status 'exist' is not exists or accepted"]),
+    ("a.md", _closed(_closed_row("accepted", "left | no failure")), ["a.md: row VAL: a pipe splits the row into 8 cells"]),
+    ("a.md", _closed(_closed_row("accepted", "")), ["a.md: row VAL: accepted without a reason"]),
+    ("a.md", None, ["a.md is missing"]),
+    ("a.md", _closed(_closed_row("exists"), _closed_row("accepted", "left the EPIC; no failure")), []),
+])
+def test_closed_family_errors_name_the_file_and_the_row(name, text, expected):
+    assert closed_family_errors(name, text) == expected
+
+
+CLOSED_FAMILIES: list[str] = []  # family file names; a stage lists its family at close (design D-11)
+
+
+@pytest.mark.parametrize("name", CLOSED_FAMILIES)
+def test_real_repo_closed_families_have_only_exists_or_accepted_rows(name):
+    errors = closed_family_errors(name, _read(REFERENCES / name))
+    assert not errors, "\n".join(errors)
