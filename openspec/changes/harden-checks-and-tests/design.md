@@ -1693,6 +1693,20 @@ Answered by the owner on 2026-12-03, in one round (recorded in
   on `activity-test-profiles` only as far as this order says, not on its other stages. Stage 2
   still needs task 1.12 merged (D-52), which the order already gives.
 
+Delivery of the rest of stage 1 (tasks 1.7, 1.12, 1.14, 1.16), from 2026-12-03:
+
+- <a id="d-63"></a>**D-63 Authority and review set for the rest of stage 1 (owner, 2026-12-03).**
+  - *Authority.* The developer granted commit, push and PR, the closing comment on #215, and
+    merge with `gh pr merge --admin` without waiting for CI. That overrides `epic-delivery`'s
+    "merge only on green CI" (open issue #415). The lead's local `make validate` on the head
+    commit is the merge gate. The grant ends with this stage's PR.
+  - *Review set.* RISK-12 (`cosmic-python` has no room) names this stage's files, which would
+    call for five single lenses at VERY LARGE. The developer chose the two grouped runs instead
+    (L1+L2, L3+L4+L5), with the budget and the equal cut as a named focus in both, as a MEDIUM
+    stage with a risk would run.
+  - *Tester.* No: the PLAN has no `## Invariants` row for this stage, and its only code is a test
+    collector that TC-04 and TC-05 exercise.
+
 ## Open Questions
 
 None blocking. Answered by the developer on 2026-11-14 (`inputs/qa.md`, round 8):
