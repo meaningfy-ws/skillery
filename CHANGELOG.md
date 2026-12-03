@@ -12,6 +12,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Added
+
+- **PLANs now carry an `## Invariants` section** (#143). Each row names a rule that must always
+  hold and addresses six write-path kinds: create, update, replace, delete, bulk or import, and
+  internal, with a test per path. `epic-planning` asks for invariants in the interview, and
+  `clarity-gate` fails a row that misses a kind; no accepted gap waives it.
+
 ### Fixed
 
 - **`epic-planning` says who attacks and who gates the PLAN** (#417). Steps 7 and 8 cited a rule,

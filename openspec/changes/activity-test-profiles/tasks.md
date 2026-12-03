@@ -27,7 +27,7 @@ checker of `epic-delivery`'s review set.
   (owner, 2026-12-03); that design.md#d-55 supersedes the start condition signed on 2026-11-14;
   that its `operations-practice` and checkmake entries are superseded by design.md#d-48
   (design.md#d-54).
-- [ ] 0.5 Record the three rows that left as `accepted`: `devops.md` `ADQ`, `architecture.md`
+- [x] 0.5 Record the three rows that left as `accepted`: `devops.md` `ADQ`, `architecture.md`
   `ROB`, `modelling.md` `RSK`, with the reason of design.md#d-53; `make validate` green (spec *A
   family that left the EPIC*).
 

@@ -29,3 +29,7 @@ D-58's 13,012 is the file size with frontmatter; the body is 12,125.
 
 Only `## Invariants` is added, immediately before `## Error matrix`. The error-matrix comment is unchanged (D-49).
 `tests/test_bundle_gen.py`: 85 passed in 1.86s.
+
+## Catch
+
+F-shaping-1 (#143) → CHK-149: worked example 1 in `skills/epic-planning/references/invariants.md`; the gate fails the first table and passes the second (IT-10 before/after in `evidence/baseline-shaping.md`).
