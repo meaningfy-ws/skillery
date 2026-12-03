@@ -1,6 +1,8 @@
 <!-- The `quality-checks` capability is created by EPIC B (harden-checks-and-tests); C is archived
-     after B (design D-16). CONDITIONAL (design D-14): each requirement is kept only for a tool
-     its stage adopted; a requirement whose tool ends `accept` is deleted in that stage's PR. -->
+     after B while a requirement is left here (design D-50). CONDITIONAL (design D-14): each
+     requirement is kept only for a tool stage 1 adopts; a requirement whose tool ends `accept` is
+     deleted in stage 1's PR. Re-shape 2026-12-03 (design D-48): the two stacks requirements left
+     with stage 3; the two below are unchanged. -->
 
 ## ADDED Requirements
 
@@ -43,21 +45,3 @@ and passing the good one (activity-test-profiles DEC-4, DEC-7; design D-9, D-18)
 #### Scenario: The docs fixture is flagged
 - **WHEN** the docs configuration's tool test runs locally with ls-lint installed
 - **THEN** the bad fixture, which the stage's catch file ties to the failure the survey cites, is flagged once per enabled rule by that rule's name, and the good fixture is not flagged
-
-### Requirement: A stacks naming configuration
-`quality/ls-lint/stacks.yml` SHALL hold the ls-lint configuration for stacks repositories, listed in
-`quality/README.md`, with a fixture pair and a tool test of the same kind (activity-test-profiles
-DEC-4, DEC-7; design D-9, D-18).
-
-#### Scenario: The stacks naming configuration without a fixture
-- **WHEN** `quality/ls-lint/stacks.yml` exists and no fixture pair exists for it
-- **THEN** `make validate` fails, naming the configuration
-
-### Requirement: A stacks Makefile configuration
-`quality/checkmake/stacks.ini` SHALL hold the checkmake configuration for stacks Makefiles, listed
-in `quality/README.md`, with a fixture pair and a tool test of the same kind (activity-test-profiles
-DEC-4, DEC-7; design D-9, D-18).
-
-#### Scenario: The stacks Makefile configuration without a fixture
-- **WHEN** `quality/checkmake/stacks.ini` exists and no fixture pair exists for it
-- **THEN** `make validate` fails, naming the configuration

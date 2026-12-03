@@ -4,7 +4,11 @@
      A's design.md while A is being delivered: every point that must be re-checked against A's real
      matrix is marked [A] and listed in D-12. Revised 2026-11-15 by owner decision (D-35): the
      weekly mutation runs are dropped; the texts they had are corrected in place or marked
-     dropped, and no id is renumbered. -->
+     dropped, and no id is renumbered. Re-shaped 2026-12-03 by owner decision (proposal DEC-16,
+     DEC-17; inputs/reshape-2026-12-03.md): stages 2 and 3 re-derived in D-49 to D-60, attacked
+     (§ Attack record, AT-1 to AT-12), RISK-12 to RISK-16 and new error-matrix rows added; earlier
+     texts they override carry a pointer and are not rewritten. The owner's answers to Q-25 to
+     Q-27 and the new order are D-61 and D-62. -->
 
 > Derives from: EPIC `harden-checks-and-tests` ([`proposal.md`](proposal.md)), DEC-1..DEC-15; parent
 > EPIC A [`test-strategy`](../archive/2026-11-14-test-strategy/proposal.md) and its PLAN
@@ -473,6 +477,9 @@ not in the register work of `orchestrate-external-skills`; kind, source, pin, us
 
 ### D-9 The tester (stage 2)
 
+*Re-derived 2026-12-03:* the brief and the report check below are replaced by D-53; the
+technique by D-54; what stage 2 still owes is listed in D-50.
+
 - **Range:** not set by this EPIC any more (D-30). The tester's cell at MEDIUM and its condition
   are written by `delivery-process-and-tools` (its DEC-3); this EPIC edits no field of
   `epic-delivery.workflow.json`.
@@ -511,6 +518,8 @@ a pin or a file is corrected in place or marked dropped.
 
 ### D-11 The import-contract check (stage 3)
 
+*Revised 2026-12-03 (DEC-17, D-57):* the *Per EPIC* bullet below is removed; the rest stands.
+
 - **Coverage is import-linter's own.** `dot-importlinter.tmpl` moves to the container form, listing
   everything `scaffold.sh` creates at the package's top level:
 
@@ -541,7 +550,7 @@ a pin or a file is corrected in place or marked dropped.
   file exits 2.
 - **Verified on the scaffold:** task 3.3 scaffolds the product and library archetypes and runs
   `make check-architecture` on each skeleton, green.
-- **Per EPIC:** the L3 lens text in `meaningfy-code-review` gains the contract judgement (the
+- **Per EPIC** (*superseded by D-57: removed*): the L3 lens text in `meaningfy-code-review` gains the contract judgement (the
   `pr-review-modes` delta); `epic-delivery`'s reviewer brief and ledger name the moment (the last
   build stage); `architecture-guardrails.md` § grooming points to both and drops "periodically".
   *Revised 2026-11-16 (D-44):* the lean text no longer says "periodically"; the pointer replaces
@@ -564,12 +573,13 @@ against A as merged:
 | A-5 | Checklist item 6 as A's DEC-9 rewrote it | Its "Checked by" value |
 | A-6 | Stance and question ids (`adversary`, `ROB`, `ADQ`, `VER`) | The tester brief; the rows |
 | A-7 | Every phase of `epic-delivery.workflow.json` has `criteria` | D-9 edits one field only |
-| A-8 | The pointer line of A's D-8 in `cosmic-python`, `project-setup`, `epic-delivery`, `meaningfy-code-review` | Extended with the new question ids where a row was added |
+| A-8 | The pointer line of A's D-8 in `cosmic-python`, `project-setup`, `epic-delivery`, `meaningfy-code-review` (*superseded by D-51 for `meaningfy-code-review`*) | Extended with the new question ids where a row was added |
 
 New inventory rows [A]: the wider Ruff selection (`VER`); the Meaningfy Semgrep rules (`VER`); the
 ls-lint and checkmake checks (`VER`); the import-contract check
 (`VER`). Changed rows: the tester (`ROB`, with methods; its range as R3 leaves it, D-30); property-based tests
-(`ROB`, with stateful tests and Schemathesis); L3 (`VER`, with the per-EPIC judgement). Owners per
+(`ROB`, with stateful tests and Schemathesis); L3 (`VER`, with the per-EPIC judgement; *superseded
+by D-57: not changed*). Owners per
 DEC-14: `cosmic-python` (rules and techniques), `project-setup` (wiring), `epic-delivery` (the
 brief and the moment).
 
@@ -582,7 +592,7 @@ brief and the moment).
 | `project-setup` references | `config-files.md` (Ruff, *Suppressions*, the template table), `decisions.md` (D4 selection), `ci-and-infra.md` (cache, the three steps), `architecture-guardrails.md`, `layout.md` (`.quality/`, `scripts/quality/`), `checklists.md` |
 | Existing projects | `modernizing-existing-projects.md`, a section *Adopting the shared checks*: one target per pull request, in the order Ruff (the four steps below this table), `check-makefile`, `check-layout` (rename the banned files first), `check-semgrep`, then the import contracts (move to the container form; give each existing `ignore_imports` entry its decision comment, with a new ADR where none exists). A target joins `check-quality` in the pull request that makes it green. Upgrading: copy the newer `scripts/quality/` templates |
 | Register | `dependencies.yaml` (D-8) |
-| Gherkin | `tests/features/epic-delivery.feature` (D-9); `tests/features/agents/code-reviewer.feature` (D-11) |
+| Gherkin | `tests/features/epic-delivery.feature` (D-9); `tests/features/agents/code-reviewer.feature` (D-11; *superseded by D-57: not written*) |
 | Generated files | `make bundles`, `make skill-inventory` after every skill edit |
 | Scenario sign-off | The developer signs off this change's spec scenarios when accepting the gated PLAN, recorded in `evidence/acceptance.md` |
 | Proof 1 (DEC-15) | `tests/test_quality.py` green |
@@ -609,8 +619,8 @@ into the section *Adopting the shared checks*):
 | Stage | Delivers | Proof |
 |---|---|---|
 | 1 | `quality/` and the Quality check type; the Ruff selection; the eight Semgrep rules; "Checked by"; fetch, tools and the three new `make` targets; ls-lint and checkmake | DEC-15 (1) |
-| 2 | The tester's brief and report; checklist item 10 (the range is R3's, D-30) | DEC-15 (2), recorded in stage 3 |
-| 3 | The import-contract check; the L3 judgement | DEC-15 (3) |
+| 2 | The tester's brief and report; checklist item 10 (the range is R3's, D-30); *since 2026-12-03* #389's stopping rule, rules 8 and 10 narrowed, the sort, `bdd-gherkin`'s row check and the coverage guidance (D-53 to D-56) | DEC-15 (2), recorded in stage 3 (D-58) |
+| 3 | The import-contract check; *the L3 judgement removed 2026-12-03 (D-57)* | DEC-15 (3) |
 
 Stage 1 is delivered in two parts, a tool side and a prose side; the split and the order of the
 stages among the other open EPICs are in D-34.
@@ -691,6 +701,7 @@ decision comment on the line above` and exits 1: each entry needs its own line.
 | TC-11 | Version pin | `Makefile.tmpl` after `make bundles` | `QUALITY_VERSION` equals `v` + `VERSION` | `tests/test_bundle_gen.py`: stale pin fails the gate |
 | TC-12 | Gap rows [A] | `software.md` | no `gap` row names this EPIC after stage 3 | skipped with a message until A's file exists |
 | TC-13 | Ruff fixtures | `tests/fixtures/quality/ruff/` under the template's selection | each bad case flagged by its code; `good.py` silent | skipped when Ruff is absent |
+| TC-15 | The stopping rule and its neighbours (D-54, D-55; stage 2) | `testing-checklist.md`, `principles-and-anti-patterns.md`, `bdd-gherkin/SKILL.md` | *Where to stop:* rule 22 holds "minimal necessary and sufficient", "for confidence" and "report names". *Rules that fail through one branch:* rule 8 holds "distinct failure branch" and "share one negative case". *A property and its examples:* rule 10 holds `RuleBasedStateMachine`, "Schemathesis" and "instead of the example cases". *Examples rows in one class:* `bdd-gherkin`'s *Quality checks* hold "One `Examples:` row per equivalence class or boundary". *Coverage below the floor:* the `BP-COVERAGE-PER-LAYER` row holds "80%" and "never add a test only to raise the number" | each phrase missing fails, naming the scenario |
 
 Integration tests:
 
@@ -727,6 +738,9 @@ All checks are pure reads.
 | Restate the tester's methods in the brief | Point to checklist item 10 | DEC-14 |
 | Edit `epic-delivery.workflow.json` or a paragraph of the stage loop | Cite `delivery-process-and-tools`, which owns them (D-30) | One owner for the stage loop and the review sets |
 | Copy example code into a skill, or write general knowledge into one | A link to a real project file, or nothing; sort the prose first (D-32, D-33) | The lean rule: a skill holds the house rule, short |
+| Add a property on top of the example cases of the same invariant | Write the property instead of them, or keep the examples (rule 10 as D-54 narrows it) | #389: each extra test runs in every gate for the life of the project |
+| Edit `meaningfy-code-review`, the builder card or the stage loop beyond the sort's clause | Leave them to the review-economy EPIC, #366 and their owners (D-51, D-56) | DEC-17; one owner per text |
+| Set a test count as a target in a rule or a proof | State when to stop (rule 22); record counts as evidence only (D-58) | A count invites cutting below the scenarios |
 
 ## Error matrix
 
@@ -760,6 +774,21 @@ All checks are pure reads.
 | The pin in `Makefile.tmpl` is stale after a version bump | The version-sync gate (TC-11); `validate.yml`'s diff | `make bundles` |
 | A changed skill passes 650 lines | `skill_too_long` | Move detail to a reference |
 | An edited skill's bundle copy is stale | `bundle_gates` | `make bundles` |
+| *Added 2026-12-03 (re-shape, D-49 to D-60):* | | |
+| The tester names an existing test as proving an invariant, and the test does not assert it | The checker, reading the stage against the brief, which asks for the test and its assert (D-53) | An unmet item: the developer chooses a fix now as a `D-n` (one fixer writes the property) or an issue (`stage-loop.md` step 5); RISK-13 |
+| The tester ran right after the riskiest task and wrote a property; a later task's builder then wrote a test for the same invariant | The sort in step 4 (D-56) | The property is deleted with "already proven by `<test>`", unless it failed first for an accepted finding |
+| A builder's report names no scenario, row or branch per test (rule 22) | The lead's reading of the report | Returned for the missing field (T1); no test re-runs |
+| Rule 22 read as "fewer tests than scenarios" | `bdd-gherkin`'s traceability check (`CHK-10`): a scenario without a test | Write the missing test; the rule's floor is one test per scenario, row or branch |
+| Two rules of a rule table that look alike fail through different branches and share one negative case (narrowed rule 8) | Review (L2) or a defect later | Add the negative case for the second branch; accepted as review-only (rule 8's value) |
+| The "Checked by" collector reads items 1 to 16 only and misses rules 17 to 22 | TC-04's live case on the real checklist | The collector reads every numbered item (D-52) |
+| Rule 22 has no "Checked by" value when stage 2's pull request opens | TC-04 in `make validate` | Write `review only, it needs the PLAN's rows` (D-54) |
+| `cosmic-python` passes 24,576 bytes after task 1.12 or stage 2 | `prose_budget` in `make lint` | An equal cut inside the skill in the same pull request; if none without losing a house rule, the builder stops, the lead asks the owner at that PR, and the values move to a data file under `quality/` on the owner's word (D-52, D-61) |
+| `project-setup` passes 24,576 bytes after task 3.3's sentence | `prose_budget` | An equal cut inside `project-setup`, never the rule `test-gate-ladder` DD-4 restored; no `over_budget` entry (D-57) |
+| Pinning Schemathesis in the `test` group breaks `uv lock` on a scaffold (as mutmut did with `linkml`) | `uv lock` in task 2.5 | The builder stops and reports; the lead asks the owner, recommending Hypothesis alone in the template and Schemathesis added by a project that has an OpenAPI contract |
+| On a PLAN without `## Invariants`, the tester reads "per error-matrix row" across the whole matrix, not the stage's rows | The lead, writing the brief | The brief's *Read* names the stage's error-matrix rows (D-58) |
+| Rule 22 and "rules 1-22" break `tests/test_test_suite_care.py` (T-11 expects rules 1 to 21 and a cap of 21; T-15 expects "rules 1-21") | `make validate` red on T-11 or T-15 | Tasks 2.5 and 2.6 update T-11 (range 1 to 22, 22 in the *Sources* tuple, cap 22) and T-15 ("rules 1-22") in the same pull request (D-54) |
+| A stage 2 rule text drifts from the wording a scenario of the MODIFIED checklist requirement needs | TC-15 | Restore the phrase or update TC-15 with the scenario |
+| EPIC C's invariants trace looks for a new property per invariant and finds an existing test named instead | C's task 2.11, if run after this EPIC's stage 2 (under D-62 its first run comes before) | The report's row names the test; the trace reads the row (D-59); RISK-14 |
 
 ## Risks / Trade-offs
 
@@ -790,6 +819,27 @@ All checks are pure reads.
 - **RISK-11** A fact verified on a fixture fails on a real scaffold. Likelihood medium (it happened
   four times in the attack), impact high. Mitigated: every template change is run on a scaffold
   before its stage PR (IT-04, IT-06, task 3.3).
+- **RISK-12** *(2026-12-03)* `cosmic-python` has no room: 1,979 bytes free against about 4.1 KB
+  owed by task 1.12 and stage 2 (D-52). Likelihood high, impact medium (stage 2 waits).
+  Mitigated by D-47's order: an equal cut in each pull request first; the data-file switch of
+  D-61, asked of the owner by the lead at that PR, only if a house rule would go.
+- **RISK-13** *(2026-12-03)* The tester names an existing test as proof to avoid writing one, or
+  misjudges what a test asserts, and an invariant is left unproven. Likelihood medium, impact
+  medium. Mitigated: the brief asks for the test and its assert, a claim the checker can read;
+  proof 2 (D-58) shows the behaviour once. Accepted beyond that: under the floor a missing
+  property is not re-written in the same stage.
+- **RISK-14** *(2026-12-03)* EPIC C's invariants trace (its DEC-5, task 2.11) was written when the
+  tester wrote a property for every invariant; after D-53 some invariants point to an existing
+  test. Likelihood medium, impact low. Mitigated: the report has a row per invariant (D-59);
+  C's planner is told through the lead.
+- **RISK-15** *(2026-12-03)* The review-economy EPIC is not shaped yet, so #389's item 8 (L2 flags
+  excess tests) and any per-EPIC contract judgement have no owner in the meantime. Likelihood
+  medium, impact low. Accepted by the owner's decision (DEC-16, DEC-17); recorded on #389 and #391
+  when stages 2 and 3 merge; the grooming bullet of `architecture-guardrails.md` stays (D-57).
+- **RISK-16** *(2026-12-03)* Open issue #366 (test guards in the builder brief) or another change
+  edits the builder card, the tester brief or the sort while stage 2 is open. Likelihood low,
+  impact low. Mitigated: stage 2 does not edit the builder card (No-go); task 2.1 re-reads the
+  tester brief, the sort and the checklist on current `develop` before editing.
 - **Trade-off:** `.quality/` is fetched, not vendored (DEC-5): a fresh clone needs the network once.
 
 ## Attack record
@@ -867,6 +917,34 @@ drops" and "Questions the revisions left open"). No clarity-gate run followed.
 decisions, reconcile the open tasks with the lean skills on `develop` after `lean-skills` was
 archived. No clarity-gate run followed (S-10).
 
+**Attack of the re-shape (2026-12-03).** The planner attacked the re-derived stages 2 and 3
+itself (it ran as a subagent and could not dispatch one, so P-0006's attacker subagent at LARGE
+and above was not used; the independent gate scorer follows). Counterexamples and where they went
+(ids `AT-`, apart from D-12's `A-` rows):
+
+| Id | Input, state or order under which it fails | Folded into |
+|---|---|---|
+| AT-1 | The tester names any test as proof to skip work | Brief asks for the test and its assert (D-53); error-matrix row; RISK-13 |
+| AT-2 | At LARGE the tester runs after the riskiest task, before later builders write their tests, so its property and a later builder test duplicate | The sort deletes the property (D-56); error-matrix row |
+| AT-3 | Rule 22 asks the builder's report for coverage per test, but the builder card's report line does not name it | T1 applies (a field the standing rules ask for); error-matrix row. The card is not edited (No-go) |
+| AT-4 | Rule 10 ("a property instead of the examples") against rule 22 ("one test per scenario"): a scenario holding an invariant | Checked, holds: a property is a test, and the feature test of rule 15 runs real code at a higher tier (rule 19). Rule 10 says how to write, not what to delete (D-54) |
+| AT-5 | The narrowed rule 8 hides a second failure branch | Error-matrix row; rule 8 stays review-only |
+| AT-6 | `test-suite-care`'s `waste.md` restates the old rule 8 and would contradict the new one | D-54 edits that clause to a citation |
+| AT-7 | The collector reads items 1 to 16; the checklist has 21, then 22 | D-52; error-matrix row |
+| AT-8 | `cosmic-python` has 1,979 bytes, not 3,900 | D-52; RISK-12; Q-26 |
+| AT-9 | A Schemathesis pin breaks the lock on a scaffold | Error-matrix row (task 2.5) |
+| AT-10 | On this EPIC's own stage 3 (no `## Invariants`), "per error-matrix row" means thirty rows | D-58: the brief names the stage's rows; error-matrix row |
+| AT-11 | C's invariants trace expects a new property per invariant | D-59; RISK-14 |
+| AT-12 | DEC-17's "no file of `meaningfy-code-review`" against open task 1.7's L1 line | D-51; Q-25 |
+
+The assumption which, if false, sinks stage 2: **the builders' tests are traceable to the
+scenario, row or branch they cover.** If they are not, the tester cannot tell what is already
+proven and the sort cannot judge "no kept test proves it", so the counterweight has nothing to
+weigh. Rule 15 (feature tests name their scenario) and rule 22 (the builder's report names each
+test's case) make it true for new work; on an old suite without them the tester falls back to
+writing the property, which is today's behaviour, so the failure is a lost saving, not a lost
+check.
+
 ## Delivery decisions
 
 Recorded 2026-11-14, when the five changes of the test strategy work were read against each other
@@ -941,7 +1019,8 @@ and against A as delivered. These override the decisions above where they differ
     `docs/development/releasing.md` name three; task 1.13 updates the releasing step.
   - The requirement *The quality folder holds the shared checks* no longer reads as a closed
     list: a later change may add a tool's folder (C adds `quality/vale/`).
-  - The per-EPIC contract judgement is made by whoever takes L3 in the review set: the one
+  - *Superseded by D-57: the judgement and the `pr-review-modes` delta are removed.* The per-EPIC
+    contract judgement is made by whoever takes L3 in the review set: the one
     reviewer at TINY and SMALL, the merged L3 reviewer of a small stage, the L3 reviewer
     otherwise. The `pr-review-modes` delta says so.
   - The scenario "A file that is not a check" stood in two deltas; it stays in `quality-checks`
@@ -1071,7 +1150,7 @@ is in [`reassessment-2026-11-15.md`](../archive/2026-11-16-delivery-process-and-
     |---|---|---|
     | The tester's brief: stance, method, report fields (D-9, D-16; task 2.4) | Kept | It says how the tester works, not when it runs (DEC-3), how findings become fixes (DEC-4) or which set a stage takes (DEC-5) |
     | The tester's row of the check ledger: a Python-stage report without a properties table is incomplete (D-9; task 2.4) | Kept | A rule on what the report holds; it is added to the row as R3 left it and changes no step of the loop |
-    | The reviewer's brief and the ledger row name the last build stage for the contract judgement (D-11; task 3.4) | Kept | It gives one lens a moment and changes no review set. Under DEC-5 a MEDIUM stage takes the small set by default; D-20 already gives the judgement to whoever takes L3 |
+    | The reviewer's brief and the ledger row name the last build stage for the contract judgement (D-11; task 3.4; *superseded by D-57: removed*) | Kept | It gives one lens a moment and changes no review set. Under DEC-5 a MEDIUM stage takes the small set by default; D-20 already gives the judgement to whoever takes L3 |
     | `reviews.MEDIUM.tester` and the MEDIUM row of the feature file (D-9, D-28; tasks 2.2, 2.3) | Dropped | R3's (DEC-3, DEC-5) |
     | The sentence of `working-with-agents.md` on the tester's range (D-9; task 2.4) | Kept as a check | Repointed only if R3 left it untrue |
     | D-25, proposed: the lead reads the weekly results in Prepare | Withdrawn (D-35) | It would have changed a step of the loop and added reading to the lead, against R3 DEC-7; the results are no longer produced |
@@ -1109,7 +1188,7 @@ is in [`reassessment-2026-11-15.md`](../archive/2026-11-16-delivery-process-and-
     | New prose | Sort | What is written |
     |---|---|---|
     | "Checked by" values on the catalogue tables, the 16 checklist items and the ten bullets (D-3, D-31) | House rule, tied to a check | The value only, a few words per entry |
-    | The entry `AP-SPARQL-FROM-STRINGS` and its id in the L1 region of `meaningfy-code-review` (task 1.7) | House rule | One catalogue row; one id in the lens row |
+    | The entry `AP-SPARQL-FROM-STRINGS` and its id in the L1 region of `meaningfy-code-review` (task 1.7; *the lens id superseded by D-51*) | House rule | One catalogue row; one id in the lens row |
     | `config-files.md` § Ruff: the wider selection (D-2) | Check | Nothing new in prose: the codes and the reason for each are comments in `ruff.toml.tmpl`; the section points to the template |
     | `config-files.md` *Suppressions* (D-6) | House rule | The convention in two or three lines; the Semgrep rule checks it |
     | `config-files.md` template table (D-4) | House rule | One row per new template |
@@ -1118,11 +1197,11 @@ is in [`reassessment-2026-11-15.md`](../archive/2026-11-16-delivery-process-and-
     | `layout.md`: `.quality/`, `scripts/quality/` (D-13) | House rule | One line per folder. The supported platforms are printed by the targets and are not written |
     | `checklists.md` (D-13) | Check | One line naming `make check-quality`, or none |
     | `modernizing-existing-projects.md`, *Adopting the shared checks* (D-13) | House rule, in part | The order (one target per pull request, the three groups of Ruff codes), the rule for more than 50 findings, "never `--add-noqa`" and "copy the newer script templates": about six lines. Step 2 (`ruff check --statistics`, then fix) is general knowledge and is not written |
-    | `architecture-guardrails.md` § grooming (D-11) | Check | The section shrinks to a pointer to `check_contracts.py` and to the L3 judgement; the script's messages state the rule |
+    | `architecture-guardrails.md` § grooming (D-11; *superseded by D-57: the bullet stays, one sentence added*) | Check | The section shrinks to a pointer to `check_contracts.py` and to the L3 judgement; the script's messages state the rule |
     | The tester's brief and its ledger clause (D-9, D-16) | House rule | The brief replaces the old one at about the same size; one clause in the ledger row |
     | Checklist item 10 (D-9) | House rule, in part | Which method fits when, with the names of the calls: about three lines. Which invariants to look for and the `ci` profile are general knowledge or tool behaviour and are not written |
     | The stateful and the Schemathesis example (D-9) | Example code | Dropped (D-32) |
-    | The L3 contract judgement in `meaningfy-code-review`, the reviewer's brief and the ledger row (D-11) | House rule | The three things judged, once, in the lens; the brief and the ledger name the moment and point to it |
+    | The L3 contract judgement in `meaningfy-code-review`, the reviewer's brief and the ledger row (D-11; *superseded by D-57: not written*) | House rule | The three things judged, once, in the lens; the brief and the ledger name the moment and point to it |
     | The rows of `test-strategy`'s inventory and family files (D-12, D-15) | House rule (a register) | One row per check, no prose |
 
   `quality/README.md`, `docs/development/quality.md`, `governance.md`, `AGENTS.md` and the other
@@ -1139,7 +1218,8 @@ is in [`reassessment-2026-11-15.md`](../archive/2026-11-16-delivery-process-and-
     R2 or R3 and is its own pull request, in wave 1. The release after wave 1 carries
     `quality/` (D-19).
   - *The prose side of stage 1* is every line of stage 1 written into a skill: the "Checked by"
-    values (task 1.12), the entry `AP-SPARQL-FROM-STRINGS` and its place in the L1 region, the
+    values (task 1.12), the entry `AP-SPARQL-FROM-STRINGS` and its place in the L1 region
+    (*superseded by D-51: not written*), the
     `project-setup` references of tasks 1.5, 1.8 and 1.13, and the `test-strategy` rows of task
     1.14, which point to the column. It is a second pull request, in wave 3, after stage 1 of R1
     (the lean standard and its lint) and after R1's pilot on `cosmic-python`, so each line is
@@ -1316,7 +1396,8 @@ The clarity gate was not run again on these entries (S-10).
   - *The collector* that D-40 put off can be written: a row of the four tables or an item 1 to 16
     without a value fails. TC-04 and TC-05 may drop `SKILL.md` from their sources.
   - *Still true for task 1.7:* the anti-patterns table takes the `AP-SPARQL-FROM-STRINGS` row, and
-    the L1 row of `meaningfy-code-review` takes its id.
+    the L1 row of `meaningfy-code-review` takes its id. *Superseded by D-51: the L1 row is not
+    edited.*
 - **D-43 `cosmic-python` has room for short values only (completes D-3 and D-33; corrects D-39's
   wording; tasks 1.7, 1.12, 2.5).** On 7d85edd the skill is 6,767 bytes of body and 13,909 of
   references: 20,676 of 24,576, so 3,900 bytes are free, and it has no `over_budget` entry. The 55
@@ -1354,7 +1435,8 @@ The clarity gate was not run again on these entries (S-10).
 - **D-44 `project-setup` is at its budget (task 3.3).** On 7d85edd it is 8,315 + 16,182 = 24,497
   of 24,576 bytes: 79 free, no `over_budget` entry. The prose of task 3.3 in
   `architecture-guardrails.md` and `modernizing-existing-projects.md` is net zero or smaller over
-  the skill. The pointer to `check_contracts.py` and the L3 judgement replaces the grooming
+  the skill. *Superseded by D-57: the grooming bullet stays and the L3 judgement is not pointed
+  to.* The pointer to `check_contracts.py` and the L3 judgement replaces the grooming
   bullet "At a natural review point…"; step 8 of the modernizing plan names
   `make check-architecture` in place of words, with no new line. `check_contracts.py`,
   `dot-importlinter.tmpl`, `Makefile.tmpl`, `pyproject.toml.tmpl` and `scaffold.sh` are material
@@ -1370,7 +1452,7 @@ The clarity gate was not run again on these entries (S-10).
   row (line 125 of `stage-loop.md`) and R3's condition in Prepare are on `develop`;
   `epic-delivery` is `over_budget` and the brief is replaced at about the same size. Task 2.5: the
   `test` group of `pyproject.toml.tmpl` has neither Hypothesis nor Schemathesis; item 10 reads as
-  D-3 cites it; its size is D-43's. Task 2.6: `CHK-5`, `CHK-17` and line 45 hold. Task 3.4: the L3
+  D-3 cites it; its size is D-43's. Task 2.6: `CHK-5`, `CHK-17` and line 45 hold. Task 3.4 (*superseded by D-57: removed*): the L3
   row is at line 75 of `meaningfy-code-review/SKILL.md`, whose body (10,765 bytes) is already over
   the advisory 6 KB target, so the judgement is one sentence in the row (D-33); the reviewer's
   brief is under `## Reviewer`, and the ledger has no L3 row of its own, so the moment goes in the
@@ -1385,6 +1467,232 @@ The clarity gate was not run again on these entries (S-10).
   and the Makefile template's quality targets on 2026-11-15, so the branches of other PLANs that
   read "if B stage 1 has landed" apply (for example `test-suite-care` D-21, D-27, D-28).
 
+Re-shaped 2026-12-03 by owner decision ([`inputs/reshape-2026-12-03.md`](inputs/reshape-2026-12-03.md);
+proposal DEC-16 and DEC-17). Stages 2 and 3 are re-derived on `develop` at 0deed86 and read
+against the changes archived since 2026-11-16. These entries override every earlier text of this
+file where they differ; the earlier texts carry a pointer here and are not rewritten.
+
+- <a id="d-49"></a>**D-49 The re-shape (record).** The owner folded issue #389 into stage 2 (DEC-16, amending
+  DEC-3) and removed the L3 once-per-EPIC contract judgement from stage 3 (DEC-17, revising
+  DEC-11); #210 stays the follow-up. This is an EPIC-level re-shape, logged in the proposal's
+  status, its DECs and `inputs/`; the planner did not re-open the decisions. Stage 1's done tasks
+  stand; its open tasks 1.7 and 1.12 change (D-51, D-52). The scenarios this re-shape adds or
+  changes are signed off again in task 2.1, alone (`epic-delivery`, Prepare). The re-derived PLAN
+  is gated again by an independent scorer, at most two runs (`epic-planning` step 8), logged in
+  `evidence/clarity-gate.md` after the two runs of the earlier PLAN: run 3 (8.3/10, fail; its
+  eleven gaps are folded into this file, `tasks.md` and `proposal.md`) and, reading only those
+  gaps, run 4.
+- <a id="d-50"></a>**D-50 What the archived changes left of stage 2 (corrects D-9, D-30, D-46 and tasks 2.1 to
+  2.6).** Read on 0deed86:
+
+  | Planned in stage 2 | On `develop` now | Verdict for stage 2 |
+  |---|---|---|
+  | The tester's range and condition (D-28, moved by D-30) | `delivery-process-and-tools` DEC-3 and D-5; `stage-loop.md` lines 17 to 20; spec *The adversarial tester runs on its condition* | Nothing to do; the brief cites Prepare |
+  | The tester after the riskiest task | `tester-after-riskiest-task` D-1 to D-3; brief line 133 "(run right after the riskiest task: that task's diff only)"; ledger row line 191 | Keep the clause and the row word for word |
+  | The result line (D-29) | `delivery-process-and-tools` DEC-18; `team-and-briefs.md` item 7 | Keep; define nothing |
+  | Which properties the tester writes | `test-suite-care` D-56 wrote "one property per invariant in the PLAN's `## Invariants` section, or per error-matrix row where it has none" into the brief (lines 131 to 132) | Narrowed by D-53 (#389 item 4) |
+  | The report's two fields (what each test attacks; failed first) | `test-suite-care` (brief lines 133 to 136; spec *A stage's adversarial tests are distilled*) | Kept, as columns of D-53's property rows |
+  | The sort in step 4 | `test-suite-care`; `stage-loop.md` lines 92 to 100 | Narrowed by D-56 (#389 item 5) |
+  | The ledger clause "a Python-stage report without a properties table is incomplete" (D-9) | Not written | Moved into the brief's closing sentence (D-53); the ledger row is not edited |
+  | Hypothesis, stateful tests, Schemathesis in item 10 | Not written; item 10 at lines 34 to 35 | Written by D-54 together with #389 item 3 |
+  | Hypothesis and Schemathesis pins (task 2.5) | Neither in `pyproject.toml.tmpl`'s `test` group (only `.hypothesis/` in `dot-gitignore`) | Still owed |
+  | `software.md` rows | `CHK-5` is line 43, `CHK-17` line 45, the `ROB` gap row line 46, the mutation row line 42; `CHK-17`'s moment still reads "once per stage, where the review set names it", untrue since DEC-3 | Task 2.6 cites the rows by id, not by line, and rewrites `CHK-17`'s moment |
+  | `epic-delivery.feature` | Scenarios of the condition, the floor and the result line (lines 53 to 101) | Task 2.2's new scenarios go beside them |
+
+  Two archived No-gos left #389 to whoever took it: `epic-delivery-test-gates` and
+  `test-gate-ladder` each say "No change to how many tests are written (#389)". `test-gate-ladder`
+  D-1 placed *The gate ladder* after the matrix in `software.md` to keep clear of this EPIC's rows;
+  it holds.
+- <a id="d-51"></a>**D-51 This EPIC edits no file of `meaningfy-code-review` (DEC-17; corrects task 1.7, D-11
+  *Per EPIC*, D-12 row A-8 and its "Changed rows" sentence on L3, D-13 *Gherkin*, D-20's third
+  bullet, D-30's reviewer row, D-33's two `meaningfy-code-review` rows and D-46 on task 3.4).**
+  - *Stage 1.* Task 1.7 keeps the catalogue entry `AP-SPARQL-FROM-STRINGS` and drops "name it in
+    the L1 lens". The owner's DEC-17 says this EPIC edits no file of the skill, and issue #391
+    item 2 proposes that a lens skip catalogue entries a static check enforces, which this one is
+    (a gating Semgrep rule). The L1 line goes to the review-economy EPIC with #389 item 8
+    (confirmed by the owner, Q-25, D-61).
+  - *Stage 3.* Task 3.4, the three scenarios in `tests/features/agents/code-reviewer.feature`,
+    the L3 sentence and the reviewer-brief moment are removed (D-57).
+- <a id="d-52"></a>**D-52 The "Checked by" collector reads every checklist item; the budget is short (corrects
+  D-42, D-43 and task 1.12; DEC-16).**
+  - *Items.* `test-suite-care` stage 1 landed (PR #298): the checklist has 21 items, and task
+    1.12's E clause applies (items 17 to 21 each get a review-only value). Stage 2 adds rule 22.
+    The collector of D-42 reads every numbered item of `testing-checklist.md`, not items 1 to 16,
+    so rule 22 fails `make validate` until its value is written; task 2.5 writes it (D-54).
+  - *Budget.* On 0deed86 `cosmic-python` is 7,364 bytes of body and 15,233 of references: 22,597
+    of 24,576, so 1,979 bytes are free (measured with `tools/repo_lint`'s `_prose_size`), not
+    D-43's 3,900. Task 1.12 at D-43's short form needs about 3.4 KB for 60 values (four tables,
+    21 items); stage 2 (D-54) adds about 0.7 KB. Short by about 2.1 KB in all.
+  - *Handling, by D-47.* Each pull request pays for its own additions with an equal cut inside
+    `cosmic-python`, measured with `prose_budget` before the pull request. If the cut for task
+    1.12 cannot be found without losing a house rule, the values move to a data file under
+    `quality/` that TC-04 reads, on the owner's word at that PR (D-61; no `over_budget` entry). Stage 2 starts only when task 1.12 is merged, so it measures on the
+    real remainder.
+- <a id="d-53"></a>**D-53 The tester's brief, re-derived (replaces D-9 *Brief* and *Report check*; DEC-9, DEC-14,
+  DEC-16; #389 item 4).** It replaces lines 130 to 137 of `team-and-briefs.md`. Today's brief is
+  783 bytes; this one is 946 (+21%), the cost of the *Method* the old one lacks. `epic-delivery` is
+  `over_budget`, so no cut is owed, and the builder keeps the brief at or under 950 bytes:
+
+  > **Goal:** break stage `<s>` of `<id>` as the adversary of `test-strategy` (`ROB`, `RSK`): edge
+  > cases, bad input, failures, limits. Tests only, never production code. **Method:** one property
+  > per invariant in the PLAN's `## Invariants` section, or per error-matrix row where it has none;
+  > name the test and assert that already proves it, else write one (testing checklist rules 10 and
+  > 22). No Python changed: say so and try edge cases by hand. **Read:** the stage's tasks, scenarios
+  > and diff range (run right after the riskiest task: that task's diff only). **Standing rules:** as
+  > for the builder. **Report:** base report + a row per property and per test added: what it attacks
+  > (or "none" and why), the test (new or existing), the method, failed on its first run (docstring
+  > "found <defect id>" or "probe of <decision id>") + each failing test with what it shows +
+  > Upstream findings and the result line, at most `<subagent_report_max_lines>` lines.
+
+  After the brief, one sentence joins the paragraph on findings (line 139): "A report on a
+  Python stage without its property rows is incomplete: the lead returns it and re-runs
+  nothing." The ledger row (line 191) and every word of the condition, the riskiest task and
+  the result line stay as they are. The methods are named by pointing to rule 10 (DEC-14; the
+  anti-pattern "Restate the tester's methods in the brief"). The sentence of
+  `docs/practice/ai-coding/working-with-agents.md` line 44, "Larger EPICs add an adversarial
+  tester", is replaced by "An adversarial tester joins a stage on its condition (`epic-delivery`,
+  the stage loop's Prepare)" (the lead's decision after gate run 3; task 2.4).
+- <a id="d-54"></a>**D-54 The testing checklist, coverage and `test-suite-care`'s restatement (DEC-16; #389 items
+  1, 2, 3 and 7; completes D-9 *Technique* and D-33's item-10 row).** In
+  `skills/cosmic-python/references/testing-checklist.md`:
+  - *Rule 22*, last rule of *Suite size and cost*, before the `test-suite-care` line: "Write the
+    minimal necessary and sufficient set: one test per spec scenario, error-matrix row or rule
+    branch, and stop; no case is added for confidence. A builder's report names, for each test
+    it adds, the scenario, row or branch it covers." Its *Sources* row: `| 22 | Tests added for
+    confidence | a recorded failure (issue #389) |`. Its "Checked by" value: `review only, it
+    needs the PLAN's rows`.
+  - *Rule 8*, narrowed: "Every rule of a rule table (a permission matrix, a validation rule set)
+    gets a positive case and each distinct failure branch a negative case, in a parametrised
+    table, plus a test that every rule has a row. Rules that fail through one branch share one
+    negative case."
+  - *Rule 10*, the methods and the counterweight together: "Property-based tests (Hypothesis)
+    cover invariants: round trip, order independence, bounds; a stateful test
+    (`RuleBasedStateMachine`) where behaviour depends on the order of calls; Schemathesis
+    (`schema.parametrize()`, `case.call_and_validate()`) where the project has an OpenAPI
+    contract. A property is written instead of the example cases of its invariant, never on top
+    of them, and only where named equivalence classes cannot cover the input. CI runs them
+    derandomised. Every other random generator is seeded." It says how to write, not what to
+    delete: an existing example that found a defect is not removed by it.
+  - *`BP-COVERAGE-PER-LAYER`* in `references/principles-and-anti-patterns.md` (line 28) gains:
+    "Coverage reports gaps against the scenarios; never add a test only to raise the number." The
+    80% floor stays (#389 item 7: keep the floor, change the guidance). `SKILL.md` line 43 cites
+    the id and is not edited.
+  - *`test-suite-care`.* `references/waste.md` line 27 restates rule 8 ("keeps rule 8's positive
+    and negative row per rule"), against the live requirement that it cites rules by number and
+    does not restate them. It becomes "keeps the rows rule 8 requires". #389 said this file needs
+    no change; that holds only for the old rule 8.
+  - *Size.* About +0.7 KB on `cosmic-python`, paid by an equal cut in the same pull request (D-52).
+  - *Tests that pin the old count* (found by the clarity gate, run 3). `tests/test_test_suite_care.py`
+    holds two: T-11 asserts the checklist's rule numbers are exactly `range(1, 22)` (line 480),
+    that the *Sources* table has a row for 6, 14 and 17 to 21 (line 482), and that every
+    "rule <n>" cited in `test-suite-care` is at most 21 (line 486); T-15 asserts "rules 1-21"
+    appears twice in `software.md` and once in `inventory.md` (lines 509 to 510). Task 2.5 changes
+    T-11 to `range(1, 23)`, adds 22 to the *Sources* tuple and raises the cap to 22; task 2.6
+    changes T-15 to "rules 1-22" (twice in `software.md`, once in `inventory.md`). T-12 (the brief
+    holds "what it attacks" and "failed on its first run", and the ledger row ends "Distilled in
+    step 4") stays green with D-53's brief, unchanged.
+  - *Proof of the five new scenarios* of the MODIFIED requirement *The testing checklist carries
+    the rules that keep a suite small and quick*: TC-15 (TC-14 is taken by D-40's tool-version test), a textual check in the style of T-15, in
+    `tests/test_quality.py`'s Python-only group (it runs in CI). The scenarios are judgements a
+    test cannot run; TC-15 proves each rule is stated where the scenario needs it.
+- <a id="d-55"></a>**D-55 `bdd-gherkin` (DEC-16; #389 item 6).** Its *Quality checks* list gains, after the
+  `Scenario Outline` line (line 66): "- [ ] One `Examples:` row per equivalence class or boundary;
+  no two rows in one class." Step 5 ("Cover edge cases explicitly") is not changed: an edge case is
+  a boundary, so the two agree. 19,496 bytes are free.
+- <a id="d-56"></a>**D-56 The sort keeps only what nothing else proves (DEC-16; #389 item 5).** In step 4 of
+  `stage-loop.md` (line 95), "one property per invariant the tester brief names" becomes "one
+  property per invariant the tester brief names that no kept test already proves (testing
+  checklist rule 22)". A property that repeats a kept test is deleted with the reason "already
+  proven by `<test>`". The live requirement *A stage's adversarial tests are distilled before the
+  stage merges* is MODIFIED to match. `delivery-process-and-tools` DEC-17 gave the stage loop one
+  owner and asked the test EPICs to edit it no more; `test-suite-care` has edited the sort since,
+  and the owner's decision of 2026-12-03 names the sort. This edit changes one clause of the sort
+  and no step, moment or set.
+- <a id="d-57"></a>**D-57 Stage 3 without the L3 judgement (DEC-17; corrects D-11 *Per EPIC*, D-12's L3 row, D-13
+  *Gherkin*, D-20's third bullet, D-30, D-33's `architecture-guardrails.md` row, D-44 and tasks
+  3.3, 3.4 and 3.7).**
+  - *Removed:* task 3.4 (id kept, no checkbox); the `pr-review-modes` delta, whose only
+    requirement was the judgement; the update of `CHK-82` in task 3.7; the three scenarios of
+    `code-reviewer.feature`.
+  - *`architecture-guardrails.md` § grooming:* the bullet "At a natural review point, ask the
+    developer…" stays, since no judgement replaces it until the review-economy EPIC decides. The
+    first bullet gains "`make check-architecture` fails on an unlisted package or an ignored
+    import without a decision comment". `project-setup` has 10 bytes free on 0deed86, and
+    `test-gate-ladder` DEC-5 refuses it an `over_budget` entry, so the sentence is paid for by an
+    equal cut inside `project-setup` in the same pull request (D-47). The rule `test-gate-ladder`
+    DD-4 restored in `modernizing-existing-projects.md` is not a candidate.
+  - *`modernizing-existing-projects.md` step 8* names `make check-architecture` in place of words,
+    with no new line (D-44 holds).
+  - *What judges the contracts per EPIC now:* nothing of this EPIC. The L3 lens already checks
+    each touched ADR's Confirmation "by its tool where one exists", and `make check-architecture`
+    is that tool on every PR. When stage 3 merges, a comment on #391 records that the per-EPIC
+    judgement is the review-economy EPIC's to decide (task 3.10).
+  - *Unchanged:* D-11's container form, `check_contracts.py`, the pin, the scaffold runs and
+    proof 3. The import-linter pin is `2.11` today; task 3.3 raises it to the version the builder
+    verifies `exhaustive` with (2.16 or later).
+- <a id="d-58"></a>**D-58 Proof 2 also measures the counterweight (completes D-24 and D-13 proof 2; DEC-15,
+  DEC-16).** In stage 3 the old and the new brief each run once on the same stage (D-24). "Old" is
+  the brief on `develop` before stage 2 merges, kept in `evidence/tester-brief-before.md` by task
+  2.1. `evidence/tester-report.md` records for each run: the properties stated, the tests written,
+  the invariants it found already proven (with the test named), the tests kept after the sort, and
+  the findings. Acceptance: the new brief's report has a row for every invariant or error-matrix
+  row of the stage, and writes no test for one it names as already proven. No count is set as a
+  target: there is no baseline to set it from. **The tester's condition for stage 3 is made
+  explicit:** this EPIC's PLAN has no `## Invariants` section, so no invariant row names the
+  tester (`stage-loop.md` lines 17 to 20). In Prepare the stage 3 lead records a `D-n` under
+  `## Delivery decisions` asking for the tester for proof 2 (DEC-15) and writes `tester: yes,
+  D-<n>` in the PR body. Both runs are deliberate: the new-brief run is the stage's tester and its
+  findings go to step 4 as usual; the old-brief run exists only for the comparison, and its
+  tests are deleted in the sort with the reason "proof-2 comparison run" unless one failed first
+  for an accepted finding. The brief falls back to the error-matrix rows. The lead names in the brief's *Read* the rows stage 3 owns (those on
+  `check_contracts.py`, `lint-imports` and a missing `.importlinter`), not the whole matrix, and
+  gives both runs the same rows.
+- <a id="d-59"></a>**D-59 EPIC C reads the brief (record; no edit to C).** `activity-test-profiles` DEC-5 says "B's
+  brief already takes its properties from the PLAN as written", and its task 2.11 traces an
+  `## Invariants` row to the tester's property. Under the owner's order (D-62) C's stage 2 runs
+  **before** this EPIC's stage 2, so C's trace first meets today's brief and finds the tester's
+  new property for the invariant. Any later trace, after this EPIC's stage 2, meets D-53's brief:
+  the tester writes a property only where no test proves the invariant, and its report row names
+  the test, new or existing. Both are read from the report: before, from the added test whose
+  "what it attacks" names the invariant; after, from the invariant's row, which names a test. C's planner is told through the lead; this EPIC edits nothing of C
+  (RISK-14).
+- <a id="d-60"></a>**D-60 Order and hand-overs (corrects D-34's wave table for stages 2 and 3, and the proposal's
+  *Order*).** `delivery-process-and-tools`, `lean-skills` and the `cosmic-python` pilot are
+  archived, so nothing outside this EPIC blocks the prose side of stage 1 except Q-26. The order:
+  stage 1's prose side (tasks 1.7, 1.12, 1.14, 1.16); then stage 2, which needs 1.12's collector
+  and its budget (D-52); then C, which needs stages 1 and 2 (its D-16); then stage 3 and the
+  closing check (D-34 unchanged). Stage 3 no longer waits for a rewrite of `meaningfy-code-review`.
+  When stage 2 merges, a comment on #389 names items 1 to 7 as delivered and item 8 as handed to
+  the review-economy EPIC (task 2.7); #389 is closed only if the owner agrees (Q-27).
+  *The order of this entry is replaced by D-62; the #389 hand-over by D-61.*
+
+Answered by the owner on 2026-12-03, in one round (recorded in
+[`inputs/reshape-2026-12-03.md`](inputs/reshape-2026-12-03.md)).
+
+- <a id="d-61"></a>**D-61 The owner's answers to Q-25, Q-26 and Q-27 (confirms D-51; completes D-52 and D-60;
+  corrects tasks 1.7, 1.12, 2.5 and 2.7).**
+  - *Q-25.* The L1 line is dropped from task 1.7 and handed to the review-economy EPIC, together
+    with #389 item 8 and the L3 contract judgement. D-51 stands as written.
+  - *Q-26, the budget switch.* In each pull request that adds prose to `cosmic-python` (task 1.12,
+    task 2.5), the builder first pays the addition with an equal cut inside the skill (D-47).
+    Only if no such cut exists without dropping a house rule are the "Checked by" values moved to
+    a data file under `quality/` that TC-04 reads. **Who decides and when:** the builder stops at
+    that point and reports which house rule would go; the lead raises it to the owner as one
+    question, with that recommendation, at that pull request and before it opens; the owner
+    decides. No `over_budget` entry is asked for. If the owner chooses the data file, its form,
+    the TC-04 change and the skill's one-line pointer are recorded as a `D-n` of that stage
+    before the builder starts on it.
+  - *Q-27.* After stage 2 merges, #389 is closed with a comment (items 1 to 7 delivered, item 8
+    handed on), and one new issue is opened for item 8, for the review-economy EPIC (task 2.7).
+    The lead's default; the owner did not object.
+- <a id="d-62"></a>**D-62 The order, owner decision 2026-12-03 (replaces D-60's order and, for everything not yet
+  delivered, D-34's waves; corrects the proposal's *Order*).** One line: the fix of issue #417
+  (a direct pull request) → `activity-test-profiles` stage 2 (#143) → the rest of this EPIC's
+  stage 1 (tasks 1.7, 1.12, 1.14, 1.16) → this EPIC's stage 2 (#389) → `activity-test-profiles`
+  stage 1 (documentation) → this EPIC's stage 3 and the closing check (task 3.12). Stage 3 waits
+  on `activity-test-profiles` only as far as this order says, not on its other stages. Stage 2
+  still needs task 1.12 merged (D-52), which the order already gives.
+
 ## Open Questions
 
 None blocking. Answered by the developer on 2026-11-14 (`inputs/qa.md`, round 8):
@@ -1397,3 +1705,11 @@ None blocking. Answered by the developer on 2026-11-14 (`inputs/qa.md`, round 8)
 | Q-24 | How far does the ls-lint check go | Banned names, plus required files as `test -f` lines in the make target (D-5) |
 
 The type name was settled by the developer as **Quality check** (D-36).
+
+Asked after the re-shape of 2026-12-03 and answered by the owner the same day (D-61):
+
+| Id | Question | Answer |
+|---|---|---|
+| Q-25 | DEC-17 says this EPIC edits no file of `meaningfy-code-review`, but open task 1.7 named `AP-SPARQL-FROM-STRINGS` in the L1 lens | Drop it from task 1.7; hand it to the review-economy EPIC with #389 item 8 and the L3 contract judgement |
+| Q-26 | `cosmic-python` has 1,979 bytes free; task 1.12 and stage 2 need about 4.1 KB | An equal cut inside the skill in each PR first (D-47); only if a house rule would go, the values move to a data file under `quality/`, the lead asking the owner at that PR |
+| Q-27 | Close #389 when stage 2 merges, or keep it open for item 8 | Close it with a comment and open a new issue for item 8 (the lead's default; no objection) |

@@ -17,7 +17,16 @@
      the fourth outcome, stage 3's mutation half); not gated again. Reconciled 2026-11-15 with the
      delivered tool side of stage 1 (PR #246; design D-36 to D-40) and with project-setup's move
      to uv (PR #248): the sixth type is named "Quality check", and the quality-checks and
-     catalogue-governance deltas state what was built. No DEC text changed. -->
+     catalogue-governance deltas state what was built. No DEC text changed.
+     RE-SHAPED 2026-12-03 by owner decision (inputs/reshape-2026-12-03.md; DEC-16, DEC-17; design
+     D-49 to D-60): issue #389 (the minimal necessary and sufficient test set) is folded into
+     stage 2, amending DEC-3, except its L2 item, which goes to the future review-economy EPIC
+     (#391, #392); the L3 once-per-EPIC contract judgement leaves stage 3, revising DEC-11, and B
+     edits no file of meaningfy-code-review; #210 stays the follow-up. Stages 2 and 3 of the PLAN
+     are re-derived and reconciled with the changes archived since 2026-11-16; stage 1's done
+     tasks are unchanged, its open tasks 1.7 and 1.12 change (D-51, D-52). Appetite stays VERY
+     LARGE. The owner answered the planner's round the same day (Q-25 to Q-27, design D-61) and
+     set the order (D-62). To be gated again by an independent scorer. -->
 
 
 # EPIC: harden checks and tests
@@ -25,8 +34,10 @@
 **Parents:** EPIC A [`test-strategy`](../archive/2026-11-14-test-strategy/proposal.md) (the discipline and the matrix
 this EPIC fills for software); the owner's requests of 2026-11-13 (`inputs/seed.md`, `inputs/qa.md`); the live
 capabilities `epic-delivery` (the adversarial tester and the review sets), `code-principles-governance`
-(the catalogue and the groomed import-linter guardrails), `pr-review-modes` (the L3 lens) and
-`catalogue-governance` (the agreed top-level folders and artifact types).
+(the catalogue, the testing checklist and the groomed import-linter guardrails) and
+`catalogue-governance` (the agreed top-level folders and artifact types); since the re-shape of
+2026-12-03, issue [#389](https://github.com/meaningfy-ws/skillery/issues/389) (DEC-16).
+*Was, until 2026-12-03:* also `pr-review-modes` (the L3 lens), dropped by DEC-17.
 
 ## Appetite
 
@@ -37,6 +48,10 @@ check. Several related capabilities change together (static rules, the tester,
 the import-linter review), and a new artifact type and top-level folder appear. The tester's
 boundary and stage 1's two sides are as revised on 2026-11-15 (DEC-9, *Order* under Impact). If encoding the catalogue needs new catalogue entries (DDD,
 TDD, fixtures), that is the follow-up EPIC, not this one (Q-18).
+*Re-shaped 2026-12-03:* the appetite stays **VERY LARGE**. Stage 2 grows by #389's items 1 to 7
+(short prose in `cosmic-python`, `epic-delivery` and `bdd-gherkin`, DEC-16) and stage 3 loses the
+L3 judgement and every edit to `meaningfy-code-review` (DEC-17); the three stages and the cross-cut
+of the method are unchanged, so the size does not move either way.
 
 ## Why
 
@@ -65,11 +80,15 @@ selection and misses checks it could make for free.
    report lists the properties it stated. When it runs is set by `delivery-process-and-tools`
    (DEC-9 as revised). Outcome: "try to break it" becomes
    a repeatable technique with a visible result.
+   *Since 2026-12-03 (DEC-16):* with its counterweight. More ways to write tests come with a rule
+   on when to stop: every test writer writes the minimal necessary and sufficient set (one test
+   per spec scenario, error-matrix row or rule branch), the tester writes a test only for a case
+   no existing test covers, and a property replaces example cases instead of adding to them.
 4. *Dropped 2026-11-15 (D-35).* **Tests that are measured** by a weekly mutmut run and a bot PR
    is not delivered: nobody is named to read the results.
 5. **Import contracts that stay true.** A mechanical check on every PR (every top-level package is
-   under a contract; `ignore_imports` does not grow without a recorded decision) and an L3 judgement
-   once per EPIC (the contracts still match the layering and the EPIC's ADRs).
+   under a contract; `ignore_imports` does not grow without a recorded decision). *Revised
+   2026-12-03 (DEC-17):* the L3 judgement once per EPIC is not this EPIC's any more.
 
 ## Key decisions
 
@@ -86,6 +105,7 @@ selection and misses checks it could make for free.
   the owner chose in Q-13 is kept: `requests` without a timeout, naive `datetime` and bare `except`
   come with Ruff's wider selection (DEC-2) and need no catalogue entry; "SPARQL built from strings"
   is the one exception to "no new entries": it gets a catalogue entry and a Semgrep rule.
+  *Amended 2026-12-03 by DEC-16:* the testing checklist also gains #389's stopping rule.
 - **DEC-4**: A new top-level folder `quality/` holds the checks, as a sixth artifact type in
   `governance.md`; the top-level folder check allows it. `quality/` holds only executable rule
   files and configurations; what a rule enforces and why stays with the skill that owns it (for
@@ -124,8 +144,9 @@ selection and misses checks it could make for free.
   `develop` in scheduled CI and opens or updates one bot PR that adds `tests/mutmut-results/`;
   it never fails a build — rejected then: per-PR runs; direct push to `develop` (Q-8, Q-9).
   Nothing of it is delivered.
-- **DEC-11**: The import-linter review is a mechanical check on every PR plus the L3 lens once per
-  EPIC — rejected: L3 only; weekly with mutmut (Q-10).
+- **DEC-11** *(revised 2026-12-03 by DEC-17)*: The import-linter review is a mechanical check on
+  every PR plus the L3 lens once per EPIC — rejected: L3 only; weekly with mutmut (Q-10). Since
+  DEC-17, only the mechanical check is this EPIC's.
 - **DEC-12**: In skillery, `quality/`'s own tests run locally in `make validate` and CI skips them
   with a clear message when a tool is missing (lean CI kept); skillery does not run the checks on
   its own code — rejected: a CI job for them; dogfooding (Q-14, Q-15).
@@ -145,6 +166,27 @@ selection and misses checks it could make for free.
   because…" entry, and every Meaningfy Semgrep rule a fixture test; the tester's report lists the
   properties it stated; the import-contract check runs once end to end
   on a sample project (the mutmut bot PR is dropped, D-35).
+- **DEC-16** *(re-shape, 2026-12-03, owner decision; amends DEC-3)*: Issue #389, "the minimal
+  necessary and sufficient test set", is folded into stage 2. Stage 2 gives the tester more ways
+  to write tests; #389 is their counterweight, and both edit the tester's brief and the testing
+  checklist, so they are designed together. Of #389's eight items, stage 2 delivers 1 to 7: a
+  stopping rule as a new testing-checklist rule (the one new rule, besides `AP-SPARQL-FROM-STRINGS`,
+  this EPIC adds); rule 8 narrowed to a negative case per distinct failure branch; rule 10
+  narrowed so that a property replaces example cases instead of adding to them; the tester writes
+  a test only for a case no existing test covers; the step-4 sort keeps a property only for an
+  invariant no kept test proves; `bdd-gherkin`'s one `Examples:` row per equivalence class or
+  boundary; and coverage as a gap report, not a target (`BP-COVERAGE-PER-LAYER`). Item 8 (lens L2
+  flags excess tests) is out of scope: it goes to the future review-economy EPIC (issues #391,
+  #392), which will own `meaningfy-code-review`. DEC-3's other limits stand: DDD, TDD and
+  fixture-organisation rules stay follow-up #210, which follows #389 because it edits the same
+  checklist — was: scope limited to what the catalogue already held, with one new entry.
+- **DEC-17** *(re-shape, 2026-12-03, owner decision; revises DEC-11)*: The L3 once-per-EPIC
+  judgement of the import-linter contracts is removed from stage 3, with the `pr-review-modes`
+  delta and `meaningfy-code-review` in Impact. The mechanical import-contract check on every PR
+  stays. Reason: issue #391's evidence (rdf-persistence, 42 PRs) shows L3 at the end of an EPIC
+  has the lowest yield, 0.4 accepted findings per run. Whether and how the contracts are judged
+  per EPIC is the review-economy EPIC's to decide. After this, this EPIC edits no file of
+  `meaningfy-code-review` — was: the mechanical check plus the L3 judgement once per EPIC.
 
 ## Rabbit-holes
 
@@ -160,12 +202,22 @@ selection and misses checks it could make for free.
 - **Ordering with A**: A adds `criteria` to every phase of `epic-delivery.workflow.json`; this
   EPIC's review-set edit lands after A and keeps that field. The tester change is one field per
   appetite. *Since 2026-11-15 this EPIC edits no review set (DEC-9 as revised).*
+- **The stopping rule as a cut** *(2026-12-03, DEC-16)*: "minimal" can be read as "fewer than the
+  scenarios". The rule names its floor (one test per scenario, error-matrix row or rule branch);
+  the traceability check of `bdd-gherkin` keeps that floor. Stage 2 writes when to stop, not a
+  count to reach, and audits no existing suite (that is `test-suite-care`'s).
 
 ## No-gos
 
 - No CodeQL, no paid static-analysis service.
 - No formal methods (TLA+, Alloy, CrossHair) in this EPIC; they stay design-time tools, parked.
-- No new catalogue entries (DDD, TDD, fixture organisation): follow-up EPIC.
+- No new catalogue entries (DDD, TDD, fixture organisation): follow-up EPIC (#210). *Since
+  2026-12-03 (DEC-16):* besides `AP-SPARQL-FROM-STRINGS`, the one new rule is #389's stopping
+  rule in the testing checklist; no other new entry, item or rule.
+- No edit to any file of `meaningfy-code-review` (DEC-17): neither #389's item 8 (L2 flags excess
+  tests) nor the L3 contract judgement; both go to the review-economy EPIC (#391, #392).
+- No change to the builder card or the builder's report fields; the stopping rule reaches the
+  builder through the testing checklist, a standing rule of every builder brief.
 - No Vale or other documentation checks (EPIC C); no copying of external rule text into skillery.
 - No change to the discipline, the question set or the matrix's shape (EPIC A); only its software rows.
 - No dogfooding the checks on skillery's own code; no new heavy tools in skillery's CI.
@@ -186,14 +238,21 @@ selection and misses checks it could make for free.
 - `cosmic-python`: the catalogue gains a "Checked by" column; the testing checklist names its
   checkers; Hypothesis item extended with stateful tests and Schemathesis. The ten clean-code
   and SOLID bullets stay, each with its check; no example code is added (design D-31, D-32).
+  *Since 2026-12-03 (DEC-16):* the checklist and `BP-COVERAGE-PER-LAYER` change as
+  [design D-54](design.md#d-54) sets.
+- `bdd-gherkin` *(since 2026-12-03, DEC-16)*: one quality check, one `Examples:` row per
+  equivalence class or boundary.
 - `test-strategy` (from EPIC A): the software rows of the matrix name the new checks.
 - `project-setup`: wider Ruff selection; `make` targets to fetch `quality/` at a pin and run Semgrep,
   ls-lint and checkmake; the mechanical
   import-contract check; a migration note for existing projects.
 - `epic-delivery`: the tester brief gains its methods and report fields. The review sets, the
   tester's condition and the result line are changed by `delivery-process-and-tools`, not here
-  (DEC-9 as revised on 2026-11-15); the brief cites them.
-- `meaningfy-code-review`: L3 judges the import-linter contracts once per EPIC.
+  (DEC-9 as revised on 2026-11-15); the brief cites them. *Since 2026-12-03 (DEC-16):* the
+  brief writes a test only for a case no existing test covers, and the step-4 sort keeps a
+  property only for an invariant no kept test proves.
+- *Dropped 2026-12-03 (DEC-17):* `meaningfy-code-review`: L3 judges the import-linter contracts
+  once per EPIC.
 - `make validate` runs `quality/`'s tests locally; CI skips them when a tool is missing.
 
 ## Capabilities
@@ -205,13 +264,17 @@ selection and misses checks it could make for free.
 ### Modified Capabilities
 - `catalogue-governance`: the agreed top-level folders include `quality/`; a sixth artifact type.
 - `code-principles-governance`: every catalogue entry records its checker; the import-linter
-  contracts are checked per PR and judged per EPIC.
-- `epic-delivery`: the adversarial tester's methods and report.
-- `pr-review-modes`: the L3 lens's once-per-EPIC contract review.
+  contracts are checked per PR; the testing checklist carries the stopping rule and the narrowed
+  rules 8 and 10, and `bdd-gherkin` the one-row-per-class check (DEC-16).
+- `epic-delivery`: the adversarial tester's methods and report; it writes only what nothing
+  covers, and the sort keeps only what nothing else proves (DEC-16).
+- *Dropped 2026-12-03 (DEC-17):* `pr-review-modes`: the L3 lens's once-per-EPIC contract review.
 
 ## Impact
 
-- Skills: `cosmic-python`, `project-setup`, `epic-delivery`, `meaningfy-code-review`; possibly
+- Skills: `cosmic-python`, `project-setup`, `epic-delivery`, `bdd-gherkin` (DEC-16),
+  `test-strategy` (rows only); one clause of `test-suite-care` (`references/waste.md`, which
+  restates rule 8; design D-54). `meaningfy-code-review` is not touched (DEC-17);
   `ci-cd-delivery` is not touched.
 - Repo: `quality/`, `docs/development/governance.md`, `AGENTS.md`, `tools/repo_lint` (top-level
   folders), `Makefile` (`make validate`), `docs/skill-inventory.md` if descriptions change.
@@ -222,6 +285,9 @@ selection and misses checks it could make for free.
 - Order: after EPIC A (`test-strategy`). *Revised 2026-11-15 (design D-34):* stage 1's tool side
   is free now; its prose side and stage 2 follow `delivery-process-and-tools` and stage 1 and
   the `cosmic-python` pilot of `lean-skills`; stage 3 follows the remaining stages of
-  `lean-skills`.
-- Follow-ups recorded as issues: #210 (DDD, TDD and fixture rules), #214 (CodeQL, declined for now),
-  #215 (the hygiene rules).
+  `lean-skills`. *Revised 2026-12-03 by owner decision:* for everything not yet delivered, the
+  order is [design D-62](design.md#d-62).
+- Follow-ups recorded as issues: #210 (DDD, TDD and fixture rules; it follows #389, editing the
+  same checklist), #214 (CodeQL, declined for now), #215 (the hygiene rules). *Since 2026-12-03:*
+  #389 is delivered by stage 2 as DEC-16 says; what goes to the review-economy EPIC and how the
+  issues are closed are [design D-57](design.md#d-57) and [D-61](design.md#d-61).
