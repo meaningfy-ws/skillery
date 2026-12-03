@@ -34,19 +34,19 @@ Spec line: "a customer's tier follows from their yearly spend; the CLI shows it"
 
 ## Workflow
 
-Implement from a spec (with Stream Coding, this is its build phase; its method is not restated here):
+Implement from a spec (Stream Coding's build phase):
 
 1. Survey the target package before writing (`PR-SURVEY-FIRST`): reuse, extend or refactor to fit.
 2. Name the layer of each piece of the spec (the layer contract below).
 3. Write `models/` first, with their tests; then `adapters/` (interface, implementation, fake);
-   then `services/`; then `entrypoints/`. The red-green-refactor ritual is `superpowers:test-driven-development`'s.
+   then `services/`; then `entrypoints/`. The TDD ritual is `superpowers:test-driven-development`'s.
 4. Run `make check-architecture` and the tests with coverage per layer (`BP-COVERAGE-PER-LAYER`).
 
 ## Rules
 
 Read `references/principles-and-anti-patterns.md` before you write or review code: it holds every
-principle, best practice and anti-pattern by id, with the clean-code and SOLID table (`CC-`) that
-other skills cite as `cosmic-python:<id>`. A recurring review finding becomes a new entry there.
+principle, best practice, anti-pattern and clean-code or SOLID rule (`CC-`) by id, cited as
+`cosmic-python:<id>`. A recurring review finding becomes a new entry there.
 
 **The layer contract.** Four layers, imports only inwards:
 
@@ -64,13 +64,12 @@ entrypoints → services → models
 - `entrypoints/`: CLI, API, schedulers, workers. Parse, call a service, format the answer. An
   entrypoint is the composition root: it may construct adapters and pass them to the service, but
   never calls an adapter itself.
-- Input is validated once, at the boundary (`BP-VALIDATE-AT-BOUNDARY`).
 - Technology-bound DTOs (wire records, template parameters, log context) are not models: they are
   written or generated, from their own technical schema, into the layer that owns the technology,
   and `models/` never imports them.
 
-**Component organisation** (`PR-COMPONENT-FIRST`). A small service stays one level: the four
-layers. A larger project is component-first, layers inside each component:
+**Component organisation** (`PR-COMPONENT-FIRST`). A small service stays one level. A larger
+project is component-first, layers inside each component:
 
 ```
 <root>/
@@ -79,8 +78,7 @@ layers. A larger project is component-first, layers inside each component:
     models/  adapters/  services/  entrypoints/
 ```
 
-Never a top-level `services/<component>/` (`AP-PARALLEL-LAYOUTS`). The import-linter contracts that
-enforce this, and their grooming, are `project-setup`'s.
+Never a top-level `services/<component>/` (`AP-PARALLEL-LAYOUTS`).
 
 **Folder vocabulary.** `models/`, `adapters/`, `services/`, `entrypoints/`, inside top-level
 packages, never under `src/`. The book's `/domain` is `models/` and `/service_layer` is `services/`.
@@ -100,8 +98,8 @@ holds the rules every test follows, from where it lives to fakes, assertions and
 
 **Observability.** Logging lives in `services/` and `entrypoints/`, structured (JSON with
 context), never `print`. Tracing (OpenTelemetry) is a decorator on service functions and adapter
-classes, not spans written inline. Follow OpenTelemetry practice: a constant message, context in
-semantic-convention attribute names, `exc_info` for errors, and only `opentelemetry-api` in code.
+classes, not spans written inline. Follow OpenTelemetry practice: a constant message, semantic-convention
+attribute names, `exc_info` for errors, only `opentelemetry-api` in code.
 
 **Configuration.** Code reads settings without knowing their source (`PR-CONFIG-DECOUPLED`); the
 resolver pattern is `project-setup`'s. A value that can vary per deployment (timeout, TTL, limit,
@@ -113,19 +111,15 @@ layers once it is kept.
 
 **Book rule sets.** The `clean-architecture`, `refactoring` and `a-philosophy-of-software-design`
 sets inform design reasoning. Where they disagree with this skill on structure or size, this skill
-wins. If the book rule sets (`agent-rules-books/meaningfy-building` in `dependencies.yaml`) are not
-installed, offer to install them; if the person declines, say that you work without them and that
-only this skill's rules apply.
+wins. If they (`agent-rules-books/meaningfy-building` in `dependencies.yaml`) are not installed,
+offer to install them; if declined, say you work without them and only this skill's rules apply.
 
 ## Before you hand over
 
-| Question | If not | Action |
-|---|---|---|
-| Does each function or class sit in one named layer? | the architecture is drifting | move it to its layer |
-| Does it import only inwards? | `make check-architecture` fails | invert through an interface in `adapters/` |
-| Is it clear what depends on it? | a hidden coupling | make the caller explicit or split |
-| Does it have the tests its layer needs? | an untested decision | add the test from the layer table |
-| Does it have one reason to change (`CC-SRP`)? | it does two jobs | split it |
+Each function or class sits in one named layer (else move it). It imports only inwards
+(`make check-architecture`; else invert through an interface in `adapters/`). What depends on it is
+clear (else make the caller explicit or split). It has the tests its layer needs. It has one reason
+to change (`CC-SRP`; else split it).
 
 ## Boundary & Related Skills
 
@@ -137,7 +131,6 @@ contracts and ADRs → `architecture`; domain model → `conceptual-modelling`; 
 `make generate-models` → `linkml-engineering`; tooling, CI and import-linter contracts →
 `project-setup`; Gherkin → `bdd-gherkin`; UI tests → `ui-testing`; commit and PR mechanics →
 `meaningfy-git-workflow`; sensitive-data interaction safety → `guardrails`.
-**Related:** `architecture`, `meaningfy-code-review`, `bdd-gherkin`, `ui-testing`, `guardrails`,
-`conceptual-modelling`, `linkml-engineering`, `ci-cd-delivery`, `meaningfy-git-workflow`, `epic-delivery`.
+**Related:** `meaningfy-code-review`, `ci-cd-delivery`, `epic-delivery`, and every skill named above.
 
 Answers `VER, ADQ, ROB` in `test-strategy`'s matrix (`references/software.md`).

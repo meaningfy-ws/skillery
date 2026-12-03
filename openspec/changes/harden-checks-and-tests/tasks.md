@@ -66,7 +66,7 @@ in D-33. Each side ends with the checks of task 1.16.
 - [x] 1.6 `AP-IO-IN-MODELS`: add the `domain-no-io` contract of D-3 to `dot-importlinter.tmpl`;
   its proof is IT-04's case "`import requests` in `domain`" (D-3; spec *Every catalogued rule
   names its checker*).
-- [ ] 1.7 The five gating rules in `quality/semgrep/rules/`, each fixture first (with a near
+- [x] 1.7 The five gating rules in `quality/semgrep/rules/`, each fixture first (with a near
   miss), then the rule (`sparql-built-from-strings`, `exception-outside-exceptions-module`,
   `test-network-call`, `test-rdf-string-compare`, `test-real-sleep`); add the catalogue entry
   `AP-SPARQL-FROM-STRINGS` and name it in the L1 lens of `meaningfy-code-review` (D-3, the rule
@@ -87,7 +87,7 @@ in D-33. Each side ends with the checks of task 1.16.
   `external_sources.py`, test-first (TC-06, TC-09); list at most five candidate sources in the
   stage PR for the owner's approval (D-7; spec *External rule sources are recorded, pinned and
   never copied*).
-- [ ] 1.12 "Checked by": add the column to the three catalogue tables and the suffix to the 16
+- [x] 1.12 "Checked by": add the column to the three catalogue tables and the suffix to the 16
   checklist items and the 10 clean-code and SOLID bullets, from the first assignment as confirmed
   by 1.5–1.10 (D-3; spec *Every catalogued rule names its checker*; TC-04 and TC-05 green).
   *Reconciled with test-suite-care (EPIC E):* if its stage 1 is merged, the checklist has 21
