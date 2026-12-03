@@ -458,6 +458,8 @@ def _closed(*body: str) -> str:
     ("a.md", _closed(_closed_row("accepted", "")), ["a.md: row VAL: accepted without a reason"]),
     ("a.md", None, ["a.md is missing"]),
     ("a.md", _closed(_closed_row("exists"), _closed_row("accepted", "left the EPIC; no failure")), []),
+    # F-1 regression: a breaking row directly before a separator line must still be reported
+    ("a.md", _closed(_closed_row("gap → C", "none yet"), "|---|---|---|---|---|---|---|"), ["a.md: row VAL: status 'gap → C' is not exists or accepted"]),
 ])
 def test_closed_family_errors_name_the_file_and_the_row(name, text, expected):
     assert closed_family_errors(name, text) == expected

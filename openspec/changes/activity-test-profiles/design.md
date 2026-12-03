@@ -469,3 +469,20 @@ Under the floor:
 
 The sort: both tester tests are kept. The property proves INV-1, and the separator test failed
 first for F-1. Nothing is deleted.
+
+Floor count: 16 findings, 5 accepted, 9 listed above. Two more are accounted for here. L1's
+scrub line was "not a finding, recorded as checked". L2's request to re-run IT-10 at the head is
+met under F-5.
+
+<a id="d-63"></a>
+### D-63 The checker's unmet items, fixed now (owner, 2026-12-03)
+
+The checker failed stage 2 on two unmet items. The developer chose to fix both now: one fixer,
+the baseline re-runs, then one full-gates run, and nothing else.
+
+- **C-1:** IT-6, IT-7 and IT-8 ran at `30942c7`, before F-3 and F-4 edited `invariants.md` and
+  step 2. They are re-run at the head (task 2.8).
+- **C-2:** F-1's regression test lives only in the Hypothesis file, which CI skips. One plain case
+  goes into `tests/test_test_strategy.py`: a breaking row followed by a separator line.
+
+The PR body's stale gate report is corrected at merge.
