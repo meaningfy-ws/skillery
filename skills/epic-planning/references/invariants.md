@@ -21,6 +21,8 @@ Address all six kinds, each with its paths or "none":
 - One test per path: an example per path, or one property over them, never both.
 - Start with `tester` when no builder test proves the row.
 - Where no tester runs, the cell names the builder's test per path.
+- When the tester runs, and what it writes per row, is `epic-delivery`'s: the tester's brief and
+  the stage loop's Prepare.
 
 ## Empty and unconfirmed
 

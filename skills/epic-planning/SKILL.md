@@ -50,7 +50,7 @@ a file (form: `epic-delivery`).
    next round, never in a turn of its own. Make no silent assumptions. **Include a test-scenario interview**: help the human enumerate
    what the EPIC must *prove* — key assertions, scenarios, edge cases (manual acceptance checks are `@manual` features, see `bdd-gherkin`) — so the design phase can author
    `.feature` coverage (handed to `bdd-gherkin`, scored by `clarity-gate`). Step definitions stay in implement.
-   **Ask which facts must stay true** (invariants), each with an example of it holding and one of it breaking; "none" is accepted with a reason; the answers go in `inputs/qa.md`.
+   **Ask which facts must stay true** (invariants), each stated so a property test could check it, with an example of it holding and one of it breaking; "none" is accepted with a reason; the answers go in `inputs/qa.md`.
    **Include a risk question**: what could go wrong for this EPIC — in the world around it, not in
    its text — how likely, how bad, and what we do about it (mitigate, accept, or cut scope). Each
    risk gets a `RISK-` id; scope traps go to Rabbit-holes, the rest to the PLAN's Risks.

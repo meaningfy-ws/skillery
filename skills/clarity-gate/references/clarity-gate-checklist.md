@@ -54,7 +54,7 @@ Score = the weighted sum, out of 10.
 
 | Score | Reading | Action |
 |-------|---------|--------|
-| 9 or more | pass | proceed |
+| 9 or more | pass, unless item 10's invariants clause fails | proceed |
 | 8.8 to under 9 | the owner may accept a score from 8.8 as good enough, except a failed invariants clause of item 10; the gate never does on its own | record the owner's word |
 | 7 to under 8.8 | 3 to 5 ambiguities | revise and re-score |
 | under 7 | not ready | return to the PLAN |

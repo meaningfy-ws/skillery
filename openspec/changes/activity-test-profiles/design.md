@@ -429,3 +429,43 @@ kinds left unaddressed, create among them, not on the score (`evidence/baseline-
 All four after-runs hold. The IT-10 scorer found that checklist item 10 required "six write-path
 kinds" without naming them, so a gate run without `epic-planning` loaded had to look them up. The
 lead named them in item 10 (a light chore, one line); the checklist is 3,693 bytes, still 13 items.
+
+<a id="d-62"></a>
+### D-62 Stage 2 findings: decided (step 4)
+
+Review set: L1+L2 (8 findings), L3+L4+L5 (7), the tester (1, after Hypothesis was installed from
+the pinned `requirements-quality.txt`; no dependency change). Grouped by `file:line`, accepted:
+
+- **F-1** (tester, re-labelled Critical): `rows()` in `tests/test_test_strategy.py` drops any row
+  followed by a separator line as a header, so a `gap` row there passes `closed_family_errors`.
+  Reason for the label: INV-1 is the stage's one invariant and its check can be bypassed. Fix: a
+  row is a header only when it opens a table (the line before it is not a table row). Impact on
+  `rows()`: MEDIUM, 3 direct callers, all in that test module. A fixer; the tester's failing test
+  is the red test.
+- **F-2** (L1+L2, re-labelled Critical): the checklist's "9 or more | pass" row has no exception,
+  so a PLAN at 9.3 failing item 10 passes; the spec *An accepted gap offered for the item* and
+  D-52 are false. Reason: a signed-off scenario is false. Lead-fixed (one line).
+- **F-3** (L1+L2, re-labelled Critical): `references/invariants.md` gives the `tester` rule without
+  pointing to `epic-delivery`'s tester brief and stage loop, which the spec *Invariants reach the
+  tester* requires. Lead-fixed (one line).
+- **F-4** (L1+L2, re-labelled Critical): step 2 asks for examples but not that each invariant be
+  stated so a property test could check it, which the spec *The shaping interview asks for
+  invariants* requires. Lead-fixed (a clause).
+- **F-5** (L1+L2 Critical): the full gates ran on `8daef21`, not the head. Met by the T3 run after
+  this fix pass; IT-10 after is re-run on the final checklist (task 2.8 asks for the head).
+
+Under the floor:
+- L1: D-56 removes CI as a second gate (recorded owner decision).
+- L2: the PR body gives no test-count delta (the T3 report states it).
+- L3: the six kinds are listed in the checklist, the template comment and the `CHK-149` row
+  besides `invariants.md`; D-2 and D-61 chose those copies.
+- L3: the `plan-invariants` pattern `invariants? must hold` (D-15) matches no text, so the
+  tripwire never fires.
+- L4: the wrong-cell-count message says "a pipe splits the row" for any count.
+- L4: errors name a row by its question id; `shaping.md` has two `ROB` rows.
+- L4: `CLOSED_FAMILIES` sits among the tests, not beside `FAMILIES`.
+- L4: TC cases `**exists**` and `` `accepted` `` are one equivalence class.
+- L5: `_closed_row` nearly duplicates `_owner_row`.
+
+The sort: both tester tests are kept. The property proves INV-1, and the separator test failed
+first for F-1. Nothing is deleted.
