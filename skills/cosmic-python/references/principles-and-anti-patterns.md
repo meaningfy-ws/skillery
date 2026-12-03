@@ -2,13 +2,13 @@
 
 > **Single source of authority:** `cosmic-python` owns this catalogue. Every other skill, agent or
 > binding **cites an entry by its id** (`cosmic-python:AP-DICT-AS-MODEL`) and never restates the rule
-> text. New code-review findings land here.
+> text.
 
 ## Principles (the named "why")
 
 | id | Principle | Statement | Checked by |
 |---|---|---|---|
-| `PR-SURVEY-FIRST` | read-neighbours-before-implementing | Before writing a new file/class/function, read the sibling files in the target package and search for existing constants, enums, models, helpers. Decide **reuse / extend / refactor-to-fit** *before* writing. New code must fit the existing code, not sit beside a near-duplicate. | review only, because it leaves no trace |
+| `PR-SURVEY-FIRST` | read-neighbours-before-implementing | Before writing a new file/class/function, read the sibling files in the target package and search for existing constants, enums, models, helpers. Decide **reuse / extend / refactor-to-fit** *before* writing. New code fits the existing code, never beside a near-duplicate. | review only, because it leaves no trace |
 | `PR-SSOT-DRY` | single-source-of-truth-&-DRY | Any fact, constant, mapping, or rule has exactly one home; everything else reads/derives/cites it. Applies to code, config (one version source) and docs (cite, don't restate). | review only, because duplication needs a reader |
 | `PR-MODELS-OVER-DICTS` | prefer-models-over-dicts | A structured payload that crosses a function/file boundary or is returned to a caller is a **Pydantic model**, not a raw dict. Raw-dict handling stays at the I/O edge of an adapter and is converted promptly. | Semgrep `mfy-dict-as-model` (partial: report-only) |
 | `PR-REUSE-COMPACT` | design-for-reuse-and-compactness | Prefer the smallest correct, reusable shape. Lift shared logic to a common home; collapse near-duplicate code into one parameterised form. A small enabling refactor for clean integration is part of the task, not scope creep. | review only, because duplication needs a reader |
@@ -23,7 +23,7 @@
 | `BP-VALIDATE-AT-BOUNDARY` | Validate input **once** at the trust boundary (entrypoint/service entry); rely on typed contracts internally. Re-validate only for an explicit security reason. | review only, because placement is a judgement |
 | `BP-COVERAGE-PER-LAYER` | Target **≥80% coverage, measured per layer** (not only overall) — a repo can pass overall while `models/` is under-tested. Test the decisions/branches, not the steps. | make `test` (partial: per layer is reviewed) |
 | `BP-IDIOMATIC-SMALL` | Prefer idiomatic small snippets over large blocks; respect licences (see `AP-VERBATIM-EXTERNAL`). | review only, because licence is not visible |
-| `BP-DOMAIN-REVEALING-NAMES` | Name modules/classes/functions for the **domain/product thing** they hold, self-explanatory at a glance. Pattern *allusions* are fine (`graph_store` as a repository, `…_unit_of_work`), but never bare abstractions you must open to understand (`AP-GENERIC-MODULE-NAMES`). A bit longer is fine; cryptic is not. | ls-lint (partial: only five banned names) |
+| `BP-DOMAIN-REVEALING-NAMES` | Name modules/classes/functions for the **domain/product thing** they hold, self-explanatory at a glance. Pattern *allusions* are fine (`graph_store` as a repository, `…_unit_of_work`), but never bare abstractions you must open to understand (`AP-GENERIC-MODULE-NAMES`). | ls-lint (partial: only five banned names) |
 | `BP-EXCEPTIONS-MODULE` | Exceptions live in a module named **`exceptions.py`** (never `errors.py`, never buried inside a logic module). Place per layer by *kind*: domain/invariant errors in the models layer, I/O/operational in adapters, use-case/business in services; or one shared module for a small component. **Check `core`/`commons` first**: reuse an existing exception before minting a local one. | ls-lint; Semgrep `mfy-exception-outside-exceptions-module` (partial: other bases are reviewed) |
 | `BP-CONSTANTS-HOME` | A couple of small reusable constants can live in the package `__init__.py`; don't manufacture a `constants.py` for them. Shared **domain vocabulary** (e.g. namespace prefix→IRI bindings) is a *maintained, reusable resource* in `core`/`commons`, not an inline dict in an adapter (`PR-SSOT-DRY`). | review only, because placement is a judgement |
 | `BP-ABC-INTERFACES` | An abstract interface is an `abc.ABC` named `<Thing>ABC`, or a `typing.Protocol` where structural typing fits, and lives in `adapters/`; each implementation is named for what it wraps (`RepositoryABC` → `MongoDBRepository`, `ExtractorABC` → `ArchiveExtractor`). | review only, because a judgement on responsibilities |

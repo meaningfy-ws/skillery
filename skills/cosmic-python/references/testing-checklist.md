@@ -1,8 +1,7 @@
 # Testing checklist
 
 The rules every test follows, written by a person or an agent. A builder's or tester's brief points
-to this file as one of its standing rules. A project adds its own rules beside it; it does not
-copy these.
+here as a standing rule. A project adds its own beside them, never copies them.
 
 ## Where tests live
 

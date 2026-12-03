@@ -14,3 +14,19 @@ The cut, by place:
 - `principles-and-anti-patterns.md`: header blockquote, `Cross-links` (three lines now one, the items `Delegates` already holds dropped), table separators, `PR-SSOT-DRY`, `PR-REUSE-COMPACT`, `PR-COMPONENT-FIRST`, `PR-CONFIG-DECOUPLED`, `BP-VALIDATE-AT-BOUNDARY`, `BP-EXCEPTIONS-MODULE`, `BP-CONSTANTS-HOME`, `BP-DOMAIN-REVEALING-NAMES` (list of banned names cites `AP-GENERIC-MODULE-NAMES`), and the Why or Fix cells of three anti-patterns.
 - `testing-checklist.md`: the `The report` section (a pointer to `epic-delivery`'s brief template) and the five repeated values of items 17 to 21 written short.
 - `SKILL.md`: `Before you hand over` table as one paragraph, the line on input validation (the rule stays in `BP-VALIDATE-AT-BOUNDARY`), the component-organisation and book-rule-set wording, the `Related` list (skills already named under `Delegates` are not repeated).
+
+## After the fix pass (F-2, F-3)
+
+Measured with `_prose_size`. Limit 24,576.
+
+| | Body | References | Total | Free |
+|---|---|---|---|---|
+| Before the pass (at eba58b8) | 6,724 | 17,827 | 24,551 | 25 |
+| Added (table restored, "context in") | +229 | 0 | +229 | |
+| Cut | -99 | -107 | -206 | |
+| After | 6,854 | 17,720 | 24,574 | 2 |
+
+The cut, by place:
+- `SKILL.md`: testing-checklist pointer, book-rule-set sentence, entrypoint composition-root clause, `Owns` line, "When not to layer", component-organisation and technology-bound DTO wording.
+- `principles-and-anti-patterns.md`: header blockquote (the "new findings land here" sentence, which the Rules section of `SKILL.md` already says), `PR-SURVEY-FIRST` wording, the "a bit longer is fine; cryptic is not" sentence of `BP-DOMAIN-REVEALING-NAMES`.
+- `testing-checklist.md`: the opening paragraph.

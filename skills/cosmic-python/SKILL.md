@@ -14,7 +14,7 @@ metadata:
 
 # Cosmic Python: code structure inside a service
 
-This skill places code in the right layer of one Python service or package, keeps the imports
+This skill places code in the right layer of one Python service or package, keeps imports
 pointing inwards and tests each layer for what it owns. It is not system design: service
 boundaries, deployment and C4 belong to `architecture`.
 
@@ -62,14 +62,13 @@ entrypoints → services → models
 - `services/`: one function or class per use case; orchestrates models and adapters, owns
   transactions and the error policy. Receives adapters by injection (`BP-INJECT-ADAPTERS`).
 - `entrypoints/`: CLI, API, schedulers, workers. Parse, call a service, format the answer. An
-  entrypoint is the composition root: it may construct adapters and pass them to the service, but
-  never calls an adapter itself.
+  entrypoint is the composition root: it may construct adapters and pass them in, but never calls one.
 - Technology-bound DTOs (wire records, template parameters, log context) are not models: they are
-  written or generated, from their own technical schema, into the layer that owns the technology,
-  and `models/` never imports them.
+  written or generated from their own technical schema into the layer that owns the technology;
+  `models/` never imports them.
 
-**Component organisation** (`PR-COMPONENT-FIRST`). A small service stays one level. A larger
-project is component-first, layers inside each component:
+**Component organisation** (`PR-COMPONENT-FIRST`). A small service stays one level; a larger
+one is component-first, layers inside each component:
 
 ```
 <root>/
@@ -93,38 +92,39 @@ No semantic label exists only as a free string.
 | `services/` | the use case, every branch | fakes of the adapters |
 | `entrypoints/` | parsing, status or exit codes, response shape | the service replaced |
 
-Read `references/testing-checklist.md` when you write a test or brief someone to write one: it
-holds the rules every test follows, from where it lives to fakes, assertions and time.
+Read `references/testing-checklist.md` when you write or brief a test: it holds the rules
+every test follows, from where it lives to fakes, assertions and time.
 
 **Observability.** Logging lives in `services/` and `entrypoints/`, structured (JSON with
 context), never `print`. Tracing (OpenTelemetry) is a decorator on service functions and adapter
-classes, not spans written inline. Follow OpenTelemetry practice: a constant message, semantic-convention
-attribute names, `exc_info` for errors, only `opentelemetry-api` in code.
+classes, not spans written inline. Follow OpenTelemetry practice: a constant message, context in semantic-convention attribute names, `exc_info` for errors, only `opentelemetry-api` in code.
 
 **Configuration.** Code reads settings without knowing their source (`PR-CONFIG-DECOUPLED`); the
 resolver pattern is `project-setup`'s. A value that can vary per deployment (timeout, TTL, limit,
 URL) is a field of the central settings model near the package root; a protocol constant (a path
 slug) stays beside its use.
 
-**When not to layer.** Spikes, throwaway prototypes and single-file scripts. Move a spike into the
-layers once it is kept.
+**When not to layer.** Spikes, throwaway prototypes, single-file scripts; move a spike into the layers once kept.
 
 **Book rule sets.** The `clean-architecture`, `refactoring` and `a-philosophy-of-software-design`
-sets inform design reasoning. Where they disagree with this skill on structure or size, this skill
+sets inform design reasoning; where they disagree with this skill on structure or size, this skill
 wins. If they (`agent-rules-books/meaningfy-building` in `dependencies.yaml`) are not installed,
-offer to install them; if declined, say you work without them and only this skill's rules apply.
+offer to install them; if declined, say you work without them, on this skill's rules alone.
 
 ## Before you hand over
 
-Each function or class sits in one named layer (else move it). It imports only inwards
-(`make check-architecture`; else invert through an interface in `adapters/`). What depends on it is
-clear (else make the caller explicit or split). It has the tests its layer needs. It has one reason
-to change (`CC-SRP`; else split it).
+| Question | If not | Action |
+|---|---|---|
+| Does each function or class sit in one named layer? | the architecture is drifting | move it to its layer |
+| Does it import only inwards? | `make check-architecture` fails | invert through an interface in `adapters/` |
+| Is it clear what depends on it? | a hidden coupling | make the caller explicit or split |
+| Does it have the tests its layer needs? | an untested decision | add the test from the layer table |
+| Does it have one reason to change (`CC-SRP`)? | it does two jobs | split it |
 
 ## Boundary & Related Skills
 
-**Owns:** the code-principles catalogue, the single source for code principles, best practices
-and anti-patterns; code structure inside a service: the four layers, the dependency law, component
+**Owns:** the single-source catalogue of code principles, best practices and
+anti-patterns; code structure inside a service: the four layers, the dependency law, component
 organisation, what to test per layer.
 **Delegates:** TDD ritual → `superpowers:test-driven-development`; system design, topology,
 contracts and ADRs → `architecture`; domain model → `conceptual-modelling`; LinkML authoring and
