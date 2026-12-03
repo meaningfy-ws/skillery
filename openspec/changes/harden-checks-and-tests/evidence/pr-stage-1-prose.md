@@ -17,12 +17,26 @@ Stage 1 of `harden-checks-and-tests` put the checks in place (PR #246: `quality/
 ## How it was tested
 
 - `tests/test_quality.py`: red first (3 failed: the live parse cases and the cross-check on empty values), then green (139 passed).
-- Full gates on `a4042b4`: `make validate`, exit 0; pytest 1714 passed, 25 skipped, 7 deselected (183 s). `openspec validate harden-checks-and-tests --strict`: valid.
+- Full gates, final run (T3) on `65899e3` after the fix pass: `make validate`, exit 0; pytest 1714 passed, 25 skipped, 7 deselected (112 s). `openspec validate harden-checks-and-tests --strict`: valid. First run on `a4042b4`: the same counts.
 - Merge: by the developer's grant for this stage, with `--admin` without waiting for CI (design D-63).
 
 ## Results
 
-Filled by the lead after the review set and the checker. `tester: no`: the PLAN has no `## Invariants` row for this stage, and its only code is a test collector that TC-04 and TC-05 exercise (D-63).
+```text
+result: stage=1 role=reviewer lens=L1+L2 findings=5 accepted=3
+result: stage=1 role=reviewer lens=L3+L4+L5 findings=6 accepted=1
+result: stage=1 role=checker verdict=pass findings=2 accepted=2
+```
+
+- Accepted (design D-65), each re-labelled Critical with its reason:
+  - F-1: the `CHK-152` owner (raised by both runs). Lead-fixed.
+  - F-2: the hand-over table the house standard requires. Fixed by a fixer.
+  - F-3: the log-context rule's meaning. Fixed by the same fixer.
+  - The gates on the head, met by T3.
+- The checker's two items were records, now in D-65: the floor count, and the removed *The report* pointer listed under the floor.
+- Under the floor: seven, one line each in D-65.
+
+`tester: no`: the PLAN has no `## Invariants` row for this stage, and its only code is a test collector that TC-04 and TC-05 exercise (D-63).
 
 ## Trace
 

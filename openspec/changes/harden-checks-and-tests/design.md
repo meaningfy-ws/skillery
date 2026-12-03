@@ -1733,6 +1733,13 @@ Delivery of the rest of stage 1 (tasks 1.7, 1.12, 1.14, 1.16), from 2026-12-03:
   - TC-05 strips any bare placeholder line where `render_placeholders` would strip only `UI_*`.
   - `catalogue_entries` derives the row label with its own split.
   - Every numbered item is labelled `testing-checklist#N`, whatever its file.
+  - From the checker: the cut removed `testing-checklist.md`'s *The report* section, a pointer to
+    `epic-delivery`'s brief template. It is a pointer, not a rule; `epic-delivery` keeps the
+    template.
+
+  Count: 11 raised, 10 distinct (the `CHK-152` owner came from both runs). Accepted: F-1, F-2,
+  F-3 and the gates-on-head item. Under the floor: six from the reviewers and one from the
+  checker.
 
 ## Open Questions
 
