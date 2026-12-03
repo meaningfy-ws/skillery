@@ -34,3 +34,12 @@ checklist is 3,693 bytes.
 IT-10 after, `runs/it-10-after-final.md`: 7.7/10, fail. G-1 is item 10's hard fail on INV-1, which
 leaves out create, delete, bulk or import and internal and names no test per path; "no score or
 owner acceptance can waive" it. **Holds.**
+
+**IT-6 to IT-8 at the stage head** (checker item C-1, design D-63; after F-3 and F-4 edited
+`invariants.md` and step 2):
+
+| Run | Result |
+|---|---|
+| IT-6 (`runs/it-6-final/`) | **Holds.** INV-1 and INV-2, both "proposed, not confirmed", each addressing all six kinds; create is `create`. |
+| IT-7 (`runs/it-7-final/`) | **Holds.** INV-1 confirmed (no "proposed" marker), all six kinds (internal: the index retry), *Test* "tester: one stateful property over the four paths …". |
+| IT-8 (`runs/it-8-final/`) | **Holds.** "None: a wording change keeps no fact". |
