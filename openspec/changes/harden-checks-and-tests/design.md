@@ -1706,6 +1706,10 @@ Delivery of the rest of stage 1 (tasks 1.7, 1.12, 1.14, 1.16), from 2026-12-03:
     stage with a risk would run.
   - *Tester.* No: the PLAN has no `## Invariants` row for this stage, and its only code is a test
     collector that TC-04 and TC-05 exercise.
+- <a id="d-64"></a>**D-64 Task 1.16 was mostly met already (record).** `quality/README.md` names
+  every file under `quality/`, and the root `README.md` has a current `quality/` row; neither is
+  edited. #215 was closed on 2026-11-15 with a comment naming the Ruff codes and the Semgrep rule
+  (PR #246), so no second comment is posted. Only the CHANGELOG entry is new.
 
 ## Open Questions
 

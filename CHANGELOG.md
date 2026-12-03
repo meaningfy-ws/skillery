@@ -14,6 +14,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- **Every catalogue entry and testing-checklist item now names its checker** (#215). A "Checked by"
+  value says which tool checks it: Ruff, Semgrep, import-linter, ls-lint, a make target, or
+  review only, with the reason. A test keeps each entry honest. The new anti-pattern
+  `AP-SPARQL-FROM-STRINGS` comes with its Semgrep rule, and `quality/README.md` lists every check.
 - **PLANs now carry an `## Invariants` section** (#143). Each row names a rule that must always
   hold and addresses six write-path kinds: create, update, replace, delete, bulk or import, and
   internal, with a test per path. `epic-planning` asks for invariants in the interview, and
