@@ -34,16 +34,19 @@ SEPARATOR_CELL = re.compile(r"^:?-+:?$")
 # --- inventory coverage -------------------------------------------------------------------------
 
 def rows(text: str) -> list[list[str]]:
-    """The cells of each table row; header rows and separator rows are left out."""
-    table = [
-        [cell.strip() for cell in line.strip().strip("|").split("|")]
-        for line in text.splitlines()
-        if line.lstrip().startswith("|")
+    """The cells of each table row; header rows (the row that opens a table) and separator rows are left out."""
+    lines = text.splitlines()
+    is_row = [line.lstrip().startswith("|") for line in lines]
+    cells_of = [
+        [cell.strip() for cell in line.strip().strip("|").split("|")] if row else []
+        for line, row in zip(lines, is_row)
     ]
-    is_separator = [all(SEPARATOR_CELL.match(c) for c in cells) for cells in table]
+    is_separator = [row and all(SEPARATOR_CELL.match(c) for c in cells)
+                    for row, cells in zip(is_row, cells_of)]
     return [
-        cells for i, cells in enumerate(table)
-        if not is_separator[i] and not (i + 1 < len(table) and is_separator[i + 1])
+        cells_of[i] for i in range(len(lines))
+        if is_row[i] and not is_separator[i]
+        and not (i + 1 < len(lines) and is_separator[i + 1] and (i == 0 or not is_row[i - 1]))
     ]
 
 
