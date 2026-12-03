@@ -62,7 +62,7 @@ checker of `epic-delivery`'s review set.
   (design.md#d-15).
 - [x] 2.11 *(moved from 1.9)* The trace on the stage's tester run (INV-1, condition met): the
   report against Proven, written to `evidence/invariants-trace.md` (design.md#d-50; IT-9).
-- [ ] 2.9 Close, step 6 of the loop, for `shaping.md` (worked example 1 is the catch); the checker
+- [x] 2.9 Close, step 6 of the loop, for `shaping.md` (worked example 1 is the catch); the checker
   with CK-1, CK-2, CK-4, CK-5; the PR body in `evidence/pr-shaping.md` first, one PR into
   `develop` closing #143 (design.md#d-10, design.md#d-11, design.md#d-17).
 

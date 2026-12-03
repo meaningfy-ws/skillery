@@ -17,12 +17,27 @@ A PLAN passed the clarity gate at 9.25 while its invariant ("an entity has one l
   - After: IT-6 proposes rows including create; IT-7 gives a confirmed row covering all six kinds with `tester` first; IT-8 gives "None" with a reason.
   - IT-10: the gate on the same PLAN fails it on item 10 whatever the score.
   - The before-gate already noted create in one of ten gaps (design D-60); #143 stays the recorded failure.
-- Full gates on `8daef21`: `make validate`, exit 0; pytest 1699 passed, 35 skipped, 7 deselected (214 s). `openspec validate activity-test-profiles --strict`: valid.
+- Full gates, final run on `5e2fbc3` (after the fix pass and the checker's two items): `make validate`, exit 0; pytest 1710 passed, 27 skipped, 7 deselected (203 s). `openspec validate activity-test-profiles --strict`: valid. Earlier runs: `8daef21`, 1699 passed, 35 skipped; `0db0ac5` (T3), 1709 passed, 27 skipped. Skips fell because the pinned Hypothesis was installed. Of the 11 new tests, 2 are the INV-1 property file, which CI skips.
+- Baseline at the stage head: IT-6, IT-7, IT-8 and IT-10 after all hold (design D-63).
 - Merge: by the developer's grant for this stage, with `--admin` without waiting for CI (design D-56).
 
 ## Results
 
-Filled by the lead after the review set, the tester and the checker.
+```text
+result: stage=2 role=reviewer lens=L1+L2 findings=8 accepted=4
+result: stage=2 role=reviewer lens=L3+L4+L5 findings=7 accepted=0
+result: stage=2 role=tester tests=2 failed-first=1 findings=1 accepted=1
+result: stage=2 role=checker verdict=fail findings=4 accepted=4
+tester: yes, INV-1
+```
+
+- Accepted and fixed (design D-62):
+  - F-1, tester: `rows()` hid a row before a separator line; fixed by a fixer.
+  - F-2 to F-4, L2, re-labelled Critical because each made a signed-off scenario false: lead-fixed.
+  - F-5: the gates on the head, met by T3.
+- The checker failed the stage on two unmet items. The developer chose to fix both now (D-63): IT-6 to IT-8 re-run at the head, and a CI-visible F-1 test. Its other two items were records, corrected.
+- Under the floor: 11 findings, listed one line each in D-62.
+- The tester's sort deleted nothing: the INV-1 property and the F-1 probe are both kept.
 
 ## Trace
 
