@@ -1710,6 +1710,29 @@ Delivery of the rest of stage 1 (tasks 1.7, 1.12, 1.14, 1.16), from 2026-12-03:
   every file under `quality/`, and the root `README.md` has a current `quality/` row; neither is
   edited. #215 was closed on 2026-11-15 with a comment naming the Ruff codes and the Semgrep rule
   (PR #246), so no second comment is posted. Only the CHANGELOG entry is new.
+- <a id="d-65"></a>**D-65 Findings of the rest of stage 1 (step 4).** L1+L2: 5 findings; L3+L4+L5:
+  6; no Critical raised. Grouped by `file:line`; accepted, each re-labelled Critical:
+  - **F-1** `software.md` `CHK-152` names `cosmic-python` as owner of ls-lint and checkmake;
+    `quality/README.md` names `project-setup` (both lenses). One fact, two owners. Lead-fixed.
+  - **F-2** `cosmic-python/SKILL.md` *Before you hand over* became a paragraph. The house skill
+    standard (`docs/development/creating-skills.md`) requires the Question | If not | Action table,
+    and D-61's cut may not drop a house rule. The table returns, paid by a cut elsewhere in the
+    skill. A fixer.
+  - **F-3** `cosmic-python/SKILL.md`: "context in semantic-convention attribute names" lost
+    "context in", so it no longer says where log context goes. That changes a rule's meaning,
+    which D-61 forbids. Same fixer, in the same budget.
+  - The full gates ran on `a4042b4`, not the head. The T3 run after this fix pass covers it.
+
+  Under the floor:
+  - The PR body said the additions were paid by an equal cut. 1,419 bytes were cut and 1,954
+    came from free room, leaving 25 bytes. Corrected in the PR body. Stage 2's task 2.5 needs its
+    own cut (D-52 already says so).
+  - The shortened `Related` line adds seven reciprocal-Related advisories. Restoring it costs
+    about 100 bytes the skill does not have.
+  - The `CHK-151` row lists rule shapes and names only `rules/`.
+  - TC-05 strips any bare placeholder line where `render_placeholders` would strip only `UI_*`.
+  - `catalogue_entries` derives the row label with its own split.
+  - Every numbered item is labelled `testing-checklist#N`, whatever its file.
 
 ## Open Questions
 
