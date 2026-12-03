@@ -30,7 +30,9 @@ Checks on code, tests, projects and their delivery. Manual acceptance checks, su
 | VER | CHK-29 Spec-projection validation and modernisation verify | `project-setup` | `openspec validate`, `make` | project setup; modernisation | the verifier | exists |
 | VER | CHK-30 Scaffold Definition of Done | `project-setup` | checklist, `make check-all` | after scaffolding | the verifier | exists |
 | VER | CHK-31 Modernisation gap assessment | `project-setup` | `scaffold.sh --dry-run`, rubric | modernising a repository | the verifier | exists |
-| VER | static rules for every catalogue entry (Ruff, Semgrep, "Checked by" column) | `cosmic-python` | none yet | none yet | the verifier | gap → B |
+| VER | CHK-150 Wider Ruff selection | `cosmic-python` | Ruff; "Checked by" column | each push, in the project's CI | the verifier | exists |
+| VER | CHK-151 Meaningfy Semgrep rules | `cosmic-python` | Semgrep; "Checked by" column | each push, in the project's CI | the verifier | exists |
+| VER | CHK-152 ls-lint and checkmake checks | `cosmic-python` | ls-lint, checkmake | each push, in the project's CI | the verifier | exists |
 | VER | the import-contract check on every PR | `project-setup` | none yet | none yet | the verifier | gap → B |
 | ADQ | CHK-2 Testing checklist (rules 1-21) | `cosmic-python` | pytest | writing and reviewing tests; the developer's lanes (`make test-fast`, `make test-changed`) | the checker | exists |
 | ADQ | CHK-4 Coverage gate | `project-setup` | `fail_under = 80` | CI | the checker | exists |
