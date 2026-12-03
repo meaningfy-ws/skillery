@@ -42,18 +42,18 @@ checker of `epic-delivery`'s review set.
 - [ ] 2.4 Baseline, before any skill edit: write the samples of design.md#d-15 (EPIC 1, EPIC 2,
   `qa-1.md`, `qa-2.md`, the complete PLAN 1) to `evidence/baseline/`; run IT-5 and the before
   half of IT-10; results in `evidence/baseline-shaping.md` (design.md#d-15).
-- [ ] 2.5 Write `skills/epic-planning/references/invariants.md`: the six kinds, the test rule and
+- [x] 2.5 Write `skills/epic-planning/references/invariants.md`: the six kinds, the test rule and
   the #143 case replayed as worked example 1; no account of what an invariant is (design.md#d-4,
   design.md#d-51).
-- [ ] 2.6 `epic-planning` SKILL.md: the sentence in step 2 and the sentence in step 6 with the
+- [x] 2.6 `epic-planning` SKILL.md: the sentence in step 2 and the sentence in step 6 with the
   pointer to 2.5 and to the gate item, saying no accepted gap waives it; body measured before and
   after in `evidence/catch-shaping.md`; the `plan-invariants` entry in `tests/ownership.yaml`
   (design.md#d-4, design.md#d-52, design.md#d-15; spec *The shaping interview asks for
   invariants*, *The PLAN records invariants*; CK-2).
-- [ ] 2.7 The template: heading and comment, the `schema.yaml` bullet, then `make bundles`;
+- [x] 2.7 The template: heading and comment, the `schema.yaml` bullet, then `make bundles`;
   `tests/test_bundle_gen.py` green (design.md#d-1, design.md#d-2, design.md#d-51; spec *The EPIC
   and PLAN templates speak plain language*; CK-1).
-- [ ] 2.10 *(new; after 2.7, before 2.8)* `clarity-gate`: checklist item 10 as D-52, the clause in
+- [x] 2.10 *(new; after 2.7, before 2.8)* `clarity-gate`: checklist item 10 as D-52, the clause in
   *Reading the score*, and "(not checklist item 10's invariants clause)" in SKILL.md's exception
   sentence; the checklist stays 13 items under 4,096 bytes, the skill under 24,576
   (design.md#d-52; spec *The gate checks every write path*; CK-4).

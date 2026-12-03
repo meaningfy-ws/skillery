@@ -50,6 +50,7 @@ a file (form: `epic-delivery`).
    next round, never in a turn of its own. Make no silent assumptions. **Include a test-scenario interview**: help the human enumerate
    what the EPIC must *prove* — key assertions, scenarios, edge cases (manual acceptance checks are `@manual` features, see `bdd-gherkin`) — so the design phase can author
    `.feature` coverage (handed to `bdd-gherkin`, scored by `clarity-gate`). Step definitions stay in implement.
+   **Ask which facts must stay true** (invariants), each with an example of it holding and one of it breaking; "none" is accepted with a reason; the answers go in `inputs/qa.md`.
    **Include a risk question**: what could go wrong for this EPIC — in the world around it, not in
    its text — how likely, how bad, and what we do about it (mitigate, accept, or cut scope). Each
    risk gets a `RISK-` id; scope traps go to Rabbit-holes, the rest to the PLAN's Risks.
@@ -76,6 +77,10 @@ a file (form: `epic-delivery`).
    The PLAN's depth follows the appetite: a TINY or SMALL PLAN keeps the sections
    the gate scores and stays short in each. For every test the PLAN moves or rewrites, it lists the
    lane that still runs it in CI and what it still proves.
+   The design half also holds an `## Invariants` section: each row addresses all six write-path kinds
+   and names a test per path, and the gate checks it; no accepted gap waives that item. Read
+   `references/invariants.md` when you write the section: it adds the six kinds, the test rule, the
+   empty and unconfirmed cases and a worked example.
 7. **Attack the PLAN.** Before the gate, try to break it: at LARGE and above one subagent
    attacks (`guardrails`, *Subagent dispatch*), at TINY to MEDIUM you attack it inline. Find the input, state or order of events under which it fails,
    and the assumption which, if false, sinks it. Each counterexample becomes an error-matrix row,

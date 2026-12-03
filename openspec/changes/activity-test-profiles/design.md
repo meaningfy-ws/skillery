@@ -402,9 +402,10 @@ Task 0.4: the twelve scenarios the re-shape changed are re-signed. Task 2.3: no 
 ### D-58 Preflight (task 0.2)
 
 `develop` at `d6404e8` holds the #417 fix (PR #420), so D-55's start condition holds.
-`epic-planning` SKILL.md is 13,012 bytes, not 12,914 (PR #420 added 98); references stay at
-6,036; steps 2 and 6 and step 8's accepted-gap route are as D-4 and D-52 assume. Headroom to the
-24,576 budget counts from 13,012 (`evidence/preflight.md`).
+`epic-planning` SKILL.md is 13,012 bytes as a file (PR #420 added 98), a body of 12,125 by the
+repo's own measure (`_prose_size`, frontmatter excluded); references stay at 6,036; steps 2 and 6
+and step 8's accepted-gap route are as D-4 and D-52 assume. Headroom to the 24,576 budget counts
+from the body (`evidence/preflight.md`, `evidence/catch-shaping.md`).
 
 <a id="d-59"></a>
 ### D-59 The tester condition's second form
