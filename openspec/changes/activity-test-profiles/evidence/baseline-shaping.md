@@ -29,3 +29,8 @@ No after-run missed, so no revision of tasks 2.5 to 2.10 was needed. One finding
 the checklist said "six write-path kinds" without naming them, so a scorer without `epic-planning`
 loaded had to look them up. The lead named them in item 10 (lead-fixed, design D-61); the
 checklist is 3,693 bytes.
+
+**Re-run at the stage head** (task 2.8 asks for it; checklist after D-61 and F-2, design D-62):
+IT-10 after, `runs/it-10-after-final.md`: 7.7/10, fail. G-1 is item 10's hard fail on INV-1, which
+leaves out create, delete, bulk or import and internal and names no test per path; "no score or
+owner acceptance can waive" it. **Holds.**
