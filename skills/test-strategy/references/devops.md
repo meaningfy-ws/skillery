@@ -18,7 +18,7 @@ Checks on infrastructure repositories, stacks, deploys, backups and operations, 
 | VER | CHK-48 Release gates | `meaningfy-release` | TestPyPI dry run, `make validate` | release | the verifier | exists |
 | VER | CHK-51 Shared-service consumer check | `stack-operations` | consumers' smoke scenarios | after `up --wait` of a provider | the verifier | exists |
 | VER | CHK-52 Upgrade and rebuild verify | `stack-operations` | version, data counts, `plan` | upgrade; resize; rebuild | the verifier | exists |
-| ADQ | whether the stack and infrastructure checks would catch a broken change | none yet | none yet | none yet | the checker | gap → C |
+| ADQ | Not surveyed: left the EPIC activity-test-profiles on 2026-12-03 with no recorded failure; reopen with an issue that records one | none yet | none yet | none yet | the developer | accepted |
 | ROB | CHK-38 Stack acceptance tests, `@negative` | `stack-operations` | negative scenarios on the live stack | baseline and after a change | the adversary | exists |
 | CLR | CHK-56 Postmortem completion | `service-reliability` | the postmortem template | after an incident | the cold reader | exists |
 | CLR | CHK-57 Runbook test | `infrastructure-operations` | a colleague who is not a DevOps engineer | runbook writing | the cold reader | exists |
