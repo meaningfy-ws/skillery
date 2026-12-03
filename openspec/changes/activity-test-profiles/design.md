@@ -383,3 +383,17 @@ None.
 ## Delivery decisions
 
 The lead adds entries here during delivery, from D-56.
+
+<a id="d-56"></a>
+### D-56 Authority for stage 2 (owner, 2026-12-03)
+
+The developer granted commit, push and PR without asking, and merge with `gh pr merge --admin`
+without waiting for CI. This overrides `epic-delivery`'s "merge only on green CI" (open issue #415)
+by the developer's own instruction; the lead's local `make validate` on the head commit is the
+merge gate. The grant ends with stage 2.
+
+<a id="d-57"></a>
+### D-57 Stage 2 owner round and sign-off (owner, 2026-12-03)
+
+Task 0.4: the twelve scenarios the re-shape changed are re-signed. Task 2.3: no failure beyond
+`F-shaping-1` (#143); the decision `fill` for `shaping.md` `ROB` is confirmed.
