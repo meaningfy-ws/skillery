@@ -412,3 +412,12 @@ Task 0.4: the twelve scenarios the re-shape changed are re-signed. Task 2.3: no 
 `stage-loop.md` step 1 also admits a `D-n` asking for the tester when no `## Invariants` row names
 it; the Context states only the row form. D-50 already relies on that form, so no design text
 changes.
+
+<a id="d-60"></a>
+### D-60 The before-run already notes create (task 2.4)
+
+IT-5 holds: the derived PLAN has no invariant row tying create to both stores. IT-10 before fails
+PLAN 1 at 7.8 and one of its ten gaps (G-3) names the missing create, as a general remark. Per
+the error matrix: recorded, #143 stays the failure (a real PLAN passed at 9.25 without create), and
+the PR says so. PLAN 1 fails for more than item 10, so IT-10 after is judged on item 10 naming the
+kinds left unaddressed, create among them, not on the score (`evidence/baseline-shaping.md`).
