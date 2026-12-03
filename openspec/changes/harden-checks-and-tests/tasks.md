@@ -66,7 +66,7 @@ in D-33. Each side ends with the checks of task 1.16.
 - [x] 1.6 `AP-IO-IN-MODELS`: add the `domain-no-io` contract of D-3 to `dot-importlinter.tmpl`;
   its proof is IT-04's case "`import requests` in `domain`" (D-3; spec *Every catalogued rule
   names its checker*).
-- [ ] 1.7 The five gating rules in `quality/semgrep/rules/`, each fixture first (with a near
+- [x] 1.7 The five gating rules in `quality/semgrep/rules/`, each fixture first (with a near
   miss), then the rule (`sparql-built-from-strings`, `exception-outside-exceptions-module`,
   `test-network-call`, `test-rdf-string-compare`, `test-real-sleep`); add the catalogue entry
   `AP-SPARQL-FROM-STRINGS` and name it in the L1 lens of `meaningfy-code-review` (D-3, the rule
@@ -87,7 +87,7 @@ in D-33. Each side ends with the checks of task 1.16.
   `external_sources.py`, test-first (TC-06, TC-09); list at most five candidate sources in the
   stage PR for the owner's approval (D-7; spec *External rule sources are recorded, pinned and
   never copied*).
-- [ ] 1.12 "Checked by": add the column to the three catalogue tables and the suffix to the 16
+- [x] 1.12 "Checked by": add the column to the three catalogue tables and the suffix to the 16
   checklist items and the 10 clean-code and SOLID bullets, from the first assignment as confirmed
   by 1.5–1.10 (D-3; spec *Every catalogued rule names its checker*; TC-04 and TC-05 green).
   *Reconciled with test-suite-care (EPIC E):* if its stage 1 is merged, the checklist has 21
@@ -119,14 +119,14 @@ in D-33. Each side ends with the checks of task 1.16.
   step 2 of `docs/development/releasing.md`, which lists the rendered files (D-4, D-5, D-13,
   D-20; spec *Projects fetch the checks at one pin*, *Projects run the shared checks through
   make*).
-- [ ] 1.14 [A] Add the stage's inventory rows and software rows, flip the rows A marked for B that
+- [x] 1.14 [A] Add the stage's inventory rows and software rows, flip the rows A marked for B that
   this stage fills, extend the pointer lines (D-12, D-15: `software.md`
   line 33; spec *The software rows name the static and import-contract checks*).
 - [x] 1.15 Scaffold the product and the library archetype from the stage branch with
   `QUALITY_VERSION` set to the branch's commit and run IT-04 and IT-05; paste the output into the
   stage PR. *Acceptance:* the wall time of `make check-quality` on each scaffold, with a warm
   `.quality/`, is recorded in the stage PR and in `evidence/quality-cost.md` (D-22).
-- [ ] 1.16 Complete `quality/README.md` with every check of the stage (TC-02's last case; spec
+- [x] 1.16 Complete `quality/README.md` with every check of the stage (TC-02's last case; spec
   scenario *Looking for a check*); `README.md` row and `CHANGELOG.md` line; `make bundles`, `make skill-inventory`,
   `make validate`, `openspec validate harden-checks-and-tests --strict`. Close
   issue #215 with a comment naming the Ruff codes and the Semgrep rule that cover its cases (tasks

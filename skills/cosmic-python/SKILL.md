@@ -14,7 +14,7 @@ metadata:
 
 # Cosmic Python: code structure inside a service
 
-This skill places code in the right layer of one Python service or package, keeps the imports
+This skill places code in the right layer of one Python service or package, keeps imports
 pointing inwards and tests each layer for what it owns. It is not system design: service
 boundaries, deployment and C4 belong to `architecture`.
 
@@ -34,19 +34,19 @@ Spec line: "a customer's tier follows from their yearly spend; the CLI shows it"
 
 ## Workflow
 
-Implement from a spec (with Stream Coding, this is its build phase; its method is not restated here):
+Implement from a spec (Stream Coding's build phase):
 
 1. Survey the target package before writing (`PR-SURVEY-FIRST`): reuse, extend or refactor to fit.
 2. Name the layer of each piece of the spec (the layer contract below).
 3. Write `models/` first, with their tests; then `adapters/` (interface, implementation, fake);
-   then `services/`; then `entrypoints/`. The red-green-refactor ritual is `superpowers:test-driven-development`'s.
+   then `services/`; then `entrypoints/`. The TDD ritual is `superpowers:test-driven-development`'s.
 4. Run `make check-architecture` and the tests with coverage per layer (`BP-COVERAGE-PER-LAYER`).
 
 ## Rules
 
 Read `references/principles-and-anti-patterns.md` before you write or review code: it holds every
-principle, best practice and anti-pattern by id, with the clean-code and SOLID table (`CC-`) that
-other skills cite as `cosmic-python:<id>`. A recurring review finding becomes a new entry there.
+principle, best practice, anti-pattern and clean-code or SOLID rule (`CC-`) by id, cited as
+`cosmic-python:<id>`. A recurring review finding becomes a new entry there.
 
 **The layer contract.** Four layers, imports only inwards:
 
@@ -62,15 +62,13 @@ entrypoints → services → models
 - `services/`: one function or class per use case; orchestrates models and adapters, owns
   transactions and the error policy. Receives adapters by injection (`BP-INJECT-ADAPTERS`).
 - `entrypoints/`: CLI, API, schedulers, workers. Parse, call a service, format the answer. An
-  entrypoint is the composition root: it may construct adapters and pass them to the service, but
-  never calls an adapter itself.
-- Input is validated once, at the boundary (`BP-VALIDATE-AT-BOUNDARY`).
+  entrypoint is the composition root: it may construct adapters and pass them in, but never calls one.
 - Technology-bound DTOs (wire records, template parameters, log context) are not models: they are
-  written or generated, from their own technical schema, into the layer that owns the technology,
-  and `models/` never imports them.
+  written or generated from their own technical schema into the layer that owns the technology;
+  `models/` never imports them.
 
-**Component organisation** (`PR-COMPONENT-FIRST`). A small service stays one level: the four
-layers. A larger project is component-first, layers inside each component:
+**Component organisation** (`PR-COMPONENT-FIRST`). A small service stays one level; a larger
+one is component-first, layers inside each component:
 
 ```
 <root>/
@@ -79,8 +77,7 @@ layers. A larger project is component-first, layers inside each component:
     models/  adapters/  services/  entrypoints/
 ```
 
-Never a top-level `services/<component>/` (`AP-PARALLEL-LAYOUTS`). The import-linter contracts that
-enforce this, and their grooming, are `project-setup`'s.
+Never a top-level `services/<component>/` (`AP-PARALLEL-LAYOUTS`).
 
 **Folder vocabulary.** `models/`, `adapters/`, `services/`, `entrypoints/`, inside top-level
 packages, never under `src/`. The book's `/domain` is `models/` and `/service_layer` is `services/`.
@@ -95,27 +92,24 @@ No semantic label exists only as a free string.
 | `services/` | the use case, every branch | fakes of the adapters |
 | `entrypoints/` | parsing, status or exit codes, response shape | the service replaced |
 
-Read `references/testing-checklist.md` when you write a test or brief someone to write one: it
-holds the rules every test follows, from where it lives to fakes, assertions and time.
+Read `references/testing-checklist.md` when you write or brief a test: it holds the rules
+every test follows, from where it lives to fakes, assertions and time.
 
 **Observability.** Logging lives in `services/` and `entrypoints/`, structured (JSON with
 context), never `print`. Tracing (OpenTelemetry) is a decorator on service functions and adapter
-classes, not spans written inline. Follow OpenTelemetry practice: a constant message, context in
-semantic-convention attribute names, `exc_info` for errors, and only `opentelemetry-api` in code.
+classes, not spans written inline. Follow OpenTelemetry practice: a constant message, context in semantic-convention attribute names, `exc_info` for errors, only `opentelemetry-api` in code.
 
 **Configuration.** Code reads settings without knowing their source (`PR-CONFIG-DECOUPLED`); the
 resolver pattern is `project-setup`'s. A value that can vary per deployment (timeout, TTL, limit,
 URL) is a field of the central settings model near the package root; a protocol constant (a path
 slug) stays beside its use.
 
-**When not to layer.** Spikes, throwaway prototypes and single-file scripts. Move a spike into the
-layers once it is kept.
+**When not to layer.** Spikes, throwaway prototypes, single-file scripts; move a spike into the layers once kept.
 
 **Book rule sets.** The `clean-architecture`, `refactoring` and `a-philosophy-of-software-design`
-sets inform design reasoning. Where they disagree with this skill on structure or size, this skill
-wins. If the book rule sets (`agent-rules-books/meaningfy-building` in `dependencies.yaml`) are not
-installed, offer to install them; if the person declines, say that you work without them and that
-only this skill's rules apply.
+sets inform design reasoning; where they disagree with this skill on structure or size, this skill
+wins. If they (`agent-rules-books/meaningfy-building` in `dependencies.yaml`) are not installed,
+offer to install them; if declined, say you work without them, on this skill's rules alone.
 
 ## Before you hand over
 
@@ -129,15 +123,14 @@ only this skill's rules apply.
 
 ## Boundary & Related Skills
 
-**Owns:** the code-principles catalogue, the single source for code principles, best practices
-and anti-patterns; code structure inside a service: the four layers, the dependency law, component
+**Owns:** the single-source catalogue of code principles, best practices and
+anti-patterns; code structure inside a service: the four layers, the dependency law, component
 organisation, what to test per layer.
 **Delegates:** TDD ritual → `superpowers:test-driven-development`; system design, topology,
 contracts and ADRs → `architecture`; domain model → `conceptual-modelling`; LinkML authoring and
 `make generate-models` → `linkml-engineering`; tooling, CI and import-linter contracts →
 `project-setup`; Gherkin → `bdd-gherkin`; UI tests → `ui-testing`; commit and PR mechanics →
 `meaningfy-git-workflow`; sensitive-data interaction safety → `guardrails`.
-**Related:** `architecture`, `meaningfy-code-review`, `bdd-gherkin`, `ui-testing`, `guardrails`,
-`conceptual-modelling`, `linkml-engineering`, `ci-cd-delivery`, `meaningfy-git-workflow`, `epic-delivery`.
+**Related:** `meaningfy-code-review`, `ci-cd-delivery`, `epic-delivery`, and every skill named above.
 
 Answers `VER, ADQ, ROB` in `test-strategy`'s matrix (`references/software.md`).

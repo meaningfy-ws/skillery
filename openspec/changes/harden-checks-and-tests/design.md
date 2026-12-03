@@ -1693,6 +1693,54 @@ Answered by the owner on 2026-12-03, in one round (recorded in
   on `activity-test-profiles` only as far as this order says, not on its other stages. Stage 2
   still needs task 1.12 merged (D-52), which the order already gives.
 
+Delivery of the rest of stage 1 (tasks 1.7, 1.12, 1.14, 1.16), from 2026-12-03:
+
+- <a id="d-63"></a>**D-63 Authority and review set for the rest of stage 1 (owner, 2026-12-03).**
+  - *Authority.* The developer granted commit, push and PR, the closing comment on #215, and
+    merge with `gh pr merge --admin` without waiting for CI. That overrides `epic-delivery`'s
+    "merge only on green CI" (open issue #415). The lead's local `make validate` on the head
+    commit is the merge gate. The grant ends with this stage's PR.
+  - *Review set.* RISK-12 (`cosmic-python` has no room) names this stage's files, which would
+    call for five single lenses at VERY LARGE. The developer chose the two grouped runs instead
+    (L1+L2, L3+L4+L5), with the budget and the equal cut as a named focus in both, as a MEDIUM
+    stage with a risk would run.
+  - *Tester.* No: the PLAN has no `## Invariants` row for this stage, and its only code is a test
+    collector that TC-04 and TC-05 exercise.
+- <a id="d-64"></a>**D-64 Task 1.16 was mostly met already (record).** `quality/README.md` names
+  every file under `quality/`, and the root `README.md` has a current `quality/` row; neither is
+  edited. #215 was closed on 2026-11-15 with a comment naming the Ruff codes and the Semgrep rule
+  (PR #246), so no second comment is posted. Only the CHANGELOG entry is new.
+- <a id="d-65"></a>**D-65 Findings of the rest of stage 1 (step 4).** L1+L2: 5 findings; L3+L4+L5:
+  6; no Critical raised. Grouped by `file:line`; accepted, each re-labelled Critical:
+  - **F-1** `software.md` `CHK-152` names `cosmic-python` as owner of ls-lint and checkmake;
+    `quality/README.md` names `project-setup` (both lenses). One fact, two owners. Lead-fixed.
+  - **F-2** `cosmic-python/SKILL.md` *Before you hand over* became a paragraph. The house skill
+    standard (`docs/development/creating-skills.md`) requires the Question | If not | Action table,
+    and D-61's cut may not drop a house rule. The table returns, paid by a cut elsewhere in the
+    skill. A fixer.
+  - **F-3** `cosmic-python/SKILL.md`: "context in semantic-convention attribute names" lost
+    "context in", so it no longer says where log context goes. That changes a rule's meaning,
+    which D-61 forbids. Same fixer, in the same budget.
+  - The full gates ran on `a4042b4`, not the head. The T3 run after this fix pass covers it.
+
+  Under the floor:
+  - The PR body said the additions were paid by an equal cut. 1,419 bytes were cut and 1,954
+    came from free room, leaving 25 bytes. Corrected in the PR body. Stage 2's task 2.5 needs its
+    own cut (D-52 already says so).
+  - The shortened `Related` line adds seven reciprocal-Related advisories. Restoring it costs
+    about 100 bytes the skill does not have.
+  - The `CHK-151` row lists rule shapes and names only `rules/`.
+  - TC-05 strips any bare placeholder line where `render_placeholders` would strip only `UI_*`.
+  - `catalogue_entries` derives the row label with its own split.
+  - Every numbered item is labelled `testing-checklist#N`, whatever its file.
+  - From the checker: the cut removed `testing-checklist.md`'s *The report* section, a pointer to
+    `epic-delivery`'s brief template. It is a pointer, not a rule; `epic-delivery` keeps the
+    template.
+
+  Count: 11 raised, 10 distinct (the `CHK-152` owner came from both runs). Accepted: F-1, F-2,
+  F-3 and the gates-on-head item. Under the floor: six from the reviewers and one from the
+  checker.
+
 ## Open Questions
 
 None blocking. Answered by the developer on 2026-11-14 (`inputs/qa.md`, round 8):

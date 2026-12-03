@@ -380,15 +380,47 @@ def test_catalogue_values_are_read_from_table_rows_and_suffixes():
         ("- A bullet", "ls-lint")]
 
 
-@pytest.mark.skip(reason="switched on by task 1.12")
-def test_the_live_catalogue_values_all_parse():
-    sources = [COSMIC / "references/principles-and-anti-patterns.md",
-               COSMIC / "references/testing-checklist.md", COSMIC / "SKILL.md"]
-    values = [v for s in sources for v in catalogue_values(s.read_text(encoding="utf-8"))]
-    assert values
-    for label, value in values:
-        parse_checked_by(value)  # raises, and pytest names the entry through `label` below
-        assert label
+CATALOGUE_SOURCES = [COSMIC / "references/principles-and-anti-patterns.md",
+                     COSMIC / "references/testing-checklist.md"]  # D-42: SKILL.md holds no entry
+NUMBERED_ITEM = re.compile(r"(\d+)\. ")
+
+
+def catalogue_entries(text):
+    """(label, value) of every catalogue table row and every numbered item; '' when it has no value (D-52)."""
+    values, entries, item = dict(catalogue_values(text)), [], None
+    for line in [*text.splitlines(), ""]:
+        if item and line.startswith(" "):
+            item[1].append(line.strip())
+            continue
+        if item:
+            found = catalogue_values(" ".join(item[1]))
+            entries.append((f"testing-checklist#{item[0]}", found[0][1] if found else ""))
+            item = None
+        number = NUMBERED_ITEM.match(line)
+        if number:
+            item = (number.group(1), [line])
+        elif line.startswith("| `"):
+            label = line.strip("| ").split("|")[0].strip().strip("`")
+            entries.append((label, values.get(label, "")))
+    return entries
+
+
+def test_the_collector_finds_a_row_and_an_item_with_no_value():
+    text = ("| id | Rule | Checked by |\n|---|---|---|\n| `AP-X` | a | Ruff `E501` |\n| `AP-Y` | b | |\n\n"
+            "1. First item\n   goes on. *Checked by:* ls-lint\n2. Second item.\n")
+    assert catalogue_entries(text) == [
+        ("AP-X", "Ruff `E501`"), ("AP-Y", ""), ("testing-checklist#1", "ls-lint"), ("testing-checklist#2", "")]
+
+
+@pytest.mark.parametrize("source", CATALOGUE_SOURCES, ids=lambda s: s.name)
+def test_the_live_catalogue_values_all_parse(source):
+    entries = catalogue_entries(source.read_text(encoding="utf-8"))
+    assert entries, source
+    for label, value in entries:
+        try:
+            parse_checked_by(value)
+        except ValueError as error:
+            pytest.fail(f"{source.name}: {label}: {error}")
 
 
 # --- TC-05 the cross-checks --------------------------------------------------------------------
@@ -463,12 +495,10 @@ def test_makefile_targets_and_phony_are_read():
     assert {"a", "b", "e"} <= makefile_targets(text)
 
 
-@pytest.mark.skip(reason="switched on by task 1.12")
 def test_the_live_catalogue_names_only_real_checkers():
-    sources = [COSMIC / "references/principles-and-anti-patterns.md",
-               COSMIC / "references/testing-checklist.md", COSMIC / "SKILL.md"]
-    values = dict(v for s in sources for v in catalogue_values(s.read_text(encoding="utf-8")))
-    select = ruff_select(RUFF_TMPL.read_text(encoding="utf-8"))
+    values = dict(v for s in CATALOGUE_SOURCES for v in catalogue_entries(s.read_text(encoding="utf-8")))
+    template = re.sub(r"^<<\w+>>$", "", RUFF_TMPL.read_text(encoding="utf-8"), flags=re.M)  # a bare placeholder line
+    select = ruff_select(template)
     assert cross_check_problems(values, SEMGREP, select, makefile_targets(MAKEFILE_TMPL.read_text())) == []
 
 
