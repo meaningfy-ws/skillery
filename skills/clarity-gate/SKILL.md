@@ -36,7 +36,7 @@ A PLAN's `design.md` says "retry the upload a few times, then fail gracefully"; 
 
 The spec must score **≥ 9/10** to proceed. Below 9: list the specific gaps, revise, re-score. The
 one exception: a gap the developer explicitly accepts, recorded as a decision (`epic-planning` says
-when that is offered).
+when that is offered; not checklist item 10's invariants clause).
 
 ## Rules
 
