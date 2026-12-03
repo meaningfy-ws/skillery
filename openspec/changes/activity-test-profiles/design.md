@@ -397,3 +397,18 @@ merge gate. The grant ends with stage 2.
 
 Task 0.4: the twelve scenarios the re-shape changed are re-signed. Task 2.3: no failure beyond
 `F-shaping-1` (#143); the decision `fill` for `shaping.md` `ROB` is confirmed.
+
+<a id="d-58"></a>
+### D-58 Preflight (task 0.2)
+
+`develop` at `d6404e8` holds the #417 fix (PR #420), so D-55's start condition holds.
+`epic-planning` SKILL.md is 13,012 bytes, not 12,914 (PR #420 added 98); references stay at
+6,036; steps 2 and 6 and step 8's accepted-gap route are as D-4 and D-52 assume. Headroom to the
+24,576 budget counts from 13,012 (`evidence/preflight.md`).
+
+<a id="d-59"></a>
+### D-59 The tester condition's second form
+
+`stage-loop.md` step 1 also admits a `D-n` asking for the tester when no `## Invariants` row names
+it; the Context states only the row form. D-50 already relies on that form, so no design text
+changes.

@@ -14,15 +14,15 @@ checker of `epic-delivery`'s review set.
 - [x] 0.1 The developer signs off the spec scenarios and the start condition, recorded in
   `evidence/acceptance.md` (2026-11-14). *Re-shape:* stands for the scenarios that did not change;
   the changed ones are task 0.4.
-- [ ] 0.2 Preflight: the #417 fix is merged (it edits `epic-planning` steps 7 and 8; stage 2 writes
+- [x] 0.2 Preflight: the #417 fix is merged (it edits `epic-planning` steps 7 and 8; stage 2 writes
   on top of it) and the branch is on current `develop`; read `epic-planning`, `clarity-gate`
   (SKILL.md and checklist), the design template, `technical-writing` and the tester's brief and
   condition in `epic-delivery` against design.md#context; record each difference in
   `evidence/preflight.md` as a `D-n`, and the last `CHK-` id (design.md#d-55, design.md#d-29).
-- [ ] 0.3 `CLOSED_FAMILIES` (empty), `closed_family_errors` and its test in
+- [x] 0.3 `CLOSED_FAMILIES` (empty), `closed_family_errors` and its test in
   `tests/test_test_strategy.py`, test-first, cases TC-1 to TC-8 (design.md#d-11; spec *A closed
   family stays closed*).
-- [ ] 0.4 The developer re-signs the scenarios the re-shape changed (marked in each delta's
+- [x] 0.4 The developer re-signs the scenarios the re-shape changed (marked in each delta's
   header). Record in `evidence/acceptance.md`: the re-sign-off; D-24 confirmed and D-30 rejected
   (owner, 2026-12-03); that design.md#d-55 supersedes the start condition signed on 2026-11-14;
   that its `operations-practice` and checkmake entries are superseded by design.md#d-48
@@ -33,11 +33,11 @@ checker of `epic-delivery`'s review set.
 
 ## 2. Stage 2: shaping (first)
 
-- [ ] 2.1 Preflight, step 1 of the loop, for `shaping.md` and the `epic-shape` delta against the
+- [x] 2.1 Preflight, step 1 of the loop, for `shaping.md` and the `epic-shape` delta against the
   live spec (design.md#algorithm--approach).
-- [ ] 2.2 Copy the gap row into `evidence/survey-shaping.md`; record #143 as `F-shaping-1`; run the
+- [x] 2.2 Copy the gap row into `evidence/survey-shaping.md`; record #143 as `F-shaping-1`; run the
   survey searches for `epic-planning` and `clarity-gate` (design.md#d-5).
-- [ ] 2.3 Owner round, kinds 1 and 3; kind 1 asks only for failures beyond `F-shaping-1`
+- [x] 2.3 Owner round, kinds 1 and 3; kind 1 asks only for failures beyond `F-shaping-1`
   (design.md#d-6).
 - [ ] 2.4 Baseline, before any skill edit: write the samples of design.md#d-15 (EPIC 1, EPIC 2,
   `qa-1.md`, `qa-2.md`, the complete PLAN 1) to `evidence/baseline/`; run IT-5 and the before
