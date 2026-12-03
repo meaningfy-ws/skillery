@@ -12,6 +12,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Fixed
+
+- **`epic-planning` says who attacks and who gates the PLAN** (#417). Steps 7 and 8 cited a rule,
+  P-0006, that no installed skill defines. They now state it: at LARGE and above one subagent
+  attacks the PLAN and runs gate run 1; at TINY to MEDIUM you do both inline; gate run 2 is
+  always inline. A new test keeps skills and agents from citing a repository rule id.
+
 ## [3.25.0] - 2026-11-29
 
 ### Removed

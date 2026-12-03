@@ -76,11 +76,12 @@ a file (form: `epic-delivery`).
    The PLAN's depth follows the appetite: a TINY or SMALL PLAN keeps the sections
    the gate scores and stays short in each. For every test the PLAN moves or rewrites, it lists the
    lane that still runs it in CI and what it still proves.
-7. **Attack the PLAN.** Before the gate, try to break it, with the subagent use P-0006 sets for
-   the appetite (`guardrails`, *Subagent dispatch*): the input, state or order of events under which it fails,
+7. **Attack the PLAN.** Before the gate, try to break it: at LARGE and above one subagent
+   attacks (`guardrails`, *Subagent dispatch*), at TINY to MEDIUM you attack it inline. Find the input, state or order of events under which it fails,
    and the assumption which, if false, sinks it. Each counterexample becomes an error-matrix row,
    a `RISK-` entry or a PLAN fix. The gate checks the PLAN is clear; this checks it holds.
-8. **Gate the PLAN** (full `clarity-gate`, ≥9/10; who runs it follows P-0006). Score the
+8. **Gate the PLAN** (full `clarity-gate`, ≥9/10; run 1 by one subagent at LARGE and above,
+   inline at TINY to MEDIUM; run 2 always inline). Score the
    `design.md`+`tasks.md` pair. Block progression to BDD/implementation until it passes. Below 9: list the specific gaps and **revise
    the PLAN** — never patch code to dodge a gap (Rule of Divergence). At every appetite and on any
    re-gate, the gate runs at most twice, the second run reading only the gaps the first listed.
