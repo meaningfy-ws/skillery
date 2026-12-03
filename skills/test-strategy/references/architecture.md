@@ -14,7 +14,7 @@ Checks on C4 views, ADRs, diagrams and their traceability to requirements, with 
 | VER | CHK-85 Diagram anti-pattern review | `architecture` | the seven smells | diagram review | the verifier | exists |
 | ADQ | CHK-11 Gherkin quality checks and use-case traceability | `bdd-gherkin` | UC id on each scenario | design | the checker | exists |
 | ADQ | CHK-83 Requirements-extraction checklist | `architecture` | the twelve-box checklist | architecture design, drivers phase | the checker | exists |
-| ROB | how the architecture holds under failure, load and attack | none yet | none yet | none yet | the adversary | gap → C |
+| ROB | Not surveyed: left the EPIC activity-test-profiles on 2026-12-03 with no recorded failure; reopen with an issue that records one | none yet | none yet | none yet | the developer | accepted |
 | CLR | CHK-80 Diagram checklists and diagram review | `architecture` | per-notation checklists | diagram authoring and review | the cold reader | exists |
 | CLR | CHK-83 Requirements-extraction checklist | `architecture` | the twelve-box checklist | architecture design, drivers phase | the cold reader | exists |
 | CLR | CHK-84 ADR best-practice review | `architecture` | the ADR rules | ADR authoring | the cold reader | exists |

@@ -383,3 +383,106 @@ None.
 ## Delivery decisions
 
 The lead adds entries here during delivery, from D-56.
+
+<a id="d-56"></a>
+### D-56 Authority for stage 2 (owner, 2026-12-03)
+
+The developer granted commit, push and PR without asking, and merge with `gh pr merge --admin`
+without waiting for CI. This overrides `epic-delivery`'s "merge only on green CI" (open issue #415)
+by the developer's own instruction; the lead's local `make validate` on the head commit is the
+merge gate. The grant ends with stage 2.
+
+<a id="d-57"></a>
+### D-57 Stage 2 owner round and sign-off (owner, 2026-12-03)
+
+Task 0.4: the twelve scenarios the re-shape changed are re-signed. Task 2.3: no failure beyond
+`F-shaping-1` (#143); the decision `fill` for `shaping.md` `ROB` is confirmed.
+
+<a id="d-58"></a>
+### D-58 Preflight (task 0.2)
+
+`develop` at `d6404e8` holds the #417 fix (PR #420), so D-55's start condition holds.
+`epic-planning` SKILL.md is 13,012 bytes as a file (PR #420 added 98), a body of 12,125 by the
+repo's own measure (`_prose_size`, frontmatter excluded); references stay at 6,036; steps 2 and 6
+and step 8's accepted-gap route are as D-4 and D-52 assume. Headroom to the 24,576 budget counts
+from the body (`evidence/preflight.md`, `evidence/catch-shaping.md`).
+
+<a id="d-59"></a>
+### D-59 The tester condition's second form
+
+`stage-loop.md` step 1 also admits a `D-n` asking for the tester when no `## Invariants` row names
+it; the Context states only the row form. D-50 already relies on that form, so no design text
+changes.
+
+<a id="d-60"></a>
+### D-60 The before-run already notes create (task 2.4)
+
+IT-5 holds: the derived PLAN has no invariant row tying create to both stores. IT-10 before fails
+PLAN 1 at 7.8 and one of its ten gaps (G-3) names the missing create, as a general remark. Per
+the error matrix: recorded, #143 stays the failure (a real PLAN passed at 9.25 without create), and
+the PR says so. PLAN 1 fails for more than item 10, so IT-10 after is judged on item 10 naming the
+kinds left unaddressed, create among them, not on the score (`evidence/baseline-shaping.md`).
+
+<a id="d-61"></a>
+### D-61 The gate names the six kinds (task 2.8)
+
+All four after-runs hold. The IT-10 scorer found that checklist item 10 required "six write-path
+kinds" without naming them, so a gate run without `epic-planning` loaded had to look them up. The
+lead named them in item 10 (a light chore, one line); the checklist is 3,693 bytes, still 13 items.
+
+<a id="d-62"></a>
+### D-62 Stage 2 findings: decided (step 4)
+
+Review set: L1+L2 (8 findings), L3+L4+L5 (7), the tester (1, after Hypothesis was installed from
+the pinned `requirements-quality.txt`; no dependency change). Grouped by `file:line`, accepted:
+
+- **F-1** (tester, re-labelled Critical): `rows()` in `tests/test_test_strategy.py` drops any row
+  followed by a separator line as a header, so a `gap` row there passes `closed_family_errors`.
+  Reason for the label: INV-1 is the stage's one invariant and its check can be bypassed. Fix: a
+  row is a header only when it opens a table (the line before it is not a table row). Impact on
+  `rows()`: MEDIUM, 3 direct callers, all in that test module. A fixer; the tester's failing test
+  is the red test.
+- **F-2** (L1+L2, re-labelled Critical): the checklist's "9 or more | pass" row has no exception,
+  so a PLAN at 9.3 failing item 10 passes; the spec *An accepted gap offered for the item* and
+  D-52 are false. Reason: a signed-off scenario is false. Lead-fixed (one line).
+- **F-3** (L1+L2, re-labelled Critical): `references/invariants.md` gives the `tester` rule without
+  pointing to `epic-delivery`'s tester brief and stage loop, which the spec *Invariants reach the
+  tester* requires. Lead-fixed (one line).
+- **F-4** (L1+L2, re-labelled Critical): step 2 asks for examples but not that each invariant be
+  stated so a property test could check it, which the spec *The shaping interview asks for
+  invariants* requires. Lead-fixed (a clause).
+- **F-5** (L1+L2 Critical): the full gates ran on `8daef21`, not the head. Met by the T3 run after
+  this fix pass; IT-10 after is re-run on the final checklist (task 2.8 asks for the head).
+
+Under the floor:
+- L1: D-56 removes CI as a second gate (recorded owner decision).
+- L2: the PR body gives no test-count delta (the T3 report states it).
+- L3: the six kinds are listed in the checklist, the template comment and the `CHK-149` row
+  besides `invariants.md`; D-2 and D-61 chose those copies.
+- L3: the `plan-invariants` pattern `invariants? must hold` (D-15) matches no text, so the
+  tripwire never fires.
+- L4: the wrong-cell-count message says "a pipe splits the row" for any count.
+- L4: errors name a row by its question id; `shaping.md` has two `ROB` rows.
+- L4: `CLOSED_FAMILIES` sits among the tests, not beside `FAMILIES`.
+- L4: TC cases `**exists**` and `` `accepted` `` are one equivalence class.
+- L5: `_closed_row` nearly duplicates `_owner_row`.
+
+The sort: both tester tests are kept. The property proves INV-1, and the separator test failed
+first for F-1. Nothing is deleted.
+
+Floor count: 16 findings, 5 accepted, 9 listed above. Two more are accounted for here. L1's
+scrub line was "not a finding, recorded as checked". L2's request to re-run IT-10 at the head is
+met under F-5.
+
+<a id="d-63"></a>
+### D-63 The checker's unmet items, fixed now (owner, 2026-12-03)
+
+The checker failed stage 2 on two unmet items. The developer chose to fix both now: one fixer,
+the baseline re-runs, then one full-gates run, and nothing else.
+
+- **C-1:** IT-6, IT-7 and IT-8 ran at `30942c7`, before F-3 and F-4 edited `invariants.md` and
+  step 2. They are re-run at the head (task 2.8).
+- **C-2:** F-1's regression test lives only in the Hypothesis file, which CI skips. One plain case
+  goes into `tests/test_test_strategy.py`: a breaking row followed by a separator line.
+
+The PR body's stale gate report is corrected at merge.

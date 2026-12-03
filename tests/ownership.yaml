@@ -83,3 +83,6 @@ capabilities:
   - tag: test-matrix
     owner: test-strategy
     claim_patterns: ["which check answers which question"]
+  - tag: plan-invariants
+    owner: epic-planning
+    claim_patterns: ["invariants? must hold"]

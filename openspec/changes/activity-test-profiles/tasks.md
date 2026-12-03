@@ -14,55 +14,55 @@ checker of `epic-delivery`'s review set.
 - [x] 0.1 The developer signs off the spec scenarios and the start condition, recorded in
   `evidence/acceptance.md` (2026-11-14). *Re-shape:* stands for the scenarios that did not change;
   the changed ones are task 0.4.
-- [ ] 0.2 Preflight: the #417 fix is merged (it edits `epic-planning` steps 7 and 8; stage 2 writes
+- [x] 0.2 Preflight: the #417 fix is merged (it edits `epic-planning` steps 7 and 8; stage 2 writes
   on top of it) and the branch is on current `develop`; read `epic-planning`, `clarity-gate`
   (SKILL.md and checklist), the design template, `technical-writing` and the tester's brief and
   condition in `epic-delivery` against design.md#context; record each difference in
   `evidence/preflight.md` as a `D-n`, and the last `CHK-` id (design.md#d-55, design.md#d-29).
-- [ ] 0.3 `CLOSED_FAMILIES` (empty), `closed_family_errors` and its test in
+- [x] 0.3 `CLOSED_FAMILIES` (empty), `closed_family_errors` and its test in
   `tests/test_test_strategy.py`, test-first, cases TC-1 to TC-8 (design.md#d-11; spec *A closed
   family stays closed*).
-- [ ] 0.4 The developer re-signs the scenarios the re-shape changed (marked in each delta's
+- [x] 0.4 The developer re-signs the scenarios the re-shape changed (marked in each delta's
   header). Record in `evidence/acceptance.md`: the re-sign-off; D-24 confirmed and D-30 rejected
   (owner, 2026-12-03); that design.md#d-55 supersedes the start condition signed on 2026-11-14;
   that its `operations-practice` and checkmake entries are superseded by design.md#d-48
   (design.md#d-54).
-- [ ] 0.5 Record the three rows that left as `accepted`: `devops.md` `ADQ`, `architecture.md`
+- [x] 0.5 Record the three rows that left as `accepted`: `devops.md` `ADQ`, `architecture.md`
   `ROB`, `modelling.md` `RSK`, with the reason of design.md#d-53; `make validate` green (spec *A
   family that left the EPIC*).
 
 ## 2. Stage 2: shaping (first)
 
-- [ ] 2.1 Preflight, step 1 of the loop, for `shaping.md` and the `epic-shape` delta against the
+- [x] 2.1 Preflight, step 1 of the loop, for `shaping.md` and the `epic-shape` delta against the
   live spec (design.md#algorithm--approach).
-- [ ] 2.2 Copy the gap row into `evidence/survey-shaping.md`; record #143 as `F-shaping-1`; run the
+- [x] 2.2 Copy the gap row into `evidence/survey-shaping.md`; record #143 as `F-shaping-1`; run the
   survey searches for `epic-planning` and `clarity-gate` (design.md#d-5).
-- [ ] 2.3 Owner round, kinds 1 and 3; kind 1 asks only for failures beyond `F-shaping-1`
+- [x] 2.3 Owner round, kinds 1 and 3; kind 1 asks only for failures beyond `F-shaping-1`
   (design.md#d-6).
-- [ ] 2.4 Baseline, before any skill edit: write the samples of design.md#d-15 (EPIC 1, EPIC 2,
+- [x] 2.4 Baseline, before any skill edit: write the samples of design.md#d-15 (EPIC 1, EPIC 2,
   `qa-1.md`, `qa-2.md`, the complete PLAN 1) to `evidence/baseline/`; run IT-5 and the before
   half of IT-10; results in `evidence/baseline-shaping.md` (design.md#d-15).
-- [ ] 2.5 Write `skills/epic-planning/references/invariants.md`: the six kinds, the test rule and
+- [x] 2.5 Write `skills/epic-planning/references/invariants.md`: the six kinds, the test rule and
   the #143 case replayed as worked example 1; no account of what an invariant is (design.md#d-4,
   design.md#d-51).
-- [ ] 2.6 `epic-planning` SKILL.md: the sentence in step 2 and the sentence in step 6 with the
+- [x] 2.6 `epic-planning` SKILL.md: the sentence in step 2 and the sentence in step 6 with the
   pointer to 2.5 and to the gate item, saying no accepted gap waives it; body measured before and
   after in `evidence/catch-shaping.md`; the `plan-invariants` entry in `tests/ownership.yaml`
   (design.md#d-4, design.md#d-52, design.md#d-15; spec *The shaping interview asks for
   invariants*, *The PLAN records invariants*; CK-2).
-- [ ] 2.7 The template: heading and comment, the `schema.yaml` bullet, then `make bundles`;
+- [x] 2.7 The template: heading and comment, the `schema.yaml` bullet, then `make bundles`;
   `tests/test_bundle_gen.py` green (design.md#d-1, design.md#d-2, design.md#d-51; spec *The EPIC
   and PLAN templates speak plain language*; CK-1).
-- [ ] 2.10 *(new; after 2.7, before 2.8)* `clarity-gate`: checklist item 10 as D-52, the clause in
+- [x] 2.10 *(new; after 2.7, before 2.8)* `clarity-gate`: checklist item 10 as D-52, the clause in
   *Reading the score*, and "(not checklist item 10's invariants clause)" in SKILL.md's exception
   sentence; the checklist stays 13 items under 4,096 bytes, the skill under 24,576
   (design.md#d-52; spec *The gate checks every write path*; CK-4).
-- [ ] 2.8 Baseline, after, at the stage's head commit: IT-6, IT-7, IT-8 and the after half of
+- [x] 2.8 Baseline, after, at the stage's head commit: IT-6, IT-7, IT-8 and the after half of
   IT-10; on a miss revise 2.5, 2.6, 2.7 or 2.10 and repeat that run, at most twice
   (design.md#d-15).
-- [ ] 2.11 *(moved from 1.9)* The trace on the stage's tester run (INV-1, condition met): the
+- [x] 2.11 *(moved from 1.9)* The trace on the stage's tester run (INV-1, condition met): the
   report against Proven, written to `evidence/invariants-trace.md` (design.md#d-50; IT-9).
-- [ ] 2.9 Close, step 6 of the loop, for `shaping.md` (worked example 1 is the catch); the checker
+- [x] 2.9 Close, step 6 of the loop, for `shaping.md` (worked example 1 is the catch); the checker
   with CK-1, CK-2, CK-4, CK-5; the PR body in `evidence/pr-shaping.md` first, one PR into
   `develop` closing #143 (design.md#d-10, design.md#d-11, design.md#d-17).
 

@@ -34,16 +34,19 @@ SEPARATOR_CELL = re.compile(r"^:?-+:?$")
 # --- inventory coverage -------------------------------------------------------------------------
 
 def rows(text: str) -> list[list[str]]:
-    """The cells of each table row; header rows and separator rows are left out."""
-    table = [
-        [cell.strip() for cell in line.strip().strip("|").split("|")]
-        for line in text.splitlines()
-        if line.lstrip().startswith("|")
+    """The cells of each table row; header rows (the row that opens a table) and separator rows are left out."""
+    lines = text.splitlines()
+    is_row = [line.lstrip().startswith("|") for line in lines]
+    cells_of = [
+        [cell.strip() for cell in line.strip().strip("|").split("|")] if row else []
+        for line, row in zip(lines, is_row)
     ]
-    is_separator = [all(SEPARATOR_CELL.match(c) for c in cells) for cells in table]
+    is_separator = [row and all(SEPARATOR_CELL.match(c) for c in cells)
+                    for row, cells in zip(is_row, cells_of)]
     return [
-        cells for i, cells in enumerate(table)
-        if not is_separator[i] and not (i + 1 < len(table) and is_separator[i + 1])
+        cells_of[i] for i in range(len(lines))
+        if is_row[i] and not is_separator[i]
+        and not (i + 1 < len(lines) and is_separator[i + 1] and (i == 0 or not is_row[i - 1]))
     ]
 
 
@@ -176,6 +179,27 @@ def pointer_errors(matrix: dict[str, str], skill_texts: dict[str, str]) -> list[
         problems = _differences("question ids", ids, {i.strip() for i in ids_cell.split(",")}, QUESTIONS)
         problems += _differences("files", files, set(FILE_CITE.findall(files_cell)), files_order)
         errors += [f"{skill}: pointer {p}" for p in problems]
+    return errors
+
+
+# --- closed families (design D-11) ------------------------------------------------------------------
+
+ACCEPTED, CHECK_COLUMN, ROW_CELLS = "accepted", 1, STATUS_COLUMN + 1
+
+
+def closed_family_errors(name: str, text: str | None) -> list[str]:
+    """A closed family has only `exists` or `accepted` rows, each `accepted` with a reason (its Check cell)."""
+    if text is None:
+        return [f"{name} is missing"]
+    errors = []
+    for cells in rows(text):
+        where = f"{name}: row {cells[0]}"
+        if len(cells) != ROW_CELLS:
+            errors.append(f"{where}: a pipe splits the row into {len(cells)} cells")
+        elif cells[STATUS_COLUMN] not in (EXISTS, ACCEPTED):
+            errors.append(f"{where}: status '{cells[STATUS_COLUMN]}' is not exists or accepted")
+        elif cells[STATUS_COLUMN] == ACCEPTED and not cells[CHECK_COLUMN]:
+            errors.append(f"{where}: accepted without a reason")
     return errors
 
 
@@ -413,3 +437,38 @@ def test_pointers_name_a_skill_the_matrix_does_not_list_as_owner():
     assert _pointer_errors(alpha=LINE_ALPHA, beta=LINE_BETA, gamma=LINE_BETA) == [
         "gamma: points to the matrix but no `exists` row names it as owner"
     ]
+
+
+# --- closed families (design D-11): fixture cases ---------------------------------------------------
+
+def _closed_row(status: str, check: str = "CHK-1 x") -> str:
+    return f"| VAL | {check} | `alpha` | tool | moment | the developer | {status} |"
+
+
+def _closed(*body: str) -> str:
+    return HEADER + "\n".join(body)
+
+
+@pytest.mark.parametrize("name, text, expected", [
+    ("a.md", _closed(_closed_row("gap → C", "none yet")), ["a.md: row VAL: status 'gap → C' is not exists or accepted"]),
+    ("a.md", _closed(_closed_row("**exists**")), ["a.md: row VAL: status '**exists**' is not exists or accepted"]),
+    ("a.md", _closed(_closed_row("`accepted`")), ["a.md: row VAL: status '`accepted`' is not exists or accepted"]),
+    ("a.md", _closed(_closed_row("exist")), ["a.md: row VAL: status 'exist' is not exists or accepted"]),
+    ("a.md", _closed(_closed_row("accepted", "left | no failure")), ["a.md: row VAL: a pipe splits the row into 8 cells"]),
+    ("a.md", _closed(_closed_row("accepted", "")), ["a.md: row VAL: accepted without a reason"]),
+    ("a.md", None, ["a.md is missing"]),
+    ("a.md", _closed(_closed_row("exists"), _closed_row("accepted", "left the EPIC; no failure")), []),
+    # F-1 regression: a breaking row directly before a separator line must still be reported
+    ("a.md", _closed(_closed_row("gap → C", "none yet"), "|---|---|---|---|---|---|---|"), ["a.md: row VAL: status 'gap → C' is not exists or accepted"]),
+])
+def test_closed_family_errors_name_the_file_and_the_row(name, text, expected):
+    assert closed_family_errors(name, text) == expected
+
+
+CLOSED_FAMILIES: list[str] = ["shaping.md"]  # family file names; a stage lists its family at close (design D-11)
+
+
+@pytest.mark.parametrize("name", CLOSED_FAMILIES)
+def test_real_repo_closed_families_have_only_exists_or_accepted_rows(name):
+    errors = closed_family_errors(name, _read(REFERENCES / name))
+    assert not errors, "\n".join(errors)

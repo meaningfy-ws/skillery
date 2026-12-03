@@ -31,6 +31,19 @@
 | Don't | Do instead | Why |
 |---|---|---|
 
+## Invariants
+
+<!-- What must stay true, whatever path writes the data. Columns: Id (INV-<n>) · Invariant (checkable by a
+     property test) · Example (holds; breaks) · Write paths that can break it · Test.
+     No invariant: write "None: <why>", never an empty heading. With no invariants answer in inputs/qa.md,
+     propose rows from facts the EPIC keeps in more than one place, mark each "proposed, not confirmed", and
+     ask the developer before the gate.
+     The paths cell addresses all six kinds: create, update, replace, delete, bulk or import, internal, each
+     with its paths or "none". The Test cell names one test per path: an example per path, or one property
+     over them, never both. `tester` first when no builder test proves it. -->
+| Id | Invariant | Example (holds; breaks) | Write paths that can break it | Test |
+|---|---|---|---|---|
+
 ## Error matrix
 
 <!-- Failure mode → how it is detected → expected handling. Include retry/replay paths (timeouts, duplicate delivery) and
