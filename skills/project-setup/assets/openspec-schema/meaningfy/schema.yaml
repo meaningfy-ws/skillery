@@ -140,6 +140,10 @@ artifacts:
       - **Algorithm / approach**: the shape of the solution; concrete worked
       examples; **anti-patterns** to avoid, as a table: don't / do instead / why.
 
+      - **Invariants**: what must stay true whatever path writes the data: id,
+      invariant (checkable by a property test), example (holds; breaks), write
+      paths that can break it, test.
+
       - **Error matrix**: failure mode → how it is detected → expected handling.
 
       - **Risks / Trade-offs**: [Risk] → Mitigation.
