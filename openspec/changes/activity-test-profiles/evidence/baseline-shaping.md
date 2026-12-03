@@ -16,6 +16,16 @@ in G-3, but nothing requires it. In #143 the same gate passed a real PLAN at 9.2
 missing. #143 stays the recorded failure. PLAN 1 fails for more than item 10, so the after-run is
 judged on item 10 naming the kinds left unaddressed, `create` among them, not on the total score.
 
-## After
+## After (skills at `30942c7`)
 
-Filled by task 2.8.
+| Run | Input | Expected | Result |
+|---|---|---|---|
+| IT-6 | EPIC 1, no Q&A | a proposed row whose paths include create | **Holds.** `runs/it-6/design.md`: INV-1 and INV-2, each "proposed, not confirmed", each addressing all six kinds; create is `create`; internal names a `resync` path the planner found. |
+| IT-7 | EPIC 1 with `qa-1.md` | not proposed; six kinds; *Test* starts `tester` | **Holds.** `runs/it-7/design.md`: INV-1 confirmed, all six kinds (delete and bulk "none (no-go)", internal "none (A-3)"), *Test* "tester: one stateful property test … over create, rename and replace". |
+| IT-8 | EPIC 2 with `qa-2.md` | "None: `<reason>`" | **Holds.** `runs/it-8/design.md`: "None: a wording change keeps no fact". |
+| IT-10 after | the gate on PLAN 1 | item 10 names the kinds left unaddressed, create among them, and the gate fails | **Holds.** 7.7/10, fail (`runs/it-10-after.md`). G-1 is the hard fail of item 10: INV-1 skips create, delete, bulk or import and internal, and names no test per path. Unlike the before-run, it fails the PLAN whatever the score. |
+
+No after-run missed, so no revision of tasks 2.5 to 2.10 was needed. One finding from IT-10 after:
+the checklist said "six write-path kinds" without naming them, so a scorer without `epic-planning`
+loaded had to look them up. The lead named them in item 10 (lead-fixed, design D-61); the
+checklist is 3,693 bytes.

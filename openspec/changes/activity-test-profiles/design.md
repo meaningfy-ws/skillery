@@ -422,3 +422,10 @@ PLAN 1 at 7.8 and one of its ten gaps (G-3) names the missing create, as a gener
 the error matrix: recorded, #143 stays the failure (a real PLAN passed at 9.25 without create), and
 the PR says so. PLAN 1 fails for more than item 10, so IT-10 after is judged on item 10 naming the
 kinds left unaddressed, create among them, not on the score (`evidence/baseline-shaping.md`).
+
+<a id="d-61"></a>
+### D-61 The gate names the six kinds (task 2.8)
+
+All four after-runs hold. The IT-10 scorer found that checklist item 10 required "six write-path
+kinds" without naming them, so a gate run without `epic-planning` loaded had to look them up. The
+lead named them in item 10 (a light chore, one line); the checklist is 3,693 bytes, still 13 items.

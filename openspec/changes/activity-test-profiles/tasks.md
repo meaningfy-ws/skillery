@@ -39,7 +39,7 @@ checker of `epic-delivery`'s review set.
   survey searches for `epic-planning` and `clarity-gate` (design.md#d-5).
 - [x] 2.3 Owner round, kinds 1 and 3; kind 1 asks only for failures beyond `F-shaping-1`
   (design.md#d-6).
-- [ ] 2.4 Baseline, before any skill edit: write the samples of design.md#d-15 (EPIC 1, EPIC 2,
+- [x] 2.4 Baseline, before any skill edit: write the samples of design.md#d-15 (EPIC 1, EPIC 2,
   `qa-1.md`, `qa-2.md`, the complete PLAN 1) to `evidence/baseline/`; run IT-5 and the before
   half of IT-10; results in `evidence/baseline-shaping.md` (design.md#d-15).
 - [x] 2.5 Write `skills/epic-planning/references/invariants.md`: the six kinds, the test rule and
@@ -57,7 +57,7 @@ checker of `epic-delivery`'s review set.
   *Reading the score*, and "(not checklist item 10's invariants clause)" in SKILL.md's exception
   sentence; the checklist stays 13 items under 4,096 bytes, the skill under 24,576
   (design.md#d-52; spec *The gate checks every write path*; CK-4).
-- [ ] 2.8 Baseline, after, at the stage's head commit: IT-6, IT-7, IT-8 and the after half of
+- [x] 2.8 Baseline, after, at the stage's head commit: IT-6, IT-7, IT-8 and the after half of
   IT-10; on a miss revise 2.5, 2.6, 2.7 or 2.10 and repeat that run, at most twice
   (design.md#d-15).
 - [ ] 2.11 *(moved from 1.9)* The trace on the stage's tester run (INV-1, condition met): the

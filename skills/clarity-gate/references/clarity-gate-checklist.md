@@ -18,7 +18,7 @@ The full gate for an EPIC or a PLAN (`design.md` and `tasks.md`). Tick 13 items,
 
 8. **Type identified**: each document is strategic (EPIC), implementation (PLAN) or reference.
 9. **Anti-patterns placed**: in the PLAN only; the EPIC points to them.
-10. **Test cases placed**: in the PLAN and the scenarios only; the EPIC points to them; a manual check not written as a `@manual` Gherkin feature is a gap. Each `## Invariants` row addresses all six write-path kinds and names a test per path; a row that does not, or one still proposed, fails the gate whatever its score, and no accepted-gap `DEC-` waives it. A section holding "None" with a reason passes this clause.
+10. **Test cases placed**: in the PLAN and the scenarios only; the EPIC points to them; a manual check not written as a `@manual` Gherkin feature is a gap. Each `## Invariants` row addresses all six write-path kinds (create, update, replace, delete, bulk or import, internal) and names a test per path; a row that does not, or one still proposed, fails the gate whatever its score, and no accepted-gap `DEC-` waives it. A section holding "None" with a reason passes this clause.
 11. **Error handling placed**: the error matrix is in the PLAN only; the EPIC points to it.
 12. **Deep links**: every reference names a path and an anchor (`file.md#anchor`), never "see elsewhere"; a task in `tasks.md` without a `design.md#d-n` anchor is a gap.
 13. **No duplication**: the EPIC points to the PLAN, it does not copy it.
