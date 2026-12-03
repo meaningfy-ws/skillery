@@ -60,7 +60,7 @@ checker of `epic-delivery`'s review set.
 - [x] 2.8 Baseline, after, at the stage's head commit: IT-6, IT-7, IT-8 and the after half of
   IT-10; on a miss revise 2.5, 2.6, 2.7 or 2.10 and repeat that run, at most twice
   (design.md#d-15).
-- [ ] 2.11 *(moved from 1.9)* The trace on the stage's tester run (INV-1, condition met): the
+- [x] 2.11 *(moved from 1.9)* The trace on the stage's tester run (INV-1, condition met): the
   report against Proven, written to `evidence/invariants-trace.md` (design.md#d-50; IT-9).
 - [ ] 2.9 Close, step 6 of the loop, for `shaping.md` (worked example 1 is the catch); the checker
   with CK-1, CK-2, CK-4, CK-5; the PR body in `evidence/pr-shaping.md` first, one PR into
