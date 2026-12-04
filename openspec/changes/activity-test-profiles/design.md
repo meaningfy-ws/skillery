@@ -290,9 +290,11 @@ D-51 makes the missing create show:
 
 The gate (D-52) fails the first and passes the second.
 
-**Worked example 2, an accept.** `documentation.md` `RSK`: no issue, no archived finding, kind 1
-"None seen". *Check* "No recorded failure as of `<date>`; searched: skillery issues, archived
-evidence, the developer (change activity-test-profiles)", `accepted`. No skill edited.
+**Worked example 2, an accept.** The ls-lint candidate for docs names (stage 1): its run on
+`docs/` found nothing, no issue or archived finding records a naming defect, and kind 2 had no rule
+to mark. It is not adopted, its requirements are deleted, and the decision table says why. No
+skill is edited for it. *(Rewritten 2026-12-04, D-65: `RSK` was this example until the survey
+found F-documentation-7.)*
 
 ### Tests and proofs
 
@@ -486,3 +488,90 @@ the baseline re-runs, then one full-gates run, and nothing else.
   goes into `tests/test_test_strategy.py`: a breaking row followed by a separator line.
 
 The PR body's stale gate report is corrected at merge.
+
+<a id="d-64"></a>
+### D-64 Preflight of stage 1 (task 1.1), and its authority
+
+`develop` at `8d9b738` holds the rest of B's stage 1 (PR #422) and B's stage 2 (PR #423), so D-55's
+start condition holds. Differences from the PLAN:
+
+- The tester brief, as B's stage 2 left it, still takes one property per `## Invariants` row, and
+  first names the existing test that proves it (B design D-53). D-50's trace already reads the row,
+  not the kind of test, so nothing changes here.
+- `quality/README.md` has a four-column table (check, tool, file, owner) and prose under it; task
+  1.6's three facts and skip note per check go in that prose, one sentence each, not as new columns.
+- Neither Vale nor ls-lint is on `PATH`. Task 1.3 fetches both into scratch; task 1.5 needs them on
+  `PATH` for the red-first runs.
+- The next free id is `CHK-154`.
+- *Authority.* Rule P-0009 and `epic-delivery` *Authority* (PR #427): the developer's standing
+  grant names a green `make validate` on the head commit as the merge condition; merge with
+  `--admin`, never on a red check. *Review set:* MEDIUM, the two grouped runs and the checker.
+
+<a id="d-65"></a>
+### D-65 Stage 1's owner round and the facts of D-8 (owner, 2026-12-04)
+
+- *Decisions* (`evidence/survey-documentation.md`): `ADQ`, `ROB`, `RSK` `fill`; `CLR` `fill`
+  with Vale and three rules the developer marked (`Google.EmDash`, `Google.Acronyms`,
+  `Google.Passive`); ls-lint on docs `accept`, not adopted. Its requirement in the
+  `quality-checks` delta is deleted; the `documentation-workflow` delta's naming requirement is
+  replaced by *The docs stage checks for stale, unproven and unsafe pages*, signed off with the
+  rewritten `test-strategy` scenario *A gap without a failure* (`evidence/acceptance.md`).
+  Worked example 2 no longer holds for `RSK` (F-documentation-7) and is rewritten as an accept of
+  the ls-lint candidate.
+- *Vale's facts, from task 1.3* (`evidence/toolrun-vale.md`): Vale 3.29.0. (a) `sync` writes to
+  `<StylesPath>/<Package>/`: confirmed. (b) `Packages` takes a release zip at its tag; a commit
+  archive syncs but does not load, so the pin is the release tag, as the delta already requires.
+  (c) single rules can be enabled with no `BasedOnStyles`: confirmed. The package repositories
+  moved to `vale-cli`; the manifest uses those addresses. Only the Google package is needed.
+- *Tester:* no. The stage adds configuration, fixtures and textual tests; the PLAN's
+  `## Invariants` rows INV-3 and INV-6 are proven by C-TC-11 and C-TC-12, not by the tester.
+
+<a id="d-66"></a>
+### D-66 Stage 1 findings: decided (step 4)
+
+Review set: L1+L2 (7 findings), L3+L4+L5 (10); none raised Critical; 15 distinct by
+`file:line`. Accepted, each re-labelled Critical:
+
+- **F-1** (L2): `Google.EmDash` flags only a spaced dash (`'\s[—–]\s'`; checked on Vale 3.29.0),
+  yet the CHANGELOG, `quality/README.md`, the `CHK-156` row and the survey say "no em dash", the
+  voice rule the developer marked. Reason: a stated check that does not check what it says. None
+  of the four packages flags every em dash, and the spec forbids a Meaningfy-own rule. The
+  developer chose (2026-12-04): keep the rule, call it "a spaced em or en dash" everywhere, add an
+  unspaced dash to the good fixture so the test shows the limit, and note the full rule on #212.
+- **F-2** (L2, L3, L5 together): in a project the Vale step cannot run as written. Nothing says to
+  `vale sync` first, so a first run fails with E201; `technical-writing` points to "the Vale row"
+  for the command and cost, which sit in the prose under the table; and the skill states the step
+  three times with facts D-40 places in `quality/README.md`. Reason: the signed-off requirement
+  (*Vale runs in the verify phase*) is not met in a project. Fix: one sentence in the skill
+  pointing to the Vale paragraph of `quality/README.md`, which gives sync then run;
+  `docs/development/quality.md` says Vale is a writer's step with no make target (D-12: nothing
+  blocks, no workflow change), so its *Add a tool* steps do not apply. A fixer.
+- **F-3** (L2): `evidence/catch-documentation.md` gives the red run as "7 failed, 11 passed in
+  the C- group"; the seventh failure was TC-14 (Vale's pin), outside the group. Reason: the catch
+  file is what the checker reads for D-18. Lead-fixed.
+- The PR's *Results* were empty. Filled after the fix pass.
+
+Under the floor:
+- L1: the Google zip has no checksum and Vale no `tools.sha256` entry (Vale is a writer's step,
+  F-2); C-IT-1 does not redirect `TMPDIR`.
+- L2: the manifest test does not reject `latest` or a branch as a tag, nor compare the address
+  with `repository`.
+- L3: the documented command does not ignore the user's global Vale folders.
+- L4: `vale_manifest_problems` raises on a non-object entry and ignores unknown fields; C-TC-12's
+  second test checks the parser only; folder problems show the file name, not its path; C-IT-1
+  turns a network failure into a red test.
+- L5: the manifest's field names differ from Semgrep's (`repository`/`reason` against
+  `repo`/`why`; the spec names the former); "Vale (3.29.0)" in the page prose, read by TC-14;
+  `CONTRIBUTING.md` repeats `quality.md`'s tool list.
+
+Count: 17 raised, 15 distinct. Accepted: F-1, F-2, F-3 and the empty *Results*. Under the floor:
+eleven.
+
+<a id="d-67"></a>
+### D-67 The checker's unmet item, fixed now (owner, 2026-12-04)
+
+The checker failed stage 1 on one unmet item: the proposal's *Capabilities* line still named "the
+docs configuration" under `quality-checks`, whose requirement was deleted (D-65). The developer
+chose to fix it now, with the checker's two advisory points: the planted page's pass rule says
+the gate must fail the broken link and names a missed stale fact in the PR; the skill's Vale
+pointer names the project's fetched `.quality/README.md`. Lead-fixed, then one full-gates run.

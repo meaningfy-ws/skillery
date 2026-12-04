@@ -465,7 +465,7 @@ def test_closed_family_errors_name_the_file_and_the_row(name, text, expected):
     assert closed_family_errors(name, text) == expected
 
 
-CLOSED_FAMILIES: list[str] = ["shaping.md"]  # family file names; a stage lists its family at close (design D-11)
+CLOSED_FAMILIES: list[str] = ["shaping.md", "documentation.md"]  # family file names; a stage lists its family at close (design D-11)
 
 
 @pytest.mark.parametrize("name", CLOSED_FAMILIES)

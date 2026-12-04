@@ -37,6 +37,11 @@ needs_semgrep = pytest.mark.skipif(shutil.which("semgrep") is None, reason="semg
 needs_ruff = pytest.mark.skipif(shutil.which("ruff") is None, reason="ruff not on PATH")
 needs_lslint = pytest.mark.skipif(shutil.which("ls-lint") is None, reason="ls-lint not on PATH")
 needs_checkmake = pytest.mark.skipif(shutil.which("checkmake") is None, reason="checkmake not on PATH")
+needs_vale = pytest.mark.skipif(shutil.which("vale") is None, reason="vale not on PATH")
+VALE = QUALITY / "vale"
+VALE_INI = VALE / "vale.ini"
+VALE_MANIFEST = VALE / "external.json"
+VALE_FIX = FIX / "vale/vale"
 
 
 # --- Helpers under test (pure Python) ----------------------------------------------------------
@@ -921,6 +926,7 @@ def test_each_tool_version_agrees_across_files():
                     *re.findall(r"  ls-lint-([\d.]+)-", shas)},
         "checkmake": {_one(r"^CHECKMAKE_VERSION\s*=\s*(\S+)", make),
                       *re.findall(r"  checkmake-([\d.]+)-", shas)},
+        "vale": {_one(r"Vale \(([\d.]+)\)", (ROOT / "docs/development/quality.md").read_text(encoding="utf-8"))},
         "ruff": {ruff_pin, _one(r"^ruff==(\S+)", requirements),
                  _one(r"rev:\s*v(\S+)", (TEMPLATES / "root/dot-pre-commit-config.yaml").read_text(encoding="utf-8"))},
     }
@@ -971,3 +977,129 @@ def test_coverage_below_the_floor_the_row_holds_its_phrases():
     row = next(line for line in principles.splitlines() if line.startswith("| `BP-COVERAGE-PER-LAYER`"))
     phrases = ("80%", "never add a test only to raise the number")
     assert _missing(row, phrases) == [], "Coverage below the floor"
+
+
+# --- C-TC-9..12, C-IT-1 Vale: configuration, manifest, folder and fixtures (design D-8, D-9, D-29) ---
+
+VALE_MANIFEST_FIELDS = ("id", "repository", "tag", "licence", "reason", "mode")
+VALE_FILES = {"vale.ini", "external.json"}
+VALE_PACKAGE = re.compile(r"/vale-cli/([^/]+)/releases/download/([^/]+)/\1\.zip$")
+
+
+def vale_manifest_problems(entries):
+    if not isinstance(entries, list):
+        return ["vale manifest: must be a list of entries"]
+    problems, seen = [], set()
+    for position, item in enumerate(entries):
+        name = item.get("id") or f"#{position}"
+        for field in VALE_MANIFEST_FIELDS:
+            value = item.get(field)
+            if not isinstance(value, str) or not value.strip():
+                problems.append(f"{name}: {field} is missing or empty")
+        if item.get("mode") != "report-only":
+            problems.append(f"{name}: mode must be report-only")
+        if name in seen:
+            problems.append(f"{name}: duplicate id")
+        seen.add(name)
+    return problems
+
+
+def vale_folder_problems(folder):
+    return [f"{p.name}: not a Vale configuration or manifest" for p in sorted(folder.rglob("*"))
+            if p.is_file() and p.relative_to(folder).as_posix() not in VALE_FILES]
+
+
+def vale_packages(ini_text):
+    """Package id -> release tag, read from the `Packages` line of a Vale configuration."""
+    line = re.search(r"^Packages\s*=\s*(.+)$", ini_text, re.M)
+    found = {}
+    for address in (a.strip() for a in line.group(1).split(",")) if line else []:
+        match = VALE_PACKAGE.search(address)
+        found[match.group(1) if match else address] = match.group(2) if match else ""
+    return found
+
+
+def vale_rules(ini_text):
+    return sorted(re.findall(r"^(\w+\.\w+)\s*=\s*YES\s*$", ini_text, re.M))
+
+
+def vale_entry(**changes):
+    base = {"id": "Google", "repository": "https://github.com/vale-cli/Google", "tag": "v0.7.2",
+            "licence": "MIT", "reason": "a reason", "mode": "report-only"}
+    return {**base, **changes}
+
+
+def test_c_tc_9_the_vale_configuration_has_a_bad_and_a_good_page():
+    assert VALE_INI.is_file()
+    assert (VALE_FIX / "bad.md").is_file()
+    assert (VALE_FIX / "good.md").is_file()
+
+
+def test_c_tc_10_the_live_vale_manifest_is_valid():
+    assert vale_manifest_problems(json.loads(VALE_MANIFEST.read_text(encoding="utf-8"))) == []
+
+
+@pytest.mark.parametrize("field", VALE_MANIFEST_FIELDS[1:])  # an entry with no id has no name to show
+def test_c_tc_10_a_missing_field_names_the_entry_and_the_field(field):
+    e = vale_entry(id="the-entry")
+    del e[field]
+    assert any("the-entry" in p and field in p for p in vale_manifest_problems([e])), field
+
+
+@pytest.mark.parametrize("field", ["tag", "licence", "reason"])
+def test_c_tc_10_an_empty_field_names_the_entry_and_the_field(field):
+    problems = vale_manifest_problems([vale_entry(id="the-entry", **{field: ""})])
+    assert any("the-entry" in p and field in p for p in problems), problems
+
+
+def test_c_tc_10_a_mode_other_than_report_only_is_named():
+    assert any("mode" in p for p in vale_manifest_problems([vale_entry(mode="gate")]))
+
+
+def test_c_tc_11_the_vale_folder_holds_only_its_two_files():
+    assert vale_folder_problems(VALE) == []
+    assert {p.name for p in VALE.iterdir()} == VALE_FILES
+
+
+def test_c_tc_11_a_style_file_is_named(tmp_path):
+    for name in VALE_FILES:
+        (tmp_path / name).write_text("x", encoding="utf-8")
+    (tmp_path / "styles/Google").mkdir(parents=True)
+    (tmp_path / "styles/Google/EmDash.yml").write_text("x", encoding="utf-8")
+    assert any("EmDash.yml" in p for p in vale_folder_problems(tmp_path))
+
+
+def test_c_tc_12_the_packages_equal_the_manifest_ids():
+    ids = {e["id"] for e in json.loads(VALE_MANIFEST.read_text(encoding="utf-8"))}
+    assert set(vale_packages(VALE_INI.read_text(encoding="utf-8"))) == ids
+
+
+def test_c_tc_12_each_package_sits_at_its_manifest_tag():
+    tags = {e["id"]: e["tag"] for e in json.loads(VALE_MANIFEST.read_text(encoding="utf-8"))}
+    assert vale_packages(VALE_INI.read_text(encoding="utf-8")) == tags
+
+
+def test_c_tc_12_a_package_with_no_entry_is_seen():
+    ini = "Packages = https://github.com/vale-cli/Other/releases/download/v1/Other.zip\n"
+    assert set(vale_packages(ini)) == {"Other"}
+
+
+@needs_vale
+def test_c_it_1_vale_flags_the_bad_page_once_per_enabled_rule_and_leaves_the_good_page(tmp_path, monkeypatch):
+    ini_text = VALE_INI.read_text(encoding="utf-8")
+    rules = vale_rules(ini_text)
+    assert rules, "no enabled rule in vale.ini"
+    config = tmp_path / "vale.ini"
+    config.write_text(ini_text, encoding="utf-8")  # a copy: the sync lands beside it, never in quality/
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg-config"))
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg-data"))
+    sync = subprocess.run(["vale", "sync", "--config", str(config)], capture_output=True, text=True, timeout=300)
+    assert sync.returncode == 0, sync.stdout + sync.stderr
+    run = subprocess.run(["vale", "--config", str(config), "--output=JSON", "--no-exit",
+                          str(VALE_FIX / "bad.md"), str(VALE_FIX / "good.md")],
+                         capture_output=True, text=True, timeout=120)
+    assert run.returncode == 0, run.stdout + run.stderr
+    found = {Path(path).name: [a["Check"] for a in alerts] for path, alerts in json.loads(run.stdout).items()}
+    assert sorted(found.get("bad.md", [])) == rules
+    assert found.get("good.md", []) == []
+    assert not (VALE / "styles").exists()

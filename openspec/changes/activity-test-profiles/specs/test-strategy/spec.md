@@ -18,7 +18,7 @@ DEC-9).
 - **THEN** the stage adds the invariants technique to `epic-planning`, with a worked example showing it catching that failure, and the row becomes `exists`
 
 #### Scenario: A gap without a failure
-- **WHEN** the documentation stage's survey finds no failure for the `RSK` question
+- **WHEN** a stage's survey finds no failure for a gap row of its family
 - **THEN** no check is added, and the row becomes `accepted` with the reason and the sources searched
 
 #### Scenario: A stage with no failure at all

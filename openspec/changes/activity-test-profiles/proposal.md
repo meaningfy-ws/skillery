@@ -181,7 +181,8 @@ What each stage brings, still subject to step 1:
 - `epic-shape`: the interview asks for invariants, the PLAN records them with their write paths,
   and the gate checks them (DEC-5, DEC-12).
 - `documentation-workflow`: the documentation checks and their moments (conditional, stage 1).
-- `quality-checks` (from B): Vale and the docs configuration (conditional, stage 1).
+- `quality-checks` (from B): Vale's pinned styles (stage 1; the docs naming configuration was not
+  adopted, design D-65).
 
 ## Impact
 

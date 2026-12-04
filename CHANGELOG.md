@@ -14,6 +14,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- **Docs checks: Vale and three writer's checks** (#212 stays open). `technical-writing`'s verify
+  phase runs Vale from the project's `.quality/` folder with three rules you marked against the
+  house voice (a spaced em or en dash, undefined acronyms, passive voice); its findings go in the PR
+  and never block. The docs stage also searches docs and bindings for a changed rule's old wording, runs the
+  docs gate once on a planted bad page, and scrubs public pages for client and host names
+  (`references/docs-checks.md`). The documentation family of `test-strategy` is now closed.
+
 - **Every catalogue entry and testing-checklist item now names its checker** (#215). A "Checked by"
   value says which tool checks it: Ruff, Semgrep, import-linter, ls-lint, a make target, or
   review only, with the reason. A test keeps each entry honest. The new anti-pattern

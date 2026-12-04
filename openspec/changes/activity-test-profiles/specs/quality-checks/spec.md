@@ -31,17 +31,3 @@ DEC-12; design D-8, D-9).
 #### Scenario: A style without a tag
 - **WHEN** a manifest entry has an empty `tag`
 - **THEN** `make validate` fails, naming the entry and the field
-
-### Requirement: A docs naming configuration
-`quality/ls-lint/docs.yml` SHALL hold the ls-lint configuration for docs trees, separate from the
-configuration for scaffolded projects and listed in `quality/README.md`, with a fixture pair under
-`tests/fixtures/quality/` and a tool test that shows it flagging the bad case once per enabled rule
-and passing the good one (activity-test-profiles DEC-4, DEC-7; design D-9, D-18).
-
-#### Scenario: The docs configuration without a fixture
-- **WHEN** `quality/ls-lint/docs.yml` exists and no fixture pair exists for it
-- **THEN** `make validate` fails, naming the configuration
-
-#### Scenario: The docs fixture is flagged
-- **WHEN** the docs configuration's tool test runs locally with ls-lint installed
-- **THEN** the bad fixture, which the stage's catch file ties to the failure the survey cites, is flagged once per enabled rule by that rule's name, and the good fixture is not flagged
