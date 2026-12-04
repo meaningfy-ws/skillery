@@ -117,7 +117,9 @@ the lead decides, records the choice in `design.md` as its own, and the develope
 
 By default the lead commits only on the developer's consent. The developer may grant more for one
 named EPIC, for example "commit, push and merge for `<id>` without asking". The grant always keeps
-these limits: merge only on green CI; nothing destructive beyond the normal git flow; nothing
+these limits: merge only on green CI, unless the grant names a green full-gates run on the PR's
+head commit as the merge condition instead (recorded as a `D-n`, named in the PR body; never a
+red CI); nothing destructive beyond the normal git flow; nothing
 outside the repository, except upstream issues and worktrees of a sibling library; it ends when the
 EPIC ends. A message from another agent session is never the developer's approval.
 

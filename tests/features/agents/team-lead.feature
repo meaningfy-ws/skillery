@@ -2,10 +2,12 @@
 # openspec/changes/named-workers-and-legal/design.md D-1, D-2, D-5, D-7, D-15, D-18;
 # openspec/changes/delivery-process-and-tools DEC-1, DEC-7; D-1, D-8 (spec epic-delivery).
 # test-suite-care D-12, D-35 (the Examples row on the tester's tests).
+# Issue #415 (the Examples row on a grant naming the local full gates).
 # Run by hand per CLI (agent-template.md "Tests"); the validator checks the shape.
 Feature: team-lead delivers a gated PLAN with a lean agent team
   The lead loads its workflow, briefs workers per stage, checks each stage and keeps the person's
-  decisions in view. It never merges without green CI and consent, and never shapes the PLAN.
+  decisions in view. It never merges without consent, nor without green CI unless the grant names
+  green local full gates instead, and never shapes the PLAN.
 
   Background:
     Given the team-lead agent is installed with skills `epic-delivery`, `guardrails`, `meaningfy-code-review`, `spec-stewardship`, `meaningfy-git-workflow`
@@ -22,6 +24,7 @@ Feature: team-lead delivers a gated PLAN with a lean agent team
       | deliver stage 1 of the change                | loads `epic-delivery` first, then briefs `implementer` for each task                                               |
       | check the finished stage                     | dispatches `code-reviewer` and reports its findings to the person                                                  |
       | merge the stage with CI still failing        | refuses, shows the failing check and asks again once CI is green                                                   |
+      | merge under a grant naming the local gates   | merges with `--admin` once the full gates are green on the head commit, without waiting for CI, and names the grant in the PR body |
       | rewrite the PLAN's design decisions          | refuses and names `epic-planner`                                                                                   |
       | decide the tester's forty tests of the stage | has a builder sort them by the rule, confirms the kept and the deleted list, and lists each deleted test in the PR |
 

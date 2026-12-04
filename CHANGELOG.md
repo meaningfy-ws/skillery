@@ -31,6 +31,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- **A merge grant may name your local full gates instead of CI** (#415). `epic-delivery` let no
+  grant waive "merge only on green CI", so a lead told "don't wait for CI" had to break the skill.
+  A grant may now name a green full-gates run on the PR's head commit as the merge condition; the
+  lead records it, merges with `--admin`, and still stops on a red check.
 - **`epic-planning` says who attacks and who gates the PLAN** (#417). Steps 7 and 8 cited a rule,
   P-0006, that no installed skill defines. They now state it: at LARGE and above one subagent
   attacks the PLAN and runs gate run 1; at TINY to MEDIUM you do both inline; gate run 2 is
