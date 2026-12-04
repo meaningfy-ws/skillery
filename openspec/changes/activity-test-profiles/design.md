@@ -525,3 +525,44 @@ start condition holds. Differences from the PLAN:
   moved to `vale-cli`; the manifest uses those addresses. Only the Google package is needed.
 - *Tester:* no. The stage adds configuration, fixtures and textual tests; the PLAN's
   `## Invariants` rows INV-3 and INV-6 are proven by C-TC-11 and C-TC-12, not by the tester.
+
+<a id="d-66"></a>
+### D-66 Stage 1 findings: decided (step 4)
+
+Review set: L1+L2 (7 findings), L3+L4+L5 (10); none raised Critical; 15 distinct by
+`file:line`. Accepted, each re-labelled Critical:
+
+- **F-1** (L2): `Google.EmDash` flags only a spaced dash (`'\s[—–]\s'`; checked on Vale 3.29.0),
+  yet the CHANGELOG, `quality/README.md`, the `CHK-156` row and the survey say "no em dash", the
+  voice rule the developer marked. Reason: a stated check that does not check what it says. None
+  of the four packages flags every em dash, and the spec forbids a Meaningfy-own rule. The
+  developer chose (2026-12-04): keep the rule, call it "a spaced em or en dash" everywhere, add an
+  unspaced dash to the good fixture so the test shows the limit, and note the full rule on #212.
+- **F-2** (L2, L3, L5 together): in a project the Vale step cannot run as written. Nothing says to
+  `vale sync` first, so a first run fails with E201; `technical-writing` points to "the Vale row"
+  for the command and cost, which sit in the prose under the table; and the skill states the step
+  three times with facts D-40 places in `quality/README.md`. Reason: the signed-off requirement
+  (*Vale runs in the verify phase*) is not met in a project. Fix: one sentence in the skill
+  pointing to the Vale paragraph of `quality/README.md`, which gives sync then run;
+  `docs/development/quality.md` says Vale is a writer's step with no make target (D-12: nothing
+  blocks, no workflow change), so its *Add a tool* steps do not apply. A fixer.
+- **F-3** (L2): `evidence/catch-documentation.md` gives the red run as "7 failed, 11 passed in
+  the C- group"; the seventh failure was TC-14 (Vale's pin), outside the group. Reason: the catch
+  file is what the checker reads for D-18. Lead-fixed.
+- The PR's *Results* were empty. Filled after the fix pass.
+
+Under the floor:
+- L1: the Google zip has no checksum and Vale no `tools.sha256` entry (Vale is a writer's step,
+  F-2); C-IT-1 does not redirect `TMPDIR`.
+- L2: the manifest test does not reject `latest` or a branch as a tag, nor compare the address
+  with `repository`.
+- L3: the documented command does not ignore the user's global Vale folders.
+- L4: `vale_manifest_problems` raises on a non-object entry and ignores unknown fields; C-TC-12's
+  second test checks the parser only; folder problems show the file name, not its path; C-IT-1
+  turns a network failure into a red test.
+- L5: the manifest's field names differ from Semgrep's (`repository`/`reason` against
+  `repo`/`why`; the spec names the former); "Vale (3.29.0)" in the page prose, read by TC-14;
+  `CONTRIBUTING.md` repeats `quality.md`'s tool list.
+
+Count: 17 raised, 15 distinct. Accepted: F-1, F-2, F-3 and the empty *Results*. Under the floor:
+eleven.

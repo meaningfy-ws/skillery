@@ -32,7 +32,8 @@ Edit `quality/vale/external.json` and the `Packages` line of `quality/vale/vale.
 manifest ids and the packages are the same set. Each entry names the `repository`, the release `tag`
 (never a branch or "latest"; a commit archive does not load), the `licence`, the `reason` and the
 `mode` `report-only`. Enable single rules by name in `vale.ini`, only those the developer marked
-against Meaningfy's voice; never commit a style file.
+against Meaningfy's voice; never commit a style file. Vale is a writer's step with no make target or
+`tools.sha256` entry (design D-12), so the *Add a tool* steps for make targets do not apply to it.
 
 ## Add a tool
 

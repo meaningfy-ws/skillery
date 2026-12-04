@@ -194,6 +194,8 @@ Held by the lead, 2026-12-04 (design D-65).
   `Microsoft.Terms` dropped as house-term-only, were marked against Meaningfy's voice. The
   developer marked three "would fix", each a failure by D-5's unit:
   - **F-documentation-10:** `Google.EmDash`, 201 findings; the voice bans the em dash.
+    The rule catches only a spaced em or en dash (`\s[—–]\s`), not `word—word`; the full "no em
+    dash" rule goes to #212.
   - **F-documentation-11:** `Google.Acronyms`, 468 findings.
   - **F-documentation-12:** `Google.Passive`, 447 findings.
 
