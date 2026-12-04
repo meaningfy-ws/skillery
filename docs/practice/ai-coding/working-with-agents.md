@@ -41,7 +41,7 @@ the briefs are in [`team-and-briefs.md`](../../../skills/epic-delivery/reference
 - **The lead** is your main session. It asks its open questions together in one round, each with options and a
   recommendation, records your answers, plans the stages and keeps the spine and the docs current.
 - **The members** each do one job: an architect and a planner while shaping; a builder, a reviewer
-  and a checker while delivering. Larger EPICs add an adversarial tester, and a UX designer when
+  and a checker while delivering. An adversarial tester joins a stage on its condition (`epic-delivery`, the stage loop's Prepare), and a UX designer when
   screens change.
 
 Members never ask you anything. If a member needs a decision, the lead brings it to you.

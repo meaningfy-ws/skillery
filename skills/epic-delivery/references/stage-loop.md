@@ -92,7 +92,8 @@ review set of each appetite is in
    - **The sort of the tester's tests**, in the one fix pass, before the gate run that checks it
      (with no finding above the floor, the sort is the whole pass). Its builder keeps a test that
      failed first for an accepted finding, a test that alone covers a scenario or an error-matrix
-     row, and one property per invariant the tester brief names; it deletes every other one (a test
+     row, and one property per invariant the tester brief names that no kept test already proves
+     (testing checklist rule 22); it deletes every other one (a test
      under the floor goes as the floor bullet says), moves the kept into files named by feature
      (testing checklist rule 21), and returns the kept list, the deleted list, each with its
      reason, and the refactoring opportunities it saw. The lead confirms the lists; the builder

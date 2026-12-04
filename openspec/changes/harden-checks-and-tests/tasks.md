@@ -168,7 +168,7 @@ No file of `meaningfy-code-review`, no builder card, no workflow file.
   of `code-principles-governance` and `epic-delivery`) and notes the removed `pr-review-modes`
   scenarios, in `evidence/acceptance.md` ([D-49](design.md#d-49)). *Acceptance:* the record
   names each scenario and the verdict.
-- [ ] 2.2 `tests/features/epic-delivery.feature`, written first, beside the scenarios of the
+- [x] 2.2 `tests/features/epic-delivery.feature`, written first, beside the scenarios of the
   condition, the floor and the result line: one scenario per scenario of *The adversarial tester
   works by stated methods* (a parser, an OpenAPI contract, a report without property rows, a stage
   without Python code, an invariant already proven) and one for the MODIFIED *A stage's
@@ -180,7 +180,7 @@ No file of `meaningfy-code-review`, no builder card, no workflow file.
 - 2.3 *Removed 2026-11-15 (D-30).* It set `reviews.MEDIUM.tester` in
   `epic-delivery.workflow.json`; the cell and its condition are written by
   `delivery-process-and-tools` (its DEC-3).
-- [ ] 2.4 `epic-delivery`. Replace the brief under `## Adversarial tester` in `team-and-briefs.md`
+- [x] 2.4 `epic-delivery`. Replace the brief under `## Adversarial tester` in `team-and-briefs.md`
   with [D-53](design.md#d-53)'s text, at most 950 bytes, and add its closing sentence to the
   paragraph after it; in step 4 of `stage-loop.md` change the sort's property clause as
   [D-56](design.md#d-56) writes it. The ledger row, the condition, the riskiest-task clause, the
