@@ -157,7 +157,7 @@ Files stage 2 edits, and nothing else:
 
 No file of `meaningfy-code-review`, no builder card, no workflow file.
 
-- [ ] 2.1 [A] On current `develop`, read before editing: the tester's brief and the paragraph
+- [x] 2.1 [A] On current `develop`, read before editing: the tester's brief and the paragraph
   after it (`team-and-briefs.md` § Adversarial tester), step 4's sort and the tester's ledger row
   (`stage-loop.md`), `testing-checklist.md`, `bdd-gherkin`'s *Quality checks*, `waste.md`'s rule-8
   clause, and the rows `CHK-2`, `CHK-5`, `CHK-17` and the `ROB` gap row; walk D-12's A-4, A-6, A-7
