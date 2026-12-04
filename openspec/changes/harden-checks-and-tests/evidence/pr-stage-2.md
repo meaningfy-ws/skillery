@@ -44,7 +44,23 @@ a rule for where to stop.
 
 ## Results
 
-RESULTS_PLACEHOLDER
+```text
+result: stage=2 role=reviewer lens=L1+L2 findings=13 accepted=5
+result: stage=2 role=reviewer lens=L3+L4+L5 findings=10 accepted=3
+```
+
+- Accepted (design D-67), each re-labelled Critical with its reason:
+  - F-1: the cut changed four rules' meaning and dropped two checker-shape examples (both
+    runs). Fixed by a fixer, paid by another cut; the lead restored one clause and one word the
+    fixer's own cut dropped.
+  - F-2: the Schemathesis pin disagreed with `dependencies.yaml`. Lead-fixed.
+  - F-3: the sort lacked the spec's "already proven by" reason. Lead-fixed.
+  - F-4: the brief did not ask for the edge cases tried on a stage without Python. Fixer.
+  - F-5: `CHK-153`'s owner order in `inventory.md`. Lead-fixed.
+  - The gates on the head, met by T3.
+- Under the floor: nine, one line each in D-67.
+- Fix pass, T3 on `af943b6`: `make validate`, exit 0; pytest 1719 passed, 25 skipped,
+  7 deselected (67 s); `openspec validate --strict`: valid. `cosmic-python`: 24,576 of 24,576.
 
 `tester: no`: the PLAN has no `## Invariants` row for this stage, and its only code is textual
 tests (D-66).
