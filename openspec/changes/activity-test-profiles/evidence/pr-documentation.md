@@ -33,7 +33,23 @@ against the house voice. Names #212 (Meaningfy's own Vale rules), which stays op
 
 ## Results
 
-RESULTS_PLACEHOLDER
+```text
+result: stage=1 role=reviewer lens=L1+L2 findings=7 accepted=3
+result: stage=1 role=reviewer lens=L3+L4+L5 findings=10 accepted=1
+```
+
+- Accepted (design D-66), each re-labelled Critical with its reason:
+  - F-1: `Google.EmDash` flags only a spaced dash, yet the docs said "no em dash". The developer
+    chose to keep it and call it what it is; the good fixture shows the limit; the full rule goes
+    to #212. A fixer.
+  - F-2: a project could not run the Vale step as written (no sync step; the skill pointed to the
+    wrong place and restated facts). A fixer.
+  - F-3: the catch file's red-run counts. Lead-fixed.
+  - The empty *Results*, filled here.
+- Under the floor: eleven, one line each in D-66.
+- Fix pass, T3 on `4f88e36`: `make validate`, exit 0; pytest 1736 passed, 26 skipped,
+  7 deselected (130 s); `openspec validate --strict`: valid. C-IT-1 re-run alone with Vale on
+  `PATH`: passed.
 
 `tester: no`: the stage adds configuration, fixtures and textual tests; INV-3 and INV-6 are
 proven by C-TC-11 and C-TC-12 (D-65).
