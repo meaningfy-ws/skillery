@@ -18,7 +18,8 @@ it in `docs-owed.md`.
 Once per project, and again when its docs gate changes, run the gate on a scratch page that holds a
 broken relative link (into an archived change) and a stale fact.
 
-- **Pass:** the gate fails the page. If it passes, say so in the PR description.
+- **Pass:** the gate fails the page on the broken link; few gates catch a stale fact, so name it
+  in the PR description as one the gate missed. If the gate passes the link, say so there too.
 - **Would have caught:** F-documentation-1 (issue #414), F-documentation-5 (`433afc9`).
 
 ## The scrub (publish)

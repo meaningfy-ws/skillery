@@ -566,3 +566,12 @@ Under the floor:
 
 Count: 17 raised, 15 distinct. Accepted: F-1, F-2, F-3 and the empty *Results*. Under the floor:
 eleven.
+
+<a id="d-67"></a>
+### D-67 The checker's unmet item, fixed now (owner, 2026-12-04)
+
+The checker failed stage 1 on one unmet item: the proposal's *Capabilities* line still named "the
+docs configuration" under `quality-checks`, whose requirement was deleted (D-65). The developer
+chose to fix it now, with the checker's two advisory points: the planted page's pass rule says
+the gate must fail the broken link and names a missed stale fact in the PR; the skill's Vale
+pointer names the project's fetched `.quality/README.md`. Lead-fixed, then one full-gates run.

@@ -86,7 +86,7 @@ loading this skill starts it. When it runs in a delivery, and the load order, ar
 
 Read `references/docs-checks.md` when you run `inventory`, `verify` or `publish`: it adds the
 old-wording search, the planted bad page and the scrub. At `verify`, run Vale as the Vale paragraph
-of `quality/README.md` says and list its findings in the PR description.
+of the project's `.quality/README.md` (fetched from skillery's `quality/`) says and list its findings in the PR description.
 
 - **Documents covered:** the manuals (user, installation, developer) and the architecture pages.
 - **Architecture pages:** the ADR-status rule is `architecture`'s; link each ADR to the change that
