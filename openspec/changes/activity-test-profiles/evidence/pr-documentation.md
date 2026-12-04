@@ -36,7 +36,13 @@ against the house voice. Names #212 (Meaningfy's own Vale rules), which stays op
 ```text
 result: stage=1 role=reviewer lens=L1+L2 findings=7 accepted=3
 result: stage=1 role=reviewer lens=L3+L4+L5 findings=10 accepted=1
+result: stage=1 role=checker verdict=fail findings=3 accepted=3
 ```
+
+- The checker failed the stage on one unmet item: the proposal's *Capabilities* line still named
+  the docs naming configuration. The developer chose to fix it now with the checker's two
+  advisory points (design D-67), lead-fixed; full gates on `51dfe86`: `make validate`, exit 0,
+  1736 passed, 26 skipped, 7 deselected (105 s); `openspec validate --strict`: valid.
 
 - Accepted (design D-66), each re-labelled Critical with its reason:
   - F-1: `Google.EmDash` flags only a spaced dash, yet the docs said "no em dash". The developer

@@ -1,27 +1,31 @@
-# Hand-over: activity-test-profiles, after stage 2
+# Hand-over: activity-test-profiles, after stage 1
 
 ## Done
-Section 0 and stage 2 (shaping), PR #421, merged after this note with `gh pr merge --admin` by the
-developer's grant (design D-56). #143 closes with it.
+Stage 1 (documentation, tasks 1.1 to 1.8 and 1.10), PR #428, merged after this note with
+`gh pr merge --admin` under rule P-0009 (design D-64). Both stages are built: `shaping.md` and
+`documentation.md` are closed families.
 
 ## Decided since the PLAN
-D-56 to D-63 (design.md, Delivery decisions).
+D-56 to D-67 (design.md, Delivery decisions); stage 1's are D-64 to D-67.
 
 ## Open
-- Next in the order is not this change. Design D-55: the rest of B's stage 1, then B's stage 2
-  (`harden-checks-and-tests`), then this change's stage 1.
-- Under the floor in D-62, for a later pass:
-  - the `plan-invariants` tripwire pattern matches no text;
-  - the six kinds are copied in the checklist, the template and the `CHK-149` row;
-  - four test-helper tidy-ups in `tests/test_test_strategy.py`.
-- `.venv` needs `requirements-quality.txt` (Hypothesis) for the INV-1 property to run locally;
-  CI skips it and relies on TC-1..9.
-- Open issue #415 (merge only on green CI) is the conflict D-56 overrode for this stage.
+- #212 (Meaningfy's own Vale rules) stays open. With the developer's consent, add a comment: the
+  full "no em dash" rule is its first candidate, since `Google.EmDash` flags only a spaced dash
+  (D-66, F-1).
+- Under the floor in D-66, for a later pass: eleven items, among them the Google zip's missing
+  checksum, the manifest's field names against Semgrep's, and C-IT-1 turning a network failure
+  into a red test.
+- Under the floor in D-62 (stage 2): the `plan-invariants` tripwire matches no text; four
+  test-helper tidy-ups.
+- Vale's first run creates empty `vale/` folders in the user's config and data homes
+  (`evidence/toolrun-vale.md`); the documented command does not isolate them.
 
 ## Next
-Stage 1 (documentation), task 1.1, once B's stage 2 is merged. Read first: tasks.md §1,
-design.md D-55, D-7, D-8, specs/documentation-workflow and specs/quality-checks.
+By D-55's order: `harden-checks-and-tests` stage 3 (the import-contract check and the closing
+check). Then this change's close (tasks.md § 6): the acceptance demo offered, the docs stage
+decided, and the archive after B's (D-50: C archives after B while a `quality-checks`
+requirement remains).
 
 ## Prompt
-Act as the team lead. Deliver stage 1 of openspec/changes/activity-test-profiles from handover.md,
-after checking that harden-checks-and-tests stage 2 is merged.
+Act as the team lead. Close openspec/changes/activity-test-profiles from handover.md (tasks.md
+§ 6), after harden-checks-and-tests has been archived.
