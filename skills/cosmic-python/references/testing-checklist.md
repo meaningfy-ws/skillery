@@ -1,6 +1,6 @@
 # Testing checklist
 
-The rules every test follows, written by a person or an agent. A builder's or tester's brief points
+The rules every test follows. A builder's or tester's brief points
 here as a standing rule. A project adds its own beside them, never copies them.
 
 ## Where tests live
@@ -28,13 +28,18 @@ here as a standing rule. A project adds its own beside them, never copies them.
 
 7. When the project stores RDF: assert on it by parsing it into a graph and comparing isomorphically; on failure, print the
    graph diff. Never compare serialisations as strings. *Checked by:* Semgrep `mfy-test-rdf-string-compare`
-8. Every rule of a rule table (a permission matrix, a validation rule set) gets a positive and a
-   negative case in a parametrised table, plus a test that every rule has a row.
+8. Every rule of a rule table (a permission matrix, a validation rule set) gets a positive case and
+   each distinct failure branch a negative case, in a parametrised table, plus a test that every
+   rule has a row. Rules that fail through one branch share one negative case.
    *Checked by:* review only, because it needs the rule table
 9. Assert on problem responses by status and `type`, not by message text.
-   *Checked by:* review only, because it needs the rule table
-10. Property-based tests (Hypothesis) cover invariants: round trip, order independence, bounds. CI
-    runs them derandomised. Every other random generator is seeded.
+   *Checked by:* review only, because it needs each response's contract
+10. Property-based tests (Hypothesis) cover invariants: round trip, order independence, bounds; a
+    stateful test (`RuleBasedStateMachine`) where behaviour depends on the order of calls;
+    Schemathesis (`schema.parametrize()`, `case.call_and_validate()`) where the project has an
+    OpenAPI contract. A property is written instead of the example cases of its invariant, never
+    on top of them, and only where named equivalence classes cannot cover the input. CI runs them
+    derandomised. Every other random generator is seeded.
     *Checked by:* review only, because invariants are a design judgement
 11. One assert per idea in unit and feature tests, each with a message. No `and` chains. Each
     Gherkin `Then` asserts one thing. *Checked by:* Ruff `PT018` (partial: messages are reviewed)
@@ -75,6 +80,10 @@ here as a standing rule. A project adds its own beside them, never copies them.
     *Checked by:* review only, because test-suite-care audits it
 21. A file of adversarial tests is named by the feature it attacks, never by the stage that wrote it.
     *Checked by:* review only, because test-suite-care audits it
+22. Write the minimal necessary and sufficient set: one test per spec scenario, error-matrix row or
+    rule branch, and stop; no case is added for confidence. A builder's report names, for each test
+    it adds, the scenario, row or branch it covers.
+    *Checked by:* review only, because it needs the PLAN's rows
 
 `test-suite-care` audits a suite against these rules.
 
@@ -89,3 +98,4 @@ here as a standing rule. A project adds its own beside them, never copies them.
 | 19 | Duplication across tiers | Vocke, "The Practical Test Pyramid" |
 | 20 | Slow Tests | *Software Engineering at Google*, ch. 11 |
 | 21 | Tests filed by history | a recorded failure (EPIC `test-suite-care`) |
+| 22 | Tests added for confidence | a recorded failure (issue #389) |

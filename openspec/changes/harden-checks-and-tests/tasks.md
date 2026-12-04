@@ -191,7 +191,7 @@ No file of `meaningfy-code-review`, no builder card, no workflow file.
   the stage loop's Prepare)" (the lead's decision, 2026-12-03). *Acceptance:* the four parts of
   D-53's brief are present; the doc line reads as above; spec *The adversarial tester works by
   stated methods* and *A stage's adversarial tests are distilled before the stage merges*.
-- [ ] 2.5 The testing rules ([D-54](design.md#d-54), [D-55](design.md#d-55)). In
+- [x] 2.5 The testing rules ([D-54](design.md#d-54), [D-55](design.md#d-55)). In
   `testing-checklist.md`: rule 22 with its *Sources* row and its "Checked by" value; rules 8 and 10
   as D-54 writes them. In `principles-and-anti-patterns.md`: the `BP-COVERAGE-PER-LAYER` sentence.
   In `skills/test-suite-care/references/waste.md`: the rule-8 clause as a citation. In
@@ -208,7 +208,7 @@ No file of `meaningfy-code-review`, no builder card, no workflow file.
   scenarios *Where to stop*, *Rules that fail through one branch*, *A property and its
   examples*, *Examples rows in one class* and *Coverage below the floor*; `prose_budget` green;
   spec *The testing checklist carries the rules that keep a suite small and quick*.
-- [ ] 2.6 [A] `test-strategy` rows, cited by id (their lines moved, [D-50](design.md#d-50)):
+- [x] 2.6 [A] `test-strategy` rows, cited by id (their lines moved, [D-50](design.md#d-50)):
   - `CHK-2`, "rules 1-21" → "rules 1-22" in all three places: `software.md` (the `VER` row, line 9
     on 0deed86, and the `ADQ` row, line 35) and `inventory.md` (line 15). In
     `tests/test_test_suite_care.py` T-15, "rules 1-21" becomes "rules 1-22" in both assertions
