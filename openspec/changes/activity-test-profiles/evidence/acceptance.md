@@ -37,3 +37,15 @@ are merged.
 - **When:** 2026-12-03.
 - **Verdict:** "Sign off all 12", in answer to the lead's question at the start of stage 2
   (design D-57).
+
+## Stage 1 sign-off (task 1.4)
+
+- **What:** the new requirement *The docs stage checks for stale, unproven and unsafe pages*
+  (`specs/documentation-workflow`) and its three scenarios (*A renamed command*, *A gate that
+  passes a broken link*, *A client name on a public page*); the rewritten `test-strategy`
+  scenario *A gap without a failure*; noted as deleted, the two ls-lint docs requirements
+  (`documentation-workflow`, `quality-checks`), as ls-lint was not adopted.
+- **Who:** the developer.
+- **When:** 2026-12-04.
+- **Verdict:** "Sign off all", with the decision table of `evidence/survey-documentation.md`
+  (design D-65).

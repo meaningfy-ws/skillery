@@ -486,3 +486,40 @@ the baseline re-runs, then one full-gates run, and nothing else.
   goes into `tests/test_test_strategy.py`: a breaking row followed by a separator line.
 
 The PR body's stale gate report is corrected at merge.
+
+<a id="d-64"></a>
+### D-64 Preflight of stage 1 (task 1.1), and its authority
+
+`develop` at `8d9b738` holds the rest of B's stage 1 (PR #422) and B's stage 2 (PR #423), so D-55's
+start condition holds. Differences from the PLAN:
+
+- The tester brief, as B's stage 2 left it, still takes one property per `## Invariants` row, and
+  first names the existing test that proves it (B design D-53). D-50's trace already reads the row,
+  not the kind of test, so nothing changes here.
+- `quality/README.md` has a four-column table (check, tool, file, owner) and prose under it; task
+  1.6's three facts and skip note per check go in that prose, one sentence each, not as new columns.
+- Neither Vale nor ls-lint is on `PATH`. Task 1.3 fetches both into scratch; task 1.5 needs them on
+  `PATH` for the red-first runs.
+- The next free id is `CHK-154`.
+- *Authority.* Rule P-0009 and `epic-delivery` *Authority* (PR #427): the developer's standing
+  grant names a green `make validate` on the head commit as the merge condition; merge with
+  `--admin`, never on a red check. *Review set:* MEDIUM, the two grouped runs and the checker.
+
+<a id="d-65"></a>
+### D-65 Stage 1's owner round and the facts of D-8 (owner, 2026-12-04)
+
+- *Decisions* (`evidence/survey-documentation.md`): `ADQ`, `ROB`, `RSK` `fill`; `CLR` `fill`
+  with Vale and three rules the developer marked (`Google.EmDash`, `Google.Acronyms`,
+  `Google.Passive`); ls-lint on docs `accept`, not adopted. Its requirement in the
+  `quality-checks` delta is deleted; the `documentation-workflow` delta's naming requirement is
+  replaced by *The docs stage checks for stale, unproven and unsafe pages*, signed off with the
+  rewritten `test-strategy` scenario *A gap without a failure* (`evidence/acceptance.md`).
+  Worked example 2 no longer holds for `RSK` (F-documentation-7) and is rewritten as an accept of
+  the ls-lint candidate.
+- *Vale's facts, from task 1.3* (`evidence/toolrun-vale.md`): Vale 3.29.0. (a) `sync` writes to
+  `<StylesPath>/<Package>/`: confirmed. (b) `Packages` takes a release zip at its tag; a commit
+  archive syncs but does not load, so the pin is the release tag, as the delta already requires.
+  (c) single rules can be enabled with no `BasedOnStyles`: confirmed. The package repositories
+  moved to `vale-cli`; the manifest uses those addresses. Only the Google package is needed.
+- *Tester:* no. The stage adds configuration, fixtures and textual tests; the PLAN's
+  `## Invariants` rows INV-3 and INV-6 are proven by C-TC-11 and C-TC-12, not by the tester.

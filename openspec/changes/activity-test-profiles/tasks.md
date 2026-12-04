@@ -68,15 +68,15 @@ checker of `epic-delivery`'s review set.
 
 ## 1. Stage 1: documentation (second)
 
-- [ ] 1.1 Preflight for `documentation.md` and the `documentation-workflow` and `quality-checks`
+- [x] 1.1 Preflight for `documentation.md` and the `documentation-workflow` and `quality-checks`
   deltas: the rest of B's stage 1 and B's stage 2 are merged; read `quality/README.md` and the
   tester's brief as B left them; record each difference as a `D-n` (design.md#d-55).
-- [ ] 1.2 Copy the four gap rows into `evidence/survey-documentation.md`; run the survey searches
+- [x] 1.2 Copy the four gap rows into `evidence/survey-documentation.md`; run the survey searches
   (design.md#d-5; spec *A family's failures come from a recorded survey*).
-- [ ] 1.3 Tool runs: Vale and ls-lint into scratch; confirm the facts of D-8 first; run on `docs/`;
+- [x] 1.3 Tool runs: Vale and ls-lint into scratch; confirm the facts of D-8 first; run on `docs/`;
   write `evidence/toolrun-vale.md` and `evidence/toolrun-ls-lint-docs.md` (design.md#d-7,
   design.md#d-8, design.md#d-17; spec *A tool is adopted only after a run on a real tree*).
-- [ ] 1.4 Owner round, kinds 1 to 3; rules marked against Meaningfy's voice (design.md#d-6,
+- [x] 1.4 Owner round, kinds 1 to 3; rules marked against Meaningfy's voice (design.md#d-6,
   design.md#d-39).
 - [ ] 1.5 *Fill only.* Tools on `PATH`, network for Vale's sync: fixture pairs and C-TC-9 to
   C-TC-12, C-IT-1, C-IT-2 for each adopted tool, red first; then the files and their
@@ -117,7 +117,7 @@ In the order of design.md#d-55.
 
 - [x] 0.1 · [ ] 0.2 · [ ] 0.3 · [ ] 0.4 · [ ] 0.5
 - [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.10 · [ ] 2.8 · [ ] 2.11 · [ ] 2.9
-- [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 1.8 · [ ] 1.10
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 1.8 · [ ] 1.10
 - [ ] 6.1 · [ ] 6.2 · [ ] 6.3
 
 ## Verification
