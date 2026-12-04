@@ -18,10 +18,20 @@ To add a check, a source or a tool, see [`docs/development/quality.md`](../docs/
 | No free string as a key or attribute name | Semgrep, report-only | `semgrep/report-only/mfy-free-string-key.yaml` | `cosmic-python` (catalogue `AP-FREESTR-ANYLAYER`) |
 | A suppression carries a reason | Semgrep, own pass | `semgrep/suppressions/mfy-suppression-without-reason.yaml` | `project-setup` (`config-files.md`, *Suppressions*) |
 | External rule sources, pinned by commit | Semgrep | `semgrep/external.json` | `project-setup` |
+| No em dash, undefined acronym or passive sentence in documentation | Vale, report-only | `vale/vale.ini` | `technical-writing` |
+| Vale's external styles, pinned by release tag | Vale | `vale/external.json` | `technical-writing` |
 | No `utils`, `helpers`, `port`, `factory`, `manager` or `errors` file names | ls-lint | `ls-lint/python-project.yml` | `project-setup` (checks `cosmic-python` names) |
 | Makefile hygiene and required targets | checkmake | `checkmake/python-project.ini` | `project-setup` |
 
 Report-only rules print their findings and never fail the build. A gating rule fails it.
+
+Vale's styles are fetched, never committed: `vale sync --config .quality/vale/vale.ini` writes them
+beside the configuration, and `StylesPath` is relative to it.
+
+Vale runs in the `verify` phase of the documentation workflow, as
+`vale --config .quality/vale/vale.ini --glob='*.md' --no-exit docs`; it never blocks, and it costs
+about 2 s on 90 pages. Without `.quality/` or without Vale, the run is skipped with a one-line note
+in the PR.
 
 The suppression rule runs in its own pass with `--disable-nosem`, because a bare `# nosemgrep`
 would otherwise hide the rule that looks for it. For the same reason its fixture cannot test a

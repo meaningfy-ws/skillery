@@ -290,9 +290,11 @@ D-51 makes the missing create show:
 
 The gate (D-52) fails the first and passes the second.
 
-**Worked example 2, an accept.** `documentation.md` `RSK`: no issue, no archived finding, kind 1
-"None seen". *Check* "No recorded failure as of `<date>`; searched: skillery issues, archived
-evidence, the developer (change activity-test-profiles)", `accepted`. No skill edited.
+**Worked example 2, an accept.** The ls-lint candidate for docs names (stage 1): its run on
+`docs/` found nothing, no issue or archived finding records a naming defect, and kind 2 had no rule
+to mark. It is not adopted, its requirements are deleted, and the decision table says why. No
+skill is edited for it. *(Rewritten 2026-12-04, D-65: `RSK` was this example until the survey
+found F-documentation-7.)*
 
 ### Tests and proofs
 

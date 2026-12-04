@@ -228,6 +228,14 @@
   provenance: not reviewed
   used_by: project-setup templates (`make check-makefile`), `quality/checkmake/`, `tests/test_quality.py`
   claude_install: the release binary on PATH (skillery, by hand) or `make quality-tools` (a project, checked against `scripts/quality/tools.sha256`)
+- name: Vale
+  kind: cli-tool
+  summary: 'the prose linter behind `quality/vale/`, report-only; MIT, [errata-ai/vale](https://github.com/errata-ai/vale)'
+  source: GitHub release binaries of errata-ai/vale
+  pin: '3.29.0'
+  provenance: not reviewed
+  used_by: technical-writing (the `verify` phase of the documentation workflow), `quality/vale/`, `tests/test_quality.py`
+  claude_install: the release binary on PATH, then `vale sync --config <ini>` for the styles `quality/vale/external.json` pins
 - name: Hypothesis
   kind: framework
   summary: 'the property-based testing library of the tester and, from stage 3 of `harden-checks-and-tests`, of `tests/test_quality_properties.py`; MPL-2.0, [HypothesisWorks/hypothesis](https://github.com/HypothesisWorks/hypothesis)'

@@ -27,7 +27,8 @@ and `make validate` is green. That is the only checklist; this page has none of 
 ## Tools for the tests of `quality/`
 
 See [`docs/development/quality.md`](docs/development/quality.md#how-skillery-tests-the-checks):
-without the tools, their tests skip.
+without the tools (Semgrep, Ruff, ls-lint, checkmake, Vale), their tests skip. Vale is the release
+binary on `PATH`; its test fetches the pinned styles into a temporary folder.
 
 ## Licence
 

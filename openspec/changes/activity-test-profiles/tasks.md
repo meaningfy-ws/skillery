@@ -78,17 +78,17 @@ checker of `epic-delivery`'s review set.
   design.md#d-8, design.md#d-17; spec *A tool is adopted only after a run on a real tree*).
 - [x] 1.4 Owner round, kinds 1 to 3; rules marked against Meaningfy's voice (design.md#d-6,
   design.md#d-39).
-- [ ] 1.5 *Fill only.* Tools on `PATH`, network for Vale's sync: fixture pairs and C-TC-9 to
+- [x] 1.5 *Fill only.* Tools on `PATH`, network for Vale's sync: fixture pairs and C-TC-9 to
   C-TC-12, C-IT-1, C-IT-2 for each adopted tool, red first; then the files and their
   `quality/README.md` rows; Vale in `docs/development/quality.md` and `CONTRIBUTING.md`; red and
   passed output kept (design.md#d-9, design.md#d-18).
-- [ ] 1.6 *Fill only.* The three facts and the skip note per check in its `quality/README.md` row;
+- [x] 1.6 *Fill only.* The three facts and the skip note per check in its `quality/README.md` row;
   `technical-writing`: the `verify` step and one sentence per check with the naming rule, body
   measured before and after in `evidence/catch-documentation.md`; Vale in `dependencies.yaml`
   (design.md#d-12, design.md#d-39; `documentation-workflow` delta; CK-3).
-- [ ] 1.7 *Fill only, for `ADQ`, `ROB` or `RSK` with a failure:* the signed-off requirement, the
+- [x] 1.7 *Fill only, for `ADQ`, `ROB` or `RSK` with a failure:* the signed-off requirement, the
   worked example, the check in `technical-writing/references/` with its pointer (design.md#d-14).
-- [ ] 1.8 Close for `documentation.md`: `CLOSED_FAMILIES` red then green, rows, conditional
+- [x] 1.8 Close for `documentation.md`: `CLOSED_FAMILIES` red then green, rows, conditional
   requirements kept or deleted (an emptied delta's folder and *Capabilities* line go too), catch
   file, CHANGELOG (design.md#d-10, design.md#d-11, design.md#d-14).
 - [ ] 1.10 The checker with CK-3 and CK-5; the PR body in `evidence/pr-documentation.md` first; one
@@ -117,7 +117,7 @@ In the order of design.md#d-55.
 
 - [x] 0.1 · [ ] 0.2 · [ ] 0.3 · [ ] 0.4 · [ ] 0.5
 - [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.10 · [ ] 2.8 · [ ] 2.11 · [ ] 2.9
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 1.8 · [ ] 1.10
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [ ] 1.10
 - [ ] 6.1 · [ ] 6.2 · [ ] 6.3
 
 ## Verification

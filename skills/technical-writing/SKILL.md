@@ -37,7 +37,8 @@ source).
    tool it runs on (its `--version`). Fix the README link.
 4. **Verify.** Run the page's commands in a scratch environment (a fresh container or config, so
    nothing already installed helps), then the project's docs gate (named in its `AGENTS.md`
-   *Checks* block). Both must pass; fix and re-run a failure.
+   *Checks* block). Both must pass; fix and re-run a failure. Run Vale too; its findings go in the
+   PR description and do not block.
 5. **Cold-read** the how-to (*The cold reader* below): brief a fresh agent with only the draft page
    and "carry it out". In `evidence/cold-read.md`, one row per step: what it did, where it got
    stuck, the fix. Read again until nothing is stuck.
@@ -80,9 +81,14 @@ loading this skill starts it. When it runs in a delivery, and the load order, ar
 |---|---|---|
 | inventory | List the pages owed (missing, false, stale): page, owed, type, check | `evidence/docs-owed.md` |
 | write | Write them; architecture pages go through `architecture`'s method | the pages |
-| verify | Run the snippets and the project's docs gate | the gate's output, in the PR description |
+| verify | Run the snippets, the project's docs gate and Vale | the gate's output and Vale's findings, in the PR description |
 | cold-read | Run the cold reader on the task-oriented pages | `evidence/cold-read.md` |
-| publish | Open the PR | the PR |
+| publish | Scrub the changed pages, then open the PR | the PR |
+
+Read `references/docs-checks.md` when you run `inventory`, `verify` or `publish`: it adds the
+old-wording search, the planted bad page and the scrub. At `verify`, run Vale from the project's fetched `.quality/`
+folder and list its findings in the PR description; it never blocks. With no `.quality/` or no Vale,
+skip it with a one-line note. Its command and cost are in the Vale row of `quality/README.md`.
 
 - **Documents covered:** the manuals (user, installation, developer) and the architecture pages.
 - **Architecture pages:** the ADR-status rule is `architecture`'s; link each ADR to the change that
@@ -114,4 +120,4 @@ governs Reference and How-to output.
 run the full clarity gate (`clarity-gate`), or write/modify production code or tests.
 **Related:** `clarity-gate` (full gate), `epic-planning`, `epic-delivery` (order of the docs stage, when the cold reader runs), `architecture` (method for C4 and ADR pages), `explanatory-writing` (Explanation-quadrant texture), `writing-antipatterns` (genre-conditional failure modes for Tutorial/How-to/Reference), `executive-communication` (answer-first structure when a document carries a recommendation).
 
-Answers `VAL, VER, CLR` in `test-strategy`'s matrix (`references/documentation.md`, `references/generic-writing.md`).
+Answers `VAL, VER, ADQ, ROB, CLR, RSK` in `test-strategy`'s matrix (`references/documentation.md`, `references/generic-writing.md`).
