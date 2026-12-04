@@ -47,6 +47,7 @@ a rule for where to stop.
 ```text
 result: stage=2 role=reviewer lens=L1+L2 findings=13 accepted=5
 result: stage=2 role=reviewer lens=L3+L4+L5 findings=10 accepted=3
+result: stage=2 role=checker verdict=pass findings=0 accepted=0
 ```
 
 - Accepted (design D-67), each re-labelled Critical with its reason:
