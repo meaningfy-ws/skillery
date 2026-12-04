@@ -129,14 +129,14 @@ evidence in `evidence/spike-<topic>.md`, and its code is not kept.
 
 > **Goal:** break stage `<s>` of `<id>` as the adversary of `test-strategy` (`ROB`, `RSK`): edge
 > cases, bad input, failures, limits. Tests only, never production code. **Method:** one property
-> per invariant in the PLAN's `## Invariants` section, or per error-matrix row where it has none;
-> name the test and assert that already proves it, else write one (testing checklist rules 10 and
-> 22). No Python changed: say so and try edge cases by hand. **Read:** the stage's tasks, scenarios
+> per invariant in the PLAN's `## Invariants`, or per error-matrix row if none;
+> name the test and assert that already proves it, else write one (checklist rules 10 and
+> 22). No Python changed: say so and report edge cases tried by hand. **Read:** the stage's tasks, scenarios
 > and diff range (run right after the riskiest task: that task's diff only). **Standing rules:** as
 > for the builder. **Report:** base report + a row per property and per test added: what it attacks
 > (or "none" and why), the test (new or existing), the method, failed on its first run (docstring
 > "found <defect id>" or "probe of <decision id>") + each failing test with what it shows +
-> Upstream findings and the result line, at most `<subagent_report_max_lines>` lines.
+> Upstream findings, the result line, at most `<subagent_report_max_lines>` lines.
 
 A failing test is a finding: the lead decides it in step 4, under the floor. A failure in our library becomes an
 upstream issue, not a fix here. A report on a Python stage without its property rows is incomplete: the lead returns it and re-runs nothing.

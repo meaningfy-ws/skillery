@@ -94,7 +94,8 @@ review set of each appetite is in
      failed first for an accepted finding, a test that alone covers a scenario or an error-matrix
      row, and one property per invariant the tester brief names that no kept test already proves
      (testing checklist rule 22); it deletes every other one (a test
-     under the floor goes as the floor bullet says), moves the kept into files named by feature
+     under the floor goes as the floor bullet says; a property that repeats a kept test goes with
+     the reason "already proven by `<test>`"), moves the kept into files named by feature
      (testing checklist rule 21), and returns the kept list, the deleted list, each with its
      reason, and the refactoring opportunities it saw. The lead confirms the lists; the builder
      restores a deletion the lead does not confirm, in the same pass. The PR lists each deleted
