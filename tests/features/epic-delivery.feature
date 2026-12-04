@@ -271,6 +271,50 @@ Feature: The lead delivers a gated PLAN with a team scaled to the appetite
     And no second fix pass follows
     And the stage PR lists each deleted test with its reason
 
+  # harden-checks-and-tests D-53. Spec epic-delivery: The adversarial tester works by stated methods (A stage that changes a parser).
+  @manual
+  Scenario: The tester writes a round-trip property for a changed parser
+    Given a stage that changed a parser and its serialiser, and no test proves the round trip
+    When the tester is dispatched
+    Then its report has a row for the round-trip property with the Hypothesis test it wrote and whether it passed
+
+  # harden-checks-and-tests D-53. Spec epic-delivery: The adversarial tester works by stated methods (A stage with an OpenAPI contract).
+  @manual
+  Scenario: The tester runs Schemathesis on an OpenAPI contract
+    Given a stage that changed an endpoint of a service that has an OpenAPI contract
+    When the tester is dispatched
+    Then it runs Schemathesis against that contract and reports the result
+
+  # harden-checks-and-tests D-53. Spec epic-delivery: The adversarial tester works by stated methods (A report without property rows).
+  @manual
+  Scenario: A report without property rows is returned
+    Given a tester's report on a Python stage lists tests and has no property rows
+    When the lead reads it
+    Then the lead returns it as incomplete and re-runs nothing
+
+  # harden-checks-and-tests D-53. Spec epic-delivery: The adversarial tester works by stated methods (A stage without Python code).
+  @manual
+  Scenario: A stage without Python code gets edge cases by hand
+    Given a stage that changed only skill files
+    When the tester is dispatched
+    Then its report says no property-based method applied and lists the edge cases it tried
+
+  # harden-checks-and-tests D-53. Spec epic-delivery: The adversarial tester works by stated methods (An invariant already proven).
+  @manual
+  Scenario: The tester writes nothing for an invariant a test already proves
+    Given the builder's test "test_order_total_is_never_negative" already asserts the invariant "an order total is never negative"
+    When the tester is dispatched
+    Then it writes no test for that invariant
+    And its report's row names that test and its assert
+
+  # harden-checks-and-tests D-56. Spec epic-delivery: A stage's adversarial tests are distilled (A property already proven by a kept test).
+  @manual
+  Scenario: A property already proven by a kept test is deleted
+    Given the tester, run right after the riskiest task, wrote a property that passed on its first run
+    And a later builder's test of the same stage asserts the same invariant
+    When the builder of the stage's one fix pass sorts the tests
+    Then it deletes the property with the reason "already proven by" and that test's name
+
   Scenario Outline: Builders work through the code tools, not the shell
     Given a builder on a programming task in a session that <has>
     When it needs to <need>

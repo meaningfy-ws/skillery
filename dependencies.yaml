@@ -240,7 +240,7 @@
   kind: framework
   summary: 'contract-driven API tests from an OpenAPI schema, used by the tester; MIT, [schemathesis/schemathesis](https://github.com/schemathesis/schemathesis)'
   source: PyPI schemathesis
-  pin: '4.33.4'
+  pin: '4.34.4'
   provenance: not reviewed
   used_by: project-setup templates (the `test` group of a project with an API, from stage 2 of `harden-checks-and-tests`)
   claude_install: pip, in the project's `test` group

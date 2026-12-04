@@ -1741,6 +1741,68 @@ Delivery of the rest of stage 1 (tasks 1.7, 1.12, 1.14, 1.16), from 2026-12-03:
   F-3 and the gates-on-head item. Under the floor: six from the reviewers and one from the
   checker.
 
+Delivery of stage 2 (tasks 2.1 to 2.7), from 2026-12-04:
+
+- <a id="d-66"></a>**D-66 Prepare of stage 2 (owner, 2026-12-04).**
+  - *Authority.* As D-63: commit, push and PR, and merge with `gh pr merge --admin` without
+    waiting for CI, overriding "merge only on green CI" (#415); the lead's local `make validate`
+    on the head is the merge gate. The closing comment on #389 and the new issue for item 8
+    (task 2.7) are in the grant. It ends with this stage's PR.
+  - *Review set.* Two grouped runs (L1+L2, L3+L4+L5), RISK-12's budget cut a named focus in
+    both, then the checker; not the five single lenses.
+  - *Tester:* no. The PLAN has no `## Invariants` row for this stage, and its only code is
+    textual tests (T-11, T-15, TC-15).
+  - *Sign-off:* the re-shape's scenarios, all signed off (`evidence/acceptance.md`).
+  - *Walk of D-50 on 88465e7 (RISK-16).* The brief (lines 128 to 140), the ledger row, the sort
+    (line 95), `waste.md` line 27 and `bdd-gherkin` line 66 are as D-50 and D-53 to D-56 say.
+    Differences: `CHK-5`, `CHK-17` and the `ROB` gap row are now `software.md` lines 45, 47
+    and 48; `BP-COVERAGE-PER-LAYER` is line 24 and has a *Checked by* cell since stage 1, so
+    D-54's sentence goes into its rule cell; checklist rule 9's *Checked by* reads "because it
+    needs the rule table", a copy slip of stage 1 (rule 9 is about problem responses), fixed in
+    task 2.5 as a light chore; the next free id is `CHK-153`. `cosmic-python` has 2 bytes free
+    (24,574 of 24,576), so task 2.5 pays its whole addition with an equal cut (D-61).
+- <a id="d-67"></a>**D-67 Findings of stage 2 (step 4).** L1+L2: 13 findings; L3+L4+L5: 10; no
+  Critical raised; 19 distinct by `file:line`. Accepted, each re-labelled Critical:
+  - **F-1** The cut changed four rules' meaning, which D-61 forbids: `PR-MODELS-OVER-DICTS`
+    lost "function or file" before "boundary" (both runs); `BP-VALIDATE-AT-BOUNDARY` lost
+    "explicit" (both); `BP-EXCEPTIONS-MODULE` lost the invariant, operational and business
+    kinds (both); `AP-FREESTR-ANYLAYER` and `AP-DICT-AS-MODEL` lost the one example that shows
+    the shape their checker flags (`PLR2004`'s comparison, the Semgrep fixture's
+    `return {...}, 200`). Restored, paid by another cut inside the skill. A fixer.
+  - **F-2** `schemathesis` is pinned `4.34.4` in the template and `4.33.4` in
+    `dependencies.yaml`: one fact, two values. The registry follows the lock. Lead-fixed.
+  - **F-3** The spec's "already proven by" reason is missing from step 4's sort (D-56 asks for
+    it). Lead-fixed.
+  - **F-4** Spec *A stage without Python code* needs the report to list the edge cases tried;
+    the brief only says to try them. A fixer, the brief kept at or under 950 bytes.
+  - **F-5** `CHK-153`'s owner is `epic-delivery` in `software.md` but `inventory.md` lists the
+    `cosmic-python` file first (the stage 1 F-1 defect). Lead-fixed.
+  - The gates ran on `4accedd`, not the head, and the PR's *Results* were empty. T3 covers it.
+  - *Record, no fix:* the cut itself. Task 2.5 named only the `BP-COVERAGE-PER-LAYER` row in
+    `principles-and-anti-patterns.md`; D-47 and D-66 allow an equal cut anywhere in the skill,
+    so the cut also edited about 25 catalogue rows and `SKILL.md` line 96. They are examples
+    and wording, listed in builder B's report, with F-1 put back.
+
+  Under the floor:
+  - Rule 10 does not say which tier runs Schemathesis; rule 3 already keeps the network out of
+    the unit tier.
+  - TC-15 does not assert "reports gaps against the scenarios", and the row gives no reading
+    of uncovered code.
+  - TC-15's helpers raise `AttributeError` or `StopIteration` on a missing rule instead of a
+    named assert; they still fail.
+  - TC-14 does not cover Hypothesis or Schemathesis; the registry's Hypothesis pin is a
+    sentence.
+  - `CHK-5` and `CHK-153` both name stateful tests and Schemathesis (task 2.6 asked for both);
+    `CHK-5`'s name differs between `software.md` and `inventory.md`.
+  - TC-15 parses the checklist a third way, beside `catalogue_entries` and `_rule_numbers`.
+  - Other dropped examples and pointers (`graph_store` "as a repository", "not as free
+    strings", "of this skill's body").
+  - The PR body's "6 failed" names no test.
+  - Three lines left unwrapped.
+
+  Count: 23 raised, 19 distinct. Accepted: F-1 to F-5 and the gates-on-head item. Under the
+  floor: nine.
+
 ## Open Questions
 
 None blocking. Answered by the developer on 2026-11-14 (`inputs/qa.md`, round 8):

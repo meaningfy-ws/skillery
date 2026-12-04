@@ -930,3 +930,44 @@ def test_each_tool_version_agrees_across_files():
     for tool, pin in registered.items():
         versions[tool].add(pin)
     assert {t: v for t, v in versions.items() if len(v) != 1} == {}
+
+
+# --- TC-15 the stopping rule and its neighbours (design D-54, D-55) -----------------------------
+
+def _checklist_rule(n):
+    text = (COSMIC / "references/testing-checklist.md").read_text(encoding="utf-8")
+    body = re.search(rf"^{n}\. (.*?)(?=^\d+\. |^## |\Z)", text, re.M | re.S).group(1)
+    return " ".join(body.split())
+
+
+def _missing(text, phrases):
+    return [p for p in phrases if p not in text]
+
+
+def test_where_to_stop_rule_22_holds_its_phrases():
+    phrases = ("minimal necessary and sufficient", "for confidence", "report names")
+    assert _missing(_checklist_rule(22), phrases) == [], "Where to stop"
+
+
+def test_rules_that_fail_through_one_branch_rule_8_holds_its_phrases():
+    phrases = ("distinct failure branch", "share one negative case")
+    assert _missing(_checklist_rule(8), phrases) == [], "Rules that fail through one branch"
+
+
+def test_a_property_and_its_examples_rule_10_holds_its_phrases():
+    phrases = ("RuleBasedStateMachine", "Schemathesis", "instead of the example cases")
+    assert _missing(_checklist_rule(10), phrases) == [], "A property and its examples"
+
+
+def test_examples_rows_in_one_class_bdd_gherkin_quality_checks():
+    gherkin = (ROOT / "skills/bdd-gherkin/SKILL.md").read_text(encoding="utf-8")
+    checks = gherkin.split("## Quality checks", 1)[1].split("\n## ", 1)[0]
+    phrase = "One `Examples:` row per equivalence class or boundary"
+    assert phrase in checks, "Examples rows in one class"
+
+
+def test_coverage_below_the_floor_the_row_holds_its_phrases():
+    principles = (COSMIC / "references/principles-and-anti-patterns.md").read_text(encoding="utf-8")
+    row = next(line for line in principles.splitlines() if line.startswith("| `BP-COVERAGE-PER-LAYER`"))
+    phrases = ("80%", "never add a test only to raise the number")
+    assert _missing(row, phrases) == [], "Coverage below the floor"

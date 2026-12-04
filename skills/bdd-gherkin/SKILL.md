@@ -64,6 +64,7 @@ Scenario Outline: <description>
       untraceable, invented behaviour.
 - [ ] Every test-case-spec row and every error-matrix row has a scenario.
 - [ ] `Scenario Outline` used wherever multiple data variations apply.
+- [ ] One `Examples:` row per equivalence class or boundary; no two rows in one class.
 - [ ] No implementation details leak in (no SQL / API paths / class names).
 - [ ] No step joins two actions with 'and'.
 - [ ] Files are syntactically valid Gherkin.

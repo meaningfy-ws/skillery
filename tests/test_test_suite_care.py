@@ -477,13 +477,13 @@ def test_waste_rows_checklist_rules_and_cited_numbers():
     rows = re.findall(r"^\| (W-\d+) \|.*\| ([123]) \|\s*$", waste, re.M)
     assert [r[0] for r in rows] == [f"W-{n}" for n in range(1, 9)]
     checklist = CHECKLIST.read_text()
-    assert _rule_numbers(checklist) == list(range(1, 22))
+    assert _rule_numbers(checklist) == list(range(1, 23))
     sources = checklist.split("## Sources", 1)[1]
-    for n in (6, 14, 17, 18, 19, 20, 21):
+    for n in (6, 14, 17, 18, 19, 20, 21, 22):
         assert re.search(rf"^\| {n} \|", sources, re.M), n
     for path in SKILL.rglob("*.md"):
         for n in re.findall(r"\brules? (\d+)", path.read_text()):
-            assert 1 <= int(n) <= 21, (path, n)
+            assert 1 <= int(n) <= 22, (path, n)
 
 
 # T-12
@@ -506,8 +506,8 @@ def test_strategy_rows_rule_count_and_gherkin_box():
     assert len(chk2) == 2
     for line in chk2:
         assert "`make test-fast`" in line and "`make test-changed`" in line, line
-    assert software.count("rules 1-21") == 2
-    assert "rules 1-21" in (STRATEGY / "inventory.md").read_text()
+    assert software.count("rules 1-22") == 2
+    assert "rules 1-22" in (STRATEGY / "inventory.md").read_text()
     for path in (ROOT / "skills").rglob("*.md"):
         assert "rules 1-16" not in path.read_text(encoding="utf-8"), path
     gherkin = (ROOT / "skills/bdd-gherkin/SKILL.md").read_text()

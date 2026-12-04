@@ -22,6 +22,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   hold and addresses six write-path kinds: create, update, replace, delete, bulk or import, and
   internal, with a test per path. `epic-planning` asks for invariants in the interview, and
   `clarity-gate` fails a row that misses a kind; no accepted gap waives it.
+- **Agents write only the tests a task needs** (#389). Testing-checklist rule 22 says to write one
+  test per spec scenario, error-matrix row or rule branch, and stop. Rule 8 asks for a negative
+  case per failure branch, not per rule. Rule 10 adds stateful tests and Schemathesis, and a
+  property replaces its examples. The adversarial tester names the existing test that already
+  proves an invariant before writing one, and reports a row per property. Coverage guidance and
+  `bdd-gherkin`'s `Examples:` check follow. New projects get Hypothesis and Schemathesis.
 
 ### Fixed
 

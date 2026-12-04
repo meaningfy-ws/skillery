@@ -27,3 +27,19 @@ Delivery had not started when this was recorded; it starts at task 1.1.
   an external-source entry that would write outside its folder; a file-wide `noqa` without a
   reason; a network call in a unit test; the same call in an integration test.
 - **Verdict:** the developer chose "Sign off all".
+
+## Re-sign-off after the re-shape of 2026-12-03 (task 2.1)
+
+- **When:** 2026-12-04, at the start of stage 2.
+- **Who:** the developer.
+- **What:**
+  - `specs/epic-delivery`, ADDED *The adversarial tester works by stated methods*: *A stage that
+    changes a parser*; *A stage with an OpenAPI contract*; *A report without property rows*; *A
+    stage without Python code*; *An invariant already proven*.
+  - `specs/epic-delivery`, MODIFIED *A stage's adversarial tests are distilled before the stage
+    merges*: its eight scenarios, the new one being *A property already proven by a kept test*.
+  - `specs/code-principles-governance`, MODIFIED *The testing checklist carries the rules that
+    keep a suite small and quick*: *Where to stop*; *Rules that fail through one branch*; *A
+    property and its examples*; *Examples rows in one class*; *Coverage below the floor*.
+  - Noted as removed: the `pr-review-modes` delta and its scenarios (DEC-17, D-57).
+- **Verdict:** the developer chose "Sign off all".

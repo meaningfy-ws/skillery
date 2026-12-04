@@ -93,7 +93,7 @@ No semantic label exists only as a free string.
 | `entrypoints/` | parsing, status or exit codes, response shape | the service replaced |
 
 Read `references/testing-checklist.md` when you write or brief a test: it holds the rules
-every test follows, from where it lives to fakes, assertions and time.
+every test follows.
 
 **Observability.** Logging lives in `services/` and `entrypoints/`, structured (JSON with
 context), never `print`. Tracing (OpenTelemetry) is a decorator on service functions and adapter

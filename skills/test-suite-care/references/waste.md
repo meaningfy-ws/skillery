@@ -24,8 +24,7 @@ its Sources table.
 - **W-3, identical lines are a hint:** generated validators, one function with several loops and
   two branches of one condition cover the same lines and are different classes. The survivor of a
   group is the case that fails under the group's mutation (a mutation run of the touched module),
-  never "the first N". A rule table keeps rule 8's positive and negative row per rule and its test
-  that every rule has a row. Where a mutation run covers the layer, the merge's acceptance check is
+  never "the first N". A rule table keeps the rows rule 8 requires. Where a mutation run covers the layer, the merge's acceptance check is
   the one in `measuring.md` (*Mutation*).
 - **W-4, narrow before reading:** read only `contained` pairs that the map already puts at `high`
   on the same scenario; most are refuted on reading. In a layer a mutation run already covers, a
