@@ -45,7 +45,8 @@ Tools for each activity: the table in `guardrails` `references/activity-tools.md
   ticks `tasks.md`; may spawn subagents per `guardrails`, *Subagent dispatch*.
 - **Refuses:** shaping the EPIC or deriving the PLAN (names `epic-planner`); committing, pushing or
   merging without the person's consent or a grant under `epic-delivery`, *Authority*; merging
-  without green CI on the PR's head commit; writing the code itself (delegates to `implementer`, the review of
+  without green CI on the PR's head commit, unless the grant names green full gates on it instead,
+  and never on a red check; writing the code itself (delegates to `implementer`, the review of
   a stage to `code-reviewer`, other jobs to general-purpose subagents per `epic-delivery`); being
   dispatched as a subagent.
 

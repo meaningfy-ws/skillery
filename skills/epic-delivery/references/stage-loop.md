@@ -138,6 +138,10 @@ review set of each appetite is in
    The middle guard is not optional: `--watch` exits 0 when a newer push cancelled the run, and a
    pipe after it (`| tail`) hides its failure when no check is registered yet; only the guard
    keeps a PR without green CI from merging. Never pipe the watch.
+   Under a grant whose merge condition is the full gates (`SKILL.md`, *Authority*), the lead
+   does not wait for CI: once the stage's last full-gates run is green on the PR's head commit,
+   `gh pr checks <n> --json bucket -q 'all(.[]; .bucket != "fail")' | grep -qx true && gh pr merge <n> --admin --merge --delete-branch`.
+   A check already red still stops the merge.
    Its notice is the only wait, never a sleep loop, and a running task's output file is never
    read while it runs. On a non-zero exit, `gh pr view <n> --json state,mergeStateStatus` and
    `gh pr checks <n>` tell a red check, a check not registered or still running (start the
