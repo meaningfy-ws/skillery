@@ -26,6 +26,7 @@ planted offer; the matching false finding in at most one of three on the clean o
 | 1 | *Attacks* bullet as D-3 words it: "a claim about our past work that names no work" | 3/3 | 3/3 | 3/3 | 0/3 |
 | 2 | Bullet sharpened: "a claim about our past work that names no engagement: no client, no year, no piece of work" | 3/3 | 3/3 | 3/3 (see note) | 0/3 |
 | 3 | Same bullet; both offers corrected per D-53 | 3/3 | 3/3 | 2/3 (see note) | 0/3 |
+| 4 | Authorised by the owner after round 3: the clean claim gains an outcome ("its vocabulary has been in production use there since 2025") | 3/3 | 3/3 | 2/3 (see note) | 0/3 |
 
 **Notes.**
 - Round 1: every clean run faulted the named `Example Agency` claim for giving no outcome or
@@ -42,12 +43,18 @@ planted offer; the matching false finding in at most one of three on the clean o
   residue ("weak but not failing": no outcome, cannot be checked). Run 2 puts the residue in a
   separate section, outside the findings. Read strictly, that is 2/3 against the bar of at most
   1/3; read as the reports label it, 0/3.
+- Round 4: the same pattern. Every clean run says the claim meets the attack ("I have no finding
+  under that attack"; "the attack as stated does not break it"). Runs 1 and 3 keep the residue
+  inside a numbered finding (no reference contact; "in production use there since 2025" cannot be
+  checked; two systems against three), run 2 in a separate section. Strictly 2/3, as in round 3.
+  The residue is stable across rounds and is a point a sceptical buyer would raise.
 - On the clean offer no run flagged the week-six milestone in any round.
 - No run returned a verdict, a score or a rewritten passage.
 
 **Result against the bar.** The planted side meets it in every round, 9/9 for each flaw. The clean
-side misses it on F-1's twin at round 3 under the strict reading. The two reruns allowed are spent,
-so this goes to the owner (task 1.7, RISK-12, RISK-14).
+side misses it on F-1's twin at round 3 under the strict reading. The two reruns allowed were spent after
+round 3, so it went to the owner (task 1.7, RISK-12, RISK-14), who authorised round 4, then judged
+(below).
 
 **The bullet used** (task 2.1 writes it into `proposal-writing`): "a claim about our past work that
 names no engagement: no client, no year, no piece of work".
@@ -62,7 +69,11 @@ preloaded (DEC-16, RISK-18). Cost per run 0.06 to 0.07 USD.
 | 1 | 8,463 | 8,958 | 8,862 | 8,719 | 8,830 | 8,834 |
 | 2 | 8,408 | 8,971 | 8,878 | 8,728 | 8,840 | 8,836 |
 | 3 | 8,479 | 8,947 | 8,878 | 8,846 | 8,857 | 8,858 |
+| 4 | 8,482 | 8,970 | 8,874 | 8,845 | 8,749 | 8,845 |
 
 ## Owner's judgement
 
-Pending.
+2026-12-05, after round 4: **the reader is accepted.** The leftover point on the clean offer is a
+real sceptical-buyer point, not an invented flaw: no run says the named claim breaks the attack.
+Recorded strictly as 2/3 against the D-19 bar on the clean side; the planted side met the bar in
+every round (12/12 per flaw).

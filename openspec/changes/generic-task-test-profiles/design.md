@@ -514,6 +514,16 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   that section 2 did not list, which `chk-91.md` had missed. Both broke D-18 (scope agrees; the
   clean offer carries no unsupported claim). Both offers were corrected identically; F-1 and F-2
   are unchanged. Lead's decision (R-0007).
+- <a id="d-54"></a>**D-54 Round 4 and the owner's judgement of the reader** (task 1.7,
+  2026-12-05). After round 3 the owner authorised one more round (the clean claim gains an
+  outcome); after round 4 the owner accepted the reader, the clean side recorded strictly as 2/3
+  against the D-19 bar (`evidence/planted-flaw.md`).
+- <a id="d-55"></a>**D-55 Delivery: review set and merge** (lead, R-0007). Each stage takes the
+  LARGE default, two grouped review runs (L1+L2, L3+L4+L5), and one checker; no `risk=recorded`,
+  since the RISK rows naming stage 1 (RISK-12, RISK-14) concern the reader's behaviour, which the
+  planted-flaw check evidences, not the code. Merges follow P-0009: the coordinator session merges
+  with `gh pr merge --admin` without waiting for CI, which overrides "merge only on green CI"
+  (#415); `make validate` is green on each PR's head commit first.
 
 ### Revision log
 

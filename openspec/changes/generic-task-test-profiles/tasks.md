@@ -8,7 +8,7 @@
 
 ## 1. Stage 1: the reader
 
-- [ ] 1.0 The developer signs off the spec scenarios of this change (the PLAN gate), recorded in
+- [x] 1.0 The developer signs off the spec scenarios of this change (the PLAN gate), recorded in
   `evidence/acceptance.md` ([D-14](design.md#d-14)). At the same sign-off the owner answers three
   proposed points, recorded there:
   - [D-19](design.md#d-19): does the two-of-three bar of the planted-flaw check go, so that the
@@ -17,7 +17,7 @@
   - [D-25](design.md#d-25): do `CHK-102` and `CHK-95` stay beside the new steps, as D-25 divides
     the work?
   - *(D-27's question was superseded by [D-28](design.md#d-28); none is left on it.)*
-- [ ] 1.1 Confirm the branch is on current `develop`. Read R-1..R-12 of design § *Checked against
+- [x] 1.1 Confirm the branch is on current `develop`. Read R-1..R-12 of design § *Checked against
   A as delivered* and the held list of [D-40](design.md#d-40) against the tree again; fix this
   PLAN first where one fails. Re-read each spec delta against the live specs (RISK-7). After each
   later rebase on `develop`, the lead reruns `make bundles` and `make skill-inventory` and takes
@@ -28,27 +28,27 @@
   record the figure in `evidence/` as the starting size ([D-41](design.md#d-41); 19,921 bytes on
   5d636db). Record whether `commercial-portfolio` has changed `proposal-writing` on `develop`
   (RISK-15, [D-32](design.md#d-32)); this EPIC lands first.
-- [ ] 1.2 Write the two fabricated offers, `offer-planted.md` and `offer-clean.md`, under
+- [x] 1.2 Write the two fabricated offers, `offer-planted.md` and `offer-clean.md`, under
   `evidence/planted-flaw/`; nothing under `tests/` ([D-11](design.md#d-11), DEC-11), with the
   flaws of [D-18](design.md#d-18): F-1, a claim about past work that names no work (the clean
   offer names `Example Agency`); and F-2, a milestone in week eight of the
   six-week offer (the clean offer has it in week six). Read the planted offer against
   `skills/proposal-writing/references/scope-boundary-checklist.md` (`CHK-91`) and record that
   every line of it passes.
-- [ ] 1.3 Write `evidence/baseline/inputs.md` (the four prompts and the prompt sentence). The
+- [x] 1.3 Write `evidence/baseline/inputs.md` (the four prompts and the prompt sentence). The
   calibration call and the cost approval are dropped ([D-33](design.md#d-33)). Run the four
   *without* runs with the command of [D-11](design.md#d-11), the plugin built from the base
   commit and named `meaningfy-core`; record the commit of each and keep the drafts. Write
   `evidence/failure-case.md` from
   them and from the three `gap → D` rows of A's `generic-writing.md` ([D-14](design.md#d-14)).
-- [ ] 1.4 Write `tests/test_generic_task_profiles.py` with the stage-1 assertions of
+- [x] 1.4 Write `tests/test_generic_task_profiles.py` with the stage-1 assertions of
   [D-11](design.md#d-11) (the three lines present in the reference and nowhere else; INV-1) and
   the assertion that `agents/adversarial-reader.md`'s `tools:` equals `[Read, Grep, Glob]`
   (INV-5), each with its passing and failing example; red before 1.5, green after. Add the
   `adversarial-reader-brief` entry to `tests/ownership.yaml`. Write
   `tests/features/generic-task-profiles.feature` with the two `@manual` scenarios of design
   § *Scenarios* ([D-11](design.md#d-11), *Manual acceptance*).
-- [ ] 1.5 The reference, the pointer and the reader agent ([D-1](design.md#d-1),
+- [x] 1.5 The reference, the pointer and the reader agent ([D-1](design.md#d-1),
   [D-16](design.md#d-16), [D-23](design.md#d-23), [D-27](design.md#d-27), [D-28](design.md#d-28),
   [D-29](design.md#d-29), [D-35](design.md#d-35), [D-41](design.md#d-41),
   [D-44](design.md#d-44); spec `subagent-dispatch`, all three requirements):
@@ -73,11 +73,11 @@
   - sizes (D-41): the reference at most 3,900 bytes, the pointer line 300, the exception 200, the
     two cells 60; measure again with `_prose_size` and record the growth, at most 4,460 bytes; if
     it would pass, cut the reference, else D-39.
-- [ ] 1.6 Probes for `guardrails` in `tests/trigger_probes.yaml` ([D-12](design.md#d-12)); its
+- [x] 1.6 Probes for `guardrails` in `tests/trigger_probes.yaml` ([D-12](design.md#d-12)); its
   description before and after in `evidence/probes.md`. Run `make skill-inventory`. The near-miss
   of D-12 ("have a cold reader test this installation manual", expects `technical-writing`) keeps
   the adversarial reader apart from the cold reader ([D-24](design.md#d-24)).
-- [ ] 1.7 The offer's planted-flaw check ([D-11](design.md#d-11), [D-18](design.md#d-18),
+- [x] 1.7 The offer's planted-flaw check ([D-11](design.md#d-11), [D-18](design.md#d-18),
   [D-19](design.md#d-19), [D-31](design.md#d-31), [D-44](design.md#d-44)); the first `@manual`
   scenario: tell the owner the number of runs, then six starts of the reader agent (the two
   offers of 1.2, three each), on the model its role gives, with the sceptical-buyer role,
@@ -185,7 +185,7 @@ that the line matches the skill's `exists` rows, and those rows arrive in 3.1
 
 ## Roadmap
 
-- [ ] 1.0 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 1.8 · [ ] 2.0
+- [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [ ] 1.8 · [ ] 2.0
   · [ ] 2.9 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [x] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8 · [ ] 2.10
   · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5
 

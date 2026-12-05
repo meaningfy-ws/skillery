@@ -11,7 +11,7 @@ and the inspection system). The same supplier appears under a different code in 
 can join them. You asked for one vocabulary that every code maps to.
 
 In 2024 Meaningfy mapped the supplier codes of two systems of Example Agency to one vocabulary, in
-the same six-week shape as this offer.
+the same six-week shape as this offer; its vocabulary has been in production use there since 2025.
 
 ## 2. What you get (scope)
 
