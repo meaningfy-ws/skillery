@@ -57,6 +57,14 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   always inline. A new test keeps skills and agents from citing a repository rule id. When you
   ask for subagents, they attack the PLAN and run both gate runs at any appetite.
 
+### Changed
+
+- **A project's own review set needs no decision per change.** The `code-reviewer` agent now accepts
+  several lenses in one run when the brief cites an active rule of the project's rulebook that names
+  them (for example "one L2+L3 pass per stage"), as it already did for a `D-n`. If your project
+  copied such a rule into a delivery decision of each change, cite the rule's id in the brief
+  instead.
+
 ## [3.25.0] - 2026-11-29
 
 ### Removed

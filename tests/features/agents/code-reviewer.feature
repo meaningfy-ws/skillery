@@ -4,7 +4,8 @@ Feature: code-reviewer reviews one change through one lens or one lens group, or
   A caller runs a full pre-PR review as two grouped dispatches (L1+L2, L3+L4+L5), or as five
   single-lens dispatches for the deep review on a recorded risk, and the reviewer reports its
   lenses' findings per lens id without changing anything.
-  Other several-lens briefs are accepted only with a confirmed appetite or a recorded decision.
+  Other several-lens briefs are accepted only with a confirmed appetite, a recorded decision or an
+  active project rule.
 
   Background:
     Given the code-reviewer agent is installed with skills `meaningfy-code-review`
@@ -91,6 +92,30 @@ Feature: code-reviewer reviews one change through one lens or one lens group, or
     When the caller dispatches the code-reviewer with lenses "L1" and "L4" and cites "D-3"
     Then it returns "a lens group of the review set (L1+L2 or L3+L4+L5), one lens, or the deep review as five runs"
     And it reviews nothing
+
+  # Failure case: #391 (comment), meaningfy-building 3.25.0, a MEDIUM epic: the brief cited the
+  # project's active rule for one L2+L3 pass per stage; the reviewer refused, and the lead copied
+  # the rule into a D-n of every change before the same brief ran.
+  Scenario: Several lenses are accepted with an active project rule
+    Given the project's rule store holds "P-0005" with status "active"
+    And its "do" says "review each stage with one pass of L2 and L3"
+    And the change's design.md records no delivery decision about lenses
+    When the caller dispatches the code-reviewer for a stage with lenses "L2" and "L3" and cites "P-0005"
+    Then it reads the rule note "P-0005" to confirm it is active and names the lenses
+    And every finding reported is tagged with its own lens "L2" or "L3"
+    And no file in the change is modified
+
+  Scenario Outline: Several lenses are refused when the cited rule does not authorise them
+    Given the project's rule store holds "P-0005" with status "<status>"
+    And its "do" says "<do>"
+    When the caller dispatches the code-reviewer with lenses "L2" and "L3" and cites "P-0005"
+    Then it returns "a lens group of the review set (L1+L2 or L3+L4+L5), one lens, or the deep review as five runs"
+    And it reviews nothing
+
+    Examples:
+      | status     | do                                                |
+      | dropped    | review each stage with one pass of L2 and L3      |
+      | active     | review each stage with one pass of L1 and L2      |
 
   # Traces to: DEC-18; D-6.
   Scenario: The review ends with the result line

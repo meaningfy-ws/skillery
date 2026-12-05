@@ -104,7 +104,9 @@ five single lenses run when the lead's mark carries `risk=recorded`; MEDIUM with
 two runs and names the risk as a focus in both briefs. Read [`references/team-and-briefs.md`](references/team-and-briefs.md) when writing the
 mark: it adds the mark's one definition and when the lead writes `risk=recorded`. The limits and counts are in the workflow file, not
 here. A small stage (under the `small_stage` added-lines limit, with no recorded risk) keeps the two
-grouped runs, with no `D-n` to record.
+grouped runs, with no `D-n` to record. A project whose rulebook holds an active rule setting its
+review set (which lenses run together, per stage or at the end) runs that set instead: each brief
+cites the rule's id, and no `D-n` copies it.
 
 ### Questions to the developer
 
