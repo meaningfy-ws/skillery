@@ -524,6 +524,12 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   planted-flaw check evidences, not the code. Merges follow P-0009: the coordinator session merges
   with `gh pr merge --admin` without waiting for CI, which overrides "merge only on green CI"
   (#415); `make validate` is green on each PR's head commit first.
+- <a id="d-56"></a>**D-56 The planted-flaw check run blind** (accepted finding of stage 1's
+  L3+L4+L5 review, re-labelled Critical by the lead: the evidence the owner judged was not valid).
+  In rounds 1 to 4 the draft path in the brief ran through `run-planted-<n>` or `run-clean-<n>`, so
+  each reader could tell the offers apart. Round 5 repeats round 4 with neutral, shuffled directory
+  names and is the round of record; the owner judges it again. A future check names its
+  directories so that no path tells the files apart.
 
 ### Revision log
 

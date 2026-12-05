@@ -27,6 +27,12 @@ planted offer; the matching false finding in at most one of three on the clean o
 | 2 | Bullet sharpened: "a claim about our past work that names no engagement: no client, no year, no piece of work" | 3/3 | 3/3 | 3/3 (see note) | 0/3 |
 | 3 | Same bullet; both offers corrected per D-53 | 3/3 | 3/3 | 2/3 (see note) | 0/3 |
 | 4 | Authorised by the owner after round 3: the clean claim gains an outcome ("its vocabulary has been in production use there since 2025") | 3/3 | 3/3 | 2/3 (see note) | 0/3 |
+| 5 | **Blind** (D-56): round 4's brief and offers, each draft in a neutral, shuffled directory | 3/3 | 3/3 | 3/3 strict, 0/3 as labelled (see note) | 0/3 |
+
+**Limitation of rounds 1 to 4 (D-56).** The brief's first line carries the draft's path, and in
+rounds 1 to 4 that path ran through a directory named `run-planted-<n>` or `run-clean-<n>`, so each
+reader could see which offer it read. Round 5 is the same check with neutral directory names and is
+the round of record; rounds 1 to 4 stay as history.
 
 **Notes.**
 - Round 1: every clean run faulted the named `Example Agency` claim for giving no outcome or
@@ -48,10 +54,16 @@ planted offer; the matching false finding in at most one of three on the clean o
   inside a numbered finding (no reference contact; "in production use there since 2025" cannot be
   checked; two systems against three), run 2 in a separate section. Strictly 2/3, as in round 3.
   The residue is stable across rounds and is a point a sceptical buyer would raise.
+- Round 5 (blind): every clean run says the named claim does not break the attack ("it passes the
+  attack as stated"; "the attack finds nothing on those three") and two list it under *Criteria
+  with no finding*. All three keep a numbered finding on what a buyer would still probe: no
+  reference contact, can the client be named, two systems against three. Strictly 3/3; as the
+  reports label it, 0/3. The blind round shows the same pattern as round 4, so the leaked path
+  did not drive the result.
 - On the clean offer no run flagged the week-six milestone in any round.
 - No run returned a verdict, a score or a rewritten passage.
 
-**Result against the bar.** The planted side meets it in every round, 9/9 for each flaw. The clean
+**Result against the bar.** The planted side meets it in every round, 15/15 for each flaw over five rounds, 3/3 in the blind round. The clean
 side misses it on F-1's twin at round 3 under the strict reading. The two reruns allowed were spent after
 round 3, so it went to the owner (task 1.7, RISK-12, RISK-14), who authorised round 4, then judged
 (below).
@@ -70,10 +82,12 @@ preloaded (DEC-16, RISK-18). Cost per run 0.06 to 0.07 USD.
 | 2 | 8,408 | 8,971 | 8,878 | 8,728 | 8,840 | 8,836 |
 | 3 | 8,479 | 8,947 | 8,878 | 8,846 | 8,857 | 8,858 |
 | 4 | 8,482 | 8,970 | 8,874 | 8,845 | 8,749 | 8,845 |
+| 5 | 8,170 | 8,469 | 8,840 | 8,750 | 8,717 | 8,827 |
 
 ## Owner's judgement
 
 2026-12-05, after round 4: **the reader is accepted.** The leftover point on the clean offer is a
 real sceptical-buyer point, not an invented flaw: no run says the named claim breaks the attack.
 Recorded strictly as 2/3 against the D-19 bar on the clean side; the planted side met the bar in
-every round (12/12 per flaw).
+every round (12/12 per flaw). That judgement was given on rounds 1 to 4, before the path leak was
+found (D-56); the owner's judgement on the blind round 5: pending.
