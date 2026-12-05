@@ -162,9 +162,9 @@ What each stage brings, still subject to step 1:
 - `epic-planning`, the PLAN template and its schema: the invariants question in the test-scenario
   interview, the `## Invariants` section with its write paths, and its rules in PLAN derivation.
 - `clarity-gate`: the checklist asks for every invariant's write paths and their tests (DEC-12).
-- `technical-writing`: the documentation checks the survey supports (Vale, ls-lint), with their
-  moments.
-- `quality/`: Vale and the docs ls-lint configuration, with their source manifest, where adopted.
+- `technical-writing`: the documentation checks the survey supports, with their moments: Vale, and
+  the docs stage's stale, unproven and unsafe page checks; ls-lint was not adopted (design D-65).
+- `quality/`: Vale's configuration with its source manifest.
 - `test-strategy`: the documentation and shaping gap rows become `exists` or `accepted`; the
   `devops.md`, `architecture.md` and `modelling.md` gap rows become `accepted` (DEC-9).
 - Repo rules: no description changes, so no probe; no agent's behaviour changes, so no agent
@@ -192,5 +192,7 @@ What each stage brings, still subject to step 1:
   `dependencies.yaml` if Vale is adopted.
 - Order: DEC-13 (design D-55). C is archived after B while a `quality-checks` requirement is left
   in it.
+- Delivered by PR #421 (stage 2, shaping) and PR #428 (stage 1, documentation); stages 3 to 5
+  withdrawn by the re-shape (design D-48); closed and archived by this change's last PR.
 - Follow-ups: #212 (Meaningfy-own Vale rules) stays, named by stage 1's PR. The owner closes #216
   (moot: stage 3 left) and #213 (parked). #143 is closed by stage 2's PR.

@@ -91,18 +91,19 @@ checker of `epic-delivery`'s review set.
 - [x] 1.8 Close for `documentation.md`: `CLOSED_FAMILIES` red then green, rows, conditional
   requirements kept or deleted (an emptied delta's folder and *Capabilities* line go too), catch
   file, CHANGELOG (design.md#d-10, design.md#d-11, design.md#d-14).
-- [ ] 1.10 The checker with CK-3 and CK-5; the PR body in `evidence/pr-documentation.md` first; one
-  PR naming #212 (design.md#d-17).
+- [x] 1.10 The checker with CK-3 and CK-5; the PR body in `evidence/pr-documentation.md` first; one
+  PR naming #212 (design.md#d-17). Done in PR #428 (the checker's result line in
+  `evidence/pr-documentation.md`).
 
 ## 6. Closing the EPIC
 
-- [ ] 6.1 DEC-7's four proofs in `evidence/acceptance.md`: the catch files; `shaping.md` and
+- [x] 6.1 DEC-7's four proofs in `evidence/acceptance.md`: the catch files; `shaping.md` and
   `documentation.md` in `CLOSED_FAMILIES`; `evidence/invariants-trace.md`; the two tool-run
   summaries (design.md#d-18, design.md#d-50).
-- [ ] 6.2 The acceptance demo offered to the developer: the invariants path on worked example 1,
+- [x] 6.2 The acceptance demo offered to the developer: the invariants path on worked example 1,
   from the interview to the gate; the verdict, or the skip, in `evidence/acceptance.md`
   (design.md#d-15).
-- [ ] 6.3 Archive after B while a `quality-checks` requirement is left in this change
+- [x] 6.3 Archive after B while a `quality-checks` requirement is left in this change
   (design.md#d-50).
 
 ## Withdrawn by the re-shape (design.md#d-48)
@@ -115,10 +116,10 @@ checker of `epic-delivery`'s review set.
 
 In the order of design.md#d-55.
 
-- [x] 0.1 · [ ] 0.2 · [ ] 0.3 · [ ] 0.4 · [ ] 0.5
-- [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.10 · [ ] 2.8 · [ ] 2.11 · [ ] 2.9
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [ ] 1.10
-- [ ] 6.1 · [ ] 6.2 · [ ] 6.3
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 0.4 · [x] 0.5
+- [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.10 · [x] 2.8 · [x] 2.11 · [x] 2.9
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 1.10
+- [x] 6.1 · [x] 6.2 · [x] 6.3
 
 ## Verification
 
