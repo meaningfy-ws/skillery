@@ -1,15 +1,17 @@
 ## ADDED Requirements
 
-### Requirement: Every bundle has an outcome eval suite
+### Requirement: Each evaluated bundle has an outcome eval suite
 
-Each bundle SHALL have a suite under `evals/<bundle>/`, in the `claude plugin eval` case format, with at
-least one case per key skill. Each skill case SHALL carry one grader for the outcome and one grader
+Each evaluated bundle SHALL have a suite under `tests/evals/<bundle>/`, in the `claude plugin eval`
+case format, with at least one case per key skill. The evaluated bundles are `meaningfy-core`,
+`meaningfy-consulting`, `meaningfy-sales`, `meaningfy-architecture`, `meaningfy-building` and
+`vault-assistant`. Each skill case SHALL carry one grader for the outcome and one grader
 that checks the skill fired.
 
 #### Scenario: A bundle without a suite
 
 - **WHEN** a maintainer looks for the evals of `vault-assistant`
-- **THEN** `evals/vault-assistant/` holds its cases, each with an outcome grader and a firing grader
+- **THEN** `tests/evals/vault-assistant/` holds its cases, each with an outcome grader and a firing grader
 
 ### Requirement: Agent eval cases run the agent's Gherkin
 
@@ -31,7 +33,7 @@ that no tool outside the agent's `tools:` was used.
 
 ### Requirement: A description change is proven by a trigger set
 
-A change to a skill's description SHALL be measured with a trigger set at `evals/triggers/<skill>.json`
+A change to a skill's description SHALL be measured with a trigger set at `tests/evals/triggers/<skill>.json`
 (20 queries, half that should trigger and half near-misses), run through `claude plugin eval` with a
 `Skill` firing grader per query, before and after on the same pinned model, 3 runs per query. The
 change SHALL ship only if at least 90% of the should-trigger queries fire at a rate of 0.5 or more,

@@ -1,8 +1,13 @@
 # PLAN (tasks): One orchestrator, pointing to skills kept elsewhere
 
 > Derives from: the EPIC [`proposal.md`](proposal.md) (`orchestrate-external-skills`); the how is in
-> [`design.md`](design.md). Every stage is one pull request into `develop`, merged on green CI;
-> stage 1 is two (D-1).
+> [`design.md`](design.md). Every stage is one pull request into `develop`, merged on green CI
+> ([D-1](design.md#d-1)). The appetite from stage 2 on is MEDIUM (DEC-22,
+> [D-37](design.md#d-37)).
+
+Sections 1 and 2 are delivered (PR #266, PR #302) and kept as they were written; their design
+steps and the second CLI they name are history, in
+[`evidence/delivery-log.md`](evidence/delivery-log.md).
 
 ## 1. Stage 1a: the book sets (wave 2; unblocks the `lean-skills` pilot)
 
@@ -69,83 +74,134 @@
 - [x] 1.14 `make lint`, `make validate` (with `make mods`); CHANGELOG line; open the pull
   request, merge on green CI, tick 1.10 to 1.14.
 
-## 3. Stage 2: the orchestrator skill (wave 3, after `lean-skills` stage 1 and `generic-task-test-profiles`)
+## 3. Stage 2: the orchestrator skill (MEDIUM; two pull requests, [D-30](design.md#d-30), [D-36](design.md#d-36))
 
-- [ ] 2.1 Write the failing tests of `orchestration_coverage` (D-11, its row reading and message
-  shapes) in `tests/test_repo_lint_negative.py` on synthetic roots: TC-6 a `skills/` folder with no
-  row; TC-7 a row naming an unregistered external skill; TC-8 an external skill in another bundle's
-  reference; TC-9 a root without `skills/skill-orchestration` (check returns nothing); TC-10 an
-  agent in column 2 passes; TC-11 a Meaningfy name after the colon in column 3 is not read as
-  external; TC-13 a registered external skill in no row; TC-14 a column-2 name that is neither a
-  skill nor an agent (both with D-11's message shapes). And in `tests/test_skill_inventory.py`,
-  TC-12 the `external-skills-install` table (one row per skill, each command with that one
-  `--skill`; an install field without `--skill` fails the render).
+**2a** needs nothing from `generic-task-test-profiles` (D) and starts now. **2b** is drafted now,
+except the four references of D-30 I-1; its pull request opens only after D's stage-2 pull request
+is merged into `develop` ([D-30](design.md#d-30)).
+
+### Stage 2a: the check and the render (starts now)
+
+- [ ] 2.1 Write the failing tests ([D-11](design.md#d-11), [D-10](design.md#d-10)). In
+  `tests/test_repo_lint_negative.py`, on synthetic roots: OES-TC-6 a `skills/` folder in no row;
+  OES-TC-7 a row naming an unregistered external skill; OES-TC-8 an external skill in another
+  bundle's reference; OES-TC-9 a root without `skills/skill-orchestration` (the check returns
+  nothing); OES-TC-10 an agent in column 2 passes; OES-TC-11 a Meaningfy name after the colon in
+  column 3 is not read as external; OES-TC-13 a registered external skill in no row; OES-TC-14 a
+  column-2 name that is neither a skill nor an agent; OES-TC-15 a complete synthetic root (every
+  skill and registered external skill in a row of its own bundle) returns nothing. Each failing
+  case asserts the message of D-11. In `tests/test_skill_inventory.py`: OES-TC-12 the
+  `external-skills-install` table (columns Bundle, Skill, Install; one row per skill, each command
+  with that one `--skill`; an install field without `--skill` fails the render, naming the entry).
+  Run them: they fail for the right reason.
 - [ ] 2.2 Implement `orchestration_coverage` in `tools/repo_lint/lint.py` and add it to
-  `ALL_CHECKS`; add `external-skills-install` to `_DEP_TABLES` in `tools/skill_inventory.py`. The
-  tests of 2.1 pass.
-- [ ] 2.3 Write `skills/skill-orchestration/SKILL.md` (D-9, D-10): body near 6 KB including the nine
-  pointer sentences in the `reference_pointers` form, the overrides
-  of DEC-7, DEC-19, DEC-20, the PoEAA rule and tasks 1.6 and 1.12, the fallback rule, the
-  no-house-rule sentence, Quick Start with one worked example, `## Boundary & Related Skills`, the
-  six facets under `metadata`.
-- [ ] 2.4 Write the nine `references/<bundle>.md` tables from the reading records of stage 1, and
-  `assets/install.md` with its generated marker (added to `DEPENDENCY_DOCS`); run
-  `make skill-inventory`. Spec: `skill-orchestration`, all requirements.
-- [ ] 2.5 Add the probes of D-12 to `tests/trigger_probes.yaml` and the 20-query set
-  `tests/evals/triggers/skill-orchestration.json` (10 positives, 10 near-misses).
-- [ ] 2.6 Add the skill to `meaningfy-core` in `bundles.yaml` and to the `served_by` of
-  `use-cases/UC-W13-negotiation-partner.md` (the first goal it routes); run `make bundles`,
-  `make skill-inventory`.
-- [ ] 2.7 README entry-point row, CHANGELOG line; `make validate` green with the positive
-  `orchestration_coverage` test on the real tree; open the pull request, merge on green CI.
+  `ALL_CHECKS`; add `external-skills-install` to `_DEP_TABLES` in `tools/skill_inventory.py` and
+  append `skills/skill-orchestration/assets/install.md` to `DEPENDENCY_DOCS`
+  ([D-29](design.md#d-29)). The tests of 2.1 pass; `make validate` green on the real tree (no skill
+  folder yet, so the check returns nothing); CHANGELOG line; open the pull request, merge on green
+  CI.
 
-## 4. Stage 3: pointers and the sales cut (wave 3, after stage 2)
+Acceptance demo 2a ([D-37](design.md#d-37)): on a scratch copy, a skill folder added without a row
+makes `make lint` name it; with no `skills/skill-orchestration` the real tree is silent.
 
-- [ ] 3.1 Add the pointer line of D-13 to each Meaningfy skill and agent named as owner in a row
-  with external help (list from the stage 2 rows). Spec: `skill-orchestration`, "reached from a
-  pointer line". *Revised 2026-11-16 (D-22):* `architecture` (24,576) and `sales-conversations`
-  (24,564) have no room for the line; offset its bytes in the same pull request, or ask the owner (D-25).
-- [ ] 3.2 First write the list of headings cut and kept per file (D-14); then cut the restatement
-  of Voss and Hormozi in the three files, keeping every
-  Meaningfy restriction; a second reader compares before and after and confirms nothing of ours
-  was lost; update `skill-budget.yaml` if `prose_budget` asks. Spec: `sales-method-ownership`.
-  *Revised 2026-11-16 (D-23, D-24):* no `skill-budget.yaml` step, nothing is pending; the cut is
-  only the lines D-24 lists (owner's answer (b)), one pointer per file, and it pays for the 3.1
-  line in `sales-conversations`.
+### Stage 2b: the skill (drafting starts now; pull request after D's stage-2 pull request is merged)
+
+- [ ] 2.3 Write `skills/skill-orchestration/SKILL.md` ([D-9](design.md#d-9),
+  [D-10](design.md#d-10)): body near 6 KB with the eight pointer sentences in the
+  `reference_pointers` form, the overrides listed in D-10 in the skill's own words with no rule ids
+  ([D-38](design.md#d-38)), the fallback rule, the no-house-rule sentence, Quick Start with one
+  worked example, `## Boundary & Related Skills`, the six facets under `metadata`. A conflict found
+  while writing goes to the owner ([D-6](design.md#d-6)).
+- [ ] 2.4 Write the eight `references/<bundle>.md` tables ([D-31](design.md#d-31)) from the
+  reading records. `meaningfy-building`, `meaningfy-architecture`, `meaningfy-devops` and
+  `vault-assistant` may be written now; `meaningfy-sales`, `meaningfy-consulting`, `meaningfy-core`
+  and `meaningfy-legal` are written on D's merged stage 2 and name its review profiles (D-30 I-1).
+  Write `assets/install.md` with its generated marker; run `make skill-inventory`. Spec:
+  `skill-orchestration`, all requirements.
+- [ ] 2.5 Add the probes of [D-12](design.md#d-12) to `tests/trigger_probes.yaml` and the 20-query
+  set `tests/evals/triggers/skill-orchestration.json` (10 positives, 10 near-misses).
+- [ ] 2.6 Add the skill to `meaningfy-core` in `bundles.yaml`; in
+  `use-cases/UC-W13-negotiation-partner.md`, add `skill-orchestration` and `sales-conversations` to
+  `served_by.skills`, set `status: partial` and `change: orchestrate-external-skills`; in
+  `docs/future-features.md`, remove UC-W13 from the "Commercial chain" row and add the "Negotiation
+  routing" row ([D-34](design.md#d-34), [D-39](design.md#d-39)). Run `make bundles`,
+  `make skill-inventory`; `use_case_changes_registered` and `use_case_coverage` pass.
+- [ ] 2.7 Rebase on `develop` with D's stage-2 pull request merged and re-read the `guardrails`
+  near-miss probe (D-30 I-4). Replace the interim sentence in `docs/environment/setup-claude.md`
+  and drop "(from stage 2)" from the five `used_by` cells ([D-34](design.md#d-34)). README
+  "Getting started" row, CHANGELOG line; `make validate` green on the real tree, with
+  `orchestration_coverage` silent now that the skill exists; open the pull request, merge on green
+  CI; tell the leads of the active changes that a new skill needs a row ([D-35](design.md#d-35)).
+
+Acceptance demo 2b ([D-37](design.md#d-37)): ask the skill "which skill for preparing a
+negotiation?" in a session with the bundles installed; it names `sales-conversations`,
+`negotiation`, the no-discount override and, if `negotiation` is missing, its install command.
+
+## 4. Stage 3: pointers and the sales cut (MEDIUM; after stage 2b and D's merged stage 2, [D-30](design.md#d-30))
+
+- [ ] 3.1 Add the pointer line of [D-13](design.md#d-13) to each Meaningfy skill and agent named
+  as owner in a 2b row with external help, measured after D's stage 2 (D-30 I-2). Where
+  [D-33](design.md#d-33) shows no room, the same pull request pays for it: `architecture` and
+  `cosmic-python` cut at least as many bytes from that skill, `sales-conversations` is paid by 3.2,
+  and `agents/code-reviewer.md` merges two lines ([D-39](design.md#d-39)); if no cut is found,
+  the owner decides. Spec: `skill-orchestration`, "reached from a pointer line".
+- [ ] 3.2 Write the list of lines cut and kept per file ([D-14](design.md#d-14)); cut only those
+  lines in the three files, adding one pointer per file to `negotiation` or
+  `hundred-million-offers` through `skill-orchestration`; keep every Meaningfy restriction D-14
+  names. A second reader compares before and after against the list and confirms nothing of ours
+  was lost. Spec: `sales-method-ownership`.
 - [ ] 3.3 Add a Gherkin scenario to the feature file of each agent that gained a line
   (`tests/features/agents/`), and write `tests/features/skill-orchestration.feature` with the
-  routing, override and missing-skill scenarios of D-16.
-- [ ] 3.4 Write the five missing trigger sets of D-16 (`sales-conversations`,
+  routing, override and missing-skill scenarios of [D-16](design.md#d-16), plus one `@manual`
+  scenario for task 3.2: the second reader compares each file before and after the cut against the
+  list of lines cut and kept, and confirms no Meaningfy restriction of [D-14](design.md#d-14) was
+  lost.
+- [ ] 3.4 Write the five missing trigger sets of [D-16](design.md#d-16) (`sales-conversations`,
   `sales-qualification`, `semantic-consulting-coach`, `technical-writing`, `cosmic-python`), 10
   positives and 10 near-misses each, seeded from the probes, fixed before any run.
-- [ ] 3.5 `make bundles`, `make skill-inventory`, `make validate`; CHANGELOG line; open the pull
-  request, merge on green CI.
+- [ ] 3.5 `make bundles`, `make skill-inventory`, `make validate` ([D-1](design.md#d-1)); CHANGELOG
+  line; open the pull request, merge on green CI.
 
-## 5. Stage 4: the proofs (wave 3, after stage 3)
+Acceptance demo 3 ([D-37](design.md#d-37)): one skill and one agent with their pointer line; the
+before and after of `selling-method.md` with the second reader's list; `prose_budget` green.
 
-- [ ] 4.1 Show the owner the estimate of the model runs of D-16 (routing, overrides, six trigger
-  sets before and after) and get the yes.
-- [ ] 4.2 Build the scratch configuration of D-16; run the routing scenarios with `claude -p`; fix
-  a failure once in the reference row and rerun once; take a second failure to the owner; record
-  `evidence/proof-routing.md`.
-- [ ] 4.3 Run the override scenarios; fix a failure once in the orchestrator's wording and rerun
-  once; take a second failure to the owner; record `evidence/proof-overrides.md`.
-- [ ] 4.4 Run the six trigger sets before and after installing the external skills; record
-  `evidence/proof-triggers.md` with the pass rule of
+## 5. Stage 4: the proofs (MEDIUM; after stage 3, [D-16](design.md#d-16))
+
+- [ ] 4.1 Show the owner the estimate of the model runs of [D-16](design.md#d-16) (routing,
+  overrides, six trigger sets before and after) and get the yes.
+- [ ] 4.2 Build the scratch configuration of [D-16](design.md#d-16); run the routing scenarios with
+  `claude -p`; fix a failure once in the reference row and rerun once; take a second failure to the
+  owner; record `evidence/proof-routing.md`.
+- [ ] 4.3 Run the override scenarios ([D-16](design.md#d-16)); fix a failure once in the
+  orchestrator's wording and rerun once; take a second failure to the owner; record
+  `evidence/proof-overrides.md`.
+- [ ] 4.4 Run the six trigger sets before and after installing the external skills
+  ([D-16](design.md#d-16)); record `evidence/proof-triggers.md` with the pass rule of
   [`tests/evals/README.md`](../../../tests/evals/README.md#trigger-sets).
-- [ ] 4.5 Record opencode as a gap in the dual-CLI documents if it was not tried (DEC-14); open the
-  pull request, merge on green CI. The change is then ready for `spec-stewardship` to archive.
+- [ ] 4.5 With the routing proof passed, set UC-W13 to `status: covered`, remove its `change:`, and
+  remove the "Negotiation routing" row from `docs/future-features.md` ([D-34](design.md#d-34));
+  `make validate`; open the pull request with the three proof records, merge on green CI. The
+  change is then ready for `spec-stewardship` to archive.
+
+Acceptance demo 4 ([D-37](design.md#d-37)): the owner reads one routing, one override and the
+trigger before-and-after table from the three proof records.
 
 ## Roadmap
 
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 1.9
 - [x] 1.10 · [x] 1.11 · [x] 1.12 · [x] 1.13 · [x] 1.14
-- [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7
+- 2a: [ ] 2.1 · [ ] 2.2
+- 2b: [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7
 - [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5
 
 In 1a, 1.1, 1.2 to 1.3 and 1.4 can run in parallel. 1.10 can start as soon as 1.1 is done; its
 pull request waits for 1a's.
+
+Before D (`generic-task-test-profiles`) is delivered: 2a whole (2.1, 2.2); the drafts of 2.3, 2.5
+and the four references of 2.4 outside D-30 I-1. After D's stage-2 pull request is merged into
+`develop`: the other four references of 2.4, 2.6 and 2.7 (2b's pull request), then stage 3. Stage 4 follows stage 3 and
+needs nothing more from D. 2a and the 2b drafts can run in parallel.
 
 ## Verification
 

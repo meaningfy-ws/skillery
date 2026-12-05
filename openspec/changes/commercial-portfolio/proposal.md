@@ -2,7 +2,12 @@
      (inputs/qa.md). Where the packages live is decided later, outside git. Next: the PLAN; the
      owner's Luxembourg SME package is the first real input.
      Revised 2026-11-15 by owner decision (DEC-9 to DEC-11): where offerings live, who sets a
-     price, and this EPIC's place after orchestrate-external-skills. -->
+     price, and this EPIC's place after orchestrate-external-skills.
+     2026-12-05: first PLAN derived (design.md, tasks.md), not gated; drift and the owner's
+     question round Q-1 to Q-6 in inputs/planning-2026-12-05.md.
+     2026-12-05: the owner accepted every recommendation; logged re-shapes DEC-12 (no fixed order
+     with orchestrate-external-skills) and DEC-13 (scope widened to sales-operations), and DEC-14
+     (pricing basis). Still OPEN: when the Luxembourg SME package arrives. -->
 
 # EPIC: A commercial portfolio of packages
 
@@ -112,6 +117,19 @@ Enough to write a proposal from, no more. Each is one short entry in the package
   `sales-method-ownership`, and before the sales stage of `lean-skills`. The order of all open
   EPICs is in
   [`reassessment-2026-11-15.md`](../archive/2026-11-16-delivery-process-and-tools/inputs/reassessment-2026-11-15.md).
+  *Superseded in part by DEC-12; `lean-skills` has been archived since.*
+- **DEC-12** (owner, 2026-12-05; logged re-shape of DEC-11): No fixed order with
+  `orchestrate-external-skills`. Why: it is parked and being replanned, and waiting on it would
+  stall this EPIC. The files are split instead: this EPIC owns the package text (general rules,
+  package facts, the three skills' package wording); that EPIC owns its pointer lines and the
+  Voss and Hormozi text. Whichever archives second rebases its `sales-method-ownership` delta.
+- **DEC-13** (owner, 2026-12-05; logged re-shape, scope widened to `sales-operations`): The
+  sales agent's offer catalogue becomes the portfolio index (offer, package, where its document
+  lives, status) and holds no price ranges. Why: two price sources would contradict DEC-10.
+- **DEC-14** (owner, 2026-12-05): A package's own pricing basis wins; the effort-based frame of
+  `orchestrate-external-skills` applies only to `estimation`'s numbers. A bespoke offer gets its
+  effort from `estimation`, its price from the owner, and is marked "no package". An offering is
+  not linked to Odoo accounts or contacts in this EPIC.
 
 ## Rabbit-holes
 
@@ -148,6 +166,8 @@ Enough to write a proposal from, no more. Each is one short entry in the package
 - `docs/practice/ai-sales/`: the services catalogue and runbook point to the general rules and the
   template.
 - The specs `engagement-model` and `sales-method-ownership` are revised to hold for any package.
+- `sales-operations`: the offer catalogue template and its configuration become the portfolio
+  index, without price ranges (DEC-13); the sales agent's setup page follows.
 
 ## Capabilities
 
@@ -157,11 +177,12 @@ Enough to write a proposal from, no more. Each is one short entry in the package
 
 ### Modified Capabilities
 
-- `engagement-model` and `sales-method-ownership`: decided in the PLAN.
+- `engagement-model` and `sales-method-ownership`: deltas in `specs/`, per the PLAN's D-6.
 
 ## Impact
 
 - Three skills in `meaningfy-consulting` and `meaningfy-sales` change; the coach keeps the general
-  rules and hands package facts to documents.
+  rules and hands package facts to documents. `sales-operations` changes its offer catalogue
+  (DEC-13).
 - Sessions need access to wherever the packages live, or a pasted package; without one, the skill
   says so and asks.

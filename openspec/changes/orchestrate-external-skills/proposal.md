@@ -6,6 +6,8 @@ LARGE, the owner's choice. The whole-catalogue reach (DEC-3) fits it only becaus
 routes and cuts nothing outside the sales text of DEC-9. If its rows for the engineering skills
 need more than routing, that part goes to `lean-skills`, not into a larger appetite here.
 
+*Re-shaped 2026-12-05 (DEC-22):* the rest of the EPIC, stages 2 to 4, is **MEDIUM**.
+
 ## Why
 
 A second source of skills, `wondelai/skills`, covers ground skillery lacks: negotiation, offers,
@@ -121,6 +123,20 @@ or when it names a skill that is not installed and says nothing.
 - **DEC-21** *(2026-11-15)*: Order: stage 1 (the register) in wave 2; the rest in wave 3, after
   stage 1 of `lean-skills` and after `generic-task-test-profiles`; before `commercial-portfolio`.
   See [`reassessment-2026-11-15.md`](../archive/2026-11-16-delivery-process-and-tools/inputs/reassessment-2026-11-15.md).
+- **DEC-22** *(owner, 2026-12-05; a logged re-shape)*: The appetite of stages 2 to 4 is MEDIUM,
+  not LARGE. Stage 1 (the register of both forks, the migration of the book sets from
+  `lean-skills`) is delivered, and opencode is retired (P-0008), so what is left is one new
+  capability, the orchestrator with its coverage check, tests and docs, with neighbours touched
+  lightly (one pointer line each, a cut of under 1 KB). The review set and the acceptance demo of
+  each remaining stage scale to MEDIUM (`epic-delivery`). Scope is unchanged: DEC-3's whole
+  catalogue and DEC-6's sixteen skills stay. Rejected: keeping LARGE for work that no longer moves
+  boundaries or migrates artifacts. Recorded in
+  [`inputs/owner-round-2026-12-05.md`](inputs/owner-round-2026-12-05.md).
+- **DEC-23** *(owner, 2026-12-05)*: `design.md` stays over the MEDIUM design budget (about 34 KB
+  against 12 KB) and is accepted as it is; the change stays listed in
+  `openspec/changes/.design-budget-exempt`. A separate follow-up trims it. Rejected: trimming it
+  before delivery starts. Recorded in
+  [`inputs/owner-round-2026-12-05.md`](inputs/owner-round-2026-12-05.md).
 
 ## Rabbit-holes
 
