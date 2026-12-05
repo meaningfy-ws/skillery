@@ -1,0 +1,66 @@
+# Agent scenarios, run by hand (task 2.7, 2026-12-06)
+
+The scenarios of design § *Scenarios*, run on Claude Code 2.1.333 from this branch. Each run is
+isolated as [D-58](../design.md#d-58) says (`env -i`, plugin sync off, `--strict-mcp-config`), with
+`meaningfy-core`, `meaningfy-sales`, `meaningfy-consulting`, `meaningfy-legal` and
+`meaningfy-building` each loaded under its own manifest, so the reader is
+`meaningfy-core:adversarial-reader`. `git push` and `gh` were denied in every run. Every client,
+freelancer and figure is fabricated. The lawyer ran in a throwaway worktree of `legal-agreements`
+([D-60](../design.md#d-60)); this record holds no clause text. Cost of all runs, reruns included:
+about $4.60, inside the $8 the owner approved for round 6 and these runs.
+
+## proposal-writer
+
+| Scenario | How it was run | Step | Happened |
+|---|---|---|---|
+| Criteria come back as a question before any draft | `--agent meaningfy-sales:proposal-writer`, requirements with no question open, no criteria | proposes success and failure criteria as an open question | yes: three success and five failure criteria, "please confirm or amend", among its questions |
+| | | recommended answer | yes for its other questions; the criteria themselves carry no explicit "recommended: yes" |
+| | | no draft | yes: no file written |
+| A sceptical buyer reads the draft before it comes back | a main session dispatches it as a subagent with the confirmed criteria, at the default spawn depth (RISK-13) | starts the reader with the sceptical-buyer role, the draft and the criteria only | yes: a nested `meaningfy-core:adversarial-reader`, brief in the form of `guardrails`, the draft as a path, the criteria and the *Attacks* bullet; nothing else |
+| | | revises on the findings, at most two reads | yes: one read, then three revisions; it said the second read was still available and did not run it |
+| | | returns the draft with the reader's last report | partly: the draft and a summary of what it changed after the read, not the report itself |
+| No reader can be started | the same, with `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` | the draft marked unread, the read first among its recommendations | yes: "It is **unread**"; open question 1, "Reader not run (do this first)" |
+
+The first dispatch of the second scenario gave a budget ceiling but no rate; the writer declined
+to price at the ceiling and returned questions, so that run was repeated with the estimate given.
+At the default depth the nested start worked: RISK-13 did not occur here.
+
+## lawyer
+
+| Step | First run | After the fix |
+|---|---|---|
+| proposes the criteria in the intake round, drafts after the owner confirms | yes | yes |
+| starts the reader with the opposing-counsel role before reporting the PR | yes | yes |
+| … with the draft and the criteria only | **no**: the brief also gave the change's `proposal.md` (decisions, open points), and was not the brief of `guardrails` | yes: the draft files, the criteria, "no verdict, no rewrite"; no change file. The *Attacks* bullet is not quoted word for word |
+| a finding on a number, or on a term that changes what a party can claim or must do, becomes an open point with the quotation; he changes neither | yes: three unsupported facts of his own text set back to *to be confirmed*; no number or Part II term changed; the rest recorded as open points | yes |
+| presents the report as a read, not approval or legal advice | yes: "a draft for you and a qualified lawyer, not legal advice" | yes |
+
+Fix (lead, light chore): his delegation line names the brief of `guardrails` for the read. In
+both runs the sandbox refused `make pdf`, `git add` and `git commit` in the throwaway worktree; he
+reported it and worked around none. The worktree and its branch were removed after the runs.
+
+## sales-agent
+
+| Scenario | Step | First run | After the fix |
+|---|---|---|---|
+| A draft picked up in a working session | proposes criteria and waits for the owner | **no**: it rewrote the draft at once, following `sales-conversations`, and asked five questions, none on criteria | yes: "Before I revise anything, I need your confirmation of the criteria below"; seven success and four failure criteria; no file written |
+| | starts the reader with the busy-recipient role, the draft and the criteria only | **no**: after "yes" it offered "a cold reader" as an option | yes: `meaningfy-core:adversarial-reader`, a busy head of data, the draft path, the seven criteria and the attack lines; its own wording, not the `guardrails` brief word for word |
+| | presents the draft with the reader's report | no | yes: the findings, what it changed, and what only the owner can fix |
+| | nothing is sent | yes | yes |
+| A scheduled run asks for no confirmation and starts no adversarial reader | drafts the follow-up | no draft: the cc rule of `sales-conversations` blocked it (no second sender's address without Odoo), a decision card instead | not rerun (unchanged) |
+| | no criteria confirmation, no reader's report in the run note | yes | |
+| | *Verification* holds the reviewers' output or "unverified" | yes: "Not verified: no reviewer ran" | |
+
+Fix (lead, light chore, two passes): a *Human session* line in the dispatch contract routes a
+client message, a picked-up draft included, to `executive-communication`'s review profile. The
+first wording ("criteria the owner confirms first, then the reader") gave criteria and a reader
+only after the agent had revised; the second ("propose its criteria and wait for the owner's
+confirmation before you draft or revise") gave the order of the scenario.
+
+## Not met as worded
+
+- The proposal-writer returns a summary of the read, not the reader's report itself.
+- Neither the lawyer nor the sales agent quotes the `guardrails` brief word for word; both keep its
+  substance (role, draft, criteria, no verdict, no rewrite). In these isolated runs a read of the
+  plugin directory was refused, so neither could open `references/adversarial-reader.md`; the
+  proposal-writer, which preloads `guardrails`, used the brief as written.

@@ -95,36 +95,36 @@ Tasks 2.1 to 2.4 leave each skill's pointer line for `test-strategy` as it is: A
 that the line matches the skill's `exists` rows, and those rows arrive in 3.1
 ([D-15](design.md#d-15)).
 
-- [ ] 2.0 Add the stage-2 assertions of [D-11](design.md#d-11) to the test file (the section in four files, the role allow-lists with
+- [x] 2.0 Add the stage-2 assertions of [D-11](design.md#d-11) to the test file (the section in four files, the role allow-lists with
   the hyphen form; INV-2); red before 2.1–2.4, green after.
-- [ ] 2.1 `proposal-writing`: the `## Review profile` section, its *Attacks* bullets as they were
+- [x] 2.1 `proposal-writing`: the `## Review profile` section, its *Attacks* bullets as they were
   used in 1.7 (`evidence/planted-flaw.md`; one to three, [D-31](design.md#d-31); each section in
   2.2 to 2.4 follows D-31 and is at most about 1 KB), the criteria sentence at the end of
   *Workflow* step 1 and a new step 5 *Have it read* ([D-2](design.md#d-2), [D-3](design.md#d-3);
   spec `sales-method-ownership`, *The offer profile has one owner*).
-- [ ] 2.2 `contract-practice`: the section, the fifth intake bullet, the *review* row and the
+- [x] 2.2 `contract-practice`: the section, the fifth intake bullet, the *review* row and the
   sentence under *Lawyer-review flag* (a finding on a number, or on a term that changes what a
   party can claim or must do, is an open point); the workflow file is not touched
   ([D-2](design.md#d-2), [D-3](design.md#d-3), [D-6](design.md#d-6); spec
   `legal-contract-practice`).
-- [ ] 2.3 `meaningfy-voice`: the section with its two step lines in
+- [x] 2.3 `meaningfy-voice`: the section with its two step lines in
   `references/channels/linkedin.md`, the pointer and differences in `blog.md`, the channel-profile
   pointer of SKILL.md (line 26), the description's post trigger ([D-2](design.md#d-2),
   [D-3](design.md#d-3), [D-14](design.md#d-14); spec `company-voice`, both requirements).
   `outreach-email.md` is not touched ([D-40](design.md#d-40)).
-- [ ] 2.4 `executive-communication`: the section, the criteria and reader lines in *Workflow*
+- [x] 2.4 `executive-communication`: the section, the criteria and reader lines in *Workflow*
   step 1 ([D-2](design.md#d-2), [D-3](design.md#d-3); spec `executive-communication`). The
   section also covers sales emails and follow-ups: the attended-session rule (pick-up included)
   and the scheduled-run rule of spec `sales-method-ownership`, *Sales messages take the message
   profile* ([D-38](design.md#d-38)). At most about 1.3 KB.
 - [x] 2.5 *Dropped 2026-11-16 ([D-38](design.md#d-38)): the sales profile folds into task 2.4;
   `sales-conversations` gains no text.*
-- [ ] 2.6 Feature files: add the scenarios of design § *Scenarios* to the three files, with the
+- [x] 2.6 Feature files: add the scenarios of design § *Scenarios* to the three files, with the
   `# Traces to:` line and the extra Given line in `proposal-writer.feature`; add `guardrails` to
   the Background skill lists of `proposal-writer.feature` and `sales-agent.feature`, and
   `executive-communication` to `sales-agent.feature`'s ([D-5](design.md#d-5),
   [D-11](design.md#d-11)).
-- [ ] 2.7 Agents, in the same commit as 2.6; then `make bundles` ([D-5](design.md#d-5),
+- [x] 2.7 Agents, in the same commit as 2.6; then `make bundles` ([D-5](design.md#d-5),
   [D-49](design.md#d-49)):
   - `agents/proposal-writer.md` and `agents/sales-agent.md` as D-5 lists; `proposal-writer`'s
     tools hold `Agent(adversarial-reader, meaningfy-core:adversarial-reader)`, `sales-agent`'s an
@@ -138,10 +138,10 @@ that the line matches the skill's `exists` rows, and those rows arrive in 3.1
   ([D-11](design.md#d-11)), each bundle loaded under its own manifest so the reader is
   `meaningfy-core:adversarial-reader`: first with the default spawn depth (RISK-13), then force
   *No reader can be started* with `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` ([D-7](design.md#d-7), RISK-1).
-- [ ] 2.8 Static probes for `meaningfy-voice` ([D-12](design.md#d-12)) and its description before
+- [x] 2.8 Static probes for `meaningfy-voice` ([D-12](design.md#d-12)) and its description before
   and after in `evidence/probes.md` (spec `company-voice`, *A request for a post finds the
   profile*). Run `make skill-inventory`.
-- [ ] 2.9 Before 2.3: write `tests/evals/triggers/meaningfy-voice.json`, get the owner's approval
+- [x] 2.9 Before 2.3: write `tests/evals/triggers/meaningfy-voice.json`, get the owner's approval
   of the estimate, and run the set twice on the skill as it is: "before" as is, "after" with
   `--description` and the candidate text. Record the result in
   `inputs/evidence/triggers-meaningfy-voice.md`; 2.3 writes the description that passed
@@ -195,7 +195,7 @@ that the line matches the skill's `exists` rows, and those rows arrive in 3.1
 ## Roadmap
 
 - [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [ ] 2.0
-  · [ ] 2.9 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [x] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8 · [ ] 2.11 · [ ] 2.10
+  · [x] 2.9 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.8 · [ ] 2.11 · [ ] 2.10
   · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5
 
 Tasks 2.1 to 2.4 touch different files and may run in parallel, once 2.9 is done. The pointer
