@@ -1831,6 +1831,51 @@ Delivery of stage 3 (tasks 3.1 to 3.11), from 2026-12-05:
   finds no solution. `exhaustive` works on 2.16, which is inside D-11's "2.16 or later". No
   workaround and no issue: the pin moves when `linkml` allows `click>=8.2`. The scaffold creates
   no top-level module beyond the six layers, so the template has no `exhaustive_ignores` entry.
+- <a id="d-70"></a>**D-70 Findings of stage 3 (step 4).** L1+L2: 11 findings, one Critical;
+  L3+L4+L5: 9, no Critical; the two testers: one finding each, the same one. 18 distinct by
+  `file:line`. Accepted, each re-labelled Critical where it was not:
+  - **F-1** `modernizing-existing-projects.md` step 8: "to the real contracts" became "until
+    `make check-architecture` passes", so the step no longer asks for the project's real layering
+    (L2 Critical; D-61's rule that a cut keeps a rule's meaning). The words return beside the target.
+  - **F-2** *Adopting the shared checks* in `modernizing-existing-projects.md` has no
+    import-contract step, though D-13 lists one (container form, a decision comment per ignored
+    import, an ADR where none exists) and the CHANGELOG sends installers there, with the advice to
+    fix contracts naming a missing module first (IT-06). Re-labelled: a D-13 Definition of Done
+    item unmet, and the CHANGELOG points at text that is not there (both runs).
+  - **F-3** `architecture-guardrails.md` says a `layers` tier contract never catches a same-tier
+    peer import; the template now says, and the builder of 3.3 verified, that `|` siblings are
+    independent. Re-labelled: a skill page states a false rule its own template contradicts.
+  - **F-4** `project-setup/SKILL.md`: the cut of "otherwise no LinkML gates" leaves the product
+    row's "codegen in sync" with no condition. Re-labelled: a cut changed a rule's meaning (D-61).
+  - **F-5** The full gates ran red on `351bd25` (the testers' two BOM tests) and `mods` did not
+    run. T3 after the fix pass covers it.
+  - F-1 to F-4 are paid inside `project-setup` by equal cuts that keep every rule (D-47, D-57).
+    One fixer, in one pass with the sort.
+
+  Rejected:
+  - *Changes outside stage 3* (`stage-loop.md`, the #415 CHANGELOG line, `activity-test-profiles`
+    `handover.md`): they are #429, already on `develop`. The review brief named the old base
+    `31faecd`. Not a defect.
+  - *The BOM* (both testers, L4): import-linter fails on a BOM too (`lint-imports` read the scaffold's
+    file with a BOM prepended and stopped on line 1), and it runs first in `check-architecture`.
+    The script agrees with the tool it guards. Both tests are deleted in the sort.
+
+  Under the floor:
+  - The layer is named `domain` where `cosmic-python` says `models`; the scaffold has always
+    created `domain`, and the exhaustive contract now makes the name bind.
+  - The commented multi-component block keeps `domain-no-io` on `<<PACKAGE>>.domain`, a module that
+    will not exist after the switch; import-linter 2.16 refuses it.
+  - `commons/` holds its own three layers, which no contract checks inside it.
+  - `check_contracts.py` misses a section header followed by a comment, and reads
+    `root_package` only, not `root_packages`.
+  - `DECISION` accepts any id, the placeholder `D-0` included; the script cannot tell whether an
+    id resolves.
+  - The template's `commons-isolation` and peer-isolation examples repeat what the `|` tier line
+    enforces, and its header still says the target wraps `uv run lint-imports` only.
+  - `software.md`'s accepted mutation row no longer names its criterion; it follows the shape
+    of the other accepted rows.
+  - Cut of "Confirm the plan before writing": step 2 ("wait for a yes") still holds it.
+  - Tasks 3.1, 3.7 and 3.8 were not ticked: the lead ticks them.
 
 ## Open Questions
 

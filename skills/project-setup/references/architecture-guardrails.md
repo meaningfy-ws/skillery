@@ -22,8 +22,8 @@ layer rules; tier rules; global prohibitions (no upward or same-tier imports, no
 contract per source module) or `independence` for peer isolation and for `commons`; `layers` with
 `exhaustive = true` to restrict a tier-0 package's layers.
 
-The gotcha: a `layers` tier contract never catches a same-tier peer import; add explicit
-`foundation-peer-isolation-*` contracts.
+The gotcha: a `layers` tier contract catches a same-tier peer import only between `|` siblings
+(independent), not between peers on separate lines; add `foundation-peer-isolation-*` contracts for those.
 
 A non-obvious structure (tiers, an excluded package, an exception) is an ADR (`architecture`), and
 the `.importlinter` comments point to `code-anatomy.md` and the ADR.
