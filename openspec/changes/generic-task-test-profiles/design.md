@@ -503,6 +503,11 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
 - <a id="d-51"></a>**D-51 Single source** (after gate run 8, 2026-12-05). Every entry states the
   current decision; superseded text, the attack records and the gate runs moved to
   `evidence/delivery-log.md`; the reader preloads `guardrails` (D-44).
+- <a id="d-52"></a>**D-52 Baseline runs read the plugin** (delivery, task 1.3, 2026-12-05). D-11's
+  command alone refuses reads of the plugin's own files under `acceptEdits`, so each run adds
+  `--add-dir "$P"`; a run still refused adds `--add-dir "$CLAUDE_CONFIG_DIR/plugins"` and the
+  read-only `--allowedTools "Bash(cat:*)" "Bash(ls:*)" "Bash(cd:*)"` (B-1). The *with* runs of task
+  3.2 use the same flags per task as `evidence/baseline.md` records. Lead's decision (R-0007).
 
 ### Revision log
 
