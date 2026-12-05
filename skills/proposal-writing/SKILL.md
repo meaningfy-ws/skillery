@@ -37,7 +37,8 @@ section 8 holds the stop/extend mechanics, and whose section 9 names the clean h
    *"what do we do first, and why?"*, not *"is this relevant?"*. If they have not, this is still
    presale; do **not** write a paid Proof of Value proposal yet (see the boundary discipline in
    `semantic-consulting-coach`: engagement model). Capture the
-   problem, the deciding persona, the measurable outcome, and the constraints.
+   problem, the deciding persona, the measurable outcome, and the constraints. Propose the success
+   and failure criteria (see *Review profile* below); the owner confirms them before drafting.
 2. **Frame the Proof of Value offer.** State what the Proof of Value delivers — the Decision Package (recommendation,
    in/out scope, pilot→scale roadmap, buy/build/defer, ready-to-contract execution brief; see
    `decision-package`). Frame it answer-first as the offer that makes
@@ -51,6 +52,8 @@ section 8 holds the stop/extend mechanics, and whose section 9 names the clean h
    [`assets/sow-template.md`](assets/sow-template.md). Write the proposal in the executive
    voice (`executive-communication`);
    write the SoW as the contractual companion that pins scope, deliverables, price, and exclusions.
+5. **Have it read.** Before hand-over, the adversarial reader reads the draft against the
+   review profile below.
 
 ## Rules
 
@@ -84,6 +87,18 @@ in-scope, out-of-scope, fixed-frame and handover checks, and the one invariant t
 | Has the prospect asked "what do we do first, and why?" | it is still presale | stop; coach with `semantic-consulting-coach` |
 | Does the proposal open with the recommendation? | the reader hunts for the offer | rewrite answer-first (`executive-communication`) |
 | Is every price traced to an `estimation` worksheet? | the frame is a guess | run `estimation` first |
+
+## Review profile
+
+The steps, and when they apply, are in `guardrails` (`references/adversarial-reader.md`).
+
+**Succeeds** (example criterion): the budget holder can say in two minutes what they get, what it
+costs and what is excluded, and has no question left before signing.
+**Fails** (example criterion): a deliverable is in scope but not in the price, or priced but out
+of scope.
+**Reader:** a sceptical buyer who must defend the spend.
+**Attacks:**
+- a claim about our past work that names no engagement: no client, no year, no piece of work
 
 ## Boundary & Related Skills
 
