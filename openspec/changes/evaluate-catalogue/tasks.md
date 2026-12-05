@@ -1,85 +1,95 @@
-<!-- Parked tasks, moved unchanged from restructure-and-evaluate-catalogue on 2026-10-26 (owner: "we
-     will do evaluation later"). Re-derive the PLAN (design.md + this file) when the change is unparked:
-     batch A's skill lists and the suites' key skills follow the bundles after rebundle-by-activity. -->
+> Derives from: EPIC `evaluate-catalogue` ([`proposal.md`](proposal.md)); split from the archived
+> `restructure-and-evaluate-catalogue` (parent D-1 to D-13). Re-derived 2026-12-05; old task ids in
+> brackets so that change's records still match.
 
-> Task numbers keep their origin in `restructure-and-evaluate-catalogue` so its records still match.
+<!-- Each stage is one PR (parent D-6). A stage that runs a model starts only after its dated row in
+     inputs/approvals.md (D-5). Amounts are the owner's and OPEN until given (DEC-3). -->
 
-## Batch C
+Starts after D and R2 are delivered (DEC-1).
 
-- [ ] 2.4 **Batch C on Haiku with D-13.** The owner confirms the switch in `inputs/approvals.md`
-      (Haiku, within the remaining approval). Write `evals/triggers/to_cases.py` with its self-check;
-      update `evals/README.md` for D-4 and D-13 (drop the `run_eval.py` route). Run the Haiku
-      "before"; draft the description on Haiku (≤ 600 characters, posture `profiled`: name the bind
-      switch); Haiku "after"; rerun the seed case `quotation-bind`; add a positive and a near-miss
-      probe. **Accept:** `inputs/evidence/C.md` has the row with both scores and the cost; the D-2
-      pass rule holds, or the row says "reverted"; `python evals/triggers/to_cases.py --self-check`
-      passes.
+## 0. Tooling (no model runs)
 
-## 4. Phase 3: outcome suites and agents (after approval)
+- [ ] 0.1 Start gate (DEC-1, [D-7](design.md#d-7)): D (`generic-task-test-profiles`) and R2
+      (`orchestrate-external-skills`) are delivered; re-check the drift table of `design.md`
+      *Context* against the tree and fold any change into the PLAN. **Accept:** both changes
+      archived or merged; the table dated anew.
+- [ ] 0.2 Adopt the converter ([D-3](design.md#d-3)): test first, `tests/test_trigger_cases.py`
+      from the draft, covering a should-trigger and a near-miss grader, the namespaced match, a
+      candidate description, and INV-4; then `tools/trigger_cases.py`. **Accept:** the tests pass;
+      the draft in `inputs/batch-c-worktree/` is left as history.
+- [ ] 0.3 One route ([D-4](design.md#d-4)): rewrite the trigger section of `tests/evals/README.md`
+      to [D-2](design.md#d-2)'s command; keep "Isolate the run" under a dated "Superseded"
+      paragraph. In `.github/workflows/plugin-eval.yml`: model default `claude-haiku-5-5`; bundle
+      choices the six of [D-8](design.md#d-8); ablation choices `none` and `with-without` (was
+      `auto`, not a CLI value). **Accept:** `make validate` green; the links from the records of D
+      and R2 still resolve.
+- [ ] 0.4 Create `inputs/approvals.md` ([D-5](design.md#d-5)) with one table, header
+      `| Date | Stage | Approved | Runs | Unit cost |`, and no rows. Evidence stays in
+      `inputs/evidence/<batch>.md` with parent D-1's header. **Accept:** the file exists and carries
+      no amount the owner has not given.
 
-- [ ] 4.1 The owner approves the Phase 3 estimate (≈ $1–2, Haiku) and the key skills. Default key
-      skills: core `technical-writing`, `writing-antipatterns`, `meaningfy-git-workflow`,
-      `guardrails`; consulting `executive-communication` (seed), `proposal-writing`, `estimation`,
-      `semantic-consulting-coach`; architecture `architecture`, `conceptual-modelling`,
-      `linkml-engineering`, `modelling-conventions`; building `epic-planning`, `cosmic-python`,
-      `meaningfy-code-review`, `project-setup`; vault `vault-conventions`, `vault-project`,
-      `vault-resume`, `vault-capture`. **Accept:** recorded in `inputs/approvals.md`.
-- [ ] 4.2 Write the skill suites under `evals/<bundle>/` (D-3); vault cases with a `scaffold_script`
-      and `--scaffold`; extend `.github/workflows/plugin-eval.yml` with `scaffold` and `allow_tools`
-      inputs. **Accept:** each of the 5 bundles has ≤ 4 skill cases with an `llm` and a `tool_used`
-      grader; a local run of one vault case completes.
-- [ ] 4.3 **Agent cases from the Gherkin** (D-3, DEC-11): for `epic-planner`, `implementer` and
-      `code-reviewer`, one return case and one refusal case each, every `prompt.md` opening with its
-      `runs:` line, graded on dispatch, contract, least privilege and side effects. **Accept:** 6
-      cases; each `runs:` line names a scenario that exists in its `.feature`; across the three
-      agents, all four contract lists (needs, returns, side effects, refuses) are graded.
-- [ ] 4.4 Run every suite once as "before" on Haiku (3 runs, `--ablation none`, a ceiling per
-      bundle). A failing agent case is recorded as the agent's failure case (D-3). **Accept:**
-      `inputs/evidence/suites.md` has a row per case with score and cost; total ≤ the approval.
+## 1. Calibration and route proof (after approval) [was 2.4, 6b.1]
 
-## 5. Phase 4: batch A, the long descriptions (each sub-batch after approval)
+- [ ] 1.1 The owner approves the calibration runs ([D-5](design.md#d-5), amount OPEN). **Accept:**
+      dated row in `inputs/approvals.md`.
+- [ ] 1.2 Calibrate (parent D-12, [D-2](design.md#d-2)): one trigger query and one full outcome
+      case (`quotation-bind`, grader included) on `claude-haiku-5-5`. **Accept:** both unit costs
+      and the CLI version in `inputs/approvals.md`.
+- [ ] 1.3 The lead presents the route-proof estimate; the owner approves it ([D-5](design.md#d-5),
+      DEC-3; amount OPEN; no carry-over). **Accept:** dated row.
+- [ ] 1.4 Run `tests/evals/triggers/test-strategy.json` through [D-2](design.md#d-2) and
+      [D-3](design.md#d-3) as "before"; on a miss, sharpen the description (parent D-7), add a probe
+      pair, run "after". **Accept:** `inputs/evidence/test-strategy.md` row per parent D-1; the
+      spec's trigger pass rule holds or the row says "reverted"; INV-1 holds.
 
-For each sub-batch: approve → write the trigger sets (near-misses include the neighbours the use-case
-catalogue revealed) → Haiku before → Haiku drafts → Haiku after → evidence → PR. Run count capped by
-D-12.
+## 2. Suites "before" and agent cases (after approval) [was 4.1–4.4, 6b.2]
 
-- [ ] 5.0 Before each sub-batch, the owner approves its estimate. **Accept:** four dated approvals.
-- [ ] 5.1 **A1:** `estimation`, `decision-package`, `project-setup`, `conceptual-modelling`,
-      `proposal-writing`. **Accept:** `inputs/evidence/A1.md` has five rows with a before and after;
-      every kept description is ≤ 600 characters and passes D-2; probes added.
-- [ ] 5.2 **A2:** `ci-cd-delivery`, `linkml-engineering`, `modelling-conventions`,
-      `writing-antipatterns`, `vault-conventions`. **Accept:** as 5.1, for `A2.md`.
-- [ ] 5.3 **A3:** `explanatory-writing`, `vault-setup`, `vault-project`, `vault-capture`,
-      `meaningfy-code-review`. **Accept:** as 5.1, for `A3.md`.
-- [ ] 5.4 **A4:** `epic-planning`, `meaningfy-release`, `guardrails`, `vault-resume`,
-      `spec-stewardship`, `vault-daily`. **Accept:** as 5.1, for `A4.md`; the description-length
-      advisory is empty, or lists only skills whose row says why they stay.
+- [ ] 2.1 The lead presents the stage 2 estimate (96 runs, [D-5](design.md#d-5)); the owner
+      approves it. **Accept:** dated row.
+- [ ] 2.2 Write the 20 skill cases of [D-8](design.md#d-8) under `tests/evals/<bundle>/` (parent
+      D-3), each with an `llm` and a `tool_used` grader; vault cases with `scaffold_script`.
+      **Accept:** each of the six bundles has a suite (spec, first requirement).
+- [ ] 2.3 Agent cases ([D-8](design.md#d-8), parent D-3): a return and a refusal case for each of
+      `epic-planner`, `implementer`, `code-reviewer`, each `prompt.md` opening with its `runs:`
+      line. **Accept:** 6 cases; each `runs:` scenario exists in its `.feature` (spec, second
+      requirement).
+- [ ] 2.4 The `test-strategy` baseline ([D-2](design.md#d-2), `--ablation with-without`): three
+      cases, the three tasks of its
+      [design D-11](../archive/2026-11-14-test-strategy/design.md#decisions). **Accept:** both arms'
+      scores in `inputs/evidence/test-strategy.md`.
+- [ ] 2.5 Run every suite once as "before" ([D-2](design.md#d-2)). A failing agent case is that
+      agent's failure case. **Accept:** `inputs/evidence/suites.md`, a row per case with score and
+      cost; total ≤ the approval.
 
-## 6. Phase 5: batch B and the suites' after-pass (after approval)
+## 3. Batch A: long descriptions (one approval and PR per sub-batch) [was 5.0–5.4]
 
-- [ ] 6.1 The owner approves batch B and the suites' "after" pass (≈ $2, Haiku). **Accept:** two
-      dated approvals.
-- [ ] 6.2 **Batch B:** for `architecture` and `cosmic-python`, 3 scenarios each, baseline (5
-      repetitions, Haiku), move detail into `references/` (D-8), after. **Accept:**
-      `inputs/evidence/B.md` shows no scenario worse after; the size advisory no longer lists them, or
-      the row says why.
-- [ ] 6.3 Rerun every suite as "after", agent cases included. **Accept:** `inputs/evidence/suites.md`
-      has the after column; any worse case has a recorded verdict.
+- [ ] 3.1 Read the description advisory from `make lint`; cut it into sub-batches of ≤ 5, longest
+      first ([D-7](design.md#d-7)); the lead presents each estimate, the owner approves it
+      ([D-5](design.md#d-5)). **Accept:** the list and each dated approval in
+      `inputs/approvals.md`.
+- [ ] 3.2 Per sub-batch ([D-2](design.md#d-2), [D-3](design.md#d-3)): write or reuse the trigger
+      sets, fixed before "before"; before; drafts ≤ 600 characters by posture; after; probe pair per
+      kept description. **Accept:** `inputs/evidence/A<n>.md`, a row per skill (spec, third and
+      fourth requirements).
+- [ ] 3.3 Close batch A ([D-7](design.md#d-7)). **Accept:** `make lint` lists no description over
+      600 characters, or only skills whose evidence row says why they stay.
 
-## 6b. Deferred from `test-strategy` (owner, 2026-11-14; that change's design D-13)
+## 4. Suites "after" and closing (after approval) [was 6.1, 6.3, 7.3]
 
-- [ ] 6b.1 **Behavioural trigger run of `test-strategy`** (its task 1.11, design D-7): run
-      `tests/evals/triggers/test-strategy.json` (20 queries, 3 runs each, the `epic-delivery` pair
-      included) after the owner approves the estimate. **Accept:** every positive fires in at
-      least 2 of 3 runs, no near-miss in more than 1 of 3; on a miss the description is sharpened
-      and the set re-run; before and after are in `inputs/evidence/`. It covers the external
-      neighbours the static probes cannot name (`test-strategy` RISK-4).
-- [ ] 6b.2 **Baseline of `test-strategy`** (its task 1.12, design D-11): the same three tasks with
-      and without the skill, a Python module change, a LinkedIn post and a contract clause, each
-      judged by whether success and failure were stated before the work. **Accept:** the result
-      is in `inputs/evidence/`. Three runs without the skill were stopped by the model's
-      safeguards on 2026-11-14; plan the run as an outcome suite (4.2), not as ad-hoc agents.
+- [ ] 4.1 The lead presents the stage 4 estimate (78 runs, [D-5](design.md#d-5)); the owner
+      approves it. **Accept:** dated row.
+- [ ] 4.2 Rerun every suite as "after", agent cases included ([D-2](design.md#d-2)). **Accept:**
+      the after column in `inputs/evidence/suites.md`; any worse case has a verdict.
+- [ ] 4.3 Sum the cost column of every evidence file against each approval
+      ([D-5](design.md#d-5), INV-2). **Accept:** the sum ≤ the approvals, stated in the final PR.
 
-- [ ] 7.3 Total spend across `inputs/evidence/*.md` against the approvals. **Accept:** the sum is ≤
-      the approved amounts and is stated in the final PR.
+## Roadmap
 
+0.1 · 0.2 · 0.3 · 0.4 · 1.1 · 1.2 · 1.3 · 1.4 · 2.1 · 2.2 · 2.3 · 2.4 · 2.5 · 3.1 · 3.2 (× sub-batches) ·
+3.3 · 4.1 · 4.2 · 4.3. Batch B [was 6.2] is dropped (DEC-4, [D-6](design.md#d-6)). Follow-up
+outside this change: the "full skill / rules only / no skill" comparison EPIC (DEC-6).
+
+## Verification
+
+Per stage: `make validate` green, the evidence rows complete, INV-1 to INV-3 checked by the stage
+checker; the PLAN itself by the full clarity gate before stage 0 starts.

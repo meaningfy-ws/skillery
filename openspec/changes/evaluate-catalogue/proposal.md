@@ -1,4 +1,4 @@
-# EPIC: Evaluate the catalogue — measured revision on Haiku (parked)
+# EPIC: Evaluate the catalogue — measured revision on Haiku
 
 > **Golden thread.** Split out of `restructure-and-evaluate-catalogue` on 2026-10-26 (owner: "we will
 > do evaluation later"). Its parents are that change's: the baseline audit of 2026-10-26
@@ -6,42 +6,56 @@
 > The starting PLAN is that change's design, decisions D-1 to D-13 (evidence files, trigger sets,
 > outcome suites, Haiku as the record model, approval per batch, the spend cap, trigger sets run
 > through `claude plugin eval`), and its spend log `inputs/approvals.md`; cite them, do not restate.
-> **Status: parked.** It starts after `rebundle-by-activity`, so it measures the skills and agents in
-> their target bundles rather than ones about to move.
+> **STATUS 2026-12-05: ready, starts after D (`generic-task-test-profiles`) and R2
+> (`orchestrate-external-skills`) are delivered** (DEC-1). It was parked until `rebundle-by-activity`,
+> now archived. Re-shaped the same day as a logged event: DEC-1 to DEC-7, from the owner's answers in
+> [`inputs/2026-12-05-readiness-qa.md`](inputs/2026-12-05-readiness-qa.md). PLAN derived
+> ([`design.md`](design.md), [`tasks.md`](tasks.md)), not yet gated.
 
 ## Appetite
 
-**Medium, in gated batches: about three to four weeks part time.** Each batch is one PR with its
-evidence file and its own spend approval, on Haiku only (no Opus) until the owner says otherwise.
+**MEDIUM, in gated batches.** Each batch is one PR with its evidence file and its own spend
+approval, on Haiku only (no Opus) until the owner says otherwise.
 
 ## Why
 
-No skill or agent in the catalogue has behavioural evidence. The audit found long descriptions,
-oversized skills and a measured trigger gap; fixing them by edit alone is judging by opinion, which
-the method forbids. Measuring now would waste the spend: `rebundle-by-activity` moves skills and
-adds agents, so the descriptions and neighbours a trigger set tests are about to change.
+No skill or agent in the catalogue has behavioural evidence. The audit found long descriptions and
+a measured trigger gap; fixing them by edit alone is judging by opinion, which the method forbids.
+`lean-skills` rewrote the bodies by reasoning and ran no evals (its DEC-1). Measuring before D and R2
+land would waste the spend: both change the descriptions and the trigger route this change measures.
 
 ## Solution outline
 
-1. **Re-derive the PLAN** from D-1 to D-13 against the bundles and agents as they stand after the
-   re-bundling: batch A's sub-batches, the suites' key skills, and the agent cases (one return and one
-   refusal per agent, from its Gherkin).
-2. **Batch C first** (`executive-communication`), as the proof of the `claude plugin eval` route: the
-   harness smoke test of 2026-10-26 fired the skill on Haiku for $0.003 per run.
-3. **The outcome suites "before"**, then **batch A** (the long descriptions), then **batch B** (the two
-   oversized skills) and the suites "after".
+1. **Re-derive the PLAN** from D-1 to D-13 against the bundles and agents as they stand: batch A's
+   sub-batches, the suites' key skills, and the agent cases (one return and one refusal per agent,
+   from its Gherkin).
+2. **The route proof** is the owed `test-strategy` trigger run (DEC-2), after a calibration.
+3. **The outcome suites "before"**, then **batch A** (the long descriptions), then the suites "after".
 
-The parked tasks are in [`tasks.md`](tasks.md); the requirements in
+The tasks are in [`tasks.md`](tasks.md); the requirements in
 [`specs/catalogue-evaluation/spec.md`](specs/catalogue-evaluation/spec.md).
+
+## Key decisions (owner, 2026-12-05)
+
+- **DEC-1.** Unparked; scheduled after D and R2 are delivered.
+- **DEC-2.** The owed `test-strategy` trigger run (old task 6b.1) proves the `claude plugin eval`
+  route. Batch C (`executive-communication`) stays dropped.
+- **DEC-3.** No carry-over of the 2026-10-27 approval. Stage 1 gets a fresh approval after
+  calibration; every amount stays OPEN until the owner gives it.
+- **DEC-4.** Batch B (the oversized skills) is dropped: the size advisory is empty since `lean-skills`.
+- **DEC-5.** Suites cover the bundles named in design D-8; devops and legal are deferred.
+- **DEC-6.** The "full skill / rules only / no skill" comparison (a `lean-skills` finding) is a
+  separate, later EPIC: a follow-up, not this scope.
+- **DEC-7.** The appetite names a size, not a duration.
 
 ## Cost
 
-On the measured Haiku unit costs ($0.0038 per trigger query, about $0.006 per short outcome run):
-batch C about $1; suites "before" about $0.5–2; batch A about $2.5–5 per sub-batch of five skills, four
-sub-batches; batch B and the suites "after" about $2. In total about $14–25, approved batch by batch.
+Amounts are OPEN (DEC-3). The Haiku unit costs of 2026-10-27 ($0.0038 per trigger query, measured;
+about $0.006 per short outcome run, estimated) are re-measured in stage 1 before any estimate.
 
 ## No-gos
 
 - No model run without a dated approval of that batch's estimate.
 - No Opus. No eval in CI on push, pull request or release.
 - No description rewrite without a before and an after on the same set.
+- No suites for devops or legal; no skill-against-rules comparison here (DEC-5, DEC-6).
