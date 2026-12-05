@@ -46,6 +46,8 @@ Medium-term: pricing and launch date). Plain words, no em dash.
    then answer: who decides, and what decision do they face (no decision means a status update:
    write it as one and stop)? What do they believe, and what would change their mind? What is the
    one sentence they must remember? That sentence is the Governing Thought; write it first.
+   Then propose the success and failure criteria; the owner confirms them before you draft.
+   Before hand-over, the busy-recipient reader reads the draft per the review profile.
 2. **If you cannot write that sentence, the thinking is not ready, not the message.** Say what is
    missing, draft the sharpest Governing Thought the input allows, and flag it as a working
    assumption to confirm. Never paper over the gap with structure.
@@ -112,6 +114,27 @@ trade-off or the actual next step. Generic is a defect, not a safe default.
 | Does every subpoint survive "why should I believe that?" | Asserted, not supported | Add the evidence or cut the subpoint |
 | Could any sentence appear in any consultancy's deck? | Bland filler | Replace with the number, trade-off or next step |
 | Is a guessed Governing Thought flagged? | False confidence | Mark it as a working assumption |
+
+## Review profile
+
+The steps, and when they apply, are in `guardrails` (`references/adversarial-reader.md`).
+
+**Succeeds** (example criterion): the client's head of data can say after ten seconds what we ask
+and by when, and approves or declines in one reply.
+**Fails** (example criterion): the ask sits in the third paragraph, or no date is given for the
+decision.
+**Reader:** a busy recipient.
+**Attacks:**
+- the ask is not found in ten seconds
+- no decision or deadline is named
+- for a sales email or follow-up: whose turn it is is wrong, a commitment nobody approved is made,
+  or it cannot be read on a phone in 20 seconds
+
+Sales messages follow the same profile. In an attended session, a fresh sales draft and a draft
+picked up from a scheduled run both get criteria and this reader; picking up means the owner asks,
+in an attended session, to finish, revise or make ready a draft an unattended run made. A scheduled
+run gets neither and keeps the reviewers of `sales-operations`. Propose a sales piece's criteria
+from the matching row of the *Acceptance criteria* table of `sales-conversations`, plus the thread.
 
 ## Boundary & Related Skills
 
