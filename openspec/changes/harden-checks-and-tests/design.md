@@ -1803,6 +1803,30 @@ Delivery of stage 2 (tasks 2.1 to 2.7), from 2026-12-04:
   Count: 23 raised, 19 distinct. Accepted: F-1 to F-5 and the gates-on-head item. Under the
   floor: nine.
 
+Delivery of stage 3 (tasks 3.1 to 3.11), from 2026-12-05:
+
+- <a id="d-68"></a>**D-68 Prepare of stage 3 (owner, 2026-12-05).**
+  - *Authority.* As D-66: commit, push and PR, and merge with `gh pr merge --admin` without
+    waiting for CI, overriding "merge only on green CI" (#415); the lead's local `make validate`
+    on the head is the merge gate. The #391 comment (task 3.10) is in the grant. It ends with
+    this stage's PR.
+  - *Review set.* Two grouped runs (L1+L2, L3+L4+L5), `project-setup`'s budget (RISK-12's kind,
+    10 bytes free) a named focus in both, then the checker; not the five single lenses.
+  - *Tester: yes, D-68* (D-58, proof 2 of DEC-15). The PLAN has no `## Invariants`; the rows are
+    the error-matrix rows on `check_contracts.py`, `lint-imports` and a missing `.importlinter`.
+    Two runs on the same rows: the brief on `develop` (the stage's tester) and
+    `evidence/tester-brief-before.md` (the comparison run). *Riskiest:* task 3.2, the only new
+    code; both runs go right after its commit, on its diff.
+  - *Sample project (Q-22):* `mapping-suite-sdk`, an existing project, not D-13's scratch
+    repository. IT-06 runs there on a local throwaway branch; nothing is committed or pushed in
+    that repository.
+  - *Task 3.12* runs in a fresh session after this stage merges, with the archive; this PR
+    carries tasks 3.1 to 3.11.
+  - *Walk of D-12 (task 3.1), on 31faecd.* A-1 holds. A-2: the next free id is `CHK-158`. A-3:
+    the two `gap → B` rows are `software.md` lines 36 (import contract) and 44 (mutation), not 34
+    and 42. `project-setup` is 24,566 of 24,576 bytes (10 free, as D-57). The import-linter pin is
+    `2.11`; 2.17 is the latest release.
+
 ## Open Questions
 
 None blocking. Answered by the developer on 2026-11-14 (`inputs/qa.md`, round 8):
