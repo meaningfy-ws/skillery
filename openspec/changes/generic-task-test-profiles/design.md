@@ -366,20 +366,19 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   every line of `CHK-91` (task 1.2 records it). On the clean offer, the theatre check is that no
   finding says a claim lacks evidence or a milestone is out of the period. The bar for both flaws
   is [D-19](#d-19)'s.
-- <a id="d-19"></a>**D-19 The bar of the planted-flaw check** *(proposed; the owner answers at
-  task 1.0)*. The counts per flaw and per file are recorded and the owner judges them at the
-  acceptance demo, with no pass mark. Until the owner answers, the bar is: each flaw found in at
-  least two of three runs on the planted offer, and the matching false finding in at most one of
-  three on the clean one. No procedure for assessing an agent check is written into a skill
+- <a id="d-19"></a>**D-19 The bar of the planted-flaw check** *(answered at task 1.0,
+  2026-12-05: the bar stays)*. The bar: each flaw found in at least two of three runs on the
+  planted offer, and the matching false finding in at most one of three on the clean one. The
+  counts per flaw and per file are recorded and the owner also judges them at the acceptance
+  demo. No procedure for assessing an agent check is written into a skill
   (`test-suite-care` did not deliver one, its D-73).
 - <a id="d-20"></a>**D-20 "Leaves the company" covers four kinds only.** The test also catches
   public documentation, a README, a changelog and release notes; the confirmation and the
   mandatory reader apply only to offers and proposals, contracts, public posts and client
   messages (a sales message to a partner included). Section 1 of the reference says so; the
   spec delta carries a scenario.
-- <a id="d-21"></a>**D-21 How many reads a post gets** *(proposed; the owner answers at task
-  1.0)*: two at most, as for every kind; Q-15's "one read" is read as one reader. If the owner
-  says one, section 7 and `linkedin.md`'s step lines say so for posts.
+- <a id="d-21"></a>**D-21 How many reads a post gets** *(answered at task 1.0, 2026-12-05)*:
+  two at most, as for every kind; Q-15's "one read" is read as one reader.
 - <a id="d-22"></a>**D-22 The follow-up of RISK-11 is an issue.** Task 3.3 files a GitHub issue
   for `add-content-creation` (a blog explainer written through `explanatory-writing` gets no
   criteria and no reader), cited by the PR.
@@ -394,8 +393,8 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   technique owner the skill, its tool the brief, its stance the adversary. "Accepted" as a row
   status applies only to the `ADQ` row; accepted risks are not statuses.
   `evidence/baseline.md` keeps its name.
-- <a id="d-25"></a>**D-25 Two pairs of checks that look alike** *(proposed; the owner confirms
-  at task 1.0)*. `CHK-102` (the author's diagnosis before drafting) comes before the criteria step,
+- <a id="d-25"></a>**D-25 Two pairs of checks that look alike** *(confirmed at task 1.0,
+  2026-12-05)*. `CHK-102` (the author's diagnosis before drafting) comes before the criteria step,
   which turns it into lines the owner confirms. `CHK-95` (`recipient-reader`, ten fixed questions,
   every run) and the busy-recipient reader (attended sessions, against confirmed criteria) may
   both read a picked-up sales draft; they answer different questions. Neither older check
@@ -504,6 +503,38 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
 - <a id="d-51"></a>**D-51 Single source** (after gate run 8, 2026-12-05). Every entry states the
   current decision; superseded text, the attack records and the gate runs moved to
   `evidence/delivery-log.md`; the reader preloads `guardrails` (D-44).
+- <a id="d-52"></a>**D-52 Baseline runs read the plugin** (delivery, task 1.3, 2026-12-05). D-11's
+  command alone refuses reads of the plugin's own files under `acceptEdits`, so each run adds
+  `--add-dir "$P"`; a run still refused adds `--add-dir "$CLAUDE_CONFIG_DIR/plugins"` and the
+  read-only `--allowedTools "Bash(cat:*)" "Bash(ls:*)" "Bash(cd:*)"` (B-1). The *with* runs of task
+  3.2 use the same flags per task as `evidence/baseline.md` records. Lead's decision (R-0007).
+- <a id="d-53"></a>**D-53 The fabricated offers corrected between rounds 2 and 3** (delivery, task
+  1.7, 2026-12-05). Round 2's clean runs found two defects of the fixtures shared by both offers: an
+  unsupported sentence ("We know where this work goes wrong …") and a review workshop in the plan
+  that section 2 did not list, which `chk-91.md` had missed. Both broke D-18 (scope agrees; the
+  clean offer carries no unsupported claim). Both offers were corrected identically; F-1 and F-2
+  are unchanged. Lead's decision (R-0007).
+- <a id="d-54"></a>**D-54 Round 4 and the owner's judgement of the reader** (task 1.7,
+  2026-12-05). After round 3 the owner authorised one more round (the clean claim gains an
+  outcome); after round 4 the owner accepted the reader, the clean side recorded strictly as 2/3
+  against the D-19 bar (`evidence/planted-flaw.md`).
+- <a id="d-55"></a>**D-55 Delivery: review set and merge** (lead, R-0007). Each stage takes the
+  LARGE default, two grouped review runs (L1+L2, L3+L4+L5), and one checker; no `risk=recorded`,
+  since the RISK rows naming stage 1 (RISK-12, RISK-14) concern the reader's behaviour, which the
+  planted-flaw check evidences, not the code. Merges follow P-0009: the coordinator session merges
+  with `gh pr merge --admin` without waiting for CI, which overrides "merge only on green CI"
+  (#415); `make validate` is green on each PR's head commit first.
+- <a id="d-56"></a>**D-56 The planted-flaw check run blind** (accepted finding of stage 1's
+  L3+L4+L5 review, re-labelled Critical by the lead: the evidence the owner judged was not valid).
+  In rounds 1 to 4 the draft path in the brief ran through `run-planted-<n>` or `run-clean-<n>`, so
+  each reader could tell the offers apart. Round 5 repeats round 4 with neutral, shuffled directory
+  names and is the round of record; the owner judges it again. A future check names its
+  directories so that no path tells the files apart.
+- <a id="d-57"></a>**D-57 The brief keeps a met attack out of the findings** (owner, 2026-12-05,
+  on the blind round). The reader is accepted. Stage 2 adds one line to the brief in
+  `guardrails/references/adversarial-reader.md`: a point on an attack line the draft meets goes
+  under *Open questions*, not *Findings*. The planted-flaw check then runs once more, blind, on the
+  final brief and the bullet of task 2.1 (task 2.11), within D-41's ceilings.
 
 ### Revision log
 

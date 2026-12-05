@@ -8,6 +8,7 @@ area: legal
 served_by:
   agents:
   - lawyer
+  - adversarial-reader
   skills:
   - contract-practice
   - corpus-repository

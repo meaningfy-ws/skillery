@@ -60,6 +60,13 @@ probes:
     expect: guardrails
   - probe: "which model should this subagent run on, haiku, sonnet or opus"
     expect: guardrails
+  # generic-task-test-profiles D-12: the adversarial reader's brief is in guardrails; a cold read of
+  # documentation is technical-writing's.
+  - probe: "brief a reader subagent to attack this draft against its criteria"
+    expect: guardrails
+  - probe: "have a cold reader test this installation manual"
+    expect: technical-writing
+    near_miss_of: guardrails
   - probe: "which tools must the builder use to read and edit code, Serena and ast-grep or sed"
     expect: epic-delivery
   - probe: "should I spawn a subagent to search the codebase with ast-grep"

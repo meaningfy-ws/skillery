@@ -84,6 +84,7 @@ template's (a thinking partner is a `lead` agent). The agents still to build are
 | `code-reviewer` | Mircea the reviewer | delegated | UC-W18 | `meaningfy-building` | exists |
 | `release-manager` | Nelu the release manager | lead | UC-W18 | `meaningfy-building` | `named-workers-and-legal` |
 | `technical-writer` | Viorica the technical writer | lead | UC-W18 | `meaningfy-core` | `named-workers-and-legal` |
+| `adversarial-reader` | Toma the adversarial reader | delegated | UC-W7, UC-W8, UC-W16 | `meaningfy-core` | `generic-task-test-profiles` |
 | `system-architect` | Ana the architect | lead | UC-W19 | `meaningfy-architecture` | exists |
 | `conceptual-modeller` | Doina the modeller | lead | UC-W20 | `meaningfy-architecture` | exists |
 | `proposal-writer` | Mariana the proposal writer | delegated | UC-W8 | `meaningfy-sales` | exists |

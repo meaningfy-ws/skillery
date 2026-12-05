@@ -86,3 +86,7 @@ capabilities:
   - tag: plan-invariants
     owner: epic-planning
     claim_patterns: ["invariants? must hold"]
+  # generic-task-test-profiles (D-11): the adversarial reader's brief has one home.
+  - tag: adversarial-reader-brief
+    owner: guardrails
+    claim_patterns: ["do not rewrite and do not propose wording"]

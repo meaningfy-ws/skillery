@@ -44,8 +44,8 @@ Winning and pricing work.
 
 | Use case | Primary actor | Status | Served by | Change | Confidence |
 |---|---|---|---|---|---|
-| [UC-W7](../use-cases/UC-W7-sales-assistant.md) Sales assistant | a Meaningfy salesperson | `covered` | `sales-agent` *(agent)*, `sales-operations`, `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations` | `add-sales-bundle` | high |
-| [UC-W8](../use-cases/UC-W8-proposals-and-offers.md) Proposals and formal offers | a Meaningfy salesperson or consultant | `partial` | `proposal-writer` *(agent)*, `proposal-writing`, `estimation`, `decision-package`, `executive-communication`, `test-strategy` | `add-commercial-chain` | high / medium |
+| [UC-W7](../use-cases/UC-W7-sales-assistant.md) Sales assistant | a Meaningfy salesperson | `covered` | `sales-agent` *(agent)*, `adversarial-reader` *(agent)*, `sales-operations`, `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations` | `add-sales-bundle` | high |
+| [UC-W8](../use-cases/UC-W8-proposals-and-offers.md) Proposals and formal offers | a Meaningfy salesperson or consultant | `partial` | `proposal-writer` *(agent)*, `adversarial-reader` *(agent)*, `proposal-writing`, `estimation`, `decision-package`, `executive-communication`, `test-strategy` | `add-commercial-chain` | high / medium |
 | [UC-W9](../use-cases/UC-W9-qualify-leads-and-partnerships.md) Qualify leads and partnerships | a Meaningfy salesperson | `partial` | `sales-qualification` | `add-commercial-chain` | medium |
 | [UC-W10](../use-cases/UC-W10-qualify-prospect.md) Qualify a prospect in a sales conversation | a Meaningfy salesperson | `partial` | `sales-qualification` | `add-commercial-chain` | medium |
 | [UC-W11](../use-cases/UC-W11-market-research.md) Market research | the owner | `missing` | — | `add-commercial-chain` | low |
@@ -89,7 +89,7 @@ Contracts, NDAs and other legal documents.
 
 | Use case | Primary actor | Status | Served by | Change | Confidence |
 |---|---|---|---|---|---|
-| [UC-W16](../use-cases/UC-W16-contracts-and-ndas.md) Contracts and NDAs | the owner | `partial` | `lawyer` *(agent)*, `contract-practice`, `corpus-repository`, `test-strategy` | `named-workers-and-legal` | medium |
+| [UC-W16](../use-cases/UC-W16-contracts-and-ndas.md) Contracts and NDAs | the owner | `partial` | `lawyer` *(agent)*, `adversarial-reader` *(agent)*, `contract-practice`, `corpus-repository`, `test-strategy` | `named-workers-and-legal` | medium |
 
 ## design
 

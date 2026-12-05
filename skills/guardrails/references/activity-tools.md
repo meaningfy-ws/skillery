@@ -24,9 +24,9 @@ output to a file (`SKILL.md` §6, tool output).
 | Diagnostics for a file | lead | `mcp__serena__get_diagnostics_for_file` | the project's lint or type check through `Bash` |
 | Structural search (ast-grep) | implementer | `mcp__ast-grep__find_code` | `Grep` |
 | Impact and change check (GitNexus); builders and reviewers take the result from the lead's brief | lead | `mcp__gitnexus__impact`, `mcp__gitnexus__detect_changes`, `mcp__gitnexus__context` | `Grep` for callers; warn that no impact check ran |
-| Read a file or a range | lead, implementer, code-reviewer | `Read` | `Bash` with a ranged read |
+| Read a file or a range | lead, implementer, code-reviewer, adversarial-reader | `Read` | `Bash` with a ranged read |
 | Edit a file | lead, implementer | `Edit`, `Write` | none: never `Bash` (`sed -i`, an inline script, a heredoc), which the `no-shell-edits` mod denies; if `Edit` is refused, stop and report |
-| Search text | lead, implementer, code-reviewer | `Grep`, `Glob` | `Bash` with `grep` or `find` |
+| Search text | lead, implementer, code-reviewer, adversarial-reader | `Grep`, `Glob` | `Bash` with `grep` or `find` |
 | Run checks | lead, implementer, code-reviewer | `Bash` | none |
 | Wait for a long command | lead, implementer | `Bash` run in the background; its completion notice is the wait | one blocking wait; never a sleep loop |
 | Watch and merge a PR | lead | `Bash` run in the background | none |
