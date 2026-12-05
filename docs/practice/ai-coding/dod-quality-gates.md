@@ -17,7 +17,7 @@ stage gates (the Discovery & Onboarding safeguards, for example), see
 
 | Gate | Nature | Owner | Pass condition |
 |------|--------|-------|----------------|
-| **Clarity gate** | semantic | [`clarity-gate`](../../../skills/clarity-gate/SKILL.md) | The PLAN (`design.md` + `tasks.md`) scores **≥ 9/10** on the rubric before implementation |
+| **Clarity gate** | semantic | [`clarity-gate`](../../../skills/clarity-gate/SKILL.md) | The PLAN (`design.md` + `tasks.md`) scores **≥ 9/10** on the rubric before implementation; a failed invariants row fails it at any score ([checklist item 10](../../../skills/clarity-gate/references/clarity-gate-checklist.md)) |
 | **`openspec validate --strict`** | structural | spine ([`spec-stewardship`](../../../skills/spec-stewardship/SKILL.md)) | Artifact shape + spec deltas are well-formed |
 | **Tests green** | content | [`cosmic-python`](../../../skills/cosmic-python/SKILL.md) + `superpowers:test-driven-development` | Full suite passes; design-failures fix the spec, not the code |
 | **Coverage** | content | CI pipeline | **≥ 80%** on production code, higher on new/critical code |
