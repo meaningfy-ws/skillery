@@ -150,3 +150,20 @@ so it counts against the approval.
 ## Open Questions
 
 None (DEC-1 to DEC-7). Follow-up outside this change: the comparison EPIC (DEC-6).
+
+## Delivery decisions
+
+- **DD-1 (owner, 2026-12-05). Stage 0 is split.** The start gate (task 0.1) did not hold: D had 25
+  open tasks, in delivery, and R2 had 19. The owner chose to deliver now only the new files that
+  collide with neither: the converter (0.2) and the empty approvals file (0.4), as stage 0a. Tasks
+  0.1 and 0.3 (the README and `plugin-eval.yml` route, which D and R2 still use) and every stage that
+  runs a model wait until D and R2 are delivered (DEC-1 unchanged).
+- **DD-2 (lead).** The lead built stage 0a itself: two new files from a reviewed-in-PLAN draft, under
+  the size where a builder brief costs more than the work; one review pass covers it (MEDIUM's two
+  grouped runs scaled down for a stage with no behaviour change to the catalogue).
+- **DD-3 (lead, stage 0a review).** No Critical finding. Fixed although rated Info: L3-2, the
+  converter deleted any `out` folder; it now refuses a non-empty folder that is not its own output
+  (test added). Under the floor: L2-1 (case sort breaks at 100+ queries; sets have 20), L2-2 (no
+  CLI smoke test; stage 1's first run exercises it), L2-3 (whether `claude plugin eval` honours a
+  grader's `max: 0`; task 1.2's calibration confirms it on one near-miss), L3-1 (no
+  `tools/__init__.py`, as its siblings), L3-3 (skill name not `re.escape`d; names are `[a-z0-9-]`).

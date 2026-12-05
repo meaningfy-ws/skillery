@@ -13,7 +13,7 @@ Starts after D and R2 are delivered (DEC-1).
       (`orchestrate-external-skills`) are delivered; re-check the drift table of `design.md`
       *Context* against the tree and fold any change into the PLAN. **Accept:** both changes
       archived or merged; the table dated anew.
-- [ ] 0.2 Adopt the converter ([D-3](design.md#d-3)): test first, `tests/test_trigger_cases.py`
+- [x] 0.2 Adopt the converter ([D-3](design.md#d-3)): test first, `tests/test_trigger_cases.py`
       from the draft, covering a should-trigger and a near-miss grader, the namespaced match, a
       candidate description, and INV-4; then `tools/trigger_cases.py`. **Accept:** the tests pass;
       the draft in `inputs/batch-c-worktree/` is left as history.
@@ -23,7 +23,7 @@ Starts after D and R2 are delivered (DEC-1).
       choices the six of [D-8](design.md#d-8); ablation choices `none` and `with-without` (was
       `auto`, not a CLI value). **Accept:** `make validate` green; the links from the records of D
       and R2 still resolve.
-- [ ] 0.4 Create `inputs/approvals.md` ([D-5](design.md#d-5)) with one table, header
+- [x] 0.4 Create `inputs/approvals.md` ([D-5](design.md#d-5)) with one table, header
       `| Date | Stage | Approved | Runs | Unit cost |`, and no rows. Evidence stays in
       `inputs/evidence/<batch>.md` with parent D-1's header. **Accept:** the file exists and carries
       no amount the owner has not given.
