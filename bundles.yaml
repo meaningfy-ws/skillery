@@ -20,7 +20,7 @@ bundles:
       - rule-steward
       - corpus-repository
       - test-strategy
-    agents: [technical-writer]
+    agents: [technical-writer, adversarial-reader]
     mods: [no-poll-loops, no-shell-edits, quiet-tools, rules-first]
   - name: meaningfy-consulting
     description: "The advisory role: semantic-technologies coaching, the Decision Package, and executive communication"

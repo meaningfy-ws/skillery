@@ -8,6 +8,7 @@ area: sales
 served_by:
   agents:
   - proposal-writer
+  - adversarial-reader
   skills:
   - proposal-writing
   - estimation

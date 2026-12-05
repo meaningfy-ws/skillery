@@ -1,6 +1,6 @@
 ---
 name: guardrails
-description: Apply agentic guardrails wherever an LLM agent acts — decision bounds, output validation, prompt-injection defence, subagent dispatch (when to spawn, the brief, the model, the report back, the second check), and session hygiene (when to start a fresh session or compact the context). Guardrails judge agent BEHAVIOUR; clarity-gate, tests and review judge CONTENT. Trigger on "add guardrails", "is this agent step safe", "bound this agent's decisions", "validate this agent output", "defend against prompt injection", "should I spawn a subagent", "brief this subagent", "should I compact or clear now", "keep the context small". Each guardrail points to a concrete enforcement home.
+description: Apply agentic guardrails wherever an LLM agent acts — decision bounds, output validation, prompt-injection defence, subagent dispatch (when to spawn, the brief, the model, the report back, the second check, the adversarial reader), and session hygiene (when to start a fresh session or compact the context). Guardrails judge agent BEHAVIOUR; clarity-gate, tests and review judge CONTENT. Trigger on "add guardrails", "bound this agent's decisions", "validate this agent output", "defend against prompt injection", "should I spawn a subagent", "brief this subagent", "should I compact or clear now", "have a reader attack this draft". Each guardrail points to a concrete enforcement home.
 license: Apache 2.0
 metadata:
   purpose: software-development
@@ -103,6 +103,9 @@ already exists; this skill is the map.
   - **Tools for each activity.** Read `references/activity-tools.md` when you pick a tool for a
     step or write one into a brief: it gives the recommended tool per activity, its name on each CLI
     and its fallback.
+  - **The adversarial reader.** Read `references/adversarial-reader.md` when a piece leaves the
+    company (an offer, a contract, a public post, a client message): it adds the criteria step, the
+    reader's brief and its report.
   - **Four eyes on the work.** The report steers the coordinator's next step; it is not proof. When
     a coherent unit of work is complete — not after every step — a fresh subagent that did not do it
     checks it against the task's spec and intention, good practice, known anti-patterns and the
