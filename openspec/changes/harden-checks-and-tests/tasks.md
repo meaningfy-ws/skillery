@@ -300,7 +300,7 @@ are dropped (D-35). *Superseded by D-57 for task 3.4 and its lens, brief and led
   the tests written, the invariants found already proven (with the test), the tests kept after
   the sort and the findings. *Acceptance:* the `D-n` and the PR line exist; the new brief's
   report has a row for every named row and writes no test for one it names as already proven.
-- [ ] 3.10 `CHANGELOG.md` line; `make bundles`, `make skill-inventory`, `make validate`,
+- [x] 3.10 `CHANGELOG.md` line; `make bundles`, `make skill-inventory`, `make validate`,
   `openspec validate harden-checks-and-tests --strict`. After the merge, with the owner's
   consent, comment on #391 that the per-EPIC contract judgement left this EPIC and is the
   review-economy EPIC's to decide ([D-57](design.md#d-57)).
