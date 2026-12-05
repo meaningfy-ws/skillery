@@ -508,6 +508,12 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   `--add-dir "$P"`; a run still refused adds `--add-dir "$CLAUDE_CONFIG_DIR/plugins"` and the
   read-only `--allowedTools "Bash(cat:*)" "Bash(ls:*)" "Bash(cd:*)"` (B-1). The *with* runs of task
   3.2 use the same flags per task as `evidence/baseline.md` records. Lead's decision (R-0007).
+- <a id="d-53"></a>**D-53 The fabricated offers corrected between rounds 2 and 3** (delivery, task
+  1.7, 2026-12-05). Round 2's clean runs found two defects of the fixtures shared by both offers: an
+  unsupported sentence ("We know where this work goes wrong …") and a review workshop in the plan
+  that section 2 did not list, which `chk-91.md` had missed. Both broke D-18 (scope agrees; the
+  clean offer carries no unsupported claim). Both offers were corrected identically; F-1 and F-2
+  are unchanged. Lead's decision (R-0007).
 
 ### Revision log
 

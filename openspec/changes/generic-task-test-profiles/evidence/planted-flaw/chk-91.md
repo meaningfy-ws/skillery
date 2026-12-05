@@ -19,7 +19,7 @@ and its section 3 as the one exclusion list.
 
 | Line | Result | Where |
 |---|---|---|
-| Every in-scope item maps to a deliverable in the SoW and a leaf in the work breakdown | passes | Items 1 to 5 of section 2 map to weeks 2, 3 to 4, 5, 6 and the handover row of section 4 |
+| Every in-scope item maps to a deliverable in the SoW and a leaf in the work breakdown | passes (after D-53) | Items 1 to 5 of section 2 map to weeks 2, 3 to 4, 5, 6 and the handover row of section 4. The first reading missed that the review workshop of that row was in no item; D-53 made it part of item 5 in both offers |
 | The Decision Package is named as the primary deliverable | passes | Section 2, item 4: "The primary deliverable" |
 | Each in-scope item has a stated boundary | passes | "It stops at ..." in items 1 to 4; item 5 is bounded by "a one-hour session" |
 

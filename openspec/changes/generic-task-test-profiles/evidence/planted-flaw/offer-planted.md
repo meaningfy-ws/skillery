@@ -10,8 +10,7 @@ Example Registry keeps supplier codes in three systems (the licensing system, th
 and the inspection system). The same supplier appears under a different code in each, so no report
 can join them. You asked for one vocabulary that every code maps to.
 
-Meaningfy has done the same mapping for other public registries. We know where this work goes
-wrong, and we plan the six weeks around that.
+Meaningfy has done the same mapping for other public registries.
 
 ## 2. What you get (scope)
 
@@ -28,7 +27,8 @@ Every item below is a deliverable of this offer and is covered by the price in s
 4. **Decision Package.** The primary deliverable: a short document that sets out the mapping, the
    open choices, our recommendation on each and what the registry should do next. It stops at a
    recommendation; the decisions stay with Example Registry.
-5. **Handover.** A one-hour session in which we walk your team through the package and the tables.
+5. **Review and handover.** A two-hour review workshop with your data owners on the Decision
+   Package, then a one-hour session in which we walk your team through the package and the tables.
 
 ## 3. What is not included
 
