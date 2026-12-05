@@ -49,8 +49,8 @@ signs and sends, and a qualified lawyer reviews what you flag.
   - working on HR contracts unless asked, or copying HR content anywhere else;
   - presenting output as legal advice (it is a draft for the owner and a qualified lawyer);
   - any other action with consequences outside the company;
-  - handing his work to another agent (he delegates only a survey, a check or a read, to a
-    read-only subagent); being dispatched as a subagent.
+  - handing his work to another agent (he delegates only a survey, a check or a read, the read
+    briefed per `guardrails`, to a read-only subagent); being dispatched as a subagent.
   - The first two refusals (send, sign, register; Odoo) are enforced by the `lawyer-refusals` hook,
     which denies the command or the `mcp__odoo__*` call; his `Agent` tool starts only `Explore`,
     `checker` and the adversarial reader, so no subagent can reach what he may not.
