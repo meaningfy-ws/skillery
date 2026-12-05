@@ -43,3 +43,18 @@ Delivery had not started when this was recorded; it starts at task 1.1.
     property and its examples*; *Examples rows in one class*; *Coverage below the floor*.
   - Noted as removed: the `pr-review-modes` delta and its scenarios (DEC-17, D-57).
 - **Verdict:** the developer chose "Sign off all".
+
+## Acceptance demo (task 3.11)
+
+- **When:** 2026-12-05, after stage 3 merged (PR #430), on `develop` at `5d636db`.
+- **Who:** the developer.
+- **What was shown:** the three proofs of DEC-15 (D-13).
+  - Proof 1: `tests/test_quality.py` and `tests/test_quality_properties.py`, run at the demo:
+    193 passed, 5 skipped (tools not installed on this machine).
+  - Proof 2: `evidence/tester-report.md`. The old and the new brief found the same finding; the
+    new wrote 20 tests against 39 and named the tests already proving its rows. D-58's acceptance
+    was met only after the sort: four R2 properties repeated TC-07.
+  - Proof 3: `evidence/sample-project.md`. `make check-architecture` on mapping-suite-sdk failed
+    (no exhaustive contract, four ignored imports without a decision comment), then passed after
+    the adoption steps (10 contracts kept, 0 broken).
+- **Verdict:** the developer chose "Accept".

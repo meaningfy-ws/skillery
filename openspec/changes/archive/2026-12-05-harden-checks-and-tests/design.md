@@ -1876,6 +1876,15 @@ Delivery of stage 3 (tasks 3.1 to 3.11), from 2026-12-05:
     of the other accepted rows.
   - Cut of "Confirm the plan before writing": step 2 ("wait for a yes") still holds it.
   - Tasks 3.1, 3.7 and 3.8 were not ticked: the lead ticks them.
+- <a id="d-71"></a>**D-71 The close (owner, 2026-12-05).** The owner accepted the three proofs
+  of DEC-15 (task 3.11) and read and accepted `evidence/programme-close.md` (task 3.12). For
+  3.12 the owner chose to measure only, in a throwaway worktree of rdf-persistence with nothing
+  committed there, and to re-time the tests; the busy machine makes the times upper bounds. The
+  four skillery problems the trial found are filed as #431 to #434. No docs owed
+  (`evidence/docs-owed.md`, the lead's decision). *Authority:* as D-68 for the close PR alone:
+  commit, push, PR and `gh pr merge --admin` on the lead's green local `make validate`,
+  overriding #415; it ends with that PR. Task 2.7 was done in stage 2 (#389 closed, #424 opened)
+  and is ticked now.
 
 ## Open Questions
 

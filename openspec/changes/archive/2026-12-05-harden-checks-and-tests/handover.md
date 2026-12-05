@@ -21,12 +21,7 @@ D-68 (Prepare: authority, review set, tester yes, sample project, task 3.12 defe
   properties that TC-07 already proves (`evidence/tester-report.md`).
 - Open issue #415 (merge only on green CI) is the conflict D-68 overrode for this stage.
 
-## Next
-Task 3.11, the acceptance demo with the owner: the three proofs of DEC-15, verdict in
-`evidence/acceptance.md`. Then task 3.12, the programme's closing check (D-68), then the docs
-decision (`evidence/docs-owed.md`) and the archive. Read first: `tasks.md` §3 (3.11, 3.12),
-`design.md` D-13, D-58, D-68, D-70, and `evidence/`.
-
-## Prompt
-Act as the team lead. Close openspec/changes/harden-checks-and-tests from handover.md: the
-acceptance demo (task 3.11), the closing check (task 3.12), the docs decision and the archive.
+## Closed 2026-12-05 (D-71)
+Accepted (task 3.11), the closing check read (task 3.12, `evidence/programme-close.md`), no docs
+owed, archived. Follow-ups: #431 to #434 from the trial, D-70's nine items under the floor, and
+the review-economy EPIC (#391, #424).
