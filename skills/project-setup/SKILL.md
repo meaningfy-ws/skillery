@@ -13,8 +13,7 @@ metadata:
 
 # Project Setup
 
-Left alone, an agent scaffolds a generic repo (`src/`, every tool in `pyproject.toml`, a lone
-`CLAUDE.md`, no spine) and guesses the project's shape. This skill interviews first, scaffolds with
+This skill interviews first, scaffolds with
 `scripts/scaffold.sh`, projects the `openspec/` spine, and modernises an existing repo as a shaped
 change, never in place.
 
@@ -25,11 +24,11 @@ service, FastAPI, LinkML, PostgreSQL, deployable, package `orders`; the develope
 `scripts/scaffold.sh -p orders -n "Order Processing" -a product --deployable` writes a top-level
 `orders/`, root tool files, `.serena/project.yml`, `tests/` by tier, `AGENTS.md` with its `CLAUDE.md`
 pointer, `openspec/`, `model/`, `docs/`, `infra/`, CI and a `deploy.yaml` stub; `make check-all` is
-green, with quiet gates and a thin `AGENTS.md`.
+green.
 
 ## Workflow
 
-Confirm the plan before writing; commit only when told. Read
+Commit only when told. Read
 `references/modernizing-existing-projects.md` when the repo already exists, instead of steps 1 to 3:
 it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared checks.
 
@@ -44,18 +43,15 @@ it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared check
    install apart, so no sibling is found. Idempotent; never clobbers unasked (it prompts, or fails
    without a terminal).
 4. **Fill the pillars.**
-   - Read `references/config-files.md` when you edit or migrate a root tool file: it adds the rules
-     the templates cannot show, the suppression rule and the migrations.
-   - Read `references/testing-setup.md` when you wire or move tests: it adds the tiers, markers,
-     lanes and the coverage gate.
+   - Read `references/config-files.md` when you edit or migrate a root tool file: it adds the suppression rule.
+   - Read `references/testing-setup.md` when you wire or move tests: it adds tiers and lanes.
    - Read `references/architecture-guardrails.md` when you write or groom `.importlinter`: it adds
-     the tiers, two-step method and peer-import gotcha.
+     the tiers and the two-step method.
    - Read `references/agentic-setup.md` when you write `AGENTS.md`, `CLAUDE.md`, `.claude/` or
      `.serena/`: it adds the pointer rule, thin template, index rules and Serena.
-   - Read `references/spine-projection.md` when you project or refresh `openspec/`: it adds the
-     config rules, the pins and the refresh path.
+   - Read `references/spine-projection.md` when you project or refresh `openspec/`: it adds the pins.
    - Read `references/ci-and-infra.md` when you wire CI, the CD stub or `infra/`: it adds the gates
-     per archetype, the CD seam and the infra gotchas.
+     per archetype.
 5. **Verify** with *Before you hand over*.
 6. **Hand off.** Install what `AGENTS.md` routes to (OpenSpec 1.4.1 with `--profile core`, the
    skillery bundles `meaningfy-core` and `meaningfy-building` from `meaningfy-ws/skillery#releases`,

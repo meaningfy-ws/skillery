@@ -348,6 +348,7 @@ render "$TPL/project/CHANGELOG.md.tmpl"       "$TARGET/CHANGELOG.md"
 # Shared-check scripts and tool checksums (D-1): code archetypes only; `make quality-tools` reads them.
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/tools.sha256"        "$TARGET/scripts/quality/tools.sha256"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/external_sources.py" "$TARGET/scripts/quality/external_sources.py"
+[[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_contracts.py"  "$TARGET/scripts/quality/check_contracts.py"
 
 # ---- 3. top-level package skeleton (NO src/) ------------------------------
 # doc-only repos carry no Python package, no tests, no model.

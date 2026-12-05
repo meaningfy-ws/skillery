@@ -245,12 +245,12 @@ are dropped (D-35). *Superseded by D-57 for task 3.4 and its lens, brief and led
 [D-62](design.md#d-62)):* stage 3 is the mechanical import-contract check only; the L3 judgement
 (task 3.4) is removed and this stage edits no file of `meaningfy-code-review` or `epic-delivery`.
 
-- [ ] 3.1 [A] Walk the D-12 table again (A-1, A-2, A-3). Measure `project-setup` with
+- [x] 3.1 [A] Walk the D-12 table again (A-1, A-2, A-3). Measure `project-setup` with
   `prose_budget` (10 bytes free on 0deed86) and read the import-linter pin in
   `pyproject.toml.tmpl` (`2.11` on 0deed86) ([D-57](design.md#d-57)).
-- [ ] 3.2 The template `check_contracts.py`, test-first (TC-07) (D-11; spec *Import contracts are
+- [x] 3.2 The template `check_contracts.py`, test-first (TC-07) (D-11; spec *Import contracts are
   checked on every pull request*).
-- [ ] 3.3 Move `dot-importlinter.tmpl` to the container form with `exhaustive = true` and the six
+- [x] 3.3 Move `dot-importlinter.tmpl` to the container form with `exhaustive = true` and the six
   layers of D-11, single and multi-component; raise the import-linter pin; add the script to
   `check-architecture` in `Makefile.tmpl` and its `render` line to `scaffold.sh`; scaffold the
   product and the library archetype and run `make check-architecture` on each, green; update
@@ -272,7 +272,7 @@ are dropped (D-35). *Superseded by D-57 for task 3.4 and its lens, brief and led
 - 3.5 *Dropped 2026-11-15 (D-35).* It wrote the template `mutation_report.py`.
 - 3.6 *Dropped 2026-11-15 (D-35).* It put mutmut, the two `make` targets and the weekly workflow
   into the template.
-- [ ] 3.7 [A] Add the import-contract row (`software.md` line 34, with the next free id), update
+- [x] 3.7 [A] Add the import-contract row (`software.md` line 34, with the next free id), update
   the L3 row `CHK-82` in `skills/test-strategy/references/architecture.md`, flip the last rows A
   marked for B and remove the sentence about "`gap → B` rows" from line 3 of `software.md`;
   switch TC-12 on (D-12, D-15, D-17).
@@ -284,10 +284,10 @@ are dropped (D-35). *Superseded by D-57 for task 3.4 and its lens, brief and led
   `skills/test-strategy/SKILL.md` instead.
   *Revised 2026-12-03 ([D-57](design.md#d-57)):* `CHK-82` (L3) is not updated; the import-contract row is `software.md`
   line 34 and the mutation row line 42 on 0deed86, cited by their text, not their line.
-- [ ] 3.8 Ask the developer which repository is the sample project (Q-22, with D-13's
+- [x] 3.8 Ask the developer which repository is the sample project (Q-22, with D-13's
   recommendation); run IT-06 there: one failing and one passing `make check-architecture`;
   record them in `evidence/sample-project.md` (DEC-15, D-13).
-- [ ] 3.9 Save this stage's tester report as `evidence/tester-report.md` (IT-07; DEC-15, D-13).
+- [x] 3.9 Save this stage's tester report as `evidence/tester-report.md` (IT-07; DEC-15, D-13).
   The tester's property tests go in `tests/test_quality_properties.py`, not in
   `tests/test_quality.py` (D-18).
   *Revised 2026-12-03 ([D-58](design.md#d-58)):* the tester's condition is made explicit. This
@@ -300,7 +300,7 @@ are dropped (D-35). *Superseded by D-57 for task 3.4 and its lens, brief and led
   the tests written, the invariants found already proven (with the test), the tests kept after
   the sort and the findings. *Acceptance:* the `D-n` and the PR line exist; the new brief's
   report has a row for every named row and writes no test for one it names as already proven.
-- [ ] 3.10 `CHANGELOG.md` line; `make bundles`, `make skill-inventory`, `make validate`,
+- [x] 3.10 `CHANGELOG.md` line; `make bundles`, `make skill-inventory`, `make validate`,
   `openspec validate harden-checks-and-tests --strict`. After the merge, with the owner's
   consent, comment on #391 that the per-EPIC contract judgement left this EPIC and is the
   review-economy EPIC's to decide ([D-57](design.md#d-57)).

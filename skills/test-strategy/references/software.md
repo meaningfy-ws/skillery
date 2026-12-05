@@ -33,7 +33,7 @@ Checks on code, tests, projects and their delivery. Manual acceptance checks, su
 | VER | CHK-150 Wider Ruff selection | `cosmic-python` | Ruff; "Checked by" column | each push, in the project's CI | the verifier | exists |
 | VER | CHK-151 Meaningfy Semgrep rules | `cosmic-python` | Semgrep; "Checked by" column | each push, in the project's CI | the verifier | exists |
 | VER | CHK-152 ls-lint and checkmake checks | `project-setup` | ls-lint, checkmake | each push, in the project's CI | the verifier | exists |
-| VER | the import-contract check on every PR | `project-setup` | none yet | none yet | the verifier | gap → B |
+| VER | CHK-158 Import-contract check | `project-setup` | `make check-architecture` (import-linter `layers` contract with `exhaustive = true`, `scripts/quality/check_contracts.py`) | every PR | the verifier | exists |
 | ADQ | CHK-2 Testing checklist (rules 1-22) | `cosmic-python` | pytest | writing and reviewing tests; the developer's lanes (`make test-fast`, `make test-changed`) | the checker | exists |
 | ADQ | CHK-4 Coverage gate | `project-setup` | `fail_under = 80` | CI | the checker | exists |
 | ADQ | CHK-11 Gherkin quality checks and use-case traceability | `bdd-gherkin` | checklist | after writing features | the checker | exists |
@@ -41,7 +41,7 @@ Checks on code, tests, projects and their delivery. Manual acceptance checks, su
 | ADQ | CHK-18 Checker brief (four-eyes pass) | `epic-delivery` | fresh checker subagent | once per stage, after fixes | the checker | exists |
 | ADQ | CHK-31 Modernisation gap assessment | `project-setup` | 13-dimension rubric | modernising a repository | the checker | exists |
 | ADQ | CHK-145 Test suite audit | `test-suite-care` | `phase_times.py`, `overlap.py` | on request | the developer | exists |
-| ADQ | whether the tests bite (mutation testing) | `cosmic-python` | none yet | none yet | the checker | gap → B |
+| ADQ | Not covered: weekly mutation runs dropped, nobody named to read them | none yet | none yet | none yet | the developer | accepted |
 | ROB | CHK-5 Property-based and stateful tests (Hypothesis), Schemathesis, instead of the examples | `cosmic-python` | Hypothesis, Schemathesis | writing tests | the adversary | exists |
 | ROB | CHK-12 Review lens L1, security and safety | `meaningfy-code-review` | reviewer subagent | per stage, on the PR | the developer, on the findings | exists |
 | ROB | CHK-17 Adversarial tester brief (property, stateful and Schemathesis methods; writes only what nothing covers) | `epic-delivery` | tester subagent | on its condition (`stage-loop.md`, Prepare) | the adversary | exists |
