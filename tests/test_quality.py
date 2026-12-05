@@ -593,7 +593,6 @@ def test_a_renamed_or_unphony_target_is_missing():
 
 # --- TC-12 the gap rows (switched on by task 3.7, D-17) ----------------------------------------
 
-@pytest.mark.skip(reason="switched on by task 3.7")
 def test_no_gap_row_names_this_epic_after_stage_3():
     rows = (ROOT / "skills/test-strategy/references/software.md").read_text(encoding="utf-8").splitlines()
     assert [r for r in rows if r.startswith("|") and r.rstrip().endswith("gap → B |")] == []

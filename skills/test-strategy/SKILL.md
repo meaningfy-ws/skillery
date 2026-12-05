@@ -124,8 +124,8 @@ any question, is a person's decision. "The developer" and "the owner" are the pe
 the developer in a delivery, the owner for the owner's own writing, sales and vault. A *technique
 owner* in the cross-cutting file may be a repository tool or doc, not a skill.
 Status is `exists`, `gap` (no check yet; it names the EPIC expected to fill it, or "none yet") or
-`accepted` (a gap the developer chose to leave open, with the reason). Gap targets: `gap → B` is the
-EPIC `harden-checks-and-tests`, `C` is `activity-test-profiles`, `D` is `generic-task-test-profiles`;
+`accepted` (a gap the developer chose to leave open, with the reason). Gap targets: `C` is
+`activity-test-profiles`, `D` is `generic-task-test-profiles`;
 `none yet` means no EPIC claims it.
 
 On a gap, say so, state the criterion anyway, and let a person judge it. Never invent a technique to
