@@ -14,6 +14,14 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- **Import contracts are checked on every pull request.** A project scaffolded by `project-setup`
+  gets an exhaustive import-linter `layers` contract over its package (import-linter 2.16), so a
+  top-level module no layer lists fails `make check-architecture`. The same target now runs
+  `scripts/quality/check_contracts.py`, which also fails an ignored import with no `DEC-n`, `D-n`
+  or `ADR-n` comment on the line above it. In an existing project, follow *Adopting the shared
+  checks* in `modernizing-existing-projects.md`; fix contracts that name a module that no longer
+  exists first, because import-linter 2.16 refuses them.
+
 - **Docs checks: Vale and three writer's checks** (#212 stays open). `technical-writing`'s verify
   phase runs Vale from the project's `.quality/` folder with three rules you marked against the
   house voice (a spaced em or en dash, undefined acronyms, passive voice); its findings go in the PR
