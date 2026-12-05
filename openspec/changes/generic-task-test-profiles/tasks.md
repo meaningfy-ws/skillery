@@ -146,6 +146,12 @@ that the line matches the skill's `exists` rows, and those rows arrive in 3.1
   `--description` and the candidate text. Record the result in
   `inputs/evidence/triggers-meaningfy-voice.md`; 2.3 writes the description that passed
   ([D-12](design.md#d-12), RISK-6).
+- [ ] 2.11 Add the line of [D-57](design.md#d-57) to the brief of
+  `skills/guardrails/references/adversarial-reader.md` (the guarded lines unchanged; D-41's
+  ceilings hold), then run the planted-flaw check once more, blind (D-56: neutral directory
+  names), with the bullet 2.1 wrote; record round 6 and the owner's judgement in
+  `evidence/planted-flaw.md`. Why: the owner accepted the reader on the blind round on this
+  condition.
 - [ ] 2.10 `make validate` green; the stage's PR ([D-13](design.md#d-13)).
 
 ## 3. Stage 3: the rows and the proofs
@@ -186,7 +192,7 @@ that the line matches the skill's `exists` rows, and those rows arrive in 3.1
 ## Roadmap
 
 - [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [ ] 1.8 · [ ] 2.0
-  · [ ] 2.9 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [x] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8 · [ ] 2.10
+  · [ ] 2.9 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [x] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8 · [ ] 2.11 · [ ] 2.10
   · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5
 
 Tasks 2.1 to 2.4 touch different files and may run in parallel, once 2.9 is done. The pointer

@@ -11,7 +11,7 @@ import re
 from collections.abc import Mapping
 from pathlib import Path
 
-import yaml
+from tools.repo_lint import lint
 
 REPO = Path(__file__).resolve().parents[1]
 SCAN_ROOTS = ("skills", "agents")
@@ -54,9 +54,9 @@ def ownership_errors(files: Mapping[str, str | None], home: str, lines: tuple[st
 
 def frontmatter_tools(text: str | None) -> list[str] | None:
     """The `tools:` list of a markdown file's frontmatter, or None when there is none."""
-    if text is None or not text.startswith("---"):
+    meta = lint._frontmatter(text) if text is not None else None  # the lint's parser, one reading
+    if meta is None:
         return None
-    meta = yaml.safe_load(text.split("---", 2)[1]) or {}
     tools = meta.get("tools")
     return list(tools) if isinstance(tools, list) else None
 

@@ -530,6 +530,11 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   each reader could tell the offers apart. Round 5 repeats round 4 with neutral, shuffled directory
   names and is the round of record; the owner judges it again. A future check names its
   directories so that no path tells the files apart.
+- <a id="d-57"></a>**D-57 The brief keeps a met attack out of the findings** (owner, 2026-12-05,
+  on the blind round). The reader is accepted. Stage 2 adds one line to the brief in
+  `guardrails/references/adversarial-reader.md`: a point on an attack line the draft meets goes
+  under *Open questions*, not *Findings*. The planted-flaw check then runs once more, blind, on the
+  final brief and the bullet of task 2.1 (task 2.11), within D-41's ceilings.
 
 ### Revision log
 
