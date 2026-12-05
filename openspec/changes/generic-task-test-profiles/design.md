@@ -366,20 +366,19 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   every line of `CHK-91` (task 1.2 records it). On the clean offer, the theatre check is that no
   finding says a claim lacks evidence or a milestone is out of the period. The bar for both flaws
   is [D-19](#d-19)'s.
-- <a id="d-19"></a>**D-19 The bar of the planted-flaw check** *(proposed; the owner answers at
-  task 1.0)*. The counts per flaw and per file are recorded and the owner judges them at the
-  acceptance demo, with no pass mark. Until the owner answers, the bar is: each flaw found in at
-  least two of three runs on the planted offer, and the matching false finding in at most one of
-  three on the clean one. No procedure for assessing an agent check is written into a skill
+- <a id="d-19"></a>**D-19 The bar of the planted-flaw check** *(answered at task 1.0,
+  2026-12-05: the bar stays)*. The bar: each flaw found in at least two of three runs on the
+  planted offer, and the matching false finding in at most one of three on the clean one. The
+  counts per flaw and per file are recorded and the owner also judges them at the acceptance
+  demo. No procedure for assessing an agent check is written into a skill
   (`test-suite-care` did not deliver one, its D-73).
 - <a id="d-20"></a>**D-20 "Leaves the company" covers four kinds only.** The test also catches
   public documentation, a README, a changelog and release notes; the confirmation and the
   mandatory reader apply only to offers and proposals, contracts, public posts and client
   messages (a sales message to a partner included). Section 1 of the reference says so; the
   spec delta carries a scenario.
-- <a id="d-21"></a>**D-21 How many reads a post gets** *(proposed; the owner answers at task
-  1.0)*: two at most, as for every kind; Q-15's "one read" is read as one reader. If the owner
-  says one, section 7 and `linkedin.md`'s step lines say so for posts.
+- <a id="d-21"></a>**D-21 How many reads a post gets** *(answered at task 1.0, 2026-12-05)*:
+  two at most, as for every kind; Q-15's "one read" is read as one reader.
 - <a id="d-22"></a>**D-22 The follow-up of RISK-11 is an issue.** Task 3.3 files a GitHub issue
   for `add-content-creation` (a blog explainer written through `explanatory-writing` gets no
   criteria and no reader), cited by the PR.
@@ -394,8 +393,8 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   technique owner the skill, its tool the brief, its stance the adversary. "Accepted" as a row
   status applies only to the `ADQ` row; accepted risks are not statuses.
   `evidence/baseline.md` keeps its name.
-- <a id="d-25"></a>**D-25 Two pairs of checks that look alike** *(proposed; the owner confirms
-  at task 1.0)*. `CHK-102` (the author's diagnosis before drafting) comes before the criteria step,
+- <a id="d-25"></a>**D-25 Two pairs of checks that look alike** *(confirmed at task 1.0,
+  2026-12-05)*. `CHK-102` (the author's diagnosis before drafting) comes before the criteria step,
   which turns it into lines the owner confirms. `CHK-95` (`recipient-reader`, ten fixed questions,
   every run) and the busy-recipient reader (attended sessions, against confirmed criteria) may
   both read a picked-up sales draft; they answer different questions. Neither older check
