@@ -291,3 +291,22 @@ selection and misses checks it could make for free.
   same checklist), #214 (CodeQL, declined for now), #215 (the hygiene rules). *Since 2026-12-03:*
   #389 is delivered by stage 2 as DEC-16 says; what goes to the review-economy EPIC and how the
   issues are closed are [design D-57](design.md#d-57) and [D-61](design.md#d-61).
+
+## As delivered (reconciled 2026-12-05, at the close)
+
+| Stage | Delivered | PR |
+|---|---|---|
+| 1, tool side | `quality/`, the Ruff selection, the Semgrep rules, ls-lint, checkmake, the fetch and the `make` targets | #246, reconciled by #253 |
+| 1, prose side | "Checked by", the checklist's checkers, `project-setup`'s references, the adoption section | #264, #422 |
+| 2 | The tester's methods and report, the stopping rule, rules 8 and 10 narrowed, the sort, `bdd-gherkin`'s row check (DEC-16) | #423 |
+| 3 | The import-contract check (`check_contracts.py`, the exhaustive container contract, import-linter 2.16) | #430 |
+
+What Changes, Capabilities and Impact above are as delivered, with these differences:
+
+- Not delivered, by owner decision: the weekly mutation runs (D-35) and the L3 contract judgement
+  with its `pr-review-modes` delta (DEC-17, D-57; to the review-economy EPIC, #391).
+- The import-linter pin is 2.16, not the latest, until `linkml` allows `click>=8.2` (D-69).
+- Stage 3's findings left under the floor (D-70) and the trial's four candidate issues
+  (`evidence/programme-close.md`) are follow-ups, not part of this change.
+- Acceptance: the three proofs of DEC-15 accepted by the owner on 2026-12-05
+  (`evidence/acceptance.md`); no docs owed (`evidence/docs-owed.md`).

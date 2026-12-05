@@ -18,7 +18,7 @@
 # EPIC: activity test profiles
 
 **Parents:** EPIC A [`test-strategy`](../archive/2026-11-14-test-strategy/proposal.md) (the matrix whose gap rows this
-EPIC closes) and EPIC B [`harden-checks-and-tests`](../harden-checks-and-tests/proposal.md) (the
+EPIC closes) and EPIC B [`harden-checks-and-tests`](../archive/2026-12-05-harden-checks-and-tests/proposal.md) (the
 `quality/` folder this EPIC extends); the owner's requests of 2026-11-13
 (`inputs/seed.md`, `inputs/qa.md`) and the re-shape of 2026-12-03
 (`inputs/reshape-2026-12-03.md`); issue [#143](https://github.com/meaningfy-ws/skillery/issues/143).

@@ -228,7 +228,7 @@ No file of `meaningfy-code-review`, no builder card, no workflow file.
     condition |`. `<next>` is the next free id at delivery (D-12, D-15).
 
   *Acceptance:* `tests/test_test_strategy.py` and T-15 green; no `ROB` row is `gap → B`.
-- [ ] 2.7 `CHANGELOG.md` line, for the installer: the tester's methods, its report rows, the
+- [x] 2.7 `CHANGELOG.md` line, for the installer: the tester's methods, its report rows, the
   stopping rule and the narrowed rules 8 and 10; `make bundles`, `make skill-inventory`,
   `make validate`, `openspec validate harden-checks-and-tests --strict`. After the merge, with
   the owner's consent, close #389 with a comment (items 1 to 7 delivered, item 8 handed on) and
@@ -304,9 +304,9 @@ are dropped (D-35). *Superseded by D-57 for task 3.4 and its lens, brief and led
   `openspec validate harden-checks-and-tests --strict`. After the merge, with the owner's
   consent, comment on #391 that the per-EPIC contract judgement left this EPIC and is the
   review-economy EPIC's to decide ([D-57](design.md#d-57)).
-- [ ] 3.11 Acceptance demo with the developer: the three proofs of DEC-15, verdict in
+- [x] 3.11 Acceptance demo with the developer: the three proofs of DEC-15, verdict in
   `evidence/acceptance.md` (D-13).
-- [ ] 3.12 *Added 2026-11-15 (handed over by `test-suite-care` D-45, was its task 3.7 and D-33;
+- [x] 3.12 *Added 2026-11-15 (handed over by `test-suite-care` D-45, was its task 3.7 and D-33;
   reassessment of 2026-11-15).* The programme's closing check is run here, because this stage
   lands last. Adopt `make check-quality` in the trial repository and record its wall time and the
   test time before and after the reductions of `test-suite-care` stage 1. List every row of the
@@ -318,13 +318,11 @@ are dropped (D-35). *Superseded by D-57 for task 3.4 and its lens, brief and led
 
 ## Roadmap
 
-- [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] 1.7 · [x] 1.8 · [x] 1.9
-  · [x] 1.10 · [x] 1.11 · [ ] 1.12 · [x] 1.13 · [ ] 1.14 · [x] 1.15 · [ ] 1.16
-  *(1.7 and 1.16 are done on the tool side and in the `project-setup` part of the prose side
-  (D-41); they stay open for their parts after the pilot; see `handover-tool-side.md`.)* · [ ] 2.1 · [ ] 2.2
-  · 2.3 removed (D-30) · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
-  · 3.4 removed (D-57) · 3.5 dropped · 3.6 dropped (D-35) · [ ] 3.7 · [ ] 3.8 · [ ] 3.9 · [ ] 3.10
-  · [ ] 3.11 · [ ] 3.12
+- [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 1.9
+  · [x] 1.10 · [x] 1.11 · [x] 1.12 · [x] 1.13 · [x] 1.14 · [x] 1.15 · [x] 1.16 · [x] 2.1 · [x] 2.2
+  · 2.3 removed (D-30) · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 3.1 · [x] 3.2 · [x] 3.3
+  · 3.4 removed (D-57) · 3.5 dropped · 3.6 dropped (D-35) · [x] 3.7 · [x] 3.8 · [x] 3.9 · [x] 3.10
+  · [x] 3.11 · [x] 3.12
 
 Tasks 1.5 to 1.11 are independent of each other and may be built in parallel; so may 3.2 and
 3.3. In stage 2, once 2.1 and 2.2 are done, task 2.4 may run beside 2.5 and 2.6, but 2.5 runs
