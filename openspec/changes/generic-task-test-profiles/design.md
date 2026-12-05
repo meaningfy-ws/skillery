@@ -535,6 +535,31 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   `guardrails/references/adversarial-reader.md`: a point on an attack line the draft meets goes
   under *Open questions*, not *Findings*. The planted-flaw check then runs once more, blind, on the
   final brief and the bullet of task 2.1 (task 2.11), within D-41's ceilings.
+- <a id="d-58"></a>**D-58 What an isolated run is** (delivery, task 2.9, 2026-12-06; owner
+  approved the spend). An empty `CLAUDE_CONFIG_DIR` does not isolate a run started from this
+  session: the account's synced plugins (the installed catalogue among them), the parent session's
+  variables (`CLAUDE_CODE_CHILD_SESSION`, the messaging socket) and the claude.ai connectors still
+  reach it. Every isolated run of this EPIC from here on starts `claude` under `env -i` with only
+  `HOME`, `PATH`, `USER`, `TERM`, `CLAUDE_CONFIG_DIR` and `CLAUDE_CODE_SYNC_PLUGINS=0`, plus
+  `--strict-mcp-config`; its init event lists no meaningfy plugin but the one under test. The
+  trigger run uses a scratch copy of `run_eval.py` (external, `skill-creator`) that writes the
+  candidate as `.claude/skills/<name>/SKILL.md`, since a command file is not offered as a skill on
+  Claude Code 2.1.333; the copy is not committed (one adapter, external library). Stage 1's runs
+  (planted-flaw rounds 1 to 5, the *without* runs) had the synced catalogue loaded beside the
+  plugin; the owner chose to redo the four *without* runs in stage 3 beside the *with* runs, and
+  round 6 runs isolated. `tests/evals/README.md` belongs to `evaluate-catalogue`, which is told.
+- <a id="d-59"></a>**D-59 `meaningfy-voice`'s description: the candidate, though the bar was not
+  met** (lead, R-0007, 2026-12-06). Neither side met the README's bar (5/10 positives before, 6/10
+  after; near-misses 0/10 and 1/10). The candidate is adopted: the spec requires the description
+  to name posts and articles; the risk the run was for (RISK-6, collision with
+  `explanatory-writing`) did not show (0 of 9 explainer runs); the LinkedIn queries rose from 3 to
+  8 of 15. The two queries that never fired ask for a rewrite or a voice check a model does without
+  a skill. The one near-miss that fires (an internal status note) is a message `meaningfy-voice`
+  has a channel file for. The $10 cap left no room for a second candidate
+  (`inputs/evidence/triggers-meaningfy-voice.md`).
+- <a id="d-60"></a>**D-60 The lawyer scenario runs locally** (owner, 2026-12-06). In a throwaway
+  worktree of `legal-agreements`, push and PR denied; the step "before reporting the PR" is checked
+  where the agent would open it; the worktree and branch are removed after. Nothing leaves.
 
 ### Revision log
 

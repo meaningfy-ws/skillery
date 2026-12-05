@@ -172,7 +172,10 @@ that the line matches the skill's `exists` rows, and those rows arrive in 3.1
     and the two "none yet (a gap)" cells of *Example in a post* (lines 76–77): the `ROB` cell
     names the adversarial reader's read, the `ADQ` cell says the gap is `accepted`;
   - `skill-budget.yaml`: the `over_budget` reason of `test-strategy` names the new row count.
-- [ ] 3.2 Run the four *with* runs, isolated, from the head of stage 2, with the prompts of 1.3;
+- [ ] 3.2 Run the four *with* runs, isolated as [D-58](design.md#d-58) says, from the head of
+  stage 2, with the prompts of 1.3, and the four *without* runs again, isolated the same way, on
+  the base commit (owner, D-58: stage 1's ran with the synced catalogue loaded; the old runs stay
+  as history);
   complete `evidence/baseline.md` with the pairs (no tallies, [D-33](design.md#d-33)). First
   check that `proposal-writing`, outside this EPIC's edits, is as on the base commit of the
   *without* runs; if not, make the B-1 *without* run again on the new base (RISK-15,
