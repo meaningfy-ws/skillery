@@ -12,11 +12,22 @@
      was checked against its files. Ready for delivery. Revised 2026-11-14 by owner decision
      (the reader's tool list), logged as DEC-12, which narrows one no-go; not gated again.
      Revised 2026-11-15 after the owner's settlement of the open EPICs
-     (`../delivery-process-and-tools/inputs/reassessment-2026-11-15.md`): the reader's tools come
+     (`../archive/2026-11-16-delivery-process-and-tools/inputs/reassessment-2026-11-15.md`): the reader's tools come
      from the one table of `guardrails` (R3 DEC-8), `guardrails` keeps its size budget, and the
      order is wave 2; design D-28 to D-32; not gated again. Also on 2026-11-15, the owner agreed to
      drop the baseline tallies O-1 to O-4 and the cost sign-off (design D-33); the baseline keeps
-     its pairs and O-5. -->
+     its pairs and O-5.
+     2026-12-05: PLAN revised against develop 5d636db (design D-40 to D-48: order and check ids,
+     guardrails room 4,655 bytes, opencode retired, the lawyer's scoped Agent, the reader agent's
+     contract, Invariants and D-anchors, attack AT-22..AT-29); no DEC changed; owner questions
+     Q-16..Q-19 open; to be gated again. Same day the owner accepted every recommendation of
+     Q-16..Q-19 (inputs/qa.md, round 6): DEC-14 (the lawyer's scope lists the reader) and design
+     D-49; B archived the same day. After gate run 8 (8.3/10): the design rewritten to current
+     decisions only (design D-51, history in evidence/delivery-log.md), D-38 recorded as DEC-15,
+     What Changes, Capabilities and Impact corrected. Owner round 7 (inputs/qa.md): Q-20, Q-21
+     accepted, DEC-16 (the reader preloads guardrails), DEC-17 (design over budget, follow-up
+     trims it); no re-gate needed. -->
+
 
 # EPIC: generic task test profiles
 
@@ -78,9 +89,9 @@ A failed criterion sends the work back to the draft. Each owning skill says what
   and what it attacks:
   `proposal-writing` (sceptical buyer), `contract-practice` (opposing counsel), `meaningfy-voice`
   (stranger scrolling; it fills its LinkedIn and blog channel, today a placeholder, with the
-  criteria and the reader's role), `executive-communication` (busy recipient, for decision requests
-  and internal messages) and `sales-conversations` (busy recipient, for sales emails and
-  follow-ups to clients) — rejected: `technical-writing` beside the cold reader;
+  criteria and the reader's role) and `executive-communication` (busy recipient, for decision
+  requests, internal messages, and sales emails and follow-ups to clients; *as narrowed by
+  DEC-15, 2026-12-05: was a fifth owner, `sales-conversations`, for sales messages*) — rejected: `technical-writing` beside the cold reader;
   `writing-antipatterns`; a copy of the brief in each skill; the brief in `test-strategy`, which
   owns the stance but no technique (A's DEC-5).
 - **DEC-6**: D proves four things (Q-5, Q-8): for each of the four kinds, the same task done with
@@ -128,6 +139,24 @@ A failed criterion sends the work back to the draft. Each owning skill says what
 - **Revised 2026-11-15** (design D-28): DEC-12's list is not defined here. The reader takes the
   tools the one table of `guardrails` gives for reading prose (R3 DEC-8); the agent file still
   lists them in its frontmatter. DEC-13 stands.
+- **DEC-14** (added 2026-12-05 by owner decision, Q-16; design D-43): the lawyer's scoped `Agent`
+  also lists the adversarial reader, so his contract drafts can be read — rejected: no reader for
+  contracts. This replaces "`lawyer` does not" change in Impact; his skills do not change.
+- **DEC-15** (owner decision of 2026-11-16, design D-38; recorded in the EPIC 2026-12-05):
+  `sales-conversations` gets no review profile of its own; sales emails and follow-ups take
+  `executive-communication`'s message profile, which states the attended-session and
+  scheduled-run rules for them. Reason: `sales-conversations` had 12 bytes of room, and the sales
+  profile overlapped the recipient reader. Four profiles, not five — rejected: R2's cut landing
+  first; a cut inside this EPIC; the profile in another file. This narrows DEC-5. The sales agent
+  loads `executive-communication` to reach it (design D-5).
+- **DEC-16** (added 2026-12-05 by owner decision, Q-22): the reader agent preloads `guardrails`
+  (`skills: [guardrails]`), as the agent contract requires a non-empty list. Of the piece it knows
+  only the brief and the draft; the skill gives it the dispatch and report rules. This narrows
+  DEC-13's thin reader (design D-44, RISK-18) — rejected: an empty list, which fails the contract;
+  a new skill for the reader.
+- **DEC-17** (added 2026-12-05 by owner decision, Q-23): `design.md` stays over the LARGE design
+  budget (it is on `openspec/changes/.design-budget-exempt`); a separate follow-up trims it, not a
+  task of this change — rejected: trimming before delivery.
 
 ## Rabbit-holes
 
@@ -162,13 +191,16 @@ A failed criterion sends the work back to the draft. Each owning skill says what
 ## What Changes
 
 - `guardrails`: the adversarial reader's brief, with the dispatch and brief rules (DEC-5).
-- `proposal-writing`, `contract-practice`, `meaningfy-voice`, `executive-communication`,
-  `sales-conversations`: each gains its criteria step, its reader's role and what the reader
-  attacks.
+- `proposal-writing`, `contract-practice`, `meaningfy-voice`, `executive-communication`: each
+  gains its criteria step, its reader's role and what the reader attacks;
+  `executive-communication`'s covers sales messages too (DEC-15).
+- A new thin agent, `agents/adversarial-reader.md`, read-only, which carries the reader's tools and
+  no method (DEC-13).
+- `agents/proposal-writer.md`, `agents/sales-agent.md`: the `Agent` tool and the `guardrails`
+  skill (DEC-9); the sales agent also loads `executive-communication` (DEC-15).
+- `agents/lawyer.md`: his scoped `Agent` also lists the reader (DEC-14).
 - `test-strategy`: the `generic-writing` rows for `VAL` and `ROB` become `exists`.
-- Trigger probes for each description that changes; three agent scenarios under `tests/features/`.
-- `agents/proposal-writer.md`, `agents/sales-agent.md`: the `Agent` tool and the `guardrails` skill
-  (DEC-9).
+- Trigger probes for each description that changes; agent scenarios under `tests/features/`.
 
 ## Capabilities
 
@@ -181,19 +213,17 @@ A failed criterion sends the work back to the draft. Each owning skill says what
 - `subagent-dispatch`: the adversarial reader's brief.
 - `legal-contract-practice`: the contract profile.
 - `executive-communication`: the message profile.
-- `sales-method-ownership`: a requirement that the offer profile is owned by `proposal-writing`,
-  and the sales-message profile by `sales-conversations`.
+- `sales-method-ownership`: the offer profile is owned by `proposal-writing`; sales messages take
+  the message profile of `executive-communication`, and `sales-conversations` holds none (DEC-15).
 
 ## Impact
 
 - Skills: `guardrails`, `proposal-writing`, `contract-practice`, `meaningfy-voice`,
-  `executive-communication`, `sales-conversations`, `test-strategy`.
-- Agents that write such pieces (`proposal-writer`, `lawyer`, `sales-agent`) follow the profile
-  through their skills, and each gets a scenario. `proposal-writer` and `sales-agent` change
-  (DEC-9); `lawyer` does not.
-- Order: wave 2 of the order of 2026-11-15: after A, after R3 (the tool table) and after R1 stage
-  1 (the lean standard), before the main part of R2 (design D-32). It lands before B, C and E.
-- Size: `guardrails` may grow by at most 6 KB, to stay within 24 KB of prose (design D-29).
-  *Revised 2026-11-16 (design D-34):* at most 5.5 KB, since it has 6,140 bytes of room.
-  `sales-conversations` has 12 bytes of room; the owner folded the sales profile into
-  `executive-communication` (design D-38), so it gains no text.
+  `executive-communication`, `test-strategy`. `sales-conversations` gains no text (DEC-15).
+- Agents: the new `adversarial-reader` (DEC-13); `proposal-writer` and `sales-agent` (DEC-9,
+  DEC-15) and `lawyer` (DEC-14) change, and each gets a scenario.
+- Order: after A, R1, R3, E and B (all archived); before R2 stages 2 to 4 and
+  `commercial-portfolio` (design D-32).
+- Size: `guardrails` stays within its prose budget; the ceilings are in the PLAN (design D-41).
+- Follow-up, not a task of this change (DEC-17): trim `design.md` to the LARGE design budget and
+  remove this change from `openspec/changes/.design-budget-exempt`.

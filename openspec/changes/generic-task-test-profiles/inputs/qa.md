@@ -50,3 +50,26 @@ step lines sit in the channel file (design D-2); a blog explainer written throug
 
 The shaper added `sales-conversations` as the owner of sales client messages (it was in the seed);
 the owner has not objected.
+
+## Round 6: after the PLAN was read against `develop` (2026-12-05)
+
+| # | Question | Answer |
+|---|---|---|
+| Q-16 | The lawyer's `Agent` has been scoped to `Explore` and `checker` since 2026-11-22, so he cannot start the reader. May the scope also list the reader? | Yes (the planner's recommendation). Recorded as DEC-14. |
+| Q-17 | Which role, model and persona for the reader agent? | Role `cold-reader`, the matrix's model for it, persona "Toma" (the planner's recommendation). Rejected: role `attack`; a new role key. |
+| Q-18 | Scope `proposal-writer`'s `Agent` to the reader, since its *Refuses* line says it delegates only the read? | Yes; `sales-agent` stays unscoped (the planner's recommendation). |
+| Q-19 | Confirm the invariants INV-1 to INV-5 of the PLAN as written? | Confirmed as written. |
+
+Q-16 changes one statement of the EPIC's Impact ("`lawyer` does not" change); the bet is unchanged.
+Q-17 to Q-19 are PLAN-level, recorded as design D-49.
+
+## Round 7: after the attack by subagent and gate run 8 (2026-12-05)
+
+| # | Question | Answer |
+|---|---|---|
+| Q-20 | Plant a second flaw, a milestone in week eight of a six-week offer, that neither the brief nor the *Attacks* bullet names? | Yes (the planner's recommendation). Design D-18, F-2. |
+| Q-21 | Accept RISK-17 (no behavioural trigger proof for `guardrails`) instead of a trigger set? | Accepted (the planner's recommendation). |
+| Q-22 | The reader agent preloads `guardrails`, since the agent contract requires a non-empty `skills` list. Accept, though it narrows the thin reader? | Accepted. Recorded as DEC-16. |
+| Q-23 | `design.md` stays over the LARGE design budget (on the exemption list); trim it now or later? | Accepted over budget; a separate follow-up trims it. Recorded as DEC-17. |
+
+Q-22 and Q-23 amend the EPIC (DEC-13, the PLAN's size); the bet is unchanged.
