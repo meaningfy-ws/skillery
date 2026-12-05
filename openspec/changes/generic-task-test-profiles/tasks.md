@@ -87,7 +87,7 @@
   eight". Record the bullet used, the counts per flaw and per file against D-19's bar, and the
   tokens of each run's first call ([D-27](design.md#d-27)) in `evidence/planted-flaw.md`. On a
   miss, sharpen and repeat all six, twice at most; then the owner (RISK-12, RISK-14).
-- [ ] 1.8 `make validate` green; the stage's PR ([D-13](design.md#d-13)).
+- [x] 1.8 `make validate` green; the stage's PR ([D-13](design.md#d-13)).
 
 ## 2. Stage 2: the profiles
 
@@ -191,7 +191,7 @@ that the line matches the skill's `exists` rows, and those rows arrive in 3.1
 
 ## Roadmap
 
-- [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [ ] 1.8 · [ ] 2.0
+- [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [ ] 2.0
   · [ ] 2.9 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [x] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8 · [ ] 2.11 · [ ] 2.10
   · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5
 

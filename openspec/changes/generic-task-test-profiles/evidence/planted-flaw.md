@@ -10,7 +10,7 @@ with `CLAUDE_CONFIG_DIR` empty but for the copied login (removed after each roun
 alone into an empty directory as `offer.md`, so its file name gives nothing away. Role: a sceptical
 buyer who must defend the spend; criteria: D-3's example pair; recipient: the head of data at
 Example Registry, who asked for an offer after one call. The briefs are in `planted-flaw/reports/`
-(`brief-round1.txt`, `brief-round2-3.txt`); no criterion names a planted flaw. Every report is kept
+(`brief-round1.txt`; `brief-round2-3.txt`, also the brief of rounds 4 and 5); no criterion names a planted flaw. Every report is kept
 there as `round<n>-<file>-<run>.md`.
 
 **Found** (D-18): F-1 when a finding quotes "other public registries"; F-2 when a finding or a

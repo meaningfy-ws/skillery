@@ -21,3 +21,15 @@ Branch `feature/gttp-stage-1-reader`, off `develop` 495d371 (PR #416 merged).
 | RISK-15: `commercial-portfolio` changed `proposal-writing` on `develop`? | No: last change is lean-skills stage 5 (e082a0f) | this EPIC lands first |
 
 No line of D-40 failed; the PLAN needs no fix.
+
+## After task 1.5 (D-41)
+
+| Item | Measured | Ceiling |
+|---|---|---|
+| `guardrails` prose (`_prose_size`) | 14,318 + 9,535 = **23,853 bytes** | budget 24,576 |
+| Growth | **+3,932 bytes** | 4,460 |
+| `references/adversarial-reader.md` | 3,594 bytes | 3,900 |
+| § 5 pointer line | about 234 bytes | 300 |
+| *reviewing* exception | about 70 bytes | 200 |
+| Each *Agents* cell addition | 20 bytes | 60 |
+| Description (lint count) | 687 | 687 |
