@@ -287,7 +287,7 @@ are dropped (D-35). *Superseded by D-57 for task 3.4 and its lens, brief and led
 - [x] 3.8 Ask the developer which repository is the sample project (Q-22, with D-13's
   recommendation); run IT-06 there: one failing and one passing `make check-architecture`;
   record them in `evidence/sample-project.md` (DEC-15, D-13).
-- [ ] 3.9 Save this stage's tester report as `evidence/tester-report.md` (IT-07; DEC-15, D-13).
+- [x] 3.9 Save this stage's tester report as `evidence/tester-report.md` (IT-07; DEC-15, D-13).
   The tester's property tests go in `tests/test_quality_properties.py`, not in
   `tests/test_quality.py` (D-18).
   *Revised 2026-12-03 ([D-58](design.md#d-58)):* the tester's condition is made explicit. This
