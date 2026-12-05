@@ -9,9 +9,9 @@ Stage 1 (documentation, tasks 1.1 to 1.8 and 1.10), PR #428, merged after this n
 D-56 to D-67 (design.md, Delivery decisions); stage 1's are D-64 to D-67.
 
 ## Open
-- #212 (Meaningfy's own Vale rules) stays open. With the developer's consent, add a comment: the
-  full "no em dash" rule is its first candidate, since `Google.EmDash` flags only a spaced dash
-  (D-66, F-1).
+- #212 (Meaningfy's own Vale rules) stays open. Its comment is posted (issuecomment-7430555819):
+  the full "no em dash" rule is its first candidate, since `Google.EmDash` flags only a spaced
+  dash (D-66, F-1).
 - Under the floor in D-66, for a later pass: eleven items, among them the Google zip's missing
   checksum, the manifest's field names against Semgrep's, and C-IT-1 turning a network failure
   into a red test.
