@@ -248,7 +248,7 @@ are dropped (D-35). *Superseded by D-57 for task 3.4 and its lens, brief and led
 - [ ] 3.1 [A] Walk the D-12 table again (A-1, A-2, A-3). Measure `project-setup` with
   `prose_budget` (10 bytes free on 0deed86) and read the import-linter pin in
   `pyproject.toml.tmpl` (`2.11` on 0deed86) ([D-57](design.md#d-57)).
-- [ ] 3.2 The template `check_contracts.py`, test-first (TC-07) (D-11; spec *Import contracts are
+- [x] 3.2 The template `check_contracts.py`, test-first (TC-07) (D-11; spec *Import contracts are
   checked on every pull request*).
 - [ ] 3.3 Move `dot-importlinter.tmpl` to the container form with `exhaustive = true` and the six
   layers of D-11, single and multi-component; raise the import-linter pin; add the script to

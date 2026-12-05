@@ -1103,3 +1103,55 @@ def test_c_it_1_vale_flags_the_bad_page_once_per_enabled_rule_and_leaves_the_goo
     assert sorted(found.get("bad.md", [])) == rules
     assert found.get("good.md", []) == []
     assert not (VALE / "styles").exists()
+
+
+# --- TC-07 check_contracts.py (the template, run as a script; design D-11) ---------------------
+
+CHECK_CONTRACTS = TEMPLATES / "quality/check_contracts.py"
+CONTRACT_HEAD = "[importlinter]\nroot_package = mypkg\n\n"
+LAYERS = ("[importlinter:contract:layers]\nname = Layers\ntype = layers\ncontainers = mypkg\n"
+          "exhaustive = true\nlayers =\n    (services)\n    (models)\n")
+
+CONTRACT_CASES = {
+    "clean, no ignore_imports": (CONTRACT_HEAD + LAYERS, 0, []),
+    "no exhaustive root contract": (
+        CONTRACT_HEAD + LAYERS.replace("exhaustive = true\n", ""), 1,
+        [".importlinter:1: mypkg: no layers contract is exhaustive over the root package"]),
+    "exhaustive but the root is not a container": (
+        CONTRACT_HEAD + LAYERS.replace("containers = mypkg", "containers = other"), 1,
+        [".importlinter:1: mypkg: no layers contract is exhaustive over the root package"]),
+    "ignore entry with a decision comment above": (
+        CONTRACT_HEAD + LAYERS + "ignore_imports =\n    ; ADR-7 legacy bridge\n    mypkg.a -> mypkg.b\n", 0, []),
+    "comment two lines above": (
+        CONTRACT_HEAD + LAYERS + "ignore_imports =\n    # D-3 bridge\n\n    mypkg.a -> mypkg.b\n", 1,
+        [".importlinter:15: mypkg.a -> mypkg.b: no decision comment on the line above"]),
+    "inline comment does not count": (
+        CONTRACT_HEAD + LAYERS + "ignore_imports =\n    mypkg.a -> mypkg.b  ; DEC-4 bridge\n", 1,
+        [".importlinter:13: mypkg.a -> mypkg.b  ; DEC-4 bridge: no decision comment on the line above"]),
+    "comment without a decision id": (
+        CONTRACT_HEAD + LAYERS + "ignore_imports =\n    ; legacy bridge\n    mypkg.a -> mypkg.b\n", 1,
+        [".importlinter:14: mypkg.a -> mypkg.b: no decision comment on the line above"]),
+    "exhaustive_ignores entry without a comment": (
+        CONTRACT_HEAD + LAYERS + "exhaustive_ignores =\n    config\n", 1,
+        [".importlinter:13: config: no decision comment on the line above"]),
+    "exhaustive_ignores entry with a comment": (
+        CONTRACT_HEAD + LAYERS + "exhaustive_ignores =\n    # DEC-12 settings module\n    config\n", 0, []),
+    "worked example: the second entry under one comment fails": (
+        CONTRACT_HEAD + LAYERS + "ignore_imports =\n    ; ADR-7 legacy bridge, removed with the rewrite\n"
+        "    mypkg.loader.services -> mypkg.api.adapters\n    mypkg.loader.services -> mypkg.api.models\n", 1,
+        [".importlinter:15: mypkg.loader.services -> mypkg.api.models: no decision comment on the line above"]),
+}
+
+
+@pytest.mark.parametrize("text, code, lines", CONTRACT_CASES.values(), ids=CONTRACT_CASES.keys())
+def test_tc_07_check_contracts_exit_code_and_messages(tmp_path, text, code, lines):
+    (tmp_path / ".importlinter").write_text(text, encoding="utf-8")
+    run = subprocess.run(["python3", str(CHECK_CONTRACTS)], capture_output=True, text=True, cwd=tmp_path)
+    assert run.returncode == code, run.stdout + run.stderr
+    assert (run.stdout + run.stderr).splitlines() == lines
+
+
+def test_tc_07_check_contracts_missing_file_exits_2_with_a_message(tmp_path):
+    run = subprocess.run(["python3", str(CHECK_CONTRACTS)], capture_output=True, text=True, cwd=tmp_path)
+    assert run.returncode == 2
+    assert ".importlinter" in run.stdout + run.stderr
