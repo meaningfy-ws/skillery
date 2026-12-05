@@ -250,7 +250,7 @@ are dropped (D-35). *Superseded by D-57 for task 3.4 and its lens, brief and led
   `pyproject.toml.tmpl` (`2.11` on 0deed86) ([D-57](design.md#d-57)).
 - [x] 3.2 The template `check_contracts.py`, test-first (TC-07) (D-11; spec *Import contracts are
   checked on every pull request*).
-- [ ] 3.3 Move `dot-importlinter.tmpl` to the container form with `exhaustive = true` and the six
+- [x] 3.3 Move `dot-importlinter.tmpl` to the container form with `exhaustive = true` and the six
   layers of D-11, single and multi-component; raise the import-linter pin; add the script to
   `check-architecture` in `Makefile.tmpl` and its `render` line to `scaffold.sh`; scaffold the
   product and the library archetype and run `make check-architecture` on each, green; update

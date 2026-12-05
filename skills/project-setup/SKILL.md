@@ -25,11 +25,11 @@ service, FastAPI, LinkML, PostgreSQL, deployable, package `orders`; the develope
 `scripts/scaffold.sh -p orders -n "Order Processing" -a product --deployable` writes a top-level
 `orders/`, root tool files, `.serena/project.yml`, `tests/` by tier, `AGENTS.md` with its `CLAUDE.md`
 pointer, `openspec/`, `model/`, `docs/`, `infra/`, CI and a `deploy.yaml` stub; `make check-all` is
-green, with quiet gates and a thin `AGENTS.md`.
+green.
 
 ## Workflow
 
-Confirm the plan before writing; commit only when told. Read
+Commit only when told. Read
 `references/modernizing-existing-projects.md` when the repo already exists, instead of steps 1 to 3:
 it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared checks.
 
@@ -76,7 +76,7 @@ with `make check-all`:
 
 - `model/` holds `conceptual-modelling`'s model. Only with LinkML, scaffold `linkml-engineering`'s
   layer (`make generate-models` with diagrams, custom templates, one artefact set per module, gates
-  chosen with the user); otherwise no LinkML gates.
+  chosen with the user).
 - Release seam (`meaningfy-release`'s content): a library gets a `release.yml` stub and
   `SECURITY.md`; a product gets `SECURITY.md` and `ci-cd-delivery`'s image path; doc-only, neither.
 - `clarity-gate` is never a CI step.

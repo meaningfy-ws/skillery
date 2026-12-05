@@ -1826,6 +1826,11 @@ Delivery of stage 3 (tasks 3.1 to 3.11), from 2026-12-05:
     the two `gap → B` rows are `software.md` lines 36 (import contract) and 44 (mutation), not 34
     and 42. `project-setup` is 24,566 of 24,576 bytes (10 free, as D-57). The import-linter pin is
     `2.11`; 2.17 is the latest release.
+- <a id="d-69"></a>**D-69 The import-linter pin is 2.16 (task 3.3; completes D-11 and D-57).**
+  2.17 needs `click>=8.2`, which the template's `linkml==1.10.0` (`click<8.2`) refuses, so `uv`
+  finds no solution. `exhaustive` works on 2.16, which is inside D-11's "2.16 or later". No
+  workaround and no issue: the pin moves when `linkml` allows `click>=8.2`. The scaffold creates
+  no top-level module beyond the six layers, so the template has no `exhaustive_ignores` entry.
 
 ## Open Questions
 

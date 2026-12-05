@@ -31,7 +31,8 @@ the `.importlinter` comments point to `code-anatomy.md` and the ADR.
 ## Keeping the contracts living (grooming)
 
 - On every refactor, new component or rename, update `code-anatomy.md` and the contracts in the
-  same change; an out-of-date contract is a bug.
+  same change; an out-of-date contract is a bug. `make check-architecture` fails on an unlisted
+  package or an ignored import without a decision comment.
 - At a natural review point, ask the developer whether the contracts still match the intended
   architecture; drop optional names that now exist, add contracts for new components, remove dead
   exclusions.
