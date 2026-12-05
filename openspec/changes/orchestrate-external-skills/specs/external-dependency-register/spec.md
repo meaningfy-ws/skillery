@@ -4,9 +4,9 @@
 
 Every external plugin, skill, CLI tool, MCP server, service or framework the catalogue relies on SHALL
 have one entry in the root `dependencies.yaml` with its `name`, `kind`, `source`, `pin` (or the reason
-it is unpinned), `provenance`, `used_by`, and per-CLI `status` and `install`; a source of external
-skills SHALL instead have one entry per fork and bundle (design D-2). Validation SHALL fail for an
-unknown key, an unknown `kind` or `status`, or a missing `pin`.
+it is unpinned), `provenance`, `used_by` and `claude_install`; a source of external skills SHALL
+instead have one entry per fork and bundle (design D-2). Validation SHALL fail for an unknown key,
+an unknown `kind`, or a missing `pin` (the per-CLI fields left with opencode, design D-28).
 
 #### Scenario: A dependency without a pin
 
@@ -58,22 +58,22 @@ updated.
 
 #### Scenario: The installer accepts a commit
 - **WHEN** the install check shows the installer accepts `owner/repo#<commit>`
-- **THEN** the entry's `pin` and both install commands carry the commit that was read
+- **THEN** the entry's `pin` and its install command carry the commit that was read
 
 #### Scenario: The installer accepts no ref
 - **WHEN** the install check shows the installer ignores or rejects a ref
 - **THEN** the entry's `pin` reads `unpinned:` with the reason
 
 ### Requirement: The per-bundle install table is generated from the register
-The register SHALL generate a table of external skills per bundle, with their install commands for
-Claude Code and opencode, from the entries that have a `bundle` key, between generated-section
-markers, in both `setup-claude.md` and `setup-opencode.md`. Drift between the register and either
-document SHALL fail validation. Nothing SHALL install these skills automatically (D-7).
+The register SHALL generate a table of external skills per bundle, with their Claude Code install
+commands, from the entries that have a `bundle` key, between generated-section markers, in
+`docs/environment/setup-claude.md`. Drift between the register and that document SHALL fail
+validation. Nothing SHALL install these skills automatically (D-7; Claude Code only, D-28).
 
 #### Scenario: A register edit without regeneration
 - **WHEN** a contributor adds a skill to a `bundle` entry and does not run `make skill-inventory`
 - **THEN** validation fails and names the regeneration command
 
 #### Scenario: A reader sets up a bundle
-- **WHEN** a reader follows the setup document of either CLI for a bundle with external skills
+- **WHEN** a reader follows the Claude Code setup document for a bundle with external skills
 - **THEN** the document lists those skills and the command that installs them

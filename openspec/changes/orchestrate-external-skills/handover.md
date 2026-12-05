@@ -1,30 +1,37 @@
-# Hand-over: orchestrate-external-skills, after stage 1b
+# Hand-over: orchestrate-external-skills, re-planned after the park
 
 ## Parked
-2026-11-17: the owner parked this EPIC's implementation and will continue it elsewhere. The owner
-also parked opencode support to focus on Claude Code; stage 2's routing scenarios then run on
-Claude only, unless the owner lifts that.
+2026-11-17: the owner parked this EPIC's implementation. opencode was then retired for good
+(P-0008, `docs/environment/opencode-retired.md`); the rest of the EPIC is Claude Code only (D-28).
 
 ## Done
-Stage 1b (the wondel skills, tasks 1.10 to 1.14), PR #302 (merged by the watch-and-merge command
-after this note). Stage 1 is complete: both forks are registered, all 24 skills read in full.
+Stage 1 (1a PR #266, 1b PR #302): both forks registered, all 24 skills read in full.
+2026-12-05: the remaining PLAN (stages 2 to 4) checked against `develop` `5d636db` and revised,
+D-28 to D-35 (design.md, Delivery decisions). Not gated again yet.
 
 ## Decided since the PLAN
-D-17 to D-20 (stage 1a), D-21 to D-25 (revision after lean-skills), D-26, D-27 (stage 1b)
-(design.md, Delivery decisions); the owner's answers on the wondel conflicts are in
-`inputs/stage-1b-conflicts-2026-11-16.md`.
+D-17 to D-27 (stages 1a, 1b and the lean-skills revision); D-28 to D-35 (2026-12-05): opencode
+moot, moved paths, the precise dependency on `generic-task-test-profiles` (D) and the 2a/2b cut,
+eight references, Vale delivered, room for the pointer lines, stage 2b's doc updates, the attack.
+
+Owner round 2026-12-05 (`inputs/owner-round-2026-12-05.md`), all recommendations accepted:
+DEC-22 (appetite MEDIUM, logged re-shape) and D-36 to D-39 (the split confirmed, MEDIUM review
+set and demo, DEC-18 kept, `code-reviewer` merges two lines, UC-W13 repointed).
 
 ## Open
-Stage 2 waits on `generic-task-test-profiles` (tasks.md §3 heading, DEC-21); check its state before
-starting. The overrides of both `inputs/stage-1*-conflicts-*.md` files are written in stage 2;
-until then the setup guides say the skills inform reasoning only. The stage-1b items under the
-floor (design.md) are stage 2's to pick up where they touch the orchestrator. opencode installs
-stay unverified (DEC-14).
+- Follow-up (DEC-23): trim `design.md` (about 34 KB) toward the MEDIUM budget of 12 KB, as its own
+  piece of work; the owner accepted the overrun for delivery.
+- An independent clarity-gate run on the revised design.md + tasks.md (log in
+  `evidence/clarity-gate.md`).
+- D is not delivered; another planner is revising it. 2b's pull request and stage 3 wait for D
+  stage 2 to be merged (D-30 I-1, I-2).
 
 ## Next
-Stage 2, task 2.1, once `generic-task-test-profiles` allows it. Read first: tasks.md §3, design.md
-D-9 to D-12 and D-21 to D-27, `specs/skill-orchestration/spec.md`, both conflict files in `inputs/`.
+After the gate, at MEDIUM: stage 2a (tasks 2.1, 2.2) at once; the 2b drafts
+(2.3, 2.5, the four references outside I-1) beside it. Read first: tasks.md §3, design.md D-9 to
+D-12 and D-28 to D-39 (D-17 to D-27 are history in `evidence/delivery-log.md`), proposal DEC-22, `specs/skill-orchestration/spec.md`, both conflict files in
+`inputs/`, and D's design D-30 and D-38.
 
 ## Prompt
-Act as the team lead. Deliver stage 2 of openspec/changes/orchestrate-external-skills from
+Act as the team lead. Deliver stage 2a of openspec/changes/orchestrate-external-skills from
 handover.md.
