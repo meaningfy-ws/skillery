@@ -49,7 +49,8 @@ Do not rewrite and do not propose wording.
 Report: the base report plus the reviewing fields, without a verdict. Give your findings in order of weight; each
 names the criterion it bears on. Every finding quotes the draft. Then list the criteria you have
 no finding on. Give no verdict and no score. Anything you notice that matches no criterion goes
-under Open questions as a proposed criterion.
+under Open questions as a proposed criterion. A point on an attack line the draft meets goes under
+Open questions, not Findings.
 ```
 
 ## 6. The report

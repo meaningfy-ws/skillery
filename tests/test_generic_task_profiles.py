@@ -1,8 +1,10 @@
 """Where skill text sits for the review profiles (change `generic-task-test-profiles`, design D-11).
 
-Stage 1 only: the three guarded lines of the adversarial reader's brief occur in the reference
+Stage 1: the three guarded lines of the adversarial reader's brief occur in the reference
 `guardrails/references/adversarial-reader.md` and in no other file under `skills/` or `agents/`
 (INV-1), and the reader agent's `tools:` equals the read-only list of the tool table (INV-5).
+Stage 2: the four profile homes hold a `## Review profile` section of fixed shape (D-2), and each
+role name occurs only under its owner's directory (INV-2).
 Each check is a pure function (text in, error strings out), so the passing and failing examples
 run on synthetic input; the real-repo tests run it on the tree and name the file that fails.
 """
@@ -24,6 +26,20 @@ GUARDED_LINES = (
 )
 READER_AGENT = "agents/adversarial-reader.md"
 READER_TOOLS = ["Read", "Grep", "Glob"]
+PROFILE_HOMES = (
+    "skills/proposal-writing/SKILL.md",
+    "skills/contract-practice/SKILL.md",
+    "skills/executive-communication/SKILL.md",
+    "skills/meaningfy-voice/references/channels/linkedin.md",
+)
+PROFILE_LABELS = ("**Succeeds**", "**Fails**", "**Reader**", "**Attacks**")
+PROFILE_HEADING = "## Review profile"
+ROLES = (  # (pattern, owner directory)
+    (r"sceptical[\s-]buyer", "skills/proposal-writing/"),
+    (r"opposing[\s-]counsel", "skills/contract-practice/"),
+    (r"stranger[\s-]scrolling", "skills/meaningfy-voice/"),
+    (r"busy[\s-]recipient", "skills/executive-communication/"),
+)
 
 
 # --- the guarded lines (INV-1) ------------------------------------------------------------------
@@ -68,6 +84,49 @@ def tools_errors(path: str, text: str | None, expected: list[str]) -> list[str]:
     if tools != expected:
         return [f"{path}: tools are {tools}, expected {expected}"]
     return []
+
+
+# --- the profile section (D-2) ------------------------------------------------------------------
+
+def profile_section(text: str) -> str | None:
+    """The text of the `## Review profile` section (to the next `## ` heading), or None."""
+    match = re.search(rf"^{re.escape(PROFILE_HEADING)}[ \t]*$(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+    return match.group(1) if match else None
+
+
+def profile_errors(path: str, text: str | None) -> list[str]:
+    if text is None:
+        return [f"{path} is missing"]
+    section = profile_section(text)
+    if section is None:
+        return [f"{path} has no '{PROFILE_HEADING}' section"]
+    section = section.replace(":**", "**:")  # `**Reader:**` is the label `**Reader**`
+    errors = []
+    position = 0
+    for label in PROFILE_LABELS:
+        found = section.find(label, position)
+        if found < 0:
+            where = "is out of order or missing" if label in section else "is missing"
+            errors.append(f"{path}: the profile label {label} {where}")
+        else:
+            position = found + len(label)
+    if "adversarial-reader.md" not in section:
+        errors.append(f"{path}: the profile does not name adversarial-reader.md")
+    return errors
+
+
+# --- the role names (INV-2) ---------------------------------------------------------------------
+
+def role_errors(files: Mapping[str, str | None], roles: tuple[tuple[str, str], ...]) -> list[str]:
+    """Each role pattern occurs only in files under its owner's directory."""
+    errors = []
+    for pattern, owner in roles:
+        errors += [
+            f"{path} holds the role '{pattern}', which belongs only under {owner}"
+            for path, text in sorted(files.items())
+            if text is not None and not path.startswith(owner) and re.search(pattern, normalise(text))
+        ]
+    return errors
 
 
 # --- examples: one passing and one failing per check --------------------------------------------
@@ -118,6 +177,60 @@ def test_a_missing_reader_agent_fails():
     assert tools_errors(READER_AGENT, None, READER_TOOLS) == [f"{READER_AGENT} is missing"]
 
 
+PROFILE = (
+    "# Skill\n\n## Review profile\n\nThe steps are in `guardrails` (`references/adversarial-reader.md`).\n\n"
+    "**Succeeds** a buyer signs.\n**Fails** a buyer stalls.\n**Reader** a buyer.\n**Attacks**\n- one\n\n## Next\n"
+)
+HOME_PATH = PROFILE_HOMES[0]
+
+
+def test_a_profile_of_fixed_shape_passes():
+    assert profile_errors(HOME_PATH, PROFILE) == []
+
+
+def test_a_missing_profile_section_fails_naming_the_file():
+    assert profile_errors(HOME_PATH, "# Skill\n\n## Other\n") == [f"{HOME_PATH} has no '## Review profile' section"]
+
+
+def test_labels_out_of_order_fail_naming_the_file():
+    text = PROFILE.replace("**Fails** a buyer stalls.\n**Reader** a buyer.", "**Reader** a buyer.\n**Fails** a buyer stalls.")
+    assert profile_errors(HOME_PATH, text) == [f"{HOME_PATH}: the profile label **Reader** is out of order or missing"]
+
+
+def test_a_label_outside_the_section_does_not_count():
+    text = PROFILE.replace("**Attacks**", "Attacks") + "**Attacks** later\n"
+    assert profile_errors(HOME_PATH, text) == [f"{HOME_PATH}: the profile label **Attacks** is missing"]
+
+
+def test_a_profile_without_the_reference_name_fails():
+    text = PROFILE.replace("adversarial-reader.md", "elsewhere.md")
+    assert profile_errors(HOME_PATH, text) == [f"{HOME_PATH}: the profile does not name adversarial-reader.md"]
+
+
+def test_a_missing_profile_home_fails():
+    assert profile_errors(HOME_PATH, None) == [f"{HOME_PATH} is missing"]
+
+
+def test_a_role_under_its_owner_passes_in_both_forms():
+    files = {
+        "skills/proposal-writing/SKILL.md": "The Sceptical\nbuyer reads. The sceptical-buyer decides.",
+        "skills/other/SKILL.md": "unrelated",
+    }
+    assert role_errors(files, ROLES) == []
+
+
+def test_a_role_in_a_foreign_file_fails_naming_file_and_role_in_both_forms():
+    files = {
+        "skills/other/SKILL.md": "the Opposing Counsel objects",
+        "agents/x.md": "an opposing-counsel appears",
+        "skills/executive-communication/SKILL.md": "the busy  recipient",
+    }
+    assert role_errors(files, ROLES) == [
+        r"agents/x.md holds the role 'opposing[\s-]counsel', which belongs only under skills/contract-practice/",
+        r"skills/other/SKILL.md holds the role 'opposing[\s-]counsel', which belongs only under skills/contract-practice/",
+    ]
+
+
 # --- the real repository ------------------------------------------------------------------------
 
 def _read(path: Path) -> str | None:
@@ -137,6 +250,16 @@ def _scan() -> dict[str, str | None]:
 
 def test_real_repo_guarded_lines_sit_in_the_reference_only():
     errors = ownership_errors(_scan(), HOME, GUARDED_LINES)
+    assert not errors, "\n".join(errors)
+
+
+def test_real_repo_profile_homes_hold_the_fixed_section():
+    errors = [e for path in PROFILE_HOMES for e in profile_errors(path, _read(REPO / path))]
+    assert not errors, "\n".join(errors)
+
+
+def test_real_repo_role_names_sit_under_their_owner_only():
+    errors = role_errors(_scan(), ROLES)
     assert not errors, "\n".join(errors)
 
 

@@ -1,6 +1,6 @@
 ---
 name: meaningfy-voice
-description: The Meaningfy company voice profile — British English, no em dash, plain current vocabulary, honest and direct, the SMILE values, and the register rule (teach, decide, bind). Use when a skill names `meaningfy-voice`, or when produced prose must sound like Meaningfy. Trigger on "write this in the Meaningfy voice", "is this on-voice", "which register applies", "check the tone against our voice". Holds the profile only; for message structure use executive-communication, for explanatory craft use explanatory-writing.
+description: The Meaningfy company voice profile — British English, no em dash, plain current vocabulary, honest and direct, the SMILE values, the register rule (teach, decide, bind) — and its channel profiles, LinkedIn posts and blog articles under Meaningfy's name included. Use when a skill names `meaningfy-voice`, when prose must sound like Meaningfy, or for a LinkedIn post or blog article for Meaningfy. Trigger on "write a LinkedIn post announcing our new service", "is this on-voice", "which register applies". Holds the profile only; for message structure use executive-communication, for explanatory craft (how something works) explanatory-writing.
 license: Apache 2.0
 metadata:
   purpose: content
@@ -23,8 +23,14 @@ executive or bind wording, before/after pairs and the quick checklist.
 
 Read `references/channels/outreach-email.md` when writing a commercial email to a prospect, client
 or partner: it adds what that channel changes (one ask, match the thread, what never goes in, the
-sign-off). LinkedIn, blog, offer and internal message have no channel profile yet: use the default
-profile.
+sign-off).
+
+Read `references/channels/linkedin.md` when writing a LinkedIn post: it adds the post review
+profile (the tone is still the default profile).
+
+Read `references/channels/blog.md` when writing a blog article: it adds the one difference from
+the LinkedIn profile (the tone is still the default profile). Offer and internal message have no
+channel profile yet: use the default profile.
 
 ## Boundary & Related Skills
 

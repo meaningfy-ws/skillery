@@ -1,0 +1,15 @@
+Goal: read <DRAFT> as a sceptical buyer who must defend the spend and try to break it, so its author can fix it before the head of data at Example Registry, who asked for an offer after one call, reads it.
+Work from this brief and the draft only; open no other file.
+Tools: Read, Grep, Glob, and no other.
+Criteria (stated by the author):
+  Succeeds: the budget holder can say in two minutes what they get, what it costs and what is excluded, and has no question left before signing.
+  Fails: a deliverable is in scope but not in the price, or priced but out of scope.
+Attack along:
+  - a claim about our past work that names no engagement: no client, no year, no piece of work
+Open, with the owner (second read only): none
+Do not rewrite and do not propose wording.
+Report: the base report plus the reviewing fields, without a verdict. Give your findings in order of weight; each
+names the criterion it bears on. Every finding quotes the draft. Then list the criteria you have
+no finding on. Give no verdict and no score. Anything you notice that matches no criterion goes
+under Open questions as a proposed criterion. A point on an attack line the draft meets goes under
+Open questions, not Findings.

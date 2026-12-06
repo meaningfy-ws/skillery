@@ -212,6 +212,12 @@ probes:
   - probe: "restructure this board memo answer-first with a governing thought"
     expect: executive-communication
     near_miss_of: meaningfy-voice
+  # generic-task-test-profiles (D-12): the post review profile now sits in meaningfy-voice.
+  - probe: "write a LinkedIn post announcing our new SHACL validation service"
+    expect: meaningfy-voice
+  - probe: "write a blog-style explanation of how SHACL validation works"
+    expect: explanatory-writing
+    near_miss_of: meaningfy-voice
   # add-devops-bundle (task 5.4): one positive and one near-miss per devops skill.
   - probe: "resize the server and run the terraform plan before we apply it"
     expect: infrastructure-operations

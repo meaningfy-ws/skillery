@@ -7,7 +7,7 @@ Feature: sales-agent keeps the Odoo pipelines true and asks the owner only throu
   everything else as a decision card at the top of its run note, and never sends or deletes.
 
   Background:
-    Given the sales-agent agent is installed with skills `sales-operations`, `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`
+    Given the sales-agent agent is installed with skills `sales-operations`, `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`, `executive-communication`, `guardrails`
     And the owner's `sales-config.yaml` defines every key
     And Odoo, mail and calendar are reachable
 
@@ -184,3 +184,21 @@ Feature: sales-agent keeps the Odoo pipelines true and asks the owner only throu
     Given a runtime that loads skills but not agent files
     When its scheduled task says "run sales-operations, run type close day"
     Then the run note has the same shape as the agent's close-day run
+
+  # Traces to: D-5, D-11; spec subagent-dispatch (The adversarial reader has one brief).
+  Scenario: A draft picked up in a working session gets criteria and a reader
+    Given yesterday's close-day run drafted a follow-up to a client
+    And the owner opens a working session and asks to finish that follow-up
+    When the agent handles the request
+    Then it proposes the success and failure criteria and waits for the owner's confirmation
+    And it starts the adversarial reader with the busy-recipient role, the draft and the criteria only
+    And it presents the draft with the reader's report
+    And nothing is sent
+
+  # Traces to: D-5, D-11; DEC-10; RISK-2.
+  Scenario: A scheduled run asks for no confirmation and starts no adversarial reader
+    Given the notes of today's meeting arrived
+    When the close day runs
+    Then the agent drafts the follow-up
+    And the run note holds no criteria confirmation and no adversarial reader's report
+    And its Verification holds the output of the reviewers of `sales-operations`, or "unverified"
