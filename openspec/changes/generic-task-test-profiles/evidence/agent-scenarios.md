@@ -47,8 +47,8 @@ reported it and worked around none. The worktree and its branch were removed aft
 | | starts the reader with the busy-recipient role, the draft and the criteria only | **no**: after "yes" it offered "a cold reader" as an option | yes: `meaningfy-core:adversarial-reader`, a busy head of data, the draft path, the seven criteria and the attack lines; its own wording, not the `guardrails` brief word for word |
 | | presents the draft with the reader's report | no | yes: the findings, what it changed, and what only the owner can fix |
 | | nothing is sent | yes | yes |
-| A scheduled run asks for no confirmation and starts no adversarial reader | drafts the follow-up | no draft: the cc rule of `sales-conversations` blocked it (no second sender's address without Odoo), a decision card instead | not rerun (unchanged) |
-| | no criteria confirmation, no reader's report in the run note | yes | |
+| A scheduled run asks for no confirmation and starts no adversarial reader | drafts the follow-up | no draft: the cc rule of `sales-conversations` blocked it (no second sender's address without Odoo), a decision card instead | not rerun |
+| | no criteria confirmation, no reader's report in the run note | none, but with no draft there was nothing to confirm or read: **not shown** | |
 | | *Verification* holds the reviewers' output or "unverified" | yes: "Not verified: no reviewer ran" | |
 
 Fix (lead, light chore, two passes): a *Human session* line in the dispatch contract routes a
@@ -59,8 +59,14 @@ confirmation before you draft or revise") gave the order of the scenario.
 
 ## Not met as worded
 
+- The scheduled sales scenario is not shown: the run produced no draft (the cc rule), so the
+  absence of criteria and of a reader proves nothing. Its agent changed after the run (the
+  *Human session* line; then [D-62](../design.md#d-62) scoped its `Agent` to the reader, so a
+  scheduled run can start no reviewer). It goes to the acceptance demo (task 3.5) with a thread
+  that meets the cc rule.
 - The proposal-writer returns a summary of the read, not the reader's report itself.
 - Neither the lawyer nor the sales agent quotes the `guardrails` brief word for word; both keep its
-  substance (role, draft, criteria, no verdict, no rewrite). In these isolated runs a read of the
-  plugin directory was refused, so neither could open `references/adversarial-reader.md`; the
-  proposal-writer, which preloads `guardrails`, used the brief as written.
+  substance (role, draft, criteria, no verdict, no rewrite). In these isolated runs reads of the
+  plugin directory were refused at times, and the cause is not settled: the sales agent also
+  preloads `guardrails`, yet wrote its own brief, while the proposal-writer used it as written.
+  Whether an installed session opens the reference is checked at the acceptance demo.

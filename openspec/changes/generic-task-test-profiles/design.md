@@ -155,11 +155,10 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
     reader per `guardrails`". **Refuses** adds "it delegates only the read". It stays
     `delegated`: with no confirmed criteria in its input it returns them as an open question
     with a recommended answer and no draft.
-  - `sales-agent`: `tools` gains an unscoped `Agent`, since the reviewers of `sales-operations`
-    are plain prompts (`agent-template.md`, *Leads delegate*); `skills` gains
-    `executive-communication` (the message profile and its role) and then `guardrails`, each
-    with its line. **Side effects** adds "may spawn the reviewers of `sales-operations` and, in a
-    human session, the reader per `guardrails`". **Refuses** adds "it delegates only a review or a
+  - `sales-agent`: `tools` gains `Agent(adversarial-reader, meaningfy-core:adversarial-reader)`,
+    scoped to the reader ([D-62](#d-62)); `skills` gains `executive-communication` (the message
+    profile and its role) and then `guardrails`, each with its line. **Side effects** adds "in a
+    human session, may spawn the reader per `guardrails`". **Refuses** adds "it delegates only a
     read".
   - `lawyer` (DEC-14): the scope becomes
     `Agent(Explore, checker, meaningfy-building:checker, adversarial-reader, meaningfy-core:adversarial-reader)`;
@@ -169,10 +168,9 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   - Each feature Background names the agent's new skills, which the lint requires. Bodies stay
     under 40 lines.
 
-  **A known effect, accepted by the owner (DEC-10):** a scheduled sales run can now start the
-  three reviewers `sales-operations` already names, so runs recorded *unverified* become verified.
-  No scheduled-run instruction changes, and a scheduled run gets no criteria step and no
-  adversarial reader (RISK-2).
+  A scheduled sales run gets no criteria step and no adversarial reader (RISK-2), and starts no
+  reviewer: DEC-10's effect (runs recorded *unverified* becoming verified) is withdrawn by
+  [D-62](#d-62).
 - <a id="d-6"></a>**D-6 Two reads at most, and the author revises only what is theirs.** The
   author revises on each finding or says in one line why not. A fresh reader then reads the
   revised draft against all criteria; its findings go to the owner with the draft and the
@@ -323,8 +321,7 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   - the baseline of D-11;
   - `CHANGELOG.md`, for the installer: "an offer, a contract, a post or a client message now
     starts from criteria you confirm and is read by an adversarial reader before it is handed to
-    you"; and "the sales agent can now start its reviewers on scheduled runs, so run notes that
-    said *unverified* carry their findings";
+    you" (the second line, on the sales agent's reviewers, is withdrawn by [D-62](#d-62));
   - `README.md`: no new row (the `meaningfy-core` row lists `guardrails`);
   - `docs/future-features.md`, row *Content creation and voice channel profiles*: LinkedIn and
     blog hold the post profile; their tone is still to write;
@@ -495,7 +492,8 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
 - <a id="d-48"></a>**D-48** The inline attack of 2026-12-05: `evidence/delivery-log.md`.
 - <a id="d-49"></a>**D-49 Owner round 6** (2026-12-05, `inputs/qa.md`): Q-16 the lawyer's scope
   lists the reader (DEC-14, D-5); Q-17 role `cold-reader`, its matrix model, persona Toma (D-44);
-  Q-18 `proposal-writer`'s `Agent` scoped to the reader, `sales-agent`'s unscoped (D-5); Q-19
+  Q-18 `proposal-writer`'s `Agent` scoped to the reader, `sales-agent`'s unscoped (D-5; the
+  second superseded by [D-62](#d-62)); Q-19
   INV-1 to INV-5 confirmed.
 - <a id="d-50"></a>**D-50 Attack by subagent, 2026-12-05** (AT-30 to AT-37): folded into D-5,
   D-11, D-12, D-14, D-18, the error matrix and RISK-14 to RISK-17;
@@ -554,12 +552,30 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   to name posts and articles; the risk the run was for (RISK-6, collision with
   `explanatory-writing`) did not show (0 of 9 explainer runs); the LinkedIn queries rose from 3 to
   8 of 15. The two queries that never fired ask for a rewrite or a voice check a model does without
-  a skill. The one near-miss that fires (an internal status note) is a message `meaningfy-voice`
-  has a channel file for. The $10 cap left no room for a second candidate
+  a skill. The one near-miss that fires (an internal status note, 2 of 3) is a false positive,
+  accepted with the candidate. The $10 cap left no room for a second candidate
   (`inputs/evidence/triggers-meaningfy-voice.md`).
 - <a id="d-60"></a>**D-60 The lawyer scenario runs locally** (owner, 2026-12-06). In a throwaway
   worktree of `legal-agreements`, push and PR denied; the step "before reporting the PR" is checked
   where the agent would open it; the worktree and branch are removed after. Nothing leaves.
+- <a id="d-61"></a>**D-61 The reader accepted on round 6** (owner, 2026-12-06, task 2.11). Round
+  6 (blind, isolated): the planted side 3/3 per flaw; the clean side 3/3 strict, 1/3 as the
+  reports label it. D-57's line did not move the residue out of *Findings*; the owner accepts the
+  reader as is and keeps the line. The acceptance demo (task 3.5) shows it again.
+- <a id="d-62"></a>**D-62 The sales agent starts the reader only** (owner, 2026-12-06; accepted
+  Critical finding of stage 2's L1+L2 review). A subagent does not inherit its parent's
+  `disallowedTools`: a test agent with `Write`, `Edit` and `Bash` forbidden started a
+  general-purpose subagent that held all three and wrote a file. An unscoped `Agent` would let a
+  reviewer started by `sales-agent` reach the Odoo deletes and imports the agent refuses. Its
+  `Agent` is scoped to the reader, as `proposal-writer`'s is. DEC-10's effect is withdrawn:
+  scheduled runs stay *unverified* as before; task 3.3 files an issue for read-only reviewer
+  agents, which would bring it back safely. The second CHANGELOG line of D-14 goes with it.
+- <a id="d-63"></a>**D-63 Stage 2's review and hand runs** (lead, R-0007). Two scenario
+  failures of the hand runs (the sales pick-up, the lawyer's brief) were fixed before review as
+  light chores and rerun (`evidence/agent-scenarios.md`). Review: one Critical (D-62); the lead
+  also corrected its own evidence where the review showed it overstated (the scheduled sales
+  scenario, the near-miss of D-59) and one doc made false by the lawyer's scope
+  (`docs/development/mods.md`). Every other finding is listed under the floor in the PR.
 
 ### Revision log
 
@@ -567,7 +583,8 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
 |---|---|---|
 | D-1 | D-23, D-29, D-34, D-41 (size, count) | 2026-11-14 to 2026-12-05 |
 | D-2, D-3 | D-31 (bullets), D-37 (anchors), D-38 (sales row) | 2026-11-15, 2026-11-16 |
-| D-5 | D-43, D-49 (scopes), D-50 (sales-agent skills) | 2026-12-05 |
+| D-5 | D-43, D-49 (scopes), D-50 (sales-agent skills), D-62 (sales-agent scope, DEC-10's effect withdrawn) | 2026-12-05, 2026-12-06 |
+| D-14 | D-62 (second CHANGELOG line withdrawn) | 2026-12-06 |
 | D-9 | D-27, D-28 (thin agent, tools), D-44 (model per role) | 2026-11-14 to 2026-12-05 |
 | D-10 | D-15, D-17, D-26, D-38, D-40, D-46 (rows, ids, closed family) | 2026-11-14 to 2026-12-05 |
 | D-11 | D-18, D-19, D-27, D-33, D-42, D-45, D-50 (flaw, bar, plugin, files, CLI) | 2026-11-14 to 2026-12-05 |
@@ -785,7 +802,7 @@ which writes symlinks and manifests under `bundles/`, not scanned.
 | A piece is internal, then is to be sent outside | The test at hand-over | Confirm the criteria and run the reader then |
 | Two profiles could apply to one piece | Scope or price stated or not | D-3's rule: one profile, one reader |
 | The owner sends a scheduled draft straight from the mail client | Not detected | Accepted (RISK-3) |
-| A scheduled sales run starts the adversarial reader through its unscoped `Agent` | Task 2.7's scheduled scenario: the run note holds a reader's report | Fix the `sales-agent` line or the profile's scheduled-run rule |
+| A scheduled sales run starts the adversarial reader through its `Agent` | Task 2.7's scheduled scenario: the run note holds a reader's report | Fix the `sales-agent` line or the profile's scheduled-run rule |
 | The baseline or hand-run plugin is not named `meaningfy-core` | Reads come back *unread*; O-5 fails for a reason outside the profile | Rename the manifest (D-11); discard and redo the run |
 | The reader agent serves no use case | `use_case_coverage` (hard) | Add it to UC-W7, UC-W8, UC-W16 (D-14) |
 | The reader agent's `skills` is empty, or its primary skill is outside `meaningfy-core` | Agent lint; `agent_bundle_membership` | `skills: [guardrails]` (D-44) |

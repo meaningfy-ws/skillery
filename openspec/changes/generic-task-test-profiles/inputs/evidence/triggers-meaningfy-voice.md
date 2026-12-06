@@ -15,7 +15,7 @@ command but not as a skill, so no should-trigger query can fire (the cause of th
 them), the parent session's variables (`CLAUDE_CODE_CHILD_SESSION` and the messaging socket) and
 the claude.ai connectors all reach the run. The run used a scratch copy of `run_eval.py`, never
 committed, that writes the candidate as `.claude/skills/<name>/SKILL.md` in a directory of its own
-per call and starts `claude` with only `HOME`, `PATH`, `USER`, `CLAUDE_CONFIG_DIR`,
+per call and starts `claude` with only `HOME`, `PATH`, `USER`, `TERM`, `CLAUDE_CONFIG_DIR`,
 `CLAUDE_CODE_SYNC_PLUGINS=0` and `--strict-mcp-config`. The init event of such a run lists the
 candidate among the skills and no meaningfy plugin, agent or hook.
 
@@ -62,7 +62,7 @@ candidate among the skills and no meaningfy plugin, agent or hook.
 - Neither side meets the README's bar (at least 9 of 10 positives at rate 0.5). The two queries
   that never fired, before or after, ask to rewrite or check a passage the model can handle
   without a skill; the "before" description already names "is this on-voice".
-- One near-miss now fires: the internal status note (2 of 3). `meaningfy-voice` holds an
-  internal-message channel file, so the skill is not wrong there; `executive-communication` owns
-  the structure.
+- One near-miss now fires: the internal status note (2 of 3). That is a false positive, accepted
+  under D-59: the internal-message channel file is still a placeholder, and
+  `executive-communication` owns the structure.
 - The budget left no room for a second candidate. D-59 records the choice.

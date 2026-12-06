@@ -111,3 +111,7 @@ every round (12/12 per flaw). That judgement was given on rounds 1 to 4, before 
 found (D-56); the owner's judgement on the blind round 5 (2026-12-05): **accepted**, and stage 2 tightens the
 brief so that a point on an attack line the draft meets goes under *Open questions*, then reruns
 this check once, blind, on the final brief (task 2.11, D-57).
+
+2026-12-06, on round 6 (blind, isolated, D-57's line in the brief): **accepted as is** (D-61).
+The line did not move the residue out of *Findings* (3/3 strict, 1/3 as labelled); the owner keeps
+the line and accepts the reader; the acceptance demo shows it again.

@@ -127,8 +127,8 @@ that the line matches the skill's `exists` rows, and those rows arrive in 3.1
 - [x] 2.7 Agents, in the same commit as 2.6; then `make bundles` ([D-5](design.md#d-5),
   [D-49](design.md#d-49)):
   - `agents/proposal-writer.md` and `agents/sales-agent.md` as D-5 lists; `proposal-writer`'s
-    tools hold `Agent(adversarial-reader, meaningfy-core:adversarial-reader)`, `sales-agent`'s an
-    unscoped `Agent`; `sales-agent`'s `skills:` gains `executive-communication` before
+    tools hold `Agent(adversarial-reader, meaningfy-core:adversarial-reader)`, and so do
+    `sales-agent`'s ([D-62](design.md#d-62); first written unscoped); `sales-agent`'s `skills:` gains `executive-communication` before
     `guardrails`, with its line under `## Skills` (the message profile);
   - `agents/lawyer.md`: the reader added to the scoped `Agent` and to body lines 55–56, within
     the 40-line cap, and the lawyer sentence of `docs/development/agent-template.md`, *Leads
@@ -146,7 +146,7 @@ that the line matches the skill's `exists` rows, and those rows arrive in 3.1
   `--description` and the candidate text. Record the result in
   `inputs/evidence/triggers-meaningfy-voice.md`; 2.3 writes the description that passed
   ([D-12](design.md#d-12), RISK-6).
-- [ ] 2.11 Add the line of [D-57](design.md#d-57) to the brief of
+- [x] 2.11 Add the line of [D-57](design.md#d-57) to the brief of
   `skills/guardrails/references/adversarial-reader.md` (the guarded lines unchanged; D-41's
   ceilings hold), then run the planted-flaw check once more, blind (D-56: neutral directory
   names), with the bullet 2.1 wrote; record round 6 and the owner's judgement in
@@ -180,11 +180,13 @@ that the line matches the skill's `exists` rows, and those rows arrive in 3.1
   check that `proposal-writing`, outside this EPIC's edits, is as on the base commit of the
   *without* runs; if not, make the B-1 *without* run again on the new base (RISK-15,
   [D-32](design.md#d-32)).
-- [ ] 3.3 Docs: the two CHANGELOG lines, the `docs/future-features.md` row, `guardrails` under
-  `served_by.skills` of UC-W7, UC-W8, UC-W16 and UC-W24. File a GitHub issue for the follow-up
-  of RISK-11 (a blog explainer written through `explanatory-writing` gets no criteria and no
-  reader; `add-content-creation` owns the fix) and cite it in the PR ([D-14](design.md#d-14),
-  [D-22](design.md#d-22)).
+- [ ] 3.3 Docs: the CHANGELOG line (one: [D-62](design.md#d-62) withdrew the second), the
+  `docs/future-features.md` row, `guardrails` under `served_by.skills` of UC-W7, UC-W8, UC-W16 and
+  UC-W24. File two GitHub issues and cite them in the PR: the follow-up of RISK-11 (a blog
+  explainer written through `explanatory-writing` gets no criteria and no reader;
+  `add-content-creation` owns the fix; [D-14](design.md#d-14), [D-22](design.md#d-22)); and
+  read-only reviewer agents for `sales-operations`, so that a scheduled sales run can start its
+  reviewers without reaching Odoo writes (owner, [D-62](design.md#d-62)).
 - [ ] 3.4 `make bundles`, `make validate`, `openspec validate generic-task-test-profiles --strict`
   ([D-13](design.md#d-13), [D-14](design.md#d-14)).
 - [ ] 3.5 Acceptance demo with the developer, the second `@manual` scenario: one offer from request to hand-over, one pick-up of
@@ -194,8 +196,8 @@ that the line matches the skill's `exists` rows, and those rows arrive in 3.1
 
 ## Roadmap
 
-- [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [ ] 2.0
-  · [x] 2.9 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.8 · [ ] 2.11 · [ ] 2.10
+- [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 2.0
+  · [x] 2.9 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.8 · [x] 2.11 · [ ] 2.10
   · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5
 
 Tasks 2.1 to 2.4 touch different files and may run in parallel, once 2.9 is done. The pointer
