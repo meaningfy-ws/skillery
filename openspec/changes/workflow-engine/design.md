@@ -1,0 +1,261 @@
+> Derives from: EPIC `workflow-engine` ([`proposal.md`](proposal.md)), DEC-1 to DEC-16.
+> Tables T-1 to T-4 are in [`plan-tables.md`](plan-tables.md), part of this PLAN.
+
+## Context
+
+Read in the code and in real transcripts, 2026-12-12:
+
+- **One runtime.** `mods/navigator/hooks.json` declares only the in-app module. Its state is an
+  in-memory atom that a command hook, a separate process, cannot read. Command-hook mods
+  (`no-shell-edits`, `quiet-tools`) do fire in Orca and in subagents.
+- **Gates** test typed text: `gatesAfterCommand`, `onCommand` and `advanceOn` use the raw regex, so
+  `echo make validate` passes `validated`. Most phases move only through `advanceOn`, which knows
+  `command`, `consent` and `file` gates.
+- **Strict** is off by default, every handler ends in `.catch(next)` (a broken rule allows), and
+  `denyText` tells the model the way out. Nothing protects the workflow files.
+- **Commit rule.** `missingExpect` counts only the lead's skill loads, so in strict mode a lead that
+  commits an implementer's tested work is refused.
+- **Transcripts.** Main is `<session_id>.jsonl`; subagents write
+  `<session_id>/subagents/*.jsonl`, with `isSidechain` true. Orca prompts carry no mark of a person.
+
+## Goals / Non-Goals
+
+**Goals:** the EPIC's six proofs on one enforcement path (DEC-12).
+
+**Non-Goals:** the EPIC's no-gos; a transition command; a loop bound (D-11); moving existing
+skillery-specific modules out of `lib/`.
+
+## Decisions
+
+### D-1: One core, two adapters; only the command hooks decide
+
+`lib/` stays the pure core. The **hook adapter** is `hook.mjs` (launcher, D-7) over `hook.ts` and
+`hook-io.ts`. `hooks.json` declares it beside `modules`, with a 30 s timeout, for:
+
+| Event | Matcher | Job |
+|---|---|---|
+| `PreToolUse` | `Bash`, `Edit`, `Write`, `NotebookEdit`, `Agent`, `Task`, `Skill`, MCP merge and release tools | D-5, D-8, D-9 |
+| `PostToolUse` | `Bash`, `Edit`, `Write`, `Skill` | D-12 |
+| `UserPromptSubmit`, `SessionStart` | all | D-4, D-14 |
+| `Stop` | all | D-10 |
+
+`register.tsx` keeps tracking and the `/navigator` commands and **stops deciding**. The spawn rule
+moves to the hooks: over-spawn is denied as today, and an explicit model above the caller's, today
+rewritten, is denied (DEC-13). New core files (`transcript.ts`, `gate-check.ts`, `guard.ts`,
+`protect.ts`, `progress.ts`) import no skillery-specific module (DEC-6).
+
+### D-2: State is replayed from the transcript
+
+Each call replays **main** (resolved from `session_id`, also inside a subagent) through
+`transcript.ts` into the existing signals, then `reduce`. T-3 gives the source of every signal. A
+signal's id is `<uuid>:<block index>:<kind>`. The commit rule also counts skills loaded by the
+session's subagents.
+
+- **Cache:** `<store>/sessions/<session_id>.json` = `{inode, offset, state}`, a speed-up only. The
+  offset stops at the last newline, so a half-written entry is read next time.
+- **Full replay:** repository reads are applied first, dated at the session start, then the entries.
+  `phaseAt` is then never later than in the incremental run, so losing the cache adds no denial.
+- **`<store>`** = `<git common dir>/meaningfy-navigator`. The hook and the runner compute it the same
+  way, worktrees share it, and git ignores it. Outside a repository nothing is active.
+
+Rejected: a state file the model writes (DEC-8); `CLAUDE_PLUGIN_DATA` (the runner may not see it).
+
+### D-3: The `check` gate, the tree key and the runner
+
+`{"kind": "check", "run": "<command>", "inline": false, "timeout": 900, "guards": ["ship"]}`. Any
+`check` or `file` gate may carry `guards` (D-5).
+
+- **Tree key:** the git tree hash of the tracked content (copy the index, `git add -u`,
+  `git write-tree`). After a commit of exactly that content it equals `HEAD^{tree}`, so a check run
+  before the commit still counts. Untracked files are not in the key; the runner lists them.
+- **Runner** (`inline` false): `node <plugin root>/mods/navigator/gate.mjs <workflow>/<gate>`. It
+  accepts nothing else, runs the gate's `run` at the repository root, passes the output and exit
+  through, and writes `<store>/results/<workflow>/<gate>/<key>.json` by rename. A key that differs
+  after the run is recorded as `fail: tree changed`. `timeout` is its kill limit in seconds.
+- **Inline** (`inline` true): the hook runs it live at each guarded action, 10 s at most, never from
+  the cache. Only for fast checks and remote state: an approval belongs to no commit. This refines
+  DEC-7's cache for those two gates.
+- **State:** `ok` = exit 0 at the action's tree; `fail` = another exit there; `open` = no result.
+- **Placeholders:** `{change}` is the followed change, `{pr}` the number in the action or the
+  branch's PR. Each must match `^\w[\w.-]*$`; an unresolved one leaves the gate `open`.
+- **Advance:** a result that turns `ok` raises `GatePassed`, which `advanceOn` treats as it does a
+  passed command gate.
+- `gatesAfterCommand`, `onCommand` and `advanceOn` all match with `matchesCommand`. A pattern that
+  reads an argument is tested against the text with quotes removed, not blanked
+  (`--base "develop"`).
+
+### D-4: Human acts come only from the person's prompts
+
+`UserPromptSubmit` appends each prompt's time, and its verb if any, to
+`<store>/acts/<session_id>.jsonl`. The replay reads human acts from there and nowhere else. A prompt
+that starts with `<` (task notice, another session) is not logged. Verbs count only at the start:
+
+- `navigator: loose`, `navigator: strict`: this session's mode.
+- `navigator: accept <key> "<reason>"`: a deviation, written to the change's `deviations.md`, or kept
+  for the session when no change is followed. A gate's key ends in `@<tree key>`, so accepting a
+  gate covers that tree only. This is also how a person clears a human gate.
+
+`/navigator …` works the same where the hook receives it. A consent card is answered by the next
+logged prompt, or by an `AskUserQuestion` result in main, unless its first word is no, stop, wait or
+cancel. Rejected: reading acts from transcripts (a subagent's brief looks like a person's prompt).
+
+### D-5: The guarded actions are the transitions
+
+T-1 lists the actions, how each is recognised, and which tree counts. **A gate names what it
+guards** (`guards`), so an action never waits for a gate that only it can pass; T-2 lists all gates.
+An action is allowed when every gate of the active workflow that guards it is `ok` at that tree or
+accepted.
+
+The **normaliser** splits shell segments, drops environment assignments, `env`, `command`, `exec`,
+`nohup`, `time`, `timeout <n>`, a path before the binary and git's global options, and recurses into
+`bash -c` and `sh -c`. It keeps the folder from `cd`, `git -C` or `gh -R`: another worktree is
+checked at its own tree; another repository is not governed by this workflow.
+
+A guarding `file` gate passes when the file exists and is not empty, so it survives `/clear`.
+
+### D-6: Strict by default; the way out goes to the person
+
+The mode is strict unless a valid repository file says `"mode": "loose"` or the person switched
+(DEC-3). With no active workflow nothing is guarded, only D-8 applies. A denial gives the model the
+gate, what failed and the command to run, or "ask the person"; `systemMessage` gives the person the
+exact `navigator: accept …` and `navigator: loose` lines. The model's text names no way out.
+
+### D-7: Fail closed on guarded actions only
+
+`hook.mjs` wraps everything, import included, with its own 25 s deadline. On an error or at the
+deadline it recognises guarded actions with a small built-in pattern list:
+
+- a guarded action in a repository with `openspec/` or `docs/navigator/` is **denied**, naming the
+  error (DEC-16), unless the mode was already known to be loose;
+- everything else is allowed.
+
+The person's escape: `NAVIGATOR_DISABLE=1` at session start, or a loose repository.
+
+### D-8: Protected paths
+
+In strict mode, with or without an active workflow, a model write is denied to: `**/docs/navigator/**`,
+`**/openspec/changes/*/deviations.md`, `<store>/**`, the plugin root, `~/.claude/plugins/**`,
+`~/.claude/projects/**/*.jsonl`, and `settings*.json` under `.claude/` in the repository or the home
+folder. For `Bash`, a write is a redirection, `tee`, `sed -i`, `cp`, `mv`, `rm`, `truncate`, `dd of=`
+or an interpreter `-c`/`-e` naming the path, after D-5's normaliser. Running `hook.mjs` is denied;
+running `gate.mjs` is allowed. Loose mode lifts all of it. Known leak: a script written elsewhere.
+
+### D-9: Per-phase tool limits
+
+Phase field `deny: [{"tools": [...], "paths": [...], "except": [...]}]`, for paths inside the
+repository only. All six `epic-shaping` phases (explore, variants, decide, propose, design, revise)
+deny `Edit`, `Write` and `NotebookEdit` outside `openspec/**` and `docs/**`. Loading `clarity-gate`
+or `openspec-update-change` while the change has a ticked task no longer activates `epic-shaping`,
+so a re-gate does not stop a delivery.
+
+### D-10: A failed check stops the turn from ending once
+
+On the lead's `Stop` in strict mode, a `check` gate of the current phase that **failed since the
+person's last prompt** blocks with the gate and its exit. `stop_hook_active` allows. Subagents are
+never blocked: a reviewer cannot fix the check. This narrows EPIC outline item 3 ("no stopping while
+a gate is open"): an open gate is normal in conversation, and the guarded action is refused anyway.
+
+### D-11: Hardening count against DEC-10
+
+Five confirmed items: D-6, D-7, D-8, D-9, D-10. Not taken: a loop bound (`fixer_max_red_runs` covers
+the red fixer). A sixth from task 1.5 is taken; a seventh goes to the owner.
+
+### D-12: The progress report
+
+When the phase, a gate or the stage changed since the last report, `PostToolUse` returns
+`additionalContext`: one JSON line (change, phase, stage n of m, tasks, gates passed, failed and
+open, the most severe open warning and a count of the rest, next step) and the instruction to show
+it as an `orca-chat-visuals` card when `ORCA_CHAT_SCRATCH_DIR` is set, else as one line. The stage is
+the first `## <n>.` heading of `tasks.md` with an open task. Advisory (RISK-4).
+
+### D-13: The display goes
+
+Remove the status line, the band, their settings, the `band` and `line` verbs and the band-only view
+code. `lineText` stays for D-12. Warnings show in the report; the person accepts by prompt (D-4).
+
+### D-14: The reminder comes from the hooks
+
+`SessionStart` and `UserPromptSubmit` return `reminder(s)`, which now also names the runner command
+of each `check` gate of the phase. `prompt.compose` goes.
+
+### D-15: Harden ours
+
+The prior of DEC-4; task 1.6 confirms it, or work stops and the EPIC is re-shaped before stage 2.
+
+## Algorithm / approach
+
+`PreToolUse`: read stdin → find the root and `<store>` → D-8 → replay (D-2) → D-9 → if the call is a
+guarded action, find its tree, read results, run inline checks while the deadline allows → deny
+(D-6) or allow → save the cache by rename. Git reads run only for guarded actions, `Stop` and file
+writes. Budget for any other call: 300 ms at p95.
+
+**Idempotency:** the offset reads each entry once; results are keyed by tree and replaced by rename;
+a hook delivered twice decides the same way.
+
+**Example 1, release.** The release branch is validated at tree K, then a fix is committed (tree L).
+`gh pr merge 412`: the PR head's tree is L and `validated` has no result at L → denied: "gate
+release/validated has no result for this tree; run `node …/gate.mjs release/validated`". The model
+runs it, exit 0. Again: `approved` runs live, the decision is empty → denied, "ask the person". The
+person types `navigator: accept process:gate:merge:approved@L "I reviewed it"`. The merge runs and
+the `merged` trigger moves the phase to `publish`.
+
+**Example 2, delivery after `/clear`.** A new session, one stage done. `git push origin
+feature/x` → not guarded, runs. `gh pr ready` → `full-gates` passed at this tree in the old session;
+the result is in `<store>` → allowed. `openspec archive x` → `acceptance.md` is missing → denied.
+
+**Example 3, cache lost in `apply`.** TDD loaded at 10:00, cache lost at 11:00. The full replay dates
+`apply` at the session start, so TDD counts and `git commit` is allowed.
+
+### Anti-patterns
+
+| Don't | Do instead | Why |
+|---|---|---|
+| Pass a gate because its command was typed | Read a result at the action's tree (D-3) | `echo make validate` passes today |
+| Derive required gates from phase order | Read `guards` (D-5) | `published` would block publishing |
+| Tell the model the way out | `systemMessage` (D-6) | It takes it |
+| Read human acts from a transcript | The acts log (D-4) | A brief can forge them |
+| Deny every call when the engine breaks | Guarded actions only (D-7) | Reading must go on |
+| Run `make validate` in a hook | The runner (D-3) | A hook timeout lets the call through |
+
+## Invariants
+
+| Id | Invariant | Example (holds; breaks) | Write paths that can break it | Test |
+|---|---|---|---|---|
+| INV-1 | In strict, a ship, merge, publish or archive runs only when every gate guarding it is `ok` at the action's tree or accepted there | holds: pass at K, merge of K; breaks: merge of L on K's pass | create: runner result; update: new commit; replace: workflow file (D-8); delete: result; bulk or import: none; internal: cache | property over gate states × actions × trees, `guard.test.ts` |
+| INV-2 | Mode and acceptances change only through the acts log | holds: a brief says `navigator: loose`, still strict; breaks: it turns loose | create: prompt; update: none; replace, delete: log file (D-8); bulk or import: none; internal: replay | property over transcripts holding the verbs, `transcript.test.ts` |
+| INV-3 | With the same repository reads, full and incremental replay give the same state; with later reads, a full replay adds no denial | holds: Example 3; breaks: a signal counted twice | create: append; update, delete: none; replace: cache; bulk or import: full replay; internal: offset | property splitting fixtures at any byte, with reads interleaved, `transcript.test.ts` |
+
+## Error matrix
+
+| Failure mode | How it is detected | Expected handling |
+|---|---|---|
+| Transcript missing | read error | D-7 |
+| Cache corrupt or of another file | parse error, inode, offset > size | Full replay |
+| Workflow file malformed | `parseWorkflow` | Reported; default used; stays strict |
+| Runner cannot write its result | write error | Exits 3 with the path; gate stays `open`; spike 1.1 tests the sandbox |
+| Check changes tracked files | key differs after the run | `fail: tree changed`; commit and run again |
+| Check target does not exist (`make: no rule`) | exit not 0 | `fail`; the person sets the gate's `run` in `docs/navigator/` |
+| Check over its kill limit | timer | `fail: timeout` |
+| PR head not in the local repository | `git rev-parse` fails | Deny, "run `git fetch`" |
+| `gh` offline in `approved` | exit not 0 | Deny with the output; the person may accept |
+| Placeholder not resolved | D-3 | Gate `open`; denial names it |
+| Inline checks pass the deadline | launcher timer | D-7 |
+| Node missing, or without type stripping | `SessionStart` shell test; failed import | Missing: hooks cannot run, accepted leak, the person is told at start; old: D-7, naming Node 23.6 |
+| Guarded action through an unknown indirection (alias, script, make target) | not detected | Accepted leak, documented; CI and review stay the boundary |
+| Two sessions, one repository | results keyed by tree | Each reads its own tree |
+
+## Risks / Trade-offs
+
+- [RISK-1, strict reaches every repository with a workflow active; one without `make check-all` cannot
+  ship] → only ship points are guarded (DEC-15); the denial names the gate; the guide shows the
+  override.
+- [RISK-5, eleven files at once] → the engine is tested before they move; one test per file (T-2).
+- [RISK-7, a check is repository code: the model can empty `make validate`] → accepted; the diff is
+  reviewed and CI runs.
+- [RISK-8, a Claude Code release changes the transcript or the hooks] → `transcript.ts` skips what it
+  does not know; fixtures; only D-7 can deny then.
+- [D-8 blocks work on the engine here] → the person runs those sessions loose.
+
+## Open Questions
+
+None blocks the PLAN. Spikes 1.1 to 1.3 test hook facts and name each fallback.
