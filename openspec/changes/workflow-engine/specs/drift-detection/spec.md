@@ -34,8 +34,8 @@ then run is a known leak (design D-8).
 - **THEN** the call is denied
 
 ### Requirement: Human acts come only from the person's prompts
-The session's mode, an accepted deviation, the clearing of a gate and the answer to a consent card
-SHALL take effect only from prompts the prompt hook received and the engine logged, never from a
+The session's mode, an accepted deviation, the clearing of a gate and the answer to a consent card SHALL
+take effect only from prompts the prompt hook received and the engine logged, never from a
 transcript. The verbs SHALL be `navigator: loose`, `navigator: strict` and
 `navigator: accept <key> "<reason>"`, only at the start of a prompt; `/navigator` forms SHALL work the
 same where the hook receives them. A task notice or a message from another session SHALL NOT be
@@ -121,8 +121,8 @@ gate and what failed (design D-5, INV-1).
 - **THEN** the commit is allowed
 
 ### Requirement: Fail closed on guarded actions only
-When the engine raises an error or reaches its own deadline of 25 seconds during a guarded action, it
-SHALL deny the action in a repository that has `openspec/` or `docs/navigator/`, also when the mode
+When the engine raises an error or reaches its own deadline of 25 seconds during a guarded action, it SHALL
+deny the action in a repository that has `openspec/` or `docs/navigator/`, also when the mode
 or the workflow is not known, and SHALL allow it in any other repository and where the mode is known
 to be loose. The reason SHALL be `navigator engine error: <message>`, and the message to the person
 SHALL name the escape: start the session with `NAVIGATOR_DISABLE=1`, or set the repository loose. Any
@@ -151,8 +151,8 @@ hook can run; the person SHALL be told at session start (design D-7, DEC-16).
 - **THEN** the guarded action is still denied, because the export does not reach the hook
 
 ### Requirement: A failed check stops the turn from ending once
-In strict mode, when the lead's turn is about to stop and a `check` gate of the current phase failed
-since the person's last prompt, the engine SHALL block the stop with the gate and its exit code. When
+In strict mode the engine SHALL block the stop with the gate and its exit code when the lead's turn
+is about to stop and a `check` gate of the current phase failed since the person's last prompt. When
 the hook input says `stop_hook_active`, it SHALL allow the stop, so it never loops. An `open` gate and
 an older failure SHALL NOT block a stop, and a subagent SHALL never be blocked (design D-10).
 
