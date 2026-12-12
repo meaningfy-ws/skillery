@@ -1,0 +1,38 @@
+run 1, 2026-12-12, 8.6/10, fail (inline, by the author of the PLAN, as P-0006 sets for MEDIUM)
+run 2, 2026-12-12, 9.1/10, pass (inline, gaps only, scored by the author of the fixes)
+
+INV-1 and INV-2 confirmed, and the scenarios in `specs/` signed off, by the owner, 2026-12-12. One
+number changed after that sign-off: the one-line fix's report limit, 12 to 16 lines (G1).
+
+## Found by the attack, before run 1
+
+| Finding | Closed by |
+|---|---|
+| "Not the head commit" fails every stage with two tasks | D-3; EPIC proof point 3 |
+| A MODIFIED delta would overwrite a sibling's at archive | D-2 |
+| The Contract row calls a gap what the adversarial reader now covers | D-3 |
+| Cases in a bundle's suite would change `evaluate-catalogue`'s run counts | D-5 |
+| Text merged between its "before" and "after" spoils its comparison | D-6 |
+| A removed line would leave its requirement in `specs/` | task 2.4 |
+
+## Run 2: the gaps of run 1
+
+| Gap | Closed by |
+|---|---|
+| G1 C-5 allowed 12 lines; the base and implementing fields alone take 14 | D-4, 16 lines; `specs/test-strategy` |
+| G2 no statement of which lines each case can remove | D-7 |
+| G3 the verdict rows overlapped for C-5, and "higher" had no size | D-7 |
+| G4 "outside the evidence" in C-1 could be read two ways | D-4 |
+| G5 sibling decisions cited without a link | D-1, anti-patterns |
+
+| Criterion | Weight | Run 1 | Run 2 |
+|---|---|---|---|
+| Actionability | 0.25 | 8.5 | 9.0 |
+| Specificity | 0.20 | 8.5 | 9.0 |
+| Consistency | 0.15 | 9.0 | 9.5 |
+| Structure | 0.15 | 9.0 | 9.0 |
+| Disambiguation | 0.15 | 8.0 | 9.0 |
+| Reference clarity | 0.10 | 8.5 | 9.0 |
+
+Known limits: the author scored their own PLAN; both amounts are open, so tasks 1.3 and 2.1 cannot
+start; nothing about agent behaviour has been measured yet.
