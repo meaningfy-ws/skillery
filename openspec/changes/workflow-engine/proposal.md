@@ -7,7 +7,8 @@
 > [`inputs/seed.md`](inputs/seed.md); the engine comparison seed (moved here from `agent-runtime` on
 > 2026-12-11) is [`inputs/research-engines.md`](inputs/research-engines.md); the owner's words are in
 > `../agent-runtime/inputs/qa.md`, rounds 3 and 4. Q&A: [`inputs/qa.md`](inputs/qa.md).
-> Sibling: `agent-runtime`, whose stages 3 and 4 build their guards on this engine (its DEC-25).
+> Siblings: `agent-runtime`, whose stages 3 and 4 build their guards on this engine (its DEC-25);
+> `evidence-scope`, the method text behind DEC-7 (a gate checks a result, not an activity).
 
 **Status:** shaping; round 1 answered (Q-1, Q-3, Q-5, Q-7 here; Q-2, Q-4, Q-8 in `agent-runtime`
 round 4); round 2 answered ("as you recommend"). Shaped; readiness check passed 2026-12-11. Round 3

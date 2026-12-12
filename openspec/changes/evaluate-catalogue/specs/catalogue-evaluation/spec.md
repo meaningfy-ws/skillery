@@ -38,11 +38,19 @@ A change to a skill's description SHALL be measured with a trigger set at `tests
 `Skill` firing grader per query, before and after on the same pinned model, 3 runs per query. The
 change SHALL ship only if at least 90% of the should-trigger queries fire at a rate of 0.5 or more,
 at most 10% of the near-misses do, and the result is not worse than before.
+Half of each kind of query SHALL be held out: the description is revised without sight of those
+queries, and the change SHALL ship only if the held-out half is not worse than before either.
 
 #### Scenario: A rewrite that misfires
 
 - **WHEN** a rewritten description makes 3 of 10 near-misses fire
 - **THEN** the change is revised or reverted, and the near-misses stay in the set
+
+#### Scenario: A rewrite that fits only the queries it was tuned on
+
+- **WHEN** a rewritten description improves on the ten queries its author saw and fires on fewer of
+  the held-out should-trigger queries than before
+- **THEN** the change is revised or reverted, and the evidence row records both halves
 
 ### Requirement: Every revision has a before and after record
 

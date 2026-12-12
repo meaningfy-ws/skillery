@@ -38,9 +38,10 @@ Starts after D and R2 are delivered (DEC-1).
 - [ ] 1.3 The lead presents the route-proof estimate; the owner approves it ([D-5](design.md#d-5),
       DEC-3; amount OPEN; no carry-over). **Accept:** dated row.
 - [ ] 1.4 Run `tests/evals/triggers/test-strategy.json` through [D-2](design.md#d-2) and
-      [D-3](design.md#d-3) as "before"; on a miss, sharpen the description (parent D-7), add a probe
-      pair, run "after". **Accept:** `inputs/evidence/test-strategy.md` row per parent D-1; the
-      spec's trigger pass rule holds or the row says "reverted"; INV-1 holds.
+      [D-3](design.md#d-3) as "before"; on a miss, sharpen the description (parent D-7) on the
+      tuning half only ([D-9](design.md#d-9)), add a probe pair, run "after". **Accept:**
+      `inputs/evidence/test-strategy.md` row per parent D-1, with both halves; the spec's trigger
+      pass rule holds or the row says "reverted"; INV-1 and INV-5 hold.
 
 ## 2. Suites "before" and agent cases (after approval) [was 4.1–4.4, 6b.2]
 
@@ -68,9 +69,10 @@ Starts after D and R2 are delivered (DEC-1).
       ([D-5](design.md#d-5)). **Accept:** the list and each dated approval in
       `inputs/approvals.md`.
 - [ ] 3.2 Per sub-batch ([D-2](design.md#d-2), [D-3](design.md#d-3)): write or reuse the trigger
-      sets, fixed before "before"; before; drafts ≤ 600 characters by posture; after; probe pair per
-      kept description. **Accept:** `inputs/evidence/A<n>.md`, a row per skill (spec, third and
-      fourth requirements).
+      sets, fixed before "before"; before; drafts ≤ 600 characters by posture, on the tuning half
+      only ([D-9](design.md#d-9)); after; probe pair per kept description. **Accept:**
+      `inputs/evidence/A<n>.md`, a row per skill with both halves (spec, third and fourth
+      requirements); INV-5 holds.
 - [ ] 3.3 Close batch A ([D-7](design.md#d-7)). **Accept:** `make lint` lists no description over
       600 characters, or only skills whose evidence row says why they stay.
 
@@ -91,5 +93,5 @@ outside this change: the "full skill / rules only / no skill" comparison EPIC (D
 
 ## Verification
 
-Per stage: `make validate` green, the evidence rows complete, INV-1 to INV-3 checked by the stage
+Per stage: `make validate` green, the evidence rows complete, INV-1 to INV-3 and INV-5 checked by the stage
 checker; the PLAN itself by the full clarity gate before stage 0 starts.
