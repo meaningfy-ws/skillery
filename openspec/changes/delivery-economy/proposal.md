@@ -1,0 +1,190 @@
+# EPIC: Faster, cheaper delivery
+
+**Change id:** `delivery-economy`. **Golden-thread parents:** the living specs `epic-delivery`,
+`test-strategy`, `pr-review-modes`, `lean-project-templates` and `test-suite-care`, which the
+archived changes `2026-11-29-epic-delivery-test-gates` and `2026-12-05-harden-checks-and-tests`
+built; issues #360 (umbrella), #363, #366, #367, #385, #391, #392, #395, #407, #412, #424, #451.
+**Prerequisites** (re-checked 2026-12-11, after the owner split `agent-runtime`'s old stage 1
+into the EPIC `workflow-engine`): `workflow-engine` owns the navigator text in `stage-loop.md` and
+migrates all eleven workflow files, including `epic-delivery.workflow.json`, whose `reviews` block
+this EPIC's stage 2 edits; so stage 2 starts after that migration merges. `agent-runtime`'s stages
+2 to 4 (role inventory, hook enforcement for subagents) are needed by this EPIC's stage 3 only.
+Sibling: `evidence-scope` edits `epic-delivery`, `guardrails` and `test-strategy` too; neither waits,
+whichever lands second rebases (its DEC-7).
+Seeds and the owner's answers: `inputs/seed.md`, `inputs/qa.md`.
+
+## Appetite
+
+LARGE (DEC-1). Several related capabilities in `epic-delivery`, `project-setup`, `test-strategy`,
+`meaningfy-code-review`, `guardrails`, the `code-reviewer` agent and one hook; defaults move and a
+per-repository setting is added; three stages. Not VERY LARGE: no new bundle, no skill removed.
+At most four elicitation rounds; round 1 is answered.
+
+## Why
+
+A delivery run spends wall time and money where it buys nothing: parallel sessions on one machine
+fight over tests (a full gate took 38 minutes against 13 idle, and two builders spent about 2.5
+hours in wait loops), reviewers write findings the floor discards by design (92 % of 147 findings),
+and every repository gets the same merge rule although some cannot run CI. Open now because the
+mechanism and the evidence exist (rdf-persistence measurements, the issue counts) and `agent-runtime`
+is about to supply the enforcement the last part needs.
+
+## Solution outline
+
+Three stages, in the owner's order (DEC-12). Each is one measurable saving; outcomes, not buttons.
+
+**Stage 1. Merge policy per repository.** A repository states in its own rules how a merge is
+earned: `merge-on: ci | local-gates` and `ci-lanes: all | partial`, defaults `ci` and `partial`,
+which are today's behaviour (DEC-9). The lead reads the setting. With `local-gates` it merges on
+the full-gates result pasted in the PR body and the merge report says CI did not run. With
+`ci-lanes: all` the local full run after the fix pass (T3) is dropped and CI on the head commit is
+the full run. The merge command waits for the head commit's workflow runs and needs at least one
+(#407). An escalation reached when nobody can answer stops the session with the question in the
+hand-over note; the lead proceeds only on an item the PLAN or the grant marks reversible, with a
+named way to undo or confirm (DEC-10).
+Closes: #451, #407, #395, #412.
+
+**Stage 2. Review set from evidence.** Per stage one L2+L3 pass; at the epic end L2 alone,
+L3+L4+L5 together, and L1 only on a security surface (the lead judges it and records it); the deep
+review on a recorded risk runs four runs, not five (DEC-6). `code-reviewer` accepts these without a
+`D-n`, building on the merged PR #416. Reviewers report every Critical in full, at most five
+Warnings per lens, no Suggestions unless L5 refactoring is asked; floor items go to one follow-up
+issue the design links, with a count in the PR body; the result line is unchanged (DEC-7). A named
+developer option, per EPIC, fixes every accepted finding in the one fix pass, lifting the cap for
+that EPIC; the default stays the Critical-only floor (DEC-7). L2 also flags a test that repeats an
+equivalence class or a lower tier, lenses skip entries a static check enforces, and the L1
+`AP-SPARQL-FROM-STRINGS` line lands, in one edit of `meaningfy-code-review` (DEC-8). Success is read
+on the next two delivered EPICs, not gated here (DEC-8).
+Closes: #391, #392, #424, #385.
+
+**Stage 3. Test control for parallel sessions.** Starts after `agent-runtime` stages 2 to 4 give the
+role inventory and subagent hook enforcement (DEC-3). `test-strategy` states the rules learned
+twice: seed only where builders will run the selection, a seed pass is the unit and feature result,
+one `make check-all` per stage. `epic-delivery` adds the lead's stage-start seed (not when no
+builder runs) and the guards line in every builder brief (DEC-5). `no-poll-loops` denies `tail
+--pid`, `tail -f | grep -m1` and `timeout` around a wait in every session; heavy lanes and `uv sync`
+in a builder session are denied through `agent-runtime`'s mechanism, with the remedy in the message
+(DEC-5). `project-setup` templates the lanes, `test-seed`, testmon `test-changed`, the pins, the
+ignore line and the lane-check test, citing rdf-persistence's queue; a scaffold without that
+dependency keeps serial lanes and gets the queue through a documented opt-in profile (DEC-4).
+`agent-runtime` owns the generic wrapper and `pkill` guards; this stage owns each repository's
+lane list and the queue.
+Closes: #360, #363, #366, #367.
+
+Outside the EPIC, as direct PRs (DEC-2): #411 (mapper batch and rows per write) and #434
+(`phase_times` keeps every session).
+
+## Key decisions
+
+- **DEC-1**: One LARGE EPIC, three stages — the clusters share files (`stage-loop.md`, the workflow
+  file) and one measure, cost of a delivery; rejected: VERY LARGE, or two EPICs split at the
+  `agent-runtime` dependency (the fallback if scope grows).
+- **DEC-2**: #411 and #434 leave as direct PRs; #407 stays — they move no boundary, and #407 edits
+  the same merge step as #451; rejected: keeping all in the EPIC.
+- **DEC-3** *(re-checked 2026-12-11 after the split)*: `workflow-engine`'s workflow-file migration
+  merges before this EPIC's stage 2 edits the `reviews` block; `agent-runtime` stages 2 to 4 merge
+  before this EPIC's stage 3 hook and brief work; stage 1 (merge policy) waits for neither. Rejected: our own role list (duplicates the inventory), or waiting for all.
+- **DEC-4**: The test tooling stays in rdf-persistence's testkit; skillery templates the
+  Makefile, pins, ignore line and lane-check test and cites the rest. A scaffold without the
+  dependency keeps serial lanes and opts in through a documented profile; the cross-repository
+  queue is in the template only for that opt-in. Rejected: rdf-persistence as a default
+  dependency; a forked queue script in the template.
+- **DEC-5**: The rules of #366 and the #360 comment go to the skills now, T1 stays until the hook
+  ships; the hook is built in two parts: waits first, by extending `no-poll-loops`; builder-session
+  denials on `agent-runtime`'s mechanism. Rejected: skills state intent only; a new mod for both.
+- **DEC-6**: The default review set is #391's: per stage L2+L3, epic end `[[L2],[L3,L4,L5],[L1 on a
+  security surface]]`, deep review four runs. A security surface is a diff touching access
+  control, input parsing at a trust boundary, secrets, subprocess, or serving files (#391). The per-EPIC import-contract judgement is dropped
+  (the epic-end L3+L4+L5 run covers it). Rejected: per-stage only; today's sets; a separate L3
+  judgement.
+- **DEC-7**: Reports are capped as in #392; the cap is lifted for an EPIC that uses the named
+  fix-everything option (#385), default floor unchanged, still one fix pass. Rejected: no cap;
+  cap on Suggestions only; keeping #385 as a repository override; rejecting it.
+- **DEC-8**: One edit of `meaningfy-code-review` carries #424, #391 item 2 and the L1 SPARQL line;
+  review-set success is read on the next two EPICs (reviewer runs down by about a third, no accepted
+  defect found only by a dropped lens). Rejected: three edits; a gate on this EPIC.
+- **DEC-9**: One per-repository setting in the repository's `AGENTS.md` or rules: `merge-on: ci |
+  local-gates`, `ci-lanes: all | partial`, defaults `ci` and `partial`; T3 dropped only under
+  `ci-lanes: all` and never with `local-gates`; the merge command requires head-commit runs unless
+  `local-gates`. Rejected: a key in the workflow file; two settings; dropping T3 everywhere;
+  keeping T3 and closing #395.
+- **DEC-10**: An unattended escalation defaults to stop, with the question in the hand-over note;
+  proceed only on an item marked reversible, with a recorded undo; stop before the merge, never
+  after; never for anything that leaves the company. Rejected: always proceed.
+- **DEC-11**: `workflow-engine` owns the navigator text in `stage-loop.md` (since the 2026-12-11
+  split); `agent-runtime` owns the generic wrapper and `pkill` guards; this EPIC owns per-repository lane lists and the queue. No second
+  edit of the same lines. Rejected: this EPIC re-homing the warnings.
+- **DEC-12**: Order, set by the owner and re-stated after the 2026-12-11 split: stage 1 (merge
+  policy) alongside `workflow-engine` and `agent-runtime`; stage 2 (review set) after
+  `workflow-engine`'s workflow-file migration; stage 3 (test control) last, after `agent-runtime`'s
+  enforcement. Rejected: test control first.
+- **DEC-13**: The EPIC proves itself by eight scenarios (queue wait with no lost pass and a
+  measured smaller selection; the wait hook denies and the near-miss passes; builder heavy-lane
+  denial; reviewer accepts the new sets and refuses an unauthorised grouping; the cap; the merge
+  setting including the #407 case; unattended stop; a baseline of one comparable stage with and
+  without the changes). They become `.feature` files in the PLAN.
+
+## Rabbit-holes
+
+- Tuning testmon for non-Python files; the seed is per tree and costs minutes (accepted, stated in
+  the template).
+- A perfect definition of "security surface"; the lead judges and records it per EPIC.
+- Re-deriving the review yield statistics; one repository's counts are the evidence, the follow-up
+  measure (DEC-8) is the check.
+- A role-aware hook before `agent-runtime` defines roles.
+- Reconciling the cap with #424's new Warning: it is one of the five, no special case.
+- Risks of the world (a lighter set misses a defect, a red CI unseen, a hook false positive,
+  `agent-runtime` slipping) are elicited in round 1 as R1 to R7 and become `RISK-` entries in the
+  PLAN.
+
+## No-gos
+
+- No new test framework and no queue code written in skillery (DEC-4).
+- No change to the content of the full gates or to any CI definition.
+- No change to the lens catalogue beyond DEC-8.
+- No new reviewer or agent; no role inventory (`agent-runtime`'s) or engine work (`workflow-engine`'s).
+- No cross-repository queue beyond the template's opt-in profile.
+- No change to `gh pr merge --auto` for repositories with branch protection.
+- The open decisions #384 and #211 are not touched; #411 and #434 are not delivered here.
+
+---
+
+## What Changes
+
+- `epic-delivery`: the merge and CI setting read by the lead, the head-commit run watch in step 6,
+  T3 under `ci-lanes: all`, the unattended-escalation rule, the stage-start seed and builder guards
+  line, the fix-everything option; the review sets in `epic-delivery.workflow.json`'s `reviews`
+  block, which stays (owner, 2026-12-11: the workflow engine is kept, in `workflow-engine`).
+- `meaningfy-code-review` and the `code-reviewer` agent: output cap and Critical calibration,
+  lens-skip for static checks, L2 repeated-test Warning, L1 SPARQL line, the accepted default sets.
+- `test-strategy`: the three seed and gate-count rules.
+- `project-setup`: Makefile, pins, `.gitignore`, lane-check test, opt-in queue profile.
+- `mods/no-poll-loops` and `hooks.yaml`: the wait denials; builder-session denials on
+  `agent-runtime`'s mechanism.
+- **BREAKING** (behavioural, for repositories that override locally): the default review sets and
+  the report cap change; a repository rule such as rdf-persistence's P-0005 becomes redundant.
+
+## Capabilities
+
+### New Capabilities
+- `merge-policy`: the per-repository merge and CI setting, the head-commit run rule, T3 under
+  `ci-lanes: all`, and the unattended escalation default.
+- `test-control`: seed, selection, queue and builder guards for parallel sessions, including the
+  hook denials.
+
+### Modified Capabilities
+- `epic-delivery`: stage loop (stage-start seed, floor and the fix-everything option, follow-up
+  issue).
+- `pr-review-modes`: default review sets, the cap and Critical calibration, the lens edits.
+- `test-strategy`: the seed and gate-count rules.
+- `lean-project-templates`: the test-control template files.
+
+## Impact
+
+Skills `epic-delivery`, `meaningfy-code-review`, `test-strategy`, `project-setup`, `guardrails`
+(brief and wait text); agent `code-reviewer`; the `no-poll-loops` mod and `hooks.yaml`;
+the review sets in `epic-delivery.workflow.json`'s `reviews` block, which stays where it is and
+which this EPIC's stage 2 changes after `workflow-engine` migrates the file (owner, 2026-12-11:
+the engine is kept, superseding the round-2 move into `stage-loop.md`); `make bundles`, `make skill-inventory` and
+`make validate` after each stage; the user manual and CHANGELOG lines for the installer. Dependencies:
+`workflow-engine`, `agent-runtime`; rdf-persistence for the opt-in queue profile.
