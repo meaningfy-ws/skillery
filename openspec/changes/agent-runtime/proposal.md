@@ -22,7 +22,7 @@ out into a new epic refactoring of the navigator into a solid workflow system" (
 - **Stays here:** stages 2 to 4 (numbers kept so the citations hold), DEC-1 to DEC-18, DEC-25.
 - **Changed:** DEC-1's "stage 1 merges first" now reads: `workflow-engine` lands before stage 4,
   which builds on it (DEC-25); stages 2 and 3 do not wait for it (Q-32, confirmed by the owner
-  2026-12-11). The appetite is to be re-sized with stage 1 gone (open, see `workflow-engine` round 1).
+  2026-12-11). The appetite is re-sized to LARGE by the owner on 2026-12-12 (DEC-27, below).
 
 ### 2026-12-11: stage 1 changes from "retire the navigator" to "workflow engine: keep, enforce, harden"
 
@@ -45,10 +45,13 @@ owner's words are in [`inputs/qa.md`](inputs/qa.md), round 3; the engine compari
 
 ## Appetite
 
-**VERY LARGE**, delivered in four stages (re-confirmed 2026-12-11 with a cut rule, DEC-26). It cuts across the method (one bundle removed, many skills,
-agents, mods and tests migrate). It stays below HUGE only because tuning, test economy and CI policy
-are out (No-gos). If the answers to the open points below grow it, split it into two EPICs
-(retire and triggers; inventory and enforcement) rather than let it grow.
+**LARGE** (owner, 2026-12-12, DEC-27; it was VERY LARGE until stage 1 moved to the EPIC
+`workflow-engine`, see DEC-26 and the second re-shape). Three stages remain (2 to 4, numbers kept).
+They are several related capabilities (triggers, one role inventory, enforcement for subagents)
+with existing artifacts migrating: many skills, agents, mods and tests, but no bundle removed and
+no engine rework. Tuning, test economy and CI policy are out (No-gos). If the answers to the open
+points below grow it, split it into two EPICs (triggers; inventory and enforcement) rather than let
+it grow.
 
 ## Why
 
@@ -216,10 +219,18 @@ Four stages. The outcome of each, not its design.
   rules of the engine, reading the inventory, not new plain hooks (this revises the plain-hook
   wording of DEC-2, DEC-14, DEC-16 and DEC-17; their decisions otherwise stand, DEC-14's warn first
   included). If the stage 1 DEC is "replace", stages 3 and 4 move to the replacement.
-- **DEC-26**: Appetite stays VERY LARGE. The deleted retirement work is gone from the plan; the
-  hardening is net-new. Cut rule: the hardening takes the confirmed gaps from the comparison; a list
-  of more than six confirmed items goes to the owner as a logged re-shape, proposing a split into
-  `workflow-engine` and this EPIC (Q-30, owner to confirm).
+- **DEC-26** *(SUPERSEDED 2026-12-12 by DEC-27; it had moved with stage 1 to `workflow-engine`
+  as its DEC-10 on 2026-12-11)*: Appetite stays VERY LARGE. The deleted retirement work is gone from
+  the plan; the hardening is net-new. Cut rule: the hardening takes the confirmed gaps from the
+  comparison; a list of more than six confirmed items goes to the owner as a logged re-shape,
+  proposing a split into `workflow-engine` and this EPIC (Q-30, owner to confirm). The split
+  happened instead (Q-30 answer (b)), so the cut rule no longer applies here.
+- **DEC-27** *(owner, 2026-12-12)*: Appetite is LARGE, no longer VERY LARGE, because stage 1 (the
+  navigator and workflow engine work) moved to the EPIC `workflow-engine` and the three stages left
+  no longer cut across the method. No scope, stage or other decision changes. Consequences, read
+  from `epic-planning` and `epic-delivery`: none to the question-round cap (four at LARGE and
+  above), the PLAN attack and gate run 1 by subagent, the mandatory acceptance demo or the review
+  set (LARGE and VERY LARGE share them). Rejected: staying VERY LARGE (DEC-26).
 
 ## Risks
 
@@ -300,7 +311,7 @@ the lint, the hooks and the nudge.
 - Round 4 questions of the re-shape, if unanswered, stand as these assumptions for the developer:
   the opt-out of strict is a repository's own workflow file naming loose plus a person's session
   command, and the model is not told it (Q-28, DEC-21); MAJOR (Q-29, DEC-23); VERY LARGE with the
-  six-item cut rule (Q-30, DEC-26); the progress report's trigger and content as in DEC-20, rendered by
+  six-item cut rule (Q-30, DEC-26; superseded, the appetite is LARGE, DEC-27); the progress report's trigger and content as in DEC-20, rendered by
   the model from engine data (Q-31); stage 3 may start on a draft inventory while the comparison
   runs, stage 4 waits for the engine decision (Q-32).
 

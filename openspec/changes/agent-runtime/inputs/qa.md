@@ -364,3 +364,10 @@ on a draft inventory while the comparison runs, stage 4 waits for the engine dec
   MAJOR 4.0.0 when `workflow-engine` ships, none for this EPIC; the progress card after a phase
   transition, a gate result or a stage end (inline HTML in Orca, one text line elsewhere); the
   engine runs as command hooks over a small library, with the in-app module as an optional extra.
+
+## Appetite re-sized (owner, 2026-12-12)
+
+- **Appetite:** LARGE, no longer VERY LARGE. Stage 1 left for the EPIC `workflow-engine`, so the
+  three stages that remain (2 to 4) no longer cut across the method. This supersedes the answers to
+  Q-1 and Q-30 as to size; they stay above as given. Becomes DEC-27, which supersedes DEC-26. No
+  scope, stage or other decision changed. The question-round cap is four at LARGE as at VERY LARGE.
