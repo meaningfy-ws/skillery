@@ -116,7 +116,9 @@ Four stages. The outcome of each, not its design.
 - **DEC-1**: Order. Stage 1 merges first. Stages 1 and 2 are independent and may overlap. Stage 3
   precedes stage 4. `delivery-economy` runs alongside stages 2 to 4 and starts on a draft schema
   (owner, round 2, 2026-12-11). Reason: stage 4 needs stage 3, and `delivery-economy` needs the roles. Rejected:
-  building the inventory before the bundle goes.
+  building the inventory before the bundle goes. *(Read with the re-shape log and
+  `delivery-economy` DEC-3, 2026-12-11: its stages 1 and 2 run alongside; its stage 3 waits until
+  stages 2 to 4 here have merged.)*
 - **DEC-2** *(SUPERSEDED 2026-12-11 by DEC-19, DEC-25)*: The navigator's spawn guard and archive check (CHK-137) move into stage 4 as plain
   hooks; the commit guard, reminder, band, phase-gate warnings, workflow files, CHK-141 and CHK-142
   are dropped. Reason: the spawn rule is #446's rule and the archive check protects the spine; the

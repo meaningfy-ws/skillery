@@ -34,8 +34,9 @@ be able to carry `guards`, a list of the actions it guards: ship, merge, publish
 that guards an action SHALL be a `check` gate or a `file` gate. A `check` gate SHALL be `ok` at a tree
 when its result for that tree has exit 0, `fail` when that result has another exit, and `open` when
 there is none. The tree SHALL be the git tree of the tracked content, so a check that ran before a
-commit counts after a commit of exactly that content, and any later change makes it stale. A `file`
-gate that guards an action SHALL pass when the file exists and is not empty, in any session.
+commit counts after a commit of exactly that content, and any later change makes it stale. The tree
+SHALL leave out `openspec/changes/*/handover.md`, so a hand-over note committed after the check keeps
+the result. A `file` gate that guards an action SHALL pass when the file exists and is not empty, in any session.
 
 A gate of kind `command` SHALL only record an event and advance the phase; it SHALL guard nothing and
 SHALL match only the start of a shell segment outside quotes. A `check` gate that turns `ok` SHALL
@@ -53,6 +54,10 @@ statement of the gate (design D-3, D-5, DEC-7).
 #### Scenario: A check before the commit
 - **WHEN** `full-gates` passes on uncommitted tracked changes and exactly those changes are then committed
 - **THEN** the gate is `ok` at the new commit
+
+#### Scenario: A hand-over note after the check
+- **WHEN** `full-gates` passed at a commit and the next commit changes only `openspec/changes/release-pipeline/handover.md`
+- **THEN** the gate is still `ok` at the new commit, and the merge is allowed
 
 #### Scenario: A failing result
 - **WHEN** the stored result for the tree has exit code 2

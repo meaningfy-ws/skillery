@@ -117,7 +117,7 @@ recommended option each time.
 
 ## Open, from sibling EPICs (2026-12-12)
 
-Neither is in the PLAN yet. Both touch design D-3.
+Q-13 is open and not in the PLAN. Q-14 is answered and in the PLAN. Both touch design D-3.
 
 - **Q-13, a clean exit with nothing in it** (from `evidence-scope`). D-3 says `ok` = exit 0. In
   <https://arxiv.org/html/2612.07506v1> (15.2) a tool exits 0 with an empty result on input it cannot
@@ -127,4 +127,7 @@ Neither is in the PLAN yet. Both touch design D-3.
 - **Q-14, the hand-over note changes the tree** (from `delivery-economy` O-1). The note is committed
   after the full gates, so the merge gate's key no longer matches and a strict repository cannot
   merge. The owner answered there on 2026-12-12: the merge gate's key leaves out
-  `openspec/changes/*/handover.md`. To do here: write it into D-3, T-1 or T-2, and a test.
+  `openspec/changes/*/handover.md`. The file is taken out of the copied index before `write-tree`, and
+  out of the action's tree the same way. One key serves every gate, because `full-gates` guards both
+  ship and merge. → D-3, task 2.4, and the scenario *A hand-over note after the
+  check* in `workflow-definitions`.

@@ -66,8 +66,9 @@ Rejected: a state file the model writes (DEC-8); `CLAUDE_PLUGIN_DATA` (the runne
 `check` or `file` gate may carry `guards` (D-5).
 
 - **Tree key:** the git tree hash of the tracked content (copy the index, `git add -u`,
-  `git write-tree`). After a commit of exactly that content it equals `HEAD^{tree}`, so a check run
-  before the commit still counts. Untracked files are not in the key; the runner lists them.
+  `git write-tree`), without `openspec/changes/*/handover.md` (Q-14). Committing exactly that
+  content keeps the key, so a check before the commit counts. Untracked files are not in
+  it; the runner lists them.
 - **Runner** (`inline` false): `node <plugin root>/mods/navigator/gate.mjs <workflow>/<gate>`. It
   accepts nothing else, runs the gate's `run` at the repository root, passes the output and exit
   through, and writes `<store>/results/<workflow>/<gate>/<key>.json` by rename. A key that differs
@@ -259,4 +260,4 @@ the result is in `<store>` → allowed. `openspec archive x` → `acceptance.md`
 ## Open Questions
 
 None blocks the PLAN. Spikes 1.1 to 1.3 name each fallback. Before the merge gate lands:
-Q-13, Q-14 (`inputs/qa.md`).
+Q-13 (`inputs/qa.md`).

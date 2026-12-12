@@ -3,6 +3,9 @@ run 2, 2026-12-12, 9.1/10, pass (inline, gaps only, scored by the author of the 
 
 Scenarios (`specs/`, and T-2 of `plan-tables.md`) signed off by the owner, 2026-12-12.
 
+After run 2, not re-scored: Q-14, answered by the owner, went into D-3, task 2.4 and one new scenario
+(*A hand-over note after the check*). The owner's sign-off of that scenario is pending.
+
 ## Run 2: the gaps of run 1
 
 | Gap | Closed by |

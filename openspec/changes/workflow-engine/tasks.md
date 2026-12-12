@@ -18,7 +18,7 @@ Four stages. Each task that adds logic is test-first (`make mods`). Scenarios ar
 - [ ] 2.1 Test lanes: `make mods` runs tests beside `lib/` (`mods/*/*.test.ts`), and `tsconfig.json` includes `hook.ts` and `hook-io.ts` (`design.md#d-1`).
 - [ ] 2.2 `lib/transcript.ts` per T-3: ids per block and kind, offset at the last newline, unknown entries skipped, repository reads first on a full replay; property tests INV-2 and INV-3 (`design.md#d-2`).
 - [ ] 2.3 Schema in `workflowError`: kind `check` (`run`, `inline`, `timeout`), `guards`, phase `deny`; each malformed form is reported (`design.md#d-3`, `#d-5`, `#d-9`).
-- [ ] 2.4 `lib/gate-check.ts`: tree key, result state, placeholders; the `GatePassed` signal in `reduce` and `advanceOn`; test: release moves from `validate` to `publish` (`design.md#d-3`).
+- [ ] 2.4 `lib/gate-check.ts`: tree key, result state, placeholders; the `GatePassed` signal in `reduce` and `advanceOn`; tests: release moves from `validate` to `publish`; a commit of only `handover.md` keeps the key (`design.md#d-3`).
 - [ ] 2.5 `gate.mjs` runner: accepts only `<workflow>/<gate>`, key before and after, kill limit, write by rename, exit passed through (`design.md#d-3`).
 - [ ] 2.6 `matchesCommand` in `gatesAfterCommand`, `onCommand` and `advanceOn`; tests: `echo make validate`, `grep "terraform apply" notes.md`, `gh pr create --base "develop"` (`design.md#d-3`).
 - [ ] 2.7 Strict by default, `"mode": "loose"`, malformed file stays strict; a denial returns a reason for the model and a message for the person (`design.md#d-6`).
