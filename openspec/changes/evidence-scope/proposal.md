@@ -85,7 +85,7 @@ Outcomes, in order.
 - Enforcing the rule by a hook. `workflow-engine` DEC-7 already makes a gate check a result per
   commit; anything more is proposed there.
 - Stopping rules for long goals: the paper asks for them, `guardrails` gives subagent tasks none. A
-  question for `delivery-economy`, not settled here.
+  question for `delivery-economy` (its Q26), not settled here.
 
 ## No-gos
 

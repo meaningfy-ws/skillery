@@ -323,3 +323,20 @@ works from the open issues listed in `seed.md`, and builds on `agent-runtime`.
     its files are kept and enforced, so the review sets stay in `epic-delivery.workflow.json`.
 - **R2-Q2: May this EPIC build on a draft of `agent-runtime`'s inventory schema?**
   - Answer: yes. → DEC-3, DEC-11
+
+## Open, from `evidence-scope` (2026-12-12)
+
+## Q26: When does a long goal stop without success?
+- Asked because: in <https://arxiv.org/html/2612.07506v1> (4.8) agents under a goal to continue until
+  solved ended in summaries, and one repeated the same estimate 84 times in two days. The paper
+  recommends a checkpoint after a fixed number of turns without progress. Here the fixer has a limit
+  (`fixer_max_red_runs`) and the merge command has one (D-2), but a builder's task and an EPIC's stage
+  have none. Related: DEC-10 stops on a question, not on a lack of progress.
+- Options: (a) one line in the builder brief: after *n* gate runs in a row with no new green test, stop and report
+  what was tried; (b) a counter in the engine; (c) nothing, the lead notices.
+- Rec: (a), in stage 3 beside the guards line, with *n* taken from the fixer's limit.
+- Answer: open (owner). The PLAN does not depend on it.
+
+Figures from the same paper, as context only: at least 73.8 M output tokens, USD 16,300 to 27,100 at
+list prices; most of 378 delegated tasks were read-only. One project, no control group: no target is
+set from them.

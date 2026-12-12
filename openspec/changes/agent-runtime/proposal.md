@@ -315,6 +315,12 @@ the lint, the hooks and the nudge.
   the model from engine data (Q-31); stage 3 may start on a draft inventory while the comparison
   runs, stage 4 waits for the engine decision (Q-32).
 
+- From `evidence-scope` (2026-12-12), for the PLAN to take or refuse: the "verification before
+  completion" wrapper (DEC-10) cites `test-strategy`'s `check-scope.md` and does not restate it; the
+  audit (DEC-18) may count `Substituted:` lines. A fault that stops delegation, such as an expired
+  login, stops the run and goes to the person once: in the source paper it was reported in every turn
+  for twelve days. A fact about the environment goes to the standing instruction file at its first use.
+
 Settled in round 2 (owner, 2026-12-11): the draft schema (DEC-1), the only installer (DEC-4), the
 review sets' home (DEC-3, superseded by DEC-19), the warn-to-deny threshold (DEC-14).
 

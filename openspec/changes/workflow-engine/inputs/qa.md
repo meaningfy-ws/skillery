@@ -114,3 +114,17 @@ recommended option each time.
   request pass. Rejected: every push. → DEC-15
 - **Q-12, engine failure before the mode is known:** deny guarded actions in a repository with
   `openspec/` or `docs/navigator/`, allow elsewhere. Rejected: always allow. → DEC-16
+
+## Open, from sibling EPICs (2026-12-12)
+
+Neither is in the PLAN yet. Both touch design D-3.
+
+- **Q-13, a clean exit with nothing in it** (from `evidence-scope`). D-3 says `ok` = exit 0. In
+  <https://arxiv.org/html/2612.07506v1> (15.2) a tool exits 0 with an empty result on input it cannot
+  parse, and the harness counted an answer. A test command that selects no test can do the same.
+  Options: (a) the `run` command itself must fail when it checked nothing, and the guide says so;
+  (b) the runner judges the output. Recommendation: (a), no engine change. Answer: open.
+- **Q-14, the hand-over note changes the tree** (from `delivery-economy` O-1). The note is committed
+  after the full gates, so the merge gate's key no longer matches and a strict repository cannot
+  merge. The owner answered there on 2026-12-12: the merge gate's key leaves out
+  `openspec/changes/*/handover.md`. To do here: write it into D-3, T-1 or T-2, and a test.

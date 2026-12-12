@@ -258,4 +258,5 @@ the result is in `<store>` → allowed. `openspec archive x` → `acceptance.md`
 
 ## Open Questions
 
-None blocks the PLAN. Spikes 1.1 to 1.3 test hook facts and name each fallback.
+None blocks the PLAN. Spikes 1.1 to 1.3 name each fallback. Before the merge gate lands:
+Q-13, Q-14 (`inputs/qa.md`).

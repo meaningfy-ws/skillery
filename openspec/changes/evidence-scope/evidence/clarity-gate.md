@@ -4,6 +4,10 @@ run 2, 2026-12-12, 9.1/10, pass (inline, gaps only, scored by the author of the 
 INV-1 and INV-2 confirmed, and the scenarios in `specs/` signed off, by the owner, 2026-12-12. One
 number changed after that sign-off: the one-line fix's report limit, 12 to 16 lines (G1).
 
+run 3, 2026-12-12, 9.1/10, pass (inline, the change only: D-8, one requirement, one scenario; scored by
+its author). Each D-8 row names its file and text, task 2.2 carries it, D-7 lists it as not measured,
+and no case or run count moves. The owner has not signed off the new requirement and scenario.
+
 ## Found by the attack, before run 1
 
 | Finding | Closed by |

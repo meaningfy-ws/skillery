@@ -233,3 +233,4 @@ condition is read from GitHub at merge time, and the selection data is rdf-persi
   `openspec/changes/*/handover.md`. That PLAN must take it in before its gate lands.
 - **O-2** (owner, before task 3.8): the cost and approval of the baseline, scenario 8.
 - **O-3** (answered yes, 2026-12-12): P-0009 is restated as `merge-on: local-gates`, by a rule PR.
+- **O-4** (owner, before task 3.4; blocks nothing): a stopping rule for a builder's task (`inputs/qa.md`, Q26).

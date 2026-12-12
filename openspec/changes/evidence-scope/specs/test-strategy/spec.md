@@ -14,6 +14,10 @@ skills SHALL cite it or state only their own step (DEC-2).
 - **WHEN** our tool and a trusted tool disagree on an input, and the specification supports ours
 - **THEN** the agent settles it by the specification, against the reference, and keeps the case as a test
 
+#### Scenario: A clean exit with nothing in it
+- **WHEN** a check exits 0 and its output is empty or lacks expected rows
+- **THEN** the agent counts it as not run, not as a pass
+
 #### Scenario: A one-line fix
 - **WHEN** a subagent reports a typo fix
 - **THEN** its report has at most 16 lines and asks for no further run, split or review

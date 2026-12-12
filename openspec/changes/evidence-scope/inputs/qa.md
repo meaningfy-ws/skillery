@@ -31,6 +31,17 @@ The owner had these put to them and answered on 2026-12-12: "yes, go ahead and d
   fails every stage with two tasks, because a builder's gate runs on its own task's commit. It now
   asks whether a file the item covers changed after that commit.
 
+## Round 3, 2026-12-12: the paper read completely
+
+Asked whether all lessons were saved, the shaper said no and named what was missing. **Answer
+(owner):** "yes, do that and read the skimmed part properly too, and then update the existent epics".
+
+- Added: the second reading in `seed.md`; design D-8 (five lines, and one for `formal-reasoning`); one
+  requirement in `specs/epic-delivery`, one scenario in `specs/test-strategy`. No case changed, so
+  D-8's lines are "not measured" (D-7).
+- The owner has not yet read the new requirement and scenario.
+- Passed to siblings: `delivery-economy` Q26, `agent-runtime` *Open*, `workflow-engine` Q-13.
+
 ## Open
 
 - **Q-2. The spend for the five cases (DEC-4).** The PLAN sets 32 runs (design D-6). The unit cost

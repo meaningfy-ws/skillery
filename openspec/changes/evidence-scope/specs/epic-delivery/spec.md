@@ -8,6 +8,15 @@ follows, by path or URL, or "none". The builder SHALL report each deviation from
 - **WHEN** the lead briefs a task that ports a published algorithm
 - **THEN** the brief's `Source:` line names the publication or the implementation to follow
 
+### Requirement: A ban in a brief names its purpose
+A ban in a builder brief SHALL state its purpose and how the result is checked, so that work which
+keeps the words and defeats the purpose fails the check.
+
+#### Scenario: A ban on special-casing test inputs
+- **WHEN** the lead forbids code that depends on the names of the test inputs
+- **THEN** the brief says that no rule may serve one known input, by name or by any other property, and
+  how that is checked
+
 ### Requirement: The checker fails evidence that does not cover its item
 The stage checker SHALL answer "no" on an item when the mechanism asked for was replaced and no decision
 allows it, when the gate evidence names no commit or a file the item covers changed after that commit,

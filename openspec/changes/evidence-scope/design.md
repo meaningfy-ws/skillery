@@ -84,9 +84,20 @@ Read on 2026-12-12, `develop` at 52f2bbf:
   three "no" cases of `stage-check`, read item by item, so one bad item removes only its own line; C-3,
   the sentence on tuned scores; C-4, the mistake row on references.
 
-  Lines no case tests (`Source:`, the tester's comparison, `epic-planning`, `formal-reasoning`,
+  Lines no case tests (D-8, `Source:`, the tester's comparison, `epic-planning`, `formal-reasoning`,
   `linkml-engineering`, the report-questioning line, the rest of `test-strategy`'s section) are recorded as "not measured" and stay, one or
   two lines each.
+- <a id="d-8"></a>**D-8. Five lines from the second reading** ([seed](inputs/seed.md)), written in task 2.2:
+
+  | File | Line |
+  |---|---|
+  | `check-scope.md`, first table | "Did it answer, or only exit cleanly? Count the expected rows; an empty result is not a pass" |
+  | same | "What happens where it cannot decide? It says so; test the condition under which it answers" |
+  | `check-scope.md`, reference list | "Run a fast path, cache or special case against the general path, on one build" |
+  | same | "Check a port by the original's behaviour, not by its comments" |
+  | `builder-brief.md`, *Out of scope* | "a ban states its purpose and how the result is checked" |
+
+  `formal-reasoning`'s row adds: "test first the obligations listed as open".
 
 ## Algorithm / approach
 

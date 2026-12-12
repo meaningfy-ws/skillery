@@ -19,7 +19,7 @@ after its dated row in `inputs/approvals.md`.
 - [ ] 2.1 Run *before*, 15 runs, after approval of the 30 ([D-5](design.md#d-5), [D-6](design.md#d-6)).
       **Accept:** five rows in `evidence/cases.md` with passes out of 3 and cost.
 - [ ] 2.2 Test first: extend `tests/test_check_scope.py` with INV-1 and the two corrected lines (red),
-      then apply the corrections of [D-3](design.md#d-3). Add one scenario each to
+      then apply the corrections of [D-3](design.md#d-3) and the lines of [D-8](design.md#d-8). Add one scenario each to
       `tests/features/agents/checker.feature` (evidence older than its file) and
       `implementer.feature` (a replaced method is reported). **Accept:** the test file is green;
       `make lint`, `make bundles` and `make skill-inventory` leave no difference.
