@@ -474,6 +474,25 @@ Task 2.2 implements exactly the tests of 2.1, so one builder writes them red and
 green in one context; a second builder would only re-read the same three files. Review set: MEDIUM,
 two grouped runs (L1+L2, L3+L4+L5), no recorded risk.
 
+Review of 2a (PR #460): no Critical, so no fix pass. Under the floor, one line each:
+
+- L2-W1 OES-TC-8 does not prove a misplaced name counts as in a row (the right reference also
+  holds it): task 2.8.
+- L2-W2 a backticked name holding a colon (`plugin:skill`) is dropped silently: task 2.8.
+- L2-S1 `;` inside column-3 prose splits an item; a backticked name after it is reported (fails
+  closed).
+- L2-S2 OES-TC-16's comment claims the "absent" case, which OES-TC-15 covers.
+- L1-S1 / L5-S4 `dependencies.yaml` loaded three ways; a scalar top level raises in the new check.
+- L4-W1 the install table is a branch in `render_dependencies`, its `fields` tuple names an unused
+  `skill`.
+- L4-W2 a `bundle` entry without a `skills:` list raises `KeyError`, not the named `ValueError`
+  (`dependencies_register` already rejects it, D-8).
+- L5-W3 lint and the render parse `--skill` with different regexes; the register's commands all
+  put `--agent` right after the skills, so they agree on real data.
+- L5-W4 `skill-orchestration` written once in each module.
+- L4-S1 unnamed row tuple; L4-S2 one long function; L4-S3 a redundant `s=s`; L5-S5 a nested
+  `skill-orchestration` is not found; L5-S6 cell split and per-name `is_file()` not shared.
+
 ## Algorithm / approach
 
 1. **Stage 2a** (test first): the `OES-` tests of D-11 and the render test, red; then the check,

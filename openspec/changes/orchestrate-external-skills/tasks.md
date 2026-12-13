@@ -141,6 +141,12 @@ other checks; they are not part of the demo).
   `orchestration_coverage` silent now that the skill exists; open the pull request, merge on green
   CI; tell the leads of the active changes that a new skill needs a row ([D-11](design.md#d-11)).
 
+- [ ] 2.8 Before 2b's pull request, close two gaps from 2a's review ([D-40](design.md#d-40)), test
+  first: OES-TC-8 also overrides `meaningfy-sales.md` so the misplaced name is the only one; a
+  backticked column-3 name holding a colon (`superpowers:brainstorming`) is read whole and checked,
+  not dropped. Why: the first lets a coverage regression pass, the second lets an unregistered
+  plugin-style name through silently once 2b writes rows.
+
 Acceptance demo 2b ([D-37](design.md#d-37)): ask the skill "which skill for preparing a
 negotiation?" in a session with the bundles installed; it names `sales-conversations`,
 `negotiation`, the no-discount override and, if `negotiation` is missing, its install command.
@@ -199,7 +205,7 @@ trigger before-and-after table from the three proof records.
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 1.9
 - [x] 1.10 · [x] 1.11 · [x] 1.12 · [x] 1.13 · [x] 1.14
 - 2a: [x] 2.1 · [x] 2.2
-- 2b: [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7
+- 2b: [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8
 - [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5
 
