@@ -24,7 +24,7 @@ Four stages. Each task that adds logic is test-first (`make mods`). Scenarios ar
 - [ ] 2.5 `gate.mjs` runner: accepts only `<workflow>/<gate>`, key before and after, kill limit, write by rename, exit passed through (`design.md#d-3`).
 - [ ] 2.6 `matchesCommand` in `gatesAfterCommand`, `onCommand` and `advanceOn`; tests: `echo make validate`, `grep "terraform apply" notes.md`, `gh pr create --base "develop"` (`design.md#d-3`).
 - [ ] 2.7 Strict by default, `"mode": "loose"`, malformed file stays strict; a denial returns a reason for the model and a message for the person (`design.md#d-6`).
-- [ ] 2.8 `lib/guard.ts`: normaliser, recognition and tree per row of T-1, decision by `guards`; the commit rule counts subagent skill loads; the spawn rule denies, no rewrite; property test INV-1; one test per recognised and per bypass form (`bash -c`, `env`, `git --no-pager`, `gh api`) (`design.md#d-5`, `#d-1`).
+- [ ] 2.8 `lib/guard.ts`: normaliser, recognition and tree per row of T-1, decision by `guards`; the commit rule counts subagent skill loads; the spawn rule denies, no rewrite; property test INV-1; one test per recognised and per bypass form (`bash -c`, `env`, `git --no-pager`, `gh api`, and each form of DD-10) (`design.md#d-5`, `#d-1`, DD-10).
 - [ ] 2.9 Boundary test: the new core files import no skillery-specific module (`design.md#d-1`).
 
 ## 3. Hook adapter and hardening (stage 3)

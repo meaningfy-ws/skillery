@@ -301,3 +301,7 @@ override the text above where they differ.
 - **DD-9 The stage's size.** It adds evidence, fixtures and plan text, and no product code. So the
   lead ran the spikes itself, one agent read the engines, and one independent check replaces
   LARGE's grouped review runs.
+- **DD-10 The normaliser covers more shell forms (D-5).** Also dropped or split: `nice`, `sudo`,
+  `zsh -c`, a single `&`, subshell and brace groups, `$( )` and backticks, and the keywords `do`,
+  `then`, `else`, `if`, `while`, `until` and `!`. Without them a guarded action inside one is missed.
+  Found by the `agent-runtime` plan, which reuses the normaliser (task 2.8).
