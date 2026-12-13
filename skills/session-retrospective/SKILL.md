@@ -38,6 +38,9 @@ python3 <this skill's folder>/scripts/epic_report.py ~/retro/2026-11-15
    by role. `epics.tsv` is per epic; `phases.tsv` is per phase and stage. Then open `rounds.tsv`, one row per review round
    (`repo, epic, session, stage, role, lens, round, findings, accepted, verdict`), to see which
    stage took three rounds and whether the findings were accepted.
+   `agent_audit.py listing [--bundles bundles.yaml]` reads the newest main session and prints how
+   many skills the platform listed with a description and how many by name only, with the
+   listing's character total; counts and skill names, never text.
 4. Warnings on stderr (`unknown records`, `no usage`, `no cost-state`) mean the transcript format
    moved: the numbers are lower bounds until the script is updated.
 
