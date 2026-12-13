@@ -1,6 +1,6 @@
 ---
 name: infrastructure-operations
-description: "Use this skill when you change a server or the infrastructure under the stacks: add a VM, resize, rebuild, sleep or wake one, retire a service, read a terraform plan, write an ansible role or playbook, set the checks of an infrastructure repo, or record and document an operation; it gives the safe-change protocol with its consent card, the provisioning and configuration rules, the lifecycle procedures, the records an operation leaves and the standard templates to start from."
+description: "Use when you change a server or the infrastructure under the stacks: add a VM, resize, rebuild, sleep or wake one, retire a service, read a terraform plan, write an ansible role, or record an operation; gives the safe-change protocol with its consent card and the standard templates."
 license: Apache 2.0
 metadata:
   purpose: devops

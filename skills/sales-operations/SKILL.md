@@ -1,6 +1,6 @@
 ---
 name: sales-operations
-description: "Use this skill to run Meaningfy's sales day on its Odoo pipeline: open day, close day, the weekly pipeline review, a working session, or an intake session that brings people from an event or list into Odoo one record at a time (\"open the sales day\", \"close the sales day\", \"weekly pipeline review\", \"apply my answers\", \"bring the people we met into Odoo\"); it runs the goal loop with independent reviewers and writes one run note that opens with the owner's decisions. Not for one deal's homework (sales-qualification)."
+description: "Use to run Meaningfy's sales day on its Odoo pipeline: open day, close day, weekly pipeline review, working session or intake session (\"open the sales day\", \"weekly pipeline review\", \"bring the people we met into Odoo\"); writes one run note. Not for one deal's homework (sales-qualification)."
 license: Apache 2.0
 metadata:
   purpose: crm

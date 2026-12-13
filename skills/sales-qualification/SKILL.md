@@ -1,6 +1,6 @@
 ---
 name: sales-qualification
-description: "Use this skill when a Meaningfy deal or lead needs its homework, its dossier or its qualification (\"research this lead before I contact them\", \"score this deal on the five Ps\", \"who decides in this deal\", \"what should I ask this prospect\"); it keeps the deal dossier in Odoo, scores the five Ps from MEDDPICC with graded evidence, holds the prospect question bank and the research checklist. Not for writing the proposal (proposal-writing) or coaching the consultant's own thinking (semantic-consulting-coach)."
+description: "Use when a Meaningfy deal or lead needs homework, a dossier or qualification (\"research this lead\", \"score this deal on the five Ps\", \"who decides in this deal\"); keeps the Odoo dossier, MEDDPICC and the prospect question bank. Not for the proposal (proposal-writing)."
 license: Apache 2.0
 metadata:
   purpose: crm

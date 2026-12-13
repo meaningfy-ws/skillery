@@ -1,6 +1,6 @@
 ---
 name: sales-pipeline-custody
-description: "Use this skill when a deal or lead in Meaningfy's Odoo CRM must be placed in a pipeline, moved, converted, starred, given a next action, checked for rot or groomed, or before any write a sales agent makes to Odoo, mail, calendar or run notes (\"which pipeline does this deal belong to\", \"is this deal rotting\", \"may the sales agent do this\"); it holds the five pipelines, their stages and exit criteria, the attention filters and the three-tier write policy. Not for scoring a deal (sales-qualification) or for generic pipeline reviews outside Odoo."
+description: "Use when an Odoo deal or lead is placed, moved, starred or checked for rot, or before a sales agent writes to Odoo: the five pipelines, write policy. Not for scoring a deal (sales-qualification)."
 license: Apache 2.0
 metadata:
   purpose: crm
