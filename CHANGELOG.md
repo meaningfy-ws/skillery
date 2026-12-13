@@ -20,7 +20,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   session on: Sonnet for TINY to MEDIUM, Opus for LARGE planning. A Sonnet lead hands a hard call
   to one Opus subagent. The hand-over note's Prompt names the model for the next session. The
   navigator now offers a compaction at 100k tokens instead of 150k, still only at a safe point. To
-  run a lead on Opus anyway, start a main session with `/model opus`.
+  run a lead on Opus anyway, start a new main session on Opus (`claude --model opus`).
 
 - **BREAKING: the team lead no longer asks before a commit, push, pull request or merge.** In
   `epic-delivery` the lead now holds that grant by default for the EPIC it delivers. Your

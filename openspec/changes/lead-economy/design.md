@@ -99,6 +99,11 @@ T-1 is `tests/test_lead_economy_text.py`: `test_threshold_number_lives_in_data`,
   bytes). Fix: tighten the bullet and drop *How to automate it*, which restates the *Enforced by*
   lines of §1 and §2. Same rule, fewer words.
 - Under the floor: F-2, T-1 matched "100K clients" (now case-sensitive, `lead-fixed`).
+- Review pass (L2+L3, 7 findings, 0 Critical). Applied as the lead's docs upkeep: W1, the stale
+  "(Opus; type `lead`)" in `docs/practice/ai-coding/build-lifecycle.md`; S7, the CHANGELOG
+  wording "a new main session on Opus". Under the floor: W2 (the `sonnet leads` scan cannot see a
+  restated table), W3 (a missing lead agent is skipped, not failed), W4 (the bullet's triggers are
+  not asserted), S5, S6, S8 (the truth specs read 150000 until the 2.1 sync).
 
 ## Tests moved
 
