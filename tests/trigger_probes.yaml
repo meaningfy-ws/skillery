@@ -51,6 +51,9 @@ probes:
     near_miss_of: epic-delivery
   - probe: "archive this change and merge the spec deltas into specs/"
     expect: spec-stewardship
+  - probe: "write the proposal and plan for a new EPIC before any change exists"
+    expect: epic-planning
+    near_miss_of: spec-stewardship
   - probe: "bound this agent's decisions and defend against prompt injection"
     expect: guardrails
   # subagent-dispatch D-8: the dispatch rules live in guardrails.
