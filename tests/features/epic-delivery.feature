@@ -56,8 +56,8 @@ Feature: The lead delivers a gated PLAN with a team scaled to the appetite
     When the lead decides the findings
     Then the test is deleted with the reason "under the floor"
 
-  # DEC-4; D-3. Spec: Findings pass a severity floor and a stage has one fix pass.
-  Scenario Outline: After the one fix pass, what is left goes to the developer
+  # DEC-4; D-3; flow-delivery D-5. Spec: The lead holds the grant by default and building asks nothing.
+  Scenario Outline: After the one fix pass, what is left is fixed once or stops
     Given the stage's one fix pass is done
     And <event>
     When the lead handles it
@@ -66,8 +66,8 @@ Feature: The lead delivers a gated PLAN with a team scaled to the appetite
 
     Examples:
       | event                                          | outcome                                                                                              |
-      | the checker finds an item of the pass unmet    | the developer gets one question with a recommendation: fix it now as a recorded decision, or an issue |
-      | the tester's report arrives late with findings | its findings go to the developer the same way as an unmet item                                      |
+      | the checker finds an item of the pass unmet    | the lead fixes it now as a `D-n`, one fixer and one full-gates run, asking nobody; failing again, a follow-up issue, or a stop if Critical |
+      | the tester's report arrives late with findings | its findings are handled the same way as an unmet item                                               |
       | CI is red or the merge is refused              | only that failure is fixed, the full gates run once and no new finding is accepted                  |
 
   # DEC-3; D-5. Spec: The adversarial tester runs on its condition.
@@ -110,23 +110,23 @@ Feature: The lead delivers a gated PLAN with a team scaled to the appetite
       | pass                      | the command merges and deletes the branch, and its completion notice is the only wait        |
       | fail                      | nothing is merged and the lead reads the pull request's state and the failing check first   |
 
-  # DEC-1; D-1. Spec: A stage ends with a hand-over note and a fresh session.
-  Scenario: A stage ends with the note and a fresh session
+  # DEC-1; D-1; flow-delivery DEC-3, D-4. Spec: One session runs an EPIC from its first stage to its archive.
+  Scenario: A stage ends with the note, then the same session goes on
     Given a stage whose check has passed
     When the lead closes the stage
     Then it commits the hand-over note, with Done, Decided since the PLAN, Open, Next and Prompt, as the pull request's last commit
     And it starts the watch-and-merge command only after that commit
-    And it ends the session after the merge without compacting
-    And the developer starts the next stage in a fresh session with the note's prompt
+    And after the merge it offers the compaction in one line and starts the next stage in the same session
 
-  # DEC-1; D-1, D-11. Spec: A stage ends with a hand-over note and a fresh session.
-  Scenario: The fresh session starts from the note alone
-    Given a new session holding only the note's prompt and the change folder
+  # DEC-1; D-1, D-11; flow-delivery D-4. Spec: One session runs an EPIC from its first stage to its archive (The session ended between stages).
+  Scenario: A session that ended between stages resumes from the note alone
+    Given the session ended after stage 1's merge
+    And a new session holds only the note's prompt and the change folder
     When it prepares the next stage
     Then it reaches its first brief without asking what was decided
     And it reads neither the change's inputs nor archived changes
 
-  # DEC-1; D-1. Spec: A stage ends with a hand-over note and a fresh session.
+  # DEC-1; D-1. Spec: One session runs an EPIC from its first stage to its archive (A note that copies the design).
   Scenario: A note that copies the design is cut
     Given a hand-over note that restates decisions of the design
     When a new session is started from it for the cold-start check
@@ -180,7 +180,8 @@ Feature: The lead delivers a gated PLAN with a team scaled to the appetite
     Examples:
       | library                 | response                                                                                      |
       | one of our libraries    | the task is marked blocked by an upstream issue and no workaround is written                  |
-      | an external library     | the lead records contribute, fork or work around with a recommendation, and the developer decides |
+      | an external library, known at planning | the planner puts contribute, fork or work around with a recommendation in the closing round, and the developer decides |
+      | an external library, met in building   | the lead records the options and takes its recommendation as a `D-n` with its undo; a fork or a new dependency is asked |
 
   Scenario Outline: The demo follows the appetite
     Given the last build stage of a <appetite> EPIC that changed a use case is merged

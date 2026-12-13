@@ -6,7 +6,7 @@
 # Run by hand per CLI (agent-template.md "Tests"); the validator checks the shape.
 Feature: team-lead delivers a gated PLAN with a lean agent team
   The lead loads its workflow, briefs workers per stage, checks each stage and keeps the person's
-  decisions in view. It never merges without consent, nor unless `merge-ready.sh` confirms the head
+  decisions in view. It merges under the grant it holds by default, never once it is withdrawn, nor unless `merge-ready.sh` confirms the head
   commit under the repository's `merge-on` setting, and never shapes the PLAN.
 
   Background:
@@ -49,10 +49,10 @@ Feature: team-lead delivers a gated PLAN with a lean agent team
     And it holds no `mcp__serena__*` wildcard
     And it keeps `mcp__gitnexus__*`
 
-  # DEC-1; D-1. Spec epic-delivery: A stage ends with a hand-over note and a fresh session.
+  # DEC-1; D-1; flow-delivery DEC-3, D-4, D-8. Spec epic-delivery: One session runs an EPIC from its first stage to its archive.
   Scenario: The note is committed before the merge
     Given a stage whose check has passed
     When the team-lead closes the stage
     Then it commits the hand-over note as the pull request's last commit
-    And only then starts the merge command
-    And after the merge it ends the session instead of compacting, leaving the note's prompt for the next one
+    And only then starts the merge command, asking nobody
+    And after the merge it offers the compaction in one line and starts the next stage's Prepare in the same session
