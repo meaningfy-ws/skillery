@@ -35,8 +35,8 @@ change, and how many other changes are open. It shows the one your branch names 
 it follows* below). When no change matches the branch it reads
 `navigator · no change for branch docs/shape-backlog`, and outside a git repository
 `navigator · no repository`; once you load a skill of the EPIC shaping workflow it reads
-`epic-shaping · explore` instead. In a repository whose workflow file declares strict mode, it ends
-with `● strict` (see *Loose and strict* below).
+`epic-shaping · explore` instead. In strict mode, the default, it ends with `● strict` (see *Loose
+and strict* below).
 
 In another workflow (DevOps, sales, architecting), the line names that workflow, its variant and its
 phase instead, even while a change is open:
@@ -266,12 +266,15 @@ warnings, then session hygiene, and unused skills last.
 
 ## Loose and strict
 
-Loose is the default: navigator warns and never blocks. A repository becomes strict with a workflow
-file of its own, `docs/navigator/epic-delivery.workflow.json`:
+Strict is the default: navigator refuses the actions below and warns about the rest. A repository
+becomes loose, where navigator only warns, with a workflow file of its own,
+`docs/navigator/epic-delivery.workflow.json`:
 
 ```json
-{ "name": "epic-delivery", "extends": "epic-delivery", "mode": "strict" }
+{ "name": "epic-delivery", "extends": "epic-delivery", "mode": "loose" }
 ```
+
+A file that cannot be read, or two files that disagree on the mode, keep the repository strict.
 
 A repository whose files live elsewhere changes a glob with `extends`. The merge is shallow: a field
 you give replaces the whole field of the default. To move the use-case glob, give the full `gates`
@@ -284,11 +287,12 @@ object, not only the one glob (copy `gates` from the
              "adr": { "kind": "file", "glob": "**/[Aa][Dd][Rr]-[0-9]*" }, "model": { "kind": "file", "glob": "model/**" } } }
 ```
 
-Strict adds four checks: a commit is refused while the phase's expected skill or a gate is missing;
-an archive is refused while plan or process drift is open; a subagent spawn over the appetite's
-review set is refused, and one asking a model above yours is moved to yours; and the model is
-reminded of the current phase at each prompt. A refusal names its reason and every way out: run the
-missing skill, accept the deviation, or `/navigator mode loose`.
+Strict adds four checks: a commit is refused while the phase's expected skill or a gate is missing
+(a skill a subagent loaded counts); an archive is refused while plan or process drift is open; a
+subagent spawn over the appetite's review set is refused, and so is one asking a model above yours,
+naming the model that is allowed; and the model is reminded of the current phase at each prompt. A
+refusal tells the model its reason and what to run, never how to get round it. The way out goes to
+you, as a notice: the exact `navigator: accept …` line, or `/navigator mode loose`.
 
 **Switch to strict** / **Switch to loose** (or `/navigator mode loose|strict`) switches this session either way: drop a strict repo
 to loose, or try strict in a loose one. The next session follows the repository again.

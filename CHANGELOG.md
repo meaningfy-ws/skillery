@@ -12,6 +12,15 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Changed
+
+- **BREAKING: the navigator is strict by default.** Every repository with an active workflow now
+  gets a commit, an archive and an over-sized or over-ranked subagent spawn refused; a spawn asking
+  a model above yours is refused, no longer moved to yours. The refusal no longer tells Claude the
+  way out; you get the exact `navigator: accept …` or `navigator: loose` line. To keep the old
+  behaviour, add `docs/navigator/epic-delivery.workflow.json` with
+  `{ "name": "epic-delivery", "extends": "epic-delivery", "mode": "loose" }`.
+
 ### Added
 
 - **Ask which skill serves a goal.** The new `skill-orchestration` skill, in `meaningfy-core`, names

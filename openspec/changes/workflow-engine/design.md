@@ -389,7 +389,8 @@ Taken by the lead in stage 2, 2026-12-13.
   stay the boundary.
 - **DD-30 Under the floor**, not fixed in this stage: F-1 the boundary test is direct-only and
   `transcript.ts` reaches forbidden modules through `state.ts` `reduce` (revisit when 3.2 wires the
-  hook); F-2 `docs/environment/navigator.md` still describes loose and the rewrite (task 4.3);
+  hook); F-2 the guide's full rewrite stays with task 4.3 (the stage-2 PR corrects the mode, the spawn
+  rule and the way out in `navigator.md` and `workflow-engine.md`, with a CHANGELOG line);
   F-3 the role-rule "with and without a workflow" test (proved end to end in 3.2); F-4 a
   multi-result entry raising a background Bash as run; F-5 accept keys parsed back from text;
   F-6 two copies of finding workflow files (`gate.mjs`, `io.ts`); F-7 guarded actions and the

@@ -50,10 +50,10 @@ flowchart LR
 since `apply` began, and the workflow file expects it before a commit. What happens next depends
 on the mode:
 
-- In **loose** mode, the default, the commit goes through and you see a warning.
-- In **strict** mode, which a repository or a person switches on, the commit is refused before it runs.
-  The refusal names the missing skill. Strict mode also reminds Claude of the current phase at each
-  prompt; in loose mode only you see where the work stands.
+- In **strict** mode, the default, the commit is refused before it runs. The refusal names the
+  missing skill. Strict mode also reminds Claude of the current phase at each prompt.
+- In **loose** mode, which a repository or a person switches on, the commit goes through and you see
+  a warning; only you see where the work stands.
 
 **It tracks gates.** A *gate* is a condition attached to a phase. In `apply` the gate is the project's
 full checks, `make check-all` by default. Claude runs them, they pass, and the gate is marked as
@@ -75,9 +75,9 @@ knows which step comes when, and whether there is evidence that it happened.
 
 How far can you trust a passed gate? Less than the word suggests. These limits were checked in the code:
 
-- **Nothing is refused by default.** Without strict mode the engine only warns. Even in strict mode it
-  refuses three things: a commit, an archive, and a subagent over the allowed number of reviewers. It
-  does not refuse a push or a merge.
+- **It refuses only three things.** Strict mode, now the default, refuses a commit, an archive, and a
+  subagent over the allowed number of reviewers or above your model. It does not refuse a push or a
+  merge yet: the guard that reads those is built and tested, and the hook that applies it comes next.
 - **The archive check has a hole.** It recognises only `openspec archive` and a typed `/opsx:archive`.
   The archive skill itself moves the change folder with `mv`, and that passes.
 - **An open gate does not always stop the action.** Most gate warnings appear only when a phase ends.
@@ -85,12 +85,13 @@ How far can you trust a passed gate? Less than the word suggests. These limits w
 - **Some warnings are false.** Any edit makes passed checks stale, including ticking the last task. So
   `accept` can open with a warning about the full checks although no code changed since they passed.
 - **Some gates trust the surface.** A command gate looks at the text of a command and at whether the
-  call reported an error. A failing `make check-all` is recorded as failed, but `echo make check-all`
-  passes. So does `make check-all | tail` in a plain shell, which reports the success of `tail`. The
-  acceptance gate passes when the file is written; nobody reads what it says.
+  call reported an error. A failing `make check-all` is recorded as failed, and `echo make check-all`
+  no longer counts, but `make check-all | tail` in a plain shell passes, because it reports the
+  success of `tail`. The acceptance gate passes when the file is written; nobody reads what it says.
 - **A broken rule allows.** If a strict rule crashes, the action goes ahead.
-- **The way out is in plain sight.** A refusal tells Claude how to accept the warning or switch to
-  loose mode, and nothing stops it editing the file that makes a repository strict.
+- **The way out is close at hand.** A refusal no longer tells Claude how to accept the warning or
+  switch to loose mode; that goes to you. But nothing stops Claude typing those lines itself or
+  editing the file that makes a repository loose.
 - **In Orca it cannot tell who is asking.** Some of us run Claude Code through Orca, a desktop client that
   manages several agent sessions. The engine loads and refuses there; that was
   [tested](../../openspec/changes/workflow-engine/evidence/spikes.md). But a prompt that an agent sends
@@ -104,8 +105,8 @@ review remain the boundary.**
 
 An EPIC is our name for a planned piece of work. The
 [workflow engine EPIC](../../openspec/changes/workflow-engine/proposal.md) targets most of these limits.
-In its plan, the engine runs the checks itself instead of reading command text, strict becomes the
-default, a broken rule refuses the risky actions, and loosening the rules is kept for a person, as far as
+In its plan, the engine runs the checks itself instead of reading command text, strict is the default
+(done), pushes and merges wait for the checks, a broken rule refuses the risky actions, and loosening the rules is kept for a person, as far as
 Orca allows. The continuous display goes, and a short progress report after each phase or gate replaces
 it.
 
