@@ -70,8 +70,7 @@ EPIC-tier loop below.
 4. **BDD features + test data**: executable `.feature` acceptance off the spec deltas. Owner:
    [`bdd-gherkin`](../../../skills/bdd-gherkin/SKILL.md).
 5. **Implement (TDD)**: red-green-refactor inside the cosmic-python layers. Owner:
-   [`cosmic-python`](../../../skills/cosmic-python/SKILL.md) (+ `superpowers:test-driven-development`,
-   external).
+   [`cosmic-python`](../../../skills/cosmic-python/SKILL.md) (+ `test-driven-development`).
 6. **Review**: agent self-review + peer + human. Owner:
    [`meaningfy-code-review`](../../../skills/meaningfy-code-review/SKILL.md).
 7. **Archive**: deltas merged into the durable truth, only with no open plan drift or with each
@@ -230,7 +229,7 @@ tripwire) and the command→skill map in [`docs/development/workflows.md`](../..
 |---|---|
 | **Artifact lifecycle**: `specs/` store, change/delta authoring, `validate --strict`, archive, the `/opsx` verbs | **OpenSpec** (external engine; conventions in [`docs/development/`](../../development/spine.md)) |
 | **Doc-first philosophy + generate-verify-integrate execution loop** | **stream-coding** (external skill) |
-| **Brainstorming, TDD (red-green-refactor), systematic-debugging, verification-before-completion, subagent-driven-development** | **superpowers** (external); note: `writing-plans` is **SUPERSEDED** by the PLAN / `tasks.md` inside a spine repo |
+| **Brainstorming, TDD (red-green-refactor), systematic-debugging, verification-before-completion, subagent-driven-development** | `test-driven-development`, `systematic-debugging` and `verification-before-completion` (wrappers in `meaningfy-core`); brainstorming and `subagent-driven-development` come from **superpowers** (optional); note: `writing-plans` is **SUPERSEDED** by the PLAN / `tasks.md` inside a spine repo |
 | **EPIC + PLAN authoring** | [`epic-planning`](../../../skills/epic-planning/SKILL.md) |
 | **Living-spec lifecycle** (archive, groom, sync) | [`spec-stewardship`](../../../skills/spec-stewardship/SKILL.md) |
 | **Clarity gate** (semantic ≥9/10) | [`clarity-gate`](../../../skills/clarity-gate/SKILL.md) |

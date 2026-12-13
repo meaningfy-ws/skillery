@@ -77,3 +77,5 @@ finding the cause of a failure (`systematic-debugging`); proof before a completi
 
 **Related:** `cosmic-python`, `test-strategy`, `systematic-debugging`,
 `verification-before-completion`, `epic-delivery`.
+
+Answers `VER` in `test-strategy`'s matrix (`references/software.md`).

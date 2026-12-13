@@ -50,7 +50,7 @@ next step, and the warnings.
 
 ```
 apply · 3 Dump and restore 0/2 · Task 3.1 dump and restore → implementer (4m)
-next: /superpowers:test-driven-development                           [Next step]
+next: /test-driven-development                                       [Next step]
 ⚠ 2 warnings · apply: clarity-gate has not run since its inputs changed  [Back on track] [Details] [Hide]
 ```
 

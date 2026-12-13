@@ -211,7 +211,7 @@ including subagent dispatch, the base report and session hygiene.
 **Delegates:** nothing. It does not re-implement the content, structure and review gates; it points
 agentic steps at them, listed under Related.
 
-**External neighbours:** `superpowers:dispatching-parallel-agents` and
+**External neighbours (optional):** `superpowers:dispatching-parallel-agents` and
 `superpowers:subagent-driven-development` are execution harnesses that run subagents; the dispatch
 rules here are the rules they should follow.
 

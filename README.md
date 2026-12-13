@@ -15,7 +15,7 @@ thin pointer that adds only Claude-specific guidance (no symlink between them). 
 **spine** — *the durable, traceable spec backbone*
 (an [OpenSpec](https://github.com/Fission-AI/OpenSpec) instance + a forked `meaningfy` schema under
 [`openspec/`](openspec) and [`docs/development/spine.md`](docs/development/spine.md)) — that threads a requirement all the way to a commit.
-External skills (superpowers, stream-coding, …) are **referenced, not copied**.
+External skills (stream-coding, superpowers for contributors, …) are **referenced, not copied**.
 
 ## Who it's for
 
@@ -145,11 +145,11 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases` (from the release af
 
 | # | Step | `/opsx` verb | Driven by |
 |---|------|-------------|-----------|
-| 1 | Gather seeds + elicit (incl. test-scenario interview) | `explore` | **epic-planner** lead (asks you in the session) ◦ `epic-planning` (+ `superpowers:brainstorming`) |
+| 1 | Gather seeds + elicit (incl. test-scenario interview) | `explore` | **epic-planner** lead (asks you in the session) ◦ `epic-planning` |
 | 2 | Shape the EPIC (= `proposal.md`) | `propose` | **epic-planner** lead ◦ `epic-planning` |
 | 3 | Derive the PLAN (`design.md` + `tasks.md`) **+ author `.feature` scenarios** (design-phase artifact) | — | **epic-planner** lead ◦ `epic-planning` **+ `bdd-gherkin`** |
 | 4 | Gate the PLAN (≥9/10, **incl. scenario coverage**) | — | `clarity-gate` skill |
-| 5 | Deliver stage by stage: **step definitions + code** (TDD, layered), review and check scaled to the appetite, the lead commits | `apply` | `epic-delivery` (the lead) → **implementer** agent ◦ `cosmic-python` + `superpowers:test-driven-development` |
+| 5 | Deliver stage by stage: **step definitions + code** (TDD, layered), review and check scaled to the appetite, the lead commits | `apply` | `epic-delivery` (the lead) → **implementer** agent ◦ `cosmic-python` + `test-driven-development` |
 | 6 | Review lenses, dispatched within each stage of step 5 (not a separate later step) | `verify` | **code-reviewer** agent ◦ `meaningfy-code-review` |
 | 7 | Acceptance demo (per EPIC, when it delivers or changes a use case), then merge deltas into the living specs | `sync` / `archive` | `epic-delivery` + `spec-stewardship` skill |
 

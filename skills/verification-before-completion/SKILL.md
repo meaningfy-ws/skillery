@@ -75,3 +75,5 @@ test first (`test-driven-development`); finding causes (`systematic-debugging`).
 
 **Related:** `test-strategy`, `test-driven-development`, `systematic-debugging`, `guardrails`,
 `epic-delivery`.
+
+Answers `VER` in `test-strategy`'s matrix (`references/cross-cutting.md`).

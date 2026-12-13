@@ -159,8 +159,8 @@ which activity).
 
 **Does NOT own / Delegates:** each technique stays with the skill the matrix names (the cold reader
 and `technical-writing`, the clarity gate and `clarity-gate`, Gherkin and `bdd-gherkin`, the Python
-testing checklist and `cosmic-python`, the test-first loop and `superpowers:test-driven-development`,
-evidence before a claim and `superpowers:verification-before-completion`). When and who run a check
+testing checklist and `cosmic-python`, the test-first loop and `test-driven-development`,
+evidence before a claim and `verification-before-completion`). When and who run a check
 stay with the workflow files and `epic-delivery`; the four-eyes rule and subagent dispatch stay with
 `guardrails`.
 

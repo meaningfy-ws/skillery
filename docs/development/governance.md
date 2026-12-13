@@ -24,7 +24,7 @@ spec **spine** (`docs/development/` + `openspec/`) is projected into project rep
 ## Placement rules
 
 1. **Knowledge → a skill.** If two skills could own a fact, the more specific one owns it; the
-   other points by name. External skills (superpowers, stream-coding, …) are **referenced, not
+   other points by name. External skills (stream-coding, superpowers for contributors, …) are **referenced, not
    vendored**; an adopted copy carries a provenance note and a review, as set out in
    [principle 4 of the development method](README.md#2-principles).
 2. **An agent carries no knowledge.** Keep an agent only when it is a named worker others dispatch,

@@ -12,7 +12,7 @@ license held by its respective owner:
 
 | Component | Role here | Source |
 |-----------|-----------|--------|
-| `superpowers` (test-driven-development, systematic-debugging, verification-before-completion, brainstorming) | Mandatory engineering disciplines referenced by Meaningfy skills | claude-plugins-official |
+| `superpowers` 7.0.2 (MIT; `obra/superpowers`) | Source of the three wrappers `test-driven-development`, `systematic-debugging` and `verification-before-completion`, rewritten in our words and shipped in `meaningfy-core`; the plugin itself is optional, for contributors (`writing-skills`) | claude-plugins-official |
 | `stream-coding` | Documentation-first delivery methodology | external skill |
 | `commit-commands` | Commit / push / PR mechanics | claude-plugins-official |
 | `code-review` | Read-only PR review command | claude-plugins-official |

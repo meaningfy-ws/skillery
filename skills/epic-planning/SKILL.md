@@ -41,11 +41,9 @@ a file (form: `epic-delivery`).
    ADRs, sample data, and for brownfield a codebase analysis) and enumerate what you read. Read `references/seed-intake.md` before you
    start eliciting: it adds the seed sources, the elicitation discipline, the layout of
    `inputs/` and the format of the Q&A record.
-2. **Elicit** (`/opsx:explore` + `superpowers:brainstorming`). Drive a *myriad of clarifying
+2. **Elicit** (`/opsx:explore`). Drive a *myriad of clarifying
    questions*, **one concern per question, asked together in rounds**, to surface and decide every ambiguity, conflict, and
-   assumption **before** writing the EPIC. If `superpowers` is not installed, offer to install it
-   (`dependencies.yaml`); if the person declines, say that you work without it and lose its
-   brainstorming discipline, not this interview. Rounds per EPIC are capped by appetite: `TINY` and
+   assumption **before** writing the EPIC. Rounds per EPIC are capped by appetite: `TINY` and
    `SMALL` two, `MEDIUM` three, `LARGE` and above four; at the cap the gaps still open are recorded
    in the EPIC as assumptions for the developer, and no further round is sent. Confirm what you understood inside the
    next round, never in a turn of its own. Make no silent assumptions. **Include a test-scenario interview**: help the human enumerate

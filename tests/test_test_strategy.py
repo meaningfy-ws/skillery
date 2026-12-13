@@ -81,6 +81,7 @@ VV = re.compile(r"\b(verification|validation) asks")
 POLYFACTORY = re.compile(r"polyfactory")
 TDD = re.compile(r"\bred\W{0,5}green")
 
+TDD_HOME = "test-driven-development/"  # the wrapper owns the loop (CHK-1): its own folder may state it
 CHECKLIST = "cosmic-python/references/testing-checklist.md"
 DEPENDENCY_FILES = {
     "project-setup/assets/templates/root/pyproject.toml.tmpl",
@@ -99,7 +100,7 @@ def one_home_errors(rel: str, lines: list[str]) -> list[str]:
             errors.append(f"{where}: vv-definition outside {SKILL_FILE}")
         if POLYFACTORY.search(line) and not _test_data_allowed(rel, line):
             errors.append(f"{where}: test-data rule (polyfactory) outside its home")
-        if TDD.search(line) and "test-driven-development" not in line:
+        if TDD.search(line) and "test-driven-development" not in line and not rel.startswith(TDD_HOME):
             errors.append(f"{where}: tdd-loop on a line not naming test-driven-development")
     return errors
 
@@ -331,8 +332,8 @@ DECISIONS = "project-setup/references/decisions.md"
 @pytest.mark.parametrize("rel, line", [
     (SKILL_FILE, "Validation asks: did we build the right thing?"),
     ("a/SKILL.md", "invalidation asks nothing of the reader"),  # \b: not the definition
-    ("x/SKILL.md", "unit tests come from RED → GREEN → REFACTOR (`superpowers:test-driven-development`)"),
-    ("x/SKILL.md", "the RED-GREEN loop is owned by superpowers:test-driven-development"),
+    ("x/SKILL.md", "unit tests come from RED → GREEN → REFACTOR (`test-driven-development`)"),
+    ("x/SKILL.md", "the RED-GREEN loop is owned by test-driven-development"),
     ("a/SKILL.md", "a required green check before merge"),  # \b: not the loop
     (PIN_TEMPLATE, '    "polyfactory==3.3.0",'),
     (CONFIG_FILES, CONFIG_FILES_WRAPPED),

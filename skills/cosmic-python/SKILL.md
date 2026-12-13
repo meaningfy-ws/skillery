@@ -40,7 +40,7 @@ Implement from a spec (Stream Coding's build phase):
 1. Survey the target package before writing (`PR-SURVEY-FIRST`): reuse, extend or refactor to fit.
 2. Name the layer of each piece of the spec (the layer contract below).
 3. Write `models/` first, with their tests; then `adapters/` (interface, implementation, fake);
-   then `services/`; then `entrypoints/`. The TDD ritual is `superpowers:test-driven-development`'s.
+   then `services/`; then `entrypoints/`. The TDD ritual is `test-driven-development`'s.
 4. Run `make check-architecture` and the tests with coverage per layer (`BP-COVERAGE-PER-LAYER`).
 
 ## Rules
@@ -127,7 +127,7 @@ offer to install them; if declined, say you work without them, on this skill's r
 **Owns:** the single-source catalogue of code principles, best practices and
 anti-patterns; code structure inside a service: the four layers, the dependency law, component
 organisation, what to test per layer.
-**Delegates:** TDD ritual → `superpowers:test-driven-development`; system design, topology,
+**Delegates:** TDD ritual → `test-driven-development`; system design, topology,
 contracts and ADRs → `architecture`; domain model → `conceptual-modelling`; LinkML authoring and
 `make generate-models` → `linkml-engineering`; tooling, CI and import-linter contracts →
 `project-setup`; Gherkin → `bdd-gherkin`; UI tests → `ui-testing`; commit and PR mechanics →

@@ -202,7 +202,7 @@ hooks:
     bindings: [{ mechanism: ci, phase: phase-gate, trigger: PR }]
   - id: brainstorm-before-build
     intent: Design fed the EPIC (brainstorm before building)
-    provenance: { skill: superpowers:brainstorming }
+    provenance: { skill: epic-planning }
     bindings: [{ mechanism: agent, phase: phase-gate, trigger: SessionStart }]
   - id: active-change-guard
     intent: Branch matches change-id before editing tasks
@@ -230,17 +230,17 @@ hooks:
     bindings: [{ mechanism: agent, phase: quality, trigger: Stop }]
   - id: review-feedback-discipline
     intent: On receiving review — verify, don't blind-implement
-    provenance: { skill: superpowers:receiving-code-review }
+    provenance: { skill: meaningfy-code-review }
     bindings: [{ mechanism: agent, phase: phase-gate, trigger: UserPromptSubmit }]
 
   # ---- meta / agent discipline ----
   - id: skill-first-discipline
     intent: Load the process skill before build/write/review
-    provenance: { skill: superpowers:using-superpowers }
+    provenance: { skill: guardrails }
     bindings: [{ mechanism: agent, phase: phase-gate, trigger: UserPromptSubmit }]
   - id: verify-before-complete
     intent: Verify "done" claims against evidence
-    provenance: { skill: superpowers:verification-before-completion }
+    provenance: { skill: verification-before-completion }
     bindings: [{ mechanism: agent, phase: quality, trigger: Stop }]
   - id: agent-stop-validate
     intent: Run `make validate` (scoped) at session end

@@ -314,7 +314,6 @@ Minimal scaffold complete. Install the spine + skillery so AGENTS.md's routing r
   /plugin marketplace add meaningfy-ws/skillery#releases
   /plugin install meaningfy-core@meaningfy-skillery
   /plugin install meaningfy-building@meaningfy-skillery
-  /plugin install superpowers@claude-plugins-official
   /plugin marketplace add DietrichGebert/ponytail && /plugin install ponytail@ponytail
 For the full repo scaffold (package, tooling, openspec/, docs, CI) re-run without --minimal.
 EOF
@@ -571,7 +570,6 @@ Done. Next steps:
        /plugin marketplace add meaningfy-ws/skillery#releases
        /plugin install meaningfy-core@meaningfy-skillery
        /plugin install meaningfy-building@meaningfy-skillery
-       /plugin install superpowers@claude-plugins-official
        /plugin marketplace add DietrichGebert/ponytail && /plugin install ponytail@ponytail
   6. Work the Definition-of-Done in SKILL.md "Before you hand over", then shape your first EPIC with
      /opsx:propose -> openspec/changes/<id>/proposal.md (EPIC) + design.md/tasks.md (PLAN);

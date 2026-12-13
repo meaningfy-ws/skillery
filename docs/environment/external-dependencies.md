@@ -17,7 +17,7 @@ to add or change a row, edit its entry there and run `make skill-inventory`.
 <!-- GENERATED:dependencies:plugins -->
 | Dependency | Used by | Claude install |
 |---|---|---|
-| **superpowers** (brainstorming, test-driven-development, systematic-debugging, verification-before-completion, requesting/receiving-code-review, dispatching-parallel-agents, subagent-driven-development) | CLAUDE.md/AGENTS.md routing, epic-planning, guardrails, spec-stewardship | plugin marketplace |
+| **superpowers** (optional, for contributors (writing-skills, brainstorming, review and subagent harness skills); switch it off otherwise, since three wrappers in meaningfy-core carry the same skill names) | contributors only (optional): `writing-skills` | plugin marketplace |
 | **ponytail** (laziness/YAGNI discipline) | project-setup routing, CLAUDE.md | plugin marketplace |
 | **stream-coding** (doc-first method) | clarity-gate, cosmic-python (external method) | plugin / repo skill |
 | **commit-commands** (`commit-commands:commit`) | meaningfy-git-workflow | plugin command |

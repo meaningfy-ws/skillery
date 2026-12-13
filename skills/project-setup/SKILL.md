@@ -56,7 +56,7 @@ it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared check
 5. **Verify** with *Before you hand over*.
 6. **Hand off.** Install what `AGENTS.md` routes to (OpenSpec 1.4.1 with `--profile core`, the
    skillery bundles `meaningfy-core` and `meaningfy-building` from `meaningfy-ws/skillery#releases`,
-   `superpowers`, `ponytail`) with the running CLI's commands (`dependencies.yaml`, skillery's
+   `ponytail`) with the running CLI's commands (`dependencies.yaml`, skillery's
    `docs/environment/setup-claude.md`); summarise what is made, stubbed and next. If the person declines
    one, its routes will not resolve: say so. The first EPIC is `/opsx:propose`.
 
@@ -87,7 +87,7 @@ with `make check-all`:
 | D3 | uv, PEP 735 groups, `uv.lock`, `uv_build`; not Poetry or `requirements.txt` |
 | D4 | Ruff replaces black, isort, flake8, pylint; mypy; radon and xenon for trends |
 | D5 | pytest + pytest-bdd, tests split by folder |
-| D6 | TDD (`superpowers:test-driven-development`), BDD (`bdd-gherkin`) features before code |
+| D6 | TDD (`test-driven-development`), BDD (`bdd-gherkin`) features before code |
 | D7 | `cosmic-python` layers enforced by import-linter |
 | D8 ✱ | canonical `AGENTS.md`, thin `CLAUDE.md` pointer, both regular files, never a symlink |
 | D9 | `.claude/` a regenerable index; the spine holds work memory |
@@ -130,7 +130,7 @@ containers; other skills fill them.
 → `meaningfy-release`; EPIC and PLAN → `epic-planning`; the spine lifecycle → `spec-stewardship`;
 delivery → `epic-delivery`; prose → `technical-writing`; git → `meaningfy-git-workflow`; test
 policy → `test-strategy`.
-**Related:** `ci-cd-delivery`, `meaningfy-release`, `linkml-engineering`; external `superpowers`,
-`ponytail`, `stream-coding`.
+**Related:** `ci-cd-delivery`, `meaningfy-release`, `linkml-engineering`; external `ponytail`,
+`stream-coding`.
 
 Answers `VER, ADQ` in `test-strategy`'s matrix (`references/software.md`).

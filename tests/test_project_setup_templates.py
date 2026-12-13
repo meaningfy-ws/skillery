@@ -38,7 +38,7 @@ RESTATED = (
     "Read a range, not the whole file",
     "fresh session at a task boundary",
     "take the base report back",
-    "Debugging → **superpowers:systematic-debugging**",
+    "Debugging → **systematic-debugging**",
     "Commits / branches / PRs → **meaningfy-git-workflow** (mechanics via",
 )
 

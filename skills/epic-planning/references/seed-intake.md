@@ -22,8 +22,7 @@ Enumerate what you read, out loud, so the human can correct the input set before
   the gaps still open in the EPIC as assumptions for the developer; send no further round.
 - Make **no silent assumptions** (Human Sovereignty). If something cannot be decided now, park it as
   an Open Question in the PLAN's `design.md`, not a guess.
-- This composes with `superpowers:brainstorming` and maps to `/opsx:explore` — reference, don't
-  restate, those disciplines.
+- This maps to `/opsx:explore`; reference that command, don't restate it.
 
 ## Archiving the seeds (traceability, never deleted)
 
