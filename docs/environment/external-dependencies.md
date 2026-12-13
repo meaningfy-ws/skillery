@@ -44,6 +44,12 @@ to add or change a row, edit its entry there and run `make skill-inventory`.
 
 **Keeping the forks in step.** The forks are synced with upstream by hand and only on demand. Before a pin moves, every changed file of a registered skill is read in full again, its reading record is updated and any new conflict goes to the owner. Only the top-level skill folders are read and installed; the `plugins/*/skills/` copies in the wondel fork are not.
 
+**The Meaningfy overrides need routing.** `skill-orchestration` states which Meaningfy rule wins over
+each external skill, but the agent reads it only when it routes a goal: through "which skill for …"
+or a Meaningfy skill that points there. A prompt that names an external skill directly ("use
+hundred-million-offers to …") loads that skill alone, and its advice is not checked against our
+rules. Ask which skill to use first. A hook that closes this gap is a planned follow-up.
+
 > **gitnexus** and **context7** are MCP servers, not skill-packs; see the *MCP servers* table below.
 
 ## MCP servers

@@ -216,3 +216,19 @@ or when it names a skill that is not installed and says nothing.
 - `lean-skills` (PR #236, not merged): its registration of the book rule sets and its routing in
   three agents move here (DEC-17); it is revised to say so.
 - `commercial-portfolio` follows this EPIC and shares the sales skills and one spec with it.
+
+## As delivered (2026-12-13)
+
+| Stage | What | PR |
+|---|---|---|
+| 1a, 1b | Both forks registered per bundle; the book sets moved from `lean-skills`; install steps | #266, #302 |
+| 2a | The coverage check `orchestration_coverage`; one install command per external skill | #460 |
+| 2b | The `skill-orchestration` skill, with references by domain and probes | #461 |
+| 3 | Pointer lines in 18 skills and agents; the sales cut of DEC-9; agent scenarios; trigger sets | #471 |
+| 4 | The three proofs of DEC-14; description fixes; the trigger runner; UC-W13 covered | #477, #479 |
+
+What Changes, Capabilities and Impact are delivered as written, except the opencode install steps
+(opencode is retired, P-0008). Of the three measures under *It succeeds when*, the routing holds,
+the overrides hold only when the orchestrator is reached (RISK-16), and three trigger sets stay
+under 90% (RISK-17). `deviations.md` records each with its reason; the owner accepted them at
+demo 4 with two follow-ups, a hook EPIC and sharper descriptions for three skills.
