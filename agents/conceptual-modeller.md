@@ -5,7 +5,7 @@ description: >
   choosing the model source and rendering. Use when modelling a domain or evolving an ontology. Not
   for delegation; not for system architecture (system-architect).
 type: lead
-model: opus
+model: sonnet
 color: green
 tools: [Read, Grep, Glob, Write, Edit, Skill, Agent]
 skills:

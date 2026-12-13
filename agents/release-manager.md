@@ -5,7 +5,7 @@ description: >
   notes, runs the release or hotfix branch and the publish steps. Use when someone opens a session to
   cut, version, publish or document a release. Not for delegation; not for feature work (team-lead).
 type: lead
-model: opus
+model: sonnet
 color: yellow
 tools: [Read, Grep, Glob, Edit, Write, Bash, Skill, Agent]
 skills:

@@ -16,5 +16,6 @@
 <Stage n>, task <n.m>. Read first: <tasks.md §n, design.md D-n, specs/...>.
 
 ## Prompt
-<The prompt that resumes this EPIC in a fresh session if this one ends, e.g.: Act as the team
-lead. Deliver stage <n> of openspec/changes/<change-id> from handover.md.>
+<Start on <sonnet|opus> (guardrails §5). The prompt that resumes this EPIC in a fresh session if
+this one ends, e.g.: Act as the team lead. Deliver stage <n> of openspec/changes/<change-id>
+from handover.md.>
