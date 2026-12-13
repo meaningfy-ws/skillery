@@ -34,8 +34,8 @@ python3 <this skill's folder>/scripts/epic_report.py ~/retro/2026-11-15
    folder, `~/.cache/session-retrospective/<date>`. It refuses any folder inside a git working tree
    (exit 2, nothing written), the default included when the home folder is kept in git; the
    report refuses such a folder too. The folder is made readable by you only.
-2. `epic_report.py` reads that folder and writes `epics.tsv`, `phases.tsv`, `rounds.tsv` and
-   `signals.txt`.
+2. `epic_report.py` reads that folder and writes `epics.tsv`, `phases.tsv`, `rounds.tsv`,
+   `review-cost.tsv` and `signals.txt`.
 3. Read `signals.txt` first: the totals, cost by phase, the guessed share of cost and review rounds
    by role. `epics.tsv` is per epic; `phases.tsv` is per phase and stage. Then open `rounds.tsv`, one row per review round
    (`repo, epic, session, stage, role, lens, round, findings, accepted, verdict`), to see which
@@ -83,6 +83,30 @@ python3 <this skill's folder>/scripts/epic_report.py ~/retro/2026-11-15
 | Ignore a format warning | Fix or flag the script before trusting the totals |
 | Compare Langfuse spans with the report | Count distinct `tool_id`, or use the report |
 | Paste a digest or a prompt into an issue or PR | Paste counts only |
+
+## Review cost
+
+The lead runs this before each archive:
+
+```bash
+python3 <this skill's folder>/scripts/epic_report.py <digest> \
+  --evidence <change>/evidence/review-cost.md <change>/evidence/acceptance.md
+```
+
+- **What it adds.** `review-cost.tsv` has, per epic, stage, role, lens and risk flag, the runs,
+  units, cost, findings, accepted and critical. `signals.txt` gains a `REVIEW COST` block: recall
+  per lens, then a `RECALL MISS` line for a late Critical in `correctness` or `design` in a stage
+  that had a run naming that lens, and a `SKIP MISS` line for one in a stage that had no run.
+- **Old ids.** Lines that name L1 to L5 are reported under the new lens ids.
+- **Evidence lines.** A `result:` line in an evidence file counts only when no transcript round has
+  the same epic, stage, role, lens and source.
+- **The record.** The lead copies the epic's rows into `evidence/review-cost.md`: counts, never
+  text. An `after-merge` find counts only until the archive.
+- **What a miss asks of the lead:** a `RECALL MISS`
+  becomes a `D-n` under `## Delivery decisions` that gives the EPIC's remaining stages two runs,
+  `correctness` and `design`; a `SKIP MISS` becomes a `D-n` "no small-stage skip for the remaining
+  stages". The lead reads the lines at each stage's note and before the archive. The shared default
+  does not change.
 
 ## Triggers
 

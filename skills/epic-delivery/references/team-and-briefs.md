@@ -63,12 +63,18 @@ the command that renews the login, and spawns nothing until the person answers.
 
    ```text
    result: stage=<s> role=tester tests=<n> failed-first=<n> findings=<n> accepted=<n|->
-   result: stage=<s> role=reviewer lens=<L1+L2> findings=<n> accepted=<n|->
+   result: stage=<s> role=reviewer lens=<L1+L2> findings=<n> accepted=<n|-> [critical=<n>]
    result: stage=<s> role=checker verdict=<pass|fail> findings=<n> accepted=<n|->
+   result: stage=<s> role=late source=<checker|tester|ci|after-merge> lens=<L1+L2> findings=<n> accepted=<n>
    ```
 
    The lead writes each line again with `accepted=<n>` under `Results` in the PR body. A report
-   without it is incomplete: the lead returns it and re-runs nothing.
+   without it is incomplete: the lead returns it and re-runs nothing. `critical=<n>` is the
+   accepted Criticals; when it is absent, `accepted` is read as Criticals, and the lead writes it
+   when the developer chose to fix every finding. Only the lead writes `role=late`, for a Critical
+   accepted from anything but a reviewer run of its stage, its lens named from the region the
+   finding belongs to. The lines may also stand, outside code fences, in a change's
+   `evidence/review-cost.md` or `evidence/acceptance.md`.
 
    **The mark** (its one definition) says which change, phase and stage the session is in:
 
