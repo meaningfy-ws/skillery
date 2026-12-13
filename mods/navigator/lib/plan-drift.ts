@@ -83,13 +83,15 @@ export function parseDiffAdded(diff: string): { added: AddedLine[]; truncated: b
 }
 
 /** D-2: the added lines of `git diff --numstat`, uncapped, over the paths outside every `exclude` folder (a prefix such as
- *  `tests/`); a binary file's `-` counts 0, a rename is judged by its new path. Absent or empty `exclude`: every line counts. */
-export function smallAddedOf(numstat: string, exclude: readonly string[] = []): number {
+ *  `tests/`); a binary file's `-` counts 0, a rename is judged by its new path. Absent or empty `exclude`: every line counts.
+ *  Fails safe: a non-blank row that is not `added<TAB>deleted<TAB>path` gives `null` (unreadable, never a count of 0). */
+export function smallAddedOf(numstat: string, exclude: readonly string[] = []): number | null {
   let total = 0
   for (const row of numstat.split('\n')) {
+    if (!row.trim()) continue
     const [added, , ...rest] = row.split('\t')
     const raw = rest.join('\t')
-    if (added === undefined || !raw) continue
+    if (added === undefined || !raw || !/^(\d+|-)$/.test(added)) return null
     const path = raw.replace(/\{[^{}]* => ([^{}]*)\}/, '$1').replace(/\/\//g, '/').replace(/^.* => /, '')
     if (exclude.some(e => path.startsWith(e))) continue
     total += /^\d+$/.test(added) ? Number(added) : 0

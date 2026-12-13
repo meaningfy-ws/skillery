@@ -238,6 +238,33 @@ test('D-2: small_stage takes 0 reviewers, empty lenses and an optional exclude o
   assert.match(small({ reviewers: 0, lenses: [['design']] }) ?? '', /small_stage/)
 })
 
+// Adversarial (stage 2, security lens): an exclude entry is a repository-controlled string.
+const smallExclude = (exclude: unknown) =>
+  reviewErr({ small_stage: { max_added_lines: 150, reviewers: 0, lenses: [], exclude } }, 'LARGE')
+
+test('ATTACK exclude: entries with a separator inside (a path, option with a path, traversal, a command) are rejected naming the key', () => {
+  for (const x of ['--output=/tmp/x/', '-o/tmp/x/', 'a/../b/', 'tests/../lib/', '../../etc/', '$(rm -rf ~)/x/', 'a;b/c/', '`x`/y/', 'a|b/c/', 'tests/\n', '/tmp/x/']) {
+    assert.match(smallExclude([x]) ?? '', /small_stage\.exclude/, JSON.stringify(x))
+  }
+})
+
+test('ATTACK exclude: a leading-dash entry is rejected (option lookalike, defence in depth)', { todo: 'F6 under the floor, review-restructure DD-12' }, () => {
+  for (const x of ['-x/', '--output=x/', '-/']) assert.match(smallExclude([x]) ?? '', /small_stage\.exclude/, JSON.stringify(x))
+})
+
+test('ATTACK exclude: dot folders and control characters are not top-level folders', { todo: 'F7 under the floor, review-restructure DD-12' }, () => {
+  for (const x of ['./', '../', '.\n/', 'a\nb/', 'a\tb/', 'a\rb/', ' /', 'a\u0000b/']) {
+    assert.match(smallExclude([x]) ?? '', /small_stage\.exclude/, JSON.stringify(x))
+  }
+})
+
+test('ATTACK exclude: a bad entry among good ones rejects the whole list, and a non-array never passes', () => {
+  assert.match(smallExclude(['tests/', 'docs/', '-x/y/']) ?? '', /small_stage\.exclude/)
+  for (const x of ['tests/', { 0: 'tests/', length: 1 }, new Set(['tests/']).size, [['tests/']], [['tests/'], 'docs/']]) {
+    assert.match(smallExclude(x) ?? '', /small_stage\.exclude/, JSON.stringify(x))
+  }
+})
+
 test('D-3: the T-4 sets are valid, from TINY to HUGE', () => {
   const base = { reviewers: 1, lenses: ['correctness', 'design'] }
   const epicEnd = [['correctness'], ['design']]

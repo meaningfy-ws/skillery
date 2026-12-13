@@ -85,7 +85,7 @@ export type Signal =
   | { kind: 'Compacted'; id: string; trigger: string }
   | { kind: 'SetMode'; id: string; mode: 'loose' | 'strict' }
   | { kind: 'Accepted'; id: string; keys: string[] }
-  | { kind: 'PlanRead'; id: string; warnings: Warning[]; truncated: boolean; added: number; smallAdded: number }
+  | { kind: 'PlanRead'; id: string; warnings: Warning[]; truncated: boolean; added: number; smallAdded: number | null }
   | { kind: 'RootFollowed'; id: string; root: Root }
   | { kind: 'AgentRooted'; id: string; agentId: string; root: string }
   | { kind: 'SkillCallStarted'; id: string; toolUseId: string; name: string; agentId: string | null; at: number }

@@ -234,9 +234,10 @@ export async function readPlanSignal($: EngineInterface, id: string): Promise<Si
   if (s.change.archived) return { kind: 'PlanRead', id, warnings: [], truncated: false, added: 0, smallAdded: 0 }
   const root = s.root.path
   let base = 'HEAD'
+  let baseFound = false
   for (const ref of ['origin/develop', 'origin/main', 'develop', 'main']) {
-    const mb = await git($, root, ['merge-base', 'HEAD', ref])
-    if (mb) { base = mb.trim(); break }
+    const mb = (await git($, root, ['merge-base', 'HEAD', ref]))?.trim()
+    if (mb) { base = mb; baseFound = true; break }
   }
   const names = (await git($, root, ['diff', '--name-only', `${base}...HEAD`])) ?? ''
   const status = (await git($, root, ['status', '--porcelain'])) ?? ''
@@ -248,7 +249,9 @@ export async function readPlanSignal($: EngineInterface, id: string): Promise<Si
   const warnings = planDrift({ changed, added, tasks: await text('tasks.md'), design: await text('design.md'),
     proposal: await text('proposal.md'), ignore, changeId: s.change.id })
   // D-2: the small-stage count, uncapped, on the same merge base, outside the folders the review set excludes.
-  const smallAdded = smallAddedOf((await git($, root, ['diff', '--numstat', `${base}...HEAD`])) ?? '', reviewOf(s)?.small_stage?.exclude)
+  // Fail safe: no base, a failed numstat or unreadable output is `null` (not small), never 0.
+  const numstat = await git($, root, ['diff', '--numstat', `${base}...HEAD`])
+  const smallAdded = numstat === null || !baseFound ? null : smallAddedOf(numstat, reviewOf(s)?.small_stage?.exclude)
   return { kind: 'PlanRead', id, warnings, truncated, added: added.length, smallAdded }
 }
 

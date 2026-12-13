@@ -115,3 +115,44 @@ test('D-2 smallAdded: absent or empty exclude counts every line; an entry is a w
 test('D-2 smallAdded: a rename is judged by its new path', () => {
   assert.equal(smallAddedOf(numstat(['tests/{a => b}/x.py', 5], ['src/{old => new}/y.py', 3], ['src/old.py => tests/new.py', 2]), ['tests/']), 3)
 })
+
+// Adversarial (stage 2, security lens): paths that slip through `exclude`, or are excluded wrongly.
+const EX = ['tests/']
+
+test('ATTACK exclude escape: a rename out of the excluded folder counts, by brace and by arrow form', () => {
+  assert.equal(smallAddedOf(numstat(['{tests => lib}/x.py', 4]), EX), 4)
+  assert.equal(smallAddedOf(numstat(['tests/a.py => lib/a.py', 4]), EX), 4)
+  assert.equal(smallAddedOf(numstat(['{ => lib}/x.py', 4]), EX), 4)
+  assert.equal(smallAddedOf(numstat(['tests/{sub => }/x.py', 4]), EX), 0) // stays under tests/ (empty new part)
+  assert.equal(smallAddedOf(numstat(['{lib => tests}/x.py', 4]), EX), 0) // moved into tests/: new path decides
+  assert.equal(smallAddedOf(numstat(['{ => tests}/x.py', 4]), EX), 0)
+})
+
+test('ATTACK exclude escape: near-miss names do not hide lines (no slash, longer name, dot-slash, other case)', () => {
+  assert.equal(smallAddedOf(numstat(['tests', 3], ['testsuite/x.py', 5], ['Tests/x.py', 7], ['a/tests/x.py', 11], ['xtests/y.py', 13]), EX), 39)
+})
+
+test('ATTACK exclude escape: a dot-segment path is resolved before the prefix test (docs/../lib/x counts)', { todo: 'F3 under the floor, review-restructure DD-12' }, () => {
+  assert.equal(smallAddedOf(numstat(['docs/../lib/x.py', 9]), ['docs/']), 9)
+  assert.equal(smallAddedOf(numstat(['./tests/x.py', 9]), EX), 0) // a leading ./ is the same folder
+})
+
+test('ATTACK exclude escape: a quoted unusual path under an excluded folder is excluded (git quotes non-ASCII)', { todo: 'F4 under the floor, review-restructure DD-12' }, () => {
+  assert.equal(smallAddedOf(numstat(['"tests/\\303\\251.py"', 6]), EX), 0)
+  assert.equal(smallAddedOf(numstat(['"lib/\\303\\251.py"', 6]), EX), 6)
+})
+
+test('ATTACK exclude escape: binary rows count 0 whatever the folder; a CRLF feed and blank rows do not break the count', () => {
+  assert.equal(smallAddedOf('-\t-\ttests/a.png\n-\t-\tsrc/b.png\n', EX), 0)
+  assert.equal(smallAddedOf('5\t0\tsrc/a.py\r\n3\t0\ttests/b.py\r\n\n\n', EX), 5)
+})
+
+test('ATTACK exclude escape: an empty or slash-only exclude entry, were it to reach the count, must not hide everything', { todo: 'F5 under the floor, review-restructure DD-12' }, () => {
+  assert.equal(smallAddedOf(numstat(['src/a.py', 5]), ['']), 5)
+})
+
+test('ATTACK numstat garbage: a row whose added column is not a number is not silently a small stage', () => {
+  // safe behaviour: unreadable input is not a count of 0 (the caller shows a 0-reviewer allowance for 0)
+  assert.notEqual(smallAddedOf('garbage without tabs\n', EX), 0)
+  assert.notEqual(smallAddedOf('x\t0\tsrc/a.py\n', EX), 0)
+})
