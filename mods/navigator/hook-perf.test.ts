@@ -5,7 +5,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { main } from './hook.ts'
@@ -62,7 +62,10 @@ test('an unguarded call with a warm cache takes under 300 ms at p95', async () =
   mkdirSync(join(dir, 's'))
   writeFileSync(transcript, build(10 * 1024 * 1024))
   const plugin = join(dir, 'plugin')
-  mkdirSync(plugin)
+  mkdirSync(join(plugin, 'data'), { recursive: true })
+  copyFileSync(join(import.meta.dirname, '..', '..', 'skills', 'guardrails', 'assets', 'role-inventory.json'), join(plugin, 'data', 'role-inventory.json'))
+  mkdirSync(join(root, 'docs', 'navigator'), { recursive: true }) // task 1.10: the role rules read both inventories on every call
+  writeFileSync(join(root, 'docs', 'navigator', 'role-inventory.json'), JSON.stringify({ roles: { builder: { deny_commands: [] } } }))
   const raw = (i: number) => ({ hook_event_name: 'PreToolUse', session_id: SID, transcript_path: transcript, cwd: root, tool_name: 'Read',
     tool_input: { file_path: '/x' }, tool_use_id: `toolu_p${i}` })
   const opts = { pluginRoot: plugin, env: {}, now: () => T0 + 3_600_000 }
