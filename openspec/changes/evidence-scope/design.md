@@ -25,7 +25,7 @@ Read on 2026-12-12, `develop` at 52f2bbf:
   |---|---|---|
   | `workflow-engine` | its [D-3](../workflow-engine/design.md#d-3-the-check-gate-the-tree-key-and-the-runner) ties a result to the content, not to the commit: [D-3](#d-3) here agrees; its task 4.3 edits navigator text in three of our skills, other lines | the method text behind its DEC-7 |
   | `delivery-economy` | stage 1 pastes a local gate result in the PR body; stage 3 adds a guards line to the builder brief, beside `Source:` | a pasted result names its commit (D-3) |
-  | `agent-runtime` | its [DEC-10](../agent-runtime/proposal.md#key-decisions) writes the "verification before completion" wrapper; its DEC-18 audits transcripts | the wrapper cites `check-scope.md`; the audit can count `Substituted:` lines |
+  | `agent-runtime` | its [DEC-10](../archive/2026-12-13-agent-runtime/proposal.md#key-decisions) writes the "verification before completion" wrapper; its DEC-18 audits transcripts | the wrapper cites `check-scope.md`; the audit can count `Substituted:` lines |
   | `evaluate-catalogue` | it scores `guardrails`, `epic-planning`, `linkml-engineering` and `implementer`: a change between its tasks 2.5 and 4.2 spoils the comparison | D-6: merge before its 2.5 or after its 4.2 |
   | `generic-task-test-profiles` | PR #442 and its stage 3 edit `guardrails` and `test-strategy/SKILL.md`; its delta MODIFIES the base-report requirement | D-2; D-3 (contract row) |
   | `orchestrate-external-skills` | none: new files, and pointer lines in other skills | none |

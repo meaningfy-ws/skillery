@@ -8,9 +8,11 @@ waits for another EPIC's stage (`flow-delivery`, seed item 1).
 
 **Source:** `agent-runtime`'s design D-9, D-10 and T-6, plan tables T-1 and T-4, the `role-inventory`
 delta and `role-inventory.feature`. Anchors below point to `agent-runtime`'s files; after it is
-archived they live under `openspec/changes/archive/<date>-agent-runtime/`. The closing session of
-`agent-runtime` moves the `role-inventory` delta parts that 4.6 and 4.7 implement into this
-change's `specs/`.
+archived they live under `openspec/changes/archive/2026-12-13-agent-runtime/`. The closing session
+of `agent-runtime` (task 5.1) moved the delta parts that 4.6 and 4.7 implement into this change's
+`specs/`: in `role-inventory`, the repository file, denied commands for subagents only, and the
+spawn, bypass and kill rules; in `subagent-dispatch`, the `fork-reason:` line of a fork (a MODIFIED
+delta on the requirement as `agent-runtime` archived it). Shaping writes the proposal around them.
 
 ## The moved tasks, word for word (agent-runtime tasks.md, stage 4)
 

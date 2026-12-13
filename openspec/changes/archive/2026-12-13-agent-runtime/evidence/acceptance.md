@@ -25,7 +25,13 @@ of other plugins stay (1,447 and 1,212 characters) while shorter ones drop. The 
 other plugins (review finding L1-W2). Run B meets it: every skill shows its description.
 
 **Owner's verdict (2026-12-13):** not accepted as met. The descriptions are cut further, in a
-follow-up EPIC, until run A passes; task 2.11 stays open until then.
+follow-up EPIC, until run A passes; task 2.11 was left open (closed as recorded below).
+
+**Closed as recorded (task 5.3, 2026-12-13).** At the re-plan of 2026-12-13 the owner closed this EPIC
+with §5 of `tasks.md`: task 2.11 closes on the record above. Proof 2 is **not met** with superpowers
+on (16 entry skills name only) and met with it off (run B); the further cut of the descriptions
+belongs to a follow-up EPIC, not to this change. Proof 3 was run by hand and passes (below); it is
+not run again.
 
 ## Proof 3: the steward nudge
 
@@ -100,3 +106,11 @@ Run 2 was added after the L1+L2 review noted that run 1 never exercised a diagno
 introduced.
 
 Agents verified this; the owner's demo is offered with the pull request.
+
+## Stage 4 (tasks 4.1 to 4.4)
+
+Proofs 5, 6 and 7 were planned for task 4.10, which the re-plan of 2026-12-13 moved to the EPIC
+`role-rules` with the `@manual` scenarios of `tests/features/role-inventory.feature`; they need the
+hooks installed from a release. What 4.2 to 4.4 shipped is held by their automated tests
+(`mods/no-poll-loops`, `mods/rules-first`, `tests/test_session_retrospective.py`) and by the spike
+answers in [`spike-hooks.md`](spike-hooks.md).

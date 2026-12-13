@@ -6,7 +6,7 @@
 
 - Split out of `agent-runtime` on 2026-12-11: its re-shaped stage 1 ("workflow engine: keep,
   enforce, harden", DEC-19 to DEC-26 there) moves here whole. The owner's re-shape words are in
-  [`../../agent-runtime/inputs/qa.md`](../../agent-runtime/inputs/qa.md), round 3, and the owner's
+  [`../../archive/2026-12-13-agent-runtime/inputs/qa.md`](../../archive/2026-12-13-agent-runtime/inputs/qa.md), round 3, and the owner's
   round 4 answers on the same file (runtime, opt-out, split, release, progress card, order). The
   engine comparison seed was written there and moved here on 2026-12-11:
   [`research-engines.md`](research-engines.md).

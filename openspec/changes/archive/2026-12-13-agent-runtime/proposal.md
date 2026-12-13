@@ -99,13 +99,19 @@ Three stages, numbered 2 to 4 so that earlier citations hold. The outcome of eac
 
 ### Issues closed per stage
 
-| Stage | Closes | Partly |
-|---|---|---|
-| 2 | #445, #447, #448 | |
-| 3 | #449, #446 (model and effort columns, effort in agents) | #327 items 1, 2, 7 |
-| 4 | #441 (its per-repository lane list goes to `delivery-economy`, DEC-17) | #327 items 3, 4, 6; #446 items 1, 4, 5 (spawn rule, cost report) |
+| Stage | Closes | Partly | Delivered by |
+|---|---|---|---|
+| 2 | #445, #447, #448 | | PR #458 |
+| 3 | #449, #446 (model and effort columns, effort in agents) | #327 items 1, 2, 7 | PR #462 |
+| 4 | #441 (its per-repository lane list goes to `delivery-economy`, DEC-17) | #327 items 3, 4, 6; #446 items 1, 4, 5 (spawn rule, cost report) | PR #472 (tasks 4.1 to 4.4) |
 
 #327 closes when stages 3 and 4 are delivered. #367 and #360 stay with `delivery-economy`.
+
+**As delivered (close, 2026-12-13).** #447, #448 and #449 are met. #445 is not: proof 2 fails with
+superpowers on (`evidence/acceptance.md`); the owner moved the further cut to a follow-up EPIC. #441
+is met for wrapped polls and rules at a subagent's start; its `pkill -f` guard, the spawn rule of
+#446 and #327 items 3 and 4 go to the EPIC `role-rules`, so #441, #446 and #327 stay open. Every issue
+stays open until the owner closes it; `role-rules` task 4.9 drafts the closing notes.
 
 ## Key decisions
 
@@ -241,26 +247,30 @@ Settled in round 2 (owner, 2026-12-11): the warn-to-deny threshold (DEC-14).
 - A schedule definition and nudges for `rule-steward` and `session-retrospective`.
 - Thin TDD, debugging and verification wrappers in meaningfy-core; recommended install updated.
 - One role inventory replacing `model-matrix.json`; rendered tables; agent lint; effort per agent.
-- Hooks: spawn-model rule, sandbox-bypass gate, wrapper-matching and `pkill`/`killall` guards,
-  archive guard; rules injected into subagents; one audit script.
+- Hooks: wrapper-matching in `no-poll-loops`; rules given to subagents at `SubagentStart` by
+  `rules-first`; one audit script (`agent_audit.py listing` and `agents`).
 - `project-setup` scaffolds `[tool.pyright]`.
+- **Not delivered here** (re-plan of 2026-12-13): the spawn-model rule, the sandbox-bypass gate, the
+  `pkill`/`killall` guard and the repository's inventory file, with the `fork-reason:` line, go to
+  the EPIC `role-rules` with their spec deltas; the further cut of descriptions (proof 2 with
+  superpowers on) goes to a follow-up EPIC. No archive guard was built: stage 1 moved to
+  `workflow-engine`.
 
 ## Capabilities
 
 ### New Capabilities
-- `role-inventory`: one data file per role of tools, models, effort and guard patterns, its lint and
-  its rendered tables.
+- `role-inventory`: one data file per role of tools, models, effort and guard patterns, its lint,
+  its rendered tables, the role lookup and the audit.
 - `skill-listing-budget`: skill types, description caps and the lint that keeps entry skills visible.
 
 ### Modified Capabilities
 - `activity-tools`, `subagent-dispatch`, `rules-first-routing`, `catalogue-governance`,
-  `distribution`, `catalogue-architecture`, `epic-delivery` and `drift-detection` (the new strict
-  rules of stage 4; the engine's own changes are `workflow-engine`'s).
+  `distribution`, `epic-delivery` and `vault-planning`. `catalogue-architecture` and
+  `drift-detection` were not changed: the strict rules of stage 4 went to `role-rules`.
 
 ## Impact
 
-`mods/navigator` (the strict rules of stage 4 only), `mods/no-poll-loops`, `mods/rules-first`;
-`bundles.yaml`,
+`mods/no-poll-loops`, `mods/rules-first` (`mods/navigator`: one comment, task 3.6); `bundles.yaml`,
 `hooks.yaml`, `tools/repo_lint`, `tools/bundle_gen`, `tools/skill_inventory.py`; about 12 skills;
 17 agents' frontmatter; `skills/guardrails/assets`; `skills/project-setup`; tests and
 `tests/features/`; `CHANGELOG.md`, `VERSION`, README and docs under `docs/environment` and
