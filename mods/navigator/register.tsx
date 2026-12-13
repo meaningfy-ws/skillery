@@ -5,7 +5,7 @@ import type { Register } from 'claude-code'
 import { modelAboveCaller, overspawnNow } from './lib/lean.ts'
 import { subagentLoads } from './lib/process-drift.ts'
 import { settingsFrom, type BandDisplay } from './lib/state.ts'
-import { decideArchive, decideCommit, decideSpawn, reminder, type Warned } from './lib/strict.ts'
+import { decideArchive, decideCommit, decideSpawn, isWarned, reminder, type Warned } from './lib/strict.ts'
 import { parseAccept } from './lib/deviations.ts'
 import { bandView, toneOf, type BandAction, type Tone } from './lib/view.ts'
 import { isArchive, isCommit } from './lib/workflow.ts'
@@ -82,7 +82,7 @@ export const register: Register = (on, options) => {
       const o = await denyOpts($)
       const d = isCommit(e.command) ? decideCommit(s, o, subagentLoads(s)) : isArchive(e.command) ? decideArchive(s, o) : null
       if (d && 'deny' in d) return denied($, d)
-      if (d && 'warn' in d) warn = d
+      if (d && isWarned(d)) warn = d
     }
     const result = await trackSkillCall($, e, () => next(e))
     if (result.deny !== undefined) return result

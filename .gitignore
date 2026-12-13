@@ -246,3 +246,6 @@ tests/evals/*/results/
 tests/fixtures/devops/private-names.local.txt
 # Claude Code writes these into a plugin loaded with --plugin-dir
 bundles/*/tsconfig.json
+
+# The engine's claude-code declaration, copied by tools/mod_types.sh (navigator DD-34)
+mods/*/.claude-plugin/types/

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { EMPTY, reduce, type Change, type NavState, type Signal, type Workflow } from './state.ts'
-import { decideArchive, decideCommit, decideSpawn, reminder, WARN_TAIL } from './strict.ts'
+import { decideArchive, decideCommit, decideSpawn, isWarned, reminder, WARN_TAIL } from './strict.ts'
 import { modeText } from './view.ts'
 import { resolveWorkflows } from './workflow.ts'
 
@@ -153,6 +153,12 @@ test('DD-32 spawn: an over-spawn or a model above the caller\'s is denied whatev
   assert.equal(m.deny, "navigator (navigator-strict-spawn): the spawn asks for opus, above the caller's model. Use sonnet, or a lower model.")
   assert.equal(m.person, '')
   assert.deepEqual(decideSpawn(null, null), { allow: true })
+})
+
+test('isWarned tells a warning from an allow and a denial', () => {
+  assert.ok(isWarned({ allow: true, warn: 'w', keys: ['k'] }))
+  assert.ok(!isWarned({ allow: true }))
+  assert.ok(!isWarned({ deny: 'd', person: 'p' }))
 })
 
 test('the reminder is built from file data only', () => {

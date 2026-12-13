@@ -17,6 +17,8 @@ export type RuleId = (typeof STRICT_RULES)[number]['id']
  *  A warning (DD-32) lets the call run: `warn` goes to the model and the person, `keys` go to deviations.md. */
 export type Warned = { allow: true; warn: string; keys: string[] }
 export type Decision = { allow: true } | Warned | { deny: string; person: string }
+/** A warning among decisions: `'warn' in d` does not narrow the union, this does. */
+export const isWarned = (d: Decision): d is Warned => 'keys' in d
 /** `orca`: the client is Orca, where the person does not see the hook's message (DD-5). `slash`: also give the person
  *  the `/navigator` lines the in-app module understands until its typed verbs land (DD-18); never for the hook. */
 export type DenyOpts = { orca?: boolean; slash?: boolean }

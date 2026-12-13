@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { contextTokens, offer, onCompact, thresholdsFrom, type HygieneEvent, type HygieneInput, type Thresholds } from './hygiene.ts'
 
 // Test data only: the mod reads these values from the guardrails file, never from code.
@@ -23,7 +24,7 @@ test('thresholdsFrom accepts the §6.5 data', () => {
 })
 
 test('the shipped guardrails file parses when filled', () => {
-  const raw = JSON.parse(readFileSync(new URL('../../../skills/guardrails/assets/session-thresholds.json', import.meta.url), 'utf8'))
+  const raw = JSON.parse(readFileSync(join(import.meta.dirname, '../../../skills/guardrails/assets/session-thresholds.json'), 'utf8'))
   if (Object.keys(raw).length === 0) return // another builder fills it; an empty file is still being written
   assert.deepEqual(thresholdsFrom(raw), { ok: true, thresholds: raw })
 })

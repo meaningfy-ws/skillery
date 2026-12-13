@@ -229,8 +229,12 @@ come from skillery-performance-improvement D-10.
 ## Checks
 
 - `make mods` (part of `make validate`) runs the `lib/` unit tests and each mod's `*.test.mjs` with
-  Node's test runner and type-checks the mods that have a `tsconfig.json` with `tsc`; `register.tsx` and `io.ts` need the engine's types, so they are
-  type-checked by hand check H-5.
+  Node's test runner and type-checks the mods that have a `tsconfig.json` with `tsc` (through `tools/mod_types.sh`).
+  `register.tsx` and `io.ts` need the engine's `claude-code` declaration, which Claude Code writes on
+  the machine and which is git-ignored (`mods/navigator/.claude-plugin/`). The script copies the
+  newest local copy there and checks both files; where none is found (CI) it prints one line, skips
+  the two files (`tsconfig.no-engine.json`) and checks the rest. Run Claude Code once, or load the
+  mod, to get the declaration locally.
 - By hand, after a change to `register.tsx`: `claude plugin validate bundles/meaningfy-navigator`,
   then `claude --plugin-dir bundles/meaningfy-navigator` in this repo, and check the status line
   and the band on the terminal. On the desktop app, install the bundle from the working-copy

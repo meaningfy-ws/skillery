@@ -575,6 +575,17 @@ def test_edited_copy_deleted_file_extra_file_and_symlinked_copy_are_all_stale(tm
     assert any("bundles/b-mod/mods/nav" in e for e in gen.gate_errors(repo))
 
 
+def test_a_dot_folder_in_a_source_mod_is_not_copied_nor_compared(tmp_path):
+    """The engine's declaration lands in mods/<m>/.claude-plugin/types (git-ignored, DD-34)."""
+    repo = _mod_repo(tmp_path)
+    decl = repo / "mods/nav/.claude-plugin/types/claude-code/index.d.ts"
+    decl.parent.mkdir(parents=True)
+    decl.write_text("declare module 'claude-code' {}\n", encoding="utf-8")
+    gen.write(repo)
+    assert not (repo / "bundles/b-mod/mods/nav/.claude-plugin").exists()
+    assert gen.gate_errors(repo) == []
+
+
 def test_write_drops_a_file_removed_from_the_source_mod(tmp_path):
     repo = _mod_repo(tmp_path)
     (repo / "mods/nav/old.ts").write_text("x", encoding="utf-8")

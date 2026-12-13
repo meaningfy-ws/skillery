@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+from fnmatch import fnmatch
 from pathlib import Path
 
 import yaml
@@ -314,7 +315,8 @@ def _copies(repo: Path) -> dict[str, str]:
 def _tree(path: Path) -> dict[str, tuple[bytes, bool]]:
     """Every file under path (or path itself) with its bytes and executable bit."""
     files = [path] if path.is_file() else sorted(
-        p for p in path.rglob("*") if p.is_file() and not any(p.match(c) or c in p.parts for c in _NOT_COPIED))
+        p for p in path.rglob("*")
+        if p.is_file() and not any(fnmatch(part, c) for part in p.relative_to(path).parts for c in _NOT_COPIED))
     return {p.relative_to(path).as_posix(): (p.read_bytes(), os.access(p, os.X_OK)) for p in files}
 
 
