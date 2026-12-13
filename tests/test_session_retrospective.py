@@ -4,7 +4,9 @@ Fixtures under tests/fixtures/session-retrospective/projects/ are hand-written a
 session with a Skill call and a failing `make validate`, plus one subagent (`agent-x`) with its meta file.
 The scripts are loaded by path, as tests/test_rulebook.py loads its script.
 """
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import shutil
@@ -499,3 +501,136 @@ def test_listing_exits_1_without_a_transcript_or_a_listing(tmp_path, capsys):
     _session(tmp_path, "s1", [ASSISTANT_REC], 2000)
     assert audit_mod.main(["listing", "--root", str(tmp_path)]) == 1
     assert "no skill listing" in capsys.readouterr().err
+
+
+# agent_audit agents (agent-runtime task 4.4): a made tree of one main session and its subagents (DEC-7).
+INV = {"bundles": ["meaningfy-building"], "roles": {
+    "builder": {"model": "sonnet", "agents": ["implementer"], "played_by": []},
+    "fixer": {"model": "sonnet", "agents": [], "played_by": ["implementer"]},
+    "checker": {"model": "sonnet", "agents": ["checker"], "played_by": []},
+    "attack": {"model": "opus", "agents": [], "played_by": ["general-purpose"]},
+    "general": {"model": None, "agents": ["general-purpose"], "played_by": []},
+    "explorer": {"model": "haiku", "agents": ["Explore"], "played_by": []}}}
+OPUS, SONNET, HAIKU = "claude-opus-4-7", "claude-sonnet-4-6", "claude-haiku-4-5"
+SECRET = "SECRET-PROMPT-TEXT"
+
+
+def _call(name, **inp):
+    return {"type": "tool_use", "id": "t", "name": name, "input": inp}
+
+
+def _warn(rule):
+    return {"type": "hook_additional_context", "hookEvent": "PreToolUse", "content": [f"x {SECRET} [role-rule: {rule}]"]}
+
+
+def _start(text):
+    return {"type": "hook_additional_context", "hookEvent": "SubagentStart", "content": [text]}
+
+
+def _sub(root, sid, aid, atype, model, brief, calls=(), hooks=(), meta_model="inherit", project="-p"):
+    d = root / project / sid / "subagents"
+    d.mkdir(parents=True, exist_ok=True)
+    recs = [{"type": "user", "message": {"role": "user", "content": brief}}]
+    recs += [{"type": "attachment", "attachment": h} for h in hooks]
+    recs.append({"type": "assistant", "message": {"model": model, "content": list(calls)}})
+    (d / f"agent-{aid}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in recs))
+    (d / f"agent-{aid}.meta.json").write_text(json.dumps({"agentType": atype, "model": meta_model, "description": aid}))
+
+
+@pytest.fixture
+def tree(tmp_path):
+    root = tmp_path / "projects"
+    main = [{"type": "weird", "x": 1}, {"type": "attachment", "attachment": _warn("spawn-model")}]
+    _session(root, "s1", main, time.time())
+    bash = lambda c, **k: _call("Bash", command=c, **k)
+    _sub(root, "s1", "a1", "meaningfy-building:implementer", SONNET, f"Goal {SECRET}", hooks=[_start("Rules (rules-first): coding")],
+         calls=[bash("sed -i s/a/b/ f"), bash("ls 2>&1"), bash("echo x > /dev/null"), bash("echo x > out.txt"),
+                bash("make", dangerouslyDisableSandbox=True), _call("Edit", file_path="f"), _call("Write", file_path="g"),
+                _call("mcp__serena__replace_symbol_body"), _call("mcp__serena__find_symbol")])
+    _sub(root, "s1", "a2", "meaningfy-building:implementer", SONNET, "Goal\n## Rules\n- one")
+    _sub(root, "s1", "a3", "meaningfy-building:implementer", SONNET, "Goal", hooks=[_warn("sandbox-bypass")],
+         calls=[bash("ls | tee log.txt"), bash("echo hi >> /dev/null")])
+    _sub(root, "s1", "c1", "meaningfy-building:checker", OPUS, "check")
+    _sub(root, "s1", "g1", "general-purpose", OPUS, "role: attack\nGo", meta_model=OPUS)
+    _sub(root, "s1", "g2", "general-purpose", OPUS, "Go")
+    _sub(root, "s1", "g3", "general-purpose", SONNET, "Go")
+    _sub(root, "s1", "e1", "Explore", HAIKU, "look")
+    _sub(root, "s1", "o1", "other:code-reviewer", SONNET, "review")
+    inv = tmp_path / "inv.json"
+    inv.write_text(json.dumps(INV))
+    return root, inv
+
+
+def _agents(root, inv=None, *extra):
+    out, err = io.StringIO(), io.StringIO()
+    argv = ["agents", "--root", str(root), "--json", *extra] + (["--inventory", str(inv)] if inv else [])
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = audit_mod.main(argv)
+    return code, out.getvalue(), err.getvalue()
+
+
+def test_agents_counts_every_column_per_agent_type(tree):
+    code, out, err = _agents(*tree)
+    data = json.loads(out)
+    assert code == 0
+    imp = data["rows"]["implementer"]
+    assert imp["runs"] == 3 and imp["models"] == {SONNET: 3}
+    assert imp["writes"] == {"bash": 3, "edit_write": 2, "serena": 1}
+    assert imp["bypasses"] == 1
+    assert imp["rules"] == {"start": 1, "brief": 1, "none": 1}
+    assert imp["warnings"] == {"sandbox-bypass": 1}
+    assert data["rows"]["lead"]["warnings"] == {"spawn-model": 1}
+    assert data["rows"]["general-purpose"]["runs"] == 3 and data["rows"]["general-purpose"]["models"] == {OPUS: 2, SONNET: 1}
+    assert data["rows"]["other:code-reviewer"]["runs"] == 1
+    assert data["total"]["runs"] == 9 and data["total"]["rules"] == {"start": 1, "brief": 1, "none": 7}
+    assert "weird=1" in err
+
+
+def test_agents_names_each_opus_run_outside_its_role(tree):
+    root, inv = tree
+    data = json.loads(_agents(root, inv)[1])
+    assert data["rows"]["checker"]["opus_outside"] == 1
+    assert data["rows"]["general-purpose"]["opus_outside"] == 1
+    assert data["rows"]["implementer"]["opus_outside"] == 0
+    assert {(r["agent"], r["id"]) for r in data["opus_outside"]} == {("checker", "c1"), ("general-purpose", "g2")}
+    assert data["total"]["opus_outside"] == 2
+
+
+def test_agents_without_an_inventory_prints_n_a_and_the_reason(tree, capsys):
+    root, inv = tree
+    data = json.loads(_agents(root)[1])
+    assert data["rows"]["meaningfy-building:checker"]["opus_outside"] == "n/a" and "no --inventory" in data["opus_note"]
+    assert audit_mod.main(["agents", "--root", str(root), "--inventory", str(root / "missing.json")]) == 0
+    out = capsys.readouterr().out
+    assert "n/a" in out and "missing.json" in out
+
+
+def test_agents_text_output_has_the_last_line_and_no_prompt_text(tree, capsys):
+    root, inv = tree
+    assert audit_mod.main(["agents", "--root", str(root), "--inventory", str(inv)]) == 0
+    out = capsys.readouterr()
+    assert out.out.rstrip().splitlines()[-1] == "warnings 2 of 9 spawns (22.2 %)"
+    assert "implementer" in out.out and SECRET not in out.out + out.err
+    assert "sed -i" not in out.out and "out.txt" not in out.out
+
+
+def test_agents_last_line_for_one_warning_in_forty_spawns(tmp_path):
+    root = tmp_path / "projects"
+    _session(root, "s1", [], time.time())
+    for i in range(40):
+        _sub(root, "s1", f"x{i}", "Explore", HAIKU, "look", hooks=[_warn("spawn-model")] if i == 0 else [])
+    data = json.loads(_agents(root)[1])
+    assert data["line"] == "warnings 1 of 40 spawns (2.5 %)"
+
+
+def test_agents_selects_by_days_or_session_and_exits_1_with_no_match(tree, tmp_path):
+    root, inv = tree
+    assert _agents(tmp_path / "empty")[0] == 1
+    assert _agents(root, None, "--session", "nope")[0] == 1
+    assert json.loads(_agents(root, None, "--session", "s1")[1])["total"]["runs"] == 9
+    old = time.time() - 40 * 86400
+    for p in (root / "-p").rglob("*"):
+        if p.is_file():
+            os.utime(p, (old, old))
+    assert _agents(root)[0] == 1
+    assert _agents(root, None, "--days", "60")[0] == 0
