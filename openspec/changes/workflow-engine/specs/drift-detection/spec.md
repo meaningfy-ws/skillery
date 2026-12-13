@@ -124,7 +124,8 @@ gate and what failed (design D-5, INV-1).
 When the engine raises an error or reaches its own deadline of 25 seconds during a guarded action, it SHALL
 deny the action in a repository that has `openspec/` or `docs/navigator/`, also when the mode
 or the workflow is not known, and SHALL allow it in any other repository and where the mode is known
-to be loose. The reason SHALL be `navigator engine error: <message>`, and the message to the person
+to be loose. It SHALL treat a subagent's `pkill -f`, `pkill --full` or `killall` the same way (design
+DD-12). The reason SHALL be `navigator engine error: <message>`, and the message to the person
 SHALL name the escape: start the session with `NAVIGATOR_DISABLE=1`, or set the repository loose. Any
 other tool call SHALL be allowed on an engine error. When the installed Node is too old to run the
 engine, the launcher SHALL apply the same rule and name Node 23.6 or later. When Node is missing no
@@ -149,6 +150,25 @@ hook can run; the person SHALL be told at session start (design D-7, DEC-16).
 #### Scenario: The model sets the escape itself
 - **WHEN** the model runs `export NAVIGATOR_DISABLE=1` and then a guarded action while the engine is failing
 - **THEN** the guarded action is still denied, because the export does not reach the hook
+
+#### Scenario: A throw during a kill by name in a subagent
+- **WHEN** the engine throws and a subagent runs `pkill -f vitest` in a repository with `openspec/`
+- **THEN** the call is denied with `navigator engine error: <message>`
+
+### Requirement: Role rules run without a workflow
+The engine SHALL hold one list of role rules and SHALL ask each of them about every tool call it
+checks, of the lead and of subagents, with or without an active workflow. A rule SHALL be a pure
+function that answers allow, warn or deny with a text, and the text of a warn or a deny SHALL go to the
+model that made the call. In loose mode a deny SHALL become a warn, and `NAVIGATOR_DISABLE=1` SHALL
+stop the rules. The change `agent-runtime` SHALL own the rules and their content (design DD-11).
+
+#### Scenario: A role rule with no active workflow
+- **WHEN** no workflow is active in a strict repository and a role rule answers deny for a subagent's call
+- **THEN** the call is denied, and the subagent's model gets the rule's text
+
+#### Scenario: A role rule in loose mode
+- **WHEN** the same call is made in a loose session
+- **THEN** the call runs, and the rule's text reaches the model as a warning
 
 ### Requirement: A failed check stops the turn from ending once
 In strict mode the engine SHALL block the stop with the gate and its exit code when the lead's turn
@@ -182,7 +202,8 @@ from the workflow file, block a commit while the phase's process drift is open a
 any plan or process drift is open (a plan drift is reconciled or accepted before archive, not before
 each commit, DD-42), and deny a subagent spawn that breaks the appetite's review set or names a model
 above the caller's; it SHALL NOT rewrite the model (DEC-13). With no active workflow, strict mode
-SHALL guard no action; only the protected paths hold. Every block SHALL name its reason to the model, with the gate, what failed
+SHALL guard no transition; only the protected paths and the role rules hold (see *Role rules run
+without a workflow*). Every block SHALL name its reason to the model, with the gate, what failed
 and the check to run or "ask the person", and SHALL NOT name a way out to the model. The way out
 (the accept and loose verbs) SHALL go to the person in a separate message. A person
 SHALL be able to drop to loose for the session in one action, and the next session SHALL start from
@@ -204,7 +225,7 @@ guarded action, which fails closed (see *Fail closed on guarded actions only*).
 
 #### Scenario: A repository with no workflow file
 - **WHEN** a commit is attempted in a repository with no workflow file of its own and no active workflow
-- **THEN** the commit runs, because strict mode with no active workflow guards no action
+- **THEN** the commit runs, because strict mode with no active workflow guards no transition
 
 #### Scenario: Dropping to loose
 - **WHEN** the person drops to loose after a blocked commit and the model commits again

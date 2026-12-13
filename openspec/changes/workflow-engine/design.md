@@ -264,16 +264,15 @@ Q-13 (`inputs/qa.md`).
 
 ## Delivery decisions
 
-Taken by the lead in stage 1, 2026-12-13, from [`evidence/spikes.md`](evidence/spikes.md). They
+Taken by the lead in stage 1, 2026-12-13, unless the entry names the owner, from [`evidence/spikes.md`](evidence/spikes.md). They
 override the text above where they differ.
 
-- **DD-1 D-15 waits for the owner (task 1.6).** Evidence: no engine read can replace ours
-  (`inputs/research-engines.md`); five gaps are confirmed, under DEC-10's limit, and no sixth item is
-  taken (D-11). The lead recommends
-  to harden ours as planned. The proof also removed DEC-12's reason for rejecting "the in-app module
-  only": the module runs in Orca and can fail closed. The owner gets that as a separate option. The
-  lead still recommends D-1: a module cannot block the end of a turn, guards nothing when it does
-  not load, and loses its state on a resume.
+- **DD-1 Harden ours as planned (D-15, task 1.6). Decided by the owner, 2026-12-13.** Evidence: no
+  engine read can replace ours (`inputs/research-engines.md`); five gaps are confirmed, under DEC-10's
+  limit, and no sixth item is taken (D-11). The proof removed DEC-12's reason for rejecting "the
+  in-app module only": the module runs in Orca and can fail closed. It stays rejected for other
+  reasons: a module cannot block the end of a turn, guards nothing when it does not load, and loses
+  its state on a resume.
 - **DD-2 The current call comes from stdin (D-2).** It is not in the transcript at `PreToolUse`.
   Calls of the same parallel batch may be missing too; a missing result counts as not run.
 - **DD-3 A missing transcript is an empty state** at `SessionStart`, `UserPromptSubmit` and
@@ -305,3 +304,12 @@ override the text above where they differ.
   `zsh -c`, a single `&`, subshell and brace groups, `$( )` and backticks, and the keywords `do`,
   `then`, `else`, `if`, `while`, `until` and `!`. Without them a guarded action inside one is missed.
   Found by the `agent-runtime` plan, which reuses the normaliser (task 2.8).
+- **DD-11 Role rules run with or without an active workflow (D-6). Decided by the owner, 2026-12-13.**
+  One list of pure rules beside D-8, each `(call, inventory) → allow, warn or deny` with a text. In
+  loose mode a deny becomes a warn. This change builds the list and how it is asked, with a test rule
+  (tasks 2.10, 3.2); `agent-runtime` writes the rules (its D-9). Transitions stay unguarded with no
+  active workflow. When the engine fails, a role rule does not hold, except as DD-12 says.
+- **DD-12 The launcher's pattern list holds the kill commands (D-7). Decided by the owner,
+  2026-12-13.** `pkill -f`, `pkill --full` and `killall`, for calls with an `agent_id`, under D-7's
+  rule: denied on an error or at the deadline in a repository with `openspec/` or `docs/navigator/`
+  (task 3.1).

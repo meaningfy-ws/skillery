@@ -13,7 +13,7 @@ Four stages. Each task that adds logic is test-first (`make mods`). Scenarios ar
 - [x] 1.3 Spike, output: in Orca and in a subagent, whether `systemMessage` shows to the person, `additionalContext` reaches the model on each event, and `Stop` carries `stop_hook_active`. Fallbacks: where `systemMessage` does not show, the model's reason says "ask the person; the navigator guide lists the ways"; where `PostToolUse` context does not reach the model, the report goes out at the next `UserPromptSubmit` (`design.md#d-6`, `#d-12`).
 - [x] 1.4 Proof: does the in-app module load in an Orca session? Record yes or no (`design.md#d-1`, RISK-2).
 - [x] 1.5 Complete `inputs/research-engines.md` from code: Exarchos, Correctless, Contentful `SPEC.md`, forge-editor; confirm or drop each "we lack" row (`design.md#d-11`).
-- [ ] 1.6 Confirm or change `design.md#d-15` with evidence; a seventh confirmed gap goes to the owner (DEC-10). Replace → stop and re-shape.
+- [x] 1.6 Confirm or change `design.md#d-15` with evidence; a seventh confirmed gap goes to the owner (DEC-10). Replace → stop and re-shape.
 
 ## 2. Core: gates that check results (stage 2)
 
@@ -26,11 +26,12 @@ Four stages. Each task that adds logic is test-first (`make mods`). Scenarios ar
 - [ ] 2.7 Strict by default, `"mode": "loose"`, malformed file stays strict; a denial returns a reason for the model and a message for the person (`design.md#d-6`).
 - [ ] 2.8 `lib/guard.ts`: normaliser, recognition and tree per row of T-1, decision by `guards`; the commit rule counts subagent skill loads; the spawn rule denies, no rewrite; property test INV-1; one test per recognised and per bypass form (`bash -c`, `env`, `git --no-pager`, `gh api`, and each form of DD-10) (`design.md#d-5`, `#d-1`, DD-10).
 - [ ] 2.9 Boundary test: the new core files import no skillery-specific module (`design.md#d-1`).
+- [ ] 2.10 The list of role rules in `lib/guard.ts`: asked with and without an active workflow, deny becomes warn when loose; tested with a rule of the test's own (DD-11).
 
 ## 3. Hook adapter and hardening (stage 3)
 
-- [ ] 3.1 `hook.mjs` launcher: deadline, catch, the built-in pattern list, `NAVIGATOR_DISABLE`; tests: throw, hang and failed import, each in a spine repository, outside one, and loose; no denial on an event other than `PreToolUse` (`design.md#d-7`, DD-4). **Pending, do not build before the owner approves `agent-runtime` D-10:** `pkill -f`, `pkill --full` and `killall` in the pattern list, for calls with an `agent_id`.
-- [ ] 3.2 `hook.ts`, `hook-io.ts`: store, cache, replay, guarded actions end to end; measure a full replay of a 10 MB transcript under 2 s and other calls under 300 ms at p95 (`design.md#d-2`, `#d-5`).
+- [ ] 3.1 `hook.mjs` launcher: deadline, catch, the built-in pattern list, `NAVIGATOR_DISABLE`; tests: throw, hang and failed import, each in a spine repository, outside one, and loose; no denial on an event other than `PreToolUse` (`design.md#d-7`, DD-4). The list also holds `pkill -f`, `pkill --full` and `killall` for calls with an `agent_id`, with a test (DD-12).
+- [ ] 3.2 `hook.ts`, `hook-io.ts`: store, cache, replay, guarded actions and role rules (DD-11) end to end, a warn's text reaching the calling model also in a subagent in Orca; measure a full replay of a 10 MB transcript under 2 s and other calls under 300 ms at p95 (`design.md#d-2`, `#d-5`).
 - [ ] 3.3 `UserPromptSubmit`: acts log, mode, accept, consent answer; `deviations.md` written once per key (`design.md#d-4`).
 - [ ] 3.4 `lib/protect.ts`: protected paths for the four tools, `hook.mjs` denied, `gate.mjs` allowed, lifted when loose; a `Bash` command that sends `navigator:` or `/navigator` to a session is denied, with a test (`design.md#d-8`, DD-7).
 - [ ] 3.5 Phase limits in `PreToolUse`; `epic-shaping` is not activated by a re-gate once a task is ticked (`design.md#d-9`).
@@ -50,11 +51,12 @@ Four stages. Each task that adds logic is test-first (`make mods`). Scenarios ar
 
 ## Roadmap
 
-Stage 1 decides whether the rest runs (1.6). Stage 2 needs 2.1 first; 2.8 needs 2.2 to 2.4 and 2.6. Stage 3
+Stage 1 decided that the rest runs (1.6, DD-1). Stage 2 needs 2.1 first; 2.8 needs 2.2 to 2.4 and 2.6;
+2.10 needs 2.8. Stage 3
 needs stage 2; 3.1 and 3.2 first, 3.9 last. Stage 4 needs stage 3; 4.1 before 4.2, 4.6 last.
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 1.6
-- [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8 · [ ] 2.9
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6
+- [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8 · [ ] 2.9 · [ ] 2.10
 - [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8 · [ ] 3.9
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6
 
