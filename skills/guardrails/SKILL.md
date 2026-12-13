@@ -81,7 +81,8 @@ already exists; this skill is the map.
     conversation that would cost more to write down.
   - **The brief is its whole world.** Goal and why; inputs as paths, not pasted content; what is
     already decided or ruled out — above all decisions made only in conversation; scope and no-gos;
-    the standing rules (the project's own list, by path); the report expected. Point to a task,
+    the standing rules (the project's own list, by path) and the diligence rule (type 7); the
+    report expected. Point to a task,
     design or scenario file when one holds the context. The task definition bounds the run; no
     budget or stop rule is added. If the brief cannot be written, the task is not ready: fix the
     PLAN.
@@ -161,6 +162,14 @@ already exists; this skill is the map.
   per-CLI commands (fresh session, compact, context size, rewind) are in
   `docs/environment/context-commands.md`.
 
+### 7. Diligence — understanding is never cut, only the output is scaled
+- **Rule:** read what the work touches, find the real cause, check the result before "done".
+  Economy cuts output (diff, report, runs), never reading and checking: a small task gets a small
+  output, not a shallow look. Signs of a cut: a guess one read would settle, a symptom fixed with
+  its cause unknown, "done" without evidence, the hard part dropped unsaid. When understanding
+  outgrows the appetite, say so and ask.
+- **Enforced by:** the binding, every brief (type 5), the four-eyes check.
+
 ## Quick Start
 
 A coordinator has a ready task and wants it implemented by a subagent:
@@ -207,7 +216,7 @@ standard, and returns the same base report with the verifying fields.
 ## Boundary & Related Skills
 
 **Owns:** the guardrails *concern* and the map from each guardrail type to its enforcement home,
-including subagent dispatch, the base report and session hygiene.
+including subagent dispatch, the base report, session hygiene and diligence.
 **Delegates:** nothing. It does not re-implement the content, structure and review gates; it points
 agentic steps at them, listed under Related.
 
