@@ -5,6 +5,78 @@ import type { Command } from './shell.ts'
 
 type Inventory = { roles?: Record<string, { agents?: unknown } | null>; bundles?: unknown }
 
+// Structurally equal to `guard.ts`'s role types; not imported (DEC-4).
+export type RoleCall = { tool: string; input: Record<string, unknown>; commands: Command[]; agentId?: string; agentType?: string }
+export type RoleVerdict = { verdict: 'allow' } | { verdict: 'warn'; text: string } | { verdict: 'deny'; text: string }
+
+/** A file as the hook read it: its parsed value, the reason it could not be read, or `null` when there is no file. */
+export type FileRead = { ok: true; value: unknown } | { ok: false; reason: string } | null
+export type RoleInput = { shipped: FileRead; repo: FileRead }
+export type Effective = { inventory: Record<string, unknown>; notes: string[] }
+
+/** The `kill-by-pattern` entry of `skills/guardrails/assets/role-inventory.json`, kept in code so it holds without the file. */
+export const BUILTIN_KILL = {
+  id: 'kill-by-pattern',
+  match: ['pkill -f', 'pkill --full', 'killall'],
+  message: "This kills every process that matches, also another session's. Kill the process id you started.",
+}
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+
+/** Pure: what a repository file may change is the `deny_commands` list of a role the shipped file knows; the rest is a note. */
+function mergeRepo(inventory: Record<string, unknown>, repo: unknown, notes: string[]): Record<string, unknown> {
+  if (!isObject(repo)) { notes.push('the repository role inventory is not an object; ignored'); return inventory }
+  const known = isObject(inventory['roles']) ? inventory['roles'] : {}
+  const roles: Record<string, unknown> = { ...known }
+  for (const [key, value] of Object.entries(repo)) {
+    if (key !== 'roles') { notes.push(`\`${key}\` may not be set by a repository; ignored`); continue }
+    if (!isObject(value)) { notes.push('`roles` of the repository role inventory is not an object; ignored'); continue }
+    for (const [id, row] of Object.entries(value)) {
+      const shipped = known[id]
+      if (!isObject(shipped)) { notes.push(`the repository names the unknown role \`${id}\`; ignored`); continue }
+      if (!isObject(row)) { notes.push(`the repository row of role \`${id}\` is not an object; ignored`); continue }
+      for (const [field, list] of Object.entries(row)) {
+        if (field !== 'deny_commands') notes.push(`\`${field}\` of role \`${id}\` may not be set by a repository; ignored`)
+        else if (!Array.isArray(list)) notes.push(`\`deny_commands\` of role \`${id}\` is not a list; ignored`)
+        else roles[id] = { ...(isObject(roles[id]) ? roles[id] : shipped), deny_commands: list }
+      }
+    }
+  }
+  return { ...inventory, roles }
+}
+
+const computed = new WeakMap<RoleInput, Effective>()
+
+/**
+ * Pure (D-2): the inventory the rules read and the notes about what was ignored. Computed once per input object; never throws
+ * and never changes its input. A shipped file that is not `ok` leaves the built-in kill rule alone.
+ */
+export function effective(input: RoleInput): Effective {
+  const known = computed.get(input)
+  if (known) return known
+  const notes: string[] = []
+  let inventory: Record<string, unknown>
+  const { shipped, repo } = input
+  if (shipped?.ok === true && isObject(shipped.value)) {
+    inventory = shipped.value
+    if (repo?.ok === false) notes.push(`the repository role inventory cannot be read (${repo.reason}); ignored`)
+    else if (repo?.ok === true) inventory = mergeRepo(inventory, repo.value, notes)
+  } else {
+    inventory = { every_subagent: { deny_commands: [BUILTIN_KILL] } }
+    const why = shipped === null ? 'is missing' : `cannot be read (${shipped.ok ? 'not a JSON object' : shipped.reason})`
+    notes.push(`the role inventory ${why}: only the kill rule holds`)
+  }
+  const result = { inventory, notes }
+  computed.set(input, result)
+  return result
+}
+
+/** Pure (D-5, first rule): warn with the notes of `effective`, when there are any. */
+export function inventoryNotes(_call: RoleCall, input: RoleInput): RoleVerdict {
+  const { notes } = effective(input)
+  return notes.length ? { verdict: 'warn', text: `${notes.join('; ')} [role-rule: inventory]` } : { verdict: 'allow' }
+}
+
 /**
  * Pure (agent-runtime D-6, role-rules D-3): no `agent_id` and no `agent_type` is `lead`; else the `agent_type`
  * without a prefix that is one of the inventory's bundles is looked up in the rows' `agents` lists. Not found, a
