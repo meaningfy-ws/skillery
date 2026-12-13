@@ -531,6 +531,15 @@ the proposal row names `proposal-writing`'s. Under the floor, one line each:
 - L2-S1 the Roadmap line was not ticked: ticked with the hand-over.
 - L2-S2 the `one-page-marketing` row reads "used as it is" beside the selling overrides.
 
+<a id="d-43"></a>
+### D-43 Stage 3: four builders on disjoint files (lead, 2026-12-13)
+
+Four builders in one worktree, in parallel: 3.0; 3.1 for the 16 files outside sales; 3.2 with
+the 3.1 lines of `sales-conversations` and `sales-qualification` (D-14 pays for the first); 3.3
+with 3.4. Then a fresh second reader for 3.2. The pointer list is D-42's, confirmed against the 2b
+rows on `a321ce01` (18 files). Sizes on `a321ce01` equal D-33's for the three full skills. No
+`## Invariants` section, so no tester. Review set: MEDIUM, two grouped runs, no recorded risk.
+
 ## Algorithm / approach
 
 1. **Stage 2a** (test first): the `OES-` tests of D-11 and the render test, red; then the check,

@@ -45,6 +45,7 @@ The navigator mod tracks these phases from
 
 1. **Elicit** each concept with a definition for a domain reader; the developer confirms it.
 2. **Model** in the chosen source, applying `modelling-conventions`; the source decision is recorded.
+   External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 3. **Generate** through `make generate-models` (the craft is `linkml-engineering`'s).
 4. **Validate**, as below.
 

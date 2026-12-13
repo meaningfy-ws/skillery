@@ -97,6 +97,8 @@ of the project's `.quality/README.md` (fetched from skillery's `quality/`) says 
 
 ## Writing style
 
+External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
+
 - Direct language, no fluff. Prefer tables and lists over long prose.
 - Reuse before writing: summarise what a specification of record states and link to it, never
   restate its requirements; keep passages that already explain well and polish them for coherence

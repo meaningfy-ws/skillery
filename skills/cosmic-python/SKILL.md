@@ -112,6 +112,8 @@ sets inform design reasoning; where they disagree with this skill on structure o
 wins. If they (`agent-rules-books/meaningfy-building` in `dependencies.yaml`) are not installed,
 offer to install them; if declined, say you work without them, on this skill's rules alone.
 
+External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
+
 ## Before you hand over
 
 | Question | If not | Action |
@@ -125,13 +127,12 @@ offer to install them; if declined, say you work without them, on this skill's r
 ## Boundary & Related Skills
 
 **Owns:** the single-source catalogue of code principles, best practices and
-anti-patterns; code structure inside a service: the four layers, the dependency law, component
-organisation, what to test per layer.
+anti-patterns; code structure inside a service.
 **Delegates:** TDD ritual → `test-driven-development`; system design, topology,
 contracts and ADRs → `architecture`; domain model → `conceptual-modelling`; LinkML authoring and
 `make generate-models` → `linkml-engineering`; tooling, CI and import-linter contracts →
 `project-setup`; Gherkin → `bdd-gherkin`; UI tests → `ui-testing`; commit and PR mechanics →
 `meaningfy-git-workflow`; sensitive-data interaction safety → `guardrails`.
-**Related:** `meaningfy-code-review`, `ci-cd-delivery`, `epic-delivery`, and every skill named above.
+**Related:** `meaningfy-code-review`, `ci-cd-delivery`, `epic-delivery`.
 
 Answers `VER, ADQ, ROB` in `test-strategy`'s matrix (`references/software.md`).

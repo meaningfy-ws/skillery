@@ -31,6 +31,7 @@ email.
 - `estimation` — the effort ranges the offer prices.
 - `executive-communication` — the executive summary and the answer-first framing.
 - `guardrails` — the adversarial-reader subagent and the base report.
+- External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 
 ## Dispatch contract
 - **Input:** the client's requirements, the form wanted (formal proposal or proposal email),

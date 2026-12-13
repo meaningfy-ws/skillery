@@ -33,6 +33,8 @@ Read `references/channels/blog.md` when writing a blog article: it adds the one 
 the LinkedIn profile (the tone is still the default profile). Offer and internal message have no
 channel profile yet: use the default profile.
 
+External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
+
 ## Boundary & Related Skills
 
 **Owns:** the company voice profile and the register selection rule.
