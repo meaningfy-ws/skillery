@@ -340,3 +340,48 @@ works from the open issues listed in `seed.md`, and builds on `agent-runtime`.
 Figures from the same paper, as context only: at least 73.8 M output tokens, USD 16,300 to 27,100 at
 list prices; most of 378 delegated tasks were read-only. One project, no control group: no target is
 set from them.
+
+## Round 3: re-shape of stage 2 (owner, 2026-12-13, asked by the lead)
+
+The seed, in the owner's words: "Is there any open epic that questions L1-L5 checks? They seem to
+be too heavy and I'm not sure if they add any value." Then: "update the epic and add questioning
+the lense structure and refactor? And improve economic." The EPIC's no-go "No change to the lens
+catalogue beyond DEC-8" kept stage 2 from questioning the structure itself, so this is a re-shape
+(`epic-planning`, *When the bet itself is wrong*), not a PLAN revision. Round 3 of the four LARGE
+allows.
+
+## Q27: What should the L1 to L5 lens structure become?
+- Asked because: in #391's counts L2 finds most defects alone (4 of its 6 accepted); L3, L4 and
+  L5 mostly name one defect at three scales (12 of 28 accepted findings came from more than one
+  lens, 6 of them L3+L4+L5); L1 overlaps the adversarial tester and finds nothing without a
+  security surface.
+- Options: (a) three lenses: Correctness (today's L2), Design (L3+L4+L5), Security (L1); (b) one
+  review with no lenses; (c) keep five and trim the sets (DEC-6 as it stood); (d) trial first,
+  refactor in a later EPIC.
+- Rec: (a).
+- Answer: (a). → DEC-14
+
+## Q28: What should the review procedure be?
+- Asked because: each lens walks every catalogue entry of its region against the diff, the
+  heaviest part of a run.
+- Options: (a) diff-driven: read the diff and the spec, look for real defects, cite a catalogue id
+  when one applies, skip what a static check enforces; (b) exhaustive minus static checks (DEC-8 as
+  it stood); (c) exhaustive only on a recorded risk.
+- Rec: (a).
+- Answer: (a). → DEC-15
+
+## Q29: Which further savings does the EPIC take on? (several allowed)
+- Asked because: "improve economic". The model and effort per role is `agent-runtime`'s (#446).
+- Options: (a) no review run for a small stage with no recorded risk; (b) the epic-end review reads
+  only what no stage's review saw; (c) the adversarial tester carries the security checklist; (d)
+  measure runs, tokens and accepted findings per EPIC.
+- Rec: (a) and (b).
+- Answer: all four. → DEC-16, DEC-17, DEC-18, DEC-19
+
+Resolved by the lead and shown to the owner in the same turn: Q27 (a) puts Security "on a security
+surface" and Q29 (c) gives security to the tester. Together: on a security surface the tester runs
+with the security checklist, and the Security lens runs only on a recorded risk. → DEC-18
+
+Asked in the same round and kept out of this EPIC: where the owner's principle "never save
+effort on understanding; scale only the output" lives (answer: `guardrails` with pointers from the
+bindings, one direct PR).

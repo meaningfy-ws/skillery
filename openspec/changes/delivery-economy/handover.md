@@ -18,6 +18,8 @@ are in the PR body. Task 1.6's run is in `evidence/acceptance.md`.
 
 ## Open
 - O-2 (before 3.8) and O-4 (before 3.4): the owner decides.
+- The new and changed scenarios of the stage 2 re-shape (DEC-14 to DEC-20, re-gated in
+  [`evidence/clarity-gate.md`](evidence/clarity-gate.md)) await the owner's sign-off.
 
 ## Next
 Stage 2, task 2.1, once `workflow-engine` task 4.1 is on `develop`. Stage 2 was re-shaped on
