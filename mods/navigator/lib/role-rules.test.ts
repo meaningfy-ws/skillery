@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { normalise, readCommand } from './shell.ts'
-import { BUILTIN_KILL, commandMatches, deniedCommands, effective, inventoryNotes, roleOf, spawnModel } from './role-rules.ts'
+import { BUILTIN_KILL, commandMatches, deniedCommands, effective, inventoryNotes, roleOf, sandboxBypass, spawnModel } from './role-rules.ts'
 import type { RoleCall, RoleInput } from './role-rules.ts'
 
 // Task 1.2 (D-3, D-4): the role of a call and the match of a command pattern. Success: every row of the shared role
@@ -364,4 +364,96 @@ test('spawn-model never throws on odd input', () => {
   for (const input of [{ subagent_type: 5 }, { subagent_type: null, model: 7, prompt: {} }, { subagent_type: 'fork', prompt: 3 }, {}]) {
     assert.doesNotThrow(() => spawnModel(spawn(input), MODEL))
   }
+})
+
+// Task 1.6 (D-5, T-1): the sandbox-bypass rule. Success: a bypass that stays inside the harmless commands and the role's
+// families passes, and the first command outside them is named in a warn; failure: no bypass flag and a tool other than
+// Bash never get a verdict.
+
+const BYPASS = ' [role-rule: sandbox-bypass]'
+const bypass = (command: string, who: { agentId?: string; agentType?: string } = { agentId: 'a1', agentType: 'implementer' }, flag: unknown = true): RoleCall =>
+  ({ tool: 'Bash', input: { command, dangerouslyDisableSandbox: flag }, commands: normalise(command), ...who })
+const sandbox = (call: RoleCall, input: RoleInput = MODEL) => sandboxBypass(call, input)
+
+test('a builder bypassing the sandbox for a test run is not warned', () => {
+  assert.deepEqual(sandbox(bypass('cd /w && uv run pytest tests/a.py')), { verdict: 'allow' })
+})
+
+test('a builder bypassing for a command outside its families is warned, naming that command', () => {
+  const result = sandbox(bypass('uv run pytest tests/a.py && rm -rf build'))
+  assert.equal(result.verdict, 'warn')
+  assert.ok('text' in result && result.text.includes('rm -rf build') && !result.text.includes('pytest') && result.text.endsWith(BYPASS))
+  assert.ok('text' in result && /bypass/.test(result.text))
+})
+
+test('the command is named by its first words only', () => {
+  const result = sandbox(bypass('rm -rf a b c d e f g h'))
+  assert.ok('text' in result && result.text.includes('rm -rf a') && !result.text.includes('rm -rf a b'))
+})
+
+test('a harmless command passes, but not when it writes a file; /dev/null is no file', () => {
+  assert.deepEqual(sandbox(bypass('ls -la | wc -l', { agentId: 'a1', agentType: 'cold-reader' })), { verdict: 'allow' })
+  assert.deepEqual(sandbox(bypass('grep x notes 2>/dev/null; echo hi > /dev/null', { agentId: 'a1', agentType: 'cold-reader' })), { verdict: 'allow' })
+  const result = sandbox(bypass('echo hi > out.txt', { agentId: 'a1', agentType: 'cold-reader' }))
+  assert.equal(result.verdict, 'warn')
+  assert.ok('text' in result && result.text.includes('echo hi') && result.text.endsWith(BYPASS))
+})
+
+test('a command of a family the role has passes; of a family it lacks warns', () => {
+  assert.deepEqual(sandbox(bypass('git push origin x')), { verdict: 'allow' })
+  assert.equal(sandbox(bypass('git push origin x', { agentId: 'a1', agentType: 'code-reviewer' })).verdict, 'warn')
+  assert.equal(sandbox(bypass('docker ps', { agentId: 'a1', agentType: 'epic-planner' })).verdict, 'warn')
+})
+
+test('the lead has its families too, and is held to them', () => {
+  assert.deepEqual(sandbox(bypass('docker ps', {})), { verdict: 'allow' })
+  assert.equal(sandbox(bypass('rm -rf build', {})).verdict, 'warn')
+})
+
+test('an unlisted caller has no family: only a harmless command passes', () => {
+  const who = { agentId: 'a9', agentType: 'data-loader' }
+  assert.equal(sandbox(bypass('uv run pytest tests/a.py', who)).verdict, 'warn')
+  assert.deepEqual(sandbox(bypass('cd /w && ls', who)), { verdict: 'allow' })
+})
+
+test('no bypass flag, or a flag that is not true, gives no verdict', () => {
+  assert.deepEqual(sandbox(bypass('rm -rf build', undefined, false)), { verdict: 'allow' })
+  assert.deepEqual(sandbox(bypass('rm -rf build', undefined, 'true')), { verdict: 'allow' })
+  assert.deepEqual(sandbox({ tool: 'Bash', input: { command: 'rm -rf build' }, commands: [], agentId: 'a1', agentType: 'implementer' }), { verdict: 'allow' })
+})
+
+test('a tool other than Bash gets no verdict', () => {
+  assert.deepEqual(sandbox({ ...bypass('rm -rf build'), tool: 'Read' }), { verdict: 'allow' })
+})
+
+const DENY_BYPASS: RoleInput = { shipped: { ok: true, value: { ...INVENTORY, modes: { ...INVENTORY.modes, 'sandbox-bypass': 'deny' } } }, repo: null }
+
+test('with modes["sandbox-bypass"] = "deny" the same text is a deny; an unknown mode or a broken inventory is a warn', () => {
+  const call = bypass('uv run pytest tests/a.py && rm -rf build')
+  const warned = sandbox(call)
+  const denied = sandbox(call, DENY_BYPASS)
+  assert.equal(denied.verdict, 'deny')
+  assert.ok('text' in warned && 'text' in denied && denied.text === warned.text && denied.text.endsWith(BYPASS))
+  assert.deepEqual(sandbox(bypass('cd /w && uv run pytest tests/a.py'), DENY_BYPASS), { verdict: 'allow' })
+  const odd: RoleInput = { shipped: { ok: true, value: { ...INVENTORY, modes: { 'sandbox-bypass': 'loud' } } }, repo: null }
+  assert.equal(sandbox(call, odd).verdict, 'warn')
+  assert.equal(sandbox(call, { shipped: null, repo: null }).verdict, 'warn')
+})
+
+test('D-22: a command nested past the reader depth cannot be checked, so it warns, or is denied in deny mode', () => {
+  const command = nest('uv run pytest tests/a.py', 10)
+  assert.equal(readCommand(command).complete, false)
+  const warned = sandbox(bypass(command))
+  assert.equal(warned.verdict, 'warn')
+  assert.ok('text' in warned && /could not be read/.test(warned.text) && /cannot be checked/.test(warned.text) && warned.text.endsWith(BYPASS))
+  assert.equal(sandbox(bypass(command), DENY_BYPASS).verdict, 'deny')
+  const named = sandbox(bypass(`rm -rf build && ${command}`))
+  assert.ok('text' in named && named.text.includes('rm -rf build') && !/could not be read/.test(named.text))
+})
+
+test('sandbox-bypass never throws on odd input, nor with a broken inventory', () => {
+  const odd = { tool: 'Bash', input: { command: 5, dangerouslyDisableSandbox: true }, commands: [] }
+  assert.doesNotThrow(() => sandbox(odd))
+  assert.doesNotThrow(() => sandbox(bypass('rm x'), { shipped: null, repo: null }))
+  assert.equal(sandbox(bypass('rm x'), { shipped: null, repo: null }).verdict, 'warn')
 })

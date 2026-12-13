@@ -154,6 +154,44 @@ export function spawnModel(call: RoleCall, input: RoleInput): RoleVerdict {
   return { verdict: modes['spawn-model'] === 'deny' ? 'deny' : 'warn', text: `${problems.join(' ')} [role-rule: spawn-model]` }
 }
 
+const patternsOf = (families: unknown, name: string): string[] => {
+  const list = isObject(families) ? families[name] : undefined
+  return Array.isArray(list) ? list.filter((pattern): pattern is string => typeof pattern === 'string') : []
+}
+
+/**
+ * Pure (D-5, fourth rule; T-1): a `Bash` call with `dangerouslyDisableSandbox: true`, of any caller, the lead included. Each
+ * command it runs is fine when it is `harmless` and writes no file but `/dev/null`, or when it is in a family of the caller
+ * role's `bypass` list (`unlisted` has none). The first command that is neither is named, by its first words.
+ * A reading that is not complete (D-22) is a verdict too, even when every command it reached is fine. The mode `deny` of
+ * `modes["sandbox-bypass"]` refuses the call; absent, unknown or an unreadable inventory is a warn. Never throws.
+ */
+export function sandboxBypass(call: RoleCall, input: RoleInput): RoleVerdict {
+  const command = call.input['command']
+  if (call.tool !== 'Bash' || call.input['dangerouslyDisableSandbox'] !== true || typeof command !== 'string') return { verdict: 'allow' }
+  const { inventory } = effective(input)
+  const role = roleOf(call.agentId, call.agentType, inventory)
+  const roles = isObject(inventory['roles']) ? inventory['roles'] : {}
+  const row = roles[role]
+  const bypass = isObject(row) && Array.isArray(row['bypass']) ? row['bypass'] : []
+  const families = inventory['command_families']
+  const own = bypass.flatMap((name) => (typeof name === 'string' ? patternsOf(families, name) : []))
+  const harmless = patternsOf(families, 'harmless')
+  const fine = (each: Command): boolean =>
+    (harmless.some((pattern) => commandMatches(pattern, each)) && each.writes.every((target) => target.text === '/dev/null'))
+    || own.some((pattern) => commandMatches(pattern, each))
+  const reading = readCommand(command)
+  const outside = reading.commands.find((each) => !fine(each))
+  if (!outside && reading.complete) return { verdict: 'allow' }
+  const modes = isObject(inventory['modes']) ? inventory['modes'] : {}
+  const verdict = modes['sandbox-bypass'] === 'deny' ? 'deny' : 'warn'
+  if (!outside) {
+    return { verdict, text: 'Part of the command could not be read, so the sandbox bypass cannot be checked: split the command, or drop the bypass. [role-rule: sandbox-bypass]' }
+  }
+  const named = outside.words.slice(0, 3).map((word) => word.text).join(' ')
+  return { verdict, text: `\`${named}\` may not use the sandbox bypass: keep the bypass to the command families of your role, or drop the bypass. [role-rule: sandbox-bypass]` }
+}
+
 /**
  * Pure (agent-runtime D-6, role-rules D-3): no `agent_id` and no `agent_type` is `lead`; else the `agent_type`
  * without a prefix that is one of the inventory's bundles is looked up in the rows' `agents` lists. Not found, a
