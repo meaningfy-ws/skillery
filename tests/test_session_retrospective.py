@@ -634,3 +634,170 @@ def test_agents_selects_by_days_or_session_and_exits_1_with_no_match(tree, tmp_p
             os.utime(p, (old, old))
     assert _agents(root)[0] == 1
     assert _agents(root, None, "--days", "60")[0] == 0
+
+
+# --- review-restructure task 1.2: the review-cost record -----------------------------------------
+
+MARK_RISK = MARK_X2 + " risk=recorded"
+
+
+def _rv(lens, acc, extra="", stage=2):
+    return f"result: stage={stage} role=reviewer lens={lens} findings=2 accepted={acc}{extra}"
+
+
+def _late(source, lens, stage=2, acc=1):
+    return f"result: stage={stage} role=late source={source} lens={lens} findings=1 accepted={acc}"
+
+
+def _evidence(tmp_path, folder, text, name="review-cost.md"):
+    path = tmp_path / "changes" / folder / "evidence" / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    return path
+
+
+def _cost(tmp_path, records, agents=None, evidence=()):
+    """Digest, then report with evidence files; returns (review-cost rows as dicts, signals text, digest folder)."""
+    root = _write_session(tmp_path, [USER, *records, COST10], agents=agents)
+    out = tmp_path / "out"
+    digest_mod.digest(root, out, 36500)
+    report_mod.main(out, [str(p) for p in evidence])
+    lines = (out / "review-cost.tsv").read_text().splitlines()
+    return [dict(zip(lines[0].split("\t"), l.split("\t"))) for l in lines[1:]], (out / "signals.txt").read_text(), out
+
+
+def _lens_run(lens_lines):
+    """A lead and one reviewer agent: worker lines, then lead lines; (lead records, agents)."""
+    worker = [_brief(2)] + [_a(3 + i, _text(w)) for i, (w, _) in enumerate(lens_lines)]
+    lead = [_a(1, _text(MARK_X2))] + [_a(10 + i, _text(l)) for i, (_, l) in enumerate(lens_lines)]
+    return lead, {"r": worker}
+
+
+def test_result_re_reads_the_late_role():
+    assert digest_mod.RESULT_RE.match(_late("ci", "design"))
+    assert not digest_mod.RESULT_RE.match(_late("ci", "design").replace("role=late", "role=other"))
+
+
+def test_a_grouped_run_with_a_line_per_lens_shares_its_tokens_and_cost(tmp_path):
+    lead, agents = _lens_run([(_rv("correctness", "-"), _rv("correctness", 2)), (_rv("design", "-"), _rv("design", 1))])
+    rows, _, _ = _cost(tmp_path, lead, agents)
+    by = {r["lens"]: r for r in rows}
+    assert set(by) == {"correctness", "design"}
+    assert [(by[l]["units"], by[l]["cost"], by[l]["runs"]) for l in by] == [("6", "2.00", "1")] * 2
+    assert (by["correctness"]["accepted"], by["design"]["accepted"]) == ("2", "1")
+    assert by["correctness"]["epic"] == "x" and by["correctness"]["stage"] == "2" and by["correctness"]["role"] == "reviewer"
+
+
+def test_an_old_grouped_line_is_reported_in_the_new_ids(tmp_path):
+    lead, agents = _lens_run([(WORKER_LINE, LEAD_LINE)])
+    rows, _, out = _cost(tmp_path, lead, agents)
+    by = {r["lens"]: r for r in rows}
+    assert set(by) == {"security", "correctness"}
+    assert [(by[l]["units"], by[l]["cost"]) for l in by] == [("3", "1.67")] * 2
+    assert sum(int(r["findings"]) for r in rows) == 3 and sum(int(r["accepted"]) for r in rows) == 1  # counts are not doubled
+    assert "L1+L2" in (out / "rounds.tsv").read_text()  # rounds.tsv keeps the raw line
+
+
+def test_the_three_old_design_lenses_are_one_row(tmp_path):
+    w, l = (WORKER_LINE.replace("L1+L2", "L3+L4+L5"), LEAD_LINE.replace("L1+L2", "L3+L4+L5"))
+    rows, _, _ = _cost(tmp_path, *_lens_run([(w, l)]))
+    assert [(r["lens"], r["runs"], r["units"]) for r in rows] == [("design", "1", "6")]
+
+
+@pytest.mark.parametrize("extra, critical, warnings", [("", "2", 0), (" critical=1", "1", 0), (" critical=3", "2", 1)])
+def test_critical_defaults_to_accepted_and_is_capped_at_it(tmp_path, extra, critical, warnings):
+    rows, signals, _ = _cost(tmp_path, *_lens_run([(_rv("design", "-"), _rv("design", 2, extra))]))
+    assert [(r["accepted"], r["critical"]) for r in rows] == [("2", critical)]
+    assert f"warnings: {warnings}" in signals
+
+
+def test_the_risk_flag_follows_the_mark_in_force_for_the_round(tmp_path):
+    lead = [_a(1, _text(MARK_RISK)), _a(3, _text(_rv("design", 1))), _a(5, _text(MARK_X2)),
+            _a(7, _text(_rv("design", 1, stage=3)))]
+    rows, _, _ = _cost(tmp_path, lead)
+    assert {(r["stage"], r["risk"]) for r in rows} == {("2", "risk"), ("3", "-")}
+
+
+def test_a_subagent_round_takes_the_risk_of_its_spawn_mark(tmp_path):
+    lead = [_a(1, _text(MARK_RISK)), _a(5, _text(MARK_X2)), _a(10, _text(_rv("design", 1)))]
+    rows, _, _ = _cost(tmp_path, lead, {"r": [_brief(2), _a(3, _text(_rv("design", "-")))]})
+    assert [(r["risk"], r["units"]) for r in rows] == [("risk", "6")]
+
+
+def test_a_transcript_round_without_an_agent_keeps_its_row_and_warns(tmp_path):
+    rows, signals, _ = _cost(tmp_path, [_a(1, _text(MARK_X2)), _a(3, _text(_rv("design", 1)))])
+    assert [(r["units"], r["cost"], r["runs"]) for r in rows] == [("-", "-", "1")]
+    assert "warnings: 1" in signals
+
+
+def test_two_late_lines_with_equal_counts_and_different_sources_are_two_rounds(tmp_path):
+    lead = [_a(1, _text(MARK_X2)), _a(3, _text(_late("checker", "design"))), _a(5, _text(_late("ci", "design")))]
+    rows, signals, out = _cost(tmp_path, lead)
+    assert [(r["role"], r["lens"], r["runs"], r["units"], r["critical"]) for r in rows] == [("late", "design", "2", "-", "2")]
+    assert len((out / "rounds.tsv").read_text().splitlines()) == 3
+    assert "warnings: 0" in signals  # a late line has no agent and needs none
+
+
+def test_a_late_line_never_fills_a_worker_round(tmp_path):
+    lead, agents = _lens_run([(_rv("design", "-"), _rv("design", 1))])
+    lead.append(_a(20, _text(_late("ci", "design"))))
+    rows, _, _ = _cost(tmp_path, lead, agents)
+    assert {(r["role"], r["runs"], r["accepted"]) for r in rows} == {("reviewer", "1", "1"), ("late", "1", "1")}
+
+
+def test_recall_per_lens_and_a_recall_miss_for_a_covered_lens(tmp_path):
+    lead, agents = _lens_run([(_rv("correctness", "-"), _rv("correctness", 3)), (_rv("design", "-"), _rv("design", 0))])
+    lead += [_a(20, _text(_late("ci", "correctness"))), _a(22, _text(_late("checker", "security")))]
+    _, signals, _ = _cost(tmp_path, lead, agents)
+    assert "RECALL MISS: x stage=2 lens=correctness source=ci" in signals
+    assert "MISS: x stage=2 lens=security" not in signals
+    assert "recall epic=x lens=correctness 0.75 (3/4)" in signals
+    assert "recall epic=x lens=security 0.00 (0/1)" in signals
+    assert "recall epic=x lens=design -" in signals and "SKIP MISS" not in signals
+
+
+def test_a_late_critical_in_a_stage_with_no_review_is_a_skip_miss(tmp_path):
+    lead, agents = _lens_run([(_rv("correctness", "-"), _rv("correctness", 1))])
+    lead.append(_a(20, _text(_late("checker", "correctness", stage=3))))
+    _, signals, _ = _cost(tmp_path, lead, agents)
+    assert "SKIP MISS: x stage=3 lens=correctness source=checker" in signals
+    assert "RECALL MISS" not in signals
+
+
+def test_evidence_lines_count_without_a_twin_and_drop_with_one(tmp_path):
+    lead, agents = _lens_run([(_rv("correctness", "-"), _rv("correctness", 1))])
+    twin = _evidence(tmp_path, "x", f"{_rv('correctness', 1)}\n```\n{_late('ci', 'design')}\n```\n{_late('ci', 'correctness')}\n")
+    arch = _evidence(tmp_path, "archive/2026-12-20-review-restructure", f"- {_late('after-merge', 'design', acc=2)}\n", "acceptance.md")
+    rows, signals, out = _cost(tmp_path, lead, agents, [twin, arch])
+    key = lambda r: (r["epic"], r["role"], r["lens"], r["runs"], r["critical"])
+    assert sorted(map(key, rows)) == [("review-restructure", "late", "design", "1", "2"), ("x", "late", "correctness", "1", "1"),
+                                      ("x", "reviewer", "correctness", "1", "1")]
+    assert "warnings: 0" in signals
+    before = (out / "review-cost.tsv").read_text()
+    report_mod.main(out, [str(twin), str(arch)])  # a second run counts nothing twice
+    assert (out / "review-cost.tsv").read_text() == before
+
+
+def test_an_evidence_line_with_an_old_id_is_filed_under_the_new_one(tmp_path):
+    ev = _evidence(tmp_path, "x", f"{_rv('L3+L4', 1)}\n")
+    rows, _, _ = _cost(tmp_path, [_a(1, _text(MARK_X2))], evidence=[ev])
+    assert [(r["lens"], r["units"]) for r in rows] == [("design", "-")]
+
+
+def test_a_missing_evidence_file_exits_2_and_writes_nothing(tmp_path, capsys):
+    root = _write_session(tmp_path, [USER, _a(1, _text(MARK_X2)), COST10])
+    out = tmp_path / "out"
+    digest_mod.digest(root, out, 36500)
+    with pytest.raises(SystemExit) as exc:
+        report_mod.main(out, [str(tmp_path / "nope.md")])
+    assert exc.value.code == 2 and "nope.md" in capsys.readouterr().err
+    assert not (out / "review-cost.tsv").exists() and not (out / "signals.txt").exists()
+
+
+def test_the_command_line_takes_evidence_files(tmp_path):
+    ev = _evidence(tmp_path, "x", f"{_late('ci', 'design')}\n")
+    root = _write_session(tmp_path, [USER, _a(1, _text(MARK_X2)), COST10])
+    out = tmp_path / "out"
+    digest_mod.digest(root, out, 36500)
+    report_mod.cli([str(out), "--evidence", str(ev)])
+    assert "\tlate\tdesign\t" in (out / "review-cost.tsv").read_text()

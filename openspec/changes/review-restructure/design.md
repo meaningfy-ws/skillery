@@ -226,3 +226,20 @@ closes the sign-off left open by `delivery-economy`.
 Scope added after the gate (2026-12-13): task 2.10, retiring the scenario sign-off step (folded in
 from `retire-scenario-sign-off`). The gate's 9.2/10 did not cover it; re-check it at the start of
 stage 2.
+
+## Delivery decisions
+
+Taken by the lead, under P-0010, unless the entry names the owner. They override the text above
+where they differ; each names its undo.
+
+- **DD-1 Merge on local gates (stage 1, 2026-12-14).** Rule P-0009: `merge-on: local-gates`,
+  `ci-lanes: partial`; merged with `merge-ready.sh local-gates` and `--admin`, which overrides
+  "merge only on green CI" (#415). Undo: merge with `merge-ready.sh ci`.
+- **DD-2 Counts of a split old group sit on its first id (stage 1, task 1.2).** D-5 shares a run's
+  cost between the ids of an old group but does not say where its findings, accepted and critical
+  go; putting them on every id would double them. They go on the first id of the D-4 map
+  (`L1+L2` → `security`), with units and cost shared. Only this EPIC's own stage 1 rounds use old
+  ids. Undo: change `cost_rows` in `epic_report.py` to put them on another id.
+- **DD-3 One miss line per late round (stage 1, task 1.2).** A `role=late` line with `accepted=2`
+  prints one `RECALL MISS` or `SKIP MISS` line; recall still counts both Criticals. Undo: repeat the
+  line per Critical in `review_lines`.
