@@ -1,7 +1,7 @@
 # Hand-over: lead-economy, after stage 1
 
 ## Done
-Stage 1, PR #<n> (merged by the merge command after this note).
+Stage 1, PR #498 (merged by the merge command after this note).
 
 ## Decided since the PLAN
 D-1 (design.md, Delivery decisions). D-2: merged under `merge-on: local-gates; ci-lanes: partial`
