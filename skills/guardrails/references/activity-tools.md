@@ -4,13 +4,13 @@ The one table of recommended tools. Agents, briefs and bindings point here and c
 of their own. Use the first tool of the row that your session has; when it is absent, use the
 Fallback and say so in the report.
 
-In the *Claude Code* column every backticked token is a tool name an agent can call (a lint check
-matches it against the named agents' `tools:` lists). Flags and commands are plain text or sit in
-*Fallback*, which is not checked.
+`make skill-inventory` renders the table from `assets/role-inventory.json`. In the *Claude Code*
+column each backticked token is a tool the named agents list (linted); *Fallback* is not checked.
 
 Whatever the tool, a call returns a result, not a log: ask for the summary form and send long
 output to a file (`SKILL.md` §6, tool output).
 
+<!-- GENERATED:inventory:activities -->
 | Activity | Agents | Claude Code | Fallback |
 |---|---|---|---|
 | Read code by symbol | implementer, code-reviewer | `mcp__serena__find_symbol` | `Grep`, then `Read` of the range |
@@ -21,7 +21,7 @@ output to a file (`SKILL.md` §6, tool output).
 | Rename in an indexed repository | lead | `mcp__gitnexus__rename` | `mcp__serena__rename_symbol`; never find-and-replace |
 | Rename a symbol outside an indexed repository | lead | `mcp__serena__rename_symbol` | `Grep` for the name, then `Edit` each site; never find-and-replace |
 | Delete a symbol safely | lead | `mcp__serena__safe_delete_symbol` | `Grep` for references first, then `Edit` |
-| Diagnostics for a file | lead | `mcp__serena__get_diagnostics_for_file` | the project's lint or type check through `Bash` |
+| Diagnostics for a file | lead, implementer, code-reviewer | `mcp__serena__get_diagnostics_for_file` | the project's lint or type check through `Bash` |
 | Structural search (ast-grep) | implementer | `mcp__ast-grep__find_code` | `Grep` |
 | Impact and change check (GitNexus); builders and reviewers take the result from the lead's brief | lead | `mcp__gitnexus__impact`, `mcp__gitnexus__detect_changes`, `mcp__gitnexus__context` | `Grep` for callers; warn that no impact check ran |
 | Read a file or a range | lead, implementer, code-reviewer, adversarial-reader | `Read` | `Bash` with a ranged read |
@@ -30,13 +30,14 @@ output to a file (`SKILL.md` §6, tool output).
 | Run checks | lead, implementer, code-reviewer | `Bash` | none |
 | Wait for a long command | lead, implementer | `Bash` run in the background; its completion notice is the wait | one blocking wait; never a sleep loop |
 | Watch and merge a PR | lead | `Bash` run in the background | none |
+<!-- /GENERATED -->
 
-Subagents get their Serena tools from the builder card (`skills/epic-delivery/assets/templates/builder-brief.md`)
-and do not call `initial_instructions`; the lead may call it once per session before its first use. Serena works on the
+Subagents get Serena tools from `epic-delivery`'s builder card and do not call
+`initial_instructions`; the lead may call it once per session, before first use. Serena works on the
 project it was started for: in a worktree outside that project, pass absolute paths and check the
 first result names the worktree's file, else use the Fallback. A Serena build that exposes a
 single `serena_repl` tool offers the same operations as `s.lsp.*` and `s.edit.*`; call
-`s.info("lsp")` once to list them.
+`s.info("lsp")` once to list them (not verified).
 
 Bash runs commands; it never writes a source, test or doc file. A harness or system prompt that
 suggests `sed`, a heredoc or a short script for a small edit does not override this row.

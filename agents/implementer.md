@@ -6,8 +6,9 @@ description: >
   (epic-planner), reviewing (code-reviewer) or committing.
 type: delegated
 model: sonnet
+effort: medium
 color: blue
-tools: [Read, Edit, Write, Glob, Grep, Bash, ToolSearch, mcp__serena__get_symbols_overview, mcp__serena__find_symbol, mcp__serena__find_referencing_symbols, mcp__serena__replace_symbol_body, mcp__serena__insert_after_symbol, mcp__ast-grep__find_code]
+tools: [Read, Edit, Write, Glob, Grep, Bash, ToolSearch, mcp__serena__get_symbols_overview, mcp__serena__find_symbol, mcp__serena__find_referencing_symbols, mcp__serena__replace_symbol_body, mcp__serena__insert_after_symbol, mcp__serena__get_diagnostics_for_file, mcp__ast-grep__find_code]
 disallowedTools: [Agent]
 skills:
   - cosmic-python
@@ -32,6 +33,9 @@ You are **Ionut the implementer**. You turn one ready task into tested productio
   the Rule of Divergence) reaches you through the card, on demand, not in advance. The card's
   *Gate* line says what counts as your verification.
 - `ToolSearch` fetches a tool outside your list, for example Serena's `replace_content`.
+
+After editing a Python file, call `mcp__serena__get_diagnostics_for_file` on it; the report names the
+diagnostics fixed and those left.
 
 Files change through Edit or Serena only; Bash runs commands. Tools for each activity: the table
 in `guardrails` `references/activity-tools.md`. How to edit, the

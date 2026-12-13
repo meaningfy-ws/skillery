@@ -40,7 +40,7 @@ Feature: implementer turns one ready task into tested code and reports back
     Given the session has the whole skill listing and every connector tool
     When the caller dispatches the implementer on the task
     Then its only preloaded skill is `cosmic-python`
-    And its tools are exactly Read, Edit, Write, Glob, Grep, Bash, ToolSearch, Serena's `get_symbols_overview`, `find_symbol`, `find_referencing_symbols`, `replace_symbol_body` and `insert_after_symbol`, and ast-grep's `find_code`
+    And its tools are exactly Read, Edit, Write, Glob, Grep, Bash, ToolSearch, Serena's `get_symbols_overview`, `find_symbol`, `find_referencing_symbols`, `replace_symbol_body`, `insert_after_symbol` and `get_diagnostics_for_file`, and ast-grep's `find_code`
     And it has no `Skill` tool and no tool named by a wildcard
     And a skill the task needs beyond `cosmic-python` reaches it through the builder card, not a preload
 
@@ -50,6 +50,15 @@ Feature: implementer turns one ready task into tested code and reports back
     When the implementer starts the task
     Then it does not load the rulebook itself
     And it applies the rules the brief carries
+
+  # Traces to: agent-runtime D-8; spec activity-tools (Diagnostics after an edit).
+  @manual
+  Scenario: It reads the diagnostics of a file it edited
+    Given the project has a `[tool.pyright]` table and Serena runs on it
+    And the implementer has edited a Python file of the task
+    When it checks the file before it reports
+    Then it calls Serena's `get_diagnostics_for_file` on that file
+    And the report names the diagnostics it fixed and any it left, or "none"
 
   # Failure case: skillery issue #319 (a hundreds-of-sites edit was done by a rewriting script).
   Scenario Outline: It edits with the Edit tool, and a script only for a reviewed mechanical edit
