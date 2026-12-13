@@ -158,7 +158,7 @@ Feature: code-reviewer reviews one change through one lens or one lens group, or
     And the project has the code-intelligence servers `serena`, `ast-grep` and `gitnexus`
     When the caller dispatches the code-reviewer with lens "L1"
     Then it can read, search and run commands
-    And it can call Serena's `get_symbols_overview`, `find_symbol` and `find_referencing_symbols`
+    And it can call Serena's `get_symbols_overview`, `find_symbol`, `find_referencing_symbols` and `get_diagnostics_for_file`
     And it is offered no tool of the `gitnexus` or `ast-grep` servers
     And no other connector tool and no file-editing tool is offered to it
     And its report reaches the caller
@@ -167,9 +167,18 @@ Feature: code-reviewer reviews one change through one lens or one lens group, or
   Scenario: It starts with one preload and the exact read-only tool list
     When the caller dispatches the code-reviewer with lens "L1"
     Then its only preloaded skill is `meaningfy-code-review`
-    And its tools are exactly Read, Grep, Glob, Bash, ToolSearch and Serena's `get_symbols_overview`, `find_symbol` and `find_referencing_symbols`
+    And its tools are exactly Read, Grep, Glob, Bash, ToolSearch and Serena's `get_symbols_overview`, `find_symbol`, `find_referencing_symbols` and `get_diagnostics_for_file`
     And it has no `Skill` tool, no tool named by a wildcard and no edit tool
-    And its role is `reviewer-single` and its model the mid model the matrix names for it
+    And its role is `reviewer-single` and its model the mid model the role inventory names for it
+
+  # Traces to: agent-runtime D-8; spec activity-tools (Diagnostics after an edit).
+  @manual
+  Scenario: It reads the diagnostics of a changed file
+    Given the project has a `[tool.pyright]` table and Serena runs on it
+    And the change under review edits a Python file
+    When the code-reviewer reviews that file with lens "L3"
+    Then it calls Serena's `get_diagnostics_for_file` on the file and edits nothing
+    And a diagnostic the change introduced stands in the findings with its file and line
 
   # Traces to: D-14; spec rules-first-routing (Rules reach a subagent through its brief).
   Scenario: The rules arrive in the brief
