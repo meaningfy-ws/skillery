@@ -12,6 +12,15 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Fixed
+
+- `make lint` now reads the declared appetite of an EPIC (the first size word of `## Appetite`), so
+  "LARGE. Not VERY LARGE" is checked against the LARGE `design.md` budget, not the VERY LARGE one.
+- `test-suite-care`: `phase_times` appends to its output files, so a `make test` with several
+  pytest sessions keeps every session's timings; use a fresh output folder per run.
+- `epic-planning`: step 6 now says one subagent writes the spec deltas at LARGE and above, and an
+  inline write there is recorded as a decision in `design.md`.
+
 ## [4.0.0] - 2026-12-14
 
 **Upgrading from 3.25.** Five changes need your action or a decision. Read the BREAKING entries
