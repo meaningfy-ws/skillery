@@ -15,6 +15,11 @@ Seeds and the owner's answers: `inputs/seed.md`, `inputs/qa.md`.
 **Re-shaped 2026-12-13** (stage 2 only, DEC-20): the owner questioned the five-lens structure
 itself; stage 2 now restructures the review instead of only trimming its sets (`inputs/qa.md`,
 round 3).
+**Re-planned 2026-12-13** (owner: "yes, re-plan AR and DE now"): stages may not wait for another
+EPIC's stages (`flow-delivery`). This EPIC closes after stage 1; stage 2 becomes the EPIC
+`review-restructure` (after `workflow-engine` is archived) and stage 3 the EPIC `test-control`
+(after `role-rules`, split from `agent-runtime`, is archived). The sections below keep the original
+shape as the record; the seeds of the two EPICs carry the moved tasks.
 
 ## Appetite
 

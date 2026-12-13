@@ -16,17 +16,19 @@ are in the PR body. Task 1.6's run is in `evidence/acceptance.md`.
 - O-3: P-0009 restated as `merge-on: local-gates; ci-lanes: partial` on branch
   `docs/p-0009-merge-policy`, to merge after #459.
 
-## Open
-- O-2 (before 3.8) and O-4 (before 3.4): the owner decides.
-- The new and changed scenarios of the stage 2 re-shape (DEC-14 to DEC-20, re-gated in
-  [`evidence/clarity-gate.md`](evidence/clarity-gate.md)) await the owner's sign-off.
+## Re-planned 2026-12-13 (owner)
+This EPIC closes after stage 1. Stage 2 moved to `review-restructure` (after `workflow-engine` is
+archived), stage 3 to `test-control` (after `role-rules` is archived); their seeds carry the tasks
+word for word. O-2 and O-4 moved to `test-control`; the sign-off of the stage 2 re-shape scenarios
+moved to `review-restructure`. Retrospective counts: [`evidence/retro-2026-12-13.md`](evidence/retro-2026-12-13.md).
 
 ## Next
-Stage 2, task 2.1, once `workflow-engine` task 4.1 is on `develop`. Stage 2 was re-shaped on
-`feature/delivery-economy-reshape` (three lenses, DEC-14 to DEC-20); that branch rebases onto this
-one after the merge. Read first: `tasks.md` §2, `design.md` D-5 to D-7 as re-shaped.
+§4 of `tasks.md`: split the deltas, docs for stage 1, archive. Read
+[`spec-stewardship`](../../../skills/spec-stewardship/SKILL.md) for the archive.
 
 ## Prompt
-Act as the team lead. Deliver stage 2 of openspec/changes/delivery-economy from handover.md, once
-workflow-engine task 4.1 is on develop and the re-shape branch has merged. Commit and push freely;
-ask me before merging. Bring O-2 and O-4 to me; do not decide them.
+Act as the team lead. Close openspec/changes/delivery-economy by §4 of its tasks.md, in a new
+worktree on a branch from develop: move the stage 2 delta parts to openspec/changes/review-restructure
+and the stage 3 parts to openspec/changes/test-control, add the missing stage 1 docs, archive with
+spec-stewardship. Ask me nothing (rule P-0010): commit, push, open the PR and merge it once make
+validate and make validate-spine are green and the review is done.

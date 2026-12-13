@@ -1,8 +1,13 @@
 > Derives from: EPIC `agent-runtime` ([`proposal.md`](proposal.md)); design in [`design.md`](design.md), tables in [`plan-tables.md`](plan-tables.md).
 
 Three stages, one pull request each, numbered 2 to 4 as in the EPIC. Logic is test-first; the tests of
-each task are in `plan-tables.md#t-7-tests-and-deltas`. Order: 2 and 3 wait for nothing; 3 before 4;
-tasks 4.5 to 4.7 wait for `workflow-engine`. Each stage start reads T-5 again.
+each task are in `plan-tables.md#t-7-tests-and-deltas`. Order: 2 and 3 wait for nothing; 3 before 4.
+Each stage start reads T-5 again.
+
+**Re-planned 2026-12-13** (owner: "yes, re-plan AR and DE now"): this EPIC closes after task 4.4.
+Tasks 4.5 to 4.10, which waited for `workflow-engine`, moved word for word to the EPIC
+[`role-rules`](../role-rules/inputs/seed.md), which starts after `workflow-engine` is archived. What
+is left is §5, which waits for nothing.
 
 ## 2. Triggers (closes #445, #447, #448)
 
@@ -37,12 +42,14 @@ tasks 4.5 to 4.7 wait for `workflow-engine`. Each stage start reads T-5 again.
 - [x] 4.2 `no-poll-loops`: the argument of `bash -c`, `sh -c` and `zsh -c` is read as a command, and `env`, `nohup` and `sudo` are skipped, test-first (`design.md#invariants`, INV-2; the set is `plan-tables.md#how-a-command-matches`). **Accept:** every shape denied bare is denied wrapped; quoted text of `echo` and `grep` stays allowed.
 - [x] 4.3 `rules-first`: the `SubagentStart` hook, test-first; the builder card's Rules line; item 5 of `team-and-briefs.md`; `hooks.yaml` (`design.md#d-11-rules-at-a-subagents-start-dec-16`). Depends on 4.1. **Accept:** the test cases of T-7; the card has at most 2,048 bytes.
 - [x] 4.4 `agent_audit.py agents`, test-first; the typed command in `rule-steward`'s report (`design.md#d-12-one-audit-script-dec-18`). **Accept:** on a made transcript every column of `plan-tables.md#t-4-what-the-audit-prints-d-12` has a known count; no prompt text is printed.
-- [ ] 4.5 Entry check for the engine: E-1 to E-5 on `develop`, from its tasks 2.8, 2.10, 3.1 and 3.2 (`design.md#d-9-stage-4-needs-five-things-from-the-engine-whichever-it-is-dec-25`). E-2 first: a rule of ours must run with no active workflow. **Accept:** each need has a file and a line; a missing one is an issue on `workflow-engine`, and 4.6 and 4.7 wait while 4.2 to 4.4 may ship as their own pull request.
-- [ ] 4.6 `lib/role-rules.ts`: role of a call, inventory and repository file, match, the three rules, the built-in kill patterns, test-first (`design.md#d-10-spawn-and-bypass-rules-warn-kill-rules-deny-dec-14-dec-17`, `plan-tables.md#t-1-the-role-inventory`). Depends on 4.1, 4.5. **Accept:** the test rows of T-7; INV-2 as a property; a run over the recorded spawns and bypasses is in `evidence/role-rules-replay.md` with the calls that would have warned or been denied.
-- [ ] 4.7 The rules in the engine's list, the inventory linked into the mod's `data/` (one entry in `MOD_DATA`, `tools/bundle_gen/gen.py`), ids in `strict.ts` and `hooks.yaml`. Depends on 4.6. **Accept:** through the real hook, with no active workflow, one spawn warns and one builder's `pkill -f` is denied; `make mods` green.
-- [ ] 4.8 Docs: `docs/environment/navigator.md` (the three rules, the repository file, what does not work without the bundle), `docs/development/hooks.md`, `mods.md`, CHANGELOG; `make bundles`, `make skill-inventory`, `make validate`, `make validate-spine`. **Accept:** all green.
-- [ ] 4.9 Draft the issue for the switch to deny with its measure (`design.md#d-10-spawn-and-bypass-rules-warn-kill-rules-deny-dec-14-dec-17`) and the closing notes for #327, #441 and #446; post them only after the owner's yes. **Accept:** the drafts are in `evidence/`.
-- [ ] 4.10 Acceptance: `implementer.feature` (wrapped poll, `pkill -f`, rules at start) and `role-inventory.feature` by hand; `agent_audit.py agents` over this stage's own sessions. **Accept:** proofs 5, 6 and 7 are in `evidence/acceptance.md`; an Opus run outside its role is explained or fixed.
+Tasks 4.5 to 4.10: moved to [`role-rules`](../role-rules/inputs/seed.md) (re-planned 2026-12-13).
+
+## 5. Close (re-planned 2026-12-13; waits for nothing)
+
+- [ ] 5.1 Split: move the parts of the `role-inventory` delta (and of any other delta) that only 4.6 and 4.7 implement into `openspec/changes/role-rules/specs/`; leave in this change only what stages 2 to 4.4 built; move nothing else (`spec-stewardship`). **Accept:** every requirement left in this change's `specs/` has a test or a `@manual` scenario on `develop`; `make validate-spine` green.
+- [ ] 5.2 Docs for what 4.2 to 4.4 shipped, where missing: `docs/development/hooks.md` (wrapped poll, rules at subagent start), CHANGELOG. **Accept:** `make validate` green.
+- [ ] 5.3 Task 2.11 closes as recorded (proof 2 fails with superpowers on; the owner's decision: cut further in a follow-up EPIC); proof 3 run by hand if not yet. **Accept:** `evidence/acceptance.md` says so.
+- [ ] 5.4 Archive (`spec-stewardship`). **Accept:** the change is under `openspec/changes/archive/`; `make validate`, `make validate-spine` green.
 
 ## Roadmap
 
@@ -51,9 +58,9 @@ tasks 4.5 to 4.7 wait for `workflow-engine`. Each stage start reads T-5 again.
 | 2 | nothing; the scenarios are signed off (2026-12-13) | `orchestrate-external-skills` when it lands second (DEC-11) |
 | 3 | pull request 442, or a rebase | stage 4; `delivery-economy` reads path, schema and role lookup |
 | 4, tasks 4.1 to 4.4 | stage 3 | |
-| 4, tasks 4.5 to 4.10 | `workflow-engine` merged (DEC-1), with its tasks 2.8, 2.10, 3.1 and 3.2 | `delivery-economy` stage 3 |
+| 5, close | nothing | `role-rules` reads the archived design |
 
-After stage 4: the switch to deny, in its own pull request, after one delivered EPIC (D-10).
+Tasks 4.5 to 4.10 and the switch to deny: the EPIC `role-rules`, after `workflow-engine` is archived.
 
 ## Verification
 

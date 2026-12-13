@@ -1,4 +1,4 @@
-# Hand-over: agent-runtime, after task 4.4 and before task 4.5
+# Hand-over: agent-runtime, after task 4.4, before the close
 
 ## Done
 Stage 4, tasks 4.1 to 4.4, on branch `feature/agent-runtime-stage-4` (its own pull request):
@@ -27,15 +27,18 @@ due in 4.10.
 - Carried: unguarded inventory reads in `skill_inventory._outputs`, type checks of `bundles` and
   `activities[].agents`, one home for `ROLE_INVENTORY`, a JSON Schema for the inventory.
 - 2.11, the owner's routing-file line and the `--plugin-dir` symlink issue stay as after stage 3.
-- **Order.** 4.5 to 4.10 wait for `workflow-engine` tasks 2.8, 2.10 (done locally, not merged), 3.1
-  and 3.2 (engine stage 3, after its stage 2 merges).
+- **Re-planned 2026-12-13** (owner): 4.5 to 4.10 moved to the EPIC `role-rules`
+  (`../role-rules/inputs/seed.md`), which starts after `workflow-engine` is archived. This EPIC
+  closes with §5 of `tasks.md`, which waits for nothing.
 
 ## Next
-Task 4.5 (check E-1 to E-5) once the engine tasks are merged, with
-[`epic-delivery`](../../../skills/epic-delivery/SKILL.md). Read `design.md` D-9, D-10, T-6. Check:
+§5 of `tasks.md`: split the deltas, docs for 4.2 to 4.4, close 2.11, archive. Read
+[`spec-stewardship`](../../../skills/spec-stewardship/SKILL.md) for the archive. Check:
 `make validate`, `make validate-spine`, then `npx openspec validate agent-runtime --strict`.
 
 ## Prompt
-Act as the team lead. Deliver stage 4 tasks 4.5 to 4.10 of openspec/changes/agent-runtime from its
-handover.md, in a new worktree on a branch from develop, once workflow-engine 2.8, 2.10, 3.1 and 3.2
-are merged: read the siblings again (T-5) first. Ask me before pushing or merging.
+Act as the team lead. Close openspec/changes/agent-runtime by §5 of its tasks.md, in a new worktree
+on a branch from develop: move the role-rules parts of the deltas to openspec/changes/role-rules,
+add the missing docs, close 2.11 as recorded, archive with spec-stewardship. Ask me nothing (rule
+P-0010): commit, push, open the PR and merge it once make validate and make validate-spine are green
+and the review is done.
