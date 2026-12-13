@@ -250,3 +250,13 @@ where they differ; each names its undo.
     the cost; repeated test steps; the archive step lacks a *Review cost* pointer (task 2.4).
   - L4 W `:142` `add_round` does four jobs, `:227` `expand` is dense; L4 S free-string literals,
     a fake event, terse names, 11 parameters. L2 S8 led to DD-2's corrected wording.
+- **DD-5 Task 2.10 scope (stage 2 start).** Its three `epic-delivery` files, plus the delta's
+  *People validate once per EPIC* and the skill's two other sign-off mentions. The seed's other
+  places (`bdd-gherkin`, `test-strategy`, `epic-planning`, `project-setup`, `epic-shape`) are other
+  owners' text: a follow-up, R-0033 holding until then. No cap or DEC breaks, so no re-gate.
+  Undo: widen 2.10 to the seed's list.
+- **DD-6 The floor delta takes flow-delivery's defaults (2.4).** A second `blocked` fixer, an unmet
+  item, a late finding and a disputed re-label stop or are fixed once as a `D-n`, as
+  `stage-loop.md` steps 4 and 5 say, not asked (`inputs/from-flow-delivery.md`). Undo: the questions.
+- **DD-7 Over the design budget.** This change joins `.design-budget-exempt`, as `workflow-engine`
+  did. Undo: remove the line and cut the delivery decisions.
