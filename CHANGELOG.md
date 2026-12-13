@@ -14,6 +14,27 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- **BREAKING: the team lead no longer asks before a commit, push, pull request or merge.** In
+  `epic-delivery` the lead now holds that grant by default for the EPIC it delivers. Your
+  repository's merge policy still decides when a merge is earned: `merge-on: ci`, the default,
+  still waits for every CI run on the head commit. To go back to being asked, say "ask before each
+  commit and merge for `<id>`" for that EPIC. While building, the lead asks only for a scope change
+  or a breaking change to a public interface. Every other choice becomes a `D-n` with its undo,
+  which you read in the PR after the merge. A stage that cannot finish stops and leaves a hand-over
+  note. It does not ask. Planning (`epic-planning`) now ends with one decision round that holds what
+  delivery used to ask.
+- **One session runs an EPIC from its first stage to its archive.** After each stage merge, the lead
+  offers `/compact` on the hand-over note and goes straight on to the next stage. You no longer
+  paste a prompt between stages. `guardrails` session hygiene and `rule-learner`'s session warning
+  follow the new rule. The old "Validation review" session is now the occasional **Assessment**
+  session. It covers the roadmap, clean-up, the retrospective and the validation review, and it
+  never routes work to another session.
+- **EPICs wait for EPICs, never stages for stages, and tasks stay small.** A proposal now carries
+  `Starts after: <id> archived | none` (the `meaningfy` schema's template). The planner splits a
+  task that touches more than `task_max_files` files, carries more than one behaviour or has a HIGH
+  impact. Each builder brief carries exactly one task. Three keys are new in `guardrails`'
+  `session-thresholds.json`: `task_max_files`, `task_target_minutes` and `task_target_tool_calls`.
+
 - **BREAKING: the navigator is strict by default, and refuses every over-sized or over-ranked
   spawn.** A subagent spawn over the appetite's review set, or one asking a model above yours, is
   now refused in strict and loose mode alike. It is no longer moved to your model, and it cannot be

@@ -124,7 +124,8 @@ already exists; this skill is the map.
 - **Rule:** the lead of a session keeps its context as small as the work allows and resets it only
   at a boundary, because every turn re-sends the whole context and a reset costs one full re-read.
   - **Fresh session at a task boundary.** After a commit, a merged PR or an archived change, start
-    a fresh session for the next, unrelated task. Before resetting, make sure what matters is
+    a fresh session for the next, unrelated task (not a stage merge in an EPIC). Before
+    resetting, make sure what matters is
     written down: decisions in the change, work in commits, durable facts in memory. The events
     that make a task boundary are `task_boundary`. Below `fresh_offer_min_context_percent` the
     context is still small; carry on, a re-read costs more.
@@ -133,7 +134,8 @@ already exists; this skill is the map.
     point `safe_point` states: a commit, and a phase left or a task group done since the last one.
     Compact there once context use reaches `compact_offer_context_percent`.
   - **Never leave it to the automatic compaction** near the context limit: it lands mid-step and
-    drops detail. Past `context_warn_percent` mid-step, finish the step, commit, then compact.
+    drops detail (after a stage merge, the fallback). Past `context_warn_percent` mid-step,
+    finish the step, commit, then compact.
   - **Not before a quick follow-up.** A reset pays back only over many turns; one more question
     on the same thread is cheaper here.
   - **A long idle gap is a free reset point**: the prompt cache has expired anyway. The gap is
@@ -141,16 +143,16 @@ already exists; this skill is the map.
   - **Keep the session's setup stable.** Changing the tools or connected servers, the model or the
     reasoning effort mid-session invalidates the cache; change them between sessions. A binding
     file edited mid-session takes effect only after the next reset.
-  - **Between stages, a fresh session, not a compaction**, started from the hand-over note
-    (`epic-delivery`'s `assets/templates/handover.md`).
+  - **Inside an EPIC, a stage merge is a compaction, not a fresh session**: offered in one line on
+    the hand-over note (`epic-delivery`), not waited for.
   - **Batch the reads**: several known files in one call; reading beyond a few goes to an
     exploring subagent (rule 5).
   - **Resume an old session only when its history is still needed**; otherwise start fresh from
     the spine and memory.
   - **Tokens decide, percent falls back.** `fresh_offer_min_tokens`, `compact_offer_tokens` and
     `context_warn_tokens` are the keys that decide where the CLI reports a token count; the
-    `*_percent` keys apply only when it does not. Session hygiene wins over a repository rule that
-    keeps a session past a stage boundary, and `rule-learner` flags such a candidate on its card.
+    `*_percent` keys apply only when it does not; `rule-learner` flags a rule restarting at each stage
+    merge.
   - **A tool call returns a result, not a log.** Ask the tool for its summary form (`-q`, `--stat`,
     `-rfE`, `| tail -20`); when the output may exceed about 40 lines, send it to a file and read back
     only the lines that decide the next step. The lines are the deliverable only when the owner

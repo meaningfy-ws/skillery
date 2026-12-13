@@ -137,7 +137,7 @@ leaves both files untouched.
 
 This project is indexed by GitNexus as **skillery**. The lead runs it at two points of a stage:
 
-- At stage start: the index once, then `impact({target, direction: "upstream"})` per task, on the task's symbols, pasted into the brief; a HIGH or CRITICAL result goes to the developer before the brief.
+- At stage start: the index once, then `impact({target, direction: "upstream"})` per task, on the task's symbols, pasted into the brief; a HIGH or CRITICAL result splits the task as a `D-n` (`epic-delivery`, stage loop, Prepare).
 - Before the stage's last commit: the index, `detect_changes()` and `impact` once.
 - Without a lead, the session runs impact once before its first edit and the change check once before its commit, and brings a HIGH or CRITICAL result to the developer.
 - Re-index with `npx gitnexus analyze --skip-agents-md`; it leaves this block untouched.

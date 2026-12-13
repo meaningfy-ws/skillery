@@ -76,6 +76,12 @@ a file (form: `epic-delivery`).
    The PLAN's depth follows the appetite: a TINY or SMALL PLAN keeps the sections
    the gate scores and stays short in each. For every test the PLAN moves or rewrites, it lists the
    lane that still runs it in CI and what it still proves.
+   **An oversized task is split at planning time.** Each task changes at most `task_max_files`
+   files of `guardrails`' `assets/session-thresholds.json` (generated files aside), carries one
+   behaviour (one scenario, or one outcome of the EPIC's solution outline, checked by one
+   acceptance line), and has no HIGH or CRITICAL impact where the project has a code index (run
+   `impact` on its symbols). A task over any limit is split before the gate; delivery briefs one
+   task at a time.
    The design half also holds an `## Invariants` section: each row addresses all six write-path kinds
    and names a test per path, and the gate checks it; no accepted gap waives that item. Read
    `references/invariants.md` when you write the section: it adds the six kinds, the test rule, the
@@ -94,6 +100,12 @@ a file (form: `epic-delivery`).
    (fix, accept, re-shape). An accepted gap is a `DEC-` in `design.md`; only then may the PLAN
    proceed below 9. Each run adds a line to `evidence/clarity-gate.md` (`run <n>, <date>,
    <score>/10, pass|fail`), accepted `DEC-` ids below. The developer signs off the scenarios here.
+   **Planning closes with one decision round** holding everything delivery would otherwise ask,
+   in `epic-delivery`'s question format: (1) the gate's gaps when below 9; (2) the scenario
+   sign-off; (3) each `RISK-` to accept; (4) the merge policy when the repository names none;
+   (5) each external-library choice already known. It counts against the elicitation cap only for
+   a question beyond those five. After it, delivery asks only a scope change or a breaking change
+   to a public interface.
 
 The PLAN cuts its tasks into stages; delivery after the gate is `epic-delivery`'s.
 
@@ -117,6 +129,11 @@ this is how an initiative becomes several, in order:
    in the change that needs it.
 6. **Order** the EPICs: dependencies first (library work before the EPIC that needs it), then
    value. The order goes into each EPIC's Rabbit-holes or Why, not into a separate plan file.
+   **EPICs depend on EPICs, never stages on stages.** Each proposal names the EPIC it starts after,
+   archived (`Starts after: <id> archived`), or `none`. No task and no stage names another EPIC's
+   task or stage: a part that needs another EPIC's output is split off as a later EPIC, or the
+   whole EPIC starts after the other is archived. Two EPICs that only edit the same files both
+   start; the second to land rebases, and its proposal says so.
 
 The session ends with each EPIC's PLAN gated and its scenarios signed off; an EPIC shaped without
 a PLAN gets one here. After slicing, each EPIC is shaped and planned in a fresh session started
@@ -165,6 +182,8 @@ of wrongness — handle them differently:
 | Are the seeds and the Q&A record in `inputs/`? | The shaping is untraceable | Write them (step 3) |
 | Does `proposal.md` have no-gos and every key decision as a `DEC-`? | The readiness check fails | Ask, then fill them |
 | Does `tasks.md` cite its parent EPIC on its first line? | The schema rule fails | Add the parent id |
+| Does a task or stage name another EPIC's stage or task? | Stages wait on stages | Split it off as a later EPIC, or set `Starts after:` |
+| Is every task within the size limits (step 6)? | A brief runs long | Split the task before the gate |
 | Does `evidence/clarity-gate.md` log each run, ≥ 9/10 or the accepted `DEC-` ids? | The PLAN is not gated | Run or record the gate (step 8) |
 
 ## Boundary & Related Skills

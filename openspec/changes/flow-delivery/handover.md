@@ -1,19 +1,20 @@
-# Hand-over: flow-delivery, shaped and planned
+# Hand-over: flow-delivery, after stage 1
 
 ## Done
-EPIC shaped (`proposal.md`, DEC-1 to DEC-9, RISK-1 to RISK-4) from `inputs/seed.md`; the shaping
-round and its answers are in [`inputs/qa.md`](inputs/qa.md). PLAN derived (`design.md`, D-1 to D-11;
-`tasks.md`, one stage of 15 tasks), attacked and gated: run 1, 9.0/10, pass
-([`evidence/clarity-gate.md`](evidence/clarity-gate.md)). `openspec validate --strict` passes.
+Stage 1, PR #491 (merged by the merge command after this note).
+
+## Decided since the PLAN
+D-12, D-13, D-14, D-15 (design.md, Delivery decisions).
 
 ## Open
-- None. Closing round answered by the owner, 2026-12-13, "as recommended": the D-5 stops and D-11
-  confirmed; no scenario sign-off, under rule R-0033 (`retire-scenario-sign-off` removes it from the
-  skills).
+- Follow-up: harden `tests/test_flow_delivery_text.py` (whitespace-normalised match, wider INV-2
+  pattern); review findings L1-W1 and L1-W2, under the floor in PR #491.
+- `review-restructure` aligns the floor requirement on rebase (D-12).
 
 ## Next
-Stage 1, task 1.1 (stage-start rebase check). Starts after: none. `evidence-scope` touches
-neighbouring text: rebase at stage start, keep both intents.
+Close, in this session: acceptance demo of `tests/features/flow-delivery.feature`
+(`evidence/acceptance.md`), `evidence/docs-owed.md`, archive per `spec-stewardship`; remove
+`flow-delivery` from `openspec/changes/.design-budget-exempt`. Read first: tasks.md *Close*.
 
 ## Prompt
-Act as the team lead. Deliver stage 1 of openspec/changes/flow-delivery from handover.md.
+Act as the team lead. Close and archive openspec/changes/flow-delivery from handover.md.
