@@ -106,6 +106,7 @@ export type Signal =
   | { kind: 'SpawnResolved'; id: string; toolUseId: string; agentId: string | null }
   | { kind: 'ToolUsed'; id: string; agentId?: string }
   | { kind: 'PrMerged'; id: string; branch: string; at?: number } // `at` defaults to the phase's start
+  | { kind: 'GatePassed'; id: string; workflow: string; gate: string; key: string; at: number } // a check's runner result, `key` = its tree (D-3)
 
 const kindOf = (v: unknown) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v)
 
@@ -217,6 +218,12 @@ function apply(state: NavState, s: Signal): NavState {
     case 'PrMerged': // the followed branch's pull request merged: `merged` holds once every task is ticked (D-5)
       return state.mergedBranches.includes(s.branch) ? state
         : navigate({ ...state, mergedBranches: [...state.mergedBranches, s.branch] }, s.at ?? state.phaseAt)
+    case 'GatePassed': { // the active workflow's check gate only; it advances as a passed command gate does (D-3)
+      const w = workflowOf(state)
+      if (!w || w.name !== s.workflow || w.gates?.[s.gate]?.kind !== 'check') return state
+      const gates = { ...state.gates, [s.gate]: { state: 'ok' as const, at: s.at, detail: s.key } }
+      return navigate(passGates(state, gates), s.at, null, { gate: s.gate })
+    }
     case 'FileTouched': {
       const w = workflowOf(state)
       return w ? navigate(passGates(state, gatesAfterFile(state.gates, w, s.path, s.at)), s.at, null, { file: s.path }) : state

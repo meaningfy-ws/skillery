@@ -371,7 +371,7 @@ export async function homeDir($: EngineInterface): Promise<string> {
 
 /** `/navigator validate`: run the phase's gate commands; their results update the gates. */
 export async function validate($: EngineInterface, s: NavState): Promise<string> {
-  const plan = validatePlan(s)
+  const plan = validatePlan(s, $.plugin.root)
   if ('reply' in plan) return plan.reply
   const out: string[] = []
   for (const line of plan.runs) {

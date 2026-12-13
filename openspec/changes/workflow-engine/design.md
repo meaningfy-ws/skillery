@@ -346,3 +346,7 @@ Taken by the lead in stage 2, 2026-12-13.
   background `Bash` raises nothing: it has not finished. A background subagent's end is not raised:
   its notice carries no agent id, so its tokens miss from the report. The hook of stage 3 raises
   `RootFollowed` (git) and `TurnEnded` (git status, and the usage the carry holds) itself.
+- **DD-23 The runner resolves no placeholder (D-3).** It cannot know the followed change or the pull
+  request for certain, so a non-inline `run` that holds `{change}` or `{pr}` is refused (exit 2). T-2
+  has such a placeholder only in inline gates, which the hook runs. Until stage 3 raises
+  `GatePassed`, a passed runner records its result and the phase does not move.

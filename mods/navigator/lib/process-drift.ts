@@ -41,13 +41,13 @@ export function onCommit(s: NavState, p: Phase): Warning[] {
     warning(`process:missing:${p.id}:${k}`, `commit in ${p.id} without ${k}`, k, bare(p.owner)))
 }
 
-/** PD-2, and PD-3 for command and file gates: what the phase left undone (DD-36). */
+/** PD-2, and PD-3 for command, check and file gates: what the phase left undone (DD-36, DD-17). */
 export function onLeave(s: NavState, w: Workflow, p: Phase): Warning[] {
   const missing = missingExpect(s, p, 'exit').map(k =>
     warning(`process:missing:${p.id}:${k}`, `left ${p.id} without ${k}`, k, bare(p.owner)))
   const gates = (p.gates ?? []).filter(id => {
     const kind = w.gates?.[id]?.kind
-    return (kind === 'command' || kind === 'file') && s.gates[id]?.state !== 'ok'
+    return (kind === 'command' || kind === 'check' || kind === 'file') && s.gates[id]?.state !== 'ok'
   })
   return [...missing, ...gates.map(id => gateWarning(w, p, id))]
 }
@@ -63,6 +63,7 @@ function gateWarning(w: Workflow, p: Phase, id: string): Warning {
   const [what, remedy] =
     g.kind === 'skill' ? [`${bare(g.skill)} has not run since its inputs changed`, bare(g.skill)] :
     g.kind === 'command' ? [`${id} has not passed since the last edit`, g.run ? 'navigator validate' : null] :
+    g.kind === 'check' ? [`${id} check has not passed`, 'navigator validate'] :
     g.kind === 'file' ? [`no file matching ${g.glob} changed`, null] :
     ['ran without an answered consent card', null]
   return warning(`process:gate:${p.id}:${id}`, `${p.id}: ${what}`, remedy, bare(p.owner))
@@ -142,7 +143,7 @@ export function gatesAfterCommand(gates: Gates, w: Workflow, command: string, ok
 export function gatesAfterFile(gates: Gates, w: Workflow, path: string, at: number): Gates {
   const out = { ...gates }
   for (const [id, g] of Object.entries(w.gates ?? {})) {
-    if (g.kind === 'command' && out[id]?.state === 'ok') out[id] = { ...out[id]!, state: 'stale' }
+    if ((g.kind === 'command' || g.kind === 'check') && out[id]?.state === 'ok') out[id] = { ...out[id]!, state: 'stale' }
     if (g.kind === 'file' && globRegex(g.glob).test(path)) out[id] = { state: 'ok', at, detail: path }
   }
   return out

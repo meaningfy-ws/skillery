@@ -6,11 +6,12 @@ import { creditLoad } from './attribution.ts'
 import { groupDone } from './change.ts'
 import { MAIN, inlineSpawn, modelAbove, overspawn, reportOversized, riskRecorded, roleOf, secondCheck, shipCommand, subagentName, unusedSkills,
   type Role } from './dispatch.ts'
+import { checkMatches } from './gate-check.ts'
 import { isWorkerSpawn, lastMark, missingMark } from './mark.ts'
 import { offer, onCompact, thresholdsFrom, type HygieneEvent } from './hygiene.ts'
 import { addWarnings } from './process-drift.ts'
 import type { Change, NavState, Signal, Warning } from './state.ts'
-import { isArchive, isCommit, isPrMerge, workflowOf } from './workflow.ts'
+import { isArchive, isCommit, isPrMerge, matchesCommand, workflowOf } from './workflow.ts'
 
 /** D-5's bound when the thresholds file sets none. */
 const DEFAULT_FIXER_MAX_RED_RUNS = 3
@@ -123,7 +124,10 @@ export function lean(prev: NavState, after: NavState, s: Signal): NavState {
 function fixerRun(s: NavState, max: number, agentId: string, command: string): NavState {
   const w = workflowOf(s)
   const g = w?.gates?.['full-gates']
-  if (g?.kind !== 'command' || !new RegExp(g.match).test(command)) return s
+  // A check gate counts as typed (its `run`) and as its runner command; both read by the command matcher (DD-17).
+  const ran = g?.kind === 'command' ? matchesCommand(g.match, command)
+    : g?.kind === 'check' ? checkMatches(w!.name, 'full-gates', g, command) : false
+  if (!ran) return s
   const runs = countOf(s.gateRuns, agentId) + 1
   const next = { ...s, gateRuns: { ...s.gateRuns, [agentId]: runs } }
   if (runs <= max) return next
