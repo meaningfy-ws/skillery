@@ -86,6 +86,19 @@ def test_phase_times_failing_test_is_recorded_and_the_run_continues(pytester, mo
     assert calls == {"test_bad": "failed", "test_good": "passed"}
 
 
+# #434
+def test_phase_times_keeps_every_session_of_a_multi_session_run(pytester, monkeypatch):
+    monkeypatch.setenv("PYTHONPATH", str(SCRIPTS))
+    monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
+    pytester.makepyfile(test_one="def test_a():\n    pass\n", test_two="def test_b():\n    pass\n")
+    out = pytester.path / "out" / "phases.jsonl"
+    out.parent.mkdir()
+    for module in ("test_one.py", "test_two.py"):
+        pytester.runpytest_subprocess("-p", "phase_times", f"--phase-times-out={out}", module).assert_outcomes(passed=1)
+    lines = _jsonl(sorted(out.parent.glob("phases.jsonl*")))
+    assert {x["test"].split("::")[0] for x in lines if "phase" in x} == {"test_one.py", "test_two.py"}
+
+
 # T-2
 def test_phase_times_under_xdist_writes_each_line_once(pytester, monkeypatch):
     pytest.importorskip("xdist")
