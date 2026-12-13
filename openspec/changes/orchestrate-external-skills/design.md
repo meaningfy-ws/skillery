@@ -500,6 +500,20 @@ The owner granted the merge of PR #460 with `gh pr merge --admin`, without waiti
 overrides "merge only on green CI" (#415) for that PR only. `make validate` ran green locally on
 the rebased head first. The owner accepted the 2a demo.
 
+<a id="d-42"></a>
+### D-42 Stage 2b: builders and two small choices (lead, 2026-12-13)
+
+Three builders: 2.8 and 2.3 with 2.4 in parallel on disjoint files, then 2.5 to 2.7 once the
+description exists (the probes test it). Review set: MEDIUM, two grouped runs, no recorded risk.
+
+- A backticked `plugin:skill` name in column 3 is checked by its bare skill name, the one the
+  register lists (task 2.8). The plugin prefix itself is not checked against the register.
+- The management row of `references/meaningfy-consulting.md` has "none yet" in column 2, unquoted,
+  since no Meaningfy skill owns management (DEC-10); it adds no coverage name.
+- `estimation` has no external help (no reading record allows one near a price), so D-13's
+  pointer list is the 2b rows: it drops `estimation` and gains `technical-writer`, `meaningfy-voice`,
+  `conceptual-modelling`, `conceptual-modeller` and `meaningfy-code-review`.
+
 ## Algorithm / approach
 
 1. **Stage 2a** (test first): the `OES-` tests of D-11 and the render test, red; then the check,
