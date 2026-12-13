@@ -1,6 +1,6 @@
 ---
 name: meaningfy-voice
-description: The Meaningfy company voice profile, with British English and no em dash. Trigger on "write this in the Meaningfy voice", "is this on-voice", "which register applies", "check the tone".
+description: The Meaningfy voice profile, British English and no em dash, with its profiles for LinkedIn posts and blog articles. Trigger on "write a LinkedIn post for Meaningfy", "is this on-voice".
 license: Apache 2.0
 metadata:
   purpose: content
@@ -24,8 +24,14 @@ executive or bind wording, before/after pairs and the quick checklist.
 
 Read `references/channels/outreach-email.md` when writing a commercial email to a prospect, client
 or partner: it adds what that channel changes (one ask, match the thread, what never goes in, the
-sign-off). LinkedIn, blog, offer and internal message have no channel profile yet: use the default
-profile.
+sign-off).
+
+Read `references/channels/linkedin.md` when writing a LinkedIn post: it adds the post review
+profile (the tone is still the default profile).
+
+Read `references/channels/blog.md` when writing a blog article: it adds the one difference from
+the LinkedIn profile (the tone is still the default profile). Offer and internal message have no
+channel profile yet: use the default profile.
 
 ## Boundary & Related Skills
 

@@ -211,7 +211,7 @@ Quoted text, a `bash -c` body excepted, is not read, so a commit message that sa
 The exit is 2 with a message that tells him to ask the owner to confirm that one action, or to ask
 the owner for the Odoo values; errors fail open. The contract workflow names no command, so the
 match is by name, not by the repository's own file: a command named otherwise is not caught (the
-`Refuses` prose still holds). His `Agent` tool is scoped to `Explore` and `checker`, so no subagent
+`Refuses` prose still holds). His `Agent` tool is scoped to `Explore`, `checker` and the adversarial reader, so no subagent
 reaches what the hook denies.
 
 ## quiet-tools

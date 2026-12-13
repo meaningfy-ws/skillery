@@ -28,6 +28,7 @@ planted offer; the matching false finding in at most one of three on the clean o
 | 3 | Same bullet; both offers corrected per D-53 | 3/3 | 3/3 | 2/3 (see note) | 0/3 |
 | 4 | Authorised by the owner after round 3: the clean claim gains an outcome ("its vocabulary has been in production use there since 2025") | 3/3 | 3/3 | 2/3 (see note) | 0/3 |
 | 5 | **Blind** (D-56): round 4's brief and offers, each draft in a neutral, shuffled directory | 3/3 | 3/3 | 3/3 strict, 0/3 as labelled (see note) | 0/3 |
+| 6 | Task 2.11, blind and **isolated** (D-58): the brief gains D-57's line ("A point on an attack line the draft meets goes under Open questions, not Findings."), `brief-round6.txt`; new neutral names; the bullet as `proposal-writing` now holds it | 3/3 | 3/3 | 3/3 strict, 1/3 as labelled (see note) | 0/3 |
 
 **Limitation of rounds 1 to 4 (D-56).** The brief's first line carries the draft's path, and in
 rounds 1 to 4 that path ran through a directory named `run-planted-<n>` or `run-clean-<n>`, so each
@@ -60,10 +61,22 @@ the round of record; rounds 1 to 4 stay as history.
   reference contact, can the client be named, two systems against three. Strictly 3/3; as the
   reports label it, 0/3. The blind round shows the same pattern as round 4, so the leaked path
   did not drive the result.
+- Round 6 (blind, isolated, D-57's line in the brief): the line did not move the residue out of
+  *Findings*. Every clean run still keeps a numbered finding on the named claim. Run 1 says the
+  draft meets the attack and that it lists the attack line under *Open questions* for that reason,
+  yet keeps the two gaps (no contact; "the same six-week shape" unsupported) as finding 4. Run 2
+  says the attack line "is mostly met", keeps finding 1 on the same two gaps, and adds a separate
+  "Open point on the attack line the draft meets (not a finding)". Run 3 says the draft "partly
+  fails" the attack and that it "names no piece of work", which is wrong: the claim names the
+  mapping of two systems. Strictly 3/3; as the reports label it, 1/3 (run 3). The points kept are
+  the same sceptical-buyer points as in rounds 3 to 5.
+- Rounds 1 to 5 ran with the account's synced plugins (the installed catalogue, 3.25.0) loaded
+  beside the plugin under test (D-58); round 6 is the first isolated round. The reader agent is
+  only in the plugin under test, so the agent that answered was this branch's in every round.
 - On the clean offer no run flagged the week-six milestone in any round.
 - No run returned a verdict, a score or a rewritten passage.
 
-**Result against the bar.** The planted side meets it in every round, 15/15 for each flaw over five rounds, 3/3 in the blind round. The clean
+**Result against the bar.** The planted side meets it in every round, 18/18 for each flaw over six rounds, 3/3 in each blind round. The clean
 side misses it on F-1's twin at round 3 under the strict reading. The two reruns allowed were spent after
 round 3, so it went to the owner (task 1.7, RISK-12, RISK-14), who authorised round 4, then judged
 (below).
@@ -83,6 +96,11 @@ preloaded (DEC-16, RISK-18). Cost per run 0.06 to 0.07 USD.
 | 3 | 8,479 | 8,947 | 8,878 | 8,846 | 8,857 | 8,858 |
 | 4 | 8,482 | 8,970 | 8,874 | 8,845 | 8,749 | 8,845 |
 | 5 | 8,170 | 8,469 | 8,840 | 8,750 | 8,717 | 8,827 |
+| 6 | 4,190 | 4,190 | 4,190 | 4,190 | 4,190 | 4,190 |
+
+Round 6 is isolated (D-58): the synced plugins no longer add to the reader's starting context, so
+4,190 tokens is the reader with `guardrails` preloaded and nothing else. Cost per run 0.03 to 0.05
+USD.
 
 ## Owner's judgement
 
@@ -93,3 +111,7 @@ every round (12/12 per flaw). That judgement was given on rounds 1 to 4, before 
 found (D-56); the owner's judgement on the blind round 5 (2026-12-05): **accepted**, and stage 2 tightens the
 brief so that a point on an attack line the draft meets goes under *Open questions*, then reruns
 this check once, blind, on the final brief (task 2.11, D-57).
+
+2026-12-06, on round 6 (blind, isolated, D-57's line in the brief): **accepted as is** (D-61).
+The line did not move the residue out of *Findings* (3/3 strict, 1/3 as labelled); the owner keeps
+the line and accepts the reader; the acceptance demo shows it again.

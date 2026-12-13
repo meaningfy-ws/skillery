@@ -1,30 +1,44 @@
-# Hand-over: generic-task-test-profiles, after stage 1
+# Hand-over: generic-task-test-profiles, after stage 2
 
 ## Done
-Stage 1 (the reader), tasks 1.0 to 1.8, PR #439, merged by the coordinator session
-(`agent-skills-e0`, P-0009) after this note.
+Stage 2 (the profiles), tasks 2.0 to 2.11, PR #442, develop merged in, reviewed twice, merged by
+the owner (P-0009) after this note.
 
 ## Decided since the PLAN
-D-52, D-53, D-54, D-55, D-56, D-57 (design.md, after D-51). The owner's task 1.0 answers: D-19
-(bar kept), D-21, D-25.
+D-52 to D-65 (design.md, after D-51). Stage 2: D-58 (what an isolated run is), D-59 (the
+`meaningfy-voice` description), D-60 (the lawyer runs locally), D-61 (reader accepted on round 6),
+D-62 (the sales agent starts the reader only; DEC-10's effect withdrawn), D-63 (review and hand
+runs), D-64 (the description cut to the 200-character reference cap; re-measured, meets the bar;
+amends D-58's isolation), D-65 (the second review).
 
 ## Open
-- Task 2.11 (D-57): the brief gains one line, then the planted-flaw check runs once more, blind.
+- Isolation on Claude Code 2.1.346 (D-64): `CLAUDE_CODE_SYNC_PLUGINS=0` no longer stops the plugin
+  sync; the scratch config also needs a `settings.json` setting every `@synced` plugin to `false`
+  in `enabledPlugins`. Check the init event of one run before any batch.
+- Task 3.3a: the stage-2 Warnings left by the second review (D-65).
+- Task 3.2 redoes the four *without* runs isolated per D-58, beside the *with* runs (owner).
+- Task 3.3: one CHANGELOG line, not two (D-62); two issues to file (RISK-11; read-only reviewer
+  agents for `sales-operations`).
+- Task 3.5, the demo, also shows: the scheduled sales scenario with a thread that meets the cc
+  rule (not shown in 2.7); whether an installed session opens `references/adversarial-reader.md`
+  (`evidence/agent-scenarios.md`, *Not met as worded*).
+- `tests/evals/README.md`'s trigger method does not measure on Claude Code 2.1.333 (D-58); it
+  belongs to `evaluate-catalogue`: the owner passes this note on when that change resumes.
 - Before the archive: rebase on `develop` and reconcile the `test-strategy` delta with
   `openspec/specs/test-strategy` as archived by `activity-test-profiles` (PR #437).
 - After the archive: tell `orchestrate-external-skills` (its stage 2 waits on this EPIC, DEC-21).
-- Floor findings of stage 1 left as they are: PR #439, *Delivery decisions*.
+- Floor findings of stage 2 left as they are: the PR, *Delivery decisions*.
 
 ## Next
-Stage 2, task 2.0 then 2.9 (the `meaningfy-voice` trigger run needs the owner's approval of the
-estimate first). Read first: tasks.md § 2, design.md D-2, D-3, D-5, D-11, D-12, D-31, D-38, D-57,
-the spec deltas `sales-method-ownership`, `legal-contract-practice`, `company-voice`,
-`executive-communication`. The planted-flaw runner pattern: `evidence/planted-flaw.md`, *Setup*
-(neutral directory names, D-56).
+Stage 3, task 3.1. Read first: tasks.md § 3, design.md D-10, D-14, D-15, D-17, D-26, D-33, D-46,
+D-52, D-58, D-62; the spec delta `test-strategy` and `openspec/specs/test-strategy` on `develop`;
+`evidence/baseline.md` and `evidence/baseline/inputs.md`. The isolated-run recipe: D-58 as
+amended by D-64, `evidence/planted-flaw.md`, *Setup*, and
+`inputs/evidence/triggers-meaningfy-voice.md`, *Shipped text, re-measured*.
 
 ## Prompt
-Act as the team lead (epic-delivery). Pull develop, then deliver stage 2 of
+Act as the team lead (epic-delivery). Pull develop, then deliver stage 3 of
 openspec/changes/generic-task-test-profiles from handover.md, in a new worktree off develop on a
 new branch, the main checkout's .venv and node_modules linked in. Do not merge: when the PR is
-ready, write "make validate green on <head sha>" in its body and send the PR number to the
-coordinator session.
+ready, write "make validate green on <head sha>" in its body and tell the owner the PR number
+(there is no agent-skills coordinator session; the owner merges).

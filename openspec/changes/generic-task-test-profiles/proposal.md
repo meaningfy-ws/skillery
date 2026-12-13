@@ -113,7 +113,9 @@ A failed criterion sends the work back to the draft. Each owning skill says what
   each can start its own reader — rejected: no agent file change, with the reader run by the
   calling session; the tool for `sales-agent` only. This replaces "no agent file changes". What a
   profile is still not applied on a scheduled run (DEC-4); no new agent is added.
-- **DEC-10** (added 2026-11-14, Q-14): with the tool, the sales agent's scheduled runs may start the
+- **DEC-10** (added 2026-11-14, Q-14; *withdrawn 2026-12-06 by the owner, design D-62: a
+  subagent does not inherit the agent's forbidden tools, so the tool is scoped to the reader and
+  scheduled runs start no reviewer*): with the tool, the sales agent's scheduled runs may start the
   three reviewers `sales-operations` already names, so runs recorded *unverified* become verified —
   rejected: starting subagents in human sessions only; no tool for `sales-agent`. This narrows
   "unattended runs are unchanged" (DEC-4) to: no criteria step and no adversarial reader on an
