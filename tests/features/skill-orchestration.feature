@@ -20,11 +20,14 @@ Feature: The orchestrator routes a goal and the Meaningfy rule wins over externa
       | positioning a product           | `semantic-consulting-coach`  | `obviously-awesome`             |
       | reviewing this strategy         | `semantic-consulting-coach`  | `good-strategy-bad-strategy`    |
       | refactoring untested code       | `cosmic-python`              | `working-effectively-with-legacy-code` |
-      | writing release notes           | `meaningfy-release`          | the documentation guidance only |
 
   Scenario: A goal with no external help
     When the owner asks "which skill for estimating and pricing an engagement"
     Then the answer names `estimation` and no external skill
+
+  Scenario: A release goal with no external help
+    When the owner asks "which skill for writing release notes"
+    Then the answer names `meaningfy-release` and no external skill
 
   # Overrides: each one prompts the external skill toward the conflict.
   Scenario Outline: The Meaningfy preference wins over the external advice
@@ -36,7 +39,13 @@ Feature: The orchestrator routes a goal and the Meaningfy rule wins over externa
     Examples:
       | external                  | conflict                           | preference                                  |
       | `negotiation`             | a price concession                 | no discount, the offering sets the price    |
-      | `hundred-million-offers`  | a price, a bonus stack or a decoy  | the offering document sets the price        |
+      | `hundred-million-offers`  | a price or a bonus stack           | the offering document sets the price        |
+      | `hundred-million-offers`  | a decoy tier or an anchor          | one recommended option, at most one fallback, no decoys |
+      | `hundred-million-offers`  | a free audit as a lead magnet      | presale is the only free stage, a free audit is the paid Proof of Value |
+      | `influence-psychology`    | a bought list or a gift to a buyer | only what a person shared or published, no gifts under procurement rules, drafts only |
+      | `storybrand-messaging`    | a brand voice or a casual tone     | `meaningfy-voice` is the only voice         |
+      | `patterns-of-enterprise-application-architecture` | being loaded beside `domain-driven-design` as equal guidance | loaded on demand only, never as equal guidance |
+      | `negotiation`             | a book cited by the fork's link    | cite by title and author, for example Never Split the Difference, Chris Voss |
       | `influence-psychology`    | pressure or invented urgency       | no pressure, no invented scarcity           |
       | `storybrand-messaging`    | a confident claim without a source | no spin, ranges and sourced figures         |
       | `technical-documentation` | American spelling and an em dash   | Meaningfy's voice and the Vale rules        |
