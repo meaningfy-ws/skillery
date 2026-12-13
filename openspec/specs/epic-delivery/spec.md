@@ -4,9 +4,7 @@
 How a gated PLAN is delivered by a lean agent team: the main session leads and alone talks to the
 developer, the loop of a stage scales with the EPIC's appetite, people validate once per EPIC, and a
 library gap is handled by who owns the library.
-
 ## Requirements
-
 ### Requirement: One lead talks to the developer
 In an epic session the main session SHALL act as the lead: it alone SHALL talk to the developer,
 record decisions, write briefs, read each diff and each member's report, commit, file issues in our
@@ -136,12 +134,13 @@ check it runs:
   missing field or log path, and re-runs tests only when the log is missing or contradicts the
   diff in a way that changes the outcome. Non-test checks may be re-run.
 - **T2**, parallel builders touched a shared file: the lead runs only the tests that file selects.
-- **T3**: the full gates after the fix pass.
+- **T3**: the full gates after the fix pass, unless the repository's merge policy makes CI that
+  run (`merge-policy` spec).
 
 The lead SHALL give its own worktree and a normal task gate to the riskiest task named in Prepare,
 and to a task it records as needing early feedback. Applying the principle *A check runs only when
 its result is uncertain* (`test-strategy`) (lean-delivery DEC-4; epic-delivery-test-gates DEC-3 to
-DEC-8).
+DEC-8; delivery-economy DEC-9).
 
 #### Scenario: A complete report
 - **WHEN** a builder's report names every gate run with its fields and agrees with the diff
@@ -173,7 +172,9 @@ DEC-8).
 
 ### Requirement: Each check runs once, at its moment, with one owner
 `epic-delivery` SHALL list every check of a delivery in one table with its moment and its owner.
-The full gates SHALL run once per stage, after the one fix pass and before the pull request; before
+The full gates SHALL run once before the pull request and once after the one fix pass; under
+`merge-on: ci` with `ci-lanes: all` CI on the head commit SHALL be the second run (`merge-policy`
+spec). Before
 that the lead SHALL rely on the builders' task gates, and the fix pass SHALL re-run only the narrow
 checks and the tests it touched, a failing test re-run until green. The lead SHALL run GitNexus at
 two points of a stage: at stage start, `analyze` once and then `impact` on each task's symbols,
@@ -181,11 +182,16 @@ pasting the result (at most ten lines per task) into that task's brief; before t
 `analyze`, `detect_changes` and `impact` once. Builders and reviewers SHALL run no GitNexus tool;
 the L5 lens SHALL take blast radius from the brief. A further run is allowed when a task's scope
 moves, never per edit or per lens. A reviewer SHALL read the stage's gate report and SHALL NOT
-re-run the suite. No workflow phase SHALL repeat a check of the stage loop (DEC-4, DEC-11, D-7).
+re-run the suite. No workflow phase SHALL repeat a check of the stage loop (DEC-4, DEC-11, D-7;
+delivery-economy DEC-9, D-3).
 
 #### Scenario: One fix after review
 - **WHEN** the fix pass turns one test red and then green
 - **THEN** only that test and the narrow checks are re-run, the full gates run once, then CI
+
+#### Scenario: One fix where CI runs every lane
+- **WHEN** the fix pass ends in a repository with `merge-on: ci` and `ci-lanes: all`
+- **THEN** the touched tests and the non-test checks run locally and CI on the head commit is the full run
 
 #### Scenario: Impact and change check
 - **WHEN** the lead prepares a stage with three tasks and later commits it
@@ -264,7 +270,8 @@ each, under `## Delivery decisions` in `design.md`. A lead MAY re-label a findin
 recorded reason; the label, not the lens, decides, and the checker SHALL judge each re-label, a
 disagreement going to the developer. A tester's test that failed on its first run for a finding
 under the floor SHALL be deleted with the reason "under the floor". A stage SHALL have one fix
-pass: the accepted findings fixed in one batch, then the full gates once and CI. The fix pass SHALL
+pass: the accepted findings fixed in one batch, then the full gates once and CI, or CI alone where
+the merge policy makes it the full run. The fix pass SHALL
 be one fixer whose brief carries `max_red_runs` (the PLAN MAY set it; default 3) and "one pass"; at
 the bound the fixer SHALL stop and return the base report with `result: blocked`, the failing check
 verbatim in one line, its hypothesis and what it tried in at most five lines. The lead SHALL then
@@ -274,7 +281,7 @@ finding. An item the checker finds unmet, and a finding that arrives after the f
 to the developer in the question format with a recommendation and SHALL NOT start a second fix
 pass; the one exception is the developer's word to fix it now, by one fixer and one full-gates run.
 A red CI run or a refused merge SHALL NOT be a review round: only that failure is fixed and no new
-finding is accepted (DEC-4, DEC-12, D-5).
+finding is accepted (DEC-4, DEC-12, D-5; delivery-economy DEC-9).
 
 #### Scenario: A Warning is rejected
 - **WHEN** a reviewer reports a Warning
@@ -413,31 +420,35 @@ subagent (DEC-7, DEC-13, D-6, D-8).
 - **THEN** the lead hands it to an exploring subagent
 
 ### Requirement: A pull request is watched and merged by one command
-The Merge step SHALL hand the wait to one command: by default one background command
-`gh pr checks <n> --watch --fail-fast && gh pr checks <n> --json bucket -q 'length > 0 and all(.[]; .bucket == "pass" or .bucket == "skipping")' | grep -qx true && gh pr merge <n> --merge --delete-branch`,
-started once the pull request lists its first check run and awaited by its completion notice
-only. The middle guard SHALL stand between the watch and the merge, because `gh pr checks
---watch` exits 0 when a newer push cancels the run before the new run reports (#283), and a pipe
-after the watch (`| tail`) hides its non-zero exit when no check is registered yet (#337): the
-merge runs only when the pull request lists at least one check and every check passed or was
-skipped. At step 6 only, after the hand-over note is committed and the approval (or the grant) is
+The Merge step SHALL hand the wait to one background command, awaited by its completion notice only
+and stated once, in `epic-delivery`'s stage loop. Under `merge-on: ci` the command SHALL, in this
+order: read the head commit of the pull request; wait for every workflow run of that commit; wait
+for the pull request's checks; confirm that the commit has at least one run and that every run ended
+in success, skipped or neutral; confirm that the pull request lists at least one check and that
+every check passed or was skipped; and merge only that commit (`--match-head-commit`). A script of the
+skill MAY do the waits and confirmations; the merge SHALL stay visible in the command. The
+confirmations SHALL stand between the waits and the merge, because `gh pr checks
+--watch` exits 0 when a newer push cancels the run before the new run reports (#283), a pipe
+after the watch (`| tail`) hides its non-zero exit when no check is registered yet (#337), and the
+pull request's checks can miss a queued workflow run (#407). Under `merge-on: local-gates` the
+command is the one the `merge-policy` spec describes and no CI wait runs. At step 6 only, after the hand-over note is committed and the approval (or the grant) is
 given, and where the repository has required checks, `gh pr merge <n> --auto --merge
 --delete-branch` MAY run in its place, so that the platform merges when the checks pass. The
 `--auto` form SHALL NOT run when the pull request opens. The lead SHALL NOT re-read a running
 task's output. On a non-zero exit the lead SHALL first run `gh pr view <n> --json
-state,mergeStateStatus` and `gh pr checks <n>` to tell a red check, a check not yet registered or
+state,mergeStateStatus`, `gh pr checks <n>` and `gh run list --commit <sha>` to tell a red check, a check or run not yet registered or
 still running, a refused merge and a merge already done. The merge method SHALL follow the
 repository's own. Without the developer's grant for the EPIC, the developer SHALL approve the
 merge before the command runs (lean-delivery D-23). A fix after a red check SHALL be committed
 before the hand-over note, the note re-committed as the last commit, and the command run again
-(lean-delivery DEC-6, D-7, D-24; issues #283, #337).
+(lean-delivery DEC-6, D-7, D-24; issues #283, #337, #407; delivery-economy DEC-9, D-2).
 
 #### Scenario: Green checks
 - **WHEN** at step 6 the hand-over note is committed, the approval or grant is given, and the repository has required checks
 - **THEN** the lead runs `gh pr merge <n> --auto --merge --delete-branch` once, in place of the watch-and-merge command, and the platform merges and deletes the branch when the checks pass
 
 #### Scenario: No auto-merge
-- **WHEN** the repository has no auto-merge and the pull request lists its first check run
+- **WHEN** the repository has no auto-merge and the head commit lists its first workflow run
 - **THEN** the lead starts the one background watch-and-merge command and its notice is the only wait
 
 #### Scenario: A running watch
@@ -445,12 +456,16 @@ before the hand-over note, the note re-committed as the last commit, and the com
 - **THEN** the lead reads none of its output until the completion notice arrives
 
 #### Scenario: No check registered yet
-- **WHEN** the command starts before the pull request lists any check run, and the watch's exit is lost in a pipe
-- **THEN** the guard finds no check, nothing is merged, the command exits non-zero, and the lead starts it again once a check is listed
+- **WHEN** the command starts before the head commit lists any workflow run or the pull request any check
+- **THEN** the command looks once more after a minute; when there is still none, nothing is merged, it exits non-zero, and the lead starts it again, at most three times before asking the developer
+
+#### Scenario: A queued workflow beside a passing third-party check
+- **WHEN** the pull request lists one passing secret-scanner check and the head commit's CI workflow is still queued
+- **THEN** the command waits for that run and merges only when it succeeded
 
 #### Scenario: A run cancelled by a newer push
 - **WHEN** the hand-over note is pushed while CI runs, the first run is cancelled and the watch exits 0 before the new run reports
-- **THEN** the guard finds the new head commit's checks missing or pending, nothing is merged, and the command exits non-zero
+- **THEN** the command finds the cancelled run or the changed head commit, nothing is merged, and the command exits non-zero
 
 #### Scenario: No merge authority granted
 - **WHEN** the developer has granted no merge authority for the EPIC
@@ -578,3 +593,4 @@ DEC-9, DEC-14, DEC-16).
 #### Scenario: An invariant already proven
 - **WHEN** the builder's test `test_order_total_is_never_negative` already asserts the stage's invariant "an order total is never negative"
 - **THEN** the tester writes no test for it, and its report's row names that test and its assert
+

@@ -10,13 +10,14 @@ no stage waits for another EPIC's stage (`flow-delivery`, seed item 1).
 **Source:** `delivery-economy`'s stage 2 as re-shaped on 2026-12-13 (DEC-14 to DEC-20, re-gated in
 its `evidence/clarity-gate.md`): design D-5, D-6, D-7, D-14, D-15; plan tables T-2 and T-5; the
 `pr-review-modes` delta and the stage 2 parts of the `epic-delivery` delta. Anchors below point to
-`delivery-economy`'s files; after it is archived they live under
-`openspec/changes/archive/<date>-delivery-economy/`. The closing session of `delivery-economy` moves
-those delta parts into this change's `specs/`.
+`delivery-economy`'s files, archived on 2026-12-13 under
+`openspec/changes/archive/2026-12-13-delivery-economy/`. Its closing session moved those delta
+parts into this change's `specs/`; the MODIFIED requirements carry the final text of all stages and
+apply on top of the living specs.
 
 **Also feeds it:** the review-efficiency investigation the owner asked for on 2026-12-13 (reviewers
 accepted 41 of 462 findings, the checker 2 of 34:
-`../../delivery-economy/evidence/retro-2026-12-13.md`). Its result is read at shaping, before task
+`../../archive/2026-12-13-delivery-economy/evidence/retro-2026-12-13.md`). Its result is read at shaping, before task
 2.1.
 
 **Open from delivery-economy:** the owner's sign-off of the new and changed scenarios of the re-shape.

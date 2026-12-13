@@ -86,6 +86,23 @@ By default the lead commits only with your consent. You can grant more for one n
 example "commit, push and merge for this EPIC without asking"; the limits of that grant are in
 [`epic-delivery` → Authority](../../../skills/epic-delivery/SKILL.md#authority).
 
+How a merge is earned is the repository's **merge policy**, one line in `AGENTS.md` or a rule:
+
+```
+- **Merge policy:** merge-on: local-gates; ci-lanes: partial
+```
+
+`merge-on: ci`, the default, merges only when every CI run on the pull request's last commit
+succeeded or was skipped. `merge-on: local-gates` lets the full-gates result the lead pasted in the PR body earn
+the merge, for a repository whose CI cannot run every lane; the merge report then says CI was not
+waited for. Under `merge-on: ci`, `ci-lanes: all` says CI runs every lane, so the lead runs no local
+full gates after the fix pass. Silence means `ci` and `partial`. The lead reads the line at the start of every stage and
+writes it in the PR body. A grant can set `local-gates` for one EPIC.
+
+Unattended, when nobody can answer, a question that is yours stops the stage before the merge and
+waits for you in the hand-over note. The detail of both is in
+[`epic-delivery` → Authority](../../../skills/epic-delivery/SKILL.md#authority).
+
 ## In a project
 
 A project scaffolded by [`project-setup`](../../../skills/project-setup/SKILL.md) carries its own

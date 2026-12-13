@@ -307,6 +307,14 @@ if that is what you want.
   consent card.
 - **The model is reminded** of the current phase at each prompt.
 
+Navigator does not read the repository's merge policy, the `merge-on:` and `ci-lanes:` line in
+`AGENTS.md` or a rule ([`epic-delivery` → Authority](../../skills/epic-delivery/SKILL.md#authority)).
+It sees a `gh pr merge` and moves the phase; it neither waits for CI nor checks the pasted gate
+result. Those checks belong to the merge command of the stage loop and its script,
+`merge-ready.sh`. One gap remains: the `apply` phase's criterion still names green CI before the
+merge, which does not fit `merge-on: local-gates`. The `review-restructure` change rewords that
+criterion for the merge policy.
+
 One rule holds in every mode, loose included: a subagent spawn over the appetite's review set, or
 one asking a model above yours, is refused. The refusal names the number or the model that is
 allowed, so Claude retries within it. It shows no accept line and asks you nothing. A refused

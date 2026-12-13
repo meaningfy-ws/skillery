@@ -4,8 +4,8 @@ Three build stages, one pull request each. Logic is test-first. Files per stage:
 
 **Re-planned 2026-12-13** (owner: "yes, re-plan AR and DE now"): this EPIC closes after stage 1.
 Stage 2 waited for `workflow-engine` task 4.1 and stage 3 for `agent-runtime` stage 4; both moved word
-for word to their own EPICs, [`review-restructure`](../review-restructure/inputs/seed.md) (starts
-after `workflow-engine` is archived) and [`test-control`](../test-control/inputs/seed.md) (starts
+for word to their own EPICs, [`review-restructure`](../../review-restructure/inputs/seed.md) (starts
+after `workflow-engine` is archived) and [`test-control`](../../test-control/inputs/seed.md) (starts
 after `role-rules` is archived). What is left is the close, which waits for nothing.
 
 ## 1. Merge policy (closes #451, #407, #395, #412)
@@ -20,17 +20,17 @@ after `role-rules` is archived). What is left is the close, which waits for noth
 
 ## 2. A lighter review, restructured
 
-Tasks 2.1 to 2.10: moved to [`review-restructure`](../review-restructure/inputs/seed.md) (re-planned 2026-12-13).
+Tasks 2.1 to 2.10: moved to [`review-restructure`](../../review-restructure/inputs/seed.md) (re-planned 2026-12-13).
 
 ## 3. Test control
 
-Tasks 3.1 to 3.8: moved to [`test-control`](../test-control/inputs/seed.md) (re-planned 2026-12-13).
+Tasks 3.1 to 3.8: moved to [`test-control`](../../test-control/inputs/seed.md) (re-planned 2026-12-13).
 
 ## 4. Close (re-planned 2026-12-13; waits for nothing)
 
-- [ ] 4.1 Split: move the delta parts that only stage 2 implements (`pr-review-modes`, the review parts of `epic-delivery` and `subagent-dispatch`) to `openspec/changes/review-restructure/specs/`, and those that only stage 3 implements (`test-control`, `test-strategy`, `lean-project-templates`, the test parts of the others) to `openspec/changes/test-control/specs/`; leave here only what stage 1 built (`spec-stewardship`). **Accept:** every requirement left in this change's `specs/` has a test or a `@manual` scenario on `develop`; `make validate-spine` green.
-- [ ] 4.2 Docs for stage 1, where missing: the user manual's delivery page and `docs/environment/navigator.md` on `merge-on` and `ci-lanes`. **Accept:** `make validate` green.
-- [ ] 4.3 Archive (`spec-stewardship`); the closing note names #451, #407, #395 and #412 as closed and #360 as carried by `test-control`. **Accept:** the change is under `openspec/changes/archive/`; `make validate`, `make validate-spine` green.
+- [x] 4.1 Split: move the delta parts that only stage 2 implements (`pr-review-modes`, the review parts of `epic-delivery` and `subagent-dispatch`) to `openspec/changes/review-restructure/specs/`, and those that only stage 3 implements (`test-control`, `test-strategy`, `lean-project-templates`, the test parts of the others) to `openspec/changes/test-control/specs/`; leave here only what stage 1 built (`spec-stewardship`). **Accept:** every requirement left in this change's `specs/` has a test or a `@manual` scenario on `develop`; `make validate-spine` green.
+- [x] 4.2 Docs for stage 1, where missing: the user manual's delivery page and `docs/environment/navigator.md` on `merge-on` and `ci-lanes`. **Accept:** `make validate` green.
+- [x] 4.3 Archive (`spec-stewardship`); the closing note names #451, #407, #395 and #412 as closed and #360 as carried by `test-control`. **Accept:** the change is under `openspec/changes/archive/`; `make validate`, `make validate-spine` green.
 
 ## Roadmap
 

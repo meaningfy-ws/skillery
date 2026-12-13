@@ -9,9 +9,11 @@ to build (now the EPIC `role-rules`), becomes this EPIC, so no stage waits for a
 
 **Source:** `delivery-economy`'s design D-8 to D-11 and D-13, plan table T-2, the `test-control`,
 `test-strategy` and `lean-project-templates` deltas and the stage 3 parts of the others. Anchors below
-point to `delivery-economy`'s files; after it is archived they live under
-`openspec/changes/archive/<date>-delivery-economy/`. The closing session of `delivery-economy` moves
-those delta parts into this change's `specs/`.
+point to `delivery-economy`'s files, archived on 2026-12-13 under
+`openspec/changes/archive/2026-12-13-delivery-economy/`. Its closing session moved those delta
+parts into this change's `specs/` (`test-control`, `test-strategy`, `lean-project-templates`,
+`subagent-dispatch`); the MODIFIED requirements carry the final text of all stages and apply on top
+of the living specs.
 
 **Open from delivery-economy, the owner's:** O-2 (before 3.8: approval to run the baseline) and O-4
 (before 3.4).

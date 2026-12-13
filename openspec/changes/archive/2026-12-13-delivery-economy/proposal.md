@@ -207,7 +207,32 @@ Outside the EPIC, as direct PRs (DEC-2): #411 (mapper batch and rows per write) 
 
 ---
 
+## Reconciliation at close (2026-12-13)
+
+| Part | Delivered | PR |
+|---|---|---|
+| Stage 1, merge policy (tasks 1.1 to 1.7) | yes | #459 |
+| P-0009 restated as `merge-on: local-gates; ci-lanes: partial` (O-3) | yes | #468 |
+| Stage 2, the review restructured (tasks 2.1 to 2.10) | no: moved to `review-restructure` | #480 (re-plan) |
+| Stage 3, test control (tasks 3.1 to 3.8) | no: moved to `test-control` | #480 (re-plan) |
+| Close: delta split, stage 1 docs, archive (tasks 4.1 to 4.3) | yes | this PR |
+
+**Delivered.** The `merge-policy` capability; in `epic-delivery`, T3 under `ci-lanes: all`, the
+full gates before the pull request and CI as the second run, the fix pass ending in CI alone where
+the policy says so, and the merge command with `merge-ready.sh`; in `test-strategy`, the ladder's
+clause for CI as the full run. The spec deltas left in `specs/` are exactly these.
+
+**Not delivered, and why.** The owner re-planned on 2026-12-13 so that no stage waits for another
+EPIC's stage. Stage 2's deltas (`pr-review-modes`, the review parts of `epic-delivery`) moved to
+`openspec/changes/review-restructure/specs/`; stage 3's (`test-control`, `test-strategy`'s seed
+rules and queue name, `lean-project-templates`, `subagent-dispatch`) to
+`openspec/changes/test-control/specs/`. Issues #451, #407, #395 and #412 are closed by stage 1;
+#360 stays open, carried by `test-control`. The sections below are the original shape, kept as the
+record.
+
 ## What Changes
+
+As shaped; what was delivered is in the reconciliation above.
 
 - `epic-delivery`: the merge and CI setting read by the lead, the head-commit run watch in step 6,
   T3 under `ci-lanes: all`, the unattended-escalation rule, the stage-start seed and builder guards
