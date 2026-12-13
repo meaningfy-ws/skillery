@@ -4,9 +4,8 @@ The one table of recommended tools. Agents, briefs and bindings point here and c
 of their own. Use the first tool of the row that your session has; when it is absent, use the
 Fallback and say so in the report.
 
-In the *Claude Code* column every backticked token is a tool name an agent can call (a lint check
-matches it against the named agents' `tools:` lists). Flags and commands are plain text or sit in
-*Fallback*, which is not checked.
+`make skill-inventory` renders the table from `assets/role-inventory.json`. In the *Claude Code*
+column each backticked token is a tool the named agents list (linted); *Fallback* is not checked.
 
 Whatever the tool, a call returns a result, not a log: ask for the summary form and send long
 output to a file (`SKILL.md` §6, tool output).
@@ -33,8 +32,8 @@ output to a file (`SKILL.md` §6, tool output).
 | Watch and merge a PR | lead | `Bash` run in the background | none |
 <!-- /GENERATED -->
 
-Subagents get their Serena tools from the builder card (`skills/epic-delivery/assets/templates/builder-brief.md`)
-and do not call `initial_instructions`; the lead may call it once per session before its first use. Serena works on the
+Subagents get Serena tools from `epic-delivery`'s builder card and do not call
+`initial_instructions`; the lead may call it once per session, before first use. Serena works on the
 project it was started for: in a worktree outside that project, pass absolute paths and check the
 first result names the worktree's file, else use the Fallback. A Serena build that exposes a
 single `serena_repl` tool offers the same operations as `s.lsp.*` and `s.edit.*`; call
