@@ -46,8 +46,8 @@ python3 <this skill's folder>/scripts/epic_report.py ~/retro/2026-11-15
    `agent_audit.py agents --inventory <path>` prints one row per agent type for the last 7 days
    (`--days n` or `--session id` to change it): runs and models, writes by Bash against Edit, Write
    and Serena, sandbox bypasses, whether the rules came at the start, in the brief or not at all,
-   warnings per rule, and each Opus run outside its role. The last line gives the warnings as a
-   share of the spawns. The inventory is `skills/guardrails/assets/role-inventory.json` in this
+   warnings per rule, and each Opus run outside its role. The last line gives the `spawn-model` and
+   `sandbox-bypass` warnings as a share of the spawns; other markers are listed, not counted. The inventory is `skills/guardrails/assets/role-inventory.json` in this
    repository, or the same file in the installed `meaningfy-core`; without it the Opus column
    prints `n/a`. Counts and names only, never text.
 4. Warnings on stderr (`unknown records`, `no usage`, `no cost-state`) mean the transcript format
