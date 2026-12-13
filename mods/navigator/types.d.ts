@@ -72,7 +72,7 @@ export type Workflow = {
   gates?: Record<string, Gate>
   reviews?: Record<string, Review>
   roles?: Partial<Record<'reviewer' | 'checker' | 'tester', { agents?: string[]; describe?: string }>> & {
-    matrix?: Record<string, string> // review lens or run kind → model-matrix role (D-45 C1)
+    matrix?: Record<string, string> // review lens or run kind → role-inventory role (D-45 C1)
   }
   replaces?: Record<string, string>
   planDrift?: { ignore: string[] }

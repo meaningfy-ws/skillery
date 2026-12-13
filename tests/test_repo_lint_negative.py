@@ -1561,192 +1561,192 @@ def test_skill_size_report_uses_the_lean_body_target(tmp_path):
 
 
 # ---- activity_tools_table (delivery-process-and-tools D-10, INV-1)
-_TABLE_REL = "skills/guardrails/references/activity-tools.md"
+_INVENTORY_REL = "skills/guardrails/assets/role-inventory.json"
 
 
-def _tools_repo(root: Path, rows: list[str], agents: dict[str, list[str]]):
+def _row(agents, use, activity="Code", fallback="x"):
+    return {"activity": activity, "agents": agents, "use": use, "fallback": fallback}
+
+
+def _tools_repo(root: Path, rows: list[dict], agents: dict[str, object]):
+    """The inventory's `activities` and the agents; an agent's `tools` of None means no `tools:` key."""
+    import json
     for name, tools in agents.items():
-        _agent(root, name, {"name": name, "description": "x", "tools": tools})
-    table = root / _TABLE_REL
-    table.parent.mkdir(parents=True)
-    table.write_text("| Activity | Agents | Claude Code | Fallback |\n|---|---|---|---|\n"
-                     + "\n".join(rows) + "\n", encoding="utf-8")
+        fm = {"name": name, "description": "x"}
+        if tools is not None:
+            fm["tools"] = tools
+        _agent(root, name, fm)
+    inv = root / _INVENTORY_REL
+    inv.parent.mkdir(parents=True)
+    inv.write_text(json.dumps({"activities": rows}), encoding="utf-8")
     return root
 
 
-def test_activity_tools_silent_without_the_table(tmp_path):
+def test_activity_tools_silent_without_the_inventory(tmp_path):
     assert lint.activity_tools_table(tmp_path) == []
 
 
 def test_activity_tools_fails_on_a_tool_the_agent_lacks(tmp_path):
-    _tools_repo(tmp_path, ["| Code search | `implementer` | `mcp__context7__query` | x |"],
+    _tools_repo(tmp_path, [_row(["implementer"], "`mcp__context7__query`", activity="Code search")],
                 {"implementer": ["Read", "mcp__serena__*"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and all(s in errs[0] for s in ("Code search", "implementer", "mcp__context7__query"))
 
 
 def test_activity_tools_glob_entry_matches(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `mcp__serena__serena_repl`, `Read` | x |"],
+    _tools_repo(tmp_path, [_row(["implementer"], "`mcp__serena__serena_repl`, `Read`")],
                 {"implementer": ["Read", "mcp__serena__*"]})
     assert lint.activity_tools_table(tmp_path) == []
 
 
 def test_activity_tools_unknown_agent_is_named(tmp_path):
-    _tools_repo(tmp_path, ["| Code | `ghost` | `Read` | x |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, [_row(["ghost"], "`Read`")], {"implementer": ["Read"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "ghost" in errs[0] and "Code" in errs[0]
 
 
 def test_activity_tools_lead_is_team_lead(tmp_path):
-    _tools_repo(tmp_path, ["| Plan | lead | `Agent`, `Bash` | x |"], {"team-lead": ["Read", "Bash"]})
+    _tools_repo(tmp_path, [_row(["lead"], "`Agent`, `Bash`", activity="Plan")], {"team-lead": ["Read", "Bash"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "team-lead" in errs[0] and "Agent" in errs[0]
 
 
-def test_activity_tools_fallback_cell_is_not_checked(tmp_path):
-    _tools_repo(tmp_path, ["| Code | `implementer` | `Read` | `mcp__nope__x` |"],
+def test_activity_tools_fallback_is_not_checked(tmp_path):
+    _tools_repo(tmp_path, [_row(["implementer"], "`Read`", fallback="`mcp__nope__x`")],
                 {"implementer": ["Read"]})
     assert lint.activity_tools_table(tmp_path) == []
 
 
 # ---- activity_tools_table: adversarial cases (INV-1)
-def _tools_raw(root: Path, text: str, agents: dict[str, object]):
-    """Like _tools_repo but with the table text verbatim and any `tools:` value."""
-    for name, tools in agents.items():
-        fm = {"name": name, "description": "x"}
-        if tools is not None:
-            fm["tools"] = tools
-        _agent(root, name, fm)
-    table = root / _TABLE_REL
-    table.parent.mkdir(parents=True)
-    table.write_text(text, encoding="utf-8")
-
-
-_HDR = "| Activity | Agents | Claude Code | Fallback |\n|---|---|---|---|\n"
-
-
 def test_activity_tools_extra_spaces_still_checked(tmp_path):
-    _tools_repo(tmp_path, ["|   Code   |   implementer  |   `Read`  ,  `Bash`   | x |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, [_row(["implementer"], "   `Read`  ,  `Bash`   ")], {"implementer": ["Read"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "Bash" in errs[0]
 
 
-def test_activity_tools_agents_cell_trailing_comma_and_backticks(tmp_path):
-    _tools_repo(tmp_path, ["| Code | `implementer`, `code-reviewer`, | `Read` | x |"],
+def test_activity_tools_one_of_two_agents_lacking_gives_one_error(tmp_path):
+    # successor of the trailing-comma markdown case: a list holds no stray comma or backticks
+    _tools_repo(tmp_path, [_row(["implementer", "code-reviewer"], "`Read`")],
                 {"implementer": ["Read"], "code-reviewer": ["Grep"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "code-reviewer" in errs[0]
 
 
 def test_activity_tools_both_agents_lacking_gives_two_errors(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer, code-reviewer | `Edit` | x |"],
+    _tools_repo(tmp_path, [_row(["implementer", "code-reviewer"], "`Edit`")],
                 {"implementer": ["Read"], "code-reviewer": ["Grep"]})
     assert len(lint.activity_tools_table(tmp_path)) == 2
 
 
 def test_activity_tools_tool_matching_only_as_prefix_fails(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `Read` | x |"], {"implementer": ["ReadFile"]})
+    _tools_repo(tmp_path, [_row(["implementer"], "`Read`")], {"implementer": ["ReadFile"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_tool_matching_only_as_substring_fails(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `Bash` | x |"], {"implementer": ["NotBash"]})
+    _tools_repo(tmp_path, [_row(["implementer"], "`Bash`")], {"implementer": ["NotBash"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_agent_entry_is_prefix_of_tool_fails(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `mcp__serena__serena_repl` | x |"],
+    _tools_repo(tmp_path, [_row(["implementer"], "`mcp__serena__serena_repl`")],
                 {"implementer": ["mcp__serena__serena"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_tool_case_differs_fails(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `read` | x |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, [_row(["implementer"], "`read`")], {"implementer": ["Read"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_agent_name_case_differs_is_unknown(tmp_path):
-    _tools_repo(tmp_path, ["| Code | Implementer | `Read` | x |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, [_row(["Implementer"], "`Read`")], {"implementer": ["Read"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "Implementer" in errs[0]
 
 
 def test_activity_tools_uppercase_lead_is_not_the_lead_mapping(tmp_path):
-    _tools_repo(tmp_path, ["| Plan | Lead | `Bash` | x |"], {"team-lead": ["Bash"]})
+    _tools_repo(tmp_path, [_row(["Lead"], "`Bash`", activity="Plan")], {"team-lead": ["Bash"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_lead_without_team_lead_agent_is_named(tmp_path):
-    _tools_repo(tmp_path, ["| Plan | lead | `Bash` | x |"], {"implementer": ["Bash"]})
+    _tools_repo(tmp_path, [_row(["lead"], "`Bash`", activity="Plan")], {"implementer": ["Bash"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "lead" in errs[0]
 
 
 def test_activity_tools_agent_named_lead_is_not_used_for_lead(tmp_path):
-    _tools_repo(tmp_path, ["| Plan | lead | `Bash` | x |"], {"lead": ["Bash"], "team-lead": ["Read"]})
+    _tools_repo(tmp_path, [_row(["lead"], "`Bash`", activity="Plan")], {"lead": ["Bash"], "team-lead": ["Read"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "team-lead" in errs[0]
 
 
 def test_activity_tools_agent_without_tools_key_carries_nothing(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `Read` | x |"], {})
-    _tools_raw_agent = {"implementer": None}
-    for name, t in _tools_raw_agent.items():
-        _agent(tmp_path, name, {"name": name, "description": "x"})
+    _tools_repo(tmp_path, [_row(["implementer"], "`Read`")], {"implementer": None})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_tools_null_does_not_crash(tmp_path):
-    _tools_raw(tmp_path, _HDR + "| Code | implementer | `Read` | x |\n", {"implementer": None})
+    _tools_repo(tmp_path, [_row(["implementer"], "`Read`")], {"implementer": None})
+    (tmp_path / "agents" / "implementer.md").write_text(
+        "---\nname: implementer\ndescription: x\ntools:\n---\nbody\n", encoding="utf-8")
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
-def test_activity_tools_empty_claude_code_cell_passes(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer |  | x |"], {"implementer": ["Read"]})
+def test_activity_tools_empty_use_passes(tmp_path):
+    _tools_repo(tmp_path, [_row(["implementer"], "")], {"implementer": ["Read"]})
     assert lint.activity_tools_table(tmp_path) == []
 
 
-def test_activity_tools_empty_agents_cell_with_tools_passes_silently(tmp_path):
-    _tools_repo(tmp_path, ["| Code |  | `Nope` | x |"], {"implementer": ["Read"]})
+def test_activity_tools_empty_agents_with_tools_passes_silently(tmp_path):
+    _tools_repo(tmp_path, [_row([], "`Nope`")], {"implementer": ["Read"]})
     assert lint.activity_tools_table(tmp_path) == []
 
 
 def test_activity_tools_plain_text_tool_names_are_not_checked(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | Edit, flag run_in_background | x |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, [_row(["implementer"], "Edit, flag run_in_background")], {"implementer": ["Read"]})
     assert lint.activity_tools_table(tmp_path) == []
 
 
 def test_activity_tools_backticked_tool_with_inner_space_fails(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `Read ` | x |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, [_row(["implementer"], "`Read `")], {"implementer": ["Read"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
-def test_activity_tools_alignment_row_with_colons_and_spaces_is_skipped(tmp_path):
-    _tools_raw(tmp_path, "| Activity | Agents | Claude Code |\n| :--- | :-: | ---: |\n"
-               "| Code | implementer | `Read` |\n", {"implementer": ["Read"]})
+def test_activity_tools_row_without_a_fallback_key_is_read(tmp_path):
+    # successor of the alignment-row case: the row has only the keys the check reads
+    _tools_repo(tmp_path, [{"activity": "Code", "agents": ["implementer"], "use": "`Read`"}],
+                {"implementer": ["Read"]})
     assert lint.activity_tools_table(tmp_path) == []
 
 
-def test_activity_tools_glob_in_cell_is_not_matched_by_a_narrower_entry(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `mcp__serena__*` | x |"],
+def test_activity_tools_glob_in_use_is_not_matched_by_a_narrower_entry(tmp_path):
+    _tools_repo(tmp_path, [_row(["implementer"], "`mcp__serena__*`")],
                 {"implementer": ["mcp__serena__serena_repl"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_glob_does_not_cross_server_prefix(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `mcp__serena2__x` | x |"], {"implementer": ["mcp__serena__*"]})
+    _tools_repo(tmp_path, [_row(["implementer"], "`mcp__serena2__x`")], {"implementer": ["mcp__serena__*"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
-def test_activity_tools_unknown_agent_in_a_mixed_cell_still_checks_the_known_one(tmp_path):
-    _tools_repo(tmp_path, ["| Code | ghost, implementer | `Edit` | x |"], {"implementer": ["Read"]})
+def test_activity_tools_unknown_agent_in_a_mixed_list_still_checks_the_known_one(tmp_path):
+    _tools_repo(tmp_path, [_row(["ghost", "implementer"], "`Edit`")], {"implementer": ["Read"]})
     assert len(lint.activity_tools_table(tmp_path)) == 2
 
 
-def test_activity_tools_agent_cell_with_and_between_names_is_unknown(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer and code-reviewer | `Read` | x |"],
+def test_activity_tools_agent_name_with_and_between_names_is_unknown(tmp_path):
+    _tools_repo(tmp_path, [_row(["implementer and code-reviewer"], "`Read`")],
                 {"implementer": ["Read"], "code-reviewer": ["Read"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
+
+
+def test_activity_tools_a_broken_inventory_is_not_this_checks_to_report(tmp_path):
+    _tools_repo(tmp_path, [], {"implementer": ["Read"]})
+    (tmp_path / _INVENTORY_REL).write_text("{not json", encoding="utf-8")
+    assert lint.activity_tools_table(tmp_path) == []
 
 
 # --- the optional `bundle:` key (orchestrate-external-skills D-8)

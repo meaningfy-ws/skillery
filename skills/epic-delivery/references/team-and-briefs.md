@@ -14,13 +14,13 @@ The developer and the domain expert are people (`SKILL.md`, *The team*).
 | Architect | `system-architect` agent | Declared (opus) | Shaping session |
 | Planner | `epic-planner` agent | Declared (opus) | Shaping only (an `epic-planner` session) |
 | Builder | `implementer` agent | Declared (sonnet) | Every task, every accepted fix, every spike |
-| Reviewer | `code-reviewer` agent, one per run of the appetite's review set (a lens or a lens group) | A single-lens run is `reviewer-single`, the agent's declared model; a grouped run (L1+L2 or L3+L4+L5) is `reviewer-merged`, so the lead passes that role's model when it spawns it (`guardrails/assets/model-matrix.json`) | Every stage, scaled by appetite |
-| Checker | `checker` agent | Declared (from the matrix) | Once per stage, where the appetite's set has one ([`epic-delivery.workflow.json`](../assets/workflows/epic-delivery.workflow.json)) |
+| Reviewer | `code-reviewer` agent, one per run of the appetite's review set (a lens or a lens group) | A single-lens run is `reviewer-single`, the agent's declared model; a grouped run (L1+L2 or L3+L4+L5) is `reviewer-merged`, so the lead passes that role's model when it spawns it (`guardrails/assets/role-inventory.json`) | Every stage, scaled by appetite |
+| Checker | `checker` agent | Declared (from the inventory) | Once per stage, where the appetite's set has one ([`epic-delivery.workflow.json`](../assets/workflows/epic-delivery.workflow.json)) |
 | Adversarial tester | `implementer` with the tester brief | Declared (sonnet) | Opt-in, on its condition ([`stage-loop.md`](stage-loop.md), Prepare); from LARGE up right after the riskiest task |
-| UX designer | A general-purpose subagent with the design skills | `reviewer-merged` (matrix) | Screens in scope, any size (the UX review lens runs where the appetite's review set has `ux`, when screens changed) |
+| UX designer | A general-purpose subagent with the design skills | `reviewer-merged` (inventory) | Screens in scope, any size (the UX review lens runs where the appetite's review set has `ux`, when screens changed) |
 
-The UX designer is the one general-purpose role; its model is the matrix's `reviewer-merged`
-(judgement work). Every model comes from `guardrails/assets/model-matrix.json` (`guardrails` §5).
+The UX designer is the one general-purpose role; its model is the inventory's `reviewer-merged`
+(judgement work). Every model comes from `guardrails/assets/role-inventory.json` (`guardrails` §5).
 
 The tester tries to break the behaviour and leaves tests in the suite. The checker reads the stage
 against the briefs and the decisions and leaves only a verdict; it never wrote the tests it judges
@@ -158,8 +158,8 @@ upstream issue, not a fix here. A report on a Python stage without its property 
 
 Where the appetite's set is one pass or two grouped runs (the default from MEDIUM up;
 `SKILL.md`, *Review sets*), the brief names the appetite and the lenses each reviewer
-covers. A grouped run is the `reviewer-merged` role: the lead passes the model the matrix names for
-it (`guardrails/assets/model-matrix.json`); a single-lens run is `reviewer-single`, the agent's
+covers. A grouped run is the `reviewer-merged` role: the lead passes the model the inventory names for
+it (`guardrails/assets/role-inventory.json`); a single-lens run is `reviewer-single`, the agent's
 declared model. The lenses are owned by `meaningfy-code-review`.
 
 ## Checker

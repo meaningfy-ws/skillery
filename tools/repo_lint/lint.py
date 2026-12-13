@@ -1630,31 +1630,33 @@ def bundle_gates(repo: Path) -> list[str]:
     return bundle_gen.gate_errors(repo)
 
 
-ACTIVITY_TOOLS_TABLE = "skills/guardrails/references/activity-tools.md"
-_LEAD_AGENT = "team-lead"  # the table's `lead` is the lead's agent
+_LEAD_AGENT = "team-lead"  # the inventory's `lead` is the lead's agent
 
 
 def activity_tools_table(repo: Path) -> list[str]:
-    """The activity-tools table must never name a tool an agent cannot call: every backticked token
-    in a row's Claude Code cell must match (fnmatch, globs included) a `tools:` entry of each agent
-    in its Agents cell, and every such agent must exist. The Fallback cell is not checked (G-6). Silent when the table is absent."""
-    table = repo / ACTIVITY_TOOLS_TABLE
-    if not table.exists():
+    """The activity table must never name a tool an agent cannot call: every backticked token of an
+    inventory activity's `use` must match (fnmatch, globs included) a `tools:` entry of each agent in
+    its `agents`, and every such agent must exist. `fallback` is not checked (G-6). Silent when the
+    inventory is absent or unreadable (`role_inventory_report` reports that)."""
+    inventory = repo / ROLE_INVENTORY
+    if not inventory.exists():
+        return []
+    try:
+        activities = json.loads(inventory.read_text(encoding="utf-8")).get("activities") or []
+    except (ValueError, AttributeError):
         return []
     tools = {p.stem: [str(t) for t in (_frontmatter(p.read_text(encoding="utf-8")) or {}).get("tools") or []]
              for p in sorted((repo / "agents").glob("*.md"))}
     out: list[str] = []
-    for line in table.read_text(encoding="utf-8").splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) < 3 or not line.lstrip().startswith("|") or cells[0] in ("Activity",) or set(cells[0]) <= {"-", ":"}:
-            continue
-        for name in (a.strip("` ") for a in cells[1].split(",") if a.strip("` ")):
+    for row in (r for r in activities if isinstance(r, dict)):
+        label = row.get("activity")
+        for name in row.get("agents") or []:
             agent = _LEAD_AGENT if name == "lead" else name
             if agent not in tools:
-                out.append(f"activity-tools row '{cells[0]}': unknown agent '{name}'")
+                out.append(f"activity-tools row '{label}': unknown agent '{name}'")
                 continue
-            out += [f"activity-tools row '{cells[0]}': agent '{agent}' does not carry tool '{t}'"
-                    for t in re.findall(r"`([^`]+)`", cells[2])
+            out += [f"activity-tools row '{label}': agent '{agent}' does not carry tool '{t}'"
+                    for t in re.findall(r"`([^`]+)`", str(row.get("use") or ""))
                     if not any(fnmatch.fnmatchcase(t, e) for e in tools[agent])]
     return out
 

@@ -41,7 +41,10 @@ spec **spine** (`docs/development/` + `openspec/`) is projected into project rep
 ## Agents
 
 The agent authoring standard is [`agent-template.md`](agent-template.md), checked by
-`agent_conformance` in `tools/repo_lint`.
+`agent_conformance` in `tools/repo_lint`. The model, effort, role and tool ceiling of each agent
+come from the role inventory (`skills/guardrails/assets/role-inventory.json`), checked by
+`role_inventory`; `make skill-inventory` renders the activity table and
+[`agent-roles.md`](agent-roles.md) from it.
 
 ## Validation as guardrail
 

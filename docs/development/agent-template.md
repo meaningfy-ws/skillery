@@ -146,7 +146,8 @@ the field when the agent loads from a plugin, which is the only way this reposit
 | `maxTurns` | no | Recorded, not adopted | no current agent needs a turn cap |
 | `isolation: worktree` | no | Recorded, not adopted | one task per dispatch; parallel runs are not shipped |
 | `memory` | no | Deferred, deliberately | a convention learned in one run is invisible to the next; a stable convention belongs in the target project's `AGENTS.md` or a skill fix. The agent reports "conventions noticed" for the caller to promote instead. Revisit when the same convention is re-discovered in two or more recorded runs |
-| `background`, `effort`, `autoCompactWindow`, `initialPrompt` | `initialPrompt`: yes | Not adopted | no current need |
+| `effort` | no | Adopted | `low`, `medium`, `high`, `xhigh` or `max`; the role inventory gives each agent's value, with its model, role and tool ceiling (`skills/guardrails/assets/role-inventory.json`), and the lint `role_inventory` fails on a difference. The table is rendered in [`agent-roles.md`](agent-roles.md) |
+| `background`, `autoCompactWindow`, `initialPrompt` | `initialPrompt`: yes | Not adopted | no current need |
 | `skills:` preloaded in full | no | Fact | why a body must not restate a skill |
 
 A field moves to the contract only through a change that edits this table and the validator together.

@@ -634,3 +634,18 @@ def test_a_test_under_tests_e2e_gets_the_e2e_marker_from_its_folder(tmp_path):
 
     assert "test_probe" in collected("e2e")
     assert "test_probe" not in collected("unit")
+
+
+def test_pyproject_template_configures_pyright_for_the_diagnostics_reader():
+    import tomllib
+
+    text = _text(TPL / "root/pyproject.toml.tmpl")
+    for placeholder, value in (
+        ("<<UI_PY_DEPS>>", ""), ("<<PYTHON_VERSION>>", "3.12"), ("<<PACKAGE>>", "mypkg"),
+        ("<<PROJECT_SLUG>>", "my-proj"), ("<<DESCRIPTION>>", "d"),
+    ):
+        text = text.replace(placeholder, value)
+    pyright = tomllib.loads(text)["tool"]["pyright"]
+    assert pyright["include"] == ["mypkg", "tests"]
+    assert pyright["pythonVersion"] == "3.12"
+    assert pyright["typeCheckingMode"] == "basic"

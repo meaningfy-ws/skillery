@@ -91,6 +91,89 @@ def test_dependency_register_edit_without_regeneration_is_drift(tmp_path, monkey
         f"{_COMPAT} is stale — regenerate with `make skill-inventory`"]
 
 
+_INV = {
+    "roles": {
+        "builder": {"model": "sonnet", "effort": "medium", "agents": ["implementer"], "played_by": [],
+                    "spawn": "named", "activity": "coding",
+                    "tools": {"allow": ["Read", "mcp__serena__*"]}, "bypass": ["git-write", "test-run"]},
+        "fixer": {"model": "sonnet", "agents": [], "played_by": ["implementer"], "spawn": "named",
+                  "bypass": []},
+        "general": {"model": None, "agents": ["general-purpose"], "played_by": [], "spawn": "model",
+                    "bypass": []},
+    },
+    "activities": [
+        {"activity": "Find references", "agents": ["implementer", "code-reviewer"],
+         "use": "`mcp__serena__find_referencing_symbols`", "fallback": "`Grep` for the name"},
+    ],
+}
+
+
+def _inventory_repo(root, activity_body="old", roles_page=None):
+    import json
+    (root / skill_inventory.OUTPUT).parent.mkdir(parents=True)
+    (root / skill_inventory.OUTPUT).write_text("", encoding="utf-8")
+    inv = root / skill_inventory.ROLE_INVENTORY
+    inv.parent.mkdir(parents=True)
+    inv.write_text(json.dumps(_INV), encoding="utf-8")
+    act = root / skill_inventory.ACTIVITY_DOC
+    act.parent.mkdir(parents=True)
+    act.write_text("intro\n<!-- GENERATED:inventory:activities -->\n" + activity_body
+                   + "<!-- /GENERATED -->\noutro\n", encoding="utf-8")
+    page = root / skill_inventory.ROLES_DOC
+    page.parent.mkdir(parents=True)
+    page.write_text(roles_page if roles_page is not None else skill_inventory.render_roles_page(_INV),
+                    encoding="utf-8")
+    return root
+
+
+def test_activity_table_renders_the_inventory_rows():
+    assert skill_inventory.render_activities(_INV["activities"]).splitlines() == [
+        "| Activity | Agents | Claude Code | Fallback |", "|---|---|---|---|",
+        "| Find references | implementer, code-reviewer | `mcp__serena__find_referencing_symbols` "
+        "| `Grep` for the name |"]
+
+
+def test_role_table_renders_one_row_per_role_with_played_by_in_brackets():
+    lines = skill_inventory.render_roles(_INV["roles"]).splitlines()
+    assert lines[0] == ("| Role | Agents (played by) | Model | Effort | Spawn | Activity | Tools allowed | Bypass |")
+    assert lines[2] == ("| `builder` | implementer | sonnet | medium | named | coding "
+                        "| Read, `mcp__serena__*` | git-write, test-run |")
+    assert lines[3] == "| `fixer` | (implementer) | sonnet |  | named |  |  |  |"
+    assert lines[4] == "| `general` | general-purpose | null |  | model |  |  |  |"
+
+
+def test_roles_page_says_it_is_rendered_and_holds_the_table():
+    page = skill_inventory.render_roles_page(_INV)
+    assert "make skill-inventory" in page and "by hand" in page
+    assert skill_inventory.render_roles(_INV["roles"]) in page
+
+
+def test_both_tables_are_rendered_by_the_outputs(tmp_path, monkeypatch):
+    monkeypatch.setattr(skill_inventory, "generate", lambda r: "")
+    _inventory_repo(tmp_path)
+    outs = dict(skill_inventory._outputs(tmp_path))
+    assert skill_inventory.render_activities(_INV["activities"]) in outs[skill_inventory.ACTIVITY_DOC]
+    assert outs[skill_inventory.ROLES_DOC] == skill_inventory.render_roles_page(_INV)
+
+
+def test_a_hand_edit_of_the_activity_table_is_drift(tmp_path, monkeypatch):
+    monkeypatch.setattr(skill_inventory, "generate", lambda r: "")
+    _inventory_repo(tmp_path, activity_body=skill_inventory.render_activities(_INV["activities"]))
+    assert skill_inventory.drift_errors(tmp_path) == []
+    path = tmp_path / skill_inventory.ACTIVITY_DOC
+    path.write_text(path.read_text(encoding="utf-8").replace("Find references", "Find usages"), encoding="utf-8")
+    assert skill_inventory.drift_errors(tmp_path) == [
+        f"{skill_inventory.ACTIVITY_DOC} is stale — regenerate with `make skill-inventory`"]
+
+
+def test_a_hand_edit_of_the_role_table_is_drift(tmp_path, monkeypatch):
+    monkeypatch.setattr(skill_inventory, "generate", lambda r: "")
+    page = skill_inventory.render_roles_page(_INV).replace("| sonnet | medium |", "| opus | medium |")
+    _inventory_repo(tmp_path, activity_body=skill_inventory.render_activities(_INV["activities"]), roles_page=page)
+    assert skill_inventory.drift_errors(tmp_path) == [
+        f"{skill_inventory.ROLES_DOC} is stale — regenerate with `make skill-inventory`"]
+
+
 def test_unreleased_section_lists_wip_skills_and_agents():
     text = skill_inventory.render_unreleased({"draft-skill": {"summary": "Drafts things."}}, ["draft-agent"])
     assert text.startswith("## Unreleased (WIP)")

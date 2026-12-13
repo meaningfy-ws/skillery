@@ -17,6 +17,16 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - **Ask which skill serves a goal.** The new `skill-orchestration` skill, in `meaningfy-core`, names
   for a goal the Meaningfy skill that owns the work, the external skill that may help, when to use
   it and the Meaningfy rule that wins over it. Ask "which skill for preparing a negotiation?".
+- **One role inventory for every agent.** `skills/guardrails/assets/role-inventory.json` replaces
+  `model-matrix.json` and holds each role's model, effort and tool ceiling. The lint
+  `role_inventory` fails when an agent's model, effort or tools differ from its row. `effort` is now
+  a field of agent frontmatter (`checker` and `ops-watch` run at `low`, `implementer` at `medium`).
+  `make skill-inventory` renders the activity table in `activity-tools.md` and a new page,
+  `docs/development/agent-roles.md`, with the role table.
+- **`implementer` and `code-reviewer` read Serena diagnostics.** After editing, the implementer
+  checks a Python file with `get_diagnostics_for_file` and reports what it fixed and left; the
+  reviewer turns a diagnostic the change introduced into a finding. `project-setup` now scaffolds a
+  `[tool.pyright]` table in `pyproject.toml` so the diagnostics match the project.
 - **A check that every skill has a routing row (for contributors).** `make lint` gains
   `orchestration_coverage`, and the register can render one install command per external skill.
   Both stay silent until the `skill-orchestration` skill lands; nothing changes for installers yet.
