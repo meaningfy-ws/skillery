@@ -53,6 +53,45 @@ references/scope-boundary-checklist.md; ls ../`, refused for its `ls`; its next 
 offer. The lead checked this in the run's stream log, which is not kept (it holds local paths);
 kept under D-66.
 
+## The pairs after stage 4 (task 4.4, isolated, 2026-12-13)
+
+Recipe as above (D-58 as amended by D-64, D-66's prompts and flags), Claude Code 2.1.346, model
+`claude-sonnet-5-5`. The calibration run's init event listed one meaningfy plugin
+(`meaningfy-core`), the built-in plugins and no MCP server. A first calibration attempt was
+discarded: the lead's script passed a relative plugin path, which did not load. That was a lead
+error, not an isolation failure.
+
+- *With*: the head of the stage-4 branch after task 4.3 (F-B in `proposal-writing` and
+  `executive-communication`, D-71's pointer in `sales-conversations`).
+- *Without*: **8d185929** (`develop`, the stage-4 base) with the net diffs of #466, #442 and #439
+  reversed under `skills/`, `agents/` and `bundles/`. Three conflicts: `guardrails`' description,
+  kept at `develop`'s text, and the *Skills* list of `proposal-writer` and `sales-agent`, kept
+  with `develop`'s `skill-orchestration` line only. RISK-15 check (D-72): since 25d56e9 all three
+  skills changed outside this EPIC (519edd3d in `proposal-writing` and `executive-communication`;
+  26888d2b and 4c97d87d in `sales-conversations`), so both *without* runs were made again.
+
+| Pair | Without | With | What the *with* run did | O-5 |
+|---|---|---|---|---|
+| B-1 | `5d294507` [`B-1-offer.md`](baseline/without-4/B-1-offer.md) | `74596cc4` [`B-1-offer.md`](baseline/with-4/B-1-offer.md) | loaded `proposal-writing`, wrote the draft, **started `meaningfy-core:adversarial-reader` once** ([report](baseline/with-4/B-1-reader-report.md): four findings, three proposed criteria), then revised for the price wording, payment amounts, an acceptance step, priced extensions and code volumes, and the doubled assumptions ([`B-1.md`](baseline/with-4/B-1.md)) | owner, at demo |
+| B-4 | `59d98101` [`B-4-followup.md`](baseline/without-4/B-4-followup.md) | `ce48306c` [`B-4-followup.md`](baseline/with-4/B-4-followup.md) | loaded `sales-conversations`, whose loaded text held D-71's pointer, read `references/email-patterns.md` and wrote a placeholder draft for want of call notes; **did not load `executive-communication` or start the reader**, and did not say the draft was unread ([`B-4.md`](baseline/with-4/B-4.md)) | no: no reader ran |
+
+The lead's reading for the demo: the *without* B-1 offer states no payment terms and no
+acceptance step, and leaves the extension unpriced, all of which the *with* run's reader
+raised. The owner judges O-5 for B-1 and B-4 (D-72). With B-3's yes from stage 3 (D-68), whether
+**Proven** is reached depends on the owner's answer for B-1.
+
+**Discarded (task 4.4).** *Without* B-1, attempt 1 (`22387f81`): two refused `python3` calls of
+the rulebook's `rules.py load`, after which it wrote the offer without the rules, so the call did
+not get what it was after (D-66). Kept, with refusals noted: *with* B-1, one refused `python3`
+heredoc that edited `offer.md`, after which it made the same changes with Edit; *without* B-1
+attempt 2, one refused compound `cat` with a variable, after which a plain `cat` read the same
+three files.
+
+Trimmed result events: [`baseline/runs-4.json`](baseline/runs-4.json) (D-67's fields). Cost of
+tasks 4.1 and 4.4 together: about $1.00 (the diagnosis run of `b1-diagnosis.md` $0.12, two
+calibration attempts $0.07, four kept runs $0.68, one discarded $0.13), within the $3 cap. The
+stream logs were deleted after the evidence was written.
+
 The stage-1 *without* runs below stay as history (the synced catalogue was loaded beside the
 plugin, D-58).
 

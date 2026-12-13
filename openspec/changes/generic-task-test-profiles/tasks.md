@@ -208,32 +208,32 @@ DEC-18; [D-69](design.md#d-69) to [D-72](design.md#d-72)). Appetite SMALL. Revie
 combined pass over the five review lenses; no checker, since the gates and CI are the check
 ([D-69](design.md#d-69)).
 
-- [ ] 4.0 Start: #466 is merged (if not, ask the owner and stop; [D-69](design.md#d-69)). Open a
+- [x] 4.0 Start: #466 is merged (if not, ask the owner and stop; [D-69](design.md#d-69)). Open a
   new feature branch off `develop` in a new worktree. Re-read D-69 to D-72, the delta
   `sales-method-ownership` and RISK-19 to RISK-22. Run `make validate` once on the base to
   confirm it is green.
-- [ ] 4.1 Diagnose B-1 ([D-70](design.md#d-70)), before any edit: up to three isolated *with*
+- [x] 4.1 Diagnose B-1 ([D-70](design.md#d-70)), before any edit: up to three isolated *with*
   runs, the stream logs in a scratch directory outside the repository; classify C1 to C4; write
   `evidence/b1-diagnosis.md` (redacted, D-67). For C3 or C4, put the owner question of D-70 and
   leave 4.3's B-1 part until it is answered; 4.2 and 4.3's B-4 part go on.
   *Acceptance:* the class and the quotes it rests on are recorded; no log is in the repository.
-- [ ] 4.2 Tests first (red): in `tests/test_generic_task_profiles.py`, the pointer function and
+- [x] 4.2 Tests first (red): in `tests/test_generic_task_profiles.py`, the pointer function and
   its three tests ([D-71](design.md#d-71)); for C1 or C2 ([D-70](design.md#d-70)), one real-repo assertion that
   `proposal-writing`'s *Workflow* step 5 names `guardrails` and `references/adversarial-reader.md`,
   and the same for `executive-communication`'s *Workflow* step 1. In
   `tests/features/generic-task-profiles.feature`, the `@manual` scenario of design § *Scenarios*
   (stage 4). *Acceptance:* the new tests fail on the base for the missing lines only.
-- [ ] 4.3 The edits (green): the pointer sentence in `sales-conversations` (D-71); for C1 or C2,
+- [x] 4.3 The edits (green): the pointer sentence in `sales-conversations` (D-71); for C1 or C2,
   step 5 of `proposal-writing` and the sentence of `executive-communication`'s step 1 by F-A, F-B
   or both (D-70). Then `make skill-inventory` and `make bundles`; commit any regenerated file.
   *Acceptance:* the tests of 4.2 and INV-1, INV-2 pass; descriptions unchanged; `prose_budget`
   green.
-- [ ] 4.4 The reruns ([D-72](design.md#d-72)): the calibration run, the RISK-15 check, then the
+- [x] 4.4 The reruns ([D-72](design.md#d-72)): the calibration run, the RISK-15 check, then the
   *with* runs of record of B-1 and B-4 once each; add *The pairs after stage 4* to
   `evidence/baseline.md` and write `evidence/baseline/runs-4.json`; delete the scratch logs.
   *Acceptance:* both pairs recorded with session ids and costs, with tasks 4.1 and 4.4 together
   under $3.
-- [ ] 4.5 Docs: the CHANGELOG line by [D-72](design.md#d-72)'s rule; `handover.md` after stage 4
+- [x] 4.5 Docs: the CHANGELOG line by [D-72](design.md#d-72)'s rule; `handover.md` after stage 4
   ([D-69](design.md#d-69)). Then
   `make validate` and `openspec validate generic-task-test-profiles --strict`; the combined review
   pass; the PR into `develop`, with "make validate green on <head sha>" in
@@ -248,7 +248,7 @@ combined pass over the five review lenses; no checker, since the gates and CI ar
 - [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 2.0
   · [x] 2.9 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.8 · [x] 2.11 · [x] 2.10
   · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.3a · [x] 3.4 · [x] 3.5 (verdict: sharpen before ship, [D-68](design.md#d-68))
-  · [ ] 4.0 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6
+  · [x] 4.0 · [x] 4.1 (C2, F-B, [D-73](design.md#d-73)) · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [ ] 4.6
 
 Task 4.1 comes before 4.3's B-1 part; B-4's part (D-71) does not wait for it. Task 4.4 runs on
 the head after 4.3.
