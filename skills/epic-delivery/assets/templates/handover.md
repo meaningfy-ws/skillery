@@ -4,7 +4,7 @@
      Saved as openspec/changes/<change-id>/handover.md, the last commit of the stage's PR. -->
 
 ## Done
-<Stage n>, PR #<n> (merged by the watch-and-merge command after this note).
+<Stage n>, PR #<n> (merged by the merge command after this note).
 
 ## Decided since the PLAN
 <D-n ids only, or "none"> (design.md, Delivery decisions).
