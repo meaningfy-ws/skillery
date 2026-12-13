@@ -1,79 +1,65 @@
 # Engine comparison: workflow engines for agent sessions
 
-**Secondary input, never groomed.** Seed of the stage 1 comparison, written 2026-12-11 by the
-shaper from light reads (README or architecture pages, search summaries). It is NOT the stage's
-deliverable: the stage's first task completes it (read the code and specs, not only the pages) and
-ends in a DEC: harden ours, or replace it with a named engine. Confidence is marked per row.
+Seed written 2026-12-11 from web pages. **Completed 2026-12-13 from code** (task 1.5). It feeds the
+harden-or-replace decision (DEC-4, task 1.6).
 
-## What ours is (read from `docs/environment/navigator.md`, `docs/development/mods.md`, `mods/navigator`)
+**How it was read.** A research agent read shallow clones; nothing was executed. The lead re-checked
+the commits and tags and the claims marked ✔. The rest is that agent's reading.
 
-- An "engine modules" mod (`hooks.json` names `modules`, `register.tsx`), about 7,800 lines of
-  TypeScript with tests in `mods/navigator/lib`. Events become signals; a reducer (`lib/state.ts`)
-  derives state; gates are file globs or skills run; 11 workflow files describe phases; strict mode
-  has four checks (commit, archive, spawn, reminder). Plan and process drift, plan hash, hygiene and
-  attribution live in `lib/`.
-- State is derived from events, git, files and the transcript, not written by the model.
-- **Loose is the default; strict is opt-in** by a repository's own workflow file (`"mode": "strict"`)
-  or a per-session command. The refusal text names every way out, including `/navigator mode loose`.
-- **A broken strict rule fails open** (mods.md, "Adding a strict rule", step 3: a throw falls through
-  to `next(e)`, "a broken rule allows", DD-11).
-- Where it runs: Claude Code with the engine modules feature (CLI and desktop). That it runs inside
-  the owner's Orca client is **not verified** (the owner "senses" it follows the workflow; the
-  likelier carrier today is the skill text). The first stage task is a check, see Hardening 0.
+## Result
 
-## The engines read
+**No engine is a credible replacement for ours.** One would need all of: it runs in Claude Code, it
+refuses by itself, it checks results and not the model's word, it takes our eleven workflows as data,
+and it is maintained.
 
-| Engine | State and transitions | Enforcement | Anti-bypass | Per-phase tool limits | Reuse / maturity |
-|---|---|---|---|---|---|
-| **bergant-workflow** ([repo](https://github.com/UnBergant/bergant-workflow)) | `.lifecycle-state.json` at the project root, model-written; ten ordered steps | `Stop` hook walks the steps and blocks if a later step started before an earlier one finished; `SessionStart(compact)` re-injects state | Hook fixes which steps are gates (a run cannot demote its own); a missing step counts as unfinished; a user gate clears only by the user's `complete <step>` command; the page admits the model-written state can be falsified and deleting it ends enforcement, and says CI and review are the real boundary | None, except an opt-in compact gate blocking Agent, Task, Edit, Write | Plugin; "nothing framework-specific" claimed; needs `bash` and `jq`. 5 stars, 46 commits, no releases, MIT, CI on three OS. Early. (High confidence) |
-| **Correctless** ([site](https://joshft.github.io/correctless)) | Linear pipeline `/cspec` to `/creview` to `/ctdd` (RED, GREEN, QA) to `/cverify` to `/cdocs` | 8 hooks "gate every file operation" | Not described on the page; a different agent per phase (test writer is not the implementer) | Yes: only tests may be written in RED, no writes in QA | 29 skills, 8 hooks, 3 intensity levels. State location, going back and fail-closed not described. (Low confidence: marketing page only) |
-| **Exarchos** (`lvlup-sw.github.io/exarchos`) | Hierarchical state machine, guards and a pure transition function (per the lead's description) | Not verified | Not verified | Not verified | The architecture page returned 404 and the site root 404; **unread**. Needs another route (repository) in the stage task |
-| **Contentful skill-kit** ([repo](https://github.com/contentful/skill-kit)) | Typed steps: prompt, schema, explicit `next` (fixed, `when` branches or a function); state rebuilt from history on each call | The CLI picks the next step; the response is validated against a schema before `action`, `save` or `next` run | Not a hook engine; the agent sees one step at a time | Not a feature (the step shows the agent only its step) | `maxVisits` bounds loops; compile-time checks of reachable steps; 71 stars, 626 commits, no releases, MIT, TypeScript. SPEC.md unread. (Medium) |
-| **forge-editor workflow-state patterns** (chkim-su, via a mirror) | State files created per phase | PreToolUse checks the files; PostToolUse writes them | Secondhand only; a sibling, inertia-forge (separate project), blocks escape commands and direct writes to its state folder from PreToolUse(Bash) and refuses `Stop` while gates stay open | Secondhand | No primary repository found (search only). A name collision: `caseyrtalbot/forge` is a different plugin (state in `.forge/forge-state.json`, edits blocked in discovery, design and planning). (Low confidence) |
-| **pi-workflows** ([harms-haus](https://github.com/harms-haus/pi-workflows)) | Named multi-phase workflows, deterministic phases | A phase's `tools.whitelist` or `tools.blacklist` (never both, validated) | A blocked call returns a reason to the agent; no tools field means all allowed | **Yes, per phase, whitelist or blacklist** | Status unverified (README and config reference only). Other pi packages gate writes in a design phase |
+| Engine, commit read | Refuses in Claude Code | Checks results | Workflows as data | Verdict |
+|---|---|---|---|---|
+| **Exarchos** v2.15.0 `a3a7dc0` | No: hooks only observe, the MCP tools enforce ✔ | Mostly trusts fields the model sends; custom guards use an exit code | **Yes** | Closest in design, but the v3 line (v3.0.0, 2026-12-07) **dropped its state machine** ✔ |
+| **Correctless** `74f9ef3` | **Yes**, mostly fails closed | Test exit codes | No: phases are fixed in the script ✔ | Best enforcement; cannot hold our workflows |
+| **Contentful skill-kit** v1.10.21 `cb6fd7a` | No hooks, by design | Validates the shape of the model's answers | In TypeScript | A runner, not a guard; the agent carries the history and can forge it |
+| **bergant-workflow** `42d2dc2` | Only at `Stop` | No: a state file the model writes | No | Allows when the state file is missing |
+| **forge-editor** `1280a25` | Broken: seven scripts its hooks name are missing | No | No | Not usable |
+| **inertia-forge** `f7df2ef` | Yes, but fails open | Partly | No | Its `Stop` guard ignores `stop_hook_active` |
+| **pi-workflows** `99f9a6a` | No: for the pi host | No | Yes | Other host |
 
-## Headline findings
+## Per engine
 
-1. **No engine read is clearly more mature than ours.** The closest in design, bergant-workflow, is
-   a state file plus three shell hooks with no releases; Contentful's is a different kind (a runner,
-   not a guard). Ours has the largest test base and more kinds of gate (files, skills run, plan hash,
-   drift). So the prior stands: harden ours. (Medium confidence: Exarchos and Correctless unread.)
-2. **We lack what several others have**, each a hardening candidate:
-   - **Per-phase tool limits** (pi-workflows, Correctless): a phase says which tools or writes are
-     denied, with a reason returned to the agent.
-   - **A guard on the way out**: a `Stop` hook that refuses to stop while a gate is open
-     (bergant-workflow, inertia-forge).
-   - **User-only gate clearing**: a gate clears by the person's command, never by the model
-     (bergant-workflow). Ours lets the model be told `/navigator mode loose` in the refusal text.
-   - **Anti-bypass of the state itself**: a PreToolUse(Bash and Edit) check that refuses writes to
-     the engine's own state and workflow files (inertia-forge pattern); today the workflow file that
-     sets strict mode is an ordinary repository file the model may edit.
-   - **Fail closed**: a broken rule denies (ours allows, DD-11), with an explicit, logged escape for
-     a broken engine.
-   - **Bounded loops and validated transitions** (Contentful `maxVisits`, schema-checked step
-     output): ours has no cap on a phase revisited.
-   - **Re-inject state after compaction** (bergant-workflow `SessionStart(compact)`): to check
-     against ours.
-3. **State outside the model**: ours already derives state from events and files, a point in its
-   favour; bergant-workflow concedes its model-written state can be falsified. Keep it so.
-4. **Honest limit** shared by all: a hook engine is a guard rail, not a boundary; CI and review stay
-   the boundary (bergant-workflow says so too).
+- **Exarchos** (`lvlup-sw/exarchos`, now `lvlup-sw/remit`; Apache-2.0). "The hook layer only observes.
+  The MCP tools hold all enforcement" (`src/adapters/cli/hooks.ts:2-3`) ✔. Guards read fields the
+  model writes (`guards.ts:512-525`, `751-755`); custom guards run a shell command and use its exit
+  (`config/guards.ts:21-40`); a guard that throws refuses. It needs an MCP server and SQLite. The
+  state machine (`src/workflow/state-machine.ts`, `hsm-definitions.ts`, `guards.ts`) is in v2.15.0
+  and not in v3.0.4 (`5a73508`), which has `src/workflow/stages/` instead and refuses older state ✔. Taking it means maintaining a dropped line.
+- **Correctless** (`joshft/correctless`, MIT, 6 releases). A `PreToolUse` gate with limits per phase
+  and file class; the state file is protected. Phases are hard-coded (`workflow-gate.sh:282`) ✔. The
+  model may call `override` (3 per workflow, 10 calls each) ✔. No `Stop` hook. It does not unwrap
+  `env`, `git -C` or `bash -c`.
+- **Contentful skill-kit** (`contentful/skill-kit`, MIT, 30 releases). No hooks (`SPEC.md:979`). The
+  agent passes the history back, so it can be forged (`engine.ts:229-233`). `maxVisits` bounds loops.
+- **bergant-workflow** (`UnBergant/bergant-workflow`, MIT, 17 releases; the seed said none). Its user
+  gate is **not** user-only, as the seed had it: the model may invoke the skill that clears it
+  (`SKILL.md:5`) ✔. It re-injects state at `SessionStart(compact)`.
+- **pi-workflows** (`harms-haus/pi-workflows`). Whitelist or blacklist of tools per phase, confirmed
+  in code (`hooks.ts:64-105`).
 
-## Hardening list (candidate, to confirm by the stage's first task)
+## "We lack" rows, checked against our code
 
-0. Prove the engine's state and strict checks run in an Orca session (not only Claude Code desktop
-   or CLI); if not, say what carries them there.
-1. Strict is the default; opt-out as a logged, user-only act.
-2. Fail closed on a broken strict rule, with a named escape.
-3. Anti-bypass: refuse model writes to the workflow files and engine state; strip the opt-out
-   command from the refusal text shown to the model (the person has it from the docs).
-4. Per-phase tool limits in the workflow file (the inventory of stage 3 supplies the tool names).
-5. A `Stop`-time check that a gate is not left open at a stage end.
-6. A loop bound per phase.
-7. Engine core free of skillery names (DEC-24), for later extraction.
+| Row of the seed | Ours, from the code | Result |
+|---|---|---|
+| Strict by default | Loose unless a repository file or a command says strict | **Confirmed** → D-6 |
+| Fail closed | The `tool.call` handler in `register.tsx` ends in `.catch(next)` | **Confirmed** → D-7 |
+| Anti-bypass of state and workflow files | No path is protected | **Confirmed** → D-8 |
+| Per-phase tool limits | A phase has no such field | **Confirmed** → D-9 |
+| A guard at the end of a turn | `turn.complete` is handled but returns only text, so it cannot block | **Confirmed** → D-10 |
+| Person-only gate clearing | Prompts are already filtered by origin, but `denyText` (`lib/strict.ts`) hands the model the commands | **Partly** → covered by D-4 and D-6, not a separate item |
+| Bounded loops | No cap on a phase entered again | Confirmed, **declined** in D-11 |
+| State outside the model | Already derived from events, files and git | **Dropped**: we have it |
+| State again after a compaction | The reminder is composed with each prompt. `SessionStart` fires after a compaction (`evidence/spikes.md`) | **Dropped**: D-14 covers it |
 
-## Open reads for the stage's first task
+**Five confirmed items, under the limit of six (DEC-10).** The reading found one mechanism that
+neither ours nor the PLAN has: Exarchos keeps a subagent's writes inside its own worktree. It is not
+taken here; subagent enforcement belongs to `agent-runtime` (DEC-11).
 
-Exarchos (find the repository), Contentful SPEC.md, Correctless (repository, not the page),
-forge-editor (the actual repository), and our own `lib/state.ts` and `register.tsx` to confirm each
-"we lack" row above before it becomes a task. The DEC at the end of the stage records the result.
+## What every engine shares
+
+A hook engine is a guard rail, not a boundary. CI and review stay the boundary.
