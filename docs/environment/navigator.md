@@ -406,6 +406,51 @@ missing from the thresholds file's `model_rank`, or when the file is missing.
 `/navigator mode loose|strict` switches this session either way: drop a strict repo
 to loose, or try strict in a loose one. The next session follows the repository again.
 
+## The role rules
+
+Four rules hold a session's agents to their role. What a role is, and which agent plays it, is the
+inventory of [`guardrails`](../../skills/guardrails/SKILL.md) (`assets/role-inventory.json`); Navigator
+only applies it. The rules run in this order on every tool call:
+
+1. **Inventory notes** warns when the inventory, or a repository file over it, could not be used.
+2. **Denied commands** refuses a subagent's `Bash` command that matches a denied entry. One entry
+   holds for every subagent: killing by pattern (`pkill -f`, `killall`). A role's row may add more.
+3. **Spawn model** warns when an `Agent` spawn passes no model for an agent that needs one, or a
+   fork gives no reason.
+4. **Sandbox bypass** warns when a command run with the sandbox off is outside the command families
+   of the caller's role.
+
+Only the second refuses; the others warn, as long as the inventory's `modes` say `warn`. Each text ends in `[role-rule: <id>]`, so you can tell which
+rule spoke.
+
+### A refused kill
+
+A builder runs `pkill -f vite` to stop the dev server it started. Navigator refuses the call and
+tells it that this kills every process that matches, also another session's, and to kill the process
+id it started. The builder starts the server with `npm run dev &`, keeps `$!`, and later runs
+`kill <pid>`. A cd, a `uv run` or a quoted word in front does not hide the kill.
+
+### A repository's own list
+
+A repository may keep `docs/navigator/role-inventory.json` and replace the `deny_commands` list of a
+role the shipped inventory knows, for instance to let its builders run a lane the shipped list holds
+back. Nothing else is taken from it: another key, an unknown role or a file that does not parse is
+ignored, and the first rule warns on each call and names what it ignored. The kill entry cannot be
+removed this way.
+
+### What does not work
+
+- **Without the bundle.** The shipped inventory is a copy at `data/role-inventory.json` that the
+  bundle build adds; in this repository the hook reads the original. When neither is readable, only
+  the kill rule holds, and every caller is unknown to the other rules. The first rule warns with the
+  file and the reason.
+- **Outside git.** With no repository there is no session for Navigator, so none of the four rules
+  runs. That is accepted.
+- **A kill in a form it cannot recognise**, such as `pgrep vite | xargs kill`, passes. A command too
+  deeply nested to read in full is still matched on its raw text, only to deny.
+- **Loose mode and `NAVIGATOR_DISABLE=1`.** In loose mode the refusal is a warning; disabled, nothing
+  is checked (see [Loose and strict](#loose-and-strict)).
+
 ## Commands
 
 Navigator draws nothing: no status line and no band. Its hooks decide; you talk to it with these
