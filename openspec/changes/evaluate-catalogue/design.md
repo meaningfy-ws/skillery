@@ -10,23 +10,32 @@
 ## Context
 
 The bet holds: no skill or agent has behavioural evidence; `lean-skills` ran no evals (its DEC-1).
-Drift since 2026-10-26, checked on 2026-12-05:
+Drift since 2026-10-26, re-checked on 2026-12-14 against `origin/develop` 146fcf09 (after release 4.0.0;
+the tree was 9babf1d4 when the check began, and #503 changed only `role-rules` docs). The 2026-12-05
+column is kept where the tree still agrees:
 
-| Was | Now |
+| Was (2026-10-26) | Now (2026-12-14) |
 |---|---|
-| `evals/` | `tests/evals/` (f2f78fe): one suite case (`quotation-bind`), two trigger sets |
-| D-13 converter | not in `tools/`; an unreviewed draft in `inputs/batch-c-worktree/` |
-| `tests/evals/README.md` | the `run_eval.py` route, Sonnet as record model (stale) |
-| `plugin-eval.yml` | model `claude-sonnet-5-5`; 6 of 9 bundles; ablation `auto` (not a CLI value) |
-| 6 bundles | 9; `proposal-writing`, `estimation` moved to sales |
-| Batch A: 21 skills | 26 descriptions over the 600-character advisory |
-| Batch B | the size advisory is empty |
+| `evals/` | `tests/evals/`: suites `meaningfy-consulting/quotation-bind` and `evidence-scope/c-1..c-5` (the `evidence-scope` change's, not ours); nine trigger sets: `cosmic-python`, `executive-communication`, `meaningfy-voice`, `sales-conversations`, `sales-qualification`, `semantic-consulting-coach`, `skill-orchestration`, `technical-writing`, `test-strategy` |
+| D-13 converter | done: `tools/trigger_cases.py` (stage 0a); beside it `tools/trigger_run.py` and `tools/trigger_upload.py`, D's and R2's Langfuse route |
+| `tests/evals/README.md` | two trigger routes: `run_eval.py` on Sonnet (stale) and the Langfuse run on the real skills (R2 D-49); outcome suites unchanged |
+| `plugin-eval.yml` | unchanged: model `claude-sonnet-5-5`; 6 of 9 bundles; ablation `auto` (not a CLI value) |
+| 6 bundles | 9 (adds `meaningfy-devops`, `meaningfy-legal`, `meaningfy-navigator`); 59 skills, 16 agents |
+| Batch A: 21 skills | **empty by D-7's rule.** `agent-runtime` (archived 2026-12-13) typed every skill (`metadata.invocation`: 44 entry, 9 reference, 6 procedure) and made the caps blocking in `make lint` (`description_caps`: entry ≤ 320, reference ≤ 200, listed sum ≤ 19,000). The listed sum is 16,680 now, with the procedures left out (18,017 over all 59; about 34,000 in #445). Only two descriptions exceed 600 characters, `vault-setup` (756) and `vault-daily` (604); both are procedures, hidden from the listing, so no model reads them |
+| Batch B | the size advisory lists bodies (36 over 6,144 bytes), no descriptions; stays dropped (D-6) |
 | Batch C | dropped by the owner |
-| Claude Code 2.1.310 | 2.1.333; `claude plugin eval` adds `--judge-model`, `--concurrency`, `--json`, `--no-publish` |
+| Claude Code 2.1.310 | 2.1.346; the D-2 flags are as `claude plugin eval --help` shows them: `--judge-model` (default `haiku`, an alias, so D-2 pins it), `--concurrency 1-8`, `--json`, `--no-publish`, `--ablation none|with-without` |
 | Haiku id | unchanged: `claude-haiku-5-5` |
+| D, R2 | both archived (2026-12-13); the start gate holds |
 
-D (`generic-task-test-profiles`) and R2 (`orchestrate-external-skills`) use the README route and
-change descriptions; this change starts after both (DEC-1) and re-checks this table (task 0.1).
+D (`generic-task-test-profiles`) and R2 (`orchestrate-external-skills`) used the README route and
+changed descriptions; both are archived, so the gate of DEC-1 holds (task 0.1).
+
+**Issue #445 (descriptions overflow the listing budget).** Batch A does not cover it and need not:
+the owner moved it to `agent-runtime` on 2026-12-11 (`proposal.md`, logged note), and that change
+delivered the fix: types, caps and the sum cap, enforced by `make lint`. The issue is still open on
+GitHub; the owner may close it with a pointer to the archived `agent-runtime`. What this change adds
+is the measurement the caps lack: whether a trimmed description still fires (DD-4).
 
 ## Goals / Non-Goals
 
@@ -49,7 +58,7 @@ D-11 (one README), D-12 (cap by run count and ceiling), D-13 (trigger sets throu
   --trust-plugin --no-publish --model claude-haiku-5-5 --judge-model claude-haiku-5-5 --runs 3
   --ablation none --concurrency 1 --max-cost-usd <remaining approval> --json <scratch>/<batch>-<side>.json`,
   plus `--scaffold` for vault cases (their `scaffold_script`) and `--allow-tools Write Edit Bash`
-  for `implementer` cases (flags checked against `--help`, 2.1.333). The full id, so before and
+  for `implementer` cases (flags checked against `--help`, 2.1.346 on 2026-12-14). The full id, so before and
   after cannot drift; `--no-publish`, or the report goes to claude.ai. A baseline uses
   `--ablation with-without`; there the `Skill` grader is only an indicator and the `llm` grader scores.
 - <a id="d-3"></a>**D-3. The converter**: the draft adopted as `tools/trigger_cases.py` with
@@ -58,7 +67,8 @@ D-11 (one README), D-12 (cap by run count and ceiling), D-13 (trigger sets throu
 - <a id="d-4"></a>**D-4. One route.** The README's trigger section becomes D-2; the `run_eval.py`
   text moves under a dated "Superseded" paragraph keeping "Isolate the run", so D's and R2's
   records resolve. `plugin-eval.yml` defaults to `claude-haiku-5-5`, offers the six bundles of D-8,
-  and ablation `none` or `with-without`.
+  and ablation `none` or `with-without`. The section on the real skills (`trigger_run.py`, Langfuse)
+  stays, marked as a cross-check that is not the record route ([DD-6](#dd-6)).
 - <a id="d-5"></a>**D-5. Stages and spend** (DEC-3). Before each stage that runs a model, the lead
   presents its estimate (runs × unit cost measured in stage 1, grader runs included) to the owner;
   the stage starts only after the owner's dated row in `inputs/approvals.md`. Nothing carries over;
@@ -74,7 +84,9 @@ D-11 (one README), D-12 (cap by run count and ceiling), D-13 (trigger sets throu
 
 - <a id="d-6"></a>**D-6. Batch B is dropped** (DEC-4).
 - <a id="d-7"></a>**D-7. Batch A's list is read, not kept**: at stage 3, the lint's description
-  advisory, longest first, in sub-batches of ≤ 5. A set R2 wrote is reused unchanged.
+  advisory, longest first, in sub-batches of ≤ 5. A set R2 wrote is reused unchanged. *Revised by
+  [DD-4](#dd-4) on 2026-12-14: that advisory is now empty, so the list is the skills whose trigger
+  "before" misses.*
 - <a id="d-8"></a>**D-8. Suite bundles and key skills** (DEC-5), 20 skill cases: core
   `technical-writing`, `writing-antipatterns`, `meaningfy-git-workflow`, `guardrails`; consulting
   `executive-communication`, `semantic-consulting-coach`; sales `proposal-writing`, `estimation`;
@@ -125,7 +137,7 @@ so it counts against the approval.
 
 | Id | Invariant | Example (holds; breaks) | Write paths | Test |
 |---|---|---|---|---|
-| INV-1 | Before and after share set, model id, CLI version, runs | both 2.1.333; after on a new CLI | evidence row (create, update); others none | stage check reads both `--json` headers |
+| INV-1 | Before and after share set, model id, CLI version, runs | both 2.1.346; after on a new CLI | evidence row (create, update); others none | stage check reads both `--json` headers |
 | INV-2 | Spend per stage ≤ its approval | $0.9 of $1; $1.2 of $1 | evidence rows; `--max-cost-usd` | task 4.3 sums the rows |
 | INV-3 | Every model run follows a dated approval | approval 12-08, run 12-09; no row | approvals file (create) | stage check compares dates |
 | INV-4 | The converter's plugin holds only the skill under test | one skill; two | `tools/trigger_cases.py` | `tests/test_trigger_cases.py` |
@@ -160,7 +172,12 @@ so it counts against the approval.
 
 ## Open Questions
 
-None (DEC-1 to DEC-7). Follow-up outside this change: the comparison EPIC (DEC-6).
+- **Q-1 (for the owner, with the stage 1 estimate).** Batch A as defined is empty (Context, DD-4).
+  Recommended: keep it, redefined as in DD-4, and size it from stage 1's measured unit cost. The
+  alternative is to drop stage 3 and run only stages 1, 2 and 4, which saves its 600-run
+  sub-batches.
+
+Follow-up outside this change: the comparison EPIC (DEC-6).
 
 ## Delivery decisions
 
@@ -174,7 +191,30 @@ None (DEC-1 to DEC-7). Follow-up outside this change: the comparison EPIC (DEC-6
   grouped runs scaled down for a stage with no behaviour change to the catalogue).
 - **DD-3 (lead, stage 0a review).** No Critical finding. Fixed although rated Info: L3-2, the
   converter deleted any `out` folder; it now refuses a non-empty folder that is not its own output
-  (test added). Under the floor: L2-1 (case sort breaks at 100+ queries; sets have 20), L2-2 (no
+  (test added). Under the floor (stage 0a): L2-1 (case sort breaks at 100+ queries; sets have 20), L2-2 (no
   CLI smoke test; stage 1's first run exercises it), L2-3 (whether `claude plugin eval` honours a
   grader's `max: 0`; task 1.2's calibration confirms it on one near-miss), L3-1 (no
   `tools/__init__.py`, as its siblings), L3-3 (skill name not `re.escape`d; names are `[a-z0-9-]`).
+- <a id="dd-4"></a>**DD-4 (lead, 2026-12-14). Batch A is redefined; Q-1 asks the owner.** D-7's list
+  (descriptions over the lint advisory) is empty (Context), so a rewrite by length has nothing to
+  rewrite. What stays worth measuring is the cost of the trim: entry descriptions now carry 320
+  characters or fewer. Batch A becomes: each model-invoked skill that has a trigger set, "before"
+  as D-2; those that miss the pass rule are the list, longest first, in sub-batches of ≤ 5. Drafts
+  fit the skill's lint cap (entry ≤ 320, reference ≤ 200), not 600. Skills with no set get one only
+  when the owner approves the extra runs. Undo: drop stage 3 (Q-1's alternative). The two
+  descriptions over 600 are procedures and stay out.
+- <a id="dd-5"></a>**DD-5 (lead, 2026-12-14). Held files.** Not touched until the owning change
+  merges: `meaningfy-code-review`, `epic-delivery`, `stage-check`, `test-strategy`
+  (`review-restructure`); `guardrails`, `references/testing-setup.md`, `role-inventory.json` and the
+  hook and agent files `role-rules` names (its `tasks.md` 1.13, 1.16, 2.3, 2.11); `evidence-scope`'s
+  `tests/evals/evidence-scope/`. A clash stops the stage and goes to the owner. Consequence for
+  task 1.4: the route proof's "before" run only reads `test-strategy`; a sharpening of its
+  description waits for `review-restructure` to merge, and the row says "held". Suites of stage 2
+  may name held skills as the skill under test; they edit none.
+- <a id="dd-6"></a>**DD-6 (lead, 2026-12-14). One record route, one cross-check.** The README's
+  `run_eval.py` text is superseded by D-2. The Langfuse section (`trigger_run.py`,
+  `trigger_upload.py`) keeps its heading, because R2's archived record links to its anchor, and
+  opens by saying it is a cross-check, not the record route.
+- <a id="dd-7"></a>**DD-7 (lead, 2026-12-14). Worktree.** `.worktrees/evaluate-catalogue`, branch
+  `feature/evaluate-catalogue-stage-0`, off `origin/develop` (146fcf09); `.venv` is a symlink to the
+  main checkout's, which git ignores.
