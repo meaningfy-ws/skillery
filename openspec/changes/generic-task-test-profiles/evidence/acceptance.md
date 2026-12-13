@@ -16,6 +16,13 @@ Answers to the three proposed points:
 | D-21 | Two reads at most for a post, or one? | Two at most, as for every kind. |
 | D-25 | Do `CHK-102` and `CHK-95` stay beside the new steps? | Yes, both stay unchanged. |
 
+## Stage-4 scenario sign-off (2026-12-13)
+
+The developer signed off, as written, the stage-4 scenarios: the `@manual` scenario *The sharpened
+offer and sales profiles are tried again* (design § *Scenarios*) and the two scenarios added to
+`specs/sales-method-ownership/spec.md` (*A one-shot session writes an offer*, *A follow-up written
+through sales-conversations*). PLAN gated at 9.1/10 (`clarity-gate.md`, run 11).
+
 ## Acceptance demo (task 3.5, 2026-12-13)
 
 Shown to the owner: the four pairs of record (`baseline.md`), and two demo runs of the sales agent,

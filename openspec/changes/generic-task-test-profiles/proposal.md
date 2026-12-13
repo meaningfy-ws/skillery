@@ -26,7 +26,11 @@
      decisions only (design D-51, history in evidence/delivery-log.md), D-38 recorded as DEC-15,
      What Changes, Capabilities and Impact corrected. Owner round 7 (inputs/qa.md): Q-20, Q-21
      accepted, DEC-16 (the reader preloads guardrails), DEC-17 (design over budget, follow-up
-     trims it); no re-gate needed. -->
+     trims it); no re-gate needed.
+     2026-12-13: stages 1 to 3 delivered; the acceptance demo's verdict is "sharpen before ship"
+     (design D-68). Owner round 8 (inputs/qa.md, Q-24..Q-27) shaped stage 4: DEC-18 (a pointer
+     line in sales-conversations), design D-69 to D-72, tasks § 4; the PLAN gated again
+     (evidence/clarity-gate.md). The bet is unchanged. -->
 
 
 # EPIC: generic task test profiles
@@ -159,6 +163,14 @@ A failed criterion sends the work back to the draft. Each owning skill says what
 - **DEC-17** (added 2026-12-05 by owner decision, Q-23): `design.md` stays over the LARGE design
   budget (it is on `openspec/changes/.design-budget-exempt`); a separate follow-up trims it, not a
   task of this change — rejected: trimming before delivery.
+- **DEC-18** (added 2026-12-13 by owner decision, Q-25, after the verdict of design D-68):
+  `sales-conversations` gains one pointer line, under *After*, step 2: a follow-up or other draft
+  for a client or partner takes `executive-communication`'s *Review profile*. It still holds no
+  profile, role or attack of its own. Reason: the isolated B-4 run loaded `sales-conversations`
+  only and met no profile (design D-66); DEC-15's reason for no text, 12 bytes of room, is gone
+  (6,451 bytes on 2026-12-13). This narrows DEC-15 ("gains no text") — rejected: widening
+  `executive-communication`'s description to sales follow-ups (a trigger collision with
+  `sales-conversations`); a sales profile of its own (five profiles, a re-shape).
 
 ## Rabbit-holes
 
@@ -195,7 +207,8 @@ A failed criterion sends the work back to the draft. Each owning skill says what
 - `guardrails`: the adversarial reader's brief, with the dispatch and brief rules (DEC-5).
 - `proposal-writing`, `contract-practice`, `meaningfy-voice`, `executive-communication`: each
   gains its criteria step, its reader's role and what the reader attacks;
-  `executive-communication`'s covers sales messages too (DEC-15).
+  `executive-communication`'s covers sales messages too (DEC-15), and `sales-conversations`
+  points its drafts to it (DEC-18).
 - A new thin agent, `agents/adversarial-reader.md`, read-only, which carries the reader's tools and
   no method (DEC-13).
 - `agents/proposal-writer.md`, `agents/sales-agent.md`: the `Agent` tool and the `guardrails`
@@ -216,12 +229,14 @@ A failed criterion sends the work back to the draft. Each owning skill says what
 - `legal-contract-practice`: the contract profile.
 - `executive-communication`: the message profile.
 - `sales-method-ownership`: the offer profile is owned by `proposal-writing`; sales messages take
-  the message profile of `executive-communication`, and `sales-conversations` holds none (DEC-15).
+  the message profile of `executive-communication`, and `sales-conversations` holds none (DEC-15)
+  but points its drafts to it (DEC-18).
 
 ## Impact
 
 - Skills: `guardrails`, `proposal-writing`, `contract-practice`, `meaningfy-voice`,
-  `executive-communication`, `test-strategy`. `sales-conversations` gains no text (DEC-15).
+  `executive-communication`, `test-strategy`. `sales-conversations` gains one pointer line and no
+  profile (DEC-15, DEC-18).
 - Agents: the new `adversarial-reader` (DEC-13); `proposal-writer` and `sales-agent` (DEC-9,
   DEC-15) and `lawyer` (DEC-14) change, and each gets a scenario.
 - Order: after A, R1, R3, E and B (all archived); before R2 stages 2 to 4 and

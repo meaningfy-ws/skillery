@@ -73,3 +73,29 @@ Q-17 to Q-19 are PLAN-level, recorded as design D-49.
 | Q-23 | `design.md` stays over the LARGE design budget (on the exemption list); trim it now or later? | Accepted over budget; a separate follow-up trims it. Recorded as DEC-17. |
 
 Q-22 and Q-23 amend the EPIC (DEC-13, the PLAN's size); the bet is unchanged.
+
+## Round 8: shaping stage 4 after the verdict "sharpen before ship" (2026-12-13)
+
+Read before the round: design D-11, D-38, D-66, D-67, D-68; `evidence/acceptance.md`;
+`evidence/baseline.md`; `evidence/baseline/with/B-1.md`, `with/B-3.md`, `with/B-4.md`;
+`evidence/baseline/runs-3.2.json`; `skills/sales-conversations/SKILL.md` (6,451 bytes);
+`proposal-writing`, `executive-communication` and `meaningfy-voice`
+(`references/channels/linkedin.md`) as on the head of stage 3 (8613a3db); `guardrails`
+`references/adversarial-reader.md`. What was found: `proposal-writing`'s step 5 ("Before hand-over,
+the adversarial reader reads the draft") is worded much like the LinkedIn step that did start the
+reader (B-3), yet B-1 skipped the read on purpose in all three attempts; the stream log that would
+say why was not kept (D-67). `sales-conversations` names no review profile, and DEC-15's reason
+for that (12 bytes of room) no longer holds.
+
+| # | Question | Answer |
+|---|---|---|
+| Q-24 | D-66 to D-68 live only on PR #466, still open, and a stage-4 PLAN edits the same files. Where does the planning branch start? | Stacked on `feature/generic-task-test-profiles-stage-3`, rebased on `develop` once #466 merges (the planner's recommendation). Rejected: wait for the merge; branch off `develop` without stage 3. |
+| Q-25 | How does a sales follow-up reach the message profile? | One pointer line under *After*, step 2, of `sales-conversations` to `executive-communication`'s *Review profile*; still no profile of its own (the planner's recommendation). Recorded as DEC-18, which narrows DEC-15. Rejected: widen `executive-communication`'s description; a sales profile of its own. |
+| Q-26 | B-1's cause is unknown. Diagnose first, or fix the wording blind? | Diagnose first: an isolated B-1 run with its stream log kept locally, the cause recorded, then the smallest fix (the planner's recommendation). Rejected: a blind rewrite. |
+| Q-27 | What do the reruns cover, and what if O-5 is still yes for fewer than two pairs? | Only the *with* side of B-1 and B-4, once, by task 3.2's recipe; the *without* runs and B-3 stand unless the RISK-15 check shows `proposal-writing` moved on `develop`; no second fix loop: under two of three, the owner decides at the demo; cost cap $3 (the planner's recommendation). Rejected: one retry loop; rerun every pair. |
+
+Q-24, Q-26 and Q-27 are PLAN-level (design D-69 to D-72). Q-25 amends DEC-15 (DEC-18); the bet is
+unchanged. A clash check with the session *Skillery repo cleanup and open issues* (2026-12-13)
+found no sibling editing `sales-conversations`, `tests/features/generic-task-profiles.feature` or
+the `sales-method-ownership` delta; PR #466 overlaps the rest, and two open branches each add one
+line to `CHANGELOG.md`.
