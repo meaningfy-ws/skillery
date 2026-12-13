@@ -6,14 +6,21 @@ Challenge and Check steps SHALL scale with the EPIC's appetite as the review set
 epic-delivery workflow file in `epic-delivery` states for each appetite: every stage of every
 appetite one run `correctness`+`design`; from LARGE up, no run for a small stage that is not the
 last build stage, has no recorded risk, touches no security surface and adds at most the file's
-`small_stage.max_added_lines` lines outside tests and docs, the lead writing the count in the PR
-body; from MEDIUM up, the last build stage the epic-end set in its place: `correctness` and
+`small_stage.max_added_lines` lines, the lead writing the count in the PR body. The count SHALL be
+every added line outside the top-level folders the file's `small_stage.exclude` lists (`tests/`
+and `docs/` in the default file), whatever the file type, Markdown included, and the navigator
+SHALL count the same lines; from MEDIUM up, the last build stage the epic-end set in its place: `correctness` and
 `design` as two runs over the last stage's own diff, every file listed by at least two of the
 EPIC's pull requests, the open last-stage one included, the full diff of the stages whose review
 was skipped, the changed docs and the spec deltas, with the accepted findings of earlier stages. A
 security surface is a diff that touches access control, input parsing at a trust boundary,
 secrets, a subprocess, or serving files; the lead SHALL judge it in Prepare of every stage and
-record the answer in one line of the PR body. On a security surface the adversarial tester SHALL
+record the answer in one line of the PR body. The checker SHALL test that line against the diff and
+the definition; on "yes" it SHALL also check that a tester result line exists; a wrong or missing
+line, or "yes" with no tester line, SHALL be an unmet item, and the tester SHALL then run before
+the merge. The checker SHALL also check that each Critical of the tester or CI accepted before the
+check has its `role=late` result line; a missing one SHALL be an unmet item. A Critical accepted
+after the check SHALL get its line from the lead when it is accepted. On a security surface the adversarial tester SHALL
 run, briefed with the security checklist of the `security` lens's region. From LARGE up, when a
 risk is recorded for the stage, that is a `RISK-` row of the PLAN that names the stage or its files,
 or a decision the lead records in Prepare, the deep review SHALL run in place of the stage's set:
@@ -23,8 +30,9 @@ stage changed no how-to page, and two when it did; a stage without a review run 
 checker. The adversarial tester SHALL be opt-in: none at TINY and SMALL, and at MEDIUM and above
 only when its condition holds, a security surface being one. That file SHALL be the only statement
 of which review set each appetite gets; `epic-delivery`, its references, `meaningfy-code-review`,
-`guardrails` and the docs SHALL point to it, and worked examples and tests MAY illustrate it (DEC-3,
-D-4; delivery-economy DEC-14, DEC-16 to DEC-18, D-5).
+`guardrails` and the docs SHALL point to it, and worked examples and tests MAY illustrate it
+(review-restructure DEC-2, DEC-4 to DEC-6, D-2, D-3, D-8; delivery-economy DEC-14, DEC-16 to
+DEC-18, D-5).
 
 #### Scenario: A SMALL EPIC
 - **WHEN** a SMALL EPIC's stage is built
@@ -37,6 +45,10 @@ D-4; delivery-economy DEC-14, DEC-16 to DEC-18, D-5).
 #### Scenario: A small stage of a large EPIC
 - **WHEN** a stage of a VERY LARGE EPIC that is not its last adds 90 lines outside tests and docs, with no recorded risk and no security surface
 - **THEN** no review run is dispatched, the PR body says "review: skipped (small stage)" with the count, and the checker runs
+
+#### Scenario: A large stage of Markdown
+- **WHEN** a stage of a LARGE EPIC that is not its last adds 1,044 lines of Markdown under `skills/`, with no recorded risk and no security surface
+- **THEN** the count is 1,044, the stage is not small, and it gets its `correctness`+`design` run
 
 #### Scenario: A small stage on a security surface
 - **WHEN** a stage of a LARGE EPIC adds 40 lines that change an access check
@@ -53,6 +65,18 @@ D-4; delivery-economy DEC-14, DEC-16 to DEC-18, D-5).
 #### Scenario: A security surface at any stage
 - **WHEN** stage 1 of a LARGE EPIC parses uploaded files, with no recorded risk
 - **THEN** the PR body says "security surface: yes" with the reason, the tester runs with the security checklist and writes its attacks as tests, and no `security` lens run is dispatched
+
+#### Scenario: The checker confirms the security line
+- **WHEN** the PR body says "security surface: yes", the diff changes an access check, and a tester result line exists
+- **THEN** the checker marks the line met
+
+#### Scenario: A wrong or missing security line
+- **WHEN** the PR body says "security surface: no" for a diff that parses uploaded files, or says "yes" with no tester result line
+- **THEN** the checker reports an unmet item, and the tester runs before the merge
+
+#### Scenario: A late Critical with no line
+- **WHEN** the lead accepted a Critical from the tester and the PR body's `Results` holds no `role=late` line for it
+- **THEN** the checker reports an unmet item, and the lead adds the line before the merge
 
 #### Scenario: A one-stage EPIC
 - **WHEN** a MEDIUM EPIC has one build stage
@@ -187,3 +211,95 @@ finding is accepted (DEC-4, DEC-12, D-5; delivery-economy DEC-7, D-7).
 #### Scenario: A red CI run
 - **WHEN** CI is red after the fix pass or the merge is refused
 - **THEN** only that failure is fixed, the hand-over note is re-committed last, and no new review finding is accepted
+
+### Requirement: The adversarial tester runs on its condition
+The adversarial tester SHALL NOT run at TINY or SMALL. At MEDIUM and above, when the PLAN has an
+`## Invariants` section, it SHALL run when the stage changed code and a row of that section for
+that code has the tester as its test (its Test cell starts with `tester`), or when the stage
+touches a security surface. A PLAN without an `## Invariants` section SHALL keep today's rule: the
+tester on every stage from LARGE up, and below that only on a stage that touches a security
+surface. When a security surface makes the condition hold, the brief SHALL carry the security
+checklist of the `security` lens's region and SHALL ask for the attacks to be written as tests. In
+Prepare the lead SHALL judge the condition and record the answer in one line of the PR body. From
+LARGE up, when the condition holds, the lead SHALL also name in Prepare the stage's riskiest task
+(the one that adds an invariant, a write order, concurrent writes or a security boundary); the
+tester SHALL run on that task's diff right after its commit, and at Challenge again only if the
+rest of the stage still meets the condition. Its findings SHALL be decided at step 4 with the
+others, except a Critical one that blocks the next task, which goes to a fixer before the next
+brief (issue #144). This requirement and the stage loop's Prepare SHALL be the one definition of
+the condition; the workflow file's `tester` wording SHALL only point to Prepare (DEC-3, D-5;
+review-restructure DEC-6, D-3).
+
+#### Scenario: A stage with a tester invariant
+- **WHEN** a MEDIUM stage changed code and an invariant row for that code names the tester
+- **THEN** the tester runs with the reviewers and the lead records "tester: yes" with the invariant in the PR body
+
+#### Scenario: A stage without a tester invariant
+- **WHEN** a LARGE stage changed code, the PLAN has an `## Invariants` section, no row for that code names the tester, and the stage touches no security surface
+- **THEN** no tester runs and the lead records "tester: no" with the reason in the PR body
+
+#### Scenario: A PLAN without an Invariants section
+- **WHEN** a LARGE stage is built from a PLAN that has no `## Invariants` section
+- **THEN** the tester runs, as it does today, and a MEDIUM stage of the same PLAN that touches no security surface has none
+
+#### Scenario: A TINY or SMALL stage
+- **WHEN** a stage of a TINY or SMALL EPIC changed code with a tester invariant
+- **THEN** no tester runs
+
+#### Scenario: The riskiest task of a LARGE stage
+- **WHEN** a LARGE stage of six tasks meets the condition and task 3 adds an invariant with a two-step write order
+- **THEN** the lead names task 3 in Prepare, the tester runs on task 3's diff right after its commit, and at Challenge it runs again only if tasks 4 to 6 still meet the condition
+
+#### Scenario: A blocking finding after the riskiest task
+- **WHEN** the tester's run after the riskiest task finds a Critical defect that the next task builds on
+- **THEN** the lead sends a fixer before briefing the next task, and every other finding waits for step 4
+
+#### Scenario: A security surface at MEDIUM
+- **WHEN** a MEDIUM stage whose `## Invariants` rows name no tester adds a check on who may read a file
+- **THEN** the tester runs, and its brief carries the `security` checklist and asks for its attacks as tests
+
+### Requirement: A challenge or check result ends in one line
+The report of a tester, a reviewer and the checker SHALL end in one result line, so that a script
+can read what a round found. The worker SHALL write it with `accepted=-`; the lead SHALL write it
+again under a `Results` heading in the stage's pull request with the number accepted. A grouped
+run SHALL write one line per lens id. The lead's line MAY carry `critical=<n>`, the accepted
+Criticals; when it is absent, `accepted` SHALL be read as Criticals, since the floor accepts only
+Criticals, and the lead SHALL write it when the developer chose the option to fix every finding.
+Only the lead SHALL write the form `role=late`, which records a Critical accepted from anything
+but a reviewer run of its stage, its lens named by the id map from the region the finding belongs
+to. The lines MAY also stand, outside code fences, in a change's `evidence/review-cost.md` or
+`evidence/acceptance.md`, in the same form, and lines that name L1 to L5 SHALL stay legal. A report
+without the line is incomplete and the lead SHALL return it without re-running anything. This
+requirement SHALL be the one definition of the line (review-restructure DEC-8, D-5;
+delivery-economy DEC-18):
+
+```text
+result: stage=<s> role=tester tests=<n> failed-first=<n> findings=<n> accepted=<n|->
+result: stage=<s> role=reviewer lens=<correctness|design|security> findings=<n> accepted=<n|-> [critical=<n>]
+result: stage=<s> role=checker verdict=<pass|fail> findings=<n> accepted=<n|->
+result: stage=<s> role=late source=<checker|tester|ci|after-merge> lens=<correctness|design|security> findings=<n> accepted=<n>
+```
+
+#### Scenario: A reviewer report
+- **WHEN** a reviewer finishes
+- **THEN** its report ends with its `role=reviewer` line and `accepted=-`
+
+#### Scenario: A grouped run
+- **WHEN** a `correctness`+`design` run finishes
+- **THEN** its report ends with one line for `correctness` and one for `design`
+
+#### Scenario: The lead writes the lines again
+- **WHEN** the lead has decided which findings to accept
+- **THEN** the pull request body holds each line with `accepted=<n>` under `Results`
+
+#### Scenario: The fix-everything option
+- **WHEN** the developer chose to fix every finding and the lead accepts one Critical and four Warnings
+- **THEN** the lead's line carries `accepted=5 critical=1`
+
+#### Scenario: A late Critical
+- **WHEN** the tester finds a Critical in `design` after the stage's review runs
+- **THEN** the lead writes `result: stage=2 role=late source=tester lens=design findings=1 accepted=1`
+
+#### Scenario: A report with no result line
+- **WHEN** a worker's report ends without the line
+- **THEN** the lead returns it as incomplete and re-runs no gate
