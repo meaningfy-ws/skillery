@@ -329,3 +329,18 @@ probes:
   - probe: "review the usability of these screens"
     expect: meaningfy-code-review
     near_miss_of: ui-testing
+  - probe: "implement this feature test-first: write the failing test, then the minimal code"
+    expect: test-driven-development
+  - probe: "where does a test for a service function live and what may it fake"
+    expect: cosmic-python
+    near_miss_of: test-driven-development
+  - probe: "this test fails and I do not know why; find the root cause before changing code"
+    expect: systematic-debugging
+  - probe: "choose which check proves this contract clause is fit for purpose"
+    expect: test-strategy
+    near_miss_of: systematic-debugging
+  - probe: "before I say the work is done and commit, prove that the tests pass"
+    expect: verification-before-completion
+  - probe: "decide which check answers which question for a blog post before we start"
+    expect: test-strategy
+    near_miss_of: verification-before-completion
