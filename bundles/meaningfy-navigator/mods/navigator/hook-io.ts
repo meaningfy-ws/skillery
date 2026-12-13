@@ -10,6 +10,7 @@ import { actLine, globBase, INLINE_LIMIT_MS } from './lib/adapter.ts'
 import { cleanGitEnv, type Git } from './lib/gate-check.ts'
 import type { RepoFacts } from './lib/guard.ts'
 import { slugOf } from './lib/guard.ts'
+import type { FileRead, RoleInput } from './lib/role-rules.ts'
 import type { FsPort } from './lib/repo-reads.ts'
 import { parseRevParse } from './lib/root.ts'
 import type { Root } from './lib/state.ts'
@@ -210,6 +211,26 @@ export async function readThresholds(pluginRoot: string): Promise<unknown> {
 export async function readInventory(pluginRoot: string): Promise<unknown> {
   const text = await readText(`${pluginRoot}/skills/guardrails/assets/role-inventory.json`)
   try { return text === null ? {} : JSON.parse(text) } catch { return {} }
+}
+
+/** One inventory file (D-2): parsed, unreadable or unparsable with a short reason (no path), or `null` when there is none. */
+async function readJsonFile(path: string): Promise<FileRead> {
+  let text: string
+  try { text = await readFile(path, 'utf8') }
+  catch (e) {
+    const code = (e as NodeJS.ErrnoException)?.code
+    return code === 'ENOENT' || code === 'ENOTDIR' ? null : { ok: false, reason: `cannot be read (${code ?? 'error'})` }
+  }
+  try { return { ok: true, value: JSON.parse(text) } }
+  catch { return { ok: false, reason: 'is not valid JSON' } }
+}
+
+/** The inventories the role rules receive (D-2): the shipped one (`data/`, else this repository's host skill) and the repository's. Never throws. */
+export async function readRoleInput(pluginRoot: string, repoRoot: string | null): Promise<RoleInput> {
+  const shipped = (await readJsonFile(`${pluginRoot}/data/role-inventory.json`))
+    ?? await readJsonFile(`${pluginRoot}/skills/guardrails/assets/role-inventory.json`)
+  const repo = repoRoot === null ? null : await readJsonFile(`${repoRoot}/docs/navigator/role-inventory.json`)
+  return { shipped, repo }
 }
 
 /** Whether a non-empty file matches `glob` under `root` (a guarding `file` gate, D-5). Bounded: 5,000 entries. */

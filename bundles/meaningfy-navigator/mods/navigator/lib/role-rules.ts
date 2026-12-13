@@ -1,0 +1,244 @@
+// The role rules of skillery (role-rules design D-1, D-3, D-4; DEC-4): this file imports only `./shell.ts`. Task 1.2 holds
+// the two pure helpers every rule needs: the role of a call and the match of a command pattern. No I/O.
+
+import { readCommand } from './shell.ts'
+import type { Command } from './shell.ts'
+
+type Inventory = { roles?: Record<string, { agents?: unknown } | null>; bundles?: unknown }
+
+// Structurally equal to `guard.ts`'s role types; not imported (DEC-4).
+export type RoleCall = { tool: string; input: Record<string, unknown>; commands: Command[]; agentId?: string; agentType?: string }
+export type RoleVerdict = { verdict: 'allow' } | { verdict: 'warn'; text: string } | { verdict: 'deny'; text: string }
+
+/** A file as the hook read it: its parsed value, the reason it could not be read, or `null` when there is no file. */
+export type FileRead = { ok: true; value: unknown } | { ok: false; reason: string } | null
+export type RoleInput = { shipped: FileRead; repo: FileRead }
+export type Effective = { inventory: Record<string, unknown>; notes: string[] }
+
+/** The `kill-by-pattern` entry of `skills/guardrails/assets/role-inventory.json`, kept in code so it holds without the file. */
+export const BUILTIN_KILL = {
+  id: 'kill-by-pattern',
+  match: ['pkill -f', 'pkill --full', 'killall'],
+  message: "This kills every process that matches, also another session's. Kill the process id you started.",
+}
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+
+/** Pure: what a repository file may change is the `deny_commands` list of a role the shipped file knows; the rest is a note. */
+function mergeRepo(inventory: Record<string, unknown>, repo: unknown, notes: string[]): Record<string, unknown> {
+  if (!isObject(repo)) { notes.push('the repository role inventory is not an object; ignored'); return inventory }
+  const known = isObject(inventory['roles']) ? inventory['roles'] : {}
+  const roles: Record<string, unknown> = { ...known }
+  for (const [key, value] of Object.entries(repo)) {
+    if (key !== 'roles') { notes.push(`\`${key}\` may not be set by a repository; ignored`); continue }
+    if (!isObject(value)) { notes.push('`roles` of the repository role inventory is not an object; ignored'); continue }
+    for (const [id, row] of Object.entries(value)) {
+      const shipped = known[id]
+      if (!isObject(shipped)) { notes.push(`the repository names the unknown role \`${id}\`; ignored`); continue }
+      if (!isObject(row)) { notes.push(`the repository row of role \`${id}\` is not an object; ignored`); continue }
+      for (const [field, list] of Object.entries(row)) {
+        if (field !== 'deny_commands') notes.push(`\`${field}\` of role \`${id}\` may not be set by a repository; ignored`)
+        else if (!Array.isArray(list)) notes.push(`\`deny_commands\` of role \`${id}\` is not a list; ignored`)
+        else roles[id] = { ...(isObject(roles[id]) ? roles[id] : shipped), deny_commands: list }
+      }
+    }
+  }
+  return { ...inventory, roles }
+}
+
+const computed = new WeakMap<RoleInput, Effective>()
+
+/**
+ * Pure (D-2): the inventory the rules read and the notes about what was ignored. Computed once per input object; never throws
+ * and never changes its input. A shipped file that is not `ok` leaves the built-in kill rule alone.
+ */
+export function effective(input: RoleInput): Effective {
+  const known = computed.get(input)
+  if (known) return known
+  const notes: string[] = []
+  let inventory: Record<string, unknown>
+  const { shipped, repo } = input
+  if (shipped?.ok === true && isObject(shipped.value)) {
+    inventory = shipped.value
+    if (repo?.ok === false) notes.push(`the repository role inventory cannot be read (${repo.reason}); ignored`)
+    else if (repo?.ok === true) inventory = mergeRepo(inventory, repo.value, notes)
+  } else {
+    inventory = { every_subagent: { deny_commands: [BUILTIN_KILL] } }
+    const why = shipped === null ? 'is missing' : `cannot be read (${shipped.ok ? 'not a JSON object' : shipped.reason})`
+    notes.push(`the role inventory ${why}: only the kill rule holds`)
+  }
+  const result = { inventory, notes }
+  computed.set(input, result)
+  return result
+}
+
+/** Pure (D-5, first rule): warn with the notes of `effective`, when there are any. */
+export function inventoryNotes(_call: RoleCall, input: RoleInput): RoleVerdict {
+  const { notes } = effective(input)
+  return notes.length ? { verdict: 'warn', text: `${notes.join('; ')} [role-rule: inventory]` } : { verdict: 'allow' }
+}
+
+type DenyEntry = { id: string; match: string[]; message: string }
+
+const isEntry = (value: unknown): value is DenyEntry =>
+  isObject(value) && typeof value['id'] === 'string' && typeof value['message'] === 'string'
+  && Array.isArray(value['match']) && value['match'].every((m) => typeof m === 'string')
+
+const entriesOf = (holder: unknown): DenyEntry[] => {
+  const list = isObject(holder) ? holder['deny_commands'] : undefined
+  return Array.isArray(list) ? list.filter(isEntry) : []
+}
+
+/**
+ * Pure (D-5 last paragraph): the raw text, cut at shell operators into segments and each segment at blanks and quote
+ * characters; a pattern may start at any word of a segment, so a wrapper or a nesting does not hide it. Only used when
+ * the reading of the command is not complete; it is the one place the raw text is read.
+ */
+function rawMatches(pattern: string, text: string): boolean {
+  for (const segment of text.split(/[;&|()`\n]+/)) {
+    const words = segment.split(/[\s'"\\{}<>$]+/).filter(Boolean).map((word) => ({ text: word, quoted: false, dynamic: false }))
+    for (let i = 0; i < words.length; i++) {
+      if (commandMatches(pattern, { words: words.slice(i), text: '', dir: null, dirKnown: false, env: {}, writes: [] })) return true
+    }
+  }
+  return false
+}
+
+/**
+ * Pure (D-5, second rule): a `Bash` call of a subagent (it has an `agentId`, INV-2) is denied on the first command that
+ * matches an entry of `every_subagent`, then of the caller role's row. The text is the entry's message, the notes of
+ * the inventory when there are any, and the entry id. Never throws: a malformed entry is skipped.
+ */
+export function deniedCommands(call: RoleCall, input: RoleInput): RoleVerdict {
+  const command = call.input['command']
+  if (call.tool !== 'Bash' || !call.agentId || typeof command !== 'string') return { verdict: 'allow' }
+  const { inventory, notes } = effective(input)
+  const role = roleOf(call.agentId, call.agentType, inventory)
+  const roles = isObject(inventory['roles']) ? inventory['roles'] : {}
+  const every = entriesOf(inventory['every_subagent'])
+  // INV-3: the kill rule holds whatever the shipped file holds, also a readable file that lacks it.
+  const entries = [...(every.some((entry) => entry.id === BUILTIN_KILL.id) ? every : [...every, BUILTIN_KILL]), ...entriesOf(roles[role])]
+  const reading = readCommand(command)
+  for (const entry of entries) {
+    const hit = entry.match.some((pattern) =>
+      reading.commands.some((each) => commandMatches(pattern, each)) || (!reading.complete && rawMatches(pattern, command)))
+    if (hit) return { verdict: 'deny', text: `${[entry.message, ...(notes.length ? [notes.join('; ')] : [])].join(' ')} [role-rule: ${entry.id}]` }
+  }
+  return { verdict: 'allow' }
+}
+
+/**
+ * Pure (D-5, third rule; agent-runtime D-10, T-6): an `Agent` or `Task` spawn, of any caller. A missing `subagent_type` is
+ * `general-purpose`; a missing or `inherit` model is no model. It is told when it passes no model and the agent's row says
+ * `spawn: model` or no row names the agent, and when it is a fork (a row with `spawn: reason`) whose prompt has no
+ * `fork-reason:` line. The mode `deny` of `modes["spawn-model"]` refuses it; absent or unknown is a warn. Never throws.
+ */
+export function spawnModel(call: RoleCall, input: RoleInput): RoleVerdict {
+  if (call.tool !== 'Agent' && call.tool !== 'Task') return { verdict: 'allow' }
+  const { inventory } = effective(input)
+  const type = typeof call.input['subagent_type'] === 'string' && call.input['subagent_type'] ? call.input['subagent_type'] : 'general-purpose'
+  const model = call.input['model']
+  const hasModel = typeof model === 'string' && model.trim() !== '' && model !== 'inherit'
+  const role = roleOf('spawned', type, inventory)
+  const roles = isObject(inventory['roles']) ? inventory['roles'] : {}
+  const row = roles[role]
+  const spawn = isObject(row) ? row['spawn'] : undefined
+  const prompt = call.input['prompt']
+  const problems: string[] = []
+  if (!hasModel && (role === 'unlisted' || spawn === 'model')) problems.push('Pass a model, or spawn a catalogue agent by name.')
+  if (spawn === 'reason' && !(typeof prompt === 'string' && /^[ \t]*fork-reason:[ \t]*\S/m.test(prompt))) {
+    problems.push('A fork needs a `fork-reason:` line in its prompt naming the nuance it needs.')
+  }
+  if (!problems.length) return { verdict: 'allow' }
+  const modes = isObject(inventory['modes']) ? inventory['modes'] : {}
+  return { verdict: modes['spawn-model'] === 'deny' ? 'deny' : 'warn', text: `${problems.join(' ')} [role-rule: spawn-model]` }
+}
+
+const patternsOf = (families: unknown, name: string): string[] => {
+  const list = isObject(families) ? families[name] : undefined
+  return Array.isArray(list) ? list.filter((pattern): pattern is string => typeof pattern === 'string') : []
+}
+
+/**
+ * Pure (D-5, fourth rule; T-1): a `Bash` call with `dangerouslyDisableSandbox: true`, of any caller, the lead included. Each
+ * command it runs is fine when it is `harmless` and writes no file but `/dev/null`, or when it is in a family of the caller
+ * role's `bypass` list (`unlisted` has none). The first command that is neither is named, by its first words.
+ * A reading that is not complete (D-22) is a verdict too, even when every command it reached is fine. The mode `deny` of
+ * `modes["sandbox-bypass"]` refuses the call; absent, unknown or an unreadable inventory is a warn. Never throws.
+ */
+export function sandboxBypass(call: RoleCall, input: RoleInput): RoleVerdict {
+  const command = call.input['command']
+  if (call.tool !== 'Bash' || call.input['dangerouslyDisableSandbox'] !== true || typeof command !== 'string') return { verdict: 'allow' }
+  const { inventory } = effective(input)
+  const role = roleOf(call.agentId, call.agentType, inventory)
+  const roles = isObject(inventory['roles']) ? inventory['roles'] : {}
+  const row = roles[role]
+  const bypass = isObject(row) && Array.isArray(row['bypass']) ? row['bypass'] : []
+  const families = inventory['command_families']
+  const own = bypass.flatMap((name) => (typeof name === 'string' ? patternsOf(families, name) : []))
+  const harmless = patternsOf(families, 'harmless')
+  const fine = (each: Command): boolean =>
+    (harmless.some((pattern) => commandMatches(pattern, each)) && each.writes.every((target) => target.text === '/dev/null'))
+    || own.some((pattern) => commandMatches(pattern, each))
+  const reading = readCommand(command)
+  const outside = reading.commands.find((each) => !fine(each))
+  if (!outside && reading.complete) return { verdict: 'allow' }
+  const modes = isObject(inventory['modes']) ? inventory['modes'] : {}
+  const verdict = modes['sandbox-bypass'] === 'deny' ? 'deny' : 'warn'
+  if (!outside) {
+    return { verdict, text: 'Part of the command could not be read, so the sandbox bypass cannot be checked: split the command, or drop the bypass. [role-rule: sandbox-bypass]' }
+  }
+  const named = outside.words.slice(0, 3).map((word) => word.text).join(' ')
+  return { verdict, text: `\`${named}\` may not use the sandbox bypass: keep the bypass to the command families of your role, or drop the bypass. [role-rule: sandbox-bypass]` }
+}
+
+/** The four rules in the order of D-5. */
+export const ROLE_RULES = [inventoryNotes, deniedCommands, spawnModel, sandboxBypass]
+
+/**
+ * Pure (agent-runtime D-6, role-rules D-3): no `agent_id` and no `agent_type` is `lead`; else the `agent_type`
+ * without a prefix that is one of the inventory's bundles is looked up in the rows' `agents` lists. Not found, a
+ * foreign prefix, or an unreadable inventory is `unlisted`. The same answers as `rules-first.mjs` `roleOf`.
+ */
+export function roleOf(agentId: string | null | undefined, agentType: string | null | undefined, inventory: unknown): string {
+  if (!agentId && !agentType) return 'lead'
+  const inv = inventory as Inventory | null | undefined
+  if (typeof agentType !== 'string' || !inv?.roles || !Array.isArray(inv.bundles)) return 'unlisted'
+  let name = agentType
+  const colon = agentType.indexOf(':')
+  if (colon >= 0) {
+    if (!inv.bundles.includes(agentType.slice(0, colon))) return 'unlisted'
+    name = agentType.slice(colon + 1)
+  }
+  for (const [role, row] of Object.entries(inv.roles)) {
+    if (Array.isArray(row?.agents) && row.agents.includes(name)) return role
+  }
+  return 'unlisted'
+}
+
+/** Pure (D-4): the words of a command without a leading `uv run`, `poetry run`, `python -m` or `python3 -m`. */
+function matchWords(command: Command): Command['words'] {
+  const [a, b] = command.words
+  if (!a || !b || a.quoted || b.quoted) return command.words
+  const wrapper = (a.text === 'uv' || a.text === 'poetry') && b.text === 'run'
+    || (a.text === 'python' || a.text === 'python3') && b.text === '-m'
+  return wrapper ? command.words.slice(2) : command.words
+}
+
+/**
+ * Pure (D-4): does `pattern` match `command`? The pattern's first word is the command's first word; every other
+ * pattern word is among the command's other words, in any order; a one-letter option `-x` also matches inside a
+ * cluster (`-f` in `-9f`, not in `--full`); a quoted word never matches.
+ */
+export function commandMatches(pattern: string, command: Command): boolean {
+  const wanted = pattern.split(/\s+/).filter(Boolean)
+  const words = matchWords(command)
+  const [first, ...others] = words
+  const [head, ...needed] = wanted
+  if (!first || head === undefined || first.quoted || first.text !== head) return false
+  const rest = others.filter((word) => !word.quoted).map((word) => word.text)
+  return needed.every((want) => {
+    if (rest.includes(want)) return true
+    return /^-[A-Za-z]$/.test(want) && rest.some((text) => /^-[A-Za-z0-9]+$/.test(text) && text.includes(want.slice(1)))
+  })
+}
