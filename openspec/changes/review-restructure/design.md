@@ -263,3 +263,29 @@ where they differ; each names its undo.
 - **DD-8 The `apply` criteria (2.3).** T-4 names no wording: `succeeds` adds the security-surface
   line and, on a skipped review, the small-stage count; `fails` adds a missing security-surface
   line. Undo: the old two sentences.
+- **DD-9 Stage 2 security surface: yes, no tester (L1 W6).** `io.ts` adds a `git diff --numstat`
+  subprocess: fixed argv, no shell, base from `git merge-base`, `exclude` checked by `^[^/]+/$`.
+  Under RISK-10 the old tester condition governs and does not hold; the L1 run read the call and
+  found it safe. Undo: run the tester on `readPlanSignal`.
+- **DD-10 Report-cap scenario 3 is unprovable as phrased.** A passed import-linter leaves no
+  layering violation to omit; both runs reported a planted one as a contradicted pass. The rule
+  (`meaningfy-code-review` *skip list*) stands; the feature's wording goes to the follow-up. Undo:
+  rephrase the scenario and run it again.
+- **DD-11 Stage 2 findings under the floor.** Criticals: L2 C1 (red spine log, fixed `bda55478`),
+  L2 W3 raised to Critical (D-4 group rows, fixed `f6a6fc24`). The rest, for the follow-up issue
+  (filed only on the owner's yes):
+  - L2 W1 `io.ts:251` a failed numstat or no base gives `smallAdded` 0, not null; untested.
+  - L2 W2 no adapter test of `readPlanSignal`'s numstat argv and `exclude`.
+  - L2/L3 W4 `agents/code-reviewer.md:63` *Not checked* still asks for the untraversed region.
+  - L2 W5 `checker.feature:34` no row for a missing security line. L2 S1 delta `:152` wording.
+  - L2 S2 agent `:7` "by default the group" holds inside an EPIC only. L1 S3 numstat quotes odd paths.
+  - L3 W `meaningfy-code-review` `:60` points to the agent for the map (skill depends on agent).
+  - L4 W delta requirement "The default review is two grouped runs" keeps its old title.
+  - L4 W `dispatch.test.ts:105` old-set fixture and comment. L4 W `team-and-briefs.md:17` single
+    vs merged wording contradicts itself for `design` alone.
+  - L5 W `workflows.md:162` restates `small_stage` values. L5 W `review-sets.feature:98` keeps a
+    map table outside D-4's homes. L5 W `planAdded`/`planTruncated` now unread.
+  - L4 S `challenge` "under the limit" reads as `<`; `SKILL.md:127` "leaves out"; `workflow.ts`
+    lens-group checks repeated; `smallAddedOf` name. L5 S `reviewOf` placement.
+  - Manual runs: `stage-check` *unmet item → question* vs DD-6; report-cap severity calibration
+    unstable on planted test and doc findings; `findings=` count with left-out Warnings unstated.
