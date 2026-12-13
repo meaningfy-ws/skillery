@@ -10,6 +10,12 @@
 
 ## Re-shape log
 
+- **2026-12-13, re-plan (owner: "yes, re-plan AR and DE now").** Stages may not wait for another
+  EPIC's stages (`flow-delivery`). This EPIC closes after task 4.4; the spawn, bypass and kill rules
+  in the engine (tasks 4.5 to 4.10, the deny switch) move to the EPIC `role-rules`, which starts
+  after `workflow-engine` is archived. `delivery-economy`'s test control (now `test-control`) waits
+  for `role-rules`, not for this EPIC.
+
 ### 2026-12-12: the text of stage 1 is removed
 
 The owner approved the clean-up. Everything the second re-shape below had moved or superseded is cut
