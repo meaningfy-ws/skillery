@@ -17,7 +17,7 @@ Four stages. Each task that adds logic is test-first (`make mods`). Scenarios ar
 
 ## 2. Core: gates that check results (stage 2)
 
-- [ ] 2.1 Test lanes: `make mods` runs tests beside `lib/` (`mods/*/*.test.ts`), and `tsconfig.json` includes `hook.ts` and `hook-io.ts` (`design.md#d-1`).
+- [x] 2.1 Test lanes: `make mods` runs tests beside `lib/` (`mods/*/*.test.ts`), and `tsconfig.json` includes `hook.ts` and `hook-io.ts` (`design.md#d-1`).
 - [ ] 2.2 `lib/transcript.ts` per T-3: ids per block and kind, offset at the last newline, unknown entries skipped, repository reads first on a full replay; property tests INV-2 and INV-3 (`design.md#d-2`).
 - [ ] 2.3 Schema in `workflowError`: kind `check` (`run`, `inline`, `timeout`), `guards`, phase `deny`; each malformed form is reported (`design.md#d-3`, `#d-5`, `#d-9`).
 - [ ] 2.4 `lib/gate-check.ts`: tree key, result state, placeholders; the `GatePassed` signal in `reduce` and `advanceOn`; tests: release moves from `validate` to `publish`; a commit of only `handover.md` keeps the key (`design.md#d-3`).
@@ -56,7 +56,7 @@ Stage 1 decided that the rest runs (1.6, DD-1). Stage 2 needs 2.1 first; 2.8 nee
 needs stage 2; 3.1 and 3.2 first, 3.9 last. Stage 4 needs stage 3; 4.1 before 4.2, 4.6 last.
 
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6
-- [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8 · [ ] 2.9 · [ ] 2.10
+- [x] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8 · [ ] 2.9 · [ ] 2.10
 - [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8 · [ ] 3.9
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6
 

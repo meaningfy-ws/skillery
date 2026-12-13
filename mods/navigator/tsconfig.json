@@ -12,5 +12,5 @@
     "types": ["node"],
     "skipLibCheck": true
   },
-  "include": ["lib/**/*.ts", "types.d.ts"]
+  "include": ["lib/**/*.ts", "hook.ts", "hook-io.ts", "*.test.ts", "types.d.ts"]
 }

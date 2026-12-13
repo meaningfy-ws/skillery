@@ -314,3 +314,24 @@ override the text above where they differ.
   2026-12-13.** `pkill -f`, `pkill --full` and `killall`, for calls with an `agent_id`, under D-7's
   rule: denied on an error or at the deadline in a repository with `openspec/` or `docs/navigator/`
   (task 3.1).
+
+Taken by the lead in stage 2, 2026-12-13.
+
+- **DD-13 Stage 2 is built on the head of stage 1** (pull request 453, not merged when stage 2
+  began). That head holds all of `develop`; once 453 lands, the stage 2 pull request shows only its
+  own commits.
+- **DD-14 Four builders, grouped by the files they share**, not one per task: 2.2; 2.3, 2.6 and 2.7;
+  2.4 and 2.5; 2.8, 2.9 and 2.10. The lead did 2.1 (two lines).
+- **DD-15 The core decides on facts it is given (D-1, D-5).** `guard.ts` names the actions of a
+  call, with the folder and the tree each one acts on, then decides from results passed in. It reads
+  no file and runs no command. `treeKey` in `gate-check.ts` takes a git function, so the runner and
+  the hook of stage 3 compute the same key.
+- **DD-16 The replay's carry holds the open tool calls (D-2, INV-3)**, beside the offset and the
+  state: a call and its result can fall in two parts.
+- **DD-17 A `check` gate counts wherever a `command` gate does today**: the warning on leaving a
+  phase, stale after an edit, `/navigator validate` and the fixer bound. Otherwise stage 4's
+  migration would silence them. The stale mark is for display; the guard reads results by tree.
+- **DD-18 Until task 3.9 the in-app module still decides**, with the strict default and the new
+  texts. The person's message goes out as a toast.
+- **DD-19 Review of the stage.** No `RISK-` row names these files, so the two grouped runs of LARGE.
+  The adversarial tester runs after 2.8, the riskiest task: INV-1 rests on it.
