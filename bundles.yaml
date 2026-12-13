@@ -23,6 +23,7 @@ bundles:
       - test-driven-development
       - systematic-debugging
       - verification-before-completion
+      - skill-orchestration
     agents: [technical-writer, adversarial-reader]
     mods: [no-poll-loops, no-shell-edits, quiet-tools, rules-first]
   - name: meaningfy-consulting

@@ -78,7 +78,7 @@ cp /tmp/stream-coding/SKILL.md ~/.claude/skills/stream-coding/SKILL.md   # adjus
 
 ## External skills of your bundles (per role)
 
-These skills come from Meaningfy's forks of public skill sources. Install only the rows of the bundles you installed in Step 3 and the bundles they require (for example `meaningfy-building` brings `meaningfy-architecture`). Until the `skill-orchestration` skill ships, these skills inform reasoning only; on a conflict the Meaningfy skill that owns the subject wins (`cosmic-python` for the book sets), while `good-strategy-bad-strategy` and `high-output-management` may also guide executive writing and strategy. The owner's recorded answers are in the change `orchestrate-external-skills`. Each command pins the commit Meaningfy read and turns the installer's telemetry off with `DO_NOT_TRACK=1`; that is POSIX-shell syntax, so in PowerShell set the variable first.
+These skills come from Meaningfy's forks of public skill sources. Install only the rows of the bundles you installed in Step 3 and the bundles they require (for example `meaningfy-building` brings `meaningfy-architecture`). These skills inform reasoning only; the `skill-orchestration` skill names which one helps a goal and holds the Meaningfy overrides that win over it. Each command pins the commit Meaningfy read and turns the installer's telemetry off with `DO_NOT_TRACK=1`; that is POSIX-shell syntax, so in PowerShell set the variable first.
 <!-- GENERATED:dependencies:external-skills-claude -->
 | Bundle | Skills | Install |
 |---|---|---|

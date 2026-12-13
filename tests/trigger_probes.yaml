@@ -360,3 +360,26 @@ probes:
   - probe: "decide which check answers which question for a blog post before we start"
     expect: test-strategy
     near_miss_of: verification-before-completion
+  # orchestrate-external-skills D-12: the routing question, with one near-miss per neighbour.
+  - probe: "which skill for preparing a negotiation, ours or an external one"
+    expect: skill-orchestration
+  - probe: "is there a skill for writing a persuasive sales email, and which Meaningfy rule wins over it"
+    expect: skill-orchestration
+  - probe: "prepare my meeting with the partner and draft the follow-up email"
+    expect: sales-conversations
+    near_miss_of: skill-orchestration
+  - probe: "write the README and docstrings for this module"
+    expect: technical-writing
+    near_miss_of: skill-orchestration
+  - probe: "think through how to price and negotiate this ontology consulting deal before we commit"
+    expect: semantic-consulting-coach
+    near_miss_of: skill-orchestration
+  - probe: "shape this work into an epic and derive its plan"
+    expect: epic-planning
+    near_miss_of: skill-orchestration
+  - probe: "this skill fired when it should not have, report it to skillery"
+    expect: skillery-feedback
+    near_miss_of: skill-orchestration
+  - probe: "should I spawn a subagent for these tasks, and what should its brief contain"
+    expect: guardrails
+    near_miss_of: skill-orchestration
