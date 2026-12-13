@@ -195,10 +195,10 @@ Feature: sales-agent keeps the Odoo pipelines true and asks the owner only throu
     And it presents the draft with the reader's report
     And nothing is sent
 
-  # Traces to: D-5, D-11; DEC-10; RISK-2.
+  # Traces to: D-5, D-11, D-62; RISK-2.
   Scenario: A scheduled run asks for no confirmation and starts no adversarial reader
     Given the notes of today's meeting arrived
     When the close day runs
     Then the agent drafts the follow-up
     And the run note holds no criteria confirmation and no adversarial reader's report
-    And its Verification holds the output of the reviewers of `sales-operations`, or "unverified"
+    And its Verification says "unverified"

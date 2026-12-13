@@ -46,8 +46,10 @@ Medium-term: pricing and launch date). Plain words, no em dash.
    then answer: who decides, and what decision do they face (no decision means a status update:
    write it as one and stop)? What do they believe, and what would change their mind? What is the
    one sentence they must remember? That sentence is the Governing Thought; write it first.
-   Then propose the success and failure criteria; the owner confirms them before you draft.
-   Before hand-over, the busy-recipient reader reads the draft per the review profile.
+   Then propose the success and failure criteria. For a message that leaves Meaningfy, the owner
+   confirms them before you draft, and the busy-recipient reader reads the draft before hand-over,
+   per the review profile. For an internal message, state them in a line or two, draft without
+   waiting, and start the reader only when asked.
 2. **If you cannot write that sentence, the thinking is not ready, not the message.** Say what is
    missing, draft the sharpest Governing Thought the input allows, and flag it as a working
    assumption to confirm. Never paper over the gap with structure.
