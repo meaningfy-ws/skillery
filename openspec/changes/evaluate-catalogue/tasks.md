@@ -9,7 +9,7 @@ Starts after D and R2 are delivered (DEC-1).
 
 ## 0. Tooling (no model runs)
 
-- [ ] 0.1 Start gate (DEC-1, [D-7](design.md#d-7)): D (`generic-task-test-profiles`) and R2
+- [x] 0.1 Start gate (DEC-1, [D-7](design.md#d-7)): D (`generic-task-test-profiles`) and R2
       (`orchestrate-external-skills`) are delivered; re-check the drift table of `design.md`
       *Context* against the tree and fold any change into the PLAN. **Accept:** both changes
       archived or merged; the table dated anew.
@@ -17,7 +17,7 @@ Starts after D and R2 are delivered (DEC-1).
       from the draft, covering a should-trigger and a near-miss grader, the namespaced match, a
       candidate description, and INV-4; then `tools/trigger_cases.py`. **Accept:** the tests pass;
       the draft in `inputs/batch-c-worktree/` is left as history.
-- [ ] 0.3 One route ([D-4](design.md#d-4)): rewrite the trigger section of `tests/evals/README.md`
+- [x] 0.3 One route ([D-4](design.md#d-4)): rewrite the trigger section of `tests/evals/README.md`
       to [D-2](design.md#d-2)'s command; keep "Isolate the run" under a dated "Superseded"
       paragraph. In `.github/workflows/plugin-eval.yml`: model default `claude-haiku-5-5`; bundle
       choices the six of [D-8](design.md#d-8); ablation choices `none` and `with-without` (was
@@ -39,7 +39,9 @@ Starts after D and R2 are delivered (DEC-1).
       DEC-3; amount OPEN; no carry-over). **Accept:** dated row.
 - [ ] 1.4 Run `tests/evals/triggers/test-strategy.json` through [D-2](design.md#d-2) and
       [D-3](design.md#d-3) as "before"; on a miss, sharpen the description (parent D-7) on the
-      tuning half only ([D-9](design.md#d-9)), add a probe pair, run "after". **Accept:**
+      tuning half only ([D-9](design.md#d-9)), add a probe pair, run "after"; `test-strategy` is
+      held by `review-restructure` ([DD-5](design.md#dd-5)), so a miss is recorded "held" and the
+      sharpening waits for its merge. **Accept:**
       `inputs/evidence/test-strategy.md` row per parent D-1, with both halves; the spec's trigger
       pass rule holds or the row says "reverted"; INV-1 and INV-5 hold.
 
@@ -64,17 +66,18 @@ Starts after D and R2 are delivered (DEC-1).
 
 ## 3. Batch A: long descriptions (one approval and PR per sub-batch) [was 5.0–5.4]
 
-- [ ] 3.1 Read the description advisory from `make lint`; cut it into sub-batches of ≤ 5, longest
-      first ([D-7](design.md#d-7)); the lead presents each estimate, the owner approves it
+- [ ] 3.1 Q-1 answered (stage 1's approval round). Then the list ([DD-4](design.md#dd-4)): the
+      skills whose trigger "before" misses, longest first, sub-batches of ≤ 5
+      ([D-7](design.md#d-7)); the lead presents each estimate, the owner approves it
       ([D-5](design.md#d-5)). **Accept:** the list and each dated approval in
       `inputs/approvals.md`.
 - [ ] 3.2 Per sub-batch ([D-2](design.md#d-2), [D-3](design.md#d-3)): write or reuse the trigger
-      sets, fixed before "before"; before; drafts ≤ 600 characters by posture, on the tuning half
-      only ([D-9](design.md#d-9)); after; probe pair per kept description. **Accept:**
-      `inputs/evidence/A<n>.md`, a row per skill with both halves (spec, third and fourth
-      requirements); INV-5 holds.
-- [ ] 3.3 Close batch A ([D-7](design.md#d-7)). **Accept:** `make lint` lists no description over
-      600 characters, or only skills whose evidence row says why they stay.
+      sets, fixed before "before"; before; drafts within the skill's lint cap by posture, on the
+      tuning half only ([D-9](design.md#d-9)); after; probe pair per kept description; a held skill
+      ([DD-5](design.md#dd-5)) waits. **Accept:** `inputs/evidence/A<n>.md`, a row per skill with
+      both halves (spec, third and fourth requirements); INV-5 holds.
+- [ ] 3.3 Close batch A ([D-7](design.md#d-7)). **Accept:** `make lint` green (caps hold) and every
+      skill of the list has a verdict row, or a row saying why it stays.
 
 ## 4. Suites "after" and closing (after approval) [was 6.1, 6.3, 7.3]
 

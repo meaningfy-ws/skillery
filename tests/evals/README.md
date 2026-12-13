@@ -2,19 +2,47 @@
 
 Two kinds of eval, both started by a person and never in CI on push, pull request or release. Every
 run that uses a model is approved first, with its estimate (the `catalogue-evaluation` spec; until
-it is archived, the `restructure-and-evaluate-catalogue` change's design, D-5 and D-12).
+it is archived, the `restructure-and-evaluate-catalogue` change's design, D-5 and D-12). The record
+route for both kinds is `claude plugin eval` on `claude-haiku-5-5`, as `evaluate-catalogue` design D-2
+fixes it.
 
 | Kind | Measures | Lives in | Tool |
 |---|---|---|---|
-| Trigger set | whether a skill's description fires on the right requests and stays quiet on near-misses | `tests/evals/triggers/<skill>.json` | `skill-creator`'s `scripts/run_eval.py` |
+| Trigger set | whether a skill's description fires on the right requests and stays quiet on near-misses | `tests/evals/triggers/<skill>.json` | [`tools/trigger_cases.py`](../../tools/trigger_cases.py), then `claude plugin eval` |
 | Outcome suite | whether a skill or agent, once fired, produces the right result | `tests/evals/<bundle>/<case>/` (`prompt.md` + `graders/`) | `claude plugin eval` |
 
 ## Trigger sets
 
 A set is a JSON list of `{"query": "...", "should_trigger": true|false}`: 10 queries that should
 fire the skill and 10 near-misses that belong to a neighbour. Seed it from the skill's probes in
-[`../tests/trigger_probes.yaml`](../trigger_probes.yaml). Fix the set before the first run; do
-not change it between "before" and "after".
+[`../trigger_probes.yaml`](../trigger_probes.yaml). Fix the set before the first run; do
+not change it between "before" and "after". In file order, every second query of each kind is held
+out: whoever drafts a new description sees the other ten and their results, and only the count of
+misses among the held-out ten (design D-9).
+
+**The record run (design D-2, D-3).** The converter writes a temporary plugin that holds only the
+skill under test, one case per query; `--description` writes a candidate into the copy (the "after").
+Then run it, with the cost ceiling set to what is left of the owner's dated approval in the change's
+`inputs/approvals.md`:
+
+```bash
+python -m tools.trigger_cases skills/<skill> tests/evals/triggers/<skill>.json <scratch>/<skill>-plugin [--description "<candidate>"]
+claude plugin eval <scratch>/<skill>-plugin --trust-plugin --no-publish \
+  --model claude-haiku-5-5 --judge-model claude-haiku-5-5 --runs 3 --ablation none \
+  --concurrency 1 --max-cost-usd <remaining approval> --json <scratch>/<batch>-<side>.json
+```
+
+Pin the full model id, not the alias `haiku`, so before and after cannot drift; omit `--no-publish`
+and the report goes to claude.ai. **Pass:** at least 90% of the should-trigger queries fire at a rate
+of 0.5 or more, at most 10% of the near-misses do, and the result is not worse than before. Read the
+cost and the CLI version from the `--json` file; before and after must share set, model id, CLI
+version and runs. For the baseline of a skill against no skill use `--ablation with-without`; there
+the `Skill` grader is only an indicator and the `llm` grader scores.
+
+**Superseded on 2026-12-14: the `run_eval.py` route.** The text below is how the trigger sets were
+run before `evaluate-catalogue` (record model `sonnet`; `haiku` for drafts). It stays so that the
+records of `generic-task-test-profiles` and `orchestrate-external-skills`, which cite it, still
+resolve. Do not use it for a new record.
 
 **Isolate the run.** `run_eval.py` writes a temporary command into the nearest `.claude/commands/`
 and counts only that name. Where the skillery plugin is installed, the real skill fires under its own
@@ -47,9 +75,12 @@ calibration query per model (`claude -p "<query>" --model sonnet --output-format
 `total_cost_usd`); the approved amount ÷ that unit cost is the maximum number of runs, drafts
 included.
 
+*End of the superseded `run_eval.py` text.*
+
 ### Trigger sets on the real skills, scored in Langfuse
 
-`run_eval.py` tests a temporary copy of one description. To test the descriptions as they ship,
+This is a cross-check, not the record route: the record run above tests one skill alone. To test
+the descriptions as they ship,
 competing with everything else installed (for example before and after adding external skills),
 run each query against the real skills with [`tools/trigger_run.py`](../../tools/trigger_run.py)
 and send the results to Langfuse with [`tools/trigger_upload.py`](../../tools/trigger_upload.py).
@@ -99,8 +130,10 @@ P=$(mktemp -d)/plugin && mkdir -p "$P/.claude-plugin"
 cp -rL bundles/<bundle>/. "$P/"           # add the skills of every bundle it requires: (building → architecture)
 printf '{"name":"<bundle>","version":"%s"}\n' "$(cat VERSION)" > "$P/.claude-plugin/plugin.json"
 cp -r tests/evals/<bundle> "$P/evals"
-claude plugin eval "$P" --trust-plugin --no-publish --model sonnet --runs 3 \
-  --ablation none --max-cost-usd <approved amount> [--case <glob>] [--scaffold] [--allow-tools Write Edit Bash]
+claude plugin eval "$P" --trust-plugin --no-publish --model claude-haiku-5-5 \
+  --judge-model claude-haiku-5-5 --runs 3 --ablation none --concurrency 1 \
+  --max-cost-usd <approved amount> --json <scratch>/<batch>-<side>.json \
+  [--case <glob>] [--scaffold] [--allow-tools Write Edit Bash]
 ```
 
 Use `--scaffold` for cases that seed a scratch vault (`case.yaml` `scaffold_script`), and

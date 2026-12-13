@@ -7,3 +7,5 @@ harden-checks-and-tests
 skillery-performance-improvement
 # The same, after stage 1 recorded DD-1 to DD-9; the gated PLAN itself is 16,331 bytes.
 workflow-engine
+# Over its 12 KB MEDIUM budget after the 2026-12-14 drift table and DD-4 to DD-7; the gated PLAN was 12,257 bytes.
+evaluate-catalogue
