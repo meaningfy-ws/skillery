@@ -320,7 +320,7 @@ test('T-3: GatePassed clears the warnings of its gate, as other passes do', () =
   assert.ok(left.warnings.some(w => w.key === 'process:gate:validate:validated'))
   const after = reduce(left, passed('validated'))
   assert.ok(!after.warnings.some(w => w.key === 'process:gate:validate:validated'))
-  assert.ok(after.warnings.some(w => w.key === 'process:gate:merge:approved'), 'another gate keeps its warning')
+  assert.ok(after.warnings.some(w => w.key === 'process:gate:merge:merged'), 'another gate keeps its warning')
 })
 
 test('T-3: GatePassed for another workflow, a gate that is no check or no gate at all changes nothing', () => {
@@ -348,7 +348,8 @@ test('DD-17: leaving a phase without its check passed warns that the check has n
   assert.match(w.message, /check has not passed/)
   assert.doesNotMatch(w.message, /consent/)
   assert.equal(w.remedy, 'navigator validate')
-  assert.ok(left.warnings.some(x => x.key === 'process:gate:merge:approved'), 'a skipped phase too')
+  assert.ok(left.warnings.some(x => x.key === 'process:gate:merge:merged'), 'a skipped phase too')
+  assert.ok(!left.warnings.some(x => x.key === 'process:gate:merge:approved'), 'an inline check is run live, never stored')
 })
 
 test('DD-17: a passed check goes stale after an edit, as a passed command gate does', () => {
@@ -423,4 +424,13 @@ test('DD-17: checkMatches reads the gate\'s run and the runner command, at the s
   assert.ok(!checkMatches('rel', 'validated', g, 'make validated'))
   assert.ok(!checkMatches('rel', 'validated', g, 'node /p/mods/navigator/gate.mjs rel/validated2'))
   assert.ok(!checkMatches('rel', 'validated', g, 'node /p/mods/navigator/gate.mjs other/validated'))
+})
+
+test('DD-17: a dry run of a `make` check is no run of it; `-n` of another tool is its own option', () => {
+  const make = { kind: 'check', run: 'make validate' } as const
+  for (const c of ['make validate -n', 'make validate --dry-run', 'make validate --just-print', 'make -n validate && make validate -n']) {
+    assert.ok(!checkMatches('rel', 'validated', make, c), c)
+  }
+  assert.ok(checkMatches('rel', 'validated', make, 'make validate 2>&1 | tail -5'))
+  assert.ok(checkMatches('rel', 'validated', { kind: 'check', run: 'pytest' }, 'pytest -n 4'))
 })

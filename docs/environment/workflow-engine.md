@@ -42,7 +42,7 @@ flowchart LR
     FILES["git and the<br/>change's files"] --> ST
     WF["workflow file<br/>(owned by a skill)"] --> ST
     ST -->|"always"| WARN["show the phase,<br/>warn"]
-    ST -->|"strict, outside building"| DENY["refuse a commit,<br/>a push or an archive"]
+    ST -->|"strict"| DENY["warn or refuse a commit, ship,<br/>merge, publish or archive"]
     ST -->|"every mode"| SPAWN["refuse an over-sized<br/>or over-ranked spawn"]
     SPAWN --> CC
     DENY --> CC
@@ -64,15 +64,21 @@ Whatever the mode, a subagent spawn over the allowed number of reviewers, or abo
 refused. The refusal names what is allowed, so Claude retries on its own.
 
 **It tracks gates.** A *gate* is a condition attached to a phase. In `apply` the gate is the project's
-full checks, `make check-all` by default. Claude runs them, they pass, and the gate is marked as
-passed. One more edit and the mark goes stale, because the checks judged the code as it was before.
+full checks, `make check-all` by default. The workflow file marks the gates that guard shipping,
+merging, publishing and archiving as *check gates*. Navigator does not read a command's text to
+decide that such a gate passed. A small runner, `gate.mjs`, runs the gate's command, passes its output
+and exit status through, and records the result against the *tree key*: the git tree of the tracked
+content, without a change's `handover.md`. One more edit and the result no longer applies, because the
+checks judged the content as it was before. The runner and the ways past a gate that has not passed
+are in [`navigator.md`](navigator.md#passing-a-check-gate).
 
 **It moves on.** Claude ticks the last task and the phase becomes `accept`. If the full checks have
 not passed since the last edit, or the code review skill was never loaded, the engine says so at this
 point. Writing the acceptance record, a file that says what was shown and who accepted it, passes the
 next gate. Loading the archive skill enters `archive`.
 
-**It watches the last door.** The engine flags the archive command while any warning about a skipped
+**It watches the last door.** The engine recognises the archive command, a move into
+`openspec/changes/archive/` and the archive skill, and flags them while any warning about a skipped
 step or a departure from the plan is open. A changed file that the plan never mentions is one such
 departure. While building, strict mode lets the archive through and records each open warning
 beside the plan. Elsewhere it refuses the archive until you fix the warning or accept it with a
@@ -81,8 +87,8 @@ reason, which is written beside the plan.
 So the engine never tells Claude *how* to write a test or review code. The skills do that. It only
 knows which step comes when, and whether there is evidence that it happened.
 
-**The hook adapter.** Claude Code calls one small launcher for every tool call. It hands the event to
-the adapter, which finds the session's state by reading the transcript again (a cache in the
+**The hook adapter.** Claude Code calls one small launcher (`hook.mjs`) for every matched tool call. It
+hands the event to the adapter (`hook.ts`, with `hook-io.ts` for the files and git), which finds the session's state by reading the transcript again (a cache in the
 repository's git folder only saves time; losing it changes no answer), then decides on the call. A
 push, merge, publish or archive is checked against the gates of the active workflow at the tree it
 would act on; a spawn is checked against the reviewer count and your model. Every role rule is
@@ -96,53 +102,56 @@ The navigator's `hooks.json` registers the adapter for `PreToolUse`, `PostToolUs
 
 How far can you trust a passed gate? Less than the word suggests. These limits were checked in the code:
 
-- **It refuses little while building.** In every mode it refuses a subagent over the allowed number
-  of reviewers or above your model. Strict mode refuses a commit or an archive only outside the
-  building phases; while building it warns and records. It does not act on a push or a merge yet:
-  the guard that reads those is built and tested, and the hook that applies it comes next.
-- **The archive check has a hole.** It recognises only `openspec archive` and a typed `/opsx:archive`.
-  The archive skill itself moves the change folder with `mv`, and that passes.
-- **An open gate does not always stop the action.** Most gate warnings appear only when a phase ends.
-  During `apply`, a commit after a failed `make check-all` goes through, even in strict mode: this is
-  intended in a building phase.
+- **It warns more than it refuses while building.** In every mode it refuses a subagent over the
+  allowed number of reviewers or above your model. In a building workflow, strict mode warns and
+  records a commit, a ship or an archive whose gate has not passed, and refuses a merge or a publish.
+  Shaping and operating workflows refuse all of them.
+- **An open gate does not always stop the action.** During `apply`, a commit after a failed
+  `make check-all` goes through, even in strict mode: this is intended in a building phase, and the
+  checks guard shipping and merging instead.
 - **Some warnings are false.** Any edit makes passed checks stale, including ticking the last task. So
   `accept` can open with a warning about the full checks although no code changed since they passed.
-- **Some gates trust the surface.** A command gate looks at the text of a command and at whether the
-  call reported an error. A failing `make check-all` is recorded as failed, and `echo make check-all`
-  no longer counts, but `make check-all | tail` in a plain shell passes, because it reports the
-  success of `tail`. The acceptance gate passes when the file is written; nobody reads what it says.
-- **A broken rule allows.** If a strict rule crashes, the action goes ahead.
-- **The way out is close at hand.** A refusal no longer tells Claude how to accept the warning or
-  switch to loose mode; that goes to you. But nothing stops Claude typing those lines itself or
-  editing the file that makes a repository loose.
+- **A file gate reads presence, not content.** The acceptance gate passes when
+  `evidence/acceptance.md` exists and is not empty; nobody reads what it says.
+- **Writes and commands it cannot see.** A script written elsewhere and then run, a path or command
+  built at run time, and a symlink under a path a phase allows get past the checks. Two spawns that
+  claim at the same instant may both be refused; a retry passes.
+- **The way out is guarded, not sealed.** A refusal does not tell Claude how to accept the warning or
+  switch to loose mode; that goes to you, and Claude may not write the protected files. Your verbs
+  count only at the start of a prompt you typed, read from a log of prompts. A script that sends a
+  verb is not caught.
 - **In Orca it cannot tell who is asking.** Some of us run Claude Code through Orca, a desktop client that
   manages several agent sessions. The engine loads and refuses there; that was
   [tested](../../openspec/changes/workflow-engine/evidence/spikes.md). But a prompt that an agent sends
   through Orca looks the same as one a person typed.
 
+[`navigator.md`](navigator.md#known-leaks) lists the known leaks in full.
+
 This makes the engine a guard rail, not a security boundary. In loose mode it informs you; in strict
 mode it also helps a willing agent stay on the road, and a determined one can get round it. **CI and
 review remain the boundary.**
 
-## What is planned
+## How it was built
 
-An EPIC is our name for a planned piece of work. The
-[workflow engine EPIC](../../openspec/changes/workflow-engine/proposal.md) targets most of these limits.
-In its plan, the engine runs the checks itself instead of reading command text, strict is the default
-(done), pushes and merges wait for the checks, a broken rule refuses the risky actions, and loosening the rules is kept for a person, as far as
-Orca allows. The continuous display goes, and a short progress report after each phase or gate replaces
-it.
+The [workflow engine EPIC](../../openspec/changes/workflow-engine/proposal.md) hardened the engine in
+four stages.
 
-Two limits stay by design: a commit after failed checks still passes, because the checks will guard
-shipping and merging instead, and nobody reads what the acceptance record says.
+- **The decision.** Harden our engine, or replace it with another tool that guards Claude Code
+  sessions. It was taken in December 2026, after testing the engine in Orca and reading the code of the
+  alternatives: we harden ours. LangGraph was not among the candidates. The EPIC rules it out because it
+  owns the agent loop, which Claude Code already does.
+- **Stage 3, the hooks.** The navigator's `mods/navigator/hooks.json` registers the launcher
+  `hook.mjs` and the adapter `hook.ts` (with `hook-io.ts`) for the events listed above. The hooks
+  decide; the in-app module (`register.tsx`) tracks the session and answers `/navigator`. The status
+  line and band are gone, and a short progress report after each phase or gate replaces them.
+- **Stage 4, the check gates.** The gates that guard ship, merge, publish and archive became check
+  gates, recorded by `gate.mjs`, and the default workflow files were migrated to them. Strict is the
+  default.
 
-One decision came first: harden our engine, or replace it with another tool that guards Claude Code
-sessions. It was taken in December 2026, after testing the engine in Orca and reading the code of the
-alternatives: we harden ours. LangGraph was not among the candidates. The EPIC rules it out because it
-owns the agent loop, which Claude Code already does.
-
-When this page was written, that decision was made and the hardening itself had not shipped. The
-[task list](../../openspec/changes/workflow-engine/tasks.md) shows where it stands.
+Two limits stay by design: a commit after failed checks still passes while building, because the
+checks guard shipping and merging instead, and nobody reads what the acceptance record says. The
+[task list](../../openspec/changes/workflow-engine/tasks.md) shows what of the EPIC is still open,
+such as the live Orca demo; the leaks above are not planned fixes.
 
 ## Why not LangGraph?
 
@@ -188,7 +197,7 @@ product we ship. In those cases nobody is sitting in Claude Code, and you do nee
 |---|---|---|---|---|
 | Skill text only | Claude, from the text | Nothing | Nothing to run; a skipped step goes unseen | A skipped step is cheap |
 | CI and review only | Claude | Nothing; it stops the merge | Problems surface after the push, and the process is not visible | The result shows everything you care about |
-| Navigator, today | Claude; the engine follows and compares | An extra reviewer or a model above yours; in strict mode outside building, a commit or an archive | Our own code to maintain, with the limits above | A person works in Claude Code and the method matters |
+| Navigator, today | Claude; the engine follows and compares | An extra reviewer or a model above yours; in strict mode, a ship, merge, publish or archive whose check has not passed (building warns on a ship or an archive) | Our own code to maintain, with the limits above | A person works in Claude Code and the method matters |
 | LangGraph as an MCP server | The graph, for calls made to it | Nothing outside its own calls | A second service and a second state; hooks still needed | One fixed pipeline deserves its own tool |
 | LangGraph as the agent | The graph | It is the session, so anything | You build what Claude Code gives you | The work runs unattended or ships in a product |
 

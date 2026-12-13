@@ -2,10 +2,11 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { backOnTrack, commandFor, nextStep, validateRuns } from './actions.ts'
+import { nextStep, validateRuns } from './actions.ts'
 import { EMPTY, reduce, type Change, type NavState, type Signal } from './state.ts'
 import { decideCommit } from './strict.ts'
 import { lineText } from './view.ts'
+import { gatePassed } from './workflow-gates.test-helpers.ts'
 import { phasesOf, resolveWorkflows, workflowOf } from './workflow.ts'
 
 const REPO = join(import.meta.dirname, '..', '..', '..')
@@ -53,7 +54,6 @@ test('TC-04 (a) loose: a commit in apply without test-driven-development warns a
   assert.ok(w, keys(s).join())
   assert.equal(w.remedy, 'test-driven-development')
   assert.equal(w.owner, 'epic-delivery')
-  assert.equal(backOnTrack(s), 'test-driven-development')
 })
 
 test('a commit after test-driven-development ran in the phase does not warn; running the remedy clears it', () => {
@@ -75,7 +75,7 @@ test('PD-2 leaving a phase without its exit skill; PD-3 command gate not passed 
   assert.ok(keys(s).includes('process:gate:apply:full-gates'))
   const passed = run(workflows(), read(change(3, 9)), skill('epic-delivery', 5), skill('cosmic-python', 6),
     skill('meaningfy-code-review', 6), skill('verification-before-completion', 6),
-    cmd('make check-all', 7), read(change(9, 9), 8))
+    gatePassed('epic-delivery', 'full-gates', 7), read(change(9, 9), 8))
   assert.deepEqual(keys(passed).filter(k => k.startsWith('process:') && k.includes(':apply:')), [])
 })
 
@@ -109,13 +109,14 @@ test('PD-3 skill gate: the default apply no longer warns about clarity (the PLAN
   assert.ok(!keys(s).includes('process:gate:apply:clarity'), keys(s).join())
 })
 
-test('the full-gates gate: ok after make check-all, stale after an edit, fail on a failed run (D-9)', () => {
-  let s = run(workflows(), read(change(3, 9)), cmd('make check-all', 5))
+test('the full-gates gate: ok after its runner result, stale after an edit; a typed command, passed or failed, records nothing (D-3, D-9)', () => {
+  let s = run(workflows(), read(change(3, 9)), gatePassed('epic-delivery', 'full-gates', 5))
   assert.equal(s.gates['full-gates']?.state, 'ok')
   s = reduce(s, { kind: 'FileTouched', id: id(), path: 'tools/x.py', at: 6 })
   assert.equal(s.gates['full-gates']?.state, 'stale')
-  assert.equal(run(workflows(), read(change(3, 9)), cmd('make check-all', 5, false)).gates['full-gates']?.state, 'fail')
-  assert.equal(run(workflows(), read(change(3, 9)), cmd('make validate', 5)).gates['full-gates']?.state ?? 'none', 'none')
+  for (const c of [cmd('make check-all', 5), cmd('make check-all', 5, false), cmd('make validate', 5)]) {
+    assert.equal(run(workflows(), read(change(3, 9)), c).gates['full-gates']?.state ?? 'none', 'none')
+  }
 })
 
 test('PD-4 a skill of another phase; PD-5 an external skill a Meaningfy skill replaces', () => {
@@ -193,12 +194,10 @@ test('Next step: the first unmet expected skill, then the next phase owner', () 
   assert.equal(nextStep(run(workflows(), read(null))), null)
 })
 
-test('Validate runs the phase command gates; commands resolve by name or plugin prefix', () => {
-  assert.deepEqual(validateRuns(run(workflows(), read(change(3, 9)))), ['make check-all'])
-  const installed = ['navigator', 'meaningfy-building:clarity-gate', 'superpowers:test-driven-development']
-  assert.deepEqual(commandFor('test-driven-development', installed), { command: 'superpowers:test-driven-development', args: '' })
-  assert.deepEqual(commandFor('navigator validate', installed), { command: 'navigator', args: 'validate' })
-  assert.deepEqual(commandFor('openspec-update-change navigator', installed), { reason: 'navigator: openspec-update-change is not installed' })
+test('Validate runs the phase check gates by their runner, which needs the plugin root; commands resolve by name or plugin prefix', () => {
+  const s = run(workflows(), read(change(3, 9)))
+  assert.deepEqual(validateRuns(s, '/p'), ['node /p/mods/navigator/gate.mjs epic-delivery/full-gates'])
+  assert.deepEqual(validateRuns(s), [], 'a check gate has no line without the plugin root')
 })
 
 test('a malformed repo workflow file is a warning naming the file', () => {
@@ -411,7 +410,7 @@ test('Architecture to modelling: conceptual-modelling hands over to modelling an
   assert.deepEqual(where(s), ['modelling', null, 'elicit'])
   s = reduce(s, write('model/core.yaml', 9))
   assert.equal(s.phase, 'model')
-  s = reduce(s, cmd('make generate-models', 10))
+  s = reduce(s, gatePassed('modelling', 'generate', 10))
   assert.equal(s.phase, 'generate')
   s = reduce(s, write('tests/examples/order.yaml', 11))
   assert.equal(s.phase, 'validate')
@@ -434,13 +433,14 @@ test('Release: the seven steps walk branch to back-merge and mark the release do
   s = walk(s, [
     [cmd('git switch -c release/3.11.0', 4), 'bump'],
     [write('CHANGELOG.md', 5), 'validate'],
-    [cmd('make validate', 6), 'merge'],
+    [gatePassed('release', 'validated', 6), 'merge'],
     [cmd('gh pr merge 160', 7), 'publish'],
     [cmd('git push origin v3.11.0', 8), 'back-merge'],
   ])
   s = reduce(s, cmd('gh pr create --base develop', 9))
   assert.equal(s.phase, 'back-merge')
   assert.equal(s.gates.back?.state, 'ok')
+  // `approved` is an inline check: the hook runs it live at the merge and no result reaches the state, so leaving merge does not warn
   assert.deepEqual(keys(s), [])
   assert.equal(reduce(s, skill('meaningfy-release', 10)).phase, 'back-merge')
 })
@@ -453,15 +453,21 @@ test('Release: a local tag, a deleted tag and --follow-tags activate nothing, wi
   assert.deepEqual(where(run(workflows(), read(change(3, 9)), ...cmds)), ['epic-delivery', null, 'apply'])
 })
 
-test('Release: make validate in branch skips to merge with the cut and bumped gate warnings', () => {
-  const s = run(workflows(), read(null), skill('meaningfy-release', 3), cmd('make validate', 4))
+test('Release: the validated result in branch skips to merge with the cut and bumped gate warnings', () => {
+  const s = run(workflows(), read(null), skill('meaningfy-release', 3), gatePassed('release', 'validated', 4))
   assert.equal(s.phase, 'merge')
   assert.deepEqual(keys(s).sort(), ['process:gate:branch:cut', 'process:gate:bump:bumped'])
 })
 
+test('Release: the typed make validate is no pass: validated stays open and the phase stays', () => {
+  const s = run(workflows(), read(null), skill('meaningfy-release', 3), cmd('make validate', 4))
+  assert.equal(s.phase, 'branch')
+  assert.equal(s.gates.validated?.state ?? 'none', 'none')
+})
+
 // D-5 and W4/W5: every listed case of the `published` and `back` gates, one test each.
 const releaseTo = (stop: 'publish' | 'back-merge') => {
-  const upTo = [skill('meaningfy-release', 3), cmd('git switch -c hotfix/1.0.1', 4), write('CHANGELOG.md', 5), cmd('make validate', 6),
+  const upTo = [skill('meaningfy-release', 3), cmd('git switch -c hotfix/1.0.1', 4), write('CHANGELOG.md', 5), gatePassed('release', 'validated', 6),
     cmd('gh pr merge 1', 7)]
   return run(workflows(), read(null), ...upTo, ...(stop === 'back-merge' ? [cmd('git push origin v1.0.1', 8)] : []))
 }
@@ -505,14 +511,14 @@ test('Documentation: the phases walk from inventory to publish as the gates pass
   assert.deepEqual(where(s), ['documentation', null, 'inventory'])
   s = walk(s, [
     [write(OWED, 4), 'write'],
-    [cmd('make build-docs', 5), 'cold-read'],
+    [gatePassed('documentation', 'docs-gate', 5), 'cold-read'],
     [write(COLD, 6), 'publish'],
   ])
   assert.deepEqual(keys(s), [])
 })
 
 test('Documentation: gh pr create passes published from the publish state (D-6)', () => {
-  const s = reduce(walk(docs(), [[write(OWED, 4), 'write'], [cmd('make build-docs', 5), 'cold-read'], [write(COLD, 6), 'publish']]),
+  const s = reduce(walk(docs(), [[write(OWED, 4), 'write'], [gatePassed('documentation', 'docs-gate', 5), 'cold-read'], [write(COLD, 6), 'publish']]),
     cmd('gh pr create --base develop', 7))
   assert.equal(s.phase, 'publish')
   assert.equal(s.gates.published?.state, 'ok')

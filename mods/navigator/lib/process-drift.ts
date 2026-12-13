@@ -2,7 +2,7 @@
 // clears every warning key (DD-38).
 
 import type { GateState, NavState, Phase, Warning, Workflow } from './state.ts'
-import { bare, globRegex, matchesCommand } from './workflow.ts'
+import { bare, globMatches, matchesCommand } from './workflow.ts'
 
 const warning = (key: string, message: string, remedy: string | null, owner: string): Warning =>
   ({ key, message, remedy, owner })
@@ -51,8 +51,9 @@ export function onLeave(s: NavState, w: Workflow, p: Phase): Warning[] {
   const missing = missingExpect(s, p, 'exit').map(k =>
     warning(`process:missing:${p.id}:${k}`, `left ${p.id} without ${k}`, k, bare(p.owner)))
   const gates = (p.gates ?? []).filter(id => {
-    const kind = w.gates?.[id]?.kind
-    return (kind === 'command' || kind === 'check' || kind === 'file') && s.gates[id]?.state !== 'ok'
+    const g = w.gates?.[id]
+    if (g?.kind === 'check' && g.inline) return false // run live by the hook, never stored
+    return (g?.kind === 'command' || g?.kind === 'check' || g?.kind === 'file') && s.gates[id]?.state !== 'ok'
   })
   return [...missing, ...gates.map(id => gateWarning(w, p, id))]
 }
@@ -145,11 +146,12 @@ export function gatesAfterCommand(gates: Gates, w: Workflow, command: string, ok
   return out
 }
 
-export function gatesAfterFile(gates: Gates, w: Workflow, path: string, at: number): Gates {
+/** `change` is the followed change's id: the `{change}` of a file gate's glob. */
+export function gatesAfterFile(gates: Gates, w: Workflow, path: string, at: number, change: string | null = null): Gates {
   const out = { ...gates }
   for (const [id, g] of Object.entries(w.gates ?? {})) {
     if ((g.kind === 'command' || g.kind === 'check') && out[id]?.state === 'ok') out[id] = { ...out[id]!, state: 'stale' }
-    if (g.kind === 'file' && globRegex(g.glob).test(path)) out[id] = { state: 'ok', at, detail: path }
+    if (g.kind === 'file' && globMatches(g.glob, path, change)) out[id] = { state: 'ok', at, detail: path }
   }
   return out
 }

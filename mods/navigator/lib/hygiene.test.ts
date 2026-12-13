@@ -69,7 +69,7 @@ test('safe point below the compact threshold offers nothing', () => {
 })
 
 test('task boundary: fresh at or above the minimum, nothing below', () => {
-  assert.equal(offer(parsed, input({ events: ['pr-merged'], contextPercent: 15 })).offer, 'fresh')
+  assert.equal(offer(parsed, input({ events: ['pr-merged'], contextPercent: 15, openUnticked: false })).offer, 'fresh')
   assert.equal(offer(parsed, input({ events: ['archived'], contextPercent: 14 })).offer, null)
   assert.equal(offer(parsed, input({ events: ['archived'], contextPercent: 14 })).point, 'task-boundary')
 })
@@ -82,6 +82,18 @@ test('a bare commit is a task boundary only with no unticked task open (shortcut
   // falls through to the compact rule: commit + phase left with work left → compact, not fresh
   assert.equal(offer(parsed, input({ events: ['commit', 'phase-left'], contextPercent: 62, openUnticked: true })).offer, 'compact')
   assert.equal(offer(parsed, input({ events: ['commit', 'phase-left'], contextPercent: 62, openUnticked: false })).offer, 'fresh')
+})
+
+test('a merged PR of a stage inside an open EPIC offers no fresh session; after the archive it does', () => {
+  const inside = offer(parsed, input({ events: ['pr-merged'], contextPercent: 30, openUnticked: true }))
+  assert.equal(inside.offer, null)
+  assert.equal(inside.point, null)
+  // the stage merge is a compaction: a safe point with the PR merged and work left offers compact
+  const t = thresholdsFrom({ ...RAW, safe_point: { after: 'commit', and_any: ['pr-merged'] } })
+  assert.equal(offer(t, input({ events: ['commit', 'pr-merged'], contextPercent: 62, openUnticked: true })).offer, 'compact')
+  // a merged PR with no open EPIC, and the archive itself, still offer a fresh session
+  assert.equal(offer(parsed, input({ events: ['pr-merged'], contextPercent: 30, openUnticked: false })).offer, 'fresh')
+  assert.equal(offer(parsed, input({ events: ['pr-merged', 'archived'], contextPercent: 30, openUnticked: false })).offer, 'fresh')
 })
 
 test('idle reset: fresh after the idle gap only with a clean tree', () => {
@@ -144,7 +156,7 @@ test('D-1: a 1 M window at 260,000 tokens warns, naming the number and the unit'
 
 test('D-1: the fresh offer is made from 90,000 tokens, not below', () => {
   assert.equal(offer(byTokens, input({ events: ['pr-merged'], contextPercent: 40, contextTokens: 89999 })).offer, null)
-  assert.equal(offer(byTokens, input({ events: ['pr-merged'], contextPercent: 5, contextTokens: 90000 })).offer, 'fresh')
+  assert.equal(offer(byTokens, input({ events: ['pr-merged'], contextPercent: 5, contextTokens: 90000, openUnticked: false })).offer, 'fresh')
 })
 
 test('D-1: a token count with no token keys in the file falls back to the percent keys', () => {

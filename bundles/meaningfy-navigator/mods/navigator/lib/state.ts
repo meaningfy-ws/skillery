@@ -56,7 +56,6 @@ export const EMPTY: NavState = {
   offer: null,
   sessionTokens: 0,
   usd: null,
-  pending: null,
   seen: [],
 }
 
@@ -86,7 +85,6 @@ export type Signal =
   | { kind: 'SetMode'; id: string; mode: 'loose' | 'strict' }
   | { kind: 'Accepted'; id: string; keys: string[] }
   | { kind: 'PlanRead'; id: string; warnings: Warning[]; truncated: boolean; added: number }
-  | { kind: 'SetPending'; id: string; line: string | null }
   | { kind: 'RootFollowed'; id: string; root: Root }
   | { kind: 'AgentRooted'; id: string; agentId: string; root: string }
   | { kind: 'SkillCallStarted'; id: string; toolUseId: string; name: string; agentId: string | null; at: number }
@@ -101,7 +99,7 @@ const kindOf = (v: unknown) => (v === null ? 'null' : Array.isArray(v) ? 'array'
 
 /** What a field that defaults to null holds otherwise; `thresholds` is unparsed, so anything. */
 const NULLABLE: Record<string, string | undefined> = { change: 'object', root: 'object', lastChangeId: 'string',
-  workflow: 'string', variant: 'string', phase: 'string', signalPhase: 'string', pending: 'string', usd: 'number',
+  workflow: 'string', variant: 'string', phase: 'string', signalPhase: 'string', usd: 'number',
   planAdded: 'number', mark: 'object' }
 
 const isObject = (v: unknown): v is Record<string, unknown> => kindOf(v) === 'object'
@@ -219,7 +217,7 @@ function apply(state: NavState, s: Signal): NavState {
     }
     case 'FileTouched': {
       const w = workflowOf(state)
-      return w ? navigate(passGates(state, gatesAfterFile(state.gates, w, s.path, s.at)), s.at, null, { file: s.path }) : state
+      return w ? navigate(passGates(state, gatesAfterFile(state.gates, w, s.path, s.at, state.change?.id ?? null)), s.at, null, { file: s.path }) : state
     }
     case 'AnswerShown': {
       const w = workflowOf(state)
@@ -280,8 +278,6 @@ function apply(state: NavState, s: Signal): NavState {
     case 'PlanRead': // each read replaces the last, so fixed drift disappears
       return { ...state, planTruncated: s.truncated, planAdded: s.added,
         warnings: [...state.warnings.filter(w => !w.key.startsWith('plan:')), ...s.warnings] }
-    case 'SetPending':
-      return { ...state, pending: s.line }
     case 'AcceptedRead': // the change's deviations.md, read each main turn: a change switch takes its own
       return { ...state, accepted: s.keys }
     case 'Accepted':

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { EMPTY, reduce, type Change, type NavState, type Signal } from './state.ts'
 import { resolveWorkflows } from './workflow.ts'
+import { clean, guards, judge, load, names, session, warned, workflowNamed } from './workflow-gates.test-helpers.ts'
 
 const REPO = join(import.meta.dirname, '..', '..', '..')
 const file = (skill: string, name: string) => {
@@ -30,6 +31,7 @@ const keys = (s: NavState) => s.warnings.map(w => w.key)
 const owed = (c = 'lean-delivery') => `openspec/changes/${c}/evidence/docs-owed.md`
 const cold = (c = 'lean-delivery') => `openspec/changes/${c}/evidence/cold-read.md`
 const docs = (...more: Signal[]) => run(workflows(), read(null), skill('technical-writing', 3), ...more)
+const passed = (at: number): Signal => ({ kind: 'GatePassed', id: id(), workflow: 'documentation', gate: 'docs-gate', key: 'K', at })
 
 test('the documentation workflow resolves with no errors', () => assert.deepEqual(defaults.errors, []))
 
@@ -57,20 +59,28 @@ test('on demand without a change, docs-owed moves inventory to write (accepted e
   assert.deepEqual(where(docs(write(owed(), 4))), ['documentation', null, 'write'])
 })
 
-test('accepted: on demand without a change, make build-docs then gh pr create move the band', () => {
-  const s = docs(cmd('make build-docs', 4))
+test('accepted: on demand without a change, the docs-gate result then gh pr create move the band', () => {
+  const s = docs(passed(4))
   assert.equal(s.phase, 'cold-read')
   assert.equal(reduce(s, cmd('gh pr create', 5)).gates.published?.state, 'ok')
 })
 
-test('accepted: make build-docs during inventory jumps to cold-read past write', () => {
-  const s = docs(cmd('make build-docs', 4))
+test('accepted: the docs-gate result during inventory jumps to cold-read past write', () => {
+  const s = docs(passed(4))
   assert.equal(s.phase, 'cold-read')
 })
 
-test('accepted: a file write after make build-docs marks docs-gate stale', () => {
-  const s = docs(write(owed(), 4), cmd('make build-docs', 5), write('docs/x.adoc', 6))
+test('accepted: a file write after the docs-gate result marks docs-gate stale', () => {
+  const s = docs(write(owed(), 4), passed(5), write('docs/x.adoc', 6))
   assert.equal(s.gates['docs-gate']?.state, 'stale')
+})
+
+test('docs-gate is a check gate: the typed make build-docs passes nothing and moves nothing, ok or not (D-3, DEC-7)', () => {
+  for (const ok of [true, false]) {
+    const s = docs(write(owed(), 4), cmd('make build-docs', 5, ok))
+    assert.equal(s.phase, 'write', String(ok))
+    assert.notEqual(s.gates['docs-gate']?.state, 'ok')
+  }
 })
 
 // ---- command match
@@ -84,7 +94,7 @@ test('make build-docs inside a quoted string or an echo does not pass docs-gate 
 })
 
 const published = (command: string) =>
-  docs(write(owed(), 4), cmd('make build-docs', 5), write(cold(), 6), cmd(command, 7)).gates.published?.state
+  docs(write(owed(), 4), passed(5), write(cold(), 6), cmd(command, 7)).gates.published?.state
 for (const command of ['gh pr create-x', 'gh pr create --help', 'gh pr create -h', 'gh pr create --dry-run']) {
   test(`published does not pass \`${command}\``, () => assert.notEqual(published(command), 'ok'))
 }
@@ -138,3 +148,43 @@ test('openspec-archive-change while documentation is active does not raise a pro
   const s = docs(write(owed(), 4), skill('openspec-archive-change', 5))
   assert.ok(!keys(s).some(k => k.startsWith('process:') && k.includes('documentation')), keys(s).join())
 })
+
+// ---- T-2 through the guard, for the default file and for skillery's override (task 4.2; D-3, D-5, DD-32)
+
+const DOC = 'skills/technical-writing/assets/workflows/documentation.workflow.json'
+const EPIC = 'skills/epic-delivery/assets/workflows/epic-delivery.workflow.json'
+for (const [name, resolved, check] of [['the default file', load([DOC, EPIC]), 'make build-docs'],
+  ['the skillery override', load([DOC, EPIC], ['docs/navigator/documentation.workflow.json']), 'make validate']] as const) {
+  const verify = () => session(resolved, skill('technical-writing', 3), write(owed(), 4))
+  const gate = workflowNamed(resolved, 'documentation').gates
+
+  test(`T-2 ${name}: docs-gate is the check \`${check}\`, guarding the ship alone; owed, cold-read and published are triggers`, () => {
+    assert.deepEqual([gate?.['docs-gate']?.kind, (gate?.['docs-gate'] as { run: string }).run], ['check', check])
+    assert.deepEqual(guards(verify()), { ship: ['docs-gate'], merge: [], publish: [], archive: [] })
+    for (const id of ['owed', 'cold-read']) assert.equal((gate?.[id] as { guards?: string[] }).guards, undefined, id)
+    assert.equal((gate?.published as { guards?: string[] }).guards, undefined)
+  })
+
+  test(`T-2 ${name}: gh pr create on a failed, stale or missing docs-gate is not allowed clean (a building workflow warns, DD-32); after the pass it is`, () => {
+    for (const result of ['fail', 'stale', 'missing'] as const) {
+      const d = judge(verify(), 'gh pr create --title x --body y', { gates: { 'docs-gate': result } })
+      assert.ok(warned(d), result)
+      assert.match(names(d), /documentation\/docs-gate (failed|has no passing result)/, result)
+    }
+    assert.ok(clean(judge(verify(), 'gh pr create --title x --body y', { gates: { 'docs-gate': 'pass' } })))
+  })
+
+  test(`T-2 ${name}: a draft PR and a feature-branch push are allowed with the docs-gate failed`, () => {
+    for (const c of ['gh pr create --draft', 'git push -u origin feature/x']) assert.ok(clean(judge(verify(), c, { gates: { 'docs-gate': 'fail' } })), c)
+  })
+
+  test(`T-2 ${name}: the pass moves verify to cold-read, the cold-read file to publish, and the PR create passes published`, () => {
+    let s = verify()
+    assert.equal(s.phase, 'write')
+    s = reduce(s, passed(5))
+    assert.deepEqual([s.phase, s.gates['docs-gate']?.state], ['cold-read', 'ok'])
+    s = reduce(s, write(cold(), 6))
+    assert.equal(s.phase, 'publish')
+    assert.equal(reduce(s, cmd('gh pr create', 7)).gates.published?.state, 'ok')
+  })
+}

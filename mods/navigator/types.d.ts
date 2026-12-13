@@ -166,7 +166,6 @@ export type NavState = {
   offer: 'compact' | 'fresh' | null
   sessionTokens: number // main turns' usage summed; subagents carry their own
   usd: number | null // the session's cost as Claude Code reports it
-  pending: string | null // a command to submit when the main turn ends (Reconcile EPIC's second step, DD-16)
   seen: string[]
 }
 

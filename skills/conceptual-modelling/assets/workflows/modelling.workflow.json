@@ -23,7 +23,7 @@
   ],
   "gates": {
     "schema": { "kind": "file", "glob": "model/**" },
-    "generate": { "kind": "command", "match": "\\bmake generate-models\\b", "run": "make generate-models" },
+    "generate": { "kind": "check", "run": "make generate-models", "guards": ["ship"] },
     "examples": { "kind": "file", "glob": "**/examples/**" },
     "review": { "kind": "file", "glob": "openspec/changes/*/evidence/**" }
   }

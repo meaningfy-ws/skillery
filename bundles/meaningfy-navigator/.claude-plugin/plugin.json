@@ -1,7 +1,7 @@
 {
   "name": "meaningfy-navigator",
   "version": "3.25.0",
-  "description": "See who runs what and where the work stands in Claude Code: a status line and band over the session, workflow and plan drift warnings, hygiene prompts, and actions that run your own commands (Claude Code only, CLI and desktop)",
+  "description": "Keep Claude Code on the workflow: hooks that guard actions by the workflow's checks, a reminder, a progress line, plan drift warnings and hygiene prompts (Claude Code only, CLI and desktop)",
   "author": {
     "name": "Meaningfy"
   },

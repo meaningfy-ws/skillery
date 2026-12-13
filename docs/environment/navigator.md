@@ -2,8 +2,9 @@
 
 Navigator is a small add-on for Claude Code. It shows, while you work, which change you are on,
 how far its tasks have got, which step of the Meaningfy workflow you are in, and which skills and
-subagents are running. When a step of the workflow is skipped, it says so. It works through hooks,
-and it works in the terminal (CLI) and in the desktop app. Why it exists, and how it compares with LangGraph and other tools, is in
+subagents are running. When a step of the workflow is skipped, it says so, and in strict mode (the
+default) it refuses the actions that need a passed check. It works through command hooks, and it
+works in the terminal (CLI) and in the desktop app. Why it exists, and how it compares with LangGraph and other tools, is in
 [`workflow-engine.md`](workflow-engine.md).
 
 ## Install
@@ -18,9 +19,16 @@ In Claude Code, CLI or desktop:
 Tested with Claude Code 2.1.319. Restart the session. Navigator needs no other bundle, but it says more in a repository that has an
 `openspec/changes/` folder.
 
+**Node 23.6 or later is required** to run the hook; check with `node --version`. Navigator does not
+check the version and does not warn at session start. On an older Node, loading `hook.ts` fails, and
+the launcher then denies a guarded action (a ship, merge, publish or archive) in a repository with
+`openspec/` or `docs/navigator/`, naming the raw error, which does not mention Node 23.6. Everything
+else goes through. With no Node at all the hooks cannot run and guard nothing.
+
 ## What you see
 
-Navigator draws nothing of its own: no status line and no band. What it knows reaches you in three
+Navigator draws nothing of its own. The status line, the band and its buttons (Validate, Compact now,
+Fresh session and the rest) are gone, and so are their settings. What it knows reaches you in three
 ways: the progress report below, a refusal or warning when a hook acts, and the `/navigator`
 command (see *Commands*), which prints the session's last denial with its accept line.
 
@@ -138,12 +146,13 @@ warning naming the file, and the default is used.
 
 ## When a step is skipped
 
-Navigator warns, and never blocks, when:
+Navigator warns when the cases below happen. Whether it also refuses depends on the mode and the
+workflow's stage (see *Loose and strict*); a building workflow warns and goes on.
 
 - you commit during a phase without a skill the phase expects at each commit (for example a commit
   in `apply` without `test-driven-development`);
 - you leave a phase without a skill it expects, or with a gate not passed (the `full-gates` command,
-  `make check-all` unless the repository sets another, not run since the last edit);
+  `make check-all` unless the repository sets another, with no pass recorded at the current tree);
 - you enter a phase whose precondition did not run (`apply` without `clarity-gate` on the current
   PLAN);
 - a DevOps apply command runs with no consent card answered;
@@ -151,8 +160,8 @@ Navigator warns, and never blocks, when:
   (`writing-plans` where `epic-planning` owns the PLAN).
 
 Each warning names, in brackets, the skill that owns the rule. A warning about a missing skill
-clears when that skill runs; a warning about a gate clears when the gate passes (`make check-all`
-for the `full-gates` gate, through **Validate** or typed). A warning about a skill of another phase is
+clears when that skill runs; a warning about a gate clears when the gate passes (the model runs the
+runner, see *Passing a check gate*). A warning about a skill of another phase is
 information only and stays for the session.
 
 When you open a session in the middle of a phase, navigator places you there without checking what
@@ -186,15 +195,21 @@ a change only when nothing is open.
 
 Navigator reads the thresholds in `guardrails` and, at the end of each turn:
 
-- offers **Compact now** at a safe point (a commit, after a phase or a task group is done) once the
+- advises compacting at a safe point (a commit, after a phase or a task group is done) once the
   context is large enough;
-- offers **Fresh session** at a task boundary (a commit with every task ticked, a merged PR, an
-  archived change);
-- mid-step, with a large context, warns `context N% mid-step` without a button: finish the step,
-  commit, then compact (`guardrails`).
+- advises a fresh session at a task boundary (a commit with every task ticked, an archived change, or
+  a merged PR when no EPIC is open);
+- mid-step, with a large context, warns `context N% mid-step`: finish the step, commit, then
+  compact (`guardrails`).
 
-Between delivery stages you do not compact: the stage ends with a hand-over note committed as its
-pull request's last commit, and the next stage starts in a fresh session from it (`epic-delivery`).
+These are advice in a warning; there is no button, and you compact or start the session yourself.
+
+A stage merge inside an open EPIC (a followed change that is not archived and still has an unticked
+task) offers no fresh session. A merge alone is not a safe point, so navigator offers no compaction there
+either: compact by hand, or when navigator offers it at the next safe point (a commit together with a
+phase left or a task group done, once the context passes the compaction threshold).
+The stage ends with a hand-over note committed as its pull request's last commit (`epic-delivery`).
+A merged PR after the archive still offers a fresh session.
 
 It also flags a subagent that only did a lookup, a subagent report longer than the limit, more
 reviewers in one turn than the appetite's review set, a missing second check before a push, PR or
@@ -252,12 +267,10 @@ if that is what you want.
   such as `terraform apply`, is refused until you answer the card. A building workflow asks for no
   consent card.
 - **The model is reminded** of the current phase at each prompt.
-- **Your verbs.** Only a prompt you type counts, and only at its start: `navigator: loose` or
-  `navigator: strict` sets this session's mode, and `navigator: accept <key> "<reason>"` accepts a
-  warning (one line in the change's `deviations.md`, once per key, or for this session when no
-  change is followed). `/navigator mode loose` and `/navigator accept …` do the same. Text in a
-  brief or a transcript never does. A prompt answers a consent card unless it starts with no, stop,
-  wait or cancel.
+- **Your verbs.** Only a prompt you type counts, and only at its start (the lines are under *The
+  person's verbs*). An accept is one line in the change's `deviations.md`, once per key, or kept for
+  this session when no change is followed. A prompt answers a consent card unless it starts with no,
+  stop, wait or cancel.
 - **Protected paths.** In strict mode, with a workflow or without one, the model may not write
   `docs/navigator/`, a change's `deviations.md`, navigator's store (the `meaningfy-navigator` folder
   in the repository's git directory), the plugin folder, `~/.claude/plugins/`, the session
@@ -269,9 +282,7 @@ if that is what you want.
   refused; `gate.mjs` runs. A `Bash` command that sends a prompt starting with `navigator:` or
   `/navigator` to a session (`orca agent send`, `orca orchestration send`, `claude -p`) is refused.
   The refusal says "ask the person" and gives you `navigator: loose`. Loose lifts all of it, and a
-  building workflow does not turn it into a warning. Known leaks: a script written elsewhere and
-  then run, a path or command built at run time, a script that sends a verb, and a plain prompt
-  sent to answer a consent card.
+  building workflow does not turn it into a warning. What it misses is under *Known leaks*.
 - **A failed check holds the turn.** In strict mode, when the model ends its turn and a `check`
   gate of the current phase has failed since your last prompt (its latest result, by time), navigator
   holds the turn once with the gate and its exit, so the model fixes it or tells you. A pass after
@@ -284,6 +295,98 @@ if that is what you want.
   Loose mode and no workflow add nothing. When the model's turn ends, navigator also notes the end of the
   turn, which restarts the count of reviewers allowed per turn; the reminders about a missing mark,
   unused skills and a context reset reach the model with your next prompt.
+
+### Check gates and the actions they guard
+
+A **check gate** is a command the workflow file names, with the actions it guards. Navigator never
+guesses from the text of a command that it passed: the runner (below) runs the command and records
+the result. An action is allowed when every gate that guards it passed at the content the action
+would carry, or was accepted. The default files guard these:
+
+| Action | What navigator recognises | Gates that guard it |
+|---|---|---|
+| ship | a non-draft `gh pr create`, `gh pr ready`, a push to `main`, `master`, `develop` or the default branch | `full-gates` (EPIC delivery, `make check-all`); `docs-gate` (documentation); `generate` (modelling); `validated` (release) |
+| merge | `gh pr merge`, a merge through `gh api` or an MCP tool | `full-gates`; `validated` and `approved` (release) |
+| publish | `gh release create`, a `v…` tag push, `--tags`, `--follow-tags` | `validated` (release) |
+| archive | `openspec archive`, a move into `openspec/changes/archive/`, the archive skill | `acceptance` (the file `evidence/acceptance.md`), `openspec` (`openspec validate <id> --strict`); no open drift |
+| spawn | the `Agent` tool | the reviewer count and the model rule, in every mode |
+
+A draft pull request, a push of any other branch and a local `git tag` are not guarded. The
+repository's own `docs/navigator/` files may name another command for a gate, as this repository
+does with `make validate`.
+
+What happens when a guarded action meets a gate that has not passed depends on the mode and the
+stage, as described above: a building workflow warns for a ship or an archive and refuses a merge or
+a publish; shaping and operating refuse; loose lets through all but the spawn rule.
+
+### Passing a check gate
+
+A gate that has not passed is not a dead end. Three ways get past it, in this order of preference.
+
+1. **Run it.** The refusal, and the reminder at each prompt, give the model the exact command:
+
+   ```
+   node <plugin>/mods/navigator/gate.mjs <workflow>/<gate>
+   ```
+
+   For example `gate.mjs epic-delivery/full-gates`. The runner accepts nothing else. It runs the
+   gate's command at the repository root, passes its output and exit status through, and records the
+   result against the *tree key*: the git tree of the tracked content, without a change's
+   `handover.md`. A pass counts for that content only. Any later edit to a tracked file makes it
+   stale, and committing exactly the content that was checked keeps it. If the tree changes while
+   the command runs, the result is recorded as a failure. A command that takes longer than its
+   limit (900 seconds unless the gate says otherwise) is killed. A few gates (`openspec validate`, the release `approved` check) are *inline*: navigator
+   runs them live at each guarded action, for 10 seconds at most, so there is nothing to run first.
+2. **Accept it.** You type the line, the model cannot (see *Your verbs*):
+
+   ```
+   navigator: accept <key> "<reason>"
+   ```
+
+   The refusal shows you the exact line, with the key filled in. A gate's key ends in `@<tree key>`,
+   so accepting it covers that content only; an edit asks again. The reason goes to the change's
+   `deviations.md`.
+3. **Go loose.** `navigator: loose` (or `/navigator mode loose`) lifts every strict check for the
+   session, and `navigator: strict` puts them back. Reach for it last: it lifts the protected
+   paths as well.
+
+### The person's verbs
+
+These are the only lines that change navigator's mode or accept a warning. Each starts your prompt:
+
+| You type | Does |
+|---|---|
+| `navigator: loose` | this session is loose |
+| `navigator: strict` | this session is strict |
+| `navigator: accept <key> "<reason>"` | accepts one warning or gate, with a reason |
+| `/navigator mode loose`, `/navigator mode strict`, `/navigator accept <key> "<reason>"` | the same, as commands |
+
+A verb counts only at the start of a prompt you typed. Navigator logs each prompt as it arrives and
+reads your acts from that log alone, never from a transcript, so text in a brief, a subagent's
+prompt or a file does nothing. A prompt that starts with `<` (a task notice, another session) is not
+logged. `navigator: accept` without a key and a quoted reason answers with its usage line.
+
+### Known leaks
+
+Strict mode is a guard rail, not a security boundary (see
+[`workflow-engine.md`](workflow-engine.md#what-it-does-not-guarantee-today)). What it does not catch:
+
+- **Writes by a path it cannot see.** A script written elsewhere and then run, a path or command
+  built at run time, and a symlink under a path a phase allows (the shaping limit does not resolve
+  it). A command it cannot read in full that may name a protected path is refused, but a determined
+  one gets round it.
+- **A verb sent by a script.** A direct `orca agent send` or `claude -p` with a verb is refused; a
+  script that sends one is not caught. A plain prompt sent to answer a consent card is not either.
+  In Orca, a prompt an agent sends looks like a typed one.
+- **A cd that leads astray.** In `cd x; git push` navigator takes the `cd` to have run; if it fails
+  and the push meant another repository, the check ran against the wrong one.
+- **Races.** Two spawns that claim at the same instant may both be refused (a retry passes). Two
+  writers of one `deviations.md` at once may lose a line. A failed check in another worktree of the
+  repository can hold a turn.
+- **A file gate reads presence, not content.** `acceptance` passes once `evidence/acceptance.md`
+  exists and is not empty; nobody reads what it says.
+
+CI and review remain the boundary.
 
 Navigator does not read the repository's merge policy, the `merge-on:` and `ci-lanes:` line in
 `AGENTS.md` or a rule ([`epic-delivery` → Authority](../../skills/epic-delivery/SKILL.md#authority)).

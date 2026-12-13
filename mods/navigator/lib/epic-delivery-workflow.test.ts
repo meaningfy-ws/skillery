@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { progress } from './change.ts'
 import { EMPTY, reduce, type Change, type NavState, type Signal } from './state.ts'
 import { resolveWorkflows } from './workflow.ts'
+import { clean, denied, guards, judge, judgeCall, load, names, readChange, session, warned, workflowNamed } from './workflow-gates.test-helpers.ts'
 
 const REPO = join(import.meta.dirname, '..', '..', '..')
 const file = (skill: string, name: string) => {
@@ -61,12 +62,109 @@ test('brownfield: done tasks land in accept; the phases are apply, accept, archi
   assert.deepEqual(where(mid), ['epic-delivery', 'brownfield', 'apply'])
 })
 
-test('only the exact `make check-all` passes full-gates; other targets do not', () => {
-  const at = (c: string) => run(workflows(), read(change({ done: 3, total: 9 })), cmd(c, 5)).gates['full-gates']?.state ?? 'none'
-  assert.equal(at('make check-all'), 'ok')
-  assert.equal(at('make validate'), 'none')
-  assert.equal(at('make check-architecture'), 'none')
-  assert.equal(at('make check-all-fast'), 'none')
-  assert.equal(at('make check-all -n'), 'none')
-  assert.equal(at('make check-all --dry-run'), 'none')
+test('full-gates is a check gate: a typed command passes nothing, whatever it is; only the runner result passes it (D-3, DEC-7)', () => {
+  const at = (...more: Signal[]) => run(workflows(), read(change({ done: 3, total: 9 })), ...more).gates['full-gates']?.state ?? 'none'
+  for (const c of ['make check-all', 'make validate', 'make check-architecture', 'make check-all -n']) assert.equal(at(cmd(c, 5)), 'none', c)
+  assert.equal(at({ kind: 'GatePassed', id: id(), workflow: 'epic-delivery', gate: 'full-gates', key: 'K', at: 5 }), 'ok')
+  assert.equal(at({ kind: 'GatePassed', id: id(), workflow: 'epic-delivery', gate: 'openspec', key: 'K', at: 5 }), 'none', 'another gate of the file')
 })
+
+// ---- the `{change}` of a file gate (4.2): the acceptance of the followed change only
+
+test('{change} in a file gate: acceptance.md of the followed change passes it, one of another change does not', () => {
+  const own = run(workflows(), read(change()), skill('epic-delivery', 3), write('openspec/changes/lean-delivery/evidence/acceptance.md', 4))
+  assert.equal(own.gates.acceptance?.state, 'ok')
+  const other = run(workflows(), read(change()), skill('epic-delivery', 3), write('openspec/changes/other-change/evidence/acceptance.md', 4))
+  assert.notEqual(other.gates.acceptance?.state, 'ok')
+})
+
+test('{change} in a file gate: with no change followed, no acceptance.md passes it', () => {
+  const s = run(workflows(), read(null), skill('epic-delivery', 3), write('openspec/changes/lean-delivery/evidence/acceptance.md', 4))
+  assert.notEqual(s.gates.acceptance?.state, 'ok')
+})
+
+test('{change} in a file gate: an acceptance.md written before the tasks are done passes the gate and the phase stays apply', () => {
+  const s = run(workflows(), read(change({ done: 1, total: 3 })), skill('epic-delivery', 3), write('openspec/changes/lean-delivery/evidence/acceptance.md', 4))
+  assert.equal(s.phase, 'apply')
+  assert.equal(s.gates.acceptance?.state, 'ok')
+})
+
+// ---- T-2 through the guard, for the default file and for skillery's override (task 4.2; D-3, D-5, DD-32)
+
+const EPIC = 'skills/epic-delivery/assets/workflows/epic-delivery.workflow.json'
+const DOCS = 'skills/technical-writing/assets/workflows/documentation.workflow.json'
+const OVERRIDE = 'docs/navigator/epic-delivery.workflow.json'
+const ACCEPTANCE = 'openspec/changes/lean-delivery/evidence/acceptance.md'
+const ARCHIVE = { tool: 'Skill', input: { skill: 'openspec-archive-change' } }
+
+for (const [name, resolved, check] of [['the default file', load([EPIC, DOCS]), 'make check-all'],
+  ['the skillery override', load([EPIC, DOCS], [OVERRIDE]), 'make validate']] as const) {
+  const apply = () => session(resolved, readChange(change({ done: 1, total: 3 })), skill('epic-delivery', 3))
+  const accept = () => session(resolved, readChange(change()), skill('epic-delivery', 3))
+  const gate = workflowNamed(resolved, 'epic-delivery').gates?.['full-gates'] as { kind: string; run: string }
+
+  test(`T-2 ${name}: full-gates is the check \`${check}\`; it guards the ship and the merge, acceptance and openspec the archive`, () => {
+    assert.deepEqual([gate.kind, gate.run], ['check', check])
+    assert.deepEqual(guards(apply()), { ship: ['full-gates'], merge: ['full-gates'], publish: [], archive: ['acceptance', 'openspec'] })
+  })
+
+  test(`T-2 ${name}: gh pr ready on a failed, stale or missing check is not allowed clean (a building workflow warns, DD-32); after the pass it is`, () => {
+    for (const result of ['fail', 'stale', 'missing'] as const) {
+      const d = judge(apply(), 'gh pr ready 5', { gates: { 'full-gates': result } })
+      assert.ok(warned(d), result)
+      assert.match(names(d), /epic-delivery\/full-gates (failed|has no passing result)/, result)
+    }
+    assert.ok(clean(judge(apply(), 'gh pr ready 5', { gates: { 'full-gates': 'pass' } })))
+  })
+
+  test(`T-2 ${name}: gh pr merge on a failed, stale or missing check is denied; after the pass it is allowed`, () => {
+    for (const result of ['fail', 'stale', 'missing'] as const) {
+      const d = judge(apply(), 'gh pr merge 5 --squash', { gates: { 'full-gates': result } })
+      assert.ok(denied(d), result)
+      assert.match(d.deny, /epic-delivery\/full-gates/)
+    }
+    assert.ok(clean(judge(apply(), 'gh pr merge 5 --squash', { gates: { 'full-gates': 'pass' } })))
+  })
+
+  test(`T-2 ${name}: a feature-branch push and a draft PR are allowed at any time, whatever the check says`, () => {
+    for (const result of ['fail', 'stale', 'missing'] as const) {
+      for (const c of ['git push origin feature/x', 'git push -u origin HEAD', 'gh pr create --draft --title x --body y']) {
+        assert.ok(clean(judge(apply(), c, { gates: { 'full-gates': result } })), `${c} ${result}`)
+      }
+    }
+  })
+
+  test(`T-2 ${name}: a push to the integration branch waits for the check as the ship does`, () => {
+    assert.ok(warned(judge(apply(), 'git push origin develop', { gates: { 'full-gates': 'fail' } })))
+    assert.ok(clean(judge(apply(), 'git push origin develop', { gates: { 'full-gates': 'pass' } })))
+  })
+
+  test(`T-2 ${name}: the archive without acceptance.md is not allowed clean, and names acceptance`, () => {
+    const d = judgeCall(accept(), ARCHIVE, { gates: { openspec: 'pass' }, files: [] })
+    assert.ok(warned(d))
+    assert.match(names(d), /epic-delivery\/acceptance: no non-empty file matches openspec\/changes\/\{change\}\/evidence\/acceptance\.md/)
+    assert.doesNotMatch(names(d), /epic-delivery\/openspec/)
+    assert.ok(warned(judge(accept(), 'openspec archive lean-delivery', { gates: { openspec: 'pass' }, files: [] })))
+  })
+
+  test(`T-2 ${name}: the archive with the acceptance.md of another change is not allowed clean; with the followed change's it is`, () => {
+    const other = 'openspec/changes/other-change/evidence/acceptance.md'
+    assert.ok(warned(judgeCall(accept(), ARCHIVE, { gates: { openspec: 'pass' }, files: [other] })))
+    assert.ok(clean(judgeCall(accept(), ARCHIVE, { gates: { openspec: 'pass' }, files: [other, ACCEPTANCE] })))
+  })
+
+  test(`T-2 ${name}: the archive names a failed strict validation (an inline check, run live and never stored)`, () => {
+    for (const result of ['fail', 'missing'] as const) {
+      const d = judgeCall(accept(), ARCHIVE, { gates: { openspec: result }, files: [ACCEPTANCE] })
+      assert.ok(warned(d), result)
+      assert.match(names(d), /epic-delivery\/openspec (failed|has no passing result)/)
+    }
+  })
+
+  test(`T-2 ${name}: a result of an earlier tree is no pass; the text names the runner to run`, () => {
+    const d = judge(apply(), 'gh pr ready 5', { gates: { 'full-gates': 'stale' } })
+    assert.ok(warned(d))
+    assert.match(names(d), /result is for another tree/)
+    assert.match(names(d), /Run `node \/p\/mods\/navigator\/gate\.mjs epic-delivery\/full-gates`/)
+  })
+}

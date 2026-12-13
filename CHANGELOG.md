@@ -41,18 +41,65 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   accepted. The refusal names the allowed number or model, so Claude retries on its own; you are
   asked nothing. A refused spawn does not count towards the review set. A model Navigator cannot
   rank (missing from `model_rank`, or no thresholds file) is refused too, and Claude retries
-  without one. Strict mode is the default and depends on the workflow's new `stage` field. In a
-  building workflow (EPIC delivery, and any workflow without the field), a commit, push or archive
-  that breaks the workflow goes through with a warning. The warning is written to the change's
-  `deviations.md` as `warned:<key>`, which accepts nothing, so a merge still refuses. Claude lists it in the PR body and the acceptance demo. In a shaping
-  workflow (EPIC shaping, architecting, modelling) or an operating one (DevOps), the same action is
-  refused, and so is a command that needs an unanswered consent card. The refusal does not tell
-  Claude the way out; you get the exact `navigator: accept …` or `navigator: loose` line. To go
-  loose, add `docs/navigator/epic-delivery.workflow.json` with
-  `{ "name": "epic-delivery", "extends": "epic-delivery", "mode": "loose" }`.
+  without one. Strict mode is the default in every repository and depends on the workflow's new
+  `stage` field. In a building workflow (EPIC delivery, and any workflow without the field), a
+  commit, a ship (a push to `main`, `master` or `develop`, a ready or non-draft pull request) or an
+  archive whose check has no result, or whose result failed, goes through with a warning. The
+  warning is written to the change's `deviations.md` as `warned:<key>`, which accepts nothing, so a
+  merge or a publish still refuses. Claude lists it in the PR body and the acceptance demo. In a
+  shaping workflow (EPIC shaping, architecting, modelling) or an operating one (DevOps), the same
+  action is refused, and so is a command that needs an unanswered consent card. The refusal does not
+  tell Claude the way out; you get the exact `navigator: accept …` or `navigator: loose` line.
+  Claude may not write `docs/navigator/`, `deviations.md` or the plugin's own files in strict mode.
+  **To opt out:**
+  - For one session, type `navigator: loose` (or `/navigator mode loose`).
+  - For a repository, add a workflow file that names `"mode": "loose"`, for example
+    `docs/navigator/epic-delivery.workflow.json` with
+    `{ "name": "epic-delivery", "extends": "epic-delivery", "mode": "loose" }`.
+  - To waive one failing check, type `navigator: accept <key> "<reason>"`. A check's key ends in
+    `@<tree>`, so the waiver covers that exact content only.
+  - To change what a check runs, override the gate's `run` in a `docs/navigator/` file that
+    extends the workflow. This repository's own files run `make validate` for `full-gates` and
+    `docs-gate`.
+  - If the navigator itself fails during a guarded action in a repository with `openspec/` or
+    `docs/navigator/`, the action is refused; start the session with `NAVIGATOR_DISABLE=1`, or set
+    the repository loose.
+- **Workflow gates are now checks the runner records (BREAKING for workflow files).** The gates that
+  guard shipping, merging, publishing and archiving were commands you typed; a typed command, even
+  `echo make validate`, no longer passes them. A gate now passes only on a result for the exact
+  content of the tree, recorded by `node <plugin>/mods/navigator/gate.mjs <workflow>/<gate>`; the
+  reminder names that command, and committing the same content keeps the result. This covers four
+  workflows:
+  - **Release:** `validated` runs `make validate` and guards ship, merge and publish; the new
+    `approved` gate reads the pull request's review decision live and guards the merge.
+  - **EPIC delivery:** `full-gates` runs `make check-all` and guards ship and merge; `acceptance`
+    (`evidence/acceptance.md`) and `openspec` (`openspec validate <change> --strict`) guard the
+    archive. A delivery still ships and merges one pull request per stage, before the demo.
+  - **Documentation:** `docs-gate` runs `make build-docs` and guards ship.
+  - **Modelling:** `generate` runs `make generate-models` and guards ship.
+  Other gates of these workflows (such as `cut`, `merged` and `published`) stay as triggers that
+  guard nothing. A project that wrote its own workflow file with a command gate keeps it as a
+  trigger; change it to a `check` gate for it to guard anything. A failed check also stops the
+  lead's turn from ending once.
+- **The navigator needs Node 23.6 or later.** Its hooks run with Node's built-in type stripping. On an
+  older Node the hook cannot load, so a guarded action in a repository with `openspec/` or
+  `docs/navigator/` is refused as an engine error; with no Node the hooks cannot run and guard
+  nothing.
 - **The merge policy is in the manual.** *Working with agents* now explains `merge-on` and
   `ci-lanes` with the one line to put in your `AGENTS.md`; the navigator page says that navigator
   does not read that line. The `merge-policy` spec is now part of the living specs.
+
+### Removed
+
+- **BREAKING: the navigator's display is gone.** The status line, the band and the buttons are
+  removed, with their settings and the `band` and `line` verbs. The navigator's `config.json` is
+  now `{}`, so you have no display settings left to set; delete any you kept. The navigator speaks
+  through hook messages instead: a refusal or warning reaches Claude as the tool's reply and you as
+  a message; the start of a session and each prompt carry a reminder of the phase and its checks;
+  and when the phase, a check or the stage changes, Claude gets one progress line (change, phase,
+  stage n of m, tasks, checks passed, failed and open, the next step), which it shows as a card in
+  Orca and as one line elsewhere. `/navigator` keeps `validate`, `check`, `accept` and `mode`, and
+  shows the last refusal when typed alone.
 
 ### Added
 

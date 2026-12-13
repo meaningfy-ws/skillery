@@ -169,14 +169,18 @@ test('the reminder is built from file data only', () => {
 
 test('D-14 the reminder names the runner command of each stored check gate of the phase, never an inline or a command gate', () => {
   const withChecks: Workflow[] = held.map(w => ({ ...w,
-    gates: { ...w.gates, stored: { kind: 'check', run: 'make a' }, live: { kind: 'check', run: 'make b', inline: true } },
-    phases: w.phases.map(p => (p.gates?.includes('full-gates') ? { ...p, gates: [...p.gates, 'stored', 'live'] } : p)) }))
+    gates: { ...w.gates, stored: { kind: 'check', run: 'make a' }, live: { kind: 'check', run: 'make b', inline: true },
+      typed: { kind: 'command', match: 'make c', run: 'make c' } },
+    phases: w.phases.map(p => (p.gates?.includes('full-gates') ? { ...p, gates: [...p.gates, 'stored', 'live', 'typed'] } : p)) }))
   const s = run(started(), ...read('strict', withChecks))
   const text = reminder(s, '/p/root')!
-  assert.match(text, / Run: node \/p\/root\/mods\/navigator\/gate\.mjs epic-delivery\/stored\.$/)
-  assert.doesNotMatch(text.split(' Run: ')[1]!, /\/live|full-gates/)
+  // full-gates is a stored check itself now, so it comes first, then the added one
+  assert.match(text, / Run: node \/p\/root\/mods\/navigator\/gate\.mjs epic-delivery\/full-gates; node \/p\/root\/mods\/navigator\/gate\.mjs epic-delivery\/stored\.$/)
+  assert.doesNotMatch(text.split(' Run: ')[1]!, /\/live|typed/)
   assert.doesNotMatch(reminder(s)!, /Run:/, 'no plugin root, no command')
-  assert.doesNotMatch(reminder(run(started(), ...read('strict')), '/p/root')!, /Run:/, 'no check gate, no command')
+  assert.match(reminder(run(started(), ...read('strict')), '/p/root')!, / Run: node \/p\/root\/mods\/navigator\/gate\.mjs epic-delivery\/full-gates\.$/, 'the real apply phase')
+  const none: Workflow[] = held.map(w => ({ ...w, phases: w.phases.map(p => ({ ...p, gates: (p.gates ?? []).filter(g => g !== 'full-gates') })) }))
+  assert.doesNotMatch(reminder(run(started(), ...read('strict', none)), '/p/root')!, /Run:/, 'no check gate, no command')
 })
 
 test('commands are matched where they start: quotes and greps are not commits; env prefixes are (DD-41)', async () => {

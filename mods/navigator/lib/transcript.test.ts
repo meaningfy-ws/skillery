@@ -237,7 +237,7 @@ test('a skill the lead loads is the lead\'s, not a pending spawn\'s nor a backgr
   assert.deepEqual(s.skillCalls, [])
 })
 
-test('ToolRan: a Bash result is ok only when the command finished and passed (DD-8); no result, no claim (DD-2)', () => {
+test('ToolRan: full-gates is a check gate, so a typed make check-all records nothing whatever its result (DEC-7); no result, no claim (DD-2)', () => {
   const run = (cmd: string, o: { error?: boolean; tur?: Block } | null) => {
     const t = transcript()
     t.use(1, 'b', 'Bash', { command: cmd })
@@ -245,12 +245,13 @@ test('ToolRan: a Bash result is ok only when the command finished and passed (DD
     return go(t).state
   }
   const cmd = 'make check-all'
-  assert.equal(gateOf(run(cmd, { tur: { interrupted: false } }), 'full-gates'), 'ok', 'is_error absent is success')
-  assert.equal(gateOf(run(cmd, { error: false, tur: { interrupted: false } }), 'full-gates'), 'ok')
-  assert.equal(gateOf(run(cmd, { error: true }), 'full-gates'), 'fail')
+  assert.equal(gateOf(run(cmd, { tur: { interrupted: false } }), 'full-gates'), undefined, 'success passes nothing')
+  assert.equal(gateOf(run(cmd, { error: false, tur: { interrupted: false } }), 'full-gates'), undefined)
+  assert.equal(gateOf(run(cmd, { error: true }), 'full-gates'), undefined, 'a failure records nothing either')
   assert.equal(gateOf(run(cmd, { error: false, tur: { interrupted: false, backgroundTaskId: 'bg1' } }), 'full-gates'), undefined, 'not finished')
-  assert.equal(gateOf(run(cmd, { error: false, tur: { interrupted: false, hiddenRunFailure: true } }), 'full-gates'), 'fail', 'a pipe hid the failure')
+  assert.equal(gateOf(run(cmd, { error: false, tur: { interrupted: false, hiddenRunFailure: true } }), 'full-gates'), undefined)
   assert.equal(gateOf(run(cmd, null), 'full-gates'), undefined, 'a call without a result claims nothing')
+  // the result-to-event rule (finished, passed, hidden failure) is still proved on a hygiene event
   const t = transcript()
   t.use(1, 'b', 'Bash', { command: 'git commit -m x' })
   t.result(2, 'b', {})

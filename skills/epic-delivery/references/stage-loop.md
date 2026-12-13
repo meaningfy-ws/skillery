@@ -193,9 +193,10 @@ In this order: accept, docs stage, archive.
 
 In `tasks.md` only the build stages carry checkboxes. The docs stage and the close are plain lines
 under their own headings, with no checkbox; the documentation workflow tracks the docs stage. The
-navigator band shows `accept` once every build box is ticked; while the lead has `technical-writing`
-loaded mid-build it shows *documentation*, and loading `epic-delivery` or `openspec-apply-change`
-switches back.
+navigator places the session in `accept` once every build box is ticked; while the lead has
+`technical-writing` loaded mid-build it places it in *documentation*, and loading `epic-delivery`
+or `openspec-apply-change` switches back. What it shows and refuses is in
+`docs/environment/navigator.md`.
 
 ## The check ledger
 
