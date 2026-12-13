@@ -61,7 +61,7 @@ const gone = async (pid: number) => {
   return false
 }
 const waitFor = async (file: string) => {
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < 600; i++) { // 30 s: a cold CI runner starts node, imports lib/ and reads git first
     const t = await readFile(file, 'utf8').catch(() => '')
     if (t.trim()) return t.trim()
     await new Promise(r => setTimeout(r, 50))
