@@ -242,6 +242,9 @@ where they differ; each names its undo.
   units and cost shared. Only this EPIC's own stage 1 rounds use old ids, so its record shows the
   stage 1 `L1+L2` counts under `security`. Undo: change `cost_rows` in `epic_report.py` to put
   them on another id.
+- **DD-3 One miss line per late round (stage 1, task 1.2).** A `role=late` line with `accepted=2`
+  prints one `RECALL MISS` or `SKIP MISS` line; recall still counts both Criticals. Undo: repeat the
+  line per Critical in `review_lines`.
 - **DD-4 Stage 1 findings under the floor (2026-12-14).** No Critical was raised; each is rejected:
   - L2 W1 `epic_report.py:149`: a `role=late` line repeated in a second session counts twice. The
     lead writes it in the one EPIC session (one session per EPIC), so the repeat does not arise.
@@ -260,6 +263,3 @@ where they differ; each names its undo.
   - L5 S: `agent_usage` recomputes the session cost and units; three tests repeat the digest steps;
     `epic-delivery`'s archive step does not point to *Review cost* (a pointer in stage 2, task 2.4).
   - L2 S8 is not a code finding: DD-2's wording is corrected above.
-- **DD-3 One miss line per late round (stage 1, task 1.2).** A `role=late` line with `accepted=2`
-  prints one `RECALL MISS` or `SKIP MISS` line; recall still counts both Criticals. Undo: repeat the
-  line per Critical in `review_lines`.
