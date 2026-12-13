@@ -1,2 +1,3 @@
 run 3, 2026-12-05, 7.9/10, fail
 run 4, 2026-12-05, 9.2/10, pass
+run 5, 2026-12-13, 8.7/10, fail, independent (cg-oes-r5): "registered" undefined for skills: lists without bundle (D-11, 2.1); 2a demo silent without skills/skill-orchestration; 2.2 needs per-skill row expansion in render_dependencies and a named error; Context, D-30, D-33, D-34 measured on 5d636db, re-measure on 73721353 (58 skills, setup-claude.md:81, cosmic-python 24,552 B, D stage 1 merged #439, stage 2 is PR #442); minor: 2.7 anchor, D-11 row base, D-30 I-2 lawyer.md, spec Vale clause, handover gate state, D dependency restated in tasks.md
