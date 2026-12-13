@@ -21,21 +21,30 @@ Feature: The lead delivers a gated PLAN with a team scaled to the appetite
 
     Examples:
       | appetite | screens         | risk     | challenge                                          | tester           | check                         |
-      | SMALL    | does not change | no risk  | one combined review pass (spec and structure)      | never            | the stage's full gates and CI |
-      | MEDIUM   | does not change | no risk  | two reviewers (L1 with L2; L3 with L4 and L5)      | on its condition | one fresh checker             |
-      | MEDIUM   | does not change | a risk   | the five review lenses in parallel                 | on its condition | one fresh checker             |
-      | LARGE    | changes         | no risk  | the five lenses and the UX lens in parallel        | on its condition | one fresh checker             |
+      | SMALL    | does not change | no risk  | one correctness+design run                         | never            | the stage's full gates and CI |
+      | MEDIUM   | does not change | no risk  | one correctness+design run                         | on its condition | one fresh checker             |
+      | MEDIUM   | does not change | a risk   | one correctness+design run, the risk named as a focus | on its condition | one fresh checker          |
+      | LARGE    | changes         | no risk  | one correctness+design run and the UX lens         | on its condition | one fresh checker             |
+      | LARGE    | does not change | a risk   | the deep review: correctness, design and security, three runs | on its condition | one fresh checker  |
 
-  # DEC-5; D-4. Spec: The loop scales with the appetite (no small-stage allowance below LARGE).
-  Scenario Outline: The small-stage allowance exists only from LARGE up
-    Given a <appetite> stage that adds 450 lines of low-risk change
+  # DEC-5; D-4. Spec: The loop scales with the appetite (a small stage skips the review from LARGE up).
+  Scenario Outline: A small stage skips the review only from LARGE up
+    Given a <appetite> stage that adds <added> lines outside the folders of `small_stage.exclude`, with no recorded risk
     When the lead chooses its review set
     Then <outcome>
 
     Examples:
-      | appetite   | outcome                                                                                              |
-      | MEDIUM     | the two-reviewer default applies and no allowance or decision is recorded                            |
-      | VERY LARGE | the lead may merge the lenses into two reviewers by a recorded decision; tester and checker stay separate |
+      | appetite   | added | outcome                                                                                                   |
+      | MEDIUM     | 100   | the correctness+design run applies; there is no small-stage skip                                          |
+      | VERY LARGE | 150   | no review run; the PR body gives the count, the command and `review: skipped (small stage)`; tester and checker stay |
+      | VERY LARGE | 151   | the correctness+design run applies                                                                        |
+
+  # DEC-6; D-3. Spec: The loop scales with the appetite (the tester on a security surface).
+  Scenario: The tester runs on a security surface even in a small stage
+    Given a LARGE stage that adds 90 lines and touches a security surface
+    When the lead runs the stage
+    Then the PR body says "security surface: yes" with the reason
+    And the adversarial tester runs, briefed with the security checklist
 
   # DEC-4; D-2. Spec: Findings pass a severity floor and a stage has one fix pass.
   Scenario Outline: Only a Critical finding becomes a fix

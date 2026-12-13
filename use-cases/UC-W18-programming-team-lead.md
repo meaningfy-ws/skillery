@@ -83,7 +83,7 @@ developer; an open decision is asked as a question, never assumed.
 5. `team-lead`, started as the developer's next session, delivers the PLAN stage by stage
    (`epic-delivery`): `implementer` implements one ready task test-first and reports the result and
    its impact.
-6. `code-reviewer` reviews the change, one dispatch per lens (L1 to L5), and reports by priority.
+6. `code-reviewer` reviews the change, one run per stage over the `correctness` and `design` lenses (`security` on a named surface or risk), and reports by priority.
 7. **[human]** The developer decides on the findings; `team-lead` commits under
    `meaningfy-git-workflow` with the developer's consent and opens the pull request.
 8. After the merge, `team-lead` archives the change and merges its spec deltas into the living
