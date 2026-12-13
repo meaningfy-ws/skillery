@@ -5,36 +5,82 @@ module that watches session events, runs commands a person could type, or denies
 phase list it uses is a data file in the skill that owns it, read at run time.
 
 A mod is a hooks module in one of two forms. An **engine `modules` mod** has a `hooks.json` that
-names `modules`, plus `config.json`, `types.d.ts` and `register.tsx`. A **plain command-hooks mod**
-has only a `hooks.json` with command hooks, and whatever scripts it runs.
+names `modules`, plus `config.json`, `types.d.ts` and `register.tsx`; it may carry command hooks as
+well. A **plain command-hooks mod** has only a `hooks.json` with command hooks, and whatever scripts
+it runs.
 
-skillery has two mods. `navigator` is the modules mod; people install it through the
-`meaningfy-navigator` bundle, and the user guide is
-[`docs/environment/navigator.md`](../environment/navigator.md). `no-poll-loops` is the plain one:
-a `PreToolUse` hook on `Bash` that runs `no-poll-loops.mjs` and denies a sleep loop (exit 2 with a
-message); `meaningfy-core` carries it. This page is for whoever changes them; the sections below describe the modules form, and
-[`no-poll-loops`](#no-poll-loops) has its own section. The design it follows is the PLAN of the `navigator` change
-(`openspec/changes/navigator/design.md`); this page points to it and does not restate it.
+skillery has six mods. `navigator` is the modules mod, and it also carries command hooks; people
+install it through the `meaningfy-navigator` bundle, and the user guide is
+[`docs/environment/navigator.md`](../environment/navigator.md). The other five are plain:
+[`no-poll-loops`](#no-poll-loops), [`no-shell-edits`](#no-shell-edits) and
+[`quiet-tools`](#quiet-tools) and `rules-first` (all in `meaningfy-core`; [`hooks.md`](hooks.md)
+describes `rules-first`), and [`lawyer-refusals`](#lawyer-refusals) (`meaningfy-legal`). This page is for whoever changes
+them; the sections up to *Events and signals* describe navigator. The design it follows is the PLAN
+of the `workflow-engine` change (`openspec/changes/workflow-engine/design.md`), which builds on the
+`navigator` change (`openspec/changes/navigator/design.md`); this page points to them and does not
+restate them.
+
+## Two runtimes
+
+Navigator runs in two places at once, from one `hooks.json`:
+
+| Runtime | Declared by | Does |
+|---|---|---|
+| **Command hooks** | the `hooks` entries of `hooks.json`: `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `UserPromptSubmit`, `SessionStart`, `Stop`, each running `node hook.mjs` (30 s) | decide: allow, warn or deny a call, remind the model, hold a turn, write the progress report |
+| **The in-app module** | `"modules": ["./register.tsx"]` | track the session (events become signals) and answer the `/navigator` commands; it decides nothing |
+
+The command hooks work in the terminal and in the desktop app alike. Only they refuse. The in-app
+module needs the engine's `claude-code` declaration to type-check (see *Checks*). Both read the same
+`lib/`, so a rule has one home. The command hooks do not keep the state in memory: each call replays
+the session's transcript into the same signals (design D-2), and a cache in the repository's git
+folder only saves time.
+
+Node 23.6 or later runs `hook.mjs` and `hook.ts`, because they are TypeScript that Node runs
+without a flag. The launcher is plain JavaScript so that a failed load can still deny a guarded
+action (design D-7).
 
 ## Structure
 
 ```
 mods/navigator/
   hooks.json      command hooks (hook.mjs, which decides) beside "modules": ["./register.tsx"]
+  hook.mjs        the launcher: plain JavaScript, one deadline, a built-in fallback when the rest fails to load
+  hook.ts         the hook adapter: `main(input)` turns one hook event into the JSON to print; asks lib/, decides nothing itself
+  hook-io.ts      the adapter's I/O: files, git, gh, processes; lib/ never imports it
+  gate.mjs        the gate runner, `node gate.mjs <workflow>/<gate>` (design D-3)
   config.json     the settings, rendered into the bundle's plugin.json as userConfig ({} for none)
   types.d.ts      the $.state contract (interface PluginState); self-contained, no imports
   register.tsx    tracking: events → signals → reduce → state; the /navigator commands; decides nothing
   io.ts           register.tsx's I/O half (files, git, the engine); may import hook-io.ts
-  tsconfig.json   strict type check of lib/
-  lib/*.ts        pure functions, no I/O, tested by the *.test.ts beside them (process-drift.ts
-                  through phase.test.ts, as it runs)
+  tsconfig.json   strict type check of lib/ and the files above
+  tsconfig.no-engine.json  the same without register.tsx and io.ts, for a machine with no engine declaration
+  lib/*.ts        the pure core: no I/O, tested by the *.test.ts beside them
 ```
 
-The split is the whole testing strategy. `register.tsx` and `io.ts` pass `$` only to functions
-declared at the top of a file (an engine rule). It reads files, runs git and hooks events; it
-turns what it sees into *signals* and hands them to `reduce` in `lib/state.ts`, the only writer of
-the state. Everything in `lib/` is plain TypeScript that runs under Node, so `make mods` tests it
-without Claude Code.
+The split is the whole testing strategy. **`lib/` is the pure core**: plain TypeScript that runs
+under Node, so `make mods` tests it without Claude Code. The two adapters sit on it and share it.
+`hook.mjs` loads `hook.ts`, which reads through `hook-io.ts` and asks `lib/` for every decision
+(`guard.ts`, `strict.ts`, `protect.ts`, `gate-check.ts`, `progress.ts`, `transcript.ts`). A file in
+`lib/` imports no I/O module and no skillery-specific path (design D-1); `hook.ts` and `register.tsx`
+both import from it. `register.tsx` and `io.ts` pass `$` only to functions declared at the top of a
+file (an engine rule). It reads files, runs git and hooks events; it turns what it sees into
+*signals* and hands them to `reduce` in `lib/state.ts`, the only writer of the state.
+
+### Working on the engine
+
+- A rule or a decision goes into `lib/` as a pure function with its test beside it; the adapters
+  only gather the facts it asks for and print what it returns. If a change makes `hook.ts` decide,
+  move the decision to `lib/`.
+- `hook.mjs` must stay loadable when `hook.ts` is not: it imports nothing from `lib/`, and its list
+  of guarded actions is a deliberately coarse copy (design D-7). Change the list and the real
+  recogniser together.
+- Run `make mods` after any change here. It runs the `lib/` and top-level `*.test.ts` files under
+  Node (`--experimental-strip-types`), the `*.test.mjs` files, and the type check (see *Checks*).
+  `hook-spawns.test.ts`, `hook-stop.test.ts`, `hook-reminder.test.ts`, `hook-adapter.test.ts` and
+  `hook-perf.test.ts` run the adapter end to end; `gate.test.ts` runs the runner.
+- A workflow file's gates have a test per default file (`lib/*-workflow.test.ts`) that pins what is
+  refused and what is allowed.
+- Edit `mods/`, never the copy under `bundles/`; run `make bundles` after.
 
 ## State contract
 

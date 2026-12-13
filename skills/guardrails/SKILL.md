@@ -117,7 +117,7 @@ already exists; this skill is the map.
   section (checked by the catalogue's own lint), and the coordinator's own judgement. The
   `no-poll-loops` intent (`hooks.yaml`) denies a sleep loop, and `no-shell-edits` a file written or
   reverted through Bash. No hook blocks a spawn,
-  except navigator's strict mode (`hooks.yaml` `navigator-strict-spawn`). The keys named here live
+  except navigator's spawn rule (`hooks.yaml` `navigator-strict-spawn`). The keys named here live
   in `assets/session-thresholds.json`, the one home of the numbers.
 
 ### 6. Session hygiene — keeping the context small and the cache warm
@@ -159,7 +159,7 @@ already exists; this skill is the map.
     asked for them.
   - **Never print a file to read it;** use Read.
 - **Enforced by:** the lead's own judgement, with navigator as a signal beside it: it reads the keys
-  above from `assets/session-thresholds.json` and offers or warns, never decides. The `quiet-tools`
+  above from `assets/session-thresholds.json` and advises; it never decides. The `quiet-tools`
   mod of `meaningfy-core` is the signal for the tool-output bullet: it warns, never denies. The
   per-CLI commands (fresh session, compact, context size, rewind) are in
   `docs/environment/context-commands.md`.
