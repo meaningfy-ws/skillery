@@ -295,3 +295,9 @@ where they differ; each names its undo.
   Critical, fixed in `46f3b94c`. Under the floor, their tests `todo`: F1 merge-base output not
   checked as a sha; F3 dot segments; F4 quoted paths; F5 an empty `exclude` entry; F6, F7
   `TOP_FOLDER` accepts leading dashes, dot folders and control characters. Undo: revert `46f3b94c`.
+- **DD-13 The recall miss of stage 2 changes no stage (D-6).** The report flags
+  `RECALL MISS stage=2 lens=correctness source=tester`: F2 came late. The correctness run did name
+  it, as L2 W1, but below Critical. D-6 would give the remaining stages two runs, and none remain;
+  the record is `evidence/review-cost.md`, for the next EPIC to read. The report also drops the
+  lead's stage 2 counts for L1 to L4 when they reach only the PR body; the file corrects them by hand.
+  This goes into the 3.3 follow-up. Undo: delete this line.
