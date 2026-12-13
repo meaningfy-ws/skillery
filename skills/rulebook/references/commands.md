@@ -78,6 +78,16 @@ response of the observations API instead; an unreadable file exits 3. With no `r
 the window it warns and raises no usage flag; the stale flag still applies. A missing setting or an unreachable server exits 3 and
 names the problem. The Langfuse settings and how the counts are derived are `rule-steward`'s.
 
+`reported` writes today's date to `.steward-last` in the vault's `08 How to/Rules/` (temporary file,
+then rename); the steward runs it once its report is complete. An unwritable folder prints one
+warning and exits 0.
+
+`load` without `--brief` prints one line before `-- end --` when a vault is found, the three
+`LANGFUSE_*` settings are set, and the stamp is missing, unreadable, in the future or over 7 days
+old (7 days: none, 8: nudge): `NUDGE rule-steward: last report <n> days ago; ask the owner to type
+/meaningfy-core:rule-steward`, with `no report yet` for an unusable stamp. No nudge with `--brief`,
+a missing setting or no vault; the exit code never changes.
+
 ## Permissions (per machine)
 
 The script's path holds the owner's home folder, so its allow rule never goes into the vault, which

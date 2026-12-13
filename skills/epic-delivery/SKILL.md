@@ -1,6 +1,6 @@
 ---
 name: epic-delivery
-description: Use this skill when a gated PLAN is ready and the work must be delivered by a lean agent team, or when a question comes up about how that delivery runs — "run this epic", "deliver the PLAN with agents", "who does what in the stage loop", "how many reviewers for a SMALL EPIC", "can I work around this library", "acceptance demo", "validation review", "can the agent commit and merge". It owns the epic session, the team and its briefs, the six-step stage loop scaled by appetite, the lead's authority, the question format, the acceptance demo and the validation review, and the rule for our own and external libraries. Not for shaping the EPIC or deriving the PLAN (epic-planning).
+description: "Use when a gated PLAN is ready to be delivered by a lean agent team, or when asked how that delivery runs: 'run this epic', 'who does what in the stage loop', 'how many reviewers', 'can I work around this library', 'acceptance demo'. Not for shaping the EPIC (epic-planning)."
 license: Apache 2.0
 metadata:
   purpose: software-development
@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: build
   maturity: experimental
+  invocation: entry
 ---
 
 # EPIC Delivery

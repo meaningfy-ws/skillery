@@ -3,7 +3,7 @@
 The full statement of Meaningfy's engineering culture, written for people to read. Agents follow
 the same rules through the installed skills: `cosmic-python` for code structure and the code
 principles, `architecture` for design, `meaningfy-git-workflow` for commits and PRs, and the
-`superpowers` skills for TDD and debugging. To change how agents behave, change the skill; keep this
+`test-driven-development` and `systematic-debugging` skills for TDD and debugging. To change how agents behave, change the skill; keep this
 document in step with it.
 
 ## Where this standard lives

@@ -1,6 +1,6 @@
 ---
 name: stage-check
-description: Use this skill when you are the checker of a finished delivery stage, or when a lead must brief one, on "check this stage against its briefs", "is every brief item and accepted finding met", "four-eyes pass on the stage", "stage verdict". It owns how a stage is checked, what the checker reads, the item-by-item verdict and the result line. Not for reviewing code through lenses (meaningfy-code-review), choosing which checks a stage needs (epic-delivery), or scoring a spec (clarity-gate).
+description: "Use when checking a finished delivery stage or briefing its checker: 'check this stage against its briefs', 'four-eyes pass', 'stage verdict'. Not for code review lenses (meaningfy-code-review)."
 license: Apache 2.0
 metadata:
   purpose: quality
@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: verify
   maturity: experimental
+  invocation: reference
 ---
 
 # Stage Check

@@ -12,6 +12,12 @@
 > [`inputs/2026-12-05-readiness-qa.md`](inputs/2026-12-05-readiness-qa.md). PLAN derived
 > ([`design.md`](design.md), [`tasks.md`](tasks.md)), not yet gated.
 
+> **Logged note, 2026-12-11 (owner decision).** Issue #445 (descriptions overflow the skill-listing
+> budget) moved to the change `agent-runtime` (its DEC-6): that change measures the budget, types the
+> skills and sizes the descriptions. Batch A here therefore starts from what `make lint` still lists
+> as over its cap after `agent-runtime` stage 2, and measures the result. The scope above is
+> otherwise unchanged; the batch A sub-batches are re-cut when this change's PLAN is re-derived.
+
 ## Appetite
 
 **MEDIUM, in gated batches.** Each batch is one PR with its evidence file and its own spend

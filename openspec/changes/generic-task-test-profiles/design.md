@@ -576,6 +576,11 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   also corrected its own evidence where the review showed it overstated (the scheduled sales
   scenario, the near-miss of D-59) and one doc made false by the lawyer's scope
   (`docs/development/mods.md`). Every other finding is listed under the floor in the PR.
+- <a id="d-64"></a>**D-64 `meaningfy-voice`'s description cut to the reference cap** (lead,
+  2026-12-13). Bringing `develop` in brought agent-runtime's D-1: a skill marked
+  `invocation: reference` lists at most 200 characters. D-59's candidate (about 560) is cut to
+  what the spec still requires, posts and articles named, and one trigger each for a post and a
+  voice check. The trigger rates D-59 measured were on the longer text and are not re-measured.
 
 ### Revision log
 

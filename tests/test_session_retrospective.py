@@ -6,6 +6,7 @@ The scripts are loaded by path, as tests/test_rulebook.py loads its script.
 """
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import time
@@ -27,6 +28,7 @@ def _load(name):
 
 digest_mod = _load("session_digest")
 report_mod = _load("epic_report")
+audit_mod = _load("agent_audit")
 
 
 @pytest.fixture
@@ -444,3 +446,56 @@ def test_report_exits_2_naming_the_missing_file(digest_dir, tmp_path, capsys, mi
         report_mod.main(digest_dir)
     assert exc.value.code == 2
     assert missing in capsys.readouterr().err
+
+
+# agent_audit listing (agent-runtime task 2.2): synthetic listing records, built in tmp_path (DEC-7).
+LISTING = "\n".join(["TRIGGER: header line, not a skill", "- plain-one", "- ns:plain-two",
+                     "- mine:with-desc: Does a thing: with a colon", "- other:also-desc: Another", "- bare"])
+
+
+def _listing_rec(content, ts="2026-12-01T10:00:00Z", initial=True):
+    return {"type": "attachment", "timestamp": ts,
+            "attachment": {"type": "skill_listing", "content": content, "isInitial": initial}}
+
+
+def _session(root, sid, records, mtime, sub=False, project="-p"):
+    path = root / project / (f"{sid}/subagents/agent-x.jsonl" if sub else f"{sid}.jsonl")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(r) + "\n" for r in records) + "not json\n")
+    os.utime(path, (mtime, mtime))
+    return path
+
+
+ASSISTANT_REC = {"type": "assistant", "timestamp": "2026-12-01T10:00:01Z", "message": {"model": "m-1", "content": []}}
+
+
+def test_parse_listing_splits_described_and_name_only():
+    described, name_only = audit_mod.parse_listing(LISTING)
+    assert described == ["mine:with-desc", "other:also-desc"]
+    assert name_only == ["plain-one", "ns:plain-two", "bare"]
+
+
+def test_newest_main_session_ignores_subagent_transcripts(tmp_path):
+    _session(tmp_path, "old", [_listing_rec("- a: x")], 1000)
+    _session(tmp_path, "new", [_listing_rec(LISTING), ASSISTANT_REC], 2000)
+    _session(tmp_path, "new", [_listing_rec("- z: z")], 3000, sub=True)
+    assert audit_mod.newest_main_session(tmp_path).name == "new.jsonl"
+
+
+def test_listing_reports_the_counts_and_marks_our_skills(tmp_path, capsys):
+    _session(tmp_path, "s1", [_listing_rec(LISTING), ASSISTANT_REC], 2000)
+    bundles = tmp_path / "bundles.yaml"
+    bundles.write_text("bundles:\n  - name: ns\n    skills: []\n  - name: mine\n")
+    assert audit_mod.main(["listing", "--root", str(tmp_path), "--bundles", str(bundles)]) == 0
+    out = capsys.readouterr().out
+    assert "session: s1" in out and "model: m-1" in out and "date: 2026-12-01" in out
+    assert "with description: 2" in out and "name only: 3" in out and "total: 5" in out
+    assert f"characters: {len(LISTING)}" in out
+    assert "  ns:plain-two (ours)" in out and "  plain-one\n" in out and "Does a thing" not in out
+
+
+def test_listing_exits_1_without_a_transcript_or_a_listing(tmp_path, capsys):
+    assert audit_mod.main(["listing", "--root", str(tmp_path)]) == 1
+    _session(tmp_path, "s1", [ASSISTANT_REC], 2000)
+    assert audit_mod.main(["listing", "--root", str(tmp_path)]) == 1
+    assert "no skill listing" in capsys.readouterr().err

@@ -1,6 +1,6 @@
 ---
 name: test-strategy
-description: Use this skill to decide which check answers which question, and how work in any activity (code, docs, a post, an offer, a contract, a model) succeeds or fails — "how do we know this succeeded or failed", "which checks does this need before I publish it", "difference between verification and validation". Owns the loop, the definition of a test, the six questions, the five stances and the matrix. Not for how to write the test - a unit test first (superpowers test-driven-development), evidence before claiming done (verification-before-completion), Gherkin (bdd-gherkin), scoring a spec (clarity-gate), a cold reader (technical-writing), reviewing a change (meaningfy-code-review).
+description: "Use to decide which check answers which question, and how any work (code, docs, an offer, a contract) succeeds or fails: \"how do we know this succeeded or failed\", \"which checks does this need before I publish it\", \"verification versus validation\". Not how to write a test (test-driven-development)."
 license: Apache 2.0
 metadata:
   purpose: quality
@@ -9,6 +9,7 @@ metadata:
   posture: profiled
   stage: any
   maturity: experimental
+  invocation: entry
 ---
 
 # Test Strategy
@@ -158,8 +159,8 @@ which activity).
 
 **Does NOT own / Delegates:** each technique stays with the skill the matrix names (the cold reader
 and `technical-writing`, the clarity gate and `clarity-gate`, Gherkin and `bdd-gherkin`, the Python
-testing checklist and `cosmic-python`, the test-first loop and `superpowers:test-driven-development`,
-evidence before a claim and `superpowers:verification-before-completion`). When and who run a check
+testing checklist and `cosmic-python`, the test-first loop and `test-driven-development`,
+evidence before a claim and `verification-before-completion`). When and who run a check
 stay with the workflow files and `epic-delivery`; the four-eyes rule and subagent dispatch stay with
 `guardrails`.
 

@@ -1,6 +1,6 @@
 ---
 name: project-setup
-description: Scaffold or modernise a Meaningfy-standard repo and PROJECT the Meaningfy spine into it — a top-level package (no src/), uv + dedicated root tool configs, cosmic-python layering with import-linter guardrails, TDD+BDD tests, an AGENTS.md-canonical agentic setup (AGENTS.md is canonical; CLAUDE.md is a thin pointer that imports it, never a symlink), the openspec/ spine (config + pinned meaningfy schema + /opsx:* commands + golden thread), three archetypes (product/library/doc-only) with fixed gate profiles, conditional model/ and CD seam, Antora docs, infra, and CI. Use when starting a new repo or bringing an existing one up to standard. Trigger on "set up a new project", "scaffold a repo", "bootstrap a Python project", "new Meaningfy project", "initialise project structure", "add the standard tooling/docs/CI", "project the spine / set up openspec", "modernise/revamp an existing repo", "bring this project up to standard", "gap analysis against Meaningfy standards".
+description: "Scaffold or modernise a Meaningfy-standard repo and project the spine into it: uv, cosmic-python layers with import-linter, TDD and BDD tests, AGENTS.md, openspec, CI and docs. Trigger on 'scaffold a repo', 'set up a new project', 'bootstrap a Python project', 'bring this project up to standard'."
 license: Apache 2.0
 metadata:
   purpose: software-development
@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: build
   maturity: stable
+  invocation: entry
 ---
 
 # Project Setup
@@ -55,7 +56,7 @@ it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared check
 5. **Verify** with *Before you hand over*.
 6. **Hand off.** Install what `AGENTS.md` routes to (OpenSpec 1.4.1 with `--profile core`, the
    skillery bundles `meaningfy-core` and `meaningfy-building` from `meaningfy-ws/skillery#releases`,
-   `superpowers`, `ponytail`) with the running CLI's commands (`dependencies.yaml`, skillery's
+   `ponytail`) with the running CLI's commands (`dependencies.yaml`, skillery's
    `docs/environment/setup-claude.md`); summarise what is made, stubbed and next. If the person declines
    one, its routes will not resolve: say so. The first EPIC is `/opsx:propose`.
 
@@ -86,7 +87,7 @@ with `make check-all`:
 | D3 | uv, PEP 735 groups, `uv.lock`, `uv_build`; not Poetry or `requirements.txt` |
 | D4 | Ruff replaces black, isort, flake8, pylint; mypy; radon and xenon for trends |
 | D5 | pytest + pytest-bdd, tests split by folder |
-| D6 | TDD (`superpowers:test-driven-development`), BDD (`bdd-gherkin`) features before code |
+| D6 | TDD (`test-driven-development`), BDD (`bdd-gherkin`) features before code |
 | D7 | `cosmic-python` layers enforced by import-linter |
 | D8 ✱ | canonical `AGENTS.md`, thin `CLAUDE.md` pointer, both regular files, never a symlink |
 | D9 | `.claude/` a regenerable index; the spine holds work memory |
@@ -129,7 +130,7 @@ containers; other skills fill them.
 → `meaningfy-release`; EPIC and PLAN → `epic-planning`; the spine lifecycle → `spec-stewardship`;
 delivery → `epic-delivery`; prose → `technical-writing`; git → `meaningfy-git-workflow`; test
 policy → `test-strategy`.
-**Related:** `ci-cd-delivery`, `meaningfy-release`, `linkml-engineering`; external `superpowers`,
-`ponytail`, `stream-coding`.
+**Related:** `ci-cd-delivery`, `meaningfy-release`, `linkml-engineering`; external `ponytail`,
+`stream-coding`.
 
 Answers `VER, ADQ` in `test-strategy`'s matrix (`references/software.md`).

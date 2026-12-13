@@ -195,7 +195,7 @@ def test_green_then_red_is_not_the_loop():
 
 def test_tdd_line_naming_the_owner_is_allowed_even_when_it_restates():
     # D-7: "allowed only on a line naming test-driven-development"
-    assert one_home_errors("a.md", ["red, green, refactor per superpowers:test-driven-development"]) == []
+    assert one_home_errors("a.md", ["red, green, refactor per test-driven-development"]) == []
 
 
 def test_tdd_owner_name_is_matched_case_insensitively():

@@ -40,7 +40,7 @@ skill-against-rules comparison, a later EPIC (DEC-6).
 Carried by citation: parent D-1 (evidence file), D-2 (trigger set, pass rule), D-3 (suites, agent
 cases), D-4 (Haiku, no cross-model comparison), D-6 (a batch is one PR), D-7 (revision by posture),
 D-11 (one README), D-12 (cap by run count and ceiling), D-13 (trigger sets through
-`claude plugin eval`). Done or out: D-9, D-10, D-14 to D-20. Replaced: D-5, D-8.
+`claude plugin eval`). Done or out: parent D-9, D-10, D-14 to D-20. Replaced: parent D-5, D-8.
 
 - <a id="d-1"></a>**D-1. Paths.** Parent `evals/` reads `tests/evals/`; the spec is updated.
 - <a id="d-2"></a>**D-2. The run command.** `<plugin>` is the temporary plugin assembled as
@@ -83,6 +83,15 @@ D-11 (one README), D-12 (cap by run count and ceiling), D-13 (trigger sets throu
   `project-setup`; vault `vault-conventions`, `vault-project`, `vault-resume`, `vault-capture`.
   Agent cases: `epic-planner`, `implementer`, `code-reviewer` in building; the `Agent` grader
   matches `meaningfy-building:<agent>`.
+- <a id="d-9"></a>**D-9. Half of each trigger set is held out.** A description revised and scored on
+  the same 20 queries can fit the queries instead of the need. In file order, every second query of
+  each kind is held out (5 should-trigger, 5 near-misses); no schema or converter change, no extra
+  run. The drafter gets the other ten and their results, and of the held-out ten only the count of
+  misses. "After" still runs all 20. A change ships when the whole-set rule of parent D-2 holds and
+  the held-out half is not worse than before; the evidence row's *before* and *after* give both
+  halves. A held-out query shown to the drafter is replaced, and "before" is rerun for it, before
+  the next score. Source: <https://arxiv.org/html/2612.07506v1> (591 of 592 inputs classified on
+  the tuned sample, 97 of 189 on the first unseen set).
 
 ## Algorithm / approach
 
@@ -109,6 +118,7 @@ so it counts against the approval.
 | Use the alias `haiku` | Pin `claude-haiku-5-5` | The alias can move |
 | Omit `--no-publish` | Always pass it | Leaving the machine needs the owner's yes |
 | Hand-run "without skill" sessions | `--ablation with-without` | Safeguards stopped hand runs ([test-strategy record](../archive/2026-11-14-test-strategy/design.md#delivery-decisions)) |
+| Show the drafter a held-out query | Give the count of misses only ([D-9](#d-9)) | The score then measures the fit, not the description |
 | Edit a description another change is rewriting | Wait until that change merges | Two before-values for one skill |
 
 ## Invariants
@@ -119,6 +129,7 @@ so it counts against the approval.
 | INV-2 | Spend per stage ≤ its approval | $0.9 of $1; $1.2 of $1 | evidence rows; `--max-cost-usd` | task 4.3 sums the rows |
 | INV-3 | Every model run follows a dated approval | approval 12-08, run 12-09; no row | approvals file (create) | stage check compares dates |
 | INV-4 | The converter's plugin holds only the skill under test | one skill; two | `tools/trigger_cases.py` | `tests/test_trigger_cases.py` |
+| INV-5 | No description is revised on its held-out queries | the brief lists ten queries; the brief lists twenty | the drafter's brief (create) | stage check reads the brief |
 
 ## Error matrix
 

@@ -24,6 +24,9 @@ served_by:
   - meaningfy-code-review
   - stage-check
   - cosmic-python
+  - test-driven-development
+  - systematic-debugging
+  - verification-before-completion
   - test-suite-care
   - ui-testing
   - project-setup

@@ -44,7 +44,7 @@ All patterns use the verbs above verbatim.
 propose            → author the EPIC (proposal.md, Shape-Up shape)
   → derive PLAN    → design.md + tasks.md (the clarity-gate target)
   → clarity-gate   → score the PLAN pair ≥9/10 (semantic; not CI)
-  → apply          → TDD implementation (superpowers + cosmic-python)
+  → apply          → TDD implementation (test-driven-development + cosmic-python)
   → verify         → change satisfies its specs
   → sync / archive → merge deltas into openspec/specs/ (the durable truth)
 ```
@@ -177,18 +177,18 @@ recorded there, and when, is owned by [`epic-delivery`](../../skills/epic-delive
 
 ## Command → driving Meaningfy discipline
 
-Which skill / superpowers discipline owns each verb. This is the concrete
+Which skill owns each verb. This is the concrete
 "how is it used", and the single-owner map EPIC-05 builds the methodology on
 (so no behaviour is owned twice — RISK-4).
 
 | `/opsx` verb | Driven by |
 |---|---|
-| `explore` | `superpowers:brainstorming` + [`epic-planning`](../../skills/epic-planning) elicitation |
+| `explore` | [`epic-planning`](../../skills/epic-planning) elicitation |
 | `propose` | [`epic-planning`](../../skills/epic-planning) (shapes the EPIC = proposal.md) |
 | derive PLAN | [`epic-planning`](../../skills/epic-planning) (design.md + tasks.md) + [`bdd-gherkin`](../../skills/bdd-gherkin) authors `.feature` coverage as a **design-phase** PLAN artifact off the SHALL+GWT |
 | clarity gate | [`clarity-gate`](../../skills/clarity-gate) (semantic ≥9/10 on the PLAN **incl. scenario coverage**) |
-| `apply` | `superpowers:test-driven-development` (step definitions + code) + [`cosmic-python`](../../skills/cosmic-python) (incl. `PR-SURVEY-FIRST`) |
-| `verify` | [`meaningfy-code-review`](../../skills/meaningfy-code-review) + `superpowers:verification-before-completion` |
+| `apply` | `test-driven-development` (step definitions + code) + [`cosmic-python`](../../skills/cosmic-python) (incl. `PR-SURVEY-FIRST`) |
+| `verify` | [`meaningfy-code-review`](../../skills/meaningfy-code-review) + `verification-before-completion` |
 | `sync` / `archive` | spine convention (deterministic; kept out of the LLM path) |
 
 > The clarity gate (PLAN, semantic) and `openspec validate --strict` (structure,
@@ -196,18 +196,26 @@ Which skill / superpowers discipline owns each verb. This is the concrete
 
 ## superpowers ↔ spine
 
-`superpowers` provides **disciplines** (thinking, testing, execution), **not** a parallel spec
-system. In a spine repo its artifacts land in `openspec/changes/<id>/`, never a `docs/superpowers/`
-tree (a Binding in the repo `CLAUDE.md` enforces this). Map:
+`superpowers` is optional, for contributors (`writing-skills`). It provides **disciplines**, **not** a
+parallel spec system. In a spine repo the artefacts of outside method skills land in
+`openspec/changes/<id>/`, never a `docs/superpowers/` tree (a Binding in the repo `CLAUDE.md`
+enforces this). Three of its skills ship here as wrappers in `meaningfy-core`
+(`test-driven-development`, `systematic-debugging`, `verification-before-completion`); both ship the
+same names, so switch the `superpowers` plugin off unless you need `writing-skills`. Map:
 
 | superpowers | role here | lands as |
 |---|---|---|
 | `brainstorming` | thinking method during `explore` / shaping | feeds the **EPIC** (`proposal.md`) — not a separate `docs/superpowers/specs/` design |
 | `writing-plans` | **superseded** inside a spine repo | the **PLAN** (`design.md` + `tasks.md`), derived by [`epic-planning`](../../skills/epic-planning/SKILL.md) and gated by [`clarity-gate`](../../skills/clarity-gate/SKILL.md) |
-| `test-driven-development` | the build discipline | `apply` — TDD inside [`cosmic-python`](../../skills/cosmic-python/SKILL.md) layers |
 | `subagent-driven-development` / `executing-plans` | execution harness | runs `tasks.md`, tracked via `/opsx:apply` |
-| `systematic-debugging`, `verification-before-completion` | quality disciplines | used during `apply` / `verify` |
+
+The three skills that ship here as `meaningfy-core` wrappers keep their names and roles:
+
+| `meaningfy-core` skill | role here | lands as |
+|---|---|---|
+| [`test-driven-development`](../../skills/test-driven-development/SKILL.md) | the build discipline | `apply`: TDD inside [`cosmic-python`](../../skills/cosmic-python/SKILL.md) layers |
+| [`systematic-debugging`](../../skills/systematic-debugging/SKILL.md), [`verification-before-completion`](../../skills/verification-before-completion/SKILL.md) | quality disciplines | used during `apply` / `verify` |
 
 **Why:** one durable, traceable spec system (the spine), not two. The lifecycle (archive, grooming,
-the orientation index) is owned by [`spec-stewardship`](../../skills/spec-stewardship/SKILL.md). Forking
-superpowers into Meaningfy skills is the documented fallback **only if** this Binding proves leaky.
+the orientation index) is owned by [`spec-stewardship`](../../skills/spec-stewardship/SKILL.md). Why the
+three are owned here, and not forked as a fallback, is decision D-5 of the `agent-runtime` change.

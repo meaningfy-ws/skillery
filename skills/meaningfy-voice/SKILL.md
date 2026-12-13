@@ -1,6 +1,6 @@
 ---
 name: meaningfy-voice
-description: The Meaningfy company voice profile — British English, no em dash, plain current vocabulary, honest and direct, the SMILE values, the register rule (teach, decide, bind) — and its channel profiles, LinkedIn posts and blog articles under Meaningfy's name included. Use when a skill names `meaningfy-voice`, when prose must sound like Meaningfy, or for a LinkedIn post or blog article for Meaningfy. Trigger on "write a LinkedIn post announcing our new service", "is this on-voice", "which register applies". Holds the profile only; for message structure use executive-communication, for explanatory craft (how something works) explanatory-writing.
+description: The Meaningfy voice profile, British English and no em dash, with its profiles for LinkedIn posts and blog articles. Trigger on "write a LinkedIn post for Meaningfy", "is this on-voice".
 license: Apache 2.0
 metadata:
   purpose: content
@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: any
   maturity: stable
+  invocation: reference
 ---
 
 # Meaningfy Voice
