@@ -350,3 +350,14 @@ Taken by the lead in stage 2, 2026-12-13.
   request for certain, so a non-inline `run` that holds `{change}` or `{pr}` is refused (exit 2). T-2
   has such a placeholder only in inline gates, which the hook runs. Until stage 3 raises
   `GatePassed`, a passed runner records its result and the phase does not move.
+- **DD-24 What the guard cannot know, it refuses (INV-1).** In an active strict workflow:
+  - A ship, merge, publish or archive after a command in the same call that moves what it acts on
+    (`git commit && git push origin develop`) is denied: its tree is not known yet. Run it alone.
+  - A push whose destination is built at run time (`$BRANCH`, `$(…)`) counts as a ship. The denial
+    asks for the branch by name.
+  - A heredoc's body is text, not commands, unless a shell reads it (`bash <<EOF`). `$( )` and
+    backticks run inside double quotes, not inside single quotes.
+- **DD-25 The normaliser is its own file, `lib/shell.ts`**, read by `matchesCommand`, the guard and
+  the role rules, so one reading of a command serves all three. It imports nothing of the engine.
+- **DD-26 New rule ids land when they hold.** `hooks.yaml` and `STRICT_RULES` get the ids of the
+  guarded transitions and of consent in stage 3, with the hook that enforces them.
