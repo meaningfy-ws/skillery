@@ -140,6 +140,7 @@ CASES = [
     ("lg code moved, from a subfolder", "local-gates", dict(head="moved", cwd="sub"), False),
     ("lg billing failure, job never started", "local-gates", dict(roll=[JOB], steps=0), True),
     ("lg real red job", "local-gates", dict(roll=[JOB], steps=9), False),
+    ("lg cancelled job with steps", "local-gates", dict(roll=[{**JOB, "conclusion": "CANCELLED"}], steps=9), False),
     ("lg red status without url", "local-gates", dict(roll=[{"state": "FAILURE", "targetUrl": ""}]), False),
     ("lg review required", "local-gates", dict(review="REVIEW_REQUIRED"), False),
     ("lg gh fails", "local-gates", dict(gh_fails=True), False),

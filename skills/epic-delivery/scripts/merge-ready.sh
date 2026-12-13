@@ -28,7 +28,7 @@ git diff --quiet "$gate" "$sha" -- ':(top)' ":(top,exclude)openspec/changes/$id/
 review=$(gh pr view "$pr" --json reviewDecision -q .reviewDecision)
 case "$review" in "" | APPROVED) ;; *) refuse "a required review is missing ($review)" ;; esac
 red=$(gh pr view "$pr" --json statusCheckRollup -q '.statusCheckRollup[]
-  | select((.conclusion // .state) | IN("FAILURE", "ERROR", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE"))
+  | select((.conclusion // .state) | IN("FAILURE", "ERROR", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE", "CANCELLED"))
   | [.detailsUrl, .targetUrl, "unknown"] | map(select(. != null and . != "")) | first')
 for url in $red; do
   [[ $url =~ /actions/runs/[0-9]+/job/([0-9]+) ]] || refuse "red check: $url"
