@@ -3,10 +3,11 @@
      History (attacks, gate runs, the check against A, the timeline): evidence/delivery-log.md.
      Which entry was corrected when: § Revision log. -->
 
-> Derives from: EPIC `generic-task-test-profiles` ([`proposal.md`](proposal.md)), DEC-1 to DEC-17.
+> Derives from: EPIC `generic-task-test-profiles` ([`proposal.md`](proposal.md)), DEC-1 to DEC-18.
 > Depends on: EPIC A `test-strategy`, delivered and archived 2026-11-14
 > ([`design.md`](../archive/2026-11-14-test-strategy/design.md), D-1, D-2, D-3, D-8).
-> Checked against `develop` at 2da2929 (2026-12-05).
+> Checked against `develop` at 2da2929 (2026-12-05); stage 4 ([D-69](#d-69) to [D-72](#d-72))
+> against the head of stage 3, 8613a3db (2026-12-13).
 
 ## Context
 
@@ -30,7 +31,8 @@ break them: `test-strategy`'s `generic-writing` matrix marks both as `gap → D`
   *Diagnose before you structure*) and [`meaningfy-voice`](../../../skills/meaningfy-voice/SKILL.md)
   (channel pointer at SKILL.md line 26; `references/channels/linkedin.md` and `blog.md` are
   placeholders; `outreach-email.md` is filled and is not touched). `sales-conversations` holds no
-  profile ([D-38](#d-38)) and is 12 bytes under its budget.
+  profile ([D-38](#d-38)). It was 12 bytes under its budget on 2026-12-05 and is 6,451 bytes on
+  2026-12-13; it gains one pointer line ([D-71](#d-71)).
 - **A reader exists for sales drafts already:** `sales-operations` tells every run to start three
   reviewers, one of them the
   [`recipient-reader`](../../../skills/sales-operations/assets/prompts/recipient-reader.md) (`CHK-95`,
@@ -75,8 +77,9 @@ the post capability and its trigger (DEC-8); the Definition of Done of a discipl
 
 **Non-Goals:** the proposal's No-gos. In particular: no score or pass mark; no agent other than
 the reader; no criteria step and no adversarial reader on a scheduled run; no edit to
-`sales-operations`, its reviewer prompts, `sales-conversations`, `explanatory-writing` or any
-workflow file; no tone profile for LinkedIn or blog (`add-content-creation`).
+`sales-operations`, its reviewer prompts, `explanatory-writing` or any workflow file; no edit to
+`sales-conversations` but the one pointer line of DEC-18 ([D-71](#d-71)); no tone profile for
+LinkedIn or blog (`add-content-creation`).
 
 ## Decisions
 
@@ -440,7 +443,8 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
 - <a id="d-36"></a>**D-36** Settled by [D-38](#d-38).
 - <a id="d-37"></a>**D-37** Folded into D-3, D-17 and task 2.1.
 - <a id="d-38"></a>**D-38 No sales profile of its own** (owner, 2026-11-16; proposal DEC-15).
-  `sales-conversations` (12 bytes under budget) gains no text; sales emails and follow-ups take
+  `sales-conversations` (12 bytes under budget) gains no text (narrowed by DEC-18: one pointer
+  line, [D-71](#d-71)); sales emails and follow-ups take
   `executive-communication`'s profile (D-3). Four profiles, eight rows, four ids. The spec deltas
   `sales-method-ownership`, `executive-communication`, `test-strategy` and `subagent-dispatch`
   match.
@@ -622,7 +626,105 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   archive, a further stage fixes two things. First, the offer read that a one-shot run skips (B-1).
   Second, the sales follow-up that reaches no profile through `sales-conversations` (B-4, stage-3
   finding W4). Then the pairs are rerun. That stage is shaped first (`epic-planning`, clarity gate
-  ≥ 9/10): this PLAN has no task for it (`evidence/acceptance.md`).
+  ≥ 9/10): this PLAN has no task for it (`evidence/acceptance.md`). Shaped as stage 4: D-69 to
+  D-72, tasks § 4.
+
+#### Stage 4: sharpen before ship (owner round 8, Q-24 to Q-27, 2026-12-13)
+
+- <a id="d-69"></a>**D-69 Stage 4's shape** (owner, Q-24, Q-27). Appetite **SMALL** inside this
+  LARGE EPIC: one capability (the profiles) touched in a few places. The changes are one line in
+  `sales-conversations`; for C1 or C2 of D-70, one step of `proposal-writing` and one clause of
+  `executive-communication`; one test file; two reruns; and one demo. If it grows past that (a new
+  section, a description change, a profile of its own), it has overrun: stop and ask the owner.
+  *Branches.* The PLAN is written on `docs/gttp-stage-4-plan`, stacked on
+  `feature/generic-task-test-profiles-stage-3` (PR #466) and rebased on `develop` once #466
+  merges. Delivery starts on a new feature branch off `develop` only after #466 is merged. If it
+  is not merged when the delivery session opens, the lead asks the owner and does not deliver on a
+  stacked branch.
+  *Review set* (`epic-delivery`'s rule for SMALL): one combined review pass over the five review
+  lenses, which are security and safety; spec correctness and tests; architecture conformance;
+  principles and clean code; and fit, elegance and refactoring. There is no checker at SMALL: the
+  stage's full gates and CI are the check (`epic-delivery`, step 5). The demo is still held
+  (task 4.6), because the owner's verdict is the stage's purpose.
+  *Order.* Diagnose B-1 (D-70), then tests first, then the edits (D-70, D-71), then the reruns
+  (D-72), then the demo. B-4's pointer does not wait for the diagnosis.
+- <a id="d-70"></a>**D-70 Why B-1 skips the read, and its fix** (owner, Q-26). *Diagnosis
+  first.* Up to three isolated *with* runs of B-1, stopping at the first that skips the reader.
+  Each uses task 3.2's recipe (D-58 as amended by D-64, D-66's flags and prompt) on the delivery
+  branch's base, before any stage-4 edit. Each also keeps its `stream-json` log in a scratch
+  directory outside the repository; the logs are deleted at the end of task 4.4. From the log
+  the lead reads what the run did between loading `proposal-writing` and writing `offer.md`:
+  whether it opened `guardrails`' `references/adversarial-reader.md`, and the reason it gives for
+  the skip. The run is put in one class:
+
+  | Class | What the log shows | Fix |
+  |---|---|---|
+  | C1 *Optional* | it read step 5 and judged the read optional, or as needing the owner, in a one-shot run | F-A |
+  | C2 *Unreached* | it never opened the reference, so it had no brief to start the reader with | F-B |
+  | C1 and C2 | both | F-A and F-B in one step |
+  | C3 *Prompt* | it names the prompt's closing sentence or the one-shot setting as the reason | none: an owner question; the prompt has been fixed since task 1.3, and changing it breaks the pairs |
+  | C4 *Other* | another reason, or none of the three runs skips | none: an owner question with the counts and the quotes, before any run of record |
+
+  F-A and F-B replace only the text of step 5 of `proposal-writing`'s *Workflow*, at most 300
+  bytes in all. The step text for each class:
+
+  | Fix | Step 5 becomes |
+  |---|---|
+  | F-A | "**Have it read.** Before hand-over, start the adversarial reader yourself against the review profile below; it needs no owner, in a one-shot run too. If none can start, the offer is *unread* (`guardrails`, `references/adversarial-reader.md` §8)." |
+  | F-B | "**Have it read.** Before hand-over, read `references/adversarial-reader.md` of `guardrails`: it holds the brief you start the adversarial reader with, against the review profile below." |
+  | F-A and F-B | "**Have it read.** Before hand-over, read `references/adversarial-reader.md` of `guardrails` and start the adversarial reader yourself with its brief, against the review profile below; it needs no owner, in a one-shot run too. If none can start, the offer is *unread* (§8)." |
+
+  Each names the reference in backticks, never by path (`cross_skill_paths`), and copies no
+  guarded line of the brief (INV-1).
+  For C1 or C2, the same fix also replaces the clause of `executive-communication`'s *Workflow*
+  step 1, "the busy-recipient reader reads the draft before hand-over". The same words are used,
+  with "the busy-recipient reader" for "the adversarial reader" and "the message" for "the
+  offer". This is done because B-4's
+  path runs through it after D-71. That skill owns the role, so INV-2 holds. Sizes on 8613a3db:
+  `proposal-writing` 7,441 bytes, `executive-communication` 10,190, both far under 24 KB.
+  The result goes into `evidence/b1-diagnosis.md`: each run's eight-character session id, its
+  cost, the class, and the quotes the class rests on, with local paths replaced by `$P` and
+  `$WORKDIR` (D-67).
+  *Owner question (C3, C4).* B-4's work goes on. B-1 waits for the owner, whose recommended
+  answer is to keep B-1's *with* run of record from stage 3 and judge it at the demo. No skill
+  edit is made without a recorded cause.
+- <a id="d-71"></a>**D-71 The pointer in `sales-conversations`** (DEC-18). One sentence after the
+  `references/email-patterns.md` sentence in *After*, step 2: "Before hand-over, the draft takes
+  the *Review profile* of `executive-communication`: criteria first, then its reader (`guardrails`,
+  `references/adversarial-reader.md`)." It names no role (INV-2: the busy recipient stays in
+  `executive-communication`) and no guarded line (INV-1). The description does not change, so no
+  probe is needed (D-12). The skill gets no `Answers` line, because it owns no matrix row (D-10).
+  A scheduled run gains no step: the profile it points to already says that a scheduled run gets
+  neither criteria nor a reader, and the sales agent's *Refuses* line says the same (D-62). The
+  sentence "Checked by the goal verifier and the recipient reader" stays: the recipient reader is
+  `sales-operations`' reviewer (`CHK-95`), a separate check. Test (task 4.2): one function and
+  three tests in the style of `tests/test_generic_task_profiles.py`. A file whose *After* section
+  names `executive-communication` and "Review profile" passes. A file missing either fails,
+  naming the file. The real repository passes.
+- <a id="d-72"></a>**D-72 The reruns and the stop rule** (owner, Q-27). *Before.* (1) One
+  calibration run whose init event lists one meaningfy plugin, the built-in plugins and no MCP
+  server; the Claude Code version is recorded. If isolation broke again, the recipe is fixed and
+  recorded before any run of record (D-64). (2) The RISK-15 check: `git log 25d56e9..<base>` on
+  `skills/proposal-writing`, `skills/sales-conversations` and `skills/executive-communication`,
+  less this EPIC's commits. A commit found means that pair's *without* run is made again on the
+  new base by D-66's method (this EPIC's net diffs reversed), within the cap. The owner's answer
+  named `proposal-writing`; the same rule is applied to B-4's two skills.
+  *Runs of record.* The *with* runs of B-1 and B-4, once each, from the head of the stage-4 branch
+  after task 4.3, with D-66's prompts and flags. A run is discarded only by D-66's rule: a refused
+  call that kept it from what it was after. At most two discards per pair, then the owner is
+  asked. A clean run that skips the reader is kept: O-5 is then *no*. B-3's pair (O-5 yes, D-68)
+  and the other *without* runs stand. After C3 or C4 (D-70), B-1's rerun follows the owner's
+  answer: by the recommendation, no rerun, and the stage-3 run stays of record. The owner judges
+  O-5 for B-1 and B-4 at the demo (task 4.6). B-3's yes was the lead's assessment, and the owner
+  may still overrule it there (`evidence/acceptance.md`); the count uses the owner's answers.
+  **Proven** is O-5 yes for at least two of B-1, B-3 and B-4 (D-11).
+  *Stop rule.* No second fix loop. Under two of three, the owner chooses at the demo: ship as is,
+  drop a profile, or re-shape. *Cost:* $3 for tasks 4.1 and 4.4 together, read from each run's
+  `total_cost_usd`; at the cap the lead stops and asks.
+  *Evidence:* in `evidence/baseline.md`, a section *The pairs after stage 4*; the trimmed result
+  events go into `evidence/baseline/runs-4.json` (D-67's fields). The CHANGELOG line of D-67 (4)
+  changes only on the outcome: if Proven, its qualifier "the reader did not always run" goes; if
+  not, it stays.
 
 ### Revision log
 
@@ -644,6 +746,8 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
 | D-27 | D-28, D-42, D-44 | 2026-11-15 to 2026-12-05 |
 | D-29 | D-34, D-41 (ceilings) | 2026-11-16, 2026-12-05 |
 | D-30 | D-38 (no sales section) | 2026-11-16 |
+| D-38 | D-71 (one pointer line, DEC-18) | 2026-12-13 |
+| D-11 | D-72 (stage 4's reruns of B-1 and B-4) | 2026-12-13 |
 | D-32 | D-40 (order now) | 2026-12-05 |
 | D-44 | D-49 (role, persona), D-51 (`skills: [guardrails]`) | 2026-12-05 |
 | All | D-51: rewritten to current text | 2026-12-05 |
@@ -704,6 +808,16 @@ the owner says "let's finish the follow-ups". The agent lists the three with pro
 one message; the owner answers "1 yes, 2 yes, 3: no price in it". Each draft is saved to a scratch
 file and three readers run in parallel, one per draft, with the busy-recipient role of
 `executive-communication`. Nothing is sent.
+
+**Stage 4 (worked example, illustrative).** Diagnosis run 1 of B-1 loads `proposal-writing` and
+`estimation` and writes `offer.md`. Its log shows no Read of `guardrails`' reference, and the text
+"the reader would need a brief I don't have". That is class C2 (D-70), so 4.2 adds the
+assertion on step 5 and on `executive-communication`'s step 1 (red). 4.3 writes F-B into both and
+the D-71 pointer into `sales-conversations` (green). In 4.4 the calibration run is clean and the
+RISK-15 check finds no commit. The *with* B-1 run reads the reference and starts
+`meaningfy-core:adversarial-reader` once. The *with* B-4 run follows the pointer, loads
+`executive-communication` and starts the reader. At the demo the owner answers O-5 for both;
+with B-3, two or more yes means Proven.
 
 ### Scenarios
 
@@ -784,7 +898,20 @@ New file `tests/features/generic-task-profiles.feature` (task 1.4), run by the l
     Given stage 3 is merged
     When the lead shows one offer from request to hand-over, one pick-up of a sales draft, the baseline pairs and the scheduled scenario's hand-run result
     Then the owner answers O-5 for each pair and gives a verdict, recorded in evidence/acceptance.md
+
+  @manual
+  Scenario: The sharpened offer and sales profiles are tried again
+    Given the stage-4 edits are on the delivery branch
+    And the calibration run lists one meaningfy plugin and no MCP server
+    When the with runs of B-1 and B-4 are made once each with the prompts and flags of task 3.2
+    Then each run starts the adversarial reader before hand-over, or says first that the piece is unread
+    And the owner answers O-5 for both pairs and gives a verdict, recorded in evidence/acceptance.md
 ```
+
+Stage 4 adds that scenario (task 4.2). The new scenarios of the `sales-method-ownership` delta
+(a one-shot offer, a follow-up through `sales-conversations`) are proved by the reruns of
+[D-72](#d-72) and the static test of [D-71](#d-71). The scheduled scenario of
+`sales-agent.feature` is run once more by hand at the demo (RISK-19).
 
 **Idempotency.** Every delivery step is a file edit under review; the test is a pure read. A
 reader writes nothing, so a read can be repeated; D-6 caps how often. Picking a draft up twice
@@ -810,6 +937,10 @@ agent quotes them and asks nothing.
 | Write a technique or a role into `test-strategy` | Rows that name the owning skill | A's DEC-5 |
 | Run a baseline where the catalogue is installed | An isolated configuration directory and a plugin from one commit | An installed copy would answer |
 | Name the planted flaw in the brief, or rerun until it is found | A brief with no planted flaw in it; two reruns at most | A check that cannot miss shows nothing |
+| Rewrite `proposal-writing`'s step 5 before the diagnosis | Classify the skip first (D-70), then the fix of its class | A blind fix may miss the cause, and the rerun would not show why |
+| Rerun B-1 or B-4 until the reader starts | One run of record per pair; a clean run that skips is kept (D-72) | Rerunning until it works is theatre (RISK-20) |
+| Name the busy recipient or paste the brief into `sales-conversations` | Point to `executive-communication`'s *Review profile* only (D-71) | INV-2 and INV-1 fail; the profile has one owner (DEC-15) |
+| Commit a diagnosis stream log, or quote it with local paths | Keep it in a scratch directory; quote with `$P` and `$WORKDIR` (D-70) | It holds paths, session ids and credential fields (RISK-22) |
 
 ## Invariants
 
@@ -863,6 +994,15 @@ which writes symlinks and manifests under `bundles/`, not scanned.
 | `commercial-portfolio` changed `proposal-writing` between the baseline runs | Tasks 1.1 and 3.2 | Redo the B-1 *without* run on the new base (RISK-15) |
 | `meaningfy-voice` fires on an explainer request, or not on a post | The behavioural run of task 2.9 only (the static probes are advisory) | Sharpen the description; run the set again; record both |
 | A scenario fails when run by hand | `evidence/agent-scenarios.md` | Fix the skill or agent line; if nesting is refused, record the *unread* path |
+| #466 is not merged when stage 4's delivery opens | Task 4.0 | The lead asks the owner; no delivery on a stacked branch (D-69) |
+| The B-1 diagnosis gives C3 or C4 | `evidence/b1-diagnosis.md` | No skill edit for B-1; an owner question with the quotes; B-4's work goes on (D-70) |
+| The stream log is committed, or quoted with a local path | The lead's read of the diff; the combined review's security and safety lens | Remove it; quote with `$P` and `$WORKDIR` (D-67, D-70) |
+| The pointer names a role, or copies a line of the brief | INV-2 or INV-1 test | Reword it to name the profile only (D-71) |
+| The isolation recipe fails on a newer Claude Code | The calibration run's init event | Fix the recipe and record it; no run of record until clean (D-72) |
+| The RISK-15 check finds a commit outside this EPIC | `git log` of task 4.4 | Redo that pair's *without* run on the new base, within the cap (D-72) |
+| A rerun of record skips the reader again | Its hand-over; `subagents_spawned` 0 in `runs-4.json` | Kept; O-5 *no*; the owner decides at the demo; no second fix (D-72) |
+| A scheduled sales run starts the reader after the pointer | The demo's hand-run of the scheduled scenario | Change the pointer so it defers to the profile's scheduled-run rule; run it again (RISK-19) |
+| The $3 cap is reached | The runs' `total_cost_usd` | Stop and ask the owner (D-72) |
 
 ## Risks / Trade-offs
 
@@ -915,6 +1055,19 @@ which writes symlinks and manifests under `bundles/`, not scanned.
 - **RISK-18** The preloaded `guardrails` body adds to the reader's starting context and gives it
   dispatch rules, not facts about the piece. Likelihood certain, impact low. Accepted (DEC-16);
   task 1.7 records the tokens.
+- **RISK-19** The pointer of D-71 leads a scheduled sales run, which loads `sales-conversations`,
+  into starting the reader. Likelihood low: the profile and the sales agent's *Refuses* line both
+  say a scheduled run gets neither, and its `Agent` is scoped to the reader (D-62). Impact
+  medium. Mitigation: the scheduled scenario is run once more by hand at the demo (task 4.6).
+- **RISK-20** One rerun per pair is a sample of one: a start or a skip may be chance. Likelihood
+  medium, impact medium. **Accepted** by the owner (Q-27): the owner judges, with no second loop.
+  B-1's three skips out of three in stage 3 suggest a cause, not chance.
+- **RISK-21** The diagnosis reads the reason the run gives, which may not be the real cause.
+  Likelihood medium, impact low. Mitigation: the log also shows what the run opened (C2 is read
+  from tool calls, not from its words), and the rerun is the proof.
+- **RISK-22** The kept stream logs hold local paths, full session ids and credential fields.
+  Likelihood low, impact medium. Mitigation: a scratch directory outside the repository, deleted
+  at the end of task 4.4; the evidence quotes are redacted (D-67, D-70).
 - **Trade-off:** the reference in `guardrails` holds rules about content work, in a skill about
   agent behaviour. Chosen by the owner (Q-9, Q-12) for one home beside the brief rules.
 
@@ -922,4 +1075,6 @@ which writes symlinks and manifests under `bundles/`, not scanned.
 
 None left open. Settled by the owner on 2026-12-05: Q-16 to Q-19 (D-49), Q-20 (F-2 planted,
 D-18), Q-21 (RISK-17 accepted), the preloaded skill (DEC-16) and the design's size (DEC-17)
-(`inputs/qa.md`, rounds 6 and 7). Answered at task 1.0: D-19, D-21, D-25.
+(`inputs/qa.md`, rounds 6 and 7). Answered at task 1.0: D-19, D-21, D-25. Settled for stage 4 on
+2026-12-13: Q-24 to Q-27 (round 8; DEC-18, D-69 to D-72). Open by design, for the demo: O-5 for
+the reruns of B-1 and B-4, and the owner questions D-70 raises for C3 or C4.
