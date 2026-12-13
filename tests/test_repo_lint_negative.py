@@ -2073,3 +2073,105 @@ def test_opencode_line_that_only_links_the_note_passes(tmp_path):
 def test_opencode_line_linking_the_note_and_naming_opencode_fails(tmp_path):
     r = _tracked(tmp_path, {"docs/a.md": "opencode: see docs/environment/opencode-retired.md\n"})
     assert lint.opencode_retired(r) == [f"docs/a.md:1: {_RETIRED}"]
+
+
+# ---- agent-runtime 2.3: how a skill is started, and the listing caps (D-1, D-2)
+def _listed(root: Path, name: str, invocation: str | None, desc: str = "x", hidden: bool = False):
+    fm = {"name": name, "description": desc}
+    if invocation is not None:
+        fm["metadata"] = {"invocation": invocation}
+    if hidden:
+        fm["disable-model-invocation"] = True
+    _skill_fm(root, name, fm)
+
+
+@pytest.mark.parametrize("invocation", [None, "type", ""])
+def test_missing_or_unknown_invocation_names_the_skill(tmp_path, invocation):
+    _listed(tmp_path, "s", invocation)
+    assert [e for e in lint.skill_invocation(tmp_path) if e.startswith("s:")]
+
+
+@pytest.mark.parametrize("invocation", ["entry", "reference"])
+def test_listed_skill_without_flag_passes(tmp_path, invocation):
+    _listed(tmp_path, "s", invocation)
+    assert lint.skill_invocation(tmp_path) == []
+
+
+def test_procedure_with_flag_passes(tmp_path):
+    _listed(tmp_path, "s", "procedure", hidden=True)
+    assert lint.skill_invocation(tmp_path) == []
+
+
+def test_procedure_without_flag_names_skill_and_missing_key(tmp_path):
+    _listed(tmp_path, "rule-steward", "procedure")
+    errs = lint.skill_invocation(tmp_path)
+    assert len(errs) == 1 and "rule-steward" in errs[0] and "disable-model-invocation" in errs[0]
+
+
+@pytest.mark.parametrize("invocation", ["entry", "reference"])
+def test_hidden_skill_that_is_not_a_procedure_is_flagged(tmp_path, invocation):
+    _listed(tmp_path, "s", invocation, hidden=True)
+    errs = lint.skill_invocation(tmp_path)
+    assert len(errs) == 1 and errs[0].startswith("s:") and "disable-model-invocation" in errs[0]
+
+
+def test_agent_preloading_a_procedure_names_both(tmp_path):
+    _listed(tmp_path, "session-retrospective", "procedure", hidden=True)
+    _listed(tmp_path, "ok", "entry")
+    _agent(tmp_path, "ag", {"name": "ag", "description": "x", "skills": ["ok", "session-retrospective"]})
+    errs = lint.procedure_preload(tmp_path)
+    assert len(errs) == 1 and "ag" in errs[0] and "session-retrospective" in errs[0]
+
+
+def test_agent_without_procedure_passes(tmp_path):
+    _listed(tmp_path, "ok", "entry")
+    _agent(tmp_path, "ag", {"name": "ag", "description": "x", "skills": ["ok", "ext:thing"]})
+    assert lint.procedure_preload(tmp_path) == []
+
+
+@pytest.mark.parametrize("invocation,cap,length,fails", [
+    ("entry", 320, 320, False), ("entry", 320, 321, True),
+    ("reference", 200, 200, False), ("reference", 200, 201, True),
+])
+def test_description_cap_per_invocation(tmp_path, invocation, cap, length, fails):
+    _listed(tmp_path, "s", invocation, desc="x" * length)
+    errs = [e for e in lint.description_caps(tmp_path) if e.startswith("s:")]
+    assert bool(errs) is fails
+    if fails:
+        assert str(length) in errs[0] and str(cap) in errs[0]
+
+
+def test_procedure_description_is_not_capped(tmp_path):
+    _listed(tmp_path, "s", "procedure", desc="x" * 900, hidden=True)
+    assert lint.description_caps(tmp_path) == []
+
+
+def _listing(root: Path, extra: int):
+    """60 entry skills s00..s59 in bundle `b`; each listing line is 9 + len(description) characters.
+    300 each is 18,540; 23 of them take 20 more (still within 320) to make 19,000; `extra` adds more."""
+    lengths = [320 if i < 23 else 300 for i in range(60)]
+    lengths[59] += extra
+    names = [f"s{i:02d}" for i in range(60)]
+    for n, length in zip(names, lengths):
+        _listed(root, n, "entry", desc="x" * length)
+    _bundles(root, [{"name": "b", "skills": names}])
+
+
+def test_listing_sum_at_the_cap_passes(tmp_path):
+    _listing(tmp_path, 0)
+    assert lint.description_caps(tmp_path) == []
+
+
+def test_listing_sum_over_the_cap_prints_sum_and_limit(tmp_path):
+    _listing(tmp_path, 1)
+    errs = lint.description_caps(tmp_path)
+    assert len(errs) == 1 and "19001" in errs[0].replace(",", "") and "19000" in errs[0].replace(",", "")
+
+
+def test_trigger_probe_coverage_leaves_procedures_out(tmp_path):
+    _listed(tmp_path, "listed", "entry")
+    _listed(tmp_path, "typed", "procedure", hidden=True)
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "trigger_probes.yaml").write_text("probes: []\n", encoding="utf-8")
+    notes = lint.trigger_probe_report(tmp_path)
+    assert any("'listed'" in n for n in notes) and not any("'typed'" in n for n in notes)
