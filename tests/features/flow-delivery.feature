@@ -1,4 +1,4 @@
-# Traces to: openspec/changes/flow-delivery (DEC-2..DEC-7; D-1..D-11; RISK-5), each scenario naming
+# Traces to: openspec/changes/archive/2026-12-13-flow-delivery (DEC-2..DEC-7; D-1..D-11; RISK-5), each scenario naming
 # its DEC-/D- ids and the spec requirement it follows (specs epic-delivery, epic-shape,
 # subagent-dispatch). The EPIC's five scenarios ("What the EPIC must prove") come first, each with
 # its near-miss; the rows after them cover the rest of the deltas' scenarios.
