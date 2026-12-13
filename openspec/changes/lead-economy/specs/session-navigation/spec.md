@@ -11,7 +11,7 @@ any action, also in strict mode (D-1, DEC-4; lead-economy DEC-3).
 
 #### Scenario: A session passes the compaction threshold
 - **WHEN** `usage.context.tokens` reads 102 300 at the end of a turn, right after a commit
-- **THEN** the band shows `102 300 tokens — compact at a safe point` with its Accept action, and the next turn runs whether or not the person accepts
+- **THEN** the navigator reports `102 300 tokens — compact at a safe point` with its Accept action, and the next turn runs whether or not the person accepts
 
 #### Scenario: Below the compaction threshold
 - **WHEN** `usage.context.tokens` reads 98 000 right after a commit, with no task boundary
