@@ -134,7 +134,7 @@ other checks; they are not part of the demo).
   `docs/future-features.md`, remove UC-W13 from the "Commercial chain" row and add the "Negotiation
   routing" row ([D-34](design.md#d-34), [D-39](design.md#d-39)). Run `make bundles`,
   `make skill-inventory`; `use_case_changes_registered` and `use_case_coverage` pass.
-- [ ] 2.7 Rebase on `develop` once [D-30](design.md#d-30)'s signal holds; re-check the
+- [x] 2.7 Rebase on `develop` once [D-30](design.md#d-30)'s signal holds; re-check the
   `guardrails` near-miss probe against its description then (D-30 I-4). Replace the interim sentence in `docs/environment/setup-claude.md`
   and drop "(from stage 2)" from the five `used_by` cells ([D-34](design.md#d-34)). README
   "Getting started" row, CHANGELOG line; `make validate` green on the real tree, with
@@ -213,7 +213,7 @@ trigger before-and-after table from the three proof records.
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 1.9
 - [x] 1.10 · [x] 1.11 · [x] 1.12 · [x] 1.13 · [x] 1.14
 - 2a: [x] 2.1 · [x] 2.2
-- 2b: [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [ ] 2.7 · [x] 2.8
+- 2b: [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.8
 - [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5
 

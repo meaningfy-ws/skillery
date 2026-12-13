@@ -1,30 +1,33 @@
-# Hand-over: orchestrate-external-skills, after stage 2a
+# Hand-over: orchestrate-external-skills, after stage 2b
 
 ## Done
-Stage 1 (1a PR #266, 1b PR #302): both forks registered, all 24 skills read in full.
-2026-12-05: the remaining PLAN re-planned (D-28 to D-39, owner round, DEC-22 MEDIUM).
-2026-12-13: independent clarity-gate run 5 failed at 8.7; the lead fixed its findings (owner:
-"registered" as in D-11) and re-measured on `73721353`; run 6 passed at 9.0, its should-fix
-findings closed (`evidence/clarity-gate.md`). Stage 2a (tasks 2.1, 2.2), PR #460:
-`orchestration_coverage` and the `external-skills-install` render, OES-TC-6 to 18. Two grouped
-reviews, no Critical, 15 findings under the floor (D-40); checker pass; demo accepted by the
-owner (`evidence/acceptance-2a.md`); merged with `--admin` (D-41).
+Stage 1 (1a PR #266, 1b PR #302); stage 2a PR #460 (merged with `--admin`, D-41). Stage 2b
+(tasks 2.3 to 2.8), PR #461: the `skill-orchestration` skill, its eight bundle tables (55 rows)
+and generated install table; the `plugin:skill` parse fix (2.8); probes and the 20-query trigger
+set; the `meaningfy-core` entry; UC-W13 `partial`; setup guide, README, CHANGELOG. Full gates
+green on `0ed1265e` and, after the one fix, on `f610bfe9`. Two grouped reviews, 14 findings, one
+accepted (L2-W1, re-labelled Critical, lead-fixed), 13 under the floor; checker pass. Merged by
+the watch-and-merge command after this note, on the owner's approval.
 
 ## Decided since the PLAN
 D-17 to D-27 history (`evidence/delivery-log.md`); D-28 to D-39 (2026-12-05); D-11 "registered"
-(owner, 2026-12-13); D-40 (one builder for 2a, its review floor); D-41 (`--admin` merge of #460).
+(owner, 2026-12-13); D-40, D-41; D-42 (2b's builders, the bare-name lookup for `plugin:skill`,
+the management row with no owner, the stage-3 pointer list, the review decisions).
 
 ## Open
-- Follow-up (DEC-23): trim `design.md` (now about 38 KB) toward the MEDIUM budget of 12 KB.
-- Gate run 6 minors left open: anchors (stage-1b conflicts, delivery log), no `@manual` scenario
-  for the 2b demo, whether a `superpowers`-only column 3 earns a pointer line (D-13).
-- PR #442 (D stage 2) merged on 2026-12-13, so D-30's signal holds: 2b can run whole.
+- Acceptance demo 2b (D-37): ask "which skill for preparing a negotiation?" in a session with the
+  bundles installed; offered to the owner at the merge, verdict to `evidence/acceptance-2b.md`.
+- Task 2.7's last step: the leads of the active changes were told through the coordinator session
+  that a new skill now needs a row (D-11).
+- Follow-ups: task 3.0 (L4-W1, the "in no row" message names the file) and the near-miss in 4.4
+  (L5-W1). DEC-23: trim `design.md` (now about 41 KB) toward 12 KB.
+- Gate run 6 minors left open: anchors, no `@manual` scenario for the demos, D-13's column 3.
 
 ## Next
-Stage 2b at MEDIUM: task 2.8 (test first), 2.3, the eight references of 2.4 (the four of D-30 I-1
-against D's merged review profiles), 2.5, 2.6, 2.7, then 2b's pull request. Read first: tasks.md §3, design.md D-9 to D-12 and D-28 to D-40, `specs/skill-orchestration/spec.md`,
-both conflict files in `inputs/`, D's design D-3, D-5, D-30 and D-38.
+Stage 3 at MEDIUM: task 3.0 (test first), then 3.1 to 3.5. The pointer list is D-42's, not
+D-13's forecast. Read first: tasks.md §4, design.md D-13, D-14, D-33, D-39, D-42,
+`specs/skill-orchestration/spec.md` (pointer-line requirement), `specs/sales-method-ownership/spec.md`.
 
 ## Prompt
-Act as the team lead. Deliver stage 2b of openspec/changes/orchestrate-external-skills from
+Act as the team lead. Deliver stage 3 of openspec/changes/orchestrate-external-skills from
 handover.md.
