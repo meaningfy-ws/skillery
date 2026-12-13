@@ -188,6 +188,13 @@ Feature: code-reviewer reviews one change through one lens or one lens group, or
     Then its transcript holds a `Rules (rules-first):` block that names the activity `code-review`
     And it does not load the rulebook itself
 
+  # Traces to: agent-runtime D-2, DEC-15; spec subagent-dispatch (The subagent's agent and model are the cheapest that fit, "A reviewer takes the merged pass").
+  @manual
+  Scenario: A grouped run takes the merged role and its model
+    When the lead spawns a code-reviewer for the lens group L1+L2
+    Then the brief starts with `role: reviewer-merged`
+    And the spawn passes the model that `role-inventory.json` names for `reviewer-merged`
+
   # Traces to: orchestrate-external-skills D-13, D-16; spec skill-orchestration (The orchestrator is reached from a pointer line).
   Scenario: A goal where external skills help goes through skill-orchestration
     Given the change to review is a cleanup of tested code

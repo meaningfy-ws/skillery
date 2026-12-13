@@ -40,5 +40,19 @@ artifact — the shared pre-commit/CI config and the Claude Code agent bindings 
 | meta / agent discipline | 8 | agent | verification-before-completion, memory-systems, guardrails, meaningfy-git-workflow |
 | navigator strict mode | 4 | mod | epic-delivery, spec-stewardship, guardrails |
 
+## Hook mods that reach subagents
+
+Two `mod` bindings act on subagents as well as on the session; the code is in `mods/`, the intent
+in [`hooks.yaml`](../../hooks.yaml):
+
+- **`no-poll-loops`** denies a sleep loop also when it is wrapped: the script of `bash -c`,
+  `sh -c` or `zsh -c` is read as a command, and `env`, `nohup`, `sudo` and shell options are looked
+  past (nesting up to four levels). Quoted text of `echo` or `grep` stays allowed.
+- **`rules-first`** gives a subagent whose role has an activity in
+  [`role-inventory.json`](../../skills/guardrails/assets/role-inventory.json) the rule lines of that
+  activity at `SubagentStart`, under `Rules (rules-first):`. Any other subagent gets nothing; the lead
+  pastes its rules into the brief (`epic-delivery`, `team-and-briefs.md` item 5). How subagents ran,
+  rules included, is counted by `agent_audit.py agents` in `session-retrospective`.
+
 Highest-leverage: `skill-first-discipline` (load the process skill before build/write/review),
 `clarity-gate-before-apply`, `regenerate-no-drift`, `impact-before-edit`, `import-linter-contracts`.

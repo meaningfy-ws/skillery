@@ -22,7 +22,7 @@ is left is §5, which waits for nothing.
 - [x] 2.9 Every reference of `plan-tables.md#t-3-references-to-superpowers-d-5`. Depends on 2.8. **Accept:** a search for `superpowers:` in `skills/`, `agents/`, `hooks.yaml`, `AGENTS.md`, `README.md`, `docs/environment/` and `.github/` finds only `superpowers:writing-skills` and the two harness names in `guardrails`; every other hit in the repository is in T-3's row "Not changed"; the navigator tests are green and unchanged.
 - [x] 2.10 Docs: `setup.md` and `setup-claude.md` (the listing setting, procedures are typed, superpowers optional), README rows, CHANGELOG; `make bundles`, `make skill-inventory`, `make validate`, `make validate-spine`. **Accept:** all green.
 - [x] 2.12 The fault that stops delegation (`specs/epic-delivery/spec.md`, owner's decision 2026-12-13 at the stage check: no task owned it): the rule in `epic-delivery`, and `@manual` scenarios in `tests/features/skill-listing.feature` for it and for the five uncovered stage 2 scenarios. **Accept:** each scenario of the stage 2 deltas has a test or a `@manual` scenario; `make lint` green.
-- [ ] 2.11 Acceptance: one session with the branch's bundles, then `agent_audit.py listing`; `skill-listing.feature` by hand. **Accept:** every `entry` skill of the installed bundles shows its description on a 1,000,000-token model, with the same other plugins as in 2.2 (proof 2, after); the nudge shows with an 8-day-old stamp (proof 3); both in `evidence/acceptance.md`. **Open:** proof 2 fails with superpowers on (16 entry skills name only) and passes with it off; owner's decision 2026-12-13: cut the descriptions further in a follow-up EPIC.
+- [x] 2.11 Acceptance: one session with the branch's bundles, then `agent_audit.py listing`; `skill-listing.feature` by hand. **Accept:** every `entry` skill of the installed bundles shows its description on a 1,000,000-token model, with the same other plugins as in 2.2 (proof 2, after); the nudge shows with an 8-day-old stamp (proof 3); both in `evidence/acceptance.md`. **Open:** proof 2 fails with superpowers on (16 entry skills name only) and passes with it off; owner's decision 2026-12-13: cut the descriptions further in a follow-up EPIC. **Closed as recorded** by 5.3.
 
 ## 3. One inventory per role (closes #449; #446 and #327 in part)
 
@@ -46,10 +46,10 @@ Tasks 4.5 to 4.10: moved to [`role-rules`](../role-rules/inputs/seed.md) (re-pla
 
 ## 5. Close (re-planned 2026-12-13; waits for nothing)
 
-- [ ] 5.1 Split: move the parts of the `role-inventory` delta (and of any other delta) that only 4.6 and 4.7 implement into `openspec/changes/role-rules/specs/`; leave in this change only what stages 2 to 4.4 built; move nothing else (`spec-stewardship`). **Accept:** every requirement left in this change's `specs/` has a test or a `@manual` scenario on `develop`; `make validate-spine` green.
-- [ ] 5.2 Docs for what 4.2 to 4.4 shipped, where missing: `docs/development/hooks.md` (wrapped poll, rules at subagent start), CHANGELOG. **Accept:** `make validate` green.
-- [ ] 5.3 Task 2.11 closes as recorded (proof 2 fails with superpowers on; the owner's decision: cut further in a follow-up EPIC); proof 3 run by hand if not yet. **Accept:** `evidence/acceptance.md` says so.
-- [ ] 5.4 Archive (`spec-stewardship`). **Accept:** the change is under `openspec/changes/archive/`; `make validate`, `make validate-spine` green.
+- [x] 5.1 Split: move the parts of the `role-inventory` delta (and of any other delta) that only 4.6 and 4.7 implement into `openspec/changes/role-rules/specs/`; leave in this change only what stages 2 to 4.4 built; move nothing else (`spec-stewardship`). **Accept:** every requirement left in this change's `specs/` has a test or a `@manual` scenario on `develop`; `make validate-spine` green.
+- [x] 5.2 Docs for what 4.2 to 4.4 shipped, where missing: `docs/development/hooks.md` (wrapped poll, rules at subagent start), CHANGELOG. **Accept:** `make validate` green.
+- [x] 5.3 Task 2.11 closes as recorded (proof 2 fails with superpowers on; the owner's decision: cut further in a follow-up EPIC); proof 3 run by hand if not yet. **Accept:** `evidence/acceptance.md` says so.
+- [x] 5.4 Archive (`spec-stewardship`). **Accept:** the change is under `openspec/changes/archive/`; `make validate`, `make validate-spine` green.
 
 ## Roadmap
 

@@ -1,11 +1,11 @@
-# Traces to: openspec/changes/agent-runtime (DEC-7 to DEC-10; design D-1 to D-5), stage 2;
+# Traces to: openspec/changes/archive/2026-12-13-agent-runtime (DEC-7 to DEC-10; design D-1 to D-5), stage 2;
 # specs/skill-listing-budget, specs/distribution, specs/catalogue-governance,
 # specs/rules-first-routing (ADDED), specs/vault-planning, specs/epic-delivery (retrospective line;
 # a fault that stops delegation).
 # Run by hand on a model in a session with the branch's bundles; no step definitions (skillery runs
 # no model in CI). The lint scenarios of these deltas are automated in tests/test_repo_lint*.py and
 # tests/test_rulebook.py; this file holds only what needs a live session. Results go to
-# openspec/changes/agent-runtime/evidence/acceptance.md.
+# openspec/changes/archive/2026-12-13-agent-runtime/evidence/acceptance.md.
 @manual
 Feature: Our skills stay visible in the listing, and procedures are started by a person
   The skill listing has a budget; our descriptions fit it, and a skill the model cannot start is

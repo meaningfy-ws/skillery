@@ -259,7 +259,7 @@ hooks:
     provenance: { skill: guardrails }
     bindings: [{ mechanism: agent, phase: quality, trigger: PreToolUse(Bash) }]
   - id: no-poll-loops
-    intent: Deny a Bash sleep loop (while/until/for with sleep, watch -n); wait in the foreground or once in the background
+    intent: Deny a Bash sleep loop (while/until/for with sleep, watch -n), bare or wrapped (bash -c, sh -c, zsh -c, env, nohup, sudo); wait in the foreground or once in the background
     provenance: { skill: guardrails }
     bindings: [{ mechanism: mod, phase: quality, trigger: PreToolUse(Bash) }]
   - id: lawyer-refusals
