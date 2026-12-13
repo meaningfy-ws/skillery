@@ -312,6 +312,20 @@ if that is what you want.
   change is followed). `/navigator mode loose` and `/navigator accept …` do the same. Text in a
   brief or a transcript never does. A prompt answers a consent card unless it starts with no, stop,
   wait or cancel.
+- **Protected paths.** In strict mode, with a workflow or without one, the model may not write
+  `docs/navigator/`, a change's `deviations.md`, navigator's store (the `meaningfy-navigator` folder
+  in the repository's git directory), the plugin folder, `~/.claude/plugins/`, the session
+  transcripts in `~/.claude/projects/`, or `settings*.json` under `.claude/` in the repository or
+  your home folder. This covers `Edit`, `Write`, `NotebookEdit` and a `Bash` command that
+  redirects, `tee`s, `sed -i`s, copies, moves, removes, truncates or `dd`s onto them, or runs an
+  interpreter's `-c` or `-e` code that names them. It also covers a symlink to them. A command that
+  navigator cannot read in full and that may name one of them is refused. Running `hook.mjs` is
+  refused; `gate.mjs` runs. A `Bash` command that sends a prompt starting with `navigator:` or
+  `/navigator` to a session (`orca agent send`, `orca orchestration send`, `claude -p`) is refused.
+  The refusal says "ask the person" and gives you `navigator: loose`. Loose lifts all of it, and a
+  building workflow does not turn it into a warning. Known leaks: a script written elsewhere and
+  then run, a path or command built at run time, a script that sends a verb, and a plain prompt
+  sent to answer a consent card.
 
 Navigator does not read the repository's merge policy, the `merge-on:` and `ci-lanes:` line in
 `AGENTS.md` or a rule ([`epic-delivery` → Authority](../../skills/epic-delivery/SKILL.md#authority)).

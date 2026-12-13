@@ -2,8 +2,8 @@
 // asks, `lib/` decides. Only `hook.ts` (and the runner, for the file port) imports this file (R-0019).
 
 import { execFile } from 'node:child_process'
-import { appendFile, mkdir, open, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { appendFile, mkdir, open, readdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { basename, dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { globBase, INLINE_LIMIT_MS } from './lib/adapter.ts'
 import { cleanGitEnv, type Git } from './lib/gate-check.ts'
@@ -105,6 +105,19 @@ export async function writeAtomic(path: string, text: string): Promise<void> {
 }
 
 export const remove = (path: string) => rm(path, { force: true }).catch(() => {})
+
+/** Each absolute path with its symlinks resolved (D-8): where it does not exist yet, the nearest folder that does, with the rest
+ *  of the path joined to it. Only a path that differs from its real form is in the map. */
+export async function realPaths(paths: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>()
+  const real = async (p: string): Promise<string> => {
+    try { return await realpath(p) } catch { /* not there: its folder */ }
+    const up = dirname(p)
+    return up === p ? p : join(await real(up), basename(p))
+  }
+  await Promise.all([...new Set(paths)].map(async p => { const r = await real(p); if (r !== p) out.set(p, r) }))
+  return out
+}
 
 // ---------------------------------------------------------------- the transcript (D-2)
 

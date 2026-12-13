@@ -5,6 +5,7 @@
 // An error escapes to the launcher, which fails closed on guarded actions only (D-7).
 
 import { randomUUID } from 'node:crypto'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { cacheOf, callOutcome, contextOutput, denyOutput, ghViewArgs, inlineReading, mainTranscript, parseActs, parseInput, parsePrompt, parsePrView,
   parseWarnedRecord, reusableCache, subagentsDir, appendWarned, type HookInput, type HookOutput, type WarnedRecord } from './lib/adapter.ts'
@@ -14,13 +15,14 @@ import { askRoleRules, consentAction, decideCall, gatesGuarding, needs, orcaTail
   type RepoFacts, type RoleRule, type TreeSpec } from './lib/guard.ts'
 import { modelAboveCaller, overspawnNow } from './lib/lean.ts'
 import { subagentLoads, type Loaded } from './lib/process-drift.ts'
+import { protect, reach, rootsOf, type Facts as ProtectFacts } from './lib/protect.ts'
 import { changeSignal, workflowsSignal } from './lib/repo-reads.ts'
 import { decideRoot, dirOf, rebranched, relativeTo } from './lib/root.ts'
 import { EMPTY, reduce, type NavState, type Root, type Signal } from './lib/state.ts'
 import { personText, isWarned, type Decision } from './lib/strict.ts'
 import { replay, type Act, type Carry } from './lib/transcript.ts'
 import { isStrict, safeChangeId } from './lib/workflow.ts'
-import { appendLine, gh, gitIn, globHolds, nodeFs, readFrom, readInventory, readSubagentSkills, readText, readThresholds, remove, repoFacts, rootAt,
+import { appendLine, gh, gitIn, globHolds, nodeFs, readFrom, readInventory, readSubagentSkills, readText, readThresholds, realPaths, remove, repoFacts, rootAt,
   runInline, statFile, storeOf, writeAtomic } from './hook-io.ts'
 
 /** Seams for tests and for the stages that follow; production passes none. */
@@ -119,7 +121,9 @@ async function preToolUse(input: HookInput, ctx: Ctx): Promise<HookOutput> {
   const s = session.state
   const call: Call = { tool: input.tool, input: input.toolInput }
   const orca = !!ctx.env['ORCA_CHAT_SCRATCH_DIR']
-  // D-8 (task 3.4) decides here, before anything else, and D-9 (task 3.5) after the state is known. Neither is built yet.
+  // D-8 decides first, in strict mode with or without a workflow, and it is never softened to a warning (DD-32). D-9 (task 3.5) follows.
+  const barred = isStrict(s) ? await protectedCall(input, ctx, session) : null
+  if (barred) return answer(input, ctx, session, barred, null, callId, orca)
 
   // DD-11: the role rules run with or without an active workflow; loose turns a deny into a warn (closes F-3)
   const role = askRoleRules(ctx.rules, roleCall(call, { agentId: input.agentId, agentType: input.agentType }), await readInventory(ctx.pluginRoot), isStrict(s))
@@ -143,6 +147,16 @@ async function preToolUse(input: HookInput, ctx: Ctx): Promise<HookOutput> {
 
   const decision: Decision = actions.length ? decideCall(evaluated, actions, a => facts.get(a)!, { orca, slash: false }) : { allow: true }
   return answer(input, ctx, session, decision, role.verdict === 'allow' ? null : role, callId, orca)
+}
+
+/** D-8: the denial of a call that writes a protected path, runs the hook or sends a navigator verb to a session, or null. The
+ *  symlinks of the paths it reaches are resolved here, the only I/O; `lib/protect.ts` judges. */
+async function protectedCall(input: HookInput, ctx: Ctx, session: Session): Promise<Decision | null> {
+  const facts: ProtectFacts = { cwd: input.cwd || process.cwd(), home: ctx.env['HOME'] || homedir(), store: session.store, pluginRoot: ctx.pluginRoot, repoRoot: session.root.path }
+  const reached = reach({ tool: input.tool, input: input.toolInput }, facts)
+  if (!reached.refuse && !reached.paths.length && !reached.relative.length) return null
+  const denied = protect(reached, facts, await realPaths([...reached.paths, ...rootsOf(facts)]))
+  return denied ? { deny: denied.deny + (ctx.env['ORCA_CHAT_SCRATCH_DIR'] ? orcaTail : ''), person: personText([]) } : null
 }
 
 async function answer(input: HookInput, ctx: Ctx, session: Session, d: Decision, role: ReturnType<typeof askRoleRules> | null, callId: string, orca: boolean): Promise<HookOutput> {

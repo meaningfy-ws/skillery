@@ -210,6 +210,43 @@ test('DD-28 C-4 R2-5 a word of `{` and a long run of `.` or `,` is read in linea
   assert.equal(normalise('echo {a}')[0]!.words[1]!.dynamic, false)
 })
 
+// Task 3.4 (D-8): a command says which files it writes by redirection, so the protected-path rule never re-parses the text.
+// Success: each output redirection names its target on the command it belongs to, wherever the command is; failure: a read
+// (`<`), a heredoc or a mention in a quote or comment is no write.
+const WRITES: [string, string, string[][]][] = [
+  ['plain', 'echo hi > a', [['a']]],
+  ['append', 'echo hi >> a', [['a']]],
+  ['clobber', 'echo hi >| a', [['a']]],
+  ['both streams', 'echo hi &> a', [['a']]],
+  ['both streams, append', 'echo hi &>> a', [['a']]],
+  ['read and write', 'cat <> a', [['a']]],
+  ['no space', 'echo hi>a', [['a']]],
+  ['a file descriptor first', 'cat x 2>err', [['err']]],
+  ['two on one command', 'cat x > a 2> b', [['a', 'b']]],
+  ['each command its own', 'echo a > f && echo b > g', [['f'], ['g']]],
+  ['a read is no write', 'cat < in', [[]]],
+  ['a heredoc is no write', 'cat <<EOF\nhi\nEOF', [[]]],
+  ['a here-string is no write', 'cat <<< hi', [[]]],
+  ['a quoted mention is no write', 'echo "> a"', [[]]],
+  ['a comment is no write', 'echo hi # > a', [[]]],
+  ['the target is dequoted', "echo hi > 'a b'", [['a b']]],
+  ['behind a wrapper', 'sudo tee x > a', [['a']]],
+]
+for (const [name, text, expected] of WRITES) {
+  test(`D-8 writes: ${name}`, () => assert.deepEqual(normalise(text).map(c => c.writes.map(w => w.text)), expected, text))
+}
+
+test('D-8 writes: a target built at run time says so', () => {
+  const [c] = normalise('echo hi > $F')
+  assert.deepEqual(c!.writes, [{ text: '$F', quoted: false, dynamic: true }])
+})
+
+test('D-8 writes: a redirection on a shell string, an eval or a keyword is carried by a command of its own, never dropped', () => {
+  for (const text of ['bash -c "echo hi" > a', 'eval "echo hi" > a', 'sudo -s true > a', 'done > a']) {
+    assert.ok(normalise(text).some(c => c.writes.some(w => w.text === 'a')), text)
+  }
+})
+
 test('DD-10 recursion is bounded, and a text that is not a command never throws', () => {
   let nested = 'git push origin main'
   for (let i = 0; i < 14; i++) nested = `bash -c ${JSON.stringify(nested)}` // past the bound; the escapes double each level

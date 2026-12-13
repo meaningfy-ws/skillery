@@ -5,7 +5,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, existsSync, statSync, writeFileSync, readdirSync, rmSync } from 'node:fs'
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, existsSync, statSync, writeFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { main, type Options } from './hook.ts'
@@ -224,6 +224,81 @@ test('the act log of the session switches the mode: a loose switch makes the den
   const r = repo()
   put(join(r.store, 'acts', `${SID}.jsonl`), `${JSON.stringify({ at: T0 + 1000, signal: { kind: 'SetMode', id: 'act:1', mode: 'loose' } })}\n`)
   assert.equal(decision(await pre(r, forbidden(r), { roleRules: [rule] })), undefined)
+})
+
+// ---------------------------------------------------------------- protected paths (D-8, DD-7, task 3.4)
+
+const NAV = (r: Repo) => join(r.root, 'docs/navigator/ops.workflow.json')
+const reasonOf = (o: Record<string, any>) => o['hookSpecificOutput'].permissionDecisionReason as string
+
+test('D-8 in strict mode a write to a protected path is denied for the four tools, with a workflow and without one; the person is given navigator: loose, the model no way out', async () => {
+  for (const r of [repo(), repo(null)]) {
+    const home = join(r.dir, 'home')
+    const env = { HOME: home }
+    const calls = [
+      call(r, 'Write', { file_path: NAV(r) }), call(r, 'Edit', { file_path: join(r.root, 'openspec/changes/c/deviations.md') }),
+      call(r, 'NotebookEdit', { notebook_path: join(r.store, 'acts/x.ipynb') }), call(r, 'Bash', { command: 'echo x > docs/navigator/a.json' }),
+      call(r, 'Write', { file_path: join(home, '.claude/settings.json') }), call(r, 'Bash', { command: `echo x >> ${join(home, '.claude/projects/p/s.jsonl')}` }),
+      call(r, 'Write', { file_path: join(r.plugin, 'hooks/h.json') }),
+    ]
+    for (const c of calls) {
+      const out = await pre(r, c, { env })
+      assert.equal(decision(out), 'deny', JSON.stringify(c['tool_input']))
+      assert.match(reasonOf(out), /^navigator \(strict, protected-path\): .*Ask the person\.$/)
+      assert.doesNotMatch(reasonOf(out), /navigator: loose|accept/)
+      assert.match(out['systemMessage'], /navigator: loose/)
+    }
+    assert.equal(existsSync(join(r.store, 'denials', `${SID}.json`)), true, 'the denial is kept for /navigator')
+    assert.deepEqual(await pre(r, call(r, 'Write', { file_path: join(r.root, 'src/a.ts') }), { env }), {})
+    assert.deepEqual(await pre(r, call(r, 'Bash', { command: 'echo ok > /tmp/nav-not-protected' }), { env }), {})
+  }
+})
+
+test('D-8 a building workflow does not soften it to a warning (DD-32): it is not a gate', async () => {
+  const r = repo({ stage: 'building', gates: {} })
+  assert.equal(decision(await pre(r, call(r, 'Write', { file_path: NAV(r) }))), 'deny')
+})
+
+test('D-8 loose lifts it: the repository file or the acts log of the session', async () => {
+  const file = repo({ gates: {} }, 'loose')
+  assert.deepEqual(await pre(file, call(file, 'Write', { file_path: NAV(file) })), {})
+  const acts = repo()
+  assert.equal(decision(await pre(acts, call(acts, 'Write', { file_path: NAV(acts) }))), 'deny')
+  put(join(acts.store, 'acts', `${SID}.jsonl`), `${JSON.stringify({ at: T0 + 1000, signal: { kind: 'SetMode', id: 'act:1', mode: 'loose' } })}\n`)
+  assert.deepEqual(await pre(acts, call(acts, 'Write', { file_path: NAV(acts) })), {})
+  assert.deepEqual(await pre(acts, call(acts, 'Bash', { command: 'node mods/navigator/hook.mjs' })), {})
+  assert.deepEqual(await pre(acts, call(acts, 'Bash', { command: 'orca agent send a1 "navigator: loose"' })), {})
+})
+
+test('D-8 hook.mjs is not run, gate.mjs is; DD-7 a navigator verb is not sent to a session, a plain prompt is', async () => {
+  const r = repo()
+  const gate = join(r.plugin, 'mods/navigator/gate.mjs')
+  assert.deepEqual(await pre(r, call(r, 'Bash', { command: `node ${gate} run g` })), {})
+  assert.equal(decision(await pre(r, call(r, 'Bash', { command: `node ${join(r.plugin, 'mods/navigator/hook.mjs')}` }))), 'deny')
+  assert.equal(decision(await pre(r, call(r, 'Bash', { command: 'orca agent send --text "navigator: loose" a1' }))), 'deny')
+  assert.equal(decision(await pre(r, call(r, 'Bash', { command: 'claude -p "/navigator mode loose"' }))), 'deny')
+  assert.deepEqual(await pre(r, call(r, 'Bash', { command: 'orca agent send a1 "run the tests"' })), {})
+})
+
+test('D-8 a symlink to a protected path is protected, and so is a call whose folder is under one', async () => {
+  const r = repo()
+  symlinkSync(join(r.root, 'docs/navigator'), join(r.root, 'notes'))
+  assert.equal(decision(await pre(r, call(r, 'Write', { file_path: join(r.root, 'notes/new.json') }))), 'deny')
+  assert.equal(decision(await pre(r, call(r, 'Bash', { command: 'echo x > notes/new.json' }))), 'deny')
+  assert.equal(decision(await pre(r, call(r, 'Bash', { command: 'echo x > a.json', }, { cwd: join(r.root, 'docs/navigator') }))), 'deny')
+})
+
+test('D-8 in Orca the denial ends by telling the model to ask the person', async () => {
+  const r = repo()
+  const out = await pre(r, call(r, 'Write', { file_path: NAV(r) }), { env: { ORCA_CHAT_SCRATCH_DIR: '/tmp/x' } })
+  assert.match(reasonOf(out), /ask the person; they can type `\/navigator`\.$/)
+})
+
+test('D-8 outside a repository nothing is active (D-2), and a Read of a protected path is no write', async () => {
+  const r = repo()
+  assert.deepEqual(await pre(r, call(r, 'Read', { file_path: NAV(r) })), {})
+  const out = mkdtempSync(join(tmpdir(), 'nav-none-'))
+  assert.deepEqual(await pre(r, call(r, 'Write', { file_path: join(out, 'docs/navigator/a') }, { cwd: out })), {})
 })
 
 // ---------------------------------------------------------------- UserPromptSubmit: the acts log (D-4, task 3.3)
