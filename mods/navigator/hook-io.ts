@@ -207,12 +207,6 @@ export async function readThresholds(pluginRoot: string): Promise<unknown> {
   return null
 }
 
-/** The role inventory (DD-11) from the plugin root when it is there, else empty. */
-export async function readInventory(pluginRoot: string): Promise<unknown> {
-  const text = await readText(`${pluginRoot}/skills/guardrails/assets/role-inventory.json`)
-  try { return text === null ? {} : JSON.parse(text) } catch { return {} }
-}
-
 /** One inventory file (D-2): parsed, unreadable or unparsable with a short reason (no path), or `null` when there is none. */
 async function readJsonFile(path: string): Promise<FileRead> {
   let text: string

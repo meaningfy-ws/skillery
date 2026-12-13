@@ -520,9 +520,6 @@ export type RoleVerdict = { verdict: 'allow' } | { verdict: 'warn'; text: string
 export type RoleRule<I> = (call: RoleCall, inventory: I) => RoleVerdict
 export type RoleAnswer = { verdict: 'allow' | 'warn' | 'deny'; deny: string[]; warn: string[]; notes: string[]; text: string }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const ROLE_RULES: readonly RoleRule<any>[] = []
-
 export function roleCall(call: Call, who: { agentId?: string; agentType?: string } = {}): RoleCall {
   const command = call.tool === 'Bash' ? call.input?.['command'] : undefined
   return { tool: call.tool, input: call.input ?? {}, commands: typeof command === 'string' ? normalise(command) : [],
