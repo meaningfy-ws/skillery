@@ -378,4 +378,10 @@ In `/plugin`, open `meaningfy-navigator` and its settings:
 removes it. The only file navigator writes in your repository is a change's `deviations.md`, when you
 accept a deviation.
 
+To run one session without navigator, start it with `NAVIGATOR_DISABLE=1` in the environment: every hook
+allows everything. You also need it when navigator itself breaks (a failed load, an error or no answer in
+25 seconds): then a ship, merge, publish or archive in a repository with `openspec/` or `docs/navigator/`
+is denied with the error named, and every other call goes through. A repository already known to be loose
+(a cached loose mode for the session, or a workflow file saying `"mode": "loose"`) is not denied.
+
 Developers changing navigator: see [`docs/development/mods.md`](../development/mods.md).
