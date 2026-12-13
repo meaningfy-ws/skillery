@@ -122,7 +122,7 @@ How far can you trust a passed gate? Less than the word suggests. These limits w
   verb is not caught.
 - **In Orca it cannot tell who is asking.** Some of us run Claude Code through Orca, a desktop client that
   manages several agent sessions. The engine loads and refuses there; that was
-  [tested](../../openspec/changes/workflow-engine/evidence/spikes.md). But a prompt that an agent sends
+  [tested](../../openspec/changes/archive/2026-12-13-workflow-engine/evidence/spikes.md). But a prompt that an agent sends
   through Orca looks the same as one a person typed.
 
 [`navigator.md`](navigator.md#known-leaks) lists the known leaks in full.
@@ -133,7 +133,7 @@ review remain the boundary.**
 
 ## How it was built
 
-The [workflow engine EPIC](../../openspec/changes/workflow-engine/proposal.md) hardened the engine in
+The [workflow engine EPIC](../../openspec/changes/archive/2026-12-13-workflow-engine/proposal.md) hardened the engine in
 four stages.
 
 - **The decision.** Harden our engine, or replace it with another tool that guards Claude Code
@@ -150,8 +150,8 @@ four stages.
 
 Two limits stay by design: a commit after failed checks still passes while building, because the
 checks guard shipping and merging instead, and nobody reads what the acceptance record says. The
-[task list](../../openspec/changes/workflow-engine/tasks.md) shows what of the EPIC is still open,
-such as the live Orca demo; the leaks above are not planned fixes.
+EPIC is archived; its [acceptance record](../../openspec/changes/archive/2026-12-13-workflow-engine/evidence/acceptance.md)
+names what was not shown live in Orca. The leaks above are not planned fixes.
 
 ## Why not LangGraph?
 
@@ -207,7 +207,7 @@ and review decide.
 ### Other Claude Code workflow tools
 
 We are not the only ones filling this gap. The EPIC's
-[comparison](../../openspec/changes/workflow-engine/inputs/research-engines.md) read the code of seven
+[comparison](../../openspec/changes/archive/2026-12-13-workflow-engine/inputs/research-engines.md) read the code of seven
 tools, without running them. To replace ours, a tool must refuse actions inside Claude Code, check
 results rather than the model's word, and take our workflows as data. None does all three:
 

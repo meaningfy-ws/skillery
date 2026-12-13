@@ -202,3 +202,20 @@ normal in conversation.
 host skills, `tools/repo_lint` and `tools/bundle_gen` where they read workflow files, `hooks.yaml`,
 `docs/environment/navigator.md`, `docs/development/mods.md`, four skills' navigator text, tests and
 `tests/features/`, `CHANGELOG.md`, `VERSION`.
+
+## Reconciliation (as delivered)
+
+| Stage | Delivered | PR |
+|---|---|---|
+| 1 | Proof and comparison; the decision that the rest runs (DD-1) | #453 |
+| 2 | Core: gates that check results | #474 |
+| 3 | Command hooks decide; protected paths, per-phase limits, Stop check, progress report; display removed | #489 |
+| 4 | The workflow files migrated to check gates (DD-43); docs, features, CHANGELOG; 4.7 added (DD-44) | #494 |
+
+What Changes, Capabilities and Impact hold as delivered, with three differences:
+- `VERSION` is not bumped here: the MAJOR goes with the release (`meaningfy-release`).
+- Five workflow files keep their gates as triggers that guard nothing (DD-43); the four that guard
+  ship, merge, publish or archive are migrated.
+- Proofs 1, 4 and 5 were not shown live in Orca: the owner skipped the demo on 2026-12-13
+  (`evidence/acceptance.md`). The tests cover them; `PostToolUseFailure`, DD-5 and the 300 ms budget
+  stay unconfirmed live.

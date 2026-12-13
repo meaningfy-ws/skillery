@@ -16,7 +16,7 @@ install it through the `meaningfy-navigator` bundle, and the user guide is
 [`quiet-tools`](#quiet-tools) and `rules-first` (all in `meaningfy-core`; [`hooks.md`](hooks.md)
 describes `rules-first`), and [`lawyer-refusals`](#lawyer-refusals) (`meaningfy-legal`). This page is for whoever changes
 them; the sections up to *Events and signals* describe navigator. The design it follows is the PLAN
-of the `workflow-engine` change (`openspec/changes/workflow-engine/design.md`), which builds on the
+of the `workflow-engine` change (`openspec/changes/archive/2026-12-13-workflow-engine/design.md`), which builds on the
 `navigator` change (`openspec/changes/navigator/design.md`); this page points to them and does not
 restate them.
 
