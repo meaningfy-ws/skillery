@@ -335,7 +335,7 @@ import { offer, thresholdsFrom } from './hygiene.ts'
 import { modelAbove, overspawn, roleOf, secondCheck, unusedSkills } from './dispatch.ts'
 import { decideArchive, decideCommit, decideSpawn, reminder } from './strict.ts'
 import { hygieneAction, modeAction, reconcile, review } from './actions.ts'
-import { rewriteModel } from './lean.ts'
+import { modelAboveCaller } from './lean.ts'
 
 const THRESHOLDS = JSON.parse(readFileSync(join(REPO, 'skills/guardrails/assets/session-thresholds.json'), 'utf8'))
 const T = (() => { const t = thresholdsFrom(THRESHOLDS); assert.ok(t.ok); return t.thresholds })()
@@ -540,8 +540,8 @@ test('s3 PD-7: model ranks by substring; a declared or unranked model is never j
   assert.equal(modelAbove(T, sp('opus', true), 'haiku').length, 0)
   assert.equal(modelAbove(T, sp('fable'), 'haiku').length, 0)
   const s = run({ kind: 'ThresholdsRead', id: id(), raw: THRESHOLDS }, workflows(), read(change(3, 9)))
-  assert.equal(rewriteModel(s, 'opus', 'claude-sonnet-4-5'), 'claude-sonnet-4-5')
-  assert.equal(rewriteModel(s, 'haiku', 'claude-sonnet-4-5'), null)
+  assert.deepEqual(modelAboveCaller(s, 'opus', 'claude-sonnet-4-5'), { asked: 'opus', allowed: 'claude-sonnet-4-5' })
+  assert.equal(modelAboveCaller(s, 'haiku', 'claude-sonnet-4-5'), null)
 })
 
 test('s3 unused skill: a load with another load after it and no tool call; plugin prefix dropped', () => {
@@ -574,10 +574,10 @@ test('s3 strict: no workflow at all → commit, spawn and archive are allowed, n
   assert.equal(reminder(s), null)
 })
 
-test('s3 strict: an accepted over-spawn is not denied; the model rewrite still applies', () => {
+test('s3 strict: an accepted over-spawn is not denied; a model above the caller\'s is still denied', () => {
   const over = { key: 'process:overspawn:t1', message: 'm', remedy: null, owner: 'epic-delivery' }
   const s = reduce(applyState('strict'), { kind: 'Accepted', id: id(), keys: [over.key] })
-  assert.deepEqual(decideSpawn(s, over, 'sonnet'), { model: 'sonnet' })
+  assert.ok('deny' in decideSpawn(s, over, { asked: 'opus', allowed: 'sonnet' }))
   assert.deepEqual(decideSpawn(s, over, null), { allow: true })
 })
 

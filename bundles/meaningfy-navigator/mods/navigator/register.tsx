@@ -2,7 +2,8 @@
 // and the band. Its I/O helpers are in io.ts; everything it decides is in lib/, pure and unit-tested.
 import type { Register } from 'claude-code'
 
-import { overspawnNow, rewriteModel } from './lib/lean.ts'
+import { modelAboveCaller, overspawnNow } from './lib/lean.ts'
+import { subagentLoads } from './lib/process-drift.ts'
 import { settingsFrom, type BandDisplay } from './lib/state.ts'
 import { decideArchive, decideCommit, decideSpawn, reminder } from './lib/strict.ts'
 import { parseAccept } from './lib/deviations.ts'
@@ -78,7 +79,7 @@ export const register: Register = (on, options) => {
     if (e.tool === 'Bash') {
       const s = await state($)
       const o = await denyOpts($)
-      const d = isCommit(e.command) ? decideCommit(s, o) : isArchive(e.command) ? decideArchive(s, o) : null
+      const d = isCommit(e.command) ? decideCommit(s, o, subagentLoads(s)) : isArchive(e.command) ? decideArchive(s, o) : null
       if (d && 'deny' in d) return denied($, d)
     }
     const result = await trackSkillCall($, e, () => next(e))
@@ -98,22 +99,20 @@ export const register: Register = (on, options) => {
     await send($, { kind: 'SpawnAsked', id: `ask:${e.tool_use_id}:${await $.clock.now()}:${e.name ?? e.description}`,
       type: e.subagentType, description: e.description, ...(e.parentAgentId ? { agentId: e.parentAgentId } : {}) })
     const s = await state($)
-    const rewriteTo = rewriteModel(s, e.model, e.parentModel)
-    const d = decideSpawn(s, overspawnNow(s), rewriteTo, await denyOpts($))
+    const d = decideSpawn(s, overspawnNow(s), modelAboveCaller(s, e.model, e.parentModel), await denyOpts($))
     if ('deny' in d) return denied($, d)
     // Pending until it resolves: a skill prompt in between is that subagent's preload (D-4).
     await send($, { kind: 'SpawnStarted', id: `spawnpending:${e.tool_use_id}`, toolUseId: e.tool_use_id, type: e.subagentType,
       at: await $.clock.now() })
     let agentId: string | null = null
     try {
-      const result = await next('model' in d ? { ...e, model: d.model } : e)
+      const result = await next(e)
       if (!result.deny && result.agentId) {
         agentId = result.agentId
         await send($, {
           kind: 'SubagentSpawned', id: `spawn:${e.tool_use_id}:${result.agentId}`, agentId: result.agentId, type: e.subagentType,
           model: result.model, description: e.description, at: await $.clock.now(), parentModel: e.parentModel,
-          // A model strict already moved to the parent's is no breach (DD-41).
-          ...(e.model && !('model' in d) ? { asked: e.model } : {}),
+          ...(e.model ? { asked: e.model } : {}),
         })
       }
       return result

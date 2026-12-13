@@ -147,9 +147,9 @@ export function overspawnNow(s: NavState): Warning | null {
   return (reviews && overspawn(reviews, s.change?.appetite ?? null, s.turnId || 'start', s.turnRoles, riskRecorded(s))[0]) || null
 }
 
-/** Strict: the parent's model when the spawn asks one ranked above it (PD-7). */
-export function rewriteModel(s: NavState, asked: string | undefined, parentModel: string): string | null {
+/** Strict: the model asked and the caller's, when the spawn asks one ranked above it (PD-7); the guard denies it. */
+export function modelAboveCaller(s: NavState, asked: string | undefined, parentModel: string): { asked: string; allowed: string } | null {
   const t = thresholdsFrom(s.thresholds)
   return t.ok && asked && modelAbove(t.thresholds, { agentId: 'next', model: asked, declared: false }, parentModel).length
-    ? parentModel : null
+    ? { asked, allowed: parentModel } : null
 }

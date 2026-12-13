@@ -182,8 +182,8 @@ test('D-32 W6: past 250,000 tokens with a fixer-bound warning, strict mode denie
   for (const d of denied) assert.ok(!/hygiene:/.test((d as { deny: string }).deny), 'no deny names a hygiene warning')
 })
 
-test('probe of D-5: spellings the workflow match rejects do not count (double space, dry run)', () => {
-  for (const c of ['make  check-all', 'make check-all -n', 'make check-all --dry-run', 'make check-all-fast', 'make check-allx',
+test('probe of D-5: spellings the workflow match rejects do not count (dry run, lookalikes)', () => {
+  for (const c of ['make check-all -n', 'make check-all --dry-run', 'make check-all-fast', 'make check-allx',
     'make validate', 'echo make-check-all']) {
     const s = run(...base('SMALL'), ...gateTimes(8, 'f1', c))
     assert.deepEqual(fixerBound(s), [], c)
@@ -192,7 +192,8 @@ test('probe of D-5: spellings the workflow match rejects do not count (double sp
 })
 
 test('probe of D-5: spellings the match accepts do count (chained, env prefix, trailing flags)', () => {
-  for (const c of ['make check-all', 'cd x && make check-all', 'FOO=1 make check-all', 'make check-all 2>&1 | tail -5']) {
+  // two spaces are one separator to the shell, so the normaliser reads them as one (DD-21)
+  for (const c of ['make check-all', 'make  check-all', 'cd x && make check-all', 'FOO=1 make check-all', 'make check-all 2>&1 | tail -5']) {
     assert.equal(run(...base('SMALL'), ...gateTimes(4, 'f1', c)).gateRuns['f1'], 4, c)
   }
 })

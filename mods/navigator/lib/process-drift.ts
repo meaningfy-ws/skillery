@@ -29,15 +29,20 @@ export function clearGateWarnings(warnings: Warning[], gateIds: string[]): Warni
 
 export const loadedSince = (s: NavState, at: number) => new Set(s.skills.filter(k => k.at >= at).map(k => bare(k.name)))
 
-/** The expected skills of the phase, of one kind, not run since it was entered. */
-export function missingExpect(s: NavState, p: Phase, by: 'commit' | 'exit'): string[] {
+/** A skill loaded in a subagent, with the time it started (DD-15): it counts as the lead's does. */
+export type Loaded = { name: string; at: number }
+export const subagentLoads = (s: NavState): Loaded[] => s.subagents.flatMap(a => a.skills.map(name => ({ name, at: a.startedAt })))
+
+/** The expected skills of the phase, of one kind, not run since it was entered (by the lead, or in `extra`). */
+export function missingExpect(s: NavState, p: Phase, by: 'commit' | 'exit', extra: Loaded[] = []): string[] {
   const loaded = loadedSince(s, s.phaseAt)
+  for (const k of extra) if (k.at >= s.phaseAt) loaded.add(bare(k.name))
   return p.expect.filter(x => x.by === by).map(x => bare(x.skill)).filter(k => !loaded.has(k))
 }
 
 /** PD-1: a successful commit while a `by: 'commit'` skill of the phase has not run since it was entered. */
-export function onCommit(s: NavState, p: Phase): Warning[] {
-  return missingExpect(s, p, 'commit').map(k =>
+export function onCommit(s: NavState, p: Phase, extra: Loaded[] = []): Warning[] {
+  return missingExpect(s, p, 'commit', extra).map(k =>
     warning(`process:missing:${p.id}:${k}`, `commit in ${p.id} without ${k}`, k, bare(p.owner)))
 }
 
@@ -58,7 +63,7 @@ export function onEnter(s: NavState, w: Workflow, p: Phase): Warning[] {
     .map(id => gateWarning(w, p, id))
 }
 
-function gateWarning(w: Workflow, p: Phase, id: string): Warning {
+export function gateWarning(w: Workflow, p: Phase, id: string): Warning {
   const g = w.gates![id]!
   const [what, remedy] =
     g.kind === 'skill' ? [`${bare(g.skill)} has not run since its inputs changed`, bare(g.skill)] :

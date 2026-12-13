@@ -124,15 +124,19 @@ test('archive is denied while plan or process drift is open, allowed once accept
   assert.deepEqual(decideArchive(ok), { allow: true })
 })
 
-test('spawn: an over-spawn is denied, a model above the parent is rewritten, loose does neither', () => {
+test('spawn: an over-spawn is denied, a model above the parent is denied (never rewritten), loose does neither', () => {
   const s = run(started(), ...read('strict'))
   const over = { key: 'process:overspawn:t1', message: '6 reviewers, SMALL allows 1', remedy: null, owner: 'epic-delivery' }
   const d = decideSpawn(s, over, null)
   assert.ok('deny' in d)
   assert.equal(d.deny, 'navigator (strict, navigator-strict-spawn): 6 reviewers, SMALL allows 1. Ask the person.')
   assert.equal(d.person, 'navigator (strict): to go on anyway, the person types one of these lines:\nnavigator: accept process:overspawn:t1 "<reason>"\nnavigator: loose')
-  assert.deepEqual(decideSpawn(s, null, 'sonnet'), { model: 'sonnet' })
-  assert.deepEqual(decideSpawn(run(started(), ...read('loose')), over, 'sonnet'), { allow: true })
+  const above = { asked: 'opus', allowed: 'sonnet' }
+  const m = decideSpawn(s, null, above)
+  assert.ok('deny' in m)
+  assert.equal(m.deny, "navigator (strict, navigator-strict-spawn): the spawn asks for opus, above the caller's model. Use sonnet, or a lower model.")
+  assert.equal(m.person, 'navigator (strict): to go on anyway, the person types one of these lines:\nnavigator: loose')
+  assert.deepEqual(decideSpawn(run(started(), ...read('loose')), over, above), { allow: true })
 })
 
 test('the reminder is built from file data only', () => {

@@ -295,7 +295,7 @@ hooks:
     provenance: { skill: spec-stewardship }
     bindings: [{ mechanism: mod, phase: phase-gate, trigger: tool.call(openspec archive) }]
   - id: navigator-strict-spawn
-    intent: In strict mode (the default), keep a subagent spawn within the model rule and the appetite's review set; the model is told why, the person the way out
+    intent: In strict mode (the default), deny a subagent spawn over the appetite's review set or asking a model above the caller's (denied, never rewritten); the model is told why and which model is allowed, the person the way out
     provenance: { skill: guardrails }
     bindings: [{ mechanism: mod, phase: phase-gate, trigger: agent.spawn }]
   - id: navigator-strict-reminder
