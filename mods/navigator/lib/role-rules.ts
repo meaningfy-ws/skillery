@@ -1,6 +1,7 @@
 // The role rules of skillery (role-rules design D-1, D-3, D-4; DEC-4): this file imports only `./shell.ts`. Task 1.2 holds
 // the two pure helpers every rule needs: the role of a call and the match of a command pattern. No I/O.
 
+import { readCommand } from './shell.ts'
 import type { Command } from './shell.ts'
 
 type Inventory = { roles?: Record<string, { agents?: unknown } | null>; bundles?: unknown }
@@ -75,6 +76,55 @@ export function effective(input: RoleInput): Effective {
 export function inventoryNotes(_call: RoleCall, input: RoleInput): RoleVerdict {
   const { notes } = effective(input)
   return notes.length ? { verdict: 'warn', text: `${notes.join('; ')} [role-rule: inventory]` } : { verdict: 'allow' }
+}
+
+type DenyEntry = { id: string; match: string[]; message: string }
+
+const isEntry = (value: unknown): value is DenyEntry =>
+  isObject(value) && typeof value['id'] === 'string' && typeof value['message'] === 'string'
+  && Array.isArray(value['match']) && value['match'].every((m) => typeof m === 'string')
+
+const entriesOf = (holder: unknown): DenyEntry[] => {
+  const list = isObject(holder) ? holder['deny_commands'] : undefined
+  return Array.isArray(list) ? list.filter(isEntry) : []
+}
+
+/**
+ * Pure (D-5 last paragraph): the raw text, cut at shell operators into segments and each segment at blanks and quote
+ * characters; a pattern may start at any word of a segment, so a wrapper or a nesting does not hide it. Only used when
+ * the reading of the command is not complete; it is the one place the raw text is read.
+ */
+function rawMatches(pattern: string, text: string): boolean {
+  for (const segment of text.split(/[;&|()`\n]+/)) {
+    const words = segment.split(/[\s'"\\{}<>$]+/).filter(Boolean).map((word) => ({ text: word, quoted: false, dynamic: false }))
+    for (let i = 0; i < words.length; i++) {
+      if (commandMatches(pattern, { words: words.slice(i), text: '', dir: null, dirKnown: false, env: {}, writes: [] })) return true
+    }
+  }
+  return false
+}
+
+/**
+ * Pure (D-5, second rule): a `Bash` call of a subagent (it has an `agentId`, INV-2) is denied on the first command that
+ * matches an entry of `every_subagent`, then of the caller role's row. The text is the entry's message, the notes of
+ * the inventory when there are any, and the entry id. Never throws: a malformed entry is skipped.
+ */
+export function deniedCommands(call: RoleCall, input: RoleInput): RoleVerdict {
+  const command = call.input['command']
+  if (call.tool !== 'Bash' || !call.agentId || typeof command !== 'string') return { verdict: 'allow' }
+  const { inventory, notes } = effective(input)
+  const role = roleOf(call.agentId, call.agentType, inventory)
+  const roles = isObject(inventory['roles']) ? inventory['roles'] : {}
+  const every = entriesOf(inventory['every_subagent'])
+  // INV-3: the kill rule holds whatever the shipped file holds, also a readable file that lacks it.
+  const entries = [...(every.some((entry) => entry.id === BUILTIN_KILL.id) ? every : [...every, BUILTIN_KILL]), ...entriesOf(roles[role])]
+  const reading = readCommand(command)
+  for (const entry of entries) {
+    const hit = entry.match.some((pattern) =>
+      reading.commands.some((each) => commandMatches(pattern, each)) || (!reading.complete && rawMatches(pattern, command)))
+    if (hit) return { verdict: 'deny', text: `${[entry.message, ...(notes.length ? [notes.join('; ')] : [])].join(' ')} [role-rule: ${entry.id}]` }
+  }
+  return { verdict: 'allow' }
 }
 
 /**
