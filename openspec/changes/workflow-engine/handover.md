@@ -1,41 +1,42 @@
-# Hand-over: workflow-engine, stage 2 done, in review
+# Hand-over: workflow-engine, stage 3 done, merged
 
 ## Done
 
-- Stage 1: tasks 1.1 to 1.6 (spikes, engine comparison, fixtures, the owner's decision).
-- Stage 2: tasks 2.1 to 2.10 on `feature/workflow-engine-stage-2`, rebased on `origin/develop`
-  (2026-12-13), `make validate` green, pushed as a **draft PR into `develop`**. Not merged: the
-  merge needs the owner's yes (P-0009).
-- Challenge: two grouped review runs and the adversarial tester after 2.8; 52 findings, with
-  inputs and dispositions, in [`evidence/review-stage-2.md`](evidence/review-stage-2.md).
-- Fix pass: C-1 to C-9 of DD-28 fixed test-first. `guard-adversarial.test.ts` is in `lib` and has
-  58 tests, all green. What the fix pass settled is DD-31.
-- Check: the checker passed with two title nits, fixed by the lead.
+- Stages 1 and 2 (merged earlier).
+- Stage 3: tasks 3.1 to 3.9 on `feature/workflow-engine-stage-3`, PR #489 into `develop`, merged on
+  local gates (DD-38, P-0009, P-0010). One builder per task (DD-33). The command hooks now decide;
+  `register.tsx` tracks and answers `/navigator`; the status line and band are gone.
+- The user's asks: the warn verdict is carried through `decideCall` (DD-35); `register.tsx` and `io.ts`
+  are in the navigator tsconfig include (DD-34); nit 1 of #474 (an errored Bash call records no
+  deviation) and nit 2 (a typed `/opsx:archive` warning reaches the model, DD-36).
+- Challenge: L1+L2 critical=1 warning=8 suggestion=3; L3+L4+L5 critical=0 warning=8 suggestion=8.
+  Accepted R3-1, R3-2, R3-3 (DD-42), fixed test-first in one pass; the rest is under the floor in
+  DD-42. Checker: 14 of 14 met.
 
 ## Decided since the PLAN
 
-DD-1 to DD-32 in `design.md`, *Delivery decisions*. DD-1, DD-11, DD-12 and DD-32 are the owner's.
-DD-32 (building never blocks; the spawn rule in every mode; the workflow `stage` field) amended the
-stage-2 PR before merge. Stage 3.2 wires `decideCall` into the hook: carry the `warn` verdict
-through it as `register.tsx` does for commit and archive.
+DD-1 to DD-42 in `design.md`, *Delivery decisions*. Stage 3 added DD-33 to DD-42: DD-39 (the
+re-gate rule is data, `activate.unlessTicked`), DD-40 (`_check_mods` impact HIGH, additive, not
+stopped for under P-0010), DD-41 (what `hooks.json` registers), DD-42 (the review).
 
 ## Open
 
-- The owner may overrule DD-7 (Orca prompts count as a person's) and DD-29 (the leak list).
-- Nobody looked at the Orca window to confirm that `systemMessage` is not shown (DD-5).
-- Under the floor: F-1 to F-13 (DD-30, DD-31). F-1 comes back when 3.2 wires the hook.
-- `agent-runtime` stage 4 waits for 3.1 and 3.2; delivery-economy stage 2 waits for 4.1. Tell
-  those sessions if the numbers change.
-- `hooks.yaml`: agent-runtime stage 4 edits the `rules-first` entry and this change the
-  `navigator-*` entries. Whoever lands second rebases.
+- `PostToolUseFailure` is an inferred event name: 4.6 confirms it live.
+- DD-5 (Orca hides `systemMessage`) is still unverified by eye: 4.6.
+- Spawn ledger: two spawns that claim at the same instant may both be refused (each reads the
+  other's claim). It fails closed and a retry passes; not fixed.
+- Dead after D-13: `state.pending`, `SetPending`, `lib/actions.ts`; the 4.1 brief removes them.
+- Under the floor: the DD-42 list. Two belong to stage 4 by task: the band and buttons still named in
+  `navigator.md`, and a Node 23.6 requirement line (4.3); the 300 ms budget measured through
+  `hook.mjs` on a matched call (4.6).
+- `agent-runtime` and `delivery-economy` are archived on `develop`: nobody to tell.
 
 ## Next
 
-1. The owner merges the stage-2 PR.
-2. Stage 3 in a fresh session, from `develop`: 3.1, then 3.2, then the rest of the stage in
-   `tasks.md` order.
+Stage 4 in this session or a fresh one, from `develop`: 4.1 first (with the dead-code removal),
+then 4.2 to 4.5, 4.6 last. 4.6 needs the owner to run the `@manual` Orca demo, or to say skip.
 
 ## Prompt
 
-Deliver stage 3 of `openspec/changes/workflow-engine` as the team lead, starting with 3.1 and 3.2.
-Read `handover.md`, `tasks.md` stage 3, and DD-24 to DD-31 of `design.md`.
+Deliver stage 4 of `openspec/changes/workflow-engine` as the team lead, then accept and archive.
+Read `handover.md`, `tasks.md` stage 4, and DD-39 to DD-42 of `design.md`.
