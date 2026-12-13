@@ -197,15 +197,17 @@ Navigator reads the thresholds in `guardrails` and, at the end of each turn:
 
 - advises compacting at a safe point (a commit, after a phase or a task group is done) once the
   context is large enough;
-- advises a fresh session at a task boundary (a commit with every task ticked, a merged PR, an
-  archived change);
+- advises a fresh session at a task boundary (a commit with every task ticked, an archived change, or
+  a merged PR when no EPIC is open);
 - mid-step, with a large context, warns `context N% mid-step`: finish the step, commit, then
   compact (`guardrails`).
 
 These are advice in a warning; there is no button, and you compact or start the session yourself.
 
-Between delivery stages you do not compact: the stage ends with a hand-over note committed as its
-pull request's last commit, and the next stage starts in a fresh session from it (`epic-delivery`).
+A stage merge inside an open EPIC (a followed change that is not archived and still has an unticked
+task) is a compaction, not a fresh session: navigator offers compaction there and no fresh session.
+The stage ends with a hand-over note committed as its pull request's last commit (`epic-delivery`).
+A merged PR after the archive still offers a fresh session.
 
 It also flags a subagent that only did a lookup, a subagent report longer than the limit, more
 reviewers in one turn than the appetite's review set, a missing second check before a push, PR or
