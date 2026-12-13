@@ -6,8 +6,9 @@ description: >
   (epic-planner), reviewing (code-reviewer) or committing.
 type: delegated
 model: sonnet
+effort: medium
 color: blue
-tools: [Read, Edit, Write, Glob, Grep, Bash, ToolSearch, mcp__serena__get_symbols_overview, mcp__serena__find_symbol, mcp__serena__find_referencing_symbols, mcp__serena__replace_symbol_body, mcp__serena__insert_after_symbol, mcp__ast-grep__find_code]
+tools: [Read, Edit, Write, Glob, Grep, Bash, ToolSearch, mcp__serena__get_symbols_overview, mcp__serena__find_symbol, mcp__serena__find_referencing_symbols, mcp__serena__replace_symbol_body, mcp__serena__insert_after_symbol, mcp__serena__get_diagnostics_for_file, mcp__ast-grep__find_code]
 disallowedTools: [Agent]
 skills:
   - cosmic-python

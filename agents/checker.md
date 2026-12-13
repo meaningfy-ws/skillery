@@ -7,6 +7,7 @@ description: >
   Not for reviewing code through lenses (code-reviewer) or fixing what it finds (implementer).
 type: delegated
 model: sonnet
+effort: low
 color: yellow
 tools: [Read, Grep, Glob, Bash]
 disallowedTools: [Write, Edit, NotebookEdit, Agent]

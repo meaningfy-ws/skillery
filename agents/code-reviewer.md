@@ -11,7 +11,7 @@ description: >
 type: delegated
 model: sonnet
 color: yellow
-tools: [Read, Grep, Glob, Bash, ToolSearch, mcp__serena__get_symbols_overview, mcp__serena__find_symbol, mcp__serena__find_referencing_symbols]
+tools: [Read, Grep, Glob, Bash, ToolSearch, mcp__serena__get_symbols_overview, mcp__serena__find_symbol, mcp__serena__find_referencing_symbols, mcp__serena__get_diagnostics_for_file]
 disallowedTools: [Write, Edit, NotebookEdit, Agent]
 skills:
   - meaningfy-code-review

@@ -14,7 +14,7 @@ skills:
   - executive-communication
   - guardrails
 metadata:
-  role: builder
+  role: proposal
   purpose: proposals
   area: sales
   subject: semantic-data

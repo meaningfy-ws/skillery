@@ -19,7 +19,7 @@ skills:
   - executive-communication
   - guardrails
 metadata:
-  role: builder
+  role: sales
   purpose: crm
   area: sales
   subject: generic
