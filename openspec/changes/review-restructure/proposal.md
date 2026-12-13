@@ -11,6 +11,12 @@
 > **Starts after:** `workflow-engine` archived. Siblings: `flow-delivery` and `evidence-scope` edit
 > `epic-delivery` too; neither waits, whichever lands second rebases.
 
+> **Folded in, 2026-12-13, after the gate:** the former EPIC `retire-scenario-sign-off` (the owner's
+> request to stop signing off scenarios; rule R-0033 already stops the step in practice) is task 2.10.
+> Its seed and hand-over are in
+> [`inputs/retire-scenario-sign-off-seed.md`](inputs/retire-scenario-sign-off-seed.md) and
+> [`inputs/retire-scenario-sign-off-handover.md`](inputs/retire-scenario-sign-off-handover.md).
+
 ## Appetite
 
 **LARGE** (DEC-1). A boundary moves inside one skill and its agent, five lenses becoming three; the
@@ -119,7 +125,7 @@ ids are given so the spec deltas' citations stay valid.
 - No change to the severity floor or its enforcement; the 263 accepted non-Critical findings are a
   follow-up, not this EPIC.
 - No moving of clean-code and naming findings to Suggestions beyond DEC-7's cap.
-- No work in `workflow-engine`'s engine or `test-control`'s stage.
+- No work in `workflow-engine`'s engine or in the test-control part of `role-rules`.
 
 ---
 
