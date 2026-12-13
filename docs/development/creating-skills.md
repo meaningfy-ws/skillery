@@ -235,7 +235,9 @@ Put the before/after on the failure case in the PR.
    re-bundle, description or facet change.
 3. Add the skill to its bundle's cell in the README's **What's inside** table and update the skill
    count above it.
-4. Run `make validate` until it is green.
+4. Add a row for the skill to `skills/skill-orchestration/references/<bundle>.md`, the file of the
+   bundle that declares it; `orchestration_coverage` checks it.
+5. Run `make validate` until it is green.
 
 Every later edit to a skill — content or membership — needs `make bundles`, whose copies you commit.
 
