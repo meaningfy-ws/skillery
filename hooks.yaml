@@ -275,10 +275,11 @@ hooks:
     provenance: { skill: guardrails }
     bindings: [{ mechanism: mod, phase: quality, trigger: PreToolUse(Bash) }]
   - id: rules-first
-    intent: Print the rule routing at session start; deny a memory write of a feedback or user note, a preference goes to the rulebook
+    intent: Print the rule routing at session start; give a subagent whose role has an activity its rules at its start; deny a memory write of a feedback or user note, a preference goes to the rulebook
     provenance: { skill: rulebook }
     bindings:
       - { mechanism: mod, phase: quality, trigger: SessionStart }
+      - { mechanism: mod, phase: quality, trigger: SubagentStart }
       - { mechanism: mod, phase: quality, trigger: PreToolUse(Write|Edit|MultiEdit) }
   - id: feature-branch-before-commit
     intent: Ensure on a feature branch before git commit

@@ -23,6 +23,14 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   a field of agent frontmatter (`checker` and `ops-watch` run at `low`, `implementer` at `medium`).
   `make skill-inventory` renders the activity table in `activity-tools.md` and a new page,
   `docs/development/agent-roles.md`, with the role table.
+- **Subagents get their rules at their start.** The `rules-first` mod now gives a subagent whose
+  role has a rules activity in the role inventory (`implementer`, `code-reviewer`, `checker`) the
+  rule lines of that activity when it starts, under `Rules (rules-first):`. The lead pastes rules
+  only for other agents or another activity; the builder card's Rules line says so.
+- **Audit how subagents ran.** `agent_audit.py agents --inventory <path>` (in
+  `session-retrospective`) counts per agent type the runs and models, writes by Bash against Edit
+  and Serena, sandbox bypasses, whether rules came at the start, and each Opus run outside its
+  role; counts only, never text.
 - **`implementer` and `code-reviewer` read Serena diagnostics.** After editing, the implementer
   checks a Python file with `get_diagnostics_for_file` and reports what it fixed and left; the
   reviewer turns a diagnostic the change introduced into a finding. `project-setup` now scaffolds a
@@ -88,6 +96,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- **A wrapped sleep loop is denied like a bare one.** `no-poll-loops` now reads the script of
+  `bash -c`, `sh -c` and `zsh -c` as a command, and looks past `env`, `nohup` and `sudo`, so
+  `timeout 120 bash -c 'while …; do sleep 5; done'` is denied too.
 - **A merge grant may name your local full gates instead of CI** (#415). `epic-delivery` let no
   grant waive "merge only on green CI", so a lead told "don't wait for CI" had to break the skill.
   A grant may now name a green full-gates run on the PR's head commit as the merge condition; the

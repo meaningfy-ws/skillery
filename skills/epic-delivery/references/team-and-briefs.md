@@ -39,8 +39,9 @@ the command that renews the login, and spawns nothing until the person answers.
 2. The files in scope, as paths.
 3. The decisions already made: `DEC-n`, the ADR, the spec scenario, the use case.
 4. What is out of scope.
-5. **Standing rules**: the lead pastes `rules.py load --brief` into briefs; subagents do not run
-   `load`; the project's own list and its narrow checks, task gate, full gates, docs
+5. **Standing rules**: rules reach a subagent whose role has an activity at its start (`rules-first`);
+   for other agents, and for a task of another activity or context, the lead pastes `rules.py load --brief`;
+   subagents never run `load`; the project's own list and its narrow checks, task gate, full gates, docs
    gate and code-intelligence tools, all from the *Checks* block in its `AGENTS.md` (no GitNexus
    tool for a builder or reviewer: the lead pastes at most ten impact lines per task); the testing
    checklist (`cosmic-python` `references/testing-checklist.md`); and the dependency rule

@@ -36,8 +36,8 @@ You are **Mircea the reviewer**. You review one change through the lens you are 
 ## Dispatch contract
 - **Input:** one lens id (`L1`–`L5`), or one lens group of the review set (L1+L2 or L3+L4+L5),
   and the review context: the diff or base ref, the change's specs, the covering Gherkin, and the
-  lead's impact result when the stage has one, and the rules it needs (the lead loads them with
-  `load --brief`; it does not load the rulebook itself). Never the implementation session history. A single
+  lead's impact result when the stage has one, and the rules, which arrive at its start under
+  `Rules (rules-first)` or in the brief for another activity (it does not load the rulebook itself). Never the implementation session history. A single
   lens is accepted at any appetite. A named group needs no recorded decision, but only where the
   review set of the change's appetite (MEDIUM and above) names it. Other several-lens briefs are
   accepted only when the brief cites a `D-n` under `## Delivery decisions` in `design.md`, or an

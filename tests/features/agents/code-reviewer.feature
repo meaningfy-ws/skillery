@@ -180,11 +180,13 @@ Feature: code-reviewer reviews one change through one lens or one lens group, or
     Then it calls Serena's `get_diagnostics_for_file` on the file and edits nothing
     And a diagnostic the change introduced stands in the findings with its file and line
 
-  # Traces to: D-14; spec rules-first-routing (Rules reach a subagent through its brief).
-  Scenario: The rules arrive in the brief
-    Given the lead pasted the rules from `load --brief` in the brief
-    When the caller dispatches the code-reviewer with lens "L1"
-    Then it does not load the rulebook itself
+  # Traces to: agent-runtime D-11; spec rules-first-routing (Rules reach a subagent through its brief).
+  @manual
+  Scenario: The rules arrive at its start
+    Given the brief holds no rules
+    When the caller dispatches the code-reviewer on one lens
+    Then its transcript holds a `Rules (rules-first):` block that names the activity `code-review`
+    And it does not load the rulebook itself
 
   # Traces to: orchestrate-external-skills D-13, D-16; spec skill-orchestration (The orchestrator is reached from a pointer line).
   Scenario: A goal where external skills help goes through skill-orchestration

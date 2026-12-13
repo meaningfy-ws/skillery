@@ -156,7 +156,8 @@ the wrapper fix in `no-poll-loops`, where the miss is, and rules at start in
 nothing. The builder card's Rules line becomes: "given at your start (no `Rules (rules-first)` block:
 say so); extra: <rules of another activity or context, else none>". For agents without an activity the
 lead pastes the rules, as today. The spike said yes, so DEC-16's other branch, a check on the brief, is
-not built.
+not built. The bodies of `implementer`, `code-reviewer` and `checker` say the same (stage 4 review,
+spec lens; promoted to Critical by the lead: they contradicted the signed-off scenario).
 
 ### D-12: One audit script (DEC-18)
 
@@ -207,6 +208,10 @@ runs, and the lead reads "pass `model`, or name a catalogue agent [role-rule: sp
 | INV-1 | An agent type has one role or is `unlisted` | holds: `implementer` in `builder` only; breaks: also in `fixer.agents` | create, update, replace: the inventory, an agent file; delete: a row; bulk, internal: none | lint, and a property over random inventories |
 | INV-2 | A command gets the same verdict bare and wrapped | holds: `pkill -f x` and `timeout 5 bash -c 'pkill -f x'` denied; breaks: the second runs | create, update: a rule or the normaliser; replace, delete, bulk, internal: none | property: commands × wrappers, for `role-rules.ts` and `no-poll-loops` |
 | INV-3 | Listed entries stay within the caps of D-1 | holds: 52 entries, 17,537; breaks: one `entry` of 321 | create, update: a description; replace: a merge of two branches; bulk: adopted skills; delete, internal: none | lint on the merged tree, in CI |
+
+Stage 4 review, safety lens: `bash -o pipefail -c`, `bash -c -- …` and `sudo --user x …` broke INV-2
+in `no-poll-loops`; promoted to Critical by the lead and fixed. `sudo -i`, `sudo -s` and
+`timeout -s KILL` stay outside it.
 
 ## Error matrix
 
