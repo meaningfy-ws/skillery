@@ -129,6 +129,7 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases` (from the release af
 | Write docs / a README, or the manuals and architecture pages a change owes (cold-read checked) | `technical-writing` (the documentation workflow; its Quick Start has a worked example) |
 | Write a clear explainer / blog-style explanation | `explanatory-writing` |
 | Understand what the voice and writing skills cover, or add a register, channel or genre | [`docs/environment/communication.md`](docs/environment/communication.md) |
+| Understand how the workflow engine works, and why we do not use LangGraph | [`docs/environment/workflow-engine.md`](docs/environment/workflow-engine.md) |
 | Keep your rules for agents: load them, learn new ones, review them weekly | `rulebook` · `rule-learner` · `rule-steward`, in `meaningfy-core` (how they work: [`docs/environment/rules.md`](docs/environment/rules.md); settings in [`docs/environment/setup.md`](docs/environment/setup.md); the Langfuse deployment they need: [`docs/environment/langfuse-deployment-spec.md`](docs/environment/langfuse-deployment-spec.md)) |
 | Know how a piece of work (code, doc, post, offer, contract) will succeed or fail, and which checks it needs | `test-strategy` (the loop, the questions, the matrix per activity family) → the skill that owns each check |
 | Write or fix UI tests in Cypress or Playwright | `ui-testing` (nine rules, one line per tool, the accessibility, browser and broken-screen checks) → `bdd-gherkin` (the features) |
