@@ -371,7 +371,7 @@ flowchart LR
 
 ## Relations
 
-Same bundle containers as the Map, but skill boxes are now colour-coded by **purpose** (one dark shade per value) instead of uniform dark — at this many edges, colour is what makes the grouping legible without tracing every line. Two line types, not one: a **thick solid** arrow is *depends on* (101 edges, mechanically parsed from each skill's own "Delegates" text — a skill explicitly handing something off to another); a **thin dashed** arrow is *related* (246 edges, everything else in the "Related" list — weaker, a "see also" rather than a hand-off). Kept separate from the Map's classification edges — 347 relation edges plus 59 classification edges in one diagram was tried and was a long-crossing-line mess, confirmed by actually rendering it.
+Same bundle containers as the Map, but skill boxes are now colour-coded by **purpose** (one dark shade per value) instead of uniform dark — at this many edges, colour is what makes the grouping legible without tracing every line. Two line types, not one: a **thick solid** arrow is *depends on* (103 edges, mechanically parsed from each skill's own "Delegates" text — a skill explicitly handing something off to another); a **thin dashed** arrow is *related* (246 edges, everything else in the "Related" list — weaker, a "see also" rather than a hand-off). Kept separate from the Map's classification edges — 349 relation edges plus 59 classification edges in one diagram was tried and was a long-crossing-line mess, confirmed by actually rendering it.
 
 ```mermaid
 %%{init: {'flowchart': {'nodeSpacing': 12, 'rankSpacing': 45, 'curve': 'basis'}}}%%
@@ -490,6 +490,7 @@ flowchart LR
   s_estimation ==> s_decision_package
   s_executive_communication ==> s_technical_writing
   s_executive_communication ==> s_meaningfy_voice
+  s_executive_communication ==> s_guardrails
   s_linkml_engineering ==> s_conceptual_modelling
   s_linkml_engineering ==> s_formal_reasoning
   s_modelling_conventions ==> s_conceptual_modelling
@@ -510,6 +511,7 @@ flowchart LR
   s_proposal_writing ==> s_executive_communication
   s_proposal_writing ==> s_decision_package
   s_proposal_writing ==> s_semantic_consulting_coach
+  s_proposal_writing ==> s_guardrails
   s_rule_learner ==> s_rulebook
   s_rule_learner ==> s_rule_steward
   s_rule_steward ==> s_rulebook
@@ -910,7 +912,7 @@ The advisory role: semantic-technologies coaching, the Decision Package, and exe
 |---|---|---|---|---|---|---|---|---|---|
 | [`semantic-consulting-coach`](../skills/semantic-consulting-coach/SKILL.md) | Use when someone running a semantic-technologies or data consulting business (ontologies, knowledge graphs, MDM) wants to think through a service-design, pricing, partnering, B2B sale, B2G tender or negotiation decision before committing. | `advising` | `consulting` | `semantic-data` | `precise` | `advise` | `stable` | `executive-communication`, `decision-package` | `decision-package`, `proposal-writing`, `sales-qualification`, `sales-conversations`, `sales-pipeline-custody`, `executive-communication`, `writing-antipatterns` |
 | [`decision-package`](../skills/decision-package/SKILL.md) | Produce the Decision Package, the paid deliverable of a consulting Proof of Value: recommendation, scope, roadmap, buy/build/defer, execution brief. | `advising` | `consulting` | `semantic-data` | `profiled` | `advise` | `stable` | `semantic-consulting-coach`, `executive-communication` | `semantic-consulting-coach`, `executive-communication`, `proposal-writing`, `estimation`, `writing-antipatterns` |
-| [`executive-communication`](../skills/executive-communication/SKILL.md) | Use when turning rough input into a persuasive executive message: a board paper, proposal, client recommendation, email or slide outline. | `content` | `cross-cutting` | `generic` | `profiled` | `any` | `stable` | `technical-writing`, `meaningfy-voice` | `meaningfy-voice`, `proposal-writing`, `sales-operations`, `sales-pipeline-custody`, `sales-accounts`, `sales-conversations`, `decision-package`, `semantic-consulting-coach`, `technical-writing`, `explanatory-writing`, `writing-antipatterns` |
+| [`executive-communication`](../skills/executive-communication/SKILL.md) | Use when turning rough input into a persuasive executive message: a board paper, proposal, client recommendation, email or slide outline. | `content` | `cross-cutting` | `generic` | `profiled` | `any` | `stable` | `technical-writing`, `meaningfy-voice`, `guardrails` | `meaningfy-voice`, `proposal-writing`, `sales-operations`, `sales-pipeline-custody`, `sales-accounts`, `sales-conversations`, `decision-package`, `semantic-consulting-coach`, `technical-writing`, `explanatory-writing`, `writing-antipatterns` |
 
 ## meaningfy-sales
 
@@ -918,7 +920,7 @@ The commercial role: proposal and offer writing, and estimation.
 
 | Skill / agent | Summary | purpose | area | subject | posture | stage | maturity | Depends on / loads | Related |
 |---|---|---|---|---|---|---|---|---|---|
-| [`proposal-writing`](../skills/proposal-writing/SKILL.md) | Produce the proposal and Statement of Work (SoW) that frames the paid Proof of Value offer, with an explicit in/out scope boundary, priced as a fixed frame. | `proposals` | `sales` | `semantic-data` | `profiled` | `sell` | `stable` | `estimation`, `executive-communication`, `decision-package`, `semantic-consulting-coach` | `estimation`, `decision-package`, `sales-qualification`, `sales-conversations`, `executive-communication`, `semantic-consulting-coach`, `writing-antipatterns`, `contract-practice` |
+| [`proposal-writing`](../skills/proposal-writing/SKILL.md) | Produce the proposal and Statement of Work (SoW) that frames the paid Proof of Value offer, with an explicit in/out scope boundary, priced as a fixed frame. | `proposals` | `sales` | `semantic-data` | `profiled` | `sell` | `stable` | `estimation`, `executive-communication`, `decision-package`, `semantic-consulting-coach`, `guardrails` | `estimation`, `decision-package`, `sales-qualification`, `sales-conversations`, `executive-communication`, `semantic-consulting-coach`, `writing-antipatterns`, `contract-practice` |
 | [`estimation`](../skills/estimation/SKILL.md) | A lightweight fixed-cost scoping and estimation checklist: work breakdown, PERT-weighted effort, uncertainty ranges, assumptions, exclusions and contingency. | `offers` | `sales` | `generic` | `reusable` | `sell` | `stable` | `proposal-writing`, `decision-package` | `proposal-writing`, `decision-package`, `sales-qualification`, `sales-conversations` |
 | [`sales-pipeline-custody`](../skills/sales-pipeline-custody/SKILL.md) | Use when an Odoo deal or lead is placed, moved, starred or checked for rot, or before a sales agent writes to Odoo: the five pipelines, write policy. | `crm` | `sales` | `generic` | `precise` | `sell` | `experimental` | — | `sales-operations`, `sales-accounts`, `sales-qualification`, `sales-conversations`, `guardrails`, `executive-communication`, `semantic-consulting-coach` |
 | [`sales-accounts`](../skills/sales-accounts/SKILL.md) | Use when a company or person must be found, added, profiled or deduplicated in Odoo before any contact is created, or a won client's health reviewed. | `crm` | `sales` | `generic` | `profiled` | `sell` | `experimental` | — | `sales-pipeline-custody`, `sales-qualification`, `sales-conversations`, `sales-operations`, `executive-communication` |
