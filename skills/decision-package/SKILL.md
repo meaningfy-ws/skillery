@@ -9,6 +9,7 @@ metadata:
   posture: profiled
   stage: advise
   maturity: stable
+  invocation: entry
 ---
 
 # Decision Package

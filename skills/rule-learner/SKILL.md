@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: any
   maturity: experimental
+  invocation: entry
 ---
 
 # Rule Learner

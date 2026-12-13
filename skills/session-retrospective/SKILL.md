@@ -2,6 +2,7 @@
 name: session-retrospective
 description: "Use this skill after an EPIC is archived, or before a decision about delivery cost or process (for example how much testing a stage deserves), to review where agent-session time and money actually went: run the digest and report scripts over the CLI's local transcripts, then read the signals and the rounds table instead of guessing. Owns running and reading that review, and the Langfuse usage report of sessions. The mark line is defined by epic-delivery; the Langfuse usage report of rules is rule-steward."
 license: Apache 2.0
+disable-model-invocation: true
 metadata:
   purpose: software-development
   area: coding
@@ -9,6 +10,7 @@ metadata:
   posture: precise
   stage: any
   maturity: experimental
+  invocation: procedure
 ---
 
 # Session retrospective

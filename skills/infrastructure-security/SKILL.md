@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: release
   maturity: experimental
+  invocation: reference
 ---
 
 # Infrastructure Security

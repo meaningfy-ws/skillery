@@ -9,6 +9,7 @@ metadata:
   posture: reusable
   stage: sell
   maturity: stable
+  invocation: entry
 ---
 
 # Estimation

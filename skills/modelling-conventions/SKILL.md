@@ -9,6 +9,7 @@ metadata:
   posture: reusable
   stage: design
   maturity: stable
+  invocation: reference
 ---
 
 # Modelling Conventions

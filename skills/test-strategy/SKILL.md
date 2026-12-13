@@ -9,6 +9,7 @@ metadata:
   posture: profiled
   stage: any
   maturity: experimental
+  invocation: entry
 ---
 
 # Test Strategy

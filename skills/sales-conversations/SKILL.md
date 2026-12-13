@@ -9,6 +9,7 @@ metadata:
   posture: profiled
   stage: sell
   maturity: experimental
+  invocation: entry
 ---
 
 # Sales Conversations

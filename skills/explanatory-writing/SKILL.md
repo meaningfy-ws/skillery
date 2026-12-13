@@ -9,6 +9,7 @@ metadata:
   posture: reusable
   stage: any
   maturity: stable
+  invocation: entry
 ---
 
 # Explanatory Writing

@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: build
   maturity: experimental
+  invocation: entry
 ---
 
 # EPIC Delivery

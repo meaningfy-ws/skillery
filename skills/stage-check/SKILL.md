@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: verify
   maturity: experimental
+  invocation: reference
 ---
 
 # Stage Check

@@ -9,6 +9,7 @@ metadata:
   posture: reusable
   stage: shape
   maturity: stable
+  invocation: entry
 ---
 
 # Clarity Gate

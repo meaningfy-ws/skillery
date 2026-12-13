@@ -10,6 +10,7 @@ metadata:
   posture: precise
   stage: build
   maturity: stable
+  invocation: entry
 ---
 
 # Cosmic Python: code structure inside a service

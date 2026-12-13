@@ -9,6 +9,7 @@ metadata:
   posture: reusable
   stage: any
   maturity: experimental
+  invocation: entry
 ---
 
 # Corpus Repository

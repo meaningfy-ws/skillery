@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: design
   maturity: stable
+  invocation: entry
 ---
 
 # LinkML Engineering

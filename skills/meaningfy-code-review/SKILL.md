@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: verify
   maturity: stable
+  invocation: entry
 ---
 
 # Meaningfy Code-Review

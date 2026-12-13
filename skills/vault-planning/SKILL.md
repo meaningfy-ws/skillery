@@ -10,6 +10,7 @@ metadata:
   posture: precise
   stage: any
   maturity: stable
+  invocation: entry
 ---
 
 # Vault Planning
@@ -72,9 +73,11 @@ A plan the owner did not state is not written. If the owner wants no plan for a 
    (in both project homes, as `vault-conventions` defines them), and `To-Do.md` items older than two
    weeks. Ask what to do with each (the owner acts, or names a skill such as `vault-promote`); change
    nothing yourself.
-3. **Weekly only, the rules step:** run `rule-steward`. It reports the rule candidates waiting in
-   `00 Inbox/proposed/`, the usage flags, the lint findings and the failing golden examples; the owner
-   approves, edits, rejects or leaves each one, and the decisions are applied in this session.
+3. **Weekly only, the rules step:** ask the owner to type `/meaningfy-core:rule-steward`, and go on
+   after it; if the owner answers "not this week", go on and leave the candidates where they are. The
+   steward reports the rule candidates waiting in `00 Inbox/proposed/`, the usage flags, the lint
+   findings and the failing golden examples; the owner approves, edits, rejects or leaves each one,
+   and the decisions are applied in this session.
 4. **Ask** for wins, misses (with one line of why), what carries over, and what the next period should
    focus on. Offer what the records show; the owner confirms.
 5. **Write** `04 Daily/reviews/<period>.md` (`kind: review`, `period`, `horizon`) with the four

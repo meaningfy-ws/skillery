@@ -9,6 +9,7 @@ metadata:
   posture: reusable
   stage: verify
   maturity: experimental
+  invocation: entry
 ---
 
 # UI testing

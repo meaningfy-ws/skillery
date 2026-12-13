@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: build
   maturity: stable
+  invocation: entry
 ---
 
 # Project Setup

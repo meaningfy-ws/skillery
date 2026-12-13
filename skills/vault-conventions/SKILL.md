@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: any
   maturity: stable
+  invocation: reference
 ---
 
 # Vault Conventions

@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: release
   maturity: stable
+  invocation: entry
 ---
 
 # Meaningfy Release Lifecycle

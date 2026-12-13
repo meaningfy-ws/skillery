@@ -10,6 +10,7 @@ metadata:
   posture: precise
   stage: advise
   maturity: stable
+  invocation: entry
 ---
 
 # Semantic Consulting Coach

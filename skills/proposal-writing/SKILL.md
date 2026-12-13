@@ -9,6 +9,7 @@ metadata:
   posture: profiled
   stage: sell
   maturity: stable
+  invocation: entry
 ---
 
 # Proposal Writing

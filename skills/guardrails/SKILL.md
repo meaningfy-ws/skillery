@@ -9,6 +9,7 @@ metadata:
   posture: reusable
   stage: verify
   maturity: stable
+  invocation: reference
 ---
 
 # Guardrails

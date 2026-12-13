@@ -2,6 +2,7 @@
 name: rule-steward
 description: "Use this skill when the weekly review of a Meaningfy vault reaches its rules step, or when the owner asks how their rules are doing: read the window's rule usage from Langfuse, run the lint and the golden examples, review the staged rule candidates, flag rules never loaded, never cited, overridden, violated or stale, propose retire, revise, merge, split, confirm or promote for each, and apply only what the owner approves. Stops when Langfuse is not reachable. Drafting rules from the owner's words is rule-learner; the weekly review as a whole is vault-planning."
 license: Apache 2.0
+disable-model-invocation: true
 metadata:
   purpose: knowledge
   area: personal
@@ -9,6 +10,7 @@ metadata:
   posture: precise
   stage: any
   maturity: experimental
+  invocation: procedure
 ---
 
 # Rule Steward

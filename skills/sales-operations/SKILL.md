@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: sell
   maturity: experimental
+  invocation: entry
 ---
 
 # Sales Operations

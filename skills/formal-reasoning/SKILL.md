@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: design
   maturity: experimental
+  invocation: entry
 ---
 
 # Formal Reasoning

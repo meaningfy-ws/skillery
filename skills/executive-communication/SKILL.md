@@ -10,6 +10,7 @@ metadata:
   posture: profiled
   stage: any
   maturity: stable
+  invocation: entry
 ---
 
 # Executive Communication

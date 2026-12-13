@@ -9,6 +9,7 @@ metadata:
   posture: reusable
   stage: design
   maturity: stable
+  invocation: entry
 ---
 
 # Solution architecture
