@@ -33,7 +33,7 @@ reachable the run follows step 1 of `SKILL.md`: a partial note, and no stamp.
 
 ## What the command line allows
 
-Four `Bash` rules, each the exact call from `SKILL.md`, and one edit rule:
+Four `Bash` rules, each the exact call from `SKILL.md`, one edit rule and one read rule:
 
 - `python3 <home>/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/*/skills/rulebook/scripts/rules.py stats`
   and the same path with `lint --store vault`, `check --golden` and `reported`. `<home>` is the home
@@ -41,6 +41,9 @@ Four `Bash` rules, each the exact call from `SKILL.md`, and one edit rule:
   path). A rule does not cover a compound command, and no write subcommand is on the list.
 - `Edit(./04 Daily/rule-steward/**)`, relative to the vault root where the command starts; it covers
   the Write tool too.
+- `Read(/<home>/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/**)`: the run reads this
+  page for the note's format, and the plugin folder is outside the vault. `<home>` starts with `/`,
+  so the rule starts with `//`, which marks an absolute path.
 
 ## Linux (cron)
 
@@ -54,19 +57,20 @@ stays on one line):
 
 ```
 PATH=<folder of claude>:/usr/local/bin:/usr/bin:/bin
-0 8 * * 1 . "<owner folder>/rule-steward.env" && cd "<vault path>" && claude -p "/meaningfy-core:rule-steward report" --permission-mode default --permission-prompts none --allowedTools "Bash(python3 <home>/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/*/skills/rulebook/scripts/rules.py stats)" "Bash(python3 <home>/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/*/skills/rulebook/scripts/rules.py lint --store vault)" "Bash(python3 <home>/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/*/skills/rulebook/scripts/rules.py check --golden)" "Bash(python3 <home>/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/*/skills/rulebook/scripts/rules.py reported)" "Edit(./04 Daily/rule-steward/**)" >> "<owner folder>/rule-steward.log" 2>&1
+0 8 * * 1 . "<owner folder>/rule-steward.env" && cd "<vault path>" && claude -p "/meaningfy-core:rule-steward report" --permission-mode default --permission-prompts none --allowedTools "Bash(python3 <home>/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/*/skills/rulebook/scripts/rules.py stats)" "Bash(python3 <home>/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/*/skills/rulebook/scripts/rules.py lint --store vault)" "Bash(python3 <home>/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/*/skills/rulebook/scripts/rules.py check --golden)" "Bash(python3 <home>/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/*/skills/rulebook/scripts/rules.py reported)" "Edit(./04 Daily/rule-steward/**)" "Read(/<home>/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/**)" >> "<owner folder>/rule-steward.log" 2>&1
 ```
 
 ## Windows (Task Scheduler)
 
 Set the three `LANGFUSE_*` variables as user environment variables. Put the command in
 `rule-steward.cmd` in the owner folder (outside the vault), so the task line stays short and free of
-nested quotes. Write the four `Bash` rules as above, with `python` and the Windows path:
+nested quotes. Write the four `Bash` rules and the read rule as above, with `python` and the Windows
+path (the Windows form of the read rule is not tested yet):
 
 ```
 @echo off
 cd /d "<vault path>"
-claude -p "/meaningfy-core:rule-steward report" --permission-mode default --permission-prompts none --allowedTools "Bash(python <home>\.claude\plugins\cache\meaningfy-skillery\meaningfy-core\*\skills\rulebook\scripts\rules.py stats)" <the other three Bash rules> "Edit(./04 Daily/rule-steward/**)" >> "<owner folder>\rule-steward.log" 2>&1
+claude -p "/meaningfy-core:rule-steward report" --permission-mode default --permission-prompts none --allowedTools "Bash(python <home>\.claude\plugins\cache\meaningfy-skillery\meaningfy-core\*\skills\rulebook\scripts\rules.py stats)" <the other three Bash rules> "Edit(./04 Daily/rule-steward/**)" <the read rule> >> "<owner folder>\rule-steward.log" 2>&1
 ```
 
 Then, in `cmd`:

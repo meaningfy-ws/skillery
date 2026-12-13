@@ -204,4 +204,4 @@ kept as historical reference for anyone who encounters the old names elsewhere:
 | `documenter` | the `technical-writing` skill, led by the `technical-writer` agent |
 | `code-reviewer` | thin wrapper loading `meaningfy-code-review` (read-only, opus) |
 | `epic-planner` | a lead (started as your session) loading `epic-planning`, `clarity-gate`, `bdd-gherkin`, external `stream-coding` |
-| `implementer` | thin wrapper preloading only `test-driven-development`; it loads `cosmic-python`, `systematic-debugging`, `verification-before-completion` and external `stream-coding` on need |
+| `implementer` | thin wrapper preloading only `cosmic-python`; the brief's builder card names `test-driven-development`, `verification-before-completion`, `systematic-debugging` and external `stream-coding` on need |
