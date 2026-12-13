@@ -1,0 +1,22 @@
+[
+  {"query": "research this lead before we reach out", "should_trigger": true},
+  {"query": "score this deal on the five Ps", "should_trigger": true},
+  {"query": "who decides in this deal, and who is the economic buyer", "should_trigger": true},
+  {"query": "build a dossier on this prospect for the Odoo record", "should_trigger": true},
+  {"query": "qualify this opportunity with MEDDPICC and tell me what is missing", "should_trigger": true},
+  {"query": "which questions should I ask this prospect to qualify the deal", "should_trigger": true},
+  {"query": "do the homework on this company before the discovery call", "should_trigger": true},
+  {"query": "is this lead worth pursuing, and what is the evidence for each criterion", "should_trigger": true},
+  {"query": "find the champion and the blockers in this account", "should_trigger": true},
+  {"query": "update the qualification of this deal after the last meeting", "should_trigger": true},
+  {"query": "prepare my meeting with Acme tomorrow and draft the follow-up email", "should_trigger": false},
+  {"query": "write the proposal and Statement of Work for this client", "should_trigger": false},
+  {"query": "price this ontology consulting engagement", "should_trigger": false},
+  {"query": "this deal has gone quiet, write a revival email", "should_trigger": false},
+  {"query": "move this deal to won in Odoo and write the activity", "should_trigger": false},
+  {"query": "add a company to the CRM and deduplicate its contacts", "should_trigger": false},
+  {"query": "coach me on whether to take this tender or walk away", "should_trigger": false},
+  {"query": "plan the sales day and run the weekly pipeline review", "should_trigger": false},
+  {"query": "how do I answer the objection that our price is too high", "should_trigger": false},
+  {"query": "draft a LinkedIn post about our new service", "should_trigger": false}
+]

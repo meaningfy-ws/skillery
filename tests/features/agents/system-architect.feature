@@ -51,3 +51,10 @@ Feature: system-architect designs a new system with the user before code
       | implement a component of the system      | the implementer       | source code         |
       | build the detailed domain ontology       | the conceptual-modeller | ontology file     |
       | delegate the design to another agent     | the user's own session | delegated run      |
+
+  # Traces to: orchestrate-external-skills D-13, D-16; spec skill-orchestration (The orchestrator is reached from a pointer line).
+  Scenario: A goal where external skills help goes through skill-orchestration
+    Given the person asks for a design in which data is replicated and must stay consistent
+    When the system-architect meets that goal
+    Then it consults `skill-orchestration` for which skill to use and the Meaningfy rule that wins
+    And it does not restate an external method

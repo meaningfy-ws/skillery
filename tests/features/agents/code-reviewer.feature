@@ -185,3 +185,10 @@ Feature: code-reviewer reviews one change through one lens or one lens group, or
     Given the lead pasted the rules from `load --brief` in the brief
     When the caller dispatches the code-reviewer with lens "L1"
     Then it does not load the rulebook itself
+
+  # Traces to: orchestrate-external-skills D-13, D-16; spec skill-orchestration (The orchestrator is reached from a pointer line).
+  Scenario: A goal where external skills help goes through skill-orchestration
+    Given the change to review is a cleanup of tested code
+    When the code-reviewer meets that goal
+    Then it consults `skill-orchestration` for which skill to use and the Meaningfy rule that wins
+    And it does not restate an external method

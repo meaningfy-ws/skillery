@@ -1,0 +1,22 @@
+[
+  {"query": "prepare my meeting with Acme tomorrow", "should_trigger": true},
+  {"query": "draft the follow-up email after today's call with the partner", "should_trigger": true},
+  {"query": "here are my call notes, write the same-day follow-up", "should_trigger": true},
+  {"query": "this deal has gone quiet for six weeks, write a revival email", "should_trigger": true},
+  {"query": "how do I answer this objection: your price is higher than the other bidder", "should_trigger": true},
+  {"query": "plan the agenda and the questions for a first meeting with a new partner", "should_trigger": true},
+  {"query": "draft a reply to a prospect who says they need to think about it", "should_trigger": true},
+  {"query": "help me prepare for a sales call with a research institute next week", "should_trigger": true},
+  {"query": "write a short note to a client who has not answered our offer", "should_trigger": true},
+  {"query": "how should I handle the objection that we are too small for this project", "should_trigger": true},
+  {"query": "score this deal on the five Ps and tell me who the economic buyer is", "should_trigger": false},
+  {"query": "research this lead and build the dossier before we call", "should_trigger": false},
+  {"query": "write the proposal and Statement of Work for the Proof of Value", "should_trigger": false},
+  {"query": "estimate the effort and price for this engagement", "should_trigger": false},
+  {"query": "tighten the cover email for this quotation so it reads answer-first", "should_trigger": false},
+  {"query": "move this deal to the next stage in Odoo and log the activity", "should_trigger": false},
+  {"query": "plan the sales day and run the weekly pipeline review", "should_trigger": false},
+  {"query": "coach me on whether this prospect is ready for a Proof of Value or just exploring", "should_trigger": false},
+  {"query": "add this company to the CRM and deduplicate its contacts", "should_trigger": false},
+  {"query": "write this paragraph in the company voice, British English", "should_trigger": false}
+]
