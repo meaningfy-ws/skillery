@@ -10,21 +10,28 @@ The developer and the domain expert are people (`SKILL.md`, *The team*).
 
 | Role | Played by | Model | Used when |
 |---|---|---|---|
-| Lead | The main session, which may be started as the `team-lead` agent | The session's | Always. Never a subagent: it is the only one that talks to the developer |
-| Architect | `system-architect` agent | Declared (opus) | Shaping session |
+| Lead | main session or `team-lead` agent | Declared (sonnet); per appetite, `guardrails` §5 | Every epic session. Never a subagent: it is the only one that talks to the developer |
+| Architect | `system-architect` agent | Declared (sonnet) | Shaping session |
 | Planner | `epic-planner` agent | Declared (opus) | Shaping only (an `epic-planner` session) |
 | Builder | `implementer` agent | Declared (sonnet) | Every task, every accepted fix, every spike |
-| Reviewer | `code-reviewer` agent, one per run of the appetite's review set (a lens or a lens group) | A single-lens run is `reviewer-single`, the agent's declared model; a grouped run (L1+L2 or L3+L4+L5) is `reviewer-merged`, so the lead passes that role's model when it spawns it (`guardrails/assets/model-matrix.json`) | Every stage, scaled by appetite |
-| Checker | `checker` agent | Declared (from the matrix) | Once per stage, where the appetite's set has one ([`epic-delivery.workflow.json`](../assets/workflows/epic-delivery.workflow.json)) |
+| Reviewer | `code-reviewer` agent, one per run of the appetite's review set (a lens or a lens group) | A single-lens run is `reviewer-single`, the agent's declared model; a grouped run (L1+L2 or L3+L4+L5) is `reviewer-merged`, so the lead passes that role's model when it spawns it (`guardrails/assets/role-inventory.json`) | Every stage, scaled by appetite |
+| Checker | `checker` agent | Declared (from the inventory) | Once per stage, where the appetite's set has one ([`epic-delivery.workflow.json`](../assets/workflows/epic-delivery.workflow.json)) |
 | Adversarial tester | `implementer` with the tester brief | Declared (sonnet) | Opt-in, on its condition ([`stage-loop.md`](stage-loop.md), Prepare); from LARGE up right after the riskiest task |
-| UX designer | A general-purpose subagent with the design skills | `reviewer-merged` (matrix) | Screens in scope, any size (the UX review lens runs where the appetite's review set has `ux`, when screens changed) |
+| UX designer | A general-purpose subagent with the design skills | `reviewer-merged` (inventory) | Screens in scope, any size (the UX review lens runs where the appetite's review set has `ux`, when screens changed) |
 
-The UX designer is the one general-purpose role; its model is the matrix's `reviewer-merged`
-(judgement work). Every model comes from `guardrails/assets/model-matrix.json` (`guardrails` §5).
+The UX designer is the one general-purpose role; its model is the inventory's `reviewer-merged`
+(judgement work). Every model comes from `guardrails/assets/role-inventory.json` (`guardrails` §5).
 
 The tester tries to break the behaviour and leaves tests in the suite. The checker reads the stage
 against the briefs and the decisions and leaves only a verdict; it never wrote the tests it judges
 and never built or tested the stage.
+
+## A fault that stops delegation
+
+When a fault stops every delegation, such as an expired login, the lead stops the run. It tells the
+person once what failed and what they must do, and does not repeat the same report in later turns.
+Example: two spawns in a row fail because the login has expired; the lead stops, names the fault and
+the command that renews the login, and spawns nothing until the person answers.
 
 ## What every brief names
 
@@ -32,14 +39,16 @@ and never built or tested the stage.
 2. The files in scope, as paths.
 3. The decisions already made: `DEC-n`, the ADR, the spec scenario, the use case.
 4. What is out of scope.
-5. **Standing rules**: the lead pastes `rules.py load --brief` into briefs; subagents do not run
-   `load`; the project's own list and its narrow checks, task gate, full gates, docs
+5. **Standing rules**: rules reach a subagent whose role has an activity at its start (`rules-first`);
+   for other agents, and for a task of another activity or context, the lead pastes `rules.py load --brief`;
+   subagents never run `load`; the project's own list and its narrow checks, task gate, full gates, docs
    gate and code-intelligence tools, all from the *Checks* block in its `AGENTS.md` (no GitNexus
    tool for a builder or reviewer: the lead pastes at most ten impact lines per task); the testing
    checklist (`cosmic-python` `references/testing-checklist.md`); and the dependency rule
    ([`dependencies.md`](dependencies.md)): never work around our library. A project that names no
-   task gate or full gates leaves this item unwritable: the lead asks the developer, and the answer
-   goes into the project's `AGENTS.md`.
+   task gate or full gates leaves this item unwritable: the lead takes the project's evident checks
+   (its test runner plus lint) as a `D-n`, without asking, and the developer may name others in the
+   project's `AGENTS.md` later.
 6. **Tools**, for every role: code is read with Read (a range), Grep and Serena, not `sed -n`,
    `cat` or `grep -A | head` chains through Bash; the card's *Edits* line, word for word; Bash
    runs tests, checks and git, one purpose per call. A sandbox bypass names the commands it covers
@@ -54,12 +63,18 @@ and never built or tested the stage.
 
    ```text
    result: stage=<s> role=tester tests=<n> failed-first=<n> findings=<n> accepted=<n|->
-   result: stage=<s> role=reviewer lens=<L1+L2> findings=<n> accepted=<n|->
+   result: stage=<s> role=reviewer lens=<L1+L2> findings=<n> accepted=<n|-> [critical=<n>]
    result: stage=<s> role=checker verdict=<pass|fail> findings=<n> accepted=<n|->
+   result: stage=<s> role=late source=<checker|tester|ci|after-merge> lens=<L1+L2> findings=<n> accepted=<n>
    ```
 
    The lead writes each line again with `accepted=<n>` under `Results` in the PR body. A report
-   without it is incomplete: the lead returns it and re-runs nothing.
+   without it is incomplete: the lead returns it and re-runs nothing. `critical=<n>` is the
+   accepted Criticals; when it is absent, `accepted` is read as Criticals, and the lead writes it
+   when the developer chose to fix every finding. Only the lead writes `role=late`, for a Critical
+   accepted from anything but a reviewer run of its stage, its lens named from the region the
+   finding belongs to. The lines may also stand, outside code fences, in a change's
+   `evidence/review-cost.md` or `evidence/acceptance.md`.
 
    **The mark** (its one definition) says which change, phase and stage the session is in:
 
@@ -127,17 +142,19 @@ evidence in `evidence/spike-<topic>.md`, and its code is not kept.
 
 ## Adversarial tester
 
-> **Goal:** break the behaviour of stage `<s>` of `<id>`: edge cases, bad input, failures, limits.
-> Write tests only, never production code; write one property per invariant in the PLAN's
-> `## Invariants` section, or per error-matrix row where it has none. **Read:** the stage's tasks,
-> scenarios and diff range (run right after the riskiest task: that task's diff only). **Standing rules:** as for the builder. **Report:** base report + the
-> tests added, each with what it attacks (a scenario or error-matrix row, or "none" and why) and
-> whether it failed on its first run (the test's docstring says "found <defect id>" or "probe of
-> <decision id>") + each failing test with what it shows + Upstream findings and the result line,
-> at most `<subagent_report_max_lines>` lines.
+> **Goal:** break stage `<s>` of `<id>` as the adversary of `test-strategy` (`ROB`, `RSK`): edge
+> cases, bad input, failures, limits. Tests only, never production code. **Method:** one property
+> per invariant in the PLAN's `## Invariants`, or per error-matrix row if none;
+> name the test and assert that already proves it, else write one (checklist rules 10 and
+> 22). No Python changed: say so and report edge cases tried by hand. **Read:** the stage's tasks, scenarios
+> and diff range (run right after the riskiest task: that task's diff only). **Standing rules:** as
+> for the builder. **Report:** base report + a row per property and per test added: what it attacks
+> (or "none" and why), the test (new or existing), the method, failed on its first run (docstring
+> "found <defect id>" or "probe of <decision id>") + each failing test with what it shows +
+> Upstream findings, the result line, at most `<subagent_report_max_lines>` lines.
 
 A failing test is a finding: the lead decides it in step 4, under the floor. A failure in our library becomes an
-upstream issue, not a fix here.
+upstream issue, not a fix here. A report on a Python stage without its property rows is incomplete: the lead returns it and re-runs nothing.
 
 ## Reviewer
 
@@ -149,8 +166,8 @@ upstream issue, not a fix here.
 
 Where the appetite's set is one pass or two grouped runs (the default from MEDIUM up;
 `SKILL.md`, *Review sets*), the brief names the appetite and the lenses each reviewer
-covers. A grouped run is the `reviewer-merged` role: the lead passes the model the matrix names for
-it (`guardrails/assets/model-matrix.json`); a single-lens run is `reviewer-single`, the agent's
+covers. A grouped run is the `reviewer-merged` role: the lead passes the model the inventory names for
+it (`guardrails/assets/role-inventory.json`); a single-lens run is `reviewer-single`, the agent's
 declared model. The lenses are owned by `meaningfy-code-review`.
 
 ## Checker

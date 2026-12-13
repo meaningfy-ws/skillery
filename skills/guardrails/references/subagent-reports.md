@@ -28,7 +28,7 @@ needs. A subagent never reports `done` on work it did not verify.
 | researching | findings with sources and dates; a file path when long |
 | implementing | per gate run: command, exit code, test counts (passed, failed, skipped), duration, the commit the gate ran on; the narrow checks run, as a list; departures from the plan |
 | authoring | files written; checks run (the project's checks); choices made that were not asked |
-| reviewing | findings by severity with location and the rule they break; a verdict |
+| reviewing | findings by severity with location and the rule they break; a verdict (not the adversarial reader's: `references/adversarial-reader.md`) |
 | verifying | the criteria checked; pass or fail per criterion; the gaps |
 | test-running | per scenario or assertion: pass or fail; where the run's output is |
 

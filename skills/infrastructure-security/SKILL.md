@@ -1,6 +1,6 @@
 ---
 name: infrastructure-security
-description: "Use this skill when someone joins or leaves, you rotate a password, use a secret in a command, ask whether a port is exposed, pin GitHub actions, make an emergency change or run an access review on Meaningfy infrastructure; it holds the access, secrets, supply-chain and exposure rules with their levels, the four-eyes and break-glass rule, and the Vaultwarden rule that a credential is used without being seen, with the secret-flow, offboarding and bastion-users templates. Not for bounding what an AI agent may do in general (guardrails) or for signing a release and generating its SBOM (meaningfy-release)."
+description: "Use when someone joins or leaves, a secret is rotated or used, or a port may be exposed on Meaningfy infrastructure: access, secrets, exposure rules. Not for agent limits (guardrails)."
 license: Apache 2.0
 metadata:
   purpose: devops
@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: release
   maturity: experimental
+  invocation: reference
 ---
 
 # Infrastructure Security

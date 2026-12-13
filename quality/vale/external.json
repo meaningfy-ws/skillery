@@ -1,0 +1,10 @@
+[
+  {
+    "id": "Google",
+    "repository": "https://github.com/vale-cli/Google",
+    "tag": "v0.7.2",
+    "licence": "MIT",
+    "reason": "Three rules the developer marked against Meaningfy's voice: Google.EmDash (a spaced em or en dash only), Google.Acronyms and Google.Passive (failures F-documentation-10..12).",
+    "mode": "report-only"
+  }
+]

@@ -70,8 +70,7 @@ EPIC-tier loop below.
 4. **BDD features + test data**: executable `.feature` acceptance off the spec deltas. Owner:
    [`bdd-gherkin`](../../../skills/bdd-gherkin/SKILL.md).
 5. **Implement (TDD)**: red-green-refactor inside the cosmic-python layers. Owner:
-   [`cosmic-python`](../../../skills/cosmic-python/SKILL.md) (+ `superpowers:test-driven-development`,
-   external).
+   [`cosmic-python`](../../../skills/cosmic-python/SKILL.md) (+ `test-driven-development`).
 6. **Review**: agent self-review + peer + human. Owner:
    [`meaningfy-code-review`](../../../skills/meaningfy-code-review/SKILL.md).
 7. **Archive**: deltas merged into the durable truth, only with no open plan drift or with each
@@ -154,8 +153,8 @@ durable record.
 | Shape the Epic | Provides seeds, answers clarifying questions, approves the shape | `epic-planner` reads seeds, asks questions, writes `proposal.md` |
 | Derive & gate the PLAN | Reviews the scored PLAN | `epic-planner` derives `design.md` + `tasks.md`, runs the clarity gate |
 | BDD features | Reviews features for business accuracy | `epic-planner` writes `.feature` files, fabricates test data |
-| Implement (TDD) | Approves each commit, intervenes on spec issues | `implementer` implements code, runs and reports its task gate once, proposes the spec fix on design-level failures; `team-lead` records it in `design.md` |
-| Review | Decides which review issues to fix, triggers the PR | `code-reviewer` reviews code against `team-lead`'s gate report (does not re-run the suite), reports issues by priority |
+| Implement (TDD) | Answers only a scope or breaking change; reads the commits and `D-n` in the PR after the merge | `implementer` implements code, runs and reports its task gate once, proposes the spec fix on design-level failures; `team-lead` records it in `design.md` |
+| Review | Nothing while building: the lead fixes Critical findings and lists the rest in the PR | `code-reviewer` reviews code against `team-lead`'s gate report (does not re-run the suite), reports issues by priority |
 | Release | Approves publishing | `release-manager` cuts, validates and publishes the release |
 | Acceptance demo (when the EPIC delivers or changes a use case) | Accepts the EPIC or names what is wrong | Runs the use case against the EPIC's success measure |
 | Archive | None | Merges deltas into the durable specs |
@@ -230,7 +229,7 @@ tripwire) and the command→skill map in [`docs/development/workflows.md`](../..
 |---|---|
 | **Artifact lifecycle**: `specs/` store, change/delta authoring, `validate --strict`, archive, the `/opsx` verbs | **OpenSpec** (external engine; conventions in [`docs/development/`](../../development/spine.md)) |
 | **Doc-first philosophy + generate-verify-integrate execution loop** | **stream-coding** (external skill) |
-| **Brainstorming, TDD (red-green-refactor), systematic-debugging, verification-before-completion, subagent-driven-development** | **superpowers** (external); note: `writing-plans` is **SUPERSEDED** by the PLAN / `tasks.md` inside a spine repo |
+| **Brainstorming, TDD (red-green-refactor), systematic-debugging, verification-before-completion, subagent-driven-development** | `test-driven-development`, `systematic-debugging` and `verification-before-completion` (wrappers in `meaningfy-core`); brainstorming and `subagent-driven-development` come from **superpowers** (optional); note: `writing-plans` is **SUPERSEDED** by the PLAN / `tasks.md` inside a spine repo |
 | **EPIC + PLAN authoring** | [`epic-planning`](../../../skills/epic-planning/SKILL.md) |
 | **Living-spec lifecycle** (archive, groom, sync) | [`spec-stewardship`](../../../skills/spec-stewardship/SKILL.md) |
 | **Clarity gate** (semantic ≥9/10) | [`clarity-gate`](../../../skills/clarity-gate/SKILL.md) |
@@ -270,8 +269,8 @@ notation over the same requirements. We keep one normative home, not two.
 The surviving thin wrappers live in [`agents/`](../../../agents):
 
 - [`epic-planner`](../../../agents/epic-planner.md): drives EPIC/PLAN authoring with the developer (Opus; type `lead`).
-- [`team-lead`](../../../agents/team-lead.md): runs the epic session and its stages (Opus; type `lead`).
-- [`release-manager`](../../../agents/release-manager.md): cuts and publishes a release (Opus; type `lead`).
+- [`team-lead`](../../../agents/team-lead.md): runs the epic session and its stages (Sonnet; type `lead`).
+- [`release-manager`](../../../agents/release-manager.md): cuts and publishes a release (Sonnet; type `lead`).
 - [`implementer`](../../../agents/implementer.md): drives TDD implementation (Sonnet; type `delegated`).
 - [`code-reviewer`](../../../agents/code-reviewer.md): drives pre-PR review (Opus; type `delegated`).
 

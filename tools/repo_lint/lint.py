@@ -32,8 +32,17 @@ MAX_SKILL_LINES = 650
 SPEC_SKILL_KEYS = ("name", "description", "license", "compatibility", "metadata", "allowed-tools")
 CLAUDE_ONLY_SKILL_KEYS = ("argument-hint", "disable-model-invocation")
 MAX_DESCRIPTION_CHARS = 1024  # the specification's hard limit
-# Advisory review threshold (reported, never failing): the method's description target.
-ADVISORY_DESCRIPTION_CHARS = 600
+# How a skill is started (agent-runtime D-2): `metadata.invocation`. The values live here, not in
+# facets.yaml, whose facets bind agents too.
+INVOCATIONS = ("entry", "reference", "procedure")
+HIDE_KEY = "disable-model-invocation"
+# Listing caps (agent-runtime D-1, DEC-7). Measured 2026-12-13: the session's skill listing holds
+# 30,000 characters on Opus and Sonnet 5.5; other plugins use 10,652 of them, leaving 19,348 for ours.
+# Each listed line is `- <bundle>:<name>: <description>`.
+ENTRY_DESCRIPTION_CAP = 320
+REFERENCE_DESCRIPTION_CAP = 200
+LISTING_CAP = 19000
+_DESCRIPTION_CAPS = {"entry": ENTRY_DESCRIPTION_CAP, "reference": REFERENCE_DESCRIPTION_CAP}
 # The lean standard (docs/development/creating-skills.md#the-lean-standard): body plus references at
 # most 24 KB (failing), body target 6 KB (advisory).
 PROSE_BUDGET = 24576
@@ -66,7 +75,7 @@ _DELEGATES = re.compile(r"→\s*follow|\bfollow\b|\bsee\b|\bowned by\b|\bdelegat
 # checks skip it. (`.claude-plugin/` is a distinct part and is NOT skipped.)
 # `bundles/` holds symlinks into skills/ and agents/ (rendered from bundles.yaml); walking it
 # would report every skill twice. Prose/link checks skip it.
-_SKIP_DIRS = {".git", ".venv", "node_modules", ".idea", "__pycache__", ".claude", "bundles"}
+_SKIP_DIRS = {".git", ".venv", "node_modules", ".idea", "__pycache__", ".claude", "bundles", ".worktrees"}
 
 
 # ---------------------------------------------------------------- read layer
@@ -146,7 +155,7 @@ def _iter_text_files(repo: Path):
     for path in repo.rglob("*"):
         if path.suffix not in (".md", ".template"):
             continue
-        if any(part in _SKIP_DIRS for part in path.parts):
+        if any(part in _SKIP_DIRS for part in path.relative_to(repo).parts):
             continue
         if str(path.relative_to(repo)).startswith(_ARCHIVE_PREFIX):
             continue
@@ -246,13 +255,58 @@ def description_angle_brackets(repo: Path) -> list[str]:
     return out
 
 
-def description_length_report(repo: Path) -> list[str]:
-    """Advisory: descriptions above the method's target length."""
+def _invocation(fm: dict) -> object:
+    meta = fm.get("metadata")
+    return meta.get("invocation") if isinstance(meta, dict) else None
+
+
+def _procedures(repo: Path) -> set[str]:
+    return {n for n in _skill_dirs(repo)
+            if _invocation(_frontmatter(_skill_md(repo, n)) or {}) == "procedure"}
+
+
+def skill_invocation(repo: Path) -> list[str]:
+    """Every skill declares `metadata.invocation`, and `procedure` holds to
+    `disable-model-invocation: true` both ways (agent-runtime D-2)."""
     out: list[str] = []
     for name in _skill_dirs(repo):
-        n = len(str((_frontmatter(_skill_md(repo, name)) or {}).get("description", "")))
-        if n > ADVISORY_DESCRIPTION_CHARS:
-            out.append(f"{name}: description is {n} characters (target <= {ADVISORY_DESCRIPTION_CHARS})")
+        fm = _frontmatter(_skill_md(repo, name)) or {}
+        inv = _invocation(fm)
+        if inv not in INVOCATIONS:
+            out.append(f"{name}: metadata.invocation is {inv!r}; it must be one of {', '.join(INVOCATIONS)}")
+            continue
+        hidden = fm.get(HIDE_KEY) is True
+        if inv == "procedure" and not hidden:
+            out.append(f"{name}: invocation is procedure but '{HIDE_KEY}: true' is missing")
+        elif inv != "procedure" and hidden:
+            out.append(f"{name}: invocation is {inv} but has '{HIDE_KEY}: true'; only a procedure is hidden")
+    return out
+
+
+def procedure_preload(repo: Path) -> list[str]:
+    """No agent preloads a `procedure` under `skills:`: it is never listed, only typed."""
+    procedures = _procedures(repo)
+    return [f"agent '{agent}' preloads procedure '{s}' under skills:"
+            for agent, skills in _agent_skill_lists(repo).items() for s in skills if s.split(":", 1)[-1] in procedures]
+
+
+def description_caps(repo: Path) -> list[str]:
+    """Listing caps (D-1): per-description by invocation, and the sum of the listed lines."""
+    out: list[str] = []
+    bundle_of = {s: b["name"] for b in _bundle_list(repo) or [] for s in b["skills"]}
+    total = 0
+    for name in _skill_dirs(repo):
+        fm = _frontmatter(_skill_md(repo, name)) or {}
+        cap = _DESCRIPTION_CAPS.get(_invocation(fm))
+        if cap is None:
+            continue
+        desc = str(fm.get("description", ""))
+        if len(desc) > cap:
+            out.append(f"{name}: {_invocation(fm)} description is {len(desc)} characters (cap {cap})")
+        if name in bundle_of:
+            total += len(f"- {bundle_of[name]}:{name}: {desc}")
+    if total > LISTING_CAP:
+        out.append(f"listed descriptions total {total} characters (limit {LISTING_CAP})")
     return out
 
 
@@ -1126,13 +1180,17 @@ def trigger_probe_report(repo: Path) -> list[str]:
     skills = set(_skill_dirs(repo))
     out: list[str] = []
     covered: set[str] = set()
+    procedures = _procedures(repo)
+    needs_probe = skills - procedures  # a procedure is never listed, so no probe fires it
     for entry in probes:
         expect = (entry or {}).get("expect")
         if expect not in skills:
             out.append(f"probe expects unknown skill '{expect}'")
+        elif expect in procedures:
+            out.append(f"probe expects procedure '{expect}', which is never listed")
         else:
             covered.add(expect)
-    for missing in sorted(skills - covered):
+    for missing in sorted(needs_probe - covered):
         out.append(f"skill '{missing}' has no trigger probe (coverage gap)")
     return out
 
@@ -1347,7 +1405,7 @@ def body_agnosticism(repo: Path) -> list[str]:
 # ------------------------------------------- agent authoring standard (docs/development/agent-template.md)
 MAX_AGENT_BODY_LINES = 40
 AGENT_REQUIRED_FIELDS = ("name", "description", "type", "model", "skills")
-AGENT_OPTIONAL_FIELDS = ("tools", "disallowedTools", "color", "metadata")
+AGENT_OPTIONAL_FIELDS = ("tools", "disallowedTools", "color", "metadata", "effort")
 CLAUDE_AGENT_COLORS = {"red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"}
 _AGENT_LIST_FIELDS = ("tools", "skills", "disallowedTools")
 _CONTRACT_LABELS = ("Input", "Output", "Side effects", "Refuses")
@@ -1385,6 +1443,8 @@ def _agent_frontmatter_errors(rel: str, stem: str, fm: dict) -> list[str]:
         out.append(f"{rel}: type '{fm['type']}' is not one of {', '.join(sorted(bundle_gen.AGENT_TYPES))}")
     out += [f"{rel}: '{k}' must be a YAML list" for k in _AGENT_LIST_FIELDS
             if k in fm and not isinstance(fm[k], list)]
+    if "effort" in fm and fm["effort"] not in _EFFORTS:
+        out.append(f"{rel}: effort '{fm['effort']}' is not one of {', '.join(_EFFORTS)}")
     if "color" in fm and not (isinstance(fm["color"], str) and fm["color"] in CLAUDE_AGENT_COLORS):
         out.append(f"{rel}: color '{fm['color']}' is not a Claude agent colour")
     desc = str(fm.get("description", "")).lower()
@@ -1570,31 +1630,33 @@ def bundle_gates(repo: Path) -> list[str]:
     return bundle_gen.gate_errors(repo)
 
 
-ACTIVITY_TOOLS_TABLE = "skills/guardrails/references/activity-tools.md"
-_LEAD_AGENT = "team-lead"  # the table's `lead` is the lead's agent
+_LEAD_AGENT = "team-lead"  # the inventory's `lead` is the lead's agent
 
 
 def activity_tools_table(repo: Path) -> list[str]:
-    """The activity-tools table must never name a tool an agent cannot call: every backticked token
-    in a row's Claude Code cell must match (fnmatch, globs included) a `tools:` entry of each agent
-    in its Agents cell, and every such agent must exist. The Fallback cell is not checked (G-6). Silent when the table is absent."""
-    table = repo / ACTIVITY_TOOLS_TABLE
-    if not table.exists():
+    """The activity table must never name a tool an agent cannot call: every backticked token of an
+    inventory activity's `use` must match (fnmatch, globs included) a `tools:` entry of each agent in
+    its `agents`, and every such agent must exist. `fallback` is not checked (G-6). Silent when the
+    inventory is absent or unreadable (`role_inventory_report` reports that)."""
+    inventory = repo / ROLE_INVENTORY
+    if not inventory.exists():
+        return []
+    try:
+        activities = json.loads(inventory.read_text(encoding="utf-8")).get("activities") or []
+    except (ValueError, AttributeError):
         return []
     tools = {p.stem: [str(t) for t in (_frontmatter(p.read_text(encoding="utf-8")) or {}).get("tools") or []]
              for p in sorted((repo / "agents").glob("*.md"))}
     out: list[str] = []
-    for line in table.read_text(encoding="utf-8").splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) < 3 or not line.lstrip().startswith("|") or cells[0] in ("Activity",) or set(cells[0]) <= {"-", ":"}:
-            continue
-        for name in (a.strip("` ") for a in cells[1].split(",") if a.strip("` ")):
+    for row in (r for r in activities if isinstance(r, dict)):
+        label = row.get("activity")
+        for name in row.get("agents") or []:
             agent = _LEAD_AGENT if name == "lead" else name
             if agent not in tools:
-                out.append(f"activity-tools row '{cells[0]}': unknown agent '{name}'")
+                out.append(f"activity-tools row '{label}': unknown agent '{name}'")
                 continue
-            out += [f"activity-tools row '{cells[0]}': agent '{agent}' does not carry tool '{t}'"
-                    for t in re.findall(r"`([^`]+)`", cells[2])
+            out += [f"activity-tools row '{label}': agent '{agent}' does not carry tool '{t}'"
+                    for t in re.findall(r"`([^`]+)`", str(row.get("use") or ""))
                     if not any(fnmatch.fnmatchcase(t, e) for e in tools[agent])]
     return out
 
@@ -1630,52 +1692,176 @@ def binding_size(repo: Path) -> list[str]:
     return out
 
 
-MODEL_MATRIX = "skills/guardrails/assets/model-matrix.json"
+ROLE_INVENTORY = "skills/guardrails/assets/role-inventory.json"
+_INV_TOP = ("bundles", "modes", "command_families", "every_subagent", "roles", "activities")
+_INV_ROLE_REQUIRED = ("model", "agents", "spawn", "bypass", "deny_commands")
+_INV_ROLE_OPTIONAL = ("effort", "played_by", "activity", "tools")
+_INV_ACTIVITY = ("activity", "agents", "use", "fallback")
+_INV_DENY = ("id", "match", "message")
+_EFFORTS = ("low", "medium", "high", "xhigh", "max")
+_SPAWNS = ("named", "model", "reason")
+_MODES = ("warn", "deny")
 
 
-def _model_matrix(repo: Path) -> tuple[dict | None, str | None]:
-    """The matrix's `roles` mapping and no error, or None and one error line: the file is missing,
-    is not JSON, is not an object, or its `roles` is not an object. Never raises."""
-    if not (repo / MODEL_MATRIX).exists():
-        return None, f"{MODEL_MATRIX} does not exist"
-    try:
-        doc = json.loads(_read(repo, MODEL_MATRIX))
-    except ValueError as exc:
-        return None, f"{MODEL_MATRIX} is not valid JSON ({exc})"
-    if not isinstance(doc, dict):
-        return None, f"{MODEL_MATRIX}: the top level must be an object"
-    roles = doc.get("roles", {})
-    if not isinstance(roles, dict):
-        return None, f"{MODEL_MATRIX}: `roles` must be an object of role to model"
-    return roles, None
+def _str_list(value: object) -> bool:
+    return isinstance(value, list) and all(isinstance(v, str) for v in value)
 
 
-def agent_model_matrix(repo: Path) -> list[str]:
-    """Hard check (D-2): the matrix file reads, every value is a `modelAliases` key, and every
-    agents/*.md declares a `metadata.role` of the matrix with the matrix's model. The advisory twin,
-    `agent_model_matrix_report`, never fails: it lists matrix roles no agent uses."""
-    agents_dir = repo / "agents"
-    if not agents_dir.exists():
-        return []
-    roles, error = _model_matrix(repo)
-    if roles is None:
-        return [error]
-    aliases = bundle_gen.MODEL_ALIASES
-    out: list[str] = [f"{MODEL_MATRIX}: role '{r}' takes '{m}', which is not a model alias ({', '.join(aliases)})"
-                      for r, m in roles.items() if m not in aliases]
-    for who, role, model in _agent_roles(repo):
-        if role is None or not isinstance(role, str):
-            out.append(f"{who}: no metadata.role as a string (one of {', '.join(roles)})")
-        elif role not in roles:
-            out.append(f"{who}: role '{role}' is not in {MODEL_MATRIX}")
-        elif model != roles[role]:
-            out.append(f"{who}: role '{role}' takes model '{roles[role]}' in {MODEL_MATRIX}, "
-                       f"the agent declares '{model}'")
+def _deny_errors(where: str, entries: object, ids: list[str]) -> list[str]:
+    if not isinstance(entries, list):
+        return [f"{ROLE_INVENTORY}: {where}.deny_commands must be a list"]
+    out: list[str] = []
+    for e in entries:
+        if not isinstance(e, dict):
+            out.append(f"{ROLE_INVENTORY}: {where}.deny_commands entry {e!r} must be an object")
+            continue
+        out += [f"{ROLE_INVENTORY}: {where} deny entry has unknown key '{k}'" for k in e if k not in _INV_DENY]
+        out += [f"{ROLE_INVENTORY}: {where} deny entry {e.get('id', '?')!r} lacks `{k}`" for k in _INV_DENY if k not in e]
+        if "match" in e and not _str_list(e["match"]):
+            out.append(f"{ROLE_INVENTORY}: {where} deny entry {e.get('id', '?')!r}: `match` must be a list of strings")
+        if isinstance(e.get("id"), str):
+            if e["id"] in ids:
+                out.append(f"{ROLE_INVENTORY}: deny id '{e['id']}' is not unique ({where})")
+            ids.append(e["id"])
     return out
 
 
-def _agent_roles(repo: Path) -> list[tuple[str, str | None, str | None]]:
-    """(agents/<file>, metadata.role, model) per agent whose frontmatter reads."""
+def _role_errors(rid: str, row: object, families: object) -> list[str]:
+    if not isinstance(row, dict):
+        return [f"{ROLE_INVENTORY}: role '{rid}' must be an object"]
+    p = f"{ROLE_INVENTORY}: role '{rid}'"
+    out = [f"{p} has unknown key '{k}'" for k in row if k not in _INV_ROLE_REQUIRED + _INV_ROLE_OPTIONAL]
+    out += [f"{p} lacks required key `{k}`" for k in _INV_ROLE_REQUIRED if k not in row]
+    if "model" in row and row["model"] is not None and row["model"] not in bundle_gen.MODEL_ALIASES:
+        out.append(f"{p} takes '{row['model']}', which is not a model alias ({', '.join(bundle_gen.MODEL_ALIASES)})")
+    if "effort" in row and row["effort"] not in _EFFORTS:
+        out.append(f"{p} has effort '{row['effort']}', not one of {', '.join(_EFFORTS)}")
+    if "spawn" in row and row["spawn"] not in _SPAWNS:
+        out.append(f"{p} has spawn '{row['spawn']}', not one of {', '.join(_SPAWNS)}")
+    for k in ("agents", "played_by", "bypass"):
+        if k in row and not _str_list(row[k]):
+            out.append(f"{p}: `{k}` must be a list of strings")
+    if _str_list(row.get("bypass")) and isinstance(families, dict):
+        out += [f"{p} bypasses '{b}', which is not in command_families" for b in row["bypass"] if b not in families]
+    tools = row.get("tools")
+    if "tools" in row and not (isinstance(tools, dict) and _str_list(tools.get("allow"))
+                               and set(tools) == {"allow"}):
+        out.append(f"{p}: `tools` must be an object with one key `allow`, a list of strings")
+    return out
+
+
+def _inventory_schema_errors(repo: Path, doc: dict) -> list[str]:
+    """The T-1 *Keys* table as checks; every message names the key or value at fault."""
+    p = ROLE_INVENTORY
+    out = [f"{p} has unknown key '{k}'" for k in doc if k not in _INV_TOP]
+    out += [f"{p} lacks required key `{k}`" for k in _INV_TOP if k not in doc]
+    roles, families = doc.get("roles"), doc.get("command_families")
+    if "roles" in doc and not isinstance(roles, dict):
+        out.append(f"{p}: `roles` must be an object of role id to row")
+    if "command_families" in doc and not (isinstance(families, dict) and all(map(_str_list, families.values()))):
+        out.append(f"{p}: `command_families` must map a family id to a list of patterns")
+    modes = doc.get("modes")
+    if "modes" in doc and not isinstance(modes, dict):
+        out.append(f"{p}: `modes` must be an object of rule to mode")
+    out += [f"{p}: mode '{r}' is '{v}', not one of {', '.join(_MODES)}"
+            for r, v in (modes.items() if isinstance(modes, dict) else []) if v not in _MODES]
+    ids: list[str] = []
+    every = doc.get("every_subagent")
+    if "every_subagent" in doc:
+        if isinstance(every, dict) and "deny_commands" in every:
+            out += _deny_errors("every_subagent", every["deny_commands"], ids)
+        else:
+            out.append(f"{p}: `every_subagent` must be an object with `deny_commands`")
+    for rid, row in (roles.items() if isinstance(roles, dict) else []):
+        out += _role_errors(rid, row, families)
+        if isinstance(row, dict) and "deny_commands" in row:
+            out += _deny_errors(f"role '{rid}'", row["deny_commands"], ids)
+    acts = doc.get("activities")
+    if "activities" in doc and not isinstance(acts, list):
+        out.append(f"{p}: `activities` must be a list")
+    for a in acts if isinstance(acts, list) else []:
+        if not isinstance(a, dict):
+            out.append(f"{p}: activities entry {a!r} must be an object")
+            continue
+        label = a.get("activity", "?")
+        out += [f"{p}: activity {label!r} has unknown key '{k}'" for k in a if k not in _INV_ACTIVITY]
+        out += [f"{p}: activity {label!r} lacks `{k}`" for k in _INV_ACTIVITY if k not in a]
+    names = [b["name"] for b in _bundle_list(repo) or []]
+    if "bundles" in doc and names and sorted(map(str, doc["bundles"])) != sorted(names):
+        extra = sorted(set(map(str, doc["bundles"])) - set(names))
+        absent = sorted(set(names) - set(map(str, doc["bundles"])))
+        out.append(f"{p}: `bundles` differs from bundles.yaml (not in bundles.yaml: {extra}; missing: {absent})")
+    return out
+
+
+def _role_inventory(repo: Path) -> tuple[dict | None, list[str]]:
+    """The inventory document and the errors of its schema, or None and one error line when the file is
+    missing, is not JSON or is not an object. Never raises."""
+    if not (repo / ROLE_INVENTORY).exists():
+        return None, [f"{ROLE_INVENTORY} does not exist"]
+    try:
+        doc = json.loads(_read(repo, ROLE_INVENTORY))
+    except ValueError as exc:
+        return None, [f"{ROLE_INVENTORY} is not valid JSON ({exc})"]
+    if not isinstance(doc, dict):
+        return None, [f"{ROLE_INVENTORY}: the top level must be an object"]
+    if not isinstance(doc.get("roles", {}), dict):
+        return None, [f"{ROLE_INVENTORY}: `roles` must be an object of role id to row"]
+    return doc, _inventory_schema_errors(repo, doc)
+
+
+def _tool_allowed(tool: str, patterns: list[str]) -> bool:
+    base = "Agent" if tool.startswith("Agent(") else tool
+    return any(fnmatch.fnmatchcase(base, pat) for pat in patterns)
+
+
+def role_inventory(repo: Path) -> list[str]:
+    """Hard check (D-6, D-7, INV-1): the inventory file holds the schema of plan-tables T-1, a name stands in
+    one `agents` list only, and every agents/*.md stands in a row whose id is its `metadata.role` and whose
+    model, effort and tool patterns it keeps. The advisory twin, `role_inventory_report`, never fails."""
+    if not (repo / "agents").exists():
+        return []
+    doc, errors = _role_inventory(repo)
+    if doc is None or errors:
+        return errors
+    roles = doc["roles"]
+    out: list[str] = []
+    row_of: dict[str, str] = {}
+    for rid, row in roles.items():
+        for name in row["agents"]:
+            if name in row_of:
+                out.append(f"{ROLE_INVENTORY}: agent '{name}' stands in the `agents` of roles '{row_of[name]}' "
+                           f"and '{rid}' (INV-1)")
+            row_of.setdefault(name, rid)
+    for who, role, model, fm in _agent_roles(repo):
+        name = Path(who).stem
+        rid = row_of.get(name)
+        if rid is None:
+            out.append(f"{who}: agent '{name}' stands in no row's `agents` of {ROLE_INVENTORY}")
+            continue
+        row = roles[rid]
+        if not isinstance(role, str):
+            out.append(f"{who}: no metadata.role as a string (role '{rid}' is its row)")
+        elif role != rid:
+            out.append(f"{who}: metadata.role is '{role}', but agent '{name}' stands in role '{rid}'")
+        if model != row["model"]:
+            out.append(f"{who}: role '{rid}' takes model '{row['model']}' in {ROLE_INVENTORY}, "
+                       f"agent '{name}' declares '{model}'")
+        if fm.get("effort") != row.get("effort"):
+            out.append(f"{who}: role '{rid}' takes effort '{row.get('effort')}' in {ROLE_INVENTORY}, "
+                       f"agent '{name}' declares '{fm.get('effort')}'")
+        allow = (row.get("tools") or {}).get("allow", [])
+        tools = fm.get("tools")
+        if allow and not isinstance(tools, list):  # no `tools:` key inherits every session tool (D-7)
+            out.append(f"{who}: agent '{name}' has no `tools` list, so it inherits every tool and "
+                       f"`tools.allow` is no ceiling for role '{rid}'")
+        out += [f"{who}: tool '{t}' of agent '{name}' matches no `tools.allow` pattern of role '{rid}'"
+                for t in (tools if isinstance(tools, list) else []) if not _tool_allowed(str(t), allow)]
+    return out
+
+
+def _agent_roles(repo: Path) -> list[tuple[str, str | None, str | None, dict]]:
+    """(agents/<file>, metadata.role, model, frontmatter) per agent whose frontmatter reads."""
     found = []
     for p in sorted((repo / "agents").glob("*.md")):
         try:
@@ -1683,17 +1869,18 @@ def _agent_roles(repo: Path) -> list[tuple[str, str | None, str | None]]:
         except ValueError:
             continue  # agent_conformance and bundle_gates report an unreadable frontmatter
         meta = fm.get("metadata")
-        found.append((f"agents/{p.name}", meta.get("role") if isinstance(meta, dict) else None, fm.get("model")))
+        found.append((f"agents/{p.name}", meta.get("role") if isinstance(meta, dict) else None,
+                      fm.get("model"), fm))
     return found
 
 
-def agent_model_matrix_report(repo: Path) -> list[str]:
-    """Advisory notes (never failing): matrix roles no agent uses, such as roles a spawn takes without an agent."""
-    roles, _ = _model_matrix(repo)
-    if not (repo / "agents").exists() or roles is None:
+def role_inventory_report(repo: Path) -> list[str]:
+    """Advisory notes (never failing): roles no catalogue agent declares, such as roles a spawn takes without an agent."""
+    doc, errors = _role_inventory(repo)
+    if not (repo / "agents").exists() or doc is None or errors:
         return []
-    used = {role for _, role, _ in _agent_roles(repo) if isinstance(role, str)}
-    return [f"{MODEL_MATRIX}: role '{r}' is used by no agent" for r in roles if r not in used]
+    used = {role for _, role, _, _ in _agent_roles(repo) if isinstance(role, str)}
+    return [f"{ROLE_INVENTORY}: role '{r}' is declared by no catalogue agent" for r in doc.get("roles", {}) if r not in used]
 
 
 # D-9, D-45 W2: the design.md byte budget by appetite lives in a clarity-gate asset, the one source.
@@ -1801,9 +1988,79 @@ def opencode_retired(repo: Path) -> list[str]:
     return out
 
 
+_ORCH_SKILL = "skill-orchestration"
+_BACKTICKED = re.compile(r"`([^`]+)`")
+_BEFORE_COLON = re.compile(r"(?:`[^`]*`|[^`:])*")  # up to the first colon outside backticks
+
+
+def _orchestration_rows(path: Path) -> list[tuple[int, list[str], list[str]]]:
+    """The data rows of a reference table as (row number from 1, column-2 names, column-3 external
+    names): the header and `|---|` lines are skipped; column 3 is read before each item's first colon."""
+    rows: list[tuple[int, list[str], list[str]]] = []
+    in_table = False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("|"):
+            in_table = False
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if not in_table:  # the header line of a table
+            in_table = True
+            continue
+        if all(re.fullmatch(r":?-+:?", c) for c in cells):
+            continue
+        cells += [""] * (3 - len(cells))
+        external = [n for item in cells[2].split(";") for n in _BACKTICKED.findall(_BEFORE_COLON.match(item).group())]
+        rows.append((len(rows) + 1, _BACKTICKED.findall(cells[1]), external))
+    return rows
+
+
+def orchestration_coverage(repo: Path) -> list[str]:
+    """Every skill and every `bundle` register name is in a row of skills/skill-orchestration, every
+    external name in a row is registered, and a `bundle` name sits in its bundle's reference
+    (orchestrate-external-skills D-11). Silent without the skill, or with an invalid bundles.yaml."""
+    root = repo / SKILLS_DIR / _ORCH_SKILL
+    listed = _bundle_list(repo)
+    if not root.is_dir() or listed is None:
+        return []
+    bundles = {b["name"] for b in listed}
+    entries = []
+    path = repo / skill_inventory.DEPENDENCIES_FILE
+    if path.exists():
+        entries = [d for d in yaml.safe_load(path.read_text(encoding="utf-8")) or [] if isinstance(d, dict)]
+    registered = {n for d in entries if isinstance(d.get("skills"), list) for n in d["skills"]}
+    owner = {n: d["bundle"] for d in entries if d.get("bundle") and isinstance(d.get("skills"), list)
+             for n in d["skills"]}
+    skills = set(_skill_dirs(repo))
+    prefix, out = _ORCH_SKILL + ":", []
+    mine: set[str] = set()
+    external: set[str] = set()
+    for ref in sorted((root / "references").glob("*.md")):
+        rel = f"references/{ref.name}"
+        if ref.stem not in bundles:
+            out.append(f"{prefix} {rel} is not a bundle")
+        for n, names, outside in _orchestration_rows(ref):
+            mine.update(names)
+            external.update(x.rsplit(":", 1)[-1] for x in outside)  # `plugin:skill` is the register's `skill`
+            out += [f"{prefix} {rel} row {n} names '{x}', which is not a skill or agent"
+                    for x in names if x not in skills and not (repo / "agents" / f"{x}.md").is_file()]
+            for x in outside:
+                bare = x.rsplit(":", 1)[-1]
+                if bare not in registered:
+                    out.append(f"{prefix} {rel} row {n} names '{x}', which is not registered")
+                elif bare in owner and owner[bare] != ref.stem:
+                    out.append(f"{prefix} {rel} row {n} names '{x}', which belongs to bundle '{owner[bare]}'")
+    home = {s: b for b, members in _bundle_membership(repo).items() for s in members}
+    for s in sorted(skills - mine - {_ORCH_SKILL}):
+        file = f"; add it to {SKILLS_DIR}/{_ORCH_SKILL}/references/{home[s]}.md" if s in home else ""
+        out.append(f"{prefix} skills/{s} is in no row{file}")
+    out += [f"{prefix} '{x}' is registered and in no row" for x in sorted(set(owner) - external)]
+    return out
+
+
 ALL_CHECKS = (
     missing_skill_dirs, wip_isolation, frontmatter_present_errors,
     frontmatter_errors, frontmatter_strict_yaml, frontmatter_keys, description_too_long, description_angle_brackets,
+    skill_invocation, procedure_preload, description_caps,
     name_mismatch, expected_bundle_membership,
     agent_bundle_membership,
     broken_links, skill_too_long, orphan_agent_references,
@@ -1813,7 +2070,7 @@ ALL_CHECKS = (
     bundle_gates, facets_declared, bundle_requirements, doc_register_complete, use_case_catalogue,
     cross_skill_paths, use_case_coverage, use_case_changes_registered, dependencies_register,
     top_level_folders, quality_files, prose_budget, reference_pointers, activity_tools_table,
-    binding_size, agent_model_matrix, design_budget, opencode_retired,
+    binding_size, role_inventory, design_budget, opencode_retired, orchestration_coverage,
 )
 
 # The method checks (skill-crafting-method DEC-6, H-6): they hold in any catalogue repo with a
@@ -1830,9 +2087,8 @@ def _print_trigger_notes(repo: Path) -> None:
         ("trigger-probe (Q4.2=B)", trigger_probe_report(repo)),
         ("ownership-tripwire (Q5.2=B)", ownership_claim_report(repo)),
         ("reciprocal-Related (DEC-12 advisory)", reciprocal_related_report(repo)),
-        ("description-length (method target)", description_length_report(repo)),
         ("lean body target", skill_size_report(repo)),
-        ("model-matrix roles without an agent", agent_model_matrix_report(repo)),
+        ("role-inventory roles without an agent", role_inventory_report(repo)),
     ):
         if notes:
             print(f"\n(assist) {len(notes)} {label} note(s) — non-blocking:")

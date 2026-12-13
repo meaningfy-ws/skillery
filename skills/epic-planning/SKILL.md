@@ -1,6 +1,6 @@
 ---
 name: epic-planning
-description: Shape an EPIC from human seeds, then derive its clarity-gated PLAN. Specifications-first, Shape-Up style — the EPIC is the work shape (appetite, problem, solution outline, key decisions, rabbit-holes, no-gos) and IS the OpenSpec proposal; the PLAN is the derived executable breakdown (design + tasks) scored by the clarity gate (≥9/10). Drives seed intake and a myriad of clarifying questions, makes no silent assumptions. Trigger on "write/refine an EPIC", "shape this work", "plan this epic", "derive the plan", "turn these seed notes into an epic". For the living-spec lifecycle (archive, grooming, memory) use spec-stewardship; for the doc-first build loop use external stream-coding.
+description: "Shape an EPIC from human seeds, then derive its clarity-gated PLAN (design and tasks), Shape-Up style. Trigger on 'write an EPIC', 'shape this work', 'plan this epic', 'derive the plan', 'turn these seed notes into an epic'. Archive and grooming are spec-stewardship's."
 license: Apache 2.0
 metadata:
   purpose: software-development
@@ -9,6 +9,7 @@ metadata:
   posture: reusable
   stage: shape
   maturity: stable
+  invocation: entry
 ---
 
 # EPIC Planning
@@ -40,16 +41,15 @@ a file (form: `epic-delivery`).
    ADRs, sample data, and for brownfield a codebase analysis) and enumerate what you read. Read `references/seed-intake.md` before you
    start eliciting: it adds the seed sources, the elicitation discipline, the layout of
    `inputs/` and the format of the Q&A record.
-2. **Elicit** (`/opsx:explore` + `superpowers:brainstorming`). Drive a *myriad of clarifying
+2. **Elicit** (`/opsx:explore`). Drive a *myriad of clarifying
    questions*, **one concern per question, asked together in rounds**, to surface and decide every ambiguity, conflict, and
-   assumption **before** writing the EPIC. If `superpowers` is not installed, offer to install it
-   (`dependencies.yaml`); if the person declines, say that you work without it and lose its
-   brainstorming discipline, not this interview. Rounds per EPIC are capped by appetite: `TINY` and
+   assumption **before** writing the EPIC. Rounds per EPIC are capped by appetite: `TINY` and
    `SMALL` two, `MEDIUM` three, `LARGE` and above four; at the cap the gaps still open are recorded
    in the EPIC as assumptions for the developer, and no further round is sent. Confirm what you understood inside the
    next round, never in a turn of its own. Make no silent assumptions. **Include a test-scenario interview**: help the human enumerate
    what the EPIC must *prove* — key assertions, scenarios, edge cases (manual acceptance checks are `@manual` features, see `bdd-gherkin`) — so the design phase can author
    `.feature` coverage (handed to `bdd-gherkin`, scored by `clarity-gate`). Step definitions stay in implement.
+   **Ask which facts must stay true** (invariants), each stated so a property test could check it, with an example of it holding and one of it breaking; "none" is accepted with a reason; the answers go in `inputs/qa.md`.
    **Include a risk question**: what could go wrong for this EPIC — in the world around it, not in
    its text — how likely, how bad, and what we do about it (mitigate, accept, or cut scope). Each
    risk gets a `RISK-` id; scope traps go to Rabbit-holes, the rest to the PLAN's Risks.
@@ -76,11 +76,23 @@ a file (form: `epic-delivery`).
    The PLAN's depth follows the appetite: a TINY or SMALL PLAN keeps the sections
    the gate scores and stays short in each. For every test the PLAN moves or rewrites, it lists the
    lane that still runs it in CI and what it still proves.
-7. **Attack the PLAN.** Before the gate, try to break it, with the subagent use P-0006 sets for
-   the appetite (`guardrails`, *Subagent dispatch*): the input, state or order of events under which it fails,
+   **An oversized task is split at planning time.** Each task changes at most `task_max_files`
+   files of `guardrails`' `assets/session-thresholds.json` (generated files aside), carries one
+   behaviour (one scenario, or one outcome of the EPIC's solution outline, checked by one
+   acceptance line), and has no HIGH or CRITICAL impact where the project has a code index (run
+   `impact` on its symbols). A task over any limit is split before the gate; delivery briefs one
+   task at a time.
+   The design half also holds an `## Invariants` section: each row addresses all six write-path kinds
+   and names a test per path, and the gate checks it; no accepted gap waives that item. Read
+   `references/invariants.md` when you write the section: it adds the six kinds, the test rule, the
+   empty and unconfirmed cases and a worked example.
+7. **Attack the PLAN.** Before the gate, try to break it: at LARGE and above one subagent
+   attacks (`guardrails`, *Subagent dispatch*), at TINY to MEDIUM you attack it inline. Find the input, state or order of events under which it fails,
    and the assumption which, if false, sinks it. Each counterexample becomes an error-matrix row,
    a `RISK-` entry or a PLAN fix. The gate checks the PLAN is clear; this checks it holds.
-8. **Gate the PLAN** (full `clarity-gate`, ≥9/10; who runs it follows P-0006). Score the
+8. **Gate the PLAN** (full `clarity-gate`, ≥9/10; run 1 by one subagent at LARGE and above,
+   inline at TINY to MEDIUM; run 2 always inline; when the developer asks for subagents, they
+   attack and run both gate runs at any appetite, and you keep the decisions and the questions). Score the
    `design.md`+`tasks.md` pair. Block progression to BDD/implementation until it passes. Below 9: list the specific gaps and **revise
    the PLAN** — never patch code to dodge a gap (Rule of Divergence). At every appetite and on any
    re-gate, the gate runs at most twice, the second run reading only the gaps the first listed.
@@ -88,6 +100,12 @@ a file (form: `epic-delivery`).
    (fix, accept, re-shape). An accepted gap is a `DEC-` in `design.md`; only then may the PLAN
    proceed below 9. Each run adds a line to `evidence/clarity-gate.md` (`run <n>, <date>,
    <score>/10, pass|fail`), accepted `DEC-` ids below. The developer signs off the scenarios here.
+   **Planning closes with one decision round** holding everything delivery would otherwise ask,
+   in `epic-delivery`'s question format: (1) the gate's gaps when below 9; (2) the scenario
+   sign-off; (3) each `RISK-` to accept; (4) the merge policy when the repository names none;
+   (5) each external-library choice already known. It counts against the elicitation cap only for
+   a question beyond those five. After it, delivery asks only a scope change or a breaking change
+   to a public interface.
 
 The PLAN cuts its tasks into stages; delivery after the gate is `epic-delivery`'s.
 
@@ -111,6 +129,11 @@ this is how an initiative becomes several, in order:
    in the change that needs it.
 6. **Order** the EPICs: dependencies first (library work before the EPIC that needs it), then
    value. The order goes into each EPIC's Rabbit-holes or Why, not into a separate plan file.
+   **EPICs depend on EPICs, never stages on stages.** Each proposal names the EPIC it starts after,
+   archived (`Starts after: <id> archived`), or `none`. No task and no stage names another EPIC's
+   task or stage: a part that needs another EPIC's output is split off as a later EPIC, or the
+   whole EPIC starts after the other is archived. Two EPICs that only edit the same files both
+   start; the second to land rebases, and its proposal says so.
 
 The session ends with each EPIC's PLAN gated and its scenarios signed off; an EPIC shaped without
 a PLAN gets one here. After slicing, each EPIC is shaped and planned in a fresh session started
@@ -159,6 +182,8 @@ of wrongness — handle them differently:
 | Are the seeds and the Q&A record in `inputs/`? | The shaping is untraceable | Write them (step 3) |
 | Does `proposal.md` have no-gos and every key decision as a `DEC-`? | The readiness check fails | Ask, then fill them |
 | Does `tasks.md` cite its parent EPIC on its first line? | The schema rule fails | Add the parent id |
+| Does a task or stage name another EPIC's stage or task? | Stages wait on stages | Split it off as a later EPIC, or set `Starts after:` |
+| Is every task within the size limits (step 6)? | A brief runs long | Split the task before the gate |
 | Does `evidence/clarity-gate.md` log each run, ≥ 9/10 or the accepted `DEC-` ids? | The PLAN is not gated | Run or record the gate (step 8) |
 
 ## Boundary & Related Skills

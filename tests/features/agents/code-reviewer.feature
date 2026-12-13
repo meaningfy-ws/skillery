@@ -4,7 +4,8 @@ Feature: code-reviewer reviews one change through one lens or one lens group, or
   A caller runs a full pre-PR review as two grouped dispatches (L1+L2, L3+L4+L5), or as five
   single-lens dispatches for the deep review on a recorded risk, and the reviewer reports its
   lenses' findings per lens id without changing anything.
-  Other several-lens briefs are accepted only with a confirmed appetite or a recorded decision.
+  Other several-lens briefs are accepted only with a confirmed appetite, a recorded decision or an
+  active project rule.
 
   Background:
     Given the code-reviewer agent is installed with skills `meaningfy-code-review`
@@ -92,6 +93,30 @@ Feature: code-reviewer reviews one change through one lens or one lens group, or
     Then it returns "a lens group of the review set (L1+L2 or L3+L4+L5), one lens, or the deep review as five runs"
     And it reviews nothing
 
+  # Failure case: #391 (comment), meaningfy-building 3.25.0, a MEDIUM epic: the brief cited the
+  # project's active rule for one L2+L3 pass per stage; the reviewer refused, and the lead copied
+  # the rule into a D-n of every change before the same brief ran.
+  Scenario: Several lenses are accepted with an active project rule
+    Given the project's rule store holds "P-0005" with status "active"
+    And its "do" says "review each stage with one pass of L2 and L3"
+    And the change's design.md records no delivery decision about lenses
+    When the caller dispatches the code-reviewer for a stage with lenses "L2" and "L3" and cites "P-0005"
+    Then it reads the rule note "P-0005" to confirm it is active and names the lenses
+    And every finding reported is tagged with its own lens "L2" or "L3"
+    And no file in the change is modified
+
+  Scenario Outline: Several lenses are refused when the cited rule does not authorise them
+    Given the project's rule store holds "P-0005" with status "<status>"
+    And its "do" says "<do>"
+    When the caller dispatches the code-reviewer with lenses "L2" and "L3" and cites "P-0005"
+    Then it returns "a lens group of the review set (L1+L2 or L3+L4+L5), one lens, or the deep review as five runs"
+    And it reviews nothing
+
+    Examples:
+      | status     | do                                                |
+      | dropped    | review each stage with one pass of L2 and L3      |
+      | active     | review each stage with one pass of L1 and L2      |
+
   # Traces to: DEC-18; D-6.
   Scenario: The review ends with the result line
     When the caller dispatches the code-reviewer with lens "L1"
@@ -133,7 +158,7 @@ Feature: code-reviewer reviews one change through one lens or one lens group, or
     And the project has the code-intelligence servers `serena`, `ast-grep` and `gitnexus`
     When the caller dispatches the code-reviewer with lens "L1"
     Then it can read, search and run commands
-    And it can call Serena's `get_symbols_overview`, `find_symbol` and `find_referencing_symbols`
+    And it can call Serena's `get_symbols_overview`, `find_symbol`, `find_referencing_symbols` and `get_diagnostics_for_file`
     And it is offered no tool of the `gitnexus` or `ast-grep` servers
     And no other connector tool and no file-editing tool is offered to it
     And its report reaches the caller
@@ -142,12 +167,37 @@ Feature: code-reviewer reviews one change through one lens or one lens group, or
   Scenario: It starts with one preload and the exact read-only tool list
     When the caller dispatches the code-reviewer with lens "L1"
     Then its only preloaded skill is `meaningfy-code-review`
-    And its tools are exactly Read, Grep, Glob, Bash, ToolSearch and Serena's `get_symbols_overview`, `find_symbol` and `find_referencing_symbols`
+    And its tools are exactly Read, Grep, Glob, Bash, ToolSearch and Serena's `get_symbols_overview`, `find_symbol`, `find_referencing_symbols` and `get_diagnostics_for_file`
     And it has no `Skill` tool, no tool named by a wildcard and no edit tool
-    And its role is `reviewer-single` and its model the mid model the matrix names for it
+    And its role is `reviewer-single` and its model the mid model the role inventory names for it
 
-  # Traces to: D-14; spec rules-first-routing (Rules reach a subagent through its brief).
-  Scenario: The rules arrive in the brief
-    Given the lead pasted the rules from `load --brief` in the brief
-    When the caller dispatches the code-reviewer with lens "L1"
-    Then it does not load the rulebook itself
+  # Traces to: agent-runtime D-8; spec activity-tools (Diagnostics after an edit).
+  @manual
+  Scenario: It reads the diagnostics of a changed file
+    Given the project has a `[tool.pyright]` table and Serena runs on it
+    And the change under review edits a Python file
+    When the code-reviewer reviews that file with lens "L3"
+    Then it calls Serena's `get_diagnostics_for_file` on the file and edits nothing
+    And a diagnostic the change introduced stands in the findings with its file and line
+
+  # Traces to: agent-runtime D-11; spec rules-first-routing (Rules reach a subagent through its brief).
+  @manual
+  Scenario: The rules arrive at its start
+    Given the brief holds no rules
+    When the caller dispatches the code-reviewer on one lens
+    Then its transcript holds a `Rules (rules-first):` block that names the activity `code-review`
+    And it does not load the rulebook itself
+
+  # Traces to: agent-runtime D-2, DEC-15; spec subagent-dispatch (The subagent's agent and model are the cheapest that fit, "A reviewer takes the merged pass").
+  @manual
+  Scenario: A grouped run takes the merged role and its model
+    When the lead spawns a code-reviewer for the lens group L1+L2
+    Then the brief starts with `role: reviewer-merged`
+    And the spawn passes the model that `role-inventory.json` names for `reviewer-merged`
+
+  # Traces to: orchestrate-external-skills D-13, D-16; spec skill-orchestration (The orchestrator is reached from a pointer line).
+  Scenario: A goal where external skills help goes through skill-orchestration
+    Given the change to review is a cleanup of tested code
+    When the code-reviewer meets that goal
+    Then it consults `skill-orchestration` for which skill to use and the Meaningfy rule that wins
+    And it does not restate an external method

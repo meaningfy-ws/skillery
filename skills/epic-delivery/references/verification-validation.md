@@ -21,7 +21,8 @@ list (`bdd-gherkin`).
 
 ## Validation review *(provisional)*
 
-Once per iteration (a group of EPICs). The lead runs it with the developer. For each EPIC: did it
+It runs inside the assessment session (`SKILL.md`, *Sessions*), which the developer starts
+occasionally. For each EPIC: did it
 deliver its value and meet its success measure? For each ADR: did the decision hold in practice? An
 ADR that did not hold gets its status changed and a new decision, through the architect. The
 findings go to the next shaping session's `inputs/`. It runs the `@manual` scenarios from the

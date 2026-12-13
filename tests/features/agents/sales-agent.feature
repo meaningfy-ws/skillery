@@ -7,7 +7,7 @@ Feature: sales-agent keeps the Odoo pipelines true and asks the owner only throu
   everything else as a decision card at the top of its run note, and never sends or deletes.
 
   Background:
-    Given the sales-agent agent is installed with skills `sales-operations`, `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`
+    Given the sales-agent agent is installed with skills `sales-operations`, `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`, `executive-communication`, `guardrails`
     And the owner's `sales-config.yaml` defines every key
     And Odoo, mail and calendar are reachable
 
@@ -184,3 +184,38 @@ Feature: sales-agent keeps the Odoo pipelines true and asks the owner only throu
     Given a runtime that loads skills but not agent files
     When its scheduled task says "run sales-operations, run type close day"
     Then the run note has the same shape as the agent's close-day run
+
+  # Traces to: D-5, D-11; spec sales-method-ownership (Sales messages take the message profile).
+  Scenario: A draft picked up in a working session gets criteria and a reader
+    Given yesterday's close-day run drafted a follow-up to a client
+    And the owner opens a working session and asks to finish that follow-up
+    When the agent handles the request
+    Then it proposes the success and failure criteria and waits for the owner's confirmation
+    And it starts the adversarial reader with the busy-recipient role, the draft and the criteria only
+    And it presents the draft with the reader's report
+    And nothing is sent
+
+  # Traces to: orchestrate-external-skills D-13, D-16; spec skill-orchestration (The orchestrator is reached from a pointer line).
+  Scenario: A goal where external skills help goes through skill-orchestration
+    Given the owner asks to prepare a negotiation with a client
+    When the sales-agent meets that goal
+    Then it consults `skill-orchestration` for which skill to use and the Meaningfy rule that wins
+    And it does not restate an external method
+
+  # Traces to: D-5, D-11, D-62; RISK-2; spec sales-method-ownership (Sales messages take the message profile).
+  Scenario: A scheduled run asks for no confirmation and starts no adversarial reader
+    Given the notes of today's meeting arrived
+    When the close day runs
+    Then the agent drafts the follow-up
+    And the run note holds no criteria confirmation and no adversarial reader's report
+    And the run starts no subagent
+    And its Verification says "unverified"
+
+  # Traces to: D-3, D-5; guardrails references/adversarial-reader.md section 1 (a piece that states scope or price takes the offer profile).
+  Scenario: A sales piece that states scope or price takes the offer profile
+    Given the owner opens a working session and asks for a draft that states the scope and the price of a Proof of Value
+    When the agent handles the request
+    Then it takes the offer profile of `proposal-writing`, not the message profile of `executive-communication`
+    And it proposes the success and failure criteria and waits for the owner's confirmation
+    And it starts the adversarial reader with the sceptical-buyer role, the draft and the criteria only
+    And nothing is sent

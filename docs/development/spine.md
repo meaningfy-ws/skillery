@@ -8,7 +8,7 @@ as the artifact-lifecycle engine, with a thin Meaningfy fork of its schema.
 
 > This directory is the spine's **documentation and conventions**. The live
 > OpenSpec instance — the forked schema, project config, specs store, and the
-> worked example — lives under [`../openspec/`](../../openspec). skillery runs its own spine on itself —
+> archive of worked examples — lives under [`../openspec/`](../../openspec). skillery runs its own spine on itself —
 > its own spine: the `openspec/` instance here is exercised by skillery itself.
 
 ## Where things live
@@ -19,7 +19,7 @@ as the artifact-lifecycle engine, with a thin Meaningfy fork of its schema.
 | Project config (schema, context, thin rules) | [`../openspec/config.yaml`](../../openspec/config.yaml) |
 | Durable capability specs (the truth) | `../openspec/specs/` |
 | Changes (in-flight) + archive | `../openspec/changes/` |
-| Worked example (the round-trip) | [`../openspec/changes/example-spine-roundtrip/`](../../openspec/changes/example-spine-roundtrip) |
+| Worked examples | the archived changes in [`../openspec/changes/archive/`](../../openspec/changes/archive) |
 | Pinned OpenSpec version | [`openspec-version.txt`](../../openspec/openspec-version.txt) |
 
 ## Conventions (this directory)

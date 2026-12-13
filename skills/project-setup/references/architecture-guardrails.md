@@ -22,8 +22,8 @@ layer rules; tier rules; global prohibitions (no upward or same-tier imports, no
 contract per source module) or `independence` for peer isolation and for `commons`; `layers` with
 `exhaustive = true` to restrict a tier-0 package's layers.
 
-The gotcha: a `layers` tier contract never catches a same-tier peer import; add explicit
-`foundation-peer-isolation-*` contracts.
+The gotcha: a `layers` tier contract catches a same-tier peer import only between `|` siblings
+(independent), not between peers on separate lines; add `foundation-peer-isolation-*` contracts for those.
 
 A non-obvious structure (tiers, an excluded package, an exception) is an ADR (`architecture`), and
 the `.importlinter` comments point to `code-anatomy.md` and the ADR.
@@ -31,7 +31,8 @@ the `.importlinter` comments point to `code-anatomy.md` and the ADR.
 ## Keeping the contracts living (grooming)
 
 - On every refactor, new component or rename, update `code-anatomy.md` and the contracts in the
-  same change; an out-of-date contract is a bug.
+  same change; an out-of-date contract is a bug. `make check-architecture` fails on an unlisted
+  package or an ignored import without a decision comment.
 - At a natural review point, ask the developer whether the contracts still match the intended
   architecture; drop optional names that now exist, add contracts for new components, remove dead
   exclusions.

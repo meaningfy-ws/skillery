@@ -1,6 +1,6 @@
 ---
 name: sales-accounts
-description: "Use this skill when a company or person Meaningfy deals with must be found, added, researched or profiled in Odoo, before any contact is created, or when a won client's health and outcome need care (\"is this person already in our Odoo\", \"update the profile of X\", \"find duplicate contacts\", \"how healthy is our client X\"); it resolves people, companies and deals to one record, keeps company and person profiles and the personal-details rules, and runs customer success after the win. Not for scoring a deal (sales-qualification)."
+description: "Use when a company or person must be found, added, profiled or deduplicated in Odoo before any contact is created, or a won client's health reviewed. Not for scoring a deal (sales-qualification)."
 license: Apache 2.0
 metadata:
   purpose: crm
@@ -9,6 +9,7 @@ metadata:
   posture: profiled
   stage: sell
   maturity: experimental
+  invocation: reference
 ---
 
 # Sales Accounts

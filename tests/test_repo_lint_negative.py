@@ -159,6 +159,16 @@ def test_claude_dir_excluded_from_prose_checks(tmp_path):
     assert lint.broken_links(tmp_path) == []
 
 
+def test_worktrees_dir_excluded_but_repo_inside_one_is_linted(tmp_path):
+    # A git worktree under .worktrees/ is another checkout, not this repo's content;
+    # a repo that itself lives under .worktrees/ is still linted in full.
+    nested = tmp_path / ".worktrees" / "stage-4"
+    nested.mkdir(parents=True)
+    (nested / "notes.md").write_text("see [x](missing-file.md)", encoding="utf-8")
+    assert lint.broken_links(tmp_path) == []
+    assert lint.broken_links(nested)
+
+
 def _nested_skill(root: Path, phase: str, name: str):
     d = root / "skills" / phase / name
     d.mkdir(parents=True)
@@ -1561,192 +1571,192 @@ def test_skill_size_report_uses_the_lean_body_target(tmp_path):
 
 
 # ---- activity_tools_table (delivery-process-and-tools D-10, INV-1)
-_TABLE_REL = "skills/guardrails/references/activity-tools.md"
+_INVENTORY_REL = "skills/guardrails/assets/role-inventory.json"
 
 
-def _tools_repo(root: Path, rows: list[str], agents: dict[str, list[str]]):
+def _row(agents, use, activity="Code", fallback="x"):
+    return {"activity": activity, "agents": agents, "use": use, "fallback": fallback}
+
+
+def _tools_repo(root: Path, rows: list[dict], agents: dict[str, object]):
+    """The inventory's `activities` and the agents; an agent's `tools` of None means no `tools:` key."""
+    import json
     for name, tools in agents.items():
-        _agent(root, name, {"name": name, "description": "x", "tools": tools})
-    table = root / _TABLE_REL
-    table.parent.mkdir(parents=True)
-    table.write_text("| Activity | Agents | Claude Code | Fallback |\n|---|---|---|---|\n"
-                     + "\n".join(rows) + "\n", encoding="utf-8")
+        fm = {"name": name, "description": "x"}
+        if tools is not None:
+            fm["tools"] = tools
+        _agent(root, name, fm)
+    inv = root / _INVENTORY_REL
+    inv.parent.mkdir(parents=True)
+    inv.write_text(json.dumps({"activities": rows}), encoding="utf-8")
     return root
 
 
-def test_activity_tools_silent_without_the_table(tmp_path):
+def test_activity_tools_silent_without_the_inventory(tmp_path):
     assert lint.activity_tools_table(tmp_path) == []
 
 
 def test_activity_tools_fails_on_a_tool_the_agent_lacks(tmp_path):
-    _tools_repo(tmp_path, ["| Code search | `implementer` | `mcp__context7__query` | x |"],
+    _tools_repo(tmp_path, [_row(["implementer"], "`mcp__context7__query`", activity="Code search")],
                 {"implementer": ["Read", "mcp__serena__*"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and all(s in errs[0] for s in ("Code search", "implementer", "mcp__context7__query"))
 
 
 def test_activity_tools_glob_entry_matches(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `mcp__serena__serena_repl`, `Read` | x |"],
+    _tools_repo(tmp_path, [_row(["implementer"], "`mcp__serena__serena_repl`, `Read`")],
                 {"implementer": ["Read", "mcp__serena__*"]})
     assert lint.activity_tools_table(tmp_path) == []
 
 
 def test_activity_tools_unknown_agent_is_named(tmp_path):
-    _tools_repo(tmp_path, ["| Code | `ghost` | `Read` | x |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, [_row(["ghost"], "`Read`")], {"implementer": ["Read"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "ghost" in errs[0] and "Code" in errs[0]
 
 
 def test_activity_tools_lead_is_team_lead(tmp_path):
-    _tools_repo(tmp_path, ["| Plan | lead | `Agent`, `Bash` | x |"], {"team-lead": ["Read", "Bash"]})
+    _tools_repo(tmp_path, [_row(["lead"], "`Agent`, `Bash`", activity="Plan")], {"team-lead": ["Read", "Bash"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "team-lead" in errs[0] and "Agent" in errs[0]
 
 
-def test_activity_tools_fallback_cell_is_not_checked(tmp_path):
-    _tools_repo(tmp_path, ["| Code | `implementer` | `Read` | `mcp__nope__x` |"],
+def test_activity_tools_fallback_is_not_checked(tmp_path):
+    _tools_repo(tmp_path, [_row(["implementer"], "`Read`", fallback="`mcp__nope__x`")],
                 {"implementer": ["Read"]})
     assert lint.activity_tools_table(tmp_path) == []
 
 
 # ---- activity_tools_table: adversarial cases (INV-1)
-def _tools_raw(root: Path, text: str, agents: dict[str, object]):
-    """Like _tools_repo but with the table text verbatim and any `tools:` value."""
-    for name, tools in agents.items():
-        fm = {"name": name, "description": "x"}
-        if tools is not None:
-            fm["tools"] = tools
-        _agent(root, name, fm)
-    table = root / _TABLE_REL
-    table.parent.mkdir(parents=True)
-    table.write_text(text, encoding="utf-8")
-
-
-_HDR = "| Activity | Agents | Claude Code | Fallback |\n|---|---|---|---|\n"
-
-
 def test_activity_tools_extra_spaces_still_checked(tmp_path):
-    _tools_repo(tmp_path, ["|   Code   |   implementer  |   `Read`  ,  `Bash`   | x |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, [_row(["implementer"], "   `Read`  ,  `Bash`   ")], {"implementer": ["Read"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "Bash" in errs[0]
 
 
-def test_activity_tools_agents_cell_trailing_comma_and_backticks(tmp_path):
-    _tools_repo(tmp_path, ["| Code | `implementer`, `code-reviewer`, | `Read` | x |"],
+def test_activity_tools_one_of_two_agents_lacking_gives_one_error(tmp_path):
+    # successor of the trailing-comma markdown case: a list holds no stray comma or backticks
+    _tools_repo(tmp_path, [_row(["implementer", "code-reviewer"], "`Read`")],
                 {"implementer": ["Read"], "code-reviewer": ["Grep"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "code-reviewer" in errs[0]
 
 
 def test_activity_tools_both_agents_lacking_gives_two_errors(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer, code-reviewer | `Edit` | x |"],
+    _tools_repo(tmp_path, [_row(["implementer", "code-reviewer"], "`Edit`")],
                 {"implementer": ["Read"], "code-reviewer": ["Grep"]})
     assert len(lint.activity_tools_table(tmp_path)) == 2
 
 
 def test_activity_tools_tool_matching_only_as_prefix_fails(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `Read` | x |"], {"implementer": ["ReadFile"]})
+    _tools_repo(tmp_path, [_row(["implementer"], "`Read`")], {"implementer": ["ReadFile"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_tool_matching_only_as_substring_fails(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `Bash` | x |"], {"implementer": ["NotBash"]})
+    _tools_repo(tmp_path, [_row(["implementer"], "`Bash`")], {"implementer": ["NotBash"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_agent_entry_is_prefix_of_tool_fails(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `mcp__serena__serena_repl` | x |"],
+    _tools_repo(tmp_path, [_row(["implementer"], "`mcp__serena__serena_repl`")],
                 {"implementer": ["mcp__serena__serena"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_tool_case_differs_fails(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `read` | x |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, [_row(["implementer"], "`read`")], {"implementer": ["Read"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_agent_name_case_differs_is_unknown(tmp_path):
-    _tools_repo(tmp_path, ["| Code | Implementer | `Read` | x |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, [_row(["Implementer"], "`Read`")], {"implementer": ["Read"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "Implementer" in errs[0]
 
 
 def test_activity_tools_uppercase_lead_is_not_the_lead_mapping(tmp_path):
-    _tools_repo(tmp_path, ["| Plan | Lead | `Bash` | x |"], {"team-lead": ["Bash"]})
+    _tools_repo(tmp_path, [_row(["Lead"], "`Bash`", activity="Plan")], {"team-lead": ["Bash"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_lead_without_team_lead_agent_is_named(tmp_path):
-    _tools_repo(tmp_path, ["| Plan | lead | `Bash` | x |"], {"implementer": ["Bash"]})
+    _tools_repo(tmp_path, [_row(["lead"], "`Bash`", activity="Plan")], {"implementer": ["Bash"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "lead" in errs[0]
 
 
 def test_activity_tools_agent_named_lead_is_not_used_for_lead(tmp_path):
-    _tools_repo(tmp_path, ["| Plan | lead | `Bash` | x |"], {"lead": ["Bash"], "team-lead": ["Read"]})
+    _tools_repo(tmp_path, [_row(["lead"], "`Bash`", activity="Plan")], {"lead": ["Bash"], "team-lead": ["Read"]})
     errs = lint.activity_tools_table(tmp_path)
     assert len(errs) == 1 and "team-lead" in errs[0]
 
 
 def test_activity_tools_agent_without_tools_key_carries_nothing(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `Read` | x |"], {})
-    _tools_raw_agent = {"implementer": None}
-    for name, t in _tools_raw_agent.items():
-        _agent(tmp_path, name, {"name": name, "description": "x"})
+    _tools_repo(tmp_path, [_row(["implementer"], "`Read`")], {"implementer": None})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_tools_null_does_not_crash(tmp_path):
-    _tools_raw(tmp_path, _HDR + "| Code | implementer | `Read` | x |\n", {"implementer": None})
+    _tools_repo(tmp_path, [_row(["implementer"], "`Read`")], {"implementer": None})
+    (tmp_path / "agents" / "implementer.md").write_text(
+        "---\nname: implementer\ndescription: x\ntools:\n---\nbody\n", encoding="utf-8")
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
-def test_activity_tools_empty_claude_code_cell_passes(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer |  | x |"], {"implementer": ["Read"]})
+def test_activity_tools_empty_use_passes(tmp_path):
+    _tools_repo(tmp_path, [_row(["implementer"], "")], {"implementer": ["Read"]})
     assert lint.activity_tools_table(tmp_path) == []
 
 
-def test_activity_tools_empty_agents_cell_with_tools_passes_silently(tmp_path):
-    _tools_repo(tmp_path, ["| Code |  | `Nope` | x |"], {"implementer": ["Read"]})
+def test_activity_tools_empty_agents_with_tools_passes_silently(tmp_path):
+    _tools_repo(tmp_path, [_row([], "`Nope`")], {"implementer": ["Read"]})
     assert lint.activity_tools_table(tmp_path) == []
 
 
 def test_activity_tools_plain_text_tool_names_are_not_checked(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | Edit, flag run_in_background | x |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, [_row(["implementer"], "Edit, flag run_in_background")], {"implementer": ["Read"]})
     assert lint.activity_tools_table(tmp_path) == []
 
 
 def test_activity_tools_backticked_tool_with_inner_space_fails(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `Read ` | x |"], {"implementer": ["Read"]})
+    _tools_repo(tmp_path, [_row(["implementer"], "`Read `")], {"implementer": ["Read"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
-def test_activity_tools_alignment_row_with_colons_and_spaces_is_skipped(tmp_path):
-    _tools_raw(tmp_path, "| Activity | Agents | Claude Code |\n| :--- | :-: | ---: |\n"
-               "| Code | implementer | `Read` |\n", {"implementer": ["Read"]})
+def test_activity_tools_row_without_a_fallback_key_is_read(tmp_path):
+    # successor of the alignment-row case: the row has only the keys the check reads
+    _tools_repo(tmp_path, [{"activity": "Code", "agents": ["implementer"], "use": "`Read`"}],
+                {"implementer": ["Read"]})
     assert lint.activity_tools_table(tmp_path) == []
 
 
-def test_activity_tools_glob_in_cell_is_not_matched_by_a_narrower_entry(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `mcp__serena__*` | x |"],
+def test_activity_tools_glob_in_use_is_not_matched_by_a_narrower_entry(tmp_path):
+    _tools_repo(tmp_path, [_row(["implementer"], "`mcp__serena__*`")],
                 {"implementer": ["mcp__serena__serena_repl"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
 def test_activity_tools_glob_does_not_cross_server_prefix(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer | `mcp__serena2__x` | x |"], {"implementer": ["mcp__serena__*"]})
+    _tools_repo(tmp_path, [_row(["implementer"], "`mcp__serena2__x`")], {"implementer": ["mcp__serena__*"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
 
 
-def test_activity_tools_unknown_agent_in_a_mixed_cell_still_checks_the_known_one(tmp_path):
-    _tools_repo(tmp_path, ["| Code | ghost, implementer | `Edit` | x |"], {"implementer": ["Read"]})
+def test_activity_tools_unknown_agent_in_a_mixed_list_still_checks_the_known_one(tmp_path):
+    _tools_repo(tmp_path, [_row(["ghost", "implementer"], "`Edit`")], {"implementer": ["Read"]})
     assert len(lint.activity_tools_table(tmp_path)) == 2
 
 
-def test_activity_tools_agent_cell_with_and_between_names_is_unknown(tmp_path):
-    _tools_repo(tmp_path, ["| Code | implementer and code-reviewer | `Read` | x |"],
+def test_activity_tools_agent_name_with_and_between_names_is_unknown(tmp_path):
+    _tools_repo(tmp_path, [_row(["implementer and code-reviewer"], "`Read`")],
                 {"implementer": ["Read"], "code-reviewer": ["Read"]})
     assert len(lint.activity_tools_table(tmp_path)) == 1
+
+
+def test_activity_tools_a_broken_inventory_is_not_this_checks_to_report(tmp_path):
+    _tools_repo(tmp_path, [], {"implementer": ["Read"]})
+    (tmp_path / _INVENTORY_REL).write_text("{not json", encoding="utf-8")
+    assert lint.activity_tools_table(tmp_path) == []
 
 
 # --- the optional `bundle:` key (orchestrate-external-skills D-8)
@@ -2073,3 +2083,218 @@ def test_opencode_line_that_only_links_the_note_passes(tmp_path):
 def test_opencode_line_linking_the_note_and_naming_opencode_fails(tmp_path):
     r = _tracked(tmp_path, {"docs/a.md": "opencode: see docs/environment/opencode-retired.md\n"})
     assert lint.opencode_retired(r) == [f"docs/a.md:1: {_RETIRED}"]
+
+
+# ---- agent-runtime 2.3: how a skill is started, and the listing caps (D-1, D-2)
+def _listed(root: Path, name: str, invocation: str | None, desc: str = "x", hidden: bool = False):
+    fm = {"name": name, "description": desc}
+    if invocation is not None:
+        fm["metadata"] = {"invocation": invocation}
+    if hidden:
+        fm["disable-model-invocation"] = True
+    _skill_fm(root, name, fm)
+
+
+@pytest.mark.parametrize("invocation", [None, "type", ""])
+def test_missing_or_unknown_invocation_names_the_skill(tmp_path, invocation):
+    _listed(tmp_path, "s", invocation)
+    assert [e for e in lint.skill_invocation(tmp_path) if e.startswith("s:")]
+
+
+@pytest.mark.parametrize("invocation", ["entry", "reference"])
+def test_listed_skill_without_flag_passes(tmp_path, invocation):
+    _listed(tmp_path, "s", invocation)
+    assert lint.skill_invocation(tmp_path) == []
+
+
+def test_procedure_with_flag_passes(tmp_path):
+    _listed(tmp_path, "s", "procedure", hidden=True)
+    assert lint.skill_invocation(tmp_path) == []
+
+
+def test_procedure_without_flag_names_skill_and_missing_key(tmp_path):
+    _listed(tmp_path, "rule-steward", "procedure")
+    errs = lint.skill_invocation(tmp_path)
+    assert len(errs) == 1 and "rule-steward" in errs[0] and "disable-model-invocation" in errs[0]
+
+
+@pytest.mark.parametrize("invocation", ["entry", "reference"])
+def test_hidden_skill_that_is_not_a_procedure_is_flagged(tmp_path, invocation):
+    _listed(tmp_path, "s", invocation, hidden=True)
+    errs = lint.skill_invocation(tmp_path)
+    assert len(errs) == 1 and errs[0].startswith("s:") and "disable-model-invocation" in errs[0]
+
+
+def test_agent_preloading_a_procedure_names_both(tmp_path):
+    _listed(tmp_path, "session-retrospective", "procedure", hidden=True)
+    _listed(tmp_path, "ok", "entry")
+    _agent(tmp_path, "ag", {"name": "ag", "description": "x", "skills": ["ok", "session-retrospective"]})
+    errs = lint.procedure_preload(tmp_path)
+    assert len(errs) == 1 and "ag" in errs[0] and "session-retrospective" in errs[0]
+
+
+def test_agent_preloading_a_prefixed_procedure_is_flagged(tmp_path):
+    _listed(tmp_path, "rule-steward", "procedure", hidden=True)
+    _agent(tmp_path, "ag", {"name": "ag", "description": "x", "skills": ["meaningfy-core:rule-steward"]})
+    errs = lint.procedure_preload(tmp_path)
+    assert len(errs) == 1 and "ag" in errs[0] and "rule-steward" in errs[0]
+
+
+def test_agent_without_procedure_passes(tmp_path):
+    _listed(tmp_path, "ok", "entry")
+    _agent(tmp_path, "ag", {"name": "ag", "description": "x", "skills": ["ok", "ext:thing"]})
+    assert lint.procedure_preload(tmp_path) == []
+
+
+@pytest.mark.parametrize("invocation,cap,length,fails", [
+    ("entry", 320, 320, False), ("entry", 320, 321, True),
+    ("reference", 200, 200, False), ("reference", 200, 201, True),
+])
+def test_description_cap_per_invocation(tmp_path, invocation, cap, length, fails):
+    _listed(tmp_path, "s", invocation, desc="x" * length)
+    errs = [e for e in lint.description_caps(tmp_path) if e.startswith("s:")]
+    assert bool(errs) is fails
+    if fails:
+        assert str(length) in errs[0] and str(cap) in errs[0]
+
+
+def test_procedure_description_is_not_capped(tmp_path):
+    _listed(tmp_path, "s", "procedure", desc="x" * 900, hidden=True)
+    assert lint.description_caps(tmp_path) == []
+
+
+def _listing(root: Path, extra: int):
+    """60 entry skills s00..s59 in bundle `b`; each listing line is 9 + len(description) characters.
+    300 each is 18,540; 23 of them take 20 more (still within 320) to make 19,000; `extra` adds more."""
+    lengths = [320 if i < 23 else 300 for i in range(60)]
+    lengths[59] += extra
+    names = [f"s{i:02d}" for i in range(60)]
+    for n, length in zip(names, lengths):
+        _listed(root, n, "entry", desc="x" * length)
+    _bundles(root, [{"name": "b", "skills": names}])
+
+
+def test_listing_sum_at_the_cap_passes(tmp_path):
+    _listing(tmp_path, 0)
+    assert lint.description_caps(tmp_path) == []
+
+
+def test_listing_sum_over_the_cap_prints_sum_and_limit(tmp_path):
+    _listing(tmp_path, 1)
+    errs = lint.description_caps(tmp_path)
+    assert len(errs) == 1 and "19001" in errs[0].replace(",", "") and "19000" in errs[0].replace(",", "")
+
+
+def test_bundled_procedure_is_not_counted_in_the_listed_sum(tmp_path):
+    _listed(tmp_path, "typed", "procedure", desc="x" * 900, hidden=True)
+    _bundles(tmp_path, [{"name": "b", "skills": ["typed"]}])
+    assert lint.description_caps(tmp_path) == []
+
+
+def test_probe_expecting_a_procedure_is_an_error(tmp_path):
+    _listed(tmp_path, "listed", "entry")
+    _listed(tmp_path, "typed", "procedure", hidden=True)
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "trigger_probes.yaml").write_text(
+        "probes:\n  - {prompt: p, expect: typed}\n  - {prompt: q, expect: listed}\n", encoding="utf-8")
+    notes = lint.trigger_probe_report(tmp_path)
+    assert len(notes) == 1 and "typed" in notes[0] and "procedure" in notes[0]
+
+
+def test_trigger_probe_coverage_leaves_procedures_out(tmp_path):
+    _listed(tmp_path, "listed", "entry")
+    _listed(tmp_path, "typed", "procedure", hidden=True)
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "trigger_probes.yaml").write_text("probes: []\n", encoding="utf-8")
+    notes = lint.trigger_probe_report(tmp_path)
+    assert any("'listed'" in n for n in notes) and not any("'typed'" in n for n in notes)
+
+
+# --- orchestration_coverage (orchestrate-external-skills D-11)
+_ORCH = "skill-orchestration"
+_SALES_ROWS = ["| Price an offer | `estimation` | `negotiation`: before the call | pref |"]
+
+
+def _orch_repo(tmp_path, files=None, skills=("estimation",), agents=(), orchestrator=True):
+    """A synthetic root: bundles meaningfy-sales and meaningfy-core, a register with `negotiation`
+    (bundle meaningfy-sales) and `brainstorming` (no bundle); `files` maps reference name to rows."""
+    _bundles(tmp_path, [{"name": "meaningfy-sales", "skills": list(skills)}, {"name": "meaningfy-core"}])
+    for s in (*skills, *([_ORCH] if orchestrator else [])):
+        _skill(tmp_path, s)
+    for a in agents:
+        _agent(tmp_path, a)
+    deps = [{"name": "w/sales", "kind": "skill", "bundle": "meaningfy-sales", "skills": ["negotiation"]},
+            {"name": "superpowers", "kind": "plugin", "skills": ["brainstorming"]}]
+    (tmp_path / "dependencies.yaml").write_text(yaml.safe_dump(deps), encoding="utf-8")
+    refs = tmp_path / "skills" / _ORCH / "references"
+    for name, rows in {"meaningfy-sales.md": _SALES_ROWS, **(files or {})}.items() if orchestrator else ():
+        refs.mkdir(parents=True, exist_ok=True)
+        head = "| Goal | Meaningfy skill | External help | Preference |\n|---|---|---|---|\n"
+        (refs / name).write_text(head + "\n".join(rows) + "\n", encoding="utf-8")
+    return lint.orchestration_coverage(tmp_path)
+
+
+def test_oes_tc6_skill_folder_in_no_row(tmp_path):
+    assert _orch_repo(tmp_path, skills=("estimation", "ghost")) == [
+        "skill-orchestration: skills/ghost is in no row; add it to skills/skill-orchestration/references/meaningfy-sales.md"]
+
+
+def test_oes_tc7_row_names_unregistered_external_skill(tmp_path):
+    rows = [*_SALES_ROWS, "| Price | `estimation` | `negotiaton`: before the call | pref |"]
+    assert _orch_repo(tmp_path, {"meaningfy-sales.md": rows}) == [
+        "skill-orchestration: references/meaningfy-sales.md row 2 names 'negotiaton', which is not registered"]
+
+
+def test_oes_tc8_external_skill_in_another_bundles_reference(tmp_path):
+    core = ["| Prepare | `estimation` | `negotiation`: before the call | pref |"]
+    sales = ["| Price | `estimation` | | pref |"]  # the name sits only in the wrong bundle's reference
+    assert _orch_repo(tmp_path, {"meaningfy-core.md": core, "meaningfy-sales.md": sales}) == [
+        "skill-orchestration: references/meaningfy-core.md row 1 names 'negotiation', "
+        "which belongs to bundle 'meaningfy-sales'"]
+
+
+def test_oes_tc9_root_without_the_skill_returns_nothing(tmp_path):
+    assert _orch_repo(tmp_path, skills=("estimation", "ghost"), orchestrator=False) == []
+
+
+def test_oes_tc10_agent_in_column_two_passes(tmp_path):
+    rows = [*_SALES_ROWS, "| Contract | `lawyer` | | pref |"]
+    assert _orch_repo(tmp_path, {"meaningfy-sales.md": rows}, agents=("lawyer",)) == []
+
+
+def test_oes_tc11_meaningfy_name_after_a_colon_is_not_external(tmp_path):
+    rows = ["| Price | `estimation` | `negotiation`: with `estimation` as input; `brainstorming`: `ghost` | pref |"]
+    assert _orch_repo(tmp_path, {"meaningfy-sales.md": rows}) == []
+
+
+def test_oes_tc13_registered_external_skill_in_no_row(tmp_path):
+    rows = ["| Price | `estimation` | | pref |"]
+    assert _orch_repo(tmp_path, {"meaningfy-sales.md": rows}) == [
+        "skill-orchestration: 'negotiation' is registered and in no row"]
+
+
+def test_oes_tc14_column_two_name_neither_skill_nor_agent(tmp_path):
+    rows = [*_SALES_ROWS, "| Price | `nothing` | | pref |"]
+    assert _orch_repo(tmp_path, {"meaningfy-sales.md": rows}) == [
+        "skill-orchestration: references/meaningfy-sales.md row 2 names 'nothing', which is not a skill or agent"]
+
+
+def test_oes_tc15_complete_root_returns_nothing(tmp_path):
+    assert _orch_repo(tmp_path) == []
+
+
+def test_oes_tc16_register_entry_without_bundle_is_free_in_any_reference(tmp_path):
+    core = ["| Plan | `estimation` | `brainstorming`: before a plan | pref |"]
+    assert _orch_repo(tmp_path, {"meaningfy-core.md": core}) == []  # and its absence elsewhere is not reported
+
+
+def test_oes_tc19_backticked_plugin_skill_name_is_read_whole(tmp_path):
+    rows = [*_SALES_ROWS, "| Plan | `estimation` | `superpowers:ghost`: before a plan; `superpowers:brainstorming` | pref |"]
+    assert _orch_repo(tmp_path, {"meaningfy-sales.md": rows}) == [
+        "skill-orchestration: references/meaningfy-sales.md row 2 names 'superpowers:ghost', "
+        "which is not registered"]
+
+
+def test_oes_tc17_reference_file_that_is_not_a_bundle(tmp_path):
+    notes = ["| Note | `estimation` | | pref |"]
+    assert _orch_repo(tmp_path, {"notes.md": notes}) == ["skill-orchestration: references/notes.md is not a bundle"]

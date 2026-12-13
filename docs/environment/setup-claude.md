@@ -47,10 +47,14 @@ full optional-dependency list live in
 [`setup.md`](setup.md#2-external-dependencies) — this step only covers
 what's mandatory.
 
-**4a. superpowers** — TDD, systematic debugging, verification-before-completion, brainstorming.
-```bash
-/plugin install superpowers@claude-plugins-official
-```
+**4a. No superpowers needed.** TDD, systematic debugging and verification-before-completion come
+with `meaningfy-core` (`test-driven-development`, `systematic-debugging`,
+`verification-before-completion`). `superpowers` is optional and for contributors only (its
+`writing-skills`). If you have it installed, switch it off unless you are contributing: its
+same-named skills duplicate ours.
+
+Procedures are typed by you, not picked by the model: `/meaningfy-core:rule-steward` and
+`/meaningfy-building:session-retrospective`.
 
 **4b. ponytail** — YAGNI / minimal-code discipline. Upstream: https://github.com/DietrichGebert/ponytail
 ```bash
@@ -74,7 +78,7 @@ cp /tmp/stream-coding/SKILL.md ~/.claude/skills/stream-coding/SKILL.md   # adjus
 
 ## External skills of your bundles (per role)
 
-These skills come from Meaningfy's forks of public skill sources. Install only the rows of the bundles you installed in Step 3 and the bundles they require (for example `meaningfy-building` brings `meaningfy-architecture`). Until the `skill-orchestration` skill ships, these skills inform reasoning only; on a conflict the Meaningfy skill that owns the subject wins (`cosmic-python` for the book sets), while `good-strategy-bad-strategy` and `high-output-management` may also guide executive writing and strategy. The owner's recorded answers are in the change `orchestrate-external-skills`. Each command pins the commit Meaningfy read and turns the installer's telemetry off with `DO_NOT_TRACK=1`; that is POSIX-shell syntax, so in PowerShell set the variable first.
+These skills come from Meaningfy's forks of public skill sources. Install only the rows of the bundles you installed in Step 3 and the bundles they require (for example `meaningfy-building` brings `meaningfy-architecture`). These skills inform reasoning only; the `skill-orchestration` skill names which one helps a goal and holds the Meaningfy overrides that win over it. Each command pins the commit Meaningfy read and turns the installer's telemetry off with `DO_NOT_TRACK=1`; that is POSIX-shell syntax, so in PowerShell set the variable first.
 <!-- GENERATED:dependencies:external-skills-claude -->
 | Bundle | Skills | Install |
 |---|---|---|

@@ -1,6 +1,6 @@
 ---
 name: rulebook
-description: "Use this skill in any session, when an activity starts (writing, offers, reviews, coding, code-review, planning) and whenever a rule is read, checked or written: load the rules for the activity and context, cite the ones applied, and check an output before handing it over. Owns the rule model (twelve types, strength, scope, precedence, lifecycle), the rule and playbook note format, and rules.py, the only writer of rule notes. Learning a new rule from the owner is rule-learner; the weekly grooming and usage report is rule-steward."
+description: "Use in any session when an activity starts (writing, offers, reviews, coding, planning) and whenever a rule is read, checked or written: load the rules for the activity, cite those applied, check the output. Owns the rule model and rules.py. Learning a rule is rule-learner; grooming is rule-steward."
 license: Apache 2.0
 metadata:
   purpose: knowledge
@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: any
   maturity: experimental
+  invocation: entry
 ---
 
 # Rulebook

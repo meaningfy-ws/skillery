@@ -50,4 +50,5 @@ score and its open gaps.
 
 ## Glue
 1. Ask each question round in one message, each question with options and a recommended answer.
-2. Stop when the PLAN passes the clarity gate or the person accepts it below the gate.
+2. Stop when the closing decision round of `epic-planning` is answered and the PLAN passed the
+   clarity gate or the person accepted it below the gate.

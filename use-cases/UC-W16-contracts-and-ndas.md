@@ -8,10 +8,12 @@ area: legal
 served_by:
   agents:
   - lawyer
+  - adversarial-reader
   skills:
   - contract-practice
   - corpus-repository
   - test-strategy
+  - guardrails
 status: partial
 change: named-workers-and-legal
 ---

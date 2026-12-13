@@ -1,6 +1,6 @@
 ---
 name: linkml-engineering
-description: The operational LinkML craft, downstream of an existing model or spec — never greenfield. Use to derive a LinkML schema from a UML model, a text spec, a model2owl output, or another existing model; to author/refine it (reusable slots, the URI-as-datatype artifice, implicit class_uri/slot_uri, enums, schema-level constraints); to generate the full target set (Pydantic/JSON Schema/OWL/SHACL/TS/SQL) with custom templates and make-target automation including diagrams; and to establish LinkML quality gates. Trigger on "write/derive a LinkML schema", "generate models/OWL/SHACL from LinkML", "custom Pydantic template", "LinkML quality gates", "per-module generation", "make generate-models". Reuses modelling-conventions for generic craft; defers the model concept to conceptual-modelling. Not an ontology-authoring skill.
+description: "LinkML craft, downstream of an existing model or spec. Use to derive a schema from UML or a spec, author it, generate Pydantic, OWL and SHACL, and set quality gates. Trigger on 'derive a LinkML schema', 'generate OWL/SHACL from LinkML', 'make generate-models'. Not greenfield modelling (conceptual-modelling)."
 license: Apache 2.0
 metadata:
   purpose: modelling
@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: design
   maturity: stable
+  invocation: entry
 ---
 
 # LinkML Engineering

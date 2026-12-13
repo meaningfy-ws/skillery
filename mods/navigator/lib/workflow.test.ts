@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { namesIn, parseWorkflow, resolveWorkflows, workflowError, type Source } from './workflow.ts'
+import { CHECK_TIMEOUT_S, namesIn, parseWorkflow, resolveWorkflows, workflowError, type Source } from './workflow.ts'
 import type { Workflow } from './state.ts'
 
 const REPO = join(import.meta.dirname, '..', '..', '..')
@@ -23,13 +23,36 @@ test('TC-09 a repo file with a default name replaces it; a malformed one is repo
   assert.deepEqual(bad.errors, ["workflow file docs/navigator/bad.workflow.json: missing 'owner'"])
 })
 
-test('an extends file replaces only the fields it gives; mode strict makes the repo strict', () => {
+test('an extends file replaces only the fields it gives', () => {
   const r = resolveWorkflows([src('d', minimal())],
-    [src('r', '{"name": "epic-delivery", "extends": "epic-delivery", "mode": "strict"}')])
+    [src('r', '{"name": "epic-delivery", "extends": "epic-delivery", "title": "Ours"}')])
   assert.deepEqual(r.errors, [])
-  assert.equal(r.mode, 'strict')
-  assert.equal(r.workflows[0]!.title, 'T')
-  assert.equal(resolveWorkflows([src('d', minimal())], []).mode, 'loose')
+  assert.equal(r.workflows[0]!.title, 'Ours')
+  assert.equal(r.workflows[0]!.owner, 'epic-delivery')
+})
+
+// D-6, DEC-3: strict unless a valid repository file says loose. Failure: any other way to loose.
+test('D-6: no file, or no mode, is strict; a valid file naming loose is loose; a valid strict file stays strict', () => {
+  const ext = (mode: string) => src('r', `{"name": "epic-delivery", "extends": "epic-delivery"${mode ? `, "mode": "${mode}"` : ''}}`)
+  assert.equal(resolveWorkflows([src('d', minimal())], []).mode, 'strict')
+  assert.equal(resolveWorkflows([src('d', minimal())], [ext('')]).mode, 'strict')
+  assert.equal(resolveWorkflows([src('d', minimal())], [ext('strict')]).mode, 'strict')
+  const loose = resolveWorkflows([src('d', minimal())], [ext('loose')])
+  assert.deepEqual(loose.errors, [])
+  assert.equal(loose.mode, 'loose')
+  assert.equal(resolveWorkflows([src('d', minimal())], [src('r', minimal({ name: 'ours', mode: 'loose' }))]).mode, 'loose')
+  // one file says loose, another says strict: the explicit strict stays
+  assert.equal(resolveWorkflows([src('d', minimal())], [ext('loose'), src('s', minimal({ name: 'ours', mode: 'strict' }))]).mode, 'strict')
+})
+
+test('D-6, error matrix: a malformed repository file is reported and the repository stays strict, whatever its mode text', () => {
+  for (const text of ['{"name": "epic-delivery", "mode": "loose", "title": 3}', '{"name": "x", "extends": "nope", "mode": "loose"}',
+    '{"mode": "loose"', '{"name": "epic-delivery", "extends": "epic-delivery", "mode": "LOOSE"}']) {
+    const r = resolveWorkflows([src('d', minimal())], [src('docs/navigator/bad.workflow.json', text)])
+    assert.equal(r.mode, 'strict', text)
+    assert.equal(r.errors.length, 1, text)
+    assert.match(r.errors[0]!, /^workflow file docs\/navigator\/bad\.workflow\.json: /)
+  }
 })
 
 test('a repo file with a new name adds a workflow; one extending an unknown name is reported', () => {
@@ -74,6 +97,58 @@ test('the schema rejects what it does not know', () => {
     assert.ok('error' in r && error.test(r.error), `${JSON.stringify(over)} → ${JSON.stringify(r)}`)
   }
   assert.match((parseWorkflow(src('f', '{'), 'repo') as { error: string }).error, /^workflow file f: not JSON/)
+})
+
+// Task 2.3 (D-3, D-5, D-9): the `check` gate, `guards` and the phase `deny`. Success: each valid form passes and the
+// file gates of today stay valid. Failure: each malformed form is refused with the file and the gate or phase named.
+const gateOf = (g: object) => ({ gates: { g } })
+const phaseOf = (p: object) => ({ phases: [{ id: 'a', owner: 'o', expect: [], enter: {}, ...p }] })
+const CHECK = { kind: 'check', run: 'make validate' }
+
+test('D-3, D-5, D-9: a check gate, guards and a phase deny are valid; a file gate keeps every shape it has', () => {
+  for (const over of [
+    gateOf(CHECK), gateOf({ ...CHECK, inline: true, timeout: 30.5, guards: ['ship', 'merge', 'publish', 'archive'] }),
+    gateOf({ kind: 'file', glob: 'a/*.md' }), gateOf({ kind: 'file', glob: 'a/*.md', guards: ['archive'] }),
+    phaseOf({ deny: [{ tools: ['Edit', 'Write'], paths: ['src/**'] }, { tools: ['Write'], paths: ['**'], except: ['docs/**'] }] }),
+  ]) assert.equal(workflowError(JSON.parse(minimal(over)), 'default'), null, JSON.stringify(over))
+  assert.equal(CHECK_TIMEOUT_S, 900)
+})
+
+test('D-3, D-5, D-9: each malformed check gate, guards and phase deny is reported with the file and the gate or phase', () => {
+  const rows: [string, object, RegExp][] = [
+    ['check without run', gateOf({ kind: 'check' }), /^gates\.g: needs 'run'/],
+    ['check with an empty run', gateOf({ kind: 'check', run: '' }), /^gates\.g: needs 'run'/],
+    ['check with a run that is no string', gateOf({ kind: 'check', run: 5 }), /^gates\.g: needs 'run'/],
+    ['check with a match', gateOf({ ...CHECK, match: 'x' }), /^gates\.g: unknown key 'match'/],
+    ['inline that is no boolean', gateOf({ ...CHECK, inline: 'yes' }), /^gates\.g\.inline/],
+    ['timeout of zero', gateOf({ ...CHECK, timeout: 0 }), /^gates\.g\.timeout/],
+    ['negative timeout', gateOf({ ...CHECK, timeout: -5 }), /^gates\.g\.timeout/],
+    ['timeout as a string', gateOf({ ...CHECK, timeout: '900' }), /^gates\.g\.timeout/],
+    ['timeout beyond a number', JSON.parse('{"gates": {"g": {"kind": "check", "run": "x", "timeout": 1e400}}}'), /^gates\.g\.timeout/],
+    ['guards as a string', gateOf({ ...CHECK, guards: 'ship' }), /^gates\.g\.guards/],
+    ['empty guards', gateOf({ ...CHECK, guards: [] }), /^gates\.g\.guards/],
+    ['an unknown action', gateOf({ ...CHECK, guards: ['deploy'] }), /^gates\.g\.guards.*'deploy'/],
+    ['a guard that is no string', gateOf({ ...CHECK, guards: [1] }), /^gates\.g\.guards/],
+    ['guards on a file gate with an unknown action', gateOf({ kind: 'file', glob: 'a', guards: ['push'] }), /^gates\.g\.guards.*'push'/],
+    ['guards on a command gate', gateOf({ kind: 'command', match: 'x', guards: ['ship'] }), /^gates\.g: 'guards'/],
+    ['guards on a consent gate', gateOf({ kind: 'consent', shown: 'x', before: 'y', guards: ['ship'] }), /^gates\.g: 'guards'/],
+    ['guards on a skill gate', gateOf({ kind: 'skill', skill: 's', guards: ['ship'] }), /^gates\.g: 'guards'/],
+    ['deny that is no list', phaseOf({ deny: {} }), /^phases\[0\]\.deny must be a list/],
+    ['a deny rule that is no object', phaseOf({ deny: ['Edit'] }), /^phases\[0\]\.deny\[0\]/],
+    ['a deny rule with no tools', phaseOf({ deny: [{ paths: ['a'] }] }), /^phases\[0\]\.deny\[0\].*tools/],
+    ['a deny rule with empty tools', phaseOf({ deny: [{ tools: [], paths: ['a'] }] }), /^phases\[0\]\.deny\[0\].*tools/],
+    ['a deny rule with tools that are no strings', phaseOf({ deny: [{ tools: ['Edit', ''], paths: ['a'] }] }), /^phases\[0\]\.deny\[0\].*tools/],
+    ['a deny rule with no paths', phaseOf({ deny: [{ tools: ['Edit'] }] }), /^phases\[0\]\.deny\[0\].*paths/],
+    ['a deny rule with a bad glob', phaseOf({ deny: [{ tools: ['Edit'], paths: ['a[z-a]'] }] }), /^phases\[0\]\.deny\[0\].*paths.*bad glob/],
+    ['a deny rule with except that is no list', phaseOf({ deny: [{ tools: ['Edit'], paths: ['a'], except: 'b' }] }), /^phases\[0\]\.deny\[0\].*except/],
+    ['a deny rule with a bad except glob', phaseOf({ deny: [{ tools: ['Edit'], paths: ['a'], except: [1] }] }), /^phases\[0\]\.deny\[0\].*except/],
+    ['a deny rule with an unknown key', phaseOf({ deny: [{ tools: ['Edit'], paths: ['a'], why: 'x' }] }), /^phases\[0\]\.deny\[0\].*unknown key 'why'/],
+  ]
+  for (const [what, over, error] of rows) {
+    const r = parseWorkflow(src('docs/navigator/f.workflow.json', minimal(over)), 'repo')
+    assert.ok('error' in r && r.error.startsWith('workflow file docs/navigator/f.workflow.json: ') &&
+      error.test(r.error.replace('workflow file docs/navigator/f.workflow.json: ', '')), `${what} → ${JSON.stringify(r)}`)
+  }
 })
 
 // Stage 3 tester (D-38): the review-set rules of the validator, on one MEDIUM or LARGE set at a time.
@@ -170,7 +245,7 @@ test('TC-16 every default workflow file parses and names only skills and agents 
     ['architecting.workflow.json', 'contract.workflow.json', 'devops.workflow.json', 'documentation.workflow.json',
       'epic-delivery.workflow.json', 'epic-shaping.workflow.json', 'modelling.workflow.json', 'release.workflow.json',
       'sales.workflow.json'])
-  assert.ok(external.includes('test-driven-development') && external.includes('openspec-explore'))
+  assert.ok(external.includes('brainstorming') && external.includes('openspec-explore'))
   for (const d of defaults) {
     const r = parseWorkflow(d, 'default')
     assert.ok('workflow' in r, 'error' in r ? r.error : '')

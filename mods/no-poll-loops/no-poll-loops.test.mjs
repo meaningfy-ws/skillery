@@ -182,5 +182,79 @@ test("CLI: runs and denies when started through a symlinked path", () => {
   }
 });
 
+// ---- wrappers (agent-runtime INV-2: the same verdict bare and wrapped; T-1 step 1) ---------------
+
+const sq = (s) => `'${s.replaceAll("'", "'\\''")}'`;
+const SHELLS = ["bash -c", "sh -c", "zsh -c", "bash -lc", "bash -l -c", "/bin/bash -c", "bash --norc -c",
+  "bash -o pipefail -c", "bash -O extglob -c", "bash +O extglob -c", "bash --rcfile f -c", "bash --init-file f -c", "bash -c --"];
+const SKIPPERS = ["timeout 120", "nice -n 5", "nice", "time", "exec", "command", "env", "env CI=1", "env -i A=b", "env -u X",
+  "nohup", "sudo", "sudo -E", "sudo -u x", "sudo -u x -g y", "env CI=1 nohup", "sudo -u x timeout 9",
+  "sudo --user x", "sudo --user=x", "sudo --group x --host h", "sudo --prompt p", "env --chdir /tmp", "env --chdir=/tmp",
+  "env --unset X", "env --split-string x"];
+const SHAPES = [...DENIED, ...MORE_DENIED];
+
+// Every shape the mod denies bare is denied inside every shell wrapper, alone or under a skipped wrapper.
+for (const shell of SHELLS) {
+  for (const shape of SHAPES) {
+    test(`wrapped denies: ${shell} ${JSON.stringify(shape)}`, () => assert.equal(check(`${shell} ${sq(shape)}`), MESSAGE));
+  }
+}
+for (const skipper of SKIPPERS) {
+  for (const shell of ["bash -c", "sh -c", "zsh -c"]) {
+    test(`wrapped denies: ${skipper} ${shell} loop`, () =>
+      assert.equal(check(`${skipper} ${shell} ${sq("while true; do sleep 1; done")}`), MESSAGE));
+  }
+  test(`wrapped denies: ${skipper} watch -n`, () => assert.equal(check(`${skipper} watch -n 5 date`), MESSAGE));
+  test(`wrapped denies: loop with ${skipper} sleep`, () =>
+    assert.equal(check(`while true; do ${skipper} sleep 1; done`), MESSAGE));
+}
+test("double-quoted -c argument is read too", () =>
+  assert.equal(check('bash -c "while true; do sleep 1; done"'), MESSAGE));
+test("double-quoted -c argument keeps an escaped quote", () =>
+  assert.equal(check('sh -c "echo \\"x\\"; while true; do sleep 1; done"'), MESSAGE));
+test("a -c script inside a loop body keeps the loop", () =>
+  assert.equal(check("while true; do bash -c 'sleep 1'; done"), MESSAGE));
+test("wrapped inside a pipeline or list", () =>
+  assert.equal(check("ls && timeout 60 bash -c 'until x; do sleep 1; done' | tee log"), MESSAGE));
+
+const nest = (n, inner) => (n === 0 ? inner : `bash -c ${sq(nest(n - 1, inner))}`);
+for (const command of [
+  "timeout 60 bash -c 'sh -c \"while true; do sleep 1; done\"'",
+  "timeout 120 bash -c 'until x; do sleep 1; done'",
+  "env CI=1 sh -c 'while true; do sleep 1; done'",
+  "nohup bash -c 'watch -n 5 date'",
+  "sudo -u x zsh -c 'while true; do sleep 1; done'",
+  "bash -lc 'for i in 1 2; do sleep 1; done'",
+  "sudo env A=b nohup timeout 5 bash -c 'sh -c \"watch -n1 date\"'",
+]) {
+  test(`nested denies: ${JSON.stringify(command)}`, () => assert.equal(check(command), MESSAGE));
+}
+test("nesting three -c deep is denied", () => assert.equal(check(nest(3, "while true; do sleep 1; done")), MESSAGE));
+// ponytail: the recursion ceiling is 4 nested -c scripts; deeper is allowed unchecked.
+test("nesting beyond the ceiling is allowed unchecked", () =>
+  assert.equal(check(nest(6, "while true; do sleep 1; done")), null));
+
+for (const command of [
+  "echo 'while true; do sleep 1; done'",
+  'echo "while true; do sleep 1; done"',
+  "grep -n 'sleep' f",
+  "grep -n 'while true; do sleep 1; done' f",
+  "sudo echo 'while true; do sleep 1; done'",
+  "env CI=1 grep 'watch -n 5' f",
+  "timeout 5 bash -c 'echo \"while true; do sleep 1; done\"'",
+  "bash -c 'sleep 5'",
+  "bash -c 'ls'",
+  "bash script.sh",
+  "bash -l script.sh -c",
+  "nohup sleep 5",
+  "sudo ls",
+  "env",
+  "env CI=1",
+  "bash -c",
+  "bash -c ''",
+]) {
+  test(`wrapper allows: ${JSON.stringify(command)}`, () => assert.equal(check(command), null));
+}
+
 test("a command beyond the 64 KB cap is allowed unchecked", () =>
   assert.equal(check("while true; do sleep 1; done; " + "x".repeat(70000)), null));

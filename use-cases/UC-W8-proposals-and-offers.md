@@ -8,12 +8,14 @@ area: sales
 served_by:
   agents:
   - proposal-writer
+  - adversarial-reader
   skills:
   - proposal-writing
   - estimation
   - decision-package
   - executive-communication
   - test-strategy
+  - guardrails
 status: partial
 change: add-commercial-chain
 ---

@@ -38,7 +38,7 @@ WRAPPERS = {"uv", "poetry", "npx", "pipx", "sudo", "time", "timeout", "run", "ex
 FILE_TOOLS = {"Read", "Edit", "Write", "NotebookEdit"}
 MARK_RE = re.compile(r"^[-*\s`]*mark: change=([a-z0-9][a-z0-9-]*) phase=(shape|plan|deliver) stage=(\d+|-)( risk=recorded)?`?\s*$")
 MARK_BAD_RE = re.compile(r"^[-*\s`]*mark:")
-RESULT_RE = re.compile(r"^[-*\s`]*result: stage=(\S+) role=(tester|reviewer|checker)( \w[\w-]*=\S+)+`?\s*$")
+RESULT_RE = re.compile(r"^[-*\s`]*result: stage=(\S+) role=(tester|reviewer|checker|late)( \w[\w-]*=\S+)+`?\s*$")
 KV_RE = re.compile(r"(\w[\w-]*)=(\S+)")
 UNKNOWN_THRESHOLD = 0.01
 # Record types the script reads, plus those seen in real transcripts (types only) and skipped on purpose.

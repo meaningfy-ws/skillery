@@ -1,5 +1,5 @@
 {
-  "name": "devops", "title": "DevOps", "owner": "infrastructure-operations",
+  "name": "devops", "title": "DevOps", "owner": "infrastructure-operations", "stage": "operating",
   "activate": { "skills": ["infrastructure-operations", "stack-operations", "service-reliability"],
                 "agents": ["devops-engineer", "ops-watch", "infra-reviewer"] },
   "variants": [

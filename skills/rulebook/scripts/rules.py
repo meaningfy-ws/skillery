@@ -49,6 +49,9 @@ POINTER = ("- **Rules:** this repository's rules for agents are in `docs/rules/`
            "Preferences and corrections go to the rulebook, never to the CLI's memory; "
            "project state goes to the spine and the repository's docs.")
 END = "-- end --"
+STEWARD_STAMP = ".steward-last"
+LANGFUSE_VARS = ("LANGFUSE_BASE_URL", "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY")
+NUDGE_AFTER_DAYS = 7
 MAX_ACTIVE = 30
 
 
@@ -477,6 +480,43 @@ def _line(rid: str, m: dict) -> str:
     return f"{rid} [{m['strength']}]{slot} {m.get('do', '')} (because: {m.get('because', '')})"
 
 
+def _stamp_path(vault: Path) -> Path:
+    return vault / RULES_DIR / STEWARD_STAMP
+
+
+def _days_since_report(vault: Path) -> int | None:
+    """Whole days since the stamp, or None when it is missing, unreadable, not a date or in the future."""
+    try:
+        days = (date.today() - date.fromisoformat(_stamp_path(vault).read_text(encoding="utf-8").strip())).days
+    except (OSError, ValueError):  # UnicodeDecodeError is a ValueError
+        return None
+    return days if days >= 0 else None
+
+
+def _nudge(vault: Path | None) -> list[str]:
+    """The one line that asks for a steward report (D-4), or none."""
+    if vault is None or not all(os.environ.get(k) for k in LANGFUSE_VARS):
+        return []
+    days = _days_since_report(vault)
+    if days is not None and days <= NUDGE_AFTER_DAYS:
+        return []
+    when = "no report yet" if days is None else f"last report {days} days ago"
+    return [f"NUDGE rule-steward: {when}; ask the owner to type /meaningfy-core:rule-steward"]
+
+
+def cmd_reported(args) -> int:
+    """Stamp today's date: the steward calls this once its report is complete. A failure only warns."""
+    stamp = _stamp_path(find_vault())
+    tmp = stamp.with_name(stamp.name + ".tmp")
+    try:
+        tmp.write_text(date.today().isoformat() + "\n", encoding="utf-8")
+        tmp.replace(stamp)
+    except OSError as e:
+        tmp.unlink(missing_ok=True)
+        print(f"warning: could not write {stamp}: {e}", file=sys.stderr)
+    return 0
+
+
 def cmd_load(args) -> int:
     vault, repo = find_stores()
     rules, active, skipped = _merged_index(vault, repo)
@@ -489,7 +529,8 @@ def cmd_load(args) -> int:
     if checks:
         out.append(f"CHECK {' '.join(checks)}: run check on the output before handing it over")
     note = [] if vault else [NOTE_NO_VAULT]
-    print("\n".join(out + conflicts + note + [END]))
+    nudge = [] if args.brief else _nudge(vault)
+    print("\n".join(out + conflicts + note + nudge + [END]))
     return 0
 
 
@@ -1063,6 +1104,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--since", default="30d")
     s.add_argument("--from-file", help="read a saved observations response instead of the API")
     s.set_defaults(func=cmd_stats)
+    sub.add_parser("reported", help="stamp today's date: the steward's report is complete").set_defaults(func=cmd_reported)
     return p
 
 

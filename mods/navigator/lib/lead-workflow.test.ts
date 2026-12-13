@@ -30,7 +30,7 @@ let n = 0
 const id = () => `l${++n}`
 const session = (...more: Signal[]): NavState => {
   const signals: Signal[] = [
-    { kind: 'Started', id: id(), sessionId: 's', band: 'folded', statusLine: true, interactive: true },
+    { kind: 'Started', id: id(), sessionId: 's',interactive: true },
     { kind: 'WorkflowsRead', id: id(), workflows: defaults.workflows, errors: [], mode: 'loose', at: 1 },
     { kind: 'ChangeRead', id: id(), change: null, openChanges: 0, at: 2 }, // a session with nothing placed yet
     ...more,

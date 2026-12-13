@@ -92,16 +92,26 @@ stays provisional until an iteration ends (lean-delivery DEC-8).
 A shortcoming in one of our libraries SHALL stop the affected task, be reported upstream as an
 issue and SHALL NOT be worked around. A shortcoming in an external library SHALL be resolved by a
 decision recorded in `design.md` among contributing upstream, forking and releasing from the
-Meaningfy GitHub, or a local workaround isolated in one adapter with a removal issue; the developer
-decides on the lead's recommendation (DEC-8).
+Meaningfy GitHub, or a local workaround isolated in one adapter with a removal issue. A choice known
+at planning SHALL be the developer's, in planning's closing round; one met in building SHALL take the
+lead's recommendation as a `D-n` with its undo, except that a new dependency, a fork or a
+contribution to the foreign project is a scope change and SHALL be asked (DEC-8; flow-delivery DEC-5, D-5).
 
 #### Scenario: Our library lacks a capability
 - **WHEN** a builder finds that a Meaningfy library lacks a needed capability
 - **THEN** the task is marked blocked by the upstream issue and no workaround is written
 
 #### Scenario: An external library lacks a capability
-- **WHEN** an external library lacks a needed capability
-- **THEN** the lead records the three options with a recommendation in `design.md` before any code, and the developer chooses
+- **WHEN** an external library lacks a needed capability and the planner knows it
+- **THEN** the three options with a recommendation go into planning's closing round, and the developer chooses
+
+#### Scenario: An external library gap met in building
+- **WHEN** a builder meets an external library gap that a workaround in one adapter solves
+- **THEN** the lead records the options and its recommendation in `design.md` as a `D-n` with its undo and the removal issue, before any code, and asks nobody
+
+#### Scenario: A gap that needs a fork
+- **WHEN** the only fix for an external library gap is a fork in the Meaningfy GitHub
+- **THEN** the lead asks the developer, as for a scope change
 
 ### Requirement: The delivery workflow is data
 `epic-delivery` SHALL host the epic-delivery workflow file, with its brownfield variant (apply,
@@ -136,12 +146,13 @@ check it runs:
   missing field or log path, and re-runs tests only when the log is missing or contradicts the
   diff in a way that changes the outcome. Non-test checks may be re-run.
 - **T2**, parallel builders touched a shared file: the lead runs only the tests that file selects.
-- **T3**: the full gates after the fix pass.
+- **T3**: the full gates after the fix pass, unless the repository's merge policy makes CI that
+  run (`merge-policy` spec).
 
 The lead SHALL give its own worktree and a normal task gate to the riskiest task named in Prepare,
 and to a task it records as needing early feedback. Applying the principle *A check runs only when
 its result is uncertain* (`test-strategy`) (lean-delivery DEC-4; epic-delivery-test-gates DEC-3 to
-DEC-8).
+DEC-8; delivery-economy DEC-9).
 
 #### Scenario: A complete report
 - **WHEN** a builder's report names every gate run with its fields and agrees with the diff
@@ -173,7 +184,9 @@ DEC-8).
 
 ### Requirement: Each check runs once, at its moment, with one owner
 `epic-delivery` SHALL list every check of a delivery in one table with its moment and its owner.
-The full gates SHALL run once per stage, after the one fix pass and before the pull request; before
+The full gates SHALL run once before the pull request and once after the one fix pass; under
+`merge-on: ci` with `ci-lanes: all` CI on the head commit SHALL be the second run (`merge-policy`
+spec). Before
 that the lead SHALL rely on the builders' task gates, and the fix pass SHALL re-run only the narrow
 checks and the tests it touched, a failing test re-run until green. The lead SHALL run GitNexus at
 two points of a stage: at stage start, `analyze` once and then `impact` on each task's symbols,
@@ -181,11 +194,16 @@ pasting the result (at most ten lines per task) into that task's brief; before t
 `analyze`, `detect_changes` and `impact` once. Builders and reviewers SHALL run no GitNexus tool;
 the L5 lens SHALL take blast radius from the brief. A further run is allowed when a task's scope
 moves, never per edit or per lens. A reviewer SHALL read the stage's gate report and SHALL NOT
-re-run the suite. No workflow phase SHALL repeat a check of the stage loop (DEC-4, DEC-11, D-7).
+re-run the suite. No workflow phase SHALL repeat a check of the stage loop (DEC-4, DEC-11, D-7;
+delivery-economy DEC-9, D-3).
 
 #### Scenario: One fix after review
 - **WHEN** the fix pass turns one test red and then green
 - **THEN** only that test and the narrow checks are re-run, the full gates run once, then CI
+
+#### Scenario: One fix where CI runs every lane
+- **WHEN** the fix pass ends in a repository with `merge-on: ci` and `ci-lanes: all`
+- **THEN** the touched tests and the non-test checks run locally and CI on the head commit is the full run
 
 #### Scenario: Impact and change check
 - **WHEN** the lead prepares a stage with three tasks and later commits it
@@ -235,28 +253,6 @@ repeat it in its last message (design D-22).
 - **WHEN** the lead's turn dispatches a worker
 - **THEN** the turn's last message holds the mark line again, as a whole line
 
-### Requirement: A stage ends with a hand-over note and a fresh session
-The lead SHALL write `openspec/changes/<id>/handover.md` as the last commit of the stage's pull
-request, after the check and before the watch-and-merge command, so that it reaches `develop` with
-the merge; it SHALL end the session after the merge, and the developer SHALL start the next stage
-in a fresh session with the prompt the note ends with. The lead SHALL NOT compact between stages.
-The note SHALL have five headings and nothing else: Done, Decided since the PLAN (the `D-n` ids
-only), Open, Next and Prompt, last. It SHALL point to `design.md` and SHALL NOT copy decisions from
-it. The template SHALL live once, as the file `skills/epic-delivery/assets/templates/handover.md`;
-the stage loop, `epic-planning` and `guardrails` SHALL point to it (DEC-1, D-1).
-
-#### Scenario: The end of a stage
-- **WHEN** a stage's check has passed
-- **THEN** the lead commits `handover.md` with the five headings as the last commit of the pull request, before the watch-and-merge command, and ends the session after the merge, without compacting
-
-#### Scenario: A fresh session starts the next stage
-- **WHEN** a new session is given only the note's prompt and the change folder
-- **THEN** it reaches its first brief without asking what was decided and without reading `inputs/` or archived changes
-
-#### Scenario: A note that copies the design
-- **WHEN** a new session is started from a note that restates decisions of `design.md`
-- **THEN** the cold-start record notes it and the note template is cut to `D-n` ids and pointers
-
 ### Requirement: Findings pass a severity floor and a stage has one fix pass
 A review finding SHALL become a fix only when it is Critical on the scale of `meaningfy-code-review`.
 Findings under the floor SHALL be rejected with the reason "under the floor" and listed, one line
@@ -264,7 +260,8 @@ each, under `## Delivery decisions` in `design.md`. A lead MAY re-label a findin
 recorded reason; the label, not the lens, decides, and the checker SHALL judge each re-label, a
 disagreement going to the developer. A tester's test that failed on its first run for a finding
 under the floor SHALL be deleted with the reason "under the floor". A stage SHALL have one fix
-pass: the accepted findings fixed in one batch, then the full gates once and CI. The fix pass SHALL
+pass: the accepted findings fixed in one batch, then the full gates once and CI, or CI alone where
+the merge policy makes it the full run. The fix pass SHALL
 be one fixer whose brief carries `max_red_runs` (the PLAN MAY set it; default 3) and "one pass"; at
 the bound the fixer SHALL stop and return the base report with `result: blocked`, the failing check
 verbatim in one line, its hypothesis and what it tried in at most five lines. The lead SHALL then
@@ -274,7 +271,7 @@ finding. An item the checker finds unmet, and a finding that arrives after the f
 to the developer in the question format with a recommendation and SHALL NOT start a second fix
 pass; the one exception is the developer's word to fix it now, by one fixer and one full-gates run.
 A red CI run or a refused merge SHALL NOT be a review round: only that failure is fixed and no new
-finding is accepted (DEC-4, DEC-12, D-5).
+finding is accepted (DEC-4, DEC-12, D-5; delivery-economy DEC-9).
 
 #### Scenario: A Warning is rejected
 - **WHEN** a reviewer reports a Warning
@@ -413,31 +410,35 @@ subagent (DEC-7, DEC-13, D-6, D-8).
 - **THEN** the lead hands it to an exploring subagent
 
 ### Requirement: A pull request is watched and merged by one command
-The Merge step SHALL hand the wait to one command: by default one background command
-`gh pr checks <n> --watch --fail-fast && gh pr checks <n> --json bucket -q 'length > 0 and all(.[]; .bucket == "pass" or .bucket == "skipping")' | grep -qx true && gh pr merge <n> --merge --delete-branch`,
-started once the pull request lists its first check run and awaited by its completion notice
-only. The middle guard SHALL stand between the watch and the merge, because `gh pr checks
---watch` exits 0 when a newer push cancels the run before the new run reports (#283), and a pipe
-after the watch (`| tail`) hides its non-zero exit when no check is registered yet (#337): the
-merge runs only when the pull request lists at least one check and every check passed or was
-skipped. At step 6 only, after the hand-over note is committed and the approval (or the grant) is
+The Merge step SHALL hand the wait to one background command, awaited by its completion notice only
+and stated once, in `epic-delivery`'s stage loop. Under `merge-on: ci` the command SHALL, in this
+order: read the head commit of the pull request; wait for every workflow run of that commit; wait
+for the pull request's checks; confirm that the commit has at least one run and that every run ended
+in success, skipped or neutral; confirm that the pull request lists at least one check and that
+every check passed or was skipped; and merge only that commit (`--match-head-commit`). A script of the
+skill MAY do the waits and confirmations; the merge SHALL stay visible in the command. The
+confirmations SHALL stand between the waits and the merge, because `gh pr checks
+--watch` exits 0 when a newer push cancels the run before the new run reports (#283), a pipe
+after the watch (`| tail`) hides its non-zero exit when no check is registered yet (#337), and the
+pull request's checks can miss a queued workflow run (#407). Under `merge-on: local-gates` the
+command is the one the `merge-policy` spec describes and no CI wait runs. At step 6 only, after the hand-over note is committed and the approval (or the grant) is
 given, and where the repository has required checks, `gh pr merge <n> --auto --merge
 --delete-branch` MAY run in its place, so that the platform merges when the checks pass. The
 `--auto` form SHALL NOT run when the pull request opens. The lead SHALL NOT re-read a running
 task's output. On a non-zero exit the lead SHALL first run `gh pr view <n> --json
-state,mergeStateStatus` and `gh pr checks <n>` to tell a red check, a check not yet registered or
+state,mergeStateStatus`, `gh pr checks <n>` and `gh run list --commit <sha>` to tell a red check, a check or run not yet registered or
 still running, a refused merge and a merge already done. The merge method SHALL follow the
 repository's own. Without the developer's grant for the EPIC, the developer SHALL approve the
 merge before the command runs (lean-delivery D-23). A fix after a red check SHALL be committed
 before the hand-over note, the note re-committed as the last commit, and the command run again
-(lean-delivery DEC-6, D-7, D-24; issues #283, #337).
+(lean-delivery DEC-6, D-7, D-24; issues #283, #337, #407; delivery-economy DEC-9, D-2).
 
 #### Scenario: Green checks
 - **WHEN** at step 6 the hand-over note is committed, the approval or grant is given, and the repository has required checks
 - **THEN** the lead runs `gh pr merge <n> --auto --merge --delete-branch` once, in place of the watch-and-merge command, and the platform merges and deletes the branch when the checks pass
 
 #### Scenario: No auto-merge
-- **WHEN** the repository has no auto-merge and the pull request lists its first check run
+- **WHEN** the repository has no auto-merge and the head commit lists its first workflow run
 - **THEN** the lead starts the one background watch-and-merge command and its notice is the only wait
 
 #### Scenario: A running watch
@@ -445,12 +446,16 @@ before the hand-over note, the note re-committed as the last commit, and the com
 - **THEN** the lead reads none of its output until the completion notice arrives
 
 #### Scenario: No check registered yet
-- **WHEN** the command starts before the pull request lists any check run, and the watch's exit is lost in a pipe
-- **THEN** the guard finds no check, nothing is merged, the command exits non-zero, and the lead starts it again once a check is listed
+- **WHEN** the command starts before the head commit lists any workflow run or the pull request any check
+- **THEN** the command looks once more after a minute; when there is still none, nothing is merged, it exits non-zero, and the lead starts it again, at most three times before asking the developer
+
+#### Scenario: A queued workflow beside a passing third-party check
+- **WHEN** the pull request lists one passing secret-scanner check and the head commit's CI workflow is still queued
+- **THEN** the command waits for that run and merges only when it succeeded
 
 #### Scenario: A run cancelled by a newer push
 - **WHEN** the hand-over note is pushed while CI runs, the first run is cancelled and the watch exits 0 before the new run reports
-- **THEN** the guard finds the new head commit's checks missing or pending, nothing is merged, and the command exits non-zero
+- **THEN** the command finds the cancelled run or the changed head commit, nothing is merged, and the command exits non-zero
 
 #### Scenario: No merge authority granted
 - **WHEN** the developer has granted no merge authority for the EPIC
@@ -492,15 +497,17 @@ rule and return the kept and the deleted list, and the lead SHALL confirm the li
 builder's report SHALL also list the refactoring opportunities it saw while sorting; it SHALL
 implement none of them, and they SHALL NOT widen the stage. Kept: a test that failed on its first run and whose finding was accepted, a
 test that alone covers a scenario or an error-matrix row, and one property per invariant the
-PLAN's design names. Every other test SHALL be deleted in that pass, before the gate run that
-checks it, and listed in the stage's pull request with its reason. The sort SHALL NOT add a fix
+PLAN's design names that no kept test already proves. Every other test SHALL be deleted in that
+pass, before the gate run that checks it, and listed in the stage's pull request with its reason;
+a property that repeats a kept test SHALL be deleted with the reason "already proven by" and the
+test's name. The sort SHALL NOT add a fix
 pass or a gate run to the stage. The severity floor of `delivery-process-and-tools` DEC-4 applies
 to the tester's findings: a test that failed on its first run and whose finding is under the
 floor SHALL be deleted with the reason "under the floor". When no finding is above the floor, the
 sort SHALL be the whole fix pass. A deletion the lead does not confirm SHALL be restored by the
 builder in the same pass. Kept tests SHALL be in
 files named by feature (test-suite-care DEC-3, revised 2026-11-14; design D-12, D-35, D-38, D-46;
-delivery-process-and-tools DEC-4).
+delivery-process-and-tools DEC-4; harden-checks-and-tests DEC-16, design D-56).
 
 #### Scenario: Deciding a stage's adversarial tests
 - **WHEN** the lead decides the findings of a stage whose tester wrote forty adversarial tests, three of which found a defect
@@ -509,6 +516,10 @@ delivery-process-and-tools DEC-4).
 #### Scenario: A test that attacks nothing named
 - **WHEN** the tester's report gives "none" as the scenario of a test that passed on its first run
 - **THEN** the builder lists it as deleted, unless it is the one property kept for an invariant the PLAN's design names
+
+#### Scenario: A property already proven by a kept test
+- **WHEN** the tester, run right after the riskiest task, wrote a property for an invariant that a later builder's test of the same stage also asserts, and the property passed on its first run
+- **THEN** the builder deletes the property with the reason "already proven by" and that test's name
 
 #### Scenario: A refactoring opportunity seen while sorting
 - **WHEN** the builder sees, while sorting, that four of the kept tests repeat the same set-up
@@ -538,3 +549,143 @@ severity any lens gave it (issue #145).
 #### Scenario: One line raised by three lenses
 - **WHEN** L3, L4 and L5 each raise the same single-line simplification, one of them as a Warning
 - **THEN** the lead records one decision for it, at Warning, naming the three finding ids
+
+### Requirement: The adversarial tester works by stated methods
+The adversarial tester's brief SHALL take the adversary stance of `test-strategy` (`ROB`, `RSK`)
+and SHALL name its methods by pointing to the `cosmic-python` testing checklist: property-based
+tests and stateful tests with Hypothesis, and Schemathesis where the project has an OpenAPI
+contract. The tester SHALL state one property per invariant in the PLAN's `## Invariants`
+section, or per error-matrix row of the stage where the PLAN has none. For each property it SHALL
+name the existing test and assert that already proves it, and SHALL write a test only where none
+does (testing checklist, the minimal set rule). Its report SHALL hold one row per property and
+per test added: what it attacks, the test (new or existing), the method, and whether it failed on
+its first run. A report on a Python stage without these rows is incomplete and the lead SHALL
+return it. Where a stage changes no Python code, the tester SHALL say so and report the edge
+cases it tried instead. The tester remains a brief for `implementer` (harden-checks-and-tests
+DEC-9, DEC-14, DEC-16).
+
+#### Scenario: A stage that changes a parser
+- **WHEN** the tester is dispatched on a stage that changed a parser and its serialiser, and no test proves the round trip
+- **THEN** its report has a row for the round-trip property with the Hypothesis test it wrote and whether it passed
+
+#### Scenario: A stage with an OpenAPI contract
+- **WHEN** the stage changed an endpoint of a service that has an OpenAPI contract
+- **THEN** the tester runs Schemathesis against that contract and reports the result
+
+#### Scenario: A report without property rows
+- **WHEN** a tester's report on a Python stage lists tests and has no property rows
+- **THEN** the lead returns it as incomplete
+
+#### Scenario: A stage without Python code
+- **WHEN** the tester is dispatched on a stage that changed only skill files
+- **THEN** its report says no property-based method applied and lists the edge cases it tried
+
+#### Scenario: An invariant already proven
+- **WHEN** the builder's test `test_order_total_is_never_negative` already asserts the stage's invariant "an order total is never negative"
+- **THEN** the tester writes no test for it, and its report's row names that test and its assert
+
+### Requirement: A fault that stops delegation stops the run once
+When a fault stops every delegation, such as an expired login, the lead SHALL stop the run, tell the person
+once what failed and what they must do, and SHALL NOT repeat the same report in later turns (D-13).
+
+#### Scenario: The login has expired
+- **WHEN** two spawns in a row fail because the login has expired
+- **THEN** the lead stops, names the fault and the command that renews the login, and spawns nothing until the person answers
+
+### Requirement: An archived change points to its retrospective
+The archive procedure of `spec-stewardship` SHALL end with one line that asks the person to type
+`/meaningfy-building:session-retrospective` for the archived change (DEC-9, D-4).
+
+#### Scenario: A change is archived
+- **WHEN** the archive of a change has finished
+- **THEN** the closing message holds the command once, and the model does not run the retrospective itself
+
+### Requirement: One session runs an EPIC from its first stage to its archive
+The lead SHALL write `openspec/changes/<id>/handover.md` as the last commit of each stage's pull
+request, after the check and before the merge command, with five headings and nothing else: Done,
+Decided since the PLAN (the `D-n` ids only), Open, Next and Prompt, last. It SHALL point to
+`design.md` and SHALL NOT copy decisions from it. The template SHALL live once, as
+`skills/epic-delivery/assets/templates/handover.md`. After the merge the lead SHALL offer the
+compaction in one line, `/compact` with the note's path, the next stage and the open `D-n` as the
+focus, SHALL NOT wait for it, and SHALL start the next stage's Prepare in the same session; the
+compaction is the developer's command, and when nobody types it the automatic compaction is the
+fallback, safe because the state is in the note and the commits; after the last build stage it SHALL run accept, docs and archive in the
+same session. The note SHALL be the resume point: when the session ends or idles past
+`idle_reset_minutes`, a fresh session SHALL start from its Prompt. A new EPIC SHALL start in a fresh
+session (flow-delivery DEC-3, D-4).
+
+#### Scenario: A stage merges and the next one starts
+- **WHEN** stage 1's pull request is merged by the merge command
+- **THEN** the lead offers `/compact` with the note as the focus in one line and, without waiting, starts stage 2's Prepare in the same session; nobody is asked
+
+#### Scenario: The session ended between stages
+- **WHEN** the session ended after stage 1's merge and a new session is given only the note's prompt and the change folder
+- **THEN** it reaches stage 2's first brief without asking what was decided and without reading `inputs/` or archived changes
+
+#### Scenario: The last stage merges
+- **WHEN** the last build stage merges
+- **THEN** the same session runs the acceptance demo, the docs decision and the archive
+
+#### Scenario: A note that copies the design
+- **WHEN** a note restates decisions of `design.md`
+- **THEN** the template is cut back to `D-n` ids and pointers
+
+### Requirement: The lead holds the grant by default and building asks nothing
+In building the lead SHALL hold, by default, the developer's grant to commit, push, open the pull
+request and merge for the EPIC, within the repository's merge policy (`merge-on: ci` when the
+repository names none) and the grant's existing limits. The developer MAY withdraw it for one named
+EPIC. The lead SHALL ask the developer only for a scope change or a breaking change to a public
+interface. Every other choice SHALL take the PLAN's recommendation, or the lead's where the PLAN has
+none, recorded as a `D-n` with its undo under `## Delivery decisions`. A stage that cannot finish
+inside the PLAN SHALL stop, not ask: a Critical finding still open after the second fixer, a merge
+refused three times, or a stage blocked as a whole by our library; the lead writes it under Open in
+`handover.md`, commits, pushes and ends the session (flow-delivery DEC-4, DEC-5, D-5).
+
+#### Scenario: A choice in building
+- **WHEN** a stage meets a choice the PLAN did not settle that changes no scope and no public interface
+- **THEN** the lead takes its recommendation as a `D-n` with its undo, and asks nobody
+
+#### Scenario: A scope change in building
+- **WHEN** a fix would add a capability the EPIC's no-gos exclude
+- **THEN** the lead asks the developer before going on
+
+#### Scenario: A stage that cannot finish
+- **WHEN** a Critical finding is still open after the second fixer
+- **THEN** nothing is merged; the lead writes the finding under Open in `handover.md`, commits, pushes and ends the session
+
+#### Scenario: The grant withdrawn
+- **WHEN** the developer has withdrawn the grant for the EPIC
+- **THEN** the lead asks before each commit and merge, as the merge requirement says without a grant
+
+#### Scenario: A HIGH impact at stage start
+- **WHEN** the impact run at Prepare reports HIGH for a task
+- **THEN** the lead splits the task, records the split as a `D-n` and briefs the parts, without asking
+
+### Requirement: One task per brief
+A builder brief SHALL carry exactly one task of `tasks.md`; the lead SHALL NOT merge two tasks into
+one brief. A brief that runs past `task_target_minutes` or `task_target_tool_calls` of
+`guardrails/assets/session-thresholds.json` SHALL be noted under Open in the hand-over note; nothing
+SHALL stop the builder mid-run (flow-delivery DEC-6, D-6).
+
+#### Scenario: Three small tasks
+- **WHEN** a stage has three tasks of one file each
+- **THEN** the lead sends three briefs, one task each
+
+#### Scenario: A long brief
+- **WHEN** a builder's run took three times `task_target_minutes`
+- **THEN** the hand-over note lists it under Open, and the run was not interrupted
+
+### Requirement: The assessment session assesses and routes no work
+The Sessions table SHALL list an **Assessment** session in place of the validation review: started by
+the developer, occasionally, for the order of EPICs and the roadmap, clean-up of merged branches and
+worktrees, the retrospective and the validation review (CHK-69). It SHALL write its findings as seeds
+or shaping inputs. It SHALL NOT route work between sessions, relay a prompt to another session or
+start an EPIC session (flow-delivery DEC-7, D-7).
+
+#### Scenario: Asked to route a stage
+- **WHEN** an assessment session is asked to send stage 2 of an EPIC to another session
+- **THEN** it declines, and writes what it found as a seed or as a note in that EPIC's change
+
+#### Scenario: After an archive
+- **WHEN** the developer starts an assessment session after an EPIC is archived
+- **THEN** it runs the retrospective and updates the order of the open EPICs

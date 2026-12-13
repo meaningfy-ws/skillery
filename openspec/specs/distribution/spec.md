@@ -6,9 +6,7 @@ How the catalogue ships to Claude Code from one set of sources: one `VERSION` an
 tree through `make bundles`, under a drift gate; `AGENTS.md` stays canonical, frontmatter strict
 YAML and skill bodies CLI-agnostic; external dependencies are registered once; and the retired
 second distribution stays out, checked by lint, until an EPIC revives it.
-
 ## Requirements
-
 ### Requirement: Single version source
 The repository SHALL contain a root `VERSION` file as the only source of version truth. The
 bundle renderer SHALL write its value into the Claude `marketplace.json` `metadata.version`, every
@@ -383,3 +381,22 @@ as the point a revival starts from.
 #### Scenario: The revival release is named
 - **WHEN** a reader opens `docs/environment/opencode-retired.md`
 - **THEN** it names the release to revive from, and the removed parts
+
+### Requirement: The recommended install needs no superpowers
+The install path and the scaffolded project files SHALL NOT tell a person to install `superpowers`. The
+register SHALL keep it as optional for contributors, with its version, and the setup guide SHALL say that
+a person who has it installed may switch it off, since the catalogue ships skills of the same names
+(DEC-10, D-5).
+
+#### Scenario: A new installer
+- **WHEN** a person follows `docs/environment/setup-claude.md` to its last step
+- **THEN** no step installs `superpowers`, and the three disciplines are listed under `meaningfy-core`
+
+### Requirement: The setup guide explains the skill listing
+`docs/environment/setup.md` SHALL say that the skill listing has a budget of 1 % of the model's context,
+how a person sees which descriptions are missing, and which setting raises it (DEC-7, D-1).
+
+#### Scenario: Skills do not fire on a smaller model
+- **WHEN** a person works on a model with a 200,000-token context and looks in the guide for why a skill does not fire
+- **THEN** the guide names `skillListingBudgetFraction` and the command that lists the hidden descriptions
+

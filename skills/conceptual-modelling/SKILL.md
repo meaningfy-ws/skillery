@@ -1,6 +1,6 @@
 ---
 name: conceptual-modelling
-description: "Build and evolve a living, representation-agnostic conceptual model for a product (programming) project — the domain's entities, attributes, relationships, and meaning — and choose how it is rendered. Use to model the domain, do conceptual data modelling in UML, run ontology-engineering at the concept level (stable-IRI policy, vocabulary reuse), decide the model *source* (LinkML directly vs model2owl-first), set up a conceptual model, or run terminology/definitions/glossary management. Trigger on \"model the domain\", \"conceptual/UML data model\", \"set up conceptual model\", \"which model source\", \"ontology/terminology management\", \"ubiquitous language glossary\". For the LinkML craft itself (authoring, generation, gates) see linkml-engineering; for generic modelling conventions see modelling-conventions. Conditional: applies to product-development repos that build software; a doc-only/non-product repo does not need it."
+description: "Build a living conceptual model of a product project's domain and choose its source. Use to model the domain, decide LinkML or model2owl first, or manage terminology. Trigger on 'model the domain', 'conceptual data model', 'ubiquitous language glossary'. LinkML craft is linkml-engineering."
 license: Apache 2.0
 metadata:
   purpose: modelling
@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: design
   maturity: stable
+  invocation: entry
 ---
 
 # Conceptual Modelling
@@ -44,6 +45,7 @@ The navigator mod tracks these phases from
 
 1. **Elicit** each concept with a definition for a domain reader; the developer confirms it.
 2. **Model** in the chosen source, applying `modelling-conventions`; the source decision is recorded.
+   External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 3. **Generate** through `make generate-models` (the craft is `linkml-engineering`'s).
 4. **Validate**, as below.
 

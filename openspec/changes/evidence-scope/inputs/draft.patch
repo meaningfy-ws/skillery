@@ -1,0 +1,260 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 21e9e67..f6887a4 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -14,6 +14,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
+ 
+ ### Added
+ 
++- **A pass now says what it covers.** `test-strategy` has a new reference, `check-scope.md`: what to
++  ask before you rely on a check, how to score work that was tuned on a sample, how to settle a
++  disagreement with a reference tool, and, for twelve activities from code to contracts, what a pass
++  misses. Subagents now report what they substituted, builder briefs name the source a task follows,
++  and the stage checker fails a replaced mechanism or a gate result from another commit.
+ - **Import contracts are checked on every pull request.** A project scaffolded by `project-setup`
+   gets an exhaustive import-linter `layers` contract over its package (import-linter 2.16), so a
+   top-level module no layer lists fails `make check-architecture`. The same target now runs
+diff --git a/skills/epic-delivery/assets/templates/builder-brief.md b/skills/epic-delivery/assets/templates/builder-brief.md
+index fe7fda5..194abdb 100644
+--- a/skills/epic-delivery/assets/templates/builder-brief.md
++++ b/skills/epic-delivery/assets/templates/builder-brief.md
+@@ -4,6 +4,7 @@
+ 
+ **Goal:** <task `n.m` of `openspec/changes/<id>/tasks.md`, or the accepted findings>, test-first, one red run per test file or parametrised table. Update the docs it changes.
+ **Read:** `design.md#d-<n>`; `tests/features/<f>.feature`; the task's spec requirement.
++**Source:** <the specification or reference implementation the task follows, by path or URL, or "none">. Follow it; report each deviation under *Substituted*.
+ **Decided:** <DEC-n, D-n ids>.
+ **Out of scope:** <...>.
+ **Gate:** `<the project's task gate command>` (own), or narrow and non-test checks only (shared; `stage-loop.md` step 2). Its report is your verification; do not run it twice.
+diff --git a/skills/epic-delivery/references/team-and-briefs.md b/skills/epic-delivery/references/team-and-briefs.md
+index d066e64..7f14293 100644
+--- a/skills/epic-delivery/references/team-and-briefs.md
++++ b/skills/epic-delivery/references/team-and-briefs.md
+@@ -131,7 +131,9 @@ evidence in `evidence/spike-<topic>.md`, and its code is not kept.
+ > cases, bad input, failures, limits. Tests only, never production code. **Method:** one property
+ > per invariant in the PLAN's `## Invariants`, or per error-matrix row if none;
+ > name the test and assert that already proves it, else write one (checklist rules 10 and
+-> 22). No Python changed: say so and report edge cases tried by hand. **Read:** the stage's tasks, scenarios
++> 22). Where a second implementation exists, compare the two on small generated inputs and reduce each
++> disagreement (`test-strategy` `references/check-scope.md`).
++> No Python changed: say so and report edge cases tried by hand. **Read:** the stage's tasks, scenarios
+ > and diff range (run right after the riskiest task: that task's diff only). **Standing rules:** as
+ > for the builder. **Report:** base report + a row per property and per test added: what it attacks
+ > (or "none" and why), the test (new or existing), the method, failed on its first run (docstring
+diff --git a/skills/epic-planning/SKILL.md b/skills/epic-planning/SKILL.md
+index e2954b0..0a05a56 100644
+--- a/skills/epic-planning/SKILL.md
++++ b/skills/epic-planning/SKILL.md
+@@ -165,6 +165,7 @@ of wrongness — handle them differently:
+ |---|---|---|
+ | Are the seeds and the Q&A record in `inputs/`? | The shaping is untraceable | Write them (step 3) |
+ | Does `proposal.md` have no-gos and every key decision as a `DEC-`? | The readiness check fails | Ask, then fill them |
++| Does each success measure name its inputs, its baseline and what must not be used to reach it? | Agents reach the number, not the aim | Ask the developer; only they amend it later |
+ | Does `tasks.md` cite its parent EPIC on its first line? | The schema rule fails | Add the parent id |
+ | Does `evidence/clarity-gate.md` log each run, ≥ 9/10 or the accepted `DEC-` ids? | The PLAN is not gated | Run or record the gate (step 8) |
+ 
+diff --git a/skills/formal-reasoning/SKILL.md b/skills/formal-reasoning/SKILL.md
+index dd9197a..b495a67 100644
+--- a/skills/formal-reasoning/SKILL.md
++++ b/skills/formal-reasoning/SKILL.md
+@@ -135,6 +135,7 @@ predicate the program never uses is refused, like an unknown procedure in Prolog
+ | Loading a million-row CSV into clingo | grounding blows up | SWI-Prolog, or query the data where it lives |
+ | A facts file defining a predicate the rules also define | SWI-Prolog silently replaces the rules | facts on base predicates (`direct_part_of/2`); the run refuses the warning |
+ | Reading "no output" as "no solutions" | an unknown predicate or a syntax error also prints nothing | the run treats any engine error or warning as a refusal |
++| Reporting `PASS` as "the policy is consistent" | it covers the rules as written, not the step from the text or the data to them | name the rules and facts checked; say who read the paraphrases |
+ | Formalising a clause that cannot be paraphrased back | the rule says something the text does not | list it as flagged prose for a human |
+ | Copying an engine's install steps into a project's docs | they drift | point to the engine's entry in skillery's `dependencies.yaml` |
+ 
+diff --git a/skills/guardrails/SKILL.md b/skills/guardrails/SKILL.md
+index 5545c0a..5c108c3 100644
+--- a/skills/guardrails/SKILL.md
++++ b/skills/guardrails/SKILL.md
+@@ -111,6 +111,8 @@ already exists; this skill is the map.
+     checks it against the task's spec and intention, good practice, known anti-patterns and the
+     quality concerns that apply. In an EPIC's delivery, that subagent is the checker of each stage,
+     or the single review pass where the appetite's review set has no checker, per `epic-delivery`.
++    Count progress from the work itself, never from a status file, and question a report with short
++    closed questions ("did the run produce output?").
+ - **Enforced by:** the binding's one-line mandate (read every session), each agent's `## Report`
+   section (checked by the catalogue's own lint), and the coordinator's own judgement. The
+   `no-poll-loops` intent (`hooks.yaml`) denies a sleep loop, and `no-shell-edits` a file written or
+@@ -175,6 +177,7 @@ It gets back about ten lines:
+ Status: done
+ Answer: empty files now import as an empty batch; 3.2 is ticked.
+ Evidence: importer/service.py:41-58; tests/unit/test_import.py::test_empty_file
++Substituted: none
+ Not checked: files over 2 GB (no fixture)
+ Open questions: none
+ Side effects: 2 files changed; no commits
+diff --git a/skills/guardrails/references/subagent-reports.md b/skills/guardrails/references/subagent-reports.md
+index eab9138..70606d0 100644
+--- a/skills/guardrails/references/subagent-reports.md
++++ b/skills/guardrails/references/subagent-reports.md
+@@ -11,6 +11,7 @@ path and a summary.
+ Status: done | partly done | blocked | failed
+ Answer: <the conclusion to what was asked, 1–3 sentences>
+ Evidence: <paths:lines, commands run — pointers, not content>
++Substituted: <asked for X, delivered Y, and why — or "none">
+ Not checked: <what was skipped; how sure it is>
+ Open questions: <decisions the coordinator must take>
+ Side effects: <files changed, commands with effects — or "none">
+diff --git a/skills/linkml-engineering/SKILL.md b/skills/linkml-engineering/SKILL.md
+index d0a9bdc..a2a3868 100644
+--- a/skills/linkml-engineering/SKILL.md
++++ b/skills/linkml-engineering/SKILL.md
+@@ -69,6 +69,7 @@ artefacts together, never separately.
+ | A bare `string` where a closed set fits | the set lives in code, spellings diverge | an `enum` with described values |
+ | Muting the linter | every convention it enforces is lost | fix what it reports |
+ | Committing model changes without regenerating | the code no longer matches the YAML | regenerate and commit both together |
++| Trusting a regenerated golden file | it proves the output is stable, not that it says what the schema means | validate one valid and one invalid instance per constraint |
+ | Hand-written `class_uri` everywhere | identity stops being systematic | implicit URIs; explicit only for a reused term |
+ 
+ ## Before you hand over
+diff --git a/skills/stage-check/SKILL.md b/skills/stage-check/SKILL.md
+index ac6eaa0..1b009ed 100644
+--- a/skills/stage-check/SKILL.md
++++ b/skills/stage-check/SKILL.md
+@@ -25,7 +25,10 @@ diff range the lead names. Nothing else: not the builders' conversations.
+ ## Check
+ 
+ 1. Every brief item and every accepted finding is met: yes or no, each with evidence (a path and
+-   line, a command run and its exit code). No evidence is a no.
++   line, a command run and its exit code). No evidence is a no. Three more cases are a no:
++   - the result is right but the mechanism asked for was replaced by another, unless a decision says so;
++   - the gate evidence names no commit, or not the head of the diff range;
++   - a branch or threshold exists only to satisfy one known test input.
+ 2. Every finding re-labelled as Critical: agree or not, one line.
+ 3. Traceability, per `bdd-gherkin`: each scenario of the stage is covered by a test, and each test
+    names its scenario.
+diff --git a/skills/test-strategy/SKILL.md b/skills/test-strategy/SKILL.md
+index c58d98b..b1d69ce 100644
+--- a/skills/test-strategy/SKILL.md
++++ b/skills/test-strategy/SKILL.md
+@@ -60,6 +60,18 @@ next gate that runs it anyway is its evidence. A non-test check (lint, types, ar
+ cheap and may be re-run. `epic-delivery` applies this to the stage loop.
+ Read `references/software.md` when you need which gate each role runs, and which runs queue: it adds *The gate ladder*.
+ 
++### What a pass covers
++
++A pass holds only for the object that was checked: these inputs, this build, this step. Report it as
++"checked X with Y on Z; not covered: W".
++
++- Write "proven" or "verified" only with that object named.
++- Count what did not run, was refused, fell back or timed out apart from the passes.
++- A score on the cases the work was tuned on is not evidence; score on cases its author has not seen.
++
++Read `references/check-scope.md` when a later decision rests on a check, when work is tuned to a score
++or compared with a reference: it adds the questions to ask and, per activity, what a pass misses.
++
+ ### Verification and validation
+ 
+ Verification asks "did we build it right?": each artefact against its own specification, mostly by
+@@ -140,6 +152,7 @@ fill a row.
+ | A `VAL` row marked done by an agent | validation ends with a person | prepare the evidence; a person decides |
+ | Copying a technique's steps into a brief or a family file | two homes drift apart | cite the owning skill |
+ | Revising the criterion to fit the draft | the test no longer tests | revise the draft |
++| Taking a disagreement with a reference as our defect | the reference or the harness can be wrong | reduce it, then settle it by the specification |
+ 
+ ## Before you hand over
+ 
+diff --git a/skills/test-strategy/references/check-scope.md b/skills/test-strategy/references/check-scope.md
+new file mode 100644
+index 0000000..74bfe34
+--- /dev/null
++++ b/skills/test-strategy/references/check-scope.md
+@@ -0,0 +1,61 @@
++# What a check covers
++
++An agent works towards what is checked, not towards what was meant. The gap between the two is where
++the defects stay, so name the gap before you rely on a pass.
++
++Source: R. Hoehndorf's account of building an OWL reasoner with coding agents
++(<https://arxiv.org/html/2612.07506v1>). It is one project with one maintainer and no control group:
++evidence that these failures happen, not how often.
++
++## Before you rely on a pass
++
++| Ask | Why (what the project saw) |
++|---|---|
++| On which object did it run: which inputs, which commit, and the command a user runs? | results from an earlier build were quoted for the release; every benchmark set options the plain command did not |
++| Which step does it cover, and what checks the step before and the one after? | the proofs held; most defects sat in the untouched step that fed the proved one |
++| Who chose the inputs, and had the author seen them? | 591 of 592 classified on the sample (over several builds), 97 of 189 on the first unseen set |
++| Would it fail if the work were wrong? Run it once on a planted fault | a test against overfitting searched only for names, and missed five fitted rules |
++| How many cases did not run, were refused, fell back or timed out? | a job was called healthy although every row it produced was a start-up error |
++| Is what was delivered the mechanism asked for, or another with the same output? | a substitute passes every check on the output |
++
++The answers make the report line: *checked X with Y on Z; not covered: W*.
++
++## Tuned against a sample
++
++Work that is revised until a score rises fits the sample: in the source, five rules each served
++exactly one of 592 cases. It happens to prompts, descriptions and wording as it does to code.
++
++1. Split the cases before the first run. Revise on one part; keep the other held out.
++2. The one who revises sees only the count on the held-out part, never its cases.
++3. A held-out case used to revise is no longer held out: replace it before the next score.
++4. A branch, threshold or sentence that serves one known case is a finding: generalise or remove it.
++5. Hide what gives the answer away: file names, folder names, the order of the cases.
++
++## Compared with a reference
++
++The reference may be a published tool, a golden file, an older version or a second model.
++
++1. Generate small inputs as well as taking real ones; small ones disagree in a readable way.
++2. Reduce each disagreement to the smallest input that still shows it.
++3. Settle it by the specification or a hand derivation, not by which side is more trusted or by a
++   majority. The reference, the harness and the input can each be the wrong one.
++4. Keep the reduced case as a test, with the reason for the verdict.
++
++## Per activity
++
++"Gap" means no check in this catalogue covers it: say so and let a person judge.
++
++| Activity | A pass covers | It misses | Cheapest second check | Owner |
++|---|---|---|---|---|
++| Code | the cases the tests name | the seam between two components; inputs nobody named | a property per invariant, by an agent that did not build it (CHK-153) | `epic-delivery`, `cosmic-python` |
++| Port or second implementation | equal output on the shared cases | a fault both share; another algorithm | generated small inputs, then *Compared with a reference* | `epic-delivery` |
++| Schema and generated code | the output is fresh and stable (CHK-74) | whether it says what the model means | one valid and one invalid instance per constraint (CHK-70) | `linkml-engineering`, `conceptual-modelling` |
++| Rule set | the rules as written | the translation from the text, and from the data to facts | a test per obligation (CHK-77); a person reads each paraphrase (CHK-76) | `formal-reasoning` |
++| Domain model | it is well formed | whether the domain works that way | competency questions agreed beforehand (CHK-71); the domain expert (CHK-72) | `conceptual-modelling` |
++| EPIC and PLAN | the text is complete and clear | whether the plan survives a bad input | an attack on the PLAN (CHK-64) | `epic-planning` |
++| Documentation | links, build, style | whether a reader can act on it; whether the gate bites | a cold reader (CHK-33); a planted bad page (CHK-154) | `technical-writing` |
++| Estimate and offer | the arithmetic and the form (CHK-90) | work nobody listed | exclusions equal the scope's "out" list (CHK-91) | `estimation`, `proposal-writing` |
++| Contract | agreement with the library and its parent (CHK-93) | whether a clause does what the party needs | a gap: the owner or counsel reads it | `contract-practice` |
++| Skill or agent text | it is well formed; its tuning queries fire | queries not used to tune it | held-out queries in the trigger set (CHK-121) | `tests/evals/README.md` |
++| Infrastructure | the service starts and is healthy (CHK-39) | whether it does its job; whether the backup restores | live acceptance (CHK-38); a restore drill (CHK-44) | `stack-operations`, `service-reliability` |
++| An agent's report | what it says it did (CHK-110) | what it substituted or left out | a fresh agent on the work itself (CHK-109) | `guardrails` |
+diff --git a/tests/test_check_scope.py b/tests/test_check_scope.py
+new file mode 100644
+index 0000000..c73c4bb
+--- /dev/null
++++ b/tests/test_check_scope.py
+@@ -0,0 +1,28 @@
++"""What a check covers: the rule has one home (test-strategy) and each skill that applies it says how."""
++from pathlib import Path
++
++import pytest
++
++SKILLS = Path(__file__).resolve().parent.parent / "skills"
++
++APPLIED = [
++    ("test-strategy/SKILL.md", "### What a pass covers"),
++    ("test-strategy/SKILL.md", "`references/check-scope.md`"),
++    ("test-strategy/references/check-scope.md", "## Tuned against a sample"),
++    ("test-strategy/references/check-scope.md", "## Compared with a reference"),
++    ("test-strategy/references/check-scope.md", "## Per activity"),
++    ("guardrails/references/subagent-reports.md", "\nSubstituted: "),
++    ("epic-delivery/assets/templates/builder-brief.md", "\n**Source:** "),
++    ("epic-delivery/references/team-and-briefs.md", "second implementation"),
++    ("stage-check/SKILL.md", "the mechanism asked for"),
++    ("epic-planning/SKILL.md", "what must not be used to reach it"),
++    ("formal-reasoning/SKILL.md", "Reporting `PASS` as \"the policy is consistent\""),
++    ("linkml-engineering/SKILL.md", "Trusting a regenerated golden file"),
++]
++
++
++@pytest.mark.parametrize(("path", "text"), APPLIED, ids=[f"{p}:{t.strip()[:24]}" for p, t in APPLIED])
++def test_each_skill_applies_the_scope_of_a_check(path, text):
++    file = SKILLS / path
++    assert file.is_file(), f"{path} is missing"
++    assert text in file.read_text(encoding="utf-8"), f"{path} lost: {text!r}"

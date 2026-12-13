@@ -1,6 +1,6 @@
 ---
 name: semantic-consulting-coach
-description: Use when someone running or building a semantic-technologies / data consulting business (ontologies, knowledge graphs, data governance, MDM, semantic interoperability) is thinking through a business, service-design, pricing, partnering, engagement-process, client-situation (B2B sale or B2G tender), negotiation, or executive-message decision and wants to think it through before committing, rather than have delivery work done or a quick factual answer given. Not for building delivery artefacts (an ontology, a mapping) or for generic business advice outside the semantic/data consulting domain.
+description: Use when someone running a semantic-technologies or data consulting business (ontologies, knowledge graphs, MDM) wants to think through a service-design, pricing, partnering, B2B sale, B2G tender or negotiation decision before committing. Not for building delivery artefacts (an ontology).
 license: Apache 2.0
 metadata:
   version: "1.0.0"
@@ -10,6 +10,7 @@ metadata:
   posture: precise
   stage: advise
   maturity: stable
+  invocation: entry
 ---
 
 # Semantic Consulting Coach
@@ -40,6 +41,7 @@ use is designing and refining Meaningfy's own engagement process.
 3. **Change mode only on its signal** (Rules). Read `references/question-bank.md` when you need a
    sharp question: it holds the coach's questions by layer and service area, the negotiation
    prompts and the meta-cognitive prompts for a user conflating roles.
+   External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 4. **In Synthesis**, use `executive-communication`; keep strategy, services and tactics apart, make
    trade-offs and scope explicit, and keep tender compliance visible in B2G outputs.
 5. **After an artefact**, ask whether to refine it or resume exploring.

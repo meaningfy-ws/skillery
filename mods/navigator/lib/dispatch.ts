@@ -45,7 +45,7 @@ export const inlineSpawn = (t: Thresholds, agentId: string, toolCalls: number, w
     : []
 
 /** Position in `model_rank` by substring, cheapest first; -1 when unranked. */
-const rank = (t: Thresholds, model: string) => t.model_rank.findIndex(m => model.toLowerCase().includes(m.toLowerCase()))
+export const rank = (t: Thresholds, model: string) => t.model_rank.findIndex(m => model.toLowerCase().includes(m.toLowerCase()))
 
 export type Spawn = { agentId: string; model: string; declared: boolean; who?: string }
 

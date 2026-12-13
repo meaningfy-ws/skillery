@@ -37,6 +37,11 @@ needs_semgrep = pytest.mark.skipif(shutil.which("semgrep") is None, reason="semg
 needs_ruff = pytest.mark.skipif(shutil.which("ruff") is None, reason="ruff not on PATH")
 needs_lslint = pytest.mark.skipif(shutil.which("ls-lint") is None, reason="ls-lint not on PATH")
 needs_checkmake = pytest.mark.skipif(shutil.which("checkmake") is None, reason="checkmake not on PATH")
+needs_vale = pytest.mark.skipif(shutil.which("vale") is None, reason="vale not on PATH")
+VALE = QUALITY / "vale"
+VALE_INI = VALE / "vale.ini"
+VALE_MANIFEST = VALE / "external.json"
+VALE_FIX = FIX / "vale/vale"
 
 
 # --- Helpers under test (pure Python) ----------------------------------------------------------
@@ -380,15 +385,47 @@ def test_catalogue_values_are_read_from_table_rows_and_suffixes():
         ("- A bullet", "ls-lint")]
 
 
-@pytest.mark.skip(reason="switched on by task 1.12")
-def test_the_live_catalogue_values_all_parse():
-    sources = [COSMIC / "references/principles-and-anti-patterns.md",
-               COSMIC / "references/testing-checklist.md", COSMIC / "SKILL.md"]
-    values = [v for s in sources for v in catalogue_values(s.read_text(encoding="utf-8"))]
-    assert values
-    for label, value in values:
-        parse_checked_by(value)  # raises, and pytest names the entry through `label` below
-        assert label
+CATALOGUE_SOURCES = [COSMIC / "references/principles-and-anti-patterns.md",
+                     COSMIC / "references/testing-checklist.md"]  # D-42: SKILL.md holds no entry
+NUMBERED_ITEM = re.compile(r"(\d+)\. ")
+
+
+def catalogue_entries(text):
+    """(label, value) of every catalogue table row and every numbered item; '' when it has no value (D-52)."""
+    values, entries, item = dict(catalogue_values(text)), [], None
+    for line in [*text.splitlines(), ""]:
+        if item and line.startswith(" "):
+            item[1].append(line.strip())
+            continue
+        if item:
+            found = catalogue_values(" ".join(item[1]))
+            entries.append((f"testing-checklist#{item[0]}", found[0][1] if found else ""))
+            item = None
+        number = NUMBERED_ITEM.match(line)
+        if number:
+            item = (number.group(1), [line])
+        elif line.startswith("| `"):
+            label = line.strip("| ").split("|")[0].strip().strip("`")
+            entries.append((label, values.get(label, "")))
+    return entries
+
+
+def test_the_collector_finds_a_row_and_an_item_with_no_value():
+    text = ("| id | Rule | Checked by |\n|---|---|---|\n| `AP-X` | a | Ruff `E501` |\n| `AP-Y` | b | |\n\n"
+            "1. First item\n   goes on. *Checked by:* ls-lint\n2. Second item.\n")
+    assert catalogue_entries(text) == [
+        ("AP-X", "Ruff `E501`"), ("AP-Y", ""), ("testing-checklist#1", "ls-lint"), ("testing-checklist#2", "")]
+
+
+@pytest.mark.parametrize("source", CATALOGUE_SOURCES, ids=lambda s: s.name)
+def test_the_live_catalogue_values_all_parse(source):
+    entries = catalogue_entries(source.read_text(encoding="utf-8"))
+    assert entries, source
+    for label, value in entries:
+        try:
+            parse_checked_by(value)
+        except ValueError as error:
+            pytest.fail(f"{source.name}: {label}: {error}")
 
 
 # --- TC-05 the cross-checks --------------------------------------------------------------------
@@ -463,12 +500,10 @@ def test_makefile_targets_and_phony_are_read():
     assert {"a", "b", "e"} <= makefile_targets(text)
 
 
-@pytest.mark.skip(reason="switched on by task 1.12")
 def test_the_live_catalogue_names_only_real_checkers():
-    sources = [COSMIC / "references/principles-and-anti-patterns.md",
-               COSMIC / "references/testing-checklist.md", COSMIC / "SKILL.md"]
-    values = dict(v for s in sources for v in catalogue_values(s.read_text(encoding="utf-8")))
-    select = ruff_select(RUFF_TMPL.read_text(encoding="utf-8"))
+    values = dict(v for s in CATALOGUE_SOURCES for v in catalogue_entries(s.read_text(encoding="utf-8")))
+    template = re.sub(r"^<<\w+>>$", "", RUFF_TMPL.read_text(encoding="utf-8"), flags=re.M)  # a bare placeholder line
+    select = ruff_select(template)
     assert cross_check_problems(values, SEMGREP, select, makefile_targets(MAKEFILE_TMPL.read_text())) == []
 
 
@@ -558,7 +593,6 @@ def test_a_renamed_or_unphony_target_is_missing():
 
 # --- TC-12 the gap rows (switched on by task 3.7, D-17) ----------------------------------------
 
-@pytest.mark.skip(reason="switched on by task 3.7")
 def test_no_gap_row_names_this_epic_after_stage_3():
     rows = (ROOT / "skills/test-strategy/references/software.md").read_text(encoding="utf-8").splitlines()
     assert [r for r in rows if r.startswith("|") and r.rstrip().endswith("gap → B |")] == []
@@ -891,6 +925,7 @@ def test_each_tool_version_agrees_across_files():
                     *re.findall(r"  ls-lint-([\d.]+)-", shas)},
         "checkmake": {_one(r"^CHECKMAKE_VERSION\s*=\s*(\S+)", make),
                       *re.findall(r"  checkmake-([\d.]+)-", shas)},
+        "vale": {_one(r"Vale \(([\d.]+)\)", (ROOT / "docs/development/quality.md").read_text(encoding="utf-8"))},
         "ruff": {ruff_pin, _one(r"^ruff==(\S+)", requirements),
                  _one(r"rev:\s*v(\S+)", (TEMPLATES / "root/dot-pre-commit-config.yaml").read_text(encoding="utf-8"))},
     }
@@ -900,3 +935,222 @@ def test_each_tool_version_agrees_across_files():
     for tool, pin in registered.items():
         versions[tool].add(pin)
     assert {t: v for t, v in versions.items() if len(v) != 1} == {}
+
+
+# --- TC-15 the stopping rule and its neighbours (design D-54, D-55) -----------------------------
+
+def _checklist_rule(n):
+    text = (COSMIC / "references/testing-checklist.md").read_text(encoding="utf-8")
+    body = re.search(rf"^{n}\. (.*?)(?=^\d+\. |^## |\Z)", text, re.M | re.S).group(1)
+    return " ".join(body.split())
+
+
+def _missing(text, phrases):
+    return [p for p in phrases if p not in text]
+
+
+def test_where_to_stop_rule_22_holds_its_phrases():
+    phrases = ("minimal necessary and sufficient", "for confidence", "report names")
+    assert _missing(_checklist_rule(22), phrases) == [], "Where to stop"
+
+
+def test_rules_that_fail_through_one_branch_rule_8_holds_its_phrases():
+    phrases = ("distinct failure branch", "share one negative case")
+    assert _missing(_checklist_rule(8), phrases) == [], "Rules that fail through one branch"
+
+
+def test_a_property_and_its_examples_rule_10_holds_its_phrases():
+    phrases = ("RuleBasedStateMachine", "Schemathesis", "instead of the example cases")
+    assert _missing(_checklist_rule(10), phrases) == [], "A property and its examples"
+
+
+def test_examples_rows_in_one_class_bdd_gherkin_quality_checks():
+    gherkin = (ROOT / "skills/bdd-gherkin/SKILL.md").read_text(encoding="utf-8")
+    checks = gherkin.split("## Quality checks", 1)[1].split("\n## ", 1)[0]
+    phrase = "One `Examples:` row per equivalence class or boundary"
+    assert phrase in checks, "Examples rows in one class"
+
+
+def test_coverage_below_the_floor_the_row_holds_its_phrases():
+    principles = (COSMIC / "references/principles-and-anti-patterns.md").read_text(encoding="utf-8")
+    row = next(line for line in principles.splitlines() if line.startswith("| `BP-COVERAGE-PER-LAYER`"))
+    phrases = ("80%", "never add a test only to raise the number")
+    assert _missing(row, phrases) == [], "Coverage below the floor"
+
+
+# --- C-TC-9..12, C-IT-1 Vale: configuration, manifest, folder and fixtures (design D-8, D-9, D-29) ---
+
+VALE_MANIFEST_FIELDS = ("id", "repository", "tag", "licence", "reason", "mode")
+VALE_FILES = {"vale.ini", "external.json"}
+VALE_PACKAGE = re.compile(r"/vale-cli/([^/]+)/releases/download/([^/]+)/\1\.zip$")
+
+
+def vale_manifest_problems(entries):
+    if not isinstance(entries, list):
+        return ["vale manifest: must be a list of entries"]
+    problems, seen = [], set()
+    for position, item in enumerate(entries):
+        name = item.get("id") or f"#{position}"
+        for field in VALE_MANIFEST_FIELDS:
+            value = item.get(field)
+            if not isinstance(value, str) or not value.strip():
+                problems.append(f"{name}: {field} is missing or empty")
+        if item.get("mode") != "report-only":
+            problems.append(f"{name}: mode must be report-only")
+        if name in seen:
+            problems.append(f"{name}: duplicate id")
+        seen.add(name)
+    return problems
+
+
+def vale_folder_problems(folder):
+    return [f"{p.name}: not a Vale configuration or manifest" for p in sorted(folder.rglob("*"))
+            if p.is_file() and p.relative_to(folder).as_posix() not in VALE_FILES]
+
+
+def vale_packages(ini_text):
+    """Package id -> release tag, read from the `Packages` line of a Vale configuration."""
+    line = re.search(r"^Packages\s*=\s*(.+)$", ini_text, re.M)
+    found = {}
+    for address in (a.strip() for a in line.group(1).split(",")) if line else []:
+        match = VALE_PACKAGE.search(address)
+        found[match.group(1) if match else address] = match.group(2) if match else ""
+    return found
+
+
+def vale_rules(ini_text):
+    return sorted(re.findall(r"^(\w+\.\w+)\s*=\s*YES\s*$", ini_text, re.M))
+
+
+def vale_entry(**changes):
+    base = {"id": "Google", "repository": "https://github.com/vale-cli/Google", "tag": "v0.7.2",
+            "licence": "MIT", "reason": "a reason", "mode": "report-only"}
+    return {**base, **changes}
+
+
+def test_c_tc_9_the_vale_configuration_has_a_bad_and_a_good_page():
+    assert VALE_INI.is_file()
+    assert (VALE_FIX / "bad.md").is_file()
+    assert (VALE_FIX / "good.md").is_file()
+
+
+def test_c_tc_10_the_live_vale_manifest_is_valid():
+    assert vale_manifest_problems(json.loads(VALE_MANIFEST.read_text(encoding="utf-8"))) == []
+
+
+@pytest.mark.parametrize("field", VALE_MANIFEST_FIELDS[1:])  # an entry with no id has no name to show
+def test_c_tc_10_a_missing_field_names_the_entry_and_the_field(field):
+    e = vale_entry(id="the-entry")
+    del e[field]
+    assert any("the-entry" in p and field in p for p in vale_manifest_problems([e])), field
+
+
+@pytest.mark.parametrize("field", ["tag", "licence", "reason"])
+def test_c_tc_10_an_empty_field_names_the_entry_and_the_field(field):
+    problems = vale_manifest_problems([vale_entry(id="the-entry", **{field: ""})])
+    assert any("the-entry" in p and field in p for p in problems), problems
+
+
+def test_c_tc_10_a_mode_other_than_report_only_is_named():
+    assert any("mode" in p for p in vale_manifest_problems([vale_entry(mode="gate")]))
+
+
+def test_c_tc_11_the_vale_folder_holds_only_its_two_files():
+    assert vale_folder_problems(VALE) == []
+    assert {p.name for p in VALE.iterdir()} == VALE_FILES
+
+
+def test_c_tc_11_a_style_file_is_named(tmp_path):
+    for name in VALE_FILES:
+        (tmp_path / name).write_text("x", encoding="utf-8")
+    (tmp_path / "styles/Google").mkdir(parents=True)
+    (tmp_path / "styles/Google/EmDash.yml").write_text("x", encoding="utf-8")
+    assert any("EmDash.yml" in p for p in vale_folder_problems(tmp_path))
+
+
+def test_c_tc_12_the_packages_equal_the_manifest_ids():
+    ids = {e["id"] for e in json.loads(VALE_MANIFEST.read_text(encoding="utf-8"))}
+    assert set(vale_packages(VALE_INI.read_text(encoding="utf-8"))) == ids
+
+
+def test_c_tc_12_each_package_sits_at_its_manifest_tag():
+    tags = {e["id"]: e["tag"] for e in json.loads(VALE_MANIFEST.read_text(encoding="utf-8"))}
+    assert vale_packages(VALE_INI.read_text(encoding="utf-8")) == tags
+
+
+def test_c_tc_12_a_package_with_no_entry_is_seen():
+    ini = "Packages = https://github.com/vale-cli/Other/releases/download/v1/Other.zip\n"
+    assert set(vale_packages(ini)) == {"Other"}
+
+
+@needs_vale
+def test_c_it_1_vale_flags_the_bad_page_once_per_enabled_rule_and_leaves_the_good_page(tmp_path, monkeypatch):
+    ini_text = VALE_INI.read_text(encoding="utf-8")
+    rules = vale_rules(ini_text)
+    assert rules, "no enabled rule in vale.ini"
+    config = tmp_path / "vale.ini"
+    config.write_text(ini_text, encoding="utf-8")  # a copy: the sync lands beside it, never in quality/
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg-config"))
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg-data"))
+    sync = subprocess.run(["vale", "sync", "--config", str(config)], capture_output=True, text=True, timeout=300)
+    assert sync.returncode == 0, sync.stdout + sync.stderr
+    run = subprocess.run(["vale", "--config", str(config), "--output=JSON", "--no-exit",
+                          str(VALE_FIX / "bad.md"), str(VALE_FIX / "good.md")],
+                         capture_output=True, text=True, timeout=120)
+    assert run.returncode == 0, run.stdout + run.stderr
+    found = {Path(path).name: [a["Check"] for a in alerts] for path, alerts in json.loads(run.stdout).items()}
+    assert sorted(found.get("bad.md", [])) == rules
+    assert found.get("good.md", []) == []
+    assert not (VALE / "styles").exists()
+
+
+# --- TC-07 check_contracts.py (the template, run as a script; design D-11) ---------------------
+
+CHECK_CONTRACTS = TEMPLATES / "quality/check_contracts.py"
+CONTRACT_HEAD = "[importlinter]\nroot_package = mypkg\n\n"
+LAYERS = ("[importlinter:contract:layers]\nname = Layers\ntype = layers\ncontainers = mypkg\n"
+          "exhaustive = true\nlayers =\n    (services)\n    (models)\n")
+
+CONTRACT_CASES = {
+    "clean, no ignore_imports": (CONTRACT_HEAD + LAYERS, 0, []),
+    "no exhaustive root contract": (
+        CONTRACT_HEAD + LAYERS.replace("exhaustive = true\n", ""), 1,
+        [".importlinter:1: mypkg: no layers contract is exhaustive over the root package"]),
+    "exhaustive but the root is not a container": (
+        CONTRACT_HEAD + LAYERS.replace("containers = mypkg", "containers = other"), 1,
+        [".importlinter:1: mypkg: no layers contract is exhaustive over the root package"]),
+    "ignore entry with a decision comment above": (
+        CONTRACT_HEAD + LAYERS + "ignore_imports =\n    ; ADR-7 legacy bridge\n    mypkg.a -> mypkg.b\n", 0, []),
+    "comment two lines above": (
+        CONTRACT_HEAD + LAYERS + "ignore_imports =\n    # D-3 bridge\n\n    mypkg.a -> mypkg.b\n", 1,
+        [".importlinter:15: mypkg.a -> mypkg.b: no decision comment on the line above"]),
+    "inline comment does not count": (
+        CONTRACT_HEAD + LAYERS + "ignore_imports =\n    mypkg.a -> mypkg.b  ; DEC-4 bridge\n", 1,
+        [".importlinter:13: mypkg.a -> mypkg.b  ; DEC-4 bridge: no decision comment on the line above"]),
+    "comment without a decision id": (
+        CONTRACT_HEAD + LAYERS + "ignore_imports =\n    ; legacy bridge\n    mypkg.a -> mypkg.b\n", 1,
+        [".importlinter:14: mypkg.a -> mypkg.b: no decision comment on the line above"]),
+    "exhaustive_ignores entry without a comment": (
+        CONTRACT_HEAD + LAYERS + "exhaustive_ignores =\n    config\n", 1,
+        [".importlinter:13: config: no decision comment on the line above"]),
+    "exhaustive_ignores entry with a comment": (
+        CONTRACT_HEAD + LAYERS + "exhaustive_ignores =\n    # DEC-12 settings module\n    config\n", 0, []),
+    "worked example: the second entry under one comment fails": (
+        CONTRACT_HEAD + LAYERS + "ignore_imports =\n    ; ADR-7 legacy bridge, removed with the rewrite\n"
+        "    mypkg.loader.services -> mypkg.api.adapters\n    mypkg.loader.services -> mypkg.api.models\n", 1,
+        [".importlinter:15: mypkg.loader.services -> mypkg.api.models: no decision comment on the line above"]),
+}
+
+
+@pytest.mark.parametrize("text, code, lines", CONTRACT_CASES.values(), ids=CONTRACT_CASES.keys())
+def test_tc_07_check_contracts_exit_code_and_messages(tmp_path, text, code, lines):
+    (tmp_path / ".importlinter").write_text(text, encoding="utf-8")
+    run = subprocess.run(["python3", str(CHECK_CONTRACTS)], capture_output=True, text=True, cwd=tmp_path)
+    assert run.returncode == code, run.stdout + run.stderr
+    assert (run.stdout + run.stderr).splitlines() == lines
+
+
+def test_tc_07_check_contracts_missing_file_exits_2_with_a_message(tmp_path):
+    run = subprocess.run(["python3", str(CHECK_CONTRACTS)], capture_output=True, text=True, cwd=tmp_path)
+    assert run.returncode == 2
+    assert ".importlinter" in run.stdout + run.stderr

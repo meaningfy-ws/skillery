@@ -90,7 +90,8 @@ export function offer(parsed: ParsedThresholds, i: HygieneInput): HygieneResult 
   const has = (e: HygieneEvent) => i.events.includes(e)
   // shortcut: §6 says "for the next, unrelated task", which no event shows; a bare commit counts as a
   // task boundary only when no unticked task is open, else it falls through to the compact rule (DD-30).
-  const boundary = t.task_boundary.any.some(e => has(e) && !(e === 'commit' && i.openUnticked))
+  // A merged PR is the same inside an open EPIC: a stage merge is a compaction, not a fresh session (DD-44).
+  const boundary = t.task_boundary.any.some(e => has(e) && !((e === 'commit' || e === 'pr-merged') && i.openUnticked))
   const safe = has(t.safe_point.after) && t.safe_point.and_any.some(has)
   const idle = i.idleMinutes >= t.idle_reset_minutes && (i.cleanTree || !t.idle_reset.requires_clean_tree)
   const point = boundary ? 'task-boundary' : safe ? 'safe-point' : null

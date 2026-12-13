@@ -6,7 +6,7 @@ import { EMPTY, reduce, type Change, type NavState, type Signal } from './state.
 import { overspawnNow } from './lean.ts'
 import { thresholdsFrom } from './hygiene.ts'
 import { decideArchive, decideCommit, decideSpawn } from './strict.ts'
-import { bandView } from './view.ts'
+import { reviewQuota, smallStageAllowance } from './dispatch.ts'
 import { resolveWorkflows } from './workflow.ts'
 
 const REPO = join(import.meta.dirname, '..', '..', '..')
@@ -18,7 +18,7 @@ const id = () => `l${++n}`
 const change = (appetite: string, done = 3, total = 9): Change =>
   ({ id: 'x', appetite, done, total, groups: [], planHash: '', hasDesign: true, hasTasks: true, archived: false })
 const base = (appetite: string, raw: unknown = thresholds): Signal[] => [
-  { kind: 'Started', id: id(), sessionId: 's', band: 'folded', statusLine: true, interactive: true },
+  { kind: 'Started', id: id(), sessionId: 's', interactive: true },
   { kind: 'ThresholdsRead', id: id(), raw },
   { kind: 'WorkflowsRead', id: id(), workflows, errors: [], mode: 'loose', at: 1 },
   { kind: 'ChangeRead', id: id(), change: change(appetite), openChanges: 1, at: 2 },
@@ -29,9 +29,9 @@ const cmd = (command: string): Signal => ({ kind: 'ToolRan', id: id(), command, 
 const turn = (contextPercent: number): Signal => ({ kind: 'TurnEnded', id: id(), turnId: id(), contextPercent, cleanTree: true, at: 5 })
 const run = (...signals: Signal[]): NavState => signals.reduce(reduce, EMPTY)
 const keys = (s: NavState) => s.warnings.map(w => w.key)
-const band = (s: NavState) => bandView(s, { now: 0, home: '', commands: [] })
-const appetite = (s: NavState) => band(s).details.rows.find(r => r.label === 'appetite')!.items
-const phasesRow = (s: NavState) => band(s).details.rows.find(r => r.label === 'phases')!.items.join(' ')
+/** `reviewers <this turn>/<ceiling>` and the small-stage allowance: what the band used to show, read from the state. */
+const reviewers = (s: NavState) => `${s.turnRoles.filter(x => x === 'reviewer').length}/${reviewQuota(s)}`
+const small = (s: NavState) => smallStageAllowance(s)
 
 test('TC-06 MEDIUM: five reviewers then a PR with no checker → second check missing (PD-9)', () => {
   const s = run(...base('MEDIUM'), ...Array.from({ length: 5 }, () => spawn('code-reviewer')), cmd('gh pr create --fill'))
@@ -55,22 +55,40 @@ test('D-4, D-22: two grouped runs by default (ceiling 2 + 1 UX), five lenses onc
   const strict = (s: NavState): NavState => ({ ...s, mode: { repo: 'strict', session: null } })
   const three = run(...base('VERY LARGE'), planRead(600), ...fan(3))
   assert.ok(!keys(three).some(k => k.startsWith('process:overspawn:')), keys(three).join())
-  assert.deepEqual(decideSpawn(strict(three), overspawnNow(three), null), { allow: true })
-  assert.deepEqual(appetite(three).slice(2, 4), ['reviewers 3/3 this turn', 'small stage: 2 reviewers allowed'])
+  assert.deepEqual(decideSpawn(overspawnNow(strict(three)), null), { allow: true })
+  assert.deepEqual([reviewers(three), small(three)], ['3/3', 2])
   const four = run(...base('VERY LARGE'), planRead(600), ...fan(4)) // five lenses without a recorded risk
   assert.ok(keys(four).some(k => k.startsWith('process:overspawn:')), keys(four).join())
   const five = run(...base('VERY LARGE'), planRead(600), risk, ...fan(5)) // risk=recorded: five single lenses
   assert.ok(!keys(five).some(k => k.startsWith('process:overspawn:')), keys(five).join())
-  assert.deepEqual(decideSpawn(strict(five), overspawnNow(five), null), { allow: true })
-  assert.ok(JSON.stringify(band(five)).includes('reviewers 5/6 this turn'))
+  assert.deepEqual(decideSpawn(overspawnNow(strict(five)), null), { allow: true })
+  assert.equal(reviewers(five), '5/6')
   const seven = run(...base('VERY LARGE'), planRead(600), risk, ...fan(7)) // ceiling = 5 + 1 UX
   assert.ok(keys(seven).some(k => k.startsWith('process:overspawn:')), keys(seven).join())
-  assert.ok('deny' in decideSpawn(strict(seven), overspawnNow(seven), null))
+  assert.ok('deny' in decideSpawn(overspawnNow(strict(seven)), null))
   for (const read of [planRead(601), planRead(10, true)]) {
     const full = run(...base('VERY LARGE'), read, ...fan(3))
     assert.ok(!keys(full).some(k => k.startsWith('process:overspawn:')), keys(full).join())
-    assert.ok(JSON.stringify(band(full)).includes('reviewers 3/3 this turn'))
+    assert.equal(reviewers(full), '3/3')
   }
+})
+
+test('DD-32: a refused spawn gives back its slot, so the corrected retry and the next spawn are not over-spawns', () => {
+  const refused = (type: string, description = ''): Signal => ({ kind: 'SpawnRefused', id: id(), type, description })
+  const strict = (s: NavState): NavState => ({ ...s, mode: { repo: 'strict', session: null } })
+  const fan = (n: number) => Array.from({ length: n }, () => spawn('code-reviewer'))
+  // SMALL allows one reviewer a turn
+  const over = run(...base('SMALL'), ...fan(2))
+  assert.ok(overspawnNow(strict(over)))
+  const back = run(...base('SMALL'), ...fan(2), refused('code-reviewer'))
+  assert.equal(overspawnNow(strict(back)), null)
+  assert.ok(!keys(back).some(k => k.startsWith('process:overspawn:')), keys(back).join())
+  assert.deepEqual(back.turnRoles, run(...base('SMALL'), ...fan(1)).turnRoles)
+  // two spawns refused for their model, then the corrected one: nothing was counted for the refused ones
+  const model = run(...base('SMALL'), spawn('code-reviewer'), refused('code-reviewer'), spawn('code-reviewer'), refused('code-reviewer'),
+    spawn('code-reviewer'))
+  assert.equal(overspawnNow(strict(model)), null)
+  assert.equal(model.turnEvents.filter(e => e.kind === 'spawn').length, 1)
 })
 
 test('D-4: a MEDIUM stage allows two reviewers, with or without a recorded risk', () => {
@@ -79,15 +97,15 @@ test('D-4: a MEDIUM stage allows two reviewers, with or without a recorded risk'
   assert.ok(!keys(run(...base('MEDIUM'), ...fan(2))).some(k => k.startsWith('process:overspawn:')))
   assert.ok(keys(run(...base('MEDIUM'), ...fan(3))).some(k => k.startsWith('process:overspawn:')))
   assert.ok(keys(run(...base('MEDIUM'), risk, ...fan(3))).some(k => k.startsWith('process:overspawn:')))
-  assert.ok(JSON.stringify(band(run(...base('MEDIUM'), risk))).includes('reviewers 0/2 this turn'))
+  assert.equal(reviewers(run(...base('MEDIUM'), risk)), '0/2')
 })
 
 test('D-22: no plan read yet, or a change switch, shows no small-stage figure', () => {
   const unread = run(...base('VERY LARGE'))
   assert.equal(unread.planAdded, null)
-  assert.ok(!JSON.stringify(band(unread)).includes('small stage'))
+  assert.equal(small(unread), null)
   const read = reduce(unread, { kind: 'PlanRead', id: id(), warnings: [], truncated: false, added: 10 })
-  assert.ok(JSON.stringify(band(read)).includes('small stage: 2 reviewers allowed'))
+  assert.equal(small(read), 2)
   const switched = reduce(read, { kind: 'ChangeRead', id: id(), change: { ...change('VERY LARGE'), id: 'y' }, openChanges: 1, at: 3 })
   assert.equal(switched.planAdded, null)
   const same = reduce(read, { kind: 'ChangeRead', id: id(), change: change('VERY LARGE'), openChanges: 1, at: 3 })
@@ -177,13 +195,13 @@ test('D-32 W6: past 250,000 tokens with a fixer-bound warning, strict mode denie
   // the same state without the two hygiene warnings decides the same: they add no deny
   assert.deepEqual(decideCommit(strict), decideCommit(clean))
   assert.deepEqual(decideArchive(strict), decideArchive(clean))
-  assert.deepEqual(decideSpawn(strict, overspawnNow(strict), null), { allow: true })
+  assert.deepEqual(decideSpawn(overspawnNow(strict), null), { allow: true })
   const denied = [decideCommit(strict), decideArchive(strict)].filter(d => 'deny' in d)
   for (const d of denied) assert.ok(!/hygiene:/.test((d as { deny: string }).deny), 'no deny names a hygiene warning')
 })
 
-test('probe of D-5: spellings the workflow match rejects do not count (double space, dry run)', () => {
-  for (const c of ['make  check-all', 'make check-all -n', 'make check-all --dry-run', 'make check-all-fast', 'make check-allx',
+test('probe of D-5: spellings the workflow match rejects do not count (dry run, lookalikes)', () => {
+  for (const c of ['make check-all -n', 'make check-all --dry-run', 'make check-all-fast', 'make check-allx',
     'make validate', 'echo make-check-all']) {
     const s = run(...base('SMALL'), ...gateTimes(8, 'f1', c))
     assert.deepEqual(fixerBound(s), [], c)
@@ -192,7 +210,8 @@ test('probe of D-5: spellings the workflow match rejects do not count (double sp
 })
 
 test('probe of D-5: spellings the match accepts do count (chained, env prefix, trailing flags)', () => {
-  for (const c of ['make check-all', 'cd x && make check-all', 'FOO=1 make check-all', 'make check-all 2>&1 | tail -5']) {
+  // two spaces are one separator to the shell, so the normaliser reads them as one (DD-21)
+  for (const c of ['make check-all', 'make  check-all', 'cd x && make check-all', 'FOO=1 make check-all', 'make check-all 2>&1 | tail -5']) {
     assert.equal(run(...base('SMALL'), ...gateTimes(4, 'f1', c)).gateRuns['f1'], 4, c)
   }
 })
@@ -279,24 +298,22 @@ test('#206 a subagent the navigator never saw spawn is named plainly, never by i
   assert.equal(w.message, 'a subagent returned 60 lines')
 })
 
-test('an auto compaction warns; the band shows the offer folded', () => {
+test('an auto compaction warns', () => {
   assert.ok(keys(run(...base('SMALL'), { kind: 'Compacted', id: id(), trigger: 'auto' })).includes('hygiene:auto-compact'))
-  assert.ok(band(run(...base('SMALL'), turn(80))).warning?.startsWith('⚠'))
 })
 
-test('the appetite row: appetite, tasks, reviewers against the review set, tokens and cost (§9 row 4)', () => {
+test('the reviewers against the review set, per turn (§9 row 4)', () => {
   const s = run(...base('SMALL'), spawn('code-reviewer'),
     { kind: 'TurnEnded', id: id(), turnId: 't9', contextPercent: 10, cleanTree: true, at: 5, tokens: 12345, usd: 0.4 })
-  assert.deepEqual(appetite(s), ['SMALL', 'tasks 3/9', 'reviewers 0/1 this turn', '12.3k tokens']) // no $ (D-11)
-  assert.deepEqual(appetite(run(...base('SMALL'), spawn('code-reviewer'))),
-    ['SMALL', 'tasks 3/9', 'reviewers 1/1 this turn'])
+  assert.equal(reviewers(s), '0/1')
+  assert.equal(reviewers(run(...base('SMALL'), spawn('code-reviewer'))), '1/1')
 })
 
-test('a skill gate shows the score its skill printed, never one the mod makes (DD-14)', () => {
+test('a skill gate keeps the score its skill printed, never one the mod makes (DD-14)', () => {
   const s = run(...base('SMALL'), { kind: 'SkillLoaded', id: id(), name: 'meaningfy-building:clarity-gate', at: 3 },
     { kind: 'AnswerShown', id: id(), text: 'Clarity score: 9.1/10 — ready.', at: 4 })
-  assert.match(phasesRow(s), /clarity ✓ 9\.1/)
+  assert.deepEqual([s.gates['clarity']?.state, s.gates['clarity']?.detail], ['ok', '9.1'])
   const unscored = run(...base('SMALL'), { kind: 'SkillLoaded', id: id(), name: 'clarity-gate', at: 3 },
     { kind: 'AnswerShown', id: id(), text: 'done', at: 4 })
-  assert.match(phasesRow(unscored), /clarity ✓(?! \d)/)
+  assert.deepEqual([unscored.gates['clarity']?.state, /\d/.test(unscored.gates['clarity']?.detail ?? '')], ['ok', false])
 })

@@ -1,6 +1,6 @@
 ---
 name: vault-conventions
-description: "Meaningfy's conventions for notes in a personal Obsidian vault: the folder layout and what each folder holds, the `kind` of every note and its required properties, the project's standing files, link and tag style, where binaries go, machine-neutral paths, the `00 Inbox/proposed/` staging area, and how a vault session may use the company memory (recall only, never remember). Use whenever an agent writes, edits, files or moves a note in a Meaningfy vault, or asks \"what properties does a meeting note need in my vault\", \"which kind is this vault note\", \"where does this file go in the vault\", \"how do I link this in the vault\", \"can I share this vault note with the company\". Cited by every other vault-* skill; Obsidian's own syntax comes from the external obsidian-skills plugin."
+description: "Meaningfy's note conventions for a personal Obsidian vault: folders, note kinds, links. Use when filing a vault note: \"which kind is this vault note\", \"where does this file go in the vault\"."
 license: Apache 2.0
 metadata:
   purpose: knowledge
@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: any
   maturity: stable
+  invocation: reference
 ---
 
 # Vault Conventions

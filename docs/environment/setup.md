@@ -41,10 +41,32 @@ not restated here, so the version number has exactly one home.
 
 | Component | Why Meaningfy uses it | Source / pinned version |
 |-----------|----------------------|--------------------------|
-| `superpowers` | TDD, systematic debugging, verification-before-completion, brainstorming — the universal disciplines our skills point to instead of restating | Claude marketplace `claude-plugins-official` |
 | `ponytail` | YAGNI / minimal-code discipline — the routing target for "keep the code minimal, avoid over-engineering" (pairs with `cosmic-python`; wired into `project-setup`'s scaffolded `CLAUDE.md`). Ships `/ponytail`, `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt` | [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) |
 | `stream-coding` | The documentation-first delivery method (Work Shape → spec → generate-verify-integrate) | [`frmoretto/stream-coding`](https://github.com/frmoretto/stream-coding) — a single `SKILL.md`, not a plugin package; copied into `.claude/skills/stream-coding/` |
 | `@fission-ai/openspec` | **The spec-spine engine.** OpenSpec is the artifact-lifecycle engine the Meaningfy spine is built on — it provides the `/opsx:*` slash-commands (`propose`, `explore`, `apply`, `sync`, `archive` on the core profile) and the change → durable-spec store | [`Fission-AI/OpenSpec`](https://github.com/Fission-AI/OpenSpec), npm `@fission-ai/openspec`. Pinned version: [`../../spine/openspec-version.txt`](../../openspec/openspec-version.txt) (currently `1.4.1`). See [`../../spine/README.md`](../development/spine.md) and [`../../spine/workflows.md`](../development/workflows.md) |
+
+`superpowers` is no longer mandatory. `meaningfy-core` carries the three disciplines our skills
+point to, as `test-driven-development`, `systematic-debugging` and `verification-before-completion`.
+Only contributors who write skills need `superpowers`, for `writing-skills` (see below). If it is
+installed, its same-named skills duplicate ours: switch it off unless you are contributing.
+
+### The skill listing and its budget
+
+Claude Code shows the model a listing of every installed skill, each as `- <bundle>:<name>:
+<description>`. The listing has a budget of 1 % of the model's context. On a model with a 200,000-token
+context that is about a fifth of what the catalogue's descriptions need, so a skill past the budget
+shows its name only and its description cannot fire it. The setting that raises the budget is
+`skillListingBudgetFraction`. The catalogue keeps descriptions short instead (caps in
+[`creating-skills.md`](../development/creating-skills.md)), so each installer need not raise it.
+
+To see which skills show a description and which show a name only, run from a clone of this repository:
+
+```bash
+python skills/session-retrospective/scripts/agent_audit.py listing
+```
+
+It prints counts and skill names, never text. To install the bundles, follow
+[`setup-claude.md`](setup-claude.md).
 
 ### Bundle requirements
 
@@ -122,7 +144,7 @@ Installation splits across two scopes. Put each thing where it belongs and avoid
 
 | | **User / machine level** (install once) | **Project / repo level** (per repo) |
 |---|---|---|
-| **Skills** | Install the bundles + external skills (superpowers, stream-coding, ponytail, OpenSpec; optional commit-commands / code-review / gitnexus / context7) globally via `/plugin`, so every repo can reach them | Pin the bundles a given project actually uses; wire the `openspec/` instance via `project-setup` |
+| **Skills** | Install the bundles + external skills (stream-coding, ponytail, OpenSpec; optional superpowers for contributors, commit-commands / code-review / gitnexus / context7) globally via `/plugin`, so every repo can reach them | Pin the bundles a given project actually uses; wire the `openspec/` instance via `project-setup` |
 | **Root binding** | The global `~/.claude/CLAUDE.md` holds the durable coding prompt — engineering standards, layering rules, the *constitution* that applies everywhere | The repo `./AGENTS.md` holds the repo operating manual + routing (`./CLAUDE.md` points to it) (what this repo is, how to maintain/validate it), complementing — not restating — the global file |
 
 **Why this split.** Skills are machine-wide tooling, so they live once at user level and propagate
@@ -182,4 +204,4 @@ kept as historical reference for anyone who encounters the old names elsewhere:
 | `documenter` | the `technical-writing` skill, led by the `technical-writer` agent |
 | `code-reviewer` | thin wrapper loading `meaningfy-code-review` (read-only, opus) |
 | `epic-planner` | a lead (started as your session) loading `epic-planning`, `clarity-gate`, `bdd-gherkin`, external `stream-coding` |
-| `implementer` | thin wrapper preloading only `superpowers` TDD; it loads `cosmic-python`, `systematic-debugging`, `verification-before-completion` and external `stream-coding` on need |
+| `implementer` | thin wrapper preloading only `cosmic-python`; the brief's builder card names `test-driven-development`, `verification-before-completion`, `systematic-debugging` and external `stream-coding` on need |

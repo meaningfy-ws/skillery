@@ -1,0 +1,23 @@
+[
+  {"query": "which skill for preparing a negotiation", "should_trigger": true},
+  {"query": "what should I use to structure a hard conversation with a supplier", "should_trigger": true},
+  {"query": "is there a skill for writing persuasive sales copy", "should_trigger": true},
+  {"query": "which skill, ours or an external one, helps me estimate a fixed-price job", "should_trigger": true},
+  {"query": "what should I use to review the architecture of this service", "should_trigger": true},
+  {"query": "is there an external skill that helps with a board paper, and which of our rules wins", "should_trigger": true},
+  {"query": "which skill do I reach for to prepare a pricing negotiation", "should_trigger": true},
+  {"query": "what should I use to think about a partnership decision", "should_trigger": true},
+  {"query": "is there a skill for explaining a technical topic to non-experts", "should_trigger": true},
+  {"query": "which skill for writing documentation, and does an external one apply", "should_trigger": true},
+  {"query": "prepare my meeting with the partner and draft the follow-up email", "should_trigger": false},
+  {"query": "write the README and docstrings for this module", "should_trigger": false},
+  {"query": "think through how to price and negotiate this ontology consulting deal before we commit", "should_trigger": false},
+  {"query": "shape this work into an epic and derive its plan", "should_trigger": false},
+  {"query": "this skill fired when it should not have, report it to skillery", "should_trigger": false},
+  {"query": "should I spawn a subagent for these tasks, and what should its brief contain", "should_trigger": false},
+  {"query": "turn this rough input into a board-ready recommendation", "should_trigger": false},
+  {"query": "score this deal with MEDDPICC", "should_trigger": false},
+  {"query": "write a commit message for this change", "should_trigger": false},
+  {"query": "draft the follow-up email after the call with the client", "should_trigger": false},
+  {"query": "what should I use to parse YAML files in Python", "should_trigger": false}
+]

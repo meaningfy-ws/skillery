@@ -30,6 +30,7 @@ The Relations diagram shows skill -> skill dependency/related edges:
 """
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -45,7 +46,12 @@ USE_CASES_OUTPUT = "docs/use-cases.md"
 DEPENDENCIES_FILE = "dependencies.yaml"
 # The docs whose tables render from the register, between GENERATED:dependencies:<table> markers.
 DEPENDENCY_DOCS = ("docs/environment/external-dependencies.md", "docs/environment/mcp-setup.md",
-                   "docs/environment/setup-claude.md")
+                   "docs/environment/setup-claude.md", "skills/skill-orchestration/assets/install.md")
+# The role inventory renders the role page and, between GENERATED:inventory:activities markers, the
+# activity table (agent-runtime D-7).
+ROLE_INVENTORY = "skills/guardrails/assets/role-inventory.json"
+ROLES_DOC = "docs/development/agent-roles.md"
+ACTIVITY_DOC = "skills/guardrails/references/activity-tools.md"
 DEPENDENCY_KINDS = ("plugin", "skill", "cli-tool", "mcp-server", "service", "framework")
 USE_CASE_STATUSES = ("covered", "partial", "missing")
 CORE_BUNDLE = "meaningfy-core"
@@ -555,8 +561,13 @@ _DEP_TABLES = {
     # First cell is the bundle, not the bold name (orchestrate-external-skills D-7).
     "external-skills-claude": (lambda d: "bundle" in d, ("Bundle", "Skills", "Install"),
                                ("bundle", "skills", "claude_install")),
+    # One row per skill of a `bundle` entry, the command naming only that skill (D-10).
+    "external-skills-install": (lambda d: "bundle" in d, ("Bundle", "Skill", "Install"),
+                                ("bundle", "skill", "claude_install")),
 }
+_INSTALL_SKILLS = re.compile(r"--skill .*?(?= --agent|`|$)")
 _DEP_BLOCK = re.compile(r"(<!-- GENERATED:dependencies:([a-z-]+) -->\n).*?(<!-- /GENERATED -->)", re.DOTALL)
+_INV_BLOCK = re.compile(r"(<!-- GENERATED:inventory:activities -->\n).*?(<!-- /GENERATED -->)", re.DOTALL)
 
 
 def render_dependencies(entries: list[dict], table: str) -> str:
@@ -565,6 +576,13 @@ def render_dependencies(entries: list[dict], table: str) -> str:
     keep, heads, fields = _DEP_TABLES[table]
     lines = ["| " + " | ".join(heads) + " |", "|" + "---|" * len(heads)]
     for d in filter(keep, entries):
+        if table == "external-skills-install":
+            cmd = str(d.get("claude_install", ""))
+            if not _INSTALL_SKILLS.search(cmd):
+                raise ValueError(f"dependencies.yaml: '{d['name']}' claude_install has no '--skill'")
+            lines += [f"| {d['bundle']} | {s} | {_INSTALL_SKILLS.sub(lambda _m, s=s: f'--skill {s}', cmd, count=1)} |"
+                      for s in d["skills"]]
+            continue
         cells = [", ".join(d[f]) if isinstance(d.get(f), list) else str(d.get(f, "")) for f in fields]
         if not table.startswith("external-skills-"):
             cells.insert(0, f"**{d['name']}**" + (f" ({d['summary']})" if d.get("summary") else ""))
@@ -574,6 +592,42 @@ def render_dependencies(entries: list[dict], table: str) -> str:
 
 def splice_dependencies(text: str, entries: list[dict]) -> str:
     return _DEP_BLOCK.sub(lambda m: m.group(1) + render_dependencies(entries, m.group(2)) + m.group(3), text)
+
+
+def _cells(values: list) -> str:
+    return "| " + " | ".join(values) + " |"
+
+
+def render_activities(activities: list[dict]) -> str:
+    """The activity table of activity-tools.md, from the role inventory (agent-runtime D-7)."""
+    lines = [_cells(["Activity", "Agents", "Claude Code", "Fallback"]), "|---|---|---|---|"]
+    lines += [_cells([a["activity"], ", ".join(a["agents"]), a["use"], a["fallback"]]) for a in activities]
+    return "\n".join(lines) + "\n"
+
+
+def render_roles(roles: dict[str, dict]) -> str:
+    """The role table of docs/development/agent-roles.md; an agent that only plays the role is bracketed."""
+    lines = [_cells(["Role", "Agents (played by)", "Model", "Effort", "Spawn", "Activity", "Tools allowed",
+                     "Bypass"]), "|" + "---|" * 8]
+    for name, r in roles.items():
+        agents = list(r["agents"]) + [f"({a})" for a in r.get("played_by") or []]
+        tools = ", ".join(f"`{t}`" if "*" in t else t for t in (r.get("tools") or {}).get("allow") or [])
+        lines.append(_cells([f"`{name}`", ", ".join(agents), str(r["model"] if r["model"] is not None else "null"),
+                             r.get("effort", ""), r["spawn"], r.get("activity", ""), tools,
+                             ", ".join(r["bypass"])]))
+    return "\n".join(lines) + "\n"
+
+
+def render_roles_page(inventory: dict) -> str:
+    return ("# Agent roles\n\n"
+            "Each role of the agent runtime: its model, effort, spawn rule, rules activity, tools and the "
+            "command families it may run without a warning. This table is rendered from "
+            f"`{ROLE_INVENTORY}` by `make skill-inventory`; do not edit it by hand.\n\n"
+            + render_roles(inventory["roles"]))
+
+
+def splice_inventory(text: str, inventory: dict) -> str:
+    return _INV_BLOCK.sub(lambda m: m.group(1) + render_activities(inventory["activities"]) + m.group(2), text)
 
 
 def drift_errors(repo: Path) -> list[str]:
@@ -595,6 +649,11 @@ def _outputs(repo: Path) -> list[tuple[str, str]]:
         entries = yaml.safe_load((repo / DEPENDENCIES_FILE).read_text(encoding="utf-8")) or []
         outs += [(rel, splice_dependencies((repo / rel).read_text(encoding="utf-8"), entries))
                  for rel in DEPENDENCY_DOCS if (repo / rel).exists()]
+    if (repo / ROLE_INVENTORY).exists():
+        inventory = json.loads((repo / ROLE_INVENTORY).read_text(encoding="utf-8"))
+        outs.append((ROLES_DOC, render_roles_page(inventory)))
+        if (repo / ACTIVITY_DOC).exists():
+            outs.append((ACTIVITY_DOC, splice_inventory((repo / ACTIVITY_DOC).read_text(encoding="utf-8"), inventory)))
     return outs
 
 
