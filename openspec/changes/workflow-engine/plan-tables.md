@@ -53,6 +53,10 @@ request per stage before the demo. The `reviews` block of epic-delivery does not
 
 ### What each file's test proves (task 4.2)
 
+In a building workflow (epic-delivery, documentation, release), "refused" for a ship or an archive
+reads "warned" in strict mode (DD-32); a merge and a publish are refused. Shaping and operating
+workflows refuse.
+
 | File | Refused | Allowed |
 |---|---|---|
 | release | merge with `validated` failed, stale or missing; merge not approved | the same after both pass; the phase moves validate → merge → publish → back-merge |

@@ -510,3 +510,7 @@ names its undo).
   their gates as they were. The 31 tests that asserted the old command-gate results move with 4.2,
   which owns the tests of the migrated files: 4.1 and 4.2 land as consecutive commits, green
   together.
+- **DD-44 Scope added: 4.7 (owner, 2026-12-13).** The session-boundary-navigator seed's fix joins
+  stage 4 and that EPIC is dropped: inside an open EPIC a stage merge offers no Fresh session (the
+  seed's recommended option; `flow-delivery` made it a compaction), and a merged PR after the archive
+  still does. It runs after 4.3, which edits the same `navigator.md`, and before 4.6.
