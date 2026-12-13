@@ -1,6 +1,6 @@
 ---
 name: corpus-repository
-description: "Use this skill when a worker must read, add to or change an external repository of house material (templates, guidelines, reference texts), such as \"add this to the repository\", \"update our house material\" or \"draft from the library\"; it has the worker follow that repository's own instructions: read its AGENTS.md and docs first, use its own commands, stop when its checks fail, never edit what it declares immutable, and report what the instructions left unclear."
+description: "Use when a worker must read, add to or change an external repository of house material (templates, guidelines): \"add this to the repository\", \"update our house material\", \"draft from the library\". Follows the repository's own AGENTS.md and commands; stops when its checks fail."
 license: Apache 2.0
 metadata:
   purpose: house-material

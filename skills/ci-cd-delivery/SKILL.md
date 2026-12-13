@@ -1,6 +1,6 @@
 ---
 name: ci-cd-delivery
-description: Standardise the application-repo Continuous Delivery side of Meaningfy systems — the deploy request and the release/image standard. Use to set up a CD/deploy workflow, release and push a versioned Docker image to a registry (recommended GHCR, tagged by semver + git sha), standardise or migrate the deploy trigger, or understand the three-repo deploy model. CI (build, test, lint, coverage, architecture, docs publish) is NOT here — that is owned by project-setup; this skill owns only CD + release + the delivery contract. Trigger on "set up CD / deploy workflow", "release and push a versioned image", "GHCR image build", "standardise the deploy trigger", "migrate the duplicated deploy block", "how do we deploy this repo".
+description: "Continuous Delivery for Meaningfy application repos: the deploy request and the release and image standard. Use to set up a deploy workflow, push a versioned image to GHCR or standardise the deploy trigger. CI is project-setup's. Trigger on 'set up CD', 'GHCR image build', 'how do we deploy this repo'."
 license: Apache 2.0
 metadata:
   purpose: devops

@@ -1,6 +1,6 @@
 ---
 name: test-strategy
-description: Use this skill to decide which check answers which question, and how work in any activity (code, docs, a post, an offer, a contract, a model) succeeds or fails — "how do we know this succeeded or failed", "which checks does this need before I publish it", "difference between verification and validation". Owns the loop, the definition of a test, the six questions, the five stances and the matrix. Not for how to write the test - a unit test first (superpowers test-driven-development), evidence before claiming done (verification-before-completion), Gherkin (bdd-gherkin), scoring a spec (clarity-gate), a cold reader (technical-writing), reviewing a change (meaningfy-code-review).
+description: "Use to decide which check answers which question, and how any work (code, docs, an offer, a contract) succeeds or fails: \"how do we know this succeeded or failed\", \"which checks does this need before I publish it\", \"verification versus validation\". Not how to write a test (test-driven-development)."
 license: Apache 2.0
 metadata:
   purpose: quality

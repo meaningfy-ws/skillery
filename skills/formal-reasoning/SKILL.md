@@ -1,6 +1,6 @@
 ---
 name: formal-reasoning
-description: "Use this skill whenever a question has an exact answer an engine can check and clingo or SWI-Prolog is installed: a quick test of a few facts and rules, conflicts or dead rules in a rule set with defaults and exceptions, a minimal fix, closure or lineage over a knowledge base, competency questions run as tests with agreed answers, or rules derived from a text. It picks the engine (clingo for finite rule sets, SWI-Prolog with tabling for large fact bases) and runs a test-first, paraphrase-back loop. Not for checking data against a model (linkml-engineering), building the model (conceptual-modelling) or keeping the user's own work rules (rulebook)."
+description: "Use when a question has an exact answer an engine can check and clingo or SWI-Prolog is installed: a quick test of facts and rules, conflicts or dead rules, a minimal fix, closure or lineage, competency questions as tests. Not for building the model (conceptual-modelling) or data checks (linkml-engineering)."
 license: Apache 2.0
 metadata:
   purpose: modelling

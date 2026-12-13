@@ -1,6 +1,6 @@
 ---
 name: cosmic-python
-description: Clean Architecture and Cosmic Python guidance for well-tested, layered Python systems. Use for designing Python projects with layered architecture (models, adapters, services, entrypoints), enforcing Clean Code and SOLID principles, testing strategies (unit tests, BDD, Gherkin), CI/CD setup (pytest, tox, importlinter), and architectural decision-making (ADRs). Applicable to systems requiring strict boundary enforcement, clean separation of concerns, and comprehensive test coverage.
+description: "Clean Architecture and Cosmic Python guidance for layered, well-tested Python systems. Use for the layers (models, adapters, services, entrypoints), Clean Code and SOLID, what each layer's tests check, and where code belongs. Trigger on 'design the layers', 'where does this code go'."
 license: Apache 2.0
 metadata:
   version: "1.0.0"

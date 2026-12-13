@@ -123,6 +123,34 @@ probes:
     expect: vault-planning
   - probe: "write my morning daily note with calendar and mail"
     expect: vault-daily
+  # Near-miss probes for the 2.5 description cuts (agent-runtime), part A.
+  - probe: "start a new project folder in my vault for the portal work"
+    expect: vault-project
+    near_miss_of: vault-conventions
+  - probe: "log today's session into the portal project files in my vault"
+    expect: vault-capture
+    near_miss_of: vault-project
+  - probe: "file my notes from this session under the portal project in my vault"
+    expect: vault-capture
+    near_miss_of: vault-resume
+  - probe: "plan today and write my morning note in the vault"
+    expect: vault-daily
+    near_miss_of: vault-planning
+  - probe: "write the decision package with scope and roadmap for this client"
+    expect: decision-package
+    near_miss_of: semantic-consulting-coach
+  - probe: "coach me on how to structure this engagement and where the free work ends"
+    expect: semantic-consulting-coach
+    near_miss_of: decision-package
+  - probe: "add a worked example and a controlling metaphor to this blog-style explainer"
+    expect: explanatory-writing
+    near_miss_of: technical-writing
+  - probe: "write this paragraph in the Meaningfy voice, British English"
+    expect: meaningfy-voice
+    near_miss_of: writing-antipatterns
+  - probe: "from now on, never quote a price before the scope is agreed"
+    expect: rule-learner
+    near_miss_of: rulebook
   # Near-miss probes (fix-accumulated-skill-defects G1): `near_miss_of` names the neighbour that must
   # NOT fire for this phrase. Data only; the linter reads `expect`.
   - probe: "explain how the bundle generator works, for the repo docs"
@@ -329,6 +357,16 @@ probes:
   - probe: "review the usability of these screens"
     expect: meaningfy-code-review
     near_miss_of: ui-testing
+  # agent-runtime 2.5B: near-miss probes for the shortened descriptions that had none.
+  - probe: "turn this acceptance criterion into a Playwright browser test"
+    expect: ui-testing
+    near_miss_of: bdd-gherkin
+  - probe: "derive the plan from this EPIC and its tasks"
+    expect: epic-planning
+    near_miss_of: clarity-gate
+  - probe: "review this diff before the PR opens"
+    expect: meaningfy-code-review
+    near_miss_of: cosmic-python
   - probe: "implement this feature test-first: write the failing test, then the minimal code"
     expect: test-driven-development
   - probe: "where does a test for a service function live and what may it fake"

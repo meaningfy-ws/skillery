@@ -1,6 +1,6 @@
 ---
 name: contract-practice
-description: Use this skill when drafting, revising or aligning a contract in a contract repository — "draft the freelance contract for this mission", "the client sent back their version", "does this match the client addendum", "this clause keeps being overridden, propose a new version"; it runs the contract workflow (intake interview, skeleton and variant choice from the library's own guidance, alignment with parent and back-to-back contracts, sorting counterparty changes, clause proposals with sources and reasons) and lists the points a qualified lawyer must review. Not for commercial offers or their statement of work (proposal-writing).
+description: "Use when drafting, revising or aligning a contract in a contract repository: \"draft the freelance contract for this mission\", \"the client sent back their version\", \"does this match the client addendum\", \"propose a new clause version\". Not for offers or SoW (proposal-writing)."
 license: Apache 2.0
 metadata:
   purpose: contracts

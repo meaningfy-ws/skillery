@@ -61,8 +61,10 @@ If a change helps the agent but confuses the user, it is not done.
    (7.0.0) and agentskills.io [*Evaluating skills*](https://agentskills.io/skill-creation/evaluating-skills).
 6. **Trigger is the product.** The `description` is the only text the agent reads before deciding to
    load a skill. It says what the skill does and when to use it, in the imperative ("Use this skill
-   when…"), in at most 1,024 characters (a gate) and ideally 600 (advisory); add `Not for…` only where
-   a near-miss probe needs it. Prove it with probes; the method is agentskills.io
+   when…"), in at most 320 characters for an `entry` skill and 200 for a `reference` skill, with a listed sum
+   of 19,000 (`make lint` enforces them; the numbers stand once, in `tools/repo_lint/lint.py`).
+   `metadata.invocation` names how the skill starts: `entry`, `reference` or `procedure`. Add
+   `Not for…` only where a near-miss probe needs it. Prove it with probes; the method is agentskills.io
    [*Optimizing descriptions*](https://agentskills.io/skill-creation/optimizing-descriptions).
 7. **Progressive disclosure.** A skill has three tiers: a body read whenever it fires, references
    read when a pointer says so, and material (templates, scripts) never read as instructions, each

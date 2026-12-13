@@ -1,6 +1,6 @@
 ---
 name: ui-testing
-description: "Use this skill when you write, fix or review UI tests, end-to-end tests, Cypress or Playwright tests: 'write a Playwright test for the login page', 'our Cypress tests use cy.wait(5000)', selectors that break, flaky waits, an accessibility check, a browser matrix. It holds the rules, the per-tool rows and the suite checks. Not for Gherkin wording (bdd-gherkin), shrinking a slow suite (test-suite-care) or the usability of screens (meaningfy-code-review)."
+description: "Use when you write, fix or review UI, end-to-end, Cypress or Playwright tests: 'write a Playwright test for the login page', 'our Cypress tests use cy.wait(5000)', flaky waits, accessibility checks. Not for Gherkin (bdd-gherkin) or slow suites (test-suite-care)."
 license: Apache 2.0
 metadata:
   purpose: quality
