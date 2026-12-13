@@ -341,3 +341,8 @@ Taken by the lead in stage 2, 2026-12-13.
   read as typed (`--base "develop"`); any other quote is blanked, so a commit message that mentions a
   command matches nothing. A command behind a wrapper (`sudo`, `time`) matches only after the
   normaliser, so task 2.8 makes `matchesCommand` read normalised segments.
+- **DD-22 What the replay raises beyond or short of T-3.** `SkillCallStarted` and `SkillCallEnded` go
+  around each skill the lead loads; without them the skill is credited to a running subagent. A
+  background `Bash` raises nothing: it has not finished. A background subagent's end is not raised:
+  its notice carries no agent id, so its tokens miss from the report. The hook of stage 3 raises
+  `RootFollowed` (git) and `TurnEnded` (git status, and the usage the carry holds) itself.
