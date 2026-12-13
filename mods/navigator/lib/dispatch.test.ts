@@ -64,20 +64,27 @@ test('PD-8: the allowance adds the UX reviewers; other roles do not count', () =
   assert.deepEqual(overspawn(W, 'HUGE', 't', Array(9).fill('reviewer')), []) // no reviews entry
 })
 
-const SMALL_STAGE = { max_added_lines: 600, reviewers: 2, lenses: [['L1', 'L2'], ['L3', 'L4', 'L5']] }
+const SMALL_STAGE = { max_added_lines: 150, reviewers: 0, lenses: [], exclude: ['tests/', 'docs/'] }
 const WS: Workflow = { ...W, reviews: { 'VERY LARGE': { ...review(5, true, 1), small_stage: SMALL_STAGE }, LARGE: review(5, true, 1) } }
-const navAt = (appetite: string, planAdded: number | null, planTruncated = false) => ({
-  ...EMPTY, workflows: [WS], planAdded, planTruncated,
+const navAt = (appetite: string, smallAdded: number | null, planTruncated = false) => ({
+  ...EMPTY, workflows: [WS], smallAdded, planTruncated,
   change: { id: 'x', appetite, done: 0, total: 1, groups: [], planHash: '', hasDesign: true, hasTasks: true, archived: false },
 })
 
-test('TC-15: smallStageAllowance, VERY LARGE: added 600 / 601 / truncated → 2 / null / null', () => {
-  assert.equal(smallStageAllowance(navAt('VERY LARGE', 600)), 2)
-  assert.equal(smallStageAllowance(navAt('VERY LARGE', 601)), null)
-  assert.equal(smallStageAllowance(navAt('VERY LARGE', 10, true)), null)
+test('TC-15 (D-2): smallStageAllowance, VERY LARGE: smallAdded 150 / 151 → 0 / null, and planTruncated is ignored', () => {
+  assert.equal(smallStageAllowance(navAt('VERY LARGE', 150)), 0)
+  assert.equal(smallStageAllowance(navAt('VERY LARGE', 151)), null)
+  assert.equal(smallStageAllowance(navAt('VERY LARGE', 10, true)), 0) // the capped diff no longer decides
+  assert.equal(smallStageAllowance(navAt('VERY LARGE', 151, true)), null)
 })
 
-test('D-22: no plan read yet (planAdded null) is not a small stage', () => {
+test('D-2: the allowance reads smallAdded, not the capped planAdded', () => {
+  assert.equal(smallStageAllowance({ ...navAt('VERY LARGE', 2500), planAdded: 10 }), null)
+  assert.equal(smallStageAllowance({ ...navAt('VERY LARGE', 10), planAdded: 2000 }), 0)
+  assert.equal(smallStageAllowance({ ...navAt('VERY LARGE', null), planAdded: 10 }), null)
+})
+
+test('D-22: no plan read yet (smallAdded null) is not a small stage', () => {
   assert.equal(smallStageAllowance(navAt('VERY LARGE', null)), null)
 })
 
@@ -123,8 +130,8 @@ test('D-4: a risk recorded for another change does not raise this change\'s ceil
 })
 
 test('D-4: a LARGE small stage still shows its allowance, with or without a risk', () => {
-  assert.equal(smallStageAllowance({ ...withMark('VERY LARGE', true), planAdded: 600 }), 2)
-  assert.equal(smallStageAllowance({ ...withMark('VERY LARGE', false), planAdded: 601 }), null)
+  assert.equal(smallStageAllowance({ ...withMark('VERY LARGE', true), smallAdded: 150 }), 0)
+  assert.equal(smallStageAllowance({ ...withMark('VERY LARGE', false), smallAdded: 151 }), null)
 })
 
 test('D-4: over-spawn judges against the default ceiling, and the risk ceiling only when a risk is passed', () => {
@@ -218,7 +225,7 @@ test('D-4: a risk mark for stage 2 then a plain mark for stage 3 drops the risk;
   assert.equal(reviewQuota(dropped), 3)
   const applied = play(...started('LARGE'), said(LEAD), said(`${LEAD} risk=recorded`))
   assert.equal(riskRecorded(applied), true)
-  assert.equal(reviewQuota(applied), 6)
+  assert.equal(reviewQuota(applied), 4)
 })
 
 test('D-4: a new session starts without a mark', () => {
@@ -240,19 +247,20 @@ test('D-4: a MEDIUM stage with UX reviewers has a ceiling of 2 plus UX, with a r
 
 test('D-4: the over-spawn text names the default ceiling without a risk and the risk ceiling with one', () => {
   assert.equal(overspawned(play(...started('LARGE'), said(LEAD), ...reviewerSpawns(4)))[0]?.message, 'over-spawn: 4 reviewers in one turn, LARGE calls for 3')
-  const risk = play(...started('LARGE'), said(`${LEAD} risk=recorded`), ...reviewerSpawns(7))
-  assert.equal(overspawned(risk)[0]?.message, 'over-spawn: 7 reviewers in one turn, LARGE calls for 6')
-  assert.equal(overspawnNow(risk)?.message, 'over-spawn: 7 reviewers in one turn, LARGE calls for 6')
-  assert.equal(overspawned(play(...started('LARGE'), said(`${LEAD} risk=recorded`), ...reviewerSpawns(6))).length, 0)
+  const risk = play(...started('LARGE'), said(`${LEAD} risk=recorded`), ...reviewerSpawns(5))
+  assert.equal(overspawned(risk)[0]?.message, 'over-spawn: 5 reviewers in one turn, LARGE calls for 4')
+  assert.equal(overspawnNow(risk)?.message, 'over-spawn: 5 reviewers in one turn, LARGE calls for 4')
+  assert.equal(overspawned(play(...started('LARGE'), said(`${LEAD} risk=recorded`), ...reviewerSpawns(4))).length, 0)
 })
 
-test('D-4: on the shipped review sets, for every appetite and mark, the ceiling is risk_reviewers on a recorded risk from LARGE up, else reviewers, plus UX', () => {
+test('D-3: on the shipped review sets, for every appetite and mark, the ceiling is the largest of reviewers, epic_end and (on a recorded risk from LARGE up) risk_reviewers, plus UX', () => {
   const sets = shipped.find(w => w.reviews)!.reviews!
   const marks: [string, NavState['mark']][] = [['none', null], ['plain', PLAIN], ['risk', RISK], ['risk for another change', { ...RISK, change: 'other' }]]
   for (const [appetite, r] of Object.entries(sets)) {
     const large = ['LARGE', 'VERY LARGE', 'HUGE'].includes(appetite)
     for (const [label, mark] of marks) {
-      const expected = (mark?.risk && mark.change === 'x' && large && r.risk_reviewers !== undefined ? r.risk_reviewers : r.reviewers) + (r.ux?.extra_reviewers ?? 0)
+      const risk = mark?.risk && mark.change === 'x' && large ? r.risk_reviewers ?? 0 : 0
+      const expected = Math.max(r.reviewers, r.epic_end?.length ?? 0, risk) + (r.ux?.extra_reviewers ?? 0)
       assert.equal(reviewQuota(stateAt(shipped.find(w => w.reviews)!, appetite, mark)), expected, `${appetite} ${label}`)
       const lead = said(mark ? `mark: change=${mark.change} phase=deliver stage=2${mark.risk ? ' risk=recorded' : ''}` : 'no mark')
       assert.equal(overspawned(play(...started(appetite), lead, ...reviewerSpawns(expected))).length, 0, `${appetite} ${label} at ceiling`)
@@ -268,5 +276,35 @@ test('D-38: a revived mark with no change or a non-boolean risk never records a 
   }
   assert.equal(riskRecorded(revive({ sessionId: 's', mark: { stage: '2', risk: true } })), false) // no change in view
   const kept = { ...revive({ sessionId: 's', mark: { ...RISK, extra: 1 } }), workflows: shipped, change: chg('LARGE') }
-  assert.equal(reviewQuota(kept), 6)
+  assert.equal(reviewQuota(kept), 4) // LARGE: risk_reviewers 3 (T-4) plus its one UX reviewer
+})
+
+// review-restructure task 2.2 (D-3, T-4): the ceiling is the largest of reviewers, epic_end's length and, on a risk, risk_reviewers.
+test('D-3 ceiling: 1 at TINY and SMALL, 2 at every stage from MEDIUM up, 3 on a risk from LARGE (RISK-11)', () => {
+  const dual = [['correctness'], ['design']]
+  const sets = {
+    TINY: review(1, false), SMALL: review(1, false), MEDIUM: { ...review(1, true), epic_end: dual },
+    LARGE: { ...review(1, true), epic_end: dual, risk_reviewers: 3 }, 'VERY LARGE': { ...review(1, true), epic_end: dual, risk_reviewers: 3 },
+    HUGE: { ...review(1, true), epic_end: dual, risk_reviewers: 3 },
+  }
+  const w = { ...WR, reviews: sets }
+  const want: [string, number, number][] = [['TINY', 1, 1], ['SMALL', 1, 1], ['MEDIUM', 2, 2], ['LARGE', 2, 3], ['VERY LARGE', 2, 3], ['HUGE', 2, 3]]
+  for (const [appetite, plain, risk] of want) {
+    assert.equal(reviewQuota(stateAt(w, appetite, PLAIN)), plain, `${appetite} plain`)
+    assert.equal(reviewQuota(stateAt(w, appetite, RISK)), risk, `${appetite} risk`)
+    assert.equal(overspawn(w, appetite, 't', Array(plain).fill('reviewer')).length, 0, `${appetite} at the plain ceiling`)
+    assert.equal(overspawn(w, appetite, 't', Array(plain + 1).fill('reviewer')).length, 1, `${appetite} over the plain ceiling`)
+    assert.equal(overspawn(w, appetite, 't', Array(risk).fill('reviewer'), true).length, 0, `${appetite} at the risk ceiling`)
+    assert.equal(overspawn(w, appetite, 't', Array(risk + 1).fill('reviewer'), true).length, 1, `${appetite} over the risk ceiling`)
+  }
+})
+
+test('D-3 ceiling: the epic_end length counts beside reviewers, risk_reviewers only on a risk, UX on top, and the largest wins', () => {
+  const three = [['correctness'], ['design'], ['security']]
+  const w = (r: object) => ({ ...WR, reviews: { LARGE: { ...review(1, true), ...r } } })
+  assert.equal(reviewQuota(stateAt(w({ epic_end: three }), 'LARGE', PLAIN)), 3)
+  assert.equal(reviewQuota(stateAt(w({ epic_end: three, risk_reviewers: 2 }), 'LARGE', RISK)), 3) // epic_end beats a smaller risk_reviewers
+  assert.equal(reviewQuota(stateAt(w({ reviewers: 2, epic_end: [['design']] }), 'LARGE', PLAIN)), 2)
+  assert.equal(reviewQuota(stateAt(w({ epic_end: three, ux: { wording: '', extra_reviewers: 1 } }), 'LARGE', PLAIN)), 4)
+  assert.equal(reviewQuota(stateAt(w({ risk_reviewers: 3 }), 'LARGE', PLAIN)), 1) // a risk set, no risk recorded
 })

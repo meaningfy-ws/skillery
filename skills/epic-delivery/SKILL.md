@@ -27,13 +27,13 @@ A SMALL EPIC, "add a trigger probe and sharpen one rule", gated and ready.
    `mark: change=add-probe phase=deliver stage=1`, in the reply, never in a file; it repeats the
    line in the last message of each turn that briefs a builder. No library change is pending.
    `AGENTS.md` and the rules name no merge policy, so the PR body says `merge-on: ci; ci-lanes:
-   partial`. The sharpened rule changes a use case but adds no scenario: nothing to sign off.
+   partial`. The sharpened rule changes a use case but adds no scenario: nothing for the checker to trace.
 2. **Build.** Three tasks. At stage start the lead runs impact per task; then per task it briefs one
    builder, reads the diff and the report (the *implementing* fields of `guardrails`) and commits.
    All three reports agree with their diffs, so the lead re-runs nothing.
 3. **Challenge.** The lead runs the full gates once, records the report in the PR body and opens
-   the PR. One `code-reviewer` pass covers spec and tests (L2) and structure (L3); it reads that
-   gate report and does not re-run the suite.
+   the PR. One `code-reviewer` pass covers spec and tests (`correctness`) and structure
+   (`design`); it reads that gate report and does not re-run the suite.
 4. **Decide and fix.** The lead records the one Critical finding in `design.md` and lists two
    Warnings "under the floor"; a fixer fixes it, its failing test re-run alone until green, then
    the full gates once more.
@@ -84,7 +84,7 @@ the two merge commands, the close order and the check ledger.
 
 ### The team
 
-Two people decide: the **developer** (direction, decisions, scenario sign-off, acceptance) and,
+Two people decide: the **developer** (direction, decisions, acceptance) and,
 when the model changes, the **domain expert** (validates it). The **lead** is the main session, or
 the `team-lead` agent: its model per appetite is guardrails §5's; it talks to the developer,
 records decisions, writes briefs, runs impact and change checks, reads every report and each
@@ -109,15 +109,16 @@ result lines.
 
 The review set of each appetite is data: the `reviews` of
 [`assets/workflows/epic-delivery.workflow.json`](assets/workflows/epic-delivery.workflow.json),
-which the navigator mod also reads. TINY and SMALL take one pass. MEDIUM and above take two grouped
-runs by default (L1 with L2; L3 with L4 and L5), that report per lens. From LARGE up, the
-five single lenses run when the lead's mark carries `risk=recorded`; MEDIUM with a risk keeps its
-two runs and names the risk as a focus in both briefs. Read [`references/team-and-briefs.md`](references/team-and-briefs.md) when writing the
-mark: it adds the mark's one definition and when the lead writes `risk=recorded`. The limits and counts are in the workflow file, not
-here. A small stage (under the `small_stage` added-lines limit, with no recorded risk) keeps the two
-grouped runs, with no `D-n` to record. A project whose rulebook holds an active rule setting its
-review set (which lenses run together, per stage or at the end) runs that set instead: each brief
-cites the rule's id, and no `D-n` copies it.
+which the navigator mod also reads. It states the run of each stage, the small-stage skip, the
+epic-end set and the deep review on a recorded risk; this page repeats none of it. The lenses are
+those of `meaningfy-code-review`, and a run that covers several reports per lens id. The lead
+counts a small stage by the command in the stage loop (Prepare), over the folders that
+`small_stage.exclude` leaves out, and says in every PR body whether the stage touches a security
+surface. MEDIUM with a recorded risk keeps its set and names the risk as a focus in each brief.
+Read [`references/team-and-briefs.md`](references/team-and-briefs.md) when writing the mark: it
+adds the mark's one definition and when the lead writes `risk=recorded`. A project whose rulebook
+holds an active rule setting its review set (which lenses run together, per stage or at the end)
+runs that set instead: each brief cites the rule's id, and no `D-n` copies it.
 
 ### Questions to the developer
 
@@ -184,7 +185,8 @@ the demo's rule by appetite, the review's questions and the evidence folder.
 | Does every worker report agree with its diff and carry every field? | T1 | Return the report for the field; re-run tests only if the outcome is in doubt; fix the brief whose report line was unclear |
 | Is the review set the appetite's, no larger? | Wasted rounds | Scale it from the workflow file |
 | Are the result lines, `accepted=<n>`, under `Results` in the PR body? | The round is not counted | Add them |
-| Is every finding below Critical listed "under the floor"? | A silent drop | One line each under `## Delivery decisions` |
+| Does the PR body say "security surface: yes/no" with the reason? | The checker cannot test it | Judge it in Prepare and add it |
+| Is every finding below Critical listed "under the floor"? | A silent drop | One line each in the EPIC's one follow-up issue, linked under `## Delivery decisions` |
 | Does the PR body name `merge-on` and `ci-lanes`? | The merge condition is unknown | Read them (Prepare) and add them |
 | Is the hand-over note the PR's last commit? | The next session starts blind | Commit it last, then the merge command of the policy |
 | Unattended, is a question of the developer's still open? | A merge nobody approved | Stop: the question under *Open* in `handover.md`, then end the session |
@@ -197,7 +199,7 @@ authority, the question format, the acceptance demo
 and the validation review, and the rule for our own and external libraries.
 
 **Delegates:** the brief and report mechanics and the four-eyes rule → `guardrails` (§5);
-scenario sign-off and the traceability check → `bdd-gherkin`; the walkthrough and the spike →
+the traceability check → `bdd-gherkin`; the walkthrough and the spike →
 `architecture`; model validation → `conceptual-modelling`; the cold reader and the docs stage → `technical-writing`;
 the review lenses → `meaningfy-code-review`; archiving the change → `spec-stewardship`; the testing
 checklist → `cosmic-python` (`references/testing-checklist.md`); the definition of verification and

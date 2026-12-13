@@ -38,6 +38,18 @@ below for the detail.
 
 ### Changed
 
+- **BREAKING: reviews run through three lenses, and fewer runs.** `meaningfy-code-review`'s five
+  lenses become `correctness`, `design` and `security`: L1 is `security`, L2 is `correctness`,
+  L3 to L5 (and any group of them) are `design`, L1+L2 is `correctness` plus `security` on a named
+  surface or risk, L2+L3 is `correctness`+`design`. Every stage gets one `correctness`+`design`
+  run. From LARGE up a small stage (150 added lines or fewer outside `tests/` and `docs/`,
+  Markdown counted, no risk, no security surface, not the last stage) gets none; the checker still
+  runs. The last stage from MEDIUM up gets the epic-end set in its place. A security surface gets
+  the adversarial tester, and the checker checks the PR's security-surface line. A recorded risk
+  gets the deep review, three runs. A report keeps at most five Warnings. A workflow override
+  that still names L1 to L5 is reported invalid with this map: rename its lens ids. The lead no
+  longer asks you to sign off the test scenarios.
+
 - **The lead runs on Sonnet by default and is offered a compaction sooner.** The `team-lead`,
   `system-architect`, `conceptual-modeller`, `devops-engineer`, `lawyer`, `release-manager` and
   `technical-writer` agents now declare `sonnet`. `guardrails` §5 says which model to start a lead

@@ -250,3 +250,48 @@ where they differ; each names its undo.
     the cost; repeated test steps; the archive step lacks a *Review cost* pointer (task 2.4).
   - L4 W `:142` `add_round` does four jobs, `:227` `expand` is dense; L4 S free-string literals,
     a fake event, terse names, 11 parameters. L2 S8 led to DD-2's corrected wording.
+- **DD-5 Task 2.10 scope (stage 2 start).** Its three `epic-delivery` files, plus the delta's
+  *People validate once per EPIC* and the skill's two other sign-off mentions. The seed's other
+  places (`bdd-gherkin`, `test-strategy`, `epic-planning`, `project-setup`, `epic-shape`) are other
+  owners' text: a follow-up, R-0033 holding until then. No cap or DEC breaks, so no re-gate.
+  Undo: widen 2.10 to the seed's list.
+- **DD-6 The floor delta takes flow-delivery's defaults (2.4).** A second `blocked` fixer, an unmet
+  item, a late finding and a disputed re-label stop or are fixed once as a `D-n`, as
+  `stage-loop.md` steps 4 and 5 say, not asked (`inputs/from-flow-delivery.md`). Undo: the questions.
+- **DD-7 Over the design budget.** This change joins `.design-budget-exempt`, as `workflow-engine`
+  did. Undo: remove the line and cut the delivery decisions.
+- **DD-8 The `apply` criteria (2.3).** T-4 names no wording: `succeeds` adds the security-surface
+  line and, on a skipped review, the small-stage count; `fails` adds a missing security-surface
+  line. Undo: the old two sentences.
+- **DD-9 Stage 2 security surface: yes, no tester (L1 W6).** `io.ts` adds a `git diff --numstat`
+  subprocess: fixed argv, no shell, base from `git merge-base`, `exclude` checked by `^[^/]+/$`.
+  Under RISK-10 the old tester condition governs and does not hold; the L1 run read the call and
+  found it safe. Undo: run the tester on `readPlanSignal`.
+- **DD-10 Report-cap scenario 3 is unprovable as phrased.** A passed import-linter leaves no
+  layering violation to omit; both runs reported a planted one as a contradicted pass. The rule
+  (`meaningfy-code-review` *skip list*) stands; the feature's wording goes to the follow-up. Undo:
+  rephrase the scenario and run it again.
+- **DD-11 Stage 2 findings under the floor.** Criticals: L2 C1 (red spine log, fixed `bda55478`),
+  L2 W3 raised to Critical (D-4 group rows, fixed `f6a6fc24`). The rest, for the follow-up issue
+  (filed only on the owner's yes):
+  - L2 W1 `io.ts:251` a failed numstat or no base gives `smallAdded` 0, not null; untested.
+  - L2 W2 no adapter test of `readPlanSignal`'s numstat argv and `exclude`.
+  - L2/L3 W4 `agents/code-reviewer.md:63` *Not checked* still asks for the untraversed region.
+  - L2 W5 `checker.feature:34` no row for a missing security line. L2 S1 delta `:152` wording.
+  - L2 S2 agent `:7` "by default the group" holds inside an EPIC only. L1 S3 numstat quotes odd paths.
+  - L3 W `meaningfy-code-review` `:60` points to the agent for the map (skill depends on agent).
+  - L4 W delta requirement "The default review is two grouped runs" keeps its old title.
+  - L4 W `dispatch.test.ts:105` old-set fixture and comment. L4 W `team-and-briefs.md:17` single
+    vs merged wording contradicts itself for `design` alone.
+  - L5 W `workflows.md:162` restates `small_stage` values. L5 W `review-sets.feature:98` keeps a
+    map table outside D-4's homes. L5 W `planAdded`/`planTruncated` now unread.
+  - L4 S `challenge` "under the limit" reads as `<`; `SKILL.md:127` "leaves out"; `workflow.ts`
+    lens-group checks repeated; `smallAddedOf` name. L5 S `reviewOf` placement.
+  - Manual runs: `stage-check` *unmet item → question* vs DD-6; report-cap severity calibration
+    unstable on planted test and doc findings; `findings=` count with left-out Warnings unstated.
+- **DD-12 The tester runs after all (overrides DD-9's "no tester").** The checker held item 4
+  unmet: "yes" needs a tester line. Settled once (DD-6): the tester ran on `readPlanSignal`, 22
+  tests, 12 failing first. F2, `smallAdded` 0 on a failed numstat (also L2 W1), is a late
+  Critical, fixed in `46f3b94c`. Under the floor, their tests `todo`: F1 merge-base output not
+  checked as a sha; F3 dot segments; F4 quoted paths; F5 an empty `exclude` entry; F6, F7
+  `TOP_FOLDER` accepts leading dashes, dot folders and control characters. Undo: revert `46f3b94c`.

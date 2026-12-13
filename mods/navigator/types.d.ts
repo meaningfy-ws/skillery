@@ -59,7 +59,9 @@ export type Review = {
   reviewers: number
   lenses?: string[] | string[][] // one pass's lenses, or the grouped runs' lenses (D-4)
   risk_reviewers?: number // the ceiling when the stage's mark recorded a risk (D-4); absent: `reviewers` stands
-  small_stage?: { max_added_lines: number; reviewers: number; lenses: string[][] } // D-12
+  epic_end?: string[][] // the last build stage's Challenge, in place of its run: lens groups (D-3)
+  /** D-12, D-2: a stage adding at most `max_added_lines` outside `exclude` needs `reviewers` runs (0: none). */
+  small_stage?: { max_added_lines: number; reviewers: number; lenses: string[][]; exclude?: string[] }
   ux: null | { wording: string; extra_reviewers: number }
   check: string
   checker: boolean
@@ -147,6 +149,7 @@ export type NavState = {
   warnings: Warning[]
   planTruncated: boolean // the last plan-drift read saw more than the diff cap
   planAdded: number | null // added lines the last plan-drift read counted (D-12); null before a read and after a change switch (D-22)
+  smallAdded: number | null // the last read's uncapped `--numstat` count outside `small_stage.exclude` (D-2); null as `planAdded`
   accepted: string[] // warning keys recorded as deviations (deviations.md, or this session outside a change)
   // ---- subagent rules and hygiene (design §6.3, §6.5); thresholds are the guardrails file, unparsed
   thresholds: unknown

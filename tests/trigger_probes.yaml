@@ -91,19 +91,19 @@ probes:
   - probe: "check stage 2 against its briefs and the accepted findings, and give a pass or fail verdict per item"
     expect: stage-check
     near_miss_of: meaningfy-code-review
-  - probe: "run the pre-PR review of this diff through the L1 to L5 lenses"
+  - probe: "run the pre-PR review of this diff through the correctness and design lenses"
     expect: meaningfy-code-review
     near_miss_of: stage-check
   # code-reviewer (D-13): several lenses in one dispatch only with the review set's or a recorded decision's authority.
-  - probe: "dispatch one code-reviewer for lenses L1 and L2 on this small stage, per D-3 under Delivery decisions"
+  - probe: "dispatch one code-reviewer for the lenses security and correctness on this small stage, per D-3 under Delivery decisions"
     expect: meaningfy-code-review
   - probe: "how many reviewers does this small stage need, and record the decision in design.md"
     expect: epic-delivery
     near_miss_of: meaningfy-code-review
-  # code-review default (D-4): two grouped runs, five single lenses as the opt-in deep review.
-  - probe: "run the two grouped review passes, L1+L2 and L3+L4+L5, each reporting per lens id, on this change"
+  # code-review default (D-4): one correctness+design run, three single-lens runs as the deep review on a recorded risk.
+  - probe: "run the correctness+design review pass, reporting per lens id, on this change"
     expect: meaningfy-code-review
-  - probe: "what review set does a LARGE stage get and when does a recorded risk raise it to five lenses"
+  - probe: "what review set does a LARGE stage get and when does a recorded risk raise it to the deep review"
     expect: epic-delivery
     near_miss_of: meaningfy-code-review
   - probe: "what properties does a meeting note in my vault need"
