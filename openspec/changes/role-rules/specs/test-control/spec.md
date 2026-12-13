@@ -54,7 +54,8 @@ In Prepare the lead SHALL re-index, then start the seed in the background, then 
 where the repository has a seed target and a builder will run the selection; with no builder it
 SHALL NOT seed. The lead SHALL seed again after it syncs the environment. Every builder brief SHALL
 carry one guards line: no heavy lane, no `uv sync` and no `make generate`, and waiting only for a
-completion notice (DEC-5, D-10).
+completion notice; and one stop line: after `fixer_max_red_runs` task-gate runs in a row with no new
+passing test, stop and report what was tried (DEC-5, D-10; role-rules DEC-7).
 
 #### Scenario: A stage with builders
 - **WHEN** the lead prepares a stage with three builder tasks in a repository with `make test-seed`
@@ -67,3 +68,7 @@ completion notice (DEC-5, D-10).
 #### Scenario: No seed target
 - **WHEN** the repository has no seed target
 - **THEN** the lead skips the seed and the briefs still carry the guards line
+
+#### Scenario: A builder makes no progress
+- **WHEN** a builder's task gate has run three times in a row and no new test passed
+- **THEN** the builder stops and reports what it tried, and does not run the gate a fourth time
