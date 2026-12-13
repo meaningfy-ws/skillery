@@ -149,19 +149,19 @@ states it, every finding the lead accepts as a defect or an improvement SHALL be
 stage's one fix pass, the reviewers' briefs SHALL say that the report cap is lifted, and a finding
 the lead rejects SHALL be listed with its reason. A lead MAY re-label a finding Critical with a
 recorded reason; the label, not the lens, decides, and the checker SHALL judge each re-label, a
-disagreement going to the developer. A tester's test that failed on its first run for a finding
+disputed re-label being settled as an unmet item is (below). A tester's test that failed on its first run for a finding
 under the floor SHALL be deleted with the reason "under the floor". A stage SHALL have one fix
 pass: the accepted findings fixed in one batch, then the full gates once and CI, or CI alone where
 the merge policy makes it the full run. The fix pass SHALL
 be one fixer whose brief carries `max_red_runs` (the PLAN MAY set it; default 3) and "one pass"; at
 the bound the fixer SHALL stop and return the base report with `result: blocked`, the failing check
 verbatim in one line, its hypothesis and what it tried in at most five lines. The lead SHALL then
-choose one of two options: a fresh fixer briefed with that report, or one question round to the
-developer with a recommendation per question; a third fixer SHALL NOT be dispatched on the same
-finding. An item the checker finds unmet, and a finding that arrives after the fix pass, SHALL go
-to the developer in the question format with a recommendation and SHALL NOT start a second fix
-pass; the one exception is the developer's word to fix it now, by one fixer and one full-gates run.
-A red CI run or a refused merge SHALL NOT be a review round: only that failure is fixed and no new
+send one fresh fixer briefed with that report, without asking; a second `blocked` report SHALL
+stop the stage when the finding is Critical, and a third fixer SHALL NOT be dispatched on the same
+finding. An item the checker finds unmet, a finding that arrives after the fix pass and a disputed
+re-label SHALL each be fixed once, as a `D-n`, by one fixer and one full-gates run, without asking
+and without a second fix pass; if that fails, the item SHALL become a follow-up issue, or stop the
+stage when it is Critical. A red CI run or a refused merge SHALL NOT be a review round: only that failure is fixed and no new
 finding is accepted (DEC-4, DEC-12, D-5; delivery-economy DEC-7, D-7).
 
 #### Scenario: A Warning is rejected
@@ -193,20 +193,20 @@ finding is accepted (DEC-4, DEC-12, D-5; delivery-economy DEC-7, D-7).
 - **THEN** it stops, and its report ends `result: blocked` with the failing check in one line, its hypothesis and what it tried in five lines at most
 
 #### Scenario: A fresh fixer is also blocked
-- **WHEN** the fresh fixer briefed with a `blocked` report returns `blocked` again
-- **THEN** the lead asks the developer in one question round with a recommendation and dispatches no third fixer
+- **WHEN** the fresh fixer briefed with a `blocked` report returns `blocked` again on a Critical finding
+- **THEN** a Critical finding stops the stage, nobody is asked, and no third fixer is dispatched
 
 #### Scenario: The checker finds an unmet item
 - **WHEN** the checker finds an item of the fix pass unmet
-- **THEN** the lead sends it to the developer in the question format with a recommendation, and starts no second fix pass
+- **THEN** the lead fixes it once as a `D-n` with one fixer and one full-gates run, asks nobody, and starts no second fix pass; if it fails again it becomes a follow-up issue, or stops the stage when Critical
 
 #### Scenario: The checker disagrees with a re-label
 - **WHEN** the checker does not agree that a re-labelled Warning is Critical
-- **THEN** the lead sends the re-label to the developer and the floor stands until the developer decides
+- **THEN** the lead settles it as an unmet item is: one fix as a `D-n`, then a follow-up issue or a stop, and asks nobody
 
 #### Scenario: A late tester finding
 - **WHEN** the tester's report arrives after the fix pass
-- **THEN** its findings go to the developer as an unmet item does, and no second fix pass starts
+- **THEN** its findings are settled as an unmet item is, and no second fix pass starts
 
 #### Scenario: A red CI run
 - **WHEN** CI is red after the fix pass or the merge is refused

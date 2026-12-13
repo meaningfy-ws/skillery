@@ -20,10 +20,24 @@ review set of each appetite is in
      symbols and pastes at most ten lines per task into that task's brief. A HIGH or CRITICAL
      result splits the task: the lead records the split as a `D-n` and briefs the parts, without
      asking.
+   - **Security surface**, judged in every stage: the diff touches access control, input parsing at
+     a trust boundary, secrets, a subprocess, or serving files. The PR body gets one line,
+     `security surface: yes, <reason>` or `security surface: no, <reason>`; the checker tests it
+     against the diff. No `security` lens run is added for it: the tester covers it.
    - **Tester condition** (defined here only; the tester is opt-in): from MEDIUM up, the stage
-     changed code and either a PLAN `## Invariants` row for it has a *Test* cell starting
-     `tester`, or the lead records a `D-n` asking for it. Otherwise none runs. The PR body gets
-     `tester: yes, <INV-n or D-n>` or `tester: no, <reason>`.
+     touches a security surface, or it changed code and either a PLAN `## Invariants` row for it
+     has a *Test* cell starting `tester`, or the lead records a `D-n` asking for it. A PLAN with no
+     `## Invariants` section has the tester on every stage from LARGE up, and below that only on a
+     security surface. Otherwise none runs. The PR body gets `tester: yes, <INV-n, D-n or security
+     surface>` or `tester: no, <reason>`. When the surface makes it hold, the tester's brief carries
+     the security checklist of the `security` lens's region and asks for the attacks as tests.
+   - **Small-stage count**, for appetites whose workflow file has a `small_stage`: the lead sums the
+     added column of `git diff --numstat <mb>...HEAD`, `<mb>` the merge base with the PR's base
+     branch, over the paths outside the folders of `small_stage.exclude`; a binary file counts 0.
+     The stage has no review run when it is not the last build stage, has no recorded risk and no
+     security surface, and its count is at most `max_added_lines`; the checker still runs. The PR
+     body gets the count, the command and, when skipped, `review: skipped (small stage)`. The
+     lead's count rules over the navigator's, which only shows the allowance.
    - **Riskiest task** (LARGE and up, when the tester condition holds): the lead names the stage's
      riskiest task in Prepare, the task that adds an invariant, a write order, concurrent writes or
      a security boundary, and records it with the tester line (`riskiest: T-n, <why>`). The tester
@@ -80,6 +94,13 @@ review set of each appetite is in
    - The lead runs the full gates once, unless the last task's report ran them on the commit that
      is the PR's head (same check, same code). It records the report, the *implementing* fields,
      in the PR body and opens the PR.
+   - **Epic end.** At the last build stage the workflow file's epic-end set takes the place of the
+     stage's own run, over this input: the stage's own diff; the files listed by at least two of the
+     EPIC's PRs, the open one included (`for n in <prs>; do gh pr diff $n --name-only; done | sort
+     | uniq -d`, the PRs named in the hand-over note); the full diff of each skipped stage; the
+     changed docs; the spec deltas; the accepted findings of earlier stages. A one-stage EPIC has
+     only this set, over its whole diff. The PR body lists the input. A recorded risk from LARGE up
+     gives the deep review instead, over the same input.
    - Then, in parallel: the appetite's review set (the workflow file; `SKILL.md`, *Review sets*)
      and the tester on its condition. From LARGE up, where the tester already ran after the
      riskiest task (step 2), it runs here again only if the rest of the stage still meets the
@@ -94,9 +115,15 @@ review set of each appetite is in
    - The lead groups the findings of all reviewers and the tester by `file:line` first: one
      defect raised by several lenses is one decision, at the highest severity any lens gave it.
    - **The floor:** only a Critical finding (`meaningfy-code-review`'s scale) is fixed. The rest
-     are rejected "under the floor", one line each under `## Delivery decisions`, and a tester
+     are rejected "under the floor", one line each in the EPIC's one follow-up issue, which
+     `## Delivery decisions` links and later stages add to (the lines stay under `## Delivery
+     decisions` where no issue can be opened); the PR body gives their number. A tester
      test that failed first for one is deleted. A re-label to Critical needs a reason; the label,
-     not the lens, decides, and the checker judges it. A Critical finding that is a light chore
+     not the lens, decides, and the checker judges it. The developer's option **fix every
+     finding** is a `D-n`: every finding the lead accepts is fixed in the one pass, the reviewers'
+     briefs say the report cap is lifted, a rejected one is listed with its reason, and the lead's
+     result lines carry `critical=<n>`; the option lifts neither the one pass nor the checker. A
+     Critical finding that is a light chore
      (at most ten lines in files the lead has already read in this stage, no new test) the lead
      applies with Edit and the commit body says `lead-fixed: <finding id>`; every other one is a
      brief.
@@ -112,7 +139,8 @@ review set of each appetite is in
      restores a deletion the lead does not confirm, in the same pass. The PR lists each deleted
      test with its reason, and the opportunities.
    - Each accepted finding is a decision in `design.md` before any code (the Rule of Divergence),
-     or an upstream issue when it is our library's. The PR body gets the result lines again.
+     or an upstream issue when it is our library's. The PR body gets the result lines again, and a
+     `role=late` line for each Critical accepted from the tester or CI (`team-and-briefs.md`).
    - **One fix pass:** fixers in one batch, security first, then structure; a fixer re-runs
      only the narrow checks its edit touches and the failing test ids, never the full gates, at most `max_red_runs` red runs (`fixer_max_red_runs`, default 3),
      then stops with a `blocked` report (below); then the full gates once (T3) and CI. Under `merge-on: ci` with `ci-lanes: all` there is no T3:
@@ -168,8 +196,9 @@ review set of each appetite is in
    *Sessions*). After the last build stage, accept, docs and archive follow in the same session.
 
 A LARGE EPIC with screens, three stages, runs this way: all scenarios signed off at the gate; per
-stage, builder tasks, full gates, the PR, then the appetite's review set (the two grouped runs, the
-five lenses on a recorded risk), the UX lens and the tester on its condition in parallel, the one fix pass, full gates, the checker, the note, the merge, an
+stage, builder tasks, full gates, the PR, then the appetite's review set (a small stage none, the
+last stage the epic-end set, a recorded risk the deep review), the UX lens and the tester on its
+condition in parallel, the one fix pass, full gates, the checker, the note, the merge, an
 offered compaction. After stage 3 the mandatory demo, then the docs stage when docs are owed (one PR
 with the LARGE review set), then archive.
 
@@ -189,7 +218,8 @@ In this order: accept, docs stage, archive.
   documentation workflow sees it. Otherwise it writes "no docs owed" in `evidence/docs-owed.md`
   and archives. As-built that contradicts an ADR is a finding to the lead and the developer
   decides; the page is not edited to match.
-- **Archive.** The lead archives the change per `spec-stewardship`.
+- **Archive.** The lead archives the change per `spec-stewardship`; before it, the review-cost
+  record, as `session-retrospective`'s *Review cost* says.
 
 In `tasks.md` only the build stages carry checkboxes. The docs stage and the close are plain lines
 under their own headings, with no checkbox; the documentation workflow tracks the docs stage. The
@@ -212,8 +242,8 @@ a row.
 | Task gate | Once per task, before the report; builders in parallel in one worktree run its non-test part only | Builder | T1, T2 (lead), tests only when the outcome is in doubt |
 | Diff reading | Each task, before its commit | Lead | — |
 | Full gates | Once per stage before the PR (skipped only if the last report ran them on the PR's head commit); once after the fix pass (not under `ci-lanes: all` with `merge-on: ci`: CI is it) | Lead | T3 is the second |
-| Review set of the appetite (incl. L2 doc agreement, `meaningfy-code-review`) | Once per stage, on the PR | Reviewers | — |
-| Adversarial tester | On its opt-in condition (Prepare): MEDIUM once per stage, at Challenge; LARGE and up right after the riskiest task's commit, and at Challenge again only if the rest of the stage still meets the condition; a Critical finding that blocks the next task goes to a fixer before the next brief | Tester | Distilled in step 4 |
+| Review set of the appetite (incl. `correctness` doc agreement, `meaningfy-code-review`) | Once per stage on the PR, none for a small stage | Reviewers | — |
+| Adversarial tester | On its opt-in condition (Prepare, a security surface included): MEDIUM once per stage, at Challenge; LARGE and up right after the riskiest task's commit, and at Challenge again only if the rest of the stage still meets the condition; a Critical finding that blocks the next task goes to a fixer before the next brief | Tester | Distilled in step 4 |
 | Floor and fix pass; failing tests | Once per stage; failing tests after a red run, at most `max_red_runs` | Lead (floor), fixer | — |
 | Checker (also the cold reader when no how-to or tutorial page changed) | Once per stage, after the fix pass | Checker | — (unmet → one fix as a `D-n`) |
 | Evidence before a claim (`verification-before-completion`) | Before the lead reports a stage done: the T3 or CI report (under `ci-lanes: all`, the CI runs) on the head commit, no new run | Lead | — |
