@@ -153,7 +153,9 @@ const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
  *  Used where a count, not a pass, is wanted: a typed command passes nothing (DEC-7). */
 export function checkMatches(workflow: string, id: string, g: Extract<Gate, { kind: 'check' }>, command: string): boolean {
   const run = g.run.split(/(\{change\}|\{pr\})/).map(p => (p === '{change}' || p === '{pr}' ? '\\w[\\w.-]*' : esc(p).replace(/\s+/g, '\\s+'))).join('')
+  // A dry run of a `make` check is no run of it, as the command gates this replaces already said; `-n` of another tool is its own.
+  const dry = /^make\s/.test(g.run) ? String.raw`(?![^&;|]*\s(?:-n|--dry-run|--just-print)(?![\w-]))` : ''
   // A quoted path with a space is blanked by the matcher, so the runner's path may be `""`.
   const runner = String.raw`node\s+(?:\S*gate\.mjs|"")\s+${esc(workflow)}/${esc(id)}`
-  return matchesCommand(`(?:${run}|${runner})(?![\\w.-])`, command)
+  return matchesCommand(`(?:${run}(?![\\w.-])${dry}|${runner}(?![\\w.-]))`, command)
 }

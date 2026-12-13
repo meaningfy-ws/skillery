@@ -424,3 +424,12 @@ test('DD-17: checkMatches reads the gate\'s run and the runner command, at the s
   assert.ok(!checkMatches('rel', 'validated', g, 'node /p/mods/navigator/gate.mjs rel/validated2'))
   assert.ok(!checkMatches('rel', 'validated', g, 'node /p/mods/navigator/gate.mjs other/validated'))
 })
+
+test('DD-17: a dry run of a `make` check is no run of it; `-n` of another tool is its own option', () => {
+  const make = { kind: 'check', run: 'make validate' } as const
+  for (const c of ['make validate -n', 'make validate --dry-run', 'make validate --just-print', 'make -n validate && make validate -n']) {
+    assert.ok(!checkMatches('rel', 'validated', make, c), c)
+  }
+  assert.ok(checkMatches('rel', 'validated', make, 'make validate 2>&1 | tail -5'))
+  assert.ok(checkMatches('rel', 'validated', { kind: 'check', run: 'pytest' }, 'pytest -n 4'))
+})

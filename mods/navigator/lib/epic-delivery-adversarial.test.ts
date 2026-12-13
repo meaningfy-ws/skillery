@@ -76,9 +76,10 @@ test('acceptance.md written at ready does not skip to accept or archive', () => 
   assert.equal(s.phase, 'ready')
 })
 
-test('PIN: acceptance.md in another change folder still passes the acceptance gate (the glob is change-agnostic, as the docs-owed gate in DL-7.2)', () => {
+test('acceptance.md in another change folder does not pass the acceptance gate (its glob names the followed change, `{change}`)', () => {
   const s = run(workflows(), read(change(tasks('x', 'x'))), skill('epic-delivery', 3), write(ACC('other-change'), 4))
-  assert.equal(s.gates.acceptance?.state, 'ok')
+  assert.notEqual(s.gates.acceptance?.state, 'ok')
+  assert.equal(reduce(s, write(ACC('x'), 5)).gates.acceptance?.state, 'ok')
 })
 
 test('acceptance.md under a lookalike path does not pass the gate', () => {
@@ -99,32 +100,31 @@ test('PIN: openspec-archive-change before any task is ticked lands in archive to
   assert.equal(s.phase, 'archive')
 })
 
-test('make check-all in ready: gate ok is recorded, the phase does not move', () => {
-  const s = run(workflows(), read(change(tasks(' ', ' '))), cmd('make check-all', 4))
+const FULL = (at: number): Signal => ({ kind: 'GatePassed', id: id(), workflow: 'epic-delivery', gate: 'full-gates', key: 'K', at })
+
+test('the full-gates result in ready: gate ok is recorded, the phase does not move', () => {
+  const s = run(workflows(), read(change(tasks(' ', ' '))), FULL(4))
   assert.equal(s.phase, 'ready')
   assert.equal(s.gates['full-gates']?.state, 'ok')
 })
 
-test('make check-all in accept: phase stays accept; the gate belongs to apply and the band stays calm', () => {
-  const s = run(workflows(), read(change(tasks('x', 'x'))), skill('epic-delivery', 3), cmd('make check-all', 4))
+test('the full-gates result in accept: phase stays accept; the gate belongs to apply and the band stays calm', () => {
+  const s = run(workflows(), read(change(tasks('x', 'x'))), skill('epic-delivery', 3), FULL(4))
   assert.equal(s.phase, 'accept')
 })
 
-test('a tasks edit after make check-all (new ChangeRead with fewer done) does not crash and re-places the phase', () => {
-  const s = run(workflows(), read(change(tasks('x', ' '))), cmd('make check-all', 3), read(change(tasks('x', 'x')), 4))
+test('a tasks edit after the full-gates result (new ChangeRead with fewer done) does not crash and re-places the phase', () => {
+  const s = run(workflows(), read(change(tasks('x', ' '))), FULL(3), read(change(tasks('x', 'x')), 4))
   assert.equal(s.phase, 'accept')
 })
 
-const OPENSPEC: [string, boolean][] = [
-  ['openspec validate lean-delivery --strict', true], ['openspec validate x', true],
-  ['openspec validated', false], ['openspec  validate x', true], // the shell reads two spaces as one (DD-21)
-  ['openspec list', false], ['openspec archive x', false],
-  ['openspec validate-all', false], // lookalike like DL-9.2's `make validate-spine`; the openspec pattern has no (?![\w-])
-]
-for (const [command, ok] of OPENSPEC) {
-  test(`openspec gate: \`${command}\` -> ${ok ? 'ok' : 'none'}`, () => {
+// `openspec` is an inline check: the hook runs it live at the archive, so no typed command, lookalike or not, records it (D-3, DEC-7).
+const OPENSPEC = ['openspec validate lean-delivery --strict', 'openspec validate x', 'openspec validated', 'openspec  validate x',
+  'openspec list', 'openspec archive x', 'openspec validate-all']
+for (const command of OPENSPEC) {
+  test(`openspec gate: the typed \`${command}\` records nothing`, () => {
     const s = run(workflows(), read(change(tasks('x', 'x'))), skill('openspec-archive-change', 3), cmd(command, 4))
-    assert.equal(s.gates.openspec?.state ?? 'none', ok ? 'ok' : 'none')
+    assert.equal(s.gates.openspec?.state ?? 'none', 'none')
   })
 }
 
@@ -138,10 +138,12 @@ test('brownfield has no ready phase: the opening phase is apply', () => {
   assert.deepEqual(w.variants?.[0]?.phases, ['apply', 'accept', 'archive'])
 })
 
-test('brownfield: openspec-archive-change lands in archive and the openspec gate is kept', () => {
+test('brownfield: openspec-archive-change lands in archive and the openspec gate is kept, to be run live at the archive', () => {
   const s = run(workflows(), read(change(tasks('x', 'x'), { hasDesign: false })), skill('openspec-archive-change', 3), cmd('openspec validate x --strict', 4))
   assert.deepEqual(where(s), ['epic-delivery', 'brownfield', 'archive'])
-  assert.equal(s.gates.openspec?.state, 'ok')
+  const w = s.workflows.find(x => x.name === 'epic-delivery')!
+  assert.deepEqual(w.gates?.openspec, { kind: 'check', inline: true, run: 'openspec validate {change} --strict', guards: ['archive'] })
+  assert.ok(w.phases.find(p => p.id === 'archive')!.gates?.includes('openspec'))
 })
 
 test('PIN: an open change without tasks.md still activates epic-delivery in ready (activate.openChange); it never reaches apply', () => {
@@ -194,11 +196,15 @@ test('an override with an invalid full-gates regex is reported', () => {
   assert.equal(r.errors.length, 1)
 })
 
-test('skillery override: make check-all, the default target, no longer passes full-gates in the repo (the override wins)', () => {
+test('skillery override: full-gates runs `make validate`, not the default `make check-all`, and still passes by the runner result alone (the override wins)', () => {
   const r = resolveWorkflows(DEFAULTS, [src('docs/navigator/epic-delivery.workflow.json')])
-  const s = run(workflows(r), read(change(tasks('x', ' '))), cmd('make check-all', 5))
-  assert.equal(s.gates['full-gates']?.state ?? 'none', 'none')
-  assert.equal(run(workflows(r), read(change(tasks('x', ' '))), cmd('make validate', 5)).gates['full-gates']?.state, 'ok')
+  const gate = (rs: typeof r) => rs.workflows.find(w => w.name === 'epic-delivery')!.gates?.['full-gates'] as { kind: string; run: string; guards: string[] }
+  assert.deepEqual(gate(r), { kind: 'check', run: 'make validate', guards: ['ship', 'merge'] })
+  assert.equal(gate(defaults).run, 'make check-all')
+  for (const c of ['make check-all', 'make validate']) {
+    assert.equal(run(workflows(r), read(change(tasks('x', ' '))), cmd(c, 5)).gates['full-gates']?.state ?? 'none', 'none', c)
+  }
+  assert.equal(run(workflows(r), read(change(tasks('x', ' '))), FULL(5)).gates['full-gates']?.state, 'ok')
 })
 
 test('skillery override keeps phases, variants, reviews and roles of the default wholesale', () => {

@@ -4,7 +4,7 @@
 import { branchMerged, holds, holdsAny } from './change.ts'
 import { addWarnings, onEnter, onLeave } from './process-drift.ts'
 import type { Activate, NavState, Phase, Workflow } from './state.ts'
-import { bare, globRegex, matchesCommand, phasesOf } from './workflow.ts'
+import { bare, globMatches, matchesCommand, phasesOf } from './workflow.ts'
 
 /** The skill, agent or command a signal names, if any. */
 export type Trigger = { skill?: string; agent?: string; command?: string }
@@ -77,7 +77,7 @@ const noEnter = (p: Phase | undefined) => !!p && Object.keys(p.enter).length ===
  *  a consent gate; a written file that passes a file gate moves to the phase after the gate's.
  *  Only into a phase with no `enter`. Driven by the gate regexes, never by phase
  *  names (design §4.2). */
-export function advanceOn(w: Workflow, phases: Phase[], current: string, ev: Advance): string | null {
+export function advanceOn(w: Workflow, phases: Phase[], current: string, ev: Advance, change: string | null = null): string | null {
   const i = phases.findIndex(p => p.id === current)
   if (i < 0) return null
   for (let k = i; k < phases.length; k++) {
@@ -87,7 +87,7 @@ export function advanceOn(w: Workflow, phases: Phase[], current: string, ev: Adv
       const passed = (ev.command !== undefined && g &&
         ((g.kind === 'command' && matchesCommand(g.match, ev.command)) ||
          (g.kind === 'consent' && matchesCommand(g.before, ev.command)))) ||
-        (g !== undefined && g.kind === 'file' && ev.file !== undefined && globRegex(g.glob).test(ev.file)) ||
+        (g !== undefined && g.kind === 'file' && ev.file !== undefined && globMatches(g.glob, ev.file, change)) ||
         (g?.kind === 'check' && ev.gate === id)
       if (passed && noEnter(phases[k + 1])) return phases[k + 1]!.id
       if (ev.consent && g?.kind === 'consent' && k > i && noEnter(p)) return p!.id
@@ -105,7 +105,7 @@ export function navigate(s: NavState, at: number, t: Trigger | null = null, ev: 
   const phases = phasesOf(w, variant)
   const same = workflow === s.workflow && variant === s.variant
   const kept = same && phases.some(p => p.id === s.signalPhase) ? s.signalPhase : null
-  const advanced = ev && s.phase && same ? advanceOn(w, phases, s.phase, ev) : null
+  const advanced = ev && s.phase && same ? advanceOn(w, phases, s.phase, ev, s.change?.id ?? null) : null
   const signal = enteredBy(phases, t) ?? advanced ?? kept
   const phase = phaseFor(w, phases, signal, s.change, same ? s.phase : null, branchMerged(s))
   const next: NavState = { ...s, workflow, variant, signalPhase: signal, phase }

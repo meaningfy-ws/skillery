@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { holds } from './change.ts'
 import { EMPTY, reduce, revive, type Change, type NavState, type Signal } from './state.ts'
 import { resolveWorkflows, stageOf, workflowError } from './workflow.ts'
+import { gatePassed } from './workflow-gates.test-helpers.ts'
 
 const REPO = join(import.meta.dirname, '..', '..', '..')
 const file = (skill: string, name: string) => {
@@ -127,7 +128,7 @@ test('D-8 the first read of a session only sets lastChangeId', () => {
 })
 
 test('D-8 a repeated read of the new change does not reset a second time', () => {
-  const s = run(workflows, read(change(3, 5, { id: 'a' })), read(change(1, 5, { id: 'b' }), 3), cmd('make check-all', 4))
+  const s = run(workflows, read(change(3, 5, { id: 'a' })), read(change(1, 5, { id: 'b' }), 3), gatePassed('epic-delivery', 'full-gates', 4))
   assert.equal(s.gates['full-gates']?.state, 'ok')
   const again = reduce(s, read(change(1, 5, { id: 'b' }), 5))
   assert.equal(again.gates['full-gates']?.state, 'ok')
@@ -194,7 +195,7 @@ const touch = (path: string, at: number): Signal => ({ kind: 'FileTouched', id: 
 
 test('#207 following A, then none, then A again keeps A\'s passed gates and raises no gate warning', () => {
   const a = (over: Partial<Change> = {}) => change(5, 5, { id: 'a', ...over })
-  const before = run(workflows, read(a()), touch('openspec/changes/a/evidence/acceptance.md', 3), cmd('make check-all', 4))
+  const before = run(workflows, read(a()), touch('openspec/changes/a/evidence/acceptance.md', 3), gatePassed('epic-delivery', 'full-gates', 4))
   assert.deepEqual([before.gates['full-gates']?.state, before.gates['acceptance']?.state], ['ok', 'ok'])
   const away = reduce(before, read(null, 5))
   const back = reduce(away, read(a(), 6))
@@ -205,7 +206,7 @@ test('#207 following A, then none, then A again keeps A\'s passed gates and rais
 
 test('#207 the gates are kept per change: B does not inherit A\'s, and A gets its own back', () => {
   const a = change(5, 5, { id: 'a' })
-  const s = run(workflows, read(a), cmd('make check-all', 3), read(null, 4), read(change(1, 5, { id: 'b' }), 5))
+  const s = run(workflows, read(a), gatePassed('epic-delivery', 'full-gates', 3), read(null, 4), read(change(1, 5, { id: 'b' }), 5))
   assert.deepEqual(s.gates, {})
   assert.equal(reduce(s, read(a, 6)).gates['full-gates']?.state, 'ok')
 })

@@ -420,6 +420,13 @@ export function globRegex(glob: string): RegExp {
   return new RegExp(`^${re}$`)
 }
 
+/** Whether a written path satisfies a file gate's glob. `{change}` is the followed change's id, as in a check gate's `run`
+ *  (D-3): with no safe id it matches nothing. */
+export function globMatches(glob: string, path: string, change: string | null): boolean {
+  if (!glob.includes('{change}')) return globRegex(glob).test(path)
+  return change !== null && /^\w[\w.-]*$/.test(change) && globRegex(glob.replaceAll('{change}', change)).test(path)
+}
+
 function globError(glob: string): string | null {
   try {
     globRegex(glob)

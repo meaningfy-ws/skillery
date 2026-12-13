@@ -2,7 +2,7 @@
 // clears every warning key (DD-38).
 
 import type { GateState, NavState, Phase, Warning, Workflow } from './state.ts'
-import { bare, globRegex, matchesCommand } from './workflow.ts'
+import { bare, globMatches, matchesCommand } from './workflow.ts'
 
 const warning = (key: string, message: string, remedy: string | null, owner: string): Warning =>
   ({ key, message, remedy, owner })
@@ -145,11 +145,12 @@ export function gatesAfterCommand(gates: Gates, w: Workflow, command: string, ok
   return out
 }
 
-export function gatesAfterFile(gates: Gates, w: Workflow, path: string, at: number): Gates {
+/** `change` is the followed change's id: the `{change}` of a file gate's glob. */
+export function gatesAfterFile(gates: Gates, w: Workflow, path: string, at: number, change: string | null = null): Gates {
   const out = { ...gates }
   for (const [id, g] of Object.entries(w.gates ?? {})) {
     if ((g.kind === 'command' || g.kind === 'check') && out[id]?.state === 'ok') out[id] = { ...out[id]!, state: 'stale' }
-    if (g.kind === 'file' && globRegex(g.glob).test(path)) out[id] = { state: 'ok', at, detail: path }
+    if (g.kind === 'file' && globMatches(g.glob, path, change)) out[id] = { state: 'ok', at, detail: path }
   }
   return out
 }

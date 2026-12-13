@@ -26,21 +26,31 @@ const skill = (name: string, at: number): Signal => ({ kind: 'SkillLoaded', id: 
 
 test('skillery overrides resolve with no errors', () => assert.deepEqual(resolved.errors, []))
 
-const FULL: [string, string][] = [['make validate', 'ok'], ['make check-all', 'none'], ['make validate-spine', 'none'], ['make validate-x', 'none'],
-  ['make validate -n', 'none'], ['make validate --dry-run', 'none']]
-for (const [command, state] of FULL) {
-  test(`full-gates in skillery: \`${command}\` -> ${state}`, () => {
-    assert.equal(run(...base(change), cmd(command, 5)).gates['full-gates']?.state ?? 'none', state)
-  })
-}
+const gate = (name: string, id: string) => resolved.workflows.find(w => w.name === name)!.gates?.[id]
+const passed = (workflow: string, gate: string): Signal => ({ kind: 'GatePassed', id: id(), workflow, gate, key: 'K', at: 5 })
 
-const DOCS: [string, string][] = [['make validate', 'cold-read'], ['make build-docs', 'inventory'], ['make validate-spine', 'inventory'],
-  ['make validate --dry-run', 'inventory']]
-for (const [command, phase] of DOCS) {
-  test(`docs-gate in skillery: \`${command}\` -> ${phase}`, () => {
-    assert.equal(run(...base(null), skill('technical-writing', 3), cmd(command, 5)).phase, phase)
+// Both gates are check gates now: the override changes the `run`, and a typed command records nothing, lookalike or not (D-3, DEC-7).
+const TYPED = ['make validate', 'make check-all', 'make build-docs', 'make validate-spine', 'make validate-x', 'make validate -n', 'make validate --dry-run']
+
+test('full-gates in skillery: a check of `make validate` that guards the ship and the merge', () =>
+  assert.deepEqual(gate('epic-delivery', 'full-gates'), { kind: 'check', run: 'make validate', guards: ['ship', 'merge'] }))
+for (const command of TYPED) {
+  test(`full-gates in skillery: the typed \`${command}\` records nothing`, () => {
+    assert.equal(run(...base(change), cmd(command, 5)).gates['full-gates']?.state ?? 'none', 'none')
   })
 }
+test('full-gates in skillery: the runner result passes it', () =>
+  assert.equal(run(...base(change), passed('epic-delivery', 'full-gates')).gates['full-gates']?.state, 'ok'))
+
+test('docs-gate in skillery: a check of `make validate` that guards the ship', () =>
+  assert.deepEqual(gate('documentation', 'docs-gate'), { kind: 'check', run: 'make validate', guards: ['ship'] }))
+for (const command of TYPED) {
+  test(`docs-gate in skillery: the typed \`${command}\` leaves the phase at inventory`, () => {
+    assert.equal(run(...base(null), skill('technical-writing', 3), cmd(command, 5)).phase, 'inventory')
+  })
+}
+test('docs-gate in skillery: the runner result moves inventory to cold-read', () =>
+  assert.equal(run(...base(null), skill('technical-writing', 3), passed('documentation', 'docs-gate')).phase, 'cold-read'))
 
 const defaultWorkflows = resolveWorkflows(defaults, []).workflows
 const restated = (name: string, changed: string[]) => {
