@@ -1,0 +1,264 @@
+// The hook adapter (design D-1, D-2, D-5, D-6, DD-5, DD-11, DD-35): `hook.mjs` calls `main(input)` for every event and prints
+// what it returns. This file is the orchestration, event to steps to JSON; every file, git and process access is in
+// `hook-io.ts` and every decision in `lib/`. `PreToolUse` follows design.md "Algorithm / approach": store, state by replay
+// (cached), role rules, the guarded actions of the call with the facts each needs, then one `decideCall`.
+// An error escapes to the launcher, which fails closed on guarded actions only (D-7).
+
+import { join } from 'node:path'
+import { cacheOf, callOutcome, contextOutput, denyOutput, ghViewArgs, inlineReading, mainTranscript, parseActs, parseInput, parsePrView,
+  parseWarnedRecord, reusableCache, subagentsDir, appendWarned, type HookInput, type HookOutput, type WarnedRecord } from './lib/adapter.ts'
+import { ARCHIVE_DIR, acceptTarget, deviationsPath, parseDeviations } from './lib/deviations.ts'
+import { fillPlaceholders, readResult, resultPath, treeKey, type Reading } from './lib/gate-check.ts'
+import { askRoleRules, consentAction, decideCall, gatesGuarding, needs, orcaTail, recognise, ROLE_RULES, roleCall, type Action, type Call, type Facts,
+  type RepoFacts, type RoleRule, type TreeSpec } from './lib/guard.ts'
+import { modelAboveCaller, overspawnNow } from './lib/lean.ts'
+import { subagentLoads, type Loaded } from './lib/process-drift.ts'
+import { changeSignal, workflowsSignal } from './lib/repo-reads.ts'
+import { decideRoot, dirOf, rebranched } from './lib/root.ts'
+import { EMPTY, reduce, type NavState, type Root, type Signal } from './lib/state.ts'
+import { personText, isWarned, type Decision } from './lib/strict.ts'
+import { replay, type Carry } from './lib/transcript.ts'
+import { isStrict, safeChangeId } from './lib/workflow.ts'
+import { gh, gitIn, globHolds, nodeFs, readFrom, readInventory, readSubagentSkills, readText, readThresholds, remove, repoFacts, rootAt,
+  runInline, statFile, storeOf, writeAtomic } from './hook-io.ts'
+
+/** Seams for tests and for the stages that follow; production passes none. */
+export type Options = {
+  pluginRoot?: string
+  /** The role rules asked of every call (DD-11); `ROLE_RULES` is empty until `agent-runtime` writes them. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  roleRules?: readonly RoleRule<any>[]
+  env?: Readonly<Record<string, string | undefined>>
+  now?: () => number
+}
+type Ctx = { pluginRoot: string; rules: readonly RoleRule<unknown>[]; env: Readonly<Record<string, string | undefined>>; now: () => number }
+
+const NONE: HookOutput = {}
+const PLUGIN_ROOT = join(import.meta.dirname, '..', '..')
+
+export async function main(raw: object, opts: Options = {}): Promise<HookOutput> {
+  const input = parseInput(raw as Record<string, unknown>)
+  const event = (raw as Record<string, unknown>)['hook_event_name']
+  if ('error' in input) {
+    if (event === 'PreToolUse') throw new Error(input.error)
+    return NONE
+  }
+  const ctx: Ctx = { pluginRoot: opts.pluginRoot ?? PLUGIN_ROOT, rules: (opts.roleRules ?? ROLE_RULES) as readonly RoleRule<unknown>[], env: opts.env ?? process.env, now: opts.now ?? Date.now }
+  if (input.event === 'PreToolUse') return preToolUse(input, ctx)
+  if (input.event === 'PostToolUse' || input.event === 'PostToolUseFailure') return postToolUse(input, ctx)
+  return NONE // SessionStart, UserPromptSubmit, Stop and the rest arrive with tasks 3.3, 3.6, 3.7
+}
+
+// ---------------------------------------------------------------- the state of the session (D-2)
+
+type Session = { store: string; state: NavState; model: string; root: Root; mainPath: string }
+
+/** Store, main's transcript, cache, reads and replay: the state this call decides on. The cache is saved before any decision. */
+async function sessionOf(input: HookInput, ctx: Ctx, callId: string): Promise<Session | null> {
+  const cwd = input.cwd || process.cwd()
+  const here = await rootAt(cwd)
+  if (!here) return null // outside a repository nothing is active (D-2)
+  const store = storeOf(here.common)
+  if (!input.transcriptPath) throw new Error('the hook input has no transcript_path')
+  const mainPath = mainTranscript(input.transcriptPath, input.sessionId)
+  const file = await statFile(mainPath)
+  if (!file) throw new Error(`the transcript ${mainPath} is missing`)
+
+  const cachePath = join(store, 'sessions', `${input.sessionId}.json`)
+  const cached = await readText(cachePath)
+  let parsed: unknown = null
+  try { parsed = cached === null ? null : JSON.parse(cached) } catch { /* corrupt: a full replay */ }
+  const carry: Carry | null = reusableCache(parsed, file.inode, file.size)
+  const prior = carry?.state ?? EMPTY
+  const at = ctx.now()
+
+  const root = await followedRoot(prior.root, here, input)
+  const reads: Signal[] = []
+  if (!prior.root || prior.root.path !== root.path || prior.root.branch !== root.branch) reads.push({ kind: 'RootFollowed', id: `root:${callId}`, root })
+  const workflows = await workflowsSignal(nodeFs, { id: `workflows:${callId}`, root: root.path, pluginRoot: ctx.pluginRoot, at })
+  reads.push(workflows, { kind: 'ThresholdsRead', id: `thresholds:${callId}`, raw: await readThresholds(ctx.pluginRoot) })
+  const change = await changeSignal(nodeFs, { id: `change:${callId}`, root, lastChangeId: prior.lastChangeId,
+    workflows: workflows.kind === 'WorkflowsRead' ? workflows.workflows : [], at })
+  reads.push(change)
+  if (change.kind === 'ChangeRead' && change.change) {
+    const text = change.change.archived ? null : await readText(deviationsPath(root.path, change.change.id))
+    reads.push({ kind: 'AcceptedRead', id: `accepted:${callId}`, keys: text === null ? [] : [...parseDeviations(text)] })
+  }
+  const acts = parseActs((await readText(join(store, 'acts', `${input.sessionId}.jsonl`))) ?? '')
+
+  const bytes = await readFrom(mainPath, carry?.offset ?? 0)
+  const next = replay(carry, bytes, { reads, acts })
+  await writeAtomic(cachePath, JSON.stringify(cacheOf(file.inode, next))).catch(() => {}) // a speed-up only
+  return { store, state: next.state, model: next.model, root, mainPath }
+}
+
+/** The followed root: the one carried, else this folder's; a lead's edit in another tree of the repository moves it (D-2), and the
+ *  branch is the one now. A subagent's edit never moves it. */
+async function followedRoot(carried: Root | null, here: Root, input: HookInput): Promise<Root> {
+  let root = carried ?? here
+  const file = typeof input.toolInput['file_path'] === 'string' ? input.toolInput['file_path'] : typeof input.toolInput['notebook_path'] === 'string' ? input.toolInput['notebook_path'] : null
+  if (carried && file && !input.agentId && ['Edit', 'Write', 'NotebookEdit'].includes(input.tool)) {
+    const to = decideRoot(carried, await rootAt(dirOf(file)))
+    if (to) root = to
+  }
+  const branch = root.path === here.path ? here.branch : null
+  return rebranched(root, branch === 'HEAD' ? null : branch) ?? root
+}
+
+// ---------------------------------------------------------------- PreToolUse
+
+async function preToolUse(input: HookInput, ctx: Ctx): Promise<HookOutput> {
+  const callId = input.toolUseId ?? `${input.tool}:${ctx.now()}`
+  const session = await sessionOf(input, ctx, callId)
+  if (!session) return NONE
+  const { store } = session
+  const s = session.state
+  const call: Call = { tool: input.tool, input: input.toolInput }
+  const orca = !!ctx.env['ORCA_CHAT_SCRATCH_DIR']
+  // D-8 (task 3.4) decides here, before anything else, and D-9 (task 3.5) after the state is known. Neither is built yet.
+
+  // DD-11: the role rules run with or without an active workflow; loose turns a deny into a warn (closes F-3)
+  const role = askRoleRules(ctx.rules, roleCall(call, { agentId: input.agentId, agentType: input.agentType }), await readInventory(ctx.pluginRoot), isStrict(s))
+
+  const cwd = input.cwd || process.cwd()
+  const guarded = needs(call, cwd)
+  const actions: Action[] = []
+  let facts = new Map<Action, Facts>()
+  let evaluated = s
+  if (guarded.guarded) {
+    const repos = new Map(await Promise.all(guarded.folders.map(async (f): Promise<[string, RepoFacts | null]> => [f, await repoFacts(f)])))
+    const repoOf = (folder: string) => { if (!repos.has(folder)) throw new Error(`the folder ${folder} was not read`); return repos.get(folder)! }
+    actions.push(...recognise(call, cwd, repoOf))
+  }
+  if (input.tool === 'Bash') { const consent = consentAction(call); if (consent) actions.push(consent) }
+  if (actions.some(a => a.kind === 'spawn')) { // the call is not in the transcript yet (DD-2): count its ask for this decision only
+    evaluated = reduce(s, { kind: 'SpawnAsked', id: `ask:${callId}`, type: String(input.toolInput['subagent_type'] ?? ''),
+      description: String(input.toolInput['description'] ?? ''), ...(input.agentId ? { agentId: input.agentId } : {}) })
+  }
+  if (actions.length) facts = await gatherFacts(ctx, store, evaluated, session, actions, input)
+
+  const decision: Decision = actions.length ? decideCall(evaluated, actions, a => facts.get(a)!, { orca, slash: false }) : { allow: true }
+  return answer(input, ctx, session, decision, role.verdict === 'allow' ? null : role, callId, orca)
+}
+
+async function answer(input: HookInput, ctx: Ctx, session: Session, d: Decision, role: ReturnType<typeof askRoleRules> | null, callId: string, orca: boolean): Promise<HookOutput> {
+  const { store } = session
+  const denyRole = role?.verdict === 'deny'
+  if ('deny' in d || denyRole) {
+    const reasons = [...('deny' in d ? [d.deny] : []), ...(denyRole ? [role!.deny.join('\n') + (orca && !('deny' in d) ? orcaTail : '')] : [])]
+    const reason = reasons.join('\n')
+    const person = 'deny' in d && d.person ? d.person : denyRole ? personText([]) : ''
+    // the session's last denial, for `/navigator` to print its accept line where the person sees no systemMessage (DD-5; read by 3.9)
+    await writeAtomic(join(store, 'denials', `${input.sessionId}.json`), JSON.stringify({ at: ctx.now(), toolUseId: input.toolUseId, tool: input.tool,
+      ...(input.agentId ? { agentId: input.agentId } : {}), reason, person })).catch(() => {})
+    return denyOutput(reason, person)
+  }
+  const notes: string[] = role && role.verdict !== 'allow' ? [role.warn.join('\n')] : []
+  if (isWarned(d)) {
+    // DD-35: the call runs; its keys are written only if it ran and did not fail, so PostToolUse does it
+    const target = acceptTarget(session.state)
+    const record: WarnedRecord = { keys: d.keys, warn: d.warn, path: target.kind === 'file' ? target.path : null,
+      refusal: target.kind === 'archived' ? target.refusal : target.kind === 'session' ? 'no change is followed, so there is no deviations.md' : null }
+    if (input.toolUseId) await writeAtomic(join(store, 'warned', `${input.toolUseId}.json`), JSON.stringify(record))
+    else notes.push(`${d.warn}\nNot recorded: the call has no id to keep the warning under.`)
+  }
+  return notes.length ? contextOutput('PreToolUse', notes.join('\n')) : NONE
+}
+
+// ---------------------------------------------------------------- the facts of each action (D-3, D-5, DD-15)
+
+async function gatherFacts(ctx: Ctx, store: string, s: NavState, session: Session, actions: Action[], input: HookInput): Promise<Map<Action, Facts>> {
+  const out = new Map<Action, Facts>()
+  const base = (): Facts => ({ tree: { why: 'no tree was read for it' }, gates: {}, files: {}, subagentSkills: [], pluginRoot: ctx.pluginRoot })
+  let loaded: Promise<Loaded[]> | null = null
+  const subagentLoaded = () => (loaded ??= readSubagentSkills(subagentsDir(session.mainPath)).then(f => [...subagentLoads(s), ...f]))
+  await Promise.all(actions.map(async action => {
+    const f = base()
+    out.set(action, f)
+    if (action.kind === 'spawn') {
+      f.spawn = { overspawn: overspawnNow(s), above: modelAboveCaller(s, action.model, session.model || input.model || '') }
+    } else if (action.kind === 'commit') {
+      f.subagentSkills = await subagentLoaded()
+    } else if (action.kind !== 'consent') {
+      const { tree, pr } = await treeOf(action.tree)
+      f.tree = tree
+      const key = 'key' in tree ? tree.key : null
+      const change = safeChangeId(s)
+      const repoRoot = (await repoFacts(action.folder))?.root ?? session.root.path
+      const common = (await repoFacts(action.folder))?.common
+      const results = common ? storeOf(common) : store
+      await Promise.all(gatesGuarding(s, action.kind as 'ship' | 'merge' | 'publish' | 'archive').map(async ({ id, gate, w }) => {
+        if (gate.kind === 'file') {
+          const glob = fillPlaceholders(gate.glob, { change })
+          f.files[id] = 'text' in glob ? await globHolds(repoRoot, glob.text) : false
+        } else if (gate.inline) {
+          if (!key) return // no tree, no judgement: the denial says why
+          const run = fillPlaceholders(gate.run, { change, pr: action.pr ?? pr })
+          f.gates[id] = 'text' in run ? inlineReading(await runInline(repoRoot, run.text)) : { state: 'open', detail: run.reason }
+        } else if (key) {
+          const path = resultPath(results, w.name, id, key)
+          f.gates[id] = readResult(path ? await readText(path) : null, key, gate.run)
+        }
+      }))
+    }
+  }))
+  return out
+}
+
+type Tree = Facts['tree']
+const FETCH = 'run `git fetch`'
+
+/** The key of the tree an action acts on, or why there is none (D-3, T-1); the pull request's number comes along. */
+async function treeOf(spec: TreeSpec): Promise<{ tree: Tree; pr: number | null }> {
+  if (spec.kind === 'none') return { tree: { why: 'the action has no tree' }, pr: null }
+  if (spec.kind === 'unknown') return { tree: { why: spec.why }, pr: null }
+  const git = gitIn(spec.folder)
+  if (spec.kind === 'ref') {
+    for (const ref of spec.refs) {
+      try { return { tree: { key: await treeKey(git, { commit: ref }) }, pr: null } } catch { /* the next candidate */ }
+    }
+    return { tree: { why: `${spec.refs[0] ?? 'the ref'} is not in this repository; ${FETCH}` }, pr: null }
+  }
+  const args = ghViewArgs(spec.pr, spec.branch)
+  if (!args) return { tree: { why: 'the pull request is named like an option' }, pr: null }
+  const viewed = await gh(spec.folder, args)
+  if (!viewed.ok) return { tree: { why: `gh could not read the pull request (${viewed.why})` }, pr: spec.pr }
+  const head = parsePrView(viewed.out)
+  if (!head) return { tree: { why: 'gh gave no head commit for the pull request' }, pr: spec.pr }
+  const pr = spec.pr ?? head.number
+  try { return { tree: { key: await treeKey(git, { commit: head.oid }) }, pr } } catch {
+    return { tree: { why: `the head commit ${head.oid.slice(0, 12)} of the pull request is not in this repository; ${FETCH}` }, pr }
+  }
+}
+
+// ---------------------------------------------------------------- PostToolUse
+
+/** DD-35: the warning of a call that was allowed with one is recorded now, if the call ran and did not fail, and shown to the model
+ *  and the person. A key that could not be written says so. */
+async function postToolUse(input: HookInput, ctx: Ctx): Promise<HookOutput> {
+  if (!input.toolUseId) return NONE
+  const here = await rootAt(input.cwd || process.cwd())
+  if (!here) return NONE
+  const path = join(storeOf(here.common), 'warned', `${input.toolUseId}.json`)
+  const text = await readText(path)
+  if (text === null) return NONE // the progress report of D-12 (task 3.8) comes here
+  await remove(path)
+  const record = parseWarnedRecord(text)
+  if (!record) return NONE
+  const outcome = callOutcome(input.event, input.response)
+  if (outcome === 'failed') return NONE // an errored call records no deviation (nit 1 of the #474 review)
+  let missed = outcome === 'background' ? 'the command runs in the background and may still fail' : record.refusal
+  if (!missed && record.path) {
+    try {
+      const old = await readText(record.path)
+      const date = new Date(ctx.now()).toISOString().slice(0, 10)
+      const next = appendWarned(old, record.keys, date)
+      if (next !== null) await writeAtomic(record.path, next)
+    } catch (e) {
+      missed = (e as Error).message
+    }
+  }
+  return contextOutput('PostToolUse', missed ? `${record.warn}\nNot recorded: ${missed}. Record it by hand in deviations.md.` : record.warn)
+}
+
+export { ARCHIVE_DIR }

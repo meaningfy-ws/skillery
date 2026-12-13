@@ -4,30 +4,19 @@
 
 import { execFile, spawn } from 'node:child_process'
 import { constants } from 'node:os'
-import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { cleanGitEnv, fillPlaceholders, findCheck, makeRecord, outcomeOf, parseGateArg, resultPath, treeKey } from './lib/gate-check.ts'
+import { nodeFs } from './hook-io.ts'
+import { defaultSources, workflowSources } from './lib/repo-reads.ts'
 import { resolveWorkflows } from './lib/workflow.ts'
 
 const exec = promisify(execFile)
 const say = message => process.stderr.write(`gate: ${message}\n`)
 const stop = (code, message) => { say(message); process.exit(code) }
 const git = (args, env) => exec('git', args, { env: { ...cleanGitEnv(process.env), ...env }, maxBuffer: 1 << 26 }).then(r => r.stdout)
-
-const sources = async dir => {
-  const names = (await readdir(dir).catch(() => [])).filter(n => n.endsWith('.workflow.json')).sort()
-  return Promise.all(names.map(async n => ({ path: join(dir, n), text: await readFile(join(dir, n), 'utf8') })))
-}
-
-/** Defaults: `<plugin root>/data/workflows` when installed, else the host skills' assets in this source repository. */
-async function defaults(pluginRoot) {
-  const installed = await sources(join(pluginRoot, 'data', 'workflows'))
-  if (installed.length) return installed
-  const skills = await readdir(join(pluginRoot, 'skills')).catch(() => [])
-  return (await Promise.all(skills.sort().map(s => sources(join(pluginRoot, 'skills', s, 'assets', 'workflows'))))).flat()
-}
 
 const arg = parseGateArg(process.argv.slice(2))
 if ('reason' in arg) stop(2, `${arg.reason}; usage: gate.mjs <workflow>/<gate>`)
@@ -39,8 +28,8 @@ const common = (await git(['rev-parse', '--path-format=absolute', '--git-common-
 const store = join(common, 'meaningfy-navigator')
 
 const pluginRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const repoFiles = (await sources(join(top, 'docs', 'navigator'))).map(f => ({ ...f, path: relative(top, f.path) }))
-const resolved = resolveWorkflows(await defaults(pluginRoot), repoFiles)
+const repoFiles = (await workflowSources(nodeFs, join(top, 'docs', 'navigator'))).map(f => ({ ...f, path: relative(top, f.path) }))
+const resolved = resolveWorkflows(await defaultSources(nodeFs, pluginRoot), repoFiles)
 for (const e of resolved.errors) say(`note: ${e}`)
 
 const found = findCheck(resolved.workflows, workflow, gate)

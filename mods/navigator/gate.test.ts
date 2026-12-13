@@ -221,6 +221,7 @@ test('error matrix: a malformed repository file is reported and the default is u
   const plugin = await scratch()
   await mkdir(join(plugin, 'mods', 'navigator'), { recursive: true })
   await cp(GATE, join(plugin, 'mods', 'navigator', 'gate.mjs'))
+  await cp(join(import.meta.dirname, 'hook-io.ts'), join(plugin, 'mods', 'navigator', 'hook-io.ts')) // the runner reads files through it
   await cp(join(import.meta.dirname, 'lib'), join(plugin, 'mods', 'navigator', 'lib'), { recursive: true,
     filter: src => !src.endsWith('.test.ts') && !src.includes('fixtures') })
   await mkdir(join(plugin, 'data', 'workflows'), { recursive: true })

@@ -4,18 +4,17 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
 
 import { commandFor, validatePlan } from './lib/actions.ts'
-import { appetitesOf, archivedFolders, readChange, type ChangeFiles } from './lib/change.ts'
-import { ARCHIVE_DIR, acceptTarget, appendDeviation, archiveCheck, archivedRefusal, parseDeviations } from './lib/deviations.ts'
+import { acceptTarget, appendDeviation, archiveCheck, archivedRefusal, parseDeviations } from './lib/deviations.ts'
 import { contextTokens } from './lib/hygiene.ts'
 import { PR_TIMEOUT_MS, prSignal, prViewArgs, shouldAskGh, type PrOutcome } from './lib/pr.ts'
 import { parseDiffAdded, parseStatus, planDrift } from './lib/plan-drift.ts'
-import { planHash } from './lib/plan-hash.ts'
+import { changeSignal, workflowsSignal, type FsPort } from './lib/repo-reads.ts'
 import { decideFallback, decideRoot, dirOf, editRoot, needsRoot, parseRevParse, rebranched, relativeTo, startRoot,
   type Tree } from './lib/root.ts'
 import { EMPTY, reduce, revive, type BandDisplay, type NavState, type Root, type Settings, type Signal } from './lib/state.ts'
 import { warnedKey, type DenyOpts, type Warned } from './lib/strict.ts'
 import { lineText } from './lib/view.ts'
-import { isPrMerge, resolveWorkflows, type Source } from './lib/workflow.ts'
+import { isPrMerge } from './lib/workflow.ts'
 
 export const nav = atom({ plugin: 'meaningfy-navigator', key: 'state' } as const, EMPTY)
 export const SESSION_MOVES = ['clear', 'resume', 'branch']
@@ -157,53 +156,17 @@ export async function touchedPath($: EngineInterface, file: string, agentId: str
   return relativeTo(editRoot(await state($), agentId), file)
 }
 
-export async function workflowFiles($: EngineInterface, dir: string): Promise<Source[]> {
-  if (!(await $.fs.exists(dir))) return []
-  const names = (await $.fs.list(dir)).map(f => f.name).filter(n => n.endsWith('.workflow.json')).sort()
-  return Promise.all(names.map(async n => ({ path: `${dir}/${n}`, text: await $.fs.read(`${dir}/${n}`) })))
-}
+// The file reads are written once, in lib/repo-reads.ts, over this port (DD-30 F-6).
+const port = ($: EngineInterface): FsPort => $.fs
 
 // Defaults ship in the bundle's data/ (from the host skills); a repo's own files override (design §4.3).
 export async function readWorkflowsSignal($: EngineInterface, id: string): Promise<Signal> {
-  const root = (await state($)).root?.path
-  const repo = root ? (await workflowFiles($, `${root}/docs/navigator`)).map(f => ({ ...f, path: relativeTo(root, f.path) })) : []
-  const r = resolveWorkflows(await workflowFiles($, `${$.plugin.root}/data/workflows`), repo)
-  return { kind: 'WorkflowsRead', id, ...r, at: await $.clock.now() }
-}
-
-/** One change folder (`proposal.md` required) as the files readChange takes; its `id` is the folder name. */
-async function changeFolder($: EngineInterface, dir: string, name: string): Promise<ChangeFiles | null> {
-  const files = await $.fs.list(`${dir}/${name}`)
-  const has = (n: string) => files.find(f => f.name === n)
-  if (!has('proposal.md')) return null
-  return {
-    id: name,
-    proposal: await $.fs.read(`${dir}/${name}/proposal.md`),
-    tasks: has('tasks.md') ? await $.fs.read(`${dir}/${name}/tasks.md`) : null,
-    design: !!has('design.md'),
-    // Ticking a box is not a PLAN change: only design.md stales a skill gate (DD-38, D-15).
-    planHash: planHash(has('design.md') ? await $.fs.read(`${dir}/${name}/design.md`) : null),
-    designMtime: has('design.md')?.mtimeMs ?? 0, // the hash says whether it changed, the mtime when (D-29)
-  }
-}
-
-async function changeFolders($: EngineInterface, dir: string, keep: (names: string[]) => string[]): Promise<ChangeFiles[]> {
-  if (!(await $.fs.exists(dir))) return []
-  const names = keep((await $.fs.list(dir)).filter(d => d.kind === 'dir').map(d => d.name))
-  return (await Promise.all(names.map(n => changeFolder($, dir, n)))).filter((c): c is ChangeFiles => c !== null)
+  return workflowsSignal(port($), { id, root: (await state($)).root?.path ?? null, pluginRoot: $.plugin.root, at: await $.clock.now() })
 }
 
 export async function readChangeSignal($: EngineInterface, id: string): Promise<Signal> {
   const s = await state($)
-  const at = await $.clock.now()
-  // Outside a repository there is no change to read (error matrix).
-  if (!s.root) return { kind: 'ChangeRead', id, change: null, openChanges: 0, at }
-  const dir = `${s.root.path}/openspec/changes`
-  const open = await changeFolders($, dir, ns => ns.filter(n => n !== ARCHIVE_DIR))
-  const archived = await changeFolders($, `${dir}/${ARCHIVE_DIR}`, ns => archivedFolders(ns, s.lastChangeId))
-  // The epic-delivery workflow names the appetites (design §6.1); the mod holds no list.
-  const appetites = appetitesOf(s.workflows.find(w => w.activate.openChange) ?? null)
-  return { kind: 'ChangeRead', id, ...readChange(open, archived, s.lastChangeId, s.root.branch, appetites), at }
+  return changeSignal(port($), { id, root: s.root, lastChangeId: s.lastChangeId, workflows: s.workflows, at: await $.clock.now() })
 }
 
 export async function state($: EngineInterface): Promise<NavState> {

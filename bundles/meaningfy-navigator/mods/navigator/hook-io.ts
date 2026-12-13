@@ -1,0 +1,166 @@
+// The hook adapter's I/O (design D-1, D-2, D-3, DD-15): files, git and processes. No decision is made here: `hook.ts`
+// asks, `lib/` decides. Only `hook.ts` (and the runner, for the file port) imports this file (R-0019).
+
+import { execFile } from 'node:child_process'
+import { mkdir, open, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { promisify } from 'node:util'
+import { globBase, INLINE_LIMIT_MS } from './lib/adapter.ts'
+import { cleanGitEnv, type Git } from './lib/gate-check.ts'
+import type { RepoFacts } from './lib/guard.ts'
+import { slugOf } from './lib/guard.ts'
+import type { FsPort } from './lib/repo-reads.ts'
+import { parseRevParse } from './lib/root.ts'
+import type { Root } from './lib/state.ts'
+import { subagentSkills } from './lib/transcript.ts'
+import { globRegex } from './lib/workflow.ts'
+
+const exec = promisify(execFile)
+const GIT_MS = 4000
+const GH_MS = 8000
+
+/** node's file system as the port the shared reads take (DD-30 F-6). */
+export const nodeFs: FsPort = {
+  exists: p => stat(p).then(() => true, () => false),
+  list: async dir => Promise.all((await readdir(dir)).map(async name => {
+    const s = await stat(join(dir, name)).catch(() => null)
+    return { name, kind: s?.isDirectory() ? 'dir' : s?.isFile() ? 'file' : 'other', mtimeMs: s?.mtimeMs ?? 0 }
+  })),
+  read: p => readFile(p, 'utf8'),
+}
+
+// ---------------------------------------------------------------- git and gh
+
+/** A git function bound to a folder, for `treeKey` and the guard: the hook's own repository variables are dropped. */
+export const gitIn = (cwd: string): Git => (args, env) =>
+  exec('git', args, { cwd, env: { ...cleanGitEnv(process.env), ...env }, timeout: GIT_MS, maxBuffer: 1 << 26 }).then(r => r.stdout)
+
+/** Standard output of a git call, or null when it fails. */
+export const gitOut = (cwd: string, args: string[]) => gitIn(cwd)(args).then(s => s.trim(), () => null)
+
+/** The working tree `dir` belongs to, with its branch now; null outside a repository. */
+export async function rootAt(dir: string): Promise<Root | null> {
+  const out = await gitOut(dir, ['rev-parse', '--show-toplevel', '--git-common-dir', '--abbrev-ref', 'HEAD'])
+  return out === null ? null : parseRevParse(out, dir)
+}
+
+/** What the guard reads of a folder (D-5); null when it is no repository. A fact that cannot be read is null, never a guess. */
+export async function repoFacts(folder: string): Promise<RepoFacts | null> {
+  const root = await rootAt(folder)
+  if (!root) return null
+  const [upstream, head, url] = await Promise.all([
+    gitOut(folder, ['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}']),
+    gitOut(folder, ['symbolic-ref', '--short', 'refs/remotes/origin/HEAD']),
+    gitOut(folder, ['remote', 'get-url', 'origin']),
+  ])
+  return { root: root.path, common: root.common, branch: root.branch === 'HEAD' ? null : root.branch, upstream: upstream || null,
+    defaultBranch: head ? head.replace(/^origin\//, '') : null, defaultRef: head || null, remote: url ? slugOf(url) : null }
+}
+
+/** `gh` in a folder: its output, or why it failed. */
+export async function gh(cwd: string, args: string[]): Promise<{ ok: true; out: string } | { ok: false; why: string }> {
+  try {
+    return { ok: true, out: (await exec('gh', args, { cwd, env: cleanGitEnv(process.env), timeout: GH_MS, maxBuffer: 1 << 24 })).stdout }
+  } catch (e) {
+    const err = e as { stderr?: string; message?: string }
+    return { ok: false, why: (err.stderr || err.message || 'gh failed').trim().slice(0, 200) }
+  }
+}
+
+/** An inline check gate, run live (D-3): `sh -c` in the repository, killed after the limit; never from the cache. */
+export function runInline(cwd: string, run: string): Promise<{ code: number | null; output: string; timedOut: boolean }> {
+  return new Promise(resolve => {
+    execFile('sh', ['-c', run], { cwd, env: cleanGitEnv(process.env), timeout: INLINE_LIMIT_MS, killSignal: 'SIGKILL', maxBuffer: 1 << 20 }, (error, stdout, stderr) => {
+      const e = error as (NodeJS.ErrnoException & { killed?: boolean; code?: number | string }) | null
+      const timedOut = !!e?.killed
+      resolve({ code: e === null ? 0 : typeof e.code === 'number' ? e.code : null, output: `${stdout}${stderr}`, timedOut })
+    })
+  })
+}
+
+// ---------------------------------------------------------------- the store (D-2)
+
+export const storeOf = (common: string) => join(common, 'meaningfy-navigator')
+
+/** The file as text, or null when it is not there or cannot be read. */
+export const readText = (path: string) => readFile(path, 'utf8').then(t => t, () => null)
+
+/** Written by rename, so a reader never sees half of it. */
+export async function writeAtomic(path: string, text: string): Promise<void> {
+  await mkdir(dirname(path), { recursive: true })
+  const temp = `${path}.${process.pid}.${Date.now()}.tmp`
+  try {
+    await writeFile(temp, text)
+    await rename(temp, path)
+  } catch (e) {
+    await rm(temp, { force: true }).catch(() => {})
+    throw e
+  }
+}
+
+export const remove = (path: string) => rm(path, { force: true }).catch(() => {})
+
+// ---------------------------------------------------------------- the transcript (D-2)
+
+/** The file's identity and size, or null when it is not there. */
+export const statFile = (path: string) => stat(path).then(s => ({ inode: s.ino, size: s.size }), () => null)
+
+/** The bytes of `path` from `offset` to the end. */
+export async function readFrom(path: string, offset: number): Promise<Uint8Array> {
+  const handle = await open(path, 'r')
+  try {
+    const size = (await handle.stat()).size
+    const buf = Buffer.alloc(Math.max(0, size - offset))
+    let got = 0
+    while (got < buf.length) {
+      const { bytesRead } = await handle.read(buf, got, buf.length - got, offset + got)
+      if (bytesRead === 0) break
+      got += bytesRead
+    }
+    return buf.subarray(0, got)
+  } finally {
+    await handle.close()
+  }
+}
+
+/** What the session's subagents loaded: the `Skill` uses of `<session>/subagents/*.jsonl` (T-3). */
+export async function readSubagentSkills(dir: string): Promise<{ name: string; at: number }[]> {
+  const names = (await readdir(dir).catch(() => [])).filter(n => n.endsWith('.jsonl'))
+  return (await Promise.all(names.map(async n => subagentSkills(await readFile(join(dir, n)).catch(() => new Uint8Array()))))).flat()
+}
+
+// ---------------------------------------------------------------- the repository (D-3, D-5)
+
+/** The guardrails thresholds, unparsed: installed in `data/`, else in the host skill of this source repository. */
+export async function readThresholds(pluginRoot: string): Promise<unknown> {
+  for (const p of [`${pluginRoot}/data/session-thresholds.json`, `${pluginRoot}/skills/guardrails/assets/session-thresholds.json`]) {
+    const text = await readText(p)
+    if (text !== null) { try { return JSON.parse(text) } catch { return null } }
+  }
+  return null
+}
+
+/** The role inventory (DD-11) from the plugin root when it is there, else empty. */
+export async function readInventory(pluginRoot: string): Promise<unknown> {
+  const text = await readText(`${pluginRoot}/skills/guardrails/assets/role-inventory.json`)
+  try { return text === null ? {} : JSON.parse(text) } catch { return {} }
+}
+
+/** Whether a non-empty file matches `glob` under `root` (a guarding `file` gate, D-5). Bounded: 5,000 entries. */
+export async function globHolds(root: string, glob: string): Promise<boolean> {
+  const nonEmpty = (p: string) => stat(p).then(s => s.isFile() && s.size > 0, () => false)
+  const base = globBase(glob)
+  if (base === glob) return nonEmpty(join(root, glob))
+  const re = globRegex(glob)
+  let budget = 5000
+  const walk = async (rel: string): Promise<boolean> => {
+    for (const e of await readdir(join(root, rel), { withFileTypes: true }).catch(() => [])) {
+      if (--budget < 0) return false
+      const p = rel ? `${rel}/${e.name}` : e.name
+      if (e.isDirectory()) { if (e.name !== '.git' && e.name !== 'node_modules' && await walk(p)) return true }
+      else if (re.test(p) && await nonEmpty(join(root, p))) return true
+    }
+    return false
+  }
+  return walk(base)
+}

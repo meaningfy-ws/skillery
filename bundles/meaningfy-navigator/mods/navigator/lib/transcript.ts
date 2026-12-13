@@ -34,6 +34,8 @@ export type Carry = {
   reads: Signal[]
   /** A `<command-name>` entry waiting for the entry that shows it was a skill. */
   command: { uuid: string; name: string; at: number } | null
+  /** The last assistant entry's `message.model`: the caller's model for a spawn that is not in the transcript yet (T-3). */
+  model: string
 }
 
 export type Input = {
@@ -120,6 +122,7 @@ export function replay(carry: Carry | null, bytes: Uint8Array, input: Input): Ca
   let applied = carry?.acts ?? 0
   let usage = carry?.usage ?? null
   let command = carry?.command ?? null
+  let model = carry?.model ?? ''
   let held = [...(carry?.reads ?? [])]
   const queue = input.acts.slice(applied)
   const settings = input.settings ?? { band: EMPTY.display.band, statusLine: EMPTY.display.line }
@@ -191,6 +194,8 @@ export function replay(carry: Carry | null, bytes: Uint8Array, input: Input): Ca
           model: str(tur?.['resolvedModel']) ?? call.spawn.asked ?? '', description: call.spawn.description, at,
           parentModel: call.spawn.parentModel, ...(call.spawn.asked ? { asked: call.spawn.asked } : {}) })
       }
+      // a spawn that failed or was refused never ran: its slot goes back, so the corrected retry is no over-spawn (DD-32)
+      if (!agentId && failed) send({ kind: 'SpawnRefused', id: `${id}:SpawnRefused`, type: call.spawn.type, description: call.spawn.description })
       send({ kind: 'SpawnResolved', id: `${id}:SpawnResolved`, toolUseId: call.toolUseId, agentId: agentId ?? null })
       // a background agent's result comes at once: its end is not this result (spikes, 1.2)
       if (agentId && tur?.['status'] === 'completed') {
@@ -217,6 +222,7 @@ export function replay(carry: Carry | null, bytes: Uint8Array, input: Input): Ca
       command = null
       const message = isRec(e['message']) ? e['message'] : {}
       usage = usageOf(message['usage']) ?? usage
+      model = str(message['model']) ?? model
       blocks.forEach((b, i) => {
         if (!isRec(b)) return
         const text = str(b['text'])
@@ -248,5 +254,5 @@ export function replay(carry: Carry | null, bytes: Uint8Array, input: Input): Ca
   const { records, end } = linesOf(bytes)
   for (const e of records) if (isRec(e)) entry(e)
   if (started()) actsUntil(Infinity) // an act newer than every entry read
-  return { offset: (carry?.offset ?? 0) + end, state, open, acts: applied, usage, reads: held, command }
+  return { offset: (carry?.offset ?? 0) + end, state, open, acts: applied, usage, reads: held, command, model }
 }

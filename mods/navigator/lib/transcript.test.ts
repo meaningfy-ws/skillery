@@ -356,6 +356,22 @@ test('Spawn*: an Agent use asks and is pending; its result spawns, resolves and 
   bad.result(2, 'sp', { error: true, content: 'refused' })
   const f = go(bad).state
   assert.deepEqual([f.pendingSpawns, f.subagents], [[], []])
+  assert.equal(f.turnRoles.length, 0, 'a refused or failed spawn gives its slot back, so the corrected retry is no over-spawn (DD-32)')
+})
+
+test('the carry holds the caller\'s model: the last assistant entry\'s message.model, kept across parts (T-3, task 3.2)', () => {
+  const t = transcript()
+  t.prompt(0, 'go')
+  assert.equal(go(t).model, '')
+  t.assistant(1, [{ type: 'text', text: 'a' }], 'claude-opus-5')
+  const a = go(t)
+  assert.equal(a.model, 'claude-opus-5')
+  const more = transcript()
+  more.prompt(2, 'again')
+  assert.equal(replay(a, more.bytes(), { reads: [], acts: [] }).model, 'claude-opus-5', 'a part with no assistant entry keeps it')
+  const b = transcript()
+  b.assistant(3, [{ type: 'text', text: 'b' }], 'claude-sonnet-5')
+  assert.equal(replay(a, b.bytes(), { reads: [], acts: [] }).model, 'claude-sonnet-5')
 })
 
 test('Compacted: the compact boundary entry, with its trigger', () => {
