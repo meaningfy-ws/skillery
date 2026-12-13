@@ -43,8 +43,8 @@ review set of each appetite is in
      a security boundary, and records it with the tester line (`riskiest: T-n, <why>`). The tester
      runs right after that task's commit (step 2).
    - A stage risk not in the PLAN's `RISK-` rows is recorded as a `D-n`.
-   - Scenarios: signed off once per EPIC at the PLAN gate *(provisional)*, per `bdd-gherkin`. A
-     scenario changed since is re-signed alone. Nothing is built on an unsigned scenario.
+   - Scenarios: the developer is not asked to sign them off (R-0033); the traceability check and
+     the acceptance demo see a scenario changed in building.
 2. **Build.**
    - Builders and reviewers run no GitNexus tool; the brief carries the pasted impact lines.
      Before the stage commit the lead runs the index, `detect_changes` and `impact` once. More runs
@@ -195,7 +195,7 @@ review set of each appetite is in
    does not wait for it, and starts the next stage's Prepare in the same session (`SKILL.md`,
    *Sessions*). After the last build stage, accept, docs and archive follow in the same session.
 
-A LARGE EPIC with screens, three stages, runs this way: all scenarios signed off at the gate; per
+A LARGE EPIC with screens, three stages, runs this way: the scenarios are set at the gate; per
 stage, builder tasks, full gates, the PR, then the appetite's review set (a small stage none, the
 last stage the epic-end set, a recorded risk the deep review), the UX lens and the tester on its
 condition in parallel, the one fix pass, full gates, the checker, the note, the merge, an
@@ -236,7 +236,6 @@ a row.
 | Check | Moment | Owner | Re-run only when |
 |---|---|---|---|
 | Clarity gate (at most 2 runs, any appetite) | In shaping, before the epic session | Planner; the developer decides gaps | — |
-| Scenario sign-off | At the PLAN gate; a changed scenario alone | Developer | The scenario changed |
 | Impact (GitNexus, lead only) | Two points: index and `impact` per task at stage start (≤ 10 lines per brief); index, `detect_changes` and `impact` once before the stage commit | Lead | A task's scope moves |
 | Narrow checks (the edited test file, lint) | While a task is in progress | Builder | Each edit |
 | Task gate | Once per task, before the report; builders in parallel in one worktree run its non-test part only | Builder | T1, T2 (lead), tests only when the outcome is in doubt |

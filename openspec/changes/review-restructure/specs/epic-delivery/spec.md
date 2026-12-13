@@ -303,3 +303,20 @@ result: stage=<s> role=late source=<checker|tester|ci|after-merge> lens=<correct
 #### Scenario: A report with no result line
 - **WHEN** a worker's report ends without the line
 - **THEN** the lead returns it as incomplete and re-runs no gate
+
+### Requirement: People validate once per EPIC
+The developer's test-scenario interview while planning, the traceability check and the acceptance
+demo validate the scenarios; the developer SHALL NOT be asked to sign them off. The acceptance demo SHALL be offered once per
+EPIC that delivers or changes a use case, after its last build stage and before the docs stage and
+the archive. Below LARGE the developer MAY skip it, and the skip (who, why, date) SHALL be recorded in `evidence/acceptance.md`; at LARGE,
+VERY LARGE and HUGE it SHALL run. Agents SHALL NOT mark a validation step as done on the
+developer's behalf. The demo is provisional until its first run is recorded; the validation review
+stays provisional until an iteration ends (lean-delivery DEC-8; review-restructure DD-5).
+
+#### Scenario: Acceptance after the last stage
+- **WHEN** the last build stage of a LARGE EPIC that delivers a use case is merged
+- **THEN** the lead demonstrates it against the success measure and records the developer's verdict in `evidence/acceptance.md` before the docs stage and the archive
+
+#### Scenario: A SMALL EPIC's demo is skipped
+- **WHEN** the developer skips the demo of a SMALL EPIC that changed a use case
+- **THEN** `evidence/acceptance.md` records who skipped it, why and when, and the lead archives

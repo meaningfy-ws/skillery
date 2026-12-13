@@ -27,7 +27,7 @@ A SMALL EPIC, "add a trigger probe and sharpen one rule", gated and ready.
    `mark: change=add-probe phase=deliver stage=1`, in the reply, never in a file; it repeats the
    line in the last message of each turn that briefs a builder. No library change is pending.
    `AGENTS.md` and the rules name no merge policy, so the PR body says `merge-on: ci; ci-lanes:
-   partial`. The sharpened rule changes a use case but adds no scenario: nothing to sign off.
+   partial`. The sharpened rule changes a use case but adds no scenario: nothing for the checker to trace.
 2. **Build.** Three tasks. At stage start the lead runs impact per task; then per task it briefs one
    builder, reads the diff and the report (the *implementing* fields of `guardrails`) and commits.
    All three reports agree with their diffs, so the lead re-runs nothing.
@@ -84,7 +84,7 @@ the two merge commands, the close order and the check ledger.
 
 ### The team
 
-Two people decide: the **developer** (direction, decisions, scenario sign-off, acceptance) and,
+Two people decide: the **developer** (direction, decisions, acceptance) and,
 when the model changes, the **domain expert** (validates it). The **lead** is the main session, or
 the `team-lead` agent: its model per appetite is guardrails §5's; it talks to the developer,
 records decisions, writes briefs, runs impact and change checks, reads every report and each
@@ -199,7 +199,7 @@ authority, the question format, the acceptance demo
 and the validation review, and the rule for our own and external libraries.
 
 **Delegates:** the brief and report mechanics and the four-eyes rule → `guardrails` (§5);
-scenario sign-off and the traceability check → `bdd-gherkin`; the walkthrough and the spike →
+the traceability check → `bdd-gherkin`; the walkthrough and the spike →
 `architecture`; model validation → `conceptual-modelling`; the cold reader and the docs stage → `technical-writing`;
 the review lenses → `meaningfy-code-review`; archiving the change → `spec-stewardship`; the testing
 checklist → `cosmic-python` (`references/testing-checklist.md`); the definition of verification and

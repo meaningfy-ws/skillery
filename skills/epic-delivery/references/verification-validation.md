@@ -43,7 +43,7 @@ Each record names the person who decided and the date.
 
 ## Provisional steps
 
-Scenario sign-off per EPIC, the acceptance demo and the validation review are provisional until
-their first real run is recorded (what worked, what did not), which confirms them or reshapes them
-through a change to this skill. The demo's first run is recorded (lean-delivery, accepted
+The acceptance demo and the validation review are provisional until their first real run is
+recorded (what worked, what did not), which confirms them or reshapes them through a change to
+this skill. The demo's first run is recorded (lean-delivery, accepted
 2026-11-11); the validation review waits for an iteration to end.
