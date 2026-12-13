@@ -51,8 +51,8 @@ propose            → author the EPIC (proposal.md, Shape-Up shape)
 During `apply`, the lead runs the PLAN stage by stage with a small agent team (prepare, build,
 challenge, decide and fix, check, merge), scaled by the EPIC's appetite; when the EPIC delivers or
 changes a use case, the acceptance demo comes before `archive`. A stage ends with a hand-over note
-committed as its pull request's last commit, and the next stage starts in a fresh session from that
-note instead of compacting. The loop is owned by [`epic-delivery`](../../skills/epic-delivery/SKILL.md).
+committed as its pull request's last commit; one session runs the EPIC from its first stage to its
+archive, offering a compaction on that note after each merge. The loop is owned by [`epic-delivery`](../../skills/epic-delivery/SKILL.md).
 The phases navigator shows are in [`navigator.md`](../environment/navigator.md); their order is owned by `epic-delivery`.
 
 ### Work shaping (seed → gated PLAN)

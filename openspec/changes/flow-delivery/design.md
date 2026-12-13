@@ -155,7 +155,7 @@ Idempotency: text only; a repeated offer is harmless; the note is rewritten, nev
 
 | Id | Invariant | Example (holds; breaks) | Write paths that can break it | Test |
 |---|---|---|---|---|
-| INV-1 | No live text says a stage merge ends the session or the next stage starts in a fresh session | holds: "a stage merge is a compaction, not a fresh session"; breaks: "the session ends, no compaction" | create: a new page; update: the files of D-4 to D-8; replace, delete, bulk or import, internal: none | `tests/test_flow_delivery_text.py::test_no_fresh_session_between_stages`: `skills/`, `agents/`, `docs/` (not `navigator.md`) and `tests/features/`, case-insensitive, for `between stages, a fresh session`, `session ends after the merge`, `session ends, no compaction`, `next starts fresh`, `next stage starts in a fresh session`, `next session starts from its prompt`, `ends the session after the merge`, `instead of compacting` (all on `develop` today: `epic-delivery` `SKILL.md`:62, `stage-loop.md`:161, `guardrails` `SKILL.md`:144, `agents/team-lead.md`:61, `workflows.md`:54, two features); a hit names file and line. "Fresh session" alone stays legal |
+| INV-1 | No live text says a stage merge ends the session or the next stage starts in a fresh session | holds: "a stage merge is a compaction, not a fresh session"; breaks: "the session ends, no compaction" | create: a new page; update: the files of D-4 to D-8; replace, delete, bulk or import, internal: none | `tests/test_flow_delivery_text.py::test_no_fresh_session_between_stages`: `skills/`, `agents/`, `docs/` (not `navigator.md`) and `tests/features/`, case-insensitive, for `between stages, a fresh session`, `session ends after the merge`, `session ends, no compaction`, `next starts fresh`, `next stage starts in a fresh session`, `next session starts from its prompt`, `ends the session after the merge`, `instead of compacting`; a hit names file and line. "Fresh session" alone stays legal |
 | INV-2 | Task-size numbers appear in skills only as the three key names, and the keys exist | holds: "at most `task_max_files` files"; breaks: "at most 3 files" | create: the keys; update: `epic-planning`, `epic-delivery`; delete: a key removed; replace, bulk or import, internal: none | `tests/test_flow_delivery_text.py::test_task_size_keys` |
 
 ## Error matrix
@@ -180,8 +180,10 @@ a stop. Low, high. Mitigate: the D-5 table names each stop; a stop scenario in t
 
 ## Open Questions
 
-None. The scenario sign-off, the D-5 stops and D-11 go to the developer in the closing round (D-3).
+None: the closing round answered them.
 
 ## Delivery decisions
 
-None yet.
+- **D-12**: the floor requirement keeps its questions (D-9); the skill follows D-5; handed to
+  `review-restructure` (`inputs/from-flow-delivery.md`). Undo: delete that file.
+- **D-13**: three more feature rows, *Libraries* and the Quick Start output follow D-5. Undo: revert.

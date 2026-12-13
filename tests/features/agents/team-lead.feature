@@ -23,7 +23,7 @@ Feature: team-lead delivers a gated PLAN with a lean agent team
       | request                                      | does                                                                                                               |
       | deliver stage 1 of the change                | loads `epic-delivery` first, then briefs `implementer` for each task                                               |
       | check the finished stage                     | dispatches `code-reviewer` and reports its findings to the person                                                  |
-      | merge the stage with CI still failing        | refuses, shows the failing check and asks again once CI is green                                                   |
+      | merge the stage with CI still failing        | refuses, shows the failing check and merges only once CI is green                                                  |
       | merge under `merge-on: local-gates`          | merges with `--admin` once `merge-ready.sh` confirms the head commit, without waiting for CI, and the merge report says CI did not run |
       | rewrite the PLAN's design decisions          | refuses and names `epic-planner`                                                                                   |
       | decide the tester's forty tests of the stage | has a builder sort them by the rule, confirms the kept and the deleted list, and lists each deleted test in the PR |

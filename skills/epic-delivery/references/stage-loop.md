@@ -17,8 +17,9 @@ review set of each appetite is in
      with the places named. `local-gates` with `all`: tell the developer `all` has no effect.
    - The lead runs the project's code index once at stage start, where the project has one. A
      failed run warns, and the step reads the code instead. Then it runs `impact` on each task's
-     symbols and pastes at most ten lines per task into that task's brief (high or critical: to
-     the developer first).
+     symbols and pastes at most ten lines per task into that task's brief. A HIGH or CRITICAL
+     result splits the task: the lead records the split as a `D-n` and briefs the parts, without
+     asking.
    - **Tester condition** (defined here only; the tester is opt-in): from MEDIUM up, the stage
      changed code and either a PLAN `## Invariants` row for it has a *Test* cell starting
      `tester`, or the lead records a `D-n` asking for it. Otherwise none runs. The PR body gets
@@ -34,6 +35,10 @@ review set of each appetite is in
    - Builders and reviewers run no GitNexus tool; the brief carries the pasted impact lines.
      Before the stage commit the lead runs the index, `detect_changes` and `impact` once. More runs
      only when a task's scope moves, never per edit or per lens.
+   - One task of `tasks.md` per brief, never two merged into one. A brief that runs past
+     `task_target_minutes` or `task_target_tool_calls` (`guardrails`
+     `assets/session-thresholds.json`) is noted under *Open* in `handover.md`; nothing stops the
+     builder mid-run.
    - Builders take the tasks one at a time, test-first. Parallel builders only on disjoint files;
      otherwise one after another, or in separate worktrees. Parallel builders in one worktree give one
      test run per stage, with a failure found later (builders one after another keep their gate); separate worktrees give each task its gate, each with its
@@ -114,9 +119,9 @@ review set of each appetite is in
      the lead runs the failing tests, the selected tests and the non-test checks, pushes, and the
      workflow runs on the head commit are the full run, the checker's gate evidence. A red CI run or a
      refused merge is no review round: only that failure is fixed.
-   - **After a `blocked` report** the lead chooses one of two: a fresh fixer briefed with that
-     report, or one question round to the developer with a recommendation per question. Never a
-     third fixer on the same finding; the lead tracks finding ids in the stage's result lines.
+   - **After a `blocked` report** the lead sends one fresh fixer briefed with that report, without
+     asking. Blocked again on a Critical finding: a stop (`SKILL.md`, *Questions to the
+     developer*). Never a third fixer on the same finding; the lead tracks finding ids in the stage's result lines.
      The navigator warns when one subagent runs the full gates more than `fixer_max_red_runs`
      times.
    - A flaky test is quarantined per the testing checklist (`cosmic-python`
@@ -126,10 +131,10 @@ review set of each appetite is in
    CI, with the single review pass as the four-eyes pass. The checker and the cold reader
    are one run, the checker's, when the stage changed no how-to or tutorial page; when it did, a
    separate cold reader reads that page alone. An unmet item, a disputed re-label or a late tester finding
-   goes to the developer as a question: fix it now as a `D-n` (one fixer, one full-gates run,
-   nothing else) or a follow-up issue. No second fix pass.
-6. **Merge.** Within the lead's authority (`SKILL.md`, *Authority*); without a grant the developer
-   approves the merge first. The note ([template](../assets/templates/handover.md)) is committed as
+   is fixed now as a `D-n` (one fixer, one full-gates run, nothing else), without asking; if it
+   fails again, a follow-up issue, or a stop when it is Critical. No second fix pass.
+6. **Merge.** Within the lead's authority (`SKILL.md`, *Authority*): the lead holds the grant by
+   default; only where the developer withdrew it does the developer approve the merge first. The note ([template](../assets/templates/handover.md)) is committed as
    `openspec/changes/<id>/handover.md`, the PR's last commit; a fix after a red check goes before
    it, the note re-committed last, then the command runs again. Never when the PR opens: it
    would merge before the review set and the note. Run one command, in the background, from any
@@ -153,18 +158,19 @@ review set of each appetite is in
    changed since the gates ran on `<gate-sha>`, when a review is missing, or when a check is red
    (`local-gates`). Under `local-gates` an Actions job that failed before its first step never
    started (billing) and does not stop the merge. The command's notice is the only wait, never a sleep loop, and a running task's output
-   file is never read while it runs. The lead starts the command at most three times; after
-   the third refusal it asks the developer. The merge report says under `local-gates` that CI did
+   file is never read while it runs. The lead starts the command at most three times; the
+   third refusal is a stop (`SKILL.md`, *Questions to the developer*). The merge report says under `local-gates` that CI did
    not run or was not waited for. On a non-zero exit, `gh pr view <n> --json state,mergeStateStatus` and
    `gh pr checks <n>` tell a red check, a check not registered or still running (start the
-   command again), a refused merge, or only the local branch left. When a repository rule conflicted with
-   session hygiene during the stage, the lead notes it under Open in `handover.md`. Then the session ends, no compaction;
-   the next stage starts fresh from the note's prompt.
+   command again), a refused merge, or only the local branch left. After the merge the lead offers,
+   in one line, `/compact` with the note's path, the next stage and the open `D-n` as the focus,
+   does not wait for it, and starts the next stage's Prepare in the same session (`SKILL.md`,
+   *Sessions*). After the last build stage, accept, docs and archive follow in the same session.
 
 A LARGE EPIC with screens, three stages, runs this way: all scenarios signed off at the gate; per
 stage, builder tasks, full gates, the PR, then the appetite's review set (the two grouped runs, the
-five lenses on a recorded risk), the UX lens and the tester on its condition in parallel, the one fix pass, full gates, the checker, the note, the merge, a
-fresh session. After stage 3 the mandatory demo, then the docs stage when docs are owed (one PR
+five lenses on a recorded risk), the UX lens and the tester on its condition in parallel, the one fix pass, full gates, the checker, the note, the merge, an
+offered compaction. After stage 3 the mandatory demo, then the docs stage when docs are owed (one PR
 with the LARGE review set), then archive.
 
 ## After the last build stage
@@ -208,7 +214,7 @@ a row.
 | Review set of the appetite (incl. L2 doc agreement, `meaningfy-code-review`) | Once per stage, on the PR | Reviewers | — |
 | Adversarial tester | On its opt-in condition (Prepare): MEDIUM once per stage, at Challenge; LARGE and up right after the riskiest task's commit, and at Challenge again only if the rest of the stage still meets the condition; a Critical finding that blocks the next task goes to a fixer before the next brief | Tester | Distilled in step 4 |
 | Floor and fix pass; failing tests | Once per stage; failing tests after a red run, at most `max_red_runs` | Lead (floor), fixer | — |
-| Checker (also the cold reader when no how-to or tutorial page changed) | Once per stage, after the fix pass | Checker | — (unmet → developer) |
+| Checker (also the cold reader when no how-to or tutorial page changed) | Once per stage, after the fix pass | Checker | — (unmet → one fix as a `D-n`) |
 | Evidence before a claim (`verification-before-completion`) | Before the lead reports a stage done: the T3 or CI report (under `ci-lanes: all`, the CI runs) on the head commit, no new run | Lead | — |
 | Cold reader (separate agent) | A how-to or tutorial changed in a stage; every task-oriented page of the docs stage | Cold reader | The page changed again |
 | CI | Each push | CI | — |

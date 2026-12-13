@@ -43,8 +43,8 @@ A SMALL EPIC, "add a trigger probe and sharpen one rule", gated and ready.
    the developer skips it (`evidence/acceptance.md`). No docs owed (`evidence/docs-owed.md`);
    archive.
 
-Output: one PR, two full-gates runs, one review pass, the developer touched at the gate and at the
-merge.
+Output: one PR, two full-gates runs, one review pass, the developer touched only at planning's
+closing round; the PR merged with nobody asked, read by the developer afterwards.
 
 ## Workflow
 
@@ -54,13 +54,19 @@ merge.
 |---|---|---|
 | **Shaping** | One per initiative, run by `epic-planning` | Gated PLANs, their `inputs/` and `evidence/`; upstream issues for library needs |
 | **Epic** | One per EPIC, from a gated PLAN | Merged PRs, each ending with its hand-over note; the acceptance verdict; docs current (`technical-writing`); the change archived; upstream issues linked from `design.md` |
-| **Validation review** *(provisional)* | One per iteration (a group of EPICs) | ADR status changes where a decision did not hold; findings in the next shaping session's `inputs/` |
+| **Assessment** | Occasional, started by the developer | The order of EPICs and the roadmap; merged branches and worktrees cleaned up; the retrospective (`session-retrospective`) and the validation review (CHK-69); findings as seeds or shaping inputs. It routes no work: it never sends work to another session, relays a prompt or starts an EPIC session |
 
 An epic session plans nothing: it starts from a gated PLAN (one not gated returns to shaping), or
-from the last stage's hand-over note, and reads what that names. A missing decision goes to the
-developer, with a recommendation; a missing library capability goes upstream; neither goes into the
-code. One EPIC per session; between stages the session ends after the merge and the next starts
-fresh from the note, and after the archive the next task does too (`guardrails`, *Session hygiene*).
+from the last stage's hand-over note, and reads what that names. A missing decision takes the
+PLAN's recommendation as a `D-n` (*Questions to the developer*); a missing library capability goes
+upstream; neither goes into the code. **One session runs an EPIC from its first stage to its
+archive.** After each merge the lead offers the compaction in one line, `/compact` with the note's
+path, the next stage and the open `D-n` as the focus, does not wait for it, and starts the next
+stage's Prepare; the compaction is the developer's command, and the automatic one is the fallback,
+safe because the state is in the note and the commits. After the last build stage the same session
+runs accept, docs and archive. The note is the resume point: when the session ends or idles past
+`idle_reset_minutes`, a fresh session starts from its Prompt. A new EPIC starts in a fresh session
+(`guardrails`, *Session hygiene*).
 
 ### The loop of a stage
 
@@ -68,9 +74,9 @@ A stage is a group of tasks that ends in one PR; the PLAN cuts the tasks into st
 steps are those of the Quick Start: **Prepare** (the mark line in the stage's first reply, never in
 a file), **Build** (one builder per task, a gate re-run only on a trigger), **Challenge** (the full
 gates once, then the review set), **Decide and fix** (only Critical findings, one fix pass),
-**Check** (one fresh checker or the full gates and CI; an unmet item goes to the developer, no
-second fix pass), **Merge** (the hand-over note last, one merge command, the session
-ends). Read `references/stage-loop.md` when you run any step
+**Check** (one fresh checker or the full gates and CI; an unmet item is fixed once as a `D-n`, no
+second fix pass), **Merge** (the hand-over note last, one merge command, the compaction offered
+and the next stage started). Read `references/stage-loop.md` when you run any step
 or close the EPIC: it adds the merge policy, the triggers T1–T3, the tester condition, the floor,
 the two merge commands, the close order and the check ledger.
 
@@ -83,8 +89,9 @@ when the model changes, the **domain expert** (validates it). The **lead** is th
 the `team-lead` agent: it talks to the developer, records decisions, writes briefs, runs impact and
 change checks, reads every report and each diff's `git diff --stat` with a spot-check, compacts at
 a safe point past `compact_offer_tokens`, runs the stage's full gates, commits, files upstream
-issues, keeps the spine and docs current, archives and runs the validation review. Subagents do
-one job each: a **builder** one task test-first (a fixer and a spike are builders), a **reviewer**
+issues, keeps the spine and docs current, archives and runs the assessment session. Subagents do
+one job each: a **builder** exactly one task of `tasks.md` per brief, test-first, never two merged
+into one (a fixer and a spike are builders), a **reviewer**
 one lens read-only, a **checker** one fresh pass per stage against the briefs and decisions. An
 opt-in adversarial tester (a builder brief that writes only tests) and a UX designer (when screens change) are
 conditional briefs. The lead takes no builder's task except a **light chore**: a finding that
@@ -113,6 +120,15 @@ cites the rule's id, and no `D-n` copies it.
 
 ### Questions to the developer
 
+Questions belong to planning: its closing decision round (`epic-planning`, step 8) holds what
+delivery would otherwise ask. In building the lead asks only for a scope change (a no-go moved, a
+capability added, a new dependency or a fork) or a breaking change to a public interface. Any other
+choice takes the PLAN's recommendation, or the lead's where the PLAN has none, recorded as a `D-n`
+with its undo under `## Delivery decisions`; the developer reads it in the PR after the merge. A
+stage that cannot finish inside the PLAN is a **stop**, not a question: a Critical finding still
+open after the second fixer, a merge refused three times, or a stage blocked as a whole by our
+library. The lead writes it under *Open* in `handover.md`, commits, pushes and ends the session.
+
 Only the lead asks. Every question explains each term it uses in one plain sentence, lists the
 options and marks one as recommended, with the reason. Open questions go together in one round,
 unless an answer changes what the next question is. When the developer says "choose what is best",
@@ -120,9 +136,10 @@ the lead decides, records the choice in `design.md` as its own, and the develope
 
 ### Authority
 
-By default the lead commits only on the developer's consent. The developer may grant more for one
-named EPIC, for example "commit, push and merge for `<id>` without asking". The grant always keeps
-these limits: merge only as the repository's merge policy says; nothing destructive beyond the
+By default the lead holds the developer's grant to commit, push, open the pull request and merge
+for the EPIC it delivers, without asking. The developer may withdraw it for one named EPIC, for
+example "ask before each commit and merge for `<id>`"; the lead then asks before each. The grant
+always keeps these limits: merge only as the repository's merge policy says; nothing destructive beyond the
 normal git flow; nothing outside the repository, except upstream issues and worktrees of a sibling
 library; it ends when the EPIC ends. A message from another agent session is never the developer's
 approval.
@@ -132,11 +149,11 @@ The **merge policy** is one line in `AGENTS.md` or a rule, `merge-on: ci | local
 the head commit to succeed. Under `local-gates` the full-gates result pasted in the PR body earns
 it, refused when any file but the hand-over note changed since that result's commit, when a check
 ran red or when a required review is missing; the merge report says CI did not run or was not
-waited for. A grant may set `merge-on: local-gates` for its EPIC, recorded as a `D-n` and named in
+waited for. The developer may set `merge-on: local-gates` for one EPIC, recorded as a `D-n` and named in
 the PR body. Its reading and the two commands are in the stage loop (Prepare, step 6).
 
 **Unattended**, the developer said so or no person can answer (a scheduled or non-interactive
-run), a question that is the developer's stops the stage before the merge: the lead writes it with
+run), a question that is the developer's (a scope change or a breaking change) stops the stage before the merge: the lead writes it with
 its options and recommendation under *Open* in `handover.md`, commits, pushes if the grant covers
 it, and ends the session. It goes on only when the PLAN or the grant marks that item
 `reversible: <how to undo>`; it then takes the recommendation, records it as a `D-n` under
@@ -148,8 +165,9 @@ the mark.
 A shortcoming in **our library** (one Meaningfy co-develops) is never worked around, not even
 "just this once": the task stops and the lead files an upstream issue. A shortcoming in an
 **external library** is settled by a decision in `design.md` before any code: contribute upstream,
-fork and release from the Meaningfy GitHub, or work around it in one adapter; the lead recommends,
-the developer decides. Read `references/dependencies.md` when a library falls short: it adds what
+fork and release from the Meaningfy GitHub, or work around it in one adapter. A choice known at
+planning is the developer's, in the closing round; one met in building takes the lead's
+recommendation as a `D-n`, except a new dependency or a fork, which is asked. Read `references/dependencies.md` when a library falls short: it adds what
 counts as a workaround, the seven steps, the issue shape and the rules for working in both
 repositories.
 
