@@ -1,8 +1,6 @@
 // The $.state contract of the navigator mod (design §3): one session atom holding NavState.
 // Self-contained by the engine's rule: lib/state.ts imports these types from here.
 
-export type BandDisplay = 'unfolded' | 'folded' | 'hidden'
-
 export type Group = { title: string; done: number; total: number }
 
 export type Change = {
@@ -26,6 +24,7 @@ export type Activate = {
   skills?: string[]
   agents?: string[]
   commands?: string[] // regexes; a command that matches activates the workflow (D-7)
+  unlessTicked?: string[] // skills of `skills` that do not activate it while the change has a ticked task (D-9)
   openChange?: boolean
   change?: ChangePredicate
   interactive?: boolean
@@ -38,14 +37,22 @@ export type Phase = {
   allow?: string[]
   gates?: string[]
   criteria?: { succeeds: string; fails: string }
+  deny?: DenyRule[] // tools the model may not use on these paths while in the phase (D-9)
   enter: { skills?: string[]; agents?: string[]; change?: ChangePredicate | ChangePredicate[] }
 }
 
+/** A phase's tool limit: `tools` on `paths` inside the repository, but not on `except` (D-9). */
+export type DenyRule = { tools: string[]; paths: string[]; except?: string[] }
+
+/** The actions a gate can guard (D-5). */
+export type GuardAction = 'ship' | 'merge' | 'publish' | 'archive'
+
 export type Gate =
   | { kind: 'command'; match: string; run?: string }
+  | { kind: 'check'; run: string; inline?: boolean; timeout?: number; guards?: GuardAction[] } // D-3
   | { kind: 'skill'; skill: string }
   | { kind: 'consent'; shown: string; before: string }
-  | { kind: 'file'; glob: string }
+  | { kind: 'file'; glob: string; guards?: GuardAction[] }
 
 export type Review = {
   challenge: string
@@ -65,6 +72,9 @@ export type Workflow = {
   owner: string
   provisional?: boolean
   mode?: 'loose' | 'strict'
+  /** DD-32: a building workflow's commit, ship and archive checks warn and never block, and it asks no consent;
+   *  shaping and operating keep today's denials. Absent: building. */
+  stage?: 'shaping' | 'building' | 'operating'
   extends?: string
   activate: Activate
   variants?: { name: string; phases: string[]; activate: Activate }[]
@@ -72,7 +82,7 @@ export type Workflow = {
   gates?: Record<string, Gate>
   reviews?: Record<string, Review>
   roles?: Partial<Record<'reviewer' | 'checker' | 'tester', { agents?: string[]; describe?: string }>> & {
-    matrix?: Record<string, string> // review lens or run kind → model-matrix role (D-45 C1)
+    matrix?: Record<string, string> // review lens or run kind → role-inventory role (D-45 C1)
   }
   replaces?: Record<string, string>
   planDrift?: { ignore: string[] }
@@ -141,6 +151,7 @@ export type NavState = {
   // ---- subagent rules and hygiene (design §6.3, §6.5); thresholds are the guardrails file, unparsed
   thresholds: unknown
   parentModel: string
+  lastPromptAt: number // the time of the person's last prompt, from the acts log and the transcript; the `Stop` check's boundary (D-10)
   turnId: string // the current main turn; PD-8 counts reviewer spawns per turn
   turnRoles: Role[]
   marked: boolean // a mark line was shown in this session (D-9)
@@ -155,8 +166,6 @@ export type NavState = {
   offer: 'compact' | 'fresh' | null
   sessionTokens: number // main turns' usage summed; subagents carry their own
   usd: number | null // the session's cost as Claude Code reports it
-  pending: string | null // a command to submit when the main turn ends (Reconcile EPIC's second step, DD-16)
-  display: { band: BandDisplay; line: boolean }
   seen: string[]
 }
 

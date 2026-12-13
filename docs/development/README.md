@@ -61,8 +61,10 @@ If a change helps the agent but confuses the user, it is not done.
    (7.0.0) and agentskills.io [*Evaluating skills*](https://agentskills.io/skill-creation/evaluating-skills).
 6. **Trigger is the product.** The `description` is the only text the agent reads before deciding to
    load a skill. It says what the skill does and when to use it, in the imperative ("Use this skill
-   when…"), in at most 1,024 characters (a gate) and ideally 600 (advisory); add `Not for…` only where
-   a near-miss probe needs it. Prove it with probes; the method is agentskills.io
+   when…"), in at most 320 characters for an `entry` skill and 200 for a `reference` skill, with a listed sum
+   of 19,000 (`make lint` enforces them; the numbers stand once, in `tools/repo_lint/lint.py`).
+   `metadata.invocation` names how the skill starts: `entry`, `reference` or `procedure`. Add
+   `Not for…` only where a near-miss probe needs it. Prove it with probes; the method is agentskills.io
    [*Optimizing descriptions*](https://agentskills.io/skill-creation/optimizing-descriptions).
 7. **Progressive disclosure.** A skill has three tiers: a body read whenever it fires, references
    read when a pointer says so, and material (templates, scripts) never read as instructions, each
@@ -77,6 +79,10 @@ If a change helps the agent but confuses the user, it is not done.
 11. **A rule that must hold every time is a hook, not skill prose.** Declare its intent in
     [`hooks.yaml`](../../hooks.yaml), rendered per CLI; never in skill frontmatter
     `hooks`, which only Claude Code reads.
+12. **Save effort on output, never on understanding.** A skill that tells an agent to do less (a
+    minimal diff, a capped report, fewer runs) says what to cut from the output; reading, finding
+    the cause and checking the result are never cut. The rule is *Diligence* in
+    [`guardrails`](../../skills/guardrails).
 
 ## 3. Lifecycle — skills
 
@@ -238,6 +244,7 @@ at any depth below it.
 |---|---|---|---|
 | `docs/skill-inventory.md` | generated | [`bundles.yaml`](../../bundles.yaml), [`facets.yaml`](../../facets.yaml), the skill and agent files | `make skill-inventory` |
 | `docs/use-cases.md` | generated | the use-case catalogue [`use-cases/`](../../use-cases/) (one White use case per file, `use_case_catalogue` check) and [`facets.yaml`](../../facets.yaml): the gap map by area | `make skill-inventory` |
+| `docs/development/agent-roles.md` | generated | the role inventory [`role-inventory.json`](../../skills/guardrails/assets/role-inventory.json): each role's model, effort and tool ceiling | `make skill-inventory` |
 | `docs/development/catalogue-architecture.md` | hand-written | the catalogue's conceptual model (class view source `docs/development/catalogue-architecture.class.puml`), where each class lives, the area↔domain mapping, the target structure and the built agents | — |
 | `docs/future-features.md` | hand-written | the features still to build: use cases, bundle, agents and skills to build, material needed and in hand, and the change (`use_case_changes_registered` checks every partial or missing use case's change is listed) | — |
 | `tests/evals/README.md` | hand-written | how to run trigger sets and outcome suites, isolated and within an approved spend | — |
@@ -269,7 +276,8 @@ at any depth below it.
 | `docs/development/governance.md` | hand-written | Artifact types and placement rules | — |
 | `docs/development/mods.md` | hand-written | The Mod type for developers: structure, state contract, bundling, checks | — |
 | `docs/development/quality.md` | hand-written | The Quality check type for developers: add a Semgrep rule, an external source or a tool, and how skillery tests them | — |
-| `docs/environment/navigator.md` | hand-written | Using the navigator mod (CLI and desktop): install, line, band, settings | — |
+| `docs/environment/navigator.md` | hand-written | Using the navigator mod (CLI and desktop): install, progress report, commands | — |
+| `docs/environment/workflow-engine.md` | hand-written | Why skillery has its own workflow engine (navigator), how it works, its limits, and how it compares with LangGraph and other tools | — |
 | `docs/development/agent-skills-spec.md` | hand-written | The skill file format and metadata | — |
 | `docs/development/skill-template.md` | hand-written | The skill file template | — |
 | `docs/development/creating-skills.md` | hand-written | Step-by-step authoring, structure, scripts, assets | — |

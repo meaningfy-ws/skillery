@@ -14,8 +14,7 @@
 ;   * `layers` lists go top-down (highest layer first); higher may import lower,
 ;     never the reverse.
 ;   * Parenthesised layer names — e.g. (entrypoints) — are OPTIONAL: the contract
-;     passes even when that submodule does not exist yet. This is what lets the
-;     template be green on an empty skeleton.
+;     passes even when that submodule does not exist yet (green on an empty skeleton).
 ;   * `forbidden` contracts ban specific source -> target imports (used for
 ;     same-tier peer isolation and commons isolation).
 
@@ -46,44 +45,54 @@ forbidden_modules =
 ; -----------------------------------------------------------------------------
 ; SINGLE-COMPONENT layout (default — works out of the box)
 ; -----------------------------------------------------------------------------
-; The whole package is one component with the four cosmic-python layers.
-; Direction:  entrypoints -> services -> adapters -> domain
-; `domain` imports nothing upward; `adapters` imports only `domain`; and so on.
-; All four are parenthesised so the contract holds before the layers are filled.
+; The root package is the container: each top-level module is a layer, highest first.
+; `exhaustive = true` fails on a top-level module that is neither a layer nor in
+; `exhaustive_ignores`. List a new module (`config.py`) as a layer, or in
+; `exhaustive_ignores` with a comment line directly above it naming its decision
+; (DEC-n, D-n or ADR-n): `scripts/quality/check_contracts.py` checks that line, and
+; the same for every `ignore_imports` entry. Never an inline comment: the parser keeps it.
+; `commons` is the lowest layer: all may import it, it imports none.
 [importlinter:contract:layers]
-name = Cosmic-python layers: entrypoints > services > adapters > domain
+name = Cosmic-python layers
 type = layers
+containers = <<PACKAGE>>
+exhaustive = true
 layers =
-    (<<PACKAGE>>.entrypoints)
-    (<<PACKAGE>>.services)
-    (<<PACKAGE>>.adapters)
-    (<<PACKAGE>>.domain)
+    (__main__)
+    (entrypoints)
+    (services)
+    (adapters)
+    (domain)
+    (commons)
 
 
 ; =============================================================================
 ; MULTI-COMPONENT layout (uncomment + extend when the repo grows components)
 ; =============================================================================
-; When the package splits into several business components, delete the single
-; `layers` contract above and adopt the tier model below. A component may import
-; any LOWER tier, never a same-tier peer or a higher tier. Replace the generic
-; example component names below with your own.
+; When the package splits into several business components, replace the single
+; `layers` contract above with the tier contract below: the tiers are the layers of
+; the root container. A component may import any LOWER tier, never a same-tier peer
+; or a higher tier. Replace the example component names with your own.
 ;
 ; Tier model: 0 = commons (shared) < 1 = foundation < 2 = orchestration
 ;             < 3 = entrypoint APIs.
 ;
 ; -----------------------------------------------------------------------------
 ; Tier hierarchy — higher tiers may import lower tiers, never the reverse.
-; Pipe (|) marks independent siblings on the same level; parentheses make a
-; component optional (skipped until it exists).
+; Pipe (|) marks independent siblings on the same level (peers may not import each
+; other); parentheses make a component optional. Exhaustive as above.
 ; -----------------------------------------------------------------------------
-; [importlinter:contract:tier-hierarchy]
+; [importlinter:contract:layers]
 ; name = Tier hierarchy: entrypoints > orchestration > foundation > commons
 ; type = layers
+; containers = <<PACKAGE>>
+; exhaustive = true
 ; layers =
-;     (<<PACKAGE>>.public_api) | <<PACKAGE>>.admin_api
-;     (<<PACKAGE>>.integrator) | (<<PACKAGE>>.coordinator)
-;     (<<PACKAGE>>.foundation_a) | (<<PACKAGE>>.foundation_b) | (<<PACKAGE>>.foundation_c)
-;     <<PACKAGE>>.commons
+;     (__main__)
+;     (public_api) | (admin_api)
+;     (integrator) | (coordinator)
+;     (foundation_a) | (foundation_b) | (foundation_c)
+;     (commons)
 
 ; -----------------------------------------------------------------------------
 ; Per-component layers — the cosmic-python layers WITHIN each component.
@@ -119,9 +128,9 @@ layers =
 
 ; -----------------------------------------------------------------------------
 ; Foundation peer isolation — tier-1 siblings must not import each other.
-; The tier-hierarchy contract only stops TOP-DOWN violations; same-tier imports
-; need one `forbidden` contract per source module (a forbidden contract cannot
-; have overlapping source and forbidden modules).
+; The `|` line above already isolates peers; this contract is for peers listed on
+; separate lines (a forbidden contract cannot have overlapping source and forbidden
+; modules, so one contract per source module).
 ; -----------------------------------------------------------------------------
 ; [importlinter:contract:foundation-peer-isolation-a]
 ; name = Foundation peer isolation: foundation_a must not import peers

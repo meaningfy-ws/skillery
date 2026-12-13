@@ -2,7 +2,9 @@
 
 ## Purpose
 How the workflows navigator follows are defined: data files that name phases, owning skills, expected skills, gates and variants, shipped by the skill that owns each process and overridable per repository. Archived from the `navigator` change (2026-11-09).
+
 ## Requirements
+
 ### Requirement: Workflows are data that cite their owning skills
 A workflow file SHALL list phases, the owning skill of each phase, the skills expected to run, the
 gates and, where it applies, the review set per appetite, naming skills and agents only by name; it
@@ -26,23 +28,23 @@ file. A skill that hosts a workflow is an activity skill; any other skill is a k
 (named-workers-and-legal DEC-3).
 
 #### Scenario: Looking up the DevOps workflow
-- **WHEN** a contributor looks for the DevOps phases the band uses
+- **WHEN** a contributor looks for the DevOps phases the navigator uses
 - **THEN** `infrastructure-operations` points to its workflow file, which names `service-reliability` for incidents and unattended operations
 
 #### Scenario: Looking up the shaping workflow
-- **WHEN** a contributor looks for the shaping phases the band uses
+- **WHEN** a contributor looks for the shaping phases the navigator uses
 - **THEN** `epic-planning` points to its workflow file, and `epic-delivery`'s file no longer holds them
 
 #### Scenario: Looking up the modelling workflow
-- **WHEN** a contributor looks for the modelling phases the band uses
+- **WHEN** a contributor looks for the modelling phases the navigator uses
 - **THEN** `conceptual-modelling` points to its workflow file, and `architecture`'s file no longer holds them
 
 #### Scenario: Looking up the documentation workflow
-- **WHEN** a contributor looks for the docs-stage phases the band uses
+- **WHEN** a contributor looks for the docs-stage phases the navigator uses
 - **THEN** `technical-writing` points to its workflow file, whose phases are inventory, write, verify, cold-read and publish
 
 #### Scenario: Looking up the contract workflow
-- **WHEN** a contributor looks for the contract phases the band uses
+- **WHEN** a contributor looks for the contract phases the navigator uses
 - **THEN** `contract-practice` points to its workflow file, whose phases are intake, draft, align,
   review, negotiate, sign and harvest, and which declares no gates
 
@@ -58,15 +60,7 @@ silently ignored, and the default SHALL stay in force.
 
 #### Scenario: A malformed repo file
 - **WHEN** a repo workflow file is not valid
-- **THEN** the band shows a warning naming the file and the error, and the default of that name is used
-
-### Requirement: A repo opts into strict mode in its workflow file
-A repository SHALL be strict when one of its own workflow files declares mode strict; a default
-workflow file SHALL NOT declare a mode (DEC-5).
-
-#### Scenario: A default file declares a mode
-- **WHEN** a default workflow file declares mode strict
-- **THEN** `make validate` fails, naming the file
+- **THEN** the navigator reports a warning naming the file and the error, and the default of that name is used
 
 ### Requirement: Work shaping, architecture, modelling and release have workflows
 Each process SHALL have a default workflow file in its owning skill, with the phases the owner named
@@ -79,24 +73,24 @@ Each process SHALL have a default workflow file in its owning skill, with the ph
 **Next step** hands the session over to modelling (DEC-3). `verify` is replaced by `accept`
 (lean-delivery DEC-13). Release work SHALL always run the release workflow: the release commands
 its workflow file lists (creating a `release/` or `hotfix/` branch, `gh release create`, pushing a
-version tag) SHALL activate it whether or not `meaningfy-release` was loaded, and the band SHALL ask
+version tag) SHALL activate it whether or not `meaningfy-release` was loaded, and the navigator SHALL ask
 for the skill while it is not (navigator-follows-the-work DEC-5, Q-19).
 
 #### Scenario: A shaping session sees only shaping
 - **WHEN** a session loads `epic-planning` and the change has no tasks yet
-- **THEN** the band shows the six epic-shaping phases and none of ready, apply, accept or archive
+- **THEN** the navigator reports the six epic-shaping phases and none of ready, apply, accept or archive
 
 #### Scenario: A delivery session on an unstarted PLAN keeps the clarity check
 - **WHEN** a fresh session opens on a change with a PLAN and no task ticked, and loads `epic-delivery`
-- **THEN** the band is placed in `ready`, then enters `apply` and warns while the clarity gate has not passed
+- **THEN** the phase is placed in `ready`, then enters `apply` and warns while the clarity gate has not passed
 
 #### Scenario: Architecture hands over to modelling
 - **WHEN** an architecture session reaches the `domain` phase and the person presses **Next step**
-- **THEN** `conceptual-modelling` runs, and the band shows the modelling workflow from `elicit`
+- **THEN** `conceptual-modelling` runs, and the navigator reports the modelling workflow from `elicit`
 
 #### Scenario: Release commands start a release
 - **WHEN** a session creates a `release/1.0.0` branch, runs `gh release create v1.0.0` or pushes a `v1.0.0` tag without loading `meaningfy-release`
-- **THEN** the release workflow activates and the band warns that `meaningfy-release` is not loaded
+- **THEN** the release workflow activates and the navigator warns that `meaningfy-release` is not loaded
 
 #### Scenario: A local tag is not a release
 - **WHEN** a session runs `git tag v1.0.0` without pushing it, or deletes a tag
@@ -114,11 +108,11 @@ workflows.
 
 #### Scenario: Writing the first ADR
 - **WHEN** an architecture session in the `c4` phase writes `docs/adr/ADR-0001-storage.md`
-- **THEN** the band moves to `decide`, with the `adr` gate passed
+- **THEN** the phase moves to `decide`, with the `adr` gate passed
 
 #### Scenario: Editing an old use case
 - **WHEN** an architecture session in `decide` edits `docs/use-cases/use-case-catalogue.adoc`
-- **THEN** the band stays in `decide`
+- **THEN** the phase stays `decide`
 
 ### Requirement: Every default workflow has one lead worker
 Each default workflow file SHALL have exactly one lead worker: an agent whose primary skill is the
@@ -166,7 +160,7 @@ SHALL leave the view (navigator-follows-the-work DEC-5, DEC-6).
 
 #### Scenario: Moving to the next change
 - **WHEN** the lead moves from a merged change to a worktree whose branch names `release-pipeline`, with 2 of 5 tasks ticked
-- **THEN** the band follows `release-pipeline` in `apply`, shows none of the previous change's gates or warnings, and raises no leave or enter warning
+- **THEN** the navigator follows `release-pipeline` in `apply`, reports none of the previous change's gates or warnings, and raises no leave or enter warning
 
 ### Requirement: A lead session shows its workflow
 Every default workflow that names a lead worker SHALL activate when a session's first act is
@@ -174,7 +168,7 @@ loading that lead's primary skill (named-workers D-15; navigator-follows-the-wor
 
 #### Scenario: A lead session
 - **WHEN** a session runs a lead worker that owns a default workflow and the lead loads its primary skill
-- **THEN** the band shows that workflow and a phase of it (the phase the workflow opens in, D-27)
+- **THEN** the navigator reports that workflow and a phase of it (the phase the workflow opens in, D-27)
 
 ### Requirement: Every workflow phase declares how it succeeds and fails
 Each phase of a default workflow file SHALL carry `criteria` with two non-empty one-line strings,
@@ -194,3 +188,170 @@ it and reject only a malformed value (test-strategy DEC-10, design D-5).
 - **WHEN** a repository's workflow file has `"criteria": {"succeeds": ""}`
 - **THEN** the navigator reports the file and the phase as a schema error
 
+### Requirement: State is derived, never written by the model
+The command hooks SHALL derive the workflow state (phase, gates, mode, accepted deviations) from the
+session's main transcript, the repository's files, the stored check results and the log of the
+person's prompts, through the same signal reducer as the in-app module. The model SHALL have no
+command that sets it. One transcript entry MAY give several signals, each with its own id. A cache of
+the replay SHALL be only a speed-up: a missing, corrupt or foreign cache SHALL cause a full replay. A
+half-written last entry SHALL be read at the next call. With the same repository reads, a full and an
+incremental replay SHALL give the same state; a full replay after later reads SHALL add no denial. An
+unknown entry SHALL be skipped, never raise an error (design D-2, INV-3).
+
+#### Scenario: The cache is lost mid-session
+- **WHEN** `test-driven-development` was loaded in phase `apply`, the cache file is then deleted and the model commits
+- **THEN** the engine replays the whole transcript, the skill still counts, and the commit is allowed
+
+#### Scenario: Replay in parts
+- **WHEN** a transcript is replayed in two parts split at any byte, and then replayed whole, with the same repository reads
+- **THEN** both results are the same state, with no signal counted twice
+
+#### Scenario: A corrupt cache
+- **WHEN** the cache file does not parse, or records a size larger than the transcript
+- **THEN** the engine ignores it and replays the whole transcript
+
+#### Scenario: An unknown entry
+- **WHEN** the transcript holds an entry of a kind the engine does not know
+- **THEN** the entry is skipped and the replay continues
+
+### Requirement: A gate passes on a result
+A workflow file SHALL be able to declare a gate of kind `check` with `run` (the command), `inline`
+(default false) and `timeout` (the kill limit in seconds, default 900). A `check` or `file` gate SHALL
+be able to carry `guards`, a list of the actions it guards: ship, merge, publish, archive.
+`workflowError` SHALL reject a `check` gate without a non-empty `run` and an unknown action. A gate
+that guards an action SHALL be a `check` gate or a `file` gate. A `check` gate SHALL be `ok` at a tree
+when its result for that tree has exit 0, `fail` when that result has another exit, and `open` when
+there is none. The tree SHALL be the git tree of the tracked content, so a check that ran before a
+commit counts after a commit of exactly that content, and any later change makes it stale. The tree
+SHALL leave out `openspec/changes/*/handover.md`, so a hand-over note committed after the check keeps
+the result. A `file` gate that guards an action SHALL pass when the file exists and is not empty, in any session.
+
+A gate of kind `command` SHALL only record an event and advance the phase; it SHALL guard nothing and
+SHALL match only the start of a shell segment outside quotes. A `check` gate that turns `ok` SHALL
+advance the phase as a passed command gate does. The `criteria` text SHALL stay as the human-readable
+statement of the gate (design D-3, D-5, DEC-7).
+
+#### Scenario: A typed command passes nothing
+- **WHEN** the model runs `make validate` or `echo make validate`, whatever its exit
+- **THEN** the `validated` gate does not pass, because only its runner records a result
+
+#### Scenario: A result for another tree
+- **WHEN** `validated` passed at tree K and a tracked file is then edited and committed as tree L
+- **THEN** the gate is `open` at L, and a guarded action that needs it is denied until the check runs again
+
+#### Scenario: A check before the commit
+- **WHEN** `full-gates` passes on uncommitted tracked changes and exactly those changes are then committed
+- **THEN** the gate is `ok` at the new commit
+
+#### Scenario: A hand-over note after the check
+- **WHEN** `full-gates` passed at a commit and the next commit changes only `openspec/changes/release-pipeline/handover.md`
+- **THEN** the gate is still `ok` at the new commit, and the merge is allowed
+
+#### Scenario: A failing result
+- **WHEN** the stored result for the tree has exit code 2
+- **THEN** the gate is `fail` and the denial names the exit code
+
+#### Scenario: A check moves the phase
+- **WHEN** the release workflow is in phase `validate` and `validated` turns `ok`
+- **THEN** the phase moves to `merge`
+
+#### Scenario: A new session
+- **WHEN** `evidence/acceptance.md` was written before `/clear` and the model then archives the change
+- **THEN** the `acceptance` gate passes, because the file exists
+
+#### Scenario: A malformed check gate
+- **WHEN** a workflow file declares `{"kind": "check", "run": ""}`
+- **THEN** `workflowError` reports the file, the phase and the gate
+
+### Requirement: A check runs by its runner, within a time budget
+The gate runner (`gate.mjs <workflow>/<gate>`) SHALL accept nothing but the name of a declared gate,
+SHALL run that gate's `run` at the repository root, SHALL pass its output and exit code through, and
+SHALL write the result by rename to the engine's store inside the git folder, under the workflow, the
+gate and the tree. The store SHALL be the same for the runner, the hooks and every worktree. The
+runner SHALL list untracked files, which the tree does not cover. A check that changes tracked files
+SHALL be recorded as a failure `tree changed`, and one over its `timeout` as a failure `timeout`. A
+gate marked `inline` SHALL be run live by the hook at each guarded action, for 10 seconds at most,
+and never read from a stored result; any other check SHALL never run inside a hook, and the denial
+SHALL name the runner command. `{change}` and `{pr}` in a `run` or a `glob` SHALL be filled from the
+followed change and the action's pull request, only with a safe name; one that cannot be filled SHALL
+leave the gate `open` (design D-3, error matrix).
+
+#### Scenario: An inline check reads remote state
+- **WHEN** pull request 412 was approved, the approval is then dismissed, and the model runs `gh pr merge 412`
+- **THEN** the hook reads the review decision again and denies the merge
+
+#### Scenario: A long check is not run inline
+- **WHEN** a guarded action needs a `check` gate that is not `inline` and has no result for the tree
+- **THEN** the action is denied, and the reason names the full runner command
+
+#### Scenario: The runner accepts only a gate name
+- **WHEN** the runner is called with a name that no resolved workflow declares
+- **THEN** it runs nothing and writes no result
+
+#### Scenario: A check that changes files
+- **WHEN** `make generate-models` exits 0 and changed a tracked file
+- **THEN** the result is the failure `tree changed`, and the check passes when run again after the commit
+
+#### Scenario: A check times out
+- **WHEN** a check runs longer than its `timeout`
+- **THEN** the result is stored with exit `timeout` and the gate is `fail`
+
+#### Scenario: The runner is killed during the write
+- **WHEN** the runner is killed after writing its temporary file and before the rename
+- **THEN** no result is recorded for that tree and an earlier one stays in force
+
+### Requirement: A phase can limit the tools of the model
+A phase SHALL be able to carry `deny`, a list of rules `{"tools": [...], "paths": [...], "except":
+[...]}`, validated by `workflowError`. In strict mode the engine SHALL deny a tool call that matches a
+rule of the current phase, for paths inside the repository only, and SHALL give the phase and the
+rule as the reason. All six phases of `epic-shaping` SHALL allow `Edit`, `Write` and `NotebookEdit`
+only under `openspec/**` and `docs/**`; no other default workflow SHALL carry a `deny` rule in this
+change. Loading the clarity gate or the change-update skill SHALL NOT activate `epic-shaping` while
+the followed change has a ticked task (design D-9).
+
+#### Scenario: A re-gate during delivery
+- **WHEN** 3 of 8 tasks are ticked, the lead loads `clarity-gate` and then edits a source file
+- **THEN** the workflow stays `epic-delivery` and the edit is allowed
+
+#### Scenario: A file outside the repository
+- **WHEN** an `epic-shaping` session writes a file in a temporary folder outside the repository
+- **THEN** the call is allowed
+
+#### Scenario: A source edit while shaping
+- **WHEN** an `epic-shaping` session in a phase that carries the rule calls `Write` on `mods/navigator/lib/state.ts`
+- **THEN** the call is denied, naming the phase and the rule
+
+#### Scenario: A change file while shaping
+- **WHEN** the same session calls `Write` on `openspec/changes/x/design.md`
+- **THEN** the call is allowed
+
+#### Scenario: A malformed rule
+- **WHEN** a workflow file gives `deny` a rule with no `tools`
+- **THEN** `workflowError` reports the file and the phase
+
+#### Scenario: Loose mode
+- **WHEN** the same source edit is attempted in loose mode
+- **THEN** the call is allowed
+
+### Requirement: A repository opts out of strict mode in its workflow file
+Every repository SHALL be strict by default. A repository SHALL be loose only when one of its own
+workflow files declares `"mode": "loose"`, and the person's session switch SHALL override both for
+the session; a default workflow file SHALL NOT declare a mode (DEC-3, DEC-5). A mode SHALL be read
+only from a valid file: a malformed repository file SHALL NOT make the repository loose, and its
+mode SHALL stay strict.
+
+#### Scenario: A default file declares a mode
+- **WHEN** a default workflow file declares mode loose or mode strict
+- **THEN** `make validate` fails, naming the file
+
+#### Scenario: A repository opts out
+- **WHEN** a repository's own valid workflow file declares `"mode": "loose"`
+- **THEN** the repository is loose and a commit that strict mode would block runs with a warning
+
+#### Scenario: A repository with no mode
+- **WHEN** a repository's workflow files declare no mode
+- **THEN** the repository is strict
+
+#### Scenario: A malformed file never loosens
+- **WHEN** a repository's own workflow file is malformed and the text names `"mode": "loose"`
+- **THEN** the file is reported with its path and first error, and the repository stays strict

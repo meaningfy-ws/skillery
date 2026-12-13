@@ -15,7 +15,7 @@ thin pointer that adds only Claude-specific guidance (no symlink between them). 
 **spine** — *the durable, traceable spec backbone*
 (an [OpenSpec](https://github.com/Fission-AI/OpenSpec) instance + a forked `meaningfy` schema under
 [`openspec/`](openspec) and [`docs/development/spine.md`](docs/development/spine.md)) — that threads a requirement all the way to a commit.
-External skills (superpowers, stream-coding, …) are **referenced, not copied**.
+External skills (stream-coding, superpowers for contributors, …) are **referenced, not copied**.
 
 ## Who it's for
 
@@ -34,7 +34,7 @@ each one serves, and which skills depend on which — see
 
 | Bundle | Skills | Install if you… |
 |--------|--------|-----------------|
-| **meaningfy-core** | **technical-writing** *(workflow)* · **explanatory-writing** · **writing-antipatterns** · **meaningfy-voice** · **meaningfy-git-workflow** · **guardrails** · **skillery-feedback** · **rulebook** · **rule-learner** · **rule-steward** · **corpus-repository** · **test-strategy** | …do anything (cross-cutting basics) |
+| **meaningfy-core** | **technical-writing** *(workflow)* · **explanatory-writing** · **writing-antipatterns** · **meaningfy-voice** · **meaningfy-git-workflow** · **guardrails** · **skillery-feedback** · **rulebook** · **rule-learner** · **rule-steward** · **corpus-repository** · **test-strategy** · **test-driven-development** · **systematic-debugging** · **verification-before-completion** | …do anything (cross-cutting basics) |
 | **meaningfy-consulting** | **semantic-consulting-coach** · **decision-package** · **executive-communication** | …do advisory work |
 | **meaningfy-sales** | **proposal-writing** · **estimation** · **sales-operations** *(workflow)* · **sales-pipeline-custody** · **sales-accounts** · **sales-qualification** · **sales-conversations** | …write proposals and offers, estimate work, run the daily sales grooming of the Odoo pipelines, qualify a deal, or prepare a meeting and its follow-up (agent setup: [`docs/environment/sales-agent.md`](docs/environment/sales-agent.md)); requires `meaningfy-consulting` |
 | **meaningfy-architecture** | **architecture** *(workflow)* · **conceptual-modelling** *(workflow)* · **modelling-conventions** · **linkml-engineering** · **formal-reasoning** | …design systems or model a domain |
@@ -118,16 +118,18 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases` (from the release af
 | Build one epic | the loop below: an `epic-planner` session to shape it, then a `team-lead` session to deliver it (implementer → code-reviewer) |
 | Groom the Odoo sales pipeline every day | `sales-agent` (scheduled; setup in [`docs/environment/sales-agent.md`](docs/environment/sales-agent.md)) → `sales-operations` |
 | Qualify a lead or score a deal | `sales-qualification` (dossier, five Ps, MEDDPICC) → `sales-accounts` (who they are) |
+| Find which skill, ours or an external one, serves a goal, and which Meaningfy rule wins over it | `skill-orchestration` (one row per goal: the owning skill, the external help, the override) |
 | Prepare a sales meeting and its follow-up | `sales-conversations` (meeting plan, drafts) |
 | Win / scope a client engagement | `semantic-consulting-coach` (think it through) → `decision-package` (produce it) → `proposal-writing` + `estimation` |
 | Model a domain | `conceptual-modelling` (the living model + source decision) · `modelling-conventions` (shared craft) |
 | Author LinkML / generate typed artefacts | `linkml-engineering` (LinkML → Pydantic/OWL/SHACL, custom templates, gates) |
 | Design a system | `architecture` (C4, ADRs, contracts) |
-| Find or add an executable check (Semgrep rule, ls-lint, checkmake) | [`quality/README.md`](quality/README.md) lists every check and its owning skill; [`docs/development/quality.md`](docs/development/quality.md) says how to add one |
+| Find or add an executable check (Semgrep rule, ls-lint, checkmake, Vale) | [`quality/README.md`](quality/README.md) lists every check and its owning skill; [`docs/development/quality.md`](docs/development/quality.md) says how to add one |
 | Write a board paper / client note | `executive-communication` |
 | Write docs / a README, or the manuals and architecture pages a change owes (cold-read checked) | `technical-writing` (the documentation workflow; its Quick Start has a worked example) |
 | Write a clear explainer / blog-style explanation | `explanatory-writing` |
 | Understand what the voice and writing skills cover, or add a register, channel or genre | [`docs/environment/communication.md`](docs/environment/communication.md) |
+| Understand how the workflow engine works, and why we do not use LangGraph | [`docs/environment/workflow-engine.md`](docs/environment/workflow-engine.md) |
 | Keep your rules for agents: load them, learn new ones, review them weekly | `rulebook` · `rule-learner` · `rule-steward`, in `meaningfy-core` (how they work: [`docs/environment/rules.md`](docs/environment/rules.md); settings in [`docs/environment/setup.md`](docs/environment/setup.md); the Langfuse deployment they need: [`docs/environment/langfuse-deployment-spec.md`](docs/environment/langfuse-deployment-spec.md)) |
 | Know how a piece of work (code, doc, post, offer, contract) will succeed or fail, and which checks it needs | `test-strategy` (the loop, the questions, the matrix per activity family) → the skill that owns each check |
 | Write or fix UI tests in Cypress or Playwright | `ui-testing` (nine rules, one line per tool, the accessibility, browser and broken-screen checks) → `bdd-gherkin` (the features) |
@@ -145,11 +147,11 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases` (from the release af
 
 | # | Step | `/opsx` verb | Driven by |
 |---|------|-------------|-----------|
-| 1 | Gather seeds + elicit (incl. test-scenario interview) | `explore` | **epic-planner** lead (asks you in the session) ◦ `epic-planning` (+ `superpowers:brainstorming`) |
+| 1 | Gather seeds + elicit (incl. test-scenario interview) | `explore` | **epic-planner** lead (asks you in the session) ◦ `epic-planning` |
 | 2 | Shape the EPIC (= `proposal.md`) | `propose` | **epic-planner** lead ◦ `epic-planning` |
 | 3 | Derive the PLAN (`design.md` + `tasks.md`) **+ author `.feature` scenarios** (design-phase artifact) | — | **epic-planner** lead ◦ `epic-planning` **+ `bdd-gherkin`** |
 | 4 | Gate the PLAN (≥9/10, **incl. scenario coverage**) | — | `clarity-gate` skill |
-| 5 | Deliver stage by stage: **step definitions + code** (TDD, layered), review and check scaled to the appetite, the lead commits | `apply` | `epic-delivery` (the lead) → **implementer** agent ◦ `cosmic-python` + `superpowers:test-driven-development` |
+| 5 | Deliver stage by stage: **step definitions + code** (TDD, layered), review and check scaled to the appetite, the lead commits | `apply` | `epic-delivery` (the lead) → **implementer** agent ◦ `cosmic-python` + `test-driven-development` |
 | 6 | Review lenses, dispatched within each stage of step 5 (not a separate later step) | `verify` | **code-reviewer** agent ◦ `meaningfy-code-review` |
 | 7 | Acceptance demo (per EPIC, when it delivers or changes a use case), then merge deltas into the living specs | `sync` / `archive` | `epic-delivery` + `spec-stewardship` skill |
 

@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+from fnmatch import fnmatch
 from pathlib import Path
 
 import yaml
@@ -37,8 +38,9 @@ MOD_DATA = (("workflows", "*/assets/workflows/*.workflow.json"),
 # bundles/ holds symlinks into skills/ and agents/ plus one plugin.json per bundle: claude.ai's
 # marketplace sync needs the plugin.json (fix-desktop-marketplace-install).
 # Never copied or compared: caches made by running scripts, a mod's unit tests (they do not ship), and
-# dotfiles, so a local .env or .npmrc never reaches the committed bundles/ tree.
-_NOT_COPIED = ("__pycache__", "*.pyc", "*.test.ts", "*.test.mjs", ".*")
+# dotfiles, so a local .env or .npmrc never reaches the committed bundles/ tree, and `fixtures` folders
+# (recorded transcripts a mod's tests read; they do not ship).
+_NOT_COPIED = ("__pycache__", "*.pyc", "*.test.ts", "*.test.mjs", ".*", "fixtures")
 # Written by Claude Code into a plugin loaded with --plugin-dir (editor types); git-ignored, not ours.
 _ENGINE_DEV = (".claude-plugin/types", "tsconfig.json")
 PLUGIN_AUTHOR = {"name": "Meaningfy"}
@@ -243,8 +245,8 @@ def plugin_manifests(repo: Path) -> dict[str, bytes]:
                 continue
             if (repo / MODS_DIR / m / MOD_TYPES).is_file():
                 manifest["types"] = f"./mods/{m}/{MOD_TYPES}"
-            if (repo / MODS_DIR / m / MOD_CONFIG).is_file():
-                manifest["userConfig"] = _mod_config(repo, m)
+            if (repo / MODS_DIR / m / MOD_CONFIG).is_file() and (config := _mod_config(repo, m)):
+                manifest["userConfig"] = config  # a mod with no settings declares none
         out[f"{BUNDLES_DIR}/{b['name']}/.claude-plugin/plugin.json"] = _json_bytes(manifest)
     return out
 
@@ -314,7 +316,8 @@ def _copies(repo: Path) -> dict[str, str]:
 def _tree(path: Path) -> dict[str, tuple[bytes, bool]]:
     """Every file under path (or path itself) with its bytes and executable bit."""
     files = [path] if path.is_file() else sorted(
-        p for p in path.rglob("*") if p.is_file() and not any(p.match(c) or c in p.parts for c in _NOT_COPIED))
+        p for p in path.rglob("*")
+        if p.is_file() and not any(fnmatch(part, c) for part in p.relative_to(path).parts for c in _NOT_COPIED))
     return {p.relative_to(path).as_posix(): (p.read_bytes(), os.access(p, os.X_OK)) for p in files}
 
 

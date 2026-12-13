@@ -8,6 +8,7 @@ description: >
   planned changes (devops-engineer).
 type: scheduled
 model: sonnet
+effort: low
 color: red
 tools: [Read, Grep, Glob, Bash, Skill]
 disallowedTools: [Write, Edit, NotebookEdit]
@@ -17,7 +18,7 @@ skills:
   - infrastructure-operations
   - infrastructure-security
 metadata:
-  role: builder
+  role: watch
   purpose: devops
   area: operations
   subject: delivery-infra

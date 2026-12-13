@@ -4,9 +4,7 @@
 Give every agent one table that names, per activity, the tools to use and a fallback, by names the
 CLI actually exposes to that agent, so that agents reach for the right tool without each skill or
 agent restating it. A lint check (`activity_tools_table`) keeps the table honest.
-
 ## Requirements
-
 ### Requirement: Serena is encouraged for everything it supports
 The table SHALL recommend Serena for every code operation it supports (symbol and reference search,
 file overviews, symbol-level edits, rename, safe delete, diagnostics) and SHALL say how to reach
@@ -57,7 +55,8 @@ file argument, `grep` on a path, `pytest -v` and `--verbose`; the warning SHALL 
 
 ### Requirement: One table recommends the Claude Code tools for each activity
 The catalogue SHALL hold one table, in `guardrails`, that names the recommended tools for each
-activity and a fallback for each. It SHALL name a tool only by a name the CLI exposes to the agent.
+activity and a fallback for each. The table SHALL be rendered from the role inventory
+(`skills/guardrails/assets/role-inventory.json`) and SHALL NOT be edited by hand. It SHALL name a tool only by a name the CLI exposes to the agent.
 Agents, delivery briefs and the instruction template SHALL point to the table and SHALL NOT carry
 their own tool rules (proposal DEC-8). A worker's side-effect limit, such as the reviewer's
 read-only use of a code tool, is not a tool rule and stays in the agent (D-29).
@@ -77,3 +76,8 @@ read-only use of a code tool, is not a tool rule and stays in the agent (D-29).
 #### Scenario: The Fallback column is not checked
 - **WHEN** a row's Fallback cell names a tool no agent carries
 - **THEN** the lint check `activity_tools_table` does not fail on it
+
+#### Scenario: Diagnostics after an edit
+- **WHEN** an implementer has edited a Python file or a code reviewer reads one
+- **THEN** the diagnostics row names both agents and `mcp__serena__get_diagnostics_for_file`, and both can call it
+

@@ -1,5 +1,5 @@
 {
-  "name": "modelling", "title": "Conceptual modelling", "owner": "conceptual-modelling",
+  "name": "modelling", "title": "Conceptual modelling", "owner": "conceptual-modelling", "stage": "shaping",
   "activate": { "skills": ["conceptual-modelling", "linkml-engineering"], "agents": ["conceptual-modeller"] },
   "phases": [
     { "id": "elicit", "owner": "conceptual-modelling", "expect": [], "allow": ["modelling-conventions"], "gates": ["schema"],
@@ -23,7 +23,7 @@
   ],
   "gates": {
     "schema": { "kind": "file", "glob": "model/**" },
-    "generate": { "kind": "command", "match": "\\bmake generate-models\\b", "run": "make generate-models" },
+    "generate": { "kind": "check", "run": "make generate-models", "guards": ["ship"] },
     "examples": { "kind": "file", "glob": "**/examples/**" },
     "review": { "kind": "file", "glob": "openspec/changes/*/evidence/**" }
   }

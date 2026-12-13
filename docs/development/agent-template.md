@@ -64,8 +64,10 @@ agent file under this standard is the worker.
 - **Leads delegate.** Every agent of type `lead` may spawn subagents, so its `tools` include `Agent`
   and its `disallowedTools` do not deny it; it follows `guardrails`, *Subagent dispatch*. Its
   **Refuses** line names whom it delegates a job to, preferring a read-only subagent for a survey or
-  a check. `Agent` stays unscoped unless a refusal needs it. The
-  `lawyer` scopes it to `Explore` and `checker`.
+  a check. A subagent does not inherit its parent's `disallowedTools`, so an agent with
+  `disallowedTools` scopes `Agent` (e.g. `Agent(adversarial-reader)`) or denies it. `Agent` stays
+  unscoped unless a refusal needs it. The
+  `lawyer` scopes it to `Explore`, `checker` and the adversarial reader.
 - **A lead loads its primary skill first.** A lead is the main session, and preloaded skills emit no
   load event, so its `## Glue` step 1 is: "Load `<primary skill>` with the Skill tool before anything
   else, so the session's workflow is shown."
@@ -146,7 +148,8 @@ the field when the agent loads from a plugin, which is the only way this reposit
 | `maxTurns` | no | Recorded, not adopted | no current agent needs a turn cap |
 | `isolation: worktree` | no | Recorded, not adopted | one task per dispatch; parallel runs are not shipped |
 | `memory` | no | Deferred, deliberately | a convention learned in one run is invisible to the next; a stable convention belongs in the target project's `AGENTS.md` or a skill fix. The agent reports "conventions noticed" for the caller to promote instead. Revisit when the same convention is re-discovered in two or more recorded runs |
-| `background`, `effort`, `autoCompactWindow`, `initialPrompt` | `initialPrompt`: yes | Not adopted | no current need |
+| `effort` | no | Adopted | `low`, `medium`, `high`, `xhigh` or `max`; the role inventory gives each agent's value, with its model, role and tool ceiling (`skills/guardrails/assets/role-inventory.json`), and the lint `role_inventory` fails on a difference. The table is rendered in [`agent-roles.md`](agent-roles.md) |
+| `background`, `autoCompactWindow`, `initialPrompt` | `initialPrompt`: yes | Not adopted | no current need |
 | `skills:` preloaded in full | no | Fact | why a body must not restate a skill |
 
 A field moves to the contract only through a change that edits this table and the validator together.

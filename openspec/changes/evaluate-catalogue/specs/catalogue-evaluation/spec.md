@@ -1,15 +1,17 @@
 ## ADDED Requirements
 
-### Requirement: Every bundle has an outcome eval suite
+### Requirement: Each evaluated bundle has an outcome eval suite
 
-Each bundle SHALL have a suite under `evals/<bundle>/`, in the `claude plugin eval` case format, with at
-least one case per key skill. Each skill case SHALL carry one grader for the outcome and one grader
+Each evaluated bundle SHALL have a suite under `tests/evals/<bundle>/`, in the `claude plugin eval`
+case format, with at least one case per key skill. The evaluated bundles are `meaningfy-core`,
+`meaningfy-consulting`, `meaningfy-sales`, `meaningfy-architecture`, `meaningfy-building` and
+`vault-assistant`. Each skill case SHALL carry one grader for the outcome and one grader
 that checks the skill fired.
 
 #### Scenario: A bundle without a suite
 
 - **WHEN** a maintainer looks for the evals of `vault-assistant`
-- **THEN** `evals/vault-assistant/` holds its cases, each with an outcome grader and a firing grader
+- **THEN** `tests/evals/vault-assistant/` holds its cases, each with an outcome grader and a firing grader
 
 ### Requirement: Agent eval cases run the agent's Gherkin
 
@@ -31,16 +33,24 @@ that no tool outside the agent's `tools:` was used.
 
 ### Requirement: A description change is proven by a trigger set
 
-A change to a skill's description SHALL be measured with a trigger set at `evals/triggers/<skill>.json`
+A change to a skill's description SHALL be measured with a trigger set at `tests/evals/triggers/<skill>.json`
 (20 queries, half that should trigger and half near-misses), run through `claude plugin eval` with a
 `Skill` firing grader per query, before and after on the same pinned model, 3 runs per query. The
 change SHALL ship only if at least 90% of the should-trigger queries fire at a rate of 0.5 or more,
 at most 10% of the near-misses do, and the result is not worse than before.
+Half of each kind of query SHALL be held out: the description is revised without sight of those
+queries, and the change SHALL ship only if the held-out half is not worse than before either.
 
 #### Scenario: A rewrite that misfires
 
 - **WHEN** a rewritten description makes 3 of 10 near-misses fire
 - **THEN** the change is revised or reverted, and the near-misses stay in the set
+
+#### Scenario: A rewrite that fits only the queries it was tuned on
+
+- **WHEN** a rewritten description improves on the ten queries its author saw and fires on fewer of
+  the held-out should-trigger queries than before
+- **THEN** the change is revised or reverted, and the evidence row records both halves
 
 ### Requirement: Every revision has a before and after record
 

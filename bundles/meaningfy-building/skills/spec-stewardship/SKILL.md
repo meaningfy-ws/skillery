@@ -1,6 +1,6 @@
 ---
 name: spec-stewardship
-description: Steward the living specification spine after an EPIC is authored — the EPIC↔change lifecycle, archiving completed changes, grooming the durable specs/ store, and keeping the orientation index in sync. Use when finishing/archiving a change, merging spec deltas into the truth, grooming or reviewing the living specs, or refreshing project context/memory. Trigger on "archive this change", "groom the specs", "sync the spec deltas", "what's the lifecycle of a change", "regenerate the memory index", "merge into specs". For authoring the EPIC/PLAN use epic-planning; for the schema/conventions see the spine docs.
+description: 'Steward the living specs after an EPIC is authored: archive completed changes, merge spec deltas into specs/, groom the durable store, refresh the orientation index. Trigger on "archive this change", "groom the specs", "sync the spec deltas", "merge into specs". To author the EPIC or PLAN use epic-planning.'
 license: Apache 2.0
 metadata:
   purpose: software-development
@@ -9,6 +9,7 @@ metadata:
   posture: reusable
   stage: shape
   maturity: stable
+  invocation: entry
 ---
 
 # Spec Stewardship
@@ -39,7 +40,8 @@ author in openspec/changes/<id>/     (epic-planning: proposal.md + design.md + t
   `openspec validate --strict` first; archive blocks on invalid deltas.
 - **No open plan drift at archive.** A change is archived only when what was built matches its
   EPIC and PLAN: each drift is either reconciled into the PLAN or recorded as a deviation, with its
-  reason, in the change's `deviations.md`. The navigator mod's *Archive check* lists what is open.
+  reason, in the change's `deviations.md`. The navigator mod's *Archive check* lists what is open, and the person, not the model, types
+  the accept line that records a deviation (`docs/environment/navigator.md`).
   Before the last merge, `proposal.md` is reconciled too: its reconciliation table rows final, each
   with its PR; What Changes, Capabilities and Impact as delivered; the spec deltas true of the code;
   and what the shape promised but did not get, with the reason.
@@ -50,6 +52,8 @@ author in openspec/changes/<id>/     (epic-planning: proposal.md + design.md + t
   with the archived change — never deleted or groomed (traceability).
 - **Who archives.** In an EPIC's delivery, the lead runs the archive at the end of the epic session
   (`epic-delivery`).
+- **Close with the retrospective.** End the archive message with one line asking the person to type
+  `/meaningfy-building:session-retrospective` for the archived change; the model never runs it.
 
 ## Grooming the durable `specs/`
 

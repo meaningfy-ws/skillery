@@ -6,9 +6,7 @@ Govern how the catalogue is organised: skills grouped into role bundles, plus on
 with single ownership, a
 flat skill layout, and external method skills (superpowers) landing in the spine rather than a
 parallel spec tree. The durable rules the validator and contributors hold the catalogue to.
-
 ## Requirements
-
 ### Requirement: Skills are organised into role bundles with single ownership
 
 The catalogue SHALL group skills, agents and mods into **bundles** declared in `bundles.yaml`: the
@@ -53,16 +51,22 @@ validator SHALL NOT pin a second list of names.
 
 ### Requirement: External method skills land in the spine
 
-External method skills (`superpowers` brainstorming / writing-plans / executing-plans) SHALL NOT
-create a parallel spec/plan tree. In a spine-wired repo their artifacts SHALL land in
+External method skills SHALL NOT create a parallel spec/plan tree; examples are `superpowers`
+brainstorming / writing-plans / executing-plans, where someone has them installed. In a spine-wired repo their artifacts SHALL land in
 `openspec/changes/<id>/`: a brainstorming design feeds the EPIC (`proposal.md`), `writing-plans` is
-superseded by the PLAN (`design.md` + `tasks.md`), and execution is tracked via `/opsx:apply`.
+superseded by the PLAN (`design.md` + `tasks.md`), and execution is tracked via `/opsx:apply`. The
+catalogue SHALL NOT need them: elicitation is `epic-planning`'s.
 
 #### Scenario: A brainstorming design is shaped as the EPIC
 
 - **WHEN** a contributor uses `superpowers:brainstorming` in a spine repo
 - **THEN** the resulting design is authored as the change's `proposal.md`, not as a separate
   `docs/superpowers/specs/` file
+
+#### Scenario: Nothing external is installed
+
+- **WHEN** a person starts `epic-planning` without `superpowers`
+- **THEN** the elicitation runs, and the person is not asked to install it
 
 ### Requirement: The repo work loop and the done-checklist are normative
 The root `AGENTS.md` SHALL mandate the repo work loop — the change path (EPIC under `openspec/changes/` for a new, renamed, re-bounded or retired skill or agent; a direct PR from a feature branch for a change that moves no boundary), the branch flow (feature branch off `develop`, PR into `develop`), and the Definition of Done — and SHALL route to their substance rather than restate it. The Definition of Done SHALL exist as exactly one checklist, in `docs/development/README.md` §9; `CONTRIBUTING.md` SHALL link to it and SHALL NOT carry a second checklist.
@@ -202,7 +206,8 @@ Every `skills/<name>/SKILL.md` frontmatter SHALL use only the top-level keys of 
 specification (`name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`) or a
 key on the recorded Claude-only list (`argument-hint`, `disable-model-invocation`), and every
 `metadata` value SHALL be a string. A description longer than 1,024 characters SHALL fail
-validation. Descriptions longer than 600 characters and `SKILL.md` bodies over 500 lines or about
+validation, for a `procedure` skill too; listed skills are held to the lower caps of
+`skill-listing-budget`. `SKILL.md` bodies over 500 lines or about
 5,000 tokens SHALL be reported as advisory notes.
 
 #### Scenario: A skill declares a version at the top level
@@ -286,9 +291,10 @@ otherwise.
 - **THEN** `make validate` fails, naming the file and the link
 
 ### Requirement: Only the agreed top-level folders exist
-The repository's top level SHALL hold only the folders `skills/`, `agents/`, `mods/`, `use-cases/`,
-`openspec/`, `docs/`, `tools/`, `tests/`, `.github/` and `.claude-plugin/`, besides root files, hidden
-tool folders and the generated, committed `bundles/`. Validation SHALL fail otherwise.
+The repository's top level SHALL hold only the folders `skills/`, `agents/`, `mods/`, `quality/`,
+`use-cases/`, `openspec/`, `docs/`, `tools/`, `tests/`, `.github/` and `.claude-plugin/`, besides
+root files, hidden tool folders and the generated, committed `bundles/`. Validation SHALL fail
+otherwise (harden-checks-and-tests DEC-4).
 
 #### Scenario: A new top-level folder appears
 - **WHEN** a change adds a top-level folder outside that list
@@ -296,6 +302,10 @@ tool folders and the generated, committed `bundles/`. Validation SHALL fail othe
 
 #### Scenario: The mods folder
 - **WHEN** the repository holds `mods/navigator/`
+- **THEN** the top-level folder check passes
+
+#### Scenario: The quality folder
+- **WHEN** the repository holds `quality/semgrep/`
 - **THEN** the top-level folder check passes
 
 ### Requirement: A scheduled agent runs from its primary skill where agents cannot load
@@ -395,3 +405,29 @@ zero or several bundles or without its file (D-25).
 #### Scenario: The implementer preloads only an external skill
 - **WHEN** `implementer` lists only `superpowers:test-driven-development` under `skills:`
 - **THEN** the bundle check reports no missing primary skill and still checks that the agent is in exactly one bundle
+
+### Requirement: A quality check is an executable rule and carries no rule text
+The catalogue SHALL have a sixth artifact type, **Quality check**, home `quality/`: an executable
+rule file or a tool configuration that projects fetch and run. A quality check SHALL carry no rule
+text of its own: what it enforces and why SHALL stay with the skill that owns the rule, and the
+check SHALL name that owner. `docs/development/governance.md`, the `AGENTS.md` type table and
+`CLAUDE.md` SHALL name six types (harden-checks-and-tests DEC-4, design D-36).
+
+#### Scenario: A Semgrep rule that explains its own standard
+- **WHEN** a review finds a rule file under `quality/` whose message restates a catalogue entry's text instead of citing its id
+- **THEN** it is a finding, and the message is cut to the entry id and a one-line pointer
+
+### Requirement: Three disciplines ship as our own wrappers
+`meaningfy-core` SHALL hold `test-driven-development`, `systematic-debugging` and
+`verification-before-completion`, each with a body of at most 80 lines in our own words and a provenance
+note that names the upstream source, version, licence and date. A rule that a catalogue skill already owns
+SHALL be named, not restated (DEC-10, D-5).
+
+#### Scenario: The agents find the discipline without superpowers
+- **WHEN** an `implementer` starts a task on a machine without `superpowers`
+- **THEN** `test-driven-development` loads from `meaningfy-core`
+
+#### Scenario: What a check covers
+- **WHEN** a reader looks in `verification-before-completion` for which check answers which question
+- **THEN** it names `test-strategy` and gives no rule of its own
+

@@ -6,7 +6,7 @@ description: >
   opens a session to document, explain or summarise a module, a project or a change. Not for
   delegation; not for changing code or specs.
 type: lead
-model: opus
+model: sonnet
 color: pink
 tools: [Read, Grep, Glob, Edit, Write, Skill, Agent]
 skills:
@@ -34,6 +34,7 @@ and test it on a reader who has not seen the code.
 - `writing-antipatterns` — the genre-conditional defects to avoid.
 - `meaningfy-voice` — the house register.
 - `guardrails` — the cold-reader subagent and the base report.
+- External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 
 ## Dispatch contract
 - **Input:** the person, in a session in the repository, saying what to document and for whom.

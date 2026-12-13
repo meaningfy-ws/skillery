@@ -20,7 +20,11 @@ bundles:
       - rule-steward
       - corpus-repository
       - test-strategy
-    agents: [technical-writer]
+      - test-driven-development
+      - systematic-debugging
+      - verification-before-completion
+      - skill-orchestration
+    agents: [technical-writer, adversarial-reader]
     mods: [no-poll-loops, no-shell-edits, quiet-tools, rules-first]
   - name: meaningfy-consulting
     description: "The advisory role: semantic-technologies coaching, the Decision Package, and executive communication"
@@ -98,7 +102,7 @@ bundles:
       - vault-daily
     agents: []
   - name: meaningfy-navigator
-    description: "See who runs what and where the work stands in Claude Code: a status line and band over the session, workflow and plan drift warnings, hygiene prompts, and actions that run your own commands (Claude Code only, CLI and desktop)"
+    description: "Keep Claude Code on the workflow: hooks that guard actions by the workflow's checks, a reminder, a progress line, plan drift warnings and hygiene prompts (Claude Code only, CLI and desktop)"
     skills: []
     agents: []
     mods: [navigator]

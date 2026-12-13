@@ -1,6 +1,6 @@
 ---
 name: contract-practice
-description: Use this skill when drafting, revising or aligning a contract in a contract repository — "draft the freelance contract for this mission", "the client sent back their version", "does this match the client addendum", "this clause keeps being overridden, propose a new version"; it runs the contract workflow (intake interview, skeleton and variant choice from the library's own guidance, alignment with parent and back-to-back contracts, sorting counterparty changes, clause proposals with sources and reasons) and lists the points a qualified lawyer must review. Not for commercial offers or their statement of work (proposal-writing).
+description: "Use when drafting, revising or aligning a contract in a contract repository: \"draft the freelance contract for this mission\", \"the client sent back their version\", \"does this match the client addendum\", \"propose a new clause version\". Not for offers or SoW (proposal-writing)."
 license: Apache 2.0
 metadata:
   purpose: contracts
@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: any
   maturity: experimental
+  invocation: entry
 ---
 
 # Contract Practice
@@ -67,7 +68,7 @@ work is branched, recorded and reviewed is the repository's own rule.
 | intake | The interview: what is being agreed, between whom, under which parent or back-to-back contract | the open questions answered or marked |
 | draft | Choose skeleton and variant from the library's guidance; draft with unknowns marked | the draft on a branch |
 | align | Check the draft against its parent and back-to-back contracts | the open points |
-| review | Read it whole; build the lawyer-review list | the lawyer-review list |
+| review | Read it whole; the opposing-counsel reader reads the draft before the PR is reported ready; build the lawyer-review list | the reader's findings; the lawyer-review list |
 | negotiate | Sort counterparty changes; revise; sending is the owner's act | revisions on the branch |
 | sign | Signing and registering are the owner's acts, by the repository's process | the owner's confirmation |
 | harvest | Propose library changes from what the contract taught | a proposal PR, or none |
@@ -80,7 +81,9 @@ Ask before drafting, in one round, only what the documents in hand do not answer
 - the contract's kind, and whether a parent contract (a framework, a master agreement) or a
   back-to-back contract (the client side of a subcontract) governs it;
 - the commercial values: duration, volume, price, payment terms;
-- anything the owner already knows to be unusual.
+- anything the owner already knows to be unusual;
+- the success and failure criteria for this contract, which you propose and the owner confirms
+  before you draft.
 
 A value nobody gives you is marked as the repository's instructions say.
 
@@ -127,6 +130,9 @@ Add a point to the *For a qualified lawyer* list when:
 - the parent or back-to-back contracts leave the company exposed on one side and not the other;
 - the question turns on how the law reads, not on what the library says.
 
+A reader's finding on a number, or on a term that changes what a party can claim or must do, is an
+open point: you do not change it.
+
 Your output is not legal advice: it is a draft for the owner and a qualified lawyer. Say so when
 asked for an opinion.
 
@@ -145,6 +151,18 @@ Nothing enters the library until the owner accepts it.
 - **Acting outside the company.** Sending, signing and registering are the owner's acts; prepare
   them, name the repository's command, and wait for the owner to confirm that one action.
 
+## Review profile
+
+The steps, and when they apply, are in `guardrails` (`references/adversarial-reader.md`).
+
+**Succeeds** (example criterion): the counterparty's counsel finds no right given to one side only
+and no obligation that the parent contract does not carry.
+**Fails** (example criterion): one party can end the contract without cause and the other cannot,
+or a term is used without a definition.
+**Reader:** opposing counsel.
+**Attacks:**
+- a gap against the parent or back-to-back contract: a figure, a term or a duty that differs
+
 ## Boundary & Related Skills
 
 **Owns:** the contract workflow; the intake interview; skeleton and variant choice by reading the
@@ -155,9 +173,10 @@ changes; proposals with sources and reasons; the lawyer-review flag; harvesting 
 (the repository's own `AGENTS.md` and docs); how to operate a material repository
 (`corpus-repository`); the commercial offer and its statement of work (`proposal-writing`);
 negotiation strategy, commercial terms and the decision to send, sign or register (the owner's).
+The adversarial reader's brief is `guardrails`'; this skill's own check is its *Review profile*.
 
 **Related:** `corpus-repository` (how to work in the contract repository by its own instructions),
 `proposal-writing` (the commercial offer a contract often follows), `sales-conversations`
 (negotiating with the client before terms reach the contract).
 
-Answers `VER, RSK` in `test-strategy`'s matrix (`references/generic-writing.md`).
+Answers `VAL, VER, ROB, RSK` in `test-strategy`'s matrix (`references/generic-writing.md`).

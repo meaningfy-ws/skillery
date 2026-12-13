@@ -10,7 +10,11 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "types": ["node"],
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "jsx": "react",
+    "jsxFactory": "h",
+    "jsxFragmentFactory": "Fragment",
+    "paths": { "claude-code": ["./.claude-plugin/types/claude-code/index.d.ts"] }
   },
-  "include": ["lib/**/*.ts", "types.d.ts"]
+  "include": ["lib/**/*.ts", "hook.ts", "hook-io.ts", "*.test.ts", "types.d.ts", "register.tsx", "io.ts"]
 }

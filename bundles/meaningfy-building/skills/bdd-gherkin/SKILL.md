@@ -1,6 +1,6 @@
 ---
 name: bdd-gherkin
-description: Write BDD Gherkin feature files and fabricate test data from a specification. Use to project a use case catalogue (Cockburn White/Blue) or turn acceptance criteria or an EPIC into business-language `.feature` scenarios — Scenario Outline with Examples, explicit edge cases, no implementation detail, traced back to use cases. Trigger on "write Gherkin", "write feature files", "BDD scenarios for this acceptance criterion", "derive scenarios from use cases", "fabricate test data".
+description: "Write BDD Gherkin feature files and fabricate test data from a specification. Use to turn a use case catalogue, acceptance criteria or an EPIC into business-language `.feature` scenarios. Trigger on 'write Gherkin', 'write feature files', 'BDD scenarios for this criterion', 'fabricate test data'."
 license: Apache 2.0
 metadata:
   purpose: software-development
@@ -9,6 +9,7 @@ metadata:
   posture: reusable
   stage: verify
   maturity: stable
+  invocation: entry
 ---
 
 # BDD / Gherkin Authoring
@@ -19,7 +20,7 @@ Translate a specification into precise, business-language Gherkin features that 
 **what** the system should do in observable, testable terms — not **how**. This is a
 **design-phase** activity: the `.feature` files are a **PLAN artifact** authored alongside the
 PLAN so `clarity-gate` can score scenario coverage. **Step definitions and production code are NOT
-authored here** — they belong to the implement phase (`superpowers:test-driven-development`).
+authored here** — they belong to the implement phase (`test-driven-development`).
 Scenario *thinking* (what to prove, which edge cases) is elicited in `epic-planning`'s interview.
 
 **Where a use case catalogue exists, it is the source, not the EPIC directly.** When the architecture
@@ -64,6 +65,7 @@ Scenario Outline: <description>
       untraceable, invented behaviour.
 - [ ] Every test-case-spec row and every error-matrix row has a scenario.
 - [ ] `Scenario Outline` used wherever multiple data variations apply.
+- [ ] One `Examples:` row per equivalence class or boundary; no two rows in one class.
 - [ ] No implementation details leak in (no SQL / API paths / class names).
 - [ ] No step joins two actions with 'and'.
 - [ ] Files are syntactically valid Gherkin.
@@ -94,7 +96,7 @@ is always a Gherkin feature tagged `@manual`, never a checklist or a prose list.
 ## Boundary & Related Skills
 
 **Owns:** feature files + test data. **Does NOT** write step definitions or production code
-(that is the implementer's job, following `cosmic-python` + `superpowers:test-driven-development`),
+(that is the implementer's job, following `cosmic-python` + `test-driven-development`),
 and does NOT plan (`epic-planning`) or score specs (`clarity-gate`).
 **Related:** `architecture` (the White/Blue use case catalogue Gherkin projects from), `epic-planning`,
 `epic-delivery` (when sign-off and the traceability check run),

@@ -3,13 +3,12 @@
 # docs/environment/external-dependencies.md and mcp-setup.md; `make validate` checks the fields.
 - name: superpowers
   kind: plugin
-  summary: brainstorming, test-driven-development, systematic-debugging, verification-before-completion,
-    requesting/receiving-code-review, dispatching-parallel-agents, subagent-driven-development
+  summary: optional, for contributors (writing-skills, brainstorming, review and subagent harness skills); switch it off otherwise, since three wrappers in meaningfy-core carry the same skill names
   source: obra/superpowers
-  pin: 'unpinned: installed from the source head'
-  provenance: not reviewed
-  used_by: CLAUDE.md/AGENTS.md routing, epic-planning, guardrails, spec-stewardship
-  skills: [brainstorming, writing-plans, executing-plans, test-driven-development, systematic-debugging, verification-before-completion, requesting-code-review, receiving-code-review, dispatching-parallel-agents, subagent-driven-development]
+  pin: '7.0.2'
+  provenance: MIT, not reviewed
+  used_by: "contributors only (optional): `writing-skills`"
+  skills: [brainstorming, writing-plans, executing-plans, requesting-code-review, receiving-code-review, dispatching-parallel-agents, subagent-driven-development]
   claude_install: plugin marketplace
 - name: ponytail
   kind: plugin
@@ -228,6 +227,14 @@
   provenance: not reviewed
   used_by: project-setup templates (`make check-makefile`), `quality/checkmake/`, `tests/test_quality.py`
   claude_install: the release binary on PATH (skillery, by hand) or `make quality-tools` (a project, checked against `scripts/quality/tools.sha256`)
+- name: Vale
+  kind: cli-tool
+  summary: 'the prose linter behind `quality/vale/`, report-only; MIT, [errata-ai/vale](https://github.com/errata-ai/vale)'
+  source: GitHub release binaries of errata-ai/vale
+  pin: '3.29.0'
+  provenance: not reviewed
+  used_by: technical-writing (the `verify` phase of the documentation workflow), `quality/vale/`, `tests/test_quality.py`
+  claude_install: the release binary on PATH, then `vale sync --config <ini>` for the styles `quality/vale/external.json` pins
 - name: Hypothesis
   kind: framework
   summary: 'the property-based testing library of the tester and, from stage 3 of `harden-checks-and-tests`, of `tests/test_quality_properties.py`; MPL-2.0, [HypothesisWorks/hypothesis](https://github.com/HypothesisWorks/hypothesis)'
@@ -240,7 +247,7 @@
   kind: framework
   summary: 'contract-driven API tests from an OpenAPI schema, used by the tester; MIT, [schemathesis/schemathesis](https://github.com/schemathesis/schemathesis)'
   source: PyPI schemathesis
-  pin: '4.33.4'
+  pin: '4.34.4'
   provenance: not reviewed
   used_by: project-setup templates (the `test` group of a project with an API, from stage 2 of `harden-checks-and-tests`)
   claude_install: pip, in the project's `test` group
@@ -252,7 +259,7 @@
   source: meaningfy-ws/agent-rules-books (Meaningfy fork of ciembor/agent-rules-books)
   pin: 893a88a6fce3a80c565bf39ac65021b43a8b2990 (the commit read in full)
   provenance: 'MIT; distils third-party books (accepted risk); read in full at 893a88a6 on 2026-11-15; reading records in the evidence/reading/ folder of the change orchestrate-external-skills (active or archived)'
-  used_by: lean-skills (cosmic-python and the engineering skills name them); skill-orchestration (from stage 2)
+  used_by: lean-skills (cosmic-python and the engineering skills name them); skill-orchestration
   claude_install: '`DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill refactoring working-effectively-with-legacy-code a-philosophy-of-software-design clean-architecture --agent claude-code --global --yes`'
 - name: agent-rules-books/meaningfy-architecture
   kind: skill
@@ -262,7 +269,7 @@
   source: meaningfy-ws/agent-rules-books (Meaningfy fork of ciembor/agent-rules-books)
   pin: 893a88a6fce3a80c565bf39ac65021b43a8b2990 (the commit read in full)
   provenance: 'MIT; distils third-party books (accepted risk); read in full at 893a88a6 on 2026-11-15; reading records in the evidence/reading/ folder of the change orchestrate-external-skills (active or archived)'
-  used_by: lean-skills (cosmic-python and the engineering skills name them); skill-orchestration (from stage 2)
+  used_by: lean-skills (cosmic-python and the engineering skills name them); skill-orchestration
   claude_install: '`DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill domain-driven-design designing-data-intensive-applications patterns-of-enterprise-application-architecture release-it --agent claude-code --global --yes`'
 - name: wondel-ai-skills/meaningfy-sales
   kind: skill
@@ -272,7 +279,7 @@
   source: meaningfy-ws/wondel-ai-skills (Meaningfy fork of wondelai/skills)
   pin: c5265583b1a9740f06831e1d3e89b35bba3eb430 (the commit read in full)
   provenance: 'MIT; distils third-party books (accepted risk); read in full at c5265583 on 2026-11-16; reading records in the evidence/reading/ folder of the change orchestrate-external-skills (active or archived)'
-  used_by: skill-orchestration (from stage 2); the sales skills point there (from stage 3)
+  used_by: skill-orchestration; the sales skills point there (from stage 3)
   claude_install: '`DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill negotiation hundred-million-offers mom-test obviously-awesome jobs-to-be-done influence-psychology predictable-revenue monetizing-innovation storybrand-messaging one-page-marketing made-to-stick crossing-the-chasm scorecard-marketing --agent claude-code --global --yes`'
 - name: wondel-ai-skills/meaningfy-consulting
   kind: skill
@@ -282,7 +289,7 @@
   source: meaningfy-ws/wondel-ai-skills (Meaningfy fork of wondelai/skills)
   pin: c5265583b1a9740f06831e1d3e89b35bba3eb430 (the commit read in full)
   provenance: 'MIT; distils third-party books (accepted risk); read in full at c5265583 on 2026-11-16; reading records in the evidence/reading/ folder of the change orchestrate-external-skills (active or archived)'
-  used_by: skill-orchestration (from stage 2)
+  used_by: skill-orchestration
   claude_install: '`DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill good-strategy-bad-strategy high-output-management --agent claude-code --global --yes`'
 - name: wondel-ai-skills/meaningfy-core
   kind: skill
@@ -292,7 +299,7 @@
   source: meaningfy-ws/wondel-ai-skills (Meaningfy fork of wondelai/skills)
   pin: c5265583b1a9740f06831e1d3e89b35bba3eb430 (the commit read in full)
   provenance: 'MIT; read in full at c5265583 on 2026-11-16; reading records in the evidence/reading/ folder of the change orchestrate-external-skills (active or archived)'
-  used_by: skill-orchestration (from stage 2); technical-writing points there (from stage 3)
+  used_by: skill-orchestration; technical-writing points there (from stage 3)
   claude_install: '`DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes`'
 - name: skills-cli
   kind: cli-tool

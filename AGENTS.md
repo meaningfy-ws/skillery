@@ -103,6 +103,7 @@ engines and the LinkML toolchain, whose tests run only locally), plus the
 
 ## Working conventions
 
+- Never save effort on understanding; scale only the output: *Diligence* in the `guardrails` skill.
 - Never poll: run one background command and wait for its notice.
 - Edit files with the edit tool, never a shell or script (`sed`, a `python` heredoc). A pipe may
   filter command output; generated files are written only by their generator.
@@ -117,7 +118,7 @@ engines and the LinkML toolchain, whose tests run only locally), plus the
 - **Commits** — conventional commits are mandatory; see the
   [`skills/meaningfy-git-workflow`](skills/meaningfy-git-workflow) skill for the full standard.
 - **Spine / OpenSpec conventions** — the durable spec spine lives in [`openspec/`](openspec/) (the live OpenSpec instance + the forked `meaningfy` schema); how this repo runs it is in [`docs/development/spine.md`](docs/development/spine.md).
-- **External method skills land in the spine (binding).** `superpowers` (brainstorming, writing-plans, executing-plans, TDD, …) provides *disciplines*, not a parallel spec system. In a spine-wired repo, their artifacts MUST land in the spine, never in a `docs/superpowers/` tree: a **brainstorming** design feeds the **EPIC** (`openspec/changes/<id>/proposal.md`); **writing-plans is SUPERSEDED** by the **PLAN** (`design.md` + `tasks.md`, gated by `clarity-gate`); execution uses `superpowers:test-driven-development` / `subagent-driven-development`, tracked via the opsx apply command (`/opsx:apply`). The verb↔artifact map is in [`docs/development/workflows.md`](docs/development/workflows.md#superpowers--spine). skillery **dogfoods this**: its own non-trivial changes are `openspec/changes/` EPICs.
+- **External method skills land in the spine (binding).** Outside method skills (`superpowers`, optional for contributors: switch the plugin off, since both ship the same skill names) provide *disciplines*, not a parallel spec system. In a spine-wired repo, their artifacts MUST land in the spine, never in a `docs/superpowers/` tree: a **brainstorming** design feeds the **EPIC** (`openspec/changes/<id>/proposal.md`); **writing-plans is SUPERSEDED** by the **PLAN** (`design.md` + `tasks.md`, gated by `clarity-gate`); execution uses `test-driven-development`, tracked via the opsx apply command (`/opsx:apply`). The verb↔artifact map is in [`docs/development/workflows.md`](docs/development/workflows.md#superpowers--spine). skillery **dogfoods this**: its own non-trivial changes are `openspec/changes/` EPICs.
 - **Subagents** — before spawning one, follow *Subagent dispatch* in the `guardrails` skill: spawn
   only when it pays, brief it fresh, take the base report back, and have finished work checked by a
   second subagent.
@@ -136,7 +137,7 @@ leaves both files untouched.
 
 This project is indexed by GitNexus as **skillery**. The lead runs it at two points of a stage:
 
-- At stage start: the index once, then `impact({target, direction: "upstream"})` per task, on the task's symbols, pasted into the brief; a HIGH or CRITICAL result goes to the developer before the brief.
+- At stage start: the index once, then `impact({target, direction: "upstream"})` per task, on the task's symbols, pasted into the brief; a HIGH or CRITICAL result splits the task as a `D-n` (`epic-delivery`, stage loop, Prepare).
 - Before the stage's last commit: the index, `detect_changes()` and `impact` once.
 - Without a lead, the session runs impact once before its first edit and the change check once before its commit, and brings a HIGH or CRITICAL result to the developer.
 - Re-index with `npx gitnexus analyze --skip-agents-md`; it leaves this block untouched.

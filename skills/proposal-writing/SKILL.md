@@ -1,6 +1,6 @@
 ---
 name: proposal-writing
-description: "Produce the proposal + Statement of Work (SoW) that frames the paid Proof of Value offer — with an explicit in/out scope boundary, priced as a fixed frame. It frames the Proof of Value offer for a qualified need (qualification is `sales-qualification`), prices it (delegating the numbers to `estimation`), and writes the proposal + SoW. It OWNS proposal/SoW production and the scope-boundary discipline; it DELEGATES pricing/effort to `estimation`, executive framing to `executive-communication`, and the Proof of Value deliverable definition to `decision-package`. Triggers — \"write a proposal\", \"draft the SoW / Statement of Work\", \"scope boundary for this engagement\", \"fixed-cost proposal\", \"frame the Proof of Value offer\". Not for producing the Decision Package itself (that is `decision-package`), not for free presale (that is `semantic-consulting-coach`)."
+description: "Produce the proposal and Statement of Work (SoW) that frames the paid Proof of Value offer, with an explicit in/out scope boundary, priced as a fixed frame. Triggers: \"write a proposal\", \"draft the SoW\", \"scope boundary for this engagement\", \"fixed-cost proposal\". Not for the Decision Package (decision-package)."
 license: Apache 2.0
 metadata:
   purpose: proposals
@@ -9,6 +9,7 @@ metadata:
   posture: profiled
   stage: sell
   maturity: stable
+  invocation: entry
 ---
 
 # Proposal Writing
@@ -37,11 +38,13 @@ section 8 holds the stop/extend mechanics, and whose section 9 names the clean h
    *"what do we do first, and why?"*, not *"is this relevant?"*. If they have not, this is still
    presale; do **not** write a paid Proof of Value proposal yet (see the boundary discipline in
    `semantic-consulting-coach`: engagement model). Capture the
-   problem, the deciding persona, the measurable outcome, and the constraints.
+   problem, the deciding persona, the measurable outcome, and the constraints. Propose the success
+   and failure criteria (see *Review profile* below); the owner confirms them before drafting.
 2. **Frame the Proof of Value offer.** State what the Proof of Value delivers — the Decision Package (recommendation,
    in/out scope, pilot→scale roadmap, buy/build/defer, ready-to-contract execution brief; see
    `decision-package`). Frame it answer-first as the offer that makes
    committing safe, not as open-ended discovery.
+   External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 3. **Price it as a fixed frame** — via `estimation`. Hand `estimation` the
    work breakdown the offer implies; take back the effort range, the contingency, and the
    assumptions/exclusions. The SoW scope boundary and the estimate's exclusions are the **same list**
@@ -51,6 +54,8 @@ section 8 holds the stop/extend mechanics, and whose section 9 names the clean h
    [`assets/sow-template.md`](assets/sow-template.md). Write the proposal in the executive
    voice (`executive-communication`);
    write the SoW as the contractual companion that pins scope, deliverables, price, and exclusions.
+5. **Have it read.** Before hand-over, read `references/adversarial-reader.md` of `guardrails`:
+   it holds the brief you start the adversarial reader with, against the review profile below.
 
 ## Rules
 
@@ -85,6 +90,18 @@ in-scope, out-of-scope, fixed-frame and handover checks, and the one invariant t
 | Does the proposal open with the recommendation? | the reader hunts for the offer | rewrite answer-first (`executive-communication`) |
 | Is every price traced to an `estimation` worksheet? | the frame is a guess | run `estimation` first |
 
+## Review profile
+
+The steps, and when they apply, are in `guardrails` (`references/adversarial-reader.md`).
+
+**Succeeds** (example criterion): the budget holder can say in two minutes what they get, what it
+costs and what is excluded, and has no question left before signing.
+**Fails** (example criterion): a deliverable is in scope but not in the price, or priced but out
+of scope.
+**Reader:** a sceptical buyer who must defend the spend.
+**Attacks:**
+- a claim about our past work that names no engagement: no client, no year, no piece of work
+
 ## Boundary & Related Skills
 
 **This skill OWNS:** producing the **proposal + SoW**, and the **scope-boundary (in/out)
@@ -100,7 +117,8 @@ honest.
   `decision-package`.
 - Coaching whether/how to run the Proof of Value and holding the free→paid boundary →
   `semantic-consulting-coach`.
+- The adversarial reader's brief → `guardrails`; this skill's own check is its *Review profile*.
 
 **Related:** `estimation`, `decision-package`, `sales-qualification` (hands over the qualified deal and its dossier), `sales-conversations`, `executive-communication`, `semantic-consulting-coach`, `writing-antipatterns` (Contract/specification genre failure modes for the SoW half of this skill's output), `contract-practice` (the contract that follows an accepted offer).
 
-Answers `VER, RSK` in `test-strategy`'s matrix (`references/generic-writing.md`).
+Answers `VAL, VER, ROB, RSK` in `test-strategy`'s matrix (`references/generic-writing.md`).

@@ -1,41 +1,86 @@
 # Mods — the developer guide
 
 A **mod** is the fifth artifact type (see [`governance.md`](governance.md)): a Claude Code hooks
-module that watches session events, shows state above the prompt and in the status line, runs
-commands a person could type, or denies a command. It carries no method. Every rule, threshold and
+module that watches session events, runs commands a person could type, or denies a command. It carries no method. Every rule, threshold and
 phase list it uses is a data file in the skill that owns it, read at run time.
 
 A mod is a hooks module in one of two forms. An **engine `modules` mod** has a `hooks.json` that
-names `modules`, plus `config.json`, `types.d.ts` and `register.tsx`. A **plain command-hooks mod**
-has only a `hooks.json` with command hooks, and whatever scripts it runs.
+names `modules`, plus `config.json`, `types.d.ts` and `register.tsx`; it may carry command hooks as
+well. A **plain command-hooks mod** has only a `hooks.json` with command hooks, and whatever scripts
+it runs.
 
-skillery has two mods. `navigator` is the modules mod; people install it through the
-`meaningfy-navigator` bundle, and the user guide is
-[`docs/environment/navigator.md`](../environment/navigator.md). `no-poll-loops` is the plain one:
-a `PreToolUse` hook on `Bash` that runs `no-poll-loops.mjs` and denies a sleep loop (exit 2 with a
-message); `meaningfy-core` carries it. This page is for whoever changes them; the sections below describe the modules form, and
-[`no-poll-loops`](#no-poll-loops) has its own section. The design it follows is the PLAN of the `navigator` change
-(`openspec/changes/navigator/design.md`); this page points to it and does not restate it.
+skillery has six mods. `navigator` is the modules mod, and it also carries command hooks; people
+install it through the `meaningfy-navigator` bundle, and the user guide is
+[`docs/environment/navigator.md`](../environment/navigator.md). The other five are plain:
+[`no-poll-loops`](#no-poll-loops), [`no-shell-edits`](#no-shell-edits) and
+[`quiet-tools`](#quiet-tools) and `rules-first` (all in `meaningfy-core`; [`hooks.md`](hooks.md)
+describes `rules-first`), and [`lawyer-refusals`](#lawyer-refusals) (`meaningfy-legal`). This page is for whoever changes
+them; the sections up to *Events and signals* describe navigator. The design it follows is the PLAN
+of the `workflow-engine` change (`openspec/changes/archive/2026-12-13-workflow-engine/design.md`), which builds on the
+`navigator` change (`openspec/changes/navigator/design.md`); this page points to them and does not
+restate them.
+
+## Two runtimes
+
+Navigator runs in two places at once, from one `hooks.json`:
+
+| Runtime | Declared by | Does |
+|---|---|---|
+| **Command hooks** | the `hooks` entries of `hooks.json`: `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `UserPromptSubmit`, `SessionStart`, `Stop`, each running `node hook.mjs` (30 s) | decide: allow, warn or deny a call, remind the model, hold a turn, write the progress report |
+| **The in-app module** | `"modules": ["./register.tsx"]` | track the session (events become signals) and answer the `/navigator` commands; it decides nothing |
+
+The command hooks work in the terminal and in the desktop app alike. Only they refuse. The in-app
+module needs the engine's `claude-code` declaration to type-check (see *Checks*). Both read the same
+`lib/`, so a rule has one home. The command hooks do not keep the state in memory: each call replays
+the session's transcript into the same signals (design D-2), and a cache in the repository's git
+folder only saves time.
+
+Node 23.6 or later runs `hook.mjs` and `hook.ts`, because they are TypeScript that Node runs
+without a flag. The launcher is plain JavaScript so that a failed load can still deny a guarded
+action (design D-7).
 
 ## Structure
 
 ```
 mods/navigator/
-  hooks.json      {"hooks": {}, "modules": ["./register.tsx"]}
-  config.json     the settings, rendered into the bundle's plugin.json as userConfig
+  hooks.json      command hooks (hook.mjs, which decides) beside "modules": ["./register.tsx"]
+  hook.mjs        the launcher: plain JavaScript, one deadline, a built-in fallback when the rest fails to load
+  hook.ts         the hook adapter: `main(input)` turns one hook event into the JSON to print; asks lib/, decides nothing itself
+  hook-io.ts      the adapter's I/O: files, git, gh, processes; lib/ never imports it
+  gate.mjs        the gate runner, `node gate.mjs <workflow>/<gate>` (design D-3)
+  config.json     the settings, rendered into the bundle's plugin.json as userConfig ({} for none)
   types.d.ts      the $.state contract (interface PluginState); self-contained, no imports
-  register.tsx    the hooks: events → signals → reduce → state; draws
-  io.ts           register.tsx's I/O half (files, git, the engine), no decisions
-  tsconfig.json   strict type check of lib/
-  lib/*.ts        pure functions, no I/O, tested by the *.test.ts beside them (process-drift.ts
-                  through phase.test.ts, as it runs)
+  register.tsx    tracking: events → signals → reduce → state; the /navigator commands; decides nothing
+  io.ts           register.tsx's I/O half (files, git, the engine); may import hook-io.ts
+  tsconfig.json   strict type check of lib/ and the files above
+  tsconfig.no-engine.json  the same without register.tsx and io.ts, for a machine with no engine declaration
+  lib/*.ts        the pure core: no I/O, tested by the *.test.ts beside them
 ```
 
-The split is the whole testing strategy. `register.tsx` and `io.ts` pass `$` only to functions
-declared at the top of a file (an engine rule). It reads files, runs git and hooks events; it
-turns what it sees into *signals* and hands them to `reduce` in `lib/state.ts`, the only writer of
-the state. Everything in `lib/` is plain TypeScript that runs under Node, so `make mods` tests it
-without Claude Code.
+The split is the whole testing strategy. **`lib/` is the pure core**: plain TypeScript that runs
+under Node, so `make mods` tests it without Claude Code. The two adapters sit on it and share it.
+`hook.mjs` loads `hook.ts`, which reads through `hook-io.ts` and asks `lib/` for every decision
+(`guard.ts`, `strict.ts`, `protect.ts`, `gate-check.ts`, `progress.ts`, `transcript.ts`). A file in
+`lib/` imports no I/O module and no skillery-specific path (design D-1); `hook.ts` and `register.tsx`
+both import from it. `register.tsx` and `io.ts` pass `$` only to functions declared at the top of a
+file (an engine rule). It reads files, runs git and hooks events; it turns what it sees into
+*signals* and hands them to `reduce` in `lib/state.ts`, the only writer of the state.
+
+### Working on the engine
+
+- A rule or a decision goes into `lib/` as a pure function with its test beside it; the adapters
+  only gather the facts it asks for and print what it returns. If a change makes `hook.ts` decide,
+  move the decision to `lib/`.
+- `hook.mjs` must stay loadable when `hook.ts` is not: it imports nothing from `lib/`, and its list
+  of guarded actions is a deliberately coarse copy (design D-7). Change the list and the real
+  recogniser together.
+- Run `make mods` after any change here. It runs the `lib/` and top-level `*.test.ts` files under
+  Node (`--experimental-strip-types`), the `*.test.mjs` files, and the type check (see *Checks*).
+  `hook-spawns.test.ts`, `hook-stop.test.ts`, `hook-reminder.test.ts`, `hook-adapter.test.ts` and
+  `hook-perf.test.ts` run the adapter end to end; `gate.test.ts` runs the runner.
+- A workflow file's gates have a test per default file (`lib/*-workflow.test.ts`) that pins what is
+  refused and what is allowed.
+- Edit `mods/`, never the copy under `bundles/`; run `make bundles` after.
 
 ## State contract
 
@@ -77,8 +122,10 @@ renders, for that bundle:
   `types` and `userConfig` when the bundle's modules mod has a `types.d.ts` and a `config.json`.
 
 The generator requires `hooks.json` of every mod, and `config.json`, `types.d.ts` and
-`register.tsx` only when `hooks.json` names `modules`. Only a modules mod gets `data/`. A mod's
-`*.test.mjs` and `*.test.ts` do not ship.
+`register.tsx` only when `hooks.json` names `modules`. A mod may carry both command hooks and
+`modules` (navigator does). `config.json` may be `{}`, and then the plugin declares no `userConfig`.
+Only a modules mod gets `data/`. A mod's `*.test.mjs` and `*.test.ts`, and any `fixtures` folder,
+do not ship, and the byte comparison skips them.
 
 The mod reads its data only under `${plugin root}/data/`, which is the same path in development and
 after install. That is the modules mod's seam. A plain mod has a second one: it may read
@@ -100,8 +147,7 @@ list of its entry in [`dependencies.yaml`](../../dependencies.yaml).
 
 A phase may carry a `criteria` key: `{"succeeds": "...", "fails": "..."}`, two non-empty strings that
 name the evidence of success and of failure. The validator accepts it, checks its shape when it is
-present and never requires it, so a repository's own file need not have it. The band does not show
-it. The default files all have it
+present and never requires it, so a repository's own file need not have it. The default files all have it
 ([`workflows.md`](workflows.md#workflow-files) names the lint that holds that). For example, the
 `decide` phase of epic shaping:
 
@@ -134,12 +180,17 @@ decisions DD-36 and DD-38 record how they read the file.
    for a subagent or hygiene check), or from `navigate` in
    `lib/phase.ts` when it runs at a phase boundary (leaving or entering).
 
-### Adding an action
+### Adding a guarded action
 
-An action is a command a person could type (DEC-6). Add a pure function in `lib/actions.ts` that
-returns the command line; `register.tsx` resolves it against the installed commands
-(`commandFor`) and submits it as typed, or toasts that it is not installed. Draw its button in the
-`ui.render` hook only when the function returns something.
+There are no buttons: `register.tsx` only tracks the session and answers `/navigator`, and the
+command hooks decide in `hook.ts` over the pure `lib/`. A guarded action is a command or tool call
+the engine recognises and may refuse (DEC-6). To guard a new one:
+
+1. Teach `recognise` in `lib/guard.ts` to return an `Action` for it, of an existing `GuardKind`
+   (`ship`, `merge`, `publish`, `archive`) or one of the rules' kinds (`commit`, `spawn`, `consent`); add its test in `lib/guard.test.ts`.
+2. If it needs a fact the hook must read (a tree, a pull request, a file), name it in the action's
+   `TreeSpec` or `Facts`; `hook.ts` gathers the facts (`gatherFacts`, `treeOf`) and `decide` stays pure.
+3. A workflow file guards it with `guards` on a `check` or `file` gate; `gatesGuarding` finds them.
 
 ### Adding a strict rule
 
@@ -148,8 +199,10 @@ returns the command line; `register.tsx` resolves it against the installed comma
 2. Add an entry with the same `id` to `STRICT_RULES` in `lib/strict.ts` and a pure decision
    function beside it that returns `allow`, `deny` (through `denyText`, which names every way out)
    or a rewrite; test it. The lint check `mod_bindings_match` fails until both sides agree.
-3. Ask it from the hook in `register.tsx` *before* `next(e)`; a throw there falls through to
-   `next(e)`, so a broken rule allows (DD-11).
+3. Reach it from `decide` in `lib/guard.ts`, which `hook.ts` calls for a `PreToolUse` event; the
+   hook answers the person and the model from the `Decision`. A rule that cannot load or throws
+   does not allow: in a spine repository `hook.mjs` denies a guarded action and names the error
+   (D-7); only an unguarded action runs. `register.tsx` asks no rule.
 
 ## Events and signals
 
@@ -161,17 +214,16 @@ them, then `lib/lean.ts` feeds the subagent and hygiene checks.
 | `session.start`, a `clear`/`resume`/`branch` to a new session | `Started`, `RootFollowed` (the start root, or the one carried), `ThresholdsRead`, `WorkflowsRead`, `ChangeRead`, `AcceptedRead`, `PrMerged` (when `gh pr view` says so) |
 | `skill.prompt` | `SkillLoaded`, credited to an in-flight `Skill` call, a just-started subagent, a pending spawn, else the lead (`lib/attribution.ts`) |
 | `tool.call` Skill | `SkillCallStarted` before it runs, `SkillCallEnded` after (in a `finally`) |
-| `tool.call` Bash (after it ran; strict decides before) | `ToolUsed`, `ToolRan`; after an ok `gh pr merge`, `PrMerged` when `gh pr view` says so |
+| `tool.call` Bash (after it ran; the hook decides) | `ToolUsed`, `ToolRan`; after an ok `gh pr merge`, `PrMerged` when `gh pr view` says so |
 | `tool.call` any other tool but Skill | `ToolUsed` |
 | `tool.call` by a subagent, any tool | `AgentCalled`; `AgentRooted` on its first call |
 | `tool.call` Edit, Write, NotebookEdit | `RootFollowed` first when the lead's file is in another worktree of the repository, then `FileTouched` |
 | `prompt.submit` (typed or Remote Control) | `UserPrompted` |
-| `agent.spawn` (not a resume) | `SpawnAsked` before it runs (strict decides then), `SpawnStarted` before, `SubagentSpawned` and `SpawnResolved` after |
+| `agent.spawn` (not a resume) | `SpawnAsked` before it runs (tracking only; the hook decides), `SpawnStarted` before, `SubagentSpawned` and `SpawnResolved` after |
 | `turn.complete` of a subagent | `SubagentFinished` |
-| `turn.complete` of the main loop | `RootFollowed` (branch re-read, or the fall-back), `AnswerShown`, `ChangeRead`, `AcceptedRead`, `PlanRead`, `PrMerged` (when it can matter), `TurnEnded`, `SetPending` (Reconcile's second step) |
+| `turn.complete` of the main loop | `RootFollowed` (branch re-read, or the fall-back), `AnswerShown`, `ChangeRead`, `AcceptedRead`, `PlanRead`, `PrMerged` (when it can matter), `TurnEnded` |
 | `session.compact` | `Compacted` |
-| `/navigator …` and the band's buttons | `SetBand`, `SetLine`, `SetMode`, `Accepted`, `SetPending`, `ToolRan` (Validate) |
-| `prompt.compose` (strict) | none: adds the phase reminder |
+| `/navigator …` | `SetMode`, `Accepted`, `ToolRan` (Validate); `mode` and `accept` also append the acts-log line the hook appends |
 
 ## no-poll-loops
 
@@ -211,7 +263,7 @@ Quoted text, a `bash -c` body excepted, is not read, so a commit message that sa
 The exit is 2 with a message that tells him to ask the owner to confirm that one action, or to ask
 the owner for the Odoo values; errors fail open. The contract workflow names no command, so the
 match is by name, not by the repository's own file: a command named otherwise is not caught (the
-`Refuses` prose still holds). His `Agent` tool is scoped to `Explore` and `checker`, so no subagent
+`Refuses` prose still holds). His `Agent` tool is scoped to `Explore`, `checker` and the adversarial reader, so no subagent
 reaches what the hook denies.
 
 ## quiet-tools
@@ -229,10 +281,14 @@ come from skillery-performance-improvement D-10.
 ## Checks
 
 - `make mods` (part of `make validate`) runs the `lib/` unit tests and each mod's `*.test.mjs` with
-  Node's test runner and type-checks the mods that have a `tsconfig.json` with `tsc`; `register.tsx` and `io.ts` need the engine's types, so they are
-  type-checked by hand check H-5.
+  Node's test runner and type-checks the mods that have a `tsconfig.json` with `tsc` (through `tools/mod_types.sh`).
+  `register.tsx` and `io.ts` need the engine's `claude-code` declaration, which Claude Code writes on
+  the machine and which is git-ignored (`mods/navigator/.claude-plugin/`). The script copies the
+  newest local copy there and checks both files; where none is found (CI) it prints one line, skips
+  the two files (`tsconfig.no-engine.json`) and checks the rest. Run Claude Code once, or load the
+  mod, to get the declaration locally.
 - By hand, after a change to `register.tsx`: `claude plugin validate bundles/meaningfy-navigator`,
-  then `claude --plugin-dir bundles/meaningfy-navigator` in this repo, and check the status line
-  and the band on the terminal. On the desktop app, install the bundle from the working-copy
+  then `claude --plugin-dir bundles/meaningfy-navigator` in this repo, and check `/navigator` and a
+  denial on the terminal. On the desktop app, install the bundle from the working-copy
   marketplace and check the same. The checks and their results are recorded under the change's
   `evidence/` folder.

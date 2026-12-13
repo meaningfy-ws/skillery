@@ -2,7 +2,7 @@
 #   binding axes: mechanism = git | ci | agent | mod ; phase = quality | phase-gate
 #   provenance: { skill: <name> } OR { rule: "<MUST/NEVER rule in a binding>" }
 # A single intent MAY carry several bindings (e.g. a ci PR-check AND an agent pre-apply gate).
-version: 3.25.0
+version: 4.0.0
 
 hooks:
   # ---- git / quality ----
@@ -202,7 +202,7 @@ hooks:
     bindings: [{ mechanism: ci, phase: phase-gate, trigger: PR }]
   - id: brainstorm-before-build
     intent: Design fed the EPIC (brainstorm before building)
-    provenance: { skill: superpowers:brainstorming }
+    provenance: { skill: epic-planning }
     bindings: [{ mechanism: agent, phase: phase-gate, trigger: SessionStart }]
   - id: active-change-guard
     intent: Branch matches change-id before editing tasks
@@ -230,17 +230,17 @@ hooks:
     bindings: [{ mechanism: agent, phase: quality, trigger: Stop }]
   - id: review-feedback-discipline
     intent: On receiving review — verify, don't blind-implement
-    provenance: { skill: superpowers:receiving-code-review }
+    provenance: { skill: meaningfy-code-review }
     bindings: [{ mechanism: agent, phase: phase-gate, trigger: UserPromptSubmit }]
 
   # ---- meta / agent discipline ----
   - id: skill-first-discipline
     intent: Load the process skill before build/write/review
-    provenance: { skill: superpowers:using-superpowers }
+    provenance: { skill: guardrails }
     bindings: [{ mechanism: agent, phase: phase-gate, trigger: UserPromptSubmit }]
   - id: verify-before-complete
     intent: Verify "done" claims against evidence
-    provenance: { skill: superpowers:verification-before-completion }
+    provenance: { skill: verification-before-completion }
     bindings: [{ mechanism: agent, phase: quality, trigger: Stop }]
   - id: agent-stop-validate
     intent: Run `make validate` (scoped) at session end
@@ -259,7 +259,7 @@ hooks:
     provenance: { skill: guardrails }
     bindings: [{ mechanism: agent, phase: quality, trigger: PreToolUse(Bash) }]
   - id: no-poll-loops
-    intent: Deny a Bash sleep loop (while/until/for with sleep, watch -n); wait in the foreground or once in the background
+    intent: Deny a Bash sleep loop (while/until/for with sleep, watch -n), bare or wrapped (bash -c, sh -c, zsh -c, env, nohup, sudo); wait in the foreground or once in the background
     provenance: { skill: guardrails }
     bindings: [{ mechanism: mod, phase: quality, trigger: PreToolUse(Bash) }]
   - id: lawyer-refusals
@@ -275,10 +275,11 @@ hooks:
     provenance: { skill: guardrails }
     bindings: [{ mechanism: mod, phase: quality, trigger: PreToolUse(Bash) }]
   - id: rules-first
-    intent: Print the rule routing at session start; deny a memory write of a feedback or user note, a preference goes to the rulebook
+    intent: Print the rule routing at session start; give a subagent whose role has an activity its rules at its start; deny a memory write of a feedback or user note, a preference goes to the rulebook
     provenance: { skill: rulebook }
     bindings:
       - { mechanism: mod, phase: quality, trigger: SessionStart }
+      - { mechanism: mod, phase: quality, trigger: SubagentStart }
       - { mechanism: mod, phase: quality, trigger: PreToolUse(Write|Edit|MultiEdit) }
   - id: feature-branch-before-commit
     intent: Ensure on a feature branch before git commit
@@ -286,18 +287,18 @@ hooks:
     bindings: [{ mechanism: agent, phase: quality, trigger: PreToolUse(Bash) }]
   # ---- navigator strict mode (a mod) ----
   - id: navigator-strict-commit
-    intent: In strict repos, block a commit while the phase's expected skill or gate is missing
+    intent: In strict mode (the default), block a commit while the phase's expected skill or gate is missing, outside a building workflow; in a building one, allow it with a warning recorded in deviations.md (DD-32); the model is told what to run, the person the way out
     provenance: { skill: epic-delivery }
     bindings: [{ mechanism: mod, phase: phase-gate, trigger: tool.call(git commit) }]
   - id: navigator-strict-archive
-    intent: In strict repos, block an archive while plan or process drift is open and not accepted
+    intent: In strict mode (the default), block an archive while plan or process drift is open and not accepted, outside a building workflow; in a building one, allow it with a warning recorded in deviations.md (DD-32); the model is told what to run, the person the way out
     provenance: { skill: spec-stewardship }
     bindings: [{ mechanism: mod, phase: phase-gate, trigger: tool.call(openspec archive) }]
   - id: navigator-strict-spawn
-    intent: In strict repos, keep a subagent spawn within the model rule and the appetite's review set
+    intent: In every mode (DD-32), deny a subagent spawn over the appetite's review set or asking a model above the caller's (denied, never rewritten, never accepted); the model is told why and what is allowed, so it retries, and the person is asked nothing
     provenance: { skill: guardrails }
     bindings: [{ mechanism: mod, phase: phase-gate, trigger: agent.spawn }]
   - id: navigator-strict-reminder
-    intent: In strict repos, remind the model of the current phase, its expected skills and gates
+    intent: In strict mode (the default), remind the model of the current phase, its expected skills and gates
     provenance: { skill: epic-delivery }
     bindings: [{ mechanism: mod, phase: quality, trigger: prompt.compose }]

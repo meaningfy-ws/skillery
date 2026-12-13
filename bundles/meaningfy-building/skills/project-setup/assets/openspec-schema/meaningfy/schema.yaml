@@ -140,6 +140,10 @@ artifacts:
       - **Algorithm / approach**: the shape of the solution; concrete worked
       examples; **anti-patterns** to avoid, as a table: don't / do instead / why.
 
+      - **Invariants**: what must stay true whatever path writes the data: id,
+      invariant (checkable by a property test), example (holds; breaks), write
+      paths that can break it, test.
+
       - **Error matrix**: failure mode → how it is detected → expected handling.
 
       - **Risks / Trade-offs**: [Risk] → Mitigation.
@@ -206,6 +210,6 @@ apply:
   instruction: |
     Read the EPIC (proposal.md), the PLAN (design.md + tasks.md), and the specs
     deltas. Confirm the clarity gate passed (≥9/10) before starting. Work through
-    pending tasks with TDD (superpowers:test-driven-development + cosmic-python
+    pending tasks with TDD (test-driven-development + cosmic-python
     layering); mark each complete as you go. Pause on blockers or ambiguity —
     park HARD questions in design.md's Open Questions, don't guess.

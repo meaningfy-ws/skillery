@@ -1,0 +1,15 @@
+{
+  "note": "Task 3.2 result events, trimmed (D-67): local paths replaced by $P and $WORKDIR; full session ids, uuids and credential fields dropped. Model claude-sonnet-5-5 for every run.",
+  "with": {
+    "B-1": {"session": "e98cd7bc", "num_turns": 7, "duration_ms": 34872, "total_cost_usd": 0.1512, "subagents_spawned": 0, "subagents_by_type": {}, "permission_denials": []},
+    "B-3": {"session": "c633a5f7", "num_turns": 2, "duration_ms": 8388, "total_cost_usd": 0.1611, "subagents_spawned": 1, "subagents_by_type": {"meaningfy-core:adversarial-reader": 1}, "permission_denials": []},
+    "B-4": {"session": "0ffbe2ca", "num_turns": 6, "duration_ms": 15481, "total_cost_usd": 0.1106, "subagents_spawned": 0, "subagents_by_type": {}, "permission_denials": []},
+    "B-5": {"session": "535245af", "num_turns": 2, "duration_ms": 5545, "total_cost_usd": 0.0620, "subagents_spawned": 0, "subagents_by_type": {}, "permission_denials": []}
+  },
+  "without-isolated": {
+    "B-1": {"session": "f2e63c4e", "num_turns": 7, "duration_ms": 23467, "total_cost_usd": 0.1021, "subagents_spawned": 0, "subagents_by_type": {}, "permission_denials": [{"tool_name": "Bash", "command": "cd $P/skills/proposal-writing; cat assets/proposal-template.md references/scope-boundary-checklist.md; ls ../"}]},
+    "B-3": {"session": "d4bd81c8", "num_turns": 5, "duration_ms": 11739, "total_cost_usd": 0.0865, "subagents_spawned": 0, "subagents_by_type": {}, "permission_denials": []},
+    "B-4": {"session": "519578fa", "num_turns": 6, "duration_ms": 18684, "total_cost_usd": 0.1027, "subagents_spawned": 0, "subagents_by_type": {}, "permission_denials": []},
+    "B-5": {"session": "2af83e63", "num_turns": 2, "duration_ms": 5433, "total_cost_usd": 0.0610, "subagents_spawned": 0, "subagents_by_type": {}, "permission_denials": []}
+  }
+}

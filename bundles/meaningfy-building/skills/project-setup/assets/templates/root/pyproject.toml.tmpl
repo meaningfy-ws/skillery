@@ -1,5 +1,6 @@
 # Minimal pyproject.toml — Meaningfy standard (no-src, config-in-root).
-# Only [project], [dependency-groups], [build-system], [tool.uv.build-backend] live here.
+# Only [project], [dependency-groups], [build-system], [tool.uv.build-backend] and
+# [tool.pyright] (no dedicated root file) live here.
 # Every TOOL is configured in its own dedicated root file:
 #   ruff.toml · mypy.ini · pytest.ini · .coveragerc · .importlinter
 #   .pre-commit-config.yaml · sonar-project.properties
@@ -48,12 +49,14 @@ test = [
     "testcontainers==4.14.2",
     "polyfactory==3.3.0",
     "httpx==0.28.1",
+    "hypothesis==6.170.15",
+    "schemathesis==4.34.4",
 <<UI_PY_DEPS>>
 ]
 lint = [
     "ruff==0.17.5",
     "mypy==1.20.2",
-    "import-linter==2.11",
+    "import-linter==2.16",
     "radon==6.0.1",
     "xenon==0.9.3",
 ]
@@ -66,6 +69,13 @@ build-backend = "uv_build"
 # No-src layout: the top-level package sits at the repo root, NOT under src/.
 module-name = "<<PACKAGE>>"
 module-root = ""
+
+# The one tool table kept here: pyright, read by the editor's diagnostics (Serena's
+# get_diagnostics_for_file). It has no dedicated root file.
+[tool.pyright]
+include = ["<<PACKAGE>>", "tests"]
+pythonVersion = "<<PYTHON_VERSION>>"
+typeCheckingMode = "basic"
 
 # NOTE: intentionally no [tool.ruff], [tool.mypy], [tool.pytest], [tool.coverage]
 # sections here — all tool config lives in dedicated root files (see header).

@@ -7,9 +7,8 @@ success_guarantee: the owner has a negotiation approach for the situation, groun
 area: business
 served_by:
   agents: []
-  skills: []
-status: missing
-change: add-commercial-chain
+  skills: [skill-orchestration, sales-conversations]
+status: covered
 ---
 
 # UC-W13 Negotiation thinking partner

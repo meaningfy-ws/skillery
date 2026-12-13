@@ -1,6 +1,6 @@
 ---
 name: meaningfy-voice
-description: The Meaningfy company voice profile — British English, no em dash, plain current vocabulary, honest and direct, the SMILE values, and the register rule (teach, decide, bind). Use when a skill names `meaningfy-voice`, or when produced prose must sound like Meaningfy. Trigger on "write this in the Meaningfy voice", "is this on-voice", "which register applies", "check the tone against our voice". Holds the profile only; for message structure use executive-communication, for explanatory craft use explanatory-writing.
+description: The Meaningfy voice profile, British English and no em dash, with its profiles for LinkedIn posts and blog articles. Trigger on "write a LinkedIn post for Meaningfy", "is this on-voice".
 license: Apache 2.0
 metadata:
   purpose: content
@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: any
   maturity: stable
+  invocation: reference
 ---
 
 # Meaningfy Voice
@@ -23,8 +24,16 @@ executive or bind wording, before/after pairs and the quick checklist.
 
 Read `references/channels/outreach-email.md` when writing a commercial email to a prospect, client
 or partner: it adds what that channel changes (one ask, match the thread, what never goes in, the
-sign-off). LinkedIn, blog, offer and internal message have no channel profile yet: use the default
-profile.
+sign-off).
+
+Read `references/channels/linkedin.md` when writing a LinkedIn post: it adds the post review
+profile (the tone is still the default profile).
+
+Read `references/channels/blog.md` when writing a blog article: it adds the one difference from
+the LinkedIn profile (the tone is still the default profile). Offer and internal message have no
+channel profile yet: use the default profile.
+
+External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 
 ## Boundary & Related Skills
 
@@ -32,8 +41,10 @@ profile.
 
 **Does NOT own:** message structure (`executive-communication`), explanatory craft
 (`explanatory-writing`), doc placement and form (`technical-writing`), or the genre-conditional
-antipatterns (`writing-antipatterns`).
+antipatterns (`writing-antipatterns`). Read `references/channels/linkedin.md` when you review a
+post: it adds the *Review profile*; `references/channels/blog.md` when you review a blog piece: it
+adds the difference. The adversarial reader's brief is `guardrails`'.
 
 **Related:** `executive-communication`, `explanatory-writing`, `writing-antipatterns`, `vault-daily`, `sales-conversations` (applies the outreach-email channel).
 
-Answers `CLR` in `test-strategy`'s matrix (`references/generic-writing.md`).
+Answers `VAL, ROB, CLR` in `test-strategy`'s matrix (`references/generic-writing.md`).

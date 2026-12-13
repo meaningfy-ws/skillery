@@ -1,6 +1,6 @@
 ---
 name: decision-package
-description: Produce the Decision Package — the paid keystone deliverable of a semantic/data consulting engagement's Proof of Value. Use to write the recommendation, the in/out scope, the sequenced (pilot → scale) roadmap, the buy/build/defer decisions, and the ready-to-contract execution brief that hands off to the build/architecture tier. The unit of value is decision-readiness; the artefact sits ABOVE architecture (it justifies and scopes the build before a repo exists). Triggers — "produce a decision package", "write the recommendation / scope / roadmap / buy-build-defer", "decision-readiness deliverable", "execution brief for the build", "scope this engagement", "Semantic Readiness & Direction / Decision Foundation deliverable". This skill PRODUCES the artefact; it does NOT coach the engagement design or hold the free→paid line (that is semantic-consulting-coach — "produce" vs "coach"). Not for free presale, not for delivery artefacts (an ontology, a mapping), not for code architecture.
+description: "Produce the Decision Package, the paid deliverable of a consulting Proof of Value: recommendation, scope, roadmap, buy/build/defer, execution brief. Trigger on \"produce a decision package\", \"scope this engagement\", \"execution brief for the build\". Coaching is semantic-consulting-coach."
 license: Apache 2.0
 metadata:
   purpose: advising
@@ -9,6 +9,7 @@ metadata:
   posture: profiled
   stage: advise
   maturity: stable
+  invocation: entry
 ---
 
 # Decision Package

@@ -12,6 +12,259 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-14
+
+**Upgrading from 3.25.** Five changes need your action or a decision. Read the BREAKING entries
+below for the detail.
+
+- Navigator strict mode: it is now the default and refuses every over-sized or over-ranked spawn;
+  to opt out, type `navigator: loose` or add a `"mode": "loose"` workflow file to your repository.
+- Workflow gates: a command gate in your own workflow file now only triggers; change it to a `check`
+  gate for it to guard anything, and run checks with `node <plugin>/mods/navigator/gate.mjs`.
+- Team lead: it no longer asks before a commit, push, pull request or merge; to be asked again,
+  say "ask before each commit and merge for `<id>`".
+- Navigator display: the status line, band and buttons are gone; delete any display settings you
+  kept, as `config.json` is now `{}`.
+- Node: the navigator needs Node 23.6 or later; upgrade Node, or guarded actions are refused.
+
+### Changed
+
+- **The lead runs on Sonnet by default and is offered a compaction sooner.** The `team-lead`,
+  `system-architect`, `conceptual-modeller`, `devops-engineer`, `lawyer`, `release-manager` and
+  `technical-writer` agents now declare `sonnet`. `guardrails` §5 says which model to start a lead
+  session on: Sonnet for TINY to MEDIUM, Opus for LARGE planning. A Sonnet lead hands a hard call
+  to one Opus subagent. The hand-over note's Prompt names the model for the next session. The
+  navigator now offers a compaction at 100k tokens instead of 150k, still only at a safe point. To
+  run a lead on Opus anyway, start a new main session on Opus (`claude --model opus`).
+
+- **BREAKING: the team lead no longer asks before a commit, push, pull request or merge.** In
+  `epic-delivery` the lead now holds that grant by default for the EPIC it delivers. Your
+  repository's merge policy still decides when a merge is earned: `merge-on: ci`, the default,
+  still waits for every CI run on the head commit. To go back to being asked, say "ask before each
+  commit and merge for `<id>`" for that EPIC. While building, the lead asks only for a scope change
+  or a breaking change to a public interface. Every other choice becomes a `D-n` with its undo,
+  which you read in the PR after the merge. A stage that cannot finish stops and leaves a hand-over
+  note. It does not ask. Planning (`epic-planning`) now ends with one decision round that holds what
+  delivery used to ask.
+- **One session runs an EPIC from its first stage to its archive.** After each stage merge, the lead
+  offers `/compact` on the hand-over note and goes straight on to the next stage. You no longer
+  paste a prompt between stages. `guardrails` session hygiene and `rule-learner`'s session warning
+  follow the new rule. The old "Validation review" session is now the occasional **Assessment**
+  session. It covers the roadmap, clean-up, the retrospective and the validation review, and it
+  never routes work to another session.
+- **EPICs wait for EPICs, never stages for stages, and tasks stay small.** A proposal now carries
+  `Starts after: <id> archived | none` (the `meaningfy` schema's template). The planner splits a
+  task that touches more than `task_max_files` files, carries more than one behaviour or has a HIGH
+  impact. Each builder brief carries exactly one task. Three keys are new in `guardrails`'
+  `session-thresholds.json`: `task_max_files`, `task_target_minutes` and `task_target_tool_calls`.
+
+- **BREAKING: the navigator is strict by default, and refuses every over-sized or over-ranked
+  spawn.** A subagent spawn over the appetite's review set, or one asking a model above yours, is
+  now refused in strict and loose mode alike. It is no longer moved to your model, and it cannot be
+  accepted. The refusal names the allowed number or model, so Claude retries on its own; you are
+  asked nothing. A refused spawn does not count towards the review set. A model Navigator cannot
+  rank (missing from `model_rank`, or no thresholds file) is refused too, and Claude retries
+  without one. Strict mode is the default in every repository and depends on the workflow's new
+  `stage` field. In a building workflow (EPIC delivery, and any workflow without the field), a
+  commit, a ship (a push to `main`, `master` or `develop`, a ready or non-draft pull request) or an
+  archive whose check has no result, or whose result failed, goes through with a warning. The
+  warning is written to the change's `deviations.md` as `warned:<key>`, which accepts nothing, so a
+  merge or a publish still refuses. Claude lists it in the PR body and the acceptance demo. In a
+  shaping workflow (EPIC shaping, architecting, modelling) or an operating one (DevOps), the same
+  action is refused, and so is a command that needs an unanswered consent card. The refusal does not
+  tell Claude the way out; you get the exact `navigator: accept …` or `navigator: loose` line.
+  Claude may not write `docs/navigator/`, `deviations.md` or the plugin's own files in strict mode.
+  **To opt out:**
+  - For one session, type `navigator: loose` (or `/navigator mode loose`).
+  - For a repository, add a workflow file that names `"mode": "loose"`, for example
+    `docs/navigator/epic-delivery.workflow.json` with
+    `{ "name": "epic-delivery", "extends": "epic-delivery", "mode": "loose" }`.
+  - To waive one failing check, type `navigator: accept <key> "<reason>"`. A check's key ends in
+    `@<tree>`, so the waiver covers that exact content only.
+  - To change what a check runs, override the gate's `run` in a `docs/navigator/` file that
+    extends the workflow. This repository's own files run `make validate` for `full-gates` and
+    `docs-gate`.
+  - If the navigator itself fails during a guarded action in a repository with `openspec/` or
+    `docs/navigator/`, the action is refused; start the session with `NAVIGATOR_DISABLE=1`, or set
+    the repository loose.
+- **Workflow gates are now checks the runner records (BREAKING for workflow files).** The gates that
+  guard shipping, merging, publishing and archiving were commands you typed; a typed command, even
+  `echo make validate`, no longer passes them. A gate now passes only on a result for the exact
+  content of the tree, recorded by `node <plugin>/mods/navigator/gate.mjs <workflow>/<gate>`; the
+  reminder names that command, and committing the same content keeps the result. This covers four
+  workflows:
+  - **Release:** `validated` runs `make validate` and guards ship, merge and publish; the new
+    `approved` gate reads the pull request's review decision live and guards the merge.
+  - **EPIC delivery:** `full-gates` runs `make check-all` and guards ship and merge; `acceptance`
+    (`evidence/acceptance.md`) and `openspec` (`openspec validate <change> --strict`) guard the
+    archive. A delivery still ships and merges one pull request per stage, before the demo.
+  - **Documentation:** `docs-gate` runs `make build-docs` and guards ship.
+  - **Modelling:** `generate` runs `make generate-models` and guards ship.
+  Other gates of these workflows (such as `cut`, `merged` and `published`) stay as triggers that
+  guard nothing. A project that wrote its own workflow file with a command gate keeps it as a
+  trigger; change it to a `check` gate for it to guard anything. A failed check also stops the
+  lead's turn from ending once.
+- **The navigator needs Node 23.6 or later.** Its hooks run with Node's built-in type stripping. On an
+  older Node the hook cannot load, so a guarded action in a repository with `openspec/` or
+  `docs/navigator/` is refused as an engine error; with no Node the hooks cannot run and guard
+  nothing.
+- **The merge policy is in the manual.** *Working with agents* now explains `merge-on` and
+  `ci-lanes` with the one line to put in your `AGENTS.md`; the navigator page says that navigator
+  does not read that line. The `merge-policy` spec is now part of the living specs.
+
+### Removed
+
+- **BREAKING: the navigator's display is gone.** The status line, the band and the buttons are
+  removed, with their settings and the `band` and `line` verbs. The navigator's `config.json` is
+  now `{}`, so you have no display settings left to set; delete any you kept. The navigator speaks
+  through hook messages instead: a refusal or warning reaches Claude as the tool's reply and you as
+  a message; the start of a session and each prompt carry a reminder of the phase and its checks;
+  and when the phase, a check or the stage changes, Claude gets one progress line (change, phase,
+  stage n of m, tasks, checks passed, failed and open, the next step), which it shows as a card in
+  Orca and as one line elsewhere. `/navigator` keeps `validate`, `check`, `accept` and `mode`, and
+  shows the last refusal when typed alone.
+
+### Added
+
+- **See what each review lens cost and caught.** `session-retrospective`'s `epic_report.py` now
+  writes `review-cost.tsv`: per epic, stage, role and lens, the runs, tokens, estimated cost,
+  findings, accepted and Critical counts. `signals.txt` gains a `REVIEW COST` block with recall per
+  lens and a `RECALL MISS` or `SKIP MISS` line for each Critical found after the review. Pass
+  `--evidence <change>/evidence/review-cost.md` to count result lines kept in a change's evidence.
+  Before archiving an EPIC, the lead copies its rows into `evidence/review-cost.md`, counts only.
+  Result lines gain `critical=<n>` and the lead's `role=late` form (`epic-delivery`).
+- **Ask which skill serves a goal.** The new `skill-orchestration` skill, in `meaningfy-core`, names
+  for a goal the Meaningfy skill that owns the work, the external skill that may help, when to use
+  it and the Meaningfy rule that wins over it. Ask "which skill for preparing a negotiation?".
+  The Meaningfy rules reach the agent only through this question or a Meaningfy skill: if you
+  name an external skill yourself ("use negotiation to …"), it loads alone and nothing checks its
+  advice against our rules, so ask the question first.
+- **One role inventory for every agent.** `skills/guardrails/assets/role-inventory.json` replaces
+  `model-matrix.json` and holds each role's model, effort and tool ceiling. The lint
+  `role_inventory` fails when an agent's model, effort or tools differ from its row. `effort` is now
+  a field of agent frontmatter (`checker` and `ops-watch` run at `low`, `implementer` at `medium`).
+  `make skill-inventory` renders the activity table in `activity-tools.md` and a new page,
+  `docs/development/agent-roles.md`, with the role table.
+- **Subagents get their rules at their start.** The `rules-first` mod now gives a subagent whose
+  role has a rules activity in the role inventory (`implementer`, `code-reviewer`, `checker`) the
+  rule lines of that activity when it starts, under `Rules (rules-first):`. The lead pastes rules
+  only for other agents or another activity; the builder card's Rules line says so.
+- **Audit how subagents ran.** `agent_audit.py agents --inventory <path>` (in
+  `session-retrospective`) counts per agent type the runs and models, writes by Bash against Edit
+  and Serena, sandbox bypasses, whether rules came at the start, and each Opus run outside its
+  role; counts only, never text.
+- **`implementer` and `code-reviewer` read Serena diagnostics.** After editing, the implementer
+  checks a Python file with `get_diagnostics_for_file` and reports what it fixed and left; the
+  reviewer turns a diagnostic the change introduced into a finding. `project-setup` now scaffolds a
+  `[tool.pyright]` table in `pyproject.toml` so the diagnostics match the project.
+- **Skills and agents point to their external help.** The 18 Meaningfy skills and agents that own
+  a goal with external help now say, where it applies, that `skill-orchestration` names it. The
+  sales skills no longer restate Voss's or Hormozi's method; they point to `negotiation` and
+  `hundred-million-offers` and keep every Meaningfy restriction on them. A skill in no routing row
+  is now told which file to add it to.
+- **Offers, contracts, posts and client messages are checked before they reach you.** An offer, a
+  contract, a post or a client message now starts from criteria you confirm, and the skill asks
+  for an adversarial reader to read it before it is handed to you; a sales follow-up drafted with
+  `sales-conversations` now points to the same check.
+- **A check that every skill has a routing row (for contributors).** `make lint` gains
+  `orchestration_coverage`, and the register can render one install command per external skill.
+  Both stay silent until the `skill-orchestration` skill lands; nothing changes for installers yet.
+- **The three disciplines ship with `meaningfy-core`.** `test-driven-development`,
+  `systematic-debugging` and `verification-before-completion` are now our own skills, so you need
+  no `superpowers` install. Our agents and skills point to them.
+- **See which skill descriptions the model cannot read.** `agent_audit.py listing` (in
+  `session-retrospective`) prints which skills show a description in Claude Code's skill listing
+  and which show a name only. `docs/environment/setup.md` explains the 1 % budget and the
+  `skillListingBudgetFraction` setting.
+- **The rule steward reminds you and runs weekly.** At rule load, with Langfuse set up, a nudge tells
+  you when the last steward report is over 7 days old; `rule-steward` has a weekly schedule to copy
+  (`skills/rule-steward/references/schedule.md`).
+- **Diligence: save effort on output, never on understanding.** `guardrails` gains a seventh
+  guardrail type: read what the work touches, find the real cause and check the result before
+  saying "done"; economy rules (minimal diffs, capped reports, fewer runs) apply to the output only.
+  Every subagent brief now carries it, and the method's principles, the root `AGENTS.md` and
+  `project-setup`'s `AGENTS.md` template point to it. A project scaffolded earlier can add the one
+  line from the template under *How work runs here*.
+- **You can now read why skillery has its own workflow engine.** `docs/environment/workflow-engine.md`
+  follows one change through the navigator, says what it does not guarantee today, and compares it
+  with LangGraph, with skill text or CI alone, and with other Claude Code workflow tools.
+
+- **Import contracts are checked on every pull request.** A project scaffolded by `project-setup`
+  gets an exhaustive import-linter `layers` contract over its package (import-linter 2.16), so a
+  top-level module no layer lists fails `make check-architecture`. The same target now runs
+  `scripts/quality/check_contracts.py`, which also fails an ignored import with no `DEC-n`, `D-n`
+  or `ADR-n` comment on the line above it. In an existing project, follow *Adopting the shared
+  checks* in `modernizing-existing-projects.md`; fix contracts that name a module that no longer
+  exists first, because import-linter 2.16 refuses them.
+
+- **Docs checks: Vale and three writer's checks** (#212 stays open). `technical-writing`'s verify
+  phase runs Vale from the project's `.quality/` folder with three rules you marked against the
+  house voice (a spaced em or en dash, undefined acronyms, passive voice); its findings go in the PR
+  and never block. The docs stage also searches docs and bindings for a changed rule's old wording, runs the
+  docs gate once on a planted bad page, and scrubs public pages for client and host names
+  (`references/docs-checks.md`). The documentation family of `test-strategy` is now closed.
+
+- **Every catalogue entry and testing-checklist item now names its checker** (#215). A "Checked by"
+  value says which tool checks it: Ruff, Semgrep, import-linter, ls-lint, a make target, or
+  review only, with the reason. A test keeps each entry honest. The new anti-pattern
+  `AP-SPARQL-FROM-STRINGS` comes with its Semgrep rule, and `quality/README.md` lists every check.
+- **PLANs now carry an `## Invariants` section** (#143). Each row names a rule that must always
+  hold and addresses six write-path kinds: create, update, replace, delete, bulk or import, and
+  internal, with a test per path. `epic-planning` asks for invariants in the interview, and
+  `clarity-gate` fails a row that misses a kind; no accepted gap waives it.
+- **Agents write only the tests a task needs** (#389). Testing-checklist rule 22 says to write one
+  test per spec scenario, error-matrix row or rule branch, and stop. Rule 8 asks for a negative
+  case per failure branch, not per rule. Rule 10 adds stateful tests and Schemathesis, and a
+  property replaces its examples. The adversarial tester names the existing test that already
+  proves an invariant before writing one, and reports a row per property. Coverage guidance and
+  `bdd-gherkin`'s `Examples:` check follow. New projects get Hypothesis and Schemathesis.
+
+### Fixed
+
+- **A wrapped sleep loop is denied like a bare one.** `no-poll-loops` now reads the script of
+  `bash -c`, `sh -c` and `zsh -c` as a command, and looks past `env`, `nohup` and `sudo`, so
+  `timeout 120 bash -c 'while …; do sleep 5; done'` is denied too.
+- **A merge grant may name your local full gates instead of CI** (#415). `epic-delivery` let no
+  grant waive "merge only on green CI", so a lead told "don't wait for CI" had to break the skill.
+  A grant may now name a green full-gates run on the PR's head commit as the merge condition; the
+  lead records it, merges with `--admin`, and still stops on a red check. Right after a push the
+  command may find no checks yet and refuse; the lead runs it again once the PR lists them.
+- **`epic-planning` says who attacks and who gates the PLAN** (#417). Steps 7 and 8 cited a rule,
+  P-0006, that no installed skill defines. They now state it: at LARGE and above one subagent
+  attacks the PLAN and runs gate run 1; at TINY to MEDIUM you do both inline; gate run 2 is
+  always inline. A new test keeps skills and agents from citing a repository rule id. When you
+  ask for subagents, they attack the PLAN and run both gate runs at any appetite.
+
+### Changed
+
+- **Your repository says how a merge is earned** (#451, #395). Put one line in `AGENTS.md`
+  or a rule: `- **Merge policy:** merge-on: ci | local-gates; ci-lanes: all | partial`. Say nothing
+  and nothing changes but the merge command (below). `merge-on: local-gates` merges on the full-gates
+  result pasted in the PR body when CI cannot run, and refuses if any file but the hand-over note
+  changed since, a check ran red or a required review is missing. `ci-lanes: all` drops the second
+  local full-gates run: CI on the head commit is that run. A grant may set `merge-on: local-gates`
+  for one EPIC; this replaces the grant that names full gates (#415, above).
+- **The merge waits for every run on the head commit** (#407). `epic-delivery`'s merge command is
+  now `merge-ready.sh`, a read-only script that prints the head commit that may merge, followed by
+  a visible `gh pr merge --match-head-commit`. It refuses on a queued run that fails, a cancelled
+  run or no run at all, where the old watch-and-merge command could merge on one passing check.
+- **An unattended session stops on your questions** (#412). In a scheduled or non-interactive run,
+  a question that is yours stops the stage before the merge and waits under *Open* in
+  `handover.md`, even with a merge grant. The lead goes on only when the PLAN or grant marks the
+  item `reversible: <how to undo>`, and never for anything that leaves the company.
+- **Skill descriptions are capped so they fit the listing.** An entry skill's description is at
+  most 320 characters, a reference skill's 200, and all listed descriptions together 19,000.
+  Each skill declares `metadata.invocation` (entry, reference or procedure).
+- **Procedures are typed by you.** `rule-steward` and `session-retrospective` no longer fire on
+  their own; type `/meaningfy-core:rule-steward` or `/meaningfy-building:session-retrospective`.
+- **`superpowers` is optional.** Only contributors need it, for `writing-skills`. If it is
+  installed, switch it off unless you contribute: its same-named skills duplicate ours.
+- **A project's own review set needs no decision per change.** The `code-reviewer` agent now accepts
+  several lenses in one run when the brief cites an active rule of the project's rulebook that names
+  them (for example "one L2+L3 pass per stage"), as it already did for a `D-n`. If your project
+  copied such a rule into a delivery decision of each change, cite the rule's id in the brief
+  instead.
+
 ## [3.25.0] - 2026-11-29
 
 ### Removed

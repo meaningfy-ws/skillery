@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 """Turn session_digest.py output into per-epic and waste-signal tables.
 
-Usage: epic_report.py DIGEST_DIR   (writes epics.tsv, phases.tsv, rounds.tsv, signals.txt there)
+Usage: epic_report.py DIGEST_DIR [--evidence FILE ...]
+       (writes epics.tsv, phases.tsv, rounds.tsv, review-cost.tsv, signals.txt there)
+
+Review cost (review-restructure D-5): per epic, stage, role, lens and risk flag, the runs, units, cost,
+findings, accepted and critical, with recall per lens and RECALL MISS / SKIP MISS lines in signals.txt.
+A worker round's units and cost come from its agent, shared between the lens rows of that run; old ids
+L1-L5 are reported as security, correctness and design. `--evidence` adds the `result:` lines of
+Markdown files under `<epic>/evidence/` that no transcript round already has.
 
 Cost per epic is an ESTIMATE: each session's recorded cost is shared out by weighted tokens
 (input 1, cache write 2, cache read 0.1, output 5); the model price difference is ignored.
@@ -9,6 +16,7 @@ Phase and stage come from the lead's latest mark line; before the first mark, an
 release skill, phase is a guess from the last skill loaded and the row is labelled `guessed:`.
 A subagent keeps the mark in force when it started. Rounds come from result lines (rounds.tsv).
 """
+import argparse
 import json
 import re
 import sys
@@ -16,8 +24,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the digest script beside this one
-from session_digest import fresh, git_root_of  # noqa: E402
+from session_digest import KV_RE, RESULT_RE, fresh, git_root_of, lines_outside_fences  # noqa: E402
 
+OLD_LENS = {"L1": "security", "L2": "correctness", "L3": "design", "L4": "design", "L5": "design"}  # D-4
 INPUTS = ("sessions.jsonl", "agents.jsonl", "events.jsonl")
 ROLES = [("review", r"review|lens|\bL[1-5]\b|critic"), ("verify", r"verif|check|audit|validat|second|gate|score|cold read"),
          ("build", r"build|implement|fix|stage \d|task \d|write|draft|refactor|migrat"),
@@ -45,6 +54,19 @@ def units(e):
     return e["tin"] + 2 * e["cw"] + 0.1 * e["cr"] + 5 * e["out"]
 
 
+def session_units(events):
+    su = Counter()
+    for e in events:
+        if e["kind"] == "llm":
+            su[e["session"]] += units(e)
+    return su
+
+
+def usd_of(e, cost, su):
+    """The share of its session's recorded cost that one llm event carries."""
+    return cost[e["session"]] * units(e) / su[e["session"]] if su[e["session"]] else 0
+
+
 def load_inputs(D):
     """The three digest tables; exit 2 naming the first file that is missing."""
     for name in INPUTS:
@@ -58,10 +80,7 @@ def aggregate(sessions, agents, events):
     """Per-(repo, epic) totals, plus the repeated-command and repeated-read counters."""
     agent_role = {(a["session"], a["agent"]): role_of(a) for a in agents}
     cost = {s["session"]: s["cost_usd"] for s in sessions}
-    sess_units = Counter()
-    for e in events:
-        if e["kind"] == "llm":
-            sess_units[e["session"]] += units(e)
+    sess_units = session_units(events)
 
     E = defaultdict(lambda: {"usd": 0.0, "main_usd": 0.0, "sub_usd": 0.0, "cr": 0, "cw": 0, "out": 0, "calls": 0, "sessions": set(),
                              "first": "9", "last": "", "bash_s": 0.0, "bash_n": 0, "bash_err": 0, "ask_s": 0.0, "ask_n": 0,
@@ -75,7 +94,7 @@ def aggregate(sessions, agents, events):
             mark = spawn.setdefault((sid, e["agent"]), lead.get(sid))
         else:
             if k == "mark":
-                lead[sid] = (e["name"], e["phase"], e["stage"])
+                lead[sid] = (e["name"], e["phase"], e["stage"], " risk=recorded" in e["text"])
             elif k in ("skill", "slash"):
                 g = next((p for p, pat in SKILL_PHASE if re.search(pat, e["name"], re.I)), None)
                 guess[sid] = g or guess.get(sid, "unmarked")
@@ -87,13 +106,13 @@ def aggregate(sessions, agents, events):
         if k == "mark-bad":
             bad_marks += 1
         elif k == "result":
-            add_round(rounds, rounds_by_key, e, epic)
+            add_round(rounds, rounds_by_key, e, epic, bool(mark and mark[3]))
         x = E[(e["repo"], epic)]
         x["sessions"].add(sid)
         if e["ts"]:
             x["first"], x["last"] = min(x["first"], e["ts"]), max(x["last"], e["ts"])
         if k == "llm":
-            usd = cost[sid] * units(e) / sess_units[sid] if sess_units[sid] else 0
+            usd = usd_of(e, cost, sess_units)
             x["usd"] += usd
             x["sub_usd" if e["agent"] else "main_usd"] += usd
             x["cr"] += e["cr"]; x["cw"] += e["cw"]; x["out"] += e["out"]; x["calls"] += 1
@@ -120,17 +139,25 @@ def aggregate(sessions, agents, events):
     return sorted(E.items(), key=lambda kv: -kv[1]["usd"]), cost, cmd_repeat, read_paths, rounds, bad_marks
 
 
-def add_round(rounds, by_key, e, epic):
-    """D-3: a worker line (accepted=-) opens round n of its key; a lead line (a number) fills the latest open round."""
-    kv = e["kv"]
-    key = (e["session"], e["stage"], e["name"], kv.get("lens", "-"))
+def add_round(rounds, by_key, e, epic, risk=False):
+    """D-3: a worker line (accepted=-) opens round n of its key; a lead line (a number) fills the latest open round.
+    D-5: a late line (lead only) is a round of its own, keyed on its source; `critical` defaults to `accepted`
+    and is capped at it (`capped` marks the cap for the warnings)."""
+    kv, late = e["kv"], e["name"] == "late"
+    if late and e["agent"]:
+        return
+    key = (e["session"], e["stage"], e["name"], kv.get("lens", "-"), kv.get("source", "-"))
     acc, same = kv.get("accepted", "-"), by_key.setdefault(key, [])
-    fields = {"findings": kv.get("findings", "-"), "accepted": acc, "verdict": kv.get("verdict", "-")}
+    crit, capped = "-", False
+    if acc.isdigit():
+        want = int(kv["critical"]) if kv.get("critical", "").isdigit() else int(acc)
+        crit, capped = str(min(want, int(acc))), want > int(acc)
+    fields = {"findings": kv.get("findings", "-"), "accepted": acc, "verdict": kv.get("verdict", "-"), "critical": crit, "capped": capped}
+    new = lambda lead: {"repo": e["repo"], "epic": epic, "session": e["session"], "stage": e["stage"], "role": e["name"],
+                        "lens": key[3], "round": len(same) + 1, **fields, "lead": lead, "agent": e["agent"], "source": key[4], "risk": risk}
     if e["agent"] and acc == "-":
-        r = {"repo": e["repo"], "epic": epic, "session": e["session"], "stage": e["stage"], "role": e["name"],
-             "lens": key[3], "round": len(same) + 1, **fields, "lead": False}
-        same.append(r)
-        rounds.append(r)
+        same.append(new(False))
+        rounds.append(same[-1])
     elif not e["agent"] and acc.isdigit():
         if any(r["lead"] and all(r[k] == v for k, v in fields.items()) for r in same):  # a repeat in a PR edit
             return
@@ -138,10 +165,8 @@ def add_round(rounds, by_key, e, epic):
         if open_round:
             open_round.update({k: v for k, v in fields.items() if v != "-"}, lead=True)
         else:
-            r = {"repo": e["repo"], "epic": epic, "session": e["session"], "stage": e["stage"], "role": e["name"],
-                 "lens": key[3], "round": len(same) + 1, **fields, "lead": True}
-            same.append(r)
-            rounds.append(r)
+            same.append(new(True))
+            rounds.append(same[-1])
 
 
 ROUND_COLS = ("repo", "epic", "session", "stage", "role", "lens", "round", "findings", "accepted", "verdict")
@@ -169,7 +194,102 @@ def write_tables(D, rows, rounds=()):
                     f.write(f"{repo}\t{epic}\t{ph}\t{stage}\t{usd:.0f}\n")
 
 
-def write_signals(D, sessions, agents, events, rows, cost, cmd_repeat, read_paths, rounds=(), bad_marks=0):
+def agent_usage(sessions, agents, events):
+    """(session, agent) -> (weighted units, estimated cost): units from agents.jsonl, cost from the agent's llm events."""
+    cost, su, usd = {s["session"]: s["cost_usd"] for s in sessions}, session_units(events), Counter()
+    for e in events:
+        if e["kind"] == "llm" and e["agent"]:
+            usd[(e["session"], e["agent"])] += usd_of(e, cost, su)
+    return {(a["session"], a["agent"]): (units({"tin": a["in"], "cw": a["cache_write"], "cr": a["cache_read"], "out": a["out"]}),
+                                         usd[(a["session"], a["agent"])]) for a in agents}
+
+
+def evidence_rounds(files):
+    """Rounds from the `result:` lines outside fences of evidence files; the epic is the folder holding `evidence/`."""
+    rounds, by_key = [], {}
+    for f in map(Path, files):
+        epic = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", f.resolve().parent.parent.name)
+        for line in lines_outside_fences(f.read_text(encoding="utf-8")):
+            if RESULT_RE.match(line):
+                kv = {k: v.strip("`\"'") for k, v in KV_RE.findall(line)}
+                add_round(rounds, by_key, {"repo": "-", "session": "evidence:" + epic, "agent": "", "stage": kv["stage"],
+                                           "name": kv["role"], "kv": kv}, epic)
+    return rounds
+
+
+def cost_rows(rounds, usage, evidence=()):
+    """One row per (round, new lens id). A run's units and cost are shared by the rows of its agent; the counts of
+    a split old group sit on its first id. An evidence row with a transcript twin is dropped; warnings are counted."""
+    num = lambda v: int(v) if v.isdigit() else 0
+    ident = lambda r: (r["epic"], r["stage"], r["role"], r["lens"], r["source"])
+    who = lambda r: (r["session"], r["agent"])
+
+    def expand(rs):
+        parts = [(r, i, lens) for r in rs for i, lens in enumerate(dict.fromkeys(OLD_LENS.get(t, t) for t in r["lens"].split("+")))]
+        n = Counter(who(r) for r, _, _ in parts if who(r) in usage)
+        return [{**{c: r[c] for c in ("epic", "stage", "role", "source", "risk")}, "lens": lens,
+                 "units": usage[who(r)][0] / n[who(r)] if who(r) in usage else None,
+                 "usd": usage[who(r)][1] / n[who(r)] if who(r) in usage else None,
+                 **{c: num(r[c]) if i == 0 else 0 for c in ("findings", "accepted", "critical")}} for r, i, lens in parts]
+    rows = expand(rounds)
+    twins = {ident(r) for r in rows}
+    rows += [r for r in expand(evidence) if ident(r) not in twins]
+    warn = sum(r["capped"] for r in [*rounds, *evidence])
+    warn += sum(r["role"] != "late" and who(r) not in usage for r in rounds)
+    return rows, warn
+
+
+REVIEW_COLS = ("epic", "stage", "role", "lens", "risk", "runs", "units", "cost", "findings", "accepted", "critical")
+
+
+def review_table(rows):
+    """Rows summed per epic, stage, role, lens and risk flag; units and cost stay `-` while no row has them."""
+    agg = {}
+    for r in rows:
+        a = agg.setdefault((r["epic"], r["stage"], r["role"], r["lens"], "risk" if r["risk"] else "-"),
+                           {"runs": 0, "units": None, "usd": None, "findings": 0, "accepted": 0, "critical": 0})
+        a["runs"] += 1
+        for c in ("units", "usd"):
+            a[c] = a[c] if r[c] is None else (a[c] or 0) + r[c]
+        for c in ("findings", "accepted", "critical"):
+            a[c] += r[c]
+    return [[*k, a["runs"], "-" if a["units"] is None else round(a["units"]), "-" if a["usd"] is None else f"{a['usd']:.2f}",
+             a["findings"], a["accepted"], a["critical"]] for k, a in sorted(agg.items())]
+
+
+def write_review(D, table):
+    with fresh(D / "review-cost.tsv") as f:
+        f.write("\t".join(REVIEW_COLS) + "\n")
+        for row in table:
+            f.write("\t".join(map(str, row)) + "\n")
+
+
+def review_lines(rows, warn):
+    """The REVIEW COST block of signals.txt: totals, recall per epic and lens, the miss lines, the warning count."""
+    out = ["\nREVIEW COST: per epic runs, units, cost, findings, accepted, critical"]
+    for epic in sorted({r["epic"] for r in rows}):
+        rs = [r for r in rows if r["epic"] == epic]
+        u, c = [r["units"] for r in rs if r["units"] is not None], [r["usd"] for r in rs if r["usd"] is not None]
+        out.append(f"  {epic} runs={len(rs)} units={round(sum(u)) if u else '-'} cost={f'{sum(c):.2f}' if c else '-'} findings={sum(r['findings'] for r in rs)} "
+                   f"accepted={sum(r['accepted'] for r in rs)} critical={sum(r['critical'] for r in rs)}")
+        for lens in sorted({r["lens"] for r in rs if r["role"] in ("reviewer", "late") and r["lens"] != "-"}):
+            got, late = (sum(r["critical"] for r in rs if r["lens"] == lens and r["role"] == role) for role in ("reviewer", "late"))
+            out.append(f"  recall epic={epic} lens={lens} " + (f"{got / (got + late):.2f} ({got}/{got + late})" if got + late else "-"))
+    covered = defaultdict(set)
+    for r in rows:
+        if r["role"] == "reviewer":
+            covered[(r["epic"], r["stage"])].add(r["lens"])
+    for r in sorted((r for r in rows if r["role"] == "late" and r["critical"]), key=lambda r: (r["epic"], r["stage"], r["lens"], r["source"])):
+        seen = covered.get((r["epic"], r["stage"]))
+        where = f"{r['epic']} stage={r['stage']} lens={r['lens']} source={r['source']}"
+        if not seen:
+            out.append("SKIP MISS: " + where)
+        elif r["lens"] in ("correctness", "design") and r["lens"] in seen:
+            out.append("RECALL MISS: " + where)
+    return [*out, f"warnings: {warn}"]
+
+
+def write_signals(D, sessions, agents, events, rows, cost, cmd_repeat, read_paths, rounds=(), bad_marks=0, review=()):
     with fresh(D / "signals.txt") as f:
         p = lambda *a: print(*a, file=f)
         tot = sum(cost.values())
@@ -224,22 +344,36 @@ def write_signals(D, sessions, agents, events, rows, cost, cmd_repeat, read_path
         p("\nSKILLS LOADED")
         for k, v in sk.most_common(30):
             p(f"  {v:4} {k}")
+        for line in review:
+            p(line)
 
 
-def main(digest_dir):
+def main(digest_dir, evidence=()):
     D = Path(digest_dir)
     tree = git_root_of(D)
     if tree:  # the report writes beside the digest, so the digest's rule holds here too (D-5)
         print(f"digest folder is inside a git working tree: {tree}; move it outside", file=sys.stderr)
         sys.exit(2)
+    for f in evidence:  # every input is checked before anything is written
+        if not Path(f).is_file():
+            print(f"epic_report: evidence file not found: {f}", file=sys.stderr)
+            sys.exit(2)
     sessions, agents, events = load_inputs(D)
     rows, cost, cmd_repeat, read_paths, rounds, bad_marks = aggregate(sessions, agents, events)
+    spent, warn = cost_rows(rounds, agent_usage(sessions, agents, events), evidence_rounds(evidence))
     write_tables(D, rows, rounds)
-    write_signals(D, sessions, agents, events, rows, cost, cmd_repeat, read_paths, rounds, bad_marks)
-    print(f"{len(rows)} epic rows -> {D}/epics.tsv, phases.tsv, rounds.tsv, signals.txt")
+    write_review(D, review_table(spent))
+    write_signals(D, sessions, agents, events, rows, cost, cmd_repeat, read_paths, rounds, bad_marks, review_lines(spent, warn))
+    print(f"{len(rows)} epic rows -> {D}/epics.tsv, phases.tsv, rounds.tsv, review-cost.tsv, signals.txt")
+
+
+def cli(argv=None):
+    ap = argparse.ArgumentParser(description="Per-epic cost and waste signals from a session_digest.py folder.")
+    ap.add_argument("digest", help="the digest folder")
+    ap.add_argument("--evidence", nargs="+", default=[], metavar="FILE", help="Markdown files whose result lines are counted")
+    a = ap.parse_args(argv)
+    main(a.digest, a.evidence)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("usage: epic_report.py DIGEST_DIR")
-    main(sys.argv[1])
+    cli()

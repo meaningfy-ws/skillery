@@ -1,6 +1,6 @@
 ---
 name: executive-communication
-description: "Use when turning rough input into a clear, concise, persuasive executive message or analysis: a board paper, proposal, client recommendation, email or Slack note, spoken narrative, slide outline, or a strategic problem to be solved. Triggers include \"structure this\", \"make this persuasive\", \"write this up for a board or client\", \"turn this into a recommendation\", \"tighten this message\", or any request for McKinsey-style, Minto, SCQA, or pyramid communication. Not for casual chat or code."
+description: "Use when turning rough input into a persuasive executive message: a board paper, proposal, client recommendation, email or slide outline. Trigger on \"structure this\", \"make this persuasive\", \"write this up for a board or client\", \"tighten this message\", Minto, SCQA, pyramid. Not for casual chat or code."
 license: Apache 2.0
 metadata:
   version: "1.0.0"
@@ -10,6 +10,7 @@ metadata:
   posture: profiled
   stage: any
   maturity: stable
+  invocation: entry
 ---
 
 # Executive Communication
@@ -46,10 +47,16 @@ Medium-term: pricing and launch date). Plain words, no em dash.
    then answer: who decides, and what decision do they face (no decision means a status update:
    write it as one and stop)? What do they believe, and what would change their mind? What is the
    one sentence they must remember? That sentence is the Governing Thought; write it first.
+   Then propose the success and failure criteria. For a message that leaves Meaningfy, the owner
+   confirms them before you draft; before hand-over, read `references/adversarial-reader.md` of
+   `guardrails`: it holds the brief you start the busy-recipient reader with, against the review
+   profile. For an internal message, state them in a line or two, draft without
+   waiting, and start the reader only when asked.
 2. **If you cannot write that sentence, the thinking is not ready, not the message.** Say what is
    missing, draft the sharpest Governing Thought the input allows, and flag it as a working
    assumption to confirm. Never paper over the gap with structure.
 3. **Match the weight to the artefact** (table below).
+   External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 4. **For an analytical or strategic task**, run McKinsey's six-step problem solving first (define,
    dissect MECE, prioritise levers and flag what is outside our control, work plan, analyse with
    reasoned assumptions where data is absent, synthesise), then pour the result into the structure.
@@ -113,14 +120,37 @@ trade-off or the actual next step. Generic is a defect, not a safe default.
 | Could any sentence appear in any consultancy's deck? | Bland filler | Replace with the number, trade-off or next step |
 | Is a guessed Governing Thought flagged? | False confidence | Mark it as a working assumption |
 
+## Review profile
+
+The steps, and when they apply, are in `guardrails` (`references/adversarial-reader.md`).
+
+**Succeeds** (example criterion): the client's head of data can say after ten seconds what we ask
+and by when, and approves or declines in one reply.
+**Fails** (example criterion): the ask sits in the third paragraph, or no date is given for the
+decision.
+**Reader:** a busy recipient.
+**Attacks:**
+- the ask is not found in ten seconds
+- no decision or deadline is named
+- for a sales email or follow-up: whose turn it is is wrong, a commitment nobody approved is made,
+  or it cannot be read on a phone in 20 seconds
+
+Sales messages follow the same profile, except a piece that states scope or price: it takes the
+offer profile of `proposal-writing` (`guardrails`, `references/adversarial-reader.md` §1). In an attended session, a fresh sales draft
+and a draft picked up from a scheduled run both get criteria and this reader; picking up means the owner asks,
+in an attended session, to finish, revise or make ready a draft an unattended run made. A scheduled
+run gets neither, starts no other reviewer and stays *unverified*. Propose a sales piece's criteria
+from the matching row of the *Acceptance criteria* table of `sales-conversations`, plus the thread.
+
 ## Boundary & Related Skills
 
 **Owns:** the persuasive-communication method — Governing Thought, SCQA, the Minto pyramid, answer-first
 structure, the decision card for asynchronous decision requests, and applying the company voice.
-**Delegates:** doc prose mechanics → `technical-writing`; the voice profile → `meaningfy-voice`.
+**Delegates:** doc prose mechanics → `technical-writing`; the voice profile → `meaningfy-voice`;
+the adversarial reader's brief → `guardrails`. Its own check is the *Review profile* above.
 
 See also `clarity-gate` for checking that a spec or EPIC is ready; it judges readiness, not persuasion.
 
 **Related:** `meaningfy-voice`, `proposal-writing`, `sales-operations`, `sales-pipeline-custody`, `sales-accounts`, `sales-conversations` (they ask through the decision card), `decision-package`, `semantic-consulting-coach`, `technical-writing`, `explanatory-writing`, `writing-antipatterns` (Decision/Decision-record genre failure modes).
 
-Answers `VAL, CLR` in `test-strategy`'s matrix (`references/generic-writing.md`).
+Answers `VAL, ROB, CLR` in `test-strategy`'s matrix (`references/generic-writing.md`).

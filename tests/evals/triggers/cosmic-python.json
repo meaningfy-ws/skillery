@@ -1,0 +1,22 @@
+[
+  {"query": "design the layered architecture (models, adapters, services) for this service", "should_trigger": true},
+  {"query": "where does this code go: the database query or the business rule", "should_trigger": true},
+  {"query": "which layer should hold the validation of this request", "should_trigger": true},
+  {"query": "what should the tests of the services layer check", "should_trigger": true},
+  {"query": "this function does two jobs, how do I split it under SOLID", "should_trigger": true},
+  {"query": "an entrypoint calls an adapter directly, how should I restructure it", "should_trigger": true},
+  {"query": "how do I inject the repository into the use case and fake it in tests", "should_trigger": true},
+  {"query": "organise this larger Python project by component with layers inside each", "should_trigger": true},
+  {"query": "a model imports an adapter and the architecture check fails, how do I fix it", "should_trigger": true},
+  {"query": "lay out the folders of a new Python package following the house structure", "should_trigger": true},
+  {"query": "draw the C4 container diagram and write an ADR", "should_trigger": false},
+  {"query": "review this change against the layers before the pull request", "should_trigger": false},
+  {"query": "scaffold a new Meaningfy-standard Python repository with CI", "should_trigger": false},
+  {"query": "model the domain in LinkML and generate Pydantic classes", "should_trigger": false},
+  {"query": "set up the deploy workflow and push a versioned image", "should_trigger": false},
+  {"query": "cut a release and publish the library to PyPI", "should_trigger": false},
+  {"query": "write the Gherkin scenarios for this feature", "should_trigger": false},
+  {"query": "write the README and docstrings for this module", "should_trigger": false},
+  {"query": "choose between a monolith and microservices for this product", "should_trigger": false},
+  {"query": "write a Playwright test for the login page", "should_trigger": false}
+]

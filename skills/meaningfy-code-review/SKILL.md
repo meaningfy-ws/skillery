@@ -1,6 +1,6 @@
 ---
 name: meaningfy-code-review
-description: The Meaningfy pre-PR review — two modes (standalone = two grouped lens runs in parallel, five single lenses as the opt-in deep review; interactive main-thread), a methodical catalogue-complete review procedure (traverse the whole `cosmic-python` region a lens owns, not a fixed subset), and a fit-and-refactoring investigation, reported by priority. Use to supply the review criteria, modes, and dispatch contract for a Meaningfy change. Trigger on "Meaningfy review checklist", "architecture-conformance review", "review against cosmic-python layers", "pre-PR review criteria", "review modes", "review lenses". For the read-only standalone run, use the external `code-review` command or the `code-reviewer` wrapper.
+description: "The Meaningfy pre-PR review: its modes, lenses and dispatch contract, a catalogue-complete procedure over the cosmic-python region each lens owns, and a fit-and-refactoring investigation. Trigger on 'pre-PR review', 'review against cosmic-python layers', 'review lenses', 'review modes'."
 license: Apache 2.0
 metadata:
   purpose: software-development
@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: verify
   maturity: stable
+  invocation: entry
 ---
 
 # Meaningfy Code-Review
@@ -22,6 +23,8 @@ performed by the external `code-review` command or the `code-reviewer` agent wra
 skill). If `code-review` is not installed, offer to install it (`dependencies.yaml`); if the person
 declines, say that you work without it: the main thread dispatches the lenses, no one-command run. The review **criteria are the `cosmic-python` catalogue itself** — this skill scopes and
 sequences it, it does not restate or sample it.
+
+External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 
 ## Review modes
 
@@ -138,6 +141,6 @@ boundaries, the L2 doc-agreement criterion, the **methodical per-lens procedure*
 **Does NOT** own the rules themselves (the `cosmic-python` catalogue is the checklist — cite, never
 restate), perform the run (external `code-review` / `code-reviewer` wrapper), or fix code (the
 `implementer` applies accepted fixes). The fit & refactoring investigation is **recommendations-only**.
-**Related:** `cosmic-python`, `guardrails`, `meaningfy-git-workflow`, `epic-delivery` (scales the review to the EPIC's size), external `code-review`, `superpowers:requesting-code-review`, `superpowers:receiving-code-review`.
+**Related:** `cosmic-python`, `guardrails`, `meaningfy-git-workflow`, `epic-delivery` (scales the review to the EPIC's size), external `code-review`.
 
 Answers `VAL, VER, ADQ, ROB, CLR, RSK` in `test-strategy`'s matrix (`references/software.md`, `references/documentation.md`, `references/ui.md`, `references/architecture.md`).

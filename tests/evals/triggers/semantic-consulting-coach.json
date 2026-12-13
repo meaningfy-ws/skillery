@@ -1,0 +1,22 @@
+[
+  {"query": "help me price this ontology consulting engagement", "should_trigger": true},
+  {"query": "think through whether to partner with a larger integrator on this knowledge graph project", "should_trigger": true},
+  {"query": "coach me on how to structure this engagement and where the free work ends", "should_trigger": true},
+  {"query": "should we answer this B2G tender for a data platform or decline", "should_trigger": true},
+  {"query": "design a service offering around master data management for public bodies", "should_trigger": true},
+  {"query": "how should I negotiate the scope of a semantic interoperability project with a ministry", "should_trigger": true},
+  {"query": "is this prospect ready for a Proof of Value or only exploring", "should_trigger": true},
+  {"query": "help me decide whether to productise our knowledge graph work", "should_trigger": true},
+  {"query": "what should the first B2B sale of our ontology service look like", "should_trigger": true},
+  {"query": "advise me on a pricing and partnering decision before we commit", "should_trigger": true},
+  {"query": "produce the decision package: recommendation, scope, buy build defer", "should_trigger": false},
+  {"query": "build the domain ontology for this client in LinkML", "should_trigger": false},
+  {"query": "score this deal on the five Ps and tell me who decides", "should_trigger": false},
+  {"query": "write the proposal and Statement of Work with a fixed price", "should_trigger": false},
+  {"query": "PERT estimate this engagement with a work breakdown", "should_trigger": false},
+  {"query": "prepare my meeting with the client tomorrow", "should_trigger": false},
+  {"query": "draw the C4 container diagram for this platform", "should_trigger": false},
+  {"query": "write the SHACL shapes for this knowledge graph", "should_trigger": false},
+  {"query": "tighten the cover email for this quotation", "should_trigger": false},
+  {"query": "review this contract clause on liability", "should_trigger": false}
+]

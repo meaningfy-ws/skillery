@@ -4,14 +4,14 @@
 import { branchMerged, holds, holdsAny } from './change.ts'
 import { addWarnings, onEnter, onLeave } from './process-drift.ts'
 import type { Activate, NavState, Phase, Workflow } from './state.ts'
-import { bare, globRegex, matchesCommand, phasesOf } from './workflow.ts'
+import { bare, globMatches, matchesCommand, phasesOf } from './workflow.ts'
 
 /** The skill, agent or command a signal names, if any. */
 export type Trigger = { skill?: string; agent?: string; command?: string }
-/** What can advance a phase with no `enter` of its own: a command that ran, an answered consent, or
- *  a written file that passes a file gate. `placed` marks the command that just activated the workflow:
- *  the phases before the one it lands in are placed, not left (D-7). */
-export type Advance = { command?: string; consent?: true; file?: string; placed?: true }
+/** What can advance a phase with no `enter` of its own: a command that ran, an answered consent, a
+ *  written file that passes a file gate, or a check gate its runner passed (`gate`, D-3). `placed` marks
+ *  the command that just activated the workflow: the phases before the one it lands in are placed, not left (D-7). */
+export type Advance = { command?: string; consent?: true; file?: string; gate?: string; placed?: true }
 
 /** `openChange` gates only the default chosen with no trigger (DD-38). */
 const conditions = (a: Activate, s: NavState, asDefault = false) =>
@@ -24,7 +24,11 @@ const triggered = (a: { skills?: string[]; agents?: string[]; commands?: string[
     (!!t.agent && (a.agents ?? []).map(bare).includes(bare(t.agent))) ||
     (!!t.command && (a.commands ?? []).some(re => matchesCommand(re, t.command!))))
 
-const conditionOnly = (a: Activate) => !a.skills && !a.agents && !a.commands
+/** A skill of `activate.unlessTicked` does not activate the workflow once the change has a ticked task: a re-gate does not stop a delivery (D-9). */
+const tickedAway = (a: Activate, s: NavState, t: Trigger | null) =>
+  !!t?.skill && (s.change?.done ?? 0) > 0 && (a.unlessTicked ?? []).map(bare).includes(bare(t.skill))
+
+const conditionOnly =(a: Activate) => !a.skills && !a.agents && !a.commands
 
 /** The other workflow a command that ran ok activates, if any (D-7). */
 export const activatedByCommand = (s: NavState, command: string): Workflow | undefined =>
@@ -36,7 +40,7 @@ export function select(s: NavState, t: Trigger | null): { workflow: string | nul
   const ws = s.workflows
   // Once active, a workflow stays while its conditions hold (after an archive, epic-delivery stays in archive).
   const current = ws.find(w => w.name === s.workflow && conditions(w.activate, s))
-  const w = ws.find(w => conditions(w.activate, s) && triggered(w.activate, t)) ??
+  const w = ws.find(w => conditions(w.activate, s) && triggered(w.activate, t) && !tickedAway(w.activate, s, t)) ??
     current ?? ws.find(w => w.activate.openChange && conditions(w.activate, s, true))
   if (!w) return { workflow: null, variant: null }
   const vs = w.variants ?? []
@@ -73,7 +77,7 @@ const noEnter = (p: Phase | undefined) => !!p && Object.keys(p.enter).length ===
  *  a consent gate; a written file that passes a file gate moves to the phase after the gate's.
  *  Only into a phase with no `enter`. Driven by the gate regexes, never by phase
  *  names (design §4.2). */
-export function advanceOn(w: Workflow, phases: Phase[], current: string, ev: Advance): string | null {
+export function advanceOn(w: Workflow, phases: Phase[], current: string, ev: Advance, change: string | null = null): string | null {
   const i = phases.findIndex(p => p.id === current)
   if (i < 0) return null
   for (let k = i; k < phases.length; k++) {
@@ -81,9 +85,10 @@ export function advanceOn(w: Workflow, phases: Phase[], current: string, ev: Adv
     for (const id of p?.gates ?? []) {
       const g = w.gates?.[id]
       const passed = (ev.command !== undefined && g &&
-        ((g.kind === 'command' && new RegExp(g.match).test(ev.command)) ||
-         (g.kind === 'consent' && new RegExp(g.before).test(ev.command)))) ||
-        (g !== undefined && g.kind === 'file' && ev.file !== undefined && globRegex(g.glob).test(ev.file))
+        ((g.kind === 'command' && matchesCommand(g.match, ev.command)) ||
+         (g.kind === 'consent' && matchesCommand(g.before, ev.command)))) ||
+        (g !== undefined && g.kind === 'file' && ev.file !== undefined && globMatches(g.glob, ev.file, change)) ||
+        (g?.kind === 'check' && ev.gate === id)
       if (passed && noEnter(phases[k + 1])) return phases[k + 1]!.id
       if (ev.consent && g?.kind === 'consent' && k > i && noEnter(p)) return p!.id
     }
@@ -100,7 +105,7 @@ export function navigate(s: NavState, at: number, t: Trigger | null = null, ev: 
   const phases = phasesOf(w, variant)
   const same = workflow === s.workflow && variant === s.variant
   const kept = same && phases.some(p => p.id === s.signalPhase) ? s.signalPhase : null
-  const advanced = ev && s.phase && same ? advanceOn(w, phases, s.phase, ev) : null
+  const advanced = ev && s.phase && same ? advanceOn(w, phases, s.phase, ev, s.change?.id ?? null) : null
   const signal = enteredBy(phases, t) ?? advanced ?? kept
   const phase = phaseFor(w, phases, signal, s.change, same ? s.phase : null, branchMerged(s))
   const next: NavState = { ...s, workflow, variant, signalPhase: signal, phase }

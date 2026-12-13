@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { denies, loadDeny, sessionBlock, shouldDeny } from "./rules-first.mjs";
+import { denies, loadDeny, roleOf, sessionBlock, shouldDeny, subagentBlock } from "./rules-first.mjs";
 
 const SCRIPT = fileURLToPath(new URL("./rules-first.mjs", import.meta.url));
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -352,4 +352,102 @@ test("new_string alone counts only when the disk text cannot be read", () => {
     shouldDeny("MultiEdit", { file_path: join(memory, "missing.md"), edits: [{ old_string: "a", new_string: "type: user" }] }, env, DENY),
     true,
   );
+});
+
+// ---- rules at a subagent's start (agent-runtime D-6, D-11; T-1, T-6, T-7)
+
+const INVENTORY = JSON.parse(readFileSync(join(ROOT, "skills/guardrails/assets/role-inventory.json"), "utf8"));
+const LOOKUP = JSON.parse(readFileSync(join(ROOT, "tests/fixtures/role-lookup.json"), "utf8"));
+
+test("T-1 and T-6 role lookup: every case of tests/fixtures/role-lookup.json", () => {
+  for (const c of LOOKUP) {
+    assert.equal(roleOf(c.agent_id, c.agent_type, INVENTORY), c.role, `${c.agent_id} ${c.agent_type}`);
+  }
+  assert.equal(roleOf(undefined, undefined, INVENTORY), "lead");
+  assert.equal(roleOf("x", "implementer", null), "unlisted");
+});
+
+/** A fake root: an inventory (builder has an activity, watch has none) and a rules.py stub. */
+function fakeRoot(stub, inventory = null) {
+  const root = mkdtempSync(join(tmpdir(), "rf-root-"));
+  mkdirSync(join(root, "skills/rulebook/scripts"), { recursive: true });
+  mkdirSync(join(root, "skills/guardrails/assets"), { recursive: true });
+  const inv =
+    inventory ??
+    JSON.stringify({
+      bundles: ["meaningfy-building"],
+      roles: {
+        lead: { agents: ["team-lead"] },
+        builder: { agents: ["implementer"], activity: "coding" },
+        watch: { agents: ["ops-watch"] },
+      },
+    });
+  writeFileSync(join(root, "skills/guardrails/assets/role-inventory.json"), inv);
+  writeFileSync(join(root, "skills/rulebook/scripts/rules.py"), stub);
+  return root;
+}
+const START = { hook_event_name: "SubagentStart", agent_id: "a1", agent_type: "meaningfy-building:implementer" };
+const parse = (out) => JSON.parse(out).hookSpecificOutput;
+
+test("T-7 role with an activity: the brief rules, no end line, the arguments", () => {
+  const { repo, env } = fabricate();
+  const root = fakeRoot("import sys\nprint(' '.join(sys.argv[1:]))\nprint('R-1 one')\nprint('-- end --')\n");
+  const out = parse(subagentBlock({ ...START, cwd: repo }, root, env));
+  assert.equal(out.hookEventName, "SubagentStart");
+  assert.equal(out.additionalContext, "Rules (rules-first): activity coding\nload --brief --activity coding\nR-1 one");
+});
+
+test("T-7 the spawn runs in the hook input's cwd", () => {
+  const { repo, env } = fabricate();
+  const root = fakeRoot("import os\nprint('cwd ' + os.getcwd())\n");
+  const out = parse(subagentBlock({ ...START, cwd: repo }, root, env));
+  assert.ok(out.additionalContext.includes(`cwd ${realpathSync(repo)}`));
+});
+
+test("T-7 role without an activity, unlisted, and the lead: no output", () => {
+  const { repo, env } = fabricate();
+  const root = fakeRoot("print('R-1 one')\n");
+  const none = (e) => subagentBlock({ hook_event_name: "SubagentStart", cwd: repo, ...e }, root, env);
+  assert.equal(none({ agent_id: "a", agent_type: "ops-watch" }), "");
+  assert.equal(none({ agent_id: "a", agent_type: "other-plugin:implementer" }), "");
+  assert.equal(none({ agent_id: "a", agent_type: "nobody" }), "");
+  assert.equal(none({}), "");
+});
+
+test("T-7 time-out, rules.py error, exit non-zero, broken inventory: no output, exit 0", () => {
+  const { repo, env } = fabricate();
+  const ev = { ...START, cwd: repo };
+  assert.equal(subagentBlock(ev, fakeRoot("import time\ntime.sleep(5)\nprint('late')\n"), env, 200), "");
+  assert.equal(subagentBlock(ev, fakeRoot("raise SystemExit('boom')\n"), env), "");
+  assert.equal(subagentBlock(ev, fakeRoot("print('R-1 one')\nraise SystemExit(3)\n"), env), "");
+  assert.equal(subagentBlock(ev, fakeRoot("print('R-1 one')\n", "{not json"), env), "");
+  assert.equal(subagentBlock(ev, fakeRoot("print('R-1 one')\n", '{"bundles": 1}'), env), "");
+  assert.equal(subagentBlock(ev, join(env.HOME, "no-root"), env), "");
+  const r = run(JSON.stringify({ ...ev, agent_type: "x:y" }), env);
+  assert.equal(r.status, 0);
+  assert.equal(r.stdout, "");
+});
+
+test("T-6 rules over 10,000 characters: whole lines that fit, then the pointer line", () => {
+  const { repo, env } = fabricate();
+  const root = fakeRoot("for i in range(400):\n    print('R-%04d ' % i + 'x' * 40)\nprint('-- end --')\n");
+  const text = parse(subagentBlock({ ...START, cwd: repo }, root, env)).additionalContext;
+  assert.ok(text.length <= 10000, String(text.length));
+  const lines = text.split("\n");
+  assert.equal(lines.at(-1), "more rules: ask the lead");
+  assert.ok(lines.slice(1, -1).every((l) => /^R-\d{4} x{40}$/.test(l)));
+  assert.ok(lines.length > 100);
+  const short = parse(subagentBlock({ ...START, cwd: repo }, fakeRoot("print('R-1 one')\n"), env)).additionalContext;
+  assert.ok(!short.includes("more rules"));
+});
+
+test("T-7 end to end: the hook prints JSON for a SubagentStart on stdin", () => {
+  const { repo, env } = fabricate();
+  const root = fakeRoot("print('R-1 one')\nprint('-- end --')\n");
+  mkdirSync(join(root, "mods/rules-first"), { recursive: true });
+  const script = join(root, "mods/rules-first/rules-first.mjs");
+  writeFileSync(script, readFileSync(SCRIPT, "utf8"));
+  const r = spawnSync(process.execPath, [script], { input: JSON.stringify({ ...START, cwd: repo }), env, encoding: "utf8" });
+  assert.equal(r.status, 0);
+  assert.equal(parse(r.stdout).additionalContext, "Rules (rules-first): activity coding\nR-1 one");
 });

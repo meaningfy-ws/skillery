@@ -24,3 +24,32 @@ any template field the document lacks instead of filling it in.
 #### Scenario: A package without a price
 - **WHEN** the package document the user names has no price and pricing basis
 - **THEN** the skill reports the missing field and asks, and does not estimate a price
+
+### Requirement: Every commercial fact names its source
+A skill that writes a commercial fact into an output SHALL name its source: the package document
+(its name and review date) or the general rules. A package fact that contradicts a general rule
+SHALL be raised to the owner, not applied.
+
+#### Scenario: A proposal states a price
+- **WHEN** a proposal written from a package states a price
+- **THEN** the price names the package document and its review date as its source
+
+#### Scenario: A package offers a free deliverable
+- **WHEN** the package document offers a deliverable free of charge outside presale
+- **THEN** the skill stops and asks the owner, and applies neither the package nor the rule silently
+
+### Requirement: The offer catalogue indexes the portfolio
+The sales agent's offer catalogue SHALL list each offer, its packages, where each package document
+lives and its status, and SHALL hold no price or price range (DEC-13).
+
+#### Scenario: A price in the catalogue
+- **WHEN** the offer catalogue template or its configuration names a price or a price range
+- **THEN** it is out of conformance; the price belongs to the package document
+
+### Requirement: No package's facts stay in skillery
+No file under `skills/` SHALL state a package's stages, durations, prices or terms; today's package
+SHALL leave skillery only after the owner confirms its document is placed where offerings live.
+
+#### Scenario: A skill restates a duration
+- **WHEN** a skill file states "4–6 weeks, calendar-boxed" or "1–2 day workshop" after the change
+- **THEN** `make validate` fails on the no-package-facts test

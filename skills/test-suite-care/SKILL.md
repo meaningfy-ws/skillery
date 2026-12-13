@@ -1,6 +1,6 @@
 ---
 name: test-suite-care
-description: "Use this skill when a test suite has grown slow or large and must be made smaller or quicker without losing a specified feature: 'our tests take too long', 'which tests can we drop'. It audits the suite, maps tests to the scenarios they serve and proposes reductions the owner decides. Not for writing tests (cosmic-python) or choosing an activity's checks (test-strategy)."
+description: "Use when a test suite has grown slow or large and must shrink without losing a specified feature: 'our tests take too long', 'which tests can we drop'. It audits the suite and proposes reductions. Not for writing tests (cosmic-python) or choosing checks (test-strategy)."
 license: Apache 2.0
 metadata:
   purpose: quality
@@ -9,6 +9,7 @@ metadata:
   posture: reusable
   stage: verify
   maturity: experimental
+  invocation: entry
 ---
 
 # Test suite care

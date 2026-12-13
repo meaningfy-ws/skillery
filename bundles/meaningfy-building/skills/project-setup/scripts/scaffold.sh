@@ -314,7 +314,6 @@ Minimal scaffold complete. Install the spine + skillery so AGENTS.md's routing r
   /plugin marketplace add meaningfy-ws/skillery#releases
   /plugin install meaningfy-core@meaningfy-skillery
   /plugin install meaningfy-building@meaningfy-skillery
-  /plugin install superpowers@claude-plugins-official
   /plugin marketplace add DietrichGebert/ponytail && /plugin install ponytail@ponytail
 For the full repo scaffold (package, tooling, openspec/, docs, CI) re-run without --minimal.
 EOF
@@ -348,6 +347,7 @@ render "$TPL/project/CHANGELOG.md.tmpl"       "$TARGET/CHANGELOG.md"
 # Shared-check scripts and tool checksums (D-1): code archetypes only; `make quality-tools` reads them.
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/tools.sha256"        "$TARGET/scripts/quality/tools.sha256"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/external_sources.py" "$TARGET/scripts/quality/external_sources.py"
+[[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_contracts.py"  "$TARGET/scripts/quality/check_contracts.py"
 
 # ---- 3. top-level package skeleton (NO src/) ------------------------------
 # doc-only repos carry no Python package, no tests, no model.
@@ -570,7 +570,6 @@ Done. Next steps:
        /plugin marketplace add meaningfy-ws/skillery#releases
        /plugin install meaningfy-core@meaningfy-skillery
        /plugin install meaningfy-building@meaningfy-skillery
-       /plugin install superpowers@claude-plugins-official
        /plugin marketplace add DietrichGebert/ponytail && /plugin install ponytail@ponytail
   6. Work the Definition-of-Done in SKILL.md "Before you hand over", then shape your first EPIC with
      /opsx:propose -> openspec/changes/<id>/proposal.md (EPIC) + design.md/tasks.md (PLAN);

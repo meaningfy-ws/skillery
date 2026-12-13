@@ -9,6 +9,11 @@
 
 # EPIC: <short title>
 
+**Starts after:** <EPIC id> archived | none
+
+<!-- EPICs depend on EPICs, never stages on stages (epic-planning, Order). Name siblings that only
+     share files here too: both start, the second to land rebases. -->
+
 ## Appetite
 
 <!-- One size: TINY / SMALL / MEDIUM / LARGE / VERY LARGE / HUGE — how deep and how extensive the

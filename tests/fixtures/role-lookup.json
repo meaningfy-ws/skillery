@@ -1,0 +1,11 @@
+[
+  {"agent_id": null, "agent_type": null, "role": "lead"},
+  {"agent_id": null, "agent_type": "ops-watch", "role": "watch"},
+  {"agent_id": "a1", "agent_type": "meaningfy-building:implementer", "role": "builder"},
+  {"agent_id": "a2", "agent_type": "meaningfy-building:checker", "role": "checker"},
+  {"agent_id": "a3", "agent_type": "no-such-agent", "role": "unlisted"},
+  {"agent_id": "a4", "agent_type": null, "role": "unlisted"},
+  {"agent_id": "a5", "agent_type": "other-plugin:implementer", "role": "unlisted"},
+  {"agent_id": "a6", "agent_type": "fork", "role": "fork"},
+  {"agent_id": "a7", "agent_type": "general-purpose", "role": "general"}
+]

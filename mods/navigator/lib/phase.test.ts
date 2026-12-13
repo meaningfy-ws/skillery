@@ -2,13 +2,13 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { backOnTrack, commandFor, nextStep, validateRuns } from './actions.ts'
+import { nextStep, validateRuns } from './actions.ts'
 import { EMPTY, reduce, type Change, type NavState, type Signal } from './state.ts'
 import { decideCommit } from './strict.ts'
-import { bandView, lineText } from './view.ts'
-import { resolveWorkflows } from './workflow.ts'
+import { lineText } from './view.ts'
+import { gatePassed } from './workflow-gates.test-helpers.ts'
+import { phasesOf, resolveWorkflows, workflowOf } from './workflow.ts'
 
-const env = { now: 0, home: '', commands: [] }
 const REPO = join(import.meta.dirname, '..', '..', '..')
 const file = (skill: string, name: string) => {
   const path = `skills/${skill}/assets/workflows/${name}.workflow.json`
@@ -25,7 +25,7 @@ const change = (done: number, total: number, over: Partial<Change> = {}): Change
   ({ id: 'navigator', appetite: 'VERY LARGE', done, total, groups: [], planHash: '', hasDesign: true, hasTasks: true, archived: false, ...over })
 
 function run(...signals: Signal[]): NavState {
-  return signals.reduce(reduce, reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's', band: 'folded', statusLine: true, interactive: true }))
+  return signals.reduce(reduce, reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's',interactive: true }))
 }
 const workflows = (mode: 'loose' | 'strict' = 'loose'): Signal =>
   ({ kind: 'WorkflowsRead', id: id(), workflows: defaults.workflows, errors: [], mode, at: 1 })
@@ -54,7 +54,6 @@ test('TC-04 (a) loose: a commit in apply without test-driven-development warns a
   assert.ok(w, keys(s).join())
   assert.equal(w.remedy, 'test-driven-development')
   assert.equal(w.owner, 'epic-delivery')
-  assert.equal(backOnTrack(s), 'test-driven-development')
 })
 
 test('a commit after test-driven-development ran in the phase does not warn; running the remedy clears it', () => {
@@ -76,7 +75,7 @@ test('PD-2 leaving a phase without its exit skill; PD-3 command gate not passed 
   assert.ok(keys(s).includes('process:gate:apply:full-gates'))
   const passed = run(workflows(), read(change(3, 9)), skill('epic-delivery', 5), skill('cosmic-python', 6),
     skill('meaningfy-code-review', 6), skill('verification-before-completion', 6),
-    cmd('make check-all', 7), read(change(9, 9), 8))
+    gatePassed('epic-delivery', 'full-gates', 7), read(change(9, 9), 8))
   assert.deepEqual(keys(passed).filter(k => k.startsWith('process:') && k.includes(':apply:')), [])
 })
 
@@ -110,13 +109,14 @@ test('PD-3 skill gate: the default apply no longer warns about clarity (the PLAN
   assert.ok(!keys(s).includes('process:gate:apply:clarity'), keys(s).join())
 })
 
-test('the full-gates gate: ok after make check-all, stale after an edit, fail on a failed run (D-9)', () => {
-  let s = run(workflows(), read(change(3, 9)), cmd('make check-all', 5))
+test('the full-gates gate: ok after its runner result, stale after an edit; a typed command, passed or failed, records nothing (D-3, D-9)', () => {
+  let s = run(workflows(), read(change(3, 9)), gatePassed('epic-delivery', 'full-gates', 5))
   assert.equal(s.gates['full-gates']?.state, 'ok')
   s = reduce(s, { kind: 'FileTouched', id: id(), path: 'tools/x.py', at: 6 })
   assert.equal(s.gates['full-gates']?.state, 'stale')
-  assert.equal(run(workflows(), read(change(3, 9)), cmd('make check-all', 5, false)).gates['full-gates']?.state, 'fail')
-  assert.equal(run(workflows(), read(change(3, 9)), cmd('make validate', 5)).gates['full-gates']?.state ?? 'none', 'none')
+  for (const c of [cmd('make check-all', 5), cmd('make check-all', 5, false), cmd('make validate', 5)]) {
+    assert.equal(run(workflows(), read(change(3, 9)), c).gates['full-gates']?.state ?? 'none', 'none')
+  }
 })
 
 test('PD-4 a skill of another phase; PD-5 an external skill a Meaningfy skill replaces', () => {
@@ -151,17 +151,24 @@ test('DevOps phases advance by commands and consent: read → card → apply', (
   assert.equal(run(...start, cmd('terraform plan', 4), { kind: 'UserPrompted', id: id(), at: 6 }).phase, 'card')
 })
 
+test('a declined prompt (no, stop, wait, cancel) does not answer a consent card; the next yes does (D-4)', () => {
+  const start = [workflows(), read(null), skill('infrastructure-operations', 3), cmd('terraform plan', 4), { kind: 'AnswerShown', id: id(), text: 'DECIDE: go?', at: 5 } as Signal]
+  const declined = run(...start, { kind: 'UserPrompted', id: id(), at: 6, declined: true })
+  assert.equal(declined.phase, 'card')
+  assert.equal(run(...start, { kind: 'UserPrompted', id: id(), at: 6, declined: true }, { kind: 'UserPrompted', id: id(), at: 7 }).phase, 'apply')
+})
+
 test('TC-13 the line names the workflow, variant and phase; sales says provisional', () => {
   const incident = run(workflows('strict'), read(null), skill('service-reliability', 3))
   assert.equal(lineText(incident), 'devops · incident · triage · ● strict')
   const sales = run(workflows(), read(null), skill('estimation', 3))
   assert.equal(lineText(sales), 'sales (provisional) · offer')
-  assert.ok(bandView(sales, env).details.rows.find(r => r.label === 'phases')!.items.includes('● offer'))
+  assert.equal(sales.phase, 'offer')
 })
 
 test('the ops-watch check-up and unattended variants follow isInteractive', () => {
   const spawn = (interactive: boolean) => [
-    reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's', band: 'folded', statusLine: true, interactive }),
+    reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's',interactive }),
     workflows(), read(null),
     { kind: 'SubagentSpawned', id: id(), agentId: 'a', type: 'ops-watch', model: 'm', description: '', at: 3 } as Signal,
   ] as const
@@ -171,12 +178,11 @@ test('the ops-watch check-up and unattended variants follow isInteractive', () =
   assert.equal(more.reduce(reduce, t0).variant, 'check-up')
 })
 
-test('the band shows phases and the skill trail with phases', () => {
+test('the state holds the phases and the skill trail with phases', () => {
   const s = run(workflows(), read(change(3, 9)), skill('epic-delivery', 5))
-  const rows = bandView(s, env).details.rows
-  assert.deepEqual(rows.find(r => r.label === 'phases')!.items,
-    ['EPIC delivery', '✓ ready', '● apply', '○ accept', '○ archive'])
-  assert.deepEqual(rows.find(r => r.label === 'skills')!.items, ['apply: epic-delivery'])
+  assert.deepEqual(bandPhases(s), ['ready', 'apply', 'accept', 'archive'])
+  assert.equal(s.phase, 'apply')
+  assert.deepEqual(s.skills.map(k => [k.name, k.phase]), [['epic-delivery', 'apply']])
 })
 
 // ---------------------------------------------------------------- actions (TC-15 partial)
@@ -188,12 +194,10 @@ test('Next step: the first unmet expected skill, then the next phase owner', () 
   assert.equal(nextStep(run(workflows(), read(null))), null)
 })
 
-test('Validate runs the phase command gates; commands resolve by name or plugin prefix', () => {
-  assert.deepEqual(validateRuns(run(workflows(), read(change(3, 9)))), ['make check-all'])
-  const installed = ['navigator', 'meaningfy-building:clarity-gate', 'superpowers:test-driven-development']
-  assert.deepEqual(commandFor('test-driven-development', installed), { command: 'superpowers:test-driven-development', args: '' })
-  assert.deepEqual(commandFor('navigator validate', installed), { command: 'navigator', args: 'validate' })
-  assert.deepEqual(commandFor('openspec-update-change navigator', installed), { reason: 'navigator: openspec-update-change is not installed' })
+test('Validate runs the phase check gates by their runner, which needs the plugin root; commands resolve by name or plugin prefix', () => {
+  const s = run(workflows(), read(change(3, 9)))
+  assert.deepEqual(validateRuns(s, '/p'), ['node /p/mods/navigator/gate.mjs epic-delivery/full-gates'])
+  assert.deepEqual(validateRuns(s), [], 'a check gate has no line without the plugin root')
 })
 
 test('a malformed repo workflow file is a warning naming the file', () => {
@@ -244,8 +248,7 @@ const proposalOnly = fresh({ total: 0, hasDesign: false, hasTasks: false })
 const shaped = (...signals: Signal[]) => run(workflows(), read(null), skill('epic-planning', 3), ...signals)
 const where = (s: NavState) => [s.workflow, s.variant, s.phase]
 
-const bandPhases = (st: NavState) =>
-  bandView(st, env).details.rows.find(r => r.label === 'phases')!.items.filter(i => /^[✓●○] /.test(i)).map(i => i.slice(2)) // phases only; the title and the gates are not
+const bandPhases = (st: NavState) => phasesOf(workflowOf(st)!, st.variant).map(p => p.id)
 const SIX = ['explore', 'variants', 'decide', 'propose', 'design', 'revise']
 
 test('Shaping: seed, Q&A, proposal, design and tasks, then the clarity gate, walk the six phases with no warnings', () => {
@@ -264,7 +267,7 @@ test('Shaping: seed, Q&A, proposal, design and tasks, then the clarity gate, wal
   const gated = [skill('clarity-gate', 9), { kind: 'AnswerShown', id: id(), text: 'Clarity score: 9.2/10', at: 10 } as Signal]
     .reduce(reduce, planned)
   assert.deepEqual(where(gated), ['epic-shaping', null, 'revise'])
-  assert.ok(bandView(gated, env).details.rows.find(r => r.label === 'phases')!.items.includes('clarity ✓ 9.2'))
+  assert.deepEqual([gated.gates['clarity']?.state, gated.gates['clarity']?.detail], ['ok', '9.2'])
   assert.equal(nextStep(gated), null)
   assert.deepEqual(keys(gated), [])
 })
@@ -289,22 +292,23 @@ test('Delivery, next session: epic-delivery enters apply clean (the PLAN arrives
   assert.deepEqual(keys(back), [])
 })
 
-test('Delivery, next session: strict still refuses a commit in apply until test-driven-development runs', () => {
+test('Delivery, next session: strict still warns on a commit in apply until test-driven-development runs (DD-32: building never blocks)', () => {
   const strict = run({ ...workflows('strict') }, read(fresh()), skill('epic-delivery', 3), skill('clarity-gate', 4), skill('epic-delivery', 5))
   const d = decideCommit(strict)
-  assert.ok('deny' in d && /without test-driven-development/.test(d.deny))
+  assert.ok('warn' in d && /without test-driven-development/.test(d.warn))
   assert.deepEqual(decideCommit(reduce(strict, skill('test-driven-development', 6))), { allow: true })
 })
 
-test('Reconcile mid-delivery: update-change revises, epic-delivery returns to apply; all tasks done returns to accept', () => {
+test('Reconcile mid-delivery (D-9): with a ticked task update-change does not leave the delivery; with none it revises and epic-delivery returns', () => {
   const mid = change(3, 10, { id: 'x' })
   const revised = run(workflows(), read(mid), skill('epic-delivery', 3), skill('openspec-update-change', 4))
-  assert.deepEqual(where(revised), ['epic-shaping', null, 'revise'])
-  assert.deepEqual(where(reduce(revised, skill('epic-delivery', 5))), ['epic-delivery', null, 'apply'])
+  assert.deepEqual(where(revised), ['epic-delivery', null, 'apply'])
   const done = change(10, 10, { id: 'x' })
-  const revisedDone = run(workflows(), read(done), skill('openspec-update-change', 4))
-  assert.deepEqual(where(revisedDone), ['epic-shaping', null, 'revise'])
-  assert.deepEqual(where(reduce(revisedDone, skill('epic-delivery', 5))), ['epic-delivery', null, 'accept'])
+  assert.deepEqual(where(run(workflows(), read(done), skill('openspec-update-change', 4))), ['epic-delivery', null, 'accept'])
+  const untouched = change(0, 10, { id: 'x' })
+  const replanned = run(workflows(), read(untouched), skill('epic-delivery', 3), skill('openspec-update-change', 4))
+  assert.deepEqual(where(replanned), ['epic-shaping', null, 'revise'])
+  assert.deepEqual(where(reduce(replanned, skill('epic-delivery', 5))), ['epic-delivery', null, 'apply'])
 })
 
 test('Error matrix: another change open in a delivery state; the new change inputs move shaping from explore', () => {
@@ -354,14 +358,14 @@ test('Error matrix: a fresh session on a change with only a proposal lands in re
 })
 
 test('Reconcile: openspec-apply-change in epic-shaping revise switches back to epic-delivery', () => {
-  const revised = run(workflows(), read(change(3, 10, { id: 'x' })), skill('openspec-update-change', 3))
+  const revised = run(workflows(), read(change(0, 10, { id: 'x' })), skill('openspec-update-change', 3))
   assert.deepEqual(where(revised), ['epic-shaping', null, 'revise'])
   assert.deepEqual(where(reduce(revised, skill('openspec-apply-change', 4))), ['epic-delivery', null, 'apply'])
 })
 
 test('Status line: epic-shaping shows its name and phase with no change id, also in a Reconcile', () => {
   assert.equal(lineText(shaped()), 'epic-shaping · explore')
-  const revised = run(workflows(), read(change(3, 10, { id: 'x' })), skill('openspec-update-change', 3))
+  const revised = run(workflows(), read(change(0, 10, { id: 'x' })), skill('openspec-update-change', 3))
   assert.equal(lineText(revised), 'epic-shaping · revise')
 })
 
@@ -406,7 +410,7 @@ test('Architecture to modelling: conceptual-modelling hands over to modelling an
   assert.deepEqual(where(s), ['modelling', null, 'elicit'])
   s = reduce(s, write('model/core.yaml', 9))
   assert.equal(s.phase, 'model')
-  s = reduce(s, cmd('make generate-models', 10))
+  s = reduce(s, gatePassed('modelling', 'generate', 10))
   assert.equal(s.phase, 'generate')
   s = reduce(s, write('tests/examples/order.yaml', 11))
   assert.equal(s.phase, 'validate')
@@ -429,13 +433,14 @@ test('Release: the seven steps walk branch to back-merge and mark the release do
   s = walk(s, [
     [cmd('git switch -c release/3.11.0', 4), 'bump'],
     [write('CHANGELOG.md', 5), 'validate'],
-    [cmd('make validate', 6), 'merge'],
+    [gatePassed('release', 'validated', 6), 'merge'],
     [cmd('gh pr merge 160', 7), 'publish'],
     [cmd('git push origin v3.11.0', 8), 'back-merge'],
   ])
   s = reduce(s, cmd('gh pr create --base develop', 9))
   assert.equal(s.phase, 'back-merge')
   assert.equal(s.gates.back?.state, 'ok')
+  // `approved` is an inline check: the hook runs it live at the merge and no result reaches the state, so leaving merge does not warn
   assert.deepEqual(keys(s), [])
   assert.equal(reduce(s, skill('meaningfy-release', 10)).phase, 'back-merge')
 })
@@ -448,15 +453,21 @@ test('Release: a local tag, a deleted tag and --follow-tags activate nothing, wi
   assert.deepEqual(where(run(workflows(), read(change(3, 9)), ...cmds)), ['epic-delivery', null, 'apply'])
 })
 
-test('Release: make validate in branch skips to merge with the cut and bumped gate warnings', () => {
-  const s = run(workflows(), read(null), skill('meaningfy-release', 3), cmd('make validate', 4))
+test('Release: the validated result in branch skips to merge with the cut and bumped gate warnings', () => {
+  const s = run(workflows(), read(null), skill('meaningfy-release', 3), gatePassed('release', 'validated', 4))
   assert.equal(s.phase, 'merge')
   assert.deepEqual(keys(s).sort(), ['process:gate:branch:cut', 'process:gate:bump:bumped'])
 })
 
+test('Release: the typed make validate is no pass: validated stays open and the phase stays', () => {
+  const s = run(workflows(), read(null), skill('meaningfy-release', 3), cmd('make validate', 4))
+  assert.equal(s.phase, 'branch')
+  assert.equal(s.gates.validated?.state ?? 'none', 'none')
+})
+
 // D-5 and W4/W5: every listed case of the `published` and `back` gates, one test each.
 const releaseTo = (stop: 'publish' | 'back-merge') => {
-  const upTo = [skill('meaningfy-release', 3), cmd('git switch -c hotfix/1.0.1', 4), write('CHANGELOG.md', 5), cmd('make validate', 6),
+  const upTo = [skill('meaningfy-release', 3), cmd('git switch -c hotfix/1.0.1', 4), write('CHANGELOG.md', 5), gatePassed('release', 'validated', 6),
     cmd('gh pr merge 1', 7)]
   return run(workflows(), read(null), ...upTo, ...(stop === 'back-merge' ? [cmd('git push origin v1.0.1', 8)] : []))
 }
@@ -500,14 +511,14 @@ test('Documentation: the phases walk from inventory to publish as the gates pass
   assert.deepEqual(where(s), ['documentation', null, 'inventory'])
   s = walk(s, [
     [write(OWED, 4), 'write'],
-    [cmd('make build-docs', 5), 'cold-read'],
+    [gatePassed('documentation', 'docs-gate', 5), 'cold-read'],
     [write(COLD, 6), 'publish'],
   ])
   assert.deepEqual(keys(s), [])
 })
 
 test('Documentation: gh pr create passes published from the publish state (D-6)', () => {
-  const s = reduce(walk(docs(), [[write(OWED, 4), 'write'], [cmd('make build-docs', 5), 'cold-read'], [write(COLD, 6), 'publish']]),
+  const s = reduce(walk(docs(), [[write(OWED, 4), 'write'], [gatePassed('documentation', 'docs-gate', 5), 'cold-read'], [write(COLD, 6), 'publish']]),
     cmd('gh pr create --base develop', 7))
   assert.equal(s.phase, 'publish')
   assert.equal(s.gates.published?.state, 'ok')

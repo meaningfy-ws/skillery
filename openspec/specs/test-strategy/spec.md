@@ -6,9 +6,7 @@ work starts: the `test-strategy` skill. This capability covers what that skill o
 definition of a test, the six questions, the five stances), the matrix that maps each activity
 family and question to the check that answers it, the inventory behind the matrix, and the proofs
 that keep them honest (inventory coverage, one home per fact, the trigger probes).
-
 ## Requirements
-
 ### Requirement: One discipline, stated once
 The catalogue SHALL hold one skill, `test-strategy` in `meaningfy-core`, that owns the loop every
 activity follows (state how the work succeeds and how it fails before doing it, do it, challenge it
@@ -30,12 +28,18 @@ DEC-7). Other skills SHALL cite these, not restate them.
 shaping, modelling, architecture, generic writing), each a table of question, check with its id,
 technique owner, tool, moment, decided by (a person for every `VAL` row) and status `exists`, `gap`
 or `accepted`, with at least one row for each of the six questions; a `gap` row SHALL name the EPIC
-expected to fill it or "none yet", and an `accepted` row SHALL state why the gap is left open. A `cross-cutting` reference with the same columns MAY hold checks that
-apply to every family; it is exempt from the six-question rule (DEC-6, design D-2).
+expected to fill it or "none yet", and an `accepted` row SHALL state why the gap is left open. A
+closed family (requirement *A closed family stays closed*) SHALL hold no `gap` row. A
+`cross-cutting` reference with the same columns MAY hold checks that apply to every family; it is
+exempt from the six-question rule (DEC-6, design D-2; activity-test-profiles DEC-2).
 
 #### Scenario: A family with no checks today
 - **WHEN** the UI family is read
 - **THEN** its file lists the six questions, each with a check or a `gap` row naming its EPIC
+
+#### Scenario: A closed family
+- **WHEN** the documentation family is read after it was closed
+- **THEN** its file lists the six questions, each with a check or an `accepted` row stating why the gap is left open
 
 ### Requirement: The matrix covers every check the catalogue has
 Every check found in the catalogue SHALL appear in `references/inventory.md` with an id `CHK-<n>`
@@ -122,10 +126,12 @@ and cite it, never restate it (epic-delivery-test-gates DEC-2).
 the narrow check (the builder, each edit, the edited test file and lint, unqueued); the task gate
 (the builder, once per task, the selected tests plus the non-test checks, unqueued except its
 fast-lane fallback); the seed (the lead, at stage start, in the background, queued); the full gates
-(the lead, once per stage and once after the fix pass, queued). Heavy lanes SHALL queue where the
+(the lead, once per stage and once after the fix pass, queued; where the repository's merge policy
+makes CI the full run, the one after the fix pass is CI's). Heavy lanes SHALL queue where the
 project has the queue (`rdf_persistence.testkit.run_queue`, one lock per user); narrow runs and
 CI SHALL NOT. The ladder SHALL cite *When a check runs* and not restate it, and `epic-delivery`
-SHALL cite the rungs and never restate them (test-gate-ladder DEC-1, DEC-2, DEC-7).
+SHALL cite the rungs and never restate them (test-gate-ladder DEC-1, DEC-2, DEC-7;
+delivery-economy DEC-9).
 
 #### Scenario: A builder's runs
 - **WHEN** a builder reads the ladder before editing
@@ -134,6 +140,10 @@ SHALL cite the rungs and never restate them (test-gate-ladder DEC-1, DEC-2, DEC-
 #### Scenario: The lead's runs
 - **WHEN** a lead starts a stage that builders will follow
 - **THEN** the ladder gives it the seed in the background and the full gates once before the PR and once after the fix pass, both through the queue where the project has one
+
+#### Scenario: CI is the full run after the fix pass
+- **WHEN** the repository's merge policy is `merge-on: ci` with `ci-lanes: all`
+- **THEN** the ladder gives the lead no local full gates after the fix pass
 
 #### Scenario: CI
 - **WHEN** CI runs a heavy lane
@@ -160,3 +170,130 @@ runs without coverage, as its own run (test-gate-ladder DEC-3, DEC-8).
 #### Scenario: A copy elsewhere
 - **WHEN** a skill other than `test-strategy` states `--testmon-forceselect` or `TestmonException`
 - **THEN** `tests/test_test_strategy.py` fails and names the file
+
+### Requirement: The software rows name the static and import-contract checks
+The inventory of `test-strategy` SHALL hold one `CHK-<n>` for each of: the wider Ruff selection,
+the Meaningfy Semgrep rules, the ls-lint and checkmake checks, the
+import-contract check and the tester's stateful and contract-driven methods. The software family
+file SHALL cite each with status `exists`, and SHALL hold no row with status `gap → B`. The
+mutation row (`ADQ`, whether the tests bite) SHALL have status `accepted`, with the reason that
+the weekly mutation runs were dropped. A row
+SHALL point to the "Checked by" column of the `cosmic-python` catalogue for the per-rule detail
+and SHALL NOT list rules (harden-checks-and-tests DEC-2, DEC-14, D-35).
+
+#### Scenario: Do the tests bite
+- **WHEN** a contributor looks up `ADQ` in the software family file
+- **THEN** the mutation row has status `accepted` and states that the weekly mutation runs were dropped
+
+#### Scenario: A gap left behind
+- **WHEN** the software family file holds a row with status `gap → B`
+- **THEN** `make validate` fails, naming the row
+
+#### Scenario: Which rule does Semgrep check
+- **WHEN** a contributor looks up the static rules in the software family file
+- **THEN** the row points to the catalogue's "Checked by" column and holds no rule list
+
+### Requirement: A family's gaps are filled from recorded failures or accepted
+For the documentation and shaping families, a check SHALL be added only where a recorded failure
+exists that it would have caught, one technique or tool per gap, in the skill that owns the
+activity. Once a family is closed, each of its matrix rows SHALL have the status `exists` or
+`accepted`, and an `accepted` row SHALL state why (activity-test-profiles DEC-2, DEC-6, DEC-7,
+DEC-9).
+
+#### Scenario: A gap with a recorded failure
+- **WHEN** the shaping stage's survey records a PLAN whose invariant missed a write path, found only by the tester after the stage was built
+- **THEN** the stage adds the invariants technique to `epic-planning`, with a worked example showing it catching that failure, and the row becomes `exists`
+
+#### Scenario: A gap without a failure
+- **WHEN** a stage's survey finds no failure for a gap row of its family
+- **THEN** no check is added, and the row becomes `accepted` with the reason and the sources searched
+
+#### Scenario: A stage with no failure at all
+- **WHEN** a stage's survey records no failure for any gap row of its family
+- **THEN** the stage ships only the survey record and the `accepted` rows, and edits no skill other than the family's rows in `test-strategy`
+
+### Requirement: A gap row left by its EPIC is accepted
+When the developer takes a family out of the EPIC that a `gap` row names, the row SHALL become
+`accepted`, decided by the developer, with a reason that says it was not surveyed, names the EPIC
+and the date, and says that an issue recording a failure reopens it; no survey SHALL be needed for
+it (activity-test-profiles DEC-3, DEC-9; design D-53).
+
+#### Scenario: A family that left the EPIC
+- **WHEN** the DevOps family leaves `activity-test-profiles` with its `ADQ` row still `gap → C`
+- **THEN** the row becomes `accepted` with a reason naming the EPIC, the date and "not surveyed", and no row in `devops.md` names C
+
+### Requirement: A family's failures come from a recorded survey
+A change that fills a family's `gap` rows, or accepts them after a survey, SHALL keep the survey in
+its `evidence/` folder: the rows, the failures found with their sources, the sources searched, and
+one decision per gap row and per candidate check, `fill` or `accept`; the developer SHALL confirm
+the decisions before a check is written. A tool's findings SHALL count as a failure only for a rule
+the developer marks as worth fixing (activity-test-profiles DEC-3, DEC-7; design D-5, D-6).
+
+#### Scenario: A candidate tool with only noise
+- **WHEN** a tool's run on a real docs tree produces findings and the developer marks none of its rules as worth fixing
+- **THEN** the tool is not adopted, its `gap` row becomes `accepted`, and the run's summary stays in `evidence/`
+
+#### Scenario: A check proposed without a failure
+- **WHEN** a diff adds a check whose decision line names no failure id
+- **THEN** the checker reports it and the check is removed before the PR
+
+### Requirement: A closed family stays closed
+`make validate` SHALL fail when a closed family's file holds a row whose status is not exactly
+`exists` or `accepted`, or an `accepted` row without a reason. A family is closed when its file is
+in the list of closed families that the tests of `test-strategy` hold. A closed family SHALL stay
+gap-free: a failure found later SHALL be recorded as an issue, and the change that takes the issue
+reopens the row (design D-11, D-30).
+
+#### Scenario: A gap row added later
+- **WHEN** a later change adds a `gap → D` row to `documentation.md`, which is a closed family
+- **THEN** `make validate` fails, naming `documentation.md` and the row
+
+### Requirement: A tool is adopted only after a run on a real tree
+A tool SHALL be adopted as a check of a family only after one recorded run on a real tree of the
+kind it will check. The run SHALL be read-only, and its summary, kept in the change's `evidence/`
+folder, SHALL name no host, address, client, person or secret path. A tool that found nothing to
+read SHALL be recorded as not run and SHALL NOT be adopted (activity-test-profiles DEC-7; design
+D-7, D-17).
+
+#### Scenario: Vale on the docs tree
+- **WHEN** Vale is run on skillery's `docs/` with the candidate packages
+- **THEN** the tree is unchanged afterwards, and `evidence/toolrun-vale.md` holds the version, the command, counts per rule and three examples per rule
+
+#### Scenario: A tool with nothing to read
+- **WHEN** a candidate tool finds no file of the kind it checks in the tree
+- **THEN** its summary says so, and the tool is not adopted
+
+### Requirement: The generic-writing matrix holds the profiles as rows
+`test-strategy`'s `references/generic-writing.md` SHALL hold, for each of the four profiles (offer,
+contract, public post, and message, which covers sales messages), one `VAL` row for the criteria stated before
+drafting, decided by the owner, and one `ROB` row for the adversarial reader, each with status
+`exists`, the profile's check id defined in `references/inventory.md`, and the owning skill as
+technique owner (`proposal-writing`, `contract-practice`, `meaningfy-voice`,
+`executive-communication`, in that order; design D-38). Every `ROB` row SHALL name, as
+its tool, a fresh subagent briefed per `guardrails`. The `ADQ` row of that file on whether the
+writing checks would catch a bad piece SHALL have status `accepted`, with the reason that this
+work is assessed and reviewed, not tested (DEC-11), and no row of the file SHALL have a `gap`
+status that names `generic-task-test-profiles`. No row SHALL name a reader's role. Where
+`test-strategy`'s SKILL.md or the head of `generic-writing.md` quotes one of these rows or its
+status, the quotation SHALL agree with the row. The profiles SHALL add no question, stance or
+column to the matrix (generic-task-test-profiles DEC-5, DEC-6; test-strategy DEC-5, DEC-8).
+
+#### Scenario: Looking up the check for a contract
+- **WHEN** a contributor reads the `ROB` rows of `generic-writing.md`
+- **THEN** one row names `contract-practice` as technique owner and a subagent briefed per `guardrails` as the tool, with status `exists`
+
+#### Scenario: A row whose owning skill holds no profile
+- **WHEN** a `ROB` row of `generic-writing.md` names `executive-communication` and that skill has no `## Review profile` section
+- **THEN** `make validate` fails, naming the skill
+
+#### Scenario: An owning skill without its rows
+- **WHEN** `generic-writing.md` has no `ROB` row with status `exists` that names `meaningfy-voice`
+- **THEN** `make validate` fails, naming `meaningfy-voice` and `ROB`
+
+#### Scenario: The skill's example for a post
+- **WHEN** a contributor reads the six questions in `test-strategy`'s SKILL.md, column *Example in a post*
+- **THEN** the `ROB` example is the adversarial reader's read and the `ADQ` example says the gap is `accepted`, as the rows of `generic-writing.md` do
+
+#### Scenario: A role written into test-strategy
+- **WHEN** a file under `skills/test-strategy/` names a reader's role ("sceptical buyer", "opposing counsel", "stranger scrolling", "busy recipient")
+- **THEN** `make validate` fails, naming the file

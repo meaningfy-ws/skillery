@@ -1,6 +1,6 @@
 ---
 name: test-strategy
-description: Use this skill to decide which check answers which question, and how work in any activity (code, docs, a post, an offer, a contract, a model) succeeds or fails — "how do we know this succeeded or failed", "which checks does this need before I publish it", "difference between verification and validation". Owns the loop, the definition of a test, the six questions, the five stances and the matrix. Not for how to write the test - a unit test first (superpowers test-driven-development), evidence before claiming done (verification-before-completion), Gherkin (bdd-gherkin), scoring a spec (clarity-gate), a cold reader (technical-writing), reviewing a change (meaningfy-code-review).
+description: "Use to decide which check answers which question, and how any work (code, docs, an offer, a contract) succeeds or fails: \"how do we know this succeeded or failed\", \"which checks does this need before I publish it\", \"verification versus validation\". Not how to write a test (test-driven-development)."
 license: Apache 2.0
 metadata:
   purpose: quality
@@ -9,6 +9,7 @@ metadata:
   posture: profiled
   stage: any
   maturity: experimental
+  invocation: entry
 ---
 
 # Test Strategy
@@ -30,8 +31,8 @@ Input: "write a LinkedIn post announcing our new SHACL service."
    - `CLR`, can a stranger act on it: the cold reader, CHK-33 (`technical-writing`).
    - `CLR`, genre defects: the writing antipatterns, CHK-86 and CHK-103 (`writing-antipatterns`).
    - `VER`, house rules: `rulebook check`, CHK-112 (`rulebook`).
-   - `VAL`, is it the right post: the owner approves the stated success before drafting. This row is a
-     `gap` (no check yet), so say so and keep the criterion anyway.
+   - `VAL`, is it the right post: the owner approves the stated success before drafting, CHK-161
+     (`meaningfy-voice`, its Review profile).
 3. **Draft, run the checks.** A failed criterion goes back to the draft, never to the post as a
    patch. Repeat until every criterion passes, or the owner accepts the miss.
 
@@ -73,8 +74,8 @@ Who runs each, and when, in an epic delivery is owned by `epic-delivery`.
 |---|---|---|---|
 | `VAL` | Are we building the right thing? | the developer runs the use case | the owner approves the stated success |
 | `VER` | Are we building it right? | the tests and gates pass | house rules pass |
-| `ADQ` | Are the checks representative, and do they bite? | the test fails when the code is broken | none yet (a gap) |
-| `ROB` | Does it hold at the edges and under attack? | a property test on odd inputs | none yet (a gap) |
+| `ADQ` | Are the checks representative, and do they bite? | the test fails when the code is broken | none: `accepted`, the work is assessed and reviewed, not tested |
+| `ROB` | Does it hold at the edges and under attack? | a property test on odd inputs | the adversarial reader attacks the draft, CHK-161 |
 | `CLR` | Can its reader act on it? | the docs page works for a cold reader | a stranger understands the post |
 | `RSK` | What outside the work can go wrong? | a dependency or secret is exposed | a claim a client could hold against us |
 
@@ -124,8 +125,8 @@ any question, is a person's decision. "The developer" and "the owner" are the pe
 the developer in a delivery, the owner for the owner's own writing, sales and vault. A *technique
 owner* in the cross-cutting file may be a repository tool or doc, not a skill.
 Status is `exists`, `gap` (no check yet; it names the EPIC expected to fill it, or "none yet") or
-`accepted` (a gap the developer chose to leave open, with the reason). Gap targets: `gap → B` is the
-EPIC `harden-checks-and-tests`, `C` is `activity-test-profiles`, `D` is `generic-task-test-profiles`;
+`accepted` (a gap the developer chose to leave open, with the reason). Gap targets: `C` is
+`activity-test-profiles`, `D` is `generic-task-test-profiles`;
 `none yet` means no EPIC claims it.
 
 On a gap, say so, state the criterion anyway, and let a person judge it. Never invent a technique to
@@ -158,8 +159,8 @@ which activity).
 
 **Does NOT own / Delegates:** each technique stays with the skill the matrix names (the cold reader
 and `technical-writing`, the clarity gate and `clarity-gate`, Gherkin and `bdd-gherkin`, the Python
-testing checklist and `cosmic-python`, the test-first loop and `superpowers:test-driven-development`,
-evidence before a claim and `superpowers:verification-before-completion`). When and who run a check
+testing checklist and `cosmic-python`, the test-first loop and `test-driven-development`,
+evidence before a claim and `verification-before-completion`). When and who run a check
 stay with the workflow files and `epic-delivery`; the four-eyes rule and subagent dispatch stay with
 `guardrails`.
 

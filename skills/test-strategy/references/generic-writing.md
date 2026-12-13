@@ -4,7 +4,10 @@ Checks on every non-code piece of work: posts, messages, offers and estimates, c
 
 | Question | Check | Technique owner | Tool | Moment | Decided by | Status |
 |---|---|---|---|---|---|---|
-| VAL | the owner approves the stated success before drafting | none yet | none yet | before drafting | the owner | gap → D |
+| VAL | CHK-159 Offer review profile | `proposal-writing` | none | before drafting; at pick-up for an unattended draft | the owner | exists |
+| VAL | CHK-160 Contract review profile | `contract-practice` | none | before drafting; at pick-up for an unattended draft | the owner | exists |
+| VAL | CHK-161 Post review profile | `meaningfy-voice` | none | before drafting; at pick-up for an unattended draft | the owner | exists |
+| VAL | CHK-162 Message review profile | `executive-communication` | none | before drafting; at pick-up for an unattended draft | the owner | exists |
 | VAL | CHK-94 Sales goal verifier | `sales-operations` | independent reviewer prompt | end of each sales iteration; each client-facing draft | the owner | exists |
 | VAL | CHK-97 Sales attention scoring rubrics | `sales-pipeline-custody` | go/no-go, partner value and Five Ps scores | dossier written; each rescore | the owner | exists |
 | VAL | CHK-100 Vault review session and project charter test | `vault-planning` | the done test, a third person | review; project start | the owner | exists |
@@ -21,8 +24,11 @@ Checks on every non-code piece of work: posts, messages, offers and estimates, c
 | VER | CHK-106 Vault promotion check | `vault-promote` | kind and property check | each promotion | the verifier | exists |
 | VER | CHK-107 Vault table check | `vault-conventions` | the table rules | before saving a note | the verifier | exists |
 | VER | CHK-144 Vault move and delete check | `vault-conventions` | link search and name check | before a note is moved or deleted | the verifier | exists |
-| ADQ | whether the writing checks would catch a bad piece | none yet | none yet | none yet | the checker | gap → D |
-| ROB | an adversarial reader who tries to break the draft | none yet | none yet | none yet | the adversary | gap → D |
+| ADQ | this work is assessed and reviewed, not tested (generic-task-test-profiles DEC-11); the owner judges the findings, and one planted-flaw check on an offer is kept as evidence | none | none | none | the owner | accepted |
+| ROB | CHK-159 Offer review profile | `proposal-writing` | the adversarial reader, briefed per `guardrails` (`references/adversarial-reader.md`) | before hand-over | the author on each finding; the owner after the second read | exists |
+| ROB | CHK-160 Contract review profile | `contract-practice` | the adversarial reader, briefed per `guardrails` (`references/adversarial-reader.md`) | before hand-over | the author on each finding; the owner after the second read | exists |
+| ROB | CHK-161 Post review profile | `meaningfy-voice` | the adversarial reader, briefed per `guardrails` (`references/adversarial-reader.md`) | before hand-over | the author on each finding; the owner after the second read | exists |
+| ROB | CHK-162 Message review profile | `executive-communication` | the adversarial reader, briefed per `guardrails` (`references/adversarial-reader.md`) | before hand-over | the author on each finding; the owner after the second read | exists |
 | CLR | CHK-33 Cold reader | `technical-writing` | fresh agent given only the page | a how-to or tutorial changed; any page meant to be followed | the cold reader | exists |
 | CLR | CHK-86 Writing antipatterns self-check and genre map | `writing-antipatterns` | the genre's matrix column | any prose | the cold reader | exists |
 | CLR | CHK-87 Explanatory writing quick check | `explanatory-writing` | the self-check | after drafting | the cold reader | exists |

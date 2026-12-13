@@ -5,8 +5,8 @@ Checks on code, tests, projects and their delivery. Manual acceptance checks, su
 | Question | Check | Technique owner | Tool | Moment | Decided by | Status |
 |---|---|---|---|---|---|---|
 | VAL | CHK-26 Acceptance demo *(provisional)* | `epic-delivery` | the use case, run live | after the last build stage | the developer | exists |
-| VER | CHK-1 Test-first loop | `superpowers:test-driven-development` (external) | the test runner | each task | the verifier | exists |
-| VER | CHK-2 Testing checklist (rules 1-21) | `cosmic-python` | pytest | writing and reviewing tests; the developer's lanes (`make test-fast`, `make test-changed`) | the verifier | exists |
+| VER | CHK-1 Test-first loop | `test-driven-development` | the test runner | each task | the verifier | exists |
+| VER | CHK-2 Testing checklist (rules 1-22) | `cosmic-python` | pytest | writing and reviewing tests; the developer's lanes (`make test-fast`, `make test-changed`) | the verifier | exists |
 | VER | CHK-3 Test tiers, markers and the marker-injection hook | `project-setup` | `--strict-markers`, marker hook | each test | the verifier | exists |
 | VER | CHK-6 One-minute code structure check | `cosmic-python` | reading | per function or class | the verifier | exists |
 | VER | CHK-7 Code review against standards | `meaningfy-code-review` | reading | before PR approval | the verifier | exists |
@@ -30,20 +30,22 @@ Checks on code, tests, projects and their delivery. Manual acceptance checks, su
 | VER | CHK-29 Spec-projection validation and modernisation verify | `project-setup` | `openspec validate`, `make` | project setup; modernisation | the verifier | exists |
 | VER | CHK-30 Scaffold Definition of Done | `project-setup` | checklist, `make check-all` | after scaffolding | the verifier | exists |
 | VER | CHK-31 Modernisation gap assessment | `project-setup` | `scaffold.sh --dry-run`, rubric | modernising a repository | the verifier | exists |
-| VER | static rules for every catalogue entry (Ruff, Semgrep, "Checked by" column) | `cosmic-python` | none yet | none yet | the verifier | gap → B |
-| VER | the import-contract check on every PR | `project-setup` | none yet | none yet | the verifier | gap → B |
-| ADQ | CHK-2 Testing checklist (rules 1-21) | `cosmic-python` | pytest | writing and reviewing tests; the developer's lanes (`make test-fast`, `make test-changed`) | the checker | exists |
+| VER | CHK-150 Wider Ruff selection | `cosmic-python` | Ruff; "Checked by" column | each push, in the project's CI | the verifier | exists |
+| VER | CHK-151 Meaningfy Semgrep rules | `cosmic-python` | Semgrep; "Checked by" column | each push, in the project's CI | the verifier | exists |
+| VER | CHK-152 ls-lint and checkmake checks | `project-setup` | ls-lint, checkmake | each push, in the project's CI | the verifier | exists |
+| VER | CHK-158 Import-contract check | `project-setup` | `make check-architecture` (import-linter `layers` contract with `exhaustive = true`, `scripts/quality/check_contracts.py`) | every PR | the verifier | exists |
+| ADQ | CHK-2 Testing checklist (rules 1-22) | `cosmic-python` | pytest | writing and reviewing tests; the developer's lanes (`make test-fast`, `make test-changed`) | the checker | exists |
 | ADQ | CHK-4 Coverage gate | `project-setup` | `fail_under = 80` | CI | the checker | exists |
 | ADQ | CHK-11 Gherkin quality checks and use-case traceability | `bdd-gherkin` | checklist | after writing features | the checker | exists |
 | ADQ | CHK-13 Review lens L2, spec correctness and tests, testing contract | `meaningfy-code-review` | reviewer subagent | per stage, on the PR | the checker | exists |
 | ADQ | CHK-18 Checker brief (four-eyes pass) | `epic-delivery` | fresh checker subagent | once per stage, after fixes | the checker | exists |
 | ADQ | CHK-31 Modernisation gap assessment | `project-setup` | 13-dimension rubric | modernising a repository | the checker | exists |
 | ADQ | CHK-145 Test suite audit | `test-suite-care` | `phase_times.py`, `overlap.py` | on request | the developer | exists |
-| ADQ | whether the tests bite (mutation testing) | `cosmic-python` | none yet | none yet | the checker | gap → B |
-| ROB | CHK-5 Property-based tests (Hypothesis) | `cosmic-python` | Hypothesis | writing tests | the adversary | exists |
+| ADQ | Not covered: weekly mutation runs dropped, nobody named to read them | none yet | none yet | none yet | the developer | accepted |
+| ROB | CHK-5 Property-based and stateful tests (Hypothesis), Schemathesis, instead of the examples | `cosmic-python` | Hypothesis, Schemathesis | writing tests | the adversary | exists |
 | ROB | CHK-12 Review lens L1, security and safety | `meaningfy-code-review` | reviewer subagent | per stage, on the PR | the developer, on the findings | exists |
-| ROB | CHK-17 Adversarial tester brief | `epic-delivery` | tester subagent | once per stage, where the review set names it | the adversary | exists |
-| ROB | stateful and contract-driven properties for the tester | `epic-delivery` | none yet | none yet | the adversary | gap → B |
+| ROB | CHK-17 Adversarial tester brief (property, stateful and Schemathesis methods; writes only what nothing covers) | `epic-delivery` | tester subagent | on its condition (`stage-loop.md`, Prepare) | the adversary | exists |
+| ROB | CHK-153 Tester's stateful and contract-driven properties | `epic-delivery` | Hypothesis (`RuleBasedStateMachine`), Schemathesis | on the tester's condition (`stage-loop.md`, Prepare) | the adversary | exists |
 | CLR | whether a reader can act on the code and its tests | none yet | none yet | none yet | the cold reader | gap → none yet |
 | RSK | CHK-12 Review lens L1, security and safety | `meaningfy-code-review` | reviewer subagent | per stage, on the PR | the developer, on the findings | exists |
 | RSK | CHK-24 Impact check in Prepare | `epic-delivery` | the project's impact tool | per stage, before the first build | the developer, on a high or critical result | exists |
@@ -59,7 +61,7 @@ A rung is skipped when its result is certain (`test-strategy`, *When a check run
 | Narrow check | builder, each edit | the edited test file by name, and lint | no |
 | Task gate | builder, once per task, background | the tests the change selects (`make test-changed`) plus the non-test checks | no; its fast-lane fallback does |
 | Seed | lead, at stage start when builders follow, background | the fast lane with slow tests, no coverage, recording selection (`make test-seed`) | yes |
-| Full gates | lead, once per stage before the PR, once after the fix pass | every lane (`make check-all`) | yes |
+| Full gates | lead, once per stage before the PR, once after the fix pass (not under `merge-on: ci` with `ci-lanes: all`: the CI runs on the head commit are that run) | every lane (`make check-all`) | yes |
 
 - **Queue.** Where the project has the queue (`rdf_persistence.testkit.run_queue`, one lock per user at `$XDG_CACHE_HOME/meaningfy/pytest.lock`), each heavy lane runs through it. Narrow runs and CI do not.
 - **Seed facts, for testmon 2.4.0.**

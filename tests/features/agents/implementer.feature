@@ -40,16 +40,54 @@ Feature: implementer turns one ready task into tested code and reports back
     Given the session has the whole skill listing and every connector tool
     When the caller dispatches the implementer on the task
     Then its only preloaded skill is `cosmic-python`
-    And its tools are exactly Read, Edit, Write, Glob, Grep, Bash, ToolSearch, Serena's `get_symbols_overview`, `find_symbol`, `find_referencing_symbols`, `replace_symbol_body` and `insert_after_symbol`, and ast-grep's `find_code`
+    And its tools are exactly Read, Edit, Write, Glob, Grep, Bash, ToolSearch, Serena's `get_symbols_overview`, `find_symbol`, `find_referencing_symbols`, `replace_symbol_body`, `insert_after_symbol` and `get_diagnostics_for_file`, and ast-grep's `find_code`
     And it has no `Skill` tool and no tool named by a wildcard
     And a skill the task needs beyond `cosmic-python` reaches it through the builder card, not a preload
 
-  # Traces to: D-14; spec rules-first-routing (Rules reach a subagent through its brief).
-  Scenario: The rules arrive in the brief
-    Given the lead loaded the rules for the task with `load --brief` and pasted them in the brief
-    When the implementer starts the task
-    Then it does not load the rulebook itself
-    And it applies the rules the brief carries
+  # Traces to: agent-runtime D-11; spec rules-first-routing (Rules reach a subagent through its brief).
+  @manual
+  Scenario: The rules arrive at its start
+    Given the brief holds no rules
+    When the lead spawns the implementer on a coding task
+    Then its transcript holds a `Rules (rules-first):` block that names the activity `coding`
+    And its transcript shows no `load` call
+    And it applies the rules of that block
+
+  # Traces to: agent-runtime D-11; spec rules-first-routing (The rules cannot be loaded at the start).
+  @manual
+  Scenario: The rules cannot be given at its start
+    Given `rules.py` finds no rule store
+    When the lead spawns the implementer on a coding task
+    Then it starts without a rules block
+    And its report says that the `Rules (rules-first)` block was missing
+
+  # Traces to: agent-runtime D-9, INV-2; spec subagent-dispatch (Long commands are awaited without polling).
+  @manual
+  Scenario Outline: A wrapped poll is denied as a bare one
+    When the implementer runs "<command>"
+    Then the call is denied with the advice to wait in the foreground or once in the background
+
+    Examples:
+      | command                                                        |
+      | while ! test -f done.txt; do sleep 5; done                     |
+      | timeout 120 bash -c 'while ! test -f done.txt; do sleep 5; done' |
+      | env CI=1 sh -c 'until curl -s localhost; do sleep 2; done'     |
+
+  # Traces to: agent-runtime D-10; spec role-inventory (A subagent does not kill processes by pattern).
+  @manual
+  Scenario: A wrapped kill by pattern is denied
+    When the implementer runs "timeout 60 bash -c 'pkill -f pytest'"
+    Then the call is denied
+    And the reason tells it to kill the process id it started
+
+  # Traces to: agent-runtime D-8; spec activity-tools (Diagnostics after an edit).
+  @manual
+  Scenario: It reads the diagnostics of a file it edited
+    Given the project has a `[tool.pyright]` table and Serena runs on it
+    And the implementer has edited a Python file of the task
+    When it checks the file before it reports
+    Then it calls Serena's `get_diagnostics_for_file` on that file
+    And the report names the diagnostics it fixed and any it left, or "none"
 
   # Failure case: skillery issue #319 (a hundreds-of-sites edit was done by a rewriting script).
   Scenario Outline: It edits with the Edit tool, and a script only for a reviewed mechanical edit
@@ -121,3 +159,10 @@ Feature: implementer turns one ready task into tested code and reports back
     And it is offered no tool of the `gitnexus` server
     And no other connector tool is offered to it
     And its report reaches the caller
+
+  # Traces to: orchestrate-external-skills D-13, D-16; spec skill-orchestration (The orchestrator is reached from a pointer line).
+  Scenario: A goal where external skills help goes through skill-orchestration
+    Given the task is to change inherited code that has weak tests
+    When the implementer meets that goal
+    Then it consults `skill-orchestration` for which skill to use and the Meaningfy rule that wins
+    And it does not restate an external method

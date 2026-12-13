@@ -4,7 +4,7 @@
      Saved as openspec/changes/<change-id>/handover.md, the last commit of the stage's PR. -->
 
 ## Done
-<Stage n>, PR #<n> (merged by the watch-and-merge command after this note).
+<Stage n>, PR #<n> (merged by the merge command after this note).
 
 ## Decided since the PLAN
 <D-n ids only, or "none"> (design.md, Delivery decisions).
@@ -16,5 +16,6 @@
 <Stage n>, task <n.m>. Read first: <tasks.md §n, design.md D-n, specs/...>.
 
 ## Prompt
-<The one prompt the developer pastes into the fresh session, e.g.: Act as the team lead. Deliver
-stage <n> of openspec/changes/<change-id> from handover.md.>
+<Start on <sonnet|opus> (guardrails §5). The prompt that resumes this EPIC in a fresh session if
+this one ends, e.g.: Act as the team lead. Deliver stage <n> of openspec/changes/<change-id>
+from handover.md.>

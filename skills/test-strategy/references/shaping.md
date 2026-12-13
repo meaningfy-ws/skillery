@@ -17,7 +17,7 @@ Checks on EPICs, PLANs, scenarios and the iteration that closes them, with the V
 | VER | CHK-137 No open plan drift at archive | `spec-stewardship` | the navigator's Archive check, `deviations.md` | archive | the verifier | exists |
 | ADQ | CHK-62 Test-scenario interview | `epic-planning` | the interview | seed intake | the checker | exists |
 | ROB | CHK-64 Attack the PLAN | `epic-planning` | a fresh agent | before the gate | the adversary | exists |
-| ROB | which invariants must hold, and how they reach the tester | `epic-planning` | none yet | none yet | the adversary | gap → C |
+| ROB | CHK-149 Invariants and their write paths | `epic-planning` | the `## Invariants` table (`references/invariants.md`) | interview, PLAN, gate | the adversary | exists |
 | CLR | CHK-60 Clarity gate, full | `clarity-gate` | the 13-item rubric | gate the PLAN | the cold reader | exists |
 | CLR | CHK-61 EPIC readiness check | `epic-planning` | the lightweight clarity gate | before deriving the PLAN | the cold reader | exists |
 | RSK | CHK-63 Risk question | `epic-planning` | the interview; RISK-n entries | seed intake; PLAN | the adversary | exists |

@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { holds } from './change.ts'
 import { EMPTY, reduce, revive, type Change, type NavState, type Signal } from './state.ts'
-import { resolveWorkflows, workflowError } from './workflow.ts'
+import { resolveWorkflows, stageOf, workflowError } from './workflow.ts'
+import { gatePassed } from './workflow-gates.test-helpers.ts'
 
 const REPO = join(import.meta.dirname, '..', '..', '..')
 const file = (skill: string, name: string) => {
@@ -22,7 +23,7 @@ const change = (done: number, total: number, over: Partial<Change> = {}): Change
   ({ id: 'x', appetite: 'MEDIUM', done, total, groups: [], planHash: '', hasDesign: true, hasTasks: true, archived: false, ...over })
 
 const run = (...signals: Signal[]): NavState =>
-  signals.reduce(reduce, reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's', band: 'folded', statusLine: true, interactive: true }))
+  signals.reduce(reduce, reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's',interactive: true }))
 const workflows: Signal = { kind: 'WorkflowsRead', id: 'wf', workflows: defaults.workflows, errors: [], mode: 'loose', at: 1 }
 const read = (c: Change | null, at = 2): Signal => ({ kind: 'ChangeRead', id: id(), change: c, openChanges: c ? 1 : 0, at })
 const rooted = (branch: string, path = '/r'): Signal =>
@@ -127,7 +128,7 @@ test('D-8 the first read of a session only sets lastChangeId', () => {
 })
 
 test('D-8 a repeated read of the new change does not reset a second time', () => {
-  const s = run(workflows, read(change(3, 5, { id: 'a' })), read(change(1, 5, { id: 'b' }), 3), cmd('make check-all', 4))
+  const s = run(workflows, read(change(3, 5, { id: 'a' })), read(change(1, 5, { id: 'b' }), 3), gatePassed('epic-delivery', 'full-gates', 4))
   assert.equal(s.gates['full-gates']?.state, 'ok')
   const again = reduce(s, read(change(1, 5, { id: 'b' }), 5))
   assert.equal(again.gates['full-gates']?.state, 'ok')
@@ -194,7 +195,7 @@ const touch = (path: string, at: number): Signal => ({ kind: 'FileTouched', id: 
 
 test('#207 following A, then none, then A again keeps A\'s passed gates and raises no gate warning', () => {
   const a = (over: Partial<Change> = {}) => change(5, 5, { id: 'a', ...over })
-  const before = run(workflows, read(a()), touch('openspec/changes/a/evidence/acceptance.md', 3), cmd('make check-all', 4))
+  const before = run(workflows, read(a()), touch('openspec/changes/a/evidence/acceptance.md', 3), gatePassed('epic-delivery', 'full-gates', 4))
   assert.deepEqual([before.gates['full-gates']?.state, before.gates['acceptance']?.state], ['ok', 'ok'])
   const away = reduce(before, read(null, 5))
   const back = reduce(away, read(a(), 6))
@@ -205,7 +206,7 @@ test('#207 following A, then none, then A again keeps A\'s passed gates and rais
 
 test('#207 the gates are kept per change: B does not inherit A\'s, and A gets its own back', () => {
   const a = change(5, 5, { id: 'a' })
-  const s = run(workflows, read(a), cmd('make check-all', 3), read(null, 4), read(change(1, 5, { id: 'b' }), 5))
+  const s = run(workflows, read(a), gatePassed('epic-delivery', 'full-gates', 3), read(null, 4), read(change(1, 5, { id: 'b' }), 5))
   assert.deepEqual(s.gates, {})
   assert.equal(reduce(s, read(a, 6)).gates['full-gates']?.state, 'ok')
 })
@@ -215,6 +216,17 @@ test('#207 a design edited while away still stales the restored skill gate (D-29
   const s = run(workflows, read(change(0, 5, { id: 'a', planHash: 'h1' })), clarity, read(null, 4))
   const back = reduce(s, read(change(0, 5, { id: 'a', planHash: 'h2', designMtime: 100 }), 5))
   assert.equal(back.gates['clarity']?.state, 'stale')
+})
+
+test('DD-32 a workflow names its stage: shaping, building or operating; absent is building', () => {
+  const w = (stage: unknown) => ({ name: 'f', title: 'T', owner: 'o', activate: {}, stage, phases: [{ id: 'a', owner: 'o', expect: [], enter: {} }] })
+  for (const s of ['shaping', 'building', 'operating']) assert.equal(workflowError(w(s), 'default'), null, s)
+  assert.match(workflowError(w('planning'), 'default') ?? '', /'stage' must be "shaping", "building" or "operating"/)
+  const shipped = resolveWorkflows([file('epic-planning', 'epic-shaping'), file('architecture', 'architecting'), file('conceptual-modelling', 'modelling'),
+    file('infrastructure-operations', 'devops'), file('epic-delivery', 'epic-delivery')], [])
+  assert.deepEqual(shipped.errors, [])
+  assert.deepEqual(shipped.workflows.map(x => [x.name, stageOf(x)]),
+    [['epic-shaping', 'shaping'], ['architecting', 'shaping'], ['modelling', 'shaping'], ['devops', 'operating'], ['epic-delivery', 'building']])
 })
 
 test('D-7 activate.commands must be a list of regular expressions', () => {

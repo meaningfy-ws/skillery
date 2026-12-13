@@ -5,10 +5,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { backOnTrack, commandFor, nextStep, validateRuns } from './actions.ts'
+import { nextStep, validateRuns } from './actions.ts'
 import { phaseFor } from './phase.ts'
 import { EMPTY, reduce, type Change, type NavState, type Signal, type Workflow } from './state.ts'
-import { bandView, lineText } from './view.ts'
+import { lineText } from './view.ts'
 import { globRegex, parseWorkflow, resolveWorkflows, workflowError, type Source } from './workflow.ts'
 
 const REPO = join(import.meta.dirname, '..', '..', '..')
@@ -28,7 +28,7 @@ const id = () => `adv${++n}`
 const change = (done: number, total: number, over: Partial<Change> = {}): Change =>
   ({ id: 'navigator', appetite: 'VERY LARGE', done, total, groups: [], planHash: '', hasDesign: true, hasTasks: true, archived: false, ...over })
 const started = (interactive = true): NavState =>
-  reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's', band: 'folded', statusLine: true, interactive })
+  reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's',interactive })
 const run = (...signals: Signal[]): NavState => signals.reduce(reduce, started())
 const workflows = (ws: Workflow[] = defaults.workflows, errors: string[] = [], mode: 'loose' | 'strict' = 'loose'): Signal =>
   ({ kind: 'WorkflowsRead', id: id(), workflows: ws, errors, mode, at: 1 })
@@ -126,9 +126,9 @@ test('extends: a file that breaks required fields after the merge is reported; t
   }
 })
 
-test('extends: a malformed repo strict file does not make the repo strict; the default stays', () => {
+test('extends: a malformed repo mode is reported and does not change the mode; the default stays (strict, D-6)', () => {
   const r = resolveWorkflows(DEFAULT_SOURCES, [src('b', '{"name": "epic-delivery", "extends": "epic-delivery", "mode": "STRICT"}')])
-  assert.equal(r.mode, 'loose')
+  assert.equal(r.mode, 'strict')
   assert.equal(r.errors.length, 1)
 })
 
@@ -285,43 +285,32 @@ test('view: long and control-character names stay within 120 chars and carry no 
   const line = lineText(s)
   assert.ok([...line].length <= 120, String(line.length))
   assert.ok(!/[\u0000-\u001f\u007f-\u009f]/.test(line))
-  const b = bandView(s, { now: 0, home: '', commands: [] })
-  assert.ok(!/[\u0000-\u001f\u007f-\u009f]/.test([b.now, b.next, b.warning, ...b.details.rows.flatMap(r => r.items)].join('')))
   const c = run(workflows(), read(change(3, 9, { id: 'x\u001b'.repeat(300) })))
   assert.ok([...lineText(c)].length <= 120 && !/\u001b/.test(lineText(c)))
 })
 
 // ================================================================ §8 actions
-test('commandFor: empty line, extra spaces, tabs', () => {
-  const installed = ['navigator', 'code-review', 'meaningfy-building:meaningfy-code-review']
-  assert.ok('reason' in commandFor('', installed))
-  assert.ok('reason' in commandFor('   ', installed))
-  assert.deepEqual(commandFor('  navigator \t validate   x  ', installed), { command: 'navigator', args: 'validate x' })
-})
-
-test('commandFor: a name that is a suffix of another resolves to itself only (DD-15)', () => {
-  const installed = ['meaningfy-building:meaningfy-code-review', 'x:code-review']
-  assert.deepEqual(commandFor('code-review', installed), { command: 'x:code-review', args: '' })
-  assert.deepEqual(commandFor('meaningfy-code-review a SMALL', installed), { command: 'meaningfy-building:meaningfy-code-review', args: 'a SMALL' })
-  assert.ok('reason' in commandFor('review', installed))
-  assert.ok('reason' in commandFor('review', ['plugin:code-review', 'code-review']))
-})
-
-test('commandFor: an empty name never matches a command ending in ":"', () => {
-  assert.ok('reason' in commandFor('', ['weird:']))
+test('validateRuns: an inline check gate has no line (the hook runs it live), with or without a change', () => {
+  const s0 = run(workflows(), read(change(9, 9)), skill('openspec-archive-change', 3))
+  assert.equal(s0.phase, 'archive')
+  assert.deepEqual(validateRuns(s0, '/p'), [])
+  assert.deepEqual(validateRuns({ ...s0, change: null }, '/p'), [])
 })
 
 test('validateRuns with no change never yields a {change} command with an empty id', () => {
-  const s0 = run(workflows(), read(change(9, 9)), skill('openspec-archive-change', 3))
+  // a command gate that names {change} in its `run`, in the phase where the real file has an inline check
+  const synthetic: Workflow = { ...epicDelivery, gates: { ...epicDelivery.gates,
+    openspec: { kind: 'command', match: '\\bopenspec validate(?![\\w-])', run: 'openspec validate {change} --strict' } } }
+  const s0 = run(workflows([synthetic]), read(change(9, 9)), skill('openspec-archive-change', 3))
   assert.equal(s0.phase, 'archive')
   assert.ok(validateRuns(s0).includes('openspec validate navigator --strict'), validateRuns(s0).join())
   const s: NavState = { ...s0, change: null }
-  for (const line of validateRuns(s)) assert.ok(!/\s{2,}|validate\s+--strict/.test(line), line)
+  assert.deepEqual(validateRuns(s), [])
+  for (const line of validateRuns({ ...s0, change: { ...s0.change!, id: '--help' } })) assert.ok(!/--help/.test(line), line)
 })
 
-test('nextStep / backOnTrack with no workflow or phase are null', () => {
+test('nextStep with no workflow or phase is null', () => {
   assert.equal(nextStep(started()), null)
-  assert.equal(backOnTrack(started()), null)
   assert.deepEqual(validateRuns(started()), [])
 })
 
@@ -334,8 +323,7 @@ import { appendDeviation, archiveCheck, parseDeviations } from './deviations.ts'
 import { offer, thresholdsFrom } from './hygiene.ts'
 import { modelAbove, overspawn, roleOf, secondCheck, unusedSkills } from './dispatch.ts'
 import { decideArchive, decideCommit, decideSpawn, reminder } from './strict.ts'
-import { hygieneAction, modeAction, reconcile, review } from './actions.ts'
-import { rewriteModel } from './lean.ts'
+import { modelAboveCaller } from './lean.ts'
 
 const THRESHOLDS = JSON.parse(readFileSync(join(REPO, 'skills/guardrails/assets/session-thresholds.json'), 'utf8'))
 const T = (() => { const t = thresholdsFrom(THRESHOLDS); assert.ok(t.ok); return t.thresholds })()
@@ -538,10 +526,20 @@ test('s3 PD-7: model ranks by substring; a declared or unranked model is never j
   assert.equal(modelAbove(T, sp('opus'), 'claude-opus-5-5[1m]').length, 0)
   assert.equal(modelAbove(T, sp('claude-opus-5-5[1m]'), 'haiku').length, 1)
   assert.equal(modelAbove(T, sp('opus', true), 'haiku').length, 0)
-  assert.equal(modelAbove(T, sp('fable'), 'haiku').length, 0)
+  assert.equal(modelAbove(T, sp('fable'), 'claude-opus-5-5').length, 1) // fable ranks above opus
+  assert.equal(modelAbove(T, sp('mystery-2'), 'haiku').length, 0)
   const s = run({ kind: 'ThresholdsRead', id: id(), raw: THRESHOLDS }, workflows(), read(change(3, 9)))
-  assert.equal(rewriteModel(s, 'opus', 'claude-sonnet-4-5'), 'claude-sonnet-4-5')
-  assert.equal(rewriteModel(s, 'haiku', 'claude-sonnet-4-5'), null)
+  assert.deepEqual(modelAboveCaller(s, 'opus', 'claude-sonnet-4-5'), { asked: 'opus', allowed: 'claude-sonnet-4-5' })
+  assert.equal(modelAboveCaller(s, 'haiku', 'claude-sonnet-4-5'), null)
+  // DD-32 fails closed: a model it cannot rank, or no thresholds to rank by, is refused; no model asked inherits the caller's
+  assert.deepEqual(modelAboveCaller(s, 'mystery-2', 'claude-sonnet-4-5'), { asked: 'mystery-2', allowed: 'claude-sonnet-4-5', unranked: true })
+  assert.deepEqual(modelAboveCaller(s, 'opus', 'mystery-1'), { asked: 'opus', allowed: 'mystery-1', unranked: true })
+  const bare = run(workflows(), read(change(3, 9)))
+  assert.deepEqual(modelAboveCaller(bare, 'haiku', 'claude-sonnet-4-5'), { asked: 'haiku', allowed: 'claude-sonnet-4-5', unranked: true })
+  assert.equal(modelAboveCaller(bare, undefined, 'claude-sonnet-4-5'), null)
+  assert.equal(modelAboveCaller(bare, 'claude-sonnet-4-5', 'claude-sonnet-4-5'), null)
+  const d = decideSpawn(null, { asked: 'mystery-2', allowed: 'claude-sonnet-4-5', unranked: true })
+  assert.ok('deny' in d && /cannot rank mystery-2 against the caller's claude-sonnet-4-5\. Spawn without a model/.test(d.deny), JSON.stringify(d))
 })
 
 test('s3 unused skill: a load with another load after it and no tool call; plugin prefix dropped', () => {
@@ -551,10 +549,12 @@ test('s3 unused skill: a load with another load after it and no tool call; plugi
 
 // ---------------------------------------------------------------- strict
 test('s3 strict: a loose repo with session strict decides; a strict repo dropped then restored is strict again', () => {
-  assert.ok('deny' in decideCommit(run(workflows(), read(change(3, 9)), setMode('strict'))))
+  // epic-delivery is a building workflow: strict decides with a warning (DD-32), loose says nothing
+  assert.ok('warn' in decideCommit(run(workflows(), read(change(3, 9)), setMode('strict'))))
+  assert.deepEqual(decideCommit(run(workflows(), read(change(3, 9)))), { allow: true })
   const back = [setMode('loose'), setMode('strict')].reduce(reduce, applyState('strict'))
   assert.equal(back.mode.session, null)
-  assert.ok('deny' in decideCommit(back))
+  assert.ok('warn' in decideCommit(back))
 })
 
 test('s3 strict: a phase with no expect and no gates allows the commit; the reminder says none', () => {
@@ -569,62 +569,24 @@ test('s3 strict: a phase with no expect and no gates allows the commit; the remi
 test('s3 strict: no workflow at all → commit, spawn and archive are allowed, no reminder', () => {
   const s = run(workflows([], [], 'strict'))
   assert.deepEqual(decideCommit(s), { allow: true })
-  assert.deepEqual(decideSpawn(s, null, null), { allow: true })
+  assert.deepEqual(decideSpawn(null, null), { allow: true })
   assert.deepEqual(decideArchive(s), { allow: true })
   assert.equal(reminder(s), null)
 })
 
-test('s3 strict: an accepted over-spawn is not denied; the model rewrite still applies', () => {
+test('DD-32: an over-spawn is denied even when accepted, and so is a model above the caller\'s', () => {
   const over = { key: 'process:overspawn:t1', message: 'm', remedy: null, owner: 'epic-delivery' }
-  const s = reduce(applyState('strict'), { kind: 'Accepted', id: id(), keys: [over.key] })
-  assert.deepEqual(decideSpawn(s, over, 'sonnet'), { model: 'sonnet' })
-  assert.deepEqual(decideSpawn(s, over, null), { allow: true })
+  assert.ok('deny' in decideSpawn(over, { asked: 'opus', allowed: 'sonnet' }))
+  assert.ok('deny' in decideSpawn(over, null))
 })
 
-test('s3 strict archive: open plan drift denies with the remedy and accept command; accepted allows', () => {
+test('s3 strict archive: open plan drift denies with the remedy and accept command outside building, warns in it; accepted allows', () => {
   const s = reduce(applyState('strict'), planRead('plan:outside:a.ts'))
-  const d = decideArchive(s)
-  assert.ok('deny' in d && d.deny.includes('/openspec-update-change navigator') && d.deny.includes('/navigator accept plan:outside:a.ts'))
+  const shaping = { ...s, workflows: s.workflows.map(w => ({ ...w, stage: 'shaping' as const })) }
+  const d = decideArchive(shaping)
+  assert.ok('deny' in d && d.deny.includes('/openspec-update-change navigator') && !d.deny.includes('accept'))
+  assert.ok('deny' in d && d.person.includes('navigator: accept plan:outside:a.ts "<reason>"'))
+  const w = decideArchive(s) // DD-32
+  assert.ok('warn' in w && w.keys.includes('plan:outside:a.ts'))
   assert.deepEqual(decideArchive(reduce(s, { kind: 'Accepted', id: id(), keys: ['plan:outside:a.ts'] })), { allow: true })
-})
-
-// ---------------------------------------------------------------- actions
-test('s3 reconcile: chains update then clarity gate for a safe id; null for unsafe ids or no open plan drift', () => {
-  const s = reduce(applyState(), planRead('plan:outside:a.ts'))
-  assert.deepEqual(reconcile(s), ['openspec-update-change navigator', 'clarity-gate navigator'])
-  for (const bad of ['x; rm -rf /', 'a b', '$(id)', '']) {
-    assert.equal(reconcile({ ...s, change: { ...s.change!, id: bad } }), null, bad)
-  }
-  assert.equal(reconcile(reduce(s, { kind: 'Accepted', id: id(), keys: ['plan:outside:a.ts'] })), null)
-  assert.equal(reconcile(applyState()), null)
-})
-
-test('s3 reconcile/review: a change id that starts with "-" is not put on a command line (option injection)', () => {
-  const s = reduce(applyState(), planRead('plan:outside:a.ts'))
-  const dash = { ...s, change: { ...s.change!, id: '--help' } }
-  assert.equal(reconcile(dash), null)
-  assert.equal(review(dash), null)
-})
-
-test('s3 review: shown in apply only (D-9: the review is an apply exit), with id and appetite', () => {
-  const s = applyState()
-  assert.equal(s.phase, 'apply')
-  assert.equal(review(s), 'meaningfy-code-review navigator VERY LARGE')
-  for (const p of ['explore', 'propose', 'design', 'accept', 'archive']) assert.equal(review({ ...s, phase: p }), null, p)
-  assert.equal(review({ ...s, change: { ...s.change!, id: 'a b' } }), null)
-})
-
-test('s3 modeAction: the switch goes both ways from the effective mode (DD-35)', () => {
-  assert.equal(modeAction(applyState('loose')), 'navigator mode strict')
-  assert.equal(modeAction(reduce(applyState('loose'), setMode('strict'))), 'navigator mode loose')
-  assert.equal(modeAction(applyState('strict')), 'navigator mode loose')
-  assert.equal(modeAction(reduce(applyState('strict'), setMode('loose'))), 'navigator mode strict')
-})
-
-test('s3 hygieneAction: compact keeps change, phase, warnings, decisions; fresh is clear; none otherwise', () => {
-  const s = applyState()
-  assert.deepEqual(hygieneAction({ ...s, offer: 'compact' }),
-    { label: 'Compact now', line: 'compact keep: change navigator, phase apply, open warnings, decisions are in design.md' })
-  assert.deepEqual(hygieneAction({ ...s, offer: 'fresh' }), { label: 'Fresh session', line: 'clear' })
-  assert.equal(hygieneAction(s), null)
 })

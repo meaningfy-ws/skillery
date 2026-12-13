@@ -78,3 +78,17 @@ def test_wrapped_copy_with_curly_apostrophe_matches():
     copy = "\n  ".join(textwrap.wrap(sentence.replace("'", "’"), 100))
     assert "\n" in copy and "’" in copy
     assert rules._normalise_sentence(sentence) in rules._normalise_sentence(copy)
+
+
+def test_skills_and_agents_cite_no_rule_id():
+    """A rule note lives in one repository's store, which an installed skill cannot reach (#417).
+    The rule-model skills are exempt: their example ids teach the id format."""
+    import re
+    rule_id = re.compile(r"\b[A-Z]-\d{4}\b")
+    rule_model = {"rulebook", "rule-learner", "rule-steward"}
+    hits = [f"{p.relative_to(ROOT)}:{n}: {m.group()}"
+            for p in [*ROOT.glob("skills/*/SKILL.md"), *ROOT.glob("agents/*.md")]
+            if p.parent.name not in rule_model
+            for n, ln in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+            for m in rule_id.finditer(ln)]
+    assert not hits, "state the rule inline instead of citing its id:\n" + "\n".join(hits)

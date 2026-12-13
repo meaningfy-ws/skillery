@@ -1,7 +1,7 @@
 # Modernizing an existing project
 
-The upgrade is a shaped change in the repo's own spine, never big-bang patching: audit; imagine this repo's ideal target; propose the EPIC (`proposal.md`: appetite, slices,
-key decisions such as "lift `/src` last", rabbit-holes, no-gos) and the PLAN (`design.md` +
+The upgrade is a shaped change in the repo's own spine: audit; imagine this repo's ideal target; propose the EPIC (`proposal.md`: appetite, slices,
+key decisions, rabbit-holes, no-gos) and the PLAN (`design.md` +
 `tasks.md`, the order below), gated by `clarity-gate`; the human approves before any slice lands;
 apply in slices; archive into `openspec/specs/`.
 
@@ -31,7 +31,7 @@ finding reads as a constraint.
 5. Ruff replaces the old linters (lint debt in its own commits); add mypy.
 6. Tests into tiers with the marker hook and the coverage gate.
 7. The `/src` lift, alone, with `git mv`: the highest blast radius.
-8. Tighten `.importlinter` to the real contracts; violations fixed in their own commits.
+8. Tighten `.importlinter` to the real contracts until `make check-architecture` passes; violations fixed in their own commits.
 9. Pillars: docs, `infra/`, `model/`, the CD stub, if wanted.
 
 Never mix the `/src` lift with a tooling swap. A repo without tests gets the smoke harness before step 6.
@@ -53,6 +53,9 @@ green.
    issue, and drop each file when clean. Never `ruff check --add-noqa`: its comments carry
    no reason.
 2. `check-makefile`, then `check-layout` (rename the banned files first), then `check-semgrep`.
+3. The import contracts: fix any contract naming a module that no longer exists (import-linter 2.16
+   refuses it), move to the container form, give each `ignore_imports` entry its decision comment
+   (a new ADR where none exists).
 
 To upgrade, raise `QUALITY_VERSION` and copy the newer `scripts/quality/` templates in one commit.
 

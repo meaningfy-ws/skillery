@@ -4,19 +4,25 @@
 
 import { creditLoad } from './attribution.ts'
 import { groupDone } from './change.ts'
-import { MAIN, inlineSpawn, modelAbove, overspawn, reportOversized, riskRecorded, roleOf, secondCheck, shipCommand, subagentName, unusedSkills,
+import { MAIN, inlineSpawn, modelAbove, overspawn, rank as rankOf, reportOversized, riskRecorded, roleOf, secondCheck, shipCommand, subagentName, unusedSkills,
   type Role } from './dispatch.ts'
+import { checkMatches } from './gate-check.ts'
 import { isWorkerSpawn, lastMark, missingMark } from './mark.ts'
 import { offer, onCompact, thresholdsFrom, type HygieneEvent } from './hygiene.ts'
 import { addWarnings } from './process-drift.ts'
 import type { Change, NavState, Signal, Warning } from './state.ts'
-import { isArchive, isCommit, isPrMerge, workflowOf } from './workflow.ts'
+import { isArchive, isCommit, isPrMerge, matchesCommand, workflowOf } from './workflow.ts'
 
 /** D-5's bound when the thresholds file sets none. */
 const DEFAULT_FIXER_MAX_RED_RUNS = 3
 
 /** A per-agent count by own property only: an id like `constructor` must not read `Object.prototype`. */
 const countOf = (counts: Record<string, number>, agentId: string) => Object.hasOwn(counts, agentId) ? counts[agentId]! : 0
+
+const dropLast = <T>(xs: T[], hit: (x: T) => boolean): T[] => {
+  const i = xs.findLastIndex(hit)
+  return i < 0 ? xs : [...xs.slice(0, i), ...xs.slice(i + 1)]
+}
 
 const groupsDone =(c: Change | null) => c?.groups.filter(groupDone).length ?? 0
 
@@ -69,6 +75,15 @@ export function lean(prev: NavState, after: NavState, s: Signal): NavState {
         turnEvents: [...n.turnEvents, { kind: 'spawn', agent: s.agentId ?? MAIN }] }
       if (reviews) add(overspawn(reviews, appetite, n.turnId || 'start', n.turnRoles, riskRecorded(n)))
       return n
+    }
+    case 'SpawnRefused': { // the guard denied it, so it never ran: give back what SpawnAsked counted (DD-32, review W1)
+      const role = roleIn(n, s.type, s.description), agent = s.agentId ?? MAIN
+      // ponytail: drops the last matching entry, not this spawn's own; the counts are the same. workerThisTurn stays set.
+      n = { ...n, turnRoles: dropLast(n.turnRoles, r => r === role),
+        shipLog: dropLast(n.shipLog, e => e.kind === 'spawn' && e.role === role),
+        turnEvents: dropLast(n.turnEvents, e => e.kind === 'spawn' && e.agent === agent) }
+      return reviews && overspawn(reviews, appetite, n.turnId || 'start', n.turnRoles, riskRecorded(n)).length ? n
+        : { ...n, warnings: n.warnings.filter(w => !w.key.startsWith('process:overspawn:')) }
     }
     case 'SubagentSpawned': {
       n = { ...n, parentModel: s.parentModel ?? n.parentModel }
@@ -123,7 +138,10 @@ export function lean(prev: NavState, after: NavState, s: Signal): NavState {
 function fixerRun(s: NavState, max: number, agentId: string, command: string): NavState {
   const w = workflowOf(s)
   const g = w?.gates?.['full-gates']
-  if (g?.kind !== 'command' || !new RegExp(g.match).test(command)) return s
+  // A check gate counts as typed (its `run`) and as its runner command; both read by the command matcher (DD-17).
+  const ran = g?.kind === 'command' ? matchesCommand(g.match, command)
+    : g?.kind === 'check' ? checkMatches(w!.name, 'full-gates', g, command) : false
+  if (!ran) return s
   const runs = countOf(s.gateRuns, agentId) + 1
   const next = { ...s, gateRuns: { ...s.gateRuns, [agentId]: runs } }
   if (runs <= max) return next
@@ -143,9 +161,11 @@ export function overspawnNow(s: NavState): Warning | null {
   return (reviews && overspawn(reviews, s.change?.appetite ?? null, s.turnId || 'start', s.turnRoles, riskRecorded(s))[0]) || null
 }
 
-/** Strict: the parent's model when the spawn asks one ranked above it (PD-7). */
-export function rewriteModel(s: NavState, asked: string | undefined, parentModel: string): string | null {
+/** Strict: the model asked and the caller's, when the spawn asks one ranked above it (PD-7); the guard denies it. */
+export function modelAboveCaller(s: NavState, asked: string | undefined, parentModel: string): { asked: string; allowed: string; unranked?: true } | null {
+  if (!asked || asked === parentModel) return null // no model asked: the spawn runs on the caller's
   const t = thresholdsFrom(s.thresholds)
-  return t.ok && asked && modelAbove(t.thresholds, { agentId: 'next', model: asked, declared: false }, parentModel).length
-    ? parentModel : null
+  // DD-32 fails closed: with no ranking, or a model outside it, the spawn is refused and retried without a model
+  if (!t.ok || rankOf(t.thresholds, asked) < 0 || rankOf(t.thresholds, parentModel) < 0) return { asked, allowed: parentModel, unranked: true }
+  return modelAbove(t.thresholds, { agentId: 'next', model: asked, declared: false }, parentModel).length ? { asked, allowed: parentModel } : null
 }

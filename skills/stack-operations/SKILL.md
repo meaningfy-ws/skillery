@@ -1,6 +1,6 @@
 ---
 name: stack-operations
-description: "Use this skill when deploying or changing a Docker Compose stack in the stacks repository (\"deploy a stack\", \"add a new service\", \"roll back\", \"upgrade postgres\", \"is this compose file ok\", \"pin the image\", promote a version, cut over data); it holds the per-stack minimum S1-S9 and its conformance check, the health-gated deploy workflow, versions pinned in git, promotion, rollback, and the templates for a new stack, a cutover and its acceptance tests. Not for building, tagging or publishing an application image, or for requesting a deploy from an application repository (ci-cd-delivery)."
+description: "Use when deploying or changing a Docker Compose stack in the stacks repository (\"deploy a stack\", \"add a new service\", \"roll back\", \"upgrade postgres\", \"pin the image\", promote a version, cut over data); holds the per-stack minimum and the health-gated deploy. Not for application images (ci-cd-delivery)."
 license: Apache 2.0
 metadata:
   purpose: devops
@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: release
   maturity: experimental
+  invocation: entry
 ---
 
 # Stack Operations

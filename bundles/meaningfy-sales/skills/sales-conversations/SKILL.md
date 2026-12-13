@@ -1,6 +1,6 @@
 ---
 name: sales-conversations
-description: "Use this skill when a Meaningfy sales or partner meeting needs a plan, when meeting notes need a same-day follow-up draft, when a deal needs a reply or a quiet one a revival email, or when a client's objection needs an answer (\"prepare my meeting with X\", \"draft the follow-up to the call\", \"how do I answer this objection\", \"revive this deal\"); it writes the one-screen meeting plan and the drafts, applying the selling method, the commercial insights and the objection taxonomy. Drafts only, never sent. Not for scoring a deal (sales-qualification)."
+description: "Use when a Meaningfy sales or partner meeting needs a plan, call notes need a same-day follow-up draft, a quiet deal needs a revival email or an objection needs an answer (\"prepare my meeting with X\", \"how do I answer this objection\"). Drafts only, never sent. Not for scoring a deal (sales-qualification)."
 license: Apache 2.0
 metadata:
   purpose: offers
@@ -9,6 +9,7 @@ metadata:
   posture: profiled
   stage: sell
   maturity: experimental
+  invocation: entry
 ---
 
 # Sales Conversations
@@ -57,13 +58,16 @@ owner before the meeting: none".
 
 Read `references/conversation-tools.md` when choosing the tools for a meeting: it adds Meaningfy's
 discovery flow, the conditions on commercial teaching and listening, and when each is not used.
+External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 
 ### After: notes, follow-up, next step
 
 1. When the owner's notes arrive (vault or chat), update the dossier via `sales-qualification`.
 2. Draft the follow-up **the same day**. Read `references/email-patterns.md` before any draft: it
    adds the cc rule, the whose-turn check, meeting proposals, the pattern per situation and what a
-   draft never does.
+   draft never does. Before hand-over, the draft takes the *Review profile* of
+   `executive-communication`: criteria first, then its reader (`guardrails`,
+   `references/adversarial-reader.md`).
 3. Set the next activity. If the stage's *Exit when* is now true, move the stage per the pipeline
    rules.
 4. Read `references/objections.md` when an objection comes up or a new one must be filed: it adds

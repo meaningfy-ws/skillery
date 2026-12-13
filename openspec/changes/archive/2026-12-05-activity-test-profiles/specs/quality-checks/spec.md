@@ -1,0 +1,33 @@
+<!-- The `quality-checks` capability is created by EPIC B (harden-checks-and-tests); C is archived
+     after B while a requirement is left here (design D-50). CONDITIONAL (design D-14): each
+     requirement is kept only for a tool stage 1 adopts; a requirement whose tool ends `accept` is
+     deleted in stage 1's PR. Re-shape 2026-12-03 (design D-48): the two stacks requirements left
+     with stage 3; the two below are unchanged. -->
+
+## ADDED Requirements
+
+### Requirement: Vale's styles are pinned, never copied
+`quality/vale/` SHALL hold Vale's configuration and a manifest of its external styles, each entry
+with its id, repository, tag, licence, the reason it was picked and the mode `report-only`, approved
+by the developer; the packages the configuration names and the manifest's ids SHALL be the same set;
+the styles SHALL be fetched at their tag and no style file SHALL be committed. The pin SHALL be the
+release tag, not the 40-character commit that Semgrep's manifest uses, because Vale fetches a
+package as the archive its repository publishes per release; a branch name or "latest" SHALL NOT be
+a pin. The two manifests are told apart by their tool folder. Only rules the developer marked worth
+fixing, from their findings, judged against Meaningfy's voice and not against an external
+documentation skill (design D-39), SHALL be enabled, and no Meaningfy-own rule or word list SHALL be
+added. Vale's tool test SHALL run locally where Vale is installed and SHALL skip in CI, as the other
+tool tests of `quality/` do (activity-test-profiles DEC-4, No-gos; harden-checks-and-tests DEC-6,
+DEC-12; design D-8, D-9).
+
+#### Scenario: A style file in the folder
+- **WHEN** a file other than the configuration and the manifest lies under `quality/vale/`
+- **THEN** `make validate` fails, naming the file
+
+#### Scenario: A style without a licence
+- **WHEN** a manifest entry has no licence
+- **THEN** `make validate` fails, naming the entry and the field
+
+#### Scenario: A style without a tag
+- **WHEN** a manifest entry has an empty `tag`
+- **THEN** `make validate` fails, naming the entry and the field

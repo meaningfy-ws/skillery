@@ -1,0 +1,22 @@
+[
+  {"query": "write a LinkedIn post announcing our new SHACL validation service", "should_trigger": true},
+  {"query": "draft a LinkedIn post about the registry mapping project we just finished", "should_trigger": true},
+  {"query": "turn these notes into a LinkedIn post for the Meaningfy company page", "should_trigger": true},
+  {"query": "draft a post for Meaningfy's LinkedIn page about our talk at the semantic web conference", "should_trigger": true},
+  {"query": "rewrite this LinkedIn post so it sounds like Meaningfy", "should_trigger": true},
+  {"query": "write a blog article for our website announcing our new ontology consulting offer", "should_trigger": true},
+  {"query": "write a short article for the Meaningfy blog announcing our partnership with a data space initiative", "should_trigger": true},
+  {"query": "check the tone of this blog post against our company voice before we publish it", "should_trigger": true},
+  {"query": "is this paragraph on-voice for Meaningfy, British English and no em dash", "should_trigger": true},
+  {"query": "which register applies to this announcement on our blog", "should_trigger": true},
+  {"query": "write a blog-style explanation of how SHACL validation works", "should_trigger": false},
+  {"query": "explain to a newcomer how RDF named graphs work, with an analogy", "should_trigger": false},
+  {"query": "write an explainer of what an ontology is for readers who are not technical", "should_trigger": false},
+  {"query": "restructure this board memo answer-first with a governing thought", "should_trigger": false},
+  {"query": "turn this rough input into a board-ready recommendation", "should_trigger": false},
+  {"query": "write the status note to the team: the registry project slips one week", "should_trigger": false},
+  {"query": "tighten the executive summary of this decision memo for the director", "should_trigger": false},
+  {"query": "write the installation section of the README for the shacl-validator repository", "should_trigger": false},
+  {"query": "document how the mapping module works and add docstrings", "should_trigger": false},
+  {"query": "write the release notes for version 2.3 of our validation library", "should_trigger": false}
+]

@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: System-level solution architecture — C4 levels (Context, Container, Component, Code), ArchiMate and UML notations, ADRs, and contracts (OpenAPI/AsyncAPI/LinkML). Use for system and solution design, architecture documentation, and architectural decision-making. Distinct from code structure inside a service (see the cosmic-python skill).
+description: "System-level solution architecture: C4 levels, ArchiMate and UML notations, ADRs and contracts (OpenAPI, AsyncAPI, LinkML). Use for system and solution design, architecture documentation and architectural decisions. Not for code structure inside a service (cosmic-python)."
 license: Apache 2.0
 metadata:
   purpose: modelling
@@ -9,6 +9,7 @@ metadata:
   posture: reusable
   stage: design
   maturity: stable
+  invocation: entry
 ---
 
 # Solution architecture
@@ -32,6 +33,8 @@ Driver: "orders from web, mobile and API; under 2 s; 10,000 concurrent users at 
 ## Workflow
 
 The navigator mod tracks these phases from `assets/workflows/architecting.workflow.json`.
+
+External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 
 1. **Drivers.** Extract the architectural drivers and have the developer confirm them; no modelling
    starts without them. Read `references/business-requirements-to-architecture.md` when extracting
@@ -113,7 +116,6 @@ that needs an ADR uses `assets/ADR_TEMPLATE.md`.
 
 **It does not own** code structure inside a service (`cosmic-python`), where architecture files live
 in a repo (`project-setup`), the living conceptual model and its source (`conceptual-modelling`), or
-the LinkML craft and generated artefacts (`linkml-engineering`); `cosmic-python`'s
-`entrypoints/api` consumes the contract.
+the LinkML craft and generated artefacts (`linkml-engineering`).
 
-**Related:** `cosmic-python` (code structure), `stream-coding` (doc-first delivery method), `epic-planning` (turning a Work Shape into an implementation spec), `writing-antipatterns` (Decision-record/Contract genre failure modes for ADRs and contracts; this skill's diagram mistakes are a separate, model-structure axis, cited not restated), `bdd-gherkin` (projects the use case catalogue into `.feature` scenarios), `conceptual-modelling` (the living domain model behind the contracts), `linkml-engineering` (generates the typed artefacts from a LinkML contract), `epic-delivery` (when the walkthrough and the spike run in a delivery), `technical-writing` (the docs stage brings C4 and index pages to as-built), `test-strategy` (answers `VAL, VER, ADQ, CLR, RSK` in its matrix, `references/architecture.md`).
+**Related:** `stream-coding` (doc-first delivery method), `epic-planning` (turning a Work Shape into an implementation spec), `writing-antipatterns` (Decision-record/Contract genre failure modes for ADRs and contracts; this skill's diagram mistakes are a separate axis), `bdd-gherkin` (projects the use case catalogue into `.feature` scenarios), `conceptual-modelling` (the living domain model behind the contracts), `linkml-engineering` (generates the typed artefacts from a LinkML contract), `epic-delivery` (when the walkthrough and the spike run in a delivery), `technical-writing` (the docs stage brings C4 and index pages to as-built), `test-strategy` (answers `VAL, VER, ADQ, CLR, RSK` in its matrix, `references/architecture.md`).

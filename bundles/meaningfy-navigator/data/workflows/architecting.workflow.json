@@ -1,5 +1,5 @@
 {
-  "name": "architecting", "title": "Architecture", "owner": "architecture",
+  "name": "architecting", "title": "Architecture", "owner": "architecture", "stage": "shaping",
   "activate": { "skills": ["architecture"], "agents": ["system-architect"] },
   "phases": [
     { "id": "drivers", "owner": "architecture", "expect": [], "allow": ["brainstorming"], "gates": ["drivers"],

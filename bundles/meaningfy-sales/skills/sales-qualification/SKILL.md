@@ -1,6 +1,6 @@
 ---
 name: sales-qualification
-description: "Use this skill when a Meaningfy deal or lead needs its homework, its dossier or its qualification (\"research this lead before I contact them\", \"score this deal on the five Ps\", \"who decides in this deal\", \"what should I ask this prospect\"); it keeps the deal dossier in Odoo, scores the five Ps from MEDDPICC with graded evidence, holds the prospect question bank and the research checklist. Not for writing the proposal (proposal-writing) or coaching the consultant's own thinking (semantic-consulting-coach)."
+description: "Use when a Meaningfy deal or lead needs homework, a dossier or qualification (\"research this lead\", \"score this deal on the five Ps\", \"who decides in this deal\"); keeps the Odoo dossier, MEDDPICC and the prospect question bank. Not for the proposal (proposal-writing)."
 license: Apache 2.0
 metadata:
   purpose: crm
@@ -9,6 +9,7 @@ metadata:
   posture: profiled
   stage: sell
   maturity: experimental
+  invocation: entry
 ---
 
 # Sales Qualification
@@ -67,6 +68,7 @@ Before any write, read the write rules of `sales-pipeline-custody`. Writing the 
    - Name the step in the client's words.
    - Write the value-equation line, *why us vs. the alternative* (including doing nothing or doing it in-house), and the objection drivers. Read `references/value-equation.md` when writing risk and blame or the offer: it adds the value equation, the champion's risks and our cover, the limits on guarantees and commercial terms, and the objection drivers.
    - Offers come from the services catalogue and the offer projects; never invent an offer.
+   - External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 8. **Write the dossier** with the template [`assets/templates/dossier.md`](assets/templates/dossier.md) into the opportunity's description. Keep any earlier text under *Previous notes*. Log the write.
 9. **Hand back** to the verifier: the dossier, its sources, and what is still OPEN.
 
