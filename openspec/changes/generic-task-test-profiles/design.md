@@ -605,7 +605,9 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   reviews reported no Critical finding; the lead relabels four as Critical and fixes them as light
   chores. (1) Security: the eight task-3.2 result events held local paths, full session ids and a
   credential expiry in a public repository; they are replaced by one trimmed
-  `evidence/baseline/runs-3.2.json`. The stage-1 and planted-flaw evidence already on `develop`
+  `evidence/baseline/runs-3.2.json`. The run outputs keep their `mktemp` working directories
+  (`/tmp/tmp.<random>`), which name no person, host or session; the stage check flagged them and
+  the lead accepts them. The stage-1 and planted-flaw evidence already on `develop`
   holds similar paths: listed, not fixed here. (2) A false pointer: three lines cited
   "`guardrails` §1", which is Decision bounds; they now name `references/adversarial-reader.md` §1.
   (3) The evidence misstated a fact: the refused *without* B-1 call was a compound read of the
