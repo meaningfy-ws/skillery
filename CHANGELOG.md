@@ -14,6 +14,17 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- **The three disciplines ship with `meaningfy-core`.** `test-driven-development`,
+  `systematic-debugging` and `verification-before-completion` are now our own skills, so you need
+  no `superpowers` install. Our agents and skills point to them.
+- **See which skill descriptions the model cannot read.** `agent_audit.py listing` (in
+  `session-retrospective`) prints which skills show a description in Claude Code's skill listing
+  and which show a name only. `docs/environment/setup.md` explains the 1 % budget and the
+  `skillListingBudgetFraction` setting.
+- **The rule steward reminds you and runs weekly.** At rule load, with Langfuse set up, a nudge tells
+  you when the last steward report is over 7 days old; `rule-steward` has a weekly schedule to copy
+  (`skills/rule-steward/references/schedule.md`).
+
 - **Import contracts are checked on every pull request.** A project scaffolded by `project-setup`
   gets an exhaustive import-linter `layers` contract over its package (import-linter 2.16), so a
   top-level module no layer lists fails `make check-architecture`. The same target now runs
@@ -59,6 +70,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- **Skill descriptions are capped so they fit the listing.** An entry skill's description is at
+  most 320 characters, a reference skill's 200, and all listed descriptions together 19,000.
+  Each skill declares `metadata.invocation` (entry, reference or procedure).
+- **Procedures are typed by you.** `rule-steward` and `session-retrospective` no longer fire on
+  their own; type `/meaningfy-core:rule-steward` or `/meaningfy-building:session-retrospective`.
+- **`superpowers` is optional.** Only contributors need it, for `writing-skills`. If it is
+  installed, switch it off unless you contribute: its same-named skills duplicate ours.
 - **A project's own review set needs no decision per change.** The `code-reviewer` agent now accepts
   several lenses in one run when the brief cites an active rule of the project's rulebook that names
   them (for example "one L2+L3 pass per stage"), as it already did for a `D-n`. If your project
