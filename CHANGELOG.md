@@ -35,6 +35,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - **Ask which skill serves a goal.** The new `skill-orchestration` skill, in `meaningfy-core`, names
   for a goal the Meaningfy skill that owns the work, the external skill that may help, when to use
   it and the Meaningfy rule that wins over it. Ask "which skill for preparing a negotiation?".
+  The Meaningfy rules reach the agent only through this question or a Meaningfy skill: if you
+  name an external skill yourself ("use negotiation to …"), it loads alone and nothing checks its
+  advice against our rules, so ask the question first.
 - **One role inventory for every agent.** `skills/guardrails/assets/role-inventory.json` replaces
   `model-matrix.json` and holds each role's model, effort and tool ceiling. The lint
   `role_inventory` fails when an agent's model, effort or tools differ from its row. `effort` is now
