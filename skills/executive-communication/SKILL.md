@@ -55,6 +55,7 @@ Medium-term: pricing and launch date). Plain words, no em dash.
    missing, draft the sharpest Governing Thought the input allows, and flag it as a working
    assumption to confirm. Never paper over the gap with structure.
 3. **Match the weight to the artefact** (table below).
+   External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 4. **For an analytical or strategic task**, run McKinsey's six-step problem solving first (define,
    dissect MECE, prioritise levers and flag what is outside our control, work plan, analyse with
    reasoned assumptions where data is absent, synthesise), then pour the result into the structure.

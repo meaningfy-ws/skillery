@@ -2208,7 +2208,7 @@ _SALES_ROWS = ["| Price an offer | `estimation` | `negotiation`: before the call
 def _orch_repo(tmp_path, files=None, skills=("estimation",), agents=(), orchestrator=True):
     """A synthetic root: bundles meaningfy-sales and meaningfy-core, a register with `negotiation`
     (bundle meaningfy-sales) and `brainstorming` (no bundle); `files` maps reference name to rows."""
-    _bundles(tmp_path, [{"name": "meaningfy-sales", "skills": ["estimation"]}, {"name": "meaningfy-core"}])
+    _bundles(tmp_path, [{"name": "meaningfy-sales", "skills": list(skills)}, {"name": "meaningfy-core"}])
     for s in (*skills, *([_ORCH] if orchestrator else [])):
         _skill(tmp_path, s)
     for a in agents:
@@ -2225,7 +2225,8 @@ def _orch_repo(tmp_path, files=None, skills=("estimation",), agents=(), orchestr
 
 
 def test_oes_tc6_skill_folder_in_no_row(tmp_path):
-    assert _orch_repo(tmp_path, skills=("estimation", "ghost")) == ["skill-orchestration: skills/ghost is in no row"]
+    assert _orch_repo(tmp_path, skills=("estimation", "ghost")) == [
+        "skill-orchestration: skills/ghost is in no row; add it to skills/skill-orchestration/references/meaningfy-sales.md"]
 
 
 def test_oes_tc7_row_names_unregistered_external_skill(tmp_path):

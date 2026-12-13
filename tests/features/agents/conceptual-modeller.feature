@@ -47,3 +47,10 @@ Feature: conceptual-modeller builds and evolves a domain's conceptual model with
       | design the system's container architecture | the system-architect  | architecture diagram |
       | implement the generated data classes      | the implementer        | source code          |
       | delegate the modelling to another agent   | the user's own session | delegated run        |
+
+  # Traces to: orchestrate-external-skills D-13, D-16; spec skill-orchestration (The orchestrator is reached from a pointer line).
+  Scenario: A goal where external skills help goes through skill-orchestration
+    Given the person asks to model a complex business domain with its boundaries and invariants
+    When the conceptual-modeller meets that goal
+    Then it consults `skill-orchestration` for which skill to use and the Meaningfy rule that wins
+    And it does not restate an external method

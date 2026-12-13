@@ -195,6 +195,13 @@ Feature: sales-agent keeps the Odoo pipelines true and asks the owner only throu
     And it presents the draft with the reader's report
     And nothing is sent
 
+  # Traces to: orchestrate-external-skills D-13, D-16; spec skill-orchestration (The orchestrator is reached from a pointer line).
+  Scenario: A goal where external skills help goes through skill-orchestration
+    Given the owner asks to prepare a negotiation with a client
+    When the sales-agent meets that goal
+    Then it consults `skill-orchestration` for which skill to use and the Meaningfy rule that wins
+    And it does not restate an external method
+
   # Traces to: D-5, D-11, D-62; RISK-2; spec sales-method-ownership (Sales messages take the message profile).
   Scenario: A scheduled run asks for no confirmation and starts no adversarial reader
     Given the notes of today's meeting arrived

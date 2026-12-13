@@ -531,6 +531,53 @@ the proposal row names `proposal-writing`'s. Under the floor, one line each:
 - L2-S1 the Roadmap line was not ticked: ticked with the hand-over.
 - L2-S2 the `one-page-marketing` row reads "used as it is" beside the selling overrides.
 
+<a id="d-43"></a>
+### D-43 Stage 3: four builders on disjoint files (lead, 2026-12-13)
+
+Four builders in one worktree, in parallel: 3.0; 3.1 for the 16 files outside sales; 3.2 with
+the 3.1 lines of `sales-conversations` and `sales-qualification` (D-14 pays for the first); 3.3
+with 3.4. Then a fresh second reader for 3.2. The pointer list is D-42's, confirmed against the 2b
+rows on `a321ce01` (18 files). Sizes on `a321ce01` equal D-33's for the three full skills. No
+`## Invariants` section, so no tester. Review set: MEDIUM, two grouped runs, no recorded risk.
+
+<a id="d-44"></a>
+### D-44 Review of stage 3 (lead, 2026-12-13)
+
+No Critical as raised (17 findings, two grouped runs). Three re-labelled Critical, each because a
+spec scenario or task item fails as written:
+
+- C1 (L2-W4, L3-W3) `conversation-tools.md`: the listening pointer named `hundred-million-offers`,
+  and the cut discovery order had no pointer ("each former passage points"). The file now has two
+  pointers, `negotiation` under Listening and `hundred-million-offers` in the discovery flow; the
+  spec's "each former passage" wins over D-14's "one pointer per file". Lead-fixed.
+- C2 (L2-W3) `meeting-plan.md` still asked for Voss's "that's right" ("no passage restates"), a
+  line D-14's list missed. Cut; lead-fixed.
+- C3 (L2-W1, L2-W2) `skill-orchestration.feature` covered 6 of the 12 overrides, tested the decoy
+  against the wrong one, and the release-notes row named no skill (task 3.3, D-16). One fixer.
+
+Under the floor, one line each:
+
+- L2-W5 / L3-S5 the unbundled branch of the 3.0 message has no test (`expected_bundle_membership`
+  flags such a skill first); the variable `file` holds a hint.
+- L3-W1 / L3-W2 `cosmic-python` *Owns* lost its list, and its pointer sits beside the book-sets
+  paragraph; the layer contract still stands in its Rules.
+- L2-S1 the older CHANGELOG bullet says the check stays silent until the skill lands.
+- L2-S2 `value-equation.md` "the levers below are ours" (D-14 calls the lever table ours).
+- L2-S3 `architecture` no longer says `cosmic-python`'s `entrypoints/api` consumes the contract.
+- L3-S1 "Discovery flow" heading: answered by C1's pointer, which gives the flow back its order.
+- L3-S2, L3-S3, L3-S4 placement of the line in `architecture`, `technical-writing`,
+  `executive-communication`: each sits where its row's help applies, read broadly.
+- L3-S6 no check pins the 18 lines to the rows: a follow-up for a later change.
+- D-14 states principle 11 as 187 bytes; it was 128 (recorded in `evidence/sales-cut.md`).
+
+<a id="d-45"></a>
+### D-45 Stage 3 merged under P-0009 (owner, 2026-12-13)
+
+The owner granted the push, the pull request and the merge of stage 3 with `merge-ready.sh
+local-gates` (`gh pr merge --admin`), without waiting for CI; this overrides "merge only on green
+CI" (#415) for this pull request. The owner accepted demo 3 and deferred demo 2b to stage 4's
+routing proof (`evidence/acceptance-2b.md`).
+
 ## Algorithm / approach
 
 1. **Stage 2a** (test first): the `OES-` tests of D-11 and the render test, red; then the check,

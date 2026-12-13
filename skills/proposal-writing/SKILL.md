@@ -44,6 +44,7 @@ section 8 holds the stop/extend mechanics, and whose section 9 names the clean h
    in/out scope, pilot→scale roadmap, buy/build/defer, ready-to-contract execution brief; see
    `decision-package`). Frame it answer-first as the offer that makes
    committing safe, not as open-ended discovery.
+   External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 3. **Price it as a fixed frame** — via `estimation`. Hand `estimation` the
    work breakdown the offer implies; take back the effort range, the contingency, and the
    assumptions/exclusions. The SoW scope boundary and the estimate's exclusions are the **same list**

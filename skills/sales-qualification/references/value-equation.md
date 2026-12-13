@@ -2,7 +2,7 @@
 
 ## Value equation (Hormozi)
 
-Why the offer is worth taking for **this** client. Value rises with the dream outcome and with how likely they think they are to get it. It falls with the time it takes and the effort it costs.
+For the equation itself, use `hundred-million-offers` through `skill-orchestration`; the levers below are ours.
 
 | Lever | Question for this client | Evidence to look for |
 |---|---|---|

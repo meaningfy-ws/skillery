@@ -57,3 +57,10 @@ Feature: proposal-writer turns client requirements into a sendable proposal or o
     And the session does not let the proposal-writer start a subagent
     When the proposal-writer has drafted the proposal
     Then it returns the draft marked unread, with the read as its first recommendation
+
+  # Traces to: orchestrate-external-skills D-13, D-16; spec skill-orchestration (The orchestrator is reached from a pointer line).
+  Scenario: A goal where external skills help goes through skill-orchestration
+    Given the person asks to shape an offering or a packaged service
+    When the proposal-writer meets that goal
+    Then it consults `skill-orchestration` for which skill to use and the Meaningfy rule that wins
+    And it does not restate an external method

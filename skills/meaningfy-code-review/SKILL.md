@@ -24,6 +24,8 @@ skill). If `code-review` is not installed, offer to install it (`dependencies.ya
 declines, say that you work without it: the main thread dispatches the lenses, no one-command run. The review **criteria are the `cosmic-python` catalogue itself** — this skill scopes and
 sequences it, it does not restate or sample it.
 
+External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
+
 ## Review modes
 
 A review has **two modes**. The analysis is always isolated from implementation context.

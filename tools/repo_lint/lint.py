@@ -2049,7 +2049,10 @@ def orchestration_coverage(repo: Path) -> list[str]:
                     out.append(f"{prefix} {rel} row {n} names '{x}', which is not registered")
                 elif bare in owner and owner[bare] != ref.stem:
                     out.append(f"{prefix} {rel} row {n} names '{x}', which belongs to bundle '{owner[bare]}'")
-    out += [f"{prefix} skills/{s} is in no row" for s in sorted(skills - mine - {_ORCH_SKILL})]
+    home = {s: b for b, members in _bundle_membership(repo).items() for s in members}
+    for s in sorted(skills - mine - {_ORCH_SKILL}):
+        file = f"; add it to {SKILLS_DIR}/{_ORCH_SKILL}/references/{home[s]}.md" if s in home else ""
+        out.append(f"{prefix} skills/{s} is in no row{file}")
     out += [f"{prefix} '{x}' is registered and in no row" for x in sorted(set(owner) - external)]
     return out
 

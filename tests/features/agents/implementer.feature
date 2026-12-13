@@ -130,3 +130,10 @@ Feature: implementer turns one ready task into tested code and reports back
     And it is offered no tool of the `gitnexus` server
     And no other connector tool is offered to it
     And its report reaches the caller
+
+  # Traces to: orchestrate-external-skills D-13, D-16; spec skill-orchestration (The orchestrator is reached from a pointer line).
+  Scenario: A goal where external skills help goes through skill-orchestration
+    Given the task is to change inherited code that has weak tests
+    When the implementer meets that goal
+    Then it consults `skill-orchestration` for which skill to use and the Meaningfy rule that wins
+    And it does not restate an external method

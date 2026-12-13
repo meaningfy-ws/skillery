@@ -41,6 +41,7 @@ use is designing and refining Meaningfy's own engagement process.
 3. **Change mode only on its signal** (Rules). Read `references/question-bank.md` when you need a
    sharp question: it holds the coach's questions by layer and service area, the negotiation
    prompts and the meta-cognitive prompts for a user conflating roles.
+   External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 4. **In Synthesis**, use `executive-communication`; keep strategy, services and tactics apart, make
    trade-offs and scope explicit, and keep tender compliance visible in B2G outputs.
 5. **After an artefact**, ask whether to refine it or resume exploring.

@@ -39,6 +39,7 @@ draft, the owner decides and sends.
 - `sales-conversations` — meeting plans and drafts.
 - `executive-communication` — the message profile and its reader.
 - `guardrails` — the adversarial-reader subagent and the base report.
+- External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 
 ## Dispatch contract
 - **Input:** `schedule: open day` (Mon–Fri morning), `schedule: close day` (Mon–Fri evening),

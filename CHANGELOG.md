@@ -27,6 +27,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   checks a Python file with `get_diagnostics_for_file` and reports what it fixed and left; the
   reviewer turns a diagnostic the change introduced into a finding. `project-setup` now scaffolds a
   `[tool.pyright]` table in `pyproject.toml` so the diagnostics match the project.
+- **Skills and agents point to their external help.** The 18 Meaningfy skills and agents that own
+  a goal with external help now say, where it applies, that `skill-orchestration` names it. The
+  sales skills no longer restate Voss's or Hormozi's method; they point to `negotiation` and
+  `hundred-million-offers` and keep every Meaningfy restriction on them. A skill in no routing row
+  is now told which file to add it to.
 - **A check that every skill has a routing row (for contributors).** `make lint` gains
   `orchestration_coverage`, and the register can render one install command per external skill.
   Both stay silent until the `skill-orchestration` skill lands; nothing changes for installers yet.

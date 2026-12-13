@@ -153,32 +153,32 @@ negotiation?" in a session with the bundles installed; it names `sales-conversat
 
 ## 4. Stage 3: pointers and the sales cut (MEDIUM; after stage 2b, [D-30](design.md#d-30))
 
-- [ ] 3.0 Make the "is in no row" message of `orchestration_coverage` name the file to edit
+- [x] 3.0 Make the "is in no row" message of `orchestration_coverage` name the file to edit
   (`skills/skill-orchestration/references/<bundle>.md`, from `bundles.yaml`) and add one line on
   the row to `docs/development/creating-skills.md`, test first; why: after 2b every new skill fails
   lint on rebase and its author is not told where the fix goes (2b review L4-W1,
   [D-42](design.md#d-42)).
-- [ ] 3.1 Add the pointer line of [D-13](design.md#d-13) to each Meaningfy skill and agent named
+- [x] 3.1 Add the pointer line of [D-13](design.md#d-13) to each Meaningfy skill and agent named
   as owner in a 2b row with external help, measured after D's stage 2 (D-30 I-2). Where
   [D-33](design.md#d-33) shows no room, the same pull request pays for it: `architecture` and
   `cosmic-python` cut at least as many bytes from that skill, `sales-conversations` is paid by 3.2,
   and `agents/code-reviewer.md` merges two lines ([D-39](design.md#d-39)); if no cut is found,
   the owner decides. Spec: `skill-orchestration`, "reached from a pointer line".
-- [ ] 3.2 Write the list of lines cut and kept per file ([D-14](design.md#d-14)); cut only those
+- [x] 3.2 Write the list of lines cut and kept per file ([D-14](design.md#d-14)); cut only those
   lines in the three files, adding one pointer per file to `negotiation` or
   `hundred-million-offers` through `skill-orchestration`; keep every Meaningfy restriction D-14
   names. A second reader compares before and after against the list and confirms nothing of ours
   was lost. Spec: `sales-method-ownership`.
-- [ ] 3.3 Add a Gherkin scenario to the feature file of each agent that gained a line
+- [x] 3.3 Add a Gherkin scenario to the feature file of each agent that gained a line
   (`tests/features/agents/`), and write `tests/features/skill-orchestration.feature` with the
   routing, override and missing-skill scenarios of [D-16](design.md#d-16), plus one `@manual`
   scenario for task 3.2: the second reader compares each file before and after the cut against the
   list of lines cut and kept, and confirms no Meaningfy restriction of [D-14](design.md#d-14) was
   lost.
-- [ ] 3.4 Write the five missing trigger sets of [D-16](design.md#d-16) (`sales-conversations`,
+- [x] 3.4 Write the five missing trigger sets of [D-16](design.md#d-16) (`sales-conversations`,
   `sales-qualification`, `semantic-consulting-coach`, `technical-writing`, `cosmic-python`), 10
   positives and 10 near-misses each, seeded from the probes, fixed before any run.
-- [ ] 3.5 `make bundles`, `make skill-inventory`, `make validate` ([D-1](design.md#d-1)); CHANGELOG
+- [x] 3.5 `make bundles`, `make skill-inventory`, `make validate` ([D-1](design.md#d-1)); CHANGELOG
   line; open the pull request, merge on green CI.
 
 Acceptance demo 3 ([D-37](design.md#d-37)): one skill and one agent with their pointer line; the
@@ -214,7 +214,7 @@ trigger before-and-after table from the three proof records.
 - [x] 1.10 · [x] 1.11 · [x] 1.12 · [x] 1.13 · [x] 1.14
 - 2a: [x] 2.1 · [x] 2.2
 - 2b: [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.8
-- [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5
+- [x] 3.0 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5
 
 In 1a, 1.1, 1.2 to 1.3 and 1.4 can run in parallel. 1.10 can start as soon as 1.1 is done; its

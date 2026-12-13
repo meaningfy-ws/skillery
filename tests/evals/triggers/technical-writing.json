@@ -1,0 +1,22 @@
+[
+  {"query": "write the README and docstrings for this module", "should_trigger": true},
+  {"query": "document this service for the people who will run it", "should_trigger": true},
+  {"query": "explain how the bundle generator works, for the repo docs", "should_trigger": true},
+  {"query": "add docstrings to every public function in this package", "should_trigger": true},
+  {"query": "summarise this module in a page of documentation", "should_trigger": true},
+  {"query": "write an installation guide with steps a newcomer can follow", "should_trigger": true},
+  {"query": "have a cold reader test this installation manual", "should_trigger": true},
+  {"query": "write the API reference entry for this endpoint", "should_trigger": true},
+  {"query": "turn these notes into an AsciiDoc page for the Antora site", "should_trigger": true},
+  {"query": "audit this documentation page and list what is unclear", "should_trigger": true},
+  {"query": "add a worked example and a controlling metaphor to this blog-style explainer", "should_trigger": false},
+  {"query": "write this paragraph in the company voice, British English", "should_trigger": false},
+  {"query": "why does this ADR read badly", "should_trigger": false},
+  {"query": "tighten the cover email for this quotation", "should_trigger": false},
+  {"query": "write a board paper with an answer-first recommendation", "should_trigger": false},
+  {"query": "write the proposal and Statement of Work for this client", "should_trigger": false},
+  {"query": "write the commit message and the changelog entry for this fix", "should_trigger": false},
+  {"query": "draw the C4 container diagram and write the ADR", "should_trigger": false},
+  {"query": "write an essay that explains recursion to beginners with a vivid story", "should_trigger": false},
+  {"query": "draft a LinkedIn post about the new release", "should_trigger": false}
+]
