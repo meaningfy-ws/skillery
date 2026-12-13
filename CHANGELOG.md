@@ -14,6 +14,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- **Ask which skill serves a goal.** The new `skill-orchestration` skill, in `meaningfy-core`, names
+  for a goal the Meaningfy skill that owns the work, the external skill that may help, when to use
+  it and the Meaningfy rule that wins over it. Ask "which skill for preparing a negotiation?".
 - **A check that every skill has a routing row (for contributors).** `make lint` gains
   `orchestration_coverage`, and the register can render one install command per external skill.
   Both stay silent until the `skill-orchestration` skill lands; nothing changes for installers yet.

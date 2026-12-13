@@ -15,7 +15,7 @@
 | `sales` | 1 | 3 | 3 |
 | `personal` | 1 | 2 | 2 |
 | `operations` | 0 | 1 | 0 |
-| `business` | 0 | 2 | 2 |
+| `business` | 0 | 3 | 1 |
 | `legal` | 0 | 1 | 0 |
 | `design` | 0 | 0 | 1 |
 
@@ -78,7 +78,7 @@ Running and growing the company, negotiation and internal communication.
 
 | Use case | Primary actor | Status | Served by | Change | Confidence |
 |---|---|---|---|---|---|
-| [UC-W13](../use-cases/UC-W13-negotiation-partner.md) Negotiation thinking partner | the owner | `missing` | — | `add-commercial-chain` | low |
+| [UC-W13](../use-cases/UC-W13-negotiation-partner.md) Negotiation thinking partner | the owner | `partial` | `skill-orchestration`, `sales-conversations` | `orchestrate-external-skills` | low |
 | [UC-W14](../use-cases/UC-W14-business-coach.md) Business coach and strategic partner | the owner | `partial` | `semantic-consulting-coach` | `add-business-partners` | medium |
 | [UC-W15](../use-cases/UC-W15-internal-communication.md) Internal communication | the owner | `missing` | — | `add-business-partners` | low |
 | [UC-W24](../use-cases/UC-W24-content-creation.md) Content creation for LinkedIn and blogs | the owner | `partial` | `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `test-strategy` | `add-content-creation` | low |

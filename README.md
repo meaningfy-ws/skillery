@@ -118,6 +118,7 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases` (from the release af
 | Build one epic | the loop below: an `epic-planner` session to shape it, then a `team-lead` session to deliver it (implementer → code-reviewer) |
 | Groom the Odoo sales pipeline every day | `sales-agent` (scheduled; setup in [`docs/environment/sales-agent.md`](docs/environment/sales-agent.md)) → `sales-operations` |
 | Qualify a lead or score a deal | `sales-qualification` (dossier, five Ps, MEDDPICC) → `sales-accounts` (who they are) |
+| Find which skill, ours or an external one, serves a goal, and which Meaningfy rule wins over it | `skill-orchestration` (one row per goal: the owning skill, the external help, the override) |
 | Prepare a sales meeting and its follow-up | `sales-conversations` (meeting plan, drafts) |
 | Win / scope a client engagement | `semantic-consulting-coach` (think it through) → `decision-package` (produce it) → `proposal-writing` + `estimation` |
 | Model a domain | `conceptual-modelling` (the living model + source decision) · `modelling-conventions` (shared craft) |

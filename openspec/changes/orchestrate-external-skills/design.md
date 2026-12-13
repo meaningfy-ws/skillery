@@ -500,6 +500,37 @@ The owner granted the merge of PR #460 with `gh pr merge --admin`, without waiti
 overrides "merge only on green CI" (#415) for that PR only. `make validate` ran green locally on
 the rebased head first. The owner accepted the 2a demo.
 
+<a id="d-42"></a>
+### D-42 Stage 2b: builders and two small choices (lead, 2026-12-13)
+
+Three builders: 2.8 and 2.3 with 2.4 in parallel on disjoint files, then 2.5 to 2.7 once the
+description exists (the probes test it). Review set: MEDIUM, two grouped runs, no recorded risk.
+
+- A backticked `plugin:skill` name in column 3 is checked by its bare skill name, the one the
+  register lists (task 2.8). The plugin prefix itself is not checked against the register.
+- The management row of `references/meaningfy-consulting.md` has "none yet" in column 2, unquoted,
+  since no Meaningfy skill owns management (DEC-10); it adds no coverage name.
+- `estimation` has no external help (no reading record allows one near a price), so D-13's
+  pointer list is the 2b rows: it drops `estimation` and gains `technical-writer`, `meaningfy-voice`,
+  `conceptual-modelling`, `conceptual-modeller` and `meaningfy-code-review`.
+
+Review of 2b (PR #461): no Critical as raised. L2-W1 re-labelled Critical (reason: D-30 I-1
+requires every message row to name the review profile, and the follow-up row did not), applied
+by the lead as a light chore. The "Shape an offering" row keeps no profile: it designs the offering,
+the proposal row names `proposal-writing`'s. Under the floor, one line each:
+
+- L4-W1 the "in no row" message does not name the file to edit: task 3.0.
+- L5-W1 "what should I use to" may fire on a non-routing goal: checked in task 4.4.
+- L3-S1 the documentation and structure overrides copy their owners' lists (they agree today).
+- L4-S1 the bare name is computed twice in `orchestration_coverage`.
+- L4-S2 Quick Start step 4 repeats the fallback section; body 6.4 KB against the 6 KB target.
+- L4-S3 the routing steps do not say what "none yet" in column 2 means.
+- L5-S1 column 4 repeats overrides (the layout D-10 chose).
+- L5-S2 / L1-S1 the plugin prefix is not checked (accepted above).
+- L5-S3 / L1-S2 an unclosed backtick in column 3 drops the name silently (as before 2.8).
+- L2-S1 the Roadmap line was not ticked: ticked with the hand-over.
+- L2-S2 the `one-page-marketing` row reads "used as it is" beside the selling overrides.
+
 ## Algorithm / approach
 
 1. **Stage 2a** (test first): the `OES-` tests of D-11 and the render test, red; then the check,

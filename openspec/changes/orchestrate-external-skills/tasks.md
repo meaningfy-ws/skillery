@@ -113,35 +113,35 @@ other checks; they are not part of the demo).
 
 ### Stage 2b: the skill (drafted now; pull request on [D-30](design.md#d-30)'s signal)
 
-- [ ] 2.3 Write `skills/skill-orchestration/SKILL.md` ([D-9](design.md#d-9),
+- [x] 2.3 Write `skills/skill-orchestration/SKILL.md` ([D-9](design.md#d-9),
   [D-10](design.md#d-10)): body near 6 KB with the eight pointer sentences in the
   `reference_pointers` form, the overrides listed in D-10 in the skill's own words with no rule ids
   ([D-38](design.md#d-38)), the fallback rule, the no-house-rule sentence, Quick Start with one
   worked example, `## Boundary & Related Skills`, the six facets under `metadata`. A conflict found
   while writing goes to the owner ([D-6](design.md#d-6)).
-- [ ] 2.4 Write the eight `references/<bundle>.md` tables ([D-31](design.md#d-31)) from the
+- [x] 2.4 Write the eight `references/<bundle>.md` tables ([D-31](design.md#d-31)) from the
   reading records. `meaningfy-building`, `meaningfy-architecture`, `meaningfy-devops` and
   `vault-assistant` may be written now; `meaningfy-sales`, `meaningfy-consulting`, `meaningfy-core`
   and `meaningfy-legal` wait for [D-30](design.md#d-30)'s signal and name D's review profiles (I-1).
   Write `assets/install.md` with its generated marker; run `make skill-inventory`. Spec:
   `skill-orchestration`, all requirements.
-- [ ] 2.5 Add the probes of [D-12](design.md#d-12) to `tests/trigger_probes.yaml` and the 20-query
+- [x] 2.5 Add the probes of [D-12](design.md#d-12) to `tests/trigger_probes.yaml` and the 20-query
   set `tests/evals/triggers/skill-orchestration.json` (10 positives, 10 near-misses); write the
   `guardrails` near-miss probe against its current description (D-30 I-4).
-- [ ] 2.6 Add the skill to `meaningfy-core` in `bundles.yaml`; in
+- [x] 2.6 Add the skill to `meaningfy-core` in `bundles.yaml`; in
   `use-cases/UC-W13-negotiation-partner.md`, add `skill-orchestration` and `sales-conversations` to
   `served_by.skills`, set `status: partial` and `change: orchestrate-external-skills`; in
   `docs/future-features.md`, remove UC-W13 from the "Commercial chain" row and add the "Negotiation
   routing" row ([D-34](design.md#d-34), [D-39](design.md#d-39)). Run `make bundles`,
   `make skill-inventory`; `use_case_changes_registered` and `use_case_coverage` pass.
-- [ ] 2.7 Rebase on `develop` once [D-30](design.md#d-30)'s signal holds; re-check the
+- [x] 2.7 Rebase on `develop` once [D-30](design.md#d-30)'s signal holds; re-check the
   `guardrails` near-miss probe against its description then (D-30 I-4). Replace the interim sentence in `docs/environment/setup-claude.md`
   and drop "(from stage 2)" from the five `used_by` cells ([D-34](design.md#d-34)). README
   "Getting started" row, CHANGELOG line; `make validate` green on the real tree, with
   `orchestration_coverage` silent now that the skill exists; open the pull request, merge on green
   CI; tell the leads of the active changes that a new skill needs a row ([D-11](design.md#d-11)).
 
-- [ ] 2.8 Before 2b's pull request, close two gaps from 2a's review ([D-40](design.md#d-40)), test
+- [x] 2.8 Before 2b's pull request, close two gaps from 2a's review ([D-40](design.md#d-40)), test
   first: OES-TC-8 also overrides `meaningfy-sales.md` so the misplaced name is the only one; a
   backticked column-3 name holding a colon (`superpowers:brainstorming`) is read whole and checked,
   not dropped. Why: the first lets a coverage regression pass, the second lets an unregistered
@@ -153,6 +153,11 @@ negotiation?" in a session with the bundles installed; it names `sales-conversat
 
 ## 4. Stage 3: pointers and the sales cut (MEDIUM; after stage 2b, [D-30](design.md#d-30))
 
+- [ ] 3.0 Make the "is in no row" message of `orchestration_coverage` name the file to edit
+  (`skills/skill-orchestration/references/<bundle>.md`, from `bundles.yaml`) and add one line on
+  the row to `docs/development/creating-skills.md`, test first; why: after 2b every new skill fails
+  lint on rebase and its author is not told where the fix goes (2b review L4-W1,
+  [D-42](design.md#d-42)).
 - [ ] 3.1 Add the pointer line of [D-13](design.md#d-13) to each Meaningfy skill and agent named
   as owner in a 2b row with external help, measured after D's stage 2 (D-30 I-2). Where
   [D-33](design.md#d-33) shows no room, the same pull request pays for it: `architecture` and
@@ -191,7 +196,10 @@ before and after of `selling-method.md` with the second reader's list; `prose_bu
   `evidence/proof-overrides.md`.
 - [ ] 4.4 Run the six trigger sets before and after installing the external skills
   ([D-16](design.md#d-16)); record `evidence/proof-triggers.md` with the pass rule of
-  [`tests/evals/README.md`](../../../tests/evals/README.md#trigger-sets).
+  [`tests/evals/README.md`](../../../tests/evals/README.md#trigger-sets). Before the run, add a
+  near-miss with the bare phrase "what should I use to" for a non-routing goal (a library or a
+  tool) to `skill-orchestration.json`; if it fires, narrow the trigger to "which skill should I use
+  to" (2b review L5-W1, [D-42](design.md#d-42)).
 - [ ] 4.5 With the routing proof passed, set UC-W13 to `status: covered`, remove its `change:`, and
   remove the "Negotiation routing" row from `docs/future-features.md` ([D-34](design.md#d-34));
   `make validate`; open the pull request with the three proof records, merge on green CI. The
@@ -205,8 +213,8 @@ trigger before-and-after table from the three proof records.
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 1.9
 - [x] 1.10 · [x] 1.11 · [x] 1.12 · [x] 1.13 · [x] 1.14
 - 2a: [x] 2.1 · [x] 2.2
-- 2b: [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8
-- [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5
+- 2b: [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.8
+- [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5
 
 In 1a, 1.1, 1.2 to 1.3 and 1.4 can run in parallel. 1.10 can start as soon as 1.1 is done; its

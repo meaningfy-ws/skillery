@@ -1861,6 +1861,7 @@ def opencode_retired(repo: Path) -> list[str]:
 
 _ORCH_SKILL = "skill-orchestration"
 _BACKTICKED = re.compile(r"`([^`]+)`")
+_BEFORE_COLON = re.compile(r"(?:`[^`]*`|[^`:])*")  # up to the first colon outside backticks
 
 
 def _orchestration_rows(path: Path) -> list[tuple[int, list[str], list[str]]]:
@@ -1879,7 +1880,7 @@ def _orchestration_rows(path: Path) -> list[tuple[int, list[str], list[str]]]:
         if all(re.fullmatch(r":?-+:?", c) for c in cells):
             continue
         cells += [""] * (3 - len(cells))
-        external = [n for item in cells[2].split(";") for n in _BACKTICKED.findall(item.split(":", 1)[0])]
+        external = [n for item in cells[2].split(";") for n in _BACKTICKED.findall(_BEFORE_COLON.match(item).group())]
         rows.append((len(rows) + 1, _BACKTICKED.findall(cells[1]), external))
     return rows
 
@@ -1910,14 +1911,15 @@ def orchestration_coverage(repo: Path) -> list[str]:
             out.append(f"{prefix} {rel} is not a bundle")
         for n, names, outside in _orchestration_rows(ref):
             mine.update(names)
-            external.update(outside)
+            external.update(x.rsplit(":", 1)[-1] for x in outside)  # `plugin:skill` is the register's `skill`
             out += [f"{prefix} {rel} row {n} names '{x}', which is not a skill or agent"
                     for x in names if x not in skills and not (repo / "agents" / f"{x}.md").is_file()]
             for x in outside:
-                if x not in registered:
+                bare = x.rsplit(":", 1)[-1]
+                if bare not in registered:
                     out.append(f"{prefix} {rel} row {n} names '{x}', which is not registered")
-                elif x in owner and owner[x] != ref.stem:
-                    out.append(f"{prefix} {rel} row {n} names '{x}', which belongs to bundle '{owner[x]}'")
+                elif bare in owner and owner[bare] != ref.stem:
+                    out.append(f"{prefix} {rel} row {n} names '{x}', which belongs to bundle '{owner[bare]}'")
     out += [f"{prefix} skills/{s} is in no row" for s in sorted(skills - mine - {_ORCH_SKILL})]
     out += [f"{prefix} '{x}' is registered and in no row" for x in sorted(set(owner) - external)]
     return out

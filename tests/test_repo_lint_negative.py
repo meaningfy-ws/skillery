@@ -2236,7 +2236,8 @@ def test_oes_tc7_row_names_unregistered_external_skill(tmp_path):
 
 def test_oes_tc8_external_skill_in_another_bundles_reference(tmp_path):
     core = ["| Prepare | `estimation` | `negotiation`: before the call | pref |"]
-    assert _orch_repo(tmp_path, {"meaningfy-core.md": core}) == [
+    sales = ["| Price | `estimation` | | pref |"]  # the name sits only in the wrong bundle's reference
+    assert _orch_repo(tmp_path, {"meaningfy-core.md": core, "meaningfy-sales.md": sales}) == [
         "skill-orchestration: references/meaningfy-core.md row 1 names 'negotiation', "
         "which belongs to bundle 'meaningfy-sales'"]
 
@@ -2274,6 +2275,13 @@ def test_oes_tc15_complete_root_returns_nothing(tmp_path):
 def test_oes_tc16_register_entry_without_bundle_is_free_in_any_reference(tmp_path):
     core = ["| Plan | `estimation` | `brainstorming`: before a plan | pref |"]
     assert _orch_repo(tmp_path, {"meaningfy-core.md": core}) == []  # and its absence elsewhere is not reported
+
+
+def test_oes_tc19_backticked_plugin_skill_name_is_read_whole(tmp_path):
+    rows = [*_SALES_ROWS, "| Plan | `estimation` | `superpowers:ghost`: before a plan; `superpowers:brainstorming` | pref |"]
+    assert _orch_repo(tmp_path, {"meaningfy-sales.md": rows}) == [
+        "skill-orchestration: references/meaningfy-sales.md row 2 names 'superpowers:ghost', "
+        "which is not registered"]
 
 
 def test_oes_tc17_reference_file_that_is_not_a_bundle(tmp_path):
