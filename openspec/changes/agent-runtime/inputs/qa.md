@@ -380,3 +380,4 @@ Asked with the gated PLAN; the owner answered "As recommended".
 - **D-9, narrows DEC-25:** the wrapper fix stays in `no-poll-loops` and the rules at start in `rules-first`.
 - **D-10, reads the no-go on deny hooks:** `pkill -f` and `killall` are denied in subagents from day one;
   the no-go covers the spawn and bypass rules.
+- **Scenarios:** signed off by the owner on the same day, from a summary of the nine spec files.

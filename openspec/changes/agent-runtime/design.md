@@ -231,10 +231,10 @@ Smaller cases are in T-6.
 | RISK-6 siblings change the same files | high, medium | T-5 is read again at each stage start |
 | RISK-7 one file feeds every guard | low, high | lint, the built-in kill patterns, error matrix row 1 |
 | RISK-12 a shorter description fires less well | medium, medium | trigger words kept; a positive and a near-miss probe each; `evaluate-catalogue` measures |
-| RISK-13 the engine is late, or does not grant E-2 | medium, high | D-9; tasks 4.2 to 4.4 ship alone; E-2 then goes to the owner |
+| RISK-13 the engine is late, or ships without E-2 | medium, high | D-9; tasks 4.2 to 4.4 ship alone; 4.5 checks E-2 first |
 | RISK-14 warnings never fall under 5 % | medium, low | the rule stays in `warn`; the audit names the agents to fix |
 
 ## Open Questions
 
-The owner confirmed the readings in D-3, D-9 and D-10 (2026-12-13, `inputs/qa.md`). Open: E-2, in
-`workflow-engine`.
+The owner confirmed the readings in D-3, D-9 and D-10 (2026-12-13, `inputs/qa.md`). E-2 is
+granted: `workflow-engine` DD-11. None is open.

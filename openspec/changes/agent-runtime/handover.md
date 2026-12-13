@@ -9,12 +9,12 @@ deltas. No code has changed.
 none.
 
 ## Open
-- **The owner has not signed off the scenarios** in `specs/` yet; stage 2 waits for it. The readings
-  D-3, D-9 and D-10 are confirmed (2026-12-13).
+- **Nothing waits for the owner.** The scenarios in `specs/` are signed off and the readings D-3, D-9
+  and D-10 are confirmed (2026-12-13).
 - **Order.** Stages 2 and 3 wait for no sibling; stage 3 rebases on pull request 442. Tasks 4.6 and 4.7
   wait for `workflow-engine`, whose owner still chooses harden, replace or module only.
-- **E-2 decides stage 4:** our rules must run with no active workflow, and the engine's spec says it
-  guards nothing then. Its session has no technical objection; the owner has the question.
+- **E-2 is granted:** our rules run with or without an active workflow (`workflow-engine` DD-11, owner,
+  2026-12-13). Stage 4's engine part waits for its tasks 2.8, 2.10, 3.1 and 3.2.
 - `design.md` is almost at its budget of 16,384 bytes; new detail goes to `plan-tables.md`.
 
 ## Next
@@ -24,6 +24,5 @@ Check: `make validate`, then
 `npx --yes @fission-ai/openspec@1.4.1 validate agent-runtime --strict`.
 
 ## Prompt
-Act as the team lead. Deliver stage 2 of openspec/changes/agent-runtime from its handover.md: check that
-the owner has signed off the scenarios, read the siblings again (T-5), then run tasks
-2.1 to 2.11. Commit nothing and push nothing without my yes.
+Act as the team lead. Deliver stage 2 of openspec/changes/agent-runtime from its handover.md: read the
+siblings again (T-5), then run tasks 2.1 to 2.11. Commit nothing and push nothing without my yes.

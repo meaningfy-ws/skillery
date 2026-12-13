@@ -36,7 +36,7 @@ tasks 4.5 to 4.7 wait for `workflow-engine`. Each stage start reads T-5 again.
 - [ ] 4.2 `no-poll-loops`: the argument of `bash -c`, `sh -c` and `zsh -c` is read as a command, and `env`, `nohup` and `sudo` are skipped, test-first (`design.md#invariants`, INV-2; the set is `plan-tables.md#how-a-command-matches`). **Accept:** every shape denied bare is denied wrapped; quoted text of `echo` and `grep` stays allowed.
 - [ ] 4.3 `rules-first`: the `SubagentStart` hook, test-first; the builder card's Rules line; item 5 of `team-and-briefs.md`; `hooks.yaml` (`design.md#d-11-rules-at-a-subagents-start-dec-16`). Depends on 4.1. **Accept:** the test cases of T-7; the card has at most 2,048 bytes.
 - [ ] 4.4 `agent_audit.py agents`, test-first; the typed command in `rule-steward`'s report (`design.md#d-12-one-audit-script-dec-18`). **Accept:** on a made transcript every column of `plan-tables.md#t-4-what-the-audit-prints-d-12` has a known count; no prompt text is printed.
-- [ ] 4.5 Entry check for the engine: E-1 to E-5 on `develop` (`design.md#d-9-stage-4-needs-five-things-from-the-engine-whichever-it-is-dec-25`). E-2 first: a rule of ours must run with no active workflow. **Accept:** each need has a file and a line; a missing one is an issue on `workflow-engine`, and 4.6 and 4.7 wait while 4.2 to 4.4 may ship as their own pull request.
+- [ ] 4.5 Entry check for the engine: E-1 to E-5 on `develop`, from its tasks 2.8, 2.10, 3.1 and 3.2 (`design.md#d-9-stage-4-needs-five-things-from-the-engine-whichever-it-is-dec-25`). E-2 first: a rule of ours must run with no active workflow. **Accept:** each need has a file and a line; a missing one is an issue on `workflow-engine`, and 4.6 and 4.7 wait while 4.2 to 4.4 may ship as their own pull request.
 - [ ] 4.6 `lib/role-rules.ts`: role of a call, inventory and repository file, match, the three rules, the built-in kill patterns, test-first (`design.md#d-10-spawn-and-bypass-rules-warn-kill-rules-deny-dec-14-dec-17`, `plan-tables.md#t-1-the-role-inventory`). Depends on 4.1, 4.5. **Accept:** the test rows of T-7; INV-2 as a property; a run over the recorded spawns and bypasses is in `evidence/role-rules-replay.md` with the calls that would have warned or been denied.
 - [ ] 4.7 The rules in the engine's list, the inventory linked into the mod's `data/` (one entry in `MOD_DATA`, `tools/bundle_gen/gen.py`), ids in `strict.ts` and `hooks.yaml`. Depends on 4.6. **Accept:** through the real hook, with no active workflow, one spawn warns and one builder's `pkill -f` is denied; `make mods` green.
 - [ ] 4.8 Docs: `docs/environment/navigator.md` (the three rules, the repository file, what does not work without the bundle), `docs/development/hooks.md`, `mods.md`, CHANGELOG; `make bundles`, `make skill-inventory`, `make validate`, `make validate-spine`. **Accept:** all green.
@@ -47,10 +47,10 @@ tasks 4.5 to 4.7 wait for `workflow-engine`. Each stage start reads T-5 again.
 
 | Stage | Waits for | Who waits for it |
 |---|---|---|
-| 2 | the owner's sign-off of the scenarios | `orchestrate-external-skills` when it lands second (DEC-11) |
+| 2 | nothing; the scenarios are signed off (2026-12-13) | `orchestrate-external-skills` when it lands second (DEC-11) |
 | 3 | pull request 442, or a rebase | stage 4; `delivery-economy` reads path, schema and role lookup |
 | 4, tasks 4.1 to 4.4 | stage 3 | |
-| 4, tasks 4.5 to 4.10 | `workflow-engine` merged (DEC-1) | `delivery-economy` stage 3 |
+| 4, tasks 4.5 to 4.10 | `workflow-engine` merged (DEC-1), with its tasks 2.8, 2.10, 3.1 and 3.2 | `delivery-economy` stage 3 |
 
 After stage 4: the switch to deny, in its own pull request, after one delivered EPIC (D-10).
 

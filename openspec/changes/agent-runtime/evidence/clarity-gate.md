@@ -34,5 +34,5 @@ Changed after run 2, not scored again (2026-12-13, from the answer of the `workf
 asks for the kill patterns in the engine's built-in list; T-6 has two new rows (a rule that throws or is
 late; warnings missing from Orca transcripts); T-5 and task 4.1 follow.
 
-The owner confirmed the readings D-3, D-9 and D-10 on 2026-12-13. The sign-off of the scenarios is still
-open. No gap was accepted below 9.
+The owner confirmed the readings D-3, D-9 and D-10 on 2026-12-13. The owner signed off the
+scenarios on the same day. E-2 was granted after run 2 (`workflow-engine` DD-11). No gap was accepted below 9.
