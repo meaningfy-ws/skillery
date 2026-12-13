@@ -45,7 +45,7 @@ USE_CASES_OUTPUT = "docs/use-cases.md"
 DEPENDENCIES_FILE = "dependencies.yaml"
 # The docs whose tables render from the register, between GENERATED:dependencies:<table> markers.
 DEPENDENCY_DOCS = ("docs/environment/external-dependencies.md", "docs/environment/mcp-setup.md",
-                   "docs/environment/setup-claude.md")
+                   "docs/environment/setup-claude.md", "skills/skill-orchestration/assets/install.md")
 DEPENDENCY_KINDS = ("plugin", "skill", "cli-tool", "mcp-server", "service", "framework")
 USE_CASE_STATUSES = ("covered", "partial", "missing")
 CORE_BUNDLE = "meaningfy-core"
@@ -555,7 +555,11 @@ _DEP_TABLES = {
     # First cell is the bundle, not the bold name (orchestrate-external-skills D-7).
     "external-skills-claude": (lambda d: "bundle" in d, ("Bundle", "Skills", "Install"),
                                ("bundle", "skills", "claude_install")),
+    # One row per skill of a `bundle` entry, the command naming only that skill (D-10).
+    "external-skills-install": (lambda d: "bundle" in d, ("Bundle", "Skill", "Install"),
+                                ("bundle", "skill", "claude_install")),
 }
+_INSTALL_SKILLS = re.compile(r"--skill .*?(?= --agent|`|$)")
 _DEP_BLOCK = re.compile(r"(<!-- GENERATED:dependencies:([a-z-]+) -->\n).*?(<!-- /GENERATED -->)", re.DOTALL)
 
 
@@ -565,6 +569,13 @@ def render_dependencies(entries: list[dict], table: str) -> str:
     keep, heads, fields = _DEP_TABLES[table]
     lines = ["| " + " | ".join(heads) + " |", "|" + "---|" * len(heads)]
     for d in filter(keep, entries):
+        if table == "external-skills-install":
+            cmd = str(d.get("claude_install", ""))
+            if not _INSTALL_SKILLS.search(cmd):
+                raise ValueError(f"dependencies.yaml: '{d['name']}' claude_install has no '--skill'")
+            lines += [f"| {d['bundle']} | {s} | {_INSTALL_SKILLS.sub(lambda _m, s=s: f'--skill {s}', cmd, count=1)} |"
+                      for s in d["skills"]]
+            continue
         cells = [", ".join(d[f]) if isinstance(d.get(f), list) else str(d.get(f, "")) for f in fields]
         if not table.startswith("external-skills-"):
             cells.insert(0, f"**{d['name']}**" + (f" ({d['summary']})" if d.get("summary") else ""))

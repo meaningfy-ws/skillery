@@ -467,6 +467,13 @@ has no rule store of ours.
 Task 3.1 merges two lines of `agents/code-reviewer.md` in the pull request that adds its pointer
 line, so the body stays at 40 lines. Task 2.6 repoints UC-W13's `change:` to this change (D-34).
 
+<a id="d-40"></a>
+### D-40 Stage 2a: one builder for 2.1 and 2.2 (lead, 2026-12-13)
+
+Task 2.2 implements exactly the tests of 2.1, so one builder writes them red and then makes them
+green in one context; a second builder would only re-read the same three files. Review set: MEDIUM,
+two grouped runs (L1+L2, L3+L4+L5), no recorded risk.
+
 ## Algorithm / approach
 
 1. **Stage 2a** (test first): the `OES-` tests of D-11 and the render test, red; then the check,

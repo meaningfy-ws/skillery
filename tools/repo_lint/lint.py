@@ -1859,6 +1859,70 @@ def opencode_retired(repo: Path) -> list[str]:
     return out
 
 
+_ORCH_SKILL = "skill-orchestration"
+_BACKTICKED = re.compile(r"`([^`]+)`")
+
+
+def _orchestration_rows(path: Path) -> list[tuple[int, list[str], list[str]]]:
+    """The data rows of a reference table as (row number from 1, column-2 names, column-3 external
+    names): the header and `|---|` lines are skipped; column 3 is read before each item's first colon."""
+    rows: list[tuple[int, list[str], list[str]]] = []
+    in_table = False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("|"):
+            in_table = False
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if not in_table:  # the header line of a table
+            in_table = True
+            continue
+        if all(re.fullmatch(r":?-+:?", c) for c in cells):
+            continue
+        cells += [""] * (3 - len(cells))
+        external = [n for item in cells[2].split(";") for n in _BACKTICKED.findall(item.split(":", 1)[0])]
+        rows.append((len(rows) + 1, _BACKTICKED.findall(cells[1]), external))
+    return rows
+
+
+def orchestration_coverage(repo: Path) -> list[str]:
+    """Every skill and every `bundle` register name is in a row of skills/skill-orchestration, every
+    external name in a row is registered, and a `bundle` name sits in its bundle's reference
+    (orchestrate-external-skills D-11). Silent without the skill, or with an invalid bundles.yaml."""
+    root = repo / SKILLS_DIR / _ORCH_SKILL
+    listed = _bundle_list(repo)
+    if not root.is_dir() or listed is None:
+        return []
+    bundles = {b["name"] for b in listed}
+    entries = []
+    path = repo / skill_inventory.DEPENDENCIES_FILE
+    if path.exists():
+        entries = [d for d in yaml.safe_load(path.read_text(encoding="utf-8")) or [] if isinstance(d, dict)]
+    registered = {n for d in entries if isinstance(d.get("skills"), list) for n in d["skills"]}
+    owner = {n: d["bundle"] for d in entries if d.get("bundle") and isinstance(d.get("skills"), list)
+             for n in d["skills"]}
+    skills = set(_skill_dirs(repo))
+    prefix, out = _ORCH_SKILL + ":", []
+    mine: set[str] = set()
+    external: set[str] = set()
+    for ref in sorted((root / "references").glob("*.md")):
+        rel = f"references/{ref.name}"
+        if ref.stem not in bundles:
+            out.append(f"{prefix} {rel} is not a bundle")
+        for n, names, outside in _orchestration_rows(ref):
+            mine.update(names)
+            external.update(outside)
+            out += [f"{prefix} {rel} row {n} names '{x}', which is not a skill or agent"
+                    for x in names if x not in skills and not (repo / "agents" / f"{x}.md").is_file()]
+            for x in outside:
+                if x not in registered:
+                    out.append(f"{prefix} {rel} row {n} names '{x}', which is not registered")
+                elif x in owner and owner[x] != ref.stem:
+                    out.append(f"{prefix} {rel} row {n} names '{x}', which belongs to bundle '{owner[x]}'")
+    out += [f"{prefix} skills/{s} is in no row" for s in sorted(skills - mine - {_ORCH_SKILL})]
+    out += [f"{prefix} '{x}' is registered and in no row" for x in sorted(set(owner) - external)]
+    return out
+
+
 ALL_CHECKS = (
     missing_skill_dirs, wip_isolation, frontmatter_present_errors,
     frontmatter_errors, frontmatter_strict_yaml, frontmatter_keys, description_too_long, description_angle_brackets,
@@ -1872,7 +1936,7 @@ ALL_CHECKS = (
     bundle_gates, facets_declared, bundle_requirements, doc_register_complete, use_case_catalogue,
     cross_skill_paths, use_case_coverage, use_case_changes_registered, dependencies_register,
     top_level_folders, quality_files, prose_budget, reference_pointers, activity_tools_table,
-    binding_size, agent_model_matrix, design_budget, opencode_retired,
+    binding_size, agent_model_matrix, design_budget, opencode_retired, orchestration_coverage,
 )
 
 # The method checks (skill-crafting-method DEC-6, H-6): they hold in any catalogue repo with a

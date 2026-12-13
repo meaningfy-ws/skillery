@@ -4,6 +4,8 @@ file, so a skill/bundle change without regeneration fails the build."""
 
 from pathlib import Path
 
+import pytest
+
 from tools import skill_inventory
 
 REPO = Path(__file__).resolve().parents[1]
@@ -121,3 +123,23 @@ def test_tc5_external_skills_claude_table_is_header_only_without_bundles():
     plain = {k: v for k, v in _EXT.items() if k != "bundle"}
     assert skill_inventory.render_dependencies([plain], "external-skills-claude") == (
         "| Bundle | Skills | Install |\n|---|---|---|\n")
+
+
+_INSTALL = "`DO_NOT_TRACK=1 npx skills@1.8.1 add o/r#" + "a" * 40 + " --skill {} --agent claude-code --global --yes`"
+
+
+def test_oes_tc12_external_skills_install_table_has_one_row_per_skill():
+    entries = [{**_EXT, "name": "w/dev", "bundle": "meaningfy-devops", "skills": ["a", "b"],
+                "claude_install": _INSTALL.format("a b")},
+               {**_EXT, "name": "plain", "claude_install": _INSTALL.format("z")}]
+    entries[1].pop("bundle")
+    assert skill_inventory.render_dependencies(entries, "external-skills-install") == (
+        "| Bundle | Skill | Install |\n|---|---|---|\n"
+        f"| meaningfy-devops | a | {_INSTALL.format('a')} |\n"
+        f"| meaningfy-devops | b | {_INSTALL.format('b')} |\n")
+
+
+def test_oes_tc18_install_field_without_skill_raises_naming_the_entry():
+    entry = {**_EXT, "name": "w/dev", "claude_install": "`npx skills add o/r --agent claude-code`"}
+    with pytest.raises(ValueError, match="w/dev"):
+        skill_inventory.render_dependencies([entry], "external-skills-install")

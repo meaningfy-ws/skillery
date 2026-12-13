@@ -81,7 +81,7 @@ steps and the second CLI they name are history, in
 
 ### Stage 2a: the check and the render (starts now)
 
-- [ ] 2.1 Write the failing tests ([D-11](design.md#d-11), [D-10](design.md#d-10)). In
+- [x] 2.1 Write the failing tests ([D-11](design.md#d-11), [D-10](design.md#d-10)). In
   `tests/test_repo_lint_negative.py`, on synthetic roots: OES-TC-6 a `skills/` folder in no row;
   OES-TC-7 a row naming an unregistered external skill; OES-TC-8 an external skill in another
   bundle's reference (only the "belongs to bundle" message); OES-TC-9 a root without `skills/skill-orchestration` (the check returns
@@ -97,7 +97,7 @@ steps and the second CLI they name are history, in
   Skill, Install; a two-skill `bundle` entry gives two rows, each command with that one
   `--skill`); OES-TC-18 an install field without `--skill` raises `ValueError` naming the entry.
   Run them: they fail for the right reason.
-- [ ] 2.2 Implement `orchestration_coverage` in `tools/repo_lint/lint.py` and add it to
+- [x] 2.2 Implement `orchestration_coverage` in `tools/repo_lint/lint.py` and add it to
   `ALL_CHECKS`; add `external-skills-install` to `_DEP_TABLES` in `tools/skill_inventory.py`, make
   `render_dependencies` expand that table to one row per skill and raise `ValueError` on a missing
   `--skill` ([D-10](design.md#d-10)), the other tables unchanged; append `skills/skill-orchestration/assets/install.md` to `DEPENDENCY_DOCS`
@@ -198,7 +198,7 @@ trigger before-and-after table from the three proof records.
 
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 1.9
 - [x] 1.10 · [x] 1.11 · [x] 1.12 · [x] 1.13 · [x] 1.14
-- 2a: [ ] 2.1 · [ ] 2.2
+- 2a: [x] 2.1 · [x] 2.2
 - 2b: [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7
 - [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5

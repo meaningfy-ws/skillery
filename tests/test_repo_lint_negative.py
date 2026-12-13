@@ -2198,3 +2198,84 @@ def test_trigger_probe_coverage_leaves_procedures_out(tmp_path):
     (tmp_path / "tests" / "trigger_probes.yaml").write_text("probes: []\n", encoding="utf-8")
     notes = lint.trigger_probe_report(tmp_path)
     assert any("'listed'" in n for n in notes) and not any("'typed'" in n for n in notes)
+
+
+# --- orchestration_coverage (orchestrate-external-skills D-11)
+_ORCH = "skill-orchestration"
+_SALES_ROWS = ["| Price an offer | `estimation` | `negotiation`: before the call | pref |"]
+
+
+def _orch_repo(tmp_path, files=None, skills=("estimation",), agents=(), orchestrator=True):
+    """A synthetic root: bundles meaningfy-sales and meaningfy-core, a register with `negotiation`
+    (bundle meaningfy-sales) and `brainstorming` (no bundle); `files` maps reference name to rows."""
+    _bundles(tmp_path, [{"name": "meaningfy-sales", "skills": ["estimation"]}, {"name": "meaningfy-core"}])
+    for s in (*skills, *([_ORCH] if orchestrator else [])):
+        _skill(tmp_path, s)
+    for a in agents:
+        _agent(tmp_path, a)
+    deps = [{"name": "w/sales", "kind": "skill", "bundle": "meaningfy-sales", "skills": ["negotiation"]},
+            {"name": "superpowers", "kind": "plugin", "skills": ["brainstorming"]}]
+    (tmp_path / "dependencies.yaml").write_text(yaml.safe_dump(deps), encoding="utf-8")
+    refs = tmp_path / "skills" / _ORCH / "references"
+    for name, rows in {"meaningfy-sales.md": _SALES_ROWS, **(files or {})}.items() if orchestrator else ():
+        refs.mkdir(parents=True, exist_ok=True)
+        head = "| Goal | Meaningfy skill | External help | Preference |\n|---|---|---|---|\n"
+        (refs / name).write_text(head + "\n".join(rows) + "\n", encoding="utf-8")
+    return lint.orchestration_coverage(tmp_path)
+
+
+def test_oes_tc6_skill_folder_in_no_row(tmp_path):
+    assert _orch_repo(tmp_path, skills=("estimation", "ghost")) == ["skill-orchestration: skills/ghost is in no row"]
+
+
+def test_oes_tc7_row_names_unregistered_external_skill(tmp_path):
+    rows = [*_SALES_ROWS, "| Price | `estimation` | `negotiaton`: before the call | pref |"]
+    assert _orch_repo(tmp_path, {"meaningfy-sales.md": rows}) == [
+        "skill-orchestration: references/meaningfy-sales.md row 2 names 'negotiaton', which is not registered"]
+
+
+def test_oes_tc8_external_skill_in_another_bundles_reference(tmp_path):
+    core = ["| Prepare | `estimation` | `negotiation`: before the call | pref |"]
+    assert _orch_repo(tmp_path, {"meaningfy-core.md": core}) == [
+        "skill-orchestration: references/meaningfy-core.md row 1 names 'negotiation', "
+        "which belongs to bundle 'meaningfy-sales'"]
+
+
+def test_oes_tc9_root_without_the_skill_returns_nothing(tmp_path):
+    assert _orch_repo(tmp_path, skills=("estimation", "ghost"), orchestrator=False) == []
+
+
+def test_oes_tc10_agent_in_column_two_passes(tmp_path):
+    rows = [*_SALES_ROWS, "| Contract | `lawyer` | | pref |"]
+    assert _orch_repo(tmp_path, {"meaningfy-sales.md": rows}, agents=("lawyer",)) == []
+
+
+def test_oes_tc11_meaningfy_name_after_a_colon_is_not_external(tmp_path):
+    rows = ["| Price | `estimation` | `negotiation`: with `estimation` as input; `brainstorming`: `ghost` | pref |"]
+    assert _orch_repo(tmp_path, {"meaningfy-sales.md": rows}) == []
+
+
+def test_oes_tc13_registered_external_skill_in_no_row(tmp_path):
+    rows = ["| Price | `estimation` | | pref |"]
+    assert _orch_repo(tmp_path, {"meaningfy-sales.md": rows}) == [
+        "skill-orchestration: 'negotiation' is registered and in no row"]
+
+
+def test_oes_tc14_column_two_name_neither_skill_nor_agent(tmp_path):
+    rows = [*_SALES_ROWS, "| Price | `nothing` | | pref |"]
+    assert _orch_repo(tmp_path, {"meaningfy-sales.md": rows}) == [
+        "skill-orchestration: references/meaningfy-sales.md row 2 names 'nothing', which is not a skill or agent"]
+
+
+def test_oes_tc15_complete_root_returns_nothing(tmp_path):
+    assert _orch_repo(tmp_path) == []
+
+
+def test_oes_tc16_register_entry_without_bundle_is_free_in_any_reference(tmp_path):
+    core = ["| Plan | `estimation` | `brainstorming`: before a plan | pref |"]
+    assert _orch_repo(tmp_path, {"meaningfy-core.md": core}) == []  # and its absence elsewhere is not reported
+
+
+def test_oes_tc17_reference_file_that_is_not_a_bundle(tmp_path):
+    notes = ["| Note | `estimation` | | pref |"]
+    assert _orch_repo(tmp_path, {"notes.md": notes}) == ["skill-orchestration: references/notes.md is not a bundle"]

@@ -14,6 +14,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- **A check that every skill has a routing row (for contributors).** `make lint` gains
+  `orchestration_coverage`, and the register can render one install command per external skill.
+  Both stay silent until the `skill-orchestration` skill lands; nothing changes for installers yet.
 - **The three disciplines ship with `meaningfy-core`.** `test-driven-development`,
   `systematic-debugging` and `verification-before-completion` are now our own skills, so you need
   no `superpowers` install. Our agents and skills point to them.
