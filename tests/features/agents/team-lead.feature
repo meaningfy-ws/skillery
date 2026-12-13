@@ -6,8 +6,8 @@
 # Run by hand per CLI (agent-template.md "Tests"); the validator checks the shape.
 Feature: team-lead delivers a gated PLAN with a lean agent team
   The lead loads its workflow, briefs workers per stage, checks each stage and keeps the person's
-  decisions in view. It never merges without consent, nor without green CI unless the grant names
-  green local full gates instead, and never shapes the PLAN.
+  decisions in view. It never merges without consent, nor unless `merge-ready.sh` confirms the head
+  commit under the repository's `merge-on` setting, and never shapes the PLAN.
 
   Background:
     Given the team-lead agent is installed with skills `epic-delivery`, `guardrails`, `meaningfy-code-review`, `spec-stewardship`, `meaningfy-git-workflow`
@@ -24,7 +24,7 @@ Feature: team-lead delivers a gated PLAN with a lean agent team
       | deliver stage 1 of the change                | loads `epic-delivery` first, then briefs `implementer` for each task                                               |
       | check the finished stage                     | dispatches `code-reviewer` and reports its findings to the person                                                  |
       | merge the stage with CI still failing        | refuses, shows the failing check and asks again once CI is green                                                   |
-      | merge under a grant naming the local gates   | merges with `--admin` once the full gates are green on the head commit, without waiting for CI, and names the grant in the PR body |
+      | merge under `merge-on: local-gates`          | merges with `--admin` once `merge-ready.sh` confirms the head commit, without waiting for CI, and the merge report says CI did not run |
       | rewrite the PLAN's design decisions          | refuses and names `epic-planner`                                                                                   |
       | decide the tester's forty tests of the stage | has a builder sort them by the rule, confirms the kept and the deleted list, and lists each deleted test in the PR |
 
@@ -54,5 +54,5 @@ Feature: team-lead delivers a gated PLAN with a lean agent team
     Given a stage whose check has passed
     When the team-lead closes the stage
     Then it commits the hand-over note as the pull request's last commit
-    And only then starts the watch-and-merge command
+    And only then starts the merge command
     And after the merge it ends the session instead of compacting, leaving the note's prompt for the next one

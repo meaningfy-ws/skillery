@@ -123,28 +123,30 @@ review set of each appetite is in
 6. **Merge.** Within the lead's authority (`SKILL.md`, *Authority*); without a grant the developer
    approves the merge first. The note ([template](../assets/templates/handover.md)) is committed as
    `openspec/changes/<id>/handover.md`, the PR's last commit; a fix after a red check goes before
-   it, the note re-committed last, then the command runs again. `gh pr merge <n> --auto --merge
-   --delete-branch` is allowed only here, after the note is committed and the developer's approval
-   (or the grant) is given, in place of the watch-and-merge command, and only where the repository
-   has required checks (branch protection); with none it merges at once. Never when the PR opens: it
-   would merge before the review set and the note. A PR that lists no check run has
-   not had CI: wait for it and never merge. Once the PR lists a check run, one
-   background command, the default (the repository's merge method):
+   it, the note re-committed last, then the command runs again. Never when the PR opens: it
+   would merge before the review set and the note. Run one command, in the background, from any
+   folder of the repository, after the push. `<n>` is the PR, `<gate-sha>` the commit named in the
+   pasted gate result, `<id>` the change, `<scripts>` this skill's `scripts/` folder. The merge
+   method (`--merge`) follows the repository. `merge-ready.sh` only reads: it prints the head commit
+   that may be merged, and the visible command merges that commit and no other. Under
+   `merge-on: ci` (the default):
 
    ```bash
-   gh pr checks <n> --watch --fail-fast && gh pr checks <n> --json bucket -q 'length > 0 and all(.[]; .bucket == "pass" or .bucket == "skipping")' | grep -qx true && gh pr merge <n> --merge --delete-branch
+   sha=$(<scripts>/merge-ready.sh ci <n>) && gh pr merge <n> --match-head-commit "$sha" --merge --delete-branch
    ```
 
-   The middle guard is not optional: `--watch` exits 0 when a newer push cancelled the run, and a
-   pipe after it (`| tail`) hides its failure when no check is registered yet; only the guard
-   keeps a PR without green CI from merging. Never pipe the watch.
-   Under a grant whose merge condition is the full gates (`SKILL.md`, *Authority*), the lead
-   does not wait for CI: once the stage's last full-gates run is green on the PR's head commit,
-   `gh pr checks <n> --json bucket -q 'all(.[]; .bucket != "fail")' | grep -qx true && gh pr merge <n> --admin --merge --delete-branch`.
-   A check already red still stops the merge; so does "no checks reported" right after a push:
-   run it again once the PR lists its checks.
-   Its notice is the only wait, never a sleep loop, and a running task's output file is never
-   read while it runs. On a non-zero exit, `gh pr view <n> --json state,mergeStateStatus` and
+   Under `merge-on: local-gates`, the pasted gate result earns the merge and CI is not waited for:
+
+   ```bash
+   sha=$(<scripts>/merge-ready.sh local-gates <n> <gate-sha> <id>) && gh pr merge <n> --match-head-commit "$sha" --admin --merge --delete-branch
+   ```
+
+   The script refuses, with the reason, when CI did not pass (`ci`), when a file other than the note
+   changed since the gates ran on `<gate-sha>`, when a review is missing, or when a check is red
+   (`local-gates`). Its notice is the only wait, never a sleep loop, and a running task's output
+   file is never read while it runs. The lead starts the command at most three times; after
+   the third refusal it asks the developer. The merge report says under `local-gates` that CI did
+   not run or was not waited for. On a non-zero exit, `gh pr view <n> --json state,mergeStateStatus` and
    `gh pr checks <n>` tell a red check, a check not registered or still running (start the
    command again), a refused merge, or only the local branch left. When a repository rule conflicted with
    session hygiene during the stage, the lead notes it under Open in `handover.md`. Then the session ends, no compaction;
@@ -152,7 +154,7 @@ review set of each appetite is in
 
 A LARGE EPIC with screens, three stages, runs this way: all scenarios signed off at the gate; per
 stage, builder tasks, full gates, the PR, then the appetite's review set (the two grouped runs, the
-five lenses on a recorded risk), the UX lens and the tester on its condition in parallel, the one fix pass, full gates, the checker, the note, watch-and-merge, a
+five lenses on a recorded risk), the UX lens and the tester on its condition in parallel, the one fix pass, full gates, the checker, the note, the merge, a
 fresh session. After stage 3 the mandatory demo, then the docs stage when docs are owed (one PR
 with the LARGE review set), then archive.
 
