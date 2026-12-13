@@ -440,8 +440,8 @@ test('Release: the seven steps walk branch to back-merge and mark the release do
   s = reduce(s, cmd('gh pr create --base develop', 9))
   assert.equal(s.phase, 'back-merge')
   assert.equal(s.gates.back?.state, 'ok')
-  // `approved` is an inline check: the hook runs it live at the merge and no result reaches the state, so leaving merge warns once
-  assert.deepEqual(keys(s), ['process:gate:merge:approved'])
+  // `approved` is an inline check: the hook runs it live at the merge and no result reaches the state, so leaving merge does not warn
+  assert.deepEqual(keys(s), [])
   assert.equal(reduce(s, skill('meaningfy-release', 10)).phase, 'back-merge')
 })
 

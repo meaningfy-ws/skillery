@@ -180,12 +180,17 @@ decisions DD-36 and DD-38 record how they read the file.
    for a subagent or hygiene check), or from `navigate` in
    `lib/phase.ts` when it runs at a phase boundary (leaving or entering).
 
-### Adding an action
+### Adding a guarded action
 
-An action is a command a person could type (DEC-6). Add a pure function in `lib/actions.ts` that
-returns the command line; `register.tsx` resolves it against the installed commands
-(`commandFor`) and submits it as typed, or toasts that it is not installed. Draw its button in the
-`ui.render` hook only when the function returns something.
+There are no buttons: `register.tsx` only tracks the session and answers `/navigator`, and the
+command hooks decide in `hook.ts` over the pure `lib/`. A guarded action is a command or tool call
+the engine recognises and may refuse (DEC-6). To guard a new one:
+
+1. Teach `recognise` in `lib/guard.ts` to return an `Action` for it, of an existing `GuardKind`
+   (`ship`, `merge`, `publish`, `archive`) or one of the rules' kinds (`commit`, `spawn`, `consent`); add its test in `lib/guard.test.ts`.
+2. If it needs a fact the hook must read (a tree, a pull request, a file), name it in the action's
+   `TreeSpec` or `Facts`; `hook.ts` gathers the facts (`gatherFacts`, `treeOf`) and `decide` stays pure.
+3. A workflow file guards it with `guards` on a `check` or `file` gate; `gatesGuarding` finds them.
 
 ### Adding a strict rule
 
@@ -194,8 +199,10 @@ returns the command line; `register.tsx` resolves it against the installed comma
 2. Add an entry with the same `id` to `STRICT_RULES` in `lib/strict.ts` and a pure decision
    function beside it that returns `allow`, `deny` (through `denyText`, which names every way out)
    or a rewrite; test it. The lint check `mod_bindings_match` fails until both sides agree.
-3. Ask it from the hook in `register.tsx` *before* `next(e)`; a throw there falls through to
-   `next(e)`, so a broken rule allows (DD-11).
+3. Reach it from `decide` in `lib/guard.ts`, which `hook.ts` calls for a `PreToolUse` event; the
+   hook answers the person and the model from the `Decision`. A rule that cannot load or throws
+   does not allow: in a spine repository `hook.mjs` denies a guarded action and names the error
+   (D-7); only an unguarded action runs. `register.tsx` asks no rule.
 
 ## Events and signals
 

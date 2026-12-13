@@ -51,8 +51,9 @@ export function onLeave(s: NavState, w: Workflow, p: Phase): Warning[] {
   const missing = missingExpect(s, p, 'exit').map(k =>
     warning(`process:missing:${p.id}:${k}`, `left ${p.id} without ${k}`, k, bare(p.owner)))
   const gates = (p.gates ?? []).filter(id => {
-    const kind = w.gates?.[id]?.kind
-    return (kind === 'command' || kind === 'check' || kind === 'file') && s.gates[id]?.state !== 'ok'
+    const g = w.gates?.[id]
+    if (g?.kind === 'check' && g.inline) return false // run live by the hook, never stored
+    return (g?.kind === 'command' || g?.kind === 'check' || g?.kind === 'file') && s.gates[id]?.state !== 'ok'
   })
   return [...missing, ...gates.map(id => gateWarning(w, p, id))]
 }

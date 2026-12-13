@@ -513,4 +513,28 @@ names its undo).
 - **DD-44 Scope added: 4.7 (owner, 2026-12-13).** The session-boundary-navigator seed's fix joins
   stage 4 and that EPIC is dropped: inside an open EPIC a stage merge offers no Fresh session (the
   seed's recommended option; `flow-delivery` made it a compaction), and a merged PR after the archive
-  still does. It runs after 4.3, which edits the same `navigator.md`, and before 4.6.
+  still does. It runs after 4.3, which edits the same `navigator.md`, and before 4.6. The rule
+  sits in `hygiene.ts` beside the `commit` shortcut, not as a new key of `session-thresholds.json`:
+  `openUnticked` already reaches the evaluator, and a data key is under the floor (DD-45).
+- **DD-45 Stage 4 review (PR #494).** L1+L2: critical=0, warning=4, suggestion=4. L3+L4+L5:
+  critical=0, warning=4, suggestion=8. No Critical; the lead accepts four findings because shipped
+  text would be false or 4.6 could not run:
+  - R4-1 (L2 W1) an inline `check` gate warns on leaving its phase although it never holds a state:
+    every release merge left `merge: approved check has not passed`; `onLeave` skips inline gates as
+    `stop.ts` does, and the release walk asserts no warning again.
+  - R4-2 (L2 W2) `navigator.md` promised a compaction offer at a stage merge; the code only drops the
+    fresh-session offer, so the doc says so.
+  - R4-3 (L2 W3, W4) the Orca demo: Proof 4 breaks `hook.ts`, not the launcher that holds the
+    fallback, and expects no Node-version text; the Background opens a real pull request.
+  - R4-4 (L3 unexpected) `mods.md` "Adding an action" and "Adding a strict rule" described the
+    removed `commandFor`, buttons and `register.tsx` rules.
+
+  Under the floor: the test helper doing I/O inside `lib/` and shipping in the bundle;
+  `pr-merged` coded in `hygiene.ts`, not a threshold key; `globMatches` duplicating
+  `fillPlaceholders` and the safe-id pattern in four places; the CHANGELOG's override sentence
+  missing the shallow merge and naming this repository's own files; the helper copying the hook's
+  fact gathering; band wording left in `process-drift.ts` and `dispatch.ts` comments; a long line in
+  `spec-stewardship`; the override repeating every gate (shallow merge); `workflow-engine.md`
+  restating runner and leak text owned by `navigator.md`; removed-UI history in `navigator.md`; no
+  Node-version text in `hook.mjs`; the raw `{change}` glob in messages; `make -kn` counted as a run;
+  a stale test title in `phase.test.ts`; `workflow-engine.feature` claiming a test case per example.

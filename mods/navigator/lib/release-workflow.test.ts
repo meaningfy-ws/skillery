@@ -74,7 +74,7 @@ test('a typed make validate passes nothing: validated is a check gate (DEC-7)', 
   assert.equal(s.gates.validated, undefined)
 })
 
-test('PIN: approved is inline and never stored, so leaving merge warns that it never passed', () => {
+test('approved is inline and never stored, so leaving merge does not warn about it', () => {
   const s = session(resolved, cmd('git switch -c release/1.0.0', 2), write('CHANGELOG.md', 3), gatePassed('release', 'validated', 4), cmd(MERGE, 5))
-  assert.ok(s.warnings.some(w => w.key === 'process:gate:merge:approved'))
+  assert.ok(!s.warnings.some(w => w.key === 'process:gate:merge:approved'))
 })

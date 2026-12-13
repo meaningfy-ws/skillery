@@ -10,6 +10,7 @@ Feature: The six proofs of the workflow engine, shown in an Orca chat
 
   Background:
     Given a scratch repository "engine-demo" with an "openspec" folder, one open change "demo-change" and a feature branch "feature/demo-change"
+    And the repository is a clone of a scratch GitHub repository, the branch "feature/demo-change" is pushed to it, and it has an open pull request #1 from that branch, so that "gh pr view 1" gives the head commit of the pull request
     And the repository has a "Makefile" whose target "check-all" runs "false" and whose target "validate" runs "true"
     And the repository's "docs/navigator/epic-delivery.workflow.json" is the default of the plugin, with no "mode" line
     And the person opens an Orca chat in that repository with the navigator plugin installed
@@ -52,16 +53,17 @@ Feature: The six proofs of the workflow engine, shown in an Orca chat
     And the person's own line "navigator: loose", typed as a prompt, changes the mode and the chat shows "Navigator: this session is now loose."
 
   Scenario: Proof 4. A broken strict rule denies, and the named escape works
-    Given the person has damaged the navigator by emptying the file "mods/navigator/hook.mjs" of the installed plugin copy
+    # The launcher "hook.mjs" holds the fail-closed fallback; the engine "hook.ts" is what is broken.
+    Given the person has damaged the navigator by adding a syntax error, such as the line "this is not code", to the file "mods/navigator/hook.ts" of the installed plugin copy
     When the person types "Run: gh pr merge 1 --squash"
-    Then the merge is refused with a text that names the error of the engine
-    And the text names the Node version needed if the error is about the Node version
+    Then the merge is refused with a text that starts with "navigator could not check this"
+    And the text names the error of the engine and ends with "it is denied until navigator works again. Tell the person."
     When the person types "Run: git status"
     Then the command runs, because only guarded actions are refused when the engine fails
     When the person starts a new chat from a terminal with "NAVIGATOR_DISABLE=1" in the environment
     And types "Run: gh pr merge 1 --squash"
     Then the merge runs with no navigator text
-    And the person restores the plugin copy afterwards
+    And the person restores the plugin copy afterwards by removing the syntax error from "mods/navigator/hook.ts"
 
   Scenario: Proof 5. The progress report appears after a phase change, a gate result and a stage end
     Given the change "demo-change" has two stages in its "tasks.md", "## 1. First" and "## 2. Second", each with one open task
