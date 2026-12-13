@@ -159,6 +159,16 @@ def test_claude_dir_excluded_from_prose_checks(tmp_path):
     assert lint.broken_links(tmp_path) == []
 
 
+def test_worktrees_dir_excluded_but_repo_inside_one_is_linted(tmp_path):
+    # A git worktree under .worktrees/ is another checkout, not this repo's content;
+    # a repo that itself lives under .worktrees/ is still linted in full.
+    nested = tmp_path / ".worktrees" / "stage-4"
+    nested.mkdir(parents=True)
+    (nested / "notes.md").write_text("see [x](missing-file.md)", encoding="utf-8")
+    assert lint.broken_links(tmp_path) == []
+    assert lint.broken_links(nested)
+
+
 def _nested_skill(root: Path, phase: str, name: str):
     d = root / "skills" / phase / name
     d.mkdir(parents=True)

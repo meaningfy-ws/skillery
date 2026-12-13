@@ -75,7 +75,7 @@ _DELEGATES = re.compile(r"→\s*follow|\bfollow\b|\bsee\b|\bowned by\b|\bdelegat
 # checks skip it. (`.claude-plugin/` is a distinct part and is NOT skipped.)
 # `bundles/` holds symlinks into skills/ and agents/ (rendered from bundles.yaml); walking it
 # would report every skill twice. Prose/link checks skip it.
-_SKIP_DIRS = {".git", ".venv", "node_modules", ".idea", "__pycache__", ".claude", "bundles"}
+_SKIP_DIRS = {".git", ".venv", "node_modules", ".idea", "__pycache__", ".claude", "bundles", ".worktrees"}
 
 
 # ---------------------------------------------------------------- read layer
@@ -155,7 +155,7 @@ def _iter_text_files(repo: Path):
     for path in repo.rglob("*"):
         if path.suffix not in (".md", ".template"):
             continue
-        if any(part in _SKIP_DIRS for part in path.parts):
+        if any(part in _SKIP_DIRS for part in path.relative_to(repo).parts):
             continue
         if str(path.relative_to(repo)).startswith(_ARCHIVE_PREFIX):
             continue
