@@ -16,6 +16,32 @@ Answers to the three proposed points:
 | D-21 | Two reads at most for a post, or one? | Two at most, as for every kind. |
 | D-25 | Do `CHK-102` and `CHK-95` stay beside the new steps? | Yes, both stay unchanged. |
 
-## Acceptance demo (task 3.5)
+## Acceptance demo (task 3.5, 2026-12-13)
 
-Not yet run.
+Shown to the owner: the four pairs of record (`baseline.md`), and two demo runs of the sales agent,
+whose results are in `agent-scenarios.md` under *sales-agent at the acceptance demo*. One run was a
+priced piece, which took the offer profile with the sceptical-buyer reader. The other was a
+scheduled run, which started no subagent and stayed *unverified*. The installed session opened
+`guardrails/references/adversarial-reader.md`.
+
+**O-5.**
+
+| Pair | O-5 | Judged by |
+|---|---|---|
+| B-1 offer | no: no reader ran (the run skipped the read on purpose) | the record (D-67) |
+| B-3 post | **yes** | the lead, at the owner's request ("what do you recommend? assess"); the owner may overrule |
+| B-4 sales message | no: no reader ran (routed to `sales-conversations`) | the record (D-67) |
+
+B-3 assessment: the reader raised claims that name no real work, and jargon in the first lines
+with no gloss. The *without* draft still has both. It says "a clear report of what conforms, what
+does not, and where" and "we kept writing the same validation setup on client projects", but names
+no project. It also puts "SHACL" in line 1, with the gloss only in the third paragraph. The
+reader's second finding (help writing shapes) has no counterpart there.
+
+**Proven** is not reached: O-5 is yes for one pair of three (D-11 needs two).
+
+**Verdict: sharpen before ship** (the owner). Stage 3 is not accepted as the end of the EPIC. A
+further stage fixes the offer read that a one-shot run skips (B-1), and the sales follow-up that
+reaches no profile through `sales-conversations` (B-4, stage-3 review finding W4). Then the pairs
+are rerun before the archive. That stage is not in the PLAN yet: it goes back to shaping
+(`epic-planning`, clarity gate) before delivery.

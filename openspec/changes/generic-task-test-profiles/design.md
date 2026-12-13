@@ -616,6 +616,13 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   fewer than two pairs" goes to the demo. (4) The CHANGELOG line claimed every such piece is read;
   it now says the skill asks for the reader and that the reader did not always run. Everything
   below Critical is listed under the floor in PR #466.
+- <a id="d-68"></a>**D-68 Acceptance verdict: sharpen before ship** (owner, 2026-12-13). O-5 is
+  yes for B-3 only (the lead's assessment at the owner's request), so Proven is not reached and the
+  failure row "O-5 is yes for fewer than two pairs" applies. The owner chose to sharpen. Before the
+  archive, a further stage fixes two things. First, the offer read that a one-shot run skips (B-1).
+  Second, the sales follow-up that reaches no profile through `sales-conversations` (B-4, stage-3
+  finding W4). Then the pairs are rerun. That stage is shaped first (`epic-planning`, clarity gate
+  ≥ 9/10): this PLAN has no task for it (`evidence/acceptance.md`).
 
 ### Revision log
 
