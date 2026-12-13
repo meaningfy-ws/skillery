@@ -94,6 +94,11 @@ already exists; this skill is the map.
     is costly. When unsure, take the next model up. When a cheaper model's report fails the check,
     re-run the task one model up rather than patch its output. `model_rank` orders the models
     from cheapest. The model of each role is in `assets/role-inventory.json`.
+  - **The lead's model follows the appetite.** Picked at session start, never switched (§6):
+    **sonnet** for TINY to MEDIUM, shaping and delivery; **opus** for LARGE-and-up planning
+    (`planner`) and a session started for a hard call. A sonnet lead hands each **hard
+    call** (no PLAN recommendation, a re-shape, HIGH or CRITICAL impact) to one
+    `general-purpose` subagent with `model: opus` and a fresh brief, and records the decision.
   - **The base report back**, plus the fields of its purpose. Read `references/subagent-reports.md`
     when you name the report in a brief or judge one that came back: it gives the base report, the
     fields per purpose and the upstream findings. Long material goes to a file; the report carries the path.
@@ -202,18 +207,9 @@ standard, and returns the same base report with the verifying fields.
 
 - **Authoring an agent:** set its `tools:` and permissions to the minimum, and its model (the
   one `assets/role-inventory.json` gives its `metadata.role`); write its
-  no-gos; route irreversible actions through confirmation. (`agents/` wrappers + settings.)
+  no-gos; route irreversible actions through confirmation.
 - **Designing a build step:** before the step's output is consumed, name which gate validates it.
 - **Reviewing:** check that untrusted content is handled as data and that no step exceeds its bounds.
-
-## How to automate it
-
-- Decision bounds: encoded in `agents/*.md` + `.claude/settings.json` — loaded by the harness every
-  session (no runtime cost).
-- Output validation: wired into CI (`openspec validate --strict`, tests, import-linter) and the
-  per-step clarity gate (human/agent).
-- These are the same gates the spine already runs — guardrails reuse them, they don't add a parallel
-  enforcement stack.
 
 ## Boundary & Related Skills
 

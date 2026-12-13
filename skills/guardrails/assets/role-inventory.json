@@ -13,7 +13,7 @@
      "message": "This kills every process that matches, also another session's. Kill the process id you started."}]},
   "roles": {
     "lead": {
-      "model": "opus", "agents": ["conceptual-modeller", "devops-engineer", "lawyer", "release-manager", "system-architect", "team-lead", "technical-writer"], "played_by": [],
+      "model": "sonnet", "agents": ["conceptual-modeller", "devops-engineer", "lawyer", "release-manager", "system-architect", "team-lead", "technical-writer"], "played_by": [],
       "spawn": "named",
       "tools": {"allow": ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Skill", "Agent", "ToolSearch", "mcp__gitnexus__*", "mcp__serena__*", "mcp__overleaf__*"]},
       "bypass": ["test-run", "git-write", "env-sync", "containers"], "deny_commands": []},

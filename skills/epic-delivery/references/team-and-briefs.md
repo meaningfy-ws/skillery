@@ -10,8 +10,8 @@ The developer and the domain expert are people (`SKILL.md`, *The team*).
 
 | Role | Played by | Model | Used when |
 |---|---|---|---|
-| Lead | The main session, which may be started as the `team-lead` agent | The session's | Always. Never a subagent: it is the only one that talks to the developer |
-| Architect | `system-architect` agent | Declared (opus) | Shaping session |
+| Lead | main session or `team-lead` agent | Declared (sonnet); per appetite, `guardrails` §5 | Every epic session. Never a subagent: it is the only one that talks to the developer |
+| Architect | `system-architect` agent | Declared (sonnet) | Shaping session |
 | Planner | `epic-planner` agent | Declared (opus) | Shaping only (an `epic-planner` session) |
 | Builder | `implementer` agent | Declared (sonnet) | Every task, every accepted fix, every spike |
 | Reviewer | `code-reviewer` agent, one per run of the appetite's review set (a lens or a lens group) | A single-lens run is `reviewer-single`, the agent's declared model; a grouped run (L1+L2 or L3+L4+L5) is `reviewer-merged`, so the lead passes that role's model when it spawns it (`guardrails/assets/role-inventory.json`) | Every stage, scaled by appetite |

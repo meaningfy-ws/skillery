@@ -6,7 +6,7 @@ description: >
   ready and the person opens a session to deliver the epic. Not for delegation; not for shaping the
   EPIC or deriving the PLAN (epic-planner).
 type: lead
-model: opus
+model: sonnet
 color: green
 tools: [Read, Grep, Glob, Edit, Write, Bash, Skill, Agent, ToolSearch, "mcp__gitnexus__*", mcp__serena__rename_symbol, mcp__serena__safe_delete_symbol, mcp__serena__get_diagnostics_for_file]
 skills:

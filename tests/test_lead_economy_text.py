@@ -17,7 +17,7 @@ GUARDRAILS = ROOT / "skills" / "guardrails"
 THRESHOLDS = GUARDRAILS / "assets" / "session-thresholds.json"
 INVENTORY = GUARDRAILS / "assets" / "role-inventory.json"
 TEXT_SUFFIXES = {".md", ".json", ".yaml", ".yml", ".py", ".ts", ".mjs"}
-NUMBER_PATTERN = re.compile(r"100000|100 000|\b100k\b", re.IGNORECASE)
+NUMBER_PATTERN = re.compile(r"100000|100 000|\b100k\b")  # lowercase k: "100K clients" is not a token count
 
 
 def _frontmatter(path: Path) -> dict:

@@ -93,6 +93,13 @@ T-1 is `tests/test_lead_economy_text.py`: `test_threshold_number_lives_in_data`,
 | RISK-3 | other lead agents do worse on sonnet | L-M / M | accepted by the owner (round 1, Q2); D-1 applies |
 | RISK-4 | compacting at 100k drops detail | L / L | accepted: safe points only, with a focus line |
 
+## Delivery decisions
+
+- **D-1** (F-3, Critical): the §5 bullet took guardrails over its prose budget (25226 > 24576
+  bytes). Fix: tighten the bullet and drop *How to automate it*, which restates the *Enforced by*
+  lines of §1 and §2. Same rule, fewer words.
+- Under the floor: F-2, T-1 matched "100K clients" (now case-sensitive, `lead-fixed`).
+
 ## Tests moved
 
 None. The spec's `150000` search becomes `100000`, proved by T-1 in `make validate` in CI.

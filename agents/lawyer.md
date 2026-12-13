@@ -6,7 +6,7 @@ description: >
   to draft, revise, align or negotiate a contract or improve its clause library. Not for delegation;
   not for legal advice or for HR contracts unless asked.
 type: lead
-model: opus
+model: sonnet
 color: purple
 tools: [Read, Grep, Glob, Edit, Write, Bash, Skill, "Agent(Explore, checker, meaningfy-building:checker, adversarial-reader, meaningfy-core:adversarial-reader)", mcp__overleaf__list_projects, mcp__overleaf__list_files, mcp__overleaf__read_file, mcp__overleaf__get_sections, mcp__overleaf__get_section_content, mcp__overleaf__status_summary]
 skills:

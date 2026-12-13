@@ -7,7 +7,7 @@ description: >
   the stacks repository to change, deploy, fix, resize or retire a server or stack. Not for
   delegation; not for the unattended watch (ops-watch) or a read-only review (infra-reviewer).
 type: lead
-model: opus
+model: sonnet
 color: orange
 tools: [Read, Grep, Glob, Edit, Write, Bash, Skill, Agent]
 skills:
