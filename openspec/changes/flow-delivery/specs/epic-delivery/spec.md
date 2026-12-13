@@ -98,8 +98,8 @@ issue and SHALL NOT be worked around. A shortcoming in an external library SHALL
 decision recorded in `design.md` among contributing upstream, forking and releasing from the
 Meaningfy GitHub, or a local workaround isolated in one adapter with a removal issue. A choice known
 at planning SHALL be the developer's, in planning's closing round; one met in building SHALL take the
-lead's recommendation as a `D-n` with its undo, except that a new dependency or a fork is a scope
-change and SHALL be asked (DEC-8; flow-delivery DEC-5, D-5).
+lead's recommendation as a `D-n` with its undo, except that a new dependency, a fork or a
+contribution to the foreign project is a scope change and SHALL be asked (DEC-8; flow-delivery DEC-5, D-5).
 
 #### Scenario: Our library lacks a capability
 - **WHEN** a builder finds that a Meaningfy library lacks a needed capability

@@ -3,6 +3,8 @@
 activity-test-profiles
 generic-task-test-profiles
 harden-checks-and-tests
+# Over its 12 KB MEDIUM budget after stage 1's review decision D-14 was recorded.
+flow-delivery
 # The teaching example's appetite reads "Small" (not an appetite name); its design.md is 1 KB.
 example-spine-roundtrip
 # Over its 16 KB LARGE budget after its delivery decisions (D-20 onward) were recorded.

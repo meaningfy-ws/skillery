@@ -181,7 +181,7 @@ Feature: The lead delivers a gated PLAN with a team scaled to the appetite
       | library                 | response                                                                                      |
       | one of our libraries    | the task is marked blocked by an upstream issue and no workaround is written                  |
       | an external library, known at planning | the planner puts contribute, fork or work around with a recommendation in the closing round, and the developer decides |
-      | an external library, met in building   | the lead records the options and takes its recommendation as a `D-n` with its undo; a fork or a new dependency is asked |
+      | an external library, met in building   | the lead records the options and takes its recommendation as a `D-n` with its undo; a fork, a new dependency or an upstream contribution is asked |
 
   Scenario Outline: The demo follows the appetite
     Given the last build stage of a <appetite> EPIC that changed a use case is merged

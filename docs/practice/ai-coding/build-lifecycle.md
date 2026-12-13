@@ -153,8 +153,8 @@ durable record.
 | Shape the Epic | Provides seeds, answers clarifying questions, approves the shape | `epic-planner` reads seeds, asks questions, writes `proposal.md` |
 | Derive & gate the PLAN | Reviews the scored PLAN | `epic-planner` derives `design.md` + `tasks.md`, runs the clarity gate |
 | BDD features | Reviews features for business accuracy | `epic-planner` writes `.feature` files, fabricates test data |
-| Implement (TDD) | Approves each commit, intervenes on spec issues | `implementer` implements code, runs and reports its task gate once, proposes the spec fix on design-level failures; `team-lead` records it in `design.md` |
-| Review | Decides which review issues to fix, triggers the PR | `code-reviewer` reviews code against `team-lead`'s gate report (does not re-run the suite), reports issues by priority |
+| Implement (TDD) | Answers only a scope or breaking change; reads the commits and `D-n` in the PR after the merge | `implementer` implements code, runs and reports its task gate once, proposes the spec fix on design-level failures; `team-lead` records it in `design.md` |
+| Review | Nothing while building: the lead fixes Critical findings and lists the rest in the PR | `code-reviewer` reviews code against `team-lead`'s gate report (does not re-run the suite), reports issues by priority |
 | Release | Approves publishing | `release-manager` cuts, validates and publishes the release |
 | Acceptance demo (when the EPIC delivers or changes a use case) | Accepts the EPIC or names what is wrong | Runs the use case against the EPIC's success measure |
 | Archive | None | Merges deltas into the durable specs |

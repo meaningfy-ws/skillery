@@ -67,8 +67,9 @@ with a recommendation. Speed is a legitimate reason. Who decides depends on when
 
 - **Known at planning:** the options go into planning's closing round (`epic-planning`, step 8);
   the developer decides.
-- **Met in building:** the lead takes its recommendation as a `D-n` with its undo, without asking.
-  A new dependency or a fork is a scope change: the lead asks the developer.
+- **Met in building:** the lead takes its recommendation as a `D-n` with its undo, without asking,
+  when it stays in this repository (a workaround in one adapter, or a released upstream fix). A new
+  dependency, a fork, or a contribution to the foreign project (it leaves the company) is asked.
 
 | Option | What it means |
 |---|---|

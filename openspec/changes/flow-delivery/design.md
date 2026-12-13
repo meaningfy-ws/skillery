@@ -187,3 +187,8 @@ None: the closing round answered them.
 - **D-12**: the floor requirement keeps its questions (D-9); the skill follows D-5; handed to
   `review-restructure` (`inputs/from-flow-delivery.md`). Undo: delete that file.
 - **D-13**: three more feature rows, *Libraries* and the Quick Start output follow D-5. Undo: revert.
+- **D-14** (review, re-labelled Critical: each breaks a limit of this EPIC): an upstream contribution
+  in building is asked (it leaves the company; delta and `dependencies.md`); `AGENTS.md` impact
+  bullet, `team-and-briefs.md` gate item and `build-lifecycle.md` rows no longer ask in building;
+  `team-lead` glue points to the stops (RISK-5). The rest is under the floor, listed in PR #491. Undo:
+  revert the fix commit.

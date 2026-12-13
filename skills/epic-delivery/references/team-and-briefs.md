@@ -46,8 +46,9 @@ the command that renews the login, and spawns nothing until the person answers.
    tool for a builder or reviewer: the lead pastes at most ten impact lines per task); the testing
    checklist (`cosmic-python` `references/testing-checklist.md`); and the dependency rule
    ([`dependencies.md`](dependencies.md)): never work around our library. A project that names no
-   task gate or full gates leaves this item unwritable: the lead asks the developer, and the answer
-   goes into the project's `AGENTS.md`.
+   task gate or full gates leaves this item unwritable: the lead takes the project's evident checks
+   (its test runner plus lint) as a `D-n`, without asking, and the developer may name others in the
+   project's `AGENTS.md` later.
 6. **Tools**, for every role: code is read with Read (a range), Grep and Serena, not `sed -n`,
    `cat` or `grep -A | head` chains through Bash; the card's *Edits* line, word for word; Bash
    runs tests, checks and git, one purpose per call. A sandbox bypass names the commands it covers
