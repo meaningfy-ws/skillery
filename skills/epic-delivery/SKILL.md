@@ -86,9 +86,10 @@ the two merge commands, the close order and the check ledger.
 
 Two people decide: the **developer** (direction, decisions, scenario sign-off, acceptance) and,
 when the model changes, the **domain expert** (validates it). The **lead** is the main session, or
-the `team-lead` agent: it talks to the developer, records decisions, writes briefs, runs impact and
-change checks, reads every report and each diff's `git diff --stat` with a spot-check, compacts at
-a safe point past `compact_offer_tokens`, runs the stage's full gates, commits, files upstream
+the `team-lead` agent: its model per appetite is guardrails §5's; it talks to the developer,
+records decisions, writes briefs, runs impact and change checks, reads every report and each
+diff's `git diff --stat` with a spot-check, compacts at a safe point past `compact_offer_tokens`,
+runs the stage's full gates, commits, files upstream
 issues, keeps the spine and docs current, archives and runs the assessment session. Subagents do
 one job each: a **builder** exactly one task of `tasks.md` per brief, test-first, never two merged
 into one (a fixer and a spike are builders), a **reviewer**

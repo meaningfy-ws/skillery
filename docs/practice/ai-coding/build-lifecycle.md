@@ -269,8 +269,8 @@ notation over the same requirements. We keep one normative home, not two.
 The surviving thin wrappers live in [`agents/`](../../../agents):
 
 - [`epic-planner`](../../../agents/epic-planner.md): drives EPIC/PLAN authoring with the developer (Opus; type `lead`).
-- [`team-lead`](../../../agents/team-lead.md): runs the epic session and its stages (Opus; type `lead`).
-- [`release-manager`](../../../agents/release-manager.md): cuts and publishes a release (Opus; type `lead`).
+- [`team-lead`](../../../agents/team-lead.md): runs the epic session and its stages (Sonnet; type `lead`).
+- [`release-manager`](../../../agents/release-manager.md): cuts and publishes a release (Sonnet; type `lead`).
 - [`implementer`](../../../agents/implementer.md): drives TDD implementation (Sonnet; type `delegated`).
 - [`code-reviewer`](../../../agents/code-reviewer.md): drives pre-PR review (Opus; type `delegated`).
 

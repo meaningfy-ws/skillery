@@ -4,7 +4,7 @@ Each role of the agent runtime: its model, effort, spawn rule, rules activity, t
 
 | Role | Agents (played by) | Model | Effort | Spawn | Activity | Tools allowed | Bypass |
 |---|---|---|---|---|---|---|---|
-| `lead` | conceptual-modeller, devops-engineer, lawyer, release-manager, system-architect, team-lead, technical-writer | opus |  | named |  | Read, Grep, Glob, Edit, Write, Bash, Skill, Agent, ToolSearch, `mcp__gitnexus__*`, `mcp__serena__*`, `mcp__overleaf__*` | test-run, git-write, env-sync, containers |
+| `lead` | conceptual-modeller, devops-engineer, lawyer, release-manager, system-architect, team-lead, technical-writer | sonnet |  | named |  | Read, Grep, Glob, Edit, Write, Bash, Skill, Agent, ToolSearch, `mcp__gitnexus__*`, `mcp__serena__*`, `mcp__overleaf__*` | test-run, git-write, env-sync, containers |
 | `planner` | epic-planner | opus |  | named |  | Read, Grep, Glob, Edit, Write, Bash, Skill, Agent, ToolSearch | test-run, git-write, env-sync |
 | `builder` | implementer | sonnet | medium | named | coding | Read, Edit, Write, Glob, Grep, Bash, ToolSearch, `mcp__serena__*`, `mcp__ast-grep__*` | git-write, env-sync, test-run, containers |
 | `fixer` | (implementer) | sonnet | medium | named | coding |  | git-write, env-sync, test-run, containers |
