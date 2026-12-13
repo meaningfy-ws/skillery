@@ -29,7 +29,7 @@ Read on 2026-12-12, `develop` at 52f2bbf:
   | `evaluate-catalogue` | it scores `guardrails`, `epic-planning`, `linkml-engineering` and `implementer`: a change between its tasks 2.5 and 4.2 spoils the comparison | D-6: merge before its 2.5 or after its 4.2 |
   | `generic-task-test-profiles` | PR #442 and its stage 3 edit `guardrails` and `test-strategy/SKILL.md`; its delta MODIFIES the base-report requirement | D-2; D-3 (contract row) |
   | `orchestrate-external-skills` | none: new files, and pointer lines in other skills | none |
-  | `commercial-portfolio`, `example-spine-roundtrip` | none: no shared file | none |
+  | `commercial-portfolio` | none: no shared file | none |
 
 - <a id="d-2"></a>**D-2. Every delta is ADDED.** A MODIFIED requirement replaces the whole text at
   archive, so two changes that modify one requirement lose an edit. `generic-task-test-profiles`

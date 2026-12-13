@@ -18,6 +18,7 @@
 - [ ] 2.7 Live text that names a lens or an old set: the lens-mention files of T-1, `navigator.md` with the `head-runs` example, `trigger_probes.yaml`, `epic-delivery.feature` (`design.md#d-4-the-id-map-and-old-references-dec-2`). **Accept:** a search for `\bL[1-5]\b` outside `openspec/changes/archive/`, old result lines and the CHANGELOG map finds only levels, each listed in the PR body.
 - [ ] 2.8 CHANGELOG with **BREAKING** for the ids (with the D-4 map), the sets, the count and the cap; `make bundles`, `make skill-inventory`, `make validate` (`design.md#d-4-the-id-map-and-old-references-dec-2`, `plan-tables.md#t-1-files-per-stage`). **Accept:** all green.
 - [ ] 2.9 Run `review-sets.feature`, `review-report-cap.feature` and the checker's security case by hand (`plan-tables.md#t-3-proof-of-the-scenarios`). **Accept:** the three reports are in `evidence/acceptance.md`.
+- [ ] 2.10 Retire the planning step that asks the developer to sign off scenarios, in the text that task 2.4 edits: `epic-delivery` `SKILL.md` (the developer's decisions), `references/stage-loop.md` (the sign-off row) and `references/verification-validation.md` (*Provisional steps*); the other places are listed in `inputs/retire-scenario-sign-off-seed.md`. Rule R-0033 already stops the step; the text catches up. Added after the clarity gate; re-check this scope at the stage start. **Accept:** no sentence of those three files asks the developer to sign off scenarios; `make lint` green.
 
 ## 3. Close
 
@@ -27,7 +28,7 @@
 ## Roadmap
 
 - [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4
-- [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8 · [ ] 2.9
+- [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8 · [ ] 2.9 · [ ] 2.10
 - [ ] 3.1 · [ ] 3.2
 
 ## Verification

@@ -222,3 +222,7 @@ RISK-1 to RISK-11, with likelihood, impact and handling, in [T-7](plan-tables.md
 
 None open. The developer signed off the scenarios of T-3 at the gate on 2026-12-13, which also
 closes the sign-off left open by `delivery-economy`.
+
+Scope added after the gate (2026-12-13): task 2.10, retiring the scenario sign-off step (folded in
+from `retire-scenario-sign-off`). The gate's 9.2/10 did not cover it; re-check it at the start of
+stage 2.

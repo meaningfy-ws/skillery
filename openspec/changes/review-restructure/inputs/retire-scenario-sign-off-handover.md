@@ -1,7 +1,7 @@
 # Hand-over: retire-scenario-sign-off, before shaping
 
 ## Done
-Seed recorded in [`inputs/seed.md`](inputs/seed.md), with the owner's words, the case and every place
+Seed recorded in [`retire-scenario-sign-off-seed.md`](retire-scenario-sign-off-seed.md), with the owner's words, the case and every place
 the sign-off lives today. Rule R-0033 (vault) already stops planners asking for it.
 
 ## Open
