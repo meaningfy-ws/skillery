@@ -261,3 +261,56 @@ the result is in `<store>` → allowed. `openspec archive x` → `acceptance.md`
 
 None blocks the PLAN. Spikes 1.1 to 1.3 name each fallback. Before the merge gate lands:
 Q-13 (`inputs/qa.md`).
+
+## Delivery decisions
+
+Taken by the lead in stage 1, 2026-12-13, unless the entry names the owner, from [`evidence/spikes.md`](evidence/spikes.md). They
+override the text above where they differ.
+
+- **DD-1 Harden ours as planned (D-15, task 1.6). Decided by the owner, 2026-12-13.** Evidence: no
+  engine read can replace ours (`inputs/research-engines.md`); five gaps are confirmed, under DEC-10's
+  limit, and no sixth item is taken (D-11). The proof removed DEC-12's reason for rejecting "the
+  in-app module only": the module runs in Orca and can fail closed. It stays rejected for other
+  reasons: a module cannot block the end of a turn, guards nothing when it does not load, and loses
+  its state on a resume.
+- **DD-2 The current call comes from stdin (D-2).** It is not in the transcript at `PreToolUse`.
+  Calls of the same parallel batch may be missing too; a missing result counts as not run.
+- **DD-3 A missing transcript is an empty state** at `SessionStart`, `UserPromptSubmit` and
+  `SubagentStart`, where it is normal (corrects the error matrix's first row). Elsewhere D-7 holds.
+- **DD-4 The launcher exits 0 and answers in JSON (D-7).** Exit 1 and Claude Code's own timeout both
+  let the call through. It reads the event name first and denies only on `PreToolUse`; a denial on
+  another event is an error there.
+- **DD-5 In Orca the person does not see `systemMessage` (D-6).** Nor does it show from a subagent's
+  hook. There the model's text ends "ask the person; they can type `/navigator`". The hook writes the
+  session's last denial to `<store>`, and `/navigator` prints its exact accept line (tasks 2.7, 3.2,
+  3.9).
+- **DD-6 The module writes the acts log too (D-4).** It answers `/navigator …` before the hook sees
+  it, so its `mode` and `accept` verbs append the same line to the same file (tasks 3.3, 3.9).
+- **DD-7 In Orca a person's prompt cannot be proved (D-4, INV-2).** A prompt an agent sends with
+  `orca agent send` looks the same. **This departs from task 1.2's fallback** ("a source that cannot
+  be told from a person's is not logged"): followed to the letter, nobody could approve anything in
+  Orca, the owner's client. So Orca prompts are logged, and D-8 also denies a `Bash` command that
+  sends text to a session (`orca agent send`, `orca orchestration send`, `claude` with a prompt) when
+  the text holds a navigator verb, as `navigator:` or as `/navigator`: the module obeyed a
+  `/navigator mode` sent that way. A script that does it, and a sent plain prompt that answers a
+  consent card, remain known leaks, to be named in the guide (tasks 3.4, 4.3). The owner may overrule.
+- **DD-8 `ToolRan` is ok only when the command finished and passed (T-3).** A result with
+  `backgroundTaskId` is not finished, and one with `hiddenRunFailure` failed (task 2.2). `is_error`
+  absent means success for the other tools.
+- **DD-9 The stage's size.** It adds evidence, fixtures and plan text, and no product code. So the
+  lead ran the spikes itself, one agent read the engines, and one independent check replaces
+  LARGE's grouped review runs.
+- **DD-10 The normaliser covers more shell forms (D-5).** Also dropped or split: `nice`, `sudo`,
+  `zsh -c`, a single `&`, subshell and brace groups, `$( )` and backticks, and the keywords `do`,
+  `then`, `else`, `elif`, `if`, `while`, `until` and `!`. `done`, `fi` and the head of a `for`
+  (`for x in a b`) are no commands. Without them a guarded action inside one is missed.
+  Found by the `agent-runtime` plan, which reuses the normaliser (task 2.8).
+- **DD-11 Role rules run with or without an active workflow (D-6). Decided by the owner, 2026-12-13.**
+  One list of pure rules beside D-8, each `(call, inventory) → allow, warn or deny` with a text. In
+  loose mode a deny becomes a warn. This change builds the list and how it is asked, with a test rule
+  (tasks 2.10, 3.2); `agent-runtime` writes the rules (its D-9). Transitions stay unguarded with no
+  active workflow. When the engine fails, a role rule does not hold, except as DD-12 says.
+- **DD-12 The launcher's pattern list holds the kill commands (D-7). Decided by the owner,
+  2026-12-13.** `pkill -f`, `pkill --full` and `killall`, for calls with an `agent_id`, under D-7's
+  rule: denied on an error or at the deadline in a repository with `openspec/` or `docs/navigator/`
+  (task 3.1).
