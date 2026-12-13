@@ -38,7 +38,7 @@ Feature: Skills work from a package document and name the source of every commer
   Scenario: A package offers a free deliverable
     Given a package document that offers <stage> free of charge outside presale
     When the user asks for a proposal for <client>, selling <package>
-    Then the skill says the general rule makes presale the only free stage and asks which holds
+    Then the skill names the general rule it contradicts, from `engagement-lifecycle.md`, and asks which holds
     And nothing is written until the owner answers
 
   Scenario: The user does not say where the packages live
@@ -56,7 +56,7 @@ Feature: Skills work from a package document and name the source of every commer
     Examples:
       | document                          |
       | document 1, drafted from today's text and placed by the owner |
-      | the Luxembourg SME package        |
+      | <document 2, supplied by the owner> |
 
   Scenario Outline: The decision deliverable follows the package
     Given a package document <names>
@@ -66,5 +66,5 @@ Feature: Skills work from a package document and name the source of every commer
 
     Examples:
       | names                                  | result                                                                         |
-      | a decision deliverable                 | it produces the deliverable the package names, with the five parts             |
+      | a decision deliverable                 | it produces the deliverable the package names, with the parts `decision-package` names |
       | no decision deliverable                | it says so and does not produce one; presale never gets one                    |

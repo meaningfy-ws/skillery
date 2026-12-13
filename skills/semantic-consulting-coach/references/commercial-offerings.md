@@ -18,7 +18,7 @@ read against are [`engagement-lifecycle.md`](engagement-lifecycle.md). Read-only
    template names it, and ask for those the work needs (a proposal needs price, what is included
    and terms). A status other than active: say so and ask.
 6. **Apply.** General rules first, then the package's facts. A package fact that contradicts a
-   general rule (a free deliverable outside presale, a discount): stop and ask the owner. Neither
+   general rule (a free deliverable, a discount): stop and ask the owner. Neither
    wins silently.
 7. **Cite.** Every commercial fact in the output names its source: the package document (its name
    and review date) or "general rule".
@@ -48,5 +48,5 @@ A fact with no source is removed or turned into a question.
 - Terms missing: "Terms: missing from <package>, reviewed <date>". Stages and price are cited from
   the document.
 - Price missing: "Price: missing from <package>; I need it before the proposal." No draft.
-- Contradiction: "<package> offers <stage> free of charge; the general rule makes presale the only
-  free stage. Which holds?" Nothing is written.
+- Contradiction: "<package> offers <stage> free of charge; the free→paid boundary in the general
+  rules says otherwise. Which holds?" Nothing is written.

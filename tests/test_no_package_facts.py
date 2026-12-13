@@ -28,8 +28,18 @@ STAGE_WORDS = ("workshop", "proof of value", "discovery", "scaling", "frame", "p
 PACKAGE_WORDS = ("package", "offer", "offering", "stage", "workshop", "proof of value")
 FIELD_LINE = "Price and pricing basis"
 
-DURATION = re.compile(r"\d+(?:\s*[–-]\s*\d+)?[\s-]*(?:day|week)s?\b", re.IGNORECASE)
-AMOUNT = re.compile(r"(?:€|\$|\bEUR\b)\s*\d[\d.,]*\s*[kKmM]?|\d[\d.,]*\s*[kKmM]?\s*(?:€|\bEUR\b)")
+NUMBER_WORDS = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fortnight"
+# a number (digits or a word, optionally a range), an optional qualifier word, then the unit
+DURATION = re.compile(
+    rf"(?:\d+|\b(?:{NUMBER_WORDS})\b)(?:\s*(?:[–-]|to)\s*(?:\d+|(?:{NUMBER_WORDS})))?"
+    r"[\s-]*(?:(?:working|calendar|person|man)[\s-]+)?(?:day|week|wk|month)s?\b",
+    re.IGNORECASE,
+)
+CURRENCY = r"€|\$|£|\bEUR\b|\bUSD\b|\bGBP\b"
+AMOUNT = re.compile(
+    rf"(?:{CURRENCY})\s*\d[\d.,]*\s*[kKmM]?|\d[\d.,]*\s*[kKmM]?\s*(?:{CURRENCY}|\beuros?\b)",
+    re.IGNORECASE,
+)
 
 
 def _window(text: str, start: int, end: int) -> str:
@@ -54,12 +64,24 @@ def package_fact_errors(text: str) -> list[str]:
     return sorted(errors, key=lambda e: int(e.split()[1].rstrip(":")))
 
 
-def field_line_errors(path: str, text: str) -> list[str]:
-    """INV-2: the field line appears only in the template."""
+def template_fields(template_text: str) -> list[str]:
+    """The first cell of each row of the template's table, header and separator excluded."""
+    cells = [re.match(r"\|\s*([^|]+?)\s*\|", line) for line in template_text.splitlines()]
+    return [m.group(1) for m in cells if m and m.group(1) not in ("Field",) and not set(m.group(1)) <= {"-", " "}]
+
+
+def field_line_errors(path: str, text: str, fields: tuple[str, ...] = ()) -> list[str]:
+    """INV-2: the field line appears only in the template, and no other file holds a table that
+    restates three or more of the template's fields as rows."""
     if path == TEMPLATE:
         return []
-    return [f"line {n}: the template's field line outside {TEMPLATE}"
-            for n, line in enumerate(text.splitlines(), 1) if FIELD_LINE in line]
+    errors = [f"line {n}: the template's field line outside {TEMPLATE}"
+              for n, line in enumerate(text.splitlines(), 1) if FIELD_LINE in line]
+    rows = {m.group(1) for line in text.splitlines() if (m := re.match(r"\|\s*([^|]+?)\s*\|", line))}
+    restated = sorted(rows & set(fields))
+    if len(restated) >= 3:
+        errors.append(f"the template's field rows restated outside {TEMPLATE}: {', '.join(restated)}")
+    return errors
 
 
 # --- regression cases: today's package facts, pinned from the tree (they must fail) -------------
@@ -68,7 +90,15 @@ REGRESSION = {
     "calendar-boxed duration": "| **Proof of Value** | 4–6 weeks, calendar-boxed | a safe, informed decision |",
     "the fixed frame": "whose price is the 11-day fixed frame; and a SoW whose section 4 (out)",
     "discovery workshop": "The ladder: a 1–2 day discovery workshop then the next stage",
-    "a price beside a package": "the offer for this package costs €5,000 per client",
+    "a euro price beside a package": "the offer for this package costs €5,000 per client",
+    "a dollar price": "the package price is $4,000 for the workshop",
+    "a EUR price": "Offer: EUR 5 000 fixed",
+    "a spelled-out duration": "The workshop lasts six weeks.",
+    "a spelled-out count": "a two-day workshop",
+    "abbreviated weeks": "workshop 2-3 wks",
+    "working days": "pilot: 10 working days",
+    "person-days beside a frame": "the fixed frame is 11 person-days",
+    "euros in words": "the package costs 5,000 euros",
 }
 
 ALLOWED = {
@@ -97,6 +127,14 @@ def test_field_line_is_caught_outside_the_template_only():
     assert field_line_errors(TEMPLATE, line) == []
 
 
+def test_restated_field_rows_are_caught_outside_the_template_only():
+    fields = ("Promise", "Terms", "Proof", "Perks and guarantees")
+    table = "| Promise | x |\n| Terms | y |\n| Proof | z |\n"
+    assert field_line_errors("skills/proposal-writing/SKILL.md", table, fields)
+    assert field_line_errors("skills/proposal-writing/SKILL.md", "| Terms | y |\n", fields) == []
+    assert field_line_errors(TEMPLATE, table, fields) == []
+
+
 # --- the real tree -------------------------------------------------------------------------------
 
 def _skill_files() -> list[Path]:
@@ -104,12 +142,18 @@ def _skill_files() -> list[Path]:
 
 
 def test_inv2_field_line_only_in_the_template():
+    template = (REPO / TEMPLATE).read_text(encoding="utf-8")
+    fields = tuple(template_fields(template))
+    assert FIELD_LINE in template and len(fields) == 12, "the guard needs the template's twelve fields"
+    assert _skill_files(), "no files scanned"
     errors = [f"{p.relative_to(REPO)} {e}" for p in _skill_files()
-              for e in field_line_errors(p.relative_to(REPO).as_posix(), p.read_text(encoding="utf-8"))]
+              for e in field_line_errors(p.relative_to(REPO).as_posix(), p.read_text(encoding="utf-8"), fields)]
     assert not errors, "\n".join(errors)
 
 
-@pytest.mark.xfail(strict=True, reason="commercial-portfolio, until 3.1")
+# Scope: .md, .yaml and .yml under skills/ (design INV-1 says every file; no other suffix holds a
+# hit today, and a wider set would scan templates and JSON whose numbers are not package facts).
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="commercial-portfolio, until 3.1")
 def test_inv1_no_skill_states_a_package_fact():
     errors = [f"{p.relative_to(REPO)} {e}" for p in _skill_files()
               for e in package_fact_errors(p.read_text(encoding="utf-8"))]
