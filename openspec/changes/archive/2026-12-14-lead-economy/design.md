@@ -98,6 +98,8 @@ T-1 is `tests/test_lead_economy_text.py`: `test_threshold_number_lives_in_data`,
 - **D-1** (F-3, Critical): the §5 bullet took guardrails over its prose budget (25226 > 24576
   bytes). Fix: tighten the bullet and drop *How to automate it*, which restates the *Enforced by*
   lines of §1 and §2. Same rule, fewer words.
+- **D-2**: stage 1 merged under `merge-on: local-gates; ci-lanes: partial` (P-0009), overriding
+  "merge only on green CI" (#415); PR #498, gates on 66423194.
 - Under the floor: F-2, T-1 matched "100K clients" (now case-sensitive, `lead-fixed`).
 - Review pass (L2+L3, 7 findings, 0 Critical). Applied as the lead's docs upkeep: W1, the stale
   "(Opus; type `lead`)" in `docs/practice/ai-coding/build-lifecycle.md`; S7, the CHANGELOG
