@@ -469,3 +469,13 @@ names its undo).
   `clarity-gate` and `openspec-update-change`. A phase limit (D-9) is not a commit, ship or archive
   gate, so DD-32 does not soften it. Symlinks under an allowed path are not resolved for D-9: a
   known leak, as in D-8. Undo: hard-code the two skills in `phase.ts`.
+- **DD-40 GitNexus impact on `_check_mods` is HIGH (task 3.9).** Its callers are `load`, used by
+  `bundle_gen`, `repo_lint` and `skill_inventory`. The change is additive: a mod whose `hooks.json`
+  names `modules` may also declare events. P-0010 ("ask me nothing") applies, so the lead does not
+  stop for it; the brief asks for tests through all three callers and the PR names the result.
+  Result: `_check_mods` already accepted both; tests pin it; 636 Python tests green.
+- **DD-41 What 3.9 registers (D-1).** No `SubagentStop` hook: the hook never blocks one (D-10).
+  `PostToolUseFailure` takes the `PostToolUse` matcher; its name is inferred and 4.6 confirms it
+  live. The generator omits an empty `userConfig` (`config.json` is `{}` once the band settings
+  go). `state.pending`, `SetPending` and `lib/actions.ts` are dead after D-13: the stage 4 brief
+  for 4.1 removes them too, not this stage.

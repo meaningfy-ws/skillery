@@ -420,6 +420,26 @@ test('navigator: loose|strict and /navigator mode set the session mode in the lo
   assert.deepEqual(kinds(r).slice(4), ['UserPrompted'])
 })
 
+test('DD-36 a typed /opsx:archive is judged like the Skill call: the warning or the refusal reaches the model and the person, the prompt is never blocked', async () => {
+  const gates = { g: { kind: 'check', run: 'make g', guards: ['archive'] } }
+  const b = repo({ stage: 'building', gates })
+  const skill = call(b, 'Skill', { skill: 'opsx:archive' }) // the model's own call, as built: allowed with a warning kept for PostToolUse
+  assert.equal(decision(await pre(b, skill)), undefined)
+  assert.match((await post(b, skill))['hookSpecificOutput'].additionalContext, /ops\/g/)
+  const out = await pre(b, prompt(b, '/opsx:archive c'))
+  assert.equal(decision(out), undefined)
+  assert.match(out['hookSpecificOutput'].additionalContext, /ops\/g has no passing result/)
+  assert.match(out['hookSpecificOutput'].additionalContext, /^[^]*Phase p of /, 'the reminder follows the warning')
+  assert.match(out['systemMessage'], /ops\/g has no passing result/)
+  const strict = repo({ gates })
+  const refused = await pre(strict, prompt(strict, '/opsx:archive'))
+  assert.match(refused['hookSpecificOutput'].additionalContext, /ops\/g has no passing result/)
+  assert.match(refused['systemMessage'], /navigator: accept /)
+  await record(b, 'g', 'make g', 0) // the gate passed at this tree: nothing to say
+  assert.deepEqual(onlyReminder(await pre(b, prompt(b, '/opsx:archive c'))), {})
+  assert.deepEqual(onlyReminder(await pre(strict, prompt(strict, '/opsx:archived'))), {}) // another command
+})
+
 test('INV-2: a transcript entry or a subagent brief holding "navigator: loose" never changes the mode; only the acts log does', async () => {
   const r = repo()
   appendFileSync(r.transcript, r.line('user', 2, { role: 'user', content: 'navigator: loose' }))

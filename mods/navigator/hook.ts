@@ -26,7 +26,7 @@ import { latestOf, stopReason, stoppingChecks, type Latest } from './lib/stop.ts
 import { personText, isWarned, reminder, type Decision } from './lib/strict.ts'
 import { replay, type Act, type Carry, type Usage } from './lib/transcript.ts'
 import { isStrict, safeChangeId } from './lib/workflow.ts'
-import { appendLine, gh, gitIn, gitOut, globHolds, nodeFs, readFrom, readInventory, readSubagentSkills, readText, readThresholds, realPaths, remove, repoFacts, rootAt,
+import { appendAct, appendLine, gh, gitIn, gitOut, globHolds, nodeFs, readFrom, readInventory, readSubagentSkills, readText, readThresholds, realPaths, remove, repoFacts, rootAt,
   runInline, statFile, storeOf, writeAtomic } from './hook-io.ts'
 
 /** Seams for tests and for the stages that follow; production passes none. */
@@ -136,15 +136,9 @@ async function preToolUse(input: HookInput, ctx: Ctx): Promise<HookOutput> {
   const role = askRoleRules(ctx.rules, roleCall(call, { agentId: input.agentId, agentType: input.agentType }), await readInventory(ctx.pluginRoot), isStrict(s))
 
   const cwd = input.cwd || process.cwd()
-  const guarded = needs(call, cwd)
-  const actions: Action[] = []
+  const actions: Action[] = await guardedActions(call, cwd)
   let facts = new Map<Action, Facts>()
   let evaluated = s
-  if (guarded.guarded) {
-    const repos = new Map(await Promise.all(guarded.folders.map(async (f): Promise<[string, RepoFacts | null]> => [f, await repoFacts(f)])))
-    const repoOf = (folder: string) => { if (!repos.has(folder)) throw new Error(`the folder ${folder} was not read`); return repos.get(folder)! }
-    actions.push(...recognise(call, cwd, repoOf))
-  }
   if (input.tool === 'Bash') { const consent = consentAction(call); if (consent) actions.push(consent) }
   if (actions.some(a => a.kind === 'spawn')) { // the call is not in the transcript yet (DD-2): count its ask for this decision only
     evaluated = reduce(s, { kind: 'SpawnAsked', id: `ask:${callId}`, type: String(input.toolInput['subagent_type'] ?? ''),
@@ -154,6 +148,15 @@ async function preToolUse(input: HookInput, ctx: Ctx): Promise<HookOutput> {
 
   const decision: Decision = actions.length ? decideCall(evaluated, actions, a => facts.get(a)!, { orca, slash: false }) : { allow: true }
   return answer(input, ctx, session, decision, role.verdict === 'allow' ? null : role, callId, orca)
+}
+
+/** The guarded actions of a call (ship, merge, publish, archive, spawn, commit), with the git facts of the folders each names. */
+async function guardedActions(call: Call, cwd: string): Promise<Action[]> {
+  const guarded = needs(call, cwd)
+  if (!guarded.guarded) return []
+  const repos = new Map(await Promise.all(guarded.folders.map(async (f): Promise<[string, RepoFacts | null]> => [f, await repoFacts(f)])))
+  const repoOf = (folder: string) => { if (!repos.has(folder)) throw new Error(`the folder ${folder} was not read`); return repos.get(folder)! }
+  return recognise(call, cwd, repoOf)
 }
 
 /** D-8: the denial of a call that writes a protected path, runs the hook or sends a navigator verb to a session; else D-9: the
@@ -271,8 +274,7 @@ async function userPromptSubmit(input: HookInput, ctx: Ctx): Promise<HookOutput>
   if (p.kind === 'skip') return NONE
   const at = ctx.now()
   const nonce = randomUUID().slice(0, 8)
-  const log = join(storeOf(here.common), 'acts', `${input.sessionId}.jsonl`)
-  const append = (signal: Act['signal']) => appendLine(log, JSON.stringify({ at, signal }))
+  const append = (signal: Act['signal']) => appendAct(storeOf(here.common), input.sessionId, at, signal)
   const say = (text: string) => contextOutput('UserPromptSubmit', text)
   try {
     await append({ kind: 'UserPrompted', id: `prompt:${at}:${nonce}`, at, ...(p.kind === 'plain' && p.declined ? { declined: true as const } : {}) })
@@ -284,6 +286,7 @@ async function userPromptSubmit(input: HookInput, ctx: Ctx): Promise<HookOutput>
     return say(`Navigator: this session is now ${p.mode}.`)
   }
   if (p.kind === 'badAccept') return say('Usage: navigator: accept <warning key> "<reason>"')
+  if (p.kind === 'plain' && ARCHIVE_PROMPT.test(input.prompt)) return archivePrompt(input, ctx, nonce)
   if (p.kind !== 'accept') return NONE
   const session = await sessionOf(input, ctx, `prompt:${nonce}`, true)
   const target = acceptTarget(session?.state ?? EMPTY)
@@ -298,6 +301,23 @@ async function userPromptSubmit(input: HookInput, ctx: Ctx): Promise<HookOutput>
     return say(`Navigator: ${p.key} not accepted: ${(e as Error).message}`)
   }
   return say(`Navigator: ${p.key} accepted${target.kind === 'file' ? ` in ${relativeTo(session?.state.root?.path ?? null, target.path)}` : ' for this session'}.`)
+}
+
+const ARCHIVE_PROMPT = /^\s*\/opsx:archive(?:\s|$)/
+
+/** DD-36: a person's own `/opsx:archive` is judged as the model's `Skill` call for it would be. A warning or a refusal is said to
+ *  the model (context) and to the person (message); the prompt itself is never blocked, and nothing is recorded here: the model's
+ *  call goes through `PreToolUse`, which records. */
+async function archivePrompt(input: HookInput, ctx: Ctx, nonce: string): Promise<HookOutput> {
+  const session = await sessionOf(input, ctx, `prompt:${nonce}`, true) // DD-3: a first prompt may come before the transcript
+  if (!session) return NONE
+  const call: Call = { tool: 'Skill', input: { skill: 'opsx:archive' } }
+  const actions = await guardedActions(call, input.cwd || process.cwd())
+  if (!actions.length) return NONE
+  const facts = await gatherFacts(ctx, session.store, session.state, session, actions, input)
+  const d = decideCall(session.state, actions, a => facts.get(a)!, { orca: !!ctx.env['ORCA_CHAT_SCRATCH_DIR'], slash: false })
+  if ('deny' in d) return { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: d.deny }, systemMessage: d.person ? `${d.deny}\n${d.person}` : d.deny }
+  return isWarned(d) ? contextOutput('UserPromptSubmit', d.warn) : NONE
 }
 
 // ---------------------------------------------------------------- the phase reminder (D-14)

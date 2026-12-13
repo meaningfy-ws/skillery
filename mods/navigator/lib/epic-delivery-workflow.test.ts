@@ -22,7 +22,7 @@ const ticked = ['## Stage 1 — Build', '- [x] 1.1 first', '- [x] 1.2 second', '
 const change = (over: Partial<Change> = {}): Change =>
   ({ id: 'lean-delivery', appetite: 'LARGE', ...progress(ticked), planHash: '', hasDesign: true, hasTasks: true, archived: false, ...over })
 function run(...signals: Signal[]): NavState {
-  return signals.reduce(reduce, reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's', band: 'folded', statusLine: true, interactive: true }))
+  return signals.reduce(reduce, reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's',interactive: true }))
 }
 const workflows = (): Signal => ({ kind: 'WorkflowsRead', id: id(), workflows: defaults.workflows, errors: [], mode: 'loose', at: 1 })
 const read = (c: Change | null, at = 2): Signal => ({ kind: 'ChangeRead', id: id(), change: c, openChanges: c ? 1 : 0, at })

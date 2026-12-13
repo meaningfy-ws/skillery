@@ -1,18 +1,19 @@
 // The hook adapter's I/O (design D-1, D-2, D-3, DD-15): files, git and processes. No decision is made here: `hook.ts`
-// asks, `lib/` decides. Only `hook.ts` (and the runner, for the file port) imports this file (R-0019).
+// asks, `lib/` decides. Only `hook.ts`, the in-app module's `io.ts` (for the acts log and the last denial, DD-5, DD-6) and the runner
+// (for the file port) import this file; `lib/` never does (R-0019).
 
 import { execFile } from 'node:child_process'
 import { appendFile, mkdir, open, readdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { promisify } from 'node:util'
-import { globBase, INLINE_LIMIT_MS } from './lib/adapter.ts'
+import { actLine, globBase, INLINE_LIMIT_MS } from './lib/adapter.ts'
 import { cleanGitEnv, type Git } from './lib/gate-check.ts'
 import type { RepoFacts } from './lib/guard.ts'
 import { slugOf } from './lib/guard.ts'
 import type { FsPort } from './lib/repo-reads.ts'
 import { parseRevParse } from './lib/root.ts'
 import type { Root } from './lib/state.ts'
-import { subagentSkills } from './lib/transcript.ts'
+import { subagentSkills, type Act } from './lib/transcript.ts'
 import { globRegex } from './lib/workflow.ts'
 
 const exec = promisify(execFile)
@@ -90,6 +91,13 @@ export async function appendLine(path: string, line: string): Promise<void> {
   await mkdir(dirname(path), { recursive: true })
   await appendFile(path, line.endsWith('\n') ? line : `${line}\n`)
 }
+
+/** One act in the session's acts log (D-4): the one writer, for the hook (3.3) and for the in-app module's `mode` and `accept` verbs (DD-6). */
+export const appendAct = (store: string, sessionId: string, at: number, signal: Act['signal']) =>
+  appendLine(join(store, 'acts', `${sessionId}.jsonl`), actLine(at, signal))
+
+/** The session's last denial as `hook.ts` kept it, for `/navigator` (DD-5); null when there is none. */
+export const readDenial = (store: string, sessionId: string) => readText(join(store, 'denials', `${sessionId}.json`))
 
 /** Written by rename, so a reader never sees half of it. */
 export async function writeAtomic(path: string, text: string): Promise<void> {

@@ -38,7 +38,7 @@ Four stages. Each task that adds logic is test-first (`make mods`). Scenarios ar
 - [x] 3.6 `Stop` check: failed since the last prompt, lead only, `stop_hook_active` (`design.md#d-10`).
 - [x] 3.7 Reminder from `SessionStart` and `UserPromptSubmit`, naming runner commands; remove `prompt.compose` (`design.md#d-14`).
 - [x] 3.8 `lib/progress.ts` and the report from `PostToolUse` (`design.md#d-12`).
-- [ ] 3.9 `hooks.json` declares the events of D-1 beside `modules`; `tools/bundle_gen` accepts a mod with both and leaves `lib/fixtures/` out of the bundle, with a test; `register.tsx` stops deciding; the display goes (`design.md#d-1`, `#d-13`).
+- [x] 3.9 `hooks.json` declares the events of D-1 beside `modules`; `tools/bundle_gen` accepts a mod with both and leaves `lib/fixtures/` out of the bundle, with a test; `register.tsx` stops deciding; the display goes (`design.md#d-1`, `#d-13`).
 
 ## 4. Migrate the eleven workflows and document (stage 4, DEC-9)
 
@@ -57,7 +57,7 @@ needs stage 2; 3.1 and 3.2 first, 3.9 last. Stage 4 needs stage 3; 4.1 before 4.
 
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6
 - [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.8 · [x] 2.9 · [x] 2.10
-- [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8 · [ ] 3.9
+- [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 3.8 · [x] 3.9
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6
 
 ## Verification

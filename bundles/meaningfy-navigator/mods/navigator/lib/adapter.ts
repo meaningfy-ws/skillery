@@ -178,6 +178,20 @@ export function parseActs(text: string): Act[] {
   return out
 }
 
+/** The one line of the acts log: written by the hook (3.3) and by the in-app module's `mode` and `accept` verbs (DD-6). */
+export const actLine = (at: number, signal: Act['signal']): string => JSON.stringify({ at, signal })
+
+/** What `/navigator` prints (DD-5): the session's last denial as `answer` kept it, with the person's lines that let them go on. */
+export function denialReport(kept: string | null): string {
+  const none = 'Navigator: no denial in this session.'
+  let v: unknown
+  try { v = kept ? JSON.parse(kept) : null } catch { return none }
+  if (!isRec(v) || typeof v['reason'] !== 'string') return none
+  const tool = typeof v['tool'] === 'string' ? v['tool'] : 'a call'
+  const person = typeof v['person'] === 'string' && v['person'] ? `\n${v['person']}` : ''
+  return `Navigator: the last denial (${tool}):\n${v['reason']}${person}`
+}
+
 export type Prompt =
   | { kind: 'skip' }
   | { kind: 'plain'; declined: boolean }

@@ -3,7 +3,9 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
 
-import { commandFor, validatePlan } from './lib/actions.ts'
+import { appendAct, readDenial, rootAt, storeOf } from './hook-io.ts'
+import { denialReport } from './lib/adapter.ts'
+import { validatePlan } from './lib/actions.ts'
 import { acceptTarget, appendDeviation, archiveCheck, archivedRefusal, parseDeviations } from './lib/deviations.ts'
 import { contextTokens } from './lib/hygiene.ts'
 import { PR_TIMEOUT_MS, prSignal, prViewArgs, shouldAskGh, type PrOutcome } from './lib/pr.ts'
@@ -11,9 +13,7 @@ import { parseDiffAdded, parseStatus, planDrift } from './lib/plan-drift.ts'
 import { changeSignal, workflowsSignal, type FsPort } from './lib/repo-reads.ts'
 import { decideFallback, decideRoot, dirOf, editRoot, needsRoot, parseRevParse, rebranched, relativeTo, startRoot,
   type Tree } from './lib/root.ts'
-import { EMPTY, reduce, revive, type BandDisplay, type NavState, type Root, type Settings, type Signal } from './lib/state.ts'
-import { warnedKey, type DenyOpts, type Warned } from './lib/strict.ts'
-import { lineText } from './lib/view.ts'
+import { EMPTY, reduce, revive, type NavState, type Root, type Signal } from './lib/state.ts'
 import { isPrMerge } from './lib/workflow.ts'
 
 export const nav = atom({ plugin: 'meaningfy-navigator', key: 'state' } as const, EMPTY)
@@ -21,8 +21,38 @@ export const SESSION_MOVES = ['clear', 'resume', 'branch']
 
 export async function send($: EngineInterface, signal: Signal) {
   await update($, nav, s => reduce(revive(s), signal))
-  const s = revive(await read($, nav))
-  $.ui.status(s.display.line ? lineText(s) : undefined)
+}
+
+/** The hook's store of this session's repository (D-2), or null outside one. */
+async function storeFor($: EngineInterface): Promise<string | null> {
+  const here = await rootAt(await $.session.root())
+  return here ? storeOf(here.common) : null
+}
+
+/** An act in the acts log, the same line `hook.ts` writes for the typed verb (DD-6). A log that cannot be written is said, not hidden. */
+async function logAct($: EngineInterface, at: number, signal: Parameters<typeof appendAct>[3]): Promise<string | null> {
+  try {
+    const store = await storeFor($)
+    if (store) await appendAct(store, await $.session.id(), at, signal)
+    return null
+  } catch (err) {
+    return (err as Error).message
+  }
+}
+
+/** `/navigator mode loose|strict`: the atom now, the acts log as the hook writes it, so a replay agrees (DD-6). */
+export async function setMode($: EngineInterface, mode: 'loose' | 'strict'): Promise<string> {
+  const at = await $.clock.now()
+  const id = `mode:${at}`
+  const failed = await logAct($, at, { kind: 'SetMode', id, mode })
+  await send($, { kind: 'SetMode', id, mode })
+  return `Navigator: ${mode} for this session; the next session follows the repo again.${failed ? ` Not logged: ${failed}.` : ''}`
+}
+
+/** `/navigator` with no verb (DD-5): the session's last denial, with the lines that let the person go on. */
+export async function lastDenial($: EngineInterface): Promise<string> {
+  const store = await storeFor($)
+  return denialReport(store ? await readDenial(store, await $.session.id()) : null)
 }
 
 // A cache of git facts per directory, not state (D-2): only where the tree is and its repository, never the
@@ -228,9 +258,9 @@ export async function turnEndedSignal($: EngineInterface, turnId: string, tokens
 }
 
 /** `carry` is the root of the session this one moves on from (`/clear`, `/resume`, `/branch`). */
-export async function start($: EngineInterface, settings: Settings, interactive: boolean, carry: Root | null = null) {
+export async function start($: EngineInterface, interactive: boolean, carry: Root | null = null) {
   const sessionId = await $.session.id()
-  await send($, { kind: 'Started', id: sessionId, sessionId, ...settings, interactive })
+  await send($, { kind: 'Started', id: sessionId, sessionId, interactive })
   const root = startRoot(carry, await rootOf($, await $.session.root()))
   if (root) await send($, { kind: 'RootFollowed', id: `root:start:${sessionId}`, root })
   await send($, await readThresholdsSignal($, `thresholds:${sessionId}`))
@@ -263,8 +293,9 @@ export async function accept($: EngineInterface, key: string, reason: string): P
       return text
     }
   }
+  const failed = await logAct($, await $.clock.now(), { kind: 'Accepted', id, keys: [key] }) // the line `hook.ts` writes (DD-6)
   await send($, { kind: 'Accepted', id, keys: [key] })
-  return `Navigator: ${key} accepted${target.kind === 'file' ? ` in ${relativeTo(s.root?.path ?? null, target.path)}` : ' for this session'}.`
+  return `Navigator: ${key} accepted${target.kind === 'file' ? ` in ${relativeTo(s.root?.path ?? null, target.path)}` : ' for this session'}.${failed ? ` Not logged: ${failed}.` : ''}`
 }
 
 /** `/navigator check`: the Archive check (design §8). */
@@ -282,71 +313,6 @@ export async function check($: EngineInterface): Promise<string> {
     `  gates: ${gates}`, `  openspec validate --strict: ${v.exitCode === 0 ? 'valid' : 'invalid'}`].join('\n')
 }
 
-/** Accept from the band: ask the reason, then the same as the command. */
-export async function acceptFromBand($: EngineInterface, key: string, message: string) {
-  try {
-    const reason = await $.ui.ask(`Why accept: ${message}?`, ['Agreed with the owner', 'Out of scope; follow-up recorded'])
-    // Typed into the session as a person would, so the transcript shows it (DEC-6, DD-41).
-    await act($, `navigator accept ${key} "${reason.replace(/["\r\n]/g, ' ')}"`)
-  } catch {
-    // dismissed: nothing recorded
-  }
-}
-
-export async function reconcileFromBand($: EngineInterface, steps: [string, string]) {
-  // The second step waits for the first one's turn, and only if the first was submitted (DD-16, DD-41).
-  if (await act($, steps[0])) await send($, { kind: 'SetPending', id: `pending:${await $.clock.now()}`, line: steps[1] })
-}
-
-/** The installed command names: what a band line resolves against, to run it and to show it. */
-export async function commandNames($: EngineInterface): Promise<string[]> {
-  return (await $.command.list()).map(c => c.name)
-}
-
-/** A band action: submit the command as if the person typed it (DEC-6); not installed → say so. */
-export async function act($: EngineInterface, line: string): Promise<boolean> {
-  const cmd = commandFor(line, await commandNames($))
-  if ('reason' in cmd) {
-    $.ui.toast(cmd.reason)
-    return false
-  }
-  // A slash command runs through the command channel; prompt.submit refuses a text starting with `/`.
-  void $.command.run({ command: cmd.command, args: cmd.args }).catch((err: Error) => $.ui.toast(`navigator: /${cmd.command} did not run: ${err.message}`))
-  return true
-}
-
-/** The texts of a strict denial for this client (D-6): Orca is told by its scratch folder variable (D-12, DD-5), and the
- *  person also gets the `/navigator` lines this module understands until typed verbs land (DD-18). */
-export async function denyOpts($: EngineInterface): Promise<DenyOpts> {
-  return { orca: !!(await $.env.get('ORCA_CHAT_SCRATCH_DIR')), slash: true }
-}
-
-/** A denial: the model's reason is returned, the person's message is shown as a toast (DD-18). */
-export function denied($: EngineInterface, d: { deny: string; person: string }) {
-  if (d.person) $.ui.toast(d.person) // a spawn denial asks the person nothing (DD-32)
-  return { deny: d.deny }
-}
-
-/** A building workflow's warning (DD-32): each key is recorded in deviations.md, and the person sees the text. */
-/** Records a building-phase warning under its own key (never read as accepted) and returns the text to show:
- *  a key that could not be written is named, so nothing claims it was recorded (DD-32, review C1 and W3). */
-export async function warned($: EngineInterface, d: Warned): Promise<string> {
-  const failed: string[] = []
-  for (const key of d.keys) {
-    const k = warnedKey(key)
-    const r = await accept($, k, 'allowed with a warning in the building phase (DD-32)')
-    if (!r.startsWith(`Navigator: ${k} accepted`)) failed.push(r)
-  }
-  const text = failed.length ? `${d.warn}\nNot recorded: ${failed.join('; ')}. Record it by hand in deviations.md.` : d.warn
-  $.ui.toast(text)
-  return text
-}
-
-/** `$HOME`, for the band's `~`; empty when unset. */
-export async function homeDir($: EngineInterface): Promise<string> {
-  return (await $.env.get('HOME')) ?? ''
-}
-
 /** `/navigator validate`: run the phase's gate commands; their results update the gates. */
 export async function validate($: EngineInterface, s: NavState): Promise<string> {
   const plan = validatePlan(s, $.plugin.root)
@@ -360,5 +326,3 @@ export async function validate($: EngineInterface, s: NavState): Promise<string>
   }
   return out.join('\n')
 }
-
-export const BAND_ARGS: Record<string, BandDisplay> = { fold: 'folded', unfold: 'unfolded', hide: 'hidden', show: 'folded' }

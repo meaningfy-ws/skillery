@@ -5,10 +5,9 @@ import { join } from 'node:path'
 import { backOnTrack, commandFor, nextStep, validateRuns } from './actions.ts'
 import { EMPTY, reduce, type Change, type NavState, type Signal } from './state.ts'
 import { decideCommit } from './strict.ts'
-import { bandView, lineText } from './view.ts'
-import { resolveWorkflows } from './workflow.ts'
+import { lineText } from './view.ts'
+import { phasesOf, resolveWorkflows, workflowOf } from './workflow.ts'
 
-const env = { now: 0, home: '', commands: [] }
 const REPO = join(import.meta.dirname, '..', '..', '..')
 const file = (skill: string, name: string) => {
   const path = `skills/${skill}/assets/workflows/${name}.workflow.json`
@@ -25,7 +24,7 @@ const change = (done: number, total: number, over: Partial<Change> = {}): Change
   ({ id: 'navigator', appetite: 'VERY LARGE', done, total, groups: [], planHash: '', hasDesign: true, hasTasks: true, archived: false, ...over })
 
 function run(...signals: Signal[]): NavState {
-  return signals.reduce(reduce, reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's', band: 'folded', statusLine: true, interactive: true }))
+  return signals.reduce(reduce, reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's',interactive: true }))
 }
 const workflows = (mode: 'loose' | 'strict' = 'loose'): Signal =>
   ({ kind: 'WorkflowsRead', id: id(), workflows: defaults.workflows, errors: [], mode, at: 1 })
@@ -163,12 +162,12 @@ test('TC-13 the line names the workflow, variant and phase; sales says provision
   assert.equal(lineText(incident), 'devops · incident · triage · ● strict')
   const sales = run(workflows(), read(null), skill('estimation', 3))
   assert.equal(lineText(sales), 'sales (provisional) · offer')
-  assert.ok(bandView(sales, env).details.rows.find(r => r.label === 'phases')!.items.includes('● offer'))
+  assert.equal(sales.phase, 'offer')
 })
 
 test('the ops-watch check-up and unattended variants follow isInteractive', () => {
   const spawn = (interactive: boolean) => [
-    reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's', band: 'folded', statusLine: true, interactive }),
+    reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's',interactive }),
     workflows(), read(null),
     { kind: 'SubagentSpawned', id: id(), agentId: 'a', type: 'ops-watch', model: 'm', description: '', at: 3 } as Signal,
   ] as const
@@ -178,12 +177,11 @@ test('the ops-watch check-up and unattended variants follow isInteractive', () =
   assert.equal(more.reduce(reduce, t0).variant, 'check-up')
 })
 
-test('the band shows phases and the skill trail with phases', () => {
+test('the state holds the phases and the skill trail with phases', () => {
   const s = run(workflows(), read(change(3, 9)), skill('epic-delivery', 5))
-  const rows = bandView(s, env).details.rows
-  assert.deepEqual(rows.find(r => r.label === 'phases')!.items,
-    ['EPIC delivery', '✓ ready', '● apply', '○ accept', '○ archive'])
-  assert.deepEqual(rows.find(r => r.label === 'skills')!.items, ['apply: epic-delivery'])
+  assert.deepEqual(bandPhases(s), ['ready', 'apply', 'accept', 'archive'])
+  assert.equal(s.phase, 'apply')
+  assert.deepEqual(s.skills.map(k => [k.name, k.phase]), [['epic-delivery', 'apply']])
 })
 
 // ---------------------------------------------------------------- actions (TC-15 partial)
@@ -251,8 +249,7 @@ const proposalOnly = fresh({ total: 0, hasDesign: false, hasTasks: false })
 const shaped = (...signals: Signal[]) => run(workflows(), read(null), skill('epic-planning', 3), ...signals)
 const where = (s: NavState) => [s.workflow, s.variant, s.phase]
 
-const bandPhases = (st: NavState) =>
-  bandView(st, env).details.rows.find(r => r.label === 'phases')!.items.filter(i => /^[✓●○] /.test(i)).map(i => i.slice(2)) // phases only; the title and the gates are not
+const bandPhases = (st: NavState) => phasesOf(workflowOf(st)!, st.variant).map(p => p.id)
 const SIX = ['explore', 'variants', 'decide', 'propose', 'design', 'revise']
 
 test('Shaping: seed, Q&A, proposal, design and tasks, then the clarity gate, walk the six phases with no warnings', () => {
@@ -271,7 +268,7 @@ test('Shaping: seed, Q&A, proposal, design and tasks, then the clarity gate, wal
   const gated = [skill('clarity-gate', 9), { kind: 'AnswerShown', id: id(), text: 'Clarity score: 9.2/10', at: 10 } as Signal]
     .reduce(reduce, planned)
   assert.deepEqual(where(gated), ['epic-shaping', null, 'revise'])
-  assert.ok(bandView(gated, env).details.rows.find(r => r.label === 'phases')!.items.includes('clarity ✓ 9.2'))
+  assert.deepEqual([gated.gates['clarity']?.state, gated.gates['clarity']?.detail], ['ok', '9.2'])
   assert.equal(nextStep(gated), null)
   assert.deepEqual(keys(gated), [])
 })

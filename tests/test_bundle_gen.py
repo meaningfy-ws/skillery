@@ -488,7 +488,7 @@ def test_real_core_plugin_names_the_hooks_file_and_no_types_and_navigator_keeps_
     assert "types" not in core and "userConfig" not in core
     nav = json.loads(manifests["bundles/meaningfy-navigator/.claude-plugin/plugin.json"])
     assert nav["hooks"] == ["./mods/navigator/hooks.json"]
-    assert nav["types"] == "./mods/navigator/types.d.ts" and nav["userConfig"]
+    assert nav["types"] == "./mods/navigator/types.d.ts" and "userConfig" not in nav  # no settings left once the band went (D-13)
 
 
 def test_rules_first_routing_file_resolves_from_the_rendered_core_bundle(tmp_path):
@@ -667,6 +667,42 @@ def test_unit_tests_inside_a_mod_folder_do_not_make_the_shipped_copy_stale_or_sh
     (repo / "mods/nav/lib/x.test.ts").write_text("t", encoding="utf-8")
     gen.write(repo)
     assert not (repo / "bundles/b-mod/mods/nav/lib/x.test.ts").exists()
+
+
+def test_a_mod_with_modules_and_command_hooks_loads_renders_and_keeps_its_manifest(tmp_path):
+    """The navigator declares command hooks beside its modules (workflow-engine D-1)."""
+    repo = _mod_repo(tmp_path)
+    hooks = {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [
+        {"type": "command", "command": "node ${CLAUDE_PLUGIN_ROOT}/mods/nav/hook.mjs", "timeout": 30}]}]},
+        "modules": ["./register.tsx"]}
+    (repo / "mods/nav/hooks.json").write_text(json.dumps(hooks), encoding="utf-8")
+    assert gen.load(repo)["bundles"][-1]["mods"] == ["nav"]
+    _, links = gen.render(repo)
+    assert any("/data/" in k for k in links)  # still a modules mod
+    manifest = json.loads(gen.plugin_manifests(repo)["bundles/b-mod/.claude-plugin/plugin.json"])
+    assert manifest["hooks"] == ["./mods/nav/hooks.json"]
+    assert manifest["types"] == "./mods/nav/types.d.ts" and "userConfig" in manifest
+    gen.write(repo)
+    assert gen.gate_errors(repo) == []
+
+
+def test_a_modules_mod_with_an_empty_config_json_declares_no_user_config(tmp_path):
+    repo = _mod_repo(tmp_path)
+    (repo / "mods/nav/config.json").write_text("{}\n", encoding="utf-8")
+    manifest = json.loads(gen.plugin_manifests(repo)["bundles/b-mod/.claude-plugin/plugin.json"])
+    assert "userConfig" not in manifest and manifest["types"] == "./mods/nav/types.d.ts"
+
+
+def test_fixtures_inside_a_mod_are_not_copied_nor_compared(tmp_path):
+    repo = _mod_repo(tmp_path)
+    (repo / "mods/nav/lib/fixtures/orca").mkdir(parents=True)
+    (repo / "mods/nav/lib/fixtures/orca/a.jsonl").write_text("{}", encoding="utf-8")
+    (repo / "mods/nav/lib/keep.ts").write_text("x", encoding="utf-8")
+    gen.write(repo)
+    assert not (repo / "bundles/b-mod/mods/nav/lib/fixtures").exists()
+    assert (repo / "bundles/b-mod/mods/nav/lib/keep.ts").is_file()
+    (repo / "mods/nav/lib/fixtures/orca/b.jsonl").write_text("{}", encoding="utf-8")
+    assert gen.gate_errors(repo) == []
 
 
 def test_a_mod_copy_never_takes_dotfiles_and_a_symlink_fails(tmp_path):

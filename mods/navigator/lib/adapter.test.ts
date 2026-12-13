@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { EMPTY } from './state.ts'
-import { appendWarned, callOutcome, cacheOf, contextOutput, denyOutput, ghViewArgs, globBase, inlineReading, mainTranscript, parseActs,
+import { actLine, appendWarned, callOutcome, denialReport, cacheOf, contextOutput, denyOutput, ghViewArgs, globBase, inlineReading, mainTranscript, parseActs,
   parseInput, parsePrompt, parsePrView, parseWarnedRecord, reusableCache, subagentsDir } from './adapter.ts'
 import type { Carry } from './transcript.ts'
 
@@ -93,6 +93,24 @@ test('globBase: the folder a glob starts from, up to its first wildcard', () => 
   assert.equal(globBase('openspec/changes/*/evidence/*.md'), 'openspec/changes')
   assert.equal(globBase('**/x.md'), '')
   assert.equal(globBase('docs/[ab]/x'), 'docs')
+})
+
+test('actLine is the one format of the acts log: parseActs reads back what it wrote; the log ends each act with a newline', () => {
+  const act = { at: 5, signal: { kind: 'SetMode' as const, id: 'mode:5:ab', mode: 'loose' as const } }
+  const line = actLine(act.at, act.signal)
+  assert.ok(!line.includes('\n'))
+  assert.deepEqual(parseActs(`${line}\n${actLine(6, { kind: 'Accepted', id: 'accept:6:k', keys: ['k'] })}\n`).map(a => a.signal.kind), ['SetMode', 'Accepted'])
+  assert.deepEqual(parseActs(line), [act])
+})
+
+test('denialReport: the session\'s last denial with its accept line; none kept, or a kept file that is no denial, says so plainly', () => {
+  const kept = JSON.stringify({ at: 1, toolUseId: 't', tool: 'Bash', reason: 'ops/g has no passing result', person: 'navigator (strict): to go on anyway\nnavigator: accept process:gate:p:g "<reason>"' })
+  const text = denialReport(kept)
+  assert.match(text, /Bash/)
+  assert.match(text, /ops\/g has no passing result/)
+  assert.match(text, /navigator: accept process:gate:p:g "<reason>"/)
+  for (const none of [null, '', 'not json', '{"reason":3}', '[]']) assert.match(denialReport(none), /no denial/i, String(none))
+  assert.ok(!denialReport(JSON.stringify({ reason: 'r', tool: 'Edit' })).includes('undefined')) // a denial without a person text
 })
 
 test('parseActs keeps well-formed acts of the log in order and skips the rest', () => {

@@ -3,7 +3,7 @@
 // person's acts (D-4). Mode and acceptances never come from the transcript, whatever its text holds (INV-2).
 
 import { relativeTo } from './root.ts'
-import { EMPTY, reduce, type NavState, type Settings, type Signal } from './state.ts'
+import { EMPTY, reduce, type NavState, type Signal } from './state.ts'
 
 export type Usage = { input_tokens: number; output_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number }
 
@@ -43,7 +43,6 @@ export type Input = {
   reads: Signal[]
   /** The whole acts log, in log order. */
   acts: Act[]
-  settings?: Settings
 }
 
 type Rec = Record<string, unknown>
@@ -125,7 +124,6 @@ export function replay(carry: Carry | null, bytes: Uint8Array, input: Input): Ca
   let model = carry?.model ?? ''
   let held = [...(carry?.reads ?? [])]
   const queue = input.acts.slice(applied)
-  const settings = input.settings ?? { band: EMPTY.display.band, statusLine: EMPTY.display.line }
   const send = (s: Signal) => { state = reduce(state, s) }
   const started = () => state.sessionId !== ''
   /** The acts logged up to `time` happened before what comes next. */
@@ -212,7 +210,7 @@ export function replay(carry: Carry | null, bytes: Uint8Array, input: Input): Ca
     if (!started()) {
       const sessionId = str(e['sessionId'])
       if (!sessionId) return
-      send({ kind: 'Started', id: `${uuid}:0:Started`, sessionId, ...settings, interactive: e['entrypoint'] !== 'sdk-cli' })
+      send({ kind: 'Started', id: `${uuid}:0:Started`, sessionId, interactive: e['entrypoint'] !== 'sdk-cli' })
       held.forEach(r => send(redate(r, at)))
       held = []
     }

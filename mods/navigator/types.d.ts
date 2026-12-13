@@ -1,8 +1,6 @@
 // The $.state contract of the navigator mod (design §3): one session atom holding NavState.
 // Self-contained by the engine's rule: lib/state.ts imports these types from here.
 
-export type BandDisplay = 'unfolded' | 'folded' | 'hidden'
-
 export type Group = { title: string; done: number; total: number }
 
 export type Change = {
@@ -169,7 +167,6 @@ export type NavState = {
   sessionTokens: number // main turns' usage summed; subagents carry their own
   usd: number | null // the session's cost as Claude Code reports it
   pending: string | null // a command to submit when the main turn ends (Reconcile EPIC's second step, DD-16)
-  display: { band: BandDisplay; line: boolean }
   seen: string[]
 }
 

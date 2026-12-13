@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { EMPTY, reduce, type Change, type NavState, type Signal, type Workflow } from './state.ts'
 import { decideArchive, decideCommit, decideSpawn, isWarned, reminder, WARN_TAIL } from './strict.ts'
-import { modeText } from './view.ts'
 import { resolveWorkflows } from './workflow.ts'
 
 const REPO = join(import.meta.dirname, '..', '..', '..')
@@ -13,7 +12,7 @@ const { workflows } = resolveWorkflows([{ path, text: readFileSync(join(REPO, pa
 let n = 0
 const id = () => `s${++n}`
 const change: Change = { id: 'x', appetite: 'SMALL', done: 3, total: 9, groups: [], planHash: '', hasDesign: true, hasTasks: true, archived: false }
-const started = (): Signal => ({ kind: 'Started', id: id(), sessionId: 's', band: 'folded', statusLine: true, interactive: true })
+const started = (): Signal => ({ kind: 'Started', id: id(), sessionId: 's', interactive: true })
 // DD-32: the shipped epic-delivery workflow is a building one, where a commit or an archive warns; the deny texts
 // are tested on the same workflow marked shaping, where they still deny.
 const held: Workflow[] = workflows.map(w => ({ ...w, stage: 'shaping' }))
@@ -117,14 +116,14 @@ test('TC-14 strict: deny; drop to loose: allow; a new session is strict again', 
   assert.ok(denied(decideCommit(s)))
   const loose = reduce(s, { kind: 'SetMode', id: id(), mode: 'loose' })
   assert.deepEqual(decideCommit(loose), { allow: true })
-  assert.equal(modeText(loose), '○ loose (strict dropped)')
+  assert.deepEqual(loose.mode, { repo: 'strict', session: 'loose' })
   assert.ok(denied(decideCommit(run(started(), ...read('strict'), started(), ...read('strict')))))
 })
 
 test('the Mode switch works both ways: a loose repo can try strict for the session (DD-35)', () => {
   const s = reduce(run(started(), ...read('loose')), { kind: 'SetMode', id: id(), mode: 'strict' })
   assert.ok(denied(decideCommit(s)))
-  assert.equal(modeText(s), '● strict (this session)')
+  assert.deepEqual(s.mode, { repo: 'loose', session: 'strict' })
   assert.equal(reduce(s, { kind: 'SetMode', id: id(), mode: 'loose' }).mode.session, null)
 })
 

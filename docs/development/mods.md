@@ -1,8 +1,7 @@
 # Mods — the developer guide
 
 A **mod** is the fifth artifact type (see [`governance.md`](governance.md)): a Claude Code hooks
-module that watches session events, shows state above the prompt and in the status line, runs
-commands a person could type, or denies a command. It carries no method. Every rule, threshold and
+module that watches session events, runs commands a person could type, or denies a command. It carries no method. Every rule, threshold and
 phase list it uses is a data file in the skill that owns it, read at run time.
 
 A mod is a hooks module in one of two forms. An **engine `modules` mod** has a `hooks.json` that
@@ -21,11 +20,11 @@ message); `meaningfy-core` carries it. This page is for whoever changes them; th
 
 ```
 mods/navigator/
-  hooks.json      {"hooks": {}, "modules": ["./register.tsx"]}
-  config.json     the settings, rendered into the bundle's plugin.json as userConfig
+  hooks.json      command hooks (hook.mjs, which decides) beside "modules": ["./register.tsx"]
+  config.json     the settings, rendered into the bundle's plugin.json as userConfig ({} for none)
   types.d.ts      the $.state contract (interface PluginState); self-contained, no imports
-  register.tsx    the hooks: events → signals → reduce → state; draws
-  io.ts           register.tsx's I/O half (files, git, the engine), no decisions
+  register.tsx    tracking: events → signals → reduce → state; the /navigator commands; decides nothing
+  io.ts           register.tsx's I/O half (files, git, the engine); may import hook-io.ts
   tsconfig.json   strict type check of lib/
   lib/*.ts        pure functions, no I/O, tested by the *.test.ts beside them (process-drift.ts
                   through phase.test.ts, as it runs)
@@ -77,8 +76,10 @@ renders, for that bundle:
   `types` and `userConfig` when the bundle's modules mod has a `types.d.ts` and a `config.json`.
 
 The generator requires `hooks.json` of every mod, and `config.json`, `types.d.ts` and
-`register.tsx` only when `hooks.json` names `modules`. Only a modules mod gets `data/`. A mod's
-`*.test.mjs` and `*.test.ts` do not ship.
+`register.tsx` only when `hooks.json` names `modules`. A mod may carry both command hooks and
+`modules` (navigator does). `config.json` may be `{}`, and then the plugin declares no `userConfig`.
+Only a modules mod gets `data/`. A mod's `*.test.mjs` and `*.test.ts`, and any `fixtures` folder,
+do not ship, and the byte comparison skips them.
 
 The mod reads its data only under `${plugin root}/data/`, which is the same path in development and
 after install. That is the modules mod's seam. A plain mod has a second one: it may read
@@ -100,8 +101,7 @@ list of its entry in [`dependencies.yaml`](../../dependencies.yaml).
 
 A phase may carry a `criteria` key: `{"succeeds": "...", "fails": "..."}`, two non-empty strings that
 name the evidence of success and of failure. The validator accepts it, checks its shape when it is
-present and never requires it, so a repository's own file need not have it. The band does not show
-it. The default files all have it
+present and never requires it, so a repository's own file need not have it. The default files all have it
 ([`workflows.md`](workflows.md#workflow-files) names the lint that holds that). For example, the
 `decide` phase of epic shaping:
 
@@ -166,11 +166,11 @@ them, then `lib/lean.ts` feeds the subagent and hygiene checks.
 | `tool.call` by a subagent, any tool | `AgentCalled`; `AgentRooted` on its first call |
 | `tool.call` Edit, Write, NotebookEdit | `RootFollowed` first when the lead's file is in another worktree of the repository, then `FileTouched` |
 | `prompt.submit` (typed or Remote Control) | `UserPrompted` |
-| `agent.spawn` (not a resume) | `SpawnAsked` before it runs (strict decides then), `SpawnStarted` before, `SubagentSpawned` and `SpawnResolved` after |
+| `agent.spawn` (not a resume) | `SpawnAsked` before it runs (tracking only; the hook decides), `SpawnStarted` before, `SubagentSpawned` and `SpawnResolved` after |
 | `turn.complete` of a subagent | `SubagentFinished` |
-| `turn.complete` of the main loop | `RootFollowed` (branch re-read, or the fall-back), `AnswerShown`, `ChangeRead`, `AcceptedRead`, `PlanRead`, `PrMerged` (when it can matter), `TurnEnded`, `SetPending` (Reconcile's second step) |
+| `turn.complete` of the main loop | `RootFollowed` (branch re-read, or the fall-back), `AnswerShown`, `ChangeRead`, `AcceptedRead`, `PlanRead`, `PrMerged` (when it can matter), `TurnEnded` |
 | `session.compact` | `Compacted` |
-| `/navigator …` and the band's buttons | `SetBand`, `SetLine`, `SetMode`, `Accepted`, `SetPending`, `ToolRan` (Validate) |
+| `/navigator …` | `SetMode`, `Accepted`, `ToolRan` (Validate); `mode` and `accept` also append the acts-log line the hook appends |
 | `prompt.compose` (strict) | none: adds the phase reminder |
 
 ## no-poll-loops
@@ -236,7 +236,7 @@ come from skillery-performance-improvement D-10.
   the two files (`tsconfig.no-engine.json`) and checks the rest. Run Claude Code once, or load the
   mod, to get the declaration locally.
 - By hand, after a change to `register.tsx`: `claude plugin validate bundles/meaningfy-navigator`,
-  then `claude --plugin-dir bundles/meaningfy-navigator` in this repo, and check the status line
-  and the band on the terminal. On the desktop app, install the bundle from the working-copy
+  then `claude --plugin-dir bundles/meaningfy-navigator` in this repo, and check `/navigator` and a
+  denial on the terminal. On the desktop app, install the bundle from the working-copy
   marketplace and check the same. The checks and their results are recorded under the change's
   `evidence/` folder.

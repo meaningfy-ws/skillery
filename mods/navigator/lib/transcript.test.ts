@@ -92,11 +92,9 @@ test('Started: the first entry with a session id and a time; interactive unless 
   const s = go(t).state
   assert.equal(s.sessionId, SID)
   assert.equal(s.interactive, true)
-  assert.deepEqual(s.display, { band: 'folded', line: true })
   const sdk = transcript('sdk-cli')
   sdk.prompt(1, 'hi')
   assert.equal(go(sdk).state.interactive, false)
-  assert.deepEqual(go(t, { settings: { band: 'hidden', statusLine: false } }).state.display, { band: 'hidden', line: false })
 })
 
 test('a full replay dates the reads at the session start, so a lost cache adds no denial (D-2, Example 3)', () => {

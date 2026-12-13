@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { EMPTY, reduce, revive, settingsFrom } from './state.ts'
+import { EMPTY, reduce, revive } from './state.ts'
 
-const started = (id = 's1', statusLine = true) =>
-  reduce(EMPTY, { kind: 'Started', id, sessionId: id, band: 'folded', statusLine, interactive: true })
+const started = (id = 's1') =>
+  reduce(EMPTY, { kind: 'Started', id, sessionId: id, interactive: true })
 
 test('TC-03 a subagent is listed while it runs, then done with its tokens', () => {
   let s = reduce(started(), { kind: 'SubagentSpawned', id: 'tu1', agentId: 'a1', type: 'implementer', model: 'opus', description: 'task 1.6', at: 1 })
@@ -13,25 +13,9 @@ test('TC-03 a subagent is listed while it runs, then done with its tokens', () =
   assert.deepEqual(s.subagents.map(a => [a.done, a.tokens]), [[true, 1500]])
 })
 
-test('TC-11 the line setting holds for a new session; the toggle only for this one', () => {
-  let s = started('s1', false)
-  assert.equal(s.display.line, false)
-  s = reduce(s, { kind: 'ToggleLine', id: 't1' })
-  assert.equal(s.display.line, true)
-  s = reduce(s, { kind: 'Started', id: 's2', sessionId: 's2', band: 'folded', statusLine: false, interactive: true })
-  assert.equal(s.display.line, false)
-})
-
 test('TC-17 the same signal id twice leaves the state unchanged', () => {
   const once = reduce(started(), { kind: 'SkillLoaded', id: 'k1', name: 'clarity-gate', at: 1 })
   assert.equal(reduce(once, { kind: 'SkillLoaded', id: 'k1', name: 'clarity-gate', at: 1 }), once)
-})
-
-test('the band cycles folded, unfolded, hidden', () => {
-  let s = started()
-  const seen = []
-  for (const id of ['b1', 'b2', 'b3']) { s = reduce(s, { kind: 'ToggleBand', id }); seen.push(s.display.band) }
-  assert.deepEqual(seen, ['unfolded', 'hidden', 'folded'])
 })
 
 test('a stored state of an older shape gets the new fields', () => {
@@ -39,13 +23,6 @@ test('a stored state of an older shape gets the new fields', () => {
   assert.equal(s.sessionId, 'x')
   assert.deepEqual(s.subagents, [])
   assert.equal(revive(undefined), EMPTY)
-})
-
-test('a band button sets the band directly; a hidden band can be shown again', () => {
-  let s = reduce(started(), { kind: 'SetBand', id: 'p1', band: 'hidden' })
-  assert.equal(s.display.band, 'hidden')
-  s = reduce(s, { kind: 'SetBand', id: 'p2', band: 'folded' })
-  assert.equal(s.display.band, 'folded')
 })
 
 // ---------------------------------------------------------------- adversarial (stage 1)
@@ -96,13 +73,13 @@ test('Started clears everything and keeps only its own id as seen, even when rep
   s = reduce(s, skill(1))
   s = reduce(s, { kind: 'ChangeRead', id: 'c1', change: { id: 'x', appetite: null, done: 1, total: 2, groups: [], planHash: '', hasDesign: true, hasTasks: true, archived: false }, openChanges: 2, at: 0 })
   s = reduce(s, { kind: 'SubagentSpawned', id: 'tu', agentId: 'a', type: 't', model: 'm', description: '', at: 1 })
-  const again = reduce(s, { kind: 'Started', id: 's1', sessionId: 's1', band: 'unfolded', statusLine: false, interactive: true })
-  assert.deepEqual(again, { ...EMPTY, sessionId: 's1', display: { band: 'unfolded', line: false }, seen: ['s1'] })
+  const again = reduce(s, { kind: 'Started', id: 's1', sessionId: 's1', interactive: true })
+  assert.deepEqual(again, { ...EMPTY, sessionId: 's1', seen: ['s1'] })
 })
 
 test('after Started a signal id seen in the previous session applies again', () => {
   let s = reduce(started('s1'), skill(1))
-  s = reduce(s, { kind: 'Started', id: 's2', sessionId: 's2', band: 'folded', statusLine: true, interactive: true })
+  s = reduce(s, { kind: 'Started', id: 's2', sessionId: 's2', interactive: true })
   assert.equal(reduce(s, skill(1)).skills.length, 1)
 })
 
@@ -116,11 +93,6 @@ test('reduce does not mutate its input, even a frozen one, and never EMPTY', () 
 })
 
 
-test('a band value outside the cycle goes back to folded on toggle', () => {
-  const s = { ...started(), display: { band: 'weird' as never, line: true } }
-  assert.equal(reduce(s, { kind: 'ToggleBand', id: 'b' }).display.band, 'folded')
-})
-
 test('revive of non-objects and arrays gives a usable state', () => {
   for (const junk of [null, 'str', 42, true, [], undefined]) {
     const s = revive(junk)
@@ -129,20 +101,13 @@ test('revive of non-objects and arrays gives a usable state', () => {
 })
 
 test('revive of a stored state with wrongly typed fields still reduces', () => {
-  for (const bad of [{ seen: null }, { seen: 'abc' }, { skills: null }, { subagents: {} }, { display: null }]) {
-    assert.doesNotThrow(() => reduce(revive(bad), { kind: 'ToggleBand', id: 'x' }), JSON.stringify(bad))
+  for (const bad of [{ seen: null }, { seen: 'abc' }, { skills: null }, { subagents: {} }, { mode: null }]) {
     assert.doesNotThrow(() => reduce(revive(bad), skill(1)), JSON.stringify(bad))
   }
 })
 
 test('revive keeps stored extra fields of a later version', () => {
   assert.equal((revive({ version: 2, future: 1 }) as Record<string, unknown>)['future'], 1)
-})
-
-test('settingsFrom: known values pass, anything else takes the default', () => {
-  assert.deepEqual(settingsFrom({ band: 'hidden', statusLine: false }), { band: 'hidden', statusLine: false })
-  assert.deepEqual(settingsFrom({ band: 'sideways', statusLine: 'no' }), { band: 'folded', statusLine: true })
-  assert.deepEqual(settingsFrom({}), { band: 'folded', statusLine: true })
 })
 
 
