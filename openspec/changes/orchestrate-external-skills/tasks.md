@@ -84,7 +84,7 @@ steps and the second CLI they name are history, in
 - [ ] 2.1 Write the failing tests ([D-11](design.md#d-11), [D-10](design.md#d-10)). In
   `tests/test_repo_lint_negative.py`, on synthetic roots: OES-TC-6 a `skills/` folder in no row;
   OES-TC-7 a row naming an unregistered external skill; OES-TC-8 an external skill in another
-  bundle's reference; OES-TC-9 a root without `skills/skill-orchestration` (the check returns
+  bundle's reference (only the "belongs to bundle" message); OES-TC-9 a root without `skills/skill-orchestration` (the check returns
   nothing); OES-TC-10 an agent in column 2 passes; OES-TC-11 a Meaningfy name after the colon in
   column 3 is not read as external; OES-TC-13 a registered external skill in no row; OES-TC-14 a
   column-2 name that is neither a skill nor an agent; OES-TC-15 a complete synthetic root (every
@@ -107,8 +107,9 @@ steps and the second CLI they name are history, in
 
 Acceptance demo 2a ([D-37](design.md#d-37)): the real tree is silent (no
 `skills/skill-orchestration`). On a scratch copy that adds `skills/skill-orchestration/SKILL.md`
-and a one-row `references/meaningfy-core.md`, `make lint` names the skills in no row, among them a
-skill folder added without a row.
+and a one-row `references/meaningfy-core.md`, `make lint | grep orchestration_coverage` names the
+skills in no row, among them a skill folder added without a row (the bare scratch skill also fails
+other checks; they are not part of the demo).
 
 ### Stage 2b: the skill (drafted now; pull request on [D-30](design.md#d-30)'s signal)
 

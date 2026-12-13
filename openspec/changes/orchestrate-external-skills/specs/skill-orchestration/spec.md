@@ -16,8 +16,8 @@ sit in one reference per bundle, opened only when the goal belongs to that bundl
 
 ### Requirement: Every skill is reachable through a row
 Every folder of `skills/` other than `skill-orchestration` itself, and every skill named in a register entry with a `bundle` SHALL appear in
-at least one row of the orchestrator. Every external skill named in a row SHALL be registered, and
-SHALL sit in the reference of its own bundle. Validation SHALL fail when any of these does not hold
+at least one row of the orchestrator. Every external skill named in a row SHALL be registered, and,
+when its register entry has a `bundle`, SHALL sit in the reference of that bundle. Validation SHALL fail when any of these does not hold
 (DEC-3; design D-11).
 
 #### Scenario: A new skill without a row

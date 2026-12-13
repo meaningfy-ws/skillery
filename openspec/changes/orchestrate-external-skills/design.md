@@ -19,7 +19,7 @@ Measured on `develop` `5d636db`, 2026-12-05; re-measured on `73721353`, 2026-12-
 
 | Fact | Value |
 |---|---|
-| Register | `dependencies.yaml` holds five `kind: skill` entries with a `bundle` key (D-3) and `skills-cli` (pin 1.8.1). Required keys: `name`, `kind`, `source`, `pin`, `provenance`, `used_by`, `claude_install`. Two entries list `skills:` with no `bundle`: `superpowers` and `openspec` (D-11 says how they count) |
+| Register | `dependencies.yaml` holds five `kind: skill` entries with a `bundle` key (D-3) and `skills-cli` (pin 1.8.1). Required keys: `name`, `kind`, `source`, `pin`, `provenance`, `used_by`, `claude_install`. Two entries list `skills:` with no `bundle`: `superpowers` and `OpenSpec` (D-11 says how they count) |
 | Forks and pins | `meaningfy-ws/agent-rules-books` at `893a88a6fce3a80c565bf39ac65021b43a8b2990` (8 sets); `meaningfy-ws/wondel-ai-skills` at `c5265583b1a9740f06831e1d3e89b35bba3eb430` (16 skills). 24 reading records in `evidence/reading/` |
 | Generated dependency tables | `tools/skill_inventory.py` `_DEP_TABLES`: `plugins`, `mcp`, `mcp-setup`, `external-skills-claude`; `DEPENDENCY_DOCS`: `docs/environment/external-dependencies.md`, `mcp-setup.md`, `setup-claude.md`. A listed doc that does not exist is skipped |
 | Checks | `ALL_CHECKS` in `tools/repo_lint/lint.py`, including `prose_budget` (24,576 bytes of body plus references), `reference_pointers`, `use_case_coverage`, `use_case_changes_registered`, `opencode_retired` (no line naming opencode, "dual-cli" or "both CLIs" outside its allow-list; `skills/` is not on it), agent bodies at most 40 lines |
@@ -185,15 +185,17 @@ standard from its first commit and is not listed in `skill-budget.yaml` (DEC-11)
 
   Every Meaningfy skill is reachable (DEC-3). One row may name several Meaningfy skills that serve
   one goal. Rows for offers, messages, posts and contracts also name the review profile of the
-  owning skill (D-30 I-1).
+  owning skill (D-30 I-1), in column 4 ("the review profile of `proposal-writing`"); column 2
+  holds only skill and agent names. In column 3, a Meaningfy name stands only after a colon or
+  without backticks, since D-11 reads every other backticked name there as external.
 - **Install commands:** `assets/install.md`, one generated table, key `external-skills-install`,
   marker `<!-- GENERATED:dependencies:external-skills-install -->`, columns Bundle, Skill,
   Install, one row per registered external skill. Each command is the entry's `claude_install`
   with the argument after `--skill` (up to ` --agent`) replaced by that one skill.
   `render_dependencies` writes one row per register entry today, so for this table it expands each
   `bundle` entry into one row per name of its `skills:` list. An install field with no `--skill`
-  raises `ValueError` naming the entry, which stops `make skill-inventory` and shows as a drift
-  error in `make validate`. The fallback sentence takes its command
+  raises `ValueError` naming the entry, which fails `make skill-inventory` and the drift test in
+  `make validate` with that error. The fallback sentence takes its command
   from here. It is under `assets/`, outside the prose budget, so a register edit never pushes the
   skill over budget.
 
@@ -214,8 +216,9 @@ entry sits in the reference of that bundle.
 **Registered** (owner, 2026-12-13, gate run 5 finding 1): a name is registered when it appears in
 the `skills:` list of any `dependencies.yaml` entry, with or without `bundle`. Coverage ("in no
 row") and placement ("belongs to bundle") apply only to names of `bundle` entries. So a
-`superpowers` or `openspec` name (such as `brainstorming`) may sit in any reference's column 3 and
-need not sit in any.
+`superpowers` or `OpenSpec` name (such as `brainstorming`) may sit in any reference's column 3 and
+need not sit in any. A `bundle` entry's name that sits only in another bundle's reference still
+counts as in a row: only the "belongs to bundle" message is reported for it.
 
 How a row is read: a table line of a `references/<bundle>.md` file below its header line and its
 `|---|` separator line, which is skipped. Rows are counted from 1 over those data lines, per file.
@@ -235,8 +238,8 @@ has an empty column 3. Messages:
 Once 2b has merged, a skill another active change adds fails this check on that change's rebase;
 2b's pull request ends by telling the leads of the active changes that a new skill needs a row.
 
-Test ids carry the prefix `OES-` (this change), because `TC-6` to `TC-12` already name other tests
-in `tests/test_repo_lint_negative.py`.
+Test ids carry the prefix `OES-` (this change), because `TC-1` to `TC-17` already name other tests
+in `tests/test_repo_lint_negative.py` and `tests/test_skill_inventory.py`.
 
 <a id="d-12"></a>
 ### D-12 Description and probes (Rabbit-holes, "A description that fires on everything")
@@ -501,7 +504,7 @@ proofs write only in scratch folders and evidence files.
 | Failure mode | How it is detected | Expected handling |
 |---|---|---|
 | A registered name shadows a `skills/` folder or is listed twice | `make validate` (`_dep_skills`) | Renaming is not ours; ask the owner |
-| An install field has no `--skill` | the `external-skills-install` render raises `ValueError` naming the entry (`make skill-inventory`; drift in `make validate`) | Fix the entry's command |
+| An install field has no `--skill` | the `external-skills-install` render raises `ValueError` naming the entry (fails `make skill-inventory` and the drift test) | Fix the entry's command |
 | A file under `references/` is not named after a bundle | `orchestration_coverage` | Rename it to its bundle or fold it into one |
 | The setup docs are stale after a register edit | `make validate` (drift) | `make skill-inventory` |
 | The orchestrator is over 24 KB | `prose_budget` | Merge rows by goal; never an exception |
