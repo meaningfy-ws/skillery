@@ -73,7 +73,8 @@ is there, stop and say in one line: "The rulebook skill is not installed; the ru
 4. **Golden examples.** Run `check --golden`. A failing example is a flag.
 5. **Candidates.** List the `kind: rule` notes in `00 Inbox/proposed/` (`status: idea`).
 6. **Report.** One table: rule, flag, proposal (below). Candidates last. Keep it to what needs a
-   decision; a rule with no flag is not listed.
+   decision; a rule with no flag is not listed. When the report is shown or written, and only when
+   it is complete, run `rules.py reported`: it stamps today's date, and the load nudge stays quiet.
 7. **Decide.** The owner answers each row. Nothing is applied without an answer; an unanswered row
    waits for next week.
 8. **Apply** in the same session, through the script: `retire R-NNNN --reason "..."`, `update`,
