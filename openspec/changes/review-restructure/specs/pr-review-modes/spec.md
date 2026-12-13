@@ -4,11 +4,12 @@
 A reviewer SHALL report every Critical in full, at most five Warnings per lens, one line each, the
 most serious first, and no Suggestion unless the brief asks for refactoring. When it leaves
 Warnings out it SHALL say how many, per lens. The result line SHALL keep its fields, its `findings`
-counting what is reported; a grouped run MAY write one result line per lens, with the same fields. The cap SHALL be lifted when the brief says that the EPIC fixes every
+counting what is reported; a grouped run SHALL write one result line per lens id, with the same fields. The cap SHALL be lifted when the brief says that the EPIC fixes every
 accepted finding. `meaningfy-code-review` SHALL calibrate Critical with one example per lens:
 `security` a guard that fails open; `correctness` behaviour that diverges from a spec scenario, an
 acceptance scenario with no test, or a page that states wrong behaviour; `design` a broken layer
-rule, a contradicted decision record, or a defect that loses data or hides an error (DEC-7, D-6).
+rule, a contradicted decision record, or a defect that loses data or hides an error
+(review-restructure DEC-7, D-7).
 
 #### Scenario: Twelve Warnings
 - **WHEN** one lens finds two Criticals and twelve Warnings
@@ -28,7 +29,7 @@ passed in the stage's gate report. The brief SHALL list those checks. The `corre
 report, as a Warning, a test that repeats an equivalence class or proves again at a higher tier
 what a lower one proves, citing the `cosmic-python` testing checklist. The `security` lens and the
 security checklist the tester receives SHALL include `AP-SPARQL-FROM-STRINGS`, and SHALL NOT skip
-it on a Semgrep pass, since that check sees only f-strings (DEC-8, D-6).
+it on a Semgrep pass, since that check sees only f-strings (review-restructure DEC-7, D-7).
 
 #### Scenario: Lint already covers it
 - **WHEN** the brief lists import-linter as passed and the `design` lens meets a layer question
@@ -78,8 +79,8 @@ change with a recorded risk keeps its set, the risk named as a focus. The `code-
 SHALL accept a single lens or the group `correctness`+`design`, and SHALL refuse any other
 several-lens brief that cites no recorded decision or active project rule, including one that puts
 all three lenses in one run. A brief that names a retired lens id (L1 to L5) SHALL be answered with
-the map to the new ids and the accepted groups (DEC-3, D-4; delivery-economy DEC-14, DEC-18, D-5,
-D-14).
+the map to the new ids and the accepted groups (review-restructure DEC-2, DEC-3, DEC-6, D-4, D-7;
+delivery-economy DEC-14, DEC-18, D-5, D-14).
 
 #### Scenario: A full standalone review
 
