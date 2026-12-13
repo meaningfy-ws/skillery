@@ -58,6 +58,7 @@ owner before the meeting: none".
 
 Read `references/conversation-tools.md` when choosing the tools for a meeting: it adds Meaningfy's
 discovery flow, the conditions on commercial teaching and listening, and when each is not used.
+External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 
 ### After: notes, follow-up, next step
 

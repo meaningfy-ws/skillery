@@ -14,7 +14,7 @@ The only statement of the method and of where each source applies; the other ref
 8. **Try small, human, counter-intuitive moves first** (Sutherland). Before rewriting a sequence, try a phone call instead of a mail, owning a delay, a different sender, or a sharper subject.
 9. **Value, not price** (Hormozi). Apply the value equation and the risk-and-blame cover from the dossier. Never discount; trade scope, timing, or a bonus that removes a named objection.
 10. **Teach, tailor, take control** (Challenger). Lead a first touch or a first meeting with one insight from [insights](insights.md), tailored to their role and to what their profile says they care about. Then take control of the next step and of the money conversation, calmly and with reasons: constructive tension, never pressure.
-11. **Tactical empathy** (Voss). Listen first ([conversation-tools](conversation-tools.md)); only then talk about the solution.
+11. **Listening first.** For the technique, use `negotiation` through `skill-orchestration`; our limits are under *Where each source is not used*.
 12. **The other person's reasons** (Robbins). Read what moves each person from what they said and did: reward, a cause they believe in, recognition, safety. Record it in their profile (`sales-accounts`, *How they decide*) and speak to it honestly. The owner's state and preparation are their own work, not client-facing text.
 13. **Notes and speed** (Bloch). Notes during the meeting; actions into Odoo.
 
