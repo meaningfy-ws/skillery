@@ -1,23 +1,24 @@
-# Hand-over: review-restructure, after stage 1
+# Hand-over: review-restructure, after stage 2
 
 ## Done
-Stage 1, PR #497 (merged by the merge command after this note).
+Stage 2, PR #504 (merged by the merge command after this note).
+Merged PRs of this EPIC: #497, #504.
 
 ## Decided since the PLAN
-DD-1, DD-2, DD-3, DD-4 (design.md, Delivery decisions).
+DD-1 to DD-12 (design.md, Delivery decisions).
 
 ## Open
-- Task 2.10 (folded in by #493) is re-checked at stage 2's start against the task-size caps and
-  the decisions; a break re-runs clarity-gate on the changed part only.
-- The GitNexus index lags while the MCP server holds the graph lock; `detect_changes` then
-  over-reports. Confirm callers with `git grep`.
-- `lead-economy` landed first (#498) and stage 1 merged develop in; `design.md` sits 3 bytes under
-  its budget, so stage 2's decisions need terse wording or the exempt list.
+- Task 3.3: the follow-up issue (DD-5's other sign-off places, DD-10, the floor of DD-11 and
+  DD-12), filed only on the owner's yes.
+- The acceptance demo (LARGE: it runs) waits for the developer; `evidence/acceptance.md`.
+- The GitNexus index lags while the MCP server holds the graph lock; counts are floors.
+- `role-rules` builds on `mods/navigator/lib/workflow.ts`; `evidence-scope` holds its
+  `stage-check` and `team-and-briefs.md` edits until this change is archived.
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md D-2 to D-4 and D-7 to D-9,
-plan-tables.md T-1 and T-4, inputs/ (the folded scenario sign-off seed and handover,
-from-flow-delivery.md).
+Close, task 3.1, then the demo, docs owed, 3.2. Read first: tasks.md §3, design.md D-5, D-6,
+DD-7 (remove the change from `.design-budget-exempt` at the archive).
 
 ## Prompt
-Start on sonnet (guardrails §5). Act as the team lead. Deliver stage 2 of openspec/changes/review-restructure from handover.md.
+Start on sonnet (guardrails §5). Act as the team lead. Close openspec/changes/review-restructure
+from handover.md: 3.1, the acceptance demo, docs owed, then 3.2.
