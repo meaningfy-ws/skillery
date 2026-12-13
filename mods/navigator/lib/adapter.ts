@@ -115,6 +115,16 @@ export const blockOutput = (reason: string): HookOutput => ({ decision: 'block',
 export const contextOutput = (event: 'PreToolUse' | 'PostToolUse' | 'UserPromptSubmit', text: string): HookOutput =>
   ({ hookSpecificOutput: { hookEventName: event, additionalContext: text }, systemMessage: text })
 
+/** Context for the model alone (the phase reminder, D-14): the person is not shown it on every prompt. */
+export const modelContext = (event: 'SessionStart' | 'UserPromptSubmit', text: string): HookOutput =>
+  ({ hookSpecificOutput: { hookEventName: event, additionalContext: text } })
+
+/** `out` with `text` after the context it already holds, the person's message kept as it is. */
+export function withContext(out: HookOutput, event: 'SessionStart' | 'UserPromptSubmit', text: string): HookOutput {
+  const held = (out['hookSpecificOutput'] as { additionalContext?: string } | undefined)?.additionalContext
+  return { ...out, hookSpecificOutput: { hookEventName: event, additionalContext: held ? `${held}\n${text}` : text } }
+}
+
 // ---------------------------------------------------------------- inline checks and pull requests (D-3, T-1)
 
 export const INLINE_LIMIT_MS = 10_000
@@ -155,7 +165,7 @@ export const globBase = (glob: string) => {
 
 // ---------------------------------------------------------------- the acts log and the warning record
 
-const ACTS = ['UserPrompted', 'SetMode', 'Accepted']
+const ACTS = ['UserPrompted', 'SetMode', 'Accepted', 'TurnEnded']
 
 /** The acts log (D-4, written by 3.3): one `Act` per line; a line that is none is skipped. */
 export function parseActs(text: string): Act[] {

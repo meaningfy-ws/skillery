@@ -7,8 +7,8 @@ import { EMPTY, reduce, type NavState, type Settings, type Signal } from './stat
 
 export type Usage = { input_tokens: number; output_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number }
 
-/** A person's signal with the time its prompt was logged (D-4): UserPrompted, SetMode or Accepted. */
-export type Act = { at: number; signal: Extract<Signal, { kind: 'UserPrompted' | 'SetMode' | 'Accepted' }> }
+/** A signal with the time the hook logged it (D-4): the person's UserPrompted, SetMode or Accepted, and the lead's TurnEnded (D-14). */
+export type Act = { at: number; signal: Extract<Signal, { kind: 'UserPrompted' | 'SetMode' | 'Accepted' | 'TurnEnded' }> }
 
 /** A tool use whose result has not come yet (DD-16): it raises nothing that claims it ran until it does (DD-2). */
 export type OpenCall = {

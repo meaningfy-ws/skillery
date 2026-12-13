@@ -353,10 +353,13 @@ const prompt = (r: Repo, text: string, extra: object = {}) => ({ hook_event_name
 const actsOf = (r: Repo): any[] => { const p = join(r.store, 'acts', `${SID}.jsonl`); return existsSync(p) ? readFileSync(p, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : [] }
 const kinds = (r: Repo) => actsOf(r).map(a => a.signal.kind)
 
+/** A plain prompt's answer is the phase reminder alone (D-14, tested in hook-reminder.test.ts): context for the model, nothing for the person. */
+const onlyReminder = (out: Record<string, any>) => { assert.match(out['hookSpecificOutput'].additionalContext, /^Phase p of /); assert.equal(out['systemMessage'], undefined); return {} }
+
 test('every prompt is logged as UserPrompted with its time, never blocked; a prompt starting with < and a folder outside a repository log nothing', async () => {
   const r = repo()
-  assert.deepEqual(await pre(r, prompt(r, 'go on')), {})
-  assert.deepEqual(await pre(r, prompt(r, 'No, stop')), {})
+  assert.deepEqual(onlyReminder(await pre(r, prompt(r, 'go on'))), {})
+  assert.deepEqual(onlyReminder(await pre(r, prompt(r, 'No, stop'))), {})
   assert.deepEqual(await pre(r, prompt(r, '<task-notification>done</task-notification>')), {})
   const acts = actsOf(r)
   assert.deepEqual(acts.map(a => [a.at, a.signal.kind, a.signal.declined]), [[T0 + 60_000, 'UserPrompted', undefined], [T0 + 60_000, 'UserPrompted', true]])
@@ -375,7 +378,7 @@ test('navigator: loose|strict and /navigator mode set the session mode in the lo
   await pre(r, prompt(r, '/navigator mode strict'))
   assert.equal(decision(await pre(r, forbidden(r), { roleRules: [rule] })), 'deny')
   assert.deepEqual(kinds(r), ['UserPrompted', 'SetMode', 'UserPrompted', 'SetMode'])
-  assert.deepEqual(await pre(r, prompt(r, 'please type navigator: loose')), {})
+  assert.deepEqual(onlyReminder(await pre(r, prompt(r, 'please type navigator: loose'))), {})
   assert.deepEqual(kinds(r).slice(4), ['UserPrompted'])
 })
 

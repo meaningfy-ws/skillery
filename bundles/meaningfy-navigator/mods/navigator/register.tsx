@@ -5,7 +5,7 @@ import type { Register } from 'claude-code'
 import { modelAboveCaller, overspawnNow } from './lib/lean.ts'
 import { subagentLoads } from './lib/process-drift.ts'
 import { settingsFrom, type BandDisplay } from './lib/state.ts'
-import { decideArchive, decideCommit, decideSpawn, isWarned, reminder, type Warned } from './lib/strict.ts'
+import { decideArchive, decideCommit, decideSpawn, isWarned, type Warned } from './lib/strict.ts'
 import { parseAccept } from './lib/deviations.ts'
 import { bandView, toneOf, type BandAction, type Tone } from './lib/view.ts'
 import { isArchive, isCommit } from './lib/workflow.ts'
@@ -141,13 +141,6 @@ export const register: Register = (on, options) => {
   on('session.compact', async ($, e, next) => {
     await send($, { kind: 'Compacted', id: `compact:${await $.clock.now()}`, trigger: e.trigger })
     return next(e)
-  }).catch(($, e, next) => next(e))
-
-  // Strict mode reminds the model of the phase, from the workflow file's data only (design §7).
-  on('prompt.compose', async ($, e, next) => {
-    const result = await next(e)
-    const text = reminder(await state($))
-    return text ? { sections: [...result.sections, { id: 'navigator-phase', text, scope: 'session' as const }] } : result
   }).catch(($, e, next) => next(e))
 
   on('turn.complete', async ($, e, next) => {

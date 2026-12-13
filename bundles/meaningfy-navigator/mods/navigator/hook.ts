@@ -7,8 +7,8 @@
 import { randomUUID } from 'node:crypto'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { blockOutput, cacheOf, callOutcome, contextOutput, denyOutput, ghViewArgs, inlineReading, mainTranscript, parseActs, parseInput, parsePrompt, parsePrView,
-  parseWarnedRecord, reusableCache, subagentsDir, appendWarned, type HookInput, type HookOutput, type WarnedRecord } from './lib/adapter.ts'
+import { blockOutput, cacheOf, callOutcome, contextOutput, denyOutput, ghViewArgs, inlineReading, mainTranscript, modelContext, parseActs, parseInput, parsePrompt,
+  parsePrView, parseWarnedRecord, reusableCache, subagentsDir, withContext, appendWarned, type HookInput, type HookOutput, type WarnedRecord } from './lib/adapter.ts'
 import { ARCHIVE_DIR, acceptTarget, appendDeviation, deviationsPath, parseDeviations } from './lib/deviations.ts'
 import { fillPlaceholders, readResult, resultDir, resultPath, treeKey, type Reading } from './lib/gate-check.ts'
 import { askRoleRules, consentAction, decideCall, gatesGuarding, needs, orcaTail, recognise, ROLE_RULES, roleCall, type Action, type Call, type Facts,
@@ -21,10 +21,10 @@ import { changeSignal, workflowsSignal } from './lib/repo-reads.ts'
 import { decideRoot, dirOf, rebranched, relativeTo } from './lib/root.ts'
 import { EMPTY, reduce, type NavState, type Root, type Signal } from './lib/state.ts'
 import { latestOf, stopReason, stoppingChecks, type Latest } from './lib/stop.ts'
-import { personText, isWarned, type Decision } from './lib/strict.ts'
-import { replay, type Act, type Carry } from './lib/transcript.ts'
+import { personText, isWarned, reminder, type Decision } from './lib/strict.ts'
+import { replay, type Act, type Carry, type Usage } from './lib/transcript.ts'
 import { isStrict, safeChangeId } from './lib/workflow.ts'
-import { appendLine, gh, gitIn, globHolds, nodeFs, readFrom, readInventory, readSubagentSkills, readText, readThresholds, realPaths, remove, repoFacts, rootAt,
+import { appendLine, gh, gitIn, gitOut, globHolds, nodeFs, readFrom, readInventory, readSubagentSkills, readText, readThresholds, realPaths, remove, repoFacts, rootAt,
   runInline, statFile, storeOf, writeAtomic } from './hook-io.ts'
 
 /** Seams for tests and for the stages that follow; production passes none. */
@@ -51,14 +51,15 @@ export async function main(raw: object, opts: Options = {}): Promise<HookOutput>
   const ctx: Ctx = { pluginRoot: opts.pluginRoot ?? PLUGIN_ROOT, rules: (opts.roleRules ?? ROLE_RULES) as readonly RoleRule<unknown>[], env: opts.env ?? process.env, now: opts.now ?? Date.now }
   if (input.event === 'PreToolUse') return preToolUse(input, ctx)
   if (input.event === 'PostToolUse' || input.event === 'PostToolUseFailure') return postToolUse(input, ctx)
-  if (input.event === 'UserPromptSubmit') return userPromptSubmit(input, ctx)
+  if (input.event === 'UserPromptSubmit') return withReminder(input, ctx, await userPromptSubmit(input, ctx))
+  if (input.event === 'SessionStart') return withReminder(input, ctx, NONE)
   if (input.event === 'Stop') return stop(input, ctx)
-  return NONE // SessionStart and the rest arrive with task 3.7; SubagentStop is never blocked (D-10)
+  return NONE // SubagentStop is never blocked (D-10)
 }
 
 // ---------------------------------------------------------------- the state of the session (D-2)
 
-type Session = { store: string; state: NavState; model: string; root: Root; mainPath: string }
+type Session = { store: string; state: NavState; model: string; root: Root; mainPath: string; usage: Usage | null }
 
 /** Store, main's transcript, cache, reads and replay: the state this call decides on. The cache is saved before any decision. */
 async function sessionOf(input: HookInput, ctx: Ctx, callId: string, lenient = false): Promise<Session | null> {
@@ -92,13 +93,13 @@ async function sessionOf(input: HookInput, ctx: Ctx, callId: string, lenient = f
     const text = change.change.archived ? null : await readText(deviationsPath(root.path, change.change.id))
     reads.push({ kind: 'AcceptedRead', id: `accepted:${callId}`, keys: text === null ? [] : [...parseDeviations(text)] })
   }
-  if (!file) return { store, state: reads.reduce(reduce, EMPTY), model: '', root, mainPath }
+  if (!file) return { store, state: reads.reduce(reduce, EMPTY), model: '', root, mainPath, usage: null }
   const acts = parseActs((await readText(join(store, 'acts', `${input.sessionId}.jsonl`))) ?? '')
 
   const bytes = await readFrom(mainPath, carry?.offset ?? 0)
   const next = replay(carry, bytes, { reads, acts })
   await writeAtomic(cachePath, JSON.stringify(cacheOf(file.inode, next))).catch(() => {}) // a speed-up only
-  return { store, state: next.state, model: next.model, root, mainPath }
+  return { store, state: next.state, model: next.model, root, mainPath, usage: next.usage }
 }
 
 /** The followed root: the one carried, else this folder's; a lead's edit in another tree of the repository moves it (D-2), and the
@@ -297,6 +298,18 @@ async function userPromptSubmit(input: HookInput, ctx: Ctx): Promise<HookOutput>
   return say(`Navigator: ${p.key} accepted${target.kind === 'file' ? ` in ${relativeTo(session?.state.root?.path ?? null, target.path)}` : ' for this session'}.`)
 }
 
+// ---------------------------------------------------------------- the phase reminder (D-14)
+
+/** `out` plus the phase reminder as context for the model, on `SessionStart` and on a prompt that is not a notice: the current
+ *  phase's data and the runner command of each stored check gate. No workflow, loose mode or no repository: `out` as it is. */
+async function withReminder(input: HookInput, ctx: Ctx, out: HookOutput): Promise<HookOutput> {
+  const event = input.event === 'SessionStart' ? 'SessionStart' : 'UserPromptSubmit'
+  if (event === 'UserPromptSubmit' && parsePrompt(input.prompt).kind === 'skip') return out
+  const session = await sessionOf(input, ctx, `reminder:${ctx.now()}`, true) // DD-3: a first event may come before the transcript
+  const text = session ? reminder(session.state, ctx.pluginRoot) : null
+  return text ? withContext(out, event, text) : out
+}
+
 // ---------------------------------------------------------------- PostToolUse
 
 /** DD-35: the warning of a call that was allowed with one is recorded now, if the call ran and did not fail, and shown to the model
@@ -330,21 +343,42 @@ async function postToolUse(input: HookInput, ctx: Ctx): Promise<HookOutput> {
 // ---------------------------------------------------------------- Stop (D-10)
 
 /** The lead's turn end, held once when a check of the current phase failed since the person's last prompt. A subagent, a hook that
- *  already held the turn, loose mode and no failure all end it. Reads only the gates' result files; `lib/stop.ts` judges. */
+ *  already held the turn, loose mode and no failure all end it. Reads only the gates' result files; `lib/stop.ts` judges.
+ *  A lead's turn that ends is logged as `TurnEnded` (D-14); a held one is not, its retry is. */
 async function stop(input: HookInput, ctx: Ctx): Promise<HookOutput> {
-  if (input.agentId || input.stopHookActive) return NONE
+  if (input.agentId) return NONE
   const session = await sessionOf(input, ctx, `stop:${ctx.now()}`, true) // DD-3: no transcript is no state, so the stop is allowed
   if (!session) return NONE
+  const held = input.stopHookActive ? null : await heldReason(session)
+  if (held) return blockOutput(held)
+  await logTurnEnd(input, ctx, session)
+  return NONE
+}
+
+/** The reason a failed check of the phase holds the stop, or null. */
+async function heldReason(session: Session): Promise<string | null> {
   const checks = stoppingChecks(session.state)
-  if (!checks?.ids.length) return NONE
+  if (!checks?.ids.length) return null
   const latest: Record<string, Latest | null> = {}
   await Promise.all(checks.ids.map(async id => {
     const dir = resultDir(session.store, checks.workflow, id)
     const names = dir ? (await nodeFs.list(dir).catch(() => [])).filter(e => e.kind === 'file' && e.name.endsWith('.json')).map(e => `${dir}/${e.name}`) : []
     latest[id] = latestOf(await Promise.all(names.map(readText)))
   }))
-  const reason = stopReason(session.state, latest)
-  return reason ? blockOutput(reason) : NONE
+  return stopReason(session.state, latest)
+}
+
+/** The lead's turn is over: one `TurnEnded` in the acts log, so a replay after a cache loss applies it (D-14). The figures are
+ *  the transcript's last usage (its tokens; the hook knows no window, so no percent) and one `git status --porcelain`. The
+ *  reminders it raises reach the model at the next prompt. A write that fails is a missed reset, never a failed stop. */
+async function logTurnEnd(input: HookInput, ctx: Ctx, session: Session): Promise<void> {
+  const at = ctx.now()
+  const status = await gitOut(session.root.path, ['status', '--porcelain'])
+  const u = session.usage
+  const turnId = `stop:${at}:${randomUUID().slice(0, 8)}`
+  const signal = { kind: 'TurnEnded' as const, id: `turn:${turnId}`, turnId, contextPercent: 0, cleanTree: status === '', at,
+    ...(u ? { contextTokens: u.input_tokens + u.output_tokens + u.cache_read_input_tokens + u.cache_creation_input_tokens } : {}) }
+  await appendLine(join(session.store, 'acts', `${input.sessionId}.jsonl`), JSON.stringify({ at, signal })).catch(() => {})
 }
 
 export { ARCHIVE_DIR }

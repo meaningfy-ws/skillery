@@ -339,6 +339,13 @@ if that is what you want.
   holds the turn once with the gate and its exit, so the model fixes it or tells you. A pass after
   the failure, a failure from before your last prompt, loose mode and no workflow let the turn end. A
   subagent is never held, and a turn held once ends the second time.
+- **A reminder of the phase, every prompt.** In strict mode, at the start of a session (start,
+  resume, clear and compact) and with each of your prompts, navigator tells the model the phase it
+  is in, what is expected, the gates, and for each `check` gate it does not run itself the command
+  that runs it (`node <plugin>/mods/navigator/gate.mjs <workflow>/<gate>`). You are not shown it.
+  Loose mode and no workflow add nothing. When the model's turn ends, navigator also notes the end of the
+  turn, which restarts the count of reviewers allowed per turn; the reminders about a missing mark,
+  unused skills and a context reset reach the model with your next prompt.
 
 Navigator does not read the repository's merge policy, the `merge-on:` and `ci-lanes:` line in
 `AGENTS.md` or a rule ([`epic-delivery` → Authority](../../skills/epic-delivery/SKILL.md#authority)).
