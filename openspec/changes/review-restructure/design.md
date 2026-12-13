@@ -289,3 +289,9 @@ where they differ; each names its undo.
     lens-group checks repeated; `smallAddedOf` name. L5 S `reviewOf` placement.
   - Manual runs: `stage-check` *unmet item → question* vs DD-6; report-cap severity calibration
     unstable on planted test and doc findings; `findings=` count with left-out Warnings unstated.
+- **DD-12 The tester runs after all (overrides DD-9's "no tester").** The checker held item 4
+  unmet: "yes" needs a tester line. Settled once (DD-6): the tester ran on `readPlanSignal`, 22
+  tests, 12 failing first. F2, `smallAdded` 0 on a failed numstat (also L2 W1), is a late
+  Critical, fixed in `46f3b94c`. Under the floor, their tests `todo`: F1 merge-base output not
+  checked as a sha; F3 dot segments; F4 quoted paths; F5 an empty `exclude` entry; F6, F7
+  `TOP_FOLDER` accepts leading dashes, dot folders and control characters. Undo: revert `46f3b94c`.
