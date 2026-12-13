@@ -9,7 +9,8 @@ D-1 (design.md, Delivery decisions). D-2: merged under `merge-on: local-gates; c
 
 ## Open
 Review findings W2 to W4 under the floor (test strength). DEC-6's measure is a todo for the next
-assessment session (tasks.md, Close).
+assessment session (tasks.md, Close). `develop` merged in after `workflow-engine` archived; the
+session-navigation delta now follows its archived wording.
 
 ## Next
 Close: acceptance, docs owed, sync the deltas, archive. Read first: tasks.md §2, design.md D-4.
