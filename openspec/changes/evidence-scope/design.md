@@ -119,7 +119,7 @@ and counts against the approval.
 | Don't | Do instead | Why |
 |---|---|---|
 | Reword a line after a bad *after* score and run again | Apply D-7 | That is the tuning this EPIC warns about |
-| Let a folder, path or prompt hint at the expected answer | Neutral names (`c-1`) and neutral text | It gave the answer away before ([D-56](../generic-task-test-profiles/design.md#d-56)) |
+| Let a folder, path or prompt hint at the expected answer | Neutral names (`c-1`) and neutral text | It gave the answer away before ([D-56](../archive/2026-12-13-generic-task-test-profiles/design.md#d-56)) |
 | Restate the general rule in a neighbour skill | Cite `test-strategy` | DEC-2 |
 | Require evidence on the head commit | D-3's wording | It fails every stage with two tasks |
 | MODIFY a requirement a sibling modifies | ADD a new one | D-2 |

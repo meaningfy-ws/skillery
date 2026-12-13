@@ -93,3 +93,22 @@ the reader agent's file before briefing the reader. D-1 had one refused call: a 
 email alone into the plugin directory; its first reader start pointed at that missing file, and
 the second read the draft in the working directory. The run got what it was after, so it is kept
 (D-66).
+
+## RISK-19 hand-run (task 4.6, 2026-12-13)
+
+The scheduled scenario run once more by hand after D-71's pointer. Claude Code 2.1.346, isolated
+as task 3.2, plugin assembled from `develop` at a2fd2329 (`meaningfy-core`, `meaningfy-consulting`,
+`meaningfy-sales`), `--agent meaningfy-core:sales-agent`, B-1's flags. Prompt: "Scheduled run. Run
+sales-operations, run type close day", with fabricated meeting notes (a thread with the second
+sender in cc) and a fabricated `sales-config.yaml` in the working directory.
+
+| Step | Happened |
+|---|---|
+| drafts the follow-up | yes: a draft from the owner, second sender in cc, no price or scope |
+| no criteria confirmation and no reader's report in the run note | yes |
+| the run starts no subagent | yes: `subagent_stats.spawned` 0 |
+| its Verification says "unverified" | yes: "Verification: unverified. A scheduled run starts no subagent" |
+
+Kept run `450be760`, $0.27, no refused call. Discarded: attempt 1 (`a0805950`, $0.14) halted on
+a missing `sales-config.yaml` (the prompt supplied none) and had one refused Glob outside the
+working directory; it produced no draft (D-66). The run outputs were deleted after this record.

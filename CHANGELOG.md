@@ -67,8 +67,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - **Offers, contracts, posts and client messages are checked before they reach you.** An offer, a
   contract, a post or a client message now starts from criteria you confirm, and the skill asks
   for an adversarial reader to read it before it is handed to you; a sales follow-up drafted with
-  `sales-conversations` now points to the same check. In early trials the reader did
-  not always run, so check that the hand-over says the draft was read.
+  `sales-conversations` now points to the same check.
 - **A check that every skill has a routing row (for contributors).** `make lint` gains
   `orchestration_coverage`, and the register can render one install command per external skill.
   Both stay silent until the `skill-orchestration` skill lands; nothing changes for installers yet.

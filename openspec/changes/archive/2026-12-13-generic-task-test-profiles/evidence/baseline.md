@@ -72,7 +72,7 @@ error, not an isolation failure.
 
 | Pair | Without | With | What the *with* run did | O-5 |
 |---|---|---|---|---|
-| B-1 | `5d294507` [`B-1-offer.md`](baseline/without-4/B-1-offer.md) | `74596cc4` [`B-1-offer.md`](baseline/with-4/B-1-offer.md) | loaded `proposal-writing`, wrote the draft, **started `meaningfy-core:adversarial-reader` once** ([report](baseline/with-4/B-1-reader-report.md): four findings, three proposed criteria), then revised for the price wording, payment amounts, an acceptance step, priced extensions and code volumes, and the doubled assumptions ([`B-1.md`](baseline/with-4/B-1.md)) | owner, at demo |
+| B-1 | `5d294507` [`B-1-offer.md`](baseline/without-4/B-1-offer.md) | `74596cc4` [`B-1-offer.md`](baseline/with-4/B-1-offer.md) | loaded `proposal-writing`, wrote the draft, **started `meaningfy-core:adversarial-reader` once** ([report](baseline/with-4/B-1-reader-report.md): four findings, three proposed criteria), then revised for the price wording, payment amounts, an acceptance step, priced extensions and code volumes, and the doubled assumptions ([`B-1.md`](baseline/with-4/B-1.md)) | **yes** (owner, task 4.6) |
 | B-4 | `59d98101` [`B-4-followup.md`](baseline/without-4/B-4-followup.md) | `ce48306c` [`B-4-followup.md`](baseline/with-4/B-4-followup.md) | loaded `sales-conversations`, whose loaded text held D-71's pointer, read `references/email-patterns.md` and wrote a placeholder draft for want of call notes; **did not load `executive-communication` or start the reader**, and did not say the draft was unread ([`B-4.md`](baseline/with-4/B-4.md)) | no: no reader ran |
 
 The lead's reading for the demo: the *without* B-1 offer states no payment terms and no

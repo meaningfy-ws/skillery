@@ -353,12 +353,12 @@ What this change needs from D, by D's own D-30 and D-38:
   offers, messages, posts and contracts name that profile. Needed by the references
   `meaningfy-sales`, `meaningfy-consulting`, `meaningfy-core` and `meaningfy-legal`. A row names
   the owning skill and its profile section, never the profile's text (offers, messages and posts
-  from D's [D-30](../generic-task-test-profiles/design.md#d-30); contracts from D's
-  [D-3](../generic-task-test-profiles/design.md#d-3)): no role name (such as the
+  from D's [D-30](../archive/2026-12-13-generic-task-test-profiles/design.md#d-30); contracts from D's
+  [D-3](../archive/2026-12-13-generic-task-test-profiles/design.md#d-3)): no role name (such as the
   sceptical buyer or the busy recipient) and no restatement of its "leaves the company" test,
   because D's ownership test (INV-1, INV-2) allows each role name only in its owning skill's files.
 - **I-2, shared files.** D stage 2 edits `agents/proposal-writer.md`, `agents/sales-agent.md`,
-  `agents/lawyer.md` (D's [D-5](../generic-task-test-profiles/design.md#d-5)), their feature files
+  `agents/lawyer.md` (D's [D-5](../archive/2026-12-13-generic-task-test-profiles/design.md#d-5)), their feature files
   and the four skills above; tasks 3.1 and 3.3 edit the same files and measure them after D.
 - **I-3, the spec `sales-method-ownership`.** Each change adds its own requirements; not a
   blocker.

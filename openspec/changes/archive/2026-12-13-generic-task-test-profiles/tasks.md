@@ -238,7 +238,7 @@ combined pass over the five review lenses; no checker, since the gates and CI ar
   `make validate` and `openspec validate generic-task-test-profiles --strict`; the combined review
   pass; the PR into `develop`, with "make validate green on <head sha>" in
   its body; the owner merges.
-- [ ] 4.6 Acceptance demo with the owner: the two new pairs, with the owner's O-5 answers; the
+- [x] 4.6 Acceptance demo with the owner: the two new pairs, with the owner's O-5 answers; the
   scheduled sales scenario run once more by hand (RISK-19); the owner's verdict, recorded in
   `evidence/acceptance.md`. *Proven* (two of three) leads to the archive. Below that, the owner
   chooses to ship, drop a profile or re-shape ([D-72](design.md#d-72)).
@@ -248,7 +248,7 @@ combined pass over the five review lenses; no checker, since the gates and CI ar
 - [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 2.0
   · [x] 2.9 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.8 · [x] 2.11 · [x] 2.10
   · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.3a · [x] 3.4 · [x] 3.5 (verdict: sharpen before ship, [D-68](design.md#d-68))
-  · [x] 4.0 · [x] 4.1 (C2, F-B, [D-73](design.md#d-73)) · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [ ] 4.6
+  · [x] 4.0 · [x] 4.1 (C2, F-B, [D-73](design.md#d-73)) · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [x] 4.6 (verdict: accept, [D-74](design.md#d-74))
 
 Task 4.1 comes before 4.3's B-1 part; B-4's part (D-71) does not wait for it. Task 4.4 runs on
 the head after 4.3.

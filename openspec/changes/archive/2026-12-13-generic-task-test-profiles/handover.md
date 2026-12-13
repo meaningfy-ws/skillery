@@ -1,5 +1,8 @@
 # Hand-over: generic-task-test-profiles, stage 4 delivered
 
+> **Closed 2026-12-13.** Task 4.6 done: Proven, the owner accepted (design D-74), the change is
+> archived. The *Open* and *Next* lists below are history.
+
 ## Done
 Stage 4 (tasks 4.0 to 4.5) is on `feature/generic-task-test-profiles-stage-4`, in a PR into
 `develop` that is not merged yet. B-1 was diagnosed as C2, and F-B is now in `proposal-writing`
