@@ -16,8 +16,8 @@ sit in one reference per bundle, opened only when the goal belongs to that bundl
 
 ### Requirement: Every skill is reachable through a row
 Every folder of `skills/` other than `skill-orchestration` itself, and every skill named in a register entry with a `bundle` SHALL appear in
-at least one row of the orchestrator. Every external skill named in a row SHALL be registered, and
-SHALL sit in the reference of its own bundle. Validation SHALL fail when any of these does not hold
+at least one row of the orchestrator. Every external skill named in a row SHALL be registered, and,
+when its register entry has a `bundle`, SHALL sit in the reference of that bundle. Validation SHALL fail when any of these does not hold
 (DEC-3; design D-11).
 
 #### Scenario: A new skill without a row
@@ -53,8 +53,8 @@ or changes a price. No row SHALL name a price, a package or a term of an offerin
 
 ### Requirement: Documentation follows the Meaningfy voice
 For documentation, the orchestrator SHALL name Meaningfy's voice as the style source, with the Vale
-rules as its check once they are delivered and a reviewer's check until then, and SHALL treat the
-external documentation skill as guidance only (DEC-20, design RISK-13).
+rules of `technical-writing`'s `verify` phase as its check, and SHALL treat the external
+documentation skill as guidance only (DEC-20, design D-32).
 
 #### Scenario: The external documentation skill advises another style
 - **WHEN** the external documentation skill is loaded and its advice conflicts with Meaningfy's voice

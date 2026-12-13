@@ -8,26 +8,27 @@
 > D-27): [`evidence/delivery-log.md`](evidence/delivery-log.md).
 
 Stage 1 (the register of both forks) is delivered: 1a PR #266, 1b PR #302. This PLAN holds the
-current text for stages 2 to 4, checked against `develop` `5d636db` on 2026-12-05. The appetite of
+current text for stages 2 to 4, checked against `develop` `5d636db` on 2026-12-05 and re-measured
+on `73721353` on 2026-12-13 (gate run 5). The appetite of
 the rest is MEDIUM (DEC-22). The skill and everything it ships are Claude Code only: the opencode
 distribution is retired (P-0008, `docs/environment/opencode-retired.md`).
 
 ## Context
 
-Measured on `develop` `5d636db`, 2026-12-05:
+Measured on `develop` `5d636db`, 2026-12-05; re-measured on `73721353`, 2026-12-13:
 
 | Fact | Value |
 |---|---|
-| Register | `dependencies.yaml` holds five `kind: skill` entries with a `bundle` key (D-3) and `skills-cli` (pin 1.8.1). Required keys: `name`, `kind`, `source`, `pin`, `provenance`, `used_by`, `claude_install` |
+| Register | `dependencies.yaml` holds five `kind: skill` entries with a `bundle` key (D-3) and `skills-cli` (pin 1.8.1). Required keys: `name`, `kind`, `source`, `pin`, `provenance`, `used_by`, `claude_install`. Two entries list `skills:` with no `bundle`: `superpowers` and `OpenSpec` (D-11 says how they count) |
 | Forks and pins | `meaningfy-ws/agent-rules-books` at `893a88a6fce3a80c565bf39ac65021b43a8b2990` (8 sets); `meaningfy-ws/wondel-ai-skills` at `c5265583b1a9740f06831e1d3e89b35bba3eb430` (16 skills). 24 reading records in `evidence/reading/` |
 | Generated dependency tables | `tools/skill_inventory.py` `_DEP_TABLES`: `plugins`, `mcp`, `mcp-setup`, `external-skills-claude`; `DEPENDENCY_DOCS`: `docs/environment/external-dependencies.md`, `mcp-setup.md`, `setup-claude.md`. A listed doc that does not exist is skipped |
 | Checks | `ALL_CHECKS` in `tools/repo_lint/lint.py`, including `prose_budget` (24,576 bytes of body plus references), `reference_pointers`, `use_case_coverage`, `use_case_changes_registered`, `opencode_retired` (no line naming opencode, "dual-cli" or "both CLIs" outside its allow-list; `skills/` is not on it), agent bodies at most 40 lines |
-| Catalogue | 55 skills in 9 bundles; `meaningfy-navigator` has none. `meaningfy-building` requires `meaningfy-architecture`; `meaningfy-sales` and `meaningfy-devops` require `meaningfy-consulting` |
+| Catalogue | 58 skills in 9 bundles (since `5d636db`, `meaningfy-core` gained `systematic-debugging`, `test-driven-development` and `verification-before-completion`, which need rows like any other); `meaningfy-navigator` has none. `meaningfy-building` requires `meaningfy-architecture`; `meaningfy-sales` and `meaningfy-devops` require `meaningfy-consulting` |
 | Trigger sets in `tests/evals/triggers/` | only `executive-communication.json` and `test-strategy.json` |
 | Restatement of the two authors (DEC-9) | `sales-conversations/references/selling-method.md`, `conversation-tools.md`; `sales-qualification/references/value-equation.md` (D-14) |
-| Interim setup sentence | `docs/environment/setup-claude.md` line 77: "Until the `skill-orchestration` skill ships …" (D-34) |
+| Interim setup sentence | `docs/environment/setup-claude.md` line 81: "Until the `skill-orchestration` skill ships …" (D-34) |
 | UC-W13 | `use-cases/UC-W13-negotiation-partner.md`: `status: missing`, `change: add-commercial-chain`, empty `served_by`; `docs/future-features.md` row "Commercial chain" lists UC-W13 under `add-commercial-chain` |
-| `generic-task-test-profiles` (D) | active, not delivered; its stage 2 adds review profiles to four skills and edits two agents (D-30) |
+| `generic-task-test-profiles` (D) | active; stage 1 merged (PR #439); stage 2 is PR #442, open; it adds review profiles to four skills and edits three agents (D-30) |
 
 Name collisions: the wondel fork also holds `clean-architecture`, `domain-driven-design` and
 `release-it`; only the book sets' versions are registered.
@@ -184,12 +185,17 @@ standard from its first commit and is not listed in `skill-budget.yaml` (DEC-11)
 
   Every Meaningfy skill is reachable (DEC-3). One row may name several Meaningfy skills that serve
   one goal. Rows for offers, messages, posts and contracts also name the review profile of the
-  owning skill (D-30 I-1).
+  owning skill (D-30 I-1), in column 4 ("the review profile of `proposal-writing`"); column 2
+  holds only skill and agent names. In column 3, a Meaningfy name stands only after a colon or
+  without backticks, since D-11 reads every other backticked name there as external.
 - **Install commands:** `assets/install.md`, one generated table, key `external-skills-install`,
   marker `<!-- GENERATED:dependencies:external-skills-install -->`, columns Bundle, Skill,
   Install, one row per registered external skill. Each command is the entry's `claude_install`
-  with the argument after `--skill` (up to ` --agent`) replaced by that one skill; an install field
-  with no `--skill` fails the render, naming the entry. The fallback sentence takes its command
+  with the argument after `--skill` (up to ` --agent`) replaced by that one skill.
+  `render_dependencies` writes one row per register entry today, so for this table it expands each
+  `bundle` entry into one row per name of its `skills:` list. An install field with no `--skill`
+  raises `ValueError` naming the entry, which fails `make skill-inventory` and the drift test in
+  `make validate` with that error. The fallback sentence takes its command
   from here. It is under `assets/`, outside the prose budget, so a register edit never pushes the
   skill over budget.
 
@@ -202,24 +208,38 @@ exception (RISK-9).
 
 The rows are written by hand, because the goal and the "when and how" are content no frontmatter
 holds. A new check, `orchestration_coverage`, in `ALL_CHECKS`, runs only when
-`skills/skill-orchestration` exists: every folder of `skills/` (except `skill-orchestration`) and
-every name in a `bundle` entry's `skills:` list appears in at least one row; every external name in
-a row is registered; a row's external skill sits in the reference of its own bundle.
+`skills/skill-orchestration` exists: every folder of `skills/` that holds a `SKILL.md` (except
+`skill-orchestration`) and every name in a `bundle` entry's `skills:` list appears in at least one
+row; every external name in a row is registered; a row's external skill that comes from a `bundle`
+entry sits in the reference of that bundle.
 
-How a row is read: a table line of a `references/<bundle>.md` file below its header line. Its
-Meaningfy names are the backticked names in column 2, each a `skills/` folder or an `agents/` file.
-Its external names are the backticked names in column 3 before the first colon of each
-`;`-separated item; names after a colon are prose. A row with no external help has an empty
-column 3. Messages:
+**Registered** (owner, 2026-12-13, gate run 5 finding 1): a name is registered when it appears in
+the `skills:` list of any `dependencies.yaml` entry, with or without `bundle`. Coverage ("in no
+row") and placement ("belongs to bundle") apply only to names of `bundle` entries. So a
+`superpowers` or `OpenSpec` name (such as `brainstorming`) may sit in any reference's column 3 and
+need not sit in any. A `bundle` entry's name that sits only in another bundle's reference still
+counts as in a row: only the "belongs to bundle" message is reported for it.
+
+How a row is read: a table line of a `references/<bundle>.md` file below its header line and its
+`|---|` separator line, which is skipped. Rows are counted from 1 over those data lines, per file.
+A file under `references/` whose name is not a bundle of `bundles.yaml` is reported (`references/<file>
+is not a bundle`). Its Meaningfy names are the backticked names in column 2, each a `skills/`
+folder or an `agents/` file. Its external names are the backticked names in column 3 before the
+first colon of each `;`-separated item; names after a colon are prose. A row with no external help
+has an empty column 3. Messages:
 
 - `skill-orchestration: skills/estimation is in no row`
 - `skill-orchestration: references/meaningfy-sales.md row 4 names 'negotiaton', which is not registered`
 - `skill-orchestration: references/<file> row N names '<x>', which is not a skill or agent`
 - `skill-orchestration: '<x>' is registered and in no row`
 - `skill-orchestration: references/<file> row N names '<x>', which belongs to bundle '<b>'`
+- `skill-orchestration: references/<file> is not a bundle`
 
-Test ids carry the prefix `OES-` (this change), because `TC-6` to `TC-12` already name other tests
-in `tests/test_repo_lint_negative.py`.
+Once 2b has merged, a skill another active change adds fails this check on that change's rebase;
+2b's pull request ends by telling the leads of the active changes that a new skill needs a row.
+
+Test ids carry the prefix `OES-` (this change), because `TC-1` to `TC-17` already name other tests
+in `tests/test_repo_lint_negative.py` and `tests/test_skill_inventory.py`.
 
 <a id="d-12"></a>
 ### D-12 Description and probes (Rabbit-holes, "A description that fires on everything")
@@ -332,19 +352,22 @@ What this change needs from D, by D's own D-30 and D-38:
   last also covers sales emails and follow-ups; `sales-conversations` gains nothing). The rows for
   offers, messages, posts and contracts name that profile. Needed by the references
   `meaningfy-sales`, `meaningfy-consulting`, `meaningfy-core` and `meaningfy-legal`. A row names
-  the owning skill and its profile section, never the profile's text: no role name (such as the
+  the owning skill and its profile section, never the profile's text (offers, messages and posts
+  from D's [D-30](../generic-task-test-profiles/design.md#d-30); contracts from D's
+  [D-3](../generic-task-test-profiles/design.md#d-3)): no role name (such as the
   sceptical buyer or the busy recipient) and no restatement of its "leaves the company" test,
   because D's ownership test (INV-1, INV-2) allows each role name only in its owning skill's files.
 - **I-2, shared files.** D stage 2 edits `agents/proposal-writer.md`, `agents/sales-agent.md`,
-  their feature files and the four skills above; tasks 3.1 and 3.3 edit the same files and measure
-  them after D.
+  `agents/lawyer.md` (D's [D-5](../generic-task-test-profiles/design.md#d-5)), their feature files
+  and the four skills above; tasks 3.1 and 3.3 edit the same files and measure them after D.
 - **I-3, the spec `sales-method-ownership`.** Each change adds its own requirements; not a
   blocker.
-- **I-4, the `guardrails` description.** D stage 1 rewrites it; the near-miss probe is static data
-  and is re-read on the rebase.
+- **I-4, the `guardrails` description.** D stage 1 rewrote it (merged, PR #439); the near-miss
+  probe is static data and is re-read against it when task 2.5 is drafted.
 
-**The signal** that D stage 2 is done is D's stage-2 pull request merged into `develop`. Nothing
-else: not ticked tasks, not a draft branch.
+**The signal** that D stage 2 is done is PR #442 (D's stage 2) merged into `develop`. Nothing
+else: not ticked tasks, not a draft branch. This is the one statement of the dependency; the
+tasks link here.
 
 Not needed from D: the coverage check, the install render, the body of the skill, the references
 of `meaningfy-building`, `meaningfy-architecture`, `meaningfy-devops` and `vault-assistant`, the
@@ -367,12 +390,13 @@ rows each.
 <a id="d-33"></a>
 ### D-33 Room for the pointer lines (task 3.1)
 
-`prose_budget` sizes on `5d636db` (body plus references, budget 24,576):
+`prose_budget` sizes on `73721353`, 2026-12-13 (body plus references, budget 24,576; only
+`cosmic-python` moved since `5d636db`):
 
 | File | Bytes | Room for the ~112-byte line |
 |---|---|---|
 | `architecture` | 24,576 | none: cut as much from it in the same pull request |
-| `cosmic-python` | 24,576 | none: as above |
+| `cosmic-python` | 24,552 | none (24 bytes): as above |
 | `sales-conversations` | 24,564 | none: paid by the D-14 cut |
 | `sales-qualification` | 22,530 | yes |
 | `executive-communication` | 11,246 | yes (D adds about 1.3 KB first) |
@@ -383,7 +407,7 @@ rows each.
 
 Agent bodies (limit 40 lines): `code-reviewer` 40 (merges two lines in the same pull request,
 D-39), `implementer` 35, `system-architect` 28, `sales-agent` 26, `proposal-writer` 22 (the last
-two before D's edits). Standing rule (owner, 2026-11-16, delivery log D-25): an addition to a skill
+two before D's edits), `lawyer` 39 (D-30 I-2). Standing rule (owner, 2026-11-16, delivery log D-25): an addition to a skill
 at or near 24 KB is paid by an equal cut from that skill in the same pull request, or moved to a
 tool or template; only when neither works does the builder ask the owner for an `over_budget`
 entry.
@@ -391,7 +415,7 @@ entry.
 <a id="d-34"></a>
 ### D-34 What stage 2b updates besides the skill
 
-- `docs/environment/setup-claude.md` line 77: the interim sentence ("Until the
+- `docs/environment/setup-claude.md` line 81: the interim sentence ("Until the
   `skill-orchestration` skill ships …") becomes one sentence pointing to the skill, which now holds
   the overrides; the five `bundle` entries' `used_by` cells drop "(from stage 2)";
   `make skill-inventory`.
@@ -443,6 +467,39 @@ has no rule store of ours.
 Task 3.1 merges two lines of `agents/code-reviewer.md` in the pull request that adds its pointer
 line, so the body stays at 40 lines. Task 2.6 repoints UC-W13's `change:` to this change (D-34).
 
+<a id="d-40"></a>
+### D-40 Stage 2a: one builder for 2.1 and 2.2 (lead, 2026-12-13)
+
+Task 2.2 implements exactly the tests of 2.1, so one builder writes them red and then makes them
+green in one context; a second builder would only re-read the same three files. Review set: MEDIUM,
+two grouped runs (L1+L2, L3+L4+L5), no recorded risk.
+
+Review of 2a (PR #460): no Critical, so no fix pass. Under the floor, one line each:
+
+- L2-W1 OES-TC-8 does not prove a misplaced name counts as in a row (the right reference also
+  holds it): task 2.8.
+- L2-W2 a backticked name holding a colon (`plugin:skill`) is dropped silently: task 2.8.
+- L2-S1 `;` inside column-3 prose splits an item; a backticked name after it is reported (fails
+  closed).
+- L2-S2 OES-TC-16's comment claims the "absent" case, which OES-TC-15 covers.
+- L1-S1 / L5-S4 `dependencies.yaml` loaded three ways; a scalar top level raises in the new check.
+- L4-W1 the install table is a branch in `render_dependencies`, its `fields` tuple names an unused
+  `skill`.
+- L4-W2 a `bundle` entry without a `skills:` list raises `KeyError`, not the named `ValueError`
+  (`dependencies_register` already rejects it, D-8).
+- L5-W3 lint and the render parse `--skill` with different regexes; the register's commands all
+  put `--agent` right after the skills, so they agree on real data.
+- L5-W4 `skill-orchestration` written once in each module.
+- L4-S1 unnamed row tuple; L4-S2 one long function; L4-S3 a redundant `s=s`; L5-S5 a nested
+  `skill-orchestration` is not found; L5-S6 cell split and per-name `is_file()` not shared.
+
+<a id="d-41"></a>
+### D-41 PR #460 merged with `--admin` (owner, 2026-12-13; P-0009)
+
+The owner granted the merge of PR #460 with `gh pr merge --admin`, without waiting for CI; this
+overrides "merge only on green CI" (#415) for that PR only. `make validate` ran green locally on
+the rebased head first. The owner accepted the 2a demo.
+
 ## Algorithm / approach
 
 1. **Stage 2a** (test first): the `OES-` tests of D-11 and the render test, red; then the check,
@@ -480,13 +537,14 @@ proofs write only in scratch folders and evidence files.
 | Failure mode | How it is detected | Expected handling |
 |---|---|---|
 | A registered name shadows a `skills/` folder or is listed twice | `make validate` (`_dep_skills`) | Renaming is not ours; ask the owner |
-| An install field has no `--skill` | the `external-skills-install` render fails, naming the entry | Fix the entry's command |
+| An install field has no `--skill` | the `external-skills-install` render raises `ValueError` naming the entry (fails `make skill-inventory` and the drift test) | Fix the entry's command |
+| A file under `references/` is not named after a bundle | `orchestration_coverage` | Rename it to its bundle or fold it into one |
 | The setup docs are stale after a register edit | `make validate` (drift) | `make skill-inventory` |
 | The orchestrator is over 24 KB | `prose_budget` | Merge rows by goal; never an exception |
 | A new skill lands without a row | `orchestration_coverage` | Add the row in that skill's pull request |
 | Another active change adds a skill after 2b merges | `orchestration_coverage` on its rebase | That change adds the row; 2b tells their leads |
 | A line in this change names opencode | `opencode_retired` | Delete the mention |
-| D's stage-2 pull request is not merged when 2b's drafts are ready | `gh pr list` on D's branch | Hold the 2b pull request; keep drafting |
+| D's stage-2 pull request is not merged when 2b's drafts are ready | `gh pr view 442` | Hold the 2b pull request; keep drafting |
 | D renames or moves a review profile | the rebase; a row names a missing heading | Write the row against what D merged |
 | A row names a profile's role or restates its "leaves the company" test | D's ownership test (INV-1, INV-2) fails on the 2b pull request | Name only the owning skill and its profile section (D-30 I-1) |
 | A pointer line pushes a skill over 24 KB | `prose_budget` | Cut as much from that skill in the same pull request (D-33); else the owner |
