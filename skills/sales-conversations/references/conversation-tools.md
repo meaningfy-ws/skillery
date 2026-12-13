@@ -4,7 +4,7 @@ The tools a meeting plan picks from. The principles, and when each source does n
 
 ## Discovery flow
 
-**Overview** past attempts and what each missed, on the three pillars of the dossier's MEDDPICC (`sales-qualification`): a shared model, repeatable mappings, governance.
+**Overview** past attempts and what each missed, on the three pillars of the dossier's MEDDPICC (`sales-qualification`): a shared model, repeatable mappings, governance. For the order of the steps, use `hundred-million-offers` through `skill-orchestration`.
 
 The flow does not close in the room unless the decision can be taken there. Do not use it when the partner leads the meeting.
 
@@ -19,7 +19,7 @@ Then switch to listening for their reaction. Do not use it in tenders or when th
 
 ## Listening (Voss)
 
-For the technique, use `negotiation` or `hundred-million-offers` through `skill-orchestration`. Meaningfy's lines:
+For the technique, use `negotiation` through `skill-orchestration`. Meaningfy's lines:
 - **Accusation audit** only when the dossier shows evidence that the fear exists, such as a voiced objection or a loss note. Otherwise give the reassurance (references, insurance, backup) without naming the fear.
 - **The focus question**: "What would have to be true for this to be an easy yes for you internally?"
 - **People behind the table**: who can kill the deal, and who decides.

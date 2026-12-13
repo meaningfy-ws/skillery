@@ -20,4 +20,4 @@ Non-cash concessions: <scope, timing, reference role…>
 Next step to ask for: <what, who, date>
 We walk away / propose closing if: <…>
 Check on LinkedIn: <what>
-Flow: discovery flow · listen first · aim for "that's right"
+Flow: discovery flow · listen first
