@@ -139,8 +139,8 @@ the PR body. Its reading and the two commands are in the stage loop (Prepare, st
 run), a question that is the developer's stops the stage before the merge: the lead writes it with
 its options and recommendation under *Open* in `handover.md`, commits, pushes if the grant covers
 it, and ends the session. It goes on only when the PLAN or the grant marks that item
-`reversible: <how to undo>`; it then takes the recommendation and records it as a `D-n` with the
-undo. A merge grant alone is no such mark, and nothing that leaves the company goes on, whatever
+`reversible: <how to undo>`; it then takes the recommendation, records it as a `D-n` under
+`## Delivery decisions` in `design.md` with the undo, and goes on. A merge grant alone is no such mark, and nothing that leaves the company goes on, whatever
 the mark.
 
 ### Libraries and validation

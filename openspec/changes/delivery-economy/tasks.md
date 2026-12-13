@@ -9,7 +9,7 @@ Three build stages, one pull request each. Logic is test-first. Files per stage:
 - [x] 1.3 `skills/epic-delivery/scripts/merge-ready.sh` from `inputs/merge-ready.draft.sh` (`design.md#d-2-one-read-only-script-confirms-the-visible-command-merges`). **Accept:** 1.2's script cases are green; the script holds no `gh pr merge`.
 - [x] 1.4 `stage-loop.md` step 6: both commands, the restart limit, the merge report; remove the old command and the grant's variant; `agents/team-lead.md` and its feature state the new condition (`design.md#d-2-one-read-only-script-confirms-the-visible-command-merges`). **Accept:** 1.2 is green; no file says "unless the grant names green full gates".
 - [x] 1.5 The setting in Prepare and *Authority*; T3 and the check ledger under `ci-lanes: all`; the Full gates row in `software.md` (`design.md#d-1-the-merge-setting-is-one-line-of-text-dec-9`, `design.md#d-3-ci-lanes-all-drops-t3-only-the-engines-merge-gate-must-follow`). **Accept:** every scenario of the `merge-policy` delta has its sentence in the skill; a repository that says nothing sees no change but the new command.
-- [ ] 1.6 The unattended rule in *Authority*; run `unattended-escalation.feature` by hand (`design.md#d-4-an-unattended-question-stops-the-stage-dec-10`). **Accept:** the note of that run is in `evidence/acceptance.md`.
+- [x] 1.6 The unattended rule in *Authority*; run `unattended-escalation.feature` by hand (`design.md#d-4-an-unattended-question-stops-the-stage-dec-10`). **Accept:** the note of that run is in `evidence/acceptance.md`.
 - [ ] 1.7 CHANGELOG, `make bundles`, `make skill-inventory`, `make validate` (`design.md#d-12-deltas-and-order`). **Accept:** all green.
 
 ## 2. Review set (closes #391, #392, #424, #385)
