@@ -1,7 +1,7 @@
 # Hand-over: orchestrate-external-skills, after stage 3
 
 ## Done
-Stage 1 (PRs #266, #302); 2a #460; 2b #461. Stage 3 (tasks 3.0 to 3.5), PR #PRNUM: the "in no
+Stage 1 (PRs #266, #302); 2a #460; 2b #461. Stage 3 (tasks 3.0 to 3.5), PR #471: the "in no
 row" message names its file; the D-13 line in the 18 files of D-42; the D-14 sales cut with its
 list (`evidence/sales-cut.md`) and a second reader's pass; seven agent scenarios,
 `tests/features/skill-orchestration.feature` (12 overrides) and five trigger sets. Two grouped
