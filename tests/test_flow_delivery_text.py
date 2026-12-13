@@ -22,9 +22,6 @@ OLD_RULE_PHRASES = (
     "instead of compacting",
 )
 
-# navigator.md is the follow-up's (flow-delivery D-10, DEC-9): workflow-engine owns it.
-EXEMPT = {ROOT / "docs" / "environment" / "navigator.md"}
-
 TASK_SIZE_KEYS = ("task_max_files", "task_target_minutes", "task_target_tool_calls")
 THRESHOLDS = ROOT / "skills" / "guardrails" / "assets" / "session-thresholds.json"
 
@@ -32,7 +29,7 @@ THRESHOLDS = ROOT / "skills" / "guardrails" / "assets" / "session-thresholds.jso
 def _live_text_files():
     for top in ("skills", "agents", "docs", "tests/features"):
         for path in sorted((ROOT / top).rglob("*")):
-            if path.is_file() and path.suffix in {".md", ".feature"} and path not in EXEMPT:
+            if path.is_file() and path.suffix in {".md", ".feature"}:
                 yield path
 
 
