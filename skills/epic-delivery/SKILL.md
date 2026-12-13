@@ -167,7 +167,8 @@ A shortcoming in **our library** (one Meaningfy co-develops) is never worked aro
 **external library** is settled by a decision in `design.md` before any code: contribute upstream,
 fork and release from the Meaningfy GitHub, or work around it in one adapter. A choice known at
 planning is the developer's, in the closing round; one met in building takes the lead's
-recommendation as a `D-n`, except a new dependency or a fork, which is asked. Read `references/dependencies.md` when a library falls short: it adds what
+recommendation as a `D-n`, except a new dependency, a fork or an upstream contribution, which is
+asked. Read `references/dependencies.md` when a library falls short: it adds what
 counts as a workaround, the seven steps, the issue shape and the rules for working in both
 repositories.
 

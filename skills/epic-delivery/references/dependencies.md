@@ -27,15 +27,15 @@ What to do when a library falls short. The rule depends on who owns the library.
    link. Members never file; they report under *Upstream findings*.
 5. **Record the block.** In `tasks.md`, mark the task `blocked by <owner>/<repo>#<n>`. In
    `design.md`, list the issue under the change's dependencies with one line on what waits.
-6. **Tell the developer**: the link, what is blocked, what goes on meanwhile. The developer decides
-   when the library fix is scheduled.
+6. **Tell the developer** in the PR and the hand-over note: the link, what is blocked, what goes on
+   meanwhile. Nobody is asked; the library's own EPIC schedules the fix.
 7. **Resume after the upstream release.** The fix is a change in the library's own repository.
    Once a release holds it, pin that release tag in the consumer (`tag = "vX.Y.Z"` in
    `[tool.uv.sources]`, never a branch or an unreleased commit), refresh the lock in the
    consumer's PR and unblock the task.
 
-Other tasks go on while one is blocked. If the whole stage is blocked, it waits; it does not ship
-around the gap.
+Other tasks go on while one is blocked. If the whole stage is blocked, it is a stop (`SKILL.md`,
+*Questions to the developer*); it does not ship around the gap.
 
 ### The shape of the issue
 

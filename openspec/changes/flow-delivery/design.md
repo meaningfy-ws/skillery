@@ -192,3 +192,6 @@ None: the closing round answered them.
   bullet, `team-and-briefs.md` gate item and `build-lifecycle.md` rows no longer ask in building;
   `team-lead` glue points to the stops (RISK-5). The rest is under the floor, listed in PR #491. Undo:
   revert the fix commit.
+- **D-15** (checker): `dependencies.md` steps 6 and the blocked stage follow the stop rule;
+  *Libraries* asks an upstream contribution too. The ADR finding at the docs stage stays the
+  developer's: it is after building and changes architecture. Undo: revert the commit.
