@@ -515,7 +515,7 @@ test('DD-24 moved control: the listed movers, and a mover in another repository,
   }
 })
 
-test('Error matrix leak: an alias, a script, `source`, `env -S`, `su -c`, `find -exec` and a make target hold a guarded action (documents the leak)', () => {
+test('Error matrix leak: an alias, a script, `source`, `su -c`, `find -exec` and a make target hold a guarded action (documents the leak)', () => {
   for (const c of ['git -c alias.p=push p origin main', 'git -c alias.p="push origin main" p', 'git -c alias.ship="!git push origin main" ship', 'bash release.sh', 'sh ./release.sh', 'source release.sh',
     '. release.sh', 'su -c "git push origin main"', 'find . -name x -exec git push origin main \\;', 'make ship', 'npm run release', 'just ship', 'bash <(echo gh pr merge 3)',
     'source /dev/stdin <<EOF\ngit push origin main\nEOF', 'bash < release.sh']) {
@@ -538,7 +538,7 @@ test('DD-28 C-4 + DD-24: nesting deeper than MAX_DEPTH is not read, so every gua
   assert.deepEqual(kinds('echo hi'), [], 'control: a complete reading with no guarded form raises nothing')
 })
 
-test('DD-28 C-6: `env -S` runs its string (a shell.ts header leak until the fix pass)', () => {
+test('DD-28 C-6: `env -S` runs its string (no longer a leak, DD-31)', () => {
   for (const c of ["env -S 'git push origin main'", "env -S'git push origin main'", "env --split-string='gh pr merge 3'", "env -i -S 'A=1 git push origin main'"]) {
     assert.ok(kinds(c).length > 0, c)
   }
