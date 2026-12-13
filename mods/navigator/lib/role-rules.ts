@@ -192,6 +192,9 @@ export function sandboxBypass(call: RoleCall, input: RoleInput): RoleVerdict {
   return { verdict, text: `\`${named}\` may not use the sandbox bypass: keep the bypass to the command families of your role, or drop the bypass. [role-rule: sandbox-bypass]` }
 }
 
+/** The four rules in the order of D-5. */
+export const ROLE_RULES = [inventoryNotes, deniedCommands, spawnModel, sandboxBypass]
+
 /**
  * Pure (agent-runtime D-6, role-rules D-3): no `agent_id` and no `agent_type` is `lead`; else the `agent_type`
  * without a prefix that is one of the inventory's bundles is looked up in the rows' `agents` lists. Not found, a
