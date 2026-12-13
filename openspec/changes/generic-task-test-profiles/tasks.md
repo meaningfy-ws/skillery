@@ -194,7 +194,7 @@ that the line matches the skill's `exists` rows, and those rows arrive in 3.1
   (`agents/sales-agent.md`, `executive-communication`), per `guardrails` §1, with its scenario; a
   scheduled sales run starts no subagent (a *Refuses* line or a Then step). Why: the PR #442 review
   found them and the owner's rules keep open issues as todos.
-- [ ] 3.4 `make bundles`, `make validate`, `openspec validate generic-task-test-profiles --strict`
+- [x] 3.4 `make bundles`, `make validate`, `openspec validate generic-task-test-profiles --strict`
   ([D-13](design.md#d-13), [D-14](design.md#d-14)).
 - [ ] 3.5 Acceptance demo with the developer, the second `@manual` scenario: one offer from request to hand-over, one pick-up of
   a sales draft, the baseline pairs with the owner's O-5 answers, and the scheduled scenario's
@@ -205,7 +205,7 @@ that the line matches the skill's `exists` rows, and those rows arrive in 3.1
 
 - [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 2.0
   · [x] 2.9 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.8 · [x] 2.11 · [x] 2.10
-  · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.3a · [ ] 3.4 · [ ] 3.5
+  · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.3a · [x] 3.4 · [ ] 3.5
 
 Tasks 2.1 to 2.4 touch different files and may run in parallel, once 2.9 is done. The pointer
 lines change in 3.1, with the rows ([D-15](design.md#d-15)). [D-26](design.md#d-26) says what the

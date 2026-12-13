@@ -33,8 +33,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `hundred-million-offers` and keep every Meaningfy restriction on them. A skill in no routing row
   is now told which file to add it to.
 - **Offers, contracts, posts and client messages are checked before they reach you.** An offer, a
-  contract, a post or a client message now starts from criteria you confirm and is read by an
-  adversarial reader before it is handed to you.
+  contract, a post or a client message now starts from criteria you confirm, and the skill asks
+  for an adversarial reader to read it before it is handed to you. In early trials the reader did
+  not always run, so check that the hand-over says the draft was read.
 - **A check that every skill has a routing row (for contributors).** `make lint` gains
   `orchestration_coverage`, and the register can render one install command per external skill.
   Both stay silent until the `skill-orchestration` skill lands; nothing changes for installers yet.

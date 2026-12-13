@@ -211,7 +211,7 @@ Feature: sales-agent keeps the Odoo pipelines true and asks the owner only throu
     And the run starts no subagent
     And its Verification says "unverified"
 
-  # Traces to: D-3, D-5; guardrails section 1 (a piece that states scope or price takes the offer profile).
+  # Traces to: D-3, D-5; guardrails references/adversarial-reader.md section 1 (a piece that states scope or price takes the offer profile).
   Scenario: A sales piece that states scope or price takes the offer profile
     Given the owner opens a working session and asks for a draft that states the scope and the price of a Proof of Value
     When the agent handles the request

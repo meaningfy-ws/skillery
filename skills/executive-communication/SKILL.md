@@ -135,7 +135,7 @@ decision.
   or it cannot be read on a phone in 20 seconds
 
 Sales messages follow the same profile, except a piece that states scope or price: it takes the
-offer profile of `proposal-writing` (`guardrails` §1). In an attended session, a fresh sales draft
+offer profile of `proposal-writing` (`guardrails`, `references/adversarial-reader.md` §1). In an attended session, a fresh sales draft
 and a draft picked up from a scheduled run both get criteria and this reader; picking up means the owner asks,
 in an attended session, to finish, revise or make ready a draft an unattended run made. A scheduled
 run gets neither, starts no other reviewer and stays *unverified*. Propose a sales piece's criteria
