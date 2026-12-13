@@ -24,7 +24,7 @@ agent-hook bindings for Claude Code. How each `mechanism` becomes a concrete, pr
 artifact — the shared pre-commit/CI config and the Claude Code agent bindings — is the
 [binding reference](hook-bindings.md).
 
-## Catalogue (60 intents, 70 bindings — full detail in [`inventory.yaml`](../../hooks.yaml))
+## Catalogue (63 intents, 73 bindings — full detail in [`inventory.yaml`](../../hooks.yaml))
 
 | Group | Intents | Mechanism (mostly) | Source skills |
 |-------|--------:|--------------------|---------------|
@@ -38,11 +38,11 @@ artifact — the shared pre-commit/CI config and the Claude Code agent bindings 
 | spine phase-gates | 6 | agent · ci | clarity-gate, bdd-gherkin, epic-planning, spec-stewardship |
 | code-review phase-gates | 5 | agent · ci | meaningfy-code-review, guardrails |
 | meta / agent discipline | 8 | agent | verification-before-completion, memory-systems, guardrails, meaningfy-git-workflow |
-| navigator strict mode | 4 | mod | epic-delivery, spec-stewardship, guardrails |
+| navigator strict mode and role rules | 7 | mod | epic-delivery, spec-stewardship, guardrails |
 
 ## Hook mods that reach subagents
 
-Two `mod` bindings act on subagents as well as on the session; the code is in `mods/`, the intent
+These `mod` bindings act on subagents as well as on the session; the code is in `mods/`, the intent
 in [`hooks.yaml`](../../hooks.yaml):
 
 - **`no-poll-loops`** denies a sleep loop also when it is wrapped: the script of `bash -c`,
@@ -53,6 +53,11 @@ in [`hooks.yaml`](../../hooks.yaml):
   activity at `SubagentStart`, under `Rules (rules-first):`. Any other subagent gets nothing; the lead
   pastes its rules into the brief (`epic-delivery`, `team-and-briefs.md` item 5). How subagents ran,
   rules included, is counted by `agent_audit.py agents` in `session-retrospective`.
+- **The navigator's role rules** apply the same inventory to every tool call:
+  `navigator-role-denied-commands` denies a subagent's denied command (the pattern kill always),
+  `navigator-role-spawn-model` warns on a spawn with no model or a fork with no reason, and
+  `navigator-role-sandbox-bypass` warns on a bypass outside the role's command families. What they
+  do and what does not work: [Navigator](../environment/navigator.md#the-role-rules).
 
 Highest-leverage: `skill-first-discipline` (load the process skill before build/write/review),
 `clarity-gate-before-apply`, `regenerate-no-drift`, `impact-before-edit`, `import-linter-contracts`.

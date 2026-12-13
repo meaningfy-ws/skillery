@@ -12,6 +12,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Added
+
+- Navigator role rules: a subagent's `pkill -f` or `killall` is refused, also inside `timeout` or
+  `bash -c`, and a spawn with no model or a sandbox bypass outside the role's commands gets a
+  warning. A repository may replace a role's denied commands in `docs/navigator/role-inventory.json`.
+  Nothing to do on upgrade; see [Navigator](docs/environment/navigator.md#the-role-rules).
+
 ### Fixed
 
 - `make lint` now reads the declared appetite of an EPIC (the first size word of `## Appetite`), so
