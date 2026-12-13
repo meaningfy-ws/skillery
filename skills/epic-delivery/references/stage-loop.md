@@ -10,6 +10,11 @@ review set of each appetite is in
    - Every change the stage needs in one of our libraries is merged upstream and the lock is
      refreshed. A missing one blocks the stage ([`dependencies.md`](dependencies.md)).
    - Every external-library decision the stage needs is recorded in `design.md`.
+   - **Merge policy.** The lead searches `AGENTS.md` and the repository's rules once for `merge-on:`
+     and `ci-lanes:` (`- **Merge policy:** merge-on: local-gates; ci-lanes: partial`) and writes both
+     values in the PR body. No parser. A missing key is its default (`ci`, `partial`: no change). A
+     value outside the list, or two places that disagree, is the default, reported to the developer
+     with the places named. `local-gates` with `all`: tell the developer `all` has no effect.
    - The lead runs the project's code index once at stage start, where the project has one. A
      failed run warns, and the step reads the code instead. Then it runs `impact` on each task's
      symbols and pastes at most ten lines per task into that task's brief (high or critical: to
@@ -59,7 +64,8 @@ review set of each appetite is in
        formatting fix after a green gate puts nothing in doubt: no test re-runs.
      - **T2** parallel builders touched a shared file. The lead runs only the tests that file
        selects (the project's selection on that file, or the tests that import it), unqueued.
-     - **T3** the lead's full-gates run after a fix round (step 4).
+     - **T3** the lead's full-gates run after a fix round (step 4). It does not run under
+       `merge-on: ci` with `ci-lanes: all`; under `local-gates` it always runs.
    - **Tester after the riskiest task** (LARGE and up, tester condition holds): right after the
      commit of the task Prepare named, the lead runs the tester on that task's diff only (the
      task's commit range), while the builder's context is fresh. Its findings wait for step 4 and
@@ -104,7 +110,9 @@ review set of each appetite is in
      or an upstream issue when it is our library's. The PR body gets the result lines again.
    - **One fix pass:** fixers in one batch, security first, then structure; a fixer re-runs
      only the narrow checks its edit touches and the failing test ids, never the full gates, at most `max_red_runs` red runs (`fixer_max_red_runs`, default 3),
-     then stops with a `blocked` report (below); then the full gates once (T3) and CI. A red CI run or a
+     then stops with a `blocked` report (below); then the full gates once (T3) and CI. Under `merge-on: ci` with `ci-lanes: all` there is no T3:
+     the lead runs the failing tests, the selected tests and the non-test checks, pushes, and the
+     workflow runs on the head commit are the full run, the checker's gate evidence. A red CI run or a
      refused merge is no review round: only that failure is fixed.
    - **After a `blocked` report** the lead chooses one of two: a fresh fixer briefed with that
      report, or one question round to the developer with a recommendation per question. Never a
@@ -195,12 +203,12 @@ a row.
 | Narrow checks (the edited test file, lint) | While a task is in progress | Builder | Each edit |
 | Task gate | Once per task, before the report; builders in parallel in one worktree run its non-test part only | Builder | T1, T2 (lead), tests only when the outcome is in doubt |
 | Diff reading | Each task, before its commit | Lead | — |
-| Full gates | Once per stage before the PR (skipped only if the last report ran them on the PR's head commit); once after the fix pass | Lead | T3 is the second |
+| Full gates | Once per stage before the PR (skipped only if the last report ran them on the PR's head commit); once after the fix pass (not under `ci-lanes: all` with `merge-on: ci`: CI is it) | Lead | T3 is the second |
 | Review set of the appetite (incl. L2 doc agreement, `meaningfy-code-review`) | Once per stage, on the PR | Reviewers | — |
 | Adversarial tester | On its opt-in condition (Prepare): MEDIUM once per stage, at Challenge; LARGE and up right after the riskiest task's commit, and at Challenge again only if the rest of the stage still meets the condition; a Critical finding that blocks the next task goes to a fixer before the next brief | Tester | Distilled in step 4 |
 | Floor and fix pass; failing tests | Once per stage; failing tests after a red run, at most `max_red_runs` | Lead (floor), fixer | — |
 | Checker (also the cold reader when no how-to or tutorial page changed) | Once per stage, after the fix pass | Checker | — (unmet → developer) |
-| Evidence before a claim (`verification-before-completion`) | Before the lead reports a stage done: the T3 or CI report on the head commit, no new run | Lead | — |
+| Evidence before a claim (`verification-before-completion`) | Before the lead reports a stage done: the T3 or CI report (under `ci-lanes: all`, the CI runs) on the head commit, no new run | Lead | — |
 | Cold reader (separate agent) | A how-to or tutorial changed in a stage; every task-oriented page of the docs stage | Cold reader | The page changed again |
 | CI | Each push | CI | — |
 | Acceptance demo or skip record | After the last build stage | Developer | Rejection → fix stage |
