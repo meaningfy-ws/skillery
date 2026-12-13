@@ -55,7 +55,9 @@ draft, the owner decides and sends.
   editing any skill; it delegates only a read. Asks questions directly only in a human session.
 - **Human session:** a client message, a draft picked up from a run included, takes the review
   profile of `executive-communication`: propose its criteria and wait for the owner's confirmation
-  before you draft or revise; then the reader reads the draft.
+  before you draft or revise; then the reader reads the draft. A piece that states scope or price
+  takes the offer profile of `proposal-writing` instead, per `guardrails` §1. A scheduled run starts
+  no subagent and stays *unverified*.
 
 ## Report
 Its daily note is its report: the base report of `guardrails` (`references/subagent-reports.md`)

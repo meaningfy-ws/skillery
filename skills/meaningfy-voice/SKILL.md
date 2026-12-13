@@ -41,7 +41,9 @@ External skills help here; `skill-orchestration` names them, when to use them an
 
 **Does NOT own:** message structure (`executive-communication`), explanatory craft
 (`explanatory-writing`), doc placement and form (`technical-writing`), or the genre-conditional
-antipatterns (`writing-antipatterns`).
+antipatterns (`writing-antipatterns`). Read `references/channels/linkedin.md` when you review a
+post: it adds the *Review profile*; `references/channels/blog.md` when you review a blog piece: it
+adds the difference. The adversarial reader's brief is `guardrails`'.
 
 **Related:** `executive-communication`, `explanatory-writing`, `writing-antipatterns`, `vault-daily`, `sales-conversations` (applies the outreach-email channel).
 

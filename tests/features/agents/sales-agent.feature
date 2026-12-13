@@ -208,4 +208,14 @@ Feature: sales-agent keeps the Odoo pipelines true and asks the owner only throu
     When the close day runs
     Then the agent drafts the follow-up
     And the run note holds no criteria confirmation and no adversarial reader's report
+    And the run starts no subagent
     And its Verification says "unverified"
+
+  # Traces to: D-3, D-5; guardrails section 1 (a piece that states scope or price takes the offer profile).
+  Scenario: A sales piece that states scope or price takes the offer profile
+    Given the owner opens a working session and asks for a draft that states the scope and the price of a Proof of Value
+    When the agent handles the request
+    Then it takes the offer profile of `proposal-writing`, not the message profile of `executive-communication`
+    And it proposes the success and failure criteria and waits for the owner's confirmation
+    And it starts the adversarial reader with the sceptical-buyer role, the draft and the criteria only
+    And nothing is sent

@@ -173,6 +173,7 @@ changes; proposals with sources and reasons; the lawyer-review flag; harvesting 
 (the repository's own `AGENTS.md` and docs); how to operate a material repository
 (`corpus-repository`); the commercial offer and its statement of work (`proposal-writing`);
 negotiation strategy, commercial terms and the decision to send, sign or register (the owner's).
+The adversarial reader's brief is `guardrails`'; this skill's own check is its *Review profile*.
 
 **Related:** `corpus-repository` (how to work in the contract repository by its own instructions),
 `proposal-writing` (the commercial offer a contract often follows), `sales-conversations`
