@@ -1,28 +1,38 @@
-# Hand-over: agent-runtime, after the PLAN and before delivery
+# Hand-over: agent-runtime, after stage 2 and before stage 3
 
 ## Done
-The PLAN is written and gated at 9.2 of 10 ([`evidence/clarity-gate.md`](evidence/clarity-gate.md)):
-[`design.md`](design.md), [`plan-tables.md`](plan-tables.md), [`tasks.md`](tasks.md) and nine spec
-deltas. No code has changed.
+Stage 2 (tasks 2.1 to 2.12) is delivered in pull request 458: the description caps and
+`metadata.invocation` in lint, the typed procedures, the steward nudge and schedule, the three
+meaningfy-core wrappers, `agent_audit.py listing`, the docs. Review: two grouped runs, 12 findings
+fixed, the rest under the floor in the PR body. Stage check: 29 items, the two unmet ones closed by
+the owner's decisions below. Acceptance: [`evidence/acceptance.md`](evidence/acceptance.md).
 
 ## Decided since the PLAN
-none.
+- D-14 (review decisions): [`plan-tables.md`](plan-tables.md) T-9, since `design.md` is at its
+  byte budget.
+- Task 2.12 added: the fault that stops delegation, and `@manual` scenarios for every stage 2
+  scenario without a test (owner, 2026-12-13).
+- TC-16 names `brainstorming` as its external example (owner accepted, 2026-12-13).
+- Proof 2 is not met: with superpowers on, 16 entry skills show a name only; with it off, all are
+  described. The owner chose to cut the descriptions further in a **follow-up EPIC**; 2.11 stays
+  open until it passes (2026-12-13).
 
 ## Open
-- **Nothing waits for the owner.** The scenarios in `specs/` are signed off and the readings D-3, D-9
-  and D-10 are confirmed (2026-12-13).
-- **Order.** Stages 2 and 3 wait for no sibling; stage 3 rebases on pull request 442. Tasks 4.6 and 4.7
-  wait for `workflow-engine`, whose owner still chooses harden, replace or module only.
-- **E-2 is granted:** our rules run with or without an active workflow (`workflow-engine` DD-11, owner,
-  2026-12-13). Stage 4's engine part waits for its tasks 2.8, 2.10, 3.1 and 3.2.
-- `design.md` is almost at its budget of 16,384 bytes; new detail goes to `plan-tables.md`.
+- **The follow-up EPIC** for the cuts is not shaped yet (`epic-planning`); it needs a cap or a
+  ranking that survives the other plugins' fill (L1-W2).
+- The scheduled run's path with usage data and a flagged rule was not run (Langfuse was down), and
+  the Windows form of the read rule is untested.
+- **Order.** Stage 3 rebases on pull request 442 (still open). Stage 4's engine part waits for
+  `workflow-engine` tasks 2.8, 2.10, 3.1 and 3.2.
+- openspec 1.13.2 `validate --strict` now requires a MODIFIED block to keep every scenario name of
+  the current spec.
 
 ## Next
-Stage 2, task 2.1, with [`epic-delivery`](../../../skills/epic-delivery/SKILL.md). Read `design.md`
-(D-1 to D-5, D-12), T-2, T-3, T-5 and T-7.
-Check: `make validate`, then
-`npx --yes @fission-ai/openspec@1.4.1 validate agent-runtime --strict`.
+Stage 3, task 3.1, with [`epic-delivery`](../../../skills/epic-delivery/SKILL.md). Read `design.md`,
+T-1 and T-5. Check: `make validate`, `make validate-spine`, then
+`npx openspec validate agent-runtime --strict`.
 
 ## Prompt
-Act as the team lead. Deliver stage 2 of openspec/changes/agent-runtime from its handover.md: read the
-siblings again (T-5), then run tasks 2.1 to 2.11. Commit nothing and push nothing without my yes.
+Act as the team lead. Deliver stage 3 of openspec/changes/agent-runtime from its handover.md, in a
+new worktree on a branch from develop: read the siblings again (T-5), then run tasks 3.1 to 3.9.
+Commit and push freely; open a PR into develop and ask me before merging.

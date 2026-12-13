@@ -24,6 +24,9 @@ and which skills keep a description follows neither their order nor their length
 of other plugins stay (1,447 and 1,212 characters) while shorter ones drop. The freed room went to
 other plugins (review finding L1-W2). Run B meets it: every skill shows its description.
 
+**Owner's verdict (2026-12-13):** not accepted as met. The descriptions are cut further, in a
+follow-up EPIC, until run A passes; task 2.11 stays open until then.
+
 ## Proof 3: the steward nudge
 
 A scratch vault with `08 How to/Rules/.steward-last`, the three `LANGFUSE_*` variables set.
