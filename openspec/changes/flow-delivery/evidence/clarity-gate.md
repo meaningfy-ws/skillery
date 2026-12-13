@@ -1,7 +1,7 @@
 run 1, 2026-12-13, 9.0/10, pass (inline, by the author of the PLAN, as P-0006 sets for MEDIUM)
 
-The scenarios in `specs/` are not signed off yet: they go to the owner in the closing decision round
-(design D-3), with the D-5 stops and D-11.
+Closing round, 2026-12-13: the owner confirmed the D-5 stops and D-11 ("as recommended"). No
+scenario sign-off, skipped under rule R-0033 ("also can you stop asking me to sign off scenarios?").
 
 ## Found by the attack, before run 1
 

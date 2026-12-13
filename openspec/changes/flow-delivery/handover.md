@@ -7,9 +7,9 @@ round and its answers are in [`inputs/qa.md`](inputs/qa.md). PLAN derived (`desi
 ([`evidence/clarity-gate.md`](evidence/clarity-gate.md)). `openspec validate --strict` passes.
 
 ## Open
-- Closing decision round for the owner: sign off the scenarios in `specs/`; confirm the stops of
-  design D-5 (a fixer blocked twice, a Critical item still unmet after its fix, a third refused
-  merge) and that a new dependency or a fork is asked as a scope change; confirm D-11 (the lead offers `/compact` and does not wait).
+- None. Closing round answered by the owner, 2026-12-13, "as recommended": the D-5 stops and D-11
+  confirmed; no scenario sign-off, under rule R-0033 (`retire-scenario-sign-off` removes it from the
+  skills).
 
 ## Next
 Stage 1, task 1.1 (stage-start rebase check). Starts after: none. `evidence-scope` touches
