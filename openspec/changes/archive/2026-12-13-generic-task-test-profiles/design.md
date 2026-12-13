@@ -737,6 +737,11 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   cost was about $1.00 of the $3 cap (`evidence/baseline.md`, *The pairs after stage 4*).
   *CHANGELOG.* The D-67 line gains one clause naming the sales pointer. Its qualifier stays
   until the owner's O-5 answers (D-72).
+- <a id="d-74"></a>**D-74 Acceptance verdict: accept** (owner, 2026-12-13). O-5 is yes for B-1
+  and B-3 and no for B-4, so **Proven** is reached (D-11, D-72). The RISK-19 hand-run showed a
+  scheduled sales run starting no subagent. The CHANGELOG qualifier goes (D-72) and the change is
+  archived. B-4's skip (D-71's pointer read and not followed) is not fixed here; it is left to a
+  new EPIC, through shaping (`evidence/acceptance.md`, task 4.6).
 
 ### Revision log
 

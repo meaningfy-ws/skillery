@@ -52,3 +52,26 @@ further stage fixes the offer read that a one-shot run skips (B-1), and the sale
 reaches no profile through `sales-conversations` (B-4, stage-3 review finding W4). Then the pairs
 are rerun before the archive. That stage is not in the PLAN yet: it goes back to shaping
 (`epic-planning`, clarity gate) before delivery.
+
+## Acceptance demo (task 4.6, 2026-12-13)
+
+Shown to the owner: the two pairs rerun after stage 4 (`baseline.md`, *The pairs after stage 4*),
+side by side, with the lead's reading; and the hand-run of the scheduled sales scenario (RISK-19),
+whose result is in `agent-scenarios.md` under *RISK-19 hand-run*.
+
+**O-5.**
+
+| Pair | O-5 | Judged by |
+|---|---|---|
+| B-1 offer | **yes**: the *without* draft states no payment terms and no acceptance step, prices none of its stop options and leaves the code volume open; the reader raised each, and the *with* draft closes each | the owner |
+| B-3 post | **yes** (the stage-3 assessment, kept) | the owner |
+| B-4 sales message | no: no reader ran, and the draft did not say it was unread (D-72's clean skip) | the record (D-72) |
+
+**Proven** is reached: O-5 is yes for two pairs of three (D-11, D-72).
+
+**RISK-19** did not occur: the scheduled run drafted the follow-up, started no subagent and
+recorded "unverified".
+
+**Verdict: accept** (the owner). The change is archived, and the CHANGELOG qualifier "the reader
+did not always run" is removed (D-72). B-4's skip (the pointer was read and not followed) is left
+to a new EPIC (re-shape), not to this one ([D-74](../design.md#d-74)).

@@ -30,7 +30,14 @@
      2026-12-13: stages 1 to 3 delivered; the acceptance demo's verdict is "sharpen before ship"
      (design D-68). Owner round 8 (inputs/qa.md, Q-24..Q-27) shaped stage 4: DEC-18 (a pointer
      line in sales-conversations), design D-69 to D-72, tasks § 4; the PLAN gated again
-     (evidence/clarity-gate.md). The bet is unchanged. -->
+     (evidence/clarity-gate.md). The bet is unchanged.
+     2026-12-13: stage 4 delivered (PR #475); the acceptance demo (task 4.6) reached Proven and
+     the owner accepted (design D-74). Archived. -->
+
+**As delivered (2026-12-13).** What Changes, Capabilities and Impact below hold as delivered.
+One promise did not get its proof: `sales-conversations` points its drafts to the message profile
+(DEC-18), but in the stage-4 rerun (B-4) the pointer was read and not followed, so no reader ran.
+The owner accepted that and left it to a new EPIC (design D-74).
 
 
 # EPIC: generic task test profiles
