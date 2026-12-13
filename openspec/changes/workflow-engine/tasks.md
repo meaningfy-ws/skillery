@@ -37,7 +37,7 @@ Four stages. Each task that adds logic is test-first (`make mods`). Scenarios ar
 - [x] 3.5 Phase limits in `PreToolUse`; `epic-shaping` is not activated by a re-gate once a task is ticked (`design.md#d-9`).
 - [x] 3.6 `Stop` check: failed since the last prompt, lead only, `stop_hook_active` (`design.md#d-10`).
 - [x] 3.7 Reminder from `SessionStart` and `UserPromptSubmit`, naming runner commands; remove `prompt.compose` (`design.md#d-14`).
-- [ ] 3.8 `lib/progress.ts` and the report from `PostToolUse` (`design.md#d-12`).
+- [x] 3.8 `lib/progress.ts` and the report from `PostToolUse` (`design.md#d-12`).
 - [ ] 3.9 `hooks.json` declares the events of D-1 beside `modules`; `tools/bundle_gen` accepts a mod with both and leaves `lib/fixtures/` out of the bundle, with a test; `register.tsx` stops deciding; the display goes (`design.md#d-1`, `#d-13`).
 
 ## 4. Migrate the eleven workflows and document (stage 4, DEC-9)

@@ -99,6 +99,21 @@ mode      ○ loose
   a hygiene one) is a `⚠ <message>` line; an accepted one reads `✓ accepted: <message>`.
 - **Less** folds the band again.
 
+### The progress report
+
+When the phase, a gate's outcome or the stage changes, the next tool call brings the model one line
+of JSON and asks it to show you the line as a card (in Orca, with `orca-chat-visuals`) or as one
+line of text. It is advisory: it never blocks a call.
+
+```
+{"change":"workflow-engine","phase":"apply","stage":"3 of 4","tasks":"31/40","gates":{"passed":1,"failed":0,"open":2},"warning":null,"more":0,"next":"review"}
+```
+
+The stage is the first `## <n>.` group of `tasks.md` with an open task, out of the numbered groups.
+The warning is the most severe open one (not an accepted one, not an unused-skill note) and `more`
+counts the rest. A repeated call reports nothing; a lost session cache reports once more. No active
+workflow, no report; a subagent's calls report nothing.
+
 ## Which change it follows
 
 Navigator follows the change your branch names: a change folder `openspec/changes/<id>/` whose id

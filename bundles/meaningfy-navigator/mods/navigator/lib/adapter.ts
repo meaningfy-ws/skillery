@@ -115,12 +115,9 @@ export const blockOutput = (reason: string): HookOutput => ({ decision: 'block',
 export const contextOutput = (event: 'PreToolUse' | 'PostToolUse' | 'UserPromptSubmit', text: string): HookOutput =>
   ({ hookSpecificOutput: { hookEventName: event, additionalContext: text }, systemMessage: text })
 
-/** Context for the model alone (the phase reminder, D-14): the person is not shown it on every prompt. */
-export const modelContext = (event: 'SessionStart' | 'UserPromptSubmit', text: string): HookOutput =>
-  ({ hookSpecificOutput: { hookEventName: event, additionalContext: text } })
-
-/** `out` with `text` after the context it already holds, the person's message kept as it is. */
-export function withContext(out: HookOutput, event: 'SessionStart' | 'UserPromptSubmit', text: string): HookOutput {
+/** `out` with `text` after the context it already holds, the person's message kept as it is: context for the model alone (the
+ *  phase reminder, D-14, and the progress report, D-12), which the person is not shown on every prompt or call. */
+export function withContext(out: HookOutput, event: 'SessionStart' | 'UserPromptSubmit' | 'PostToolUse', text: string): HookOutput {
   const held = (out['hookSpecificOutput'] as { additionalContext?: string } | undefined)?.additionalContext
   return { ...out, hookSpecificOutput: { hookEventName: event, additionalContext: held ? `${held}\n${text}` : text } }
 }

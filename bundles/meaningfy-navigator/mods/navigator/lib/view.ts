@@ -4,6 +4,7 @@ import { backOnTrack, commandFor, hygieneAction, modeAction, nextStep, reconcile
 import { groupDone } from './change.ts'
 import { openDrift } from './process-drift.ts'
 import { reviewQuota, smallStageAllowance } from './dispatch.ts'
+import type { Facts } from './progress.ts'
 import { bare, isStrict, phasesOf, workflowOf } from './workflow.ts'
 import type { Group, NavState, Warning } from './state.ts'
 
@@ -47,6 +48,13 @@ export function lineText(s: NavState): string {
     ...(isStrict(s) ? ['● strict'] : []),
   ]
   return cut(clean(parts.join(' · ')))
+}
+
+/** What the progress report (D-12, `progress.ts`) takes from here: the next step, the open warnings' messages most severe first
+ *  (not accepted, and not the unused-skill notes, as the band did) and the one line. */
+export function progressFacts(s: NavState): Facts {
+  const warnings = orderedWarnings(s).filter(w => !s.accepted.includes(w.key) && tierOf(w.key) <= 4).map(w => clean(w.message))
+  return { next: nextStep(s), warnings, line: lineText(s) }
 }
 
 function cut(text: string, max = LINE_MAX): string {

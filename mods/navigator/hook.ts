@@ -7,7 +7,7 @@
 import { randomUUID } from 'node:crypto'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { blockOutput, cacheOf, callOutcome, contextOutput, denyOutput, ghViewArgs, inlineReading, mainTranscript, modelContext, parseActs, parseInput, parsePrompt,
+import { blockOutput, cacheOf, callOutcome, contextOutput, denyOutput, ghViewArgs, inlineReading, mainTranscript, parseActs, parseInput, parsePrompt,
   parsePrView, parseWarnedRecord, reusableCache, subagentsDir, withContext, appendWarned, type HookInput, type HookOutput, type WarnedRecord } from './lib/adapter.ts'
 import { ARCHIVE_DIR, acceptTarget, appendDeviation, deviationsPath, parseDeviations } from './lib/deviations.ts'
 import { fillPlaceholders, readResult, resultDir, resultPath, treeKey, type Reading } from './lib/gate-check.ts'
@@ -15,6 +15,8 @@ import { askRoleRules, consentAction, decideCall, gatesGuarding, needs, orcaTail
   type RepoFacts, type RoleRule, type TreeSpec } from './lib/guard.ts'
 import { modelAboveCaller, overspawnNow } from './lib/lean.ts'
 import { phaseLimit } from './lib/limits.ts'
+import { progressKey, progressReport, progressText } from './lib/progress.ts'
+import { progressFacts } from './lib/view.ts'
 import { subagentLoads, type Loaded } from './lib/process-drift.ts'
 import { protect, reach, rootsOf, type Facts as ProtectFacts } from './lib/protect.ts'
 import { changeSignal, workflowsSignal } from './lib/repo-reads.ts'
@@ -312,15 +314,36 @@ async function withReminder(input: HookInput, ctx: Ctx, out: HookOutput): Promis
 
 // ---------------------------------------------------------------- PostToolUse
 
-/** DD-35: the warning of a call that was allowed with one is recorded now, if the call ran and did not fail, and shown to the model
- *  and the person. A key that could not be written says so. */
+/** The recorded warning of the call (DD-35), then the progress report (D-12) after it. */
 async function postToolUse(input: HookInput, ctx: Ctx): Promise<HookOutput> {
-  if (!input.toolUseId) return NONE
   const here = await rootAt(input.cwd || process.cwd())
   if (!here) return NONE
-  const path = join(storeOf(here.common), 'warned', `${input.toolUseId}.json`)
+  const out = input.toolUseId ? await recordWarned(input, ctx, here.common) : NONE
+  return withProgress(input, ctx, out)
+}
+
+/** D-12: when the phase, a gate outcome or the stage differs from the last report of this session, `out` plus the report as context
+ *  for the model. The lead's calls only; no workflow, no report. The last key is a file of its own beside the session cache, so a
+ *  cache loss reports once more. A read or write that fails never fails the call. */
+async function withProgress(input: HookInput, ctx: Ctx, out: HookOutput): Promise<HookOutput> {
+  if (input.agentId) return out
+  const session = await sessionOf(input, ctx, `post:${input.toolUseId ?? ctx.now()}`, true) // DD-3: a first call may come before the transcript; the id differs from PreToolUse's, whose reads are older
+  const facts = session ? progressFacts(session.state) : null
+  const report = session && facts && progressReport(session.state, facts)
+  if (!session || !facts || !report) return out
+  const key = progressKey(report)
+  const path = join(session.store, 'progress', `${input.sessionId}.json`)
+  if ((await readText(path).catch(() => null)) === key) return out
+  await writeAtomic(path, key).catch(() => {})
+  return withContext(out, 'PostToolUse', progressText(report, facts.line, !!ctx.env['ORCA_CHAT_SCRATCH_DIR']))
+}
+
+/** DD-35: the warning of a call that was allowed with one is recorded now, if the call ran and did not fail, and shown to the model
+ *  and the person. A key that could not be written says so. */
+async function recordWarned(input: HookInput, ctx: Ctx, common: string): Promise<HookOutput> {
+  const path = join(storeOf(common), 'warned', `${input.toolUseId}.json`)
   const text = await readText(path)
-  if (text === null) return NONE // the progress report of D-12 (task 3.8) comes here
+  if (text === null) return NONE
   await remove(path)
   const record = parseWarnedRecord(text)
   if (!record) return NONE

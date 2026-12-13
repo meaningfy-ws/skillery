@@ -142,8 +142,8 @@ test('in Orca the denial ends by telling the model to ask the person, who can ty
 // ---------------------------------------------------------------- warn and deviations (DD-35)
 
 const building = () => repo({ stage: 'building', gates: { g: { kind: 'check', run: 'make g', guards: ['ship'] } } })
-const post = (r: Repo, raw: any, event = 'PostToolUse', response: unknown = { stdout: 'done' }) =>
-  pre(r, { ...raw, hook_event_name: event, ...(event === 'PostToolUseFailure' ? { error: 'Exit code 1' } : { tool_response: response }) })
+const post = (r: Repo, raw: any, event = 'PostToolUse', response: unknown = { stdout: 'done' }, o: Options = {}) =>
+  pre(r, { ...raw, hook_event_name: event, ...(event === 'PostToolUseFailure' ? { error: 'Exit code 1' } : { tool_response: response }) }, o)
 const deviations = (r: Repo) => join(r.root, 'openspec/changes/c/deviations.md')
 
 test('a building workflow warns instead of denying; PostToolUse records each key once, only when the call ran', async () => {
@@ -170,7 +170,8 @@ test('an errored call records no deviation: PostToolUseFailure, an error respons
     const r = building()
     const raw = push(r)
     await pre(r, raw)
-    assert.deepEqual(await post(r, raw, event, response), {})
+    const out = await post(r, raw, event, response)
+    assert.ok(!/ops\/g/.test(JSON.stringify(out)) && out['systemMessage'] === undefined, 'no warning is shown; the progress report may be') // D-12
     assert.ok(!existsSync(deviations(r)), `${event} ${JSON.stringify(response)}`)
     assert.ok(!existsSync(join(r.store, 'warned', `${raw.tool_use_id}.json`)))
   }
@@ -183,6 +184,43 @@ test('a key that could not be written says "Not recorded"', async () => {
   mkdirSync(deviations(r)) // a folder where the file should be
   const out = await post(r, raw)
   assert.match(out['hookSpecificOutput'].additionalContext, /Not recorded/)
+})
+
+// ---------------------------------------------------------------- the progress report (D-12, task 3.8)
+
+const TASKS = (firstDone: boolean) => `## 1. One\n- [${firstDone ? 'x' : ' '}] 1.1 a\n## 2. Two\n- [ ] 2.1 b\n`
+const read = (r: Repo, extra: object = {}) => call(r, 'Read', { file_path: join(r.root, 'README.md') }, extra)
+const reported = (out: Record<string, any>) => {
+  const text: string | undefined = out['hookSpecificOutput']?.additionalContext
+  const m = text && /(\{"change".*\})/.exec(text)
+  return m ? { json: JSON.parse(m[1]!), text: text! } : null
+}
+
+test('PostToolUse reports the progress once, again when the stage changes, and again after a cache loss; the person gets no message', async () => {
+  const r = repo()
+  put(join(r.root, 'openspec/changes/c/tasks.md'), TASKS(false))
+  const first = await post(r, read(r))
+  const rep = reported(first)!
+  assert.deepEqual([rep.json.change, rep.json.phase, rep.json.stage, rep.json.tasks], ['c', 'p', '1 of 2', '0/2'])
+  assert.equal(first['systemMessage'], undefined)
+  assert.match(rep.text, /one line: /)
+  assert.equal(reported(await post(r, read(r))), null, 'nothing changed')
+  put(join(r.root, 'openspec/changes/c/tasks.md'), TASKS(true))
+  assert.equal(reported(await post(r, read(r)))!.json.stage, '2 of 2')
+  rmSync(join(r.store, 'progress'), { recursive: true })
+  assert.equal(reported(await post(r, read(r)))!.json.stage, '2 of 2', 'a cache loss reports once more')
+})
+
+test('in Orca the report asks for a card; a subagent call, no workflow and no repository report nothing', async () => {
+  const r = repo()
+  const orca = reported(await post(r, read(r), 'PostToolUse', undefined, { env: { ORCA_CHAT_SCRATCH_DIR: '/x' } }))!
+  assert.match(orca.text, /orca-chat-visuals card/)
+  const sub = repo()
+  assert.equal(reported(await post(sub, read(sub, { agent_id: 'a1', agent_type: 'general-purpose' }))), null)
+  const none = repo(null)
+  assert.deepEqual(await post(none, read(none)), {})
+  const out = repo()
+  assert.deepEqual(await post(out, read(out, { cwd: tmpdir() })), {})
 })
 
 // ---------------------------------------------------------------- spawn
