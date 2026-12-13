@@ -260,3 +260,6 @@ where they differ; each names its undo.
   `stage-loop.md` steps 4 and 5 say, not asked (`inputs/from-flow-delivery.md`). Undo: the questions.
 - **DD-7 Over the design budget.** This change joins `.design-budget-exempt`, as `workflow-engine`
   did. Undo: remove the line and cut the delivery decisions.
+- **DD-8 The `apply` criteria (2.3).** T-4 names no wording: `succeeds` adds the security-surface
+  line and, on a skipped review, the small-stage count; `fails` adds a missing security-surface
+  line. Undo: the old two sentences.

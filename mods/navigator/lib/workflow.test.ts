@@ -320,10 +320,10 @@ test('TC-16 epic-delivery has a review set for each of the six appetites', () =>
     ['TINY', 'SMALL', 'MEDIUM', 'LARGE', 'VERY LARGE', 'HUGE'])
 })
 
-const DEFAULT_SMALL_STAGE = { max_added_lines: 600, reviewers: 2, lenses: [['L1', 'L2'], ['L3', 'L4', 'L5']] }
+const DEFAULT_SMALL_STAGE = { max_added_lines: 150, reviewers: 0, lenses: [], exclude: ['tests/', 'docs/'] }
 const TESTER = 'Adversarial tester, on its condition (stage loop, Prepare)'
 
-test('D-12 epic-delivery: LARGE and above carry the small_stage set; TINY, SMALL and MEDIUM do not; MEDIUM defaults to two reviewers', () => {
+test('D-12 epic-delivery: LARGE and above carry the small_stage set; TINY, SMALL and MEDIUM do not; the tester is unchanged', () => {
   const r = parseWorkflow(defaults.find(d => d.path.endsWith('epic-delivery.workflow.json'))!, 'default')
   const reviews = (r as { workflow: Workflow }).workflow.reviews ?? {}
   for (const [name, set] of Object.entries(reviews)) {
@@ -333,20 +333,26 @@ test('D-12 epic-delivery: LARGE and above carry the small_stage set; TINY, SMALL
   }
 })
 
-test('D-4 epic-delivery: the review sets as data, one pass at TINY and SMALL, two grouped runs from MEDIUM, five lenses on a risk from LARGE', () => {
+test('D-4 epic-delivery: the review sets as data, one pass at TINY and SMALL, the scoped epic end from MEDIUM, the deep review on a risk from LARGE', () => {
   const r = parseWorkflow(defaults.find(d => d.path.endsWith('epic-delivery.workflow.json'))!, 'default')
   const reviews = (r as { workflow: Workflow }).workflow.reviews ?? {}
-  const GROUPS = [['L1', 'L2'], ['L3', 'L4', 'L5']]
+  const LENSES = ['correctness', 'design']
+  const EPIC_END = [['correctness'], ['design']]
   for (const name of ['TINY', 'SMALL']) {
-    assert.deepEqual([reviews[name]?.reviewers, reviews[name]?.lenses, reviews[name]?.risk_reviewers], [1, ['L2', 'L3'], undefined], name)
+    assert.deepEqual([reviews[name]?.reviewers, reviews[name]?.lenses, reviews[name]?.epic_end, reviews[name]?.risk_reviewers], [1, LENSES, undefined, undefined], name)
   }
-  assert.deepEqual([reviews.MEDIUM?.reviewers, reviews.MEDIUM?.lenses, reviews.MEDIUM?.risk_reviewers], [2, GROUPS, undefined])
+  assert.deepEqual([reviews.MEDIUM?.reviewers, reviews.MEDIUM?.lenses, reviews.MEDIUM?.epic_end, reviews.MEDIUM?.risk_reviewers],
+    [1, LENSES, EPIC_END, undefined])
   for (const name of ['LARGE', 'VERY LARGE', 'HUGE']) {
-    assert.deepEqual([reviews[name]?.reviewers, reviews[name]?.lenses, reviews[name]?.risk_reviewers, reviews[name]?.ux?.extra_reviewers],
-      [2, GROUPS, 5, 1], name)
+    assert.deepEqual([reviews[name]?.reviewers, reviews[name]?.lenses, reviews[name]?.epic_end, reviews[name]?.risk_reviewers, reviews[name]?.ux?.extra_reviewers],
+      [1, LENSES, EPIC_END, 3, 1], name)
+    assert.match(reviews[name]?.challenge ?? '', /deep review/i, name)
+    assert.match(reviews[name]?.challenge ?? '', /small-stage limit/i, name)
   }
-  assert.match(reviews.MEDIUM?.challenge ?? '', /^Two grouped runs \(L1 with L2; L3 with L4 and L5\)/)
-  assert.match(reviews.LARGE?.challenge ?? '', /five single lenses.*risk/i)
+  for (const [name, set] of Object.entries(reviews)) {
+    assert.doesNotMatch(set.challenge ?? '', /\bL[1-5]\b/, name)
+  }
+  assert.match(reviews.MEDIUM?.challenge ?? '', /epic-end/i)
 })
 
 test('roles.matrix: string values for declared roles pass; a non-string value or an undeclared role is refused naming the key', () => {
