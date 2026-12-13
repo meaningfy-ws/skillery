@@ -371,3 +371,13 @@ on a draft inventory while the comparison runs, stage 4 waits for the engine dec
   three stages that remain (2 to 4) no longer cut across the method. This supersedes the answers to
   Q-1 and Q-30 as to size; they stay above as given. Becomes DEC-27, which supersedes DEC-26. No
   scope, stage or other decision changed. The question-round cap is four at LARGE as at VERY LARGE.
+
+## Planning round: three readings (owner, 2026-12-13)
+
+Asked with the gated PLAN; the owner answered "As recommended".
+
+- **D-3, narrows DEC-18:** `rule-steward`'s report names the audit's command and does not run the script.
+- **D-9, narrows DEC-25:** the wrapper fix stays in `no-poll-loops` and the rules at start in `rules-first`.
+- **D-10, reads the no-go on deny hooks:** `pkill -f` and `killall` are denied in subagents from day one;
+  the no-go covers the spawn and bypass rules.
+- **Scenarios:** signed off by the owner on the same day, from a summary of the nine spec files.
