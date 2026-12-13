@@ -72,3 +72,27 @@ A test vault with one rule (`R-0001`, lint clean). Langfuse answered 502, so the
 
 Fix: `schedule.md` adds the read rule for the plugin folder (cron form tested; the Windows form is
 not). Not tested live: the path with usage data (Langfuse down) and a flagged rule.
+
+## Acceptance, stage 3
+
+### Proof 4: a tool outside the role's row fails `make lint` (task 3.2)
+
+`Edit` added to `agents/checker.md` for one run, then removed. `make lint` exited 2 with:
+`role_inventory: agents/checker.md: tool 'Edit' of agent 'checker' matches no tools.allow pattern
+of role 'checker'`. The unit case is `test_tool_outside_the_row_names_agent_role_and_tool`.
+
+### Diagnostics scenarios by hand (task 3.9)
+
+A scratch project: `pyproject.toml` with `[tool.pyright]` as the template renders it (include
+`demo`, `tests`; Python 3.12; basic), and `demo/calc.py` with `add()` and a deliberate type error,
+`LABEL: str = add(1, 2)`. Each run was a headless main session with this branch's
+`meaningfy-building` bundle (copied with its symlinks resolved, because `--plugin-dir` does not
+register agents through the bundle's symlinks), the installed copy switched off, and the agent
+spawned as a subagent (`--agent` takes only top-level agents).
+
+| Scenario | Agent | `get_diagnostics_for_file` calls | Reported | Verdict |
+|---|---|---|---|---|
+| It reads the diagnostics of a file it edited | implementer (task: add `double`) | 1, on `demo/calc.py` | Pyright `reportAssignmentType`, line 9, as present before its edit and left unfixed as out of scope; none in `double` | pass |
+| It reads the diagnostics of a changed file | code-reviewer, lens L3, on the diff | 1, on `demo/calc.py` | the same diagnostic, named as unchanged context and so not a finding; `findings=0` | pass |
+
+Agents verified this; the owner's demo is offered with the pull request.
