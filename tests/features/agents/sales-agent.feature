@@ -185,7 +185,7 @@ Feature: sales-agent keeps the Odoo pipelines true and asks the owner only throu
     When its scheduled task says "run sales-operations, run type close day"
     Then the run note has the same shape as the agent's close-day run
 
-  # Traces to: D-5, D-11; spec subagent-dispatch (The adversarial reader has one brief).
+  # Traces to: D-5, D-11; spec sales-method-ownership (Sales messages take the message profile).
   Scenario: A draft picked up in a working session gets criteria and a reader
     Given yesterday's close-day run drafted a follow-up to a client
     And the owner opens a working session and asks to finish that follow-up

@@ -187,6 +187,13 @@ that the line matches the skill's `exists` rows, and those rows arrive in 3.1
   `add-content-creation` owns the fix; [D-14](design.md#d-14), [D-22](design.md#d-22)); and
   read-only reviewer agents for `sales-operations`, so that a scheduled sales run can start its
   reviewers without reaching Odoo writes (owner, [D-62](design.md#d-62)).
+- [ ] 3.3a The stage-2 Warnings left under the floor ([D-65](design.md#d-65)), each a small text
+  fix: the four skills' *Boundary & Related Skills* name their `## Review profile` and `guardrails`;
+  `docs/development/agent-template.md` states that an agent with `disallowedTools` scopes or denies
+  `Agent` (D-62's finding); a sales piece that states scope or price takes the offer profile
+  (`agents/sales-agent.md`, `executive-communication`), per `guardrails` §1, with its scenario; a
+  scheduled sales run starts no subagent (a *Refuses* line or a Then step). Why: the PR #442 review
+  found them and the owner's rules keep open issues as todos.
 - [ ] 3.4 `make bundles`, `make validate`, `openspec validate generic-task-test-profiles --strict`
   ([D-13](design.md#d-13), [D-14](design.md#d-14)).
 - [ ] 3.5 Acceptance demo with the developer, the second `@manual` scenario: one offer from request to hand-over, one pick-up of

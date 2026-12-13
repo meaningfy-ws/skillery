@@ -136,7 +136,7 @@ decision.
 Sales messages follow the same profile. In an attended session, a fresh sales draft and a draft
 picked up from a scheduled run both get criteria and this reader; picking up means the owner asks,
 in an attended session, to finish, revise or make ready a draft an unattended run made. A scheduled
-run gets neither and keeps the reviewers of `sales-operations`. Propose a sales piece's criteria
+run gets neither, starts no other reviewer and stays *unverified*. Propose a sales piece's criteria
 from the matching row of the *Acceptance criteria* table of `sales-conversations`, plus the thread.
 
 ## Boundary & Related Skills

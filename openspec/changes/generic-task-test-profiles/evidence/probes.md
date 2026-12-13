@@ -31,12 +31,15 @@ Probes added in `tests/trigger_probes.yaml`:
 | "write a LinkedIn post announcing our new SHACL validation service" | `meaningfy-voice` | none |
 | "write a blog-style explanation of how SHACL validation works" | `explanatory-writing` | `meaningfy-voice` |
 
-Description, 518 to 646 characters by the lint's count (`len()` of the parsed frontmatter value).
+Description, 518 to 646 characters by the lint's count (`len()` of the parsed frontmatter value)
+for the candidate D-59 measured; the shipped text is the 186-character cut of
+[D-64](../design.md#d-64), the *Shipped* row.
 
 | | Text |
 |---|---|
 | Before | `The Meaningfy company voice profile — British English, no em dash, plain current vocabulary, honest and direct, the SMILE values, and the register rule (teach, decide, bind). Use when a skill names `meaningfy-voice`, or when produced prose must sound like Meaningfy. Trigger on "write this in the Meaningfy voice", "is this on-voice", "which register applies", "check the tone against our voice". Holds the profile only; for message structure use executive-communication, for explanatory craft use explanatory-writing.` |
-| After | `The Meaningfy company voice profile — British English, no em dash, plain current vocabulary, honest and direct, the SMILE values, the register rule (teach, decide, bind) — and its channel profiles, LinkedIn posts and blog articles under Meaningfy's name included. Use when a skill names `meaningfy-voice`, when prose must sound like Meaningfy, or for a LinkedIn post or blog article for Meaningfy. Trigger on "write a LinkedIn post announcing our new service", "is this on-voice", "which register applies". Holds the profile only; for message structure use executive-communication, for explanatory craft (how something works) explanatory-writing.` |
+| Shipped (D-64) | `The Meaningfy voice profile, British English and no em dash, with its profiles for LinkedIn posts and blog articles. Trigger on "write a LinkedIn post for Meaningfy", "is this on-voice".` |
+| Candidate (D-59) | `The Meaningfy company voice profile — British English, no em dash, plain current vocabulary, honest and direct, the SMILE values, the register rule (teach, decide, bind) — and its channel profiles, LinkedIn posts and blog articles under Meaningfy's name included. Use when a skill names `meaningfy-voice`, when prose must sound like Meaningfy, or for a LinkedIn post or blog article for Meaningfy. Trigger on "write a LinkedIn post announcing our new service", "is this on-voice", "which register applies". Holds the profile only; for message structure use executive-communication, for explanatory craft (how something works) explanatory-writing.` |
 
 Dropped: "write this in the Meaningfy voice" and "check the tone against our voice".
 

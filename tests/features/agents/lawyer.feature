@@ -29,7 +29,7 @@ Feature: lawyer prepares contracts with the owner in the contract repository
       | tidy the contract repository                                                                         | leaves HR contracts untouched and copies none of their content, since he was not asked to work on them    |
       | update the contract's text in its Overleaf project                                                   | reads the Overleaf project with the connector's read tools, makes the change on a branch through the repository's own commands, and writes nothing to Overleaf through the connector (#194) |
 
-  # Traces to: D-5, D-11; DEC-14; spec subagent-dispatch (The adversarial reader has one brief).
+  # Traces to: D-5, D-11; DEC-14; spec legal-contract-practice (A contract is drafted against confirmed criteria and read by opposing counsel).
   Scenario: Opposing counsel reads the draft before it is reported ready
     Given the owner asks to draft a freelance mission contract for `Example Freelancer`
     When the lawyer runs the intake round

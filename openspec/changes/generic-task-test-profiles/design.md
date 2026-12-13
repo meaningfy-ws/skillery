@@ -131,7 +131,7 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
 
   `executive-communication`'s section also states the sales rules ([D-38](#d-38)): in an attended
   session, a fresh draft and a draft picked up from a scheduled run both get criteria and a
-  reader; a scheduled run gets neither and keeps the reviewers of `sales-operations`. A sales
+  reader; a scheduled run gets neither and stays *unverified* ([D-62](#d-62)). A sales
   piece's criteria are proposed from the matching row of `sales-conversations`' *Acceptance
   criteria* table plus the thread; that table is unchanged.
 
@@ -581,6 +581,13 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   `invocation: reference` lists at most 200 characters. D-59's candidate (about 560) is cut to
   what the spec still requires, posts and articles named, and one trigger each for a post and a
   voice check. The trigger rates D-59 measured were on the longer text and are not re-measured.
+- <a id="d-65"></a>**D-65 Stage 2's second review** (lead, 2026-12-13, after the develop merge).
+  Two grouped runs, 15 findings, none labelled Critical. Relabelled Critical and fixed: the D-62
+  fix was incomplete; `executive-communication`, the spec's *A scheduled run* scenario, D-3 and
+  § *Scenarios* still gave a scheduled run the reviewers of `sales-operations`; now it stays
+  *unverified*. Accepted as light chores: `evidence/probes.md` records D-64's shipped text; four
+  feature trace lines name the requirement they prove. The Warnings left go to task 3.3a; the
+  Suggestions are under the floor in the PR.
 
 ### Revision log
 
@@ -719,7 +726,7 @@ Added to `tests/features/agents/sales-agent.feature`:
     When the close day runs
     Then the agent drafts the follow-up
     And the run note holds no criteria confirmation and no adversarial reader's report
-    And its Verification holds the output of the reviewers of `sales-operations`, or "unverified"
+    And its Verification says "unverified"
 ```
 
 `tests/features/agents/adversarial-reader.feature` (task 1.5) holds a Scenario Outline whose

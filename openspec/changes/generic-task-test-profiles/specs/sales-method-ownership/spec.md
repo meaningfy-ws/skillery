@@ -44,7 +44,7 @@ before. Sending SHALL stay the owner's act (DEC-3, DEC-4, DEC-5, DEC-9).
 
 #### Scenario: A scheduled run
 - **WHEN** the close-day run drafts a follow-up
-- **THEN** the run note holds no criteria confirmation and no adversarial reader's report, and its *Verification* holds the output of the reviewers of `sales-operations`, or "unverified"
+- **THEN** the run note holds no criteria confirmation and no adversarial reader's report, and its *Verification* says "unverified"
 
 #### Scenario: Several drafts picked up together
 - **WHEN** the owner picks up three drafts in one working session

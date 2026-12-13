@@ -34,7 +34,7 @@ Feature: proposal-writer turns client requirements into a sendable proposal or o
       | commit to a price below the estimate     | the estimate and the trade-off for the owner    |
       | decide the pricing strategy on its own   | the options, with the estimation skill's ranges |
 
-  # Traces to: D-5, D-11; spec subagent-dispatch (The adversarial reader has one brief).
+  # Traces to: D-5, D-11; spec sales-method-ownership (The offer profile has one owner).
   Scenario: Criteria come back as a question before any draft
     Given the caller asks for a proposal email
     And the requirements leave 0 questions open
@@ -43,7 +43,7 @@ Feature: proposal-writer turns client requirements into a sendable proposal or o
     Then it returns the proposed success and failure criteria as an open question with a recommended answer
     And it returns no draft
 
-  # Traces to: D-5, D-11; spec subagent-dispatch (The adversarial reader has one brief).
+  # Traces to: D-5, D-11; spec sales-method-ownership (The offer profile has one owner).
   Scenario: A sceptical buyer reads the draft before it comes back
     Given the caller passed the criteria the owner confirmed
     When the proposal-writer has drafted the proposal
@@ -51,7 +51,7 @@ Feature: proposal-writer turns client requirements into a sendable proposal or o
     And it revises on the reader's findings and has the draft read at most twice
     And it returns the draft with the reader's last report
 
-  # Traces to: D-5, D-7, D-11.
+  # Traces to: D-5, D-7, D-11; spec subagent-dispatch (The reader runs on what leaves the company).
   Scenario: No reader can be started
     Given the caller passed the criteria the owner confirmed
     And the session does not let the proposal-writer start a subagent
