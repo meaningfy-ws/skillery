@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ADDED_CAP, parseDiffAdded, parseStatus, planDrift, type PlanInput } from './plan-drift.ts'
+import { ADDED_CAP, parseDiffAdded, parseStatus, planDrift, smallAddedOf, type PlanInput } from './plan-drift.ts'
 import { archiveCheck, appendDeviation, parseDeviations } from './deviations.ts'
 
 const input = (over: Partial<PlanInput> = {}): PlanInput => ({
@@ -83,4 +83,35 @@ test('parseDiffAdded reads git diff -U0 into added lines and caps them', () => {
 test('parseStatus reads git status --porcelain paths, renames to the new path', () => {
   assert.deepEqual(parseStatus(' M a/x.ts\n?? new.md\nR  old.ts -> b/new.ts\n M "sp ace.ts"\n'),
     ['a/x.ts', 'new.md', 'b/new.ts', 'sp ace.ts'])
+})
+
+// review-restructure task 2.2 (D-2): the small-stage count is `git diff --numstat`, uncapped, minus the excluded folders.
+const numstat = (...rows: ([string, string | number] | [string, string | number, string | number])[]) =>
+  rows.map(([path, added, deleted]) => `${added}\t${deleted ?? 0}\t${path}`).join('\n') + '\n'
+
+test('D-2 smallAdded: Markdown outside the excluded folders counts, lines under them do not', () => {
+  const exclude = ['tests/', 'docs/']
+  assert.equal(smallAddedOf(numstat(['skills/x/SKILL.md', 1044]), exclude), 1044)
+  assert.equal(smallAddedOf(numstat(['tests/unit/a.py', 300]), exclude), 0)
+  assert.equal(smallAddedOf(numstat(['docs/a.md', 40], ['src/a.py', 7], ['tests/b.py', 9]), exclude), 7)
+  assert.equal(smallAddedOf(numstat(['a.py', 10, 99]), exclude), 10) // only the added column
+  assert.equal(smallAddedOf('', exclude), 0)
+})
+
+test('D-2 smallAdded: uncapped, and a binary file counts 0', () => {
+  assert.ok(2500 > ADDED_CAP, 'the cap is below the count this test needs')
+  assert.equal(smallAddedOf(numstat(['big/a.txt', 2500]), ['tests/']), 2500)
+  assert.equal(smallAddedOf(numstat(['img.png', '-', '-'], ['a.py', 3]), []), 3)
+})
+
+test('D-2 smallAdded: absent or empty exclude counts every line; an entry is a whole top-level folder', () => {
+  const rows = numstat(['tests/a.py', 5], ['docs/b.md', 6], ['src/c.py', 7])
+  assert.equal(smallAddedOf(rows, undefined), 18)
+  assert.equal(smallAddedOf(rows, []), 18)
+  assert.equal(smallAddedOf(numstat(['tests-extra/a.py', 4], ['mytests/a.py', 2], ['tests', 1]), ['tests/']), 7)
+  assert.equal(smallAddedOf(numstat(['tests/a/b/c.py', 4]), ['tests/']), 0) // a nested path is under the folder
+})
+
+test('D-2 smallAdded: a rename is judged by its new path', () => {
+  assert.equal(smallAddedOf(numstat(['tests/{a => b}/x.py', 5], ['src/{old => new}/y.py', 3], ['src/old.py => tests/new.py', 2]), ['tests/']), 3)
 })

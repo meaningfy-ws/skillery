@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { CHECK_TIMEOUT_S, namesIn, parseWorkflow, resolveWorkflows, workflowError, type Source } from './workflow.ts'
+import { CHECK_TIMEOUT_S, LENSES, namesIn, parseWorkflow, resolveWorkflows, workflowError, type Source } from './workflow.ts'
 import type { Workflow } from './state.ts'
 
 const REPO = join(import.meta.dirname, '..', '..', '..')
@@ -83,13 +83,13 @@ test('the schema rejects what it does not know', () => {
     ...[2.5, -1, '5', null].map((risk_reviewers): [object, RegExp] =>
       [{ reviews: { MEDIUM: { challenge: 'c', reviewers: 2, ux: null, check: 'c', checker: true, tester: null, risk_reviewers } } }, /risk_reviewers/]),
     // D-37 W3: a malformed lens group is refused with the "list of lens groups" message.
-    ...[[['L1'], 'L2'], [[1]], [['L1'], []], [['L1', 'L9']], [['L1', 'L2'], ['L2', 'L3']]].map((lenses): [object, RegExp] =>
+    ...[[['correctness'], 'design'], [[1]], [['correctness'], []], [['correctness', 'L9']], [['correctness', 'design'], ['design', 'security']]].map((lenses): [object, RegExp] =>
       [{ reviews: { MEDIUM: { challenge: 'c', reviewers: 2, ux: null, check: 'c', checker: true, tester: null, lenses } } }, /list of lens groups/]),
     // D-37 S3: a risk run never has fewer reviewers than the default run.
     [{ reviews: { LARGE: { challenge: 'c', reviewers: 2, ux: null, check: 'c', checker: true, tester: null, risk_reviewers: 1 } } }, /risk_reviewers.*reviewers|reviewers.*risk_reviewers/],
-    ...[{ max_added_lines: 0, reviewers: 2, lenses: [['L1']] }, { max_added_lines: 600, reviewers: '2', lenses: [['L1']] },
-      { max_added_lines: 600, reviewers: 2, lenses: ['L1'] }, { max_added_lines: 600, reviewers: 2, lenses: [['L1']], x: 1 },
-      { max_added_lines: 600, reviewers: 2 }, 'small'].map((small_stage): [object, RegExp] =>
+    ...[{ max_added_lines: 0, reviewers: 1, lenses: [['design']] }, { max_added_lines: 150, reviewers: '1', lenses: [['design']] },
+      { max_added_lines: 150, reviewers: 1, lenses: ['design'] }, { max_added_lines: 150, reviewers: 1, lenses: [['design']], x: 1 },
+      { max_added_lines: 150, reviewers: 1 }, 'small'].map((small_stage): [object, RegExp] =>
       [{ reviews: { MEDIUM: { challenge: 'c', reviewers: 5, ux: null, check: 'c', checker: true, tester: null, small_stage } } }, /small_stage/]),
   ]
   for (const [over, error] of cases) {
@@ -152,7 +152,7 @@ test('D-3, D-5, D-9: each malformed check gate, guards and phase deny is reporte
 })
 
 // Stage 3 tester (D-38): the review-set rules of the validator, on one MEDIUM or LARGE set at a time.
-const GROUPED = [['L1', 'L2'], ['L3', 'L4', 'L5']]
+const GROUPED = [['correctness'], ['design', 'security']]
 const reviewSet = (over: Record<string, unknown>) =>
   ({ challenge: 'c', reviewers: 2, lenses: GROUPED, ux: null, check: 'c', checker: true, tester: null, ...over })
 const reviewErr = (over: Record<string, unknown>, appetite = 'MEDIUM') =>
@@ -178,27 +178,87 @@ test('D-4: risk_reviewers below LARGE is rejected, so MEDIUM keeps its two runs 
   for (const appetite of ['TINY', 'SMALL', 'MEDIUM']) assert.match(reviewErr({ risk_reviewers: 5 }, appetite) ?? '', /risk_reviewers/, appetite)
 })
 
-test('D-38 W3: an empty group, an empty list, a duplicated lens or a lens outside L1 to L5 is rejected', () => {
-  assert.match(reviewErr({ lenses: [['L1'], []] }) ?? '', /lens groups/)
+test('D-38 W3: an empty group, an empty list, a duplicated lens or a lens outside the three ids is rejected', () => {
+  assert.match(reviewErr({ lenses: [['correctness'], []] }) ?? '', /lens groups/)
   assert.match(reviewErr({ lenses: [], reviewers: 1 }) ?? '', /lens groups/)
-  assert.match(reviewErr({ lenses: [['L1', 'L2'], ['L2', 'L3']] }) ?? '', /lens groups/)
-  assert.match(reviewErr({ lenses: ['L2', 'L2'], reviewers: 1 }) ?? '', /lens groups/)
-  for (const lens of ['L6', 'L0', 'banana']) assert.match(reviewErr({ lenses: [['L1', lens], ['L3']] }) ?? '', /lens groups/, lens)
+  assert.match(reviewErr({ lenses: [['correctness', 'design'], ['design', 'security']] }) ?? '', /lens groups/)
+  assert.match(reviewErr({ lenses: ['design', 'design'], reviewers: 1 }) ?? '', /lens groups/)
+  for (const lens of ['L6', 'ux', 'banana']) assert.match(reviewErr({ lenses: [['correctness', lens], ['design']] }) ?? '', /lens groups/, lens)
 })
 
 test('D-4: a mixed or deeper lens list is rejected, and a flat small_stage set is rejected', () => {
-  for (const l of [['L1', ['L2']], [[['L1']]], 'L1', 7, {}]) assert.match(reviewErr({ lenses: l }) ?? '', /lenses/, JSON.stringify(l))
-  const small = (lenses: unknown) => reviewErr({ small_stage: { max_added_lines: 600, reviewers: 2, lenses } }, 'LARGE')
+  for (const l of [['correctness', ['design']], [[['correctness']]], 'design', 7, {}]) {
+    assert.match(reviewErr({ lenses: l }) ?? '', /lenses/, JSON.stringify(l))
+  }
+  const small = (lenses: unknown, reviewers = 2) => reviewErr({ small_stage: { max_added_lines: 150, reviewers, lenses } }, 'LARGE')
   assert.equal(small(GROUPED), null)
-  assert.match(small(['L1', 'L2']) ?? '', /small_stage/)
+  assert.match(small(['correctness', 'design']) ?? '', /small_stage/)
 })
 
 test('D-38: reviewers must equal the number of lens groups, a flat list being one group; so for small_stage.reviewers', () => {
   assert.match(reviewErr({ reviewers: 3 }) ?? '', /reviewers/)
   assert.match(reviewErr({ reviewers: 1 }) ?? '', /reviewers/)
-  assert.match(reviewErr({ reviewers: 2, lenses: ['L2', 'L3'] }) ?? '', /reviewers/)
-  assert.equal(reviewErr({ reviewers: 1, lenses: ['L2', 'L3'] }), null)
-  assert.match(reviewErr({ small_stage: { max_added_lines: 600, reviewers: 3, lenses: GROUPED } }, 'LARGE') ?? '', /small_stage/)
+  assert.match(reviewErr({ reviewers: 2, lenses: ['correctness', 'design'] }) ?? '', /reviewers/)
+  assert.equal(reviewErr({ reviewers: 1, lenses: ['correctness', 'design'] }), null)
+  assert.match(reviewErr({ small_stage: { max_added_lines: 150, reviewers: 3, lenses: GROUPED } }, 'LARGE') ?? '', /small_stage/)
+})
+
+// review-restructure task 2.2 (D-2, D-3, D-4): the new sets as data.
+const OLD_ID_MAP = /L1→security.*L2→correctness.*L3\/L4\/L5.*→design.*L1\+L2→correctness.*security.*L2\+L3→correctness\+design/
+
+test('D-4: an old lens id is reported with the id map, in lenses, epic_end and small_stage', () => {
+  for (const l of ['L1', 'L2', 'L3', 'L4', 'L5']) {
+    assert.match(reviewErr({ reviewers: 1, lenses: [l] }) ?? '', OLD_ID_MAP, `lenses ${l}`)
+    assert.match(reviewErr({ epic_end: [[l]] }) ?? '', OLD_ID_MAP, `epic_end ${l}`)
+    assert.match(reviewErr({ small_stage: { max_added_lines: 150, reviewers: 1, lenses: [[l]] } }, 'LARGE') ?? '', OLD_ID_MAP, `small ${l}`)
+  }
+  assert.match(reviewErr({ reviewers: 2, lenses: [['L1', 'L2'], ['L3', 'L4', 'L5']] }) ?? '', OLD_ID_MAP)
+  assert.doesNotMatch(reviewErr({ lenses: [['correctness'], ['banana']] }) ?? '', OLD_ID_MAP) // a plain unknown id gets no map
+})
+
+test('D-3: epic_end is a list of lens groups; a malformed one is reported', () => {
+  for (const e of [[['correctness'], ['design']], [['correctness', 'design']], [['correctness'], ['design'], ['security']]]) {
+    assert.equal(reviewErr({ epic_end: e }), null, JSON.stringify(e))
+  }
+  for (const e of [[], [[]], ['design'], 'design', 7, null, {}, [['correctness'], 'design'], [['correctness'], ['correctness']], [['ux']], [[1]]]) {
+    assert.match(reviewErr({ epic_end: e }) ?? '', /epic_end/, JSON.stringify(e))
+  }
+})
+
+test('D-2: small_stage takes 0 reviewers, empty lenses and an optional exclude of top-level folders', () => {
+  const small = (extra: object) => reviewErr({ small_stage: { max_added_lines: 150, reviewers: 0, lenses: [], ...extra } }, 'LARGE')
+  assert.equal(small({}), null) // absent exclude: every line counts
+  assert.equal(small({ exclude: [] }), null)
+  assert.equal(small({ exclude: ['tests/', 'docs/'] }), null)
+  assert.equal(small({ exclude: ['.github/', 'a b/'] }), null)
+  for (const x of ['tests/', 7, null, {}, ['tests'], ['/tests/'], ['a/b/'], [''], ['/'], [1], ['tests/', 'docs'], ['tests//']]) {
+    assert.match(small({ exclude: x }) ?? '', /small_stage.*exclude|exclude/, JSON.stringify(x))
+  }
+  assert.match(small({ reviewers: 1 }) ?? '', /small_stage/) // reviewers 1 with no group
+  assert.match(small({ reviewers: 0, lenses: [['design']] }) ?? '', /small_stage/)
+})
+
+test('D-3: the T-4 sets are valid, from TINY to HUGE', () => {
+  const base = { reviewers: 1, lenses: ['correctness', 'design'] }
+  const epicEnd = [['correctness'], ['design']]
+  const small = { max_added_lines: 150, reviewers: 0, lenses: [], exclude: ['tests/', 'docs/'] }
+  assert.equal(reviewErr(base, 'TINY'), null)
+  assert.equal(reviewErr(base, 'SMALL'), null)
+  assert.equal(reviewErr({ ...base, epic_end: epicEnd }, 'MEDIUM'), null)
+  for (const a of ['LARGE', 'VERY LARGE', 'HUGE']) {
+    assert.equal(reviewErr({ ...base, epic_end: epicEnd, small_stage: small, risk_reviewers: 3 }, a), null, a)
+  }
+})
+
+// INV-1: the navigator's ids equal the ids of the code-review skill's Lenses table.
+test('INV-1: LENSES equals the ids of the Lenses table of meaningfy-code-review', () => {
+  const lines = readFileSync(join(REPO, 'skills/meaningfy-code-review/SKILL.md'), 'utf8').split('\n')
+  const start = lines.findIndex(l => l === '### Lenses')
+  assert.ok(start >= 0, 'no "### Lenses" heading')
+  const end = lines.findIndex((l, i) => i > start && /^#{1,6} /.test(l))
+  const ids = lines.slice(start + 1, end < 0 ? undefined : end).flatMap(l => l.match(/^\| \*\*`([a-z]+)`/)?.[1] ?? [])
+  assert.deepEqual([...LENSES].sort(), [...ids].sort())
+  assert.deepEqual([...LENSES].sort(), ['correctness', 'design', 'security'])
 })
 
 const withCriteria = (criteria?: unknown) =>
