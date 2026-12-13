@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { normalise, readCommand } from './shell.ts'
-import { BUILTIN_KILL, commandMatches, deniedCommands, effective, inventoryNotes, roleOf } from './role-rules.ts'
+import { BUILTIN_KILL, commandMatches, deniedCommands, effective, inventoryNotes, roleOf, spawnModel } from './role-rules.ts'
 import type { RoleCall, RoleInput } from './role-rules.ts'
 
 // Task 1.2 (D-3, D-4): the role of a call and the match of a command pattern. Success: every row of the shared role
@@ -288,5 +288,80 @@ test('INV-3: a subagent pattern kill is denied whatever the inventory holds', ()
   for (let i = 0; i < 400; i++) {
     const call = bash(pick(random, kills), { agentId: `a${i}`, agentType: pick(random, AGENT_TYPES) })
     assert.equal(deny(call, pick(random, INPUTS)).verdict, 'deny', JSON.stringify(call))
+  }
+})
+
+// Task 1.5 (D-5, agent-runtime D-10 and T-6): the spawn-model rule. Success: a spawn that passes no model where the
+// agent's row asks for one, or a fork without a reason, is warned (denied in the mode deny), and a named agent passes;
+// failure: a tool other than Agent and Task never gets a verdict.
+
+const spawn = (input: Record<string, unknown>, tool = 'Agent', who: { agentId?: string; agentType?: string } = {}): RoleCall =>
+  ({ tool, input, commands: [], ...who })
+const MODEL: RoleInput = { shipped: SHIPPED, repo: null }
+const DENY_MODE: RoleInput = { shipped: { ok: true, value: { ...INVENTORY, modes: { ...INVENTORY.modes, 'spawn-model': 'deny' } } }, repo: null }
+const MARK = ' [role-rule: spawn-model]'
+
+test('spawn-model warns for a general agent without a model and says what to do', () => {
+  const result = spawnModel(spawn({ subagent_type: 'general-purpose', prompt: 'x' }), MODEL)
+  assert.equal(result.verdict, 'warn')
+  assert.ok('text' in result && result.text.endsWith(MARK) && /model/.test(result.text) && /named|catalogue/.test(result.text))
+})
+
+test('spawn-model lets a catalogue agent by name pass without a model', () => {
+  for (const type of ['meaningfy-building:implementer', 'implementer', 'meaningfy-building:code-reviewer']) {
+    assert.deepEqual(spawnModel(spawn({ subagent_type: type, prompt: 'x' }), MODEL), { verdict: 'allow' }, type)
+  }
+})
+
+test('spawn-model warns for a fork without a fork-reason line and passes with one', () => {
+  const bare = spawnModel(spawn({ subagent_type: 'fork', prompt: 'do it' }), MODEL)
+  assert.equal(bare.verdict, 'warn')
+  assert.ok('text' in bare && bare.text.endsWith(MARK) && /fork-reason/.test(bare.text))
+  assert.equal(spawnModel(spawn({ subagent_type: 'fork', prompt: 'do it\nfork-reason: needs the nuance of the plan' }), MODEL).verdict, 'allow')
+  assert.equal(spawnModel(spawn({ subagent_type: 'fork', prompt: 'fork-reason:' }), MODEL).verdict, 'warn')
+  assert.equal(spawnModel(spawn({ subagent_type: 'fork', prompt: 'say fork-reason: here' }), MODEL).verdict, 'warn')
+})
+
+test('T-6: no subagent_type is general-purpose; model inherit is no model; a real model passes', () => {
+  assert.equal(spawnModel(spawn({ prompt: 'x' }), MODEL).verdict, 'warn')
+  assert.equal(spawnModel(spawn({ subagent_type: 'general-purpose', model: 'inherit' }), MODEL).verdict, 'warn')
+  assert.equal(spawnModel(spawn({ subagent_type: 'general-purpose', model: 'sonnet' }), MODEL).verdict, 'allow')
+  assert.equal(spawnModel(spawn({ model: 'opus' }), MODEL).verdict, 'allow')
+  assert.equal(spawnModel(spawn({ subagent_type: 'implementer', model: 'inherit' }), MODEL).verdict, 'allow')
+})
+
+test('spawn-model warns for an unlisted or foreign-prefixed agent without a model, and for Explore', () => {
+  for (const type of ['data-loader', 'x:implementer', 'Explore']) assert.equal(spawnModel(spawn({ subagent_type: type }), MODEL).verdict, 'warn', type)
+  assert.equal(spawnModel(spawn({ subagent_type: 'data-loader', model: 'haiku' }), MODEL).verdict, 'allow')
+})
+
+test('spawn-model applies to Task too and to any caller, the lead included', () => {
+  assert.equal(spawnModel(spawn({}, 'Task'), MODEL).verdict, 'warn')
+  assert.equal(spawnModel(spawn({}, 'Agent', { agentId: 'a1', agentType: 'proposal-writer' }), MODEL).verdict, 'warn')
+})
+
+test('with modes["spawn-model"] = "deny" the same spawns are denied and the named agent still passes', () => {
+  const calls = [spawn({ subagent_type: 'general-purpose' }), spawn({}), spawn({ model: 'inherit' }), spawn({ subagent_type: 'fork', prompt: 'x' }, 'Task')]
+  for (const call of calls) {
+    const result = spawnModel(call, DENY_MODE)
+    assert.equal(result.verdict, 'deny', JSON.stringify(call))
+    assert.ok('text' in result && result.text.endsWith(MARK))
+  }
+  assert.equal(spawnModel(spawn({ subagent_type: 'implementer' }), DENY_MODE).verdict, 'allow')
+})
+
+test('an unknown mode, or an unreadable inventory, is a warn', () => {
+  const odd: RoleInput = { shipped: { ok: true, value: { ...INVENTORY, modes: { 'spawn-model': 'loud' } } }, repo: null }
+  assert.equal(spawnModel(spawn({}), odd).verdict, 'warn')
+  assert.equal(spawnModel(spawn({}), { shipped: null, repo: null }).verdict, 'warn')
+})
+
+test('a tool other than Agent and Task gets no verdict', () => {
+  for (const tool of ['Bash', 'Read', 'Edit', 'SendMessage']) assert.deepEqual(spawnModel(spawn({}, tool), DENY_MODE), { verdict: 'allow' }, tool)
+})
+
+test('spawn-model never throws on odd input', () => {
+  for (const input of [{ subagent_type: 5 }, { subagent_type: null, model: 7, prompt: {} }, { subagent_type: 'fork', prompt: 3 }, {}]) {
+    assert.doesNotThrow(() => spawnModel(spawn(input), MODEL))
   }
 })

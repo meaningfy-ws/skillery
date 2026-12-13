@@ -128,6 +128,33 @@ export function deniedCommands(call: RoleCall, input: RoleInput): RoleVerdict {
 }
 
 /**
+ * Pure (D-5, third rule; agent-runtime D-10, T-6): an `Agent` or `Task` spawn, of any caller. A missing `subagent_type` is
+ * `general-purpose`; a missing or `inherit` model is no model. It is told when it passes no model and the agent's row says
+ * `spawn: model` or no row names the agent, and when it is a fork (a row with `spawn: reason`) whose prompt has no
+ * `fork-reason:` line. The mode `deny` of `modes["spawn-model"]` refuses it; absent or unknown is a warn. Never throws.
+ */
+export function spawnModel(call: RoleCall, input: RoleInput): RoleVerdict {
+  if (call.tool !== 'Agent' && call.tool !== 'Task') return { verdict: 'allow' }
+  const { inventory } = effective(input)
+  const type = typeof call.input['subagent_type'] === 'string' && call.input['subagent_type'] ? call.input['subagent_type'] : 'general-purpose'
+  const model = call.input['model']
+  const hasModel = typeof model === 'string' && model.trim() !== '' && model !== 'inherit'
+  const role = roleOf('spawned', type, inventory)
+  const roles = isObject(inventory['roles']) ? inventory['roles'] : {}
+  const row = roles[role]
+  const spawn = isObject(row) ? row['spawn'] : undefined
+  const prompt = call.input['prompt']
+  const problems: string[] = []
+  if (!hasModel && (role === 'unlisted' || spawn === 'model')) problems.push('Pass a model, or spawn a catalogue agent by name.')
+  if (spawn === 'reason' && !(typeof prompt === 'string' && /^[ \t]*fork-reason:[ \t]*\S/m.test(prompt))) {
+    problems.push('A fork needs a `fork-reason:` line in its prompt naming the nuance it needs.')
+  }
+  if (!problems.length) return { verdict: 'allow' }
+  const modes = isObject(inventory['modes']) ? inventory['modes'] : {}
+  return { verdict: modes['spawn-model'] === 'deny' ? 'deny' : 'warn', text: `${problems.join(' ')} [role-rule: spawn-model]` }
+}
+
+/**
  * Pure (agent-runtime D-6, role-rules D-3): no `agent_id` and no `agent_type` is `lead`; else the `agent_type`
  * without a prefix that is one of the inventory's bundles is looked up in the rows' `agents` lists. Not found, a
  * foreign prefix, or an unreadable inventory is `unlisted`. The same answers as `rules-first.mjs` `roleOf`.
