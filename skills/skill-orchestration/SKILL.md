@@ -1,6 +1,6 @@
 ---
 name: skill-orchestration
-description: "Which skill, ours or external, serves a goal, and which Meaningfy rule wins over it. Triggers: \"which skill for\", \"what should I use to\", \"is there a skill for\". Not for the work itself (sales-conversations, technical-writing), planning (epic-planning) or feedback (skillery-feedback)."
+description: "Load before answering which skill to use for any goal, even if a skill's name matches, and whenever a non-Meaningfy skill is used: only it names the owner and the Meaningfy rule that wins. Triggers: \"which skill for\", \"what should I use to\", \"is there a skill for\". Not for the work itself, planning or feedback."
 license: Apache 2.0
 metadata:
   purpose: knowledge
@@ -31,7 +31,7 @@ Goal: "which skill for preparing a negotiation?"
    (before the call, for listening, labels and calibrated questions, never for price moves).
 3. The preference that wins: no discount, and the offering document sets the price. Say so if the
    external advice leads to a concession.
-4. If `negotiation` is not installed, name it and give its command from `assets/install.md`. If the
+4. If `negotiation` is not in your list of available skills, it is not installed: name it and give its command from `assets/install.md`. If the
    owner declines, say you continue without it, with `sales-conversations` alone.
 
 ## Routing
@@ -97,8 +97,9 @@ house rule exists yet: the external skill is used as it is.
 
 ## A missing external skill
 
-When a row routes to an external skill that is not installed, say so, name it and give its install
-command from `assets/install.md`. If the owner declines, say you continue without it and do the work
+When a row routes to an external skill, check your list of available skills. If it is not there, it
+is not installed: say so before you continue, name it, give its install command from
+`assets/install.md` and offer to install it. If the owner declines, say you continue without it and do the work
 with the Meaningfy skill.
 
 ## Boundary & Related Skills

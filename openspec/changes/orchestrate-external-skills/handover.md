@@ -1,29 +1,41 @@
-# Hand-over: orchestrate-external-skills, after stage 3
+# Hand-over: orchestrate-external-skills, after stage 4
 
 ## Done
-Stage 1 (PRs #266, #302); 2a #460; 2b #461. Stage 3 (tasks 3.0 to 3.5), PR #471: the "in no
-row" message names its file; the D-13 line in the 18 files of D-42; the D-14 sales cut with its
-list (`evidence/sales-cut.md`) and a second reader's pass; seven agent scenarios,
-`tests/features/skill-orchestration.feature` (12 overrides) and five trigger sets. Two grouped
-reviews, 17 findings, three re-labelled Critical and fixed (D-44), the rest under the floor;
-checker pass; demo 3 accepted (`evidence/acceptance-3.md`). Merged under P-0009 (D-45).
+Stage 1 (PRs #266, #302); 2a #460; 2b #461; 3 #471. Stage 4 (tasks 4.1 to 4.4, 4.5 up to its pull
+request): the D-16 proofs, run with `claude -p --model sonnet` in fully isolated scratch homes.
+- Routing: pass, 9 of 9, after two description fixes and the missing-skill wording (D-47).
+- Overrides: fail, 1 of 12. A directly named external skill loads alone (D-48, RISK-16).
+- Triggers: 3 of 6 sets pass, one run per query, scored in Langfuse (`skillery-trigger-sets`,
+  experiments "oes-stage4 before/after"). `sales-qualification`, `cosmic-python` and
+  `technical-writing` fire less with the externals installed (D-49, D-50, RISK-17).
+
+UC-W13 is `covered` (kept by the owner). Two grouped reviews found no Critical; light chores were
+fixed and the rest is under the floor (D-51). About 31 USD was spent of the 70 USD cap.
 
 ## Decided since the PLAN
-D-17 to D-27 (`evidence/delivery-log.md`); D-28 to D-42; D-43 (stage-3 team), D-44 (its review),
-D-45 (merge grant, demo verdicts).
+D-17 to D-27 (`evidence/delivery-log.md`), D-28 to D-45, and D-46 to D-51 (stage 4).
 
 ## Open
-- Demo 2b is deferred to stage 4's routing proof (`evidence/acceptance-2b.md`).
-- Follow-ups: L3-S6 (no check pins the 18 pointer lines to the rows); L3-W1 (`cosmic-python`
-  *Owns* lost its list); DEC-23 (trim `design.md`, now about 44 KB, toward 12 KB).
-- If draft PR #467 lands, lens ids (L1 to L5) in this change's text are renamed to its three lenses.
-- Gate run 6 minors: anchors, D-13's column 3.
+- Demo 4 (D-37): the owner reads one routing, one override and the trigger table from
+  `evidence/proof-*.md`. Demo 2b rides on it (`evidence/acceptance-2b.md`).
+- Before archiving: tasks.md *Verification* asks that the three proofs pass, but two fail. The
+  owner accepts them as RISK-16 and RISK-17 with their follow-ups, or the archive waits.
+- Follow-ups, each its own change:
+  - A hook EPIC that injects the overrides when an external skill loads (RISK-16). It should
+    revisit the description clause of D-48 (D-51 L5-W1).
+  - Sharpen the descriptions of `sales-qualification`, `cosmic-python` and `technical-writing`,
+    each with a probe, confirmed with three runs per query (RISK-17).
+  - Carried from stage 3: L3-S6, L3-W1, DEC-23 (trim `design.md`).
+- `evaluate-catalogue` task 0.3 will rewrite the trigger section of `tests/evals/README.md`. Keep
+  its subsection "Trigger sets on the real skills, scored in Langfuse", or move it with the
+  tools `tools/trigger_run.py` and `tools/trigger_upload.py`.
+- If draft PR #467 lands, the lens ids (L1 to L5) in this change's text are renamed.
 
 ## Next
-Stage 4 at MEDIUM: task 4.1 first (the owner's yes on the model-run estimate), then 4.2 to 4.5;
-4.4 adds the L5-W1 near-miss before its run. Read first: tasks.md §5, design.md D-16, D-34, D-42,
-D-45, `tests/evals/README.md` (Trigger sets), `tests/features/skill-orchestration.feature`.
+Merge the stage-4 PR on the owner's yes, then tick 4.5. Run demo 4 and record it in
+`evidence/acceptance-4.md`. Settle the archive question above, then archive with
+`spec-stewardship`.
 
 ## Prompt
-Act as the team lead. Deliver stage 4 of openspec/changes/orchestrate-external-skills from
-handover.md.
+Act as the team lead. Close openspec/changes/orchestrate-external-skills from handover.md:
+demo 4, the archive decision, then archive.

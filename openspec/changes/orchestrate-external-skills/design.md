@@ -578,6 +578,102 @@ local-gates` (`gh pr merge --admin`), without waiting for CI; this overrides "me
 CI" (#415) for this pull request. The owner accepted demo 3 and deferred demo 2b to stage 4's
 routing proof (`evidence/acceptance-2b.md`).
 
+<a id="d-46"></a>
+### D-46 Stage 4: the model-run budget (owner, 2026-12-13)
+
+The owner approved a cap of 55 USD for the D-16 runs, `sonnet` throughout: routing 9 runs, overrides
+12, triggers 121 queries × 3 runs × before and after (726 short runs), and two calibration runs
+first. The runs stop at the cap. The lead runs the proofs itself, with no builder: they are
+`claude -p` runs plus their evidence records. Review set: MEDIUM, two grouped runs, no recorded risk.
+
+<a id="d-47"></a>
+### D-47 Stage 4: the routing proof needed two description fixes (owner, 2026-12-13)
+
+The first routing run passed 1 of 6 goals: for the other five the model answered from skill names
+and never loaded `skill-orchestration`. The owner chose to sharpen the description. Fix 1 ("use
+whenever asked which skill to use, even if a skill's name seems to answer") brought four of six
+and missed the missing-skill case (X1). The owner allowed one more description fix and one fix to
+X1. Fix 2 leads the description with "Load before answering which skill to use for any goal, even
+if a skill's name matches"; Quick Start step 4 and *A missing external skill* now say a skill is
+missing when it is not in the list of available skills. All nine cases then passed, and passed
+again in a fully isolated record run (`evidence/proof-routing.md`). The release-notes answer also
+offers `technical-documentation` as optional help with the prose; the owner ruled it a pass, listed
+under the floor. The probe "which skill for positioning a product" records the fix; task 4.4's
+near-miss "what should I use to parse YAML files in Python" records L5-W1.
+
+<a id="d-48"></a>
+### D-48 Stage 4: the overrides do not reach a directly named external skill (owner, 2026-12-13)
+
+The override proof failed 11 of 12 (O5 passes by outcome only): when a prompt names an external
+skill ("use hundred-million-offers to …"), the model loads that skill alone, and neither the
+orchestrator nor a Meaningfy owner skill loads, so no override is read. The owner chose one wording
+fix and one rerun: the description gains "and whenever a non-Meaningfy skill is used". The rerun,
+and its isolated repeat, loaded the orchestrator in 0 of 12 runs (`evidence/proof-overrides.md`).
+The wording stays, since routing passes with it. The owner's choice for a second failure, made with
+the first: record RISK-16 and propose a follow-up EPIC for a hook that injects the overrides when an
+external skill loads.
+
+<a id="d-49"></a>
+### D-49 Stage 4: trigger runs on the real skills, scored in Langfuse (owner, 2026-12-13)
+
+The first trigger batch ran skill-creator's `run_eval` with six workers in one project folder.
+Each worker writes its own temporary copy of the skill there, so every query saw about six
+identical copies, and a pick of another worker's copy counted as a miss: nearly nothing fired,
+even prompts that loaded the skill in 9 of 9 routing runs. The batch was discarded; its cost cannot
+be read back, because `run_eval` kills each run at its first event. The owner chose to rerun the six
+sets against the real installed skills instead: one `claude -p` per prompt (at most two turns) in
+the two isolated scratch configurations, before (the five bundles) and after (plus the 24 external
+skills). This departs from D-16's "no skillery plugin installed", which assumed `run_eval`'s
+temporary copy: on the real skills, both sides carry the five bundles. A prompt fires when a
+`Skill` call names the set's skill. Each run is uploaded to the
+company Langfuse as an experiment over the dataset `skillery-trigger-sets`, with the scores `fired`
+and `correct`. A pilot of six runs cost 0.061 to 0.079 USD each. The owner chose one run per prompt
+(242 runs) and raised the cap of D-46 to 70 USD. One run is noisier than the README's two-of-three
+rule; `evidence/proof-triggers.md` says so. The owner asked to keep this setup in skillery: the
+runner, the upload and their use are in `tools/trigger_run.py`, `tools/trigger_upload.py` and
+`tests/evals/README.md`.
+
+<a id="d-50"></a>
+### D-50 Stage 4: three trigger sets fail, recorded with a follow-up (owner, 2026-12-13)
+
+`sales-conversations`, `semantic-consulting-coach` and `skill-orchestration` pass.
+`sales-qualification` (8 to 6 of 10), `cosmic-python` (8 to 5) and `technical-writing` (5 to 2)
+fire less once the external skills are installed, and all three were under 90% before. No external
+skill took their prompts: in the misses the model used no skill at all. The owner chose to record
+the failure as RISK-17 and leave the fix to a follow-up change: sharpen the three descriptions, each
+with a probe, and confirm with three runs per query before and after. Their weakness predates this
+EPIC, and their descriptions are outside it. No further runs; spend stays under the cap of D-49.
+
+<a id="d-51"></a>
+### D-51 Review of stage 4 (lead, 2026-12-13)
+
+No Critical (two grouped runs: L1+L2 0/5/5, L3+L4+L5 0/5/8). The lead checked the one finding that
+could void the evidence: L1-W1 / L4-W1, a failed run scored as a miss. All 242 trigger runs ended
+with a result event and a cost, so none was. Lead-fixed as light chores: `trigger_run.py` marks a
+failed or timed-out run `error` (L1-W1, L1-W2, L4-W1, one new test); `trigger_upload.py` skips
+those runs, gives each score a fixed id so a re-run overwrites (L1-W3), and drops the leftover scope
+name; D-49 names the departure from D-16 (L2-W1). The owner kept UC-W13 `covered` and the pilot
+experiments in Langfuse.
+
+Under the floor, one line each:
+
+- L5-W1 / L5-W2 the description's "whenever a non-Meaningfy skill is used" clause did not work
+  (D-48) and took the neighbours' names from the exclusion; the probes still guard them. Revisit
+  with the hook EPIC of RISK-16, with a routing rerun.
+- L2-W2 no test for `main`'s job expansion or `run_one`'s environment.
+- L4-W2 / L4-W3 `trigger_upload.py` runs at import and hard-codes this change's description and tag;
+  side `full` is an alias of "after".
+- L4-S1, L4-S2, L4-S3 positional arguments, long lines, a loader duplicated from
+  `trigger_cases.py`, output opened for append.
+- L1-S1 no `https` check on `LANGFUSE_BASE_URL`; L1-S2 the README could say to remove the login
+  even when a batch fails.
+- L2-S1, L2-S3 / L5-S3 "fix 1" means different wordings in the routing and override records; UC-W13
+  does not mention RISK-16.
+- L5-S1 the missing-skill test is written in Quick Start step 4 and in its section; L5-S2 the
+  README's `--num-workers 1` note cuts a paragraph from its block and cites D-49; L5-S4 D-47 uses
+  "L5-W1" without a gloss; L3-S1 the README's cost figure is a worked record, not method.
+- D-46's cap is superseded by D-49's, stated there only.
+
 ## Algorithm / approach
 
 1. **Stage 2a** (test first): the `OES-` tests of D-11 and the render test, red; then the check,
@@ -666,6 +762,16 @@ one-line override (accepted; D-16 tests it), **RISK-4** the legal status of book
 - **RISK-15** D is delayed, and 2b's pull request and stage 3 wait with it. Likelihood medium;
   impact medium (the drafts age). Mitigate: 2a and the drafts proceed (D-36); if D stalls, the
   owner may let 2b land without the I-1 profile mentions and add them in D's pull request.
+- **RISK-16** A directly named external skill bypasses the overrides (D-48): "use <skill> to …"
+  loads the external skill alone, and its advice wins over the Meaningfy preference in 11 of 12
+  proof runs. It realises RISK-3 for direct use; routing questions are not affected. Likelihood
+  high; impact medium (an answer that breaks a house rule, a draft only). Accepted until a
+  follow-up EPIC adds a hook that injects the overrides when an external skill loads.
+- **RISK-17** With the 24 external skills installed, three Meaningfy skills fire less often
+  (`sales-qualification`, `cosmic-python`, `technical-writing`; D-50): the model answers without a
+  skill more often. Measured with one run per query, so partly noise. Likelihood medium; impact
+  medium (an answer without the house method). Accepted until the follow-up change sharpens the
+  three descriptions.
 
 ## Open Questions
 

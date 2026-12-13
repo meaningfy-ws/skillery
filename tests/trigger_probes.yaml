@@ -365,6 +365,8 @@ probes:
     expect: skill-orchestration
   - probe: "is there a skill for writing a persuasive sales email, and which Meaningfy rule wins over it"
     expect: skill-orchestration
+  - probe: "which skill for positioning a product"
+    expect: skill-orchestration
   - probe: "prepare my meeting with the partner and draft the follow-up email"
     expect: sales-conversations
     near_miss_of: skill-orchestration

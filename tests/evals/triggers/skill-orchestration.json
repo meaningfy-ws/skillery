@@ -18,5 +18,6 @@
   {"query": "turn this rough input into a board-ready recommendation", "should_trigger": false},
   {"query": "score this deal with MEDDPICC", "should_trigger": false},
   {"query": "write a commit message for this change", "should_trigger": false},
-  {"query": "draft the follow-up email after the call with the client", "should_trigger": false}
+  {"query": "draft the follow-up email after the call with the client", "should_trigger": false},
+  {"query": "what should I use to parse YAML files in Python", "should_trigger": false}
 ]
