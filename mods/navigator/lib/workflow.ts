@@ -16,7 +16,7 @@ const isStr = (v: unknown): v is string => typeof v === 'string' && v !== ''
 const isStrs = (v: unknown) => Array.isArray(v) && v.every(isStr)
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
-const TOP = ['name', 'title', 'owner', 'provisional', 'mode', 'extends', 'activate', 'variants', 'phases', 'gates',
+const TOP = ['name', 'title', 'owner', 'provisional', 'mode', 'stage', 'extends', 'activate', 'variants', 'phases', 'gates',
   'reviews', 'roles', 'replaces', 'planDrift']
 const REQUIRED = ['name', 'title', 'owner', 'activate', 'phases']
 
@@ -32,6 +32,7 @@ export function workflowError(w: unknown, origin: Origin, partial = false): stri
   if (!isStr(w.name) || !KEBAB.test(w.name)) return `'name' must be a kebab-case string`
   for (const k of ['title', 'owner'] as const) if (k in w && !isStr(w[k])) return `'${k}' must be a string`
   if ('provisional' in w && typeof w.provisional !== 'boolean') return `'provisional' must be true or false`
+  if ('stage' in w && !['shaping', 'building', 'operating'].includes(w.stage as string)) return `'stage' must be "shaping", "building" or "operating"`
   if ('mode' in w || 'extends' in w) {
     if (origin === 'default') return `a default file declares no '${'mode' in w ? 'mode' : 'extends'}' (DEC-5)`
     if ('mode' in w && w.mode !== 'loose' && w.mode !== 'strict') return `'mode' must be "loose" or "strict"`
@@ -386,6 +387,11 @@ export const isStrict = (s: NavState) => (s.mode.session ?? s.mode.repo) === 'st
 export function workflowOf(s: NavState): Workflow | undefined {
   return s.workflows.find(w => w.name === s.workflow)
 }
+
+/** A workflow's stage (DD-32); absent is building. */
+export const stageOf = (w: Workflow) => w.stage ?? 'building'
+/** The active workflow is a building one: its commit, ship and archive checks warn and never block (DD-32). */
+export const isBuilding = (s: NavState) => { const w = workflowOf(s); return !!w && stageOf(w) === 'building' }
 
 export function phasesOf(w: Workflow, variant: string | null): Phase[] {
   const v = w.variants?.find(v => v.name === variant)

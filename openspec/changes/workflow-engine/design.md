@@ -405,3 +405,22 @@ Taken by the lead in stage 2, 2026-12-13.
   `20 × bytes + 10,000` steps, past depth 8 or on an internal error is incomplete and raises all
   four guarded actions. `env -S` leaves the leak list: it is read. Open, under the floor: `slugOf`
   may be quadratic on one long word with no `/` (F-13).
+- **DD-32 Building never blocks; the spawn rule holds in every mode** (the owner's, 2026-12-13;
+  supersedes the reading of DD-24 and D-6 that strict denies every guarded action). A workflow file
+  gets `stage`: `shaping`, `building` or `operating`. Absent means `building`. `epic-shaping`,
+  `architecting` and `modelling` are shaping, `devops` is operating, and the rest are building.
+  1. A spawn over the review set (PD-8) or asking a model above the caller's (PD-7) is denied in
+     strict and loose alike, with or without a workflow. It cannot be accepted. The text names the
+     allowed number or model, so the model retries on its own. There is no accept line and the
+     person is asked nothing (`person` is empty and shows no notice).
+  2. In a strict building workflow, a commit (PD-1 and the phase's gate warnings), a ship and an
+     archive whose gate fails or cannot be judged (an unknown tree included), or whose drift is
+     open, are allowed with a warning (`Decision` `{ allow, warn, keys }`). The hook writes each
+     key to `deviations.md` once the call ran, shows the text to the person and gives it to the
+     model as tool-result context. The text tells the model to list it in the PR body and the
+     acceptance demo. An unknown tree's key is `process:gate:<phase>:<gate>@unknown`, which accepts
+     nothing at a real tree. Merge and publish still deny: the owner merges and releases.
+  3. The consent rule fires only in shaping and operating workflows. Devops stays operating, so
+     its card before `terraform apply` still holds.
+  4. Strict stays the default. Shaping and operating keep the DD-24 to DD-31 denials. Loose keeps
+     today's behaviour, minus rule 1. The parser work of DD-28 is unchanged.

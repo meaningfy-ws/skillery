@@ -48,9 +48,10 @@ const kindsAt = (folder: string, command: string) => actionsAt(folder, command).
 const kinds = (command: string) => kindsAt(START, command)
 const sq = (s: string) => `'${s.replaceAll("'", "'\\''")}'`
 
-// the decision side: one strict workflow whose one gate guards all four transitions and always fails
+// the decision side: one strict workflow whose one gate guards all four transitions and always fails; operating, so a
+// failing gate denies (DD-32: a building workflow only warns, tested at the end)
 const wf: Workflow = {
-  name: 'rel', title: 'R', owner: 'o', activate: {},
+  name: 'rel', title: 'R', owner: 'o', activate: {}, stage: 'operating',
   phases: [{ id: 'validate', owner: 'o', expect: [], gates: ['g1'], enter: {} }],
   gates: { g1: { kind: 'check', run: 'make validate', guards: ['ship', 'merge', 'publish', 'archive'] } },
 }
@@ -690,4 +691,14 @@ test('Robustness: the matching text a consent gate reads is the same for every s
   assert.deepEqual(text('git commit -m "gh pr merge 3"'), ['git commit -m ""'], 'a message that holds spaces is blanked')
   assert.deepEqual(text("echo 'gh pr merge 3'"), ['echo ""'])
   assert.deepEqual(text('echo gh pr merge 3'), ['echo gh pr merge 3'])
+})
+
+test('DD-32: in a building workflow the same readings never deny a ship or an archive, they warn; a merge or a publish still denies', () => {
+  const b = (c: string) => decideCall(strict({ workflows: [{ ...wf, stage: 'building' }] }), actionsAt(START, c), factsFor)
+  for (const c of ['git push origin main', 'git push origin "$BRANCH"', 'git commit -m x && git push origin develop', 'openspec archive x', 'mv "$f" "$d"',
+    'git push origin main; '.repeat(50)]) {
+    const d = b(c)
+    assert.ok('warn' in d && !('deny' in d), c)
+  }
+  for (const c of ['gh pr merge 3', 'gh release create v1', 'git push origin main; gh pr merge 3']) assert.ok('deny' in b(c), c)
 })

@@ -1,5 +1,5 @@
 {
-  "name": "modelling", "title": "Conceptual modelling", "owner": "conceptual-modelling",
+  "name": "modelling", "title": "Conceptual modelling", "owner": "conceptual-modelling", "stage": "shaping",
   "activate": { "skills": ["conceptual-modelling", "linkml-engineering"], "agents": ["conceptual-modeller"] },
   "phases": [
     { "id": "elicit", "owner": "conceptual-modelling", "expect": [], "allow": ["modelling-conventions"], "gates": ["schema"],

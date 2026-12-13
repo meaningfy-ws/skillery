@@ -305,8 +305,9 @@ test('D-5 needs: only a call that can be a guarded action asks for git; the fold
 
 // ---------------------------------------------------------------- the decision
 
+// An operating workflow (DD-32): its gates deny as a shaping one's do; a building one warns (tested below).
 const wf: Workflow = {
-  name: 'rel', title: 'R', owner: 'o', activate: {},
+  name: 'rel', title: 'R', owner: 'o', activate: {}, stage: 'operating',
   phases: [
     { id: 'validate', owner: 'o', expect: [], gates: ['g1', 'g2', 'g3', 'g4', 'doc'], enter: {} },
     { id: 'merge', owner: 'o', expect: [], gates: ['approved'], enter: {} },
@@ -493,7 +494,7 @@ test('D-6 archive: open drift denies, gates deny, both are named; accepted drift
 })
 
 const consentWf: Workflow = {
-  name: 'ops', title: 'Ops', owner: 'o', activate: {},
+  name: 'ops', title: 'Ops', owner: 'o', activate: {}, stage: 'operating',
   phases: [{ id: 'plan', owner: 'o', expect: [], gates: [], enter: {} }, { id: 'apply', owner: 'o', expect: [], gates: ['consent'], enter: {} }],
   gates: { consent: { kind: 'consent', shown: '^DECIDE:', before: 'terraform apply' } },
 }
@@ -519,21 +520,82 @@ test('D-6 consent: a command that needs a card is denied until it is answered; t
   assert.equal(consentAction({ tool: 'Edit', input: {} }), null)
 })
 
-test('D-6 spawn: an over-spawn is denied as today, a model above the caller\'s is denied and names the model that is allowed', () => {
-  const over: Warning = { key: 'process:overspawn:t1', message: '6 reviewers, SMALL allows 1', remedy: null, owner: 'epic-delivery' }
-  const d = decide(strict(), act('spawn'), facts({ spawn: { overspawn: over, above: null } }))
-  assert.ok('deny' in d)
-  assert.equal(d.deny, 'navigator (strict, navigator-strict-spawn): 6 reviewers, SMALL allows 1. Ask the person.')
-  assert.ok(d.person.includes('navigator: accept process:overspawn:t1 "<reason>"'))
-  assert.deepEqual(decide(strict({ accepted: [over.key] }), act('spawn'), facts({ spawn: { overspawn: over, above: null } })), { allow: true })
-  const m = decide(strict(), act('spawn'), facts({ spawn: { overspawn: null, above: { asked: 'opus', allowed: 'claude-sonnet-4-5' } } }))
-  assert.ok('deny' in m)
-  assert.match(m.deny, /^navigator \(strict, navigator-strict-spawn\): .*opus.*claude-sonnet-4-5/)
-  assert.doesNotMatch(m.deny, WAY_OUT)
-  assert.equal(m.person, 'navigator (strict): to go on anyway, the person types one of these lines:\nnavigator: loose')
-  assert.deepEqual(decide(strict(), act('spawn'), facts()), { allow: true })
-  assert.deepEqual(decide(strict({ mode: { repo: 'loose', session: null } }), act('spawn'),
-    facts({ spawn: { overspawn: over, above: { asked: 'opus', allowed: 'sonnet' } } })), { allow: true })
+test('DD-32 consent: it asks the person in a shaping or operating workflow, never in a building one', () => {
+  const ca = consentAction(bash('terraform apply'))!
+  const as = (stage: Workflow['stage']) => ops(false, { workflows: [{ ...consentWf, stage }] })
+  assert.ok('deny' in decide(as('shaping'), ca, facts()))
+  assert.ok('deny' in decide(as('operating'), ca, facts()))
+  assert.deepEqual(decide(as('building'), ca, facts()), { allow: true })
+  assert.deepEqual(decide(as(undefined), ca, facts()), { allow: true })
+})
+
+test('DD-32 spawn: an over-spawn or a model above the caller\'s is denied in every mode, names what is allowed, and asks nobody', () => {
+  const over: Warning = { key: 'process:overspawn:t1', message: 'over-spawn: 6 reviewers in one turn, SMALL calls for 1', remedy: null, owner: 'epic-delivery' }
+  const both = facts({ spawn: { overspawn: over, above: { asked: 'opus', allowed: 'claude-sonnet-4-5' } } })
+  for (const s of [strict(), strict({ mode: { repo: 'loose', session: null } }), strict({ mode: { repo: 'strict', session: 'loose' } }),
+    strict({ workflow: null, phase: null }), strict({ accepted: [over.key] }), strict({ workflows: [{ ...wf, stage: 'building' }] })]) {
+    const d = decide(s, act('spawn'), facts({ spawn: { overspawn: over, above: null } }))
+    assert.ok('deny' in d)
+    assert.equal(d.deny, 'navigator (navigator-strict-spawn): over-spawn: 6 reviewers in one turn, SMALL calls for 1. Spawn no more than that.')
+    assert.equal(d.person, '')
+    const m = decide(s, act('spawn'), facts({ spawn: { overspawn: null, above: { asked: 'opus', allowed: 'claude-sonnet-4-5' } } }))
+    assert.ok('deny' in m)
+    assert.match(m.deny, /^navigator \(navigator-strict-spawn\): .*opus.*Use claude-sonnet-4-5/)
+    assert.doesNotMatch(m.deny, WAY_OUT)
+    assert.doesNotMatch(m.deny, /ask the person/i)
+    assert.equal(m.person, '')
+    assert.ok('deny' in decide(s, act('spawn'), both))
+    assert.deepEqual(decide(s, act('spawn'), facts()), { allow: true })
+  }
+  // in Orca too, the model retries on its own
+  const o = decide(strict(), act('spawn'), both, { orca: true })
+  assert.ok('deny' in o && !/ask the person|\/navigator/i.test(o.deny))
+})
+
+// ---------------------------------------------------------------- DD-32: building warns, it never blocks
+
+const building = (extra: Partial<NavState> = {}): NavState => strict({ workflows: [{ ...wf, stage: 'building' }], ...extra })
+const SUFFIX = 'Allowed in the building phase with a warning: it is recorded in deviations.md; list it in the PR body and the acceptance demo.'
+
+test('DD-32 building: a ship or an archive whose gate fails or cannot be judged is allowed with a warning and the keys to record', () => {
+  const d = decide(building(), act('ship'), facts({ gates: { g1: FAIL, g2: OK } }))
+  assert.ok('warn' in d && !('deny' in d))
+  assert.match(d.warn, /^navigator \(strict, navigator-strict-ship\): rel\/g1 failed at this tree \(exit 2\)\./)
+  assert.ok(d.warn.endsWith(SUFFIX), d.warn)
+  assert.deepEqual(d.keys, ['process:gate:validate:g1@K'])
+  const u = decide(building(), act('ship', { kind: 'unknown', why: 'x' }), facts({ tree: { why: 'the destination is built at run time' } }))
+  assert.ok('warn' in u)
+  assert.match(u.warn, /rel\/g1 cannot be judged: the destination is built at run time/)
+  assert.deepEqual(u.keys, ['process:gate:validate:g1@unknown', 'process:gate:validate:g2@unknown'])
+  const drift: Warning = { key: 'process:missing:validate:x', message: 'validate: x has not run', remedy: null, owner: 'o' }
+  const a = decide(building({ warnings: [drift] }), act('archive'), facts({ gates: { g1: FAIL, g2: OK }, files: { doc: false } }))
+  assert.ok('warn' in a && a.warn.includes('navigator-strict-archive') && a.warn.includes('rel/doc'))
+  assert.deepEqual([...a.keys].sort(), ['process:gate:validate:doc@K', 'process:gate:validate:g1@K', 'process:missing:validate:x'])
+  // a passing gate is a plain allow
+  assert.deepEqual(decide(building(), act('ship'), facts({ gates: { g1: OK, g2: OK } })), { allow: true })
+})
+
+test('DD-32 building: a commit that breaks the phase warns; a merge or a publish still denies; the default stage is building', () => {
+  const wfc: Workflow = { ...wf, stage: undefined, phases: [{ id: 'apply', owner: 'o', expect: [{ skill: 'superpowers:test-driven-development', by: 'commit' }], gates: [], enter: {} }] }
+  const c = decide(strict({ workflows: [wfc], phase: 'apply', phaseAt: 10 }), act('commit'), facts())
+  assert.ok('warn' in c)
+  assert.deepEqual(c.keys, ['process:missing:apply:test-driven-development'])
+  const failing = facts({ gates: { g1: FAIL, g2: OK, g3: OK, approved: OK } })
+  assert.ok('deny' in decide(building(), act('merge'), failing))
+  assert.ok('deny' in decide(building(), act('publish'), failing))
+  // loose stays silent
+  assert.deepEqual(decide(building({ mode: { repo: 'loose', session: null } }), act('ship'), failing), { allow: true })
+})
+
+test('DD-32 decideCall: warnings join with every key once; a denial in the same call wins', () => {
+  const failing = () => facts({ gates: { g1: FAIL, g2: OK, approved: OK } })
+  const ships = recognise(bash('git push origin main && git push origin develop'), START, repo)
+  const w = decideCall(building(), ships, failing)
+  assert.ok('warn' in w)
+  assert.deepEqual(w.keys, ['process:gate:validate:g1@K'])
+  assert.equal(w.warn.split('\n').length, 2)
+  const d = decideCall(building(), recognise(bash('git push origin main && gh pr merge 3'), START, repo), failing)
+  assert.ok('deny' in d && d.deny.includes('navigator-strict-merge') && !d.deny.includes('navigator-strict-ship'))
 })
 
 test('D-6 decideCall: every action of a call is decided, the denials join, the person gets each line once', () => {

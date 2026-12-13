@@ -9,9 +9,9 @@ import { posix } from 'node:path'
 import { runnerCommand, type Reading } from './gate-check.ts'
 import { gateWarning, type Loaded } from './process-drift.ts'
 import { normalise, readCommand, type Command, type Word } from './shell.ts'
-import { decideArchive, decideCommit, decideSpawn, personText, type Decision, type DenyOpts } from './strict.ts'
+import { decideArchive, decideCommit, decideSpawn, personText, WARN_TAIL, type Decision, type DenyOpts, type Warned } from './strict.ts'
 import type { Gate, NavState, Phase, Warning, Workflow } from './state.ts'
-import { isStrict, matchesText, workflowOf } from './workflow.ts'
+import { isBuilding, isStrict, matchesText, workflowOf } from './workflow.ts'
 export type GuardKind = 'ship' | 'merge' | 'publish' | 'archive'
 export type Call = { tool: string; input: Record<string, unknown> }
 
@@ -428,37 +428,47 @@ const keysOf = (person: string) => person.split('\n').flatMap(l => /^navigator: 
 
 function decideGates(s: NavState, action: Action, facts: Facts, o: DenyOpts): Decision {
   const kind = action.kind as GuardKind
+  // DD-32: in a building workflow a ship or an archive is never blocked; the gates that fail are recorded instead
+  const warn = isBuilding(s) && (kind === 'ship' || kind === 'archive')
+  const ask = warn ? '' : ' Ask the person.'
   const gates = gatesGuarding(s, kind)
   const t = facts?.tree
   const key = t && 'key' in t && typeof t.key === 'string' && t.key ? t.key : null
   const why = t && 'why' in t ? t.why : 'no tree was read for it'
   const texts: string[] = []
   const keys: string[] = []
+  const logged: string[] = [] // what deviations.md records: the accept keys, and the gates that could not be judged
   for (const { id, gate, phase, w } of gates) {
     const accept = key ? `process:gate:${phase}:${id}@${key}` : null
     const name = `${w.name}/${id}`
     if (gate.kind === 'file') {
       if (facts?.files?.[id] === true || (accept && s.accepted.includes(accept))) continue
-      texts.push(`${name}: no non-empty file matches ${gate.glob}. Ask the person.`)
+      texts.push(`${name}: no non-empty file matches ${gate.glob}.${ask}`)
       if (accept) keys.push(accept)
+      logged.push(accept ?? `process:gate:${phase}:${id}@unknown`)
       continue
     }
     const reading = facts?.gates?.[id]
     if (key && (reading?.state === 'ok' || s.accepted.includes(accept!))) continue
     if (!key) {
       texts.push(`${name} cannot be judged: ${why}. Run the action as its own command, naming what it acts on.`)
+      logged.push(`process:gate:${phase}:${id}@unknown`)
       continue
     }
     const detail = reading?.detail || 'no result for this tree'
-    texts.push(`${name} ${reading?.state === 'fail' ? 'failed' : 'has no passing result'} at this tree (${detail}). ` +
-      (gate.inline || typeof facts?.pluginRoot !== 'string' ? 'Ask the person.' : `Run \`${runnerCommand(facts.pluginRoot, w.name, id)}\`.`))
+    texts.push(`${name} ${reading?.state === 'fail' ? 'failed' : 'has no passing result'} at this tree (${detail}).` +
+      (gate.inline || typeof facts?.pluginRoot !== 'string' ? ask : ` Run \`${runnerCommand(facts.pluginRoot, w.name, id)}\`.`))
     keys.push(accept!)
+    logged.push(accept!)
   }
   if (!texts.length) return ALLOW
-  return { deny: `navigator (strict, ${ruleId(kind)}): ${texts.join(' ')}${o.orca ? orcaTail : ''}`, person: personText([...new Set(keys)], o.slash) }
+  const head = `navigator (strict, ${ruleId(kind)}): ${texts.join(' ')}`
+  if (warn) return { allow: true, warn: `${head} ${WARN_TAIL}`, keys: [...new Set(logged)] }
+  return { deny: `${head}${o.orca ? orcaTail : ''}`, person: personText([...new Set(keys)], o.slash) }
 }
 
 function decideConsent(s: NavState, action: Action, o: DenyOpts): Decision {
+  if (isBuilding(s)) return ALLOW // DD-32: consent asks the person while shaping or operating, never while building
   const w = workflowOf(s)!
   const warnings: Warning[] = []
   for (const p of w.phases) {
@@ -474,18 +484,23 @@ function decideConsent(s: NavState, action: Action, o: DenyOpts): Decision {
   return { deny: o.orca ? `${what.slice(0, -1)}; they can type \`/navigator\`` : what, person: personText([], o.slash) }
 }
 
+/** A denial wins and the denials join; else the warnings join with each key once (DD-32); else allow. */
 function merge(ds: Decision[], o: DenyOpts): Decision {
   const denied = ds.filter((d): d is { deny: string; person: string } => 'deny' in d)
-  if (denied.length < 2) return denied[0] ?? ALLOW
-  return { deny: denied.map(d => d.deny).join('\n'), person: personText([...new Set(denied.flatMap(d => keysOf(d.person)))], o.slash) }
+  if (denied.length === 1) return denied[0]!
+  if (denied.length) return { deny: denied.map(d => d.deny).join('\n'), person: personText([...new Set(denied.flatMap(d => keysOf(d.person)))], o.slash) }
+  const warned = ds.filter((d): d is Warned => 'warn' in d)
+  if (warned.length < 2) return warned[0] ?? ALLOW
+  return { allow: true, warn: warned.map(d => d.warn).join('\n'), keys: [...new Set(warned.flatMap(d => d.keys))] }
 }
 
-/** One action: allowed when every gate that guards it passes at its tree (INV-1); loose and no workflow allow it. */
+/** One action: allowed when every gate that guards it passes at its tree (INV-1); loose and no workflow allow it. A spawn
+ *  is judged in every mode (DD-32). */
 export function decide(s: NavState, action: Action, facts: Facts, o: DenyOpts = {}): Decision {
+  if (action.kind === 'spawn') return decideSpawn(facts?.spawn?.overspawn ?? null, facts?.spawn?.above ?? null)
   if (!isStrict(s) || !workflowOf(s)) return ALLOW
   switch (action.kind) {
     case 'commit': return decideCommit(s, o, facts?.subagentSkills ?? [])
-    case 'spawn': return decideSpawn(s, facts?.spawn?.overspawn ?? null, facts?.spawn?.above ?? null, o)
     case 'consent': return decideConsent(s, action, o)
     case 'archive': return merge([decideGates(s, action, facts, o), decideArchive(s, o)], o)
     default: return decideGates(s, action, facts, o)

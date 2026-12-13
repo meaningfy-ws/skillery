@@ -1,5 +1,5 @@
 {
-  "name": "epic-shaping", "title": "EPIC shaping", "owner": "epic-planning",
+  "name": "epic-shaping", "title": "EPIC shaping", "owner": "epic-planning", "stage": "shaping",
   "activate": { "skills": ["epic-planning", "openspec-explore", "openspec-propose", "clarity-gate", "openspec-update-change"], "agents": ["epic-planner"] },
   "phases": [
     { "id": "explore", "owner": "epic-planning", "expect": [], "allow": ["brainstorming"], "gates": ["inputs"],

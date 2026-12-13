@@ -13,7 +13,7 @@ import { planHash } from './lib/plan-hash.ts'
 import { decideFallback, decideRoot, dirOf, editRoot, needsRoot, parseRevParse, rebranched, relativeTo, startRoot,
   type Tree } from './lib/root.ts'
 import { EMPTY, reduce, revive, type BandDisplay, type NavState, type Root, type Settings, type Signal } from './lib/state.ts'
-import type { DenyOpts } from './lib/strict.ts'
+import type { DenyOpts, Warned } from './lib/strict.ts'
 import { lineText } from './lib/view.ts'
 import { isPrMerge, resolveWorkflows, type Source } from './lib/workflow.ts'
 
@@ -360,8 +360,14 @@ export async function denyOpts($: EngineInterface): Promise<DenyOpts> {
 
 /** A denial: the model's reason is returned, the person's message is shown as a toast (DD-18). */
 export function denied($: EngineInterface, d: { deny: string; person: string }) {
-  $.ui.toast(d.person)
+  if (d.person) $.ui.toast(d.person) // a spawn denial asks the person nothing (DD-32)
   return { deny: d.deny }
+}
+
+/** A building workflow's warning (DD-32): each key is recorded in deviations.md, and the person sees the text. */
+export async function warned($: EngineInterface, d: Warned) {
+  for (const key of d.keys) await accept($, key, 'allowed with a warning in the building phase (DD-32)')
+  $.ui.toast(d.warn)
 }
 
 /** `$HOME`, for the band's `~`; empty when unset. */

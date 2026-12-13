@@ -3,7 +3,7 @@
 
 import { isOpen, onCommit, openDrift, type Loaded } from './process-drift.ts'
 import type { NavState, Warning } from './state.ts'
-import { currentPhase, isStrict } from './workflow.ts'
+import { currentPhase, isBuilding, isStrict } from './workflow.ts'
 
 export const STRICT_RULES = [
   { id: 'navigator-strict-commit' },
@@ -13,8 +13,10 @@ export const STRICT_RULES = [
 ] as const
 
 export type RuleId = (typeof STRICT_RULES)[number]['id']
-/** A denial has two texts (D-6): `deny` goes to the model and names no way out; `person` goes to the person. */
-export type Decision = { allow: true } | { deny: string; person: string }
+/** A denial has two texts (D-6): `deny` goes to the model and names no way out; `person` goes to the person.
+ *  A warning (DD-32) lets the call run: `warn` goes to the model and the person, `keys` go to deviations.md. */
+export type Warned = { allow: true; warn: string; keys: string[] }
+export type Decision = { allow: true } | Warned | { deny: string; person: string }
 /** `orca`: the client is Orca, where the person does not see the hook's message (DD-5). `slash`: also give the person
  *  the `/navigator` lines the in-app module understands until its typed verbs land (DD-18); never for the hook. */
 export type DenyOpts = { orca?: boolean; slash?: boolean }
@@ -35,8 +37,15 @@ export function personText(keys: string[], slash = false): string {
   return ['navigator (strict): to go on anyway, the person types one of these lines:', ...typed, ...here].join('\n')
 }
 
-const deny = (id: RuleId, open: Warning[], o: DenyOpts): Decision =>
-  ({ deny: denyText(id, open[0]!, o.orca), person: personText([...new Set(open.map(w => w.key))], o.slash) })
+/** What a building workflow's warning adds to the reason (DD-32). */
+export const WARN_TAIL = 'Allowed in the building phase with a warning: it is recorded in deviations.md; list it in the PR body and the acceptance demo.'
+
+/** A building workflow warns where another denies (DD-32). */
+const deny = (s: NavState, id: RuleId, open: Warning[], o: DenyOpts): Decision => {
+  const keys = [...new Set(open.map(w => w.key))]
+  if (isBuilding(s)) return { allow: true, warn: `navigator (strict, ${id}): ${[...new Set(open.map(w => w.message))].join('; ')}. ${WARN_TAIL}`, keys }
+  return { deny: denyText(id, open[0]!, o.orca), person: personText(keys, o.slash) }
+}
 
 /** navigator-strict-commit: PD-1's condition now, before the commit runs, or an open gate warning of the phase. */
 export function decideCommit(s: NavState, o: DenyOpts = {}, extra: Loaded[] = []): Decision {
@@ -45,24 +54,23 @@ export function decideCommit(s: NavState, o: DenyOpts = {}, extra: Loaded[] = []
   const { p } = here
   const gate = s.warnings.filter(w => w.key.startsWith(`process:gate:${p.id}:`))
   const open = [...onCommit(s, p, extra), ...gate].filter(w => isOpen(s, w))
-  return open.length ? deny('navigator-strict-commit', open, o) : ALLOW
+  return open.length ? deny(s, 'navigator-strict-commit', open, o) : ALLOW
 }
 
 /** navigator-strict-archive: any open plan or process drift. */
 export function decideArchive(s: NavState, o: DenyOpts = {}): Decision {
   if (!isStrict(s)) return ALLOW
   const open = openDrift(s)
-  return open.length ? deny('navigator-strict-archive', open, o) : ALLOW
+  return open.length ? deny(s, 'navigator-strict-archive', open, o) : ALLOW
 }
 
-/** navigator-strict-spawn: an over-spawn (PD-8) is denied; so is an explicit model above the caller's (PD-7, DEC-13),
- *  never rewritten: the text names the model that is allowed. `lean.ts` decides both facts. */
-export function decideSpawn(s: NavState, overspawn: Warning | null, above: { asked: string; allowed: string } | null, o: DenyOpts = {}): Decision {
-  if (!isStrict(s)) return ALLOW
-  if (overspawn && !s.accepted.includes(overspawn.key)) return deny('navigator-strict-spawn', [overspawn], o)
-  if (!above) return ALLOW
-  const what = `navigator (strict, navigator-strict-spawn): the spawn asks for ${above.asked}, above the caller's model. Use ${above.allowed}, or a lower model.`
-  return { deny: o.orca ? `${what} Ask the person; they can type \`/navigator\`` : what, person: personText([], o.slash) }
+/** navigator-strict-spawn (DD-32): an over-spawn (PD-8) or an explicit model above the caller's (PD-7, DEC-13) is denied in
+ *  every mode, never rewritten and never accepted: the text names what is allowed, so the model retries on its own, and
+ *  the person is asked nothing (`person` is empty). `lean.ts` decides both facts. */
+export function decideSpawn(overspawn: Warning | null, above: { asked: string; allowed: string } | null): Decision {
+  if (overspawn) return { deny: `navigator (navigator-strict-spawn): ${overspawn.message}. Spawn no more than that.`, person: '' }
+  if (above) return { deny: `navigator (navigator-strict-spawn): the spawn asks for ${above.asked}, above the caller's model. Use ${above.allowed}, or a lower model.`, person: '' }
+  return ALLOW
 }
 
 /** navigator-strict-reminder: built only from the workflow file's data, no rule prose (DEC-2). */

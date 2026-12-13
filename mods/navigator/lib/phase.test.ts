@@ -289,10 +289,10 @@ test('Delivery, next session: epic-delivery enters apply clean (the PLAN arrives
   assert.deepEqual(keys(back), [])
 })
 
-test('Delivery, next session: strict still refuses a commit in apply until test-driven-development runs', () => {
+test('Delivery, next session: strict still warns on a commit in apply until test-driven-development runs (DD-32: building never blocks)', () => {
   const strict = run({ ...workflows('strict') }, read(fresh()), skill('epic-delivery', 3), skill('clarity-gate', 4), skill('epic-delivery', 5))
   const d = decideCommit(strict)
-  assert.ok('deny' in d && /without test-driven-development/.test(d.deny))
+  assert.ok('warn' in d && /without test-driven-development/.test(d.warn))
   assert.deepEqual(decideCommit(reduce(strict, skill('test-driven-development', 6))), { allow: true })
 })
 

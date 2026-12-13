@@ -42,7 +42,9 @@ flowchart LR
     FILES["git and the<br/>change's files"] --> ST
     WF["workflow file<br/>(owned by a skill)"] --> ST
     ST -->|"always"| WARN["show the phase,<br/>warn"]
-    ST -->|"strict mode only"| DENY["refuse a commit,<br/>an archive or a spawn"]
+    ST -->|"strict, outside building"| DENY["refuse a commit,<br/>a push or an archive"]
+    ST -->|"every mode"| SPAWN["refuse an over-sized<br/>or over-ranked spawn"]
+    SPAWN --> CC
     DENY --> CC
 ```
 
@@ -50,10 +52,16 @@ flowchart LR
 since `apply` began, and the workflow file expects it before a commit. What happens next depends
 on the mode:
 
-- In **strict** mode, the default, the commit is refused before it runs. The refusal names the
-  missing skill. Strict mode also reminds Claude of the current phase at each prompt.
+- In **strict** mode, the default, while building (`apply` is a building phase), the commit goes
+  through with a warning. The warning names the missing skill and is written to the change's
+  deviations log. Claude lists it in the PR body and the acceptance demo. While shaping or operating,
+  the commit is refused before it runs. Strict mode also reminds Claude of the current phase at
+  each prompt.
 - In **loose** mode, which a repository or a person switches on, the commit goes through and you see
   a warning; only you see where the work stands.
+
+Whatever the mode, a subagent spawn over the allowed number of reviewers, or above your model, is
+refused. The refusal names what is allowed, so Claude retries on its own.
 
 **It tracks gates.** A *gate* is a condition attached to a phase. In `apply` the gate is the project's
 full checks, `make check-all` by default. Claude runs them, they pass, and the gate is marked as
@@ -64,9 +72,11 @@ not passed since the last edit, or the code review skill was never loaded, the e
 point. Writing the acceptance record, a file that says what was shown and who accepted it, passes the
 next gate. Loading the archive skill enters `archive`.
 
-**It watches the last door.** In strict mode, the archive command is refused while any warning about a
-skipped step or a departure from the plan is open. A changed file that the plan never mentions is one such
-departure. You either fix it or accept it with a reason, which is written beside the plan.
+**It watches the last door.** The engine flags the archive command while any warning about a skipped
+step or a departure from the plan is open. A changed file that the plan never mentions is one such
+departure. While building, strict mode lets the archive through and records each open warning
+beside the plan. Elsewhere it refuses the archive until you fix the warning or accept it with a
+reason, which is written beside the plan.
 
 So the engine never tells Claude *how* to write a test or review code. The skills do that. It only
 knows which step comes when, and whether there is evidence that it happened.
@@ -75,13 +85,15 @@ knows which step comes when, and whether there is evidence that it happened.
 
 How far can you trust a passed gate? Less than the word suggests. These limits were checked in the code:
 
-- **It refuses only three things.** Strict mode, now the default, refuses a commit, an archive, and a
-  subagent over the allowed number of reviewers or above your model. It does not refuse a push or a
-  merge yet: the guard that reads those is built and tested, and the hook that applies it comes next.
+- **It refuses little while building.** In every mode it refuses a subagent over the allowed number
+  of reviewers or above your model. Strict mode refuses a commit or an archive only outside the
+  building phases; while building it warns and records. It does not act on a push or a merge yet:
+  the guard that reads those is built and tested, and the hook that applies it comes next.
 - **The archive check has a hole.** It recognises only `openspec archive` and a typed `/opsx:archive`.
   The archive skill itself moves the change folder with `mv`, and that passes.
 - **An open gate does not always stop the action.** Most gate warnings appear only when a phase ends.
-  During `apply`, a commit after a failed `make check-all` still goes through, even in strict mode.
+  During `apply`, a commit after a failed `make check-all` goes through, even in strict mode: this is
+  intended in a building phase.
 - **Some warnings are false.** Any edit makes passed checks stale, including ticking the last task. So
   `accept` can open with a warning about the full checks although no code changed since they passed.
 - **Some gates trust the surface.** A command gate looks at the text of a command and at whether the
@@ -165,7 +177,7 @@ product we ship. In those cases nobody is sitting in Claude Code, and you do nee
 |---|---|---|---|---|
 | Skill text only | Claude, from the text | Nothing | Nothing to run; a skipped step goes unseen | A skipped step is cheap |
 | CI and review only | Claude | Nothing; it stops the merge | Problems surface after the push, and the process is not visible | The result shows everything you care about |
-| Navigator, today | Claude; the engine follows and compares | In strict mode: a commit, an archive, an extra reviewer | Our own code to maintain, with the limits above | A person works in Claude Code and the method matters |
+| Navigator, today | Claude; the engine follows and compares | An extra reviewer or a model above yours; in strict mode outside building, a commit or an archive | Our own code to maintain, with the limits above | A person works in Claude Code and the method matters |
 | LangGraph as an MCP server | The graph, for calls made to it | Nothing outside its own calls | A second service and a second state; hooks still needed | One fixed pipeline deserves its own tool |
 | LangGraph as the agent | The graph | It is the session, so anything | You build what Claude Code gives you | The work runs unattended or ships in a product |
 

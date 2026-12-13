@@ -55,17 +55,17 @@ test('D-4, D-22: two grouped runs by default (ceiling 2 + 1 UX), five lenses onc
   const strict = (s: NavState): NavState => ({ ...s, mode: { repo: 'strict', session: null } })
   const three = run(...base('VERY LARGE'), planRead(600), ...fan(3))
   assert.ok(!keys(three).some(k => k.startsWith('process:overspawn:')), keys(three).join())
-  assert.deepEqual(decideSpawn(strict(three), overspawnNow(three), null), { allow: true })
+  assert.deepEqual(decideSpawn(overspawnNow(strict(three)), null), { allow: true })
   assert.deepEqual(appetite(three).slice(2, 4), ['reviewers 3/3 this turn', 'small stage: 2 reviewers allowed'])
   const four = run(...base('VERY LARGE'), planRead(600), ...fan(4)) // five lenses without a recorded risk
   assert.ok(keys(four).some(k => k.startsWith('process:overspawn:')), keys(four).join())
   const five = run(...base('VERY LARGE'), planRead(600), risk, ...fan(5)) // risk=recorded: five single lenses
   assert.ok(!keys(five).some(k => k.startsWith('process:overspawn:')), keys(five).join())
-  assert.deepEqual(decideSpawn(strict(five), overspawnNow(five), null), { allow: true })
+  assert.deepEqual(decideSpawn(overspawnNow(strict(five)), null), { allow: true })
   assert.ok(JSON.stringify(band(five)).includes('reviewers 5/6 this turn'))
   const seven = run(...base('VERY LARGE'), planRead(600), risk, ...fan(7)) // ceiling = 5 + 1 UX
   assert.ok(keys(seven).some(k => k.startsWith('process:overspawn:')), keys(seven).join())
-  assert.ok('deny' in decideSpawn(strict(seven), overspawnNow(seven), null))
+  assert.ok('deny' in decideSpawn(overspawnNow(strict(seven)), null))
   for (const read of [planRead(601), planRead(10, true)]) {
     const full = run(...base('VERY LARGE'), read, ...fan(3))
     assert.ok(!keys(full).some(k => k.startsWith('process:overspawn:')), keys(full).join())
@@ -177,7 +177,7 @@ test('D-32 W6: past 250,000 tokens with a fixer-bound warning, strict mode denie
   // the same state without the two hygiene warnings decides the same: they add no deny
   assert.deepEqual(decideCommit(strict), decideCommit(clean))
   assert.deepEqual(decideArchive(strict), decideArchive(clean))
-  assert.deepEqual(decideSpawn(strict, overspawnNow(strict), null), { allow: true })
+  assert.deepEqual(decideSpawn(overspawnNow(strict), null), { allow: true })
   const denied = [decideCommit(strict), decideArchive(strict)].filter(d => 'deny' in d)
   for (const d of denied) assert.ok(!/hygiene:/.test((d as { deny: string }).deny), 'no deny names a hygiene warning')
 })

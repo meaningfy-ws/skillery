@@ -551,10 +551,12 @@ test('s3 unused skill: a load with another load after it and no tool call; plugi
 
 // ---------------------------------------------------------------- strict
 test('s3 strict: a loose repo with session strict decides; a strict repo dropped then restored is strict again', () => {
-  assert.ok('deny' in decideCommit(run(workflows(), read(change(3, 9)), setMode('strict'))))
+  // epic-delivery is a building workflow: strict decides with a warning (DD-32), loose says nothing
+  assert.ok('warn' in decideCommit(run(workflows(), read(change(3, 9)), setMode('strict'))))
+  assert.deepEqual(decideCommit(run(workflows(), read(change(3, 9)))), { allow: true })
   const back = [setMode('loose'), setMode('strict')].reduce(reduce, applyState('strict'))
   assert.equal(back.mode.session, null)
-  assert.ok('deny' in decideCommit(back))
+  assert.ok('warn' in decideCommit(back))
 })
 
 test('s3 strict: a phase with no expect and no gates allows the commit; the reminder says none', () => {
@@ -569,23 +571,25 @@ test('s3 strict: a phase with no expect and no gates allows the commit; the remi
 test('s3 strict: no workflow at all → commit, spawn and archive are allowed, no reminder', () => {
   const s = run(workflows([], [], 'strict'))
   assert.deepEqual(decideCommit(s), { allow: true })
-  assert.deepEqual(decideSpawn(s, null, null), { allow: true })
+  assert.deepEqual(decideSpawn(null, null), { allow: true })
   assert.deepEqual(decideArchive(s), { allow: true })
   assert.equal(reminder(s), null)
 })
 
-test('s3 strict: an accepted over-spawn is not denied; a model above the caller\'s is still denied', () => {
+test('DD-32: an over-spawn is denied even when accepted, and so is a model above the caller\'s', () => {
   const over = { key: 'process:overspawn:t1', message: 'm', remedy: null, owner: 'epic-delivery' }
-  const s = reduce(applyState('strict'), { kind: 'Accepted', id: id(), keys: [over.key] })
-  assert.ok('deny' in decideSpawn(s, over, { asked: 'opus', allowed: 'sonnet' }))
-  assert.deepEqual(decideSpawn(s, over, null), { allow: true })
+  assert.ok('deny' in decideSpawn(over, { asked: 'opus', allowed: 'sonnet' }))
+  assert.ok('deny' in decideSpawn(over, null))
 })
 
-test('s3 strict archive: open plan drift denies with the remedy and accept command; accepted allows', () => {
+test('s3 strict archive: open plan drift denies with the remedy and accept command outside building, warns in it; accepted allows', () => {
   const s = reduce(applyState('strict'), planRead('plan:outside:a.ts'))
-  const d = decideArchive(s)
+  const shaping = { ...s, workflows: s.workflows.map(w => ({ ...w, stage: 'shaping' as const })) }
+  const d = decideArchive(shaping)
   assert.ok('deny' in d && d.deny.includes('/openspec-update-change navigator') && !d.deny.includes('accept'))
   assert.ok('deny' in d && d.person.includes('navigator: accept plan:outside:a.ts "<reason>"'))
+  const w = decideArchive(s) // DD-32
+  assert.ok('warn' in w && w.keys.includes('plan:outside:a.ts'))
   assert.deepEqual(decideArchive(reduce(s, { kind: 'Accepted', id: id(), keys: ['plan:outside:a.ts'] })), { allow: true })
 })
 

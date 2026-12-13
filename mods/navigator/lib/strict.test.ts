@@ -2,8 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { EMPTY, reduce, type Change, type NavState, type Signal } from './state.ts'
-import { decideArchive, decideCommit, decideSpawn, reminder } from './strict.ts'
+import { EMPTY, reduce, type Change, type NavState, type Signal, type Workflow } from './state.ts'
+import { decideArchive, decideCommit, decideSpawn, reminder, WARN_TAIL } from './strict.ts'
 import { modeText } from './view.ts'
 import { resolveWorkflows } from './workflow.ts'
 
@@ -14,8 +14,11 @@ let n = 0
 const id = () => `s${++n}`
 const change: Change = { id: 'x', appetite: 'SMALL', done: 3, total: 9, groups: [], planHash: '', hasDesign: true, hasTasks: true, archived: false }
 const started = (): Signal => ({ kind: 'Started', id: id(), sessionId: 's', band: 'folded', statusLine: true, interactive: true })
-const read = (mode: 'loose' | 'strict'): Signal[] => [
-  { kind: 'WorkflowsRead', id: id(), workflows, errors: [], mode, at: 1 },
+// DD-32: the shipped epic-delivery workflow is a building one, where a commit or an archive warns; the deny texts
+// are tested on the same workflow marked shaping, where they still deny.
+const held: Workflow[] = workflows.map(w => ({ ...w, stage: 'shaping' }))
+const read = (mode: 'loose' | 'strict', wfs = held): Signal[] => [
+  { kind: 'WorkflowsRead', id: id(), workflows: wfs, errors: [], mode, at: 1 },
   { kind: 'ChangeRead', id: id(), change, openChanges: 1, at: 2 },
   { kind: 'SkillLoaded', id: id(), name: 'epic-delivery', at: 3 },
 ]
@@ -76,7 +79,22 @@ test('D-6 the default is strict: EMPTY, and a repository whose files name no mod
   assert.equal(mode, 'strict')
   const s = run(started(), { kind: 'WorkflowsRead', id: id(), workflows, errors: [], mode, at: 1 },
     { kind: 'ChangeRead', id: id(), change, openChanges: 1, at: 2 }, { kind: 'SkillLoaded', id: id(), name: 'epic-delivery', at: 3 })
-  assert.ok(denied(decideCommit(s)))
+  // epic-delivery is a building workflow: strict warns there (DD-32); loose would say nothing
+  assert.ok('warn' in decideCommit(s))
+})
+
+test('DD-32 building: a commit or an archive that breaks the workflow is allowed with a warning that names the keys to record', () => {
+  const s = run(started(), ...read('strict', workflows))
+  const d = decideCommit(s)
+  assert.ok('warn' in d && !('deny' in d))
+  assert.equal(d.warn, 'navigator (strict, navigator-strict-commit): commit in apply without test-driven-development. ' +
+    'Allowed in the building phase with a warning: it is recorded in deviations.md; list it in the PR body and the acceptance demo.')
+  assert.deepEqual(d.keys, ['process:missing:apply:test-driven-development'])
+  const a = decideArchive(run(started(), ...read('strict', workflows), { kind: 'ToolRan', id: id(), command: 'git commit -m x', ok: true, at: 5 }))
+  assert.ok('warn' in a && a.warn.includes('navigator-strict-archive') && a.keys.length > 0 && a.warn.endsWith(WARN_TAIL))
+  // accepted, or loose: a plain allow
+  assert.deepEqual(decideCommit(reduce(s, { kind: 'Accepted', id: id(), keys: d.keys })), { allow: true })
+  assert.deepEqual(decideCommit(run(started(), ...read('loose', workflows))), { allow: true })
 })
 
 test('D-6 a malformed repository file keeps the repository strict: its mode text is not read', () => {
@@ -124,19 +142,17 @@ test('archive is denied while plan or process drift is open, allowed once accept
   assert.deepEqual(decideArchive(ok), { allow: true })
 })
 
-test('spawn: an over-spawn is denied, a model above the parent is denied (never rewritten), loose does neither', () => {
-  const s = run(started(), ...read('strict'))
-  const over = { key: 'process:overspawn:t1', message: '6 reviewers, SMALL allows 1', remedy: null, owner: 'epic-delivery' }
-  const d = decideSpawn(s, over, null)
+test('DD-32 spawn: an over-spawn or a model above the caller\'s is denied whatever the mode, with no accept line and no question', () => {
+  const over = { key: 'process:overspawn:t1', message: 'over-spawn: 6 reviewers in one turn, SMALL calls for 1', remedy: null, owner: 'epic-delivery' }
+  const d = decideSpawn(over, null)
   assert.ok('deny' in d)
-  assert.equal(d.deny, 'navigator (strict, navigator-strict-spawn): 6 reviewers, SMALL allows 1. Ask the person.')
-  assert.equal(d.person, 'navigator (strict): to go on anyway, the person types one of these lines:\nnavigator: accept process:overspawn:t1 "<reason>"\nnavigator: loose')
-  const above = { asked: 'opus', allowed: 'sonnet' }
-  const m = decideSpawn(s, null, above)
+  assert.equal(d.deny, 'navigator (navigator-strict-spawn): over-spawn: 6 reviewers in one turn, SMALL calls for 1. Spawn no more than that.')
+  assert.equal(d.person, '')
+  const m = decideSpawn(null, { asked: 'opus', allowed: 'sonnet' })
   assert.ok('deny' in m)
-  assert.equal(m.deny, "navigator (strict, navigator-strict-spawn): the spawn asks for opus, above the caller's model. Use sonnet, or a lower model.")
-  assert.equal(m.person, 'navigator (strict): to go on anyway, the person types one of these lines:\nnavigator: loose')
-  assert.deepEqual(decideSpawn(run(started(), ...read('loose')), over, above), { allow: true })
+  assert.equal(m.deny, "navigator (navigator-strict-spawn): the spawn asks for opus, above the caller's model. Use sonnet, or a lower model.")
+  assert.equal(m.person, '')
+  assert.deepEqual(decideSpawn(null, null), { allow: true })
 })
 
 test('the reminder is built from file data only', () => {

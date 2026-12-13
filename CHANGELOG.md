@@ -14,11 +14,18 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
-- **BREAKING: the navigator is strict by default.** Every repository with an active workflow now
-  gets a commit, an archive and an over-sized or over-ranked subagent spawn refused; a spawn asking
-  a model above yours is refused, no longer moved to yours. The refusal no longer tells Claude the
-  way out; you get the exact `navigator: accept …` or `navigator: loose` line. To keep the old
-  behaviour, add `docs/navigator/epic-delivery.workflow.json` with
+- **BREAKING: the navigator is strict by default, and refuses every over-sized or over-ranked
+  spawn.** A subagent spawn over the appetite's review set, or one asking a model above yours, is
+  now refused in strict and loose mode alike. It is no longer moved to your model, and it cannot be
+  accepted. The refusal names the allowed number or model, so Claude retries on its own; you are
+  asked nothing. Strict mode is the default and depends on the workflow's new `stage` field. In a
+  building workflow (EPIC delivery, and any workflow without the field), a commit, push or archive
+  that breaks the workflow goes through with a warning. The warning is written to the change's
+  `deviations.md`, and Claude lists it in the PR body and the acceptance demo. In a shaping
+  workflow (EPIC shaping, architecting, modelling) or an operating one (DevOps), the same action is
+  refused, and so is a command that needs an unanswered consent card. The refusal does not tell
+  Claude the way out; you get the exact `navigator: accept …` or `navigator: loose` line. To go
+  loose, add `docs/navigator/epic-delivery.workflow.json` with
   `{ "name": "epic-delivery", "extends": "epic-delivery", "mode": "loose" }`.
 
 ### Added

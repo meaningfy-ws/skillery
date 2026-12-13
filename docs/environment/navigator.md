@@ -266,8 +266,8 @@ warnings, then session hygiene, and unused skills last.
 
 ## Loose and strict
 
-Strict is the default: navigator refuses the actions below and warns about the rest. A repository
-becomes loose, where navigator only warns, with a workflow file of its own,
+Strict is the default: navigator acts on the actions below and warns about the rest. A repository
+becomes loose, where navigator only warns (the spawn rule below still refuses), with a workflow file of its own,
 `docs/navigator/epic-delivery.workflow.json`:
 
 ```json
@@ -287,12 +287,25 @@ object, not only the one glob (copy `gates` from the
              "adr": { "kind": "file", "glob": "**/[Aa][Dd][Rr]-[0-9]*" }, "model": { "kind": "file", "glob": "model/**" } } }
 ```
 
-Strict adds four checks: a commit is refused while the phase's expected skill or a gate is missing
-(a skill a subagent loaded counts); an archive is refused while plan or process drift is open; a
-subagent spawn over the appetite's review set is refused, and so is one asking a model above yours,
-naming the model that is allowed; and the model is reminded of the current phase at each prompt. A
-refusal tells the model its reason and what to run, never how to get round it. The way out goes to
-you, as a notice: the exact `navigator: accept …` line, or `/navigator mode loose`.
+What strict does depends on the workflow's `stage`. A workflow file can set it to `shaping`,
+`building` or `operating`. Without the field, the stage is `building`. EPIC shaping, architecting
+and modelling are `shaping`, DevOps is `operating`, and EPIC delivery and the rest are `building`.
+
+- **Building never blocks.** A commit while the phase's expected skill or a gate is missing (a skill
+  a subagent loaded counts), a push, or an archive while plan or process drift is open goes through.
+  Navigator then warns you and the model and writes each warning's key to the change's
+  `deviations.md`. The warning tells the model to list it in the PR body and the acceptance demo. A
+  merge or a release whose gate fails is still refused.
+- **Shaping and operating refuse.** The same commit, push or archive is refused. A refusal tells the
+  model its reason and what to run, never how to get round it. You get the way out as a notice: the
+  exact `navigator: accept …` line, or `/navigator mode loose`. A command that needs a consent card,
+  such as `terraform apply`, is refused until you answer the card. A building workflow asks for no
+  consent card.
+- **The model is reminded** of the current phase at each prompt.
+
+One rule holds in every mode, loose included: a subagent spawn over the appetite's review set, or
+one asking a model above yours, is refused. The refusal names the number or the model that is
+allowed, so Claude retries within it. It shows no accept line and asks you nothing.
 
 **Switch to strict** / **Switch to loose** (or `/navigator mode loose|strict`) switches this session either way: drop a strict repo
 to loose, or try strict in a loose one. The next session follows the repository again.

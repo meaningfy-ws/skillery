@@ -73,6 +73,9 @@ export type Workflow = {
   owner: string
   provisional?: boolean
   mode?: 'loose' | 'strict'
+  /** DD-32: a building workflow's commit, ship and archive checks warn and never block, and it asks no consent;
+   *  shaping and operating keep today's denials. Absent: building. */
+  stage?: 'shaping' | 'building' | 'operating'
   extends?: string
   activate: Activate
   variants?: { name: string; phases: string[]; activate: Activate }[]

@@ -14,7 +14,10 @@
 
 ## Decided since the PLAN
 
-DD-1 to DD-31 in `design.md`, *Delivery decisions*. DD-1, DD-11 and DD-12 are the owner's.
+DD-1 to DD-32 in `design.md`, *Delivery decisions*. DD-1, DD-11, DD-12 and DD-32 are the owner's.
+DD-32 (building never blocks; the spawn rule in every mode; the workflow `stage` field) amended the
+stage-2 PR before merge. Stage 3.2 wires `decideCall` into the hook: carry the `warn` verdict
+through it as `register.tsx` does for commit and archive.
 
 ## Open
 
