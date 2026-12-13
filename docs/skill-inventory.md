@@ -371,7 +371,7 @@ flowchart LR
 
 ## Relations
 
-Same bundle containers as the Map, but skill boxes are now colour-coded by **purpose** (one dark shade per value) instead of uniform dark — at this many edges, colour is what makes the grouping legible without tracing every line. Two line types, not one: a **thick solid** arrow is *depends on* (101 edges, mechanically parsed from each skill's own "Delegates" text — a skill explicitly handing something off to another); a **thin dashed** arrow is *related* (247 edges, everything else in the "Related" list — weaker, a "see also" rather than a hand-off). Kept separate from the Map's classification edges — 348 relation edges plus 59 classification edges in one diagram was tried and was a long-crossing-line mess, confirmed by actually rendering it.
+Same bundle containers as the Map, but skill boxes are now colour-coded by **purpose** (one dark shade per value) instead of uniform dark — at this many edges, colour is what makes the grouping legible without tracing every line. Two line types, not one: a **thick solid** arrow is *depends on* (101 edges, mechanically parsed from each skill's own "Delegates" text — a skill explicitly handing something off to another); a **thin dashed** arrow is *related* (246 edges, everything else in the "Related" list — weaker, a "see also" rather than a hand-off). Kept separate from the Map's classification edges — 347 relation edges plus 59 classification edges in one diagram was tried and was a long-crossing-line mess, confirmed by actually rendering it.
 
 ```mermaid
 %%{init: {'flowchart': {'nodeSpacing': 12, 'rankSpacing': 45, 'curve': 'basis'}}}%%
@@ -556,7 +556,6 @@ flowchart LR
   s_vault_tidy ==> s_vault_promote
   s_vault_tidy ==> s_vault_project
 
-  s_architecture -.-> s_cosmic_python
   s_architecture -.-> s_epic_planning
   s_architecture -.-> s_writing_antipatterns
   s_architecture -.-> s_bdd_gherkin
@@ -935,7 +934,7 @@ The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contr
 
 | Skill / agent | Summary | purpose | area | subject | posture | stage | maturity | Depends on / loads | Related |
 |---|---|---|---|---|---|---|---|---|---|
-| [`architecture`](../skills/architecture/SKILL.md) | System-level solution architecture: C4 levels, ArchiMate and UML notations, ADRs and contracts (OpenAPI, AsyncAPI, LinkML). | `modelling` | `coding` | `modelling` | `reusable` | `design` | `stable` | — | `cosmic-python`, `stream-coding`, `epic-planning`, `writing-antipatterns`, `bdd-gherkin`, `conceptual-modelling`, `linkml-engineering`, `epic-delivery`, `technical-writing`, `test-strategy` |
+| [`architecture`](../skills/architecture/SKILL.md) | System-level solution architecture: C4 levels, ArchiMate and UML notations, ADRs and contracts (OpenAPI, AsyncAPI, LinkML). | `modelling` | `coding` | `modelling` | `reusable` | `design` | `stable` | — | `stream-coding`, `epic-planning`, `writing-antipatterns`, `bdd-gherkin`, `conceptual-modelling`, `linkml-engineering`, `epic-delivery`, `technical-writing`, `test-strategy` |
 | [`conceptual-modelling`](../skills/conceptual-modelling/SKILL.md) | Build a living conceptual model of a product project's domain and choose its source. | `modelling` | `coding` | `modelling` | `precise` | `design` | `stable` | `linkml-engineering`, `architecture`, `formal-reasoning` | `modelling-conventions`, `linkml-engineering`, `architecture`, `cosmic-python`, `formal-reasoning`, `epic-delivery` |
 | [`modelling-conventions`](../skills/modelling-conventions/SKILL.md) | Shared modelling craft: naming, anti-patterns, reusable properties, stable URIs. | `modelling` | `coding` | `modelling` | `reusable` | `design` | `stable` | `conceptual-modelling`, `linkml-engineering` | `conceptual-modelling`, `linkml-engineering` |
 | [`linkml-engineering`](../skills/linkml-engineering/SKILL.md) | LinkML craft, downstream of an existing model or spec. | `modelling` | `coding` | `semantic-data` | `precise` | `design` | `stable` | `conceptual-modelling`, `formal-reasoning` | `modelling-conventions`, `conceptual-modelling`, `architecture`, `cosmic-python`, `project-setup`, `formal-reasoning` |
