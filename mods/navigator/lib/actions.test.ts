@@ -34,7 +34,8 @@ test('Compact now carries what to keep; Fresh session is clear; nothing when not
 })
 
 test('Mode switches the session both ways (DD-35)', () => {
-  assert.equal(modeAction(EMPTY), 'navigator mode strict')
+  assert.equal(modeAction(EMPTY), 'navigator mode loose') // strict is the default (D-6)
+  assert.equal(modeAction({ ...EMPTY, mode: { repo: 'loose', session: null } }), 'navigator mode strict')
   assert.equal(modeAction({ ...EMPTY, mode: { repo: 'strict', session: null } }), 'navigator mode loose')
   assert.equal(modeAction({ ...EMPTY, mode: { repo: 'strict', session: 'loose' } }), 'navigator mode strict')
 })

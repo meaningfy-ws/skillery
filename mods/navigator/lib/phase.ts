@@ -8,10 +8,10 @@ import { bare, globRegex, matchesCommand, phasesOf } from './workflow.ts'
 
 /** The skill, agent or command a signal names, if any. */
 export type Trigger = { skill?: string; agent?: string; command?: string }
-/** What can advance a phase with no `enter` of its own: a command that ran, an answered consent, or
- *  a written file that passes a file gate. `placed` marks the command that just activated the workflow:
- *  the phases before the one it lands in are placed, not left (D-7). */
-export type Advance = { command?: string; consent?: true; file?: string; placed?: true }
+/** What can advance a phase with no `enter` of its own: a command that ran, an answered consent, a
+ *  written file that passes a file gate, or a check gate its runner passed (`gate`, D-3). `placed` marks
+ *  the command that just activated the workflow: the phases before the one it lands in are placed, not left (D-7). */
+export type Advance = { command?: string; consent?: true; file?: string; gate?: string; placed?: true }
 
 /** `openChange` gates only the default chosen with no trigger (DD-38). */
 const conditions = (a: Activate, s: NavState, asDefault = false) =>
@@ -81,9 +81,10 @@ export function advanceOn(w: Workflow, phases: Phase[], current: string, ev: Adv
     for (const id of p?.gates ?? []) {
       const g = w.gates?.[id]
       const passed = (ev.command !== undefined && g &&
-        ((g.kind === 'command' && new RegExp(g.match).test(ev.command)) ||
-         (g.kind === 'consent' && new RegExp(g.before).test(ev.command)))) ||
-        (g !== undefined && g.kind === 'file' && ev.file !== undefined && globRegex(g.glob).test(ev.file))
+        ((g.kind === 'command' && matchesCommand(g.match, ev.command)) ||
+         (g.kind === 'consent' && matchesCommand(g.before, ev.command)))) ||
+        (g !== undefined && g.kind === 'file' && ev.file !== undefined && globRegex(g.glob).test(ev.file)) ||
+        (g?.kind === 'check' && ev.gate === id)
       if (passed && noEnter(phases[k + 1])) return phases[k + 1]!.id
       if (ev.consent && g?.kind === 'consent' && k > i && noEnter(p)) return p!.id
     }

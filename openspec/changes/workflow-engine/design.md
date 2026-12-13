@@ -242,7 +242,7 @@ the result is in `<store>` → allowed. `openspec archive x` → `acceptance.md`
 | Placeholder not resolved | D-3 | Gate `open`; denial names it |
 | Inline checks pass the deadline | launcher timer | D-7 |
 | Node missing, or without type stripping | `SessionStart` shell test; failed import | Missing: hooks cannot run, accepted leak, the person is told at start; old: D-7, naming Node 23.6 |
-| Guarded action through an unknown indirection (alias, script, make target) | not detected | Accepted leak, documented; CI and review stay the boundary |
+| Guarded action through an unknown indirection (alias, script, make target, and DD-29's list) | not detected | Accepted leak, documented; CI and review stay the boundary |
 | Two sessions, one repository | results keyed by tree | Each reads its own tree |
 
 ## Risks / Trade-offs
@@ -314,3 +314,124 @@ override the text above where they differ.
   2026-12-13.** `pkill -f`, `pkill --full` and `killall`, for calls with an `agent_id`, under D-7's
   rule: denied on an error or at the deadline in a repository with `openspec/` or `docs/navigator/`
   (task 3.1).
+
+Taken by the lead in stage 2, 2026-12-13.
+
+- **DD-13 Stage 2 is built on the head of stage 1** (pull request 453, not merged when stage 2
+  began). That head holds all of `develop`; once 453 lands, the stage 2 pull request shows only its
+  own commits.
+- **DD-14 Four builders, grouped by the files they share**, not one per task: 2.2; 2.3, 2.6 and 2.7;
+  2.4 and 2.5; 2.8, 2.9 and 2.10. The lead did 2.1 (two lines).
+- **DD-15 The core decides on facts it is given (D-1, D-5).** `guard.ts` names the actions of a
+  call, with the folder and the tree each one acts on, then decides from results passed in. It reads
+  no file and runs no command. `treeKey` in `gate-check.ts` takes a git function, so the runner and
+  the hook of stage 3 compute the same key.
+- **DD-16 The replay's carry holds the open tool calls (D-2, INV-3)**, beside the offset and the
+  state: a call and its result can fall in two parts.
+- **DD-17 A `check` gate counts wherever a `command` gate does today**: the warning on leaving a
+  phase, stale after an edit, `/navigator validate` and the fixer bound. Otherwise stage 4's
+  migration would silence them. The stale mark is for display; the guard reads results by tree.
+- **DD-18 Until task 3.9 the in-app module still decides**, with the strict default and the new
+  texts. The person's message goes out as a toast.
+- **DD-19 Review of the stage.** No `RISK-` row names these files, so the two grouped runs of LARGE.
+  The adversarial tester runs after 2.8, the riskiest task: INV-1 rests on it.
+- **DD-20 Repository files that disagree on the mode keep it strict (D-6).** One valid file says
+  loose, another says strict: strict.
+- **DD-21 How a quoted argument is read (D-3).** A quote holding one word and no shell character is
+  read as typed (`--base "develop"`); any other quote is blanked, so a commit message that mentions a
+  command matches nothing. A command behind a wrapper (`sudo`, `time`) matches only after the
+  normaliser, so task 2.8 makes `matchesCommand` read normalised segments.
+- **DD-22 What the replay raises beyond or short of T-3.** `SkillCallStarted` and `SkillCallEnded` go
+  around each skill the lead loads; without them the skill is credited to a running subagent. A
+  background `Bash` raises nothing: it has not finished. A background subagent's end is not raised:
+  its notice carries no agent id, so its tokens miss from the report. The hook of stage 3 raises
+  `RootFollowed` (git) and `TurnEnded` (git status, and the usage the carry holds) itself.
+- **DD-23 The runner resolves no placeholder (D-3).** It cannot know the followed change or the pull
+  request for certain, so a non-inline `run` that holds `{change}` or `{pr}` is refused (exit 2). T-2
+  has such a placeholder only in inline gates, which the hook runs. Until stage 3 raises
+  `GatePassed`, a passed runner records its result and the phase does not move.
+- **DD-24 What the guard cannot know, it refuses (INV-1).** In an active strict workflow:
+  - A ship, merge, publish or archive after a command in the same call that moves what it acts on
+    (`git commit && git push origin develop`) is denied: its tree is not known yet. Run it alone.
+  - A push whose destination is built at run time (`$BRANCH`, `$(…)`) counts as a ship. The denial
+    asks for the branch by name.
+  - A heredoc's body is text, not commands, unless a shell reads it (`bash <<EOF`). `$( )` and
+    backticks run inside double quotes, not inside single quotes.
+- **DD-25 The normaliser is its own file, `lib/shell.ts`**, read by `matchesCommand`, the guard and
+  the role rules, so one reading of a command serves all three. It imports nothing of the engine.
+- **DD-26 New rule ids land when they hold.** `hooks.yaml` and `STRICT_RULES` get the ids of the
+  guarded transitions and of consent in stage 3, with the hook that enforces them.
+- **DD-27 The stage 2 review found INV-1 open in `recognise`.** Two grouped runs and the tester
+  after 2.8 left 52 findings; every one, with its input, is in
+  [`evidence/review-stage-2.md`](evidence/review-stage-2.md). `decide` holds; the normaliser and
+  `recognise` miss everyday forms that push `main` or merge. The PR waits for the fix pass.
+- **DD-28 Accepted as Critical, one fix pass (C-1 to C-9).** C-1 push refspecs (`:`, `+:`, `*`,
+  `heads/`, `@`, ANSI-C quotes, a dynamic argument → unknown tree). C-2 a `cd` that may not have
+  run, or into a folder that is no repository, or under `~`, keeps the place governed with an
+  unknown tree. C-3 a command under `xargs` has an unknown tree. C-4 the reading is bounded in
+  total work and never throws; past a bound or on an error it is incomplete, and an incomplete
+  reading raises an unknown-tree action; `decide` denies instead of throwing; the brace regex is
+  linear. C-5 `gh pr checkout`, `git fetch` (with a refspec), `git symbolic-ref`, `npm version`
+  are movers. C-6 parser: `env -S`, `script -c`, `bash -s` heredoc, `(( << ))`, `)` of a case or
+  comment inside `$( )`, echo/printf escapes piped to a shell; wrappers `stdbuf`, `flock`,
+  `taskset`, `chrt`, `setpriv`, `unbuffer`. C-7 `gh api` writes to a dynamic endpoint, and an
+  opaque or merge/release `graphql` mutation, have an unknown tree. C-8 boolean option values
+  (`--draft=false`). C-9 archive by `mv -t`, from inside `openspec/changes`, through `./` or `..`,
+  to a dynamic destination, and `openspec <global option> archive`. The tester's file becomes
+  `mods/navigator/lib/guard-adversarial.test.ts` and goes green; each R1 Critical input becomes a
+  row in `guard.test.ts`.
+- **DD-29 Accepted leaks, added to the error matrix's "unknown indirection" row** (lead's choice;
+  the owner may overrule): a command word or a shell string built at run time (`$GIT push`,
+  `bash -c "$CMD"`), `trap`, `coproc`, shells other than those of `shell.ts`, `ssh`, `watch`,
+  `find -exec`, `source`, `su -c`, `git -c alias.*`, `cp` into the archive, a tag without `v`,
+  and writes that move a branch outside T-1 (`gh api …/git/refs`, `merges`, `contents`, MCP
+  `push_files`). Denying a dynamic command word would deny any `$EDITOR` call; CI and review
+  stay the boundary.
+- **DD-30 Under the floor**, not fixed in this stage: F-1 the boundary test is direct-only and
+  `transcript.ts` reaches forbidden modules through `state.ts` `reduce` (revisit when 3.2 wires the
+  hook); F-2 the guide's full rewrite stays with task 4.3 (the stage-2 PR corrects the mode, the spawn
+  rule and the way out in `navigator.md` and `workflow-engine.md`, with a CHANGELOG line);
+  F-3 the role-rule "with and without a workflow" test (proved end to end in 3.2); F-4 a
+  multi-result entry raising a background Bash as run; F-5 accept keys parsed back from text;
+  F-6 two copies of finding workflow files (`gate.mjs`, `io.ts`); F-7 guarded actions and the
+  safe-name regex defined more than once; F-8 `treeKey` does I/O in the core; F-9 a call
+  normalised four times; F-10 readability of `shell.ts` and `guard.ts`; F-11 runner timeout
+  overflow, stdin, exit code on import failure; F-12 repeated Orca text and `ALLOW`.
+- **DD-31 What the fix pass settled (DD-28).** Every `git fetch` is a mover, not only one with a
+  refspec: R1-5's own input is a plain `git fetch`. An `mv` or `git mv` to a destination built at
+  run time is an archive with an unknown tree (DD-24), so a strict failing archive gate denies
+  `mv "$f" "$d"`; run it with names. `cd x; git push` still assumes the `cd` ran after `;`: the
+  leak is a `cd` that fails into nothing while another repository was meant. A reading past
+  `20 × bytes + 10,000` steps, past depth 8 or on an internal error is incomplete and raises all
+  four guarded actions. `env -S` leaves the leak list: it is read. Open, under the floor: `slugOf`
+  may be quadratic on one long word with no `/` (F-13).
+- **DD-32 Building never blocks; the spawn rule holds in every mode** (the owner's, 2026-12-13;
+  supersedes the reading of DD-24 and D-6 that strict denies every guarded action). A workflow file
+  gets `stage`: `shaping`, `building` or `operating`. Absent means `building`. `epic-shaping`,
+  `architecting` and `modelling` are shaping, `devops` is operating, and the rest are building.
+  1. A spawn over the review set (PD-8) or asking a model above the caller's (PD-7) is denied in
+     strict and loose alike, with or without a workflow. It cannot be accepted. The text names the
+     allowed number or model, so the model retries on its own. There is no accept line and the
+     person is asked nothing (`person` is empty and shows no notice).
+  2. In a strict building workflow, a commit (PD-1 and the phase's gate warnings), a ship and an
+     archive whose gate fails or cannot be judged (an unknown tree included), or whose drift is
+     open, are allowed with a warning (`Decision` `{ allow, warn, keys }`). The hook writes each
+     key to `deviations.md` once the call ran, shows the text to the person and gives it to the
+     model as tool-result context. The text tells the model to list it in the PR body and the
+     acceptance demo. An unknown tree's key is `process:gate:<phase>:<gate>@unknown`, which accepts
+     nothing at a real tree. Merge and publish still deny: the owner merges and releases.
+  3. The consent rule fires only in shaping and operating workflows. Devops stays operating, so
+     its card before `terraform apply` still holds.
+  4. Strict stays the default. Shaping and operating keep the DD-24 to DD-31 denials. Loose keeps
+     today's behaviour, minus rule 1. The parser work of DD-28 is unchanged.
+
+  Review of `ec0a2b8d` (C1, W1 to W4):
+  - A warning is written as `warned:<key>`, which the gates never read as accepted. This holds
+    for a merge or a publish at the same tree, and the next ship warns again.
+  - A refused spawn sends `SpawnRefused`, which gives back what `SpawnAsked` counted. The
+    corrected retry is therefore not an over-spawn.
+  - `modelAboveCaller` fails closed when asked for a model it cannot rank, or when the thresholds
+    file is missing. The text says to spawn without a model.
+  - A warning whose `deviations.md` write fails says "Not recorded".
+  - A project file may lower an operating parent's `stage`. This is documented in
+    `navigator.md`, not forbidden.

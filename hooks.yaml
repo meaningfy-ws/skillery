@@ -287,18 +287,18 @@ hooks:
     bindings: [{ mechanism: agent, phase: quality, trigger: PreToolUse(Bash) }]
   # ---- navigator strict mode (a mod) ----
   - id: navigator-strict-commit
-    intent: In strict repos, block a commit while the phase's expected skill or gate is missing
+    intent: In strict mode (the default), block a commit while the phase's expected skill or gate is missing, outside a building workflow; in a building one, allow it with a warning recorded in deviations.md (DD-32); the model is told what to run, the person the way out
     provenance: { skill: epic-delivery }
     bindings: [{ mechanism: mod, phase: phase-gate, trigger: tool.call(git commit) }]
   - id: navigator-strict-archive
-    intent: In strict repos, block an archive while plan or process drift is open and not accepted
+    intent: In strict mode (the default), block an archive while plan or process drift is open and not accepted, outside a building workflow; in a building one, allow it with a warning recorded in deviations.md (DD-32); the model is told what to run, the person the way out
     provenance: { skill: spec-stewardship }
     bindings: [{ mechanism: mod, phase: phase-gate, trigger: tool.call(openspec archive) }]
   - id: navigator-strict-spawn
-    intent: In strict repos, keep a subagent spawn within the model rule and the appetite's review set
+    intent: In every mode (DD-32), deny a subagent spawn over the appetite's review set or asking a model above the caller's (denied, never rewritten, never accepted); the model is told why and what is allowed, so it retries, and the person is asked nothing
     provenance: { skill: guardrails }
     bindings: [{ mechanism: mod, phase: phase-gate, trigger: agent.spawn }]
   - id: navigator-strict-reminder
-    intent: In strict repos, remind the model of the current phase, its expected skills and gates
+    intent: In strict mode (the default), remind the model of the current phase, its expected skills and gates
     provenance: { skill: epic-delivery }
     bindings: [{ mechanism: mod, phase: quality, trigger: prompt.compose }]

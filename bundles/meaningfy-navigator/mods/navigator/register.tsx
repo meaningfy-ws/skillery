@@ -2,15 +2,16 @@
 // and the band. Its I/O helpers are in io.ts; everything it decides is in lib/, pure and unit-tested.
 import type { Register } from 'claude-code'
 
-import { overspawnNow, rewriteModel } from './lib/lean.ts'
+import { modelAboveCaller, overspawnNow } from './lib/lean.ts'
+import { subagentLoads } from './lib/process-drift.ts'
 import { settingsFrom, type BandDisplay } from './lib/state.ts'
-import { decideArchive, decideCommit, decideSpawn, reminder } from './lib/strict.ts'
+import { decideArchive, decideCommit, decideSpawn, reminder, type Warned } from './lib/strict.ts'
 import { parseAccept } from './lib/deviations.ts'
 import { bandView, toneOf, type BandAction, type Tone } from './lib/view.ts'
 import { isArchive, isCommit } from './lib/workflow.ts'
-import { BAND_ARGS, SESSION_MOVES, accept, acceptFromBand, act, check, commandNames, ensureRoot, readAcceptedSignal,
+import { BAND_ARGS, SESSION_MOVES, accept, acceptFromBand, act, check, commandNames, denied, denyOpts, ensureRoot, readAcceptedSignal,
   checkPr, homeDir, readChangeSignal, readPlanSignal, reconcileFromBand, recordCall, rootSubagent, send, start, state, trackSkillCall,
-  turnEndedSignal, validate } from './io.ts'
+  turnEndedSignal, validate, warned } from './io.ts'
 
 
 // Colour says state only (done, current, to do, failed, warning); cost and counts stay neutral.
@@ -74,15 +75,21 @@ export const register: Register = (on, options) => {
   on('tool.call', async ($, e, next) => {
     // A subagent's root is its `cwd()` in its first call (D-16).
     if (e.agentId) await rootSubagent($, e.agentId)
-    // Strict mode decides before the command runs (design §7); loose never blocks.
+    // Strict mode decides before the command runs (design §7); loose never blocks; a building workflow warns (DD-32).
+    let warn: Warned | null = null
     if (e.tool === 'Bash') {
       const s = await state($)
-      const d = isCommit(e.command) ? decideCommit(s) : isArchive(e.command) ? decideArchive(s) : null
-      if (d && 'deny' in d) return { deny: d.deny }
+      const o = await denyOpts($)
+      const d = isCommit(e.command) ? decideCommit(s, o, subagentLoads(s)) : isArchive(e.command) ? decideArchive(s, o) : null
+      if (d && 'deny' in d) return denied($, d)
+      if (d && 'warn' in d) warn = d
     }
     const result = await trackSkillCall($, e, () => next(e))
-    if (result.deny === undefined) await recordCall($, e, !!result.isError)
-    return result
+    if (result.deny !== undefined) return result
+    await recordCall($, e, !!result.isError)
+    if (!warn) return result
+    // recorded once the call ran; the model reads the warning after the tool's result
+    return { ...result, context: [...(result.context ?? []), await warned($, warn)] }
   }).catch(($, e, next) => next(e))
 
   // Only a person's own prompt answers a consent card: typed, or through Remote Control (DD-38).
@@ -97,22 +104,24 @@ export const register: Register = (on, options) => {
     await send($, { kind: 'SpawnAsked', id: `ask:${e.tool_use_id}:${await $.clock.now()}:${e.name ?? e.description}`,
       type: e.subagentType, description: e.description, ...(e.parentAgentId ? { agentId: e.parentAgentId } : {}) })
     const s = await state($)
-    const rewriteTo = rewriteModel(s, e.model, e.parentModel)
-    const d = decideSpawn(s, overspawnNow(s), rewriteTo)
-    if ('deny' in d) return { deny: d.deny }
+    const d = decideSpawn(overspawnNow(s), modelAboveCaller(s, e.model, e.parentModel))
+    if ('deny' in d) { // it never runs: give its slot back, so the corrected retry is not an over-spawn (DD-32)
+      await send($, { kind: 'SpawnRefused', id: `refused:${e.tool_use_id}:${await $.clock.now()}`, type: e.subagentType,
+        description: e.description, ...(e.parentAgentId ? { agentId: e.parentAgentId } : {}) })
+      return denied($, d)
+    }
     // Pending until it resolves: a skill prompt in between is that subagent's preload (D-4).
     await send($, { kind: 'SpawnStarted', id: `spawnpending:${e.tool_use_id}`, toolUseId: e.tool_use_id, type: e.subagentType,
       at: await $.clock.now() })
     let agentId: string | null = null
     try {
-      const result = await next('model' in d ? { ...e, model: d.model } : e)
+      const result = await next(e)
       if (!result.deny && result.agentId) {
         agentId = result.agentId
         await send($, {
           kind: 'SubagentSpawned', id: `spawn:${e.tool_use_id}:${result.agentId}`, agentId: result.agentId, type: e.subagentType,
           model: result.model, description: e.description, at: await $.clock.now(), parentModel: e.parentModel,
-          // A model strict already moved to the parent's is no breach (DD-41).
-          ...(e.model && !('model' in d) ? { asked: e.model } : {}),
+          ...(e.model ? { asked: e.model } : {}),
         })
       }
       return result
@@ -122,8 +131,11 @@ export const register: Register = (on, options) => {
   }).catch(($, e, next) => next(e))
 
   on('command.run', { command: 'opsx:archive' }, async ($, e, next) => {
-    const d = decideArchive(await state($))
-    return 'deny' in d ? { text: d.deny, isTextDisplayOnly: true } : next(e)
+    const d = decideArchive(await state($), await denyOpts($))
+    // The person typed this command and the text is display-only: it shows the person both the reason and the way out.
+    if ('deny' in d) return { text: `${d.deny}\n${d.person}`, isTextDisplayOnly: true }
+    if ('warn' in d) await warned($, d) // DD-32: a building workflow records it and goes on
+    return next(e)
   }).catch(($, e, next) => next(e))
 
   on('session.compact', async ($, e, next) => {

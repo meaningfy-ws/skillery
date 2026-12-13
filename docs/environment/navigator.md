@@ -35,8 +35,8 @@ change, and how many other changes are open. It shows the one your branch names 
 it follows* below). When no change matches the branch it reads
 `navigator · no change for branch docs/shape-backlog`, and outside a git repository
 `navigator · no repository`; once you load a skill of the EPIC shaping workflow it reads
-`epic-shaping · explore` instead. In a repository whose workflow file declares strict mode, it ends
-with `● strict` (see *Loose and strict* below).
+`epic-shaping · explore` instead. In strict mode, the default, it ends with `● strict` (see *Loose
+and strict* below).
 
 In another workflow (DevOps, sales, architecting), the line names that workflow, its variant and its
 phase instead, even while a change is open:
@@ -266,12 +266,15 @@ warnings, then session hygiene, and unused skills last.
 
 ## Loose and strict
 
-Loose is the default: navigator warns and never blocks. A repository becomes strict with a workflow
-file of its own, `docs/navigator/epic-delivery.workflow.json`:
+Strict is the default: navigator acts on the actions below and warns about the rest. A repository
+becomes loose, where navigator only warns (the spawn rule below still refuses), with a workflow file of its own,
+`docs/navigator/epic-delivery.workflow.json`:
 
 ```json
-{ "name": "epic-delivery", "extends": "epic-delivery", "mode": "strict" }
+{ "name": "epic-delivery", "extends": "epic-delivery", "mode": "loose" }
 ```
+
+A file that cannot be read, or two files that disagree on the mode, keep the repository strict.
 
 A repository whose files live elsewhere changes a glob with `extends`. The merge is shallow: a field
 you give replaces the whole field of the default. To move the use-case glob, give the full `gates`
@@ -284,11 +287,32 @@ object, not only the one glob (copy `gates` from the
              "adr": { "kind": "file", "glob": "**/[Aa][Dd][Rr]-[0-9]*" }, "model": { "kind": "file", "glob": "model/**" } } }
 ```
 
-Strict adds four checks: a commit is refused while the phase's expected skill or a gate is missing;
-an archive is refused while plan or process drift is open; a subagent spawn over the appetite's
-review set is refused, and one asking a model above yours is moved to yours; and the model is
-reminded of the current phase at each prompt. A refusal names its reason and every way out: run the
-missing skill, accept the deviation, or `/navigator mode loose`.
+What strict does depends on the workflow's `stage`. A workflow file can set it to `shaping`,
+`building` or `operating`. Without the field, the stage is `building`. EPIC shaping, architecting
+and modelling are `shaping`, DevOps is `operating`, and EPIC delivery and the rest are `building`.
+A file that extends another can set its own `stage`. A project file with `"extends": "devops"`
+and `"stage": "building"` turns DevOps refusals and consent cards into warnings, so set it only
+if that is what you want.
+
+- **Building never blocks.** A commit while the phase's expected skill or a gate is missing (a skill
+  a subagent loaded counts), a push, or an archive while plan or process drift is open goes through.
+  Navigator then warns you and the model and writes each warning to the change's `deviations.md`
+  as `warned:<key>`. That line does not accept the warning, so the next push warns again. If the
+  write fails, the warning says so. The warning tells the model to list it in the PR body and the
+  acceptance demo. A merge or a release whose gate fails is still refused.
+- **Shaping and operating refuse.** The same commit, push or archive is refused. A refusal tells the
+  model its reason and what to run, never how to get round it. You get the way out as a notice: the
+  exact `navigator: accept …` line, or `/navigator mode loose`. A command that needs a consent card,
+  such as `terraform apply`, is refused until you answer the card. A building workflow asks for no
+  consent card.
+- **The model is reminded** of the current phase at each prompt.
+
+One rule holds in every mode, loose included: a subagent spawn over the appetite's review set, or
+one asking a model above yours, is refused. The refusal names the number or the model that is
+allowed, so Claude retries within it. It shows no accept line and asks you nothing. A refused
+spawn does not count towards the review set. If Navigator cannot rank the model asked for, it
+refuses the spawn and Claude retries without a model, on the caller's. This happens with a model
+missing from the thresholds file's `model_rank`, or when the file is missing.
 
 **Switch to strict** / **Switch to loose** (or `/navigator mode loose|strict`) switches this session either way: drop a strict repo
 to loose, or try strict in a loose one. The next session follows the repository again.

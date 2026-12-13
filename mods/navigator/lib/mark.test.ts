@@ -79,7 +79,7 @@ test('strict mode: a held mark:missing warning never blocks a spawn', () => {
   const [w] = marks(s)
   assert.ok(w)
   assert.equal(isOpen(s, w), false) // not drift, so no commit or archive gate holds it either
-  assert.deepEqual(decideSpawn(s, null, null), { allow: true })
+  assert.deepEqual(decideSpawn(null, null), { allow: true })
 })
 
 test('a state stored before the fields existed revives with them false', () => {

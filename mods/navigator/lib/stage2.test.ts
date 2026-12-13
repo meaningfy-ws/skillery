@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { holds } from './change.ts'
 import { EMPTY, reduce, revive, type Change, type NavState, type Signal } from './state.ts'
-import { resolveWorkflows, workflowError } from './workflow.ts'
+import { resolveWorkflows, stageOf, workflowError } from './workflow.ts'
 
 const REPO = join(import.meta.dirname, '..', '..', '..')
 const file = (skill: string, name: string) => {
@@ -215,6 +215,17 @@ test('#207 a design edited while away still stales the restored skill gate (D-29
   const s = run(workflows, read(change(0, 5, { id: 'a', planHash: 'h1' })), clarity, read(null, 4))
   const back = reduce(s, read(change(0, 5, { id: 'a', planHash: 'h2', designMtime: 100 }), 5))
   assert.equal(back.gates['clarity']?.state, 'stale')
+})
+
+test('DD-32 a workflow names its stage: shaping, building or operating; absent is building', () => {
+  const w = (stage: unknown) => ({ name: 'f', title: 'T', owner: 'o', activate: {}, stage, phases: [{ id: 'a', owner: 'o', expect: [], enter: {} }] })
+  for (const s of ['shaping', 'building', 'operating']) assert.equal(workflowError(w(s), 'default'), null, s)
+  assert.match(workflowError(w('planning'), 'default') ?? '', /'stage' must be "shaping", "building" or "operating"/)
+  const shipped = resolveWorkflows([file('epic-planning', 'epic-shaping'), file('architecture', 'architecting'), file('conceptual-modelling', 'modelling'),
+    file('infrastructure-operations', 'devops'), file('epic-delivery', 'epic-delivery')], [])
+  assert.deepEqual(shipped.errors, [])
+  assert.deepEqual(shipped.workflows.map(x => [x.name, stageOf(x)]),
+    [['epic-shaping', 'shaping'], ['architecting', 'shaping'], ['modelling', 'shaping'], ['devops', 'operating'], ['epic-delivery', 'building']])
 })
 
 test('D-7 activate.commands must be a list of regular expressions', () => {

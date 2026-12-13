@@ -87,7 +87,8 @@ raises the signal; the in-app module still may.
 | `PlanRead` | `git diff` at `Stop` and before an archive | archive denied (D-7) |
 | `PrMerged` | `gh pr view` after a successful merge command | the change files decide the phase |
 | `GatePassed` (new) | results folder, when it holds a file newer than the last look | the phase stays; the guard still reads results itself |
-| `AgentCalled`, `ToolUsed`, `SkillCallStarted`, `SkillCallEnded` | none | unpaid-spawn and unused-skill heuristics stay in the module |
+| `SkillCallStarted`, `SkillCallEnded` | main: raised around each skill the lead loads (DD-22) | a pending spawn gets the lead's skill |
+| `AgentCalled`, `ToolUsed` | none | unpaid-spawn and unused-skill heuristics stay in the module |
 | `SetPending` | none | a module action |
 | `ToggleBand`, `SetBand`, `ToggleLine`, `SetLine` | removed (D-13) | |
 

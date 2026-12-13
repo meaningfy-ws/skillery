@@ -13,6 +13,7 @@ import { planHash } from './lib/plan-hash.ts'
 import { decideFallback, decideRoot, dirOf, editRoot, needsRoot, parseRevParse, rebranched, relativeTo, startRoot,
   type Tree } from './lib/root.ts'
 import { EMPTY, reduce, revive, type BandDisplay, type NavState, type Root, type Settings, type Signal } from './lib/state.ts'
+import { warnedKey, type DenyOpts, type Warned } from './lib/strict.ts'
 import { lineText } from './lib/view.ts'
 import { isPrMerge, resolveWorkflows, type Source } from './lib/workflow.ts'
 
@@ -351,6 +352,33 @@ export async function act($: EngineInterface, line: string): Promise<boolean> {
   return true
 }
 
+/** The texts of a strict denial for this client (D-6): Orca is told by its scratch folder variable (D-12, DD-5), and the
+ *  person also gets the `/navigator` lines this module understands until typed verbs land (DD-18). */
+export async function denyOpts($: EngineInterface): Promise<DenyOpts> {
+  return { orca: !!(await $.env.get('ORCA_CHAT_SCRATCH_DIR')), slash: true }
+}
+
+/** A denial: the model's reason is returned, the person's message is shown as a toast (DD-18). */
+export function denied($: EngineInterface, d: { deny: string; person: string }) {
+  if (d.person) $.ui.toast(d.person) // a spawn denial asks the person nothing (DD-32)
+  return { deny: d.deny }
+}
+
+/** A building workflow's warning (DD-32): each key is recorded in deviations.md, and the person sees the text. */
+/** Records a building-phase warning under its own key (never read as accepted) and returns the text to show:
+ *  a key that could not be written is named, so nothing claims it was recorded (DD-32, review C1 and W3). */
+export async function warned($: EngineInterface, d: Warned): Promise<string> {
+  const failed: string[] = []
+  for (const key of d.keys) {
+    const k = warnedKey(key)
+    const r = await accept($, k, 'allowed with a warning in the building phase (DD-32)')
+    if (!r.startsWith(`Navigator: ${k} accepted`)) failed.push(r)
+  }
+  const text = failed.length ? `${d.warn}\nNot recorded: ${failed.join('; ')}. Record it by hand in deviations.md.` : d.warn
+  $.ui.toast(text)
+  return text
+}
+
 /** `$HOME`, for the band's `~`; empty when unset. */
 export async function homeDir($: EngineInterface): Promise<string> {
   return (await $.env.get('HOME')) ?? ''
@@ -358,7 +386,7 @@ export async function homeDir($: EngineInterface): Promise<string> {
 
 /** `/navigator validate`: run the phase's gate commands; their results update the gates. */
 export async function validate($: EngineInterface, s: NavState): Promise<string> {
-  const plan = validatePlan(s)
+  const plan = validatePlan(s, $.plugin.root)
   if ('reply' in plan) return plan.reply
   const out: string[] = []
   for (const line of plan.runs) {

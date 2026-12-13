@@ -2,7 +2,7 @@
 // clears every warning key (DD-38).
 
 import type { GateState, NavState, Phase, Warning, Workflow } from './state.ts'
-import { bare, globRegex } from './workflow.ts'
+import { bare, globRegex, matchesCommand } from './workflow.ts'
 
 const warning = (key: string, message: string, remedy: string | null, owner: string): Warning =>
   ({ key, message, remedy, owner })
@@ -29,25 +29,30 @@ export function clearGateWarnings(warnings: Warning[], gateIds: string[]): Warni
 
 export const loadedSince = (s: NavState, at: number) => new Set(s.skills.filter(k => k.at >= at).map(k => bare(k.name)))
 
-/** The expected skills of the phase, of one kind, not run since it was entered. */
-export function missingExpect(s: NavState, p: Phase, by: 'commit' | 'exit'): string[] {
+/** A skill loaded in a subagent, with the time it started (DD-15): it counts as the lead's does. */
+export type Loaded = { name: string; at: number }
+export const subagentLoads = (s: NavState): Loaded[] => s.subagents.flatMap(a => a.skills.map(name => ({ name, at: a.startedAt })))
+
+/** The expected skills of the phase, of one kind, not run since it was entered (by the lead, or in `extra`). */
+export function missingExpect(s: NavState, p: Phase, by: 'commit' | 'exit', extra: Loaded[] = []): string[] {
   const loaded = loadedSince(s, s.phaseAt)
+  for (const k of extra) if (k.at >= s.phaseAt) loaded.add(bare(k.name))
   return p.expect.filter(x => x.by === by).map(x => bare(x.skill)).filter(k => !loaded.has(k))
 }
 
 /** PD-1: a successful commit while a `by: 'commit'` skill of the phase has not run since it was entered. */
-export function onCommit(s: NavState, p: Phase): Warning[] {
-  return missingExpect(s, p, 'commit').map(k =>
+export function onCommit(s: NavState, p: Phase, extra: Loaded[] = []): Warning[] {
+  return missingExpect(s, p, 'commit', extra).map(k =>
     warning(`process:missing:${p.id}:${k}`, `commit in ${p.id} without ${k}`, k, bare(p.owner)))
 }
 
-/** PD-2, and PD-3 for command and file gates: what the phase left undone (DD-36). */
+/** PD-2, and PD-3 for command, check and file gates: what the phase left undone (DD-36, DD-17). */
 export function onLeave(s: NavState, w: Workflow, p: Phase): Warning[] {
   const missing = missingExpect(s, p, 'exit').map(k =>
     warning(`process:missing:${p.id}:${k}`, `left ${p.id} without ${k}`, k, bare(p.owner)))
   const gates = (p.gates ?? []).filter(id => {
     const kind = w.gates?.[id]?.kind
-    return (kind === 'command' || kind === 'file') && s.gates[id]?.state !== 'ok'
+    return (kind === 'command' || kind === 'check' || kind === 'file') && s.gates[id]?.state !== 'ok'
   })
   return [...missing, ...gates.map(id => gateWarning(w, p, id))]
 }
@@ -58,11 +63,12 @@ export function onEnter(s: NavState, w: Workflow, p: Phase): Warning[] {
     .map(id => gateWarning(w, p, id))
 }
 
-function gateWarning(w: Workflow, p: Phase, id: string): Warning {
+export function gateWarning(w: Workflow, p: Phase, id: string): Warning {
   const g = w.gates![id]!
   const [what, remedy] =
     g.kind === 'skill' ? [`${bare(g.skill)} has not run since its inputs changed`, bare(g.skill)] :
     g.kind === 'command' ? [`${id} has not passed since the last edit`, g.run ? 'navigator validate' : null] :
+    g.kind === 'check' ? [`${id} check has not passed`, 'navigator validate'] :
     g.kind === 'file' ? [`no file matching ${g.glob} changed`, null] :
     ['ran without an answered consent card', null]
   return warning(`process:gate:${p.id}:${id}`, `${p.id}: ${what}`, remedy, bare(p.owner))
@@ -116,7 +122,7 @@ export function onCommand(s: NavState, w: Workflow, command: string): { warnings
   for (const p of w.phases) {
     for (const id of p.gates ?? []) {
       const g = w.gates?.[id]
-      if (g?.kind !== 'consent' || !new RegExp(g.before).test(command)) continue
+      if (g?.kind !== 'consent' || !matchesCommand(g.before, command)) continue
       if (!consent[id]) warnings.push(gateWarning(w, p, id))
       consent[id] = false
     }
@@ -134,7 +140,7 @@ type Gates = Record<string, GateState>
 export function gatesAfterCommand(gates: Gates, w: Workflow, command: string, ok: boolean, at: number): Gates {
   const out = { ...gates }
   for (const [id, g] of Object.entries(w.gates ?? {})) {
-    if (g.kind === 'command' && new RegExp(g.match).test(command)) out[id] = { state: ok ? 'ok' : 'fail', at, detail: command }
+    if (g.kind === 'command' && matchesCommand(g.match, command)) out[id] = { state: ok ? 'ok' : 'fail', at, detail: command }
   }
   return out
 }
@@ -142,7 +148,7 @@ export function gatesAfterCommand(gates: Gates, w: Workflow, command: string, ok
 export function gatesAfterFile(gates: Gates, w: Workflow, path: string, at: number): Gates {
   const out = { ...gates }
   for (const [id, g] of Object.entries(w.gates ?? {})) {
-    if (g.kind === 'command' && out[id]?.state === 'ok') out[id] = { ...out[id]!, state: 'stale' }
+    if ((g.kind === 'command' || g.kind === 'check') && out[id]?.state === 'ok') out[id] = { ...out[id]!, state: 'stale' }
     if (g.kind === 'file' && globRegex(g.glob).test(path)) out[id] = { state: 'ok', at, detail: path }
   }
   return out

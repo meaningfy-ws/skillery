@@ -126,9 +126,9 @@ test('extends: a file that breaks required fields after the merge is reported; t
   }
 })
 
-test('extends: a malformed repo strict file does not make the repo strict; the default stays', () => {
+test('extends: a malformed repo mode is reported and does not change the mode; the default stays (strict, D-6)', () => {
   const r = resolveWorkflows(DEFAULT_SOURCES, [src('b', '{"name": "epic-delivery", "extends": "epic-delivery", "mode": "STRICT"}')])
-  assert.equal(r.mode, 'loose')
+  assert.equal(r.mode, 'strict')
   assert.equal(r.errors.length, 1)
 })
 
@@ -335,7 +335,7 @@ import { offer, thresholdsFrom } from './hygiene.ts'
 import { modelAbove, overspawn, roleOf, secondCheck, unusedSkills } from './dispatch.ts'
 import { decideArchive, decideCommit, decideSpawn, reminder } from './strict.ts'
 import { hygieneAction, modeAction, reconcile, review } from './actions.ts'
-import { rewriteModel } from './lean.ts'
+import { modelAboveCaller } from './lean.ts'
 
 const THRESHOLDS = JSON.parse(readFileSync(join(REPO, 'skills/guardrails/assets/session-thresholds.json'), 'utf8'))
 const T = (() => { const t = thresholdsFrom(THRESHOLDS); assert.ok(t.ok); return t.thresholds })()
@@ -538,10 +538,20 @@ test('s3 PD-7: model ranks by substring; a declared or unranked model is never j
   assert.equal(modelAbove(T, sp('opus'), 'claude-opus-5-5[1m]').length, 0)
   assert.equal(modelAbove(T, sp('claude-opus-5-5[1m]'), 'haiku').length, 1)
   assert.equal(modelAbove(T, sp('opus', true), 'haiku').length, 0)
-  assert.equal(modelAbove(T, sp('fable'), 'haiku').length, 0)
+  assert.equal(modelAbove(T, sp('fable'), 'claude-opus-5-5').length, 1) // fable ranks above opus
+  assert.equal(modelAbove(T, sp('mystery-2'), 'haiku').length, 0)
   const s = run({ kind: 'ThresholdsRead', id: id(), raw: THRESHOLDS }, workflows(), read(change(3, 9)))
-  assert.equal(rewriteModel(s, 'opus', 'claude-sonnet-4-5'), 'claude-sonnet-4-5')
-  assert.equal(rewriteModel(s, 'haiku', 'claude-sonnet-4-5'), null)
+  assert.deepEqual(modelAboveCaller(s, 'opus', 'claude-sonnet-4-5'), { asked: 'opus', allowed: 'claude-sonnet-4-5' })
+  assert.equal(modelAboveCaller(s, 'haiku', 'claude-sonnet-4-5'), null)
+  // DD-32 fails closed: a model it cannot rank, or no thresholds to rank by, is refused; no model asked inherits the caller's
+  assert.deepEqual(modelAboveCaller(s, 'mystery-2', 'claude-sonnet-4-5'), { asked: 'mystery-2', allowed: 'claude-sonnet-4-5', unranked: true })
+  assert.deepEqual(modelAboveCaller(s, 'opus', 'mystery-1'), { asked: 'opus', allowed: 'mystery-1', unranked: true })
+  const bare = run(workflows(), read(change(3, 9)))
+  assert.deepEqual(modelAboveCaller(bare, 'haiku', 'claude-sonnet-4-5'), { asked: 'haiku', allowed: 'claude-sonnet-4-5', unranked: true })
+  assert.equal(modelAboveCaller(bare, undefined, 'claude-sonnet-4-5'), null)
+  assert.equal(modelAboveCaller(bare, 'claude-sonnet-4-5', 'claude-sonnet-4-5'), null)
+  const d = decideSpawn(null, { asked: 'mystery-2', allowed: 'claude-sonnet-4-5', unranked: true })
+  assert.ok('deny' in d && /cannot rank mystery-2 against the caller's claude-sonnet-4-5\. Spawn without a model/.test(d.deny), JSON.stringify(d))
 })
 
 test('s3 unused skill: a load with another load after it and no tool call; plugin prefix dropped', () => {
@@ -551,10 +561,12 @@ test('s3 unused skill: a load with another load after it and no tool call; plugi
 
 // ---------------------------------------------------------------- strict
 test('s3 strict: a loose repo with session strict decides; a strict repo dropped then restored is strict again', () => {
-  assert.ok('deny' in decideCommit(run(workflows(), read(change(3, 9)), setMode('strict'))))
+  // epic-delivery is a building workflow: strict decides with a warning (DD-32), loose says nothing
+  assert.ok('warn' in decideCommit(run(workflows(), read(change(3, 9)), setMode('strict'))))
+  assert.deepEqual(decideCommit(run(workflows(), read(change(3, 9)))), { allow: true })
   const back = [setMode('loose'), setMode('strict')].reduce(reduce, applyState('strict'))
   assert.equal(back.mode.session, null)
-  assert.ok('deny' in decideCommit(back))
+  assert.ok('warn' in decideCommit(back))
 })
 
 test('s3 strict: a phase with no expect and no gates allows the commit; the reminder says none', () => {
@@ -569,22 +581,25 @@ test('s3 strict: a phase with no expect and no gates allows the commit; the remi
 test('s3 strict: no workflow at all → commit, spawn and archive are allowed, no reminder', () => {
   const s = run(workflows([], [], 'strict'))
   assert.deepEqual(decideCommit(s), { allow: true })
-  assert.deepEqual(decideSpawn(s, null, null), { allow: true })
+  assert.deepEqual(decideSpawn(null, null), { allow: true })
   assert.deepEqual(decideArchive(s), { allow: true })
   assert.equal(reminder(s), null)
 })
 
-test('s3 strict: an accepted over-spawn is not denied; the model rewrite still applies', () => {
+test('DD-32: an over-spawn is denied even when accepted, and so is a model above the caller\'s', () => {
   const over = { key: 'process:overspawn:t1', message: 'm', remedy: null, owner: 'epic-delivery' }
-  const s = reduce(applyState('strict'), { kind: 'Accepted', id: id(), keys: [over.key] })
-  assert.deepEqual(decideSpawn(s, over, 'sonnet'), { model: 'sonnet' })
-  assert.deepEqual(decideSpawn(s, over, null), { allow: true })
+  assert.ok('deny' in decideSpawn(over, { asked: 'opus', allowed: 'sonnet' }))
+  assert.ok('deny' in decideSpawn(over, null))
 })
 
-test('s3 strict archive: open plan drift denies with the remedy and accept command; accepted allows', () => {
+test('s3 strict archive: open plan drift denies with the remedy and accept command outside building, warns in it; accepted allows', () => {
   const s = reduce(applyState('strict'), planRead('plan:outside:a.ts'))
-  const d = decideArchive(s)
-  assert.ok('deny' in d && d.deny.includes('/openspec-update-change navigator') && d.deny.includes('/navigator accept plan:outside:a.ts'))
+  const shaping = { ...s, workflows: s.workflows.map(w => ({ ...w, stage: 'shaping' as const })) }
+  const d = decideArchive(shaping)
+  assert.ok('deny' in d && d.deny.includes('/openspec-update-change navigator') && !d.deny.includes('accept'))
+  assert.ok('deny' in d && d.person.includes('navigator: accept plan:outside:a.ts "<reason>"'))
+  const w = decideArchive(s) // DD-32
+  assert.ok('warn' in w && w.keys.includes('plan:outside:a.ts'))
   assert.deepEqual(decideArchive(reduce(s, { kind: 'Accepted', id: id(), keys: ['plan:outside:a.ts'] })), { allow: true })
 })
 
