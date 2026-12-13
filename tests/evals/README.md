@@ -31,6 +31,10 @@ python <skill-creator>/scripts/run_eval.py \
 rm -f "$CLAUDE_CONFIG_DIR/.credentials.json"           # remove the copied login afterwards
 ```
 
+Run `run_eval.py` with `--num-workers 1`, or give each worker its own folder: every worker writes its
+own temporary command, and with several in one folder the model picks another worker's copy and the
+query scores as a miss (orchestrate-external-skills D-49).
+
 `<skill-creator>` is the installed copy read on 2026-10-26
 (`~/.claude/plugins/marketplaces/claude-plugins-official/plugins/skill-creator/skills/skill-creator`).
 Run "before" without `--description` and "after" with the candidate. The record model is `sonnet` on
@@ -42,6 +46,44 @@ before.
 calibration query per model (`claude -p "<query>" --model sonnet --output-format json`, read
 `total_cost_usd`); the approved amount ÷ that unit cost is the maximum number of runs, drafts
 included.
+
+### Trigger sets on the real skills, scored in Langfuse
+
+`run_eval.py` tests a temporary copy of one description. To test the descriptions as they ship,
+competing with everything else installed (for example before and after adding external skills),
+run each query against the real skills with [`tools/trigger_run.py`](../../tools/trigger_run.py)
+and send the results to Langfuse with [`tools/trigger_upload.py`](../../tools/trigger_upload.py).
+First used in orchestrate-external-skills stage 4 (D-49), at about 0.07 USD a run with `sonnet`.
+
+1. **One scratch home per side**, outside `$HOME`, with `.claude`, `xdg` and `work` folders. With
+   `HOME`, `CLAUDE_CONFIG_DIR=<home>/.claude` and `XDG_CONFIG_HOME=<home>/xdg` set to it: copy the
+   login (`~/.claude/.credentials.json`) into `<home>/.claude`, `claude plugin marketplace add
+   <repo>` and `claude plugin install <bundle>@meaningfy-skillery` for each bundle under test; on
+   the "after" side, also install what is being added (for external skills, the commands in
+   `skill-orchestration`'s `assets/install.md`). The plugin cache is a copy: set the home up again
+   after editing a skill.
+2. **Turn off what the account syncs:** in `<home>/.claude/settings.json`, set every
+   `<name>@synced` plugin that `claude plugin list` shows to `false` under `enabledPlugins`. The
+   runner also passes `CLAUDE_CODE_SYNC_PLUGINS=0`, `ENABLE_CLAUDEAI_MCP_SERVERS=false`,
+   `--strict-mcp-config` and an `env -i`-style environment, so no shell variable (such as
+   `MEANINGFY_VAULT`) leaks in. Check one run's `init` event: no MCP server, no plugin beyond yours.
+3. **Pilot, then the batch.** Run two or three queries per side and read the cost, then the sets:
+
+   ```bash
+   python -m tools.trigger_run <home-before> before before.jsonl 1 2 6 <skill> <skill>:3 ...
+   python -m tools.trigger_run <home-after> full after.jsonl 1 2 6 <skill> ...
+   python -m tools.trigger_upload skillery-trigger-sets "<change> <stage>" before.jsonl after.jsonl
+   ```
+
+   The arguments are runs per query, the turn limit (two lets a run load `rulebook` first) and the
+   workers; `<skill>:3` takes the first three queries of a set. A query fires when a `Skill` call
+   names the set's skill. The upload needs `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` and
+   `LANGFUSE_SECRET_KEY`, and makes the experiments "`<prefix>` before" and "`<prefix>` after"
+   over the dataset, with the scores `fired` and `correct`; compare them under **Experiments**.
+4. **Remove the copied login** from every scratch home afterwards.
+
+With one run per query a rate is 0 or 1, so the pass rule reads "fires" for "fires at 0.5 or more";
+say so in the record, since one run is noisier than three.
 
 ## Outcome suites
 
