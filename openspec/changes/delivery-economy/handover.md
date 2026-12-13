@@ -1,33 +1,37 @@
-# Hand-over: delivery-economy, stage 1 in progress
+# Hand-over: delivery-economy, after stage 1
 
 ## Done
-Branch `feature/delivery-economy-stage-1` (worktree `../agent-skills-de1`), draft PR #459 into
-`develop`. Tasks 1.1 to 1.4 and the `stage-loop.md` part of 1.5 are committed and pushed:
-`merge-ready.sh`, `tests/test_merge_ready.py` (20 cases, green), `stage-loop.md` (Prepare, T3,
-step 6, check ledger), `agents/team-lead.md` and its feature. `make lint` green; full gates not run.
+Stage 1, PR #459 (draft, into `develop`; merged by the merge command after this note, once the
+owner approves). Tasks 1.1 to 1.7 ticked. Rebased onto `develop` after #458. Gates on the last code
+commit `ca662e13`: `make validate` green (pytest 1847 passed, 25 skipped; mods 745 + 310 passed),
+`make validate-spine` green, `openspec validate --strict` valid. Review: two grouped runs (L1+L2,
+L3+L4+L5), 24 findings, 2 accepted as Critical and fixed; the checker's verdict and the floor list
+are in the PR body. Task 1.6's run is in `evidence/acceptance.md`.
 
-## Waiting
-The owner chose to wait for `agent-runtime` stage 2 (#458), which also edits
-`skills/epic-delivery/SKILL.md`, `skills/test-strategy/references/software.md` and `CHANGELOG.md`.
-Touch no other file of the sibling sessions (workflow-engine stage 2, agent-runtime stage 2); if one
-is needed, ask the owner.
+## Decided since the PLAN
+none (design.md, Delivery decisions). The two Critical re-labels are recorded in their commits
+(`1ee2be1e`, `ca662e13`) and the PR body.
 
 ## Open
-- O-2, before task 3.8: the cost and approval of the baseline. Owner decides.
-- O-4, before task 3.4: a stopping rule for a builder's task (`inputs/qa.md`, Q26). Owner decides.
-- O-3 is answered; the rule pull request that restates P-0009 is not written.
-- 1.4's accept ("no file says unless the grant names green full gates") holds fully only once
-  `SKILL.md` *Authority* is rewritten in 1.5.
+- **Merge of #459:** the owner approves; then `merge-on: ci` (skillery names no `merge-on` key).
+- **P-0009 versus the new text:** `docs/rules/P-0009` (admin merge, skip CI) names no `merge-on:`
+  key, so under this stage's rule skillery's default is `ci` until the rule PR of O-3 restates it as
+  `merge-on: local-gates`. Recommended: write that rule PR next, before the next admin merge.
+- **Checker, disputed:** under `local-gates` a CANCELLED job with no steps still counts as "never
+  started". Options: (a) treat every CANCELLED check as red, one fixer and one full-gates run as a
+  `D-n` (recommended: a person's cancel is not billing, and the design's error matrix says a
+  cancelled run merges nothing); (b) keep it and add a test that justifies it; (c) follow-up issue.
+- **Checker, stale wording:** `tests/features/epic-delivery.feature:118` still says
+  "watch-and-merge command". Recommended: task 2.6, which already sweeps that file.
+- O-2 (before 3.8) and O-4 (before 3.4): the owner decides.
+- O-3's rule PR is not written.
 
 ## Next
-Once #458 has merged: rebase onto `develop`; finish 1.5 (`SKILL.md` *Authority* and Quick Start,
-*Before you hand over*; the Full gates row in `software.md`), 1.6 (the unattended rule, run
-`unattended-escalation.feature` by hand, note in `evidence/acceptance.md`), 1.7 (CHANGELOG,
-`make bundles`, `make skill-inventory`, `make validate`). Then full gates, the LARGE review set,
-the checker, this note re-written last, and ask the owner before merging. If `develop` moves
-before the merge, rebase and run `make validate` again.
+Stage 2, task 2.1, once `workflow-engine` task 4.1 is on `develop`. Stage 2 was re-shaped on
+`feature/delivery-economy-reshape` (three lenses, DEC-14 to DEC-20); that branch rebases onto this
+one after the merge. Read first: `tasks.md` §2, `design.md` D-5 to D-7 as re-shaped.
 
 ## Prompt
-Act as the team lead. Continue stage 1 of openspec/changes/delivery-economy from its handover.md,
-in the worktree ../agent-skills-de1, once PR #458 has merged. Commit and push freely; ask me before
-merging. Bring O-2 and O-4 to me; do not decide them.
+Act as the team lead. Deliver stage 2 of openspec/changes/delivery-economy from handover.md, once
+workflow-engine task 4.1 is on develop and the re-shape branch has merged. Commit and push freely;
+ask me before merging. Bring O-2 and O-4 to me; do not decide them.
