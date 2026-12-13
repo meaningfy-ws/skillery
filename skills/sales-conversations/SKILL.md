@@ -65,7 +65,9 @@ External skills help here; `skill-orchestration` names them, when to use them an
 1. When the owner's notes arrive (vault or chat), update the dossier via `sales-qualification`.
 2. Draft the follow-up **the same day**. Read `references/email-patterns.md` before any draft: it
    adds the cc rule, the whose-turn check, meeting proposals, the pattern per situation and what a
-   draft never does.
+   draft never does. Before hand-over, the draft takes the *Review profile* of
+   `executive-communication`: criteria first, then its reader (`guardrails`,
+   `references/adversarial-reader.md`).
 3. Set the next activity. If the stage's *Exit when* is now true, move the stage per the pipeline
    rules.
 4. Read `references/objections.md` when an objection comes up or a new one must be filed: it adds

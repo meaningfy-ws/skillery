@@ -725,6 +725,18 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   events go into `evidence/baseline/runs-4.json` (D-67's fields). The CHANGELOG line of D-67 (4)
   changes only on the outcome: if Proven, its qualifier "the reader did not always run" goes; if
   not, it stays.
+- <a id="d-73"></a>**D-73 Stage 4's delivery** (lead, 2026-12-13). *Diagnosis.* The first
+  isolated run skipped the reader and never opened the reference, so it is **C2** and the fix is
+  **F-B**, in `proposal-writing` step 5 and `executive-communication` step 1
+  (`evidence/b1-diagnosis.md`). The stage-3 run's own words hinted at C1, but its log was not
+  kept. The owner may still ask for F-A and F-B together. *RISK-15.* Commits from outside this
+  EPIC touched all three skills since 25d56e9, so both *without* runs were made again on
+  8d185929 with this EPIC's net diffs reversed. *Runs.* *With* B-1 started the reader. *With* B-4
+  saw D-71's pointer but neither loaded `executive-communication` nor started the reader, so it
+  is kept as a clean skip (O-5 no, D-72). One *without* B-1 run was discarded by D-66's rule; the
+  cost was about $1.00 of the $3 cap (`evidence/baseline.md`, *The pairs after stage 4*).
+  *CHANGELOG.* The D-67 line gains one clause naming the sales pointer. Its qualifier stays
+  until the owner's O-5 answers (D-72).
 
 ### Revision log
 

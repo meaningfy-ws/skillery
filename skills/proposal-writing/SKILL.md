@@ -54,8 +54,8 @@ section 8 holds the stop/extend mechanics, and whose section 9 names the clean h
    [`assets/sow-template.md`](assets/sow-template.md). Write the proposal in the executive
    voice (`executive-communication`);
    write the SoW as the contractual companion that pins scope, deliverables, price, and exclusions.
-5. **Have it read.** Before hand-over, the adversarial reader reads the draft against the
-   review profile below.
+5. **Have it read.** Before hand-over, read `references/adversarial-reader.md` of `guardrails`:
+   it holds the brief you start the adversarial reader with, against the review profile below.
 
 ## Rules
 

@@ -7,6 +7,8 @@ Stage 2: the four profile homes hold a `## Review profile` section of fixed shap
 role name occurs only under its owner's directory (INV-2).
 Stage 3: `generic-writing.md` exists, each `ROB` owner has the section, and each of the four owners
 has an `exists` `VAL` and `ROB` row (D-10; that no row names D is `CLOSED_FAMILIES`', INV-4).
+Stage 4: `sales-conversations`' *After* section points to `executive-communication`'s profile
+(D-71), and the read step of two profile homes names the reference that holds the brief (D-70).
 Each check is a pure function (text in, error strings out), so the passing and failing examples
 run on synthetic input; the real-repo tests run it on the tree and name the file that fails.
 """
@@ -307,6 +309,54 @@ def test_a_rob_owner_without_the_profile_section_fails():
     ]
 
 
+# --- the sales pointer and the read steps (stage 4, D-70, D-71) ---------------------------------
+
+POINTER_FILE = "skills/sales-conversations/SKILL.md"
+POINTER_NAMES = ("executive-communication", "Review profile")
+READ_STEPS = (  # (path, Workflow step number), D-70's F-B
+    ("skills/proposal-writing/SKILL.md", 5),
+    ("skills/executive-communication/SKILL.md", 1),
+)
+READ_STEP_NAMES = ("`guardrails`", "references/adversarial-reader.md")
+
+
+def section(text: str, heading: str) -> str | None:
+    """The text under the first heading that starts with `heading` (to the next heading of any level), or None."""
+    match = re.search(rf"^{re.escape(heading)}.*?$(.*?)(?=^#|\Z)", text, re.MULTILINE | re.DOTALL)
+    return match.group(1) if match else None
+
+
+def pointer_errors(path: str, text: str | None) -> list[str]:
+    if text is None:
+        return [f"{path} is missing"]
+    after = section(text, "### After") or ""
+    return [f"{path}: the After section does not name '{name}'" for name in POINTER_NAMES if name not in after]
+
+
+def step_text(text: str, number: int) -> str:
+    """The text of item `number` of the `## Workflow` list, or ''."""
+    workflow = section(text, "## Workflow") or ""
+    match = re.search(rf"^{number}\. (.*?)(?=^\d+\. |\Z)", workflow, re.MULTILINE | re.DOTALL)
+    return match.group(1) if match else ""
+
+
+SALES = "# Skill\n\n### After: notes\n\n2. Draft it. Then the *Review profile* of `executive-communication`.\n\n## Rules\n"
+
+
+def test_an_after_section_naming_the_profile_passes():
+    assert pointer_errors(POINTER_FILE, SALES) == []
+
+
+def test_an_after_section_missing_a_name_fails_naming_the_file():
+    assert pointer_errors(POINTER_FILE, SALES.replace("Review profile", "profile")) == [
+        f"{POINTER_FILE}: the After section does not name 'Review profile'"
+    ]
+    moved = SALES.replace("`executive-communication`.", "it.") + "`executive-communication`\n"
+    assert pointer_errors(POINTER_FILE, moved) == [
+        f"{POINTER_FILE}: the After section does not name 'executive-communication'"
+    ]
+
+
 # --- the real repository ------------------------------------------------------------------------
 
 def _read(path: Path) -> str | None:
@@ -347,4 +397,19 @@ def test_real_repo_generic_writing_rows_name_the_four_owners():
 
 def test_real_repo_reader_agent_has_the_table_tools():
     errors = tools_errors(READER_AGENT, _read(REPO / READER_AGENT), READER_TOOLS)
+    assert not errors, "\n".join(errors)
+
+
+def test_real_repo_sales_after_section_points_to_the_profile():
+    errors = pointer_errors(POINTER_FILE, _read(REPO / POINTER_FILE))
+    assert not errors, "\n".join(errors)
+
+
+def test_real_repo_read_steps_name_the_reference():
+    errors = [
+        f"{path}: Workflow step {number} does not name {name}"
+        for path, number in READ_STEPS
+        for name in READ_STEP_NAMES
+        if name not in step_text(_read(REPO / path) or "", number)
+    ]
     assert not errors, "\n".join(errors)

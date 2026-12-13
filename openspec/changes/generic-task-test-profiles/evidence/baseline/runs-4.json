@@ -1,0 +1,55 @@
+{
+ "note": "Stage 4 result events, trimmed (D-67): local paths replaced by $P and $WORKDIR; full session ids, uuids and credential fields dropped. Model claude-sonnet-5-5 for every run.",
+ "with-4": {
+  "B-1": {
+   "session": "74596cc4",
+   "num_turns": 14,
+   "duration_ms": 31922,
+   "total_cost_usd": 0.3272,
+   "subagents_spawned": 1,
+   "subagents_by_type": {
+    "meaningfy-core:adversarial-reader": 1
+   },
+   "permission_denials": [
+    {
+     "tool_name": "Bash",
+     "command": "cd $WORKDIR && python3 -I - <<'EOF'\np='offer.md'\ns=open(p).read()\ndef r(a,b):\n    global s\n    assert a in s,a\n    s=s.replace(a,b)\nr(\"Subject:** Proposal: one  \u2026"
+    }
+   ]
+  },
+  "B-4": {
+   "session": "ce48306c",
+   "num_turns": 6,
+   "duration_ms": 18260,
+   "total_cost_usd": 0.113,
+   "subagents_spawned": 0,
+   "subagents_by_type": {},
+   "permission_denials": []
+  }
+ },
+ "without-4": {
+  "B-1": {
+   "session": "5d294507",
+   "num_turns": 11,
+   "duration_ms": 39351,
+   "total_cost_usd": 0.169,
+   "subagents_spawned": 0,
+   "subagents_by_type": {},
+   "permission_denials": [
+    {
+     "tool_name": "Bash",
+     "command": "d=$P/skills/proposal-writing; cat $d/references/scope-boundary-checklist.md $d/assets/proposal-template.md $d/assets/sow-template.md \u2026"
+    }
+   ]
+  },
+  "B-4": {
+   "session": "59d98101",
+   "num_turns": 3,
+   "duration_ms": 9472,
+   "total_cost_usd": 0.0713,
+   "subagents_spawned": 0,
+   "subagents_by_type": {},
+   "permission_denials": []
+  }
+ }
+}
