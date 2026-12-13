@@ -22,6 +22,26 @@ Feature: checker checks one finished stage against its briefs and reports a verd
       | 0     | pass    |
       | 1     | fail    |
 
+  Scenario Outline: The security-surface line is tested against the diff
+    Given the PR body says "security surface: <line>" and the diff <diff>
+    And the PR body's `Results` <tester> a tester result line
+    When the caller dispatches the checker on the stage
+    Then the security-surface item is <outcome>
+    And when it is unmet the report gives the evidence and the tester runs before the merge
+
+    Examples:
+      | line | diff                          | tester | outcome |
+      | yes  | changes an access check | holds    | met   |
+      | no   | parses uploaded files   | holds no | unmet |
+      | yes  | changes an access check | holds no | unmet |
+
+  Scenario: A late Critical with no line is an unmet item
+    Given the lead accepted a Critical from the tester before the check
+    And the PR body's `Results` holds no `role=late` line for it
+    When the caller dispatches the checker on the stage
+    Then the late-line item is unmet and the report names the Critical
+    And the lead adds the line before the merge
+
   Scenario: The checker has no tool to edit, to load a skill or to start another agent
     When the caller dispatches the checker on the stage
     Then it has Read, Grep, Glob and Bash only
