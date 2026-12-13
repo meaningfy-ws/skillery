@@ -79,7 +79,8 @@ export type Signal =
   | { kind: 'ToolRan'; id: string; command: string; ok: boolean; at: number; agentId?: string }
   | { kind: 'FileTouched'; id: string; path: string; at: number }
   | { kind: 'AnswerShown'; id: string; text: string; at: number }
-  | { kind: 'UserPrompted'; id: string; at: number }
+  /** `declined`: the prompt's first word is no, stop, wait or cancel, so it does not answer a consent card (D-4). */
+  | { kind: 'UserPrompted'; id: string; at: number; declined?: true }
   | { kind: 'SubagentSpawned'; id: string; agentId: string; type: string; model: string; description: string; at: number;
       asked?: string; parentModel?: string }
   | { kind: 'SubagentFinished'; id: string; agentId: string; tokens: number; answer?: string }
@@ -236,7 +237,7 @@ function apply(state: NavState, s: Signal): NavState {
     }
     case 'UserPrompted': {
       const w = workflowOf(state)
-      if (!w || !state.consentShown) return state
+      if (!w || !state.consentShown || s.declined) return state
       const consent = { ...state.consent }
       for (const [id, g] of Object.entries(w.gates ?? {})) if (g.kind === 'consent') consent[id] = true
       return navigate({ ...state, consent, consentShown: false }, s.at, null, { consent: true })

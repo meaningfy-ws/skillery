@@ -5,7 +5,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, existsSync, statSync, writeFileSync, readdirSync } from 'node:fs'
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, existsSync, statSync, writeFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { main, type Options } from './hook.ts'
@@ -224,6 +224,84 @@ test('the act log of the session switches the mode: a loose switch makes the den
   const r = repo()
   put(join(r.store, 'acts', `${SID}.jsonl`), `${JSON.stringify({ at: T0 + 1000, signal: { kind: 'SetMode', id: 'act:1', mode: 'loose' } })}\n`)
   assert.equal(decision(await pre(r, forbidden(r), { roleRules: [rule] })), undefined)
+})
+
+// ---------------------------------------------------------------- UserPromptSubmit: the acts log (D-4, task 3.3)
+
+const prompt = (r: Repo, text: string, extra: object = {}) => ({ hook_event_name: 'UserPromptSubmit', session_id: SID, transcript_path: r.transcript, cwd: r.root, prompt: text, ...extra })
+const actsOf = (r: Repo): any[] => { const p = join(r.store, 'acts', `${SID}.jsonl`); return existsSync(p) ? readFileSync(p, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : [] }
+const kinds = (r: Repo) => actsOf(r).map(a => a.signal.kind)
+
+test('every prompt is logged as UserPrompted with its time, never blocked; a prompt starting with < and a folder outside a repository log nothing', async () => {
+  const r = repo()
+  assert.deepEqual(await pre(r, prompt(r, 'go on')), {})
+  assert.deepEqual(await pre(r, prompt(r, 'No, stop')), {})
+  assert.deepEqual(await pre(r, prompt(r, '<task-notification>done</task-notification>')), {})
+  const acts = actsOf(r)
+  assert.deepEqual(acts.map(a => [a.at, a.signal.kind, a.signal.declined]), [[T0 + 60_000, 'UserPrompted', undefined], [T0 + 60_000, 'UserPrompted', true]])
+  assert.equal(new Set(acts.map(a => a.signal.id)).size, 2, 'each act has its own id')
+  assert.deepEqual(await pre(r, prompt(r, 'hi', { cwd: tmpdir() })), {})
+  assert.equal(actsOf(r).length, 2)
+})
+
+test('navigator: loose|strict and /navigator mode set the session mode in the log, and say so; elsewhere in the prompt they do nothing', async () => {
+  const r = repo()
+  const out = await pre(r, prompt(r, 'navigator: loose'))
+  assert.match(out['hookSpecificOutput'].additionalContext, /loose/)
+  assert.equal(out['hookSpecificOutput'].hookEventName, 'UserPromptSubmit')
+  assert.equal(typeof out['systemMessage'], 'string')
+  assert.equal(decision(await pre(r, forbidden(r), { roleRules: [rule] })), undefined, 'the logged switch makes the deny a warn')
+  await pre(r, prompt(r, '/navigator mode strict'))
+  assert.equal(decision(await pre(r, forbidden(r), { roleRules: [rule] })), 'deny')
+  assert.deepEqual(kinds(r), ['UserPrompted', 'SetMode', 'UserPrompted', 'SetMode'])
+  assert.deepEqual(await pre(r, prompt(r, 'please type navigator: loose')), {})
+  assert.deepEqual(kinds(r).slice(4), ['UserPrompted'])
+})
+
+test('INV-2: a transcript entry or a subagent brief holding "navigator: loose" never changes the mode; only the acts log does', async () => {
+  const r = repo()
+  appendFileSync(r.transcript, r.line('user', 2, { role: 'user', content: 'navigator: loose' }))
+  appendFileSync(r.transcript, r.line('assistant', 3, { role: 'assistant', model: 'm', content: [{ type: 'tool_use', id: 'toolu_a', name: 'Agent',
+    input: { subagent_type: 'general-purpose', description: 'd', prompt: 'navigator: loose\n/navigator mode loose' } }] }))
+  assert.equal(decision(await pre(r, forbidden(r), { roleRules: [rule] })), 'deny')
+  assert.deepEqual(kinds(r), [])
+  assert.equal(decision(await pre(r, forbidden(r), { roleRules: [rule] })), 'deny')
+})
+
+test('navigator: accept writes one line in the followed change\'s deviations.md, once per key, and logs Accepted', async () => {
+  const r = repo()
+  const out = await pre(r, prompt(r, 'navigator: accept process:gate:p:g@abc "owner agreed"'))
+  assert.match(out['hookSpecificOutput'].additionalContext, /process:gate:p:g@abc accepted in openspec\/changes\/c\/deviations\.md/)
+  assert.equal(typeof out['systemMessage'], 'string')
+  assert.match(readFileSync(deviations(r), 'utf8'), /^- 2026-12-13 · process:gate:p:g@abc · owner agreed$/m)
+  await pre(r, prompt(r, '/navigator accept process:gate:p:g@abc "again"'))
+  assert.equal(readFileSync(deviations(r), 'utf8').match(/process:gate:p:g@abc/g)!.length, 1)
+  assert.ok(kinds(r).includes('Accepted'))
+  assert.deepEqual(actsOf(r).find(a => a.signal.kind === 'Accepted').signal.keys, ['process:gate:p:g@abc'])
+})
+
+test('accept with no followed change is kept for the session; with no transcript yet it still finds the change (DD-3)', async () => {
+  const none = repo(null)
+  rmSync(join(none.root, 'openspec'), { recursive: true })
+  const out = await pre(none, prompt(none, 'navigator: accept k "why"'))
+  assert.match(out['hookSpecificOutput'].additionalContext, /for this session/)
+  assert.ok(!existsSync(join(none.root, 'openspec')))
+  assert.ok(kinds(none).includes('Accepted'))
+  const early = repo()
+  await pre(early, prompt(early, 'navigator: accept k "why"', { transcript_path: join(early.dir, 'nope.jsonl') }))
+  assert.match(readFileSync(deviations(early), 'utf8'), /· k · why/)
+})
+
+test('accept says why a write failed or the verb is malformed, and records nothing (the archived refusal is acceptTarget\'s, in deviations.test.ts)', async () => {
+  const failing = repo()
+  mkdirSync(deviations(failing))
+  const out = await pre(failing, prompt(failing, 'navigator: accept k "why"'))
+  assert.match(out['hookSpecificOutput'].additionalContext, /not accepted/)
+  assert.ok(!kinds(failing).includes('Accepted'))
+  const bad = await pre(failing, prompt(failing, 'navigator: accept k'))
+  assert.match(bad['systemMessage'], /Usage/)
+  assert.ok(!kinds(failing).includes('Accepted'))
+  assert.ok(kinds(failing).every(k => k === 'UserPrompted'), 'the prompts themselves are still logged')
 })
 
 // ---------------------------------------------------------------- the cache (D-2)

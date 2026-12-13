@@ -2,10 +2,10 @@
 // cache it may trust and how a finished call is judged. `hook.ts` orchestrates and `hook-io.ts` touches the world; this
 // file touches neither (R-0019), so each rule here is a unit test.
 
-import { appendDeviation } from './deviations.ts'
+import { appendDeviation, parseAccept } from './deviations.ts'
 import { revive } from './state.ts'
 import { warnedKey } from './strict.ts'
-import type { Act, Carry } from './transcript.ts'
+import { isYes, type Act, type Carry } from './transcript.ts'
 import type { Reading } from './gate-check.ts'
 
 const SAFE = /^\w[\w.-]*$/
@@ -19,6 +19,8 @@ export type HookInput = {
   sessionId: string
   transcriptPath: string | null
   cwd: string
+  /** The person's prompt at `UserPromptSubmit`. */
+  prompt: string
   tool: string
   toolInput: Record<string, unknown>
   /** Null when the event has none or it is no safe name (it names a file in the store). */
@@ -42,6 +44,7 @@ export function parseInput(raw: Record<string, unknown>): HookInput | { error: s
     sessionId,
     transcriptPath: str(raw['transcript_path']) ?? null,
     cwd: str(raw['cwd']) ?? '',
+    prompt: str(raw['prompt']) ?? '',
     tool: str(raw['tool_name']) ?? '',
     toolInput: isRec(raw['tool_input']) ? raw['tool_input'] : {},
     toolUseId: toolUseId && SAFE.test(toolUseId) ? toolUseId : null,
@@ -103,7 +106,7 @@ export const denyOutput = (reason: string, person: string): HookOutput => ({
 })
 
 /** A warning that lets the call run: text for the model as context, and the same for the person. */
-export const contextOutput = (event: 'PreToolUse' | 'PostToolUse', text: string): HookOutput =>
+export const contextOutput = (event: 'PreToolUse' | 'PostToolUse' | 'UserPromptSubmit', text: string): HookOutput =>
   ({ hookSpecificOutput: { hookEventName: event, additionalContext: text }, systemMessage: text })
 
 // ---------------------------------------------------------------- inline checks and pull requests (D-3, T-1)
@@ -160,6 +163,29 @@ export function parseActs(text: string): Act[] {
     } catch { /* skipped */ }
   }
   return out
+}
+
+export type Prompt =
+  | { kind: 'skip' }
+  | { kind: 'plain'; declined: boolean }
+  | { kind: 'mode'; mode: 'loose' | 'strict' }
+  | { kind: 'accept'; key: string; reason: string }
+  | { kind: 'badAccept' }
+
+/** What a prompt is to the acts log (D-4): a notice that starts with `<` is skipped; a verb counts only at the start, as
+ *  `navigator: loose|strict|accept …` or `/navigator mode loose|strict` and `/navigator accept …`; any other prompt is plain,
+ *  declined when its first word refuses (`isYes`). */
+export function parsePrompt(text: string): Prompt {
+  const t = text.trim()
+  if (t.startsWith('<')) return { kind: 'skip' }
+  const mode = /^(?:navigator:\s*|\/navigator\s+mode\s+)(loose|strict)\s*$/i.exec(t)
+  if (mode) return { kind: 'mode', mode: mode[1]!.toLowerCase() as 'loose' | 'strict' }
+  const accept = /^(?:navigator:\s*|\/navigator\s+)(accept(?:\s[\s\S]*)?)$/i.exec(t)
+  if (accept) {
+    const a = parseAccept(accept[1]!.replace(/^accept/i, 'accept'))
+    return a ? { kind: 'accept', ...a } : { kind: 'badAccept' }
+  }
+  return { kind: 'plain', declined: !isYes(t) }
 }
 
 /** What `PreToolUse` keeps for `PostToolUse` of the same call (DD-35): the warning, its keys and where they are recorded. */

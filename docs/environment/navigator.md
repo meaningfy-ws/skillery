@@ -306,6 +306,12 @@ if that is what you want.
   such as `terraform apply`, is refused until you answer the card. A building workflow asks for no
   consent card.
 - **The model is reminded** of the current phase at each prompt.
+- **Your verbs.** Only a prompt you type counts, and only at its start: `navigator: loose` or
+  `navigator: strict` sets this session's mode, and `navigator: accept <key> "<reason>"` accepts a
+  warning (one line in the change's `deviations.md`, once per key, or for this session when no
+  change is followed). `/navigator mode loose` and `/navigator accept …` do the same. Text in a
+  brief or a transcript never does. A prompt answers a consent card unless it starts with no, stop,
+  wait or cancel.
 
 Navigator does not read the repository's merge policy, the `merge-on:` and `ci-lanes:` line in
 `AGENTS.md` or a rule ([`epic-delivery` → Authority](../../skills/epic-delivery/SKILL.md#authority)).

@@ -4,22 +4,23 @@
 // (cached), role rules, the guarded actions of the call with the facts each needs, then one `decideCall`.
 // An error escapes to the launcher, which fails closed on guarded actions only (D-7).
 
+import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
-import { cacheOf, callOutcome, contextOutput, denyOutput, ghViewArgs, inlineReading, mainTranscript, parseActs, parseInput, parsePrView,
+import { cacheOf, callOutcome, contextOutput, denyOutput, ghViewArgs, inlineReading, mainTranscript, parseActs, parseInput, parsePrompt, parsePrView,
   parseWarnedRecord, reusableCache, subagentsDir, appendWarned, type HookInput, type HookOutput, type WarnedRecord } from './lib/adapter.ts'
-import { ARCHIVE_DIR, acceptTarget, deviationsPath, parseDeviations } from './lib/deviations.ts'
+import { ARCHIVE_DIR, acceptTarget, appendDeviation, deviationsPath, parseDeviations } from './lib/deviations.ts'
 import { fillPlaceholders, readResult, resultPath, treeKey, type Reading } from './lib/gate-check.ts'
 import { askRoleRules, consentAction, decideCall, gatesGuarding, needs, orcaTail, recognise, ROLE_RULES, roleCall, type Action, type Call, type Facts,
   type RepoFacts, type RoleRule, type TreeSpec } from './lib/guard.ts'
 import { modelAboveCaller, overspawnNow } from './lib/lean.ts'
 import { subagentLoads, type Loaded } from './lib/process-drift.ts'
 import { changeSignal, workflowsSignal } from './lib/repo-reads.ts'
-import { decideRoot, dirOf, rebranched } from './lib/root.ts'
+import { decideRoot, dirOf, rebranched, relativeTo } from './lib/root.ts'
 import { EMPTY, reduce, type NavState, type Root, type Signal } from './lib/state.ts'
 import { personText, isWarned, type Decision } from './lib/strict.ts'
-import { replay, type Carry } from './lib/transcript.ts'
+import { replay, type Act, type Carry } from './lib/transcript.ts'
 import { isStrict, safeChangeId } from './lib/workflow.ts'
-import { gh, gitIn, globHolds, nodeFs, readFrom, readInventory, readSubagentSkills, readText, readThresholds, remove, repoFacts, rootAt,
+import { appendLine, gh, gitIn, globHolds, nodeFs, readFrom, readInventory, readSubagentSkills, readText, readThresholds, remove, repoFacts, rootAt,
   runInline, statFile, storeOf, writeAtomic } from './hook-io.ts'
 
 /** Seams for tests and for the stages that follow; production passes none. */
@@ -46,7 +47,8 @@ export async function main(raw: object, opts: Options = {}): Promise<HookOutput>
   const ctx: Ctx = { pluginRoot: opts.pluginRoot ?? PLUGIN_ROOT, rules: (opts.roleRules ?? ROLE_RULES) as readonly RoleRule<unknown>[], env: opts.env ?? process.env, now: opts.now ?? Date.now }
   if (input.event === 'PreToolUse') return preToolUse(input, ctx)
   if (input.event === 'PostToolUse' || input.event === 'PostToolUseFailure') return postToolUse(input, ctx)
-  return NONE // SessionStart, UserPromptSubmit, Stop and the rest arrive with tasks 3.3, 3.6, 3.7
+  if (input.event === 'UserPromptSubmit') return userPromptSubmit(input, ctx)
+  return NONE // SessionStart, Stop and the rest arrive with tasks 3.6, 3.7
 }
 
 // ---------------------------------------------------------------- the state of the session (D-2)
@@ -54,21 +56,22 @@ export async function main(raw: object, opts: Options = {}): Promise<HookOutput>
 type Session = { store: string; state: NavState; model: string; root: Root; mainPath: string }
 
 /** Store, main's transcript, cache, reads and replay: the state this call decides on. The cache is saved before any decision. */
-async function sessionOf(input: HookInput, ctx: Ctx, callId: string): Promise<Session | null> {
+async function sessionOf(input: HookInput, ctx: Ctx, callId: string, lenient = false): Promise<Session | null> {
   const cwd = input.cwd || process.cwd()
   const here = await rootAt(cwd)
   if (!here) return null // outside a repository nothing is active (D-2)
   const store = storeOf(here.common)
-  if (!input.transcriptPath) throw new Error('the hook input has no transcript_path')
-  const mainPath = mainTranscript(input.transcriptPath, input.sessionId)
-  const file = await statFile(mainPath)
-  if (!file) throw new Error(`the transcript ${mainPath} is missing`)
+  // DD-3: where a missing transcript is normal (`lenient`) the state is only what the repository's reads give
+  if (!input.transcriptPath && !lenient) throw new Error('the hook input has no transcript_path')
+  const mainPath = input.transcriptPath ? mainTranscript(input.transcriptPath, input.sessionId) : ''
+  const file = mainPath ? await statFile(mainPath) : null
+  if (!file && !lenient) throw new Error(`the transcript ${mainPath} is missing`)
 
   const cachePath = join(store, 'sessions', `${input.sessionId}.json`)
-  const cached = await readText(cachePath)
+  const cached = file ? await readText(cachePath) : null
   let parsed: unknown = null
   try { parsed = cached === null ? null : JSON.parse(cached) } catch { /* corrupt: a full replay */ }
-  const carry: Carry | null = reusableCache(parsed, file.inode, file.size)
+  const carry: Carry | null = file ? reusableCache(parsed, file.inode, file.size) : null
   const prior = carry?.state ?? EMPTY
   const at = ctx.now()
 
@@ -84,6 +87,7 @@ async function sessionOf(input: HookInput, ctx: Ctx, callId: string): Promise<Se
     const text = change.change.archived ? null : await readText(deviationsPath(root.path, change.change.id))
     reads.push({ kind: 'AcceptedRead', id: `accepted:${callId}`, keys: text === null ? [] : [...parseDeviations(text)] })
   }
+  if (!file) return { store, state: reads.reduce(reduce, EMPTY), model: '', root, mainPath }
   const acts = parseActs((await readText(join(store, 'acts', `${input.sessionId}.jsonl`))) ?? '')
 
   const bytes = await readFrom(mainPath, carry?.offset ?? 0)
@@ -229,6 +233,46 @@ async function treeOf(spec: TreeSpec): Promise<{ tree: Tree; pr: number | null }
   try { return { tree: { key: await treeKey(git, { commit: head.oid }) }, pr } } catch {
     return { tree: { why: `the head commit ${head.oid.slice(0, 12)} of the pull request is not in this repository; ${FETCH}` }, pr }
   }
+}
+
+// ---------------------------------------------------------------- UserPromptSubmit (D-4, DD-3, DD-6, DD-7)
+
+/** Each prompt is appended to the acts log (a notice that starts with `<` is not), and its verb, if any, after it. The prompt is
+ *  never blocked; a verb adds a line for the model and the person. A write that fails records nothing and says why. */
+async function userPromptSubmit(input: HookInput, ctx: Ctx): Promise<HookOutput> {
+  const here = await rootAt(input.cwd || process.cwd())
+  if (!here) return NONE // outside a repository nothing is active (D-2)
+  const p = parsePrompt(input.prompt)
+  if (p.kind === 'skip') return NONE
+  const at = ctx.now()
+  const nonce = randomUUID().slice(0, 8)
+  const log = join(storeOf(here.common), 'acts', `${input.sessionId}.jsonl`)
+  const append = (signal: Act['signal']) => appendLine(log, JSON.stringify({ at, signal }))
+  const say = (text: string) => contextOutput('UserPromptSubmit', text)
+  try {
+    await append({ kind: 'UserPrompted', id: `prompt:${at}:${nonce}`, at, ...(p.kind === 'plain' && p.declined ? { declined: true as const } : {}) })
+  } catch (e) {
+    return { systemMessage: `Navigator: the prompt was not logged: ${(e as Error).message}` }
+  }
+  if (p.kind === 'mode') {
+    try { await append({ kind: 'SetMode', id: `mode:${at}:${nonce}`, mode: p.mode }) } catch (e) { return say(`Navigator: the mode was not changed: ${(e as Error).message}`) }
+    return say(`Navigator: this session is now ${p.mode}.`)
+  }
+  if (p.kind === 'badAccept') return say('Usage: navigator: accept <warning key> "<reason>"')
+  if (p.kind !== 'accept') return NONE
+  const session = await sessionOf(input, ctx, `prompt:${nonce}`, true)
+  const target = acceptTarget(session?.state ?? EMPTY)
+  if (target.kind === 'archived') return say(target.refusal)
+  try {
+    if (target.kind === 'file') {
+      const next = appendDeviation(await readText(target.path), p.key, p.reason, new Date(at).toISOString().slice(0, 10))
+      if (next !== null) await writeAtomic(target.path, next) // a key already there writes nothing (TC-20)
+    }
+    await append({ kind: 'Accepted', id: `accept:${at}:${p.key}`, keys: [p.key] })
+  } catch (e) {
+    return say(`Navigator: ${p.key} not accepted: ${(e as Error).message}`)
+  }
+  return say(`Navigator: ${p.key} accepted${target.kind === 'file' ? ` in ${relativeTo(session?.state.root?.path ?? null, target.path)}` : ' for this session'}.`)
 }
 
 // ---------------------------------------------------------------- PostToolUse

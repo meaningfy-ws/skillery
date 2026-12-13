@@ -2,7 +2,7 @@
 // asks, `lib/` decides. Only `hook.ts` (and the runner, for the file port) imports this file (R-0019).
 
 import { execFile } from 'node:child_process'
-import { mkdir, open, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { appendFile, mkdir, open, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { globBase, INLINE_LIMIT_MS } from './lib/adapter.ts'
@@ -84,6 +84,12 @@ export const storeOf = (common: string) => join(common, 'meaningfy-navigator')
 
 /** The file as text, or null when it is not there or cannot be read. */
 export const readText = (path: string) => readFile(path, 'utf8').then(t => t, () => null)
+
+/** One line added to the end of a log (the acts log, D-4); the folder is made. */
+export async function appendLine(path: string, line: string): Promise<void> {
+  await mkdir(dirname(path), { recursive: true })
+  await appendFile(path, line.endsWith('\n') ? line : `${line}\n`)
+}
 
 /** Written by rename, so a reader never sees half of it. */
 export async function writeAtomic(path: string, text: string): Promise<void> {

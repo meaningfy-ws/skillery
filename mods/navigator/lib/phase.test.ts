@@ -151,6 +151,13 @@ test('DevOps phases advance by commands and consent: read → card → apply', (
   assert.equal(run(...start, cmd('terraform plan', 4), { kind: 'UserPrompted', id: id(), at: 6 }).phase, 'card')
 })
 
+test('a declined prompt (no, stop, wait, cancel) does not answer a consent card; the next yes does (D-4)', () => {
+  const start = [workflows(), read(null), skill('infrastructure-operations', 3), cmd('terraform plan', 4), { kind: 'AnswerShown', id: id(), text: 'DECIDE: go?', at: 5 } as Signal]
+  const declined = run(...start, { kind: 'UserPrompted', id: id(), at: 6, declined: true })
+  assert.equal(declined.phase, 'card')
+  assert.equal(run(...start, { kind: 'UserPrompted', id: id(), at: 6, declined: true }, { kind: 'UserPrompted', id: id(), at: 7 }).phase, 'apply')
+})
+
 test('TC-13 the line names the workflow, variant and phase; sales says provisional', () => {
   const incident = run(workflows('strict'), read(null), skill('service-reliability', 3))
   assert.equal(lineText(incident), 'devops · incident · triage · ● strict')

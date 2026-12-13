@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { EMPTY } from './state.ts'
 import { appendWarned, callOutcome, cacheOf, contextOutput, denyOutput, ghViewArgs, globBase, inlineReading, mainTranscript, parseActs,
-  parseInput, parsePrView, parseWarnedRecord, reusableCache, subagentsDir } from './adapter.ts'
+  parseInput, parsePrompt, parsePrView, parseWarnedRecord, reusableCache, subagentsDir } from './adapter.ts'
 import type { Carry } from './transcript.ts'
 
 const base = { hook_event_name: 'PreToolUse', session_id: 's-1', transcript_path: '/t/p/s-1.jsonl', cwd: '/r', tool_name: 'Bash',
@@ -113,4 +113,26 @@ test('a warning record is read back only whole; the deviations lines are appende
   assert.equal(appendWarned(first, ['k1', 'k2'], '2026-12-13'), null, 'nothing new')
   const more = appendWarned(first, ['k1', 'k3'], '2026-12-14')
   assert.ok(more?.includes('warned:k3') && more.split('warned:k1').length === 2)
+})
+
+test('parsePrompt: verbs count only at the start; a prompt starting with < is skipped; a refusing first word is declined (D-4)', () => {
+  const table: [string, unknown][] = [
+    ['<task-notification>done</task-notification>', { kind: 'skip' }],
+    ['navigator: loose', { kind: 'mode', mode: 'loose' }],
+    ['  Navigator: strict ', { kind: 'mode', mode: 'strict' }],
+    ['/navigator mode loose', { kind: 'mode', mode: 'loose' }],
+    ['/navigator mode strict', { kind: 'mode', mode: 'strict' }],
+    ['navigator: accept process:gate:p:g@abc "owner agreed"', { kind: 'accept', key: 'process:gate:p:g@abc', reason: 'owner agreed' }],
+    ['/navigator accept k "why not"', { kind: 'accept', key: 'k', reason: 'why not' }],
+    ['navigator: accept k', { kind: 'badAccept' }],
+    ['navigator: accept', { kind: 'badAccept' }],
+    ['please say navigator: loose', { kind: 'plain', declined: false }],
+    ['navigator: looser', { kind: 'plain', declined: false }],
+    ['/navigator mode fast', { kind: 'plain', declined: false }],
+    ['yes, go on', { kind: 'plain', declined: false }],
+    ['No. not that', { kind: 'plain', declined: true }],
+    ['stop', { kind: 'plain', declined: true }],
+    ['', { kind: 'plain', declined: true }],
+  ]
+  for (const [text, want] of table) assert.deepEqual(parsePrompt(text), want, text)
 })
