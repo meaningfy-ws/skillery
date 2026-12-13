@@ -114,6 +114,45 @@ export async function writeAtomic(path: string, text: string): Promise<void> {
 
 export const remove = (path: string) => rm(path, { force: true }).catch(() => {})
 
+// ---------------------------------------------------------------- the spawn ledger (DD-42)
+
+/** A spawn the hook let through in the lead's current turn; the transcript may not hold its call yet, nor a parallel one's. */
+export type SpawnEntry = { toolUseId: string; type: string; description: string; agentId?: string }
+
+const spawnDir = (store: string, sessionId: string) => join(store, 'spawns', sessionId)
+const spawnFile = (store: string, sessionId: string, toolUseId: string) => join(spawnDir(store, sessionId), encodeURIComponent(toolUseId))
+
+/** Claims the spawn in the session's ledger: created exclusively, so a second claim of the same id changes nothing. A store that
+ *  cannot be written loses the entry, never the call. */
+export async function claimSpawn(store: string, sessionId: string, entry: SpawnEntry): Promise<void> {
+  try {
+    await mkdir(spawnDir(store, sessionId), { recursive: true })
+    await writeFile(spawnFile(store, sessionId, entry.toolUseId), JSON.stringify(entry), { flag: 'wx' })
+  } catch { /* exists, or the store is not writable */ }
+}
+
+/** The spawns the session's ledger holds; an entry that cannot be read or is not one is left out. */
+export async function readSpawns(store: string, sessionId: string): Promise<SpawnEntry[]> {
+  const dir = spawnDir(store, sessionId)
+  const names = await readdir(dir).catch(() => [] as string[])
+  const out: SpawnEntry[] = []
+  for (const name of names.sort()) {
+    try {
+      const e = JSON.parse(await readFile(join(dir, name), 'utf8'))
+      if (e && typeof e.toolUseId === 'string' && typeof e.type === 'string' && typeof e.description === 'string') {
+        out.push({ toolUseId: e.toolUseId, type: e.type, description: e.description, ...(typeof e.agentId === 'string' ? { agentId: e.agentId } : {}) })
+      }
+    } catch { /* half-written or not JSON */ }
+  }
+  return out
+}
+
+/** A refused spawn does not count: its entry goes. */
+export const releaseSpawn = (store: string, sessionId: string, toolUseId: string) => remove(spawnFile(store, sessionId, toolUseId))
+
+/** The lead's turn ended: the ledger of the turn goes. */
+export const clearSpawns = (store: string, sessionId: string) => rm(spawnDir(store, sessionId), { recursive: true, force: true }).catch(() => {})
+
 /** Each absolute path with its symlinks resolved (D-8): where it does not exist yet, the nearest folder that does, with the rest
  *  of the path joined to it. Only a path that differs from its real form is in the map. */
 export async function realPaths(paths: string[]): Promise<Map<string, string>> {

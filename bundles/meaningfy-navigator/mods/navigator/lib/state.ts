@@ -139,6 +139,10 @@ export function revive(stored: unknown): NavState {
   return out as NavState
 }
 
+/** The id of the `SpawnAsked` of one spawn call: the replay and the hook both make it from the call's `tool_use_id`, so `reduce`
+ *  applies the spawn once however many times it is told (DD-42). */
+export const askedId = (toolUseId: string) => `ask:${toolUseId}`
+
 export function reduce(state: NavState, s: Signal): NavState {
   // A new session starts clean whatever was seen before; every other signal is applied once.
   if (s.kind !== 'Started' && state.seen.includes(s.id)) return state

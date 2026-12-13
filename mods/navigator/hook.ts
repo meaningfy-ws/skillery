@@ -21,12 +21,12 @@ import { subagentLoads, type Loaded } from './lib/process-drift.ts'
 import { protect, reach, rootsOf, type Facts as ProtectFacts } from './lib/protect.ts'
 import { changeSignal, workflowsSignal } from './lib/repo-reads.ts'
 import { decideRoot, dirOf, rebranched, relativeTo } from './lib/root.ts'
-import { EMPTY, reduce, type NavState, type Root, type Signal } from './lib/state.ts'
+import { EMPTY, askedId, reduce, type NavState, type Root, type Signal } from './lib/state.ts'
 import { latestOf, stopReason, stoppingChecks, type Latest } from './lib/stop.ts'
 import { personText, isWarned, reminder, type Decision } from './lib/strict.ts'
 import { replay, type Act, type Carry, type Usage } from './lib/transcript.ts'
 import { isStrict, safeChangeId } from './lib/workflow.ts'
-import { appendAct, appendLine, gh, gitIn, gitOut, globHolds, nodeFs, readFrom, readInventory, readSubagentSkills, readText, readThresholds, realPaths, remove, repoFacts, rootAt,
+import { appendAct, appendLine, claimSpawn, clearSpawns, gh, readSpawns, releaseSpawn, type SpawnEntry, gitIn, gitOut, globHolds, nodeFs, readFrom, readInventory, readSubagentSkills, readText, readThresholds, realPaths, remove, repoFacts, rootAt,
   runInline, statFile, storeOf, writeAtomic } from './hook-io.ts'
 
 /** Seams for tests and for the stages that follow; production passes none. */
@@ -140,14 +140,23 @@ async function preToolUse(input: HookInput, ctx: Ctx): Promise<HookOutput> {
   let facts = new Map<Action, Facts>()
   let evaluated = s
   if (input.tool === 'Bash') { const consent = consentAction(call); if (consent) actions.push(consent) }
-  if (actions.some(a => a.kind === 'spawn')) { // the call is not in the transcript yet (DD-2): count its ask for this decision only
-    evaluated = reduce(s, { kind: 'SpawnAsked', id: `ask:${callId}`, type: String(input.toolInput['subagent_type'] ?? ''),
-      description: String(input.toolInput['description'] ?? ''), ...(input.agentId ? { agentId: input.agentId } : {}) })
+  const spawning = actions.some(a => a.kind === 'spawn')
+  if (spawning) {
+    // The call may not be in the transcript yet (DD-2), nor the calls of its parallel batch: the turn's ledger holds the spawns
+    // the hook let through, and each is told by its tool_use id, so the one the transcript holds too counts once (DD-42).
+    const own: SpawnEntry = { toolUseId: callId, type: String(input.toolInput['subagent_type'] ?? ''),
+      description: String(input.toolInput['description'] ?? ''), ...(input.agentId ? { agentId: input.agentId } : {}) }
+    await claimSpawn(store, input.sessionId, own)
+    for (const e of [...await readSpawns(store, input.sessionId), own]) {
+      evaluated = reduce(evaluated, { kind: 'SpawnAsked', id: askedId(e.toolUseId), type: e.type, description: e.description, ...(e.agentId ? { agentId: e.agentId } : {}) })
+    }
   }
   if (actions.length) facts = await gatherFacts(ctx, store, evaluated, session, actions, input)
 
   const decision: Decision = actions.length ? decideCall(evaluated, actions, a => facts.get(a)!, { orca, slash: false }) : { allow: true }
-  return answer(input, ctx, session, decision, role.verdict === 'allow' ? null : role, callId, orca)
+  const out = await answer(input, ctx, session, decision, role.verdict === 'allow' ? null : role, callId, orca)
+  if (spawning && (out['hookSpecificOutput'] as { permissionDecision?: string } | undefined)?.permissionDecision === 'deny') await releaseSpawn(store, input.sessionId, callId) // a refused spawn does not count
+  return out
 }
 
 /** The guarded actions of a call (ship, merge, publish, archive, spawn, commit), with the git facts of the folders each names. */
@@ -191,8 +200,11 @@ async function answer(input: HookInput, ctx: Ctx, session: Session, d: Decision,
     const target = acceptTarget(session.state)
     const record: WarnedRecord = { keys: d.keys, warn: d.warn, path: target.kind === 'file' ? target.path : null,
       refusal: target.kind === 'archived' ? target.refusal : target.kind === 'session' ? 'no change is followed, so there is no deviations.md' : null }
-    if (input.toolUseId) await writeAtomic(join(store, 'warned', `${input.toolUseId}.json`), JSON.stringify(record))
-    else notes.push(`${d.warn}\nNot recorded: the call has no id to keep the warning under.`)
+    if (!input.toolUseId) notes.push(`${d.warn}\nNot recorded: the call has no id to keep the warning under.`)
+    else {
+      try { await writeAtomic(join(store, 'warned', `${input.toolUseId}.json`), JSON.stringify(record)) } // a warning never becomes a denial (DD-32)
+      catch (e) { notes.push(`${d.warn}\nNot recorded: the store could not be written (${(e as Error).message}).`) }
+    }
   }
   return notes.length ? contextOutput('PreToolUse', notes.join('\n')) : NONE
 }
@@ -422,6 +434,7 @@ async function logTurnEnd(input: HookInput, ctx: Ctx, session: Session): Promise
   const signal = { kind: 'TurnEnded' as const, id: `turn:${turnId}`, turnId, contextPercent: 0, cleanTree: status === '', at,
     ...(u ? { contextTokens: u.input_tokens + u.output_tokens + u.cache_read_input_tokens + u.cache_creation_input_tokens } : {}) }
   await appendLine(join(session.store, 'acts', `${input.sessionId}.jsonl`), JSON.stringify({ at, signal })).catch(() => {})
+  await clearSpawns(session.store, input.sessionId) // the turn's spawns end with it (DD-42)
 }
 
 export { ARCHIVE_DIR }

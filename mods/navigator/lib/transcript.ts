@@ -3,7 +3,7 @@
 // person's acts (D-4). Mode and acceptances never come from the transcript, whatever its text holds (INV-2).
 
 import { relativeTo } from './root.ts'
-import { EMPTY, reduce, type NavState, type Signal } from './state.ts'
+import { EMPTY, askedId, reduce, type NavState, type Signal } from './state.ts'
 
 export type Usage = { input_tokens: number; output_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number }
 
@@ -158,7 +158,7 @@ export function replay(carry: Carry | null, bytes: Uint8Array, input: Input): Ca
       const type = str(args['subagent_type']) ?? ''
       const description = str(args['description']) ?? ''
       call.spawn = { type, description, parentModel, ...(str(args['model']) ? { asked: str(args['model'])! } : {}) }
-      send({ kind: 'SpawnAsked', id: `${uuid}:${i}:SpawnAsked`, type, description })
+      send({ kind: 'SpawnAsked', id: askedId(id), type, description }) // by the call's id, so the hook's ask of the same call is the same signal (DD-42)
       send({ kind: 'SpawnStarted', id: `${uuid}:${i}:SpawnStarted`, toolUseId: id, type, at })
     } else if (name !== 'AskUserQuestion') return
     if (!open.some(o => o.toolUseId === id)) open = [...open, call].slice(-OPEN_MAX)

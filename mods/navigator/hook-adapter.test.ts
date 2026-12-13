@@ -165,6 +165,16 @@ test('a building workflow warns instead of denying; PostToolUse records each key
   assert.equal(readFileSync(deviations(r), 'utf8').match(/warned:process:gate:p:g@/g)!.length, 1)
 })
 
+test('R3-3: a store that cannot be written still lets a building call run, with the warning and a "Not recorded" note', async () => {
+  const r = building()
+  put(join(r.store, 'warned'), 'a file where the folder should be') // the record cannot be written
+  const raw = push(r)
+  const out = await pre(r, raw)
+  assert.equal(decision(out), undefined, 'a warning is never a denial (DD-32)')
+  assert.match(out['hookSpecificOutput'].additionalContext, /ops\/g/)
+  assert.match(out['hookSpecificOutput'].additionalContext, /Not recorded: /)
+})
+
 test('an errored call records no deviation: PostToolUseFailure, an error response and a non-zero exit', async () => {
   for (const [event, response] of [['PostToolUseFailure', undefined], ['PostToolUse', { is_error: true }], ['PostToolUse', { stdout: '', exit_code: 1 }]] as const) {
     const r = building()
