@@ -1,4 +1,4 @@
-"""Text invariants of flow-delivery (openspec/changes/flow-delivery, design.md Invariants).
+"""Text invariants of flow-delivery (openspec/changes/archive/2026-12-13-flow-delivery, design.md Invariants).
 
 INV-1: no live text says a stage merge ends the session or that the next stage starts in a fresh
 session. INV-2: task-size numbers appear in the skills only as the three key names, and the keys

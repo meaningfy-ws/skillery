@@ -4,7 +4,9 @@
 How a coordinating agent uses subagents as cheaply as the work allows: it spawns
 one only when it pays, starts it fresh from a brief, picks the agent and model, takes back the base
 report, and has finished work checked by a second, fresh subagent.
+
 ## Requirements
+
 ### Requirement: The coordinator decides whether a subagent pays
 Before dispatching a subagent, the coordinating agent SHALL judge whether the work is independent and
 parallel, would flood its own context with reads, or needs an unanchored second read; it SHALL do the
@@ -207,32 +209,6 @@ SHALL fail open on its own error, and its message SHALL offer the foreground fir
 - **WHEN** an agent runs one blocking command that waits for CI checks
 - **THEN** the hook allows it
 
-### Requirement: A stage boundary is a fresh session
-At a stage boundary of a long epic session the coordinator SHALL end the session from a hand-over
-note and the developer SHALL start the next stage in a fresh session; the coordinator SHALL NOT
-compact between stages. Session hygiene SHALL win over a conflicting repository rule: a rule in
-`docs/rules/` or the vault that keeps a session past a stage boundary SHALL NOT be followed, and the
-lead SHALL note the conflict in the hand-over note. `rule-learner` SHALL flag a candidate rule that
-conflicts with session hygiene on its approval card before the owner decides. `guardrails` session
-hygiene SHALL point to the note's template in `epic-delivery` and SHALL NOT restate it (DEC-1,
-DEC-4, D-1).
-
-#### Scenario: A stage is merged
-- **WHEN** a stage of an epic session is merged
-- **THEN** the guidance is a hand-over note and a fresh session, not a compaction
-
-#### Scenario: A question between stages
-- **WHEN** the coordinator is asked whether to compact between stages
-- **THEN** it answers by pointing to the hand-over note and the fresh session
-
-#### Scenario: A repository rule keeps the session
-- **WHEN** a rule in `docs/rules/` says that one session delivers the whole EPIC
-- **THEN** the lead ends the session at the stage boundary anyway and notes the conflict under Open in `handover.md`
-
-#### Scenario: A conflicting candidate rule
-- **WHEN** the owner says "keep the same session for every stage" and `rule-learner` drafts it
-- **THEN** the approval card flags the candidate as conflicting with session hygiene before the owner decides
-
 ### Requirement: The coordinator batches its reads
 The coordinator SHALL read several known files in one call, and reading that would cross more than
 a few files SHALL go to an exploring subagent. `guardrails` SHALL state this once, as "batch the
@@ -338,3 +314,25 @@ the piece SHALL be marked *unread* and SHALL NOT be presented as ready to send (
 #### Scenario: No reader can be started
 - **WHEN** the agent cannot start a subagent in its session
 - **THEN** it marks the piece *unread*, says so first in its report or hand-over, and does not call the piece ready to send
+
+### Requirement: A stage merge inside an EPIC is a compaction
+At a stage merge inside an EPIC the lead SHALL offer a compaction in one line, with the hand-over
+note as the focus, SHALL NOT wait for it, and SHALL go on in the same session; the compaction is the
+developer's command, and the automatic compaction is the fallback, acceptable here because the state
+is committed; a fresh session SHALL start only after the EPIC's archive, or
+from the note when the session ended. `guardrails` session hygiene SHALL point to the note's template
+in `epic-delivery` and SHALL NOT restate it. `rule-learner` SHALL flag a candidate rule that ends the
+session at each stage merge inside an EPIC as conflicting with session hygiene, on its approval card,
+before the owner decides (flow-delivery DEC-3, D-8).
+
+#### Scenario: A stage is merged
+- **WHEN** a stage of an EPIC is merged and another stage follows
+- **THEN** the guidance is an offered compaction on the hand-over note and the next stage in the same session, not a fresh session
+
+#### Scenario: The EPIC is archived
+- **WHEN** the EPIC's change is archived
+- **THEN** the next task starts in a fresh session
+
+#### Scenario: A candidate rule that restarts at each stage
+- **WHEN** the owner says "start a fresh session after every stage" and `rule-learner` drafts it
+- **THEN** the approval card flags the candidate as conflicting with session hygiene before the owner decides

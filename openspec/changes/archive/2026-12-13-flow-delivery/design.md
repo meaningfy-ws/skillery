@@ -195,3 +195,6 @@ None: the closing round answered them.
 - **D-15** (checker): `dependencies.md` steps 6 and the blocked stage follow the stop rule;
   *Libraries* asks an upstream contribution too. The ADR finding at the docs stage stays the
   developer's: it is after building and changes architecture. Undo: revert the commit.
+- **D-16** (close): the developer ordered the archive in this session, so the lead records its
+  demo verdicts and archives; the developer's acceptance is read after the merge, and a rejection
+  opens a fix stage. Undo: restore the change from the archive and reopen it.
