@@ -108,8 +108,9 @@ function watchHasInterval(args) {
 
 /** The script of `bash -c`, `sh -c`, `zsh -c` (also `-lc`), unquoted, from the words after the shell; else null. */
 function shellScript(words, from) {
-  for (let j = from; words[j]?.startsWith("-"); j++) {
-    if (/^-[A-Za-z]*c[A-Za-z]*$/.test(words[j])) return words.raw[j + 1] ?? null;
+  for (let j = from; words[j]?.startsWith("-") || words[j]?.startsWith("+"); j++) {
+    if (/^[-+][oO]$|^--(rcfile|init-file)$/.test(words[j])) j++; // option with its own argument word
+    else if (/^-[A-Za-z]*c[A-Za-z]*$/.test(words[j])) return words.raw[words[j + 1] === "--" ? j + 2 : j + 1] ?? null;
   }
   return null;
 }
@@ -142,7 +143,8 @@ function scan(src, depth0, level) {
         while (words[i + 1]?.startsWith("-")) i++;
         if (word === "timeout" || words[i] === "-n") i++;
       } else if (word === "env" || word === "sudo") {
-        const withArg = word === "env" ? /^-[uCS]$/ : /^-[A-Za-z]*[ughpCDrtUT]$/;
+        const withArg = word === "env" ? /^(-[uCS]|--(unset|chdir|split-string))$/
+          : /^(-[A-Za-z]*[ughpCDrtUT]|--(user|group|host|prompt))$/;
         while (words[i + 1]?.startsWith("-")) if (withArg.test(words[++i])) i++;
       } else if (!SKIPPED.has(word) && !/^\w+=/.test(word)) {
         if (SHELLS.has(word) && level < MAX_NESTING) {

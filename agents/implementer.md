@@ -44,8 +44,8 @@ worktree check and the scratch folder: `epic-delivery`, `references/team-and-bri
 
 ## Dispatch contract
 - **Input:** a change id and one task id from its `tasks.md`; the task's specs, `design.md` and
-  covering `.feature` files are read from the change. The rules it needs arrive in the brief (the
-  lead loads them with `load --brief`); it does not load the rulebook itself.
+  covering `.feature` files are read from the change. The rules arrive at its start under
+  `Rules (rules-first)`, or in the brief for another activity; it does not load the rulebook itself.
 - **Output:** a report: files changed, tests added and their result, impact summary "none; impact is the lead's, per task",
   any spec divergence with a proposed spec fix for the lead to apply, and conventions noticed for
   the caller to promote.

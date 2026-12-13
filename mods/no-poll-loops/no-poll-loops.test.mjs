@@ -185,9 +185,12 @@ test("CLI: runs and denies when started through a symlinked path", () => {
 // ---- wrappers (agent-runtime INV-2: the same verdict bare and wrapped; T-1 step 1) ---------------
 
 const sq = (s) => `'${s.replaceAll("'", "'\\''")}'`;
-const SHELLS = ["bash -c", "sh -c", "zsh -c", "bash -lc", "bash -l -c", "/bin/bash -c", "bash --norc -c"];
+const SHELLS = ["bash -c", "sh -c", "zsh -c", "bash -lc", "bash -l -c", "/bin/bash -c", "bash --norc -c",
+  "bash -o pipefail -c", "bash -O extglob -c", "bash +O extglob -c", "bash --rcfile f -c", "bash --init-file f -c", "bash -c --"];
 const SKIPPERS = ["timeout 120", "nice -n 5", "nice", "time", "exec", "command", "env", "env CI=1", "env -i A=b", "env -u X",
-  "nohup", "sudo", "sudo -E", "sudo -u x", "sudo -u x -g y", "env CI=1 nohup", "sudo -u x timeout 9"];
+  "nohup", "sudo", "sudo -E", "sudo -u x", "sudo -u x -g y", "env CI=1 nohup", "sudo -u x timeout 9",
+  "sudo --user x", "sudo --user=x", "sudo --group x --host h", "sudo --prompt p", "env --chdir /tmp", "env --chdir=/tmp",
+  "env --unset X", "env --split-string x"];
 const SHAPES = [...DENIED, ...MORE_DENIED];
 
 // Every shape the mod denies bare is denied inside every shell wrapper, alone or under a skipped wrapper.
