@@ -1852,6 +1852,9 @@ def role_inventory(repo: Path) -> list[str]:
                        f"agent '{name}' declares '{fm.get('effort')}'")
         allow = (row.get("tools") or {}).get("allow", [])
         tools = fm.get("tools")
+        if allow and not isinstance(tools, list):  # no `tools:` key inherits every session tool (D-7)
+            out.append(f"{who}: agent '{name}' has no `tools` list, so it inherits every tool and "
+                       f"`tools.allow` is no ceiling for role '{rid}'")
         out += [f"{who}: tool '{t}' of agent '{name}' matches no `tools.allow` pattern of role '{rid}'"
                 for t in (tools if isinstance(tools, list) else []) if not _tool_allowed(str(t), allow)]
     return out

@@ -104,6 +104,8 @@ markers, and the role table into `docs/development/agent-roles.md`, because `gua
 budget for it. A difference fails `make validate`. Models keep the matrix's values. Effort: `low` for
 `checker` and `watch`, `medium` for `builder` and `fixer`. `ops-watch`, `proposal-writer` and
 `sales-agent` leave the `builder` row, since they must not share its effort and denials.
+An agent with no `tools` key inherits every tool, so where its row has `tools.allow` the lint
+fails it (stage 3 review, L1; promoted to Critical by the lead).
 
 ### D-8: Serena diagnostics (DEC-15)
 

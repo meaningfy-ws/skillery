@@ -66,7 +66,7 @@ def _fleet(root: Path) -> None:
     _inventory(root)
     _agent(root, "implementer", "sonnet", "builder", "medium", ["Read", "Edit", "mcp__serena__find_symbol"])
     _agent(root, "team-lead", "opus", "lead", tools=["Read", "Agent(checker, meaningfy-building:checker)"])
-    _agent(root, "scout", "haiku", "explorer")
+    _agent(root, "scout", "haiku", "explorer", tools=["Read"])
 
 
 def _changed(**roles_edit) -> dict:
@@ -83,7 +83,7 @@ def test_agents_matching_the_inventory_pass(tmp_path):
 
 def test_model_that_differs_from_the_inventory_names_agent_and_role(tmp_path):
     _fleet(tmp_path)
-    _agent(tmp_path, "implementer", "opus", "builder", "medium")
+    _agent(tmp_path, "implementer", "opus", "builder", "medium", ["Read"])
     errors = lint.role_inventory(tmp_path)
     assert len(errors) == 1 and "implementer" in errors[0] and "builder" in errors[0]
 
@@ -280,7 +280,7 @@ def test_inv_1_holds_as_a_property_over_generated_inventories(tmp_path):
 
 def test_agent_whose_role_is_not_its_row_names_both(tmp_path):
     _fleet(tmp_path)
-    _agent(tmp_path, "implementer", "sonnet", "lead", "medium")
+    _agent(tmp_path, "implementer", "sonnet", "lead", "medium", ["Read"])
     errors = lint.role_inventory(tmp_path)
     assert len(errors) == 1 and "implementer" in errors[0] and "lead" in errors[0] and "builder" in errors[0]
 
@@ -294,6 +294,19 @@ def test_tool_outside_the_row_names_agent_role_and_tool(tmp_path):
     errors = lint.role_inventory(tmp_path)
     assert len(errors) == 1
     assert "checker" in errors[0] and "Write" in errors[0] and "role 'checker'" in errors[0]
+
+
+def test_agent_without_a_tools_list_breaks_the_row_ceiling(tmp_path):
+    """D-7: no `tools:` key inherits every session tool, so `tools.allow` would no longer be a ceiling."""
+    _fleet(tmp_path)
+    inv = _changed()
+    inv["roles"]["checker"] = _row("sonnet", ["checker"], ["Read", "Grep", "Glob", "Bash"], effort="low")
+    _inventory(tmp_path, inv)
+    _agent(tmp_path, "checker", "sonnet", "checker", "low")
+    errors = lint.role_inventory(tmp_path)
+    assert len(errors) == 1
+    assert "agents/checker.md" in errors[0] and "'checker'" in errors[0] and "role 'checker'" in errors[0]
+    assert "no `tools` list" in errors[0]
 
 
 def test_glob_and_agent_list_entries_match_their_pattern(tmp_path):
@@ -310,7 +323,7 @@ def test_effort_that_differs_names_agent_and_expected_effort(tmp_path):
 
 def test_effort_on_the_agent_only_is_a_difference(tmp_path):
     _fleet(tmp_path)
-    _agent(tmp_path, "scout", "haiku", "explorer", "high")
+    _agent(tmp_path, "scout", "haiku", "explorer", "high", ["Read"])
     errors = lint.role_inventory(tmp_path)
     assert len(errors) == 1 and "scout" in errors[0] and "high" in errors[0]
 

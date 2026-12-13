@@ -93,6 +93,10 @@ spawned as a subagent (`--agent` takes only top-level agents).
 | Scenario | Agent | `get_diagnostics_for_file` calls | Reported | Verdict |
 |---|---|---|---|---|
 | It reads the diagnostics of a file it edited | implementer (task: add `double`) | 1, on `demo/calc.py` | Pyright `reportAssignmentType`, line 9, as present before its edit and left unfixed as out of scope; none in `double` | pass |
-| It reads the diagnostics of a changed file | code-reviewer, lens L3, on the diff | 1, on `demo/calc.py` | the same diagnostic, named as unchanged context and so not a finding; `findings=0` | pass |
+| It reads the diagnostics of a changed file, run 1 | code-reviewer, lens L3, on the diff adding `double` | 1, on `demo/calc.py` | the same diagnostic, named as unchanged context and so not a finding; `findings=0` | pass for "not a finding"; the introduced case not exercised |
+| It reads the diagnostics of a changed file, run 2 | code-reviewer, lens L3, on a diff adding `triple(x: int) -> str` returning `3 * x` | 1, on `demo/calc.py` | `reportReturnType` at line 10 as a finding with file and line, named as introduced by the change; the `LABEL` error as pre-existing; `findings=2` | pass |
+
+Run 2 was added after the L1+L2 review noted that run 1 never exercised a diagnostic the change
+introduced.
 
 Agents verified this; the owner's demo is offered with the pull request.
