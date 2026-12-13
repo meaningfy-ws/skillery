@@ -1,33 +1,36 @@
-# Hand-over: generic-task-test-profiles, stage 4 planned
+# Hand-over: generic-task-test-profiles, stage 4 delivered
 
 ## Done
-Stage 3 (tasks 3.1 to 3.5): PR #466, not merged; the verdict is **sharpen before ship** (D-68).
-Stage 4 is shaped and planned on `docs/gttp-stage-4-plan`, stacked on #466 (Q-24): owner round 8
-(`inputs/qa.md`, Q-24 to Q-27), DEC-18 in `proposal.md`, D-69 to D-72 in `design.md`, tasks § 4,
-the `sales-method-ownership` delta (two scenarios), and the clarity gate's run 11 at 9.1/10 pass
-(`evidence/clarity-gate.md`). The developer signed off the stage-4 scenarios
-(`evidence/acceptance.md`).
+Stage 4 (tasks 4.0 to 4.5) is on `feature/generic-task-test-profiles-stage-4`, in a PR into
+`develop` that is not merged yet. B-1 was diagnosed as C2, and F-B is now in `proposal-writing`
+step 5 and `executive-communication` step 1. D-71's pointer is in `sales-conversations`, *After*,
+step 2. The tests and the `@manual` scenario are in `tests/`. The pairs were rerun after stage 4
+(`evidence/baseline.md`, `evidence/baseline/runs-4.json`, `evidence/b1-diagnosis.md`).
 
 ## Decided since the PLAN
-D-66 to D-68 (stage 3). For stage 4: DEC-18 (one pointer line in `sales-conversations`), D-69
-(shape, branches, review set), D-70 (diagnose B-1 first, classes C1 to C4, fixes F-A and F-B), D-71
-(the pointer and its test), D-72 (the reruns of B-1 and B-4, the stop rule, the $3 cap).
+D-73 (stage 4's delivery: C2 and F-B; RISK-15 found commits outside this EPIC, so the *without*
+runs were made again; one discard; the CHANGELOG clause).
 
 ## Open
-- The owner merges #466; then this branch is rebased on `develop` and its PR goes to `develop`.
-- O-5 for B-3 is the lead's assessment; the owner may overrule it at the stage-4 demo (D-72).
-- Floor findings of stage 3: PR #466, *Delivery decisions*.
-- #467 renames the review lenses; the stage-4 text names them without ids.
+- The owner merges the stage-4 PR.
+- Task 4.6, the acceptance demo. The owner answers O-5 for B-1 (the *with* run started the
+  reader) and B-4 (it did not), and may overrule B-3's yes. The scheduled sales scenario is run
+  once more by hand (RISK-19). **Proven** needs O-5 yes for two of B-1, B-3 and B-4. Below that,
+  the owner chooses: ship as is, drop a profile, or re-shape. There is no second fix loop (D-72).
+- B-4's skip: the pointer was read and not followed. If the owner wants this fixed, it needs a
+  re-shape, not a fix in this stage.
+- On the outcome, the CHANGELOG qualifier "the reader did not always run" goes only if Proven
+  (D-72).
+- Before the archive: reconcile the `test-strategy` delta with `openspec/specs/test-strategy`
+  (PR #437). After it: tell `orchestrate-external-skills` (DEC-21).
 - `tests/evals/README.md`'s trigger method belongs to `evaluate-catalogue` (D-58).
-- Before the archive: rebase on `develop` and reconcile the `test-strategy` delta with
-  `openspec/specs/test-strategy` (PR #437). After it: tell `orchestrate-external-skills` (DEC-21).
 
 ## Next
-Stage 4, task 4.0, once #466 is merged. Read first: design.md D-66 to D-72, tasks § 4, RISK-19 to
-RISK-22, `evidence/baseline.md` (task 3.2's recipe), `evidence/acceptance.md`.
+Task 4.6 with the owner, once the stage-4 PR is merged. Read first: D-72, D-73,
+`evidence/baseline.md` *The pairs after stage 4*, `evidence/acceptance.md`.
 
 ## Prompt
-Act as the team lead (epic-delivery). Pull develop, then deliver stage 4 of
-openspec/changes/generic-task-test-profiles from handover.md, in a new worktree off develop on a
-new branch, the main checkout's .venv and node_modules linked in. Do not merge: when the PR is
-ready, write "make validate green on <head sha>" in its body and tell the owner the PR number.
+Act as the team lead (epic-delivery). Pull develop, then run task 4.6 (the acceptance demo) of
+openspec/changes/generic-task-test-profiles from handover.md with the owner. Record the verdict in
+evidence/acceptance.md. If Proven, archive the change (spec-stewardship); otherwise follow the
+owner's choice.
