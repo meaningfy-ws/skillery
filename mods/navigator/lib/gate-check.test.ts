@@ -287,7 +287,7 @@ const id = () => `g${++n}`
 const passed = (gate: string, workflow = 'rel'): Signal => ({ kind: 'GatePassed', id: id(), workflow, gate, key: KEY, at: 10 })
 const start = (...more: Signal[]): NavState => {
   const signals: Signal[] = [
-    { kind: 'Started', id: id(), sessionId: 's', band: 'folded', statusLine: true, interactive: true },
+    { kind: 'Started', id: id(), sessionId: 's',interactive: true },
     { kind: 'WorkflowsRead', id: id(), workflows: resolved(REL).workflows, errors: [], mode: 'loose', at: 1 },
     { kind: 'SkillLoaded', id: id(), name: 'rel-validate', at: 2 },
     ...more,
@@ -382,7 +382,7 @@ test('DD-17: an inline check is not run by validate; with no plugin root a check
 const thresholds = JSON.parse(await readFile(join(import.meta.dirname, '..', '..', '..', 'skills/guardrails/assets/session-thresholds.json'), 'utf8'))
 const fixerWf = (full: unknown) => ({ ...doc({ 'full-gates': full }), activate: { skills: ['o'] } })
 const fixerState = (full: unknown) => [
-  { kind: 'Started', id: id(), sessionId: 's', band: 'folded', statusLine: true, interactive: true },
+  { kind: 'Started', id: id(), sessionId: 's',interactive: true },
   { kind: 'ThresholdsRead', id: id(), raw: thresholds },
   { kind: 'WorkflowsRead', id: id(), workflows: resolved(fixerWf(full)).workflows, errors: [], mode: 'loose', at: 1 },
   { kind: 'SkillLoaded', id: id(), name: 'o', at: 2 },

@@ -21,7 +21,7 @@ let n = 0
 const id = () => `mk-${++n}`
 const change: Change = { id: 'x', appetite: 'MEDIUM', done: 1, total: 4, groups: [], planHash: '', hasDesign: true, hasTasks: true, archived: false }
 const run = (...signals: Signal[]): NavState =>
-  signals.reduce(reduce, reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's', band: 'folded', statusLine: true, interactive: true }))
+  signals.reduce(reduce, reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's',interactive: true }))
 const read: Signal = { kind: 'ChangeRead', id: 'cr', change, openChanges: 1, at: 2 }
 const readNone: Signal = { kind: 'ChangeRead', id: 'crn', change: null, openChanges: 0, at: 2 }
 const spawn = (type: string, agentId?: string): Signal =>

@@ -19,7 +19,7 @@ const id = () => `a${++n}`
 const change = (tasks: string | null, over: Partial<Change> = {}): Change =>
   ({ id: 'x', appetite: 'LARGE', ...progress(tasks), planHash: '', hasDesign: true, hasTasks: tasks !== null, archived: false, ...over })
 function run(...signals: Signal[]): NavState {
-  return signals.reduce(reduce, reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's', band: 'folded', statusLine: true, interactive: true }))
+  return signals.reduce(reduce, reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's',interactive: true }))
 }
 const workflows = (w = defaults): Signal => ({ kind: 'WorkflowsRead', id: id(), workflows: w.workflows, errors: [], mode: 'loose', at: 1 })
 const read = (c: Change | null, at = 2): Signal => ({ kind: 'ChangeRead', id: id(), change: c, openChanges: c ? 1 : 0, at })

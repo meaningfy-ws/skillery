@@ -85,7 +85,7 @@ test('dirOf and relativeTo', () => {
 // ---------------------------------------------------------------- the reducer with roots (worked example 1)
 
 const send = (s: NavState, ...signals: Signal[]) => signals.reduce(reduce, s)
-const started = () => reduce(EMPTY, { kind: 'Started', id: 's1', sessionId: 's1', band: 'folded', statusLine: true, interactive: true })
+const started = () => reduce(EMPTY, { kind: 'Started', id: 's1', sessionId: 's1',interactive: true })
 const tdrTasks = (n: number) => `## 1. Work\n${Array.from({ length: 8 }, (_, i) => `- [${i < n ? 'x' : ' '}] 1.${i + 1} t\n`).join('')}`
 const OPEN = [changeFiles('aggregate-events', null, false), changeFiles('tenant-dump-restore', tdrTasks(4))]
 const changeAt = (s: NavState, id: string): Signal => ({ kind: 'ChangeRead', id, ...readChange(OPEN, [], s.lastChangeId,

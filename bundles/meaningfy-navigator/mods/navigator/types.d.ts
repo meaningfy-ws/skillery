@@ -1,8 +1,6 @@
 // The $.state contract of the navigator mod (design §3): one session atom holding NavState.
 // Self-contained by the engine's rule: lib/state.ts imports these types from here.
 
-export type BandDisplay = 'unfolded' | 'folded' | 'hidden'
-
 export type Group = { title: string; done: number; total: number }
 
 export type Change = {
@@ -26,6 +24,7 @@ export type Activate = {
   skills?: string[]
   agents?: string[]
   commands?: string[] // regexes; a command that matches activates the workflow (D-7)
+  unlessTicked?: string[] // skills of `skills` that do not activate it while the change has a ticked task (D-9)
   openChange?: boolean
   change?: ChangePredicate
   interactive?: boolean
@@ -152,6 +151,7 @@ export type NavState = {
   // ---- subagent rules and hygiene (design §6.3, §6.5); thresholds are the guardrails file, unparsed
   thresholds: unknown
   parentModel: string
+  lastPromptAt: number // the time of the person's last prompt, from the acts log and the transcript; the `Stop` check's boundary (D-10)
   turnId: string // the current main turn; PD-8 counts reviewer spawns per turn
   turnRoles: Role[]
   marked: boolean // a mark line was shown in this session (D-9)
@@ -167,7 +167,6 @@ export type NavState = {
   sessionTokens: number // main turns' usage summed; subagents carry their own
   usd: number | null // the session's cost as Claude Code reports it
   pending: string | null // a command to submit when the main turn ends (Reconcile EPIC's second step, DD-16)
-  display: { band: BandDisplay; line: boolean }
   seen: string[]
 }
 

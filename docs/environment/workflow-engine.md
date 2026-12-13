@@ -81,6 +81,17 @@ reason, which is written beside the plan.
 So the engine never tells Claude *how* to write a test or review code. The skills do that. It only
 knows which step comes when, and whether there is evidence that it happened.
 
+**The hook adapter.** Claude Code calls one small launcher for every tool call. It hands the event to
+the adapter, which finds the session's state by reading the transcript again (a cache in the
+repository's git folder only saves time; losing it changes no answer), then decides on the call. A
+push, merge, publish or archive is checked against the gates of the active workflow at the tree it
+would act on; a spawn is checked against the reviewer count and your model. Every role rule is
+asked too, with or without a workflow. A warning lets the call run, and the adapter records it
+beside the plan only after the call has run and not failed. If the adapter itself breaks, the
+launcher refuses a guarded action in a repository that uses the engine, unless it is loose.
+The navigator's `hooks.json` registers the adapter for `PreToolUse`, `PostToolUse`,
+`PostToolUseFailure`, `UserPromptSubmit`, `SessionStart` and `Stop`.
+
 ## What it does not guarantee today
 
 How far can you trust a passed gate? Less than the word suggests. These limits were checked in the code:

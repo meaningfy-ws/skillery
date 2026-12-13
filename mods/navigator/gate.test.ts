@@ -61,7 +61,7 @@ const gone = async (pid: number) => {
   return false
 }
 const waitFor = async (file: string) => {
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < 600; i++) { // 30 s: a cold CI runner starts node, imports lib/ and reads git first
     const t = await readFile(file, 'utf8').catch(() => '')
     if (t.trim()) return t.trim()
     await new Promise(r => setTimeout(r, 50))
@@ -221,6 +221,7 @@ test('error matrix: a malformed repository file is reported and the default is u
   const plugin = await scratch()
   await mkdir(join(plugin, 'mods', 'navigator'), { recursive: true })
   await cp(GATE, join(plugin, 'mods', 'navigator', 'gate.mjs'))
+  await cp(join(import.meta.dirname, 'hook-io.ts'), join(plugin, 'mods', 'navigator', 'hook-io.ts')) // the runner reads files through it
   await cp(join(import.meta.dirname, 'lib'), join(plugin, 'mods', 'navigator', 'lib'), { recursive: true,
     filter: src => !src.endsWith('.test.ts') && !src.includes('fixtures') })
   await mkdir(join(plugin, 'data', 'workflows'), { recursive: true })

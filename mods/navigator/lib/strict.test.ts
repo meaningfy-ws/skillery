@@ -3,8 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { EMPTY, reduce, type Change, type NavState, type Signal, type Workflow } from './state.ts'
-import { decideArchive, decideCommit, decideSpawn, reminder, WARN_TAIL } from './strict.ts'
-import { modeText } from './view.ts'
+import { decideArchive, decideCommit, decideSpawn, isWarned, reminder, WARN_TAIL } from './strict.ts'
 import { resolveWorkflows } from './workflow.ts'
 
 const REPO = join(import.meta.dirname, '..', '..', '..')
@@ -13,7 +12,7 @@ const { workflows } = resolveWorkflows([{ path, text: readFileSync(join(REPO, pa
 let n = 0
 const id = () => `s${++n}`
 const change: Change = { id: 'x', appetite: 'SMALL', done: 3, total: 9, groups: [], planHash: '', hasDesign: true, hasTasks: true, archived: false }
-const started = (): Signal => ({ kind: 'Started', id: id(), sessionId: 's', band: 'folded', statusLine: true, interactive: true })
+const started = (): Signal => ({ kind: 'Started', id: id(), sessionId: 's', interactive: true })
 // DD-32: the shipped epic-delivery workflow is a building one, where a commit or an archive warns; the deny texts
 // are tested on the same workflow marked shaping, where they still deny.
 const held: Workflow[] = workflows.map(w => ({ ...w, stage: 'shaping' }))
@@ -117,14 +116,14 @@ test('TC-14 strict: deny; drop to loose: allow; a new session is strict again', 
   assert.ok(denied(decideCommit(s)))
   const loose = reduce(s, { kind: 'SetMode', id: id(), mode: 'loose' })
   assert.deepEqual(decideCommit(loose), { allow: true })
-  assert.equal(modeText(loose), '○ loose (strict dropped)')
+  assert.deepEqual(loose.mode, { repo: 'strict', session: 'loose' })
   assert.ok(denied(decideCommit(run(started(), ...read('strict'), started(), ...read('strict')))))
 })
 
 test('the Mode switch works both ways: a loose repo can try strict for the session (DD-35)', () => {
   const s = reduce(run(started(), ...read('loose')), { kind: 'SetMode', id: id(), mode: 'strict' })
   assert.ok(denied(decideCommit(s)))
-  assert.equal(modeText(s), '● strict (this session)')
+  assert.deepEqual(s.mode, { repo: 'loose', session: 'strict' })
   assert.equal(reduce(s, { kind: 'SetMode', id: id(), mode: 'loose' }).mode.session, null)
 })
 
@@ -155,11 +154,29 @@ test('DD-32 spawn: an over-spawn or a model above the caller\'s is denied whatev
   assert.deepEqual(decideSpawn(null, null), { allow: true })
 })
 
+test('isWarned tells a warning from an allow and a denial', () => {
+  assert.ok(isWarned({ allow: true, warn: 'w', keys: ['k'] }))
+  assert.ok(!isWarned({ allow: true }))
+  assert.ok(!isWarned({ deny: 'd', person: 'p' }))
+})
+
 test('the reminder is built from file data only', () => {
   assert.equal(reminder(run(started(), ...read('strict'))),
     'Phase apply of EPIC delivery (owner skill: epic-delivery). Expected: test-driven-development, cosmic-python, meaningfy-code-review, verification-before-completion. ' +
     'Gates: full-gates. Workflow file: skills/epic-delivery/assets/workflows/epic-delivery.workflow.json.')
   assert.equal(reminder(run(started(), ...read('loose'))), null)
+})
+
+test('D-14 the reminder names the runner command of each stored check gate of the phase, never an inline or a command gate', () => {
+  const withChecks: Workflow[] = held.map(w => ({ ...w,
+    gates: { ...w.gates, stored: { kind: 'check', run: 'make a' }, live: { kind: 'check', run: 'make b', inline: true } },
+    phases: w.phases.map(p => (p.gates?.includes('full-gates') ? { ...p, gates: [...p.gates, 'stored', 'live'] } : p)) }))
+  const s = run(started(), ...read('strict', withChecks))
+  const text = reminder(s, '/p/root')!
+  assert.match(text, / Run: node \/p\/root\/mods\/navigator\/gate\.mjs epic-delivery\/stored\.$/)
+  assert.doesNotMatch(text.split(' Run: ')[1]!, /\/live|full-gates/)
+  assert.doesNotMatch(reminder(s)!, /Run:/, 'no plugin root, no command')
+  assert.doesNotMatch(reminder(run(started(), ...read('strict')), '/p/root')!, /Run:/, 'no check gate, no command')
 })
 
 test('commands are matched where they start: quotes and greps are not commits; env prefixes are (DD-41)', async () => {

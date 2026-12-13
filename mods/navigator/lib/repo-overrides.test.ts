@@ -17,7 +17,7 @@ let n = 0
 const id = () => `o${++n}`
 const change: Change = { id: 'x', appetite: 'LARGE', done: 3, total: 9, groups: [], planHash: '', hasDesign: true, hasTasks: true, archived: false }
 const run = (...signals: Signal[]): NavState =>
-  signals.reduce(reduce, reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's', band: 'folded', statusLine: true, interactive: true }))
+  signals.reduce(reduce, reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's',interactive: true }))
 const base = (c: Change | null): Signal[] => [
   { kind: 'WorkflowsRead', id: id(), workflows: resolved.workflows, errors: resolved.errors, mode: 'loose', at: 1 },
   { kind: 'ChangeRead', id: id(), change: c, openChanges: c ? 1 : 0, at: 2 }]

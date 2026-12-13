@@ -3,12 +3,12 @@
 // person's acts (D-4). Mode and acceptances never come from the transcript, whatever its text holds (INV-2).
 
 import { relativeTo } from './root.ts'
-import { EMPTY, reduce, type NavState, type Settings, type Signal } from './state.ts'
+import { EMPTY, askedId, reduce, type NavState, type Signal } from './state.ts'
 
 export type Usage = { input_tokens: number; output_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number }
 
-/** A person's signal with the time its prompt was logged (D-4): UserPrompted, SetMode or Accepted. */
-export type Act = { at: number; signal: Extract<Signal, { kind: 'UserPrompted' | 'SetMode' | 'Accepted' }> }
+/** A signal with the time the hook logged it (D-4): the person's UserPrompted, SetMode or Accepted, and the lead's TurnEnded (D-14). */
+export type Act = { at: number; signal: Extract<Signal, { kind: 'UserPrompted' | 'SetMode' | 'Accepted' | 'TurnEnded' }> }
 
 /** A tool use whose result has not come yet (DD-16): it raises nothing that claims it ran until it does (DD-2). */
 export type OpenCall = {
@@ -34,6 +34,8 @@ export type Carry = {
   reads: Signal[]
   /** A `<command-name>` entry waiting for the entry that shows it was a skill. */
   command: { uuid: string; name: string; at: number } | null
+  /** The last assistant entry's `message.model`: the caller's model for a spawn that is not in the transcript yet (T-3). */
+  model: string
 }
 
 export type Input = {
@@ -41,7 +43,6 @@ export type Input = {
   reads: Signal[]
   /** The whole acts log, in log order. */
   acts: Act[]
-  settings?: Settings
 }
 
 type Rec = Record<string, unknown>
@@ -120,9 +121,9 @@ export function replay(carry: Carry | null, bytes: Uint8Array, input: Input): Ca
   let applied = carry?.acts ?? 0
   let usage = carry?.usage ?? null
   let command = carry?.command ?? null
+  let model = carry?.model ?? ''
   let held = [...(carry?.reads ?? [])]
   const queue = input.acts.slice(applied)
-  const settings = input.settings ?? { band: EMPTY.display.band, statusLine: EMPTY.display.line }
   const send = (s: Signal) => { state = reduce(state, s) }
   const started = () => state.sessionId !== ''
   /** The acts logged up to `time` happened before what comes next. */
@@ -157,7 +158,7 @@ export function replay(carry: Carry | null, bytes: Uint8Array, input: Input): Ca
       const type = str(args['subagent_type']) ?? ''
       const description = str(args['description']) ?? ''
       call.spawn = { type, description, parentModel, ...(str(args['model']) ? { asked: str(args['model'])! } : {}) }
-      send({ kind: 'SpawnAsked', id: `${uuid}:${i}:SpawnAsked`, type, description })
+      send({ kind: 'SpawnAsked', id: askedId(id), type, description }) // by the call's id, so the hook's ask of the same call is the same signal (DD-42)
       send({ kind: 'SpawnStarted', id: `${uuid}:${i}:SpawnStarted`, toolUseId: id, type, at })
     } else if (name !== 'AskUserQuestion') return
     if (!open.some(o => o.toolUseId === id)) open = [...open, call].slice(-OPEN_MAX)
@@ -191,6 +192,8 @@ export function replay(carry: Carry | null, bytes: Uint8Array, input: Input): Ca
           model: str(tur?.['resolvedModel']) ?? call.spawn.asked ?? '', description: call.spawn.description, at,
           parentModel: call.spawn.parentModel, ...(call.spawn.asked ? { asked: call.spawn.asked } : {}) })
       }
+      // a spawn that failed or was refused never ran: its slot goes back, so the corrected retry is no over-spawn (DD-32)
+      if (!agentId && failed) send({ kind: 'SpawnRefused', id: `${id}:SpawnRefused`, type: call.spawn.type, description: call.spawn.description })
       send({ kind: 'SpawnResolved', id: `${id}:SpawnResolved`, toolUseId: call.toolUseId, agentId: agentId ?? null })
       // a background agent's result comes at once: its end is not this result (spikes, 1.2)
       if (agentId && tur?.['status'] === 'completed') {
@@ -207,7 +210,7 @@ export function replay(carry: Carry | null, bytes: Uint8Array, input: Input): Ca
     if (!started()) {
       const sessionId = str(e['sessionId'])
       if (!sessionId) return
-      send({ kind: 'Started', id: `${uuid}:0:Started`, sessionId, ...settings, interactive: e['entrypoint'] !== 'sdk-cli' })
+      send({ kind: 'Started', id: `${uuid}:0:Started`, sessionId, interactive: e['entrypoint'] !== 'sdk-cli' })
       held.forEach(r => send(redate(r, at)))
       held = []
     }
@@ -217,6 +220,7 @@ export function replay(carry: Carry | null, bytes: Uint8Array, input: Input): Ca
       command = null
       const message = isRec(e['message']) ? e['message'] : {}
       usage = usageOf(message['usage']) ?? usage
+      model = str(message['model']) ?? model
       blocks.forEach((b, i) => {
         if (!isRec(b)) return
         const text = str(b['text'])
@@ -248,5 +252,5 @@ export function replay(carry: Carry | null, bytes: Uint8Array, input: Input): Ca
   const { records, end } = linesOf(bytes)
   for (const e of records) if (isRec(e)) entry(e)
   if (started()) actsUntil(Infinity) // an act newer than every entry read
-  return { offset: (carry?.offset ?? 0) + end, state, open, acts: applied, usage, reads: held, command }
+  return { offset: (carry?.offset ?? 0) + end, state, open, acts: applied, usage, reads: held, command, model }
 }

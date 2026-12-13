@@ -19,6 +19,9 @@ export type Command = {
   dirKnown: boolean
   /** Assignments before the command and those of `env`, dequoted. */
   env: Record<string, string>
+  /** The targets of its output redirections (`>`, `>>`, `>|`, `&>`, `&>>`, `<>`, `>&`), dequoted (D-8). A redirection on a shell string, an
+   *  `eval` or a keyword rides on a command of its own, `:`, so it is never dropped. */
+  writes: Word[]
 }
 
 /** How many `-c` strings, substitutions and heredocs deep the walk reads. */
@@ -432,8 +435,10 @@ function shellScript(ws: WordTok[]): { script: string } | { bare: true } | null 
 
 // ---------------------------------------------------------------- the walk
 
-type Cur = { words: WordTok[]; subs: string[]; heredocs: Heredoc[]; strings: string[] }
-const fresh = (): Cur => ({ words: [], subs: [], heredocs: [], strings: [] })
+type Cur = { words: WordTok[]; subs: string[]; heredocs: Heredoc[]; strings: string[]; writes: WordTok[] }
+const fresh = (): Cur => ({ words: [], subs: [], heredocs: [], strings: [], writes: [] })
+/** The redirections whose target is written (D-8). */
+const WRITING = new Set(['>', '>>', '>|', '&>', '&>>', '<>', '>&'])
 
 /** The words `echo` or `printf` prints, as text a shell may read: as typed, and with `\n` and `\t` and a printf format read. */
 function printed(name: string, args: WordTok[]): string[] {
@@ -466,9 +471,16 @@ function walk(src: string, start: Dir, depth: number, ctx: Ctx): void {
 
   const sub = (text: string) => walk(text, { ...dir }, depth + 1, ctx)
 
+  let pushedOwn = false // whether the last flush pushed the command it read, which carries its own `writes`
   const flush = () => {
     const c = cur
     cur = fresh()
+    const writes = c.writes.map(({ text, quoted, dynamic }) => ({ text, quoted, dynamic }))
+    pushedOwn = false
+    read(c, writes)
+    if (writes.length && !pushedOwn) out.push({ words: [{ text: ':', quoted: false, dynamic: false }], text: ':', dir: dir.dir, dirKnown: dir.known, env: {}, writes })
+  }
+  const read = (c: Cur, writes: Word[]) => {
     for (const s of c.subs) sub(s)
     for (const h of c.heredocs) if (h.expands) for (const s of substitutionsOf(h.body)) sub(s)
     const own = [...c.heredocs.map(h => h.body), ...c.strings]
@@ -499,10 +511,11 @@ function walk(src: string, start: Dir, depth: number, ctx: Ctx): void {
     if (name === 'echo' || name === 'printf') for (const s of printed(name, words.slice(1))) own.push(s)
     for (const s of own) pipe.push(s)
     const env = u.env
+    pushedOwn = true
     out.push({
       words: words.map(({ text, quoted, dynamic }) => ({ text, quoted, dynamic })),
       text: words.map(w => w.match).join(' '),
-      dir: at.dir, dirKnown: at.known && !('GIT_DIR' in env) && !('GIT_WORK_TREE' in env), env,
+      dir: at.dir, dirKnown: at.known && !('GIT_DIR' in env) && !('GIT_WORK_TREE' in env), env, writes,
     })
     if (after) {
       ran = dir
@@ -514,7 +527,7 @@ function walk(src: string, start: Dir, depth: number, ctx: Ctx): void {
   for (const t of toks) {
     if (t.t === 'word') {
       for (const s of t.subs) cur.subs.push(s)
-      if (target) { if (target === '<<<') cur.strings.push(t.text); target = null } else cur.words.push(t)
+      if (target) { if (target === '<<<') cur.strings.push(t.text); else if (WRITING.has(target)) cur.writes.push(t); target = null } else cur.words.push(t)
     } else if (t.t === 'redir') {
       if (t.here) cur.heredocs.push(t.here)
       else target = t.op

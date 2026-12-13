@@ -122,7 +122,7 @@ export function workflowError(w: unknown, origin: Origin, partial = false): stri
 function activateError(a: unknown, at: string): string | null {
   if (!isObj(a)) return `'${at}' must be an object`
   for (const [k, v] of Object.entries(a)) {
-    if (k === 'skills' || k === 'agents') { if (!isStrs(v)) return `${at}.${k} must be a list of names` }
+    if (k === 'skills' || k === 'agents' || k === 'unlessTicked') { if (!isStrs(v)) return `${at}.${k} must be a list of names` }
     else if (k === 'commands') {
       if (!isStrs(v)) return `${at}.commands must be a list of regular expressions`
       const bad = (v as string[]).find(r => regexError(r))

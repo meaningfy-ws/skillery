@@ -1,6 +1,7 @@
 // Strict mode (design §7, DEC-5): one rule per `hooks.yaml` `mod` intent; `id` equals the hook id
 // (`mod_bindings_match` lint). Strict adds to loose, never replaces it. Pure: register.tsx asks.
 
+import { runnerCommand } from './gate-check.ts'
 import { isOpen, onCommit, openDrift, type Loaded } from './process-drift.ts'
 import type { NavState, Warning } from './state.ts'
 import { currentPhase, isBuilding, isStrict } from './workflow.ts'
@@ -17,6 +18,8 @@ export type RuleId = (typeof STRICT_RULES)[number]['id']
  *  A warning (DD-32) lets the call run: `warn` goes to the model and the person, `keys` go to deviations.md. */
 export type Warned = { allow: true; warn: string; keys: string[] }
 export type Decision = { allow: true } | Warned | { deny: string; person: string }
+/** A warning among decisions: `'warn' in d` does not narrow the union, this does. */
+export const isWarned = (d: Decision): d is Warned => 'keys' in d
 /** `orca`: the client is Orca, where the person does not see the hook's message (DD-5). `slash`: also give the person
  *  the `/navigator` lines the in-app module understands until its typed verbs land (DD-18); never for the hook. */
 export type DenyOpts = { orca?: boolean; slash?: boolean }
@@ -78,12 +81,14 @@ export function decideSpawn(overspawn: Warning | null, above: { asked: string; a
   return ALLOW
 }
 
-/** navigator-strict-reminder: built only from the workflow file's data, no rule prose (DEC-2). */
-export function reminder(s: NavState): string | null {
+/** navigator-strict-reminder: built only from the workflow file's data, no rule prose (DEC-2). With `pluginRoot` it ends with the
+ *  runner command of each stored `check` gate of the phase (D-14); an inline gate has none, the hook runs it. */
+export function reminder(s: NavState, pluginRoot?: string): string | null {
   const here = isStrict(s) ? currentPhase(s) : undefined
   if (!here) return null
   const { w, p } = here
   const expected = p.expect.map(x => x.skill).join(', ') || 'none'
+  const runs = pluginRoot ? (p.gates ?? []).flatMap(id => { const g = w.gates?.[id]; return g?.kind === 'check' && !g.inline ? [runnerCommand(pluginRoot, w.name, id)] : [] }) : []
   return `Phase ${p.id} of ${w.title} (owner skill: ${p.owner}). Expected: ${expected}. ` +
-    `Gates: ${(p.gates ?? []).join(', ') || 'none'}. Workflow file: ${w.source ?? `${w.name}.workflow.json`}.`
+    `Gates: ${(p.gates ?? []).join(', ') || 'none'}. Workflow file: ${w.source ?? `${w.name}.workflow.json`}.` + (runs.length ? ` Run: ${runs.join('; ')}.` : '')
 }

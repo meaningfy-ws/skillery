@@ -8,17 +8,12 @@ import { matchOpen } from './change.ts'
 import { ARCHIVE_DIR } from './deviations.ts'
 import { decideRoot, rebranched, relativeTo } from './root.ts'
 import { EMPTY, reduce, revive, type NavState, type Root, type Signal } from './state.ts'
-import { bandView } from './view.ts'
 
-const ENV = { now: 0, home: '', commands: [] }
 const MAIN: Root = { path: '/r', common: '/r/.git', branch: 'develop' }
 const TDR: Root = { path: '/r/.claude/worktrees/tdr', common: '/r/.git', branch: 'feature/tdr' }
 const BESIDE: Root = { path: '/r-x', common: '/r/.git', branch: 'feature/x' }
 let n = 0
 const send = (s: NavState, sig: Record<string, unknown>): NavState => reduce(s, { id: `f${n++}`, ...sig } as unknown as Signal)
-const change = (archived: boolean) => ({ id: 'nav', appetite: null, done: 0, total: 0, groups: [], planHash: '', hasDesign: true,
-  hasTasks: true, archived })
-const warn = { key: 'process:gate:x', message: 'm', remedy: null, owner: '' }
 
 test('D-21.7 two lead edits in one turn: the last root wins at the turn end', () => {
   let s = send(EMPTY, { kind: 'RootFollowed', root: MAIN })
@@ -65,15 +60,6 @@ test('D-21.5 the load of a subagent is its own turn event, not the lead\'s; the 
   assert.deepEqual(preload.turnEvents, [{ kind: 'skill', name: 'x', agent: 'a' }])
   assert.equal(creditLoad(EMPTY, 'x').kind, 'lead')
   assert.deepEqual(send(EMPTY, { kind: 'SkillLoaded', name: 'x', at: 2 }).turnEvents, [{ kind: 'skill', name: 'x', agent: 'main' }])
-})
-
-test('D-21.5 Accept and the Archive check are offered only on a change that is not archived', () => {
-  const open = { ...EMPTY, change: change(false), warnings: [warn] }
-  const offered = (s: NavState) => { const d = bandView(s, ENV).details
-    return { accept: d.warnings.map(x => x.accept), check: d.actions.some(a => a.label === 'Archive check') } }
-  assert.deepEqual(offered(open), { accept: [true], check: true })
-  assert.deepEqual(offered({ ...open, change: change(true) }), { accept: [false], check: false })
-  assert.deepEqual(offered({ ...EMPTY, warnings: [warn] }), { accept: [true], check: false })
 })
 
 test('D-21.5 Validate says "no repository" with no root, and "no gate" with a root but nothing to run', () => {

@@ -80,7 +80,7 @@ const isTag = (n: string) => n.startsWith('refs/tags/') || /^v\d[\w.+-]*$/.test(
 const tagRef = (n: string) => (n.startsWith('refs/tags/') ? n : `refs/tags/${n}`)
 
 /** `owner/name` from a slug, a URL or an ssh address; null when it is none of them. */
-function slugOf(s: string): string | null {
+export function slugOf(s: string): string | null {
   const m = /([^/:\s@]+)\/([^/\s]+?)(?:\.git)?\/?$/.exec(s.replace(/^https?:\/\/[^/]+\//, '').replace(/^[^@\s]+@[^:\s]+:/, ''))
   return m ? `${m[1]}/${m[2]}` : null
 }
@@ -423,7 +423,7 @@ export function gatesGuarding(s: NavState, kind: GuardKind): GuardedGate[] {
 }
 
 const ruleId = (kind: GuardKind) => `navigator-strict-${kind}` as const
-const orcaTail = ' If it keeps failing, ask the person; they can type `/navigator`.'
+export const orcaTail = ' If it keeps failing, ask the person; they can type `/navigator`.'
 const keysOf = (person: string) => person.split('\n').flatMap(l => /^navigator: accept (\S+) "/.exec(l)?.[1] ?? [])
 
 function decideGates(s: NavState, action: Action, facts: Facts, o: DenyOpts): Decision {

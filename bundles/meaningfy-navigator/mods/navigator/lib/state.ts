@@ -1,6 +1,6 @@
 // The state contract (design §3). reduce() is the only writer; every function here is pure.
 
-import type { BandDisplay, Change, NavState, Root, Warning, Workflow } from '../types'
+import type { Change, NavState, Root, Warning, Workflow } from '../types'
 import { creditLoad, placeholderAgent, withSkill } from './attribution.ts'
 import { lean } from './lean.ts'
 import { activatedByCommand, navigate } from './phase.ts'
@@ -8,7 +8,7 @@ import { addWarnings, clearGateWarnings, gatesAfterCommand, gatesAfterFile, gate
   onCommandActivation, onCommit, onSkill, showsConsent, workflowErrors } from './process-drift.ts'
 import { bare, currentPhase, isCommit, workflowOf } from './workflow.ts'
 
-export type { Activate, BandDisplay, Change, ChangePredicate, Gate, GateState, Group, NavState, PendingSpawn, Phase, Review,
+export type { Activate, Change, ChangePredicate, Gate, GateState, Group, NavState, PendingSpawn, Phase, Review,
   Root, SkillCall, SkillUse, Subagent, Warning, Workflow } from '../types'
 
 export const EMPTY: NavState = {
@@ -41,6 +41,7 @@ export const EMPTY: NavState = {
   planAdded: null,
   thresholds: null,
   parentModel: '',
+  lastPromptAt: 0,
   turnId: '',
   turnRoles: [],
   marked: false,
@@ -56,30 +57,21 @@ export const EMPTY: NavState = {
   sessionTokens: 0,
   usd: null,
   pending: null,
-  display: { band: 'folded', line: true },
   seen: [],
 }
 
 const SEEN_MAX = 200
-export const BAND_DISPLAYS: readonly BandDisplay[] = ['folded', 'unfolded', 'hidden'] // also the /navigator band cycle
-
-export type Settings = { band: BandDisplay; statusLine: boolean }
-
-/** The plugin settings (userConfig) as the mod uses them; anything unknown takes the default. */
-export function settingsFrom(options: Readonly<Record<string, unknown>>): Settings {
-  const band = BAND_DISPLAYS.find(b => b === options['band']) ?? EMPTY.display.band
-  return { band, statusLine: options['statusLine'] !== false }
-}
 
 export type Signal =
-  | { kind: 'Started'; id: string; sessionId: string; band: BandDisplay; statusLine: boolean; interactive: boolean }
+  | { kind: 'Started'; id: string; sessionId: string; interactive: boolean }
   | { kind: 'WorkflowsRead'; id: string; workflows: Workflow[]; errors: string[]; mode: 'loose' | 'strict'; at: number }
   | { kind: 'ChangeRead'; id: string; change: Change | null; openChanges: number; at: number }
   | { kind: 'SkillLoaded'; id: string; name: string; at: number }
   | { kind: 'ToolRan'; id: string; command: string; ok: boolean; at: number; agentId?: string }
   | { kind: 'FileTouched'; id: string; path: string; at: number }
   | { kind: 'AnswerShown'; id: string; text: string; at: number }
-  | { kind: 'UserPrompted'; id: string; at: number }
+  /** `declined`: the prompt's first word is no, stop, wait or cancel, so it does not answer a consent card (D-4). */
+  | { kind: 'UserPrompted'; id: string; at: number; declined?: true }
   | { kind: 'SubagentSpawned'; id: string; agentId: string; type: string; model: string; description: string; at: number;
       asked?: string; parentModel?: string }
   | { kind: 'SubagentFinished'; id: string; agentId: string; tokens: number; answer?: string }
@@ -91,10 +83,6 @@ export type Signal =
   | { kind: 'TurnEnded'; id: string; turnId: string; contextPercent: number; contextTokens?: number; cleanTree: boolean; at: number;
       tokens?: number; usd?: number | null }
   | { kind: 'Compacted'; id: string; trigger: string }
-  | { kind: 'ToggleBand'; id: string }
-  | { kind: 'SetBand'; id: string; band: BandDisplay }
-  | { kind: 'ToggleLine'; id: string }
-  | { kind: 'SetLine'; id: string; line: boolean }
   | { kind: 'SetMode'; id: string; mode: 'loose' | 'strict' }
   | { kind: 'Accepted'; id: string; keys: string[] }
   | { kind: 'PlanRead'; id: string; warnings: Warning[]; truncated: boolean; added: number }
@@ -151,6 +139,10 @@ export function revive(stored: unknown): NavState {
   return out as NavState
 }
 
+/** The id of the `SpawnAsked` of one spawn call: the replay and the hook both make it from the call's `tool_use_id`, so `reduce`
+ *  applies the spawn once however many times it is told (DD-42). */
+export const askedId = (toolUseId: string) => `ask:${toolUseId}`
+
 export function reduce(state: NavState, s: Signal): NavState {
   // A new session starts clean whatever was seen before; every other signal is applied once.
   if (s.kind !== 'Started' && state.seen.includes(s.id)) return state
@@ -162,7 +154,7 @@ export function reduce(state: NavState, s: Signal): NavState {
 function apply(state: NavState, s: Signal): NavState {
   switch (s.kind) {
     case 'Started':
-      return { ...EMPTY, sessionId: s.sessionId, interactive: s.interactive, display: { band: s.band, line: s.statusLine } }
+      return { ...EMPTY, sessionId: s.sessionId, interactive: s.interactive }
     case 'WorkflowsRead': {
       const read = { ...state, workflows: s.workflows, mode: { ...state.mode, repo: s.mode },
         warnings: workflowErrors(state, s.errors) }
@@ -236,10 +228,11 @@ function apply(state: NavState, s: Signal): NavState {
     }
     case 'UserPrompted': {
       const w = workflowOf(state)
-      if (!w || !state.consentShown) return state
-      const consent = { ...state.consent }
+      const stamped = { ...state, lastPromptAt: s.at } // the Stop check's boundary (D-10)
+      if (!w || !state.consentShown || s.declined) return stamped
+      const consent = { ...stamped.consent }
       for (const [id, g] of Object.entries(w.gates ?? {})) if (g.kind === 'consent') consent[id] = true
-      return navigate({ ...state, consent, consentShown: false }, s.at, null, { consent: true })
+      return navigate({ ...stamped, consent, consentShown: false }, s.at, null, { consent: true })
     }
     case 'SubagentSpawned': {
       // The spawn may resolve after the subagent's turn completed: keep what the finish recorded.
@@ -258,16 +251,6 @@ function apply(state: NavState, s: Signal): NavState {
           a.agentId === s.agentId ? { ...a, tokens: a.tokens + s.tokens, done: true } : a),
       }
     }
-    case 'ToggleBand': {
-      const i = BAND_DISPLAYS.indexOf(state.display.band)
-      return { ...state, display: { ...state.display, band: BAND_DISPLAYS[(i + 1) % BAND_DISPLAYS.length]! } }
-    }
-    case 'SetBand':
-      return { ...state, display: { ...state.display, band: s.band } }
-    case 'ToggleLine':
-      return { ...state, display: { ...state.display, line: !state.display.line } }
-    case 'SetLine':
-      return { ...state, display: { ...state.display, line: s.line } }
     case 'SetMode': // the session switch (DD-35); a new session follows the repo again
       return { ...state, mode: { ...state.mode, session: s.mode === state.mode.repo ? null : s.mode } }
     case 'RootFollowed': // the same root and branch again is no change; re-reading the workflows is io's job (D-2, D-21.1)

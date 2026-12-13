@@ -198,7 +198,7 @@ const sid = () => `d38-${++seq}`
 const chg = (appetite: string): Change =>
   ({ id: 'x', appetite, done: 3, total: 9, groups: [], planHash: '', hasDesign: true, hasTasks: true, archived: false })
 const started = (appetite: string): Signal[] => [
-  { kind: 'Started', id: sid(), sessionId: 's', band: 'folded', statusLine: true, interactive: true },
+  { kind: 'Started', id: sid(), sessionId: 's',interactive: true },
   { kind: 'ThresholdsRead', id: sid(), raw: SESSION_THRESHOLDS },
   { kind: 'WorkflowsRead', id: sid(), workflows: shipped, errors: [], mode: 'loose', at: 1 },
   { kind: 'ChangeRead', id: sid(), change: chg(appetite), openChanges: 1, at: 2 },

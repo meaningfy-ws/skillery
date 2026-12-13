@@ -22,7 +22,7 @@ const change = (done: number, total: number, over: Partial<Change> = {}): Change
   ({ id: 'x', appetite: 'MEDIUM', done, total, groups: [], planHash: '', hasDesign: true, hasTasks: true, archived: false, ...over })
 
 const run = (...signals: Signal[]): NavState =>
-  signals.reduce(reduce, reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's', band: 'folded', statusLine: true, interactive: true }))
+  signals.reduce(reduce, reduce(EMPTY, { kind: 'Started', id: id(), sessionId: 's',interactive: true }))
 const workflows: Signal = { kind: 'WorkflowsRead', id: 'wf', workflows: defaults.workflows, errors: [], mode: 'loose', at: 1 }
 const read = (c: Change | null, at = 2): Signal => ({ kind: 'ChangeRead', id: id(), change: c, openChanges: c ? 1 : 0, at })
 const rooted = (branch: string, path = '/r'): Signal =>
