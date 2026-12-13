@@ -7,8 +7,12 @@ import { bandView, lineText, shortTitle, toneOf } from './view.ts'
 const env = { now: 0, home: '', commands: [] }
 const rowOf = (s: NavState, label: string) => bandView(s, env).details.rows.find(r => r.label === label)
 
+// These cases are about the view, not the mode: they start from a loose state (strict is the default, D-6), so
+// the line carries no mode and the mode cases below say theirs.
+const LOOSE: NavState = { ...EMPTY, mode: { repo: 'loose', session: null } }
+
 const apply: NavState = {
-  ...EMPTY,
+  ...LOOSE,
   change: { id: 'navigator', appetite: 'VERY LARGE', done: 12, total: 40, groups: [], planHash: '', hasDesign: true, hasTasks: true, archived: false },
   openChanges: 1,
   phase: 'apply',
@@ -48,8 +52,9 @@ test('the stages row marks done, current and next, with short titles', () => {
 })
 
 test('TC-02 (view) no open change: the line says so, the band has no next step and no warning', () => {
-  assert.equal(lineText(EMPTY), 'navigator · no repository')
-  const v = bandView(EMPTY, env)
+  assert.equal(lineText(LOOSE), 'navigator · no repository')
+  assert.equal(lineText(EMPTY), 'navigator · no repository · ● strict') // strict by default (D-6)
+  const v = bandView(LOOSE, env)
   assert.deepEqual([v.now, v.next, v.warning], ['no repository', null, null])
 })
 

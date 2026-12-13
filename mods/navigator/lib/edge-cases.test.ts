@@ -126,9 +126,9 @@ test('extends: a file that breaks required fields after the merge is reported; t
   }
 })
 
-test('extends: a malformed repo strict file does not make the repo strict; the default stays', () => {
+test('extends: a malformed repo mode is reported and does not change the mode; the default stays (strict, D-6)', () => {
   const r = resolveWorkflows(DEFAULT_SOURCES, [src('b', '{"name": "epic-delivery", "extends": "epic-delivery", "mode": "STRICT"}')])
-  assert.equal(r.mode, 'loose')
+  assert.equal(r.mode, 'strict')
   assert.equal(r.errors.length, 1)
 })
 
@@ -584,7 +584,8 @@ test('s3 strict: an accepted over-spawn is not denied; the model rewrite still a
 test('s3 strict archive: open plan drift denies with the remedy and accept command; accepted allows', () => {
   const s = reduce(applyState('strict'), planRead('plan:outside:a.ts'))
   const d = decideArchive(s)
-  assert.ok('deny' in d && d.deny.includes('/openspec-update-change navigator') && d.deny.includes('/navigator accept plan:outside:a.ts'))
+  assert.ok('deny' in d && d.deny.includes('/openspec-update-change navigator') && !d.deny.includes('accept'))
+  assert.ok('deny' in d && d.person.includes('navigator: accept plan:outside:a.ts "<reason>"'))
   assert.deepEqual(decideArchive(reduce(s, { kind: 'Accepted', id: id(), keys: ['plan:outside:a.ts'] })), { allow: true })
 })
 

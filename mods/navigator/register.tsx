@@ -8,7 +8,7 @@ import { decideArchive, decideCommit, decideSpawn, reminder } from './lib/strict
 import { parseAccept } from './lib/deviations.ts'
 import { bandView, toneOf, type BandAction, type Tone } from './lib/view.ts'
 import { isArchive, isCommit } from './lib/workflow.ts'
-import { BAND_ARGS, SESSION_MOVES, accept, acceptFromBand, act, check, commandNames, ensureRoot, readAcceptedSignal,
+import { BAND_ARGS, SESSION_MOVES, accept, acceptFromBand, act, check, commandNames, denied, denyOpts, ensureRoot, readAcceptedSignal,
   checkPr, homeDir, readChangeSignal, readPlanSignal, reconcileFromBand, recordCall, rootSubagent, send, start, state, trackSkillCall,
   turnEndedSignal, validate } from './io.ts'
 
@@ -77,8 +77,9 @@ export const register: Register = (on, options) => {
     // Strict mode decides before the command runs (design §7); loose never blocks.
     if (e.tool === 'Bash') {
       const s = await state($)
-      const d = isCommit(e.command) ? decideCommit(s) : isArchive(e.command) ? decideArchive(s) : null
-      if (d && 'deny' in d) return { deny: d.deny }
+      const o = await denyOpts($)
+      const d = isCommit(e.command) ? decideCommit(s, o) : isArchive(e.command) ? decideArchive(s, o) : null
+      if (d && 'deny' in d) return denied($, d)
     }
     const result = await trackSkillCall($, e, () => next(e))
     if (result.deny === undefined) await recordCall($, e, !!result.isError)
@@ -98,8 +99,8 @@ export const register: Register = (on, options) => {
       type: e.subagentType, description: e.description, ...(e.parentAgentId ? { agentId: e.parentAgentId } : {}) })
     const s = await state($)
     const rewriteTo = rewriteModel(s, e.model, e.parentModel)
-    const d = decideSpawn(s, overspawnNow(s), rewriteTo)
-    if ('deny' in d) return { deny: d.deny }
+    const d = decideSpawn(s, overspawnNow(s), rewriteTo, await denyOpts($))
+    if ('deny' in d) return denied($, d)
     // Pending until it resolves: a skill prompt in between is that subagent's preload (D-4).
     await send($, { kind: 'SpawnStarted', id: `spawnpending:${e.tool_use_id}`, toolUseId: e.tool_use_id, type: e.subagentType,
       at: await $.clock.now() })
@@ -122,8 +123,9 @@ export const register: Register = (on, options) => {
   }).catch(($, e, next) => next(e))
 
   on('command.run', { command: 'opsx:archive' }, async ($, e, next) => {
-    const d = decideArchive(await state($))
-    return 'deny' in d ? { text: d.deny, isTextDisplayOnly: true } : next(e)
+    const d = decideArchive(await state($), await denyOpts($))
+    // The person typed this command and the text is display-only: it shows the person both the reason and the way out.
+    return 'deny' in d ? { text: `${d.deny}\n${d.person}`, isTextDisplayOnly: true } : next(e)
   }).catch(($, e, next) => next(e))
 
   on('session.compact', async ($, e, next) => {

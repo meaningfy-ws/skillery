@@ -78,8 +78,9 @@ test('make build-docs-old does not pass docs-gate', () => {
   assert.equal(docs(cmd('make build-docs-old', 4)).phase, 'inventory')
 })
 
-test('make build-docs inside a quoted string passes docs-gate (accepted engine behaviour, DL-7.2)', () => {
-  assert.equal(docs(cmd('echo "make build-docs"', 4)).phase, 'cold-read')
+test('make build-docs inside a quoted string or an echo does not pass docs-gate (D-3, task 2.6; DL-7.2 accepted it before)', () => {
+  assert.equal(docs(cmd('echo "make build-docs"', 4)).phase, 'inventory')
+  assert.equal(docs(cmd('echo make build-docs', 4)).phase, 'inventory')
 })
 
 const published = (command: string) =>

@@ -335,3 +335,9 @@ Taken by the lead in stage 2, 2026-12-13.
   texts. The person's message goes out as a toast.
 - **DD-19 Review of the stage.** No `RISK-` row names these files, so the two grouped runs of LARGE.
   The adversarial tester runs after 2.8, the riskiest task: INV-1 rests on it.
+- **DD-20 Repository files that disagree on the mode keep it strict (D-6).** One valid file says
+  loose, another says strict: strict.
+- **DD-21 How a quoted argument is read (D-3).** A quote holding one word and no shell character is
+  read as typed (`--base "develop"`); any other quote is blanked, so a commit message that mentions a
+  command matches nothing. A command behind a wrapper (`sudo`, `time`) matches only after the
+  normaliser, so task 2.8 makes `matchesCommand` read normalised segments.

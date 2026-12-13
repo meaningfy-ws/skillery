@@ -13,6 +13,7 @@ import { planHash } from './lib/plan-hash.ts'
 import { decideFallback, decideRoot, dirOf, editRoot, needsRoot, parseRevParse, rebranched, relativeTo, startRoot,
   type Tree } from './lib/root.ts'
 import { EMPTY, reduce, revive, type BandDisplay, type NavState, type Root, type Settings, type Signal } from './lib/state.ts'
+import type { DenyOpts } from './lib/strict.ts'
 import { lineText } from './lib/view.ts'
 import { isPrMerge, resolveWorkflows, type Source } from './lib/workflow.ts'
 
@@ -349,6 +350,18 @@ export async function act($: EngineInterface, line: string): Promise<boolean> {
   // A slash command runs through the command channel; prompt.submit refuses a text starting with `/`.
   void $.command.run({ command: cmd.command, args: cmd.args }).catch((err: Error) => $.ui.toast(`navigator: /${cmd.command} did not run: ${err.message}`))
   return true
+}
+
+/** The texts of a strict denial for this client (D-6): Orca is told by its scratch folder variable (D-12, DD-5), and the
+ *  person also gets the `/navigator` lines this module understands until typed verbs land (DD-18). */
+export async function denyOpts($: EngineInterface): Promise<DenyOpts> {
+  return { orca: !!(await $.env.get('ORCA_CHAT_SCRATCH_DIR')), slash: true }
+}
+
+/** A denial: the model's reason is returned, the person's message is shown as a toast (DD-18). */
+export function denied($: EngineInterface, d: { deny: string; person: string }) {
+  $.ui.toast(d.person)
+  return { deny: d.deny }
 }
 
 /** `$HOME`, for the band's `~`; empty when unset. */

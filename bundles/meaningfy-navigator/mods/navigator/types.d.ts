@@ -38,14 +38,22 @@ export type Phase = {
   allow?: string[]
   gates?: string[]
   criteria?: { succeeds: string; fails: string }
+  deny?: DenyRule[] // tools the model may not use on these paths while in the phase (D-9)
   enter: { skills?: string[]; agents?: string[]; change?: ChangePredicate | ChangePredicate[] }
 }
 
+/** A phase's tool limit: `tools` on `paths` inside the repository, but not on `except` (D-9). */
+export type DenyRule = { tools: string[]; paths: string[]; except?: string[] }
+
+/** The actions a gate can guard (D-5). */
+export type GuardAction = 'ship' | 'merge' | 'publish' | 'archive'
+
 export type Gate =
   | { kind: 'command'; match: string; run?: string }
+  | { kind: 'check'; run: string; inline?: boolean; timeout?: number; guards?: GuardAction[] } // D-3
   | { kind: 'skill'; skill: string }
   | { kind: 'consent'; shown: string; before: string }
-  | { kind: 'file'; glob: string }
+  | { kind: 'file'; glob: string; guards?: GuardAction[] }
 
 export type Review = {
   challenge: string

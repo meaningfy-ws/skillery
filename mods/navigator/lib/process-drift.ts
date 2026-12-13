@@ -2,7 +2,7 @@
 // clears every warning key (DD-38).
 
 import type { GateState, NavState, Phase, Warning, Workflow } from './state.ts'
-import { bare, globRegex } from './workflow.ts'
+import { bare, globRegex, matchesCommand } from './workflow.ts'
 
 const warning = (key: string, message: string, remedy: string | null, owner: string): Warning =>
   ({ key, message, remedy, owner })
@@ -116,7 +116,7 @@ export function onCommand(s: NavState, w: Workflow, command: string): { warnings
   for (const p of w.phases) {
     for (const id of p.gates ?? []) {
       const g = w.gates?.[id]
-      if (g?.kind !== 'consent' || !new RegExp(g.before).test(command)) continue
+      if (g?.kind !== 'consent' || !matchesCommand(g.before, command)) continue
       if (!consent[id]) warnings.push(gateWarning(w, p, id))
       consent[id] = false
     }
@@ -134,7 +134,7 @@ type Gates = Record<string, GateState>
 export function gatesAfterCommand(gates: Gates, w: Workflow, command: string, ok: boolean, at: number): Gates {
   const out = { ...gates }
   for (const [id, g] of Object.entries(w.gates ?? {})) {
-    if (g.kind === 'command' && new RegExp(g.match).test(command)) out[id] = { state: ok ? 'ok' : 'fail', at, detail: command }
+    if (g.kind === 'command' && matchesCommand(g.match, command)) out[id] = { state: ok ? 'ok' : 'fail', at, detail: command }
   }
   return out
 }

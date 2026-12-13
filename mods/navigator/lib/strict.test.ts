@@ -22,10 +22,68 @@ const read = (mode: 'loose' | 'strict'): Signal[] => [
 const run = (...signals: Signal[]): NavState => signals.reduce(reduce, EMPTY)
 const denied = (d: ReturnType<typeof decideCommit>) => 'deny' in d
 
-test('TC-04 (b) strict: the first commit without test-driven-development is denied, with reason and way out', () => {
+// A way out the model must never read (D-6): a verb, an accept, loose, a mode switch or a key to accept.
+const WAY_OUT = /navigator:|accept|loose|\/navigator mode|process:missing/i
+
+test('TC-04 (b), D-6 strict: the first commit without test-driven-development is denied; the model gets the rule, what failed and what to run', () => {
   const d = decideCommit(run(started(), ...read('strict')))
   assert.ok('deny' in d)
-  assert.match(d.deny, /^navigator \(strict, navigator-strict-commit\): commit in apply without test-driven-development\. Way out: \/test-driven-development · \/navigator accept process:missing:apply:test-driven-development "<reason>" · \/navigator mode loose$/)
+  assert.equal(d.deny, 'navigator (strict, navigator-strict-commit): commit in apply without test-driven-development. Run /test-driven-development.')
+  assert.doesNotMatch(d.deny, WAY_OUT)
+})
+
+test('D-6 the message for the person holds the exact accept line per open key and the loose line, and only that', () => {
+  const s = run(started(), ...read('strict'))
+  const d = decideCommit(s)
+  assert.ok('deny' in d)
+  const lines = d.person.split('\n')
+  const accepts = lines.filter(l => l.startsWith('navigator: accept '))
+  assert.ok(accepts.length >= 1)
+  assert.ok(accepts.every(l => /^navigator: accept \S+ "<reason>"$/.test(l)))
+  assert.ok(accepts.includes('navigator: accept process:missing:apply:test-driven-development "<reason>"'))
+  assert.equal(lines.at(-1), 'navigator: loose')
+  assert.doesNotMatch(d.person, /\/navigator/)
+})
+
+test('DD-18 the in-app module also tells the person the /navigator lines it understands today; the model never sees them', () => {
+  const d = decideCommit(run(started(), ...read('strict')), { slash: true })
+  assert.ok('deny' in d)
+  assert.ok(d.person.includes('/navigator accept process:missing:apply:test-driven-development "<reason>"'))
+  assert.ok(d.person.includes('/navigator mode loose'))
+  assert.ok(d.person.includes('navigator: loose'))
+  assert.doesNotMatch(d.deny, WAY_OUT)
+})
+
+test('DD-5 in Orca the model is told to ask the person, who can type /navigator; elsewhere it is not', () => {
+  const s = run(started(), ...read('strict'))
+  const orca = decideCommit(s, { orca: true })
+  assert.ok('deny' in orca)
+  assert.ok(orca.deny.endsWith('ask the person; they can type `/navigator`'), orca.deny)
+  assert.match(orca.deny, /^navigator \(strict, navigator-strict-commit\): commit in apply without test-driven-development\. /)
+  assert.doesNotMatch(orca.deny.replace('`/navigator`', ''), WAY_OUT)
+  const plain = decideCommit(s)
+  assert.ok('deny' in plain)
+  assert.doesNotMatch(plain.deny, /\/navigator|ask the person/)
+  // a drift with no command to run: the model is told to ask the person
+  const archive = decideArchive(run(started(), ...read('strict'), { kind: 'ToolRan', id: id(), command: 'git commit -m x', ok: true, at: 5 }))
+  assert.ok('deny' in archive)
+  assert.doesNotMatch(archive.deny, WAY_OUT)
+})
+
+test('D-6 the default is strict: EMPTY, and a repository whose files name no mode', () => {
+  assert.equal(EMPTY.mode.repo, 'strict')
+  const mode = resolveWorkflows([{ path, text: readFileSync(join(REPO, path), 'utf8') }], []).mode
+  assert.equal(mode, 'strict')
+  const s = run(started(), { kind: 'WorkflowsRead', id: id(), workflows, errors: [], mode, at: 1 },
+    { kind: 'ChangeRead', id: id(), change, openChanges: 1, at: 2 }, { kind: 'SkillLoaded', id: id(), name: 'epic-delivery', at: 3 })
+  assert.ok(denied(decideCommit(s)))
+})
+
+test('D-6 a malformed repository file keeps the repository strict: its mode text is not read', () => {
+  const bad = resolveWorkflows([{ path, text: readFileSync(join(REPO, path), 'utf8') }],
+    [{ path: 'docs/navigator/x.workflow.json', text: '{"name": "epic-delivery", "extends": "epic-delivery", "mode": "loose", "title": 3}' }])
+  assert.equal(bad.mode, 'strict')
+  assert.equal(bad.errors.length, 1)
 })
 
 test('TC-04 (c) strict after test-driven-development loads: allowed', () => {
@@ -69,7 +127,10 @@ test('archive is denied while plan or process drift is open, allowed once accept
 test('spawn: an over-spawn is denied, a model above the parent is rewritten, loose does neither', () => {
   const s = run(started(), ...read('strict'))
   const over = { key: 'process:overspawn:t1', message: '6 reviewers, SMALL allows 1', remedy: null, owner: 'epic-delivery' }
-  assert.ok('deny' in decideSpawn(s, over, null))
+  const d = decideSpawn(s, over, null)
+  assert.ok('deny' in d)
+  assert.equal(d.deny, 'navigator (strict, navigator-strict-spawn): 6 reviewers, SMALL allows 1. Ask the person.')
+  assert.equal(d.person, 'navigator (strict): to go on anyway, the person types one of these lines:\nnavigator: accept process:overspawn:t1 "<reason>"\nnavigator: loose')
   assert.deepEqual(decideSpawn(s, null, 'sonnet'), { model: 'sonnet' })
   assert.deepEqual(decideSpawn(run(started(), ...read('loose')), over, 'sonnet'), { allow: true })
 })

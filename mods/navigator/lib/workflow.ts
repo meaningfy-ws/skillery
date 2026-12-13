@@ -135,7 +135,7 @@ function activateError(a: unknown, at: string): string | null {
 
 function phaseError(p: unknown, at: string): string | null {
   if (!isObj(p)) return `${at}: not an object`
-  const extra = Object.keys(p).find(k => !['id', 'owner', 'expect', 'allow', 'gates', 'enter', 'criteria'].includes(k))
+  const extra = Object.keys(p).find(k => !['id', 'owner', 'expect', 'allow', 'gates', 'enter', 'criteria', 'deny'].includes(k))
   if (extra) return `${at}: unknown key '${extra}'`
   if (!isStr(p.id) || !isStr(p.owner)) return `${at}: needs 'id' and 'owner'`
   if (!Array.isArray(p.expect)) return `${at}.expect must be a list`
@@ -151,6 +151,10 @@ function phaseError(p: unknown, at: string): string | null {
       return `${at}.criteria must be {succeeds, fails}, each a non-empty string`
     }
   }
+  if ('deny' in p) {
+    const e = denyError(p.deny, `${at}.deny`)
+    if (e) return e
+  }
   if (!isObj(p.enter)) return `${at}.enter must be an object`
   for (const [k, v] of Object.entries(p.enter)) {
     if (k === 'skills' || k === 'agents') { if (!isStrs(v)) return `${at}.enter.${k} must be a list of names` }
@@ -164,25 +168,61 @@ function phaseError(p: unknown, at: string): string | null {
   return null
 }
 
+/** The actions a gate can guard (D-5); the guard of stage 3 reads them. */
+export const GUARD_ACTIONS = ['ship', 'merge', 'publish', 'archive'] as const
+/** A `check` gate's kill limit in seconds when the file gives none (D-3); read here, nowhere else. */
+export const CHECK_TIMEOUT_S = 900
+
 const GATE_FIELDS: Record<string, { required: string[]; optional: string[]; regex: string[] }> = {
   command: { required: ['match'], optional: ['run'], regex: ['match'] },
+  check: { required: ['run'], optional: ['inline', 'timeout', 'guards'], regex: [] },
   skill: { required: ['skill'], optional: [], regex: [] },
   consent: { required: ['shown', 'before'], optional: [], regex: ['shown', 'before'] },
-  file: { required: ['glob'], optional: [], regex: [] },
+  file: { required: ['glob'], optional: ['guards'], regex: [] },
 }
 
 function gateError(g: unknown, at: string): string | null {
   if (!isObj(g)) return `${at}: not an object`
   const kind = GATE_FIELDS[g.kind as string]
   if (!kind) return `${at}.kind: unknown '${String(g.kind)}'`
+  if ('guards' in g && !kind.optional.includes('guards')) return `${at}: 'guards' only on a check or file gate (D-5)`
   const allowed = ['kind', ...kind.required, ...kind.optional]
   const extra = Object.keys(g).find(k => !allowed.includes(k))
   if (extra) return `${at}: unknown key '${extra}'`
   const missing = kind.required.find(k => !isStr(g[k]))
   if (missing) return `${at}: needs '${missing}'`
   if ('run' in g && !isStr(g.run)) return `${at}.run must be a command line`
+  if ('inline' in g && typeof g.inline !== 'boolean') return `${at}.inline must be true or false`
+  if ('timeout' in g && !(typeof g.timeout === 'number' && Number.isFinite(g.timeout) && g.timeout > 0)) {
+    return `${at}.timeout must be a positive number of seconds`
+  }
+  if ('guards' in g) {
+    const list = g.guards
+    const bad = Array.isArray(list) ? list.find(a => !(GUARD_ACTIONS as readonly unknown[]).includes(a)) : undefined
+    if (!Array.isArray(list) || list.length === 0 || bad !== undefined) {
+      return `${at}.guards must be a non-empty list of ${GUARD_ACTIONS.join(', ')}${bad !== undefined ? `; unknown '${String(bad)}'` : ''}`
+    }
+  }
   for (const k of kind.regex) if (regexError(g[k])) return `${at}.${k}: ${regexError(g[k])}`
   if (g.kind === 'file' && globError(g.glob as string)) return `${at}.glob: ${globError(g.glob as string)}`
+  return null
+}
+
+/** Phase `deny` rules (D-9): `{tools, paths, except?}`, lists of names and globs. */
+function denyError(d: unknown, at: string): string | null {
+  if (!Array.isArray(d)) return `${at} must be a list of rules`
+  for (const [i, r] of d.entries()) {
+    const here = `${at}[${i}]`
+    if (!isObj(r)) return `${here}: not an object`
+    const extra = Object.keys(r).find(k => !['tools', 'paths', 'except'].includes(k))
+    if (extra) return `${here}: unknown key '${extra}'`
+    for (const k of ['tools', 'paths'] as const) {
+      if (!isStrs(r[k]) || (r[k] as string[]).length === 0) return `${here}.${k} must be a non-empty list of strings`
+    }
+    if ('except' in r && !isStrs(r.except)) return `${here}.except must be a list of globs`
+    const bad = [...(r.paths as string[]), ...((r.except as string[] | undefined) ?? [])].find(g => globError(g))
+    if (bad !== undefined) return `${here}.${(r.paths as string[]).includes(bad) ? 'paths' : 'except'}: ${globError(bad)}`
+  }
   return null
 }
 
@@ -265,7 +305,8 @@ export function parseWorkflow(src: Source, origin: Origin): { workflow: Workflow
 
 export type Resolved = { workflows: Workflow[]; errors: string[]; mode: 'loose' | 'strict' }
 
-/** Defaults, then repo files on top (design §4.3). A bad file is reported and skipped; its default stays. */
+/** Defaults, then repo files on top (design §4.3). A bad file is reported and skipped; its default stays.
+ *  The mode is strict unless a valid repo file names loose and none names strict (D-6); a bad file's text is never read. */
 export function resolveWorkflows(defaults: Source[], repo: Source[]): Resolved {
   const errors: string[] = []
   const byName = new Map<string, Workflow>()
@@ -274,7 +315,7 @@ export function resolveWorkflows(defaults: Source[], repo: Source[]): Resolved {
     if ('error' in r) errors.push(r.error)
     else byName.set(r.workflow.name, { ...r.workflow, source: src.path })
   }
-  let mode: Resolved['mode'] = 'loose'
+  const modes: Workflow['mode'][] = []
   for (const src of repo) {
     const r = parseWorkflow(src, 'repo')
     if ('error' in r) {
@@ -297,9 +338,10 @@ export function resolveWorkflows(defaults: Source[], repo: Source[]): Resolved {
         continue
       }
     }
-    if (merged.mode === 'strict') mode = 'strict'
+    modes.push(merged.mode)
     byName.set(merged.name, { ...merged, source: src.path })
   }
+  const mode: Resolved['mode'] = modes.includes('loose') && !modes.includes('strict') ? 'loose' : 'strict'
   return { workflows: [...byName.values()], errors, mode }
 }
 
@@ -322,10 +364,13 @@ export function namesIn(w: Workflow): string[] {
 export const bare = (name: string) => name.slice(name.lastIndexOf(':') + 1)
 
 // Commands are matched where a shell segment starts, never inside a quoted string or a grep (DD-41).
-// A segment may start with environment assignments (`FOO=1 git commit`); quoted text is blanked first.
+// A segment may start with environment assignments (`FOO=1 git commit`). Quoted text is read first (D-3): a
+// one-word quote with no shell character is an argument as typed (`--base "develop"` is `--base develop`);
+// any other quote is free text, blanked, so a mention matches nothing.
 const SEG = String.raw`(?:^|[;&|(]\s*|\n\s*)(?:\w+=\S*\s+)*`
 const at = (re: string) => { const r = new RegExp(`${SEG}${re}`); return { test: (c: string) => r.test(unquote(c)) } }
-const unquote = (c: string) => c.replace(/"(?:[^"\\]|\\.)*"|'[^']*'/g, '""')
+const unquote = (c: string) => c.replace(/"((?:[^"\\]|\\.)*)"|'([^']*)'/g,
+  (_, d: string | undefined, s: string | undefined) => (/^[^\s;&|()<>$`\\"']+$/.test(d ?? s ?? '') ? (d ?? s)! : '""'))
 const COMMIT = at(String.raw`git(?:\s+-[Cc]\s+\S+)*\s+commit\b`)
 const ARCHIVE = at(String.raw`openspec\s+archive\b`)
 const SHIP = at(String.raw`(?:git(?:\s+-[Cc]\s+\S+)*\s+push|gh\s+pr\s+create)\b`)

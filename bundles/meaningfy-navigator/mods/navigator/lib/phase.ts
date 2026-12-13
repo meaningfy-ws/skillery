@@ -81,8 +81,8 @@ export function advanceOn(w: Workflow, phases: Phase[], current: string, ev: Adv
     for (const id of p?.gates ?? []) {
       const g = w.gates?.[id]
       const passed = (ev.command !== undefined && g &&
-        ((g.kind === 'command' && new RegExp(g.match).test(ev.command)) ||
-         (g.kind === 'consent' && new RegExp(g.before).test(ev.command)))) ||
+        ((g.kind === 'command' && matchesCommand(g.match, ev.command)) ||
+         (g.kind === 'consent' && matchesCommand(g.before, ev.command)))) ||
         (g !== undefined && g.kind === 'file' && ev.file !== undefined && globRegex(g.glob).test(ev.file))
       if (passed && noEnter(phases[k + 1])) return phases[k + 1]!.id
       if (ev.consent && g?.kind === 'consent' && k > i && noEnter(p)) return p!.id

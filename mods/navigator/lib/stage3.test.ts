@@ -151,10 +151,11 @@ test('now line: elapsed counts in the milliseconds $.clock.now() gives, as start
 const labels = (s: NavState) => bandView(s, env).details.actions.map(a => a.label)
 
 test('Details: actions offer only what applies; Archive check only on an open change, Mode always', () => {
-  assert.deepEqual(labels({ ...EMPTY, change }), ['Archive check', 'Switch to strict'])
-  assert.deepEqual(labels(EMPTY), ['Switch to strict'])
+  const loose = { ...EMPTY, mode: { repo: 'loose' as const, session: null } } // strict is the default (D-6)
+  assert.deepEqual(labels({ ...loose, change }), ['Archive check', 'Switch to strict'])
+  assert.deepEqual(labels(loose), ['Switch to strict'])
   assert.ok(!labels({ ...EMPTY, change: { ...change, archived: true } }).includes('Archive check'))
-  assert.deepEqual(labels({ ...EMPTY, mode: { repo: 'strict', session: null } }), ['Switch to loose'])
+  assert.deepEqual(labels(EMPTY), ['Switch to loose'])
 })
 
 test('Details: Reconcile EPIC carries its two steps, Validate and Review their command lines', () => {
@@ -184,8 +185,9 @@ test('the appetite row: no groups when a stages row shows, "diff truncated" when
 })
 
 test('status line: no change for the branch, no repository, strict kept', () => {
-  assert.equal(lineText({ ...EMPTY, root }), 'navigator · no change for branch feature/c')
-  assert.equal(lineText(EMPTY), 'navigator · no repository')
-  assert.equal(lineText({ ...EMPTY, root, mode: { repo: 'strict', session: null } }), 'navigator · no change for branch feature/c · ● strict')
-  assert.equal(lineText({ ...EMPTY, mode: { repo: 'strict', session: null } }), 'navigator · no repository · ● strict')
+  const loose = { ...EMPTY, mode: { repo: 'loose' as const, session: null } } // strict is the default (D-6)
+  assert.equal(lineText({ ...loose, root }), 'navigator · no change for branch feature/c')
+  assert.equal(lineText(loose), 'navigator · no repository')
+  assert.equal(lineText({ ...EMPTY, root }), 'navigator · no change for branch feature/c · ● strict')
+  assert.equal(lineText(EMPTY), 'navigator · no repository · ● strict')
 })

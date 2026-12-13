@@ -13,38 +13,53 @@ export const STRICT_RULES = [
 ] as const
 
 export type RuleId = (typeof STRICT_RULES)[number]['id']
-export type Decision = { allow: true } | { deny: string } | { model: string }
+/** A denial has two texts (D-6): `deny` goes to the model and names no way out; `person` goes to the person. */
+export type Decision = { allow: true } | { deny: string; person: string } | { model: string }
+/** `orca`: the client is Orca, where the person does not see the hook's message (DD-5). `slash`: also give the person
+ *  the `/navigator` lines the in-app module understands until its typed verbs land (DD-18); never for the hook. */
+export type DenyOpts = { orca?: boolean; slash?: boolean }
 
 const ALLOW: Decision = { allow: true }
 
-/** The fixed deny template: the reason, then every way out. */
-export function denyText(id: RuleId, w: Warning): string {
-  const ways = [...(w.remedy ? [`/${w.remedy}`] : []), `/navigator accept ${w.key} "<reason>"`, '/navigator mode loose']
-  return `navigator (strict, ${id}): ${w.message}. Way out: ${ways.join(' · ')}`
+/** The reason for the model (D-6): the rule, what failed, and the command to run or "ask the person". No way out. */
+export function denyText(id: RuleId, w: Warning, orca = false): string {
+  const what = `navigator (strict, ${id}): ${w.message}.`
+  if (orca) return `${what} ${w.remedy ? `Run /${w.remedy}, or ask` : 'Ask'} the person; they can type \`/navigator\``
+  return `${what} ${w.remedy ? `Run /${w.remedy}.` : 'Ask the person.'}`
 }
 
+/** The message for the person (D-6): the exact accept line of each open key, and the line that drops to loose. */
+export function personText(keys: string[], slash = false): string {
+  const typed = [...keys.map(k => `navigator: accept ${k} "<reason>"`), 'navigator: loose']
+  const here = slash ? ['In this app you can also type:', ...keys.map(k => `/navigator accept ${k} "<reason>"`), '/navigator mode loose'] : []
+  return ['navigator (strict): to go on anyway, the person types one of these lines:', ...typed, ...here].join('\n')
+}
+
+const deny = (id: RuleId, open: Warning[], o: DenyOpts): Decision =>
+  ({ deny: denyText(id, open[0]!, o.orca), person: personText([...new Set(open.map(w => w.key))], o.slash) })
+
 /** navigator-strict-commit: PD-1's condition now, before the commit runs, or an open gate warning of the phase. */
-export function decideCommit(s: NavState): Decision {
+export function decideCommit(s: NavState, o: DenyOpts = {}): Decision {
   const here = isStrict(s) ? currentPhase(s) : undefined
   if (!here) return ALLOW
   const { p } = here
   const gate = s.warnings.filter(w => w.key.startsWith(`process:gate:${p.id}:`))
-  const first = [...onCommit(s, p), ...gate].find(w => isOpen(s, w))
-  return first ? { deny: denyText('navigator-strict-commit', first) } : ALLOW
+  const open = [...onCommit(s, p), ...gate].filter(w => isOpen(s, w))
+  return open.length ? deny('navigator-strict-commit', open, o) : ALLOW
 }
 
 /** navigator-strict-archive: any open plan or process drift. */
-export function decideArchive(s: NavState): Decision {
+export function decideArchive(s: NavState, o: DenyOpts = {}): Decision {
   if (!isStrict(s)) return ALLOW
-  const first = openDrift(s)[0]
-  return first ? { deny: denyText('navigator-strict-archive', first) } : ALLOW
+  const open = openDrift(s)
+  return open.length ? deny('navigator-strict-archive', open, o) : ALLOW
 }
 
 /** navigator-strict-spawn: an over-spawn (PD-8) is denied; a model above the parent's with no
- *  declared model (PD-7) is rewritten to the parent's. `dispatch.ts` decides both. */
-export function decideSpawn(s: NavState, overspawn: Warning | null, rewriteTo: string | null): Decision {
+ *  declared model (PD-7) is rewritten to the parent's (task 2.8 turns that into a denial). `dispatch.ts` decides both. */
+export function decideSpawn(s: NavState, overspawn: Warning | null, rewriteTo: string | null, o: DenyOpts = {}): Decision {
   if (!isStrict(s)) return ALLOW
-  if (overspawn && !s.accepted.includes(overspawn.key)) return { deny: denyText('navigator-strict-spawn', overspawn) }
+  if (overspawn && !s.accepted.includes(overspawn.key)) return deny('navigator-strict-spawn', [overspawn], o)
   return rewriteTo ? { model: rewriteTo } : ALLOW
 }
 
