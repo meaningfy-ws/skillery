@@ -76,6 +76,10 @@ a file (form: `epic-delivery`).
    The PLAN's depth follows the appetite: a TINY or SMALL PLAN keeps the sections
    the gate scores and stays short in each. For every test the PLAN moves or rewrites, it lists the
    lane that still runs it in CI and what it still proves.
+   **Spec deltas** (`changes/<id>/specs/`): at LARGE and above one subagent writes them
+   (`guardrails`, *Subagent dispatch*), also on a re-shape; at TINY to MEDIUM you write them
+   inline, unless the developer asks for subagents (then at any appetite). Writing them inline at LARGE or above is a deviation: record it as a `DEC-` in
+   `design.md`, with the reason.
    **An oversized task is split at planning time.** Each task changes at most `task_max_files`
    files of `guardrails`' `assets/session-thresholds.json` (generated files aside), carries one
    behaviour (one scenario, or one outcome of the EPIC's solution outline, checked by one
