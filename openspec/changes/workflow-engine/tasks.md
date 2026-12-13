@@ -42,12 +42,12 @@ Four stages. Each task that adds logic is test-first (`make mods`). Scenarios ar
 
 ## 4. Migrate the eleven workflows and document (stage 4, DEC-9)
 
-- [ ] 4.1 Migrate the nine defaults and the two `docs/navigator/` files per T-2 (that session runs loose); the `reviews` block keeps its shape; `make bundles` (`design.md#d-3`, `#d-5`).
-- [ ] 4.2 One test per file, with the refused and allowed cases of T-2 (`design.md#d-5`, RISK-5).
-- [ ] 4.3 Docs: `docs/environment/navigator.md` (strict default, the person's verbs, overriding a check, known leaks), `docs/development/mods.md` (both runtimes, working on the engine, the number of mods), navigator text in `epic-delivery`, `guardrails`, `spec-stewardship`, `test-strategy` (`design.md#d-4`, `#d-6`).
-- [ ] 4.4 `tests/features/`: rewrite the band scenarios; add `workflow-engine.feature` for guarded actions, and an `@manual` feature for the Orca demo of the six proofs (`design.md#d-12`, `#d-5`).
-- [ ] 4.5 CHANGELOG `Unreleased`: **BREAKING** strict by default, display removed, the opt-out (DEC-5, `design.md#d-6`, `#d-13`).
-- [ ] 4.7 No Fresh-session offer at a stage merge inside an open EPIC (an open change whose `tasks.md` has an unticked build box); a merged PR after the archive still offers it: `session-thresholds.json` `task_boundary`, `docs/environment/navigator.md` (compaction after a stage merge), a `hygiene.test.ts` test, `navigator.md` out of `EXEMPT` in `tests/test_flow_delivery_text.py` (session-boundary-navigator seed, scope added by the owner 2026-12-13, DD-44).
+- [x] 4.1 Migrate the nine defaults and the two `docs/navigator/` files per T-2 (that session runs loose); the `reviews` block keeps its shape; `make bundles` (`design.md#d-3`, `#d-5`).
+- [x] 4.2 One test per file, with the refused and allowed cases of T-2 (`design.md#d-5`, RISK-5).
+- [x] 4.3 Docs: `docs/environment/navigator.md` (strict default, the person's verbs, overriding a check, known leaks), `docs/development/mods.md` (both runtimes, working on the engine, the number of mods), navigator text in `epic-delivery`, `guardrails`, `spec-stewardship`, `test-strategy` (`design.md#d-4`, `#d-6`).
+- [x] 4.4 `tests/features/`: rewrite the band scenarios; add `workflow-engine.feature` for guarded actions, and an `@manual` feature for the Orca demo of the six proofs (`design.md#d-12`, `#d-5`).
+- [x] 4.5 CHANGELOG `Unreleased`: **BREAKING** strict by default, display removed, the opt-out (DEC-5, `design.md#d-6`, `#d-13`).
+- [x] 4.7 No Fresh-session offer at a stage merge inside an open EPIC (an open change whose `tasks.md` has an unticked build box); a merged PR after the archive still offers it: `session-thresholds.json` `task_boundary`, `docs/environment/navigator.md` (compaction after a stage merge), a `hygiene.test.ts` test, `navigator.md` out of `EXEMPT` in `tests/test_flow_delivery_text.py` (session-boundary-navigator seed, scope added by the owner 2026-12-13, DD-44).
 - [ ] 4.6 `make validate` green; run the `@manual` feature in Orca and record it in `evidence/acceptance.md` (`design.md#goals--non-goals`).
 
 ## Roadmap
@@ -59,7 +59,7 @@ needs stage 2; 3.1 and 3.2 first, 3.9 last. Stage 4 needs stage 3; 4.1 before 4.
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6
 - [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.8 · [x] 2.9 · [x] 2.10
 - [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 3.8 · [x] 3.9
-- [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.7 · [ ] 4.6
+- [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [x] 4.7 · [ ] 4.6
 
 ## Verification
 
