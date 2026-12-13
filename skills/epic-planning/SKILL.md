@@ -1,6 +1,6 @@
 ---
 name: epic-planning
-description: Shape an EPIC from human seeds, then derive its clarity-gated PLAN. Specifications-first, Shape-Up style — the EPIC is the work shape (appetite, problem, solution outline, key decisions, rabbit-holes, no-gos) and IS the OpenSpec proposal; the PLAN is the derived executable breakdown (design + tasks) scored by the clarity gate (≥9/10). Drives seed intake and a myriad of clarifying questions, makes no silent assumptions. Trigger on "write/refine an EPIC", "shape this work", "plan this epic", "derive the plan", "turn these seed notes into an epic". For the living-spec lifecycle (archive, grooming, memory) use spec-stewardship; for the doc-first build loop use external stream-coding.
+description: "Shape an EPIC from human seeds, then derive its clarity-gated PLAN (design and tasks), Shape-Up style. Trigger on 'write an EPIC', 'shape this work', 'plan this epic', 'derive the plan', 'turn these seed notes into an epic'. Archive and grooming are spec-stewardship's."
 license: Apache 2.0
 metadata:
   purpose: software-development
@@ -9,6 +9,7 @@ metadata:
   posture: reusable
   stage: shape
   maturity: stable
+  invocation: entry
 ---
 
 # EPIC Planning
@@ -40,11 +41,9 @@ a file (form: `epic-delivery`).
    ADRs, sample data, and for brownfield a codebase analysis) and enumerate what you read. Read `references/seed-intake.md` before you
    start eliciting: it adds the seed sources, the elicitation discipline, the layout of
    `inputs/` and the format of the Q&A record.
-2. **Elicit** (`/opsx:explore` + `superpowers:brainstorming`). Drive a *myriad of clarifying
+2. **Elicit** (`/opsx:explore`). Drive a *myriad of clarifying
    questions*, **one concern per question, asked together in rounds**, to surface and decide every ambiguity, conflict, and
-   assumption **before** writing the EPIC. If `superpowers` is not installed, offer to install it
-   (`dependencies.yaml`); if the person declines, say that you work without it and lose its
-   brainstorming discipline, not this interview. Rounds per EPIC are capped by appetite: `TINY` and
+   assumption **before** writing the EPIC. Rounds per EPIC are capped by appetite: `TINY` and
    `SMALL` two, `MEDIUM` three, `LARGE` and above four; at the cap the gaps still open are recorded
    in the EPIC as assumptions for the developer, and no further round is sent. Confirm what you understood inside the
    next round, never in a turn of its own. Make no silent assumptions. **Include a test-scenario interview**: help the human enumerate

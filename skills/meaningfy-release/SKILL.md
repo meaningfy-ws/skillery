@@ -1,6 +1,6 @@
 ---
 name: meaningfy-release
-description: The Meaningfy release lifecycle — semantic versioning policy (MAJOR/MINOR/PATCH + -rc.N pre-releases), GitFlow release/hotfix branches, changelog + GitHub release notes, semi-automated releases via release-please, publishing Python libraries to PyPI with Trusted Publishing (OIDC, no tokens), opt-in supply-chain hardening (signing/provenance/SBOM), and release governance (SECURITY.md, yanking, deprecation). Use when cutting, versioning, publishing, or documenting a release. Trigger on "cut a release", "bump the version", "publish to PyPI", "write release notes", "release branch / hotfix", "yank a bad release", "how do we version this", "set up the release workflow".
+description: "The Meaningfy release lifecycle: semantic versioning, GitFlow release and hotfix branches, changelog and release notes, release-please, PyPI Trusted Publishing, supply-chain hardening. Trigger on 'cut a release', 'bump the version', 'publish to PyPI', 'write release notes', 'yank a bad release'."
 license: Apache 2.0
 metadata:
   purpose: devops
@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: release
   maturity: stable
+  invocation: entry
 ---
 
 # Meaningfy Release Lifecycle

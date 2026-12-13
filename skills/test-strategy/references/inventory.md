@@ -11,7 +11,7 @@ can be checked against its source.
 
 | Id | Check | What it checks | Owner | Moment |
 |---|---|---|---|---|
-| CHK-1 | Test-first loop | A failing test exists before the code | `skills/cosmic-python/SKILL.md` (Workflow); `skills/epic-delivery/references/team-and-briefs.md` (Builder); external `superpowers:test-driven-development` | each task |
+| CHK-1 | Test-first loop | A failing test exists before the code | `skills/cosmic-python/SKILL.md` (Workflow); `skills/epic-delivery/references/team-and-briefs.md` (Builder); `test-driven-development` | each task |
 | CHK-2 | Testing checklist (rules 1-22) | Test tier, doubles, fixtures, assertions, time, containers, quarantine, traceability, validated examples kept as tests | `skills/cosmic-python/references/testing-checklist.md` | writing or reviewing tests |
 | CHK-3 | Test tiers, markers and the marker-injection hook | A test lives in its tier folder and carries its marker (`--strict-markers`) | `skills/project-setup/references/testing-setup.md` (tiers; markers by path); `skills/project-setup/SKILL.md` (Decisions, D5) | project setup; each test |
 | CHK-4 | Coverage gate | `fail_under = 80` on the package | `skills/project-setup/references/testing-setup.md` (Coverage); `skills/project-setup/references/ci-and-infra.md` (CI philosophy) | CI |
@@ -118,7 +118,7 @@ can be checked against its source.
 | CHK-105 | Repository's own check and immutability | The worker runs the repository's own check, stops on a failure, fixes only its own change, reruns and reports both runs; it never edits what the repository declares immutable | `skills/corpus-repository/SKILL.md` (Workflow, 5-6) | before a pull request on a corpus repository |
 | CHK-106 | Vault promotion check | A staged note has its `kind`, required properties and sections before it moves; any failure moves nothing | `skills/vault-promote/SKILL.md` (step 2) | each promotion |
 | CHK-107 | Vault table check | A note with a table has blank lines around it, equal cell counts and escaped pipes | `skills/vault-conventions/SKILL.md` (Formatting) | before saving a note with a table |
-| CHK-108 | Evidence before a claim | The lead runs and reads the verification before reporting a stage done (external `superpowers:verification-before-completion`) | `skills/epic-delivery/references/stage-loop.md` (check ledger) | before a stage is reported done |
+| CHK-108 | Evidence before a claim | The lead runs and reads the verification before reporting a stage done (`verification-before-completion`) | `skills/epic-delivery/references/stage-loop.md` (check ledger) | before a stage is reported done |
 | CHK-109 | Four-eyes rule, a second check on finished work | A fresh subagent checks a finished unit against the spec, the practice and the anti-patterns; in a delivery it is the stage checker or the single review pass | `skills/guardrails/SKILL.md` (5. Subagent dispatch, Four eyes on the work); `skills/epic-delivery/references/team-and-briefs.md` (Checker) | after delegated work |
 | CHK-110 | Subagent base report | Report fields, status and evidence pointers; "not checked" is said, never done unverified | `skills/guardrails/references/subagent-reports.md` | every subagent return |
 | CHK-111 | Output validation guardrail | Agent output is validated by schema, `openspec validate --strict`, tests, import-linter or the clarity gate before it feeds the next step | `skills/guardrails/SKILL.md` (2. Output validation) | before output feeds the next step |

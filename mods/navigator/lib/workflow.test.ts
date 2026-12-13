@@ -170,7 +170,7 @@ test('TC-16 every default workflow file parses and names only skills and agents 
     ['architecting.workflow.json', 'contract.workflow.json', 'devops.workflow.json', 'documentation.workflow.json',
       'epic-delivery.workflow.json', 'epic-shaping.workflow.json', 'modelling.workflow.json', 'release.workflow.json',
       'sales.workflow.json'])
-  assert.ok(external.includes('test-driven-development') && external.includes('openspec-explore'))
+  assert.ok(external.includes('brainstorming') && external.includes('openspec-explore'))
   for (const d of defaults) {
     const r = parseWorkflow(d, 'default')
     assert.ok('workflow' in r, 'error' in r ? r.error : '')

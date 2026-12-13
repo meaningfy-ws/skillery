@@ -1,6 +1,6 @@
 ---
 name: proposal-writing
-description: "Produce the proposal + Statement of Work (SoW) that frames the paid Proof of Value offer — with an explicit in/out scope boundary, priced as a fixed frame. It frames the Proof of Value offer for a qualified need (qualification is `sales-qualification`), prices it (delegating the numbers to `estimation`), and writes the proposal + SoW. It OWNS proposal/SoW production and the scope-boundary discipline; it DELEGATES pricing/effort to `estimation`, executive framing to `executive-communication`, and the Proof of Value deliverable definition to `decision-package`. Triggers — \"write a proposal\", \"draft the SoW / Statement of Work\", \"scope boundary for this engagement\", \"fixed-cost proposal\", \"frame the Proof of Value offer\". Not for producing the Decision Package itself (that is `decision-package`), not for free presale (that is `semantic-consulting-coach`)."
+description: "Produce the proposal and Statement of Work (SoW) that frames the paid Proof of Value offer, with an explicit in/out scope boundary, priced as a fixed frame. Triggers: \"write a proposal\", \"draft the SoW\", \"scope boundary for this engagement\", \"fixed-cost proposal\". Not for the Decision Package (decision-package)."
 license: Apache 2.0
 metadata:
   purpose: proposals
@@ -9,6 +9,7 @@ metadata:
   posture: profiled
   stage: sell
   maturity: stable
+  invocation: entry
 ---
 
 # Proposal Writing

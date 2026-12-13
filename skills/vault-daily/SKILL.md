@@ -10,6 +10,7 @@ metadata:
   posture: precise
   stage: any
   maturity: stable
+  invocation: procedure
 ---
 
 # Vault Daily

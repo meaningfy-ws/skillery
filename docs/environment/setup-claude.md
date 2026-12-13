@@ -47,10 +47,14 @@ full optional-dependency list live in
 [`setup.md`](setup.md#2-external-dependencies) — this step only covers
 what's mandatory.
 
-**4a. superpowers** — TDD, systematic debugging, verification-before-completion, brainstorming.
-```bash
-/plugin install superpowers@claude-plugins-official
-```
+**4a. No superpowers needed.** TDD, systematic debugging and verification-before-completion come
+with `meaningfy-core` (`test-driven-development`, `systematic-debugging`,
+`verification-before-completion`). `superpowers` is optional and for contributors only (its
+`writing-skills`). If you have it installed, switch it off unless you are contributing: its
+same-named skills duplicate ours.
+
+Procedures are typed by you, not picked by the model: `/meaningfy-core:rule-steward` and
+`/meaningfy-building:session-retrospective`.
 
 **4b. ponytail** — YAGNI / minimal-code discipline. Upstream: https://github.com/DietrichGebert/ponytail
 ```bash

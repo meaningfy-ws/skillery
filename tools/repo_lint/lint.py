@@ -32,8 +32,17 @@ MAX_SKILL_LINES = 650
 SPEC_SKILL_KEYS = ("name", "description", "license", "compatibility", "metadata", "allowed-tools")
 CLAUDE_ONLY_SKILL_KEYS = ("argument-hint", "disable-model-invocation")
 MAX_DESCRIPTION_CHARS = 1024  # the specification's hard limit
-# Advisory review threshold (reported, never failing): the method's description target.
-ADVISORY_DESCRIPTION_CHARS = 600
+# How a skill is started (agent-runtime D-2): `metadata.invocation`. The values live here, not in
+# facets.yaml, whose facets bind agents too.
+INVOCATIONS = ("entry", "reference", "procedure")
+HIDE_KEY = "disable-model-invocation"
+# Listing caps (agent-runtime D-1, DEC-7). Measured 2026-12-13: the session's skill listing holds
+# 30,000 characters on Opus and Sonnet 5.5; other plugins use 10,652 of them, leaving 19,348 for ours.
+# Each listed line is `- <bundle>:<name>: <description>`.
+ENTRY_DESCRIPTION_CAP = 320
+REFERENCE_DESCRIPTION_CAP = 200
+LISTING_CAP = 19000
+_DESCRIPTION_CAPS = {"entry": ENTRY_DESCRIPTION_CAP, "reference": REFERENCE_DESCRIPTION_CAP}
 # The lean standard (docs/development/creating-skills.md#the-lean-standard): body plus references at
 # most 24 KB (failing), body target 6 KB (advisory).
 PROSE_BUDGET = 24576
@@ -246,13 +255,58 @@ def description_angle_brackets(repo: Path) -> list[str]:
     return out
 
 
-def description_length_report(repo: Path) -> list[str]:
-    """Advisory: descriptions above the method's target length."""
+def _invocation(fm: dict) -> object:
+    meta = fm.get("metadata")
+    return meta.get("invocation") if isinstance(meta, dict) else None
+
+
+def _procedures(repo: Path) -> set[str]:
+    return {n for n in _skill_dirs(repo)
+            if _invocation(_frontmatter(_skill_md(repo, n)) or {}) == "procedure"}
+
+
+def skill_invocation(repo: Path) -> list[str]:
+    """Every skill declares `metadata.invocation`, and `procedure` holds to
+    `disable-model-invocation: true` both ways (agent-runtime D-2)."""
     out: list[str] = []
     for name in _skill_dirs(repo):
-        n = len(str((_frontmatter(_skill_md(repo, name)) or {}).get("description", "")))
-        if n > ADVISORY_DESCRIPTION_CHARS:
-            out.append(f"{name}: description is {n} characters (target <= {ADVISORY_DESCRIPTION_CHARS})")
+        fm = _frontmatter(_skill_md(repo, name)) or {}
+        inv = _invocation(fm)
+        if inv not in INVOCATIONS:
+            out.append(f"{name}: metadata.invocation is {inv!r}; it must be one of {', '.join(INVOCATIONS)}")
+            continue
+        hidden = fm.get(HIDE_KEY) is True
+        if inv == "procedure" and not hidden:
+            out.append(f"{name}: invocation is procedure but '{HIDE_KEY}: true' is missing")
+        elif inv != "procedure" and hidden:
+            out.append(f"{name}: invocation is {inv} but has '{HIDE_KEY}: true'; only a procedure is hidden")
+    return out
+
+
+def procedure_preload(repo: Path) -> list[str]:
+    """No agent preloads a `procedure` under `skills:`: it is never listed, only typed."""
+    procedures = _procedures(repo)
+    return [f"agent '{agent}' preloads procedure '{s}' under skills:"
+            for agent, skills in _agent_skill_lists(repo).items() for s in skills if s.split(":", 1)[-1] in procedures]
+
+
+def description_caps(repo: Path) -> list[str]:
+    """Listing caps (D-1): per-description by invocation, and the sum of the listed lines."""
+    out: list[str] = []
+    bundle_of = {s: b["name"] for b in _bundle_list(repo) or [] for s in b["skills"]}
+    total = 0
+    for name in _skill_dirs(repo):
+        fm = _frontmatter(_skill_md(repo, name)) or {}
+        cap = _DESCRIPTION_CAPS.get(_invocation(fm))
+        if cap is None:
+            continue
+        desc = str(fm.get("description", ""))
+        if len(desc) > cap:
+            out.append(f"{name}: {_invocation(fm)} description is {len(desc)} characters (cap {cap})")
+        if name in bundle_of:
+            total += len(f"- {bundle_of[name]}:{name}: {desc}")
+    if total > LISTING_CAP:
+        out.append(f"listed descriptions total {total} characters (limit {LISTING_CAP})")
     return out
 
 
@@ -1126,13 +1180,17 @@ def trigger_probe_report(repo: Path) -> list[str]:
     skills = set(_skill_dirs(repo))
     out: list[str] = []
     covered: set[str] = set()
+    procedures = _procedures(repo)
+    needs_probe = skills - procedures  # a procedure is never listed, so no probe fires it
     for entry in probes:
         expect = (entry or {}).get("expect")
         if expect not in skills:
             out.append(f"probe expects unknown skill '{expect}'")
+        elif expect in procedures:
+            out.append(f"probe expects procedure '{expect}', which is never listed")
         else:
             covered.add(expect)
-    for missing in sorted(skills - covered):
+    for missing in sorted(needs_probe - covered):
         out.append(f"skill '{missing}' has no trigger probe (coverage gap)")
     return out
 
@@ -1804,6 +1862,7 @@ def opencode_retired(repo: Path) -> list[str]:
 ALL_CHECKS = (
     missing_skill_dirs, wip_isolation, frontmatter_present_errors,
     frontmatter_errors, frontmatter_strict_yaml, frontmatter_keys, description_too_long, description_angle_brackets,
+    skill_invocation, procedure_preload, description_caps,
     name_mismatch, expected_bundle_membership,
     agent_bundle_membership,
     broken_links, skill_too_long, orphan_agent_references,
@@ -1830,7 +1889,6 @@ def _print_trigger_notes(repo: Path) -> None:
         ("trigger-probe (Q4.2=B)", trigger_probe_report(repo)),
         ("ownership-tripwire (Q5.2=B)", ownership_claim_report(repo)),
         ("reciprocal-Related (DEC-12 advisory)", reciprocal_related_report(repo)),
-        ("description-length (method target)", description_length_report(repo)),
         ("lean body target", skill_size_report(repo)),
         ("model-matrix roles without an agent", agent_model_matrix_report(repo)),
     ):

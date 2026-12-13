@@ -1,6 +1,6 @@
 ---
 name: sales-conversations
-description: "Use this skill when a Meaningfy sales or partner meeting needs a plan, when meeting notes need a same-day follow-up draft, when a deal needs a reply or a quiet one a revival email, or when a client's objection needs an answer (\"prepare my meeting with X\", \"draft the follow-up to the call\", \"how do I answer this objection\", \"revive this deal\"); it writes the one-screen meeting plan and the drafts, applying the selling method, the commercial insights and the objection taxonomy. Drafts only, never sent. Not for scoring a deal (sales-qualification)."
+description: "Use when a Meaningfy sales or partner meeting needs a plan, call notes need a same-day follow-up draft, a quiet deal needs a revival email or an objection needs an answer (\"prepare my meeting with X\", \"how do I answer this objection\"). Drafts only, never sent. Not for scoring a deal (sales-qualification)."
 license: Apache 2.0
 metadata:
   purpose: offers
@@ -9,6 +9,7 @@ metadata:
   posture: profiled
   stage: sell
   maturity: experimental
+  invocation: entry
 ---
 
 # Sales Conversations

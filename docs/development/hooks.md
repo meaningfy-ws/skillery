@@ -35,9 +35,9 @@ artifact — the shared pre-commit/CI config and the Claude Code agent bindings 
 | conceptual-modelling / LinkML | 3 | git · agent | conceptual-modelling |
 | architecture (ADRs, contracts) | 4 | ci · git | architecture, meaningfy-release |
 | GitNexus (stage start, before the stage commit) | 3 | agent · git | the `AGENTS.md` GitNexus block |
-| spine phase-gates | 6 | agent · ci | clarity-gate, bdd-gherkin, epic-planning, spec-stewardship, superpowers:brainstorming |
-| code-review phase-gates | 5 | agent · ci | meaningfy-code-review, guardrails, superpowers:receiving-code-review |
-| meta / agent discipline | 8 | agent | superpowers (using/verification), memory-systems, guardrails, meaningfy-git-workflow |
+| spine phase-gates | 6 | agent · ci | clarity-gate, bdd-gherkin, epic-planning, spec-stewardship |
+| code-review phase-gates | 5 | agent · ci | meaningfy-code-review, guardrails |
+| meta / agent discipline | 8 | agent | verification-before-completion, memory-systems, guardrails, meaningfy-git-workflow |
 | navigator strict mode | 4 | mod | epic-delivery, spec-stewardship, guardrails |
 
 Highest-leverage: `skill-first-discipline` (load the process skill before build/write/review),

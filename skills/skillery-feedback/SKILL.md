@@ -1,6 +1,6 @@
 ---
 name: skillery-feedback
-description: "Use this skill when a Meaningfy skill or agent misbehaved, gave wrong or missing guidance, fired when it should not (or did not fire), failed to install, or when you need a skill or agent that does not exist (\"report this to skillery\", \"open an issue on the skill\", \"the skill did not work\", \"we need a skill for X\"); it says where to report (the skillery repository), which form to use, what context to collect so the issue can be fixed, and what must never go into it."
+description: "Use when a Meaningfy skill or agent misbehaved, gave wrong guidance, fired when it should not or did not fire, failed to install, or is missing (\"report this to skillery\", \"open an issue on the skill\", \"we need a skill for X\"); says where to report, which form, what context to collect and what never goes in."
 license: Apache 2.0
 metadata:
   purpose: knowledge
@@ -9,6 +9,7 @@ metadata:
   posture: precise
   stage: any
   maturity: experimental
+  invocation: entry
 ---
 
 # Skillery Feedback

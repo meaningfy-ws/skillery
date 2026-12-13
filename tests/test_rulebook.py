@@ -1304,3 +1304,86 @@ def test_load_minus_playbook_equals_brief_for_random_rule_sets(vault):
             head = full.stdout[: len(full.stdout) - len(brief.stdout)]
             assert head == "" or head.startswith("PLAYBOOK")
             assert "PLAYBOOK" not in brief.stdout
+            assert "NUDGE" not in full.stdout  # `run` drops the LANGFUSE_* variables, so the nudge cannot differ
+
+
+# ---------------------------------------------------------------- the steward stamp and the nudge (agent-runtime D-4)
+
+LANGFUSE = {"LANGFUSE_BASE_URL": "http://localhost:1", "LANGFUSE_PUBLIC_KEY": "pk", "LANGFUSE_SECRET_KEY": "sk"}
+NUDGE_TAIL = "; ask the owner to type /meaningfy-core:rule-steward"
+
+
+def _stamp(vault, days=None, text=None):
+    from datetime import date, timedelta
+    value = text if text is not None else (date.today() - timedelta(days=days)).isoformat()
+    (vault / RULES / ".steward-last").write_text(value + "\n", encoding="utf-8")
+
+
+def _nudges(r):
+    return _lines(r.stdout, "NUDGE")
+
+
+@pytest.mark.parametrize("days, expected", [
+    (7, None),
+    (8, "NUDGE rule-steward: last report 8 days ago" + NUDGE_TAIL),
+    (None, "NUDGE rule-steward: no report yet" + NUDGE_TAIL),
+])
+def test_load_nudges_when_the_stamp_is_over_seven_days_old_or_missing(vault, days, expected):
+    if days is not None:
+        _stamp(vault, days)
+    r = run("load", "--activity", "writing", vault=vault, env=LANGFUSE)
+    assert r.returncode == 0
+    assert _nudges(r) == ([expected] if expected else [])
+    if expected:
+        assert r.stdout.splitlines()[-2:] == [expected, "-- end --"]
+
+
+@pytest.mark.parametrize("text", ["not a date", "", "2999-01-01"])
+def test_load_treats_a_broken_or_future_stamp_as_missing(vault, text):
+    _stamp(vault, text=text)
+    r = run("load", "--activity", "writing", vault=vault, env=LANGFUSE)
+    assert r.returncode == 0
+    assert _nudges(r) == ["NUDGE rule-steward: no report yet" + NUDGE_TAIL]
+
+
+def test_load_treats_an_unreadable_stamp_as_missing(vault):
+    (vault / RULES / ".steward-last").write_bytes(b"\xff\xfe\x00")
+    r = run("load", "--activity", "writing", vault=vault, env=LANGFUSE)
+    assert r.returncode == 0
+    assert _nudges(r) == ["NUDGE rule-steward: no report yet" + NUDGE_TAIL]
+
+
+@pytest.mark.parametrize("env, args, with_vault", [
+    ({}, (), True),                                                              # no Langfuse settings
+    ({"LANGFUSE_BASE_URL": "http://x", "LANGFUSE_PUBLIC_KEY": "pk"}, (), True),  # one setting missing
+    (LANGFUSE, ("--brief",), True),                                              # a brief
+    (LANGFUSE, (), False),                                                       # no vault
+])
+def test_load_prints_no_nudge_without_its_conditions(vault, repo, env, args, with_vault):
+    r = run("load", "--activity", "writing", *args, vault=vault if with_vault else None,
+            env={**env, **({} if with_vault else _home(repo.parent))}, cwd=None if with_vault else repo)
+    assert r.returncode == 0
+    assert _nudges(r) == []
+
+
+def test_reported_writes_today_by_rename_and_replaces_an_old_stamp(vault):
+    from datetime import date
+    _stamp(vault, 30)
+    r = run("reported", vault=vault)
+    assert r.returncode == 0
+    assert (vault / RULES / ".steward-last").read_text(encoding="utf-8").strip() == date.today().isoformat()
+    assert sorted(p.name for p in (vault / RULES).glob(".steward*")) == [".steward-last"]  # no temp file left
+    assert _nudges(run("load", "--activity", "writing", vault=vault, env=LANGFUSE)) == []
+
+
+@pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0, reason="root ignores folder modes")
+def test_reported_in_a_read_only_folder_warns_once_and_exits_zero(vault):
+    folder = vault / RULES
+    folder.chmod(0o555)
+    try:
+        r = run("reported", vault=vault)
+    finally:
+        folder.chmod(0o755)
+    assert r.returncode == 0
+    assert len([ln for ln in r.stderr.splitlines() if ln.startswith("warning")]) == 1
+    assert not (folder / ".steward-last").exists()

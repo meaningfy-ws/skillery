@@ -2,6 +2,7 @@
 name: rule-steward
 description: "Use this skill when the weekly review of a Meaningfy vault reaches its rules step, or when the owner asks how their rules are doing: read the window's rule usage from Langfuse, run the lint and the golden examples, review the staged rule candidates, flag rules never loaded, never cited, overridden, violated or stale, propose retire, revise, merge, split, confirm or promote for each, and apply only what the owner approves. Stops when Langfuse is not reachable. Drafting rules from the owner's words is rule-learner; the weekly review as a whole is vault-planning."
 license: Apache 2.0
+disable-model-invocation: true
 metadata:
   purpose: knowledge
   area: personal
@@ -9,6 +10,7 @@ metadata:
   posture: precise
   stage: any
   maturity: experimental
+  invocation: procedure
 ---
 
 # Rule Steward
@@ -59,7 +61,9 @@ is there, stop and say in one line: "The rulebook skill is not installed; the ru
 
 1. **Usage.** Run `stats` (default window 30 days). Exit 3 has two causes, and its message names
    which. **Langfuse** not configured or not reachable: **stop**, tell the owner "rule monitoring is
-   unavailable:" followed by the message, and never guess usage from memory or from the vault.
+   unavailable:" followed by the message, and never guess usage from memory or from the vault. In
+   report mode do not stop: go on to steps 3 to 5, write the run note with one line saying usage is
+   missing and no usage flag, and do not run `reported`, so the nudge keeps asking.
    **The vault** not found (`MEANINGFY_VAULT` unset outside the vault root): say so and ask the owner
    to start the review at the vault root or set the variable. The owner may ask to go on with
    the lint, the golden examples and the candidates without usage. Read `references/langfuse.md`
@@ -73,11 +77,17 @@ is there, stop and say in one line: "The rulebook skill is not installed; the ru
 4. **Golden examples.** Run `check --golden`. A failing example is a flag.
 5. **Candidates.** List the `kind: rule` notes in `00 Inbox/proposed/` (`status: idea`).
 6. **Report.** One table: rule, flag, proposal (below). Candidates last. Keep it to what needs a
-   decision; a rule with no flag is not listed.
+   decision; a rule with no flag is not listed. When the report is complete, run `rules.py reported`:
+   it stamps today's date, and the load nudge stays quiet. In report mode, run it only after the
+   run note is written; if the note could not be written, do not run it.
 7. **Decide.** The owner answers each row. Nothing is applied without an answer; an unanswered row
    waits for next week.
 8. **Apply** in the same session, through the script: `retire R-NNNN --reason "..."`, `update`,
    `confirm`, `approve`, `add --supersedes`. Then run `lint` once more and report what changed.
+
+**Report mode.** Started as `/meaningfy-core:rule-steward report`, run steps 1 to 6, write the table
+as a run note and apply nothing. Read `references/schedule.md` when started in report mode or asked to
+schedule the review: it adds the run note's properties and the weekly cron and Windows forms.
 
 ## Rules
 
@@ -110,7 +120,7 @@ is there, stop and say in one line: "The rulebook skill is not installed; the ru
 
 | Mistake | Why it fails | Do instead |
 |---|---|---|
-| Guessing usage when Langfuse is down | a rule that looks unused may be used every day | stop at step 1 |
+| Guessing usage when Langfuse is down | a rule that looks unused may be used every day | stop at step 1; in report mode, note usage as missing and skip `reported` |
 | Flagging a rule younger than 30 days as unused | it has not had a full window | never flag it as unused |
 | Applying a proposal the owner did not answer | silence is "leave it" | carry the row to next week |
 

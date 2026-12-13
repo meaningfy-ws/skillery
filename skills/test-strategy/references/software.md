@@ -5,7 +5,7 @@ Checks on code, tests, projects and their delivery. Manual acceptance checks, su
 | Question | Check | Technique owner | Tool | Moment | Decided by | Status |
 |---|---|---|---|---|---|---|
 | VAL | CHK-26 Acceptance demo *(provisional)* | `epic-delivery` | the use case, run live | after the last build stage | the developer | exists |
-| VER | CHK-1 Test-first loop | `superpowers:test-driven-development` (external) | the test runner | each task | the verifier | exists |
+| VER | CHK-1 Test-first loop | `test-driven-development` | the test runner | each task | the verifier | exists |
 | VER | CHK-2 Testing checklist (rules 1-22) | `cosmic-python` | pytest | writing and reviewing tests; the developer's lanes (`make test-fast`, `make test-changed`) | the verifier | exists |
 | VER | CHK-3 Test tiers, markers and the marker-injection hook | `project-setup` | `--strict-markers`, marker hook | each test | the verifier | exists |
 | VER | CHK-6 One-minute code structure check | `cosmic-python` | reading | per function or class | the verifier | exists |

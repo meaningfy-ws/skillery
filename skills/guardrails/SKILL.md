@@ -1,6 +1,6 @@
 ---
 name: guardrails
-description: Apply agentic guardrails wherever an LLM agent acts — decision bounds, output validation, prompt-injection defence, subagent dispatch (when to spawn, the brief, the model, the report back, the second check, the adversarial reader), and session hygiene (when to start a fresh session or compact the context). Guardrails judge agent BEHAVIOUR; clarity-gate, tests and review judge CONTENT. Trigger on "add guardrails", "bound this agent's decisions", "validate this agent output", "defend against prompt injection", "should I spawn a subagent", "brief this subagent", "should I compact or clear now", "have a reader attack this draft". Each guardrail points to a concrete enforcement home.
+description: "Guardrails for agent behaviour: decision bounds, injection defence, subagent dispatch, session hygiene. Trigger on \"add guardrails\", \"spawn a subagent\", \"brief this subagent\", \"compact or clear\"."
 license: Apache 2.0
 metadata:
   purpose: software-development
@@ -9,6 +9,7 @@ metadata:
   posture: reusable
   stage: verify
   maturity: stable
+  invocation: reference
 ---
 
 # Guardrails
@@ -210,7 +211,7 @@ including subagent dispatch, the base report and session hygiene.
 **Delegates:** nothing. It does not re-implement the content, structure and review gates; it points
 agentic steps at them, listed under Related.
 
-**External neighbours:** `superpowers:dispatching-parallel-agents` and
+**External neighbours (optional):** `superpowers:dispatching-parallel-agents` and
 `superpowers:subagent-driven-development` are execution harnesses that run subagents; the dispatch
 rules here are the rules they should follow.
 

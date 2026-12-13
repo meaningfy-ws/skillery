@@ -61,8 +61,10 @@ Follow *Optimizing descriptions*: say what the skill does and when to use it, in
 
 - add a `Not for …` clause only when a near-miss probe needs it to separate the skill from a
   neighbour;
-- the validator fails a description over the specification's limit and reports long ones as an
-  advisory note; aim well under the limit.
+- `make lint` fails a description over its cap (320 characters for an `entry` skill, 200 for a
+  `reference` skill) and a listed sum over 19,000; the numbers stand once, in
+  `tools/repo_lint/lint.py`. `metadata.invocation` names how the skill starts: `entry`,
+  `reference` or `procedure`. Aim a little under the cap.
 
 ### The lean standard
 
