@@ -3,7 +3,7 @@
 > **Golden thread.** Parents: the living specs `epic-delivery`, `epic-shape` and `subagent-dispatch`;
 > rules P-0009 (merge on local gates) and P-0010 (no questions while building). Seed:
 > [`inputs/seed.md`](inputs/seed.md); evidence:
-> [`../archive/2026-12-13-delivery-economy/evidence/retro-2026-12-13.md`](../archive/2026-12-13-delivery-economy/evidence/retro-2026-12-13.md);
+> [`../2026-12-13-delivery-economy/evidence/retro-2026-12-13.md`](../2026-12-13-delivery-economy/evidence/retro-2026-12-13.md);
 > answers: [`inputs/qa.md`](inputs/qa.md).
 > **Starts after:** none.
 > Siblings: `delivery-economy` and `evidence-scope` edit `epic-delivery` and `guardrails` too; neither

@@ -4,7 +4,7 @@
 
 The skills end the session at each stage merge, ask before a commit or merge unless granted, and ask
 at several stage-loop points. The planner has no rule against cross-EPIC stage dependencies and no
-task-size check. The retro (`../archive/2026-12-13-delivery-economy/evidence/retro-2026-12-13.md`) measured the cost.
+task-size check. The retro (`../2026-12-13-delivery-economy/evidence/retro-2026-12-13.md`) measured the cost.
 P-0009 and P-0010 fix this repository by rule; this EPIC puts the behaviour in the skills.
 
 Siblings at planning (2026-12-13): `delivery-economy` is archived after its stage 1; its
