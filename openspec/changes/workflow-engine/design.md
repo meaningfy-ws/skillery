@@ -302,7 +302,8 @@ override the text above where they differ.
   LARGE's grouped review runs.
 - **DD-10 The normaliser covers more shell forms (D-5).** Also dropped or split: `nice`, `sudo`,
   `zsh -c`, a single `&`, subshell and brace groups, `$( )` and backticks, and the keywords `do`,
-  `then`, `else`, `if`, `while`, `until` and `!`. Without them a guarded action inside one is missed.
+  `then`, `else`, `elif`, `if`, `while`, `until` and `!`. `done`, `fi` and the head of a `for`
+  (`for x in a b`) are no commands. Without them a guarded action inside one is missed.
   Found by the `agent-runtime` plan, which reuses the normaliser (task 2.8).
 - **DD-11 Role rules run with or without an active workflow (D-6). Decided by the owner, 2026-12-13.**
   One list of pure rules beside D-8, each `(call, inventory) → allow, warn or deny` with a text. In

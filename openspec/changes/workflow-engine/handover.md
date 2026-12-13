@@ -13,7 +13,7 @@ DD-1 to DD-12 in `design.md`, *Delivery decisions*. DD-1, DD-11 and DD-12 are th
 
 - The owner may overrule DD-7: prompts in Orca count as a person's, although an agent can send one.
 - Nobody looked at the Orca window to confirm that `systemMessage` is not shown (DD-5).
-- `agent-runtime` stage 4 waits for tasks 2.8, 2.10 and 3.2.
+- `agent-runtime` stage 4 waits for tasks 2.8, 2.10, 3.1 and 3.2; tell its session if the numbers change.
 
 ## Next
 
