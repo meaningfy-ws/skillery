@@ -493,6 +493,13 @@ Review of 2a (PR #460): no Critical, so no fix pass. Under the floor, one line e
 - L4-S1 unnamed row tuple; L4-S2 one long function; L4-S3 a redundant `s=s`; L5-S5 a nested
   `skill-orchestration` is not found; L5-S6 cell split and per-name `is_file()` not shared.
 
+<a id="d-41"></a>
+### D-41 PR #460 merged with `--admin` (owner, 2026-12-13; P-0009)
+
+The owner granted the merge of PR #460 with `gh pr merge --admin`, without waiting for CI; this
+overrides "merge only on green CI" (#415) for that PR only. `make validate` ran green locally on
+the rebased head first. The owner accepted the 2a demo.
+
 ## Algorithm / approach
 
 1. **Stage 2a** (test first): the `OES-` tests of D-11 and the render test, red; then the check,

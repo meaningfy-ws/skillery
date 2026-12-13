@@ -10,4 +10,4 @@ Run by the lead (tasks.md, "Acceptance demo 2a"); the owner's verdict is recorde
    `skill-orchestration: skills/demo-new-skill is in no row`. `technical-writing` and
    `technical-documentation`, both in the row, are not reported. The scratch worktree was removed.
 
-Owner verdict: pending.
+Owner verdict: accepted (2026-12-13).
