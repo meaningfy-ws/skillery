@@ -17,7 +17,7 @@ the shaping session writes `proposal.md` from this seed with `epic-planning`.
 
 ## Evidence
 
-`../../delivery-economy/evidence/retro-2026-12-13.md`: waits for the owner, stages waiting for other
+`../../archive/2026-12-13-delivery-economy/evidence/retro-2026-12-13.md`: waits for the owner, stages waiting for other
 EPICs' stages, a three-task brief running 109 min, the review acceptance rate.
 
 ## Seeds for the solution (the coordinator's recommendations, accepted 2026-12-13)

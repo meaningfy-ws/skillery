@@ -2,7 +2,7 @@
 
 ## Done
 Seed recorded in [`inputs/seed.md`](inputs/seed.md), with the owner's words and the accepted
-recommendations. Evidence: `../delivery-economy/evidence/retro-2026-12-13.md`. Rule P-0010 (no
+recommendations. Evidence: `../archive/2026-12-13-delivery-economy/evidence/retro-2026-12-13.md`. Rule P-0010 (no
 questions while building) is in `docs/rules/` and applies now; this EPIC writes it into the skills.
 
 ## Open

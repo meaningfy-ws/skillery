@@ -6,9 +6,7 @@ work starts: the `test-strategy` skill. This capability covers what that skill o
 definition of a test, the six questions, the five stances), the matrix that maps each activity
 family and question to the check that answers it, the inventory behind the matrix, and the proofs
 that keep them honest (inventory coverage, one home per fact, the trigger probes).
-
 ## Requirements
-
 ### Requirement: One discipline, stated once
 The catalogue SHALL hold one skill, `test-strategy` in `meaningfy-core`, that owns the loop every
 activity follows (state how the work succeeds and how it fails before doing it, do it, challenge it
@@ -128,10 +126,12 @@ and cite it, never restate it (epic-delivery-test-gates DEC-2).
 the narrow check (the builder, each edit, the edited test file and lint, unqueued); the task gate
 (the builder, once per task, the selected tests plus the non-test checks, unqueued except its
 fast-lane fallback); the seed (the lead, at stage start, in the background, queued); the full gates
-(the lead, once per stage and once after the fix pass, queued). Heavy lanes SHALL queue where the
+(the lead, once per stage and once after the fix pass, queued; where the repository's merge policy
+makes CI the full run, the one after the fix pass is CI's). Heavy lanes SHALL queue where the
 project has the queue (`rdf_persistence.testkit.run_queue`, one lock per user); narrow runs and
 CI SHALL NOT. The ladder SHALL cite *When a check runs* and not restate it, and `epic-delivery`
-SHALL cite the rungs and never restate them (test-gate-ladder DEC-1, DEC-2, DEC-7).
+SHALL cite the rungs and never restate them (test-gate-ladder DEC-1, DEC-2, DEC-7;
+delivery-economy DEC-9).
 
 #### Scenario: A builder's runs
 - **WHEN** a builder reads the ladder before editing
@@ -140,6 +140,10 @@ SHALL cite the rungs and never restate them (test-gate-ladder DEC-1, DEC-2, DEC-
 #### Scenario: The lead's runs
 - **WHEN** a lead starts a stage that builders will follow
 - **THEN** the ladder gives it the seed in the background and the full gates once before the PR and once after the fix pass, both through the queue where the project has one
+
+#### Scenario: CI is the full run after the fix pass
+- **WHEN** the repository's merge policy is `merge-on: ci` with `ci-lanes: all`
+- **THEN** the ladder gives the lead no local full gates after the fix pass
 
 #### Scenario: CI
 - **WHEN** CI runs a heavy lane
@@ -258,3 +262,4 @@ D-7, D-17).
 #### Scenario: A tool with nothing to read
 - **WHEN** a candidate tool finds no file of the kind it checks in the tree
 - **THEN** its summary says so, and the tool is not adopted
+

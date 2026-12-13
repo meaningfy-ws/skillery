@@ -11,7 +11,7 @@ Three stages: merge policy, review set, test control. State of the siblings on 2
   for that task.
 - `agent-runtime`: PLAN signed off (#454), its stage 2 merged (#458). Gives the role inventory and
   the enforcement for subagents. Stage 3 here waits for its stages 2 to 4.
-- `evidence-scope`: in delivery. Its [D-3](../evidence-scope/design.md#d-3) makes a pasted gate
+- `evidence-scope`: in delivery. Its [D-3](../../evidence-scope/design.md#d-3) makes a pasted gate
   result name its commit. Whoever lands second rebases.
 
 ## Goals / Non-Goals
@@ -125,7 +125,7 @@ One edit, so the skill is never half old and half new:
   surface or risk; the deep review is three single runs; one run naming all three is refused.
 - `agents/code-reviewer.md` gets the ids, the groups, the refusal text and "three runs", no
   method; a brief naming L1 to L5 is answered with the D-14 map. Texts: the
-  [`pr-review-modes` delta](specs/pr-review-modes/spec.md). P-0003's budget is checked by `make lint`.
+  [`pr-review-modes` delta](../../review-restructure/specs/pr-review-modes/spec.md). P-0003's budget is checked by `make lint`.
 
 ### D-14: The id map and old references (DEC-14)
 
@@ -172,7 +172,7 @@ passes. Fail open and the 64 KB limit stay.
 
 ### D-10: Builder denials use `agent-runtime`'s mechanism (DEC-5, DEC-11)
 
-The list of the [`test-control` delta](specs/test-control/spec.md) is data added to that EPIC's file, without a
+The list of the [`test-control` delta](../../test-control/specs/test-control/spec.md) is data added to that EPIC's file, without a
 schema change. Deny at once, not warn first: its DEC-14 limits warn first to its own new rules. The
 denial holds in a builder's own worktree too: `uv run` creates the environment there without `uv sync`.
 Stage 3 starts by reading the merged mechanism (task 3.1); if it cannot tell a builder from the lead, stop and

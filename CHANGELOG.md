@@ -29,6 +29,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   Claude the way out; you get the exact `navigator: accept …` or `navigator: loose` line. To go
   loose, add `docs/navigator/epic-delivery.workflow.json` with
   `{ "name": "epic-delivery", "extends": "epic-delivery", "mode": "loose" }`.
+- **The merge policy is in the manual.** *Working with agents* now explains `merge-on` and
+  `ci-lanes` with the one line to put in your `AGENTS.md`; the navigator page says that navigator
+  does not read that line. The `merge-policy` spec is now part of the living specs.
 
 ### Added
 
