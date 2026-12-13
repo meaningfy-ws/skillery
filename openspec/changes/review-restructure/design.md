@@ -237,9 +237,29 @@ where they differ; each names its undo.
   "merge only on green CI" (#415). Undo: merge with `merge-ready.sh ci`.
 - **DD-2 Counts of a split old group sit on its first id (stage 1, task 1.2).** D-5 shares a run's
   cost between the ids of an old group but does not say where its findings, accepted and critical
-  go; putting them on every id would double them. They go on the first id of the D-4 map
-  (`L1+L2` → `security`), with units and cost shared. Only this EPIC's own stage 1 rounds use old
-  ids. Undo: change `cost_rows` in `epic_report.py` to put them on another id.
+  go; putting them on every id would double them. They go on the id of the first old id in the
+  line's own order (`L1+L2` → `security`, although D-4's table lists `correctness` first), with
+  units and cost shared. Only this EPIC's own stage 1 rounds use old ids, so its record shows the
+  stage 1 `L1+L2` counts under `security`. Undo: change `cost_rows` in `epic_report.py` to put
+  them on another id.
+- **DD-4 Stage 1 findings under the floor (2026-12-14).** No Critical was raised; each is rejected:
+  - L2 W1 `epic_report.py:149`: a `role=late` line repeated in a second session counts twice. The
+    lead writes it in the one EPIC session (one session per EPIC), so the repeat does not arise.
+  - L2 W2: the guard that ignores an agent's `role=late` line has no test.
+  - L1/L2 W3 `epic_report.py:211`: an `--evidence` file outside an `evidence/` folder is filed under its grandparent.
+  - L1/L2 W4: no test asserts that `review-cost.tsv` and the `REVIEW COST` block hold no prompt text.
+  - L2 S5: a capped evidence line dropped as a twin still adds to the warnings.
+  - L1 S6: an unreadable evidence file stops with a traceback rather than exit 2; nothing is written.
+  - L1 S7: an unknown lens or a missing `source=` makes its own row without a warning.
+  - L2 S9: a row from an evidence file alone is never flagged `risk`.
+  - L5 W `epic_report.py:213`: `evidence_rounds` repeats the result-line parse of `session_digest.py`.
+  - L4 W `epic_report.py:142`: `add_round` does four jobs.
+  - L4 W `epic_report.py:227`: the comprehension in `expand` is dense.
+  - L4 S: role and lens literals as free strings; `agent_usage` builds a fake event for `units()`;
+    terse names; `write_signals` takes 11 parameters.
+  - L5 S: `agent_usage` recomputes the session cost and units; three tests repeat the digest steps;
+    `epic-delivery`'s archive step does not point to *Review cost* (a pointer in stage 2, task 2.4).
+  - L2 S8 is not a code finding: DD-2's wording is corrected above.
 - **DD-3 One miss line per late round (stage 1, task 1.2).** A `role=late` line with `accepted=2`
   prints one `RECALL MISS` or `SKIP MISS` line; recall still counts both Criticals. Undo: repeat the
   line per Critical in `review_lines`.
