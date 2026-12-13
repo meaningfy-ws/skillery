@@ -1,27 +1,19 @@
-# Hand-over: flow-delivery, before shaping
+# Hand-over: flow-delivery, shaped and planned
 
 ## Done
-Seed recorded in [`inputs/seed.md`](inputs/seed.md), with the owner's words and the accepted
-recommendations. Evidence: `../archive/2026-12-13-delivery-economy/evidence/retro-2026-12-13.md`. Rule P-0010 (no
-questions while building) is in `docs/rules/` and applies now; this EPIC writes it into the skills.
+EPIC shaped (`proposal.md`, DEC-1 to DEC-9, RISK-1 to RISK-4) from `inputs/seed.md`; the shaping
+round and its answers are in [`inputs/qa.md`](inputs/qa.md). PLAN derived (`design.md`, D-1 to D-11;
+`tasks.md`, one stage of 15 tasks), attacked and gated: run 1, 9.0/10, pass
+([`evidence/clarity-gate.md`](evidence/clarity-gate.md)). `openspec validate --strict` passes.
 
 ## Open
-- Shaping questions, asked in the shaping session, one round at a time.
+- Closing decision round for the owner: sign off the scenarios in `specs/`; confirm the stops of
+  design D-5 (a fixer blocked twice, a Critical item still unmet after its fix, a third refused
+  merge) and that a new dependency or a fork is asked as a scope change; confirm D-11 (the lead offers `/compact` and does not wait).
 
 ## Next
-Shape the EPIC and derive its PLAN (`epic-planning`, clarity gate ≥ 9/10). Depends on no other EPIC;
-starts now.
+Stage 1, task 1.1 (stage-start rebase check). Starts after: none. `evidence-scope` touches
+neighbouring text: rebase at stage start, keep both intents.
 
 ## Prompt
-Act as the epic planner. Shape openspec/changes/flow-delivery from inputs/seed.md and the evidence
-file it names, then derive the clarity-gated PLAN. Read epic-planning, epic-delivery
-(SKILL.md and references/stage-loop.md), guardrails (subagent dispatch, session hygiene) and the
-proposals of delivery-economy, workflow-engine and evidence-scope for the boundaries. The EPIC
-changes how EPICs are planned and run: dependencies between EPICs only, never between stages of
-different EPICs; one session runs an EPIC from first stage to archive; stage PRs merge on green
-local gates with nobody asked (P-0009, P-0010); decisions batched at the end of planning; task-size
-caps per implementer brief and how a planner detects an oversized task; the coordinator as an
-occasional assessment session. Skill text only: no navigator or workflow-file change while
-workflow-engine is open. Ask me your shaping questions in at most two rounds, each with your
-recommendation. Once the PLAN is gated, commit, open the PR and merge it on green make validate and
-make validate-spine without asking.
+Act as the team lead. Deliver stage 1 of openspec/changes/flow-delivery from handover.md.
