@@ -2,10 +2,10 @@
 
 ## 1. Stage 1: the review-cost record
 
-- [ ] 1.1 Stage start: `workflow-engine` is archived; re-read `epic_report.py`, the living `session-retrospective` spec and the result-line block of `team-and-briefs.md`; `git grep` the files of T-1 for a sibling's edit (`design.md#d-1-two-stages-the-record-first`, RISK-9). **Accept:** one line in the PR body naming what was re-read and any sibling edit; otherwise the stage does not start.
-- [ ] 1.2 `session_digest.py`'s `RESULT_RE` and `epic_report.py`, test-first: agent id, units and cost on worker rounds, shared over a grouped run's lens rows; `critical=`; the `risk` flag from the mark's line text; `role=late` rounds keyed on their source; old ids in the new ids; `--evidence` with the twin rule, fences and the archive prefix; `review-cost.tsv`; recall; the `REVIEW COST` block, `RECALL MISS` and `SKIP MISS` lines; the warnings of T-6 (`design.md#d-5-the-review-cost-record-dec-8`). **Accept:** the `test_session_retrospective.py` row of `plan-tables.md#t-2-tests-written-moved-or-rewritten` is green; the `session-retrospective` delta's scenarios each have a test.
-- [ ] 1.3 Text: `session-retrospective` `SKILL.md` gains *Review cost* (the command with `--evidence`, the copy into `evidence/review-cost.md`, counts only, what a `RECALL MISS` or `SKIP MISS` asks of the lead per `design.md#d-6-what-a-recall-miss-does-dec-8`); the result-line block of `team-and-briefs.md` gains `critical=`, `role=late` and evidence files, keeping today's lens example (`design.md#d-5-the-review-cost-record-dec-8`). **Accept:** `make lint` green; the block equals the delta's code block except the lens example.
-- [ ] 1.4 CHANGELOG line for the installer; `make bundles`, `make skill-inventory`, `make validate` (`plan-tables.md#t-1-files-per-stage`, `design.md#d-1-two-stages-the-record-first`). **Accept:** all green.
+- [x] 1.1 Stage start: `workflow-engine` is archived; re-read `epic_report.py`, the living `session-retrospective` spec and the result-line block of `team-and-briefs.md`; `git grep` the files of T-1 for a sibling's edit (`design.md#d-1-two-stages-the-record-first`, RISK-9). **Accept:** one line in the PR body naming what was re-read and any sibling edit; otherwise the stage does not start.
+- [x] 1.2 `session_digest.py`'s `RESULT_RE` and `epic_report.py`, test-first: agent id, units and cost on worker rounds, shared over a grouped run's lens rows; `critical=`; the `risk` flag from the mark's line text; `role=late` rounds keyed on their source; old ids in the new ids; `--evidence` with the twin rule, fences and the archive prefix; `review-cost.tsv`; recall; the `REVIEW COST` block, `RECALL MISS` and `SKIP MISS` lines; the warnings of T-6 (`design.md#d-5-the-review-cost-record-dec-8`). **Accept:** the `test_session_retrospective.py` row of `plan-tables.md#t-2-tests-written-moved-or-rewritten` is green; the `session-retrospective` delta's scenarios each have a test.
+- [x] 1.3 Text: `session-retrospective` `SKILL.md` gains *Review cost* (the command with `--evidence`, the copy into `evidence/review-cost.md`, counts only, what a `RECALL MISS` or `SKIP MISS` asks of the lead per `design.md#d-6-what-a-recall-miss-does-dec-8`); the result-line block of `team-and-briefs.md` gains `critical=`, `role=late` and evidence files, keeping today's lens example (`design.md#d-5-the-review-cost-record-dec-8`). **Accept:** `make lint` green; the block equals the delta's code block except the lens example.
+- [x] 1.4 CHANGELOG line for the installer; `make bundles`, `make skill-inventory`, `make validate` (`plan-tables.md#t-1-files-per-stage`, `design.md#d-1-two-stages-the-record-first`). **Accept:** all green.
 
 ## 2. Stage 2: the review restructured
 
@@ -27,7 +27,7 @@
 
 ## Roadmap
 
-- [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4
 - [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8 · [ ] 2.9 · [ ] 2.10
 - [ ] 3.1 · [ ] 3.2
 

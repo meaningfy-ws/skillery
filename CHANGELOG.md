@@ -111,6 +111,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- **See what each review lens cost and caught.** `session-retrospective`'s `epic_report.py` now
+  writes `review-cost.tsv`: per epic, stage, role and lens, the runs, tokens, estimated cost,
+  findings, accepted and Critical counts. `signals.txt` gains a `REVIEW COST` block with recall per
+  lens and a `RECALL MISS` or `SKIP MISS` line for each Critical found after the review. Pass
+  `--evidence <change>/evidence/review-cost.md` to count result lines kept in a change's evidence.
+  Before archiving an EPIC, the lead copies its rows into `evidence/review-cost.md`, counts only.
+  Result lines gain `critical=<n>` and the lead's `role=late` form (`epic-delivery`).
 - **Ask which skill serves a goal.** The new `skill-orchestration` skill, in `meaningfy-core`, names
   for a goal the Meaningfy skill that owns the work, the external skill that may help, when to use
   it and the Meaningfy rule that wins over it. Ask "which skill for preparing a negotiation?".

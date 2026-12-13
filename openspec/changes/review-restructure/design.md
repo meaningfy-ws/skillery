@@ -226,3 +226,27 @@ closes the sign-off left open by `delivery-economy`.
 Scope added after the gate (2026-12-13): task 2.10, retiring the scenario sign-off step (folded in
 from `retire-scenario-sign-off`). The gate's 9.2/10 did not cover it; re-check it at the start of
 stage 2.
+
+## Delivery decisions
+
+Taken by the lead, under P-0010, unless the entry names the owner. They override the text above
+where they differ; each names its undo.
+
+- **DD-1 Merge on local gates (stage 1).** Rule P-0009: `merge-on: local-gates`,
+  `ci-lanes: partial`; merged with `merge-ready.sh local-gates` and `--admin`, which overrides
+  "merge only on green CI" (#415). Undo: merge with `merge-ready.sh ci`.
+- **DD-2 A split old group's counts sit on its first id (stage 1, 1.2).** D-5 shares the cost but
+  not the counts; copying them would double them. Findings, accepted and critical go on the first
+  old id in the line's order (`L1+L2` → `security`); units and cost are shared. Undo: `cost_rows`.
+- **DD-3 One miss line per late round (stage 1, 1.2).** `accepted=2` prints one `RECALL MISS` or
+  `SKIP MISS`; recall counts both. Undo: one line per Critical in `review_lines`.
+- **DD-4 Stage 1 findings under the floor.** No Critical; all rejected (`epic_report.py`):
+  - L2 W1 `:149` a late line repeated in a second session counts twice (one session per EPIC).
+  - L2 W2 no test for ignoring an agent's late line. L1/L2 W4 no test for "no prompt text".
+  - L1/L2 W3 `:211` an evidence file outside `evidence/` is filed under its grandparent.
+  - L2 S5 a capped twin still adds a warning. L2 S9 an evidence-only row is never `risk`.
+  - L1 S6 an unreadable evidence file gives a traceback, not exit 2. L1 S7 an unknown lens warns not.
+  - L5 W `:213` `evidence_rounds` repeats `session_digest.py`'s parse; L5 S `agent_usage` recomputes
+    the cost; repeated test steps; the archive step lacks a *Review cost* pointer (task 2.4).
+  - L4 W `:142` `add_round` does four jobs, `:227` `expand` is dense; L4 S free-string literals,
+    a fake event, terse names, 11 parameters. L2 S8 led to DD-2's corrected wording.
