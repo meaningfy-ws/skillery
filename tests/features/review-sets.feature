@@ -94,7 +94,7 @@ Feature: A stage gets one review, the last stage the epic-end set, a risk the de
   Scenario Outline: The reviewer answers an old lens id with the map
     Given a brief that names the lens "<old>"
     When the reviewer reads the brief
-    Then the reviewer answers with the new id "<new>" and the accepted groups, and reviews nothing until briefed again
+    Then the reviewer answers with the map, which gives the new id "<new>", and the accepted groups, and reviews nothing until briefed again
 
     Examples:
       | old      | new                                                  |
@@ -103,7 +103,7 @@ Feature: A stage gets one review, the last stage the epic-end set, a risk the de
       | L3       | design                                               |
       | L4+L5    | design                                               |
       | L2+L3    | correctness+design                                   |
-      | L1+L2    | correctness, plus security only on a named surface   |
+      | L1+L2    | correctness, plus security only on a named surface or risk |
 
   @manual
   Scenario: A recorded decision authorises another grouping

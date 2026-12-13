@@ -135,7 +135,7 @@ delivery-economy DEC-14, DEC-18, D-5, D-14).
 #### Scenario: A retired lens id
 
 - **WHEN** the `code-reviewer` agent is briefed with lenses L2 and L3
-- **THEN** it answers with the map (L1 is `security`, L2 is `correctness`, L3 to L5 are `design`) and the accepted groups, and reviews nothing until briefed again
+- **THEN** it answers with "L1 is `security`; L2 is `correctness`; L3, L4, L5 and any group of them are `design`; L1+L2 is `correctness`, plus `security` only on a named surface or risk; L2+L3 is `correctness`+`design`" and the accepted groups, and reviews nothing until briefed again
 
 #### Scenario: Merged lenses for a SMALL EPIC
 

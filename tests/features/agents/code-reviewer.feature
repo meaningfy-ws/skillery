@@ -56,7 +56,7 @@ Feature: code-reviewer reviews one change through one lens or the group correctn
   # Failure case: a brief written before the rename still names the five lenses.
   Scenario Outline: An old lens id is answered with the map
     When the caller dispatches the code-reviewer with "<old>"
-    Then it answers "L1 is `security`, L2 is `correctness`, L3 to L5 are `design`"
+    Then it answers "L1 is `security`; L2 is `correctness`; L3, L4, L5 and any group of them are `design`; L1+L2 is `correctness`, plus `security` only on a named surface or risk; L2+L3 is `correctness`+`design`"
     And it returns "one lens, the group correctness+design, or the deep review as three runs"
     And it reviews nothing
 
@@ -68,7 +68,7 @@ Feature: code-reviewer reviews one change through one lens or the group correctn
 
   Scenario: A request for five single lenses is refused
     When the caller dispatches the code-reviewer with lenses "L1", "L2", "L3", "L4" and "L5" in one run
-    Then it answers "L1 is `security`, L2 is `correctness`, L3 to L5 are `design`"
+    Then it answers "L1 is `security`; L2 is `correctness`; L3, L4, L5 and any group of them are `design`; L1+L2 is `correctness`, plus `security` only on a named surface or risk; L2+L3 is `correctness`+`design`"
     And it returns "one lens, the group correctness+design, or the deep review as three runs"
     And it reviews nothing
 
