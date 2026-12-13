@@ -123,6 +123,9 @@ currency, terms, proof) read "MISSING: owner to fill". The owner places it where
   offering, stage, workshop, Proof of Value); and on the field line "Price and pricing basis"
   outside `offering-template.md`. One list in the test; 1.4's regression cases pin it. Stage names
   alone are allowed. Lane: pytest in `make validate`, CI.
+  *Amended 2026-12-14 (task 1.4):* `stage` and `tier` are package words for amounts only; for
+  durations they matched a CRM stage's cadence and an alert tier, so the duration rule does not use
+  them. Detail: the drift note in `tasks.md`.
 - `tests/trigger_probes.yaml`: the Proof of Value probes stay; one positive and one near-miss per
   changed description; line 9 retargeted (`inputs/attack-2026-12-05.md` #9). Lane: probe
   structure in `make validate`; routing in the local eval.

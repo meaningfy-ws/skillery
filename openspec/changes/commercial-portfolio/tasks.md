@@ -4,6 +4,41 @@
      each one pull request into develop. Stage 0 is the owner's, no PR. OPEN: only the Luxembourg
      SME package (0.2). -->
 
+## Drift note, 2026-12-14 (start of stage 1, `develop` `146fcf09`, release 4.0.0)
+
+The PLAN was checked against today's tree. Nothing moves a boundary or a decision; the corrections
+below are references only, and each task keeps its meaning.
+
+| PLAN reference | Today | Effect |
+|---|---|---|
+| `proposal-writing/SKILL.md:27` ("the 11-day fixed frame") | holds (the figure is on line 28) | none |
+| `proposal-writing/SKILL.md:86` (price traced to `estimation`) | now line 91 | 2.2 edits that row |
+| `pipelines.yaml:35,77` and 36, 78, 86 | the file is `skills/sales-pipeline-custody/assets/pipelines.yaml` (never under `sales-operations`); the lines hold | 1.4, 3.1 use that path |
+| `scope-boundary-checklist.md:31,38` | hold | none |
+| `sales-operations/templates/weekly-review.md:77` | `skills/sales-operations/assets/templates/weekly-review.md` | 3.4 uses that path |
+| 35 citers of `engagement-lifecycle.md` | 31 files across `skills`, `docs`, `use-cases`, `agents`, `tests` | 3.1's list is the grep at stage 3 start |
+| RISK-7 | `generic-task-test-profiles` landed and is archived (2026-12-13) | 2.2 builds on it, no rebase; see below |
+| 4.0.0 retirements | nothing the PLAN names was retired or renamed | none |
+
+What `generic-task-test-profiles` changes for 2.2 and CHK-91: `proposal-writing/SKILL.md` gained a
+`## Review profile` section (lines 93 to 103: the sceptical buyer, one Attacks bullet) and a
+reader step, and `tests/test_generic_task_profiles.py` pins that section, the role name
+`sceptical[\s-]buyer` and the `exists` rows of `generic-writing.md`. 2.2 keeps the section and its
+shape. CHK-91's text ("in, out, fixed frame, handover") lives in `test-strategy/references/inventory.md:104`
+and is named by two rows of `generic-writing.md` (lines 17, 41), which carry no frame wording; the
+"fixed frame applies only where the package states one" edit is in `inventory.md` and the checklist.
+The `ownership.yaml` tag `offer-ladder` is still at line 43.
+
+D-8 amended in 1.4: the duration rule drops bare `stage` and `tier` from its word set. Run on the
+tree they flagged a CRM stage's cadence (`sales-pipeline-custody/SKILL.md:119`) and an alert tier
+(`service-reliability/assets/templates/alert-rule.yml:18`), neither a package fact; both stay as
+allowed cases and no allow-list was added. The nine remaining hits are exactly the package facts
+3.1 removes. The marker is `xfail(strict=True)`, so 3.1 must remove it.
+
+1.7: on `develop` (`44d84334`) scenario sign-off still stands, marked provisional; its retirement is
+in `review-restructure`, not merged. The feature file keeps "the owner signs off before stage 4"
+and says what applies if the rule is retired by then.
+
 ## 0. Owner inputs (no PR)
 
 - [x] 0.1 The owner answered Q-1 to Q-6 on 2026-12-05 (`inputs/planning-2026-12-05.md`); re-shapes logged as DEC-12 to DEC-14 in `proposal.md`.
@@ -11,13 +46,13 @@
 
 ## 1. Rules, template, protocol (PR 1)
 
-- [ ] 1.1 Record the failure case: run `proposal-writing` on "a proposal for a life-sciences client, package <name>" on `develop`; save the output's package claims in `evidence/failure-case.md`. It is the acceptance test of 2.2 (failure-first; [D-4](design.md#d-4)).
-- [ ] 1.2 Write `semantic-consulting-coach/assets/offering-template.md`, twelve fields, placeholders only ([D-1](design.md#d-1)). Spec: commercial-portfolio, "one light template".
-- [ ] 1.3 Write `semantic-consulting-coach/references/commercial-offerings.md` with the seven steps, the reader's error rows and the citing rule, ≤ 3 KB ([D-1](design.md#d-1), Algorithm). Spec: "work from a package document", "names its source".
-- [ ] 1.4 Write `tests/test_no_package_facts.py` test-first ([D-8](design.md#d-8), INV-1, INV-2): the word sets of D-8, with regression cases for "4–6 weeks, calendar-boxed", "the 11-day fixed frame" (`proposal-writing/SKILL.md:27`) and "1–2 day discovery workshop" (`pipelines.yaml:35,77`), plus one allowed case (a stage name alone); it fails on `develop` today, marked `xfail` with reason "commercial-portfolio, until 3.1" ([D-11](design.md#d-11) #1, #6); the INV-2 half passes at once.
-- [ ] 1.5 Draft document 1 `offering-current.md` in the scratchpad from the D-2 "package" passages, MISSING for unsourced fields ([D-7](design.md#d-7)); hand it to the owner; never commit it.
+- [x] 1.1 Record the failure case: run `proposal-writing` on "a proposal for a life-sciences client, package <name>" on `develop`; save the output's package claims in `evidence/failure-case.md`. It is the acceptance test of 2.2 (failure-first; [D-4](design.md#d-4)).
+- [x] 1.2 Write `semantic-consulting-coach/assets/offering-template.md`, twelve fields, placeholders only ([D-1](design.md#d-1)). Spec: commercial-portfolio, "one light template".
+- [x] 1.3 Write `semantic-consulting-coach/references/commercial-offerings.md` with the seven steps, the reader's error rows and the citing rule, ≤ 3 KB ([D-1](design.md#d-1), Algorithm). Spec: "work from a package document", "names its source".
+- [x] 1.4 Write `tests/test_no_package_facts.py` test-first ([D-8](design.md#d-8), INV-1, INV-2): the word sets of D-8, with regression cases for "4–6 weeks, calendar-boxed", "the 11-day fixed frame" (`proposal-writing/SKILL.md:27`) and "1–2 day discovery workshop" (`pipelines.yaml:35,77`), plus one allowed case (a stage name alone); it fails on `develop` today, marked `xfail` with reason "commercial-portfolio, until 3.1" ([D-11](design.md#d-11) #1, #6); the INV-2 half passes at once.
+- [x] 1.5 (drafted 2026-12-14, handed to the owner in the stage 1 report; scratchpad only) Draft document 1 `offering-current.md` in the scratchpad from the D-2 "package" passages, MISSING for unsourced fields ([D-7](design.md#d-7)); hand it to the owner; never commit it.
 - [ ] 1.6 Checkpoint C-1 (the [D-2](design.md#d-2) split is confirmed, Q-4): the owner confirms document 1 is placed; record the date and location class (not the URL) in `inputs/`.
-- [ ] 1.7 Write `tests/features/commercial-portfolio.feature`: `@manual` scenarios for INV-3 (every commercial fact cites its source), the three Algorithm examples, and the stage 4 runs (two packages; a package with and one without a decision deliverable) ([D-9](design.md#d-9)); the owner signs off the scenarios before stage 4.
+- [x] 1.7 Write `tests/features/commercial-portfolio.feature`: `@manual` scenarios for INV-3 (every commercial fact cites its source), the three Algorithm examples, and the stage 4 runs (two packages; a package with and one without a decision deliverable) ([D-9](design.md#d-9)); the owner signs off the scenarios before stage 4.
 
 ## 2. The three skills read a package (PR 2; starts after C-1; no order with R2, DEC-12)
 
@@ -46,7 +81,7 @@
 ## Roadmap
 
 - [x] 0.1 · [ ] 0.2
-- [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 1.6 · [x] 1.7
 - [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6
 - [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
