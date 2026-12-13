@@ -30,6 +30,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - **The rule steward reminds you and runs weekly.** At rule load, with Langfuse set up, a nudge tells
   you when the last steward report is over 7 days old; `rule-steward` has a weekly schedule to copy
   (`skills/rule-steward/references/schedule.md`).
+- **Diligence: save effort on output, never on understanding.** `guardrails` gains a seventh
+  guardrail type: read what the work touches, find the real cause and check the result before
+  saying "done"; economy rules (minimal diffs, capped reports, fewer runs) apply to the output only.
+  Every subagent brief now carries it, and the method's principles, the root `AGENTS.md` and
+  `project-setup`'s `AGENTS.md` template point to it. A project scaffolded earlier can add the one
+  line from the template under *How work runs here*.
 
 - **Import contracts are checked on every pull request.** A project scaffolded by `project-setup`
   gets an exhaustive import-linter `layers` contract over its package (import-linter 2.16), so a

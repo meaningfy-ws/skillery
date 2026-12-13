@@ -103,6 +103,7 @@ engines and the LinkML toolchain, whose tests run only locally), plus the
 
 ## Working conventions
 
+- Never save effort on understanding; scale only the output: *Diligence* in the `guardrails` skill.
 - Never poll: run one background command and wait for its notice.
 - Edit files with the edit tool, never a shell or script (`sed`, a `python` heredoc). A pipe may
   filter command output; generated files are written only by their generator.

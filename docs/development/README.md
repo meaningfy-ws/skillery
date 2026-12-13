@@ -79,6 +79,10 @@ If a change helps the agent but confuses the user, it is not done.
 11. **A rule that must hold every time is a hook, not skill prose.** Declare its intent in
     [`hooks.yaml`](../../hooks.yaml), rendered per CLI; never in skill frontmatter
     `hooks`, which only Claude Code reads.
+12. **Save effort on output, never on understanding.** A skill that tells an agent to do less (a
+    minimal diff, a capped report, fewer runs) says what to cut from the output; reading, finding
+    the cause and checking the result are never cut. The rule is *Diligence* in
+    [`guardrails`](../../skills/guardrails).
 
 ## 3. Lifecycle — skills
 
