@@ -63,6 +63,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   Every subagent brief now carries it, and the method's principles, the root `AGENTS.md` and
   `project-setup`'s `AGENTS.md` template point to it. A project scaffolded earlier can add the one
   line from the template under *How work runs here*.
+- **You can now read why skillery has its own workflow engine.** `docs/environment/workflow-engine.md`
+  follows one change through the navigator, says what it does not guarantee today, and compares it
+  with LangGraph, with skill text or CI alone, and with other Claude Code workflow tools.
 
 - **Import contracts are checked on every pull request.** A project scaffolded by `project-setup`
   gets an exhaustive import-linter `layers` contract over its package (import-linter 2.16), so a
