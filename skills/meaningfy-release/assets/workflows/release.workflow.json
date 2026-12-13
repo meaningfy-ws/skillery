@@ -17,7 +17,7 @@
       "criteria": { "succeeds": "the saved output of the project's full gates on the release branch shows them passing",
                     "fails": "a gate fails on the release branch, or the gates were not run before the merge" },
       "enter": {} },
-    { "id": "merge", "owner": "meaningfy-release", "expect": [], "allow": ["meaningfy-git-workflow"], "gates": ["merged"],
+    { "id": "merge", "owner": "meaningfy-release", "expect": [], "allow": ["meaningfy-git-workflow"], "gates": ["approved", "merged"],
       "criteria": { "succeeds": "the release PR shows a human review and is merged",
                     "fails": "the release PR is merged without a human review, or while the project's gates are red" },
       "enter": {} },
@@ -33,7 +33,8 @@
   "gates": {
     "cut": { "kind": "command", "match": "git(?:\\s+-[Cc]\\s+\\S+)*\\s+(switch\\s+(-c|--create)|checkout\\s+-b)\\s+(release|hotfix)/" },
     "bumped": { "kind": "file", "glob": "CHANGELOG.md" },
-    "validated": { "kind": "command", "match": "\\bmake validate\\b", "run": "make validate" },
+    "validated": { "kind": "check", "run": "make validate", "guards": ["ship", "merge", "publish"] },
+    "approved": { "kind": "check", "inline": true, "run": "test \"$(gh pr view {pr} --json reviewDecision -q .reviewDecision)\" = APPROVED", "guards": ["merge"] },
     "merged": { "kind": "command", "match": "gh pr merge" },
     "published": { "kind": "command", "match": "gh release create\\b|git tag\\b(?![^&;|]*\\s(-[dlnv]\\w*|--(delete|list|contains|verify|points-at)\\b))[^&;|]*\\sv\\d|git push\\b(?![^&;|]*\\s(-d|--delete|-n|--dry-run)\\b)[^&;|]*\\s(v\\d|--(follow-)?tags\\b)" },
     "back": { "kind": "command", "match": "gh pr create\\b.*(--base[ =]|-B )develop\\b(?!-)|git merge(?=\\s)[^&;|\"']*\\s(origin/)?(main|release/\\S+|hotfix/\\S+)(\\s|$)" }

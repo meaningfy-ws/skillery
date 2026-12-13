@@ -503,3 +503,10 @@ names its undo).
   `denials/`); the `ORCA_CHAT_SCRATCH_DIR` literal four times and `answer`'s seven parameters;
   `mod_types.sh` pins an old declaration; a followed root's branch goes stale; a warned
   `/opsx:archive` is recorded when the skill loads.
+- **DD-43 Stage 4 cut (4.1, 4.2).** `lib/actions.ts` is not wholly dead: `nextStep`,
+  `validateRuns` and `validatePlan` stay (the progress line and `/navigator validate` use them); 4.1
+  removed its other exports, `state.pending` and `SetPending` (amends DD-41). A "trigger" gate of T-2
+  is the plain `command` or `file` gate the files already had, guarding nothing, so five files keep
+  their gates as they were. The 31 tests that asserted the old command-gate results move with 4.2,
+  which owns the tests of the migrated files: 4.1 and 4.2 land as consecutive commits, green
+  together.
