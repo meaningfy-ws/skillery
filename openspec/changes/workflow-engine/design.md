@@ -242,7 +242,7 @@ the result is in `<store>` → allowed. `openspec archive x` → `acceptance.md`
 | Placeholder not resolved | D-3 | Gate `open`; denial names it |
 | Inline checks pass the deadline | launcher timer | D-7 |
 | Node missing, or without type stripping | `SessionStart` shell test; failed import | Missing: hooks cannot run, accepted leak, the person is told at start; old: D-7, naming Node 23.6 |
-| Guarded action through an unknown indirection (alias, script, make target) | not detected | Accepted leak, documented; CI and review stay the boundary |
+| Guarded action through an unknown indirection (alias, script, make target, and DD-29's list) | not detected | Accepted leak, documented; CI and review stay the boundary |
 | Two sessions, one repository | results keyed by tree | Each reads its own tree |
 
 ## Risks / Trade-offs
@@ -361,3 +361,38 @@ Taken by the lead in stage 2, 2026-12-13.
   the role rules, so one reading of a command serves all three. It imports nothing of the engine.
 - **DD-26 New rule ids land when they hold.** `hooks.yaml` and `STRICT_RULES` get the ids of the
   guarded transitions and of consent in stage 3, with the hook that enforces them.
+- **DD-27 The stage 2 review found INV-1 open in `recognise`.** Two grouped runs and the tester
+  after 2.8 left 52 findings; every one, with its input, is in
+  [`evidence/review-stage-2.md`](evidence/review-stage-2.md). `decide` holds; the normaliser and
+  `recognise` miss everyday forms that push `main` or merge. The PR waits for the fix pass.
+- **DD-28 Accepted as Critical, one fix pass (C-1 to C-9).** C-1 push refspecs (`:`, `+:`, `*`,
+  `heads/`, `@`, ANSI-C quotes, a dynamic argument → unknown tree). C-2 a `cd` that may not have
+  run, or into a folder that is no repository, or under `~`, keeps the place governed with an
+  unknown tree. C-3 a command under `xargs` has an unknown tree. C-4 the reading is bounded in
+  total work and never throws; past a bound or on an error it is incomplete, and an incomplete
+  reading raises an unknown-tree action; `decide` denies instead of throwing; the brace regex is
+  linear. C-5 `gh pr checkout`, `git fetch` (with a refspec), `git symbolic-ref`, `npm version`
+  are movers. C-6 parser: `env -S`, `script -c`, `bash -s` heredoc, `(( << ))`, `)` of a case or
+  comment inside `$( )`, echo/printf escapes piped to a shell; wrappers `stdbuf`, `flock`,
+  `taskset`, `chrt`, `setpriv`, `unbuffer`. C-7 `gh api` writes to a dynamic endpoint, and an
+  opaque or merge/release `graphql` mutation, have an unknown tree. C-8 boolean option values
+  (`--draft=false`). C-9 archive by `mv -t`, from inside `openspec/changes`, through `./` or `..`,
+  to a dynamic destination, and `openspec <global option> archive`. The tester's file becomes
+  `mods/navigator/lib/guard-adversarial.test.ts` and goes green; each R1 Critical input becomes a
+  row in `guard.test.ts`.
+- **DD-29 Accepted leaks, added to the error matrix's "unknown indirection" row** (lead's choice;
+  the owner may overrule): a command word or a shell string built at run time (`$GIT push`,
+  `bash -c "$CMD"`), `trap`, `coproc`, shells other than those of `shell.ts`, `ssh`, `watch`,
+  `find -exec`, `source`, `su -c`, `git -c alias.*`, `cp` into the archive, a tag without `v`,
+  and writes that move a branch outside T-1 (`gh api …/git/refs`, `merges`, `contents`, MCP
+  `push_files`). Denying a dynamic command word would deny any `$EDITOR` call; CI and review
+  stay the boundary.
+- **DD-30 Under the floor**, not fixed in this stage: F-1 the boundary test is direct-only and
+  `transcript.ts` reaches forbidden modules through `state.ts` `reduce` (revisit when 3.2 wires the
+  hook); F-2 `docs/environment/navigator.md` still describes loose and the rewrite (task 4.3);
+  F-3 the role-rule "with and without a workflow" test (proved end to end in 3.2); F-4 a
+  multi-result entry raising a background Bash as run; F-5 accept keys parsed back from text;
+  F-6 two copies of finding workflow files (`gate.mjs`, `io.ts`); F-7 guarded actions and the
+  safe-name regex defined more than once; F-8 `treeKey` does I/O in the core; F-9 a call
+  normalised four times; F-10 readability of `shell.ts` and `guard.ts`; F-11 runner timeout
+  overflow, stdin, exit code on import failure; F-12 repeated Orca text and `ALLOW`.
