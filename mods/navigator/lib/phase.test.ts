@@ -303,15 +303,16 @@ test('Delivery, next session: strict still warns on a commit in apply until test
   assert.deepEqual(decideCommit(reduce(strict, skill('test-driven-development', 6))), { allow: true })
 })
 
-test('Reconcile mid-delivery: update-change revises, epic-delivery returns to apply; all tasks done returns to accept', () => {
+test('Reconcile mid-delivery (D-9): with a ticked task update-change does not leave the delivery; with none it revises and epic-delivery returns', () => {
   const mid = change(3, 10, { id: 'x' })
   const revised = run(workflows(), read(mid), skill('epic-delivery', 3), skill('openspec-update-change', 4))
-  assert.deepEqual(where(revised), ['epic-shaping', null, 'revise'])
-  assert.deepEqual(where(reduce(revised, skill('epic-delivery', 5))), ['epic-delivery', null, 'apply'])
+  assert.deepEqual(where(revised), ['epic-delivery', null, 'apply'])
   const done = change(10, 10, { id: 'x' })
-  const revisedDone = run(workflows(), read(done), skill('openspec-update-change', 4))
-  assert.deepEqual(where(revisedDone), ['epic-shaping', null, 'revise'])
-  assert.deepEqual(where(reduce(revisedDone, skill('epic-delivery', 5))), ['epic-delivery', null, 'accept'])
+  assert.deepEqual(where(run(workflows(), read(done), skill('openspec-update-change', 4))), ['epic-delivery', null, 'accept'])
+  const untouched = change(0, 10, { id: 'x' })
+  const replanned = run(workflows(), read(untouched), skill('epic-delivery', 3), skill('openspec-update-change', 4))
+  assert.deepEqual(where(replanned), ['epic-shaping', null, 'revise'])
+  assert.deepEqual(where(reduce(replanned, skill('epic-delivery', 5))), ['epic-delivery', null, 'apply'])
 })
 
 test('Error matrix: another change open in a delivery state; the new change inputs move shaping from explore', () => {
@@ -361,14 +362,14 @@ test('Error matrix: a fresh session on a change with only a proposal lands in re
 })
 
 test('Reconcile: openspec-apply-change in epic-shaping revise switches back to epic-delivery', () => {
-  const revised = run(workflows(), read(change(3, 10, { id: 'x' })), skill('openspec-update-change', 3))
+  const revised = run(workflows(), read(change(0, 10, { id: 'x' })), skill('openspec-update-change', 3))
   assert.deepEqual(where(revised), ['epic-shaping', null, 'revise'])
   assert.deepEqual(where(reduce(revised, skill('openspec-apply-change', 4))), ['epic-delivery', null, 'apply'])
 })
 
 test('Status line: epic-shaping shows its name and phase with no change id, also in a Reconcile', () => {
   assert.equal(lineText(shaped()), 'epic-shaping · explore')
-  const revised = run(workflows(), read(change(3, 10, { id: 'x' })), skill('openspec-update-change', 3))
+  const revised = run(workflows(), read(change(0, 10, { id: 'x' })), skill('openspec-update-change', 3))
   assert.equal(lineText(revised), 'epic-shaping · revise')
 })
 

@@ -185,6 +185,14 @@ writing the first use case ends `drivers` and enters `use-cases` in architecting
 `model/` ends `decide` and enters `domain`. It only moves forward, it never blocks, and it does not
 pick a workflow. The globs are in the `gates` of each workflow file.
 
+A phase may also limit the model's tools. In EPIC shaping all six phases refuse `Edit`, `Write` and
+`NotebookEdit` on any file of the repository outside `openspec/` and `docs/`, so shaping cannot
+change code. The refusal names the phase and the file and says to ask you; typing `navigator: loose`
+lifts it, as it lifts every strict check. A file outside the repository is not limited. A phase
+states this with `deny` rules (tools, paths, and `except` paths) in its workflow file. Once a change
+has a ticked task, loading `clarity-gate` or `openspec-update-change` no longer switches to EPIC
+shaping, so a re-gate in the middle of a build leaves the delivery where it is.
+
 A repository can change a workflow with its own file in `docs/navigator/`; see
 [`workflows.md`](../development/workflows.md#workflow-files). A file navigator cannot read shows as a
 warning naming the file, and the default is used.

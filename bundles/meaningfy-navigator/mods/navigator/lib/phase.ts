@@ -24,7 +24,11 @@ const triggered = (a: { skills?: string[]; agents?: string[]; commands?: string[
     (!!t.agent && (a.agents ?? []).map(bare).includes(bare(t.agent))) ||
     (!!t.command && (a.commands ?? []).some(re => matchesCommand(re, t.command!))))
 
-const conditionOnly = (a: Activate) => !a.skills && !a.agents && !a.commands
+/** A skill of `activate.unlessTicked` does not activate the workflow once the change has a ticked task: a re-gate does not stop a delivery (D-9). */
+const tickedAway = (a: Activate, s: NavState, t: Trigger | null) =>
+  !!t?.skill && (s.change?.done ?? 0) > 0 && (a.unlessTicked ?? []).map(bare).includes(bare(t.skill))
+
+const conditionOnly =(a: Activate) => !a.skills && !a.agents && !a.commands
 
 /** The other workflow a command that ran ok activates, if any (D-7). */
 export const activatedByCommand = (s: NavState, command: string): Workflow | undefined =>
@@ -36,7 +40,7 @@ export function select(s: NavState, t: Trigger | null): { workflow: string | nul
   const ws = s.workflows
   // Once active, a workflow stays while its conditions hold (after an archive, epic-delivery stays in archive).
   const current = ws.find(w => w.name === s.workflow && conditions(w.activate, s))
-  const w = ws.find(w => conditions(w.activate, s) && triggered(w.activate, t)) ??
+  const w = ws.find(w => conditions(w.activate, s) && triggered(w.activate, t) && !tickedAway(w.activate, s, t)) ??
     current ?? ws.find(w => w.activate.openChange && conditions(w.activate, s, true))
   if (!w) return { workflow: null, variant: null }
   const vs = w.variants ?? []

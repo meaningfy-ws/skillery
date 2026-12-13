@@ -26,6 +26,7 @@ export type Activate = {
   skills?: string[]
   agents?: string[]
   commands?: string[] // regexes; a command that matches activates the workflow (D-7)
+  unlessTicked?: string[] // skills of `skills` that do not activate it while the change has a ticked task (D-9)
   openChange?: boolean
   change?: ChangePredicate
   interactive?: boolean

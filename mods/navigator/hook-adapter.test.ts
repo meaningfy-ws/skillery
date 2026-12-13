@@ -20,11 +20,11 @@ const sh = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, 
 const put = (path: string, text: string) => { mkdirSync(join(path, '..'), { recursive: true }); writeFileSync(path, text) }
 
 type Gate = Record<string, unknown>
-type Wf = { stage?: string; mode?: string; gates?: Record<string, Gate>; phaseGates?: string[] }
+type Wf = { stage?: string; mode?: string; gates?: Record<string, Gate>; phaseGates?: string[]; deny?: object[] }
 const workflow = (o: Wf = {}) => JSON.stringify({
   name: 'ops', title: 'Ops', owner: 'x', stage: o.stage ?? 'operating', ...(o.mode ? { mode: o.mode } : {}),
   activate: { openChange: true },
-  phases: [{ id: 'p', owner: 'x', expect: [], gates: o.phaseGates ?? Object.keys(o.gates ?? {}), enter: {} }],
+  phases: [{ id: 'p', owner: 'x', expect: [], gates: o.phaseGates ?? Object.keys(o.gates ?? {}), enter: {}, ...(o.deny ? { deny: o.deny } : {}) }],
   gates: o.gates ?? {},
 })
 
@@ -299,6 +299,52 @@ test('D-8 outside a repository nothing is active (D-2), and a Read of a protecte
   assert.deepEqual(await pre(r, call(r, 'Read', { file_path: NAV(r) })), {})
   const out = mkdtempSync(join(tmpdir(), 'nav-none-'))
   assert.deepEqual(await pre(r, call(r, 'Write', { file_path: join(out, 'docs/navigator/a') }, { cwd: out })), {})
+})
+
+// ---------------------------------------------------------------- phase limits (D-9, task 3.5)
+
+const LIMIT = { tools: ['Edit', 'Write', 'NotebookEdit'], paths: ['**'], except: ['openspec/**', 'docs/**'] }
+const limited = (mode?: string, stage = 'shaping') => repo({ stage, gates: {}, deny: [LIMIT] }, mode)
+
+test('D-9 in strict mode a phase limit denies the named tool outside the allowed paths, with the text of D-6; the allowed paths and other tools run', async () => {
+  const r = limited()
+  for (const c of [call(r, 'Edit', { file_path: join(r.root, 'src/a.ts') }), call(r, 'Write', { file_path: join(r.root, 'README.md') }),
+    call(r, 'NotebookEdit', { notebook_path: join(r.root, 'n.ipynb') }), call(r, 'Write', { file_path: 'src/rel.ts' })]) {
+    const out = await pre(r, c)
+    assert.equal(decision(out), 'deny', JSON.stringify(c['tool_input']))
+    assert.match(reasonOf(out), /^navigator \(strict, phase-limit\): .*phase p.*Ask the person\.$/)
+    assert.doesNotMatch(reasonOf(out), /navigator: loose|accept/)
+    assert.match(out['systemMessage'], /navigator: loose/)
+  }
+  assert.equal(existsSync(join(r.store, 'denials', `${SID}.json`)), true, 'one answer path: the denial is kept for /navigator')
+  assert.deepEqual(await pre(r, call(r, 'Write', { file_path: join(r.root, 'openspec/changes/c/design.md') })), {})
+  assert.deepEqual(await pre(r, call(r, 'Edit', { file_path: join(r.root, 'docs/guide.md') })), {})
+  assert.deepEqual(await pre(r, call(r, 'Write', { file_path: '/tmp/nav-outside-the-repository.txt' })), {}, 'a path outside the repository is not limited')
+  assert.deepEqual(await pre(r, call(r, 'Bash', { command: 'echo x > src/a.ts' })), {}, 'Bash is not named by the rule')
+  assert.deepEqual(await pre(r, call(r, 'Read', { file_path: join(r.root, 'src/a.ts') })), {})
+})
+
+test('D-9 a phase limit is a deny even in a building workflow (DD-32: it is no gate), and D-8 answers first', async () => {
+  const r = limited(undefined, 'building')
+  assert.equal(decision(await pre(r, call(r, 'Write', { file_path: join(r.root, 'src/a.ts') }))), 'deny')
+  assert.match(reasonOf(await pre(r, call(r, 'Write', { file_path: NAV(r) }))), /protected-path/)
+})
+
+test('D-9 loose lifts a phase limit: the repository file or the acts log of the session; without a workflow nothing is limited', async () => {
+  const file = limited('loose')
+  assert.deepEqual(await pre(file, call(file, 'Write', { file_path: join(file.root, 'src/a.ts') })), {})
+  const acts = limited()
+  assert.equal(decision(await pre(acts, call(acts, 'Write', { file_path: join(acts.root, 'src/a.ts') }))), 'deny')
+  put(join(acts.store, 'acts', `${SID}.jsonl`), `${JSON.stringify({ at: T0 + 1000, signal: { kind: 'SetMode', id: 'act:1', mode: 'loose' } })}\n`)
+  assert.deepEqual(await pre(acts, call(acts, 'Write', { file_path: join(acts.root, 'src/a.ts') })), {})
+  const none = repo(null)
+  assert.deepEqual(await pre(none, call(none, 'Write', { file_path: join(none.root, 'src/a.ts') })), {})
+})
+
+test('D-9 a phase limit that names Bash limits the paths a command writes', async () => {
+  const r = repo({ stage: 'shaping', gates: {}, deny: [{ tools: ['Bash'], paths: ['src/**'] }] })
+  assert.equal(decision(await pre(r, call(r, 'Bash', { command: 'echo x > src/a.ts' }))), 'deny')
+  assert.deepEqual(await pre(r, call(r, 'Bash', { command: 'echo x > docs/a.md' })), {})
 })
 
 // ---------------------------------------------------------------- UserPromptSubmit: the acts log (D-4, task 3.3)

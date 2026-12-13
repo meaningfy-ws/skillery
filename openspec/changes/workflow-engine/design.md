@@ -464,3 +464,8 @@ names its undo).
   `merge-ready.sh local-gates` and `gh pr merge --admin` once `make validate` and
   `make validate-spine` are green on its head and the review and check are done, without waiting
   for CI. This overrides "merge only on green CI" (#415); the PR body says so. Undo: wait for CI.
+- **DD-39 The re-gate rule is data** (task 3.5). `activate.unlessTicked` in a workflow file names
+  the skills that do not activate it once the change has a ticked task; `epic-shaping` names
+  `clarity-gate` and `openspec-update-change`. A phase limit (D-9) is not a commit, ship or archive
+  gate, so DD-32 does not soften it. Symlinks under an allowed path are not resolved for D-9: a
+  known leak, as in D-8. Undo: hard-code the two skills in `phase.ts`.

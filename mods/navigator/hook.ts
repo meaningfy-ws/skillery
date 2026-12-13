@@ -14,6 +14,7 @@ import { fillPlaceholders, readResult, resultPath, treeKey, type Reading } from 
 import { askRoleRules, consentAction, decideCall, gatesGuarding, needs, orcaTail, recognise, ROLE_RULES, roleCall, type Action, type Call, type Facts,
   type RepoFacts, type RoleRule, type TreeSpec } from './lib/guard.ts'
 import { modelAboveCaller, overspawnNow } from './lib/lean.ts'
+import { phaseLimit } from './lib/limits.ts'
 import { subagentLoads, type Loaded } from './lib/process-drift.ts'
 import { protect, reach, rootsOf, type Facts as ProtectFacts } from './lib/protect.ts'
 import { changeSignal, workflowsSignal } from './lib/repo-reads.ts'
@@ -121,8 +122,9 @@ async function preToolUse(input: HookInput, ctx: Ctx): Promise<HookOutput> {
   const s = session.state
   const call: Call = { tool: input.tool, input: input.toolInput }
   const orca = !!ctx.env['ORCA_CHAT_SCRATCH_DIR']
-  // D-8 decides first, in strict mode with or without a workflow, and it is never softened to a warning (DD-32). D-9 (task 3.5) follows.
-  const barred = isStrict(s) ? await protectedCall(input, ctx, session) : null
+  // D-8 decides first, in strict mode with or without a workflow, then D-9, the active phase's limits. Neither is a gate, so
+  // neither is softened to a warning (DD-32), and both answer through `answer`.
+  const barred = isStrict(s) ? await protectedOrLimited(input, ctx, session) : null
   if (barred) return answer(input, ctx, session, barred, null, callId, orca)
 
   // DD-11: the role rules run with or without an active workflow; loose turns a deny into a warn (closes F-3)
@@ -149,14 +151,18 @@ async function preToolUse(input: HookInput, ctx: Ctx): Promise<HookOutput> {
   return answer(input, ctx, session, decision, role.verdict === 'allow' ? null : role, callId, orca)
 }
 
-/** D-8: the denial of a call that writes a protected path, runs the hook or sends a navigator verb to a session, or null. The
- *  symlinks of the paths it reaches are resolved here, the only I/O; `lib/protect.ts` judges. */
-async function protectedCall(input: HookInput, ctx: Ctx, session: Session): Promise<Decision | null> {
+/** D-8: the denial of a call that writes a protected path, runs the hook or sends a navigator verb to a session; else D-9: the
+ *  denial of the active phase's limits; else null. The symlinks of the paths it reaches are resolved here, the only I/O;
+ *  `lib/protect.ts` and `lib/limits.ts` judge. */
+async function protectedOrLimited(input: HookInput, ctx: Ctx, session: Session): Promise<Decision | null> {
   const facts: ProtectFacts = { cwd: input.cwd || process.cwd(), home: ctx.env['HOME'] || homedir(), store: session.store, pluginRoot: ctx.pluginRoot, repoRoot: session.root.path }
-  const reached = reach({ tool: input.tool, input: input.toolInput }, facts)
+  const reached = reach({ tool: input.tool, input: input.toolInput }, facts) // one reading of the call serves D-8 and D-9
   if (!reached.refuse && !reached.paths.length && !reached.relative.length) return null
+  const tail = ctx.env['ORCA_CHAT_SCRATCH_DIR'] ? orcaTail : ''
   const denied = protect(reached, facts, await realPaths([...reached.paths, ...rootsOf(facts)]))
-  return denied ? { deny: denied.deny + (ctx.env['ORCA_CHAT_SCRATCH_DIR'] ? orcaTail : ''), person: personText([]) } : null
+  if (denied) return { deny: denied.deny + tail, person: personText([]) }
+  const limited = phaseLimit(session.state, { tool: input.tool, paths: reached.paths }, session.root.path)
+  return limited ? { deny: limited + tail, person: personText([]) } : null
 }
 
 async function answer(input: HookInput, ctx: Ctx, session: Session, d: Decision, role: ReturnType<typeof askRoleRules> | null, callId: string, orca: boolean): Promise<HookOutput> {

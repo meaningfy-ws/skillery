@@ -34,7 +34,7 @@ Four stages. Each task that adds logic is test-first (`make mods`). Scenarios ar
 - [ ] 3.2 `hook.ts`, `hook-io.ts`: store, cache, replay, guarded actions and role rules (DD-11) end to end, a warn's text reaching the calling model also in a subagent in Orca; measure a full replay of a 10 MB transcript under 2 s and other calls under 300 ms at p95 (`design.md#d-2`, `#d-5`).
 - [ ] 3.3 `UserPromptSubmit`: acts log, mode, accept, consent answer; `deviations.md` written once per key (`design.md#d-4`).
 - [x] 3.4 `lib/protect.ts`: protected paths for the four tools, `hook.mjs` denied, `gate.mjs` allowed, lifted when loose; a `Bash` command that sends `navigator:` or `/navigator` to a session is denied, with a test (`design.md#d-8`, DD-7).
-- [ ] 3.5 Phase limits in `PreToolUse`; `epic-shaping` is not activated by a re-gate once a task is ticked (`design.md#d-9`).
+- [x] 3.5 Phase limits in `PreToolUse`; `epic-shaping` is not activated by a re-gate once a task is ticked (`design.md#d-9`).
 - [ ] 3.6 `Stop` check: failed since the last prompt, lead only, `stop_hook_active` (`design.md#d-10`).
 - [ ] 3.7 Reminder from `SessionStart` and `UserPromptSubmit`, naming runner commands; remove `prompt.compose` (`design.md#d-14`).
 - [ ] 3.8 `lib/progress.ts` and the report from `PostToolUse` (`design.md#d-12`).
