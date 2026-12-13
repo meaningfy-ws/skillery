@@ -35,7 +35,6 @@ MAX_DESCRIPTION_CHARS = 1024  # the specification's hard limit
 # How a skill is started (agent-runtime D-2): `metadata.invocation`. The values live here, not in
 # facets.yaml, whose facets bind agents too.
 INVOCATIONS = ("entry", "reference", "procedure")
-LISTED_INVOCATIONS = ("entry", "reference")  # a procedure is hidden, so never listed
 HIDE_KEY = "disable-model-invocation"
 # Listing caps (agent-runtime D-1, DEC-7). Measured 2026-12-13: the session's skill listing holds
 # 30,000 characters on Opus and Sonnet 5.5; other plugins use 10,652 of them, leaving 19,348 for ours.
@@ -288,7 +287,7 @@ def procedure_preload(repo: Path) -> list[str]:
     """No agent preloads a `procedure` under `skills:`: it is never listed, only typed."""
     procedures = _procedures(repo)
     return [f"agent '{agent}' preloads procedure '{s}' under skills:"
-            for agent, skills in _agent_skill_lists(repo).items() for s in skills if s in procedures]
+            for agent, skills in _agent_skill_lists(repo).items() for s in skills if s.split(":", 1)[-1] in procedures]
 
 
 def description_caps(repo: Path) -> list[str]:
@@ -1181,11 +1180,14 @@ def trigger_probe_report(repo: Path) -> list[str]:
     skills = set(_skill_dirs(repo))
     out: list[str] = []
     covered: set[str] = set()
-    needs_probe = skills - _procedures(repo)  # a procedure is never listed, so no probe fires it
+    procedures = _procedures(repo)
+    needs_probe = skills - procedures  # a procedure is never listed, so no probe fires it
     for entry in probes:
         expect = (entry or {}).get("expect")
         if expect not in skills:
             out.append(f"probe expects unknown skill '{expect}'")
+        elif expect in procedures:
+            out.append(f"probe expects procedure '{expect}', which is never listed")
         else:
             covered.add(expect)
     for missing in sorted(needs_probe - covered):

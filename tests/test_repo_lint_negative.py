@@ -2123,6 +2123,13 @@ def test_agent_preloading_a_procedure_names_both(tmp_path):
     assert len(errs) == 1 and "ag" in errs[0] and "session-retrospective" in errs[0]
 
 
+def test_agent_preloading_a_prefixed_procedure_is_flagged(tmp_path):
+    _listed(tmp_path, "rule-steward", "procedure", hidden=True)
+    _agent(tmp_path, "ag", {"name": "ag", "description": "x", "skills": ["meaningfy-core:rule-steward"]})
+    errs = lint.procedure_preload(tmp_path)
+    assert len(errs) == 1 and "ag" in errs[0] and "rule-steward" in errs[0]
+
+
 def test_agent_without_procedure_passes(tmp_path):
     _listed(tmp_path, "ok", "entry")
     _agent(tmp_path, "ag", {"name": "ag", "description": "x", "skills": ["ok", "ext:thing"]})
@@ -2166,6 +2173,22 @@ def test_listing_sum_over_the_cap_prints_sum_and_limit(tmp_path):
     _listing(tmp_path, 1)
     errs = lint.description_caps(tmp_path)
     assert len(errs) == 1 and "19001" in errs[0].replace(",", "") and "19000" in errs[0].replace(",", "")
+
+
+def test_bundled_procedure_is_not_counted_in_the_listed_sum(tmp_path):
+    _listed(tmp_path, "typed", "procedure", desc="x" * 900, hidden=True)
+    _bundles(tmp_path, [{"name": "b", "skills": ["typed"]}])
+    assert lint.description_caps(tmp_path) == []
+
+
+def test_probe_expecting_a_procedure_is_an_error(tmp_path):
+    _listed(tmp_path, "listed", "entry")
+    _listed(tmp_path, "typed", "procedure", hidden=True)
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "trigger_probes.yaml").write_text(
+        "probes:\n  - {prompt: p, expect: typed}\n  - {prompt: q, expect: listed}\n", encoding="utf-8")
+    notes = lint.trigger_probe_report(tmp_path)
+    assert len(notes) == 1 and "typed" in notes[0] and "procedure" in notes[0]
 
 
 def test_trigger_probe_coverage_leaves_procedures_out(tmp_path):

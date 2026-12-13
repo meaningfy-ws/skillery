@@ -144,7 +144,7 @@ Installation splits across two scopes. Put each thing where it belongs and avoid
 
 | | **User / machine level** (install once) | **Project / repo level** (per repo) |
 |---|---|---|
-| **Skills** | Install the bundles + external skills (superpowers, stream-coding, ponytail, OpenSpec; optional commit-commands / code-review / gitnexus / context7) globally via `/plugin`, so every repo can reach them | Pin the bundles a given project actually uses; wire the `openspec/` instance via `project-setup` |
+| **Skills** | Install the bundles + external skills (stream-coding, ponytail, OpenSpec; optional superpowers for contributors, commit-commands / code-review / gitnexus / context7) globally via `/plugin`, so every repo can reach them | Pin the bundles a given project actually uses; wire the `openspec/` instance via `project-setup` |
 | **Root binding** | The global `~/.claude/CLAUDE.md` holds the durable coding prompt — engineering standards, layering rules, the *constitution* that applies everywhere | The repo `./AGENTS.md` holds the repo operating manual + routing (`./CLAUDE.md` points to it) (what this repo is, how to maintain/validate it), complementing — not restating — the global file |
 
 **Why this split.** Skills are machine-wide tooling, so they live once at user level and propagate

@@ -207,10 +207,15 @@ same names, so switch the `superpowers` plugin off unless you need `writing-skil
 |---|---|---|
 | `brainstorming` | thinking method during `explore` / shaping | feeds the **EPIC** (`proposal.md`) — not a separate `docs/superpowers/specs/` design |
 | `writing-plans` | **superseded** inside a spine repo | the **PLAN** (`design.md` + `tasks.md`), derived by [`epic-planning`](../../skills/epic-planning/SKILL.md) and gated by [`clarity-gate`](../../skills/clarity-gate/SKILL.md) |
-| `test-driven-development` | the build discipline | `apply` — TDD inside [`cosmic-python`](../../skills/cosmic-python/SKILL.md) layers |
 | `subagent-driven-development` / `executing-plans` | execution harness | runs `tasks.md`, tracked via `/opsx:apply` |
-| `systematic-debugging`, `verification-before-completion` | quality disciplines | used during `apply` / `verify` |
+
+The three skills that ship here as `meaningfy-core` wrappers keep their names and roles:
+
+| `meaningfy-core` skill | role here | lands as |
+|---|---|---|
+| [`test-driven-development`](../../skills/test-driven-development/SKILL.md) | the build discipline | `apply`: TDD inside [`cosmic-python`](../../skills/cosmic-python/SKILL.md) layers |
+| [`systematic-debugging`](../../skills/systematic-debugging/SKILL.md), [`verification-before-completion`](../../skills/verification-before-completion/SKILL.md) | quality disciplines | used during `apply` / `verify` |
 
 **Why:** one durable, traceable spec system (the spine), not two. The lifecycle (archive, grooming,
-the orientation index) is owned by [`spec-stewardship`](../../skills/spec-stewardship/SKILL.md). Forking
-superpowers into Meaningfy skills is the documented fallback **only if** this Binding proves leaky.
+the orientation index) is owned by [`spec-stewardship`](../../skills/spec-stewardship/SKILL.md). Why the
+three are owned here, and not forked as a fallback, is decision D-5 of the `agent-runtime` change.
