@@ -12,7 +12,7 @@ body SHALL NOT say "load the rulebook"; the rules it follows are those given at 
 session-start rules block SHALL keep running for sessions and SHALL NOT be relied on for subagents
 (D-14, DEC-13, `agent-runtime` DEC-16).
 
-#### Scenario: A builder starts
+#### Scenario: The lead briefs a builder
 - **WHEN** the lead spawns an `implementer` with a brief that holds no rules
 - **THEN** the implementer reads the rule lines for `coding` at its start, and its transcript shows no `load` call
 
