@@ -9,7 +9,8 @@ import { validatePlan } from './lib/actions.ts'
 import { acceptTarget, appendDeviation, archiveCheck, archivedRefusal, parseDeviations } from './lib/deviations.ts'
 import { contextTokens } from './lib/hygiene.ts'
 import { PR_TIMEOUT_MS, prSignal, prViewArgs, shouldAskGh, type PrOutcome } from './lib/pr.ts'
-import { parseDiffAdded, parseStatus, planDrift } from './lib/plan-drift.ts'
+import { reviewOf } from './lib/dispatch.ts'
+import { parseDiffAdded, parseStatus, planDrift, smallAddedOf } from './lib/plan-drift.ts'
 import { changeSignal, workflowsSignal, type FsPort } from './lib/repo-reads.ts'
 import { decideFallback, decideRoot, dirOf, editRoot, needsRoot, parseRevParse, rebranched, relativeTo, startRoot,
   type Tree } from './lib/root.ts'
@@ -230,7 +231,7 @@ export async function readPlanSignal($: EngineInterface, id: string): Promise<Si
   const s = await state($)
   if (!s.change || !s.root) return null
   // An archived change has no PLAN folder left to drift from.
-  if (s.change.archived) return { kind: 'PlanRead', id, warnings: [], truncated: false, added: 0 }
+  if (s.change.archived) return { kind: 'PlanRead', id, warnings: [], truncated: false, added: 0, smallAdded: 0 }
   const root = s.root.path
   let base = 'HEAD'
   for (const ref of ['origin/develop', 'origin/main', 'develop', 'main']) {
@@ -246,7 +247,9 @@ export async function readPlanSignal($: EngineInterface, id: string): Promise<Si
   const ignore = s.workflows.find(w => w.planDrift)?.planDrift?.ignore ?? []
   const warnings = planDrift({ changed, added, tasks: await text('tasks.md'), design: await text('design.md'),
     proposal: await text('proposal.md'), ignore, changeId: s.change.id })
-  return { kind: 'PlanRead', id, warnings, truncated, added: added.length }
+  // D-2: the small-stage count, uncapped, on the same merge base, outside the folders the review set excludes.
+  const smallAdded = smallAddedOf((await git($, root, ['diff', '--numstat', `${base}...HEAD`])) ?? '', reviewOf(s)?.small_stage?.exclude)
+  return { kind: 'PlanRead', id, warnings, truncated, added: added.length, smallAdded }
 }
 
 export async function turnEndedSignal($: EngineInterface, turnId: string, tokens: number): Promise<Signal> {

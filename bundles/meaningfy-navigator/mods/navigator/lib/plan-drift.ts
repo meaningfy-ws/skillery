@@ -82,6 +82,21 @@ export function parseDiffAdded(diff: string): { added: AddedLine[]; truncated: b
   return { added, truncated: false }
 }
 
+/** D-2: the added lines of `git diff --numstat`, uncapped, over the paths outside every `exclude` folder (a prefix such as
+ *  `tests/`); a binary file's `-` counts 0, a rename is judged by its new path. Absent or empty `exclude`: every line counts. */
+export function smallAddedOf(numstat: string, exclude: readonly string[] = []): number {
+  let total = 0
+  for (const row of numstat.split('\n')) {
+    const [added, , ...rest] = row.split('\t')
+    const raw = rest.join('\t')
+    if (added === undefined || !raw) continue
+    const path = raw.replace(/\{[^{}]* => ([^{}]*)\}/, '$1').replace(/\/\//g, '/').replace(/^.* => /, '')
+    if (exclude.some(e => path.startsWith(e))) continue
+    total += /^\d+$/.test(added) ? Number(added) : 0
+  }
+  return total
+}
+
 /** The paths of `git status --porcelain` (v1); a rename gives its new path. */
 export function parseStatus(text: string): string[] {
   return text.split('\n').filter(l => l.length > 3)

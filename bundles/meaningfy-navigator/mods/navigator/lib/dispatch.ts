@@ -58,13 +58,15 @@ export function modelAbove(t: Thresholds, s: Spawn, parentModel: string): Warnin
     : []
 }
 
-/** D-4: the ceiling is the default `reviewers`, or `risk_reviewers` when the stage recorded a risk and the set names one; UX on top. */
-const ceiling = (r: Review, risk = false) => (risk ? r.risk_reviewers ?? r.reviewers : r.reviewers) + (r.ux?.extra_reviewers ?? 0)
+/** D-3: the ceiling is the largest of `reviewers`, the length of `epic_end` (the navigator does not know the last stage,
+ *  RISK-11) and, when the stage recorded a risk, `risk_reviewers`; UX on top. */
+const ceiling = (r: Review, risk = false) =>
+  Math.max(r.reviewers, r.epic_end?.length ?? 0, risk ? r.risk_reviewers ?? 0 : 0) + (r.ux?.extra_reviewers ?? 0)
 
 /** D-4: the lead's last mark recorded a risk for the change in view (`risk=recorded`). */
 export const riskRecorded = (s: NavState): boolean => s.mark?.risk === true && s.change !== null && s.mark.change === s.change.id
 
-const reviewOf = (s: NavState) => s.change?.appetite ? s.workflows.find(w => w.reviews)?.reviews?.[s.change.appetite] : undefined
+export const reviewOf = (s: NavState) => s.change?.appetite ? s.workflows.find(w => w.reviews)?.reviews?.[s.change.appetite] : undefined
 
 /** D-22: the most reviewers one turn may spawn for the appetite: the full set plus its UX reviewers; null without a review set. */
 export const reviewQuota = (s: NavState): number | null => {
@@ -72,11 +74,12 @@ export const reviewQuota = (s: NavState): number | null => {
   return r ? ceiling(r, riskRecorded(s)) : null
 }
 
-/** D-12, D-22: the reviewers a small stage allows, shown beside the ceiling, never enforced. A stage is small when the
- *  last plan read added at most `max_added_lines` and was not truncated; no read yet (null) is not small. */
+/** D-2, D-22: the reviewers a small stage allows, shown beside the ceiling, never enforced. A stage is small when the
+ *  last plan read counted at most `max_added_lines` outside `exclude` (`smallAdded`, uncapped, so `planTruncated` is
+ *  ignored); no read yet (null) is not small. */
 export function smallStageAllowance(s: NavState): number | null {
   const small = reviewOf(s)?.small_stage
-  return small && !s.planTruncated && s.planAdded !== null && s.planAdded <= small.max_added_lines ? small.reviewers : null
+  return small && s.smallAdded !== null && s.smallAdded <= small.max_added_lines ? small.reviewers : null
 }
 
 /** PD-8: reviewer spawns in one main turn beyond the appetite's review set (plus its UX reviewers); `risk` when the stage recorded one. */
