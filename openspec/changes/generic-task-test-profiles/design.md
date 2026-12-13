@@ -580,7 +580,11 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   2026-12-13). Bringing `develop` in brought agent-runtime's D-1: a skill marked
   `invocation: reference` lists at most 200 characters. D-59's candidate (about 560) is cut to
   what the spec still requires, posts and articles named, and one trigger each for a post and a
-  voice check. The trigger rates D-59 measured were on the longer text and are not re-measured.
+  voice check. Re-measured on the owner's approval (cap $5): positives 9/10, near-misses 0/10, so
+  the shipped text meets the README's bar, which D-59's candidate did not
+  (`inputs/evidence/triggers-meaningfy-voice.md`, *Shipped text, re-measured*). Isolation on
+  Claude Code 2.1.346 also needs every `@synced` plugin set to `false` in the scratch config's
+  `settings.json`, since `CLAUDE_CODE_SYNC_PLUGINS=0` no longer stops the sync (amends D-58).
 - <a id="d-65"></a>**D-65 Stage 2's second review** (lead, 2026-12-13, after the develop merge).
   Two grouped runs, 15 findings, none labelled Critical. Relabelled Critical and fixed: the D-62
   fix was incomplete; `executive-communication`, the spec's *A scheduled run* scenario, D-3 and

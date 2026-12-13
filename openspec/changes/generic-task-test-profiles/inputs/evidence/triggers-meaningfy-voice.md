@@ -66,3 +66,28 @@ candidate among the skills and no meaningfy plugin, agent or hook.
   under D-59: the internal-message channel file is still a placeholder, and
   `executive-communication` owns the structure.
 - The budget left no room for a second candidate. D-59 records the choice.
+
+## Shipped text, re-measured (2026-12-13, D-64)
+
+The develop merge cut the description to 186 characters (D-64); the owner approved a re-run of the
+shipped text alone, cap $5.
+
+> The Meaningfy voice profile, British English and no em dash, with its profiles for LinkedIn
+> posts and blog articles. Trigger on "write a LinkedIn post for Meaningfy", "is this on-voice".
+
+**Setup.** As above, on Claude Code 2.1.346, with one change: `CLAUDE_CODE_SYNC_PLUGINS=0` no
+longer stops the sync (the init event of a calibration run listed the whole synced catalogue,
+`meaningfy-core:meaningfy-voice` included). The scratch `CLAUDE_CONFIG_DIR` therefore also holds a
+`settings.json` that sets every `@synced` plugin to `false` under `enabledPlugins`; the init event
+then lists only the built-in plugins, no MCP server and no meaningfy skill but the candidate.
+`--bare` would stop the sync but reads no OAuth login. The adapter detects a trigger as
+`run_eval.py` does (first tool call). sonnet, 20 queries × 3 = 60 runs, 5 in parallel.
+
+**Result:** positives 9/10 at rate ≥ 0.5 (each 3 of 3); near-misses 0/10 (each 0 of 3).
+**The README's bar is met** (at least 90%, at most 10%, not worse than before). The one positive
+that never fired is "is this paragraph on-voice for Meaningfy, British English and no em dash", as
+in both earlier runs. "rewrite this LinkedIn post so it sounds like Meaningfy" now fires 3 of 3;
+the internal status note no longer fires.
+
+**Cost:** three calibration runs measured $0.17 together; the 60 early-stopped runs are bounded by
+60 × $0.07 = $4.20, so at most about $4.37 of the $5 cap. The login copy is removed after the run.

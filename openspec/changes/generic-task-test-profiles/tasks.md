@@ -152,7 +152,7 @@ that the line matches the skill's `exists` rows, and those rows arrive in 3.1
   names), with the bullet 2.1 wrote; record round 6 and the owner's judgement in
   `evidence/planted-flaw.md`. Why: the owner accepted the reader on the blind round on this
   condition.
-- [ ] 2.10 `make validate` green; the stage's PR ([D-13](design.md#d-13)).
+- [x] 2.10 `make validate` green; the stage's PR ([D-13](design.md#d-13)).
 
 ## 3. Stage 3: the rows and the proofs
 
