@@ -86,6 +86,7 @@ export type Signal =
   | { kind: 'ThresholdsRead'; id: string; raw: unknown }
   | { kind: 'AgentCalled'; id: string; agentId: string }
   | { kind: 'SpawnAsked'; id: string; type: string; description: string; agentId?: string }
+  | { kind: 'SpawnRefused'; id: string; type: string; description: string; agentId?: string }
   | { kind: 'AcceptedRead'; id: string; keys: string[] }
   | { kind: 'TurnEnded'; id: string; turnId: string; contextPercent: number; contextTokens?: number; cleanTree: boolean; at: number;
       tokens?: number; usd?: number | null }
@@ -289,6 +290,7 @@ function apply(state: NavState, s: Signal): NavState {
     case 'ThresholdsRead':
     case 'AgentCalled':
     case 'SpawnAsked':
+    case 'SpawnRefused':
     case 'TurnEnded':
     case 'Compacted':
       return state // lean() keeps these (lib/lean.ts)

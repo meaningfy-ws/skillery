@@ -424,3 +424,14 @@ Taken by the lead in stage 2, 2026-12-13.
      its card before `terraform apply` still holds.
   4. Strict stays the default. Shaping and operating keep the DD-24 to DD-31 denials. Loose keeps
      today's behaviour, minus rule 1. The parser work of DD-28 is unchanged.
+
+  Review of `ec0a2b8d` (C1, W1 to W4):
+  - A warning is written as `warned:<key>`, which the gates never read as accepted. This holds
+    for a merge or a publish at the same tree, and the next ship warns again.
+  - A refused spawn sends `SpawnRefused`, which gives back what `SpawnAsked` counted. The
+    corrected retry is therefore not an over-spawn.
+  - `modelAboveCaller` fails closed when asked for a model it cannot rank, or when the thresholds
+    file is missing. The text says to spawn without a model.
+  - A warning whose `deviations.md` write fails says "Not recorded".
+  - A project file may lower an operating parent's `stage`. This is documented in
+    `navigator.md`, not forbidden.

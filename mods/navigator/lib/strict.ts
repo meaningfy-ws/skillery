@@ -40,6 +40,10 @@ export function personText(keys: string[], slash = false): string {
 /** What a building workflow's warning adds to the reason (DD-32). */
 export const WARN_TAIL = 'Allowed in the building phase with a warning: it is recorded in deviations.md; list it in the PR body and the acceptance demo.'
 
+/** The deviations.md key a warning is recorded under: never one the gates read as accepted, so a merge or a
+ *  publish at the same tree still denies and the next ship warns again (DD-32, review C1). */
+export const warnedKey = (key: string) => `warned:${key}`
+
 /** A building workflow warns where another denies (DD-32). */
 const deny = (s: NavState, id: RuleId, open: Warning[], o: DenyOpts): Decision => {
   const keys = [...new Set(open.map(w => w.key))]
@@ -67,8 +71,9 @@ export function decideArchive(s: NavState, o: DenyOpts = {}): Decision {
 /** navigator-strict-spawn (DD-32): an over-spawn (PD-8) or an explicit model above the caller's (PD-7, DEC-13) is denied in
  *  every mode, never rewritten and never accepted: the text names what is allowed, so the model retries on its own, and
  *  the person is asked nothing (`person` is empty). `lean.ts` decides both facts. */
-export function decideSpawn(overspawn: Warning | null, above: { asked: string; allowed: string } | null): Decision {
+export function decideSpawn(overspawn: Warning | null, above: { asked: string; allowed: string; unranked?: true } | null): Decision {
   if (overspawn) return { deny: `navigator (navigator-strict-spawn): ${overspawn.message}. Spawn no more than that.`, person: '' }
+  if (above?.unranked) return { deny: `navigator (navigator-strict-spawn): navigator cannot rank ${above.asked} against the caller's ${above.allowed}. Spawn without a model, to run on the caller's.`, person: '' }
   if (above) return { deny: `navigator (navigator-strict-spawn): the spawn asks for ${above.asked}, above the caller's model. Use ${above.allowed}, or a lower model.`, person: '' }
   return ALLOW
 }

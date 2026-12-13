@@ -73,6 +73,24 @@ test('D-4, D-22: two grouped runs by default (ceiling 2 + 1 UX), five lenses onc
   }
 })
 
+test('DD-32: a refused spawn gives back its slot, so the corrected retry and the next spawn are not over-spawns', () => {
+  const refused = (type: string, description = ''): Signal => ({ kind: 'SpawnRefused', id: id(), type, description })
+  const strict = (s: NavState): NavState => ({ ...s, mode: { repo: 'strict', session: null } })
+  const fan = (n: number) => Array.from({ length: n }, () => spawn('code-reviewer'))
+  // SMALL allows one reviewer a turn
+  const over = run(...base('SMALL'), ...fan(2))
+  assert.ok(overspawnNow(strict(over)))
+  const back = run(...base('SMALL'), ...fan(2), refused('code-reviewer'))
+  assert.equal(overspawnNow(strict(back)), null)
+  assert.ok(!keys(back).some(k => k.startsWith('process:overspawn:')), keys(back).join())
+  assert.deepEqual(back.turnRoles, run(...base('SMALL'), ...fan(1)).turnRoles)
+  // two spawns refused for their model, then the corrected one: nothing was counted for the refused ones
+  const model = run(...base('SMALL'), spawn('code-reviewer'), refused('code-reviewer'), spawn('code-reviewer'), refused('code-reviewer'),
+    spawn('code-reviewer'))
+  assert.equal(overspawnNow(strict(model)), null)
+  assert.equal(model.turnEvents.filter(e => e.kind === 'spawn').length, 1)
+})
+
 test('D-4: a MEDIUM stage allows two reviewers, with or without a recorded risk', () => {
   const risk: Signal = { kind: 'AnswerShown', id: id(), text: 'mark: change=x phase=deliver stage=2 risk=recorded', at: 3 }
   const fan = (n: number) => Array.from({ length: n }, () => spawn('code-reviewer'))

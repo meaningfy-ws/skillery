@@ -5,6 +5,7 @@ import type { Reading } from './gate-check.ts'
 import { askRoleRules, consentAction, decide, decideCall, gatesGuarding, needs, recognise, roleCall, ROLE_RULES, type Action, type Call, type Facts,
   type RepoFacts, type RoleRule } from './guard.ts'
 import { normalise } from './shell.ts'
+import { warnedKey } from './strict.ts'
 
 // Task 2.8 and 2.10 (D-5, D-6, DD-10, DD-11, DD-15, DD-24, INV-1). Success: each recognised and each bypass form of
 // T-1 gives the guarded action with the tree it acts on; the decision allows only when every gate that guards the
@@ -585,6 +586,19 @@ test('DD-32 building: a commit that breaks the phase warns; a merge or a publish
   assert.ok('deny' in decide(building(), act('publish'), failing))
   // loose stays silent
   assert.deepEqual(decide(building({ mode: { repo: 'loose', session: null } }), act('ship'), failing), { allow: true })
+})
+
+test('DD-32 review C1: a warned ship is recorded under its own key, so a merge at the same tree still denies and the next ship warns again', () => {
+  const failing = facts({ gates: { g1: FAIL, g2: OK, g3: OK, approved: OK } })
+  const w = decide(building(), act('ship'), failing)
+  assert.ok('warn' in w)
+  assert.deepEqual(w.keys.map(warnedKey), ['warned:process:gate:validate:g1@K'])
+  const after = building({ accepted: w.keys.map(warnedKey) })
+  assert.ok('deny' in decide(after, act('merge'), failing))
+  assert.ok('deny' in decide(after, act('publish'), failing))
+  assert.ok('warn' in decide(after, act('ship'), failing))
+  // a key the person accepted still lets the merge through, as before
+  assert.ok(!('deny' in decide(building({ accepted: w.keys }), act('merge'), failing)))
 })
 
 test('DD-32 decideCall: warnings join with every key once; a denial in the same call wins', () => {

@@ -89,8 +89,7 @@ export const register: Register = (on, options) => {
     await recordCall($, e, !!result.isError)
     if (!warn) return result
     // recorded once the call ran; the model reads the warning after the tool's result
-    await warned($, warn)
-    return { ...result, context: [...(result.context ?? []), warn.warn] }
+    return { ...result, context: [...(result.context ?? []), await warned($, warn)] }
   }).catch(($, e, next) => next(e))
 
   // Only a person's own prompt answers a consent card: typed, or through Remote Control (DD-38).
@@ -106,7 +105,11 @@ export const register: Register = (on, options) => {
       type: e.subagentType, description: e.description, ...(e.parentAgentId ? { agentId: e.parentAgentId } : {}) })
     const s = await state($)
     const d = decideSpawn(overspawnNow(s), modelAboveCaller(s, e.model, e.parentModel))
-    if ('deny' in d) return denied($, d)
+    if ('deny' in d) { // it never runs: give its slot back, so the corrected retry is not an over-spawn (DD-32)
+      await send($, { kind: 'SpawnRefused', id: `refused:${e.tool_use_id}:${await $.clock.now()}`, type: e.subagentType,
+        description: e.description, ...(e.parentAgentId ? { agentId: e.parentAgentId } : {}) })
+      return denied($, d)
+    }
     // Pending until it resolves: a skill prompt in between is that subagent's preload (D-4).
     await send($, { kind: 'SpawnStarted', id: `spawnpending:${e.tool_use_id}`, toolUseId: e.tool_use_id, type: e.subagentType,
       at: await $.clock.now() })

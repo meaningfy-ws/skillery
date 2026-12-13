@@ -13,7 +13,7 @@ import { planHash } from './lib/plan-hash.ts'
 import { decideFallback, decideRoot, dirOf, editRoot, needsRoot, parseRevParse, rebranched, relativeTo, startRoot,
   type Tree } from './lib/root.ts'
 import { EMPTY, reduce, revive, type BandDisplay, type NavState, type Root, type Settings, type Signal } from './lib/state.ts'
-import type { DenyOpts, Warned } from './lib/strict.ts'
+import { warnedKey, type DenyOpts, type Warned } from './lib/strict.ts'
 import { lineText } from './lib/view.ts'
 import { isPrMerge, resolveWorkflows, type Source } from './lib/workflow.ts'
 
@@ -365,9 +365,18 @@ export function denied($: EngineInterface, d: { deny: string; person: string }) 
 }
 
 /** A building workflow's warning (DD-32): each key is recorded in deviations.md, and the person sees the text. */
-export async function warned($: EngineInterface, d: Warned) {
-  for (const key of d.keys) await accept($, key, 'allowed with a warning in the building phase (DD-32)')
-  $.ui.toast(d.warn)
+/** Records a building-phase warning under its own key (never read as accepted) and returns the text to show:
+ *  a key that could not be written is named, so nothing claims it was recorded (DD-32, review C1 and W3). */
+export async function warned($: EngineInterface, d: Warned): Promise<string> {
+  const failed: string[] = []
+  for (const key of d.keys) {
+    const k = warnedKey(key)
+    const r = await accept($, k, 'allowed with a warning in the building phase (DD-32)')
+    if (!r.startsWith(`Navigator: ${k} accepted`)) failed.push(r)
+  }
+  const text = failed.length ? `${d.warn}\nNot recorded: ${failed.join('; ')}. Record it by hand in deviations.md.` : d.warn
+  $.ui.toast(text)
+  return text
 }
 
 /** `$HOME`, for the band's `~`; empty when unset. */
