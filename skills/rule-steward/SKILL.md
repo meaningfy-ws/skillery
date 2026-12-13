@@ -82,6 +82,10 @@ is there, stop and say in one line: "The rulebook skill is not installed; the ru
 8. **Apply** in the same session, through the script: `retire R-NNNN --reason "..."`, `update`,
    `confirm`, `approve`, `add --supersedes`. Then run `lint` once more and report what changed.
 
+**Report mode.** Started as `/meaningfy-core:rule-steward report`, run steps 1 to 6, write the table
+as a run note and apply nothing. Read `references/schedule.md` when started in report mode or asked to
+schedule the review: it adds the run note's properties and the weekly cron and Windows forms.
+
 ## Rules
 
 **Flags and proposals.** Fixed conventions over the window; `stats` computes the first five.

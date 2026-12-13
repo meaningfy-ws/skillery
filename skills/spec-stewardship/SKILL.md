@@ -51,6 +51,8 @@ author in openspec/changes/<id>/     (epic-planning: proposal.md + design.md + t
   with the archived change — never deleted or groomed (traceability).
 - **Who archives.** In an EPIC's delivery, the lead runs the archive at the end of the epic session
   (`epic-delivery`).
+- **Close with the retrospective.** End the archive message with one line asking the person to type
+  `/meaningfy-building:session-retrospective` for the archived change; the model never runs it.
 
 ## Grooming the durable `specs/`
 
