@@ -12,6 +12,21 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-14
+
+**Upgrading from 3.25.** Five changes need your action or a decision. Read the BREAKING entries
+below for the detail.
+
+- Navigator strict mode: it is now the default and refuses every over-sized or over-ranked spawn;
+  to opt out, type `navigator: loose` or add a `"mode": "loose"` workflow file to your repository.
+- Workflow gates: a command gate in your own workflow file now only triggers; change it to a `check`
+  gate for it to guard anything, and run checks with `node <plugin>/mods/navigator/gate.mjs`.
+- Team lead: it no longer asks before a commit, push, pull request or merge; to be asked again,
+  say "ask before each commit and merge for `<id>`".
+- Navigator display: the status line, band and buttons are gone; delete any display settings you
+  kept, as `config.json` is now `{}`.
+- Node: the navigator needs Node 23.6 or later; upgrade Node, or guarded actions are refused.
+
 ### Changed
 
 - **The lead runs on Sonnet by default and is offered a compaction sooner.** The `team-lead`,
