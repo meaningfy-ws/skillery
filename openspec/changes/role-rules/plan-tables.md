@@ -51,3 +51,12 @@ Each task's files besides generated ones (`make bundles`, `make skill-inventory`
 | 1.15 | `navigator.md`, `mods.md` | 2.11 | `testing-setup.md`, CHANGELOG |
 | 1.16 | `hooks.md`, CHANGELOG | 2.12 | `evidence/acceptance.md`, `../review-restructure/tasks.md` |
 | 1.17, 1.18 | `evidence/` files | 3.1 | the archive move, `handover.md` |
+
+## T-4: Delivery decisions
+
+| Id | Decision | Who | Undo |
+|---|---|---|---|
+| D-15 | Task 1.13 also changes the guardrails sentence "no budget or stop rule is added" to allow the builder card's stop line, so it agrees with DEC-7 | lead (P-0010) | restore the old sentence in `skills/guardrails/SKILL.md` §5 |
+| D-16 | Merges run by P-0009: `merge-ready.sh local-gates`, then an admin merge pinned to the gated head; this overrides "merge only on green CI" (#415), as the owner's brief grants for this EPIC | owner's grant, recorded by the lead | merge on green CI only |
+| D-17 | Delivery decisions live here, not in `design.md`, which had 605 bytes left of its budget | lead | move the rows back under `design.md` *Delivery decisions* |
+| D-18 | In `hooks.yaml` the deny rule `navigator-role-denied-commands` is on phase `phase-gate`, the two warnings on `quality` | lead (P-0010) | change the `phase` of the three entries |
