@@ -26,6 +26,13 @@ The tester tries to break the behaviour and leaves tests in the suite. The check
 against the briefs and the decisions and leaves only a verdict; it never wrote the tests it judges
 and never built or tested the stage.
 
+## A fault that stops delegation
+
+When a fault stops every delegation, such as an expired login, the lead stops the run. It tells the
+person once what failed and what they must do, and does not repeat the same report in later turns.
+Example: two spawns in a row fail because the login has expired; the lead stops, names the fault and
+the command that renews the login, and spawns nothing until the person answers.
+
 ## What every brief names
 
 1. The change id and the task (or the stage, for reviewer and checker).
