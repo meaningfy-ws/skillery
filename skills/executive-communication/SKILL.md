@@ -134,8 +134,9 @@ decision.
 - for a sales email or follow-up: whose turn it is is wrong, a commitment nobody approved is made,
   or it cannot be read on a phone in 20 seconds
 
-Sales messages follow the same profile. In an attended session, a fresh sales draft and a draft
-picked up from a scheduled run both get criteria and this reader; picking up means the owner asks,
+Sales messages follow the same profile, except a piece that states scope or price: it takes the
+offer profile of `proposal-writing` (`guardrails`, `references/adversarial-reader.md` §1). In an attended session, a fresh sales draft
+and a draft picked up from a scheduled run both get criteria and this reader; picking up means the owner asks,
 in an attended session, to finish, revise or make ready a draft an unattended run made. A scheduled
 run gets neither, starts no other reviewer and stays *unverified*. Propose a sales piece's criteria
 from the matching row of the *Acceptance criteria* table of `sales-conversations`, plus the thread.
@@ -144,10 +145,11 @@ from the matching row of the *Acceptance criteria* table of `sales-conversations
 
 **Owns:** the persuasive-communication method — Governing Thought, SCQA, the Minto pyramid, answer-first
 structure, the decision card for asynchronous decision requests, and applying the company voice.
-**Delegates:** doc prose mechanics → `technical-writing`; the voice profile → `meaningfy-voice`.
+**Delegates:** doc prose mechanics → `technical-writing`; the voice profile → `meaningfy-voice`;
+the adversarial reader's brief → `guardrails`. Its own check is the *Review profile* above.
 
 See also `clarity-gate` for checking that a spec or EPIC is ready; it judges readiness, not persuasion.
 
 **Related:** `meaningfy-voice`, `proposal-writing`, `sales-operations`, `sales-pipeline-custody`, `sales-accounts`, `sales-conversations` (they ask through the decision card), `decision-package`, `semantic-consulting-coach`, `technical-writing`, `explanatory-writing`, `writing-antipatterns` (Decision/Decision-record genre failure modes).
 
-Answers `VAL, CLR` in `test-strategy`'s matrix (`references/generic-writing.md`).
+Answers `VAL, ROB, CLR` in `test-strategy`'s matrix (`references/generic-writing.md`).

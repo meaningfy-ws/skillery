@@ -156,7 +156,7 @@ that the line matches the skill's `exists` rows, and those rows arrive in 3.1
 
 ## 3. Stage 3: the rows and the proofs
 
-- [ ] 3.1 Add the stage-3 assertions of [D-11](design.md#d-11) to the test file, less the one
+- [x] 3.1 Add the stage-3 assertions of [D-11](design.md#d-11) to the test file, less the one
   [D-46](design.md#d-46) replaces (red). Then, in one commit, so that `tests/test_test_strategy.py`
   stays green ([D-10](design.md#d-10), [D-15](design.md#d-15), [D-17](design.md#d-17),
   [D-26](design.md#d-26), [D-38](design.md#d-38); spec `test-strategy`; INV-3, INV-4):
@@ -172,7 +172,7 @@ that the line matches the skill's `exists` rows, and those rows arrive in 3.1
     and the two "none yet (a gap)" cells of *Example in a post* (lines 76–77): the `ROB` cell
     names the adversarial reader's read, the `ADQ` cell says the gap is `accepted`;
   - `skill-budget.yaml`: the `over_budget` reason of `test-strategy` names the new row count.
-- [ ] 3.2 Run the four *with* runs, isolated as [D-58](design.md#d-58) says, from the head of
+- [x] 3.2 Run the four *with* runs, isolated as [D-58](design.md#d-58) says, from the head of
   stage 2, with the prompts of 1.3, and the four *without* runs again, isolated the same way, on
   the base commit (owner, D-58: stage 1's ran with the synced catalogue loaded; the old runs stay
   as history);
@@ -180,23 +180,23 @@ that the line matches the skill's `exists` rows, and those rows arrive in 3.1
   check that `proposal-writing`, outside this EPIC's edits, is as on the base commit of the
   *without* runs; if not, make the B-1 *without* run again on the new base (RISK-15,
   [D-32](design.md#d-32)).
-- [ ] 3.3 Docs: the CHANGELOG line (one: [D-62](design.md#d-62) withdrew the second), the
+- [x] 3.3 Docs: the CHANGELOG line (one: [D-62](design.md#d-62) withdrew the second), the
   `docs/future-features.md` row, `guardrails` under `served_by.skills` of UC-W7, UC-W8, UC-W16 and
   UC-W24. File two GitHub issues and cite them in the PR: the follow-up of RISK-11 (a blog
   explainer written through `explanatory-writing` gets no criteria and no reader;
   `add-content-creation` owns the fix; [D-14](design.md#d-14), [D-22](design.md#d-22)); and
   read-only reviewer agents for `sales-operations`, so that a scheduled sales run can start its
   reviewers without reaching Odoo writes (owner, [D-62](design.md#d-62)).
-- [ ] 3.3a The stage-2 Warnings left under the floor ([D-65](design.md#d-65)), each a small text
+- [x] 3.3a The stage-2 Warnings left under the floor ([D-65](design.md#d-65)), each a small text
   fix: the four skills' *Boundary & Related Skills* name their `## Review profile` and `guardrails`;
   `docs/development/agent-template.md` states that an agent with `disallowedTools` scopes or denies
   `Agent` (D-62's finding); a sales piece that states scope or price takes the offer profile
   (`agents/sales-agent.md`, `executive-communication`), per `guardrails` §1, with its scenario; a
   scheduled sales run starts no subagent (a *Refuses* line or a Then step). Why: the PR #442 review
   found them and the owner's rules keep open issues as todos.
-- [ ] 3.4 `make bundles`, `make validate`, `openspec validate generic-task-test-profiles --strict`
+- [x] 3.4 `make bundles`, `make validate`, `openspec validate generic-task-test-profiles --strict`
   ([D-13](design.md#d-13), [D-14](design.md#d-14)).
-- [ ] 3.5 Acceptance demo with the developer, the second `@manual` scenario: one offer from request to hand-over, one pick-up of
+- [x] 3.5 Acceptance demo with the developer, the second `@manual` scenario: one offer from request to hand-over, one pick-up of
   a sales draft, the baseline pairs with the owner's O-5 answers, and the scheduled scenario's
   hand-run result from 2.7 (RISK-2, RISK-3); recorded in `evidence/acceptance.md`
   ([D-11](design.md#d-11), [D-14](design.md#d-14); LARGE makes it mandatory).
@@ -204,8 +204,8 @@ that the line matches the skill's `exists` rows, and those rows arrive in 3.1
 ## Roadmap
 
 - [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 2.0
-  · [x] 2.9 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.8 · [x] 2.11 · [ ] 2.10
-  · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5
+  · [x] 2.9 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.8 · [x] 2.11 · [x] 2.10
+  · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.3a · [x] 3.4 · [x] 3.5 (verdict: sharpen before ship, [D-68](design.md#d-68))
 
 Tasks 2.1 to 2.4 touch different files and may run in parallel, once 2.9 is done. The pointer
 lines change in 3.1, with the rows ([D-15](design.md#d-15)). [D-26](design.md#d-26) says what the

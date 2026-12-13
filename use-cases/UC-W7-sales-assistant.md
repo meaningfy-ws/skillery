@@ -7,7 +7,7 @@ success_guarantee: the CRM is groomed, each account's history is current, and ev
 area: sales
 served_by:
   agents: [sales-agent, adversarial-reader]
-  skills: [sales-operations, sales-pipeline-custody, sales-accounts, sales-qualification, sales-conversations]
+  skills: [sales-operations, sales-pipeline-custody, sales-accounts, sales-qualification, sales-conversations, guardrails]
 status: covered
 change: add-sales-bundle
 ---

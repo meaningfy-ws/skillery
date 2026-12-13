@@ -592,6 +592,37 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   *unverified*. Accepted as light chores: `evidence/probes.md` records D-64's shipped text; four
   feature trace lines name the requirement they prove. The Warnings left go to task 3.3a; the
   Suggestions are under the floor in the PR.
+- <a id="d-66"></a>**D-66 Task 3.2's runs** (lead, R-0007, 2026-12-13). *Without* base: `develop`
+  at 25d56e9 with stages 1 and 2 reversed, since `proposal-writing` changed outside this EPIC after
+  495d371 (RISK-15). B-1's read-only allow list gains `Bash(echo:*)` on both sides, after two
+  refused `echo` reads. A refused call discards a run only when the run did not then get what the
+  call was after; a refused look outside the working directory that the run did without is kept
+  and noted. Observed, not fixed here: in the one-shot *with* runs the reader ran for B-3 only;
+  B-1 skipped the profile's read on purpose, and B-4 was routed to `sales-conversations`, which
+  holds no profile (D-38). The owner judges O-5 and these two at the demo (task 3.5)
+  (`evidence/baseline.md`).
+- <a id="d-67"></a>**D-67 Stage 3 review findings fixed** (lead, R-0007, 2026-12-13). Both grouped
+  reviews reported no Critical finding; the lead relabels four as Critical and fixes them as light
+  chores. (1) Security: the eight task-3.2 result events held local paths, full session ids and a
+  credential expiry in a public repository; they are replaced by one trimmed
+  `evidence/baseline/runs-3.2.json`. The run outputs keep their `mktemp` working directories
+  (`/tmp/tmp.<random>`), which name no person, host or session; the stage check flagged them and
+  the lead accepts them. The stage-1 and planted-flaw evidence already on `develop`
+  holds similar paths: listed, not fixed here. (2) A false pointer: three lines cited
+  "`guardrails` §1", which is Decision bounds; they now name `references/adversarial-reader.md` §1.
+  (3) The evidence misstated a fact: the refused *without* B-1 call was a compound read of the
+  template and checklist, which the run then read with Read; corrected, and O-5 for B-1 and B-4 is
+  *no*, since no reader ran, so **Proven** is out of reach and the failure row "O-5 is yes for
+  fewer than two pairs" goes to the demo. (4) The CHANGELOG line claimed every such piece is read;
+  it now says the skill asks for the reader and that the reader did not always run. Everything
+  below Critical is listed under the floor in PR #466.
+- <a id="d-68"></a>**D-68 Acceptance verdict: sharpen before ship** (owner, 2026-12-13). O-5 is
+  yes for B-3 only (the lead's assessment at the owner's request), so Proven is not reached and the
+  failure row "O-5 is yes for fewer than two pairs" applies. The owner chose to sharpen. Before the
+  archive, a further stage fixes two things. First, the offer read that a one-shot run skips (B-1).
+  Second, the sales follow-up that reaches no profile through `sales-conversations` (B-4, stage-3
+  finding W4). Then the pairs are rerun. That stage is shaped first (`epic-planning`, clarity gate
+  ≥ 9/10): this PLAN has no task for it (`evidence/acceptance.md`).
 
 ### Revision log
 

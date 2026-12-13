@@ -15,6 +15,7 @@ served_by:
   - decision-package
   - executive-communication
   - test-strategy
+  - guardrails
 status: partial
 change: add-commercial-chain
 ---

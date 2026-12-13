@@ -13,6 +13,7 @@ served_by:
   - contract-practice
   - corpus-repository
   - test-strategy
+  - guardrails
 status: partial
 change: named-workers-and-legal
 ---

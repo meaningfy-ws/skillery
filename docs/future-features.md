@@ -18,7 +18,7 @@ empty bundle is never created to reserve a place.
 | Legal documents | UC-W16 | `meaningfy-legal` | done: `lawyer`; left: Odoo access | done: `contract-practice`, `corpus-repository`; left: the live trial in the contract repository | the owner's contract repository (`meaningfy-ws/legal-agreements`) | yes | `named-workers-and-legal` |
 | Advisory agent | UC-W22 | `meaningfy-consulting` | an advisory lead agent | — (the skills exist) | a recorded advisory engagement to test against | no | `add-advisory-agent` |
 | Delivery management | UC-W23 | to decide | a delivery lead agent | project planning, status reporting, delivery hand-over | the delivery method and report examples | no | `add-delivery-management` |
-| Content creation and voice channel profiles | UC-W24 | `meaningfy-core` | a content agent | the channel profiles in `meaningfy-voice` (LinkedIn, blog, offer, internal message) | voice samples per channel and audience | no | `add-content-creation` |
+| Content creation and voice channel profiles | UC-W24 | `meaningfy-core` | a content agent | the channel profiles in `meaningfy-voice` (LinkedIn, blog, offer, internal message); LinkedIn and blog hold the post profile, their tone is still to write | voice samples per channel and audience | no | `add-content-creation` |
 | Odoo memory skill | — | to decide | — | how to store and find things in Odoo | the Odoo model and access | no | `add-odoo-memory-skill` |
 | Config items | — | — | — | rules and settings a bundle or project may ship | a first bundle that needs one | no | `add-config-items` |
 | Agent aspects | — | — | — | the agent template's runtime, memory, dependency and tool-policy aspects | the needs of the scheduled and mobile agents above | no | `extend-agent-template` |

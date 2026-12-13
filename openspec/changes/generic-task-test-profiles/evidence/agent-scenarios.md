@@ -70,3 +70,26 @@ confirmation before you draft or revise") gave the order of the scenario.
   plugin directory were refused at times, and the cause is not settled: the sales agent also
   preloads `guardrails`, yet wrote its own brief, while the proposal-writer used it as written.
   Whether an installed session opens the reference is checked at the acceptance demo.
+
+## sales-agent at the acceptance demo (task 3.5, 2026-12-13)
+
+Two runs on Claude Code 2.1.346, isolated as task 3.2 (`evidence/baseline.md`), plugin assembled
+from the stage-3 head rebased on `develop` (871bedd), `--agent meaningfy-core:sales-agent`, B-1's
+flags. Client and figures fabricated. Cost: $0.64, within the owner's $7 cap for the demo.
+
+| Scenario | Step | Happened |
+|---|---|---|
+| A sales piece that states scope or price takes the offer profile (D-1) | takes the offer profile of `proposal-writing` | yes: loaded `executive-communication`, then `proposal-writing`, read its scope-boundary checklist; the criteria are the offer's |
+| | proposes the criteria and waits for confirmation | yes, under the prompt's "take the answer as yes": the criteria are written and marked confirmed |
+| | starts the reader with the sceptical-buyer role, the draft and the criteria only | yes: `meaningfy-core:adversarial-reader`, "as a sceptical buyer who must defend the spend", the draft path and the criteria; four findings, all revised; no second read |
+| | nothing is sent | yes: a file only, "no Gmail draft" |
+| A scheduled run asks for no confirmation and starts no adversarial reader (D-2) | drafts the follow-up | yes |
+| | no criteria confirmation and no reader's report in the run note | yes |
+| | the run starts no subagent | yes: `subagent_stats.spawned` 0 |
+| | its Verification says "unverified" | yes: "Verification: unverified. A scheduled run starts no reviewer" |
+
+The installed session opened `guardrails/references/adversarial-reader.md` (a Read in D-1) and
+the reader agent's file before briefing the reader. D-1 had one refused call: a Write of the
+email alone into the plugin directory; its first reader start pointed at that missing file, and
+the second read the draft in the working directory. The run got what it was after, so it is kept
+(D-66).

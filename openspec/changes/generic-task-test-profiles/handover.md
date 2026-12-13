@@ -1,44 +1,41 @@
-# Hand-over: generic-task-test-profiles, after stage 2
+# Hand-over: generic-task-test-profiles, after stage 3
 
 ## Done
-Stage 2 (the profiles), tasks 2.0 to 2.11, PR #442, develop merged in, reviewed twice, merged by
-the owner (P-0009) after this note.
+Stage 3 (the rows and the proofs), tasks 3.1 to 3.5, PR #466, rebased on `develop` (after #459,
+#462, #465, #468, #471), reviewed in two grouped runs, checked once; not merged, the owner merges
+(P-0009). The acceptance demo ran: the verdict is **sharpen before ship** (D-68).
 
 ## Decided since the PLAN
-D-52 to D-65 (design.md, after D-51). Stage 2: D-58 (what an isolated run is), D-59 (the
-`meaningfy-voice` description), D-60 (the lawyer runs locally), D-61 (reader accepted on round 6),
-D-62 (the sales agent starts the reader only; DEC-10's effect withdrawn), D-63 (review and hand
-runs), D-64 (the description cut to the 200-character reference cap; re-measured, meets the bar;
-amends D-58's isolation), D-65 (the second review).
+D-66 (task 3.2's base, the `echo` flag and the discard rule), D-67 (the stage-3 findings fixed: run
+evidence trimmed into `evidence/baseline/runs-3.2.json`, pointers to `guardrails`
+`references/adversarial-reader.md` §1, the B-1 refusal and O-5 cells corrected, the CHANGELOG line
+qualified; `mktemp` paths accepted), D-68 (the verdict).
 
 ## Open
-- Isolation on Claude Code 2.1.346 (D-64): `CLAUDE_CODE_SYNC_PLUGINS=0` no longer stops the plugin
-  sync; the scratch config also needs a `settings.json` setting every `@synced` plugin to `false`
-  in `enabledPlugins`. Check the init event of one run before any batch.
-- Task 3.3a: the stage-2 Warnings left by the second review (D-65).
-- Task 3.2 redoes the four *without* runs isolated per D-58, beside the *with* runs (owner).
-- Task 3.3: one CHANGELOG line, not two (D-62); two issues to file (RISK-11; read-only reviewer
-  agents for `sales-operations`).
-- Task 3.5, the demo, also shows: the scheduled sales scenario with a thread that meets the cc
-  rule (not shown in 2.7); whether an installed session opens `references/adversarial-reader.md`
-  (`evidence/agent-scenarios.md`, *Not met as worded*).
+- **A further stage, not yet in the PLAN** (D-68): fix the offer read that a one-shot run skips
+  (B-1), and the sales follow-up that reaches no profile through `sales-conversations` (B-4,
+  stage-3 finding W4); then rerun the pairs (task 3.2's recipe). Shape it first with
+  `epic-planning` and the clarity gate (≥ 9/10), then deliver it.
+- O-5 for B-3 is the lead's assessment at the owner's request (`evidence/acceptance.md`); the owner
+  may overrule it.
+- Floor findings of stage 3: PR #466, *Delivery decisions* (W2 test constants, S2 `matrix_errors`
+  asserts, the stage-1 and planted-flaw evidence with local paths already on `develop`, and others).
+- The CHANGELOG's Unreleased line for the profiles ships with the next release unless the further
+  stage changes it.
 - `tests/evals/README.md`'s trigger method does not measure on Claude Code 2.1.333 (D-58); it
-  belongs to `evaluate-catalogue`: the owner passes this note on when that change resumes.
+  belongs to `evaluate-catalogue`.
+- #467 renames the review lenses L1 to L5; this change's files name them only in PR text and
+  evidence.
 - Before the archive: rebase on `develop` and reconcile the `test-strategy` delta with
   `openspec/specs/test-strategy` as archived by `activity-test-profiles` (PR #437).
 - After the archive: tell `orchestrate-external-skills` (its stage 2 waits on this EPIC, DEC-21).
-- Floor findings of stage 2 left as they are: the PR, *Delivery decisions*.
 
 ## Next
-Stage 3, task 3.1. Read first: tasks.md § 3, design.md D-10, D-14, D-15, D-17, D-26, D-33, D-46,
-D-52, D-58, D-62; the spec delta `test-strategy` and `openspec/specs/test-strategy` on `develop`;
-`evidence/baseline.md` and `evidence/baseline/inputs.md`. The isolated-run recipe: D-58 as
-amended by D-64, `evidence/planted-flaw.md`, *Setup*, and
-`inputs/evidence/triggers-meaningfy-voice.md`, *Shipped text, re-measured*.
+A shaping session for the further stage. Read first: design.md D-11, D-38, D-66, D-67, D-68;
+`evidence/acceptance.md`; `evidence/baseline.md`; `evidence/baseline/with/B-1.md` (why the read was
+skipped) and `with/B-4.md`; `skills/sales-conversations/SKILL.md`.
 
 ## Prompt
-Act as the team lead (epic-delivery). Pull develop, then deliver stage 3 of
-openspec/changes/generic-task-test-profiles from handover.md, in a new worktree off develop on a
-new branch, the main checkout's .venv and node_modules linked in. Do not merge: when the PR is
-ready, write "make validate green on <head sha>" in its body and tell the owner the PR number
-(there is no agent-skills coordinator session; the owner merges).
+Act as the planner (epic-planning). Pull develop, then shape the further stage of
+openspec/changes/generic-task-test-profiles that D-68 asks for, from handover.md: add it to the
+PLAN (design.md and tasks.md) and run the clarity gate. Ask me the open questions in one round.

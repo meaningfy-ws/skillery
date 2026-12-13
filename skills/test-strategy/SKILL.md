@@ -31,8 +31,8 @@ Input: "write a LinkedIn post announcing our new SHACL service."
    - `CLR`, can a stranger act on it: the cold reader, CHK-33 (`technical-writing`).
    - `CLR`, genre defects: the writing antipatterns, CHK-86 and CHK-103 (`writing-antipatterns`).
    - `VER`, house rules: `rulebook check`, CHK-112 (`rulebook`).
-   - `VAL`, is it the right post: the owner approves the stated success before drafting. This row is a
-     `gap` (no check yet), so say so and keep the criterion anyway.
+   - `VAL`, is it the right post: the owner approves the stated success before drafting, CHK-161
+     (`meaningfy-voice`, its Review profile).
 3. **Draft, run the checks.** A failed criterion goes back to the draft, never to the post as a
    patch. Repeat until every criterion passes, or the owner accepts the miss.
 
@@ -74,8 +74,8 @@ Who runs each, and when, in an epic delivery is owned by `epic-delivery`.
 |---|---|---|---|
 | `VAL` | Are we building the right thing? | the developer runs the use case | the owner approves the stated success |
 | `VER` | Are we building it right? | the tests and gates pass | house rules pass |
-| `ADQ` | Are the checks representative, and do they bite? | the test fails when the code is broken | none yet (a gap) |
-| `ROB` | Does it hold at the edges and under attack? | a property test on odd inputs | none yet (a gap) |
+| `ADQ` | Are the checks representative, and do they bite? | the test fails when the code is broken | none: `accepted`, the work is assessed and reviewed, not tested |
+| `ROB` | Does it hold at the edges and under attack? | a property test on odd inputs | the adversarial reader attacks the draft, CHK-161 |
 | `CLR` | Can its reader act on it? | the docs page works for a cold reader | a stranger understands the post |
 | `RSK` | What outside the work can go wrong? | a dependency or secret is exposed | a claim a client could hold against us |
 

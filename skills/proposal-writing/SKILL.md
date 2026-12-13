@@ -117,7 +117,8 @@ honest.
   `decision-package`.
 - Coaching whether/how to run the Proof of Value and holding the free→paid boundary →
   `semantic-consulting-coach`.
+- The adversarial reader's brief → `guardrails`; this skill's own check is its *Review profile*.
 
 **Related:** `estimation`, `decision-package`, `sales-qualification` (hands over the qualified deal and its dossier), `sales-conversations`, `executive-communication`, `semantic-consulting-coach`, `writing-antipatterns` (Contract/specification genre failure modes for the SoW half of this skill's output), `contract-practice` (the contract that follows an accepted offer).
 
-Answers `VER, RSK` in `test-strategy`'s matrix (`references/generic-writing.md`).
+Answers `VAL, VER, ROB, RSK` in `test-strategy`'s matrix (`references/generic-writing.md`).
