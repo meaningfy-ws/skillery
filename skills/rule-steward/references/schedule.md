@@ -1,13 +1,17 @@
 # The scheduled weekly report (optional)
 
 A scheduler entry on the owner's own workstation starts the CLI at the vault root once a week and
-types `/meaningfy-core:rule-steward report`. It is the owner invoking the skill: it runs under the
-vault's permission settings and nothing leaves the workstation. The machine must be on at that time;
-otherwise the owner runs the skill by hand, as the load nudge reminds them.
+types `/meaningfy-core:rule-steward report`. It is the owner invoking the skill, and nothing leaves
+the workstation. The machine must be on at that time; otherwise the owner runs the skill by hand, as
+the load nudge reminds them.
 
-**The run applies nothing.** `report` mode runs steps 1 to 6 of the weekly procedure and stops. It
-changes no rule note and applies no proposal; the owner reads the note and answers in a session
-(steps 7 and 8). Step 6 stamps `rules.py reported`, so the nudge stays quiet for a week.
+**The run applies nothing, and the command line enforces it.** `report` mode runs steps 1 to 6 of
+the weekly procedure and stops; the owner reads the note and answers in a session (steps 7 and 8).
+A headless run cannot answer a permission prompt, so `--permission-mode default --permission-prompts
+none` refuses every tool call that is not on the `--allowedTools` list. The list holds only the
+read-only `rules.py` subcommands the report runs and an edit under the run-note folder. Anything
+else, such as `retire`, `update`, `approve`, `mv` or an edit of a rule note, is refused, so the run
+cannot change a rule note. Reading files in the vault needs no approval.
 
 ## What the run writes
 
@@ -24,34 +28,45 @@ carries the report table of step 6, one row per flag, candidates last. Its prope
 | `private` | `true` |
 | `project` | the project that builds the agent, as a wikilink, when the owner has one; empty otherwise |
 
-When Langfuse is not reachable, the note says so in one line and lists only the lint, golden and
-candidate rows, with no usage flag; it never guesses usage.
+The stamp (`rules.py reported`) is written only after the note is written. When Langfuse is not
+reachable the run follows step 1 of `SKILL.md`: a partial note, and no stamp.
+
+## What the command line allows
+
+Four `Bash` rules, each the exact call from `SKILL.md`, and one edit rule:
+
+- `python3 <home>/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/*/skills/rulebook/scripts/rules.py stats`
+  and the same path with `lint --store vault`, `check --golden` and `reported`. `<home>` is the home
+  folder written out, the middle `*` is the installed version (on Windows, `python` and the Windows
+  path). A rule does not cover a compound command, and no write subcommand is on the list.
+- `Edit(./04 Daily/rule-steward/**)`, relative to the vault root where the command starts; it covers
+  the Write tool too.
 
 ## Linux (cron)
 
-A headless run cannot answer a permission prompt, so any tool that would ask is refused. Allow the
-rulebook script in the vault's settings (the permission settings are `vault-setup`'s).
-`--permission-mode acceptEdits` accepts the run's own file edit (the run note); the command line
-denies `mv` and `rm`, so an unattended run never moves or deletes a note. The three `LANGFUSE_*`
-variables must be set in the environment cron gives the run.
+The three `LANGFUSE_*` variables go in a file readable only by the owner (`chmod 600`), one
+`export LANGFUSE_...=...` line each, and the cron line sources it; never write them into the
+crontab.
 
 `crontab -e`. cron starts with a minimal `PATH`, so set it first to include where `claude` lives
-(`command -v claude` shows it); then one line (Mondays, 08:00):
+(`command -v claude` shows it); then one line (Mondays, 08:00; cron has no line continuation, so it
+stays on one line):
 
 ```
 PATH=<folder of claude>:/usr/local/bin:/usr/bin:/bin
-0 8 * * 1 cd "<vault path>" && claude -p "/meaningfy-core:rule-steward report" --permission-mode acceptEdits --disallowedTools "Bash(mv:*)" "Bash(rm:*)" >> "<owner folder>/rule-steward.log" 2>&1
+0 8 * * 1 . "<owner folder>/rule-steward.env" && cd "<vault path>" && claude -p "/meaningfy-core:rule-steward report" --permission-mode default --permission-prompts none --allowedTools "Bash(python3 <home>/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/*/skills/rulebook/scripts/rules.py stats)" "Bash(python3 <home>/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/*/skills/rulebook/scripts/rules.py lint --store vault)" "Bash(python3 <home>/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/*/skills/rulebook/scripts/rules.py check --golden)" "Bash(python3 <home>/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/*/skills/rulebook/scripts/rules.py reported)" "Edit(./04 Daily/rule-steward/**)" >> "<owner folder>/rule-steward.log" 2>&1
 ```
 
 ## Windows (Task Scheduler)
 
-Put the command in `rule-steward.cmd` in the owner folder (outside the vault), so the task line stays
-short and free of nested quotes:
+Set the three `LANGFUSE_*` variables as user environment variables. Put the command in
+`rule-steward.cmd` in the owner folder (outside the vault), so the task line stays short and free of
+nested quotes. Write the four `Bash` rules as above, with `python` and the Windows path:
 
 ```
 @echo off
 cd /d "<vault path>"
-claude -p "/meaningfy-core:rule-steward report" --permission-mode acceptEdits --disallowedTools "Bash(mv:*)" "Bash(rm:*)" >> "<owner folder>\rule-steward.log" 2>&1
+claude -p "/meaningfy-core:rule-steward report" --permission-mode default --permission-prompts none --allowedTools "Bash(python <home>\.claude\plugins\cache\meaningfy-skillery\meaningfy-core\*\skills\rulebook\scripts\rules.py stats)" <the other three Bash rules> "Edit(./04 Daily/rule-steward/**)" >> "<owner folder>\rule-steward.log" 2>&1
 ```
 
 Then, in `cmd`:

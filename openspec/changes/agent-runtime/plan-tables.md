@@ -261,3 +261,15 @@ Not used: the owner confirmed all three readings on 2026-12-13. Kept for a later
 | D-3: `rule-steward` names the audit's command | it calls `agent_audit.py` when `meaningfy-building` is installed, and names the command otherwise; task 4.4 |
 | D-9: the wrapper fix and the rules at start stay in their own mods | both become rules of the engine's list and wait for task 4.5; the `rulebook` script is linked into the engine's `data/`; tasks 4.2 and 4.3 |
 | D-10: the kill rule denies at once | `modes` gets the key `kill-by-pattern: warn`, its requirement says "warned", and proof 5 is met only after the switch; tasks 4.6 and 4.10 |
+
+## T-9: Stage 2 review decisions (D-14; `design.md` is at its byte budget)
+
+The lead raised four review findings to the floor because each breaks a SHALL of the deltas or a
+task's Accept; the other findings stay under the floor (PR 458).
+
+| Finding | Decision |
+|---|---|
+| A prefixed name passes `procedure_preload` | compare the name after the bundle prefix |
+| Probes expect procedures (T-7) | remove them; `trigger_probe_report` flags a procedure `expect` |
+| The scheduled run applies nothing only by its prompt | Manual mode, `--permission-prompts none`, an allow-list of the read-only `rules.py` calls and `Edit(./04 Daily/rule-steward/**)`; the stamp only after the run note; with no Langfuse, report mode writes a partial note and does not stamp |
+| `workflows.md` still lists the three disciplines as superpowers (2.9) | point them to `meaningfy-core` and D-5 |
