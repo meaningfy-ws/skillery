@@ -435,3 +435,32 @@ Taken by the lead in stage 2, 2026-12-13.
   - A warning whose `deviations.md` write fails says "Not recorded".
   - A project file may lower an operating parent's `stage`. This is documented in
     `navigator.md`, not forbidden.
+
+Taken by the lead in stage 3, 2026-12-13, under P-0010 (the owner is asked nothing; each entry
+names its undo).
+
+- **DD-33 Stages 3 and 4 run in one session, one builder per task** (the owner's request). The
+  builders take the tasks in `tasks.md` order, one at a time in the stage worktree, except T-0 and
+  3.1, which touch disjoint files and run in parallel in their own worktrees. Undo: none needed.
+- **DD-34 The in-app module is type-checked (T-0, the owner's request).** `register.tsx` and
+  `io.ts` join the navigator `tsconfig.json` include. Their `claude-code` types are the engine's
+  declaration, which Claude Code writes on the machine it runs on and which is not committed (it
+  is the engine's, version-stamped and regenerated). `make mods` finds the newest local copy and
+  type-checks both files against it; where none is found (CI), it says so and type-checks the rest.
+  The first run found one real fault: `register.tsx` does not narrow a `warn` decision. Undo: drop
+  the two files from the include.
+- **DD-35 The warning is carried through `decideCall` (3.2, handover).** The hook asks
+  `decideCall` once per call; a `Warned` result lets the call run, and its keys are written to
+  `deviations.md` only when the call ran **and did not fail**, so an errored `Bash` call records no
+  deviation (nit 1 of the #474 review). The text reaches the model as tool-result context and the
+  person as `systemMessage`, as `register.tsx` does for commit and archive. Undo: revert 3.2.
+- **DD-36 A `/opsx:archive` warning reaches the model, not only the toast (nit 2 of the #474
+  review, task 3.9).** When `register.tsx` stops deciding, the archive is judged by the hook, which
+  gives the warning to the model as context and to the person. Undo: revert 3.9.
+- **DD-37 No tester in stage 3** (`tester: no`). No `## Invariants` row names a tester; INV-1 was
+  attacked by 58 tests in stage 2 and the adapter adds end-to-end tests per task. The riskiest task
+  is 3.2 (it puts the guard on every call). Review: LARGE's two grouped runs and the checker.
+- **DD-38 Merge on local gates (P-0009, P-0010).** Each stage PR is merged by
+  `merge-ready.sh local-gates` and `gh pr merge --admin` once `make validate` and
+  `make validate-spine` are green on its head and the review and check are done, without waiting
+  for CI. This overrides "merge only on green CI" (#415); the PR body says so. Undo: wait for CI.
