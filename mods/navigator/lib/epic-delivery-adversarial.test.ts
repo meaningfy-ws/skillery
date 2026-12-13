@@ -117,7 +117,8 @@ test('a tasks edit after make check-all (new ChangeRead with fewer done) does no
 
 const OPENSPEC: [string, boolean][] = [
   ['openspec validate lean-delivery --strict', true], ['openspec validate x', true],
-  ['openspec validated', false], ['openspec  validate x', false], ['openspec list', false], ['openspec archive x', false],
+  ['openspec validated', false], ['openspec  validate x', true], // the shell reads two spaces as one (DD-21)
+  ['openspec list', false], ['openspec archive x', false],
   ['openspec validate-all', false], // lookalike like DL-9.2's `make validate-spine`; the openspec pattern has no (?![\w-])
 ]
 for (const [command, ok] of OPENSPEC) {

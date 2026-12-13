@@ -1,6 +1,7 @@
 // Workflow files (design §4.1, §4.3): the one validator of their schema (DD-8) and the repo
 // overrides. Pure: register.tsx reads the files and passes their text in.
 
+import { normalise } from './shell.ts'
 import type { ChangePredicate, NavState, Phase, Workflow } from './state.ts'
 
 export const CHANGE_PREDICATES: readonly ChangePredicate[] =
@@ -363,24 +364,18 @@ export function namesIn(w: Workflow): string[] {
 /** `superpowers:test-driven-development` → `test-driven-development`. */
 export const bare = (name: string) => name.slice(name.lastIndexOf(':') + 1)
 
-// Commands are matched where a shell segment starts, never inside a quoted string or a grep (DD-41).
-// A segment may start with environment assignments (`FOO=1 git commit`). Quoted text is read first (D-3): a
-// one-word quote with no shell character is an argument as typed (`--base "develop"` is `--base develop`);
-// any other quote is free text, blanked, so a mention matches nothing.
-const SEG = String.raw`(?:^|[;&|(]\s*|\n\s*)(?:\w+=\S*\s+)*`
-const at = (re: string) => { const r = new RegExp(`${SEG}${re}`); return { test: (c: string) => r.test(unquote(c)) } }
-const unquote = (c: string) => c.replace(/"((?:[^"\\]|\\.)*)"|'([^']*)'/g,
-  (_, d: string | undefined, s: string | undefined) => (/^[^\s;&|()<>$`\\"']+$/.test(d ?? s ?? '') ? (d ?? s)! : '""'))
-const COMMIT = at(String.raw`git(?:\s+-[Cc]\s+\S+)*\s+commit\b`)
-const ARCHIVE = at(String.raw`openspec\s+archive\b`)
-const SHIP = at(String.raw`(?:git(?:\s+-[Cc]\s+\S+)*\s+push|gh\s+pr\s+create)\b`)
-const MERGE = at(String.raw`gh\s+pr\s+merge\b`)
-/** Whether a command matches a regex of `activate.commands`, at the start of a shell segment and outside quotes (D-7). */
-export const matchesCommand = (re: string, c: string) => at(`(?:${re})`).test(c)
-export const isCommit = (c: string) => COMMIT.test(c)
-export const isArchive = (c: string) => ARCHIVE.test(c)
-export const isShip = (c: string) => SHIP.test(c) || ARCHIVE.test(c)
-export const isPrMerge = (c: string) => MERGE.test(c)
+// Commands are matched where a simple command starts, never inside a quoted string or a grep (DD-41). The shell
+// normaliser reads the text (DD-21): wrappers (`sudo`, `time`, `bash -c`), assignments and git's global options are
+// gone, a one-word quote is an argument as typed (`--base "develop"` is `--base develop`), any other quote is blanked.
+/** Whether the matching text of one simple command matches a regex at its start (D-7). */
+export const matchesText = (re: string, text: string) => new RegExp(`^(?:${re})`).test(text)
+const anyCommand = (re: string, c: string) => { const r = new RegExp(`^(?:${re})`); return normalise(c).some(x => r.test(x.text)) }
+/** Whether a command text holds a simple command that matches a regex of `activate.commands`, `match` or `before` (D-7). */
+export const matchesCommand = (re: string, c: string) => anyCommand(re, c)
+export const isCommit = (c: string) => anyCommand(String.raw`git commit(?=\s|$)`, c)
+export const isArchive = (c: string) => anyCommand(String.raw`openspec archive(?=\s|$)`, c)
+export const isShip = (c: string) => anyCommand(String.raw`(?:git push|gh pr create)(?=\s|$)`, c) || isArchive(c)
+export const isPrMerge = (c: string) => anyCommand(String.raw`gh pr merge(?=\s|$)`, c)
 
 /** A change id safe to put in a command line: never an option (DD-41). */
 export const safeChangeId = (s: NavState) => (s.change && /^\w[\w.-]*$/.test(s.change.id) ? s.change.id : null)

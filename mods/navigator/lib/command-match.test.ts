@@ -27,6 +27,9 @@ const ROWS: [string, string, boolean][] = [
   [BASE, 'gh pr create --base "develop-old"', false], [BASE, 'gh pr create --body "use --base develop"', false],
   [BASE, 'echo gh pr create --base develop', false],
   [MERGE, 'git merge --no-ff main', true], [MERGE, 'git merge feature/x -m "Merge into main"', false],
+  // DD-21: a command behind a wrapper matches after the normaliser
+  [APPLY, 'sudo terraform apply', true], [MAKE, 'time make validate', true], [MAKE, 'bash -c "cd x && make validate"', true],
+  [MAKE, 'timeout 600 env A=1 make validate', true], [MAKE, 'bash -c "echo make validate"', false], [APPLY, 'sudo -u x grep terraform apply notes.md', false],
 ]
 for (const [re, command, matches] of ROWS) {
   test(`D-3 matchesCommand: \`${command}\` ${matches ? 'matches' : 'does not match'} ${re}`, () => {
