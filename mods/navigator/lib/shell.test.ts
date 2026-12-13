@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { normalise } from './shell.ts'
+import { normalise, readCommand } from './shell.ts'
 
 // Task 2.8 (D-5, DD-10, DD-21, DD-24, DD-25): the normaliser reads a command text into its simple commands.
 // Success: every form of D-5 and DD-10 gives the commands a shell would run, in order, with the folder each runs in
@@ -182,6 +182,33 @@ for (const [name, input, text, known] of DIRS) {
     if (known) assert.equal(c.dir, DIR_EXPECT[name])
   })
 }
+
+test('DD-28 C-4 a reading says whether it is complete: past the depth or the work bound, or on an error, it is not', () => {
+  const nest = (k: number) => 'echo $('.repeat(k) + 'git push origin main' + ')'.repeat(k)
+  assert.equal(readCommand('git push origin main').complete, true)
+  assert.equal(readCommand(nest(8)).complete, true)
+  assert.equal(readCommand(nest(9)).complete, false)
+  assert.equal(readCommand('git push origin main').commands.length, 1)
+  assert.equal(readCommand({ toString() { throw new Error('boom') } } as unknown as string).complete, false)
+  // R2-3: shells piped into shells nest k^depth; the total work is bounded, and what is past it is not complete
+  let inner = 'git push origin main'
+  for (let i = 0; i < 8; i++) inner = `echo ${JSON.stringify(inner)} | bash | bash | bash | bash`
+  const t0 = Date.now()
+  const r = readCommand(inner)
+  assert.equal(r.complete, false)
+  assert.ok(Date.now() - t0 < 300, `${Date.now() - t0} ms for ${inner.length} bytes`)
+})
+
+test('DD-28 C-4 R2-5 a word of `{` and a long run of `.` or `,` is read in linear time', () => {
+  for (const run of ['.', ',']) {
+    const t0 = Date.now()
+    normalise(`echo {${run.repeat(60000)}`)
+    assert.ok(Date.now() - t0 < 200, `${Date.now() - t0} ms for ${run}`)
+  }
+  assert.equal(normalise('echo {a,b}')[0]!.words[1]!.dynamic, true)
+  assert.equal(normalise('echo {1..3}')[0]!.words[1]!.dynamic, true)
+  assert.equal(normalise('echo {a}')[0]!.words[1]!.dynamic, false)
+})
 
 test('DD-10 recursion is bounded, and a text that is not a command never throws', () => {
   let nested = 'git push origin main'

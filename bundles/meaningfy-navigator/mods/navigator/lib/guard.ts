@@ -8,7 +8,7 @@
 import { posix } from 'node:path'
 import { runnerCommand, type Reading } from './gate-check.ts'
 import { gateWarning, type Loaded } from './process-drift.ts'
-import { normalise, type Command, type Word } from './shell.ts'
+import { normalise, readCommand, type Command, type Word } from './shell.ts'
 import { decideArchive, decideCommit, decideSpawn, personText, type Decision, type DenyOpts } from './strict.ts'
 import type { Gate, NavState, Phase, Warning, Workflow } from './state.ts'
 import { isStrict, matchesText, workflowOf } from './workflow.ts'
@@ -57,8 +57,11 @@ export type Facts = {
 
 const ALLOW: Decision = { allow: true }
 const MOVED = 'a command earlier in this call changes what it acts on'
-const MOVERS = new Set(['commit', 'merge', 'rebase', 'cherry-pick', 'reset', 'revert', 'pull', 'checkout', 'switch', 'am', 'push', 'tag', 'update-ref', 'branch'])
+const MOVERS = new Set(['commit', 'merge', 'rebase', 'cherry-pick', 'reset', 'revert', 'pull', 'checkout', 'switch', 'am', 'push', 'tag', 'update-ref', 'branch',
+  'fetch', 'symbolic-ref', 'filter-branch'])
+const VERSIONERS = new Set(['npm', 'yarn', 'pnpm', 'bun']) // `<tool> version` commits and tags
 const SHIP_BRANCHES = ['main', 'master', 'develop']
+const GUARDED: GuardKind[] = ['ship', 'merge', 'publish', 'archive']
 
 // ---------------------------------------------------------------- recognise
 
@@ -66,6 +69,13 @@ type Place = { folder: string; known: boolean; facts: RepoFacts | null; governed
 
 const unknown = (why: string): TreeSpec => ({ kind: 'unknown', why })
 const text = (w: Word | null | undefined) => w?.text ?? ''
+/** Appends without spreading: a list of any length is safe (a spread of 100,000 words throws). */
+const addAll = <T>(to: T[], xs: readonly T[]) => { for (const x of xs) to.push(x) }
+/** The first word that is not an option, after the command's own: `openspec --no-color archive x` is `archive`. */
+const subcommand = (c: Command) => { for (let i = 1; i < c.words.length; i++) if (!c.words[i]!.text.startsWith('-')) return c.words[i]!.text; return '' }
+const isMover = (w0: string, w1: string, w2: string) => (w0 === 'git' && MOVERS.has(w1)) || (w0 === 'gh' && w1 === 'pr' && w2 === 'checkout') || (VERSIONERS.has(w0) && w1 === 'version')
+/** A boolean option as `gh` reads it: bare or true is on; `=false`, `=0`, `=f` is off; a value that cannot be read is off, which guards more. */
+const flagOn = (o: Opt | undefined) => !!o && (!o[1] || /^(?:1|t|T|true|TRUE|True)$/.test(o[1].text))
 const isTag = (n: string) => n.startsWith('refs/tags/') || /^v\d[\w.+-]*$/.test(n)
 const tagRef = (n: string) => (n.startsWith('refs/tags/') ? n : `refs/tags/${n}`)
 
@@ -86,14 +96,15 @@ function scan(args: Word[], valued: string[]): { pos: Word[]; opts: Opt[] } {
   for (let i = 0; i < args.length; i++) {
     const w = args[i]!
     const t = w.text
-    if (t === '--') { pos.push(...args.slice(i + 1)); break }
+    if (t === '--') { addAll(pos, args.slice(i + 1)); break }
     if (t.startsWith('--')) {
       const eq = t.indexOf('=')
       if (eq > 0) opts.push([t.slice(0, eq), { ...w, text: t.slice(eq + 1) }])
       else opts.push([t, valued.includes(t) ? (args[++i] ?? null) : null])
     } else if (t.startsWith('-') && t.length > 1) {
-      const n = t.slice(0, 2)
+      const n = t.slice(0, 2), last = `-${t.at(-1)}`
       if (valued.includes(n)) opts.push([n, t.length > 2 ? { ...w, text: t.slice(2).replace(/^=/, '') } : (args[++i] ?? null)])
+      else if (t.length > 2 && valued.includes(last)) opts.push([last, args[++i] ?? null]) // a cluster that ends in a valued option: `-vt dir`
       else opts.push([t, null])
     } else pos.push(w)
   }
@@ -116,7 +127,8 @@ function placeOf(c: Command, start: string, repoOf: RepoOf, home: RepoFacts | nu
   const folder = c.dir === null ? start : posix.resolve(start, c.dir)
   if (folder === start) return { folder, known: true, facts: home, governed: true }
   const facts = repoOf(folder)
-  return { folder, known: true, facts, governed: !!facts && (!home || facts.common === home.common) }
+  // a folder that is no repository is not another repository: the `cd` into it may never have run, so it stays governed (DD-28 C-2)
+  return { folder, known: true, facts, governed: !facts || !home || facts.common === home.common }
 }
 
 export function recognise(call: Call, start: string, repoOf: RepoOf): Action[] {
@@ -138,10 +150,13 @@ export function recognise(call: Call, start: string, repoOf: RepoOf): Action[] {
   if (typeof command !== 'string') return []
 
   const out: Action[] = []
-  const movers: Place[] = []
-  for (const c of normalise(command)) {
+  // what the governed movers so far hold, kept as a summary so each command asks in constant time
+  let anyMover = false, unknownMover = false
+  const moverRepos = new Set<string>()
+  const read = readCommand(command)
+  for (const c of read.commands) {
     const pl = placeOf(c, start, repoOf, home)
-    const moved = movers.some(m => m.governed && (!m.known || !pl.known || !m.facts || !pl.facts || m.facts.common === pl.facts.common))
+    const moved = anyMover && (!pl.known || !pl.facts || unknownMover || moverRepos.has(pl.facts.common))
     const w0 = text(c.words[0])
     const w1 = text(c.words[1])
     const treeOf = (refs: string[]): TreeSpec => !pl.known ? unknown('the folder it runs in is built at run time')
@@ -151,27 +166,37 @@ export function recognise(call: Call, start: string, repoOf: RepoOf): Action[] {
     if (pl.governed) {
       if (w0 === 'git') {
         if (w1 === 'commit') out.push(at(pl.folder, { kind: 'none' }, 'commit', c.text))
-        else if (w1 === 'push') out.push(...pushActions(c, pl, treeOf, unknown))
-        else if (w1 === 'mv') out.push(...moveArchive(c, 2, pl, treeOf))
-      } else if (w0 === 'gh') out.push(...ghActions(c, pl, treeOf, prTree))
-      else if (w0 === 'openspec' && w1 === 'archive') out.push(at(pl.folder, treeOf(['HEAD']), 'archive', c.text))
-      else if (w0 === 'mv') out.push(...moveArchive(c, 1, pl, treeOf))
+        else if (w1 === 'push') addAll(out, pushActions(c, pl, treeOf, unknown))
+        else if (w1 === 'mv') addAll(out, moveArchive(c, 2, pl, treeOf))
+      } else if (w0 === 'gh') addAll(out, ghActions(c, pl, treeOf, prTree))
+      else if (w0 === 'openspec' && subcommand(c) === 'archive') out.push(at(pl.folder, treeOf(['HEAD']), 'archive', c.text))
+      else if (w0 === 'mv') addAll(out, moveArchive(c, 1, pl, treeOf))
     }
-    if (w0 === 'git' && MOVERS.has(w1)) movers.push(pl)
+    if (pl.governed && isMover(w0, w1, text(c.words[2]))) {
+      anyMover = true
+      if (!pl.known || !pl.facts) unknownMover = true
+      else moverRepos.add(pl.facts.common)
+    }
   }
+  // a reading that stopped (too deep, too much work, an error) may hide any of them (DD-24, DD-28 C-4)
+  if (!read.complete) for (const kind of GUARDED) out.push(at(start, unknown('the command is too long or too deeply nested to be read'), kind, 'a command that could not be read'))
   return out
 }
 
 function moveArchive(c: Command, from: number, pl: Place, treeOf: (refs: string[]) => TreeSpec): Action[] {
   const { pos, opts } = scan(c.words.slice(from), ['-t', '--target-directory'])
   const dest = optOf(opts, '-t', '--target-directory')?.[1] ?? pos.at(-1)
-  return dest && /(^|\/)openspec\/changes\/archive(\/|$)/.test(dest.text)
-    ? [{ kind: 'archive', folder: pl.folder, tree: treeOf(['HEAD']), what: c.text }] : []
+  if (!dest) return []
+  const archive = (tree: TreeSpec): Action[] => [{ kind: 'archive', folder: pl.folder, tree, what: c.text }]
+  if (dest.dynamic) return archive(unknown('the destination is built at run time'))
+  // the destination as the folder the command runs in sees it: after `cd`, `git -C`, `./` and `..`
+  const path = posix.normalize(dest.text.startsWith('/') ? dest.text : posix.join(c.dir ?? '', dest.text))
+  return /(^|\/)openspec\/changes\/archive(\/|$)/.test(path) ? archive(treeOf(['HEAD'])) : []
 }
 
-/** The branch a push name means: `HEAD` is the checked-out one; a ref is told from `refs/heads/`. */
+/** The branch a push name means: `HEAD` and `@` are the checked-out one; a ref is told from `refs/heads/` or `heads/`. */
 function branchName(dst: string, facts: RepoFacts | null): string {
-  return dst === 'HEAD' ? (facts?.branch ?? '') : dst.replace(/^refs\/heads\//, '')
+  return dst === 'HEAD' || dst === '@' ? (facts?.branch ?? '') : dst.replace(/^(?:refs\/)?heads\//, '')
 }
 const shipBranch = (n: string, facts: RepoFacts | null) => !!n && (SHIP_BRANCHES.includes(n) || n === facts?.defaultBranch)
 
@@ -183,7 +208,7 @@ function pushActions(c: Command, pl: Place, treeOf: (refs: string[]) => TreeSpec
   for (let i = 0; i < args.length; i++) {
     const w = args[i]!
     const t = w.text
-    if (t === '--') { pos.push(...args.slice(i + 1)); break }
+    if (t === '--') { addAll(pos, args.slice(i + 1)); break }
     if (t.startsWith('--')) {
       const eq = t.indexOf('=')
       const name = eq > 0 ? t.slice(0, eq) : t
@@ -210,17 +235,22 @@ function pushActions(c: Command, pl: Place, treeOf: (refs: string[]) => TreeSpec
   const f = pl.facts
   const out: Action[] = []
   const act = (kind: 'ship' | 'publish', tree: TreeSpec) => out.push({ kind, folder: pl.folder, tree, what: c.text })
+  if (remote?.dynamic) act('ship', unk('the remote is built at run time'))
   for (const spec of refspecs) {
     if (spec.dynamic) { act('ship', unk('the destination is built at run time')); continue }
     const raw = spec.text.replace(/^\+/, '')
     const colon = raw.indexOf(':')
     const src = colon < 0 ? raw : raw.slice(0, colon)
     const dst = colon < 0 ? raw : raw.slice(colon + 1)
+    if (raw.includes('*')) { act(/^(?:refs\/)?tags\//.test(dst) ? 'publish' : 'ship', unk('a pattern names every ref it matches')); continue }
+    // a repository that cannot be read has no default branch to tell, so any branch may be a ship branch
+    const ship = !f || shipBranch(branchName(dst, f), f)
     if (del || (colon >= 0 && src === '')) {
-      if (isTag(dst)) act('publish', unk('a delete acts on no tree'))
-      else if (shipBranch(branchName(dst, f), f)) act('ship', unk('a delete acts on no tree'))
+      if (dst === '' && colon >= 0) act('ship', unk('every matching branch is pushed'))
+      else if (isTag(dst)) act('publish', unk('a delete acts on no tree'))
+      else if (ship) act('ship', unk('a delete acts on no tree'))
     } else if (isTag(dst)) act('publish', treeOf([src === dst || isTag(src) ? tagRef(dst) : src]))
-    else if (shipBranch(branchName(dst, f), f)) act('ship', treeOf([src]))
+    else if (ship) act('ship', treeOf([src]))
   }
   if (!refspecs.length && !del) {
     const upstream = f?.upstream?.replace(/^[^/]+\//, '') ?? ''
@@ -256,19 +286,18 @@ function ghActions(c: Command, pl: Place, treeOf: (refs: string[]) => TreeSpec, 
   if (a === 'pr' && b === 'create') {
     const { opts } = scan(rest(3), PR_VALUED)
     if (!governedSlug(slugFor(opts), pl.facts)) return []
-    const draft = optOf(opts, '--draft', '-d')
-    if (draft && draft[1]?.text !== 'false') return []
+    if (flagOn(optOf(opts, '--draft', '-d'))) return []
     const head = optOf(opts, '--head', '-H')?.[1]
     return [mk('ship', head && (head.dynamic || head.text.includes(':')) ? { kind: 'unknown', why: 'the head branch is on another fork or built at run time' }
       : treeOf([head?.text ?? 'HEAD']))]
   }
   if (a === 'pr' && b === 'ready') {
     const { pos, opts } = scan(rest(3), READY_VALUED)
-    return hasOpt(opts, '--undo') ? [] : prAction('ship', opts, pos[0])
+    return flagOn(optOf(opts, '--undo')) ? [] : prAction('ship', opts, pos[0])
   }
   if (a === 'pr' && b === 'merge') {
     const { pos, opts } = scan(rest(3), MERGE_VALUED)
-    return hasOpt(opts, '--disable-auto') ? [] : prAction('merge', opts, pos[0])
+    return flagOn(optOf(opts, '--disable-auto')) ? [] : prAction('merge', opts, pos[0])
   }
   if (a === 'release' && b === 'create') {
     const { pos, opts } = scan(rest(3), RELEASE_VALUED)
@@ -299,10 +328,17 @@ function apiActions(c: Command, pl: Place, args: Word[], mk: (kind: 'ship' | 'me
   const endpoint = pos[0]
   if (!endpoint) return []
   const nowhere = unknown('what it acts on is built at run time')
+  if (endpoint.dynamic) { // a write to an endpoint built at run time: what it names is told from the text it has
+    const lead = /^(?:https?:\/\/[^/]+\/)?\/?repos\/([\w.-]+\/[\w.-]+)\//.exec(endpoint.text)
+    if (lead && !governedSlug(lead[1]!, pl.facts)) return []
+    const named: ('merge' | 'publish')[] = [...(/merge|pull/.test(endpoint.text) ? ['merge' as const] : []), ...(/release/.test(endpoint.text) ? ['publish' as const] : [])]
+    return (named.length ? named : ['merge' as const, 'publish' as const]).map(k => mk(k, nowhere))
+  }
   if (/^\/?graphql\/?$/.test(endpoint.text)) {
     const all = args.map(w => w.text).join('\n')
-    return [...(/mergePullRequest|enablePullRequestAutoMerge/.test(all) ? [mk('merge', nowhere)] : []),
-      ...(/createRelease/.test(all) ? [mk('publish', nowhere)] : [])]
+    const opaque = hasOpt(opts, '--input') || fields.some(f => f.dynamic || /^[^=]*=@/.test(f.text)) // a query read from a file or a variable
+    return [...(opaque || /mergePullRequest|enablePullRequestAutoMerge/.test(all) ? [mk('merge', nowhere)] : []),
+      ...(opaque || /createRelease/.test(all) ? [mk('publish', nowhere)] : [])]
   }
   let path = endpoint.text.replace(/^https?:\/\/[^/]+\//, '').replace(/^\/+/, '').replace(/[?#].*$/, '').replace(/\/+$/, '')
   const slugHere = pl.facts?.remote ?? null
@@ -358,14 +394,15 @@ export function needs(call: Call, start: string): { guarded: boolean; folders: s
   if (call.tool === 'Agent' || call.tool === 'Task') return { guarded: true, folders: [start] }
   if (call.tool === 'Skill') return { guarded: /archive/.test(String(input['skill'] ?? '')), folders: [start] }
   if (call.tool !== 'Bash') return { guarded: /merge_pull_request|create_release/.test(call.tool), folders: [start] }
-  const cmds = typeof input['command'] === 'string' ? normalise(input['command']) : []
+  const read = typeof input['command'] === 'string' ? readCommand(input['command']) : { commands: [], complete: true }
+  const cmds = read.commands
   const folders = [start]
   for (const c of cmds) if (c.dirKnown && c.dir !== null) folders.push(posix.resolve(start, c.dir))
   const candidate = (c: Command) => {
     const [w0, w1] = [text(c.words[0]), text(c.words[1])]
-    return w0 === 'gh' || w0 === 'mv' || (w0 === 'git' && ['commit', 'push', 'mv'].includes(w1)) || (w0 === 'openspec' && w1 === 'archive')
+    return w0 === 'gh' || w0 === 'mv' || (w0 === 'git' && ['commit', 'push', 'mv'].includes(w1)) || (w0 === 'openspec' && subcommand(c) === 'archive')
   }
-  return { guarded: cmds.some(candidate), folders: [...new Set(folders)] }
+  return { guarded: !read.complete || cmds.some(candidate), folders: [...new Set(folders)] }
 }
 
 // ---------------------------------------------------------------- decide
@@ -414,7 +451,7 @@ function decideGates(s: NavState, action: Action, facts: Facts, o: DenyOpts): De
     }
     const detail = reading?.detail || 'no result for this tree'
     texts.push(`${name} ${reading?.state === 'fail' ? 'failed' : 'has no passing result'} at this tree (${detail}). ` +
-      (gate.inline ? 'Ask the person.' : `Run \`${runnerCommand(facts.pluginRoot, w.name, id)}\`.`))
+      (gate.inline || typeof facts?.pluginRoot !== 'string' ? 'Ask the person.' : `Run \`${runnerCommand(facts.pluginRoot, w.name, id)}\`.`))
     keys.push(accept!)
   }
   if (!texts.length) return ALLOW

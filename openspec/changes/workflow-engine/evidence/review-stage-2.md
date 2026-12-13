@@ -56,10 +56,9 @@ hold as direct imports.
 
 ## Adversarial tester (ADV)
 
-File: [`guard-adversarial.test.ts.txt`](guard-adversarial.test.ts.txt), the tester's
-`mods/navigator/lib/guard-adversarial.test.ts`, kept inert here because 32 of its 56 tests fail by
-design. The fixer moves it back to `mods/navigator/lib/guard-adversarial.test.ts` and makes it
-green (DD-28). An assertion in it records a failure instead of throwing, so a run lists every
+File: [`mods/navigator/lib/guard-adversarial.test.ts`](../../../../mods/navigator/lib/guard-adversarial.test.ts).
+It was kept inert here while 32 of its 56 tests failed; the fix pass moved it back and made it green
+(DD-28, DD-31), with the DD-29 leaks asserted as leaks. An assertion in it records a failure instead of throwing, so a run lists every
 failing input of a test.
 
 Controls that pass (24): INV-1 property over 4 kinds × 26 forms × 62 wrappers (~1,500 cases);

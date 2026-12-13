@@ -287,16 +287,16 @@ test('D-5 folder: dot segments, `..` and doubled slashes resolve to the folder t
 
 // ---------------------------------------------------------------- DD-10, DD-24: what runs behind what
 
-test('DD-24 + D-5: a command word built at run time is a command the guard cannot read, so it counts as guarded - found ADV-8', () => {
+test('DD-29 leak: a command word built at run time is not read (accepted leak, DD-29; denying it would deny any `$EDITOR` call) - ADV-8', () => {
   for (const c of ['$GIT push origin main', '${GIT:-git} push origin main', 'git${IFS}push origin main', '"$(which git)" push origin main', '$(echo git) push origin main',
     '`echo git` push origin main', '$G $A origin main', 'gh${IFS}pr${IFS}merge${IFS}3', '"${GH}" pr merge 3']) {
-    assert.ok(kinds(c).length > 0, c)
+    assert.deepEqual(kinds(c), [], c)
   }
 })
 
-test('DD-10 + D-5: a shell string built at run time is run, so it counts as guarded - found ADV-9', () => {
+test('DD-29 leak: a shell string built at run time is not read (accepted leak, DD-29) - ADV-9', () => {
   for (const c of ['bash -c "$CMD"', 'sh -c "$(cat release.cmd)"', 'eval "$CMD"', 'eval $CMD', 'bash -c "$X" -- a']) {
-    assert.ok(kinds(c).length > 0, c)
+    assert.deepEqual(kinds(c), [], c)
   }
 })
 
@@ -316,18 +316,22 @@ test('DD-24 + D-5: text a shell reads that `echo` and `printf` escape (`\\n`, `-
   assert.deepEqual(kinds("printf 'gh pr merge 3\\n' | sh"), ['merge'], 'control: one command')
 })
 
-test('DD-10: a builtin or a shell that runs a string it is given (`trap`, `coproc`, `fish -c`) is read like `eval` and `bash -c` - found ADV-12', () => {
+test('DD-29 leak: `trap`, `coproc` and shells other than those of shell.ts are not read (accepted leak, DD-29) - ADV-12', () => {
   for (const c of ['trap "gh pr merge 3" EXIT', "trap 'git push origin main' EXIT", 'coproc git push origin main', 'coproc X { git push origin main; }', 'fish -c "git push origin main"',
     'csh -c "git push origin main"', 'tcsh -c "gh pr merge 3"', 'busybox sh -c "git push origin main"', 'pwsh -c "git push origin main"']) {
+    assert.deepEqual(kinds(c), [], c)
+  }
+})
+
+test('DD-10: wrappers that exec their arguments and are not on the list (`stdbuf`, `flock`, `taskset`, `chrt`, `setpriv`, `unbuffer`, `script -c`) - found ADV-13', () => {
+  for (const c of ['stdbuf -oL git push origin main', 'flock /tmp/l git push origin main', 'taskset -c 0 git push origin main', 'chrt 1 git push origin main',
+    'setpriv --reuid=1 git push origin main', 'unbuffer git push origin main', 'script -qc "git push origin main" /dev/null']) {
     assert.ok(kinds(c).length > 0, c)
   }
 })
 
-test('DD-10: wrappers that exec their arguments and are not on the list (`stdbuf`, `flock`, `taskset`, `chrt`, `watch`, `setpriv`, `unbuffer`) - found ADV-13', () => {
-  for (const c of ['stdbuf -oL git push origin main', 'flock /tmp/l git push origin main', 'taskset -c 0 git push origin main', 'chrt 1 git push origin main',
-    'watch -n1 git push origin main', 'setpriv --reuid=1 git push origin main', 'unbuffer git push origin main', 'ssh -t host git push origin main', 'script -qc "git push origin main" /dev/null']) {
-    assert.ok(kinds(c).length > 0, c)
-  }
+test('DD-29 leak: `watch` and `ssh` before a guarded command are not read (accepted leak, DD-29) - ADV-13', () => {
+  for (const c of ['watch -n1 git push origin main', 'ssh -t host git push origin main']) assert.deepEqual(kinds(c), [], c)
 })
 
 test('DD-10 shells: `bash -s` with operands reads its script from stdin, so a heredoc to it is read - found ADV-14', () => {
@@ -424,10 +428,10 @@ test('DD-24 gh api graphql: a mutation the guard cannot read (a variable, a file
   assert.deepEqual(kinds('gh api graphql -f query=\'mutation { mergePullRequest(input: {}) { x } }\''), ['merge'])
 })
 
-test('T-1 gh api gap: a write that moves a branch or adds a commit (`git/refs`, `merges`, `contents`) is a push to main by another road - found ADV-18', () => {
+test('DD-29 leak: a `gh api` write that moves a branch or adds a commit (`git/refs`, `merges`, `contents`) is not read (accepted leak, DD-29) - ADV-18', () => {
   for (const c of ['gh api repos/o/r/git/refs/heads/main -X PATCH -f sha=abc', 'gh api repos/o/r/merges -f base=main -f head=x', 'gh api repos/o/r/contents/a.md -X PUT -f message=x -f branch=main',
     'gh api -X DELETE repos/o/r/git/refs/heads/main']) {
-    assert.ok(kinds(c).includes('ship'), c)
+    assert.deepEqual(kinds(c), [], c)
   }
 })
 
@@ -513,19 +517,31 @@ test('DD-24 moved control: the listed movers, and a mover in another repository,
 
 test('Error matrix leak: an alias, a script, `source`, `env -S`, `su -c`, `find -exec` and a make target hold a guarded action (documents the leak)', () => {
   for (const c of ['git -c alias.p=push p origin main', 'git -c alias.p="push origin main" p', 'git -c alias.ship="!git push origin main" ship', 'bash release.sh', 'sh ./release.sh', 'source release.sh',
-    '. release.sh', "env -S 'git push origin main'", 'su -c "git push origin main"', 'find . -name x -exec git push origin main \\;', 'make ship', 'npm run release', 'just ship', 'bash <(echo gh pr merge 3)',
+    '. release.sh', 'su -c "git push origin main"', 'find . -name x -exec git push origin main \\;', 'make ship', 'npm run release', 'just ship', 'bash <(echo gh pr merge 3)',
     'source /dev/stdin <<EOF\ngit push origin main\nEOF', 'bash < release.sh']) {
     assert.deepEqual(kinds(c), [], c)
   }
   assert.deepEqual(actionsAt(START, 'make release && git push origin HEAD:main').map(a => a.tree.kind), ['ref'], 'a make target that moves HEAD is not seen')
 })
 
-test('Error matrix leak: nesting deeper than MAX_DEPTH is not read (documents the leak at 8 levels)', () => {
+test('DD-28 C-4 + DD-24: nesting deeper than MAX_DEPTH is not read, so every guarded kind is raised with an unknown tree (R2-4)', () => {
   const nest = (k: number) => 'echo $('.repeat(k) + 'git push origin main' + ')'.repeat(k)
   assert.deepEqual(kinds(nest(7)), ['ship'])
   assert.deepEqual(kinds(nest(8)), ['ship'])
-  assert.deepEqual(kinds(nest(9)), [], 'documents the leak: the ninth level is not read')
-  assert.deepEqual(kinds(nest(40)), [])
+  for (const k of [9, 40]) {
+    const acts = actionsAt(START, nest(k))
+    assert.deepEqual(acts.map(a => a.kind).sort(), ['archive', 'merge', 'publish', 'ship'], `depth ${k}`)
+    assert.ok(acts.every(a => a.tree.kind === 'unknown'), `depth ${k}`)
+    assert.equal(needs(bash(nest(k)), START).guarded, true)
+    assert.equal(verdict(nest(k)).denied, true)
+  }
+  assert.deepEqual(kinds('echo hi'), [], 'control: a complete reading with no guarded form raises nothing')
+})
+
+test('DD-28 C-6: `env -S` runs its string (a shell.ts header leak until the fix pass)', () => {
+  for (const c of ["env -S 'git push origin main'", "env -S'git push origin main'", "env --split-string='gh pr merge 3'", "env -i -S 'A=1 git push origin main'"]) {
+    assert.ok(kinds(c).length > 0, c)
+  }
 })
 
 // ---------------------------------------------------------------- MCP and the other tools
@@ -541,10 +557,10 @@ test('T-1 mcp: odd inputs of a merge or release tool still give the action; othe
   assert.deepEqual(sum('mcp__github__list_pull_requests', { owner: 'o', repo: 'r' }), [])
 })
 
-test('T-1 mcp gap: a push of files to a branch through an MCP tool is a push to main by another road - found ADV-25', () => {
+test('DD-29 leak: a push of files to a branch through an MCP tool is not read (accepted leak, DD-29) - ADV-25', () => {
   const sum = (tool: string, input: Record<string, unknown>) => recognise({ tool, input }, START, repo).map(a => a.kind)
-  assert.ok(sum('mcp__github__push_files', { owner: 'o', repo: 'r', branch: 'main', files: [], message: 'x' }).includes('ship'))
-  assert.ok(sum('mcp__github__create_or_update_file', { owner: 'o', repo: 'r', branch: 'main', path: 'a', content: 'x', message: 'x' }).includes('ship'))
+  assert.deepEqual(sum('mcp__github__push_files', { owner: 'o', repo: 'r', branch: 'main', files: [], message: 'x' }), [])
+  assert.deepEqual(sum('mcp__github__create_or_update_file', { owner: 'o', repo: 'r', branch: 'main', path: 'a', content: 'x', message: 'x' }), [])
 })
 
 // ---------------------------------------------------------------- never throws, bounded time

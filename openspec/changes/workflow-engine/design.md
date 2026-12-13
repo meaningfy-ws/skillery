@@ -396,3 +396,11 @@ Taken by the lead in stage 2, 2026-12-13.
   safe-name regex defined more than once; F-8 `treeKey` does I/O in the core; F-9 a call
   normalised four times; F-10 readability of `shell.ts` and `guard.ts`; F-11 runner timeout
   overflow, stdin, exit code on import failure; F-12 repeated Orca text and `ALLOW`.
+- **DD-31 What the fix pass settled (DD-28).** Every `git fetch` is a mover, not only one with a
+  refspec: R1-5's own input is a plain `git fetch`. An `mv` or `git mv` to a destination built at
+  run time is an archive with an unknown tree (DD-24), so a strict failing archive gate denies
+  `mv "$f" "$d"`; run it with names. `cd x; git push` still assumes the `cd` ran after `;`: the
+  leak is a `cd` that fails into nothing while another repository was meant. A reading past
+  `20 × bytes + 10,000` steps, past depth 8 or on an internal error is incomplete and raises all
+  four guarded actions. `env -S` leaves the leak list: it is read. Open, under the floor: `slugOf`
+  may be quadratic on one long word with no `/` (F-13).

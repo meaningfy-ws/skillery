@@ -238,6 +238,16 @@ const ROWS: [string, string[]][] = [
   ['git push origin main && git commit -m x', ['ship ref:main', 'commit']],
   ['git -C /other commit -m x && git push origin main', ['ship ref:main']],
   ['cd /other && git commit -m x && cd /r && git push origin main', ['ship ref:main']],
+  // stage 2 review, R1 Criticals (DD-28)
+  ['git push origin :', ['ship ?']], // R1-1 C-1: an empty refspec pushes every matching branch
+  ['git push origin +:', ['ship ?']],
+  ["git push origin 'refs/heads/*:refs/heads/*'", ['ship ?']],
+  ['git push origin heads/main', ['ship ref:heads/main']],
+  ['false && cd /tmp; git push origin main', ['ship ?']], // R1-2 C-2: a cd that may not have run, into a folder that is no repository
+  ['cd /nonexistent || git push origin main', ['ship ref:main']],
+  ['cd ~/r && git push origin main', ['ship ?']], // R1-3 C-2: `~` is the shell's, not a folder under the call
+  ['echo main | xargs git push origin', ['ship ?']], // R1-4 C-3: xargs adds arguments, so the tree is not known
+  ['echo 3 | xargs gh pr merge', ['merge ?']],
 ]
 for (const [command, expected] of ROWS) {
   test(`T-1 recognise: \`${command.replaceAll('\n', '\\n')}\` -> ${expected.join('; ') || 'nothing'}`, () => assert.deepEqual(sums(bash(command)), expected))
