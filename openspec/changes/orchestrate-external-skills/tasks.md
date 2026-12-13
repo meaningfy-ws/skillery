@@ -178,7 +178,7 @@ negotiation?" in a session with the bundles installed; it names `sales-conversat
 - [x] 3.4 Write the five missing trigger sets of [D-16](design.md#d-16) (`sales-conversations`,
   `sales-qualification`, `semantic-consulting-coach`, `technical-writing`, `cosmic-python`), 10
   positives and 10 near-misses each, seeded from the probes, fixed before any run.
-- [ ] 3.5 `make bundles`, `make skill-inventory`, `make validate` ([D-1](design.md#d-1)); CHANGELOG
+- [x] 3.5 `make bundles`, `make skill-inventory`, `make validate` ([D-1](design.md#d-1)); CHANGELOG
   line; open the pull request, merge on green CI.
 
 Acceptance demo 3 ([D-37](design.md#d-37)): one skill and one agent with their pointer line; the
@@ -214,7 +214,7 @@ trigger before-and-after table from the three proof records.
 - [x] 1.10 · [x] 1.11 · [x] 1.12 · [x] 1.13 · [x] 1.14
 - 2a: [x] 2.1 · [x] 2.2
 - 2b: [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.8
-- [x] 3.0 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [ ] 3.5
+- [x] 3.0 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5
 
 In 1a, 1.1, 1.2 to 1.3 and 1.4 can run in parallel. 1.10 can start as soon as 1.1 is done; its

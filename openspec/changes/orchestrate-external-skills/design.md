@@ -570,6 +570,14 @@ Under the floor, one line each:
 - L3-S6 no check pins the 18 lines to the rows: a follow-up for a later change.
 - D-14 states principle 11 as 187 bytes; it was 128 (recorded in `evidence/sales-cut.md`).
 
+<a id="d-45"></a>
+### D-45 Stage 3 merged under P-0009 (owner, 2026-12-13)
+
+The owner granted the push, the pull request and the merge of stage 3 with `merge-ready.sh
+local-gates` (`gh pr merge --admin`), without waiting for CI; this overrides "merge only on green
+CI" (#415) for this pull request. The owner accepted demo 3 and deferred demo 2b to stage 4's
+routing proof (`evidence/acceptance-2b.md`).
+
 ## Algorithm / approach
 
 1. **Stage 2a** (test first): the `OES-` tests of D-11 and the render test, red; then the check,
