@@ -49,7 +49,7 @@ Kept (the three MEDDPICC pillars, 168 bytes of line 7):
 
 Kept (unchanged):
 
-- line 5: heading "## Discovery flow (adapted from Hormozi's C-L-O-S-E-R)" (D-14 names no heading; left, flagged in the report).
+- line 5: heading "## Discovery flow (adapted from Hormozi's C-L-O-S-E-R)" (D-14 names no heading): the lead dropped "(adapted from Hormozi's C-L-O-S-E-R)", which credited the cut step order; `selling-method.md` still records "(formerly C-L-O-S-E-R)". The second reader found nothing of ours lost (verdict pass, 0 findings, 2026-12-13).
 - line 9: "The flow does not close in the room unless the decision can be taken there. Do not use it when the partner leads the meeting."
 - line 20: heading "## Listening (Voss)".
 - line 23: "**Accusation audit** only when the dossier shows evidence that the fear exists, such as a voiced objection or a loss note. Otherwise give the reassurance (references, insurance, backup) without naming the fear."
