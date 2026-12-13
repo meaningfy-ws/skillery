@@ -383,8 +383,14 @@ def test_appetite_names_come_from_the_budget_keys_plus_huge():
     assert lint._appetite_of("## Appetite\n\nLARGE\n", {"GIANT": 1}) is None
 
 
+def test_appetite_is_the_declared_size_not_a_later_size_word():
+    """#469: "Not VERY LARGE" after the declared LARGE must not turn it into VERY LARGE."""
+    assert _appetite("## Appetite\n\nLARGE. Not VERY LARGE: the plan stays small.\n") == "LARGE"
+    assert _appetite("## Appetite\n\nVERY LARGE, not HUGE.\n") == "VERY LARGE"
+
+
 def test_appetite_range_takes_a_deterministic_documented_winner():
-    """probe of D-9: `MEDIUM to LARGE` resolves by name length (MEDIUM), not by text order."""
+    """probe of D-9: `MEDIUM to LARGE` resolves by text order (the first size named)."""
     assert _appetite("## Appetite\n\nMEDIUM to LARGE\n") == "MEDIUM"
 
 

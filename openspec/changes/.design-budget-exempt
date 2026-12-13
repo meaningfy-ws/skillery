@@ -9,3 +9,5 @@ skillery-performance-improvement
 workflow-engine
 # The same, after stage 2 recorded DD-5 onward (its DD-7).
 review-restructure
+# Over its 12 KB MEDIUM budget after the 2026-12-14 drift table and DD-4 to DD-7; the gated PLAN was 12,257 bytes.
+evaluate-catalogue

@@ -1898,13 +1898,15 @@ def _appetite_paragraph(proposal: str) -> str | None:
 
 
 def _appetite_of(proposal: str, budgets: dict) -> str | None:
-    """The appetite named in the appetite paragraph: the budget keys plus HUGE, the longest name
-    first, whole words only."""
+    """The appetite declared in the appetite paragraph: the budget keys plus HUGE, whole words only,
+    the earliest in the text (the declared size comes first; "Not VERY LARGE" after it is prose),
+    the longest name at the same position."""
     para = _appetite_paragraph(proposal)
     if para is None:
         return None
     names = sorted([*budgets, "HUGE"], key=len, reverse=True)
-    return next((a for a in names if re.search(rf"(?<![\w-]){re.escape(a)}(?![\w-])", para)), None)
+    found = [(m.start(), -len(a), a) for a in names if (m := re.search(rf"(?<![\w-]){re.escape(a)}(?![\w-])", para))]
+    return min(found)[2] if found else None
 
 
 def _design_budgets(repo: Path) -> tuple[dict | None, str | None]:

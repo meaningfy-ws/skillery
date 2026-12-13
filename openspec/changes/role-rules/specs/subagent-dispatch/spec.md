@@ -24,8 +24,9 @@ use the builder card
 `epic-delivery/assets/templates/builder-brief.md` (at most 2 KB: task, design anchor, scenario
 file, gate command, worktree path, rules, report shape), cite `cosmic-python` principles by id, and
 carry Serena's six essential tool names; a subagent SHALL NOT call `initial_instructions`. No
-budget, turn limit or stop rule SHALL be imposed; the task definition bounds the run (DEC-3, DEC-5,
-DEC-13, D-3, D-15; `agent-runtime` D-10).
+budget or turn limit SHALL be imposed, and no stop rule beyond the card's one stop line (no new
+passing test after `fixer_max_red_runs` gate runs in a row); the task definition bounds the run
+(DEC-3, DEC-5, DEC-13, D-3, D-15; `agent-runtime` D-10; `role-rules` DEC-7).
 
 #### Scenario: A decision taken only in chat reaches the subagent
 - **WHEN** the owner decided in conversation that a file is out of scope, and the task file does not
