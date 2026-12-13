@@ -29,7 +29,7 @@ Four stages. Each task that adds logic is test-first (`make mods`). Scenarios ar
 
 ## 3. Hook adapter and hardening (stage 3)
 
-- [ ] 3.1 `hook.mjs` launcher: deadline, catch, the built-in pattern list, `NAVIGATOR_DISABLE`; tests: throw, hang and failed import, each in a spine repository, outside one, and loose; no denial on an event other than `PreToolUse` (`design.md#d-7`, DD-4).
+- [ ] 3.1 `hook.mjs` launcher: deadline, catch, the built-in pattern list, `NAVIGATOR_DISABLE`; tests: throw, hang and failed import, each in a spine repository, outside one, and loose; no denial on an event other than `PreToolUse` (`design.md#d-7`, DD-4). **Pending, do not build before the owner approves `agent-runtime` D-10:** `pkill -f`, `pkill --full` and `killall` in the pattern list, for calls with an `agent_id`.
 - [ ] 3.2 `hook.ts`, `hook-io.ts`: store, cache, replay, guarded actions end to end; measure a full replay of a 10 MB transcript under 2 s and other calls under 300 ms at p95 (`design.md#d-2`, `#d-5`).
 - [ ] 3.3 `UserPromptSubmit`: acts log, mode, accept, consent answer; `deviations.md` written once per key (`design.md#d-4`).
 - [ ] 3.4 `lib/protect.ts`: protected paths for the four tools, `hook.mjs` denied, `gate.mjs` allowed, lifted when loose; a `Bash` command that sends `navigator:` or `/navigator` to a session is denied, with a test (`design.md#d-8`, DD-7).

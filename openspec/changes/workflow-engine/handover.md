@@ -16,7 +16,8 @@ DD-1 to DD-10 in `design.md`, *Delivery decisions*.
 - The owner may overrule DD-7: prompts in Orca count as a person's, although an agent can send one.
 - **The owner decides whether some rules run with no active workflow.** D-6 and the drift-detection
   spec say that only D-8 does. `agent-runtime` (its D-9, need E-2) asks for one list of role rules
-  beside D-8. Settle it before stage 2; the spec is unchanged.
+  beside D-8. Settle it before stage 2; the spec is unchanged. Its kill patterns in the launcher's
+  list (task 3.1) also wait for the owner's yes to `agent-runtime` D-10.
 - Nobody looked at the Orca window to confirm that `systemMessage` is not shown (DD-5).
 
 ## Next
