@@ -64,6 +64,10 @@ export type Reading = { state: 'ok' | 'fail' | 'open'; detail: string }
 export const makeRecord = (r: { workflow: string; gate: string; key: string; run: string; exit: number | null; reason?: Reason; at: string }): GateRecord =>
   ({ workflow: r.workflow, gate: r.gate, key: r.key, run: r.run, exit: r.exit, ...(r.reason ? { reason: r.reason } : {}), at: r.at })
 
+/** `<store>/results/<workflow>/<gate>`, where a gate's records are, or null when a part is no safe name. */
+export const resultDir = (store: string, workflow: string, gate: string): string | null =>
+  SAFE.test(workflow) && SAFE.test(gate) ? `${store}/results/${workflow}/${gate}` : null
+
 /** `<store>/results/<workflow>/<gate>/<key>.json`, or null when a part is no safe name. */
 export function resultPath(store: string, workflow: string, gate: string, key: string): string | null {
   return SAFE.test(workflow) && SAFE.test(gate) && KEY.test(key) ? `${store}/results/${workflow}/${gate}/${key}.json` : null

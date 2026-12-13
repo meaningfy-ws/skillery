@@ -41,6 +41,7 @@ export const EMPTY: NavState = {
   planAdded: null,
   thresholds: null,
   parentModel: '',
+  lastPromptAt: 0,
   turnId: '',
   turnRoles: [],
   marked: false,
@@ -237,10 +238,11 @@ function apply(state: NavState, s: Signal): NavState {
     }
     case 'UserPrompted': {
       const w = workflowOf(state)
-      if (!w || !state.consentShown || s.declined) return state
-      const consent = { ...state.consent }
+      const stamped = { ...state, lastPromptAt: s.at } // the Stop check's boundary (D-10)
+      if (!w || !state.consentShown || s.declined) return stamped
+      const consent = { ...stamped.consent }
       for (const [id, g] of Object.entries(w.gates ?? {})) if (g.kind === 'consent') consent[id] = true
-      return navigate({ ...state, consent, consentShown: false }, s.at, null, { consent: true })
+      return navigate({ ...stamped, consent, consentShown: false }, s.at, null, { consent: true })
     }
     case 'SubagentSpawned': {
       // The spawn may resolve after the subagent's turn completed: keep what the finish recorded.

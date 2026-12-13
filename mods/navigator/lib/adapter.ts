@@ -29,6 +29,8 @@ export type HookInput = {
   model?: string
   agentId?: string
   agentType?: string
+  /** At `Stop`: the turn was already held once by a hook, so it ends (D-10). */
+  stopHookActive: boolean
   response: unknown
 }
 
@@ -51,6 +53,7 @@ export function parseInput(raw: Record<string, unknown>): HookInput | { error: s
     ...(str(raw['model']) ? { model: str(raw['model'])! } : {}),
     ...(agentId ? { agentId } : {}),
     ...(agentType ? { agentType } : {}),
+    stopHookActive: raw['stop_hook_active'] === true,
     response: raw['tool_response'] ?? raw['error'],
   }
 }
@@ -104,6 +107,9 @@ export const denyOutput = (reason: string, person: string): HookOutput => ({
   hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason },
   ...(person ? { systemMessage: person } : {}),
 })
+
+/** The lead's turn is held: Claude Code's `Stop` contract, the reason goes to the model. */
+export const blockOutput = (reason: string): HookOutput => ({ decision: 'block', reason })
 
 /** A warning that lets the call run: text for the model as context, and the same for the person. */
 export const contextOutput = (event: 'PreToolUse' | 'PostToolUse' | 'UserPromptSubmit', text: string): HookOutput =>

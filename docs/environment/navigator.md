@@ -334,6 +334,11 @@ if that is what you want.
   building workflow does not turn it into a warning. Known leaks: a script written elsewhere and
   then run, a path or command built at run time, a script that sends a verb, and a plain prompt
   sent to answer a consent card.
+- **A failed check holds the turn.** In strict mode, when the model ends its turn and a `check`
+  gate of the current phase has failed since your last prompt (its latest result, by time), navigator
+  holds the turn once with the gate and its exit, so the model fixes it or tells you. A pass after
+  the failure, a failure from before your last prompt, loose mode and no workflow let the turn end. A
+  subagent is never held, and a turn held once ends the second time.
 
 Navigator does not read the repository's merge policy, the `merge-on:` and `ci-lanes:` line in
 `AGENTS.md` or a rule ([`epic-delivery` → Authority](../../skills/epic-delivery/SKILL.md#authority)).

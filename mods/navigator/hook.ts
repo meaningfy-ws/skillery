@@ -7,10 +7,10 @@
 import { randomUUID } from 'node:crypto'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { cacheOf, callOutcome, contextOutput, denyOutput, ghViewArgs, inlineReading, mainTranscript, parseActs, parseInput, parsePrompt, parsePrView,
+import { blockOutput, cacheOf, callOutcome, contextOutput, denyOutput, ghViewArgs, inlineReading, mainTranscript, parseActs, parseInput, parsePrompt, parsePrView,
   parseWarnedRecord, reusableCache, subagentsDir, appendWarned, type HookInput, type HookOutput, type WarnedRecord } from './lib/adapter.ts'
 import { ARCHIVE_DIR, acceptTarget, appendDeviation, deviationsPath, parseDeviations } from './lib/deviations.ts'
-import { fillPlaceholders, readResult, resultPath, treeKey, type Reading } from './lib/gate-check.ts'
+import { fillPlaceholders, readResult, resultDir, resultPath, treeKey, type Reading } from './lib/gate-check.ts'
 import { askRoleRules, consentAction, decideCall, gatesGuarding, needs, orcaTail, recognise, ROLE_RULES, roleCall, type Action, type Call, type Facts,
   type RepoFacts, type RoleRule, type TreeSpec } from './lib/guard.ts'
 import { modelAboveCaller, overspawnNow } from './lib/lean.ts'
@@ -20,6 +20,7 @@ import { protect, reach, rootsOf, type Facts as ProtectFacts } from './lib/prote
 import { changeSignal, workflowsSignal } from './lib/repo-reads.ts'
 import { decideRoot, dirOf, rebranched, relativeTo } from './lib/root.ts'
 import { EMPTY, reduce, type NavState, type Root, type Signal } from './lib/state.ts'
+import { latestOf, stopReason, stoppingChecks, type Latest } from './lib/stop.ts'
 import { personText, isWarned, type Decision } from './lib/strict.ts'
 import { replay, type Act, type Carry } from './lib/transcript.ts'
 import { isStrict, safeChangeId } from './lib/workflow.ts'
@@ -51,7 +52,8 @@ export async function main(raw: object, opts: Options = {}): Promise<HookOutput>
   if (input.event === 'PreToolUse') return preToolUse(input, ctx)
   if (input.event === 'PostToolUse' || input.event === 'PostToolUseFailure') return postToolUse(input, ctx)
   if (input.event === 'UserPromptSubmit') return userPromptSubmit(input, ctx)
-  return NONE // SessionStart, Stop and the rest arrive with tasks 3.6, 3.7
+  if (input.event === 'Stop') return stop(input, ctx)
+  return NONE // SessionStart and the rest arrive with task 3.7; SubagentStop is never blocked (D-10)
 }
 
 // ---------------------------------------------------------------- the state of the session (D-2)
@@ -323,6 +325,26 @@ async function postToolUse(input: HookInput, ctx: Ctx): Promise<HookOutput> {
     }
   }
   return contextOutput('PostToolUse', missed ? `${record.warn}\nNot recorded: ${missed}. Record it by hand in deviations.md.` : record.warn)
+}
+
+// ---------------------------------------------------------------- Stop (D-10)
+
+/** The lead's turn end, held once when a check of the current phase failed since the person's last prompt. A subagent, a hook that
+ *  already held the turn, loose mode and no failure all end it. Reads only the gates' result files; `lib/stop.ts` judges. */
+async function stop(input: HookInput, ctx: Ctx): Promise<HookOutput> {
+  if (input.agentId || input.stopHookActive) return NONE
+  const session = await sessionOf(input, ctx, `stop:${ctx.now()}`, true) // DD-3: no transcript is no state, so the stop is allowed
+  if (!session) return NONE
+  const checks = stoppingChecks(session.state)
+  if (!checks?.ids.length) return NONE
+  const latest: Record<string, Latest | null> = {}
+  await Promise.all(checks.ids.map(async id => {
+    const dir = resultDir(session.store, checks.workflow, id)
+    const names = dir ? (await nodeFs.list(dir).catch(() => [])).filter(e => e.kind === 'file' && e.name.endsWith('.json')).map(e => `${dir}/${e.name}`) : []
+    latest[id] = latestOf(await Promise.all(names.map(readText)))
+  }))
+  const reason = stopReason(session.state, latest)
+  return reason ? blockOutput(reason) : NONE
 }
 
 export { ARCHIVE_DIR }

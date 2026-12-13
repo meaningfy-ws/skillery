@@ -153,6 +153,7 @@ export type NavState = {
   // ---- subagent rules and hygiene (design §6.3, §6.5); thresholds are the guardrails file, unparsed
   thresholds: unknown
   parentModel: string
+  lastPromptAt: number // the time of the person's last prompt, from the acts log and the transcript; the `Stop` check's boundary (D-10)
   turnId: string // the current main turn; PD-8 counts reviewer spawns per turn
   turnRoles: Role[]
   marked: boolean // a mark line was shown in this session (D-9)
