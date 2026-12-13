@@ -8,8 +8,7 @@ area: business
 served_by:
   agents: []
   skills: [skill-orchestration, sales-conversations]
-status: partial
-change: orchestrate-external-skills
+status: covered
 ---
 
 # UC-W13 Negotiation thinking partner

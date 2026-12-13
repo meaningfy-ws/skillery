@@ -186,15 +186,15 @@ before and after of `selling-method.md` with the second reader's list; `prose_bu
 
 ## 5. Stage 4: the proofs (MEDIUM; after stage 3, [D-16](design.md#d-16))
 
-- [ ] 4.1 Show the owner the estimate of the model runs of [D-16](design.md#d-16) (routing,
+- [x] 4.1 Show the owner the estimate of the model runs of [D-16](design.md#d-16) (routing,
   overrides, six trigger sets before and after) and get the yes.
-- [ ] 4.2 Build the scratch configuration of [D-16](design.md#d-16); run the routing scenarios with
+- [x] 4.2 Build the scratch configuration of [D-16](design.md#d-16); run the routing scenarios with
   `claude -p`; fix a failure once in the reference row and rerun once; take a second failure to the
   owner; record `evidence/proof-routing.md`.
-- [ ] 4.3 Run the override scenarios ([D-16](design.md#d-16)); fix a failure once in the
+- [x] 4.3 Run the override scenarios ([D-16](design.md#d-16)); fix a failure once in the
   orchestrator's wording and rerun once; take a second failure to the owner; record
   `evidence/proof-overrides.md`.
-- [ ] 4.4 Run the six trigger sets before and after installing the external skills
+- [x] 4.4 Run the six trigger sets before and after installing the external skills
   ([D-16](design.md#d-16)); record `evidence/proof-triggers.md` with the pass rule of
   [`tests/evals/README.md`](../../../tests/evals/README.md#trigger-sets). Before the run, add a
   near-miss with the bare phrase "what should I use to" for a non-routing goal (a library or a
@@ -215,7 +215,7 @@ trigger before-and-after table from the three proof records.
 - 2a: [x] 2.1 · [x] 2.2
 - 2b: [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.8
 - [x] 3.0 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5
-- [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5
+- [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [ ] 4.5
 
 In 1a, 1.1, 1.2 to 1.3 and 1.4 can run in parallel. 1.10 can start as soon as 1.1 is done; its
 pull request waits for 1a's.
