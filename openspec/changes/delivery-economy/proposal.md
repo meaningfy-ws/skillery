@@ -12,20 +12,27 @@ this EPIC's stage 2 edits; so stage 2 starts after that migration merges. `agent
 Sibling: `evidence-scope` edits `epic-delivery`, `guardrails` and `test-strategy` too; neither waits,
 whichever lands second rebases (its DEC-7).
 Seeds and the owner's answers: `inputs/seed.md`, `inputs/qa.md`.
+**Re-shaped 2026-12-13** (stage 2 only, DEC-20): the owner questioned the five-lens structure
+itself; stage 2 now restructures the review instead of only trimming its sets (`inputs/qa.md`,
+round 3).
 
 ## Appetite
 
 LARGE (DEC-1). Several related capabilities in `epic-delivery`, `project-setup`, `test-strategy`,
 `meaningfy-code-review`, `guardrails`, the `code-reviewer` agent and one hook; defaults move and a
 per-repository setting is added; three stages. Not VERY LARGE: no new bundle, no skill removed.
-At most four elicitation rounds; round 1 is answered.
+The re-shape moves a boundary inside one skill and its agent (five lenses become three) and stays
+LARGE; if stage 2 outgrows it, it splits into its own EPIC (DEC-1's fallback). At most four
+elicitation rounds; rounds 1 to 3 are answered.
 
 ## Why
 
 A delivery run spends wall time and money where it buys nothing: parallel sessions on one machine
 fight over tests (a full gate took 38 minutes against 13 idle, and two builders spent about 2.5
 hours in wait loops), reviewers write findings the floor discards by design (92 % of 147 findings),
-and every repository gets the same merge rule although some cannot run CI. Open now because the
+five lenses split one review into regions that mostly report the same defect at different scales,
+each run walking every catalogue entry of its region, and every repository gets the same merge
+rule although some cannot run CI. Open now because the
 mechanism and the evidence exist (rdf-persistence measurements, the issue counts) and `agent-runtime`
 is about to supply the enforcement the last part needs.
 
@@ -44,17 +51,27 @@ hand-over note; the lead proceeds only on an item the PLAN or the grant marks re
 named way to undo or confirm (DEC-10).
 Closes: #451, #407, #395, #412.
 
-**Stage 2. Review set from evidence.** Per stage one L2+L3 pass; at the epic end L2 alone,
-L3+L4+L5 together, and L1 only on a security surface (the lead judges it and records it); the deep
-review on a recorded risk runs four runs, not five (DEC-6). `code-reviewer` accepts these without a
-`D-n`, building on the merged PR #416. Reviewers report every Critical in full, at most five
-Warnings per lens, no Suggestions unless L5 refactoring is asked; floor items go to one follow-up
-issue the design links, with a count in the PR body; the result line is unchanged (DEC-7). A named
-developer option, per EPIC, fixes every accepted finding in the one fix pass, lifting the cap for
-that EPIC; the default stays the Critical-only floor (DEC-7). L2 also flags a test that repeats an
-equivalence class or a lower tier, lenses skip entries a static check enforces, and the L1
-`AP-SPARQL-FROM-STRINGS` line lands, in one edit of `meaningfy-code-review` (DEC-8). Success is read
-on the next two delivered EPICs, not gated here (DEC-8).
+**Stage 2. A lighter review, restructured from evidence** (re-shaped, DEC-20). Five lenses become
+three (DEC-14): **Correctness** (today's L2: specs, tests, docs agree with the code), **Design**
+(L3, L4 and L5 as one region: structure, clean code, reuse, refactoring) and **Security** (L1). A
+run is diff-driven, not a walk of every catalogue entry: the reviewer reads the diff and the spec,
+looks for real defects, cites a catalogue id when one applies, and skips what a static check named
+in the brief enforces (DEC-15). The sets: per stage one Correctness+Design run, none for a small
+stage of a LARGE or larger EPIC with no recorded risk, where the checker remains the four-eyes pass
+(DEC-16); at the epic end,
+in place of the last stage's run, Correctness and Design as two runs over only what no stage's
+review saw: the last stage's own diff, files listed by two or more PRs, skipped stages, docs and the spec deltas
+(DEC-17). Security moves to the adversarial tester, which runs on a security surface with the
+security checklist; the Security lens runs only in the deep review on a recorded risk, which is
+three runs from LARGE up (DEC-18). `code-reviewer` accepts these without a `D-n`, building on the
+merged PR #416. Reviewers report every Critical in full, at most five Warnings per lens, no
+Suggestions unless refactoring is asked; floor items go to one follow-up issue the design links,
+with a count in the PR body; the result line is unchanged (DEC-7). A named developer option, per
+EPIC, fixes every accepted finding in the one fix pass, lifting the cap for that EPIC; the default
+stays the Critical-only floor (DEC-7). Correctness also flags a test that repeats an equivalence
+class or a lower tier, and Security cites `AP-SPARQL-FROM-STRINGS` (DEC-8). Each delivered EPIC
+records its reviewer runs, their tokens and the findings accepted, so the next decision rests on
+our own numbers (DEC-19).
 Closes: #391, #392, #424, #385.
 
 **Stage 3. Test control for parallel sessions.** Starts after `agent-runtime` stages 2 to 4 give the
@@ -92,7 +109,7 @@ Outside the EPIC, as direct PRs (DEC-2): #411 (mapper batch and rows per write) 
 - **DEC-5**: The rules of #366 and the #360 comment go to the skills now, T1 stays until the hook
   ships; the hook is built in two parts: waits first, by extending `no-poll-loops`; builder-session
   denials on `agent-runtime`'s mechanism. Rejected: skills state intent only; a new mod for both.
-- **DEC-6**: The default review set is #391's: per stage L2+L3, epic end `[[L2],[L3,L4,L5],[L1 on a
+- **DEC-6** *(superseded 2026-12-13 by DEC-14 to DEC-18; kept for the trail)*: The default review set is #391's: per stage L2+L3, epic end `[[L2],[L3,L4,L5],[L1 on a
   security surface]]`, deep review four runs. A security surface is a diff touching access
   control, input parsing at a trust boundary, secrets, subprocess, or serving files (#391). The per-EPIC import-contract judgement is dropped
   (the epic-end L3+L4+L5 run covers it). Rejected: per-stage only; today's sets; a separate L3
@@ -100,9 +117,10 @@ Outside the EPIC, as direct PRs (DEC-2): #411 (mapper batch and rows per write) 
 - **DEC-7**: Reports are capped as in #392; the cap is lifted for an EPIC that uses the named
   fix-everything option (#385), default floor unchanged, still one fix pass. Rejected: no cap;
   cap on Suggestions only; keeping #385 as a repository override; rejecting it.
-- **DEC-8**: One edit of `meaningfy-code-review` carries #424, #391 item 2 and the L1 SPARQL line;
-  review-set success is read on the next two EPICs (reviewer runs down by about a third, no accepted
-  defect found only by a dropped lens). Rejected: three edits; a gate on this EPIC.
+- **DEC-8** *(amended 2026-12-13: the lens names follow DEC-14, the success read follows DEC-19)*:
+  One edit of `meaningfy-code-review` carries #424, #391 item 2, the SPARQL line and the
+  restructure of DEC-14 and DEC-15; review-set success is read on the next two EPICs and gates
+  nothing here. Rejected: several edits; a gate on this EPIC.
 - **DEC-9**: One per-repository setting in the repository's `AGENTS.md` or rules: `merge-on: ci |
   local-gates`, `ci-lanes: all | partial`, defaults `ci` and `partial`; T3 dropped only under
   `ci-lanes: all` and never with `local-gates`; the merge command requires head-commit runs unless
@@ -123,12 +141,46 @@ Outside the EPIC, as direct PRs (DEC-2): #411 (mapper batch and rows per write) 
   denial; reviewer accepts the new sets and refuses an unauthorised grouping; the cap; the merge
   setting including the #407 case; unattended stop; a baseline of one comparable stage with and
   without the changes). They become `.feature` files in the PLAN.
+- **DEC-14** *(re-shape)*: Three lenses replace five: `correctness` (L2's region), `design` (the
+  union of L3, L4 and L5) and `security` (L1). The ids are words, not numbers, so a renamed lens
+  is never read as an old one, and `architecture`'s L1 to L4 levels no longer collide. The
+  `cosmic-python` catalogue is regrouped, not edited. Rejected: one review with no lenses (loses
+  the one lens the counts show finds defects alone); keeping five (owner); keeping the L ids.
+- **DEC-15** *(re-shape)*: A run is diff-driven: read the diff, the spec and the gate report, look
+  for defects, cite a catalogue id where one applies, stay silent where nothing is wrong. The
+  region tells a run what is its own; it is no longer a list walked entry by entry. Entries a
+  static check named in the brief enforces are skipped. Rejected: exhaustive minus static checks;
+  exhaustive only on a recorded risk.
+- **DEC-16** *(re-shape)*: From LARGE up, where `small_stage` already lives, a stage that is not
+  the last build stage, has no recorded risk, touches no security surface and adds at most
+  `small_stage.max_added_lines` lines gets no review run; the checker stays its four-eyes pass and the
+  epic-end runs read it (DEC-17). The threshold is 150 added lines outside tests and docs, an
+  assumption the DEC-19 measure checks. Not at MEDIUM: its few stages end in the epic-end set,
+  so a skip saves little there. Rejected: a skip at any size or appetite; no skip.
+- **DEC-17** *(re-shape)*: The epic-end runs read only what no stage's review saw: the last stage's
+  own diff, the files listed by at least two of the EPIC's PRs, the stages skipped under DEC-16, the docs, the spec deltas against their
+  scenarios, and the accepted findings of earlier stages. Rejected: the whole diff again.
+- **DEC-18** *(re-shape)*: Security moves to the adversarial tester: on a security surface the
+  tester runs (its condition gains that case) with the security checklist of the `security`
+  lens's region and writes attacks as tests. The `security` lens runs only in the deep review on a
+  recorded risk, which is three runs (`correctness`, `design`, `security`) from LARGE up. Rejected:
+  a Security run on every security surface (the owner chose the tester).
+- **DEC-19** *(re-shape)*: Each delivered EPIC records its reviewer runs, their tokens and the
+  findings raised and accepted per lens, read by `session-retrospective` into
+  `evidence/review-cost.md`. Success on the next two EPICs: reviewer runs and their tokens per stage
+  down against the DEC-13 baseline, and no accepted defect found later (checker, tester, CI, or a
+  bug after merge) in a region a run skipped. Rejected: a new counting tool.
+- **DEC-20** *(re-shape event, 2026-12-13)*: Stage 2's bet changed from "trim the five-lens sets"
+  to "restructure the review and trim it"; the owner's question and answers are round 3 of
+  `inputs/qa.md`. Stages 1 and 3 are unchanged. DEC-6 is superseded and DEC-8 amended, not deleted.
 
 ## Rabbit-holes
 
 - Tuning testmon for non-Python files; the seed is per tree and costs minutes (accepted, stated in
   the template).
-- A perfect definition of "security surface"; the lead judges and records it per EPIC.
+- A perfect definition of "security surface"; the lead judges and records it per stage.
+- A perfect small-stage threshold; 150 lines is assumed and the measure (DEC-19) tunes it.
+- Re-wording every old result line or archived change that names L1 to L5; old lines stay legal.
 - Re-deriving the review yield statistics; one repository's counts are the evidence, the follow-up
   measure (DEC-8) is the check.
 - A role-aware hook before `agent-runtime` defines roles.
@@ -141,8 +193,9 @@ Outside the EPIC, as direct PRs (DEC-2): #411 (mapper batch and rows per write) 
 
 - No new test framework and no queue code written in skillery (DEC-4).
 - No change to the content of the full gates or to any CI definition.
-- No change to the lens catalogue beyond DEC-8.
-- No new reviewer or agent; no role inventory (`agent-runtime`'s) or engine work (`workflow-engine`'s).
+- No new catalogue entry and no edit of the `cosmic-python` catalogue: the lenses regroup it
+  (DEC-14).
+- No new reviewer or agent (the tester stays the opt-in builder brief, DEC-18); no role inventory (`agent-runtime`'s) or engine work (`workflow-engine`'s).
 - No cross-repository queue beyond the template's opt-in profile.
 - No change to `gh pr merge --auto` for repositories with branch protection.
 - The open decisions #384 and #211 are not touched; #411 and #434 are not delivered here.
@@ -155,14 +208,20 @@ Outside the EPIC, as direct PRs (DEC-2): #411 (mapper batch and rows per write) 
   T3 under `ci-lanes: all`, the unattended-escalation rule, the stage-start seed and builder guards
   line, the fix-everything option; the review sets in `epic-delivery.workflow.json`'s `reviews`
   block, which stays (owner, 2026-12-11: the workflow engine is kept, in `workflow-engine`).
-- `meaningfy-code-review` and the `code-reviewer` agent: output cap and Critical calibration,
-  lens-skip for static checks, L2 repeated-test Warning, L1 SPARQL line, the accepted default sets.
+- `meaningfy-code-review` and the `code-reviewer` agent: three lenses in place of five, the
+  diff-driven procedure, output cap and Critical calibration, lens-skip for static checks, the
+  repeated-test Warning, the SPARQL line, the accepted default sets.
+- `epic-delivery`: the tester's security condition and checklist, the small-stage skip, the
+  scoped epic-end input; `session-retrospective`: the review-cost record.
+- `mods/navigator`: the three lens ids, `epic_end`, a `small_stage` with no reviewer.
 - `test-strategy`: the three seed and gate-count rules.
 - `project-setup`: Makefile, pins, `.gitignore`, lane-check test, opt-in queue profile.
 - `mods/no-poll-loops` and `hooks.yaml`: the wait denials; builder-session denials on
   `agent-runtime`'s mechanism.
-- **BREAKING** (behavioural, for repositories that override locally): the default review sets and
-  the report cap change; a repository rule such as rdf-persistence's P-0005 becomes redundant.
+- **BREAKING** (behavioural, for repositories that override locally): the lens ids, the default
+  review sets and the report cap change; a workflow override naming L1 to L5 is reported invalid
+  until renamed (the CHANGELOG gives the map); a repository rule such as rdf-persistence's P-0005
+  becomes redundant.
 
 ## Capabilities
 
@@ -175,14 +234,16 @@ Outside the EPIC, as direct PRs (DEC-2): #411 (mapper batch and rows per write) 
 ### Modified Capabilities
 - `epic-delivery`: stage loop (stage-start seed, floor and the fix-everything option, follow-up
   issue).
-- `pr-review-modes`: default review sets, the cap and Critical calibration, the lens edits.
+- `pr-review-modes`: three lenses, the diff-driven procedure, default review sets, the cap and
+  Critical calibration, the lens edits.
 - `test-strategy`: the seed and gate-count rules.
 - `lean-project-templates`: the test-control template files.
 
 ## Impact
 
 Skills `epic-delivery`, `meaningfy-code-review`, `test-strategy`, `project-setup`, `guardrails`
-(brief and wait text); agent `code-reviewer`; the `no-poll-loops` mod and `hooks.yaml`;
+(brief and wait text), `session-retrospective`; agent
+`code-reviewer`; the `navigator` and `no-poll-loops` mods and `hooks.yaml`;
 the review sets in `epic-delivery.workflow.json`'s `reviews` block, which stays where it is and
 which this EPIC's stage 2 changes after `workflow-engine` migrates the file (owner, 2026-12-11:
 the engine is kept, superseding the round-2 move into `stage-loop.md`); `make bundles`, `make skill-inventory` and
