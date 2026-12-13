@@ -76,6 +76,21 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- **Your repository says how a merge is earned** (#451, #395). Put one line in `AGENTS.md`
+  or a rule: `- **Merge policy:** merge-on: ci | local-gates; ci-lanes: all | partial`. Say nothing
+  and nothing changes but the merge command (below). `merge-on: local-gates` merges on the full-gates
+  result pasted in the PR body when CI cannot run, and refuses if any file but the hand-over note
+  changed since, a check ran red or a required review is missing. `ci-lanes: all` drops the second
+  local full-gates run: CI on the head commit is that run. A grant may set `merge-on: local-gates`
+  for one EPIC; this replaces the grant that names full gates (#415, above).
+- **The merge waits for every run on the head commit** (#407). `epic-delivery`'s merge command is
+  now `merge-ready.sh`, a read-only script that prints the head commit that may merge, followed by
+  a visible `gh pr merge --match-head-commit`. It refuses on a queued run that fails, a cancelled
+  run or no run at all, where the old watch-and-merge command could merge on one passing check.
+- **An unattended session stops on your questions** (#412). In a scheduled or non-interactive run,
+  a question that is yours stops the stage before the merge and waits under *Open* in
+  `handover.md`, even with a merge grant. The lead goes on only when the PLAN or grant marks the
+  item `reversible: <how to undo>`, and never for anything that leaves the company.
 - **Skill descriptions are capped so they fit the listing.** An entry skill's description is at
   most 320 characters, a reference skill's 200, and all listed descriptions together 19,000.
   Each skill declares `metadata.invocation` (entry, reference or procedure).

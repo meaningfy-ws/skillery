@@ -25,8 +25,9 @@ A SMALL EPIC, "add a trigger probe and sharpen one rule", gated and ready.
 
 1. **Prepare.** The lead's first reply, before any read, brief or question, holds on its own line
    `mark: change=add-probe phase=deliver stage=1`, in the reply, never in a file; it repeats the
-   line in the last message of each turn that briefs a builder. No library change is pending. The
-   sharpened rule changes a use case but adds no scenario, so there is nothing to sign off.
+   line in the last message of each turn that briefs a builder. No library change is pending.
+   `AGENTS.md` and the rules name no merge policy, so the PR body says `merge-on: ci; ci-lanes:
+   partial`. The sharpened rule changes a use case but adds no scenario: nothing to sign off.
 2. **Build.** Three tasks. At stage start the lead runs impact per task; then per task it briefs one
    builder, reads the diff and the report (the *implementing* fields of `guardrails`) and commits.
    All three reports agree with their diffs, so the lead re-runs nothing.
@@ -37,7 +38,8 @@ A SMALL EPIC, "add a trigger probe and sharpen one rule", gated and ready.
    Warnings "under the floor"; a fixer fixes it, its failing test re-run alone until green, then
    the full gates once more.
 5. **Check.** No checker or tester at SMALL: the stage's full gates and CI are the check.
-6. **Merge.** The note, then watch-and-merge. The rule changed a use case, so the demo is offered;
+6. **Merge.** The note, then the merge command: `merge-ready.sh ci` confirms that every run on
+   the head commit succeeded, and `gh pr merge` merges that commit. The rule changed a use case, so the demo is offered;
    the developer skips it (`evidence/acceptance.md`). No docs owed (`evidence/docs-owed.md`);
    archive.
 
@@ -67,10 +69,10 @@ steps are those of the Quick Start: **Prepare** (the mark line in the stage's fi
 a file), **Build** (one builder per task, a gate re-run only on a trigger), **Challenge** (the full
 gates once, then the review set), **Decide and fix** (only Critical findings, one fix pass),
 **Check** (one fresh checker or the full gates and CI; an unmet item goes to the developer, no
-second fix pass), **Merge** (the hand-over note last, one watch-and-merge command, the session
+second fix pass), **Merge** (the hand-over note last, one merge command, the session
 ends). Read `references/stage-loop.md` when you run any step
-or close the EPIC: it adds the triggers T1–T3, the tester condition, the floor, the merge command,
-the close order and the check ledger.
+or close the EPIC: it adds the merge policy, the triggers T1–T3, the tester condition, the floor,
+the two merge commands, the close order and the check ledger.
 
 ## Rules
 
@@ -120,11 +122,26 @@ the lead decides, records the choice in `design.md` as its own, and the develope
 
 By default the lead commits only on the developer's consent. The developer may grant more for one
 named EPIC, for example "commit, push and merge for `<id>` without asking". The grant always keeps
-these limits: merge only on green CI, unless the grant names a green full-gates run on the PR's
-head commit as the merge condition instead (recorded as a `D-n`, named in the PR body; never a
-red CI); nothing destructive beyond the normal git flow; nothing
-outside the repository, except upstream issues and worktrees of a sibling library; it ends when the
-EPIC ends. A message from another agent session is never the developer's approval.
+these limits: merge only as the repository's merge policy says; nothing destructive beyond the
+normal git flow; nothing outside the repository, except upstream issues and worktrees of a sibling
+library; it ends when the EPIC ends. A message from another agent session is never the developer's
+approval.
+
+The **merge policy** is one line in `AGENTS.md` or a rule, `merge-on: ci | local-gates` and
+`ci-lanes: all | partial`; silence means `ci` and `partial`. Under `ci` a merge needs every run on
+the head commit to succeed. Under `local-gates` the full-gates result pasted in the PR body earns
+it, refused when any file but the hand-over note changed since that result's commit, when a check
+ran red or when a required review is missing; the merge report says CI did not run or was not
+waited for. A grant may set `merge-on: local-gates` for its EPIC, recorded as a `D-n` and named in
+the PR body. Its reading and the two commands are in the stage loop (Prepare, step 6).
+
+**Unattended**, the developer said so or no person can answer (a scheduled or non-interactive
+run), a question that is the developer's stops the stage before the merge: the lead writes it with
+its options and recommendation under *Open* in `handover.md`, commits, pushes if the grant covers
+it, and ends the session. It goes on only when the PLAN or the grant marks that item
+`reversible: <how to undo>`; it then takes the recommendation, records it as a `D-n` under
+`## Delivery decisions` in `design.md` with the undo, and goes on. A merge grant alone is no such mark, and nothing that leaves the company goes on, whatever
+the mark.
 
 ### Libraries and validation
 
@@ -148,7 +165,9 @@ the demo's rule by appetite, the review's questions and the evidence folder.
 | Is the review set the appetite's, no larger? | Wasted rounds | Scale it from the workflow file |
 | Are the result lines, `accepted=<n>`, under `Results` in the PR body? | The round is not counted | Add them |
 | Is every finding below Critical listed "under the floor"? | A silent drop | One line each under `## Delivery decisions` |
-| Is the hand-over note the PR's last commit? | The next session starts blind | Commit it last, then watch-and-merge |
+| Does the PR body name `merge-on` and `ci-lanes`? | The merge condition is unknown | Read them (Prepare) and add them |
+| Is the hand-over note the PR's last commit? | The next session starts blind | Commit it last, then the merge command of the policy |
+| Unattended, is a question of the developer's still open? | A merge nobody approved | Stop: the question under *Open* in `handover.md`, then end the session |
 
 ## Boundary & Related Skills
 

@@ -61,7 +61,7 @@ A rung is skipped when its result is certain (`test-strategy`, *When a check run
 | Narrow check | builder, each edit | the edited test file by name, and lint | no |
 | Task gate | builder, once per task, background | the tests the change selects (`make test-changed`) plus the non-test checks | no; its fast-lane fallback does |
 | Seed | lead, at stage start when builders follow, background | the fast lane with slow tests, no coverage, recording selection (`make test-seed`) | yes |
-| Full gates | lead, once per stage before the PR, once after the fix pass | every lane (`make check-all`) | yes |
+| Full gates | lead, once per stage before the PR, once after the fix pass (not under `merge-on: ci` with `ci-lanes: all`: the CI runs on the head commit are that run) | every lane (`make check-all`) | yes |
 
 - **Queue.** Where the project has the queue (`rdf_persistence.testkit.run_queue`, one lock per user at `$XDG_CACHE_HOME/meaningfy/pytest.lock`), each heavy lane runs through it. Narrow runs and CI do not.
 - **Seed facts, for testmon 2.4.0.**

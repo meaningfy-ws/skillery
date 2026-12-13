@@ -44,8 +44,8 @@ the reason. The two commands are in [T-4](plan-tables.md#t-4-the-two-merge-comma
 - `ci`: wait for the runs of the head commit and for the checks, then confirm both. The waits prove
   nothing (`gh run watch --exit-status` fails on a *skipped* run), so only the confirmations decide.
 - `local-gates`: refuse if any file but the hand-over note differs between `<gate-sha>` and the head, if
-  a required review is missing, or if a check is red. An Actions job with no steps never started
-  (billing, #451; seen on two real runs) and does not count. The note costs no second gate run.
+  a required review is missing, or if a check is red. An Actions job that failed with no steps never
+  started (billing, #451; seen on two real runs) and does not count; a cancelled one does (D-16). The note costs no second gate run.
 - `--match-head-commit` closes the race with a late push. `--admin`, only under `local-gates`, passes a
   protection that demands the CI that cannot run; it would also pass a missing review, hence that check.
 - No run registered: the script looks again once after 60 seconds, then refuses. The lead starts the
@@ -234,3 +234,9 @@ condition is read from GitHub at merge time, and the selection data is rdf-persi
 - **O-2** (owner, before task 3.8): the cost and approval of the baseline, scenario 8.
 - **O-3** (answered yes, 2026-12-12): P-0009 is restated as `merge-on: local-gates`, by a rule PR.
 - **O-4** (owner, before task 3.4; blocks nothing): a stopping rule for a builder's task (`inputs/qa.md`, Q26).
+
+## Delivery decisions
+
+- **D-16** (2026-12-13, owner) Under `local-gates` a cancelled check stops the merge even with no
+  step; only a failed job with no step counts as never started (stage 1 checker; test case
+  "lg cancelled job without steps").

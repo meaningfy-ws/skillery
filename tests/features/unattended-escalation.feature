@@ -1,4 +1,4 @@
-# Traces to: openspec/changes/delivery-economy/design.md D-4 (DEC-10; issue #395).
+# Traces to: openspec/changes/delivery-economy/design.md D-4 (DEC-10; issue #412).
 # Run by hand at task 1.6; the validator checks the shape.
 Feature: A question with nobody to answer stops the stage
   A permission to merge does not answer a question that belongs to the developer.
