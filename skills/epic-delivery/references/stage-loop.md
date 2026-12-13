@@ -151,7 +151,8 @@ review set of each appetite is in
 
    The script refuses, with the reason, when CI did not pass (`ci`), when a file other than the note
    changed since the gates ran on `<gate-sha>`, when a review is missing, or when a check is red
-   (`local-gates`). Its notice is the only wait, never a sleep loop, and a running task's output
+   (`local-gates`). Under `local-gates` an Actions job that failed before its first step never
+   started (billing) and does not stop the merge. The command's notice is the only wait, never a sleep loop, and a running task's output
    file is never read while it runs. The lead starts the command at most three times; after
    the third refusal it asks the developer. The merge report says under `local-gates` that CI did
    not run or was not waited for. On a non-zero exit, `gh pr view <n> --json state,mergeStateStatus` and
