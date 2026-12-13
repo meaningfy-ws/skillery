@@ -835,8 +835,9 @@ which writes symlinks and manifests under `bundles/`, not scanned.
   depth limit (its sub-agents documentation, read 2026-11-14). Likelihood low, impact medium.
   Mitigation: D-7 and task 2.7, which runs both paths.
 - **RISK-2** Scheduled sales runs start `sales-operations`' three reviewers: more tokens, and
-  findings where notes said *unverified*. Likelihood high, impact low. Accepted (DEC-10); the
-  CHANGELOG says so; the scheduled scenario is run once by hand (task 2.7) and shown at the demo.
+  findings where notes said *unverified*. Likelihood high, impact low. Closed by
+  [D-62](#d-62): the sales agent's `Agent` is scoped to the reader, so a scheduled run starts no
+  reviewer and stays *unverified*; the scheduled scenario is shown at the demo (task 3.5).
   The owner reads the first week of real run notes after the release, outside this change.
 - **RISK-3** The owner sends a scheduled draft straight from the mail client, unread.
   Likelihood medium, impact medium. Accepted: the profile binds agents, not the owner; the demo
