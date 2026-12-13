@@ -200,7 +200,7 @@ before and after of `selling-method.md` with the second reader's list; `prose_bu
   near-miss with the bare phrase "what should I use to" for a non-routing goal (a library or a
   tool) to `skill-orchestration.json`; if it fires, narrow the trigger to "which skill should I use
   to" (2b review L5-W1, [D-42](design.md#d-42)).
-- [ ] 4.5 With the routing proof passed, set UC-W13 to `status: covered`, remove its `change:`, and
+- [x] 4.5 With the routing proof passed, set UC-W13 to `status: covered`, remove its `change:`, and
   remove the "Negotiation routing" row from `docs/future-features.md` ([D-34](design.md#d-34));
   `make validate`; open the pull request with the three proof records, merge on green CI. The
   change is then ready for `spec-stewardship` to archive.
@@ -215,7 +215,7 @@ trigger before-and-after table from the three proof records.
 - 2a: [x] 2.1 · [x] 2.2
 - 2b: [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.8
 - [x] 3.0 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5
-- [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [ ] 4.5
+- [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5
 
 In 1a, 1.1, 1.2 to 1.3 and 1.4 can run in parallel. 1.10 can start as soon as 1.1 is done; its
 pull request waits for 1a's.

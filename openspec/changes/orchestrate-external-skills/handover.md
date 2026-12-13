@@ -16,10 +16,9 @@ fixed and the rest is under the floor (D-51). About 31 USD was spent of the 70 U
 D-17 to D-27 (`evidence/delivery-log.md`), D-28 to D-45, and D-46 to D-51 (stage 4).
 
 ## Open
-- Demo 4 (D-37): the owner reads one routing, one override and the trigger table from
-  `evidence/proof-*.md`. Demo 2b rides on it (`evidence/acceptance-2b.md`).
-- Before archiving: tasks.md *Verification* asks that the three proofs pass, but two fail. The
-  owner accepts them as RISK-16 and RISK-17 with their follow-ups, or the archive waits.
+- Stage 4 merged (#477), 4.5 ticked. Demo 4 and demo 2b accepted (`evidence/acceptance-4.md`).
+  The owner accepted the two failed proofs as RISK-16 and RISK-17 with their follow-ups, which
+  settles tasks.md *Verification* for the archive.
 - Follow-ups, each its own change:
   - A hook EPIC that injects the overrides when an external skill loads (RISK-16). It should
     revisit the description clause of D-48 (D-51 L5-W1).
@@ -32,10 +31,8 @@ D-17 to D-27 (`evidence/delivery-log.md`), D-28 to D-45, and D-46 to D-51 (stage
 - If draft PR #467 lands, the lens ids (L1 to L5) in this change's text are renamed.
 
 ## Next
-Merge the stage-4 PR on the owner's yes, then tick 4.5. Run demo 4 and record it in
-`evidence/acceptance-4.md`. Settle the archive question above, then archive with
-`spec-stewardship`.
+Archive with `spec-stewardship` (docs owed first, `evidence/docs-owed.md`), then open the two
+follow-ups.
 
 ## Prompt
-Act as the team lead. Close openspec/changes/orchestrate-external-skills from handover.md:
-demo 4, the archive decision, then archive.
+Act as the team lead. Archive openspec/changes/orchestrate-external-skills from handover.md.
