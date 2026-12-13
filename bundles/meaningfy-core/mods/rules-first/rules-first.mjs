@@ -1,5 +1,6 @@
 // Rules-first routing (rules-first-memory D-5, D-6). SessionStart prints the stores and the routing
-// text; PreToolUse denies a memory note whose type is `feedback` or `user`. Dependency-free; fails
+// text; SubagentStart gives a role with an activity its rules (agent-runtime D-11); PreToolUse denies a
+// memory note whose type is `feedback` or `user`. Dependency-free; fails
 // open (no output, exit 0) everywhere except the deny itself, which exits 2.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
@@ -42,6 +43,69 @@ export function sessionBlock(cwd, root = ROOT, env = process.env) {
   const routing = readText(join(root, "skills/rulebook/assets/routing.md"));
   if (routing) parts.push(routing.trimEnd());
   return parts.length ? `Rules (rules-first):\n${parts.join("\n")}\n` : "";
+}
+
+const MAX_CONTEXT = 10000;
+const MORE_LINE = "more rules: ask the lead";
+
+/**
+ * Pure (D-6): the role of a call. No `agent_id` and no `agent_type` is `lead`; else the `agent_type` without
+ * a prefix that is one of the inventory's bundles is looked up in the rows' `agents` lists. Not found, a
+ * foreign prefix, or an unreadable inventory is `unlisted`.
+ */
+export function roleOf(agentId, agentType, inventory) {
+  if (!agentId && !agentType) return "lead";
+  if (typeof agentType !== "string" || !inventory?.roles || !Array.isArray(inventory.bundles)) return "unlisted";
+  let name = agentType;
+  const colon = agentType.indexOf(":");
+  if (colon >= 0) {
+    if (!inventory.bundles.includes(agentType.slice(0, colon))) return "unlisted";
+    name = agentType.slice(colon + 1);
+  }
+  for (const [role, row] of Object.entries(inventory.roles)) {
+    if (Array.isArray(row?.agents) && row.agents.includes(name)) return role;
+  }
+  return "unlisted";
+}
+
+/** Pure: the JSON the hook prints for `activity` and the rule `lines`; whole lines up to the cap, then a pointer line. */
+export function subagentContext(activity, lines) {
+  const head = `Rules (rules-first): activity ${activity}`;
+  const kept = [head];
+  let size = head.length;
+  for (let i = 0; i < lines.length; i++) {
+    const last = i === lines.length - 1;
+    // keep room for the pointer line unless this is the last line and it fits
+    const room = MAX_CONTEXT - (last ? 0 : MORE_LINE.length + 1);
+    if (size + 1 + lines[i].length > room) {
+      kept.push(MORE_LINE);
+      break;
+    }
+    kept.push(lines[i]);
+    size += 1 + lines[i].length;
+  }
+  return JSON.stringify({ hookSpecificOutput: { hookEventName: "SubagentStart", additionalContext: kept.join("\n") } });
+}
+
+/** The JSON printed at a subagent's start; "" (print nothing) when the role has no activity or anything fails. */
+export function subagentBlock(event, root = ROOT, env = process.env, timeoutMs = 10000) {
+  try {
+    const inventory = JSON.parse(readFileSync(join(root, "skills/guardrails/assets/role-inventory.json"), "utf8"));
+    const role = roleOf(event?.agent_id, event?.agent_type, inventory);
+    const activity = role === "unlisted" ? null : inventory.roles[role]?.activity;
+    if (typeof activity !== "string" || !activity) return "";
+    const r = spawnSync("python3", [join(root, "skills/rulebook/scripts/rules.py"), "load", "--brief", "--activity", activity], {
+      cwd: event.cwd || process.cwd(),
+      env,
+      encoding: "utf8",
+      timeout: timeoutMs,
+    });
+    if (r.error || r.status !== 0 || !r.stdout) return "";
+    const lines = r.stdout.split("\n").filter((l) => l && l.trim() !== END_LINE);
+    return lines.length ? subagentContext(activity, lines) : "";
+  } catch {
+    return "";
+  }
 }
 
 /** The denied types and the message (with the marker) from the rulebook asset; null when unreadable. */
@@ -161,6 +225,9 @@ function main() {
     if (event?.hook_event_name === "SessionStart") {
       const block = sessionBlock(event.cwd || process.cwd());
       if (block) process.stdout.write(block);
+    } else if (event?.hook_event_name === "SubagentStart") {
+      const out = subagentBlock(event);
+      if (out) process.stdout.write(`${out}\n`);
     } else if (event?.hook_event_name === "PreToolUse") {
       const deny = loadDeny();
       if (shouldDeny(event.tool_name, event.tool_input, process.env, deny)) {

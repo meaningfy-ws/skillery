@@ -14,36 +14,52 @@ const MAX_INPUT = 64 * 1024;
 // string is read as a heredoc. Both only matter for adversarial input.
 const SEPARATORS = new Set([";", "&", "|", "(", ")", "`"]);
 const QUOTED = "\0"; // stands for quoted text, so a quoted word is never a command name
-const SKIPPED = new Set(["then", "else", "elif", "if", "{", "!", "time", "exec", "command"]);
+const SKIPPED = new Set(["then", "else", "elif", "if", "{", "!", "time", "exec", "command", "nohup"]);
 const LOOP_OPENERS = new Set(["while", "until", "for"]);
+const SHELLS = new Set(["bash", "sh", "zsh"]);
+// ponytail: a `-c` script is checked as a command of its own up to 4 nested levels; deeper is allowed unchecked.
+const MAX_NESTING = 4;
 
 /** Split a command into simple commands (arrays of words), dropping quoted text, heredoc bodies
- * and comments. One pass over the characters, so the cost is linear. */
+ * and comments. One pass over the characters, so the cost is linear. Each command also carries
+ * `raw`, the same words with their quotes removed, for the `-c` argument of a shell. */
 function tokenise(src) {
   const commands = [];
   let words = [];
+  let raws = [];
   let word = "";
+  let raw = "";
   const heredocs = [];
   const endWord = () => {
-    if (word) words.push(word);
+    if (word) {
+      words.push(word);
+      raws.push(raw);
+    }
     word = "";
+    raw = "";
   };
   const endCommand = () => {
     endWord();
-    if (words.length) commands.push(words);
+    if (words.length) commands.push(Object.assign(words, { raw: raws }));
     words = [];
+    raws = [];
   };
   let i = 0;
   while (i < src.length) {
     const c = src[i];
     if (c === "'" || c === '"') {
-      i++;
+      const start = ++i;
       while (i < src.length && src[i] !== c) i += c === '"' && src[i] === "\\" ? 2 : 1;
+      const inner = src.slice(start, i);
+      raw += c === '"' ? inner.replace(/\\(["\\$`])/g, "$1") : inner;
       i++;
       word += QUOTED;
     } else if (c === "\\") {
       i += 2;
-      if (src[i - 1] !== "\n") word += QUOTED;
+      if (src[i - 1] !== "\n") {
+        word += QUOTED;
+        raw += src[i - 1] ?? "";
+      }
     } else if (c === "#" && !word) {
       const eol = src.indexOf("\n", i);
       i = eol < 0 ? src.length : eol;
@@ -72,6 +88,7 @@ function tokenise(src) {
       i++;
     } else {
       word += c;
+      raw += c;
       i++;
     }
   }
@@ -89,12 +106,24 @@ function watchHasInterval(args) {
   return false;
 }
 
+/** The script of `bash -c`, `sh -c`, `zsh -c` (also `-lc`), unquoted, from the words after the shell; else null. */
+function shellScript(words, from) {
+  for (let j = from; words[j]?.startsWith("-"); j++) {
+    if (/^-[A-Za-z]*c[A-Za-z]*$/.test(words[j])) return words.raw[j + 1] ?? null;
+  }
+  return null;
+}
+
 /** Deny message for a polling command, else null. */
 export function check(command) {
   const src = String(command);
-  if (src.length > MAX_INPUT) return null;
+  return src.length > MAX_INPUT ? null : scan(src, 0, 0);
+}
+
+/** `depth0`: loops already open around this script; `level`: how many `-c` scripts enclose it. */
+function scan(src, depth0, level) {
   let pending = 0; // loops opened by while/until/for whose `do` has not come yet
-  let depth = 0; // loops whose body is open
+  let depth = depth0; // loops whose body is open
   for (const words of tokenise(src)) {
     for (let i = 0; i < words.length; i++) {
       const word = words[i].slice(words[i].lastIndexOf("/") + 1);
@@ -112,7 +141,14 @@ export function check(command) {
       } else if (word === "timeout" || word === "nice") {
         while (words[i + 1]?.startsWith("-")) i++;
         if (word === "timeout" || words[i] === "-n") i++;
+      } else if (word === "env" || word === "sudo") {
+        const withArg = word === "env" ? /^-[uCS]$/ : /^-[A-Za-z]*[ughpCDrtUT]$/;
+        while (words[i + 1]?.startsWith("-")) if (withArg.test(words[++i])) i++;
       } else if (!SKIPPED.has(word) && !/^\w+=/.test(word)) {
+        if (SHELLS.has(word) && level < MAX_NESTING) {
+          const script = shellScript(words, i + 1);
+          if (script && scan(script, depth, level + 1)) return MESSAGE;
+        }
         if (word === "sleep" && depth > 0) return MESSAGE;
         if (word === "watch" && watchHasInterval(words.slice(i + 1))) return MESSAGE;
         break;
