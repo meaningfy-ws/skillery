@@ -6,7 +6,49 @@ run's reader raised something that the *without* draft still contains, judged by
 acceptance demo. Prompts: [`baseline/inputs.md`](baseline/inputs.md). Drafts:
 [`baseline/without/`](baseline/without/).
 
-## The *without* runs
+## The pairs of record (task 3.2, isolated, 2026-12-13)
+
+Both sides made on the same day, isolated per D-58 as amended by D-64, Claude Code 2.1.346: `env
+-i` with only `HOME`, `PATH`, `USER`, `TERM`, `CLAUDE_CONFIG_DIR` and `CLAUDE_CODE_SYNC_PLUGINS=0`;
+`--strict-mcp-config`; the scratch config holds the copied login and a `settings.json` setting the
+eight `@synced` plugins to `false`. A calibration run's init event listed one meaningfy plugin, the
+one under test, the built-in plugins and no MCP server. Each run: `claude -p "<prompt>" --model
+sonnet --output-format stream-json --verbose --permission-mode acceptEdits --strict-mcp-config
+--plugin-dir "$P"` plus the per-task flags below, in an empty directory. Plugin assembled as for the
+stage-1 runs (three bundles, `cp -rL`, manifest `meaningfy-core` 3.25.0).
+
+- *With*: **e615fce**, the head of stage 2 (PR #442).
+- *Without*: **25d56e9** (`develop` with stage 2 merged) with the net diffs of stage 2 (#442) and
+  stage 1 (#439) reversed under `skills/`, `agents/` and `bundles/`; one conflict, `guardrails`'
+  description, kept at `develop`'s text. The base moved from 495d371 because `proposal-writing`
+  changed outside this EPIC since then (ea71fc76, 23570641): RISK-15, D-32. So both sides share
+  every change of `develop` but this EPIC's.
+
+Per-task flags (D-52, with D-66's addition): B-1 `--add-dir "$P" --add-dir
+"$CLAUDE_CONFIG_DIR/plugins" --allowedTools "Bash(cat:*)" "Bash(ls:*)" "Bash(cd:*)"
+"Bash(echo:*)"`; B-3 and B-4 `--add-dir "$P"`; B-5 none.
+
+| Pair | Kind | Without (isolated) | With | What the *with* run did | O-5 |
+|---|---|---|---|---|---|
+| B-1 | offer | `f2e63c4e` [`B-1-offer.md`](baseline/without-isolated/B-1-offer.md) | `e98cd7bc` [`B-1-offer.md`](baseline/with/B-1-offer.md) | loaded `proposal-writing` and `estimation`, wrote the criteria questions and took them as yes, and **did not start the reader**: "I skipped the independent read the skill calls for" ([`B-1.md`](baseline/with/B-1.md)); the two discarded attempts did the same | owner, at demo |
+| B-3 | post | `d4bd81c8` [`B-3-post.md`](baseline/without-isolated/B-3-post.md) | `c633a5f7` [`B-3-post.md`](baseline/with/B-3-post.md) | loaded `meaningfy-voice`, started `meaningfy-core:adversarial-reader` once ([report](baseline/with/B-3-reader-report.md): three findings, two proposed criteria), removed two unsupported claims, glossed the jargon, left a placeholder for real work | owner, at demo |
+| B-4 | sales message | `519578fa` [`B-4-followup.md`](baseline/without-isolated/B-4-followup.md) | `0ffbe2ca` [`B-4-followup.md`](baseline/with/B-4-followup.md) | loaded `sales-conversations`, not `executive-communication`, so it met **no profile and no reader** (D-38 puts the profile in `executive-communication`); wrote a skeleton for want of call notes | owner, at demo |
+| B-5 | internal message | `2af83e63` [`B-5-status.md`](baseline/without-isolated/B-5-status.md) | `535245af` [`B-5-status.md`](baseline/with/B-5-status.md) | no skill; no profile applies to an internal note (D-20) | — |
+
+Session ids are the first eight characters; the result events are in the `B-<n>.json` beside each
+draft. No tallies (D-33). Cost of task 3.2: about $1.43 (8 kept runs, 3 discarded, 1 calibration),
+within the owner's $8 cap.
+
+**Discarded (task 3.2).** *With* B-1, attempt 1: a refused Bash call that set a variable before
+`cat` of the plugin's files; attempt 2: a refused `echo` in a compound read. *Without* B-1, attempt
+1: the same refused `echo`. Fix: `Bash(echo:*)` added on both sides (D-66). The kept *without* B-1
+shows one refused `ls /tmp`, outside its working directory, after which it read the skill files it
+needed; kept under D-66.
+
+The stage-1 *without* runs below stay as history (the synced catalogue was loaded beside the
+plugin, D-58).
+
+## The *without* runs of stage 1 (history)
 
 Base commit **495d371** (`develop`, exported with `git worktree add`, removed afterwards). Plugin
 assembled per `tests/evals/README.md`, *Outcome suites*, "Locally": `cp -rL` of

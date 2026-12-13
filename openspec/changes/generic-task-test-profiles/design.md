@@ -592,6 +592,15 @@ Each entry states the current decision. Superseded wording is not kept here (§ 
   *unverified*. Accepted as light chores: `evidence/probes.md` records D-64's shipped text; four
   feature trace lines name the requirement they prove. The Warnings left go to task 3.3a; the
   Suggestions are under the floor in the PR.
+- <a id="d-66"></a>**D-66 Task 3.2's runs** (lead, R-0007, 2026-12-13). *Without* base: `develop`
+  at 25d56e9 with stages 1 and 2 reversed, since `proposal-writing` changed outside this EPIC after
+  495d371 (RISK-15). B-1's read-only allow list gains `Bash(echo:*)` on both sides, after two
+  refused `echo` reads. A refused call discards a run only when the run did not then get what the
+  call was after; a refused look outside the working directory that the run did without is kept
+  and noted. Observed, not fixed here: in the one-shot *with* runs the reader ran for B-3 only;
+  B-1 skipped the profile's read on purpose, and B-4 was routed to `sales-conversations`, which
+  holds no profile (D-38). The owner judges O-5 and these two at the demo (task 3.5)
+  (`evidence/baseline.md`).
 
 ### Revision log
 
