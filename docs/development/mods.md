@@ -161,7 +161,7 @@ them, then `lib/lean.ts` feeds the subagent and hygiene checks.
 | `session.start`, a `clear`/`resume`/`branch` to a new session | `Started`, `RootFollowed` (the start root, or the one carried), `ThresholdsRead`, `WorkflowsRead`, `ChangeRead`, `AcceptedRead`, `PrMerged` (when `gh pr view` says so) |
 | `skill.prompt` | `SkillLoaded`, credited to an in-flight `Skill` call, a just-started subagent, a pending spawn, else the lead (`lib/attribution.ts`) |
 | `tool.call` Skill | `SkillCallStarted` before it runs, `SkillCallEnded` after (in a `finally`) |
-| `tool.call` Bash (after it ran; strict decides before) | `ToolUsed`, `ToolRan`; after an ok `gh pr merge`, `PrMerged` when `gh pr view` says so |
+| `tool.call` Bash (after it ran; the hook decides) | `ToolUsed`, `ToolRan`; after an ok `gh pr merge`, `PrMerged` when `gh pr view` says so |
 | `tool.call` any other tool but Skill | `ToolUsed` |
 | `tool.call` by a subagent, any tool | `AgentCalled`; `AgentRooted` on its first call |
 | `tool.call` Edit, Write, NotebookEdit | `RootFollowed` first when the lead's file is in another worktree of the repository, then `FileTouched` |
@@ -171,7 +171,6 @@ them, then `lib/lean.ts` feeds the subagent and hygiene checks.
 | `turn.complete` of the main loop | `RootFollowed` (branch re-read, or the fall-back), `AnswerShown`, `ChangeRead`, `AcceptedRead`, `PlanRead`, `PrMerged` (when it can matter), `TurnEnded` |
 | `session.compact` | `Compacted` |
 | `/navigator …` | `SetMode`, `Accepted`, `ToolRan` (Validate); `mode` and `accept` also append the acts-log line the hook appends |
-| `prompt.compose` (strict) | none: adds the phase reminder |
 
 ## no-poll-loops
 

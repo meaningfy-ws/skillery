@@ -89,8 +89,8 @@ would act on; a spawn is checked against the reviewer count and your model. Ever
 asked too, with or without a workflow. A warning lets the call run, and the adapter records it
 beside the plan only after the call has run and not failed. If the adapter itself breaks, the
 launcher refuses a guarded action in a repository that uses the engine, unless it is loose.
-The adapter is built and tested, but Claude Code does not call it yet: that arrives with the
-registration step.
+The navigator's `hooks.json` registers the adapter for `PreToolUse`, `PostToolUse`,
+`PostToolUseFailure`, `UserPromptSubmit`, `SessionStart` and `Stop`.
 
 ## What it does not guarantee today
 

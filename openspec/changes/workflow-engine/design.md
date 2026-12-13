@@ -479,3 +479,27 @@ names its undo).
   live. The generator omits an empty `userConfig` (`config.json` is `{}` once the band settings
   go). `state.pending`, `SetPending` and `lib/actions.ts` are dead after D-13: the stage 4 brief
   for 4.1 removes them too, not this stage.
+- **DD-42 Stage 3 review (PR #489).** L1+L2: critical=1 warning=8 suggestion=3; L3+L4+L5:
+  critical=0 warning=8 suggestion=8. Accepted (one fix pass):
+  - **R3-1 (Critical, L1)** the hook's synthetic `SpawnAsked` and the replay's count the same spawn
+    twice, so a second allowed reviewer is denied as an over-spawn. Fixed with **R3-2** (Warning
+    raised with it, same code): parallel spawns of one batch each see only themselves. One fix: a
+    per-turn spawn ledger in the store keyed by `toolUseId`, deduplicated against the replay.
+  - **R3-3 (raised to Critical, both groups)** the `warned/` record write has no catch, so a store
+    that cannot be written turns a building warning into a denial (against DD-32).
+  - Lead-fixed: tasks 3.1–3.3 ticked; `workflow-engine.md` and `mods.md` lines that described the
+    module deciding.
+  Under the floor (follow-ups, not fixed in stage 3): `PostToolUse` runs a second session pass and a
+  second `rootAt`, and `hook-perf.test.ts` measures an unmatched `Read` in-process (4.6 measures
+  through `hook.mjs`); `runInline` kills `sh` only, not its group; `withProgress`/`withReminder`
+  throwing drops a warning already recorded; `repoFacts` read twice per guarded action; a failed
+  check in another worktree can hold a stop (D-10 tree key); concurrent read-modify-write of
+  `deviations.md`; warning-path end-to-end tests (Orca subagent, background, no `tool_use_id`,
+  archived/session refusals); `navigator.md` still names the removed band and buttons (4.3); no
+  Node 23.6 requirement line or start check (4.3); the accept steps written twice in `hook.ts` and
+  `io.ts`; the decisions left in `hook.ts` (`followedRoot`, `treeOf`, `heldReason`); `storeFor` in
+  `io.ts` around the port; the acts-log path built in three places; `gate.mjs` keeps its own git and
+  rename helpers; the 29 s outer limit; store retention (`warned/`, `sessions/`, `progress/`,
+  `denials/`); the `ORCA_CHAT_SCRATCH_DIR` literal four times and `answer`'s seven parameters;
+  `mod_types.sh` pins an old declaration; a followed root's branch goes stale; a warned
+  `/opsx:archive` is recorded when the skill loads.
