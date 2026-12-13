@@ -5,6 +5,8 @@ Stage 1: the three guarded lines of the adversarial reader's brief occur in the 
 (INV-1), and the reader agent's `tools:` equals the read-only list of the tool table (INV-5).
 Stage 2: the four profile homes hold a `## Review profile` section of fixed shape (D-2), and each
 role name occurs only under its owner's directory (INV-2).
+Stage 3: `generic-writing.md` exists, each `ROB` owner has the section, and each of the four owners
+has an `exists` `VAL` and `ROB` row (D-10; that no row names D is `CLOSED_FAMILIES`', INV-4).
 Each check is a pure function (text in, error strings out), so the passing and failing examples
 run on synthetic input; the real-repo tests run it on the tree and name the file that fails.
 """
@@ -13,6 +15,7 @@ import re
 from collections.abc import Mapping
 from pathlib import Path
 
+from tests.test_test_strategy import rows  # the matrix's own table reader, one reading
 from tools.repo_lint import lint
 
 REPO = Path(__file__).resolve().parents[1]
@@ -129,6 +132,40 @@ def role_errors(files: Mapping[str, str | None], roles: tuple[tuple[str, str], .
     return errors
 
 
+# --- the matrix rows (stage 3, D-10) ------------------------------------------------------------
+
+MATRIX_FILE = "skills/test-strategy/references/generic-writing.md"
+OWNER_SKILLS = ("proposal-writing", "contract-practice", "meaningfy-voice", "executive-communication")
+OWNER_CELL, STATUS_CELL = 2, 6
+
+
+def _owner(cell: str) -> str | None:
+    match = re.match(r"^`([^`]+)`", cell)
+    return match.group(1) if match else None
+
+
+def matrix_errors(path: str, text: str | None, files: Mapping[str, str | None]) -> list[str]:
+    """The matrix file exists, each `ROB` owner has the profile section, each owner has an `exists` `VAL` and `ROB` row."""
+    if text is None:
+        return [f"{path} is missing"]
+    table = rows(text)
+    errors = []
+    for cells in table:
+        owner = _owner(cells[OWNER_CELL]) if len(cells) > STATUS_CELL else None
+        if cells[0] == "ROB" and owner:
+            homes = [p for p in PROFILE_HOMES if p.startswith(f"skills/{owner}/")]
+            if not any(profile_section(files.get(p) or "") is not None for p in homes):
+                errors.append(f"{path}: the ROB owner {owner} has no '{PROFILE_HEADING}' section")
+    for owner in OWNER_SKILLS:
+        for question in ("VAL", "ROB"):
+            if not any(
+                len(c) > STATUS_CELL and c[0] == question and _owner(c[OWNER_CELL]) == owner and c[STATUS_CELL] == "exists"
+                for c in table
+            ):
+                errors.append(f"{path}: no '{question}' row with status exists names {owner}")
+    return errors
+
+
 # --- examples: one passing and one failing per check --------------------------------------------
 
 BRIEF = "Do not rewrite and do not propose wording.\nEvery  finding quotes the draft.\nWill someone outside Meaningfy read it?"
@@ -231,6 +268,45 @@ def test_a_role_in_a_foreign_file_fails_naming_file_and_role_in_both_forms():
     ]
 
 
+HEAD = "| Question | Check | Technique owner | Tool | Moment | Decided by | Status |\n|---|---|---|---|---|---|---|\n"
+PROFILE_FILES = {p: PROFILE for p in PROFILE_HOMES}
+
+
+def _matrix(*lines: str) -> str:
+    return HEAD + "\n".join(lines) + "\n"
+
+
+def _full_rows(owners=OWNER_SKILLS, status="exists") -> list[str]:
+    return [f"| {q} | CHK-1 x | `{o}` | none | now | the owner | {status} |" for o in owners for q in ("VAL", "ROB")]
+
+
+def test_a_matrix_with_both_rows_per_owner_passes():
+    assert matrix_errors(MATRIX_FILE, _matrix(*_full_rows()), PROFILE_FILES) == []
+
+
+def test_a_missing_matrix_file_fails():
+    assert matrix_errors(MATRIX_FILE, None, PROFILE_FILES) == [f"{MATRIX_FILE} is missing"]
+
+
+def test_an_owner_without_a_rob_row_fails_naming_owner_and_question():
+    lines = [r for r in _full_rows() if not (r.startswith("| ROB") and "`contract-practice`" in r)]
+    assert matrix_errors(MATRIX_FILE, _matrix(*lines), PROFILE_FILES) == [
+        f"{MATRIX_FILE}: no 'ROB' row with status exists names contract-practice"
+    ]
+
+
+def test_a_row_that_is_still_a_gap_does_not_count():
+    errors = matrix_errors(MATRIX_FILE, _matrix(*_full_rows(status="gap → D")), PROFILE_FILES)
+    assert len(errors) == 2 * len(OWNER_SKILLS)
+
+
+def test_a_rob_owner_without_the_profile_section_fails():
+    files = {**PROFILE_FILES, PROFILE_HOMES[0]: "# Skill\n"}
+    assert matrix_errors(MATRIX_FILE, _matrix(*_full_rows()), files) == [
+        f"{MATRIX_FILE}: the ROB owner proposal-writing has no '## Review profile' section"
+    ]
+
+
 # --- the real repository ------------------------------------------------------------------------
 
 def _read(path: Path) -> str | None:
@@ -260,6 +336,12 @@ def test_real_repo_profile_homes_hold_the_fixed_section():
 
 def test_real_repo_role_names_sit_under_their_owner_only():
     errors = role_errors(_scan(), ROLES)
+    assert not errors, "\n".join(errors)
+
+
+def test_real_repo_generic_writing_rows_name_the_four_owners():
+    files = {p: _read(REPO / p) for p in PROFILE_HOMES}
+    errors = matrix_errors(MATRIX_FILE, _read(REPO / MATRIX_FILE), files)
     assert not errors, "\n".join(errors)
 
 

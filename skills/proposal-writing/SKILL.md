@@ -120,4 +120,4 @@ honest.
 
 **Related:** `estimation`, `decision-package`, `sales-qualification` (hands over the qualified deal and its dossier), `sales-conversations`, `executive-communication`, `semantic-consulting-coach`, `writing-antipatterns` (Contract/specification genre failure modes for the SoW half of this skill's output), `contract-practice` (the contract that follows an accepted offer).
 
-Answers `VER, RSK` in `test-strategy`'s matrix (`references/generic-writing.md`).
+Answers `VAL, VER, ROB, RSK` in `test-strategy`'s matrix (`references/generic-writing.md`).

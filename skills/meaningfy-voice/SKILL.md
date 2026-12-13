@@ -45,4 +45,4 @@ antipatterns (`writing-antipatterns`).
 
 **Related:** `executive-communication`, `explanatory-writing`, `writing-antipatterns`, `vault-daily`, `sales-conversations` (applies the outreach-email channel).
 
-Answers `CLR` in `test-strategy`'s matrix (`references/generic-writing.md`).
+Answers `VAL, ROB, CLR` in `test-strategy`'s matrix (`references/generic-writing.md`).
