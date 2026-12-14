@@ -57,7 +57,10 @@ the command that renews the login, and spawns nothing until the person answers.
    (for a builder the *implementing* fields of `guardrails` `references/subagent-reports.md`, plus
    **Upstream findings**: every bug, gap or awkwardness met in any library, each marked *ours* or
    *external*, with a reproduction, or "none"; the lead routes them per the dependency rule), and
-   the line cap, `subagent_report_max_lines` of `session-thresholds.json`.
+   the line cap, `subagent_report_max_lines` of `session-thresholds.json`. A builder's gate runs
+   through `quiet-gate.sh <log> <cmd>`; its report holds the verdict line
+   (`PASS|FAIL <cmd> @<sha7> log:<log>`) in place of the gate's command, exit code and counts, never
+   pasted output.
    For the tester, a reviewer and the checker, the report ends in **the result line** (its one
    definition), written with `accepted=-`:
 
