@@ -74,7 +74,7 @@ already exists; this skill is the map.
     the coordinator's context, or for an unanchored second read. Do the work inline
     when it is a lookup of a few calls (at most `lookup_max_tool_calls`), a step that depends on another in sequence, or a parallel
     task that would touch the same files as another (builders sharing a worktree: `epic-delivery`,
-    step 2). Every spawn pays a setup cost; a fan-out of N pays it N times.
+    step 2). Every spawn pays a setup cost: 20k tokens, 39k for `general-purpose`.
   - **Fresh, not a copy.** A subagent starts from a brief, never from a conversation copy. A
     copy (a fork, where the CLI offers one) is only for a short task needing conversation nuance
     that would cost more to write down; its prompt names that nuance on a `fork-reason:` line.
