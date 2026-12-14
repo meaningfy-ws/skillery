@@ -8,6 +8,10 @@ export const MESSAGE =
   "(a subagent may never get a completion notice); otherwise run it in the background once " +
   "and wait for its notice or one blocking wait.";
 
+export const TAIL_MESSAGE =
+  "A wait built from tail is denied. Run the command once in the background " +
+  "and wait for its notice.";
+
 // shortcut: input beyond 64 KB is allowed unchecked; raise it only if a real command is that long.
 const MAX_INPUT = 64 * 1024;
 // shortcut: a heredoc ends at the first line equal to its word once trimmed; `<<` inside a quoted
@@ -38,9 +42,9 @@ function tokenise(src) {
     word = "";
     raw = "";
   };
-  const endCommand = () => {
+  const endCommand = (piped = false) => {
     endWord();
-    if (words.length) commands.push(Object.assign(words, { raw: raws }));
+    if (words.length) commands.push(Object.assign(words, { raw: raws, piped }));
     words = [];
     raws = [];
   };
@@ -80,6 +84,12 @@ function tokenise(src) {
           if (line === terminator) break;
         }
       }
+    } else if (c === "|" && src[i + 1] !== "|") {
+      endCommand(true); // `|` or `|&`: this command is piped into the next
+      i += src[i + 1] === "&" ? 2 : 1;
+    } else if (c === "|" && src[i + 1] === "|") {
+      endCommand();
+      i += 2;
     } else if (SEPARATORS.has(c)) {
       endCommand();
       i++;
@@ -115,6 +125,11 @@ function shellScript(words, from) {
   return null;
 }
 
+/** True for `tail` arguments that follow a file or wait for a process. */
+const tailFollows = (args) => args.some((a) => a === "--follow" || a.startsWith("--follow=") || /^-[A-Za-z0-9]*[fF][A-Za-z0-9]*$/.test(a));
+/** True for `grep` arguments that stop at a match. */
+const grepStops = (args) => args.some((a) => /^--(max-count|quiet|silent)\b/.test(a) || /^-[A-Za-z0-9]*[mq]/.test(a));
+
 /** Deny message for a polling command, else null. */
 export function check(command) {
   const src = String(command);
@@ -125,7 +140,12 @@ export function check(command) {
 function scan(src, depth0, level) {
   let pending = 0; // loops opened by while/until/for whose `do` has not come yet
   let depth = depth0; // loops whose body is open
+  let followTail = false; // a following `tail` earlier in the current pipeline
+  let prevPiped = false;
   for (const words of tokenise(src)) {
+    if (!prevPiped) followTail = false;
+    prevPiped = words.piped;
+    let viaTimeout = false;
     for (let i = 0; i < words.length; i++) {
       const word = words[i].slice(words[i].lastIndexOf("/") + 1);
       if (word === "do") {
@@ -140,7 +160,11 @@ function scan(src, depth0, level) {
         pending++;
         break;
       } else if (word === "timeout" || word === "nice") {
-        while (words[i + 1]?.startsWith("-")) i++;
+        if (word === "timeout") viaTimeout = true;
+        while (words[i + 1]?.startsWith("-")) {
+          i++;
+          if (word === "timeout" && /^(-[ks]|--(kill-after|signal))$/.test(words[i])) i++; // option with its own argument word
+        }
         if (word === "timeout" || words[i] === "-n") i++;
       } else if (word === "env" || word === "sudo") {
         const withArg = word === "env" ? /^(-[uCS]|--(unset|chdir|split-string))$/
@@ -149,8 +173,17 @@ function scan(src, depth0, level) {
       } else if (!SKIPPED.has(word) && !/^\w+=/.test(word)) {
         if (SHELLS.has(word) && level < MAX_NESTING) {
           const script = shellScript(words, i + 1);
-          if (script && scan(script, depth, level + 1)) return MESSAGE;
+          const found = script && scan(script, depth, level + 1);
+          if (found) return found;
         }
+        const args = words.slice(i + 1);
+        if (word === "tail") {
+          const follows = tailFollows(args);
+          if (args.some((a) => a.startsWith("--pid"))) return TAIL_MESSAGE;
+          if (follows && viaTimeout) return TAIL_MESSAGE;
+          if (follows) followTail = true;
+        }
+        if (word === "grep" && followTail && grepStops(args)) return TAIL_MESSAGE;
         if (word === "sleep" && depth > 0) return MESSAGE;
         if (word === "watch" && watchHasInterval(words.slice(i + 1))) return MESSAGE;
         break;
