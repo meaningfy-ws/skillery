@@ -12,7 +12,8 @@ import { resolveWorkflows } from './workflow.ts'
 const REPO = join(import.meta.dirname, '..', '..', '..')
 const path = 'skills/epic-delivery/assets/workflows/epic-delivery.workflow.json'
 const { workflows } = resolveWorkflows([{ path, text: readFileSync(join(REPO, path), 'utf8') }], [])
-const thresholds = JSON.parse(readFileSync(join(REPO, 'skills/guardrails/assets/session-thresholds.json'), 'utf8'))
+// Without fresh_offer_at (D-3, covered in hygiene.test.ts): these tests pin the compact and token rules.
+const { fresh_offer_at: _freshAt, ...thresholds } = JSON.parse(readFileSync(join(REPO, 'skills/guardrails/assets/session-thresholds.json'), 'utf8'))
 let n = 0
 const id = () => `l${++n}`
 const change = (appetite: string, done = 3, total = 9): Change =>

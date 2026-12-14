@@ -24,6 +24,7 @@ export type Thresholds = {
   safe_point: { after: HygieneEvent; and_any: HygieneEvent[] }
   task_boundary: { any: HygieneEvent[] }
   idle_reset: { requires_clean_tree: boolean }
+  fresh_offer_at?: { any: HygieneEvent[] } // D-3: events that offer a fresh session with no token floor
 }
 export type ParsedThresholds = { ok: true; thresholds: Thresholds } | { ok: false; error: string }
 
@@ -54,6 +55,8 @@ export function thresholdsFrom(raw: unknown): ParsedThresholds {
   if (!isObj(tb) || !isEvents(tb['any'])) return bad('task_boundary.any')
   const ir = raw['idle_reset']
   if (!isObj(ir) || typeof ir['requires_clean_tree'] !== 'boolean') return bad('idle_reset.requires_clean_tree')
+  const fa = raw['fresh_offer_at']
+  if (fa !== undefined && (!isObj(fa) || !isEvents(fa['any']))) return bad('fresh_offer_at.any')
   return { ok: true, thresholds: raw as Thresholds }
 }
 
@@ -102,6 +105,11 @@ export function offer(parsed: ParsedThresholds, i: HygieneInput): HygieneResult 
   const reaches = (tokenKey: 'fresh_offer_min_tokens' | 'compact_offer_tokens' | 'context_warn_tokens',
     percentKey: 'fresh_offer_min_context_percent' | 'compact_offer_context_percent' | 'context_warn_percent') =>
     byTokens ? tokens! >= t[tokenKey]! : i.contextPercent >= t[percentKey]
+  // D-3: a stage merge inside an open EPIC (unticked task) or a phase left with the work committed offers a
+  // fresh session whatever the size; a merge then archive is one event list, so it offers once.
+  const freshAt = (t.fresh_offer_at?.any ?? []).some(e => has(e)
+    && (e !== 'pr-merged' || i.openUnticked) && (e !== 'phase-left' || i.cleanTree))
+  if (freshAt) return { offer: 'fresh', point, warnings: [] }
   if ((boundary && reaches('fresh_offer_min_tokens', 'fresh_offer_min_context_percent')) || idle) return { offer: 'fresh', point, warnings: [] }
   if (safe && !boundary && reaches('compact_offer_tokens', 'compact_offer_context_percent')) return { offer: 'compact', point, warnings: [] }
   if (point || !reaches('context_warn_tokens', 'context_warn_percent')) return { offer: null, point, warnings: [] }
