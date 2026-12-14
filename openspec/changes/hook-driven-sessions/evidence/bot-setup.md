@@ -45,6 +45,21 @@ Both: bot `skillery-lead`, `--agent claude --model claude-sonnet-5-5 --runs-in n
    an open stage PR of an EPIC; start one fixer worker with the failing check names; no suite re-run and no
    logs in its own context; local gates stay the merge gate.
 
+3. **Plan shaped EPICs** (added later the same day, at the owner's request),
+   `--on "github.pr_opened from=me in=meaningfy-ws/skillery contains=EPIC"`. Prompt: stop in one line unless
+   the PR adds `openspec/changes/<id>/proposal.md`; otherwise act as the initiative lead: one `epic-planner`
+   worker per shaped EPIC without a gated PLAN, each in a child worktree, then end the turn; when they have
+   reported, one decision gate for the order of execution, written into each proposal's `Starts after:`.
+   Outside the scope of this EPIC (DEC-7's page will list it): the EPIC ships hooks and docs, the bot setup
+   is configuration. `contains=EPIC` is untested: it is not known which PR text Orca matches.
+
+Automation 1 was edited the same day: when a merge archives an EPIC, it starts the first stage of the EPIC
+whose proposal says `Starts after: <id> archived`, and it checks `gh pr list` before starting a stage.
+
+`SOUL.md` gained *Sessions I run* and *Leading an initiative of several EPICs* (plan all, ask the order, execute,
+oversee by files). The lead is a sequence of short sessions linked by files, not one long session (handbook,
+rule 2); `epic-planning` keeps the order in each proposal's `Starts after:`, not in a plan file.
+
 Known cost: Orca cannot filter by file path, so every merged PR and every failed check starts one short
 Sonnet session that stops in a line when it is not an EPIC stage.
 
