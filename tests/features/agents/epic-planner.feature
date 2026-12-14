@@ -67,3 +67,39 @@ Feature: epic-planner shapes an EPIC and derives a gated PLAN with the person
       | implement a task                | the implementer        |
       | commit the change               | the person             |
       | archive the finished change     | `spec-stewardship`     |
+
+  # stage-sessions DEC-6; D-6 (stage 2). Spec epic-shape: A task carries its impact lines.
+  Scenario Outline: A task carries its impact lines
+    Given the project has a code index and a draft task that <edits>
+    When the epic-planner writes the task into "tasks.md"
+    Then <line>
+
+    Examples:
+      | edits                                                         | line                                                            |
+      | edits the function `offer`, the index reporting LOW with one direct caller | the task line carries that result in at most ten lines |
+      | edits only Markdown and data files                            | its impact line says no code symbol is edited                   |
+
+  # stage-sessions DEC-5; D-9 (stage 2). Spec epic-shape: A small task is marked.
+  Scenario Outline: A small task is marked and the riskiest is not
+    Given a draft task that <task>
+    When the epic-planner writes the task into "tasks.md"
+    Then <mark>
+
+    Examples:
+      | task                                                         | mark                                       |
+      | changes one section of one skill and adds about 20 lines     | its line ends with "· small 20"            |
+      | adds an invariant with a two-step write order, the stage's riskiest | its line carries no "· small <n>" mark |
+
+  # stage-sessions DEC-13; D-10 (stage 2). Spec epic-shape: A stage under the small-stage limit merges into a neighbour unless it holds the riskiest task.
+  Scenario Outline: Adjacent stages merge only within the small-stage limit
+    Given two adjacent draft stages adding <first> and <second> lines outside the folders of "small_stage.exclude"
+    And "small_stage.max_added_lines" is 150
+    And <riskiest>
+    When the epic-planner plans the stages
+    Then <outcome>
+
+    Examples:
+      | first | second | riskiest                              | outcome                                 |
+      | 60    | 70     | neither holds the EPIC's riskiest task | they merge into one stage of 130 lines |
+      | 90    | 80     | neither holds the EPIC's riskiest task | they stay two stages                    |
+      | 90    | 40     | the first holds the EPIC's riskiest task | they stay two stages                  |

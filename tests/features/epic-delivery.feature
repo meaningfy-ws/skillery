@@ -2,7 +2,8 @@
 # openspec/changes/lean-delivery (DEC-3..DEC-9, DEC-13; FC-1..FC-8);
 # openspec/changes/delivery-process-and-tools (DEC-1, DEC-3..DEC-7, DEC-18; D-1..D-8), each scenario
 # below naming its DEC-/D- ids and the `epic-delivery` spec requirement it follows.
-# openspec/changes/stage-sessions (DEC-1, DEC-3, DEC-4, DEC-11; D-1, D-4, D-6; stage 1 scenarios only).
+# openspec/changes/stage-sessions (DEC-1, DEC-3, DEC-4, DEC-11; D-1, D-4, D-6; stage 1 and stage 2 scenarios;
+# stage 2: DEC-5, DEC-6, DEC-8, DEC-9, DEC-13; D-6..D-11, D-15).
 # Run by hand per CLI on a real EPIC; no step definitions (skillery runs no model in CI).
 Feature: The lead delivers a gated PLAN with a team scaled to the appetite
   The main session leads; members build, review and check; people validate once per EPIC.
@@ -359,16 +360,13 @@ Feature: The lead delivers a gated PLAN with a team scaled to the appetite
     And the full gates run once after the fix pass, then CI
     And no reviewer re-runs the test suite
 
-  # test-suite-care D-12, D-35, D-38, D-46, D-51. Spec epic-delivery: a stage's adversarial tests are distilled.
-  Scenario: A stage's adversarial tests are distilled
-    Given the tester reported forty tests, each with what it attacks and whether it failed on its first run
-    And three failed on their first run and the lead accepted their findings
-    When the builder of the stage's one fix pass sorts the tests by the rule
-    Then it keeps the three, any test that alone covers a scenario and one property per PLAN invariant, in files named by feature
-    And it deletes the rest and returns the kept list, the deleted list and the refactoring opportunities it saw
-    And the lead confirms the lists before the gate run that checks the pass
-    And no second fix pass follows
-    And the stage PR lists each deleted test with its reason
+  # stage-sessions DEC-9, D-11 (stage 2). Spec epic-delivery: The adversarial tester works by stated methods (removes the requirement "A stage's adversarial tests are distilled").
+  Scenario: The tester maps each invariant to its test and no post-hoc sort follows
+    Given the PLAN holds three invariants and a stage's builders' tests prove two of them
+    When the tester is dispatched
+    Then its report names the existing test and its assert for each of the two proven invariants
+    And it writes one test, in the capability's feature file, for the third
+    And the fix pass sorts no tests and deletes none of the tester's tests except one under the floor
 
   # harden-checks-and-tests D-53. Spec epic-delivery: The adversarial tester works by stated methods (A stage that changes a parser).
   @manual
@@ -406,14 +404,6 @@ Feature: The lead delivers a gated PLAN with a team scaled to the appetite
     Then it writes no test for that invariant
     And its report's row names that test and its assert
 
-  # harden-checks-and-tests D-56. Spec epic-delivery: A stage's adversarial tests are distilled (A property already proven by a kept test).
-  @manual
-  Scenario: A property already proven by a kept test is deleted
-    Given the tester, run right after the riskiest task, wrote a property that passed on its first run
-    And a later builder's test of the same stage asserts the same invariant
-    When the builder of the stage's one fix pass sorts the tests
-    Then it deletes the property with the reason "already proven by" and that test's name
-
   Scenario Outline: Builders work through the code tools, not the shell
     Given a builder on a programming task in a session that <has>
     When it needs to <need>
@@ -447,3 +437,74 @@ Feature: The lead delivers a gated PLAN with a team scaled to the appetite
       | changed                                         | next                                                 |
       | changed installation                            | the docs stage runs before the archive               |
       | changed none of use case, architecture, install or user-facing behaviour | the lead records "no docs owed" and archives |
+
+  # stage-sessions DEC-8; D-7, D-8 (stage 2). Spec: The loop scales with the appetite (The verifier reads narrowly).
+  Scenario: The verifier reads narrowly
+    Given a MEDIUM stage whose fix pass changed 30 lines and whose review run accepted two findings
+    When the verifier runs after the fix pass
+    Then it reads the 30-line fix diff, the two accepted findings and the brief items
+    And it does not read the stage's full diff
+
+  # stage-sessions DEC-8; D-8 (stage 2). Spec: The loop scales with the appetite (Traceability sits in the correctness lens).
+  Scenario: Traceability sits in the correctness lens
+    Given a brief item of a MEDIUM stage has no change or no test in the diff
+    When the `correctness` run reviews the stage
+    Then it reports the item as a finding
+    And the verifier does not re-read the stage to find it
+
+  # stage-sessions DEC-8; D-7 (stage 2). Spec: The loop scales with the appetite (A small stage of a large EPIC).
+  Scenario: A small stage of a large EPIC has no review run, so the verifier also reads the diff
+    Given a stage of a VERY LARGE EPIC that is not its last adds 90 lines outside tests and docs
+    And no risk is recorded and no security surface is touched
+    When the lead runs the stage
+    Then no review run is dispatched
+    And the PR body says "review: skipped (small stage)" with the count
+    And the verifier runs and also reads the stage diff
+
+  # stage-sessions DEC-6; D-6, D-15 (stage 2). Spec: Each check runs once, at its moment, with one owner (Impact and change check).
+  Scenario: No impact at stage start or before the commit
+    Given a stage of three tasks whose `tasks.md` lines carry their impact lines
+    When the lead prepares the stage and later commits it
+    Then it runs no "impact" at the start and no "detect_changes" before the commit
+    And each brief carries its task's impact lines, at most ten, copied from "tasks.md"
+
+  # stage-sessions DEC-6; D-6 (stage 2). Spec: Each check runs once, at its moment, with one owner (A builder wants the blast radius).
+  Scenario: A builder wants the blast radius
+    Given a builder needs the impact of a symbol it changes
+    When it looks for it
+    Then it reads it from the brief
+    And it calls no GitNexus tool
+
+  # stage-sessions DEC-5; D-9 (stage 2). Spec: One task per brief (Three small tasks).
+  Scenario: Three small tasks go to one builder
+    Given a stage has three consecutive tasks marked "· small 40", "· small 50" and "· small 30"
+    When the lead writes the briefs
+    Then it sends one brief with the three tasks to one builder
+    And the builder's report holds three sections
+
+  # stage-sessions DEC-5; D-9 (stage 2). Spec: One task per brief (A bundle over the limit).
+  Scenario: A bundle over the limit is split
+    Given the sum of "n" of the marked tasks bundled so far is 150
+    And the next marked task says "· small 20"
+    And "small_stage.max_added_lines" is 150
+    When the lead writes the briefs
+    Then the next task goes to a new builder
+
+  # stage-sessions DEC-5; D-9 (stage 2). Spec: One task per brief (The riskiest task stands alone; An unmarked task).
+  Scenario Outline: A riskiest or unmarked task has its own builder
+    Given a stage whose <task> sits between two tasks marked "· small"
+    When the lead writes the briefs
+    Then that task has its own builder
+    And the marked tasks do not bundle with it
+
+    Examples:
+      | task                       |
+      | riskiest task              |
+      | task with no small mark    |
+
+  # stage-sessions DEC-5; flow-delivery D-6. Spec: One task per brief (A long brief).
+  Scenario: A long brief is noted and not interrupted
+    Given a builder's run took three times "task_target_minutes"
+    When the lead writes the hand-over note
+    Then the note lists the run under Open
+    And the run was not interrupted
