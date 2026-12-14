@@ -89,8 +89,8 @@ records decisions, writes briefs, runs impact and change checks, reads every rep
 diff's `git diff --stat` and the gate's verdict line only, compacts within a stage at a safe point past `compact_offer_tokens`,
 runs the stage's full gates, commits, files upstream
 issues, keeps the spine and docs current, archives and runs the assessment session. Subagents do
-one job each: a **builder** exactly one task of `tasks.md` per brief, test-first, never two merged
-into one (a fixer and a spike are builders), a **reviewer**
+one job each: a **builder** one task of `tasks.md` per brief, test-first, or a bundle of consecutive
+small-marked tasks within the small-stage cap (a fixer and a spike are builders), a **reviewer**
 one lens read-only, a **checker** one fresh pass per stage against the briefs and decisions. An
 opt-in adversarial tester (a builder brief that writes only tests) and a UX designer (when screens change) are
 conditional briefs. The lead takes no builder's task and reads no code: every finding is a

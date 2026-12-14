@@ -53,7 +53,12 @@ review set of each appetite is in
      the `design` lens takes the blast radius from the brief. The lead runs no `impact` or
      `detect_changes` before the stage commit. A new impact run happens only when a task's scope
      moves, never per edit or per lens.
-   - One task of `tasks.md` per brief, never two merged into one. A brief that runs past
+   - One task of `tasks.md` per brief, except a bundle: `tasks.md` marks a small task with a
+     trailing `· small <n>` (`n` the estimated added lines outside tests and docs), and the lead
+     sends consecutive marked tasks of a stage to one builder while the sum of `n` stays within
+     `small_stage.max_added_lines` of the workflow file. The riskiest task and any unmarked task keep
+     their own builder. The bundle's report has one section per task, and the lead commits one
+     commit per task. A brief that runs past
      `task_target_minutes` or `task_target_tool_calls` (`guardrails`
      `assets/session-thresholds.json`) is noted under *Open* in `handover.md`; nothing stops the
      builder mid-run.
