@@ -16,12 +16,11 @@ review set of each appetite is in
      `partial`. A value outside the list is the default, and the developer is told it is not one of
      the allowed values. Two places that disagree: use `ci` and report the disagreement with both
      places named. `local-gates` with `all`: tell the developer `all` has no effect.
-   - The lead runs the project's code index once at stage start, where the project has one. A
-     failed run warns, and the step reads the code instead. Then it runs `impact` on each task's
-     symbols and pastes at most ten lines per task into that task's brief. A HIGH or CRITICAL
-     result splits the task: the lead records the split as a `D-n` and briefs the parts, without
-     asking.
-   - **Seed.** After the index and before the briefs, the lead starts the repository's seed target
+   - The lead runs no `impact` and no `detect_changes` at stage start. Each task's impact lines
+     (at most ten) were pasted into `tasks.md` at planning; the lead copies a task's lines into
+     that task's brief. A HIGH or CRITICAL line splits the task: the lead records the split as a
+     `D-n` and briefs the parts, without asking.
+   - **Seed.** Before the briefs, the lead starts the repository's seed target
      (`make test-seed`) in the background, only where a builder will run the selection: with no
      builder, or no seed target, it does not seed. It seeds again after it syncs the environment.
    - **Security surface**, judged in every stage: the diff touches access control, input parsing at
@@ -50,9 +49,10 @@ review set of each appetite is in
    - Scenarios: the developer is not asked to sign them off (R-0033); the traceability check and
      the acceptance demo see a scenario changed in building.
 2. **Build.**
-   - Builders and reviewers run no GitNexus tool; the brief carries the pasted impact lines.
-     Before the stage commit the lead runs the index, `detect_changes` and `impact` once. More runs
-     only when a task's scope moves, never per edit or per lens.
+   - Builders and reviewers run no GitNexus tool; the brief carries the task's impact lines, and
+     the `design` lens takes the blast radius from the brief. The lead runs no `impact` or
+     `detect_changes` before the stage commit. A new impact run happens only when a task's scope
+     moves, never per edit or per lens.
    - One task of `tasks.md` per brief, never two merged into one. A brief that runs past
      `task_target_minutes` or `task_target_tool_calls` (`guardrails`
      `assets/session-thresholds.json`) is noted under *Open* in `handover.md`; nothing stops the
@@ -241,7 +241,7 @@ a row.
 | Check | Moment | Owner | Re-run only when |
 |---|---|---|---|
 | Clarity gate (at most 2 runs, any appetite) | In shaping, before the epic session | Planner; the developer decides gaps | — |
-| Impact (GitNexus, lead only) | Two points: index and `impact` per task at stage start (≤ 10 lines per brief); index, `detect_changes` and `impact` once before the stage commit | Lead | A task's scope moves |
+| Impact (GitNexus) | At planning: each task's impact lines (≤ 10) pasted into `tasks.md`; the lead copies them into the brief; no run at stage start or before the stage commit | Planner | A task's scope moves |
 | Narrow checks (the edited test file, lint) | While a task is in progress | Builder | Each edit |
 | Task gate | Once per task, before the report; builders in parallel in one worktree run its non-test part only | Builder | T1, T2 (lead), tests only when the outcome is in doubt |
 | Diff reading | Each task, before its commit | Lead | — |
