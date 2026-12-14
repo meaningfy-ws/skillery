@@ -187,23 +187,24 @@ review set of each appetite is in
    ```
 
    The script refuses, with the reason, when CI did not pass (`ci`), when a file other than the note
-   changed since the gates ran on `<gate-sha>`, when a review is missing, or when a check is red
-   (`local-gates`). Under `local-gates` an Actions job that failed before its first step never
-   started (billing) and does not stop the merge. The command's notice is the only wait, never a sleep loop, and a running task's output
+   changed since the gates ran on `<gate-sha>`, or when a review is missing. Under `local-gates` it
+   no longer refuses on a red check: it prints one stderr line `ci: green|red|pending|none
+   (advisory)`, the PR body records that line, and a red CI later is a follow-up issue, not a block.
+   The command's notice is the only wait, never a sleep loop, and a running task's output
    file is never read while it runs. The lead starts the command at most three times; the
    third refusal is a stop (`SKILL.md`, *Questions to the developer*). The merge report says under `local-gates` that CI did
    not run or was not waited for. On a non-zero exit, `gh pr view <n> --json state,mergeStateStatus` and
-   `gh pr checks <n>` tell a red check, a check not registered or still running (start the
-   command again), a refused merge, or only the local branch left. After the merge the lead offers,
-   in one line, `/compact` with the note's path, the next stage and the open `D-n` as the focus,
-   does not wait for it, and starts the next stage's Prepare in the same session (`SKILL.md`,
-   *Sessions*). After the last build stage, accept, docs and archive follow in the same session.
+   `gh pr checks <n>` tell a red check (`ci`), a check not registered or still running (start the
+   command again), a refused merge, or only the local branch left. After a merge of a stage with
+   more to build, the lead ends the session and the turn with one line, "stage n merged; start a
+   fresh session: <Prompt>" (the note's Prompt), offers no compaction and starts no next Prepare.
+   After the last build stage, accept, docs and archive follow in the same session.
 
 A LARGE EPIC with screens, three stages, runs this way: the scenarios are set at the gate; per
 stage, builder tasks, full gates, the PR, then the appetite's review set (a small stage none, the
 last stage the epic-end set, a recorded risk the deep review), the UX lens and the tester on its
-condition in parallel, the one fix pass, full gates, the checker, the note, the merge, an
-offered compaction. After stage 3 the mandatory demo, then the docs stage when docs are owed (one PR
+condition in parallel, the one fix pass, full gates, the checker, the note, the merge, the
+one-line advice of a fresh session. After stage 3 the mandatory demo, then the docs stage when docs are owed (one PR
 with the LARGE review set), then archive.
 
 ## After the last build stage
