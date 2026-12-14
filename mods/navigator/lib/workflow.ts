@@ -228,11 +228,18 @@ function denyError(d: unknown, at: string): string | null {
   return null
 }
 
-const LENSES = ['L1', 'L2', 'L3', 'L4', 'L5']
+/** The review lenses (INV-1: the ids of meaningfy-code-review's Lenses table). */
+export const LENSES = ['correctness', 'design', 'security']
 const RISK_APPETITES = ['LARGE', 'VERY LARGE', 'HUGE']
 
+/** D-4: how the retired ids map to the lenses; the one place the navigator says it. */
+const LENS_MAP = 'L1→security, L2→correctness, L3/L4/L5 and their groups→design, ' +
+  'L1+L2→correctness (plus security only on a named surface or risk), L2+L3→correctness+design'
+const retiredLens = (v: unknown) => [v].flat(2).some(l => typeof l === 'string' && /^L[1-5]$/.test(l))
+const retiredLensError = (at: string) => `${at} names a retired lens id (L1 to L5); use ${LENSES.join(', ')}: ${LENS_MAP}`
+
 /** The lens groups of a `lenses` value (a flat list is one group), or null when a group is empty, a lens is outside
- *  L1 to L5, or a lens is named twice. */
+ *  `LENSES`, or a lens is named twice. */
 function lensGroups(v: unknown): string[][] | null {
   const groups = isStrs(v) ? [v as string[]] : Array.isArray(v) && v.every(isStrs) ? (v as string[][]) : null
   if (!groups) return null
@@ -240,11 +247,12 @@ function lensGroups(v: unknown): string[][] | null {
   return groups.some(g => g.length === 0) || flat.some(l => !LENSES.includes(l)) || new Set(flat).size !== flat.length ? null : groups
 }
 
-const SMALL_STAGE_KEYS = ['max_added_lines', 'reviewers', 'lenses']
+const SMALL_STAGE_KEYS = ['max_added_lines', 'reviewers', 'lenses', 'exclude']
+const TOP_FOLDER = /^[^/]+\/$/
 
 function reviewError(r: unknown, at: string): string | null {
   if (!isObj(r)) return `${at}: not an object`
-  const fields = ['challenge', 'reviewers', 'risk_reviewers', 'lenses', 'small_stage', 'ux', 'check', 'checker', 'tester']
+  const fields = ['challenge', 'reviewers', 'risk_reviewers', 'lenses', 'epic_end', 'small_stage', 'ux', 'check', 'checker', 'tester']
   const extra = Object.keys(r).find(k => !fields.includes(k))
   if (extra) return `${at}: unknown key '${extra}'`
   if (!isStr(r.challenge) || !isStr(r.check)) return `${at}: needs 'challenge' and 'check' wording`
@@ -252,8 +260,15 @@ function reviewError(r: unknown, at: string): string | null {
   if ('risk_reviewers' in r && !(Number.isInteger(r.risk_reviewers) && (r.risk_reviewers as number) >= 0)) {
     return `${at}.risk_reviewers must be a whole number`
   }
+  if ('lenses' in r && retiredLens(r.lenses)) return retiredLensError(`${at}.lenses`)
   if ('lenses' in r && !isStrs(r.lenses) && !(Array.isArray(r.lenses) && r.lenses.every(isStrs))) {
     return `${at}.lenses must be a list of lenses or a list of lens groups`
+  }
+  if ('epic_end' in r) {
+    if (retiredLens(r.epic_end)) return retiredLensError(`${at}.epic_end`)
+    if (!(Array.isArray(r.epic_end) && r.epic_end.length > 0 && r.epic_end.every(isStrs) && lensGroups(r.epic_end))) {
+      return `${at}.epic_end must be a list of lens groups: non-empty, each lens one of ${LENSES.join(', ')} and in one group only`
+    }
   }
   if ('lenses' in r) {
     const groups = lensGroups(r.lenses)
@@ -268,10 +283,15 @@ function reviewError(r: unknown, at: string): string | null {
   }
   if ('small_stage' in r) {
     const s = r.small_stage
+    if (isObj(s) && retiredLens(s.lenses)) return retiredLensError(`${at}.small_stage.lenses`)
+    // No reviewer is a valid small stage (D-3): `reviewers: 0` with `lenses: []`.
     const ok = isObj(s) && Object.keys(s).every(k => SMALL_STAGE_KEYS.includes(k)) && Number.isInteger(s.max_added_lines) && (s.max_added_lines as number) > 0 &&
       Number.isInteger(s.reviewers) && (s.reviewers as number) >= 0 && Array.isArray(s.lenses) && s.lenses.every(isStrs) &&
-      lensGroups(s.lenses) !== null && s.lenses.length === s.reviewers
-    if (!ok) return `${at}.small_stage must be {max_added_lines, reviewers (the number of groups), lenses: [[lens, ...], ...]}`
+      (s.lenses.length === 0 || lensGroups(s.lenses) !== null) && s.lenses.length === s.reviewers
+    if (!ok) return `${at}.small_stage must be {max_added_lines, reviewers (the number of groups, 0 for none), lenses: [[lens, ...], ...], exclude?}`
+    if ('exclude' in s && !(Array.isArray(s.exclude) && s.exclude.every(e => typeof e === 'string' && TOP_FOLDER.test(e)))) {
+      return `${at}.small_stage.exclude must be a list of top-level folders, each ending in '/' (like 'tests/')`
+    }
   }
   if (typeof r.checker !== 'boolean') return `${at}.checker must be true or false`
   if (!(r.tester === null || isStr(r.tester))) return `${at}.tester must be its wording or null`
@@ -308,7 +328,8 @@ export function parseWorkflow(src: Source, origin: Origin): { workflow: Workflow
 export type Resolved = { workflows: Workflow[]; errors: string[]; mode: 'loose' | 'strict' }
 
 /** Defaults, then repo files on top (design §4.3). A bad file is reported and skipped; its default stays.
- *  The mode is strict unless a valid repo file names loose and none names strict (D-6); a bad file's text is never read. */
+ *  The mode is loose unless a valid repo file names strict (D-39); a repo file that is bad or cannot be read keeps it
+ *  strict, and a bad file's text is never read. */
 export function resolveWorkflows(defaults: Source[], repo: Source[]): Resolved {
   const errors: string[] = []
   const byName = new Map<string, Workflow>()
@@ -317,6 +338,7 @@ export function resolveWorkflows(defaults: Source[], repo: Source[]): Resolved {
     if ('error' in r) errors.push(r.error)
     else byName.set(r.workflow.name, { ...r.workflow, source: src.path })
   }
+  const repoErrorsFloor = errors.length // an error after this point is a repository file's
   const modes: Workflow['mode'][] = []
   for (const src of repo) {
     const r = parseWorkflow(src, 'repo')
@@ -343,7 +365,8 @@ export function resolveWorkflows(defaults: Source[], repo: Source[]): Resolved {
     modes.push(merged.mode)
     byName.set(merged.name, { ...merged, source: src.path })
   }
-  const mode: Resolved['mode'] = modes.includes('loose') && !modes.includes('strict') ? 'loose' : 'strict'
+  const unreadable = errors.length > repoErrorsFloor
+  const mode: Resolved['mode'] = modes.includes('strict') || unreadable ? 'strict' : 'loose'
   return { workflows: [...byName.values()], errors, mode }
 }
 

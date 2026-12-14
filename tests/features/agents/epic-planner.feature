@@ -43,13 +43,28 @@ Feature: epic-planner shapes an EPIC and derives a gated PLAN with the person
     And no third revision or gate run is made
     And a gap the person accepts is recorded as a decision before the PLAN proceeds
 
-  # DEC-19; D-17. Spec epic-shape: The PLAN is derived and gated while shaping.
-  Scenario: The shaping session ends with the PLAN gated
-    Given the person and the epic-planner have shaped an EPIC
+  # stage-sessions DEC-10, D-13, D-30. Shaping and planning are two sessions, each from the other's committed artefact.
+  Scenario: Shaping and planning are two sessions
+    Given the person and the epic-planner have shaped an EPIC in a shaping session
     When the shaping session ends
+    Then the EPIC's `proposal.md` is committed and the planner advises a fresh planning session
+    And the planning session starts from that committed `proposal.md` and derives and gates the PLAN
+    And one session does not carry both the shaping and the planning
+
+  # DEC-19; D-17. Spec epic-shape: The PLAN is derived and gated.
+  Scenario: The planning session ends with the PLAN gated
+    Given the planning session started from a committed EPIC
+    When the planning session ends
     Then the EPIC's PLAN is derived and gated, not left "shaped, not planned"
     And each gate run's verdict is written to the change's `evidence/clarity-gate.md`, one line per run
     And the person signs off the PLAN's scenarios at that gate
+
+  # stage-sessions D-12. Spec role-inventory: A plan attack is dispatched; A gate run is dispatched.
+  Scenario: The attack and gate run 1 go to named agents
+    Given a PLAN is derived in the planning session
+    When the epic-planner dispatches the plan attack and gate run 1
+    Then it spawns `plan-attacker` for the attack and `gate-runner` for gate run 1
+    And it spawns no general-purpose subagent for either
 
   Scenario: A bounded survey is delegated, the shaping is not
     Given the EPIC touches code the person has not described
@@ -67,3 +82,39 @@ Feature: epic-planner shapes an EPIC and derives a gated PLAN with the person
       | implement a task                | the implementer        |
       | commit the change               | the person             |
       | archive the finished change     | `spec-stewardship`     |
+
+  # stage-sessions DEC-6; D-6 (stage 2). Spec epic-shape: A task carries its impact lines.
+  Scenario Outline: A task carries its impact lines
+    Given the project has a code index and a draft task that <edits>
+    When the epic-planner writes the task into "tasks.md"
+    Then <line>
+
+    Examples:
+      | edits                                                         | line                                                            |
+      | edits the function `offer`, the index reporting LOW with one direct caller | the task line carries that result in at most ten lines |
+      | edits only Markdown and data files                            | its impact line says no code symbol is edited                   |
+
+  # stage-sessions DEC-5; D-9 (stage 2). Spec epic-shape: A small task is marked.
+  Scenario Outline: A small task is marked and the riskiest is not
+    Given a draft task that <task>
+    When the epic-planner writes the task into "tasks.md"
+    Then <mark>
+
+    Examples:
+      | task                                                         | mark                                       |
+      | changes one section of one skill and adds about 20 lines     | its line ends with "· small 20"            |
+      | adds an invariant with a two-step write order, the stage's riskiest | its line carries no "· small <n>" mark |
+
+  # stage-sessions DEC-13; D-10 (stage 2). Spec epic-shape: A stage under the small-stage limit merges into a neighbour unless it holds the riskiest task.
+  Scenario Outline: Adjacent stages merge only within the small-stage limit
+    Given two adjacent draft stages adding <first> and <second> lines outside the folders of "small_stage.exclude"
+    And "small_stage.max_added_lines" is 150
+    And <riskiest>
+    When the epic-planner plans the stages
+    Then <outcome>
+
+    Examples:
+      | first | second | riskiest                              | outcome                                 |
+      | 60    | 70     | neither holds the EPIC's riskiest task | they merge into one stage of 130 lines |
+      | 90    | 80     | neither holds the EPIC's riskiest task | they stay two stages                    |
+      | 90    | 40     | the first holds the EPIC's riskiest task | they stay two stages                  |

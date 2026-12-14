@@ -296,6 +296,7 @@ def _mod_repo(tmp_path: Path, mods=("nav",)) -> Path:
     (repo / "skills/s1/assets/workflows/build.workflow.json").write_text("{}\n", encoding="utf-8")
     (repo / "skills/guardrails/assets").mkdir(parents=True)
     (repo / "skills/guardrails/assets/session-thresholds.json").write_text("{}\n", encoding="utf-8")
+    (repo / "skills/guardrails/assets/role-inventory.json").write_text("{}\n", encoding="utf-8")
     return repo
 
 
@@ -308,6 +309,8 @@ def test_mod_links_data_links_and_manifest(tmp_path):
         "../../../../skills/s1/assets/workflows/build.workflow.json"
     assert os.readlink(b / "data/session-thresholds.json") == \
         "../../../skills/guardrails/assets/session-thresholds.json"
+    assert os.readlink(b / "data/role-inventory.json") == \
+        "../../../skills/guardrails/assets/role-inventory.json"  # bundles/meaningfy-navigator/data/role-inventory.json
     assert (b / "data/workflows/build.workflow.json").read_text() == "{}\n"  # resolves
     manifest = json.loads((b / ".claude-plugin/plugin.json").read_text())
     assert manifest["hooks"] == ["./mods/nav/hooks.json"]

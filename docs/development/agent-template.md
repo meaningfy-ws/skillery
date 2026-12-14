@@ -18,7 +18,7 @@ A closed allowlist. Any other field fails the validator.
 | `description` | yes | starts with the persona phrase `<Persona> the <role>` (see *Workers*); one job in one sentence, then `Use when …`; may add `Not for …`; no `<example>` blocks; a `lead` or `scheduled` agent also says `Not for delegation` |
 | `type` | yes | one of `delegated`, `lead` or `scheduled` (see *Types*) |
 | `model` | yes | a family alias (`opus`, `sonnet`, `haiku`); never a pinned model name |
-| `skills` | yes | non-empty YAML list; the first local skill (no `:`, not external) is the agent's **primary skill**; an agent that preloads no local skill has none; a worker preloads one skill for its role (`implementer` preloads `cosmic-python`, `code-reviewer` `meaningfy-code-review`, `checker` `stage-check`) and takes the rest on demand |
+| `skills` | yes | non-empty YAML list; the first local skill (no `:`, not external) is the agent's **primary skill**; an agent that preloads no local skill has none; a worker preloads one skill for its role (`implementer` preloads `cosmic-python`, `code-reviewer` `meaningfy-code-review`, `verifier` `stage-check`) and takes the rest on demand |
 | `tools` | no | YAML list (`[Read, Grep]`); the comma-string form is rejected so every renderer sees one shape. Omitted, the agent uses the session's tools, MCP included; allowed only when `disallowedTools` contains `Agent`, so inheriting is always a written choice and the agent cannot fan out. No agent omits it today: an agent without a list carries the session's whole tool catalogue on every call. `implementer` and `code-reviewer` name their Serena and ast-grep tools exactly (`mcp__serena__find_symbol`, never a server glob, which loads every tool's definition at start) and add `ToolSearch` for the rare tool outside the list; they carry no GitNexus tool, the blast radius reaching them in the brief; only `team-lead` carries `mcp__gitnexus__*` and `ToolSearch`, for the lead's impact checks at stage start and before the stage commit. `ToolSearch` keeps those tools as names until one is used; without `ToolSearch` their full definitions load at the start |
 | `disallowedTools` | no | YAML list |
 | `color` | no | one of `red`, `blue`, `green`, `yellow`, `purple`, `orange`, `pink`, `cyan` |
@@ -67,7 +67,7 @@ agent file under this standard is the worker.
   a check. A subagent does not inherit its parent's `disallowedTools`, so an agent with
   `disallowedTools` scopes `Agent` (e.g. `Agent(adversarial-reader)`) or denies it. `Agent` stays
   unscoped unless a refusal needs it. The
-  `lawyer` scopes it to `Explore`, `checker` and the adversarial reader.
+  `lawyer` scopes it to `Explore`, `verifier` and the adversarial reader.
 - **A lead loads its primary skill first.** A lead is the main session, and preloaded skills emit no
   load event, so its `## Glue` step 1 is: "Load `<primary skill>` with the Skill tool before anything
   else, so the session's workflow is shown."

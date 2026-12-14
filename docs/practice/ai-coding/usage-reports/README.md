@@ -26,7 +26,7 @@ page named `inventory-<host>-<date>.md`.
 
 ## Add a page
 
-1. Run the eight queries of `references/langfuse-report.md` over the window; set the window first.
+1. Run the nine queries of `references/langfuse-report.md` over the window; set the window first.
 2. Copy the section order of the latest page; fill each section with numbers.
 3. Compare each stage proxy and the gates passed with the baseline page; state the direction.
 4. Add the page to the list below and open a pull request.

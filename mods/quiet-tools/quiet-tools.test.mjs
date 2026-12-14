@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { check, READ_FILE, USE_GREP, NO_VERBOSE } from "./quiet-tools.mjs";
+import { check, READ_FILE, USE_GREP, NO_VERBOSE, RUN_GATE } from "./quiet-tools.mjs";
 
 const SCRIPT = fileURLToPath(new URL("./quiet-tools.mjs", import.meta.url));
 
@@ -67,6 +67,26 @@ const NOISY = [
   ["grep -v with a file", "grep -v foo file.txt", USE_GREP],
   ["grep -l with a glob", "grep -l pattern *.py", USE_GREP],
   ["pytest -v first, then a cat", "pytest -v && cat a.txt", NO_VERBOSE],
+  ["a bare pytest run", "pytest tests/", RUN_GATE],
+  ["quiet pytest still goes through the wrapper", "pytest -q -rfE", RUN_GATE],
+  ["pytest -v -q nets quiet", "pytest -v -q", RUN_GATE],
+  ["pytest -v -x -q nets quiet", "pytest -v -x -q", RUN_GATE],
+  ["pytest -v -qq nets quiet", "pytest -v -qq", RUN_GATE],
+  ["python -m pytest", "python -m pytest tests/unit", RUN_GATE],
+  ["uv run pytest", "uv run pytest -x", RUN_GATE],
+  ["make validate", "make validate", RUN_GATE],
+  ["make test", "make test", RUN_GATE],
+  ["make check-all", "make check-all", RUN_GATE],
+  ["make -j4 validate", "make -j4 validate", RUN_GATE],
+  ["uv run make validate", "uv run make validate", RUN_GATE],
+  ["npm test", "npm test", RUN_GATE],
+  ["npm run test", "npm run test", RUN_GATE],
+  ["pnpm test:unit", "pnpm run test:unit", RUN_GATE],
+  ["yarn test", "yarn test", RUN_GATE],
+  ["vitest", "vitest run", RUN_GATE],
+  ["npx vitest", "npx vitest run", RUN_GATE],
+  ["a run after cd", "cd app && make validate", RUN_GATE],
+  ["stderr only to a file still prints stdout", "make validate 2> $TMPDIR/err.log", RUN_GATE],
 ];
 const QUIET = [
   ["git diff --stat", "git diff --stat"],
@@ -78,8 +98,19 @@ const QUIET = [
   ["make", "make mods"],
   ["a cat heredoc write", "cat <<EOF\nfoo\nEOF"],
   ["a cat heredoc to a file", "cat > $TMPDIR/x <<'EOF'\nsed -n 1p a.txt\nEOF"],
-  ["quiet pytest", "pytest -q -rfE"],
   ["a quoted example", "echo 'cat file.txt'"],
+  ["through quiet-gate.sh", "skills/epic-delivery/scripts/quiet-gate.sh .gates/t.log make validate"],
+  ["through quiet-gate.sh with bash", "bash skills/epic-delivery/scripts/quiet-gate.sh .gates/t.log pytest -q"],
+  ["pytest redirected to a file", "pytest -q > $TMPDIR/t.log 2>&1"],
+  ["make validate appended to a file", "make validate >> $TMPDIR/t.log"],
+  ["make validate with &> file", "make validate &> $TMPDIR/t.log"],
+  ["npm test piped to tee", "npm test 2>&1 | tee $TMPDIR/t.log"],
+  ["make validate 2>&1 > file", "make validate 2>&1 > $TMPDIR/t.log"],
+  ["pytest piped to tail", "pytest -q | tail -n 5"],
+  ["make as a build target is not a gate", "make bundles"],
+  ["npm install is not a test run", "npm install"],
+  ["a quoted test command", "echo 'make validate'"],
+  ["make with a test-named path is not a gate", "make -C test mods"],
   ["grep -v is invert-match, not verbose", "git log | grep -v wip"],
   ["grep -v with stdin only", "echo a | grep -v b"],
   ["a command with no file operand", "git log --oneline"],
@@ -88,9 +119,6 @@ const QUIET = [
   ["-vv on ssh", "ssh -vv host"],
   ["-vv on curl", "curl -vv https://example.org"],
   ["uv sync --verbose is not a test run", "uv sync --verbose"],
-  ["pytest -v -q nets quiet", "pytest -v -q"],
-  ["pytest -q after -v nets quiet", "pytest -v -x -q"],
-  ["pytest -v -qq nets quiet", "pytest -v -qq"],
   ["grep -v pytest on a pipe", "git log --oneline | grep -v pytest"],
   ["rg on a pipe", "git log | rg fix"],
   ["rg with no operand", "rg"],
@@ -126,6 +154,7 @@ test("messages name the quiet form", () => {
   assert.match(READ_FILE, /Read tool/);
   assert.match(USE_GREP, /Grep tool/);
   assert.match(NO_VERBOSE, /-q -rfE/);
+  assert.match(RUN_GATE, /skills\/epic-delivery\/scripts\/quiet-gate\.sh <log> <cmd>/);
 });
 
 const run = (input) => spawnSync(process.execPath, [SCRIPT], { input, encoding: "utf8" });

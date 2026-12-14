@@ -12,15 +12,16 @@ import { resolveWorkflows } from './workflow.ts'
 const REPO = join(import.meta.dirname, '..', '..', '..')
 const path = 'skills/epic-delivery/assets/workflows/epic-delivery.workflow.json'
 const { workflows } = resolveWorkflows([{ path, text: readFileSync(join(REPO, path), 'utf8') }], [])
-const thresholds = JSON.parse(readFileSync(join(REPO, 'skills/guardrails/assets/session-thresholds.json'), 'utf8'))
+// Without fresh_offer_at (D-3, covered in hygiene.test.ts): these tests pin the compact and token rules.
+const { fresh_offer_at: _freshAt, ...thresholds } = JSON.parse(readFileSync(join(REPO, 'skills/guardrails/assets/session-thresholds.json'), 'utf8'))
 let n = 0
 const id = () => `l${++n}`
 const change = (appetite: string, done = 3, total = 9): Change =>
   ({ id: 'x', appetite, done, total, groups: [], planHash: '', hasDesign: true, hasTasks: true, archived: false })
-const base = (appetite: string, raw: unknown = thresholds): Signal[] => [
+const base = (appetite: string, raw: unknown = thresholds, wf = workflows): Signal[] => [
   { kind: 'Started', id: id(), sessionId: 's', interactive: true },
   { kind: 'ThresholdsRead', id: id(), raw },
-  { kind: 'WorkflowsRead', id: id(), workflows, errors: [], mode: 'loose', at: 1 },
+  { kind: 'WorkflowsRead', id: id(), workflows: wf, errors: [], mode: 'loose', at: 1 },
   { kind: 'ChangeRead', id: id(), change: change(appetite), openChanges: 1, at: 2 },
 ]
 // A spawn is counted when it is asked, before it runs (DD-41): what register.tsx sends first.
@@ -32,6 +33,16 @@ const keys = (s: NavState) => s.warnings.map(w => w.key)
 /** `reviewers <this turn>/<ceiling>` and the small-stage allowance: what the band used to show, read from the state. */
 const reviewers = (s: NavState) => `${s.turnRoles.filter(x => x === 'reviewer').length}/${reviewQuota(s)}`
 const small = (s: NavState) => smallStageAllowance(s)
+
+test('D-3: a stage merge in an open EPIC offers a fresh session once over two turns', () => {
+  const shipped = JSON.parse(readFileSync(join(REPO, 'skills/guardrails/assets/session-thresholds.json'), 'utf8'))
+  assert.ok(shipped.fresh_offer_at)
+  const merged = run(...base('MEDIUM', shipped), { kind: 'ToolRan', id: id(), command: 'gh pr merge 5 --admin', ok: true, at: 4 })
+  const first = reduce(merged, turn(1))
+  assert.equal(first.offer, 'fresh')
+  const second = reduce(reduce(first, { kind: 'UserPrompted', id: id() } as Signal), turn(1))
+  assert.equal(second.offer, null)
+})
 
 test('TC-06 MEDIUM: five reviewers then a PR with no checker → second check missing (PD-9)', () => {
   const s = run(...base('MEDIUM'), ...Array.from({ length: 5 }, () => spawn('code-reviewer')), cmd('gh pr create --fill'))
@@ -48,29 +59,45 @@ test('TC-07 SMALL: five reviewers in one turn → over-spawn (PD-8); the next tu
   assert.ok(!keys(split).some(k => k.startsWith('process:overspawn:')))
 })
 
-test('D-4, D-22: two grouped runs by default (ceiling 2 + 1 UX), five lenses once the mark records a risk, the small stage shown beside', () => {
-  const planRead = (added: number, truncated = false): Signal => ({ kind: 'PlanRead', id: id(), warnings: [], truncated, added })
+// The review sets of review-restructure (T-4) as a fixture: the quota tests read this file, not the shipped one.
+const FIXTURE = resolveWorkflows([{ path: 'fixture/epic-delivery.workflow.json', text: JSON.stringify({
+  name: 'epic-delivery', title: 'T', owner: 'epic-delivery', activate: {},
+  phases: [{ id: 'apply', owner: 'epic-delivery', expect: [], enter: {} }],
+  roles: { reviewer: { agents: ['code-reviewer'] } },
+  reviews: Object.fromEntries(['TINY', 'SMALL', 'MEDIUM', 'LARGE', 'VERY LARGE', 'HUGE'].map(a => {
+    const sized = ['LARGE', 'VERY LARGE', 'HUGE'].includes(a)
+    return [a, { challenge: 'c', reviewers: 1, lenses: ['correctness', 'design'], ux: { wording: 'ux', extra_reviewers: 1 }, check: 'c', checker: true, tester: null,
+      ...(['TINY', 'SMALL'].includes(a) ? {} : { epic_end: [['correctness'], ['design']] }),
+      ...(sized ? { risk_reviewers: 3, small_stage: { max_added_lines: 150, reviewers: 0, lenses: [], exclude: ['tests/', 'docs/'] } } : {}) }]
+  })),
+}) }], [])
+
+test('D-3, D-22: one run by default (ceiling 2 from the epic end + 1 UX), three on a recorded risk, the small stage (0 reviewers) shown beside', () => {
+  assert.deepEqual(FIXTURE.errors, [])
+  const fx = FIXTURE.workflows
+  const planRead = (smallAdded: number, truncated = false): Signal =>
+    ({ kind: 'PlanRead', id: id(), warnings: [], truncated, added: 10, smallAdded })
   const fan = (n: number) => Array.from({ length: n }, () => spawn('code-reviewer'))
   const risk: Signal = { kind: 'AnswerShown', id: id(), text: 'mark: change=x phase=deliver stage=2 risk=recorded', at: 3 }
   const strict = (s: NavState): NavState => ({ ...s, mode: { repo: 'strict', session: null } })
-  const three = run(...base('VERY LARGE'), planRead(600), ...fan(3))
+  const at = (...signals: Signal[]) => run(...base('VERY LARGE', thresholds, fx), ...signals)
+  const three = at(planRead(150), ...fan(3))
   assert.ok(!keys(three).some(k => k.startsWith('process:overspawn:')), keys(three).join())
   assert.deepEqual(decideSpawn(overspawnNow(strict(three)), null), { allow: true })
-  assert.deepEqual([reviewers(three), small(three)], ['3/3', 2])
-  const four = run(...base('VERY LARGE'), planRead(600), ...fan(4)) // five lenses without a recorded risk
+  assert.deepEqual([reviewers(three), small(three)], ['3/3', 0])
+  const four = at(planRead(150), ...fan(4)) // above 2 + 1 UX with no recorded risk
   assert.ok(keys(four).some(k => k.startsWith('process:overspawn:')), keys(four).join())
-  const five = run(...base('VERY LARGE'), planRead(600), risk, ...fan(5)) // risk=recorded: five single lenses
-  assert.ok(!keys(five).some(k => k.startsWith('process:overspawn:')), keys(five).join())
-  assert.deepEqual(decideSpawn(overspawnNow(strict(five)), null), { allow: true })
-  assert.equal(reviewers(five), '5/6')
-  const seven = run(...base('VERY LARGE'), planRead(600), risk, ...fan(7)) // ceiling = 5 + 1 UX
-  assert.ok(keys(seven).some(k => k.startsWith('process:overspawn:')), keys(seven).join())
-  assert.ok('deny' in decideSpawn(overspawnNow(strict(seven)), null))
-  for (const read of [planRead(601), planRead(10, true)]) {
-    const full = run(...base('VERY LARGE'), read, ...fan(3))
-    assert.ok(!keys(full).some(k => k.startsWith('process:overspawn:')), keys(full).join())
-    assert.equal(reviewers(full), '3/3')
-  }
+  const fourRisk = at(planRead(150), risk, ...fan(4)) // risk=recorded: three lenses + 1 UX
+  assert.ok(!keys(fourRisk).some(k => k.startsWith('process:overspawn:')), keys(fourRisk).join())
+  assert.deepEqual(decideSpawn(overspawnNow(strict(fourRisk)), null), { allow: true })
+  assert.equal(reviewers(fourRisk), '4/4')
+  const five = at(planRead(150), risk, ...fan(5))
+  assert.ok(keys(five).some(k => k.startsWith('process:overspawn:')), keys(five).join())
+  assert.ok('deny' in decideSpawn(overspawnNow(strict(five)), null))
+  const full = at(planRead(151), ...fan(3)) // not small: no allowance, same ceiling
+  assert.equal(small(full), null)
+  assert.equal(reviewers(full), '3/3')
+  assert.equal(small(at(planRead(10, true))), 0) // the capped diff no longer decides (D-2)
 })
 
 test('DD-32: a refused spawn gives back its slot, so the corrected retry and the next spawn are not over-spawns', () => {
@@ -101,15 +128,19 @@ test('D-4: a MEDIUM stage allows two reviewers, with or without a recorded risk'
 })
 
 test('D-22: no plan read yet, or a change switch, shows no small-stage figure', () => {
-  const unread = run(...base('VERY LARGE'))
+  const unread = run(...base('VERY LARGE', thresholds, FIXTURE.workflows))
   assert.equal(unread.planAdded, null)
+  assert.equal(unread.smallAdded, null)
   assert.equal(small(unread), null)
-  const read = reduce(unread, { kind: 'PlanRead', id: id(), warnings: [], truncated: false, added: 10 })
-  assert.equal(small(read), 2)
+  const read = reduce(unread, { kind: 'PlanRead', id: id(), warnings: [], truncated: false, added: 10, smallAdded: 140 })
+  assert.equal(small(read), 0)
+  assert.equal(read.smallAdded, 140)
   const switched = reduce(read, { kind: 'ChangeRead', id: id(), change: { ...change('VERY LARGE'), id: 'y' }, openChanges: 1, at: 3 })
   assert.equal(switched.planAdded, null)
+  assert.equal(switched.smallAdded, null)
   const same = reduce(read, { kind: 'ChangeRead', id: id(), change: change('VERY LARGE'), openChanges: 1, at: 3 })
   assert.equal(same.planAdded, 10)
+  assert.equal(same.smallAdded, 140)
 })
 
 test('TC-08 a commit and a phase left at 62% offers compact; no commit at 62% does not', () => {

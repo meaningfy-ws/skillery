@@ -94,7 +94,7 @@ def world(tmp_path_factory):
 
 def _run(world, mode, options):
     gate = world["gate"] if options.get("gate", "gate") == "gate" else options["gate"]
-    command = _expand(_command(mode), "1", gate, "x")
+    command = _expand(_command(mode), "1", gate, options.get("id", "x"))
     if options.get("usage"):
         command = command.replace("merge-ready.sh ci 1", "merge-ready.sh ci", 1)
     head = world[options["head"]] if "head" in options else world["noted"]
@@ -111,7 +111,7 @@ def _run(world, mode, options):
     state_file.write_text(json.dumps(state))
     env = {**os.environ, "PATH": f"{world['bin']}:{os.environ['PATH']}", "STATE": str(state_file), "RUN_WAIT": "0"}
     proc = subprocess.run(["bash", "-c", command], cwd=world["repo"] / options.get("cwd", "."), capture_output=True, text=True, env=env)
-    return proc.returncode, "merged" in json.loads(state_file.read_text())
+    return proc.returncode, "merged" in json.loads(state_file.read_text()), proc.stderr
 
 
 def _run_ci(r, **kw):
@@ -139,13 +139,20 @@ CASES = [
     ("lg code moved", "local-gates", dict(head="moved"), False),
     ("lg code moved, from a subfolder", "local-gates", dict(head="moved", cwd="sub"), False),
     ("lg billing failure, job never started", "local-gates", dict(roll=[JOB], steps=0), True),
-    ("lg real red job", "local-gates", dict(roll=[JOB], steps=9), False),
-    ("lg cancelled job with steps", "local-gates", dict(roll=[{**JOB, "conclusion": "CANCELLED"}], steps=9), False),
-    ("lg cancelled job without steps", "local-gates", dict(roll=[{**JOB, "conclusion": "CANCELLED"}], steps=0), False),
-    ("lg red status without url", "local-gates", dict(roll=[{"state": "FAILURE", "targetUrl": ""}]), False),
+    ("lg real red job merges", "local-gates", dict(roll=[JOB], steps=9), True),
+    ("lg cancelled job with steps merges", "local-gates", dict(roll=[{**JOB, "conclusion": "CANCELLED"}], steps=9), True),
+    ("lg cancelled job without steps merges", "local-gates", dict(roll=[{**JOB, "conclusion": "CANCELLED"}], steps=0), True),
+    ("lg red status without url merges", "local-gates", dict(roll=[{"state": "FAILURE", "targetUrl": ""}]), True),
     ("lg review required", "local-gates", dict(review="REVIEW_REQUIRED"), False),
-    ("lg gh fails", "local-gates", dict(gh_fails=True), False),
+    ("lg ci state unreadable merges", "local-gates", dict(gh_fails=True), True),
     ("lg unknown gate sha", "local-gates", dict(gate="dead"), False),
+    ("lg gate sha absent from history", "local-gates", dict(gate="deadbeef"), False),
+    ("lg gate not hex", "local-gates", dict(gate="zz12345"), False),
+    ("lg gate dirty", "local-gates", dict(gate="a1b2c3d+dirty"), False),
+    ("lg gate too long", "local-gates", dict(gate="a" * 41), False),
+    ("lg gate empty", "local-gates", dict(gate=""), False),
+    ("lg id traversal", "local-gates", dict(id="../x"), False),
+    ("lg id upper case", "local-gates", dict(id="X"), False),
     ("ci missing argument", "ci", dict(usage=True), False),
 ]
 
@@ -156,6 +163,125 @@ def test_merge_command(world, name, mode, options, merges):
     if options.get("head") == "empty":
         options["head"] = "noted"
         world = {**world, "noted": ""}
-    code, merged = _run(world, mode, options)
+    code, merged, _ = _run(world, mode, options)
     assert merged is merges
     assert (code == 0) is merges
+
+
+@pytest.mark.parametrize(
+    "roll,expected",
+    [
+        ([], "none"),
+        ([{"conclusion": "SUCCESS", "status": "COMPLETED"}, {"state": "SUCCESS"}], "green"),
+        ([{"conclusion": "SUCCESS", "status": "COMPLETED"}, JOB], "red"),
+        ([{"conclusion": "", "status": "IN_PROGRESS"}], "pending"),
+        ([{"state": "PENDING"}], "pending"),
+        ([{"conclusion": "", "status": "QUEUED"}, JOB], "red"),
+    ],
+    ids=["none", "green", "red", "pending run", "pending status", "red wins over pending"],
+)
+def test_local_gates_prints_the_ci_line_and_merges(world, roll, expected):
+    code, merged, err = _run(world, "local-gates", dict(roll=roll, steps=9))
+    assert (code, merged) == (0, True)
+    assert f"ci: {expected} (advisory)" in err.splitlines()
+
+
+def test_refusals_are_named_not_usage(world):
+    for options in (dict(gate=""), dict(gate="a1b2c3d+dirty"), dict(gate="zz"), dict(id="../x"), dict(gate="deadbeef")):
+        code, merged, err = _run(world, "local-gates", options)
+        assert (code, merged) == (1, False), options
+        assert err.startswith("not ready to merge:"), options
+
+
+def test_local_gates_missing_arguments_refuse_with_exit_1(world):
+    env = {**os.environ, "PATH": f"{world['bin']}:{os.environ['PATH']}", "STATE": str(world["tmp"] / "state.json")}
+    script = str(SKILL / "scripts" / "merge-ready.sh")
+    for args in (["local-gates", "1"], ["local-gates", "1", world["gate"]]):
+        proc = subprocess.run(["bash", script, *args], cwd=world["repo"], capture_output=True, text=True, env=env)
+        assert proc.returncode == 1, args
+        assert proc.stderr.startswith("not ready to merge:"), args
+
+
+FILES = ["openspec/changes/x/handover.md", "src.py", "sub/a", "openspec/changes/y/handover.md"]
+
+
+@pytest.mark.parametrize("mask", range(1, 2 ** len(FILES)), ids=lambda m: f"changed-{m:04b}")
+def test_inv1_refuse_iff_a_file_other_than_the_note_differs(world, tmp_path, mask):
+    """INV-1 over every non-empty set of changed files: merge only when the set is the note alone."""
+    repo = tmp_path / "r"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _git(repo, "remote", "add", "origin", str(repo))
+    for f in FILES:
+        (repo / f).parent.mkdir(parents=True, exist_ok=True)
+        (repo / f).write_text("0")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "base")
+    gate = _git(repo, "rev-parse", "HEAD")
+    changed = [f for i, f in enumerate(FILES) if mask >> i & 1]
+    for f in changed:
+        (repo / f).write_text("1")
+    _git(repo, "commit", "-qam", "after")
+    head = _git(repo, "rev-parse", "HEAD")
+    sandbox = {**world, "repo": repo, "gate": gate, "noted": head}
+    code, merged, _ = _run(sandbox, "local-gates", {})
+    only_note = changed == [FILES[0]]
+    assert merged is only_note
+    assert (code == 0) is only_note
+
+
+def _sandbox(world, tmp_path, files_after):
+    """A repo whose gate commit has the note as a file and whose head adds `files_after` (path -> text)."""
+    repo = tmp_path / "r"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _git(repo, "remote", "add", "origin", str(repo))
+    (repo / "src.py").write_text("0")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "base")
+    gate = _git(repo, "rev-parse", "HEAD")
+    for path, text in files_after.items():
+        (repo / path).parent.mkdir(parents=True, exist_ok=True)
+        (repo / path).write_text(text)
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "after")
+    head = _git(repo, "rev-parse", "HEAD")
+    return {**world, "repo": repo, "gate": gate, "noted": head}
+
+
+def test_inv1_a_directory_named_like_the_note_is_refused(world, tmp_path):
+    sandbox = _sandbox(world, tmp_path, {"openspec/changes/x/handover.md/x.sh": "evil"})
+    code, merged, err = _run(sandbox, "local-gates", {})
+    assert (code, merged) == (1, False)
+    assert "handover.md is not a regular file" in err
+
+
+def test_inv1_a_plain_note_change_still_merges(world, tmp_path):
+    sandbox = _sandbox(world, tmp_path, {"openspec/changes/x/handover.md": "note"})
+    assert _run(sandbox, "local-gates", {})[:2] == (0, True)
+
+
+def test_local_gates_unfetchable_head_is_a_named_refusal(world):
+    sandbox = {**world, "noted": "0" * 40}
+    code, merged, err = _run(sandbox, "local-gates", {})
+    assert (code, merged) == (1, False)
+    assert err.startswith("not ready to merge: cannot fetch ")
+
+
+class TestInv2WritePaths:
+    """INV-2: a merge needs a verdict that names the head, or a commit differing from it only in the note."""
+
+    def test_create_verdict_names_the_head(self, world):
+        assert _run(world, "local-gates", dict(gate=world["noted"]))[:2] == (0, True)
+
+    def test_update_verdict_names_the_commit_before_the_note(self, world):
+        assert _run(world, "local-gates", dict(gate=world["gate"], head="noted"))[:2] == (0, True)
+
+    def test_replace_force_push_after_the_verdict_refuses(self, world):
+        assert _run(world, "local-gates", dict(head="moved"))[:2] == (1, False)
+
+    def test_replace_head_moved_after_the_check_refuses(self, world):
+        assert _run(world, "local-gates", dict(now="zzz"))[:2] == (1, False)
+
+    def test_delete_verdict_removed_refuses(self, world):
+        assert _run(world, "local-gates", dict(gate=""))[:2] == (1, False)

@@ -14,7 +14,8 @@ Usage: agent_audit.py agents [--days n | --session id ...] [--inventory path] [-
 agents   one row per agent type and a total, for the last 7 days (default) or the named main sessions:
          runs and models; writes by Bash, Edit/Write and Serena; sandbox bypasses; rules at start, in
          the brief or none; warnings per rule (`[role-rule: <id>]`); Opus runs outside their role.
-         Last line: `warnings <n> of <spawns> spawns (<p> %)`. Without a readable --inventory the Opus
+         Last line: `warnings <n> of <spawns> spawns (<p> %)`, counting only the `spawn-model` and
+         `sandbox-bypass` markers; other markers are listed per agent, not counted. Without a readable --inventory the Opus
          column prints `n/a` and the reason. Counts and names only, never prompt or command text.
 
 Exit 0 with data, 1 when no transcript (or no listing) is found. Stdlib only, read-only.
@@ -111,6 +112,7 @@ EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 SERENA_WRITES = {"replace_symbol_body", "insert_after_symbol", "insert_before_symbol", "replace_content",
                  "rename_symbol", "safe_delete_symbol", "create_text_file"}
 MARKER_RE = re.compile(r"\[role-rule: ([\w-]+)\]")
+COUNTED_RULES = ("spawn-model", "sandbox-bypass")  # the rules the switch to deny is measured on
 RULES_BLOCK = "Rules (rules-first):"
 RULES_HEADING_RE = re.compile(r"^#+\s*Rules\b", re.M | re.I)
 ROLE_LINE_RE = re.compile(r"role: ([\w-]+)")
@@ -286,7 +288,7 @@ def audit_agents(mains, subs, inv):
         rows["lead"] = lead
     total = merge_rows(rows.values())
     spawns = sum(r["runs"] for name, r in rows.items() if name != "lead")
-    warnings = sum(total["warnings"].values())
+    warnings = sum(total["warnings"][rule] for rule in COUNTED_RULES)
     line = f"warnings {warnings} of {spawns} spawns ({(100 * warnings / spawns if spawns else 0):.1f} %)"
     return {"rows": rows, "total": total, "opus_outside": outside, "spawns": spawns, "warnings": warnings,
             "line": line, "unknown": unknown, "bad": bad}

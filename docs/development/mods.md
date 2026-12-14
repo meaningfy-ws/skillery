@@ -204,6 +204,21 @@ the engine recognises and may refuse (DEC-6). To guard a new one:
    does not allow: in a spine repository `hook.mjs` denies a guarded action and names the error
    (D-7); only an unguarded action runs. `register.tsx` asks no rule.
 
+### Adding a role rule
+
+The role rules (user view: [`navigator.md`](../environment/navigator.md#the-role-rules)) live in
+`lib/role-rules.ts`: pure functions over a call and the two inventory files, exported as
+`ROLE_RULES` in the order of design D-5. Only `hook.ts` imports the file, and `boundary.test.ts`
+fails if an engine core file (`guard.ts` among them) does. The inventory is the owning skill's (`guardrails`); the rules apply it.
+
+1. Name the rule's intent in [`hooks.yaml`](../../hooks.yaml) and add its id to `STRICT_RULES` in
+   `lib/strict.ts`, as for a strict rule above.
+2. Write a pure function `(call, input) => RoleVerdict` in `lib/role-rules.ts`, ending its text in
+   `[role-rule: <id>]`, and add it to `ROLE_RULES`; test it in `lib/role-rules.test.ts`. It never
+   throws and does no I/O: the hook reads the files.
+3. A denial that data can express (a command and its message) is an entry of `deny_commands` in the
+   inventory, not a new rule.
+
 ## Events and signals
 
 `register.tsx` turns engine events into signals (design §5); `reduce` in `lib/state.ts` applies
@@ -229,9 +244,11 @@ them, then `lib/lean.ts` feeds the subagent and hygiene checks.
 
 The plain mod. `mods/no-poll-loops/hooks.json` holds one `PreToolUse` command hook, matcher `Bash`,
 that runs `no-poll-loops.mjs` (Node, no dependencies). `check(command)` drops quoted text, heredoc
-bodies and comments, splits the command at shell separators, and denies two things: a `sleep`
-command word inside a `while`, `until` or `for` loop body, and `watch` whose own options set an
-interval (`-n`, `--interval`). A single `sleep N`, `gh pr checks --watch`, `grep watch -n` and
+bodies and comments, splits the command at shell separators, and denies three things: a `sleep`
+command word inside a `while`, `until` or `for` loop body; `watch` whose own options set an
+interval (`-n`, `--interval`); and a wait built from `tail` (`tail --pid`, a following `tail`
+piped to a `grep` that stops at a match, a following `tail` behind `timeout`). The intent is in
+`hooks.yaml`. A single `sleep N`, `gh pr checks --watch`, `grep watch -n` and
 `wait` run. The hook exits 2 with the message on stderr (the text is in the lean-delivery D-5);
 any error, a malformed input and a missing `node` let the command run. Input over 64 KB is not
 checked. Its id in `hooks.yaml` is the folder name, and
@@ -263,7 +280,7 @@ Quoted text, a `bash -c` body excepted, is not read, so a commit message that sa
 The exit is 2 with a message that tells him to ask the owner to confirm that one action, or to ask
 the owner for the Odoo values; errors fail open. The contract workflow names no command, so the
 match is by name, not by the repository's own file: a command named otherwise is not caught (the
-`Refuses` prose still holds). His `Agent` tool is scoped to `Explore`, `checker` and the adversarial reader, so no subagent
+`Refuses` prose still holds). His `Agent` tool is scoped to `Explore`, `verifier` and the adversarial reader, so no subagent
 reaches what the hook denies.
 
 ## quiet-tools

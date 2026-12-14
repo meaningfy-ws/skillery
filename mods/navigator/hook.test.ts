@@ -12,6 +12,7 @@ import { spawn, execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { readRoleInput } from './hook-io.ts'
 
 const LAUNCHER = join(import.meta.dirname, 'hook.mjs')
 const dirs: string[] = []
@@ -58,9 +59,11 @@ const FAULTS = ['throws', 'hangs', 'missing', 'syntax', 'notObject'] as const
 const FAST = { NAVIGATOR_HOOK_DEADLINE_MS: '300' }
 
 /** A git repository; `openspec` and `navigator` add the marker folders, `files` are written relative to the root. */
-async function repo(kind: { openspec?: boolean; navigator?: boolean; files?: Record<string, string> } = {}) {
+async function repo(kind: { openspec?: boolean; navigator?: boolean; strict?: boolean; files?: Record<string, string> } = {}) {
   const dir = await scratch()
   execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: dir })
+  // D-39: loose is the default, so a test of a denial opts in to strict with a file naming it
+  if (kind.strict) kind = { ...kind, files: { 'docs/navigator/strict.workflow.json': JSON.stringify({ name: 'proj', mode: 'strict' }), ...kind.files } }
   if (kind.openspec) await mkdir(join(dir, 'openspec'), { recursive: true })
   if (kind.navigator) await mkdir(join(dir, 'docs', 'navigator'), { recursive: true })
   for (const [p, text] of Object.entries(kind.files ?? {})) {
@@ -82,7 +85,7 @@ test('a healthy hook.ts answer comes through unchanged, whatever the call', asyn
 
 test('every fault: a guarded action is denied in a spine repository, naming the error', async () => {
   const f = await fixture()
-  for (const marker of [{ openspec: true }, { navigator: true }]) {
+  for (const marker of [{ openspec: true, strict: true }, { navigator: true, strict: true }]) {
     const dir = await repo(marker)
     for (const fault of FAULTS) {
       const o = await launch(MERGE, { NAVIGATOR_HOOK_MODULE: f[fault]!, ...FAST }, dir)
@@ -97,7 +100,7 @@ test('every fault: a guarded action is denied in a spine repository, naming the 
 
 test('the deadline is injectable and ends a hang quickly', async () => {
   const f = await fixture()
-  const o = await launch(MERGE, { NAVIGATOR_HOOK_MODULE: f.hangs!, NAVIGATOR_HOOK_DEADLINE_MS: '200' }, await repo({ openspec: true }))
+  const o = await launch(MERGE, { NAVIGATOR_HOOK_MODULE: f.hangs!, NAVIGATOR_HOOK_DEADLINE_MS: '200' }, await repo({ openspec: true, strict: true }))
   sane(o)
   assert.ok(denied(o))
   assert.ok(o.ms < 3000, `took ${o.ms} ms`)
@@ -111,6 +114,29 @@ test('every fault: allowed outside a spine repository (no repository, or none of
       sane(o)
       assert.ok(!denied(o), `${fault}: ${o.stdout}`)
       assert.deepEqual(o.json, {})
+    }
+  }
+})
+
+test('D-39 every fault: a spine repository with no workflow file, or only loose or mode-less files, is loose: allowed', async () => {
+  const f = await fixture()
+  const noMode = JSON.stringify({ name: 'proj' })
+  for (const dir of [await repo({ openspec: true }), await repo({ navigator: true }),
+    await repo({ navigator: true, files: { 'docs/navigator/a.workflow.json': noMode } })]) {
+    for (const fault of FAULTS) {
+      const o = await launch(MERGE, { NAVIGATOR_HOOK_MODULE: f[fault]!, ...FAST }, dir)
+      sane(o); assert.deepEqual(o.json, {}, `${fault} ${dir}`)
+    }
+  }
+})
+
+test('D-39 every fault: a workflow file that cannot be read, or names an unknown mode, keeps the repository strict', async () => {
+  const f = await fixture()
+  for (const text of ['{"name": "proj", "mode": "loose"', '{"name": "proj", "mode": "LOOSE"}']) {
+    const dir = await repo({ navigator: true, files: { 'docs/navigator/a.workflow.json': text } })
+    for (const fault of FAULTS) {
+      const o = await launch(MERGE, { NAVIGATOR_HOOK_MODULE: f[fault]!, ...FAST }, dir)
+      sane(o); assert.ok(denied(o), `${fault} ${text}: ${o.stdout}`)
     }
   }
 })
@@ -151,7 +177,7 @@ test('no denial on an event other than PreToolUse, whatever the fault', async ()
 
 test('the built-in list: guarded actions are denied, harmless calls are allowed', async () => {
   const f = await fixture()
-  const dir = await repo({ openspec: true })
+  const dir = await repo({ openspec: true, strict: true })
   const env = { NAVIGATOR_HOOK_MODULE: f.throws! }
   const guarded: Array<[string, object]> = [
     ['ship', pre('gh pr create --title t --body b')],
@@ -186,7 +212,7 @@ test('the built-in list: guarded actions are denied, harmless calls are allowed'
 
 test('kill patterns are denied only for calls with an agent_id (DD-12)', async () => {
   const f = await fixture()
-  const dir = await repo({ navigator: true })
+  const dir = await repo({ navigator: true, strict: true })
   const env = { NAVIGATOR_HOOK_MODULE: f.throws! }
   for (const command of ['pkill -f vite', 'pkill --full node', 'killall node', 'pkill -9f python', 'sleep 1; killall -9 chrome']) {
     const inside = await launch(pre(command, { agent_id: 'a1', agent_type: 'builder' }), env, dir)
@@ -223,4 +249,36 @@ test('bad or empty stdin: exit 0 and an empty JSON object, never a denial', asyn
     const o = await launch(undefined, { NAVIGATOR_HOOK_MODULE: f.throws! }, dir, raw)
     sane(o); assert.deepEqual(o.json, {}, JSON.stringify(raw))
   }
+})
+
+// Task 1.9: `readRoleInput` (D-2) reads the shipped and the repository inventory, each `ok`, failed or absent; it never throws.
+const putJson = async (root: string, rel: string, text: string) => {
+  await mkdir(join(root, rel, '..'), { recursive: true }); await writeFile(join(root, rel), text)
+}
+
+test('readRoleInput reads data/ first, then this repository path when data/ is missing', async () => {
+  const plugin = await scratch()
+  await putJson(plugin, 'skills/guardrails/assets/role-inventory.json', '{"from":"assets"}')
+  assert.deepEqual((await readRoleInput(plugin, null)).shipped, { ok: true, value: { from: 'assets' } })
+  await putJson(plugin, 'data/role-inventory.json', '{"from":"data"}')
+  assert.deepEqual((await readRoleInput(plugin, null)).shipped, { ok: true, value: { from: 'data' } })
+})
+
+test('readRoleInput reads the repository file at the session root, and null for no root', async () => {
+  const plugin = await scratch(), root = await scratch()
+  await putJson(root, 'docs/navigator/role-inventory.json', '{"roles":{}}')
+  const got = await readRoleInput(plugin, root)
+  assert.deepEqual(got.repo, { ok: true, value: { roles: {} } })
+  assert.equal(got.shipped, null)
+  assert.equal((await readRoleInput(plugin, null)).repo, null)
+})
+
+test('readRoleInput gives ok:false with a short reason for a broken file, and null for a missing one', async () => {
+  const plugin = await scratch(), root = await scratch()
+  await putJson(plugin, 'data/role-inventory.json', '{not json')
+  const got = await readRoleInput(plugin, root)
+  assert.equal(got.repo, null)
+  assert.equal(got.shipped?.ok, false)
+  const reason = got.shipped && !got.shipped.ok ? got.shipped.reason : ''
+  assert.ok(reason.length > 0 && !reason.includes(plugin), reason)
 })

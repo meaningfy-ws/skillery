@@ -24,25 +24,22 @@ See [`docs/development/governance.md`](docs/development/governance.md) for place
 
 ## Claude Code target
 
-The catalogue targets Claude Code only (P-0008, superseding P-0007). The second CLI's distribution
-is retired: [`docs/environment/opencode-retired.md`](docs/environment/opencode-retired.md) and the
-`distribution` spec. Four habits stay enforced:
+The catalogue targets Claude Code only (P-0008; the retired second CLI:
+[`docs/environment/opencode-retired.md`](docs/environment/opencode-retired.md)). Four habits stay enforced:
 
 - `AGENTS.md` is canonical and `CLAUDE.md` is a thin pointer that adds only Claude Code guidance.
 - Frontmatter is strict YAML.
 - Skill bodies stay CLI-agnostic.
 - One [`VERSION`](VERSION) and one [`bundles.yaml`](bundles.yaml) manifest.
 
-The catalogue installs only from the `releases` branch
-(`meaningfy-ws/skillery#releases`), the one branch that holds the release tags and the bundles as
-real files; `.github/workflows/releases.yml` publishes it when a release lands on `main`. The
+The catalogue installs only from the `releases` branch (`meaningfy-ws/skillery#releases`); the
 convention and the release steps are in [`docs/development/releasing.md`](docs/development/releasing.md).
 
 ## Skills and agents development method
 
-The method is defined in [`docs/development/README.md`](docs/development/README.md) — principles,
-the skill and agent lifecycles, the documentation standard, installability, the issue-driven
-improvement loop and the Definition of Done. This binding mandates it; it does not restate it.
+The method is [`docs/development/README.md`](docs/development/README.md): principles, lifecycles,
+documentation standard, the issue-driven loop and the Definition of Done. This binding mandates it;
+it does not restate it.
 
 - **Change path.** New skill or agent, rename, boundary move, retirement → an EPIC in
   `openspec/changes/`. Wording, link, probe or description tweak that moves no boundary → a direct PR
@@ -54,13 +51,9 @@ improvement loop and the Definition of Done. This binding mandates it; it does n
   becomes the acceptance test.
 - **Proven triggers.** Every description change ships with trigger probes (one positive, one
   near-miss); every behavioural agent change ships with a Gherkin scenario under `tests/features/`.
-- **One owner, one bundle.** A fact lives in one skill; a skill and an agent each live in exactly one
-  bundle; agents carry no method in their body.
-- **User-facing docs are part of the change.** Quick Start with a worked example, README entry-point
-  row where relevant, CHANGELOG line written for the installer.
-- **Issues drive improvement.** Defects and requests come in through the templates in
-  [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) and leave as a probe, a fix in the owning
-  skill, an EPIC, or a written decline.
+- **One owner, one bundle; docs in the change.** A fact lives in one skill, a skill and an agent in
+  one bundle; user-facing docs and a CHANGELOG line ship with the change. Issues come in through
+  [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/).
 - **Done** means the checklist in [§9 of the method](docs/development/README.md#9-definition-of-done)
   is true and `make validate` is green.
 
@@ -83,33 +76,26 @@ improvement loop and the Definition of Done. This binding mandates it; it does n
   any difference.
 - **Boundary / related-skills** — every skill's body carries a `## Boundary & Related Skills`
   section (a body section, not frontmatter) that states its boundary and names its related skills.
-  This keeps triggers crisp and prevents collisions with external neighbours.
-- **Versioning** — the root [`VERSION`](VERSION) file is the single source of version truth; the
-  marketplace and every bundle's `plugin.json` derive their version from it.
-- **Claude Code first** — anything you add or change must work on Claude Code and keep the
-  existing `make validate` gates green; the habits that stay are in *Claude Code target* above.
+- **Versioning** — the root [`VERSION`](VERSION) file is the single source of version truth.
 
 ## How to validate
 
 **Narrow checks** (while editing, before the first full run): `make lint` (line caps, frontmatter,
 links) and `make skill-inventory` (it rewrites `docs/skill-inventory.md`; commit any change), plus
-`make bundles` after a skill or agent edit and `make mods` after a mod edit. They are cheap and catch
-what turned first full runs red in lean-delivery (finding F-1).
+`make bundles` after a skill or agent edit and `make mods` after a mod edit.
 
 `make validate` is the guardrail. Run it before every PR; CI runs it too (without the reasoning
-engines and the LinkML toolchain, whose tests run only locally), plus the
-`validate-spine` job (`make validate-spine`). See
-[`docs/development/governance.md`](docs/development/governance.md) for what the validator enforces.
+engines and the LinkML toolchain, which run only locally), plus `make validate-spine`. What the
+validator enforces: [`docs/development/governance.md`](docs/development/governance.md).
 
 ## Working conventions
 
-- Never save effort on understanding; scale only the output: *Diligence* in the `guardrails` skill.
 - Never poll: run one background command and wait for its notice.
 - Edit files with the edit tool, never a shell or script (`sed`, a `python` heredoc). A pipe may
   filter command output; generated files are written only by their generator.
-- Read a range, not the whole file, when the range is known.
-- Read several known files in one call.
-- Tools for each activity: the table in `guardrails` (`references/activity-tools.md`).
+- Never save effort on understanding; scale only the output (*Diligence*, `guardrails`).
+- Read a range, not the whole file, when the range is known; read several known files in one call.
+- Tools for each activity: `guardrails` (`references/activity-tools.md`).
 
 ## Common Meaningfy practices
 
@@ -118,14 +104,16 @@ engines and the LinkML toolchain, whose tests run only locally), plus the
 - **Commits** — conventional commits are mandatory; see the
   [`skills/meaningfy-git-workflow`](skills/meaningfy-git-workflow) skill for the full standard.
 - **Spine / OpenSpec conventions** — the durable spec spine lives in [`openspec/`](openspec/) (the live OpenSpec instance + the forked `meaningfy` schema); how this repo runs it is in [`docs/development/spine.md`](docs/development/spine.md).
-- **External method skills land in the spine (binding).** Outside method skills (`superpowers`, optional for contributors: switch the plugin off, since both ship the same skill names) provide *disciplines*, not a parallel spec system. In a spine-wired repo, their artifacts MUST land in the spine, never in a `docs/superpowers/` tree: a **brainstorming** design feeds the **EPIC** (`openspec/changes/<id>/proposal.md`); **writing-plans is SUPERSEDED** by the **PLAN** (`design.md` + `tasks.md`, gated by `clarity-gate`); execution uses `test-driven-development`, tracked via the opsx apply command (`/opsx:apply`). The verb↔artifact map is in [`docs/development/workflows.md`](docs/development/workflows.md#superpowers--spine). skillery **dogfoods this**: its own non-trivial changes are `openspec/changes/` EPICs.
-- **Subagents** — before spawning one, follow *Subagent dispatch* in the `guardrails` skill: spawn
-  only when it pays, brief it fresh, take the base report back, and have finished work checked by a
-  second subagent.
-- **Context** — follow *Session hygiene* in the `guardrails` skill: a fresh session at a task
-  boundary, compact at a phase boundary right after a commit, never mid-step.
+- **External method skills land in the spine (binding).** Outside method skills (`superpowers`,
+  optional: switch the plugin off, both ship the same skill names) give *disciplines*, not a parallel
+  spec system. Their artifacts MUST land in the spine, never in a `docs/superpowers/` tree: a
+  brainstorming design feeds the **EPIC**, **writing-plans is SUPERSEDED** by the **PLAN**. The
+  verb↔artifact map is in [`docs/development/workflows.md`](docs/development/workflows.md#superpowers--spine).
+  Skillery dogfoods this: its own non-trivial changes are `openspec/changes/` EPICs.
+- **Subagents and context** — follow *Subagent dispatch* and *Session hygiene* in the `guardrails`
+  skill.
 - **Success and failure first** — for every activity, state how the work succeeds and how it fails
-  before you start it. The method is the [`test-strategy`](skills/test-strategy) skill.
+  before you start it ([`test-strategy`](skills/test-strategy)).
 - **Hooks** — hook *intent* is single-sourced in [`hooks.yaml`](hooks.yaml) (see [`docs/development/hooks.md`](docs/development/hooks.md)); git-mechanism hooks run at commit, agent-mechanism hooks run in Claude Code.
 
 GitNexus scope in this repo: the code in `tools/`, `tests/` and skills' `scripts/`. This block lives here only (not in
@@ -135,10 +123,10 @@ leaves both files untouched.
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **skillery**. The lead runs it at two points of a stage:
+This project is indexed by GitNexus as **skillery**. Delivery runs no `impact` or `detect_changes` at stage start or before the stage commit:
 
-- At stage start: the index once, then `impact({target, direction: "upstream"})` per task, on the task's symbols, pasted into the brief; a HIGH or CRITICAL result splits the task as a `D-n` (`epic-delivery`, stage loop, Prepare).
-- Before the stage's last commit: the index, `detect_changes()` and `impact` once.
+- At planning: each task's `impact({target, direction: "upstream"})` lines (at most ten) are pasted into `tasks.md`; the lead copies a task's lines into its brief; a HIGH or CRITICAL result splits the task as a `D-n` (`epic-delivery`, stage loop, Prepare).
+- A new impact run only when a task's scope moves; builders and reviewers run no GitNexus tool.
 - Without a lead, the session runs impact once before its first edit and the change check once before its commit, and brings a HIGH or CRITICAL result to the developer.
 - Re-index with `npx gitnexus analyze --skip-agents-md`; it leaves this block untouched.
 - Never rename with find-and-replace; use `rename`.

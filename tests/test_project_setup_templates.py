@@ -6,6 +6,7 @@ The probe at the end runs the real scaffold.sh into a temporary repository.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -419,6 +420,209 @@ def test_scaffolded_check_all_lists_the_parallel_targets(tmp_path):
         assert command in listed.stdout, command
 
 
+# ---- role-rules 2.7: lane variables and the optional test-control.mk (INV-4) -----------------
+
+GITIGNORE = TPL / "root/dot-gitignore"
+LANES_FIXTURE = ROOT / "tests/fixtures/project-setup/lane-dry-runs.json"
+LANES = ("test", "test-unit", "test-feature", "test-e2e", "test-integration", "test-fast",
+         "profile-tests", "coverage-report")
+# test-changed runs its recipe even under -n (it calls $(MAKE)); a stub uv makes it deterministic.
+CHANGED_CASES = {
+    "test-changed:fallback": ("3", ""),
+    "test-changed:nothing": ("0", ""),
+    "test-changed:paths": ("0", "tests/a_test.py tests/b_test.py"),
+}
+UV_STUB = (
+    "#!/bin/sh\n"
+    'case "$*" in *tests.changed*) printf "%s" "$CHANGED_OUT"; exit "${CHANGED_RC:-0}";; esac\n'
+    'echo "uv $*"\n'
+)
+
+
+def _lane_outputs(repo: Path, stub_dir: Path) -> dict[str, str]:
+    """`make -n` of every test lane in a scaffolded repository, the repository path masked."""
+    stub = stub_dir / "uv"
+    stub.write_text(UV_STUB, encoding="utf-8")
+    stub.chmod(0o755)
+    # Drop an outer make's flags (as under `make validate`): they add "Entering directory" lines.
+    outer = {"MAKEFLAGS", "MFLAGS", "MAKELEVEL"}
+    base_env = {k: v for k, v in os.environ.items() if k not in outer}
+    base_env["PATH"] = f"{stub_dir}{os.pathsep}{os.environ['PATH']}"
+
+    def run(lane: str, **env: str) -> str:
+        out = subprocess.run(["make", "-n", lane], cwd=repo, capture_output=True, text=True,
+                             env={**base_env, **env})
+        return (out.stdout + out.stderr).replace(str(repo), "<REPO>")
+
+    result = {lane: run(lane) for lane in LANES}
+    for key, (rc, out) in CHANGED_CASES.items():
+        result[key] = run("test-changed", CHANGED_RC=rc, CHANGED_OUT=out)
+    return result
+
+
+def _collapse(text: str) -> str:
+    return "\n".join(re.sub(r"[ \t]+", " ", line).strip() for line in text.splitlines())
+
+
+def test_makefile_includes_the_optional_test_control_file_and_calls_pytest_through_a_variable():
+    text = _text(MAKEFILE)
+    assert re.search(r"^-include test-control\.mk$", text, re.M)
+    assert re.search(r"^PYTEST\s+\?= uv run pytest$", text, re.M)
+    assert re.search(r"^PARALLEL\s+\?=[ \t]*$", text, re.M)
+    for lane in ("test", "test-unit", "test-feature", "test-e2e", "test-integration", "test-fast"):
+        assert "$(PYTEST)" in _make_target(text, lane), lane
+        assert "uv run pytest" not in _make_target(text, lane), lane
+
+
+def test_gitignore_ignores_the_testmon_data():
+    assert re.search(r"^\.testmondata\*$", _text(GITIGNORE), re.M)
+
+
+def test_gitignore_ignores_the_quiet_gate_logs():
+    assert re.search(r"^\.gates/$", _text(GITIGNORE), re.M)
+
+
+@needs_make
+def test_every_lane_without_test_control_is_unchanged(tmp_path):
+    """INV-4: no test-control.mk, so each lane's dry run equals the one recorded before the change."""
+    repo = tmp_path / "repo"
+    _scaffold(repo)
+    assert not (repo / "test-control.mk").exists()
+    recorded = json.loads(_text(LANES_FIXTURE))
+    stubs = tmp_path / "bin"
+    stubs.mkdir()
+    # $(PARALLEL) is empty, so a lane may gain a blank: compare with runs of blanks collapsed.
+    assert {k: _collapse(v) for k, v in _lane_outputs(repo, stubs).items()} == {
+        k: _collapse(v) for k, v in recorded.items()}
+
+
+QUEUE_TAG = "v0.41.0"  # newest rdf-persistence tag, read 2026-12-14 (RISK-6)
+QUEUE_GIT = "https://github.com/meaningfy-ws/rdf-persistence.git"
+
+
+def _queued_repo(tmp_path: Path) -> tuple[Path, dict[str, str]]:
+    """An opted-in repository and an environment with a stub uv and no CI variable."""
+    repo = tmp_path / "repo"
+    _scaffold(repo, "--test-queue")
+    stubs = tmp_path / "bin"
+    stubs.mkdir()
+    (stubs / "uv").write_text(UV_STUB, encoding="utf-8")
+    (stubs / "uv").chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if k != "CI"}
+    return repo, {**env, "PATH": f"{stubs}{os.pathsep}{env['PATH']}"}
+
+
+def _dry(repo: Path, env: dict[str, str], lane: str, **extra: str) -> str:
+    out = subprocess.run(["make", "-n", lane], cwd=repo, capture_output=True, text=True, env={**env, **extra})
+    return out.stdout + out.stderr
+
+
+@needs_make
+def test_a_project_opts_in_to_the_test_queue(tmp_path):
+    repo, env = _queued_repo(tmp_path)
+    assert (repo / "test-control.mk").is_file()
+    assert "rdf_persistence_test_control.run_queue -- pytest" in _dry(repo, env, "test-fast")
+    seed = _dry(repo, env, "test-seed")
+    assert "run_queue --" in seed and "--testmon" in seed
+    # `-m` turns testmon's selection off unless forced (test-strategy, seed facts).
+    assert "--testmon --testmon-forceselect" in _dry(repo, env, "test-changed")
+    pyproject = _text(repo / "pyproject.toml")
+    assert '"rdf-persistence-test-control==0.41.0"' in pyproject
+    assert f'rdf-persistence-test-control = {{ git = "{QUEUE_GIT}", tag = "{QUEUE_TAG}", subdirectory = "test-control" }}' in pyproject
+    assert f'rdf-persistence = {{ git = "{QUEUE_GIT}", tag = "{QUEUE_TAG}" }}' in pyproject
+    assert "<<" not in pyproject
+    assert "[tool.uv.sources]" in pyproject
+    # rdf-persistence 0.41.0 pins linkml-runtime 1.12.1 (click>=8.2); an older linkml cannot resolve.
+    assert '"linkml==1.12.1"' in pyproject
+
+
+@needs_make
+def test_a_project_does_not_opt_in_to_the_test_queue(tmp_path):
+    repo = tmp_path / "repo"
+    _scaffold(repo)
+    assert not (repo / "test-control.mk").exists()
+    pyproject = _text(repo / "pyproject.toml")
+    assert "rdf-persistence" not in pyproject and "tool.uv.sources" not in pyproject and "<<" not in pyproject
+
+
+LANE_CHECK = "tests/unit/test_lanes.py"
+
+
+def _run_lane_check(repo: Path) -> subprocess.CompletedProcess:
+    """The scaffolded check, run by skillery's own pytest (nothing is installed or synced)."""
+    return subprocess.run(
+        [sys.executable, "-m", "pytest", str(repo / LANE_CHECK), "--rootdir", str(repo),
+         "-c", str(repo / "pytest.ini"), "-p", "no:cacheprovider", "-rs"],
+        cwd=repo, capture_output=True, text=True,
+    )
+
+
+@needs_make
+def test_the_queue_profile_writes_the_lane_check_and_it_passes(tmp_path):
+    repo, _ = _queued_repo(tmp_path)
+    assert (repo / LANE_CHECK).is_file()
+    done = _run_lane_check(repo)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+@needs_make
+def test_no_lane_check_without_the_test_queue(tmp_path):
+    repo = tmp_path / "repo"
+    _scaffold(repo)
+    assert not (repo / LANE_CHECK).exists()
+
+
+@needs_make
+@pytest.mark.parametrize("lane, recipe", [
+    ("test-serial-dist", '$(PYTEST) $(TEST_PATH) -n auto -m "unit and not quarantine"'),
+    ("test-quarantined", '$(PYTEST) $(TEST_PATH) $(PARALLEL) -m "unit"'),
+    ("test-or-unparenthesised", '$(PYTEST) $(TEST_PATH) $(PARALLEL) -m "unit and not quarantine or feature"'),
+    ("test-or-no-parens", '$(PYTEST) $(TEST_PATH) $(PARALLEL) -m "unit or feature and not quarantine"'),
+    ("test-single-quoted", "$(PYTEST) $(TEST_PATH) $(PARALLEL) -m 'unit'"),
+    ("test-unquoted", "$(PYTEST) $(TEST_PATH) $(PARALLEL) -m unit"),
+    ("test-seed-extra", '$(SEED_RUN) pytest $(TEST_PATH) --testmon -m "unit"'),
+])
+def test_the_lane_check_names_a_lane_added_without_its_rules(tmp_path, lane, recipe):
+    repo, _ = _queued_repo(tmp_path)
+    with (repo / "Makefile").open("a", encoding="utf-8") as makefile:
+        makefile.write(f"\n{lane}:\n\t@ {recipe}\n")
+    done = _run_lane_check(repo)
+    assert done.returncode != 0
+    assert f"lane {lane}" in done.stdout
+
+
+@needs_make
+def test_the_lane_check_names_a_failing_lane_once(tmp_path):
+    repo, _ = _queued_repo(tmp_path)
+    with (repo / "Makefile").open("a", encoding="utf-8") as makefile:
+        makefile.write('\ntest-twice:\n\t@ $(PYTEST) a -m "unit"\n\t@ $(PYTEST) b -m "feature"\n')
+    done = _run_lane_check(repo)
+    assert done.returncode != 0
+    assert done.stdout.count("lane test-twice") == 1
+
+
+@needs_make
+def test_the_lane_check_is_skipped_without_the_profile(tmp_path):
+    repo, _ = _queued_repo(tmp_path)
+    (repo / "test-control.mk").unlink()
+    done = _run_lane_check(repo)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "skipped" in done.stdout and "test-control.mk" in done.stdout
+
+
+@needs_make
+def test_ci_never_queues(tmp_path):
+    repo, env = _queued_repo(tmp_path)
+    out = _dry(repo, env, "test-fast", CI="1")
+    assert "uv run pytest" in out and "run_queue" not in out and "@workers" not in out
+
+
+def test_the_recorded_lanes_cover_every_test_lane():
+    recorded = json.loads(_text(LANES_FIXTURE))
+    assert set(recorded) == set(LANES) | set(CHANGED_CASES)
+    assert all(recorded.values())
+
+
 def test_the_gate_reference_splits_light_ci_from_the_parallel_local_gate():
     text = _text(CI_REFERENCE)
     assert "light" in text.lower() and "make check-all" in text and "-j" in text
@@ -641,7 +845,8 @@ def test_pyproject_template_configures_pyright_for_the_diagnostics_reader():
 
     text = _text(TPL / "root/pyproject.toml.tmpl")
     for placeholder, value in (
-        ("<<UI_PY_DEPS>>", ""), ("<<PYTHON_VERSION>>", "3.12"), ("<<PACKAGE>>", "mypkg"),
+        ("<<UI_PY_DEPS>>", ""), ("<<TEST_QUEUE_DEPS>>", ""), ("<<TEST_QUEUE_SOURCES>>", ""),
+        ("<<PYTHON_VERSION>>", "3.12"), ("<<PACKAGE>>", "mypkg"),
         ("<<PROJECT_SLUG>>", "my-proj"), ("<<DESCRIPTION>>", "d"),
     ):
         text = text.replace(placeholder, value)
@@ -649,3 +854,26 @@ def test_pyproject_template_configures_pyright_for_the_diagnostics_reader():
     assert pyright["include"] == ["mypkg", "tests"]
     assert pyright["pythonVersion"] == "3.12"
     assert pyright["typeCheckingMode"] == "basic"
+
+
+@needs_bash
+def test_a_doc_only_repository_asks_for_the_queue(tmp_path):
+    done = subprocess.run(
+        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "-a", "doc-only", "--test-queue",
+         "--no-lock", "--target", str(tmp_path)],
+        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+    )
+    assert done.returncode == 2
+    assert "--test-queue needs a Python package" in done.stderr
+    assert not list(tmp_path.iterdir())
+
+
+@needs_bash
+@pytest.mark.parametrize("archetype", ["product", "library"])
+def test_test_queue_is_accepted_for_a_python_archetype(tmp_path, archetype):
+    done = subprocess.run(
+        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "-a", archetype, "--test-queue",
+         "--no-lock", "--no-docs", "--no-infra", "--target", str(tmp_path)],
+        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr

@@ -6,7 +6,9 @@ model, effort, tools, rules activity and guard patterns. The lint holds each cat
 row, the role and activity tables are rendered from it, hooks find a call's role from its agent type,
 and one audit shows how subagents ran. Created by `agent-runtime`; the rules that act on spawns,
 bypasses and kills are added by `role-rules`.
+
 ## Requirements
+
 ### Requirement: One data file states what each role may use
 `skills/guardrails/assets/role-inventory.json` SHALL be the one source, per role, of the model, the
 effort, the agents that have the role, the tools an agent may list, the rules activity, how a spawn
@@ -87,3 +89,117 @@ judge. It SHALL print counts and names only, never prompt or command text (DEC-1
 - **WHEN** an audited EPIC has 40 spawns and 1 warning
 - **THEN** the last line reads `warnings 1 of 40 spawns (2.5 %)`
 
+### Requirement: A repository file adapts the inventory
+A repository MAY hold `docs/navigator/role-inventory.json`; a list it gives SHALL replace the
+catalogue's list of the same key. It SHALL NOT change a mode: the key `modes` in it SHALL be reported
+to the calling model and ignored (DEC-12, DEC-17, D-6).
+
+#### Scenario: A repository replaces a list
+- **WHEN** `docs/navigator/role-inventory.json` gives `roles.builder.deny_commands` an empty list
+- **THEN** a builder in that repository is held only to the commands denied to every subagent
+
+#### Scenario: A repository tries to change a mode
+- **WHEN** the repository's file holds the key `modes`
+- **THEN** the key is reported to the calling model and ignored
+
+### Requirement: Denied commands apply to subagents only
+Denied commands SHALL apply only to a call that has an `agent_id`; a session started as an agent
+(`--agent`) and the lead SHALL NOT be held to them. An `unlisted` subagent SHALL be held to the commands
+denied to every subagent (D-6, INV-1).
+
+#### Scenario: An agent runs as the main session
+- **WHEN** a session started with `--agent ops-watch` runs a command, so the call has an `agent_type` and no `agent_id`
+- **THEN** its role is `watch`, and the commands denied to every subagent are not denied to it
+
+#### Scenario: A project agent without a role
+- **WHEN** a hook receives a call of the project's own agent `data-loader`, which no row names
+- **THEN** its role is `unlisted`, and the commands denied to every subagent are denied to it
+
+### Requirement: A spawn names an agent with a model, or passes one
+In the mode `warn`, the spawn rule SHALL let the spawn run and tell the caller when the agent's row asks
+for a model, or no row names the agent, and the spawn passes none, and when a fork's prompt has no line
+`fork-reason:`. In the mode `deny` it SHALL refuse the same spawns. Each warning SHALL end in
+`[role-rule: spawn-model]`. The mode SHALL change to `deny` only with the audit of one delivered EPIC of
+at least 20 spawns in which the warnings of the spawn and bypass rules stayed under 5 % of the spawns
+(DEC-14, D-10).
+
+#### Scenario: A general agent without a model
+- **WHEN** the lead spawns `general-purpose` and passes no model
+- **THEN** the spawn runs and the lead reads that it must pass a model or name a catalogue agent
+
+#### Scenario: A catalogue agent by name
+- **WHEN** the lead spawns `meaningfy-building:implementer` and passes no model
+- **THEN** the spawn runs without a warning
+
+#### Scenario: A fork without a reason
+- **WHEN** the lead forks itself and the prompt has no `fork-reason:` line
+- **THEN** the fork runs and the lead reads that a fork needs a stated reason
+
+### Requirement: The sandbox bypass stays inside the role's command families
+In the mode `warn`, the bypass rule SHALL tell the caller, with the marker `[role-rule: sandbox-bypass]`,
+when a Bash call bypasses the sandbox and a part of the command is neither harmless nor in a command family
+of the role; in the mode `deny` it SHALL refuse the call (DEC-14, D-10).
+
+#### Scenario: A test run with the bypass
+- **WHEN** a builder bypasses the sandbox for `cd /w && uv run pytest tests/a.py`
+- **THEN** the call runs without a warning
+
+#### Scenario: A command outside the families
+- **WHEN** a builder bypasses the sandbox for `uv run pytest tests/a.py && rm -rf build`
+- **THEN** the call runs and the builder reads that `rm -rf build` may not use the bypass
+
+### Requirement: A subagent does not kill processes by pattern
+Every subagent's `pkill -f` and `killall` SHALL be denied, bare or inside a wrapper such as `timeout` or
+`bash -c`, with the advice to kill the process id it started. The denial SHALL hold when the inventory is
+missing or broken. The lead's SHALL NOT be denied. When the person has set the guard engine to its loose
+mode, the denial SHALL become a warning (DEC-17, D-9, D-10, INV-2).
+
+#### Scenario: A wrapped kill
+- **WHEN** a builder runs `timeout 60 bash -c 'pkill -f pytest'`
+- **THEN** the call is denied and names the way to stop only its own process
+
+#### Scenario: The inventory is broken
+- **WHEN** the inventory is not valid JSON and a subagent runs `killall node`
+- **THEN** the call is denied and the reason says that the inventory cannot be read
+
+#### Scenario: The engine is in its loose mode
+- **WHEN** the person has set the loose mode and a subagent runs `pkill -f pytest`
+- **THEN** the call runs and the subagent reads the advice to kill only the process it started
+
+### Requirement: Opponent roles have named agents (stage 3)
+`skills/guardrails/assets/role-inventory.json` SHALL hold a row for each opponent role, each with the
+model `sonnet`, `spawn: named` and the tools listed here: `attacker` with the agent `plan-attacker`
+(Read, Grep, Glob), `gate-reader` with the agent `gate-runner` (Read, Grep, Glob, Skill) and
+`verifier` with the agent `verifier` (Read, Grep, Glob, Bash), the agent `verifier` being the
+agent `checker` renamed, so that `checker` stands in no `agents` list. A plan attack, a gate run and
+a verification SHALL be dispatched by these names and not as general-purpose subagents (DEC-7, D-12).
+
+#### Scenario: A plan attack is dispatched
+- **WHEN** the planner dispatches the attack on a PLAN
+- **THEN** it spawns `plan-attacker`, whose row names the model `sonnet` and the tools Read, Grep and Glob
+
+#### Scenario: The verifier replaces the checker
+- **WHEN** `make lint` reads the inventory after the rename
+- **THEN** the agent `verifier` stands in the `verifier` row, `checker` stands in no list, and an `Edit` tool in `agents/verifier.md` fails the lint
+
+#### Scenario: A gate run is dispatched
+- **WHEN** the lead dispatches gate run 1
+- **THEN** it spawns `gate-runner` and not a general-purpose subagent
+
+### Requirement: Agents drop MCP tools their audit shows unused (stage 3)
+An agent of the catalogue SHALL drop an MCP tool from its `tools:` list when the role-inventory audit
+shows that agents of its role did not use it, and `team-lead` SHALL load `epic-delivery` only and
+drop GitNexus and Serena, since delivery runs no `impact`. No tool SHALL be dropped without the audit
+evidence in the task's report (DEC-10, D-13; stage-sessions DEC-6).
+
+#### Scenario: An unused tool is dropped
+- **WHEN** the audit shows `implementer` called no `mcp__ast-grep__find_code` in its runs
+- **THEN** the tool leaves `agents/implementer.md`, and the task's report names the audit rows
+
+#### Scenario: No audit evidence
+- **WHEN** a task would drop an MCP tool and the audit has no row for it
+- **THEN** the tool stays and the task reports that no evidence was found
+
+#### Scenario: The team lead's tools
+- **WHEN** `agents/team-lead.md` is changed under this requirement
+- **THEN** it loads only the `epic-delivery` skill and lists no GitNexus or Serena tool

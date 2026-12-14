@@ -51,8 +51,21 @@ propose            → author the EPIC (proposal.md, Shape-Up shape)
 During `apply`, the lead runs the PLAN stage by stage with a small agent team (prepare, build,
 challenge, decide and fix, check, merge), scaled by the EPIC's appetite; when the EPIC delivers or
 changes a use case, the acceptance demo comes before `archive`. A stage ends with a hand-over note
-committed as its pull request's last commit; one session runs the EPIC from its first stage to its
-archive, offering a compaction on that note after each merge. The loop is owned by [`epic-delivery`](../../skills/epic-delivery/SKILL.md).
+committed as its pull request's last commit; each stage runs in a fresh session: after a stage merge the
+lead ends the turn and advises starting one from that note. The loop is owned by [`epic-delivery`](../../skills/epic-delivery/SKILL.md).
+
+Worked example, a stage under this flow (repository on `merge-on: local-gates`):
+
+```
+$ skills/epic-delivery/scripts/quiet-gate.sh .gates/check-all.log make check-all
+PASS make check-all @3f9a1c2 log:.gates/check-all.log
+$ sha=$(skills/epic-delivery/scripts/merge-ready.sh local-gates 42 3f9a1c2 my-change) && gh pr merge 42 --match-head-commit "$sha" --admin --merge --delete-branch
+ci: pending (advisory)
+stage 2 merged; start a fresh session: <Prompt from the hand-over note>
+```
+
+The gate prints one verdict line (and at most 20 failure lines on FAIL), the merge checks the gated
+commit and the review but not CI, and the lead stops at the advice; the next stage opens in a new session.
 The phases navigator shows are in [`navigator.md`](../environment/navigator.md); their order is owned by `epic-delivery`.
 
 ### Work shaping (seed → gated PLAN)
@@ -151,21 +164,23 @@ skill. A repository changes the patterns through `extends`, giving the whole `ac
 
 The `reviews` of [`epic-delivery.workflow.json`](../../skills/epic-delivery/assets/workflows/epic-delivery.workflow.json)
 give, per appetite, the reviewers, lenses, check and tester of a stage. From MEDIUM up the tester
-runs on its condition, stated once in `epic-delivery`'s stage loop (Prepare). From MEDIUM up the
-`challenge` reads two grouped runs (L1 with L2; L3 with L4 and L5) by default, and `reviewers` is
-the ceiling a turn may spawn. From LARGE up the five single lenses run when the lead's mark records a
-risk for the stage (`risk_reviewers`), and each entry also has a `small_stage`:
+runs on its condition, stated once in `epic-delivery`'s stage loop (Prepare), which includes a
+stage that touches a security surface. Each stage gets one `correctness`+`design` run, and
+`reviewers` is the ceiling a turn may spawn. From MEDIUM up the last stage's run gives way to the
+epic-end set. From LARGE up the deep review, three runs (`correctness`, `design`, `security`), runs
+when the lead's mark records a risk for the stage (`risk_reviewers`), and each entry from LARGE up
+also has a `small_stage`:
 
 ```json
-"small_stage": { "max_added_lines": 600, "reviewers": 2, "lenses": [["L1", "L2"], ["L3", "L4", "L5"]] }
+"small_stage": { "max_added_lines": 150, "reviewers": 0, "lenses": [], "exclude": ["tests/", "docs/"] }
 ```
 
-It marks a stage whose added lines are at or under the limit: the two grouped runs stay, with no
-decision to record. When the lead may use it, and what it records, are owned by
+It marks a stage whose added lines, outside the excluded folders, are at or under the limit: no
+review run, and the PR body says `review: skipped (small stage)`. When the lead may use it, and what it records, are owned by
 [`epic-delivery`](../../skills/epic-delivery/SKILL.md) (*The loop of a stage*); navigator shows the
 small figure beside the full set and checks the over-spawn against the full set; at MEDIUM there is
 no small figure to show. A repository can
-change the limit or the groups in its own `docs/navigator/epic-delivery.workflow.json`; as with
+change the limit or the lenses in its own `docs/navigator/epic-delivery.workflow.json`; as with
 `gates`, it then gives the whole `reviews` object.
 
 #### Delivery decisions

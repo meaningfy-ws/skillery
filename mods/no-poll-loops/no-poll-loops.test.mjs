@@ -6,7 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { check, MESSAGE } from "./no-poll-loops.mjs";
+import { check, MESSAGE, TAIL_MESSAGE } from "./no-poll-loops.mjs";
 
 const SCRIPT = fileURLToPath(new URL("./no-poll-loops.mjs", import.meta.url));
 
@@ -255,6 +255,104 @@ for (const command of [
 ]) {
   test(`wrapper allows: ${JSON.stringify(command)}`, () => assert.equal(check(command), null));
 }
+
+// ---- waits built from tail (role-rules D-9; tests/features/wait-hook.feature) ----------------------
+
+// Each example of wait-hook.feature, then the variants of D-9.
+const TAIL_DENIED = [
+  "timeout 590 tail --pid=4711 -f /dev/null",
+  "tail -f run.log | grep -m1 exit",
+  "tail -F run.log | tr a b | grep -q exit",
+  "tail --follow run.log | grep --max-count=1 exit",
+  "timeout 590 tail -f run.log",
+  "tail --pid 4711 -f /dev/null",
+  "tail --pid=4711 x",
+  "tail -f run.log | grep -m 1 exit",
+  "tail -f run.log | grep -qE exit",
+  "tail -f run.log | grep -Eq exit",
+  "tail -f run.log | grep --quiet exit",
+  "tail -f run.log | grep --silent exit",
+  "tail -f run.log |& grep -m1 exit",
+  "tail -fn 5 run.log | grep -m1 exit",
+  "tail --follow=name run.log | grep -q exit",
+  "tail -f run.log | nice grep -m1 exit",
+  "ls && tail -f run.log | grep -m1 exit",
+  "timeout 5 tail --follow run.log",
+  "timeout -k 5 590 tail -F run.log",
+];
+const TAIL_ALLOWED = [
+  "tail -n 40 run.log",
+  "tail -n 40 run.log | grep -m1 FAILED",
+  "tail -f run.log",
+  "timeout 600 make lint",
+  "echo 'tail --pid=1'",
+  "timeout 600 gh run watch 1",
+  "timeout 600 tail -n 40 run.log",
+  "tail -f run.log | grep exit",
+  "tail -f run.log || grep -m1 exit",
+  "tail -f run.log; grep -m1 exit f",
+  "tail -f run.log & grep -m1 exit f",
+  "tail -f run.log | tee out; grep -q x f",
+  "tail -f run.log | cat\ngrep -m1 exit f",
+  "grep -m1 exit f | tail -f x",
+  "echo 'tail -f x | grep -m1 y'",
+  "tail -f run.log | grep -n exit",
+];
+
+for (const command of TAIL_DENIED) {
+  test(`tail denies: ${JSON.stringify(command)}`, () => assert.equal(check(command), TAIL_MESSAGE));
+}
+for (const command of TAIL_ALLOWED) {
+  test(`tail allows: ${JSON.stringify(command)}`, () => assert.equal(check(command), null));
+}
+
+test("tail message says to run once in the background and wait for its notice", () => {
+  assert.match(TAIL_MESSAGE, /in the background/);
+  assert.match(TAIL_MESSAGE, /notice/);
+});
+test("CLI: a tail wait exits 2 with the tail message", () => {
+  const r = run(hookJson("timeout 590 tail -f run.log"));
+  assert.equal(r.status, 2);
+  assert.equal(r.stderr.trim(), TAIL_MESSAGE);
+});
+
+// INV-1: each denied shape is denied under every wrapper the hook reads, except timeout (itself a shape).
+const NO_TIMEOUT = SKIPPERS.filter((s) => !s.includes("timeout"));
+const TAIL_SHAPES = TAIL_DENIED.filter((s) => !s.includes("timeout"));
+for (const shell of SHELLS) {
+  for (const shape of TAIL_SHAPES) {
+    test(`tail wrapped denies: ${shell} ${JSON.stringify(shape)}`, () =>
+      assert.equal(check(`${shell} ${sq(shape)}`), TAIL_MESSAGE));
+  }
+}
+for (const skipper of NO_TIMEOUT) {
+  for (const shape of TAIL_SHAPES) {
+    test(`tail wrapped denies: ${skipper} ${JSON.stringify(shape)}`, () =>
+      assert.equal(check(`${skipper} ${shape}`), TAIL_MESSAGE));
+  }
+  test(`tail wrapped denies: ${skipper} bash -c timeout tail`, () =>
+    assert.equal(check(`${skipper} bash -c ${sq("timeout 590 tail -f run.log")}`), TAIL_MESSAGE));
+  test(`tail wrapped denies: pipeline ending in ${skipper} grep`, () =>
+    assert.equal(check(`tail -f run.log | ${skipper} grep -m1 exit`), TAIL_MESSAGE));
+}
+for (const shell of SHELLS) {
+  for (const command of TAIL_ALLOWED.filter((c) => !c.includes("\n"))) {
+    test(`tail wrapped allows: ${shell} ${JSON.stringify(command)}`, () => assert.equal(check(`${shell} ${sq(command)}`), null));
+  }
+}
+
+for (const command of [
+  "timeout 5 bash -c 'tail -f f'",
+  "timeout 5 sh -c \"tail -f f | grep -m1 x\"",
+  "timeout -s KILL 5 tail -f f",
+  "timeout --signal=KILL 5 tail -f f",
+  "timeout --kill-after=2 5 tail -f f",
+  "timeout 5 sh -c \"tail -f x\"",
+]) {
+  test(`timeout follow denies: ${command}`, () => assert.equal(check(command), TAIL_MESSAGE));
+}
+test("timeout around a non-following tail in a shell is allowed", () =>
+  assert.equal(check("timeout 5 sh -c 'tail -n 5 f'"), null));
 
 test("a command beyond the 64 KB cap is allowed unchecked", () =>
   assert.equal(check("while true; do sleep 1; done; " + "x".repeat(70000)), null));

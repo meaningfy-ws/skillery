@@ -2,8 +2,8 @@
 
 Navigator is a small add-on for Claude Code. It shows, while you work, which change you are on,
 how far its tasks have got, which step of the Meaningfy workflow you are in, and which skills and
-subagents are running. When a step of the workflow is skipped, it says so, and in strict mode (the
-default) it refuses the actions that need a passed check. It works through command hooks, and it
+subagents are running. When a step of the workflow is skipped, it says so, and in strict mode (a
+repository opts in to it) it refuses the actions that need a passed check. It works through command hooks, and it
 works in the terminal (CLI) and in the desktop app. Why it exists, and how it compares with LangGraph and other tools, is in
 [`workflow-engine.md`](workflow-engine.md).
 
@@ -135,7 +135,7 @@ pick a workflow. The globs are in the `gates` of each workflow file.
 A phase may also limit the model's tools. In EPIC shaping all six phases refuse `Edit`, `Write` and
 `NotebookEdit` on any file of the repository outside `openspec/` and `docs/`, so shaping cannot
 change code. The refusal names the phase and the file and says to ask you; typing `navigator: loose`
-lifts it, as it lifts every strict check. A file outside the repository is not limited. A phase
+lifts it, as it lifts every strict check (a repository is loose unless it opts in to strict). A file outside the repository is not limited. A phase
 states this with `deny` rules (tools, paths, and `except` paths) in its workflow file. Once a change
 has a ticked task, loading `clarity-gate` or `openspec-update-change` no longer switches to EPIC
 shaping, so a re-gate in the middle of a build leaves the delivery where it is.
@@ -227,15 +227,16 @@ warnings, then session hygiene, and unused skills last.
 
 ## Loose and strict
 
-Strict is the default: navigator acts on the actions below and warns about the rest. A repository
-becomes loose, where navigator only warns (the spawn rule below still refuses), with a workflow file of its own,
+Loose is the default: navigator only warns (the spawn rule below still refuses). A repository opts in
+to strict, where navigator acts on the actions below and warns about the rest, with a workflow file of its own,
 `docs/navigator/epic-delivery.workflow.json`:
 
 ```json
-{ "name": "epic-delivery", "extends": "epic-delivery", "mode": "loose" }
+{ "name": "epic-delivery", "extends": "epic-delivery", "mode": "strict" }
 ```
 
-A file that cannot be read, or two files that disagree on the mode, keep the repository strict.
+No file, or files that name no mode or only loose, give loose. A file that cannot be read, or two files
+that disagree on the mode, keep the repository strict: the safe side stays.
 
 A repository whose files live elsewhere changes a glob with `extends`. The merge is shallow: a field
 you give replaces the whole field of the default. To move the use-case glob, give the full `gates`
@@ -347,7 +348,7 @@ A gate that has not passed is not a dead end. Three ways get past it, in this or
    so accepting it covers that content only; an edit asks again. The reason goes to the change's
    `deviations.md`.
 3. **Go loose.** `navigator: loose` (or `/navigator mode loose`) lifts every strict check for the
-   session, and `navigator: strict` puts them back. Reach for it last: it lifts the protected
+   session of a strict repository, and `navigator: strict` puts them back (or turns them on in a loose one). Reach for it last: it lifts the protected
    paths as well.
 
 ### The person's verbs
@@ -404,7 +405,54 @@ refuses the spawn and Claude retries without a model, on the caller's. This happ
 missing from the thresholds file's `model_rank`, or when the file is missing.
 
 `/navigator mode loose|strict` switches this session either way: drop a strict repo
-to loose, or try strict in a loose one. The next session follows the repository again.
+to loose, or try strict in a loose one (the default). The next session follows the repository again.
+
+## The role rules
+
+Four rules hold a session's agents to their role. What a role is, and which agent plays it, is the
+inventory of [`guardrails`](../../skills/guardrails/SKILL.md) (`assets/role-inventory.json`); Navigator
+only applies it. The rules run in this order on every tool call:
+
+1. **Inventory notes** warns when the inventory, or a repository file over it, could not be used.
+2. **Denied commands** refuses a subagent's `Bash` command that matches a denied entry. One entry
+   holds for every subagent: killing by pattern (`pkill -f`, `killall`). A role's row may add more.
+3. **Spawn model** warns when an `Agent` spawn passes no model for an agent that needs one, or a
+   fork gives no reason.
+4. **Sandbox bypass** warns when a command run with the sandbox off is outside the command families
+   of the caller's role.
+
+Only the second refuses; the others warn, as long as the inventory's `modes` say `warn`. Each text ends in `[role-rule: <id>]`, so you can tell which
+rule spoke.
+
+### A refused kill
+
+A builder runs `pkill -f vite` to stop the dev server it started. Navigator refuses the call and
+tells it that this kills every process that matches, also another session's, and to kill the process
+id it started. The builder starts the server with `npm run dev &`, keeps `$!`, and later runs
+`kill <pid>`. A cd, a `uv run` or a quoted word in front does not hide the kill.
+
+### A repository's own list
+
+A repository may keep `docs/navigator/role-inventory.json` and replace the `deny_commands` list of a
+role the shipped inventory knows, for instance to let its builders run a lane the shipped list holds
+back. Nothing else is taken from it: another key, an unknown role or a file that does not parse is
+ignored, and the first rule warns on each call and names what it ignored. The kill entry cannot be
+removed this way.
+
+### What does not work
+
+- **Without the bundle.** The shipped inventory is a copy at `data/role-inventory.json` that the
+  bundle build adds; in this repository the hook reads the original. When neither is readable, only
+  the kill rule holds, and every caller is unknown to the other rules. The first rule warns with the
+  file and the reason.
+- **Outside git.** With no repository there is no session for Navigator, so none of the four rules
+  runs. That is accepted.
+- **A kill in a form it cannot recognise**, such as `pgrep vite | xargs kill`, passes. A command too
+  deeply nested to read in full is still matched on its raw text, only to deny; past 200,000
+  characters a subagent's such command is refused unread. Quotes do not hide a kill: `pkill "-f" x`
+  is refused like `pkill -f x`.
+- **Loose mode and `NAVIGATOR_DISABLE=1`.** In loose mode the refusal is a warning; disabled, nothing
+  is checked (see [Loose and strict](#loose-and-strict)).
 
 ## Commands
 
@@ -437,7 +485,7 @@ accept a deviation.
 To run one session without navigator, start it with `NAVIGATOR_DISABLE=1` in the environment: every hook
 allows everything. You also need it when navigator itself breaks (a failed load, an error or no answer in
 25 seconds): then a ship, merge, publish or archive in a repository with `openspec/` or `docs/navigator/`
-is denied with the error named, and every other call goes through. A repository already known to be loose
-(a cached loose mode for the session, or a workflow file saying `"mode": "loose"`) is not denied.
+is denied with the error named, and every other call goes through. A repository known to be loose (a cached
+loose mode for the session, or, by default, no workflow file naming `"mode": "strict"`, none unreadable) is not denied.
 
 Developers changing navigator: see [`docs/development/mods.md`](../development/mods.md).

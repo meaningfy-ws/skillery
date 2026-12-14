@@ -3,7 +3,7 @@
   "modes": {"spawn-model": "warn", "sandbox-bypass": "warn"},
   "command_families": {
     "harmless": ["cd", "echo", "printf", "true", "test", "head", "tail", "cut", "sort", "uniq", "wc", "cat", "grep", "ls"],
-    "git-write": ["git add", "git commit", "git push", "git fetch", "git pull", "git worktree", "git status", "gh"],
+    "git-write": ["git add", "git commit", "git push", "git fetch", "git pull", "git worktree", "git status", "git log", "git diff", "gh"],
     "env-sync": ["uv sync", "uv lock", "uv pip", "uv tool", "npm install", "npm ci", "npx"],
     "test-run": ["pytest", "make", "tox", "npm test", "node --test"],
     "containers": ["docker", "podman"]
@@ -26,7 +26,12 @@
       "model": "sonnet", "effort": "medium", "agents": ["implementer"], "played_by": [],
       "spawn": "named", "activity": "coding",
       "tools": {"allow": ["Read", "Edit", "Write", "Glob", "Grep", "Bash", "ToolSearch", "mcp__serena__*", "mcp__ast-grep__*"]},
-      "bypass": ["git-write", "env-sync", "test-run", "containers"], "deny_commands": []},
+      "bypass": ["git-write", "env-sync", "test-run", "containers"],
+      "deny_commands": [
+        {"id": "heavy-lane", "match": ["make test", "make test-fast", "make test-seed", "make check-all", "make validate", "make generate", "pytest --testmon"],
+         "message": "This lane belongs to the lead. Run your task gate, `make test-changed`, and report."},
+        {"id": "env-sync", "match": ["uv sync"],
+         "message": "This changes the shared environment. Report the missing dependency to the lead."}]},
     "fixer": {
       "model": "sonnet", "effort": "medium", "agents": [], "played_by": ["implementer"],
       "spawn": "named", "activity": "coding",
@@ -34,14 +39,14 @@
     "reviewer-single": {
       "model": "sonnet", "agents": ["code-reviewer", "infra-reviewer"], "played_by": [],
       "spawn": "named", "activity": "code-review",
-      "tools": {"allow": ["Read", "Grep", "Glob", "Bash", "Skill", "ToolSearch", "mcp__serena__*"]},
+      "tools": {"allow": ["Read", "Grep", "Glob", "Bash", "Skill", "ToolSearch"]},
       "bypass": ["test-run"], "deny_commands": []},
     "reviewer-merged": {
       "model": "opus", "agents": [], "played_by": ["code-reviewer", "general-purpose"],
       "spawn": "named", "activity": "code-review",
       "bypass": ["test-run"], "deny_commands": []},
-    "checker": {
-      "model": "sonnet", "effort": "low", "agents": ["checker"], "played_by": [],
+    "verifier": {
+      "model": "sonnet", "effort": "low", "agents": ["verifier"], "played_by": [],
       "spawn": "named", "activity": "code-review",
       "tools": {"allow": ["Read", "Grep", "Glob", "Bash"]},
       "bypass": ["test-run"], "deny_commands": []},
@@ -69,13 +74,15 @@
       "model": "haiku", "agents": ["Explore"], "played_by": [],
       "spawn": "model",
       "bypass": [], "deny_commands": []},
-    "attack": {
-      "model": "opus", "agents": [], "played_by": ["general-purpose"],
-      "spawn": "model",
-      "bypass": ["test-run"], "deny_commands": []},
-    "gate-run-1": {
-      "model": "opus", "agents": [], "played_by": ["general-purpose"],
-      "spawn": "model",
+    "attacker": {
+      "model": "sonnet", "agents": ["plan-attacker"], "played_by": [],
+      "spawn": "named",
+      "tools": {"allow": ["Read", "Grep", "Glob"]},
+      "bypass": [], "deny_commands": []},
+    "gate-reader": {
+      "model": "sonnet", "agents": ["gate-runner"], "played_by": [],
+      "spawn": "named",
+      "tools": {"allow": ["Read", "Grep", "Glob", "Skill"]},
       "bypass": ["test-run"], "deny_commands": []},
     "gate-run-2": {
       "model": "sonnet", "agents": [], "played_by": ["general-purpose"],
@@ -99,17 +106,17 @@
       "bypass": ["test-run", "git-write", "env-sync", "containers"], "deny_commands": []}
   },
   "activities": [
-    {"activity": "Read code by symbol", "agents": ["implementer", "code-reviewer"], "use": "`mcp__serena__find_symbol`", "fallback": "`Grep`, then `Read` of the range"},
-    {"activity": "Find references", "agents": ["implementer", "code-reviewer"], "use": "`mcp__serena__find_referencing_symbols`", "fallback": "`Grep` for the name"},
-    {"activity": "File overview", "agents": ["implementer", "code-reviewer"], "use": "`mcp__serena__get_symbols_overview`", "fallback": "`Grep` for definitions"},
+    {"activity": "Read code by symbol", "agents": ["implementer"], "use": "`mcp__serena__find_symbol`", "fallback": "`Grep`, then `Read` of the range"},
+    {"activity": "Find references", "agents": ["implementer"], "use": "`mcp__serena__find_referencing_symbols`", "fallback": "`Grep` for the name"},
+    {"activity": "File overview", "agents": ["implementer"], "use": "`mcp__serena__get_symbols_overview`", "fallback": "`Grep` for definitions"},
     {"activity": "Edit a symbol body or insert beside it", "agents": ["implementer"], "use": "`mcp__serena__replace_symbol_body`, `mcp__serena__insert_after_symbol`", "fallback": "`Edit`"},
     {"activity": "Replace text in a file (not a symbol)", "agents": ["implementer"], "use": "`Edit`", "fallback": "none"},
-    {"activity": "Rename in an indexed repository", "agents": ["lead"], "use": "`mcp__gitnexus__rename`", "fallback": "`mcp__serena__rename_symbol`; never find-and-replace"},
-    {"activity": "Rename a symbol outside an indexed repository", "agents": ["lead"], "use": "`mcp__serena__rename_symbol`", "fallback": "`Grep` for the name, then `Edit` each site; never find-and-replace"},
-    {"activity": "Delete a symbol safely", "agents": ["lead"], "use": "`mcp__serena__safe_delete_symbol`", "fallback": "`Grep` for references first, then `Edit`"},
-    {"activity": "Diagnostics for a file", "agents": ["lead", "implementer", "code-reviewer"], "use": "`mcp__serena__get_diagnostics_for_file`", "fallback": "the project's lint or type check through `Bash`"},
+    {"activity": "Rename in an indexed repository", "agents": [], "use": "`mcp__gitnexus__rename`", "fallback": "`mcp__serena__rename_symbol`; never find-and-replace"},
+    {"activity": "Rename a symbol outside an indexed repository", "agents": [], "use": "`mcp__serena__rename_symbol`", "fallback": "`Grep` for the name, then `Edit` each site; never find-and-replace"},
+    {"activity": "Delete a symbol safely", "agents": [], "use": "`mcp__serena__safe_delete_symbol`", "fallback": "`Grep` for references first, then `Edit`"},
+    {"activity": "Diagnostics for a file", "agents": ["implementer"], "use": "`mcp__serena__get_diagnostics_for_file`", "fallback": "the project's lint or type check through `Bash`"},
     {"activity": "Structural search (ast-grep)", "agents": ["implementer"], "use": "`mcp__ast-grep__find_code`", "fallback": "`Grep`"},
-    {"activity": "Impact and change check (GitNexus); builders and reviewers take the result from the lead's brief", "agents": ["lead"], "use": "`mcp__gitnexus__impact`, `mcp__gitnexus__detect_changes`, `mcp__gitnexus__context`", "fallback": "`Grep` for callers; warn that no impact check ran"},
+    {"activity": "Impact and change check (GitNexus); builders and reviewers take the result from the lead's brief", "agents": [], "use": "`mcp__gitnexus__impact`, `mcp__gitnexus__detect_changes`, `mcp__gitnexus__context`", "fallback": "`Grep` for callers; warn that no impact check ran"},
     {"activity": "Read a file or a range", "agents": ["lead", "implementer", "code-reviewer", "adversarial-reader"], "use": "`Read`", "fallback": "`Bash` with a ranged read"},
     {"activity": "Edit a file", "agents": ["lead", "implementer"], "use": "`Edit`, `Write`", "fallback": "none: never `Bash` (`sed -i`, an inline script, a heredoc), which the `no-shell-edits` mod denies; if `Edit` is refused, stop and report"},
     {"activity": "Search text", "agents": ["lead", "implementer", "code-reviewer", "adversarial-reader"], "use": "`Grep`, `Glob`", "fallback": "`Bash` with `grep` or `find`"},

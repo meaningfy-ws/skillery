@@ -4,7 +4,13 @@
 set -euo pipefail
 refuse() { echo "not ready to merge: $1" >&2; exit 1; }
 mode=${1:-} pr=${2:-} gate=${3:-} id=${4:-}
-case "$mode:$#" in ci:2 | local-gates:4) ;; *) echo "usage: see the header" >&2; exit 2 ;; esac
+case "$mode:$#" in ci:2 | local-gates:[234]) ;; *) echo "usage: see the header" >&2; exit 2 ;; esac
+if [ "$mode" = local-gates ]; then # a missing or malformed verdict is a refusal, never a usage error
+  [ -n "$gate" ] || refuse "no verdict was given: the gate sha is missing"
+  [[ $gate =~ ^[0-9a-fA-F]{7,40}$ ]] || refuse "the gate sha '$gate' is not 7 to 40 hexadecimal characters (a +dirty verdict gates nothing)"
+  [[ $id =~ ^[a-z0-9-]+$ ]] || refuse "the change id '$id' does not match ^[a-z0-9-]+\$"
+  git cat-file -e "$gate^{commit}" 2>/dev/null || refuse "the gate commit $gate is not in the local history (rebased?): run the full gates again"
+fi
 sha=$(gh pr view "$pr" --json headRefOid -q .headRefOid)
 [ -n "$sha" ] || refuse "the pull request has no head commit"
 
@@ -22,20 +28,21 @@ if [ "$mode" = ci ]; then
   exit 0
 fi
 
-git fetch -q origin "$sha"
+git fetch -q origin "$sha" 2>/dev/null || refuse "cannot fetch $sha"
+# The exclude below also hides everything under a directory or symlink of the note's name (INV-1):
+# the note's entry in the head tree, when present, must be a regular file.
+note=$(git ls-tree --full-tree "$sha" -- "openspec/changes/$id/handover.md") || refuse "cannot read the head tree $sha"
+[ -z "$note" ] || [[ $note == "100644 blob "* ]] ||
+  refuse "openspec/changes/$id/handover.md is not a regular file in $sha"
 git diff --quiet "$gate" "$sha" -- ':(top)' ":(top,exclude)openspec/changes/$id/handover.md" ||
   refuse "files changed since the gates ran on $gate"
 review=$(gh pr view "$pr" --json reviewDecision -q .reviewDecision)
 case "$review" in "" | APPROVED) ;; *) refuse "a required review is missing ($review)" ;; esac
-red=$(gh pr view "$pr" --json statusCheckRollup -q '.statusCheckRollup[]
-  | select((.conclusion // .state) | IN("FAILURE", "ERROR", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE", "CANCELLED"))
-  | (.conclusion // .state) + "|" + ([.detailsUrl, .targetUrl, "unknown"] | map(select(. != null and . != "")) | first)')
-for entry in $red; do
-  url=${entry#*|}
-  # A cancelled check is red even with no step; only a failure may be a job that never started.
-  [ "${entry%%|*}" = FAILURE ] || refuse "red check: $url"
-  [[ $url =~ /actions/runs/[0-9]+/job/([0-9]+) ]] || refuse "red check: $url"
-  steps=$(gh api "repos/{owner}/{repo}/actions/jobs/${BASH_REMATCH[1]}" -q '.steps | length')
-  [ "$steps" = 0 ] || refuse "red check: $url" # no step: the job never started (billing)
-done
+# CI state is advisory under local-gates: reported, never a reason to refuse.
+ci=$(gh pr view "$pr" --json statusCheckRollup -q '.statusCheckRollup
+  | if length == 0 then "none"
+    elif any(.[]; (.conclusion // .state) | IN("FAILURE", "ERROR", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE", "CANCELLED")) then "red"
+    elif any(.[]; ((.status // "COMPLETED") != "COMPLETED") or ((.state // "") | IN("PENDING", "EXPECTED"))) then "pending"
+    else "green" end' 2>/dev/null) || ci=none
+echo "ci: ${ci:-none} (advisory)" >&2
 echo "$sha"

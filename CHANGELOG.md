@@ -12,6 +12,73 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-14
+
+Highlights: delivery runs one session per EPIC, and the opponent roles are named agents.
+
+- **Changed behaviour, read before updating:** the navigator mode now defaults to loose. A
+  repository that relied on the strict default adds `docs/navigator/epic-delivery.workflow.json`
+  with `"mode": "strict"`.
+- The agent `checker` is now `verifier`; the new agents `plan-attacker` and `gate-runner` take the
+  planning opponent roles. The workflow role token `checker` is unchanged.
+
+### Changed
+
+- `rules.py load` prints a playbook of more than 600 words as its headings and path, not its whole
+  text, so a long playbook no longer fills every session of its activity. Add `--full-playbook` to
+  print it whole; short playbooks and `--brief` behave as before. Nothing to do on upgrade.
+
+### Added
+
+- Navigator role rules: a subagent's `pkill -f` or `killall` is refused, also inside `timeout` or
+  `bash -c`, and a spawn with no model or a sandbox bypass outside the role's commands gets a
+  warning. A repository may replace a role's denied commands in `docs/navigator/role-inventory.json`.
+  Nothing to do on upgrade; see [Navigator](docs/environment/navigator.md#the-role-rules).
+- Test control for parallel sessions: a builder subagent is refused the heavy lanes (`make test`,
+  `make validate`, `uv sync` and others) and told to run `make test-changed`; `no-poll-loops`
+  refuses waits built from `tail`; `scaffold.sh --test-queue` gives a Python project a shared test
+  queue, a `make test-seed` and a testmon-selected `make test-changed`, with a lane-check test.
+  Existing projects change nothing unless they rerun the scaffold with the option.
+- EPIC delivery runs one fresh session per stage: after a stage merge the lead ends the turn and
+  advises starting a fresh session from the hand-over note. `quiet-gate.sh` wraps a gate command and
+  prints one `PASS` or `FAIL` line with the commit and the log path, so a gate costs a few lines of
+  context. `validate.yml` runs nightly and opens one issue (or comments on the open one) when it is
+  red. See [Workflows](docs/development/workflows.md).
+- Fewer fresh contexts per EPIC stage: planning pastes each task's impact lines into `tasks.md`, so
+  delivery runs no impact; consecutive small-marked tasks go to one builder; from MEDIUM a narrow
+  verifier reads only the fix diff, the accepted findings and the brief items, because the
+  correctness lens now checks traceability; the tester names the proving test per invariant and the
+  post-hoc test sort is gone. For an installer, stages cost less context and no setting changes.
+  Nothing to do on upgrade.
+- Cheaper plan attack and gate run: the agent `checker` is now `verifier` (the workflow role and the
+  `checker` result line keep their names), and two Sonnet agents, `plan-attacker` and `gate-runner`,
+  take the plan attack and clarity-gate run 1 off the large model. `code-reviewer` drops its unused
+  Serena tools, `team-lead` drops its GitNexus and Serena tools, and `implementer` can take a task
+  list. The one thing an installer may notice: a pinned `meaningfy-building:checker` spawn must
+  become `meaningfy-building:verifier`.
+
+### Changed
+
+- **Navigator is loose by default (changed default, BREAKING for repositories that relied on strict).**
+  With no workflow file, or files that name no mode or only `loose`, navigator now only warns. A repository
+  that wants the refusals adds `docs/navigator/epic-delivery.workflow.json` with
+  `{ "name": "epic-delivery", "extends": "epic-delivery", "mode": "strict" }`. A file that cannot be read,
+  or two files that disagree, still keep the repository strict; `navigator: strict` still switches one session.
+- **BREAKING for repositories that relied on the refusal:** `merge-ready.sh local-gates` no longer
+  refuses a merge because a CI check is red; it prints the CI state as advice. Add `merge-on: ci`
+  to the repository's rules to restore the refusal.
+
+### Fixed
+
+- `session-retrospective`: the Langfuse report has a new query, Q3c, with cost per model split
+  into main thread and subagents, so a lead or a spawn that runs on the most expensive model shows.
+- `make lint` now reads the declared appetite of an EPIC (the first size word of `## Appetite`), so
+  "LARGE. Not VERY LARGE" is checked against the LARGE `design.md` budget, not the VERY LARGE one.
+- `test-suite-care`: `phase_times` appends to its output files, so a `make test` with several
+  pytest sessions keeps every session's timings; use a fresh output folder per run.
+- `epic-planning`: step 6 now says one subagent writes the spec deltas at LARGE and above, and an
+  inline write there is recorded as a decision in `design.md`.
+
 ## [4.0.0] - 2026-12-14
 
 **Upgrading from 3.25.** Five changes need your action or a decision. Read the BREAKING entries
@@ -28,6 +95,18 @@ below for the detail.
 - Node: the navigator needs Node 23.6 or later; upgrade Node, or guarded actions are refused.
 
 ### Changed
+
+- **BREAKING: reviews run through three lenses, and fewer runs.** `meaningfy-code-review`'s five
+  lenses become `correctness`, `design` and `security`: L1 is `security`, L2 is `correctness`,
+  L3 to L5 (and any group of them) are `design`, L1+L2 is `correctness` plus `security` on a named
+  surface or risk, L2+L3 is `correctness`+`design`. Every stage gets one `correctness`+`design`
+  run. From LARGE up a small stage (150 added lines or fewer outside `tests/` and `docs/`,
+  Markdown counted, no risk, no security surface, not the last stage) gets none; the checker still
+  runs. The last stage from MEDIUM up gets the epic-end set in its place. A security surface gets
+  the adversarial tester, and the checker checks the PR's security-surface line. A recorded risk
+  gets the deep review, three runs. A report keeps at most five Warnings. A workflow override
+  that still names L1 to L5 is reported invalid with this map: rename its lens ids. The lead no
+  longer asks you to sign off the test scenarios.
 
 - **The lead runs on Sonnet by default and is offered a compaction sooner.** The `team-lead`,
   `system-architect`, `conceptual-modeller`, `devops-engineer`, `lawyer`, `release-manager` and

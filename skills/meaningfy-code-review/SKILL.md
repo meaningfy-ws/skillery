@@ -16,13 +16,13 @@ metadata:
 
 ## Overview
 
-The **criteria, modes, and dispatch contract** for a Meaningfy pre-PR review. This skill defines *how
-to run it* (two modes, five lenses run as two grouped runs, or five single runs for the deep review), *the review procedure* (methodical and
-catalogue-complete, not a curated checklist), and *how to report*. The read-only standalone *run* is
-performed by the external `code-review` command or the `code-reviewer` agent wrapper (which loads this
-skill). If `code-review` is not installed, offer to install it (`dependencies.yaml`); if the person
-declines, say that you work without it: the main thread dispatches the lenses, no one-command run. The review **criteria are the `cosmic-python` catalogue itself** — this skill scopes and
-sequences it, it does not restate or sample it.
+The **criteria, modes and dispatch contract** for a Meaningfy pre-PR review: *how to run it* (three
+lenses, each its own run or grouped), *the procedure* (diff-driven, over the region each lens owns)
+and *how to report*. The read-only standalone *run* is performed by the external `code-review`
+command or the `code-reviewer` agent wrapper (which loads this skill). If `code-review` is not
+installed, offer to install it (`dependencies.yaml`); if the person declines, say that you work
+without it: the main thread dispatches the lenses, no one-command run. The review **criteria are the
+`cosmic-python` catalogue itself**: this skill scopes and sequences it, it does not restate it.
 
 External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 
@@ -30,117 +30,103 @@ External skills help here; `skill-orchestration` names them, when to use them an
 
 A review has **two modes**. The analysis is always isolated from implementation context.
 
-- **Standalone (default)** — the read-only analysis, run as **two grouped subagent runs in parallel**
-  (L1+L2 and L3+L4+L5, see Lenses below; five single lenses as the opt-in deep review), then aggregated into one prioritised report. No dialogue.
-- **Interactive** — entered when the developer starts discussing the PR code or the returned findings.
-  Runs in the **main thread** over the *aggregated* findings; the reviewer becomes a thinking partner:
-  explains findings, weighs trade-offs against the cited principles, and co-designs fixes. It stays
-  **read-only** — accepted fixes are applied later by the `implementer`, never by the review.
+- **Standalone (default)**: the read-only analysis, one subagent run per lens, in parallel:
+  `correctness` and `design`, and `security` as a third run when the caller names a security
+  surface or a recorded risk. The reports are aggregated into one prioritised report. No dialogue.
+- **Interactive**: entered when the developer starts discussing the PR code or the returned findings.
+  It runs in the **main thread** over the *aggregated* findings; the reviewer explains findings,
+  weighs trade-offs against the cited principles and co-designs fixes. It stays **read-only**:
+  accepted fixes are applied later by the `implementer`.
 
-**Always-subagent rule.** The review *analysis* MUST be triggered as subagent execution(s), isolated
-from the implementation/main context — never run inline in the implementation context. Only the
-aggregation of returned findings and the interactive discussion of them happen in the main thread.
+**Always-subagent rule.** The review *analysis* MUST run as subagent execution(s), isolated from the
+implementation context, never inline. Only the aggregation and the interactive discussion happen in
+the main thread.
 
 ### Dispatch contract (standalone)
 
-A standalone review runs by default as **two grouped subagent runs, launched in parallel**: L1+L2 and
-L3+L4+L5, each invoking the `code-reviewer` agent scoped to its lens group. A grouped run **reports
-its findings per lens id**, so a finding stays traceable to its lens and no lens changes what it
-checks. **Five single-lens runs in parallel** are the opt-in **deep review**: the caller asks for it
-on a recorded risk (a `RISK-` row of the PLAN that names the stage or its files, or a decision under
-`## Delivery decisions` in `design.md`, cited in the brief), and only from LARGE up. A MEDIUM
-change with a recorded risk keeps its two grouped runs, and both briefs name the risk as a focus.
-One run that puts all five lenses together is refused: the largest group is L3+L4+L5.
-
 - The **dispatcher** is the caller (the main thread, or the external `code-review` command), because
-  the read-only `code-reviewer` agent cannot spawn subagents itself. The dispatcher MUST launch the
-  runs of the chosen review (two, or five for the deep review) and then aggregate.
-- Each subagent receives **only its lens id or lens group + the review context** (diff, EPIC/specs,
-  Gherkin, and the impact result of the lead where the brief has one) — never the implementation
-  session history.
-- A single-lens review (e.g. "L3 only") dispatches **one** subagent; the two grouped runs are the
-  default for a full review.
-- **Size hook.** Inside an EPIC's delivery the fan-out scales with the appetite: the review set of
-  each appetite is the `reviews` of `epic-delivery`'s workflow file. Its one-pass entries
-  (`lenses`) are the one combined pass for TINY and SMALL. From MEDIUM the two grouped runs of
-  `lenses` are the default; from LARGE up `risk_reviewers` names the five single lenses, run only
-  on a recorded risk; the rule is in `epic-delivery` (the review sets). No lens changes what it
-  checks, grouped or not. Where an
-  entry has `ux`, an optional UX lens runs
-  when screens changed: usability and accessibility of the changed screens. The UX lens is review
-  only; designing screens is the UX designer's job at any size, per `epic-delivery`.
+  the read-only `code-reviewer` agent cannot spawn subagents. It launches the runs and aggregates.
+- Each subagent receives **only its lens id or group plus the review context**: the diff, the
+  EPIC/specs, the Gherkin, the stage's gate report, the static checks that passed (the skip list),
+  and the lead's impact result where the brief has one. Never the implementation session history.
+- A single lens is one run. The group `correctness`+`design` is one run reporting per lens id; inside
+  an EPIC it is the stage's review set, and the review set of each appetite is the `reviews` of
+  `epic-delivery`'s workflow file (the rule is there). No lens changes what it checks when grouped.
+- The **deep review** is three single runs, `correctness`, `design` and `security`. The caller asks
+  for it only from LARGE up and on a recorded risk: a `RISK-` row of the PLAN that names the stage
+  or its files, or a decision under `## Delivery decisions` in `design.md`, cited in the brief. A
+  MEDIUM change with a recorded risk keeps its set, the risk named as a focus, and the review says
+  that the deep review applies from LARGE up.
+- One run of all three lenses is refused. The five single lenses of the earlier version are gone:
+  a request for them is refused and answered with the map in `agents/code-reviewer.md`.
+- Where a workflow entry has `ux`, an optional UX lens runs when screens changed: usability and
+  accessibility of the changed screens. It is review only; designing screens is the UX designer's job.
 
 ### Lenses
 
-The analysis is partitioned into a fixed set of **five lenses**; **a run covers one lens or one group of lenses**.
-A lens is **not a curated checklist** — it is a **region of the `cosmic-python` standard that the
-subagent must traverse in full**. Together the five regions cover the whole standard (the catalogue
-*and* the SKILL contract) with no overlap and no gap; no new ids are minted here.
+Three lenses. Each is a **region of the `cosmic-python` standard**, anchored to existing catalogue
+ids; no new ids are minted here, and together the regions cover the catalogue and the SKILL contract.
 
-| Lens | Catalogue/SKILL region it owns — **review every entry in the region**, the examples are not a limit |
-|------|----------------------------------------------------------------------------------------------------|
-| **L1 · Security & safety** | the security/safety surface: secrets & credentials, injection (command/SQL/XSS), the OWASP top-10, `BP-VALIDATE-AT-BOUNDARY`, `AP-DUP-VALIDATION`, and sensitive-data handling per `guardrails`. |
-| **L2 · Spec correctness & tests** | conformance to the EPIC **requirements/specs** (not the plan) — acceptance criteria, edge/error scenarios, no undocumented divergence — **and** the whole `cosmic-python` testing contract (the per-layer test table in §"Rules", `BP-COVERAGE-PER-LAYER`, the testing checklist, Gherkin step defs) — **and** doc agreement: pages the diff changed, or that name a changed symbol, command, phase or file, agree with the code. |
-| **L3 · Architecture conformance** | the `cosmic-python` structural contract in full: the four layers and the dependency law (§"Rules", the layer contract), component organisation (`PR-COMPONENT-FIRST`), interfaces and injection (`BP-ABC-INTERFACES`, `BP-INJECT-ADAPTERS`, `CC-DIP`), observability placement, **and every structural anti-pattern** (`AP-IO-IN-MODELS`, `AP-LOGIC-IN-EDGES`, `AP-CROSS-VARIANT-IMPORT`, `AP-PARALLEL-LAYOUTS`, cycles); **plus** each touched ADR's Confirmation — by its tool where one exists, by reading where not; an automatable Confirmation that is not automated is a finding — and any workaround of one of our own libraries (a finding: `epic-delivery`'s dependency rule forbids them). |
-| **L4 · Principles & clean code** | the Clean Code + SOLID standard in full (the `CC-*` table of the catalogue except `CC-DIP`) **and every within-unit best-practice/anti-pattern** (`BP-DOMAIN-REVEALING-NAMES`, `BP-STRICT-BASE-MODEL`, `BP-CONSTANTS-ENUMS`/`-HOME`, `BP-EXCEPTIONS-MODULE`, `BP-IDIOMATIC-SMALL`; `AP-FREESTR-ANYLAYER`, `AP-DICT-AS-MODEL`, `AP-GENERIC-MODULE-NAMES`, `AP-EXCEPTIONS-EMBEDDED`). |
-| **L5 · Fit, elegance & refactoring** | the reuse/compactness principles in full (`PR-SURVEY-FIRST`, `PR-REUSE-COMPACT`, `PR-SSOT-DRY`, `PR-CONFIG-DECOUPLED`) and the duplication/fragmentation anti-patterns (`AP-DUP-CONST`, `AP-MISPLACED-SHARED-INFRA`, `AP-OVER-FRAGMENTATION`, `AP-VERBATIM-EXTERNAL`), **plus** the forward-looking fit & refactoring investigation (new + touched code) with the blast radius taken from the brief. |
+| Lens | Region it owns; the examples are not a limit |
+|------|----------------------------------------------|
+| **`correctness` · Specs, tests and docs** | conformance to the EPIC **requirements/specs** (not the plan): acceptance criteria, edge and error scenarios, no undocumented divergence; **and** the `cosmic-python` testing contract (the per-layer test table in §"Rules", `BP-COVERAGE-PER-LAYER`, the testing checklist, Gherkin step definitions); **and** doc agreement: every page the diff changed, or that names a changed symbol, command, phase or file, agrees with the code. A test that repeats an equivalence class, or proves again at a higher tier what a lower one proves, is a Warning citing the testing checklist. **Traceability**, from a MEDIUM EPIC up: each brief item, `DEC-` and spec scenario of the stage has a change and a test in the diff; a missing one is a finding. Below MEDIUM nothing changes. |
+| **`design` · Architecture, principles, fit** | the structural contract: the four layers and the dependency law, `PR-COMPONENT-FIRST`, `BP-ABC-INTERFACES`, `BP-INJECT-ADAPTERS`, `CC-DIP`, and the structural anti-patterns (`AP-IO-IN-MODELS`, `AP-LOGIC-IN-EDGES`, `AP-CROSS-VARIANT-IMPORT`, `AP-PARALLEL-LAYOUTS`, cycles); each touched ADR's Confirmation (by its tool where one exists, by reading where not; an automatable one that is not automated is a finding); any workaround of one of our own libraries; the clean-code and SOLID entries (`CC-*`) and the within-unit best practices and anti-patterns (`BP-DOMAIN-REVEALING-NAMES`, `BP-STRICT-BASE-MODEL`, `BP-CONSTANTS-ENUMS`, `BP-EXCEPTIONS-MODULE`, `AP-FREESTR-ANYLAYER`, `AP-DICT-AS-MODEL`, `AP-EXCEPTIONS-EMBEDDED`); the reuse principles (`PR-SURVEY-FIRST`, `PR-REUSE-COMPACT`, `PR-SSOT-DRY`, `PR-CONFIG-DECOUPLED`) and the duplication anti-patterns (`AP-DUP-CONST`, `AP-MISPLACED-SHARED-INFRA`, `AP-OVER-FRAGMENTATION`, `AP-VERBATIM-EXTERNAL`); **plus** the fit and refactoring investigation of new and touched code, recommendations only, each candidate with its blast radius from the brief. |
+| **`security` · Security and safety** | secrets and credentials, injection (command, SQL, XSS), the OWASP top 10, `BP-VALIDATE-AT-BOUNDARY`, `AP-DUP-VALIDATION`, sensitive-data handling per `guardrails`, and `AP-SPARQL-FROM-STRINGS`, which a passed Semgrep check does not excuse because it sees only f-strings. |
 
-**Lens MECE boundaries** (so a finding lands under exactly one lens):
-- **L3 vs L4** — L3 owns *cross-file/structural* rules (layer direction, cycles, layout, I/O-in-models,
-  logic-in-edges); L4 owns *within-unit* code quality (SOLID, naming, free strings, dicts, exceptions,
-  constants). A misplaced import is L3; a magic string is L4.
-- **L4 vs L5** — L4 flags a *local* quality defect as-is; L5 owns *cross-file reuse/fit* and the
-  *forward-looking refactoring*. "This name is unclear" is L4; "this duplicates the sibling, lift it" is L5.
-  `CC-EXTRACT-THRESHOLD` is L4 within a unit and L5 across files.
-- **L2 vs all** — L2 is the only lens that judges against the **requirements/specs** (correctness + the
-  tests proving it); the others judge the code against principles regardless of requirements.
+**Where a finding lands.** `correctness` is the only lens that judges against the requirements and
+specs; the others judge the code against principles whatever the requirements say. Validation at a
+boundary is `security`'s; a misplaced import, a magic string and a duplicated sibling are `design`'s.
 
-## Review procedure (per lens subagent)
+## Review procedure (per run)
 
-The checklist **is the `cosmic-python` standard**, not a fixed list — so coverage is complete by
-construction and survives catalogue growth. Every lens subagent runs the **same five-step procedure**,
-scoped to its region:
+The region is the checklist, and it survives catalogue growth. Every run follows four steps:
 
-1. **Scope in.** Open this lens's region — the catalogue
-   (`cosmic-python`: principles and anti-patterns)
-   filtered to the lens, plus the matching `cosmic-python` SKILL sections (see the Lenses table). The
-   *region*, not a sample, is your checklist.
-2. **Gather.** Read the diff (new + touched code), the EPIC requirements/specs, and the covering
-   Gherkin. L2 also reads the stage's gate report instead of running the suite, and applies the T1
+1. **Scope in.** Open the lens's region of the catalogue and the matching `cosmic-python` SKILL
+   sections. Take the brief's skip list: do not report an entry that a listed static check enforces
+   and that passed in the gate report. Give the time to what no check enforces.
+2. **Gather.** Read the diff (new and touched code), the specs and the covering Gherkin.
+   `correctness` also reads the stage's gate report instead of running the suite, and applies the T1
    consistency checks to it (the count against the tests added; exit 0 with failures listed; a file
    type with no gate); a mismatch, a missing or a red run is a finding. Outside an EPIC the caller
-   supplies the gate report, or L2 runs the project's full gates. L2 checks doc agreement: every page the diff changed, and every page naming a
-   symbol, command, phase or file the diff changed, agrees with the code.
-3. **Traverse exhaustively.** Walk **every** principle (`PR-*`), best-practice (`BP-*`), and
-   anti-pattern (`AP-*`) in the region against the changed code, and the clean-code entries (`CC-*`)
-   where the lens owns them; also apply the cosmic-python SKILL's "Before you hand over" check. Do
-   not stop at "found one" — the standard is checked in full.
-4. **Blast radius.** Take the upstream impact result from the brief (the lead ran it at stage start,
-   at most ten lines per task) and flag HIGH/CRITICAL. A lens runs no GitNexus tool. *(L5 lists each
-   refactor candidate's blast radius from that result, or asks the lead for one run.)* With no result
-   in the brief, say the blast radius was not computed and proceed.
-5. **Emit.** Report findings citing the catalogue **entry id**, by priority (Output format below);
-   stay silent on entries that pass. **L5 additionally** proposes how the new code and the existing
-   code it touches could be refactored toward a crisper, more elegant, effective fit —
-   **recommendations only, the review never edits code**.
+   supplies the gate report, or `correctness` runs the project's full gates. Take the upstream
+   impact result from the brief, flag HIGH/CRITICAL and run no GitNexus tool; with no result in the
+   brief, say the blast radius was not computed and go on.
+3. **Look for defects.** Look in what the diff changed and cite a catalogue id where one applies,
+   reading up the nearest entry for a defect no id names. The region decides which findings are
+   yours; you do not walk every entry one by one. Stay silent where nothing is wrong. Finish with
+   the `cosmic-python` "Before you hand over" check.
+4. **Emit.** Report by priority, per lens id (below). `design` also proposes how new and touched
+   code could fit better: **recommendations only, the review never edits code**.
 
 ## Output format
 
-Each run reports its own findings; a full standalone review **aggregates the runs** (two, or five for
-the deep review) into one report. Tag each finding with its **lens** (L1–L5), also in a grouped run. Report by priority, each finding with
-**file:line**, **what**, **why** (name the principle/id), **how to fix**:
-- **Critical** — breaks functionality, security, or architecture boundaries (must fix before merge).
-- **Warnings** — quality issues, missing non-critical coverage, naming.
-- **Suggestions** — non-blocking improvements (includes L5 refactoring recommendations with blast radius).
+Each run reports its own findings; a standalone review aggregates the runs into one report. Tag each
+finding with its **lens id**, also in a grouped run, with **file:line**, **what**, **why** (the
+principle id) and **how to fix**:
+
+- **Critical**: breaks functionality, security or architecture boundaries; must fix before merge.
+  Every Critical is reported in full.
+- **Warnings**: quality issues, missing non-critical coverage, naming. At most five per lens, one
+  line each, the most serious first; say how many were left out, per lens.
+- **Suggestions**: none, unless the brief asks for refactoring (`design`'s recommendations, with
+  blast radius).
+
+The cap is lifted when the brief says that the EPIC fixes every accepted finding. A grouped run writes
+one result line per lens id, with the fields `epic-delivery` defines.
+
+**Calibrating Critical**, one example per lens: `security`, a guard that fails open; `correctness`,
+behaviour that diverges from a spec scenario, an acceptance scenario with no test, or a page that
+states wrong behaviour; `design`, a broken layer rule, a contradicted decision record, or a defect
+that loses data or hides an error.
 
 ## Boundary & Related Skills
 
-**Owns:** the two modes (standalone grouped runs / interactive main-thread), the **dispatch
-contract** (two grouped runs in parallel by default, five single lenses as the deep review), the five lens **regions** + MECE
-boundaries, the L2 doc-agreement criterion, the **methodical per-lens procedure** (traverse the whole region), and the report format.
-**Does NOT** own the rules themselves (the `cosmic-python` catalogue is the checklist — cite, never
+**Owns:** the two modes, the **dispatch contract** (one run per lens or the group
+`correctness`+`design`; the deep review as three runs), the three lens **regions**, the diff-driven
+procedure and the report format with its cap.
+**Does NOT** own the rules themselves (the `cosmic-python` catalogue is the checklist: cite, never
 restate), perform the run (external `code-review` / `code-reviewer` wrapper), or fix code (the
-`implementer` applies accepted fixes). The fit & refactoring investigation is **recommendations-only**.
+`implementer` applies accepted fixes). The fit and refactoring investigation is recommendations-only.
 **Related:** `cosmic-python`, `guardrails`, `meaningfy-git-workflow`, `epic-delivery` (scales the review to the EPIC's size), external `code-review`.
 
 Answers `VAL, VER, ADQ, ROB, CLR, RSK` in `test-strategy`'s matrix (`references/software.md`, `references/documentation.md`, `references/ui.md`, `references/architecture.md`).

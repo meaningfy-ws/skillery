@@ -9,8 +9,8 @@
 // Test seams: NAVIGATOR_HOOK_MODULE (path or file URL of the module to load), NAVIGATOR_HOOK_DEADLINE_MS.
 //
 // "Known loose": `<git common dir>/meaningfy-navigator/sessions/<session_id>.json` holds `"mode": "loose"` (a cached
-// strict there wins over the files); else a repository workflow file `docs/navigator/*.workflow.json` says
-// `"mode": "loose"` and none says `"mode": "strict"` (as D-6).
+// strict there wins over the files); else (D-39) no repository workflow file `docs/navigator/*.workflow.json` names
+// `"mode": "strict"`, and none is unreadable or names another mode: loose is the default.
 
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -68,8 +68,9 @@ async function spineRepo(input) {
   if (cached?.mode === 'loose' || cached?.mode === 'strict') return { loose: cached.mode === 'loose' }
   const dir = join(top, 'docs', 'navigator')
   const names = (await readdir(dir).catch(() => [])).filter(n => n.endsWith('.workflow.json'))
-  const modes = (await Promise.all(names.map(n => jsonOf(join(dir, n))))).map(w => w?.mode)
-  return { loose: modes.includes('loose') && !modes.includes('strict') }
+  const files = await Promise.all(names.map(n => jsonOf(join(dir, n))))
+  // D-39: loose unless a file names strict; a file that cannot be read, or names another mode, keeps it strict
+  return { loose: files.every(w => w && typeof w === 'object' && (w.mode === undefined || w.mode === 'loose')) }
 }
 
 const allow = () => ({})
