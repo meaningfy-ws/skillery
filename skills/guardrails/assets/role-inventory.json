@@ -26,7 +26,12 @@
       "model": "sonnet", "effort": "medium", "agents": ["implementer"], "played_by": [],
       "spawn": "named", "activity": "coding",
       "tools": {"allow": ["Read", "Edit", "Write", "Glob", "Grep", "Bash", "ToolSearch", "mcp__serena__*", "mcp__ast-grep__*"]},
-      "bypass": ["git-write", "env-sync", "test-run", "containers"], "deny_commands": []},
+      "bypass": ["git-write", "env-sync", "test-run", "containers"],
+      "deny_commands": [
+        {"id": "heavy-lane", "match": ["make test", "make test-fast", "make test-seed", "make check-all", "make validate", "make generate", "pytest --testmon"],
+         "message": "This lane belongs to the lead. Run your task gate, `make test-changed`, and report."},
+        {"id": "env-sync", "match": ["uv sync"],
+         "message": "This changes the shared environment. Report the missing dependency to the lead."}]},
     "fixer": {
       "model": "sonnet", "effort": "medium", "agents": [], "played_by": ["implementer"],
       "spawn": "named", "activity": "coding",
