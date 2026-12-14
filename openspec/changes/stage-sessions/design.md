@@ -115,8 +115,8 @@ head sha; the lead merges and ends the turn.
 | Id | Invariant | Example (holds; breaks) | Write paths that can break it | Test |
 |---|---|---|---|---|
 | INV-1 | Under local-gates the merge refuses when any file other than the stage's `handover.md` differs between the gated commit and the head | Holds: only the note differs, merge. Breaks: a code edit after the gates merges | create: new commit after gates; update: amend; replace: force-push; delete: file removed; bulk: rebase; internal: the pathspec exclude | `test_merge_ready.py`: property over changed-file sets, refuse iff a file other than the note differs |
-| INV-2 | A stage merges only on a green full-gates verdict that names the head commit or a commit differing from it only in the note | Holds: verdict `@e4f5a6b` on head. Breaks: merge on `@a1b2c3d` after a fix | create: verdict pasted; update: PR body edited; replace: force-push; delete: verdict removed (refuse); bulk: none; internal: `quiet-gate.sh` sha | one `test_merge_ready.py` example per path; the internal path's example is `test_quiet_gate.py` (the verdict line holds the head sha) |
-| INV-3 | A fresh session given `handover.md` and the PLAN reaches the next brief with no question about the previous stage | Holds: `Next` names an existing task id. Breaks: a decision only in the old session | create: the lead writes it; update: edits; replace: re-commit as last; delete: removed; bulk: none; internal: template | one property in `test_handover.py` over every note the template and the lead produce, whether created, edited, re-committed as last, or removed (a removed note makes the fresh session refuse and name it): five headings in order, `Next` names a task in `tasks.md`, `Prompt` names the change folder, each `D-n` of the note exists in `design.md`; the last stage's acceptance demo is the behavioural check |
+| INV-2 | A stage merges only on a green full-gates verdict that names the head commit or a commit differing from it only in the note | Holds: verdict `@e4f5a6b` on head. Breaks: merge on `@a1b2c3d` after a fix | create: verdict pasted; update: PR body edited; replace: force-push; delete: verdict removed (refuse); bulk: none; internal: `quiet-gate.sh` sha | one `test_merge_ready.py` example per path; the internal path: `test_quiet_gate.py` |
+| INV-3 | A fresh session given `handover.md` and the PLAN reaches the next brief with no question about the previous stage | Holds: `Next` names an existing task id. Breaks: a decision only in the old session | create: the lead writes it; update: edits; replace: re-commit as last; delete: removed; bulk: none; internal: template | one property in `test_handover.py` over every note the template and the lead produce (a removed note makes the session refuse and name it): five headings in order, `Next` names a task in `tasks.md`, `Prompt` names the change folder, each `D-n` exists in `design.md`; the last stage's acceptance demo is the behavioural check |
 | INV-4 | Every wrapped gate prints at most 25 lines (stdout and stderr together) to its caller whatever the command printed | Holds: 40,000 lines in, 23 out. Breaks: the wrapper echoes the log | create: a run; update: rerun overwrites the log; replace: none; delete: log missing, verdict still prints; bulk: output of any size; internal: project targets calling the wrapper | `test_quiet_gate.py`: property over generated outputs, `len(stdout) <= 25` |
 
 ## Error matrix
@@ -124,14 +124,14 @@ head sha; the lead merges and ends the turn.
 | Failure mode | How it is detected | Expected handling |
 |---|---|---|
 | Code changed after the gates | `merge-ready.sh` file guard | Refuse; run the full gates again (INV-1) |
-| Wrapped command not found or killed | `quiet-gate.sh` exit code not 0 and no verdict | Verdict `FAIL <cmd>` with the shell error line; log kept |
-| Review missing on the PR | `reviewDecision` not empty or APPROVED | Refuse; ask for the review (unchanged) |
-| Nightly job reruns after a red day | `gh issue list` finds the open issue | Comment on it; open no second issue |
+| Wrapped command not found or killed | `quiet-gate.sh` exit not 0, no verdict | `FAIL <cmd>` with the shell error line |
+| Review missing on the PR | `reviewDecision` not empty or APPROVED | Refuse; ask for the review |
+| Nightly job reruns after a red day | `gh issue list` finds the issue | Comment on it; open no second |
 | A fresh session lacks a decision | Fixture test fails on `Next` or `Prompt` | Fix the template or note; no decision lives only in a session |
-| Gate commit rebased away, malformed or `+dirty`, or no verdict | `merge-ready.sh` argument and `git cat-file` check | Refuse naming the reason; run the full gates again |
-| Failing run prints no keyword, or binary bytes | Zero matched lines, or `grep -a` | Last 20 lines of the log; never "binary file matches" |
+| Gate commit rebased away, malformed or `+dirty`, or no verdict | `merge-ready.sh` argument and `git cat-file` check | Refuse naming the reason; re-run the gates |
+| Failing run prints no keyword, or binary bytes | Zero matched lines, or `grep -a` | Last 20 lines of the log |
 | A command never exits | `QUIET_GATE_TIMEOUT` | `FAIL <cmd> timeout`, log kept |
-| Log committed by accident | `.gates/` ignored; INV-1 guard would also trip | Fix `.gitignore`; no log in a PR |
+| Log committed by accident | `.gates/` ignored; INV-1 trips | Fix `.gitignore` |
 | Branch protection refuses `--admin` | `gh pr merge` exits non-zero | Stop, report, ask the owner (OQ-3) |
 | Fresh offer at a non-stage merge or a dirty phase exit | `openUnticked` false or `cleanTree` false | No offer; today's rule applies |
 | Two merge-policy places disagree | The lead's Prepare read | Use `ci`, report both places (spec, unchanged) |
@@ -184,10 +184,12 @@ Stage 2, new rules; no risk, surface or tester.
 
 Stage 3, new rules, last build stage. Undo in brackets.
 
-- **D-32** `risk=recorded` (RISK-6 names the stage): five single lenses. [none]
-- **D-33** Beyond the list: `UC-W18`, orchestration row, `role-lookup.json` fixture. [revert]
-- **D-35** `code-reviewer` drops Serena (audit: 0 of 177 runs; the spec line is a ceiling); the
-  inventory rows follow. No other drop: no evidence. [restore]
+- **D-32** `risk=recorded` (RISK-6 names the stage): deep review, three single runs. [none]
+- **D-33** Beyond the list: `UC-W18`, orchestration row, role-lookup fixture. [revert]
+- **D-35** `code-reviewer` drops Serena (audit: 0 of 177 runs; the spec line is a ceiling). [restore]
 - **D-36** `epic-planning` follows the planner; `epic-shape` spec: follow-up.
 - **D-37** `roles.checker.agents` lists `verifier` too. 3.1 to 3.4: one commit.
 - **D-39** Owner: navigator defaults loose. Undo: restore strict.
+- **D-40** Review Critical: stale `checker` agent name (lawyer grant, stage-check, agent-template) to `verifier`.
+- **Under the floor** hook.mjs: loose on a schema-invalid file, cached loose over a strict file; no
+  signal when a spine repo runs loose; team-lead tool drop unrecorded; D-7 copies.
