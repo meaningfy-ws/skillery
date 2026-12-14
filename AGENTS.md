@@ -93,8 +93,9 @@ validator enforces: [`docs/development/governance.md`](docs/development/governan
 - Never poll: run one background command and wait for its notice.
 - Edit files with the edit tool, never a shell or script (`sed`, a `python` heredoc). A pipe may
   filter command output; generated files are written only by their generator.
-- Diligence, ranges, parallel reads, tools for each activity: the `guardrails` skill
-  (`references/activity-tools.md`).
+- Never save effort on understanding; scale only the output (*Diligence*, `guardrails`).
+- Read a range, not the whole file, when the range is known; read several known files in one call.
+- Tools for each activity: `guardrails` (`references/activity-tools.md`).
 
 ## Common Meaningfy practices
 
