@@ -188,5 +188,6 @@ Stage 3, new rules, last build stage. Undo in brackets.
 - **D-33** Beyond the list: `UC-W18`, orchestration row, `role-lookup.json` fixture. [revert]
 - **D-35** `code-reviewer` drops Serena (audit: 0 of 177 runs; the spec line is a ceiling); the
   inventory rows follow. No other drop: no evidence. [restore]
-- **D-36** `epic-planning` follows the two-session planner; `epic-shape` spec still old: follow-up.
-- **D-37** `roles.checker.agents` lists `verifier` too (`roleOf` reads it). 3.1 to 3.4: one commit.
+- **D-36** `epic-planning` follows the planner; `epic-shape` spec: follow-up.
+- **D-37** `roles.checker.agents` lists `verifier` too. 3.1 to 3.4: one commit.
+- **D-39** Owner: navigator defaults loose. Undo: restore strict.
