@@ -168,3 +168,16 @@ for (const [name, resolved, check] of [['the default file', load([EPIC, DOCS]), 
     assert.match(names(d), /Run `node \/p\/mods\/navigator\/gate\.mjs epic-delivery\/full-gates`/)
   })
 }
+
+// stage-sessions D-7: the review set names the verifier from MEDIUM up; the checker role and flag stay (stage 3 moves the data).
+test('D-7: the reviews check entry names the Verifier from MEDIUM up, and the checker flag stays', () => {
+  const reviews = JSON.parse(file('epic-delivery', 'epic-delivery').text).reviews
+  for (const size of ['MEDIUM', 'LARGE', 'VERY LARGE', 'HUGE']) {
+    assert.match(reviews[size].check, /^Verifier \(narrow read of the fix diff, accepted findings and brief items\)/, size)
+    assert.equal(reviews[size].checker, true, size)
+  }
+  for (const size of ['TINY', 'SMALL']) {
+    assert.match(reviews[size].check, /^The stage's full gates and CI/, size)
+    assert.equal(reviews[size].checker, false, size)
+  }
+})

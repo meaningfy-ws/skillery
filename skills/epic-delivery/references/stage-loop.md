@@ -16,12 +16,11 @@ review set of each appetite is in
      `partial`. A value outside the list is the default, and the developer is told it is not one of
      the allowed values. Two places that disagree: use `ci` and report the disagreement with both
      places named. `local-gates` with `all`: tell the developer `all` has no effect.
-   - The lead runs the project's code index once at stage start, where the project has one. A
-     failed run warns, and the step reads the code instead. Then it runs `impact` on each task's
-     symbols and pastes at most ten lines per task into that task's brief. A HIGH or CRITICAL
-     result splits the task: the lead records the split as a `D-n` and briefs the parts, without
-     asking.
-   - **Seed.** After the index and before the briefs, the lead starts the repository's seed target
+   - The lead runs no `impact` and no `detect_changes` at stage start. Each task's impact lines
+     (at most ten) were pasted into `tasks.md` at planning; the lead copies a task's lines into
+     that task's brief. A HIGH or CRITICAL line splits the task: the lead records the split as a
+     `D-n` and briefs the parts, without asking.
+   - **Seed.** Before the briefs, the lead starts the repository's seed target
      (`make test-seed`) in the background, only where a builder will run the selection: with no
      builder, or no seed target, it does not seed. It seeds again after it syncs the environment.
    - **Security surface**, judged in every stage: the diff touches access control, input parsing at
@@ -50,10 +49,16 @@ review set of each appetite is in
    - Scenarios: the developer is not asked to sign them off (R-0033); the traceability check and
      the acceptance demo see a scenario changed in building.
 2. **Build.**
-   - Builders and reviewers run no GitNexus tool; the brief carries the pasted impact lines.
-     Before the stage commit the lead runs the index, `detect_changes` and `impact` once. More runs
-     only when a task's scope moves, never per edit or per lens.
-   - One task of `tasks.md` per brief, never two merged into one. A brief that runs past
+   - Builders and reviewers run no GitNexus tool; the brief carries the task's impact lines, and
+     the `design` lens takes the blast radius from the brief. The lead runs no `impact` or
+     `detect_changes` before the stage commit. A new impact run happens only when a task's scope
+     moves, never per edit or per lens.
+   - One task of `tasks.md` per brief, except a bundle: `tasks.md` marks a small task with a
+     trailing `· small <n>` (`n` the estimated added lines outside tests and docs), and the lead
+     sends consecutive marked tasks of a stage to one builder while the sum of `n` stays within
+     `small_stage.max_added_lines` of the workflow file. The riskiest task and any unmarked task keep
+     their own builder. The bundle's report has one section per task, and the lead commits one
+     commit per task. A brief that runs past
      `task_target_minutes` or `task_target_tool_calls` (`guardrails`
      `assets/session-thresholds.json`) is noted under *Open* in `handover.md`; nothing stops the
      builder mid-run.
@@ -73,7 +78,7 @@ review set of each appetite is in
      A check is re-run only when its result is uncertain (`test-strategy`, *When a check runs*) (rungs: test-strategy references/software.md, The gate ladder).
    - The builder reports every gate run with the *implementing* fields (`guardrails`
      `references/subagent-reports.md`).
-   - The lead reads `git diff --stat` and the report only (the checker reads the full diff), reads the upstream findings and files the issues they call for,
+   - The lead reads `git diff --stat` and the report only (the verifier reads the fix diff, the accepted findings and the brief items, and the full stage diff only where no review run took place), reads the upstream findings and files the issues they call for,
      and commits the task. Within the stage, once its context passes `compact_offer_tokens` it compacts at the next
      safe point, after a commit (`guardrails` §6). It re-runs a gate only on a trigger, and names it in the
      commit body (`Re-run: T1, <reason>`):
@@ -129,17 +134,6 @@ review set of each appetite is in
      briefs say the report cap is lifted, a rejected one is listed with its reason, and the lead's
      result lines carry `critical=<n>`; the option lifts neither the one pass nor the checker.
      Every accepted finding is a fixer brief, one fixer per stage; the lead applies none.
-   - **The sort of the tester's tests**, in the one fix pass, before the gate run that checks it
-     (with no finding above the floor, the sort is the whole pass). Its builder keeps a test that
-     failed first for an accepted finding, a test that alone covers a scenario or an error-matrix
-     row, and one property per invariant the tester brief names that no kept test already proves
-     (testing checklist rule 22); it deletes every other one (a test
-     under the floor goes as the floor bullet says; a property that repeats a kept test goes with
-     the reason "already proven by `<test>`"), moves the kept into files named by feature
-     (testing checklist rule 21), and returns the kept list, the deleted list, each with its
-     reason, and the refactoring opportunities it saw. The lead confirms the lists; the builder
-     restores a deletion the lead does not confirm, in the same pass. The PR lists each deleted
-     test with its reason, and the opportunities.
    - Each accepted finding is a decision in `design.md` before any code (the Rule of Divergence),
      or an upstream issue when it is our library's. The PR body gets the result lines again, and a
      `role=late` line for each Critical accepted from the tester or CI (`team-and-briefs.md`).
@@ -159,7 +153,11 @@ review set of each appetite is in
    - A flaky test is quarantined per the testing checklist (`cosmic-python`
      `references/testing-checklist.md`), not chased with re-runs. A project with no quarantine
      marker uses the framework's skip-with-reason plus the issue link.
-5. **Check.** One fresh checker, briefed per `team-and-briefs.md`, runs where the appetite's set has one; otherwise the full gates and
+5. **Check.** From MEDIUM up one fresh verifier (the `checker` agent running `stage-check`; the
+   role and the result line stay `role=checker`), briefed per `team-and-briefs.md`, runs once, after the fix pass.
+   It reads only the fix diff, the accepted findings and the brief items, not the stage's full
+   diff: the `correctness` lens carries traceability. Where the stage's review was skipped (small
+   stage) it also reads the stage diff. Below MEDIUM the full gates and
    CI, with the single review pass as the four-eyes pass. The checker and the cold reader
    are one run, the checker's, when the stage changed no how-to or tutorial page; when it did, a
    separate cold reader reads that page alone. An unmet item, a disputed re-label or a late tester finding
@@ -241,15 +239,15 @@ a row.
 | Check | Moment | Owner | Re-run only when |
 |---|---|---|---|
 | Clarity gate (at most 2 runs, any appetite) | In shaping, before the epic session | Planner; the developer decides gaps | — |
-| Impact (GitNexus, lead only) | Two points: index and `impact` per task at stage start (≤ 10 lines per brief); index, `detect_changes` and `impact` once before the stage commit | Lead | A task's scope moves |
+| Impact (GitNexus) | At planning: each task's impact lines (≤ 10) pasted into `tasks.md`; the lead copies them into the brief; no run at stage start or before the stage commit | Planner | A task's scope moves |
 | Narrow checks (the edited test file, lint) | While a task is in progress | Builder | Each edit |
 | Task gate | Once per task, before the report; builders in parallel in one worktree run its non-test part only | Builder | T1, T2 (lead), tests only when the outcome is in doubt |
 | Diff reading | Each task, before its commit | Lead | — |
 | Full gates | Once per stage before the PR (skipped only if the last report ran them on the PR's head commit); once after the fix pass, only if it changed code (not under `ci-lanes: all` with `merge-on: ci`: CI is it) | Lead | T3 is the second |
 | Review set of the appetite (incl. `correctness` doc agreement, `meaningfy-code-review`) | Once per stage on the PR, none for a small stage | Reviewers | — |
-| Adversarial tester | On its opt-in condition (Prepare, a security surface included): MEDIUM once per stage, at Challenge; LARGE and up right after the riskiest task's commit, and at Challenge again only if the rest of the stage still meets the condition; a Critical finding that blocks the next task goes to a fixer before the next brief | Tester | Distilled in step 4 |
+| Adversarial tester | On its opt-in condition (Prepare, a security surface included): MEDIUM once per stage, at Challenge; LARGE and up right after the riskiest task's commit, and at Challenge again only if the rest of the stage still meets the condition; a Critical finding that blocks the next task goes to a fixer before the next brief | Tester | Mapped per invariant in its report |
 | Floor and fix pass; failing tests | Once per stage; failing tests after a red run, at most `max_red_runs` | Lead (floor), fixer | — |
-| Checker (also the cold reader when no how-to or tutorial page changed) | Once per stage, after the fix pass | Checker | — (unmet → one fix as a `D-n`) |
+| Checker, the verifier from MEDIUM up (also the cold reader when no how-to or tutorial page changed) | Once per stage, after the fix pass; reads the fix diff, accepted findings and brief items (also the stage diff when review was skipped) | Checker | — (unmet → one fix as a `D-n`) |
 | Evidence before a claim (`verification-before-completion`) | Before the lead reports a stage done: the T3 or CI report (under `ci-lanes: all`, the CI runs) on the head commit, no new run | Lead | — |
 | Cold reader (separate agent) | A how-to or tutorial changed in a stage; every task-oriented page of the docs stage | Cold reader | The page changed again |
 | CI | Each push | CI | — |

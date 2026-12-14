@@ -85,7 +85,10 @@ a file (form: `epic-delivery`).
    behaviour (one scenario, or one outcome of the EPIC's solution outline, checked by one
    acceptance line), and has no HIGH or CRITICAL impact where the project has a code index (run
    `impact` on its symbols). A task over any limit is split before the gate; delivery briefs one
-   task at a time.
+   task at a time. Paste each task's `impact` lines into its `tasks.md` entry, at most 10 (delivery
+   runs none). Mark a task small enough to share a builder with `· small <n>`, `n` its estimated added
+   lines outside tests and docs. Two adjacent stages merge only when their combined lines stay within
+   the workflow file's `small_stage.max_added_lines` and neither holds the riskiest task.
    The design half also holds an `## Invariants` section: each row addresses all six write-path kinds
    and names a test per path, and the gate checks it; no accepted gap waives that item. Read
    `references/invariants.md` when you write the section: it adds the six kinds, the test rule, the

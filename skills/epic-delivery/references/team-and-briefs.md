@@ -13,7 +13,7 @@ The developer and the domain expert are people (`SKILL.md`, *The team*).
 | Lead | main session or `team-lead` agent | Declared (sonnet); per appetite, `guardrails` §5 | Every epic session. Never a subagent: it is the only one that talks to the developer |
 | Architect | `system-architect` agent | Declared (sonnet) | Shaping session |
 | Planner | `epic-planner` agent | Declared (opus) | Shaping only (an `epic-planner` session) |
-| Builder | `implementer` agent | Declared (sonnet) | Every task, every accepted fix, every spike |
+| Builder | `implementer` agent | Declared (sonnet) | Every task (or a bundle of small-marked tasks), every accepted fix, every spike |
 | Reviewer | `code-reviewer` agent, one per run of the appetite's review set (a lens or a lens group) | A single-lens run is `reviewer-single`, the agent's declared model; a run with `design` or a group is `reviewer-merged`, so the lead passes that role's model when it spawns it; `correctness` or `security` alone is `reviewer-single` (`guardrails/assets/role-inventory.json`) | Every stage, scaled by appetite |
 | Checker | `checker` agent | Declared (from the inventory) | Once per stage, where the appetite's set has one ([`epic-delivery.workflow.json`](../assets/workflows/epic-delivery.workflow.json)) |
 | Adversarial tester | `implementer` with the tester brief | Declared (sonnet) | Opt-in, on its condition ([`stage-loop.md`](stage-loop.md), Prepare); from LARGE up right after the riskiest task |
@@ -107,6 +107,11 @@ principles, the fixer line and the report line; this page does not repeat them. 
 card's *Edits* line word for word, and never a blanket "commands need the sandbox disabled": that
 sends every step, file writes included, through Bash.
 
+**Bundle.** A brief may carry a list of consecutive tasks marked `· small <n>` in `tasks.md`, while
+the sum of `n` stays within `small_stage.max_added_lines` of the workflow file; the riskiest task and
+any unmarked task keep their own brief. The builder works the tasks in order, test-first, and its
+report has one section per task (the base report fields each); the lead commits one commit per task.
+
 **Worktrees.** The lead makes each builder's worktree (`git worktree add <path> <sha>`, outside the
 sandbox) inside a folder its session can edit: a git-ignored `.worktrees/` in the repository, or a
 folder the session was started with (`--add-dir`, `permissions.additionalDirectories`). A worktree
@@ -148,10 +153,11 @@ evidence in `evidence/spike-<topic>.md`, and its code is not kept.
 > cases, bad input, failures, limits. Tests only, never production code. **Method:** one property
 > per invariant in the PLAN's `## Invariants`, or per error-matrix row if none;
 > name the test and assert that already proves it, else write one (checklist rules 10 and
-> 22). No Python changed: say so and report edge cases tried by hand. **Read:** the stage's tasks, scenarios
+> 22), and report it per invariant: a row with the `INV-` id and its proving test, existing or
+> new. Nothing is sorted or deleted afterwards: every test written stays. No Python changed: say so and report edge cases tried by hand. **Read:** the stage's tasks, scenarios
 > and diff range (run right after the riskiest task: that task's diff only). **Standing rules:** as
 > for the builder. **On a security surface:** the security checklist of the `security` lens's
-> region in `meaningfy-code-review`, and the attacks written as tests. **Report:** base report + a row per property and per test added: what it attacks
+> region in `meaningfy-code-review`, and the attacks written as tests. **Report:** base report + a row per invariant (`INV-` id, proving test existing or new) and per property and test added: what it attacks
 > (or "none" and why), the test (new or existing), the method, failed on its first run (docstring
 > "found <defect id>" or "probe of <decision id>") + each failing test with what it shows +
 > Upstream findings, the result line, at most `<subagent_report_max_lines>` lines.

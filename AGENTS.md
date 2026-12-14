@@ -135,10 +135,10 @@ leaves both files untouched.
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **skillery**. The lead runs it at two points of a stage:
+This project is indexed by GitNexus as **skillery**. Delivery runs no `impact` or `detect_changes` at stage start or before the stage commit:
 
-- At stage start: the index once, then `impact({target, direction: "upstream"})` per task, on the task's symbols, pasted into the brief; a HIGH or CRITICAL result splits the task as a `D-n` (`epic-delivery`, stage loop, Prepare).
-- Before the stage's last commit: the index, `detect_changes()` and `impact` once.
+- At planning: each task's `impact({target, direction: "upstream"})` lines (at most ten) are pasted into `tasks.md`; the lead copies a task's lines into its brief; a HIGH or CRITICAL result splits the task as a `D-n` (`epic-delivery`, stage loop, Prepare).
+- A new impact run only when a task's scope moves; builders and reviewers run no GitNexus tool.
 - Without a lead, the session runs impact once before its first edit and the change check once before its commit, and brings a HIGH or CRITICAL result to the developer.
 - Re-index with `npx gitnexus analyze --skip-agents-md`; it leaves this block untouched.
 - Never rename with find-and-replace; use `rename`.
