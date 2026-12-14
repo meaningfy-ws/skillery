@@ -38,18 +38,18 @@
 - [ ] 2.14 (deferred, D-27) `epic-delivery.workflow.json` and `mods/navigator/lib/epic-delivery-workflow.test.ts`: the three identical LARGE-and-up review entries collapsed into one (`design.md#d-7`); runs before 2.13
 ## 3. Stage 3: lean, named agents (DEC-7, 10)
 
-- [ ] 3.1 `skills/guardrails/assets/role-inventory.json`, `bundles.yaml`, `tests/features/role-inventory.feature`: rows `attacker`, `gate-reader`, `verifier` (`design.md#d-12`)
-- [ ] 3.2 `agents/plan-attacker.md` and `tests/features/agents/plan-attacker.feature` (`design.md#d-12`)
-- [ ] 3.3 `agents/gate-runner.md` and `tests/features/agents/gate-runner.feature` (`design.md#d-12`)
-- [ ] 3.4 `agents/checker.md` renamed `agents/verifier.md`, its feature renamed, `bundles.yaml` (`design.md#d-12`)
-- [ ] 3.5 `epic-delivery.workflow.json` (`roles.checker.describe` also matches `verifier`, `matrix.checker` is `verifier`), `mods/navigator/lib/epic-delivery-workflow.test.ts`, `dispatch.test.ts`: a verifier spawn counts as the check, no TypeScript change (`design.md#d-7`, RISK-6)
-- [ ] 3.6 `skills/epic-planning/SKILL.md` steps 7–8 dispatch `plan-attacker` and `gate-runner` (`design.md#d-12`) · small 15
-- [ ] 3.7 `skills/epic-delivery/references/stage-loop.md` and `team-and-briefs.md`: dispatch `verifier` and `gate-runner` by name (`design.md#d-12`)
-- [ ] 3.8 `agents/team-lead.md` and its feature: goal one stage merged, loads `epic-delivery` only, tools per the audit (`design.md#d-13`)
-- [ ] 3.9 `agents/epic-planner.md` and its feature: shaping and planning as two sessions (`design.md#d-13`)
-- [ ] 3.10 `agents/implementer.md` and its feature: takes a task list, tools per the audit (`design.md#d-13`)
-- [ ] 3.11 `agents/code-reviewer.md` and its feature: tools per the audit (`design.md#d-13`)
-- [ ] 3.12 `make bundles`, `make skill-inventory`, `CHANGELOG.md` line, archive (`design.md#d-12`)
+- [x] 3.1 `skills/guardrails/assets/role-inventory.json`, `bundles.yaml`, `tests/features/role-inventory.feature`: rows `attacker`, `gate-reader`, `verifier` (`design.md#d-12`)
+- [x] 3.2 `agents/plan-attacker.md` and `tests/features/agents/plan-attacker.feature` (`design.md#d-12`)
+- [x] 3.3 `agents/gate-runner.md` and `tests/features/agents/gate-runner.feature` (`design.md#d-12`)
+- [x] 3.4 `agents/checker.md` renamed `agents/verifier.md`, its feature renamed, `bundles.yaml` (`design.md#d-12`)
+- [x] 3.5 `epic-delivery.workflow.json` (`roles.checker.describe` also matches `verifier`, `matrix.checker` is `verifier`), `mods/navigator/lib/epic-delivery-workflow.test.ts`, `dispatch.test.ts`: a verifier spawn counts as the check, no TypeScript change (`design.md#d-7`, RISK-6)
+- [x] 3.6 `skills/epic-planning/SKILL.md` steps 7–8 dispatch `plan-attacker` and `gate-runner` (`design.md#d-12`) · small 15
+- [x] 3.7 `skills/epic-delivery/references/stage-loop.md` and `team-and-briefs.md`: dispatch `verifier` and `gate-runner` by name (`design.md#d-12`)
+- [x] 3.8 `agents/team-lead.md` and its feature: goal one stage merged, loads `epic-delivery` only, tools per the audit (`design.md#d-13`)
+- [x] 3.9 `agents/epic-planner.md` and its feature: shaping and planning as two sessions (`design.md#d-13`)
+- [x] 3.10 `agents/implementer.md` and its feature: takes a task list, tools per the audit (`design.md#d-13`)
+- [x] 3.11 `agents/code-reviewer.md` and its feature: tools per the audit (`design.md#d-13`)
+- [x] 3.12 `make bundles`, `make skill-inventory`, `CHANGELOG.md` line, archive (`design.md#d-12`)
 
 ## Open todos
 

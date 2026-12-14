@@ -43,13 +43,28 @@ Feature: epic-planner shapes an EPIC and derives a gated PLAN with the person
     And no third revision or gate run is made
     And a gap the person accepts is recorded as a decision before the PLAN proceeds
 
-  # DEC-19; D-17. Spec epic-shape: The PLAN is derived and gated while shaping.
-  Scenario: The shaping session ends with the PLAN gated
-    Given the person and the epic-planner have shaped an EPIC
+  # stage-sessions DEC-10, D-13, D-30. Shaping and planning are two sessions, each from the other's committed artefact.
+  Scenario: Shaping and planning are two sessions
+    Given the person and the epic-planner have shaped an EPIC in a shaping session
     When the shaping session ends
+    Then the EPIC's `proposal.md` is committed and the planner advises a fresh planning session
+    And the planning session starts from that committed `proposal.md` and derives and gates the PLAN
+    And one session does not carry both the shaping and the planning
+
+  # DEC-19; D-17. Spec epic-shape: The PLAN is derived and gated.
+  Scenario: The planning session ends with the PLAN gated
+    Given the planning session started from a committed EPIC
+    When the planning session ends
     Then the EPIC's PLAN is derived and gated, not left "shaped, not planned"
     And each gate run's verdict is written to the change's `evidence/clarity-gate.md`, one line per run
     And the person signs off the PLAN's scenarios at that gate
+
+  # stage-sessions D-12. Spec role-inventory: A plan attack is dispatched; A gate run is dispatched.
+  Scenario: The attack and gate run 1 go to named agents
+    Given a PLAN is derived in the planning session
+    When the epic-planner dispatches the plan attack and gate run 1
+    Then it spawns `plan-attacker` for the attack and `gate-runner` for gate run 1
+    And it spawns no general-purpose subagent for either
 
   Scenario: A bounded survey is delegated, the shaping is not
     Given the EPIC touches code the person has not described

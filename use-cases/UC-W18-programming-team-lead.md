@@ -11,7 +11,9 @@ served_by:
   - team-lead
   - implementer
   - code-reviewer
-  - checker
+  - verifier
+  - plan-attacker
+  - gate-runner
   - release-manager
   - technical-writer
   skills:

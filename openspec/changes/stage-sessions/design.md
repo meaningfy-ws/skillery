@@ -78,12 +78,12 @@ quiet and every merge guard kept.
   unused; `team-lead` loads `epic-delivery` only and drops GitNexus and Serena (no `impact` in
   delivery, DEC-6). No tool is dropped without audit evidence in the task's report.
 - **D-14 The proposal's two details corrected.** No new `session-thresholds.json` key for the small
-  stage (it exists in the workflow JSON); no secret scan to move for Skillery. The proposal's generic
-  secret-scan lines stand for client repositories and are read with this correction.
-- **D-15 Two gaps the deltas exposed.** (a) A stage whose review is skipped (small stage) has no
-  correctness lens to carry traceability, so the verifier also reads that stage's diff. (b) Delivery
-  runs neither `impact` nor `detect_changes` (the lead has no GitNexus tool, D-13); the reviewers see
-  the diff. The `AGENTS.md` rule for a session without a lead stays.
+  stage (it is in the workflow JSON); no secret scan to move for Skillery (the proposal's lines stand
+  for client repositories).
+- **D-15 Two gaps the deltas exposed.** (a) A stage with its review skipped has no correctness lens
+  to carry traceability, so the verifier also reads that stage's diff. (b) Delivery runs no `impact`
+  or `detect_changes` (the lead has no GitNexus tool, D-13); the `AGENTS.md` rule for a session
+  without a lead stays.
 
 ## Algorithm / approach
 
@@ -97,8 +97,7 @@ overwrites its log; `merge-ready.sh` only reads; the nightly job comments on one
 note is committed; `merge-ready.sh` sees only the note differ, prints `ci: pending (advisory)` and the
 head sha; the lead merges and ends the turn.
 
-**Example 2, a huge failure.** 40,000 lines, two failures: the context gets the `FAIL` verdict line
-and two `FAILED` lines, never the log (INV-4).
+**Example 2.** 40,000 lines, two failures: the context gets the `FAIL` line and two `FAILED` lines.
 
 ### Anti-patterns
 
@@ -116,8 +115,8 @@ and two `FAILED` lines, never the log (INV-4).
 | Id | Invariant | Example (holds; breaks) | Write paths that can break it | Test |
 |---|---|---|---|---|
 | INV-1 | Under local-gates the merge refuses when any file other than the stage's `handover.md` differs between the gated commit and the head | Holds: only the note differs, merge. Breaks: a code edit after the gates merges | create: new commit after gates; update: amend; replace: force-push; delete: file removed; bulk: rebase; internal: the pathspec exclude | `test_merge_ready.py`: property over changed-file sets, refuse iff a file other than the note differs |
-| INV-2 | A stage merges only on a green full-gates verdict that names the head commit or a commit differing from it only in the note | Holds: verdict `@e4f5a6b` on head. Breaks: merge on `@a1b2c3d` after a fix | create: verdict pasted; update: PR body edited; replace: force-push; delete: verdict removed (refuse); bulk: none; internal: `quiet-gate.sh` sha | one `test_merge_ready.py` example per path; the internal path's example is `test_quiet_gate.py` (the verdict line holds the head sha) |
-| INV-3 | A fresh session given `handover.md` and the PLAN reaches the next brief with no question about the previous stage | Holds: `Next` names an existing task id. Breaks: a decision only in the old session | create: the lead writes it; update: edits; replace: re-commit as last; delete: removed; bulk: none; internal: template | one property in `test_handover.py` over every note the template and the lead produce, whether created, edited, re-committed as last, or removed (a removed note makes the fresh session refuse and name it): five headings in order, `Next` names a task in `tasks.md`, `Prompt` names the change folder, each `D-n` of the note exists in `design.md`; the last stage's acceptance demo is the behavioural check |
+| INV-2 | A stage merges only on a green full-gates verdict that names the head commit or a commit differing from it only in the note | Holds: verdict `@e4f5a6b` on head. Breaks: merge on `@a1b2c3d` after a fix | create: verdict pasted; update: PR body edited; replace: force-push; delete: verdict removed (refuse); bulk: none; internal: `quiet-gate.sh` sha | one `test_merge_ready.py` example per path; the internal path: `test_quiet_gate.py` |
+| INV-3 | A fresh session given `handover.md` and the PLAN reaches the next brief with no question about the previous stage | Holds: `Next` names an existing task id. Breaks: a decision only in the old session | create: the lead writes it; update: edits; replace: re-commit as last; delete: removed; bulk: none; internal: template | one property in `test_handover.py` over every note the template and the lead produce (a removed note makes the session refuse and name it): five headings in order, `Next` names a task in `tasks.md`, `Prompt` names the change folder, each `D-n` exists in `design.md`; the last stage's acceptance demo is the behavioural check |
 | INV-4 | Every wrapped gate prints at most 25 lines (stdout and stderr together) to its caller whatever the command printed | Holds: 40,000 lines in, 23 out. Breaks: the wrapper echoes the log | create: a run; update: rerun overwrites the log; replace: none; delete: log missing, verdict still prints; bulk: output of any size; internal: project targets calling the wrapper | `test_quiet_gate.py`: property over generated outputs, `len(stdout) <= 25` |
 
 ## Error matrix
@@ -125,14 +124,14 @@ and two `FAILED` lines, never the log (INV-4).
 | Failure mode | How it is detected | Expected handling |
 |---|---|---|
 | Code changed after the gates | `merge-ready.sh` file guard | Refuse; run the full gates again (INV-1) |
-| Wrapped command not found or killed | `quiet-gate.sh` exit code not 0 and no verdict | Verdict `FAIL <cmd>` with the shell error line; log kept |
-| Review missing on the PR | `reviewDecision` not empty or APPROVED | Refuse; ask for the review (unchanged) |
-| Nightly job reruns after a red day | `gh issue list` finds the open issue | Comment on it; open no second issue |
+| Wrapped command not found or killed | `quiet-gate.sh` exit not 0, no verdict | `FAIL <cmd>` with the shell error line |
+| Review missing on the PR | `reviewDecision` not empty or APPROVED | Refuse; ask for the review |
+| Nightly job reruns after a red day | `gh issue list` finds the issue | Comment on it; open no second |
 | A fresh session lacks a decision | Fixture test fails on `Next` or `Prompt` | Fix the template or note; no decision lives only in a session |
-| Gate commit rebased away, malformed or `+dirty`, or no verdict | `merge-ready.sh` argument and `git cat-file` check | Refuse naming the reason; run the full gates again |
-| Failing run prints no keyword, or binary bytes | Zero matched lines, or `grep -a` | Last 20 lines of the log; never "binary file matches" |
+| Gate commit rebased away, malformed or `+dirty`, or no verdict | `merge-ready.sh` argument and `git cat-file` check | Refuse naming the reason; re-run the gates |
+| Failing run prints no keyword, or binary bytes | Zero matched lines, or `grep -a` | Last 20 lines of the log |
 | A command never exits | `QUIET_GATE_TIMEOUT` | `FAIL <cmd> timeout`, log kept |
-| Log committed by accident | `.gates/` ignored; INV-1 guard would also trip | Fix `.gitignore`; no log in a PR |
+| Log committed by accident | `.gates/` ignored; INV-1 trips | Fix `.gitignore` |
 | Branch protection refuses `--admin` | `gh pr merge` exits non-zero | Stop, report, ask the owner (OQ-3) |
 | Fresh offer at a non-stage merge or a dirty phase exit | `openUnticked` false or `cleanTree` false | No offer; today's rule applies |
 | Two merge-policy places disagree | The lead's Prepare read | Use `ci`, report both places (spec, unchanged) |
@@ -152,10 +151,8 @@ and two `FAILED` lines, never the log (INV-4).
 
 ## Open Questions
 
-- **OQ-1 closed (owner, planning round, took the recommendation):** DEC-11's verbose-output check is
-  carried by the `quiet-tools` mod (task 1.3); the navigator part is dropped, because the navigator
-  sees only hook events and `quiet-tools` already warns on `-v` runs. RISK-1 to RISK-6 are accepted;
-  the merge policy for this repository stays `local-gates` (P-0009).
+- **OQ-1 closed (owner):** DEC-11's verbose-output check lives in `quiet-tools` (1.3); the navigator
+  part is dropped. RISK-1 to RISK-6 are accepted; this repository stays `local-gates` (P-0009).
 - **OQ-2** Re-measure one week after stage 1 merges (owner, with `token_anatomy.py`).
 - **OQ-3** Branch protection must allow the owner's `--admin` merge (owner action, not code).
 
@@ -167,20 +164,32 @@ Stage 1, under the rules in force before this EPIC (RISK-3). Undo in brackets.
 - **D-17** `quiet-tools` ignores piped gate runs. [drop the exemption]
 - **D-18** An unreadable CI state merges as `ci: none`. [refuse]
 - **D-19** Beyond task lists: `subagent-reports.md` (1.6), Makefile `validate-quiet` (1.16). [revert]
-- **D-20** `stage-loop.md` default and the docs merge command follow the skill.
+- **D-20** `stage-loop.md` and the docs merge command follow the skill.
 - **D-21** The nightly issue holds the run URL, not a verdict line. [extract it]
-- **D-22** Two navigator test fixtures drop `fresh_offer_at`. [restore, rewrite five tests]
+- **D-22** Two navigator fixtures drop `fresh_offer_at`. [restore, rewrite five tests]
 - **D-23** `risk=recorded` (RISK-3): three single reviews. **D-24** No stage-start impact.
-- **D-25** Fixed as Critical: the repeated fresh offer, `SKILL.md` and briefs text against D-2 and
-  D-6, INV-4 on a newline, the exit 137 timeout, a `handover.md` directory passing INV-1.
-- **D-26** Under the floor: the other 18 findings, in follow-up issues; D-2's trust model stands.
+- **D-25** Fixed as Critical: five stage-1 findings (offer, text against D-2 and D-6, INV-4, exit
+  137, a `handover.md` directory).
+- **D-26** Under the floor: the other 18 findings, in follow-up issues.
 
-Stage 2, under the new rules. No risk, no security surface, no tester. Undo in brackets.
+Stage 2, new rules; no risk, surface or tester.
 
 - **D-27** 2.14 deferred: readers index `reviews[appetite]`, so one entry needs a schema change
   (a no-go; none moved). [follow-up adds `same_as`]
-- **D-28** Beyond the list: `SKILL.md` team sentence (2.5); distil test, `test-suite-care` line,
-  distillation scenarios (D-11). [revert]
+- **D-28** Beyond the list: `SKILL.md` team sentence (2.5); distil test, `test-suite-care` line and
+  scenarios (D-11). [revert]
 - **D-29** The code-index run went with `impact` (2.4). [restore]
 - **D-30** Planner scenarios sit in `agents/epic-planner.feature`.
-- **D-31** Verifier: 3 stale lines (`SKILL.md` x2, `stage-loop.md`), fixed once. [revert]
+- **D-31** Verifier: 3 stale lines fixed once. [revert]
+
+Stage 3, new rules, last build stage. Undo in brackets.
+
+- **D-32** `risk=recorded` (RISK-6 names the stage): deep review, three single runs. [none]
+- **D-33** Beyond the list: `UC-W18`, orchestration row, role-lookup fixture. [revert]
+- **D-35** `code-reviewer` drops Serena (audit: 0 of 177 runs; the spec line is a ceiling). [restore]
+- **D-36** `epic-planning` follows the planner; `epic-shape` spec: follow-up.
+- **D-37** `roles.checker.agents` lists `verifier` too. 3.1 to 3.4: one commit.
+- **D-39** Owner: navigator defaults loose. Undo: restore strict.
+- **D-40** Review Critical: stale `checker` agent name (lawyer grant, stage-check, agent-template) to `verifier`.
+- **Under the floor** hook.mjs: loose on a schema-invalid file, cached loose over a strict file; no
+  signal when a spine repo runs loose; team-lead tool drop unrecorded; D-7 copies.

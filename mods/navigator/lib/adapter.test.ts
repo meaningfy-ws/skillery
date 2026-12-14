@@ -33,8 +33,8 @@ const carry = (over: Partial<Carry> = {}): Carry => ({ offset: 10, state: EMPTY,
 
 test('the cache is trusted only for the same file and an offset inside it; anything else is a full replay', () => {
   const file = cacheOf(77, carry())
-  assert.equal(file.mode, 'strict')
-  assert.equal(cacheOf(77, carry({ state: { ...EMPTY, mode: { repo: 'loose', session: null } } })).mode, 'loose')
+  assert.equal(file.mode, 'loose', 'D-39: loose is the default')
+  assert.equal(cacheOf(77, carry({ state: { ...EMPTY, mode: { repo: 'strict', session: null } } })).mode, 'strict')
   assert.equal(cacheOf(77, carry({ state: { ...EMPTY, mode: { repo: 'loose', session: 'strict' } } })).mode, 'strict', 'the person\'s switch wins')
   assert.ok(reusableCache(JSON.parse(JSON.stringify(file)), 77, 10))
   assert.equal(reusableCache(file, 78, 10), null, 'another inode')

@@ -30,7 +30,7 @@ export const EMPTY: NavState = {
   signalPhase: null,
   consent: {},
   consentShown: false,
-  mode: { repo: 'strict', session: null }, // strict until a valid repo file says loose (D-6)
+  mode: { repo: 'loose', session: null }, // loose until a valid repo file says strict (D-39)
   skills: [],
   subagents: [],
   gates: {},

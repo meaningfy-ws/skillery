@@ -62,9 +62,9 @@
   },
   "roles": {
     "reviewer": { "agents": ["code-reviewer"] },
-    "checker":  { "describe": "\\bcheck(er)?\\b" },
+    "checker":  { "agents": ["verifier"], "describe": "\\b(check(er)?|verifier)\\b" },
     "tester":   { "describe": "\\b(adversarial|tester)\\b" },
-    "matrix":   { "reviewer": "reviewer-single", "checker": "checker", "tester": "builder" }
+    "matrix":   { "reviewer": "reviewer-single", "checker": "verifier", "tester": "builder" }
   },
   "replaces": { "writing-plans": "epic-planning", "executing-plans": "epic-delivery" },
   "planDrift": { "ignore": ["openspec/changes/**", "bundles/**", ".claude-plugin/**",

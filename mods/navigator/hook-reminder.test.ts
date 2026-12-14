@@ -24,7 +24,7 @@ const GATES = { g: { kind: 'check', run: 'make g' }, live: { kind: 'check', run:
 const workflow = (mode?: string) => JSON.stringify({ name: 'ops', title: 'Ops', owner: 'x', stage: 'operating', ...(mode ? { mode } : {}), activate: { openChange: true },
   phases: [{ id: 'p', owner: 'x', expect: [], gates: Object.keys(GATES), enter: {} }], gates: GATES })
 
-function repo(withWorkflow = true, mode?: string) {
+function repo(withWorkflow = true, mode: string = 'strict') { // D-39: loose is the default, so the fixture says strict
   const dir = mkdtempSync(join(tmpdir(), 'nav-rem-'))
   const root = join(dir, 'repo')
   mkdirSync(root)
