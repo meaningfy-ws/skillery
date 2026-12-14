@@ -34,6 +34,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   correctness lens now checks traceability; the tester names the proving test per invariant and the
   post-hoc test sort is gone. For an installer, stages cost less context and no setting changes.
   Nothing to do on upgrade.
+- Cheaper plan attack and gate run: the agent `checker` is now `verifier` (the workflow role and the
+  `checker` result line keep their names), and two Sonnet agents, `plan-attacker` and `gate-runner`,
+  take the plan attack and clarity-gate run 1 off the large model. `code-reviewer` drops its unused
+  Serena tools, `team-lead` drops its GitNexus and Serena tools, and `implementer` can take a task
+  list. The one thing an installer may notice: a pinned `meaningfy-building:checker` spawn must
+  become `meaningfy-building:verifier`.
 
 ### Changed
 
