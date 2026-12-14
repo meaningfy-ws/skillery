@@ -40,6 +40,23 @@ action"), not by the rule; the inputs were redone with a transcript, the shape t
 Not run: "The rules cannot be given at its start" (no rule store), "reads the diagnostics" (needs Serena on a
 project with a `[tool.pyright]` table).
 
+### 2a. Re-run at HEAD after the review fixes (D-24, D-25)
+
+Run by the lead at `d7ad8e36`, the same launcher and input shape as above, exit code 0 each time.
+
+| Scenario | Input in short | Verdict |
+|---|---|---|
+| Builder's wrapped kill with a quoted flag (D-24) | `Bash`, builder, `timeout 5 bash -c 'pkill "-f" x'` | deny, `[role-rule: kill-by-pattern]` |
+| Builder's wrapped kill by pattern | `Bash`, builder, `timeout 5 bash -c 'pkill -f x'` | deny, `[role-rule: kill-by-pattern]` |
+| The lead's quoted kill | `Bash`, no `agent_id`, `pkill "-f" x` | no deny (`{}`) |
+
+The over-cap deny of D-25 is shown by `role-rules.test.ts` only (a 220,000-character input), not by a hook run.
+
+### 2b. The boundary trial of task 1.11
+
+Run by the lead before commit `a0a59d59`: a temporary `import` of `role-rules.ts` in a core file made
+`boundary.test.ts` fail with 4 failures; the import was then removed and the test went green.
+
 ## 3. Agent audit
 
 Command: `uv run python skills/session-retrospective/scripts/agent_audit.py agents --inventory skills/guardrails/assets/role-inventory.json --session <lead session> <headless session>`, exit code 0.

@@ -447,7 +447,9 @@ removed this way.
 - **Outside git.** With no repository there is no session for Navigator, so none of the four rules
   runs. That is accepted.
 - **A kill in a form it cannot recognise**, such as `pgrep vite | xargs kill`, passes. A command too
-  deeply nested to read in full is still matched on its raw text, only to deny.
+  deeply nested to read in full is still matched on its raw text, only to deny; past 200,000
+  characters a subagent's such command is refused unread. Quotes do not hide a kill: `pkill "-f" x`
+  is refused like `pkill -f x`.
 - **Loose mode and `NAVIGATOR_DISABLE=1`.** In loose mode the refusal is a warning; disabled, nothing
   is checked (see [Loose and strict](#loose-and-strict)).
 
