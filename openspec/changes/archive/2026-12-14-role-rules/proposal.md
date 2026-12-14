@@ -135,3 +135,18 @@ counted, and the audit of the next delivered EPIC can decide the switch from war
 The navigator and no-poll-loops mods, the `meaningfy-core` inventory, `epic-delivery`,
 `test-strategy`, `project-setup` and their docs. Installers get new denials for subagents in every
 repository session where the navigator bundle runs; the lead is never denied by these rules.
+
+## Delivered
+
+| Part | PR | Merge |
+|---|---|---|
+| PLAN | #503 | 146fcf09 |
+| Stage 1: spawn, bypass and kill rules (tasks 1.1–1.18) | #511 | 1d1f3bf0 |
+| Stage 2: test control (tasks 2.1–2.12) | #516 | fd4f9525 |
+
+What Changes, Capabilities and Impact hold as delivered, with three additions (decisions in
+`plan-tables.md` T-4): the scaffold's `linkml` pin moved to 1.12.1 so an opted-in project resolves
+(D-28); the lane check needs the `or` selection parenthesised, through a `UNIT_OR_FEATURE` lane
+variable (D-30); the builder denials also read through `uv run` options and `python -m` (D-30).
+Promised and not delivered: the `delivery-baseline.feature` run (DEC-6), left as a todo in the
+feature file (D-29). The switch from warn to deny stays out of this EPIC (D-10).

@@ -48,7 +48,7 @@ green and `npx --yes @fission-ai/openspec@1.4.1 validate role-rules --strict` pa
 
 ## 3. Close
 
-- [ ] 3.1 Archive by `spec-stewardship`: deltas synced, `handover.md` filled, `evidence/docs-owed.md`. **Accept:** the change is under `openspec/changes/archive/`; `make validate` and `make validate-spine` green.
+- [x] 3.1 Archive by `spec-stewardship`: deltas synced, `handover.md` filled, `evidence/docs-owed.md`. **Accept:** the change is under `openspec/changes/archive/`; `make validate` and `make validate-spine` green.
 
 ## Roadmap
 

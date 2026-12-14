@@ -6,7 +6,9 @@ work starts: the `test-strategy` skill. This capability covers what that skill o
 definition of a test, the six questions, the five stances), the matrix that maps each activity
 family and question to the check that answers it, the inventory behind the matrix, and the proofs
 that keep them honest (inventory coverage, one home per fact, the trigger probes).
+
 ## Requirements
+
 ### Requirement: One discipline, stated once
 The catalogue SHALL hold one skill, `test-strategy` in `meaningfy-core`, that owns the loop every
 activity follows (state how the work succeeds and how it fails before doing it, do it, challenge it
@@ -128,7 +130,7 @@ the narrow check (the builder, each edit, the edited test file and lint, unqueue
 fast-lane fallback); the seed (the lead, at stage start, in the background, queued); the full gates
 (the lead, once per stage and once after the fix pass, queued; where the repository's merge policy
 makes CI the full run, the one after the fix pass is CI's). Heavy lanes SHALL queue where the
-project has the queue (`rdf_persistence.testkit.run_queue`, one lock per user); narrow runs and
+project has the queue (`rdf_persistence_test_control.run_queue`, one lock per user); narrow runs and
 CI SHALL NOT. The ladder SHALL cite *When a check runs* and not restate it, and `epic-delivery`
 SHALL cite the rungs and never restate them (test-gate-ladder DEC-1, DEC-2, DEC-7;
 delivery-economy DEC-9).
@@ -297,3 +299,21 @@ column to the matrix (generic-task-test-profiles DEC-5, DEC-6; test-strategy DEC
 #### Scenario: A role written into test-strategy
 - **WHEN** a file under `skills/test-strategy/` names a reader's role ("sceptical buyer", "opposing counsel", "stranger scrolling", "busy recipient")
 - **THEN** `make validate` fails, naming the file
+
+### Requirement: A run that is already paid for is not repeated
+`test-strategy` SHALL state three rules beside the gate ladder, once: the seed runs only where
+builders will run the selection it records; a seed that passed on the commit being gated is that
+commit's unit and feature result, so no other run of those lanes is needed before the full gates;
+and the full gates are one `make check-all`, never that and its lanes again by hand (DEC-5, D-8).
+
+#### Scenario: A stage the lead does alone
+- **WHEN** no builder will run `make test-changed` in the stage
+- **THEN** the rule says not to seed
+
+#### Scenario: A seed on the gated commit
+- **WHEN** the seed passed on a commit and nothing changed since
+- **THEN** its result stands for the unit and feature lanes and `make test-fast` is not run
+
+#### Scenario: Lanes by hand after the full gate
+- **WHEN** `make check-all` passed
+- **THEN** `make test-unit` and `make test-feature` are not run on the same commit

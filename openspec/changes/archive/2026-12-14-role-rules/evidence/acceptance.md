@@ -135,3 +135,18 @@ branch. The check ships only with the profile; listed under the floor.
 
 Not run (DEC-6): it compares the old and new review sets of `review-restructure`. That change was archived on
 `develop` (#514) before this stage merged, so the todo is a header line of the feature file itself (D-29).
+
+Since D-30 (c01ac3ad) the lane check skips, with its reason, when `test-control.mk` is absent; the error
+noted at the end of §6 no longer occurs.
+
+# Acceptance verdict (after the last build stage)
+
+## 8. The demo (LARGE: mandatory)
+
+What is shown: §1 to §7, the use cases run at the merged heads (stage 1 PR #511, 1d1f3bf0; stage 2
+PR #516, fd4f9525): a subagent's `pkill -f` denied and the lead's allowed; spawn and bypass warnings;
+a builder's `make check-all` denied and `make test-changed` run; two opted-in scaffolds queuing
+their test runs; `make test-changed` running 1 test against 10.
+
+Verdict: pending the owner (asked at the close, 2026-12-14). The archive pull request merges only
+after it.
