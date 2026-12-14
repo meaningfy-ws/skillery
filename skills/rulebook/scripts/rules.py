@@ -27,7 +27,7 @@ RULES_DIR = "08 How to/Rules"
 PLAYBOOKS_DIR = "08 How to/Playbooks"
 PROPOSED_DIR = "00 Inbox/proposed"
 PLAYBOOK_FULL_MAX = 600  # words: a longer playbook loads as its outline, the owner's text is read on demand
-TYPES =("trigger", "preference", "default-with-exception", "constraint", "procedure", "checklist",
+TYPES = ("trigger", "preference", "default-with-exception", "constraint", "procedure", "checklist",
          "selection-heuristic", "parameter", "convention", "escalation", "quality-criterion", "principle")
 STRENGTHS = {"soft": 1, "default": 2, "hard": 3}
 STATUSES = ("idea", "active", "dropped")
@@ -524,7 +524,12 @@ def _playbook_block(pb, vault: Path, full: bool) -> list[str]:
     words = len(body.split())
     if full or words <= PLAYBOOK_FULL_MAX:
         return [f"PLAYBOOK {pb.path.stem}", body]
-    headings = [ln for ln in body.splitlines() if re.match(r"#{1,6} \S", ln)]
+    headings, fenced = [], False
+    for ln in body.splitlines():
+        if ln.lstrip().startswith(("```", "~~~")):
+            fenced = not fenced
+        elif not fenced and re.match(r"#{1,6} \S", ln):
+            headings.append(ln)
     where = pb.path.relative_to(vault).as_posix() if pb.path.is_relative_to(vault) else pb.path.name
     return [f"PLAYBOOK {pb.path.stem} (outline of {words} words)", *headings,
             f"Read the sections you need in \"{where}\", or load --full-playbook for the whole text."]

@@ -1336,6 +1336,29 @@ def test_small_playbook_still_loads_in_full(vault):
     assert out.startswith("PLAYBOOK Writing\n") and "(outline" not in out
 
 
+def test_outline_skips_headings_inside_code_fences(vault):
+    (vault / "08 How to/Playbooks/Bulk.md").write_text(
+        "---\nkind: playbook\nactivity: bulk\nprivate: true\n---\n# Top\n\n```sh\n# not a heading\n```\n\n## Real\n\n"
+        + "filler " * 700, encoding="utf-8")
+    out = run("load", "--activity", "bulk", vault=vault).stdout
+    assert "## Real" in out and "# not a heading" not in out
+
+
+@pytest.mark.parametrize("words, outline", [(600, False), (601, True)])
+def test_playbook_outline_starts_above_600_words(vault, words, outline):
+    (vault / "08 How to/Playbooks/Bulk.md").write_text(
+        "---\nkind: playbook\nactivity: bulk\nprivate: true\n---\n" + "w " * words, encoding="utf-8")
+    out = run("load", "--activity", "bulk", vault=vault).stdout
+    assert ("(outline of %d words)" % words in out) is outline
+
+
+def test_outline_load_minus_playbook_equals_brief(vault):
+    _big_playbook(vault)
+    full = run("load", "--activity", "bulk", vault=vault).stdout
+    brief = run("load", "--brief", "--activity", "bulk", vault=vault).stdout
+    assert full.endswith(brief) and full.startswith("PLAYBOOK Bulk (outline")
+
+
 def test_brief_still_omits_a_large_playbook(vault):
     _big_playbook(vault)
     assert "PLAYBOOK" not in run("load", "--brief", "--activity", "bulk", vault=vault).stdout
