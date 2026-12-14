@@ -2,23 +2,23 @@
 
 ## 1. Stage 1: session span, lead, gates (DEC-1, 2, 3, 4, 11, 12)
 
-- [ ] 1.1 `skills/epic-delivery/scripts/quiet-gate.sh`, `tests/test_quiet_gate.py`, `.gitignore`: verdict line plus at most 20 failure lines (keyword match, else the last 20 lines, `grep -a`), log to `.gates/`, exit mirrors, timeout, `+dirty` sha, stdout plus stderr within 25 lines (`design.md#d-1`, INV-2, INV-4)
-- [ ] 1.2 `skills/epic-delivery/scripts/merge-ready.sh` and `tests/test_merge_ready.py`: `local-gates` prints `ci:` state and no longer refuses on a failed check; file guard and review check stay; a missing, malformed, `+dirty` or rebased-away gate commit and a bad `<id>` are named refusals (`design.md#d-2`, INV-1, INV-2)
-- [ ] 1.3 `mods/quiet-tools/quiet-tools.mjs` and its test: warn when a command string is a gate or test run without `quiet-gate.sh` or a redirect (it cannot see inside a Makefile target; projects expose `make validate-quiet`) (`design.md#d-1`)
-- [ ] 1.4 `skills/guardrails/assets/session-thresholds.json`, `mods/navigator/lib/hygiene.ts`, `hygiene.test.ts`: `fresh_offer_at`; fresh at a `pr-merged` with an open unticked task and at a `phase-left` with a clean tree, no token floor; one offer per boundary (`design.md#d-3`)
-- [ ] 1.5 `skills/guardrails/SKILL.md` §6: a stage merge is a task boundary, fresh not compact (`design.md#d-4`) · small 15
-- [ ] 1.6 `skills/guardrails/SKILL.md` §5: a tool call returns a verdict line and the failures, the full output goes to a log (`design.md#d-1`) · small 10
-- [ ] 1.7 `skills/epic-delivery/SKILL.md` *Sessions* and `assets/templates/handover.md`: a stage merge ends the session and the turn (`design.md#d-4`)
-- [ ] 1.8 `skills/epic-delivery/SKILL.md` *The team*: the lead reads reports, `diff --stat` and the verdict line only (`design.md#d-6`) · small 10
-- [ ] 1.9 `skills/epic-delivery/SKILL.md` *Authority* and Prepare: default `merge-on: local-gates`, CI advisory, BREAKING note (`design.md#d-2`) · small 15
-- [ ] 1.10 `skills/epic-delivery/references/stage-loop.md` Merge: end the session, one-line fresh-session advice, CI state in the PR body, follow-up on red (`design.md#d-4`)
-- [ ] 1.11 `skills/epic-delivery/references/stage-loop.md` Challenge and Decide-and-fix: full gates once through `quiet-gate.sh`, again only if the fix changed code, no lead chores (`design.md#d-6`)
-- [ ] 1.12 `skills/epic-delivery/references/team-and-briefs.md`: builder card calls `quiet-gate.sh`, report holds the verdict line (`design.md#d-1`) · small 10
-- [ ] 1.13 `.github/workflows/validate.yml` and `tests/test_nightly_workflow.py`: nightly schedule, `needs`, job-level `issues: write`, open-issue search with a label (`design.md#d-5`)
-- [ ] 1.14 `tests/test_handover.py`: the hand-over fixture holds five headings, `Next` names a task, `Prompt` names the change, each `D-n` exists in `design.md` (`design.md#d-4`, INV-3)
-- [ ] 1.15 `tests/features/merge-policy.feature` and `tests/features/epic-delivery.feature`: scenarios of the stage-1 requirements only (scenarios tagged stage 2 or 3 wait) (`design.md#d-2`)
-- [ ] 1.16 project-setup's `.gitignore` template gains `.gates/`; `make bundles`, `make skill-inventory` (`design.md#d-1`)
-- [ ] 1.17 `CHANGELOG.md` line for the installer and a Quick Start worked example in `docs/` (`design.md#d-4`)
+- [x] 1.1 `skills/epic-delivery/scripts/quiet-gate.sh`, `tests/test_quiet_gate.py`, `.gitignore`: verdict line plus at most 20 failure lines (keyword match, else the last 20 lines, `grep -a`), log to `.gates/`, exit mirrors, timeout, `+dirty` sha, stdout plus stderr within 25 lines (`design.md#d-1`, INV-2, INV-4)
+- [x] 1.2 `skills/epic-delivery/scripts/merge-ready.sh` and `tests/test_merge_ready.py`: `local-gates` prints `ci:` state and no longer refuses on a failed check; file guard and review check stay; a missing, malformed, `+dirty` or rebased-away gate commit and a bad `<id>` are named refusals (`design.md#d-2`, INV-1, INV-2)
+- [x] 1.3 `mods/quiet-tools/quiet-tools.mjs` and its test: warn when a command string is a gate or test run without `quiet-gate.sh` or a redirect (it cannot see inside a Makefile target; projects expose `make validate-quiet`) (`design.md#d-1`)
+- [x] 1.4 `skills/guardrails/assets/session-thresholds.json`, `mods/navigator/lib/hygiene.ts`, `hygiene.test.ts`: `fresh_offer_at`; fresh at a `pr-merged` with an open unticked task and at a `phase-left` with a clean tree, no token floor; one offer per boundary (`design.md#d-3`)
+- [x] 1.5 `skills/guardrails/SKILL.md` §6: a stage merge is a task boundary, fresh not compact (`design.md#d-4`) · small 15
+- [x] 1.6 `skills/guardrails/SKILL.md` §5: a tool call returns a verdict line and the failures, the full output goes to a log (`design.md#d-1`) · small 10
+- [x] 1.7 `skills/epic-delivery/SKILL.md` *Sessions* and `assets/templates/handover.md`: a stage merge ends the session and the turn (`design.md#d-4`)
+- [x] 1.8 `skills/epic-delivery/SKILL.md` *The team*: the lead reads reports, `diff --stat` and the verdict line only (`design.md#d-6`) · small 10
+- [x] 1.9 `skills/epic-delivery/SKILL.md` *Authority* and Prepare: default `merge-on: local-gates`, CI advisory, BREAKING note (`design.md#d-2`) · small 15
+- [x] 1.10 `skills/epic-delivery/references/stage-loop.md` Merge: end the session, one-line fresh-session advice, CI state in the PR body, follow-up on red (`design.md#d-4`)
+- [x] 1.11 `skills/epic-delivery/references/stage-loop.md` Challenge and Decide-and-fix: full gates once through `quiet-gate.sh`, again only if the fix changed code, no lead chores (`design.md#d-6`)
+- [x] 1.12 `skills/epic-delivery/references/team-and-briefs.md`: builder card calls `quiet-gate.sh`, report holds the verdict line (`design.md#d-1`) · small 10
+- [x] 1.13 `.github/workflows/validate.yml` and `tests/test_nightly_workflow.py`: nightly schedule, `needs`, job-level `issues: write`, open-issue search with a label (`design.md#d-5`)
+- [x] 1.14 `tests/test_handover.py`: the hand-over fixture holds five headings, `Next` names a task, `Prompt` names the change, each `D-n` exists in `design.md` (`design.md#d-4`, INV-3)
+- [x] 1.15 `tests/features/merge-policy.feature` and `tests/features/epic-delivery.feature`: scenarios of the stage-1 requirements only (scenarios tagged stage 2 or 3 wait) (`design.md#d-2`)
+- [x] 1.16 project-setup's `.gitignore` template gains `.gates/`; `make bundles`, `make skill-inventory` (`design.md#d-1`)
+- [x] 1.17 `CHANGELOG.md` line for the installer and a Quick Start worked example in `docs/` (`design.md#d-4`)
 
 ## 2. Stage 2: fewer fresh contexts (DEC-5, 6, 8, 9, 13)
 
