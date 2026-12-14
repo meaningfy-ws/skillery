@@ -47,11 +47,12 @@ mods/navigator/
   hook.mjs        the launcher: plain JavaScript, one deadline, a built-in fallback when the rest fails to load
   hook.ts         the hook adapter: `main(input)` turns one hook event into the JSON to print; asks lib/, decides nothing itself
   hook-io.ts      the adapter's I/O: files, git, gh, processes; lib/ never imports it
+  tree-key.ts     `treeKey`, the one gate function that touches the file system; kept out of lib/ so the in-app module stays free of `node:` imports
   gate.mjs        the gate runner, `node gate.mjs <workflow>/<gate>` (design D-3)
   config.json     the settings, rendered into the bundle's plugin.json as userConfig ({} for none)
   types.d.ts      the $.state contract (interface PluginState); self-contained, no imports
   register.tsx    tracking: events → signals → reduce → state; the /navigator commands; decides nothing
-  io.ts           register.tsx's I/O half (files, git, the engine); may import hook-io.ts
+  io.ts           register.tsx's I/O half (files, git, the engine); imports only `claude-code` and relative files, never hook-io.ts (the engine refuses `node:` imports)
   tsconfig.json   strict type check of lib/ and the files above
   tsconfig.no-engine.json  the same without register.tsx and io.ts, for a machine with no engine declaration
   lib/*.ts        the pure core: no I/O, tested by the *.test.ts beside them

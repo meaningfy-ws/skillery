@@ -6,7 +6,7 @@ import { execFile } from 'node:child_process'
 import { appendFile, mkdir, open, readdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { promisify } from 'node:util'
-import { actLine, globBase, INLINE_LIMIT_MS } from './lib/adapter.ts'
+import { actLine, actsPath, denialPath, globBase, INLINE_LIMIT_MS, storeOf } from './lib/adapter.ts'
 import { cleanGitEnv, type Git } from './lib/gate-check.ts'
 import type { RepoFacts } from './lib/guard.ts'
 import { slugOf } from './lib/guard.ts'
@@ -82,7 +82,7 @@ export function runInline(cwd: string, run: string): Promise<{ code: number | nu
 
 // ---------------------------------------------------------------- the store (D-2)
 
-export const storeOf = (common: string) => join(common, 'meaningfy-navigator')
+export { storeOf }
 
 /** The file as text, or null when it is not there or cannot be read. */
 export const readText = (path: string) => readFile(path, 'utf8').then(t => t, () => null)
@@ -95,10 +95,10 @@ export async function appendLine(path: string, line: string): Promise<void> {
 
 /** One act in the session's acts log (D-4): the one writer, for the hook (3.3) and for the in-app module's `mode` and `accept` verbs (DD-6). */
 export const appendAct = (store: string, sessionId: string, at: number, signal: Act['signal']) =>
-  appendLine(join(store, 'acts', `${sessionId}.jsonl`), actLine(at, signal))
+  appendLine(actsPath(store, sessionId), actLine(at, signal))
 
 /** The session's last denial as `hook.ts` kept it, for `/navigator` (DD-5); null when there is none. */
-export const readDenial = (store: string, sessionId: string) => readText(join(store, 'denials', `${sessionId}.json`))
+export const readDenial = (store: string, sessionId: string) => readText(denialPath(store, sessionId))
 
 /** Written by rename, so a reader never sees half of it. */
 export async function writeAtomic(path: string, text: string): Promise<void> {

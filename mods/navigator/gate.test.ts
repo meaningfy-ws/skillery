@@ -11,7 +11,8 @@ import { cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, stat, writeFile } 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { cleanGitEnv, readResult, treeKey, type Git } from './lib/gate-check.ts'
+import { cleanGitEnv, readResult, type Git } from './lib/gate-check.ts'
+import { treeKey } from './tree-key.ts'
 
 const exec = promisify(execFile)
 const GATE = join(import.meta.dirname, 'gate.mjs')
@@ -222,6 +223,7 @@ test('error matrix: a malformed repository file is reported and the default is u
   await mkdir(join(plugin, 'mods', 'navigator'), { recursive: true })
   await cp(GATE, join(plugin, 'mods', 'navigator', 'gate.mjs'))
   await cp(join(import.meta.dirname, 'hook-io.ts'), join(plugin, 'mods', 'navigator', 'hook-io.ts')) // the runner reads files through it
+  await cp(join(import.meta.dirname, 'tree-key.ts'), join(plugin, 'mods', 'navigator', 'tree-key.ts'))
   await cp(join(import.meta.dirname, 'lib'), join(plugin, 'mods', 'navigator', 'lib'), { recursive: true,
     filter: src => !src.endsWith('.test.ts') && !src.includes('fixtures') })
   await mkdir(join(plugin, 'data', 'workflows'), { recursive: true })
