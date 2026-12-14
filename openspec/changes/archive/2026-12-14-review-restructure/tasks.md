@@ -22,15 +22,15 @@
 
 ## 3. Close
 
-- [ ] 3.1 Before the archive: a fresh digest outside the repository over this EPIC's sessions, then `epic_report.py --evidence` with this change's evidence files; copy its rows into `evidence/review-cost.md`, and act on any `RECALL MISS` or `SKIP MISS` (`design.md#d-5-the-review-cost-record-dec-8`, `design.md#d-6-what-a-recall-miss-does-dec-8`). **Accept:** the file holds runs, units, cost, findings, accepted, critical and recall per lens for both stages, counts only.
-- [ ] 3.2 Archive through `spec-stewardship`, after 3.1 (`design.md#d-1-two-stages-the-record-first`). **Accept:** `openspec validate` and `make validate-spine` green after the archive.
-- [ ] 3.3 The follow-up issue, filed only on the owner's yes: the sign-off text of the other owners (DD-5), report-cap scenario 3's wording (DD-10), the findings under the floor (DD-11, DD-12); link it under `## Delivery decisions` (D-9). **Accept:** the issue linked, or the owner's no recorded.
+- [x] 3.1 Before the archive: a fresh digest outside the repository over this EPIC's sessions, then `epic_report.py --evidence` with this change's evidence files; copy its rows into `evidence/review-cost.md`, and act on any `RECALL MISS` or `SKIP MISS` (`design.md#d-5-the-review-cost-record-dec-8`, `design.md#d-6-what-a-recall-miss-does-dec-8`). **Accept:** the file holds runs, units, cost, findings, accepted, critical and recall per lens for both stages, counts only.
+- [x] 3.2 Archive through `spec-stewardship`, after 3.1 (`design.md#d-1-two-stages-the-record-first`). **Accept:** `openspec validate` and `make validate-spine` green after the archive.
+- [x] 3.3 The follow-up issue, filed only on the owner's yes: the sign-off text of the other owners (DD-5), report-cap scenario 3's wording (DD-10), the findings under the floor (DD-11, DD-12); link it under `## Delivery decisions` (D-9). **Accept:** the issue linked, or the owner's no recorded.
 
 ## Roadmap
 
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4
 - [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.8 · [x] 2.9 · [x] 2.10
-- [ ] 3.1 · [ ] 3.2 · [ ] 3.3
+- [x] 3.1 · [x] 3.2 · [x] 3.3
 
 ## Verification
 

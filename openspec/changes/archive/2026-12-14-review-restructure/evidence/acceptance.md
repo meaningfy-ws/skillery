@@ -34,4 +34,8 @@ read against `stage-loop.md`. Inputs are in the session scratchpad and are not k
 
 ## The acceptance demo
 
-Owed after the last build stage: offered to the developer at the close (LARGE: it runs).
+Run at the close, 2026-12-14 (LARGE: mandatory). Shown: the task 2.9 runs above. Review sets and the
+checker's security cases all pass. Report-cap scenarios 1 and 2 pass (2 weakly); scenario 3 cannot be
+proved as worded, and its wording goes to the follow-up (#512).
+
+**Verdict: accepted by the developer, 2026-12-14.**
