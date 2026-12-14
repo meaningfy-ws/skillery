@@ -26,6 +26,14 @@ compaction about 30 %, new content about 22 %.
 Out of scope until the owner answers: the global instruction file, connector settings,
 `project-setup` templates, agent frontmatter.
 
+## Applied by the owner, 14 Dec 2026
+
+- Compact window 250000 → 100000; session model `sonnet`.
+- Global `CLAUDE.md` 1,749 → 362 words, with commit and spine rules in a path-scoped rule. First call
+  56,291 → 53,062 tokens (−5.7 %). The scoped rule loads on touching an `openspec/` file.
+- Setup and measurement method: [`docs/environment/token-setup.md`](../../../docs/environment/token-setup.md).
+
 ## Next
 
+Open: connectors off (owner's decision), `omitClaudeMd` on plugin agents.
 Re-measure in a week against the baseline; then decide which lever becomes an EPIC.
