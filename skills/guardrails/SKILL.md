@@ -70,29 +70,27 @@ already exists; this skill is the map.
 ### 5. Subagent dispatch — what a subagent is given, and what it returns
 - **Rule:** the coordinator gives each subagent the least context that lets it finish, and takes back
   a short report.
-  - **Spawn when it pays.** Spawn for independent work that can run in parallel, for reading that
-    would flood the coordinator's context, or for an unanchored second read. Do the work inline
+  - **Spawn when it pays.** Spawn for independent parallel work, for reading that would flood
+    the coordinator's context, or for an unanchored second read. Do the work inline
     when it is a lookup of a few calls (at most `lookup_max_tool_calls`), a step that depends on another in sequence, or a parallel
     task that would touch the same files as another (builders sharing a worktree: `epic-delivery`,
-    step 2). Every spawn pays a setup cost; a fan-out of N
-    pays it N times.
-  - **Fresh, not a copy.** A subagent starts from a brief, never from a copy of the conversation. A
-    copy (a fork, where the CLI offers one) is only for a short task that needs nuance from the
-    conversation that would cost more to write down.
+    step 2). Every spawn pays a setup cost; a fan-out of N pays it N times.
+  - **Fresh, not a copy.** A subagent starts from a brief, never from a conversation copy. A
+    copy (a fork, where the CLI offers one) is only for a short task needing conversation nuance
+    that would cost more to write down; its prompt names that nuance on a `fork-reason:` line.
   - **The brief is its whole world.** Goal and why; inputs as paths, not pasted content; what is
     already decided or ruled out — above all decisions made only in conversation; scope and no-gos;
     the standing rules (the project's own list, by path) and the diligence rule (type 7); the
-    report expected. Point to a task,
-    design or scenario file when one holds the context. The task definition bounds the run; no
-    budget or stop rule is added. If the brief cannot be written, the task is not ready: fix the
-    PLAN.
-  - **A fitting catalogue agent first.** Its tools, model and report are already set.
+    report expected. Point to a task, design or scenario file when one holds the context. The task
+    definition bounds the run; no budget is added, and no stop rule beyond the builder card's stop
+    line. If the brief cannot be written, the task is not ready: fix the PLAN.
+  - **A fitting catalogue agent first.** Its tools, model and report are set.
   - **Model — decided for every spawn.** The agent's declared model comes first. Otherwise the
-    coordinator chooses by the shape of the task, not by habit: **haiku** for a lookup, a search or
+    coordinator chooses by the task's shape: **haiku** for a lookup, a search or
     a mechanical edit whose right output is plain; **sonnet** for building a well-specified task or a
     single-lens review; **opus** for design, judgement, unclear scope, or a second read where a miss
     is costly. When unsure, take the next model up. When a cheaper model's report fails the check,
-    re-run the task one model up rather than patch its output. `model_rank` orders the models
+    re-run one model up, not patch its output. `model_rank` orders the models
     from cheapest. The model of each role is in `assets/role-inventory.json`.
   - **The lead's model follows the appetite.** Picked at session start, never switched (§6):
     **sonnet** for TINY to MEDIUM, shaping and delivery; **opus** for LARGE-and-up planning
@@ -108,7 +106,7 @@ already exists; this skill is the map.
     loop. While it runs, start the steps that do not depend on it (checks that take no queue
     slot, work in another worktree, GitHub and spine work); hold only what writes the files it reads.
   - **Tools for each activity.** Read `references/activity-tools.md` when you pick a tool for a
-    step or write one into a brief: it gives the recommended tool per activity, its name on each CLI
+    step or write one into a brief: it gives each activity's tool, its name on each CLI
     and its fallback.
   - **The adversarial reader.** Read `references/adversarial-reader.md` when a piece leaves the
     company (an offer, a contract, a public post, a client message): it adds the criteria step, the

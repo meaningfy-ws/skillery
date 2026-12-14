@@ -34,7 +34,8 @@ MOD_MODULES_KEY = "modules"  # in hooks.json: marks an engine-modules mod, which
 # Data a modules mod reads under ${plugin root}/data/ (navigator design §2): skill assets, never copied.
 # shortcut: every modules mod gets the same data; make it a per-mod map when a second one differs.
 MOD_DATA = (("workflows", "*/assets/workflows/*.workflow.json"),
-            ("", "guardrails/assets/session-thresholds.json"))
+            ("", "guardrails/assets/session-thresholds.json"),
+            ("", "guardrails/assets/role-inventory.json"))
 # bundles/ holds symlinks into skills/ and agents/ plus one plugin.json per bundle: claude.ai's
 # marketplace sync needs the plugin.json (fix-desktop-marketplace-install).
 # Never copied or compared: caches made by running scripts, a mod's unit tests (they do not ship), and

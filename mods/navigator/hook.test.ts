@@ -12,6 +12,7 @@ import { spawn, execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { readRoleInput } from './hook-io.ts'
 
 const LAUNCHER = join(import.meta.dirname, 'hook.mjs')
 const dirs: string[] = []
@@ -223,4 +224,36 @@ test('bad or empty stdin: exit 0 and an empty JSON object, never a denial', asyn
     const o = await launch(undefined, { NAVIGATOR_HOOK_MODULE: f.throws! }, dir, raw)
     sane(o); assert.deepEqual(o.json, {}, JSON.stringify(raw))
   }
+})
+
+// Task 1.9: `readRoleInput` (D-2) reads the shipped and the repository inventory, each `ok`, failed or absent; it never throws.
+const putJson = async (root: string, rel: string, text: string) => {
+  await mkdir(join(root, rel, '..'), { recursive: true }); await writeFile(join(root, rel), text)
+}
+
+test('readRoleInput reads data/ first, then this repository path when data/ is missing', async () => {
+  const plugin = await scratch()
+  await putJson(plugin, 'skills/guardrails/assets/role-inventory.json', '{"from":"assets"}')
+  assert.deepEqual((await readRoleInput(plugin, null)).shipped, { ok: true, value: { from: 'assets' } })
+  await putJson(plugin, 'data/role-inventory.json', '{"from":"data"}')
+  assert.deepEqual((await readRoleInput(plugin, null)).shipped, { ok: true, value: { from: 'data' } })
+})
+
+test('readRoleInput reads the repository file at the session root, and null for no root', async () => {
+  const plugin = await scratch(), root = await scratch()
+  await putJson(root, 'docs/navigator/role-inventory.json', '{"roles":{}}')
+  const got = await readRoleInput(plugin, root)
+  assert.deepEqual(got.repo, { ok: true, value: { roles: {} } })
+  assert.equal(got.shipped, null)
+  assert.equal((await readRoleInput(plugin, null)).repo, null)
+})
+
+test('readRoleInput gives ok:false with a short reason for a broken file, and null for a missing one', async () => {
+  const plugin = await scratch(), root = await scratch()
+  await putJson(plugin, 'data/role-inventory.json', '{not json')
+  const got = await readRoleInput(plugin, root)
+  assert.equal(got.repo, null)
+  assert.equal(got.shipped?.ok, false)
+  const reason = got.shipped && !got.shipped.ok ? got.shipped.reason : ''
+  assert.ok(reason.length > 0 && !reason.includes(plugin), reason)
 })

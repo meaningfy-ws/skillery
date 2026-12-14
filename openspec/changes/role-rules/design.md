@@ -238,3 +238,6 @@ RISK-1 to RISK-8 in [T-2](plan-tables.md#t-2-risks); task sizes in
 None. O-2 and O-4 are answered (DEC-6, DEC-7); `inputs/qa.md`.
 
 ## Delivery decisions
+
+Kept in `plan-tables.md` T-4, so this file stays inside its budget; D-15 onwards, each with who
+decided and its undo.

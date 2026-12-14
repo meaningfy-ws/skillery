@@ -3,7 +3,7 @@
   "modes": {"spawn-model": "warn", "sandbox-bypass": "warn"},
   "command_families": {
     "harmless": ["cd", "echo", "printf", "true", "test", "head", "tail", "cut", "sort", "uniq", "wc", "cat", "grep", "ls"],
-    "git-write": ["git add", "git commit", "git push", "git fetch", "git pull", "git worktree", "git status", "gh"],
+    "git-write": ["git add", "git commit", "git push", "git fetch", "git pull", "git worktree", "git status", "git log", "git diff", "gh"],
     "env-sync": ["uv sync", "uv lock", "uv pip", "uv tool", "npm install", "npm ci", "npx"],
     "test-run": ["pytest", "make", "tox", "npm test", "node --test"],
     "containers": ["docker", "podman"]

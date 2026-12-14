@@ -51,3 +51,31 @@ Each task's files besides generated ones (`make bundles`, `make skill-inventory`
 | 1.15 | `navigator.md`, `mods.md` | 2.11 | `testing-setup.md`, CHANGELOG |
 | 1.16 | `hooks.md`, CHANGELOG | 2.12 | `evidence/acceptance.md`, `../review-restructure/tasks.md` |
 | 1.17, 1.18 | `evidence/` files | 3.1 | the archive move, `handover.md` |
+
+## T-4: Delivery decisions
+
+| Id | Decision | Who | Undo |
+|---|---|---|---|
+| D-15 | Task 1.13 also changes the guardrails sentence "no budget or stop rule is added" to allow the builder card's stop line, so it agrees with DEC-7 | lead (P-0010) | restore the old sentence in `skills/guardrails/SKILL.md` §5 |
+| D-16 | Merges run by P-0009: `merge-ready.sh local-gates`, then an admin merge pinned to the gated head; this overrides "merge only on green CI" (#415), as the owner's brief grants for this EPIC | owner's grant, recorded by the lead | merge on green CI only |
+| D-17 | Delivery decisions live here, not in `design.md`, which had 605 bytes left of its budget | lead | move the rows back under `design.md` *Delivery decisions* |
+| D-18 | In `hooks.yaml` the deny rule `navigator-role-denied-commands` is on phase `phase-gate`, the two warnings on `quality` | lead (P-0010) | change the `phase` of the three entries |
+| D-19 | `denied-commands` adds the built-in `kill-by-pattern` entry when the readable shipped file lacks it, so no inventory removes the kill rule (INV-3) | lead (P-0010), raised by the 1.4 builder | drop the append in `deniedCommands` |
+| D-20 | When the reading is incomplete, the raw-text match also splits on quotes, backslash and `{}<>$`, and a pattern may start at any word; wider than "blanks and operators", and only in the direction of denying | lead (P-0010), raised by the 1.4 builder | split on blanks and operators only |
+| D-21 | `spawn-model` treats a spawn as a fork when `subagent_type` is `fork` (agent-runtime plan-tables); whether the CLI's real fork carries it is checked in the 1.18 acceptance run | lead (P-0010), raised by the 1.5 builder | change the fork test in `spawnModel` |
+| D-22 | `sandbox-bypass` also warns (denies in mode `deny`) when `shell.ts` cannot read the command whole, since an unread part cannot be checked against the families | lead (P-0010), raised by the 1.6 builder | judge only the commands read |
+| D-23 | Replay corrections: a first word counts as recurring at 3 warnings; `git log` and `git diff` join `git-write`, beside `git status`, rather than a new read family; the replay evidence names git subcommands (two words), which carry no user text | lead (P-0010), raised by the 1.7 builder | remove the two entries; split `git-write` into read and write |
+| D-24 | D-4 changes: a quoted word whose unquoted text equals the wanted word exactly matches, since the shell strips the quotes (`pkill "-f" x` runs `pkill -f x`); a quoted word holding a blank still never matches; a quoted cluster (`-"9f"`) matches like an unquoted one (review L2 C-1). The raw fallback reads at most 200,000 characters; past that an incomplete reading by a subagent is denied with the kill text | lead (P-0010) | match unquoted words only |
+| D-25 | The unbounded raw-text match (L1 W1, L4 W1: an 80 KB nested command took 33 s, past the 25 s deadline) is raised to Critical under RISK-7 and fixed in stage 1 | lead (P-0010) | leave it a Warning for a follow-up |
+| D-26 | The checker's two unmet items (no record of the 1.11 boundary trial; acceptance run before the review fixes) are evidence gaps, not code defects: the lead records the trial and re-runs the kill scenarios at HEAD (`evidence/acceptance.md` §2a, §2b) and adds the cap and the quoted-word line to `navigator.md`, instead of taking them to the owner | lead (P-0010) | bring the two items to the owner |
+
+Under the floor (stage 1 review, recorded and not fixed in this EPIC):
+
+- L5 W1, L3 W3: three file reads on every call; within the perf budget (p95 4 ms).
+- L5 W2: `BUILTIN_KILL`, `roleOf` and the role types repeat the engine's; drift tests are a follow-up.
+- L5 S1–S4: `readCommand` parsed more than once, a `Command` literal in `rawMatches`, INV-3 implemented twice, the engine role types to move into `role-rules.ts`.
+- L3 W1, W2: a cast in `hook.ts` that hides type drift; no test that `role-rules.ts` imports only `shell.ts`.
+- L3 W4, S1–S3: the module mixes jobs; `roleOf` shares a name with `dispatch.ts`; `readJsonFile` beside `readText`; the `answer()` null check.
+- L4 W2–W4 and suggestions: `mergeRepo` nesting, magic strings, function sizes, a typed normalisation, a cache note, a `commandOfWords` constructor.
+- L2 W-3, S-1, S-3, S-4: no end-to-end test of bypass or deny mode through the hook; the `ROLE_RULES` order not asserted; perf measured on `Read` only; more unknown kill forms (`ssh`, `find -exec`, `watch`, `busybox`, `$(echo pkill)`) for the docs.
+- L1 W2, S3, S4: a `__proto__` key in the repository file (fix: `Object.hasOwn`); a repository may silently empty a role's deny list; no size cap on the repository file.
