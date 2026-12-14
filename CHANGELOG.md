@@ -12,6 +12,15 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [4.1.3] - 2026-12-14
+
+### Fixed
+
+- navigator: the in-app module still did not load in 4.1.2. The engine allows `$` only as a call,
+  `$.noun.event(...)`; passing `$.fs` whole is refused. The two repository readers in `io.ts` now
+  build their file port from three `$.fs` calls, and a test fails if `io.ts` uses any `$.noun` as a
+  value. Nothing to do on upgrade; run `/reload-plugins`.
+
 ## [4.1.2] - 2026-12-14
 
 ### Fixed
