@@ -6,11 +6,12 @@ capabilities, which hint at import-linter components), `tests/e2e/`, `tests/inte
 `tests/test_data/`, `tests/manual/` (`@manual` features, `bdd-gherkin`).
 
 - **Markers by path** (D5): `pytest_collection_modifyitems` in `tests/conftest.py` stamps each
-  test's marker from its folder. Never a per-file `pytestmark` (a `conftest.py` ignores it).
+  test's marker from its folder. Never a per-file `pytestmark`.
   Register every marker (`--strict-markers`).
 - **Lanes**: `make test-unit`, `test-feature`, `test-integration`, `test-e2e` filter with `-m`;
   `make test` runs all with coverage. `make test-fast` skips slow tests (CI runs them);
-  `make test-changed` is the task gate (`test-strategy`, *The gate ladder*). `ci-quick` each push,
+  `make test-changed` is the task gate (`test-strategy`); `--test-queue` adds the shared queue
+  (`test-control.mk`). `ci-quick` each push,
   `ci-full` on merge.
 - **UI tests**: rules in `ui-testing`; `scaffold.sh --ui-tool` sets them up.
 - **Test data**: `test_data/` only for fixtures awkward to build in code; model objects follow
@@ -18,7 +19,7 @@ capabilities, which hint at import-linter components), `tests/e2e/`, `tests/inte
 - **Timeouts**: under xdist, pytest-timeout uses `timeout_method = signal` (a thread timeout kills
   the worker, CI hangs). Prove a new limit or dist mode on the PR's hosted runner.
 - **Datastores**: session-scoped testcontainers fixtures; one `COMPOSE_PROJECT_NAME=<prefix>-<uuid>`
-  per session; a free host port passed to the compose file through a variable; torn down at
+  per session; a free host port passed through a compose variable; torn down at
   session end; flushed per test; marked by path (integration or e2e, outside the fast lane).
 - **Container plugin**: only the conftests of the container folders load it, from
   `pytest_configure` (`config.pluginmanager.import_plugin`), because pytest allows
