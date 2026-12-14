@@ -1,26 +1,27 @@
-# Hand-over: evaluate-catalogue, after stage 0
+# Hand-over: evaluate-catalogue, after stage 1
 
 ## Done
-Stage 0 complete: 0.1 (drift table re-dated 2026-12-14, folded into the PLAN), 0.2, 0.3 (README and
-`plugin-eval.yml` on one route), 0.4. No model ran.
+Stage 1 (tasks 1.1 to 1.4): calibration ($0.010 of $5.00) and the route proof on `test-strategy`
+($0.348 of $1.00), both as dated rows in `inputs/approvals.md`. The route works end to end. "Before"
+fired 4 of 10 should-trigger queries and no near-miss; a 289-character candidate, tested and not
+applied, fired 7 of 10 (tuning 2/5 to 5/5, held-out 2/5 to 2/5). Evidence:
+`inputs/evidence/test-strategy.md`. Q-1 answered: batch A stays, as DD-4 redefines it.
 
 ## Decided since the PLAN
-DD-4 to DD-7 (design.md, Delivery decisions). The one that matters: batch A's list is empty by
-D-7's rule, because `agent-runtime` already sized the descriptions and `make lint` enforces the caps.
-#445 is not covered by batch A; `agent-runtime` delivered it.
+DD-8 (calibration reading) and DD-9 (candidate held). Both in design.md, Delivery decisions.
 
 ## Open
-- **Q-1 (owner):** keep batch A, redefined as "skills whose trigger set misses" (recommended), or
-  drop stage 3. Ask it with the stage 1 estimate.
-- Stage 1 needs the owner's amounts (tasks 1.1, 1.3), as dated rows in `inputs/approvals.md`.
-- Held files (DD-5): `test-strategy` and the others while `review-restructure` and `role-rules` run.
-- Task 1.2 confirms that `claude plugin eval` honours a grader's `max: 0` (DD-3, L2-3).
+- `test-strategy` is held by `review-restructure` (DD-5): its description is unchanged; the candidate
+  waits, and "before" is rerun on the description then current.
+- A grader's `max: 0` is still unconfirmed: no near-miss fired in 60 runs.
+- Stage 2 needs the owner's approval (task 2.1): 96 runs by D-5, measured at about $0.0045 per outcome
+  run and $0.0029 per trigger query (60 runs), so roughly $0.5 to $1 with graders; present it as one question.
 - Issue #445 is still open on GitHub; the owner may close it with a pointer to `agent-runtime`.
 
 ## Next
-Stage 1: present the calibration estimate (2 runs) as one question and wait. Read first: tasks.md §1,
-design.md D-2, D-5, D-9, DD-4, DD-5.
+Stage 2, tasks 2.1 to 2.5: present the estimate and wait. Read first: tasks.md §2, design.md D-2, D-5,
+D-8, DD-5, DD-8, DD-9.
 
 ## Prompt
-Act as the team lead. Stage 0 of openspec/changes/evaluate-catalogue is merged; start stage 1 from
-handover.md: present the calibration estimate and Q-1 to the owner, and wait.
+Act as the team lead. Stage 1 of openspec/changes/evaluate-catalogue is merged; start stage 2 from
+handover.md: present the stage 2 estimate to the owner and wait for the amount.

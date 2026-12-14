@@ -1,4 +1,4 @@
 {
   "extends": "./tsconfig.json",
-  "exclude": ["register.tsx", "io.ts"]
+  "exclude": ["register.tsx", "io.ts", "io-plan-signal.test.ts"]
 }
