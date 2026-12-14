@@ -66,7 +66,7 @@ python3 <this skill's folder>/scripts/epic_report.py ~/retro/2026-11-15
 - **Count Langfuse by `tool_id`, never by spans.** It holds about a third fewer events than the
   transcripts and may repeat a long turn; the scripts read the transcripts for that reason.
 - Read `references/langfuse-report.md` when you write a usage report from Langfuse or take an
-  inventory of installed skills: it adds the eight queries with their arguments, the pinned fields,
+  inventory of installed skills: it adds the nine queries with their arguments, the pinned fields,
   the gates-passed count, the per-stage proxies and the inventory steps.
 - **Never commit a digest.** It holds prompts, reports and commands. Keep it outside the repository
   and share numbers only, never text. Findings belong in the EPIC's notes, not in this skill.

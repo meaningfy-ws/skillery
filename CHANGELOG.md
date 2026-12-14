@@ -21,6 +21,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- `session-retrospective`: the Langfuse report has a new query, Q3c, with cost per model split
+  into main thread and subagents, so a lead or a spawn that runs on the most expensive model shows.
 - `make lint` now reads the declared appetite of an EPIC (the first size word of `## Appetite`), so
   "LARGE. Not VERY LARGE" is checked against the LARGE `design.md` budget, not the VERY LARGE one.
 - `test-suite-care`: `phase_times` appends to its output files, so a `make test` with several
