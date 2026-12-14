@@ -27,9 +27,11 @@ ENV_FILE     = $(REPO_ROOT)/infra/.env
 
 # Test lanes call $(PYTEST) ... $(PARALLEL). Both default as below, so without a test-control.mk the
 # lanes run as plain pytest. A test-control.mk (optional, written by the project's test-control setup)
-# may override them, e.g. PARALLEL = -n auto.
-PYTEST   ?= uv run pytest
-PARALLEL ?=
+# may override them, e.g. PARALLEL = -n auto. Each `-m` expression ends in $(NOT_QUARANTINE), empty
+# unless test-control.mk sets it to " and not quarantine" (the lane then leaves quarantined tests out).
+PYTEST         ?= uv run pytest
+PARALLEL       ?=
+NOT_QUARANTINE ?=
 -include test-control.mk
 
 # Coverage flags — appended only in coverage-aware targets, never in pytest.ini.
@@ -162,26 +164,26 @@ test: ## Run all tests (with coverage)
 
 test-unit: ## Run unit tests only
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running unit tests$(END_BUILD_PRINT)"
-	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "unit"
+	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "unit$(NOT_QUARANTINE)"
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Unit tests passed$(END_BUILD_PRINT)"
 
 test-feature: ## Run BDD feature tests only
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running feature tests$(END_BUILD_PRINT)"
-	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "feature"
+	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "feature$(NOT_QUARANTINE)"
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Feature tests passed$(END_BUILD_PRINT)"
 
 test-e2e: ## Run end-to-end tests only
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running e2e tests$(END_BUILD_PRINT)"
-	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "e2e"
+	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "e2e$(NOT_QUARANTINE)"
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) E2e tests passed$(END_BUILD_PRINT)"
 
 test-integration: ## Run integration tests only (needs a running datastore)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running integration tests$(END_BUILD_PRINT)"
-	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "integration"
+	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "integration$(NOT_QUARANTINE)"
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Integration tests passed$(END_BUILD_PRINT)"
 
 test-fast: ## Developer lane: unit and feature tests, no slow ones, no coverage (CI still runs all)
-	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "(unit or feature) and not slow"
+	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "(unit or feature) and not slow$(NOT_QUARANTINE)"
 
 ifndef TEST_CONTROL
 test-changed: ## Developer lane: the tests of the files changed against BASE (default develop); falls back to test-fast
@@ -189,11 +191,11 @@ test-changed: ## Developer lane: the tests of the files changed against BASE (de
 	  if [ $$rc -eq 3 ]; then $(MAKE) test-fast; \
 	  elif [ $$rc -ne 0 ]; then exit $$rc; \
 	  elif [ -z "$$paths" ]; then echo "no test to run"; \
-	  else $(PYTEST) $$paths $(PARALLEL) -m "unit or feature"; fi
+	  else $(PYTEST) $$paths $(PARALLEL) -m "unit$(NOT_QUARANTINE) or feature$(NOT_QUARANTINE)"; fi
 endif
 
 profile-tests: ## The 15 slowest unit and feature tests, by phase
-	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "unit or feature" --durations=15 -vv
+	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "unit$(NOT_QUARANTINE) or feature$(NOT_QUARANTINE)" --durations=15 -vv
 
 <<UI_MAKE_TARGETS>>
 #-----------------------------------------------------------------------------
@@ -294,7 +296,7 @@ ci-full: check-all clean-code ## CI full: quality + all tests + clean-code
 coverage-report: ## Generate HTML coverage report in reports/
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Generating coverage report$(END_BUILD_PRINT)"
 	@ mkdir -p $(REPO_ROOT)/reports
-	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) $(COV_FLAGS) --cov-report=html:$(REPO_ROOT)/reports/htmlcov -m "unit or feature"
+	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) $(COV_FLAGS) --cov-report=html:$(REPO_ROOT)/reports/htmlcov -m "unit$(NOT_QUARANTINE) or feature$(NOT_QUARANTINE)"
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Coverage report at reports/htmlcov/index.html$(END_BUILD_PRINT)"
 
 quality-report: ## Generate Radon quality report in reports/

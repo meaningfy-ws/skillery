@@ -24,11 +24,13 @@ SEED_RUN = uv run python -m rdf_persistence_test_control.run_queue --
 WORKERS  = $(or $(PYTEST_N),@workers)
 endif
 PARALLEL = -n $(WORKERS) --dist loadgroup
+EMPTY    :=
+NOT_QUARANTINE = $(EMPTY) and not quarantine
 
 .PHONY: test-seed test-changed
 
 test-seed: ## Record which tests cover which code (testmon), so test-changed can select
-	@ $(SEED_RUN) pytest $(TEST_PATH) --testmon -m "unit or feature"
+	@ $(SEED_RUN) pytest $(TEST_PATH) --testmon -m "unit$(NOT_QUARANTINE) or feature$(NOT_QUARANTINE)"
 
 test-changed: ## Developer lane: only the tests the change reaches (testmon); run test-seed first
-	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) --testmon --testmon-forceselect -m "unit or feature"
+	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) --testmon --testmon-forceselect -m "unit$(NOT_QUARANTINE) or feature$(NOT_QUARANTINE)"

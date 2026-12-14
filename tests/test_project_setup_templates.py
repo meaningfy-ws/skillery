@@ -536,6 +536,47 @@ def test_a_project_does_not_opt_in_to_the_test_queue(tmp_path):
     assert "rdf-persistence" not in pyproject and "tool.uv.sources" not in pyproject and "<<" not in pyproject
 
 
+LANE_CHECK = "tests/unit/test_lanes.py"
+
+
+def _run_lane_check(repo: Path) -> subprocess.CompletedProcess:
+    """The scaffolded check, run by skillery's own pytest (nothing is installed or synced)."""
+    return subprocess.run(
+        [sys.executable, "-m", "pytest", str(repo / LANE_CHECK), "--rootdir", str(repo),
+         "-c", str(repo / "pytest.ini"), "-p", "no:cacheprovider"],
+        cwd=repo, capture_output=True, text=True,
+    )
+
+
+@needs_make
+def test_the_queue_profile_writes_the_lane_check_and_it_passes(tmp_path):
+    repo, _ = _queued_repo(tmp_path)
+    assert (repo / LANE_CHECK).is_file()
+    done = _run_lane_check(repo)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+@needs_make
+def test_no_lane_check_without_the_test_queue(tmp_path):
+    repo = tmp_path / "repo"
+    _scaffold(repo)
+    assert not (repo / LANE_CHECK).exists()
+
+
+@needs_make
+@pytest.mark.parametrize("lane, recipe", [
+    ("test-serial-dist", '$(PYTEST) $(TEST_PATH) -n auto -m "unit and not quarantine"'),
+    ("test-quarantined", '$(PYTEST) $(TEST_PATH) $(PARALLEL) -m "unit"'),
+])
+def test_the_lane_check_names_a_lane_added_without_its_rules(tmp_path, lane, recipe):
+    repo, _ = _queued_repo(tmp_path)
+    with (repo / "Makefile").open("a", encoding="utf-8") as makefile:
+        makefile.write(f"\n{lane}:\n\t@ {recipe}\n")
+    done = _run_lane_check(repo)
+    assert done.returncode != 0
+    assert f"lane {lane}" in done.stdout
+
+
 @needs_make
 def test_ci_never_queues(tmp_path):
     repo, env = _queued_repo(tmp_path)
