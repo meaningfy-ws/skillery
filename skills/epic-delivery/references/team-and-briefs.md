@@ -153,10 +153,11 @@ evidence in `evidence/spike-<topic>.md`, and its code is not kept.
 > cases, bad input, failures, limits. Tests only, never production code. **Method:** one property
 > per invariant in the PLAN's `## Invariants`, or per error-matrix row if none;
 > name the test and assert that already proves it, else write one (checklist rules 10 and
-> 22). No Python changed: say so and report edge cases tried by hand. **Read:** the stage's tasks, scenarios
+> 22), and report it per invariant: a row with the `INV-` id and its proving test, existing or
+> new. Nothing is sorted or deleted afterwards: every test written stays. No Python changed: say so and report edge cases tried by hand. **Read:** the stage's tasks, scenarios
 > and diff range (run right after the riskiest task: that task's diff only). **Standing rules:** as
 > for the builder. **On a security surface:** the security checklist of the `security` lens's
-> region in `meaningfy-code-review`, and the attacks written as tests. **Report:** base report + a row per property and per test added: what it attacks
+> region in `meaningfy-code-review`, and the attacks written as tests. **Report:** base report + a row per invariant (`INV-` id, proving test existing or new) and per property and test added: what it attacks
 > (or "none" and why), the test (new or existing), the method, failed on its first run (docstring
 > "found <defect id>" or "probe of <decision id>") + each failing test with what it shows +
 > Upstream findings, the result line, at most `<subagent_report_max_lines>` lines.
