@@ -25,7 +25,8 @@ setup cost each spawn pays, multiplied by the fan-out.
 ### Requirement: A subagent starts fresh from a brief
 A subagent SHALL start from a written brief, not from a copy of the coordinator's conversation; a copy
 (a fork, where the CLI offers one) SHALL be used only for a short task whose need is nuance from the
-conversation that would cost more to write down (DEC-1). The brief SHALL state the goal and why, the
+conversation that would cost more to write down (DEC-1), and its prompt SHALL state that need on a line
+`fork-reason:`. The brief SHALL state the goal and why, the
 inputs as paths rather than pasted content, what is already decided or ruled out — including
 decisions made only in conversation — the scope and no-gos, and the report expected; where a written
 artifact already holds the context, the brief SHALL point to it. A catalogue agent SHALL preload
@@ -45,8 +46,9 @@ use the builder card
 `epic-delivery/assets/templates/builder-brief.md` (at most 2 KB: task, design anchor, scenario
 file, gate command, worktree path, rules, report shape), cite `cosmic-python` principles by id, and
 carry Serena's six essential tool names; a subagent SHALL NOT call `initial_instructions`. No
-budget, turn limit or stop rule SHALL be imposed; the task definition bounds the run (DEC-3, DEC-5,
-DEC-13, D-3, D-15).
+budget or turn limit SHALL be imposed, and no stop rule beyond the card's one stop line (no new
+passing test after `fixer_max_red_runs` gate runs in a row); the task definition bounds the run
+(DEC-3, DEC-5, DEC-13, D-3, D-15; `agent-runtime` D-10; `role-rules` DEC-7).
 
 #### Scenario: A decision taken only in chat reaches the subagent
 - **WHEN** the owner decided in conversation that a file is out of scope, and the task file does not
@@ -68,6 +70,10 @@ DEC-13, D-3, D-15).
 #### Scenario: The checker is read-only
 - **WHEN** a `checker` agent is dispatched on a finished task
 - **THEN** it has Read, Grep, Glob and Bash only and edits no file
+
+#### Scenario: A fork states its reason
+- **WHEN** the lead forks itself for a short task
+- **THEN** the fork's prompt holds a `fork-reason:` line that names the nuance the fork needs
 
 ### Requirement: The subagent's agent and model are the cheapest that fit
 The coordinator SHALL use a catalogue agent when one fits the task (DEC-7). The model and, where one is
@@ -200,10 +206,11 @@ test counts (passed, failed, skipped) and the duration, and SHALL list the narro
 ### Requirement: Long commands are awaited without polling
 A command that fits the tool's timeout SHALL run in the foreground; a longer one SHALL run in the
 background and be awaited by one completion notice or one blocking wait. A sleep loop SHALL NOT be
-used. A hook shipped in the bundle every Meaningfy session installs SHALL deny sleep loops only,
-SHALL allow a single sleep and a blocking wait,
+used. A hook shipped in the bundle every Meaningfy session installs SHALL deny sleep loops and the
+waits built from `tail` that the `test-control` spec names, and nothing else,
+SHALL allow a single sleep and any other blocking wait,
 SHALL fail open on its own error, and its message SHALL offer the foreground first
-(lean-delivery DEC-12).
+(lean-delivery DEC-12; delivery-economy DEC-5).
 
 #### Scenario: A polling loop is denied
 - **WHEN** an agent runs a shell loop that sleeps until a CI run completes
