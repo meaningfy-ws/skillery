@@ -11,7 +11,7 @@ import { contextTokens } from './lib/hygiene.ts'
 import { PR_TIMEOUT_MS, prSignal, prViewArgs, shouldAskGh, type PrOutcome } from './lib/pr.ts'
 import { reviewOf } from './lib/dispatch.ts'
 import { parseDiffAdded, parseStatus, planDrift, smallAddedOf } from './lib/plan-drift.ts'
-import { changeSignal, workflowsSignal, type FsPort } from './lib/repo-reads.ts'
+import { changeSignal, workflowsSignal } from './lib/repo-reads.ts'
 import { decideFallback, decideRoot, dirOf, editRoot, needsRoot, parseRevParse, rebranched, relativeTo, startRoot,
   type Tree } from './lib/root.ts'
 import { EMPTY, reduce, revive, type NavState, type Root, type Signal } from './lib/state.ts'
@@ -200,17 +200,15 @@ export async function touchedPath($: EngineInterface, file: string, agentId: str
   return relativeTo(editRoot(await state($), agentId), file)
 }
 
-// The file reads are written once, in lib/repo-reads.ts, over this port (DD-30 F-6).
-const port = ($: EngineInterface): FsPort => $.fs
-
+// The file reads are written once, in lib/repo-reads.ts, over the engine's `$.fs` port (DD-30 F-6).
 // Defaults ship in the bundle's data/ (from the host skills); a repo's own files override (design §4.3).
 export async function readWorkflowsSignal($: EngineInterface, id: string): Promise<Signal> {
-  return workflowsSignal(port($), { id, root: (await state($)).root?.path ?? null, pluginRoot: $.plugin.root, at: await $.clock.now() })
+  return workflowsSignal($.fs,{ id, root: (await state($)).root?.path ?? null, pluginRoot: $.plugin.root, at: await $.clock.now() })
 }
 
 export async function readChangeSignal($: EngineInterface, id: string): Promise<Signal> {
   const s = await state($)
-  return changeSignal(port($), { id, root: s.root, lastChangeId: s.lastChangeId, workflows: s.workflows, at: await $.clock.now() })
+  return changeSignal($.fs,{ id, root: s.root, lastChangeId: s.lastChangeId, workflows: s.workflows, at: await $.clock.now() })
 }
 
 export async function state($: EngineInterface): Promise<NavState> {
