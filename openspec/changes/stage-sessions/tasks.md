@@ -22,20 +22,20 @@
 
 ## 2. Stage 2: fewer fresh contexts (DEC-5, 6, 8, 9, 13)
 
-- [ ] 2.1 `skills/epic-planning/SKILL.md` step 6: paste each task's impact lines into `tasks.md` (`design.md#d-6`) · small 10
-- [ ] 2.2 `skills/epic-planning/SKILL.md` step 6: mark small tasks `· small <n>` with the estimated added lines (`design.md#d-9`) · small 10
-- [ ] 2.3 `skills/epic-planning/SKILL.md` step 6: two adjacent stages merge only when their combined lines stay within the small-stage limit and neither holds the riskiest task (`design.md#d-10`) · small 10
-- [ ] 2.4 `skills/epic-delivery/references/stage-loop.md` Prepare and `AGENTS.md` GitNexus block: no `impact` at stage start or before the commit (`design.md#d-6`)
-- [ ] 2.5 `skills/epic-delivery/references/stage-loop.md` Build and `references/team-and-briefs.md`: bundled builder for a task list (`design.md#d-9`)
-- [ ] 2.6 `skills/meaningfy-code-review/` correctness lens: traceability to briefs, decisions and scenarios (`design.md#d-8`)
-- [ ] 2.7 `skills/stage-check/SKILL.md`: the verifier's narrow procedure over the fix diff and accepted findings (`design.md#d-7`)
-- [ ] 2.8 `skills/epic-delivery/assets/workflows/epic-delivery.workflow.json` and `mods/navigator/lib/epic-delivery-workflow.test.ts`: the check entry names the verifier from MEDIUM; the workflow role `checker` and the result line stay (`design.md#d-7`)
-- [ ] 2.9 `skills/epic-delivery/references/stage-loop.md` Check and the check ledger: the verifier after the fix pass, one result line (`design.md#d-7`)
-- [ ] 2.10 `skills/epic-delivery/references/team-and-briefs.md` tester brief: name or write the proving test per invariant (`design.md#d-11`)
-- [ ] 2.11 `skills/epic-delivery/references/stage-loop.md`: remove the post-hoc test sort (`design.md#d-11`) · small 10
-- [ ] 2.12 `tests/features/epic-delivery.feature`: scenarios of the stage-2 deltas (`design.md#d-9`)
-- [ ] 2.13 `make bundles`, `make skill-inventory`, `CHANGELOG.md` line (`design.md#d-9`)
-- [ ] 2.14 `epic-delivery.workflow.json` and `mods/navigator/lib/epic-delivery-workflow.test.ts`: the three identical LARGE-and-up review entries collapsed into one (`design.md#d-7`); runs before 2.13
+- [x] 2.1 `skills/epic-planning/SKILL.md` step 6: paste each task's impact lines into `tasks.md` (`design.md#d-6`) · small 10
+- [x] 2.2 `skills/epic-planning/SKILL.md` step 6: mark small tasks `· small <n>` with the estimated added lines (`design.md#d-9`) · small 10
+- [x] 2.3 `skills/epic-planning/SKILL.md` step 6: two adjacent stages merge only when their combined lines stay within the small-stage limit and neither holds the riskiest task (`design.md#d-10`) · small 10
+- [x] 2.4 `skills/epic-delivery/references/stage-loop.md` Prepare and `AGENTS.md` GitNexus block: no `impact` at stage start or before the commit (`design.md#d-6`)
+- [x] 2.5 `skills/epic-delivery/references/stage-loop.md` Build and `references/team-and-briefs.md`: bundled builder for a task list (`design.md#d-9`)
+- [x] 2.6 `skills/meaningfy-code-review/` correctness lens: traceability to briefs, decisions and scenarios (`design.md#d-8`)
+- [x] 2.7 `skills/stage-check/SKILL.md`: the verifier's narrow procedure over the fix diff and accepted findings (`design.md#d-7`)
+- [x] 2.8 `skills/epic-delivery/assets/workflows/epic-delivery.workflow.json` and `mods/navigator/lib/epic-delivery-workflow.test.ts`: the check entry names the verifier from MEDIUM; the workflow role `checker` and the result line stay (`design.md#d-7`)
+- [x] 2.9 `skills/epic-delivery/references/stage-loop.md` Check and the check ledger: the verifier after the fix pass, one result line (`design.md#d-7`)
+- [x] 2.10 `skills/epic-delivery/references/team-and-briefs.md` tester brief: name or write the proving test per invariant (`design.md#d-11`)
+- [x] 2.11 `skills/epic-delivery/references/stage-loop.md`: remove the post-hoc test sort (`design.md#d-11`) · small 10
+- [x] 2.12 `tests/features/epic-delivery.feature`: scenarios of the stage-2 deltas (`design.md#d-9`)
+- [x] 2.13 `make bundles`, `make skill-inventory`, `CHANGELOG.md` line (`design.md#d-9`)
+- [ ] 2.14 (deferred, D-27) `epic-delivery.workflow.json` and `mods/navigator/lib/epic-delivery-workflow.test.ts`: the three identical LARGE-and-up review entries collapsed into one (`design.md#d-7`); runs before 2.13
 ## 3. Stage 3: lean, named agents (DEC-7, 10)
 
 - [ ] 3.1 `skills/guardrails/assets/role-inventory.json`, `bundles.yaml`, `tests/features/role-inventory.feature`: rows `attacker`, `gate-reader`, `verifier` (`design.md#d-12`)

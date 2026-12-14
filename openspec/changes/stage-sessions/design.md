@@ -182,3 +182,16 @@ Stage 1, under the rules in force before this EPIC (RISK-3). Undo in brackets.
   command, the exit 137 timeout, a `handover.md` directory passing INV-1's guard.
 - **D-26** Under the floor: the other 18 findings; D-2's trust model stands (a `FAIL` sha is not
   refused); follow-up issues carry them.
+
+Stage 2, under the rules now in force (`local-gates`, no stage-start `impact`, bundled builders). Undo in brackets.
+
+- **D-27** Task 2.14 deferred: every reader indexes `reviews[appetite]` (`dispatch.ts:69,87,104`,
+  `change.ts:14`, `workflow.ts:84`), so one entry needs a schema or TypeScript change, which the
+  no-gos exclude. Moving a no-go is the developer's; nothing was moved. 2.8's check wording is
+  applied to all four entries. [a follow-up EPIC adds `same_as` to `reviewError`, `types.d.ts`, `dispatch.ts`]
+- **D-28** Beyond the task list: `SKILL.md` *The team* one sentence (2.5), `test_test_suite_care.py`
+  and `test-suite-care/SKILL.md` boundary line (2.11, D-11 broke them), the distillation scenarios
+  removed from `epic-delivery.feature` (2.12). [revert the commits]
+- **D-29** Stage-start code-index run dropped with `impact` (2.4): it had no other use. [restore the bullet]
+- **D-30** The `epic-planner` scenarios of 2.12 went to `agents/epic-planner.feature`, the home of
+  planner behaviour. No recorded risk, no security surface; tester: no (no code, no `Tests` cell `tester`).
