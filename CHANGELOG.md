@@ -12,6 +12,16 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-14
+
+Highlights: delivery runs one session per EPIC, and the opponent roles are named agents.
+
+- **Changed behaviour, read before updating:** the navigator mode now defaults to loose. A
+  repository that relied on the strict default adds `docs/navigator/epic-delivery.workflow.json`
+  with `"mode": "strict"`.
+- The agent `checker` is now `verifier`; the new agents `plan-attacker` and `gate-runner` take the
+  planning opponent roles. The workflow role token `checker` is unchanged.
+
 ### Changed
 
 - `rules.py load` prints a playbook of more than 600 words as its headings and path, not its whole
