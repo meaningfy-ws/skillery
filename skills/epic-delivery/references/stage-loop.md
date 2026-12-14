@@ -153,8 +153,8 @@ review set of each appetite is in
    - A flaky test is quarantined per the testing checklist (`cosmic-python`
      `references/testing-checklist.md`), not chased with re-runs. A project with no quarantine
      marker uses the framework's skip-with-reason plus the issue link.
-5. **Check.** From MEDIUM up one fresh verifier (the `checker` agent running `stage-check`; the
-   role and the result line stay `role=checker`), briefed per `team-and-briefs.md`, runs once, after the fix pass.
+5. **Check.** From MEDIUM up one fresh verifier (the `verifier` agent running `stage-check`; the
+   agent is `verifier`, the role token and the result line stay `checker`, `role=checker`), briefed per `team-and-briefs.md`, runs once, after the fix pass.
    It reads only the fix diff, the accepted findings and the brief items, not the stage's full
    diff: the `correctness` lens carries traceability. Where the stage's review was skipped (small
    stage) it also reads the stage diff. Below MEDIUM the full gates and

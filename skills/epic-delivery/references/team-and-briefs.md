@@ -15,7 +15,7 @@ The developer and the domain expert are people (`SKILL.md`, *The team*).
 | Planner | `epic-planner` agent | Declared (opus) | Shaping only (an `epic-planner` session) |
 | Builder | `implementer` agent | Declared (sonnet) | Every task (or a bundle of small-marked tasks), every accepted fix, every spike |
 | Reviewer | `code-reviewer` agent, one per run of the appetite's review set (a lens or a lens group) | A single-lens run is `reviewer-single`, the agent's declared model; a run with `design` or a group is `reviewer-merged`, so the lead passes that role's model when it spawns it; `correctness` or `security` alone is `reviewer-single` (`guardrails/assets/role-inventory.json`) | Every stage, scaled by appetite |
-| Checker | `checker` agent | Declared (from the inventory) | Once per stage, where the appetite's set has one ([`epic-delivery.workflow.json`](../assets/workflows/epic-delivery.workflow.json)) |
+| Checker | `verifier` agent | Declared (from the inventory) | Once per stage, where the appetite's set has one ([`epic-delivery.workflow.json`](../assets/workflows/epic-delivery.workflow.json)) |
 | Adversarial tester | `implementer` with the tester brief | Declared (sonnet) | Opt-in, on its condition ([`stage-loop.md`](stage-loop.md), Prepare); from LARGE up right after the riskiest task |
 | UX designer | A general-purpose subagent with the design skills | `reviewer-merged` (inventory) | Screens in scope, any size (the UX review lens runs where the appetite's review set has `ux`, when screens changed) |
 
@@ -191,6 +191,7 @@ lenses are owned by `meaningfy-code-review`.
 > diff range. **Check:** per `stage-check`. **Report:** base report + the verdict per item and the
 > result line, at most `<subagent_report_max_lines>` lines.
 
+The agent is `verifier`; the role token, the result line `role=checker` and the matrix key stay `checker`.
 Read `stage-check` when you brief the checker: it adds what the checker verifies and how it reports.
 The checker is the stage's four-eyes pass, and the cold reader too when the stage changed no how-to
 or tutorial page; when it did, the lead also dispatches a cold reader per `technical-writing`, a
