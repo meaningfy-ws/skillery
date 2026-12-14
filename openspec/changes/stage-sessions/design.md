@@ -184,3 +184,21 @@ Stage 2, under the new rules. No risk, no security surface, no tester. Undo in b
 - **D-29** The code-index run went with `impact` (2.4). [restore]
 - **D-30** Planner scenarios sit in `agents/epic-planner.feature`.
 - **D-31** Verifier: 3 stale lines (`SKILL.md` x2, `stage-loop.md`), fixed once. [revert]
+
+Stage 3, under the new rules. Last build stage: the epic-end review set. Undo in brackets.
+
+- **D-32** `risk=recorded`: RISK-6 names the stage (the rename); the five single lenses run, the
+  mitigation is task 3.5's dispatch-match test. [none]
+- **D-33** Beyond the list: `UC-W18` `served_by` and the `skill-orchestration` building row name
+  `verifier`, `plan-attacker`, `gate-runner` (lint). [revert]
+- **D-34** Beyond the list: `tests/fixtures/role-lookup.json` rows for the three agents. [revert]
+- **D-35** 3.11 drops Serena from `code-reviewer` (audit: 0 calls in 177 runs); the spec's "reviewers
+  keep the Serena read tools" is read as a ceiling. `role-inventory.json` `reviewer-single` and the
+  activity rows follow; four rows hold `agents: []`. 3.8 and 3.10 found no further evidence: nothing
+  else dropped (ast-grep has no audit column). [restore the tools and rows]
+- **D-36** `epic-planning` `SKILL.md` follows `agents/epic-planner.md` (shaping ends at
+  `proposal.md`, a fresh session plans). The living `epic-shape` spec still says the old order:
+  a follow-up, under the floor. [revert]
+- **D-37** `roles.checker.agents` also lists `verifier` in the workflow JSON, because `roleOf`
+  matches the agent name only against `agents` (no TypeScript change). [revert]
+- **D-38** Tasks 3.1 to 3.4 share one commit (they are lint-coupled and share `bundles.yaml`).
