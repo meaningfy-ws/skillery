@@ -142,8 +142,8 @@ this is how an initiative becomes several, in order:
    whole EPIC starts after the other is archived. Two EPICs that only edit the same files both
    start; the second to land rebases, and its proposal says so.
 
-The session ends with each EPIC's PLAN gated and its scenarios signed off; an EPIC shaped without
-a PLAN gets one here. After slicing, each EPIC is shaped and planned in a fresh session started
+The session ends with each EPIC's `proposal.md` committed and its scenarios signed off; the PLAN is
+derived and gated in a fresh planning session. After slicing, each EPIC is shaped and planned in a fresh session started
 from the hand-over note (`epic-delivery`'s `assets/templates/handover.md`); the reset is mandatory.
 
 ## Rules
