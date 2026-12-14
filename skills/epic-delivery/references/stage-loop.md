@@ -164,7 +164,11 @@ review set of each appetite is in
    - A flaky test is quarantined per the testing checklist (`cosmic-python`
      `references/testing-checklist.md`), not chased with re-runs. A project with no quarantine
      marker uses the framework's skip-with-reason plus the issue link.
-5. **Check.** One fresh checker, briefed per `team-and-briefs.md`, runs where the appetite's set has one; otherwise the full gates and
+5. **Check.** From MEDIUM up one fresh verifier (the `checker` agent running `stage-check`; the
+   role and the result line stay `role=checker`), briefed per `team-and-briefs.md`, runs once, after the fix pass.
+   It reads only the fix diff, the accepted findings and the brief items, not the stage's full
+   diff: the `correctness` lens carries traceability. Where the stage's review was skipped (small
+   stage) it also reads the stage diff. Below MEDIUM the full gates and
    CI, with the single review pass as the four-eyes pass. The checker and the cold reader
    are one run, the checker's, when the stage changed no how-to or tutorial page; when it did, a
    separate cold reader reads that page alone. An unmet item, a disputed re-label or a late tester finding
@@ -254,7 +258,7 @@ a row.
 | Review set of the appetite (incl. `correctness` doc agreement, `meaningfy-code-review`) | Once per stage on the PR, none for a small stage | Reviewers | — |
 | Adversarial tester | On its opt-in condition (Prepare, a security surface included): MEDIUM once per stage, at Challenge; LARGE and up right after the riskiest task's commit, and at Challenge again only if the rest of the stage still meets the condition; a Critical finding that blocks the next task goes to a fixer before the next brief | Tester | Distilled in step 4 |
 | Floor and fix pass; failing tests | Once per stage; failing tests after a red run, at most `max_red_runs` | Lead (floor), fixer | — |
-| Checker (also the cold reader when no how-to or tutorial page changed) | Once per stage, after the fix pass | Checker | — (unmet → one fix as a `D-n`) |
+| Checker, the verifier from MEDIUM up (also the cold reader when no how-to or tutorial page changed) | Once per stage, after the fix pass; reads the fix diff, accepted findings and brief items (also the stage diff when review was skipped) | Checker | — (unmet → one fix as a `D-n`) |
 | Evidence before a claim (`verification-before-completion`) | Before the lead reports a stage done: the T3 or CI report (under `ci-lanes: all`, the CI runs) on the head commit, no new run | Lead | — |
 | Cold reader (separate agent) | A how-to or tutorial changed in a stage; every task-oriented page of the docs stage | Cold reader | The page changed again |
 | CI | Each push | CI | — |
