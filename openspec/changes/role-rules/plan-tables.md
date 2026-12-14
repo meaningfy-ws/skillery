@@ -65,3 +65,16 @@ Each task's files besides generated ones (`make bundles`, `make skill-inventory`
 | D-21 | `spawn-model` treats a spawn as a fork when `subagent_type` is `fork` (agent-runtime plan-tables); whether the CLI's real fork carries it is checked in the 1.18 acceptance run | lead (P-0010), raised by the 1.5 builder | change the fork test in `spawnModel` |
 | D-22 | `sandbox-bypass` also warns (denies in mode `deny`) when `shell.ts` cannot read the command whole, since an unread part cannot be checked against the families | lead (P-0010), raised by the 1.6 builder | judge only the commands read |
 | D-23 | Replay corrections: a first word counts as recurring at 3 warnings; `git log` and `git diff` join `git-write`, beside `git status`, rather than a new read family; the replay evidence names git subcommands (two words), which carry no user text | lead (P-0010), raised by the 1.7 builder | remove the two entries; split `git-write` into read and write |
+| D-24 | D-4 changes: a quoted word whose unquoted text equals the wanted word exactly matches, since the shell strips the quotes (`pkill "-f" x` runs `pkill -f x`); a quoted word holding a blank still never matches; a quoted cluster (`-"9f"`) matches like an unquoted one (review L2 C-1). The raw fallback reads at most 200,000 characters; past that an incomplete reading by a subagent is denied with the kill text | lead (P-0010) | match unquoted words only |
+| D-25 | The unbounded raw-text match (L1 W1, L4 W1: an 80 KB nested command took 33 s, past the 25 s deadline) is raised to Critical under RISK-7 and fixed in stage 1 | lead (P-0010) | leave it a Warning for a follow-up |
+
+Under the floor (stage 1 review, recorded and not fixed in this EPIC):
+
+- L5 W1, L3 W3: three file reads on every call; within the perf budget (p95 4 ms).
+- L5 W2: `BUILTIN_KILL`, `roleOf` and the role types repeat the engine's; drift tests are a follow-up.
+- L5 S1–S4: `readCommand` parsed more than once, a `Command` literal in `rawMatches`, INV-3 implemented twice, the engine role types to move into `role-rules.ts`.
+- L3 W1, W2: a cast in `hook.ts` that hides type drift; no test that `role-rules.ts` imports only `shell.ts`.
+- L3 W4, S1–S3: the module mixes jobs; `roleOf` shares a name with `dispatch.ts`; `readJsonFile` beside `readText`; the `answer()` null check.
+- L4 W2–W4 and suggestions: `mergeRepo` nesting, magic strings, function sizes, a typed normalisation, a cache note, a `commandOfWords` constructor.
+- L2 W-3, S-1, S-3, S-4: no end-to-end test of bypass or deny mode through the hook; the `ROLE_RULES` order not asserted; perf measured on `Read` only; more unknown kill forms (`ssh`, `find -exec`, `watch`, `busybox`, `$(echo pkill)`) for the docs.
+- L1 W2, S3, S4: a `__proto__` key in the repository file (fix: `Object.hasOwn`); a repository may silently empty a role's deny list; no size cap on the repository file.

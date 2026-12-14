@@ -29,6 +29,7 @@ green and `npx --yes @fission-ai/openspec@1.4.1 validate role-rules --strict` pa
 - [x] 1.18 Acceptance (AR 4.10): `role-inventory.feature` and `tests/features/agents/implementer.feature` (wrapped poll, `pkill -f`, rules at start) by `design.md#d-12-acceptance-by-hand-dec-8`; `agent_audit.py agents` over this stage's sessions. **Accept:** results in `evidence/acceptance.md`, each scenario with how it was run; an Opus run outside its role is explained or fixed.
   - [ ] Todo (follow-up, outside this EPIC): `rules-first` prints its block into the lead's session at `SessionStart`, against the `role-inventory` scenario line "the lead's transcript does not hold that block" (`evidence/acceptance.md` §4); settle which is right in a skillery issue.
   - [ ] Todo: a model run showing the role rule's own `spawn-model` warn, due after the next release (`evidence/acceptance.md` §4).
+  - [ ] Todo: run the two `implementer.feature` scenarios not run in 1.18, "The rules cannot be given at its start" and "reads the diagnostics" (`evidence/acceptance.md` §2).
 
 ## 2. Test control (closes #367)
 

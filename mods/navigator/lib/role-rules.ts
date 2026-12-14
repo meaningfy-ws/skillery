@@ -1,5 +1,6 @@
-// The role rules of skillery (role-rules design D-1, D-3, D-4; DEC-4): this file imports only `./shell.ts`. Task 1.2 holds
-// the two pure helpers every rule needs: the role of a call and the match of a command pattern. No I/O.
+// The role rules of skillery (role-rules design D-1 to D-5; DEC-4): this file imports only `./shell.ts`. It holds the two
+// helpers every rule needs (`roleOf`, `commandMatches`), the effective inventory and the four rules of D-5 in `ROLE_RULES`:
+// inventory notes, denied commands, spawn model and sandbox bypass. All pure, no I/O.
 
 import { readCommand } from './shell.ts'
 import type { Command } from './shell.ts'
@@ -89,16 +90,29 @@ const entriesOf = (holder: unknown): DenyEntry[] => {
   return Array.isArray(list) ? list.filter(isEntry) : []
 }
 
+/** The longest text the raw fallback reads; a longer text whose reading is not complete is denied to a subagent (D-20). */
+const RAW_CAP = 200_000
+
+/** Pure: the raw text, cut at shell operators into segments and each segment at blanks and quote characters. Once per call. */
+const rawSegments = (text: string): string[][] =>
+  text.split(/[;&|()`\n]+/).map((segment) => segment.split(/[\s'"\\{}<>$]+/).filter(Boolean))
+
 /**
- * Pure (D-5 last paragraph): the raw text, cut at shell operators into segments and each segment at blanks and quote
- * characters; a pattern may start at any word of a segment, so a wrapper or a nesting does not hide it. Only used when
- * the reading of the command is not complete; it is the one place the raw text is read.
+ * Pure (D-5 last paragraph): does `pattern` match from any word of a segment, so a wrapper or a nesting does not hide it?
+ * Only used when the reading of the command is not complete; it is the one place the raw text is read. One pass per
+ * segment, from its last word back: the words after a word are kept in a set, so the cost is linear in the text.
  */
-function rawMatches(pattern: string, text: string): boolean {
-  for (const segment of text.split(/[;&|()`\n]+/)) {
-    const words = segment.split(/[\s'"\\{}<>$]+/).filter(Boolean).map((word) => ({ text: word, quoted: false, dynamic: false }))
-    for (let i = 0; i < words.length; i++) {
-      if (commandMatches(pattern, { words: words.slice(i), text: '', dir: null, dirKnown: false, env: {}, writes: [] })) return true
+function rawMatches(pattern: string, segments: string[][]): boolean {
+  const [head, ...needed] = pattern.split(/\s+/).filter(Boolean)
+  if (head === undefined) return false
+  for (const words of segments) {
+    const after = new Set<string>()
+    const letters = new Set<string>()
+    for (let i = words.length - 1; i >= 0; i--) {
+      const word = words[i]!
+      if (word === head && needed.every((want) => after.has(want) || (isShortOption(want) && letters.has(want[1]!)))) return true
+      after.add(word)
+      if (isCluster(word)) for (const letter of word.slice(1)) letters.add(letter)
     }
   }
   return false
@@ -119,10 +133,15 @@ export function deniedCommands(call: RoleCall, input: RoleInput): RoleVerdict {
   // INV-3: the kill rule holds whatever the shipped file holds, also a readable file that lacks it.
   const entries = [...(every.some((entry) => entry.id === BUILTIN_KILL.id) ? every : [...every, BUILTIN_KILL]), ...entriesOf(roles[role])]
   const reading = readCommand(command)
+  const refuse = (entry: DenyEntry): RoleVerdict =>
+    ({ verdict: 'deny', text: `${[entry.message, ...(notes.length ? [notes.join('; ')] : [])].join(' ')} [role-rule: ${entry.id}]` })
+  // Past the cap the raw text is not read: an incomplete reading is denied with the kill entry's text (deny-safe, D-20).
+  if (!reading.complete && command.length > RAW_CAP) return refuse(entries.find((entry) => entry.id === BUILTIN_KILL.id) ?? BUILTIN_KILL)
+  const segments = reading.complete ? [] : rawSegments(command)
   for (const entry of entries) {
     const hit = entry.match.some((pattern) =>
-      reading.commands.some((each) => commandMatches(pattern, each)) || (!reading.complete && rawMatches(pattern, command)))
-    if (hit) return { verdict: 'deny', text: `${[entry.message, ...(notes.length ? [notes.join('; ')] : [])].join(' ')} [role-rule: ${entry.id}]` }
+      reading.commands.some((each) => commandMatches(pattern, each)) || (!reading.complete && rawMatches(pattern, segments)))
+    if (hit) return refuse(entry)
   }
   return { verdict: 'allow' }
 }
@@ -216,10 +235,13 @@ export function roleOf(agentId: string | null | undefined, agentType: string | n
   return 'unlisted'
 }
 
+const isShortOption = (text: string): boolean => /^-[A-Za-z]$/.test(text)
+const isCluster = (text: string): boolean => /^-[A-Za-z0-9]+$/.test(text)
+
 /** Pure (D-4): the words of a command without a leading `uv run`, `poetry run`, `python -m` or `python3 -m`. */
 function matchWords(command: Command): Command['words'] {
   const [a, b] = command.words
-  if (!a || !b || a.quoted || b.quoted) return command.words
+  if (!a || !b) return command.words
   const wrapper = (a.text === 'uv' || a.text === 'poetry') && b.text === 'run'
     || (a.text === 'python' || a.text === 'python3') && b.text === '-m'
   return wrapper ? command.words.slice(2) : command.words
@@ -228,17 +250,17 @@ function matchWords(command: Command): Command['words'] {
 /**
  * Pure (D-4): does `pattern` match `command`? The pattern's first word is the command's first word; every other
  * pattern word is among the command's other words, in any order; a one-letter option `-x` also matches inside a
- * cluster (`-f` in `-9f`, not in `--full`); a quoted word never matches.
+ * cluster (`-f` in `-9f` or `-"9f"`, not in `--full`). The shell strips quotes, so a quoted word (also a partly quoted
+ * one, `-"f"`) matches when its unquoted text equals the wanted word exactly; a quoted word that holds a blank
+ * (`"pkill -f"`) equals no pattern word. A long-option prefix (`--fu`) is a documented unknown form.
  */
 export function commandMatches(pattern: string, command: Command): boolean {
   const wanted = pattern.split(/\s+/).filter(Boolean)
   const words = matchWords(command)
   const [first, ...others] = words
   const [head, ...needed] = wanted
-  if (!first || head === undefined || first.quoted || first.text !== head) return false
-  const rest = others.filter((word) => !word.quoted).map((word) => word.text)
-  return needed.every((want) => {
-    if (rest.includes(want)) return true
-    return /^-[A-Za-z]$/.test(want) && rest.some((text) => /^-[A-Za-z0-9]+$/.test(text) && text.includes(want.slice(1)))
-  })
+  if (!first || head === undefined || first.text !== head) return false
+  const rest = others.map((word) => word.text)
+  const clusters = others.filter((word) => isCluster(word.text))
+  return needed.every((want) => rest.includes(want) || (isShortOption(want) && clusters.some((word) => word.text.includes(want.slice(1)))))
 }

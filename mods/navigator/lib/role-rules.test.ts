@@ -41,7 +41,13 @@ const MATCHES: [string, string, boolean][] = [
   ['make test', 'echo make test', false],
   ['pkill -f', 'echo "pkill -f"', false],
   ['pkill -f', "grep 'pkill -f' notes", false],
-  ['pkill -f', 'pkill "-f" x', false],
+  ['pkill -f', 'pkill "-f" x', true],
+  ['pkill -f', "pkill '-f' x", true],
+  ['pkill -f', 'pkill -"f" x', true],
+  ['killall', '"killall" node', true],
+  ['killall', "'killall' node", true],
+  ['pkill -f', 'pkill "-f x"', false],
+  ['pkill -f', 'pkill -"9f" x', true],
   ['make test', 'make build', false],
 ]
 
@@ -179,6 +185,18 @@ test('a command that is not denied is allowed, also a quoted mention of a kill',
   }
 })
 
+test('F-1: a quoted flag or command word does not hide a kill, since the shell strips the quotes', () => {
+  for (const command of ['pkill "-f" x', "pkill '-f' x", 'pkill -"f" x', '"killall" node', "'pkill' -f x", 'pkill "--full" x', 'timeout 5 "pkill" -f x']) {
+    assert.equal(deny(bash(command)).verdict, 'deny', command)
+  }
+})
+
+test('F-1: a quoted mention that holds a blank stays allowed', () => {
+  for (const command of ['echo "pkill -f"', "grep 'pkill -f' notes", 'echo "killall node"', 'pkill "x -f"']) {
+    assert.deepEqual(deny(bash(command)), { verdict: 'allow' }, command)
+  }
+})
+
 test('another tool with an agent_id is not denied', () => {
   assert.deepEqual(deny({ ...bash('pkill -f x'), tool: 'Read' }), { verdict: 'allow' })
 })
@@ -223,6 +241,60 @@ test('a text past the reader depth that holds no kill is allowed', () => {
   assert.deepEqual(deny(bash(command)), { verdict: 'allow' })
 })
 
+// F-2 (RISK-7): the raw-text fallback of an incomplete reading is linear, and capped, so the hook deadline holds.
+const deep = (levels: number, words: number): string => `${'$('.repeat(levels)}echo ${'w '.repeat(words)}${')'.repeat(levels)}`
+const timed = <T>(run: () => T): { value: T; ms: number } => {
+  const start = performance.now()
+  const value = run()
+  return { value, ms: performance.now() - start }
+}
+
+test('F-2: 300 nested substitutions around 20,000 words give a verdict well under a second', () => {
+  const command = deep(300, 20_000)
+  assert.equal(readCommand(command).complete, false)
+  const { value, ms } = timed(() => deny(bash(command)))
+  assert.ok(ms < 500, `took ${ms} ms`)
+  assert.deepEqual(value, { verdict: 'allow' }) // under the cap, no kill in it
+})
+
+test('F-2: an incomplete reading past the cap is denied with the kill entry text, without reading the raw text', () => {
+  const command = deep(300, 110_000)
+  assert.ok(command.length > 200_000 && readCommand(command).complete === false)
+  const { value, ms } = timed(() => deny(bash(command)))
+  assert.ok(ms < 500, `took ${ms} ms`)
+  assert.equal(value.verdict, 'deny')
+  assert.ok('text' in value && value.text.includes(ADVICE) && value.text.endsWith(' [role-rule: kill-by-pattern]'))
+  assert.deepEqual(deny(bash(command, {})), { verdict: 'allow' }) // INV-2: no agent_id, no deny
+})
+
+test('F-2: an incomplete reading under the cap is matched in linear time, and a kill in it is found', () => {
+  const words = 'w '.repeat(5_000)
+  const clean = `${'$('.repeat(300)}echo ${words}${')'.repeat(300)}`
+  assert.equal(readCommand(clean).complete, false)
+  const miss = timed(() => deny(bash(clean)))
+  assert.ok(miss.ms < 500, `took ${miss.ms} ms`)
+  assert.deepEqual(miss.value, { verdict: 'allow' })
+  const hit = `${'$('.repeat(300)}echo ${words}; pkill -f x ${')'.repeat(300)}`
+  const found = timed(() => deny(bash(hit)))
+  assert.ok(found.ms < 500, `took ${found.ms} ms`)
+  assert.equal(found.value.verdict, 'deny')
+})
+
+test('F-2: many repeated heads under the cap stay fast', () => {
+  const command = `${'$('.repeat(300)}${'pkill '.repeat(30_000)}${')'.repeat(300)}`
+  assert.equal(readCommand(command).complete, false)
+  const { value, ms } = timed(() => deny(bash(command)))
+  assert.ok(ms < 500, `took ${ms} ms`)
+  assert.deepEqual(value, { verdict: 'allow' })
+})
+
+test('F-2: the sandbox-bypass warn on an incomplete reading is fast too', () => {
+  const call = bypass(deep(300, 20_000))
+  const { value, ms } = timed(() => sandbox(call))
+  assert.ok(ms < 500, `took ${ms} ms`)
+  assert.equal(value.verdict, 'warn')
+})
+
 // A small seeded generator: the properties below are the same on every run.
 const seeded = (seed: number) => () => {
   seed = (seed + 0x6d2b79f5) | 0
@@ -232,7 +304,7 @@ const seeded = (seed: number) => () => {
 }
 const pick = <T>(random: () => number, items: readonly T[]): T => items[Math.floor(random() * items.length)] as T
 
-const DENIED = ['pkill -f x', 'pkill --full x', 'pkill -9f x', 'killall node', 'uv run pkill -f x']
+const DENIED = ['pkill -f x', 'pkill --full x', 'pkill -9f x', 'killall node', 'uv run pkill -f x', '"killall" node', "pkill '-f' x"]
 const WRAPPERS: ((c: string) => string)[] = [
   (c) => c, (c) => `env ${c}`, (c) => `env A=1 ${c}`, (c) => `A=1 ${c}`, (c) => `command ${c}`, (c) => `exec ${c}`,
   (c) => `nohup ${c}`, (c) => `time ${c}`, (c) => `timeout 5 ${c}`, (c) => `nice ${c}`, (c) => `sudo ${c}`,
