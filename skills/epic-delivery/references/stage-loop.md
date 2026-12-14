@@ -12,9 +12,10 @@ review set of each appetite is in
    - Every external-library decision the stage needs is recorded in `design.md`.
    - **Merge policy.** The lead searches `AGENTS.md` and the repository's rules once for `merge-on:`
      and `ci-lanes:` (`- **Merge policy:** merge-on: local-gates; ci-lanes: partial`) and writes both
-     values in the PR body. No parser. A missing key is its default (`ci`, `partial`: no change). A
-     value outside the list, or two places that disagree, is the default, reported to the developer
-     with the places named. `local-gates` with `all`: tell the developer `all` has no effect.
+     values in the PR body. No parser. A missing `merge-on` is `local-gates`, a missing `ci-lanes` is
+     `partial`. A value outside the list is the default, and the developer is told it is not one of
+     the allowed values. Two places that disagree: use `ci` and report the disagreement with both
+     places named. `local-gates` with `all`: tell the developer `all` has no effect.
    - The lead runs the project's code index once at stage start, where the project has one. A
      failed run warns, and the step reads the code instead. Then it runs `impact` on each task's
      symbols and pastes at most ten lines per task into that task's brief. A HIGH or CRITICAL
@@ -173,13 +174,13 @@ review set of each appetite is in
    pasted gate result, `<id>` the change, `<scripts>` this skill's `scripts/` folder. The merge
    method (`--merge`) follows the repository. `merge-ready.sh` only reads: it prints the head commit
    that may be merged, and the visible command merges that commit and no other. Under
-   `merge-on: ci` (the default):
+   `merge-on: ci` (the opt-out):
 
    ```bash
    sha=$(<scripts>/merge-ready.sh ci <n>) && gh pr merge <n> --match-head-commit "$sha" --merge --delete-branch
    ```
 
-   Under `merge-on: local-gates`, the pasted gate result earns the merge and CI is not waited for:
+   Under `merge-on: local-gates` (the default), the pasted gate result earns the merge and CI is not waited for:
 
    ```bash
    sha=$(<scripts>/merge-ready.sh local-gates <n> <gate-sha> <id>) && gh pr merge <n> --match-head-commit "$sha" --admin --merge --delete-branch
