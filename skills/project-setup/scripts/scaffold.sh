@@ -17,7 +17,7 @@ ORG="meaningfy-ws" ; BRANCH="develop" ; DESC="" ; YEAR="$(date +%Y)"
 ARCHETYPE="product" ; TARGET="$(pwd)"
 WITH_DOCS=1 ; WITH_INFRA=1 ; WITH_CI=1 ; DEPLOYABLE=0
 FORCE=0 ; SKIP_EXISTING=0 ; NO_LOCK=0 ; DRY_RUN=0 ; MINIMAL=0 ; NEO4J=0 ; TYPESCRIPT=0
-UI_TOOL="none"
+UI_TOOL="none" ; TEST_QUEUE=0
 # OpenSpec version this skill pins schemas against (kept in sync with openspec/openspec-version.txt).
 OPENSPEC_PIN="1.4.1"
 
@@ -43,6 +43,8 @@ Options:
       --ui-tool TOOL     playwright|cypress|none  (default: none; product only) record the UI tool:
                          its config, make target and the AGENTS.md line (rules: the ui-testing skill).
                          TypeScript with --typescript or a frontend/ folder, else Python (Playwright)
+      --test-queue       add the test queue to a Python package (product|library); a doc-only
+                         repository is refused (exit 2)
       --python VER       Python version           (default: 3.12)
       --org ORG          GitHub org               (default: meaningfy-ws)
       --branch BRANCH    default/PR branch        (default: develop)
@@ -86,6 +88,7 @@ while [[ $# -gt 0 ]]; do
     --neo4j)      NEO4J=1; shift;;
     --typescript) TYPESCRIPT=1; shift;;
     --ui-tool)    UI_TOOL="$2"; shift 2;;
+    --test-queue) TEST_QUEUE=1; shift;;
     --linkml-generators) LINKML_NEO4J_DIR="$2"; shift 2;;
     --minimal)    MINIMAL=1; shift;;
     --no-docs)    WITH_DOCS=0; shift;;
@@ -126,6 +129,7 @@ case "$UI_TOOL" in
   *) echo "ERROR: unknown --ui-tool '$UI_TOOL' (use playwright|cypress|none)." >&2; exit 2;;
 esac
 [[ "$UI_TOOL" != "none" && "$ARCHETYPE" != "product" ]] && { echo "ERROR: --ui-tool needs the product archetype." >&2; exit 2; }
+[[ "$TEST_QUEUE" -eq 1 && "$ARCHETYPE" == "doc-only" ]] && { echo "ERROR: --test-queue needs a Python package (not the doc-only archetype)." >&2; exit 2; }
 UI_LANG="" ; UI_NAME="" ; UI_DIR="." ; UI_TESTS_DIR="tests/e2e" ; UI_PY_DEPS_FILE="" ; UI_MAKE_FILE="" ; UI_RUFF_FILE="" ; UI_LINE=""
 if [[ "$UI_TOOL" != "none" ]]; then
   # A config in frontend/ reaches the repository's tests/e2e one level up.

@@ -725,3 +725,26 @@ def test_pyproject_template_configures_pyright_for_the_diagnostics_reader():
     assert pyright["include"] == ["mypkg", "tests"]
     assert pyright["pythonVersion"] == "3.12"
     assert pyright["typeCheckingMode"] == "basic"
+
+
+@needs_bash
+def test_a_doc_only_repository_asks_for_the_queue(tmp_path):
+    done = subprocess.run(
+        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "-a", "doc-only", "--test-queue",
+         "--no-lock", "--target", str(tmp_path)],
+        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+    )
+    assert done.returncode == 2
+    assert "--test-queue needs a Python package" in done.stderr
+    assert not list(tmp_path.iterdir())
+
+
+@needs_bash
+@pytest.mark.parametrize("archetype", ["product", "library"])
+def test_test_queue_is_accepted_for_a_python_archetype(tmp_path, archetype):
+    done = subprocess.run(
+        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "-a", archetype, "--test-queue",
+         "--no-lock", "--no-docs", "--no-infra", "--target", str(tmp_path)],
+        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
