@@ -260,6 +260,7 @@ at any depth below it.
 | `docs/environment/devops-agents.md` | hand-written | Running the devops agents; the unattended runtime contract | — |
 | `docs/environment/communication.md` | hand-written | How the voice and communication skills fit together, what they cover, how to extend them | — |
 | `docs/environment/rules.md` | hand-written | How the three rule skills learn, apply and review the owner's rules, and what they need | — |
+| `docs/environment/token-setup.md` | hand-written | Where session tokens go, which settings cut them, how to measure and roll back | — |
 | `docs/rules/**` | generated | This repository's rules for agents, one note per rule (`P-NNNN`), approved by the owner | the rulebook script (`rules.py add --store repo`) |
 | `docs/environment/langfuse-deployment-spec.md` | hand-written | The Langfuse deployment rule-steward needs, specified for the infrastructure stacks repository | — |
 | `docs/environment/langfuse-setup.md` | hand-written | Connect a machine to Langfuse: the plugin for the CLI and Claude Desktop, the user id, the read variables | — |
