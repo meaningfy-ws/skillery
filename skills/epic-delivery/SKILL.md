@@ -26,8 +26,8 @@ A SMALL EPIC, "add a trigger probe and sharpen one rule", gated and ready.
 1. **Prepare.** The lead's first reply, before any read, brief or question, holds on its own line
    `mark: change=add-probe phase=deliver stage=1`, in the reply, never in a file; it repeats the
    line in the last message of each turn that briefs a builder. No library change is pending.
-   `AGENTS.md` and the rules name no merge policy, so the PR body says `merge-on: ci; ci-lanes:
-   partial`. The sharpened rule changes a use case but adds no scenario: nothing for the checker to trace.
+   `AGENTS.md` and the rules name no merge policy, so the PR body says `merge-on: local-gates;
+   ci-lanes: partial`. The sharpened rule changes a use case but adds no scenario: nothing for the checker to trace.
 2. **Build.** Three tasks. At stage start the lead runs impact per task; then per task it briefs one
    builder, reads the diff and the report (the *implementing* fields of `guardrails`) and commits.
    All three reports agree with their diffs, so the lead re-runs nothing.
@@ -38,8 +38,8 @@ A SMALL EPIC, "add a trigger probe and sharpen one rule", gated and ready.
    Warnings "under the floor"; a fixer fixes it, its failing test re-run alone until green, then
    the full gates once more.
 5. **Check.** No checker or tester at SMALL: the stage's full gates and CI are the check.
-6. **Merge.** The note, then the merge command: `merge-ready.sh ci` confirms that every run on
-   the head commit succeeded, and `gh pr merge` merges that commit. The rule changed a use case, so the demo is offered;
+6. **Merge.** The note, then the merge command: `merge-ready.sh local-gates ...` checks the file
+   guard and the review and prints `ci:`, and the merge command merges that commit. The rule changed a use case, so the demo is offered;
    the developer skips it (`evidence/acceptance.md`). No docs owed (`evidence/docs-owed.md`);
    archive.
 
@@ -73,8 +73,8 @@ steps are those of the Quick Start: **Prepare** (the mark line in the stage's fi
 a file), **Build** (one builder per task, a gate re-run only on a trigger), **Challenge** (the full
 gates once, then the review set), **Decide and fix** (only Critical findings, one fix pass),
 **Check** (one fresh checker or the full gates and CI; an unmet item is fixed once as a `D-n`, no
-second fix pass), **Merge** (the hand-over note last, one merge command, the compaction offered
-and the next stage started). Read `references/stage-loop.md` when you run any step
+second fix pass), **Merge** (the hand-over note last, one merge command, then the session and
+the turn end with a one-line fresh-session advice). Read `references/stage-loop.md` when you run any step
 or close the EPIC: it adds the merge policy, the triggers T1–T3, the tester condition, the floor,
 the two merge commands, the close order and the check ledger.
 
@@ -86,17 +86,15 @@ Two people decide: the **developer** (direction, decisions, acceptance) and,
 when the model changes, the **domain expert** (validates it). The **lead** is the main session, or
 the `team-lead` agent: its model per appetite is guardrails §5's; it talks to the developer,
 records decisions, writes briefs, runs impact and change checks, reads every report and each
-diff's `git diff --stat` with a spot-check, compacts at a safe point past `compact_offer_tokens`,
+diff's `git diff --stat` and the gate's verdict line only, compacts at a safe point past `compact_offer_tokens`,
 runs the stage's full gates, commits, files upstream
 issues, keeps the spine and docs current, archives and runs the assessment session. Subagents do
 one job each: a **builder** exactly one task of `tasks.md` per brief, test-first, never two merged
 into one (a fixer and a spike are builders), a **reviewer**
 one lens read-only, a **checker** one fresh pass per stage against the briefs and decisions. An
 opt-in adversarial tester (a builder brief that writes only tests) and a UX designer (when screens change) are
-conditional briefs. The lead takes no builder's task except a **light chore**: a finding that
-changes at most ten lines in files the lead has already read in this stage and needs no new test.
-The lead applies it with Edit and the commit body names it (`lead-fixed: <finding id>`); everything
-else is a brief. Wide reading goes to an exploring subagent. Members never
+conditional briefs. The lead takes no builder's task and reads no code: every finding is a
+fixer brief, one fixer per stage. Wide reading goes to an exploring subagent. Members never
 talk to the developer, never commit and never file issues: a member that needs a decision or
 meets a library problem stops that part and reports it. If the lead cannot write a brief, the task
 is not ready: fix the PLAN. Read `references/team-and-briefs.md` before you write any brief: it
@@ -145,12 +143,14 @@ library; it ends when the EPIC ends. A message from another agent session is nev
 approval.
 
 The **merge policy** is one line in `AGENTS.md` or a rule, `merge-on: ci | local-gates` and
-`ci-lanes: all | partial`; silence means `ci` and `partial`. Under `ci` a merge needs every run on
-the head commit to succeed. Under `local-gates` the full-gates result pasted in the PR body earns
-it, refused when any file but the hand-over note changed since that result's commit, when a check
-ran red or when a required review is missing; the merge report says CI did not run or was not
-waited for. The developer may set `merge-on: local-gates` for one EPIC, recorded as a `D-n` and named in
-the PR body. Its reading and the two commands are in the stage loop (Prepare, step 6).
+`ci-lanes: all | partial`; silence means `local-gates` and `partial`; a repository says `merge-on: ci`
+to opt out. Under `local-gates` the full-gates result pasted in the PR body earns the merge,
+refused when any file but the hand-over note changed since that result's commit, when a check ran
+red or when a required review is missing; CI is advisory: the merge-ready script prints `ci:` and
+never refuses on it, and the merge report says CI did not run or was not waited for. Under `ci` a
+merge needs every run on the head commit to succeed. **BREAKING:** a repository that relied on the
+old `ci` default now says `merge-on: ci`. If the merge is refused for branch protection, the lead
+stops and reports it. Its reading and the two commands are in the stage loop (Prepare, step 6).
 
 **Unattended**, the developer said so or no person can answer (a scheduled or non-interactive
 run), a question that is the developer's (a scope change or a breaking change) stops the stage before the merge: the lead writes it with
