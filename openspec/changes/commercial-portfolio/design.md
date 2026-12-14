@@ -253,3 +253,31 @@ Confirmed by the owner (Q-6, 2026-12-05).
 
 Only the Luxembourg SME package's date (D-9, task 0.2). Q-1 to Q-6 answered:
 [`inputs/planning-2026-12-05.md`](inputs/planning-2026-12-05.md).
+
+## Delivery decisions
+
+### Stage 1
+
+Results: `accepted=0` (no Critical finding, so no fix pass and no gate re-run); checker verdict pass;
+14 findings under the floor (6 from L1+L2, 8 from L3+L4+L5), listed below.
+
+**Under the floor** (not fixed in stage 1; each is cheap to take up at the named task):
+
+- N-1 `tests/test_no_package_facts.py:107`: `TEXT_SUFFIXES` covers `.md`, `.yaml`, `.yml`, while INV-1 says "every file". Recorded in `deviations.md`; carry the wording into the spec at 3.1 and 3.3.
+- N-2 `:148`: the hard-coded `len(fields) == 12` fails confusingly when a field is added.
+- N-3 `:44-50`: INV-1 patterns miss "a fortnight workshop", "half-day", "quarter", CHF and SEK, and indented tables; no hit in the tree today. Add regression cases at 3.1.
+- N-4 `tasks.md:57`: C-1 records two location classes ("a resource or a project"); the 3.4 pointer needs one, or a configuration that names it.
+- N-5 `commercial-offerings.md:5-6` names `engagement-lifecycle.md`, which still states package facts (lines 32, 33, 43) until 2.1 and 3.1; `SKILL.md` points to the new file at 2.1. Transient; the strict xfail guards the hand-off.
+- N-6 The feature scenario "A package offers a free deliverable" cites `engagement-lifecycle.md`, looser than example 3 above. Acceptable for a `@manual` scenario.
+- W-1 `:28-29` and the amendment at line 126 say `stage` and `tier` stay package words for amounts, but `PACKAGE_WORDS` (line 31) holds `stage` only. Add `tier` or correct the comment.
+- W-2 `:59-65` builds `"line N: ..."` strings and parses the number back out. Sort `(line, message)` tuples.
+- W-3 `:78-86` hold the literal `"Field"` and the count 12. Name `HEADER_CELL` or assert `>= 3`.
+- S-1 `:77` and `:93` duplicate the row-cell regex. Use one `ROW` and one helper.
+- S-2 `:13-14` and `:140` re-declare `REPO`, `SKILLS` and an `rglob` walk, as at least five sibling tests do. Lift a `skill_text_files` fixture into `conftest.py` when the next text-guard test arrives.
+- S-3 `:46-48` `_near` matches by prefix ("frame" matches "framework"). State it or use `\b...s?\b`.
+- S-4 `:42-44` `_window` ignores line and paragraph boundaries; the effect shows at the first xfail run at 3.1.
+- S-5 The three examples live in the reference, the feature file and this file; this file is a third copy that can drift after the archive.
+
+**Impact check.** `detect_changes` with scope `all`: one changed section (`Verification` in `tasks.md`), no affected symbol, risk low. With `base_ref: develop` it reports critical (222 symbols, 172 files); that is develop drift, not this stage. The branch's merge base is `44d84334`, develop's tip is `3d708afd`, and the count includes generated bundle copies and `agents/code-reviewer.md` from develop. The stage's own diff is nine files and touches no indexed code symbol. Undo: none needed.
+
+**D-12 Document 1 location (C-1).** The owner confirmed on 2026-12-14 that document 1 is placed in the vault files; the placement date was not stated. Skillery holds only a pointer configuration (D-4, task 3.4). Undo: reopen task 1.6.
