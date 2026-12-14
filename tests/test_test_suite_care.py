@@ -500,15 +500,17 @@ def test_waste_rows_checklist_rules_and_cited_numbers():
 
 
 # T-12
-def test_distilling_in_epic_delivery():
+def test_tester_maps_invariants_in_epic_delivery():
     briefs = (DELIVERY / "references/team-and-briefs.md").read_text()
     tester = briefs.split("## Adversarial tester", 1)[1].split("\n## ", 1)[0]
     assert "what it attacks" in tester and "failed on its first run" in tester
+    assert "a row per invariant" in tester and "`INV-` id" in tester and "proving test" in tester
     ledger = (DELIVERY / "references/stage-loop.md").read_text()
     row = next(line for line in ledger.splitlines() if line.startswith("| Adversarial tester |"))
-    assert row.rstrip(" |").endswith("Distilled in step 4")
+    assert row.rstrip(" |").endswith("Mapped per invariant in its report")
     feature = (ROOT / "tests/features/epic-delivery.feature").read_text()
-    assert "Scenario: A stage's adversarial tests are distilled" in feature
+    assert "Scenario: The tester maps each invariant to its test" in feature
+    assert "Scenario: A stage's adversarial tests are distilled" not in feature
 
 
 # T-15
