@@ -29,9 +29,11 @@ ENV_FILE     = $(REPO_ROOT)/infra/.env
 # lanes run as plain pytest. A test-control.mk (optional, written by the project's test-control setup)
 # may override them, e.g. PARALLEL = -n auto. Each `-m` expression ends in $(NOT_QUARANTINE), empty
 # unless test-control.mk sets it to " and not quarantine" (the lane then leaves quarantined tests out).
-PYTEST         ?= uv run pytest
-PARALLEL       ?=
-NOT_QUARANTINE ?=
+# UNIT_OR_FEATURE is the `or` selection: test-control.mk parenthesises it before the suffix.
+PYTEST          ?= uv run pytest
+PARALLEL        ?=
+NOT_QUARANTINE  ?=
+UNIT_OR_FEATURE ?= unit or feature
 -include test-control.mk
 
 # Coverage flags — appended only in coverage-aware targets, never in pytest.ini.
@@ -191,11 +193,11 @@ test-changed: ## Developer lane: the tests of the files changed against BASE (de
 	  if [ $$rc -eq 3 ]; then $(MAKE) test-fast; \
 	  elif [ $$rc -ne 0 ]; then exit $$rc; \
 	  elif [ -z "$$paths" ]; then echo "no test to run"; \
-	  else $(PYTEST) $$paths $(PARALLEL) -m "unit$(NOT_QUARANTINE) or feature$(NOT_QUARANTINE)"; fi
+	  else $(PYTEST) $$paths $(PARALLEL) -m "$(UNIT_OR_FEATURE)"; fi
 endif
 
 profile-tests: ## The 15 slowest unit and feature tests, by phase
-	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "unit$(NOT_QUARANTINE) or feature$(NOT_QUARANTINE)" --durations=15 -vv
+	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "$(UNIT_OR_FEATURE)" --durations=15 -vv
 
 <<UI_MAKE_TARGETS>>
 #-----------------------------------------------------------------------------
@@ -296,7 +298,7 @@ ci-full: check-all clean-code ## CI full: quality + all tests + clean-code
 coverage-report: ## Generate HTML coverage report in reports/
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Generating coverage report$(END_BUILD_PRINT)"
 	@ mkdir -p $(REPO_ROOT)/reports
-	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) $(COV_FLAGS) --cov-report=html:$(REPO_ROOT)/reports/htmlcov -m "unit$(NOT_QUARANTINE) or feature$(NOT_QUARANTINE)"
+	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) $(COV_FLAGS) --cov-report=html:$(REPO_ROOT)/reports/htmlcov -m "$(UNIT_OR_FEATURE)"
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Coverage report at reports/htmlcov/index.html$(END_BUILD_PRINT)"
 
 quality-report: ## Generate Radon quality report in reports/

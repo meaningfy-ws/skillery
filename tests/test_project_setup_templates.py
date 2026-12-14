@@ -548,7 +548,7 @@ def _run_lane_check(repo: Path) -> subprocess.CompletedProcess:
     """The scaffolded check, run by skillery's own pytest (nothing is installed or synced)."""
     return subprocess.run(
         [sys.executable, "-m", "pytest", str(repo / LANE_CHECK), "--rootdir", str(repo),
-         "-c", str(repo / "pytest.ini"), "-p", "no:cacheprovider"],
+         "-c", str(repo / "pytest.ini"), "-p", "no:cacheprovider", "-rs"],
         cwd=repo, capture_output=True, text=True,
     )
 
@@ -572,6 +572,11 @@ def test_no_lane_check_without_the_test_queue(tmp_path):
 @pytest.mark.parametrize("lane, recipe", [
     ("test-serial-dist", '$(PYTEST) $(TEST_PATH) -n auto -m "unit and not quarantine"'),
     ("test-quarantined", '$(PYTEST) $(TEST_PATH) $(PARALLEL) -m "unit"'),
+    ("test-or-unparenthesised", '$(PYTEST) $(TEST_PATH) $(PARALLEL) -m "unit and not quarantine or feature"'),
+    ("test-or-no-parens", '$(PYTEST) $(TEST_PATH) $(PARALLEL) -m "unit or feature and not quarantine"'),
+    ("test-single-quoted", "$(PYTEST) $(TEST_PATH) $(PARALLEL) -m 'unit'"),
+    ("test-unquoted", "$(PYTEST) $(TEST_PATH) $(PARALLEL) -m unit"),
+    ("test-seed-extra", '$(SEED_RUN) pytest $(TEST_PATH) --testmon -m "unit"'),
 ])
 def test_the_lane_check_names_a_lane_added_without_its_rules(tmp_path, lane, recipe):
     repo, _ = _queued_repo(tmp_path)
@@ -580,6 +585,25 @@ def test_the_lane_check_names_a_lane_added_without_its_rules(tmp_path, lane, rec
     done = _run_lane_check(repo)
     assert done.returncode != 0
     assert f"lane {lane}" in done.stdout
+
+
+@needs_make
+def test_the_lane_check_names_a_failing_lane_once(tmp_path):
+    repo, _ = _queued_repo(tmp_path)
+    with (repo / "Makefile").open("a", encoding="utf-8") as makefile:
+        makefile.write('\ntest-twice:\n\t@ $(PYTEST) a -m "unit"\n\t@ $(PYTEST) b -m "feature"\n')
+    done = _run_lane_check(repo)
+    assert done.returncode != 0
+    assert done.stdout.count("lane test-twice") == 1
+
+
+@needs_make
+def test_the_lane_check_is_skipped_without_the_profile(tmp_path):
+    repo, _ = _queued_repo(tmp_path)
+    (repo / "test-control.mk").unlink()
+    done = _run_lane_check(repo)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "skipped" in done.stdout and "test-control.mk" in done.stdout
 
 
 @needs_make

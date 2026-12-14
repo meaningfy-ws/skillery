@@ -26,11 +26,13 @@ endif
 PARALLEL = -n $(WORKERS) --dist loadgroup
 EMPTY    :=
 NOT_QUARANTINE = $(EMPTY) and not quarantine
+# An `or` selection is parenthesised before the suffix: `a and not quarantine or b` leaks b's quarantine.
+UNIT_OR_FEATURE = (unit or feature)$(NOT_QUARANTINE)
 
 .PHONY: test-seed test-changed
 
 test-seed: ## Record which tests cover which code (testmon), so test-changed can select
-	@ $(SEED_RUN) pytest $(TEST_PATH) --testmon -m "unit$(NOT_QUARANTINE) or feature$(NOT_QUARANTINE)"
+	@ $(SEED_RUN) pytest $(TEST_PATH) --testmon -m "$(UNIT_OR_FEATURE)"
 
 test-changed: ## Developer lane: only the tests the change reaches (testmon); run test-seed first
-	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) --testmon --testmon-forceselect -m "unit$(NOT_QUARANTINE) or feature$(NOT_QUARANTINE)"
+	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) --testmon --testmon-forceselect -m "$(UNIT_OR_FEATURE)"
