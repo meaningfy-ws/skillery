@@ -53,8 +53,16 @@ Both: bot `skillery-lead`, `--agent claude --model claude-sonnet-5-5 --runs-in n
    Outside the scope of this EPIC (DEC-7's page will list it): the EPIC ships hooks and docs, the bot setup
    is configuration. `contains=EPIC` is untested: it is not known which PR text Orca matches.
 
-Automation 1 was edited the same day: when a merge archives an EPIC, it starts the first stage of the EPIC
-whose proposal says `Starts after: <id> archived`, and it checks `gh pr list` before starting a stage.
+Automation 1 was edited the same day, twice: when a merge archives an EPIC, it starts stage 1 of the EPIC
+whose proposal says `Starts after: <id> archived`; and, closing a gap found by tracing the chain (a stage
+coordinator starts from a `handover.md`, which does not exist before stage 1), a merge of a gated PLAN
+whose proposal says `Starts after: none` (or whose predecessor is archived) starts stage 1 from
+`tasks.md`. It checks `gh pr list` before starting any stage. Automation 3 now ends by merging the plan
+pull request after the owner's ordering answer, once its local gates are green; that merge is what
+starts stage 1.
+
+Chain, as configured and not yet run: shaping PR opened (3), planners, ordering gate, plan PR merged
+(1, stage 1), stage PRs merged one by one (1, hand-over), archive merged (1, next EPIC).
 
 `SOUL.md` gained *Sessions I run* and *Leading an initiative of several EPICs* (plan all, ask the order, execute,
 oversee by files). The lead is a sequence of short sessions linked by files, not one long session (handbook,
