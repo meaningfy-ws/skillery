@@ -172,10 +172,8 @@ so it counts against the approval.
 
 ## Open Questions
 
-- **Q-1 (for the owner, with the stage 1 estimate).** Batch A as defined is empty (Context, DD-4).
-  Recommended: keep it, redefined as in DD-4, and size it from stage 1's measured unit cost. The
-  alternative is to drop stage 3 and run only stages 1, 2 and 4, which saves its 600-run
-  sub-batches.
+- **Q-1 (answered by the owner, 2026-12-14): keep batch A as redefined in DD-4.** Its size comes
+  from stage 1's measured unit cost; each sub-batch still needs its own approval.
 
 Follow-up outside this change: the comparison EPIC (DEC-6).
 
@@ -215,6 +213,20 @@ Follow-up outside this change: the comparison EPIC (DEC-6).
   `run_eval.py` text is superseded by D-2. The Langfuse section (`trigger_run.py`,
   `trigger_upload.py`) keeps its heading, because R2's archived record links to its anchor, and
   opens by saying it is a cross-check, not the record route.
+- <a id="dd-8"></a>**DD-8 (lead, 2026-12-14). Calibration reading.** Unit costs are in
+  `inputs/approvals.md`: about $0.0026 a trigger query, $0.0045 an outcome case with its judge (the 60 route-proof runs averaged $0.0029), so
+  stage 1's 60 runs cost about $0.16, far under any ceiling. "Alone" in D-3 means no catalogue skill
+  competes: the session still lists the harness's own skills (`deep-research`, `dataviz`, `verify`,
+  `debug`, `code-review` and others). Haiku called no `Skill` in 3 of 3 runs, so the pass rule may fail
+  for most sets; that is a finding for task 1.4, not a route fault.
+- <a id="dd-9"></a>**DD-9 (lead, 2026-12-14). Route proof result; candidate held.** "Before" fired 4 of
+  10 should-trigger queries (pass rule: 9), no near-miss. A 289-character candidate, tested in a
+  temporary plugin and not applied (DD-5), fired 7 of 10: tuning half 2/5 to 5/5, held-out half 2/5
+  to 2/5, so not worse, but under the rule. Verdict "held" in `inputs/evidence/test-strategy.md`; no
+  probe pair, since no description changed. Spent $0.348 of $1.00. Undo: none needed, nothing shipped.
+  Next for `test-strategy`: after `review-restructure` merges, rerun "before" on the then-current
+  description and draft again; the 4/10 baseline is a first reading of how Haiku treats entry
+  descriptions, which batch A (DD-4) now measures across the sets.
 - <a id="dd-7"></a>**DD-7 (lead, 2026-12-14). Worktree.** `.worktrees/evaluate-catalogue`, branch
   `feature/evaluate-catalogue-stage-0`, off `origin/develop` (146fcf09); `.venv` is a symlink to the
   main checkout's, which git ignores.
