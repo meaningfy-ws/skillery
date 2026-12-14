@@ -157,8 +157,7 @@ Feature: code-reviewer reviews one change through one lens or the group correctn
     And the project has the code-intelligence servers `serena`, `ast-grep` and `gitnexus`
     When the caller dispatches the code-reviewer with lens "security"
     Then it can read, search and run commands
-    And it can call Serena's `get_symbols_overview`, `find_symbol`, `find_referencing_symbols` and `get_diagnostics_for_file`
-    And it is offered no tool of the `gitnexus` or `ast-grep` servers
+    And it is offered no tool of the `serena`, `gitnexus` or `ast-grep` servers
     And no other connector tool and no file-editing tool is offered to it
     And its report reaches the caller
 
@@ -166,17 +165,24 @@ Feature: code-reviewer reviews one change through one lens or the group correctn
   Scenario: It starts with one preload and the exact read-only tool list
     When the caller dispatches the code-reviewer with lens "security"
     Then its only preloaded skill is `meaningfy-code-review`
-    And its tools are exactly Read, Grep, Glob, Bash, ToolSearch and Serena's `get_symbols_overview`, `find_symbol`, `find_referencing_symbols` and `get_diagnostics_for_file`
+    And its tools are exactly Read, Grep, Glob, Bash and ToolSearch
     And it has no `Skill` tool, no tool named by a wildcard and no edit tool
     And its role is `reviewer-single` and its model the mid model the role inventory names for it
+
+  # Traces to: stage-sessions DEC-10, D-13, D-35; spec subagent-dispatch (Agents drop MCP tools their audit shows unused).
+  Scenario: An unused tool is dropped
+    Given the role-inventory audit row `code-reviewer` shows 177 runs and 0 Serena calls
+    When the code-reviewer's tools are set
+    Then `tools:` names no `mcp__serena__*` tool
+    And `ToolSearch` stays for the rare tool outside the list
 
   # Traces to: agent-runtime D-8; spec activity-tools (Diagnostics after an edit).
   @manual
   Scenario: It reads the diagnostics of a changed file
-    Given the project has a `[tool.pyright]` table and Serena runs on it
+    Given the project has a `[tool.pyright]` table
     And the change under review edits a Python file
     When the code-reviewer reviews that file with lens "design"
-    Then it calls Serena's `get_diagnostics_for_file` on the file and edits nothing
+    Then it runs the project's lint or type check through `Bash` on the file and edits nothing
     And a diagnostic the change introduced stands in the findings with its file and line
 
   # Traces to: agent-runtime D-11; spec rules-first-routing (Rules reach a subagent through its brief).
