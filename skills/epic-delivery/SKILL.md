@@ -28,7 +28,7 @@ A SMALL EPIC, "add a trigger probe and sharpen one rule", gated and ready.
    line in the last message of each turn that briefs a builder. No library change is pending.
    `AGENTS.md` and the rules name no merge policy, so the PR body says `merge-on: local-gates;
    ci-lanes: partial`. The sharpened rule changes a use case but adds no scenario: nothing for the checker to trace.
-2. **Build.** Three tasks. At stage start the lead runs impact per task; then per task it briefs one
+2. **Build.** Three tasks. At stage start the lead runs no impact; per task it copies the task's impact lines from `tasks.md` into the brief of one
    builder, reads the diff and the report (the *implementing* fields of `guardrails`) and commits.
    All three reports agree with their diffs, so the lead re-runs nothing.
 3. **Challenge.** The lead runs the full gates once, records the report in the PR body and opens
@@ -85,7 +85,7 @@ the two merge commands, the close order and the check ledger.
 Two people decide: the **developer** (direction, decisions, acceptance) and,
 when the model changes, the **domain expert** (validates it). The **lead** is the main session, or
 the `team-lead` agent: its model per appetite is guardrails §5's; it talks to the developer,
-records decisions, writes briefs, runs impact and change checks, reads every report and each
+records decisions, writes briefs (copying a task's impact lines into each), reads every report and each
 diff's `git diff --stat` and the gate's verdict line only, compacts within a stage at a safe point past `compact_offer_tokens`,
 runs the stage's full gates, commits, files upstream
 issues, keeps the spine and docs current, archives and runs the assessment session. Subagents do

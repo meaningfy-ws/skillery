@@ -78,7 +78,7 @@ review set of each appetite is in
      A check is re-run only when its result is uncertain (`test-strategy`, *When a check runs*) (rungs: test-strategy references/software.md, The gate ladder).
    - The builder reports every gate run with the *implementing* fields (`guardrails`
      `references/subagent-reports.md`).
-   - The lead reads `git diff --stat` and the report only (the checker reads the full diff), reads the upstream findings and files the issues they call for,
+   - The lead reads `git diff --stat` and the report only (the verifier reads the fix diff, the accepted findings and the brief items, and the full stage diff only where no review run took place), reads the upstream findings and files the issues they call for,
      and commits the task. Within the stage, once its context passes `compact_offer_tokens` it compacts at the next
      safe point, after a commit (`guardrails` §6). It re-runs a gate only on a trigger, and names it in the
      commit body (`Re-run: T1, <reason>`):
