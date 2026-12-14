@@ -12,6 +12,15 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [4.1.1] - 2026-12-14
+
+### Fixed
+
+- navigator: the in-app module now loads (4.0.0 and 4.1.0 showed "its hooks module did not load").
+  It imported files that use `node:` modules, which the engine refuses; it now uses the engine's own
+  file access, and a test fails if any file it reaches imports anything but relative files and
+  `claude-code`. Nothing to do on upgrade; run `/reload-plugins`.
+
 ## [4.1.0] - 2026-12-14
 
 Highlights: delivery runs one session per EPIC, and the opponent roles are named agents.

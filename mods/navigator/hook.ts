@@ -10,7 +10,8 @@ import { join } from 'node:path'
 import { blockOutput, cacheOf, callOutcome, contextOutput, denyOutput, ghViewArgs, inlineReading, mainTranscript, parseActs, parseInput, parsePrompt,
   parsePrView, parseWarnedRecord, reusableCache, subagentsDir, withContext, appendWarned, type HookInput, type HookOutput, type WarnedRecord } from './lib/adapter.ts'
 import { ARCHIVE_DIR, acceptTarget, appendDeviation, deviationsPath, parseDeviations } from './lib/deviations.ts'
-import { fillPlaceholders, readResult, resultDir, resultPath, treeKey, type Reading } from './lib/gate-check.ts'
+import { fillPlaceholders, readResult, resultDir, resultPath, type Reading } from './lib/gate-check.ts'
+import { treeKey } from './tree-key.ts'
 import { askRoleRules, consentAction, decideCall, gatesGuarding, needs, orcaTail, recognise, roleCall, type Action, type Call, type Facts,
   type RepoFacts, type RoleRule, type TreeSpec } from './lib/guard.ts'
 import { modelAboveCaller, overspawnNow } from './lib/lean.ts'
