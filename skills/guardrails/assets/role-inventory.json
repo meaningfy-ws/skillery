@@ -45,8 +45,8 @@
       "model": "opus", "agents": [], "played_by": ["code-reviewer", "general-purpose"],
       "spawn": "named", "activity": "code-review",
       "bypass": ["test-run"], "deny_commands": []},
-    "checker": {
-      "model": "sonnet", "effort": "low", "agents": ["checker"], "played_by": [],
+    "verifier": {
+      "model": "sonnet", "effort": "low", "agents": ["verifier"], "played_by": [],
       "spawn": "named", "activity": "code-review",
       "tools": {"allow": ["Read", "Grep", "Glob", "Bash"]},
       "bypass": ["test-run"], "deny_commands": []},
@@ -74,13 +74,15 @@
       "model": "haiku", "agents": ["Explore"], "played_by": [],
       "spawn": "model",
       "bypass": [], "deny_commands": []},
-    "attack": {
-      "model": "opus", "agents": [], "played_by": ["general-purpose"],
-      "spawn": "model",
-      "bypass": ["test-run"], "deny_commands": []},
-    "gate-run-1": {
-      "model": "opus", "agents": [], "played_by": ["general-purpose"],
-      "spawn": "model",
+    "attacker": {
+      "model": "sonnet", "agents": ["plan-attacker"], "played_by": [],
+      "spawn": "named",
+      "tools": {"allow": ["Read", "Grep", "Glob"]},
+      "bypass": [], "deny_commands": []},
+    "gate-reader": {
+      "model": "sonnet", "agents": ["gate-runner"], "played_by": [],
+      "spawn": "named",
+      "tools": {"allow": ["Read", "Grep", "Glob", "Skill"]},
       "bypass": ["test-run"], "deny_commands": []},
     "gate-run-2": {
       "model": "sonnet", "agents": [], "played_by": ["general-purpose"],
