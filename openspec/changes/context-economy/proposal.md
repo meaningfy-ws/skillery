@@ -13,11 +13,14 @@ about 51k tokens before the first prompt.
 - `evidence/token-anatomy-2026-12-14.md`: the measured anatomy, plus experiment 4
   (`omitClaudeMd` on an inline subagent saves about 11.3k tokens at start).
 - `evidence/token_anatomy.py`: the script that produced the figures.
+- `evidence/start-up-levers-2026-12-14.md`: start-up cost per lever, 67.1k → 46.4k (-31 %):
+  connectors off -10.4k, plugins off -3.0k, no always-loaded instruction block -7.3k, and a
+  path-scoped rule costs nothing at start.
 
 ## Not in this stage
 
-No skill, agent or rule changes. Not proven: `omitClaudeMd` on plugin agents; the start-up lever
-runs (plugins per project, connectors off, path-scoped rule); the cause of the cold cache re-writes.
+No skill, agent or rule changes. Not proven: `omitClaudeMd` on plugin agents; a path-scoped rule's
+cost once loaded; the cause of the cold cache re-writes.
 Out of scope until the owner answers: the global instruction file, connector settings,
 `project-setup` templates, agent frontmatter.
 
