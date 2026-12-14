@@ -6,6 +6,7 @@ The probe at the end runs the real scaffold.sh into a temporary repository.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -417,6 +418,81 @@ def test_scaffolded_check_all_lists_the_parallel_targets(tmp_path):
     assert listed.returncode == 0, listed.stderr
     for command in ("ruff check", "mypy", "lint-imports", "pytest", "openspec"):
         assert command in listed.stdout, command
+
+
+# ---- role-rules 2.7: lane variables and the optional test-control.mk (INV-4) -----------------
+
+GITIGNORE = TPL / "root/dot-gitignore"
+LANES_FIXTURE = ROOT / "tests/fixtures/project-setup/lane-dry-runs.json"
+LANES = ("test", "test-unit", "test-feature", "test-e2e", "test-integration", "test-fast",
+         "profile-tests", "coverage-report")
+# test-changed runs its recipe even under -n (it calls $(MAKE)); a stub uv makes it deterministic.
+CHANGED_CASES = {
+    "test-changed:fallback": ("3", ""),
+    "test-changed:nothing": ("0", ""),
+    "test-changed:paths": ("0", "tests/a_test.py tests/b_test.py"),
+}
+UV_STUB = (
+    "#!/bin/sh\n"
+    'case "$*" in *tests.changed*) printf "%s" "$CHANGED_OUT"; exit "${CHANGED_RC:-0}";; esac\n'
+    'echo "uv $*"\n'
+)
+
+
+def _lane_outputs(repo: Path, stub_dir: Path) -> dict[str, str]:
+    """`make -n` of every test lane in a scaffolded repository, the repository path masked."""
+    stub = stub_dir / "uv"
+    stub.write_text(UV_STUB, encoding="utf-8")
+    stub.chmod(0o755)
+    base_env = {**os.environ, "PATH": f"{stub_dir}{os.pathsep}{os.environ['PATH']}"}
+
+    def run(lane: str, **env: str) -> str:
+        out = subprocess.run(["make", "-n", lane], cwd=repo, capture_output=True, text=True,
+                             env={**base_env, **env})
+        return (out.stdout + out.stderr).replace(str(repo), "<REPO>")
+
+    result = {lane: run(lane) for lane in LANES}
+    for key, (rc, out) in CHANGED_CASES.items():
+        result[key] = run("test-changed", CHANGED_RC=rc, CHANGED_OUT=out)
+    return result
+
+
+def _collapse(text: str) -> str:
+    return "\n".join(re.sub(r"[ \t]+", " ", line).strip() for line in text.splitlines())
+
+
+def test_makefile_includes_the_optional_test_control_file_and_calls_pytest_through_a_variable():
+    text = _text(MAKEFILE)
+    assert re.search(r"^-include test-control\.mk$", text, re.M)
+    assert re.search(r"^PYTEST\s+\?= uv run pytest$", text, re.M)
+    assert re.search(r"^PARALLEL\s+\?=[ \t]*$", text, re.M)
+    for lane in ("test", "test-unit", "test-feature", "test-e2e", "test-integration", "test-fast"):
+        assert "$(PYTEST)" in _make_target(text, lane), lane
+        assert "uv run pytest" not in _make_target(text, lane), lane
+
+
+def test_gitignore_ignores_the_testmon_data():
+    assert re.search(r"^\.testmondata\*$", _text(GITIGNORE), re.M)
+
+
+@needs_make
+def test_every_lane_without_test_control_is_unchanged(tmp_path):
+    """INV-4: no test-control.mk, so each lane's dry run equals the one recorded before the change."""
+    repo = tmp_path / "repo"
+    _scaffold(repo)
+    assert not (repo / "test-control.mk").exists()
+    recorded = json.loads(_text(LANES_FIXTURE))
+    stubs = tmp_path / "bin"
+    stubs.mkdir()
+    # $(PARALLEL) is empty, so a lane may gain a blank: compare with runs of blanks collapsed.
+    assert {k: _collapse(v) for k, v in _lane_outputs(repo, stubs).items()} == {
+        k: _collapse(v) for k, v in recorded.items()}
+
+
+def test_the_recorded_lanes_cover_every_test_lane():
+    recorded = json.loads(_text(LANES_FIXTURE))
+    assert set(recorded) == set(LANES) | set(CHANGED_CASES)
+    assert all(recorded.values())
 
 
 def test_the_gate_reference_splits_light_ci_from_the_parallel_local_gate():

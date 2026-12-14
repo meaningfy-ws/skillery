@@ -1,0 +1,13 @@
+{
+  "coverage-report": "echo -e \"\\e[1;34m[-] Generating coverage report\\e[0m\"\nmkdir -p <REPO>/reports\nuv run pytest <REPO>/tests --cov=orders --cov-report=xml:<REPO>/coverage.xml --cov-fail-under=80 --cov-report=html:<REPO>/reports/htmlcov -m \"unit or feature\"\necho -e \"\\e[1;34m[done] Coverage report at reports/htmlcov/index.html\\e[0m\"\n",
+  "profile-tests": "uv run pytest <REPO>/tests -m \"unit or feature\" --durations=15 -vv\n",
+  "test": "echo -e \"\\e[1;34m[-] Running all tests\\e[0m\"\nuv run pytest <REPO>/tests --cov=orders --cov-report=xml:<REPO>/coverage.xml --cov-fail-under=80 --junitxml=<REPO>/test-results.xml\necho -e \"\\e[1;34m[done] All tests passed\\e[0m\"\n",
+  "test-changed:fallback": "paths=$(uv run python -m tests.changed develop); rc=$?; \\\n  if [ $rc -eq 3 ]; then make test-fast; \\\n  elif [ $rc -ne 0 ]; then exit $rc; \\\n  elif [ -z \"$paths\" ]; then echo \"no test to run\"; \\\n  else uv run pytest $paths -m \"unit or feature\"; fi\nmake[1]: Entering directory '<REPO>'\nuv run pytest <REPO>/tests -m \"(unit or feature) and not slow\"\nmake[1]: Leaving directory '<REPO>'\n",
+  "test-changed:nothing": "paths=$(uv run python -m tests.changed develop); rc=$?; \\\n  if [ $rc -eq 3 ]; then make test-fast; \\\n  elif [ $rc -ne 0 ]; then exit $rc; \\\n  elif [ -z \"$paths\" ]; then echo \"no test to run\"; \\\n  else uv run pytest $paths -m \"unit or feature\"; fi\nno test to run\n",
+  "test-changed:paths": "paths=$(uv run python -m tests.changed develop); rc=$?; \\\n  if [ $rc -eq 3 ]; then make test-fast; \\\n  elif [ $rc -ne 0 ]; then exit $rc; \\\n  elif [ -z \"$paths\" ]; then echo \"no test to run\"; \\\n  else uv run pytest $paths -m \"unit or feature\"; fi\nuv run pytest tests/a_test.py tests/b_test.py -m unit or feature\n",
+  "test-e2e": "echo -e \"\\e[1;34m[-] Running e2e tests\\e[0m\"\nuv run pytest <REPO>/tests -m \"e2e\"\necho -e \"\\e[1;34m[done] E2e tests passed\\e[0m\"\n",
+  "test-fast": "uv run pytest <REPO>/tests -m \"(unit or feature) and not slow\"\n",
+  "test-feature": "echo -e \"\\e[1;34m[-] Running feature tests\\e[0m\"\nuv run pytest <REPO>/tests -m \"feature\"\necho -e \"\\e[1;34m[done] Feature tests passed\\e[0m\"\n",
+  "test-integration": "echo -e \"\\e[1;34m[-] Running integration tests\\e[0m\"\nuv run pytest <REPO>/tests -m \"integration\"\necho -e \"\\e[1;34m[done] Integration tests passed\\e[0m\"\n",
+  "test-unit": "echo -e \"\\e[1;34m[-] Running unit tests\\e[0m\"\nuv run pytest <REPO>/tests -m \"unit\"\necho -e \"\\e[1;34m[done] Unit tests passed\\e[0m\"\n"
+}
