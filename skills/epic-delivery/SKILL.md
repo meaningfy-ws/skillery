@@ -86,7 +86,7 @@ Two people decide: the **developer** (direction, decisions, acceptance) and,
 when the model changes, the **domain expert** (validates it). The **lead** is the main session, or
 the `team-lead` agent: its model per appetite is guardrails §5's; it talks to the developer,
 records decisions, writes briefs, runs impact and change checks, reads every report and each
-diff's `git diff --stat` and the gate's verdict line only, compacts at a safe point past `compact_offer_tokens`,
+diff's `git diff --stat` and the gate's verdict line only, compacts within a stage at a safe point past `compact_offer_tokens`,
 runs the stage's full gates, commits, files upstream
 issues, keeps the spine and docs current, archives and runs the assessment session. Subagents do
 one job each: a **builder** exactly one task of `tasks.md` per brief, test-first, never two merged
@@ -145,9 +145,9 @@ approval.
 The **merge policy** is one line in `AGENTS.md` or a rule, `merge-on: ci | local-gates` and
 `ci-lanes: all | partial`; silence means `local-gates` and `partial`; a repository says `merge-on: ci`
 to opt out. Under `local-gates` the full-gates result pasted in the PR body earns the merge,
-refused when any file but the hand-over note changed since that result's commit, when a check ran
-red or when a required review is missing; CI is advisory: the merge-ready script prints `ci:` and
-never refuses on it, and the merge report says CI did not run or was not waited for. Under `ci` a
+refused when any file but the hand-over note changed since that result's commit or when a required
+review is missing; CI is advisory: the merge-ready script prints the `ci:` line and never refuses
+on it, and the merge report says CI did not run or was not waited for. Under `ci` a
 merge needs every run on the head commit to succeed. **BREAKING:** a repository that relied on the
 old `ci` default now says `merge-on: ci`. If the merge is refused for branch protection, the lead
 stops and reports it. Its reading and the two commands are in the stage loop (Prepare, step 6).

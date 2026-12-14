@@ -136,10 +136,8 @@ In a shared worktree a red check on a file outside the builder's scope is report
 does not block its report.
 
 A **fixer** is a builder whose task is a set of accepted findings, named by their `design.md`
-decision, except a light chore: at most ten lines in files the lead has already read in this
-stage and no new test, which the lead applies with Edit, naming it in the commit body
-(`lead-fixed: <finding id>`). Its brief is the card, whose *Fixer only* line is the bound and the
-one pass.
+decision; every accepted finding goes to a fixer brief, however small. Its brief is the card,
+whose *Fixer only* line is the bound and the one pass.
 
 A **spike** is a builder whose task is one question; it ends with yes or no and the
 evidence in `evidence/spike-<topic>.md`, and its code is not kept.

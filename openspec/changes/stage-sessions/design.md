@@ -169,14 +169,16 @@ the new commit `e4f5a6b`. A merge on the old verdict is refused: a source file d
 
 Stage 1, under the rules in force before this EPIC (RISK-3). Undo in brackets.
 
-- **D-16** Merge on `local-gates` without CI (P-0009; overrides #415, named in the PR). [merge on `ci`]
-- **D-17** `quiet-tools` stays quiet on piped gate runs. [drop the pipe exemption]
-- **D-18** An unreadable CI state prints `ci: none` and merges (DEC-4). [make it a refusal]
-- **D-19** Two files beyond their task's list: `subagent-reports.md` (1.6) and the Makefile
-  `validate-quiet` target (1.16). [revert]
-- **D-20** Follow-ups: `stage-loop.md` default and the docs merge command now follow the skill.
-- **D-21** The nightly issue body holds the run URL, not a verdict line. [add an extract step]
-- **D-22** `lean.test.ts` and `edge-cases.test.ts` drop `fresh_offer_at` from their fixtures.
-  [restore it, rewrite five tests]
-- **D-23** `risk=recorded` (RISK-3 names stage 1): the workflow file's three single reviews.
-- **D-24** No stage-start `impact`: the PLAN's lines stand; the change check ran before the gates.
+- **D-16** `local-gates` merge without CI (P-0009, overrides #415). [`ci`]
+- **D-17** `quiet-tools` ignores piped gate runs. [drop the exemption]
+- **D-18** An unreadable CI state merges as `ci: none`. [refuse]
+- **D-19** Beyond task lists: `subagent-reports.md` (1.6), Makefile `validate-quiet` (1.16). [revert]
+- **D-20** Follow-ups: `stage-loop.md` default and the docs merge command follow the skill.
+- **D-21** The nightly issue holds the run URL, not a verdict line. [extract it]
+- **D-22** Two navigator test fixtures drop `fresh_offer_at`. [restore, rewrite five tests]
+- **D-23** `risk=recorded` (RISK-3): three single reviews. **D-24** No stage-start `impact`.
+- **D-25** Fixed as Critical, each breaking a stated invariant, scenario or matrix row: the repeated
+  fresh offer, the `SKILL.md` and briefs text against D-2 and D-6, INV-4 on a newline in the
+  command, the exit 137 timeout, a `handover.md` directory passing INV-1's guard.
+- **D-26** Under the floor: the other 18 findings; D-2's trust model stands (a `FAIL` sha is not
+  refused); follow-up issues carry them.

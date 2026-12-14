@@ -230,6 +230,44 @@ def test_inv1_refuse_iff_a_file_other_than_the_note_differs(world, tmp_path, mas
     assert (code == 0) is only_note
 
 
+def _sandbox(world, tmp_path, files_after):
+    """A repo whose gate commit has the note as a file and whose head adds `files_after` (path -> text)."""
+    repo = tmp_path / "r"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _git(repo, "remote", "add", "origin", str(repo))
+    (repo / "src.py").write_text("0")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "base")
+    gate = _git(repo, "rev-parse", "HEAD")
+    for path, text in files_after.items():
+        (repo / path).parent.mkdir(parents=True, exist_ok=True)
+        (repo / path).write_text(text)
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "after")
+    head = _git(repo, "rev-parse", "HEAD")
+    return {**world, "repo": repo, "gate": gate, "noted": head}
+
+
+def test_inv1_a_directory_named_like_the_note_is_refused(world, tmp_path):
+    sandbox = _sandbox(world, tmp_path, {"openspec/changes/x/handover.md/x.sh": "evil"})
+    code, merged, err = _run(sandbox, "local-gates", {})
+    assert (code, merged) == (1, False)
+    assert "handover.md is not a regular file" in err
+
+
+def test_inv1_a_plain_note_change_still_merges(world, tmp_path):
+    sandbox = _sandbox(world, tmp_path, {"openspec/changes/x/handover.md": "note"})
+    assert _run(sandbox, "local-gates", {})[:2] == (0, True)
+
+
+def test_local_gates_unfetchable_head_is_a_named_refusal(world):
+    sandbox = {**world, "noted": "0" * 40}
+    code, merged, err = _run(sandbox, "local-gates", {})
+    assert (code, merged) == (1, False)
+    assert err.startswith("not ready to merge: cannot fetch ")
+
+
 class TestInv2WritePaths:
     """INV-2: a merge needs a verdict that names the head, or a commit differing from it only in the note."""
 

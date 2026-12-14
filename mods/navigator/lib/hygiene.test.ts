@@ -72,6 +72,12 @@ test('D-3: fresh_offer_at offers fresh at a stage merge or a committed phase, wi
   assert.equal(offer(parsed, input({ events: ['pr-merged'], contextPercent: 1, openUnticked: true })).offer, null)
 })
 
+test('D-3: a fresh offer from fresh_offer_at alone is a task boundary, so the caller consumes it once', () => {
+  const p = thresholdsFrom({ ...RAW, fresh_offer_at: { any: ['pr-merged', 'phase-left'] } })
+  assert.equal(offer(p, input({ events: ['pr-merged'], contextPercent: 1, openUnticked: true })).point, 'task-boundary')
+  assert.equal(offer(p, input({ events: ['phase-left'], contextPercent: 1, cleanTree: true })).point, 'task-boundary')
+})
+
 test('TC-19: thresholds missing → no offers, one warning', () => {
   const r = offer(thresholdsFrom(undefined), input({ events: ['commit', 'phase-left'], contextPercent: 90 }))
   assert.equal(r.offer, null)

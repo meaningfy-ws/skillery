@@ -34,6 +34,16 @@ const keys = (s: NavState) => s.warnings.map(w => w.key)
 const reviewers = (s: NavState) => `${s.turnRoles.filter(x => x === 'reviewer').length}/${reviewQuota(s)}`
 const small = (s: NavState) => smallStageAllowance(s)
 
+test('D-3: a stage merge in an open EPIC offers a fresh session once over two turns', () => {
+  const shipped = JSON.parse(readFileSync(join(REPO, 'skills/guardrails/assets/session-thresholds.json'), 'utf8'))
+  assert.ok(shipped.fresh_offer_at)
+  const merged = run(...base('MEDIUM', shipped), { kind: 'ToolRan', id: id(), command: 'gh pr merge 5 --admin', ok: true, at: 4 })
+  const first = reduce(merged, turn(1))
+  assert.equal(first.offer, 'fresh')
+  const second = reduce(reduce(first, { kind: 'UserPrompted', id: id() } as Signal), turn(1))
+  assert.equal(second.offer, null)
+})
+
 test('TC-06 MEDIUM: five reviewers then a PR with no checker → second check missing (PD-9)', () => {
   const s = run(...base('MEDIUM'), ...Array.from({ length: 5 }, () => spawn('code-reviewer')), cmd('gh pr create --fill'))
   assert.ok(keys(s).some(k => k.startsWith('process:second-check:')), keys(s).join())

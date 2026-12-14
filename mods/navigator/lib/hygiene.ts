@@ -93,7 +93,7 @@ export function offer(parsed: ParsedThresholds, i: HygieneInput): HygieneResult 
   const has = (e: HygieneEvent) => i.events.includes(e)
   // shortcut: §6 says "for the next, unrelated task", which no event shows; a bare commit counts as a
   // task boundary only when no unticked task is open, else it falls through to the compact rule (DD-30).
-  // A merged PR is the same inside an open EPIC: a stage merge is a compaction, not a fresh session (DD-44).
+  // A merged PR is the same inside an open EPIC; there `fresh_offer_at` (D-3) still offers a fresh session.
   const boundary = t.task_boundary.any.some(e => has(e) && !((e === 'commit' || e === 'pr-merged') && i.openUnticked))
   const safe = has(t.safe_point.after) && t.safe_point.and_any.some(has)
   const idle = i.idleMinutes >= t.idle_reset_minutes && (i.cleanTree || !t.idle_reset.requires_clean_tree)
@@ -109,7 +109,8 @@ export function offer(parsed: ParsedThresholds, i: HygieneInput): HygieneResult 
   // fresh session whatever the size; a merge then archive is one event list, so it offers once.
   const freshAt = (t.fresh_offer_at?.any ?? []).some(e => has(e)
     && (e !== 'pr-merged' || i.openUnticked) && (e !== 'phase-left' || i.cleanTree))
-  if (freshAt) return { offer: 'fresh', point, warnings: [] }
+  // The offer is a boundary of its own: the caller starts a new event list, so it is made once (D-3).
+  if (freshAt) return { offer: 'fresh', point: point ?? 'task-boundary', warnings: [] }
   if ((boundary && reaches('fresh_offer_min_tokens', 'fresh_offer_min_context_percent')) || idle) return { offer: 'fresh', point, warnings: [] }
   if (safe && !boundary && reaches('compact_offer_tokens', 'compact_offer_context_percent')) return { offer: 'compact', point, warnings: [] }
   if (point || !reaches('context_warn_tokens', 'context_warn_percent')) return { offer: null, point, warnings: [] }

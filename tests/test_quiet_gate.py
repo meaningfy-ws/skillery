@@ -93,6 +93,12 @@ def test_timeout_is_a_fail_verdict(repo):
     assert first.startswith("FAIL sleep 30 @") and first.endswith("timeout")
 
 
+def test_timeout_that_ignores_term_is_still_a_timeout(repo):
+    r = _run(repo, repo / "g.log", "bash", "-c", "trap '' TERM; sleep 100", timeout=1)
+    assert r.returncode in (124, 137)
+    assert r.stdout.decode().splitlines()[0].endswith("timeout")
+
+
 def test_log_is_overwritten(repo):
     log = repo / "g.log"
     _run(repo, log, "echo", "first")
@@ -133,3 +139,13 @@ def test_inv4_output_stays_within_25_lines(repo, name, exit_code):
     assert len((r.stdout + r.stderr).split(b"\n")) - 1 <= 25
     assert re.match(rb"(PASS|FAIL) ", r.stdout)
     assert log.stat().st_size > 0 or name == "empty-output"
+
+
+@pytest.mark.parametrize("exit_code", [0, 1])
+@pytest.mark.parametrize("shape", ["multi-line", "5000-chars"])
+def test_inv4_arguments_cannot_widen_the_verdict(repo, shape, exit_code):
+    body = "echo a\n" * 40 if shape == "multi-line" else "echo " + "x" * 5000
+    r = _run(repo, repo / ".gates" / "g.log", "bash", "-c", f"{body}\nexit {exit_code}")
+    out = r.stdout.decode()
+    assert len(out.split("\n")) - 1 <= 25
+    assert len(out.splitlines()[0]) <= 300

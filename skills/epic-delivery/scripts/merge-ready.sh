@@ -28,7 +28,12 @@ if [ "$mode" = ci ]; then
   exit 0
 fi
 
-git fetch -q origin "$sha"
+git fetch -q origin "$sha" 2>/dev/null || refuse "cannot fetch $sha"
+# The exclude below also hides everything under a directory or symlink of the note's name (INV-1):
+# the note's entry in the head tree, when present, must be a regular file.
+note=$(git ls-tree --full-tree "$sha" -- "openspec/changes/$id/handover.md") || refuse "cannot read the head tree $sha"
+[ -z "$note" ] || [[ $note == "100644 blob "* ]] ||
+  refuse "openspec/changes/$id/handover.md is not a regular file in $sha"
 git diff --quiet "$gate" "$sha" -- ':(top)' ":(top,exclude)openspec/changes/$id/handover.md" ||
   refuse "files changed since the gates ran on $gate"
 review=$(gh pr view "$pr" --json reviewDecision -q .reviewDecision)
