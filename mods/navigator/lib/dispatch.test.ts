@@ -199,6 +199,25 @@ const REPO = join(import.meta.dirname, '..', '..', '..')
 const SHIPPED = 'skills/epic-delivery/assets/workflows/epic-delivery.workflow.json'
 const shipped = resolveWorkflows([{ path: SHIPPED, text: readFileSync(join(REPO, SHIPPED), 'utf8') }], []).workflows
 const SESSION_THRESHOLDS = JSON.parse(readFileSync(join(REPO, 'skills/guardrails/assets/session-thresholds.json'), 'utf8'))
+// stage-sessions D-7 / RISK-6: the shipped workflow counts the verifier (and the old checker) as the check.
+const shippedEpic = shipped.find(w => w.name === 'epic-delivery')!
+test('D-7: the shipped roles match a spawn of the verifier, plain or prefixed, and of the checker', () => {
+  assert.equal(roleOf(shippedEpic, 'meaningfy-building:verifier', 'stage 3 diff'), 'checker')
+  assert.equal(roleOf(shippedEpic, 'verifier', 'stage 3 diff'), 'checker')
+  assert.equal(roleOf(shippedEpic, 'general-purpose', 'Verifier: re-read stage 3'), 'checker')
+  assert.equal(roleOf(shippedEpic, 'general-purpose', 'Checker: re-verify stage 2'), 'checker')
+  assert.equal(roleOf(shippedEpic, 'meaningfy-building:code-reviewer', 'lens'), 'reviewer')
+})
+
+test('D-7: a verifier spawn after the reviewers is the second check (no warning); none still warns', () => {
+  const ship: DispatchEvent = { kind: 'ship' }
+  for (const type of ['meaningfy-building:verifier', 'verifier', 'checker']) {
+    const role = roleOf(shippedEpic, type, type === 'checker' ? 'Checker: re-verify' : '')
+    assert.deepEqual(secondCheck(shippedEpic, 'MEDIUM', 'c', [...spawns(5), { kind: 'spawn', role }, ship]), [], type)
+  }
+  assert.equal(secondCheck(shippedEpic, 'MEDIUM', 'c', [...spawns(5), ship]).length, 1)
+})
+
 const LEAD = 'mark: change=x phase=deliver stage=2'
 let seq = 0
 const sid = () => `d38-${++seq}`
