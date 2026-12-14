@@ -238,13 +238,30 @@ export function roleOf(agentId: string | null | undefined, agentType: string | n
 const isShortOption = (text: string): boolean => /^-[A-Za-z]$/.test(text)
 const isCluster = (text: string): boolean => /^-[A-Za-z0-9]+$/.test(text)
 
-/** Pure (D-4): the words of a command without a leading `uv run`, `poetry run`, `python -m` or `python3 -m`. */
+/** Options of `uv run` and `poetry run` that take the next word as their value (`--with x`; `--with=x` is one word). */
+const VALUE_OPTIONS = new Set(['--with', '--with-requirements', '--python', '-p', '--project', '--directory', '--env-file', '--package', '--group', '--extra'])
+
+/**
+ * Pure (D-4): the words of a command without leading wrappers, unwrapped repeatedly: `uv run` and `poetry run` with
+ * their own options (a value-taking one also skips its value) and a `--`, `python -m` and `python3 -m`.
+ */
 function matchWords(command: Command): Command['words'] {
-  const [a, b] = command.words
-  if (!a || !b) return command.words
-  const wrapper = (a.text === 'uv' || a.text === 'poetry') && b.text === 'run'
-    || (a.text === 'python' || a.text === 'python3') && b.text === '-m'
-  return wrapper ? command.words.slice(2) : command.words
+  let words = command.words
+  for (;;) {
+    const [a, b] = words
+    if (!a || !b) return words
+    if ((a.text === 'python' || a.text === 'python3') && b.text === '-m') {
+      words = words.slice(2)
+    } else if ((a.text === 'uv' || a.text === 'poetry') && b.text === 'run') {
+      let i = 2
+      while (i < words.length && words[i]!.text.startsWith('-')) {
+        const text = words[i]!.text
+        i += text === '--' ? 1 : VALUE_OPTIONS.has(text) ? 2 : 1
+        if (text === '--') break
+      }
+      words = words.slice(i)
+    } else return words
+  }
 }
 
 /**

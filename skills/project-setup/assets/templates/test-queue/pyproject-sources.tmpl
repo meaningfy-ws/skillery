@@ -1,0 +1,6 @@
+# The test queue (test-control.mk): git sources at one tag. The package's own rdf-persistence
+# dependency is a workspace source there, so it is pinned here too, at the same tag.
+[tool.uv.sources]
+rdf-persistence-test-control = { git = "https://github.com/meaningfy-ws/rdf-persistence.git", tag = "v0.41.0", subdirectory = "test-control" }
+rdf-persistence = { git = "https://github.com/meaningfy-ws/rdf-persistence.git", tag = "v0.41.0" }
+

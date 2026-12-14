@@ -72,3 +72,17 @@ Still open: the rule warns and does not deny yet. The switch waits for one deliv
 least 20 spawns with warnings under 5 % (<switch issue>).
 
 Proposed: close.
+
+## 5. Upstream issue in meaningfy-ws/rdf-persistence (stage 2, D-28)
+
+Title: `test-control pulls all of rdf-persistence`
+
+Why: a project that wants only the run queue and the testmon selection installs
+`rdf-persistence-test-control`, which depends on `rdf-persistence==<same version>` and through it
+`linkml-runtime==1.12.1`. A project that pins an older `linkml` (`click<8.2`) cannot resolve. Seen
+in skillery's `project-setup --test-queue` profile, now fixed there by moving its `linkml` pin.
+
+Ask: can `rdf_persistence_test_control` drop the `rdf-persistence` dependency, or move it to an
+extra, if the queue and the selection do not import it? If they do, which modules need it?
+
+Trace: skillery `role-rules` D-28.

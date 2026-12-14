@@ -18,6 +18,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `bash -c`, and a spawn with no model or a sandbox bypass outside the role's commands gets a
   warning. A repository may replace a role's denied commands in `docs/navigator/role-inventory.json`.
   Nothing to do on upgrade; see [Navigator](docs/environment/navigator.md#the-role-rules).
+- Test control for parallel sessions: a builder subagent is refused the heavy lanes (`make test`,
+  `make validate`, `uv sync` and others) and told to run `make test-changed`; `no-poll-loops`
+  refuses waits built from `tail`; `scaffold.sh --test-queue` gives a Python project a shared test
+  queue, a `make test-seed` and a testmon-selected `make test-changed`, with a lane-check test.
+  Existing projects change nothing unless they rerun the scaffold with the option.
 
 ### Fixed
 

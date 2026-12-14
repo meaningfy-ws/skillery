@@ -179,8 +179,32 @@ test('a kill in a broken inventory is denied and the text says the inventory can
   assert.ok('text' in verdict && verdict.text.endsWith(' [role-rule: kill-by-pattern]'))
 })
 
+const HEAVY_WRAPPED = [
+  'uv run --no-sync make test',
+  'uv run -- make test',
+  'uv run --frozen pytest --testmon',
+  'uv run --with x pytest --testmon',
+  'uv run --python 3.12 pytest --testmon',
+  'uv run --project=p pytest --testmon',
+  'uv run --env-file f make test',
+  'uv run python -m pytest --testmon',
+  'poetry run -- pytest --testmon',
+  'poetry run python3 -m pytest --testmon',
+]
+for (const text of HEAVY_WRAPPED) {
+  test(`C-1: a builder running ${text} is denied, the lead is not`, () => {
+    assert.equal(deny(bash(text)).verdict, 'deny')
+    assert.notEqual(deny(bash(text, {})).verdict, 'deny')
+  })
+}
+
+test('C-1: a wrapped task gate stays allowed', () => {
+  assert.notEqual(deny(bash('uv run --no-sync make test-changed')).verdict, 'deny')
+  assert.notEqual(deny(bash('uv run --with x -- make test-changed')).verdict, 'deny')
+})
+
 test('a command that is not denied is allowed, also a quoted mention of a kill', () => {
-  for (const command of ['make test', 'pkill x', 'echo "pkill -f x"', 'kill 123', 'grep killall notes']) {
+  for (const command of ['make test-changed', 'pkill x', 'echo "pkill -f x"', 'kill 123', 'grep killall notes']) {
     assert.deepEqual(deny(bash(command)), { verdict: 'allow' }, command)
   }
 })
@@ -236,7 +260,7 @@ test('a kill nested past the reader depth is denied from the raw text', () => {
 })
 
 test('a text past the reader depth that holds no kill is allowed', () => {
-  const command = nest('make test', 10)
+  const command = nest('make test-changed', 10)
   assert.equal(readCommand(command).complete, false)
   assert.deepEqual(deny(bash(command)), { verdict: 'allow' })
 })
@@ -521,6 +545,54 @@ test('D-22: a command nested past the reader depth cannot be checked, so it warn
   assert.equal(sandbox(bypass(command), DENY_BYPASS).verdict, 'deny')
   const named = sandbox(bypass(`rm -rf build && ${command}`))
   assert.ok('text' in named && named.text.includes('rm -rf build') && !/could not be read/.test(named.text))
+})
+
+// Task 2.3 (D-8): the builder denials. Success: each heavy-lane command and `uv sync` is denied for a builder with the entry
+// message and id, bare and wrapped, and runs for the lead; failure: `make test-changed` is never denied, and a repository
+// list `[]` lifts the two entries while the kill rule holds.
+
+const HEAVY = ['make test', 'make test-fast', 'make test-seed', 'make check-all', 'make validate', 'make generate', 'pytest --testmon']
+const HEAVY_TEXT = 'This lane belongs to the lead. Run your task gate, `make test-changed`, and report.'
+const SYNC_TEXT = 'This changes the shared environment. Report the missing dependency to the lead.'
+const BUILDER_DENIED: [string, string, string][] = [
+  ...HEAVY.map((command): [string, string, string] => [command, HEAVY_TEXT, 'heavy-lane']),
+  ['uv sync', SYNC_TEXT, 'env-sync'],
+]
+
+test('each builder denial is denied for an implementer with its message and entry id', () => {
+  for (const [command, text, id] of BUILDER_DENIED) {
+    assert.deepEqual(deny(bash(command)), { verdict: 'deny', text: `${text} [role-rule: ${id}]` }, command)
+  }
+})
+
+test('each builder denial stays denied when wrapped', () => {
+  for (const [command, , id] of BUILDER_DENIED) {
+    for (const text of [`uv run ${command}`, `timeout 600 ${command}`, `cd /w && ${command}`, `bash -c ${quote(command)}`]) {
+      const verdict = deny(bash(text))
+      assert.equal(verdict.verdict, 'deny', text)
+      assert.ok('text' in verdict && verdict.text.endsWith(` [role-rule: ${id}]`), text)
+    }
+  }
+  assert.equal(deny(bash('uv run make check-all')).verdict, 'deny')
+})
+
+test('the lead is not denied any of them', () => {
+  for (const [command] of BUILDER_DENIED) assert.deepEqual(deny(bash(command, {})), { verdict: 'allow' }, command)
+  assert.deepEqual(deny(bash('uv run make check-all', {})), { verdict: 'allow' })
+})
+
+test('make test-changed runs for the builder and for the lead', () => {
+  for (const who of [undefined, {}]) {
+    for (const command of ['make test-changed', 'uv run make test-changed', 'timeout 600 make test-changed']) {
+      assert.deepEqual(deny(who === undefined ? bash(command) : bash(command, who)), { verdict: 'allow' }, command)
+    }
+  }
+})
+
+test('a repository list [] lifts the builder denials and the kill rule still holds', () => {
+  const lifted: RoleInput = { shipped: SHIPPED, repo: { ok: true, value: { roles: { builder: { deny_commands: [] } } } } }
+  for (const [command] of BUILDER_DENIED) assert.deepEqual(deny(bash(command), lifted), { verdict: 'allow' }, command)
+  assert.equal(deny(bash('pkill -f pytest'), lifted).verdict, 'deny')
 })
 
 test('sandbox-bypass never throws on odd input, nor with a broken inventory', () => {

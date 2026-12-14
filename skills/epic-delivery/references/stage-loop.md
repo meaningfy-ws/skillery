@@ -20,6 +20,9 @@ review set of each appetite is in
      symbols and pastes at most ten lines per task into that task's brief. A HIGH or CRITICAL
      result splits the task: the lead records the split as a `D-n` and briefs the parts, without
      asking.
+   - **Seed.** After the index and before the briefs, the lead starts the repository's seed target
+     (`make test-seed`) in the background, only where a builder will run the selection: with no
+     builder, or no seed target, it does not seed. It seeds again after it syncs the environment.
    - **Security surface**, judged in every stage: the diff touches access control, input parsing at
      a trust boundary, secrets, a subprocess, or serving files. The PR body gets one line,
      `security surface: yes, <reason>` or `security surface: no, <reason>`; the checker tests it
@@ -75,7 +78,8 @@ review set of each appetite is in
      safe point, after a commit (`guardrails` §6). It re-runs a gate only on a trigger, and names it in the
      commit body (`Re-run: T1, <reason>`):
      - **T1** the report lacks a field, or contradicts the diff: tests added but the count
-       unchanged; exit 0 with failures listed; no gate for a file type the diff touches. The lead
+       unchanged; exit 0 with failures listed; no gate for a file type the diff touches; a heavy lane
+       or a denied wait shown in it, also where no hook denies it. The lead
        returns the report for the missing field or log path, and re-runs tests only when the log is
        missing or the diff puts the outcome in doubt; non-test checks may be re-run. Example: a
        builder reports `exit 0, 41 passed`, the diff adds two tests and the previous count was 41;

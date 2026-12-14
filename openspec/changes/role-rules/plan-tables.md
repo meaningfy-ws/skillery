@@ -68,6 +68,10 @@ Each task's files besides generated ones (`make bundles`, `make skill-inventory`
 | D-24 | D-4 changes: a quoted word whose unquoted text equals the wanted word exactly matches, since the shell strips the quotes (`pkill "-f" x` runs `pkill -f x`); a quoted word holding a blank still never matches; a quoted cluster (`-"9f"`) matches like an unquoted one (review L2 C-1). The raw fallback reads at most 200,000 characters; past that an incomplete reading by a subagent is denied with the kill text | lead (P-0010) | match unquoted words only |
 | D-25 | The unbounded raw-text match (L1 W1, L4 W1: an 80 KB nested command took 33 s, past the 25 s deadline) is raised to Critical under RISK-7 and fixed in stage 1 | lead (P-0010) | leave it a Warning for a follow-up |
 | D-26 | The checker's two unmet items (no record of the 1.11 boundary trial; acceptance run before the review fixes) are evidence gaps, not code defects: the lead records the trial and re-runs the kill scenarios at HEAD (`evidence/acceptance.md` §2a, §2b) and adds the cap and the quoted-word line to `navigator.md`, instead of taking them to the owner | lead (P-0010) | bring the two items to the owner |
+| D-27 | Task 2.7 routed the lanes through `$(PYTEST)` and `$(PARALLEL)` but left `test-changed` unguarded; the `ifndef TEST_CONTROL` guard of delivery-economy D-11 is added in task 2.9, beside the `test-control.mk` that defines `TEST_CONTROL`. An empty `$(PARALLEL)` leaves extra blanks, so INV-4 compares `make -n` output with runs of blanks collapsed | lead (P-0010), raised by the 2.7 builder | guard in 2.7's template; compare byte for byte |
+| D-28 | The 2.12 acceptance found an opted-in scaffold that cannot resolve: the template's `linkml==1.10.0` needs `click<8.2`, `rdf-persistence==0.41.0` pins `linkml-runtime==1.12.1` (`click>=8.2`). The template's `linkml` pin moves to 1.12.1, rdf-persistence's own; a test pins it beside the queue's deps. Also: the stage's full gates exposed two test faults, fixed as light chores (INV-4 kept an outer make's `MAKEFLAGS`; the single-home trap test counted the recipe that applies `--testmon-forceselect`) | lead (P-0010), raised by the acceptance run | drop `rdf-persistence` from test-control's dependencies upstream (our library: an issue, on the owner's yes); leave the profile unresolvable |
+| D-29 | Task 2.12 puts the `delivery-baseline.feature` todo in `../review-restructure/tasks.md`, but that change was archived on `develop` (#514) during this stage. The todo becomes a header line of `tests/features/delivery-baseline.feature`, on `develop` beside the scenario | lead (P-0010) | a line in the archived change (an archive is not edited); a new issue (needs the owner's yes) |
+| D-30 | Stage 2 review: accepted L1 C-1 (options after `uv run`/`poetry run`, and `uv run python -m`, defeat the builder denials) and L1 C-2 (`timeout` around `sh -c 'tail -f …'` escapes the tail rule); promoted L1 W-4 = L4 W-1 = L5 S-2 to Critical, because the lane check passes `-m "unit and not quarantine or feature"`, a lane that selects quarantined tests, so the spec scenario fails; L2 W-4 (four stale hook descriptions) folded into the C-2 fix. Lead verified C-1 and C-2 by recorded input before accepting | lead (P-0010), raised by the reviewers | fix all warnings; leave the lane check as a substring test |
 
 Under the floor (stage 1 review, recorded and not fixed in this EPIC):
 
@@ -79,3 +83,23 @@ Under the floor (stage 1 review, recorded and not fixed in this EPIC):
 - L4 W2–W4 and suggestions: `mergeRepo` nesting, magic strings, function sizes, a typed normalisation, a cache note, a `commandOfWords` constructor.
 - L2 W-3, S-1, S-3, S-4: no end-to-end test of bypass or deny mode through the hook; the `ROLE_RULES` order not asserted; perf measured on `Read` only; more unknown kill forms (`ssh`, `find -exec`, `watch`, `busybox`, `$(echo pkill)`) for the docs.
 - L1 W2, S3, S4: a `__proto__` key in the repository file (fix: `Object.hasOwn`); a repository may silently empty a role's deny list; no size cap on the repository file.
+
+Under the floor (stage 2 acceptance):
+
+- The navigator treats a repository with no commit as outside git (`rootAt`), so no role rule runs there.
+- The scaffolded `tests/unit/test_lanes.py` errors when `test-control.mk` is removed (`make -n` runs a `$(MAKE)` recipe).
+- A fresh scaffold's `make test` fails its coverage floor (no code yet), with or without the profile.
+- test-control depends on all of `rdf-persistence`, so a project pulls the library to get the queue (D-28's other option).
+
+Under the floor (stage 2 review, D-30):
+
+- L1 W-1, W-2: `stdbuf`, `setsid`, `xargs`, `script` around a tail wait, and `egrep`/`rg`/`head -1` as the stopping filter, pass the tail rule (outside INV-1's wrapper list).
+- L1 W-3: `make -n test`, `make help test`, `make -C test lint` are denied to a builder (the word match does not know targets).
+- L1 W-5: `--test-queue --minimal` exits 0 and writes nothing, silently.
+- L1 S-1–S-4: a tag source instead of a commit `rev`; `uv add`, `uv pip install`, `pip install` not in `env-sync`; `uvx`, `gmake`, `uv tool run`, `make $(echo test)` as known forms; two over-denials of `tail` options.
+- L2 W-1–W-3, W-5, S-1–S-3: test gaps for wrapper forms, now closed for the accepted forms; acceptance ran at `5234e130`, before the lane-check commit; the builder card's Fixer line lost its pointer.
+- L3 W-1, W-2, S-1, S-2: the `$(NOT_QUARANTINE)` shape (reworked by the promoted fix); the drop note in `test-control.mk`; a comment at the `ifndef TEST_CONTROL` guard; two `[[ … ]] &&` lines in `scaffold.sh`.
+- L4 W-2, S-1, S-3: `scan()` length in `no-poll-loops.mjs`; the inline regexes and the duplicated `|` branches; the catch-all `*)` placeholder case in `scaffold.sh`.
+- L5 W-1: `test-seed` and `test-changed` call raw testmon where rdf-persistence-test-control ships `selection_data seed` and `changed_tests` (with the seed cache and classifier fallbacks); a follow-up to route through them.
+- After the fixes: an unknown value-taking option after `uv run` (`--index x`) is read as a flag; the lane check passes `(a) or b and not quarantine`, which starts with `(` but is not one group.
+- L5 W-2, W-3, S-1, S-3: the stop rule twice in the builder card (Stop and Fixer); "seed only where used" in three places; the tag four times in the templates; the Guards line restates the inventory's list.
