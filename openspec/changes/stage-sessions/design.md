@@ -9,8 +9,7 @@ on a red check (line 36); the lead spot-checks code and runs `impact` twice per 
 JSON already holds the small-stage limit (`small_stage.max_added_lines: 150`), and Skillery has no
 secret scan in CI or `make validate`. GitNexus impact (index 285 commits behind, so indicative):
 `offer` LOW (1 direct caller), `thresholdsFrom` LOW (2 direct). All other tasks edit text, data or
-scripts. Tests: `tests/test_merge_ready.py` and the merge-policy feature move; both still run in the
-`validate` job (`pytest tests/`), the navigator and mod tests in `make mods`.
+scripts. Tests: `tests/test_merge_ready.py` and the merge-policy feature move; the mod tests run in `make mods`.
 
 ## Goals / Non-Goals
 
@@ -95,15 +94,14 @@ merge → one-line fresh-session advice → end turn. Every step is safe to retr
 overwrites its log; `merge-ready.sh` only reads; the nightly job comments on one issue.
 
 **Example 1, a clean stage.** Gates run once: `PASS make validate @a1b2c3d log:.gates/s1.log`. The
-note is committed (a doc-only change). `merge-ready.sh` sees only the note differ from `a1b2c3d`,
-prints `ci: pending (advisory)` and the head sha; the lead merges and ends the turn.
+note is committed; `merge-ready.sh` sees only the note differ, prints `ci: pending (advisory)` and the
+head sha; the lead merges and ends the turn.
 
-**Example 2, a fix after review.** The fixer changed `merge-ready.sh`; gates run again, verdict names
-the new commit `e4f5a6b`. A merge on the old verdict is refused: a source file differs (INV-1).
+**Example 2, a fix after review.** The fix changed code; gates run again at `e4f5a6b`. A merge on the
+old verdict is refused: a source file differs (INV-1).
 
-**Example 3, a huge failure.** A suite prints 40,000 lines and fails twice: the context receives
-`FAIL pytest @a1b2c3d log:.gates/s2.log` and two lines `FAILED tests/test_x.py::t - assert 1 == 2`,
-23 lines in all, never the log (INV-4).
+**Example 3, a huge failure.** 40,000 lines, two failures: the context gets the `FAIL` verdict line
+and two `FAILED` lines, never the log (INV-4).
 
 ### Anti-patterns
 
@@ -115,7 +113,6 @@ the new commit `e4f5a6b`. A merge on the old verdict is refused: a source file d
 | Re-run the full gates after a doc-only note | Run them again only if the fix changed code | One run per head commit is the evidence (DEC-4) |
 | Block a merge on any CI state | Report `ci:` in the PR body, follow up on red | CI is advisory (DEC-4) |
 | Bundle a risky task with small ones | Give the riskiest task its own builder | One failure must not poison the bundle (DEC-5) |
-| Add a threshold key for a limit that exists | Read `small_stage.max_added_lines` | One home per number (D-14) |
 
 ## Invariants
 
@@ -177,21 +174,15 @@ Stage 1, under the rules in force before this EPIC (RISK-3). Undo in brackets.
 - **D-21** The nightly issue holds the run URL, not a verdict line. [extract it]
 - **D-22** Two navigator test fixtures drop `fresh_offer_at`. [restore, rewrite five tests]
 - **D-23** `risk=recorded` (RISK-3): three single reviews. **D-24** No stage-start `impact`.
-- **D-25** Fixed as Critical, each breaking a stated invariant, scenario or matrix row: the repeated
-  fresh offer, the `SKILL.md` and briefs text against D-2 and D-6, INV-4 on a newline in the
-  command, the exit 137 timeout, a `handover.md` directory passing INV-1's guard.
-- **D-26** Under the floor: the other 18 findings; D-2's trust model stands (a `FAIL` sha is not
-  refused); follow-up issues carry them.
+- **D-25** Fixed as Critical: the repeated fresh offer, `SKILL.md` and briefs text against D-2 and
+  D-6, INV-4 on a newline, the exit 137 timeout, a `handover.md` directory passing INV-1.
+- **D-26** Under the floor: the other 18 findings, in follow-up issues; D-2's trust model stands.
 
-Stage 2, under the rules now in force (`local-gates`, no stage-start `impact`, bundled builders). Undo in brackets.
+Stage 2, under the new rules. No risk, no security surface, no tester. Undo in brackets.
 
-- **D-27** Task 2.14 deferred: every reader indexes `reviews[appetite]` (`dispatch.ts:69,87,104`,
-  `change.ts:14`, `workflow.ts:84`), so one entry needs a schema or TypeScript change, which the
-  no-gos exclude. Moving a no-go is the developer's; nothing was moved. 2.8's check wording is
-  applied to all four entries. [a follow-up EPIC adds `same_as` to `reviewError`, `types.d.ts`, `dispatch.ts`]
-- **D-28** Beyond the task list: `SKILL.md` *The team* one sentence (2.5), `test_test_suite_care.py`
-  and `test-suite-care/SKILL.md` boundary line (2.11, D-11 broke them), the distillation scenarios
-  removed from `epic-delivery.feature` (2.12). [revert the commits]
-- **D-29** Stage-start code-index run dropped with `impact` (2.4): it had no other use. [restore the bullet]
-- **D-30** The `epic-planner` scenarios of 2.12 went to `agents/epic-planner.feature`, the home of
-  planner behaviour. No recorded risk, no security surface; tester: no (no code, no `Tests` cell `tester`).
+- **D-27** 2.14 deferred: readers index `reviews[appetite]`, so one entry needs a schema change
+  (a no-go; none moved). [follow-up adds `same_as`]
+- **D-28** Beyond the list: `SKILL.md` team sentence (2.5); the distil test, `test-suite-care` line
+  and distillation scenarios (D-11). [revert]
+- **D-29** The stage-start code-index run went with `impact` (2.4). [restore]
+- **D-30** Planner scenarios sit in `agents/epic-planner.feature`.
