@@ -183,12 +183,14 @@ test-integration: ## Run integration tests only (needs a running datastore)
 test-fast: ## Developer lane: unit and feature tests, no slow ones, no coverage (CI still runs all)
 	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "(unit or feature) and not slow"
 
+ifndef TEST_CONTROL
 test-changed: ## Developer lane: the tests of the files changed against BASE (default develop); falls back to test-fast
 	@ paths=$$(uv run python -m tests.changed $(BASE)); rc=$$?; \
 	  if [ $$rc -eq 3 ]; then $(MAKE) test-fast; \
 	  elif [ $$rc -ne 0 ]; then exit $$rc; \
 	  elif [ -z "$$paths" ]; then echo "no test to run"; \
 	  else $(PYTEST) $$paths $(PARALLEL) -m "unit or feature"; fi
+endif
 
 profile-tests: ## The 15 slowest unit and feature tests, by phase
 	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "unit or feature" --durations=15 -vv

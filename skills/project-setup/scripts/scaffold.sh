@@ -130,6 +130,9 @@ case "$UI_TOOL" in
 esac
 [[ "$UI_TOOL" != "none" && "$ARCHETYPE" != "product" ]] && { echo "ERROR: --ui-tool needs the product archetype." >&2; exit 2; }
 [[ "$TEST_QUEUE" -eq 1 && "$ARCHETYPE" == "doc-only" ]] && { echo "ERROR: --test-queue needs a Python package (not the doc-only archetype)." >&2; exit 2; }
+# Test queue (--test-queue): the pins go into pyproject's test group and [tool.uv.sources]; test-control.mk is written below.
+TQ_DEPS_FILE="" ; TQ_SOURCES_FILE=""
+if [[ "$TEST_QUEUE" -eq 1 ]]; then TQ_DEPS_FILE="$TPL/test-queue/pyproject-deps.tmpl" ; TQ_SOURCES_FILE="$TPL/test-queue/pyproject-sources.tmpl"; fi
 UI_LANG="" ; UI_NAME="" ; UI_DIR="." ; UI_TESTS_DIR="tests/e2e" ; UI_PY_DEPS_FILE="" ; UI_MAKE_FILE="" ; UI_RUFF_FILE="" ; UI_LINE=""
 if [[ "$UI_TOOL" != "none" ]]; then
   # A config in frontend/ reaches the repository's tests/e2e one level up.
@@ -181,8 +184,9 @@ render() {
   # The UI placeholders sit alone on a line: replaced by a fragment or a line, else the line goes.
   # The first pass inserts the fragments; the second pass substitutes every placeholder, theirs too.
   local ui_sed=() m f
-  for m in UI_PY_DEPS UI_MAKE_TARGETS UI_RUFF_IGNORE; do
-    case "$m" in UI_PY_DEPS) f="$UI_PY_DEPS_FILE";; UI_MAKE_TARGETS) f="$UI_MAKE_FILE";; *) f="$UI_RUFF_FILE";; esac
+  for m in UI_PY_DEPS UI_MAKE_TARGETS UI_RUFF_IGNORE TEST_QUEUE_DEPS TEST_QUEUE_SOURCES; do
+    case "$m" in UI_PY_DEPS) f="$UI_PY_DEPS_FILE";; UI_MAKE_TARGETS) f="$UI_MAKE_FILE";; UI_RUFF_IGNORE) f="$UI_RUFF_FILE";;
+      TEST_QUEUE_DEPS) f="$TQ_DEPS_FILE";; *) f="$TQ_SOURCES_FILE";; esac
     if [[ -n "$f" ]]; then ui_sed+=(-e "/^<<$m>>\$/{" -e "r $f" -e "d" -e "}"); else ui_sed+=(-e "/^<<$m>>\$/d"); fi
   done
   if [[ -n "$UI_LINE" ]]; then ui_sed+=(-e "s|^<<UI_TESTS_LINE>>\$|- $(esc "$UI_LINE")|")
@@ -336,6 +340,7 @@ render "$TPL/root/dot-semgrepignore"              "$TARGET/.semgrepignore"
 render "$TPL/root/dot-serena-project.yml.tmpl"    "$TARGET/.serena/project.yml"
 render "$TPL/root/dot-importlinter.tmpl"          "$TARGET/.importlinter"
 render "$TPL/root/Makefile.tmpl"                  "$TARGET/Makefile"
+[[ "$TEST_QUEUE" -eq 1 ]] && render "$TPL/test-queue/test-control.mk" "$TARGET/test-control.mk"
 render "$TPL/root/sonar-project.properties.tmpl"  "$TARGET/sonar-project.properties"
 render "$TPL/root/VERSION"                         "$TARGET/VERSION"
 render "$TPL/root/LICENSE"                         "$TARGET/LICENSE"

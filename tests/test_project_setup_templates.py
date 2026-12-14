@@ -489,6 +489,60 @@ def test_every_lane_without_test_control_is_unchanged(tmp_path):
         k: _collapse(v) for k, v in recorded.items()}
 
 
+QUEUE_TAG = "v0.41.0"  # newest rdf-persistence tag, read 2026-12-14 (RISK-6)
+QUEUE_GIT = "https://github.com/meaningfy-ws/rdf-persistence.git"
+
+
+def _queued_repo(tmp_path: Path) -> tuple[Path, dict[str, str]]:
+    """An opted-in repository and an environment with a stub uv and no CI variable."""
+    repo = tmp_path / "repo"
+    _scaffold(repo, "--test-queue")
+    stubs = tmp_path / "bin"
+    stubs.mkdir()
+    (stubs / "uv").write_text(UV_STUB, encoding="utf-8")
+    (stubs / "uv").chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if k != "CI"}
+    return repo, {**env, "PATH": f"{stubs}{os.pathsep}{env['PATH']}"}
+
+
+def _dry(repo: Path, env: dict[str, str], lane: str, **extra: str) -> str:
+    out = subprocess.run(["make", "-n", lane], cwd=repo, capture_output=True, text=True, env={**env, **extra})
+    return out.stdout + out.stderr
+
+
+@needs_make
+def test_a_project_opts_in_to_the_test_queue(tmp_path):
+    repo, env = _queued_repo(tmp_path)
+    assert (repo / "test-control.mk").is_file()
+    assert "rdf_persistence_test_control.run_queue -- pytest" in _dry(repo, env, "test-fast")
+    seed = _dry(repo, env, "test-seed")
+    assert "run_queue --" in seed and "--testmon" in seed
+    # `-m` turns testmon's selection off unless forced (test-strategy, seed facts).
+    assert "--testmon --testmon-forceselect" in _dry(repo, env, "test-changed")
+    pyproject = _text(repo / "pyproject.toml")
+    assert '"rdf-persistence-test-control==0.41.0"' in pyproject
+    assert f'rdf-persistence-test-control = {{ git = "{QUEUE_GIT}", tag = "{QUEUE_TAG}", subdirectory = "test-control" }}' in pyproject
+    assert f'rdf-persistence = {{ git = "{QUEUE_GIT}", tag = "{QUEUE_TAG}" }}' in pyproject
+    assert "<<" not in pyproject
+    assert "[tool.uv.sources]" in pyproject
+
+
+@needs_make
+def test_a_project_does_not_opt_in_to_the_test_queue(tmp_path):
+    repo = tmp_path / "repo"
+    _scaffold(repo)
+    assert not (repo / "test-control.mk").exists()
+    pyproject = _text(repo / "pyproject.toml")
+    assert "rdf-persistence" not in pyproject and "tool.uv.sources" not in pyproject and "<<" not in pyproject
+
+
+@needs_make
+def test_ci_never_queues(tmp_path):
+    repo, env = _queued_repo(tmp_path)
+    out = _dry(repo, env, "test-fast", CI="1")
+    assert "uv run pytest" in out and "run_queue" not in out and "@workers" not in out
+
+
 def test_the_recorded_lanes_cover_every_test_lane():
     recorded = json.loads(_text(LANES_FIXTURE))
     assert set(recorded) == set(LANES) | set(CHANGED_CASES)
@@ -717,7 +771,8 @@ def test_pyproject_template_configures_pyright_for_the_diagnostics_reader():
 
     text = _text(TPL / "root/pyproject.toml.tmpl")
     for placeholder, value in (
-        ("<<UI_PY_DEPS>>", ""), ("<<PYTHON_VERSION>>", "3.12"), ("<<PACKAGE>>", "mypkg"),
+        ("<<UI_PY_DEPS>>", ""), ("<<TEST_QUEUE_DEPS>>", ""), ("<<TEST_QUEUE_SOURCES>>", ""),
+        ("<<PYTHON_VERSION>>", "3.12"), ("<<PACKAGE>>", "mypkg"),
         ("<<PROJECT_SLUG>>", "my-proj"), ("<<DESCRIPTION>>", "d"),
     ):
         text = text.replace(placeholder, value)
