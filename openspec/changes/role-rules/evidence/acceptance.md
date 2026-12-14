@@ -133,5 +133,5 @@ branch. The check ships only with the profile; listed under the floor.
 
 ## 7. delivery-baseline.feature
 
-Not run (DEC-6): it compares the old and new review sets of `review-restructure`. The todo is task 3.4 of
-`../review-restructure/tasks.md`.
+Not run (DEC-6): it compares the old and new review sets of `review-restructure`. That change was archived on
+`develop` (#514) before this stage merged, so the todo is a header line of the feature file itself (D-29).
