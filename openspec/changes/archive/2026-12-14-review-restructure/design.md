@@ -301,3 +301,5 @@ where they differ; each names its undo.
   the record is `evidence/review-cost.md`, for the next EPIC to read. The report also drops the
   lead's stage 2 counts for L1 to L4 when they reach only the PR body; the file corrects them by hand.
   This goes into the 3.3 follow-up. Undo: delete this line.
+- **Follow-up (3.3, D-9):** filed on the owner's yes as
+  [#512](https://github.com/meaningfy-ws/skillery/issues/512): DD-5, DD-10, DD-11, DD-12, DD-13.
