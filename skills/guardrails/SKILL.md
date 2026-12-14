@@ -102,9 +102,9 @@ already exists; this skill is the map.
     fields per purpose and the upstream findings. Long material goes to a file; the report carries the path.
     A report longer than `subagent_report_max_lines` is oversized.
   - **Waiting.** A command that fits the tool's timeout runs in the foreground; a longer one, and
-    every gate (its queue wait is unknown), runs in the background and is awaited by one completion notice or one blocking wait. Never a sleep
-    loop. While it runs, start the steps that do not depend on it (checks that take no queue
-    slot, work in another worktree, GitHub and spine work); hold only what writes the files it reads.
+    every gate, runs in the background and is awaited by one completion notice or one blocking wait,
+    never a sleep loop. Meanwhile start the steps that do not depend on it (checks with no queue
+    slot, another worktree, GitHub and spine work); hold only what writes the files it reads.
   - **Tools for each activity.** Read `references/activity-tools.md` when you pick a tool for a
     step or write one into a brief: it gives each activity's tool, its name on each CLI
     and its fallback.
@@ -121,7 +121,7 @@ already exists; this skill is the map.
   `no-poll-loops` (`hooks.yaml`) denies a sleep loop or tail wait, and `no-shell-edits` a file written or
   undone by Bash. No hook blocks a spawn,
   except navigator's spawn rule (`hooks.yaml` `navigator-strict-spawn`). The keys named here live
-  in `assets/session-thresholds.json`, the one home of the numbers.
+  in `assets/session-thresholds.json`.
 
 ### 6. Session hygiene — keeping the context small and the cache warm
 - **Rule:** the lead of a session keeps its context as small as the work allows and resets it only
@@ -155,10 +155,10 @@ already exists; this skill is the map.
     `context_warn_tokens` are the keys that decide where the CLI reports a token count; the
     `*_percent` keys apply only when it does not; `rule-learner` flags a rule restarting at each stage
     merge.
-  - **A tool call returns a result, not a log.** Ask the tool for its summary form (`-q`, `--stat`,
-    `-rfE`, `| tail -20`); when the output may exceed about 40 lines, send it to a file and read back
-    only the lines that decide the next step. The lines are the deliverable only when the owner
-    asked for them.
+  - **A tool call returns a verdict and the failures, not a log.** A gate runs through
+    `quiet-gate.sh <log> <cmd>` (`epic-delivery`): the output goes to the log; the call prints
+    `PASS|FAIL <cmd> @<sha7> log:<log>` and, on FAIL, at most 20 failure lines. Other commands: the
+    summary form (`-q`, `--stat`, `| tail -20`); over about 40 lines, a file, read back in part.
   - **Never print a file to read it;** use Read.
 - **Enforced by:** the lead's own judgement, with navigator as a signal beside it: it reads the keys
   above from `assets/session-thresholds.json` and advises; it never decides. The `quiet-tools`
