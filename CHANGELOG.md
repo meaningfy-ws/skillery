@@ -28,6 +28,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   prints one `PASS` or `FAIL` line with the commit and the log path, so a gate costs a few lines of
   context. `validate.yml` runs nightly and opens one issue (or comments on the open one) when it is
   red. See [Workflows](docs/development/workflows.md).
+- Fewer fresh contexts per EPIC stage: planning pastes each task's impact lines into `tasks.md`, so
+  delivery runs no impact; consecutive small-marked tasks go to one builder; from MEDIUM a narrow
+  verifier reads only the fix diff, the accepted findings and the brief items, because the
+  correctness lens now checks traceability; the tester names the proving test per invariant and the
+  post-hoc test sort is gone. For an installer, stages cost less context and no setting changes.
+  Nothing to do on upgrade.
 
 ### Changed
 
