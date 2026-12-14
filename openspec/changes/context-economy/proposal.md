@@ -19,7 +19,7 @@ about 51k tokens before the first prompt.
 
 ## Not in this stage
 
-No skill, agent or rule changes. Not proven: `omitClaudeMd` on plugin agents; a path-scoped rule's
+No skill, agent or rule changes. Not proven: `omitClaudeMd` on shipped agents; a path-scoped rule's
 cost once loaded; whether the compact window of 100000 lowers the compaction share. The cold cache
 re-writes are diagnosed in `evidence/cold-rewrites-2026-12-14.md`: idle gaps about 47 %,
 compaction about 30 %, new content about 22 %.
@@ -31,9 +31,12 @@ Out of scope until the owner answers: the global instruction file, connector set
 - Compact window 250000 → 100000; session model `sonnet`.
 - Global `CLAUDE.md` 1,749 → 362 words, with commit and spine rules in a path-scoped rule. First call
   56,291 → 53,062 tokens (−5.7 %). The scoped rule loads on touching an `openspec/` file.
+- Connectors off in the project-local settings: first call 53,062 → 47,017 tokens (−6,045, −11.4 %).
+- `omitClaudeMd` on a scratch plugin subagent: first call 9,506 → 3,651 tokens (−5,855). One run each.
 - Setup and measurement method: [`docs/environment/token-setup.md`](../../../docs/environment/token-setup.md).
 
 ## Next
 
-Open: connectors off (owner's decision), `omitClaudeMd` on plugin agents.
+Open: which skillery agents get `omitClaudeMd` (an agent change: failure case, Gherkin scenario,
+`make bundles`), decided per agent.
 Re-measure in a week against the baseline; then decide which lever becomes an EPIC.
