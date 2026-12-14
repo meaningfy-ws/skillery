@@ -78,12 +78,12 @@ quiet and every merge guard kept.
   unused; `team-lead` loads `epic-delivery` only and drops GitNexus and Serena (no `impact` in
   delivery, DEC-6). No tool is dropped without audit evidence in the task's report.
 - **D-14 The proposal's two details corrected.** No new `session-thresholds.json` key for the small
-  stage (it exists in the workflow JSON); no secret scan to move for Skillery. The proposal's generic
-  secret-scan lines stand for client repositories and are read with this correction.
-- **D-15 Two gaps the deltas exposed.** (a) A stage whose review is skipped (small stage) has no
-  correctness lens to carry traceability, so the verifier also reads that stage's diff. (b) Delivery
-  runs neither `impact` nor `detect_changes` (the lead has no GitNexus tool, D-13); the reviewers see
-  the diff. The `AGENTS.md` rule for a session without a lead stays.
+  stage (it is in the workflow JSON); no secret scan to move for Skillery (the proposal's lines stand
+  for client repositories).
+- **D-15 Two gaps the deltas exposed.** (a) A stage with its review skipped has no correctness lens
+  to carry traceability, so the verifier also reads that stage's diff. (b) Delivery runs no `impact`
+  or `detect_changes` (the lead has no GitNexus tool, D-13); the `AGENTS.md` rule for a session
+  without a lead stays.
 
 ## Algorithm / approach
 
@@ -97,8 +97,7 @@ overwrites its log; `merge-ready.sh` only reads; the nightly job comments on one
 note is committed; `merge-ready.sh` sees only the note differ, prints `ci: pending (advisory)` and the
 head sha; the lead merges and ends the turn.
 
-**Example 2, a huge failure.** 40,000 lines, two failures: the context gets the `FAIL` verdict line
-and two `FAILED` lines, never the log (INV-4).
+**Example 2.** 40,000 lines, two failures: the context gets the `FAIL` line and two `FAILED` lines.
 
 ### Anti-patterns
 
@@ -152,10 +151,8 @@ and two `FAILED` lines, never the log (INV-4).
 
 ## Open Questions
 
-- **OQ-1 closed (owner, planning round, took the recommendation):** DEC-11's verbose-output check is
-  carried by the `quiet-tools` mod (task 1.3); the navigator part is dropped, because the navigator
-  sees only hook events and `quiet-tools` already warns on `-v` runs. RISK-1 to RISK-6 are accepted;
-  the merge policy for this repository stays `local-gates` (P-0009).
+- **OQ-1 closed (owner):** DEC-11's verbose-output check lives in `quiet-tools` (1.3); the navigator
+  part is dropped. RISK-1 to RISK-6 are accepted; this repository stays `local-gates` (P-0009).
 - **OQ-2** Re-measure one week after stage 1 merges (owner, with `token_anatomy.py`).
 - **OQ-3** Branch protection must allow the owner's `--admin` merge (owner action, not code).
 
@@ -167,38 +164,29 @@ Stage 1, under the rules in force before this EPIC (RISK-3). Undo in brackets.
 - **D-17** `quiet-tools` ignores piped gate runs. [drop the exemption]
 - **D-18** An unreadable CI state merges as `ci: none`. [refuse]
 - **D-19** Beyond task lists: `subagent-reports.md` (1.6), Makefile `validate-quiet` (1.16). [revert]
-- **D-20** `stage-loop.md` default and the docs merge command follow the skill.
+- **D-20** `stage-loop.md` and the docs merge command follow the skill.
 - **D-21** The nightly issue holds the run URL, not a verdict line. [extract it]
-- **D-22** Two navigator test fixtures drop `fresh_offer_at`. [restore, rewrite five tests]
+- **D-22** Two navigator fixtures drop `fresh_offer_at`. [restore, rewrite five tests]
 - **D-23** `risk=recorded` (RISK-3): three single reviews. **D-24** No stage-start impact.
-- **D-25** Fixed as Critical: the repeated fresh offer, `SKILL.md` and briefs text against D-2 and
-  D-6, INV-4 on a newline, the exit 137 timeout, a `handover.md` directory passing INV-1.
-- **D-26** Under the floor: the other 18 findings, in follow-up issues; D-2's trust model stands.
+- **D-25** Fixed as Critical: five stage-1 findings (offer, text against D-2 and D-6, INV-4, exit
+  137, a `handover.md` directory).
+- **D-26** Under the floor: the other 18 findings, in follow-up issues.
 
-Stage 2, under the new rules. No risk, no security surface, no tester. Undo in brackets.
+Stage 2, new rules; no risk, surface or tester.
 
 - **D-27** 2.14 deferred: readers index `reviews[appetite]`, so one entry needs a schema change
   (a no-go; none moved). [follow-up adds `same_as`]
-- **D-28** Beyond the list: `SKILL.md` team sentence (2.5); distil test, `test-suite-care` line,
-  distillation scenarios (D-11). [revert]
+- **D-28** Beyond the list: `SKILL.md` team sentence (2.5); distil test, `test-suite-care` line and
+  scenarios (D-11). [revert]
 - **D-29** The code-index run went with `impact` (2.4). [restore]
 - **D-30** Planner scenarios sit in `agents/epic-planner.feature`.
-- **D-31** Verifier: 3 stale lines (`SKILL.md` x2, `stage-loop.md`), fixed once. [revert]
+- **D-31** Verifier: 3 stale lines fixed once. [revert]
 
-Stage 3, under the new rules. Last build stage: the epic-end review set. Undo in brackets.
+Stage 3, new rules, last build stage. Undo in brackets.
 
-- **D-32** `risk=recorded`: RISK-6 names the stage (the rename); the five single lenses run, the
-  mitigation is task 3.5's dispatch-match test. [none]
-- **D-33** Beyond the list: `UC-W18` `served_by` and the `skill-orchestration` building row name
-  `verifier`, `plan-attacker`, `gate-runner` (lint). [revert]
-- **D-34** Beyond the list: `tests/fixtures/role-lookup.json` rows for the three agents. [revert]
-- **D-35** 3.11 drops Serena from `code-reviewer` (audit: 0 calls in 177 runs); the spec's "reviewers
-  keep the Serena read tools" is read as a ceiling. `role-inventory.json` `reviewer-single` and the
-  activity rows follow; four rows hold `agents: []`. 3.8 and 3.10 found no further evidence: nothing
-  else dropped (ast-grep has no audit column). [restore the tools and rows]
-- **D-36** `epic-planning` `SKILL.md` follows `agents/epic-planner.md` (shaping ends at
-  `proposal.md`, a fresh session plans). The living `epic-shape` spec still says the old order:
-  a follow-up, under the floor. [revert]
-- **D-37** `roles.checker.agents` also lists `verifier` in the workflow JSON, because `roleOf`
-  matches the agent name only against `agents` (no TypeScript change). [revert]
-- **D-38** Tasks 3.1 to 3.4 share one commit (they are lint-coupled and share `bundles.yaml`).
+- **D-32** `risk=recorded` (RISK-6 names the stage): five single lenses. [none]
+- **D-33** Beyond the list: `UC-W18`, orchestration row, `role-lookup.json` fixture. [revert]
+- **D-35** `code-reviewer` drops Serena (audit: 0 of 177 runs; the spec line is a ceiling); the
+  inventory rows follow. No other drop: no evidence. [restore]
+- **D-36** `epic-planning` follows the two-session planner; `epic-shape` spec still old: follow-up.
+- **D-37** `roles.checker.agents` lists `verifier` too (`roleOf` reads it). 3.1 to 3.4: one commit.
