@@ -69,6 +69,7 @@ Each task's files besides generated ones (`make bundles`, `make skill-inventory`
 | D-25 | The unbounded raw-text match (L1 W1, L4 W1: an 80 KB nested command took 33 s, past the 25 s deadline) is raised to Critical under RISK-7 and fixed in stage 1 | lead (P-0010) | leave it a Warning for a follow-up |
 | D-26 | The checker's two unmet items (no record of the 1.11 boundary trial; acceptance run before the review fixes) are evidence gaps, not code defects: the lead records the trial and re-runs the kill scenarios at HEAD (`evidence/acceptance.md` §2a, §2b) and adds the cap and the quoted-word line to `navigator.md`, instead of taking them to the owner | lead (P-0010) | bring the two items to the owner |
 | D-27 | Task 2.7 routed the lanes through `$(PYTEST)` and `$(PARALLEL)` but left `test-changed` unguarded; the `ifndef TEST_CONTROL` guard of delivery-economy D-11 is added in task 2.9, beside the `test-control.mk` that defines `TEST_CONTROL`. An empty `$(PARALLEL)` leaves extra blanks, so INV-4 compares `make -n` output with runs of blanks collapsed | lead (P-0010), raised by the 2.7 builder | guard in 2.7's template; compare byte for byte |
+| D-28 | The 2.12 acceptance found an opted-in scaffold that cannot resolve: the template's `linkml==1.10.0` needs `click<8.2`, `rdf-persistence==0.41.0` pins `linkml-runtime==1.12.1` (`click>=8.2`). The template's `linkml` pin moves to 1.12.1, rdf-persistence's own; a test pins it beside the queue's deps. Also: the stage's full gates exposed two test faults, fixed as light chores (INV-4 kept an outer make's `MAKEFLAGS`; the single-home trap test counted the recipe that applies `--testmon-forceselect`) | lead (P-0010), raised by the acceptance run | drop `rdf-persistence` from test-control's dependencies upstream (our library: an issue, on the owner's yes); leave the profile unresolvable |
 
 Under the floor (stage 1 review, recorded and not fixed in this EPIC):
 
@@ -80,3 +81,10 @@ Under the floor (stage 1 review, recorded and not fixed in this EPIC):
 - L4 W2–W4 and suggestions: `mergeRepo` nesting, magic strings, function sizes, a typed normalisation, a cache note, a `commandOfWords` constructor.
 - L2 W-3, S-1, S-3, S-4: no end-to-end test of bypass or deny mode through the hook; the `ROLE_RULES` order not asserted; perf measured on `Read` only; more unknown kill forms (`ssh`, `find -exec`, `watch`, `busybox`, `$(echo pkill)`) for the docs.
 - L1 W2, S3, S4: a `__proto__` key in the repository file (fix: `Object.hasOwn`); a repository may silently empty a role's deny list; no size cap on the repository file.
+
+Under the floor (stage 2 acceptance):
+
+- The navigator treats a repository with no commit as outside git (`rootAt`), so no role rule runs there.
+- The scaffolded `tests/unit/test_lanes.py` errors when `test-control.mk` is removed (`make -n` runs a `$(MAKE)` recipe).
+- A fresh scaffold's `make test` fails its coverage floor (no code yet), with or without the profile.
+- test-control depends on all of `rdf-persistence`, so a project pulls the library to get the queue (D-28's other option).

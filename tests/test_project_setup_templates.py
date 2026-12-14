@@ -444,7 +444,10 @@ def _lane_outputs(repo: Path, stub_dir: Path) -> dict[str, str]:
     stub = stub_dir / "uv"
     stub.write_text(UV_STUB, encoding="utf-8")
     stub.chmod(0o755)
-    base_env = {**os.environ, "PATH": f"{stub_dir}{os.pathsep}{os.environ['PATH']}"}
+    # Drop an outer make's flags (as under `make validate`): they add "Entering directory" lines.
+    outer = {"MAKEFLAGS", "MFLAGS", "MAKELEVEL"}
+    base_env = {k: v for k, v in os.environ.items() if k not in outer}
+    base_env["PATH"] = f"{stub_dir}{os.pathsep}{os.environ['PATH']}"
 
     def run(lane: str, **env: str) -> str:
         out = subprocess.run(["make", "-n", lane], cwd=repo, capture_output=True, text=True,
@@ -525,6 +528,8 @@ def test_a_project_opts_in_to_the_test_queue(tmp_path):
     assert f'rdf-persistence = {{ git = "{QUEUE_GIT}", tag = "{QUEUE_TAG}" }}' in pyproject
     assert "<<" not in pyproject
     assert "[tool.uv.sources]" in pyproject
+    # rdf-persistence 0.41.0 pins linkml-runtime 1.12.1 (click>=8.2); an older linkml cannot resolve.
+    assert '"linkml==1.12.1"' in pyproject
 
 
 @needs_make

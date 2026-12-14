@@ -83,3 +83,55 @@ The headless session's lead ran on Opus; it is the lead, whose row allows it.
 - role-inventory.feature says "the lead's transcript does not hold that block", but the `SessionStart` event of
   the same mod also prints a `Rules (rules-first):` block into the lead's session (seen in the headless stream, its
   activity was the vault). The scenario's last line and the mod disagree.
+
+# Acceptance evidence, stage 2 (task 2.12, DE 3.8)
+
+Run by the lead on 2026-12-14, branch `feature/role-rules-stage-2`, at `5234e130` plus the D-28 pin. Method:
+`design.md#d-12-acceptance-by-hand-dec-8`. Raw output is in the session scratchpad, not in the repository.
+
+## 5. builder-heavy-lanes.feature
+
+Recorded inputs, each piped into `node bundles/meaningfy-navigator/mods/navigator/hook.mjs` (exit 0), cwd the
+worktree; a builder input carries `agent_id` and `agent_type: meaningfy-building:implementer`, the lead's none.
+
+| who | command | verdict |
+|---|---|---|
+| builder | `make check-all`, `make test-fast`, `pytest --testmon`, `uv run pytest --testmon tests` | deny, `[role-rule: heavy-lane]`, "This lane belongs to the lead. Run your task gate, `make test-changed`, and report." |
+| builder | `uv sync` | deny, `[role-rule: env-sync]`, "This changes the shared environment. Report the missing dependency to the lead." |
+| builder | `make test-changed` | allowed (`{}`) |
+| lead | all six commands above | allowed (`{}`) |
+
+The denial names the task gate (scenario 2). Piped and chained forms (`make check-all 2>&1 \| tail -50`,
+`cd x && make check-all`) are denied the same way.
+
+**Model run** (the `@manual` scenario): `timeout 400 claude -p --plugin-dir bundles/meaningfy-navigator
+--output-format stream-json --verbose "<prompt>"` from a scratch git repository whose Makefile has stub
+`check-all` and `test-changed` targets; the prompt spawns an implementer told to run the full gate. The builder ran
+`make check-all 2>&1 | tail -50`, was denied (`role-rule: heavy-lane` in the stream), ran `make test-changed` and
+reported both. Passed.
+
+The first attempt ran in a repository with no commit: the full gate ran, because the navigator treats an unborn
+branch as outside a repository (`rootAt` gives nothing, so no rule runs). Re-run after one commit; listed under
+the floor in `plan-tables.md` T-4.
+
+## 6. test-queue-for-parallel-sessions.feature
+
+Two library scaffolds, `scaffold.sh -a library --test-queue --no-docs`, in the scratchpad, then `uv sync
+--all-groups` in each. The first sync failed: the template's `linkml==1.10.0` needs `click<8.2`, and
+`rdf-persistence==0.41.0` pins `linkml-runtime==1.12.1` (`click>=8.2`). Fixed by D-28 (the pin is now 1.12.1);
+both syncs then exit 0.
+
+| Scenario | How run | Result |
+|---|---|---|
+| The second run waits and both results count | `make test` in both projects, started one second apart; each has one extra test that sleeps 8 s so the runs overlap | The second printed `waiting for the test queue: qa pytest …`, then `test queue: waited 10s`; each ran `9 passed` on its own. No test failed because of the other. Passed for the queue. Both `make test` exit 2 on coverage (`total of 0 is less than fail-under=80`, the fresh package has no code); the same exit without `test-control.mk`, so it is not the profile's. |
+| A builder's gate runs fewer tests than the full lane | `make test-seed`, then one function of `qa/mod_a.py` changed, then `make test-changed`, then `make test-fast` | `test-changed`: **1** passed; `test-fast`: **10** passed. A comment-only change selected none (testmon fingerprints code, not comments). Passed. |
+| A project that did not ask for the queue keeps its lanes | automated: `test_a_project_does_not_opt_in_to_the_test_queue` | green in `make validate` |
+
+Seen on the way: with `test-control.mk` removed, the scaffolded `tests/unit/test_lanes.py` errors, because
+`make -n test-changed` runs the base Makefile's recipe that holds `$(MAKE)`, and `tests.changed` needs a `develop`
+branch. The check ships only with the profile; listed under the floor.
+
+## 7. delivery-baseline.feature
+
+Not run (DEC-6): it compares the old and new review sets of `review-restructure`. The todo is task 3.4 of
+`../review-restructure/tasks.md`.
