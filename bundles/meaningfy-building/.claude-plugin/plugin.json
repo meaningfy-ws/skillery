@@ -1,6 +1,6 @@
 {
   "name": "meaningfy-building",
-  "version": "4.1.1",
+  "version": "4.1.3",
   "description": "The delivery / developer role: the spine build loop (epic-planning, spec-stewardship, clarity-gate, BDD, code review), clean layered Python (cosmic-python), repo scaffolding (project-setup), CD/deploy (ci-cd-delivery), and the release lifecycle (meaningfy-release)",
   "author": {
     "name": "Meaningfy"

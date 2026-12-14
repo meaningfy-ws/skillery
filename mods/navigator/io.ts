@@ -200,17 +200,18 @@ export async function touchedPath($: EngineInterface, file: string, agentId: str
   return relativeTo(editRoot(await state($), agentId), file)
 }
 
-// The file reads are written once, in lib/repo-reads.ts, over this port (DD-30 F-6).
-const port = ($: EngineInterface): FsPort => $.fs
-
+// The file reads are written once, in lib/repo-reads.ts, over a port. The engine lets `$.fs` only be called, never passed
+// as a value, so each reader builds the port from three calls (DD-30 F-6).
 // Defaults ship in the bundle's data/ (from the host skills); a repo's own files override (design §4.3).
 export async function readWorkflowsSignal($: EngineInterface, id: string): Promise<Signal> {
-  return workflowsSignal(port($), { id, root: (await state($)).root?.path ?? null, pluginRoot: $.plugin.root, at: await $.clock.now() })
+  const fs: FsPort = { exists: p => $.fs.exists(p), list: d => $.fs.list(d), read: p => $.fs.read(p) }
+  return workflowsSignal(fs, { id, root: (await state($)).root?.path ?? null, pluginRoot: $.plugin.root, at: await $.clock.now() })
 }
 
 export async function readChangeSignal($: EngineInterface, id: string): Promise<Signal> {
   const s = await state($)
-  return changeSignal(port($), { id, root: s.root, lastChangeId: s.lastChangeId, workflows: s.workflows, at: await $.clock.now() })
+  const fs: FsPort = { exists: p => $.fs.exists(p), list: d => $.fs.list(d), read: p => $.fs.read(p) }
+  return changeSignal(fs, { id, root: s.root, lastChangeId: s.lastChangeId, workflows: s.workflows, at: await $.clock.now() })
 }
 
 export async function state($: EngineInterface): Promise<NavState> {
