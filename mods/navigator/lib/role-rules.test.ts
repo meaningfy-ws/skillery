@@ -179,6 +179,30 @@ test('a kill in a broken inventory is denied and the text says the inventory can
   assert.ok('text' in verdict && verdict.text.endsWith(' [role-rule: kill-by-pattern]'))
 })
 
+const HEAVY_WRAPPED = [
+  'uv run --no-sync make test',
+  'uv run -- make test',
+  'uv run --frozen pytest --testmon',
+  'uv run --with x pytest --testmon',
+  'uv run --python 3.12 pytest --testmon',
+  'uv run --project=p pytest --testmon',
+  'uv run --env-file f make test',
+  'uv run python -m pytest --testmon',
+  'poetry run -- pytest --testmon',
+  'poetry run python3 -m pytest --testmon',
+]
+for (const text of HEAVY_WRAPPED) {
+  test(`C-1: a builder running ${text} is denied, the lead is not`, () => {
+    assert.equal(deny(bash(text)).verdict, 'deny')
+    assert.notEqual(deny(bash(text, {})).verdict, 'deny')
+  })
+}
+
+test('C-1: a wrapped task gate stays allowed', () => {
+  assert.notEqual(deny(bash('uv run --no-sync make test-changed')).verdict, 'deny')
+  assert.notEqual(deny(bash('uv run --with x -- make test-changed')).verdict, 'deny')
+})
+
 test('a command that is not denied is allowed, also a quoted mention of a kill', () => {
   for (const command of ['make test-changed', 'pkill x', 'echo "pkill -f x"', 'kill 123', 'grep killall notes']) {
     assert.deepEqual(deny(bash(command)), { verdict: 'allow' }, command)
