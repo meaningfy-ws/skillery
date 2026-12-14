@@ -31,23 +31,23 @@ test('an extends file replaces only the fields it gives', () => {
   assert.equal(r.workflows[0]!.owner, 'epic-delivery')
 })
 
-// D-6, DEC-3: strict unless a valid repository file says loose. Failure: any other way to loose.
-test('D-6: no file, or no mode, is strict; a valid file naming loose is loose; a valid strict file stays strict', () => {
+// D-39 (was D-6): loose unless a valid repository file names strict. Failure: a way to loose past a strict file.
+test('D-39: no file, or no mode, is loose; a valid file naming strict is strict; a valid loose file stays loose', () => {
   const ext = (mode: string) => src('r', `{"name": "epic-delivery", "extends": "epic-delivery"${mode ? `, "mode": "${mode}"` : ''}}`)
-  assert.equal(resolveWorkflows([src('d', minimal())], []).mode, 'strict')
-  assert.equal(resolveWorkflows([src('d', minimal())], [ext('')]).mode, 'strict')
-  assert.equal(resolveWorkflows([src('d', minimal())], [ext('strict')]).mode, 'strict')
-  const loose = resolveWorkflows([src('d', minimal())], [ext('loose')])
-  assert.deepEqual(loose.errors, [])
-  assert.equal(loose.mode, 'loose')
-  assert.equal(resolveWorkflows([src('d', minimal())], [src('r', minimal({ name: 'ours', mode: 'loose' }))]).mode, 'loose')
+  assert.equal(resolveWorkflows([src('d', minimal())], []).mode, 'loose')
+  assert.equal(resolveWorkflows([src('d', minimal())], [ext('')]).mode, 'loose')
+  assert.equal(resolveWorkflows([src('d', minimal())], [ext('loose')]).mode, 'loose')
+  const strict = resolveWorkflows([src('d', minimal())], [ext('strict')])
+  assert.deepEqual(strict.errors, [])
+  assert.equal(strict.mode, 'strict')
+  assert.equal(resolveWorkflows([src('d', minimal())], [src('r', minimal({ name: 'ours', mode: 'strict' }))]).mode, 'strict')
   // one file says loose, another says strict: the explicit strict stays
   assert.equal(resolveWorkflows([src('d', minimal())], [ext('loose'), src('s', minimal({ name: 'ours', mode: 'strict' }))]).mode, 'strict')
 })
 
-test('D-6, error matrix: a malformed repository file is reported and the repository stays strict, whatever its mode text', () => {
+test('D-39, error matrix: a malformed repository file is reported and the repository stays strict, whatever its mode text', () => {
   for (const text of ['{"name": "epic-delivery", "mode": "loose", "title": 3}', '{"name": "x", "extends": "nope", "mode": "loose"}',
-    '{"mode": "loose"', '{"name": "epic-delivery", "extends": "epic-delivery", "mode": "LOOSE"}']) {
+    '{"mode": "loose"', '{"name": "epic-delivery", "extends": "epic-delivery", "mode": "LOOSE"}', '{"name": "x", "title": 3}']) {
     const r = resolveWorkflows([src('d', minimal())], [src('docs/navigator/bad.workflow.json', text)])
     assert.equal(r.mode, 'strict', text)
     assert.equal(r.errors.length, 1, text)

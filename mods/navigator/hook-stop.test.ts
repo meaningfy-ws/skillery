@@ -23,7 +23,7 @@ const put = (path: string, text: string) => { mkdirSync(join(path, '..'), { recu
 const workflow = (gates: Record<string, object>) => JSON.stringify({ name: 'ops', title: 'Ops', owner: 'x', stage: 'operating', activate: { openChange: true },
   phases: [{ id: 'p', owner: 'x', expect: [], gates: Object.keys(gates), enter: {} }], gates })
 
-function repo(gates: Record<string, object> | null = { g: { kind: 'check', run: 'make g' } }, mode?: string) {
+function repo(gates: Record<string, object> | null = { g: { kind: 'check', run: 'make g' } }, mode: string = 'strict') { // D-39: loose is the default, so the fixture says strict
   const dir = mkdtempSync(join(tmpdir(), 'nav-stop-'))
   const root = join(dir, 'repo')
   mkdirSync(root)

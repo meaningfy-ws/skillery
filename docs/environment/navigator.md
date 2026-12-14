@@ -2,8 +2,8 @@
 
 Navigator is a small add-on for Claude Code. It shows, while you work, which change you are on,
 how far its tasks have got, which step of the Meaningfy workflow you are in, and which skills and
-subagents are running. When a step of the workflow is skipped, it says so, and in strict mode (the
-default) it refuses the actions that need a passed check. It works through command hooks, and it
+subagents are running. When a step of the workflow is skipped, it says so, and in strict mode (a
+repository opts in to it) it refuses the actions that need a passed check. It works through command hooks, and it
 works in the terminal (CLI) and in the desktop app. Why it exists, and how it compares with LangGraph and other tools, is in
 [`workflow-engine.md`](workflow-engine.md).
 
@@ -135,7 +135,7 @@ pick a workflow. The globs are in the `gates` of each workflow file.
 A phase may also limit the model's tools. In EPIC shaping all six phases refuse `Edit`, `Write` and
 `NotebookEdit` on any file of the repository outside `openspec/` and `docs/`, so shaping cannot
 change code. The refusal names the phase and the file and says to ask you; typing `navigator: loose`
-lifts it, as it lifts every strict check. A file outside the repository is not limited. A phase
+lifts it, as it lifts every strict check (a repository is loose unless it opts in to strict). A file outside the repository is not limited. A phase
 states this with `deny` rules (tools, paths, and `except` paths) in its workflow file. Once a change
 has a ticked task, loading `clarity-gate` or `openspec-update-change` no longer switches to EPIC
 shaping, so a re-gate in the middle of a build leaves the delivery where it is.
@@ -227,15 +227,16 @@ warnings, then session hygiene, and unused skills last.
 
 ## Loose and strict
 
-Strict is the default: navigator acts on the actions below and warns about the rest. A repository
-becomes loose, where navigator only warns (the spawn rule below still refuses), with a workflow file of its own,
+Loose is the default: navigator only warns (the spawn rule below still refuses). A repository opts in
+to strict, where navigator acts on the actions below and warns about the rest, with a workflow file of its own,
 `docs/navigator/epic-delivery.workflow.json`:
 
 ```json
-{ "name": "epic-delivery", "extends": "epic-delivery", "mode": "loose" }
+{ "name": "epic-delivery", "extends": "epic-delivery", "mode": "strict" }
 ```
 
-A file that cannot be read, or two files that disagree on the mode, keep the repository strict.
+No file, or files that name no mode or only loose, give loose. A file that cannot be read, or two files
+that disagree on the mode, keep the repository strict: the safe side stays.
 
 A repository whose files live elsewhere changes a glob with `extends`. The merge is shallow: a field
 you give replaces the whole field of the default. To move the use-case glob, give the full `gates`
@@ -347,7 +348,7 @@ A gate that has not passed is not a dead end. Three ways get past it, in this or
    so accepting it covers that content only; an edit asks again. The reason goes to the change's
    `deviations.md`.
 3. **Go loose.** `navigator: loose` (or `/navigator mode loose`) lifts every strict check for the
-   session, and `navigator: strict` puts them back. Reach for it last: it lifts the protected
+   session of a strict repository, and `navigator: strict` puts them back (or turns them on in a loose one). Reach for it last: it lifts the protected
    paths as well.
 
 ### The person's verbs
@@ -404,7 +405,7 @@ refuses the spawn and Claude retries without a model, on the caller's. This happ
 missing from the thresholds file's `model_rank`, or when the file is missing.
 
 `/navigator mode loose|strict` switches this session either way: drop a strict repo
-to loose, or try strict in a loose one. The next session follows the repository again.
+to loose, or try strict in a loose one (the default). The next session follows the repository again.
 
 ## The role rules
 
@@ -484,7 +485,7 @@ accept a deviation.
 To run one session without navigator, start it with `NAVIGATOR_DISABLE=1` in the environment: every hook
 allows everything. You also need it when navigator itself breaks (a failed load, an error or no answer in
 25 seconds): then a ship, merge, publish or archive in a repository with `openspec/` or `docs/navigator/`
-is denied with the error named, and every other call goes through. A repository already known to be loose
-(a cached loose mode for the session, or a workflow file saying `"mode": "loose"`) is not denied.
+is denied with the error named, and every other call goes through. A repository known to be loose (a cached
+loose mode for the session, or, by default, no workflow file naming `"mode": "strict"`, none unreadable) is not denied.
 
 Developers changing navigator: see [`docs/development/mods.md`](../development/mods.md).

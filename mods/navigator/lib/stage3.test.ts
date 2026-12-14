@@ -19,9 +19,9 @@ test('warnings are ordered by tier, newest first within a tier', () => {
 })
 
 test('the line: no change for the branch, no repository, strict kept', () => {
-  const loose = { ...EMPTY, mode: { repo: 'loose' as const, session: null } } // strict is the default (D-6)
-  assert.equal(lineText({ ...loose, root }), 'navigator · no change for branch feature/c')
-  assert.equal(lineText(loose), 'navigator · no repository')
-  assert.equal(lineText({ ...EMPTY, root }), 'navigator · no change for branch feature/c · ● strict')
-  assert.equal(lineText(EMPTY), 'navigator · no repository · ● strict')
+  const strict = { ...EMPTY, mode: { repo: 'strict' as const, session: null } } // loose is the default (D-39)
+  assert.equal(lineText({ ...EMPTY, root }), 'navigator · no change for branch feature/c')
+  assert.equal(lineText(EMPTY), 'navigator · no repository')
+  assert.equal(lineText({ ...strict, root }), 'navigator · no change for branch feature/c · ● strict')
+  assert.equal(lineText(strict), 'navigator · no repository · ● strict')
 })

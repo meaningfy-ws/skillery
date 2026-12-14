@@ -4,7 +4,7 @@ import { groupDone } from './change.ts'
 import { EMPTY, type NavState } from './state.ts'
 import { lineText } from './view.ts'
 
-// These cases are about the line, not the mode: they start from a loose state (strict is the default, D-6), so
+// These cases are about the line, not the mode: they start from a loose state (loose is the default, D-39), so
 // the line carries no mode and the mode cases below say theirs. The line is the progress report's (D-12); the
 // status line and the band are gone (D-13).
 const LOOSE: NavState = { ...EMPTY, mode: { repo: 'loose', session: null } }
@@ -38,7 +38,8 @@ test('strict shows; loose and strict dropped for the session do not (DD-35)', ()
 
 test('TC-02 (view) no open change: the line says so', () => {
   assert.equal(lineText(LOOSE), 'navigator · no repository')
-  assert.equal(lineText(EMPTY), 'navigator · no repository · ● strict') // strict by default (D-6)
+  assert.equal(lineText(EMPTY), 'navigator · no repository') // loose by default (D-39)
+  assert.equal(lineText({ ...EMPTY, mode: { repo: 'strict', session: null } }), 'navigator · no repository · ● strict')
 })
 
 test('the line never exceeds 120 characters', () => {

@@ -43,6 +43,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- **Navigator is loose by default (changed default, BREAKING for repositories that relied on strict).**
+  With no workflow file, or files that name no mode or only `loose`, navigator now only warns. A repository
+  that wants the refusals adds `docs/navigator/epic-delivery.workflow.json` with
+  `{ "name": "epic-delivery", "extends": "epic-delivery", "mode": "strict" }`. A file that cannot be read,
+  or two files that disagree, still keep the repository strict; `navigator: strict` still switches one session.
 - **BREAKING for repositories that relied on the refusal:** `merge-ready.sh local-gates` no longer
   refuses a merge because a CI check is red; it prints the CI state as advice. Add `merge-on: ci`
   to the repository's rules to restore the refusal.

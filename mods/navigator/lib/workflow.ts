@@ -328,7 +328,8 @@ export function parseWorkflow(src: Source, origin: Origin): { workflow: Workflow
 export type Resolved = { workflows: Workflow[]; errors: string[]; mode: 'loose' | 'strict' }
 
 /** Defaults, then repo files on top (design §4.3). A bad file is reported and skipped; its default stays.
- *  The mode is strict unless a valid repo file names loose and none names strict (D-6); a bad file's text is never read. */
+ *  The mode is loose unless a valid repo file names strict (D-39); a repo file that is bad or cannot be read keeps it
+ *  strict, and a bad file's text is never read. */
 export function resolveWorkflows(defaults: Source[], repo: Source[]): Resolved {
   const errors: string[] = []
   const byName = new Map<string, Workflow>()
@@ -337,6 +338,7 @@ export function resolveWorkflows(defaults: Source[], repo: Source[]): Resolved {
     if ('error' in r) errors.push(r.error)
     else byName.set(r.workflow.name, { ...r.workflow, source: src.path })
   }
+  const repoErrorsFloor = errors.length // an error after this point is a repository file's
   const modes: Workflow['mode'][] = []
   for (const src of repo) {
     const r = parseWorkflow(src, 'repo')
@@ -363,7 +365,8 @@ export function resolveWorkflows(defaults: Source[], repo: Source[]): Resolved {
     modes.push(merged.mode)
     byName.set(merged.name, { ...merged, source: src.path })
   }
-  const mode: Resolved['mode'] = modes.includes('loose') && !modes.includes('strict') ? 'loose' : 'strict'
+  const unreadable = errors.length > repoErrorsFloor
+  const mode: Resolved['mode'] = modes.includes('strict') || unreadable ? 'strict' : 'loose'
   return { workflows: [...byName.values()], errors, mode }
 }
 

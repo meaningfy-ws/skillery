@@ -29,7 +29,7 @@ const workflow = (o: Wf = {}) => JSON.stringify({
 })
 
 /** A repository on branch feature/c with an open change `c`, an origin, and the workflow files given. */
-function repo(wf: Wf | null = { gates: { g: { kind: 'check', run: 'make g', guards: ['ship'] } } }, mode?: string) {
+function repo(wf: Wf | null = { gates: { g: { kind: 'check', run: 'make g', guards: ['ship'] } } }, mode: string = 'strict') { // D-39: loose is the default, so the fixture says strict
   const dir = mkdtempSync(join(tmpdir(), 'nav-hook-'))
   const root = join(dir, 'repo')
   const origin = join(dir, 'origin.git')
@@ -39,6 +39,9 @@ function repo(wf: Wf | null = { gates: { g: { kind: 'check', run: 'make g', guar
   sh(root, 'config', 'user.name', 't')
   put(join(root, 'README.md'), 'x')
   if (wf) put(join(root, 'docs/navigator/ops.workflow.json'), workflow({ ...wf, mode }))
+  // "no workflow" in strict: a file that names strict but never activates (D-39: with no file the repository is loose)
+  else if (mode === 'strict') put(join(root, 'docs/navigator/idle.workflow.json'), JSON.stringify({ name: 'idle', title: 'Idle', owner: 'x', mode: 'strict',
+    activate: { skills: ['never-loaded'] }, phases: [{ id: 'p', owner: 'x', expect: [], enter: {} }] }))
   put(join(root, 'openspec/changes/c/proposal.md'), '# c\n\nAppetite: SMALL\n')
   sh(root, 'add', '.')
   sh(root, 'commit', '-q', '-m', 'init')

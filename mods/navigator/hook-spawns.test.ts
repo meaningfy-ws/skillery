@@ -21,7 +21,7 @@ const sh = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, 
 const put = (path: string, text: string) => { mkdirSync(join(path, '..'), { recursive: true }); writeFileSync(path, text) }
 
 const review = (reviewers: number) => ({ challenge: 'c', reviewers, ux: null, check: 'k', checker: false, tester: null })
-const workflow = (reviewers: number) => JSON.stringify({ name: 'ops', title: 'Ops', owner: 'x', stage: 'operating', activate: { openChange: true },
+const workflow = (reviewers: number) => JSON.stringify({ name: 'ops', title: 'Ops', owner: 'x', stage: 'operating', mode: 'strict', activate: { openChange: true },
   phases: [{ id: 'p', owner: 'x', expect: [], gates: [], enter: {} }], gates: {},
   reviews: { MEDIUM: review(reviewers) }, roles: { reviewer: { agents: ['code-reviewer'] } } })
 
@@ -104,6 +104,9 @@ function bare(broken?: string) {
   sh(root, 'config', 'user.email', 't@t')
   sh(root, 'config', 'user.name', 't')
   put(join(root, 'README.md'), 'x')
+  // D-39: with no file the repository is loose; a file that names strict and never activates keeps "no active workflow" strict
+  put(join(root, 'docs/navigator/idle.workflow.json'), JSON.stringify({ name: 'idle', title: 'Idle', owner: 'x', mode: 'strict',
+    activate: { skills: ['never-loaded'] }, phases: [{ id: 'p', owner: 'x', expect: [], enter: {} }] }))
   sh(root, 'add', '.')
   sh(root, 'commit', '-q', '-m', 'init')
   const plugin = join(dir, 'plugin')

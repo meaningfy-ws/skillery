@@ -72,7 +72,7 @@ export const subagentsDir = (main: string) => `${main.replace(/\.jsonl$/, '')}/s
 /** `mode` is for the launcher alone (`hook.mjs`, D-7): when the engine fails it reads the mode the last good call saw. */
 export type CacheFile = { inode: number; offset: number; mode: 'loose' | 'strict'; carry: Carry }
 export const cacheOf = (inode: number, carry: Carry): CacheFile =>
-  ({ inode, offset: carry.offset, mode: (carry.state.mode.session ?? carry.state.mode.repo) === 'loose' ? 'loose' : 'strict', carry })
+  ({ inode, offset: carry.offset, mode: (carry.state.mode.session ?? carry.state.mode.repo) === 'strict' ? 'strict' : 'loose', carry })
 
 /** The carry of a cache file when it is whole, of this file and inside it; else null, which is a full replay. A speed-up only. */
 export function reusableCache(raw: unknown, inode: number, size: number): Carry | null {
