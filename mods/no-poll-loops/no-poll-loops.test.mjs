@@ -341,5 +341,18 @@ for (const shell of SHELLS) {
   }
 }
 
+for (const command of [
+  "timeout 5 bash -c 'tail -f f'",
+  "timeout 5 sh -c \"tail -f f | grep -m1 x\"",
+  "timeout -s KILL 5 tail -f f",
+  "timeout --signal=KILL 5 tail -f f",
+  "timeout --kill-after=2 5 tail -f f",
+  "timeout 5 sh -c \"tail -f x\"",
+]) {
+  test(`timeout follow denies: ${command}`, () => assert.equal(check(command), TAIL_MESSAGE));
+}
+test("timeout around a non-following tail in a shell is allowed", () =>
+  assert.equal(check("timeout 5 sh -c 'tail -n 5 f'"), null));
+
 test("a command beyond the 64 KB cap is allowed unchecked", () =>
   assert.equal(check("while true; do sleep 1; done; " + "x".repeat(70000)), null));

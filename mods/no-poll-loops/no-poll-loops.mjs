@@ -133,11 +133,11 @@ const grepStops = (args) => args.some((a) => /^--(max-count|quiet|silent)\b/.tes
 /** Deny message for a polling command, else null. */
 export function check(command) {
   const src = String(command);
-  return src.length > MAX_INPUT ? null : scan(src, 0, 0);
+  return src.length > MAX_INPUT ? null : scan(src, 0, 0, false);
 }
 
-/** `depth0`: loops already open around this script; `level`: how many `-c` scripts enclose it. */
-function scan(src, depth0, level) {
+/** `depth0`: loops already open around this script; `level`: how many `-c` scripts enclose it; `timed`: a `timeout` encloses it. */
+function scan(src, depth0, level, timed) {
   let pending = 0; // loops opened by while/until/for whose `do` has not come yet
   let depth = depth0; // loops whose body is open
   let followTail = false; // a following `tail` earlier in the current pipeline
@@ -145,7 +145,7 @@ function scan(src, depth0, level) {
   for (const words of tokenise(src)) {
     if (!prevPiped) followTail = false;
     prevPiped = words.piped;
-    let viaTimeout = false;
+    let viaTimeout = timed;
     for (let i = 0; i < words.length; i++) {
       const word = words[i].slice(words[i].lastIndexOf("/") + 1);
       if (word === "do") {
@@ -173,7 +173,7 @@ function scan(src, depth0, level) {
       } else if (!SKIPPED.has(word) && !/^\w+=/.test(word)) {
         if (SHELLS.has(word) && level < MAX_NESTING) {
           const script = shellScript(words, i + 1);
-          const found = script && scan(script, depth, level + 1);
+          const found = script && scan(script, depth, level + 1, viaTimeout);
           if (found) return found;
         }
         const args = words.slice(i + 1);

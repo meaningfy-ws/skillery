@@ -45,7 +45,7 @@ artifact — the shared pre-commit/CI config and the Claude Code agent bindings 
 These `mod` bindings act on subagents as well as on the session; the code is in `mods/`, the intent
 in [`hooks.yaml`](../../hooks.yaml):
 
-- **`no-poll-loops`** denies a sleep loop also when it is wrapped: the script of `bash -c`,
+- **`no-poll-loops`** denies a sleep loop or a tail wait also when it is wrapped: the script of `bash -c`,
   `sh -c` or `zsh -c` is read as a command, and `env`, `nohup`, `sudo` and shell options are looked
   past (nesting up to four levels). Quoted text of `echo` or `grep` stays allowed.
 - **`rules-first`** gives a subagent whose role has an activity in

@@ -244,9 +244,11 @@ them, then `lib/lean.ts` feeds the subagent and hygiene checks.
 
 The plain mod. `mods/no-poll-loops/hooks.json` holds one `PreToolUse` command hook, matcher `Bash`,
 that runs `no-poll-loops.mjs` (Node, no dependencies). `check(command)` drops quoted text, heredoc
-bodies and comments, splits the command at shell separators, and denies two things: a `sleep`
-command word inside a `while`, `until` or `for` loop body, and `watch` whose own options set an
-interval (`-n`, `--interval`). A single `sleep N`, `gh pr checks --watch`, `grep watch -n` and
+bodies and comments, splits the command at shell separators, and denies three things: a `sleep`
+command word inside a `while`, `until` or `for` loop body; `watch` whose own options set an
+interval (`-n`, `--interval`); and a wait built from `tail` (`tail --pid`, a following `tail`
+piped to a `grep` that stops at a match, a following `tail` behind `timeout`). The intent is in
+`hooks.yaml`. A single `sleep N`, `gh pr checks --watch`, `grep watch -n` and
 `wait` run. The hook exits 2 with the message on stderr (the text is in the lean-delivery D-5);
 any error, a malformed input and a missing `node` let the command run. Input over 64 KB is not
 checked. Its id in `hooks.yaml` is the folder name, and
