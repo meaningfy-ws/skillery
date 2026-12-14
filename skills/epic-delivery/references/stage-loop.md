@@ -134,17 +134,6 @@ review set of each appetite is in
      briefs say the report cap is lifted, a rejected one is listed with its reason, and the lead's
      result lines carry `critical=<n>`; the option lifts neither the one pass nor the checker.
      Every accepted finding is a fixer brief, one fixer per stage; the lead applies none.
-   - **The sort of the tester's tests**, in the one fix pass, before the gate run that checks it
-     (with no finding above the floor, the sort is the whole pass). Its builder keeps a test that
-     failed first for an accepted finding, a test that alone covers a scenario or an error-matrix
-     row, and one property per invariant the tester brief names that no kept test already proves
-     (testing checklist rule 22); it deletes every other one (a test
-     under the floor goes as the floor bullet says; a property that repeats a kept test goes with
-     the reason "already proven by `<test>`"), moves the kept into files named by feature
-     (testing checklist rule 21), and returns the kept list, the deleted list, each with its
-     reason, and the refactoring opportunities it saw. The lead confirms the lists; the builder
-     restores a deletion the lead does not confirm, in the same pass. The PR lists each deleted
-     test with its reason, and the opportunities.
    - Each accepted finding is a decision in `design.md` before any code (the Rule of Divergence),
      or an upstream issue when it is our library's. The PR body gets the result lines again, and a
      `role=late` line for each Critical accepted from the tester or CI (`team-and-briefs.md`).
@@ -256,7 +245,7 @@ a row.
 | Diff reading | Each task, before its commit | Lead | — |
 | Full gates | Once per stage before the PR (skipped only if the last report ran them on the PR's head commit); once after the fix pass, only if it changed code (not under `ci-lanes: all` with `merge-on: ci`: CI is it) | Lead | T3 is the second |
 | Review set of the appetite (incl. `correctness` doc agreement, `meaningfy-code-review`) | Once per stage on the PR, none for a small stage | Reviewers | — |
-| Adversarial tester | On its opt-in condition (Prepare, a security surface included): MEDIUM once per stage, at Challenge; LARGE and up right after the riskiest task's commit, and at Challenge again only if the rest of the stage still meets the condition; a Critical finding that blocks the next task goes to a fixer before the next brief | Tester | Distilled in step 4 |
+| Adversarial tester | On its opt-in condition (Prepare, a security surface included): MEDIUM once per stage, at Challenge; LARGE and up right after the riskiest task's commit, and at Challenge again only if the rest of the stage still meets the condition; a Critical finding that blocks the next task goes to a fixer before the next brief | Tester | Mapped per invariant in its report |
 | Floor and fix pass; failing tests | Once per stage; failing tests after a red run, at most `max_red_runs` | Lead (floor), fixer | — |
 | Checker, the verifier from MEDIUM up (also the cold reader when no how-to or tutorial page changed) | Once per stage, after the fix pass; reads the fix diff, accepted findings and brief items (also the stage diff when review was skipped) | Checker | — (unmet → one fix as a `D-n`) |
 | Evidence before a claim (`verification-before-completion`) | Before the lead reports a stage done: the T3 or CI report (under `ci-lanes: all`, the CI runs) on the head commit, no new run | Lead | — |
