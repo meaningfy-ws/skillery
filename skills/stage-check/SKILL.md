@@ -14,8 +14,8 @@ metadata:
 
 # Stage Check
 
-The verifier's narrow procedure, run once by a fresh read-only verifier (the `checker` agent, role
-`checker`) that did not build, test or review the stage. Whether a stage gets one is the lead's call
+The verifier's narrow procedure, run once by a fresh read-only verifier (the `verifier` agent, role
+token `checker`) that did not build, test or review the stage. Whether a stage gets one is the lead's call
 (`epic-delivery`, the appetite's review set); this skill is how the check runs.
 
 ## Read
