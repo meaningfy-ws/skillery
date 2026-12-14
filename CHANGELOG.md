@@ -12,6 +12,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Changed
+
+- `rules.py load` prints a playbook of more than 600 words as its headings and path, not its whole
+  text, so a long playbook no longer fills every session of its activity. Add `--full-playbook` to
+  print it whole; short playbooks and `--brief` behave as before. Nothing to do on upgrade.
+
 ### Added
 
 - Navigator role rules: a subagent's `pkill -f` or `killall` is refused, also inside `timeout` or

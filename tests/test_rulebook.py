@@ -1307,6 +1307,63 @@ def test_load_minus_playbook_equals_brief_for_random_rule_sets(vault):
             assert "NUDGE" not in full.stdout  # `run` drops the LANGFUSE_* variables, so the nudge cannot differ
 
 
+# ------------------------------------------------------------ large playbook: outline, not body
+def _big_playbook(vault, words=900):
+    body = ("# Bulk playbook\n\n## Step one\n\n" + "filler " * (words // 2)
+            + "\n\n## Step two\n\nMIDDLE-SENTINEL " + "filler " * (words // 2) + "\n")
+    (vault / "08 How to/Playbooks/Bulk.md").write_text(
+        "---\nkind: playbook\nactivity: bulk\nprivate: true\n---\n" + body, encoding="utf-8")
+
+
+def test_large_playbook_loads_as_an_outline(vault):
+    _big_playbook(vault)
+    out = run("load", "--activity", "bulk", vault=vault).stdout
+    assert "PLAYBOOK Bulk (outline" in out
+    assert "## Step one" in out and "## Step two" in out
+    assert "MIDDLE-SENTINEL" not in out
+    assert "Playbooks/Bulk.md" in out and "--full-playbook" in out
+    assert out.rstrip().endswith("-- end --")
+
+
+def test_full_playbook_flag_prints_the_whole_body(vault):
+    _big_playbook(vault)
+    out = run("load", "--full-playbook", "--activity", "bulk", vault=vault).stdout
+    assert out.startswith("PLAYBOOK Bulk\n") and "MIDDLE-SENTINEL" in out
+
+
+def test_small_playbook_still_loads_in_full(vault):
+    out = run("load", "--activity", "writing", vault=vault).stdout
+    assert out.startswith("PLAYBOOK Writing\n") and "(outline" not in out
+
+
+def test_outline_skips_headings_inside_code_fences(vault):
+    (vault / "08 How to/Playbooks/Bulk.md").write_text(
+        "---\nkind: playbook\nactivity: bulk\nprivate: true\n---\n# Top\n\n```sh\n# not a heading\n```\n\n## Real\n\n"
+        + "filler " * 700, encoding="utf-8")
+    out = run("load", "--activity", "bulk", vault=vault).stdout
+    assert "## Real" in out and "# not a heading" not in out
+
+
+@pytest.mark.parametrize("words, outline", [(600, False), (601, True)])
+def test_playbook_outline_starts_above_600_words(vault, words, outline):
+    (vault / "08 How to/Playbooks/Bulk.md").write_text(
+        "---\nkind: playbook\nactivity: bulk\nprivate: true\n---\n" + "w " * words, encoding="utf-8")
+    out = run("load", "--activity", "bulk", vault=vault).stdout
+    assert ("(outline of %d words)" % words in out) is outline
+
+
+def test_outline_load_minus_playbook_equals_brief(vault):
+    _big_playbook(vault)
+    full = run("load", "--activity", "bulk", vault=vault).stdout
+    brief = run("load", "--brief", "--activity", "bulk", vault=vault).stdout
+    assert full.endswith(brief) and full.startswith("PLAYBOOK Bulk (outline")
+
+
+def test_brief_still_omits_a_large_playbook(vault):
+    _big_playbook(vault)
+    assert "PLAYBOOK" not in run("load", "--brief", "--activity", "bulk", vault=vault).stdout
+
+
 # ---------------------------------------------------------------- the steward stamp and the nudge (agent-runtime D-4)
 
 LANGFUSE = {"LANGFUSE_BASE_URL": "http://localhost:1", "LANGFUSE_PUBLIC_KEY": "pk", "LANGFUSE_SECRET_KEY": "sk"}
