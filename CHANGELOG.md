@@ -12,6 +12,14 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [4.1.2] - 2026-12-14
+
+### Fixed
+
+- navigator: the in-app module still showed "its hooks module did not load" in 4.1.1. The engine
+  refuses a `$` passed to a helper bound as a function expression (`const port = ($) => $.fs`);
+  `io.ts` now passes `$.fs` directly. Nothing to do on upgrade; run `/reload-plugins`.
+
 ## [4.1.1] - 2026-12-14
 
 ### Fixed
