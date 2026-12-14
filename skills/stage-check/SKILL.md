@@ -14,23 +14,37 @@ metadata:
 
 # Stage Check
 
-The stage's four-eyes pass, run once by a fresh read-only checker that did not build, test or review
-the stage. Whether a stage gets a checker is the lead's call (`epic-delivery`, the appetite's review
-set); this skill is how the check runs.
+The verifier's narrow procedure, run once by a fresh read-only verifier (the `verifier` agent, role
+token `checker`) that did not build, test or review the stage. Whether a stage gets one is the lead's call
+(`epic-delivery`, the appetite's review set); this skill is how the check runs.
 
 ## Read
 
-The briefs of the stage, `design.md` (decisions, with accepted findings), the spec scenarios and the
-diff range the lead names. Nothing else: not the builders' conversations.
+From MEDIUM up: the fix diff (the range the lead names), the accepted findings (`design.md`), the
+brief items and the PR body (its security-surface line and its `Results` block). Not the stage's
+full diff: the `correctness` lens carries traceability (each brief item, `DEC-` and scenario has a
+change and a test).
+
+Where the stage's review run was skipped (small stage, the PR body says "review: skipped (small
+stage)"), no lens carried traceability: also read the stage diff and the spec scenarios.
+
+Nothing else: not the builders' conversations.
 
 ## Check
 
 1. Every brief item and every accepted finding is met: yes or no, each with evidence (a path and
    line, a command run and its exit code). No evidence is a no.
 2. Every finding re-labelled as Critical: agree or not, one line.
-3. Traceability, per `bdd-gherkin`: each scenario of the stage is covered by a test, and each test
-   names its scenario.
-4. The cold-reader rule is in `epic-delivery` `references/stage-loop.md`, step 5.
+3. Only for a stage whose review was skipped: traceability, per `bdd-gherkin`: each scenario of the
+   stage is covered by a test, and each test names its scenario. Otherwise the `correctness` lens
+   did it; do not re-read the stage to repeat it.
+4. The security-surface line of the PR body, tested against the diff and the definition in
+   `epic-delivery` (`references/stage-loop.md`, Prepare). On "yes", a tester result line must exist
+   in `Results`. A wrong or missing line, or "yes" with no tester line, is an unmet item.
+5. Each Critical of the tester or CI accepted before the check has its `role=late` result line in
+   `Results`. A missing one is an unmet item. A Critical accepted after the check is not yours: the
+   lead writes its line when accepting it.
+6. The cold-reader rule is in `epic-delivery` `references/stage-loop.md`, step 5.
 
 ## Report
 

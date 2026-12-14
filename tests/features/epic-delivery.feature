@@ -2,6 +2,8 @@
 # openspec/changes/lean-delivery (DEC-3..DEC-9, DEC-13; FC-1..FC-8);
 # openspec/changes/delivery-process-and-tools (DEC-1, DEC-3..DEC-7, DEC-18; D-1..D-8), each scenario
 # below naming its DEC-/D- ids and the `epic-delivery` spec requirement it follows.
+# openspec/changes/stage-sessions (DEC-1, DEC-3, DEC-4, DEC-11; D-1, D-4, D-6; stage 1 and stage 2 scenarios;
+# stage 2: DEC-5, DEC-6, DEC-8, DEC-9, DEC-13; D-6..D-11, D-15).
 # Run by hand per CLI on a real EPIC; no step definitions (skillery runs no model in CI).
 Feature: The lead delivers a gated PLAN with a team scaled to the appetite
   The main session leads; members build, review and check; people validate once per EPIC.
@@ -21,21 +23,30 @@ Feature: The lead delivers a gated PLAN with a team scaled to the appetite
 
     Examples:
       | appetite | screens         | risk     | challenge                                          | tester           | check                         |
-      | SMALL    | does not change | no risk  | one combined review pass (spec and structure)      | never            | the stage's full gates and CI |
-      | MEDIUM   | does not change | no risk  | two reviewers (L1 with L2; L3 with L4 and L5)      | on its condition | one fresh checker             |
-      | MEDIUM   | does not change | a risk   | the five review lenses in parallel                 | on its condition | one fresh checker             |
-      | LARGE    | changes         | no risk  | the five lenses and the UX lens in parallel        | on its condition | one fresh checker             |
+      | SMALL    | does not change | no risk  | one correctness+design run                         | never            | the stage's full gates and CI |
+      | MEDIUM   | does not change | no risk  | one correctness+design run                         | on its condition | one fresh checker             |
+      | MEDIUM   | does not change | a risk   | one correctness+design run, the risk named as a focus | on its condition | one fresh checker          |
+      | LARGE    | changes         | no risk  | one correctness+design run and the UX lens         | on its condition | one fresh checker             |
+      | LARGE    | does not change | a risk   | the deep review: correctness, design and security, three runs | on its condition | one fresh checker  |
 
-  # DEC-5; D-4. Spec: The loop scales with the appetite (no small-stage allowance below LARGE).
-  Scenario Outline: The small-stage allowance exists only from LARGE up
-    Given a <appetite> stage that adds 450 lines of low-risk change
+  # DEC-5; D-4. Spec: The loop scales with the appetite (a small stage skips the review from LARGE up).
+  Scenario Outline: A small stage skips the review only from LARGE up
+    Given a <appetite> stage that adds <added> lines outside the folders of `small_stage.exclude`, with no recorded risk
     When the lead chooses its review set
     Then <outcome>
 
     Examples:
-      | appetite   | outcome                                                                                              |
-      | MEDIUM     | the two-reviewer default applies and no allowance or decision is recorded                            |
-      | VERY LARGE | the lead may merge the lenses into two reviewers by a recorded decision; tester and checker stay separate |
+      | appetite   | added | outcome                                                                                                   |
+      | MEDIUM     | 100   | the correctness+design run applies; there is no small-stage skip                                          |
+      | VERY LARGE | 150   | no review run; the PR body gives the count, the command and `review: skipped (small stage)`; tester and checker stay |
+      | VERY LARGE | 151   | the correctness+design run applies                                                                        |
+
+  # DEC-6; D-3. Spec: The loop scales with the appetite (the tester on a security surface).
+  Scenario: The tester runs on a security surface even in a small stage
+    Given a LARGE stage that adds 90 lines and touches a security surface
+    When the lead runs the stage
+    Then the PR body says "security surface: yes" with the reason
+    And the adversarial tester runs, briefed with the security checklist
 
   # DEC-4; D-2. Spec: Findings pass a severity floor and a stage has one fix pass.
   Scenario Outline: Only a Critical finding becomes a fix
@@ -111,12 +122,100 @@ Feature: The lead delivers a gated PLAN with a team scaled to the appetite
       | fail                      | nothing is merged and the lead reads the pull request's state and the failing check first   |
 
   # DEC-1; D-1; flow-delivery DEC-3, D-4. Spec: One session runs an EPIC from its first stage to its archive.
-  Scenario: A stage ends with the note, then the same session goes on
+  # stage-sessions DEC-1, D-4, INV-3. Spec: One session runs one stage.
+  Scenario: A stage ends with the note, and the turn ends at the merge
     Given a stage whose check has passed
     When the lead closes the stage
     Then it commits the hand-over note, with Done, Decided since the PLAN, Open, Next and Prompt, as the pull request's last commit
-    And it starts the watch-and-merge command only after that commit
-    And after the merge it offers the compaction in one line and starts the next stage in the same session
+    And it runs the merge command only after that commit
+    And after the merge it writes the one line "stage 1 merged; start a fresh session: <Prompt>"
+    And it offers no "/compact", starts no Prepare for the next stage and ends its turn
+
+  # stage-sessions DEC-1, D-4. Spec: One session runs one stage (The last stage merges).
+  Scenario: The last build stage merges
+    Given the last build stage's pull request is merged
+    Then the lead writes the fresh-session line
+    And the fresh session that follows runs the acceptance demo, the docs decision and the archive
+
+  # stage-sessions DEC-11, D-1. Spec: Gates and tests print a verdict, not a log.
+  Scenario: A passing gate prints one line
+    Given an agent runs "quiet-gate.sh .gates/s1.log make validate"
+    And the command succeeds on commit "a1b2c3d"
+    Then stdout is the one line "PASS make validate @a1b2c3d log:.gates/s1.log"
+    And the exit code is 0
+    And the log holds the full output
+
+  Scenario: A huge failure prints at most 25 lines
+    Given a suite prints 40,000 lines and two tests fail
+    When an agent runs it through "quiet-gate.sh"
+    Then stdout holds the "FAIL" verdict line and the two failure lines, 25 lines at most
+    And the exit code is non-zero
+    And the log holds all 40,000 lines
+
+  Scenario: No failure line matches
+    Given a command fails and no line of its output matches a failure pattern
+    Then the failure lines are the last 20 lines of the log
+    And stdout plus stderr stay within 25 lines
+
+  Scenario: A verdict names its commit
+    Given the fix pass changes code after a green verdict "@a1b2c3d"
+    And the head is "e4f5a6b"
+    Then the verdict "@a1b2c3d" is not evidence for the head
+    And the gates run again
+
+  Scenario: A run past the timeout
+    Given the wrapped command runs past "QUIET_GATE_TIMEOUT"
+    Then the wrapper prints "FAIL <cmd> timeout" and exits non-zero
+
+  Scenario: A dirty tree
+    Given the working tree has uncommitted changes when the gate runs
+    Then the verdict reads "@<sha7>+dirty"
+    And no merge accepts it
+
+  Scenario: Logs are not committed
+    Given a gate writes ".gates/s1.log"
+    Then "git status" does not list the log, because ".gates/" is git-ignored
+
+  Scenario: A command that cannot start
+    Given the wrapped command is not found
+    Then the verdict reads "FAIL <cmd> @<sha7> log:<path>" with the shell's error line
+    And the exit code is non-zero
+
+  # stage-sessions DEC-3, D-6. Spec: The lead stays small.
+  Scenario Outline: The lead applies no chore itself
+    Given a finding that <change>
+    When the lead handles it
+    Then it briefs a fixer and does not edit the file itself
+    And no "lead-fixed" line is written
+
+    Examples:
+      | change                                                   |
+      | changes one line of a file the lead read and needs no test |
+      | changes six lines but needs a new test                   |
+
+  Scenario: A builder's diff
+    Given a builder reports its task done
+    Then the lead reads the report and "git diff --stat"
+    And it opens no file the report names
+
+  Scenario: A gate result
+    Given the full gates finish with 40,000 lines of output
+    Then the lead's context holds the verdict line and at most 20 failure lines
+    And the log stays unread
+
+  # stage-sessions DEC-4. Spec: A pull request is watched and merged by one command (A red check under local-gates).
+  Scenario: A red check under local gates
+    Given the repository merges on "local-gates"
+    And a CI run is red
+    When the lead runs the merge command
+    Then the command prints "ci: red (advisory)" and merges
+    And the red run is a follow-up
+
+  # stage-sessions DEC-4, D-2. Spec: The lead holds the grant by default and building asks nothing.
+  Scenario: A repository that names no merge policy
+    Given a repository's "AGENTS.md" and rules name no "merge-on"
+    Then the lead merges on "local-gates" within the grant
+    And merges on CI only where the repository says "merge-on: ci"
 
   # DEC-1; D-1, D-11; flow-delivery D-4. Spec: One session runs an EPIC from its first stage to its archive (The session ended between stages).
   Scenario: A session that ended between stages resumes from the note alone
@@ -261,16 +360,13 @@ Feature: The lead delivers a gated PLAN with a team scaled to the appetite
     And the full gates run once after the fix pass, then CI
     And no reviewer re-runs the test suite
 
-  # test-suite-care D-12, D-35, D-38, D-46, D-51. Spec epic-delivery: a stage's adversarial tests are distilled.
-  Scenario: A stage's adversarial tests are distilled
-    Given the tester reported forty tests, each with what it attacks and whether it failed on its first run
-    And three failed on their first run and the lead accepted their findings
-    When the builder of the stage's one fix pass sorts the tests by the rule
-    Then it keeps the three, any test that alone covers a scenario and one property per PLAN invariant, in files named by feature
-    And it deletes the rest and returns the kept list, the deleted list and the refactoring opportunities it saw
-    And the lead confirms the lists before the gate run that checks the pass
-    And no second fix pass follows
-    And the stage PR lists each deleted test with its reason
+  # stage-sessions DEC-9, D-11 (stage 2). Spec epic-delivery: The adversarial tester works by stated methods (removes the requirement "A stage's adversarial tests are distilled").
+  Scenario: The tester maps each invariant to its test and no post-hoc sort follows
+    Given the PLAN holds three invariants and a stage's builders' tests prove two of them
+    When the tester is dispatched
+    Then its report names the existing test and its assert for each of the two proven invariants
+    And it writes one test, in the capability's feature file, for the third
+    And the fix pass sorts no tests and deletes none of the tester's tests except one under the floor
 
   # harden-checks-and-tests D-53. Spec epic-delivery: The adversarial tester works by stated methods (A stage that changes a parser).
   @manual
@@ -308,14 +404,6 @@ Feature: The lead delivers a gated PLAN with a team scaled to the appetite
     Then it writes no test for that invariant
     And its report's row names that test and its assert
 
-  # harden-checks-and-tests D-56. Spec epic-delivery: A stage's adversarial tests are distilled (A property already proven by a kept test).
-  @manual
-  Scenario: A property already proven by a kept test is deleted
-    Given the tester, run right after the riskiest task, wrote a property that passed on its first run
-    And a later builder's test of the same stage asserts the same invariant
-    When the builder of the stage's one fix pass sorts the tests
-    Then it deletes the property with the reason "already proven by" and that test's name
-
   Scenario Outline: Builders work through the code tools, not the shell
     Given a builder on a programming task in a session that <has>
     When it needs to <need>
@@ -349,3 +437,74 @@ Feature: The lead delivers a gated PLAN with a team scaled to the appetite
       | changed                                         | next                                                 |
       | changed installation                            | the docs stage runs before the archive               |
       | changed none of use case, architecture, install or user-facing behaviour | the lead records "no docs owed" and archives |
+
+  # stage-sessions DEC-8; D-7, D-8 (stage 2). Spec: The loop scales with the appetite (The verifier reads narrowly).
+  Scenario: The verifier reads narrowly
+    Given a MEDIUM stage whose fix pass changed 30 lines and whose review run accepted two findings
+    When the verifier runs after the fix pass
+    Then it reads the 30-line fix diff, the two accepted findings and the brief items
+    And it does not read the stage's full diff
+
+  # stage-sessions DEC-8; D-8 (stage 2). Spec: The loop scales with the appetite (Traceability sits in the correctness lens).
+  Scenario: Traceability sits in the correctness lens
+    Given a brief item of a MEDIUM stage has no change or no test in the diff
+    When the `correctness` run reviews the stage
+    Then it reports the item as a finding
+    And the verifier does not re-read the stage to find it
+
+  # stage-sessions DEC-8; D-7 (stage 2). Spec: The loop scales with the appetite (A small stage of a large EPIC).
+  Scenario: A small stage of a large EPIC has no review run, so the verifier also reads the diff
+    Given a stage of a VERY LARGE EPIC that is not its last adds 90 lines outside tests and docs
+    And no risk is recorded and no security surface is touched
+    When the lead runs the stage
+    Then no review run is dispatched
+    And the PR body says "review: skipped (small stage)" with the count
+    And the verifier runs and also reads the stage diff
+
+  # stage-sessions DEC-6; D-6, D-15 (stage 2). Spec: Each check runs once, at its moment, with one owner (Impact and change check).
+  Scenario: No impact at stage start or before the commit
+    Given a stage of three tasks whose `tasks.md` lines carry their impact lines
+    When the lead prepares the stage and later commits it
+    Then it runs no "impact" at the start and no "detect_changes" before the commit
+    And each brief carries its task's impact lines, at most ten, copied from "tasks.md"
+
+  # stage-sessions DEC-6; D-6 (stage 2). Spec: Each check runs once, at its moment, with one owner (A builder wants the blast radius).
+  Scenario: A builder wants the blast radius
+    Given a builder needs the impact of a symbol it changes
+    When it looks for it
+    Then it reads it from the brief
+    And it calls no GitNexus tool
+
+  # stage-sessions DEC-5; D-9 (stage 2). Spec: One task per brief (Three small tasks).
+  Scenario: Three small tasks go to one builder
+    Given a stage has three consecutive tasks marked "· small 40", "· small 50" and "· small 30"
+    When the lead writes the briefs
+    Then it sends one brief with the three tasks to one builder
+    And the builder's report holds three sections
+
+  # stage-sessions DEC-5; D-9 (stage 2). Spec: One task per brief (A bundle over the limit).
+  Scenario: A bundle over the limit is split
+    Given the sum of "n" of the marked tasks bundled so far is 150
+    And the next marked task says "· small 20"
+    And "small_stage.max_added_lines" is 150
+    When the lead writes the briefs
+    Then the next task goes to a new builder
+
+  # stage-sessions DEC-5; D-9 (stage 2). Spec: One task per brief (The riskiest task stands alone; An unmarked task).
+  Scenario Outline: A riskiest or unmarked task has its own builder
+    Given a stage whose <task> sits between two tasks marked "· small"
+    When the lead writes the briefs
+    Then that task has its own builder
+    And the marked tasks do not bundle with it
+
+    Examples:
+      | task                       |
+      | riskiest task              |
+      | task with no small mark    |
+
+  # stage-sessions DEC-5; flow-delivery D-6. Spec: One task per brief (A long brief).
+  Scenario: A long brief is noted and not interrupted
+    Given a builder's run took three times "task_target_minutes"
+    When the lead writes the hand-over note
+    Then the note lists the run under Open
+    And the run was not interrupted

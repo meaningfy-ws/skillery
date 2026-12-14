@@ -8,6 +8,8 @@ Run:  PYTHONPATH=<this folder> PYTEST_ADDOPTS="-p phase_times --phase-times-out=
   file of their own: <out>.fixtures without xdist, <out>.<worker id> under xdist.
   {"fixture": name, "scope": scope, "test": nodeid, "seconds": float}
   Read <out> for phases and every <out>.* for fixtures.
+- The files are appended to, so a command with several pytest sessions keeps every session; give
+  each run a fresh <out> folder, or a rerun doubles the rows.
 
 Standard library and pytest's hooks only; writes nothing but those files.
 """
@@ -30,8 +32,9 @@ def pytest_configure(config):
     if not out:
         return
     worker = getattr(config, "workerinput", {}).get("workerid")
-    phases = None if worker else open(out, "w", encoding="utf-8")
-    fixtures = open(f"{out}.{worker or 'fixtures'}", "w", encoding="utf-8")
+    # append: a command that runs several pytest sessions (unit, feature, ...) keeps every session
+    phases = None if worker else open(out, "a", encoding="utf-8")
+    fixtures = open(f"{out}.{worker or 'fixtures'}", "a", encoding="utf-8")
     config.stash[_KEY] = (phases, fixtures)
 
 

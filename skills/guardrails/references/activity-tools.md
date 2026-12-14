@@ -13,17 +13,17 @@ output to a file (`SKILL.md` §6, tool output).
 <!-- GENERATED:inventory:activities -->
 | Activity | Agents | Claude Code | Fallback |
 |---|---|---|---|
-| Read code by symbol | implementer, code-reviewer | `mcp__serena__find_symbol` | `Grep`, then `Read` of the range |
-| Find references | implementer, code-reviewer | `mcp__serena__find_referencing_symbols` | `Grep` for the name |
-| File overview | implementer, code-reviewer | `mcp__serena__get_symbols_overview` | `Grep` for definitions |
+| Read code by symbol | implementer | `mcp__serena__find_symbol` | `Grep`, then `Read` of the range |
+| Find references | implementer | `mcp__serena__find_referencing_symbols` | `Grep` for the name |
+| File overview | implementer | `mcp__serena__get_symbols_overview` | `Grep` for definitions |
 | Edit a symbol body or insert beside it | implementer | `mcp__serena__replace_symbol_body`, `mcp__serena__insert_after_symbol` | `Edit` |
 | Replace text in a file (not a symbol) | implementer | `Edit` | none |
-| Rename in an indexed repository | lead | `mcp__gitnexus__rename` | `mcp__serena__rename_symbol`; never find-and-replace |
-| Rename a symbol outside an indexed repository | lead | `mcp__serena__rename_symbol` | `Grep` for the name, then `Edit` each site; never find-and-replace |
-| Delete a symbol safely | lead | `mcp__serena__safe_delete_symbol` | `Grep` for references first, then `Edit` |
-| Diagnostics for a file | lead, implementer, code-reviewer | `mcp__serena__get_diagnostics_for_file` | the project's lint or type check through `Bash` |
+| Rename in an indexed repository |  | `mcp__gitnexus__rename` | `mcp__serena__rename_symbol`; never find-and-replace |
+| Rename a symbol outside an indexed repository |  | `mcp__serena__rename_symbol` | `Grep` for the name, then `Edit` each site; never find-and-replace |
+| Delete a symbol safely |  | `mcp__serena__safe_delete_symbol` | `Grep` for references first, then `Edit` |
+| Diagnostics for a file | implementer | `mcp__serena__get_diagnostics_for_file` | the project's lint or type check through `Bash` |
 | Structural search (ast-grep) | implementer | `mcp__ast-grep__find_code` | `Grep` |
-| Impact and change check (GitNexus); builders and reviewers take the result from the lead's brief | lead | `mcp__gitnexus__impact`, `mcp__gitnexus__detect_changes`, `mcp__gitnexus__context` | `Grep` for callers; warn that no impact check ran |
+| Impact and change check (GitNexus); builders and reviewers take the result from the lead's brief |  | `mcp__gitnexus__impact`, `mcp__gitnexus__detect_changes`, `mcp__gitnexus__context` | `Grep` for callers; warn that no impact check ran |
 | Read a file or a range | lead, implementer, code-reviewer, adversarial-reader | `Read` | `Bash` with a ranged read |
 | Edit a file | lead, implementer | `Edit`, `Write` | none: never `Bash` (`sed -i`, an inline script, a heredoc), which the `no-shell-edits` mod denies; if `Edit` is refused, stop and report |
 | Search text | lead, implementer, code-reviewer, adversarial-reader | `Grep`, `Glob` | `Bash` with `grep` or `find` |

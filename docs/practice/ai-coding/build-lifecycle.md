@@ -112,7 +112,7 @@ graph TD
         GATE{"Clarity gate\n>= 9/10?"}
         BDD["BDD features + test data\n(bdd-gherkin)"]
         TDD["Build, stage by stage (TDD)\n(team-lead + implementer - epic-delivery)"]
-        REVIEW{"Challenge, decide, check\n(code-reviewer + checker)"}
+        REVIEW{"Challenge, decide, check\n(code-reviewer + verifier)"}
         ACCEPT{"Acceptance demo\n(developer)"}
         ARCHIVE["Archive\nspec-stewardship -> openspec/specs/"]
     end

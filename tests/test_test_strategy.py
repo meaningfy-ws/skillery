@@ -231,6 +231,8 @@ TOKEN_HOMES = {
     "TestmonException": "test-strategy/references/software.md",
     "COMPOSE_PROJECT_NAME": "project-setup/references/testing-setup.md",
 }
+# A template recipe that applies the fix uses the token without stating the trap.
+TOKEN_USES = {"--testmon-forceselect": {"project-setup/assets/templates/test-queue/test-control.mk"}}
 
 
 def files_containing(root: Path, token: str) -> set[str]:
@@ -250,7 +252,7 @@ def files_containing(root: Path, token: str) -> set[str]:
 @pytest.mark.parametrize("token", sorted(TOKEN_HOMES))
 def test_real_repo_states_each_testmon_trap_in_one_home(token):
     home = TOKEN_HOMES[token]
-    found = files_containing(SKILLS, token)
+    found = files_containing(SKILLS, token) - TOKEN_USES.get(token, set())
     assert found == {home}, f"{token}: expected only {home}; found {sorted(found)}"
 
 

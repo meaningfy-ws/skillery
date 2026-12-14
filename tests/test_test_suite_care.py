@@ -86,6 +86,19 @@ def test_phase_times_failing_test_is_recorded_and_the_run_continues(pytester, mo
     assert calls == {"test_bad": "failed", "test_good": "passed"}
 
 
+# #434
+def test_phase_times_keeps_every_session_of_a_multi_session_run(pytester, monkeypatch):
+    monkeypatch.setenv("PYTHONPATH", str(SCRIPTS))
+    monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
+    pytester.makepyfile(test_one="def test_a():\n    pass\n", test_two="def test_b():\n    pass\n")
+    out = pytester.path / "out" / "phases.jsonl"
+    out.parent.mkdir()
+    for module in ("test_one.py", "test_two.py"):
+        pytester.runpytest_subprocess("-p", "phase_times", f"--phase-times-out={out}", module).assert_outcomes(passed=1)
+    lines = _jsonl(sorted(out.parent.glob("phases.jsonl*")))
+    assert {x["test"].split("::")[0] for x in lines if "phase" in x} == {"test_one.py", "test_two.py"}
+
+
 # T-2
 def test_phase_times_under_xdist_writes_each_line_once(pytester, monkeypatch):
     pytest.importorskip("xdist")
@@ -487,15 +500,17 @@ def test_waste_rows_checklist_rules_and_cited_numbers():
 
 
 # T-12
-def test_distilling_in_epic_delivery():
+def test_tester_maps_invariants_in_epic_delivery():
     briefs = (DELIVERY / "references/team-and-briefs.md").read_text()
     tester = briefs.split("## Adversarial tester", 1)[1].split("\n## ", 1)[0]
     assert "what it attacks" in tester and "failed on its first run" in tester
+    assert "a row per invariant" in tester and "`INV-` id" in tester and "proving test" in tester
     ledger = (DELIVERY / "references/stage-loop.md").read_text()
     row = next(line for line in ledger.splitlines() if line.startswith("| Adversarial tester |"))
-    assert row.rstrip(" |").endswith("Distilled in step 4")
+    assert row.rstrip(" |").endswith("Mapped per invariant in its report")
     feature = (ROOT / "tests/features/epic-delivery.feature").read_text()
-    assert "Scenario: A stage's adversarial tests are distilled" in feature
+    assert "Scenario: The tester maps each invariant to its test" in feature
+    assert "Scenario: A stage's adversarial tests are distilled" not in feature
 
 
 # T-15

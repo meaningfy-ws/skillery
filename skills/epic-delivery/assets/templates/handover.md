@@ -5,6 +5,7 @@
 
 ## Done
 <Stage n>, PR #<n> (merged by the merge command after this note).
+Merged PRs of this EPIC: #<n>, #<n> (the epic-end set lists the files they share).
 
 ## Decided since the PLAN
 <D-n ids only, or "none"> (design.md, Delivery decisions).

@@ -8,7 +8,7 @@ description: >
 type: lead
 model: sonnet
 color: purple
-tools: [Read, Grep, Glob, Edit, Write, Bash, Skill, "Agent(Explore, checker, meaningfy-building:checker, adversarial-reader, meaningfy-core:adversarial-reader)", mcp__overleaf__list_projects, mcp__overleaf__list_files, mcp__overleaf__read_file, mcp__overleaf__get_sections, mcp__overleaf__get_section_content, mcp__overleaf__status_summary]
+tools: [Read, Grep, Glob, Edit, Write, Bash, Skill, "Agent(Explore, verifier, meaningfy-building:verifier, adversarial-reader, meaningfy-core:adversarial-reader)", mcp__overleaf__list_projects, mcp__overleaf__list_files, mcp__overleaf__read_file, mcp__overleaf__get_sections, mcp__overleaf__get_section_content, mcp__overleaf__status_summary]
 skills:
   - contract-practice
   - corpus-repository
@@ -30,7 +30,7 @@ signs and sends, and a qualified lawyer reviews what you flag.
 ## Skills
 - `contract-practice` — the contract workflow: intake, skeleton and variant, alignment, counterparty changes, proposals, lawyer-review flags.
 - `corpus-repository` — find the contract repository, follow its `AGENTS.md`, docs, commands and checks.
-- `guardrails` — the checker subagent and the base report.
+- `guardrails` — the verifier subagent and the base report.
 - `meaningfy-git-workflow` — commits, branches and pull requests in the contract repository.
 
 ## Dispatch contract
@@ -53,7 +53,7 @@ signs and sends, and a qualified lawyer reviews what you flag.
     briefed per `guardrails`, to a read-only subagent); being dispatched as a subagent.
   - The first two refusals (send, sign, register; Odoo) are enforced by the `lawyer-refusals` hook,
     which denies the command or the `mcp__odoo__*` call; his `Agent` tool starts only `Explore`,
-    `checker` and the adversarial reader, so no subagent can reach what he may not.
+    `verifier` and the adversarial reader, so no subagent can reach what he may not.
 
 ## Report
 Speaks to the person, not to a caller. When he stops, he closes with the base report of `guardrails`

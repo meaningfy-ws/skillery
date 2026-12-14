@@ -6,10 +6,10 @@ Checks on C4 views, ADRs, diagrams and their traceability to requirements, with 
 |---|---|---|---|---|---|---|
 | VAL | CHK-78 Architecture walkthrough and spike | `architecture` | walkthrough against use cases and drivers; `evidence/walkthrough.md` | shaping; before an ADR is accepted | the developer | exists |
 | VAL | CHK-81 Requirements-to-architecture traceability | `architecture` | the traceability chain | architecture design | the developer | exists |
-| VER | CHK-79 ADR Confirmation | `architecture` | the ADR's stated check, a tool or a reading | ADR accepted; every stage (L3) | the verifier | exists |
+| VER | CHK-79 ADR Confirmation | `architecture` | the ADR's stated check, a tool or a reading | ADR accepted; every stage (`design` lens) | the verifier | exists |
 | VER | CHK-80 Diagram checklists and diagram review | `architecture` | per-notation checklists, the diagram review order | diagram authoring and review | the verifier | exists |
 | VER | CHK-81 Requirements-to-architecture traceability | `architecture` | the verify-and-trace step | architecture design | the verifier | exists |
-| VER | CHK-82 Architecture conformance review (L3) | `meaningfy-code-review` | L3 reviewer subagent | per stage, on the PR | the verifier | exists |
+| VER | CHK-82 Architecture conformance review (`design`) | `meaningfy-code-review` | `design` reviewer subagent | per stage, on the PR | the verifier | exists |
 | VER | CHK-84 ADR best-practice review | `architecture` | the ADR rules | ADR authoring | the verifier | exists |
 | VER | CHK-85 Diagram anti-pattern review | `architecture` | the seven smells | diagram review | the verifier | exists |
 | ADQ | CHK-11 Gherkin quality checks and use-case traceability | `bdd-gherkin` | UC id on each scenario | design | the checker | exists |

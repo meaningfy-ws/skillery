@@ -27,8 +27,9 @@ python <skill>/scripts/overlap.py <out>/.coverage --files > <out>/files.json
   (`coverage.xml`, an HTML folder) land in the repository: delete them, never commit them.
 - Timings come from run A only. On a loaded machine, report shares, not seconds.
 - `phases.jsonl` holds the phase lines; fixture lines go to `phases.jsonl.fixtures`, or to
-  `phases.jsonl.<worker>` under xdist: read them all. Give each run a fresh `<out>` folder, so no
-  file of an earlier run is read.
+  `phases.jsonl.<worker>` under xdist: read them all. The files are appended to, so a command with
+  several pytest sessions keeps every session; give each run a fresh `<out>` folder, so no file of
+  an earlier run is read.
 - Under xdist a session or module fixture is built once per worker: a saving from widening a scope
   is per worker, not per suite.
 - A test that fails or flakes in either run goes under *Not measured* and into no proposal.

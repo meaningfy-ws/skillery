@@ -623,6 +623,17 @@ def test_agents_last_line_for_one_warning_in_forty_spawns(tmp_path):
     assert data["line"] == "warnings 1 of 40 spawns (2.5 %)"
 
 
+def test_agents_last_line_counts_only_the_two_rules_the_switch_is_measured_on(tmp_path):
+    root = tmp_path / "projects"
+    _session(root, "s1", [], time.time())
+    hooks = [_warn("inventory")] * 5 + [_warn("kill-by-pattern"), _warn("spawn-model")]
+    _sub(root, "s1", "x1", "meaningfy-building:implementer", SONNET, "Goal", hooks=hooks)
+    data = json.loads(_agents(root)[1])
+    assert data["line"].startswith("warnings 1 of 1 spawns")
+    assert data["warnings"] == 1
+    assert data["total"]["warnings"] == {"inventory": 5, "kill-by-pattern": 1, "spawn-model": 1}
+
+
 def test_agents_selects_by_days_or_session_and_exits_1_with_no_match(tree, tmp_path):
     root, inv = tree
     assert _agents(tmp_path / "empty")[0] == 1

@@ -46,3 +46,22 @@ Feature: Each role runs inside its row of the inventory
       Then every column has a count for each agent type
       And no prompt or command text is printed
       And each Opus run outside its role is explained or fixed in the acceptance record
+
+  Rule: Plan attack, gate run and verification run as named agents (stage-sessions, stage 3)
+
+    # Traces to: stage-sessions, specs/role-inventory, "A plan attack is dispatched"; D-12, DEC-7
+    Scenario: A plan attack is dispatched
+      When the planner dispatches the attack on a PLAN
+      Then it spawns "plan-attacker", whose row names the model "sonnet" and the tools Read, Grep and Glob
+
+    # Traces to: stage-sessions, specs/role-inventory, "The verifier replaces the checker"; D-12, DEC-7
+    Scenario: The verifier replaces the checker
+      When "make lint" reads the inventory after the rename
+      Then the agent "verifier" stands in the "verifier" row
+      And "checker" stands in no list
+      And an "Edit" tool in "agents/verifier.md" fails the lint
+
+    # Traces to: stage-sessions, specs/role-inventory, "A gate run is dispatched"; D-12, DEC-7
+    Scenario: A gate run is dispatched
+      When the lead dispatches gate run 1
+      Then it spawns "gate-runner" and not a general-purpose subagent

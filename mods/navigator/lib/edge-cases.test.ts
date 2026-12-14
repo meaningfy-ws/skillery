@@ -325,7 +325,8 @@ import { modelAbove, overspawn, roleOf, secondCheck, unusedSkills } from './disp
 import { decideArchive, decideCommit, decideSpawn, reminder } from './strict.ts'
 import { modelAboveCaller } from './lean.ts'
 
-const THRESHOLDS = JSON.parse(readFileSync(join(REPO, 'skills/guardrails/assets/session-thresholds.json'), 'utf8'))
+// Without fresh_offer_at (D-3, covered in hygiene.test.ts): these tests pin the compact and boundary rules.
+const { fresh_offer_at: _freshAt, ...THRESHOLDS } = JSON.parse(readFileSync(join(REPO, 'skills/guardrails/assets/session-thresholds.json'), 'utf8'))
 const T = (() => { const t = thresholdsFrom(THRESHOLDS); assert.ok(t.ok); return t.thresholds })()
 const plan = (over: Partial<PlanInput> = {}): PlanInput => ({
   changed: [], added: [], tasks: '', design: '', proposal: '', ignore: [], changeId: 'navigator', ...over })
@@ -333,7 +334,7 @@ const pkeys = (over: Partial<PlanInput>) => planDrift(plan(over)).map(w => w.key
 const hyg = (events: string[], contextPercent: number, openUnticked = true) =>
   offer({ ok: true, thresholds: T }, { events: events as never, contextPercent, idleMinutes: 0, cleanTree: true, openUnticked })
 const planWarn = (key: string) => ({ key, message: key, remedy: 'openspec-update-change navigator', owner: 'epic-planning' })
-const planRead = (...ks: string[]): Signal => ({ kind: 'PlanRead', id: id(), warnings: ks.map(planWarn), truncated: false, added: 0 })
+const planRead = (...ks: string[]): Signal => ({ kind: 'PlanRead', id: id(), warnings: ks.map(planWarn), truncated: false, added: 0, smallAdded: 0 })
 const setMode = (mode: 'loose' | 'strict'): Signal => ({ kind: 'SetMode', id: id(), mode })
 const turnEnd = (contextPercent: number): Signal => ({ kind: 'TurnEnded', id: id(), turnId: id(), contextPercent, cleanTree: true, at: 9 })
 // A spawn is counted when it is asked, before it runs (DD-41): what register.tsx sends first.
@@ -498,15 +499,15 @@ test('s3 roleOf: a role regex that does not compile classes as other and never t
   assert.doesNotThrow(() => run(workflows([w]), read(change(3, 9)), spawnS('general-purpose', '(')))
 })
 
-test('s3 PD-8: one reviewer per turn over three turns is fine on SMALL; two in a turn over-spawn; LARGE allows 3, and 6 on a recorded risk (D-4)', () => {
+test('s3 PD-8: one reviewer per turn over three turns is fine on SMALL; two in a turn over-spawn; LARGE allows 3, and 4 on a recorded risk (D-3)', () => {
   const s = run({ kind: 'ThresholdsRead', id: id(), raw: THRESHOLDS }, workflows(), read(change(3, 9, { appetite: 'SMALL' })),
     spawnS('code-reviewer'), turnEnd(10), spawnS('code-reviewer'), turnEnd(10), spawnS('code-reviewer'))
   assert.ok(!keys(s).some(k => k.startsWith('process:overspawn:')), keys(s).join())
   assert.equal(overspawn(epicDelivery, 'SMALL', 't', ['reviewer', 'reviewer']).length, 1)
   assert.equal(overspawn(epicDelivery, 'LARGE', 't', Array(3).fill('reviewer')).length, 0)
   assert.equal(overspawn(epicDelivery, 'LARGE', 't', Array(4).fill('reviewer')).length, 1)
-  assert.equal(overspawn(epicDelivery, 'LARGE', 't', Array(6).fill('reviewer'), true).length, 0)
-  assert.equal(overspawn(epicDelivery, 'LARGE', 't', Array(7).fill('reviewer'), true).length, 1)
+  assert.equal(overspawn(epicDelivery, 'LARGE', 't', Array(4).fill('reviewer'), true).length, 0)
+  assert.equal(overspawn(epicDelivery, 'LARGE', 't', Array(5).fill('reviewer'), true).length, 1)
   assert.equal(overspawn(epicDelivery, 'LARGE', 't', ['reviewer', 'checker', 'tester', 'other']).length, 0)
 })
 

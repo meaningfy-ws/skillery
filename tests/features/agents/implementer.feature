@@ -29,6 +29,14 @@ Feature: implementer turns one ready task into tested code and reports back
     Then it runs no GitNexus tool
     And it takes the blast radius of the symbols it changes from the brief
 
+  # Traces to: stage-sessions D-9, DEC-5; spec subagent-dispatch.
+  Scenario: A task list is worked in order and reported per task
+    Given the brief carries a list of consecutive tasks marked `· small <n>`
+    When the implementer works on the list
+    Then it works the tasks in order, test-first
+    And its report has one section per task, each with the base report fields
+    And it ticks a task's checkbox only when that task's tests are green
+
   # Traces to: DEC-11; D-15.
   Scenario: The report carries no impact summary
     When the implementer reports

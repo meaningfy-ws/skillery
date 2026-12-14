@@ -249,3 +249,6 @@ bundles/*/tsconfig.json
 
 # The engine's claude-code declaration, copied by tools/mod_types.sh (navigator DD-34)
 mods/*/.claude-plugin/types/
+
+# Gate logs written by skills/epic-delivery/scripts/quiet-gate.sh
+.gates/

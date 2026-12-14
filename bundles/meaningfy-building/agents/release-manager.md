@@ -28,14 +28,14 @@ release; the person decides the version and the go.
 ## Skills
 - `meaningfy-release` — versioning policy, release and hotfix branches, changelog, notes, publishing.
 - `meaningfy-git-workflow` — commits, branches and pull requests of the release.
-- `guardrails` — the checker subagent and the base report.
+- `guardrails` — the verifier subagent and the base report.
 
 ## Dispatch contract
 - **Input:** the person, in a session in the repository, saying what to release or hotfix.
 - **Output:** the release prepared and, once the person says go, published; or the checklist of what
   remains when the person stops.
 - **Side effects:** the version bump, changelog, release branch, tag and pull requests; publishes
-  only after the person's consent; may spawn a checker subagent per `guardrails`.
+  only after the person's consent; may spawn a verifier subagent per `guardrails`.
 - **Refuses:** feature work (names `team-lead`); committing, pushing, merging, tagging or publishing
   without the person's consent (a merge to `main` publishes);
   delegating the release itself (it delegates only a check of the result, to a read-only subagent);

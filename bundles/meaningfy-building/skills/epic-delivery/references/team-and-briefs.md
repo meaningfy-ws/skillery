@@ -13,9 +13,9 @@ The developer and the domain expert are people (`SKILL.md`, *The team*).
 | Lead | main session or `team-lead` agent | Declared (sonnet); per appetite, `guardrails` §5 | Every epic session. Never a subagent: it is the only one that talks to the developer |
 | Architect | `system-architect` agent | Declared (sonnet) | Shaping session |
 | Planner | `epic-planner` agent | Declared (opus) | Shaping only (an `epic-planner` session) |
-| Builder | `implementer` agent | Declared (sonnet) | Every task, every accepted fix, every spike |
-| Reviewer | `code-reviewer` agent, one per run of the appetite's review set (a lens or a lens group) | A single-lens run is `reviewer-single`, the agent's declared model; a grouped run (L1+L2 or L3+L4+L5) is `reviewer-merged`, so the lead passes that role's model when it spawns it (`guardrails/assets/role-inventory.json`) | Every stage, scaled by appetite |
-| Checker | `checker` agent | Declared (from the inventory) | Once per stage, where the appetite's set has one ([`epic-delivery.workflow.json`](../assets/workflows/epic-delivery.workflow.json)) |
+| Builder | `implementer` agent | Declared (sonnet) | Every task (or a bundle of small-marked tasks), every accepted fix, every spike |
+| Reviewer | `code-reviewer` agent, one per run of the appetite's review set (a lens or a lens group) | A single-lens run is `reviewer-single`, the agent's declared model; a run with `design` or a group is `reviewer-merged`, so the lead passes that role's model when it spawns it; `correctness` or `security` alone is `reviewer-single` (`guardrails/assets/role-inventory.json`) | Every stage, scaled by appetite |
+| Checker | `verifier` agent | Declared (from the inventory) | Once per stage, where the appetite's set has one ([`epic-delivery.workflow.json`](../assets/workflows/epic-delivery.workflow.json)) |
 | Adversarial tester | `implementer` with the tester brief | Declared (sonnet) | Opt-in, on its condition ([`stage-loop.md`](stage-loop.md), Prepare); from LARGE up right after the riskiest task |
 | UX designer | A general-purpose subagent with the design skills | `reviewer-merged` (inventory) | Screens in scope, any size (the UX review lens runs where the appetite's review set has `ux`, when screens changed) |
 
@@ -57,18 +57,22 @@ the command that renews the login, and spawns nothing until the person answers.
    (for a builder the *implementing* fields of `guardrails` `references/subagent-reports.md`, plus
    **Upstream findings**: every bug, gap or awkwardness met in any library, each marked *ours* or
    *external*, with a reproduction, or "none"; the lead routes them per the dependency rule), and
-   the line cap, `subagent_report_max_lines` of `session-thresholds.json`.
+   the line cap, `subagent_report_max_lines` of `session-thresholds.json`. A builder's gate runs
+   through `quiet-gate.sh <log> <cmd>`; its report holds the verdict line
+   (`PASS|FAIL <cmd> @<sha7> log:<log>`) in place of the gate's command, exit code and counts, never
+   pasted output.
    For the tester, a reviewer and the checker, the report ends in **the result line** (its one
    definition), written with `accepted=-`:
 
    ```text
    result: stage=<s> role=tester tests=<n> failed-first=<n> findings=<n> accepted=<n|->
-   result: stage=<s> role=reviewer lens=<L1+L2> findings=<n> accepted=<n|-> [critical=<n>]
+   result: stage=<s> role=reviewer lens=<correctness|design|security> findings=<n> accepted=<n|-> [critical=<n>]
    result: stage=<s> role=checker verdict=<pass|fail> findings=<n> accepted=<n|->
-   result: stage=<s> role=late source=<checker|tester|ci|after-merge> lens=<L1+L2> findings=<n> accepted=<n>
+   result: stage=<s> role=late source=<checker|tester|ci|after-merge> lens=<correctness|design|security> findings=<n> accepted=<n>
    ```
 
-   The lead writes each line again with `accepted=<n>` under `Results` in the PR body. A report
+   A grouped run writes one reviewer line per lens id. The lead writes each line again with
+   `accepted=<n>` under `Results` in the PR body. A report
    without it is incomplete: the lead returns it and re-runs nothing. `critical=<n>` is the
    accepted Criticals; when it is absent, `accepted` is read as Criticals, and the lead writes it
    when the developer chose to fix every finding. Only the lead writes `role=late`, for a Critical
@@ -103,6 +107,11 @@ principles, the fixer line and the report line; this page does not repeat them. 
 card's *Edits* line word for word, and never a blanket "commands need the sandbox disabled": that
 sends every step, file writes included, through Bash.
 
+**Bundle.** A brief may carry a list of consecutive tasks marked `· small <n>` in `tasks.md`, while
+the sum of `n` stays within `small_stage.max_added_lines` of the workflow file; the riskiest task and
+any unmarked task keep their own brief. The builder works the tasks in order, test-first, and its
+report has one section per task (the base report fields each); the lead commits one commit per task.
+
 **Worktrees.** The lead makes each builder's worktree (`git worktree add <path> <sha>`, outside the
 sandbox) inside a folder its session can edit: a git-ignored `.worktrees/` in the repository, or a
 folder the session was started with (`--add-dir`, `permissions.additionalDirectories`). A worktree
@@ -132,10 +141,8 @@ In a shared worktree a red check on a file outside the builder's scope is report
 does not block its report.
 
 A **fixer** is a builder whose task is a set of accepted findings, named by their `design.md`
-decision, except a light chore: at most ten lines in files the lead has already read in this
-stage and no new test, which the lead applies with Edit, naming it in the commit body
-(`lead-fixed: <finding id>`). Its brief is the card, whose *Fixer only* line is the bound and the
-one pass.
+decision; every accepted finding goes to a fixer brief, however small. Its brief is the card,
+whose *Fixer only* line is the bound and the one pass.
 
 A **spike** is a builder whose task is one question; it ends with yes or no and the
 evidence in `evidence/spike-<topic>.md`, and its code is not kept.
@@ -146,9 +153,11 @@ evidence in `evidence/spike-<topic>.md`, and its code is not kept.
 > cases, bad input, failures, limits. Tests only, never production code. **Method:** one property
 > per invariant in the PLAN's `## Invariants`, or per error-matrix row if none;
 > name the test and assert that already proves it, else write one (checklist rules 10 and
-> 22). No Python changed: say so and report edge cases tried by hand. **Read:** the stage's tasks, scenarios
+> 22), and report it per invariant: a row with the `INV-` id and its proving test, existing or
+> new. Nothing is sorted or deleted afterwards: every test written stays. No Python changed: say so and report edge cases tried by hand. **Read:** the stage's tasks, scenarios
 > and diff range (run right after the riskiest task: that task's diff only). **Standing rules:** as
-> for the builder. **Report:** base report + a row per property and per test added: what it attacks
+> for the builder. **On a security surface:** the security checklist of the `security` lens's
+> region in `meaningfy-code-review`, and the attacks written as tests. **Report:** base report + a row per invariant (`INV-` id, proving test existing or new) and per property and test added: what it attacks
 > (or "none" and why), the test (new or existing), the method, failed on its first run (docstring
 > "found <defect id>" or "probe of <decision id>") + each failing test with what it shows +
 > Upstream findings, the result line, at most `<subagent_report_max_lines>` lines.
@@ -158,17 +167,22 @@ upstream issue, not a fix here. A report on a Python stage without its property 
 
 ## Reviewer
 
-> **Goal:** review stage `<s>` of `<id>` through lens `<Ln>`. Read-only. **Read:** the diff range,
+> **Goal:** review stage `<s>` of `<id>` through lens `<correctness|design|security>`, or the
+> group the brief names. Read-only. **Read:** the diff range,
 > `design.md`, the ADRs the stage touches, the stage's gate report. Do not re-run the suite: a
-> missing or red gate run is a finding. **Report:** findings by priority per
+> missing or red gate run is a finding. **Skip list:** what the project's static checks already
+> enforce (lint, types, formatting, architecture), taken from its *Checks* block; the reviewer
+> does not report it. **Report:** findings by priority per
 > `meaningfy-code-review`, any workaround of our library as a finding, and the result line, at
 > most `<subagent_report_max_lines>` lines.
 
-Where the appetite's set is one pass or two grouped runs (the default from MEDIUM up;
-`SKILL.md`, *Review sets*), the brief names the appetite and the lenses each reviewer
-covers. A grouped run is the `reviewer-merged` role: the lead passes the model the inventory names for
-it (`guardrails/assets/role-inventory.json`); a single-lens run is `reviewer-single`, the agent's
-declared model. The lenses are owned by `meaningfy-code-review`.
+The brief names the appetite and the lenses each reviewer covers, as the workflow file's set says
+(`SKILL.md`, *Review sets*), and a recorded risk as a focus. A run with `design` or a group is
+the `reviewer-merged` role: the lead passes the model the inventory names for it
+(`guardrails/assets/role-inventory.json`); `correctness` or `security` alone is `reviewer-single`,
+the agent's declared model. For the epic-end set the brief lists the input of the stage loop
+(Challenge). Under the option **fix every finding** the brief says the report cap is lifted. The
+lenses are owned by `meaningfy-code-review`.
 
 ## Checker
 
@@ -177,6 +191,7 @@ declared model. The lenses are owned by `meaningfy-code-review`.
 > diff range. **Check:** per `stage-check`. **Report:** base report + the verdict per item and the
 > result line, at most `<subagent_report_max_lines>` lines.
 
+The agent is `verifier`; the role token, the result line `role=checker` and the matrix key stay `checker`.
 Read `stage-check` when you brief the checker: it adds what the checker verifies and how it reports.
 The checker is the stage's four-eyes pass, and the cold reader too when the stage changed no how-to
 or tutorial page; when it did, the lead also dispatches a cold reader per `technical-writing`, a

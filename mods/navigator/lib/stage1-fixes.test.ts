@@ -74,4 +74,6 @@ test('D-21.6 one name for the archive folder', () => {
 test('D-22 x D-21.2: revive keeps a stored planAdded count and drops a wrong type', () => {
   assert.equal(revive({ ...EMPTY, planAdded: 412 }).planAdded, 412)
   assert.equal(revive({ ...EMPTY, planAdded: 'x' }).planAdded, null)
+  assert.equal(revive({ ...EMPTY, smallAdded: 2500 }).smallAdded, 2500)
+  assert.equal(revive({ ...EMPTY, smallAdded: 'x' }).smallAdded, null)
 })

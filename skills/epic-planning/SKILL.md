@@ -76,21 +76,28 @@ a file (form: `epic-delivery`).
    The PLAN's depth follows the appetite: a TINY or SMALL PLAN keeps the sections
    the gate scores and stays short in each. For every test the PLAN moves or rewrites, it lists the
    lane that still runs it in CI and what it still proves.
+   **Spec deltas** (`changes/<id>/specs/`): at LARGE and above one subagent writes them
+   (`guardrails`, *Subagent dispatch*), also on a re-shape; at TINY to MEDIUM you write them
+   inline, unless the developer asks for subagents (then at any appetite). Writing them inline at LARGE or above is a deviation: record it as a `DEC-` in
+   `design.md`, with the reason.
    **An oversized task is split at planning time.** Each task changes at most `task_max_files`
    files of `guardrails`' `assets/session-thresholds.json` (generated files aside), carries one
    behaviour (one scenario, or one outcome of the EPIC's solution outline, checked by one
    acceptance line), and has no HIGH or CRITICAL impact where the project has a code index (run
    `impact` on its symbols). A task over any limit is split before the gate; delivery briefs one
-   task at a time.
+   task at a time. Paste each task's `impact` lines into its `tasks.md` entry, at most 10 (delivery
+   runs none). Mark a task small enough to share a builder with `· small <n>`, `n` its estimated added
+   lines outside tests and docs. Two adjacent stages merge only when their combined lines stay within
+   the workflow file's `small_stage.max_added_lines` and neither holds the riskiest task.
    The design half also holds an `## Invariants` section: each row addresses all six write-path kinds
    and names a test per path, and the gate checks it; no accepted gap waives that item. Read
    `references/invariants.md` when you write the section: it adds the six kinds, the test rule, the
    empty and unconfirmed cases and a worked example.
-7. **Attack the PLAN.** Before the gate, try to break it: at LARGE and above one subagent
-   attacks (`guardrails`, *Subagent dispatch*), at TINY to MEDIUM you attack it inline. Find the input, state or order of events under which it fails,
+7. **Attack the PLAN.** Before the gate, try to break it: at LARGE and above the named
+   agent `plan-attacker` attacks (`guardrails`, *Subagent dispatch*), at TINY to MEDIUM you attack it inline. Find the input, state or order of events under which it fails,
    and the assumption which, if false, sinks it. Each counterexample becomes an error-matrix row,
    a `RISK-` entry or a PLAN fix. The gate checks the PLAN is clear; this checks it holds.
-8. **Gate the PLAN** (full `clarity-gate`, ≥9/10; run 1 by one subagent at LARGE and above,
+8. **Gate the PLAN** (full `clarity-gate`, ≥9/10; run 1 by the named agent `gate-runner` at LARGE and above,
    inline at TINY to MEDIUM; run 2 always inline; when the developer asks for subagents, they
    attack and run both gate runs at any appetite, and you keep the decisions and the questions). Score the
    `design.md`+`tasks.md` pair. Block progression to BDD/implementation until it passes. Below 9: list the specific gaps and **revise
@@ -135,8 +142,8 @@ this is how an initiative becomes several, in order:
    whole EPIC starts after the other is archived. Two EPICs that only edit the same files both
    start; the second to land rebases, and its proposal says so.
 
-The session ends with each EPIC's PLAN gated and its scenarios signed off; an EPIC shaped without
-a PLAN gets one here. After slicing, each EPIC is shaped and planned in a fresh session started
+The session ends with each EPIC's `proposal.md` committed and its scenarios signed off; the PLAN is
+derived and gated in a fresh planning session. After slicing, each EPIC is shaped and planned in a fresh session started
 from the hand-over note (`epic-delivery`'s `assets/templates/handover.md`); the reset is mandatory.
 
 ## Rules

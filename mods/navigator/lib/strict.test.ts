@@ -72,14 +72,18 @@ test('DD-5 in Orca the model is told to ask the person, who can type /navigator;
   assert.doesNotMatch(archive.deny, WAY_OUT)
 })
 
-test('D-6 the default is strict: EMPTY, and a repository whose files name no mode', () => {
-  assert.equal(EMPTY.mode.repo, 'strict')
-  const mode = resolveWorkflows([{ path, text: readFileSync(join(REPO, path), 'utf8') }], []).mode
+test('D-39 the default is loose: EMPTY, and a repository whose files name no mode; a file naming strict opts in', () => {
+  assert.equal(EMPTY.mode.repo, 'loose')
+  const defaults = [{ path, text: readFileSync(join(REPO, path), 'utf8') }]
+  assert.equal(resolveWorkflows(defaults, []).mode, 'loose')
+  const optIn = [{ path: 'docs/navigator/x.workflow.json', text: '{"name": "epic-delivery", "extends": "epic-delivery", "mode": "strict"}' }]
+  const mode = resolveWorkflows(defaults, optIn).mode
   assert.equal(mode, 'strict')
-  const s = run(started(), { kind: 'WorkflowsRead', id: id(), workflows, errors: [], mode, at: 1 },
+  const build = (m: 'loose' | 'strict') => run(started(), { kind: 'WorkflowsRead', id: id(), workflows, errors: [], mode: m, at: 1 },
     { kind: 'ChangeRead', id: id(), change, openChanges: 1, at: 2 }, { kind: 'SkillLoaded', id: id(), name: 'epic-delivery', at: 3 })
-  // epic-delivery is a building workflow: strict warns there (DD-32); loose would say nothing
-  assert.ok('warn' in decideCommit(s))
+  // epic-delivery is a building workflow: strict warns there (DD-32); loose says nothing
+  assert.ok('warn' in decideCommit(build(mode)))
+  assert.deepEqual(decideCommit(build('loose')), { allow: true })
 })
 
 test('DD-32 building: a commit or an archive that breaks the workflow is allowed with a warning that names the keys to record', () => {
@@ -96,7 +100,7 @@ test('DD-32 building: a commit or an archive that breaks the workflow is allowed
   assert.deepEqual(decideCommit(run(started(), ...read('loose', workflows))), { allow: true })
 })
 
-test('D-6 a malformed repository file keeps the repository strict: its mode text is not read', () => {
+test('D-39 a malformed repository file keeps the repository strict: its mode text is not read', () => {
   const bad = resolveWorkflows([{ path, text: readFileSync(join(REPO, path), 'utf8') }],
     [{ path: 'docs/navigator/x.workflow.json', text: '{"name": "epic-delivery", "extends": "epic-delivery", "mode": "loose", "title": 3}' }])
   assert.equal(bad.mode, 'strict')

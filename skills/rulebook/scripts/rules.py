@@ -26,6 +26,7 @@ from pathlib import Path
 RULES_DIR = "08 How to/Rules"
 PLAYBOOKS_DIR = "08 How to/Playbooks"
 PROPOSED_DIR = "00 Inbox/proposed"
+PLAYBOOK_FULL_MAX = 600  # words: a longer playbook loads as its outline, the owner's text is read on demand
 TYPES = ("trigger", "preference", "default-with-exception", "constraint", "procedure", "checklist",
          "selection-heuristic", "parameter", "convention", "escalation", "quality-criterion", "principle")
 STRENGTHS = {"soft": 1, "default": 2, "hard": 3}
@@ -517,11 +518,28 @@ def cmd_reported(args) -> int:
     return 0
 
 
+def _playbook_block(pb, vault: Path, full: bool) -> list[str]:
+    """The playbook lines of `load`: the whole body, or for a long one its headings and where to read the rest."""
+    body = pb.body.strip()
+    words = len(body.split())
+    if full or words <= PLAYBOOK_FULL_MAX:
+        return [f"PLAYBOOK {pb.path.stem}", body]
+    headings, fenced = [], False
+    for ln in body.splitlines():
+        if ln.lstrip().startswith(("```", "~~~")):
+            fenced = not fenced
+        elif not fenced and re.match(r"#{1,6} \S", ln):
+            headings.append(ln)
+    where = pb.path.relative_to(vault).as_posix() if pb.path.is_relative_to(vault) else pb.path.name
+    return [f"PLAYBOOK {pb.path.stem} (outline of {words} words)", *headings,
+            f"Read the sections you need in \"{where}\", or load --full-playbook for the whole text."]
+
+
 def cmd_load(args) -> int:
     vault, repo = find_stores()
     rules, active, skipped = _merged_index(vault, repo)
     pb = read_playbooks(vault).get(args.activity) if vault else None
-    out = [f"PLAYBOOK {pb.path.stem}", pb.body.strip()] if pb and not args.brief else []
+    out = _playbook_block(pb, vault, args.full_playbook) if pb and not args.brief else []
     out += skipped
     shown, conflicts = _applicable(_context(args), rules, active)
     out += [_line(i, rules[i]) for i in shown]
@@ -1062,6 +1080,8 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("load", parents=[ctx], help="print the rules that apply to an activity and context")
     s.add_argument("--activity", required=True)
     s.add_argument("--brief", action="store_true", help="omit the playbook, for pasting into a subagent brief")
+    s.add_argument("--full-playbook", action="store_true",
+                   help=f"print a playbook of more than {PLAYBOOK_FULL_MAX} words in full, not as its outline")
     s.set_defaults(func=cmd_load)
     s = sub.add_parser("check", parents=[ctx], help="run the check patterns on a file, or on the golden examples")
     s.add_argument("--activity")

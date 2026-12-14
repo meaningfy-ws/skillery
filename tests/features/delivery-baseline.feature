@@ -1,5 +1,7 @@
 # Traces to: openspec/changes/delivery-economy/design.md D-13 (DEC-8, DEC-13).
 # Run by hand at task 3.8, only after the owner approved its cost (O-2).
+# TODO: not run yet. role-rules left it (its DEC-6) and review-restructure closed without it; run it
+# on the next stage that uses the new review sets, and record it in that change's acceptance evidence.
 Feature: The saving is measured on comparable stages
   The change is kept because it costs less and finds the same, not because it looks lighter.
 

@@ -34,16 +34,16 @@ test('defaultSources: the installed data/workflows, else the host skills\' asset
   assert.deepEqual((await defaultSources(source, '/p')).map(s => s.path), ['/p/skills/a/assets/workflows/a.workflow.json', '/p/skills/z/assets/workflows/z.workflow.json'])
 })
 
-test('workflowsSignal: repo files override, paths are relative to the root, the mode follows D-6', async () => {
-  const fs = memory({ '/p/data/workflows/d.workflow.json': WF('d'), '/r/docs/navigator/d.workflow.json': WF('d', 'loose') })
+test('workflowsSignal: repo files override, paths are relative to the root, the mode follows D-39', async () => {
+  const fs = memory({ '/p/data/workflows/d.workflow.json': WF('d'), '/r/docs/navigator/d.workflow.json': WF('d', 'strict') })
   const s = await workflowsSignal(fs, { id: 'w1', root: '/r', pluginRoot: '/p', at: 5 })
   assert.equal(s.kind, 'WorkflowsRead')
   if (s.kind !== 'WorkflowsRead') return
-  assert.equal(s.mode, 'loose')
+  assert.equal(s.mode, 'strict')
   assert.equal(s.workflows[0]!.source, 'docs/navigator/d.workflow.json')
   assert.equal(s.at, 5)
   const none = await workflowsSignal(fs, { id: 'w2', root: null, pluginRoot: '/p', at: 5 })
-  assert.equal(none.kind === 'WorkflowsRead' && none.mode, 'strict')
+  assert.equal(none.kind === 'WorkflowsRead' && none.mode, 'loose')
 })
 
 test('changeSignal: no root is no change; an open change is read with its tasks; the archive folder is not a change', async () => {

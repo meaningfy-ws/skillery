@@ -7,7 +7,9 @@
      question round Q-1 to Q-6 in inputs/planning-2026-12-05.md.
      2026-12-05: the owner accepted every recommendation; logged re-shapes DEC-12 (no fixed order
      with orchestrate-external-skills) and DEC-13 (scope widened to sales-operations), and DEC-14
-     (pricing basis). Still OPEN: when the Luxembourg SME package arrives. -->
+     (pricing basis). Still OPEN: when the Luxembourg SME package arrives.
+     2026-12-14: DEFERRED by owner decision (DEC-15). The PLAN stays ungated and no task starts;
+     the change stays in openspec/changes/ until the owner resumes it. -->
 
 # EPIC: A commercial portfolio of packages
 
@@ -130,6 +132,8 @@ Enough to write a proposal from, no more. Each is one short entry in the package
   `orchestrate-external-skills` applies only to `estimation`'s numbers. A bespoke offer gets its
   effort from `estimation`, its price from the owner, and is marked "no package". An offering is
   not linked to Odoo accounts or contacts in this EPIC.
+- **DEC-15** (owner, 2026-12-14): The EPIC is deferred. The PLAN is not gated and no stage starts
+  until the owner resumes it. The reason was not recorded.
 
 ## Rabbit-holes
 
