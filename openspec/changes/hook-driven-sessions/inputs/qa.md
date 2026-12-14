@@ -54,10 +54,21 @@ R-0027) and are shown to the owner for validation at the end.
   EPIC as a logged re-shape; the EPIC's bet is unchanged.
 - → DEC-8
 
+## Q: Do the hooks belong in the navigator or in the bot?
+- Asked because: the owner asked "but hooks are in the bot?". The coordinator's session runs in
+  `~/.orca/bots/skillery-lead` (verified from the session transcript's `cwd`), where the navigator
+  does nothing: it acts only in a git repository, on a branch that names a change.
+- Answer: **in the bot** (owner, 2026-12-15, "yes, re-shape the EPIC"): two entries in the bot's
+  `.claude/settings.json` calling scripts kept in `skills/epic-delivery/scripts/`; the navigator stays
+  untouched. A logged re-shape; the EPIC's bet is unchanged.
+- Left open for the PLAN: how the hook learns the change id and the stage worktree path.
+- → DEC-9
+
 ## Q: Which facts must stay true?
-- Answer: recommended, none waived. (1) A stage session on a stage branch never ends with a stage
-  ready to merge and no valid `handover.md`. (2) No hook starts a session. (3) The `Stop` gate blocks
-  at most once per session. (4) A hook decides nothing outside a stage branch of an open change.
+- Answer: recommended, none waived. (1) A stage coordinator never ends with a stage ready to merge and
+  no valid `handover.md`. (2) No hook starts a session. (3) The `Stop` gate blocks at most once per
+  session. (4) A hook decides nothing when it cannot name an open change and its stage worktree.
+  (Restated for DEC-9; the bot's hooks, not the navigator's.)
 
 ## Q: What could go wrong?
 - Answer: a `Stop` block that loops (mitigated: once only, DEC-3); a duplicate start from a stale

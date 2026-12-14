@@ -22,18 +22,21 @@ checks it at the end.
 
 ## Solution outline
 
-Orca starts the sessions; Claude Code hooks feed each one and gate its end. Outcome: a stage session
-begins from the hand-over alone, cannot end without a valid one, and the next stage starts without the
-developer typing a prompt.
+Orca starts the sessions; two Claude Code hooks in the bot's own settings feed the coordinator and gate
+its end. Outcome: a stage coordinator begins from the hand-over alone, cannot end without a valid one,
+and the next stage starts without the developer typing a prompt. The coordinator runs in the bot's
+folder (`~/.orca/bots/skillery-lead`), not on a stage branch, and the builders it starts run in
+worktrees of the repository; the hooks therefore belong to the bot (DEC-9).
 
 1. **Start (Orca, already built).** The `skillery-lead` bot's `github.pr_merged` automation starts a
    fresh coordinator when a stage PR merges. This EPIC documents that binding; it builds no hook that
    launches a session.
-2. **Feed (`SessionStart`).** On a stage branch of an open change, navigator injects the hand-over's
-   Prompt, Next and Open, so a fresh session starts on the right stage with nothing from a previous
+2. **Feed (`SessionStart`, in the bot's settings).** A script injects the stage's hand-over Prompt,
+   Next and Open, so a fresh coordinator starts on the right stage with nothing from a previous
    conversation.
-3. **Gate (`Stop`).** On the same branch the session may not end until `handover.md` is the last
-   commit and passes the hand-over check. The gate names what is missing and blocks once.
+3. **Gate (`Stop`, in the bot's settings).** The coordinator may not end until the stage worktree's
+   `handover.md` is the last commit and passes the hand-over check. The gate names what is missing and
+   blocks once. Both scripts live in the repository (`epic-delivery`) so the check has one definition.
 4. **Guard.** Before it starts a stage the coordinator checks that the stage has no open or merged PR.
 
 ## Key decisions
@@ -41,12 +44,13 @@ developer typing a prompt.
 - **DEC-1** Orca starts sessions, hooks feed and gate them. No hook launches a session. Reason: the
   `pr_merged` automation already starts the next stage; rejected: a hook calling `orca agent launch`,
   a second trigger that would start the stage twice.
-- **DEC-2** `SessionStart` injects the hand-over (Prompt, Next, Open) on a stage branch of an open
-  change, and nothing elsewhere. Reason: `session-start-context` surfaces the EPIC but no code reads
-  `handover.md`; rejected: injecting it in every session.
-- **DEC-3** `Stop` gates the stage's end: `handover.md` committed last and valid, else one block that
-  names the gap, never a second. Reason: the session must leave its state in the repository;
-  rejected: advice only (navigator today), and an unlimited block (a possible loop).
+- **DEC-2** (amended by DEC-9) The bot's `SessionStart` hook injects the stage's hand-over (Prompt,
+  Next, Open) into the coordinator, and nothing into any other session. Reason: no code reads
+  `handover.md` at session start; rejected: injecting it in every session.
+- **DEC-3** (amended by DEC-9) The bot's `Stop` hook gates the coordinator's end: the stage worktree's
+  `handover.md` committed last and valid, else one block that names the gap, never a second. Reason:
+  the session must leave its state in the repository; rejected: advice only (navigator today), and an
+  unlimited block (a possible loop).
 - **DEC-4** No git hook in version 1 (owner, 2026-12-14). Reason: a git hook cannot see the GitHub
   merge, and `merge-ready.sh` already refuses a merge when more than the note changed after the gated
   commit; rejected: a `pre-push` hook (needs installing in every clone and worktree).
@@ -65,23 +69,36 @@ developer typing a prompt.
   with a precheck (a delay, a pushed branch needed; a later option if PRs are forgotten), a webhook
   from a hook (a second trigger, DEC-1's no-go, unverified), shaping inside an Orca chat (not
   interactive).
+- **DEC-9** The two hooks live in the bot, not in the navigator (owner, 2026-12-15; a logged re-shape,
+  the bet is unchanged). The coordinator's session runs in the bot's folder and the navigator acts only
+  inside a git repository on a branch that names a change, so a navigator hook would never fire for the
+  session that ends a stage; it would fire only in the workers. The hooks are two entries in the bot's
+  `.claude/settings.json` that call scripts kept in the repository (`skills/epic-delivery/scripts/`),
+  one definition of a valid hand-over shared with `tests/test_handover.py`. DEC-2 and DEC-3 keep their
+  behaviour and change their home. Rejected: navigator hooks (wrong session), running the coordinator on
+  a stage branch (Orca runs a bot's chats in the bot's folder; code goes to workers in worktrees).
 
 ## Rabbit-holes
 
-- The hand-over check exists only as a test helper (`check_handover` in `tests/test_handover.py`). Reuse
-  its rules in the navigator; do not write a second definition of a valid hand-over.
-- Navigator's doc text on a stage merge still says it offers no fresh session; `stage-sessions` DEC-2
-  changed that. Bring the page in line while touching it.
-- A hook must know it is on a stage branch of an open change; navigator already follows a change from the
-  branch name, so use that and add no new detection.
-- Workers are Claude Code sessions and fire the same hooks. The `Stop` gate acts only in a session that
-  follows an open change on a stage branch, so a worker on a child branch does not trip it.
-- `docs/environment/navigator.md` and `hooks.yaml` already describe session hooks; add rows, do not
-  restate their rules.
+- The hand-over check exists only as a test helper (`check_handover` in `tests/test_handover.py`). Move
+  its rules into one script the test and the hook both run; do not write a second definition of a valid
+  hand-over.
+- The coordinator is not in the stage worktree, so the hooks must learn the change id and the worktree
+  path without a guess. How (a pointer the coordinator writes, a read-only `orca worktree` call, or the
+  automation's prompt) is a design question; it must not put epic state in the bot's `MEMORY.md`.
+- The bot's settings point at scripts in the repository. An installed plugin path changes with each
+  version, so the path must be stable or the setup must say how it is refreshed.
+- The bot's folder holds files Orca rewrites (`AGENTS.md`, `CLAUDE.md`, `bot.json`); `.claude/settings.json`
+  is not among them, but Orca could change that, so the docs page says how to re-create it.
+- Workers in worktrees are Claude Code sessions and run the repository's own hooks (navigator included);
+  the bot's hooks do not apply to them, and they must not.
+- `docs/environment/navigator.md` still says a stage merge offers no fresh session; `stage-sessions`
+  DEC-2 changed that. Correct the page while writing the new one.
 
 ## No-gos
 
-- No hook that launches, resumes or kills a session; no `orca` call from a hook.
+- No hook that launches, resumes or kills a session; a hook may read Orca (read-only) but never write to it.
+- No change to the navigator mod or its tests (DEC-9); the release session's `io.ts` work is not touched.
 - No git hook (DEC-4).
 - No new automation, no catch-up schedule (DEC-5), no second CI or webhook trigger.
 - No Remote Orca Server, second agent engine or off-hours run: those are later decisions.
@@ -93,11 +110,15 @@ developer typing a prompt.
 
 ## What Changes
 
-- `mods/navigator`: a `SessionStart` feed of the hand-over and a `Stop` gate on its validity (DEC-2,
-  DEC-3), reusing the hand-over rules of `check_handover`.
-- `hooks.yaml`: two entries for these behaviours, each citing its owning skill (`epic-delivery`).
-- `docs/environment/navigator.md`: the two behaviours; the stage-merge paragraph corrected to the
-  fresh-session advice of `stage-sessions`.
+- `skills/epic-delivery/scripts/`: a hand-over check (the rules of `check_handover`, one definition, the
+  test imports it) and the two hook entry points, the `SessionStart` feed and the `Stop` gate (DEC-2,
+  DEC-3, DEC-9).
+- The bot's `.claude/settings.json` (owner's machine, outside the repository): the two hook entries,
+  recorded on the docs page.
+- `hooks.yaml`: two entries for these behaviours, each citing its owning skill (`epic-delivery`), if the
+  file's model holds a bot-level hook.
+- `docs/environment/navigator.md`: the stage-merge paragraph corrected to the fresh-session advice of
+  `stage-sessions`. No navigator code changes.
 - `docs/environment/orca-bot.md`: new page, the binding (DEC-7), listing the three automations.
 - `epic-planning` `SKILL.md`, step 4 and the shaping-session close: the session ends by committing,
   pushing and opening the draft PR (DEC-8). Wording only; no description change, no boundary moves.
@@ -114,12 +135,12 @@ developer typing a prompt.
 
 ### Modified Capabilities
 
-- `session-navigation`: the `SessionStart` feed and the `Stop` gate on a stage branch.
+None. The navigator's `session-navigation` is untouched (DEC-9).
 
 ## Impact
 
-Navigator users on a stage branch of an open change (the `meaningfy-navigator` bundle); the Orca bot setup
-of the owner's machine. No other bundle, no new dependency.
+The `meaningfy-building` bundle (`epic-delivery` scripts and docs) and the Orca bot setup of the owner's
+machine. No navigator change, no other bundle, no new dependency.
 
 **Success measure.** On the first EPIC delivered with the bot, every stage after the first starts with no
 prompt typed by the developer, and no stage session ends with a missing or invalid hand-over. Measured by
