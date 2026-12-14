@@ -51,8 +51,21 @@ propose            → author the EPIC (proposal.md, Shape-Up shape)
 During `apply`, the lead runs the PLAN stage by stage with a small agent team (prepare, build,
 challenge, decide and fix, check, merge), scaled by the EPIC's appetite; when the EPIC delivers or
 changes a use case, the acceptance demo comes before `archive`. A stage ends with a hand-over note
-committed as its pull request's last commit; one session runs the EPIC from its first stage to its
-archive, offering a compaction on that note after each merge. The loop is owned by [`epic-delivery`](../../skills/epic-delivery/SKILL.md).
+committed as its pull request's last commit; each stage runs in a fresh session: after a stage merge the
+lead ends the turn and advises starting one from that note. The loop is owned by [`epic-delivery`](../../skills/epic-delivery/SKILL.md).
+
+Worked example, a stage under this flow (repository on `merge-on: local-gates`):
+
+```
+$ skills/epic-delivery/scripts/quiet-gate.sh .gates/check-all.log make check-all
+PASS make check-all @3f9a1c2 log:.gates/check-all.log
+$ sha=$(skills/epic-delivery/scripts/merge-ready.sh local-gates 42 3f9a1c2 my-change) && gh pr merge 42 --match-head-commit "$sha" --admin --merge --delete-branch
+ci: pending (advisory)
+stage 2 merged; start a fresh session: <Prompt from the hand-over note>
+```
+
+The gate prints one verdict line (and at most 20 failure lines on FAIL), the merge checks the gated
+commit and the review but not CI, and the lead stops at the advice; the next stage opens in a new session.
 The phases navigator shows are in [`navigator.md`](../environment/navigator.md); their order is owned by `epic-delivery`.
 
 ### Work shaping (seed → gated PLAN)

@@ -325,7 +325,8 @@ import { modelAbove, overspawn, roleOf, secondCheck, unusedSkills } from './disp
 import { decideArchive, decideCommit, decideSpawn, reminder } from './strict.ts'
 import { modelAboveCaller } from './lean.ts'
 
-const THRESHOLDS = JSON.parse(readFileSync(join(REPO, 'skills/guardrails/assets/session-thresholds.json'), 'utf8'))
+// Without fresh_offer_at (D-3, covered in hygiene.test.ts): these tests pin the compact and boundary rules.
+const { fresh_offer_at: _freshAt, ...THRESHOLDS } = JSON.parse(readFileSync(join(REPO, 'skills/guardrails/assets/session-thresholds.json'), 'utf8'))
 const T = (() => { const t = thresholdsFrom(THRESHOLDS); assert.ok(t.ok); return t.thresholds })()
 const plan = (over: Partial<PlanInput> = {}): PlanInput => ({
   changed: [], added: [], tasks: '', design: '', proposal: '', ignore: [], changeId: 'navigator', ...over })

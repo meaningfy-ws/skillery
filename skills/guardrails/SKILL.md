@@ -102,9 +102,9 @@ already exists; this skill is the map.
     fields per purpose and the upstream findings. Long material goes to a file; the report carries the path.
     A report longer than `subagent_report_max_lines` is oversized.
   - **Waiting.** A command that fits the tool's timeout runs in the foreground; a longer one, and
-    every gate (its queue wait is unknown), runs in the background and is awaited by one completion notice or one blocking wait. Never a sleep
-    loop. While it runs, start the steps that do not depend on it (checks that take no queue
-    slot, work in another worktree, GitHub and spine work); hold only what writes the files it reads.
+    every gate, runs in the background and is awaited by one completion notice or one blocking wait,
+    never a sleep loop. Meanwhile start the steps that do not depend on it (checks with no queue
+    slot, another worktree, GitHub and spine work); hold only what writes the files it reads.
   - **Tools for each activity.** Read `references/activity-tools.md` when you pick a tool for a
     step or write one into a brief: it gives each activity's tool, its name on each CLI
     and its fallback.
@@ -121,13 +121,13 @@ already exists; this skill is the map.
   `no-poll-loops` (`hooks.yaml`) denies a sleep loop or tail wait, and `no-shell-edits` a file written or
   undone by Bash. No hook blocks a spawn,
   except navigator's spawn rule (`hooks.yaml` `navigator-strict-spawn`). The keys named here live
-  in `assets/session-thresholds.json`, the one home of the numbers.
+  in `assets/session-thresholds.json`.
 
 ### 6. Session hygiene — keeping the context small and the cache warm
 - **Rule:** the lead of a session keeps its context as small as the work allows and resets it only
   at a boundary, because every turn re-sends the whole context and a reset costs one full re-read.
   - **Fresh session at a task boundary.** After a commit, a merged PR or an archived change, start
-    a fresh session for the next, unrelated task (not a stage merge in an EPIC). Before
+    a fresh session for the next task (a stage merge in an EPIC included). Before
     resetting, make sure what matters is
     written down: decisions in the change, work in commits, durable facts in memory. The events
     that make a task boundary are `task_boundary`. Below `fresh_offer_min_context_percent` the
@@ -137,17 +137,16 @@ already exists; this skill is the map.
     point `safe_point` states: a commit, and a phase left or a task group done since the last one.
     Compact there once context use reaches `compact_offer_context_percent`.
   - **Never leave it to the automatic compaction** near the context limit: it lands mid-step and
-    drops detail (after a stage merge, the fallback). Past `context_warn_percent` mid-step,
+    drops detail. Past `context_warn_percent` mid-step,
     finish the step, commit, then compact.
-  - **Not before a quick follow-up.** A reset pays back only over many turns; one more question
-    on the same thread is cheaper here.
+  - **Not before a quick follow-up.** A reset pays back only over many turns.
   - **A long idle gap is a free reset point**: the prompt cache has expired anyway. The gap is
     `idle_reset_minutes`; `idle_reset` asks for a clean working tree first.
   - **Keep the session's setup stable.** Changing the tools or connected servers, the model or the
     reasoning effort mid-session invalidates the cache; change them between sessions. A binding
     file edited mid-session takes effect only after the next reset.
-  - **Inside an EPIC, a stage merge is a compaction, not a fresh session**: offered in one line on
-    the hand-over note (`epic-delivery`), not waited for.
+  - **Inside an EPIC, a stage merge is a task boundary too**: a fresh session, not a compaction.
+    The lead ends the turn naming the hand-over Prompt (`epic-delivery`); see `fresh_offer_at`.
   - **Batch the reads**: several known files in one call; reading beyond a few goes to an
     exploring subagent (rule 5).
   - **Resume an old session only when its history is still needed**; otherwise start fresh from
@@ -156,10 +155,10 @@ already exists; this skill is the map.
     `context_warn_tokens` are the keys that decide where the CLI reports a token count; the
     `*_percent` keys apply only when it does not; `rule-learner` flags a rule restarting at each stage
     merge.
-  - **A tool call returns a result, not a log.** Ask the tool for its summary form (`-q`, `--stat`,
-    `-rfE`, `| tail -20`); when the output may exceed about 40 lines, send it to a file and read back
-    only the lines that decide the next step. The lines are the deliverable only when the owner
-    asked for them.
+  - **A tool call returns a verdict and the failures, not a log.** A gate runs through
+    `quiet-gate.sh <log> <cmd>` (`epic-delivery`): the output goes to the log; the call prints
+    `PASS|FAIL <cmd> @<sha7> log:<log>` and, on FAIL, at most 20 failure lines. Other commands: the
+    summary form (`-q`, `--stat`, `| tail -20`); over about 40 lines, a file, read back in part.
   - **Never print a file to read it;** use Read.
 - **Enforced by:** the lead's own judgement, with navigator as a signal beside it: it reads the keys
   above from `assets/session-thresholds.json` and advises; it never decides. The `quiet-tools`

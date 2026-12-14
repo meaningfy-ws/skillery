@@ -478,6 +478,10 @@ def test_gitignore_ignores_the_testmon_data():
     assert re.search(r"^\.testmondata\*$", _text(GITIGNORE), re.M)
 
 
+def test_gitignore_ignores_the_quiet_gate_logs():
+    assert re.search(r"^\.gates/$", _text(GITIGNORE), re.M)
+
+
 @needs_make
 def test_every_lane_without_test_control_is_unchanged(tmp_path):
     """INV-4: no test-control.mk, so each lane's dry run equals the one recorded before the change."""

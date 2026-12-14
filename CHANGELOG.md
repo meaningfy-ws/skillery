@@ -23,6 +23,17 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   refuses waits built from `tail`; `scaffold.sh --test-queue` gives a Python project a shared test
   queue, a `make test-seed` and a testmon-selected `make test-changed`, with a lane-check test.
   Existing projects change nothing unless they rerun the scaffold with the option.
+- EPIC delivery runs one fresh session per stage: after a stage merge the lead ends the turn and
+  advises starting a fresh session from the hand-over note. `quiet-gate.sh` wraps a gate command and
+  prints one `PASS` or `FAIL` line with the commit and the log path, so a gate costs a few lines of
+  context. `validate.yml` runs nightly and opens one issue (or comments on the open one) when it is
+  red. See [Workflows](docs/development/workflows.md).
+
+### Changed
+
+- **BREAKING for repositories that relied on the refusal:** `merge-ready.sh local-gates` no longer
+  refuses a merge because a CI check is red; it prints the CI state as advice. Add `merge-on: ci`
+  to the repository's rules to restore the refusal.
 
 ### Fixed
 

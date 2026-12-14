@@ -12,7 +12,8 @@ import { resolveWorkflows } from './workflow.ts'
 const REPO = join(import.meta.dirname, '..', '..', '..')
 const path = 'skills/epic-delivery/assets/workflows/epic-delivery.workflow.json'
 const { workflows } = resolveWorkflows([{ path, text: readFileSync(join(REPO, path), 'utf8') }], [])
-const thresholds = JSON.parse(readFileSync(join(REPO, 'skills/guardrails/assets/session-thresholds.json'), 'utf8'))
+// Without fresh_offer_at (D-3, covered in hygiene.test.ts): these tests pin the compact and token rules.
+const { fresh_offer_at: _freshAt, ...thresholds } = JSON.parse(readFileSync(join(REPO, 'skills/guardrails/assets/session-thresholds.json'), 'utf8'))
 let n = 0
 const id = () => `l${++n}`
 const change = (appetite: string, done = 3, total = 9): Change =>
@@ -32,6 +33,16 @@ const keys = (s: NavState) => s.warnings.map(w => w.key)
 /** `reviewers <this turn>/<ceiling>` and the small-stage allowance: what the band used to show, read from the state. */
 const reviewers = (s: NavState) => `${s.turnRoles.filter(x => x === 'reviewer').length}/${reviewQuota(s)}`
 const small = (s: NavState) => smallStageAllowance(s)
+
+test('D-3: a stage merge in an open EPIC offers a fresh session once over two turns', () => {
+  const shipped = JSON.parse(readFileSync(join(REPO, 'skills/guardrails/assets/session-thresholds.json'), 'utf8'))
+  assert.ok(shipped.fresh_offer_at)
+  const merged = run(...base('MEDIUM', shipped), { kind: 'ToolRan', id: id(), command: 'gh pr merge 5 --admin', ok: true, at: 4 })
+  const first = reduce(merged, turn(1))
+  assert.equal(first.offer, 'fresh')
+  const second = reduce(reduce(first, { kind: 'UserPrompted', id: id() } as Signal), turn(1))
+  assert.equal(second.offer, null)
+})
 
 test('TC-06 MEDIUM: five reviewers then a PR with no checker → second check missing (PD-9)', () => {
   const s = run(...base('MEDIUM'), ...Array.from({ length: 5 }, () => spawn('code-reviewer')), cmd('gh pr create --fill'))

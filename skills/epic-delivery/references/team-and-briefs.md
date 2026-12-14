@@ -57,7 +57,10 @@ the command that renews the login, and spawns nothing until the person answers.
    (for a builder the *implementing* fields of `guardrails` `references/subagent-reports.md`, plus
    **Upstream findings**: every bug, gap or awkwardness met in any library, each marked *ours* or
    *external*, with a reproduction, or "none"; the lead routes them per the dependency rule), and
-   the line cap, `subagent_report_max_lines` of `session-thresholds.json`.
+   the line cap, `subagent_report_max_lines` of `session-thresholds.json`. A builder's gate runs
+   through `quiet-gate.sh <log> <cmd>`; its report holds the verdict line
+   (`PASS|FAIL <cmd> @<sha7> log:<log>`) in place of the gate's command, exit code and counts, never
+   pasted output.
    For the tester, a reviewer and the checker, the report ends in **the result line** (its one
    definition), written with `accepted=-`:
 
@@ -133,10 +136,8 @@ In a shared worktree a red check on a file outside the builder's scope is report
 does not block its report.
 
 A **fixer** is a builder whose task is a set of accepted findings, named by their `design.md`
-decision, except a light chore: at most ten lines in files the lead has already read in this
-stage and no new test, which the lead applies with Edit, naming it in the commit body
-(`lead-fixed: <finding id>`). Its brief is the card, whose *Fixer only* line is the bound and the
-one pass.
+decision; every accepted finding goes to a fixer brief, however small. Its brief is the card,
+whose *Fixer only* line is the bound and the one pass.
 
 A **spike** is a builder whose task is one question; it ends with yes or no and the
 evidence in `evidence/spike-<topic>.md`, and its code is not kept.

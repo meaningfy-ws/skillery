@@ -12,9 +12,10 @@ review set of each appetite is in
    - Every external-library decision the stage needs is recorded in `design.md`.
    - **Merge policy.** The lead searches `AGENTS.md` and the repository's rules once for `merge-on:`
      and `ci-lanes:` (`- **Merge policy:** merge-on: local-gates; ci-lanes: partial`) and writes both
-     values in the PR body. No parser. A missing key is its default (`ci`, `partial`: no change). A
-     value outside the list, or two places that disagree, is the default, reported to the developer
-     with the places named. `local-gates` with `all`: tell the developer `all` has no effect.
+     values in the PR body. No parser. A missing `merge-on` is `local-gates`, a missing `ci-lanes` is
+     `partial`. A value outside the list is the default, and the developer is told it is not one of
+     the allowed values. Two places that disagree: use `ci` and report the disagreement with both
+     places named. `local-gates` with `all`: tell the developer `all` has no effect.
    - The lead runs the project's code index once at stage start, where the project has one. A
      failed run warns, and the step reads the code instead. Then it runs `impact` on each task's
      symbols and pastes at most ten lines per task into that task's brief. A HIGH or CRITICAL
@@ -72,9 +73,8 @@ review set of each appetite is in
      A check is re-run only when its result is uncertain (`test-strategy`, *When a check runs*) (rungs: test-strategy references/software.md, The gate ladder).
    - The builder reports every gate run with the *implementing* fields (`guardrails`
      `references/subagent-reports.md`).
-   - The lead reads `git diff --stat` and the report, spot-checks the files the report names (the
-     checker reads the full diff), reads the upstream findings and files the issues they call for,
-     and commits the task. Once its context passes `compact_offer_tokens` it compacts at the next
+   - The lead reads `git diff --stat` and the report only (the checker reads the full diff), reads the upstream findings and files the issues they call for,
+     and commits the task. Within the stage, once its context passes `compact_offer_tokens` it compacts at the next
      safe point, after a commit (`guardrails` §6). It re-runs a gate only on a trigger, and names it in the
      commit body (`Re-run: T1, <reason>`):
      - **T1** the report lacks a field, or contradicts the diff: tests added but the count
@@ -88,7 +88,7 @@ review set of each appetite is in
      - **T2** parallel builders touched a shared file. The lead runs only the tests that file
        selects (the project's selection on that file, or the tests that import it), unqueued.
      - **T3** the lead's full-gates run after a fix round (step 4). It does not run under
-       `merge-on: ci` with `ci-lanes: all`; under `local-gates` it always runs.
+       `merge-on: ci` with `ci-lanes: all`; under `local-gates` it runs when the fix changed code.
    - **Tester after the riskiest task** (LARGE and up, tester condition holds): right after the
      commit of the task Prepare named, the lead runs the tester on that task's diff only (the
      task's commit range), while the builder's context is fresh. Its findings wait for step 4 and
@@ -96,7 +96,8 @@ review set of each appetite is in
      next task is the exception: the lead sends a fixer before the next brief.
 3. **Challenge.**
    - The lead runs the full gates once, unless the last task's report ran them on the commit that
-     is the PR's head (same check, same code). It records the report, the *implementing* fields,
+     is the PR's head (same check, same code), through `skills/epic-delivery/scripts/quiet-gate.sh
+     .gates/<stage>.log <full-gates command>`, and reads the verdict line only. It records the report, the *implementing* fields,
      in the PR body and opens the PR.
    - **Epic end.** At the last build stage the workflow file's epic-end set takes the place of the
      stage's own run, over this input: the stage's own diff; the files listed by at least two of the
@@ -126,11 +127,8 @@ review set of each appetite is in
      not the lens, decides, and the checker judges it. The developer's option **fix every
      finding** is a `D-n`: every finding the lead accepts is fixed in the one pass, the reviewers'
      briefs say the report cap is lifted, a rejected one is listed with its reason, and the lead's
-     result lines carry `critical=<n>`; the option lifts neither the one pass nor the checker. A
-     Critical finding that is a light chore
-     (at most ten lines in files the lead has already read in this stage, no new test) the lead
-     applies with Edit and the commit body says `lead-fixed: <finding id>`; every other one is a
-     brief.
+     result lines carry `critical=<n>`; the option lifts neither the one pass nor the checker.
+     Every accepted finding is a fixer brief, one fixer per stage; the lead applies none.
    - **The sort of the tester's tests**, in the one fix pass, before the gate run that checks it
      (with no finding above the floor, the sort is the whole pass). Its builder keeps a test that
      failed first for an accepted finding, a test that alone covers a scenario or an error-matrix
@@ -147,7 +145,9 @@ review set of each appetite is in
      `role=late` line for each Critical accepted from the tester or CI (`team-and-briefs.md`).
    - **One fix pass:** fixers in one batch, security first, then structure; a fixer re-runs
      only the narrow checks its edit touches and the failing test ids, never the full gates, at most `max_red_runs` red runs (`fixer_max_red_runs`, default 3),
-     then stops with a `blocked` report (below); then the full gates once (T3) and CI. Under `merge-on: ci` with `ci-lanes: all` there is no T3:
+     then stops with a `blocked` report (below); then, only if the fix changed code, the full gates
+     once more through `quiet-gate.sh` (T3) and CI; a doc-only or note-only change after the gates
+     keeps the verdict, and the `merge-ready.sh` file guard decides (INV-1, INV-2). Under `merge-on: ci` with `ci-lanes: all` there is no T3:
      the lead runs the failing tests, the selected tests and the non-test checks, pushes, and the
      workflow runs on the head commit are the full run, the checker's gate evidence. A red CI run or a
      refused merge is no review round: only that failure is fixed.
@@ -174,36 +174,37 @@ review set of each appetite is in
    pasted gate result, `<id>` the change, `<scripts>` this skill's `scripts/` folder. The merge
    method (`--merge`) follows the repository. `merge-ready.sh` only reads: it prints the head commit
    that may be merged, and the visible command merges that commit and no other. Under
-   `merge-on: ci` (the default):
+   `merge-on: ci` (the opt-out):
 
    ```bash
    sha=$(<scripts>/merge-ready.sh ci <n>) && gh pr merge <n> --match-head-commit "$sha" --merge --delete-branch
    ```
 
-   Under `merge-on: local-gates`, the pasted gate result earns the merge and CI is not waited for:
+   Under `merge-on: local-gates` (the default), the pasted gate result earns the merge and CI is not waited for:
 
    ```bash
    sha=$(<scripts>/merge-ready.sh local-gates <n> <gate-sha> <id>) && gh pr merge <n> --match-head-commit "$sha" --admin --merge --delete-branch
    ```
 
    The script refuses, with the reason, when CI did not pass (`ci`), when a file other than the note
-   changed since the gates ran on `<gate-sha>`, when a review is missing, or when a check is red
-   (`local-gates`). Under `local-gates` an Actions job that failed before its first step never
-   started (billing) and does not stop the merge. The command's notice is the only wait, never a sleep loop, and a running task's output
+   changed since the gates ran on `<gate-sha>`, or when a review is missing. Under `local-gates` it
+   no longer refuses on a red check: it prints one stderr line `ci: green|red|pending|none
+   (advisory)`, the PR body records that line, and a red CI later is a follow-up issue, not a block.
+   The command's notice is the only wait, never a sleep loop, and a running task's output
    file is never read while it runs. The lead starts the command at most three times; the
    third refusal is a stop (`SKILL.md`, *Questions to the developer*). The merge report says under `local-gates` that CI did
    not run or was not waited for. On a non-zero exit, `gh pr view <n> --json state,mergeStateStatus` and
-   `gh pr checks <n>` tell a red check, a check not registered or still running (start the
-   command again), a refused merge, or only the local branch left. After the merge the lead offers,
-   in one line, `/compact` with the note's path, the next stage and the open `D-n` as the focus,
-   does not wait for it, and starts the next stage's Prepare in the same session (`SKILL.md`,
-   *Sessions*). After the last build stage, accept, docs and archive follow in the same session.
+   `gh pr checks <n>` tell a red check (`ci`), a check not registered or still running (start the
+   command again), a refused merge, or only the local branch left. After a merge of a stage with
+   more to build, the lead ends the session and the turn with one line, "stage n merged; start a
+   fresh session: <Prompt>" (the note's Prompt), offers no compaction and starts no next Prepare.
+   After the last build stage, accept, docs and archive follow in the same session.
 
 A LARGE EPIC with screens, three stages, runs this way: the scenarios are set at the gate; per
 stage, builder tasks, full gates, the PR, then the appetite's review set (a small stage none, the
 last stage the epic-end set, a recorded risk the deep review), the UX lens and the tester on its
-condition in parallel, the one fix pass, full gates, the checker, the note, the merge, an
-offered compaction. After stage 3 the mandatory demo, then the docs stage when docs are owed (one PR
+condition in parallel, the one fix pass, full gates, the checker, the note, the merge, the
+one-line advice of a fresh session. After stage 3 the mandatory demo, then the docs stage when docs are owed (one PR
 with the LARGE review set), then archive.
 
 ## After the last build stage
@@ -244,7 +245,7 @@ a row.
 | Narrow checks (the edited test file, lint) | While a task is in progress | Builder | Each edit |
 | Task gate | Once per task, before the report; builders in parallel in one worktree run its non-test part only | Builder | T1, T2 (lead), tests only when the outcome is in doubt |
 | Diff reading | Each task, before its commit | Lead | — |
-| Full gates | Once per stage before the PR (skipped only if the last report ran them on the PR's head commit); once after the fix pass (not under `ci-lanes: all` with `merge-on: ci`: CI is it) | Lead | T3 is the second |
+| Full gates | Once per stage before the PR (skipped only if the last report ran them on the PR's head commit); once after the fix pass, only if it changed code (not under `ci-lanes: all` with `merge-on: ci`: CI is it) | Lead | T3 is the second |
 | Review set of the appetite (incl. `correctness` doc agreement, `meaningfy-code-review`) | Once per stage on the PR, none for a small stage | Reviewers | — |
 | Adversarial tester | On its opt-in condition (Prepare, a security surface included): MEDIUM once per stage, at Challenge; LARGE and up right after the riskiest task's commit, and at Challenge again only if the rest of the stage still meets the condition; a Critical finding that blocks the next task goes to a fixer before the next brief | Tester | Distilled in step 4 |
 | Floor and fix pass; failing tests | Once per stage; failing tests after a red run, at most `max_red_runs` | Lead (floor), fixer | — |

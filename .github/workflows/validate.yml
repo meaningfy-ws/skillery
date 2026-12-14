@@ -4,6 +4,9 @@ on:
   push:
     branches: [develop, main]
   pull_request:
+  # advisory nightly run: a red night opens or comments on one issue (nightly-issue); it blocks no merge
+  schedule:
+    - cron: "0 3 * * *"
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -45,3 +48,27 @@ jobs:
           test "$v" = "$installed"
       - name: Validate the meaningfy schema + changes (structural gate)
         run: make validate-spine
+
+  # one issue per red streak: comment on the open one, else create it (a rerun never opens a second)
+  nightly-issue:
+    needs: [validate, validate-spine]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the nightly issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="nightly validate red"
+          body="Nightly validate is red: $RUN_URL"
+          number=$(gh issue list --state open --label nightly --search "\"$title\" in:title" --json number,title \
+            --jq "map(select(.title == \"$title\")) | .[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$title" --label nightly --body "$body"
+          fi

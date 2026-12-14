@@ -75,6 +75,9 @@ docs/node_modules/
 # pytest-testmon data (the optional test-control setup)
 .testmondata*
 
+# Quiet-gate logs (full output of a gated command)
+.gates/
+
 # IDE / editor / OS
 .idea/
 .vscode/

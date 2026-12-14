@@ -10,6 +10,9 @@ export const READ_FILE =
   "use the Read tool (a range) instead.";
 export const USE_GREP = "quiet-tools: `grep`/`rg` on a path; use the Grep tool instead.";
 export const NO_VERBOSE = "quiet-tools: `-v` prints every test; use `-q -rfE`.";
+export const RUN_GATE =
+  "quiet-tools: a gate or test run prints its whole output into the context; run it as " +
+  "`skills/epic-delivery/scripts/quiet-gate.sh <log> <cmd>` or redirect it to a file.";
 
 // shortcut: input beyond 64 KB is not checked; raise it only if a real command is that long.
 const MAX_INPUT = 64 * 1024;
@@ -142,6 +145,30 @@ function pytestArgs(name, args) {
   return null;
 }
 
+const MAKE_GATES = new Set(["validate", "test", "check-all"]);
+const MAKE_VALUE_FLAGS = new Set(["-C", "-f", "-j", "-I", "-o", "-W"]);
+const NODE_RUNNERS = new Set(["npm", "pnpm", "yarn", "bun"]);
+// shortcut: only the command line is seen; a Makefile target that runs tests under another name is not.
+
+/** True when the command is a gate or test run (by position): pytest, vitest, `make validate|test|
+ * check-all`, `npm|pnpm|yarn|bun test` (or `run test*`), also behind `uv run`, `npx` and `pnpm exec`. */
+function isGateRun(name, args) {
+  if (pytestArgs(name, args)) return true;
+  if (name === "vitest") return true;
+  if (name === "make") return operands(args, MAKE_VALUE_FLAGS).some((t) => MAKE_GATES.has(t));
+  if (NODE_RUNNERS.has(name ?? "")) {
+    const [first, second] = operands(args);
+    if (first === "test" || (first === "run" && /^test(:|$)/.test(second ?? ""))) return true;
+    if (first === "exec" || first === "x") return isGateRun(operands(args).at(1), operands(args).slice(2));
+    return false;
+  }
+  if (name === "npx" || name === "pnpx" || name === "bunx" || (name === "uv" && args[0] === "run")) {
+    const rest = operands(args.slice(name === "uv" ? 1 : 0));
+    return rest.length ? isGateRun(rest[0], args.slice(args.indexOf(rest[0]) + 1)) : false;
+  }
+  return false;
+}
+
 /** Net verbosity of pytest arguments: each `v` adds one, each `q` takes one off. */
 function verbosity(args) {
   let level = 0;
@@ -171,11 +198,13 @@ function operands(args, valued = new Set()) {
 }
 
 /** The warning for one simple command, else null. */
-function checkCommand({ words, piped }, reads) {
+function checkCommand({ words, piped }, reads, feeds) {
   const { name, args, fed, toFile } = split(words);
   if (toFile || !reads) return null; // the output goes to a file or a command that does not print it
   const testArgs = pytestArgs(name, args);
   if (testArgs && verbosity(testArgs) > 0) return NO_VERBOSE;
+  // a pipe (tee, tail, grep...) already filters or saves the output; quiet-gate.sh is never a gate name
+  if (!feeds && isGateRun(name, args)) return RUN_GATE;
   if (piped || fed) return null; // reads stdin: no file is read into the context
   const files = (valued) => operands(args, valued).filter((a) => a !== "-"); // `-` is stdin
   if (name === "cat") return files().length ? READ_FILE : null;
@@ -210,7 +239,7 @@ export function check(command) {
     for (let j = i + 1; j < commands.length && commands[j].piped; j++) {
       if (!READING.has(split(commands[j].words).name)) reads = false;
     }
-    const message = checkCommand(simple, reads);
+    const message = checkCommand(simple, reads, Boolean(commands[i + 1]?.piped));
     if (message) return message;
   }
   return null;

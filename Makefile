@@ -1,4 +1,4 @@
-.PHONY: install validate lint test mods validate-spine fix-spec-links bundles skill-inventory
+.PHONY: install validate validate-quiet lint test mods validate-spine fix-spec-links bundles skill-inventory
 
 install:
 	python3 -m venv .venv && . .venv/bin/activate && pip install -q -r requirements-dev.txt -r requirements-quality.txt
@@ -6,6 +6,11 @@ install:
 
 # validate = the guardrail (CLI report) + the test suite (incl. negative tests)
 validate: lint test mods
+
+# validate-quiet = validate through the quiet gate: the full log goes to .gates/validate.log,
+# the terminal gets the verdict only.
+validate-quiet:
+	skills/epic-delivery/scripts/quiet-gate.sh .gates/validate.log make validate
 
 lint:
 	. .venv/bin/activate && python -m tools.repo_lint
