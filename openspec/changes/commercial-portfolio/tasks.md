@@ -61,7 +61,7 @@ and says what applies if the rule is retired by then.
 
 - [x] 2.1 Coach: `engagement-lifecycle.md` keeps only the general side of [D-2](design.md#d-2) (`inputs/split-2026-12-05.md`); `engagement-model.md` keeps coaching, the Proof of Value parts rewritten as "the paid decision stage of the package in hand"; `SKILL.md` pointers (P-0005 form, inside the coach) to `commercial-offerings.md` and the template; boundary section updated ([D-1](design.md#d-1)). Spec: engagement-model req 5 (modified).
 - [x] 2.2 `proposal-writing`: description, body (incl. `SKILL.md:86`), Quick Start, both templates, `references/scope-boundary-checklist.md:31,38` per [D-3](design.md#d-3), [D-4](design.md#d-4); names `semantic-consulting-coach` with when to load it, no link ([D-1](design.md#d-1)); the `test-strategy` row CHK-91 (`references/generic-writing.md`) follows; rebase on `generic-task-test-profiles` if it landed (RISK-7). The failure case of 1.1 now names the package's source or asks. Spec: "A proposal for a named package", "A package without a price".
-- [ ] 2.3 `decision-package`: description, R6, boundary per [D-5](design.md#d-5); names the coach, no link ([D-1](design.md#d-1)).
+- [x] 2.3 `decision-package`: description, R6, boundary per [D-5](design.md#d-5); names the coach, no link ([D-1](design.md#d-1)).
 - [ ] 2.4 Probes per [D-8](design.md#d-8) and `inputs/attack-2026-12-05.md` #9: retarget line 9; one positive and one near-miss for each of 2.2 and 2.3 in `tests/trigger_probes.yaml`.
 - [ ] 2.5 `agents/proposal-writer.md`: add `semantic-consulting-coach` to Skills (the reading protocol), "the package document (pasted or a path)" to Input, and refuse "a price other than the package document's" instead of "below the estimate" (DEC-14); update `tests/features/agents/proposal-writer.feature:33-34` ([D-11](design.md#d-11) #3).
 - [ ] 2.6 Keep the `xfail` of 1.4; retire the `offer-ladder` tag ([D-8](design.md#d-8)); `skill-budget.yaml` reason or removal; `make skill-inventory`, `make bundles`, `make lint` green.
@@ -85,7 +85,7 @@ and says what applies if the rule is retired by then.
 
 - [x] 0.1 · [ ] 0.2
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7
-- [x] 2.1 · [x] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6
+- [x] 2.1 · [x] 2.2 · [x] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6
 - [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
 
