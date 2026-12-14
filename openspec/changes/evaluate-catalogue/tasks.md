@@ -30,9 +30,9 @@ Starts after D and R2 are delivered (DEC-1).
 
 ## 1. Calibration and route proof (after approval) [was 2.4, 6b.1]
 
-- [ ] 1.1 The owner approves the calibration runs ([D-5](design.md#d-5), amount OPEN). **Accept:**
+- [x] 1.1 The owner approves the calibration runs ([D-5](design.md#d-5), amount OPEN). **Accept:**
       dated row in `inputs/approvals.md`.
-- [ ] 1.2 Calibrate (parent D-12, [D-2](design.md#d-2)): one trigger query and one full outcome
+- [x] 1.2 Calibrate (parent D-12, [D-2](design.md#d-2)): one trigger query and one full outcome
       case (`quotation-bind`, grader included) on `claude-haiku-5-5`. **Accept:** both unit costs
       and the CLI version in `inputs/approvals.md`.
 - [ ] 1.3 The lead presents the route-proof estimate; the owner approves it ([D-5](design.md#d-5),
