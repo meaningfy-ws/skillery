@@ -167,28 +167,16 @@ the new commit `e4f5a6b`. A merge on the old verdict is refused: a source file d
 
 ## Delivery decisions
 
-Stage 1, delivered under the rules in force before this EPIC (RISK-3). Each entry names its undo.
+Stage 1, under the rules in force before this EPIC (RISK-3). Undo in brackets.
 
-- **D-16 Merge policy for stage 1 (P-0009).** `merge-on: local-gates; ci-lanes: partial`: the stage
-  merges with `merge-ready.sh local-gates ... ` and `gh pr merge --admin` without waiting for CI;
-  this overrides "merge only on green CI" (#415) and is named in the PR body. Undo: merge on `ci`.
-- **D-17 `quiet-tools` stays quiet on piped gate runs.** `make test 2>&1 | tail -n 20` and
-  `pytest | tail` do not warn (an existing test already expects it). Undo: drop the pipe exemption
-  in `quiet-tools.mjs`.
-- **D-18 An unreadable CI state merges.** `merge-ready.sh local-gates` prints `ci: none (advisory)`
-  when `statusCheckRollup` cannot be read; DEC-4 says CI never blocks. Undo: make that read a refusal.
-- **D-19 Two files outside their task's list.** `skills/guardrails/references/subagent-reports.md`
-  names the verdict line (task 1.6; the builder card of 1.12 needs the agreement) and `Makefile`
-  gets the `validate-quiet` target that D-1 names but no task listed (task 1.16). Undo: revert both.
-- **D-20 Two follow-up fixes.** `stage-loop.md` Prepare still said the default is `ci` (task 1.9
-  follow-up) and the docs example used `--squash` (task 1.17 follow-up); both now follow the skill.
-- **D-21 Nightly issue body carries the run URL.** The spec says "the failing verdict line"; the
-  job has no verdict line to quote, so the body holds the run URL. Undo: add a step that extracts it.
-- **D-22 `lean.test.ts` and `edge-cases.test.ts` drop `fresh_offer_at`.** Their fixtures load the
-  shipped thresholds with a clean tree, so the new key turned five compact-rule tests `fresh`;
-  the new rule is tested in `hygiene.test.ts`. Undo: restore the key and rewrite those five tests.
-- **D-23 Review set: `risk=recorded`.** RISK-3 names stage 1, so the deep review of the workflow
-  file runs (three single runs: correctness, design, security). The SKILL text says five lenses;
-  the workflow file holds the count and wins.
-- **D-24 No `impact` before the stage.** The index was 285 commits behind; the PLAN's pasted lines
-  (`offer`, `thresholdsFrom`, LOW) were used and the change check runs once before the last commit.
+- **D-16** Merge on `local-gates` without CI (P-0009; overrides #415, named in the PR). [merge on `ci`]
+- **D-17** `quiet-tools` stays quiet on piped gate runs. [drop the pipe exemption]
+- **D-18** An unreadable CI state prints `ci: none` and merges (DEC-4). [make it a refusal]
+- **D-19** Two files beyond their task's list: `subagent-reports.md` (1.6) and the Makefile
+  `validate-quiet` target (1.16). [revert]
+- **D-20** Follow-ups: `stage-loop.md` default and the docs merge command now follow the skill.
+- **D-21** The nightly issue body holds the run URL, not a verdict line. [add an extract step]
+- **D-22** `lean.test.ts` and `edge-cases.test.ts` drop `fresh_offer_at` from their fixtures.
+  [restore it, rewrite five tests]
+- **D-23** `risk=recorded` (RISK-3 names stage 1): the workflow file's three single reviews.
+- **D-24** No stage-start `impact`: the PLAN's lines stand; the change check ran before the gates.
