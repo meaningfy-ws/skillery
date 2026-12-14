@@ -46,6 +46,14 @@ R-0027) and are shown to the owner for validation at the end.
   rule is in the bot's `SOUL.md`.
 - → DEC-6
 
+## Q: How does the end of a shaping session start the planning session?
+- Asked because: shaping's done condition (`proposal.md` committed) had no trigger; the "Plan shaped
+  EPICs" automation wakes on `github.pr_opened from=me`, which nobody opened by hand.
+- Answer: **option A, shaping ends by opening a draft PR** (owner, 2026-12-14), over a scheduled check
+  with a precheck (B), a hook calling a webhook (C) and shaping inside an Orca chat (D). Taken into this
+  EPIC as a logged re-shape; the EPIC's bet is unchanged.
+- → DEC-8
+
 ## Q: Which facts must stay true?
 - Answer: recommended, none waived. (1) A stage session on a stage branch never ends with a stage
   ready to merge and no valid `handover.md`. (2) No hook starts a session. (3) The `Stop` gate blocks

@@ -57,6 +57,14 @@ developer typing a prompt.
 - **DEC-7** The binding is one page, `docs/environment/orca-bot.md`: the bot's `SOUL.md` text, its
   connectors and settings, and the two automations as commands. Reason: the setup lives outside the
   repository today and cannot be recreated; rejected: a bundle asset or a new skill (no second user yet).
+- **DEC-8** Shaping ends by opening a draft PR (owner, 2026-12-14; a logged re-shape, the bet is
+  unchanged). The last step of a shaping session is to commit and push `proposal.md` and `inputs/`
+  and open a draft PR whose title holds `EPIC`; that PR wakes the bot's "Plan shaped EPICs"
+  automation (`github.pr_opened from=me`), which starts the planning. Reason: shaping's done condition
+  had no trigger for the next session, and the PR is an existing event; rejected: a scheduled check
+  with a precheck (a delay, a pushed branch needed; a later option if PRs are forgotten), a webhook
+  from a hook (a second trigger, DEC-1's no-go, unverified), shaping inside an Orca chat (not
+  interactive).
 
 ## Rabbit-holes
 
@@ -90,7 +98,9 @@ developer typing a prompt.
 - `hooks.yaml`: two entries for these behaviours, each citing its owning skill (`epic-delivery`).
 - `docs/environment/navigator.md`: the two behaviours; the stage-merge paragraph corrected to the
   fresh-session advice of `stage-sessions`.
-- `docs/environment/orca-bot.md`: new page, the binding (DEC-7).
+- `docs/environment/orca-bot.md`: new page, the binding (DEC-7), listing the three automations.
+- `epic-planning` `SKILL.md`, step 4 and the shaping-session close: the session ends by committing,
+  pushing and opening the draft PR (DEC-8). Wording only; no description change, no boundary moves.
 - Tests: Gherkin scenarios under `tests/features/` for the feed and the gate; a `@manual` feature for the
   merge-to-next-session path, which only a real Orca run can show.
 - CHANGELOG line for the installer.
