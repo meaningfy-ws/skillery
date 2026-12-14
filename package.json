@@ -1,6 +1,6 @@
 {
   "name": "meaningfy-skillery",
-  "version": "4.1.0",
+  "version": "4.1.1",
   "description": "Dev manifest of the Meaningfy skillery mods (TypeScript types and checks)",
   "private": true,
   "type": "module",
