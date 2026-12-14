@@ -20,7 +20,9 @@ about 51k tokens before the first prompt.
 ## Not in this stage
 
 No skill, agent or rule changes. Not proven: `omitClaudeMd` on plugin agents; a path-scoped rule's
-cost once loaded; the cause of the cold cache re-writes.
+cost once loaded; whether the compact window of 100000 lowers the compaction share. The cold cache
+re-writes are diagnosed in `evidence/cold-rewrites-2026-12-14.md`: idle gaps about 47 %,
+compaction about 30 %, new content about 22 %.
 Out of scope until the owner answers: the global instruction file, connector settings,
 `project-setup` templates, agent frontmatter.
 
