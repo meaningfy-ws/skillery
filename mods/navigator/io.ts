@@ -3,8 +3,8 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
 
-import { appendAct, readDenial, rootAt, storeOf } from './hook-io.ts'
-import { denialReport } from './lib/adapter.ts'
+import { actLine, actsPath, denialPath, denialReport, storeOf } from './lib/adapter.ts'
+import type { Act } from './lib/transcript.ts'
 import { validatePlan } from './lib/actions.ts'
 import { acceptTarget, appendDeviation, archiveCheck, archivedRefusal, parseDeviations } from './lib/deviations.ts'
 import { contextTokens } from './lib/hygiene.ts'
@@ -26,15 +26,28 @@ export async function send($: EngineInterface, signal: Signal) {
 
 /** The hook's store of this session's repository (D-2), or null outside one. */
 async function storeFor($: EngineInterface): Promise<string | null> {
-  const here = await rootAt(await $.session.root())
+  const here = await rootOf($, await $.session.root())
   return here ? storeOf(here.common) : null
 }
 
+/** One line added to the acts log: the engine's `$.fs` has no append, so the file is read and written whole. */
+async function appendAct($: EngineInterface, store: string, sessionId: string, at: number, signal: Act['signal']) {
+  const path = actsPath(store, sessionId)
+  const old = (await $.fs.exists(path)) ? await $.fs.read(path) : ''
+  await $.fs.write(path, `${old}${actLine(at, signal)}\n`)
+}
+
+/** The session's last denial as `hook.ts` kept it; null when there is none. */
+async function readDenial($: EngineInterface, store: string, sessionId: string): Promise<string | null> {
+  const path = denialPath(store, sessionId)
+  return (await $.fs.exists(path)) ? $.fs.read(path) : null
+}
+
 /** An act in the acts log, the same line `hook.ts` writes for the typed verb (DD-6). A log that cannot be written is said, not hidden. */
-async function logAct($: EngineInterface, at: number, signal: Parameters<typeof appendAct>[3]): Promise<string | null> {
+async function logAct($: EngineInterface, at: number, signal: Act['signal']): Promise<string | null> {
   try {
     const store = await storeFor($)
-    if (store) await appendAct(store, await $.session.id(), at, signal)
+    if (store) await appendAct($, store, await $.session.id(), at, signal)
     return null
   } catch (err) {
     return (err as Error).message
@@ -53,7 +66,7 @@ export async function setMode($: EngineInterface, mode: 'loose' | 'strict'): Pro
 /** `/navigator` with no verb (DD-5): the session's last denial, with the lines that let the person go on. */
 export async function lastDenial($: EngineInterface): Promise<string> {
   const store = await storeFor($)
-  return denialReport(store ? await readDenial(store, await $.session.id()) : null)
+  return denialReport(store ? await readDenial($, store, await $.session.id()) : null)
 }
 
 // A cache of git facts per directory, not state (D-2): only where the tree is and its repository, never the

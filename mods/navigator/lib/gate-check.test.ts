@@ -13,7 +13,8 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { validatePlan, validateRuns } from './actions.ts'
 import { checkMatches, cleanGitEnv, fillPlaceholders, findCheck, makeRecord, outcomeOf, parseGateArg, readResult, resultPath,
-  runnerCommand, treeKey, type Git } from './gate-check.ts'
+  runnerCommand, type Git } from './gate-check.ts'
+import { treeKey } from '../tree-key.ts'
 import { EMPTY, reduce, type NavState, type Signal } from './state.ts'
 import { resolveWorkflows } from './workflow.ts'
 
