@@ -63,7 +63,10 @@ A rung is skipped when its result is certain (`test-strategy`, *When a check run
 | Seed | lead, at stage start when builders follow, background | the fast lane with slow tests, no coverage, recording selection (`make test-seed`) | yes |
 | Full gates | lead, once per stage before the PR, once after the fix pass (not under `merge-on: ci` with `ci-lanes: all`: the CI runs on the head commit are that run) | every lane (`make check-all`) | yes |
 
-- **Queue.** Where the project has the queue (`rdf_persistence.testkit.run_queue`, one lock per user at `$XDG_CACHE_HOME/meaningfy/pytest.lock`), each heavy lane runs through it. Narrow runs and CI do not.
+- **Queue.** Where the project has the queue (`rdf_persistence_test_control.run_queue`, one lock per user at `$XDG_CACHE_HOME/meaningfy/pytest.lock`), each heavy lane runs through it. Narrow runs and CI do not.
+- **Seed only where it is used.** The seed runs only where builders will run the selection it records. A stage the lead does alone is not seeded.
+- **A seed that passed stands.** On the commit being gated, a passed seed is that commit's unit and feature result. Do not run `make test-fast` before the full gates.
+- **One full gate.** The full gates are one `make check-all`. Do not run it and then its lanes again by hand, such as `make test-unit` or `make test-feature`.
 - **Seed facts, for testmon 2.4.0.**
   - `-m` or `-k` turns selection off unless `--testmon-forceselect` is set.
   - Beside pytest-cov with branch coverage on, it raises `TestmonException` and records nothing. So the seed runs without coverage, as its own run.
