@@ -35,15 +35,15 @@ Starts after D and R2 are delivered (DEC-1).
 - [x] 1.2 Calibrate (parent D-12, [D-2](design.md#d-2)): one trigger query and one full outcome
       case (`quotation-bind`, grader included) on `claude-haiku-5-5`. **Accept:** both unit costs
       and the CLI version in `inputs/approvals.md`.
-- [ ] 1.3 The lead presents the route-proof estimate; the owner approves it ([D-5](design.md#d-5),
+- [x] 1.3 The lead presents the route-proof estimate; the owner approves it ([D-5](design.md#d-5),
       DEC-3; amount OPEN; no carry-over). **Accept:** dated row.
-- [ ] 1.4 Run `tests/evals/triggers/test-strategy.json` through [D-2](design.md#d-2) and
+- [x] 1.4 Run `tests/evals/triggers/test-strategy.json` through [D-2](design.md#d-2) and
       [D-3](design.md#d-3) as "before"; on a miss, sharpen the description (parent D-7) on the
       tuning half only ([D-9](design.md#d-9)), add a probe pair, run "after"; `test-strategy` is
       held by `review-restructure` ([DD-5](design.md#dd-5)), so a miss is recorded "held" and the
       sharpening waits for its merge. **Accept:**
       `inputs/evidence/test-strategy.md` row per parent D-1, with both halves; the spec's trigger
-      pass rule holds or the row says "reverted"; INV-1 and INV-5 hold.
+      pass rule holds or the row says "reverted" or "held" ([DD-5](design.md#dd-5)); INV-1 and INV-5 hold.
 
 ## 2. Suites "before" and agent cases (after approval) [was 4.1–4.4, 6b.2]
 
