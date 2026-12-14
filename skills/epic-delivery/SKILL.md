@@ -59,12 +59,10 @@ closing round; the PR merged with nobody asked, read by the developer afterwards
 An epic session plans nothing: it starts from a gated PLAN (one not gated returns to shaping), or
 from the last stage's hand-over note, and reads what that names. A missing decision takes the
 PLAN's recommendation as a `D-n` (*Questions to the developer*); a missing library capability goes
-upstream; neither goes into the code. **One session runs an EPIC from its first stage to its
-archive.** After each merge the lead offers the compaction in one line, `/compact` with the note's
-path, the next stage and the open `D-n` as the focus, does not wait for it, and starts the next
-stage's Prepare; the compaction is the developer's command, and the automatic one is the fallback,
-safe because the state is in the note and the commits. After the last build stage the same session
-runs accept, docs and archive. The note is the resume point: when the session ends or idles past
+upstream; neither goes into the code. **One session runs one stage of an EPIC.** A stage merge
+ends the session and the turn: after the merge command the lead writes one line, "stage <n> merged;
+start a fresh session: <Prompt>", and starts no next Prepare. The last stage's session also runs
+accept, docs and archive. The note is the resume point: when the session ends or idles past
 `idle_reset_minutes`, a fresh session starts from its Prompt. A new EPIC starts in a fresh session
 (`guardrails`, *Session hygiene*).
 
