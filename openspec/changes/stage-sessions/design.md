@@ -97,10 +97,7 @@ overwrites its log; `merge-ready.sh` only reads; the nightly job comments on one
 note is committed; `merge-ready.sh` sees only the note differ, prints `ci: pending (advisory)` and the
 head sha; the lead merges and ends the turn.
 
-**Example 2, a fix after review.** The fix changed code; gates run again at `e4f5a6b`. A merge on the
-old verdict is refused: a source file differs (INV-1).
-
-**Example 3, a huge failure.** 40,000 lines, two failures: the context gets the `FAIL` verdict line
+**Example 2, a huge failure.** 40,000 lines, two failures: the context gets the `FAIL` verdict line
 and two `FAILED` lines, never the log (INV-4).
 
 ### Anti-patterns
@@ -170,10 +167,10 @@ Stage 1, under the rules in force before this EPIC (RISK-3). Undo in brackets.
 - **D-17** `quiet-tools` ignores piped gate runs. [drop the exemption]
 - **D-18** An unreadable CI state merges as `ci: none`. [refuse]
 - **D-19** Beyond task lists: `subagent-reports.md` (1.6), Makefile `validate-quiet` (1.16). [revert]
-- **D-20** Follow-ups: `stage-loop.md` default and the docs merge command follow the skill.
+- **D-20** `stage-loop.md` default and the docs merge command follow the skill.
 - **D-21** The nightly issue holds the run URL, not a verdict line. [extract it]
 - **D-22** Two navigator test fixtures drop `fresh_offer_at`. [restore, rewrite five tests]
-- **D-23** `risk=recorded` (RISK-3): three single reviews. **D-24** No stage-start `impact`.
+- **D-23** `risk=recorded` (RISK-3): three single reviews. **D-24** No stage-start impact.
 - **D-25** Fixed as Critical: the repeated fresh offer, `SKILL.md` and briefs text against D-2 and
   D-6, INV-4 on a newline, the exit 137 timeout, a `handover.md` directory passing INV-1.
 - **D-26** Under the floor: the other 18 findings, in follow-up issues; D-2's trust model stands.
@@ -182,7 +179,8 @@ Stage 2, under the new rules. No risk, no security surface, no tester. Undo in b
 
 - **D-27** 2.14 deferred: readers index `reviews[appetite]`, so one entry needs a schema change
   (a no-go; none moved). [follow-up adds `same_as`]
-- **D-28** Beyond the list: `SKILL.md` team sentence (2.5); the distil test, `test-suite-care` line
-  and distillation scenarios (D-11). [revert]
-- **D-29** The stage-start code-index run went with `impact` (2.4). [restore]
+- **D-28** Beyond the list: `SKILL.md` team sentence (2.5); distil test, `test-suite-care` line,
+  distillation scenarios (D-11). [revert]
+- **D-29** The code-index run went with `impact` (2.4). [restore]
 - **D-30** Planner scenarios sit in `agents/epic-planner.feature`.
+- **D-31** Verifier: 3 stale lines (`SKILL.md` x2, `stage-loop.md`), fixed once. [revert]
