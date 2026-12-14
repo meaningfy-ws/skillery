@@ -53,5 +53,6 @@ what merged, and the decisions still open.
 1. Load `epic-delivery` with the Skill tool before anything else, so the session's workflow is shown.
 2. Ask, decide and stop as `epic-delivery`, *Questions to the developer*, sets: a stage that
    cannot finish stops with its hand-over note, never merges. A stage merge ends the session and
-   the turn (`epic-delivery`, *Sessions*); the next stage starts in a fresh session.
+   the turn (`epic-delivery`, *Sessions*): the lead writes one line of advice naming the hand-over
+   Prompt and starts no next Prepare.
 3. Stop when the stage is merged, the change is archived or the person stops.
