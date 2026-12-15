@@ -99,21 +99,23 @@ with its text, so `make test` stays green.
 Deltas: `epic-shape` ADDED four (branch, dispatch, cross-check, pinned CLI); `epic-delivery` ADDED
 three (branch, notes, re-read), MODIFIED the merge-command requirement (branch kept).
 
+### D-9
+Stage 2 (DEC-15 to DEC-17). `meaningfy-git-workflow`: a PR's Trace names `openspec/changes/<id>`
+for each change folder it adds, edits or archives (phrase "names openspec/changes/<id>").
+`tools/pr_trace.py`: `missing_traces(paths, body)` returns each `<id>` of a path
+`openspec/changes/<id>/…` (an archive path counts as its `<id>`) not named in the body; `main()`
+takes the body from `$GITHUB_EVENT_PATH` and the paths from `git diff --name-only`, exits 1 on a
+miss. `.github/workflows/pr-trace.yml`: `pull_request` opened, edited, synchronize, reopened; stdlib.
+After the merge the lead adds `contains="openspec/changes/"` to the bot's merge event.
+
 ## Algorithm / approach
 
 Shape on one branch → gate (D-2) → cross-check (D-3) → PR merges → per EPIC: its branch → stages
 (D-5) → archive → cleanup.
 
-**Example 1, this initiative.** `feature/token-economy-roadmap` holds eight changes and the roadmap
-(PR #539). Planner subagents could not start the attack; the lead did. The cross-check found two
-EPICs planning one schema validator (lead's report). PR #539 merges; `economy-rules`
-starts on `feature/economy-rules`; `lint-contract` waits for its archive, and its stage 1 Prepare
-re-reads `economy-rules`' archived design.
-
-**Example 2, a stage boundary.** Stage 1 of `economy-rules` merges with `gh pr merge <n>
---match-head-commit "$sha" --admin --merge`; the branch stays. The stage 2 session starts from
-`handover.md`'s Prompt in the same worktree, runs `git merge --ff-only origin/develop`, and reaches
-its first brief without reading the PR body.
+**Examples.** PR #539 held eight PLANs; the lead found two EPICs planning one validator. A stage PR
+merges with `--admin --merge`; the next session starts from `handover.md` in the same worktree and
+runs `git merge --ff-only origin/develop`. PR #537 names no folder: `pr-trace` fails until it does.
 
 ### Anti-patterns
 
@@ -123,8 +125,7 @@ its first brief without reading the PR body.
 | Put the next step only in the PR body | Write it in `handover.md` | The next session reads the branch (INV-3) |
 | A new branch per stage | The EPIC's branch | X-16 |
 | Commit a skill edit on the initiative branch | Spine files only; skills change in delivery | The PR stays a planning review |
-| Validate with a global `openspec` | The pinned one (`make validate-spine`) | 1.4.1 reads SHALL in the first sentence only |
-| Reuse "the same session goes on" | Phrase the stage boundary as a fresh session | `tests/test_flow_delivery_text.py` forbids it |
+| Write "the same session goes on" | A fresh session per stage | `tests/test_flow_delivery_text.py` |
 
 ## Invariants
 
@@ -134,6 +135,7 @@ its first brief without reading the PR body.
 | INV-2 | No merge command of the method deletes the branch | Holds: `--admin --merge`. Breaks: `--delete-branch` back | create: a new command (`orca-binding` edits `stage-loop.md`); update: a command edited; replace: `workflows.md` example rewritten (`workflow-contract` 4.2); delete: none, removing a command adds no flag; bulk: a rebase restores old text; internal: none | `test_no_branch_deleting_merge`, one property over every path |
 | INV-3 | A fresh session resumes from files on the branch only | Holds: Prompt and change folder reach the first brief. Breaks: next step only in the PR body | create: first stage's note; update: note re-committed after a fix; replace: a logged re-shape; delete: none, the note moves whole at archive; bulk: two EPICs in parallel; internal: idle reset | `initiative-flow.feature` Outline "A fresh session resumes from files", one row per path |
 | INV-4 | The initiative branch merges only with every PLAN gated and the check logged | Holds: eight passing gate logs and the line. Breaks: an EPIC added late, ungated | create: an EPIC added late; update: a PLAN revised after its gate; replace: a re-shape; delete: an EPIC dropped; bulk: many planners at once; internal: none | `initiative-flow.feature` Outline "The initiative branch merges", one row per path |
+| INV-5 | A merged PR touching a change folder names it | Holds: #541. Breaks: #537 | create: new PR; update: body edited; replace: none; delete: archive move; bulk: many folders; internal: none | `tests/test_pr_trace.py`, a case per path |
 
 ## Error matrix
 
@@ -141,32 +143,29 @@ its first brief without reading the PR body.
 |---|---|---|---|
 | `--ff-only` refuses | git exit non-zero | rebase onto `origin/develop` | a generated-file conflict: regenerate (`meaningfy-git-workflow`) |
 | The repository squashes | Prepare reads the merge method | `git switch -C <branch> origin/develop` (D-5) | none needed |
-| Remote branch deleted between stages | push creates it anew | push, open the stage PR | none needed |
 | A session opens on another branch | Prepare's `git branch --show-current` | switch to the note's branch | a stop if it has uncommitted work |
 | A planner subagent cannot start the attack | no agent tool in the subagent | it returns "attack and gate run 1 pending" | the main session runs them (D-2) |
-| Two EPICs define one file | cross-check (D-3) | one owns, the other cites | the owner's closing round |
+| Two EPICs define one file | cross-check (D-3) | one owns, one cites | the owner decides |
 | The predecessor's archived design changes a task | stage 1 re-read (D-5) | a `D-n` | a stop and a logged re-shape |
-| Global CLI passes, CI fails | `make validate-spine` | SHALL in each requirement's first sentence | none needed |
+| The filter skips a stage PR | no run in the bot's history | lead starts it from `handover.md` | filter removed (RISK-6) |
 | `epic-planning` over budget | `make lint` `prose_budget` | offset in the shaping session's text | the clause of D-2 shortened to a pointer |
 
 ## Risks / Trade-offs
 
-- **RISK-1** Shared files with siblings (likely, low): `CHANGELOG.md` (`economy-rules`), `stage-loop.md`
-  and `SKILL.md` (`orca-binding`), `workflows.md` (`workflow-contract`) → the second to land rebases;
-  INV-2's test catches a restored flag.
-- **RISK-2** `roadmap-spine` edits the same paragraph (likely, medium) → second rebases; this text
-  names "the roadmap" only (DEC-10); the 1,591 bytes left are shared: the second re-measures (D-2).
+- **RISK-1** Files shared with siblings (likely, low; list in `proposal.md`) → the second to land
+  rebases; INV-2's test catches a restored flag.
+- **RISK-2** `roadmap-spine` edits the same paragraph and shares the 1,591 bytes (likely, medium) →
+  the second rebases and re-measures (D-2).
 - **RISK-3** The owner rejects a DEC by recommendation (possible, low) → a logged re-shape.
 - **RISK-4** Planning ahead goes stale (likely, low) → the stage 1 re-read (DEC-11).
 - **RISK-5** Siblings deliver before this lands (certain, low) → X-16, X-17 bind already.
+- **RISK-6** Assumed: `contains=` matches the body as merged (possible, high) → task 2.4 checks the
+  first filtered merge; on a miss the filter goes.
 
 ## Open Questions
 
-- **OQ-1** The owner validates DEC-3 to DEC-13.
-- **OQ-2** `docs/development/roadmap.md` *How the initiative runs* says "PLANs are derived just in
-  time", against X-16: `roadmap-spine` replaces the page (DEC-10).
-- **OQ-3** An automated cross-check: a later EPIC if a clash slips past D-3.
+In `tasks.md` *Open todos*.
 
 ## Delivery decisions
 
-None yet.
+- 2026-12-15, owner: stage 2 added (DEC-15 to 17, D-9).

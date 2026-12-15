@@ -1,4 +1,5 @@
 <!-- STATUS 2026-12-15: SHAPED and PLAN gated (owner present; decisions by recommendation, to validate).
+     Stage 2 added by the owner while stage 1 is delivered (DEC-15 to DEC-17).
      Roadmap: docs/development/roadmap.md. Q&A: inputs/qa.md. -->
 
 # EPIC: initiative-flow — shape an initiative on one branch, deliver each EPIC on its own
@@ -84,6 +85,17 @@ validate; reasons in `inputs/qa.md`.
 - **DEC-13** (by recommendation) No lint check; one text test pins the rules (R-0021); rejected: a
   branch-name check.
 - **DEC-14** The method lives in the skills; no rulebook rule (X-19).
+- **DEC-15** (owner, 2026-12-15, stage 2) A pull request that adds, edits or archives a change folder
+  names `openspec/changes/<id>` in its body (its Trace); the owner of the rule is
+  `meaningfy-git-workflow`. Why: the bot's "Next stage after merge" wakes on every merge; the event
+  carries only the title and body, so a filter on that text is safe only when the text is reliable.
+- **DEC-16** (by recommendation) The convention is enforced by one CI workflow,
+  `.github/workflows/pr-trace.yml`, that also runs when the body is edited; it amends the no-go on
+  workflow files and scripts for this one check; rejected: the convention by memory (a missed name
+  stalls an EPIC silently), a check inside `validate.yml` (it does not run on a body edit).
+- **DEC-17** (by recommendation) Once stage 2 merges, the lead adds `contains="openspec/changes/"` to
+  the event of "Next stage after merge" only; "Plan shaped EPICs" keeps its `contains="EPIC"` filter,
+  since a shaping PR (#537) need not name a folder at opening; rejected: filtering both.
 
 ## Rabbit-holes
 
@@ -94,8 +106,9 @@ validate; reasons in `inputs/qa.md`.
 ## No-gos
 
 - No edit to `skills/guardrails/` (DEC-5).
-- No edit to `docs/development/roadmap.md`, `openspec/roadmap.yaml` or the workflow files.
-- No new lint check, hook or script; `merge-ready.sh` unchanged.
+- No edit to `docs/development/roadmap.md`, `openspec/roadmap.yaml` or the existing workflow files.
+- No new lint check, hook or script; `merge-ready.sh` unchanged. Exception: the PR trace check of
+  DEC-16 (`tools/pr_trace.py`, `.github/workflows/pr-trace.yml`).
 - No change to the session rules: one session per stage, shaping and planning in separate sessions.
 - No rulebook rule (X-19).
 
@@ -111,6 +124,9 @@ validate; reasons in `inputs/qa.md`.
   `references/stage-loop.md`: the branch at Prepare, the stage 1 re-read, merge commands keep the branch.
 - `docs/development/workflows.md`, `docs/development/spine.md`; `tests/test_initiative_flow_text.py`;
   `tests/features/initiative-flow.feature`; `CHANGELOG.md`.
+- Stage 2 (DEC-15 to DEC-17): `skills/meaningfy-git-workflow/SKILL.md` (the PR names its change
+  folder); `tools/pr_trace.py`, `tests/test_pr_trace.py`, `.github/workflows/pr-trace.yml`; the bot's
+  event filter, outside the repository.
 
 ## Capabilities
 

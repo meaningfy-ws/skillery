@@ -54,6 +54,20 @@ PLAN SHALL be a `D-n`, and one that breaks the bet SHALL be a stop with a logged
 - **WHEN** the archived predecessor dropped the capability the EPIC's outline needs
 - **THEN** the stage stops before any brief and the re-shape is logged
 
+### Requirement: A pull request names the change folders it touches
+A pull request that adds, edits or archives a change folder SHALL name `openspec/changes/<id>` for
+each such folder in its body, and a CI check SHALL fail while one is unnamed and run again when the
+body is edited; the event filter of the bot that starts stages relies on that text (initiative-flow
+DEC-15, DEC-16, DEC-17).
+
+#### Scenario: A shaping PR that names no folder
+- **WHEN** a pull request adds `openspec/changes/hook-driven-sessions/proposal.md` and its body does not name `openspec/changes/hook-driven-sessions`
+- **THEN** the check fails, naming `hook-driven-sessions`, and passes once the body is edited to name it
+
+#### Scenario: A back-merge
+- **WHEN** a pull request touches no file under `openspec/changes/`
+- **THEN** the check passes whatever the body says
+
 ## MODIFIED Requirements
 
 ### Requirement: A pull request is watched and merged by one command
