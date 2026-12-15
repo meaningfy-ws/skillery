@@ -54,3 +54,9 @@ No measure defined.
 
 ## 8 Your answer
 Reply `accept initiative-flow` or `reject initiative-flow: <what is wrong>`.
+
+## 9 Owner's answer
+**Accepted** by the owner on 2026-12-15 (answer to the report in PR 554), covering the decisions
+DEC-3 to DEC-13, the three known gaps of D-11 and the bot filter of DEC-17 as listed in section 4.
+No demo was run (section 5). Task 2.4 is done: the filter shows in `orca automations show`, and the
+merge of the next stage PR (#563, `lint-contract`) started run 21 on 2026-12-15.
