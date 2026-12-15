@@ -16,8 +16,12 @@ import yaml
 
 from . import page, view as model
 
-SCHEMA_FILE = "roadmap-schema.yaml"  # shipped in this package; openspec/schemas/ links to the one source
-SCHEMA_PATH = Path(__file__).with_name(SCHEMA_FILE)
+SCHEMA_FILE = "roadmap-schema.yaml"
+_SCHEMA_HOMES = (
+    Path(__file__).with_name("schemas"),  # installed: the wheel carries openspec/schemas/ here
+    Path(__file__).resolve().parents[2] / "openspec" / "schemas",  # this repo: the one source
+)
+SCHEMA_PATH = next((h / SCHEMA_FILE for h in _SCHEMA_HOMES if (h / SCHEMA_FILE).is_file()), _SCHEMA_HOMES[1] / SCHEMA_FILE)
 DEFAULT_BASE = "../../"  # from docs/development/ to the repo root: where the committed pages sit
 ROADMAP_FILE = "openspec/roadmap.yaml"
 DEFERRED_GROUP = "deferred-epics"  # an EPIC in this group reads `deferred`, not `delivering`

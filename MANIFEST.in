@@ -10,4 +10,4 @@ prune use-cases
 prune node_modules
 prune .github
 include VERSION
-include tools/roadmap/roadmap-schema.yaml
+include openspec/schemas/roadmap-schema.yaml

@@ -133,6 +133,12 @@ def test_the_package_declares_the_command_and_ships_its_assets():
     meta = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))
     assert meta["project"]["scripts"]["skillery-roadmap"].endswith(":main")
     package = REPO / "tools" / "roadmap"
-    for asset in ("page.css", "page.js", "roadmap-schema.yaml"):
+    for asset in ("page.css", "page.js"):
         assert (package / asset).is_file(), asset
-    assert (package / "roadmap-schema.yaml").resolve() == (REPO / "openspec/schemas/roadmap-schema.yaml").resolve()
+    assert meta["tool"]["setuptools"]["package-dir"]["skillery_roadmap.schemas"] == "openspec/schemas"
+    assert roadmap.SCHEMA_PATH == REPO / "openspec" / "schemas" / "roadmap-schema.yaml" and roadmap.SCHEMA_PATH.is_file()
+
+
+def test_no_symlink_leaves_the_bundles_folder():
+    """CI refuses a git symlink outside bundles/ (a Windows checkout cannot follow it)."""
+    assert not (REPO / "tools" / "roadmap" / "roadmap-schema.yaml").is_symlink()
