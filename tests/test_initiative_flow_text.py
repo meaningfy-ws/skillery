@@ -19,6 +19,7 @@ REQUIRED: dict[str, tuple[str, ...]] = {
         "of archived epics",
     ),
     "skills/epic-delivery/assets/templates/handover.md": ("on <branch>:",),
+    "skills/meaningfy-git-workflow/SKILL.md": ("names openspec/changes/<id>",),
     "skills/epic-planning/SKILL.md": (
         "spine files only",
         "a subagent cannot start another",
