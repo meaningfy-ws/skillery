@@ -38,8 +38,9 @@ section 8 holds the stop/extend mechanics, and whose section 9 names the clean h
    *"what do we do first, and why?"*, not *"is this relevant?"*. If they have not, this is still
    presale; do **not** write a paid Proof of Value proposal yet (see the boundary discipline in
    `semantic-consulting-coach`: engagement model). Capture the
-   problem, the deciding persona, the measurable outcome, and the constraints. Propose the success
-   and failure criteria (see *Review profile* below); the owner confirms them before drafting.
+   problem, the deciding persona, the measurable outcome, and the constraints. State the success
+   and failure criteria from the *Review profile* below, adapted to this offer; draft at once and hand
+   the criteria over with the draft.
 2. **Frame the Proof of Value offer.** State what the Proof of Value delivers — the Decision Package (recommendation,
    in/out scope, pilot→scale roadmap, buy/build/defer, ready-to-contract execution brief; see
    `decision-package`). Frame it answer-first as the offer that makes

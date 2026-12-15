@@ -35,10 +35,10 @@ email.
 
 ## Dispatch contract
 - **Input:** the client's requirements, the form wanted (formal proposal or proposal email),
-  answers to any earlier questions, and the criteria the owner confirmed.
-- **Output:** either the questions it needs answered, each with a recommended answer, the proposed
-  success and failure criteria among them when none were confirmed (and no draft); or the proposal
-  draft or email with scope, estimate and executive summary, and the adversarial reader's report.
+  and answers to any earlier questions.
+- **Output:** either the questions it needs answered, each with a recommended answer (and no
+  draft); or the proposal draft or email with scope, estimate and executive summary, the success and
+  failure criteria it took from the profile, and the adversarial reader's report.
 - **Side effects:** writes only the draft file the caller names; may spawn the reader per
   `guardrails`.
 - **Refuses:** sending anything to the client, or committing to a price below the estimate (returns
