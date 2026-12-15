@@ -1,4 +1,4 @@
-.PHONY: install validate validate-quiet lint test mods validate-spine fix-spec-links bundles skill-inventory
+.PHONY: install validate validate-quiet lint test mods validate-spine fix-spec-links bundles skill-inventory roadmap
 
 install:
 	python3 -m venv .venv && . .venv/bin/activate && pip install -q -r requirements-dev.txt -r requirements-quality.txt
@@ -42,6 +42,11 @@ mods:
 # bundles.yaml and facets.yaml. Freshness enforced by tests/test_skill_inventory.py (`make test`).
 skill-inventory:
 	. .venv/bin/activate && python -m tools.skill_inventory
+
+# roadmap = regenerate docs/development/roadmap.md from openspec/roadmap.yaml and the change
+# folders; exits 1 and writes nothing on a source error. Freshness enforced by tests/test_roadmap.py.
+roadmap:
+	. .venv/bin/activate && python -m tools.roadmap
 
 # validate-spine = the structural gate on the OpenSpec spine (needs node + npx).
 # Kept separate from `validate` so the Python guardrail runs without a node

@@ -362,6 +362,50 @@ def render(repo: Path, doc, found: Changes | None = None) -> str:
     return "\n".join(out)
 
 
+def _source_errors(repo: Path):
+    """The document and every error of the source: file, schema, graph, changes, appetite, copy."""
+    try:
+        doc = load(repo)
+    except RoadmapError as exc:
+        return None, [str(exc)]
+    errors = validate(doc)
+    if errors:
+        return doc, errors
+    found = changes(repo)
+    errors = [*found.errors, *listing_errors(doc, found)]
+    for epic in _epics(doc):
+        errors += appetite(repo, epic, found)[1]
+    errors += starts_after_errors(repo, doc, found)
+    return doc, errors
+
+
+def drift_errors(repo: Path) -> list[str]:
+    """D-7: `<file>: <message> — fix: <fix>` per problem; a stale page comes last."""
+    repo = Path(repo)
+    doc, errors = _source_errors(repo)
+    if errors:
+        return errors
+    page = repo / PAGE
+    if not page.is_file():
+        return [f"{PAGE}: missing — fix: run make roadmap"]
+    if page.read_text(encoding="utf-8") != render(repo, doc):
+        return [f"{PAGE}: stale — fix: run make roadmap"]
+    return []
+
+
+def main(repo: Path | None = None) -> int:
+    """Write the page; on any source error print it, exit 1 and write nothing. Never writes the source."""
+    repo = Path(repo) if repo else Path(__file__).resolve().parents[1]
+    doc, errors = _source_errors(repo)
+    if errors:
+        print("\n".join(errors))
+        return 1
+    (repo / PAGE).parent.mkdir(parents=True, exist_ok=True)
+    (repo / PAGE).write_text(render(repo, doc), encoding="utf-8")
+    print(f"wrote {PAGE}")
+    return 0
+
+
 def schema_errors(doc) -> list[str]:
     """Errors of `doc` against roadmap.schema.yaml, one per violation, sorted by path."""
     try:
@@ -375,3 +419,7 @@ def schema_errors(doc) -> list[str]:
         path = "/".join(str(p) for p in err.absolute_path) or "(root)"
         errors.append(f"{ROADMAP_FILE}: {path}: {err.message} — fix: match skills/spec-stewardship/assets/roadmap.schema.yaml")
     return errors
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

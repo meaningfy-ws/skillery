@@ -594,3 +594,123 @@ def test_deterministic(tmp_path, monkeypatch):
     monkeypatch.setattr(time, "time", boom)
     assert not (tree / ".git").exists()
     assert roadmap.render(tree, _TREE_DOC) == first
+
+
+# ---------- 2.2 drift_errors and main (INV-1, INV-2) ----------
+
+_TASKS = "## 1. A\n\n- [x] 1.1 a\n\n## 2. B\n\n- [ ] 2.1 b\n"
+
+
+def _write_yaml(repo, doc):
+    path = Path(repo) / "openspec" / "roadmap.yaml"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(yaml.safe_dump(doc, sort_keys=False))
+    return path
+
+
+def _repo(tmp_path):
+    """A tree with one open change, one candidate, and a fresh page."""
+    _change(tmp_path, "alpha", tasks=_TASKS)
+    _write_yaml(tmp_path, _doc(_epic("alpha"), _epic("cand", ["alpha"])))
+    assert roadmap.main(tmp_path) == 0
+    return tmp_path
+
+
+def _stale_only(errors):
+    return len(errors) == 1 and "docs/development/roadmap.md" in errors[0] and "make roadmap" in errors[0]
+
+
+def test_drift_errors_clean_tree(tmp_path):
+    assert roadmap.drift_errors(_repo(tmp_path)) == []
+
+
+def test_drift_errors_missing_page_is_stale(tmp_path):
+    repo = _repo(tmp_path)
+    (repo / roadmap.PAGE).unlink()
+    assert _stale_only(roadmap.drift_errors(repo))
+
+
+def _create(repo):
+    _write_yaml(repo, _doc(_epic("alpha"), _epic("cand", ["alpha"]), _epic("extra")))
+
+
+def _update(repo):
+    (repo / "openspec/changes/alpha/tasks.md").write_text(_TASKS.replace("- [ ]", "- [x]"))
+
+
+def _replace(repo):
+    _write_yaml(repo, _doc(_epic("alpha"), _epic("renamed", ["alpha"])))
+
+
+def _delete(repo):
+    _write_yaml(repo, _doc(_epic("alpha")))
+
+
+def _bulk(repo):
+    archive = repo / "openspec/changes/archive"
+    archive.mkdir()
+    (repo / "openspec/changes/alpha").rename(archive / "2026-02-03-alpha")
+
+
+@pytest.mark.parametrize("mutate", [_create, _update, _replace, _delete, _bulk], ids=lambda f: f.__name__[1:])
+def test_stale_page_named(tmp_path, mutate):
+    repo = _repo(tmp_path)
+    mutate(repo)
+    assert _stale_only(roadmap.drift_errors(repo))
+    first = roadmap.render(repo, roadmap.load(repo))
+    assert roadmap.render(repo, roadmap.load(repo)) == first  # INV-6 after each mutation (clock and network: 2.1)
+
+
+def test_stale_page_internal_renderer_edited(tmp_path):
+    repo = _repo(tmp_path)
+    page = repo / roadmap.PAGE
+    page.write_text(page.read_text().replace("Roadmap", "Roadmap!", 1))
+    assert _stale_only(roadmap.drift_errors(repo))
+
+
+def test_drift_errors_reports_source_errors(tmp_path):
+    _change(tmp_path, "unlisted")
+    _write_yaml(tmp_path, _doc(_epic("alpha")))
+    errors = roadmap.drift_errors(tmp_path)
+    assert any("unlisted" in e and "add an entry" in e for e in errors)
+
+
+def test_drift_errors_reads_changes_errors(tmp_path):
+    _change(tmp_path, "alpha")
+    _change(tmp_path, "alpha", archived="2026-01-01")
+    _write_yaml(tmp_path, _doc(_epic("alpha")))
+    assert any("both open" in e for e in roadmap.drift_errors(tmp_path))
+
+
+def test_drift_errors_reports_appetite_and_copy_errors(tmp_path):
+    _change(tmp_path, "alpha", proposal="# P\n\n**Starts after:** `x` archived\n\n## Appetite\n\n**MEDIUM.**\n")
+    _write_yaml(tmp_path, _doc(_epic("alpha", appetite="SMALL")))
+    errors = roadmap.drift_errors(tmp_path)
+    assert any("appetite" in e for e in errors) and any("Starts after" in e for e in errors)
+
+
+def test_drift_errors_unreadable_file_is_one_error(tmp_path):
+    assert len(roadmap.drift_errors(tmp_path)) == 1
+
+
+def test_main_never_writes_source(tmp_path):
+    repo = _repo(tmp_path)
+    source = repo / roadmap.ROADMAP_FILE
+    before = source.read_bytes()
+    assert roadmap.main(repo) == 0
+    assert source.read_bytes() == before
+
+
+def test_main_source_error_exits_1_and_writes_nothing(tmp_path, capsys):
+    _change(tmp_path, "unlisted")
+    _write_yaml(tmp_path, _doc(_epic("alpha")))
+    assert roadmap.main(tmp_path) == 1
+    assert not (tmp_path / roadmap.PAGE).exists()
+    assert "unlisted" in capsys.readouterr().out
+
+
+def test_main_stale_page_is_rewritten(tmp_path):
+    repo = _repo(tmp_path)
+    _update(repo)
+    assert roadmap.main(repo) == 0
+    assert roadmap.drift_errors(repo) == []
