@@ -12,10 +12,14 @@ from pathlib import Path
 from tools.scenarios.approvals import Refused
 
 
+BASELINE = "baseline.json"  # written by `accept` into the scenario folder; never part of its own hash
+
+
 def _files(base: Path) -> list:
     if base.is_file():
         return [base]
-    return sorted(p for p in base.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+    return sorted(p for p in base.rglob("*")
+                  if p.is_file() and "__pycache__" not in p.parts and p.relative_to(base).as_posix() != BASELINE)
 
 
 def _cover_path(root: Path, name: str) -> Path:
@@ -74,6 +78,11 @@ def _read(path) -> list:
     if not path.exists():
         return []
     return [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
+
+
+def finals(path, scenario) -> list:
+    """The final records of one scenario, in file order (the order the runs finished)."""
+    return [l for l in _read(path) if l.get("kind", "final") == "final" and l.get("scenario") == scenario]
 
 
 def spent(path, approval) -> float:

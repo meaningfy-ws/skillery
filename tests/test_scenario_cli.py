@@ -120,6 +120,43 @@ def test_leaked_login_makes_the_run_invalid(world):
     assert lines(world)[-1]["status"] == "invalid"
 
 
+def test_the_final_record_shows_the_scan_took_place_and_how_many_tokens(world):
+    assert scenario_run.main(world.argv, world.deps) == 0
+    final = lines(world)[-1]
+    assert final["scanned"] is True and final["scanned_tokens"] == 2  # access and refresh token
+
+
+@pytest.mark.parametrize("login", [
+    {"claudeAiOauth": {"expiresAt": 9999999999999}},  # no token in the file
+    {"claudeAiOauth": {"accessToken": "", "refreshToken": None, "expiresAt": 9999999999999}},
+])
+def test_no_token_read_fails_closed_as_invalid(world, login):
+    def session(scenario, home, cap):  # the login is emptied after the copy, as an unreadable file would be
+        (home / ".claude" / ".credentials.json").write_text(json.dumps(login))
+        return world.state["result"]
+    world.deps.session = session
+    assert scenario_run.main(world.argv, world.deps) == 1
+    final = lines(world)[-1]
+    assert final["status"] == "invalid" and final["scanned"] is False and final["scanned_tokens"] == 0
+
+
+def test_unreadable_credentials_file_fails_closed_as_invalid(world):
+    def session(scenario, home, cap):
+        (home / ".claude" / ".credentials.json").write_text("not json")
+        return world.state["result"]
+    world.deps.session = session
+    assert scenario_run.main(world.argv, world.deps) == 1
+    final = lines(world)[-1]
+    assert final["status"] == "invalid" and final["scanned"] is False
+
+
+def test_a_run_with_no_session_measure_records_scanned_false(world):
+    world.state["result"] = SessionResult("infra")
+    scenario_run.main(world.argv, world.deps)
+    final = lines(world)[-1]
+    assert final["scanned"] is False and final["scanned_tokens"] == 0
+
+
 def test_score_failure_and_digest_failure_are_invalid(world):
     (world.scn / "score").write_text("#!/bin/sh\nexit 3\n")
     assert scenario_run.main(world.argv, world.deps) == 1
@@ -185,6 +222,140 @@ def test_digest_is_a_command_with_an_argument_list(tmp_path, monkeypatch):
     assert args == ["--days", "1", "--root", str(tmp_path / "root"), "--out", str(tmp_path / "out")]
     stub.write_text("import sys\nsys.exit(1)\n")
     assert R.run_digest(tmp_path / "root", tmp_path / "out") is False
+
+
+# ---- compare, accept, affected (scenario-runner D-8, D-9, D-10, INV-3) ----
+
+POLICY = "margin: 0.15\nruns: 3\nscore_tolerance: 0\nmax_reruns: 2\n"
+
+
+@pytest.fixture
+def cmp(world):
+    """The `world` plus a policy file and a way to append final records of the current content."""
+    from tools.scenarios import record
+    (world.repo / "tests" / "scenarios").mkdir(parents=True)
+    (world.repo / "tests" / "scenarios" / "policy.yaml").write_text(POLICY)
+    current = record.covers_hash(world.repo, ["a"], world.scn)
+
+    def add(n=3, *, cost=0.5, score=1.0, status="ok", covers_hash=None):
+        world.evidence.parent.mkdir(parents=True, exist_ok=True)
+        with open(world.evidence, "a") as handle:
+            for i in range(n):
+                handle.write(json.dumps({
+                    "kind": "final", "run_id": f"r{i}-{cost}-{status}", "scenario": "demo", "status": status,
+                    "covers_hash": covers_hash or current, "score": score, "cost_usd": cost,
+                    "models": {"lead": "claude-opus-5-5"}, "cli": "9.9", "sessions": 1, "workers": 0,
+                    "review_runs": 0}) + "\n")
+    world.add = add
+    world.baseline = world.scn / "baseline.json"
+    world.cmp = lambda sub, *extra: [sub, "--change", "chg", "--scenario", str(world.scn), *extra]
+    return world
+
+
+def test_compare_without_a_baseline_prints_no_baseline_and_exits_0(cmp):
+    cmp.add()
+    assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 0
+    assert cmp.out[-1].startswith("NO-BASELINE demo") and "non-ok 0" in cmp.out[-1]
+    assert not cmp.baseline.exists()  # compare never writes the baseline
+
+
+def test_accept_then_compare_passes_and_a_cost_rise_fails_with_exit_1(cmp):
+    cmp.add()
+    assert scenario_run.main(cmp.cmp("accept"), cmp.deps) == 0 and cmp.baseline.exists()
+    assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 0 and cmp.out[-1].startswith("PASS demo")
+    cmp.add(cost=0.9)  # +80 %, the latest three
+    assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 1
+    assert cmp.out[-1].startswith("FAIL demo") and "$0.50→$0.90" in cmp.out[-1]
+
+
+def test_accept_refuses_a_failed_verdict_exits_2_and_keeps_the_baseline(cmp):
+    cmp.add()
+    scenario_run.main(cmp.cmp("accept"), cmp.deps)
+    before = cmp.baseline.read_bytes()
+    cmp.add(score=0.2)
+    assert scenario_run.main(cmp.cmp("accept"), cmp.deps) == 2
+    assert cmp.baseline.read_bytes() == before and "REFUSED" in cmp.out[-1]
+
+
+def test_a_cost_rise_is_accepted_only_with_a_decision_naming_the_scenario(cmp):
+    cmp.add()
+    scenario_run.main(cmp.cmp("accept"), cmp.deps)
+    cmp.add(cost=0.9)
+    decision = cmp.repo / "openspec/changes/other/proposal.md"
+    decision.parent.mkdir(parents=True)
+    decision.write_text("- **DEC-3** demo may cost more.\n")
+    assert scenario_run.main(cmp.cmp("accept", "--accept", "other:DEC-3"), cmp.deps) == 0
+    assert json.loads(cmp.baseline.read_text())["accepted"] == "other:DEC-3"
+    assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 0
+
+
+def test_a_decision_that_does_not_name_the_scenario_is_not_accepted(cmp):
+    cmp.add()
+    scenario_run.main(cmp.cmp("accept"), cmp.deps)
+    cmp.add(cost=0.9)
+    decision = cmp.repo / "openspec/changes/other/proposal.md"
+    decision.parent.mkdir(parents=True)
+    decision.write_text("- **DEC-3** another-one may cost more.\n")
+    assert scenario_run.main(cmp.cmp("accept", "--accept", "other:DEC-3"), cmp.deps) == 2
+
+
+def test_accept_takes_one_scenario_per_call(cmp):
+    cmp.add()
+    argv = ["accept", "--change", "chg", "--scenario", str(cmp.scn), "--scenario", str(cmp.scn)]
+    assert scenario_run.main(argv, cmp.deps) == 2
+    assert not cmp.baseline.exists() and "one scenario" in cmp.out[-1]
+
+
+def test_stale_and_insufficient_are_reported_with_exit_1(cmp):
+    cmp.add(2)
+    assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 1 and cmp.out[-1].startswith("INSUFFICIENT")
+    cmp.add(1, covers_hash="old")
+    assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 1 and cmp.out[-1].startswith("STALE")
+
+
+def test_compare_and_accept_refuse_bad_input_with_exit_2(cmp):
+    cmp.add()
+    assert scenario_run.main(cmp.cmp("compare", "--accept", "nonsense"), cmp.deps) == 2
+    (cmp.repo / "tests" / "scenarios" / "policy.yaml").write_text("margin: 0.15\n")
+    assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 2
+    (cmp.repo / "tests" / "scenarios" / "policy.yaml").write_text(POLICY)
+    (cmp.scn / "limits.yaml").unlink()
+    assert scenario_run.main(cmp.cmp("accept"), cmp.deps) == 2
+    assert not cmp.baseline.exists()
+
+
+def test_a_run_and_a_compare_leave_the_baseline_as_it_was(cmp):
+    cmp.add()
+    scenario_run.main(cmp.cmp("accept"), cmp.deps)
+    before = cmp.baseline.read_bytes()
+    scenario_run.main(cmp.cmp("compare"), cmp.deps)
+    scenario_run.main(cmp.argv, cmp.deps)  # a model-free `run` through the stubs
+    assert cmp.baseline.read_bytes() == before
+
+
+def test_affected_lists_scenarios_without_a_baseline_and_exits_0(cmp, capsys):
+    root = str(cmp.scn.parent)
+    assert scenario_run.main(["affected", "--root", root], cmp.deps) == 0
+    assert any(o.startswith("AFFECTED demo") and "no baseline" in o for o in cmp.out)
+    cmp.add()
+    scenario_run.main(cmp.cmp("accept"), cmp.deps)
+    cmp.out.clear()
+    assert scenario_run.main(["affected", "--root", root], cmp.deps) == 0
+    assert cmp.out == ["no scenario affected"]
+
+
+def test_affected_defaults_to_the_repository_scenarios_folder_and_writes_nothing(cmp):
+    before = sorted(p for p in cmp.repo.rglob("*") if p.is_file())
+    assert scenario_run.main(["affected"], cmp.deps) == 0
+    assert cmp.out == ["no scenario affected"]
+    assert sorted(p for p in cmp.repo.rglob("*") if p.is_file()) == before
+
+
+def test_help_lists_every_subcommand(capsys):
+    with pytest.raises(SystemExit) as exc:
+        scenario_run.main(["--help"])
+    text = capsys.readouterr().out
+    assert exc.value.code == 0 and all(s in text for s in ("run", "compare", "accept", "affected"))
 
 
 def test_help_and_missing_flags(capsys):

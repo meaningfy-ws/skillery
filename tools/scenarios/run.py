@@ -89,7 +89,10 @@ def measure_run(home_dir: Path, deps: Deps) -> dict | None:
         return None
     tokens = _login_tokens(home_dir)
     result = measure.measure(out, root, tokens[0] if tokens else "")
-    result["invalid"] = result["invalid"] or any(measure.scan_for_token(root, t) for t in tokens[1:])
+    # fail closed: with no token read there was nothing to scan for, so the run cannot be trusted
+    result["invalid"] = (result["invalid"] or not tokens
+                         or any(measure.scan_for_token(root, t) for t in tokens[1:]))
+    result["scanned"], result["scanned_tokens"] = bool(tokens), len(tokens)
     return result
 
 
@@ -135,7 +138,9 @@ def _scenario_run(scenario, decision, approval, covers, version, handle, ev_path
                                  "models": m.get("models", {}), "sessions": m.get("sessions"),
                                  "workers": m.get("workers"), "review_runs": m.get("review_runs"),
                                  "tokens": m.get("tokens", {}), "marks": m.get("marks"),
-                                 "start_tokens": m.get("start_tokens"), "cost_usd": cost})
+                                 "start_tokens": m.get("start_tokens"), "cost_usd": cost,
+                                 "scanned": m.get("scanned", False),
+                                 "scanned_tokens": m.get("scanned_tokens", 0)})
     deps.out(f"run {run_id} {scenario.id} {status} score={score} cost={cost}")
     if exit_login:
         raise approvals.Refused("login unusable")
