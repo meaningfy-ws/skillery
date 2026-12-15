@@ -185,7 +185,6 @@ metadata:
   purpose: <purpose>
   area: <area>
   subject: <subject>
-  posture: <posture>
   stage: <stage>
   maturity: <maturity>
 ---

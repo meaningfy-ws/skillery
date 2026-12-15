@@ -22,9 +22,7 @@ checks:
   - id: skill_type_declared
     function: tools.repo_lint.checks.skill_types:skill_type_declared
     requirement: SK-1
-    level: advisory
-    owner: skill-types lead
-    due: 2026-12-15
+    level: blocking
   - id: description_caps
     function: tools.repo_lint.checks.listing:description_caps
     requirement: SK-3

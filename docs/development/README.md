@@ -61,9 +61,11 @@ If a change helps the agent but confuses the user, it is not done.
    (7.0.0) and agentskills.io [*Evaluating skills*](https://agentskills.io/skill-creation/evaluating-skills).
 6. **Trigger is the product.** The `description` is the only text the agent reads before deciding to
    load a skill. It says what the skill does and when to use it, in the imperative ("Use this skill
-   when…"), in at most 320 characters for an `entry` skill and 200 for a `reference` skill, with a listed sum
-   of 19,000 (`make lint` enforces them; the numbers stand once, in `tools/repo_lint/lint.py`).
-   `metadata.invocation` names how the skill starts: `entry`, `reference` or `procedure`. Add
+   when…"), in at most 320 characters for a `methodology` or `practice` skill and 200 for a `policy`
+   or `template` skill, with a listed sum of 19,000 (`make lint` enforces them; the numbers stand
+   once, in `tools/repo_lint/checks/listing.py`). A hidden skill (`disable-model-invocation: true`)
+   is typed but never listed, so it has no cap. `metadata.type` names the skill's type
+   (`facets.yaml` `skill_facets.type`). Add
    `Not for…` only where a near-miss probe needs it. Prove it with probes; the method is agentskills.io
    [*Optimizing descriptions*](https://agentskills.io/skill-creation/optimizing-descriptions).
 7. **Progressive disclosure.** A skill has three tiers: a body read whenever it fires, references
@@ -113,10 +115,12 @@ agents verify and the owner validates. For skillery the two look like this:
 A trial run replaces the acceptance demo: a skillery EPIC has no running application, but its skills
 and agents can be used on real work.
 
-**Read the posture before you edit** an existing skill: it is recorded as `metadata.posture`
-(`reusable` R, `profiled` C, `precise` P; [`catalogue-governance`](../../openspec/specs/catalogue-governance/spec.md)).
-An R fix adds no domain content to `SKILL.md`; a C fix adds a switch or a profile, never a silent
-default; a P fix adds a guardrail with an enforcement home.
+**Name the type before you edit** an existing skill: it is recorded as `metadata.type`
+(`methodology`, `practice`, `policy` or `template`; vocabulary in [`facets.yaml`](../../facets.yaml),
+rule in [`catalogue-governance`](../../openspec/specs/catalogue-governance/spec.md)). Stay inside what
+the type holds: a methodology fix changes its workflow file or phase prose; a practice fix its
+procedure, principles or examples, a client-domain fact going to a reference file or profile; a
+policy fix a rule, its id and its enforcement home; a template fix the copied file.
 
 | # | Step | Produces | Route |
 |---|---|---|---|

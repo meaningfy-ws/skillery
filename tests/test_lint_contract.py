@@ -163,12 +163,7 @@ def test_registry_error_stops_before_any_check(tmp_path):
 # ---- task 1.2: the legacy text output stays byte-identical (design D-2) ----
 # Both snapshots were taken from the pre-change `lint.main`; `<repo>` stands for the tree's path.
 # Re-taken in stage 1 (delivery D-1): the synthetic trees have no facets.yaml, so the advisory SK-1 note is added.
-SK1_NOTE = (
-    "\n(assist) 1 skill_type_declared note(s) — non-blocking:\n"
-    "  ? skill_type_declared [SK-1]: facets.yaml: no skill_facets.type — fix: add the block (D-1)\n"
-    "(assist) description_caps: 2 exempt: skills/alpha/SKILL.md (untyped: skill_type_declared reports it); "
-    "bundles.yaml (absent: sum not computed)\n"
-)
+SK1_NOTE = "(assist) description_caps: 1 exempt: bundles.yaml (absent: sum not computed)\n"
 FAILING_SNAPSHOT = (
     "FAIL — 5 problem(s):\n"
     "  - boundary_section_present: alpha: SKILL.md has no '## Boundary ...' section\n"
@@ -193,7 +188,9 @@ def _synthetic_tree(tmp_path: Path) -> Path:
     skill = tmp_path / "skills" / "alpha"
     skill.mkdir(parents=True)
     body = "".join(f"Line {i} of the lean body.\n" for i in range(1, 401))
-    (skill / "SKILL.md").write_text(f"---\nname: alpha\ndescription: x\n---\n# Alpha\n{body}", encoding="utf-8")
+    (skill / "SKILL.md").write_text(
+        f"---\nname: alpha\ndescription: x\nmetadata:\n  type: practice\n---\n# Alpha\n{body}", encoding="utf-8")
+    (tmp_path / "facets.yaml").write_text("skill_facets:\n  type:\n    practice: how to do one craft well\n", encoding="utf-8")
     schema = tmp_path / "skills" / "guardrails" / "assets" / "schemas" / "workflow.schema.yaml"  # workflow_schema (SY-2) needs one
     schema.parent.mkdir(parents=True)
     schema.write_text("type: object\n", encoding="utf-8")
