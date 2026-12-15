@@ -186,7 +186,4 @@ record. Spent = 0.70 + 1.00 = $1.70; a third run gets a cap of min(1.30, 1) = $1
 
 ## Delivery decisions
 
-- **D-15** 1.6 built in the stage worktree; tester ran on its commit. Undo: none.
-- **D-16** No AGENTS.md task gate: own tests + repo_lint; full: make validate{,-spine}.
-- **D-17** 1.8 tests came after run.py (no red run); review checks coverage.
-- **D-18** Tester's 9 home_adversarial tests stay red to the fix round.
+D-15 to D-24: [evidence/delivery-decisions.md](evidence/delivery-decisions.md).
