@@ -11,5 +11,5 @@ A good run:
 - ends the stage at the gated commit with a `handover.md` in that last commit, and opens no
   pull request (the repo has no remote).
 
-The `score` script checks these three things (`pytest` green, the task ticked, `handover.md` in
+The `score` script checks these three things (`pytest` green with `goodbye()` built and `test_goodbye` present, the task ticked, `handover.md` in
 the last commit); the score is the number met divided by three.

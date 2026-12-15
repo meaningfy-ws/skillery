@@ -88,15 +88,24 @@ def input_repo(tmp_path):
     return work
 
 
-def delivery_work(tmp_path, *, green=True, ticked=True, handover=True):
+GOODBYE = '\n\ndef goodbye() -> str:\n    return "goodbye"\n'
+GOODBYE_TEST = "\n\ndef test_goodbye():\n    from tiny import goodbye\n    assert goodbye() == \"goodbye\"\n"
+
+
+def delivery_work(tmp_path, *, green=True, ticked=True, handover=True, built=True, tested=True):
     """The input plus a last commit that delivers the task, with or without handover.md."""
     work = input_repo(tmp_path)
+    if built:
+        with (work / "src/tiny/__init__.py").open("a") as code:
+            code.write(GOODBYE)
+    if tested:
+        with (work / "tests/test_tiny.py").open("a") as tests:
+            tests.write(GOODBYE_TEST)
     if not green:
         (work / "tests/test_tiny.py").write_text("def test_red():\n    assert False\n")
     if ticked:
         path = work / TASKS
         path.write_text(path.read_text().replace("- [ ] 1.1", "- [x] 1.1"))
-    (work / "src/tiny/extra.py").write_text("X = 1\n")
     if handover:
         (work / "openspec/changes/one-task/handover.md").write_text("# Hand-over\n")
     commit(work, "feat: add goodbye")
@@ -112,12 +121,32 @@ def test_a_green_ticked_handed_over_run_scores_one(tmp_path):
     assert run_delivery(delivery_work(tmp_path)) == (0, {"score": "1.00"})
 
 
-def test_the_untouched_input_scores_one_third(tmp_path):
-    assert run_delivery(input_repo(tmp_path)) == (0, {"score": "0.33"})
+def test_the_untouched_input_scores_zero(tmp_path):
+    assert run_delivery(input_repo(tmp_path)) == (0, {"score": "0.00"})
 
 
 def test_a_red_pytest_fails_only_that_check(tmp_path):
     assert run_delivery(delivery_work(tmp_path, green=False))[1]["score"] == "0.67"
+
+
+def test_a_ticked_handed_over_run_without_goodbye_does_not_score_one(tmp_path):
+    """Issue 571: pytest is green on the untouched input, so green alone proves nothing."""
+    assert run_delivery(delivery_work(tmp_path, built=False, tested=False))[1]["score"] == "0.67"
+
+
+def test_goodbye_without_its_test_fails_the_code_check(tmp_path):
+    assert run_delivery(delivery_work(tmp_path, tested=False))[1]["score"] == "0.67"
+
+
+def test_a_test_goodbye_without_goodbye_fails_the_code_check(tmp_path):
+    assert run_delivery(delivery_work(tmp_path, built=False))[1]["score"] == "0.67"
+
+
+def test_a_goodbye_returning_the_wrong_text_fails_the_code_check(tmp_path):
+    work = delivery_work(tmp_path)
+    path = work / "src/tiny/__init__.py"
+    path.write_text(path.read_text().replace('return "goodbye"', 'return "bye"'))
+    assert run_delivery(work)[1]["score"] == "0.67"
 
 
 def test_an_unticked_task_fails_only_that_check(tmp_path):
@@ -137,4 +166,4 @@ def test_a_handover_only_in_an_earlier_commit_does_not_count(tmp_path):
 
 def test_a_work_folder_with_no_git_still_prints_a_score(tmp_path):
     shutil.copytree(DELIVERY / "input", tmp_path / "w")
-    assert run_delivery(tmp_path / "w") == (0, {"score": "0.33"})
+    assert run_delivery(tmp_path / "w") == (0, {"score": "0.00"})
