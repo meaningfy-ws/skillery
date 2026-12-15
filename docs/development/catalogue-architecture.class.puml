@@ -48,8 +48,8 @@ package "2. Knowledge: what agents know" <<Rectangle>> #E8F5E9 {
     name
     description
     kind : method, foundation, tool, domain, ...
-    posture : reusable, profiled, precise
-    facets : six values, see facets.yaml
+    type : methodology, practice, policy, template
+    facets : five values, see facets.yaml
   }
   class Resource #C8E6C9 {
     kind : reference, asset, script, example
@@ -69,7 +69,7 @@ package "3. Action: what agents do and where" <<Rectangle>> #FFF3E0 {
     type : delegated, lead, scheduled, partner, open
     mode : primary, subagent, both (derived from type)
     model
-    facets : six values, see facets.yaml
+    facets : five values, see facets.yaml
   }
   class DispatchContract #FFE0B2 {
     needs

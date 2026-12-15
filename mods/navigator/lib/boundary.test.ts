@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 // in as a fact (the over-spawn, the model rank), never as an import.
 
 const LIB = dirname(fileURLToPath(import.meta.url))
-const FORBIDDEN = ['plan-drift', 'plan-hash', 'change', 'pr', 'mark', 'hygiene', 'lean', 'dispatch', 'attribution', 'deviations', 'view', 'actions']
+const FORBIDDEN = ['plan-drift', 'plan-hash', 'change', 'pr', 'mark', 'hygiene', 'lean', 'dispatch', 'attribution', 'deviations', 'view', 'actions', 'role-rules']
 const CORE = ['transcript.ts', 'gate-check.ts', 'guard.ts', 'shell.ts', 'protect.ts', 'progress.ts']
 const MUST_EXIST = ['transcript.ts', 'gate-check.ts', 'guard.ts', 'shell.ts']
 

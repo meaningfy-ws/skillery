@@ -6,10 +6,9 @@ metadata:
   purpose: quality
   area: coding
   subject: generic
-  posture: reusable
+  type: practice
   stage: verify
   maturity: experimental
-  invocation: entry
 ---
 
 # Test suite care
@@ -103,7 +102,7 @@ and the report template.
 
 **Does not own:** the rules every test follows, cited by number (`cosmic-python`'s testing
 checklist, rules 17 to 21 among them); writing tests (`cosmic-python`); the developer's lanes
-(`project-setup`); distilling a stage's adversarial tests (`epic-delivery`); which checks an
+(`project-setup`); mapping a tester's tests to invariants (`epic-delivery`); which checks an
 activity needs (`test-strategy`).
 
 **Related:** `cosmic-python`, `test-strategy`, `project-setup`, `epic-delivery`, `bdd-gherkin`,

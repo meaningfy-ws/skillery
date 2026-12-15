@@ -1,0 +1,48 @@
+# LI-4 fixture pair (design D-5, INV-1). The check reads the tree's own registry.
+pass:
+  files:
+    tools/repo_lint/registry.yaml: |
+      checks:
+        - id: a_blocking
+          function: x:y
+          requirement: SK-2
+          level: blocking
+        - id: an_advisory
+          function: x:y
+          requirement: SK-2
+          level: advisory
+          owner: team-lead
+          due: 2027-01-31
+fail:
+  files:
+    tools/repo_lint/registry.yaml: |
+      checks:
+        - id: planted_create
+          function: x:y
+          requirement: SK-2
+          level: soft
+        - id: planted_no_level
+          function: x:y
+          requirement: SK-2
+        - id: planted_no_due
+          function: x:y
+          requirement: SK-2
+          level: advisory
+          owner: team-lead
+        - id: planted_no_owner
+          function: x:y
+          requirement: SK-2
+          level: advisory
+          due: 2027-01-31
+        - id: planted_bad_due
+          function: x:y
+          requirement: SK-2
+          level: advisory
+          owner: team-lead
+          due: next-week
+  expect:
+    - {file: tools/repo_lint/registry.yaml, message: "planted_create has level 'soft'"}
+    - {file: tools/repo_lint/registry.yaml, message: "planted_no_level has no valid level"}
+    - {file: tools/repo_lint/registry.yaml, message: "planted_no_due is advisory without `due`"}
+    - {file: tools/repo_lint/registry.yaml, message: "planted_no_owner is advisory without `owner`"}
+    - {file: tools/repo_lint/registry.yaml, message: "planted_bad_due has `due` 'next-week'"}

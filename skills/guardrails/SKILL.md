@@ -6,10 +6,9 @@ metadata:
   purpose: software-development
   area: coding
   subject: generic
-  posture: reusable
+  type: policy
   stage: verify
   maturity: stable
-  invocation: reference
 ---
 
 # Guardrails
@@ -38,9 +37,12 @@ already exists; this skill is the map.
 - **Rule:** an agent gets the *least* authority that lets it finish: a scoped tool list, scoped
   permissions, and explicit no-gos. High-stakes/irreversible actions
   (deploy, delete, external send, spend) require human confirmation unless durably authorised.
+  - **R1.** Decide by recommendation; escalate only what cannot be undone. A model spend is
+    always escalated: the lead proposes, the owner accepts or rejects, nothing is spent until accepted.
 - **Enforced by:** the **agent wrapper** (`agents/*.md` `tools:` list + model) and the
   **harness permission settings** (`.claude/settings.json` allow/deny). Define bounds there, not in
-  prose. The wrapper is thin; the bounds are real because the harness honours them.
+  prose. The wrapper is thin; the bounds are real because the harness honours them. R1 is listed in
+  `assets/requirements.yaml`.
 
 ### 2. Output validation — is what the agent produced well-formed and safe to use
 - **Rule:** never trust an agent's output blindly downstream. Validate shape and invariants before
@@ -70,29 +72,27 @@ already exists; this skill is the map.
 ### 5. Subagent dispatch — what a subagent is given, and what it returns
 - **Rule:** the coordinator gives each subagent the least context that lets it finish, and takes back
   a short report.
-  - **Spawn when it pays.** Spawn for independent work that can run in parallel, for reading that
-    would flood the coordinator's context, or for an unanchored second read. Do the work inline
+  - **Spawn when it pays.** Spawn for independent parallel work, for reading that would flood
+    the coordinator's context, or for an unanchored second read. Do the work inline
     when it is a lookup of a few calls (at most `lookup_max_tool_calls`), a step that depends on another in sequence, or a parallel
     task that would touch the same files as another (builders sharing a worktree: `epic-delivery`,
-    step 2). Every spawn pays a setup cost; a fan-out of N
-    pays it N times.
-  - **Fresh, not a copy.** A subagent starts from a brief, never from a copy of the conversation. A
-    copy (a fork, where the CLI offers one) is only for a short task that needs nuance from the
-    conversation that would cost more to write down.
+    step 2). Every spawn pays a setup cost: 20k tokens, 39k for `general-purpose`.
+  - **Fresh, not a copy.** A subagent starts from a brief, never from a conversation copy. A
+    copy (a fork, where the CLI offers one) is only for a short task needing conversation nuance
+    that would cost more to write down; its prompt names that nuance on a `fork-reason:` line.
   - **The brief is its whole world.** Goal and why; inputs as paths, not pasted content; what is
     already decided or ruled out — above all decisions made only in conversation; scope and no-gos;
     the standing rules (the project's own list, by path) and the diligence rule (type 7); the
-    report expected. Point to a task,
-    design or scenario file when one holds the context. The task definition bounds the run; no
-    budget or stop rule is added. If the brief cannot be written, the task is not ready: fix the
-    PLAN.
-  - **A fitting catalogue agent first.** Its tools, model and report are already set.
+    report expected. Point to a task, design or scenario file when one holds the context. The task
+    definition bounds the run; no budget is added, and no stop rule beyond the builder card's stop
+    line. If the brief cannot be written, the task is not ready: fix the PLAN.
+  - **A fitting catalogue agent first.** Its tools, model and report are set.
   - **Model — decided for every spawn.** The agent's declared model comes first. Otherwise the
-    coordinator chooses by the shape of the task, not by habit: **haiku** for a lookup, a search or
+    coordinator chooses by the task's shape: **haiku** for a lookup, a search or
     a mechanical edit whose right output is plain; **sonnet** for building a well-specified task or a
     single-lens review; **opus** for design, judgement, unclear scope, or a second read where a miss
     is costly. When unsure, take the next model up. When a cheaper model's report fails the check,
-    re-run the task one model up rather than patch its output. `model_rank` orders the models
+    re-run one model up, not patch its output. `model_rank` orders the models
     from cheapest. The model of each role is in `assets/role-inventory.json`.
   - **The lead's model follows the appetite.** Picked at session start, never switched (§6):
     **sonnet** for TINY to MEDIUM, shaping and delivery; **opus** for LARGE-and-up planning
@@ -104,32 +104,37 @@ already exists; this skill is the map.
     fields per purpose and the upstream findings. Long material goes to a file; the report carries the path.
     A report longer than `subagent_report_max_lines` is oversized.
   - **Waiting.** A command that fits the tool's timeout runs in the foreground; a longer one, and
-    every gate (its queue wait is unknown), runs in the background and is awaited by one completion notice or one blocking wait. Never a sleep
-    loop. While it runs, start the steps that do not depend on it (checks that take no queue
-    slot, work in another worktree, GitHub and spine work); hold only what writes the files it reads.
+    every gate, runs in the background and is awaited by one completion notice or one blocking wait,
+    never a sleep loop. Meanwhile start the steps that do not depend on it (checks with no queue
+    slot, another worktree, GitHub and spine work); hold only what writes the files it reads.
   - **Tools for each activity.** Read `references/activity-tools.md` when you pick a tool for a
-    step or write one into a brief: it gives the recommended tool per activity, its name on each CLI
+    step or write one into a brief: it gives each activity's tool, its name on each CLI
     and its fallback.
   - **The adversarial reader.** Read `references/adversarial-reader.md` when a piece leaves the
     company (an offer, a contract, a public post, a client message): it adds the criteria step, the
     reader's brief and its report.
-  - **Four eyes on the work.** The report steers the coordinator's next step; it is not proof. When
-    a coherent unit of work is complete — not after every step — a fresh subagent that did not do it
-    checks it against the task's spec and intention, good practice, known anti-patterns and the
-    quality concerns that apply. In an EPIC's delivery, that subagent is the checker of each stage,
-    or the single review pass where the appetite's review set has no checker, per `epic-delivery`.
-- **Enforced by:** the binding's one-line mandate (read every session), each agent's `## Report`
+  - **R2.** Every activity has a proponent and a fresh opponent. A report steers the next step; it
+    is not proof. When a coherent unit is complete, a fresh subagent that did not do it attacks it
+    once, cold, against stated criteria. In an EPIC's delivery it is the verifier of each stage, per `epic-delivery`.
+- **Enforced by:** `assets/requirements.yaml` (R2), the binding's one-line mandate (read every session), each agent's `## Report`
   section (checked by the catalogue's own lint), and the coordinator's own judgement. The
-  `no-poll-loops` intent (`hooks.yaml`) denies a sleep loop, and `no-shell-edits` a file written or
-  reverted through Bash. No hook blocks a spawn,
+  `no-poll-loops` (`hooks.yaml`) denies a sleep loop or tail wait, and `no-shell-edits` a file written or
+  undone by Bash. No hook blocks a spawn,
   except navigator's spawn rule (`hooks.yaml` `navigator-strict-spawn`). The keys named here live
-  in `assets/session-thresholds.json`, the one home of the numbers.
+  in `assets/session-thresholds.json`.
 
 ### 6. Session hygiene — keeping the context small and the cache warm
-- **Rule:** the lead of a session keeps its context as small as the work allows and resets it only
+- **Rule:** the meta principle: token cost is context size times the turns that re-send it, so keep
+  each context small, short-lived and single-purpose, with state in the repository.
+  - **MP-1.** State lives in files; sessions are disposable.
+  - **MP-2.** The coordinator routes and does not read: reports and verdicts, never code or logs.
+  - **MP-3.** One cold read per artefact; a second needs a reason the first could not answer.
+  - **MP-4.** Machines check, agents judge: only a tool's verdict and exact failures enter a context.
+
+  The lead of a session keeps its context as small as the work allows and resets it only
   at a boundary, because every turn re-sends the whole context and a reset costs one full re-read.
   - **Fresh session at a task boundary.** After a commit, a merged PR or an archived change, start
-    a fresh session for the next, unrelated task (not a stage merge in an EPIC). Before
+    a fresh session for the next task (a stage merge in an EPIC included). Before
     resetting, make sure what matters is
     written down: decisions in the change, work in commits, durable facts in memory. The events
     that make a task boundary are `task_boundary`. Below `fresh_offer_min_context_percent` the
@@ -139,31 +144,29 @@ already exists; this skill is the map.
     point `safe_point` states: a commit, and a phase left or a task group done since the last one.
     Compact there once context use reaches `compact_offer_context_percent`.
   - **Never leave it to the automatic compaction** near the context limit: it lands mid-step and
-    drops detail (after a stage merge, the fallback). Past `context_warn_percent` mid-step,
+    drops detail. Past `context_warn_percent` mid-step,
     finish the step, commit, then compact.
-  - **Not before a quick follow-up.** A reset pays back only over many turns; one more question
-    on the same thread is cheaper here.
-  - **A long idle gap is a free reset point**: the prompt cache has expired anyway. The gap is
-    `idle_reset_minutes`; `idle_reset` asks for a clean working tree first.
+  - **Not before a quick follow-up.** A reset pays back only over many turns.
+  - **A gap past the cache's lifetime is a reset point**, not a pause to wait in: a lead with
+    nothing to do ends its turn. The gap is `idle_reset_minutes`; `idle_reset` asks for a clean tree first.
   - **Keep the session's setup stable.** Changing the tools or connected servers, the model or the
     reasoning effort mid-session invalidates the cache; change them between sessions. A binding
     file edited mid-session takes effect only after the next reset.
-  - **Inside an EPIC, a stage merge is a compaction, not a fresh session**: offered in one line on
-    the hand-over note (`epic-delivery`), not waited for.
+  - **Inside an EPIC, a stage merge is a task boundary too**: a fresh session, not a compaction.
+    The lead ends the turn naming the hand-over Prompt (`epic-delivery`); see `fresh_offer_at`.
   - **Batch the reads**: several known files in one call; reading beyond a few goes to an
     exploring subagent (rule 5).
   - **Resume an old session only when its history is still needed**; otherwise start fresh from
     the spine and memory.
   - **Tokens decide, percent falls back.** `fresh_offer_min_tokens`, `compact_offer_tokens` and
     `context_warn_tokens` are the keys that decide where the CLI reports a token count; the
-    `*_percent` keys apply only when it does not; `rule-learner` flags a rule restarting at each stage
-    merge.
-  - **A tool call returns a result, not a log.** Ask the tool for its summary form (`-q`, `--stat`,
-    `-rfE`, `| tail -20`); when the output may exceed about 40 lines, send it to a file and read back
-    only the lines that decide the next step. The lines are the deliverable only when the owner
-    asked for them.
+    `*_percent` keys apply only when it does not.
+  - **A tool call returns a verdict and the failures, not a log.** A gate runs through
+    `quiet-gate.sh <log> <cmd>` (`epic-delivery`): the output goes to the log; the call prints
+    `PASS|FAIL <cmd> @<sha7> log:<log>` and, on FAIL, at most 20 failure lines. Other commands: the
+    summary form (`-q`, `--stat`, `| tail -20`); over about 40 lines, a file, read back in part.
   - **Never print a file to read it;** use Read.
-- **Enforced by:** the lead's own judgement, with navigator as a signal beside it: it reads the keys
+- **Enforced by:** `assets/requirements.yaml` (MP-1..MP-4), the lead's own judgement, with navigator as a signal beside it: it reads the keys
   above from `assets/session-thresholds.json` and advises; it never decides. The `quiet-tools`
   mod of `meaningfy-core` is the signal for the tool-output bullet: it warns, never denies. The
   per-CLI commands (fresh session, compact, context size, rewind) are in
@@ -175,7 +178,7 @@ already exists; this skill is the map.
   output, not a shallow look. Signs of a cut: a guess one read would settle, a symptom fixed with
   its cause unknown, "done" without evidence, the hard part dropped unsaid. When understanding
   outgrows the appetite, say so and ask.
-- **Enforced by:** the binding, every brief (type 5), the four-eyes check.
+- **Enforced by:** the binding, every brief (type 5), the opponent (R2).
 
 ## Quick Start
 
@@ -199,9 +202,6 @@ Recommendations: none
 Gate: the project's task gate — exit 0, 214 passed / 0 failed / 0 skipped, 38 s, on a1b2c3d; narrow: one test file
 Departures from the plan: none
 ```
-
-When the task group is done, a fresh checker subagent reviews the change against the task and the
-standard, and returns the same base report with the verifying fields.
 
 ## How to use it
 

@@ -6,10 +6,11 @@ import { execFile } from 'node:child_process'
 import { appendFile, mkdir, open, readdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { promisify } from 'node:util'
-import { actLine, globBase, INLINE_LIMIT_MS } from './lib/adapter.ts'
+import { actLine, actsPath, denialPath, globBase, INLINE_LIMIT_MS, storeOf } from './lib/adapter.ts'
 import { cleanGitEnv, type Git } from './lib/gate-check.ts'
 import type { RepoFacts } from './lib/guard.ts'
 import { slugOf } from './lib/guard.ts'
+import type { FileRead, RoleInput } from './lib/role-rules.ts'
 import type { FsPort } from './lib/repo-reads.ts'
 import { parseRevParse } from './lib/root.ts'
 import type { Root } from './lib/state.ts'
@@ -81,7 +82,7 @@ export function runInline(cwd: string, run: string): Promise<{ code: number | nu
 
 // ---------------------------------------------------------------- the store (D-2)
 
-export const storeOf = (common: string) => join(common, 'meaningfy-navigator')
+export { storeOf }
 
 /** The file as text, or null when it is not there or cannot be read. */
 export const readText = (path: string) => readFile(path, 'utf8').then(t => t, () => null)
@@ -94,10 +95,10 @@ export async function appendLine(path: string, line: string): Promise<void> {
 
 /** One act in the session's acts log (D-4): the one writer, for the hook (3.3) and for the in-app module's `mode` and `accept` verbs (DD-6). */
 export const appendAct = (store: string, sessionId: string, at: number, signal: Act['signal']) =>
-  appendLine(join(store, 'acts', `${sessionId}.jsonl`), actLine(at, signal))
+  appendLine(actsPath(store, sessionId), actLine(at, signal))
 
 /** The session's last denial as `hook.ts` kept it, for `/navigator` (DD-5); null when there is none. */
-export const readDenial = (store: string, sessionId: string) => readText(join(store, 'denials', `${sessionId}.json`))
+export const readDenial = (store: string, sessionId: string) => readText(denialPath(store, sessionId))
 
 /** Written by rename, so a reader never sees half of it. */
 export async function writeAtomic(path: string, text: string): Promise<void> {
@@ -206,10 +207,24 @@ export async function readThresholds(pluginRoot: string): Promise<unknown> {
   return null
 }
 
-/** The role inventory (DD-11) from the plugin root when it is there, else empty. */
-export async function readInventory(pluginRoot: string): Promise<unknown> {
-  const text = await readText(`${pluginRoot}/skills/guardrails/assets/role-inventory.json`)
-  try { return text === null ? {} : JSON.parse(text) } catch { return {} }
+/** One inventory file (D-2): parsed, unreadable or unparsable with a short reason (no path), or `null` when there is none. */
+async function readJsonFile(path: string): Promise<FileRead> {
+  let text: string
+  try { text = await readFile(path, 'utf8') }
+  catch (e) {
+    const code = (e as NodeJS.ErrnoException)?.code
+    return code === 'ENOENT' || code === 'ENOTDIR' ? null : { ok: false, reason: `cannot be read (${code ?? 'error'})` }
+  }
+  try { return { ok: true, value: JSON.parse(text) } }
+  catch { return { ok: false, reason: 'is not valid JSON' } }
+}
+
+/** The inventories the role rules receive (D-2): the shipped one (`data/`, else this repository's host skill) and the repository's. Never throws. */
+export async function readRoleInput(pluginRoot: string, repoRoot: string | null): Promise<RoleInput> {
+  const shipped = (await readJsonFile(`${pluginRoot}/data/role-inventory.json`))
+    ?? await readJsonFile(`${pluginRoot}/skills/guardrails/assets/role-inventory.json`)
+  const repo = repoRoot === null ? null : await readJsonFile(`${repoRoot}/docs/navigator/role-inventory.json`)
+  return { shipped, repo }
 }
 
 /** Whether a non-empty file matches `glob` under `root` (a guarding `file` gate, D-5). Bounded: 5,000 entries. */

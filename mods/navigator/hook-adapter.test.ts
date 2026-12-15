@@ -5,12 +5,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, existsSync, statSync, writeFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs'
+import { appendFileSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, existsSync, statSync, writeFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { main, type Options } from './hook.ts'
 import { gitIn, storeOf } from './hook-io.ts'
-import { resultPath, treeKey } from './lib/gate-check.ts'
+import { resultPath } from './lib/gate-check.ts'
+import { treeKey } from './tree-key.ts'
 import type { RoleRule } from './lib/guard.ts'
 
 const SID = '00000000-0000-4000-8000-0000000000bb'
@@ -29,7 +30,7 @@ const workflow = (o: Wf = {}) => JSON.stringify({
 })
 
 /** A repository on branch feature/c with an open change `c`, an origin, and the workflow files given. */
-function repo(wf: Wf | null = { gates: { g: { kind: 'check', run: 'make g', guards: ['ship'] } } }, mode?: string) {
+function repo(wf: Wf | null = { gates: { g: { kind: 'check', run: 'make g', guards: ['ship'] } } }, mode: string = 'strict') { // D-39: loose is the default, so the fixture says strict
   const dir = mkdtempSync(join(tmpdir(), 'nav-hook-'))
   const root = join(dir, 'repo')
   const origin = join(dir, 'origin.git')
@@ -39,6 +40,9 @@ function repo(wf: Wf | null = { gates: { g: { kind: 'check', run: 'make g', guar
   sh(root, 'config', 'user.name', 't')
   put(join(root, 'README.md'), 'x')
   if (wf) put(join(root, 'docs/navigator/ops.workflow.json'), workflow({ ...wf, mode }))
+  // "no workflow" in strict: a file that names strict but never activates (D-39: with no file the repository is loose)
+  else if (mode === 'strict') put(join(root, 'docs/navigator/idle.workflow.json'), JSON.stringify({ name: 'idle', title: 'Idle', owner: 'x', mode: 'strict',
+    activate: { skills: ['never-loaded'] }, phases: [{ id: 'p', owner: 'x', expect: [], enter: {} }] }))
   put(join(root, 'openspec/changes/c/proposal.md'), '# c\n\nAppetite: SMALL\n')
   sh(root, 'add', '.')
   sh(root, 'commit', '-q', '-m', 'init')
@@ -47,7 +51,8 @@ function repo(wf: Wf | null = { gates: { g: { kind: 'check', run: 'make g', guar
   sh(root, 'remote', 'add', 'origin', origin)
   sh(root, 'push', '-q', 'origin', 'main')
   const plugin = join(dir, 'plugin') // no defaults: only the repository's workflow exists
-  mkdirSync(plugin)
+  mkdirSync(join(plugin, 'data'), { recursive: true })
+  copyFileSync(join(import.meta.dirname, '..', '..', 'skills', 'guardrails', 'assets', 'role-inventory.json'), join(plugin, 'data', 'role-inventory.json')) // a missing one is a note on every call (task 1.10)
   const transcript = join(dir, 'session', `${SID}.jsonl`)
   let n = 0
   const line = (type: string, sec: number, message: unknown, extra: object = {}) => `${JSON.stringify({ type, uuid: `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`,
@@ -244,7 +249,9 @@ test('a spawn asking a model above the caller\'s is denied; the retry without a 
   const denied = await pre(r, asked)
   assert.equal(decision(denied), 'deny')
   const retry = call(r, 'Agent', { subagent_type: 'general-purpose', description: 'd', prompt: 'p' })
-  assert.deepEqual(await pre(r, retry), {})
+  const allowed = await pre(r, retry) // allowed; the spawn-model role rule (task 1.10) only warns that no model was passed
+  assert.equal(decision(allowed), undefined)
+  assert.match(String((allowed['hookSpecificOutput'] as { additionalContext?: string }).additionalContext), /\[role-rule: spawn-model\]/)
 })
 
 // ---------------------------------------------------------------- role rules (DD-11, closes F-3)

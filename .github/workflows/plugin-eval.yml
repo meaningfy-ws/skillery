@@ -11,7 +11,7 @@ on:
         description: Bundle to evaluate
         required: true
         type: choice
-        options: [meaningfy-core, meaningfy-consulting, meaningfy-sales, meaningfy-architecture, meaningfy-building, vault-assistant]
+        options: [meaningfy-core, meaningfy-consulting, meaningfy-sales, meaningfy-architecture, meaningfy-building, vault-assistant]  # the six of evaluate-catalogue D-8
       case:
         description: Case name glob
         default: "*"
@@ -23,11 +23,11 @@ on:
         default: "5"
       model:
         description: Model under test (pinned)
-        default: claude-sonnet-5-5
+        default: claude-haiku-5-5
       ablation:
-        description: "none = one arm (half the cost); auto = add the no-plugin baseline"
+        description: "none = one arm (half the cost); with-without = add the no-plugin baseline"
         type: choice
-        options: [none, auto]
+        options: [none, with-without]
         default: none
 
 permissions:

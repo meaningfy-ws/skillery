@@ -7,7 +7,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
+import { appendFileSync, copyFileSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { main, type Options } from './hook.ts'
@@ -21,7 +21,7 @@ const sh = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, 
 const put = (path: string, text: string) => { mkdirSync(join(path, '..'), { recursive: true }); writeFileSync(path, text) }
 
 const review = (reviewers: number) => ({ challenge: 'c', reviewers, ux: null, check: 'k', checker: false, tester: null })
-const workflow = (reviewers: number) => JSON.stringify({ name: 'ops', title: 'Ops', owner: 'x', stage: 'operating', activate: { openChange: true },
+const workflow = (reviewers: number) => JSON.stringify({ name: 'ops', title: 'Ops', owner: 'x', stage: 'operating', mode: 'strict', activate: { openChange: true },
   phases: [{ id: 'p', owner: 'x', expect: [], gates: [], enter: {} }], gates: {},
   reviews: { MEDIUM: review(reviewers) }, roles: { reviewer: { agents: ['code-reviewer'] } } })
 
@@ -87,4 +87,82 @@ test('the lead\'s Stop ends the turn: the next turn spawns afresh', async () => 
   await stop(r)
   assert.deepEqual(ledger(r), [])
   assert.equal(decision(await spawn(r, 'toolu_3')), undefined)
+})
+
+// Task 1.10: the role rules through the real hook entry, with no active workflow (D-1, D-2, D-5). How it succeeds: a spawn with no
+// model is warned, a builder's kill by pattern is denied, the lead's runs, loose mode warns instead, and the notes of a broken
+// inventory reach the model on a deny and on an allow. How it fails: a role text dropped, or a rule that denies the lead.
+
+const INVENTORY = join(import.meta.dirname, '..', '..', 'skills', 'guardrails', 'assets', 'role-inventory.json')
+
+/** A repository with no workflow and a plugin root whose `data/role-inventory.json` is the shipped file, or `broken` text. */
+function bare(broken?: string) {
+  const dir = mkdtempSync(join(tmpdir(), 'nav-role-'))
+  const root = join(dir, 'repo')
+  mkdirSync(root)
+  sh(root, 'init', '-q', '-b', 'main')
+  sh(root, 'config', 'user.email', 't@t')
+  sh(root, 'config', 'user.name', 't')
+  put(join(root, 'README.md'), 'x')
+  // D-39: with no file the repository is loose; a file that names strict and never activates keeps "no active workflow" strict
+  put(join(root, 'docs/navigator/idle.workflow.json'), JSON.stringify({ name: 'idle', title: 'Idle', owner: 'x', mode: 'strict',
+    activate: { skills: ['never-loaded'] }, phases: [{ id: 'p', owner: 'x', expect: [], enter: {} }] }))
+  sh(root, 'add', '.')
+  sh(root, 'commit', '-q', '-m', 'init')
+  const plugin = join(dir, 'plugin')
+  mkdirSync(join(plugin, 'data'), { recursive: true })
+  if (broken === undefined) copyFileSync(INVENTORY, join(plugin, 'data', 'role-inventory.json'))
+  else writeFileSync(join(plugin, 'data', 'role-inventory.json'), broken)
+  const transcript = join(dir, 'session', `${SID}.jsonl`)
+  put(transcript, `${JSON.stringify({ type: 'user', uuid: '00000000-0000-4000-8000-000000000001', parentUuid: null, timestamp: new Date(T0).toISOString(),
+    sessionId: SID, isSidechain: false, entrypoint: 'cli', message: { role: 'user', content: 'go' } })}\n`)
+  return { root, plugin, transcript }
+}
+type Bare = ReturnType<typeof bare>
+
+const call = (r: Bare, tool: string, input: Record<string, unknown>, who: Record<string, string> = {}) => main({ hook_event_name: 'PreToolUse', session_id: SID,
+  transcript_path: r.transcript, cwd: r.root, tool_name: tool, tool_input: input, tool_use_id: `toolu_${tool}`, ...who },
+  { pluginRoot: r.plugin, env: {}, now: () => NOW }) as Promise<Record<string, any>>
+const builder = { agent_id: 'agent-b1', agent_type: 'implementer' }
+const context = (o: Record<string, any>): string => o['hookSpecificOutput']?.additionalContext ?? ''
+const reason = (o: Record<string, any>): string => o['hookSpecificOutput']?.permissionDecisionReason ?? ''
+
+test('a spawn of general-purpose with no model warns', async () => {
+  const out = await call(bare(), 'Agent', { subagent_type: 'general-purpose', description: 'd', prompt: 'p' })
+  assert.equal(decision(out), undefined)
+  assert.match(context(out), /\[role-rule: spawn-model\]/)
+})
+
+test('a builder\'s pkill -f is denied', async () => {
+  const out = await call(bare(), 'Bash', { command: 'pkill -f vite' }, builder)
+  assert.equal(decision(out), 'deny')
+  assert.match(reason(out), /\[role-rule: kill-by-pattern\]/)
+})
+
+test('the lead\'s pkill -f runs', async () => {
+  const out = await call(bare(), 'Bash', { command: 'pkill -f vite' })
+  assert.equal(decision(out), undefined)
+  assert.doesNotMatch(context(out), /kill-by-pattern/)
+})
+
+test('in loose mode the builder\'s pkill -f is a warning', async () => {
+  const r = bare()
+  await main({ hook_event_name: 'UserPromptSubmit', session_id: SID, transcript_path: r.transcript, cwd: r.root, prompt: 'navigator: loose' },
+    { pluginRoot: r.plugin, env: {}, now: () => NOW })
+  const out = await call(r, 'Bash', { command: 'pkill -f vite' }, builder)
+  assert.equal(decision(out), undefined)
+  assert.match(context(out), /\[role-rule: kill-by-pattern\]/)
+})
+
+test('a broken inventory\'s note reaches the model on a deny', async () => {
+  const out = await call(bare('{not json'), 'Bash', { command: 'pkill -f vite' }, builder)
+  assert.equal(decision(out), 'deny')
+  assert.match(reason(out), /\[role-rule: kill-by-pattern\]/)
+  assert.match(reason(out), /\[role-rule: inventory\]/)
+})
+
+test('a broken inventory\'s note reaches the model on an allow', async () => {
+  const out = await call(bare('{not json'), 'Bash', { command: 'ls' })
+  assert.equal(decision(out), undefined)
+  assert.match(context(out), /\[role-rule: inventory\]/)
 })

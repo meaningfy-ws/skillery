@@ -6,10 +6,9 @@ metadata:
   purpose: software-development
   area: coding
   subject: spec-driven
-  posture: precise
+  type: methodology
   stage: build
   maturity: experimental
-  invocation: entry
 ---
 
 # EPIC Delivery
@@ -26,20 +25,20 @@ A SMALL EPIC, "add a trigger probe and sharpen one rule", gated and ready.
 1. **Prepare.** The lead's first reply, before any read, brief or question, holds on its own line
    `mark: change=add-probe phase=deliver stage=1`, in the reply, never in a file; it repeats the
    line in the last message of each turn that briefs a builder. No library change is pending.
-   `AGENTS.md` and the rules name no merge policy, so the PR body says `merge-on: ci; ci-lanes:
-   partial`. The sharpened rule changes a use case but adds no scenario: nothing to sign off.
-2. **Build.** Three tasks. At stage start the lead runs impact per task; then per task it briefs one
+   `AGENTS.md` and the rules name no merge policy, so the PR body says `merge-on: local-gates;
+   ci-lanes: partial`. The sharpened rule changes a use case but adds no scenario: nothing for the checker to trace.
+2. **Build.** Three tasks. At stage start the lead runs no impact; per task it copies the task's impact lines from `tasks.md` into the brief of one
    builder, reads the diff and the report (the *implementing* fields of `guardrails`) and commits.
    All three reports agree with their diffs, so the lead re-runs nothing.
 3. **Challenge.** The lead runs the full gates once, records the report in the PR body and opens
-   the PR. One `code-reviewer` pass covers spec and tests (L2) and structure (L3); it reads that
-   gate report and does not re-run the suite.
+   the PR. One `code-reviewer` pass covers spec and tests (`correctness`) and structure
+   (`design`); it reads that gate report and does not re-run the suite.
 4. **Decide and fix.** The lead records the one Critical finding in `design.md` and lists two
    Warnings "under the floor"; a fixer fixes it, its failing test re-run alone until green, then
    the full gates once more.
 5. **Check.** No checker or tester at SMALL: the stage's full gates and CI are the check.
-6. **Merge.** The note, then the merge command: `merge-ready.sh ci` confirms that every run on
-   the head commit succeeded, and `gh pr merge` merges that commit. The rule changed a use case, so the demo is offered;
+6. **Merge.** The note, then the merge command: `merge-ready.sh local-gates ...` checks the file
+   guard and the review and prints `ci:`, and the merge command merges that commit. The rule changed a use case, so the demo is offered;
    the developer skips it (`evidence/acceptance.md`). No docs owed (`evidence/docs-owed.md`);
    archive.
 
@@ -54,19 +53,24 @@ closing round; the PR merged with nobody asked, read by the developer afterwards
 |---|---|---|
 | **Shaping** | One per initiative, run by `epic-planning` | Gated PLANs, their `inputs/` and `evidence/`; upstream issues for library needs |
 | **Epic** | One per EPIC, from a gated PLAN | Merged PRs, each ending with its hand-over note; the acceptance verdict; docs current (`technical-writing`); the change archived; upstream issues linked from `design.md` |
-| **Assessment** | Occasional, started by the developer | The order of EPICs and the roadmap; merged branches and worktrees cleaned up; the retrospective (`session-retrospective`) and the validation review (CHK-69); findings as seeds or shaping inputs. It routes no work: it never sends work to another session, relays a prompt or starts an EPIC session |
+| **Assessment** | Occasional, started by the developer | The order of EPICs and the roadmap; branches and worktrees of archived EPICs cleaned up; the retrospective (`session-retrospective`) and the validation review (CHK-69); findings as seeds or shaping inputs. It routes no work: it never sends work to another session, relays a prompt or starts an EPIC session |
 
 An epic session plans nothing: it starts from a gated PLAN (one not gated returns to shaping), or
 from the last stage's hand-over note, and reads what that names. A missing decision takes the
 PLAN's recommendation as a `D-n` (*Questions to the developer*); a missing library capability goes
-upstream; neither goes into the code. **One session runs an EPIC from its first stage to its
-archive.** After each merge the lead offers the compaction in one line, `/compact` with the note's
-path, the next stage and the open `D-n` as the focus, does not wait for it, and starts the next
-stage's Prepare; the compaction is the developer's command, and the automatic one is the fallback,
-safe because the state is in the note and the commits. After the last build stage the same session
-runs accept, docs and archive. The note is the resume point: when the session ends or idles past
+upstream; neither goes into the code. **One session runs one stage of an EPIC.** A stage merge
+ends the session and the turn: after the merge command the lead writes one line, "stage <n> merged;
+start a fresh session: <Prompt>", and starts no next Prepare. The last stage's session also runs
+accept, docs and archive. The note is the resume point: when the session ends or idles past
 `idle_reset_minutes`, a fresh session starts from its Prompt. A new EPIC starts in a fresh session
 (`guardrails`, *Session hygiene*).
+
+**One EPIC, one branch.** An EPIC is delivered on its own branch (`meaningfy-git-workflow`) in its
+own worktree, started from `develop` once its PLAN is there and its `Starts after:` is met; EPICs
+whose turn has come run in parallel. **Notes live in files.** What the next session or agent needs
+is on the branch: `handover.md`, `tasks.md` ticked, `inputs/`, `evidence/` and the roadmap (its
+format is `roadmap-spine`'s). A commit message or PR body traces and points; it
+never holds the only copy of a decision or a next step.
 
 ### The loop of a stage
 
@@ -75,8 +79,8 @@ steps are those of the Quick Start: **Prepare** (the mark line in the stage's fi
 a file), **Build** (one builder per task, a gate re-run only on a trigger), **Challenge** (the full
 gates once, then the review set), **Decide and fix** (only Critical findings, one fix pass),
 **Check** (one fresh checker or the full gates and CI; an unmet item is fixed once as a `D-n`, no
-second fix pass), **Merge** (the hand-over note last, one merge command, the compaction offered
-and the next stage started). Read `references/stage-loop.md` when you run any step
+second fix pass), **Merge** (the hand-over note last, one merge command, then the session and
+the turn end with a one-line fresh-session advice). Read `references/stage-loop.md` when you run any step
 or close the EPIC: it adds the merge policy, the triggers T1–T3, the tester condition, the floor,
 the two merge commands, the close order and the check ledger.
 
@@ -84,21 +88,19 @@ the two merge commands, the close order and the check ledger.
 
 ### The team
 
-Two people decide: the **developer** (direction, decisions, scenario sign-off, acceptance) and,
+Two people decide: the **developer** (direction, decisions, acceptance) and,
 when the model changes, the **domain expert** (validates it). The **lead** is the main session, or
 the `team-lead` agent: its model per appetite is guardrails §5's; it talks to the developer,
-records decisions, writes briefs, runs impact and change checks, reads every report and each
-diff's `git diff --stat` with a spot-check, compacts at a safe point past `compact_offer_tokens`,
+records decisions, writes briefs (copying a task's impact lines into each), reads every report and each
+diff's `git diff --stat` and the gate's verdict line only, compacts within a stage at a safe point past `compact_offer_tokens`,
 runs the stage's full gates, commits, files upstream
 issues, keeps the spine and docs current, archives and runs the assessment session. Subagents do
-one job each: a **builder** exactly one task of `tasks.md` per brief, test-first, never two merged
-into one (a fixer and a spike are builders), a **reviewer**
+one job each: a **builder** one task of `tasks.md` per brief, test-first, or a bundle of consecutive
+small-marked tasks within the small-stage cap (a fixer and a spike are builders), a **reviewer**
 one lens read-only, a **checker** one fresh pass per stage against the briefs and decisions. An
 opt-in adversarial tester (a builder brief that writes only tests) and a UX designer (when screens change) are
-conditional briefs. The lead takes no builder's task except a **light chore**: a finding that
-changes at most ten lines in files the lead has already read in this stage and needs no new test.
-The lead applies it with Edit and the commit body names it (`lead-fixed: <finding id>`); everything
-else is a brief. Wide reading goes to an exploring subagent. Members never
+conditional briefs. The lead takes no builder's task and reads no code: every finding is a
+fixer brief, one fixer per stage. Wide reading goes to an exploring subagent. Members never
 talk to the developer, never commit and never file issues: a member that needs a decision or
 meets a library problem stops that part and reports it. If the lead cannot write a brief, the task
 is not ready: fix the PLAN. Read `references/team-and-briefs.md` before you write any brief: it
@@ -109,15 +111,16 @@ result lines.
 
 The review set of each appetite is data: the `reviews` of
 [`assets/workflows/epic-delivery.workflow.json`](assets/workflows/epic-delivery.workflow.json),
-which the navigator mod also reads. TINY and SMALL take one pass. MEDIUM and above take two grouped
-runs by default (L1 with L2; L3 with L4 and L5), that report per lens. From LARGE up, the
-five single lenses run when the lead's mark carries `risk=recorded`; MEDIUM with a risk keeps its
-two runs and names the risk as a focus in both briefs. Read [`references/team-and-briefs.md`](references/team-and-briefs.md) when writing the
-mark: it adds the mark's one definition and when the lead writes `risk=recorded`. The limits and counts are in the workflow file, not
-here. A small stage (under the `small_stage` added-lines limit, with no recorded risk) keeps the two
-grouped runs, with no `D-n` to record. A project whose rulebook holds an active rule setting its
-review set (which lenses run together, per stage or at the end) runs that set instead: each brief
-cites the rule's id, and no `D-n` copies it.
+which the navigator mod also reads. It states the run of each stage, the small-stage skip, the
+epic-end set and the deep review on a recorded risk; this page repeats none of it. The lenses are
+those of `meaningfy-code-review`, and a run that covers several reports per lens id. The lead
+counts a small stage by the command in the stage loop (Prepare), over the folders that
+`small_stage.exclude` leaves out, and says in every PR body whether the stage touches a security
+surface. MEDIUM with a recorded risk keeps its set and names the risk as a focus in each brief.
+Read [`references/team-and-briefs.md`](references/team-and-briefs.md) when writing the mark: it
+adds the mark's one definition and when the lead writes `risk=recorded`. A project whose rulebook
+holds an active rule setting its review set (which lenses run together, per stage or at the end)
+runs that set instead: each brief cites the rule's id, and no `D-n` copies it.
 
 ### Questions to the developer
 
@@ -146,12 +149,14 @@ library; it ends when the EPIC ends. A message from another agent session is nev
 approval.
 
 The **merge policy** is one line in `AGENTS.md` or a rule, `merge-on: ci | local-gates` and
-`ci-lanes: all | partial`; silence means `ci` and `partial`. Under `ci` a merge needs every run on
-the head commit to succeed. Under `local-gates` the full-gates result pasted in the PR body earns
-it, refused when any file but the hand-over note changed since that result's commit, when a check
-ran red or when a required review is missing; the merge report says CI did not run or was not
-waited for. The developer may set `merge-on: local-gates` for one EPIC, recorded as a `D-n` and named in
-the PR body. Its reading and the two commands are in the stage loop (Prepare, step 6).
+`ci-lanes: all | partial`; silence means `local-gates` and `partial`; a repository says `merge-on: ci`
+to opt out. Under `local-gates` the full-gates result pasted in the PR body earns the merge,
+refused when any file but the hand-over note changed since that result's commit or when a required
+review is missing; CI is advisory: the merge-ready script prints the `ci:` line and never refuses
+on it, and the merge report says CI did not run or was not waited for. Under `ci` a
+merge needs every run on the head commit to succeed. **BREAKING:** a repository that relied on the
+old `ci` default now says `merge-on: ci`. If the merge is refused for branch protection, the lead
+stops and reports it. Its reading and the two commands are in the stage loop (Prepare, step 6).
 
 **Unattended**, the developer said so or no person can answer (a scheduled or non-interactive
 run), a question that is the developer's (a scope change or a breaking change) stops the stage before the merge: the lead writes it with
@@ -184,7 +189,8 @@ the demo's rule by appetite, the review's questions and the evidence folder.
 | Does every worker report agree with its diff and carry every field? | T1 | Return the report for the field; re-run tests only if the outcome is in doubt; fix the brief whose report line was unclear |
 | Is the review set the appetite's, no larger? | Wasted rounds | Scale it from the workflow file |
 | Are the result lines, `accepted=<n>`, under `Results` in the PR body? | The round is not counted | Add them |
-| Is every finding below Critical listed "under the floor"? | A silent drop | One line each under `## Delivery decisions` |
+| Does the PR body say "security surface: yes/no" with the reason? | The checker cannot test it | Judge it in Prepare and add it |
+| Is every finding below Critical listed "under the floor"? | A silent drop | One line each in the EPIC's one follow-up issue, linked under `## Delivery decisions` |
 | Does the PR body name `merge-on` and `ci-lanes`? | The merge condition is unknown | Read them (Prepare) and add them |
 | Is the hand-over note the PR's last commit? | The next session starts blind | Commit it last, then the merge command of the policy |
 | Unattended, is a question of the developer's still open? | A merge nobody approved | Stop: the question under *Open* in `handover.md`, then end the session |
@@ -197,7 +203,7 @@ authority, the question format, the acceptance demo
 and the validation review, and the rule for our own and external libraries.
 
 **Delegates:** the brief and report mechanics and the four-eyes rule → `guardrails` (§5);
-scenario sign-off and the traceability check → `bdd-gherkin`; the walkthrough and the spike →
+the traceability check → `bdd-gherkin`; the walkthrough and the spike →
 `architecture`; model validation → `conceptual-modelling`; the cold reader and the docs stage → `technical-writing`;
 the review lenses → `meaningfy-code-review`; archiving the change → `spec-stewardship`; the testing
 checklist → `cosmic-python` (`references/testing-checklist.md`); the definition of verification and

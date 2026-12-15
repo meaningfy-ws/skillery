@@ -2,7 +2,7 @@
 #   binding axes: mechanism = git | ci | agent | mod ; phase = quality | phase-gate
 #   provenance: { skill: <name> } OR { rule: "<MUST/NEVER rule in a binding>" }
 # A single intent MAY carry several bindings (e.g. a ci PR-check AND an agent pre-apply gate).
-version: 4.0.0
+version: 4.1.1
 
 hooks:
   # ---- git / quality ----
@@ -259,7 +259,7 @@ hooks:
     provenance: { skill: guardrails }
     bindings: [{ mechanism: agent, phase: quality, trigger: PreToolUse(Bash) }]
   - id: no-poll-loops
-    intent: Deny a Bash sleep loop (while/until/for with sleep, watch -n), bare or wrapped (bash -c, sh -c, zsh -c, env, nohup, sudo); wait in the foreground or once in the background
+    intent: Deny a Bash sleep loop (while/until/for with sleep, watch -n) and a wait built from tail (tail --pid, a following tail piped to a grep that stops at a match, a following tail behind timeout), bare or wrapped (bash -c, sh -c, zsh -c, env, nohup, sudo); wait in the foreground or once in the background and wait for its notice
     provenance: { skill: guardrails }
     bindings: [{ mechanism: mod, phase: quality, trigger: PreToolUse(Bash) }]
   - id: lawyer-refusals
@@ -302,3 +302,15 @@ hooks:
     intent: In strict mode (the default), remind the model of the current phase, its expected skills and gates
     provenance: { skill: epic-delivery }
     bindings: [{ mechanism: mod, phase: quality, trigger: prompt.compose }]
+  - id: navigator-role-spawn-model
+    intent: "In every session with a repository, held by the lead and every subagent, warn (mode warn in the role inventory) when a spawn names an agent whose role asks for a model, or no listed agent, and passes none, or a fork has no fork-reason line; the warning ends in [role-rule: spawn-model]"
+    provenance: { skill: guardrails }
+    bindings: [{ mechanism: mod, phase: quality, trigger: agent.spawn }]
+  - id: navigator-role-sandbox-bypass
+    intent: "In every session with a repository, held by the lead and every subagent, warn when a Bash call that bypasses the sandbox runs a command neither harmless nor in the caller role's bypass families; the warning ends in [role-rule: sandbox-bypass]"
+    provenance: { skill: guardrails }
+    bindings: [{ mechanism: mod, phase: quality, trigger: tool.call(Bash) }]
+  - id: navigator-role-denied-commands
+    intent: "Deny a subagent's Bash command that matches an entry denied to every subagent or to its role (the pattern kill among them, also when the inventory is broken); the lead is never held; loose mode turns the deny into a warning; the message ends in [role-rule: <entry id>]"
+    provenance: { skill: guardrails }
+    bindings: [{ mechanism: mod, phase: phase-gate, trigger: tool.call(Bash) }]

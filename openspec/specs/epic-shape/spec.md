@@ -4,9 +4,7 @@
 How big an EPIC may be and how its templates read: the appetite is one of six named sizes
 saying how deep and extensive the solution may be, never a duration; the EPIC and PLAN templates
 every project receives speak plain, precise language.
-
 ## Requirements
-
 ### Requirement: An EPIC's appetite is a named size, never a duration
 An EPIC's appetite SHALL be one of `TINY`, `SMALL`, `MEDIUM`, `LARGE`, `VERY LARGE` or `HUGE`, each
 defined in `epic-planning` by how deep and how extensive the solution may be, and SHALL NOT be stated
@@ -247,7 +245,9 @@ A proposal SHALL name the EPIC it starts after, archived (`Starts after: <id> ar
 No task and no stage SHALL name another EPIC's task or stage: a part that needs another EPIC's output
 SHALL be split off as a later EPIC, or the whole EPIC SHALL start after the other is archived. Two
 EPICs that edit the same files SHALL both start; the second to land SHALL rebase. The proposal
-template SHALL carry the `Starts after:` line (flow-delivery DEC-2, D-1).
+template SHALL carry the `Starts after:` line (flow-delivery DEC-2, D-1). Where the repository keeps
+`openspec/roadmap.yaml`, the shaping session SHALL record each EPIC there with its `starts_after`, the
+file SHALL be the order of record, and the proposal's line SHALL agree with it (roadmap-spine DEC-2).
 
 #### Scenario: A stage needs another EPIC's stage
 - **WHEN** a planner finds that stage 2 needs the output of stage 3 of another open EPIC
@@ -256,6 +256,10 @@ template SHALL carry the `Starts after:` line (flow-delivery DEC-2, D-1).
 #### Scenario: Two EPICs share files only
 - **WHEN** two EPICs edit the same skill but neither needs the other's output
 - **THEN** both start with `Starts after: none`, and the proposal says the second to land rebases
+
+#### Scenario: The roadmap records the order
+- **WHEN** a shaping session slices an initiative into EPICs in a repository with `openspec/roadmap.yaml`
+- **THEN** each EPIC gets an entry with its `starts_after`, and each proposal's `Starts after:` line names the same EPICs
 
 ### Requirement: An oversized task is split at planning time
 Each task of a PLAN SHALL change at most `task_max_files` files of
@@ -282,3 +286,100 @@ question format of `epic-delivery`. After it, delivery SHALL ask only what `epic
 #### Scenario: A PLAN passes the gate
 - **WHEN** a PLAN passes its clarity gate in a repository that names no merge policy
 - **THEN** the planner's closing round asks for the scenario sign-off, the risks to accept and the merge policy, each with a recommendation
+
+### Requirement: A task carries its impact lines (stage 2)
+Where the project has a code index, `epic-planning` SHALL paste each task's impact lines, at most
+ten per task, into `tasks.md` at planning; delivery SHALL run no impact (DEC-6, D-6).
+
+#### Scenario: A task that edits a symbol
+- **WHEN** a draft task edits the function `offer` and the index reports LOW with one direct caller
+- **THEN** the task line carries that result in at most ten lines
+
+#### Scenario: A task that edits only text
+- **WHEN** a draft task edits only Markdown and data files
+- **THEN** its impact line says no code symbol is edited
+
+### Requirement: A small task is marked (stage 2)
+The planner SHALL mark a task that is small enough to share a builder with its neighbours with the
+trailing suffix `· small <n>` on its line in `tasks.md`, `n` being its estimated added lines outside
+tests and docs, and SHALL leave the riskiest task of a stage unmarked (DEC-5, D-9).
+
+#### Scenario: A one-file wording task
+- **WHEN** a draft task changes one section of one skill and adds about 20 lines
+- **THEN** its line ends with `· small 20`
+
+#### Scenario: The riskiest task
+- **WHEN** a task adds an invariant with a two-step write order
+- **THEN** its line carries no `· small <n>` mark
+
+### Requirement: A stage under the small-stage limit merges into a neighbour unless it holds the riskiest task (stage 2)
+At planning, two adjacent stages SHALL merge only when their combined added lines outside the
+folders of `small_stage.exclude` stay within the workflow file's `small_stage.max_added_lines` and
+neither holds the EPIC's riskiest task, so that a merged stage is itself a small stage and never
+grows a session. The planner SHALL read the number from the workflow file and add no new key
+(DEC-13, D-10).
+
+#### Scenario: Two tiny stages that fit
+- **WHEN** two adjacent draft stages add 60 and 70 lines outside tests and docs and neither holds the riskiest task
+- **THEN** the planner merges them into one stage of 130 lines
+
+#### Scenario: Two stages that do not fit
+- **WHEN** two adjacent draft stages add 90 and 80 lines, 170 in all
+- **THEN** they stay two stages
+
+#### Scenario: A tiny stage holding the riskiest task
+- **WHEN** a draft stage adds 90 lines and holds the EPIC's riskiest task
+- **THEN** it stays a stage of its own
+
+### Requirement: An initiative is shaped and planned on one branch
+The EPICs of one initiative SHALL be shaped and planned on one branch, named by
+`meaningfy-git-workflow`, that holds spine files only (`openspec/` and the roadmap); each EPIC SHALL still be shaped and planned in
+its own fresh session or planner subagent. The branch's pull request SHALL merge, under the
+repository's merge policy, only when every PLAN on it is gated and the PLANs have been checked
+together. A lone EPIC SHALL be shaped, planned and delivered on its own branch (initiative-flow
+DEC-1, DEC-6; X-16).
+
+#### Scenario: Several EPICs in one initiative
+- **WHEN** a lead shapes and plans eight EPICs of one initiative
+- **THEN** all eight change folders and the roadmap sit on the initiative's branch, which changes no skill, code or doc other than the roadmap, and one pull request carries them
+
+#### Scenario: An EPIC added after the others were gated
+- **WHEN** a ninth EPIC is added to the branch after the others passed their gates
+- **THEN** the pull request does not merge until that PLAN is gated and the check is run again
+
+#### Scenario: A lone EPIC
+- **WHEN** one EPIC is shaped outside any initiative
+- **THEN** its shaping, planning and delivery all sit on its own branch
+
+### Requirement: The main session dispatches what a planner subagent cannot
+When planners run as subagents, the main session SHALL dispatch the `plan-attacker` and the
+`gate-runner` of each LARGE or larger PLAN, because a subagent cannot start another; the planner
+subagent SHALL stop after deriving the PLAN and report that the attack and gate run 1 are pending
+(initiative-flow DEC-7).
+
+#### Scenario: A LARGE PLAN from a planner subagent
+- **WHEN** a planner subagent finishes a LARGE PLAN
+- **THEN** it returns without an attack or a gate run, and the main session dispatches both
+
+### Requirement: The PLANs of an initiative are checked together
+Before the initiative's pull request merges, the lead SHALL check every PLAN on the branch for a file
+two EPICs edit, a definition two EPICs both create and a skill whose summed edits pass its prose
+budget; each clash SHALL be fixed in the PLANs and the check SHALL be logged as one line in the
+initiative's record (initiative-flow DEC-8, DEC-9).
+
+#### Scenario: Two EPICs create one schema
+- **WHEN** the check finds two PLANs that each create the same schema file
+- **THEN** one EPIC owns it, the other cites that EPIC's design, and the record gains the line naming both
+
+#### Scenario: Two EPICs edit one file
+- **WHEN** two PLANs edit the same skill and neither needs the other
+- **THEN** both proposals say the second to land rebases
+
+### Requirement: A change is validated with the pinned OpenSpec
+A planner SHALL validate each change with the repository's pinned OpenSpec version and SHALL NOT
+rely on a globally installed `openspec` (initiative-flow DEC-12).
+
+#### Scenario: A delta the global CLI accepts
+- **WHEN** a requirement carries SHALL only in its second sentence and a newer global CLI accepts it
+- **THEN** the pinned CLI rejects it and the planner moves SHALL into the first sentence before the gate
+

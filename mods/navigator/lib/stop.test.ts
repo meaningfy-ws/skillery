@@ -10,7 +10,7 @@ import { latestOf, stopReason, type Latest } from './stop.ts'
 const wf = (gates: Record<string, unknown>, phaseGates: string[]) => ({ name: 'ops', title: 'Ops', owner: 'x', activate: {},
   phases: [{ id: 'p', owner: 'x', expect: [], gates: phaseGates, enter: {} }], gates })
 const at = (workflow: unknown, extra: Partial<NavState> = {}): NavState =>
-  ({ ...EMPTY, workflows: [workflow], workflow: 'ops', phase: 'p', lastPromptAt: 100, ...extra }) as unknown as NavState
+  ({ ...EMPTY, mode: { repo: 'strict', session: null }, workflows: [workflow], workflow: 'ops', phase: 'p', lastPromptAt: 100, ...extra }) as unknown as NavState // D-39: strict is stated
 const CHECK = { kind: 'check', run: 'make g' }
 const failed = (when: number, detail = 'exit 2'): Latest => ({ at: when, failed: detail })
 

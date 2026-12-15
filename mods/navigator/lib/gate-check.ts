@@ -1,10 +1,7 @@
 // The check gate (design D-3, DD-15, DD-17): the tree key, the stored result, placeholders and the runner command.
 // Core: it imports no skillery-specific module, so the runner and the hook of stage 3 decide on the same facts.
-// The only I/O is the temporary index of `treeKey`; git itself comes in as a function.
+// No I/O: git comes in as a function, and the tree key is computed beside the adapters.
 
-import { copyFile, rm } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
-import { randomUUID } from 'node:crypto'
 import type { Gate, Workflow } from './state.ts'
 import { CHECK_TIMEOUT_S, matchesCommand } from './workflow.ts'
 
@@ -24,34 +21,7 @@ export function cleanGitEnv(env: Readonly<Record<string, string | undefined>>): 
   return Object.fromEntries(Object.entries(env).filter((e): e is [string, string] => e[1] !== undefined && !REPO_VARS.includes(e[0])))
 }
 
-// ---------------------------------------------------------------- the tree key (D-3)
-
-/** `openspec/changes/<one folder>/handover.md`, from the top of the repository whatever the folder git runs in (Q-14). */
-const HANDOVER = ':(top,glob)openspec/changes/*/handover.md'
-
-/** The git tree of the tracked content, without hand-over notes: of the worktree (a copy of the index after
- *  `git add -u`) or of a commit. Committing exactly the content checked gives the same key. The user's index and
- *  files are never touched: git works on a temporary index in the same git folder. */
-export async function treeKey(git: Git, at: { commit: string } | null = null): Promise<string> {
-  const index = (await git(['rev-parse', '--path-format=absolute', '--git-path', 'index'])).trim()
-  const temp = join(dirname(index), `navigator-key-${process.pid}-${randomUUID()}`)
-  const env = { GIT_INDEX_FILE: temp }
-  try {
-    if (at) {
-      // A ref is a name here, even one that starts with a dash.
-      const tree = (await git(['rev-parse', '--verify', '--end-of-options', `${at.commit}^{tree}`])).trim()
-      await git(['read-tree', tree], env)
-    } else {
-      await copyFile(index, temp).catch((e: NodeJS.ErrnoException) => { if (e.code !== 'ENOENT') throw e }) // no index: empty
-      await git(['add', '-u'], env)
-    }
-    await git(['rm', '--cached', '-q', '--ignore-unmatch', '--', HANDOVER], env)
-    return (await git(['write-tree'], env)).trim()
-  } finally {
-    await rm(temp, { force: true })
-    await rm(`${temp}.lock`, { force: true })
-  }
-}
+// The tree key (D-3) is in `../tree-key.ts`: it touches the file system, and this file must not import `node:` modules.
 
 // ---------------------------------------------------------------- the result of a run (D-3)
 

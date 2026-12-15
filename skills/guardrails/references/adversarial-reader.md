@@ -10,24 +10,18 @@ public post, a client message (a sales message to a partner included). Public do
 README, a changelog and release notes do not. A draft for internal review counts once it is about
 to be sent. One piece takes one profile: a piece that states scope or price is an offer, whatever
 its form; any other message takes the message profile. The profile is the `## Review profile`
-section of the owning skill.
+section of the owning skill. A profile may name several roles: each is read by its own fresh reader,
+in one batch, and the findings are merged by quotation.
 
-## 2. The three steps
+## 2. The steps
 
-Criteria before drafting, the reader before hand-over, then the existing checks (`rulebook check`,
-`writing-antipatterns`); `test-strategy` holds the loop.
+The author takes the criteria from the owning skill's Review profile, adapts them to the piece and
+drafts at once; the criteria travel with the draft. The reader runs before hand-over, in unattended
+runs too: it reads each piece that leaves the company and never sends. The owner corrects the
+criteria on receipt, which restarts the reads (§5). An internal piece needs no reader unless asked.
+Then the existing checks (`rulebook check`, `writing-antipatterns`); `test-strategy` holds the loop.
 
-## 3. Who confirms
-
-For a piece that leaves the company, the owner confirms the criteria before drafting. For an
-internal piece nobody does: the author states them, and the reader runs only on request.
-
-## 4. Unattended runs
-
-A scheduled run does neither step. Both run at pick-up: the owner asks an agent, in an attended
-session, to finish, revise or make ready to send a draft that an unattended run made.
-
-## 5. The brief
+## 3. The brief
 
 The reader starts fresh from this brief and the draft, never from the dossier, the thread or the
 author's reasoning. The draft is a path; a mail draft is first saved to a scratch file. The tools
@@ -39,7 +33,7 @@ Goal: read <draft path> as <role> and try to break it, so its author can fix it 
 <recipient, one line> reads it.
 Work from this brief and the draft only; open no other file.
 Tools: <the tools the table gives for this read>, and no other.
-Criteria (<confirmed by the owner on DATE | stated by the author>):
+Criteria (stated by the author from <skill>'s Review profile):
   Succeeds: <…>
   Fails: <…>
 Attack along:
@@ -53,12 +47,12 @@ under Open questions as a proposed criterion. A point on an attack line the draf
 Open questions, not Findings.
 ```
 
-## 6. The report
+## 4. The report
 
 An assessment, not a verdict: the base report and the *reviewing* fields, less the verdict. The
 author revises; the owner judges.
 
-## 7. The loop's end
+## 5. The loop's end
 
 At most two reads. The author revises on each finding or says in one line why not; a fresh reader
 then reads the revised draft against all criteria, and its findings go to the owner with the draft.
@@ -66,7 +60,7 @@ Corrected criteria restart the count. The author never revises what the owning s
 the owner (for a contract, a number or a term that changes what a party can claim or must do): the
 finding becomes an open point with its quotation, and the second brief lists that criterion as open.
 
-## 8. No reader
+## 6. No reader
 
 When no reader can be started (tool absent, scope refusing it, depth limit), the piece is *unread*:
 say so first in the hand-over or report, never call it ready to send; the session that receives it

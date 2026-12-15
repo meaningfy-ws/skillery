@@ -4,6 +4,9 @@ on:
   push:
     branches: [develop, main]
   pull_request:
+  # advisory nightly run: a red night opens or comments on one issue (nightly-issue); it blocks no merge
+  schedule:
+    - cron: "0 3 * * *"
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -14,7 +17,8 @@ jobs:
           python-version: "3.11"
       # only what the repo checks need; the reasoning engines (clingo, SWI-Prolog) and the LinkML
       # toolchain are not installed here, so their tests skip in CI and run in local make validate
-      - run: pip install pyyaml pytest
+      # hypothesis: the scenario-runner tests import it; pinned as in requirements-quality.txt
+      - run: pip install pyyaml pytest jsonschema hypothesis==6.170.15
       - run: python -m tools.repo_lint
       # bundles/ is generated and committed: regenerate it and prove nothing changed (never hand-edited).
       - run: python -m tools.bundle_gen generate
@@ -45,3 +49,27 @@ jobs:
           test "$v" = "$installed"
       - name: Validate the meaningfy schema + changes (structural gate)
         run: make validate-spine
+
+  # one issue per red streak: comment on the open one, else create it (a rerun never opens a second)
+  nightly-issue:
+    needs: [validate, validate-spine]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the nightly issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="nightly validate red"
+          body="Nightly validate is red: $RUN_URL"
+          number=$(gh issue list --state open --label nightly --search "\"$title\" in:title" --json number,title \
+            --jq "map(select(.title == \"$title\")) | .[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$title" --label nightly --body "$body"
+          fi

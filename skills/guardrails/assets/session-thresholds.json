@@ -15,5 +15,6 @@
   "model_rank": ["haiku", "sonnet", "opus", "fable"],
   "safe_point": { "after": "commit", "and_any": ["phase-left", "task-group-done"] },
   "task_boundary": { "any": ["commit", "pr-merged", "archived"] },
+  "fresh_offer_at": { "any": ["pr-merged", "phase-left"] },
   "idle_reset": { "requires_clean_tree": true }
 }

@@ -11,6 +11,9 @@ export const STRICT_RULES = [
   { id: 'navigator-strict-archive' },
   { id: 'navigator-strict-spawn' },
   { id: 'navigator-strict-reminder' },
+  { id: 'navigator-role-spawn-model' },
+  { id: 'navigator-role-sandbox-bypass' },
+  { id: 'navigator-role-denied-commands' },
 ] as const
 
 export type RuleId = (typeof STRICT_RULES)[number]['id']

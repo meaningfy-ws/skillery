@@ -6,10 +6,9 @@ metadata:
   purpose: quality
   area: cross-cutting
   subject: generic
-  posture: profiled
+  type: practice
   stage: any
   maturity: experimental
-  invocation: entry
 ---
 
 # Test Strategy

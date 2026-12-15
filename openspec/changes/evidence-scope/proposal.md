@@ -66,6 +66,9 @@ Outcomes, in order.
   lands second rebases. Rejected: one waiting for the other.
 - **DEC-8**: The paper's weight is stated wherever it is cited: one project, one maintainer, no
   control group. Reason: it shows that these failures happen, not how often.
+- **DEC-9** (owner, 2026-12-15): The five cases, their sample data and the before and after runs live in
+  Langfuse, as a dataset and experiments, not only in files. Langfuse, not LangSmith: the repository
+  already runs it. Rejected: LangSmith (new account, no code), files only.
 
 ## Risks
 
@@ -119,7 +122,8 @@ Outcomes, in order.
 - `stage-check`: three more cases that fail an item.
 - `epic-planning`: the success-measure question.
 - `formal-reasoning`, `linkml-engineering`: one mistake row each.
-- A text test, and five behavioural cases with their before and after record.
+- A text test, and five behavioural cases with their before and after record, kept in Langfuse as a
+  dataset and experiments (DEC-9) with `tools/outcome_upload.py`.
 
 ## Capabilities
 

@@ -1,0 +1,16 @@
+name: pr-trace
+# a PR that touches openspec/changes/<id> names it in its body (INV-5); an edit of the body re-runs it
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+jobs:
+  pr-trace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m tools.pr_trace

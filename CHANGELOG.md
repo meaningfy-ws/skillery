@@ -12,6 +12,107 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Added
+
+- roadmap: the generator is installable and callable from any repo with an openspec spine: `pip install .` (a `pyproject.toml`, package `skillery_roadmap` from `tools/roadmap/`) gives `skillery-roadmap [--repo PATH] [--format md|html|both] [--out FILE] [--base-url URL]`. `--out` writes one file (one format, e.g. the self-contained HTML page); links into the repo are rebased to where it sits, or prefixed with `--base-url`. `python -m tools.roadmap` and `make roadmap` are the same command with the committed pages' defaults; the schema ships in the package as a link to the one source in `openspec/schemas/` (`tools/roadmap/README.md`).
+- roadmap: `make roadmap` also writes `docs/development/roadmap.html`, a self-contained page (one inline script, no external font or file): a row per EPIC, a column per wave, a chip per stage from its `tasks.md` (done, being built, ready, waiting), progress figures, and the buttons "Expand all groups" and "Collapse all groups". `openspec/roadmap.yaml` now defines the priority `groups` once (critical, normal, tickets and issues, deferred EPICs, deferred issues); the page shows them inside each initiative, hiding the empty ones. An initiative gives its EPICs a default `group`, an EPIC may name its own, and a new `issues` list holds tickets that have no change folder: each names its `group` and its `initiative` (none puts it under "General") and may carry a GitHub `number`, linked when the file names the `repository`. Archived EPICs leave their group for a derived, collapsed "Implemented EPICs" group of their initiative, and an initiative's notes and branch sit at the top of its fold. `make roadmap` fails on an EPIC or issue without a group, in an unknown group or in a group of the other kind, and on an issue of an unknown initiative. Notes are derived, never typed: each EPIC row shows the first paragraph of the `## Done` section of its `handover.md` (open or archived, cut at 200 characters), and an "Archive log" lists every archived change newest first, dated by its archive folder name. the roadmap tools live in the package `tools/roadmap/`: `derive.py` derives the view, `page.py`, `page.css` and `page.js` only present it; `make test` fails when either page is stale.
+- Added: `omitClaudeMd` (boolean) in the agent schema, allowed only on `delegated` agents and checked by `agent_frontmatter`; no agent sets it (the measurement waits on the spend freeze); the dispatch contract docs name Goal and Stop (`openspec/changes/agent-contract/design.md#d-8`)
+- Added: an advisory lint check `agent_mcp_deferred` (BU-5): an agent that lists an MCP tool lists `ToolSearch`, except the `lawyer` safety allowlist; `sales-agent` and the `sales` role gain `ToolSearch` (`openspec/changes/agent-contract/design.md#d-6`)
+- Added: a lint check contract (registry row with requirement id and level, a pass and fail fixture pair, a JSON report), documented in governance "Adding a check" (`openspec/changes/lint-contract/design.md#the-check-contract`)
+- Added: a pull request names its change folder, checked by pr-trace
+- guardrails: a requirements catalogue (`assets/requirements.yaml`, 51 ids: the four skill types, the meta principle MP-1..MP-4, R1, R2 and the skill, bundle, core, skillery, check and linter requirements) with a structural test. R1 now says a model spend is always escalated and nothing is spent until the owner accepts; R2 replaces the four-eyes bullet. SK-5..SK-8 and BU-1..BU-5 are proposed, awaiting the owner.
+
+- `docs/development/token-economy.md`: why the method is cheap, its target shape, how each rule is kept and the reasoning, citing requirement ids only; the method gains principle 13 "One session, one goal" and two Definition of Done lines (the iteration contract, scenario evidence), and governance points to the catalogue.
+- roadmap: `openspec/roadmap.yaml` holds the order and grouping of every EPIC (checked by
+  `openspec/schemas/roadmap-schema.yaml`), and `make roadmap` generates
+  `docs/development/roadmap.md` from it and the change folders: derived positions, a dependency
+  graph and a dateless appetite view. `make test` fails on a stale page, an unlisted open change,
+  a cycle, or a `Starts after:` line that disagrees with the file.
+
+### Changed
+
+- **BREAKING for skills that declare the old keys:** every skill now declares `metadata.type` (`methodology`, `practice`, `policy` or `template`), a blocking check (`skill_type_declared`); `metadata.invocation` and `metadata.posture` are retired and the check reports them. Description caps follow the type (320 for methodology and practice, 200 for policy and template), and the skill template and the method docs say so (`openspec/changes/skill-types/design.md`)
+- guardrails and rule-learner: a stage merge inside an EPIC no longer has a session-hygiene rule of its own; the idle bullet says a gap past the cache's lifetime is a reset point and a lead with nothing to do ends its turn. The flow-delivery text test now forbids the compaction-at-merge phrases.
+- the adversarial reader (R1, R2): the author takes a piece's criteria from the owning skill's Review profile and drafts at once, with no confirmation question first; the criteria travel with the draft and the owner corrects them on receipt. A scheduled run starts the reader and never sends, and marks the draft *unread* when none can start. A profile may name several roles, read in one batch. Changed in `guardrails`' reader reference, `proposal-writing`, `contract-practice`, `executive-communication`, the post profile, `proposal-writer` and `sales-agent`, with CHK-159..CHK-162 and their scenarios; a text test (`tests/test_reader_criteria_text.py`) forbids the old wording.
+- Changed: an initiative is shaped and planned on one branch, each EPIC delivered on its own; stage merges keep the branch; notes live in files
+- roadmap: an EPIC with a checked task now reads `deferred, stage k of m` when it is in the `deferred-epics` group and `waiting for <ids>, stage k of m` when an EPIC it starts after is not archived, instead of `delivering`. Only `delivering` gives a chip the state `build` and the Gantt bar `active`. Derived from the group and the archive; the yaml gains no status key. EPIC `roadmap-status-label`.
+
+## [4.1.1] - 2026-12-14
+
+### Fixed
+
+- navigator: the in-app module now loads (4.0.0 and 4.1.0 showed "its hooks module did not load").
+  It imported files that use `node:` modules, which the engine refuses; it now uses the engine's own
+  file access, and a test fails if any file it reaches imports anything but relative files and
+  `claude-code`. Nothing to do on upgrade; run `/reload-plugins`.
+
+## [4.1.0] - 2026-12-14
+
+Highlights: delivery runs one session per EPIC, and the opponent roles are named agents.
+
+- **Changed behaviour, read before updating:** the navigator mode now defaults to loose. A
+  repository that relied on the strict default adds `docs/navigator/epic-delivery.workflow.json`
+  with `"mode": "strict"`.
+- The agent `checker` is now `verifier`; the new agents `plan-attacker` and `gate-runner` take the
+  planning opponent roles. The workflow role token `checker` is unchanged.
+
+### Changed
+
+- `rules.py load` prints a playbook of more than 600 words as its headings and path, not its whole
+  text, so a long playbook no longer fills every session of its activity. Add `--full-playbook` to
+  print it whole; short playbooks and `--brief` behave as before. Nothing to do on upgrade.
+
+### Added
+
+- Navigator role rules: a subagent's `pkill -f` or `killall` is refused, also inside `timeout` or
+  `bash -c`, and a spawn with no model or a sandbox bypass outside the role's commands gets a
+  warning. A repository may replace a role's denied commands in `docs/navigator/role-inventory.json`.
+  Nothing to do on upgrade; see [Navigator](docs/environment/navigator.md#the-role-rules).
+- Test control for parallel sessions: a builder subagent is refused the heavy lanes (`make test`,
+  `make validate`, `uv sync` and others) and told to run `make test-changed`; `no-poll-loops`
+  refuses waits built from `tail`; `scaffold.sh --test-queue` gives a Python project a shared test
+  queue, a `make test-seed` and a testmon-selected `make test-changed`, with a lane-check test.
+  Existing projects change nothing unless they rerun the scaffold with the option.
+- EPIC delivery runs one fresh session per stage: after a stage merge the lead ends the turn and
+  advises starting a fresh session from the hand-over note. `quiet-gate.sh` wraps a gate command and
+  prints one `PASS` or `FAIL` line with the commit and the log path, so a gate costs a few lines of
+  context. `validate.yml` runs nightly and opens one issue (or comments on the open one) when it is
+  red. See [Workflows](docs/development/workflows.md).
+- Fewer fresh contexts per EPIC stage: planning pastes each task's impact lines into `tasks.md`, so
+  delivery runs no impact; consecutive small-marked tasks go to one builder; from MEDIUM a narrow
+  verifier reads only the fix diff, the accepted findings and the brief items, because the
+  correctness lens now checks traceability; the tester names the proving test per invariant and the
+  post-hoc test sort is gone. For an installer, stages cost less context and no setting changes.
+  Nothing to do on upgrade.
+- Cheaper plan attack and gate run: the agent `checker` is now `verifier` (the workflow role and the
+  `checker` result line keep their names), and two Sonnet agents, `plan-attacker` and `gate-runner`,
+  take the plan attack and clarity-gate run 1 off the large model. `code-reviewer` drops its unused
+  Serena tools, `team-lead` drops its GitNexus and Serena tools, and `implementer` can take a task
+  list. The one thing an installer may notice: a pinned `meaningfy-building:checker` spawn must
+  become `meaningfy-building:verifier`.
+
+### Changed
+
+- **Navigator is loose by default (changed default, BREAKING for repositories that relied on strict).**
+  With no workflow file, or files that name no mode or only `loose`, navigator now only warns. A repository
+  that wants the refusals adds `docs/navigator/epic-delivery.workflow.json` with
+  `{ "name": "epic-delivery", "extends": "epic-delivery", "mode": "strict" }`. A file that cannot be read,
+  or two files that disagree, still keep the repository strict; `navigator: strict` still switches one session.
+- **BREAKING for repositories that relied on the refusal:** `merge-ready.sh local-gates` no longer
+  refuses a merge because a CI check is red; it prints the CI state as advice. Add `merge-on: ci`
+  to the repository's rules to restore the refusal.
+
+### Fixed
+
+- `session-retrospective`: the Langfuse report has a new query, Q3c, with cost per model split
+  into main thread and subagents, so a lead or a spawn that runs on the most expensive model shows.
+- `make lint` now reads the declared appetite of an EPIC (the first size word of `## Appetite`), so
+  "LARGE. Not VERY LARGE" is checked against the LARGE `design.md` budget, not the VERY LARGE one.
+- `test-suite-care`: `phase_times` appends to its output files, so a `make test` with several
+  pytest sessions keeps every session's timings; use a fresh output folder per run.
+- `epic-planning`: step 6 now says one subagent writes the spec deltas at LARGE and above, and an
+  inline write there is recorded as a decision in `design.md`.
+
 ## [4.0.0] - 2026-12-14
 
 **Upgrading from 3.25.** Five changes need your action or a decision. Read the BREAKING entries
@@ -28,6 +129,18 @@ below for the detail.
 - Node: the navigator needs Node 23.6 or later; upgrade Node, or guarded actions are refused.
 
 ### Changed
+
+- **BREAKING: reviews run through three lenses, and fewer runs.** `meaningfy-code-review`'s five
+  lenses become `correctness`, `design` and `security`: L1 is `security`, L2 is `correctness`,
+  L3 to L5 (and any group of them) are `design`, L1+L2 is `correctness` plus `security` on a named
+  surface or risk, L2+L3 is `correctness`+`design`. Every stage gets one `correctness`+`design`
+  run. From LARGE up a small stage (150 added lines or fewer outside `tests/` and `docs/`,
+  Markdown counted, no risk, no security surface, not the last stage) gets none; the checker still
+  runs. The last stage from MEDIUM up gets the epic-end set in its place. A security surface gets
+  the adversarial tester, and the checker checks the PR's security-surface line. A recorded risk
+  gets the deep review, three runs. A report keeps at most five Warnings. A workflow override
+  that still names L1 to L5 is reported invalid with this map: rename its lens ids. The lead no
+  longer asks you to sign off the test scenarios.
 
 - **The lead runs on Sonnet by default and is offered a compaction sooner.** The `team-lead`,
   `system-architect`, `conceptual-modeller`, `devops-engineer`, `lawyer`, `release-manager` and

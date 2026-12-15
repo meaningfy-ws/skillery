@@ -6,10 +6,9 @@ metadata:
   purpose: proposals
   area: sales
   subject: semantic-data
-  posture: profiled
+  type: practice
   stage: sell
   maturity: stable
-  invocation: entry
 ---
 
 # Proposal Writing
@@ -41,8 +40,8 @@ boundary and the package document's price.
    are asking *"what do we do first, and why?"*, not *"is this relevant?"*. If they have not, this
    is still presale; do **not** write a paid proposal yet (load `semantic-consulting-coach` for
    the boundary discipline). Capture the problem, the deciding persona, the measurable outcome and
-   the constraints. Propose the success and failure criteria (see *Review profile* below); the
-   owner confirms them before drafting.
+   the constraints. State the success and failure criteria from the *Review profile* below,
+   adapted to this offer; draft at once and hand the criteria over with the draft.
 2. **Read the package.** Load `semantic-consulting-coach` and follow its reading protocol to find
    the package that fits in the package document (pasted or a path). If no document is in hand,
    name that and ask for it; never write from memory.

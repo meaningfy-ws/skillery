@@ -87,3 +87,13 @@ capabilities:
   - tag: adversarial-reader-brief
     owner: guardrails
     claim_patterns: ["do not rewrite and do not propose wording"]
+  # economy-rules (D-4): the meta principle, R1 and R2 have one home; the doc and other skills cite ids.
+  - tag: meta-principle-rules
+    owner: guardrails
+    claim_patterns: ["Machines check, agents judge", "coordinator routes and does not read", "One cold read per artefact"]
+  - tag: decide-by-recommendation
+    owner: guardrails
+    claim_patterns: ["nothing is spent until accepted", "Decide by recommendation; escalate only"]
+  - tag: proponent-opponent
+    owner: guardrails
+    claim_patterns: ["has a proponent and a fresh opponent"]

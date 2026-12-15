@@ -1,0 +1,105 @@
+# SK-1 fixture (skill-types D-4; INV-1, INV-2, INV-4): every skill declares one type of the vocabulary,
+# a workflow owner is a methodology, no retired key stays. Trees are self-contained.
+# `fail_no_facets` is a second fail tree (no facets.yaml); tests/test_skill_types.py runs it.
+pass:
+  files:
+    facets.yaml: |
+      skill_facets:
+        type:
+          methodology: when, in what order
+          practice: how to do one craft well
+          policy: what must or must not happen
+          template: artefacts copied as they are
+    skills/flow/SKILL.md: |
+      ---
+      name: flow
+      metadata:
+        type: methodology
+      ---
+    skills/flow/assets/workflows/w.workflow.json: "{}"
+    skills/craft/SKILL.md: |
+      ---
+      name: craft
+      metadata:
+        type: practice
+      ---
+    skills/multi/SKILL.md: |
+      ---
+      name: multi
+      metadata:
+        type: [a, b]
+      ---
+    agents/boss.md: |
+      ---
+      name: boss
+      type: lead
+      metadata:
+        role: coordinator
+        purpose: software-development
+        area: coding
+        subject: python
+        stage: delivery
+      ---
+fail:
+  files:
+    facets.yaml: |
+      skill_facets:
+        type:
+          methodology: when, in what order
+          practice: how to do one craft well
+          policy: what must or must not happen
+          template: artefacts copied as they are
+    skills/untyped/SKILL.md: |
+      ---
+      name: untyped
+      metadata:
+        purpose: modelling
+      ---
+    skills/odd/SKILL.md: |
+      ---
+      name: odd
+      metadata:
+        type: recipe
+      ---
+    skills/renamed/SKILL.md: |
+      ---
+      name: renamed
+      ---
+    skills/estimation/SKILL.md: |
+      ---
+      name: estimation
+      metadata:
+        type: practice
+      ---
+    skills/estimation/assets/workflows/w.workflow.json: "{}"
+    skills/old/SKILL.md: |
+      ---
+      name: old
+      metadata:
+        type: practice
+        invocation: listed
+      ---
+    agents/stale.md: |
+      ---
+      name: stale
+      type: lead
+      metadata:
+        posture: builder
+        type: practice
+      ---
+  expect:
+    - {file: skills/untyped/SKILL.md, message: "missing metadata.type"}
+    - {file: skills/renamed/SKILL.md, message: "missing metadata.type"}
+    - {file: skills/odd/SKILL.md, message: "type is recipe; allowed: methodology, practice, policy, template"}
+    - {file: skills/estimation/SKILL.md, message: "owns assets/workflows/w.workflow.json but type is practice"}
+    - {file: skills/old/SKILL.md, message: "retired key metadata.invocation"}
+    - {file: agents/stale.md, message: "retired key metadata.posture"}
+    - {file: agents/stale.md, message: "metadata.type is for skills"}
+fail_no_facets:
+  files:
+    skills/lone/SKILL.md: |
+      ---
+      name: lone
+      ---
+  expect:
+    - {file: facets.yaml, message: "no skill_facets.type"}

@@ -6,10 +6,9 @@ metadata:
   purpose: offers
   area: sales
   subject: generic
-  posture: reusable
+  type: practice
   stage: sell
   maturity: stable
-  invocation: entry
 ---
 
 # Estimation

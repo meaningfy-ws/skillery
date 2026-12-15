@@ -39,7 +39,7 @@ dependencies = [
 # PEP 735 dependency groups, installed via `uv sync --all-groups`.
 dev = [
     "pre-commit==4.6.0",
-    "linkml==1.10.0",
+    "linkml==1.12.1",
 ]
 test = [
     "pytest==9.0.3",
@@ -52,6 +52,7 @@ test = [
     "hypothesis==6.170.15",
     "schemathesis==4.34.4",
 <<UI_PY_DEPS>>
+<<TEST_QUEUE_DEPS>>
 ]
 lint = [
     "ruff==0.17.5",
@@ -61,6 +62,7 @@ lint = [
     "xenon==0.9.3",
 ]
 
+<<TEST_QUEUE_SOURCES>>
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14"]
 build-backend = "uv_build"

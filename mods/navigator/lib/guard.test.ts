@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { EMPTY, type NavState, type Warning, type Workflow } from './state.ts'
 import type { Reading } from './gate-check.ts'
-import { askRoleRules, consentAction, decide, decideCall, gatesGuarding, needs, recognise, roleCall, ROLE_RULES, type Action, type Call, type Facts,
+import { askRoleRules, consentAction, decide, decideCall, gatesGuarding, needs, recognise, roleCall, type Action, type Call, type Facts,
   type RepoFacts, type RoleRule } from './guard.ts'
 import { normalise } from './shell.ts'
 import { warnedKey } from './strict.ts'
@@ -634,8 +634,7 @@ const boom: RoleRule<Inv> = () => { throw new Error('rule bug') }
 const garbage = (() => ({ verdict: 'maybe' })) as unknown as RoleRule<Inv>
 const inv: Inv = { forbidden: ['pkill'] }
 
-test('DD-11 role rules: the exported list is empty; a rule of the test\'s own is asked with the call\'s normalised commands', () => {
-  assert.deepEqual([...ROLE_RULES], [])
+test('DD-11 role rules: a rule of the test\'s own is asked with the call\'s normalised commands', () => {
   const call = roleCall(bash('sudo pkill -f x'), { agentId: 'a1', agentType: 'implementer' })
   assert.deepEqual(call.commands.map(c => c.text), ['pkill -f x'])
   assert.equal(call.agentId, 'a1')

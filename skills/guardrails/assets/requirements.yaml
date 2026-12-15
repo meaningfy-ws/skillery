@@ -1,0 +1,351 @@
+# Requirements catalogue (economy-rules D-1). Checked by tests/test_requirements_catalogue.py.
+# Source of the types: inputs/seeds/token-economy-handbook-2026-12-14.md,
+# "Skill types: four classes" and "What each type adds".
+# Entry fields: id, family, statement (one line, <= 160), level, enforcement, source, note
+# (note required for source proposed or assigned). Entries arrive in tasks 1.2 and 1.3.
+types:
+  - name: Methodology
+    answers: When, in what order, with which goal and which opponent
+    loaded: Once, by the coordinator of a session; only the current phase's part
+    holds: The workflow file (phases, succeeds/fails, gates, opponent per phase) and short prose
+    adds: A workflow file in which every phase has a goal, what it loads, a done condition, a proponent and an opponent, a decision policy and a next trigger
+    checked_by: Workflow schema lint; navigator in the session
+  - name: Practice
+    answers: How to do one craft well
+    loaded: By the worker doing that craft, for one task
+    holds: Procedure, principles, anti-patterns, worked examples
+    adds: A short card a brief can paste, and a Review profile with succeeds, fails and attack lines
+    checked_by: Lint for the card and the profile; the opponent in use
+  - name: Policy
+    answers: What must or must not happen, and the owner's preferences
+    loaded: Pasted into briefs, or applied by hooks; never read in full by a worker
+    holds: Rules with ids, thresholds, hooks and checks that enforce them
+    adds: An id for every rule, numbers in one data file, and for each rule its enforcement
+    checked_by: Lint; hooks and quality checks cite the rule id
+  - name: Template
+    answers: Artefacts to copy as they are
+    loaded: Copied by a script or a worker; not reasoned over
+    holds: Files, configurations, scaffolds, document skeletons
+    adds: A script that copies it exactly, and a test that the copy works
+    checked_by: The copy test in CI
+requirements:
+  - id: MP-1
+    family: MP
+    statement: State lives in files, not in sessions; the PLAN, hand-over, PR body and design are the memory, so a dead session loses nothing.
+    level: skillery
+    enforcement: [reviewer, navigator]
+    source: assigned
+    note: "assigned by economy-rules DEC-5 (X-3): handbook 'The meta principle' (l.9) rule 1, keeps the handbook's name"
+  - id: MP-2
+    family: MP
+    statement: The coordinator routes and does not read; its context holds reports and verdicts, never code, diffs or test logs.
+    level: skillery
+    enforcement: [reviewer, navigator]
+    source: assigned
+    note: "assigned by economy-rules DEC-5 (X-3): handbook 'The meta principle' (l.10) rule 2, keeps the handbook's name"
+  - id: MP-3
+    family: MP
+    statement: One cold read per artefact; a second full read needs a reason the first could not answer.
+    level: skillery
+    enforcement: [reviewer, scenario]
+    source: assigned
+    note: "assigned by economy-rules DEC-5 (X-3): handbook 'The meta principle' (l.11) rule 3, keeps the handbook's name"
+  - id: MP-4
+    family: MP
+    statement: Machines check, agents judge; a deterministic tool runs quietly and only its verdict and exact failures enter an agent's context.
+    level: skillery
+    enforcement: [hook, lint]
+    source: assigned
+    note: "assigned by economy-rules DEC-5 (X-3): handbook 'The meta principle' (l.12) rule 4, keeps the handbook's name"
+  - id: R1
+    family: R
+    statement: Decide by recommendation, escalate only what cannot be undone; a model spend is always escalated, and nothing is spent until the owner accepts.
+    level: skillery
+    enforcement: [reviewer, navigator]
+    source: handbook
+  - id: R2
+    family: R
+    statement: Every activity has a proponent and a fresh opponent that reads once, cold, with stated criteria, and the proponent revises.
+    level: skillery
+    enforcement: [lint, reviewer]
+    source: handbook
+  - id: SK-1
+    family: SK
+    statement: Every skill declares exactly one type in frontmatter - methodology, practice, policy or template.
+    level: skill
+    enforcement: [lint]
+    source: handbook
+  - id: SK-2
+    family: SK
+    statement: A skill's description says when to use it and what it is not for, backed by trigger probes.
+    level: skill
+    enforcement: [lint]
+    source: handbook
+  - id: SK-3
+    family: SK
+    statement: Lean loading - a skill stays within its size budget and loads nothing its step does not use.
+    level: skill
+    enforcement: [lint]
+    source: handbook
+  - id: SK-4
+    family: SK
+    statement: Every skill, agent or file a skill names exists in its bundle or a declared dependency.
+    level: skill
+    enforcement: [lint]
+    source: handbook
+  - id: SK-5
+    family: SK
+    statement: Every skill that produces a deliverable names its opponent, with a Review profile of succeeds, fails and attack lines.
+    level: skill
+    enforcement: [lint, reviewer]
+    source: proposed
+    note: "proposed by the lead from token-economy-handbook-2026-12-14.md §What each type adds (l.253-254): the type table cites SK-5 for Methodology and Practice"
+  - id: SK-6
+    family: SK
+    statement: A methodology states its decision policy per phase - what is decided by recommendation and what escalates.
+    level: methodology
+    enforcement: [lint, navigator]
+    source: proposed
+    note: "proposed by the lead from token-economy-handbook-2026-12-14.md §What each type adds (l.253): the type table cites SK-5..SK-7 for the workflow file"
+  - id: SK-7
+    family: SK
+    statement: Each methodology phase states its goal, what it loads, its done condition and its next trigger.
+    level: methodology
+    enforcement: [lint, navigator]
+    source: proposed
+    note: "proposed by the lead from token-economy-handbook-2026-12-14.md §What each type adds (l.253): the type table cites SK-5..SK-7 for the workflow file"
+  - id: SK-8
+    family: SK
+    statement: A practice ships a short card a brief can paste, so a worker never loads the whole skill.
+    level: practice
+    enforcement: [lint]
+    source: proposed
+    note: "proposed by the lead from token-economy-handbook-2026-12-14.md §What each type adds (l.254): the type table cites SK-8 for the Practice paste card"
+  - id: SK-9
+    family: SK
+    statement: A policy gives every rule an id, keeps numbers in one data file, and names each rule's enforcement - hook, lint or reviewer.
+    level: policy
+    enforcement: [lint]
+    source: handbook
+  - id: SK-10
+    family: SK
+    statement: A template ships a script that copies it exactly and a test that the copy works.
+    level: template
+    enforcement: [lint, scenario]
+    source: handbook
+  - id: SK-11
+    family: SK
+    statement: Every methodology and practice that produces a deliverable ships at least one mock scenario under tests/scenarios/.
+    level: skill
+    enforcement: [lint, scenario]
+    source: handbook
+  - id: SK-12
+    family: SK
+    statement: A skill names the model expected to run each role it describes, and states no token or money budget.
+    level: skill
+    enforcement: [reviewer]
+    source: assigned
+    note: "assigned by economy-rules DEC-5 (X-3): handbook §Common to every skill (l.249) item 5 'Named models', which carries no id of its own"
+  - id: BU-1
+    family: BU
+    statement: A bundle ships a manifest that states the bundle's role in one sentence.
+    level: bundle
+    enforcement: [lint]
+    source: proposed
+    note: "proposed by the lead from token-economy-handbook-2026-12-14.md §What a complete bundle ships (l.178): 'a manifest with role'; C1 (l.184)"
+  - id: BU-2
+    family: BU
+    statement: A bundle's dependencies are declared in requires and rendered into the installed plugin manifest.
+    level: bundle
+    enforcement: [lint]
+    source: proposed
+    note: "proposed by the lead from token-economy-handbook-2026-12-14.md §What a complete bundle ships (l.178) and audit-findings-2026-12-14.md F-7 (l.35): requires not rendered"
+  - id: BU-3
+    family: BU
+    statement: A bundle ships a README and a CHANGELOG.
+    level: bundle
+    enforcement: [lint]
+    source: proposed
+    note: "proposed by the lead from token-economy-handbook-2026-12-14.md §What a complete bundle ships (l.178) and C6 (l.189): README and CHANGELOG"
+  - id: BU-4
+    family: BU
+    statement: Each opponent a bundle's methodology needs is a named agent, not a general-purpose subagent.
+    level: bundle
+    enforcement: [lint, reviewer]
+    source: proposed
+    note: "proposed by the lead from audit-findings-2026-12-14.md F-6 (l.34): opponents run as general-purpose subagents, ten roles with no agent"
+  - id: BU-5
+    family: BU
+    statement: A lead agent spans one iteration, and a worker carries only the tools it uses.
+    level: bundle
+    enforcement: [lint, reviewer]
+    source: proposed
+    note: "proposed by the lead from audit-findings-2026-12-14.md F-4, F-5 (l.32-33): leads span a whole activity, workers carry unused MCP tools"
+  - id: CO-1
+    family: CO
+    statement: Core requires no other Meaningfy bundle and names no skill outside itself, except as an example.
+    level: core
+    enforcement: [lint]
+    source: handbook
+  - id: CO-2
+    family: CO
+    statement: The four skill types, the workflow schema, the agent schema and the requirement ids are defined in core and nowhere else.
+    level: core
+    enforcement: [lint, reviewer]
+    source: handbook
+  - id: CO-3
+    family: CO
+    statement: Core ships the tooling - the lint for SK, BU and CO requirements, the shared hooks and the scenario runner.
+    level: core
+    enforcement: [reviewer]
+    source: handbook
+  - id: CO-4
+    family: CO
+    statement: A change to a schema, a rule id or a threshold is a versioned change with a CHANGELOG entry that names the bundles a breaking one affects.
+    level: core
+    enforcement: [reviewer]
+    source: handbook
+  - id: CO-5
+    family: CO
+    statement: Core has the strictest size budget; policies are pasted into briefs as cards or enforced by hooks, not read in full.
+    level: core
+    enforcement: [lint]
+    source: handbook
+  - id: CO-6
+    family: CO
+    statement: Core holds policies, shared practices and the method's governance; a domain methodology moves to its role's bundle or is justified as cross-cutting.
+    level: core
+    enforcement: [reviewer]
+    source: handbook
+  - id: SY-1
+    family: SY
+    statement: Core is the platform - every bundle depends on core, which holds policies, shared practices, the four types and the schemas.
+    level: skillery
+    enforcement: [lint]
+    source: handbook
+  - id: SY-2
+    family: SY
+    statement: The workflow schema and the agent schema are each defined once.
+    level: skillery
+    enforcement: [lint]
+    source: handbook
+  - id: SY-3
+    family: SY
+    statement: CI enforces the skill, bundle and core requirements through the lint.
+    level: skillery
+    enforcement: [lint]
+    source: handbook
+  - id: SY-4
+    family: SY
+    statement: Dependencies are acyclic - a hard reference is a declared, rendered dependency; a Related mention is soft and never loaded.
+    level: skillery
+    enforcement: [lint]
+    source: handbook
+  - id: SY-5
+    family: SY
+    statement: The meta principle, R1 and R2 live in guardrails and nowhere else.
+    level: skillery
+    enforcement: [lint]
+    source: handbook
+  - id: SY-6
+    family: SY
+    statement: Each session records tokens per phase, so baselines can be measured.
+    level: skillery
+    enforcement: [hook]
+    source: handbook
+  - id: C1
+    family: C
+    statement: A bundle has one role in one sentence, and every dependency, core included, is declared and rendered.
+    level: bundle
+    enforcement: [lint]
+    source: handbook
+  - id: C2
+    family: C
+    statement: Each methodology has a workflow file; each phase states goal, loads, done condition, proponent, opponent and next trigger.
+    level: bundle
+    enforcement: [lint, navigator]
+    source: handbook
+  - id: C3
+    family: C
+    statement: Each agent has one goal per session, names the skills it loads and has the minimum tools.
+    level: bundle
+    enforcement: [lint, reviewer]
+    source: handbook
+  - id: C4
+    family: C
+    statement: A model per role and phase, and structural limits per appetite; token and money figures are measured baselines, never limits.
+    level: bundle
+    enforcement: [scenario, reviewer]
+    source: handbook
+  - id: C5
+    family: C
+    statement: A bundle runs unattended - a decision policy per R1, escalation only for what cannot be undone, and an Orca binding for its triggers.
+    level: bundle
+    enforcement: [reviewer, navigator]
+    source: handbook
+  - id: C6
+    family: C
+    statement: A bundle proves itself - lint clean, trigger probes, README and CHANGELOG, and scenario evidence.
+    level: bundle
+    enforcement: [lint, scenario]
+    source: handbook
+  - id: LI-1
+    family: LI
+    statement: A check is deterministic - no model call, no network, the same repository gives the same result.
+    level: linter
+    enforcement: [lint]
+    source: handbook
+  - id: LI-2
+    family: LI
+    statement: Every check names the requirement id it enforces, and every failure message names the file, the rule and the fix.
+    level: linter
+    enforcement: [lint]
+    source: handbook
+  - id: LI-3
+    family: LI
+    statement: Each check has a fixture that passes and a fixture that fails; a check with no failing fixture does not ship.
+    level: linter
+    enforcement: [scenario]
+    source: handbook
+  - id: LI-4
+    family: LI
+    statement: Each check declares blocking or advisory; an advisory note has an owner and a date to become blocking or be dropped.
+    level: linter
+    enforcement: [lint]
+    source: handbook
+  - id: LI-5
+    family: LI
+    statement: A new requirement lands with its check in the same change; a retired requirement removes its check.
+    level: linter
+    enforcement: [reviewer]
+    source: handbook
+  - id: LI-6
+    family: LI
+    statement: Coverage runs both ways - a phase loading no executable skill is an orphan phase; a skill no phase loads is an orphan skill.
+    level: linter
+    enforcement: [lint]
+    source: handbook
+  - id: LI-7
+    family: LI
+    statement: Results are machine-readable JSON, so views, findings and CI annotations come from one run.
+    level: linter
+    enforcement: [lint]
+    source: handbook
+  - id: LI-8
+    family: LI
+    statement: Checks run in seconds, in CI and as a pre-commit hook.
+    level: linter
+    enforcement: [lint, hook]
+    source: handbook
+  - id: LI-9
+    family: LI
+    statement: A quality check is configuration and carries no rule text; the rule lives in its owning skill and the message cites it.
+    level: linter
+    enforcement: [reviewer]
+    source: handbook
+  - id: LI-10
+    family: LI
+    statement: The linter checks that scenarios exist and are well formed; running them is the scenario runner's job.
+    level: linter
+    enforcement: [lint]
+    source: handbook

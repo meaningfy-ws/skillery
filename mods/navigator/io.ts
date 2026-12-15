@@ -3,13 +3,14 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
 
-import { appendAct, readDenial, rootAt, storeOf } from './hook-io.ts'
-import { denialReport } from './lib/adapter.ts'
+import { actLine, actsPath, denialPath, denialReport, storeOf } from './lib/adapter.ts'
+import type { Act } from './lib/transcript.ts'
 import { validatePlan } from './lib/actions.ts'
 import { acceptTarget, appendDeviation, archiveCheck, archivedRefusal, parseDeviations } from './lib/deviations.ts'
 import { contextTokens } from './lib/hygiene.ts'
 import { PR_TIMEOUT_MS, prSignal, prViewArgs, shouldAskGh, type PrOutcome } from './lib/pr.ts'
-import { parseDiffAdded, parseStatus, planDrift } from './lib/plan-drift.ts'
+import { reviewOf } from './lib/dispatch.ts'
+import { parseDiffAdded, parseStatus, planDrift, smallAddedOf } from './lib/plan-drift.ts'
 import { changeSignal, workflowsSignal, type FsPort } from './lib/repo-reads.ts'
 import { decideFallback, decideRoot, dirOf, editRoot, needsRoot, parseRevParse, rebranched, relativeTo, startRoot,
   type Tree } from './lib/root.ts'
@@ -25,15 +26,28 @@ export async function send($: EngineInterface, signal: Signal) {
 
 /** The hook's store of this session's repository (D-2), or null outside one. */
 async function storeFor($: EngineInterface): Promise<string | null> {
-  const here = await rootAt(await $.session.root())
+  const here = await rootOf($, await $.session.root())
   return here ? storeOf(here.common) : null
 }
 
+/** One line added to the acts log: the engine's `$.fs` has no append, so the file is read and written whole. */
+async function appendAct($: EngineInterface, store: string, sessionId: string, at: number, signal: Act['signal']) {
+  const path = actsPath(store, sessionId)
+  const old = (await $.fs.exists(path)) ? await $.fs.read(path) : ''
+  await $.fs.write(path, `${old}${actLine(at, signal)}\n`)
+}
+
+/** The session's last denial as `hook.ts` kept it; null when there is none. */
+async function readDenial($: EngineInterface, store: string, sessionId: string): Promise<string | null> {
+  const path = denialPath(store, sessionId)
+  return (await $.fs.exists(path)) ? $.fs.read(path) : null
+}
+
 /** An act in the acts log, the same line `hook.ts` writes for the typed verb (DD-6). A log that cannot be written is said, not hidden. */
-async function logAct($: EngineInterface, at: number, signal: Parameters<typeof appendAct>[3]): Promise<string | null> {
+async function logAct($: EngineInterface, at: number, signal: Act['signal']): Promise<string | null> {
   try {
     const store = await storeFor($)
-    if (store) await appendAct(store, await $.session.id(), at, signal)
+    if (store) await appendAct($, store, await $.session.id(), at, signal)
     return null
   } catch (err) {
     return (err as Error).message
@@ -52,7 +66,7 @@ export async function setMode($: EngineInterface, mode: 'loose' | 'strict'): Pro
 /** `/navigator` with no verb (DD-5): the session's last denial, with the lines that let the person go on. */
 export async function lastDenial($: EngineInterface): Promise<string> {
   const store = await storeFor($)
-  return denialReport(store ? await readDenial(store, await $.session.id()) : null)
+  return denialReport(store ? await readDenial($, store, await $.session.id()) : null)
 }
 
 // A cache of git facts per directory, not state (D-2): only where the tree is and its repository, never the
@@ -230,12 +244,13 @@ export async function readPlanSignal($: EngineInterface, id: string): Promise<Si
   const s = await state($)
   if (!s.change || !s.root) return null
   // An archived change has no PLAN folder left to drift from.
-  if (s.change.archived) return { kind: 'PlanRead', id, warnings: [], truncated: false, added: 0 }
+  if (s.change.archived) return { kind: 'PlanRead', id, warnings: [], truncated: false, added: 0, smallAdded: 0 }
   const root = s.root.path
   let base = 'HEAD'
+  let baseFound = false
   for (const ref of ['origin/develop', 'origin/main', 'develop', 'main']) {
-    const mb = await git($, root, ['merge-base', 'HEAD', ref])
-    if (mb) { base = mb.trim(); break }
+    const mb = (await git($, root, ['merge-base', 'HEAD', ref]))?.trim()
+    if (mb) { base = mb; baseFound = true; break }
   }
   const names = (await git($, root, ['diff', '--name-only', `${base}...HEAD`])) ?? ''
   const status = (await git($, root, ['status', '--porcelain'])) ?? ''
@@ -246,7 +261,11 @@ export async function readPlanSignal($: EngineInterface, id: string): Promise<Si
   const ignore = s.workflows.find(w => w.planDrift)?.planDrift?.ignore ?? []
   const warnings = planDrift({ changed, added, tasks: await text('tasks.md'), design: await text('design.md'),
     proposal: await text('proposal.md'), ignore, changeId: s.change.id })
-  return { kind: 'PlanRead', id, warnings, truncated, added: added.length }
+  // D-2: the small-stage count, uncapped, on the same merge base, outside the folders the review set excludes.
+  // Fail safe: no base, a failed numstat or unreadable output is `null` (not small), never 0.
+  const numstat = await git($, root, ['diff', '--numstat', `${base}...HEAD`])
+  const smallAdded = numstat === null || !baseFound ? null : smallAddedOf(numstat, reviewOf(s)?.small_stage?.exclude)
+  return { kind: 'PlanRead', id, warnings, truncated, added: added.length, smallAdded }
 }
 
 export async function turnEndedSignal($: EngineInterface, turnId: string, tokens: number): Promise<Signal> {

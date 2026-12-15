@@ -83,6 +83,22 @@ calls times context; a high p90 on few calls and a low p50 on many need differen
 Read: one row per usage kind (input, output, cache reads, 5-minute and 1-hour cache writes); the
 share of cache reads is the first figure to check.
 
+### Q3c Cost by model, main thread against subagents
+
+```json
+{"view":"observations","dimensions":[{"field":"providedModelName"},{"field":"name"}],
+ "metrics":[{"measure":"count","aggregation":"count"},{"measure":"totalCost","aggregation":"sum"}],
+ "filters":[{"column":"type","operator":"=","value":"GENERATION","type":"string"}],
+ "fromTimestamp":"FROM","toTimestamp":"TO",
+ "orderBy":[{"field":"sum_totalCost","direction":"desc"}],"config":{"row_limit":20}}
+```
+
+Read: `LLM Call` is the main thread and `Subagent LLM Call` the subagents, so each row is one model
+in one place. Work out each model's share of the cost in the main thread and in the subagents, and
+the share of subagent calls on the most expensive model: a lead or a spawn that inherits it shows
+here. `<synthetic>` rows cost 0 and are not a model. Langfuse has no agent-type dimension; name the
+agent from the transcripts when a row needs it.
+
 ### Q3b Main-thread context
 
 ```json

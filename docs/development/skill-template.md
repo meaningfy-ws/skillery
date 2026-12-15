@@ -6,7 +6,7 @@ metadata:
   purpose: <purpose>
   area: <area>
   subject: <subject>
-  posture: <posture>
+  type: <type>
   stage: <stage>
   maturity: <maturity>
 ---

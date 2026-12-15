@@ -15,5 +15,4 @@ and who it is for.
 - the first two lines do not say what this is or why to care
 - a claim that names no real work
 
-Before drafting: propose the criteria; the owner confirms.
-Before hand-over: the reader reads the draft.
+Criteria from the profile before drafting; the reader before hand-over, unattended runs included.

@@ -38,6 +38,12 @@ export type Phase = {
   gates?: string[]
   criteria?: { succeeds: string; fails: string }
   deny?: DenyRule[] // tools the model may not use on these paths while in the phase (D-9)
+  // workflow-contract D-2: validated here, read by no navigator module
+  loads?: string[] // skill names or `<skill>/<path>` files
+  proponent?: string // a role id
+  opponent?: { role: string } | { human: string } | { none_yet: string }
+  model?: 'opus' | 'sonnet' | 'haiku'
+  next?: { trigger: 'continue' | 'developer' | 'merge' | 'ci' | 'schedule' | 'webhook' | 'none'; phase?: string; when?: string }[]
   enter: { skills?: string[]; agents?: string[]; change?: ChangePredicate | ChangePredicate[] }
 }
 
@@ -54,12 +60,16 @@ export type Gate =
   | { kind: 'consent'; shown: string; before: string }
   | { kind: 'file'; glob: string; guards?: GuardAction[] }
 
+/** A review entry in a file may instead be `{same_as: <key>}` (DEC-10); `expandReviews` copies the target in, so a parsed
+ *  workflow holds only full entries. */
 export type Review = {
   challenge: string
   reviewers: number
   lenses?: string[] | string[][] // one pass's lenses, or the grouped runs' lenses (D-4)
   risk_reviewers?: number // the ceiling when the stage's mark recorded a risk (D-4); absent: `reviewers` stands
-  small_stage?: { max_added_lines: number; reviewers: number; lenses: string[][] } // D-12
+  epic_end?: string[][] // the last build stage's Challenge, in place of its run: lens groups (D-3)
+  /** D-12, D-2: a stage adding at most `max_added_lines` outside `exclude` needs `reviewers` runs (0: none). */
+  small_stage?: { max_added_lines: number; reviewers: number; lenses: string[][]; exclude?: string[] }
   ux: null | { wording: string; extra_reviewers: number }
   check: string
   checker: boolean
@@ -86,6 +96,7 @@ export type Workflow = {
   }
   replaces?: Record<string, string>
   planDrift?: { ignore: string[] }
+  decisions?: { escalate: string[] } // what waits for the owner (workflow-contract DEC-9)
   source?: string // the file it was read from; set by resolveWorkflows, never written in a file
 }
 
@@ -147,6 +158,7 @@ export type NavState = {
   warnings: Warning[]
   planTruncated: boolean // the last plan-drift read saw more than the diff cap
   planAdded: number | null // added lines the last plan-drift read counted (D-12); null before a read and after a change switch (D-22)
+  smallAdded: number | null // the last read's uncapped `--numstat` count outside `small_stage.exclude` (D-2); null as `planAdded`
   accepted: string[] // warning keys recorded as deviations (deviations.md, or this session outside a change)
   // ---- subagent rules and hygiene (design §6.3, §6.5); thresholds are the guardrails file, unparsed
   thresholds: unknown

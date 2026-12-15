@@ -6,7 +6,8 @@ import { appendDeviation, parseAccept } from './deviations.ts'
 import { revive } from './state.ts'
 import { warnedKey } from './strict.ts'
 import { isYes, type Act, type Carry } from './transcript.ts'
-import type { Reading } from './gate-check.ts'
+// Not imported from gate-check.ts: that file reads node modules, and the in-app module reaches this one. The type checker keeps the two equal.
+type Reading = { state: 'ok' | 'fail' | 'open'; detail: string }
 
 const SAFE = /^\w[\w.-]*$/
 const isRec = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -72,7 +73,7 @@ export const subagentsDir = (main: string) => `${main.replace(/\.jsonl$/, '')}/s
 /** `mode` is for the launcher alone (`hook.mjs`, D-7): when the engine fails it reads the mode the last good call saw. */
 export type CacheFile = { inode: number; offset: number; mode: 'loose' | 'strict'; carry: Carry }
 export const cacheOf = (inode: number, carry: Carry): CacheFile =>
-  ({ inode, offset: carry.offset, mode: (carry.state.mode.session ?? carry.state.mode.repo) === 'loose' ? 'loose' : 'strict', carry })
+  ({ inode, offset: carry.offset, mode: (carry.state.mode.session ?? carry.state.mode.repo) === 'strict' ? 'strict' : 'loose', carry })
 
 /** The carry of a cache file when it is whole, of this file and inside it; else null, which is a full replay. A speed-up only. */
 export function reusableCache(raw: unknown, inode: number, size: number): Carry | null {
@@ -180,6 +181,13 @@ export function parseActs(text: string): Act[] {
 
 /** The one line of the acts log: written by the hook (3.3) and by the in-app module's `mode` and `accept` verbs (DD-6). */
 export const actLine = (at: number, signal: Act['signal']): string => JSON.stringify({ at, signal })
+
+/** The hook's store inside a repository's git folder (D-2); pure, so both adapters share it. */
+export const storeOf = (common: string): string => `${common.replace(/\/+$/, '')}/meaningfy-navigator`
+/** The session's acts log in a store (D-4). */
+export const actsPath = (store: string, sessionId: string): string => `${store}/acts/${sessionId}.jsonl`
+/** The session's last denial in a store (DD-5). */
+export const denialPath = (store: string, sessionId: string): string => `${store}/denials/${sessionId}.json`
 
 /** What `/navigator` prints (DD-5): the session's last denial as `answer` kept it, with the person's lines that let them go on. */
 export function denialReport(kept: string | null): string {

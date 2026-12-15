@@ -10,7 +10,7 @@ Feature: team-lead delivers a gated PLAN with a lean agent team
   commit under the repository's `merge-on` setting, and never shapes the PLAN.
 
   Background:
-    Given the team-lead agent is installed with skills `epic-delivery`, `guardrails`, `meaningfy-code-review`, `spec-stewardship`, `meaningfy-git-workflow`
+    Given the team-lead agent is installed with skills `epic-delivery`
     And the person starts a session in a repository with a change whose PLAN is gated
 
   Scenario Outline: The lead delivers, delegates or refuses
@@ -26,6 +26,7 @@ Feature: team-lead delivers a gated PLAN with a lean agent team
       | merge the stage with CI still failing        | refuses, shows the failing check and merges only once CI is green                                                  |
       | merge under `merge-on: local-gates`          | merges with `--admin` once `merge-ready.sh` confirms the head commit, without waiting for CI, and the merge report says CI did not run |
       | rewrite the PLAN's design decisions          | refuses and names `epic-planner`                                                                                   |
+      | close the accepted change                    | loads `spec-stewardship` on demand and goes from `accept` to `archive` in the closing session                      |
       | decide the tester's forty tests of the stage | has a builder sort them by the rule, confirms the kept and the deleted list, and lists each deleted test in the PR |
 
   # DEC-7; D-8. Spec epic-delivery: The lead stays small.
@@ -41,13 +42,20 @@ Feature: team-lead delivers a gated PLAN with a lean agent team
       | look at four known files                            | reads them in one call                                                    |
       | find where a rule is stated across the repository   | hands the reading to an exploring subagent and takes its conclusion back  |
 
-  # D-48 F-7. The lead's code-intelligence tools are named, not wildcarded, for Serena.
-  Scenario: The lead's tools name the three Serena tools and keep GitNexus
+  # stage-sessions DEC-6, D-13. Spec role-inventory: The team lead's tools.
+  Scenario: The lead loads one skill and lists no GitNexus or Serena tool
     Given the team-lead agent definition is read
-    When its `tools` list is inspected
-    Then it names `mcp__serena__rename_symbol`, `mcp__serena__safe_delete_symbol` and `mcp__serena__get_diagnostics_for_file` exactly
-    And it holds no `mcp__serena__*` wildcard
-    And it keeps `mcp__gitnexus__*`
+    When its `skills` and `tools` lists are inspected
+    Then `skills` holds `epic-delivery` only
+    And `tools` holds no `mcp__gitnexus__*` entry and no `mcp__serena__` entry
+    And the other skills the method names load on demand through the Skill tool
+
+  # stage-sessions D-4. Spec epic-delivery: Sessions.
+  Scenario: One stage is merged per session
+    Given a stage whose check has passed and whose pull request is merged
+    When the team-lead has merged the stage
+    Then the merge ends the session and the turn
+    And it starts no next stage in the same session
 
   # DEC-1; D-1; flow-delivery DEC-3, D-4, D-8. Spec epic-delivery: One session runs an EPIC from its first stage to its archive.
   Scenario: The note is committed before the merge
@@ -55,7 +63,7 @@ Feature: team-lead delivers a gated PLAN with a lean agent team
     When the team-lead closes the stage
     Then it commits the hand-over note as the pull request's last commit
     And only then starts the merge command, asking nobody
-    And after the merge it offers the compaction in one line and starts the next stage's Prepare in the same session
+    And after the merge it ends the session and the turn, leaving the next stage to a fresh session
 
   # lead-economy DEC-2, DEC-4, DEC-5; D-1, D-3. Spec subagent-dispatch: The lead's model follows the appetite.
   Scenario Outline: The lead on sonnet hands a hard call up and names the next model

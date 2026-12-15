@@ -9,3 +9,7 @@ skillery-performance-improvement
 workflow-engine
 # Over its 16 KB LARGE budget after stage 1 recorded its delivery decisions (D-12 and the floor list); the gated PLAN itself is 15,913 bytes.
 commercial-portfolio
+# Over its 12 KB MEDIUM budget after the 2026-12-14 drift table and DD-4 to DD-7; the gated PLAN was 12,257 bytes.
+evaluate-catalogue
+# Over its 16 KB LARGE budget after stage 1 recorded delivery decision D-1; the gated PLAN was 16,246 bytes.
+skill-types

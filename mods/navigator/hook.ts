@@ -10,10 +10,12 @@ import { join } from 'node:path'
 import { blockOutput, cacheOf, callOutcome, contextOutput, denyOutput, ghViewArgs, inlineReading, mainTranscript, parseActs, parseInput, parsePrompt,
   parsePrView, parseWarnedRecord, reusableCache, subagentsDir, withContext, appendWarned, type HookInput, type HookOutput, type WarnedRecord } from './lib/adapter.ts'
 import { ARCHIVE_DIR, acceptTarget, appendDeviation, deviationsPath, parseDeviations } from './lib/deviations.ts'
-import { fillPlaceholders, readResult, resultDir, resultPath, treeKey, type Reading } from './lib/gate-check.ts'
-import { askRoleRules, consentAction, decideCall, gatesGuarding, needs, orcaTail, recognise, ROLE_RULES, roleCall, type Action, type Call, type Facts,
+import { fillPlaceholders, readResult, resultDir, resultPath, type Reading } from './lib/gate-check.ts'
+import { treeKey } from './tree-key.ts'
+import { askRoleRules, consentAction, decideCall, gatesGuarding, needs, orcaTail, recognise, roleCall, type Action, type Call, type Facts,
   type RepoFacts, type RoleRule, type TreeSpec } from './lib/guard.ts'
 import { modelAboveCaller, overspawnNow } from './lib/lean.ts'
+import { ROLE_RULES } from './lib/role-rules.ts'
 import { phaseLimit } from './lib/limits.ts'
 import { progressKey, progressReport, progressText } from './lib/progress.ts'
 import { progressFacts } from './lib/view.ts'
@@ -26,13 +28,13 @@ import { latestOf, stopReason, stoppingChecks, type Latest } from './lib/stop.ts
 import { personText, isWarned, reminder, type Decision } from './lib/strict.ts'
 import { replay, type Act, type Carry, type Usage } from './lib/transcript.ts'
 import { isStrict, safeChangeId } from './lib/workflow.ts'
-import { appendAct, appendLine, claimSpawn, clearSpawns, gh, readSpawns, releaseSpawn, type SpawnEntry, gitIn, gitOut, globHolds, nodeFs, readFrom, readInventory, readSubagentSkills, readText, readThresholds, realPaths, remove, repoFacts, rootAt,
+import { appendAct, appendLine, claimSpawn, clearSpawns, gh, readSpawns, releaseSpawn, type SpawnEntry, gitIn, gitOut, globHolds, nodeFs, readFrom, readRoleInput, readSubagentSkills, readText, readThresholds, realPaths, remove, repoFacts, rootAt,
   runInline, statFile, storeOf, writeAtomic } from './hook-io.ts'
 
 /** Seams for tests and for the stages that follow; production passes none. */
 export type Options = {
   pluginRoot?: string
-  /** The role rules asked of every call (DD-11); `ROLE_RULES` is empty until `agent-runtime` writes them. */
+  /** The role rules asked of every call (DD-11); production passes none and `lib/role-rules.ts` `ROLE_RULES` are asked. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   roleRules?: readonly RoleRule<any>[]
   env?: Readonly<Record<string, string | undefined>>
@@ -133,7 +135,7 @@ async function preToolUse(input: HookInput, ctx: Ctx): Promise<HookOutput> {
   if (barred) return answer(input, ctx, session, barred, null, callId, orca)
 
   // DD-11: the role rules run with or without an active workflow; loose turns a deny into a warn (closes F-3)
-  const role = askRoleRules(ctx.rules, roleCall(call, { agentId: input.agentId, agentType: input.agentType }), await readInventory(ctx.pluginRoot), isStrict(s))
+  const role = askRoleRules(ctx.rules, roleCall(call, { agentId: input.agentId, agentType: input.agentType }), await readRoleInput(ctx.pluginRoot, session.root.path), isStrict(s))
 
   const cwd = input.cwd || process.cwd()
   const actions: Action[] = await guardedActions(call, cwd)
@@ -154,7 +156,7 @@ async function preToolUse(input: HookInput, ctx: Ctx): Promise<HookOutput> {
   if (actions.length) facts = await gatherFacts(ctx, store, evaluated, session, actions, input)
 
   const decision: Decision = actions.length ? decideCall(evaluated, actions, a => facts.get(a)!, { orca, slash: false }) : { allow: true }
-  const out = await answer(input, ctx, session, decision, role.verdict === 'allow' ? null : role, callId, orca)
+  const out = await answer(input, ctx, session, decision, role.verdict === 'allow' && !role.notes.length ? null : role, callId, orca)
   if (spawning && (out['hookSpecificOutput'] as { permissionDecision?: string } | undefined)?.permissionDecision === 'deny') await releaseSpawn(store, input.sessionId, callId) // a refused spawn does not count
   return out
 }
@@ -185,8 +187,9 @@ async function protectedOrLimited(input: HookInput, ctx: Ctx, session: Session):
 async function answer(input: HookInput, ctx: Ctx, session: Session, d: Decision, role: ReturnType<typeof askRoleRules> | null, callId: string, orca: boolean): Promise<HookOutput> {
   const { store } = session
   const denyRole = role?.verdict === 'deny'
+  const roleTexts = role ? [...role.warn, ...role.notes] : [] // D-1: the model surely sees a deny reason, so these ride in it
   if ('deny' in d || denyRole) {
-    const reasons = [...('deny' in d ? [d.deny] : []), ...(denyRole ? [role!.deny.join('\n') + (orca && !('deny' in d) ? orcaTail : '')] : [])]
+    const reasons = [...('deny' in d ? [d.deny] : []), ...(denyRole ? [role!.deny.join('\n') + (orca && !('deny' in d) ? orcaTail : '')] : []), ...roleTexts]
     const reason = reasons.join('\n')
     const person = 'deny' in d && d.person ? d.person : denyRole ? personText([]) : ''
     // the session's last denial, for `/navigator` to print its accept line where the person sees no systemMessage (DD-5; read by 3.9)
@@ -194,7 +197,7 @@ async function answer(input: HookInput, ctx: Ctx, session: Session, d: Decision,
       ...(input.agentId ? { agentId: input.agentId } : {}), reason, person })).catch(() => {})
     return denyOutput(reason, person)
   }
-  const notes: string[] = role && role.verdict !== 'allow' ? [role.warn.join('\n')] : []
+  const notes: string[] = roleTexts.length ? [roleTexts.join('\n')] : []
   if (isWarned(d)) {
     // DD-35: the call runs; its keys are written only if it ran and did not fail, so PostToolUse does it
     const target = acceptTarget(session.state)

@@ -12,7 +12,6 @@ Feature: proposal-writer turns client requirements into a sendable proposal or o
   Scenario Outline: The output depends on what the requirements answer
     Given the caller asks for <form>
     And the requirements leave <open_questions> questions open
-    And the caller passed the criteria the owner confirmed
     When the caller dispatches the proposal-writer with the requirements
     Then it returns <output>
     And the run ends with the `guardrails` base report plus the authoring fields
@@ -36,17 +35,25 @@ Feature: proposal-writer turns client requirements into a sendable proposal or o
       | decide the pricing strategy on its own   | the options, with the estimation skill's ranges |
 
   # Traces to: D-5, D-11; spec sales-method-ownership (The offer profile has one owner).
-  Scenario: Criteria come back as a question before any draft
+  Scenario: The draft comes back with the profile's criteria, none asked first
     Given the caller asks for a proposal email
     And the requirements leave 0 questions open
-    And the caller passed no confirmed criteria
     When the caller dispatches the proposal-writer with the requirements
-    Then it returns the proposed success and failure criteria as an open question with a recommended answer
-    And it returns no draft
+    Then it asks no question about the criteria
+    And it returns the draft with the success and failure criteria it took from the offer profile
+    And it returns the reader's report
+
+  # Traces to: D-7, INV-3 (replace); spec subagent-dispatch (Corrected criteria restart the reads).
+  Scenario: A corrected criterion restarts the reads
+    Given the proposal-writer has returned a draft with its criteria and the reader's report
+    And the caller passes the owner's corrected criterion
+    When the proposal-writer revises the draft
+    Then it has the revised draft read again against the corrected criteria
+    And the count of reads restarts, at most two
 
   # Traces to: D-5, D-11; spec sales-method-ownership (The offer profile has one owner).
   Scenario: A sceptical buyer reads the draft before it comes back
-    Given the caller passed the criteria the owner confirmed
+    Given the caller asks for a proposal email
     When the proposal-writer has drafted the proposal
     Then it starts the adversarial reader with the sceptical-buyer role, the draft and the criteria only
     And it revises on the reader's findings and has the draft read at most twice
@@ -54,7 +61,7 @@ Feature: proposal-writer turns client requirements into a sendable proposal or o
 
   # Traces to: D-5, D-7, D-11; spec subagent-dispatch (The reader runs on what leaves the company).
   Scenario: No reader can be started
-    Given the caller passed the criteria the owner confirmed
+    Given the caller asks for a proposal email
     And the session does not let the proposal-writer start a subagent
     When the proposal-writer has drafted the proposal
     Then it returns the draft marked unread, with the read as its first recommendation
