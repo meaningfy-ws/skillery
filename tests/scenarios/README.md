@@ -40,15 +40,29 @@ non-negative integers, and `allowed_tools` never holds a bare `Bash`: scope it, 
 
 ## Commands
 
-Stage 1 has one command, `run`, in `tools/scenario_run.py`. Run `python -m tools.scenario_run run
---help` for its exact options; the one fixed by the design is `--change <change-id>`.
+Stage 1 has one command, `run`, in `tools/scenario_run.py`:
+
+```
+python tools/scenario_run.py run --change <change-id> --approval <row-id> --scenario <folder> \
+    [--runs N] [--login <file>]
+```
+
+| Flag | Meaning |
+|------|---------|
+| `--change` | The change id; it fixes the approvals and evidence files (below) |
+| `--approval` | The id of the approval row the runs are charged to, e.g. `A-1` |
+| `--scenario` | The scenario folder, e.g. `tests/scenarios/<bundle>/<skill>/<name>` |
+| `--runs` | How many runs this call makes (default 1); the estimate covers all of them |
+| `--login` | The login file to copy (default `~/.claude/.credentials.json`); refused inside the repository |
 
 It takes the lock, sweeps old scratch homes, checks the approval, and then, for each run:
 writes a `started` line, builds the home, runs the session, scores it, reads the session digest,
 measures, appends the record and removes the home. Exit codes: `0` all runs `ok`; `1` a run
-ended in a status other than `ok`; `2` refused (nothing appended).
+ended in a status other than `ok`; `2` refused (nothing ran, or the login is missing or expired).
+A run whose session reports no cost (killed, timed out) is charged its cap. An authentication
+error stops the remaining runs of the call.
 
-There is no path option. `--change` alone fixes the two files the run touches, both under
+There is no option for the two files below. `--change` alone fixes the two files the run touches, both under
 `openspec/changes/<change-id>/`:
 
 | File | Role |
