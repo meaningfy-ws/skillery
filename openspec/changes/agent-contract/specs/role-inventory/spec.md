@@ -1,8 +1,8 @@
 ## ADDED Requirements
 
 ### Requirement: A role with no catalogue agent records why
-Every row of `skills/guardrails/assets/role-inventory.json` that no `agents/*.md` declares as its
-`metadata.role` SHALL carry a non-empty `no_agent_reason`, and the lint check
+A role row SHALL carry a non-empty `no_agent_reason` when no `agents/*.md` declares it as its
+`metadata.role` (rows of `skills/guardrails/assets/role-inventory.json`), and the lint check
 `role_agent_or_reason` (BU-4) SHALL report a row without one; it replaces the advisory
 `role_inventory_report`. The `reviewer-merged` role SHALL be played by `code-reviewer`; the
 `gate-run-2` row SHALL keep general-purpose with `spawn: model` and the reason "run inline by the
