@@ -79,6 +79,8 @@ def _login_tokens(home_dir: Path) -> list:
         oauth = json.loads((home_dir / ".claude" / home.CREDENTIALS).read_text()).get("claudeAiOauth", {})
     except (OSError, ValueError, AttributeError):
         return []
+    if not isinstance(oauth, dict):
+        return []
     return [t for t in (oauth.get("accessToken"), oauth.get("refreshToken")) if isinstance(t, str) and t]
 
 
@@ -97,7 +99,10 @@ def measure_run(home_dir: Path, deps: Deps) -> dict | None:
 
 
 def final_status(result: session.SessionResult, score, measured) -> str:
-    """`ok` stays `ok` only when the score contract held and the measure found no leaked login."""
+    """`ok` stays `ok` only when the score contract held and the measure found no leaked login;
+    a leaked login wins over every other status."""
+    if measured is not None and measured["invalid"]:
+        return "invalid"
     if result.status != "ok":
         return result.status
     if score is None or measured is None or measured["invalid"]:
