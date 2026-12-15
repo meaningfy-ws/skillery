@@ -9,17 +9,29 @@ from pathlib import Path
 import pytest
 import yaml
 
-from tools import roadmap
+from tools.roadmap import derive as roadmap
 
 REPO = Path(__file__).resolve().parents[1]
-SCHEMA = REPO / "skills" / "spec-stewardship" / "assets" / "roadmap.schema.yaml"
+SCHEMA = REPO / "openspec" / "schemas" / "roadmap-schema.yaml"
 
 
-def _doc(*epics, **extra):
-    return {
+_GROUPS = [
+    {"id": "critical", "title": "Critical", "kind": "epics"},
+    {"id": "normal", "title": "Normal", "kind": "epics"},
+    {"id": "tickets", "title": "Tickets", "kind": "issues"},
+]
+
+
+def _doc(*epics, issues=None, **extra):
+    """One initiative whose EPICs default to the group `normal`."""
+    doc = {
         "schema": "roadmap/1",
-        "initiatives": [{"id": "init", "title": "Init", "epics": list(epics), **extra}],
+        "groups": [dict(g) for g in _GROUPS],
+        "initiatives": [{"id": "init", "title": "Init", "group": "normal", "epics": list(epics), **extra}],
     }
+    if issues is not None:
+        doc["issues"] = issues
+    return doc
 
 
 def _epic(id_="alpha", after=(), **extra):
@@ -95,13 +107,93 @@ def test_schema_copy_independent_of_input():
     assert doc == before
 
 
+# ---------- priority groups: defined in the file, named by EPICs and issues ----------
+
+
+def _issue(id_="fix-it", group="tickets", **extra):
+    return {"id": id_, "title": "Fix it", "group": group, **extra}
+
+
+def test_valid_groups_and_issues_pass():
+    doc = _doc(_epic("a"), _epic("b", group="critical"), issues=[_issue(number=12)])
+    doc["repository"] = "owner/name"
+    assert roadmap.validate(doc) == []
+
+
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda d: d.pop("groups"),
+        lambda d: d["groups"].append({"id": "x", "title": "X", "kind": "tasks"}),
+        lambda d: d["issues"][0].update(status="open"),
+        lambda d: d["issues"][0].update(number=0),
+        lambda d: d["issues"][0].pop("title"),
+        lambda d: d.update(repository="not a repo"),
+    ],
+    ids=["no-groups", "bad-kind", "typed-status", "number-zero", "no-title", "bad-repository"],
+)
+def test_schema_rejects_malformed_groups_and_issues(edit):
+    doc = _doc(_epic(), issues=[_issue()])
+    edit(doc)
+    assert roadmap.schema_errors(doc)
+
+
+def test_an_epic_group_overrides_the_initiative_default():
+    assert roadmap.epic_group(_doc(_epic("a", group="critical"))["initiatives"][0], _epic("a", group="critical")) == "critical"
+    assert roadmap.epic_group({"group": "normal"}, _epic("a")) == "normal"
+
+
+def test_epic_without_any_group_is_an_error():
+    doc = _doc(_epic("a"))
+    del doc["initiatives"][0]["group"]
+    (err,) = roadmap.validate(doc)
+    assert "a" in err and "no group" in err and "fix:" in err
+
+
+def test_unknown_group_is_named():
+    errs = roadmap.validate(_doc(_epic("a", group="ghost"), issues=[_issue(group="phantom")]))
+    assert len(errs) == 2 and "ghost" in errs[0] + errs[1] and "phantom" in errs[0] + errs[1]
+
+
+def test_an_epic_in_an_issues_group_is_an_error():
+    (err,) = roadmap.validate(_doc(_epic("a", group="tickets")))
+    assert "a" in err and "tickets" in err and "issues" in err
+
+
+def test_an_issue_in_an_epics_group_is_an_error():
+    (err,) = roadmap.validate(_doc(_epic("a"), issues=[_issue(group="normal")]))
+    assert "fix-it" in err and "normal" in err and "epics" in err
+
+
+def test_an_issue_may_name_its_initiative():
+    assert roadmap.validate(_doc(_epic("a"), issues=[_issue(initiative="init")])) == []
+
+
+def test_an_issue_of_an_unknown_initiative_is_an_error():
+    (err,) = roadmap.validate(_doc(_epic("a"), issues=[_issue(initiative="ghost")]))
+    assert "fix-it" in err and "ghost" in err and "initiative" in err and "fix:" in err
+
+
+def test_duplicate_group_and_issue_ids_are_errors():
+    doc = _doc(_epic("a"), issues=[_issue("x"), _issue("x")])
+    doc["groups"].append(dict(_GROUPS[0]))
+    errs = roadmap.validate(doc)
+    assert len(errs) == 2 and any("group" in e and "critical" in e for e in errs) and any("x" in e for e in errs)
+
+
+def test_an_issue_id_may_not_reuse_an_epic_id():
+    (err,) = roadmap.validate(_doc(_epic("a"), issues=[_issue("a")]))
+    assert "duplicate id a" in err
+
+
 # ---------- 1.3 load, validate, waves (INV-3) ----------
 
 
 def _two_inits(*groups):
     return {
         "schema": "roadmap/1",
-        "initiatives": [{"id": f"i{n}", "title": "T", "epics": g} for n, g in enumerate(groups)],
+        "groups": [dict(g) for g in _GROUPS],
+        "initiatives": [{"id": f"i{n}", "title": "T", "group": "normal", "epics": g} for n, g in enumerate(groups)],
     }
 
 
@@ -485,6 +577,7 @@ def test_changes_archive_dir_itself_is_not_a_change(tmp_path):
 
 _TREE_DOC = {
     "schema": "roadmap/1",
+    "groups": [{"id": "tickets", "title": "Tickets", "kind": "issues"}],
     "initiatives": [
         {
             "id": "init",

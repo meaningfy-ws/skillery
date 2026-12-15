@@ -86,7 +86,7 @@ When reality and spec disagree, fix the **spec**, not by quietly editing code:
 
 Where a repository keeps `openspec/roadmap.yaml`, that file is the order of record: initiatives, and
 per EPIC an id, a summary, `starts_after` and an optional appetite. It meets
-`assets/roadmap.schema.yaml`, which allows no position, score or date key.
+`openspec/schemas/roadmap-schema.yaml`, which allows no position, score or date key.
 
 - **Positions are derived**, first match wins: `archived <date>`, `delivered`, `delivering stage <k>
   of <m>`, `gated <score>`, `planned`, `shaped`, `sliced`, `candidate`. Never type one.
