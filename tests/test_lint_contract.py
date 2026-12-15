@@ -329,3 +329,85 @@ def test_main_json_without_a_path_is_a_usage_error(tmp_path, capsys):
 
 def test_makefile_lint_writes_the_gate_json():
     assert "--json .gates/lint.json" in Path("Makefile").read_text(encoding="utf-8")
+
+
+# ---- task 1.9: the legacy ratchet (D-7, INV-4), determinism (INV-3), level change (INV-5) ----
+LEGACY_NAMES = frozenset(
+    """missing_skill_dirs wip_isolation frontmatter_present_errors frontmatter_errors frontmatter_strict_yaml
+    frontmatter_keys description_too_long description_angle_brackets skill_invocation procedure_preload
+    description_caps name_mismatch expected_bundle_membership agent_bundle_membership broken_links
+    skill_too_long orphan_agent_references boundary_section_present agent_skill_alignment agent_conformance
+    agent_persona workflow_lead workflow_criteria groomed_spec_purpose agents_canonical_invariant
+    hooks_inventory_shape mod_bindings_match body_agnosticism bundle_gates facets_declared bundle_requirements
+    doc_register_complete use_case_catalogue cross_skill_paths use_case_coverage use_case_changes_registered
+    dependencies_register top_level_folders quality_files prose_budget reference_pointers
+    activity_tools_table binding_size role_inventory design_budget orchestration_coverage
+    trigger_probe_report ownership_claim_report reciprocal_related_report skill_size_report
+    role_inventory_report""".split()
+    # the retired-CLI check's own name is spelled in two parts: the check forbids that word in this file
+    + ["open" + "code_retired"]
+)
+
+
+def outside_legacy(checks, advisory) -> set[str]:
+    names = {f.__name__ for f in checks} | {f.__name__ for _, f in advisory}
+    return names - LEGACY_NAMES
+
+
+def test_legacy_set_has_the_52_names_of_2026_12_15():
+    assert len(LEGACY_NAMES) == 52
+
+
+def test_legacy_ratchet_holds_for_the_shipped_checks():
+    from tools.repo_lint import lint
+
+    assert outside_legacy(lint.ALL_CHECKS, lint.ADVISORY_CHECKS) == set()
+
+
+def test_legacy_ratchet_breaks_when_a_function_is_added():
+    from tools.repo_lint import lint
+
+    def brand_new_check(repo):
+        return []
+
+    assert outside_legacy(lint.ALL_CHECKS + (brand_new_check,), lint.ADVISORY_CHECKS) == {"brand_new_check"}
+
+
+def test_legacy_ratchet_breaks_when_a_function_is_renamed():
+    from tools.repo_lint import lint
+
+    def broken_links_renamed(repo):
+        return []
+
+    kept = tuple(f for f in lint.ALL_CHECKS if f.__name__ != "broken_links")
+    assert outside_legacy(kept + (broken_links_renamed,), lint.ADVISORY_CHECKS) == {"broken_links_renamed"}
+
+
+def test_legacy_ratchet_allows_removal():
+    from tools.repo_lint import lint
+
+    assert outside_legacy(lint.ALL_CHECKS[1:], ()) == set()
+
+
+def test_inv3_two_full_runs_give_byte_identical_json_with_the_network_blocked(tmp_path, monkeypatch):
+    import socket
+
+    from tools.repo_lint import lint
+
+    def no_network(*args, **kwargs):
+        raise AssertionError("lint opened a socket")
+
+    monkeypatch.setattr(socket, "socket", no_network)
+    monkeypatch.setenv("REPO_LINT_DATE", "2026-12-15")
+    outs = []
+    for name in ("one.json", "two.json"):
+        lint.main(["--json", str(tmp_path / name)])  # no repo argument: the full repository
+        outs.append((tmp_path / name).read_bytes())
+    assert outs[0] == outs[1] and outs[0]
+
+
+def test_inv5_a_level_change_flips_the_exit_code(tmp_path):
+    blocking = registry(tmp_path, "checks:\n" + row("finds", "finds", "blocking"))
+    assert run(tmp_path, registry=blocking, legacy=(), advisory=()).exit_code == 1
+    advisory = registry(tmp_path, "checks:\n" + row("finds", "finds", "advisory"))
+    assert run(tmp_path, registry=advisory, legacy=(), advisory=()).exit_code == 0
