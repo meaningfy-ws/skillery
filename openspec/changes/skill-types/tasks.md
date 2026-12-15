@@ -32,9 +32,9 @@ Tasks 2.1 to 2.6 each edit the frontmatters listed (`type` in, `invocation` and 
 
 ## 3. Stage 3: the check blocking, and the docs (DEC-8, 10)
 
-- [ ] 3.1 `tools/repo_lint/registry.yaml` (`skill_type_declared` level `blocking`, `owner` and `due` removed), `docs/development/skill-template.md` (`type: <type>`, no `posture`), so a new skill starts valid the day the check blocks (`design.md#d-4-skill_type_declared-dec-8-sk-1`) · small 1
-- [ ] 3.2 `docs/development/README.md` (§2 caps by type, §3 the type rule in place of the posture paragraph), `docs/development/creating-skills.md` (step 4, caps, facet list), `CHANGELOG.md` (one line, **BREAKING** for `metadata.invocation` and `metadata.posture`) (`design.md#d-7-the-type-rule-replaces-the-posture-rule-dec-10`) · small 0
-- [ ] 3.3 `docs/development/agent-template.md` (no `posture`), `docs/development/catalogue-architecture.class.puml` (`type` for skills, no `posture`) and its SVG re-rendered with `plantuml` (`design.md#d-1-vocabulary-dec-3-dec-4`) · small 0
+- [x] 3.1 `tools/repo_lint/registry.yaml` (`skill_type_declared` level `blocking`, `owner` and `due` removed), `docs/development/skill-template.md` (`type: <type>`, no `posture`), so a new skill starts valid the day the check blocks (`design.md#d-4-skill_type_declared-dec-8-sk-1`) · small 1
+- [x] 3.2 `docs/development/README.md` (§2 caps by type, §3 the type rule in place of the posture paragraph), `docs/development/creating-skills.md` (step 4, caps, facet list), `CHANGELOG.md` (one line, **BREAKING** for `metadata.invocation` and `metadata.posture`) (`design.md#d-7-the-type-rule-replaces-the-posture-rule-dec-10`) · small 0
+- [x] 3.3 `docs/development/agent-template.md` (no `posture`), `docs/development/catalogue-architecture.class.puml` (`type` for skills, no `posture`) and its SVG re-rendered with `plantuml` (`design.md#d-1-vocabulary-dec-3-dec-4`) · small 0
 
 ## Open todos
 
