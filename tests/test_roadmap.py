@@ -709,6 +709,21 @@ def test_main_source_error_exits_1_and_writes_nothing(tmp_path, capsys):
     assert "unlisted" in capsys.readouterr().out
 
 
+def test_real_repo_generation_is_noop():
+    """INV-2 internal: the committed page equals a fresh render, and every open change is listed."""
+    assert roadmap.drift_errors(REPO) == []
+    doc = roadmap.load(REPO)
+    assert (REPO / roadmap.PAGE).read_text(encoding="utf-8") == roadmap.render(REPO, doc)
+
+
+def test_real_repo_candidates_after_roadmap_spine():
+    epics = {e["id"]: e for i in roadmap.load(REPO)["initiatives"] for e in i["epics"]}
+    assert epics["roadmap-dates"]["starts_after"] == ["roadmap-spine"] and epics["roadmap-dates"]["appetite"] == "SMALL"
+    assert epics["roadmap-projection"]["starts_after"] == ["roadmap-spine"]
+    assert epics["roadmap-projection"]["appetite"] == "MEDIUM"
+    assert epics["initiative-flow"]["starts_after"] == []
+
+
 def test_main_stale_page_is_rewritten(tmp_path):
     repo = _repo(tmp_path)
     _update(repo)
