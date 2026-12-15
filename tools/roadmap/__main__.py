@@ -1,4 +1,4 @@
-"""`python -m tools.roadmap` (the `make roadmap` target): write the roadmap pages."""
-from tools.roadmap.derive import main
+"""`python -m tools.roadmap` (the `make roadmap` target) and `python -m skillery_roadmap`: the command line."""
+from .cli import main
 
 raise SystemExit(main())

@@ -9,15 +9,20 @@ from __future__ import annotations
 
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import yaml
 
-from tools.roadmap import page, view as model
+from . import page, view as model
 
-SCHEMA_FILE = "openspec/schemas/roadmap-schema.yaml"
-SCHEMA_PATH = Path(__file__).resolve().parents[2] / SCHEMA_FILE
+SCHEMA_FILE = "roadmap-schema.yaml"
+_SCHEMA_HOMES = (
+    Path(__file__).with_name("schemas"),  # installed: the wheel carries openspec/schemas/ here
+    Path(__file__).resolve().parents[2] / "openspec" / "schemas",  # this repo: the one source
+)
+SCHEMA_PATH = next((h / SCHEMA_FILE for h in _SCHEMA_HOMES if (h / SCHEMA_FILE).is_file()), _SCHEMA_HOMES[1] / SCHEMA_FILE)
+DEFAULT_BASE = "../../"  # from docs/development/ to the repo root: where the committed pages sit
 ROADMAP_FILE = "openspec/roadmap.yaml"
 DEFERRED_GROUP = "deferred-epics"  # an EPIC in this group reads `deferred`, not `delivering`
 DELIVERING = "delivering"  # the Position.kind of an EPIC being built
@@ -155,6 +160,7 @@ class Changes:
     open: dict[str, Path] = field(default_factory=dict)
     archived: dict[str, tuple[str, Path]] = field(default_factory=dict)
     errors: list[str] = field(default_factory=list)
+    base: str = DEFAULT_BASE  # prefix of every link into the repo, from the page to the repo root
 
 
 @dataclass(frozen=True)
@@ -426,8 +432,8 @@ def _chips(stage_list: list[Stage], pos: Position, *, archived: bool, ready: boo
 def _href(id_: str, found: Changes) -> str | None:
     """A link relative to the page; a candidate has no folder and no link."""
     if id_ in found.archived:
-        return f"../../openspec/changes/{_ARCHIVE_DIR}/{found.archived[id_][1].name}/"
-    return f"../../openspec/changes/{id_}/proposal.md" if id_ in found.open else None
+        return f"{found.base}openspec/changes/{_ARCHIVE_DIR}/{found.archived[id_][1].name}/"
+    return f"{found.base}openspec/changes/{id_}/proposal.md" if id_ in found.open else None
 
 
 _STATE_LIMIT = 200
@@ -456,7 +462,7 @@ def _log(doc, found: Changes) -> list[model.Entry]:
     """The archive as a log: the date is the folder's, so nothing is typed (INV-1)."""
     summaries = {e["id"]: e["summary"] for e in _epics(doc)}
     entries = [
-        model.Entry(date, id_, summaries.get(id_, ""), f"../../openspec/changes/{_ARCHIVE_DIR}/{folder.name}/")
+        model.Entry(date, id_, summaries.get(id_, ""), f"{found.base}openspec/changes/{_ARCHIVE_DIR}/{folder.name}/")
         for id_, (date, folder) in found.archived.items()
     ]
     return sorted(sorted(entries, key=lambda e: e.id), key=lambda e: e.date, reverse=True)  # newest first, ties A to Z
@@ -563,9 +569,9 @@ def _epic_link(id_: str, found: Changes) -> str:
     """EPIC cell, a link relative to the page where a folder exists; a candidate is plain text."""
     if id_ in found.archived:
         date, folder = found.archived[id_]
-        return f"[`{id_}`](../../openspec/changes/{_ARCHIVE_DIR}/{folder.name}/)"
+        return f"[`{id_}`]({found.base}openspec/changes/{_ARCHIVE_DIR}/{folder.name}/)"
     if id_ in found.open:
-        return f"[`{id_}`](../../openspec/changes/{id_}/proposal.md)"
+        return f"[`{id_}`]({found.base}openspec/changes/{id_}/proposal.md)"
     return f"`{id_}`"
 
 
@@ -665,26 +671,43 @@ def drift_errors(repo: Path) -> list[str]:
     return [f"{', '.join(stale)}: stale — fix: run make roadmap"] if stale else []
 
 
-def _pages(repo: Path, doc) -> list[tuple[str, str]]:
-    """Every generated page of the roadmap with its expected text, markdown first."""
-    found = changes(repo)
-    return [(PAGE, render(repo, doc, found)), (HTML_PAGE, render_html(repo, doc, found))]
+FORMATS = {"md": PAGE, "html": HTML_PAGE}
+
+
+def _pages(repo: Path, doc, base: str = DEFAULT_BASE, formats=tuple(FORMATS)) -> list[tuple[str, str]]:
+    """The generated pages of the roadmap with their expected text, markdown first.
+
+    `base` prefixes every link into the repo; the default fits the committed pages.
+    """
+    found = replace(changes(repo), base=base)
+    render_of = {"md": render, "html": render_html}
+    return [(FORMATS[f], render_of[f](repo, doc, found)) for f in FORMATS if f in formats]
 
 
 def _read(path: Path) -> str | None:
     return path.read_text(encoding="utf-8") if path.is_file() else None
 
 
-def main(repo: Path | None = None) -> int:
-    """Write the page; on any source error print it, exit 1 and write nothing. Never writes the source."""
-    repo = Path(repo) if repo else Path(__file__).resolve().parents[2]
+def main(repo: Path | None = None, formats=tuple(FORMATS), out: Path | None = None, base: str = DEFAULT_BASE) -> int:
+    """Write the pages; on any source error print it, exit 1 and write nothing. Never writes the source.
+
+    `out` is the one file to write (it needs one format); otherwise each page goes to its place in the repo.
+    """
+    unknown = [f for f in formats if f not in FORMATS]
+    if unknown or not formats or (out and len(formats) != 1):
+        raise ValueError(f"formats {list(formats)}: pick known formats {list(FORMATS)}, exactly one with `out`")
+    repo = Path(repo) if repo else Path.cwd()
     doc, errors = _source_errors(repo)
     if errors:
         print("\n".join(errors))
         return 1
-    for name, text in _pages(repo, doc):
-        (repo / name).parent.mkdir(parents=True, exist_ok=True)
-        (repo / name).write_text(text, encoding="utf-8")
+    pages = _pages(repo, doc, base, formats)
+    if out:
+        pages = [(str(out), pages[0][1])]
+    for name, text in pages:
+        target = Path(out) if out else repo / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
         print(f"wrote {name}")
     return 0
 
