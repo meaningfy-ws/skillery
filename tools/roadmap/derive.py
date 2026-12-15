@@ -689,14 +689,17 @@ def main(repo: Path | None = None, formats=tuple(FORMATS), out: Path | None = No
 
     `out` is the one file to write (it needs one format); otherwise each page goes to its place in the repo.
     """
-    repo = Path(repo) if repo else Path(__file__).resolve().parents[2]
+    unknown = [f for f in formats if f not in FORMATS]
+    if unknown or not formats or (out and len(formats) != 1):
+        raise ValueError(f"formats {list(formats)}: pick known formats {list(FORMATS)}, exactly one with `out`")
+    repo = Path(repo) if repo else Path.cwd()
     doc, errors = _source_errors(repo)
     if errors:
         print("\n".join(errors))
         return 1
     pages = _pages(repo, doc, base, formats)
     if out:
-        pages = [(str(out), pages[0][1])]  # the caller has checked there is exactly one format
+        pages = [(str(out), pages[0][1])]
     for name, text in pages:
         target = Path(out) if out else repo / name
         target.parent.mkdir(parents=True, exist_ok=True)

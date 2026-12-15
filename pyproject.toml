@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "Generate the roadmap page (markdown or one self-contained HTML file) from a repo's openspec spine."
 readme = "tools/roadmap/README.md"
 requires-python = ">=3.10"
-license = { file = "LICENSE" }
+license-files = ["LICENSE"]
 dependencies = ["pyyaml>=6.0", "jsonschema>=4.0"]
 
 [project.scripts]

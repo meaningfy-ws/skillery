@@ -18,7 +18,7 @@ from . import derive
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="skillery-roadmap", description="Generate the roadmap from openspec/roadmap.yaml.")
     p.add_argument("--repo", type=Path, help="the repo to read (default: the current directory)")
-    p.add_argument("--format", choices=["md", "html", "both"], default="both", help="which page (default: both)")
+    p.add_argument("--format", choices=[*derive.FORMATS, "both"], default="both", help="which page (default: both)")
     p.add_argument("--out", type=Path, help="write this one file (needs --format md or html)")
     p.add_argument("--base-url", help="prefix for links into the repo, e.g. https://github.com/o/r/blob/main/")
     return p
@@ -36,7 +36,10 @@ def run(argv: Sequence[str] | None = None) -> int:
     if args.base_url:
         base = args.base_url if args.base_url.endswith("/") else args.base_url + "/"
     elif args.out:
-        rel = os.path.relpath(repo.resolve(), args.out.resolve().parent)
+        try:
+            rel = os.path.relpath(repo.resolve(), args.out.resolve().parent)
+        except ValueError:  # another drive on Windows: no relative path exists
+            parser.error("--out is on another drive than the repo: pass --base-url")
         base = "" if rel == "." else rel.replace(os.sep, "/") + "/"
     return derive.main(repo, formats, args.out, base)
 

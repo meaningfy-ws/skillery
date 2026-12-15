@@ -28,7 +28,7 @@ skillery-roadmap --repo ../other-repo --format html --out site/roadmap.html
 | `--repo PATH` | The repo to read; default the current directory. |
 | `--format md\|html\|both` | Which page; default both. |
 | `--out FILE` | Write this one file; needs `--format md` or `html`. Links into the repo are rebased to where the file sits. |
-| `--base-url URL` | Prefix every link into the repo with this URL (for a page published away from the repo). |
+| `--base-url URL` | Prefix every link into the repo with this URL (for a page published away from the repo). Without `--out` it also rewrites the links of the default pages, so use it with `--out`. |
 
 Exit codes: 0 written; 1 the source is wrong (errors printed, nothing written); 2 a bad call.
 

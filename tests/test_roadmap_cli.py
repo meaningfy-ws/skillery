@@ -3,6 +3,9 @@
 `skillery-roadmap` is the installed face of `python -m tools.roadmap`; both call `cli.run`.
 """
 
+import importlib
+import importlib.util
+import sys
 import tomllib
 from pathlib import Path
 
@@ -77,6 +80,47 @@ def test_base_url_makes_the_links_absolute(tmp_path):
     page = out.read_text(encoding="utf-8")
     assert f'href="{base}openspec/changes/alpha/proposal.md"' in page
     assert 'href="../' not in page
+
+
+def test_a_base_url_without_a_slash_gets_one(tmp_path):
+    repo = _source(tmp_path / "repo")
+    out = tmp_path / "roadmap.md"
+    cli.run(["--repo", str(repo), "--format", "md", "--out", str(out), "--base-url", "https://x.test/blob/main"])
+    assert "](https://x.test/blob/main/openspec/changes/alpha/proposal.md)" in out.read_text(encoding="utf-8")
+
+
+def test_an_output_outside_the_repo_still_links_to_it(tmp_path):
+    repo = _source(tmp_path / "work" / "repo")
+    out = tmp_path / "site" / "roadmap.html"
+    cli.run(["--repo", str(repo), "--format", "html", "--out", str(out)])
+    assert 'href="../work/repo/openspec/changes/alpha/proposal.md"' in out.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("formats, out", [(("md", "html"), True), ((), False), (("pdf",), False)])
+def test_main_refuses_formats_it_cannot_write(tmp_path, formats, out):
+    repo = _source(tmp_path)
+    with pytest.raises(ValueError):
+        roadmap.main(repo, formats, tmp_path / "x" if out else None)
+    assert not (repo / "docs").exists()
+
+
+def test_the_package_works_under_its_installed_name(tmp_path):
+    """No absolute `tools.` import may creep back: the wheel installs the folder as `skillery_roadmap`."""
+    folder = REPO / "tools" / "roadmap"
+    spec = importlib.util.spec_from_file_location(
+        "skillery_roadmap", folder / "__init__.py", submodule_search_locations=[str(folder)]
+    )
+    package = importlib.util.module_from_spec(spec)
+    sys.modules["skillery_roadmap"] = package
+    try:
+        spec.loader.exec_module(package)
+        installed = importlib.import_module("skillery_roadmap.cli")
+        repo = _source(tmp_path)
+        assert installed.run(["--repo", str(repo), "--format", "html"]) == 0
+        assert (repo / roadmap.HTML_PAGE).is_file()
+    finally:
+        for name in [n for n in sys.modules if n == "skillery_roadmap" or n.startswith("skillery_roadmap.")]:
+            del sys.modules[name]
 
 
 def test_a_source_error_exits_1_and_writes_nothing(tmp_path):
