@@ -42,6 +42,7 @@ draft, the owner decides and sends.
 - External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 
 ## Dispatch contract
+- **Goal:** one run per trigger (done when the day's note is written).
 - **Input:** `schedule: open day` (Mon–Fri morning), `schedule: close day` (Mon–Fri evening),
   `schedule: weekly review` (weekend), or a `human session` naming a working or intake session.
 - **Output:** one note a day in the `run_note_folder` of `sales-config.yaml`, opening with the
@@ -60,6 +61,7 @@ draft, the owner decides and sends.
   (`references/adversarial-reader.md` §1). A scheduled run starts the reader on each draft, pastes
   its report into *Verification* (saying the other reviewers did not run) and sends nothing; if no
   reader can start, the draft is marked *unread*.
+- **Stop:** when the day's note is written; the next trigger starts a new run.
 
 ## Report
 Its daily note is its report: the base report of `guardrails` (`references/subagent-reports.md`)
