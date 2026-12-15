@@ -103,4 +103,5 @@ Q1 D-2, Q2 D-3, Q3 D-5, Q4 RISK-4, Q5 D-9, Q6 the risks: the closing round.
 
 ## Delivery decisions
 
-None yet.
+- **Stage 1 review (PR #598):** no Critical finding; the nine Warnings and two nits are rejected under
+  the floor and listed in the EPIC's follow-up issue, #599 (undo: none needed, nothing changed).
