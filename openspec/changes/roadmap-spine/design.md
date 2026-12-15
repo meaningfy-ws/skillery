@@ -151,3 +151,22 @@ Tests moved or rewritten: none.
 - **OQ-1** Real dates (`roadmap-dates`), when the owner supplies them.
 - **OQ-2** Projection into spine-wired projects (`roadmap-projection`).
 - **OQ-3** `initiative-flow`'s `Starts after:` (DEC-7): the lead's.
+
+## Delivery decisions
+
+- **D-8 Base branch.** The PLAN exists on `develop` only (`main` lacks it), and `AGENTS.md` sends feature PRs to `develop`: stage 1 branches off `develop`, not `main`.
+  Undo: retarget the PR and rebase onto `main` after the next release back-merge.
+- **D-9 `jsonschema` pin.** Task 1.1 was not skipped: neither `workflow-contract` nor `agent-contract` had landed
+  `jsonschema` on `develop`. The pin is `jsonschema>=4.0` (`Draft202012Validator` arrived in
+  4.0.0; 4.18 only added `referencing`, which the schema does not need: its one `$ref` is internal, `#/$defs/id`);
+  CI installs it unpinned. Undo: delete the line and the word.
+- **D-10 API of `tools/roadmap.py` (stage 1).** `load`, `validate(doc)` (schema first; graph checks only when the
+  schema holds), `waves`, `changes(repo) -> Changes`, `listing_errors`, `position(repo, id, changes) -> Position(label,
+  note)`, `appetite(repo, epic, changes) -> (size, errors)`, `units`, `starts_after_line`, `starts_after_errors`.
+  A gate line whose last run is `fail` without an accepted `DEC-` gap reads as `planned` with no note (the log was
+  read); `gate log unread` is only for a log with no parsable run line, score or verdict. Undo: rename freely
+  before stage 2 composes these into `drift_errors`.
+- **D-11 Review warnings raised to Critical.** The lead raised review warnings 1 and 2 (correctness+design) to
+  Critical because they break D-3 and INV-3: (1) accepted `DEC-` gaps count only at or after the last run line;
+  (2) initiatives and EPICs share one id namespace, so duplicate initiative ids and an initiative id equal to an
+  EPIC id fail `validate`. Undo: revert the fix commit.
