@@ -61,20 +61,18 @@ register (`doc_register_complete`). Run it in CI. The validator is the reusable 
 
 ### Adding a check
 
-A new check is a function in `tools/repo_lint/checks/<module>.py`, `(repo: Path) -> CheckResult`,
-that reads the working tree only. It is declared by one row in `tools/repo_lint/registry.yaml`:
+A check is a function in `tools/repo_lint/checks/<module>.py`, `(repo: Path) -> CheckResult`, that
+reads the working tree only, declared by one row in `tools/repo_lint/registry.yaml`:
 
-- `id` (the function's snake_case name), `function` (`module:name`), `requirement` (one id of
-  `skills/guardrails/assets/requirements.yaml`) and `level`.
-- `level` is `blocking` or `advisory`; advisory also needs `owner` and `due` (`YYYY-MM-DD`). A new
-  check lands advisory unless the catalogue already passes it.
+- `id` (the function's name), `function` (`module:name`), `requirement` (an id of
+  `skills/guardrails/assets/requirements.yaml`), `level` (`blocking` or `advisory`; advisory also
+  `owner` and `due`, `YYYY-MM-DD`). A new check lands advisory unless the catalogue passes it.
 - A fixture pair `tests/lint_fixtures/<id>.yaml`: a `pass` tree and a `fail` tree with one `expect`
-  per planted defect. `tests/test_lint_fixtures.py` runs it, so a new row needs no new test code.
-- Every finding carries `file`, `line`, `message` and a non-empty `fix`; each skipped file is an
-  `Exempt` with a reason. `--json <path>` writes the report (`repo-lint/1`).
+  per planted defect; `tests/test_lint_fixtures.py` runs it, so a row needs no new test code.
+- Each finding has `file`, `line`, `message` and a `fix`; each skipped file is an `Exempt`.
 
-Spec: `openspec/specs/lint-contract/spec.md` (after archive); until then
-[`design.md`](../../openspec/changes/lint-contract/design.md#the-check-contract).
+Spec: `openspec/specs/lint-contract/spec.md` after archive;
+[`design.md`](../../openspec/changes/lint-contract/design.md#the-check-contract) until then.
 
 ## Beyond verification
 

@@ -38,7 +38,7 @@ The form every later check follows (X-4). One row per part:
   in file order. A check that raises gives a blocking finding `check crashed: <type>: <msg>`; the run goes on. Exit 1 iff a blocking finding exists (INV-5). A registry that does not parse, a duplicate
   id or an unimportable `function` prints `registry error: <reason>` and exits 1 before any check,
   writing no JSON.
-  The runner reads the registry beside `contract.py` (`run(repo, registry=<path>)` for tests); contract
+  The runner reads the registry beside `contract.py` (`run(repo, registry=<path>)`); contract
   checks read `<repo>/tools/repo_lint/registry.yaml`; a tree without one has no rows, no finding. Standard library and PyYAML only. `lint.py` imports
   `contract` inside `main` only, so `checks/` modules may import `lint`'s read helpers without a cycle.
 - **D-2 Text output (DEC-2, DEC-11).** Legacy lines stay byte-identical, pinned by two snapshots taken
@@ -87,7 +87,7 @@ SK-1`, `level: advisory`, `owner`, `due`) and a fixture with a typed and an unty
 | Don't | Do instead | Why |
 |---|---|---|
 | Add a function to `ALL_CHECKS` | Add a registry row and a fixture | The legacy set only shrinks (D-7) |
-| Skip an item silently | Report it in `exempt` with a reason | F-8 was a silent skip (DEC-7) |
+| Skip an item silently | Report it in `exempt` with a reason | F-8 (DEC-7) |
 | Read the clock, git or network in a check | Read the working tree only | Same tree, same result (LI-1) |
 | Write a fail tree with one vague expectation | One `expect` per defect planted | Each case bites (D-5) |
 | Reword a legacy message while wiring the runner | Leave legacy text byte-identical | No big-bang (R-0021, D-2) |
@@ -113,13 +113,13 @@ SK-1`, `level: advisory`, `owner`, `due`) and a fixture with a typed and an unty
 | Fail tree gives no finding | harness | test fails naming the row |
 | `--json` path not writable | `OSError` | stderr line, exit 1 |
 | Advisory past `due` | runner, against the run date | `overdue: true`, text note, exit unchanged |
-| Legacy findings in another order on another machine | JSON sort (D-3) | same JSON; text keeps order |
+| Legacy findings in another order elsewhere | JSON sort (D-3) | same JSON; text keeps order |
 | A legacy name added | ratchet test | `make test` fails; add a registry row instead |
 
 ## Risks / Trade-offs
 
 - **RISK-1 Catalogue shape differs** (medium) → task 1.6 reads economy-rules' archived design; adapt `requirement_ids` only.
-- **RISK-2 `scenario-runner` adds a legacy-style check** (medium) → the second to land rebases; a new name joins the frozen set as a logged `D-n`.
+- **RISK-2 `scenario-runner` adds a legacy-style check** (medium) → the second to land rebases; the name joins the frozen set as a `D-n`.
 - **RISK-3 Owner reverses DEC-9** (medium) → one branch of `probe_coverage` and its fixture.
 - **RISK-4 Fixture form too thin for cross-file checks** (low) → a tree holds any files.
 - **RISK-5 Fixture text trips `opencode_retired`** (low) → no fixture needs the word.
@@ -138,6 +138,8 @@ and `test_trigger_probe_coverage_leaves_procedures_out` become the `probe_covera
   writes a valid `tests/trigger_probes.yaml`; snapshots unchanged. Undo: revert that helper change,
   update the three snapshots. The pinned legacy list still names `trigger_probe_report`: harmless,
   left (under the floor).
+- **D-14 Checker fix pass.** Fixed: governance section to 12 lines, a procedure-exempt test, stale
+  `trigger_probe_report` citations. Follow-ups: issue 564.
 
 ## Open Questions
 
