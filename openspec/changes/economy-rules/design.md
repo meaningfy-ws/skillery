@@ -73,7 +73,7 @@ MP-1..MP-4 as id-led one-line bullets; each section's "Enforced by" names the ca
 ### D-5 Budget offset
 Offsets only in touched text (DEC-8): §5 four-eyes bullet, the Quick Start's "fresh checker
 subagent" paragraph, §6's idle bullet and rule-learner clause, and in stage 2 adversarial-reader
-§2-§4 merged into one section. If `prose_budget` still fails for `guardrails`, add an
+old §2-§4 merged into §2. If `prose_budget` still fails for `guardrails`, add an
 `over_budget` entry in `skill-budget.yaml` citing this EPIC and `core-lean`. Each
 stage's last task re-measures after any rebase: one `guardrails` entry exists when the total
 exceeds 24,576, none when it does not (`prose_budget` fails a stale entry, lint.py l.1031-1032).
@@ -87,7 +87,7 @@ lead with nothing to do ends its turn; the number is `idle_reset_minutes`. No nu
 `adversarial-reader.md` (DEC-10): the author takes the criteria from the owning skill's Review
 profile, adapts them to the piece and drafts; the criteria travel with the draft; the brief's
 criteria line reads "Criteria (stated by the author from <skill>'s Review profile)"; a correction
-by the owner restarts the reads (§7, at most two). The send stays the owner's act.
+by the owner restarts the reads (§5, at most two). The send stays the owner's act.
 
 ### D-8 Unattended runs are read
 An unattended run starts the reader on each piece that leaves the company and never sends; a draft
@@ -198,7 +198,7 @@ Stage 1: catalogue, rules, cleanup. Stage 2: the reference, then each profile ho
 - **RISK-3** Proposed SK-5..SK-8 and BU-1..BU-5 rejected (possible, medium: later EPICs cite them)
   → `source: proposed` plus `note`; the owner accepts or rejects the set (open todo).
 - **RISK-4** One reader per scheduled sales draft costs tokens (certain, low) → one read per draft,
-  at most two (§7); the owner may revert DEC-11.
+  at most two (§5); the owner may revert DEC-11.
 - **RISK-5** Five living specs change at once (likely, medium) → full requirement text copied;
   strict validation each stage.
 - **RISK-6** LARGE delays wave 2 (certain, medium) → stages land independently.
@@ -211,3 +211,6 @@ None blocking; the owner's items are open todos in `tasks.md`.
 
 ### D-14 Stage 1 verifier
 Stage 1 verifier: one scenario half-tested (no digit assertion in the idle bullet); fixed by the added assertion. Undo: delete the assertion.
+
+### D-15 Stage 2 check
+Verifier F1, F2 fixed once; undo: revert the fix.
