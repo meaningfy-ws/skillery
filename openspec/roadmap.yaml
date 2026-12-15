@@ -53,6 +53,10 @@ initiatives:
         summary: Project the roadmap into spine-wired projects (OQ-2).
         starts_after: [roadmap-spine]
         appetite: MEDIUM
+      - id: acceptance-report
+        summary: "At an EPIC's close, a plain-language report in `evidence/acceptance-report.md` (what, how, decisions to vet, demo and its assessment, measures) in a close PR before the owner's accept; moves the rule from the Orca bot's prompt into `epic-delivery`."
+        starts_after: [initiative-flow]
+        appetite: SMALL
 
   - id: token-economy-next
     title: Token economy, after the MVP (candidates, no proposal yet)
