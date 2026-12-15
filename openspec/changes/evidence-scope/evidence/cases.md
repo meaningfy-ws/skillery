@@ -31,13 +31,6 @@ Keys checked in the session first: an authenticated read-only list of datasets r
 created the dataset `evidence-scope`; listing it shows five items: `evidence-scope-c-1` to
 `evidence-scope-c-5` (prompt as input, the outcome grader's PASS sentence as expected output). No model ran.
 
-## Langfuse dataset (task 1.4), 2026-12-15
-
-Keys checked in the session first: an authenticated read-only list of datasets returned 200 and no
-`evidence-scope` dataset existed. `tools/outcome_upload.py dataset tests/evals/evidence-scope` then
-created the dataset `evidence-scope`; listing it shows five items: `evidence-scope-c-1` to
-`evidence-scope-c-5` (prompt as input, the outcome grader's PASS sentence as expected output). No model ran.
-
 ## Results
 
 | Case | Before (of 3) | After (of 3) | Person's reading | Cost | Verdict (D-7) |
