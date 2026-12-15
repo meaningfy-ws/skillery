@@ -47,11 +47,11 @@ Medium-term: pricing and launch date). Plain words, no em dash.
    then answer: who decides, and what decision do they face (no decision means a status update:
    write it as one and stop)? What do they believe, and what would change their mind? What is the
    one sentence they must remember? That sentence is the Governing Thought; write it first.
-   Then propose the success and failure criteria. For a message that leaves Meaningfy, the owner
-   confirms them before you draft; before hand-over, read `references/adversarial-reader.md` of
-   `guardrails`: it holds the brief you start the busy-recipient reader with, against the review
-   profile. For an internal message, state them in a line or two, draft without
-   waiting, and start the reader only when asked.
+   Then state the success and failure criteria from the review profile, adapted to the message, and
+   draft at once; the criteria travel with the draft. For a message that leaves Meaningfy, before
+   hand-over read `references/adversarial-reader.md` of `guardrails`: it holds the brief you start
+   the busy-recipient reader with, against the review profile. For an internal message, state them
+   in a line or two and start the reader only when asked.
 2. **If you cannot write that sentence, the thinking is not ready, not the message.** Say what is
    missing, draft the sharpest Governing Thought the input allows, and flag it as a working
    assumption to confirm. Never paper over the gap with structure.
@@ -136,11 +136,13 @@ decision.
   or it cannot be read on a phone in 20 seconds
 
 Sales messages follow the same profile, except a piece that states scope or price: it takes the
-offer profile of `proposal-writing` (`guardrails`, `references/adversarial-reader.md` §1). In an attended session, a fresh sales draft
-and a draft picked up from a scheduled run both get criteria and this reader; picking up means the owner asks,
-in an attended session, to finish, revise or make ready a draft an unattended run made. A scheduled
-run gets neither, starts no other reviewer and stays *unverified*. Propose a sales piece's criteria
-from the matching row of the *Acceptance criteria* table of `sales-conversations`, plus the thread.
+offer profile of `proposal-writing` (`guardrails`, `references/adversarial-reader.md` §1). A fresh
+sales draft, attended or scheduled, takes its criteria from the profile and gets this reader. A
+scheduled run starts the reader, pastes its report into *Verification* and starts no other reviewer,
+and sends nothing; when no reader can start, the draft is marked *unread* and the run stays
+*unverified*. A draft picked up in an attended session is not asked for criteria again, and the owner
+corrects them on receipt. State a sales piece's criteria from the matching row of the *Acceptance
+criteria* table of `sales-conversations`, plus the thread.
 
 ## Boundary & Related Skills
 
