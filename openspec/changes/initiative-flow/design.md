@@ -165,3 +165,7 @@ In `tasks.md` *Open todos*.
 ## Delivery decisions
 
 - 2026-12-15, owner: stage 2 added (DEC-15 to 18, D-9).
+- 2026-12-15, D-11: the stage 2 review (0 Critical) left 3 Warnings under the floor, accepted for this stage; undo = a follow-up task:
+  (a) pr-trace fails a release or back-merge PR whose diff carries archived folders;
+  (b) the archive-move wording says `<id>` but the dated path id is what must appear in the body, and a delete-plus-add pair is untested;
+  (c) `changed_paths` and `main` have no real-git test.
