@@ -68,7 +68,7 @@
     "sales": {
       "model": "sonnet", "agents": ["sales-agent"], "played_by": [],
       "spawn": "named",
-      "tools": {"allow": ["Read", "Grep", "Glob", "Write", "Edit", "Skill", "Agent", "mcp__odoo__*", "mcp__google-workspace__*"]},
+      "tools": {"allow": ["Read", "Grep", "Glob", "Write", "Edit", "Skill", "Agent", "ToolSearch", "mcp__odoo__*", "mcp__google-workspace__*"]},
       "bypass": [], "deny_commands": []},
     "explorer": {
       "model": "haiku", "agents": ["Explore"], "played_by": [],

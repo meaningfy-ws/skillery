@@ -8,7 +8,7 @@ description: >
 type: scheduled
 model: sonnet
 color: green
-tools: [Read, Grep, Glob, Write, Edit, Skill, "Agent(adversarial-reader, meaningfy-core:adversarial-reader)", "mcp__odoo__*", "mcp__google-workspace__*"]
+tools: [Read, Grep, Glob, Write, Edit, Skill, "Agent(adversarial-reader, meaningfy-core:adversarial-reader)", ToolSearch, "mcp__odoo__*", "mcp__google-workspace__*"]
 disallowedTools: [mcp__odoo__unlink, mcp__odoo__import_records]
 skills:
   - sales-operations
