@@ -1,0 +1,95 @@
+"""Evidence record, covers hash and spend of the scenario runner (design D-5, D-7, INV-2).
+
+The evidence file is append-only and held under an exclusive `flock` for a whole `run` call.
+A `started` line precedes each session; a run with no final line was killed and is charged its cap.
+"""
+import fcntl
+import hashlib
+import json
+from contextlib import contextmanager
+from pathlib import Path
+
+from tools.scenarios.approvals import Refused
+
+
+def _files(base: Path) -> list:
+    if base.is_file():
+        return [base]
+    return sorted(p for p in base.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+
+
+def _cover_path(root: Path, name: str) -> Path:
+    for candidate in (root / "skills" / name, root / "agents" / f"{name}.md"):
+        if candidate.exists():
+            return candidate
+    raise ValueError(f"covers {name!r}: no skills/{name}/ and no agents/{name}.md")
+
+
+def covers_hash(root, covers, scenario_folder) -> str:
+    """sha256 over sorted relative paths and bytes of each covered skill or agent and the scenario."""
+    root = Path(root)
+    digest = hashlib.sha256()
+    parts = [(name, _cover_path(root, name)) for name in sorted(covers)]
+    parts.append(("scenario", Path(scenario_folder)))
+    for label, base in parts:
+        digest.update(label.encode() + b"\0")
+        for path in _files(base):
+            rel = path.name if base.is_file() else path.relative_to(base).as_posix()
+            digest.update(rel.encode() + b"\0" + path.read_bytes() + b"\0")
+    return digest.hexdigest()
+
+
+@contextmanager
+def open_evidence(path):
+    """Open the evidence file append-only under an exclusive lock; a second holder is refused."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise Refused(f"REFUSED evidence {path.name} is locked by another call") from exc
+        try:
+            yield handle
+        finally:
+            fcntl.flock(handle, fcntl.LOCK_UN)
+
+
+def _append(handle, data: dict) -> None:
+    handle.write(json.dumps(data, sort_keys=True) + "\n")
+    handle.flush()
+
+
+def append_started(handle, *, run_id, scenario, approval, cap) -> None:
+    _append(handle, {"kind": "started", "run_id": run_id, "scenario": scenario,
+                     "approval": approval, "cap": cap})
+
+
+def append_final(handle, rec: dict) -> None:
+    _append(handle, {**rec, "kind": "final"})
+
+
+def _read(path) -> list:
+    path = Path(path)
+    if not path.exists():
+        return []
+    return [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
+
+
+def spent(path, approval) -> float:
+    """Final cost of each run, plus the full cap of each `started` line with no final line."""
+    lines = [l for l in _read(path) if l.get("approval") == approval]
+    finished = {l["run_id"] for l in lines if l.get("kind", "final") != "started"}
+    total = 0.0
+    for line in lines:
+        if line.get("kind") == "started":
+            if line["run_id"] not in finished:
+                total += line["cap"]
+        else:
+            total += line.get("cost_usd") or 0.0
+    return total
+
+
+def runs_used(path, approval) -> int:
+    """Runs begun under the approval: its `started` lines."""
+    return sum(1 for l in _read(path) if l.get("kind") == "started" and l.get("approval") == approval)
