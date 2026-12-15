@@ -1,22 +1,19 @@
-# Hand-over: initiative-flow, after stage 1
+# Hand-over: initiative-flow, after stage 2
 
 ## Done
-Stage 1, tasks 1.1 to 1.7, on `costezki/initiative-flow-stage-1`; PR #544 (merged by the merge
-command after this note). Gates on `d35ae393` (rebased on develop, includes PR 546's stage 2 plan):
-`make validate` and `make validate-spine` green, pinned OpenSpec `validate initiative-flow --strict`
-valid.
+Stage 2, tasks 2.1 to 2.3, 2.5 and 2.6, on `feature/initiative-flow`; PR #553 (merged by the merge
+command after this note). Task 2.4 is the lead's, after the merge. Merged earlier: #544 (stage 1).
 
 ## Decided since the PLAN
-D-10: spec delta wording fixed after the stage check (the merge requirement says archived EPICs);
-design.md has no room for its Delivery decisions entry (D-9 is stage 2's). Undo: revert the commit
-"limit branch cleanup to archived EPICs in the spec delta".
+D-11 (design.md, Delivery decisions).
 
 ## Open
 None.
 
 ## Next
-Stage 2, task 2.1. Read first: `tasks.md` §2, `design.md#d-9`.
+EPIC close in a fresh session (accept, docs, archive), plus lead task 2.4 right after this merge.
+Read first: `tasks.md` §2, `design.md#d-9`, `design.md#d-11`.
 
 ## Prompt
-On `costezki/initiative-flow-stage-1`: Start on sonnet (guardrails §5). Act as the team lead. Deliver
-stage 2 of openspec/changes/initiative-flow from handover.md.
+On `feature/initiative-flow`: Start on sonnet (guardrails §5). Act as the team lead. Close the
+initiative-flow EPIC (accept, docs, archive) from openspec/changes/initiative-flow/handover.md.
