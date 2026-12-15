@@ -165,6 +165,36 @@ def test_real_r1_statement_names_the_escalated_model_spend():
     assert "model spend" in statement and "escalat" in statement
 
 
+def test_real_catalogue_holds_exactly_the_d2_id_set():
+    expected = (
+        {f"MP-{n}" for n in range(1, 5)} | {"R1", "R2"}
+        | {f"SK-{n}" for n in range(1, 13)} | {f"BU-{n}" for n in range(1, 6)}
+        | {f"CO-{n}" for n in range(1, 7)} | {f"SY-{n}" for n in range(1, 7)}
+        | {f"C{n}" for n in range(1, 7)} | {f"LI-{n}" for n in range(1, 11)}
+    )
+    assert set(_real()) == expected
+    assert len(_real()) == 51
+
+
+def test_real_sources_follow_d2():
+    entries = _real()
+    proposed = {"SK-5", "SK-6", "SK-7", "SK-8"} | {f"BU-{n}" for n in range(1, 6)}
+    for rid, entry in entries.items():
+        if rid in proposed:
+            assert entry["source"] == "proposed", rid
+            assert entry["note"].startswith("proposed by the lead from "), rid
+        if rid == "SK-12":
+            assert entry["source"] == "assigned"
+            assert entry["note"].startswith("assigned by economy-rules DEC-5 (X-3): ")
+        if entry["source"] == "handbook":
+            assert not (entry["family"] in {"SK", "BU"} and rid in proposed)
+
+
+def test_real_family_matches_id_prefix():
+    for rid, entry in _real().items():
+        assert re.match(r"^[A-Z]+", rid).group(0) == entry["family"], rid
+
+
 def test_note_required_for_proposed_and_assigned():
     for source in NOTE_SOURCES:
         assert any("note required" in e for e in validate(_data(_entry(source=source))))
