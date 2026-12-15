@@ -1,0 +1,148 @@
+"""Scratch home of a scenario session (scenario-runner D-3, DEC-19, RISK-4).
+
+The login is a secret: it is copied only into `<home>/.claude/.credentials.json` (mode 0600), never
+read into a message, never logged, denied to the session's file tools, and removed in `finally`.
+External commands go through an injected `run(args, cwd, env)` taking an argument list, never a shell.
+"""
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+import time
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Callable, Iterator, Sequence
+
+from tools.trigger_run import scratch_env
+
+PREFIX = "skillery-scenario-"
+MARKETPLACE = "meaningfy-skillery"
+CREDENTIALS = ".credentials.json"
+_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+Run = Callable[[list, Path, dict], None]
+
+
+class HomeError(Exception):
+    """A scratch home could not be made safely. Messages never carry login content."""
+
+
+class LoginMissing(HomeError):
+    pass
+
+
+class LoginExpired(HomeError):
+    pass
+
+
+def run_command(args: list, cwd: Path, env: dict) -> None:
+    """The real runner: an argument list, no shell, output captured and not echoed."""
+    try:
+        subprocess.run(args, cwd=cwd, env=env, check=True, capture_output=True, timeout=600)
+    except (subprocess.SubprocessError, OSError) as exc:
+        raise HomeError(f"command failed: {args[0]} {' '.join(args[1:3])} ({type(exc).__name__})") from None
+
+
+def _inside(path: Path, repo: Path) -> bool:
+    p, r = path.resolve(), repo.resolve()
+    return p == r or r in p.parents
+
+
+def sweep(tmp_root: Path | None = None) -> list[Path]:
+    """Remove every leftover scratch home (a killed run); symlinks are unlinked, never followed."""
+    root = Path(tmp_root or tempfile.gettempdir())
+    removed = []
+    for p in sorted(root.glob(f"{PREFIX}*")):
+        if p.is_symlink():
+            p.unlink()
+        elif p.is_dir():
+            shutil.rmtree(p, ignore_errors=True)
+        else:
+            continue
+        removed.append(p)
+    return removed
+
+
+def make_home(repo: Path, tmp_root: Path | None = None) -> Path:
+    root = Path(tmp_root or tempfile.gettempdir())
+    if _inside(root, repo):
+        raise HomeError("the temporary folder resolves inside the repository")
+    home = Path(tempfile.mkdtemp(prefix=PREFIX, dir=root.resolve())).resolve()
+    (home / ".claude").mkdir(mode=0o700)
+    return home
+
+
+def copy_login(login: Path, home: Path, repo: Path, now: float | None = None) -> Path:
+    """Copy the owner's login into the home; refuse a missing, unreadable or expired one."""
+    login = Path(login)
+    if _inside(login, repo):
+        raise HomeError("the login path resolves inside the repository")
+    if not login.is_file():
+        raise LoginMissing("no login found: log in with `claude` first")
+    try:
+        expires = json.loads(login.read_text()).get("claudeAiOauth", {}).get("expiresAt")
+    except (ValueError, AttributeError, OSError):
+        raise HomeError("the login file is unreadable") from None
+    if isinstance(expires, (int, float)) and expires / 1000 <= (time.time() if now is None else now):
+        raise LoginExpired("the login has expired: log in with `claude` again")
+    dest = home / ".claude" / CREDENTIALS
+    dest.touch(mode=0o600)
+    shutil.copyfile(login, dest)
+    dest.chmod(0o600)
+    return dest
+
+
+def write_settings(home: Path) -> Path:
+    """Deny the session's file tools the home's `.claude/` (the login sits there, DEC-19)."""
+    guard = f"{home}/.claude/"
+    deny = [f"{tool}({guard}**)" for tool in ("Read", "Edit", "Write", "Grep", "Glob")]
+    path = home / ".claude" / "settings.json"
+    path.write_text(json.dumps({"permissions": {"deny": deny}}, indent=2))
+    return path
+
+
+def install_bundles(home: Path, repo: Path, bundles: Sequence[str], run: Run) -> None:
+    """Install the bundles from the working tree into the scratch config."""
+    for b in bundles:
+        if not _NAME.match(b):
+            raise HomeError(f"not a bundle name: {b!r}")
+    env = scratch_env(str(home))
+    run(["claude", "plugin", "marketplace", "add", str(Path(repo).resolve())], home, env)
+    for b in bundles:
+        run(["claude", "plugin", "install", f"{b}@{MARKETPLACE}"], home, env)
+
+
+def commit_input(home: Path, input_dir: Path, run: Run) -> Path:
+    """Copy `input/` into `work/` (symlinks kept, not followed) and commit it."""
+    work = home / "work"
+    shutil.copytree(input_dir, work, symlinks=True)
+    env = scratch_env(str(home))
+    ident = ["-c", "user.name=scenario", "-c", "user.email=scenario@localhost"]
+    run(["git", "init", "-q"], work, env)
+    run(["git", "add", "-A"], work, env)
+    run(["git", *ident, "commit", "-q", "--allow-empty", "-m", "input"], work, env)
+    return work
+
+
+def remove_home(home: Path) -> None:
+    """Login first, then the whole home; each step runs even if the other fails."""
+    try:
+        (home / ".claude" / CREDENTIALS).unlink(missing_ok=True)
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+
+
+@contextmanager
+def scratch_home(repo: Path, login: Path, input_dir: Path, bundles: Sequence[str],
+                 run: Run = run_command, tmp_root: Path | None = None) -> Iterator[Path]:
+    sweep(tmp_root)
+    home = make_home(repo, tmp_root)
+    try:
+        copy_login(login, home, repo)
+        write_settings(home)
+        install_bundles(home, repo, bundles, run)
+        commit_input(home, input_dir, run)
+        yield home
+    finally:
+        remove_home(home)
