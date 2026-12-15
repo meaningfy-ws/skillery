@@ -8,6 +8,7 @@ working tree only, no git, clock or network (INV-6).
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -158,6 +159,7 @@ class Changes:
 class Position:
     label: str
     note: str | None = None
+    kind: str = ""  # "delivering" only when the EPIC is being built; consumers test this, never the label's prefix
 
 
 def units(size: str | None) -> int:
@@ -295,8 +297,12 @@ def _accepted_dec_gap(log: list[str]) -> bool:
     return False
 
 
-def position(repo: Path, id_: str, found: Changes) -> Position:
-    """D-3, first match wins."""
+_DEFERRED_GROUP = "deferred-epics"
+
+
+def position(repo: Path, id_: str, found: Changes, *, deferred: bool = False, after: Sequence[str] = ()) -> Position:
+    """D-3, first match wins. With a checked task, `deferred` and an unarchived `after` predecessor
+    qualify `delivering` (DEC-1 to DEC-4 of roadmap-status-label)."""
     if id_ in found.archived:
         return Position(f"archived {found.archived[id_][0]}")
     folder = found.open.get(id_)
@@ -308,7 +314,13 @@ def position(repo: Path, id_: str, found: Changes) -> Position:
         return Position("delivered")
     if any(flat):
         first_open = next(n for n, s in enumerate(sections, 1) if not all(s))
-        return Position(f"delivering stage {first_open} of {len(sections)}")
+        stage = f"stage {first_open} of {len(sections)}"
+        if deferred:
+            return Position(f"deferred, {stage}")
+        waiting = [d for d in after if d not in found.archived]
+        if waiting:
+            return Position(f"waiting for {', '.join(waiting)}, {stage}")
+        return Position(f"delivering {stage}", kind="delivering")
     gate_file = folder / "evidence" / "clarity-gate.md"
     log = _lines(gate_file)
     score = _gate_score(log) if log else None
@@ -320,6 +332,17 @@ def position(repo: Path, id_: str, found: Changes) -> Position:
     if re.search(r"^## No-gos\b", proposal, re.M):
         return Position("shaped")
     return Position("sliced")
+
+
+def _positions(repo: Path, doc, found: Changes) -> dict[str, Position]:
+    """The position of every EPIC, knowing its group (deferred) and its predecessors (waiting)."""
+    return {
+        e["id"]: position(
+            repo, e["id"], found, deferred=epic_group(init, e) == _DEFERRED_GROUP, after=e["starts_after"]
+        )
+        for init in doc["initiatives"]
+        for e in init["epics"]
+    }
 
 
 def appetite(repo: Path, epic: dict, found: Changes) -> tuple[str | None, list[str]]:
@@ -396,7 +419,7 @@ def _chips(stage_list: list[Stage], pos: Position, *, archived: bool, ready: boo
             state = "wait"
         else:
             open_seen = True
-            state = "build" if pos.label.startswith("delivering") else "ready" if ready else "wait"
+            state = "build" if pos.kind == "delivering" else "ready" if ready else "wait"
         chips.append(model.Chip(state, f"s{stage.number}", stage.title, detail))
     return chips
 
@@ -490,7 +513,7 @@ def view(repo: Path, doc, found: Changes | None = None) -> model.View:
     """The derived view of the roadmap: what the HTML page shows, from the file and the change folders."""
     found = found or changes(repo)
     wave = waves(doc)
-    pos = {e["id"]: position(repo, e["id"], found) for e in _epics(doc)}
+    pos = _positions(repo, doc, found)
     finished = {i for i, p in pos.items() if i in found.archived or p.label == "delivered"}
     issues = doc.get("issues", [])
     sections, every = [], []
@@ -552,7 +575,7 @@ def render(repo: Path, doc, found: Changes | None = None) -> str:
     found = found or changes(repo)
     epics = _epics(doc)
     wave = waves(doc)
-    pos = {e["id"]: position(repo, e["id"], found) for e in epics}
+    pos = _positions(repo, doc, found)
     size = {e["id"]: appetite(repo, e, found)[0] for e in epics}
     index = {e["id"]: i for i, e in enumerate(epics)}
     out = [
@@ -606,7 +629,7 @@ def render(repo: Path, doc, found: Changes | None = None) -> str:
         for e in init["epics"]:
             i = e["id"]
             label = pos[i].label
-            tag = "done, " if label.startswith("archived") else "active, " if label.startswith(("delivering", "delivered")) else ""
+            tag = "done, " if label.startswith("archived") else "active, " if pos[i].kind == "delivering" or label == "delivered" else ""
             out.append(f"  {i} · {label} :{tag}t{index[i]}, {begin(i) * 86400}, {units(size[i])}d")
     out += ["```", ""]
     return "\n".join(out)

@@ -87,6 +87,9 @@ initiatives:
       - id: roadmap-spine
         summary: One roadmap file with a schema, a generated page and derived positions.
         starts_after: []
+      - id: roadmap-status-label
+        summary: The roadmap labels a deferred EPIC deferred and one that waits for another EPIC waiting, not delivering.
+        starts_after: []
       - id: roadmap-dates
         summary: Real dates on the roadmap, when the owner supplies them (OQ-1).
         starts_after: [roadmap-spine]
