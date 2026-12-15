@@ -365,7 +365,7 @@ def test_makefile_lint_writes_the_gate_json():
 LEGACY_NAMES = frozenset(
     """missing_skill_dirs wip_isolation frontmatter_present_errors frontmatter_errors frontmatter_strict_yaml
     frontmatter_keys description_too_long description_angle_brackets procedure_preload
-    description_caps name_mismatch expected_bundle_membership agent_bundle_membership broken_links
+    name_mismatch expected_bundle_membership agent_bundle_membership broken_links
     skill_too_long orphan_agent_references boundary_section_present agent_skill_alignment agent_conformance
     agent_persona workflow_lead workflow_criteria groomed_spec_purpose agents_canonical_invariant
     hooks_inventory_shape mod_bindings_match body_agnosticism bundle_gates facets_declared bundle_requirements
@@ -383,9 +383,10 @@ def outside_legacy(checks, advisory) -> set[str]:
     return names - LEGACY_NAMES
 
 
-def test_legacy_set_has_the_50_names_after_role_inventory_report_went():
-    # the 52 names of 2026-12-15, less skill_invocation (skill-types 1.3), less role_inventory_report (agent-contract 3.5)
-    assert len(LEGACY_NAMES) == 50
+def test_legacy_set_has_the_49_names_after_description_caps_went():
+    # the 52 names of 2026-12-15, less skill_invocation (skill-types 1.3), less role_inventory_report
+    # (agent-contract 3.5), less description_caps (skill-types 2.7: it moves to the contract, 2.8)
+    assert len(LEGACY_NAMES) == 49
 
 
 def test_legacy_ratchet_holds_for_the_shipped_checks():

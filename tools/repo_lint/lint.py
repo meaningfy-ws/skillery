@@ -33,13 +33,6 @@ SPEC_SKILL_KEYS = ("name", "description", "license", "compatibility", "metadata"
 CLAUDE_ONLY_SKILL_KEYS = ("argument-hint", "disable-model-invocation")
 MAX_DESCRIPTION_CHARS = 1024  # the specification's hard limit
 HIDE_KEY = "disable-model-invocation"
-# Listing caps (agent-runtime D-1, DEC-7). Measured 2026-12-13: the session's skill listing holds
-# 30,000 characters on Opus and Sonnet 5.5; other plugins use 10,652 of them, leaving 19,348 for ours.
-# Each listed line is `- <bundle>:<name>: <description>`.
-ENTRY_DESCRIPTION_CAP = 320
-REFERENCE_DESCRIPTION_CAP = 200
-LISTING_CAP = 19000
-_DESCRIPTION_CAPS = {"entry": ENTRY_DESCRIPTION_CAP, "reference": REFERENCE_DESCRIPTION_CAP}
 # The lean standard (docs/development/creating-skills.md#the-lean-standard): body plus references at
 # most 24 KB (failing), body target 6 KB (advisory).
 PROSE_BUDGET = 24576
@@ -252,11 +245,6 @@ def description_angle_brackets(repo: Path) -> list[str]:
     return out
 
 
-def _invocation(fm: dict) -> object:
-    meta = fm.get("metadata")
-    return meta.get("invocation") if isinstance(meta, dict) else None
-
-
 def _procedures(repo: Path) -> set[str]:
     """The hidden skills: those whose frontmatter has `disable-model-invocation: true` (skill-types D-3)."""
     return {n for n in _skill_dirs(repo)
@@ -268,26 +256,6 @@ def procedure_preload(repo: Path) -> list[str]:
     procedures = _procedures(repo)
     return [f"agent '{agent}' preloads procedure '{s}' under skills:"
             for agent, skills in _agent_skill_lists(repo).items() for s in skills if s.split(":", 1)[-1] in procedures]
-
-
-def description_caps(repo: Path) -> list[str]:
-    """Listing caps (D-1): per-description by invocation, and the sum of the listed lines."""
-    out: list[str] = []
-    bundle_of = {s: b["name"] for b in _bundle_list(repo) or [] for s in b["skills"]}
-    total = 0
-    for name in _skill_dirs(repo):
-        fm = _frontmatter(_skill_md(repo, name)) or {}
-        cap = _DESCRIPTION_CAPS.get(_invocation(fm))
-        if cap is None:
-            continue
-        desc = str(fm.get("description", ""))
-        if len(desc) > cap:
-            out.append(f"{name}: {_invocation(fm)} description is {len(desc)} characters (cap {cap})")
-        if name in bundle_of:
-            total += len(f"- {bundle_of[name]}:{name}: {desc}")
-    if total > LISTING_CAP:
-        out.append(f"listed descriptions total {total} characters (limit {LISTING_CAP})")
-    return out
 
 
 def skill_size_report(repo: Path) -> list[str]:
@@ -1967,7 +1935,7 @@ def orchestration_coverage(repo: Path) -> list[str]:
 ALL_CHECKS = (
     missing_skill_dirs, wip_isolation, frontmatter_present_errors,
     frontmatter_errors, frontmatter_strict_yaml, frontmatter_keys, description_too_long, description_angle_brackets,
-    procedure_preload, description_caps,
+    procedure_preload,
     name_mismatch, expected_bundle_membership,
     agent_bundle_membership,
     broken_links, skill_too_long, orphan_agent_references,

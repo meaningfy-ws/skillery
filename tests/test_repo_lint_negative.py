@@ -2033,51 +2033,6 @@ def test_agent_without_procedure_passes(tmp_path):
     assert lint.procedure_preload(tmp_path) == []
 
 
-@pytest.mark.parametrize("invocation,cap,length,fails", [
-    ("entry", 320, 320, False), ("entry", 320, 321, True),
-    ("reference", 200, 200, False), ("reference", 200, 201, True),
-])
-def test_description_cap_per_invocation(tmp_path, invocation, cap, length, fails):
-    _listed(tmp_path, "s", invocation, desc="x" * length)
-    errs = [e for e in lint.description_caps(tmp_path) if e.startswith("s:")]
-    assert bool(errs) is fails
-    if fails:
-        assert str(length) in errs[0] and str(cap) in errs[0]
-
-
-def test_procedure_description_is_not_capped(tmp_path):
-    _listed(tmp_path, "s", "procedure", desc="x" * 900, hidden=True)
-    assert lint.description_caps(tmp_path) == []
-
-
-def _listing(root: Path, extra: int):
-    """60 entry skills s00..s59 in bundle `b`; each listing line is 9 + len(description) characters.
-    300 each is 18,540; 23 of them take 20 more (still within 320) to make 19,000; `extra` adds more."""
-    lengths = [320 if i < 23 else 300 for i in range(60)]
-    lengths[59] += extra
-    names = [f"s{i:02d}" for i in range(60)]
-    for n, length in zip(names, lengths):
-        _listed(root, n, "entry", desc="x" * length)
-    _bundles(root, [{"name": "b", "skills": names}])
-
-
-def test_listing_sum_at_the_cap_passes(tmp_path):
-    _listing(tmp_path, 0)
-    assert lint.description_caps(tmp_path) == []
-
-
-def test_listing_sum_over_the_cap_prints_sum_and_limit(tmp_path):
-    _listing(tmp_path, 1)
-    errs = lint.description_caps(tmp_path)
-    assert len(errs) == 1 and "19001" in errs[0].replace(",", "") and "19000" in errs[0].replace(",", "")
-
-
-def test_bundled_procedure_is_not_counted_in_the_listed_sum(tmp_path):
-    _listed(tmp_path, "typed", "procedure", desc="x" * 900, hidden=True)
-    _bundles(tmp_path, [{"name": "b", "skills": ["typed"]}])
-    assert lint.description_caps(tmp_path) == []
-
-
 def test_tree_without_trigger_probes_gives_a_probe_coverage_finding(tmp_path):
     from tools.repo_lint.checks import probe_coverage
 
