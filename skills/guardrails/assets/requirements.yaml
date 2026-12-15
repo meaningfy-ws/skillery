@@ -28,4 +28,44 @@ types:
     holds: Files, configurations, scaffolds, document skeletons
     adds: A script that copies it exactly, and a test that the copy works
     checked_by: The copy test in CI
-requirements: []
+requirements:
+  - id: MP-1
+    family: MP
+    statement: State lives in files, not in sessions; the PLAN, hand-over, PR body and design are the memory, so a dead session loses nothing.
+    level: skillery
+    enforcement: [reviewer, navigator]
+    source: assigned
+    note: "assigned by economy-rules DEC-5 (X-3): handbook 'The meta principle' (l.9) rule 1, keeps the handbook's name"
+  - id: MP-2
+    family: MP
+    statement: The coordinator routes and does not read; its context holds reports and verdicts, never code, diffs or test logs.
+    level: skillery
+    enforcement: [reviewer, navigator]
+    source: assigned
+    note: "assigned by economy-rules DEC-5 (X-3): handbook 'The meta principle' (l.10) rule 2, keeps the handbook's name"
+  - id: MP-3
+    family: MP
+    statement: One cold read per artefact; a second full read needs a reason the first could not answer.
+    level: skillery
+    enforcement: [reviewer, scenario]
+    source: assigned
+    note: "assigned by economy-rules DEC-5 (X-3): handbook 'The meta principle' (l.11) rule 3, keeps the handbook's name"
+  - id: MP-4
+    family: MP
+    statement: Machines check, agents judge; a deterministic tool runs quietly and only its verdict and exact failures enter an agent's context.
+    level: skillery
+    enforcement: [hook, lint]
+    source: assigned
+    note: "assigned by economy-rules DEC-5 (X-3): handbook 'The meta principle' (l.12) rule 4, keeps the handbook's name"
+  - id: R1
+    family: R
+    statement: Decide by recommendation, escalate only what cannot be undone; a model spend is always escalated, and nothing is spent until the owner accepts.
+    level: skillery
+    enforcement: [reviewer, navigator]
+    source: handbook
+  - id: R2
+    family: R
+    statement: Every activity has a proponent and a fresh opponent that reads once, cold, with stated criteria, and the proponent revises.
+    level: skillery
+    enforcement: [lint, reviewer]
+    source: handbook

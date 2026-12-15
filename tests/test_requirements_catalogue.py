@@ -128,6 +128,43 @@ def test_exactly_four_types():
     assert validate(_data(types=_types() + [{"name": "Extra"}]))
 
 
+def test_duplicate_id_fails_create_and_bulk():
+    assert any("duplicate" in e for e in validate(_data(_entry(), _entry())))
+    rows = [_entry(id=f"SK-{n}") for n in (1, 2, 3)] + [_entry(id="SK-2")]
+    assert any("SK-2: duplicate" in e for e in validate(_data(*rows)))
+
+
+def test_pattern_rejects_near_misses():
+    for bad in ("MP-0", "MP-10", "R10", "R0", "SK-", "C", "sk-1", "LI1"):
+        assert any("pattern" in e for e in validate(_data(_entry(id=bad)))), bad
+    for good in ("MP-4", "R2", "SK-12", "BU-5", "CO-6", "SY-6", "C6", "LI-10"):
+        assert not any("pattern" in e for e in validate(_data(_entry(id=good)))), good
+
+
+def _real():
+    data = yaml.safe_load(CATALOGUE.read_text(encoding="utf-8"))
+    return {e["id"]: e for e in data["requirements"]}
+
+
+def test_real_meta_principle_and_skillery_rules_are_present():
+    entries = _real()
+    for rid in ("MP-1", "MP-2", "MP-3", "MP-4", "R1", "R2"):
+        assert rid in entries, rid
+    assert all(entries[f"MP-{n}"]["source"] == "assigned" for n in range(1, 5))
+    assert all(entries[r]["source"] == "handbook" for r in ("R1", "R2"))
+
+
+def test_real_assigned_notes_use_the_d1_form():
+    form = re.compile(r"^assigned by economy-rules DEC-5 \(X-3\): .+")
+    for n in range(1, 5):
+        assert form.match(_real()[f"MP-{n}"]["note"])
+
+
+def test_real_r1_statement_names_the_escalated_model_spend():
+    statement = _real()["R1"]["statement"].lower()
+    assert "model spend" in statement and "escalat" in statement
+
+
 def test_note_required_for_proposed_and_assigned():
     for source in NOTE_SOURCES:
         assert any("note required" in e for e in validate(_data(_entry(source=source))))
