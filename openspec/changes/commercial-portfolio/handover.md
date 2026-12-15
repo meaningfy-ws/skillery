@@ -1,43 +1,45 @@
-# Hand-over: commercial-portfolio, written 2026-12-14 at the end of the first leg of stage 1
+# Hand-over: commercial-portfolio, written 2026-12-15 after tasks 3.1 and 3.2
 
-## Where it stands
+## Done
 
-- Stage 1, tasks 1.1 to 1.5 and 1.7, is built and reviewed (checker: pass; the two grouped
-  review runs: findings fixed). Gates on the branch: `make lint` OK, full pytest 1971 passed and
-  1 xfailed. `make validate` and `make validate-spine` were green before the review fixes and are
-  to be run again before the PR.
-- Branch `feature/commercial-portfolio-stage-1`, worktree `.worktrees/commercial-portfolio`,
-  pushed, no PR yet.
-- **Open: 1.6 (checkpoint C-1).** The owner places document 1 where offerings live and says the
-  date and the location class (Drive, Confluence, an offerings repository; never the URL). Until
-  then no PR: stage 2 may not delete a passage from skillery (D-7).
-- Document 1 (`offering-current.md`) was drafted in the session scratchpad, which may be gone. It
-  is not in git and must never be committed. If it is lost, redraft it from the passages of
-  `inputs/split-2026-12-05.md` that are marked package, with `MISSING: owner to fill` for every
-  field without a source.
+- Stage 1 (1.1 to 1.7) and stage 2 (2.1 to 2.6), with C-1 recorded 2026-12-14
+  (`inputs/c1-document-1-placed-2026-12-14.md`).
+- 3.1: restated package facts in `skills/`, `docs/` and `use-cases/` became pointers to the package
+  document; the `xfail` of `tests/test_no_package_facts.py` is removed and its regression strings
+  use synthetic figures. `tests/test_generic_task_profiles.py` now pins the `proposal-writing`
+  read step at 6 (stage 2 added a step).
+- 3.2: `docs/practice/ai-sales/` (services index, runbook, presales playbook,
+  `semantic-layer-services.md`) points to `commercial-offerings.md` and `offering-template.md`.
+- Gates on the branch: `make validate` exit 0 and `make validate-spine` 60 passed, 0 failed.
+- Branch `feature/commercial-portfolio-stage-2`. Stage 1 never reached `develop`, so the one PR
+  carries stages 1 and 2 and tasks 3.1 and 3.2 (13 commits).
 
-## To finish stage 1
+## Open
 
-1. Record the C-1 date and location class in a new file under `inputs/` (no URL); tick 1.6.
-2. Run `make validate` and `make validate-spine` in the worktree (it has `.venv` and
-   `node_modules` symlinked to the main checkout; both are ignored by git).
-3. Commit (`type: summary`, Why, What, Trace; no AI attribution), push, open the PR into
-   `develop`, merge. The PR body lists the navigator's recorded deviation: the stage 1 commits were
-   made without loading the test-driven-development skill (the test was written first by hand).
+- 3.3 to 3.5 (below).
+- 0.2, the Luxembourg SME package, from the owner; it blocks stage 4 only.
+- Scenario sign-off of `tests/features/commercial-portfolio.feature` before stage 4. The
+  `review-restructure` change may have retired it: check at stage 4 start.
+- `make lint` does not check heading anchors; two stale `#…-two-depths` anchors passed it. A
+  `skillery-feedback` request is worth filing (not filed).
+- GitNexus index is stale; no code symbols changed, so `impact` and `detect_changes` were not run.
 
-## Before stage 2
+## Next
 
-Stage 2 touches `proposal-writing`, `decision-package`, `test-strategy/references/generic-writing.md`
-and `tests/trigger_probes.yaml`. Re-check them against the sessions running alongside
-(`review-restructure`, `role-rules`, `evidence-scope`, `evaluate-catalogue`, the defect sweep);
-if one clashes, ask the owner. Read the drift note at the top of `tasks.md`: 2.2 keeps the
-`## Review profile` section of `proposal-writing` (pinned by `tests/test_generic_task_profiles.py`),
-the price-trace row is now at `SKILL.md:91`, and CHK-91's frame wording is in
-`test-strategy/references/inventory.md:104`.
+1. 3.3: re-check `specs/engagement-model/spec.md` and `specs/sales-method-ownership/spec.md`
+   against the swept files; `openspec validate commercial-portfolio --strict` green. The follow-up
+   issue for `openspec/specs/build-lifecycle/spec.md:34` is outward-facing: show the owner the
+   text before filing.
+2. 3.4: offer catalogue to portfolio index (D-10, DEC-13), including the other readers of the
+   price ranges. `sales-conversations/references/selling-method.md:44,65` belongs to R2: send it
+   as a coordination item, do not edit. `sales-operations` has about 5 bytes left: offset in the
+   same PR.
+3. 3.5: CHANGELOG line and the Quick Start worked example in `commercial-offerings.md`.
+4. Stage 4 once 0.2 lands.
 
-## Still waiting on the owner
+## Prompt
 
-- 1.6 (above).
-- 0.2, the Luxembourg SME package, which blocks stage 4 only.
-- Scenario sign-off before stage 4: on `develop` it still stands (provisional); the
-  `review-restructure` change may retire it, so check at stage 4 start.
+Continue the `commercial-portfolio` EPIC at task 3.3 on branch `feature/commercial-portfolio-stage-2`
+(worktree `.worktrees/commercial-portfolio`). Read `tasks.md` and this note first. Run `make lint`,
+`make skill-inventory` and `make bundles` while editing and `make validate` before every push.
+Commits: `type: summary`, Why, What, Trace, no AI attribution.
