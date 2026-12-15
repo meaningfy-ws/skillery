@@ -1,5 +1,10 @@
-"""Record, hash and spend of the scenario runner (design D-5, D-7, INV-2): one example per path."""
+"""Record, hash and spend of the scenario runner (design D-5, D-7, INV-2): one example per path.
+
+The fixture `fixtures/scenarios/spike-record.jsonl` is the spike's real record. Its score of 0.0 is
+meaningless until D-29 is fixed (the score script read the wrong layout); only its shape and costs count.
+"""
 import json
+from pathlib import Path
 
 import pytest
 
@@ -84,6 +89,21 @@ def test_spent_charges_final_cost_and_killed_run_at_its_cap(tmp_path):
         record.append_started(f, run_id="r3", scenario="s", approval="A-2", cap=9.0)  # other approval
     assert record.spent(path, "A-1") == pytest.approx(3.5)
     assert record.runs_used(path, "A-1") == 2
+
+
+SPIKE_RECORD = Path(__file__).parent / "fixtures" / "scenarios" / "spike-record.jsonl"
+
+
+def test_spike_record_parses_and_is_charged_as_spent():
+    """The spike's real record (task 2.2): three started and three final lines, all `ok`."""
+    lines = record._read(SPIKE_RECORD)
+    finals = [l for l in lines if l["kind"] == "final"]
+    assert [l["kind"] for l in lines].count("started") == 3 and len(finals) == 3
+    assert {l["status"] for l in finals} == {"ok"} and {l["scenario"] for l in finals} == {"shape-lint-size"}
+    assert all(l["models"] == {"lead": "claude-sonnet-5-5"} and l["start_tokens"] > 0 for l in finals)
+    assert record.runs_used(SPIKE_RECORD, "A-1") == 3
+    assert record.spent(SPIKE_RECORD, "A-1") == pytest.approx(sum(l["cost_usd"] for l in finals))
+    assert record.spent(SPIKE_RECORD, "A-1") < 8.0  # every run held its cap
 
 
 def test_spent_of_a_missing_file_is_zero(tmp_path):
