@@ -3,9 +3,9 @@
 ## Context
 
 The handbook's rules have no owner in the catalogue. Measured at `d188ba99` the way `prose_budget`
-counts (`tools/repo_lint/lint.py` `_prose_size`: body without frontmatter, plus every file under
+counts (`_prose_size`: body without frontmatter, plus every file under
 `references/`): `guardrails` is 14,862 + 9,623 = 24,485 of 24,576 bytes, 91 left. Stage 2's edits
-to `references/adversarial-reader.md` (3,677 bytes) count too. The adversarial reader waits for the owner before drafting and skips
+to `references/adversarial-reader.md` (3,677 bytes) count too. The reader waits for the owner before drafting and skips
 unattended runs (F-11). Remnants of "compaction at a stage merge" survive in `guardrails` §6,
 `rule-learner` L-10, `flow-delivery.feature` and a living requirement (re-audit 1.2).
 
@@ -26,7 +26,7 @@ the doc and the method lines. Non-goals: the `type` facet (X-5), schemas (X-2), 
 
 ### D-1 The catalogue file
 `skills/guardrails/assets/requirements.yaml` (DEC-4). Top level: `types:` (four entries: `name`,
-`answers`, `loaded`, `holds`, from the handbook's table) and `requirements:` (51 entries). Entry
+`answers`, `loaded`, `holds`, `adds`, `checked_by`, from the handbook's tables) and `requirements:` (51 entries). Entry
 fields: `id`, `family` (MP, R, SK, BU, CO, SY, C, LI), `statement` (one line, at most 160
 characters, paraphrase of the handbook, never the R1/R2 text), `level` (skillery, core, bundle,
 skill, methodology, practice, policy, template, linter, activity), `enforcement` (list of hook,
@@ -73,10 +73,10 @@ MP-1..MP-4 as id-led one-line bullets; each section's "Enforced by" names the ca
 ### D-5 Budget offset
 Offsets only in touched text (DEC-8): §5 four-eyes bullet, the Quick Start's "fresh checker
 subagent" paragraph, §6's idle bullet and rule-learner clause, and in stage 2 adversarial-reader
-§2-§4 merged into one section. If `make lint` still reports `prose_budget` for `guardrails`, add an
-`over_budget` entry in `skill-budget.yaml` whose reason cites this EPIC and `core-lean`. Each
-stage's last task re-measures after any rebase: exactly one `guardrails` entry exists when the total
-exceeds 24,576 and none when it does not (`prose_budget` fails a stale entry, lint.py l.1031-1032).
+§2-§4 merged into one section. If `prose_budget` still fails for `guardrails`, add an
+`over_budget` entry in `skill-budget.yaml` citing this EPIC and `core-lean`. Each
+stage's last task re-measures after any rebase: one `guardrails` entry exists when the total
+exceeds 24,576, none when it does not (`prose_budget` fails a stale entry, lint.py l.1031-1032).
 
 ### D-6 Idle wording
 §6's idle bullet says: a gap past the cache's lifetime is a reset point, not a pause to wait in; a
@@ -92,7 +92,7 @@ by the owner restarts the reads (§7, at most two). The send stays the owner's a
 ### D-8 Unattended runs are read
 An unattended run starts the reader on each piece that leaves the company and never sends; a draft
 is presented as read with the report, or *unread* when no reader starts (DEC-11). The sales agent's
-`Agent` stays scoped to the reader; its run note's *Verification* pastes the reader's report and
+`Agent` stays scoped to the reader; its note's *Verification* pastes the report and
 says the other reviewers did not run
 ([D-62](../archive/2026-12-05-activity-test-profiles/design.md#d-62) stands); `sales-operations`'
 "unverified" rule is unchanged.
@@ -106,12 +106,11 @@ Five MODIFIED requirements carry D-7..D-9; `subagent-dispatch`'s compaction requ
 to "A stage merge inside an EPIC is a task boundary" and MODIFIED (DEC-13).
 
 ### D-11 Stage-merge cleanup
-Remove §6's rule-learner clause, L-10 in `skills/rule-learner/SKILL.md` ("**L-10 Session
-hygiene.**"), the Warnings text "conflicts with session hygiene (guardrails §6)" in
-`skills/rule-learner/references/approval-card.md` (the Warnings row and example row 7), and three
+Remove §6's rule-learner clause, L-10 in `skills/rule-learner/SKILL.md`, the Warnings text "conflicts with session hygiene (guardrails §6)" in
+`skills/rule-learner/references/approval-card.md` (the Warnings row and example row 7), and four
 scenarios of `tests/features/flow-delivery.feature`: "A stage merges and the same session goes on",
-"The last stage merges and the same session closes the EPIC", "Session hygiene at a stage merge and
-at the archive" and "A candidate rule that restarts at each stage is flagged". Invert
+"The last stage merges...", "Session hygiene at a stage merge..." and "A candidate rule that
+restarts at each stage...". Invert
 `OLD_RULE_PHRASES` in `tests/test_flow_delivery_text.py` to forbid the compaction-at-merge phrases
 ("the same session goes on", "an offered compaction on the hand-over note", "the same session closes
 the EPIC", "conflicts with session hygiene"); rename the test to
@@ -119,8 +118,8 @@ the EPIC", "conflicts with session hygiene"); rename the test to
 
 ### D-12 The doc and the method
 `docs/development/token-economy.md`, four sections: *Why* (the cost model), *Target shape*
-(iterations, leads and workers, the four types), *How it works* (each rule by id, linked to its
-owner) and *Reasoning* (the dated owner decisions and the audit); a row in the §8 register of
+(iterations, leads and workers, types), *How it works* (each rule by id, linked to its
+owner) and *Reasoning* (owner decisions, the audit); a §8 register row in
 `docs/development/README.md`. README §2 principle 13 "One session, one goal" names the six fields
 (goal, inputs, done, stop, output, next trigger); §9 gains two lines (DEC-14). `governance.md` gains one pointer to the catalogue; `roadmap.md` marks the EPIC.
 
@@ -144,7 +143,7 @@ its own list:
 
 ## Algorithm / approach
 
-Stage 1: catalogue, rules, cleanup. Stage 2: the reference, then each profile home. Stage 3: the doc.
+Stage 1: catalogue, rules, cleanup. Stage 2: the reference, then each profile home. Stage 3: doc.
 
 ### Examples
 
@@ -210,4 +209,5 @@ None blocking; the owner's items are open todos in `tasks.md`.
 
 ## Delivery decisions
 
-None yet.
+### D-14 Stage 1 verifier
+Stage 1 verifier: one scenario half-tested (no digit assertion in the idle bullet); fixed by the added assertion. Undo: delete the assertion.

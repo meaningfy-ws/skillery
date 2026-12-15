@@ -242,6 +242,16 @@ def test_guardrails_idle_bullet_says_reset_point_and_ends_the_turn():
     assert not re.search(r"\d", bullet)
 
 
+def test_idle_bullet_names_the_key_and_no_number_of_minutes():
+    """Spec subagent-dispatch, scenario "The number is looked for in prose"."""
+    text = GUARDRAILS.read_text(encoding="utf-8")
+    start = text.index("**A gap past the cache")
+    bullet = text[start:].split("\n  - **")[0]
+    assert "`idle_reset_minutes`" in bullet
+    assert not re.search(r"\d", bullet), "the idle bullet holds a digit"
+    assert not re.search(r"minutes?\b", bullet.replace("`idle_reset_minutes`", ""))
+
+
 def test_note_required_for_proposed_and_assigned():
     for source in NOTE_SOURCES:
         assert any("note required" in e for e in validate(_data(_entry(source=source))))
