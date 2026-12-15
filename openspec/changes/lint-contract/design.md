@@ -123,23 +123,26 @@ tools.repo_lint.checks.skill_types:skill_type_declared, requirement: SK-1, level
 
 ## Risks / Trade-offs
 
-- **RISK-1 Catalogue shape differs** (medium, one function) → task 1.6 reads economy-rules' archived
-  design first and adapts `requirement_ids` only.
-- **RISK-2 `scenario-runner` adds a legacy-style check in parallel** (medium, a rebase) → the second to
-  land rebases; a name it added joins the frozen set as a logged `D-n`.
-- **RISK-3 Owner reverses DEC-9** (medium, small) → one branch of `probe_coverage` and its fixture.
+- **RISK-1 Catalogue shape differs** (medium) → task 1.6 reads economy-rules' archived design; adapt `requirement_ids` only.
+- **RISK-2 `scenario-runner` adds a legacy-style check** (medium) → the second to land rebases; a new name joins the frozen set as a logged `D-n`.
+- **RISK-3 Owner reverses DEC-9** (medium) → one branch of `probe_coverage` and its fixture.
 - **RISK-4 Fixture form too thin for cross-file checks** (low) → a tree holds any files.
-- **RISK-5 Fixture text trips `opencode_retired`** (low, it reads every tracked file) → no fixture needs
-  the word; the error shows at the first `make lint`.
+- **RISK-5 Fixture text trips `opencode_retired`** (low) → no fixture needs the word; `make lint` shows it.
 
 Tests moved: `test_trigger_probes_reference_real_skills`, `test_probe_expecting_a_procedure_is_an_error`
 and `test_trigger_probe_coverage_leaves_procedures_out` become the `probe_coverage` fixture (one
-`expect` per case; the procedure sits in the `pass` tree) and the real-repository run; `make test` (CI `validate` job) still proves unknown, procedure and coverage cases.
+`expect` per case; the procedure sits in the `pass` tree) and the real-repository run.
+
+## Delivery decisions
+
+- **D-12 Stage 1 checker findings.** Checker findings fixed once: INV-5 registry-error test added;
+  finding text line aligned to the spec. Under the floor, not fixed: due accepts loose ISO forms;
+  stale .gates/lint.json survives a registry error; three requirement texts over 500 chars (strict
+  validate warns). Undo: revert the fix commit.
 
 ## Open Questions
 
 - **OQ-1** Moving the lint into core (CO-3, DEC-4): a later EPIC.
-- **OQ-2** The roadmap's direct fix "trigger probes for the six skills" conflicts with DEC-9 (the
-  check reports a probe expecting a procedure): drop it, or define a procedure probe (owner).
+- **OQ-2** The roadmap fix "trigger probes for the six skills" conflicts with DEC-9: drop it, or define a procedure probe (owner).
 - **OQ-3** A check that every requirement enforced by `lint` has a check (LI-5 coverage): later.
 - **OQ-4** Order of legacy migration: each EPIC moves the legacy checks it changes (DEC-2).
