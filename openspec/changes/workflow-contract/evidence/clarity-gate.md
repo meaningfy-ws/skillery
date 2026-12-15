@@ -30,6 +30,13 @@ LARGE budget of 16,384 bytes (`skills/clarity-gate/assets/design-budgets.json`).
     waits for it (RISK-6).
   - `design.md` 16,031 bytes (LARGE budget 16,384).
 
+- run 2 (owner answers), 2026-12-15, 9.0/10, pass (planner, inline, on the changed parts only;
+  R-0005): X-11 applied (D-1 schema in YAML, read only by Python; D-4 pin through
+  `workflow-schema-keys.json`, so navigator reads JSON only; tasks 1.1, 1.2, 1.3, 1.7, 1.8; spec
+  delta), DEC-2, 11, 14, 15 now the owner's, OQ-3 and OQ-5 closed; X-12 checked: no task spends.
+  No new gap; `design.md` 16,275 bytes (budget 16,384); pinned OpenSpec strict valid, `make lint`
+  green.
+
 Scenario sign-off by the owner: skipped (R-0033); the scenarios are the spec deltas'
 `#### Scenario:` blocks.
 Accepted gaps: the item-12 residual (ids resolved through the legend) and the `devops-opponents`

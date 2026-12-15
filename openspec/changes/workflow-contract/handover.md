@@ -20,7 +20,9 @@ gate run 1 8.3/10 fail (`gate-runner`), run 2 9.0/10 pass (planner, inline;
   `next-session-note` seeds are the plan attacker's findings 2, 3 and 4 on this PLAN (failure modes
   of the note, the `sameSession` offer input and the `session:next` warning), A-1 (`NavState.offer`
   may have no reader) and X-10.
-- Owner items: OQ-3 (DEC-15), OQ-4 (DEC-2 to DEC-17, scenarios), OQ-5 (`jsonschema`), OQ-6
+- Owner answers applied (X-11, X-12; `inputs/qa.md` round 4): schema in YAML, `jsonschema`
+  approved (OQ-3, OQ-5 closed), no model spend.
+- Owner items: OQ-4 (DEC-2 to DEC-17, scenarios), OQ-6
   (opponent lists, DEC-16 ids), OQ-2 (advisory `due` dates, A-2).
 
 ## Next

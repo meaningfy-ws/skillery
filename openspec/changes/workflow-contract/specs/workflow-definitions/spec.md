@@ -1,8 +1,8 @@
 ## ADDED Requirements
 
 ### Requirement: The workflow schema is defined once in core
-The shape of a workflow file SHALL be defined by one JSON Schema,
-`skills/guardrails/assets/schemas/workflow.schema.json`. `make validate` SHALL fail when a default
+The shape of a workflow file SHALL be defined by one JSON Schema written in YAML,
+`skills/guardrails/assets/schemas/workflow.schema.yaml`, and checked with the `jsonschema` package. `make validate` SHALL fail when a default
 workflow file or a repository override in `docs/navigator/` does not validate against it (DEC-2,
 DEC-11).
 
@@ -12,8 +12,8 @@ DEC-11).
 
 ### Requirement: The navigator validator is pinned to the schema
 The navigator validator SHALL give the same verdict as the schema on every shape case of
-`tests/fixtures/workflow-schema-cases.json`, and its accepted keys and enums SHALL equal the
-schema's. Rules the schema cannot state (lens groups, gate references, regular expressions, globs)
+`tests/fixtures/workflow-schema-cases.json`, and its accepted keys and enums SHALL equal those of
+`tests/fixtures/workflow-schema-keys.json`, which SHALL equal the schema's. Rules the schema cannot state (lens groups, gate references, regular expressions, globs)
 SHALL stay the navigator's (DEC-2).
 
 #### Scenario: Schema and navigator drift apart

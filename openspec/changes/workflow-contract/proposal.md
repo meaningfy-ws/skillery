@@ -11,7 +11,7 @@ Shares `tools/repo_lint/` (`registry.yaml`, `checks/`) with `skill-types` and `a
 
 Golden-thread parents: the handbook's "Iteration contract", "Where workflows live" and "What each
 type adds" (SK-4, SK-6, SK-7, SK-12, SY-2, CO-2, C2, R1, R2), audit F-2, F-10, F-12 and re-audit
-items 2.10 and 3.1 (`../economy-rules/inputs/`); cross-cutting decisions X-1, X-2, X-4, X-6, X-8,
+items 2.10 and 3.1 (`../economy-rules/inputs/`); cross-cutting decisions X-1, X-2, X-4, X-6, X-8, X-11, X-12,
 X-10; the archived `workflow-engine` and `stage-sessions`.
 
 ## Appetite
@@ -43,14 +43,16 @@ what its phase loads and Orca has something to sequence.
 ## Key decisions
 
 DEC-1 comes from the handbook; DEC-2 to DEC-17 are by recommendation (owner away, 2026-12-15), to
-validate; DEC-11, DEC-12 and DEC-15 follow lead decisions after the plan attack. The reasoning is in
-`inputs/qa.md`.
+validate; DEC-12 follows a lead decision after the plan attack; DEC-2, DEC-11, DEC-14 and DEC-15
+are decided by the owner (X-11, 2026-12-15). The reasoning is in `inputs/qa.md`.
 
 - **DEC-1** One phase per session is the default unit; a delivery stage is one session inside
   `apply` (handbook, iteration contract; `stage-sessions` DEC-1).
-- **DEC-2** (by recommendation) The schema is `skills/guardrails/assets/schemas/workflow.schema.json`
-  (X-2); navigator keeps its validator, pinned to the schema by a shared case file and key-set test;
-  rejected: a run-time schema engine in navigator, a copy into the navigator bundle.
+- **DEC-2** (owner, X-11) The schema is JSON Schema written in YAML,
+  `skills/guardrails/assets/schemas/workflow.schema.yaml` (X-2, X-11); only Python reads it;
+  navigator keeps its validator, pinned to it by a shared case file and a key-set file the Python
+  test checks against the schema; rejected: a run-time schema engine or a YAML reader in navigator,
+  a copy into the navigator bundle.
 - **DEC-3** (by recommendation) `loads` lists skill names or `<skill>/<path>` files, each resolvable;
   an external skill resolves through `dependencies.yaml` only (navigator's register), not lint.py's
   `EXTERNAL_SKILLS`; rejected: skills only.
@@ -69,8 +71,9 @@ validate; DEC-11, DEC-12 and DEC-15 follow lead decisions after the plan attack.
   decided by recommendation (R1); rejected: listing what is decided.
 - **DEC-10** (by recommendation) A review entry may be `{"same_as": "<appetite>"}`, expanded at parse
   time; rejected: a range key.
-- **DEC-11** (by recommendation; confirmed by lead decision) The schema check uses `jsonschema`
-  (Draft 2020-12), added to the dev and CI dependencies; no fallback; rejected: an in-house subset.
+- **DEC-11** (owner, X-11) The schema check loads the YAML with PyYAML and validates with
+  `jsonschema` (Draft 2020-12), added to the dev and CI dependencies; no fallback; rejected: an
+  in-house subset.
 - **DEC-12** (by recommendation, lead decision) Navigator changes only its validator, pinned to the
   schema and accepting the new keys; the next-session note at a phase exit, a shared-session offer
   input and a `session:next` warning are cut (R-0021, X-10) and go to the roadmap as a post-MVP
@@ -78,13 +81,14 @@ validate; DEC-11, DEC-12 and DEC-15 follow lead decisions after the plan attack.
 - **DEC-13** (by recommendation) Six checks on the lint contract, one requirement each: SY-2
   (blocking at once), SK-7, SK-5 (the opponent; R2 is its parent rule), SK-12, SK-6, SK-4
   (advisory, then blocking after migration).
-- **DEC-14** (by recommendation; one mechanism by lead decision, 2026-12-15) This EPIC creates
-  `schemas/` if it does not yet exist, and the workflow schema only; `agent-contract` owns
-  `agent.schema.json`; both use `jsonschema` (DEC-11), added by whichever lands first and reused by
+- **DEC-14** (one mechanism by lead decision; format and dependency by the owner, X-11) This EPIC
+  creates `schemas/` if it does not yet exist, and the workflow schema only; `agent-contract` owns
+  `agent.schema.yaml`; both use `jsonschema` (DEC-11), added by whichever lands first and reused by
   the other; phases name roles, never agents.
-- **DEC-15** (by recommendation, lead decision) This EPIC amends `lint-contract` D-1's "standard
-  library and PyYAML only" (`openspec/changes/lint-contract/design.md#d-1`) with one exception:
-  `jsonschema` for schema checks; rejected: a subset interpreter.
+- **DEC-15** (owner, X-11: the `jsonschema` dependency is approved) This EPIC amends
+  `lint-contract` D-1's "standard library and PyYAML only"
+  (`openspec/changes/lint-contract/design.md#decisions`) with one exception: `jsonschema` for
+  schema checks; rejected: a subset interpreter.
 - **DEC-16** (by recommendation) Phases with no opponent source name a post-MVP id: release's six
   phases `release-opponents`, documentation's phases other than `cold-read` `docs-opponents`,
   devops phases with no source `devops-opponents` (all in `docs/development/roadmap.md`, the lead
@@ -115,8 +119,8 @@ validate; DEC-11, DEC-12 and DEC-15 follow lead decisions after the plan attack.
 
 ## What Changes
 
-- `skills/guardrails/assets/schemas/workflow.schema.json` (new); `requirements-dev.txt` and
-  `.github/workflows/validate.yml` gain `jsonschema`.
+- `skills/guardrails/assets/schemas/workflow.schema.yaml` (new); `requirements-dev.txt` and
+  `.github/workflows/validate.yml` (today `pip install pyyaml pytest`) gain `jsonschema`.
 - `mods/navigator/types.d.ts`, `lib/workflow.ts` (new optional keys, `same_as`), their tests.
 - The 9 `skills/*/assets/workflows/*.workflow.json`.
 - `tools/repo_lint/checks/workflow_contract.py`, six `registry.yaml` rows and fixtures.

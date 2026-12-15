@@ -21,8 +21,9 @@ code changes (DEC-12), so `offer` and `eventsOf` (CRITICAL) are not touched.
 
 ## Decisions
 
-- **D-1 Schema (DEC-2, DEC-14).** `workflow.schema.json`, Draft 2020-12, `$id`
-  `workflow.schema.json`, `$defs` for `phase`, `gate`, `review`, `activate`, `opponent`, `next`.
+- **D-1 Schema (DEC-2, DEC-14; X-11).** `workflow.schema.yaml`: JSON Schema Draft 2020-12 written
+  in YAML, read only by Python (`yaml.safe_load`, then `jsonschema`), `$id` `workflow.schema.yaml`,
+  `$defs` for `phase`, `gate`, `review`, `activate`, `opponent`, `next`.
   It states shape only: keys (`additionalProperties: false`), types, enums, `required` as navigator's
   `REQUIRED` and the phase's `id`, `owner`, `expect`, `enter`. The new keys are optional in it
   (DEC-6); the lint requires them in default files. Cross-field rules stay navigator's: lens groups
@@ -47,9 +48,11 @@ code changes (DEC-12), so `offer` and `eventsOf` (CRITICAL) are not touched.
   workflow}], invalid: [{name, origin, workflow, why}]}`, each a whole file, each invalid one breaking
   one shape rule; no case breaks a cross-field rule (navigator rejects more than the schema there).
   `tests/test_workflow_schema.py` checks every case and every default and `docs/navigator` file with
-  `jsonschema` (origin `repo` against `$defs/override`); `mods/navigator/lib/workflow-schema.test.ts`
-  (run from the repository root by `make mods`; the bundled copy carries no tests) checks every case
-  with `workflowError` and asserts the four constants equal the schema's property sets and enums.
+  `jsonschema` (origin `repo` against `$defs/override`), and asserts `workflow-schema-keys.json`
+  (`{top, phase, triggers, models}`) equals the YAML schema's property sets and enums;
+  `mods/navigator/lib/workflow-schema.test.ts` (run from the repository root by `make mods`; the
+  bundled copy carries no tests) reads only the two JSON files: every case through `workflowError`,
+  and the four constants equal the keys file. Navigator never reads YAML (X-10).
 - **D-5 Checks (`proposal.md#key-decisions` DEC-13; X-4 of the cross-cutting file).** `tools/repo_lint/checks/workflow_contract.py`, over
   `skills/*/assets/workflows/*.workflow.json` (and `docs/navigator/` for the schema check only):
 
@@ -155,7 +158,7 @@ skills/meaningfy-release/assets/workflows/release.workflow.json: phase 'merge' o
 | Failure mode | How it is detected | Expected handling |
 |---|---|---|
 | `jsonschema` not installed | import in `workflow_schema` | one blocking finding naming the package |
-| Schema file missing or not JSON | `workflow_schema` | one blocking finding naming the schema path |
+| Schema file missing or not YAML | `workflow_schema` | one blocking finding naming the schema path |
 | Workflow file not JSON | `json.loads` | `workflow_schema` finding; other checks exempt it |
 | `same_as` to alias or missing key | `expandReviews` | file error; navigator keeps the default (today's rule) |
 | `next.phase` unknown | `workflow_refs_resolve` | finding naming file, phase, target |
@@ -185,4 +188,4 @@ Tests moved: none; `workflow_criteria` and `workflow_lead` stay legacy (lint-con
 - **OQ-1** Should `loads` replace `expect`/`allow` for navigator later? Not here (X-10).
 - **OQ-2** A-2, the planner's assumption: advisory `due` = the stage-2 task's commit date plus 14
   days; the owner may set others.
-- **OQ-3** The `lint-contract` D-1 amendment (DEC-15): the owner confirms the exception.
+- **OQ-3** Closed: the owner approved `jsonschema` (X-11), so DEC-15 stands.

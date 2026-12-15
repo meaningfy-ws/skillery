@@ -228,3 +228,29 @@ below were folded by recommendation (owner away), to validate.
   `devops-opponents`, added to the roadmap by the lead before task 4.1 — because no new method is
   invented here; rejected: `{role: watch}` (it is a proponent of the check, not its opponent).
 - → DEC-16 (extended)
+
+## Round 4 (2026-12-15): owner answers
+
+Source: "Owner answers" in `../economy-rules/inputs/cross-cutting-decisions.md` (X-11 to X-19).
+
+## Q: What format is the schema, and is `jsonschema` approved?
+- Asked because: X-11 ("YAML-written JSON Schema").
+- Answer: Decided by the owner: `skills/guardrails/assets/schemas/workflow.schema.yaml`, JSON
+  Schema written in YAML, loaded with PyYAML and validated with `jsonschema`, which CI installs
+  (today `.github/workflows/validate.yml` installs only `pyyaml pytest`). The dependency is approved,
+  so OQ-3 and OQ-5 close and DEC-15 stands as the owner's.
+- → DEC-2, DEC-11, DEC-14, DEC-15
+
+## Q: How does the navigator pin work with a YAML schema?
+- Asked because: DEC-2 keeps the schema out of navigator at run time; navigator has no YAML reader.
+- Answer: Decided by recommendation, following X-11: only Python reads the YAML.
+  `tests/test_workflow_schema.py` asserts a new `tests/fixtures/workflow-schema-keys.json`
+  (`{top, phase, triggers, models}`) equals the schema's property sets and enums; navigator's
+  `workflow-schema.test.ts` reads only that file and the case file, both JSON. Rejected: a YAML
+  parser in navigator (X-10), a generated JSON copy of the schema.
+- → DEC-2; design D-4; tasks 1.3, 1.7
+
+## Q: Does anything in this PLAN spend on models (X-12)?
+- Answer: No. No task runs scenarios, evals or paid calls, and none is gated on an approval row;
+  every check is local (`make`, `pytest`, `node --test`). Recorded in `tasks.md#verification`.
+- → none
