@@ -12,7 +12,7 @@ status page, and a test fails when the page is stale.
 The repository SHALL keep its roadmap in `openspec/roadmap.yaml`: initiatives, each with an id, a
 title, optional `branch` and `notes`, and its EPICs; each EPIC with an id, a one-line `summary`,
 `starts_after` (EPIC ids) and optional `appetite` and `branch`. The file SHALL meet
-`skills/spec-stewardship/assets/roadmap.schema.yaml`, a JSON Schema written in YAML and checked with
+`openspec/schemas/roadmap-schema.yaml`, a JSON Schema written in YAML and checked with
 `jsonschema` (X-11), which allows no other key, so no position, score or date can be typed. Ids SHALL
 be unique, every `starts_after` id SHALL name an EPIC of the file, and the graph SHALL be acyclic
 (DEC-2, DEC-3, DEC-6; design D-1).

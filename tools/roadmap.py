@@ -15,7 +15,8 @@ import yaml
 
 from tools import roadmap_page, roadmap_view
 
-SCHEMA_PATH = Path(__file__).resolve().parents[1] / "skills" / "spec-stewardship" / "assets" / "roadmap.schema.yaml"
+SCHEMA_FILE = "openspec/schemas/roadmap-schema.yaml"
+SCHEMA_PATH = Path(__file__).resolve().parents[1] / SCHEMA_FILE
 ROADMAP_FILE = "openspec/roadmap.yaml"
 
 
@@ -554,7 +555,7 @@ def main(repo: Path | None = None) -> int:
 
 
 def schema_errors(doc) -> list[str]:
-    """Errors of `doc` against roadmap.schema.yaml, one per violation, sorted by path."""
+    """Errors of `doc` against roadmap-schema.yaml, one per violation, sorted by path."""
     try:
         from jsonschema import Draft202012Validator
     except ImportError:
@@ -564,7 +565,7 @@ def schema_errors(doc) -> list[str]:
     errors = []
     for err in sorted(validator.iter_errors(doc), key=lambda e: [str(p) for p in e.absolute_path]):
         path = "/".join(str(p) for p in err.absolute_path) or "(root)"
-        errors.append(f"{ROADMAP_FILE}: {path}: {err.message} — fix: match skills/spec-stewardship/assets/roadmap.schema.yaml")
+        errors.append(f"{ROADMAP_FILE}: {path}: {err.message} — fix: match {SCHEMA_FILE}")
     return errors
 
 

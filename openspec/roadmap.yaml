@@ -1,5 +1,5 @@
 # The roadmap: order and grouping only. Positions, scores and dates are derived from the change
-# folders and never typed here (skills/spec-stewardship/assets/roadmap.schema.yaml, INV-1).
+# folders and never typed here (openspec/schemas/roadmap-schema.yaml, INV-1).
 # After a change here or in a change folder: make roadmap.
 schema: roadmap/1
 initiatives:

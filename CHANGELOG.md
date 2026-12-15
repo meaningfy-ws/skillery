@@ -20,7 +20,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 - `docs/development/token-economy.md`: why the method is cheap, its target shape, how each rule is kept and the reasoning, citing requirement ids only; the method gains principle 13 "One session, one goal" and two Definition of Done lines (the iteration contract, scenario evidence), and governance points to the catalogue.
 - roadmap: `openspec/roadmap.yaml` holds the order and grouping of every EPIC (checked by
-  `skills/spec-stewardship/assets/roadmap.schema.yaml`), and `make roadmap` generates
+  `openspec/schemas/roadmap-schema.yaml`), and `make roadmap` generates
   `docs/development/roadmap.md` from it and the change folders: derived positions, a dependency
   graph and a dateless appetite view. `make test` fails on a stale page, an unlisted open change,
   a cycle, or a `Starts after:` line that disagrees with the file.

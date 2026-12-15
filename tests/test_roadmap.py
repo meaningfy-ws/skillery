@@ -12,7 +12,7 @@ import yaml
 from tools import roadmap
 
 REPO = Path(__file__).resolve().parents[1]
-SCHEMA = REPO / "skills" / "spec-stewardship" / "assets" / "roadmap.schema.yaml"
+SCHEMA = REPO / "openspec" / "schemas" / "roadmap-schema.yaml"
 
 
 def _doc(*epics, **extra):
