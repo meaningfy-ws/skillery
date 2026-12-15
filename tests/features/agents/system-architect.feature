@@ -22,6 +22,7 @@ Feature: system-architect designs a new system with the user before code
       | the system's goal and its actors        | use cases               | the system's use cases                     |
       | two candidate integration approaches    | architectural decisions | a decision record naming the chosen option |
       | the agreed decisions                    | system diagrams         | the system's context and container views   |
+      | the use cases and views agreed          | ends the session at `c4` | `decide` to `domain` waits for a fresh session |
 
   Scenario: Nothing unagreed is written, and agreed decisions stay recorded
     Given the user has agreed two architectural decisions
