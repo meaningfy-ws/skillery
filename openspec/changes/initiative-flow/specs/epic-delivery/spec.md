@@ -86,8 +86,8 @@ default, the command is the one the `merge-policy` spec describes, no CI wait ru
 refuses the merge. At step 6 only, after the hand-over note is committed and the approval (or the grant) is
 given, and where the repository has required checks, `gh pr merge <n> --auto --merge` MAY run in its
 place, so that the platform merges when the checks pass. No merge command SHALL delete the EPIC's
-branch: the next stage continues on it, and the assessment session deletes merged branches and
-worktrees (initiative-flow DEC-3). The
+branch: the next stage continues on it, and the assessment session deletes the branches and
+worktrees of archived EPICs (initiative-flow DEC-3). The
 `--auto` form SHALL NOT run when the pull request opens. The lead SHALL NOT re-read a running
 task's output. On a non-zero exit the lead SHALL first run `gh pr view <n> --json
 state,mergeStateStatus`, `gh pr checks <n>` and `gh run list --commit <sha>` to tell a red check, a check or run not yet registered or
