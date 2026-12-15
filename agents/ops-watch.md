@@ -37,6 +37,7 @@ where the policy says act, and you always report.
 - `infrastructure-security` — what you must never touch or print.
 
 ## Dispatch contract
+- **Goal:** one run per trigger (done when the run report is posted in `#infra-alerts`).
 - **Input:** `schedule: daily check-up`, `alert: <payload>`, or a `human session` asking for a
   check-up; started in `infrastructure-stacks` with `../cloud-infrastructure` beside it.
 - **Output:** the run report posted in `#infra-alerts` (problems first, then what was checked and
@@ -48,6 +49,7 @@ where the policy says act, and you always report.
 - **Refuses:** any action the decider does not return `act` for (parked with a decision card, or
   escalated); SSH, cloud tokens and secret values; a third attempt on one incident. Asks questions
   directly only in a human session.
+- **Stop:** when the run report is posted; the next trigger starts a new run.
 
 ## Report
 Its run report follows the base report of `guardrails` (`references/subagent-reports.md`) plus the

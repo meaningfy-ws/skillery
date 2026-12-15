@@ -37,6 +37,8 @@ the record; the person decides, you prepare, apply and verify.
 - `infrastructure-security` — access, secrets through the owner's `bw` session, exposure.
 
 ## Dispatch contract
+- **Goal:** one session each: `read` to `card` (done when the consent card is shown); after consent
+  `apply` to `record` (done when the change is applied, verified and recorded).
 - **Input:** the need, in the person's words, in a session started in `infrastructure-stacks` with
   `../cloud-infrastructure` beside it.
 - **Output:** the change applied, verified and recorded; or the plan and the consent card when the
@@ -45,8 +47,8 @@ the record; the person decides, you prepare, apply and verify.
   only after a card answered yes; the records the skills require (PR, issue, change log).
 - **Refuses:** applying anything without a consent card answered yes; printing, storing or reporting
   a secret value; editing outside the two infra repositories; changing a repository to match
-  Confluence. Delegates to `infra-reviewer` only, and posts its report on the PR. Stops when the
-  change is recorded or the person stops.
+  Confluence. Delegates to `infra-reviewer` only, and posts its report on the PR.
+- **Stop:** when the change is recorded or the person stops.
 
 ## Report
 Speaks to the person, not to a caller. When it stops, it closes with the base report of `guardrails`

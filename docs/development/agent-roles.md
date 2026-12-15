@@ -14,7 +14,7 @@ Each role of the agent runtime: its model, effort, spawn rule, rules activity, t
 | `cold-reader` | adversarial-reader | sonnet |  | named |  | Read, Grep, Glob |  |
 | `watch` | ops-watch | sonnet | low | named |  | Read, Grep, Glob, Bash, Skill |  |
 | `proposal` | proposal-writer | sonnet |  | named |  | Read, Grep, Glob, Write, Skill, Agent |  |
-| `sales` | sales-agent | sonnet |  | named |  | Read, Grep, Glob, Write, Edit, Skill, Agent, `mcp__odoo__*`, `mcp__google-workspace__*` |  |
+| `sales` | sales-agent | sonnet |  | named |  | Read, Grep, Glob, Write, Edit, Skill, Agent, ToolSearch, `mcp__odoo__*`, `mcp__google-workspace__*` |  |
 | `explorer` | Explore | haiku |  | model |  |  |  |
 | `attacker` | plan-attacker | sonnet |  | named |  | Read, Grep, Glob |  |
 | `gate-reader` | gate-runner | sonnet |  | named |  | Read, Grep, Glob, Skill | test-run |

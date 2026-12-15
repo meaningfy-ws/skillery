@@ -25,3 +25,21 @@ checks:
     level: advisory
     owner: skill-types lead
     due: 2026-12-15
+  - id: agent_frontmatter
+    function: tools.repo_lint.checks.agents:agent_frontmatter
+    requirement: SY-2
+    level: blocking
+  - id: agent_iteration_contract
+    function: tools.repo_lint.checks.agents:agent_iteration_contract
+    requirement: C3
+    level: blocking
+  - id: agent_mcp_deferred
+    function: tools.repo_lint.checks.agents:agent_mcp_deferred
+    requirement: BU-5
+    level: advisory
+    owner: team-lead
+    due: 2026-12-15
+  - id: role_agent_or_reason
+    function: tools.repo_lint.checks.roles:role_agent_or_reason
+    requirement: BU-4
+    level: blocking

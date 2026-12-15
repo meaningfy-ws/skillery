@@ -435,92 +435,6 @@ def _conforming(root: Path, fm_changes: dict | None = None, drop: tuple[str, ...
     return lint.agent_conformance(root)
 
 
-def test_agent_missing_field_is_flagged(tmp_path):
-    assert _conforming(tmp_path, drop=("type",)) == ["agents/x.md: missing required frontmatter field 'type'"]
-
-
-def test_agent_without_tools_needs_agent_denied_and_a_tools_string_is_still_flagged(tmp_path):
-    # lean-delivery D-10, DL-10.2: no `tools` means the agent inherits the session's tools; a written choice
-    assert _conforming(tmp_path, drop=("tools",)) == [
-        "agents/x.md: no 'tools' list and 'disallowedTools' does not deny 'Agent' "
-        "(docs/development/agent-template.md)"]
-    assert _conforming(tmp_path, {"disallowedTools": ["Write", "Agent"]}, drop=("tools",)) == []
-    assert _conforming(tmp_path, {"tools": "Read, Grep"}) == ["agents/x.md: 'tools' must be a YAML list"]
-
-
-def test_agent_bundle_field_is_flagged(tmp_path):
-    assert _conforming(tmp_path, {"bundle": "meaningfy-building"}) == [
-        "agents/x.md: frontmatter field 'bundle' is not in the agent contract (docs/development/agent-template.md)"]
-
-
-def test_agent_name_mismatch_is_flagged(tmp_path):
-    assert _conforming(tmp_path, {"name": "y"}) == ["agents/x.md: name 'y' does not match the filename"]
-
-
-def test_agent_bad_type_is_flagged(tmp_path):
-    assert _conforming(tmp_path, {"type": "worker"}) == [
-        "agents/x.md: type 'worker' is not one of delegated, lead, scheduled"]
-
-
-def test_agent_tools_string_is_flagged(tmp_path):
-    assert _conforming(tmp_path, {"tools": "Read, Grep"}) == ["agents/x.md: 'tools' must be a YAML list"]
-
-
-def test_agent_bad_color_is_flagged(tmp_path):
-    assert _conforming(tmp_path, {"color": "magenta"}) == [
-        "agents/x.md: color 'magenta' is not a Claude agent colour"]
-
-
-def test_agent_description_without_use_when_is_flagged(tmp_path):
-    assert _conforming(tmp_path, {"description": "Does one job."}) == [
-        "agents/x.md: description must say when to use the agent ('Use when …')"]
-
-
-def test_agent_description_example_block_is_flagged(tmp_path):
-    assert _conforming(tmp_path, {"description": "Does it. Use when ready. <example>hi</example>"}) == [
-        "agents/x.md: description carries <example> blocks; examples belong in "
-        "tests/features/agents/x.feature"]
-
-
-def test_lead_without_not_for_delegation_is_flagged(tmp_path):
-    assert _conforming(tmp_path, {"type": "lead", "tools": ["Read", "Agent"]}) == [
-        "agents/x.md: a lead agent's description must say 'Not for delegation'"]
-    desc = "Leads. Use when starting. Not for delegation."
-    assert _conforming(tmp_path, {"type": "scheduled", "description": desc}) == []
-
-
-def test_lead_without_agent_tool_is_flagged(tmp_path):
-    # named-workers-and-legal D-2: every lead may delegate
-    lead = {"type": "lead", "description": "Leads. Use when starting. Not for delegation."}
-    assert _conforming(tmp_path, {**lead, "tools": ["Read", "Grep"]}) == [
-        "agents/x.md: a lead agent's tools must include 'Agent' (docs/development/agent-template.md)"]
-    assert _conforming(tmp_path, {**lead, "tools": ["Read", "Agent"]}) == []
-    assert _conforming(tmp_path, {**lead, "tools": ["Read", "Agent(implementer)"]}) == []
-    assert _conforming(tmp_path, {**lead, "tools": ["Read", "AgentX"]}) == [
-        "agents/x.md: a lead agent's tools must include 'Agent' (docs/development/agent-template.md)"]
-
-
-def test_lead_edges_yield_one_sensible_error_and_non_leads_are_untouched(tmp_path):
-    lead = {"type": "lead", "description": "Leads. Use when starting. Not for delegation."}
-    no_tools = "agents/x.md: no 'tools' list and 'disallowedTools' does not deny 'Agent' "
-    assert _conforming(tmp_path, lead, drop=("tools",)) == [no_tools + "(docs/development/agent-template.md)"]
-    assert _conforming(tmp_path, {**lead, "tools": "Read, Agent"}) == ["agents/x.md: 'tools' must be a YAML list"]
-    assert _conforming(tmp_path, {**lead, "tools": ["agent"]}) == [
-        "agents/x.md: a lead agent's tools must include 'Agent' (docs/development/agent-template.md)"]
-    assert _conforming(tmp_path, {**lead, "tools": [1, None]}) == [
-        "agents/x.md: a lead agent's tools must include 'Agent' (docs/development/agent-template.md)"]
-    assert _conforming(tmp_path, {**lead, "type": "scheduled", "tools": ["Read"]}) == []
-    assert _conforming(tmp_path, {"tools": ["Read"]}) == []  # delegated
-
-
-def test_lead_that_denies_agent_is_flagged(tmp_path):
-    # D-2 "every lead may delegate": a lead whose Agent tool is denied cannot delegate
-    lead = {"type": "lead", "description": "Leads. Use when starting. Not for delegation."}
-    err = "agents/x.md: a lead agent's tools must include 'Agent' (docs/development/agent-template.md)"
-    assert _conforming(tmp_path, {**lead, "disallowedTools": ["Agent"]}, drop=("tools",)) == [err]
-    assert _conforming(tmp_path, {**lead, "tools": ["Read", "Agent"], "disallowedTools": ["Agent"]}) == [err]
-
-
 def test_agent_body_over_cap_is_flagged(tmp_path):
     cap = lint.MAX_AGENT_BODY_LINES
     filler = _GOOD_BODY.count("\n") + 1
@@ -812,13 +726,6 @@ def test_agent_with_external_and_namespaced_skills_only_passes(tmp_path):
 
 
 # ------------------------------------------------ review-implementation fixes (F-2…F-4)
-def test_agent_non_string_type_and_color_are_flagged_not_crashing(tmp_path):
-    # F-2: a list where a scalar belongs is a message, not a TypeError
-    assert _conforming(tmp_path, {"type": ["delegated"], "color": ["yellow"]}) == [
-        "agents/x.md: type '['delegated']' is not one of delegated, lead, scheduled",
-        "agents/x.md: color '['yellow']' is not a Claude agent colour"]
-
-
 def test_agent_unparsable_frontmatter_is_reported(tmp_path):
     # F-3: error-matrix row — the file is reported and skipped
     (tmp_path / "agents").mkdir()
@@ -844,12 +751,6 @@ def test_agent_contract_labels_out_of_order_are_flagged(tmp_path):
                               "- **Output:** a report.\n- **Input:** a task.")
     assert _conforming(tmp_path, body=body) == [
         "agents/x.md: dispatch contract labels are not in the order Input, Output, Side effects, Refuses"]
-
-
-def test_agent_use_when_needs_word_boundaries(tmp_path):
-    # F-4: "because when" is not "use when"
-    assert _conforming(tmp_path, {"description": "Does it because whenever asked."}) == [
-        "agents/x.md: description must say when to use the agent ('Use when …')"]
 
 
 def test_agent_feature_skill_named_outside_background_is_flagged(tmp_path):

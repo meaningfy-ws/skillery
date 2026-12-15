@@ -23,7 +23,7 @@ Cold re-writes (cache expired, 379 events, 22.2M tokens): idle gaps about 47 %, 
 | Global instructions | Keep `~/.claude/CLAUDE.md` near 350 words; move situational rules to `~/.claude/rules/*.md` with `paths:` | First call 56,291 → 53,062 tokens (−3,229, −5.7 %) |
 | Connectors | `ENABLE_CLAUDEAI_MCP_SERVERS=false` in `.claude/settings.local.json` under `env` (project-local, git-ignored) | First call 53,062 → 47,017 tokens (−6,045, −11.4 %) in this repo; removes Gmail, Slack, Drive and the like from the session |
 | Plugins | Enable only the bundles the work needs | About −3.0k in the scratch experiment |
-| Subagent instructions | `omitClaudeMd` on agents that need no project instructions | Subagent first call 9,506 → 3,651 tokens (−5,855, −62 %) on a scratch plugin agent; about −11.3k on an inline subagent. No skillery agent sets it yet; adding it is an agent change |
+| Subagent instructions | `omitClaudeMd` on agents that need no project instructions | Subagent first call 9,506 → 3,651 tokens (−5,855, −62 %) on a scratch plugin agent; about −11.3k on an inline subagent. Recorded, not adopted: the schema allows it on `delegated` agents only, and no skillery agent sets it, because the measurement on `plan-attacker` is blocked by the spend freeze (OQ-6 of `agent-contract`); adopting it is an agent change |
 
 A path-scoped rule costs nothing at start and loads when a matching file is touched (checked: reading
 a file under `openspec/` injected `git-and-spine.md`).
