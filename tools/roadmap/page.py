@@ -10,7 +10,7 @@ import re
 from html import escape
 from pathlib import Path
 
-from tools.roadmap.view import Chip, EpicRow, Group, IssueRow, Section, View
+from .view import Chip, EpicRow, Group, IssueRow, Section, View
 
 CSS_PATH = Path(__file__).with_name("page.css")
 JS_PATH = Path(__file__).with_name("page.js")
