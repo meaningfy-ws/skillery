@@ -72,7 +72,7 @@ reads the working tree only, declared by one row in `tools/repo_lint/registry.ya
 - Each finding has `file`, `line`, `message` and a `fix`; each skipped file is an `Exempt`.
 
 Spec: `openspec/specs/lint-contract/spec.md` after archive;
-[`design.md`](../../openspec/changes/lint-contract/design.md#the-check-contract) until then.
+[`design.md`](../../openspec/changes/archive/2026-12-15-lint-contract/design.md#the-check-contract) until then.
 
 ## Beyond verification
 
