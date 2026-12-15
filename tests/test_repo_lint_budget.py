@@ -187,6 +187,32 @@ def test_two_agents_may_share_a_role(tmp_path):
     assert lint.role_inventory(tmp_path) == []
 
 
+def test_no_agent_reason_string_is_accepted(tmp_path):
+    """D-7: a row may carry `no_agent_reason`, a string."""
+    _fleet(tmp_path)
+    inv = _changed(explorer={"no_agent_reason": "built-in agent"})
+    _inventory(tmp_path, inv)
+    assert lint.role_inventory(tmp_path) == []
+
+
+@pytest.mark.parametrize("value", [3, ["x"], None, True])
+def test_no_agent_reason_that_is_not_a_string_is_an_error(tmp_path, value):
+    _fleet(tmp_path)
+    _inventory(tmp_path, _changed(explorer={"no_agent_reason": value}))
+    errors = lint.role_inventory(tmp_path)
+    assert len(errors) == 1 and "explorer" in errors[0] and "no_agent_reason" in errors[0]
+
+
+def test_shipped_inventory_gives_the_eight_reasons_of_d7():
+    rows = json.loads((ROOT / INVENTORY_FILE).read_text(encoding="utf-8"))["roles"]
+    reasons = {r: row["no_agent_reason"] for r, row in rows.items() if "no_agent_reason" in row}
+    assert set(reasons) == {"fixer", "reviewer-merged", "gate-run-2", "spec-delta",
+                            "explorer", "general", "utility", "fork"}
+    assert reasons["fixer"] == "played by implementer: same card and tools"
+    assert reasons["gate-run-2"] == "run inline by the planner"
+    assert all(isinstance(v, str) and v for v in reasons.values())
+
+
 def test_agent_in_no_row_is_an_error(tmp_path):
     _fleet(tmp_path)
     _agent(tmp_path, "stranger", "sonnet", "builder", "medium")

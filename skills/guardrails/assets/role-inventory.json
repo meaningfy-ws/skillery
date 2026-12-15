@@ -35,6 +35,7 @@
     "fixer": {
       "model": "sonnet", "effort": "medium", "agents": [], "played_by": ["implementer"],
       "spawn": "named", "activity": "coding",
+      "no_agent_reason": "played by implementer: same card and tools",
       "bypass": ["git-write", "env-sync", "test-run", "containers"], "deny_commands": []},
     "reviewer-single": {
       "model": "sonnet", "agents": ["code-reviewer", "infra-reviewer"], "played_by": [],
@@ -44,6 +45,7 @@
     "reviewer-merged": {
       "model": "opus", "agents": [], "played_by": ["code-reviewer", "general-purpose"],
       "spawn": "named", "activity": "code-review",
+      "no_agent_reason": "played by code-reviewer; general-purpose only for the UX designer (epic-delivery)",
       "bypass": ["test-run"], "deny_commands": []},
     "verifier": {
       "model": "sonnet", "effort": "low", "agents": ["verifier"], "played_by": [],
@@ -72,7 +74,7 @@
       "bypass": [], "deny_commands": []},
     "explorer": {
       "model": "haiku", "agents": ["Explore"], "played_by": [],
-      "spawn": "model",
+      "spawn": "model", "no_agent_reason": "built-in agent",
       "bypass": [], "deny_commands": []},
     "attacker": {
       "model": "sonnet", "agents": ["plan-attacker"], "played_by": [],
@@ -86,23 +88,23 @@
       "bypass": ["test-run"], "deny_commands": []},
     "gate-run-2": {
       "model": "sonnet", "agents": [], "played_by": ["general-purpose"],
-      "spawn": "model",
+      "spawn": "model", "no_agent_reason": "run inline by the planner",
       "bypass": ["test-run"], "deny_commands": []},
     "spec-delta": {
       "model": "sonnet", "agents": [], "played_by": ["general-purpose"],
-      "spawn": "model",
+      "spawn": "model", "no_agent_reason": "a proponent writer at LARGE and above, not an opponent",
       "bypass": ["test-run"], "deny_commands": []},
     "general": {
       "model": null, "agents": ["general-purpose", "claude", "Plan"], "played_by": [],
-      "spawn": "model",
+      "spawn": "model", "no_agent_reason": "built-in agent",
       "bypass": ["test-run", "git-write", "env-sync", "containers"], "deny_commands": []},
     "utility": {
       "model": null, "agents": ["web-fetch", "claude-code-guide", "statusline-setup"], "played_by": [],
-      "spawn": "named",
+      "spawn": "named", "no_agent_reason": "built-in agent",
       "bypass": [], "deny_commands": []},
     "fork": {
       "model": null, "agents": ["fork"], "played_by": [],
-      "spawn": "reason",
+      "spawn": "reason", "no_agent_reason": "built-in agent",
       "bypass": ["test-run", "git-write", "env-sync", "containers"], "deny_commands": []}
   },
   "activities": [

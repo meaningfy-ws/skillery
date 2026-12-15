@@ -1607,7 +1607,7 @@ def binding_size(repo: Path) -> list[str]:
 ROLE_INVENTORY = "skills/guardrails/assets/role-inventory.json"
 _INV_TOP = ("bundles", "modes", "command_families", "every_subagent", "roles", "activities")
 _INV_ROLE_REQUIRED = ("model", "agents", "spawn", "bypass", "deny_commands")
-_INV_ROLE_OPTIONAL = ("effort", "played_by", "activity", "tools")
+_INV_ROLE_OPTIONAL = ("effort", "played_by", "activity", "tools", "no_agent_reason")
 _INV_ACTIVITY = ("activity", "agents", "use", "fallback")
 _INV_DENY = ("id", "match", "message")
 _EFFORTS = ("low", "medium", "high", "xhigh", "max")
@@ -1650,6 +1650,8 @@ def _role_errors(rid: str, row: object, families: object) -> list[str]:
         out.append(f"{p} has effort '{row['effort']}', not one of {', '.join(_EFFORTS)}")
     if "spawn" in row and row["spawn"] not in _SPAWNS:
         out.append(f"{p} has spawn '{row['spawn']}', not one of {', '.join(_SPAWNS)}")
+    if "no_agent_reason" in row and not isinstance(row["no_agent_reason"], str):
+        out.append(f"{p}: `no_agent_reason` must be a string")
     for k in ("agents", "played_by", "bypass"):
         if k in row and not _str_list(row[k]):
             out.append(f"{p}: `{k}` must be a list of strings")
