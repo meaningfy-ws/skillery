@@ -28,6 +28,4 @@ checks:
   - id: agent_iteration_contract
     function: tools.repo_lint.checks.agents:agent_iteration_contract
     requirement: C3
-    level: advisory
-    owner: team-lead
-    due: 2026-12-15
+    level: blocking
