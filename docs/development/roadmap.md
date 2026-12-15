@@ -26,7 +26,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`initiative-flow`](../../openspec/changes/initiative-flow/proposal.md) | MEDIUM | none | delivering stage 2 of 2 | — | How an initiative flows through branches, EPIC order and stage PRs. |
+| 1 | [`initiative-flow`](../../openspec/changes/archive/2026-12-15-initiative-flow/) | MEDIUM | none | archived 2026-12-15 | — | How an initiative flows through branches, EPIC order and stage PRs. |
 | 1 | [`roadmap-spine`](../../openspec/changes/archive/2026-12-15-roadmap-spine/) | MEDIUM | none | archived 2026-12-15 | — | One roadmap file with a schema, a generated page and derived positions. |
 | 2 | `roadmap-dates` | SMALL | `roadmap-spine` | candidate | — | Real dates on the roadmap, when the owner supplies them (OQ-1). |
 | 2 | `roadmap-projection` | MEDIUM | `roadmap-spine` | candidate | — | Project the roadmap into spine-wired projects (OQ-2). |
@@ -84,7 +84,7 @@ flowchart LR
     n7["orca-binding<br/>gated 9.1"]
   end
   subgraph g1["The spine of the roadmap and the initiative flow"]
-    n8["initiative-flow<br/>delivering stage 2 of 2"]
+    n8["initiative-flow<br/>archived 2026-12-15"]
     n9["roadmap-spine<br/>archived 2026-12-15"]
     n10["roadmap-dates<br/>candidate"]
     n11["roadmap-projection<br/>candidate"]
@@ -165,7 +165,7 @@ gantt
   dependency-lint · gated 9.0 :t6, 1123200, 5d
   orca-binding · gated 9.1 :t7, 1123200, 3d
   section The spine of the roadmap and the initiative flow
-  initiative-flow · delivering stage 2 of 2 :active, t8, 0, 3d
+  initiative-flow · archived 2026-12-15 :done, t8, 0, 3d
   roadmap-spine · archived 2026-12-15 :done, t9, 0, 3d
   roadmap-dates · candidate :t10, 259200, 2d
   roadmap-projection · candidate :t11, 259200, 3d
