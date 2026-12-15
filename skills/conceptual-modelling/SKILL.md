@@ -6,10 +6,9 @@ metadata:
   purpose: modelling
   area: coding
   subject: modelling
-  posture: precise
+  type: methodology
   stage: design
   maturity: stable
-  invocation: entry
 ---
 
 # Conceptual Modelling

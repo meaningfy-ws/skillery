@@ -6,10 +6,9 @@ metadata:
   purpose: software-development
   area: coding
   subject: spec-driven
-  posture: reusable
+  type: practice
   stage: shape
   maturity: stable
-  invocation: entry
 ---
 
 # Spec Stewardship

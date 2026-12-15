@@ -7,10 +7,9 @@ metadata:
   purpose: software-development
   area: coding
   subject: spec-driven
-  posture: precise
+  type: methodology
   stage: any
   maturity: experimental
-  invocation: procedure
 ---
 
 # Session retrospective

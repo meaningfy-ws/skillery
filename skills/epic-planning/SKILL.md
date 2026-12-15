@@ -6,10 +6,9 @@ metadata:
   purpose: software-development
   area: coding
   subject: spec-driven
-  posture: reusable
+  type: methodology
   stage: shape
   maturity: stable
-  invocation: entry
 ---
 
 # EPIC Planning

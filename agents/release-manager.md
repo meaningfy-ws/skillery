@@ -17,7 +17,6 @@ metadata:
   purpose: devops
   area: coding
   subject: git-release
-  posture: precise
   stage: release
   maturity: experimental
 ---

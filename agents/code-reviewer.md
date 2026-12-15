@@ -19,7 +19,6 @@ metadata:
   purpose: software-development
   area: coding
   subject: python
-  posture: precise
   stage: verify
   maturity: stable
 ---

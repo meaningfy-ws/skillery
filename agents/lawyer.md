@@ -19,7 +19,6 @@ metadata:
   purpose: contracts
   area: legal
   subject: generic
-  posture: precise
   stage: any
   maturity: experimental
 ---

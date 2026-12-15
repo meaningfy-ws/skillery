@@ -1,20 +1,20 @@
-# Hand-over: skill-types, after stage 1
+# Hand-over: skill-types, after stage 2
 
 <!-- Five headings, nothing else. Point, never copy: decisions stay in design.md.
      Saved as openspec/changes/skill-types/handover.md, the last commit of the stage's PR. -->
 
 ## Done
-Stage 1 (tasks 1.1 to 1.4, tooling ready for types), PR #572 (merged by the merge command after this note).
-Merged PRs of this EPIC: none before it.
+Stage 2 (tasks 2.1 to 2.8, the migration by bundle and the caps by type), PR #586 (merged by the merge command after this note).
+Merged PRs of this EPIC: #572 (stage 1).
 
 ## Decided since the PLAN
-D-1 (design.md, Delivery decisions): legacy snapshots re-taken with the SK-1 advisory note. Also: `skill-types` added to `openspec/changes/.design-budget-exempt` (design.md over the LARGE budget, repo precedent). The PLAN's DEC-1 to DEC-13 were taken by recommendation while the owner was away and still wait for the owner's validation (OQ-2).
+D-1, D-2, D-3 (design.md, Delivery decisions). D-2 records the owner's acceptance (2026-12-15) of OQ-1, OQ-2 and OQ-6.
 
 ## Open
-Owner todos unchanged in `tasks.md`: OQ-1 (the T-1 classification), OQ-2 (DEC-2 to DEC-13), OQ-3 (a future workflow check), OQ-6 (the reading of X-5); OQ-4 and OQ-5 have no owner yet. Three reviewer Warnings left under the floor, listed in PR #572: `facet_gaps` fails generation on a non-string `type` (untested); the delivery decision label D-1 collides with design D-1 Vocabulary; the design budget exemption was added instead of trimming 4 lines. `develop` gained scenario-runner stage 3 after the stage's gates: the PR was not rebased (no conflict), so stage 2 starts from a fresh `origin/develop`.
+none blocking. The owner said on 2026-12-15 that OQ-3 (needs a due date), OQ-4 and OQ-5 (no owner) do not block; they stay in `tasks.md`.
 
 ## Next
-Stage 2, tasks 2.1 to 2.8 (the migration by bundle, then the caps by type). Read first: tasks.md §2, design.md D-2, D-5, D-8 (DEC-12), INV-3.
+Stage 3, tasks 3.1 to 3.3 (the check blocking, and the docs); it is the last build stage, so the epic-end review set runs. Read first: tasks.md §3, design.md D-4, D-7, D-1.
 
 ## Prompt
-Start on sonnet. Act as the team lead. Deliver stage 2 of openspec/changes/skill-types from handover.md: the EPIC's worktree is `skill-types` on `feature/skill-types`, brought up to date with origin/develop first.
+On feature/skill-types: Start on sonnet. Act as the team lead. Deliver stage 3 of openspec/changes/skill-types from handover.md: the EPIC's worktree is `skill-types` on `feature/skill-types`, brought up to date with origin/develop first.

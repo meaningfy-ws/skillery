@@ -6,10 +6,9 @@ metadata:
   purpose: devops
   area: operations
   subject: delivery-infra
-  posture: precise
+  type: methodology
   stage: release
   maturity: experimental
-  invocation: entry
 ---
 
 # Infrastructure Operations

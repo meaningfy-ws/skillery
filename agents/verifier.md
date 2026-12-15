@@ -18,7 +18,6 @@ metadata:
   purpose: software-development
   area: coding
   subject: spec-driven
-  posture: precise
   stage: verify
   maturity: experimental
 ---

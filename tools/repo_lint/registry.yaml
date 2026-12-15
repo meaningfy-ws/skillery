@@ -25,6 +25,10 @@ checks:
     level: advisory
     owner: skill-types lead
     due: 2026-12-15
+  - id: description_caps
+    function: tools.repo_lint.checks.listing:description_caps
+    requirement: SK-3
+    level: blocking
   - id: agent_frontmatter
     function: tools.repo_lint.checks.agents:agent_frontmatter
     requirement: SY-2

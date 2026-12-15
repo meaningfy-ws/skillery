@@ -23,7 +23,6 @@ metadata:
   purpose: crm
   area: sales
   subject: generic
-  posture: precise
   stage: sell
   maturity: experimental
 ---

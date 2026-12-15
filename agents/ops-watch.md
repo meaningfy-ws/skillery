@@ -22,7 +22,6 @@ metadata:
   purpose: devops
   area: operations
   subject: delivery-infra
-  posture: precise
   stage: release
   maturity: experimental
 ---

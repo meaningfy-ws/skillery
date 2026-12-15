@@ -6,10 +6,9 @@ metadata:
   purpose: devops
   area: coding
   subject: git-release
-  posture: precise
+  type: methodology
   stage: release
   maturity: stable
-  invocation: entry
 ---
 
 # Meaningfy Release Lifecycle

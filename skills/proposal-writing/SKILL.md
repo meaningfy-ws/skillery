@@ -6,10 +6,9 @@ metadata:
   purpose: proposals
   area: sales
   subject: semantic-data
-  posture: profiled
+  type: practice
   stage: sell
   maturity: stable
-  invocation: entry
 ---
 
 # Proposal Writing

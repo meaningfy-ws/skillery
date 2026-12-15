@@ -18,7 +18,6 @@ metadata:
   purpose: proposals
   area: sales
   subject: semantic-data
-  posture: profiled
   stage: sell
   maturity: experimental
 ---

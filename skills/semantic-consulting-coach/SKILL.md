@@ -7,10 +7,9 @@ metadata:
   purpose: advising
   area: consulting
   subject: semantic-data
-  posture: precise
+  type: practice
   stage: advise
   maturity: stable
-  invocation: entry
 ---
 
 # Semantic Consulting Coach
