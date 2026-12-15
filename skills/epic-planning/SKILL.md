@@ -142,9 +142,15 @@ this is how an initiative becomes several, in order:
    whole EPIC starts after the other is archived. Two EPICs that only edit the same files both
    start; the second to land rebases, and its proposal says so.
 
-The session ends with each EPIC's `proposal.md` committed and its scenarios signed off; the PLAN is
-derived and gated in a fresh planning session. After slicing, each EPIC is shaped and planned in a fresh session started
-from the hand-over note (`epic-delivery`'s `assets/templates/handover.md`); the reset is mandatory.
+**Branch and checks.** The initiative's EPICs are shaped and planned on the initiative's branch
+(`meaningfy-git-workflow`), spine files only, each EPIC in its own fresh session or planner subagent,
+started from the hand-over note (`epic-delivery`'s `assets/templates/handover.md`). When planners run
+as subagents, the main session starts each LARGE PLAN's `plan-attacker` and `gate-runner`, because
+a subagent cannot start another. Before the PR, the lead checks the plans together for a file two
+EPICs edit (order named in `Starts after:`), a definition both create (one owns, one cites) and a
+skill whose summed edits pass its prose budget (both Risks name it); one log line
+`cross-check <date>: <n> clashes; fixed in <ids>`. Every change validates with the pinned OpenSpec,
+never a global one. The PR merges once every PLAN is gated and the check logged.
 
 ## Rules
 

@@ -22,6 +22,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 - guardrails and rule-learner: a stage merge inside an EPIC no longer has a session-hygiene rule of its own; the idle bullet says a gap past the cache's lifetime is a reset point and a lead with nothing to do ends its turn. The flow-delivery text test now forbids the compaction-at-merge phrases.
 - the adversarial reader (R1, R2): the author takes a piece's criteria from the owning skill's Review profile and drafts at once, with no confirmation question first; the criteria travel with the draft and the owner corrects them on receipt. A scheduled run starts the reader and never sends, and marks the draft *unread* when none can start. A profile may name several roles, read in one batch. Changed in `guardrails`' reader reference, `proposal-writing`, `contract-practice`, `executive-communication`, the post profile, `proposal-writer` and `sales-agent`, with CHK-159..CHK-162 and their scenarios; a text test (`tests/test_reader_criteria_text.py`) forbids the old wording.
+- Changed: an initiative is shaped and planned on one branch, each EPIC delivered on its own; stage merges keep the branch; notes live in files
 
 ## [4.1.1] - 2026-12-14
 

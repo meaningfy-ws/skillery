@@ -81,6 +81,11 @@ those belong to *commit messages*, not branches.
 | `release/` | `develop` | `main` **and** `develop` | `release/<version>` (e.g. `release/1.2.0`) |
 | `hotfix/`  | `main`    | `main` **and** `develop` | `hotfix/<version>` or `hotfix/<issue>` (e.g. `hotfix/1.2.1`) |
 
+*Spine work.* `feature/<initiative>` holds the shaping and planning of several EPICs, spine files
+only (`openspec/` and the roadmap), in one PR. `feature/<epic-id>` holds one EPIC from its first
+stage to its archive (a lone EPIC's shaping too), deleted once the EPIC is archived. `<initiative>`
+is a short descriptor (`token-economy-roadmap`), `<epic-id>` the change id.
+
 Prefer the ticketing system's branch-name feature (e.g. Jira) to generate a `feature/` name. The
 `release/` + `hotfix/` *lifecycle* (cut-from, back-merge, tagging) is owned by
 `meaningfy-release` — this skill owns only the branch *shape*.
