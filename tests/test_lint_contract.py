@@ -157,3 +157,49 @@ def test_registry_error_stops_before_any_check(tmp_path):
     with pytest.raises(RegistryError):
         run(tmp_path, registry=registry(tmp_path, "checks: [unclosed"), legacy=(spy,), advisory=())
     assert ran == []
+
+
+# ---- task 1.2: the legacy text output stays byte-identical (design D-2) ----
+# Both snapshots were taken from the pre-change `lint.main`; `<repo>` stands for the tree's path.
+FAILING_SNAPSHOT = (
+    "FAIL — 6 problem(s):\n"
+    "  - skill_invocation: alpha: metadata.invocation is None; it must be one of entry, reference, procedure\n"
+    "  - boundary_section_present: alpha: SKILL.md has no '## Boundary ...' section\n"
+    "  - agents_canonical_invariant: AGENTS.md is missing\n"
+    "  - agents_canonical_invariant: CLAUDE.md is missing\n"
+    "  - hooks_inventory_shape: hooks.yaml is missing\n"
+    "  - bundle_gates: bundles.yaml: cannot be read as YAML "
+    "([Errno 2] No such file or directory: '<repo>/bundles.yaml')\n"
+    "\n(assist) 1 lean body target note(s) — non-blocking:\n"
+    "  ? alpha: SKILL.md body is 10701 bytes (lean body target 6144)\n"
+)
+CLEAN_SNAPSHOT = (
+    "OK — repository self-consistent.\n"
+    "\n(assist) 1 lean body target note(s) — non-blocking:\n"
+    "  ? alpha: SKILL.md body is 10701 bytes (lean body target 6144)\n"
+)
+
+
+def _synthetic_tree(tmp_path: Path) -> Path:
+    skill = tmp_path / "skills" / "alpha"
+    skill.mkdir(parents=True)
+    body = "".join(f"Line {i} of the lean body.\n" for i in range(1, 401))
+    (skill / "SKILL.md").write_text(f"---\nname: alpha\ndescription: x\n---\n# Alpha\n{body}", encoding="utf-8")
+    return tmp_path
+
+
+def test_main_text_on_a_failing_tree_is_unchanged(tmp_path, capsys):
+    from tools.repo_lint import lint
+
+    repo = _synthetic_tree(tmp_path)
+    assert lint.main([str(repo)]) == 1
+    assert capsys.readouterr().out == FAILING_SNAPSHOT.replace("<repo>", str(repo))
+
+
+def test_main_text_on_a_clean_tree_is_unchanged(tmp_path, capsys, monkeypatch):
+    from tools.repo_lint import lint
+
+    monkeypatch.setattr(lint, "ALL_CHECKS", ())  # the clean tree: no blocking check applies
+    repo = _synthetic_tree(tmp_path)
+    assert lint.main([str(repo)]) == 0
+    assert capsys.readouterr().out == CLEAN_SNAPSHOT

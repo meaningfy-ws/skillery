@@ -2084,18 +2084,14 @@ METHOD_CHECKS = (
 )
 
 
-def _print_trigger_notes(repo: Path) -> None:
-    for label, notes in (
-        ("trigger-probe (Q4.2=B)", trigger_probe_report(repo)),
-        ("ownership-tripwire (Q5.2=B)", ownership_claim_report(repo)),
-        ("reciprocal-Related (DEC-12 advisory)", reciprocal_related_report(repo)),
-        ("lean body target", skill_size_report(repo)),
-        ("role-inventory roles without an agent", role_inventory_report(repo)),
-    ):
-        if notes:
-            print(f"\n(assist) {len(notes)} {label} note(s) — non-blocking:")
-            for n in notes:
-                print(f"  ? {n}")
+# Legacy advisory reports (label, function): run by `contract.run`, printed as non-blocking notes.
+ADVISORY_CHECKS = (
+    ("trigger-probe (Q4.2=B)", trigger_probe_report),
+    ("ownership-tripwire (Q5.2=B)", ownership_claim_report),
+    ("reciprocal-Related (DEC-12 advisory)", reciprocal_related_report),
+    ("lean body target", skill_size_report),
+    ("role-inventory roles without an agent", role_inventory_report),
+)
 
 
 # -------------------------------------------------------------- entrypoint
@@ -2107,24 +2103,16 @@ def main(argv: list[str] | None = None) -> int:
     if fix:
         for f in normalize_spec_links(repo):
             print(f"fixed spec link: {f}")
-    problems: list[str] = []
-    for check in ALL_CHECKS:
-        for p in check(repo):
-            problems.append(f"{check.__name__}: {p}")
-    if problems:
-        print(f"FAIL — {len(problems)} problem(s):")
-        for p in problems:
-            print(f"  - {p}")
-        candidates = duplicate_fact_candidates(repo)
-        if candidates:
-            print(f"\n(assist) {len(candidates)} duplicate-fact candidate(s) for manual G-DUP review:")
-            for c in candidates:
-                print(f"  ? {c}")
-        _print_trigger_notes(repo)
+    from tools.repo_lint import contract  # inside main only: `checks/` modules may import `lint` (D-1)
+
+    try:
+        report = contract.run(repo)
+    except contract.RegistryError as exc:
+        print(exc)
         return 1
-    print("OK — repository self-consistent.")
-    _print_trigger_notes(repo)
-    return 0
+    candidates = duplicate_fact_candidates(repo) if report.exit_code else []
+    sys.stdout.write(contract.render_text(report, candidates))
+    return report.exit_code
 
 
 if __name__ == "__main__":

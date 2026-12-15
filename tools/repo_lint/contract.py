@@ -140,6 +140,37 @@ def _legacy_result(fn: Callable[[Path], list[str]], repo: Path) -> CheckResult:
         return _crash(exc)
 
 
+def _line(entry: Entry, f: Finding) -> str:
+    """The text line of a finding: legacy `<name>: <message>`, contract `<file>:<line>: <message> (fix: ...)`."""
+    if entry.legacy:
+        return f"{entry.id}: {f.message}" if entry.level == "blocking" else f.message
+    where = f"{f.file}:{f.line}: " if f.line is not None else (f"{f.file}: " if f.file else "")
+    return f"{entry.id}: {where}{f.message}" + (f" (fix: {f.fix})" if f.fix else "")
+
+
+def render_text(report: Report, candidates: list[str] | tuple[str, ...] = ()) -> str:
+    """Design D-2. `candidates` are the legacy duplicate-fact lines, printed after a failing list only."""
+    blocking = [(e, f) for e in report.entries if e.level == "blocking" or _crashed(e) for f in e.result.findings]
+    out: list[str] = []
+    if blocking:
+        out.append(f"FAIL — {len(blocking)} problem(s):")
+        out += [f"  - {_line(e, f)}" for e, f in blocking]
+        if candidates:
+            out.append(f"\n(assist) {len(candidates)} duplicate-fact candidate(s) for manual G-DUP review:")
+            out += [f"  ? {c}" for c in candidates]
+    else:
+        out.append("OK — repository self-consistent.")
+    for e in report.entries:
+        if e.level == "advisory" and e.result.findings and not _crashed(e):
+            out.append(f"\n(assist) {len(e.result.findings)} {e.id} note(s) — non-blocking:")
+            out += [f"  ? {_line(e, f)}" for f in e.result.findings]
+    for e in report.entries:
+        if e.result.exempt:
+            items = "; ".join(f"{x.file} ({x.reason})" for x in e.result.exempt)
+            out.append(f"(assist) {e.id}: {len(e.result.exempt)} exempt: {items}")
+    return "\n".join(out) + "\n"
+
+
 def run(
     repo: Path,
     registry: Path = REGISTRY,
@@ -150,8 +181,7 @@ def run(
     from tools.repo_lint import lint
 
     legacy = lint.ALL_CHECKS if legacy is None else legacy
-    # ADVISORY_CHECKS arrives with task 1.2; until then there is none to run.
-    advisory = getattr(lint, "ADVISORY_CHECKS", ()) if advisory is None else advisory
+    advisory = lint.ADVISORY_CHECKS if advisory is None else advisory
     rows = load_registry(registry, reserved={fn.__name__ for fn in legacy} | {label for label, _ in advisory})
     report = Report()
     for fn in legacy:
