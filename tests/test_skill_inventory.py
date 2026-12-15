@@ -226,3 +226,64 @@ def test_oes_tc18_install_field_without_skill_raises_naming_the_entry():
     entry = {**_EXT, "name": "w/dev", "claude_install": "`npx skills add o/r --agent claude-code`"}
     with pytest.raises(ValueError, match="w/dev"):
         skill_inventory.render_dependencies([entry], "external-skills-install")
+
+
+# skill-types 1.1: the skill `type` facet, read from `skill_facets`, and the type work list.
+_FACETS = ("skill_facets:\n  type:\n    methodology: m\n    practice: p\n    policy: o\n    template: t\n"
+           "facets:\n  purpose:\n    content: c\n")
+
+
+def _plant_skill(root, name, type_=None, workflow=False, templates=None):
+    meta = "  purpose: content\n" + (f"  type: {type_}\n" if type_ else "")
+    skill = root / "skills" / name
+    skill.mkdir(parents=True)
+    (skill / "SKILL.md").write_text(f"---\nname: {name}\ndescription: D {name}.\nmetadata:\n{meta}---\nbody\n",
+                                    encoding="utf-8")
+    if workflow:
+        (skill / "assets/workflows").mkdir(parents=True)
+        (skill / "assets/workflows/w.workflow.json").write_text("{}", encoding="utf-8")
+    if templates:
+        (skill / templates).mkdir(parents=True)
+
+
+def _plant_repo(root, monkeypatch, skills):
+    (root / "facets.yaml").write_text(_FACETS, encoding="utf-8")
+    for name, kwargs in skills:
+        _plant_skill(root, name, **kwargs)
+    bundle = {"name": "b", "description": "d", "skills": [n for n, _ in skills], "agents": [],
+              "requires": [], "mods": []}
+    monkeypatch.setattr(skill_inventory, "_bundles", lambda repo: [bundle])
+    return root
+
+
+def test_type_work_list_names_mixed_skills_and_methodologies_without_workflow(tmp_path, monkeypatch):
+    repo = _plant_repo(tmp_path, monkeypatch, [
+        ("mixed", {"type_": "practice", "templates": "assets/templates"}),
+        ("pure-template", {"type_": "template", "templates": "templates"}),
+        ("bare-method", {"type_": "methodology"}),
+        ("flow-method", {"type_": "methodology", "workflow": True}),
+    ])
+    text = skill_inventory.generate(repo)
+    work = text.split("## Type work list", 1)[1].split("\n## ", 1)[0]
+    assert "| `mixed` | `practice` | `assets/templates` |" in work
+    assert "pure-template" not in work and "flow-method" not in work
+    assert "| `bare-method` | b |" in work
+
+
+def test_untyped_skill_renders_dash_and_generation_succeeds(tmp_path, monkeypatch):
+    repo = _plant_repo(tmp_path, monkeypatch, [("loose", {})])
+    text = skill_inventory.generate(repo)
+    assert "| [`loose`](../skills/loose/SKILL.md) | D loose. | `content` | `—` |" in text
+
+
+def test_unknown_skill_type_fails_generation(tmp_path, monkeypatch):
+    repo = _plant_repo(tmp_path, monkeypatch, [("odd", {"type_": "nonsense"})])
+    with pytest.raises(ValueError, match="odd: metadata.type 'nonsense'"):
+        skill_inventory.generate(repo)
+
+
+def test_type_table_lists_skills_by_type(tmp_path, monkeypatch):
+    repo = _plant_repo(tmp_path, monkeypatch, [("a", {"type_": "policy"})])
+    text = skill_inventory.generate(repo)
+    assert "### type" in text and "| `policy` | o | `a` |" in text
+    assert "### purpose" in text  # the `facets:` tables are unchanged
