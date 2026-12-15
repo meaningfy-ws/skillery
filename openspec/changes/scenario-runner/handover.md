@@ -27,4 +27,4 @@ Stage 4: first baselines and the rule (tasks 4.1 onwards; 4.2 to 4.4 run models 
 Notes: set up with `make install`; the full gates are `make validate` and `make validate-spine`.
 
 ## Prompt
-On feature/scenario-runner: Act as coordinator of stage 4 of openspec/changes/scenario-runner in meaningfy-ws/skillery: read handover.md and tasks.md, load epic-delivery, follow its stage loop; build on feature/scenario-runner in the Orca worktree scenario-runner. Runs need the owner's row A-2 in inputs/approvals.md; without it, stop and say so.
+On feature/scenario-runner: Act as coordinator of stage 4 of openspec/changes/scenario-runner in meaningfy-ws/skillery: read handover.md and tasks.md, load epic-delivery, follow its stage loop; build on feature/scenario-runner in the worktree `.worktrees/scenario-runner` of the skillery repository (worktrees live only under `.worktrees/`). Runs need the owner's row A-2 in inputs/approvals.md; without it, stop and say so.
