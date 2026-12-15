@@ -102,11 +102,14 @@ def test_a_refusal_names_the_approval_and_the_estimate():
         decide(text=HEADER)
 
 
-def test_the_approvals_file_holds_a_header_row_and_no_approval():
+def test_the_approvals_file_holds_the_owners_a1_row_and_no_other():
+    """D-26: one row, A-1; A-2 stays the owner's to write."""
     text = (REPO / "openspec/changes/scenario-runner/inputs/approvals.md").read_text()
-    assert ap.parse_rows(text) == []
+    rows = ap.parse_rows(text)
+    assert [(r.id, r.scope, r.models, r.runs, r.cap, r.ceiling) for r in rows] == [
+        ("A-1", ("shape-lint-size",), ("claude-sonnet-5-5",), 3, 8.0, 24.0)]
     with pytest.raises(ap.Refused):
-        decide(text=text)
+        decide(text=text, approval_id="A-2")
 
 
 def test_no_workflow_names_scenario_run():
