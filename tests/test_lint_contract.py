@@ -166,6 +166,8 @@ def test_registry_error_stops_before_any_check(tmp_path):
 SK1_NOTE = (
     "\n(assist) 1 skill_type_declared note(s) — non-blocking:\n"
     "  ? skill_type_declared [SK-1]: facets.yaml: no skill_facets.type — fix: add the block (D-1)\n"
+    "(assist) description_caps: 2 exempt: skills/alpha/SKILL.md (untyped: skill_type_declared reports it); "
+    "bundles.yaml (absent: sum not computed)\n"
 )
 FAILING_SNAPSHOT = (
     "FAIL — 5 problem(s):\n"

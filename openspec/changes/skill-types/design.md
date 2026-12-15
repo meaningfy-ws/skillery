@@ -212,4 +212,5 @@ caps, the sum, the uncapped procedure and the procedure left out of the sum.
 ## Delivery decisions
 
 - **D-1** Legacy snapshots re-taken with the SK-1 advisory note (stage 1): the legacy synthetic trees have no facets.yaml; the three snapshot tests now include the note. Undo: remove the note lines from the snapshots and give those trees a facets.yaml with skill_facets.type.
+- **D-3** Legacy snapshots re-taken with the SK-3 exempt line (task 2.8): the synthetic trees have an untyped skill and no bundles.yaml, so `description_caps` reports two exempt entries, shown in `SK1_NOTE`. Undo: remove those two lines from `SK1_NOTE`, or type the skill and add bundles.yaml to the trees.
 - **D-2** Owner acceptance of the open questions: on 2026-12-15 the owner accepted, in their words "I accept the recommendations in open questions", the T-1 classification (OQ-1), DEC-2 to DEC-12 and DEC-13's no-go exception (OQ-2) and the reading of X-5 (OQ-6). Undo: reopen the three boxes in `tasks.md`.
