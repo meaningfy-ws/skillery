@@ -195,6 +195,33 @@ def test_real_family_matches_id_prefix():
         assert re.match(r"^[A-Z]+", rid).group(0) == entry["family"], rid
 
 
+GUARDRAILS = REPO / "skills/guardrails/SKILL.md"
+
+
+def _led_ids(text):
+    """Ids that lead a bullet, exactly as `- **<id>.**` (D-3)."""
+    return set(re.findall(r"^\s*- \*\*((?:MP-\d|R\d+))\.\*\*", text, re.MULTILINE))
+
+
+def test_anchor_matches_exact_id_only():
+    assert _led_ids("- **R1.** x\n  - **MP-2.** y") == {"R1", "MP-2"}
+    assert _led_ids("- **R10.** x") == {"R10"}
+    assert "R1" not in _led_ids("- **R10.** x")
+    assert _led_ids("- R1. not bold\n- text **R2.** mid") == set()
+
+
+def test_guardrails_leads_each_mp_and_r_bullet_with_its_id():
+    led = _led_ids(GUARDRAILS.read_text(encoding="utf-8"))
+    for rid in ("MP-1", "MP-2", "MP-3", "MP-4", "R1", "R2"):
+        assert rid in led, rid
+
+
+def test_guardrails_no_four_eyes_checker_text_remains():
+    text = GUARDRAILS.read_text(encoding="utf-8")
+    assert "Four eyes on the work" not in text
+    assert "fresh checker" not in text
+
+
 def test_note_required_for_proposed_and_assigned():
     for source in NOTE_SOURCES:
         assert any("note required" in e for e in validate(_data(_entry(source=source))))
