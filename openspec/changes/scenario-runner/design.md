@@ -183,3 +183,10 @@ record. Spent = 0.70 + 1.00 = $1.70; a third run gets a cap of min(1.30, 1) = $1
 - **OQ-5** `evaluate-catalogue`'s PLAN cites the spend requirement (its planner; DEC-10).
 - **OQ-6** The stream field of a budget stop and the login's expiry signal: task 2.2 names both and
   records them as a D-n; tasks 1.6 and 1.7 then add the check.
+
+## Delivery decisions
+
+- **D-15** 1.6 built in the stage worktree; tester ran on its commit. Undo: none.
+- **D-16** No AGENTS.md task gate: own tests + repo_lint; full: make validate{,-spine}.
+- **D-17** 1.8 tests came after run.py (no red run); review checks coverage.
+- **D-18** Tester's 9 home_adversarial tests stay red to the fix round.
