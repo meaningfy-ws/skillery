@@ -16,6 +16,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 - guardrails: a requirements catalogue (`assets/requirements.yaml`, 51 ids: the four skill types, the meta principle MP-1..MP-4, R1, R2 and the skill, bundle, core, skillery, check and linter requirements) with a structural test. R1 now says a model spend is always escalated and nothing is spent until the owner accepts; R2 replaces the four-eyes bullet. SK-5..SK-8 and BU-1..BU-5 are proposed, awaiting the owner.
 
+- `docs/development/token-economy.md`: why the method is cheap, its target shape, how each rule is kept and the reasoning, citing requirement ids only; the method gains principle 13 "One session, one goal" and two Definition of Done lines (the iteration contract, scenario evidence), and governance points to the catalogue.
+
 ### Changed
 
 - guardrails and rule-learner: a stage merge inside an EPIC no longer has a session-hygiene rule of its own; the idle bullet says a gap past the cache's lifetime is a reset point and a lead with nothing to do ends its turn. The flow-delivery text test now forbids the compaction-at-merge phrases.

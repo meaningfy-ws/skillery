@@ -83,6 +83,10 @@ If a change helps the agent but confuses the user, it is not done.
     minimal diff, a capped report, fewer runs) says what to cut from the output; reading, finding
     the cause and checking the result are never cut. The rule is *Diligence* in
     [`guardrails`](../../skills/guardrails).
+13. **One session, one goal.** Each session is one iteration and states six fields before it starts:
+    its goal, its inputs, its done condition, its stop condition, its output and its next trigger.
+    State lives in files, so the next session starts from them. Why and which rules:
+    [`token-economy.md`](token-economy.md).
 
 ## 3. Lifecycle — skills
 
@@ -276,6 +280,7 @@ at any depth below it.
 | `docs/practice/engineering-standards/**` | hand-written | Engineering standards for Meaningfy code projects | — |
 | `docs/practice/philosophy/**` | hand-written | Essays on working with an LLM | — |
 | `docs/development/governance.md` | hand-written | Artifact types and placement rules | — |
+| `docs/development/token-economy.md` | hand-written | The token economy: why, target shape, how each rule by id is kept and where it lives, and the reasoning; cites the requirement catalogue, never restates a rule | — |
 | `docs/development/mods.md` | hand-written | The Mod type for developers: structure, state contract, bundling, checks | — |
 | `docs/development/quality.md` | hand-written | The Quality check type for developers: add a Semgrep rule, an external source or a tool, and how skillery tests them | — |
 | `docs/environment/navigator.md` | hand-written | Using the navigator mod (CLI and desktop): install, progress report, commands | — |
@@ -337,4 +342,8 @@ A skill or agent change is done when every line below is true. It is the review 
       commit, licence, date, reviewer) per [principle 4](#2-principles).
 - [ ] README row if it is a new entry point; CHANGELOG line in user language; issue referenced.
 - [ ] Fresh install shows the expected skills (release-time).
+- [ ] The iteration contract is stated (principle 13): goal, inputs, done, stop, output and next
+      trigger.
+- [ ] Scenario evidence is attached where `tests/scenarios/` holds a scenario for the change; a
+      model spend to produce it happens only after the owner accepts the lead's proposal (X-12).
 - [ ] EPIC: scenarios signed off at the PLAN gate; the trial-run acceptance recorded in `evidence/acceptance.md` before archive ([§3](#3-lifecycle--skills)).
