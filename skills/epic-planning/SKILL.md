@@ -140,7 +140,9 @@ this is how an initiative becomes several, in order:
    archived (`Starts after: <id> archived`), or `none`. No task and no stage names another EPIC's
    task or stage: a part that needs another EPIC's output is split off as a later EPIC, or the
    whole EPIC starts after the other is archived. Two EPICs that only edit the same files both
-   start; the second to land rebases, and its proposal says so.
+   start; the second to land rebases, and its proposal says so. Where the repository keeps
+   `openspec/roadmap.yaml`, record each EPIC and its `starts_after` there (`spec-stewardship`,
+   *The roadmap*), and remove the yaml `appetite` once a proposal states one.
 
 **Branch and checks.** The initiative's EPICs are shaped and planned on the initiative's branch
 (`meaningfy-git-workflow`), spine files only, each EPIC in its own fresh session or planner subagent,

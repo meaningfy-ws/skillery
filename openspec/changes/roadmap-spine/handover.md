@@ -1,28 +1,28 @@
-# Hand-over: roadmap-spine, after stage 1
+# Hand-over: roadmap-spine, after stage 2
 
 ## Done
-Stage 1, PR 545: tasks 1.1 to 1.5 (`jsonschema` in the installs, `roadmap.schema.yaml`,
-`tools/roadmap.py` with load, validate, waves, changes, position, appetite, starts-after copy;
-`tests/test_roadmap.py`, 70 cases). Local gate `PASS make validate @47e53f5`. Review
-correctness+design accepted=2 (D-11); the verifier passed the stage (verdict=pass).
+Stage 2, PR 551: tasks 2.1 to 2.5 (`render`, `drift_errors` and `main` with `make roadmap`, the real
+`openspec/roadmap.yaml` and the generated `docs/development/roadmap.md`, the `spec-stewardship` and
+`epic-planning` method text, the README register row and the CHANGELOG line). Local gate
+`PASS make validate @42508d6`; CI green. Epic-end review correctness and design: critical=0; the
+verifier passed the stage (verdict=pass).
 
 ## Decided since the PLAN
-- D-8 base branch is `develop`. D-9 `jsonschema>=4.0`. D-10 the stage 1 API of `tools/roadmap.py`.
-- D-11 review warnings 1 and 2 raised to Critical (accepted gaps scoped to the last run; one id
-  namespace for initiatives and EPICs). All in `design.md` under Delivery decisions.
+- D-12 stage 2 review: critical=0, no fixer; warnings and nits go under the floor to issue #547,
+  among them the cycle arrow (`a -> b -> a` against the spec's `A → B → A`) and the unrendered
+  `Position.note` (`gate log unread`). In `design.md` under Delivery decisions.
 
 ## Open
-- Owner items: `tasks.md` OT-1 (validate the DECs and the four group names), OT-2 (the `@manual`
-  render check), OT-5 (scenario sign-off), OT-4 (dates, later).
-- Follow-ups under the floor: #547. Stage 2's `drift_errors` must read `Changes.errors` (an id both
-  open and archived).
-- `make validate` needs `npm ci` first, or the mods type check fails on `@types/node`.
-- `initiative-flow` PR 544 also edits `skills/epic-planning/SKILL.md`: whichever merges second rebases.
-- Lead: OT-3, `initiative-flow`'s `Starts after:` (recommended: after `roadmap-spine`, DEC-7).
-- Later EPICs (DEC-9): `roadmap-dates`, `roadmap-projection`; entered as candidates in task 2.3.
+None of these blocks the archive.
+- OT-1: the owner validates DEC-1 to DEC-10 and the four group names.
+- OT-2: the owner checks that the views render on GitHub, on PR 551.
+- OT-4: dates, later.
+- Follow-ups under the floor: #547.
+- RISK-4: run `make roadmap` when develop ticks a change before the merge.
 
 ## Next
-Stage 2, task 2.1. Read first: `tasks.md` section 2 and `design.md` D-5 to D-11.
+The acceptance verdict and the archive of roadmap-spine (`spec-stewardship`, `archive`); no build
+stage remains. The later EPICs `roadmap-dates` and `roadmap-projection` start after the archive.
 
 ## Prompt
-Act as the team lead. Deliver stage 2 of openspec/changes/roadmap-spine from handover.md.
+Act as the team lead. Close roadmap-spine: run its acceptance, docs check and archive from handover.md (spec-stewardship), on feature/roadmap-spine.

@@ -18,6 +18,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - guardrails: a requirements catalogue (`assets/requirements.yaml`, 51 ids: the four skill types, the meta principle MP-1..MP-4, R1, R2 and the skill, bundle, core, skillery, check and linter requirements) with a structural test. R1 now says a model spend is always escalated and nothing is spent until the owner accepts; R2 replaces the four-eyes bullet. SK-5..SK-8 and BU-1..BU-5 are proposed, awaiting the owner.
 
 - `docs/development/token-economy.md`: why the method is cheap, its target shape, how each rule is kept and the reasoning, citing requirement ids only; the method gains principle 13 "One session, one goal" and two Definition of Done lines (the iteration contract, scenario evidence), and governance points to the catalogue.
+- roadmap: `openspec/roadmap.yaml` holds the order and grouping of every EPIC (checked by
+  `skills/spec-stewardship/assets/roadmap.schema.yaml`), and `make roadmap` generates
+  `docs/development/roadmap.md` from it and the change folders: derived positions, a dependency
+  graph and a dateless appetite view. `make test` fails on a stale page, an unlisted open change,
+  a cycle, or a `Starts after:` line that disagrees with the file.
 
 ### Changed
 
