@@ -55,8 +55,8 @@ proposed change to one is flagged for the owner.
 
 - 1a. No market brief exists: the agent drafts against the target as stated, marks it unverified and
   recommends UC-W11.
-- 3a. The draft conflicts with an existing commercial fact (for example, the Proof of Value is
-  calendar-based and not priced by man-day): the agent flags it; the owner decides, and a change goes
+- 3a. The draft conflicts with an existing commercial fact (for example, the draft's duration or
+  price basis differs from the package document): the agent flags it; the owner decides, and a change goes
   to the reference that owns the fact.
 - 7a. The owner rejects a price: the agent returns the trade-off (scope against price), never a
   silent discount.

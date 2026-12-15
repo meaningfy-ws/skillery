@@ -40,9 +40,6 @@ capabilities:
   - tag: decision-card
     owner: executive-communication
     claim_patterns: ["YES WRITES:", "at most \\*{0,2}150 words"]
-  - tag: offer-ladder
-    owner: semantic-consulting-coach
-    claim_patterns: ["4–6 weeks, calendar-boxed", "1–2 day workshop"]
   - tag: run-note-shape
     owner: sales-operations
     claim_patterns: ["not yet, can continue", "15 deals in depth"]

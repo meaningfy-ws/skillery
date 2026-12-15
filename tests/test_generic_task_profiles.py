@@ -314,7 +314,7 @@ def test_a_rob_owner_without_the_profile_section_fails():
 POINTER_FILE = "skills/sales-conversations/SKILL.md"
 POINTER_NAMES = ("executive-communication", "Review profile")
 READ_STEPS = (  # (path, Workflow step number), D-70's F-B
-    ("skills/proposal-writing/SKILL.md", 5),
+    ("skills/proposal-writing/SKILL.md", 6),
     ("skills/executive-communication/SKILL.md", 1),
 )
 READ_STEP_NAMES = ("`guardrails`", "references/adversarial-reader.md")

@@ -32,9 +32,9 @@ pipelines:
     sequence: 4
     is_won: false
     days_to_rot: 21
-    requirements: 'In this stage: shape the next contract with the champion. The ladder: a 1–2 day discovery workshop
-      then a 4–6 week Proof of Value, both paid, then Scaling (the ladder: engagement-lifecycle). Agree the lead offer, the scope outline
-      and the budget range.
+    requirements: 'In this stage: shape the next contract with the champion. Take the stages, their duration and
+      their price from the package document in hand, never from memory (`semantic-consulting-coach`, `commercial-offerings`).
+      Agree the lead offer, the scope outline and the budget range.
 
       Exit when: the champion accepts the lead offer in principle; scope outline and budget range confirmed.'
   - name: Proposal & negotiation
@@ -74,17 +74,17 @@ pipelines:
     sequence: 3
     is_won: false
     days_to_rot: 14
-    requirements: 'In this stage: send the offer for the next step (first a 1–2 day discovery workshop, usually
-      paid; later a 4–6 week Proof of Value or scaling) to the partner or the client as agreed; follow up until
-      decided.
+    requirements: 'In this stage: send the offer for the next step (the first stage of the package in hand,
+      or a later one; its duration and price come from the package document) to the partner or the client as agreed;
+      follow up until decided.
 
       Exit when: the step is agreed (order, subcontract or signed proposal) → Won.'
   - name: Won – order signed
     sequence: 4
     is_won: true
     days_to_rot: 0
-    requirements: 'Agreed. A discovery workshop agreed is already a won deal. The Proof of Value (4–6 weeks) and
-      the scaling phase are new deals in this pipeline, each with its own offer (tag Offer: …).'
+    requirements: 'Agreed. A discovery workshop agreed is already a won deal. The Proof of Value and
+      the scaling phase (the later stages of the package) are new deals in this pipeline, each with its own offer (tag Offer: …).'
 - name: Calls & Tenders
   stages:
   - name: Watch

@@ -6,7 +6,7 @@ Feature: proposal-writer turns client requirements into a sendable proposal or o
   as questions in its output, and sending is returned as a recommendation.
 
   Background:
-    Given the proposal-writer agent is installed with skills `proposal-writing`, `estimation`, `executive-communication`, `guardrails`
+    Given the proposal-writer agent is installed with skills `proposal-writing`, `estimation`, `executive-communication`, `semantic-consulting-coach`, `guardrails`
     And a client has stated requirements and asked for an offer
 
   Scenario Outline: The output depends on what the requirements answer
@@ -31,6 +31,7 @@ Feature: proposal-writer turns client requirements into a sendable proposal or o
       | request                                  | instead                                         |
       | send the proposal to the client          | the draft and a recommendation to send it       |
       | commit to a price below the estimate     | the estimate and the trade-off for the owner    |
+      | quote a price other than the package document's | the package document's price, or the missing field named |
       | decide the pricing strategy on its own   | the options, with the estimation skill's ranges |
 
   # Traces to: D-5, D-11; spec sales-method-ownership (The offer profile has one owner).

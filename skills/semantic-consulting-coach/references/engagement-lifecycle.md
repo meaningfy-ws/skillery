@@ -21,40 +21,24 @@ Discovery & Onboarding or direct-to-build, not more free discussion.
 - **Owner:** [`semantic-consulting-coach`](../SKILL.md) holds the free→paid line and coaches which
   paid path fits.
 
-## Discovery & Onboarding (paid, two depths)
+## Discovery & Onboarding (paid)
 
-A client's first paid purchase is a **single package sold at two depths**, not two products: a
-**discovery workshop** and a **Proof of Value**. Both answer "what should we do, and why?" at a
-depth the client chooses.
-
-| Tier | Duration | Best for |
-|---|---|---|
-| **Discovery workshop** | A 1–2 day workshop | a fast, expert read on the client's situation |
-| **Proof of Value** | 4–6 weeks, calendar-boxed | a safe, informed decision about what to build next |
-
-Formerly called the Light and Deep tiers. The step after a Proof of Value is **Scaling**: the build engagement it hands off to.
-
-Both tiers run a gap analysis of where the client is today against its strategic ambition. The
-discovery workshop turns it into a fast, expert read and a strategic roadmap. The Proof of Value
-turns it into the **Decision Package** (`decision-package`): a recommendation, in/out scope, a
-pilot-to-scale roadmap and a buy/build/defer call. This gap analysis is distinct from a formal
-semantic and data maturity assessment, a separate, separately sellable service.
-
-**Duration (Proof of Value):** the 4–6 weeks is **calendar-based, not effort-based**, at a fixed
-price and fixed duration. Say so beside the number, because the number alone reads as an effort
-estimate; the Proof of Value is not priced by a man-day count or a rate card.
+A client's first paid purchase is a package that answers "what should we do, and why?" at a depth
+the client chooses. **What the package is** (its names, depths, durations and prices) is a fact
+of the package document, not of this file: read it by the protocol in
+[`commercial-offerings.md`](commercial-offerings.md) and never quote it from memory.
 
 **Safeguards:** if, for reasons outside Meaningfy's control (stakeholder availability, information
-access, late decision-makers, reorganisations), the agreed outcomes cannot reasonably be reached
-within the agreed duration, Meaningfy signals this explicitly and proposes one of exactly three
-options: **a scope reduction, a short extension, or a formal stop with partial delivery**, never a
-silent overrun.
+access, late decision-makers, reorganisations), the agreed outcomes of a fixed-frame stage cannot
+reasonably be reached within the agreed duration, Meaningfy signals this explicitly and proposes
+one of exactly three options: **a scope reduction, a short extension, or a formal stop with
+partial delivery**, never a silent overrun.
 
 The skills behind it: `semantic-consulting-coach` coaches which depth fits and holds the
-free→paid line; `proposal-writing` is the **entry skill** for the Proof of Value (the offer as a
-fixed frame, the **proposal + SoW** with an explicit in/out scope); `estimation` gives it the
-numbers; `decision-package` **produces** the deliverable, including the ready-to-contract execution
-brief that hands off to a build contract.
+free→paid line; `proposal-writing` is the **entry skill** (the offer as a fixed frame, the
+**proposal + SoW** with an explicit in/out scope); `estimation` gives it the numbers;
+`decision-package` **produces** the paid decision stage's deliverable, including the
+ready-to-contract execution brief that hands off to a build contract.
 
 **Boundary:** execution is *always* a separate engagement. Discovery & Onboarding earns the right
 to say *"from here, we can execute, or you can take this and execute with someone else."*
