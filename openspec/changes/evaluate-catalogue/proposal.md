@@ -18,6 +18,13 @@
 > as over its cap after `agent-runtime` stage 2, and measures the result. The scope above is
 > otherwise unchanged; the batch A sub-batches are re-cut when this change's PLAN is re-derived.
 
+> **Logged re-shape, 2026-12-15 (owner decision, slicing Q-4 in
+> [`../economy-rules/inputs/slicing-qa.md`](../economy-rules/inputs/slicing-qa.md)).** The EPIC
+> `scenario-runner` builds the runner and takes over this change's spend rules (D-1 to D-13 where they
+> concern running and approving model runs). This change keeps its description batch and outcome
+> suites and runs them on that runner. **Starts after:** `scenario-runner` archived. The PLAN is
+> re-derived then; until that, DEC-1's schedule is replaced by this line.
+
 ## Appetite
 
 **MEDIUM, in gated batches.** Each batch is one PR with its evidence file and its own spend

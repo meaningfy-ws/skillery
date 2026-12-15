@@ -247,6 +247,7 @@ at any depth below it.
 | `docs/development/agent-roles.md` | generated | the role inventory [`role-inventory.json`](../../skills/guardrails/assets/role-inventory.json): each role's model, effort and tool ceiling | `make skill-inventory` |
 | `docs/development/catalogue-architecture.md` | hand-written | the catalogue's conceptual model (class view source `docs/development/catalogue-architecture.class.puml`), where each class lives, the area↔domain mapping, the target structure and the built agents | — |
 | `docs/future-features.md` | hand-written | the features still to build: use cases, bundle, agents and skills to build, material needed and in hand, and the change (`use_case_changes_registered` checks every partial or missing use case's change is listed) | — |
+| `docs/development/roadmap.md` | hand-written | a view of the token-economy initiative's EPICs in order; the order of record is each proposal's `Starts after:` line | — |
 | `tests/evals/README.md` | hand-written | how to run trigger sets and outcome suites, isolated and within an approved spend | — |
 | `README.md` | hand-written | What the catalogue is and how to install it | — |
 | `AGENTS.md` | hand-written | The repo operating rules for any CLI, and the pointer `CLAUDE.md` adds to | — |
