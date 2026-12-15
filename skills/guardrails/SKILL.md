@@ -38,9 +38,12 @@ already exists; this skill is the map.
 - **Rule:** an agent gets the *least* authority that lets it finish: a scoped tool list, scoped
   permissions, and explicit no-gos. High-stakes/irreversible actions
   (deploy, delete, external send, spend) require human confirmation unless durably authorised.
+  - **R1.** Decide by recommendation; escalate only what cannot be undone. A model spend is
+    always escalated: the lead proposes, the owner accepts or rejects, nothing is spent until accepted.
 - **Enforced by:** the **agent wrapper** (`agents/*.md` `tools:` list + model) and the
   **harness permission settings** (`.claude/settings.json` allow/deny). Define bounds there, not in
-  prose. The wrapper is thin; the bounds are real because the harness honours them.
+  prose. The wrapper is thin; the bounds are real because the harness honours them. R1 is listed in
+  `assets/requirements.yaml`.
 
 ### 2. Output validation — is what the agent produced well-formed and safe to use
 - **Rule:** never trust an agent's output blindly downstream. Validate shape and invariants before
@@ -111,12 +114,10 @@ already exists; this skill is the map.
   - **The adversarial reader.** Read `references/adversarial-reader.md` when a piece leaves the
     company (an offer, a contract, a public post, a client message): it adds the criteria step, the
     reader's brief and its report.
-  - **Four eyes on the work.** The report steers the coordinator's next step; it is not proof. When
-    a coherent unit of work is complete — not after every step — a fresh subagent that did not do it
-    checks it against the task's spec and intention, good practice, known anti-patterns and the
-    quality concerns that apply. In an EPIC's delivery, that subagent is the checker of each stage,
-    or the single review pass where the appetite's review set has no checker, per `epic-delivery`.
-- **Enforced by:** the binding's one-line mandate (read every session), each agent's `## Report`
+  - **R2.** Every activity has a proponent and a fresh opponent. A report steers the next step; it
+    is not proof. When a coherent unit is complete, a fresh subagent that did not do it attacks it
+    once, cold, against stated criteria. In an EPIC's delivery it is the verifier of each stage, per `epic-delivery`.
+- **Enforced by:** `assets/requirements.yaml` (R2), the binding's one-line mandate (read every session), each agent's `## Report`
   section (checked by the catalogue's own lint), and the coordinator's own judgement. The
   `no-poll-loops` (`hooks.yaml`) denies a sleep loop or tail wait, and `no-shell-edits` a file written or
   undone by Bash. No hook blocks a spawn,
@@ -124,7 +125,14 @@ already exists; this skill is the map.
   in `assets/session-thresholds.json`.
 
 ### 6. Session hygiene — keeping the context small and the cache warm
-- **Rule:** the lead of a session keeps its context as small as the work allows and resets it only
+- **Rule:** the meta principle: token cost is context size times the turns that re-send it, so keep
+  each context small, short-lived and single-purpose, with state in the repository.
+  - **MP-1.** State lives in files; sessions are disposable.
+  - **MP-2.** The coordinator routes and does not read: reports and verdicts, never code or logs.
+  - **MP-3.** One cold read per artefact; a second needs a reason the first could not answer.
+  - **MP-4.** Machines check, agents judge: only a tool's verdict and exact failures enter a context.
+
+  The lead of a session keeps its context as small as the work allows and resets it only
   at a boundary, because every turn re-sends the whole context and a reset costs one full re-read.
   - **Fresh session at a task boundary.** After a commit, a merged PR or an archived change, start
     a fresh session for the next task (a stage merge in an EPIC included). Before
@@ -140,8 +148,8 @@ already exists; this skill is the map.
     drops detail. Past `context_warn_percent` mid-step,
     finish the step, commit, then compact.
   - **Not before a quick follow-up.** A reset pays back only over many turns.
-  - **A long idle gap is a free reset point**: the prompt cache has expired anyway. The gap is
-    `idle_reset_minutes`; `idle_reset` asks for a clean working tree first.
+  - **A gap past the cache's lifetime is a reset point**, not a pause to wait in: a lead with
+    nothing to do ends its turn. The gap is `idle_reset_minutes`; `idle_reset` asks for a clean tree first.
   - **Keep the session's setup stable.** Changing the tools or connected servers, the model or the
     reasoning effort mid-session invalidates the cache; change them between sessions. A binding
     file edited mid-session takes effect only after the next reset.
@@ -153,14 +161,13 @@ already exists; this skill is the map.
     the spine and memory.
   - **Tokens decide, percent falls back.** `fresh_offer_min_tokens`, `compact_offer_tokens` and
     `context_warn_tokens` are the keys that decide where the CLI reports a token count; the
-    `*_percent` keys apply only when it does not; `rule-learner` flags a rule restarting at each stage
-    merge.
+    `*_percent` keys apply only when it does not.
   - **A tool call returns a verdict and the failures, not a log.** A gate runs through
     `quiet-gate.sh <log> <cmd>` (`epic-delivery`): the output goes to the log; the call prints
     `PASS|FAIL <cmd> @<sha7> log:<log>` and, on FAIL, at most 20 failure lines. Other commands: the
     summary form (`-q`, `--stat`, `| tail -20`); over about 40 lines, a file, read back in part.
   - **Never print a file to read it;** use Read.
-- **Enforced by:** the lead's own judgement, with navigator as a signal beside it: it reads the keys
+- **Enforced by:** `assets/requirements.yaml` (MP-1..MP-4), the lead's own judgement, with navigator as a signal beside it: it reads the keys
   above from `assets/session-thresholds.json` and advises; it never decides. The `quiet-tools`
   mod of `meaningfy-core` is the signal for the tool-output bullet: it warns, never denies. The
   per-CLI commands (fresh session, compact, context size, rewind) are in
@@ -172,7 +179,7 @@ already exists; this skill is the map.
   output, not a shallow look. Signs of a cut: a guess one read would settle, a symptom fixed with
   its cause unknown, "done" without evidence, the hard part dropped unsaid. When understanding
   outgrows the appetite, say so and ask.
-- **Enforced by:** the binding, every brief (type 5), the four-eyes check.
+- **Enforced by:** the binding, every brief (type 5), the opponent (R2).
 
 ## Quick Start
 
@@ -196,9 +203,6 @@ Recommendations: none
 Gate: the project's task gate — exit 0, 214 passed / 0 failed / 0 skipped, 38 s, on a1b2c3d; narrow: one test file
 Departures from the plan: none
 ```
-
-When the task group is done, a fresh checker subagent reviews the change against the task and the
-standard, and returns the same base report with the verifying fields.
 
 ## How to use it
 

@@ -1,20 +1,16 @@
-# Hand-over: economy-rules, after the shaping and planning session
+# Hand-over: economy-rules, after stage 1
 
 ## Done
-Shaped and planned on 2026-12-15 with the owner away: `proposal.md` (LARGE, DEC-1..DEC-17),
-`design.md`, `tasks.md` (three stages), six spec deltas, `inputs/qa.md`. Every DEC marked
-"(by recommendation)" waits for the owner's validation.
+Stage 1 (tasks 1.1-1.8) delivered in PR 540: the requirements catalogue and its test, R1, R2 and the meta principle in `guardrails`, the idle bullet, the rule-learner L-10 removal, the flow-delivery text test inverted, the `guardrails` budget exception. Full gates green at 8c9fa16e. Review: 0 Critical; 7 findings under the floor in issue 542.
 
 ## Decided since the PLAN
-Nothing yet.
+D-14 in `design.md`: the verifier's half-tested scenario is fixed by one added assertion.
 
 ## Open
-Gated: attack folded in, run 1 8.7 (fail), run 2 9.0 (pass), `evidence/clarity-gate.md`. Revised for the owner's answers X-12, X-13, X-19 (`inputs/qa.md` round 8). The owner's items are the
-open todos in `tasks.md`: accept or reject the proposed requirement set, the subscription
-assumption, whether a reader subagent counts as a model spend.
+None blocking. The owner's items stay the open todos in `tasks.md`.
 
 ## Next
-Commit the PLAN, then deliver stage 1.
+Stage 2: the reader under R1 and R2 (tasks 2.1-2.7).
 
 ## Prompt
-Act as the team lead. Deliver stage 1 of openspec/changes/economy-rules from its tasks.md.
+Act as the team lead. Deliver stage 2 of openspec/changes/economy-rules from its tasks.md.
