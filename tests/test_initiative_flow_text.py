@@ -12,6 +12,12 @@ OWNER = "skills/meaningfy-git-workflow/SKILL.md"
 PATTERNS = ("feature/<initiative>", "feature/<epic-id>")
 
 REQUIRED: dict[str, tuple[str, ...]] = {
+    "skills/epic-delivery/SKILL.md": (
+        "on its own branch",
+        "never holds the only copy",
+        "of archived epics",
+    ),
+    "skills/epic-delivery/assets/templates/handover.md": ("on <branch>:",),
     "skills/epic-planning/SKILL.md": (
         "spine files only",
         "a subagent cannot start another",
