@@ -26,7 +26,7 @@ Each task 2.1-2.6 also clears its own phrase list in `tests/test_reader_criteria
 ## 3. Stage 3: the doc and the method ([DEC-14, 17](proposal.md#key-decisions))
 
 - [x] 3.1 `docs/development/token-economy.md`, `docs/development/README.md`, `tests/test_requirements_catalogue.py`: the doc (why, target shape, mechanics, reasoning; rules by id with links), its §8 register row, and the two doc cases of the data test, written first (`design.md#d-3`, `design.md#d-12`, INV-1, INV-2)
-- [ ] 3.2 `docs/development/README.md`: principle 13 "One session, one goal" with the six fields; two §9 DoD lines (iteration contract; scenario evidence where `tests/scenarios/` holds one, a model spend only after the owner accepts the lead's proposal, X-12) (`design.md#d-12`) · small 4
+- [x] 3.2 `docs/development/README.md`: principle 13 "One session, one goal" with the six fields; two §9 DoD lines (iteration contract; scenario evidence where `tests/scenarios/` holds one, a model spend only after the owner accepts the lead's proposal, X-12) (`design.md#d-12`) · small 4
 - [ ] 3.3 `docs/development/governance.md`, `docs/development/roadmap.md`, `CHANGELOG.md`: one pointer to the catalogue, the EPIC's roadmap state, the stage's line (`design.md#d-12`) · small 4
 
 ## Open todos
