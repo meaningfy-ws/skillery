@@ -17,7 +17,6 @@ metadata:
   purpose: modelling
   area: coding
   subject: modelling
-  posture: precise
   stage: design
   maturity: experimental
 ---
