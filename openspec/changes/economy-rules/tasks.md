@@ -32,7 +32,7 @@ Each task 2.1-2.6 also clears its own phrase list in `tests/test_reader_criteria
 ## Open todos
 
 - [ ] The owner accepts or rejects the proposed requirement set (SK-5..SK-8, BU-1..BU-5, `source: proposed`; X-13), and confirms that "recruitment rule set" meant the requirement set (RISK-3).
-- [ ] The owner confirms whether a reader subagent inside a working session counts as a model spend under X-12 (read here as no: X-12 covers eval and scenario runs, X-7) (RISK-4).
+- [x] The owner confirms whether a reader subagent inside a working session counts as a model spend under X-12: no (owner, 2026-12-15: "a reader subagent is not spend") (RISK-4).
 - [ ] The owner confirms that Meaningfy sessions run on a subscription, the assumption behind keeping `idle_reset_minutes` at 60 (DEC-9).
 - [ ] The owner validates every DEC marked "(by recommendation)" ([`inputs/qa.md`](inputs/qa.md), [proposal](proposal.md#key-decisions)), DEC-11's reader cost in scheduled sales runs first (RISK-4).
 - [ ] Comments in `tests/features/epic-delivery.feature` and `tests/features/team-lead.feature` cite the retired spec name "One session runs an EPIC..."; a direct PR, outside this EPIC's files.

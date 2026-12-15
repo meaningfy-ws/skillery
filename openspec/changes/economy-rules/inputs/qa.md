@@ -148,7 +148,7 @@ These answers are the owner's, not recommendations.
 
 ## Q: Where does the no-spend rule live?
 - Asked because: X-7 tied model spend to an approved estimate; the owner restated it.
-- Answer: The owner (X-12, X-19): it is method, so it goes into a skill: R1 in `guardrails` §1 says a model spend is always escalated, the lead proposes and the owner accepts or rejects, nothing is spent until accepted. R1's catalogue statement names it, so no new id. It costs bytes in `guardrails`; D-5's fallback covers it. Read here: a reader subagent inside a working session is not a model spend under X-12 (to confirm; open todo).
+- Answer: The owner (X-12, X-19): it is method, so it goes into a skill: R1 in `guardrails` §1 says a model spend is always escalated, the lead proposes and the owner accepts or rejects, nothing is spent until accepted. R1's catalogue statement names it, so no new id. It costs bytes in `guardrails`; D-5's fallback covers it. A reader subagent inside a working session is not a model spend under X-12 (owner, 2026-12-15: "a reader subagent is not spend").
 - → DEC-7, DEC-14, design D-4
 
 ## Q: Does F-11 split into its own EPIC?

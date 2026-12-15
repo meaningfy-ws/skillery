@@ -27,7 +27,7 @@ lead's; where one changes an `X-n` above, the row says so and the citing EPICs a
 | Id | Decision | Owner's words | Changes |
 |---|---|---|---|
 | X-11 | The schemas are JSON Schema written in YAML: `skills/guardrails/assets/schemas/workflow.schema.yaml` and `agent.schema.yaml`, validated with the `jsonschema` package, which CI installs. | "YAML-written JSON Schema" | X-2 (file format); `workflow-contract`, `agent-contract`; the `jsonschema` dependency is approved. |
-| X-12 | No model spend for now. The lead proposes a spend; the owner accepts or rejects it. Every task gated on an approval row stays blocked. | "propose and i will accept/reject (for now no spendings)" | X-7 (no spend at all until a proposal is accepted). |
+| X-12 | No model spend for now. The lead proposes a spend; the owner accepts or rejects it. Every task gated on an approval row stays blocked. | "propose and i will accept/reject (for now no spendings)"; "a reader subagent is not spend" (subagents inside a working session are not a spend; scenario, eval and other paid runs are) | X-7 (no spend at all until a proposal is accepted). |
 | X-13 | The lead proposes the requirement set (SK, BU and the rest) for the owner to accept or reject; entries are marked "proposed by the lead" instead of "inferred". | "you propose a recruitment rule set" (read as the requirement set; to confirm) | `economy-rules` D-1. |
 | X-14 | Orca runs locally; a server deployment is a later EPIC. | "for now we use Orca locally, as a local setup, we will deploy it to a server later" | Confirms X-9. |
 | X-15 | `dependency-lint` is built as planned and evolves afterwards. | "dependency lint will evolve, we need to build it first" | none |
