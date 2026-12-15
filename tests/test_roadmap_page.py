@@ -418,3 +418,78 @@ def test_a_source_error_writes_no_page(tmp_path):
 
 def test_committed_html_page_is_fresh():
     assert roadmap.drift_errors(REPO) == []
+
+
+# ---------- roadmap-status-label: deferred and waiting are not delivering ----------
+
+_ONE_OPEN = "## 1. A\n\n- [x] 1.1 a\n\n## 2. B\n\n- [ ] 2.1 b\n"
+
+
+def _deferred_doc(*epics):
+    doc = _doc(*epics)
+    doc["groups"].append({"id": "deferred-epics", "title": "Deferred EPICs", "kind": "epics"})
+    return doc
+
+
+def _row(view, id_):
+    return next(e for e in view.epics if e.id == id_)
+
+
+def test_a_deferred_epic_with_a_checked_task_reads_deferred_and_builds_nothing(tmp_path):
+    _change(tmp_path, "park", tasks=_ONE_OPEN)
+    row = _row(_view(tmp_path, _deferred_doc(_epic("park", group="deferred-epics"))), "park")
+    assert row.position == "deferred, stage 2 of 2"
+    assert [c.state for c in row.chips] == ["done", "wait"]
+
+
+def test_an_epic_behind_an_unarchived_predecessor_reads_waiting(tmp_path):
+    _change(tmp_path, "base", tasks="## 1. A\n\n- [ ] 1.1 a\n")
+    _change(tmp_path, "next", tasks=_ONE_OPEN)
+    row = _row(_view(tmp_path, _doc(_epic("base"), _epic("next", ["base"]))), "next")
+    assert row.position == "waiting for base, stage 2 of 2"
+    assert [c.state for c in row.chips] == ["done", "wait"]
+
+
+def test_waiting_names_every_unarchived_predecessor_and_skips_archived_ones(tmp_path):
+    _change(tmp_path, "done", tasks="## 1. A\n\n- [x] 1.1 a\n", archived="2026-01-02")
+    _change(tmp_path, "b1", tasks="## 1. A\n\n- [ ] 1.1 a\n")
+    _change(tmp_path, "b2", tasks="## 1. A\n\n- [ ] 1.1 a\n")
+    _change(tmp_path, "next", tasks=_ONE_OPEN)
+    doc = _doc(_epic("done"), _epic("b1"), _epic("b2"), _epic("next", ["done", "b1", "b2"]))
+    assert _row(_view(tmp_path, doc), "next").position == "waiting for b1, b2, stage 2 of 2"
+
+
+def test_an_epic_whose_predecessors_are_all_archived_still_reads_delivering(tmp_path):
+    _change(tmp_path, "base", tasks="## 1. A\n\n- [x] 1.1 a\n", archived="2026-01-02")
+    _change(tmp_path, "next", tasks=_ONE_OPEN)
+    row = _row(_view(tmp_path, _doc(_epic("base"), _epic("next", ["base"]))), "next")
+    assert (row.position, [c.state for c in row.chips]) == ("delivering stage 2 of 2", ["done", "build"])
+
+
+def test_deferred_beats_waiting_and_archived_beats_deferred(tmp_path):
+    _change(tmp_path, "base", tasks="## 1. A\n\n- [ ] 1.1 a\n")
+    _change(tmp_path, "park", tasks=_ONE_OPEN)
+    _change(tmp_path, "gone", tasks=_ONE_OPEN, archived="2026-01-02")
+    doc = _deferred_doc(
+        _epic("base"), _epic("park", ["base"], group="deferred-epics"), _epic("gone", ["base"], group="deferred-epics")
+    )
+    view = _view(tmp_path, doc)
+    assert _row(view, "park").position == "deferred, stage 2 of 2"
+    assert _row(view, "gone").position.startswith("archived")
+
+
+def test_an_epic_with_no_checked_task_keeps_its_plain_position_even_when_deferred(tmp_path):
+    _change(tmp_path, "park", design=True, tasks="## 1. A\n\n- [ ] 1.1 a\n", gate="run 1, 2026-12-01: 9.2/10 pass\n")
+    row = _row(_view(tmp_path, _deferred_doc(_epic("park", group="deferred-epics"))), "park")
+    assert row.position == "gated 9.2"
+
+
+def test_the_markdown_page_and_gantt_do_not_mark_deferred_or_waiting_epics_active(tmp_path):
+    _change(tmp_path, "base", tasks="## 1. A\n\n- [x] 1.1 a\n- [ ] 1.2 b\n")
+    _change(tmp_path, "park", tasks=_ONE_OPEN)
+    _change(tmp_path, "next", tasks=_ONE_OPEN)
+    doc = _deferred_doc(_epic("base"), _epic("park", group="deferred-epics"), _epic("next", ["base"]))
+    page = roadmap.render(tmp_path, doc, roadmap.changes(tmp_path))
+    assert "| deferred, stage 2 of 2 |" in page and "| waiting for base, stage 2 of 2 |" in page
+    assert "park · deferred, stage 2 of 2 :t" in page and "next · waiting for base, stage 2 of 2 :t" in page
+    assert "base · delivering stage 1 of 1 :active" in page

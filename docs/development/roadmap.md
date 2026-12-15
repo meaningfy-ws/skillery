@@ -28,10 +28,10 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 |---|---|---|---|---|---|---|
 | 1 | [`initiative-flow`](../../openspec/changes/archive/2026-12-15-initiative-flow/) | MEDIUM | none | archived 2026-12-15 | — | How an initiative flows through branches, EPIC order and stage PRs. |
 | 1 | [`roadmap-spine`](../../openspec/changes/archive/2026-12-15-roadmap-spine/) | MEDIUM | none | archived 2026-12-15 | — | One roadmap file with a schema, a generated page and derived positions. |
+| 1 | [`roadmap-status-label`](../../openspec/changes/roadmap-status-label/proposal.md) | SMALL | none | shaped | — | The roadmap labels a deferred EPIC deferred and one that waits for another EPIC waiting, not delivering. |
 | 2 | `roadmap-dates` | SMALL | `roadmap-spine` | candidate | — | Real dates on the roadmap, when the owner supplies them (OQ-1). |
 | 2 | `roadmap-projection` | MEDIUM | `roadmap-spine` | candidate | — | Project the roadmap into spine-wired projects (OQ-2). |
 | 2 | `acceptance-report` | SMALL | `initiative-flow` | candidate | — | At an EPIC's close, a plain-language report in `evidence/acceptance-report.md` (what, how, decisions to vet, demo and its assessment, measures) in a close PR before the owner's accept; moves the rule from the Orca bot's prompt into `epic-delivery`. |
-| 1 | [`roadmap-status-label`](../../openspec/changes/roadmap-status-label/proposal.md) | SMALL | none | shaped | — | The roadmap labels deferred and waiting EPICs as what they are. |
 
 ## Token economy, after the MVP (candidates, no proposal yet)
 
@@ -62,9 +62,9 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`evidence-scope`](../../openspec/changes/evidence-scope/proposal.md) | MEDIUM | none | delivering stage 1 of 3 | — | A pass says what it covers; a rule with one reference file. |
-| 3 | [`evaluate-catalogue`](../../openspec/changes/evaluate-catalogue/proposal.md) | MEDIUM | `scenario-runner` | delivering stage 3 of 5 | — | Measured revision of the catalogue on Haiku, in gated batches. |
+| 3 | [`evaluate-catalogue`](../../openspec/changes/evaluate-catalogue/proposal.md) | MEDIUM | `scenario-runner` | waiting for scenario-runner, stage 3 of 5 | — | Measured revision of the catalogue on Haiku, in gated batches. |
 | 1 | [`context-economy`](../../openspec/changes/context-economy/proposal.md) | — | none | sliced | — | Evidence stage, the measurement of token use across sessions. |
-| 1 | [`commercial-portfolio`](../../openspec/changes/commercial-portfolio/proposal.md) | LARGE | none | delivering stage 1 of 5 | — | More than one commercial package, with a package structure. |
+| 1 | [`commercial-portfolio`](../../openspec/changes/commercial-portfolio/proposal.md) | LARGE | none | deferred, stage 1 of 5 | — | More than one commercial package, with a package structure. |
 
 ## Tickets and issues
 
@@ -90,10 +90,10 @@ flowchart LR
   subgraph g1["The spine of the roadmap and the initiative flow"]
     n8["initiative-flow<br/>archived 2026-12-15"]
     n9["roadmap-spine<br/>archived 2026-12-15"]
-    n10["roadmap-dates<br/>candidate"]
-    n11["roadmap-projection<br/>candidate"]
-    n12["acceptance-report<br/>candidate"]
-    n13["roadmap-status-label<br/>shaped"]
+    n10["roadmap-status-label<br/>shaped"]
+    n11["roadmap-dates<br/>candidate"]
+    n12["roadmap-projection<br/>candidate"]
+    n13["acceptance-report<br/>candidate"]
   end
   subgraph g2["Token economy, after the MVP (candidates, no proposal yet)"]
     n14["review-profiles<br/>candidate"]
@@ -113,9 +113,9 @@ flowchart LR
   end
   subgraph g3["Other open changes"]
     n28["evidence-scope<br/>delivering stage 1 of 3"]
-    n29["evaluate-catalogue<br/>delivering stage 3 of 5"]
+    n29["evaluate-catalogue<br/>waiting for scenario-runner, stage 3 of 5"]
     n30["context-economy<br/>sliced"]
-    n31["commercial-portfolio<br/>delivering stage 1 of 5"]
+    n31["commercial-portfolio<br/>deferred, stage 1 of 5"]
   end
   n0 --> n1
   n0 --> n2
@@ -126,9 +126,9 @@ flowchart LR
   n4 --> n6
   n4 --> n7
   n5 --> n7
-  n9 --> n10
   n9 --> n11
-  n8 --> n12
+  n9 --> n12
+  n8 --> n13
   n3 --> n14
   n4 --> n15
   n14 --> n15
@@ -172,10 +172,10 @@ gantt
   section The spine of the roadmap and the initiative flow
   initiative-flow · archived 2026-12-15 :done, t8, 0, 3d
   roadmap-spine · archived 2026-12-15 :done, t9, 0, 3d
-  roadmap-dates · candidate :t10, 259200, 2d
-  roadmap-projection · candidate :t11, 259200, 3d
-  acceptance-report · candidate :t12, 259200, 2d
-  roadmap-status-label · shaped :t13, 0, 2d
+  roadmap-status-label · shaped :t10, 0, 2d
+  roadmap-dates · candidate :t11, 259200, 2d
+  roadmap-projection · candidate :t12, 259200, 3d
+  acceptance-report · candidate :t13, 259200, 2d
   section Token economy, after the MVP (candidates, no proposal yet)
   review-profiles · candidate :t14, 1123200, 5d
   commercial-opponents · candidate :t15, 1555200, 5d
@@ -193,7 +193,7 @@ gantt
   next-session-note · candidate :t27, 1123200, 3d
   section Other open changes
   evidence-scope · delivering stage 1 of 3 :active, t28, 0, 3d
-  evaluate-catalogue · delivering stage 3 of 5 :active, t29, 864000, 3d
+  evaluate-catalogue · waiting for scenario-runner, stage 3 of 5 :t29, 864000, 3d
   context-economy · sliced :t30, 0, 1d
-  commercial-portfolio · delivering stage 1 of 5 :active, t31, 0, 5d
+  commercial-portfolio · deferred, stage 1 of 5 :t31, 0, 5d
 ```
