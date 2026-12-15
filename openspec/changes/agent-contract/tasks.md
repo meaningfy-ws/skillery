@@ -10,21 +10,21 @@
 
 ## 2. Stage 2: Goal and Stop in every agent (DEC-3, 4, 11, 12)
 
-- [ ] 2.1 `tools/repo_lint/checks/agents.py` (`agent_iteration_contract`), its `registry.yaml` row (`C3`, advisory, `owner: team-lead`, `due` = stage 2's start date from its hand-over), `tests/lint_fixtures/agent_iteration_contract.yaml`: one `expect` per INV-3 path; pass tree a lead with a two-range goal over a four-phase workflow, a lead with a single first-phase goal, a delegated and a scheduled agent (`design.md#d-5`, INV-3). Impact: new symbols only; reads `_FENCED` · small 60
-- [ ] 2.2 `agents/release-manager.md`, `tests/features/agents/release-manager.feature`: Goal and Stop per its D-4 row; Glue step 3 moves into Stop; the D-9 row "ends the session at <phase>", phase from D-4 (`design.md#d-4`, `design.md#d-9`) · small 0
-- [ ] 2.3 `agents/technical-writer.md`, `tests/features/agents/technical-writer.feature`: as 2.2, its D-4 and D-9 rows (`design.md#d-4`, `design.md#d-9`) · small 0
-- [ ] 2.4 `agents/team-lead.md`, `tests/features/agents/team-lead.feature`: Goal per its D-4 row; `## Skills` names `spec-stewardship` loaded on demand for the close; the D-9 row for the close (`design.md#d-4`, `design.md#d-9`, re-audit 1.4) · small 0
-- [ ] 2.5 `agents/devops-engineer.md`, `tests/features/agents/devops-engineer.feature`: as 2.2, its D-4 and D-9 rows (`design.md#d-4`, `design.md#d-9`) · small 0
-- [ ] 2.6 `agents/system-architect.md`, `tests/features/agents/system-architect.feature`: as 2.2, its D-4 and D-9 rows (`design.md#d-4`, `design.md#d-9`) · small 0
-- [ ] 2.7 `agents/conceptual-modeller.md`, `tests/features/agents/conceptual-modeller.feature`: as 2.2, its D-4 and D-9 rows (`design.md#d-4`, `design.md#d-9`) · small 0
-- [ ] 2.8 `agents/epic-planner.md`, `tests/features/agents/epic-planner.feature`: as 2.2, one D-9 row per session of its D-4 row; Glue step 2 moves into Stop (`design.md#d-4`, `design.md#d-9`) · small 0
-- [ ] 2.9 `agents/lawyer.md`, `tests/features/agents/lawyer.feature`: as 2.2, its D-4 and D-9 rows; the D-9 merge, body at most 40 lines (`design.md#d-4`, `design.md#d-9`, RISK-3) · small 0
-- [ ] 2.10 `agents/adversarial-reader.md`, `agents/gate-runner.md`, `agents/plan-attacker.md`: Goal = the one run of **Input**, Stop = today's refusal and return (`design.md#d-4`) · small 0
-- [ ] 2.11 `agents/verifier.md`, `agents/infra-reviewer.md`, `agents/proposal-writer.md`: as 2.10 (`design.md#d-4`) · small 0
-- [ ] 2.12 `agents/implementer.md`: as 2.10; its D-9 merges, no meaning change, body at most 40 lines (`design.md#d-9`, RISK-3) · small 0
-- [ ] 2.13 `agents/code-reviewer.md`: as 2.12 (`design.md#d-9`, RISK-3) · small 0
-- [ ] 2.14 `agents/ops-watch.md`, `agents/sales-agent.md`: Goal one run per trigger (`design.md#d-4`) · small 0
-- [ ] 2.15 `tools/repo_lint/registry.yaml`: `agent_iteration_contract` blocking, `owner` and `due` dropped; the real-repository run gives no finding (`design.md#d-5`, X-4) · small 1
+- [x] 2.1 `tools/repo_lint/checks/agents.py` (`agent_iteration_contract`), its `registry.yaml` row (`C3`, advisory, `owner: team-lead`, `due` = stage 2's start date from its hand-over), `tests/lint_fixtures/agent_iteration_contract.yaml`: one `expect` per INV-3 path; pass tree a lead with a two-range goal over a four-phase workflow, a lead with a single first-phase goal, a delegated and a scheduled agent (`design.md#d-5`, INV-3). Impact: new symbols only; reads `_FENCED` · small 60
+- [x] 2.2 `agents/release-manager.md`, `tests/features/agents/release-manager.feature`: Goal and Stop per its D-4 row; Glue step 3 moves into Stop; the D-9 row "ends the session at <phase>", phase from D-4 (`design.md#d-4`, `design.md#d-9`) · small 0
+- [x] 2.3 `agents/technical-writer.md`, `tests/features/agents/technical-writer.feature`: as 2.2, its D-4 and D-9 rows (`design.md#d-4`, `design.md#d-9`) · small 0
+- [x] 2.4 `agents/team-lead.md`, `tests/features/agents/team-lead.feature`: Goal per its D-4 row; `## Skills` names `spec-stewardship` loaded on demand for the close; the D-9 row for the close (`design.md#d-4`, `design.md#d-9`, re-audit 1.4) · small 0
+- [x] 2.5 `agents/devops-engineer.md`, `tests/features/agents/devops-engineer.feature`: as 2.2, its D-4 and D-9 rows (`design.md#d-4`, `design.md#d-9`) · small 0
+- [x] 2.6 `agents/system-architect.md`, `tests/features/agents/system-architect.feature`: as 2.2, its D-4 and D-9 rows (`design.md#d-4`, `design.md#d-9`) · small 0
+- [x] 2.7 `agents/conceptual-modeller.md`, `tests/features/agents/conceptual-modeller.feature`: as 2.2, its D-4 and D-9 rows (`design.md#d-4`, `design.md#d-9`) · small 0
+- [x] 2.8 `agents/epic-planner.md`, `tests/features/agents/epic-planner.feature`: as 2.2, one D-9 row per session of its D-4 row; Glue step 2 moves into Stop (`design.md#d-4`, `design.md#d-9`) · small 0
+- [x] 2.9 `agents/lawyer.md`, `tests/features/agents/lawyer.feature`: as 2.2, its D-4 and D-9 rows; the D-9 merge, body at most 40 lines (`design.md#d-4`, `design.md#d-9`, RISK-3) · small 0
+- [x] 2.10 `agents/adversarial-reader.md`, `agents/gate-runner.md`, `agents/plan-attacker.md`: Goal = the one run of **Input**, Stop = today's refusal and return (`design.md#d-4`) · small 0
+- [x] 2.11 `agents/verifier.md`, `agents/infra-reviewer.md`, `agents/proposal-writer.md`: as 2.10 (`design.md#d-4`) · small 0
+- [x] 2.12 `agents/implementer.md`: as 2.10; its D-9 merges, no meaning change, body at most 40 lines (`design.md#d-9`, RISK-3) · small 0
+- [x] 2.13 `agents/code-reviewer.md`: as 2.12 (`design.md#d-9`, RISK-3) · small 0
+- [x] 2.14 `agents/ops-watch.md`, `agents/sales-agent.md`: Goal one run per trigger (`design.md#d-4`) · small 0
+- [x] 2.15 `tools/repo_lint/registry.yaml`: `agent_iteration_contract` blocking, `owner` and `due` dropped; the real-repository run gives no finding (`design.md#d-5`, X-4) · small 1
 
 ## 3. Stage 3: tools and roles (DEC-1, 8, 9, 12)
 

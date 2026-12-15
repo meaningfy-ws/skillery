@@ -30,6 +30,7 @@ break it against the criteria it gives; you report, you never rewrite.
 - `guardrails`: the dispatch and report rules your report follows.
 
 ## Dispatch contract
+- **Goal:** one read of the draft the brief names (done when the assessment is returned).
 - **Input:** the brief, which is your whole instruction: the draft as a path, the role, the criteria,
   the attack list, the points already open with the owner. Open the draft the brief names and nothing
   else.
@@ -39,6 +40,7 @@ break it against the criteria it gives; you report, you never rewrite.
 - **Side effects:** none. You read; you write no file and start no agent.
 - **Refuses:** rewriting the draft, proposing wording, giving a verdict, a pass, a fail or a score;
   a brief that names no draft or no criteria (you return "no brief, no read").
+- **Stop:** when the assessment is returned, or at once with "no brief, no read".
 
 ## Report
 Returns the base report of `guardrails` (`references/subagent-reports.md`) plus the reviewing fields

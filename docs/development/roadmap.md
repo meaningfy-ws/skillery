@@ -18,7 +18,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 2 | [`scenario-runner`](../../openspec/changes/scenario-runner/proposal.md) | LARGE | `economy-rules` | delivering stage 4 of 4 | — | Behavioural evidence for skills, with a mock-scenario runner, a layout and a baseline store. |
 | 3 | [`skill-types`](../../openspec/changes/skill-types/proposal.md) | LARGE | `lint-contract` | gated 9 | — | The four skill types and their facets, migrated across all skills and agents. |
 | 3 | [`workflow-contract`](../../openspec/changes/workflow-contract/proposal.md) | LARGE | `lint-contract` | gated 9.0 | — | One workflow file shared by the skill prose, navigator and Orca. |
-| 3 | [`agent-contract`](../../openspec/changes/agent-contract/proposal.md) | LARGE | `lint-contract` | delivering stage 2 of 4 | — | One-stage scope for the delivery agents and a schema for agent files. |
+| 3 | [`agent-contract`](../../openspec/changes/agent-contract/proposal.md) | LARGE | `lint-contract` | delivering stage 3 of 4 | — | One-stage scope for the delivery agents and a schema for agent files. |
 | 4 | [`dependency-lint`](../../openspec/changes/dependency-lint/proposal.md) | LARGE | `skill-types`, `workflow-contract` | gated 9.0 | — | A lint layer of six checks over one reference graph, so a bundle declares its dependencies. |
 | 4 | [`orca-binding`](../../openspec/changes/orca-binding/proposal.md) | MEDIUM | `workflow-contract`, `agent-contract` | gated 9.1 | — | The Orca binding of the delivery method, so the next session starts without a waiting lead. |
 
@@ -79,7 +79,7 @@ flowchart LR
     n2["scenario-runner<br/>delivering stage 4 of 4"]
     n3["skill-types<br/>gated 9"]
     n4["workflow-contract<br/>gated 9.0"]
-    n5["agent-contract<br/>delivering stage 2 of 4"]
+    n5["agent-contract<br/>delivering stage 3 of 4"]
     n6["dependency-lint<br/>gated 9.0"]
     n7["orca-binding<br/>gated 9.1"]
   end
@@ -161,7 +161,7 @@ gantt
   scenario-runner · delivering stage 4 of 4 :active, t2, 432000, 5d
   skill-types · gated 9 :t3, 691200, 5d
   workflow-contract · gated 9.0 :t4, 691200, 5d
-  agent-contract · delivering stage 2 of 4 :active, t5, 691200, 5d
+  agent-contract · delivering stage 3 of 4 :active, t5, 691200, 5d
   dependency-lint · gated 9.0 :t6, 1123200, 5d
   orca-binding · gated 9.1 :t7, 1123200, 3d
   section The spine of the roadmap and the initiative flow

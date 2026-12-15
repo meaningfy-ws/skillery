@@ -1,6 +1,7 @@
 """SY-2 `agent_frontmatter` (agent-contract D-3): agent frontmatter against the schema plus the cross-field rules."""
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -75,4 +76,75 @@ def agent_frontmatter(repo: Path) -> CheckResult:
             result.findings.append(_finding(rel, f"frontmatter {message}", f"match {SCHEMA_REL} ({_DOC})"))
         for message in _cross_field(rel, p.stem, fm):
             result.findings.append(_finding(rel, message, f"fix the frontmatter of {rel} ({_DOC})"))
+    return result
+
+
+_RANGE = re.compile(r"`([a-z0-9-]+)` to `([a-z0-9-]+)`")
+_TICKED = re.compile(r"`([a-z0-9-]+)`")
+
+
+def _contract_section(body: str) -> str:
+    unfenced = lint._FENCED.sub("", body)
+    m = re.search(r"^## Dispatch contract[ \t]*$(.*?)(?=^## |\Z)", unfenced, re.MULTILINE | re.DOTALL)
+    return m.group(1) if m else ""
+
+
+def _label_text(section: str, label: str) -> str | None:
+    """The text of one `**Label:**` line and its continuation lines; None when the label is absent."""
+    m = re.search(rf"^\s*(?:[-*] )?\*\*{label}:\*\*(.*?)(?=^\s*(?:[-*] )?\*\*[A-Za-z ]+:\*\*|\Z)",
+                  section, re.MULTILINE | re.DOTALL)
+    return m.group(1) if m else None
+
+
+def _workflow_phases(repo: Path, fm: dict) -> tuple[str, list[str]] | None:
+    """(workflow name, phase ids) of the primary skill (first `skills:` entry without ':'); None when none."""
+    primary = next((s for s in fm.get("skills") or [] if ":" not in str(s)), None)
+    if primary is None:
+        return None
+    for wf in sorted((repo / "skills" / str(primary) / "assets" / "workflows").glob("*.workflow.json")):
+        try:
+            data = json.loads(wf.read_text(encoding="utf-8"))
+            return wf.name.removesuffix(".workflow.json"), [p["id"] for p in data["phases"]]
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
+    return None
+
+
+def _goal_phase_errors(goal: str, wf_id: str, phases: list[str]) -> list[str]:
+    ranges = _RANGE.findall(goal)
+    singles = [t for t in _TICKED.findall(_RANGE.sub("", goal)) if t in phases]
+    if not any(end in phases for _start, end in ranges) and not singles:
+        return [f"goal names no phase of {wf_id}"]
+    if any(start == phases[0] and end == phases[-1] for start, end in ranges):
+        return [f"goal spans the whole workflow {wf_id}"]
+    return []
+
+
+def agent_iteration_contract(repo: Path) -> CheckResult:
+    """C3 (agent-contract D-5): Goal with 'done when' and Stop in every agent; a lead's goal names phases."""
+    result = CheckResult()
+    agents_dir = repo / "agents"
+    if not agents_dir.exists():
+        return result
+    for p in sorted(agents_dir.glob("*.md")):
+        rel = f"agents/{p.name}"
+        try:
+            fm, body = bundle_gen.agent_frontmatter(repo, p.stem)
+        except ValueError:
+            continue  # agent_frontmatter reports a rejected frontmatter
+        section = _contract_section(body)
+        goal = _label_text(section, "Goal")
+        messages: list[str] = []
+        if goal is None:
+            messages.append("dispatch contract has no '**Goal:**' (add a Goal naming what one session covers)")
+        elif "done when" not in goal.lower():
+            messages.append("goal has no 'done when' (say when the goal is reached)")
+        if _label_text(section, "Stop") is None:
+            messages.append("dispatch contract has no '**Stop:**' (say when the agent stops and returns)")
+        if goal is not None and fm.get("type") == lint.LEAD_TYPE:
+            workflow = _workflow_phases(repo, fm)  # no workflow file: exempt
+            if workflow:
+                messages += _goal_phase_errors(goal, *workflow)
+        for message in messages:
+            result.findings.append(_finding(rel, message, f"fix the dispatch contract of {rel} ({_DOC})"))
     return result
