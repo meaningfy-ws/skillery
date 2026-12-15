@@ -14,7 +14,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`economy-rules`](../../openspec/changes/archive/2026-12-15-economy-rules/) | LARGE | none | archived 2026-12-15 | — | The token-economy rules get their owners in the repository. |
-| 2 | [`lint-contract`](../../openspec/changes/lint-contract/proposal.md) | MEDIUM | `economy-rules` | delivering stage 2 of 2 | — | A check contract and its harness for the repository lint. |
+| 2 | [`lint-contract`](../../openspec/changes/lint-contract/proposal.md) | MEDIUM | `economy-rules` | delivered | — | A check contract and its harness for the repository lint. |
 | 2 | [`scenario-runner`](../../openspec/changes/scenario-runner/proposal.md) | LARGE | `economy-rules` | delivering stage 2 of 4 | — | Behavioural evidence for skills, with a mock-scenario runner, a layout and a baseline store. |
 | 3 | [`skill-types`](../../openspec/changes/skill-types/proposal.md) | LARGE | `lint-contract` | gated 9 | — | The four skill types and their facets, migrated across all skills and agents. |
 | 3 | [`workflow-contract`](../../openspec/changes/workflow-contract/proposal.md) | LARGE | `lint-contract` | gated 9.0 | — | One workflow file shared by the skill prose, navigator and Orca. |
@@ -75,7 +75,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 flowchart LR
   subgraph g0["Token economy, MVP (owner, 2026-12-15)"]
     n0["economy-rules<br/>archived 2026-12-15"]
-    n1["lint-contract<br/>delivering stage 2 of 2"]
+    n1["lint-contract<br/>delivered"]
     n2["scenario-runner<br/>delivering stage 2 of 4"]
     n3["skill-types<br/>gated 9"]
     n4["workflow-contract<br/>gated 9.0"]
@@ -157,7 +157,7 @@ gantt
   todayMarker off
   section Token economy, MVP (owner, 2026-12-15)
   economy-rules · archived 2026-12-15 :done, t0, 0, 5d
-  lint-contract · delivering stage 2 of 2 :active, t1, 432000, 3d
+  lint-contract · delivered :active, t1, 432000, 3d
   scenario-runner · delivering stage 2 of 4 :active, t2, 432000, 5d
   skill-types · gated 9 :t3, 691200, 5d
   workflow-contract · gated 9.0 :t4, 691200, 5d

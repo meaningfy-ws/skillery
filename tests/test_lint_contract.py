@@ -186,6 +186,8 @@ def _synthetic_tree(tmp_path: Path) -> Path:
     skill.mkdir(parents=True)
     body = "".join(f"Line {i} of the lean body.\n" for i in range(1, 401))
     (skill / "SKILL.md").write_text(f"---\nname: alpha\ndescription: x\n---\n# Alpha\n{body}", encoding="utf-8")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "trigger_probes.yaml").write_text("probes:\n  - {prompt: p, expect: alpha}\n", encoding="utf-8")
     return tmp_path
 
 

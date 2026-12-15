@@ -61,6 +61,16 @@ def test_row_proves_itself(row: Row, tmp_path: Path) -> None:
     assert prove(row, _load_fixture(row.id), tmp_path) == []
 
 
+def test_probe_coverage_reports_the_procedure_exempt_on_the_pass_tree(tmp_path: Path) -> None:
+    row = next(r for r in REAL_ROWS if r.id == "probe_coverage")
+    _write(tmp_path, _load_fixture(row.id)["pass"]["files"])
+    result = row.function(tmp_path)
+    assert result.findings == []
+    assert [(e.file, e.reason) for e in result.exempt] == [
+        ("skills/typed/SKILL.md", "procedure: typed, never listed")
+    ]
+
+
 def _toy(function) -> Row:
     return Row("toy", function, "X-1", "blocking")
 
