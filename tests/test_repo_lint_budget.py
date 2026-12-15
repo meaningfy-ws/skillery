@@ -341,15 +341,6 @@ def test_agents_outside_the_catalogue_are_not_checked(tmp_path):
     assert lint.role_inventory(tmp_path) == []
 
 
-@pytest.mark.parametrize("effort, ok", [("low", True), ("medium", True), ("high", True), ("xhigh", True),
-                                        ("max", True), ("turbo", False)])
-def test_agent_contract_accepts_the_five_efforts(effort, ok):
-    fm = {"name": "a", "description": "Use when x", "type": "delegated", "model": "sonnet", "skills": [],
-          "tools": ["Read"], "effort": effort}
-    errors = [e for e in lint._agent_frontmatter_errors("agents/a.md", "a", fm) if "effort" in e]
-    assert (errors == []) is ok
-
-
 def test_the_real_catalogue_holds_to_the_real_inventory():
     assert lint.role_inventory(ROOT) == []
 

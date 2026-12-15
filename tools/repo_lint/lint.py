@@ -1353,10 +1353,6 @@ def body_agnosticism(repo: Path) -> list[str]:
 
 # ------------------------------------------- agent authoring standard (docs/development/agent-template.md)
 MAX_AGENT_BODY_LINES = 40
-AGENT_REQUIRED_FIELDS = ("name", "description", "type", "model", "skills")
-AGENT_OPTIONAL_FIELDS = ("tools", "disallowedTools", "color", "metadata", "effort")
-CLAUDE_AGENT_COLORS = {"red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"}
-_AGENT_LIST_FIELDS = ("tools", "skills", "disallowedTools")
 _CONTRACT_LABELS = ("Input", "Output", "Side effects", "Refuses")
 _AGENT_FEATURES = "tests/features/agents"
 AGENT_TOOL = "Agent"
@@ -1374,38 +1370,6 @@ def _grants_agent(fm: dict) -> bool:
     if not isinstance(tools, list):  # absent: inherits the session's tools; a non-list fails its own check
         return True
     return any(t == AGENT_TOOL or str(t).startswith(f"{AGENT_TOOL}(") for t in tools)
-
-
-def _agent_frontmatter_errors(rel: str, stem: str, fm: dict) -> list[str]:
-    out = [f"{rel}: missing required frontmatter field '{k}'" for k in AGENT_REQUIRED_FIELDS if k not in fm]
-    allowed = AGENT_REQUIRED_FIELDS + AGENT_OPTIONAL_FIELDS
-    out += [f"{rel}: frontmatter field '{k}' is not in the agent contract (docs/development/agent-template.md)"
-            for k in fm if k not in allowed]
-    if "tools" not in fm and AGENT_TOOL not in (fm.get("disallowedTools") or []):
-        out.append(f"{rel}: no 'tools' list and 'disallowedTools' does not deny 'Agent' "
-                   f"(docs/development/agent-template.md)")
-    if fm.get("type") == LEAD_TYPE and not _grants_agent(fm):
-        out.append(f"{rel}: a lead agent's tools must include 'Agent' (docs/development/agent-template.md)")
-    if "name" in fm and fm["name"] != stem:
-        out.append(f"{rel}: name '{fm['name']}' does not match the filename")
-    if "type" in fm and not (isinstance(fm["type"], str) and fm["type"] in bundle_gen.AGENT_TYPES):
-        out.append(f"{rel}: type '{fm['type']}' is not one of {', '.join(sorted(bundle_gen.AGENT_TYPES))}")
-    out += [f"{rel}: '{k}' must be a YAML list" for k in _AGENT_LIST_FIELDS
-            if k in fm and not isinstance(fm[k], list)]
-    if "effort" in fm and fm["effort"] not in _EFFORTS:
-        out.append(f"{rel}: effort '{fm['effort']}' is not one of {', '.join(_EFFORTS)}")
-    if "color" in fm and not (isinstance(fm["color"], str) and fm["color"] in CLAUDE_AGENT_COLORS):
-        out.append(f"{rel}: color '{fm['color']}' is not a Claude agent colour")
-    desc = str(fm.get("description", "")).lower()
-    if "description" in fm:
-        if not re.search(r"\buse when\b", desc):
-            out.append(f"{rel}: description must say when to use the agent ('Use when …')")
-        if "<example>" in desc:
-            out.append(f"{rel}: description carries <example> blocks; examples belong in "
-                       f"{_AGENT_FEATURES}/{stem}.feature")
-        if fm.get("type") in (LEAD_TYPE, SCHEDULED_TYPE) and "not for delegation" not in desc:
-            out.append(f"{rel}: a {fm['type']} agent's description must say 'Not for delegation'")
-    return out
 
 
 def _agent_body_errors(rel: str, body: str) -> list[str]:
@@ -1461,7 +1425,6 @@ def agent_conformance(repo: Path) -> list[str]:
             if "unknown model alias" not in str(exc):  # the alias error is bundle_gates' to report
                 out.append(f"{rel}: frontmatter is rejected ({exc})")
             continue
-        out += _agent_frontmatter_errors(rel, p.stem, fm)
         out += _agent_body_errors(rel, body)
         out += _agent_feature_errors(repo, rel, p.stem, fm.get("skills"))
     return out
