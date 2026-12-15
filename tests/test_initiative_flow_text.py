@@ -1,4 +1,4 @@
-"""Text invariants of initiative-flow (openspec/changes/initiative-flow/design.md, D-7).
+"""Text invariants of initiative-flow (openspec/changes/archive/2026-12-15-initiative-flow/design.md, D-7).
 
 INV-1: the two branch patterns live in `meaningfy-git-workflow` only. INV-2: no merge command of the
 method deletes the branch. Each task adds its own REQUIRED row with its text.

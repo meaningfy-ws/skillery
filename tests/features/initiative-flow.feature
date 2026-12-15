@@ -1,4 +1,4 @@
-# Traces to: openspec/changes/initiative-flow/design.md D-6 (DEC-1 to DEC-13).
+# Traces to: openspec/changes/archive/2026-12-15-initiative-flow/design.md D-6 (DEC-1 to DEC-13).
 # Run by hand at the EPIC's acceptance; the text invariants are in tests/test_initiative_flow_text.py.
 Feature: An initiative is shaped on one branch and each EPIC is delivered on its own
   The branch names are owned by meaningfy-git-workflow; the notes a session needs are files on the branch.
