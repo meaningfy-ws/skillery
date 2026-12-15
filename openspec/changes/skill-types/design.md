@@ -208,3 +208,7 @@ caps, the sum, the uncapped procedure and the procedure left out of the sum.
 - **OQ-4** Single-file templates (`ADR_TEMPLATE.md`, `proposal-template.md`, `pert-worksheet.md`,
   `report-template.md`, `postmortem.md`...): mixed or not; `template-split` decides.
 - **OQ-6** X-5 read as "retire `invocation` by mapping" (it was never a facet): owner validates.
+
+## Delivery decisions
+
+- **D-1** Legacy snapshots re-taken with the SK-1 advisory note (stage 1): the legacy synthetic trees have no facets.yaml; the three snapshot tests now include the note. Undo: remove the note lines from the snapshots and give those trees a facets.yaml with skill_facets.type.

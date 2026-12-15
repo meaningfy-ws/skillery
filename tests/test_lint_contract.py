@@ -162,6 +162,11 @@ def test_registry_error_stops_before_any_check(tmp_path):
 
 # ---- task 1.2: the legacy text output stays byte-identical (design D-2) ----
 # Both snapshots were taken from the pre-change `lint.main`; `<repo>` stands for the tree's path.
+# Re-taken in stage 1 (delivery D-1): the synthetic trees have no facets.yaml, so the advisory SK-1 note is added.
+SK1_NOTE = (
+    "\n(assist) 1 skill_type_declared note(s) — non-blocking:\n"
+    "  ? skill_type_declared [SK-1]: facets.yaml: no skill_facets.type — fix: add the block (D-1)\n"
+)
 FAILING_SNAPSHOT = (
     "FAIL — 5 problem(s):\n"
     "  - boundary_section_present: alpha: SKILL.md has no '## Boundary ...' section\n"
@@ -172,11 +177,13 @@ FAILING_SNAPSHOT = (
     "([Errno 2] No such file or directory: '<repo>/bundles.yaml')\n"
     "\n(assist) 1 lean body target note(s) — non-blocking:\n"
     "  ? alpha: SKILL.md body is 10701 bytes (lean body target 6144)\n"
+    + SK1_NOTE
 )
 CLEAN_SNAPSHOT = (
     "OK — repository self-consistent.\n"
     "\n(assist) 1 lean body target note(s) — non-blocking:\n"
     "  ? alpha: SKILL.md body is 10701 bytes (lean body target 6144)\n"
+    + SK1_NOTE
 )
 
 
