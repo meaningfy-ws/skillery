@@ -72,3 +72,17 @@ Feature: An initiative is shaped on one branch and each EPIC is delivered on its
       | replace: a re-shape                   |
       | delete: an EPIC dropped               |
       | bulk: many planners at once           |
+
+  @manual @DEC-15 @DEC-16 @INV-5
+  Scenario: A PR without its change folder's name fails pr-trace
+    Given a pull request that adds openspec/changes/foo/proposal.md
+    And its body does not name openspec/changes/foo
+    When pr-trace runs on the opened or edited event
+    Then the check fails and names openspec/changes/foo
+    And naming the folder in the body re-runs the check green
+
+  @manual @DEC-16 @INV-5
+  Scenario: A back-merge passes pr-trace
+    Given a pull request that touches no openspec/changes folder
+    When pr-trace runs
+    Then the check passes

@@ -11,7 +11,7 @@ Merged PRs of this EPIC: #<n>, #<n> (the epic-end set lists the files they share
 <D-n ids only, or "none"> (design.md, Delivery decisions).
 
 ## Open
-<Questions, risks, upstream issues, or "none".>
+<Only what blocks the next stage, or "none"; after-the-fact checks stay in tasks.md.>
 
 ## Next
 <Stage n>, task <n.m>. Read first: <tasks.md §n, design.md D-n, specs/...>.

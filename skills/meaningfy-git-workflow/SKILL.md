@@ -50,7 +50,8 @@ Task: add credit-note support, OpenSpec change `add-export`, task 2.3.
   - **Why** — the reason for the change, in a sentence or two.
   - **What** — one bullet per concern changed.
   - **Trace** — `Refs: <change-id> <task>` when the commit belongs to an OpenSpec change (for
-    example `Refs: add-export 2.3`).
+    example `Refs: add-export 2.3`). A PR body's Trace names openspec/changes/<id> for each change
+    folder the PR adds, edits or archives; the `pr-trace` check fails a PR that does not.
 
   A trivial change (a typo, a link) takes a one-line body instead.
 - Commit often, in **granular, conceptually atomic** chunks so peers can follow the change.
