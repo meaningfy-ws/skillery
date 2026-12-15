@@ -11,7 +11,14 @@ ROOT = Path(__file__).resolve().parent.parent
 OWNER = "skills/meaningfy-git-workflow/SKILL.md"
 PATTERNS = ("feature/<initiative>", "feature/<epic-id>")
 
-REQUIRED: dict[str, tuple[str, ...]] = {}
+REQUIRED: dict[str, tuple[str, ...]] = {
+    "skills/epic-planning/SKILL.md": (
+        "spine files only",
+        "a subagent cannot start another",
+        "checks the plans together",
+        "pinned openspec",
+    ),
+}
 
 
 def _text(rel: str) -> str:
