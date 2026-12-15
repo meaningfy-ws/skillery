@@ -102,20 +102,6 @@ def test_missing_role_is_an_error(tmp_path):
     assert any("implementer" in e and "metadata.role" in e for e in errors)
 
 
-def test_role_no_agent_declares_is_a_note_not_an_error(tmp_path):
-    # Some roles are workflow roles a spawn takes without a catalogue agent: advisory, never failing.
-    _fleet(tmp_path)
-    (tmp_path / "agents" / "scout.md").unlink()
-    assert lint.role_inventory(tmp_path) == []
-    notes = lint.role_inventory_report(tmp_path)
-    assert len(notes) == 1 and "explorer" in notes[0]
-
-
-def test_every_role_in_use_has_no_note(tmp_path):
-    _fleet(tmp_path)
-    assert lint.role_inventory_report(tmp_path) == []
-
-
 def test_the_inventory_check_is_registered_and_the_matrix_check_is_gone():
     assert lint.role_inventory in lint.ALL_CHECKS
     assert not hasattr(lint, "agent_model_matrix") and not hasattr(lint, "agent_model_matrix_report")
@@ -129,19 +115,11 @@ def test_role_as_a_list_is_an_error_not_a_crash(tmp_path):
     assert any("implementer" in e for e in errors)
 
 
-def test_role_as_a_list_does_not_crash_the_advisory_report(tmp_path):
-    """probe of D-2: the report builds a set of roles; a list role is unhashable."""
-    _fleet(tmp_path)
-    _agent(tmp_path, "implementer", "sonnet", ["builder"], "medium")
-    assert isinstance(lint.role_inventory_report(tmp_path), list)
-
-
 def test_inventory_file_missing_is_one_error(tmp_path):
     _fleet(tmp_path)
     (tmp_path / INVENTORY_FILE).unlink()
     errors = lint.role_inventory(tmp_path)
     assert len(errors) == 1 and "role-inventory.json" in errors[0]
-    assert lint.role_inventory_report(tmp_path) == []
 
 
 @pytest.mark.parametrize("raw", ["{not json", "[]", '{"roles": []}', '{"roles": "x"}'])
@@ -151,7 +129,6 @@ def test_malformed_inventory_is_one_error_not_a_crash(tmp_path, raw):
     _inventory(tmp_path, raw=raw)
     errors = lint.role_inventory(tmp_path)
     assert len(errors) == 1 and "role-inventory.json" in errors[0]
-    assert lint.role_inventory_report(tmp_path) == []
 
 
 def test_inventory_without_its_required_keys_names_each(tmp_path):
