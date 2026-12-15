@@ -64,7 +64,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 1 | [`evidence-scope`](../../openspec/changes/evidence-scope/proposal.md) | MEDIUM | none | delivering stage 1 of 3 | — | A pass says what it covers; a rule with one reference file. |
 | 3 | [`evaluate-catalogue`](../../openspec/changes/evaluate-catalogue/proposal.md) | MEDIUM | `scenario-runner` | waiting for scenario-runner, stage 3 of 5 | — | Measured revision of the catalogue on Haiku, in gated batches. |
 | 1 | [`context-economy`](../../openspec/changes/context-economy/proposal.md) | — | none | sliced | — | Evidence stage, the measurement of token use across sessions. |
-| 1 | [`hook-driven-sessions`](../../openspec/changes/hook-driven-sessions/proposal.md) | — | none | delivering stage 2 of 2 | — | One hand-over check and two bot hooks that feed and gate the stage coordinator. |
+| 1 | [`hook-driven-sessions`](../../openspec/changes/hook-driven-sessions/proposal.md) | — | none | delivered | — | One hand-over check and two bot hooks that feed and gate the stage coordinator. |
 | 1 | [`commercial-portfolio`](../../openspec/changes/commercial-portfolio/proposal.md) | LARGE | none | deferred, stage 1 of 5 | — | More than one commercial package, with a package structure. |
 
 ## Tickets and issues
@@ -116,7 +116,7 @@ flowchart LR
     n28["evidence-scope<br/>delivering stage 1 of 3"]
     n29["evaluate-catalogue<br/>waiting for scenario-runner, stage 3 of 5"]
     n30["context-economy<br/>sliced"]
-    n31["hook-driven-sessions<br/>delivering stage 2 of 2"]
+    n31["hook-driven-sessions<br/>delivered"]
     n32["commercial-portfolio<br/>deferred, stage 1 of 5"]
   end
   n0 --> n1
@@ -197,6 +197,6 @@ gantt
   evidence-scope · delivering stage 1 of 3 :active, t28, 0, 3d
   evaluate-catalogue · waiting for scenario-runner, stage 3 of 5 :t29, 864000, 3d
   context-economy · sliced :t30, 0, 1d
-  hook-driven-sessions · delivering stage 2 of 2 :active, t31, 0, 1d
+  hook-driven-sessions · delivered :active, t31, 0, 1d
   commercial-portfolio · deferred, stage 1 of 5 :t32, 0, 5d
 ```
