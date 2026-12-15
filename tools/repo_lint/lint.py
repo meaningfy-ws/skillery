@@ -1549,7 +1549,7 @@ def activity_tools_table(repo: Path) -> list[str]:
     """The activity table must never name a tool an agent cannot call: every backticked token of an
     inventory activity's `use` must match (fnmatch, globs included) a `tools:` entry of each agent in
     its `agents`, and every such agent must exist. `fallback` is not checked (G-6). Silent when the
-    inventory is absent or unreadable (`role_inventory_report` reports that)."""
+    inventory is absent or unreadable (`role_inventory` reports that)."""
     inventory = repo / ROLE_INVENTORY
     if not inventory.exists():
         return []
@@ -1607,7 +1607,7 @@ def binding_size(repo: Path) -> list[str]:
 ROLE_INVENTORY = "skills/guardrails/assets/role-inventory.json"
 _INV_TOP = ("bundles", "modes", "command_families", "every_subagent", "roles", "activities")
 _INV_ROLE_REQUIRED = ("model", "agents", "spawn", "bypass", "deny_commands")
-_INV_ROLE_OPTIONAL = ("effort", "played_by", "activity", "tools")
+_INV_ROLE_OPTIONAL = ("effort", "played_by", "activity", "tools", "no_agent_reason")
 _INV_ACTIVITY = ("activity", "agents", "use", "fallback")
 _INV_DENY = ("id", "match", "message")
 _EFFORTS = ("low", "medium", "high", "xhigh", "max")
@@ -1650,6 +1650,8 @@ def _role_errors(rid: str, row: object, families: object) -> list[str]:
         out.append(f"{p} has effort '{row['effort']}', not one of {', '.join(_EFFORTS)}")
     if "spawn" in row and row["spawn"] not in _SPAWNS:
         out.append(f"{p} has spawn '{row['spawn']}', not one of {', '.join(_SPAWNS)}")
+    if "no_agent_reason" in row and not isinstance(row["no_agent_reason"], str):
+        out.append(f"{p}: `no_agent_reason` must be a string")
     for k in ("agents", "played_by", "bypass"):
         if k in row and not _str_list(row[k]):
             out.append(f"{p}: `{k}` must be a list of strings")
@@ -1730,7 +1732,7 @@ def _tool_allowed(tool: str, patterns: list[str]) -> bool:
 def role_inventory(repo: Path) -> list[str]:
     """Hard check (D-6, D-7, INV-1): the inventory file holds the schema of plan-tables T-1, a name stands in
     one `agents` list only, and every agents/*.md stands in a row whose id is its `metadata.role` and whose
-    model, effort and tool patterns it keeps. The advisory twin, `role_inventory_report`, never fails."""
+    model, effort and tool patterns it keeps."""
     if not (repo / "agents").exists():
         return []
     doc, errors = _role_inventory(repo)
@@ -1784,15 +1786,6 @@ def _agent_roles(repo: Path) -> list[tuple[str, str | None, str | None, dict]]:
         found.append((f"agents/{p.name}", meta.get("role") if isinstance(meta, dict) else None,
                       fm.get("model"), fm))
     return found
-
-
-def role_inventory_report(repo: Path) -> list[str]:
-    """Advisory notes (never failing): roles no catalogue agent declares, such as roles a spawn takes without an agent."""
-    doc, errors = _role_inventory(repo)
-    if not (repo / "agents").exists() or doc is None or errors:
-        return []
-    used = {role for _, role, _, _ in _agent_roles(repo) if isinstance(role, str)}
-    return [f"{ROLE_INVENTORY}: role '{r}' is declared by no catalogue agent" for r in doc.get("roles", {}) if r not in used]
 
 
 # D-9, D-45 W2: the design.md byte budget by appetite lives in a clarity-gate asset, the one source.
@@ -2001,7 +1994,6 @@ ADVISORY_CHECKS = (
     ("ownership-tripwire (Q5.2=B)", ownership_claim_report),
     ("reciprocal-Related (DEC-12 advisory)", reciprocal_related_report),
     ("lean body target", skill_size_report),
-    ("role-inventory roles without an agent", role_inventory_report),
 )
 
 

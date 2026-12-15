@@ -79,6 +79,36 @@ def agent_frontmatter(repo: Path) -> CheckResult:
     return result
 
 
+SAFETY_ALLOWLISTS = {
+    "lawyer": "read-only Overleaf allowlist; ToolSearch would fetch the write tools",
+}
+
+
+def agent_mcp_deferred(repo: Path) -> CheckResult:
+    """BU-5 (agent-contract D-6): an agent listing an MCP tool lists `ToolSearch`, or is a safety allowlist."""
+    result = CheckResult()
+    agents_dir = repo / "agents"
+    if not agents_dir.exists():
+        return result
+    for p in sorted(agents_dir.glob("*.md")):
+        if p.stem in SAFETY_ALLOWLISTS:
+            continue
+        rel = f"agents/{p.name}"
+        try:
+            fm, _body = bundle_gen.agent_frontmatter(repo, p.stem)
+        except ValueError:
+            continue  # agent_frontmatter reports a rejected frontmatter
+        tools = fm.get("tools")  # an agent without `tools` inherits: exempt
+        if not isinstance(tools, list):
+            continue
+        names = [str(t) for t in tools]
+        if any(t.startswith("mcp__") for t in names) and "ToolSearch" not in names:
+            result.findings.append(_finding(
+                rel, "lists an MCP tool without 'ToolSearch' (every MCP definition loads at start)",
+                f"add 'ToolSearch' to the tools of {rel}, which keeps the definitions as names ({_DOC})"))
+    return result
+
+
 _RANGE = re.compile(r"`([a-z0-9-]+)` to `([a-z0-9-]+)`")
 _TICKED = re.compile(r"`([a-z0-9-]+)`")
 
