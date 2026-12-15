@@ -146,3 +146,18 @@ All but DEC-1 and DEC-5 (the owner's) are by recommendation (owner away, 2026-12
 
 All bundles with agents (core, building, architecture, sales, devops, legal); `make bundles` runs
 after every agent edit (`docs/development/agent-template.md`).
+
+## Delivered
+
+Accepted by the owner on 2026-12-15 (`evidence/acceptance.md`); DEC-2 to DEC-15 stand as validated.
+
+| Stage | PR | Outcome |
+|---|---|---|
+| 1 schema and `agent_frontmatter` | #575 | as shaped |
+| 2 Goal and Stop, `agent_iteration_contract` blocking | #576 | as shaped |
+| 3 `agent_mcp_deferred`, `role_agent_or_reason`, `no_agent_reason` | #577 | as shaped |
+| 4 `omitClaudeMd` key and docs | #578 | key and docs only |
+
+Not delivered: outline item 5, `omitClaudeMd: true` on the four read-only opponents. Task 4.1 stayed
+blocked by the model-spend freeze (X-12, OQ-6), so 4.3 and 4.4 were skipped (D-19); the docs say
+"recorded, not adopted". `agent_mcp_deferred` stays advisory until OQ-3 measures the deferral.
