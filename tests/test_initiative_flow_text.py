@@ -12,13 +12,17 @@ OWNER = "skills/meaningfy-git-workflow/SKILL.md"
 PATTERNS = ("feature/<initiative>", "feature/<epic-id>")
 
 REQUIRED: dict[str, tuple[str, ...]] = {
-    "skills/epic-delivery/references/stage-loop.md": ("--ff-only", "a stage merge keeps the branch"),
+    "skills/epic-delivery/references/stage-loop.md": (
+        "--ff-only",
+        "a stage merge keeps the branch",
+        "under *done*",
+    ),
     "skills/epic-delivery/SKILL.md": (
         "on its own branch",
         "never holds the only copy",
         "of archived epics",
     ),
-    "skills/epic-delivery/assets/templates/handover.md": ("on <branch>:",),
+    "skills/epic-delivery/assets/templates/handover.md": ("on <branch>:", "only what blocks the next stage"),
     "skills/meaningfy-git-workflow/SKILL.md": ("names openspec/changes/<id>",),
     "skills/epic-planning/SKILL.md": (
         "spine files only",

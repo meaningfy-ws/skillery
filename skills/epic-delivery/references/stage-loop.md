@@ -68,7 +68,7 @@ review set of each appetite is in
      their own builder. The bundle's report has one section per task, and the lead commits one
      commit per task. A brief that runs past
      `task_target_minutes` or `task_target_tool_calls` (`guardrails`
-     `assets/session-thresholds.json`) is noted under *Open* in `handover.md`; nothing stops the
+     `assets/session-thresholds.json`) is noted under *Done* in `handover.md`, never under *Open*; nothing stops the
      builder mid-run.
    - Builders take the tasks one at a time, test-first. Parallel builders only on disjoint files;
      otherwise one after another, or in separate worktrees. Parallel builders in one worktree give one
