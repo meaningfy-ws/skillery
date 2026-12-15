@@ -9,12 +9,12 @@
 
 ## 2. Stage 2: the binding and the docs (DEC-1, DEC-5, DEC-6, DEC-7, DEC-8)
 
-- [ ] 2.1 `hooks.yaml`: entries `stage-feed` and `stage-gate`, `mechanism: agent`, triggers `UserPromptSubmit (bot skillery-lead)` and `Stop (bot skillery-lead)`, provenance `epic-delivery`; `make lint` green (`design.md#d-6`) · small 10
-- [ ] 2.2 `skills/epic-delivery/SKILL.md` *Sessions*: a valid hand-over is one `check-handover.py` passes; where the Orca bot runs the stages, its hooks feed and gate the coordinator (pointer to `docs/environment/orca-bot.md`); no stage-loop change (`design.md#d-1`) · small 5
-- [ ] 2.3 `docs/environment/orca-bot.md` and `README.md`: the binding page of D-7 (purpose, `SOUL.md` verbatim, app settings, connectors, the settings `hooks` block with the D-5 commands, the three automations as `orca automations create` commands copied from `orca automations list --json`, re-creating the settings, install after the release, no secret); `README.md` links it (`design.md#d-7`, `#d-5`)
-- [ ] 2.4 `docs/environment/navigator.md` *Keeping the session lean*: a stage merge inside an open EPIC offers a fresh session, and with the bot the next stage starts by itself; the old paragraph goes (`design.md#d-8`) · small 5
-- [ ] 2.5 `skills/epic-planning/SKILL.md` step 4 and the shaping-session close: the session ends with `proposal.md` and `inputs/` committed and pushed and a draft PR whose title holds `EPIC`, made by the session's owner (`design.md#d-9`) · small 10
-- [ ] 2.6 `CHANGELOG.md` *Unreleased* line for the installer (the hooks, the page, install after this release); `make skill-inventory` (`design.md#d-11`) · small 5
+- [x] 2.1 `hooks.yaml`: entries `stage-feed` and `stage-gate`, `mechanism: agent`, triggers `UserPromptSubmit (bot skillery-lead)` and `Stop (bot skillery-lead)`, provenance `epic-delivery`; `make lint` green (`design.md#d-6`) · small 10
+- [x] 2.2 `skills/epic-delivery/SKILL.md` *Sessions*: a valid hand-over is one `check-handover.py` passes; where the Orca bot runs the stages, its hooks feed and gate the coordinator (pointer to `docs/environment/orca-bot.md`); no stage-loop change (`design.md#d-1`) · small 5
+- [x] 2.3 `docs/environment/orca-bot.md` and `README.md`: the binding page of D-7 (purpose, `SOUL.md` verbatim, app settings, connectors, the settings `hooks` block with the D-5 commands, the three automations as `orca automations create` commands copied from `orca automations list --json`, re-creating the settings, install after the release, no secret); `README.md` links it (`design.md#d-7`, `#d-5`)
+- [x] 2.4 `docs/environment/navigator.md` *Keeping the session lean*: a stage merge inside an open EPIC offers a fresh session, and with the bot the next stage starts by itself; the old paragraph goes (`design.md#d-8`) · small 5
+- [x] 2.5 `skills/epic-planning/SKILL.md` step 4 and the shaping-session close: the session ends with `proposal.md` and `inputs/` committed and pushed and a draft PR whose title holds `EPIC`, made by the session's owner (`design.md#d-9`) · small 10
+- [x] 2.6 `CHANGELOG.md` *Unreleased* line for the installer (the hooks, the page, install after this release); `make skill-inventory` (`design.md#d-11`) · small 5
 
 ## Open todos
 

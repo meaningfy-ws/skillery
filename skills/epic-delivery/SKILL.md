@@ -63,7 +63,9 @@ ends the session and the turn: after the merge command the lead writes one line,
 start a fresh session: <Prompt>", and starts no next Prepare. The last stage's session also runs
 accept, docs and archive. The note is the resume point: when the session ends or idles past
 `idle_reset_minutes`, a fresh session starts from its Prompt. A new EPIC starts in a fresh session
-(`guardrails`, *Session hygiene*).
+(`guardrails`, *Session hygiene*). A valid hand-over is one `scripts/check-handover.py` passes. Where
+the Orca bot runs the stages, its hooks feed the coordinator the note and gate the merge on that
+check (`docs/environment/orca-bot.md`).
 
 **One EPIC, one branch.** An EPIC is delivered on its own branch (`meaningfy-git-workflow`) in its
 own worktree, started from `develop` once its PLAN is there and its `Starts after:` is met; EPICs
