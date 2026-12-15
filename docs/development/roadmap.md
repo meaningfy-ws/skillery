@@ -15,7 +15,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 |---|---|---|---|---|---|---|
 | 1 | [`economy-rules`](../../openspec/changes/archive/2026-12-15-economy-rules/) | LARGE | none | archived 2026-12-15 | — | The token-economy rules get their owners in the repository. |
 | 2 | [`lint-contract`](../../openspec/changes/archive/2026-12-15-lint-contract/) | MEDIUM | `economy-rules` | archived 2026-12-15 | — | A check contract and its harness for the repository lint. |
-| 2 | [`scenario-runner`](../../openspec/changes/scenario-runner/proposal.md) | LARGE | `economy-rules` | delivering stage 3 of 4 | — | Behavioural evidence for skills, with a mock-scenario runner, a layout and a baseline store. |
+| 2 | [`scenario-runner`](../../openspec/changes/scenario-runner/proposal.md) | LARGE | `economy-rules` | delivering stage 4 of 4 | — | Behavioural evidence for skills, with a mock-scenario runner, a layout and a baseline store. |
 | 3 | [`skill-types`](../../openspec/changes/skill-types/proposal.md) | LARGE | `lint-contract` | gated 9 | — | The four skill types and their facets, migrated across all skills and agents. |
 | 3 | [`workflow-contract`](../../openspec/changes/workflow-contract/proposal.md) | LARGE | `lint-contract` | delivering stage 2 of 4 | — | One workflow file shared by the skill prose, navigator and Orca. |
 | 3 | [`agent-contract`](../../openspec/changes/agent-contract/proposal.md) | LARGE | `lint-contract` | gated 9.3 | — | One-stage scope for the delivery agents and a schema for agent files. |
@@ -76,7 +76,7 @@ flowchart LR
   subgraph g0["Token economy, MVP (owner, 2026-12-15)"]
     n0["economy-rules<br/>archived 2026-12-15"]
     n1["lint-contract<br/>archived 2026-12-15"]
-    n2["scenario-runner<br/>delivering stage 3 of 4"]
+    n2["scenario-runner<br/>delivering stage 4 of 4"]
     n3["skill-types<br/>gated 9"]
     n4["workflow-contract<br/>delivering stage 2 of 4"]
     n5["agent-contract<br/>gated 9.3"]
@@ -158,7 +158,7 @@ gantt
   section Token economy, MVP (owner, 2026-12-15)
   economy-rules · archived 2026-12-15 :done, t0, 0, 5d
   lint-contract · archived 2026-12-15 :done, t1, 432000, 3d
-  scenario-runner · delivering stage 3 of 4 :active, t2, 432000, 5d
+  scenario-runner · delivering stage 4 of 4 :active, t2, 432000, 5d
   skill-types · gated 9 :t3, 691200, 5d
   workflow-contract · delivering stage 2 of 4 :active, t4, 691200, 5d
   agent-contract · gated 9.3 :t5, 691200, 5d

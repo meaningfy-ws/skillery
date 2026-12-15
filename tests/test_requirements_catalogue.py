@@ -146,6 +146,14 @@ def _real():
     return {e["id"]: e for e in data["requirements"]}
 
 
+def test_skill_type_names_equal_catalogue_type_names():
+    """skill-types INV-5: `skill_facets.type` in facets.yaml and `types:` here name the same four.
+    The catalogue capitalises its names (Methodology); facets.yaml keys are lower case."""
+    catalogue = yaml.safe_load(CATALOGUE.read_text(encoding="utf-8"))
+    facets = yaml.safe_load((REPO / "facets.yaml").read_text(encoding="utf-8"))
+    assert {t["name"].lower() for t in catalogue["types"]} == set(facets["skill_facets"]["type"])
+
+
 def test_real_meta_principle_and_skillery_rules_are_present():
     entries = _real()
     for rid in ("MP-1", "MP-2", "MP-3", "MP-4", "R1", "R2"):

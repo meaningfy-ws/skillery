@@ -5,7 +5,7 @@ covers:
 bundles:
   - meaningfy-building
 prompt: >-
-  Shape this EPIC from input/seed.md with the epic-planning skill. The owner is away:
+  Shape this EPIC from seed.md with the epic-planning skill. The owner is away:
   decide every open question by your own recommendation and record it as a DEC-n,
   ask nothing, and stop after writing proposal.md.
 allowed_tools:

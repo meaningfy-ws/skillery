@@ -19,3 +19,9 @@ checks:
     function: tools.repo_lint.checks.workflow_contract:workflow_schema
     requirement: SY-2
     level: blocking
+  - id: skill_type_declared
+    function: tools.repo_lint.checks.skill_types:skill_type_declared
+    requirement: SK-1
+    level: advisory
+    owner: skill-types lead
+    due: 2026-12-15

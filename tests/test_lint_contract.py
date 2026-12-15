@@ -162,9 +162,13 @@ def test_registry_error_stops_before_any_check(tmp_path):
 
 # ---- task 1.2: the legacy text output stays byte-identical (design D-2) ----
 # Both snapshots were taken from the pre-change `lint.main`; `<repo>` stands for the tree's path.
+# Re-taken in stage 1 (delivery D-1): the synthetic trees have no facets.yaml, so the advisory SK-1 note is added.
+SK1_NOTE = (
+    "\n(assist) 1 skill_type_declared note(s) — non-blocking:\n"
+    "  ? skill_type_declared [SK-1]: facets.yaml: no skill_facets.type — fix: add the block (D-1)\n"
+)
 FAILING_SNAPSHOT = (
-    "FAIL — 6 problem(s):\n"
-    "  - skill_invocation: alpha: metadata.invocation is None; it must be one of entry, reference, procedure\n"
+    "FAIL — 5 problem(s):\n"
     "  - boundary_section_present: alpha: SKILL.md has no '## Boundary ...' section\n"
     "  - agents_canonical_invariant: AGENTS.md is missing\n"
     "  - agents_canonical_invariant: CLAUDE.md is missing\n"
@@ -173,11 +177,13 @@ FAILING_SNAPSHOT = (
     "([Errno 2] No such file or directory: '<repo>/bundles.yaml')\n"
     "\n(assist) 1 lean body target note(s) — non-blocking:\n"
     "  ? alpha: SKILL.md body is 10701 bytes (lean body target 6144)\n"
+    + SK1_NOTE
 )
 CLEAN_SNAPSHOT = (
     "OK — repository self-consistent.\n"
     "\n(assist) 1 lean body target note(s) — non-blocking:\n"
     "  ? alpha: SKILL.md body is 10701 bytes (lean body target 6144)\n"
+    + SK1_NOTE
 )
 
 
@@ -358,7 +364,7 @@ def test_makefile_lint_writes_the_gate_json():
 # ---- task 1.9: the legacy ratchet (D-7, INV-4), determinism (INV-3), level change (INV-5) ----
 LEGACY_NAMES = frozenset(
     """missing_skill_dirs wip_isolation frontmatter_present_errors frontmatter_errors frontmatter_strict_yaml
-    frontmatter_keys description_too_long description_angle_brackets skill_invocation procedure_preload
+    frontmatter_keys description_too_long description_angle_brackets procedure_preload
     description_caps name_mismatch expected_bundle_membership agent_bundle_membership broken_links
     skill_too_long orphan_agent_references boundary_section_present agent_skill_alignment agent_conformance
     agent_persona workflow_lead workflow_criteria groomed_spec_purpose agents_canonical_invariant
@@ -378,8 +384,8 @@ def outside_legacy(checks, advisory) -> set[str]:
     return names - LEGACY_NAMES
 
 
-def test_legacy_set_has_the_52_names_of_2026_12_15():
-    assert len(LEGACY_NAMES) == 52
+def test_legacy_set_has_the_51_names_after_skill_invocation_went():
+    assert len(LEGACY_NAMES) == 51  # the 52 names of 2026-12-15, less skill_invocation (skill-types 1.3)
 
 
 def test_legacy_ratchet_holds_for_the_shipped_checks():
