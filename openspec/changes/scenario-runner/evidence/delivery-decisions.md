@@ -12,3 +12,4 @@ Moved from `design.md` (D-24); the heading there links here.
 - **D-22** LOGIN-EXPIRY-1 (Critical: fails open at a trust boundary): a login whose `expiresAt` is missing or not a number is refused as `LoginExpired`. Undo: revert the fix commit.
 - **D-23** 13 findings under the floor (tester HOME-LEAK-1 and BUNDLE-NEWLINE-1, 11 reviewer Warnings and Suggestions) are not fixed: issue https://github.com/meaningfy-ws/skillery/issues/560. The two tester tests for HOME-LEAK-1 and BUNDLE-NEWLINE-1 are deleted. Undo: restore the tests from `73befb0a`.
 - **D-24** `design.md` was at its 16,384-byte budget; this section moved here, one link left behind. Undo: move the lines back.
+- **D-25** APPROVAL-DUP-ID-1: the PLAN is silent on two approval rows sharing an id; `decide` refuses it (ambiguous, fail closed) instead of using the first row, and the INV-1 oracle says the same; two `@example`s pin it. Security surface: approval refusal logic. Undo: revert the fix commit.

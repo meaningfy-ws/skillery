@@ -98,7 +98,10 @@ def decide(text: str, *, approval_id: str, scenario: str, models: Sequence[str],
     need = f"approval {approval_id} for {scenario} with {', '.join(models)}"
     if "CI" in env:
         raise Refused("REFUSED CI is set: scenarios run locally, never in CI")
-    row = next((r for r in parse_rows(text) if r.id == approval_id), None)
+    matches = [r for r in parse_rows(text) if r.id == approval_id]
+    if len(matches) > 1:
+        raise Refused(f"REFUSED {len(matches)} rows share the id {approval_id}; ids are unique, need {need}")
+    row = matches[0] if matches else None
     if row is None:
         known = baseline_cost is not None
         raise Refused(f"REFUSED no row {approval_id}; need {need}, estimate "
