@@ -38,12 +38,12 @@ Tasks 2.1 to 2.6 each edit the frontmatters listed (`type` in, `invocation` and 
 
 ## Open todos
 
-- [ ] OQ-1 Owner confirms the T-1 classification once, notably the governance six as methodologies and `skillery-feedback`; why: outline item 2, DEC-5 by recommendation (`design.md#d-2-classification-t-1-dec-5-dec-6`).
-- [ ] OQ-2 Owner validates DEC-2 to DEC-12 and DEC-13's no-go exception (a lead decision); why: decided by recommendation while away (`inputs/qa.md`).
+- [x] OQ-1 Owner confirms the T-1 classification once, notably the governance six as methodologies and `skillery-feedback`; why: outline item 2, DEC-5 by recommendation (`design.md#d-2-classification-t-1-dec-5-dec-6`). (owner accepted the recommendation, 2026-12-15)
+- [x] OQ-2 Owner validates DEC-2 to DEC-12 and DEC-13's no-go exception (a lead decision); why: decided by recommendation while away (`inputs/qa.md`). (owner accepted the recommendation, 2026-12-15)
 - [ ] OQ-3 Owner: make "a methodology owns a workflow file" a check, with a due date, once the governance six have workflows; why: DEC-7, DEC-8 (`design.md#open-questions`).
 - [ ] OQ-4 Whether single-file templates make a skill mixed; why: DEC-6 counts folders only. No owner yet: `template-split` is a post-MVP candidate with no proposal (`docs/development/roadmap.md`) (`design.md#open-questions`).
 - [ ] OQ-5 `evaluate-catalogue` planner: replace its D-7 "revision by posture" with the type rule on rebase; why: RISK-4.
-- [ ] OQ-6 Owner validates the reading of X-5: `invocation` retires by mapping, not as a facet, and `type` sits in a separate `skill_facets:` block, a literal deviation from "added to `facets.yaml` as the facet `type`" (DEC-3); why: `inputs/qa.md` finding 2, OQ-6.
+- [x] OQ-6 Owner validates the reading of X-5: `invocation` retires by mapping, not as a facet, and `type` sits in a separate `skill_facets:` block, a literal deviation from "added to `facets.yaml` as the facet `type`" (DEC-3); why: `inputs/qa.md` finding 2, OQ-6. (owner accepted the recommendation, 2026-12-15)
 
 ## Roadmap
 
