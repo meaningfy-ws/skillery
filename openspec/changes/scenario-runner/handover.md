@@ -1,4 +1,14 @@
-# Hand-over: scenario-runner, after stage 3
+# Hand-over: scenario-runner, stage 4 parked after the cost probe
+
+## Update (2026-12-15, stage 4 started, then parked)
+- PR #590 merged: the `small-plan-one-task` score now needs `goodbye()` built and `test_goodbye` present (issue #571, Important item 1). The untouched input scores 0.00.
+- Row `A-2` written (task 4.1) on the owner's written instruction: scope `shape-lint-size`, `small-plan-one-task`; claude-sonnet-5-5; 12 runs; cap 5; ceiling 30. Nothing else was edited in `inputs/approvals.md`.
+- Task 4.2 cost probe run once (run `3994c5f23bb0`): status `ok`, cost 0.2748 USD (far under the cap, so no D-n cut for cost), 1 session, 1 worker, 0 reviews, `deliver/1` 488,357 tokens, `start_tokens` 21,116. **Score 0.0: all three checks failed.** Cause not diagnosed (the scratch home is removed after a run). 1 of 12 `A-2` runs used.
+- Not done: tasks 4.2 (close), 4.3, 4.4, 4.5, 4.6; the live Glob, Edit and Write deny probe (3.0c); the other #571 items.
+- Next: read the digest of run `3994c5f23bb0` to see where the lead stopped. Decide: fix the scenario input or prompt (a D-n), or accept 0.0. Then at most one more diagnostic probe (about 0.30 USD) before 4.3. Do not start 4.3 on a 0.0 score.
+- Row `A-2` and the record are in this branch under `openspec/changes/scenario-runner/`, never outside the repository.
+
+# Earlier hand-over: after stage 3
 
 ## Done
 Stage 3, PR #570 (merged by the merge command after this note): tasks 3.0a to 3.11. The score of `shape-lint-size` reads the real layout, the token scan fails closed with a `scanned` field, the deny probe covers Glob, Edit and Write on stub records (live re-probe not run). Compare, accept, affected and upload, with their subcommands; `post` and `attr` moved to `tools/langfuse_route.py`; the delivery scenario `small-plan-one-task` with its score; `tests/features/skill-scenarios.feature`. Review (correctness, design): 0 Critical, 3 Important, 6 Minor. Tester: 6 defects; 3 on the security surface accepted and fixed (D-31), 3 under the floor. Stage check: pass. Full gates on the head: make validate, make validate-spine, openspec validate --strict, all PASS. Findings under the floor: issue #571.
