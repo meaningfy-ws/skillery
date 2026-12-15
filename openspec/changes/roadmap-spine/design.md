@@ -170,3 +170,8 @@ Tests moved or rewritten: none.
   Critical because they break D-3 and INV-3: (1) accepted `DEC-` gaps count only at or after the last run line;
   (2) initiatives and EPICs share one id namespace, so duplicate initiative ids and an initiative id equal to an
   EPIC id fail `validate`. Undo: revert the fix commit.
+- **D-12 Stage 2 review.** Epic-end correctness and design runs, critical=0, no fixer. Warnings and nits go under the
+  floor to issue #547, two named here: the cycle path prints `a -> b -> a` where the spec scenario says `A → B → A`
+  (`tools/roadmap.py:60`, pinned by `tests/test_roadmap.py:132`), and `Position.note` (`gate log unread`) is built but
+  never rendered, so the page shows a bare `planned` (`tools/roadmap.py:116,224`). Undo: reopen and fix in a follow-up
+  EPIC or small change.
