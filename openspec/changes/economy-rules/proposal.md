@@ -1,7 +1,3 @@
-<!-- STATUS 2026-12-15: SLICED, not shaped. Created in the initiative slicing session for the token
-     economy (roadmap: docs/development/roadmap.md). Shape it in a fresh session (epic-planning,
-     steps 1-5) from the questions under "Open for shaping"; the PLAN follows in its own session. -->
-
 # EPIC: economy-rules — the token-economy rules get their owners
 
 **Starts after:** none
@@ -12,37 +8,39 @@ Coordinates with `evidence-scope` (gated, open), which adds a rule and touches `
 Golden-thread parents: the Skillery token economy handbook and the audit findings of 2026-12-14
 (`inputs/seeds/`), the re-check of that audit at `820f3c6f`/`ec3fab29`
 ([`inputs/reaudit-2026-12-15.md`](inputs/reaudit-2026-12-15.md)), and the archived EPICs
-`stage-sessions` and `lead-economy`. The initiative's slicing record, with the owner's four decisions,
-is [`inputs/slicing-qa.md`](inputs/slicing-qa.md).
+`stage-sessions` and `lead-economy`. The initiative's slicing record is
+[`inputs/slicing-qa.md`](inputs/slicing-qa.md); the binding decisions X-1..X-10 are
+[`inputs/cross-cutting-decisions.md`](inputs/cross-cutting-decisions.md); this shaping record is
+[`inputs/qa.md`](inputs/qa.md). The owner was away: every DEC below marked "(by recommendation)" is
+to be validated by the owner.
 
 ## Appetite
 
-**MEDIUM** (provisional; settled at shaping). One new capability, the economy rules and their
-requirement ids, with a doc that narrates them and light touches to `guardrails` and the development
-method. No skill migrates to the new rules here; later EPICs do that.
+**LARGE** (MEDIUM was provisional). Three stages: the catalogue and the rules, the adversarial
+reader under R1 and R2 (F-11), and the docs. F-11 reaches four profile homes in the core, sales,
+legal and consulting bundles, three agents with their Gherkin, and five living specs (DEC-3).
 
 ## Why
 
 The handbook states the rules that keep the method cheap (the meta principle, R1, R2, the four skill
-types, the SK/BU/CO/SY/C/LI requirements), but they live only in a document outside the repository. No skill owns them, no lint can cite them, and the next seven EPICs of the initiative
-each need to cite an id. The single-source rule (`AGENTS.md`) forbids putting them in a doc.
+types, the SK/BU/CO/SY/C/LI requirements), but they live only in a document outside the repository.
+No skill owns them, no check can cite them, and the next seven EPICs each need to cite an id. The
+adversarial reader still waits for the owner before drafting and skips unattended runs, against R1
+and R2 (F-11). The single-source rule (`AGENTS.md`) forbids putting the rules in a doc.
 
 ## Solution outline
 
-Outcome: every rule of the handbook has one owner in the catalogue, and every requirement has an id
-a check can cite.
+Outcome: every rule of the handbook has one owner in the catalogue, every requirement has an id a
+check can cite, and the reader obeys R1 and R2.
 
-1. **Rules to `guardrails`.** The meta principle and its four rules, R1 (decide by recommendation,
-   escalate only what cannot be undone) and R2 (every activity has a proponent and an opponent) land
-   in `guardrails`; the three adversarial-reader conflicts with R1 (F-11) are resolved.
-2. **Requirement ids in one data file in core.** SK, BU, CO, SY, C and LI requirements, and the four
-   skill types with their definitions, in one machine-readable file that the lint and the docs cite.
-3. **The handbook as a doc.** `docs/development/token-economy.md` keeps the why, the target shape,
-   the mechanics and the reasoning, and points to the owners instead of restating them (owner
-   decision, Q-2 of the slicing record).
-4. **Skillery adopts it for itself.** The development method (`docs/development/README.md`, the
-   Definition of Done) states the iteration contract (one session, one goal) and that a skill change
-   is backed by scenario evidence once `scenario-runner` lands.
+1. **Rules in `guardrails`.** R1 in §1, R2 as §5's four-eyes bullet, the meta principle and MP-1..MP-4
+   as §6's preamble (DEC-7); §6's idle wording and the stage-merge remnants corrected (DEC-9, DEC-13).
+2. **Requirement ids in one data file** (`guardrails/assets/requirements.yaml`, X-1), with the four
+   types, guarded by a data test (DEC-4, DEC-5, DEC-15).
+3. **The reader under R1 and R2.** Criteria come from the owning Review profile and travel with the
+   draft; unattended runs are read too; a profile may name several roles (DEC-10..DEC-12).
+4. **The handbook as a doc** that cites ids (DEC-17), and the method's iteration contract and DoD
+   lines (DEC-14).
 
 ## Key decisions
 
@@ -50,39 +48,63 @@ a check can cite.
   Q-2); rejected: the doc as is, which restates rules and drifts.
 - **DEC-2** The dated decisions in the handbook (2026-12-14: four skill types, models yes and token
   budgets no, test-driven skill development, skills first and bots second, R1, R2) are owner
-  decisions and are recorded here as given, not re-asked.
+  decisions, recorded as given.
+- **DEC-3** (by recommendation) LARGE, three stages, F-11 kept in scope; rejected: cutting F-11, a
+  scope change R1 escalates. Splitting F-11 into its own EPIC is offered to the owner.
+- **DEC-4** (by recommendation) The catalogue is `skills/guardrails/assets/requirements.yaml` (X-1),
+  entry form in [design D-1](design.md#d-1); check levels stay in lint-contract's registry (X-4).
+- **DEC-5** (by recommendation) Ids keep the handbook's names (X-3); MP-1..MP-4 and SK-12 (named
+  models) are assigned; SK-5..SK-8 are inferred from the type table; BU-2, BU-4 and BU-5 are
+  reconstructed from the audit and marked `inferred`; BU-1 and BU-3 stay unassigned.
+- **DEC-6** (by recommendation) The four types are defined in the catalogue only; the facet change is
+  `skill-types`' (X-5).
+- **DEC-7** (by recommendation) R1 in `guardrails` §1, R2 replaces §5's four-eyes bullet, the meta
+  principle and MP-1..MP-4 open §6; no section is renumbered.
+- **DEC-8** (by recommendation) The budget is met by offsets inside the touched text; failing that, a
+  `guardrails` `over_budget` entry citing this EPIC and `core-lean`.
+- **DEC-9** (by recommendation) `idle_reset_minutes` stays 60 (the subscription cache lifetime,
+  `docs/environment/context-commands.md`); only §6's wording changes. Assumed: subscription sessions.
+- **DEC-10** (by recommendation) Nobody confirms the reader's criteria before drafting; the owner
+  sees them at hand-over ([design D-7](design.md#d-7)).
+- **DEC-11** (by recommendation) An unattended run starts the reader and never sends; its draft is
+  read or marked *unread*.
+- **DEC-12** (by recommendation) One profile per piece; a profile may name several reader roles, each
+  read by its own fresh reader; adding roles is `commercial-opponents`'.
+- **DEC-13** (by recommendation) The stage-merge remnants (re-audit 1.2) close here: `guardrails` §6,
+  `rule-learner` L-10, `flow-delivery.feature`, the text test and the living requirement.
+- **DEC-14** (by recommendation) Method principle 13 "One session, one goal"; DoD lines for the
+  iteration contract and for scenario evidence where a scenario exists, with model spend behind the
+  owner's approved estimate (X-7).
+- **DEC-15** (by recommendation) The catalogue is guarded by a pytest data test, not a lint check.
+- **DEC-16** (by recommendation) The spec deltas are written inline at LARGE.
+- **DEC-17** (by recommendation) `docs/development/token-economy.md` cites ids only and is registered
+  in the method's §8.
 
 ## Rabbit-holes
 
-- Rewriting `guardrails` while adding to it: its size is `core-lean`'s, a later EPIC.
-- Defining the workflow or agent schema here: that is `workflow-contract` and `agent-contract`; this
-  EPIC only gives them the ids.
+- Rewriting `guardrails` while adding to it: its size is `core-lean`'s.
+- Defining the workflow or agent schema: `workflow-contract` and `agent-contract`.
+- Adding reader roles to profiles: `commercial-opponents`.
 
 ## No-gos
 
-- No skill migrated to a type, no workflow field, no lint check (the next EPICs).
-- No Orca, scenario or telemetry work.
-- No token or money budget in any skill or agent.
-
-## Open for shaping
-
-- Where the requirement data file lives: a core skill's `assets/` (installed with core, readable by
-  projects) or the repository root beside `facets.yaml` (Skillery only).
-- Whether the four types replace `invocation` and `posture` in `facets.yaml` here or in `skill-types`.
-- Which `guardrails` section holds R1 and R2 (§5 four eyes, or a new section), and whether the
-  meta principle is a rule or the section's preamble.
-- `session-thresholds.json` `idle_reset_minutes` is 60, above the cache lifetime (re-audit 1.2):
-  change the number here, or only the §6 wording.
-- How the three F-11 conflicts resolve: who confirms the reader's criteria under R1, whether a
-  scheduled run keeps the reader, one role per piece or several.
+- No skill migrated to a type, no facet change, no workflow field, no `repo_lint` check.
+- No Orca, scenario-runner or telemetry work; no navigator change (X-10).
+- No token or money budget in any skill or agent (X-6).
+- Internal pieces keep "reader on request"; F-11 names only the three conflicts.
 
 ---
 
 ## What Changes
 
-- `guardrails` `SKILL.md` and `references/adversarial-reader.md`: meta principle, R1, R2; F-11.
-- A requirements data file in core (location open).
-- `docs/development/token-economy.md` (new); `docs/development/README.md` (iteration contract, DoD).
+- `guardrails`: `SKILL.md` §1, §5, §6, Quick Start; `references/adversarial-reader.md`;
+  `assets/requirements.yaml` (new).
+- Profile homes: `proposal-writing`, `contract-practice`, `executive-communication`,
+  `meaningfy-voice` (LinkedIn channel); `test-strategy` generic-writing rows.
+- Agents `sales-agent`, `proposal-writer`, `lawyer` and their features; `adversarial-reader.feature`.
+- `rule-learner` L-10 and approval card; `flow-delivery.feature`; `tests/test_flow_delivery_text.py`;
+  `tests/test_requirements_catalogue.py` (new); `tests/ownership.yaml`.
+- `docs/development/token-economy.md` (new), `README.md`, `governance.md`, `roadmap.md`; CHANGELOG.
 
 ## Capabilities
 
@@ -92,8 +114,11 @@ a check can cite.
 
 ### Modified Capabilities
 
-- `subagent-dispatch` (adversarial reader, if F-11 changes its contract).
+- `subagent-dispatch`: the reader under R1 and R2; a stage merge is a task boundary.
+- `company-voice`, `sales-method-ownership`, `legal-contract-practice`, `executive-communication`:
+  criteria from the profile, unattended reads.
 
 ## Impact
 
-Core bundle (`guardrails`) and Skillery's own docs. Every later EPIC of the initiative cites the ids.
+Core, sales, legal and consulting bundles; Skillery's own docs. Every later EPIC of the initiative
+cites the ids. Scheduled sales runs start one reader per draft.
