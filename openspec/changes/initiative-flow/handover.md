@@ -12,9 +12,7 @@ design.md has no room for its Delivery decisions entry (D-9 is stage 2's). Undo:
 "limit branch cleanup to archived EPICs in the spec delta".
 
 ## Open
-None for stage 2. Task 2.4 is the lead's, after the stage 2 merge. Still open from the PLAN: OQ-1
-(owner validates DEC-3 to DEC-13), OQ-2 (tell `roadmap-spine`; roadmap page says "just in time"),
-OQ-4 (siblings' rebases keep `--delete-branch` out).
+None.
 
 ## Next
 Stage 2, task 2.1. Read first: `tasks.md` §2, `design.md#d-9`.
