@@ -18,12 +18,12 @@ Merged PRs of this EPIC: #559, #568, #570.
 D-15 to D-31, in [evidence/delivery-decisions.md](evidence/delivery-decisions.md).
 
 ## Open
-Blocks stage 4: row `A-2` in `inputs/approvals.md` (OQ-2); the owner writes it.
+Blocks 4.3: the cost probe of run `3994c5f23bb0` scored 0.0 and the cause is undiagnosed; the owner or the coordinator decides first (see the Update above). Row `A-2` is written (OQ-2 closed); 1 of 12 runs used.
 Not blocking: OQ-3 (Langfuse keys); OQ-7 (the owner validates DEC-3 to DEC-20).
 For the owner: during stage 3 a builder's red test run, with real Langfuse keys in its shell, probably posted one fake record to the real Langfuse (dataset `scenarios`, one item, one trace, 2 scores, scenario `demo`, run `r1`). The code is fixed (keys read at call time; tests clear the environment and stub the network). Deleting the records is the owner's call.
 
 ## Next
-Stage 4: first baselines and the rule (tasks 4.1 onwards; 4.2 to 4.4 run models under approval `A-2`). Before any run: fix the `small-plan-one-task` score, which gives 1.00 without `goodbye()` added (issue #571), and re-run the live Glob, Edit and Write deny probe (task 3.0c). Read first: tasks.md §4, evidence/delivery-decisions.md (D-29 to D-31), issue #571.
+Stage 4: first baselines and the rule (tasks 4.1 onwards; 4.2 to 4.4 run models under approval `A-2`). The score fix of #571 is merged (#590); the live Glob, Edit and Write deny probe (task 3.0c) is still to re-run. Do not start 4.3 on the 0.0 score: diagnose first (see the Update above). Read first: tasks.md §4, evidence/delivery-decisions.md (D-29 to D-31), issue #571.
 Notes: set up with `make install`; the full gates are `make validate` and `make validate-spine`.
 
 ## Prompt
