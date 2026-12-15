@@ -63,8 +63,8 @@ start (DEC-2 amended by D-2).
 - **THEN** the session receives the three sections and a line naming `D-7` and saying that no stage may start
 
 ### Requirement: The feed adds nothing it cannot name
-For any other prompt, a pull request that is not a merged stage pull request, or a GitHub read that
-fails, the feed SHALL add nothing to the session; it SHALL always exit 0 (INV-5).
+The feed SHALL add nothing to the session for any other prompt, for a pull request that is not a
+merged stage pull request, or when a GitHub read fails; it SHALL always exit 0 (INV-5).
 
 #### Scenario: Another automation's prompt
 - **WHEN** the first prompt is a failed-check event
