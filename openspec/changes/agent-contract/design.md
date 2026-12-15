@@ -213,12 +213,3 @@ named in task 3.5 become `role_agent_or_reason.yaml` entries; `make test` still 
 ## Open Questions
 
 OQ-1 to OQ-7: the open todos of `tasks.md`, one home.
-
-## Delivery decisions
-
-### D-10 Stage 4 without the `omitClaudeMd` measurement
-
-Task 4.1 stays blocked: the owner has not accepted a model spend (X-12, OQ-6). Per D-8, tasks 4.3 and
-4.4 are skipped and no agent sets `omitClaudeMd`; 4.2 (schema key and the delegated-only rule) and 4.5
-(docs, row "recorded, not adopted") are built. Undo: after the owner accepts the spend, run 4.1, then
-4.3 and 4.4, and change the *Field adoption* row.
