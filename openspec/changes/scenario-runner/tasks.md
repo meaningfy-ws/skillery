@@ -20,9 +20,9 @@
 
 ## 2. Stage 2: the spike, on approval A-1 (DEC-7, 12)
 
-- [ ] 2.1 Gate: the owner's dated row `A-1` in `inputs/approvals.md` (owner action; no agent writes it) (`design.md#d-13`)
-- [ ] 2.2 Run `shape-lint-size` three times under `A-1`; `evidence/spike.md`: cost per run, spread, `start_tokens` against the 47,017-token reference (DEC-12), statuses, the budget-stop field. Accepted only if each run's cost stayed within its cap (else RISK-8 is recorded and the batch stopped), the owner's own login still works after the runs (RISK-9), and no transcript holds the token, and a deliberate read of `<home>/.claude/.credentials.json` by the session's own file tools is denied (D-19); a PLAN change becomes a D-n under a new `## Delivery decisions` in `design.md` (`design.md#d-13`)
-- [ ] 2.3 `tests/fixtures/scenarios/spike-record.jsonl` and a case in `tests/test_scenario_compare.py` (or `test_scenario_record.py` when stage 3 has not run): the spike's real record parses and compares (`design.md#d-13`) · small 0
+- [x] 2.1 Gate: the owner's dated row `A-1` in `inputs/approvals.md` (owner action; no agent writes it) (`design.md#d-13`)
+- [x] 2.2 Run `shape-lint-size` three times under `A-1`; `evidence/spike.md`: cost per run, spread, `start_tokens` against the 47,017-token reference (DEC-12), statuses, the budget-stop field. Accepted only if each run's cost stayed within its cap (else RISK-8 is recorded and the batch stopped), the owner's own login still works after the runs (RISK-9), and no transcript holds the token, and a deliberate read of `<home>/.claude/.credentials.json` by the session's own file tools is denied (D-19); a PLAN change becomes a D-n under a new `## Delivery decisions` in `design.md` (`design.md#d-13`)
+- [x] 2.3 `tests/fixtures/scenarios/spike-record.jsonl` and a case in `tests/test_scenario_compare.py` (or `test_scenario_record.py` when stage 3 has not run): the spike's real record parses and compares (`design.md#d-13`) · small 0
 
 ## 3. Stage 3: compare, accept, affected, upload, the delivery scenario, no model run (DEC-2, 4, 5, 8, 13, 20)
 

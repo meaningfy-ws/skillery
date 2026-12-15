@@ -5,3 +5,4 @@ row (X-7); the owner adds `A-1` and `A-2` (OQ-1, OQ-2). The runner reads only th
 
 | Date | Id | Scope | Models | Runs | Cap USD | Ceiling USD |
 |---|---|---|---|---|---|---|
+| 2026-12-15 | A-1 | shape-lint-size | claude-sonnet-5-5 | 3 | 8 | 24 |
