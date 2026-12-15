@@ -29,3 +29,9 @@ checks:
     function: tools.repo_lint.checks.agents:agent_iteration_contract
     requirement: C3
     level: blocking
+  - id: agent_mcp_deferred
+    function: tools.repo_lint.checks.agents:agent_mcp_deferred
+    requirement: BU-5
+    level: advisory
+    owner: team-lead
+    due: 2026-12-15

@@ -28,8 +28,8 @@
 
 ## 3. Stage 3: tools and roles (DEC-1, 8, 9, 12)
 
-- [ ] 3.1 `tools/repo_lint/checks/agents.py` (`agent_mcp_deferred`, `SAFETY_ALLOWLISTS`), its `registry.yaml` row (`BU-5`, advisory, `owner: team-lead`, `due` = stage 3's start date), `tests/lint_fixtures/agent_mcp_deferred.yaml`: create and update `expect`s; `lawyer` exempt in the pass tree (`design.md#d-6`, INV-4, RISK-8). Impact: new symbols only · small 30
-- [ ] 3.2 `agents/sales-agent.md`, `skills/guardrails/assets/role-inventory.json`: `ToolSearch` added, `disallowedTools` unchanged; `sales` row `tools.allow` gains `ToolSearch`; no tool dropped; `lawyer` unchanged (`design.md#d-6`, DEC-8) · small 1
+- [x] 3.1 `tools/repo_lint/checks/agents.py` (`agent_mcp_deferred`, `SAFETY_ALLOWLISTS`), its `registry.yaml` row (`BU-5`, advisory, `owner: team-lead`, `due` = stage 3's start date), `tests/lint_fixtures/agent_mcp_deferred.yaml`: create and update `expect`s; `lawyer` exempt in the pass tree (`design.md#d-6`, INV-4, RISK-8). Impact: new symbols only · small 30
+- [x] 3.2 `agents/sales-agent.md`, `skills/guardrails/assets/role-inventory.json`: `ToolSearch` added, `disallowedTools` unchanged; `sales` row `tools.allow` gains `ToolSearch`; no tool dropped; `lawyer` unchanged (`design.md#d-6`, DEC-8) · small 1
 - [ ] 3.3 `tools/repo_lint/lint.py`, `skills/guardrails/assets/role-inventory.json`, `tests/test_repo_lint_budget.py`: `no_agent_reason` in `_INV_ROLE_OPTIONAL`; the eight reasons of D-7, no other row change; a test that the key is accepted and a non-string fails; `make skill-inventory` (`design.md#d-7`). Impact:
   - `_role_errors` LOW, exact; d=1 `_inventory_schema_errors`; d=2 `_role_inventory`
   - reader outside the index: `mods/navigator/hook-io.ts` (RISK-6)
