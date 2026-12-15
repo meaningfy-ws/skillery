@@ -2,13 +2,20 @@
 """The one definition of a valid hand-over note (epic-delivery, D-1, D-12).
 
 Usage: check-handover.py <change-dir>
+       check-handover.py --pr <n> --repo <owner/name>
 
-Prints one problem per line. Exit 0: the note is valid; 1: problems found; 2: usage error or an
-unreadable change folder. Standard library only; tests and hooks import this file by path.
+Prints one problem per line. Exit 0: the note is valid (or the pull request is not a stage PR, printed
+as `not a stage PR: #<n>`); 1: problems found; 2: usage error, an unreadable change folder or a
+pull request that cannot be read (`cannot read PR #<n>: ...`). `--pr` reads GitHub with `gh`, read
+calls only. Standard library only; tests and hooks import this file by path.
 """
 
+import argparse
+import json
 import re
+import subprocess
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 HEADINGS = ["Done", "Decided since the PLAN", "Open", "Next", "Prompt"]
@@ -29,6 +36,24 @@ def _starts_with_accept(next_section: str) -> bool:
     return first.startswith("Accept")
 
 
+def check_texts(change: str, text: str, tasks: str, design: str) -> list[str]:
+    """The one definition of the note rules, applied to the texts of note, tasks.md and design.md."""
+    problems = []
+    if headings(text) != HEADINGS:
+        problems.append(f"headings {headings(text)} are not {HEADINGS}")
+    task_ids = set(re.findall(r"^- \[[ x]\] (\d+\.\d+)\b", tasks, re.M))
+    next_section = section(text, "Next")
+    named = re.findall(r"\btask (\d+\.\d+)\b", next_section)
+    if not _starts_with_accept(next_section) and (not named or not set(named) <= task_ids):
+        problems.append(f"Next names no existing task: {named}")
+    if f"openspec/changes/{change}" not in section(text, "Prompt"):
+        problems.append("Prompt does not name the change folder")
+    for d in sorted(set(re.findall(r"\bD-\d+\b", text))):
+        if f"**{d} " not in design:
+            problems.append(f"{d} is not in design.md")
+    return problems
+
+
 def check_handover(change_dir: Path) -> list[str]:
     """Return the problems of the change's hand-over note; empty means it is valid.
 
@@ -37,27 +62,131 @@ def check_handover(change_dir: Path) -> list[str]:
     note = change_dir / "handover.md"
     if not note.is_file():
         return [f"missing hand-over note: {note}"]
-    text = note.read_text()
-    problems = []
-    if headings(text) != HEADINGS:
-        problems.append(f"headings {headings(text)} are not {HEADINGS}")
-    task_ids = set(re.findall(r"^- \[[ x]\] (\d+\.\d+)\b", (change_dir / "tasks.md").read_text(), re.M))
-    next_section = section(text, "Next")
-    named = re.findall(r"\btask (\d+\.\d+)\b", next_section)
-    if not _starts_with_accept(next_section) and (not named or not set(named) <= task_ids):
-        problems.append(f"Next names no existing task: {named}")
-    if f"openspec/changes/{change_dir.name}" not in section(text, "Prompt"):
-        problems.append("Prompt does not name the change folder")
-    design = (change_dir / "design.md").read_text()
-    for d in sorted(set(re.findall(r"\bD-\d+\b", text))):
-        if f"**{d} " not in design:
-            problems.append(f"{d} is not in design.md")
-    return problems
+    return check_texts(
+        change_dir.name, note.read_text(), (change_dir / "tasks.md").read_text(), (change_dir / "design.md").read_text()
+    )
+
+
+GH_TIMEOUT = 15
+_CHANGE_FILE = re.compile(r"^openspec/changes/(?!archive/)([^/]+)/")
+
+
+class NotFound(OSError):
+    """GitHub answered 404 for a file."""
+
+
+@dataclass(frozen=True)
+class PrChange:
+    change: str
+    state: str
+    is_stage: bool
+    has_note: bool
+    head: str
+
+
+def _gh(*args: str) -> str:
+    """Run one read-only `gh` call; raise OSError on failure, NotFound on a 404."""
+    try:
+        done = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=GH_TIMEOUT)
+    except subprocess.TimeoutExpired as err:
+        raise OSError(f"gh timed out after {GH_TIMEOUT} s") from err
+    if done.returncode != 0:
+        message = done.stderr.strip() or f"gh exited {done.returncode}"
+        raise (NotFound if "404" in message else OSError)(message)
+    return done.stdout
+
+
+def _json_values(text: str) -> list:
+    """Every JSON value of `text` (`gh --paginate` prints one array per page)."""
+    decoder, values, i = json.JSONDecoder(), [], 0
+    while i < len(text):
+        if text[i].isspace():
+            i += 1
+            continue
+        value, i = decoder.raw_decode(text, i)
+        values.append(value)
+    return values
+
+
+def _raw(repo: str, path: str, sha: str) -> str | None:
+    """The file's text at `sha`, or None when it does not exist there."""
+    try:
+        return _gh("api", "-H", "Accept: application/vnd.github.raw", f"repos/{repo}/contents/{path}?ref={sha}")
+    except NotFound:
+        return None
+
+
+def fetch_pr_change(pr: int, repo: str) -> PrChange:
+    """Read the pull request's change folder and kind from GitHub; OSError when it cannot be read."""
+    try:
+        view = json.loads(_gh("pr", "view", str(pr), "--repo", repo, "--json", "headRefOid,state"))
+        head, state = view["headRefOid"], view["state"]
+        files = [f for page in _json_values(_gh("api", "--paginate", f"repos/{repo}/pulls/{pr}/files")) for f in page]
+        changes = {m.group(1) for f in files if (m := _CHANGE_FILE.match(f["filename"]))}
+        if len(changes) != 1:
+            raise OSError(f"{len(changes)} change folders outside archive/: {sorted(changes)}")
+        (change,) = changes
+        base = f"openspec/changes/{change}"
+        adds_plan = any(f["filename"] in (f"{base}/tasks.md", f"{base}/design.md") and f["status"] == "added" for f in files)
+        has_tasks = _raw(repo, f"{base}/tasks.md", head) is not None
+        has_note = _raw(repo, f"{base}/handover.md", head) is not None
+    except (ValueError, KeyError, TypeError) as err:
+        raise OSError(f"unexpected GitHub answer: {err}") from err
+    return PrChange(change, state, has_tasks and not adds_plan, has_note, head)
+
+
+def check_pr(pr: int, repo: str) -> tuple[PrChange, list[str]]:
+    """The PrChange and the problems of its hand-over at the head; empty problems on a non-stage PR."""
+    found = fetch_pr_change(pr, repo)
+    if not found.is_stage:
+        return found, []
+    base = f"openspec/changes/{found.change}"
+    note = _raw(repo, f"{base}/handover.md", found.head)
+    if note is None:
+        return found, [f"missing hand-over note: {base}/handover.md"]
+    texts = [_raw(repo, f"{base}/{name}", found.head) for name in ("tasks.md", "design.md")]
+    if None in texts:
+        raise OSError(f"{base} lacks tasks.md or design.md at {found.head}")
+    problems = check_texts(found.change, note, *texts)
+    try:
+        commit = json.loads(_gh("api", f"repos/{repo}/commits/{found.head}"))
+        changed = sorted(f["filename"] for f in commit["files"])
+    except (ValueError, KeyError, TypeError) as err:
+        raise OSError(f"unexpected GitHub answer: {err}") from err
+    if changed != [f"{base}/handover.md"]:
+        problems.append(f"head commit changes {changed}, not only {base}/handover.md")
+    return found, problems
+
+
+def _main_pr(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="check-handover.py", exit_on_error=False)
+    parser.add_argument("--pr", required=True)
+    parser.add_argument("--repo", required=True)
+    try:
+        args = parser.parse_args(argv)
+    except (argparse.ArgumentError, SystemExit):
+        return 2
+    if not args.pr.isdigit():
+        print(f"usage: --pr must be a number, got {args.pr!r}", file=sys.stderr)
+        return 2
+    try:
+        found, problems = check_pr(int(args.pr), args.repo)
+    except OSError as err:
+        print(f"cannot read PR #{args.pr}: {err}", file=sys.stderr)
+        return 2
+    if not found.is_stage:
+        print(f"not a stage PR: #{args.pr}")
+        return 0
+    for problem in problems:
+        print(problem)
+    return 1 if problems else 0
 
 
 def main(argv: list[str]) -> int:
+    if argv and argv[0].startswith("--"):
+        return _main_pr(argv)
     if len(argv) != 1:
-        print("usage: check-handover.py <change-dir>", file=sys.stderr)
+        print("usage: check-handover.py <change-dir> | --pr <n> --repo <owner/name>", file=sys.stderr)
         return 2
     change_dir = Path(argv[0])
     if not change_dir.is_dir():

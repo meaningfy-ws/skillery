@@ -55,7 +55,7 @@ Stage PR merged → Orca opens a bot chat → feed injects the note → coordina
 and runs the stage → commits the note, runs `merge-ready.sh`, merges → gate checks the PR head.
 Example: `merge-ready.sh local-gates 541 a1b2c3d demo`, PR #541's last commit changes `skills/x/SKILL.md`:
 one block naming the missing note and the file; the coordinator pushes the note; its next Stop passes.
-Idempotent: reads only, plus a temp folder and the marker; a retry never blocks twice.
+Idempotent: reads and the marker only; a retry never blocks twice.
 
 ### Anti-patterns
 
@@ -88,14 +88,14 @@ Idempotent: reads only, plus a temp folder and the marker; a retry never blocks 
 
 ## Risks / Trade-offs
 
-- **RISK-1** Transcript format changes (low; gate silent) → tests pin it; `@manual` after updates.
+- **RISK-1** Transcript format changes (low; gate silent) → tests pin it.
 - **RISK-2** Glob picks a non-active version (low; downgrades) → the page says delete newer folders.
-- **RISK-3** Orca changes its event header (low; feed silent) → accept.
+- **RISK-3** Orca changes its event header (low; feed silent).
 - **RISK-4** Gate runs after the merge (medium; next stage stalls visibly) → note first; Q4.
 - **RISK-5** Merge with `gh pr merge` alone (low; gate unarmed) → stage loop requires the script.
 - **RISK-6** Injected PR text (low) → merged PRs of `--repo`, three sections, 60 lines.
 - **RISK-7** GitHub latency (medium; 60 s worst) → accept.
-- **RISK-8** This EPIC runs without its hooks (certain) → D-11.
+- **RISK-8** This EPIC runs without its hooks → D-11.
 
 ## Open Questions
 
@@ -103,4 +103,4 @@ Q1 D-2, Q2 D-3, Q3 D-5, Q4 RISK-4, Q5 D-9, Q6 the risks: the closing round.
 
 ## Delivery decisions
 
-None yet.
+- Stage 1 review: no Critical; Warnings under the floor, in issue #599.

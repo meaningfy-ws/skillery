@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""UserPromptSubmit hook: tell a coordinator its stage's hand-over (hook-driven-sessions, D-1, D-2).
+
+Usage: stage-feed.py --repo <owner/name>   (the hook JSON arrives on stdin, field `prompt`)
+
+Acts only on a prompt holding `[Orca event: GitHub · pr merged` and the first `Link:` to a pull request
+of `--repo`. For a merged stage PR it prints the hand-over's Prompt, Next and Open sections (at most
+60 lines), plus a line per problem saying that no stage may start. Anything else prints nothing; a
+failed read adds one `stage-feed: <reason>` line on stderr. Exit 0 always. `gh` reads only (INV-3);
+the note rules are `check-handover.py`'s, imported by path (INV-2). Standard library only.
+"""
+
+import importlib.util
+import json
+import re
+import sys
+from pathlib import Path
+
+MARKER = "[Orca event: GitHub · pr merged"
+MAX_LINES = 60
+SECTIONS = ("Prompt", "Next", "Open")
+
+
+def pr_number(prompt: str, repo: str) -> int | None:
+    """The number of the first `Link:` pull request when the prompt is a merge event of `repo`."""
+    if MARKER not in prompt:
+        return None
+    link = re.search(r"Link: (https://github\.com/\S+)", prompt)
+    if not link:
+        return None
+    m = re.fullmatch(rf"https://github\.com/{re.escape(repo)}/pull/(\d+)", link.group(1))
+    return int(m.group(1)) if m else None
+
+
+def render(change: str, pr: int, note: str | None, problems: list[str], section) -> str:
+    """The text told to the session, capped at MAX_LINES; the problem lines are never cut."""
+    tail = [f"Problem: {p}" for p in problems]
+    if tail:
+        tail.append("No stage may start until the hand-over is fixed.")
+    head = [f"Stage hand-over of openspec/changes/{change} from PR #{pr}:"]
+    body: list[str] = []
+    for name in SECTIONS if note is not None else ():
+        body += [f"## {name}", *section(note, name).strip().splitlines()]
+    room = max(MAX_LINES - len(head) - len(tail), 0)
+    return "\n".join([*head, *body[:room], *tail])
+
+
+def feed(prompt: str, repo: str, handover) -> str:
+    """The text to print for this prompt; OSError when GitHub cannot be read."""
+    pr = pr_number(prompt, repo)
+    if pr is None:
+        return ""
+    found, problems = handover.check_pr(pr, repo)
+    if found.state != "MERGED" or not found.is_stage:
+        return ""
+    note = handover._raw(repo, f"openspec/changes/{found.change}/handover.md", found.head)
+    return render(found.change, pr, note, problems, handover.section)
+
+
+def load_handover():
+    path = Path(__file__).parent / "check-handover.py"
+    spec = importlib.util.spec_from_file_location("check_handover_script", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def main(argv: list[str], stdin) -> int:
+    try:
+        if len(argv) != 2 or argv[0] != "--repo":
+            raise ValueError("usage: stage-feed.py --repo <owner/name>")
+        prompt = json.load(stdin).get("prompt", "")
+        if not isinstance(prompt, str) or MARKER not in prompt:
+            return 0
+        text = feed(prompt, argv[1], load_handover())
+        if text:
+            print(text)
+    except Exception as err:  # a hook never raises (INV-5)
+        print(f"stage-feed: {err}", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:], sys.stdin))
