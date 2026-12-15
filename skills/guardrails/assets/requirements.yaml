@@ -1,0 +1,31 @@
+# Requirements catalogue (economy-rules D-1). Checked by tests/test_requirements_catalogue.py.
+# Source of the types: inputs/seeds/token-economy-handbook-2026-12-14.md,
+# "Skill types: four classes" and "What each type adds".
+# Entry fields: id, family, statement (one line, <= 160), level, enforcement, source, note
+# (note required for source proposed or assigned). Entries arrive in tasks 1.2 and 1.3.
+types:
+  - name: Methodology
+    answers: When, in what order, with which goal and which opponent
+    loaded: Once, by the coordinator of a session; only the current phase's part
+    holds: The workflow file (phases, succeeds/fails, gates, opponent per phase) and short prose
+    adds: A workflow file in which every phase has a goal, what it loads, a done condition, a proponent and an opponent, a decision policy and a next trigger
+    checked_by: Workflow schema lint; navigator in the session
+  - name: Practice
+    answers: How to do one craft well
+    loaded: By the worker doing that craft, for one task
+    holds: Procedure, principles, anti-patterns, worked examples
+    adds: A short card a brief can paste, and a Review profile with succeeds, fails and attack lines
+    checked_by: Lint for the card and the profile; the opponent in use
+  - name: Policy
+    answers: What must or must not happen, and the owner's preferences
+    loaded: Pasted into briefs, or applied by hooks; never read in full by a worker
+    holds: Rules with ids, thresholds, hooks and checks that enforce them
+    adds: An id for every rule, numbers in one data file, and for each rule its enforcement
+    checked_by: Lint; hooks and quality checks cite the rule id
+  - name: Template
+    answers: Artefacts to copy as they are
+    loaded: Copied by a script or a worker; not reasoned over
+    holds: Files, configurations, scaffolds, document skeletons
+    adds: A script that copies it exactly, and a test that the copy works
+    checked_by: The copy test in CI
+requirements: []
