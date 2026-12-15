@@ -6,10 +6,9 @@ metadata:
   purpose: contracts
   area: legal
   subject: generic
-  posture: precise
+  type: methodology
   stage: any
   maturity: experimental
-  invocation: entry
 ---
 
 # Contract Practice

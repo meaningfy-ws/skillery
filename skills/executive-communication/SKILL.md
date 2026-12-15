@@ -7,10 +7,9 @@ metadata:
   purpose: content
   area: cross-cutting
   subject: generic
-  posture: profiled
+  type: practice
   stage: any
   maturity: stable
-  invocation: entry
 ---
 
 # Executive Communication
