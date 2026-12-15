@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """pr-trace: a PR that touches a change folder names it in its body (INV-5, design.md D-9).
 
-Body from $GITHUB_EVENT_PATH, paths from `git diff --name-only <base>...HEAD`; exit 1 on a miss.
+Body from $GITHUB_EVENT_PATH, paths from the test merge commit against its base parent; exit 1 on a miss.
 """
 from __future__ import annotations
 
@@ -35,9 +35,14 @@ def missing_traces(paths: list[str], body: str | None) -> list[str]:
     ]
 
 
-def changed_paths(base_sha: str) -> list[str]:
+def changed_paths() -> list[str]:
+    """The PR's own paths: HEAD is GitHub's test merge commit, its first parent the base tip.
+
+    Diffing from the event's base sha counted develop's later commits, merged into the branch,
+    as the PR's own (the #572 false failure).
+    """
     out = subprocess.run(
-        ["git", "diff", "--name-only", f"{base_sha}...HEAD"], check=True, capture_output=True, text=True
+        ["git", "diff", "--name-only", "HEAD^1", "HEAD"], check=True, capture_output=True, text=True
     )
     return out.stdout.splitlines()
 
@@ -45,7 +50,7 @@ def changed_paths(base_sha: str) -> list[str]:
 def main() -> int:
     with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as fh:
         pr = json.load(fh)["pull_request"]
-    missing = missing_traces(changed_paths(pr["base"]["sha"]), pr.get("body"))
+    missing = missing_traces(changed_paths(), pr.get("body"))
     for cid in missing:
         print(f"pr-trace: the PR body does not name openspec/changes/{cid}", file=sys.stderr)
     return 1 if missing else 0

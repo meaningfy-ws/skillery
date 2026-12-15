@@ -1,0 +1,63 @@
+# BU-4 fixture pair (agent-contract D-7, INV-5): a role row no agent declares as `metadata.role` carries a
+# non-empty `no_agent_reason`. One `expect` per INV-5 path but bulk (no generator writes the inventory):
+# create (new row `tester`), update (an agent's `metadata.role` changed, orphaning its old row `moved`), replace
+# (a role renamed in the agent, the row keeps the old id `renamed-old`), delete (the last agent of `deleted`
+# removed), internal (an empty reason on `emptied`). The pass tree: a row with an agent and a row with a reason.
+pass:
+  files:
+    agents/planner.md: |
+      ---
+      name: planner
+      metadata:
+        role: planner
+      ---
+      Body.
+    skills/guardrails/assets/role-inventory.json: |
+      {"bundles": [], "modes": {}, "command_families": {}, "every_subagent": {"deny_commands": []},
+       "activities": [],
+       "roles": {
+        "planner": {"model": "opus", "agents": ["planner"], "spawn": "named", "bypass": [], "deny_commands": []},
+        "fixer": {"model": "opus", "agents": [], "spawn": "model", "bypass": [], "deny_commands": [],
+                  "no_agent_reason": "played by implementer: same card and tools"}
+       }}
+fail:
+  files:
+    agents/planner.md: |
+      ---
+      name: planner
+      metadata:
+        role: planner
+      ---
+      Body.
+    agents/moved.md: |
+      ---
+      name: moved
+      metadata:
+        role: moved-now
+      ---
+      Body.
+    agents/renamed.md: |
+      ---
+      name: renamed
+      metadata:
+        role: renamed-new
+      ---
+      Body.
+    skills/guardrails/assets/role-inventory.json: |
+      {"bundles": [], "modes": {}, "command_families": {}, "every_subagent": {"deny_commands": []},
+       "activities": [],
+       "roles": {
+        "planner": {"model": "opus", "agents": ["planner"], "spawn": "named", "bypass": [], "deny_commands": []},
+        "tester": {"model": "opus", "agents": [], "spawn": "model", "bypass": [], "deny_commands": []},
+        "moved": {"model": "opus", "agents": ["moved"], "spawn": "named", "bypass": [], "deny_commands": []},
+        "renamed-old": {"model": "opus", "agents": ["renamed"], "spawn": "named", "bypass": [], "deny_commands": []},
+        "deleted": {"model": "opus", "agents": [], "spawn": "model", "bypass": [], "deny_commands": []},
+        "emptied": {"model": "opus", "agents": [], "spawn": "model", "bypass": [], "deny_commands": [],
+                    "no_agent_reason": ""}
+       }}
+  expect:
+    - {file: skills/guardrails/assets/role-inventory.json, message: "role 'tester'"}
+    - {file: skills/guardrails/assets/role-inventory.json, message: "role 'moved'"}
+    - {file: skills/guardrails/assets/role-inventory.json, message: "role 'renamed-old'"}
+    - {file: skills/guardrails/assets/role-inventory.json, message: "role 'deleted'"}
+    - {file: skills/guardrails/assets/role-inventory.json, message: "role 'emptied'"}

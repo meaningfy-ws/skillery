@@ -6,10 +6,9 @@ metadata:
   purpose: crm
   area: sales
   subject: semantic-data
-  posture: profiled
+  type: practice
   stage: sell
   maturity: experimental
-  invocation: entry
 ---
 
 # Sales Qualification

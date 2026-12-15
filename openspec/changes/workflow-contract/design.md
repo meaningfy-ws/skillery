@@ -189,3 +189,7 @@ Tests moved: none; `workflow_criteria` and `workflow_lead` stay legacy (lint-con
 - **OQ-2** A-2, the planner's assumption: advisory `due` = the stage-2 task's commit date plus 14
   days; the owner may set others.
 - **OQ-3** Closed: the owner approved `jsonschema` (X-11), so DEC-15 stands.
+
+## Delivery decisions
+
+In `evidence/delivery-decisions.md` (the LARGE budget is full).

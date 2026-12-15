@@ -37,10 +37,6 @@ facets:
     git-release: git, versions and releases
     delivery-infra: deployment and infrastructure
     obsidian: Obsidian vaults
-  posture:
-    reusable: "R: a reusable core; a fix adds no domain content"
-    profiled: "C: a core with profiles; a fix adds a switch or a profile"
-    precise: "P: a precise house standard; a fix adds a guardrail"
   stage:
     sell: winning the work
     advise: the Proof of Value with a client
@@ -54,3 +50,10 @@ facets:
     experimental: in trial; may change or go
     stable: in use and maintained
     deprecated: kept for now; do not start using it
+# Facets of skills only (skill-types D-1): an agent declares none of these.
+skill_facets:
+  type:
+    methodology: "when, in what order, with which goal and opponent; loaded by the coordinator, one phase at a time"
+    practice: "how to do one craft well; loaded by one worker for one task"
+    policy: "what must or must not happen; pasted into briefs or enforced by hooks"
+    template: "artefacts copied as they are, by a script"

@@ -13,7 +13,8 @@ validate-quiet:
 	skills/epic-delivery/scripts/quiet-gate.sh .gates/validate.log make validate
 
 lint:
-	. .venv/bin/activate && python -m tools.repo_lint
+	@mkdir -p .gates
+	. .venv/bin/activate && python -m tools.repo_lint --json .gates/lint.json
 
 # fix-spec-links = auto-correct relative-link depth in openspec/specs after an
 # `openspec archive` (the archive copies a delta's links verbatim). Run it right

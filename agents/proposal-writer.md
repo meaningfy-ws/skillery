@@ -18,7 +18,6 @@ metadata:
   purpose: proposals
   area: sales
   subject: semantic-data
-  posture: profiled
   stage: sell
   maturity: experimental
 ---
@@ -34,6 +33,7 @@ email.
 - External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 
 ## Dispatch contract
+- **Goal:** one proposal for the requirements it received (done when the draft or the questions are returned).
 - **Input:** the client's requirements, the form wanted (formal proposal or proposal email),
   answers to any earlier questions, and optionally the criteria the caller passed, which it drafts
   on as given; with none passed it states them from the profile.
@@ -47,6 +47,7 @@ email.
   options); asking mid-run (returns the questions instead); it delegates only the read. When the
   reader cannot be started, it returns the draft marked *unread*, the read first among its
   recommendations.
+- **Stop:** when the draft or the questions are returned; it sends nothing to the client.
 
 ## Report
 Returns the base report of `guardrails` (`references/subagent-reports.md`) plus the authoring

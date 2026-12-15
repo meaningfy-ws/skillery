@@ -1,19 +1,20 @@
-# Hand-over: scenario-runner, after stage 1
+# Hand-over: scenario-runner, after stage 3
 
 ## Done
-Stage 1, PR #559 (merged by the merge command after this note): tasks 1.1 to 1.12. Full gates on `d30ff74`: make validate, make validate-spine, openspec validate --strict, all PASS. The review found 1 Critical; the tester wrote 64 tests (3 findings accepted); four Criticals were fixed (D-19 to D-22). The checker passed. 13 findings under the floor are in issue #560.
-Merged PRs of this EPIC: #559.
+Stage 3, PR #570 (merged by the merge command after this note): tasks 3.0a to 3.11. The score of `shape-lint-size` reads the real layout, the token scan fails closed with a `scanned` field, the deny probe covers Glob, Edit and Write on stub records (live re-probe not run). Compare, accept, affected and upload, with their subcommands; `post` and `attr` moved to `tools/langfuse_route.py`; the delivery scenario `small-plan-one-task` with its score; `tests/features/skill-scenarios.feature`. Review (correctness, design): 0 Critical, 3 Important, 6 Minor. Tester: 6 defects; 3 on the security surface accepted and fixed (D-31), 3 under the floor. Stage check: pass. Full gates on the head: make validate, make validate-spine, openspec validate --strict, all PASS. Findings under the floor: issue #571.
+Merged PRs of this EPIC: #559, #568, #570.
 
 ## Decided since the PLAN
-D-15 to D-24, now in [evidence/delivery-decisions.md](evidence/delivery-decisions.md).
+D-15 to D-31, in [evidence/delivery-decisions.md](evidence/delivery-decisions.md).
 
 ## Open
-Blocks stage 2: row `A-1` in `inputs/approvals.md` (OQ-1). Task 2.1 is an owner action; no agent writes it; the owner sets the cap, the ceiling and the models.
+Blocks stage 4: row `A-2` in `inputs/approvals.md` (OQ-2); the owner writes it.
 Not blocking: OQ-3 (Langfuse keys); OQ-7 (the owner validates DEC-3 to DEC-20).
+For the owner: during stage 3 a builder's red test run, with real Langfuse keys in its shell, probably posted one fake record to the real Langfuse (dataset `scenarios`, one item, one trace, 2 scores, scenario `demo`, run `r1`). The code is fixed (keys read at call time; tests clear the environment and stub the network). Deleting the records is the owner's call.
 
 ## Next
-Stage 2, the spike (tasks 2.1 to 2.3). It runs models and starts only after the owner writes the dated row `A-1`. Task 2.2 now also checks the deny rule with a deliberate read attempt of the login, and names the budget-stop field and the login-expiry signal (OQ-9). Read first: tasks.md §2, evidence/delivery-decisions.md.
-Notes: the worktree has no `pyproject`; set up with `make install`. `AGENTS.md` has no Checks block; the full gates are `make validate` and `make validate-spine`.
+Stage 4: first baselines and the rule (tasks 4.1 onwards; 4.2 to 4.4 run models under approval `A-2`). Before any run: fix the `small-plan-one-task` score, which gives 1.00 without `goodbye()` added (issue #571), and re-run the live Glob, Edit and Write deny probe (task 3.0c). Read first: tasks.md §4, evidence/delivery-decisions.md (D-29 to D-31), issue #571.
+Notes: set up with `make install`; the full gates are `make validate` and `make validate-spine`.
 
 ## Prompt
-On feature/scenario-runner: Act as coordinator of stage 2 of openspec/changes/scenario-runner in meaningfy-ws/skillery once row A-1 is in inputs/approvals.md: read handover.md and tasks.md, load epic-delivery, follow its stage loop; build on feature/scenario-runner in the Orca worktree scenario-runner.
+On feature/scenario-runner: Act as coordinator of stage 4 of openspec/changes/scenario-runner in meaningfy-ws/skillery: read handover.md and tasks.md, load epic-delivery, follow its stage loop; build on feature/scenario-runner in the Orca worktree scenario-runner. Runs need the owner's row A-2 in inputs/approvals.md; without it, stop and say so.

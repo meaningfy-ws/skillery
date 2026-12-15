@@ -32,17 +32,7 @@ MAX_SKILL_LINES = 650
 SPEC_SKILL_KEYS = ("name", "description", "license", "compatibility", "metadata", "allowed-tools")
 CLAUDE_ONLY_SKILL_KEYS = ("argument-hint", "disable-model-invocation")
 MAX_DESCRIPTION_CHARS = 1024  # the specification's hard limit
-# How a skill is started (agent-runtime D-2): `metadata.invocation`. The values live here, not in
-# facets.yaml, whose facets bind agents too.
-INVOCATIONS = ("entry", "reference", "procedure")
 HIDE_KEY = "disable-model-invocation"
-# Listing caps (agent-runtime D-1, DEC-7). Measured 2026-12-13: the session's skill listing holds
-# 30,000 characters on Opus and Sonnet 5.5; other plugins use 10,652 of them, leaving 19,348 for ours.
-# Each listed line is `- <bundle>:<name>: <description>`.
-ENTRY_DESCRIPTION_CAP = 320
-REFERENCE_DESCRIPTION_CAP = 200
-LISTING_CAP = 19000
-_DESCRIPTION_CAPS = {"entry": ENTRY_DESCRIPTION_CAP, "reference": REFERENCE_DESCRIPTION_CAP}
 # The lean standard (docs/development/creating-skills.md#the-lean-standard): body plus references at
 # most 24 KB (failing), body target 6 KB (advisory).
 PROSE_BUDGET = 24576
@@ -255,32 +245,10 @@ def description_angle_brackets(repo: Path) -> list[str]:
     return out
 
 
-def _invocation(fm: dict) -> object:
-    meta = fm.get("metadata")
-    return meta.get("invocation") if isinstance(meta, dict) else None
-
-
 def _procedures(repo: Path) -> set[str]:
+    """The hidden skills: those whose frontmatter has `disable-model-invocation: true` (skill-types D-3)."""
     return {n for n in _skill_dirs(repo)
-            if _invocation(_frontmatter(_skill_md(repo, n)) or {}) == "procedure"}
-
-
-def skill_invocation(repo: Path) -> list[str]:
-    """Every skill declares `metadata.invocation`, and `procedure` holds to
-    `disable-model-invocation: true` both ways (agent-runtime D-2)."""
-    out: list[str] = []
-    for name in _skill_dirs(repo):
-        fm = _frontmatter(_skill_md(repo, name)) or {}
-        inv = _invocation(fm)
-        if inv not in INVOCATIONS:
-            out.append(f"{name}: metadata.invocation is {inv!r}; it must be one of {', '.join(INVOCATIONS)}")
-            continue
-        hidden = fm.get(HIDE_KEY) is True
-        if inv == "procedure" and not hidden:
-            out.append(f"{name}: invocation is procedure but '{HIDE_KEY}: true' is missing")
-        elif inv != "procedure" and hidden:
-            out.append(f"{name}: invocation is {inv} but has '{HIDE_KEY}: true'; only a procedure is hidden")
-    return out
+            if (_frontmatter(_skill_md(repo, n)) or {}).get(HIDE_KEY) is True}
 
 
 def procedure_preload(repo: Path) -> list[str]:
@@ -288,26 +256,6 @@ def procedure_preload(repo: Path) -> list[str]:
     procedures = _procedures(repo)
     return [f"agent '{agent}' preloads procedure '{s}' under skills:"
             for agent, skills in _agent_skill_lists(repo).items() for s in skills if s.split(":", 1)[-1] in procedures]
-
-
-def description_caps(repo: Path) -> list[str]:
-    """Listing caps (D-1): per-description by invocation, and the sum of the listed lines."""
-    out: list[str] = []
-    bundle_of = {s: b["name"] for b in _bundle_list(repo) or [] for s in b["skills"]}
-    total = 0
-    for name in _skill_dirs(repo):
-        fm = _frontmatter(_skill_md(repo, name)) or {}
-        cap = _DESCRIPTION_CAPS.get(_invocation(fm))
-        if cap is None:
-            continue
-        desc = str(fm.get("description", ""))
-        if len(desc) > cap:
-            out.append(f"{name}: {_invocation(fm)} description is {len(desc)} characters (cap {cap})")
-        if name in bundle_of:
-            total += len(f"- {bundle_of[name]}:{name}: {desc}")
-    if total > LISTING_CAP:
-        out.append(f"listed descriptions total {total} characters (limit {LISTING_CAP})")
-    return out
 
 
 def skill_size_report(repo: Path) -> list[str]:
@@ -1164,37 +1112,6 @@ def duplicate_fact_candidates(repo: Path) -> list[str]:
     return out
 
 
-def trigger_probe_report(repo: Path) -> list[str]:
-    """Non-blocking trigger-probe harness (Q4.2=B). Deterministic checks only:
-    every probe's `expect` must name a real skill, and every skill should have at
-    least one probe (coverage). LLM trigger-matching stays out of CI. Returned
-    strings are advisory — surfaced in the assist section, never fail the build."""
-    fixtures = repo / "tests" / "trigger_probes.yaml"
-    if not fixtures.exists():
-        return []
-    try:
-        data = yaml.safe_load(fixtures.read_text(encoding="utf-8")) or {}
-    except yaml.YAMLError as exc:
-        return [f"trigger_probes.yaml failed to parse: {exc}"]
-    probes = data.get("probes", []) if isinstance(data, dict) else []
-    skills = set(_skill_dirs(repo))
-    out: list[str] = []
-    covered: set[str] = set()
-    procedures = _procedures(repo)
-    needs_probe = skills - procedures  # a procedure is never listed, so no probe fires it
-    for entry in probes:
-        expect = (entry or {}).get("expect")
-        if expect not in skills:
-            out.append(f"probe expects unknown skill '{expect}'")
-        elif expect in procedures:
-            out.append(f"probe expects procedure '{expect}', which is never listed")
-        else:
-            covered.add(expect)
-    for missing in sorted(needs_probe - covered):
-        out.append(f"skill '{missing}' has no trigger probe (coverage gap)")
-    return out
-
-
 def ownership_claim_report(repo: Path) -> list[str]:
     """Non-blocking single-owner tripwire (Q5.2=B). Flags when a NON-owner skill's
     SKILL.md contains a defining claim pattern for a capability owned elsewhere
@@ -1404,10 +1321,6 @@ def body_agnosticism(repo: Path) -> list[str]:
 
 # ------------------------------------------- agent authoring standard (docs/development/agent-template.md)
 MAX_AGENT_BODY_LINES = 40
-AGENT_REQUIRED_FIELDS = ("name", "description", "type", "model", "skills")
-AGENT_OPTIONAL_FIELDS = ("tools", "disallowedTools", "color", "metadata", "effort")
-CLAUDE_AGENT_COLORS = {"red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"}
-_AGENT_LIST_FIELDS = ("tools", "skills", "disallowedTools")
 _CONTRACT_LABELS = ("Input", "Output", "Side effects", "Refuses")
 _AGENT_FEATURES = "tests/features/agents"
 AGENT_TOOL = "Agent"
@@ -1425,38 +1338,6 @@ def _grants_agent(fm: dict) -> bool:
     if not isinstance(tools, list):  # absent: inherits the session's tools; a non-list fails its own check
         return True
     return any(t == AGENT_TOOL or str(t).startswith(f"{AGENT_TOOL}(") for t in tools)
-
-
-def _agent_frontmatter_errors(rel: str, stem: str, fm: dict) -> list[str]:
-    out = [f"{rel}: missing required frontmatter field '{k}'" for k in AGENT_REQUIRED_FIELDS if k not in fm]
-    allowed = AGENT_REQUIRED_FIELDS + AGENT_OPTIONAL_FIELDS
-    out += [f"{rel}: frontmatter field '{k}' is not in the agent contract (docs/development/agent-template.md)"
-            for k in fm if k not in allowed]
-    if "tools" not in fm and AGENT_TOOL not in (fm.get("disallowedTools") or []):
-        out.append(f"{rel}: no 'tools' list and 'disallowedTools' does not deny 'Agent' "
-                   f"(docs/development/agent-template.md)")
-    if fm.get("type") == LEAD_TYPE and not _grants_agent(fm):
-        out.append(f"{rel}: a lead agent's tools must include 'Agent' (docs/development/agent-template.md)")
-    if "name" in fm and fm["name"] != stem:
-        out.append(f"{rel}: name '{fm['name']}' does not match the filename")
-    if "type" in fm and not (isinstance(fm["type"], str) and fm["type"] in bundle_gen.AGENT_TYPES):
-        out.append(f"{rel}: type '{fm['type']}' is not one of {', '.join(sorted(bundle_gen.AGENT_TYPES))}")
-    out += [f"{rel}: '{k}' must be a YAML list" for k in _AGENT_LIST_FIELDS
-            if k in fm and not isinstance(fm[k], list)]
-    if "effort" in fm and fm["effort"] not in _EFFORTS:
-        out.append(f"{rel}: effort '{fm['effort']}' is not one of {', '.join(_EFFORTS)}")
-    if "color" in fm and not (isinstance(fm["color"], str) and fm["color"] in CLAUDE_AGENT_COLORS):
-        out.append(f"{rel}: color '{fm['color']}' is not a Claude agent colour")
-    desc = str(fm.get("description", "")).lower()
-    if "description" in fm:
-        if not re.search(r"\buse when\b", desc):
-            out.append(f"{rel}: description must say when to use the agent ('Use when …')")
-        if "<example>" in desc:
-            out.append(f"{rel}: description carries <example> blocks; examples belong in "
-                       f"{_AGENT_FEATURES}/{stem}.feature")
-        if fm.get("type") in (LEAD_TYPE, SCHEDULED_TYPE) and "not for delegation" not in desc:
-            out.append(f"{rel}: a {fm['type']} agent's description must say 'Not for delegation'")
-    return out
 
 
 def _agent_body_errors(rel: str, body: str) -> list[str]:
@@ -1512,7 +1393,6 @@ def agent_conformance(repo: Path) -> list[str]:
             if "unknown model alias" not in str(exc):  # the alias error is bundle_gates' to report
                 out.append(f"{rel}: frontmatter is rejected ({exc})")
             continue
-        out += _agent_frontmatter_errors(rel, p.stem, fm)
         out += _agent_body_errors(rel, body)
         out += _agent_feature_errors(repo, rel, p.stem, fm.get("skills"))
     return out
@@ -1637,7 +1517,7 @@ def activity_tools_table(repo: Path) -> list[str]:
     """The activity table must never name a tool an agent cannot call: every backticked token of an
     inventory activity's `use` must match (fnmatch, globs included) a `tools:` entry of each agent in
     its `agents`, and every such agent must exist. `fallback` is not checked (G-6). Silent when the
-    inventory is absent or unreadable (`role_inventory_report` reports that)."""
+    inventory is absent or unreadable (`role_inventory` reports that)."""
     inventory = repo / ROLE_INVENTORY
     if not inventory.exists():
         return []
@@ -1695,7 +1575,7 @@ def binding_size(repo: Path) -> list[str]:
 ROLE_INVENTORY = "skills/guardrails/assets/role-inventory.json"
 _INV_TOP = ("bundles", "modes", "command_families", "every_subagent", "roles", "activities")
 _INV_ROLE_REQUIRED = ("model", "agents", "spawn", "bypass", "deny_commands")
-_INV_ROLE_OPTIONAL = ("effort", "played_by", "activity", "tools")
+_INV_ROLE_OPTIONAL = ("effort", "played_by", "activity", "tools", "no_agent_reason")
 _INV_ACTIVITY = ("activity", "agents", "use", "fallback")
 _INV_DENY = ("id", "match", "message")
 _EFFORTS = ("low", "medium", "high", "xhigh", "max")
@@ -1738,6 +1618,8 @@ def _role_errors(rid: str, row: object, families: object) -> list[str]:
         out.append(f"{p} has effort '{row['effort']}', not one of {', '.join(_EFFORTS)}")
     if "spawn" in row and row["spawn"] not in _SPAWNS:
         out.append(f"{p} has spawn '{row['spawn']}', not one of {', '.join(_SPAWNS)}")
+    if "no_agent_reason" in row and not isinstance(row["no_agent_reason"], str):
+        out.append(f"{p}: `no_agent_reason` must be a string")
     for k in ("agents", "played_by", "bypass"):
         if k in row and not _str_list(row[k]):
             out.append(f"{p}: `{k}` must be a list of strings")
@@ -1818,7 +1700,7 @@ def _tool_allowed(tool: str, patterns: list[str]) -> bool:
 def role_inventory(repo: Path) -> list[str]:
     """Hard check (D-6, D-7, INV-1): the inventory file holds the schema of plan-tables T-1, a name stands in
     one `agents` list only, and every agents/*.md stands in a row whose id is its `metadata.role` and whose
-    model, effort and tool patterns it keeps. The advisory twin, `role_inventory_report`, never fails."""
+    model, effort and tool patterns it keeps."""
     if not (repo / "agents").exists():
         return []
     doc, errors = _role_inventory(repo)
@@ -1872,15 +1754,6 @@ def _agent_roles(repo: Path) -> list[tuple[str, str | None, str | None, dict]]:
         found.append((f"agents/{p.name}", meta.get("role") if isinstance(meta, dict) else None,
                       fm.get("model"), fm))
     return found
-
-
-def role_inventory_report(repo: Path) -> list[str]:
-    """Advisory notes (never failing): roles no catalogue agent declares, such as roles a spawn takes without an agent."""
-    doc, errors = _role_inventory(repo)
-    if not (repo / "agents").exists() or doc is None or errors:
-        return []
-    used = {role for _, role, _, _ in _agent_roles(repo) if isinstance(role, str)}
-    return [f"{ROLE_INVENTORY}: role '{r}' is declared by no catalogue agent" for r in doc.get("roles", {}) if r not in used]
 
 
 # D-9, D-45 W2: the design.md byte budget by appetite lives in a clarity-gate asset, the one source.
@@ -2063,7 +1936,7 @@ def orchestration_coverage(repo: Path) -> list[str]:
 ALL_CHECKS = (
     missing_skill_dirs, wip_isolation, frontmatter_present_errors,
     frontmatter_errors, frontmatter_strict_yaml, frontmatter_keys, description_too_long, description_angle_brackets,
-    skill_invocation, procedure_preload, description_caps,
+    procedure_preload,
     name_mismatch, expected_bundle_membership,
     agent_bundle_membership,
     broken_links, skill_too_long, orphan_agent_references,
@@ -2085,18 +1958,12 @@ METHOD_CHECKS = (
 )
 
 
-def _print_trigger_notes(repo: Path) -> None:
-    for label, notes in (
-        ("trigger-probe (Q4.2=B)", trigger_probe_report(repo)),
-        ("ownership-tripwire (Q5.2=B)", ownership_claim_report(repo)),
-        ("reciprocal-Related (DEC-12 advisory)", reciprocal_related_report(repo)),
-        ("lean body target", skill_size_report(repo)),
-        ("role-inventory roles without an agent", role_inventory_report(repo)),
-    ):
-        if notes:
-            print(f"\n(assist) {len(notes)} {label} note(s) — non-blocking:")
-            for n in notes:
-                print(f"  ? {n}")
+# Legacy advisory reports (label, function): run by `contract.run`, printed as non-blocking notes.
+ADVISORY_CHECKS = (
+    ("ownership-tripwire (Q5.2=B)", ownership_claim_report),
+    ("reciprocal-Related (DEC-12 advisory)", reciprocal_related_report),
+    ("lean body target", skill_size_report),
+)
 
 
 # -------------------------------------------------------------- entrypoint
@@ -2104,28 +1971,34 @@ def main(argv: list[str] | None = None) -> int:
     args = list(argv or [])
     fix = "--fix" in args
     args = [a for a in args if a != "--fix"]
+    json_path = None
+    if "--json" in args:
+        i = args.index("--json")
+        if i + 1 >= len(args):
+            print("--json needs a path", file=sys.stderr)
+            return 1
+        json_path = Path(args[i + 1])
+        del args[i : i + 2]
     repo = Path(args[0]) if args else Path(__file__).resolve().parents[2]
     if fix:
         for f in normalize_spec_links(repo):
             print(f"fixed spec link: {f}")
-    problems: list[str] = []
-    for check in ALL_CHECKS:
-        for p in check(repo):
-            problems.append(f"{check.__name__}: {p}")
-    if problems:
-        print(f"FAIL — {len(problems)} problem(s):")
-        for p in problems:
-            print(f"  - {p}")
-        candidates = duplicate_fact_candidates(repo)
-        if candidates:
-            print(f"\n(assist) {len(candidates)} duplicate-fact candidate(s) for manual G-DUP review:")
-            for c in candidates:
-                print(f"  ? {c}")
-        _print_trigger_notes(repo)
+    from tools.repo_lint import contract  # inside main only: `checks/` modules may import `lint` (D-1)
+
+    try:
+        report = contract.run(repo)
+    except contract.RegistryError as exc:
+        print(exc)
         return 1
-    print("OK — repository self-consistent.")
-    _print_trigger_notes(repo)
-    return 0
+    candidates = duplicate_fact_candidates(repo) if report.exit_code else []
+    sys.stdout.write(contract.render_text(report, candidates))
+    if json_path is not None:
+        try:
+            contract.write_json(report, json_path)
+        except OSError as exc:
+            print(f"cannot write {json_path}: {exc.strerror or exc}", file=sys.stderr)
+            return 1
+    return report.exit_code
 
 
 if __name__ == "__main__":

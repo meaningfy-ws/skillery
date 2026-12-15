@@ -157,6 +157,15 @@ def load_facets(repo: Path) -> dict[str, dict[str, str]]:
     return yaml.safe_load((repo / FACETS_FILE).read_text(encoding="utf-8"))["facets"]
 
 
+def load_skill_facets(repo: Path) -> dict[str, dict[str, str]]:
+    """The `skill_facets:` block of facets.yaml (facets of skills only), {} when absent."""
+    doc = yaml.safe_load((repo / FACETS_FILE).read_text(encoding="utf-8"))
+    return doc.get("skill_facets") or {}
+
+
+_TEMPLATE_FOLDERS = ("templates", "assets/templates")
+
+
 def _bundles(repo: Path) -> list[dict]:
     """Bundles in bundles.yaml's own order, each with its blurb, skill and agent
     lists and its explicit requirements (core is implicit, never listed)."""
@@ -180,6 +189,8 @@ def collect(repo: Path) -> tuple[list[dict], dict[str, dict]]:
             "related": _related(text),
             "depends_on": _depends_on(text, all_names, name),
             "facets": _metadata(fm),
+            "template_folder": next((f for f in _TEMPLATE_FOLDERS if (path.parent / f).is_dir()), None),
+            "workflow": any((path.parent / "assets/workflows").glob("*.workflow.json")),
         }
     return bundles, skills
 
@@ -202,9 +213,12 @@ def collect_agents(repo: Path, bundles: list[dict], skills: dict[str, dict]) -> 
 
 
 def facet_gaps(bundles: list[dict], skills: dict[str, dict], agents: dict[str, dict],
-               facets: dict[str, dict[str, str]]) -> list[str]:
+               facets: dict[str, dict[str, str]],
+               skill_facets: dict[str, dict[str, str]] | None = None) -> list[str]:
     """Every listed skill and agent must declare every facet with a value from
-    facets.yaml — fails generation instead of silently leaving a table row out."""
+    facets.yaml — fails generation instead of silently leaving a table row out.
+    A skill's `type` (`skill_facets`) may be absent (`skill_type_declared` owns presence),
+    but a value outside the vocabulary is a gap."""
     named = [(n, skills.get(n)) for b in bundles for n in b["skills"] if n in skills]
     named += list(agents.items())
     gaps = []
@@ -214,6 +228,13 @@ def facet_gaps(bundles: list[dict], skills: dict[str, dict], agents: dict[str, d
             if value is None:
                 gaps.append(f"{name}: missing metadata.{facet}")
             elif value not in values:
+                gaps.append(f"{name}: metadata.{facet} '{value}' is not in {FACETS_FILE}")
+    for name, data in named:
+        if name not in skills:
+            continue
+        for facet, values in (skill_facets or {}).items():
+            value = data["facets"].get(facet)
+            if value is not None and (not isinstance(value, str) or value not in values):
                 gaps.append(f"{name}: metadata.{facet} '{value}' is not in {FACETS_FILE}")
     return sorted(gaps)
 
@@ -340,12 +361,15 @@ def _codes(names: list[str]) -> str:
 
 
 def render_by_facet(bundles: list[dict], skills: dict[str, dict], agents: dict[str, dict],
-                    facets: dict[str, dict[str, str]]) -> list[str]:
-    """One table per facet: value (with its facets.yaml line) -> skills and agents."""
+                    facets: dict[str, dict[str, str]],
+                    skill_facets: dict[str, dict[str, str]] | None = None) -> list[str]:
+    """One table per facet: value (with its facets.yaml line) -> skills and agents;
+    then one per `skill_facets` facet, skills only."""
     members = [n for b in bundles for n in b["skills"] if n in skills] + list(agents)
     out = ["## By facet", "",
            f"One table per facet in [`{FACETS_FILE}`](../{FACETS_FILE}): each value, its one-line "
-           "explanation, and the skills and agents (*agent* marked) that declare it.", ""]
+           "explanation, and the skills and agents (*agent* marked) that declare it. "
+           "Skill-only facets (`skill_facets`) list skills alone.", ""]
     for facet, values in facets.items():
         out += [f"### {facet}", "", "| Value | Meaning | Skills and agents |", "|---|---|---|"]
         for value, meaning in values.items():
@@ -353,15 +377,42 @@ def render_by_facet(bundles: list[dict], skills: dict[str, dict], agents: dict[s
                      if (agents.get(n) or skills[n])["facets"].get(facet) == value]
             out.append(f"| `{value}` | {meaning} | {', '.join(names) if names else '—'} |")
         out.append("")
+    for facet, values in (skill_facets or {}).items():
+        out += [f"### {facet}", "", "| Value | Meaning | Skills |", "|---|---|---|"]
+        for value, meaning in values.items():
+            names = [f"`{n}`" for n in members if n in skills and skills[n]["facets"].get(facet) == value]
+            out.append(f"| `{value}` | {meaning} | {', '.join(names) if names else '—'} |")
+        out.append("")
+    return out
+
+
+def render_type_work_list(bundles: list[dict], skills: dict[str, dict]) -> list[str]:
+    """`## Type work list`: mixed skills (not a template, yet with a templates folder) and
+    methodologies without a workflow file — both computed, so the drift test keeps them true."""
+    listed = [(b["name"], n) for b in bundles for n in b["skills"] if n in skills]
+    mixed = [(n, skills[n]["facets"]["type"], skills[n]["template_folder"]) for _, n in listed
+             if skills[n]["facets"].get("type") not in (None, "template") and skills[n]["template_folder"]]
+    bare = [(n, bundle) for bundle, n in listed
+            if skills[n]["facets"].get("type") == "methodology" and not skills[n]["workflow"]]
+    out = ["## Type work list", "",
+           "Computed from the skill folders; each row is work left for the skill's type. **Mixed**: "
+           "a skill that is not a `template` yet holds a templates folder. **Methodologies without a "
+           "workflow file**: no `assets/workflows/*.workflow.json`.", "",
+           "### Mixed skills", "", "| Skill | Type | Folder |", "|---|---|---|"]
+    out += [f"| `{n}` | `{t}` | `{f}` |" for n, t, f in mixed] or ["| — | — | — |"]
+    out += ["", "### Methodologies without a workflow file", "", "| Skill | Bundle |", "|---|---|"]
+    out += [f"| `{n}` | {b} |" for n, b in bare] or ["| — | — |"]
+    out.append("")
     return out
 
 
 def render(bundles: list[dict], skills: dict[str, dict], agents: dict[str, dict],
-           facets: dict[str, dict[str, str]]) -> str:
+           facets: dict[str, dict[str, str]], skill_facets: dict[str, dict[str, str]] | None = None) -> str:
     total = sum(len([s for s in b["skills"] if s in skills]) for b in bundles)
     dependency_count = sum(len(s["depends_on"]) for s in skills.values())
     related_count = sum(len(_related_only(n, d, skills)) for n, d in skills.items())
     facet_names = list(facets)
+    skill_facet_names = list(skill_facets or {})
     header = [
         "# Catalogue map",
         "",
@@ -415,29 +466,32 @@ def render(bundles: list[dict], skills: dict[str, dict], agents: dict[str, dict]
         body.append("")
         body.append(b["description"] + ".")
         body.append("")
-        body.append("| Skill / agent | Summary | " + " | ".join(facet_names) + " | Depends on / loads | Related |")
-        body.append("|---|---|" + "---|" * len(facet_names) + "---|---|")
+        all_names = facet_names + skill_facet_names
+        body.append("| Skill / agent | Summary | " + " | ".join(all_names) + " | Depends on / loads | Related |")
+        body.append("|---|---|" + "---|" * len(all_names) + "---|---|")
         for name in b["skills"]:
             data = skills.get(name)
             if data is None:  # external (e.g. superpowers) — no first-party SKILL.md to describe
                 continue
-            cells = " | ".join(f"`{data['facets'].get(f, '—')}`" for f in facet_names)
+            cells = " | ".join(f"`{data['facets'].get(f, '—')}`" for f in all_names)
             body.append(
                 f"| [`{name}`](../skills/{name}/SKILL.md) | {data['summary']} | {cells} | "
                 f"{_codes(data['depends_on'])} | {_codes(data['related'])} |"
             )
-        for name in b["agents"]:
+        for name in b["agents"]:  # an agent has no skill facet: shown `—`
             data = agents[name]
-            cells = " | ".join(f"`{data['facets'].get(f, '—')}`" for f in facet_names)
+            cells = " | ".join([f"`{data['facets'].get(f, '—')}`" for f in facet_names]
+                               + ["—" for _ in skill_facet_names])
             body.append(
                 f"| [`{name}`](../agents/{name}.md) *(agent)* | {data['summary']} | {cells} | "
                 f"{_codes(data['skills'])} | — |"
             )
         for name in b["mods"]:  # a mod declares no facets (navigator, catalogue-model delta)
             body.append(f"| [`{name}`](../mods/{name}/) *(mod)* | Claude Code mod | "
-                        + " | ".join("—" for _ in facet_names) + " | — | — |")
+                        + " | ".join("—" for _ in all_names) + " | — | — |")
         body.append("")
-    return "\n".join(header + body + render_by_facet(bundles, skills, agents, facets))
+    return "\n".join(header + body + render_type_work_list(bundles, skills)
+                     + render_by_facet(bundles, skills, agents, facets, skill_facets))
 
 
 def render_unreleased(wip_skills: dict[str, dict], wip_agents: list[str]) -> str:
@@ -458,13 +512,14 @@ def generate(repo: Path) -> str:
     skills = {n: d for n, d in all_skills.items() if n in bundled}
     agents = collect_agents(repo, bundles, skills)
     facets = load_facets(repo)
-    gaps = facet_gaps(bundles, skills, agents, facets)
+    skill_facets = load_skill_facets(repo)
+    gaps = facet_gaps(bundles, skills, agents, facets, skill_facets)
     if gaps:
         raise ValueError(f"facet gaps (see {FACETS_FILE}): {gaps}")
     wip_agents = sorted(p.stem for p in (repo / "agents").glob("*.md") if p.stem not in agents) \
         if (repo / "agents").exists() else []
     wip = render_unreleased({n: d for n, d in all_skills.items() if n not in bundled}, wip_agents)
-    out = render(bundles, skills, agents, facets)
+    out = render(bundles, skills, agents, facets, skill_facets)
     return out + ("\n" + wip if wip else "")
 
 

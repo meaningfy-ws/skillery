@@ -43,10 +43,10 @@ def _tokens(events: list[dict]) -> tuple[dict, int]:
 
 
 def scan_for_token(root: Path, token: str) -> bool:
-    """True when any transcript under `root` (main and subagent) contains `token`."""
+    """True when any file under `root` (transcripts, subagents, tool results) contains `token`."""
     if not token or not root.exists():
         return False
-    return any(token in p.read_text(errors="replace") for p in root.rglob("*.jsonl"))
+    return any(token.encode() in p.read_bytes() for p in root.rglob("*") if p.is_file())
 
 
 def measure(digest: Path, root: Path | None = None, token: str = "") -> dict:

@@ -435,92 +435,6 @@ def _conforming(root: Path, fm_changes: dict | None = None, drop: tuple[str, ...
     return lint.agent_conformance(root)
 
 
-def test_agent_missing_field_is_flagged(tmp_path):
-    assert _conforming(tmp_path, drop=("type",)) == ["agents/x.md: missing required frontmatter field 'type'"]
-
-
-def test_agent_without_tools_needs_agent_denied_and_a_tools_string_is_still_flagged(tmp_path):
-    # lean-delivery D-10, DL-10.2: no `tools` means the agent inherits the session's tools; a written choice
-    assert _conforming(tmp_path, drop=("tools",)) == [
-        "agents/x.md: no 'tools' list and 'disallowedTools' does not deny 'Agent' "
-        "(docs/development/agent-template.md)"]
-    assert _conforming(tmp_path, {"disallowedTools": ["Write", "Agent"]}, drop=("tools",)) == []
-    assert _conforming(tmp_path, {"tools": "Read, Grep"}) == ["agents/x.md: 'tools' must be a YAML list"]
-
-
-def test_agent_bundle_field_is_flagged(tmp_path):
-    assert _conforming(tmp_path, {"bundle": "meaningfy-building"}) == [
-        "agents/x.md: frontmatter field 'bundle' is not in the agent contract (docs/development/agent-template.md)"]
-
-
-def test_agent_name_mismatch_is_flagged(tmp_path):
-    assert _conforming(tmp_path, {"name": "y"}) == ["agents/x.md: name 'y' does not match the filename"]
-
-
-def test_agent_bad_type_is_flagged(tmp_path):
-    assert _conforming(tmp_path, {"type": "worker"}) == [
-        "agents/x.md: type 'worker' is not one of delegated, lead, scheduled"]
-
-
-def test_agent_tools_string_is_flagged(tmp_path):
-    assert _conforming(tmp_path, {"tools": "Read, Grep"}) == ["agents/x.md: 'tools' must be a YAML list"]
-
-
-def test_agent_bad_color_is_flagged(tmp_path):
-    assert _conforming(tmp_path, {"color": "magenta"}) == [
-        "agents/x.md: color 'magenta' is not a Claude agent colour"]
-
-
-def test_agent_description_without_use_when_is_flagged(tmp_path):
-    assert _conforming(tmp_path, {"description": "Does one job."}) == [
-        "agents/x.md: description must say when to use the agent ('Use when …')"]
-
-
-def test_agent_description_example_block_is_flagged(tmp_path):
-    assert _conforming(tmp_path, {"description": "Does it. Use when ready. <example>hi</example>"}) == [
-        "agents/x.md: description carries <example> blocks; examples belong in "
-        "tests/features/agents/x.feature"]
-
-
-def test_lead_without_not_for_delegation_is_flagged(tmp_path):
-    assert _conforming(tmp_path, {"type": "lead", "tools": ["Read", "Agent"]}) == [
-        "agents/x.md: a lead agent's description must say 'Not for delegation'"]
-    desc = "Leads. Use when starting. Not for delegation."
-    assert _conforming(tmp_path, {"type": "scheduled", "description": desc}) == []
-
-
-def test_lead_without_agent_tool_is_flagged(tmp_path):
-    # named-workers-and-legal D-2: every lead may delegate
-    lead = {"type": "lead", "description": "Leads. Use when starting. Not for delegation."}
-    assert _conforming(tmp_path, {**lead, "tools": ["Read", "Grep"]}) == [
-        "agents/x.md: a lead agent's tools must include 'Agent' (docs/development/agent-template.md)"]
-    assert _conforming(tmp_path, {**lead, "tools": ["Read", "Agent"]}) == []
-    assert _conforming(tmp_path, {**lead, "tools": ["Read", "Agent(implementer)"]}) == []
-    assert _conforming(tmp_path, {**lead, "tools": ["Read", "AgentX"]}) == [
-        "agents/x.md: a lead agent's tools must include 'Agent' (docs/development/agent-template.md)"]
-
-
-def test_lead_edges_yield_one_sensible_error_and_non_leads_are_untouched(tmp_path):
-    lead = {"type": "lead", "description": "Leads. Use when starting. Not for delegation."}
-    no_tools = "agents/x.md: no 'tools' list and 'disallowedTools' does not deny 'Agent' "
-    assert _conforming(tmp_path, lead, drop=("tools",)) == [no_tools + "(docs/development/agent-template.md)"]
-    assert _conforming(tmp_path, {**lead, "tools": "Read, Agent"}) == ["agents/x.md: 'tools' must be a YAML list"]
-    assert _conforming(tmp_path, {**lead, "tools": ["agent"]}) == [
-        "agents/x.md: a lead agent's tools must include 'Agent' (docs/development/agent-template.md)"]
-    assert _conforming(tmp_path, {**lead, "tools": [1, None]}) == [
-        "agents/x.md: a lead agent's tools must include 'Agent' (docs/development/agent-template.md)"]
-    assert _conforming(tmp_path, {**lead, "type": "scheduled", "tools": ["Read"]}) == []
-    assert _conforming(tmp_path, {"tools": ["Read"]}) == []  # delegated
-
-
-def test_lead_that_denies_agent_is_flagged(tmp_path):
-    # D-2 "every lead may delegate": a lead whose Agent tool is denied cannot delegate
-    lead = {"type": "lead", "description": "Leads. Use when starting. Not for delegation."}
-    err = "agents/x.md: a lead agent's tools must include 'Agent' (docs/development/agent-template.md)"
-    assert _conforming(tmp_path, {**lead, "disallowedTools": ["Agent"]}, drop=("tools",)) == [err]
-    assert _conforming(tmp_path, {**lead, "tools": ["Read", "Agent"], "disallowedTools": ["Agent"]}) == [err]
-
-
 def test_agent_body_over_cap_is_flagged(tmp_path):
     cap = lint.MAX_AGENT_BODY_LINES
     filler = _GOOD_BODY.count("\n") + 1
@@ -812,13 +726,6 @@ def test_agent_with_external_and_namespaced_skills_only_passes(tmp_path):
 
 
 # ------------------------------------------------ review-implementation fixes (F-2…F-4)
-def test_agent_non_string_type_and_color_are_flagged_not_crashing(tmp_path):
-    # F-2: a list where a scalar belongs is a message, not a TypeError
-    assert _conforming(tmp_path, {"type": ["delegated"], "color": ["yellow"]}) == [
-        "agents/x.md: type '['delegated']' is not one of delegated, lead, scheduled",
-        "agents/x.md: color '['yellow']' is not a Claude agent colour"]
-
-
 def test_agent_unparsable_frontmatter_is_reported(tmp_path):
     # F-3: error-matrix row — the file is reported and skipped
     (tmp_path / "agents").mkdir()
@@ -844,12 +751,6 @@ def test_agent_contract_labels_out_of_order_are_flagged(tmp_path):
                               "- **Output:** a report.\n- **Input:** a task.")
     assert _conforming(tmp_path, body=body) == [
         "agents/x.md: dispatch contract labels are not in the order Input, Output, Side effects, Refuses"]
-
-
-def test_agent_use_when_needs_word_boundaries(tmp_path):
-    # F-4: "because when" is not "use when"
-    assert _conforming(tmp_path, {"description": "Does it because whenever asked."}) == [
-        "agents/x.md: description must say when to use the agent ('Use when …')"]
 
 
 def test_agent_feature_skill_named_outside_background_is_flagged(tmp_path):
@@ -2095,38 +1996,24 @@ def _listed(root: Path, name: str, invocation: str | None, desc: str = "x", hidd
     _skill_fm(root, name, fm)
 
 
-@pytest.mark.parametrize("invocation", [None, "type", ""])
-def test_missing_or_unknown_invocation_names_the_skill(tmp_path, invocation):
-    _listed(tmp_path, "s", invocation)
-    assert [e for e in lint.skill_invocation(tmp_path) if e.startswith("s:")]
+HIDDEN_SIX = {"rule-steward", "session-retrospective", "vault-daily", "vault-promote", "vault-setup", "vault-tidy"}
 
 
-@pytest.mark.parametrize("invocation", ["entry", "reference"])
-def test_listed_skill_without_flag_passes(tmp_path, invocation):
-    _listed(tmp_path, "s", invocation)
-    assert lint.skill_invocation(tmp_path) == []
+def test_real_hidden_set_is_the_six_procedures():
+    """INV-6: a new `disable-model-invocation: true` is a reviewed edit of this set, never a silent
+    escape from the caps (skill-types D-3)."""
+    assert lint._procedures(Path(__file__).resolve().parent.parent) == HIDDEN_SIX
 
 
-def test_procedure_with_flag_passes(tmp_path):
-    _listed(tmp_path, "s", "procedure", hidden=True)
-    assert lint.skill_invocation(tmp_path) == []
-
-
-def test_procedure_without_flag_names_skill_and_missing_key(tmp_path):
-    _listed(tmp_path, "rule-steward", "procedure")
-    errs = lint.skill_invocation(tmp_path)
-    assert len(errs) == 1 and "rule-steward" in errs[0] and "disable-model-invocation" in errs[0]
-
-
-@pytest.mark.parametrize("invocation", ["entry", "reference"])
-def test_hidden_skill_that_is_not_a_procedure_is_flagged(tmp_path, invocation):
-    _listed(tmp_path, "s", invocation, hidden=True)
-    errs = lint.skill_invocation(tmp_path)
-    assert len(errs) == 1 and errs[0].startswith("s:") and "disable-model-invocation" in errs[0]
+def test_procedures_are_the_skills_with_the_flag(tmp_path):
+    _listed(tmp_path, "hid", None, hidden=True)
+    _listed(tmp_path, "old", "procedure")  # the retired field alone no longer hides a skill
+    _listed(tmp_path, "plain", None)
+    assert lint._procedures(tmp_path) == {"hid"}
 
 
 def test_agent_preloading_a_procedure_names_both(tmp_path):
-    _listed(tmp_path, "session-retrospective", "procedure", hidden=True)
+    _listed(tmp_path, "session-retrospective", None, hidden=True)
     _listed(tmp_path, "ok", "entry")
     _agent(tmp_path, "ag", {"name": "ag", "description": "x", "skills": ["ok", "session-retrospective"]})
     errs = lint.procedure_preload(tmp_path)
@@ -2134,7 +2021,7 @@ def test_agent_preloading_a_procedure_names_both(tmp_path):
 
 
 def test_agent_preloading_a_prefixed_procedure_is_flagged(tmp_path):
-    _listed(tmp_path, "rule-steward", "procedure", hidden=True)
+    _listed(tmp_path, "rule-steward", None, hidden=True)
     _agent(tmp_path, "ag", {"name": "ag", "description": "x", "skills": ["meaningfy-core:rule-steward"]})
     errs = lint.procedure_preload(tmp_path)
     assert len(errs) == 1 and "ag" in errs[0] and "rule-steward" in errs[0]
@@ -2146,68 +2033,12 @@ def test_agent_without_procedure_passes(tmp_path):
     assert lint.procedure_preload(tmp_path) == []
 
 
-@pytest.mark.parametrize("invocation,cap,length,fails", [
-    ("entry", 320, 320, False), ("entry", 320, 321, True),
-    ("reference", 200, 200, False), ("reference", 200, 201, True),
-])
-def test_description_cap_per_invocation(tmp_path, invocation, cap, length, fails):
-    _listed(tmp_path, "s", invocation, desc="x" * length)
-    errs = [e for e in lint.description_caps(tmp_path) if e.startswith("s:")]
-    assert bool(errs) is fails
-    if fails:
-        assert str(length) in errs[0] and str(cap) in errs[0]
+def test_tree_without_trigger_probes_gives_a_probe_coverage_finding(tmp_path):
+    from tools.repo_lint.checks import probe_coverage
 
-
-def test_procedure_description_is_not_capped(tmp_path):
-    _listed(tmp_path, "s", "procedure", desc="x" * 900, hidden=True)
-    assert lint.description_caps(tmp_path) == []
-
-
-def _listing(root: Path, extra: int):
-    """60 entry skills s00..s59 in bundle `b`; each listing line is 9 + len(description) characters.
-    300 each is 18,540; 23 of them take 20 more (still within 320) to make 19,000; `extra` adds more."""
-    lengths = [320 if i < 23 else 300 for i in range(60)]
-    lengths[59] += extra
-    names = [f"s{i:02d}" for i in range(60)]
-    for n, length in zip(names, lengths):
-        _listed(root, n, "entry", desc="x" * length)
-    _bundles(root, [{"name": "b", "skills": names}])
-
-
-def test_listing_sum_at_the_cap_passes(tmp_path):
-    _listing(tmp_path, 0)
-    assert lint.description_caps(tmp_path) == []
-
-
-def test_listing_sum_over_the_cap_prints_sum_and_limit(tmp_path):
-    _listing(tmp_path, 1)
-    errs = lint.description_caps(tmp_path)
-    assert len(errs) == 1 and "19001" in errs[0].replace(",", "") and "19000" in errs[0].replace(",", "")
-
-
-def test_bundled_procedure_is_not_counted_in_the_listed_sum(tmp_path):
-    _listed(tmp_path, "typed", "procedure", desc="x" * 900, hidden=True)
-    _bundles(tmp_path, [{"name": "b", "skills": ["typed"]}])
-    assert lint.description_caps(tmp_path) == []
-
-
-def test_probe_expecting_a_procedure_is_an_error(tmp_path):
     _listed(tmp_path, "listed", "entry")
-    _listed(tmp_path, "typed", "procedure", hidden=True)
-    (tmp_path / "tests").mkdir()
-    (tmp_path / "tests" / "trigger_probes.yaml").write_text(
-        "probes:\n  - {prompt: p, expect: typed}\n  - {prompt: q, expect: listed}\n", encoding="utf-8")
-    notes = lint.trigger_probe_report(tmp_path)
-    assert len(notes) == 1 and "typed" in notes[0] and "procedure" in notes[0]
-
-
-def test_trigger_probe_coverage_leaves_procedures_out(tmp_path):
-    _listed(tmp_path, "listed", "entry")
-    _listed(tmp_path, "typed", "procedure", hidden=True)
-    (tmp_path / "tests").mkdir()
-    (tmp_path / "tests" / "trigger_probes.yaml").write_text("probes: []\n", encoding="utf-8")
-    notes = lint.trigger_probe_report(tmp_path)
-    assert any("'listed'" in n for n in notes) and not any("'typed'" in n for n in notes)
+    result = probe_coverage.probe_coverage(tmp_path)
+    assert [f.file for f in result.findings] == ["tests/trigger_probes.yaml"]
 
 
 # --- orchestration_coverage (orchestrate-external-skills D-11)

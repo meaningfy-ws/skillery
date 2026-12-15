@@ -6,10 +6,9 @@ metadata:
   purpose: software-development
   area: coding
   subject: generic
-  posture: reusable
+  type: policy
   stage: verify
   maturity: stable
-  invocation: reference
 ---
 
 # Guardrails

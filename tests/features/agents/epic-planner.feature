@@ -27,6 +27,8 @@ Feature: epic-planner shapes an EPIC and derives a gated PLAN with the person
       | 0              | writes the EPIC, the PLAN and the clarity-gate scorecard                |
       | 1              | asks one question with options and a recommended answer, then writes   |
       | 3              | asks the three questions in one round, grouped by concern, then writes  |
+      | 0, shaping     | ends the shaping session at `propose` and advises a fresh planning one  |
+      | 0, planning    | ends the planning session at `revise` with the PLAN gated or accepted   |
 
   Scenario: The PLAN below 9/10 is revised, not reported Ready
     Given every decision is answered

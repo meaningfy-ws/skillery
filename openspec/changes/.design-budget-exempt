@@ -9,5 +9,5 @@ skillery-performance-improvement
 workflow-engine
 # Over its 12 KB MEDIUM budget after the 2026-12-14 drift table and DD-4 to DD-7; the gated PLAN was 12,257 bytes.
 evaluate-catalogue
-# Over its 12 KB MEDIUM budget after its stage 1 delivery decisions landed on develop (12,636 bytes).
-initiative-flow
+# Over its 16 KB LARGE budget after stage 1 recorded delivery decision D-1; the gated PLAN was 16,246 bytes.
+skill-types

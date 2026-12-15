@@ -404,3 +404,95 @@ test('a misspelt skill in a workflow is caught', () => {
   assert.deepEqual(namesIn(w).filter(n => !known.has(n)), ['epic-deliverie'])
   assert.deepEqual(namesIn({ ...w, owner: 'superpowers:test-driven-development' }).filter(n => !known.has(n)), [])
 })
+
+// ---- workflow-contract stage 1 (D-2, D-3; INV-4, INV-5)
+const phaseWith = (over: Record<string, unknown>) => ({ id: 'apply', owner: 'epic-delivery', expect: [], enter: {}, ...over })
+const phaseErr = (over: Record<string, unknown>) =>
+  workflowError(JSON.parse(minimal({ phases: [phaseWith(over)] })), 'default')
+
+test('1.4 D-2: a phase with loads, proponent, opponent, model and next loads; one without them loads too (INV-5)', () => {
+  assert.equal(phaseErr({}), null)
+  assert.equal(phaseErr({ loads: ['epic-planning', 'guardrails/references/activity-tools.md'], proponent: 'planner',
+    opponent: { human: 'developer' }, model: 'opus', next: [{ trigger: 'developer', phase: 'design' }] }), null)
+  for (const o of [{ role: 'reviewer' }, { human: 'developer' }, { none_yet: 'release-opponents' }]) assert.equal(phaseErr({ opponent: o }), null)
+  for (const m of ['opus', 'sonnet', 'haiku']) assert.equal(phaseErr({ model: m }), null, m)
+  assert.equal(phaseErr({ next: [{ trigger: 'none' }] }), null)
+  assert.equal(phaseErr({ next: [{ trigger: 'ci', phase: 'a', when: 'green' }, { trigger: 'none', when: 'else' }] }), null)
+})
+
+test('1.4 D-2: each malformed new phase key is rejected, naming the key', () => {
+  const bad: [Record<string, unknown>, RegExp][] = [
+    [{ loads: [] }, /loads/], [{ loads: 'x' }, /loads/], [{ loads: ['Bad Name'] }, /loads/], [{ loads: ['a b/c'] }, /loads/], [{ loads: [''] }, /loads/],
+    [{ proponent: '' }, /proponent/], [{ proponent: 3 }, /proponent/],
+    [{ opponent: {} }, /opponent/], [{ opponent: 'human' }, /opponent/], [{ opponent: { role: '' } }, /opponent/],
+    [{ opponent: { role: 'a', human: 'b' } }, /opponent/], [{ opponent: { agent: 'a' } }, /opponent/],
+    [{ model: 'gpt' }, /model/], [{ model: 3 }, /model/],
+    [{ next: [] }, /next/], [{ next: {} }, /next/], [{ next: [{ trigger: 'later', phase: 'a' }] }, /next/],
+    [{ next: [{ phase: 'a' }] }, /next/], [{ next: [{ trigger: 'none', phase: 'a' }] }, /next/],
+    [{ next: [{ trigger: 'continue' }] }, /next/], [{ next: [{ trigger: 'continue', phase: 'a', extra: 1 }] }, /next/],
+    [{ next: [{ trigger: 'continue', phase: 'a' }, { trigger: 'ci', phase: 'b' }] }, /next.*when/],
+    [{ next: [{ trigger: 'ci', phase: 'a', when: '' }] }, /next/],
+  ]
+  for (const [over, re] of bad) assert.match(phaseErr(over) ?? '', re, JSON.stringify(over))
+})
+
+test('1.5 D-2: decisions.escalate is accepted when a non-empty list of strings, and rejected otherwise', () => {
+  const err = (decisions: unknown) => workflowError(JSON.parse(minimal({ decisions })), 'default')
+  assert.equal(err({ escalate: ['scope change', 'breaking interface'] }), null)
+  assert.equal(workflowError(JSON.parse(minimal()), 'default'), null)
+  for (const d of [{ escalate: [] }, {}, [], 'x', { escalate: [''] }, { escalate: 'x' }, { escalate: ['a'], other: 1 }]) {
+    assert.match(err(d) ?? '', /decisions/, JSON.stringify(d))
+  }
+})
+
+const FULL = { challenge: 'c', reviewers: 1, lenses: ['correctness'], ux: null, check: 'c', checker: true, tester: null }
+const reviewsFile = (reviews: object, over: object = {}) => minimal({ reviews, ...over })
+const parsed = (text: string) => {
+  const r = parseWorkflow(src('f', text), 'default')
+  assert.ok('workflow' in r, JSON.stringify(r))
+  return r.workflow
+}
+
+test('1.6 INV-4 create: an alias expands to a copy of its target, the keys stay as written', () => {
+  const w = parsed(reviewsFile({ LARGE: { ...FULL, risk_reviewers: 2 }, 'VERY LARGE': { same_as: 'LARGE' } }))
+  assert.deepEqual(w.reviews!['VERY LARGE'], w.reviews!.LARGE)
+  assert.notEqual(w.reviews!['VERY LARGE'], w.reviews!.LARGE)
+  assert.deepEqual(Object.keys(w.reviews!), ['LARGE', 'VERY LARGE'])
+})
+
+test('1.6 INV-4 update: editing the target moves the alias with it', () => {
+  const at = (check: string) => parsed(reviewsFile({ LARGE: { ...FULL, check }, HUGE: { same_as: 'LARGE' } }))
+  assert.equal(at('one').reviews!.HUGE!.check, 'one')
+  assert.equal(at('two').reviews!.HUGE!.check, 'two')
+})
+
+test('1.6 INV-4 replace: a target replaced by an alias is an alias of an alias, and an error', () => {
+  const r = parseWorkflow(src('f', reviewsFile({ LARGE: { same_as: 'HUGE' }, HUGE: FULL, 'VERY LARGE': { same_as: 'LARGE' } })), 'default')
+  assert.ok('error' in r && r.error.includes("reviews.VERY LARGE: same_as 'LARGE' must name a full entry"), JSON.stringify(r))
+})
+
+test('1.6 INV-4 delete: an alias whose target was removed is an error', () => {
+  const r = parseWorkflow(src('f', reviewsFile({ HUGE: { same_as: 'LARGE' } })), 'default')
+  assert.ok('error' in r && r.error.includes("reviews.HUGE: same_as 'LARGE' must name a full entry"), JSON.stringify(r))
+})
+
+test('1.6 an alias with another key, or a non-string target, is rejected', () => {
+  for (const alias of [{ same_as: 'LARGE', check: 'x' }, { same_as: 3 }, { same_as: '' }]) {
+    const r = parseWorkflow(src('f', reviewsFile({ LARGE: FULL, HUGE: alias })), 'default')
+    assert.ok('error' in r && /reviews\.HUGE/.test(r.error), JSON.stringify(alias))
+  }
+})
+
+test('1.6 INV-4 internal: an override expands after the merge, from its own reviews; without its own target it is an error', () => {
+  const def = src('d', minimal({ reviews: { MEDIUM: FULL, LARGE: FULL } }))
+  const ok = resolveWorkflows([def], [src('r', JSON.stringify({ name: 'epic-delivery', extends: 'epic-delivery',
+    reviews: { LARGE: { ...FULL, check: 'own' }, HUGE: { same_as: 'LARGE' } } }))])
+  assert.deepEqual(ok.errors, [])
+  assert.deepEqual(Object.keys(ok.workflows[0]!.reviews!), ['LARGE', 'HUGE'])
+  assert.equal(ok.workflows[0]!.reviews!.HUGE!.check, 'own')
+
+  const bad = resolveWorkflows([def], [src('r', JSON.stringify({ name: 'epic-delivery', extends: 'epic-delivery',
+    reviews: { HUGE: { same_as: 'LARGE' } } }))])
+  assert.deepEqual(bad.errors, ["workflow file r: reviews.HUGE: same_as 'LARGE' must name a full entry"])
+  assert.deepEqual(Object.keys(bad.workflows[0]!.reviews!), ['MEDIUM', 'LARGE'])
+})

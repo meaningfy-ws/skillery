@@ -6,10 +6,9 @@ metadata:
   purpose: advising
   area: consulting
   subject: semantic-data
-  posture: profiled
+  type: practice
   stage: advise
   maturity: stable
-  invocation: entry
 ---
 
 # Decision Package

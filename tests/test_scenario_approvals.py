@@ -102,11 +102,14 @@ def test_a_refusal_names_the_approval_and_the_estimate():
         decide(text=HEADER)
 
 
-def test_the_approvals_file_holds_a_header_row_and_no_approval():
+def test_the_approvals_file_holds_the_owners_a1_row_and_no_other():
+    """D-26: one row, A-1; A-2 stays the owner's to write."""
     text = (REPO / "openspec/changes/scenario-runner/inputs/approvals.md").read_text()
-    assert ap.parse_rows(text) == []
+    rows = ap.parse_rows(text)
+    assert [(r.id, r.scope, r.models, r.runs, r.cap, r.ceiling) for r in rows] == [
+        ("A-1", ("shape-lint-size",), ("claude-sonnet-5-5",), 3, 8.0, 24.0)]
     with pytest.raises(ap.Refused):
-        decide(text=text)
+        decide(text=text, approval_id="A-2")
 
 
 def test_no_workflow_names_scenario_run():
@@ -116,7 +119,7 @@ def test_no_workflow_names_scenario_run():
 
 # ---- INV-1 property ----
 try:
-    from hypothesis import given, settings, strategies as st
+    from hypothesis import example, given, settings, strategies as st
 except ImportError:  # CI has no Hypothesis
     st = None
 
@@ -140,8 +143,8 @@ if st is not None:
         return out
 
     def oracle(rows, req):
-        if req["env"]:
-            return False
+        if req["env"] or sum(r["id"] == req["id"] for r in rows) > 1:
+            return False  # D-25: a duplicate id is ambiguous, so refused
         for r in rows:
             cap, ceil = r["cap"] / 4, r["ceiling"] / 4
             est = req["runs"] * (req["baseline"] if req["baseline"] is not None else cap)
@@ -158,7 +161,14 @@ if st is not None:
         "env": st.sampled_from([{}, {}, {}, {"CI": "true"}]),
     })
 
+    _ROW = {"date": 0, "id": "A-1", "scope": ["s/one"], "models": ["claude-opus-5-5"],
+            "runs": 1, "cap": 4, "ceiling": 40}
+    _REQ = {"id": "A-1", "scenario": "s/two", "models": ["claude-opus-5-5"], "runs": 1, "used": 0,
+            "spent": 0.0, "baseline": None, "env": {}}
+
     @settings(max_examples=400, deadline=None)
+    @example([_ROW, {**_ROW, "scope": ["s/one", "s/two"]}], _REQ)  # D-25: two rows, one id: refused
+    @example([{**_ROW, "scope": ["s/one", "s/two"]}, _ROW], _REQ)  # same, the covering row first
     @given(ROWS, REQ)
     def test_inv1_a_run_starts_only_with_a_dated_covering_row_and_no_ci(rows, req):
         try:

@@ -6,10 +6,9 @@ metadata:
   purpose: software-development
   area: coding
   subject: spec-driven
-  posture: precise
+  type: methodology
   stage: build
   maturity: experimental
-  invocation: entry
 ---
 
 # EPIC Delivery

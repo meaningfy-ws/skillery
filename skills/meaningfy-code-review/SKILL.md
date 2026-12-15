@@ -6,10 +6,9 @@ metadata:
   purpose: software-development
   area: coding
   subject: python
-  posture: precise
+  type: practice
   stage: verify
   maturity: stable
-  invocation: entry
 ---
 
 # Meaningfy Code-Review

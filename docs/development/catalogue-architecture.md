@@ -25,7 +25,7 @@ The model has no machine-readable source. The files below are the truth; the pic
 | distribution | **Bundle** | [`bundles.yaml`](../../bundles.yaml), rendered by `make bundles` | `bundle_gates`, `bundle_requirements`, `expected_bundle_membership` |
 | distribution | **Binding** | [`AGENTS.md`](../../AGENTS.md), [`CLAUDE.md`](../../CLAUDE.md), `project-setup`'s agentic templates ([`AGENTS.md.tmpl`](../../skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl)) | `agents_canonical_invariant` |
 | distribution | **ConfigItem** | hooks only: [`hooks.yaml`](../../hooks.yaml); commands, rules and settings are planned (change `add-config-items`, later) | `hooks_inventory_shape` |
-| knowledge | **Skill** | `skills/<name>/SKILL.md`, its six facets from [`facets.yaml`](../../facets.yaml); `kind` stays conceptual | `frontmatter_*`, `facets_declared`, `boundary_section_present` |
+| knowledge | **Skill** | `skills/<name>/SKILL.md`, its `type` and five facets from [`facets.yaml`](../../facets.yaml); `kind` stays conceptual | `frontmatter_*`, `facets_declared`, `boundary_section_present` |
 | knowledge | **Resource** | every other file in a skill folder (`references/`, `assets/`, `scripts/`); shared ones sit in a foundation skill such as `meaningfy-voice` | `cross_skill_paths` |
 | knowledge | **ToolPolicy** | an agent's `tools` / `disallowedTools`; a skill's optional `allowed-tools` (none declared today) | `agent_conformance`, `frontmatter_keys` |
 | action | **Agent** | `agents/<name>.md`, written to [`docs/development/agent-template.md`](agent-template.md) | `agent_conformance`, `agent_bundle_membership` |

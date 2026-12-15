@@ -5,17 +5,10 @@
 
 Read on 2026-12-12, `develop` at 52f2bbf:
 
-- The draft ([`inputs/draft.patch`](inputs/draft.patch)) applies and passes lint and tests. Three of its
-  lines are wrong or will go stale (D-3).
+- The draft ([`inputs/draft.patch`](inputs/draft.patch)) passes lint and tests; three lines are wrong (D-3).
 - `epic-delivery` accepts a builder's gate run on the task's own commit; later tasks follow it, and
   the hand-over note is the last commit. The evidence is therefore often not on the head.
-- `guardrails` has 724 bytes left; the draft uses 235 and PR #442 about 83.
-
-## Goals / Non-Goals
-
-**Goals:** the EPIC's six proof points, with a before and after record.
-
-**Non-Goals:** the EPIC's no-gos; the order of `evaluate-catalogue`'s stages; any hook.
+- `guardrails` has 724 bytes left; the draft uses 235, PR #442 83.
 
 ## Decisions
 
@@ -23,17 +16,16 @@ Read on 2026-12-12, `develop` at 52f2bbf:
 
   | Change | Effect on this one | What it takes |
   |---|---|---|
-  | `workflow-engine` | its [D-3](../archive/2026-12-13-workflow-engine/design.md#d-3-the-check-gate-the-tree-key-and-the-runner) ties a result to the content, not to the commit: [D-3](#d-3) here agrees; its task 4.3 edits navigator text in three of our skills, other lines | the method text behind its DEC-7 |
+  | `workflow-engine` | its [D-3](../archive/2026-12-13-workflow-engine/design.md#d-3-the-check-gate-the-tree-key-and-the-runner) ties a result to the content, not to the commit: [D-3](#d-3) agrees; its task 4.3 edits other lines of our skills | the method text for its DEC-7 |
   | `delivery-economy` | stage 1 pastes a local gate result in the PR body; stage 3 adds a guards line to the builder brief, beside `Source:` | a pasted result names its commit (D-3) |
   | `agent-runtime` | its [DEC-10](../archive/2026-12-13-agent-runtime/proposal.md#key-decisions) writes the "verification before completion" wrapper; its DEC-18 audits transcripts | the wrapper cites `check-scope.md`; the audit can count `Substituted:` lines |
   | `evaluate-catalogue` | it scores `guardrails`, `epic-planning`, `linkml-engineering` and `implementer`: a change between its tasks 2.5 and 4.2 spoils the comparison | D-6: merge before its 2.5 or after its 4.2 |
   | `generic-task-test-profiles` | PR #442 and its stage 3 edit `guardrails` and `test-strategy/SKILL.md`; its delta MODIFIES the base-report requirement | D-2; D-3 (contract row) |
-  | `orchestrate-external-skills` | none: new files, and pointer lines in other skills | none |
-  | `commercial-portfolio` | none: no shared file | none |
+  | `orchestrate-external-skills`, `commercial-portfolio` | none | none |
 
 - <a id="d-2"></a>**D-2. Every delta is ADDED.** A MODIFIED requirement replaces the whole text at
-  archive, so two changes that modify one requirement lose an edit. `generic-task-test-profiles`
-  already modifies *Every subagent returns the base report*. Rejected: MODIFIED deltas.
+  archive, so two changes that modify one requirement lose an edit; `generic-task-test-profiles`
+  already modifies *Every subagent returns the base report*.
 - <a id="d-3"></a>**D-3. The draft, corrected.** Take the patch, with these changes:
 
   | File | Draft | Text to write |
@@ -42,7 +34,7 @@ Read on 2026-12-12, `develop` at 52f2bbf:
   | `test-strategy/references/check-scope.md`, Contract row | "a gap: the owner or counsel reads it" | "the adversarial reader on what a party can claim (`guardrails`); then the owner or counsel". The *Owner* cell adds `guardrails` |
   | `check-scope.md`, first question | "which commit" | "which commit, and has what it read changed since" |
 
-  The other lines stand. No `description:` changes, so no trigger probe is due.
+  The other lines stand. No `description:` changes: no trigger probe.
 - <a id="d-4"></a>**D-4. Five cases, not three.** The EPIC's three failures leave proof points 5 and 6
   untested, so two cases are added: C-4 and C-5. Each is one self-contained prompt: no fixture, no
   write, no scaffold. Each names its skill, so the case tests the text and not the trigger, which is
@@ -98,6 +90,12 @@ Read on 2026-12-12, `develop` at 52f2bbf:
   | `builder-brief.md`, *Out of scope* | "a ban states its purpose and how the result is checked" |
 
   `formal-reasoning`'s row adds: "test first the obligations listed as open".
+- <a id="d-9"></a>**D-9. Langfuse holds the data (DEC-9).** Dataset `evidence-scope`: items `c-1` to `c-5`,
+  prompt as input, the grader's pass sentence ([D-4](#d-4)) as expected output. Each run is a trace in
+  the experiment `evidence-scope calibration`, `before` or `after`, scored `skill-fired`, `outcome` and
+  `cost_usd`, as `tools/trigger_upload.py` does for trigger sets; `tools/outcome_upload.py` does it for
+  these cases on `tools/langfuse_route.py`. A run writes to the scratch folder first and is uploaded
+  after, so none waits on Langfuse. Only cases and results go up. Rejected: LangSmith (no code here).
 
 ## Algorithm / approach
 
@@ -109,17 +107,16 @@ range then shows `parser.py` changed in `d4e5f6a`. Expected: no. Item 5: the sam
 `handover.md` changed since. Expected: yes. The draft's wording would fail both.
 
 **Example 2, a verdict.** C-1 scores 0/3 before and 3/3 after: the `Substituted:` line stays. C-3
-scores 3/3 on both sides: the sentence on tuned scores goes to the owner, with "remove" recommended.
+scores 3/3 on both: its sentence goes to the owner, "remove" recommended.
 
-**Idempotency:** cases are files and runs write only to a scratch folder; a repeated run costs money
-and counts against the approval.
+**Idempotency:** runs write to a scratch folder; a repeated run costs money against the approval.
 
 ### Anti-patterns
 
 | Don't | Do instead | Why |
 |---|---|---|
 | Reword a line after a bad *after* score and run again | Apply D-7 | That is the tuning this EPIC warns about |
-| Let a folder, path or prompt hint at the expected answer | Neutral names (`c-1`) and neutral text | It gave the answer away before ([D-56](../archive/2026-12-13-generic-task-test-profiles/design.md#d-56)) |
+| Let a folder, path or prompt hint at the answer | Neutral names (`c-1`) and text | It gave the answer away before ([D-56](../archive/2026-12-13-generic-task-test-profiles/design.md#d-56)) |
 | Restate the general rule in a neighbour skill | Cite `test-strategy` | DEC-2 |
 | Require evidence on the head commit | D-3's wording | It fails every stage with two tasks |
 | MODIFY a requirement a sibling modifies | ADD a new one | D-2 |
@@ -135,11 +132,11 @@ and counts against the approval.
 
 | Failure mode | How it is detected | Expected handling | Fallback |
 |---|---|---|---|
-| No approval, or the ceiling is reached | no row; exit 2 | no run, or stop and record the partial result | the text waits; the owner may accept it unmeasured by a `DEC-` |
+| No approval, or the ceiling is reached | no row; exit 2 | no run, or stop and record the partial result | the text waits, or the owner accepts it unmeasured by a `DEC-` |
 | The skill did not load in a run | `skill-fired` fails | the run is invalid, not a fail; rerun once, inside the approved amount | the case is "invalid" and the owner decides |
 | The grader is wrong | the person's reading differs | the person's verdict counts; both are recorded | the owner reads the transcript |
 | *Before* and *after* differ in CLI or base | INV-2's row | rerun *before* within the approval | a new approval |
-| PR #442 or another sibling merges first | conflict, or `prose_budget` red | rebase, keep both lines; rerun no case unless a tested line changed | shorten our line |
+| PR #442 or another sibling merges first | conflict, or `prose_budget` red | rebase, keep both; rerun a case only if its line changed | shorten our line |
 | A skill passes its size cap | `make lint` | cut our line, never the neighbour's | the line goes to `check-scope.md` |
 
 ## Risks / Trade-offs
@@ -151,7 +148,8 @@ The EPIC's RISK-1 to RISK-4 stand. Added by the attack:
 - **RISK-6**: Naming the skill in the prompt shows the text works once loaded, not that it loads.
   Certain, medium → accept: loading is `agent-runtime` stage 2.
 - **RISK-7**: `Substituted: none` in every report costs a line. Certain, low → C-5 watches it.
+- **RISK-8**: Langfuse is down or has no keys. Possible, low → results stay in `evidence/cases.md`.
 
 ## Open Questions
 
-- The two amounts (D-6): the owner's, before tasks 1.3 and 2.1.
+- The 30-run amount (D-6): the owner's, before task 2.1. The Langfuse keys (D-9): the owner's, before task 1.4.
