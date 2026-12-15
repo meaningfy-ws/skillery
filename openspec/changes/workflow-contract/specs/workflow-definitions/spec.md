@@ -1,17 +1,78 @@
 ## ADDED Requirements
 
-### Requirement: Every workflow phase states its iteration contract
+### Requirement: The workflow schema is defined once in core
+The shape of a workflow file SHALL be defined by one JSON Schema,
+`skills/guardrails/assets/schemas/workflow.schema.json`. `make validate` SHALL fail when a default
+workflow file or a repository override in `docs/navigator/` does not validate against it (DEC-2,
+DEC-11).
 
-Every phase of a workflow file SHALL state its goal, what it loads, its done condition, its
-proponent, its opponent, the model expected to run it and its next trigger, and the file SHALL
-validate against the one workflow schema defined in core.
+#### Scenario: A default file with an unknown key
+- **WHEN** a default workflow file has a phase key the schema does not declare
+- **THEN** `make validate` fails, naming the file, the JSON path and `SY-2`
+
+### Requirement: The navigator validator is pinned to the schema
+The navigator validator SHALL give the same verdict as the schema on every shape case of
+`tests/fixtures/workflow-schema-cases.json`, and its accepted keys and enums SHALL equal the
+schema's. Rules the schema cannot state (lens groups, gate references, regular expressions, globs)
+SHALL stay the navigator's (DEC-2).
+
+#### Scenario: Schema and navigator drift apart
+- **WHEN** the schema gains a phase key that the navigator validator does not accept
+- **THEN** the pin test fails, naming the key
+
+### Requirement: Every workflow phase states its iteration contract
+Every phase of a default workflow file SHALL state `loads`, `proponent`, `opponent`, `model` and
+`next`; its goal and done condition SHALL be its `criteria.succeeds`. A `next` trigger SHALL be one
+of `continue`, `developer`, `merge`, `ci`, `schedule`, `webhook` or `none` (DEC-3 to DEC-8, DEC-13).
 
 #### Scenario: A phase without an opponent
+- **WHEN** the lint runs on a default workflow file in which one phase names no opponent
+- **THEN** the lint reports the file, the phase and `SK-5`, as a note while the check is advisory
+  and as a failure once it is blocking
 
-- **WHEN** the lint runs on a workflow file in which one phase names no opponent
-- **THEN** the lint fails, naming the file, the phase and the requirement
+### Requirement: Every workflow reference resolves
+Each `loads` entry SHALL name a skill or a file inside one; `proponent` and an opponent role SHALL
+be roles of `role-inventory.json`; each `next` phase SHALL exist; a `none_yet` opponent SHALL name
+a change folder or a roadmap id (DEC-3, DEC-5).
 
-#### Scenario: A session reaches the phase's done condition
+#### Scenario: A role that does not exist
+- **WHEN** a phase's opponent names the role `tester`, which `role-inventory.json` does not hold
+- **THEN** the lint reports the file, the phase, the reference and `SK-4`
 
-- **WHEN** the phase's done condition is met and the hand-over note is committed
-- **THEN** navigator offers the next session with the goal and trigger the phase's `next` states
+### Requirement: Repository overrides need not carry the phase contract
+In a repository override the keys of the phase contract and `decisions` SHALL be optional, and the
+navigator SHALL check only their shape (DEC-6).
+
+#### Scenario: A repository override without the new keys
+- **WHEN** a repository's own workflow file has phases with no `loads`, `next` or `opponent`
+- **THEN** the navigator loads it with no error
+
+### Requirement: Every workflow states its decision policy
+Every default workflow file SHALL carry `decisions.escalate`, a non-empty list of what waits for the
+owner (scope change, breaking change to a public interface, and the workflow's irreversible steps);
+everything else is decided by recommendation and recorded (R1, DEC-9).
+
+#### Scenario: A workflow without a decision policy
+- **WHEN** a default workflow file has no `decisions`
+- **THEN** the lint reports the file and `SK-6`
+
+### Requirement: Identical review entries are written once
+A review entry MAY be `{"same_as": "<appetite>"}`; the navigator SHALL expand it to a copy of the
+named full entry after any `extends` merge and before validation, so every reader sees one full
+entry per appetite. An alias that names another alias or an entry absent from the file's resulting
+`reviews` SHALL be an error (DEC-10).
+
+#### Scenario: VERY LARGE reuses LARGE
+- **WHEN** `epic-delivery.workflow.json` has `"VERY LARGE": {"same_as": "LARGE"}`
+- **THEN** the navigator's review set for a VERY LARGE change equals the LARGE entry, and the six
+  appetites stay listed
+
+#### Scenario: An alias of an alias
+- **WHEN** `"HUGE": {"same_as": "VERY LARGE"}` and `VERY LARGE` is itself an alias
+- **THEN** the navigator reports the file and `reviews.HUGE` as an error and keeps the default
+
+#### Scenario: An override aliases an entry it does not carry
+- **WHEN** a repository override sets `"reviews": {"VERY LARGE": {"same_as": "LARGE"}}` with no
+  `LARGE` of its own
+- **THEN** the navigator reports the file and `reviews.VERY LARGE` as an error, because the shallow
+  merge replaces the whole `reviews` object, and keeps the default
