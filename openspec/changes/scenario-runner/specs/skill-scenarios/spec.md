@@ -23,16 +23,19 @@ The runner SHALL start each run as a fresh headless session in an isolated scrat
 repository, and SHALL append one record per run, failed runs included, holding the scenario, the
 covered skills, the bundle version, the CLI version, the models per role, the status, the score, the
 decisions, the sessions, the workers, the review runs, the tokens per phase, the cost and the approval
-id. Tokens SHALL be read from the scratch home's transcripts, not from a telemetry service. The copied
-login SHALL be denied to the session's file tools, SHALL be removed when the run ends, and any scratch
-home left by a killed run SHALL be removed at the next run's start. A run whose transcript holds the
-login token SHALL be recorded `invalid` and SHALL NOT be uploaded.
+id. Tokens SHALL be read from the scratch home's transcripts, not from a telemetry service.
 
 #### Scenario: A run that times out
 
 - **WHEN** a run passes its time limit
 - **THEN** a record with status `infra` is appended, no score is given, and the run is charged its
   cap until its cost is known
+
+### Requirement: The copied login is guarded and removed
+
+The copied login SHALL be denied to the session's file tools, SHALL be removed when the run ends, and
+any scratch home left by a killed run SHALL be removed at the next run's start. A run whose transcript
+holds the login token SHALL be recorded `invalid` and SHALL NOT be uploaded.
 
 #### Scenario: The login after a failed run
 
@@ -45,15 +48,19 @@ The compare step SHALL give one verdict per scenario: `PASS`, `FAIL`, `INCOMPARA
 `INSUFFICIENT` or `NO-BASELINE`, over the latest successful runs of the scenario's current content
 only. It SHALL give `FAIL` when the median score drops below the baseline's by more than the policy
 tolerance, a structural limit is broken, or the median cost rises more than the policy margin over the
-baseline median without an owner decision that names the scenario; `INCOMPARABLE` when the model ids
-or the CLI version differ from the baseline's; `INSUFFICIENT` when fewer successful runs than the
-policy asks exist. A run that failed for infrastructure reasons SHALL NOT be scored. Each verdict
-SHALL say which scenario, models and CLI version it covers.
+baseline median without an owner decision that names the scenario.
 
 #### Scenario: A change raises cost without a decision
 
 - **WHEN** a scenario's median cost rises beyond the margin over its baseline and no decision is cited
 - **THEN** the verdict is `FAIL` and names the scenario, the baseline figure and the measured figure
+
+### Requirement: A verdict says what it compares
+
+The compare step SHALL give `INCOMPARABLE` when the model ids or the CLI version differ from the
+baseline's, and `INSUFFICIENT` when fewer successful runs than the policy asks exist. A run that
+failed for infrastructure reasons SHALL NOT be scored. Each verdict SHALL say which scenario, models
+and CLI version it covers.
 
 #### Scenario: The CLI changed
 
@@ -75,10 +82,8 @@ decision that exists in the change, or `NO-BASELINE` for the first baseline.
 
 No scenario or evaluation SHALL run a model without a dated owner approval, recorded in the running
 change's own approvals file, that names the scenario and its models, a per-run cap and a ceiling,
-and whose ceiling less the recorded spend covers its estimate. Recorded spend SHALL charge a run that
-left no record at its full cap. No such run SHALL start in CI on push, pull request or release, and
-two runner calls SHALL NOT spend under the same change at once. Each run SHALL be capped at the
-smaller of the per-run cap and the remaining amount.
+and whose ceiling less the recorded spend covers its estimate. No such run SHALL start in CI on push,
+pull request or release.
 
 #### Scenario: No approval for the spend
 
@@ -89,6 +94,12 @@ smaller of the per-run cap and the remaining amount.
 
 - **WHEN** the runner is started with the environment variable `CI` set
 - **THEN** it refuses and starts nothing
+
+### Requirement: Recorded spend and run caps hold under one ceiling
+
+Recorded spend SHALL charge a run that left no record at its full cap. Two runner calls SHALL NOT
+spend under the same change at once. Each run SHALL be capped at the smaller of the per-run cap and
+the remaining amount.
 
 #### Scenario: A killed run
 
