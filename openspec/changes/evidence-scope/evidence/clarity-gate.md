@@ -1,5 +1,11 @@
 run 1, 2026-12-12, 8.6/10, fail (inline, by the author of the PLAN, as P-0006 sets for MEDIUM)
 run 2, 2026-12-12, 9.1/10, pass (inline, gaps only, scored by the author of the fixes)
+run 3, 2026-12-15, 9.0/10, pass (inline, on the DEC-9 amendment only: D-9, tasks 1.3 to 1.5 and the
+Langfuse lines; scored by its author; the scores of runs 1 and 2 stand for the rest)
+
+Run 3 gaps, left for the builder of task 1.3: the exact fields of an item and of a score follow
+`tools/trigger_upload.py` and are fixed by the test; the Langfuse keys are open (task 1.4 waits for
+them); the calibration approval ($1, 2 runs) exists, the 30-run amount does not.
 
 INV-1 and INV-2 confirmed, and the scenarios in `specs/` signed off, by the owner, 2026-12-12. One
 number changed after that sign-off: the one-line fix's report limit, 12 to 16 lines (G1).
