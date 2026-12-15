@@ -13,6 +13,8 @@ from pathlib import Path
 
 import yaml
 
+from tools import roadmap_page, roadmap_view
+
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / "skills" / "spec-stewardship" / "assets" / "roadmap.schema.yaml"
 ROADMAP_FILE = "openspec/roadmap.yaml"
 
@@ -98,6 +100,8 @@ _DATE = r"\d{4}-\d{2}-\d{2}"
 _NUMBERED = re.compile(r"^##\s+(\d+)\.")
 _ANY_H2 = re.compile(r"^##\s")
 _TASK = re.compile(r"^\s*-\s+\[([ xX])\]")
+_TRAILING_PARENS = re.compile(r"\s*\((?:[^()]|\([^()]*\))*\)\s*$")  # one level of nesting: `([DEC-1](a.md#b))`
+_DECISION_REF = re.compile(r"\bD(?:EC)?-\d")
 _RUN = re.compile(rf"run\s+(\d+),\s*({_DATE})")
 _SCORE = re.compile(r"(\d+(?:\.\d+)?)/10")
 _VERDICT = re.compile(r"\b(pass|fail)\b")
@@ -159,19 +163,66 @@ def _lines(path: Path) -> list[str]:
     return path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
 
 
-def _stage_checks(tasks: list[str]) -> list[list[bool]]:
-    """Per numbered `## <n>.` section, the checked flag of each task line; other sections never count."""
-    sections: list[list[bool]] = []
+def _sections(tasks: list[str]) -> list[tuple[int, str, list[bool]]]:
+    """Per numbered `## <n>.` section: its number, its heading text and the checked flag of each task line.
+
+    Other sections never count.
+    """
+    sections: list[tuple[int, str, list[bool]]] = []
     current = None
     for line in tasks:
-        if _NUMBERED.match(line):
+        if m := _NUMBERED.match(line):
             current = []
-            sections.append(current)
+            sections.append((int(m.group(1)), line, current))
         elif _ANY_H2.match(line):
             current = None
         elif current is not None and (m := _TASK.match(line)):
             current.append(m.group(1) != " ")
     return sections
+
+
+def _stage_checks(tasks: list[str]) -> list[list[bool]]:
+    """Per numbered `## <n>.` section, the checked flag of each task line."""
+    return [flags for _, _, flags in _sections(tasks)]
+
+
+@dataclass(frozen=True)
+class Stage:
+    """One numbered section of a change's tasks.md: a stage and how many of its tasks are ticked."""
+
+    number: int
+    title: str
+    done: int
+    total: int
+
+    @property
+    def complete(self) -> bool:
+        """Every task ticked; a stage with no task counts as complete, as `position` counts it."""
+        return self.done == self.total
+
+
+def _stage_title(heading: str) -> str:
+    """The heading without its number, its `Stage n:` prefix and its last `(DEC-…)` reference.
+
+    A heading that is nothing but a reference is called `Stage n`.
+    """
+    number = _NUMBERED.match(heading)
+    text = re.sub(r"^##\s+\d+\.\s*(?:Stage\s+\d+\s*[:.\-–—]\s*)?", "", heading)
+    tail = _TRAILING_PARENS.search(text)
+    if tail and _DECISION_REF.search(tail.group()):
+        text = text[: tail.start()]
+    return text.strip() or f"Stage {number.group(1) if number else '?'}"
+
+
+def stages(repo: Path, id_: str, found: Changes) -> list[Stage]:
+    """The stages of an open or archived change, in file order; none without a tasks.md."""
+    folder = found.open.get(id_) or (found.archived[id_][1] if id_ in found.archived else None)
+    if folder is None:
+        return []
+    return [
+        Stage(number, _stage_title(heading), sum(flags), len(flags))
+        for number, heading, flags in _sections(_lines(folder / "tasks.md"))
+    ]
 
 
 def _gate_score(log: list[str]) -> str | None:
@@ -281,6 +332,91 @@ def starts_after_errors(repo: Path, doc, found: Changes) -> list[str]:
 
 
 PAGE = "docs/development/roadmap.md"
+HTML_PAGE = "docs/development/roadmap.html"
+
+
+def _chips(stage_list: list[Stage], pos: Position, *, archived: bool, ready: bool) -> list[roadmap_view.Chip]:
+    """One chip per stage; an EPIC without stages is one chip of its position.
+
+    A stage is done when every task is ticked (or the EPIC is archived). The first open stage is being
+    built once delivery has started, ready when the EPIC is gated and everything it waits for is
+    finished; every other stage waits.
+    """
+    if not stage_list:
+        return [roadmap_view.Chip("done" if archived else "wait", "", pos.label)]
+    chips, open_seen = [], False
+    for stage in stage_list:
+        detail = "" if archived else f"{stage.done}/{stage.total} tasks"  # an archived change is done, ticked or not
+        if archived or stage.complete:
+            state = "done"
+        elif open_seen:
+            state = "wait"
+        else:
+            open_seen = True
+            state = "build" if pos.label.startswith("delivering") else "ready" if ready else "wait"
+        chips.append(roadmap_view.Chip(state, f"s{stage.number}", stage.title, detail))
+    return chips
+
+
+def _href(id_: str, found: Changes) -> str | None:
+    """A link relative to the page; a candidate has no folder and no link."""
+    if id_ in found.archived:
+        return f"../../openspec/changes/{_ARCHIVE_DIR}/{found.archived[id_][1].name}/"
+    return f"../../openspec/changes/{id_}/proposal.md" if id_ in found.open else None
+
+
+def _epic_row(repo: Path, epic: dict, found: Changes, wave: int, pos: Position, finished: set[str]) -> roadmap_view.EpicRow:
+    """One EPIC of the view: its position, its appetite and one chip per stage."""
+    id_ = epic["id"]
+    listed = stages(repo, id_, found)
+    ready = pos.label.startswith("gated") and set(epic["starts_after"]) <= finished
+    chips = _chips(listed, pos, archived=id_ in found.archived, ready=ready)
+    return roadmap_view.EpicRow(
+        id=id_,
+        summary=epic["summary"],
+        wave=wave,
+        appetite=appetite(repo, epic, found)[0],
+        position=pos.label,
+        href=_href(id_, found),
+        after=list(epic["starts_after"]),
+        chips=chips,
+        stages_done=sum(c.state == "done" for c in chips) if listed else 0,
+        stages_total=len(listed),
+    )
+
+
+def view(repo: Path, doc, found: Changes | None = None) -> roadmap_view.View:
+    """The derived view of the roadmap: what the HTML page shows, from the file and the change folders."""
+    found = found or changes(repo)
+    wave = waves(doc)
+    pos = {e["id"]: position(repo, e["id"], found) for e in _epics(doc)}
+    finished = {i for i, p in pos.items() if i in found.archived or p.label == "delivered"}
+    blocks = [
+        roadmap_view.Block(
+            init["id"],
+            init["title"],
+            init.get("notes", []),
+            init.get("branch"),
+            [_epic_row(repo, e, found, wave[e["id"]], pos[e["id"]], finished) for e in init["epics"]],
+        )
+        for init in doc["initiatives"]
+    ]
+    every = [r for b in blocks for r in b.epics]
+    counted = [c for r in every if r.stages_total for c in r.chips]
+    return roadmap_view.View(
+        initiatives=blocks,
+        waves=max(wave.values(), default=1),
+        stages_done=sum(c.state == "done" for c in counted),
+        stages_total=len(counted),
+        stages_building=sum(c.state == "build" for c in counted),
+        stages_ready=sum(c.state == "ready" for c in counted),
+        epics_archived=sum(r.id in found.archived for r in every),
+    )
+
+
+def render_html(repo: Path, doc, found: Changes | None = None) -> str:
+    """The HTML roadmap page, a pure function of the file and the change folders (INV-6)."""
+    return roadmap_page.render_html(view(repo, doc, found))
 
 
 def _cell(text: str) -> str:
@@ -385,12 +521,22 @@ def drift_errors(repo: Path) -> list[str]:
     doc, errors = _source_errors(repo)
     if errors:
         return errors
-    page = repo / PAGE
-    if not page.is_file():
-        return [f"{PAGE}: missing — fix: run make roadmap"]
-    if page.read_text(encoding="utf-8") != render(repo, doc):
-        return [f"{PAGE}: stale — fix: run make roadmap"]
-    return []
+    stale = []
+    for name, text in _pages(repo, doc):
+        current = _read(repo / name)
+        if current != text:
+            stale.append(name if current is not None else f"{name} (missing)")
+    return [f"{', '.join(stale)}: stale — fix: run make roadmap"] if stale else []
+
+
+def _pages(repo: Path, doc) -> list[tuple[str, str]]:
+    """Every generated page of the roadmap with its expected text, markdown first."""
+    found = changes(repo)
+    return [(PAGE, render(repo, doc, found)), (HTML_PAGE, render_html(repo, doc, found))]
+
+
+def _read(path: Path) -> str | None:
+    return path.read_text(encoding="utf-8") if path.is_file() else None
 
 
 def main(repo: Path | None = None) -> int:
@@ -400,9 +546,10 @@ def main(repo: Path | None = None) -> int:
     if errors:
         print("\n".join(errors))
         return 1
-    (repo / PAGE).parent.mkdir(parents=True, exist_ok=True)
-    (repo / PAGE).write_text(render(repo, doc), encoding="utf-8")
-    print(f"wrote {PAGE}")
+    for name, text in _pages(repo, doc):
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text(text, encoding="utf-8")
+        print(f"wrote {name}")
     return 0
 
 

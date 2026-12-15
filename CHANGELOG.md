@@ -14,6 +14,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- roadmap: `make roadmap` also writes `docs/development/roadmap.html`, a self-contained page (no script, no external font): a row per EPIC, a column per wave, a chip per stage from its `tasks.md` (done, being built, ready, waiting) and progress figures. `tools/roadmap.py` derives the view, `tools/roadmap_page.py` and `roadmap_page.css` only present it; `make test` fails when either page is stale.
 - Added: a pull request names its change folder, checked by pr-trace
 - guardrails: a requirements catalogue (`assets/requirements.yaml`, 51 ids: the four skill types, the meta principle MP-1..MP-4, R1, R2 and the skill, bundle, core, skillery, check and linter requirements) with a structural test. R1 now says a model spend is always escalated and nothing is spent until the owner accepts; R2 replaces the four-eyes bullet. SK-5..SK-8 and BU-1..BU-5 are proposed, awaiting the owner.
 

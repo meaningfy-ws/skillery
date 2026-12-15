@@ -43,8 +43,9 @@ mods:
 skill-inventory:
 	. .venv/bin/activate && python -m tools.skill_inventory
 
-# roadmap = regenerate docs/development/roadmap.md from openspec/roadmap.yaml and the change
-# folders; exits 1 and writes nothing on a source error. Freshness enforced by tests/test_roadmap.py.
+# roadmap = regenerate docs/development/roadmap.md and roadmap.html from openspec/roadmap.yaml and
+# the change folders; exits 1 and writes nothing on a source error. Freshness of both pages is
+# enforced by tests/test_roadmap.py and tests/test_roadmap_page.py.
 roadmap:
 	. .venv/bin/activate && python -m tools.roadmap
 
