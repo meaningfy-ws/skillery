@@ -79,6 +79,8 @@ def _login_tokens(home_dir: Path) -> list:
         oauth = json.loads((home_dir / ".claude" / home.CREDENTIALS).read_text()).get("claudeAiOauth", {})
     except (OSError, ValueError, AttributeError):
         return []
+    if not isinstance(oauth, dict):
+        return []
     return [t for t in (oauth.get("accessToken"), oauth.get("refreshToken")) if isinstance(t, str) and t]
 
 
@@ -89,12 +91,18 @@ def measure_run(home_dir: Path, deps: Deps) -> dict | None:
         return None
     tokens = _login_tokens(home_dir)
     result = measure.measure(out, root, tokens[0] if tokens else "")
-    result["invalid"] = result["invalid"] or any(measure.scan_for_token(root, t) for t in tokens[1:])
+    # fail closed: with no token read there was nothing to scan for, so the run cannot be trusted
+    result["invalid"] = (result["invalid"] or not tokens
+                         or any(measure.scan_for_token(root, t) for t in tokens[1:]))
+    result["scanned"], result["scanned_tokens"] = bool(tokens), len(tokens)
     return result
 
 
 def final_status(result: session.SessionResult, score, measured) -> str:
-    """`ok` stays `ok` only when the score contract held and the measure found no leaked login."""
+    """`ok` stays `ok` only when the score contract held and the measure found no leaked login;
+    a leaked login wins over every other status."""
+    if measured is not None and measured["invalid"]:
+        return "invalid"
     if result.status != "ok":
         return result.status
     if score is None or measured is None or measured["invalid"]:
@@ -135,7 +143,9 @@ def _scenario_run(scenario, decision, approval, covers, version, handle, ev_path
                                  "models": m.get("models", {}), "sessions": m.get("sessions"),
                                  "workers": m.get("workers"), "review_runs": m.get("review_runs"),
                                  "tokens": m.get("tokens", {}), "marks": m.get("marks"),
-                                 "start_tokens": m.get("start_tokens"), "cost_usd": cost})
+                                 "start_tokens": m.get("start_tokens"), "cost_usd": cost,
+                                 "scanned": m.get("scanned", False),
+                                 "scanned_tokens": m.get("scanned_tokens", 0)})
     deps.out(f"run {run_id} {scenario.id} {status} score={score} cost={cost}")
     if exit_login:
         raise approvals.Refused("login unusable")

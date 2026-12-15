@@ -106,6 +106,26 @@ def test_spike_record_parses_and_is_charged_as_spent():
     assert record.spent(SPIKE_RECORD, "A-1") < 8.0  # every run held its cap
 
 
+def test_finals_returns_one_scenarios_final_records_in_file_order(tmp_path):
+    path = tmp_path / "e.jsonl"
+    with record.open_evidence(path) as f:
+        record.append_started(f, run_id="r1", scenario="s", approval="A-1", cap=1.0)
+        record.append_final(f, {"run_id": "r1", "scenario": "s", "cost_usd": 0.1})
+        record.append_final(f, {"run_id": "r2", "scenario": "other", "cost_usd": 0.2})
+        record.append_final(f, {"run_id": "r3", "scenario": "s", "cost_usd": 0.3})
+    assert [r["run_id"] for r in record.finals(path, "s")] == ["r1", "r3"]
+    assert record.finals(tmp_path / "none.jsonl", "s") == []
+
+
+def test_baseline_file_in_the_scenario_folder_does_not_move_the_hash(tmp_path):
+    folder = _tree(tmp_path)
+    before = record.covers_hash(tmp_path, ["alpha"], folder)
+    (folder / "baseline.json").write_text("{}")
+    assert record.covers_hash(tmp_path, ["alpha"], folder) == before
+    (folder / "expected.md").write_text("changed")
+    assert record.covers_hash(tmp_path, ["alpha"], folder) != before
+
+
 def test_spent_of_a_missing_file_is_zero(tmp_path):
     assert record.spent(tmp_path / "none.jsonl", "A-1") == 0.0
     assert record.runs_used(tmp_path / "none.jsonl", "A-1") == 0

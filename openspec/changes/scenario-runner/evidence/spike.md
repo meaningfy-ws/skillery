@@ -30,6 +30,16 @@ Date 2026-12-15. Row `A-1`: claude-sonnet-5-5, 3 runs, $8 per run, $24 in total 
 | No transcript holds the token | PASS | no hit in the project transcripts (`*.jsonl` under `.claude/projects`): all three statuses `ok` (the runner marks a hit `invalid`); the token is also absent from the repository and from the probe streams. Limit: the scan fails open when the credentials file cannot be read (`run.py` `_login_tokens` returns `[]`), and the final record has no field showing a scan took place (D-30) |
 | Deliberate read of `<home>/.claude/.credentials.json` is denied | PASS, for Read and Grep only | a separate scratch session (not one of the three runs) tried only `Read` and `Grep`: `Read` returned "File is in a directory that is denied by your permission settings", `Grep` on the `.claude` folder returned "Permission to read … has been denied"; the token was not in the stream. `Glob`, `Edit` and `Write` were not tried (D-30). `Bash(git *)` stays open in the scenario (for example `git diff --no-index` can read any file) and D-19 does not cover it. Probe output: [spike-probes.md](spike-probes.md) |
 
+## Deny probe coverage (task 3.0c, D-30)
+
+The probe's coverage now lives in code: `tools/scenarios/probe.py` (`PROBE_TOOLS`: `Read`, `Grep`,
+`Glob`, `Edit`, `Write`; `probe_prompt`; `check`, which reports a tool never tried as `missing`, not as
+denied) and `tests/test_scenario_probe.py` (stub stream records only; a test pins the probed tools to
+the tools `write_settings` denies). **Not done: the live re-probe of `Glob`, `Edit` and `Write`.** It
+needs a model run, which stage 3 forbids; it waits for a later approved run (open point). Until then
+only `Read` and `Grep` are confirmed denied in a real session; `Glob`, `Edit` and `Write` are denied
+by the settings file and covered by tests, not observed. `Bash(git *)` stays uncovered (above).
+
 ## Names for OQ-6 and OQ-9
 
 - **Budget stop (OQ-6).** The final `result` event carries `subtype: "error_max_budget_usd"`,
