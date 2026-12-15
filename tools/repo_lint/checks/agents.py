@@ -32,6 +32,8 @@ def _cross_field(rel: str, stem: str, fm: dict) -> list[str]:
         out.append("no 'tools' list and 'disallowedTools' does not deny 'Agent'")
     if fm.get("type") == lint.LEAD_TYPE and not lint._grants_agent(fm):
         out.append("a lead agent's tools must include 'Agent'")
+    if "omitClaudeMd" in fm and fm.get("type") != "delegated":
+        out.append("'omitClaudeMd' is only for delegated agents (a lead keeps the project instructions)")
     if "name" in fm and fm["name"] != stem:
         out.append(f"name '{fm['name']}' does not match the filename")
     if "description" in fm:

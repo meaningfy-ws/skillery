@@ -14,6 +14,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- Added: `omitClaudeMd` (boolean) in the agent schema, allowed only on `delegated` agents and checked by `agent_frontmatter`; no agent sets it (the measurement waits on the spend freeze); the dispatch contract docs name Goal and Stop (`openspec/changes/agent-contract/design.md#d-8`)
 - Added: an advisory lint check `agent_mcp_deferred` (BU-5): an agent that lists an MCP tool lists `ToolSearch`, except the `lawyer` safety allowlist; `sales-agent` and the `sales` role gain `ToolSearch` (`openspec/changes/agent-contract/design.md#d-6`)
 - Added: a lint check contract (registry row with requirement id and level, a pass and fail fixture pair, a JSON report), documented in governance "Adding a check" (`openspec/changes/lint-contract/design.md#the-check-contract`)
 - Added: a pull request names its change folder, checked by pr-trace
