@@ -1,17 +1,17 @@
-# Hand-over: lint-contract, after stage 1
+# Hand-over: lint-contract, after stage 2
 
 ## Done
-Stage 1 (tasks 1.1-1.9, the contract and its harness), PR merged by the merge command after this note. Full gates green at 1d0117c1 (make validate, make validate-spine 70/70; make lint 2.94 s). Review (correctness, design): no Critical finding. Checker: 9 of 9 tasks met; the two gaps it found (INV-5 registry-error test, finding text line) were fixed once, see D-12.
-Merged PRs of this EPIC: none before this one.
+Stage 2 (tasks 2.1-2.3: the `probe_coverage` check SK-2 on the contract, retirement of `trigger_probe_report`, the "Adding a check" doc and CHANGELOG line), PR merged by the merge command after this note. Full gates green at 8e7b8e46 (make validate-quiet, make validate-spine 70/70; make lint 3.1 s). Epic-end review (correctness, design): 0 Critical. Checker: 8 of 11 items met first time; the unmet and unclear items were fixed once, see D-14.
+Merged PRs of this EPIC: 561 (stage 1), 563 (stage 2).
 
 ## Decided since the PLAN
-D-12 (design.md, Delivery decisions). Under the floor, not fixed: `due` accepts loose ISO forms; a stale `.gates/lint.json` survives a registry error; three spec requirement texts exceed 500 characters (`openspec validate --strict` warns).
+D-13 (synthetic tree gets a `trigger_probes.yaml`, snapshots unchanged) and D-14 (checker fix pass), in design.md, Delivery decisions. Under the floor, not fixed, listed in https://github.com/meaningfy-ws/skillery/issues/564: private `lint._skill_dirs`/`_procedures` reuse and robustness of a malformed probes file; CHANGELOG wording on the now-blocking missing probes file; the stage 1 leftovers of D-12.
 
 ## Open
 None blocking.
 
 ## Next
-Stage 2: probe coverage on the contract, docs (tasks 2.1-2.3). Read first: tasks.md stage 2, design.md D-6 and D-7.
+The EPIC close (accept, docs, archive): this was the last build stage. Start with the acceptance report: `evidence/acceptance-report.md` does not exist yet. Read first: proposal.md, design.md `Succeeds when`, and this note.
 
 ## Prompt
-Act as the stage coordinator of lint-contract stage 2. Branch feature/lint-contract, worktree lint-contract, brought up to date with origin/develop. Load epic-delivery and follow its stage loop. Stage 2 is the last build stage: the epic-end review applies. Check gh pr list before starting.
+Act as the coordinator of the lint-contract close. Branch feature/lint-contract, worktree lint-contract, brought up to date with origin/develop. Load epic-delivery. Prepare the owner's acceptance report (evidence/acceptance-report.md) and open one close PR `docs: lint-contract acceptance report`, then stop until the owner answers `accept lint-contract` or `reject lint-contract: <what is wrong>`. Check gh pr list before starting.
