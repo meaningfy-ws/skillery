@@ -9,7 +9,8 @@ Runs a scenario's sessions under a dated approval in
 Also, with no model run: `compare --change <id> --scenario <folder> [--accept <change>:DEC-n]` (exit 0
 for `PASS` and `NO-BASELINE`, 1 otherwise), `accept` (same arguments; writes the scenario's
 `baseline.json` from an allowed verdict; exit 2 when refused) and `affected [--root <folder>]` (lists
-the scenarios whose covered content differs from the baseline; exit 0).
+the scenarios whose covered content differs from the baseline; exit 0) and `upload --change <id>
+--scenario <folder>` (final records to Langfuse as one experiment; exit 2 when refused).
 """
 import argparse
 import sys
@@ -17,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from tools.scenarios import commands  # noqa: E402
+from tools.scenarios import commands, upload  # noqa: E402
 from tools.scenarios.run import DEFAULT_LOGIN, Deps, run_command  # noqa: E402
 
 
@@ -40,6 +41,9 @@ def build_parser() -> argparse.ArgumentParser:
                           help="a decision, in that change, naming the scenario, that accepts a cost rise")
     affected_cmd = sub.add_parser("affected", help="list the scenarios whose covered content differs from the baseline")
     affected_cmd.add_argument("--root", type=Path, help="the scenarios folder (default tests/scenarios)")
+    upload_cmd = sub.add_parser("upload", help="send a scenario's final records to Langfuse as an experiment")
+    upload_cmd.add_argument("--change", required=True, help="the change id; fixes the evidence path")
+    upload_cmd.add_argument("--scenario", required=True, type=Path, help="the scenario folder")
     return parser
 
 
@@ -50,6 +54,8 @@ def main(argv=None, deps: Deps | None = None) -> int:
         return commands.compare_command(args.change, args.scenario, args.accept, deps)
     if args.command == "accept":
         return commands.accept_command(args.change, args.scenario, args.accept, deps)
+    if args.command == "upload":
+        return upload.upload_command(args.change, args.scenario, deps)
     if args.command == "affected":
         return commands.affected_command(args.root, deps)
     return run_command(args.change, args.approval, args.scenario, args.runs, deps)

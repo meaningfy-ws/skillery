@@ -35,12 +35,12 @@
 - [x] 3.4 `tools/scenario_run.py`, `tests/test_scenario_cli.py`: subcommands `compare`, `accept`, `affected` and exit codes (`design.md#d-8`) · small 40
 - [x] 3.5 `tools/langfuse_route.py`, `tools/trigger_upload.py`, `tests/test_langfuse_route.py`: `post` and `attr` moved; `main()` guard, command line unchanged (`design.md#d-11`) · small 30
   Impact: `post` LOW (1 direct caller, the module body), `attr` LOW (1 direct caller, the module body); 0 processes.
-- [ ] 3.6 `tools/scenarios/upload.py`, `tests/test_scenario_upload.py`, `tools/scenario_run.py`: subcommand `upload`; spans, tags, ids from `run_id` distinct across runs and re-baselines; refusal without keys or on `invalid`; a test that no span holds the token; no network (`design.md#d-11`) · small 60
+- [x] 3.6 `tools/scenarios/upload.py`, `tests/test_scenario_upload.py`, `tools/scenario_run.py`: subcommand `upload`; spans, tags, ids from `run_id` distinct across runs and re-baselines; refusal without keys or on `invalid`; a test that no span holds the token; no network (`design.md#d-11`) · small 60
 - [x] 3.7 `tests/scenarios/meaningfy-building/epic-delivery/small-plan-one-task/` `scenario.yaml` (prompt: deliver the change `one-task`; tools command-scoped `git`, `pytest`), `limits.yaml` (`lead`, `implementer`, `code-reviewer` Sonnet; 1 session, at most 3 workers, at most 1 review), `expected.md` (`design.md#d-12`) · small 0
 - [x] 3.8 the same folder's `input/AGENTS.md` ("no remote: end the stage at the gated commit and `handover.md`, no PR"), `input/src/tiny/__init__.py`, `input/tests/test_tiny.py` (`design.md#d-12`) · small 0
 - [x] 3.9 the same folder's `input/openspec/changes/one-task/` `proposal.md`, `design.md`, `tasks.md`: a gated SMALL PLAN of one task (`design.md#d-12`) · small 0
-- [ ] 3.10 the same folder's `score` (3 checks ÷ 3: `pytest` green, the task ticked, `handover.md` in the last commit) and its cases in `tests/test_scenario_scores.py` (`design.md#d-12`) · small 30
-- [ ] 3.11 `tests/features/skill-scenarios.feature`: one scenario per spec scenario, each naming its proving test file; one `@manual` acceptance: both scenarios run under an approval, compared and accepted (`design.md#d-8`)
+- [x] 3.10 the same folder's `score` (3 checks ÷ 3: `pytest` green, the task ticked, `handover.md` in the last commit) and its cases in `tests/test_scenario_scores.py` (`design.md#d-12`) · small 30
+- [x] 3.11 `tests/features/skill-scenarios.feature`: one scenario per spec scenario, each naming its proving test file; one `@manual` acceptance: both scenarios run under an approval, compared and accepted (`design.md#d-8`)
 
 ## 4. Stage 4: first baselines and the rule, on approval A-2 for 4.2 to 4.4 (DEC-5, 13, 15)
 
