@@ -50,14 +50,22 @@ def _inside(path: Path, repo: Path) -> bool:
 
 
 def sweep(tmp_root: Path | None = None) -> list[Path]:
-    """Remove every leftover scratch home (a killed run); symlinks are unlinked, never followed."""
+    """Remove every leftover scratch home (a killed run); symlinks are unlinked, never followed.
+
+    The login goes first; a home that could not be removed is left out of the result."""
     root = Path(tmp_root or tempfile.gettempdir())
     removed = []
     for p in sorted(root.glob(f"{PREFIX}*")):
         if p.is_symlink():
             p.unlink()
         elif p.is_dir():
+            try:
+                _remove_login(p)
+            except OSError:
+                pass
             shutil.rmtree(p, ignore_errors=True)
+            if p.exists():
+                continue  # stuck: not reported as removed (D-21)
         else:
             continue
         removed.append(p)
