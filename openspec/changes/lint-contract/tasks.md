@@ -2,17 +2,17 @@
 
 ## 1. Stage 1: the contract and its harness (DEC-2, 3, 5, 6, 7, 8, 10, 11)
 
-- [ ] 1.1 `tools/repo_lint/contract.py`, `tools/repo_lint/registry.yaml` (`checks: []`), `tests/test_lint_contract.py`: `Finding`, `Exempt`, `CheckResult`, `Report`; `load_registry` with its three errors; `run(repo)` over `ALL_CHECKS`, the legacy advisory tuple, then the rows; a crash becomes a blocking finding; exit 1 iff a blocking finding (`design.md#d-1`, INV-5). Impact: new symbols only.
-- [ ] 1.2 `tools/repo_lint/lint.py`, `tests/test_lint_contract.py`: first pin the pre-change `main` output on a failing and a clean synthetic tree as two snapshots; then `main` calls `contract.run` and `render_text` (imported inside `main`), and `ADVISORY_CHECKS` (label, function) replaces `_print_trigger_notes`; both snapshots still match (`design.md#d-2`, `design.md#d-1`). Impact:
+- [x] 1.1 `tools/repo_lint/contract.py`, `tools/repo_lint/registry.yaml` (`checks: []`), `tests/test_lint_contract.py`: `Finding`, `Exempt`, `CheckResult`, `Report`; `load_registry` with its three errors; `run(repo)` over `ALL_CHECKS`, the legacy advisory tuple, then the rows; a crash becomes a blocking finding; exit 1 iff a blocking finding (`design.md#d-1`, INV-5). Impact: new symbols only.
+- [x] 1.2 `tools/repo_lint/lint.py`, `tests/test_lint_contract.py`: first pin the pre-change `main` output on a failing and a clean synthetic tree as two snapshots; then `main` calls `contract.run` and `render_text` (imported inside `main`), and `ADVISORY_CHECKS` (label, function) replaces `_print_trigger_notes`; both snapshots still match (`design.md#d-2`, `design.md#d-1`). Impact:
   - `main` LOW; d=1 `tools/repo_lint/__main__.py`, `tools/repo_lint/lint.py`, `tests/test_repo_lint.py::test_cli_returns_zero`; 11 call sites unresolved (lower bound)
   - `_print_trigger_notes` LOW; d=1 `main`; d=2 `__main__.py`, `test_cli_returns_zero`
-- [ ] 1.3 `tools/repo_lint/contract.py` `write_json`, `tests/test_lint_contract.py`: the D-3 object, keys and findings sorted, `overdue` from `REPO_LINT_DATE` or today (`design.md#d-3`, INV-3) · small 40
-- [ ] 1.4 `tools/repo_lint/lint.py` `main` `--json <path>`, `Makefile` `lint` adds `--json .gates/lint.json`, `tests/test_lint_contract.py`: an unwritable path prints one stderr line and exits 1 (`design.md#d-3`). Impact: `main` LOW (as 1.2) · small 15
-- [ ] 1.5 `tools/repo_lint/checks/__init__.py`, `tests/test_lint_fixtures.py`: the harness parametrized over the real registry's rows, and a self-test with a toy row whose fail tree passes, which must fail (`design.md#d-5`, INV-2). Impact: new symbols only.
-- [ ] 1.6 `tools/repo_lint/checks/contract_checks.py` (`requirement_ids`, `check_cites_requirement`), its `registry.yaml` row (`LI-2`, blocking), `tests/lint_fixtures/check_cites_requirement.yaml`: first read economy-rules' archived design for the catalogue's shape and adapt `requirement_ids` only (`design.md#d-4`, INV-1, A-1). Impact: new symbols only.
-- [ ] 1.7 `contract_checks.py` `check_has_fixture`, its row (`LI-3`, blocking), `tests/lint_fixtures/check_has_fixture.yaml` (`design.md#d-4`, INV-2). Impact: new symbols only · small 30
-- [ ] 1.8 `contract_checks.py` `check_declares_level`, its row (`LI-4`, blocking), `tests/lint_fixtures/check_declares_level.yaml` (`design.md#d-4`, INV-1) · small 30
-- [ ] 1.9 `tests/test_lint_contract.py`: the legacy ratchet with the 52 names of 2026-12-15 (one example each for add and rename); INV-3 property, two full-repository runs with `socket.socket` raising, byte-identical JSON; INV-5 one example per path (`design.md#d-7`, INV-3, INV-4, INV-5)
+- [x] 1.3 `tools/repo_lint/contract.py` `write_json`, `tests/test_lint_contract.py`: the D-3 object, keys and findings sorted, `overdue` from `REPO_LINT_DATE` or today (`design.md#d-3`, INV-3) · small 40
+- [x] 1.4 `tools/repo_lint/lint.py` `main` `--json <path>`, `Makefile` `lint` adds `--json .gates/lint.json`, `tests/test_lint_contract.py`: an unwritable path prints one stderr line and exits 1 (`design.md#d-3`). Impact: `main` LOW (as 1.2) · small 15
+- [x] 1.5 `tools/repo_lint/checks/__init__.py`, `tests/test_lint_fixtures.py`: the harness parametrized over the real registry's rows, and a self-test with a toy row whose fail tree passes, which must fail (`design.md#d-5`, INV-2). Impact: new symbols only.
+- [x] 1.6 `tools/repo_lint/checks/contract_checks.py` (`requirement_ids`, `check_cites_requirement`), its `registry.yaml` row (`LI-2`, blocking), `tests/lint_fixtures/check_cites_requirement.yaml`: first read economy-rules' archived design for the catalogue's shape and adapt `requirement_ids` only (`design.md#d-4`, INV-1, A-1). Impact: new symbols only.
+- [x] 1.7 `contract_checks.py` `check_has_fixture`, its row (`LI-3`, blocking), `tests/lint_fixtures/check_has_fixture.yaml` (`design.md#d-4`, INV-2). Impact: new symbols only · small 30
+- [x] 1.8 `contract_checks.py` `check_declares_level`, its row (`LI-4`, blocking), `tests/lint_fixtures/check_declares_level.yaml` (`design.md#d-4`, INV-1) · small 30
+- [x] 1.9 `tests/test_lint_contract.py`: the legacy ratchet with the 52 names of 2026-12-15 (one example each for add and rename); INV-3 property, two full-repository runs with `socket.socket` raising, byte-identical JSON; INV-5 one example per path (`design.md#d-7`, INV-3, INV-4, INV-5)
 
 ## 2. Stage 2: probe coverage on the contract, docs (DEC-9)
 
@@ -31,7 +31,8 @@
 
 ## Roadmap
 
-- [ ] 1.1 · 1.2 · 1.3 · 1.4 · 1.5 · 1.6 · 1.7 · 1.8 · 1.9 · 2.1 · 2.2 · 2.3
+- [x] 1.1 · 1.2 · 1.3 · 1.4 · 1.5 · 1.6 · 1.7 · 1.8 · 1.9
+- [ ] 2.1 · 2.2 · 2.3
 
 ## Verification
 
