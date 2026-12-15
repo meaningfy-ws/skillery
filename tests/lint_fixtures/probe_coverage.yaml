@@ -1,0 +1,47 @@
+# SK-2 fixture pair (design D-5, D-6): a listed skill needs a probe; a procedure needs none.
+pass:
+  files:
+    skills/listed/SKILL.md: |
+      ---
+      name: listed
+      metadata:
+        invocation: listed
+      ---
+    skills/typed/SKILL.md: |
+      ---
+      name: typed
+      metadata:
+        invocation: procedure
+      ---
+    tests/trigger_probes.yaml: |
+      probes:
+        - {prompt: use listed, expect: listed}
+fail:
+  files:
+    skills/listed/SKILL.md: |
+      ---
+      name: listed
+      metadata:
+        invocation: listed
+      ---
+    skills/lonely/SKILL.md: |
+      ---
+      name: lonely
+      metadata:
+        invocation: listed
+      ---
+    skills/typed/SKILL.md: |
+      ---
+      name: typed
+      metadata:
+        invocation: procedure
+      ---
+    tests/trigger_probes.yaml: |
+      probes:
+        - {prompt: use listed, expect: listed}
+        - {prompt: use a ghost, expect: ghost}
+        - {prompt: use typed, expect: typed}
+  expect:
+    - {file: tests/trigger_probes.yaml, message: "unknown skill 'ghost'"}
+    - {file: tests/trigger_probes.yaml, message: "procedure 'typed'"}
+    - {file: skills/lonely/SKILL.md, message: "no trigger probe"}

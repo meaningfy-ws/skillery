@@ -11,3 +11,7 @@ checks:
     function: tools.repo_lint.checks.contract_checks:check_declares_level
     requirement: LI-4
     level: blocking
+  - id: probe_coverage
+    function: tools.repo_lint.checks.probe_coverage:probe_coverage
+    requirement: SK-2
+    level: blocking
