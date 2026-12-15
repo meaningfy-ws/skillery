@@ -16,10 +16,10 @@
 
 ## 2. Stage 2: probe coverage on the contract, docs (DEC-9)
 
-- [ ] 2.1 `tools/repo_lint/checks/probe_coverage.py`, its `registry.yaml` row (`SK-2`, blocking), `tests/lint_fixtures/probe_coverage.yaml`: pass tree a listed skill with a probe and a procedure without one; fail tree one `expect` each for an unknown skill, a procedure probe and a listed skill with no probe; the procedure is reported exempt (`design.md#d-6`). Impact: reads `_skill_dirs` and `_procedures`, edits neither (`_procedures` LOW, d=1 `procedure_preload`, `trigger_probe_report`).
-- [ ] 2.2 `tools/repo_lint/lint.py`, `tests/test_repo_lint.py`, `tests/test_repo_lint_negative.py`: remove `trigger_probe_report` and its `ADVISORY_CHECKS` row; remove `test_trigger_probes_reference_real_skills`, `test_probe_expecting_a_procedure_is_an_error`, `test_trigger_probe_coverage_leaves_procedures_out` (cases now in the fixture); add one example in `test_repo_lint_negative.py` that a tree without `tests/trigger_probes.yaml` gives a `probe_coverage` finding (`design.md#d-6`, `design.md#d-7`). Impact:
+- [x] 2.1 `tools/repo_lint/checks/probe_coverage.py`, its `registry.yaml` row (`SK-2`, blocking), `tests/lint_fixtures/probe_coverage.yaml`: pass tree a listed skill with a probe and a procedure without one; fail tree one `expect` each for an unknown skill, a procedure probe and a listed skill with no probe; the procedure is reported exempt (`design.md#d-6`). Impact: reads `_skill_dirs` and `_procedures`, edits neither (`_procedures` LOW, d=1 `procedure_preload`, `trigger_probe_report`).
+- [x] 2.2 `tools/repo_lint/lint.py`, `tests/test_repo_lint.py`, `tests/test_repo_lint_negative.py`: remove `trigger_probe_report` and its `ADVISORY_CHECKS` row; remove `test_trigger_probes_reference_real_skills`, `test_probe_expecting_a_procedure_is_an_error`, `test_trigger_probe_coverage_leaves_procedures_out` (cases now in the fixture); add one example in `test_repo_lint_negative.py` that a tree without `tests/trigger_probes.yaml` gives a `probe_coverage` finding (`design.md#d-6`, `design.md#d-7`). Impact:
   - `trigger_probe_report` LOW, exact; d=1 the three tests above and `_print_trigger_notes` (`ADVISORY_CHECKS` after 1.2); d=2 `main`
-- [ ] 2.3 `docs/development/governance.md` "Adding a check" (at most 12 lines, pointing to `openspec/specs/lint-contract/spec.md` after archive and to this design), `CHANGELOG.md` line (`design.md#the-check-contract`) · small 0
+- [x] 2.3 `docs/development/governance.md` "Adding a check" (at most 12 lines, pointing to `openspec/specs/lint-contract/spec.md` after archive and to this design), `CHANGELOG.md` line (`design.md#the-check-contract`) · small 0
 
 ## Open todos
 
@@ -32,7 +32,7 @@
 ## Roadmap
 
 - [x] 1.1 · 1.2 · 1.3 · 1.4 · 1.5 · 1.6 · 1.7 · 1.8 · 1.9
-- [ ] 2.1 · 2.2 · 2.3
+- [x] 2.1 · 2.2 · 2.3
 
 ## Verification
 

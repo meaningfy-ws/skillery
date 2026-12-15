@@ -139,6 +139,12 @@ and `test_trigger_probe_coverage_leaves_procedures_out` become the `probe_covera
   finding text line aligned to the spec. Under the floor, not fixed: due accepts loose ISO forms;
   stale .gates/lint.json survives a registry error; three requirement texts over 500 chars (strict
   validate warns). Undo: revert the fix commit.
+- **D-13 Probe-coverage row in the synthetic tree.** The SK-2 `probe_coverage` row added a finding
+  to the synthetic tree of three snapshot tests in `tests/test_lint_contract.py`. Decided
+  (recommendation): `_synthetic_tree` writes a valid `tests/trigger_probes.yaml`, so the pinned
+  snapshots stay unchanged. Undo: revert that helper change and update the three snapshots. The
+  pinned legacy-name list in `tests/test_lint_contract.py` still names `trigger_probe_report`;
+  harmless, left (under the floor).
 
 ## Open Questions
 
