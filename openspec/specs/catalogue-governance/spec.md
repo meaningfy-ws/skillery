@@ -6,7 +6,9 @@ Govern how the catalogue is organised: skills grouped into role bundles, plus on
 with single ownership, a
 flat skill layout, and external method skills (superpowers) landing in the spine rather than a
 parallel spec tree. The durable rules the validator and contributors hold the catalogue to.
+
 ## Requirements
+
 ### Requirement: Skills are organised into role bundles with single ownership
 
 The catalogue SHALL group skills, agents and mods into **bundles** declared in `bundles.yaml`: the
@@ -169,25 +171,6 @@ and whose `near_miss_of` names the skill that should not. Every `near_miss_of` S
 
 - **WHEN** the probe "explain how the bundle generator works" is read
 - **THEN** it expects `technical-writing` and names `explanatory-writing` in `near_miss_of`
-
-### Requirement: A skill fix names its posture
-
-The development method SHALL require that a change to a skill names the skill's posture before the
-edit: R (reusable core: no domain content enters `SKILL.md`), C (core with profiles: a fix adds a
-switch or a profile, never a silent default) or P (precise house standard: a fix adds a guardrail with
-an enforcement home). The posture SHALL be recorded on every skill and agent as `metadata.posture`
-(`reusable`, `profiled` or `precise`), so a contributor reads it instead of deciding it again.
-
-#### Scenario: A reusable skill receives a domain fact
-
-- **WHEN** a fix to an R skill would add a fact about one client domain to its `SKILL.md`
-- **THEN** the fact goes in a reference file or a profile instead
-
-#### Scenario: A contributor fixes a skill
-
-- **WHEN** a contributor prepares a fix to `executive-communication`
-- **THEN** its frontmatter states `posture: profiled`, so the fix adds a switch or a profile and no
-  silent default
 
 ### Requirement: Repo documentation states each fact once
 
@@ -431,3 +414,21 @@ SHALL be named, not restated (DEC-10, D-5).
 - **WHEN** a reader looks in `verification-before-completion` for which check answers which question
 - **THEN** it names `test-strategy` and gives no rule of its own
 
+### Requirement: A skill fix names its type
+
+The development method SHALL require that a change to a skill names its `metadata.type` before the
+edit and stays inside what that type holds (`requirements.yaml` `holds`): a methodology fix changes
+its workflow or phase prose; a practice fix its procedure or examples, a client-domain fact going to
+a reference file; a policy fix a rule, its id and enforcement home; a template fix the copied file
+(skill-types DEC-10).
+
+#### Scenario: A practice receives a domain fact
+
+- **WHEN** a fix to a `practice` skill would add a fact about one client domain to its `SKILL.md`
+- **THEN** the fact goes in a reference file or a profile instead
+
+#### Scenario: A contributor fixes a policy
+
+- **WHEN** a contributor prepares a fix to `writing-antipatterns`
+- **THEN** its frontmatter states `type: policy`, so the fix adds or changes a rule with an id and an
+  enforcement home
