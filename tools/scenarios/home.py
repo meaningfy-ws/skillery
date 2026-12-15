@@ -125,10 +125,20 @@ def commit_input(home: Path, input_dir: Path, run: Run) -> Path:
     return work
 
 
+def _remove_login(home: Path) -> None:
+    """Restore write permission on `.claude` (a session may have locked it), then unlink the login."""
+    claude = home / ".claude"
+    try:
+        if claude.is_dir() and not claude.is_symlink():
+            claude.chmod(0o700)
+    finally:
+        (claude / CREDENTIALS).unlink(missing_ok=True)
+
+
 def remove_home(home: Path) -> None:
     """Login first, then the whole home; each step runs even if the other fails."""
     try:
-        (home / ".claude" / CREDENTIALS).unlink(missing_ok=True)
+        _remove_login(home)
     finally:
         shutil.rmtree(home, ignore_errors=True)
 
