@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from tools import roadmap
+from tools.roadmap import derive as roadmap
 
 REPO = Path(__file__).resolve().parents[1]
 SCHEMA = REPO / "openspec" / "schemas" / "roadmap-schema.yaml"

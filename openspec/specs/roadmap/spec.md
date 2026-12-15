@@ -26,7 +26,7 @@ be unique, every `starts_after` id SHALL name an EPIC of the file, and the graph
 - **THEN** the roadmap check reports the cycle path `A → B → A`
 
 ### Requirement: Each EPIC's position is derived from its change folder
-`tools/roadmap.py` SHALL derive each EPIC's position from its change folder, first match wins:
+`tools/roadmap/derive.py` SHALL derive each EPIC's position from its change folder, first match wins:
 `archived <date>` (a folder `openspec/changes/archive/<date>-<id>/`), `delivered`, `delivering stage
 <k> of <m>` (task boxes under the numbered sections of `tasks.md`), `gated <score>` (the last run
 line of `evidence/clarity-gate.md`), `planned`, `shaped` (a `## No-gos` heading), `sliced`,

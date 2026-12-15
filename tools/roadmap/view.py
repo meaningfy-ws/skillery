@@ -1,11 +1,11 @@
 """The derived view of the roadmap: plain data, no logic that reads files or renders.
 
-`tools/roadmap.py` builds it from openspec/roadmap.yaml and the change folders; a presenter such as
-`tools/roadmap_page.py` renders it. Neither depends on the other: both depend on this module.
+`tools/roadmap/derive.py` builds it from openspec/roadmap.yaml and the change folders; a presenter such as
+`tools/roadmap/page.py` renders it. Neither depends on the other: both depend on this module.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -32,6 +32,17 @@ class EpicRow:
     stages_done: int
     stages_total: int
     past: bool  # archived: the page can hide it
+    state: str = ""  # what the change's hand-over says was done; empty without one
+
+
+@dataclass(frozen=True)
+class Entry:
+    """One archived change, dated by its folder name."""
+
+    date: str
+    id: str
+    summary: str  # from the roadmap file; empty when the roadmap no longer lists it
+    href: str  # relative to the page
 
 
 @dataclass(frozen=True)
@@ -54,6 +65,7 @@ class View:
     stages_building: int
     stages_ready: int
     epics_archived: int
+    log: list[Entry] = field(default_factory=list)  # newest first
 
     @property
     def epics(self) -> list[EpicRow]:

@@ -1963,6 +1963,7 @@ _OPENCODE_NOTE = "opencode-retired.md"  # the pointer every doc uses; removed be
 _OPENCODE_MESSAGE = "opencode is retired (docs/environment/opencode-retired.md)"
 _OPENCODE_ALLOWED = (
     "openspec/", "CHANGELOG.md", "docs/environment/opencode-retired.md", "docs/rules/",
+    "docs/development/roadmap.html",  # generated: its archive log links the archived folders by name
     "tools/repo_lint/lint.py", "tests/test_repo_lint_negative.py",
 )
 

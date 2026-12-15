@@ -13,10 +13,10 @@ from pathlib import Path
 
 import yaml
 
-from tools import roadmap_page, roadmap_view
+from tools.roadmap import page, view as model
 
 SCHEMA_FILE = "openspec/schemas/roadmap-schema.yaml"
-SCHEMA_PATH = Path(__file__).resolve().parents[1] / SCHEMA_FILE
+SCHEMA_PATH = Path(__file__).resolve().parents[2] / SCHEMA_FILE
 ROADMAP_FILE = "openspec/roadmap.yaml"
 
 
@@ -215,9 +215,14 @@ def _stage_title(heading: str) -> str:
     return text.strip() or f"Stage {number.group(1) if number else '?'}"
 
 
+def _folder(id_: str, found: Changes) -> Path | None:
+    """The folder of an open or archived change; none for a candidate."""
+    return found.open.get(id_) or (found.archived[id_][1] if id_ in found.archived else None)
+
+
 def stages(repo: Path, id_: str, found: Changes) -> list[Stage]:
     """The stages of an open or archived change, in file order; none without a tasks.md."""
-    folder = found.open.get(id_) or (found.archived[id_][1] if id_ in found.archived else None)
+    folder = _folder(id_, found)
     if folder is None:
         return []
     return [
@@ -336,7 +341,7 @@ PAGE = "docs/development/roadmap.md"
 HTML_PAGE = "docs/development/roadmap.html"
 
 
-def _chips(stage_list: list[Stage], pos: Position, *, archived: bool, ready: bool) -> list[roadmap_view.Chip]:
+def _chips(stage_list: list[Stage], pos: Position, *, archived: bool, ready: bool) -> list[model.Chip]:
     """One chip per stage; an EPIC without stages is one chip of its position.
 
     A stage is done when every task is ticked (or the EPIC is archived). The first open stage is being
@@ -344,7 +349,7 @@ def _chips(stage_list: list[Stage], pos: Position, *, archived: bool, ready: boo
     finished; every other stage waits.
     """
     if not stage_list:
-        return [roadmap_view.Chip("done" if archived else "wait", "", pos.label)]
+        return [model.Chip("done" if archived else "wait", "", pos.label)]
     chips, open_seen = [], False
     for stage in stage_list:
         detail = "" if archived else f"{stage.done}/{stage.total} tasks"  # an archived change is done, ticked or not
@@ -355,7 +360,7 @@ def _chips(stage_list: list[Stage], pos: Position, *, archived: bool, ready: boo
         else:
             open_seen = True
             state = "build" if pos.label.startswith("delivering") else "ready" if ready else "wait"
-        chips.append(roadmap_view.Chip(state, f"s{stage.number}", stage.title, detail))
+        chips.append(model.Chip(state, f"s{stage.number}", stage.title, detail))
     return chips
 
 
@@ -366,13 +371,45 @@ def _href(id_: str, found: Changes) -> str | None:
     return f"../../openspec/changes/{id_}/proposal.md" if id_ in found.open else None
 
 
-def _epic_row(repo: Path, epic: dict, found: Changes, wave: int, pos: Position, finished: set[str]) -> roadmap_view.EpicRow:
+_STATE_LIMIT = 200
+_DONE_HEADING = re.compile(r"^##\s+Done\s*$")
+
+
+def handover_state(folder: Path | None) -> str:
+    """The first paragraph of the hand-over's `## Done`, on one line and cut at a word; empty without one."""
+    paragraph, inside = [], False
+    for line in _lines(folder / "handover.md") if folder else []:
+        if _DONE_HEADING.match(line):
+            inside = True
+        elif inside and line.startswith("#"):
+            break
+        elif inside and line.strip():
+            paragraph.append(line.strip())
+        elif inside and paragraph:
+            break
+    text = " ".join(paragraph)
+    if len(text) <= _STATE_LIMIT:
+        return text
+    return text[:_STATE_LIMIT].rsplit(" ", 1)[0].rstrip(" ,;:.") + "…"
+
+
+def _log(doc, found: Changes) -> list[model.Entry]:
+    """The archive as a log: the date is the folder's, so nothing is typed (INV-1)."""
+    summaries = {e["id"]: e["summary"] for e in _epics(doc)}
+    entries = [
+        model.Entry(date, id_, summaries.get(id_, ""), f"../../openspec/changes/{_ARCHIVE_DIR}/{folder.name}/")
+        for id_, (date, folder) in found.archived.items()
+    ]
+    return sorted(sorted(entries, key=lambda e: e.id), key=lambda e: e.date, reverse=True)  # newest first, ties A to Z
+
+
+def _epic_row(repo: Path, epic: dict, found: Changes, wave: int, pos: Position, finished: set[str]) -> model.EpicRow:
     """One EPIC of the view: its position, its appetite and one chip per stage."""
     id_ = epic["id"]
     listed = stages(repo, id_, found)
     ready = pos.label.startswith("gated") and set(epic["starts_after"]) <= finished
     chips = _chips(listed, pos, archived=id_ in found.archived, ready=ready)
-    return roadmap_view.EpicRow(
+    return model.EpicRow(
         id=id_,
         summary=epic["summary"],
         wave=wave,
@@ -384,17 +421,18 @@ def _epic_row(repo: Path, epic: dict, found: Changes, wave: int, pos: Position, 
         stages_done=sum(c.state == "done" for c in chips) if listed else 0,
         stages_total=len(listed),
         past=id_ in found.archived,
+        state=handover_state(_folder(id_, found)),
     )
 
 
-def view(repo: Path, doc, found: Changes | None = None) -> roadmap_view.View:
+def view(repo: Path, doc, found: Changes | None = None) -> model.View:
     """The derived view of the roadmap: what the HTML page shows, from the file and the change folders."""
     found = found or changes(repo)
     wave = waves(doc)
     pos = {e["id"]: position(repo, e["id"], found) for e in _epics(doc)}
     finished = {i for i, p in pos.items() if i in found.archived or p.label == "delivered"}
     blocks = [
-        roadmap_view.Block(
+        model.Block(
             init["id"],
             init["title"],
             init.get("notes", []),
@@ -405,7 +443,7 @@ def view(repo: Path, doc, found: Changes | None = None) -> roadmap_view.View:
     ]
     every = [r for b in blocks for r in b.epics]
     counted = [c for r in every if r.stages_total for c in r.chips]
-    return roadmap_view.View(
+    return model.View(
         initiatives=blocks,
         waves=max(wave.values(), default=1),
         stages_done=sum(c.state == "done" for c in counted),
@@ -413,12 +451,13 @@ def view(repo: Path, doc, found: Changes | None = None) -> roadmap_view.View:
         stages_building=sum(c.state == "build" for c in counted),
         stages_ready=sum(c.state == "ready" for c in counted),
         epics_archived=sum(r.id in found.archived for r in every),
+        log=_log(doc, found),
     )
 
 
 def render_html(repo: Path, doc, found: Changes | None = None) -> str:
     """The HTML roadmap page, a pure function of the file and the change folders (INV-6)."""
-    return roadmap_page.render_html(view(repo, doc, found))
+    return page.render_html(view(repo, doc, found))
 
 
 def _cell(text: str) -> str:
@@ -543,7 +582,7 @@ def _read(path: Path) -> str | None:
 
 def main(repo: Path | None = None) -> int:
     """Write the page; on any source error print it, exit 1 and write nothing. Never writes the source."""
-    repo = Path(repo) if repo else Path(__file__).resolve().parents[1]
+    repo = Path(repo) if repo else Path(__file__).resolve().parents[2]
     doc, errors = _source_errors(repo)
     if errors:
         print("\n".join(errors))
@@ -568,7 +607,3 @@ def schema_errors(doc) -> list[str]:
         path = "/".join(str(p) for p in err.absolute_path) or "(root)"
         errors.append(f"{ROADMAP_FILE}: {path}: {err.message} — fix: match {SCHEMA_FILE}")
     return errors
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

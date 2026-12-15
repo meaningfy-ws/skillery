@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from tests.test_roadmap import _change, _doc, _epic, _pos, _repo, _write_yaml
-from tools import roadmap, roadmap_page
+from tools.roadmap import derive as roadmap, page as roadmap_page
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -143,6 +143,64 @@ def test_view_counts(tmp_path):
     view = _view(tmp_path, _doc(_epic("alpha"), _epic("old"), _epic("cand")))
     assert (view.stages_done, view.stages_total, view.stages_building) == (2, 4, 1)
     assert (view.epics_total, view.epics_archived) == (3, 1)
+
+
+# ---------- notes derived from the change folders ----------
+
+
+def _handover(folder, done):
+    (folder / "handover.md").write_text(f"# Hand-over: x\n\n## Done\n{done}\n\n## Next\nLater.\n")
+
+
+def test_state_is_the_first_paragraph_of_done(tmp_path):
+    _handover(_change(tmp_path, "alpha", tasks=_TASKS), "Stage 1 shipped\nacross two lines.\n\nSecond paragraph.")
+    assert _view(tmp_path, _doc(_epic("alpha"))).epics[0].state == "Stage 1 shipped across two lines."
+
+
+def test_state_is_cut_at_a_word_with_an_ellipsis(tmp_path):
+    _handover(_change(tmp_path, "alpha", tasks=_TASKS), "word " * 200)
+    state = _view(tmp_path, _doc(_epic("alpha"))).epics[0].state
+    assert len(state) <= 281 and state.endswith("word…")
+
+
+@pytest.mark.parametrize("handover", [None, "# H\n\n## Next\nonly next\n", "# H\n\n## Done\n\n## Next\nx\n"])
+def test_state_is_empty_without_a_done_paragraph(tmp_path, handover):
+    folder = _change(tmp_path, "alpha", tasks=_TASKS)
+    if handover:
+        (folder / "handover.md").write_text(handover)
+    assert _view(tmp_path, _doc(_epic("alpha"))).epics[0].state == ""
+
+
+def test_state_of_an_archived_epic_comes_from_its_archive_folder(tmp_path):
+    _handover(_change(tmp_path, "old", tasks="## 1. A\n\n- [x] 1.1 a\n", archived="2026-01-02"), "It ended well.")
+    assert _view(tmp_path, _doc(_epic("old"))).epics[0].state == "It ended well."
+
+
+def test_log_is_the_archive_newest_first(tmp_path):
+    for date, id_ in (("2026-01-02", "older"), ("2026-03-04", "newer"), ("2026-03-04", "also")):
+        _change(tmp_path, id_, archived=date)
+    doc = _doc(_epic("older"), _epic("newer"), _epic("also"))
+    log = _view(tmp_path, doc).log
+    assert [(e.date, e.id) for e in log] == [("2026-03-04", "also"), ("2026-03-04", "newer"), ("2026-01-02", "older")]
+    assert log[0].summary == "S" and log[0].href == "../../openspec/changes/archive/2026-03-04-also/"
+
+
+def test_log_lists_an_archived_change_the_roadmap_does_not(tmp_path):
+    _change(tmp_path, "gone", archived="2026-01-02")
+    (entry,) = _view(tmp_path, _doc(_epic("alpha"))).log
+    assert (entry.id, entry.summary) == ("gone", "")
+
+
+def test_log_and_state_reach_the_page_escaped(tmp_path):
+    _handover(_change(tmp_path, "alpha", tasks=_TASKS), "<b>x</b> `code`")
+    _change(tmp_path, "old", archived="2026-01-02")
+    page = roadmap_page.render_html(_view(tmp_path, _doc(_epic("alpha"), _epic("old", summary="<i>y</i>"))))
+    assert "&lt;b&gt;x&lt;/b&gt; <code>code</code>" in page
+    assert "2026-01-02" in page and "&lt;i&gt;y&lt;/i&gt;" in page and "<i>y</i>" not in page
+
+
+def test_page_without_archive_has_no_log(tmp_path):
+    assert "Archive log" not in _html(tmp_path)
 
 
 # ---------- presentation ----------
