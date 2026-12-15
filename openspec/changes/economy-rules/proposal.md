@@ -49,16 +49,17 @@ check can cite, and the reader obeys R1 and R2.
 - **DEC-2** The dated decisions in the handbook (2026-12-14: four skill types, models yes and token
   budgets no, test-driven skill development, skills first and bots second, R1, R2) are owner
   decisions, recorded as given.
-- **DEC-3** (by recommendation) LARGE, three stages, F-11 kept in scope; rejected: cutting F-11, a
-  scope change R1 escalates. Splitting F-11 into its own EPIC is offered to the owner.
+- **DEC-3** (by recommendation) LARGE, three stages, F-11 kept in scope; rejected: cutting or
+  splitting F-11, a scope change R1 escalates.
 - **DEC-4** (by recommendation) The catalogue is `skills/guardrails/assets/requirements.yaml` (X-1),
   entry form in [design D-1](design.md#d-1); check levels stay in lint-contract's registry (X-4).
 - **DEC-5** (by recommendation) Ids keep the handbook's names (X-3); MP-1..MP-4 and SK-12 (named
-  models) are assigned; SK-5..SK-8 are inferred from the type table; BU-2, BU-4 and BU-5 are
-  reconstructed from the audit and marked `inferred`; BU-1 and BU-3 stay unassigned.
+  models) are assigned; SK-5..SK-8 and BU-1..BU-5 are proposed by the lead from the seeds and marked
+  `proposed`, for the owner to accept or reject (owner, X-13); no id is left unassigned.
 - **DEC-6** (by recommendation) The four types are defined in the catalogue only; the facet change is
   `skill-types`' (X-5).
-- **DEC-7** (by recommendation) R1 in `guardrails` §1, R2 replaces §5's four-eyes bullet, the meta
+- **DEC-7** (by recommendation) R1 in `guardrails` §1, with the owner's no-spend rule: a model spend
+  is always escalated, the lead proposes and the owner accepts or rejects (owner, X-12, X-19); R2 replaces §5's four-eyes bullet, the meta
   principle and MP-1..MP-4 open §6; no section is renumbered.
 - **DEC-8** (by recommendation) The budget is met by offsets inside the touched text; failing that, a
   `guardrails` `over_budget` entry citing this EPIC and `core-lean`.
@@ -73,8 +74,8 @@ check can cite, and the reader obeys R1 and R2.
 - **DEC-13** (by recommendation) The stage-merge remnants (re-audit 1.2) close here: `guardrails` §6,
   `rule-learner` L-10, `flow-delivery.feature`, the text test and the living requirement.
 - **DEC-14** (by recommendation) Method principle 13 "One session, one goal"; DoD lines for the
-  iteration contract and for scenario evidence where a scenario exists, with model spend behind the
-  owner's approved estimate (X-7).
+  iteration contract and for scenario evidence where a scenario exists, with a model spend only once
+  the owner accepts the lead's proposal (X-12).
 - **DEC-15** (by recommendation) The catalogue is guarded by a pytest data test, not a lint check.
 - **DEC-16** (by recommendation) The spec deltas are written inline at LARGE.
 - **DEC-17** (by recommendation) `docs/development/token-economy.md` cites ids only and is registered

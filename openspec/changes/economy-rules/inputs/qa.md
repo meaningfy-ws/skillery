@@ -135,3 +135,27 @@ recommendation (R-0027), to be validated by the owner. Answer lines say so.
 ## Q: Merge policy?
 - Asked because: closing round.
 - Answer: Decided by recommendation (owner away, 2026-12-15), to validate: merge on local gates (X-8) — because binding.
+
+## Round 8: owner answers, 2026-12-15
+
+The owner answered in session (`inputs/cross-cutting-decisions.md`, *Owner answers*, X-11..X-19).
+These answers are the owner's, not recommendations.
+
+## Q: Who defines the requirements the seeds do not number (SK-5..SK-8, BU)?
+- Asked because: DEC-5 left them `inferred` and BU-1, BU-3 unassigned, waiting for an original table.
+- Answer: The owner (X-13): the lead proposes the requirement set and the owner accepts or rejects it; entries are marked `proposed` with the note "proposed by the lead from <seed passage>". BU-1 (a manifest stating the bundle's role) and BU-3 (a README and a CHANGELOG) are now proposed from the handbook's *What a complete bundle ships* (l.178) and C1, C6; no id is left unassigned. The owner's words were "recruitment rule set", read as the requirement set (to confirm).
+- → DEC-5, design D-1, D-2
+
+## Q: Where does the no-spend rule live?
+- Asked because: X-7 tied model spend to an approved estimate; the owner restated it.
+- Answer: The owner (X-12, X-19): it is method, so it goes into a skill: R1 in `guardrails` §1 says a model spend is always escalated, the lead proposes and the owner accepts or rejects, nothing is spent until accepted. R1's catalogue statement names it, so no new id. It costs bytes in `guardrails`; D-5's fallback covers it. Read here: a reader subagent inside a working session is not a model spend under X-12 (to confirm; open todo).
+- → DEC-7, DEC-14, design D-4
+
+## Q: Does F-11 split into its own EPIC?
+- Asked because: the morning option of the first report.
+- Answer: Kept in scope on the coordinator's instruction after the owner's answers; no reason to split was found. The todo and RISK-6's split offer are removed.
+- → DEC-3
+
+## Q: Is the subscription assumption behind `idle_reset_minutes` confirmed?
+- Asked because: DEC-9.
+- Answer: Not answered; it stays an open todo.

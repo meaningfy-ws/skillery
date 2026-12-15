@@ -21,24 +21,25 @@ owner by id and SHALL NOT restate the rule (DEC-1, DEC-17).
 
 ### Requirement: A catalogue entry says where it came from
 Each entry of `requirements.yaml` SHALL carry `id`, `family`, a one-line `statement`, `level` (the
-handbook's scope), `enforcement` (the intended mechanisms) and `source` (handbook, inferred,
-assigned or audit); an entry whose source is `inferred` or `assigned` SHALL carry a `note` naming
-its basis. Ids SHALL keep the handbook's names (X-3); an id the handbook does not give SHALL NOT be
-created without `source: assigned`, and an id cited only by the audit SHALL be marked `inferred`.
-The file SHALL hold no check level and no enforced flag: those are lint-contract's registry's (X-4)
+handbook's scope), `enforcement` (the intended mechanisms) and `source` (handbook, proposed,
+assigned or audit); an entry whose source is `proposed` or `assigned` SHALL carry a `note` naming
+its basis in the seeds. Ids SHALL keep the handbook's names (X-3); an id the handbook does not give
+SHALL NOT be created without `source: assigned`, and a requirement the seeds do not state with its
+text SHALL be marked `proposed`, the lead's proposal for the owner to accept or reject (X-13). The
+file SHALL hold no check level and no enforced flag: those are lint-contract's registry's (X-4)
 (DEC-4, DEC-5).
 
-#### Scenario: An inferred requirement
-- **WHEN** `SK-5` is read from the catalogue
-- **THEN** its `source` is `inferred` and its `note` names the handbook's type table
+#### Scenario: A proposed requirement
+- **WHEN** `BU-1` is read from the catalogue
+- **THEN** its `source` is `proposed` and its `note` reads "proposed by the lead from" the handbook's *What a complete bundle ships* passage
 
 #### Scenario: A duplicated id
 - **WHEN** two entries carry `SK-5`
 - **THEN** `tests/test_requirements_catalogue.py` fails, naming the id
 
-#### Scenario: A requirement the seeds never numbered
-- **WHEN** `docs/development/token-economy.md` cites `BU-1`, which has no entry
-- **THEN** `tests/test_requirements_catalogue.py` fails on the dangling citation, naming `BU-1`
+#### Scenario: A citation of an id with no entry
+- **WHEN** `docs/development/token-economy.md` cites `BU-6`, which has no entry
+- **THEN** `tests/test_requirements_catalogue.py` fails on the dangling citation, naming `BU-6`
 
 ### Requirement: The four skill types are defined in the catalogue
 `requirements.yaml` SHALL define exactly four skill types (methodology, practice, policy,
@@ -50,7 +51,9 @@ field or skill SHALL be changed by this definition; adopting the types is `skill
 - **THEN** `tests/test_requirements_catalogue.py` fails on the count of types
 
 ### Requirement: The rules sit in the guardrails sections they govern
-`guardrails` SHALL state R1 in §1 (decision bounds), R2 as §5's bullet on the opponent of a unit of
+`guardrails` SHALL state R1 in §1 (decision bounds), with its clause that a model spend is always
+escalated: the lead proposes it, the owner accepts or rejects it, and nothing is spent until it is
+accepted (X-12, X-19); R2 as §5's bullet on the opponent of a unit of
 work, and the meta principle with MP-1..MP-4 at the opening of §6 (session hygiene), each id-led;
 each section's "Enforced by" line SHALL name the catalogue. No section SHALL be renumbered, and
 `guardrails` SHALL stay within its prose budget or carry a recorded exception that names this EPIC
@@ -59,6 +62,10 @@ each section's "Enforced by" line SHALL name the catalogue. No section SHALL be 
 #### Scenario: A skill cites guardrails §5
 - **WHEN** a skill points to "guardrails §5" for the fresh opponent of a unit of work
 - **THEN** §5 holds R2 in that place, and the pointer still resolves
+
+#### Scenario: A session wants to spend on a model
+- **WHEN** a lead needs a paid model run, such as a scenario run
+- **THEN** it proposes the spend to the owner and spends nothing until the owner accepts it
 
 #### Scenario: An id missing from guardrails
 - **WHEN** `R2` is in the catalogue and not in `guardrails/SKILL.md`
@@ -69,7 +76,7 @@ each section's "Enforced by" line SHALL name the catalogue. No section SHALL be 
 its goal, inputs, done condition, stop, output and next trigger; its Definition of Done SHALL ask
 that each session type a change describes states those six fields, and that where `tests/scenarios/`
 holds a scenario for a changed skill the pull request records its result, a run that spends on a
-model needing the owner's approved estimate first (X-7, DEC-14).
+model needing the owner's acceptance of the lead's proposal first (X-12, DEC-14).
 
 #### Scenario: A change describes a new session type
 - **WHEN** a pull request adds a session type to a skill without its next trigger
@@ -77,4 +84,4 @@ model needing the owner's approved estimate first (X-7, DEC-14).
 
 #### Scenario: A skill with a scenario changes
 - **WHEN** a pull request changes a skill that has a scenario under `tests/scenarios/`
-- **THEN** the pull request records the scenario's result, and any run on a paid model cites the owner's approved estimate
+- **THEN** the pull request records the scenario's result, and any run on a paid model cites the owner's acceptance of the proposed spend

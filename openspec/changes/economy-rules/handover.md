@@ -9,8 +9,9 @@ Shaped and planned on 2026-12-15 with the owner away: `proposal.md` (LARGE, DEC-
 Nothing yet.
 
 ## Open
-Gated: attack folded in, run 1 8.7 (fail), run 2 9.0 (pass), `evidence/clarity-gate.md`. The owner's items are the open todos in `tasks.md`: the original
-BU/SK table, the F-11 split, the subscription assumption, DEC-11's reader cost.
+Gated: attack folded in, run 1 8.7 (fail), run 2 9.0 (pass), `evidence/clarity-gate.md`. Revised for the owner's answers X-12, X-13, X-19 (`inputs/qa.md` round 8). The owner's items are the
+open todos in `tasks.md`: accept or reject the proposed requirement set, the subscription
+assumption, whether a reader subagent counts as a model spend.
 
 ## Next
 Commit the PLAN, then deliver stage 1.

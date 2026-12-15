@@ -5,8 +5,7 @@
 The handbook's rules have no owner in the catalogue. Measured at `d188ba99` the way `prose_budget`
 counts (`tools/repo_lint/lint.py` `_prose_size`: body without frontmatter, plus every file under
 `references/`): `guardrails` is 14,862 + 9,623 = 24,485 of 24,576 bytes, 91 left. Stage 2's edits
-to `references/adversarial-reader.md` (3,677 bytes) count too. `evidence-scope`'s "724 left" predates
-this commit; its draft adds 235. The adversarial reader waits for the owner before drafting and skips
+to `references/adversarial-reader.md` (3,677 bytes) count too. The adversarial reader waits for the owner before drafting and skips
 unattended runs (F-11). Remnants of "compaction at a stage merge" survive in `guardrails` §6,
 `rule-learner` L-10, `flow-delivery.feature` and a living requirement (re-audit 1.2).
 
@@ -27,41 +26,46 @@ the doc and the method lines. Non-goals: the `type` facet (X-5), schemas (X-2), 
 
 ### D-1 The catalogue file
 `skills/guardrails/assets/requirements.yaml` (DEC-4). Top level: `types:` (four entries: `name`,
-`answers`, `loaded`, `holds`, from the handbook's table) and `requirements:` (49 entries). Entry
+`answers`, `loaded`, `holds`, from the handbook's table) and `requirements:` (51 entries). Entry
 fields: `id`, `family` (MP, R, SK, BU, CO, SY, C, LI), `statement` (one line, at most 160
 characters, paraphrase of the handbook, never the R1/R2 text), `level` (skillery, core, bundle,
 skill, methodology, practice, policy, template, linter, activity), `enforcement` (list of hook,
-lint, reviewer, scenario, navigator), `source` (handbook, inferred, assigned, audit) and, for
-`inferred` or `assigned`, `note` naming the basis.
+lint, reviewer, scenario, navigator), `source` (handbook, proposed, assigned, audit) and, for
+`proposed` or `assigned`, `note` naming the basis. `proposed` marks the lead's proposal for the owner
+to accept or reject (X-13).
 
 Sources in `inputs/seeds/token-economy-handbook-2026-12-14.md`: types from *Skill types: four
 classes* (l.140) and *What each type adds* (l.251-258); MP-1..MP-4 from *The meta principle*
 (l.5-15); R1, R2 from *Skillery-wide rules* (l.111-119); SY from *Skillery-level requirements*
 (l.165); C from *When a bundle is complete* (l.180); SK from *Skill requirements by type*
 (l.239-262); CO from *Core bundle requirements* (l.264); LI from *Requirements for the linter and
-quality checks* (l.302). BU from `inputs/seeds/audit-findings-2026-12-14.md` F-4..F-7 (l.32-35).
-Note forms: `inferred from <file> §<section> (l.<n>): <basis>` and `assigned by economy-rules
-DEC-5 (X-3): <basis>`.
+quality checks* (l.302); BU from *What a complete bundle ships* (l.176-178) and
+`inputs/seeds/audit-findings-2026-12-14.md` F-4..F-7 (l.32-35). Note forms: `proposed by the lead
+from <file> §<section> (l.<n>): <basis>` and `assigned by economy-rules DEC-5 (X-3): <basis>`.
 
 ### D-2 The id set
-MP-1..MP-4 (assigned), R1, R2, SK-1..SK-12, BU-2, BU-4, BU-5, CO-1..CO-6, SY-1..SY-6, C1..C6,
-LI-1..LI-10 (DEC-5). SK-5 every producing skill names its opponent, SK-6 a methodology's decision
-policy, SK-7 each phase's goal, loads, done and next trigger, SK-8 a practice's paste card (all
-`inferred` from the type table); SK-12 named models (`assigned`). BU-2 dependencies beyond
-`requires`, BU-4 opponents as named agents, BU-5 lead agents span an activity and workers carry the
-tools (all `inferred` from F-4..F-7).
+MP-1..MP-4 (assigned), R1, R2, SK-1..SK-12, BU-1..BU-5, CO-1..CO-6, SY-1..SY-6, C1..C6,
+LI-1..LI-10 (DEC-5); no id is left unassigned. `proposed`: SK-5 every producing skill names its
+opponent, SK-6 a methodology's decision policy, SK-7 each phase's goal, loads, done and next
+trigger, SK-8 a practice's paste card (type table); BU-1 a manifest stating the bundle's role in one
+sentence (ships l.178 "a manifest with role", C1 l.184); BU-2 dependencies declared and rendered
+(l.178, F-7); BU-3 a README and a CHANGELOG (l.178, C6 l.189); BU-4 opponents as named agents (F-6);
+BU-5 lead agents span one iteration, workers carry only the tools they use (F-4, F-5). SK-12 named
+models is `assigned`.
 
 ### D-3 The data test
 `tests/test_requirements_catalogue.py` (DEC-15): ids unique and matching `^(MP-[1-9]|R[12]|SK-\d+|BU-\d+|CO-\d+|SY-\d+|C\d|LI-\d+)$`;
 fields present; `statement` one line, at most 160 characters; `level` and `enforcement` in their
-sets; exactly four types; `note` present when `source` is inferred or assigned; each MP and R id
+sets; exactly four types; `note` present when `source` is proposed or assigned; each MP and R id
 appears in `guardrails/SKILL.md` as its bullet's lead, exactly `**<id>.**` (so `**R1.**` never
 matches `**R10.**`). Stage 3 adds two cases with the doc: each id cited in
-`docs/development/token-economy.md` resolves (a citation of an id with no entry, `BU-1` included,
+`docs/development/token-economy.md` resolves (a citation of an id with no entry, such as `BU-6`,
 fails), and the doc holds none of the `tests/ownership.yaml` rule phrases.
 
 ### D-4 Rules in their sections
-R1 is a §1 bullet; R2 replaces §5's "Four eyes on the work" bullet (the verifier of each stage, per
+R1 is a §1 bullet and adds: a model spend is always escalated, the lead proposes and the owner
+accepts or rejects, and nothing is spent until accepted (X-12, X-19); R1's catalogue statement
+names it, so no new id. R2 replaces §5's "Four eyes on the work" bullet (the verifier of each stage, per
 `epic-delivery`; "checker" goes); the meta principle is one sentence opening §6, followed by
 MP-1..MP-4 as id-led one-line bullets; each section's "Enforced by" names the catalogue (DEC-7).
 `tests/ownership.yaml` gains tags for the R1, R2 and meta-principle phrases, owner `guardrails`.
@@ -114,13 +118,11 @@ the EPIC", "conflicts with session hygiene"); rename the test to
 `test_no_compaction_at_stage_merge` with GitNexus `rename`.
 
 ### D-12 The doc and the method
-`docs/development/token-economy.md`, four sections: *Why* (the cost model: context times turns,
-cache expiry), *Target shape* (sessions as iterations, leads and workers, the four types), *How it
-works* (where each rule lives, by id with a link to its owner; the catalogue; who checks what) and
-*Reasoning* (the dated owner decisions of 2026-12-14 and the audit that led here); a row in the
-§8 register of `docs/development/README.md`. README §2 principle 13 "One session, one goal" names the
-six fields (goal, inputs, done, stop, output, next trigger) and points to the handbook doc; §9 gains
-two lines (DEC-14). `governance.md` gains one pointer to the catalogue; `roadmap.md` marks the EPIC.
+`docs/development/token-economy.md`, four sections: *Why* (the cost model), *Target shape*
+(iterations, leads and workers, the four types), *How it works* (each rule by id, linked to its
+owner) and *Reasoning* (the dated owner decisions and the audit); a row in the §8 register of
+`docs/development/README.md`. README §2 principle 13 "One session, one goal" names the six fields
+(goal, inputs, done, stop, output, next trigger); §9 gains two lines (DEC-14). `governance.md` gains one pointer to the catalogue; `roadmap.md` marks the EPIC.
 
 ### D-13 Reader-criteria text test
 `tests/test_reader_criteria_text.py`, built like `tests/test_flow_delivery_text.py` over `skills/`,
@@ -142,15 +144,12 @@ its own list:
 
 ## Algorithm / approach
 
-Stage 1 lands the catalogue and its test, then the `guardrails` rules with the offset, then the
-cleanup. Stage 2 changes the reference first, then each profile home with its agent and feature,
-then the living-spec scenarios hold. Stage 3 writes the doc against the catalogue.
+Stage 1: catalogue, rules, cleanup. Stage 2: the reference, then each profile home. Stage 3: the doc.
 
 ### Examples
 
 1. **A check cites an id.** lint-contract's registry row for a missing Review profile cites `SK-5`;
-   the data test finds one `SK-5` entry with `source: inferred` and a `note`. A row citing `BU-1`
-   fails review: the id is unassigned (open todo).
+   the data test finds one `SK-5` entry with `source: proposed` and a `note`.
 2. **An offer.** Asked for an offer, the agent takes `proposal-writing`'s profile criteria, drafts at
    once, a sceptical-buyer reader reads it, and the owner receives draft, criteria and report. The
    owner corrects a criterion; the draft is revised and read again, count restarted.
@@ -163,7 +162,7 @@ then the living-spec scenarios hold. Stage 3 writes the doc against the catalogu
 | Don't | Do instead | Why |
 |-------|------------|-----|
 | Quote R1 in `token-economy.md` | Cite `R1` and link `guardrails` §1 | Single source (INV-2) |
-| Invent BU-1 from context | Leave it unassigned, open todo | No invented substance |
+| Write a proposed id as `handbook` | `source: proposed` with its seed passage | The owner accepts it (X-13) |
 | Add an "enforced" field | Leave it to lint-contract's registry | X-4 owns check levels |
 | Lower `idle_reset_minutes` to 5 | Change §6's wording only | Resets while the cache is warm |
 | Wait for criteria before drafting | Take them from the Review profile | R1 (DEC-10) |
@@ -176,7 +175,7 @@ then the living-spec scenarios hold. Stage 3 writes the doc against the catalogu
 |----|-----------|-------------------------|-------------------------------|------|
 | INV-1 | Every catalogue id is unique, matches its family pattern, and every id cited by the doc resolves | `SK-5` once, `note` set; two `SK-5` rows, or the doc cites `SK-13` | create (new entry), update (id edited), replace (file rewritten), delete (entry removed while cited), bulk (many rows pasted), internal (doc citation added) | `tests/test_requirements_catalogue.py`, one case per path: duplicate (create, bulk), bad pattern (update), missing field (replace); stage 3: dangling citation (delete, internal) |
 | INV-2 | The text of the meta principle, MP-1..MP-4, R1 and R2 lives only in `guardrails/SKILL.md` | doc says "R1 (guardrails §1)"; doc quotes R1's sentence | create (new doc or skill), update (doc edit), replace (doc rewritten), delete (rule removed from guardrails while ids remain), bulk (handbook pasted), internal (a skill's pointer grows into a copy) | create, update, replace (a skill gains the text): `tests/ownership.yaml` tripwire on the rule phrases; delete: the catalogue test's anchored MP/R case; bulk, internal (the doc gains the text): the stage-3 doc-phrase case of `tests/test_requirements_catalogue.py` |
-| INV-3 | No piece that leaves the company is presented as ready without a reader report or the *unread* mark | offer handed over with report; scheduled draft in a note with no report and no mark | create (attended or unattended draft), update (revision), replace (corrected criteria), delete (none: a withdrawn draft is not presented), bulk (several drafts in one run), internal (no subagent can start) | create attended: `proposal-writer.feature`, `lawyer.feature`; create unattended: `sales-agent.feature` (scheduled run); update: `lawyer.feature` (read once more); replace: `proposal-writer.feature` (criterion corrected); bulk: `sales-agent.feature` (several drafts); internal: `adversarial-reader.feature` and `sales-agent.feature` (no reader starts); delete: none possible |
+| INV-3 | No piece that leaves the company is presented as ready without a reader report or the *unread* mark | offer handed over with report; scheduled draft in a note with no report and no mark | create (attended or unattended draft), update (revision), replace (corrected criteria), delete (none: a withdrawn draft is not presented), bulk (several drafts in one run), internal (no subagent can start) | under `tests/features/agents/`: create, `proposal-writer`, `lawyer`, `sales-agent` (scheduled); update, `lawyer` (read again); replace, `proposal-writer` (criterion corrected); bulk, `sales-agent` (several drafts); internal, `adversarial-reader`, `sales-agent` (no reader); delete: none |
 
 ## Error matrix
 
@@ -197,13 +196,13 @@ then the living-spec scenarios hold. Stage 3 writes the doc against the catalogu
   (likely, medium) → second to land rebases, keeps its sentences, re-measures (D-5). Both changes
   edit `guardrails`, which `evaluate-catalogue` scores: land outside its tasks 2.5-4.2 window
   (the `evaluate-catalogue` row of `openspec/changes/evidence-scope/design.md`).
-- **RISK-3** Inferred SK-5..SK-8 and BU-2/4/5 wrong (possible, medium: later EPICs cite them) →
-  `source: inferred` plus `note`; owner supplies the original table (open todo).
+- **RISK-3** Proposed SK-5..SK-8 and BU-1..BU-5 rejected (possible, medium: later EPICs cite them)
+  → `source: proposed` plus `note`; the owner accepts or rejects the set (open todo).
 - **RISK-4** One reader per scheduled sales draft costs tokens (certain, low) → one read per draft,
   at most two (§7); the owner may revert DEC-11.
 - **RISK-5** Five living specs change at once (likely, medium) → full requirement text copied;
   strict validation each stage.
-- **RISK-6** LARGE delays wave 2 (certain, medium) → stages land independently; F-11 split offered.
+- **RISK-6** LARGE delays wave 2 (certain, medium) → stages land independently.
 
 ## Open Questions
 
