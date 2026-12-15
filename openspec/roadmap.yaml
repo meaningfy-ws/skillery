@@ -9,7 +9,7 @@ initiatives:
       - Every EPIC is shaped in its own fresh session, then planned in another, then delivered one stage per session (`epic-planning`, `epic-delivery`).
       - "PLANs are derived just in time: an EPIC is planned while the one before it is in delivery, never all at once. The eight MVP PLANs are the exception: the owner had them all shaped and planned in one session on 2026-12-15, so each is re-checked against its predecessors before its delivery."
       - EPICs in the same wave touch different files or only share some; all start, the later one rebases.
-      - The slicing record, with the owner's decisions, is `openspec/changes/economy-rules/inputs/slicing-qa.md`; every DEC taken by recommendation while the owner was away waits for the owner's validation.
+      - The slicing record, with the owner's decisions, is `openspec/changes/archive/2026-12-15-economy-rules/inputs/slicing-qa.md`; every DEC taken by recommendation while the owner was away waits for the owner's validation.
     epics:
       - id: economy-rules
         summary: The token-economy rules get their owners in the repository.
@@ -53,6 +53,10 @@ initiatives:
         summary: Project the roadmap into spine-wired projects (OQ-2).
         starts_after: [roadmap-spine]
         appetite: MEDIUM
+      - id: acceptance-report
+        summary: "At an EPIC's close, a plain-language report in `evidence/acceptance-report.md` (what, how, decisions to vet, demo and its assessment, measures) in a close PR before the owner's accept; moves the rule from the Orca bot's prompt into `epic-delivery`."
+        starts_after: [initiative-flow]
+        appetite: SMALL
 
   - id: token-economy-next
     title: Token economy, after the MVP (candidates, no proposal yet)

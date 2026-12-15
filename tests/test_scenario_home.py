@@ -1,0 +1,262 @@
+"""The scenario scratch home (tools/scenarios/home.py, scenario-runner D-3, DEC-19, RISK-4).
+
+Every external command is stubbed and every login is a fake file: no `claude`, no real credential."""
+import json
+import os
+import stat
+import time
+from pathlib import Path
+
+import pytest
+
+from tools.scenarios import home as H
+
+REPO = Path(__file__).resolve().parents[1]
+SECRET = "sk-ant-FAKE-SECRET-TOKEN"
+
+
+class Recorder:
+    """Stub for the command runner: records (args, cwd, env), runs nothing."""
+
+    def __init__(self, fail_on=None):
+        self.calls, self.fail_on = [], fail_on
+
+    def __call__(self, args, cwd, env):
+        assert isinstance(args, list)
+        self.calls.append((list(args), cwd, dict(env)))
+        if self.fail_on and self.fail_on in args:
+            raise H.HomeError("stub failure")
+
+
+def _login(tmp_path, expires_ms=None, name="login.json"):
+    oauth = {"accessToken": SECRET, "refreshToken": "r"}
+    if expires_ms is not None:
+        oauth["expiresAt"] = expires_ms
+    p = tmp_path / "owner" / name
+    p.parent.mkdir(exist_ok=True)
+    p.write_text(json.dumps({"claudeAiOauth": oauth}))
+    return p
+
+
+def _input(tmp_path):
+    d = tmp_path / "input"
+    d.mkdir()
+    (d / "a.txt").write_text("hello")
+    return d
+
+
+def _future():
+    return int((time.time() + 3600) * 1000)
+
+
+def _past():
+    return int((time.time() - 3600) * 1000)
+
+
+def test_sweep_removes_leftover_homes_only(tmp_path):
+    (tmp_path / "skillery-scenario-old1").mkdir()
+    (tmp_path / "skillery-scenario-old1" / "f").write_text("x")
+    (tmp_path / "skillery-scenario-old2").mkdir()
+    keep = tmp_path / "other-dir"
+    keep.mkdir()
+    removed = H.sweep(tmp_path)
+    assert len(removed) == 2
+    assert not list(tmp_path.glob("skillery-scenario-*"))
+    assert keep.exists()
+
+
+def test_sweep_does_not_follow_a_symlink(tmp_path):
+    target = tmp_path / "precious"
+    target.mkdir()
+    (target / "f").write_text("x")
+    tmp = tmp_path / "t"
+    tmp.mkdir()
+    (tmp / "skillery-scenario-link").symlink_to(target)
+    H.sweep(tmp)
+    assert (target / "f").exists()
+
+
+def test_make_home_is_outside_the_repository_and_private(tmp_path):
+    h = H.make_home(REPO, tmp_path)
+    assert h.parent == tmp_path.resolve() and h.name.startswith("skillery-scenario-")
+    assert stat.S_IMODE(h.stat().st_mode) == 0o700
+
+
+def test_make_home_refuses_a_temp_root_inside_the_repository(tmp_path):
+    inside = tmp_path / "repo" / "tmp"
+    inside.mkdir(parents=True)
+    with pytest.raises(H.HomeError, match="repository"):
+        H.make_home(tmp_path / "repo", inside)
+    link = tmp_path / "link"
+    link.symlink_to(inside)
+    with pytest.raises(H.HomeError, match="repository"):
+        H.make_home(tmp_path / "repo", link)
+
+
+def test_copy_login_copies_with_private_mode(tmp_path):
+    h = H.make_home(REPO, tmp_path)
+    dest = H.copy_login(_login(tmp_path, _future()), h, REPO)
+    assert dest == h / ".claude" / ".credentials.json"
+    assert SECRET in dest.read_text()
+    assert stat.S_IMODE(dest.stat().st_mode) == 0o600
+
+
+def test_copy_login_refuses_a_missing_login(tmp_path):
+    h = H.make_home(REPO, tmp_path)
+    with pytest.raises(H.LoginMissing):
+        H.copy_login(tmp_path / "nope.json", h, REPO)
+    assert not (h / ".claude" / ".credentials.json").exists()
+
+
+def test_copy_login_refuses_an_expired_login_without_leaking_it(tmp_path):
+    h = H.make_home(REPO, tmp_path)
+    with pytest.raises(H.LoginExpired) as e:
+        H.copy_login(_login(tmp_path, _past()), h, REPO)
+    assert SECRET not in str(e.value)
+    assert not (h / ".claude" / ".credentials.json").exists()
+
+
+def test_copy_login_refuses_an_unreadable_login_without_leaking_it(tmp_path):
+    p = tmp_path / "bad.json"
+    p.write_text("{not json " + SECRET)
+    h = H.make_home(REPO, tmp_path)
+    with pytest.raises(H.HomeError) as e:
+        H.copy_login(p, h, REPO)
+    assert SECRET not in str(e.value)
+
+
+def test_copy_login_without_expiry_field_is_refused(tmp_path):
+    h = H.make_home(REPO, tmp_path)
+    with pytest.raises(H.LoginExpired):
+        H.copy_login(_login(tmp_path), h, REPO)
+    assert not (h / ".claude" / H.CREDENTIALS).exists()
+
+
+def test_copy_login_refuses_a_login_inside_the_repository(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    p = repo / "cred.json"
+    p.write_text("{}")
+    (tmp_path / "t").mkdir()
+    h = H.make_home(repo, tmp_path / "t")
+    with pytest.raises(H.HomeError, match="repository"):
+        H.copy_login(p, h, repo)
+
+
+def test_settings_deny_file_tools_under_the_home_claude_dir(tmp_path):
+    h = H.make_home(REPO, tmp_path)
+    p = H.write_settings(h)
+    assert p == h / ".claude" / "settings.json"
+    deny = json.loads(p.read_text())["permissions"]["deny"]
+    for tool in ("Read", "Edit", "Grep"):
+        assert any(d.startswith(f"{tool}(") and f"(/{h}/.claude/" in d for d in deny), tool
+
+
+def test_install_bundles_uses_argument_lists_and_the_scratch_env(tmp_path):
+    h = H.make_home(REPO, tmp_path)
+    rec = Recorder()
+    H.install_bundles(h, REPO, ["meaningfy-core", "meaningfy-building"], rec)
+    cmds = [c[0] for c in rec.calls]
+    assert cmds[0][:4] == ["claude", "plugin", "marketplace", "add"] and str(REPO) in cmds[0]
+    assert ["claude", "plugin", "install", "meaningfy-core@meaningfy-skillery"] in cmds
+    assert ["claude", "plugin", "install", "meaningfy-building@meaningfy-skillery"] in cmds
+    for _, _, env in rec.calls:
+        assert env["HOME"] == str(h) and env["CLAUDE_CONFIG_DIR"] == f"{h}/.claude"
+
+
+def test_install_bundles_refuses_a_bundle_name_that_is_not_a_plain_name(tmp_path):
+    h = H.make_home(REPO, tmp_path)
+    with pytest.raises(H.HomeError):
+        H.install_bundles(h, REPO, ["x --scope user"], Recorder())
+
+
+def test_commit_input_copies_into_work_and_commits(tmp_path):
+    h = H.make_home(REPO, tmp_path)
+    rec = Recorder()
+    work = H.commit_input(h, _input(tmp_path), rec)
+    assert work == h / "work" and (work / "a.txt").read_text() == "hello"
+    cmds = [c[0] for c in rec.calls]
+    assert cmds[0][:2] == ["git", "init"]
+    assert any("commit" in c for c in cmds) and all(c[0] == "git" for c in cmds)
+    assert all(str(c[1]) == str(work) for c in rec.calls)
+
+
+def test_commit_input_does_not_follow_symlinks(tmp_path):
+    h = H.make_home(REPO, tmp_path)
+    inp = _input(tmp_path)
+    (inp / "lnk").symlink_to(_login(tmp_path, _future()))
+    work = H.commit_input(h, inp, Recorder())
+    assert (work / "lnk").is_symlink()
+
+
+def test_scratch_home_sets_up_in_order_and_removes_everything(tmp_path):
+    rec = Recorder()
+    tmp = tmp_path / "t"
+    tmp.mkdir()
+    with H.scratch_home(REPO, _login(tmp_path, _future()), _input(tmp_path), ["meaningfy-core"],
+                        run=rec, tmp_root=tmp) as h:
+        assert (h / ".claude" / ".credentials.json").exists()
+        assert (h / ".claude" / "settings.json").exists() and (h / "work" / "a.txt").exists()
+        seen = h
+    assert not seen.exists()
+    assert not list(tmp.glob("skillery-scenario-*"))
+
+
+def test_scratch_home_removes_the_login_after_an_error_in_the_body(tmp_path):
+    tmp = tmp_path / "t"
+    tmp.mkdir()
+    holder = {}
+    with pytest.raises(RuntimeError, match="boom"):
+        with H.scratch_home(REPO, _login(tmp_path, _future()), _input(tmp_path), [],
+                            run=Recorder(), tmp_root=tmp) as h:
+            holder["h"] = h
+            raise RuntimeError("boom")
+    assert not (holder["h"] / ".claude" / ".credentials.json").exists()
+    assert not holder["h"].exists()
+
+
+def test_scratch_home_removes_the_login_when_setup_fails(tmp_path):
+    tmp = tmp_path / "t"
+    tmp.mkdir()
+    with pytest.raises(H.HomeError):
+        with H.scratch_home(REPO, _login(tmp_path, _future()), _input(tmp_path), ["meaningfy-core"],
+                            run=Recorder(fail_on="install"), tmp_root=tmp):
+            pass
+    assert not list(tmp.glob("skillery-scenario-*"))
+
+
+def test_scratch_home_refusal_leaves_no_home(tmp_path):
+    tmp = tmp_path / "t"
+    tmp.mkdir()
+    with pytest.raises(H.LoginExpired):
+        with H.scratch_home(REPO, _login(tmp_path, _past()), _input(tmp_path), [],
+                            run=Recorder(), tmp_root=tmp):
+            pass
+    assert not list(tmp.glob("skillery-scenario-*"))
+
+
+def test_scratch_home_sweeps_leftovers_at_start(tmp_path):
+    tmp = tmp_path / "t"
+    tmp.mkdir()
+    old = tmp / "skillery-scenario-killed"
+    (old / ".claude").mkdir(parents=True)
+    (old / ".claude" / ".credentials.json").write_text(SECRET)
+    with H.scratch_home(REPO, _login(tmp_path, _future()), _input(tmp_path), [],
+                        run=Recorder(), tmp_root=tmp):
+        assert not old.exists()
+
+
+def test_the_secret_never_reaches_a_command_line_or_the_environment(tmp_path):
+    rec = Recorder()
+    tmp = tmp_path / "t"
+    tmp.mkdir()
+    with H.scratch_home(REPO, _login(tmp_path, _future()), _input(tmp_path), ["meaningfy-core"],
+                        run=rec, tmp_root=tmp):
+        pass
+    blob = json.dumps([[c[0], c[2]] for c in rec.calls])
+    assert SECRET not in blob and "FAKE-SECRET" not in blob
+
+
+def test_no_shell_is_used():
+    src = (REPO / "tools" / "scenarios" / "home.py").read_text()
+    assert "shell=True" not in src and "os.system" not in src

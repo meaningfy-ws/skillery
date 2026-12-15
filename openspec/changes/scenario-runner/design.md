@@ -1,7 +1,7 @@
 > Derives from: EPIC `scenario-runner` ([`proposal.md#key-decisions`](proposal.md#key-decisions),
 > DEC-1 to DEC-15; DEC-16 to DEC-20 below). Acceptance: [`spec.md`](specs/skill-scenarios/spec.md).
-> Record: [`inputs/qa.md`](inputs/qa.md). X-n: [`cross-cutting-decisions.md`](../economy-rules/inputs/cross-cutting-decisions.md);
-> SY-6: [handbook](../economy-rules/inputs/seeds/token-economy-handbook-2026-12-14.md#skillery-level-requirements);
+> Record: [`inputs/qa.md`](inputs/qa.md). X-n: [`cross-cutting-decisions.md`](../archive/2026-12-15-economy-rules/inputs/cross-cutting-decisions.md);
+> SY-6: [handbook](../archive/2026-12-15-economy-rules/inputs/seeds/token-economy-handbook-2026-12-14.md#skillery-level-requirements);
 > `evidence-scope`: [`proposal.md`](../evidence-scope/proposal.md). RISK-n: [below](#risks--trade-offs).
 
 ## Context
@@ -183,3 +183,7 @@ record. Spent = 0.70 + 1.00 = $1.70; a third run gets a cap of min(1.30, 1) = $1
 - **OQ-5** `evaluate-catalogue`'s PLAN cites the spend requirement (its planner; DEC-10).
 - **OQ-6** The stream field of a budget stop and the login's expiry signal: task 2.2 names both and
   records them as a D-n; tasks 1.6 and 1.7 then add the check.
+
+## Delivery decisions
+
+D-15 to D-24: [evidence/delivery-decisions.md](evidence/delivery-decisions.md).

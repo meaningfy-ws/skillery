@@ -11,11 +11,11 @@ reader itself and SHALL return the draft with the criteria and the reader's repo
 caller passed SHALL be used as given (generic-task-test-profiles DEC-1, DEC-5, DEC-9; economy-rules
 DEC-10).
 
-#### Scenario: Dispatched without criteria
+#### Scenario: Dispatched without confirmed criteria
 - **WHEN** a caller dispatches `proposal-writer` with complete requirements and no criteria
 - **THEN** it states the criteria from the profile, drafts, has a sceptical-buyer reader read the draft, and returns the draft with the criteria and the reader's last report
 
-#### Scenario: Dispatched with criteria
+#### Scenario: Dispatched with confirmed criteria
 - **WHEN** a caller dispatches `proposal-writer` with the requirements and criteria
 - **THEN** it drafts against those criteria, has a sceptical-buyer reader read the draft, revises on the reader's findings, and returns the draft with the reader's last report
 

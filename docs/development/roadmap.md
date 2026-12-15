@@ -9,13 +9,13 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 - Every EPIC is shaped in its own fresh session, then planned in another, then delivered one stage per session (`epic-planning`, `epic-delivery`).
 - PLANs are derived just in time: an EPIC is planned while the one before it is in delivery, never all at once. The eight MVP PLANs are the exception: the owner had them all shaped and planned in one session on 2026-12-15, so each is re-checked against its predecessors before its delivery.
 - EPICs in the same wave touch different files or only share some; all start, the later one rebases.
-- The slicing record, with the owner's decisions, is `openspec/changes/economy-rules/inputs/slicing-qa.md`; every DEC taken by recommendation while the owner was away waits for the owner's validation.
+- The slicing record, with the owner's decisions, is `openspec/changes/archive/2026-12-15-economy-rules/inputs/slicing-qa.md`; every DEC taken by recommendation while the owner was away waits for the owner's validation.
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`economy-rules`](../../openspec/changes/economy-rules/proposal.md) | LARGE | none | delivering stage 1 of 3 | — | The token-economy rules get their owners in the repository. |
-| 2 | [`lint-contract`](../../openspec/changes/lint-contract/proposal.md) | MEDIUM | `economy-rules` | gated 9.3 | — | A check contract and its harness for the repository lint. |
-| 2 | [`scenario-runner`](../../openspec/changes/scenario-runner/proposal.md) | LARGE | `economy-rules` | gated 9.1 | — | Behavioural evidence for skills, with a mock-scenario runner, a layout and a baseline store. |
+| 1 | [`economy-rules`](../../openspec/changes/archive/2026-12-15-economy-rules/) | LARGE | none | archived 2026-12-15 | — | The token-economy rules get their owners in the repository. |
+| 2 | [`lint-contract`](../../openspec/changes/lint-contract/proposal.md) | MEDIUM | `economy-rules` | delivered | — | A check contract and its harness for the repository lint. |
+| 2 | [`scenario-runner`](../../openspec/changes/scenario-runner/proposal.md) | LARGE | `economy-rules` | delivering stage 2 of 4 | — | Behavioural evidence for skills, with a mock-scenario runner, a layout and a baseline store. |
 | 3 | [`skill-types`](../../openspec/changes/skill-types/proposal.md) | LARGE | `lint-contract` | gated 9 | — | The four skill types and their facets, migrated across all skills and agents. |
 | 3 | [`workflow-contract`](../../openspec/changes/workflow-contract/proposal.md) | LARGE | `lint-contract` | gated 9.0 | — | One workflow file shared by the skill prose, navigator and Orca. |
 | 3 | [`agent-contract`](../../openspec/changes/agent-contract/proposal.md) | LARGE | `lint-contract` | gated 9.3 | — | One-stage scope for the delivery agents and a schema for agent files. |
@@ -27,9 +27,10 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`initiative-flow`](../../openspec/changes/initiative-flow/proposal.md) | MEDIUM | none | delivering stage 2 of 2 | — | How an initiative flows through branches, EPIC order and stage PRs. |
-| 1 | [`roadmap-spine`](../../openspec/changes/roadmap-spine/proposal.md) | MEDIUM | none | delivered | — | One roadmap file with a schema, a generated page and derived positions. |
+| 1 | [`roadmap-spine`](../../openspec/changes/archive/2026-12-15-roadmap-spine/) | MEDIUM | none | archived 2026-12-15 | — | One roadmap file with a schema, a generated page and derived positions. |
 | 2 | `roadmap-dates` | SMALL | `roadmap-spine` | candidate | — | Real dates on the roadmap, when the owner supplies them (OQ-1). |
 | 2 | `roadmap-projection` | MEDIUM | `roadmap-spine` | candidate | — | Project the roadmap into spine-wired projects (OQ-2). |
+| 2 | `acceptance-report` | SMALL | `initiative-flow` | candidate | — | At an EPIC's close, a plain-language report in `evidence/acceptance-report.md` (what, how, decisions to vet, demo and its assessment, measures) in a close PR before the owner's accept; moves the rule from the Orca bot's prompt into `epic-delivery`. |
 
 ## Token economy, after the MVP (candidates, no proposal yet)
 
@@ -73,9 +74,9 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 ```mermaid
 flowchart LR
   subgraph g0["Token economy, MVP (owner, 2026-12-15)"]
-    n0["economy-rules<br/>delivering stage 1 of 3"]
-    n1["lint-contract<br/>gated 9.3"]
-    n2["scenario-runner<br/>gated 9.1"]
+    n0["economy-rules<br/>archived 2026-12-15"]
+    n1["lint-contract<br/>delivered"]
+    n2["scenario-runner<br/>delivering stage 2 of 4"]
     n3["skill-types<br/>gated 9"]
     n4["workflow-contract<br/>gated 9.0"]
     n5["agent-contract<br/>gated 9.3"]
@@ -84,31 +85,32 @@ flowchart LR
   end
   subgraph g1["The spine of the roadmap and the initiative flow"]
     n8["initiative-flow<br/>delivering stage 2 of 2"]
-    n9["roadmap-spine<br/>delivered"]
+    n9["roadmap-spine<br/>archived 2026-12-15"]
     n10["roadmap-dates<br/>candidate"]
     n11["roadmap-projection<br/>candidate"]
+    n12["acceptance-report<br/>candidate"]
   end
   subgraph g2["Token economy, after the MVP (candidates, no proposal yet)"]
-    n12["review-profiles<br/>candidate"]
-    n13["commercial-opponents<br/>candidate"]
-    n14["decision-package-method<br/>candidate"]
-    n15["design-opponents<br/>candidate"]
-    n16["vault-lifecycle-method<br/>candidate"]
-    n17["template-split<br/>candidate"]
-    n18["policy-cards<br/>candidate"]
-    n19["core-lean<br/>candidate"]
-    n20["release-opponents<br/>candidate"]
-    n21["docs-opponents<br/>candidate"]
-    n22["devops-opponents<br/>candidate"]
-    n23["reference-sorting<br/>candidate"]
-    n24["phase-coverage<br/>candidate"]
-    n25["next-session-note<br/>candidate"]
+    n13["review-profiles<br/>candidate"]
+    n14["commercial-opponents<br/>candidate"]
+    n15["decision-package-method<br/>candidate"]
+    n16["design-opponents<br/>candidate"]
+    n17["vault-lifecycle-method<br/>candidate"]
+    n18["template-split<br/>candidate"]
+    n19["policy-cards<br/>candidate"]
+    n20["core-lean<br/>candidate"]
+    n21["release-opponents<br/>candidate"]
+    n22["docs-opponents<br/>candidate"]
+    n23["devops-opponents<br/>candidate"]
+    n24["reference-sorting<br/>candidate"]
+    n25["phase-coverage<br/>candidate"]
+    n26["next-session-note<br/>candidate"]
   end
   subgraph g3["Other open changes"]
-    n26["evidence-scope<br/>delivering stage 1 of 3"]
-    n27["evaluate-catalogue<br/>delivering stage 3 of 5"]
-    n28["context-economy<br/>sliced"]
-    n29["commercial-portfolio<br/>delivering stage 1 of 5"]
+    n27["evidence-scope<br/>delivering stage 1 of 3"]
+    n28["evaluate-catalogue<br/>delivering stage 3 of 5"]
+    n29["context-economy<br/>sliced"]
+    n30["commercial-portfolio<br/>delivering stage 1 of 5"]
   end
   n0 --> n1
   n0 --> n2
@@ -121,25 +123,26 @@ flowchart LR
   n5 --> n7
   n9 --> n10
   n9 --> n11
-  n3 --> n12
-  n4 --> n13
-  n12 --> n13
+  n8 --> n12
+  n3 --> n13
   n4 --> n14
-  n12 --> n14
+  n13 --> n14
   n4 --> n15
-  n12 --> n15
+  n13 --> n15
   n4 --> n16
-  n3 --> n17
-  n2 --> n17
+  n13 --> n16
+  n4 --> n17
   n3 --> n18
-  n18 --> n19
-  n4 --> n20
+  n2 --> n18
+  n3 --> n19
+  n19 --> n20
   n4 --> n21
   n4 --> n22
-  n6 --> n23
+  n4 --> n23
   n6 --> n24
-  n4 --> n25
-  n2 --> n27
+  n6 --> n25
+  n4 --> n26
+  n2 --> n28
 ```
 
 ## Relative appetite
@@ -153,9 +156,9 @@ gantt
   axisFormat %j
   todayMarker off
   section Token economy, MVP (owner, 2026-12-15)
-  economy-rules · delivering stage 1 of 3 :active, t0, 0, 5d
-  lint-contract · gated 9.3 :t1, 432000, 3d
-  scenario-runner · gated 9.1 :t2, 432000, 5d
+  economy-rules · archived 2026-12-15 :done, t0, 0, 5d
+  lint-contract · delivered :active, t1, 432000, 3d
+  scenario-runner · delivering stage 2 of 4 :active, t2, 432000, 5d
   skill-types · gated 9 :t3, 691200, 5d
   workflow-contract · gated 9.0 :t4, 691200, 5d
   agent-contract · gated 9.3 :t5, 691200, 5d
@@ -163,27 +166,28 @@ gantt
   orca-binding · gated 9.1 :t7, 1123200, 3d
   section The spine of the roadmap and the initiative flow
   initiative-flow · delivering stage 2 of 2 :active, t8, 0, 3d
-  roadmap-spine · delivered :active, t9, 0, 3d
+  roadmap-spine · archived 2026-12-15 :done, t9, 0, 3d
   roadmap-dates · candidate :t10, 259200, 2d
   roadmap-projection · candidate :t11, 259200, 3d
+  acceptance-report · candidate :t12, 259200, 2d
   section Token economy, after the MVP (candidates, no proposal yet)
-  review-profiles · candidate :t12, 1123200, 5d
-  commercial-opponents · candidate :t13, 1555200, 5d
-  decision-package-method · candidate :t14, 1555200, 3d
-  design-opponents · candidate :t15, 1555200, 3d
-  vault-lifecycle-method · candidate :t16, 1123200, 3d
-  template-split · candidate :t17, 1123200, 5d
-  policy-cards · candidate :t18, 1123200, 5d
-  core-lean · candidate :t19, 1555200, 3d
-  release-opponents · candidate :t20, 1123200, 2d
-  docs-opponents · candidate :t21, 1123200, 2d
-  devops-opponents · candidate :t22, 1123200, 2d
-  reference-sorting · candidate :t23, 1555200, 3d
-  phase-coverage · candidate :t24, 1555200, 2d
-  next-session-note · candidate :t25, 1123200, 3d
+  review-profiles · candidate :t13, 1123200, 5d
+  commercial-opponents · candidate :t14, 1555200, 5d
+  decision-package-method · candidate :t15, 1555200, 3d
+  design-opponents · candidate :t16, 1555200, 3d
+  vault-lifecycle-method · candidate :t17, 1123200, 3d
+  template-split · candidate :t18, 1123200, 5d
+  policy-cards · candidate :t19, 1123200, 5d
+  core-lean · candidate :t20, 1555200, 3d
+  release-opponents · candidate :t21, 1123200, 2d
+  docs-opponents · candidate :t22, 1123200, 2d
+  devops-opponents · candidate :t23, 1123200, 2d
+  reference-sorting · candidate :t24, 1555200, 3d
+  phase-coverage · candidate :t25, 1555200, 2d
+  next-session-note · candidate :t26, 1123200, 3d
   section Other open changes
-  evidence-scope · delivering stage 1 of 3 :active, t26, 0, 3d
-  evaluate-catalogue · delivering stage 3 of 5 :active, t27, 864000, 3d
-  context-economy · sliced :t28, 0, 1d
-  commercial-portfolio · delivering stage 1 of 5 :active, t29, 0, 5d
+  evidence-scope · delivering stage 1 of 3 :active, t27, 0, 3d
+  evaluate-catalogue · delivering stage 3 of 5 :active, t28, 864000, 3d
+  context-economy · sliced :t29, 0, 1d
+  commercial-portfolio · delivering stage 1 of 5 :active, t30, 0, 5d
 ```

@@ -96,6 +96,6 @@ proposes and the owner accepts or rejects. A reader subagent inside a working se
 (owner, 2026-12-15).
 
 **Where the decisions are.** The initiative's slicing record and the audit of 2026-12-14 sit in
-[`openspec/changes/economy-rules/inputs/`](../../openspec/changes/economy-rules/inputs/); the order
+[`openspec/changes/archive/2026-12-15-economy-rules/inputs/`](../../openspec/changes/archive/2026-12-15-economy-rules/inputs/); the order
 of the later EPICs is in [`roadmap.md`](roadmap.md). Decisions taken by recommendation while the
 owner was away wait for the owner's validation.
