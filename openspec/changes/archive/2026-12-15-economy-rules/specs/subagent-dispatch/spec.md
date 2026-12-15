@@ -14,6 +14,26 @@ number for it in prose (economy-rules DEC-9).
 - **WHEN** a contributor reads `guardrails` §6 for the idle gap
 - **THEN** it names `idle_reset_minutes` and no number of minutes
 
+### Requirement: A stage merge inside an EPIC is a task boundary
+A stage merge inside an EPIC SHALL be a task boundary in `guardrails` session hygiene: the stage's
+session ends after the merge with its hand-over note committed, and the next stage starts from that
+note, as `epic-delivery` states (one session runs one stage). `guardrails` SHALL point to the note's
+template in `epic-delivery` and SHALL NOT restate it. No skill, agent or feature SHALL describe a
+stage merge as a compaction or as a point where the same session goes on, and `rule-learner` SHALL
+NOT flag a rule that ends the session at a stage merge (stage-sessions; economy-rules DEC-13).
+
+#### Scenario: A stage is merged
+- **WHEN** a stage of an EPIC is merged and another stage follows
+- **THEN** the guidance treats the merge as a task boundary and the next stage starts from the hand-over note
+
+#### Scenario: A candidate rule that ends the session at each stage
+- **WHEN** the owner says "start a fresh session after every stage" and `rule-learner` drafts it
+- **THEN** the approval card carries no session-hygiene warning for it
+
+#### Scenario: Old wording returns
+- **WHEN** a file under `skills/`, `agents/`, `docs/` or `tests/features/` says a stage merge is followed by the same session going on
+- **THEN** `make validate` fails, naming the file
+
 ## MODIFIED Requirements
 
 ### Requirement: The adversarial reader has one brief
@@ -122,27 +142,8 @@ send (DEC-3, DEC-4; economy-rules DEC-10, DEC-11, DEC-12).
 - **WHEN** the agent cannot start a subagent in its session, attended or unattended
 - **THEN** it marks the piece *unread*, says so first in its report, hand-over or run note, and does not call the piece ready to send
 
-### Requirement: A stage merge inside an EPIC is a task boundary
-A stage merge inside an EPIC SHALL be a task boundary in `guardrails` session hygiene: the stage's
-session ends after the merge with its hand-over note committed, and the next stage starts from that
-note, as `epic-delivery` states (one session runs one stage). `guardrails` SHALL point to the note's
-template in `epic-delivery` and SHALL NOT restate it. No skill, agent or feature SHALL describe a
-stage merge as a compaction or as a point where the same session goes on, and `rule-learner` SHALL
-NOT flag a rule that ends the session at a stage merge (stage-sessions; economy-rules DEC-13).
+## REMOVED Requirements
 
-#### Scenario: A stage is merged
-- **WHEN** a stage of an EPIC is merged and another stage follows
-- **THEN** the guidance treats the merge as a task boundary and the next stage starts from the hand-over note
-
-#### Scenario: A candidate rule that ends the session at each stage
-- **WHEN** the owner says "start a fresh session after every stage" and `rule-learner` drafts it
-- **THEN** the approval card carries no session-hygiene warning for it
-
-#### Scenario: Old wording returns
-- **WHEN** a file under `skills/`, `agents/`, `docs/` or `tests/features/` says a stage merge is followed by the same session going on
-- **THEN** `make validate` fails, naming the file
-
-## RENAMED Requirements
-
-- FROM: `### Requirement: A stage merge inside an EPIC is a compaction`
-- TO: `### Requirement: A stage merge inside an EPIC is a task boundary`
+### Requirement: A stage merge inside an EPIC is a compaction
+**Reason**: One session runs one stage (stage-sessions); a stage merge ends the session, so it is no compaction. Replaced by the ADDED requirement "A stage merge inside an EPIC is a task boundary" (economy-rules DEC-13).
+**Migration**: Read "A stage merge inside an EPIC is a task boundary".

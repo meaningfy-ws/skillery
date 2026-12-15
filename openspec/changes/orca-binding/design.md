@@ -1,6 +1,6 @@
 > Derives from: EPIC `orca-binding` ([`proposal.md#key-decisions`](proposal.md#key-decisions), DEC-1
 > to DEC-13). Record and Orca facts F-n, assumptions A-n: [`inputs/qa.md`](inputs/qa.md). X-n:
-> [`cross-cutting-decisions.md`](../economy-rules/inputs/cross-cutting-decisions.md).
+> [`cross-cutting-decisions.md`](../archive/2026-12-15-economy-rules/inputs/cross-cutting-decisions.md).
 
 ## Context
 

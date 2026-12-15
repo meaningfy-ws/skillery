@@ -1,7 +1,7 @@
 > Derives from: EPIC `scenario-runner` ([`proposal.md#key-decisions`](proposal.md#key-decisions),
 > DEC-1 to DEC-15; DEC-16 to DEC-20 below). Acceptance: [`spec.md`](specs/skill-scenarios/spec.md).
-> Record: [`inputs/qa.md`](inputs/qa.md). X-n: [`cross-cutting-decisions.md`](../economy-rules/inputs/cross-cutting-decisions.md);
-> SY-6: [handbook](../economy-rules/inputs/seeds/token-economy-handbook-2026-12-14.md#skillery-level-requirements);
+> Record: [`inputs/qa.md`](inputs/qa.md). X-n: [`cross-cutting-decisions.md`](../archive/2026-12-15-economy-rules/inputs/cross-cutting-decisions.md);
+> SY-6: [handbook](../archive/2026-12-15-economy-rules/inputs/seeds/token-economy-handbook-2026-12-14.md#skillery-level-requirements);
 > `evidence-scope`: [`proposal.md`](../evidence-scope/proposal.md). RISK-n: [below](#risks--trade-offs).
 
 ## Context

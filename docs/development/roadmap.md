@@ -9,11 +9,11 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 - Every EPIC is shaped in its own fresh session, then planned in another, then delivered one stage per session (`epic-planning`, `epic-delivery`).
 - PLANs are derived just in time: an EPIC is planned while the one before it is in delivery, never all at once. The eight MVP PLANs are the exception: the owner had them all shaped and planned in one session on 2026-12-15, so each is re-checked against its predecessors before its delivery.
 - EPICs in the same wave touch different files or only share some; all start, the later one rebases.
-- The slicing record, with the owner's decisions, is `openspec/changes/economy-rules/inputs/slicing-qa.md`; every DEC taken by recommendation while the owner was away waits for the owner's validation.
+- The slicing record, with the owner's decisions, is `openspec/changes/archive/2026-12-15-economy-rules/inputs/slicing-qa.md`; every DEC taken by recommendation while the owner was away waits for the owner's validation.
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`economy-rules`](../../openspec/changes/economy-rules/proposal.md) | LARGE | none | delivering stage 1 of 3 | — | The token-economy rules get their owners in the repository. |
+| 1 | [`economy-rules`](../../openspec/changes/archive/2026-12-15-economy-rules/) | LARGE | none | archived 2026-12-15 | — | The token-economy rules get their owners in the repository. |
 | 2 | [`lint-contract`](../../openspec/changes/lint-contract/proposal.md) | MEDIUM | `economy-rules` | gated 9.3 | — | A check contract and its harness for the repository lint. |
 | 2 | [`scenario-runner`](../../openspec/changes/scenario-runner/proposal.md) | LARGE | `economy-rules` | gated 9.1 | — | Behavioural evidence for skills, with a mock-scenario runner, a layout and a baseline store. |
 | 3 | [`skill-types`](../../openspec/changes/skill-types/proposal.md) | LARGE | `lint-contract` | gated 9 | — | The four skill types and their facets, migrated across all skills and agents. |
@@ -74,7 +74,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 ```mermaid
 flowchart LR
   subgraph g0["Token economy, MVP (owner, 2026-12-15)"]
-    n0["economy-rules<br/>delivering stage 1 of 3"]
+    n0["economy-rules<br/>archived 2026-12-15"]
     n1["lint-contract<br/>gated 9.3"]
     n2["scenario-runner<br/>gated 9.1"]
     n3["skill-types<br/>gated 9"]
@@ -156,7 +156,7 @@ gantt
   axisFormat %j
   todayMarker off
   section Token economy, MVP (owner, 2026-12-15)
-  economy-rules · delivering stage 1 of 3 :active, t0, 0, 5d
+  economy-rules · archived 2026-12-15 :done, t0, 0, 5d
   lint-contract · gated 9.3 :t1, 432000, 3d
   scenario-runner · gated 9.1 :t2, 432000, 5d
   skill-types · gated 9 :t3, 691200, 5d

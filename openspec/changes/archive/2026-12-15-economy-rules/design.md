@@ -214,3 +214,6 @@ Stage 1 verifier: one scenario half-tested (no digit assertion in the idle bulle
 
 ### D-15 Stage 2 check
 Verifier F1, F2 fixed once; undo: revert the fix.
+
+### Findings under the floor
+The epic-end review (correctness, design) found seven minor findings, none Critical. They are listed in the EPIC's one follow-up issue: [#549](https://github.com/meaningfy-ws/skillery/issues/549).
