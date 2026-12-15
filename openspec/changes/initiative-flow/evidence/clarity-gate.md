@@ -24,6 +24,10 @@ Appetite MEDIUM: attack and both gate runs inline by the planner (P-0006). `desi
   the MEDIUM budget, examples, anti-patterns, two error rows and the open questions were shortened;
   D-1 to D-8 unchanged (stage 1 builds from them).
 
+- run 4, 2026-12-15, DEC-18 added by the owner (task 2.6, one spec requirement, D-9 sentence),
+  inline on the new text only: 9.0/10, pass. Goals section and one anti-pattern row dropped for the
+  budget.
+
 Scenario sign-off by the owner: skipped (R-0033); the scenarios are the spec deltas' `#### Scenario:`
 blocks and `tests/features/initiative-flow.feature` (task 1.6).
 Accepted gaps: none.

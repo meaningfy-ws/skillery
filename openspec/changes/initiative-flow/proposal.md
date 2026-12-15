@@ -1,5 +1,5 @@
 <!-- STATUS 2026-12-15: SHAPED and PLAN gated (owner present; decisions by recommendation, to validate).
-     Stage 2 added by the owner while stage 1 is delivered (DEC-15 to DEC-17).
+     Stage 2 added by the owner while stage 1 is delivered (DEC-15 to DEC-18).
      Roadmap: docs/development/roadmap.md. Q&A: inputs/qa.md. -->
 
 # EPIC: initiative-flow — shape an initiative on one branch, deliver each EPIC on its own
@@ -96,6 +96,11 @@ validate; reasons in `inputs/qa.md`.
 - **DEC-17** (by recommendation) Once stage 2 merges, the lead adds `contains="openspec/changes/"` to
   the event of "Next stage after merge" only; "Plan shaped EPICs" keeps its `contains="EPIC"` filter,
   since a shaping PR (#537) need not name a folder at opening; rejected: filtering both.
+- **DEC-18** (owner, 2026-12-15, stage 2) A hand-over's *Open* lists only what blocks the next stage,
+  or "none"; checks the owner makes after the fact (validations, sign-offs, a render check on the
+  next PR) stay in `tasks.md` *Open todos*. Why: the bot starts the next stage only when *Open* is
+  "none", and roadmap-spine's stage 1 note listed three non-blocking checks there; rejected: a sixth
+  heading in the note.
 
 ## Rabbit-holes
 
@@ -124,9 +129,10 @@ validate; reasons in `inputs/qa.md`.
   `references/stage-loop.md`: the branch at Prepare, the stage 1 re-read, merge commands keep the branch.
 - `docs/development/workflows.md`, `docs/development/spine.md`; `tests/test_initiative_flow_text.py`;
   `tests/features/initiative-flow.feature`; `CHANGELOG.md`.
-- Stage 2 (DEC-15 to DEC-17): `skills/meaningfy-git-workflow/SKILL.md` (the PR names its change
+- Stage 2 (DEC-15 to DEC-18): `skills/meaningfy-git-workflow/SKILL.md` (the PR names its change
   folder); `tools/pr_trace.py`, `tests/test_pr_trace.py`, `.github/workflows/pr-trace.yml`; the bot's
-  event filter, outside the repository.
+  event filter, outside the repository; the hand-over template's *Open* and `stage-loop.md`'s note
+  on long briefs (blockers only).
 
 ## Capabilities
 

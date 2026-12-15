@@ -10,7 +10,7 @@
 - [ ] 1.6 `tests/features/initiative-flow.feature` (new, `@manual`): the eight scenarios of `design.md#d-6`, each tagged with its DEC and spec requirement; the two Outlines carry one row per write path of INV-3 and INV-4 (`design.md#invariants`; `specs/epic-shape/spec.md`, `specs/epic-delivery/spec.md`). Impact: none (feature)
 - [ ] 1.7 `CHANGELOG.md` under `[Unreleased]`: one line, "Changed: an initiative is shaped and planned on one branch, each EPIC delivered on its own; stage merges keep the branch; notes live in files" (`design.md#d-8`). Impact: none (docs) · small 0
 
-## 2. Stage 2: a PR names its change folder; the bot's merge filter (DEC-15 to DEC-17)
+## 2. Stage 2: a PR names its change folder; the bot's merge filter; Open holds blockers only (DEC-15 to DEC-18)
 
 Starts after stage 1 merges, on the EPIC's branch (`design.md#d-9`). Impact: new symbols only.
 
@@ -18,6 +18,7 @@ Starts after stage 1 merges, on the EPIC's branch (`design.md#d-9`). Impact: new
 - [ ] 2.2 `tests/test_pr_trace.py` (new), `tools/pr_trace.py` (new, stdlib): the tests first, one case per write path of INV-5 (a new folder, an edited one, an archive move, two folders one unnamed, no folder touched, the name only in a code span still counts); then `missing_traces` and `main()`; acceptance: tests green, exit 1 on a miss and 0 otherwise (`design.md#d-9`, INV-5). · small 40
 - [ ] 2.3 `.github/workflows/pr-trace.yml` (new): `pull_request` types opened, edited, synchronize, reopened; checkout with full history, `python -m tools.pr_trace`; acceptance: the stage 2 PR itself runs it green, and an edit of its body re-runs it (DEC-16). · small 15
 - [ ] 2.4 Lead, after the stage 2 merge (outside the repository, owner-approved 2026-12-15): `orca automations edit 746cad5e-a1a3-445d-a122-6357b46aba67 --on "github.pr_merged in=github:192991176:1127806501 contains=\"openspec/changes/\""`; "Plan shaped EPICs" unchanged (DEC-17); acceptance: `orca automations show` prints the filter, and the next stage PR's merge appears in `orca automations runs`; on a miss, remove the filter and log it (RISK-6).
+- [ ] 2.6 `tests/test_initiative_flow_text.py` (`REQUIRED` rows: the template "only what blocks the next stage"; `stage-loop.md` "under *done*"), `skills/epic-delivery/assets/templates/handover.md` (*Open*), `skills/epic-delivery/references/stage-loop.md` (the long-brief note, l.63): the rows first, red; then the two edits; acceptance: rows green, `make lint` green (DEC-18). · small 0
 - [ ] 2.5 `tests/features/initiative-flow.feature` (two scenarios: a PR without its folder's name fails `pr-trace`; a back-merge passes), `CHANGELOG.md` (one line under `[Unreleased]`: "Added: a pull request names its change folder, checked by pr-trace"). · small 0
 
 ## Open todos
@@ -31,7 +32,7 @@ Starts after stage 1 merges, on the EPIC's branch (`design.md#d-9`). Impact: new
 
 - [ ] 1.1 · 1.2 · 1.3 · 1.4 · 1.5 · 1.6 · 1.7
 
-- [ ] 2.1 · 2.2 · 2.3 · 2.5, then 2.4
+- [ ] 2.1 · 2.2 · 2.3 · 2.6 · 2.5, then 2.4
 
 ## Verification
 

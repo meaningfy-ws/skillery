@@ -14,10 +14,6 @@ only the three skills can name the branch, the notes' place and the pre-merge ch
 a branch pattern appears outside `meaningfy-git-workflow`; a merge command deletes the branch;
 `epic-planning` exceeds its budget.
 
-## Goals / Non-Goals
-
-Goals: the EPIC's four outcomes, one stage. Non-goals: its no-gos.
-
 ## Decisions
 
 ### D-1
@@ -106,7 +102,9 @@ for each change folder it adds, edits or archives (phrase "names openspec/change
 `openspec/changes/<id>/…` (an archive path counts as its `<id>`) not named in the body; `main()`
 takes the body from `$GITHUB_EVENT_PATH` and the paths from `git diff --name-only`, exits 1 on a
 miss. `.github/workflows/pr-trace.yml`: `pull_request` opened, edited, synchronize, reopened; stdlib.
-After the merge the lead adds `contains="openspec/changes/"` to the bot's merge event.
+After the merge the lead adds `contains="openspec/changes/"` to the bot's merge event. DEC-18: the
+template's *Open* reads "only what blocks the next stage, or none; after-the-fact checks stay in
+tasks.md"; `stage-loop.md` notes a long brief under *Done*, not *Open*.
 
 ## Algorithm / approach
 
@@ -125,8 +123,6 @@ runs `git merge --ff-only origin/develop`. PR #537 names no folder: `pr-trace` f
 | Put the next step only in the PR body | Write it in `handover.md` | The next session reads the branch (INV-3) |
 | A new branch per stage | The EPIC's branch | X-16 |
 | Commit a skill edit on the initiative branch | Spine files only; skills change in delivery | The PR stays a planning review |
-| Write "the same session goes on" | A fresh session per stage | `tests/test_flow_delivery_text.py` |
-
 ## Invariants
 
 | Id | Invariant | Example (holds; breaks) | Write paths that can break it | Test |
@@ -168,4 +164,4 @@ In `tasks.md` *Open todos*.
 
 ## Delivery decisions
 
-- 2026-12-15, owner: stage 2 added (DEC-15 to 17, D-9).
+- 2026-12-15, owner: stage 2 added (DEC-15 to 18, D-9).
