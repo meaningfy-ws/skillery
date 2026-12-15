@@ -2191,23 +2191,12 @@ def test_bundled_procedure_is_not_counted_in_the_listed_sum(tmp_path):
     assert lint.description_caps(tmp_path) == []
 
 
-def test_probe_expecting_a_procedure_is_an_error(tmp_path):
-    _listed(tmp_path, "listed", "entry")
-    _listed(tmp_path, "typed", "procedure", hidden=True)
-    (tmp_path / "tests").mkdir()
-    (tmp_path / "tests" / "trigger_probes.yaml").write_text(
-        "probes:\n  - {prompt: p, expect: typed}\n  - {prompt: q, expect: listed}\n", encoding="utf-8")
-    notes = lint.trigger_probe_report(tmp_path)
-    assert len(notes) == 1 and "typed" in notes[0] and "procedure" in notes[0]
+def test_tree_without_trigger_probes_gives_a_probe_coverage_finding(tmp_path):
+    from tools.repo_lint.checks import probe_coverage
 
-
-def test_trigger_probe_coverage_leaves_procedures_out(tmp_path):
     _listed(tmp_path, "listed", "entry")
-    _listed(tmp_path, "typed", "procedure", hidden=True)
-    (tmp_path / "tests").mkdir()
-    (tmp_path / "tests" / "trigger_probes.yaml").write_text("probes: []\n", encoding="utf-8")
-    notes = lint.trigger_probe_report(tmp_path)
-    assert any("'listed'" in n for n in notes) and not any("'typed'" in n for n in notes)
+    result = probe_coverage.probe_coverage(tmp_path)
+    assert [f.file for f in result.findings] == ["tests/trigger_probes.yaml"]
 
 
 # --- orchestration_coverage (orchestrate-external-skills D-11)

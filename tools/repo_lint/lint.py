@@ -1164,37 +1164,6 @@ def duplicate_fact_candidates(repo: Path) -> list[str]:
     return out
 
 
-def trigger_probe_report(repo: Path) -> list[str]:
-    """Non-blocking trigger-probe harness (Q4.2=B). Deterministic checks only:
-    every probe's `expect` must name a real skill, and every skill should have at
-    least one probe (coverage). LLM trigger-matching stays out of CI. Returned
-    strings are advisory — surfaced in the assist section, never fail the build."""
-    fixtures = repo / "tests" / "trigger_probes.yaml"
-    if not fixtures.exists():
-        return []
-    try:
-        data = yaml.safe_load(fixtures.read_text(encoding="utf-8")) or {}
-    except yaml.YAMLError as exc:
-        return [f"trigger_probes.yaml failed to parse: {exc}"]
-    probes = data.get("probes", []) if isinstance(data, dict) else []
-    skills = set(_skill_dirs(repo))
-    out: list[str] = []
-    covered: set[str] = set()
-    procedures = _procedures(repo)
-    needs_probe = skills - procedures  # a procedure is never listed, so no probe fires it
-    for entry in probes:
-        expect = (entry or {}).get("expect")
-        if expect not in skills:
-            out.append(f"probe expects unknown skill '{expect}'")
-        elif expect in procedures:
-            out.append(f"probe expects procedure '{expect}', which is never listed")
-        else:
-            covered.add(expect)
-    for missing in sorted(needs_probe - covered):
-        out.append(f"skill '{missing}' has no trigger probe (coverage gap)")
-    return out
-
-
 def ownership_claim_report(repo: Path) -> list[str]:
     """Non-blocking single-owner tripwire (Q5.2=B). Flags when a NON-owner skill's
     SKILL.md contains a defining claim pattern for a capability owned elsewhere
@@ -2086,7 +2055,6 @@ METHOD_CHECKS = (
 
 # Legacy advisory reports (label, function): run by `contract.run`, printed as non-blocking notes.
 ADVISORY_CHECKS = (
-    ("trigger-probe (Q4.2=B)", trigger_probe_report),
     ("ownership-tripwire (Q5.2=B)", ownership_claim_report),
     ("reciprocal-Related (DEC-12 advisory)", reciprocal_related_report),
     ("lean body target", skill_size_report),
