@@ -2,26 +2,26 @@
 
 ## 1. Stage 1: the runner core, no model run (DEC-1, 2, 3, 11, 14, 15, 17, 18, 19)
 
-- [ ] 1.1 `tools/scenarios/layout.py`, `tests/test_scenario_layout.py`, `tests/scenarios/policy.yaml`: load a scenario folder; fail on a missing file, a key outside `limits.yaml`'s four, a model alias, bare `Bash`; the test loads every folder under `tests/scenarios/` (`design.md#d-1`) · small 90
-- [ ] 1.2 `tools/scenarios/approvals.py`, `tests/test_scenario_approvals.py`, `openspec/changes/scenario-runner/inputs/approvals.md` (header row only): the fixed path from `--change`, the seven-column row, `*` refused, models and runs checked, estimate, per-run cap, `CI` refusal; the INV-1 property; a test that no file under `.github/` names `scenario_run` (`design.md#d-2`, INV-1)
-- [ ] 1.3 `tools/trigger_run.py`, `tests/test_trigger_run.py`: extract `scratch_env(home)` from `run_one`, behaviour unchanged; the test pins the environment keys (`design.md#d-4`) · small 10
+- [x] 1.1 `tools/scenarios/layout.py`, `tests/test_scenario_layout.py`, `tests/scenarios/policy.yaml`: load a scenario folder; fail on a missing file, a key outside `limits.yaml`'s four, a model alias, bare `Bash`; the test loads every folder under `tests/scenarios/` (`design.md#d-1`) · small 90
+- [x] 1.2 `tools/scenarios/approvals.py`, `tests/test_scenario_approvals.py`, `openspec/changes/scenario-runner/inputs/approvals.md` (header row only): the fixed path from `--change`, the seven-column row, `*` refused, models and runs checked, estimate, per-run cap, `CI` refusal; the INV-1 property; a test that no file under `.github/` names `scenario_run` (`design.md#d-2`, INV-1)
+- [x] 1.3 `tools/trigger_run.py`, `tests/test_trigger_run.py`: extract `scratch_env(home)` from `run_one`, behaviour unchanged; the test pins the environment keys (`design.md#d-4`) · small 10
   Impact: `run_one` LOW (1 direct caller, in Tests; 0 processes). `parse` is imported later, not edited (LOW, 1 direct).
-- [ ] 1.4 `tools/scenarios/measure.py`, `tests/test_scenario_measure.py`: from a digest folder, counts, models per role, tokens per `<phase>/<stage>`, `marks`, `start_tokens`; the token scan of transcripts; fixtures written by the test (`design.md#d-6`) · small 80
-- [ ] 1.5 `tools/scenarios/record.py`, `tests/test_scenario_record.py`: `covers_hash` with the scenario folder, `started` and final lines, append-only, `flock` refusal, spent with killed runs charged at their cap; one test per INV-2 path (`design.md#d-5`, `design.md#d-7`, INV-2)
-- [ ] 1.6 `tools/scenarios/home.py`, `tests/test_scenario_home.py`: sweep of leftover homes, `mkdtemp` outside the repository, login copy with missing and expired refusals, the deny settings, bundle install and input commit with stubbed commands, login removal in `finally` after an error (`design.md#d-3`, RISK-4)
-- [ ] 1.7 `tools/scenarios/session.py`, `tests/test_scenario_session.py`: the `claude -p` flags with the per-run cap, timeout, `parse`, the five statuses; a stub `claude` on `PATH` (`design.md#d-4`, INV-2 internal path)
+- [x] 1.4 `tools/scenarios/measure.py`, `tests/test_scenario_measure.py`: from a digest folder, counts, models per role, tokens per `<phase>/<stage>`, `marks`, `start_tokens`; the token scan of transcripts; fixtures written by the test (`design.md#d-6`) · small 80
+- [x] 1.5 `tools/scenarios/record.py`, `tests/test_scenario_record.py`: `covers_hash` with the scenario folder, `started` and final lines, append-only, `flock` refusal, spent with killed runs charged at their cap; one test per INV-2 path (`design.md#d-5`, `design.md#d-7`, INV-2)
+- [x] 1.6 `tools/scenarios/home.py`, `tests/test_scenario_home.py`: sweep of leftover homes, `mkdtemp` outside the repository, login copy with missing and expired refusals, the deny settings, bundle install and input commit with stubbed commands, login removal in `finally` after an error (`design.md#d-3`, RISK-4)
+- [x] 1.7 `tools/scenarios/session.py`, `tests/test_scenario_session.py`: the `claude -p` flags with the per-run cap, timeout, `parse`, the five statuses; a stub `claude` on `PATH` (`design.md#d-4`, INV-2 internal path)
   Impact: imports `scratch_env` and `parse` from `tools/trigger_run.py` (both LOW, see 1.3).
-- [ ] 1.8 `tools/scenarios/run.py`, `tools/scenario_run.py`, `tests/test_scenario_cli.py`: subcommand `run` (lock, sweep, approval, per run `started` line, home, session, score, digest as a command, measure, record, cleanup); exit 0, 1 on a non-`ok` run, 2 on refusal (`design.md#d-2`, `design.md#d-5`)
+- [x] 1.8 `tools/scenarios/run.py`, `tools/scenario_run.py`, `tests/test_scenario_cli.py`: subcommand `run` (lock, sweep, approval, per run `started` line, home, session, score, digest as a command, measure, record, cleanup); exit 0, 1 on a non-`ok` run, 2 on refusal (`design.md#d-2`, `design.md#d-5`)
   Impact: `session_digest.py` is called as a command; no symbol edited.
-- [ ] 1.9 `tests/scenarios/meaningfy-building/epic-planning/shape-lint-size/` `scenario.yaml` (prompt: shape this EPIC, the owner is away, decide by recommendation, ask nothing, stop after `proposal.md`; tools `Skill Read Write Edit Glob Grep Bash(git *)`), `limits.yaml` (`lead` Opus, 1 session, 0 workers, 0 reviews), `expected.md` (`design.md#d-12`) · small 0
-- [ ] 1.10 the same folder's `input/AGENTS.md` and `input/seed.md` (the seed "the lint should flag a skill over 24 KB") (`design.md#d-12`) · small 0
-- [ ] 1.11 the same folder's `score` (4 checks ÷ 4: `proposal.md` exists, appetite named, no-gos non-empty, a `DEC-`; decisions = `DEC-` count) and `tests/test_scenario_scores.py` on a passing and a failing work folder (`design.md#d-12`) · small 30
-- [ ] 1.12 `tests/scenarios/README.md`: layout, commands, the approval row, login handling, what a verdict covers (`design.md#d-1`, `design.md#d-2`)
+- [x] 1.9 `tests/scenarios/meaningfy-building/epic-planning/shape-lint-size/` `scenario.yaml` (prompt: shape this EPIC, the owner is away, decide by recommendation, ask nothing, stop after `proposal.md`; tools `Skill Read Write Edit Glob Grep Bash(git *)`), `limits.yaml` (`lead` Opus, 1 session, 0 workers, 0 reviews), `expected.md` (`design.md#d-12`) · small 0
+- [x] 1.10 the same folder's `input/AGENTS.md` and `input/seed.md` (the seed "the lint should flag a skill over 24 KB") (`design.md#d-12`) · small 0
+- [x] 1.11 the same folder's `score` (4 checks ÷ 4: `proposal.md` exists, appetite named, no-gos non-empty, a `DEC-`; decisions = `DEC-` count) and `tests/test_scenario_scores.py` on a passing and a failing work folder (`design.md#d-12`) · small 30
+- [x] 1.12 `tests/scenarios/README.md`: layout, commands, the approval row, login handling, what a verdict covers (`design.md#d-1`, `design.md#d-2`)
 
 ## 2. Stage 2: the spike, on approval A-1 (DEC-7, 12)
 
 - [ ] 2.1 Gate: the owner's dated row `A-1` in `inputs/approvals.md` (owner action; no agent writes it) (`design.md#d-13`)
-- [ ] 2.2 Run `shape-lint-size` three times under `A-1`; `evidence/spike.md`: cost per run, spread, `start_tokens` against the 47,017-token reference (DEC-12), statuses, the budget-stop field. Accepted only if each run's cost stayed within its cap (else RISK-8 is recorded and the batch stopped), the owner's own login still works after the runs (RISK-9), and no transcript holds the token; a PLAN change becomes a D-n under a new `## Delivery decisions` in `design.md` (`design.md#d-13`)
+- [ ] 2.2 Run `shape-lint-size` three times under `A-1`; `evidence/spike.md`: cost per run, spread, `start_tokens` against the 47,017-token reference (DEC-12), statuses, the budget-stop field. Accepted only if each run's cost stayed within its cap (else RISK-8 is recorded and the batch stopped), the owner's own login still works after the runs (RISK-9), and no transcript holds the token, and a deliberate read of `<home>/.claude/.credentials.json` by the session's own file tools is denied (D-19); a PLAN change becomes a D-n under a new `## Delivery decisions` in `design.md` (`design.md#d-13`)
 - [ ] 2.3 `tests/fixtures/scenarios/spike-record.jsonl` and a case in `tests/test_scenario_compare.py` (or `test_scenario_record.py` when stage 3 has not run): the spike's real record parses and compares (`design.md#d-13`) · small 0
 
 ## 3. Stage 3: compare, accept, affected, upload, the delivery scenario, no model run (DEC-2, 4, 5, 8, 13, 20)
@@ -62,7 +62,8 @@
 
 ## Roadmap
 
-- [ ] 1.1 · 1.2 · 1.3 · 1.4 · 1.5 · 1.6 · 1.7 · 1.8 · 1.9 · 1.10 · 1.11 · 1.12 · 2.1 · 2.2 · 2.3 · 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 3.8 · 3.9 · 3.10 · 3.11 · 4.1 · 4.2 · 4.3 · 4.4 · 4.5 · 4.6
+- [x] 1.1 · 1.2 · 1.3 · 1.4 · 1.5 · 1.6 · 1.7 · 1.8 · 1.9 · 1.10 · 1.11 · 1.12
+- [ ] 2.1 · 2.2 · 2.3 · 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 3.8 · 3.9 · 3.10 · 3.11 · 4.1 · 4.2 · 4.3 · 4.4 · 4.5 · 4.6
 
 ## Verification
 

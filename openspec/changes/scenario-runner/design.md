@@ -183,3 +183,7 @@ record. Spent = 0.70 + 1.00 = $1.70; a third run gets a cap of min(1.30, 1) = $1
 - **OQ-5** `evaluate-catalogue`'s PLAN cites the spend requirement (its planner; DEC-10).
 - **OQ-6** The stream field of a budget stop and the login's expiry signal: task 2.2 names both and
   records them as a D-n; tasks 1.6 and 1.7 then add the check.
+
+## Delivery decisions
+
+D-15 to D-24: [evidence/delivery-decisions.md](evidence/delivery-decisions.md).
