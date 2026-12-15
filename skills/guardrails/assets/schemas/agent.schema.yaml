@@ -23,4 +23,5 @@ properties:
   disallowedTools:
     type: array
     items: {type: string}
+  omitClaudeMd: {type: boolean}  # only on type: delegated (agent_frontmatter, D-8)
   metadata: {type: object}

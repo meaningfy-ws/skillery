@@ -17,6 +17,7 @@ pass:
         skills: {type: array, minItems: 1, items: {type: string}}
         tools: {type: array, items: {type: string}}
         disallowedTools: {type: array, items: {type: string}}
+        omitClaudeMd: {type: boolean}
         metadata: {type: object}
     agents/good.md: |
       ---
@@ -25,6 +26,17 @@ pass:
       type: delegated
       model: sonnet
       effort: max
+      tools: [Read]
+      skills: [cosmic-python]
+      ---
+      Body.
+    agents/lean.md: |
+      ---
+      name: lean
+      description: Does one job. Use when a job is ready.
+      type: delegated
+      model: sonnet
+      omitClaudeMd: true
       tools: [Read]
       skills: [cosmic-python]
       ---
@@ -162,9 +174,33 @@ fail:
       skills: [cosmic-python]
       ---
       Body.
+    agents/leadomit.md: |
+      ---
+      name: leadomit
+      description: Leads. Use when a session opens. Not for delegation.
+      type: lead
+      model: opus
+      omitClaudeMd: true
+      tools: [Read, Agent]
+      skills: [cosmic-python]
+      ---
+      Body.
+    agents/stromit.md: |
+      ---
+      name: stromit
+      description: Use when a job is ready.
+      type: delegated
+      model: sonnet
+      omitClaudeMd: "yes"
+      tools: [Read]
+      skills: [cosmic-python]
+      ---
+      Body.
     agents/broken.md: |
       no frontmatter here
   expect:
+    - {file: agents/leadomit.md, message: "'omitClaudeMd' is only for delegated agents"}
+    - {file: agents/stromit.md, message: "omitClaudeMd: 'yes' is not of type 'boolean'"}
     - {file: agents/nomodel.md, message: "'model' is a required property"}
     - {file: agents/badeffort.md, message: "effort"}
     - {file: agents/wrongname.md, message: "name 'other' does not match the filename"}

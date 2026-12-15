@@ -40,10 +40,10 @@
 ## 4. Stage 4: `omitClaudeMd` and docs (DEC-10, 11)
 
 - [ ] 4.1 BLOCKED: no model spend for now (X-12); stays blocked until the owner accepts a lead's spend proposal (OQ-6). `tests/features/agent-contract.feature`, `evidence/omit-claude-md.md`: a `@manual` scenario "omitClaudeMd lowers the first call and keeps the rules-first block", run on `plan-attacker`, same prompt with and without the key; pass when the first call's input tokens with the key are lower than without it, both numbers recorded in the stage report and the evidence file, and the `Rules (rules-first)` block is present; without approval or on failure, 4.3 and 4.4 are skipped as a logged `D-n` (`design.md#d-8`, RISK-5)
-- [ ] 4.2 `skills/guardrails/assets/schemas/agent.schema.yaml`, `tools/repo_lint/checks/agents.py`, `tests/lint_fixtures/agent_frontmatter.yaml`: `omitClaudeMd` boolean; the delegated-only rule; `expect`s for a lead with it and for a string value (`design.md#d-8`, INV-1) · small 6
-- [ ] 4.3 `agents/plan-attacker.md`, `agents/gate-runner.md`, `tests/features/agent-contract.feature`: after a 4.1 pass, `omitClaudeMd: true`; the shared Scenario Outline beside 4.1's scenario, with their two rows (`design.md#d-8`, `design.md#d-9`) · small 2
-- [ ] 4.4 `agents/verifier.md`, `agents/adversarial-reader.md`, `tests/features/agent-contract.feature`: as 4.3, two rows (`design.md#d-8`) · small 2
-- [ ] 4.5 `docs/development/agent-template.md` (frontmatter table points to the schema; Goal and Stop in *Dispatch contract*; *Field adoption* row `omitClaudeMd` per 4.1's outcome), `docs/environment/token-setup.md` (its row per 4.1's outcome), `CHANGELOG.md` line (`design.md#d-1`, `design.md#d-8`) · small 0
+- [x] 4.2 `skills/guardrails/assets/schemas/agent.schema.yaml`, `tools/repo_lint/checks/agents.py`, `tests/lint_fixtures/agent_frontmatter.yaml`: `omitClaudeMd` boolean; the delegated-only rule; `expect`s for a lead with it and for a string value (`design.md#d-8`, INV-1) · small 6
+- [ ] 4.3 SKIPPED (D-19) `agents/plan-attacker.md`, `agents/gate-runner.md`, `tests/features/agent-contract.feature`: after a 4.1 pass, `omitClaudeMd: true`; the shared Scenario Outline beside 4.1's scenario, with their two rows (`design.md#d-8`, `design.md#d-9`) · small 2
+- [ ] 4.4 SKIPPED (D-19) `agents/verifier.md`, `agents/adversarial-reader.md`, `tests/features/agent-contract.feature`: as 4.3, two rows (`design.md#d-8`) · small 2
+- [x] 4.5 `docs/development/agent-template.md` (frontmatter table points to the schema; Goal and Stop in *Dispatch contract*; *Field adoption* row `omitClaudeMd` per 4.1's outcome), `docs/environment/token-setup.md` (its row per 4.1's outcome), `CHANGELOG.md` line (`design.md#d-1`, `design.md#d-8`) · small 0
 
 ## Open todos
 
