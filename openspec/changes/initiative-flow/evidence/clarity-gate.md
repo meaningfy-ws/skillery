@@ -18,6 +18,12 @@ Appetite MEDIUM: attack and both gate runs inline by the planner (P-0006). `desi
   the shared 1,591 bytes; D-5 `git switch -c <branch> origin/develop`; D-3 names the slicing record;
   D-7 adds "of archived epics" and "on <branch>:".
 
+- run 3, 2026-12-15, stage 2 added by the owner (DEC-15 to DEC-17, D-9, tasks 2.1 to 2.5, INV-5,
+  RISK-6, one spec requirement), inline on the new text only: 9.0/10, pass. Remaining gap accepted:
+  RISK-6, Orca's `contains=` matching is assumed, checked by task 2.4 with a removal fallback. To fit
+  the MEDIUM budget, examples, anti-patterns, two error rows and the open questions were shortened;
+  D-1 to D-8 unchanged (stage 1 builds from them).
+
 Scenario sign-off by the owner: skipped (R-0033); the scenarios are the spec deltas' `#### Scenario:`
 blocks and `tests/features/initiative-flow.feature` (task 1.6).
 Accepted gaps: none.
