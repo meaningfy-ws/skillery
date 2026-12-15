@@ -2,9 +2,44 @@
 # folders and never typed here (openspec/schemas/roadmap-schema.yaml, INV-1).
 # After a change here or in a change folder: make roadmap.
 schema: roadmap/1
+repository: meaningfy-ws/skillery
+# The priority groups, in the order the page shows them. An EPIC takes its initiative's `group`
+# unless it names its own; an issue names its group. EPICs already archived are listed by the page
+# in a derived "Implemented EPICs" group, whatever group they name here.
+groups:
+  - id: critical
+    title: Critical, top priority EPICs
+    kind: epics
+  - id: normal
+    title: Normal priority EPICs
+    kind: epics
+  - id: tickets
+    title: Tickets and issues
+    kind: issues
+  - id: deferred-epics
+    title: Deferred EPICs
+    kind: epics
+  - id: deferred-issues
+    title: Deferred issues
+    kind: issues
+# Tickets with no change folder; `number` (the GitHub issue) is optional.
+issues:
+  - id: navigator-doc-stage-merge
+    title: "`docs/environment/navigator.md` still says a stage merge offers no fresh session (the code does)."
+    group: tickets
+  - id: changelog-session-highlight
+    title: "The `CHANGELOG.md` 4.1.0 highlight says one session per EPIC; it is one per stage."
+    group: tickets
+  - id: stage-sessions-deviations-leftover
+    title: "The leftover `openspec/changes/stage-sessions/deviations.md` after its archive."
+    group: tickets
+  - id: epic-delivery-docs-review-set
+    title: "`epic-delivery` docs stage: say that the code review set is skipped."
+    group: tickets
 initiatives:
   - id: token-economy-mvp
     title: Token economy, MVP (owner, 2026-12-15)
+    group: normal
     notes:
       - Every EPIC is shaped in its own fresh session, then planned in another, then delivered one stage per session (`epic-planning`, `epic-delivery`).
       - "PLANs are derived just in time: an EPIC is planned while the one before it is in delivery, never all at once. The eight MVP PLANs are the exception: the owner had them all shaped and planned in one session on 2026-12-15, so each is re-checked against its predecessors before its delivery."
@@ -38,6 +73,7 @@ initiatives:
 
   - id: spine
     title: The spine of the roadmap and the initiative flow
+    group: normal
     epics:
       - id: initiative-flow
         summary: How an initiative flows through branches, EPIC order and stage PRs.
@@ -60,6 +96,7 @@ initiatives:
 
   - id: token-economy-next
     title: Token economy, after the MVP (candidates, no proposal yet)
+    group: normal
     epics:
       - id: review-profiles
         summary: A `## Review profile` in every producing practice, and its check (R2, SK-5).
@@ -120,15 +157,12 @@ initiatives:
 
   - id: other-open
     title: Other open changes
+    group: normal
     notes:
       - "`evidence-scope`: deliver early; `scenario-runner` scores rest on it."
       - "`evaluate-catalogue`: re-shaped to start after `scenario-runner` (owner, 2026-12-15)."
       - "`context-economy`: its measurements are `scenario-runner`'s first baseline; its `omitClaudeMd` question moved to `agent-contract`."
       - "`commercial-portfolio`: deferred, outside the token-economy initiative."
-      - "Direct fix, no EPIC: `docs/environment/navigator.md` still says a stage merge offers no fresh session (the code does)."
-      - "Direct fix, no EPIC: the `CHANGELOG.md` 4.1.0 highlight says one session per EPIC; it is one per stage."
-      - "Direct fix, no EPIC: the leftover `openspec/changes/stage-sessions/deviations.md` after its archive."
-      - "Direct fix, no EPIC: `epic-delivery` docs stage: say that the code review set is skipped."
     epics:
       - id: evidence-scope
         summary: A pass says what it covers; a rule with one reference file.
@@ -142,3 +176,4 @@ initiatives:
       - id: commercial-portfolio
         summary: More than one commercial package, with a package structure.
         starts_after: []
+        group: deferred-epics

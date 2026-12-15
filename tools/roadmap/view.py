@@ -31,7 +31,8 @@ class EpicRow:
     chips: list[Chip]
     stages_done: int
     stages_total: int
-    past: bool  # archived: the page can hide it
+    implemented: bool  # archived: the page lists it in the implemented group, not in its own
+    initiative: str  # title of the initiative that lists it
     state: str = ""  # what the change's hand-over says was done; empty without one
 
 
@@ -46,19 +47,42 @@ class Entry:
 
 
 @dataclass(frozen=True)
-class Block:
-    """One initiative of the roadmap file."""
+class IssueRow:
+    """A ticket of the roadmap file; it has no change folder, so no position."""
+
+    id: str
+    title: str
+    number: int | None
+    href: str | None  # the GitHub issue, when the file names the repository and the number
+
+
+@dataclass(frozen=True)
+class Group:
+    """One priority group, in file order. A group of kind `epics` holds EPIC rows (not the implemented
+    ones), a group of kind `issues` holds issue rows."""
+
+    id: str
+    title: str
+    kind: str
+    epics: list[EpicRow]
+    issues: list[IssueRow]
+
+
+@dataclass(frozen=True)
+class Initiative:
+    """One initiative of the roadmap file: what it says about its EPICs."""
 
     id: str
     title: str
     notes: list[str]
     branch: str | None
-    epics: list[EpicRow]
 
 
 @dataclass(frozen=True)
 class View:
-    initiatives: list[Block]
+    groups: list[Group]
+    implemented: list[EpicRow]  # the archived EPICs, whatever their group
+    initiatives: list[Initiative]
     waves: int
     stages_done: int
     stages_total: int
@@ -69,7 +93,7 @@ class View:
 
     @property
     def epics(self) -> list[EpicRow]:
-        return [e for block in self.initiatives for e in block.epics]
+        return [e for group in self.groups for e in group.epics] + self.implemented
 
     @property
     def epics_total(self) -> int:

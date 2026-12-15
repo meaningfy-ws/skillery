@@ -57,10 +57,6 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 - `evaluate-catalogue`: re-shaped to start after `scenario-runner` (owner, 2026-12-15).
 - `context-economy`: its measurements are `scenario-runner`'s first baseline; its `omitClaudeMd` question moved to `agent-contract`.
 - `commercial-portfolio`: deferred, outside the token-economy initiative.
-- Direct fix, no EPIC: `docs/environment/navigator.md` still says a stage merge offers no fresh session (the code does).
-- Direct fix, no EPIC: the `CHANGELOG.md` 4.1.0 highlight says one session per EPIC; it is one per stage.
-- Direct fix, no EPIC: the leftover `openspec/changes/stage-sessions/deviations.md` after its archive.
-- Direct fix, no EPIC: `epic-delivery` docs stage: say that the code review set is skipped.
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
@@ -68,6 +64,13 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 3 | [`evaluate-catalogue`](../../openspec/changes/evaluate-catalogue/proposal.md) | MEDIUM | `scenario-runner` | delivering stage 3 of 5 | — | Measured revision of the catalogue on Haiku, in gated batches. |
 | 1 | [`context-economy`](../../openspec/changes/context-economy/proposal.md) | — | none | sliced | — | Evidence stage, the measurement of token use across sessions. |
 | 1 | [`commercial-portfolio`](../../openspec/changes/commercial-portfolio/proposal.md) | LARGE | none | delivering stage 1 of 5 | — | More than one commercial package, with a package structure. |
+
+## Tickets and issues
+
+- `docs/environment/navigator.md` still says a stage merge offers no fresh session (the code does).
+- The `CHANGELOG.md` 4.1.0 highlight says one session per EPIC; it is one per stage.
+- The leftover `openspec/changes/stage-sessions/deviations.md` after its archive.
+- `epic-delivery` docs stage: say that the code review set is skipped.
 
 ## Dependencies
 

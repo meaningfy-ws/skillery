@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.test_roadmap import _change, _doc, _epic, _pos, _repo, _write_yaml
+from tests.test_roadmap import _change, _doc, _epic, _issue, _pos, _repo, _write_yaml
 from tools.roadmap import derive as roadmap, page as roadmap_page
 
 REPO = Path(__file__).resolve().parents[1]
@@ -247,31 +247,95 @@ def test_page_is_self_contained(tmp_path):
     assert "<link" not in page and "@import" not in page
 
 
-def _past_html(tmp_path):
+def _grouped(tmp_path):
+    """A critical EPIC, a normal one, an implemented one, a deferred one, a ticket and a deferred issue."""
     _change(tmp_path, "old", tasks="## 1. A\n\n- [x] 1.1 a\n", archived="2026-01-02")
     _change(tmp_path, "alpha", tasks=_TASKS)
-    return roadmap_page.render_html(_view(tmp_path, _doc(_epic("old"), _epic("alpha"))))
+    doc = _doc(
+        _epic("alpha", group="critical"), _epic("old"), _epic("beta"), _epic("later", group="deferred-epics"),
+        issues=[_issue("fix-it", number=7), _issue("park-it", group="deferred-issues")],
+    )
+    doc["groups"] += [
+        {"id": "deferred-epics", "title": "Deferred EPICs", "kind": "epics"},
+        {"id": "deferred-issues", "title": "Deferred issues", "kind": "issues"},
+    ]
+    return doc
 
 
-def test_page_has_the_three_controls(tmp_path):
-    page = _past_html(tmp_path)
-    assert 'id="tpast"' in page and "Show past EPICs (1)" in page
+def _ids(rows):
+    return [r.id for r in rows]
+
+
+def test_view_groups_follow_the_file_and_hold_their_epics_and_issues(tmp_path):
+    view = _view(tmp_path, _grouped(tmp_path))
+    by = {g.id: g for g in view.groups}
+    assert [g.id for g in view.groups] == ["critical", "normal", "tickets", "deferred-epics", "deferred-issues"]
+    assert _ids(by["critical"].epics) == ["alpha"] and _ids(by["normal"].epics) == ["beta"]
+    assert _ids(by["deferred-epics"].epics) == ["later"]
+    assert _ids(by["tickets"].issues) == ["fix-it"] and _ids(by["deferred-issues"].issues) == ["park-it"]
+
+
+def test_an_archived_epic_is_implemented_and_leaves_its_group(tmp_path):
+    view = _view(tmp_path, _grouped(tmp_path))
+    assert _ids(view.implemented) == ["old"]
+    assert "old" not in [e.id for g in view.groups for e in g.epics]
+    assert (view.epics_total, view.epics_archived) == (4, 1)
+
+
+def test_a_row_names_its_initiative(tmp_path):
+    view = _view(tmp_path, _grouped(tmp_path))
+    assert {e.initiative for e in view.epics} == {"Init"}
+
+
+def test_an_issue_links_to_github_only_with_a_repository_and_a_number(tmp_path):
+    doc = _grouped(tmp_path)
+    plain = {i.id: i.href for g in _view(tmp_path, doc).groups for i in g.issues}
+    doc["repository"] = "owner/name"
+    linked = {i.id: i.href for g in _view(tmp_path, doc).groups for i in g.issues}
+    assert plain == {"fix-it": None, "park-it": None}
+    assert linked == {"fix-it": "https://github.com/owner/name/issues/7", "park-it": None}
+
+
+def test_page_has_a_fold_per_group_and_the_implemented_one_is_collapsed(tmp_path):
+    page = roadmap_page.render_html(_view(tmp_path, _grouped(tmp_path)))
+    for title in ("Critical", "Normal", "Tickets", "Deferred EPICs", "Deferred issues"):
+        assert f"<summary>{title}" in page
+    assert page.count('<details class="grp" open>') == 5
+    assert '<details class="grp implemented">' in page and "Implemented EPICs" in page
+    assert page.index("<summary>Deferred issues") < page.index("Implemented EPICs")
+
+
+def test_an_empty_group_says_so(tmp_path):
+    doc = _doc(_epic("alpha"))
+    page = roadmap_page.render_html(_view(tmp_path, doc))
+    assert "No EPICs in this group." in page and "No issues in this group." in page
+
+
+def test_issues_render_as_a_list_with_a_link_and_escaped_text(tmp_path):
+    doc = _grouped(tmp_path)
+    doc["repository"] = "owner/name"
+    doc["issues"][1]["title"] = "<b>x</b>"
+    page = roadmap_page.render_html(_view(tmp_path, doc))
+    assert '<a href="https://github.com/owner/name/issues/7">#7</a>' in page
+    assert "&lt;b&gt;x&lt;/b&gt;" in page and "<b>x</b>" not in page
+
+
+def test_initiative_notes_and_branch_sit_in_their_own_fold(tmp_path):
+    doc = _grouped(tmp_path)
+    doc["initiatives"][0].update(notes=["a note"], branch="feature/x")
+    page = roadmap_page.render_html(_view(tmp_path, doc))
+    assert "a note" in page and "feature/x" in page and page.index("a note") > page.index("Implemented EPICs")
+
+
+def test_page_has_the_two_controls(tmp_path):
+    page = roadmap_page.render_html(_view(tmp_path, _grouped(tmp_path)))
     assert 'id="tall"' in page and "Expand all groups" in page
     assert 'id="tnone"' in page and "Collapse all groups" in page
+    assert "tpast" not in page and "hide-past" not in page
 
 
 def test_controls_are_hidden_until_the_script_runs(tmp_path):
-    assert '<div class="bar" hidden>' in _past_html(tmp_path)
-
-
-def test_only_archived_epics_are_past(tmp_path):
-    page = _past_html(tmp_path)
-    assert page.count('<tr class="past">') == 1
-    assert page.index('<tr class="past">') < page.index("alpha") < page.index("</table>")
-
-
-def test_every_group_is_open_without_the_script(tmp_path):
-    assert '<details class="grp" open>' in _past_html(tmp_path)
+    assert '<div class="bar" hidden>' in roadmap_page.render_html(_view(tmp_path, _grouped(tmp_path)))
 
 
 def test_page_says_it_is_generated(tmp_path):

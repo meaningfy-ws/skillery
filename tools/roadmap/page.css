@@ -25,7 +25,8 @@ i.wait,.pbar i.wait,.dot.wait{background:var(--wait);opacity:.45}
 .bar button{font:600 13px Inter,system-ui,sans-serif;color:var(--ink);background:var(--lane);border:1px solid var(--rule);border-radius:6px;padding:10px 14px;cursor:pointer;min-height:44px}
 .bar button[aria-pressed=true]{border-color:var(--build);color:var(--build)}
 .bar button:focus-visible{outline:2px solid var(--build);outline-offset:2px}
-.hide-past tr.past{display:none}
+.none{margin:8px;color:var(--mute);font-size:13px}
+.initiatives li ul{margin:4px 0 8px}
 .grp{margin:0 0 20px}
 .grp>summary{cursor:pointer;display:flex;align-items:center;gap:8px;background:var(--lane);font:700 14px/1.2 system-ui,sans-serif;padding:10px 8px;border-radius:6px}
 .grp>summary:focus-visible{outline:2px solid var(--build);outline-offset:2px}

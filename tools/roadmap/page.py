@@ -10,7 +10,7 @@ import re
 from html import escape
 from pathlib import Path
 
-from tools.roadmap.view import Block, Chip, EpicRow, View
+from tools.roadmap.view import Chip, EpicRow, Group, IssueRow, View
 
 CSS_PATH = Path(__file__).with_name("page.css")
 JS_PATH = Path(__file__).with_name("page.js")
@@ -40,6 +40,7 @@ def _epic_cell(row: EpicRow) -> str:
     progress = f'<span class="pc">{row.stages_done}/{row.stages_total}</span>' if row.stages_total else ""
     after = f"<small>after {', '.join(map(escape, row.after))}</small>" if row.after else ""
     size = f" · {escape(row.appetite)}" if row.appetite else ""
+    size += f" · {_text(row.initiative)}"
     state = f'<p class="state">{_text(row.state)}</p>' if row.state else ""
     return (
         f'<th scope="row" class="ep">{progress}<b>{name}</b><small>{escape(row.position)}{size}</small>'
@@ -53,22 +54,66 @@ def _row(row: EpicRow, waves: int) -> str:
     for wave in range(1, waves + 1):
         chips = "".join(_chip(c) for c in row.chips) if wave == row.wave else ""
         cells.append(f"<td>{chips}</td>")
-    return f"<tr{' class=\"past\"' if row.past else ''}>{_epic_cell(row)}{''.join(cells)}</tr>"
+    return f"<tr>{_epic_cell(row)}{''.join(cells)}</tr>"
 
 
-def _initiative(block: Block, waves: int) -> str:
-    done = sum(e.stages_done for e in block.epics)
-    total = sum(e.stages_total for e in block.epics)
-    notes = "".join(f"<li>{_text(n)}</li>" for n in block.notes)
-    branch = f"<p>Branch: <code>{escape(block.branch)}</code></p>" if block.branch else ""
+def _table(rows: list[EpicRow], waves: int) -> str:
     head = "".join(f'<th scope="col">Wave {w}</th>' for w in range(1, waves + 1))
-    body = "".join(_row(e, waves) for e in block.epics)
+    body = "".join(_row(e, waves) for e in rows)
     return (
-        f'<details class="grp" open><summary>{_text(block.title)}'
-        f'<span class="sum">{len(block.epics)} EPICs · {done}/{total} stages done</span></summary>'
-        f"{branch}{f'<ul class=notes>{notes}</ul>' if notes else ''}"
         f'<div class="scroll"><table><thead><tr><th scope="col">EPIC</th>{head}</tr></thead>'
-        f"<tbody>{body}</tbody></table></div></details>"
+        f"<tbody>{body}</tbody></table></div>"
+    )
+
+
+def _stage_sum(rows: list[EpicRow]) -> str:
+    done, total = sum(e.stages_done for e in rows), sum(e.stages_total for e in rows)
+    return f"{len(rows)} EPICs · {done}/{total} stages done"
+
+
+def _issue(issue: IssueRow) -> str:
+    number = f"#{issue.number}" if issue.number else ""
+    ref = f'<a href="{escape(issue.href)}">{number}</a>' if issue.href else number
+    return f"<li>{ref + ' ' if ref else ''}{_text(issue.title)}</li>"
+
+
+def _group(group: Group, waves: int) -> str:
+    """One priority group: a table of its EPICs or a list of its issues, open without the script."""
+    if group.kind == "issues":
+        summary = f"{len(group.issues)} issues"
+        body = (
+            f"<ul class=notes>{''.join(_issue(i) for i in group.issues)}</ul>"
+            if group.issues else "<p class=none>No issues in this group.</p>"
+        )
+    else:
+        summary = _stage_sum(group.epics)
+        body = _table(group.epics, waves) if group.epics else "<p class=none>No EPICs in this group.</p>"
+    return (
+        f'<details class="grp" open><summary>{_text(group.title)}<span class="sum">{summary}</span></summary>'
+        f"{body}</details>"
+    )
+
+
+def _implemented(view: View) -> str:
+    """The archived EPICs, folded: the one group that starts closed."""
+    if not view.implemented:
+        return ""
+    return (
+        f'<details class="grp implemented"><summary>Implemented EPICs<span class="sum">'
+        f"{_stage_sum(view.implemented)}</span></summary>{_table(view.implemented, view.waves)}</details>"
+    )
+
+
+def _initiatives(view: View) -> str:
+    """What each initiative says about its EPICs: notes and branch, folded."""
+    items = []
+    for init in view.initiatives:
+        branch = f" · branch <code>{escape(init.branch)}</code>" if init.branch else ""
+        notes = "".join(f"<li>{_text(n)}</li>" for n in init.notes)
+        items.append(f"<li><b>{_text(init.title)}</b>{branch}{f'<ul>{notes}</ul>' if notes else ''}</li>")
+    return (
+        '<details class="grp initiatives"><summary>Initiatives<span class="sum">'
+        f"{len(view.initiatives)} initiatives</span></summary><ul class=notes>{''.join(items)}</ul></details>"
     )
 
 
@@ -96,7 +141,6 @@ def _controls(view: View) -> str:
     """The buttons the script brings to life; hidden, so a page without script shows no dead button."""
     return (
         '<div class="bar" hidden>'
-        f'<button id="tpast" aria-pressed="false">Show past EPICs ({view.epics_archived})</button>'
         '<button id="tall">Expand all groups</button>'
         '<button id="tnone">Collapse all groups</button></div>'
     )
@@ -126,7 +170,7 @@ def render_html(view: View, css: str | None = None, js: str | None = None) -> st
     """The roadmap page for a view."""
     style = css if css is not None else CSS_PATH.read_text(encoding="utf-8")
     script = js if js is not None else JS_PATH.read_text(encoding="utf-8")
-    sections = "".join(_initiative(block, view.waves) for block in view.initiatives)
+    sections = "".join(_group(group, view.waves) for group in view.groups) + _implemented(view) + _initiatives(view)
     return (
         '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'

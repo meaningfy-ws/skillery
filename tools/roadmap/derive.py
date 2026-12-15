@@ -37,13 +37,43 @@ def _epics(doc):
     return [e for init in doc["initiatives"] for e in init["epics"]]
 
 
+def epic_group(initiative: dict, epic: dict) -> str | None:
+    """The group of an EPIC: its own `group`, else its initiative's."""
+    return epic.get("group") or initiative.get("group")
+
+
+def _group_errors(doc) -> list[str]:
+    """Every EPIC resolves to a group of kind epics, every issue to one of kind issues; group ids are unique."""
+    errors, kinds = [], {}
+    for group in doc["groups"]:
+        if group["id"] in kinds:
+            errors.append(f"{ROADMAP_FILE}: duplicate group id {group['id']} — fix: keep one group per id")
+        kinds.setdefault(group["id"], group["kind"])
+
+    def check(what: str, name: str, group: str | None, kind: str) -> None:
+        if group is None:
+            errors.append(f"{ROADMAP_FILE}: {what} {name} has no group — fix: set `group` on it or on its initiative")
+        elif group not in kinds:
+            errors.append(f"{ROADMAP_FILE}: {what} {name} is in unknown group {group} — fix: add the group or name another")
+        elif kinds[group] != kind:
+            errors.append(f"{ROADMAP_FILE}: {what} {name} is in group {group} (kind {kinds[group]}) — fix: a group of kind {kind} holds it")
+
+    for init in doc["initiatives"]:
+        for epic in init["epics"]:
+            check("EPIC", epic["id"], epic_group(init, epic), "epics")
+    for issue in doc.get("issues", []):
+        check("issue", issue["id"], issue["group"], "issues")
+    return errors
+
+
 def _graph_errors(doc) -> list[str]:
     errors, seen = [], set()
-    # one id namespace: initiatives and EPICs
-    for entry in [*doc["initiatives"], *_epics(doc)]:
+    # one id namespace: initiatives, EPICs and issues
+    for entry in [*doc["initiatives"], *_epics(doc), *doc.get("issues", [])]:
         if entry["id"] in seen:
             errors.append(f"{ROADMAP_FILE}: duplicate id {entry['id']} — fix: keep one entry per id")
         seen.add(entry["id"])
+    errors.extend(_group_errors(doc))
     epic_ids = {e["id"] for e in _epics(doc)}
     deps = {}
     for epic in _epics(doc):
@@ -403,7 +433,16 @@ def _log(doc, found: Changes) -> list[model.Entry]:
     return sorted(sorted(entries, key=lambda e: e.id), key=lambda e: e.date, reverse=True)  # newest first, ties A to Z
 
 
-def _epic_row(repo: Path, epic: dict, found: Changes, wave: int, pos: Position, finished: set[str]) -> model.EpicRow:
+def _issue_row(issue: dict, repository: str | None) -> model.IssueRow:
+    """An issue links to GitHub only when the file names the repository and the issue's number."""
+    number = issue.get("number")
+    href = f"https://github.com/{repository}/issues/{number}" if repository and number else None
+    return model.IssueRow(issue["id"], issue["title"], number, href)
+
+
+def _epic_row(
+    repo: Path, epic: dict, found: Changes, wave: int, pos: Position, finished: set[str], initiative: str
+) -> model.EpicRow:
     """One EPIC of the view: its position, its appetite and one chip per stage."""
     id_ = epic["id"]
     listed = stages(repo, id_, found)
@@ -420,7 +459,8 @@ def _epic_row(repo: Path, epic: dict, found: Changes, wave: int, pos: Position, 
         chips=chips,
         stages_done=sum(c.state == "done" for c in chips) if listed else 0,
         stages_total=len(listed),
-        past=id_ in found.archived,
+        implemented=id_ in found.archived,
+        initiative=initiative,
         state=handover_state(_folder(id_, found)),
     )
 
@@ -431,26 +471,36 @@ def view(repo: Path, doc, found: Changes | None = None) -> model.View:
     wave = waves(doc)
     pos = {e["id"]: position(repo, e["id"], found) for e in _epics(doc)}
     finished = {i for i, p in pos.items() if i in found.archived or p.label == "delivered"}
-    blocks = [
-        model.Block(
-            init["id"],
-            init["title"],
-            init.get("notes", []),
-            init.get("branch"),
-            [_epic_row(repo, e, found, wave[e["id"]], pos[e["id"]], finished) for e in init["epics"]],
-        )
+    rows = [  # (group id, row), in file order
+        (epic_group(init, e), _epic_row(repo, e, found, wave[e["id"]], pos[e["id"]], finished, init["title"]))
         for init in doc["initiatives"]
+        for e in init["epics"]
     ]
-    every = [r for b in blocks for r in b.epics]
+    issues = doc.get("issues", [])
+    groups = [
+        model.Group(
+            g["id"],
+            g["title"],
+            g["kind"],
+            [r for gid, r in rows if gid == g["id"] and not r.implemented],
+            [_issue_row(i, doc.get("repository")) for i in issues if i["group"] == g["id"]],
+        )
+        for g in doc["groups"]
+    ]
+    every = [r for _, r in rows]
     counted = [c for r in every if r.stages_total for c in r.chips]
     return model.View(
-        initiatives=blocks,
+        groups=groups,
+        implemented=[r for r in every if r.implemented],
+        initiatives=[
+            model.Initiative(i["id"], i["title"], i.get("notes", []), i.get("branch")) for i in doc["initiatives"]
+        ],
         waves=max(wave.values(), default=1),
         stages_done=sum(c.state == "done" for c in counted),
         stages_total=len(counted),
         stages_building=sum(c.state == "build" for c in counted),
         stages_ready=sum(c.state == "ready" for c in counted),
-        epics_archived=sum(r.id in found.archived for r in every),
+        epics_archived=sum(r.implemented for r in every),
         log=_log(doc, found),
     )
 
@@ -512,6 +562,10 @@ def render(repo: Path, doc, found: Changes | None = None) -> str:
                 f"| {pos[i].label} | {branch} | {_cell(e['summary'])} |"
             )
         out.append("")
+    for group in doc["groups"]:
+        listed = [i for i in doc.get("issues", []) if i["group"] == group["id"]]
+        if listed:
+            out += [f"## {group['title']}", ""] + [f"- {_cell(i['title'])}" for i in listed] + [""]
     out += ["## Dependencies", "", "```mermaid", "flowchart LR"]
     for g, init in enumerate(doc["initiatives"]):
         out.append(f'  subgraph g{g}["{init["title"].replace(chr(34), chr(39))}"]')
