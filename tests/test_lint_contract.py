@@ -54,8 +54,9 @@ def row(id_: str, fn: str, level: str = "blocking") -> str:
     )
 
 
-def test_shipped_registry_loads_with_no_rows():
-    assert load_registry(Path(contract.__file__).with_name("registry.yaml")) == []
+def test_shipped_registry_loads_and_every_row_cites_a_requirement():
+    rows = load_registry(Path(contract.__file__).with_name("registry.yaml"))
+    assert all(r.requirement for r in rows)
 
 
 def test_load_registry_reads_rows(tmp_path):

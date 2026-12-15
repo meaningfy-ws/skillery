@@ -1,1 +1,5 @@
-checks: []
+checks:
+  - id: check_cites_requirement
+    function: tools.repo_lint.checks.contract_checks:check_cites_requirement
+    requirement: LI-2
+    level: blocking
