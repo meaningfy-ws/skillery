@@ -1,3 +1,29 @@
-#!/bin/sh
-# placeholder until task 1.11
-exit 0
+#!/usr/bin/env python3
+"""Score the work folder (the current directory): four checks on proposal.md, divided by four."""
+import re
+from pathlib import Path
+
+proposal = Path("proposal.md")
+text = proposal.read_text() if proposal.is_file() else ""
+
+
+def section_body(title):
+    """The non-blank lines under the heading whose text contains `title`, up to the next heading."""
+    body, inside = [], False
+    for line in text.splitlines():
+        if re.match(r"#+\s", line):
+            inside = title in line.lower()
+        elif inside and line.strip():
+            body.append(line)
+    return body
+
+
+decisions = len(re.findall(r"\bDEC-\d+", text))
+checks = [
+    proposal.is_file(),
+    bool(re.search(r"appetite", text, re.I)) and bool(section_body("appetite") or re.search(r"appetite\W+\w", text, re.I)),
+    bool(section_body("no-go") or section_body("no go")),
+    decisions > 0,
+]
+print(f"score: {sum(checks) / len(checks):.2f}")
+print(f"decisions: {decisions}")
