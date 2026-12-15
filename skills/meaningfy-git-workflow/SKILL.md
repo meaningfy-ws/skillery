@@ -6,10 +6,9 @@ metadata:
   purpose: software-development
   area: coding
   subject: git-release
-  posture: precise
+  type: practice
   stage: build
   maturity: stable
-  invocation: entry
 ---
 
 # Meaningfy Git Workflow

@@ -20,7 +20,6 @@ metadata:
   purpose: content
   area: cross-cutting
   subject: generic
-  posture: reusable
   stage: any
   maturity: experimental
 ---

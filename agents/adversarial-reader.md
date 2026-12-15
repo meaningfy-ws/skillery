@@ -18,7 +18,6 @@ metadata:
   purpose: content
   area: cross-cutting
   subject: generic
-  posture: precise
   stage: verify
   maturity: experimental
 ---

@@ -6,10 +6,9 @@ metadata:
   purpose: knowledge
   area: cross-cutting
   subject: generic
-  posture: precise
+  type: methodology
   stage: any
   maturity: experimental
-  invocation: entry
 ---
 
 # Rule Learner
