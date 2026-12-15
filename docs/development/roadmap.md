@@ -53,9 +53,11 @@ Appetites are provisional until each EPIC is shaped.
 
 ## Direct fixes, no EPIC
 
+The audit's "six skills without a trigger probe" (F-8) is not a fix: they are procedures, never
+listed, and their probes were removed on purpose (`d4375d32`); `lint-contract` DEC-9 reports them as
+exempt instead.
+
 - `docs/environment/navigator.md` still says a stage merge offers no fresh session (the code does).
 - `CHANGELOG.md` 4.1.0 highlight says "one session per EPIC"; it is one per stage.
 - The leftover `openspec/changes/stage-sessions/deviations.md` after its archive.
-- Trigger probes for `rule-steward`, `session-retrospective`, `vault-daily`, `vault-promote`,
-  `vault-setup`, `vault-tidy`.
 - `epic-delivery` docs stage: say that the code review set is skipped.
