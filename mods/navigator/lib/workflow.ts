@@ -16,11 +16,12 @@ const isStr = (v: unknown): v is string => typeof v === 'string' && v !== ''
 const isStrs = (v: unknown) => Array.isArray(v) && v.every(isStr)
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
-const TOP = ['name', 'title', 'owner', 'provisional', 'mode', 'stage', 'extends', 'activate', 'variants', 'phases', 'gates',
+// The four key sets are exported for the pin to tests/fixtures/workflow-schema-keys.json (D-4).
+export const TOP_KEYS = ['name', 'title', 'owner', 'provisional', 'mode', 'stage', 'extends', 'activate', 'variants', 'phases', 'gates',
   'reviews', 'roles', 'replaces', 'planDrift', 'decisions']
-const PHASE_KEYS = ['id', 'owner', 'expect', 'allow', 'gates', 'enter', 'criteria', 'deny', 'loads', 'proponent', 'opponent', 'model', 'next']
-const MODELS = ['opus', 'sonnet', 'haiku']
-const TRIGGERS = ['continue', 'developer', 'merge', 'ci', 'schedule', 'webhook', 'none']
+export const PHASE_KEYS = ['id', 'owner', 'expect', 'allow', 'gates', 'enter', 'criteria', 'deny', 'loads', 'proponent', 'opponent', 'model', 'next']
+export const MODELS = ['opus', 'sonnet', 'haiku']
+export const TRIGGERS = ['continue', 'developer', 'merge', 'ci', 'schedule', 'webhook', 'none']
 const LOADS = /^[a-z0-9-]+(\/[^\s]+)?$/
 const OPPONENTS = ['role', 'human', 'none_yet']
 const REQUIRED = ['name', 'title', 'owner', 'activate', 'phases']
@@ -28,7 +29,7 @@ const REQUIRED = ['name', 'title', 'owner', 'activate', 'phases']
 /** The first error of a workflow object, or null. `partial` skips the required fields (an `extends` file). */
 export function workflowError(w: unknown, origin: Origin, partial = false): string | null {
   if (!isObj(w)) return 'not a JSON object'
-  const unknown = Object.keys(w).find(k => !TOP.includes(k))
+  const unknown = Object.keys(w).find(k => !TOP_KEYS.includes(k))
   if (unknown) return `unknown key '${unknown}'`
   if (!partial) {
     const missing = REQUIRED.find(k => !(k in w))
@@ -384,6 +385,8 @@ export function parseWorkflow(src: Source, origin: Origin): { workflow: Workflow
   } catch (e) {
     return { error: `workflow file ${src.path}: not JSON (${(e as Error).message})` }
   }
+  // A repository file with only a name overrides the default of that name: it extends it (design D-1).
+  if (origin === 'repo' && isObj(raw) && Object.keys(raw).length === 1 && isStr(raw.name)) raw = { ...raw, extends: raw.name }
   const partial = isObj(raw) && 'extends' in raw
   let file = raw
   if (!partial) { // a file with `extends` expands after the merge (D-3)
