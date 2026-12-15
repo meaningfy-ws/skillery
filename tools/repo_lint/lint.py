@@ -1164,37 +1164,6 @@ def duplicate_fact_candidates(repo: Path) -> list[str]:
     return out
 
 
-def trigger_probe_report(repo: Path) -> list[str]:
-    """Non-blocking trigger-probe harness (Q4.2=B). Deterministic checks only:
-    every probe's `expect` must name a real skill, and every skill should have at
-    least one probe (coverage). LLM trigger-matching stays out of CI. Returned
-    strings are advisory — surfaced in the assist section, never fail the build."""
-    fixtures = repo / "tests" / "trigger_probes.yaml"
-    if not fixtures.exists():
-        return []
-    try:
-        data = yaml.safe_load(fixtures.read_text(encoding="utf-8")) or {}
-    except yaml.YAMLError as exc:
-        return [f"trigger_probes.yaml failed to parse: {exc}"]
-    probes = data.get("probes", []) if isinstance(data, dict) else []
-    skills = set(_skill_dirs(repo))
-    out: list[str] = []
-    covered: set[str] = set()
-    procedures = _procedures(repo)
-    needs_probe = skills - procedures  # a procedure is never listed, so no probe fires it
-    for entry in probes:
-        expect = (entry or {}).get("expect")
-        if expect not in skills:
-            out.append(f"probe expects unknown skill '{expect}'")
-        elif expect in procedures:
-            out.append(f"probe expects procedure '{expect}', which is never listed")
-        else:
-            covered.add(expect)
-    for missing in sorted(needs_probe - covered):
-        out.append(f"skill '{missing}' has no trigger probe (coverage gap)")
-    return out
-
-
 def ownership_claim_report(repo: Path) -> list[str]:
     """Non-blocking single-owner tripwire (Q5.2=B). Flags when a NON-owner skill's
     SKILL.md contains a defining claim pattern for a capability owned elsewhere
@@ -2084,18 +2053,13 @@ METHOD_CHECKS = (
 )
 
 
-def _print_trigger_notes(repo: Path) -> None:
-    for label, notes in (
-        ("trigger-probe (Q4.2=B)", trigger_probe_report(repo)),
-        ("ownership-tripwire (Q5.2=B)", ownership_claim_report(repo)),
-        ("reciprocal-Related (DEC-12 advisory)", reciprocal_related_report(repo)),
-        ("lean body target", skill_size_report(repo)),
-        ("role-inventory roles without an agent", role_inventory_report(repo)),
-    ):
-        if notes:
-            print(f"\n(assist) {len(notes)} {label} note(s) — non-blocking:")
-            for n in notes:
-                print(f"  ? {n}")
+# Legacy advisory reports (label, function): run by `contract.run`, printed as non-blocking notes.
+ADVISORY_CHECKS = (
+    ("ownership-tripwire (Q5.2=B)", ownership_claim_report),
+    ("reciprocal-Related (DEC-12 advisory)", reciprocal_related_report),
+    ("lean body target", skill_size_report),
+    ("role-inventory roles without an agent", role_inventory_report),
+)
 
 
 # -------------------------------------------------------------- entrypoint
@@ -2103,28 +2067,34 @@ def main(argv: list[str] | None = None) -> int:
     args = list(argv or [])
     fix = "--fix" in args
     args = [a for a in args if a != "--fix"]
+    json_path = None
+    if "--json" in args:
+        i = args.index("--json")
+        if i + 1 >= len(args):
+            print("--json needs a path", file=sys.stderr)
+            return 1
+        json_path = Path(args[i + 1])
+        del args[i : i + 2]
     repo = Path(args[0]) if args else Path(__file__).resolve().parents[2]
     if fix:
         for f in normalize_spec_links(repo):
             print(f"fixed spec link: {f}")
-    problems: list[str] = []
-    for check in ALL_CHECKS:
-        for p in check(repo):
-            problems.append(f"{check.__name__}: {p}")
-    if problems:
-        print(f"FAIL — {len(problems)} problem(s):")
-        for p in problems:
-            print(f"  - {p}")
-        candidates = duplicate_fact_candidates(repo)
-        if candidates:
-            print(f"\n(assist) {len(candidates)} duplicate-fact candidate(s) for manual G-DUP review:")
-            for c in candidates:
-                print(f"  ? {c}")
-        _print_trigger_notes(repo)
+    from tools.repo_lint import contract  # inside main only: `checks/` modules may import `lint` (D-1)
+
+    try:
+        report = contract.run(repo)
+    except contract.RegistryError as exc:
+        print(exc)
         return 1
-    print("OK — repository self-consistent.")
-    _print_trigger_notes(repo)
-    return 0
+    candidates = duplicate_fact_candidates(repo) if report.exit_code else []
+    sys.stdout.write(contract.render_text(report, candidates))
+    if json_path is not None:
+        try:
+            contract.write_json(report, json_path)
+        except OSError as exc:
+            print(f"cannot write {json_path}: {exc.strerror or exc}", file=sys.stderr)
+            return 1
+    return report.exit_code
 
 
 if __name__ == "__main__":

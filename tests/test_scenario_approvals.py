@@ -119,7 +119,7 @@ def test_no_workflow_names_scenario_run():
 
 # ---- INV-1 property ----
 try:
-    from hypothesis import given, settings, strategies as st
+    from hypothesis import example, given, settings, strategies as st
 except ImportError:  # CI has no Hypothesis
     st = None
 
@@ -143,8 +143,8 @@ if st is not None:
         return out
 
     def oracle(rows, req):
-        if req["env"]:
-            return False
+        if req["env"] or sum(r["id"] == req["id"] for r in rows) > 1:
+            return False  # D-25: a duplicate id is ambiguous, so refused
         for r in rows:
             cap, ceil = r["cap"] / 4, r["ceiling"] / 4
             est = req["runs"] * (req["baseline"] if req["baseline"] is not None else cap)
@@ -161,7 +161,14 @@ if st is not None:
         "env": st.sampled_from([{}, {}, {}, {"CI": "true"}]),
     })
 
+    _ROW = {"date": 0, "id": "A-1", "scope": ["s/one"], "models": ["claude-opus-5-5"],
+            "runs": 1, "cap": 4, "ceiling": 40}
+    _REQ = {"id": "A-1", "scenario": "s/two", "models": ["claude-opus-5-5"], "runs": 1, "used": 0,
+            "spent": 0.0, "baseline": None, "env": {}}
+
     @settings(max_examples=400, deadline=None)
+    @example([_ROW, {**_ROW, "scope": ["s/one", "s/two"]}], _REQ)  # D-25: two rows, one id: refused
+    @example([{**_ROW, "scope": ["s/one", "s/two"]}, _ROW], _REQ)  # same, the covering row first
     @given(ROWS, REQ)
     def test_inv1_a_run_starts_only_with_a_dated_covering_row_and_no_ci(rows, req):
         try:

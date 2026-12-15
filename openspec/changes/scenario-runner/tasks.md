@@ -26,6 +26,9 @@
 
 ## 3. Stage 3: compare, accept, affected, upload, the delivery scenario, no model run (DEC-2, 4, 5, 8, 13, 20)
 
+- [ ] 3.0a Before any further model run (D-30): `shape-lint-size/score` reads `openspec/changes/*/proposal.md` and its prompt names `seed.md`; a score test on that layout (D-29) · small 0
+- [ ] 3.0b Before any further model run (D-30): the token scan in `run.py` fails closed when no token is read; the final record carries a `scanned` field and a token count; tests for both (`design.md#d-9`) · small 0
+- [ ] 3.0c Before any further model run (D-30): the deny probe covers `Glob`, `Edit` and `Write` as well as `Read` and `Grep`, recorded in `evidence/spike.md` · small 0
 - [ ] 3.1 `tools/scenarios/compare.py`, `tests/test_scenario_compare.py`: the D-8 order (`STALE`, `INSUFFICIENT`, tolerance, the DEC that names the scenario), the `covers:` line and non-`ok` count, on stub records; Example 2 as a test (`design.md#d-8`) · small 90
 - [ ] 3.2 `tools/scenarios/baseline.py`, `tests/test_scenario_baseline.py`: `accept` only for an allowed verdict; one example per INV-3 path (`design.md#d-9`, INV-3) · small 50
 - [ ] 3.3 `tools/scenarios/affected.py`, `tests/test_scenario_affected.py`: D-7 hashes against the baseline; the INV-4 property (`design.md#d-10`, INV-4) · small 40

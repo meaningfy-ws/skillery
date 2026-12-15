@@ -1,0 +1,41 @@
+# LI-2 fixture pair (design D-5, INV-1). The check reads the tree's own registry and catalogue.
+pass:
+  files:
+    skills/guardrails/assets/requirements.yaml: |
+      requirements:
+        - id: SK-2
+        - id: LI-2
+    tools/repo_lint/registry.yaml: |
+      checks:
+        - id: probe_coverage
+          function: tools.repo_lint.checks.probe_coverage:probe_coverage
+          requirement: SK-2
+          level: blocking
+fail:
+  files:
+    skills/guardrails/assets/requirements.yaml: |
+      requirements:
+        - id: SK-2
+        - id: LI-2
+    tools/repo_lint/registry.yaml: |
+      checks:
+        - id: planted_create
+          function: x:y
+          requirement: SK-99
+          level: blocking
+        - id: planted_update
+          function: x:y
+          level: blocking
+        - id: planted_replace
+          function: x:y
+          requirement: SK-2-renamed
+          level: blocking
+        - id: planted_delete
+          function: x:y
+          requirement: SK-7
+          level: blocking
+  expect:
+    - {file: tools/repo_lint/registry.yaml, message: "planted_create cites SK-99"}
+    - {file: tools/repo_lint/registry.yaml, message: "planted_update has no `requirement`"}
+    - {file: tools/repo_lint/registry.yaml, message: "planted_replace cites SK-2-renamed"}
+    - {file: tools/repo_lint/registry.yaml, message: "planted_delete cites SK-7"}

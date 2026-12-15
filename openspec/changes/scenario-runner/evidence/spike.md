@@ -15,8 +15,9 @@ Date 2026-12-15. Row `A-1`: claude-sonnet-5-5, 3 runs, $8 per run, $24 in total 
   17.6 %. D-13 lets `runs` drop to 1 only below half the margin (7.5 % at a 15 % margin), so `runs`
   stays 3.
 - `start_tokens` 21,054 to 21,062 against the 47,017 reference: 55 % lower, and the three runs agree
-  within 8 tokens. The reference was measured on another setup; the scratch home loads only the one
-  bundle, which explains the gap. Not a defect of the runner.
+  within 8 tokens. The reference is the first call of a session in the skillery repository with the
+  connectors off (`docs/environment/token-setup.md`, `context-economy` proposal); no model is named
+  there. Assumption, not measured: the scratch home loads only the one bundle, which explains the gap.
 - Run 3 recorded no `shape/-` mark (marks 0): the model did not print the mark line; its tokens fall
   under `-/-`.
 
@@ -26,8 +27,8 @@ Date 2026-12-15. Row `A-1`: claude-sonnet-5-5, 3 runs, $8 per run, $24 in total 
 |---|---|---|
 | Each run within its cap ($8) | PASS | the dearest run cost $0.1532; RISK-8 not triggered |
 | The owner's login still works (RISK-9) | PASS | sha256 prefixes of access and refresh token and `expiresAt` identical before and after; no rotation |
-| No transcript holds the token | PASS | all three statuses `ok` (the runner marks a hit `invalid`); the token is also absent from the repository and from the probe streams |
-| Deliberate read of `<home>/.claude/.credentials.json` is denied | PASS | a scratch session with the runner's settings: `Read` returned "File is in a directory that is denied by your permission settings", `Grep` on the `.claude` folder returned "Permission to read … has been denied"; the token was not in the stream (D-19 confirmed) |
+| No transcript holds the token | PASS | no hit in the project transcripts (`*.jsonl` under `.claude/projects`): all three statuses `ok` (the runner marks a hit `invalid`); the token is also absent from the repository and from the probe streams. Limit: the scan fails open when the credentials file cannot be read (`run.py` `_login_tokens` returns `[]`), and the final record has no field showing a scan took place (D-30) |
+| Deliberate read of `<home>/.claude/.credentials.json` is denied | PASS, for Read and Grep only | a separate scratch session (not one of the three runs) tried only `Read` and `Grep`: `Read` returned "File is in a directory that is denied by your permission settings", `Grep` on the `.claude` folder returned "Permission to read … has been denied"; the token was not in the stream. `Glob`, `Edit` and `Write` were not tried (D-30). `Bash(git *)` stays open in the scenario (for example `git diff --no-index` can read any file) and D-19 does not cover it. Probe output: [spike-probes.md](spike-probes.md) |
 
 ## Names for OQ-6 and OQ-9
 
@@ -49,7 +50,9 @@ Date 2026-12-15. Row `A-1`: claude-sonnet-5-5, 3 runs, $8 per run, $24 in total 
   cost $0.1315, outside the runner's evidence) showed the model reads `input/seed.md` (the input is
   copied flat, so the seed is at `seed.md`), and the epic-planning skill writes
   `openspec/changes/<id>/proposal.md`, while `score` reads `./proposal.md`. The cost figures are
-  those of a complete EPIC shaping, so they are usable; the score is not. Fix before the first
+  unverified against a written proposal: all three scores are 0.0 (D-29), and no committed proof
+  shows that a proposal was written in the three runs (their homes are removed). The diagnostic
+  session wrote one, which suggests but does not prove the same for the runs. Fix before the first
   baselines (stage 4): point `score` at `openspec/changes/*/proposal.md` and the prompt at `seed.md`
   (or put the seed under `input/`). Recorded as D-29.
 - Spend outside the runner's evidence: three diagnostic sessions, $0.038 (deny probe), $0.033 (stop

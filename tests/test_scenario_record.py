@@ -1,4 +1,8 @@
-"""Record, hash and spend of the scenario runner (design D-5, D-7, INV-2): one example per path."""
+"""Record, hash and spend of the scenario runner (design D-5, D-7, INV-2): one example per path.
+
+The fixture `fixtures/scenarios/spike-record.jsonl` is the spike's real record. Its score of 0.0 is
+meaningless until D-29 is fixed (the score script read the wrong layout); only its shape and costs count.
+"""
 import json
 from pathlib import Path
 

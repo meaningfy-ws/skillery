@@ -14,7 +14,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`economy-rules`](../../openspec/changes/archive/2026-12-15-economy-rules/) | LARGE | none | archived 2026-12-15 | — | The token-economy rules get their owners in the repository. |
-| 2 | [`lint-contract`](../../openspec/changes/lint-contract/proposal.md) | MEDIUM | `economy-rules` | gated 9.3 | — | A check contract and its harness for the repository lint. |
+| 2 | [`lint-contract`](../../openspec/changes/archive/2026-12-15-lint-contract/) | MEDIUM | `economy-rules` | archived 2026-12-15 | — | A check contract and its harness for the repository lint. |
 | 2 | [`scenario-runner`](../../openspec/changes/scenario-runner/proposal.md) | LARGE | `economy-rules` | delivering stage 3 of 4 | — | Behavioural evidence for skills, with a mock-scenario runner, a layout and a baseline store. |
 | 3 | [`skill-types`](../../openspec/changes/skill-types/proposal.md) | LARGE | `lint-contract` | gated 9 | — | The four skill types and their facets, migrated across all skills and agents. |
 | 3 | [`workflow-contract`](../../openspec/changes/workflow-contract/proposal.md) | LARGE | `lint-contract` | gated 9.0 | — | One workflow file shared by the skill prose, navigator and Orca. |
@@ -26,7 +26,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`initiative-flow`](../../openspec/changes/initiative-flow/proposal.md) | MEDIUM | none | delivering stage 2 of 2 | — | How an initiative flows through branches, EPIC order and stage PRs. |
+| 1 | [`initiative-flow`](../../openspec/changes/archive/2026-12-15-initiative-flow/) | MEDIUM | none | archived 2026-12-15 | — | How an initiative flows through branches, EPIC order and stage PRs. |
 | 1 | [`roadmap-spine`](../../openspec/changes/archive/2026-12-15-roadmap-spine/) | MEDIUM | none | archived 2026-12-15 | — | One roadmap file with a schema, a generated page and derived positions. |
 | 2 | `roadmap-dates` | SMALL | `roadmap-spine` | candidate | — | Real dates on the roadmap, when the owner supplies them (OQ-1). |
 | 2 | `roadmap-projection` | MEDIUM | `roadmap-spine` | candidate | — | Project the roadmap into spine-wired projects (OQ-2). |
@@ -75,7 +75,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 flowchart LR
   subgraph g0["Token economy, MVP (owner, 2026-12-15)"]
     n0["economy-rules<br/>archived 2026-12-15"]
-    n1["lint-contract<br/>gated 9.3"]
+    n1["lint-contract<br/>archived 2026-12-15"]
     n2["scenario-runner<br/>delivering stage 3 of 4"]
     n3["skill-types<br/>gated 9"]
     n4["workflow-contract<br/>gated 9.0"]
@@ -84,7 +84,7 @@ flowchart LR
     n7["orca-binding<br/>gated 9.1"]
   end
   subgraph g1["The spine of the roadmap and the initiative flow"]
-    n8["initiative-flow<br/>delivering stage 2 of 2"]
+    n8["initiative-flow<br/>archived 2026-12-15"]
     n9["roadmap-spine<br/>archived 2026-12-15"]
     n10["roadmap-dates<br/>candidate"]
     n11["roadmap-projection<br/>candidate"]
@@ -157,7 +157,7 @@ gantt
   todayMarker off
   section Token economy, MVP (owner, 2026-12-15)
   economy-rules · archived 2026-12-15 :done, t0, 0, 5d
-  lint-contract · gated 9.3 :t1, 432000, 3d
+  lint-contract · archived 2026-12-15 :done, t1, 432000, 3d
   scenario-runner · delivering stage 3 of 4 :active, t2, 432000, 5d
   skill-types · gated 9 :t3, 691200, 5d
   workflow-contract · gated 9.0 :t4, 691200, 5d
@@ -165,7 +165,7 @@ gantt
   dependency-lint · gated 9.0 :t6, 1123200, 5d
   orca-binding · gated 9.1 :t7, 1123200, 3d
   section The spine of the roadmap and the initiative flow
-  initiative-flow · delivering stage 2 of 2 :active, t8, 0, 3d
+  initiative-flow · archived 2026-12-15 :done, t8, 0, 3d
   roadmap-spine · archived 2026-12-15 :done, t9, 0, 3d
   roadmap-dates · candidate :t10, 259200, 2d
   roadmap-projection · candidate :t11, 259200, 3d
