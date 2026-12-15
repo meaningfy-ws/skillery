@@ -8,7 +8,7 @@
 catalogue agent declares. Every new check follows `../lint-contract/design.md#the-check-contract`
 (X-4): registry row, `checks/<module>.py` function returning `CheckResult`, fixture
 `tests/lint_fixtures/<id>.yaml`. Requirement ids from `requirements.yaml` (economy-rules D-2): SY-2,
-C3, BU-5, BU-4. GitNexus (index 64 commits behind, indicative): impact lines per task in `tasks.md`.
+C3, BU-5, BU-4. Impact: per task.
 
 ## Goals / Non-Goals
 
@@ -19,12 +19,12 @@ C3, BU-5, BU-4. GitNexus (index 64 commits behind, indicative): impact lines per
 
 ### D-1
 
-**Schema (DEC-2, DEC-13).** `skills/guardrails/assets/schemas/agent.schema.json`, draft 2020-12,
-`$id` `agent.schema.json`, top level `additionalProperties: false`. Required `name`, `description`,
+**Schema (DEC-2, DEC-13; X-11).** `skills/guardrails/assets/schemas/agent.schema.yaml`, JSON Schema
+draft 2020-12 written in YAML (`yaml.safe_load`), `$id` `agent.schema.yaml`, top level `additionalProperties: false`. Required `name`, `description`,
 `type`, `model`, `skills`; optional `tools`, `disallowedTools`, `color`, `metadata`, `effort`
 (stage 4: `omitClaudeMd`). `type` enum = `bundle_gen.AGENT_TYPES`; `model` enum = `MODEL_ALIASES`;
 `effort` enum = lint `_EFFORTS`; `color` enum = `red`, `blue`, `green`, `yellow`, `purple`,
-`orange`, `pink`, `cyan` (today's `CLAUDE_AGENT_COLORS`, `tools/repo_lint/lint.py`); list fields
+`orange`, `pink`, `cyan` (`CLAUDE_AGENT_COLORS`, `tools/repo_lint/lint.py`); list fields
 `type: array` of strings, `skills` `minItems: 1`; `metadata` an object (facets are `facets.yaml`'s
 check). The schema becomes the only holder of the key sets and colours (`AGENT_REQUIRED_FIELDS`,
 `AGENT_OPTIONAL_FIELDS`, `CLAUDE_AGENT_COLORS` go in task 1.4); `tests/test_agent_schema.py` pins
@@ -112,9 +112,9 @@ agent". `role_agent_or_reason` (BU-4, `checks/roles.py`): a row that no `agents/
 (task 4.1, `@manual` scenario in `tests/features/agent-contract.feature`): on `plan-attacker`, same
 prompt, with and without the key; pass when the input tokens of the first call with the key are
 lower than without it, both numbers recorded in the stage report and `evidence/omit-claude-md.md`,
-and the `Rules (rules-first)` block is present. Model calls wait on the owner's dated approval (X-7).
+and the `Rules (rules-first)` block is present. No model spend for now (X-12): 4.1 stays blocked until the owner accepts a lead's spend proposal.
 Pass: `true` on `plan-attacker`, `gate-runner`, `verifier`, `adversarial-reader`; *Field adoption*
-row "adopted". Fail or no approval by the close: no agent sets it; row "recorded, not adopted" with
+row "adopted". Fail or still blocked at the close: no agent sets it; row "recorded, not adopted" with
 the reason; 4.3 and 4.4 are skipped as a logged `D-n`.
 
 ### D-9
@@ -158,7 +158,7 @@ role 'spec-delta' has no catalogue agent and no no_agent_reason — fix: add the
 | Drop an MCP tool to save tokens | Add `ToolSearch`; drop only on audit evidence | Living requirement (DEC-8) |
 | Add `ToolSearch` to an agent whose tools are a safety allowlist | Exempt it in `SAFETY_ALLOWLISTS` | `ToolSearch` lifts the list (D-6) |
 | Rewrite an agent to fit 40 lines | Merge the lines named in D-9 | A rewrite changes behaviour and needs its own failure case |
-| Edit `workflow.schema.json` here | Read phase ids only | DEC-6 |
+| Edit `workflow.schema.yaml` here | Read phase ids only | DEC-6 |
 
 ## Invariants
 
@@ -174,7 +174,7 @@ role 'spec-delta' has no catalogue agent and no no_agent_reason — fix: add the
 
 | Failure mode | How it is detected | Expected handling |
 |---|---|---|
-| Schema file missing or not JSON | `agent_frontmatter` | one finding on the schema path; no agent checked |
+| Schema file missing or not YAML | `agent_frontmatter` | one finding on the schema path; no agent checked |
 | `jsonschema` not installed | import inside the check | one finding "install requirements-dev.txt" |
 | Schema itself invalid | `Draft202012Validator.check_schema` in `test_agent_schema.py` | `make test` fails |
 | Agent frontmatter not YAML | `bundle_gen.agent_frontmatter` | one finding on the agent |

@@ -23,6 +23,12 @@ planner's. `design.md` within the LARGE budget of `skills/clarity-gate/assets/de
   ranges and D-9 the merges, tasks point; DEC-15 in `proposal.md`; references repaired, D-n are
   headings. Residual: item 10's bulk path of INV-3 rests on the real-repository run after rebase,
   not a fixture (accepted). `design.md` 16,357 bytes.
+- Gate run 2 on the owner answers: 2026-12-15, 9.3/10, pass, by the planner inline, reading only
+  the changed parts (R-0005): D-1, D-8, the error matrix and anti-patterns; tasks 1.1, 1.2, 4.1, 4.2,
+  OQ-6, OQ-7; DEC-2, DEC-5, DEC-10; the spec delta. The schema path is `agent.schema.yaml` in every
+  artifact; the dependency is owner-approved; 4.1 is marked blocked with its unblocking condition
+  (the owner accepts a lead's spend proposal) and 4.3, 4.4 stay gated on it. No new gap.
+  `design.md` 16,381 bytes.
 
 Scenario sign-off by the owner: skipped (R-0033); the scenarios are the spec deltas' `#### Scenario:`
 blocks.

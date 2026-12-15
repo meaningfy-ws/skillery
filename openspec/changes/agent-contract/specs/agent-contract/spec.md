@@ -2,7 +2,7 @@
 
 ### Requirement: The agent frontmatter is defined once, in core
 The frontmatter contract of every `agents/*.md` SHALL be the JSON Schema
-`skills/guardrails/assets/schemas/agent.schema.json`, and the lint check `agent_frontmatter` (SY-2)
+`skills/guardrails/assets/schemas/agent.schema.yaml` (JSON Schema written in YAML), and the lint check `agent_frontmatter` (SY-2)
 SHALL validate every agent against it and against the cross-field rules of the agent authoring
 standard; the model SHALL be a family alias and no field SHALL hold a token or money budget
 (agent-contract DEC-2, DEC-7, DEC-13).
@@ -68,7 +68,7 @@ requirement on audit evidence.
 
 ### Requirement: Read-only opponents run without the project instructions
 The field `omitClaudeMd` SHALL be allowed on delegated agents only. When a verification on a shipped
-bundle agent, run with the owner's dated approval, shows that the key lowers the first call and the
+bundle agent, run once the owner accepts its spend proposal, shows that the key lowers the first call and the
 rules-first block still arrives, `plan-attacker`, `gate-runner`, `verifier` and `adversarial-reader`
 SHALL set `omitClaudeMd: true`; otherwise no agent sets it and the reason is recorded
 (agent-contract DEC-10).

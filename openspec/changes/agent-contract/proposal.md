@@ -37,7 +37,7 @@ Outcome: every agent states its goal per session with its done and stop conditio
 minimum tools and its model; a lead's goal names the workflow phases one session covers; the lint
 checks the declaration against one schema in core.
 
-1. `agent.schema.json` in core (X-2) holds the frontmatter contract; the lint validates every agent
+1. `agent.schema.yaml` in core (X-2, X-11) holds the frontmatter contract; the lint validates every agent
    against it (DEC-2, DEC-5, DEC-7).
 2. A `**Goal:**` and a `**Stop:**` line in every agent's dispatch contract; a lead's goal names the
    phases of its workflow, never the whole of it (DEC-3, DEC-4). All 18 agents conform, the
@@ -53,12 +53,13 @@ The algorithm, examples, invariants and error matrix are in `design.md`; the tas
 
 ## Key decisions
 
-All but DEC-1 are by recommendation (owner away, 2026-12-15), to validate; the reasoning is in
+All but DEC-1 and DEC-5 (the owner's) are by recommendation (owner away, 2026-12-15), to validate; the reasoning is in
 `inputs/qa.md`.
 
 - **DEC-1** An opponent gets an agent of its own rather than a general-purpose subagent (handbook,
   "Agents"; `stage-sessions` DEC-7).
-- **DEC-2** (by recommendation) The schema is `skills/guardrails/assets/schemas/agent.schema.json`
+- **DEC-2** (by recommendation; format by the owner, X-11) The schema is
+  `skills/guardrails/assets/schemas/agent.schema.yaml`, JSON Schema written in YAML,
   (X-2) and covers the frontmatter only; the body's contract lines are the lint's — a JSON Schema
   cannot read Markdown; rejected: body sections in the schema.
 - **DEC-3** (by recommendation) Goal, done and stop live in the body's `## Dispatch contract`:
@@ -67,9 +68,8 @@ All but DEC-1 are by recommendation (owner away, 2026-12-15), to validate; the r
 - **DEC-4** (by recommendation) A lead's goal names, in backticks, the phase ids of its primary
   skill's workflow that one session covers; a range from the first to the last phase is a finding.
   The ranges per lead are `design.md#d-4`; rejected: a goal judged by a reviewer only.
-- **DEC-5** (by recommendation, the lead's decision of 2026-12-15) One JSON Schema mechanism for both
-  siblings: the `jsonschema` package as a dev and CI dependency (`workflow-contract` DEC-11, owner
-  approval its OQ-5); rejected: a standard-library subset validator (two validators).
+- **DEC-5** (decided by the owner, X-11, 2026-12-15) One JSON Schema mechanism for both siblings:
+  the `jsonschema` package as a dev and CI dependency, which CI installs (`workflow-contract` DEC-11); rejected: a standard-library subset validator (two validators).
 - **DEC-6** (by recommendation) Split with `workflow-contract`: each EPIC owns its own schema file in
   `skills/guardrails/assets/schemas/`; the first to land adds the folder and the `jsonschema`
   dependency, the second reuses them; neither edits the other's schema; this EPIC reads only phase
@@ -90,7 +90,8 @@ All but DEC-1 are by recommendation (owner away, 2026-12-15), to validate; the r
 - **DEC-10** (by recommendation) `omitClaudeMd: true` on `plan-attacker`, `gate-runner`, `verifier`,
   `adversarial-reader`, allowed on delegated agents only, once a verification on one real bundle
   agent shows the key honoured and the rules-first block still arriving (one scratch-agent run so
-  far, 14 Dec 2026); the verification needs the owner's dated approval (X-7); rejected: every
+  far, 14 Dec 2026); no model spend for now (X-12): the verification waits until the owner accepts a lead's spend
+  proposal; rejected: every
   delegated agent, adoption on the one run.
 - **DEC-11** (by recommendation) Gherkin: a re-scoped lead gets a row in its own feature; the
   contract-wide behaviour change (`omitClaudeMd`) gets one shared `tests/features/agent-contract.feature`;
@@ -122,7 +123,7 @@ All but DEC-1 are by recommendation (owner away, 2026-12-15), to validate; the r
 
 ## What Changes
 
-- `skills/guardrails/assets/schemas/agent.schema.json`; `skills/guardrails/assets/role-inventory.json`.
+- `skills/guardrails/assets/schemas/agent.schema.yaml`; `skills/guardrails/assets/role-inventory.json`.
 - `requirements-dev.txt`, `.github/workflows/validate.yml`: `jsonschema` (unless `workflow-contract`
   added it first).
 - `tools/repo_lint/`: `checks/agents.py`, `checks/roles.py`, `registry.yaml` rows; `lint.py` loses

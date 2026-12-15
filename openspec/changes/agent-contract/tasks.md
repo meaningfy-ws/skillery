@@ -2,8 +2,8 @@
 
 ## 1. Stage 1: the schema and the frontmatter check (DEC-2, 5, 6, 7, 12, 13)
 
-- [ ] 1.1 `requirements-dev.txt`, `.github/workflows/validate.yml`: `jsonschema` added to both; skipped as a logged `D-n` when `workflow-contract` has landed it (`design.md#d-2`, DEC-5, DEC-6) · small 2
-- [ ] 1.2 `skills/guardrails/assets/schemas/agent.schema.json`, `tests/test_agent_schema.py`: the D-1 schema; `check_schema` passes; the enum pins to `bundle_gen.AGENT_TYPES`, `MODEL_ALIASES` and lint `_EFFORTS`, one example each for an added and a removed value (`design.md#d-1`, INV-2). Impact: reads the three constants, edits none.
+- [ ] 1.1 `requirements-dev.txt`, `.github/workflows/validate.yml`: `jsonschema` added to both (owner-approved, X-11); skipped as a logged `D-n` when `workflow-contract` has landed it (`design.md#d-2`, DEC-5, DEC-6) · small 2
+- [ ] 1.2 `skills/guardrails/assets/schemas/agent.schema.yaml`, `tests/test_agent_schema.py`: the D-1 schema, JSON Schema written in YAML (X-11); `check_schema` passes; the enum pins to `bundle_gen.AGENT_TYPES`, `MODEL_ALIASES` and lint `_EFFORTS`, one example each for an added and a removed value (`design.md#d-1`, INV-2). Impact: reads the three constants, edits none.
 - [ ] 1.3 `tools/repo_lint/checks/agents.py` (`agent_frontmatter`), its `tools/repo_lint/registry.yaml` row (`SY-2`, blocking), `tests/lint_fixtures/agent_frontmatter.yaml`: schema validation with `jsonschema` imported inside the check, plus the cross-field rules with the legacy messages; fail tree one `expect` per INV-1 path, including the efforts case of `test_agent_contract_accepts_the_five_efforts` (`design.md#d-3`, INV-1). Impact: calls `bundle_gen.agent_frontmatter` and `_grants_agent`, edits neither.
 - [ ] 1.4 `tools/repo_lint/lint.py`, `tests/test_repo_lint_budget.py`, `tests/test_repo_lint_negative.py`: remove `_agent_frontmatter_errors` and its call from `agent_conformance`, and `AGENT_REQUIRED_FIELDS`, `AGENT_OPTIONAL_FIELDS`, `CLAUDE_AGENT_COLORS`; remove `test_agent_contract_accepts_the_five_efforts` and the frontmatter-only negative cases (in 1.3's fixture); body and feature tests stay. If `lint-contract`'s legacy snapshot holds a frontmatter line, `tests/test_lint_contract.py` replaces the budget test as third file and the snapshot is re-taken from the empty-registry run, a logged `D-n` (`design.md#d-3`, RISK-2). Impact:
   - `_agent_frontmatter_errors` LOW, exact; d=1 `agent_conformance`, `test_agent_contract_accepts_the_five_efforts`; d=2 `test_agents_conform_to_standard`, `_conforming`, `test_agent_unparsable_frontmatter_is_reported`, `test_shipped_lawyer_passes_persona_and_conformance`, three feature tests in `test_repo_lint_negative.py`
@@ -39,8 +39,8 @@
 
 ## 4. Stage 4: `omitClaudeMd` and docs (DEC-10, 11)
 
-- [ ] 4.1 `tests/features/agent-contract.feature`, `evidence/omit-claude-md.md`: a `@manual` scenario "omitClaudeMd lowers the first call and keeps the rules-first block", run with the owner's dated approval (X-7) on `plan-attacker`, same prompt with and without the key; pass when the first call's input tokens with the key are lower than without it, both numbers recorded in the stage report and the evidence file, and the `Rules (rules-first)` block is present; without approval or on failure, 4.3 and 4.4 are skipped as a logged `D-n` (`design.md#d-8`, RISK-5)
-- [ ] 4.2 `skills/guardrails/assets/schemas/agent.schema.json`, `tools/repo_lint/checks/agents.py`, `tests/lint_fixtures/agent_frontmatter.yaml`: `omitClaudeMd` boolean; the delegated-only rule; `expect`s for a lead with it and for a string value (`design.md#d-8`, INV-1) · small 6
+- [ ] 4.1 BLOCKED: no model spend for now (X-12); stays blocked until the owner accepts a lead's spend proposal (OQ-6). `tests/features/agent-contract.feature`, `evidence/omit-claude-md.md`: a `@manual` scenario "omitClaudeMd lowers the first call and keeps the rules-first block", run on `plan-attacker`, same prompt with and without the key; pass when the first call's input tokens with the key are lower than without it, both numbers recorded in the stage report and the evidence file, and the `Rules (rules-first)` block is present; without approval or on failure, 4.3 and 4.4 are skipped as a logged `D-n` (`design.md#d-8`, RISK-5)
+- [ ] 4.2 `skills/guardrails/assets/schemas/agent.schema.yaml`, `tools/repo_lint/checks/agents.py`, `tests/lint_fixtures/agent_frontmatter.yaml`: `omitClaudeMd` boolean; the delegated-only rule; `expect`s for a lead with it and for a string value (`design.md#d-8`, INV-1) · small 6
 - [ ] 4.3 `agents/plan-attacker.md`, `agents/gate-runner.md`, `tests/features/agent-contract.feature`: after a 4.1 pass, `omitClaudeMd: true`; the shared Scenario Outline beside 4.1's scenario, with their two rows (`design.md#d-8`, `design.md#d-9`) · small 2
 - [ ] 4.4 `agents/verifier.md`, `agents/adversarial-reader.md`, `tests/features/agent-contract.feature`: as 4.3, two rows (`design.md#d-8`) · small 2
 - [ ] 4.5 `docs/development/agent-template.md` (frontmatter table points to the schema; Goal and Stop in *Dispatch contract*; *Field adoption* row `omitClaudeMd` per 4.1's outcome), `docs/environment/token-setup.md` (its row per 4.1's outcome), `CHANGELOG.md` line (`design.md#d-1`, `design.md#d-8`) · small 0
@@ -52,8 +52,8 @@
 - [ ] OQ-3 `scenario-runner` measures the `ToolSearch` deferral (A-2); `agent_mcp_deferred` turns blocking when the measurement shows deferral (with `ToolSearch` the first call's input tokens are lower than without it, same prompt and agent, both numbers recorded); why: DEC-8 keeps it advisory (`design.md#d-6`).
 - [ ] OQ-4 Owner validates DEC-2 to DEC-14 and the deviation DEC-15; why: decided by recommendation while away (`inputs/qa.md`).
 - [ ] OQ-5 The lead dispatches `gate-runner` (gate run 1); the planner runs gate run 2 on the gaps; why: LARGE (`evidence/clarity-gate.md`).
-- [ ] OQ-6 Owner: dated approval of the 4.1 verification (two runs of one trivial prompt on `plan-attacker`, with and without the key); why: X-7 (`design.md#d-8`).
-- [ ] OQ-7 Owner approves the `jsonschema` dependency (shared with `workflow-contract` OQ-5); why: DEC-5 is the lead's recommendation.
+- [ ] OQ-6 No model spend for now (X-12): the lead proposes the 4.1 spend (two runs of one trivial prompt on `plan-attacker`, with and without the key); the owner accepts or rejects; until accepted, 4.1 stays blocked and 4.3, 4.4 wait (`design.md#d-8`).
+- [x] OQ-7 The `jsonschema` dependency: decided by the owner, approved (X-11, 2026-12-15).
 
 ## Roadmap
 

@@ -145,9 +145,23 @@ they change are superseded here.
 ## Q: Does one scratch run carry `omitClaudeMd`?
 - Answer: no: task 4.1 verifies on `plan-attacker`, with the owner's dated approval (X-7); 4.3 and
   4.4 depend on it; RISK-5 medium. → DEC-10, todo OQ-6
-## Other findings
+## Other findings (plan attack)
 - 40-line cap: the merges are named per agent (`design.md#d-9`); lines re-measured after
   `economy-rules`. Feature rows for `epic-planner` and `lawyer` (tasks 2.8, 2.9). Multi-range goals
   are checked range by range, a single phase id passes (`team-lead`'s `apply`) (`design.md#d-5`).
   The double report between 1.3 and 1.4 is accepted. Advisory `due` = the stage's start date,
   written in its hand-over before the first commit.
+
+## Owner answers (2026-12-15)
+
+The owner answered the cross-cutting questions (X-11 to X-19,
+`../../economy-rules/inputs/cross-cutting-decisions.md`, "Owner answers"); two apply here.
+
+## Q: Schema format and the `jsonschema` dependency?
+- Answer: decided by the owner (X-11, "YAML-written JSON Schema"): `agent.schema.yaml`, validated
+  with `jsonschema`, which CI installs; the dependency is approved. → DEC-2 (format), DEC-5, OQ-7
+  closed
+## Q: May task 4.1 spend on model calls?
+- Answer: decided by the owner (X-12, "propose and i will accept/reject (for now no spendings)"):
+  no spend for now; 4.1 stays blocked until the owner accepts a lead's spend proposal. → DEC-10,
+  OQ-6

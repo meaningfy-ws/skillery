@@ -8,14 +8,15 @@ Shaped and planned on 2026-12-15 with the owner away: `proposal.md` (LARGE, DEC-
 is folded in (`inputs/qa.md`, "Plan-attack fold-in").
 
 ## Decided since the PLAN
-DEC-5 (lead): `jsonschema` as a dev and CI dependency, shared with `workflow-contract`. DEC-8:
-`lawyer` exempt from `ToolSearch`, the MCP check advisory until OQ-3. DEC-9: `gate-run-2` run inline.
-DEC-10: `omitClaudeMd` gated on task 4.1 with the owner's dated approval.
+Owner answers (X-11, X-12): the schema is `agent.schema.yaml` (JSON Schema in YAML) and the
+`jsonschema` dependency is approved (DEC-5, OQ-7 closed); no model spend for now, so task 4.1 stays
+blocked until the owner accepts a lead's spend proposal (DEC-10, OQ-6). DEC-8: `lawyer` exempt from
+`ToolSearch`, the MCP check advisory until OQ-3. DEC-9: `gate-run-2` run inline.
 
 ## Open
-Gate closed: run 1 8.8 fail, run 2 9.3 pass (`evidence/clarity-gate.md`). The owner's items are the open todos in
-`tasks.md`: OQ-1 lead ranges, OQ-4 DECs, OQ-6 X-7 approval for 4.1, OQ-7 the `jsonschema`
-dependency. Coordination: `workflow-contract` shares the schemas folder and the dependency (DEC-6);
+Gate closed: run 1 8.8 fail, run 2 9.3 pass, re-run on the owner answers 9.3 pass
+(`evidence/clarity-gate.md`). The owner's items are the open todos in `tasks.md`: OQ-1 lead ranges,
+OQ-4 DECs, OQ-6 the 4.1 spend proposal. Coordination: `workflow-contract` shares the schemas folder and the dependency (DEC-6);
 `lint-contract` must be archived first; `economy-rules` edits four of the same agents first.
 
 ## Next
