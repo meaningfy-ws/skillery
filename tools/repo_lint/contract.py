@@ -6,7 +6,10 @@ may import `lint` without a cycle.
 from __future__ import annotations
 
 import importlib
+import json
+import os
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import Callable
 
@@ -169,6 +172,45 @@ def render_text(report: Report, candidates: list[str] | tuple[str, ...] = ()) ->
             items = "; ".join(f"{x.file} ({x.reason})" for x in e.result.exempt)
             out.append(f"(assist) {e.id}: {len(e.result.exempt)} exempt: {items}")
     return "\n".join(out) + "\n"
+
+
+def _status(entry: Entry) -> str:
+    if not entry.result.findings:
+        return "pass"
+    return "fail" if entry.level == "blocking" or _crashed(entry) else "note"
+
+
+def _run_date() -> str:
+    return os.environ.get("REPO_LINT_DATE") or date.today().isoformat()
+
+
+def to_json_object(report: Report) -> dict:
+    """Design D-3. `overdue` is set here, from the run date; a check reads no clock."""
+    today = _run_date()
+    checks = []
+    for e in report.entries:
+        findings = sorted(e.result.findings, key=lambda f: (f.file, -1 if f.line is None else f.line, f.message))
+        checks.append(
+            {
+                "id": e.id,
+                "requirement": e.requirement,
+                "level": e.level,
+                "legacy": e.legacy,
+                "owner": e.owner,
+                "due": e.due,
+                "overdue": e.due is not None and e.due < today,
+                "status": _status(e),
+                "findings": [{"file": f.file, "line": f.line, "message": f.message, "fix": f.fix} for f in findings],
+                "exempt": [{"file": x.file, "reason": x.reason} for x in sorted(e.result.exempt, key=lambda x: (x.file, x.reason))],
+            }
+        )
+    return {"schema": "repo-lint/1", "ok": report.exit_code == 0, "checks": checks}
+
+
+def write_json(report: Report, path: Path) -> None:
+    """Write the D-3 object: sorted keys, two-space indent, no timestamp. Raises OSError if unwritable."""
+    text = json.dumps(to_json_object(report), indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    Path(path).write_text(text, encoding="utf-8")
 
 
 def run(

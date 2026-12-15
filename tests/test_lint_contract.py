@@ -203,3 +203,128 @@ def test_main_text_on_a_clean_tree_is_unchanged(tmp_path, capsys, monkeypatch):
     repo = _synthetic_tree(tmp_path)
     assert lint.main([str(repo)]) == 0
     assert capsys.readouterr().out == CLEAN_SNAPSHOT
+
+
+# ---- task 1.3: write_json (design D-3) ----
+def legacy_two(repo: Path) -> list[str]:
+    return ["zeta", "alpha"]
+
+
+def unsorted_fn(repo: Path) -> CheckResult:
+    return CheckResult(
+        findings=[Finding("b.md", 2, "m", "f"), Finding("a.md", 9, "z", "f"), Finding("a.md", 9, "a", "f"), Finding("a.md", 1, "q", "f")],
+        exempt=[Exempt("x.md", "why")],
+    )
+
+
+def _json_report(tmp_path: Path) -> contract.Report:
+    reg = registry(tmp_path, "checks:\n" + row("finds", "unsorted_fn", "advisory") + row("clean", "clean"))
+    return run(tmp_path, registry=reg, legacy=(legacy_two,), advisory=(("note label", legacy_note),))
+
+
+def _written(tmp_path: Path, monkeypatch, date: str = "2026-12-15") -> tuple[str, dict]:
+    import json
+
+    monkeypatch.setenv("REPO_LINT_DATE", date)
+    out = tmp_path / "out" / "lint.json"
+    out.parent.mkdir(exist_ok=True)
+    contract.write_json(_json_report(tmp_path), out)
+    text = out.read_text(encoding="utf-8")
+    return text, json.loads(text)
+
+
+def test_write_json_object_shape_and_status(tmp_path, monkeypatch):
+    text, data = _written(tmp_path, monkeypatch)
+    assert data["schema"] == "repo-lint/1"
+    assert data["ok"] is False
+    assert [c["id"] for c in data["checks"]] == ["legacy_two", "note label", "finds", "clean"]
+    legacy, note, finds_, clean_ = data["checks"]
+    assert (legacy["status"], note["status"], finds_["status"], clean_["status"]) == ("fail", "note", "note", "pass")
+    assert legacy["legacy"] is True and legacy["requirement"] is None and legacy["level"] == "blocking"
+    assert legacy["findings"] == [
+        {"file": "", "fix": None, "line": None, "message": "alpha"},
+        {"file": "", "fix": None, "line": None, "message": "zeta"},
+    ]
+    assert finds_["exempt"] == [{"file": "x.md", "reason": "why"}]
+    assert finds_["owner"] == "lead" and finds_["due"] == "2027-01-01"
+    assert clean_["owner"] is None and clean_["due"] is None
+
+
+def test_write_json_sorts_findings_and_keys(tmp_path, monkeypatch):
+    text, data = _written(tmp_path, monkeypatch)
+    assert [(f["file"], f["line"], f["message"]) for f in data["checks"][2]["findings"]] == [
+        ("a.md", 1, "q"),
+        ("a.md", 9, "a"),
+        ("a.md", 9, "z"),
+        ("b.md", 2, "m"),
+    ]
+    assert text.startswith('{\n  "checks": [')  # keys sorted, two-space indent
+    assert text.endswith("}\n")
+    assert list(data["checks"][0]) == sorted(data["checks"][0])
+
+
+def test_write_json_ok_true_when_nothing_blocks(tmp_path, monkeypatch):
+    import json
+
+    monkeypatch.setenv("REPO_LINT_DATE", "2026-12-15")
+    out = tmp_path / "lint.json"
+    contract.write_json(run(tmp_path, registry=registry(tmp_path, "checks: []\n"), legacy=(legacy_ok,), advisory=()), out)
+    assert json.loads(out.read_text(encoding="utf-8"))["ok"] is True
+
+
+def test_write_json_overdue_from_repo_lint_date(tmp_path, monkeypatch):
+    assert _written(tmp_path, monkeypatch, "2026-12-31")[1]["checks"][2]["overdue"] is False
+    late = _written(tmp_path, monkeypatch, "2027-01-02")[1]["checks"]
+    assert late[2]["overdue"] is True
+    assert late[3]["overdue"] is False  # no due, never overdue
+
+
+def test_write_json_overdue_defaults_to_today(tmp_path, monkeypatch):
+    import json
+
+    monkeypatch.delenv("REPO_LINT_DATE", raising=False)
+    out = tmp_path / "lint.json"
+    contract.write_json(_json_report(tmp_path), out)
+    expected = contract.date.today().isoformat() > "2027-01-01"
+    assert json.loads(out.read_text(encoding="utf-8"))["checks"][2]["overdue"] is expected
+
+
+def test_write_json_is_deterministic(tmp_path, monkeypatch):
+    assert _written(tmp_path, monkeypatch)[0] == _written(tmp_path, monkeypatch)[0]
+
+
+# ---- task 1.4: `lint.main --json <path>` (design D-3) ----
+def test_main_json_writes_file_and_text_is_unchanged(tmp_path, capsys, monkeypatch):
+    import json
+
+    from tools.repo_lint import lint
+
+    repo = _synthetic_tree(tmp_path / "repo")
+    out = tmp_path / "gates" / "lint.json"
+    out.parent.mkdir()
+    monkeypatch.setenv("REPO_LINT_DATE", "2026-12-15")
+    assert lint.main([str(repo), "--json", str(out)]) == 1
+    assert capsys.readouterr().out == FAILING_SNAPSHOT.replace("<repo>", str(repo))
+    assert json.loads(out.read_text(encoding="utf-8"))["ok"] is False
+
+
+def test_main_json_unwritable_path_one_stderr_line_exit_one(tmp_path, capsys, monkeypatch):
+    from tools.repo_lint import lint
+
+    monkeypatch.setattr(lint, "ALL_CHECKS", ())  # a clean run still fails on an unwritable path
+    blocker = tmp_path / "file"
+    blocker.write_text("x", encoding="utf-8")
+    assert lint.main([str(_synthetic_tree(tmp_path / "repo")), "--json", str(blocker / "lint.json")]) == 1
+    err = capsys.readouterr().err
+    assert len(err.strip().splitlines()) == 1 and "lint.json" in err
+
+
+def test_main_json_without_a_path_is_a_usage_error(tmp_path, capsys):
+    from tools.repo_lint import lint
+
+    assert lint.main([str(tmp_path), "--json"]) == 1
+    assert capsys.readouterr().err.count("\n") == 1
+
+
+def test_makefile_lint_writes_the_gate_json():
+    assert "--json .gates/lint.json" in Path("Makefile").read_text(encoding="utf-8")

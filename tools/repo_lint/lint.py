@@ -2099,7 +2099,15 @@ def main(argv: list[str] | None = None) -> int:
     args = list(argv or [])
     fix = "--fix" in args
     args = [a for a in args if a != "--fix"]
-    repo = Path(args[0]) if args else Path(__file__).resolve().parents[2]
+    json_path = None
+    if "--json" in args:
+        i = args.index("--json")
+        if i + 1 >= len(args):
+            print("--json needs a path", file=sys.stderr)
+            return 1
+        json_path = Path(args[i + 1])
+        del args[i : i + 2]
+    repo =Path(args[0]) if args else Path(__file__).resolve().parents[2]
     if fix:
         for f in normalize_spec_links(repo):
             print(f"fixed spec link: {f}")
@@ -2112,6 +2120,12 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     candidates = duplicate_fact_candidates(repo) if report.exit_code else []
     sys.stdout.write(contract.render_text(report, candidates))
+    if json_path is not None:
+        try:
+            contract.write_json(report, json_path)
+        except OSError as exc:
+            print(f"cannot write {json_path}: {exc.strerror or exc}", file=sys.stderr)
+            return 1
     return report.exit_code
 
 
