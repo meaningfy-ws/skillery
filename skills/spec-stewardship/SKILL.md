@@ -83,6 +83,19 @@ When reality and spec disagree, fix the **spec**, not by quietly editing code:
 - EPIC-level wrongness (the bet is invalid) → a deliberate, logged **re-shape** or a superseding new
   change — never a silent rewrite of a frozen, shaped EPIC.
 
+## The roadmap
+
+Where a repository keeps `openspec/roadmap.yaml`, that file is the order of record: initiatives, and
+per EPIC an id, a summary, `starts_after` and an optional appetite. It meets
+`assets/roadmap.schema.yaml`, which allows no position, score or date key.
+
+- **Positions are derived**, first match wins: `archived <date>`, `delivered`, `delivering stage <k>
+  of <m>`, `gated <score>`, `planned`, `shaped`, `sliced`, `candidate`. Never type one.
+- **Every open change has one entry**; a proposal's `Starts after:` line must equal `starts_after`.
+- **The appetite has one source:** the proposal's `## Appetite`, else the yaml.
+- **After a position or an entry changes, run `make roadmap`**: it rewrites the page; a stale page
+  fails `make test`. A merge conflict in the page is resolved by regenerating it, never by hand.
+
 ## Boundary & Related Skills
 
 **Owns:** the post-authoring **lifecycle and care** of the living specs — change archive, delta→`specs/`
