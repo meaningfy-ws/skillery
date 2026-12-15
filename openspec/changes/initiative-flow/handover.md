@@ -1,21 +1,21 @@
-# Hand-over: initiative-flow, after the shaping and planning session
+# Hand-over: initiative-flow, after stage 1
 
 ## Done
-Shaped and planned on 2026-12-15 on `feature/token-economy-roadmap`: `proposal.md` (MEDIUM,
-DEC-1..DEC-14), `design.md`, `tasks.md` (one stage, seven tasks), deltas for `epic-shape` and
-`epic-delivery`, `inputs/qa.md`. Gated: run 1 8.95 (fail), run 2 9.1 (pass), `evidence/clarity-gate.md`.
+Stage 1 (the only stage), tasks 1.1 to 1.7, on `costezki/initiative-flow-stage-1`; PR to `develop`
+(merged by the merge command after this note). Gates on `c1270fc6`: `make validate` and
+`make validate-spine` green, pinned OpenSpec `validate initiative-flow --strict` valid.
 
 ## Decided since the PLAN
-None.
+none (design.md, Delivery decisions).
 
 ## Open
-The owner validates DEC-3 to DEC-13 (by recommendation). `roadmap-spine` must hear OQ-2 (roadmap
-page says "just in time"). Add the row `initiative-flow` (wave 1, MEDIUM, starts after none) to the
-roadmap and run the cross-check of `design.md#d-3` before PR #539 merges.
+The lead's, after the merge: review of this stage, acceptance (run `tests/features/initiative-flow.feature`),
+docs current, archive of the change. Also OQ-1 (owner validates DEC-3 to DEC-13), OQ-2 (tell
+`roadmap-spine`; roadmap page says "just in time"), OQ-4 (siblings' rebases keep `--delete-branch` out).
 
 ## Next
-Stage 1, task 1.1. Read first: `tasks.md` §1, `design.md#d-1`, `design.md#d-7`.
+None. Single stage; the lead runs review, acceptance, docs and archive.
 
 ## Prompt
-Start on sonnet (guardrails §5). Act as the team lead. Deliver stage 1 of
-openspec/changes/initiative-flow from handover.md.
+On `costezki/initiative-flow-stage-1`: Start on sonnet (guardrails §5). Act as the team lead. Accept
+and archive openspec/changes/initiative-flow from handover.md.
