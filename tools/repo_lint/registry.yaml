@@ -35,3 +35,7 @@ checks:
     level: advisory
     owner: team-lead
     due: 2026-12-15
+  - id: role_agent_or_reason
+    function: tools.repo_lint.checks.roles:role_agent_or_reason
+    requirement: BU-4
+    level: blocking
