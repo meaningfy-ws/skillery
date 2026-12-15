@@ -383,6 +383,7 @@ def _epic_row(repo: Path, epic: dict, found: Changes, wave: int, pos: Position, 
         chips=chips,
         stages_done=sum(c.state == "done" for c in chips) if listed else 0,
         stages_total=len(listed),
+        past=id_ in found.archived,
     )
 
 

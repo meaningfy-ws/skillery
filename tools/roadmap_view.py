@@ -31,6 +31,7 @@ class EpicRow:
     chips: list[Chip]
     stages_done: int
     stages_total: int
+    past: bool  # archived: the page can hide it
 
 
 @dataclass(frozen=True)

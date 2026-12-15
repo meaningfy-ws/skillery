@@ -168,7 +168,7 @@ def test_page_escapes_what_the_yaml_carries(tmp_path):
     doc = _doc(_epic("alpha"), notes=["a <script>x</script> & `code`"])
     doc["initiatives"][0]["epics"][0]["summary"] = '<img src="x">'
     page = _html(tmp_path, doc)
-    assert "<script>" not in page and "<img" not in page
+    assert "<script>x</script>" not in page and "<img" not in page
     assert "&lt;script&gt;x&lt;/script&gt; &amp; <code>code</code>" in page
 
 
@@ -185,7 +185,35 @@ def test_page_escapes_stage_titles_ids_branches_and_appetites(tmp_path):
 
 def test_page_is_self_contained(tmp_path):
     page = _html(tmp_path)
-    assert "<script" not in page and "http://" not in page and "https://" not in page
+    assert "<script src" not in page and "http://" not in page and "https://" not in page
+    assert "<link" not in page and "@import" not in page
+
+
+def _past_html(tmp_path):
+    _change(tmp_path, "old", tasks="## 1. A\n\n- [x] 1.1 a\n", archived="2026-01-02")
+    _change(tmp_path, "alpha", tasks=_TASKS)
+    return roadmap_page.render_html(_view(tmp_path, _doc(_epic("old"), _epic("alpha"))))
+
+
+def test_page_has_the_three_controls(tmp_path):
+    page = _past_html(tmp_path)
+    assert 'id="tpast"' in page and "Show past EPICs (1)" in page
+    assert 'id="tall"' in page and "Expand all groups" in page
+    assert 'id="tnone"' in page and "Collapse all groups" in page
+
+
+def test_controls_are_hidden_until_the_script_runs(tmp_path):
+    assert '<div class="bar" hidden>' in _past_html(tmp_path)
+
+
+def test_only_archived_epics_are_past(tmp_path):
+    page = _past_html(tmp_path)
+    assert page.count('<tr class="past">') == 1
+    assert page.index('<tr class="past">') < page.index("alpha") < page.index("</table>")
+
+
+def test_every_group_is_open_without_the_script(tmp_path):
+    assert '<details class="grp" open>' in _past_html(tmp_path)
 
 
 def test_page_says_it_is_generated(tmp_path):
