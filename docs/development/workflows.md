@@ -77,6 +77,11 @@ explore  → elicit from seed inputs (changes/<id>/inputs/)
 The flow ends at the clarity gate; delivery is the next session. The steps are owned by
 [`epic-planning`](../../skills/epic-planning/SKILL.md).
 
+An initiative's EPICs are shaped and planned together on one branch, checked against each other,
+and merged once. Each EPIC is then delivered on its own branch
+([`epic-delivery`](../../skills/epic-delivery/SKILL.md)); the branch names are owned by
+[`meaningfy-git-workflow`](../../skills/meaningfy-git-workflow/SKILL.md).
+
 ### Brownfield change (delta-only)
 ```
 propose (delta-only)  → apply  → archive (merge into specs/)
