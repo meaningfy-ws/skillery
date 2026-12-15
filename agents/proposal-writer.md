@@ -35,7 +35,8 @@ email.
 
 ## Dispatch contract
 - **Input:** the client's requirements, the form wanted (formal proposal or proposal email),
-  and answers to any earlier questions.
+  answers to any earlier questions, and optionally the criteria the caller passed, which it drafts
+  on as given; with none passed it states them from the profile.
 - **Output:** either the questions it needs answered, each with a recommended answer (and no
   draft); or the proposal draft or email with scope, estimate and executive summary, the success and
   failure criteria it took from the profile, and the adversarial reader's report.

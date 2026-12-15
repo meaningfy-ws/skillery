@@ -67,6 +67,12 @@ FORBIDDEN = {
 }
 
 
+# file -> phrases it must keep: the caller may pass criteria, drafted on as given (D-15)
+REQUIRED = {
+    "agents/proposal-writer.md": ("criteria the caller passed", "as given"),
+}
+
+
 def _normal(text):
     return re.sub(r"\s+", " ", text).lower()
 
@@ -78,3 +84,10 @@ def test_task_phrases_cleared(task):
         text = _normal((ROOT / name).read_text(encoding="utf-8"))
         hits += [f"{name}: {phrase!r}" for phrase in phrases if phrase in text]
     assert not hits, f"task {task}: a text still waits for criteria confirmation (INV-3):\n" + "\n".join(hits)
+
+
+@pytest.mark.parametrize("name", sorted(REQUIRED))
+def test_caller_passed_criteria_kept(name):
+    text = _normal((ROOT / name).read_text(encoding="utf-8"))
+    missing = [phrase for phrase in REQUIRED[name] if phrase not in text]
+    assert not missing, f"{name} no longer lets the caller pass criteria (D-15): {missing}"
