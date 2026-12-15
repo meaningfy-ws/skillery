@@ -20,7 +20,9 @@ the seeds (the token economy handbook and the audit of 2026-12-14) sit beside it
 
 | Wave | EPIC | Appetite | Starts after | State |
 |---|---|---|---|---|
-| 1 | [`economy-rules`](../../openspec/changes/economy-rules/proposal.md) | LARGE | none | gated 9.0 |
+| 1 | [`economy-rules`](../../openspec/changes/economy-rules/proposal.md) | LARGE | none | gated 9.0, stage 1 in delivery |
+| 1 | [`initiative-flow`](../../openspec/changes/initiative-flow/proposal.md) | MEDIUM | none | gated 9.1 |
+| 1 | [`roadmap-spine`](../../openspec/changes/roadmap-spine/proposal.md) | MEDIUM | none | gated 9.0 |
 | 2 | [`lint-contract`](../../openspec/changes/lint-contract/proposal.md) | MEDIUM | `economy-rules` | gated 9.3 |
 | 2 | [`scenario-runner`](../../openspec/changes/scenario-runner/proposal.md) | LARGE | `economy-rules` | gated 9.1 |
 | 3 | [`skill-types`](../../openspec/changes/skill-types/proposal.md) | LARGE | `lint-contract` | gated 9.0 |

@@ -20,7 +20,7 @@
 
 - [ ] OT-1 Owner validates DEC-1 to DEC-10 and the four group names of task 2.3; why: decided by recommendation (`inputs/qa.md`).
 - [ ] OT-2 Owner runs the `@manual` scenario "The views render on GitHub" (`specs/roadmap/spec.md`) on the stage 2 PR; why: A-1, RISK-1 (`design.md#risks--trade-offs`).
-- [ ] OT-3 Lead sets `initiative-flow`'s `Starts after:` (DEC-7, `design.md#open-questions` OQ-3).
+- [x] OT-3 Lead sets `initiative-flow`'s `Starts after:` (DEC-7, `design.md#open-questions` OQ-3): `none`, in parallel with this EPIC (lead, 2026-12-15): `initiative-flow` only refers to the roadmap file and works with today's page; the two share `skills/epic-planning/SKILL.md`, and the second to land rebases.
 - [ ] OT-4 Owner supplies dates when wanted; they open `roadmap-dates` (OQ-1).
 - [ ] OT-5 Scenario sign-off: the owner reads the spec deltas' scenarios (`specs/roadmap/spec.md`).
 
