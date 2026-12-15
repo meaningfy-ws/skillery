@@ -10,7 +10,7 @@ import re
 from html import escape
 from pathlib import Path
 
-from tools.roadmap.view import Chip, EpicRow, Group, IssueRow, View
+from tools.roadmap.view import Chip, EpicRow, Group, IssueRow, Section, View
 
 CSS_PATH = Path(__file__).with_name("page.css")
 JS_PATH = Path(__file__).with_name("page.js")
@@ -40,7 +40,6 @@ def _epic_cell(row: EpicRow) -> str:
     progress = f'<span class="pc">{row.stages_done}/{row.stages_total}</span>' if row.stages_total else ""
     after = f"<small>after {', '.join(map(escape, row.after))}</small>" if row.after else ""
     size = f" · {escape(row.appetite)}" if row.appetite else ""
-    size += f" · {_text(row.initiative)}"
     state = f'<p class="state">{_text(row.state)}</p>' if row.state else ""
     return (
         f'<th scope="row" class="ep">{progress}<b>{name}</b><small>{escape(row.position)}{size}</small>'
@@ -78,42 +77,44 @@ def _issue(issue: IssueRow) -> str:
 
 
 def _group(group: Group, waves: int) -> str:
-    """One priority group: a table of its EPICs or a list of its issues, open without the script."""
+    """One priority group of an initiative: a table of its EPICs or a list of its issues, open without the
+    script. The caller leaves out an empty group."""
     if group.kind == "issues":
         summary = f"{len(group.issues)} issues"
-        body = (
-            f"<ul class=notes>{''.join(_issue(i) for i in group.issues)}</ul>"
-            if group.issues else "<p class=none>No issues in this group.</p>"
-        )
+        body = f"<ul class=notes>{''.join(_issue(i) for i in group.issues)}</ul>"
     else:
         summary = _stage_sum(group.epics)
-        body = _table(group.epics, waves) if group.epics else "<p class=none>No EPICs in this group.</p>"
+        body = _table(group.epics, waves)
     return (
         f'<details class="grp" open><summary>{_text(group.title)}<span class="sum">{summary}</span></summary>'
         f"{body}</details>"
     )
 
 
-def _implemented(view: View) -> str:
-    """The archived EPICs, folded: the one group that starts closed."""
-    if not view.implemented:
+def _implemented(rows: list[EpicRow], waves: int) -> str:
+    """The archived EPICs of an initiative, folded: the one group that starts closed."""
+    if not rows:
         return ""
     return (
         f'<details class="grp implemented"><summary>Implemented EPICs<span class="sum">'
-        f"{_stage_sum(view.implemented)}</span></summary>{_table(view.implemented, view.waves)}</details>"
+        f"{_stage_sum(rows)}</span></summary>{_table(rows, waves)}</details>"
     )
 
 
-def _initiatives(view: View) -> str:
-    """What each initiative says about its EPICs: notes and branch, folded."""
-    items = []
-    for init in view.initiatives:
-        branch = f" · branch <code>{escape(init.branch)}</code>" if init.branch else ""
-        notes = "".join(f"<li>{_text(n)}</li>" for n in init.notes)
-        items.append(f"<li><b>{_text(init.title)}</b>{branch}{f'<ul>{notes}</ul>' if notes else ''}</li>")
+def _section(section: Section, waves: int) -> str:
+    """An initiative: its notes and branch, then its non-empty groups, then its implemented EPICs."""
+    init = section.initiative
+    title = _text(init.title) if init else "General"
+    branch = f"<p>Branch: <code>{escape(init.branch)}</code></p>" if init and init.branch else ""
+    notes = "".join(f"<li>{_text(n)}</li>" for n in init.notes) if init else ""
+    rows = [e for g in section.groups for e in g.epics] + section.implemented
+    issues = sum(len(g.issues) for g in section.groups)
+    summary = " · ".join(part for part in (_stage_sum(rows) if rows else "", f"{issues} issues" if issues else "") if part)
+    groups = "".join(_group(g, waves) for g in section.groups if g.epics or g.issues)
     return (
-        '<details class="grp initiatives"><summary>Initiatives<span class="sum">'
-        f"{len(view.initiatives)} initiatives</span></summary><ul class=notes>{''.join(items)}</ul></details>"
+        f'<details class="grp init" open><summary>{title}<span class="sum">{summary}</span></summary>'
+        f"{branch}{f'<ul class=notes>{notes}</ul>' if notes else ''}"
+        f"{groups}{_implemented(section.implemented, waves)}</details>"
     )
 
 
@@ -170,7 +171,7 @@ def render_html(view: View, css: str | None = None, js: str | None = None) -> st
     """The roadmap page for a view."""
     style = css if css is not None else CSS_PATH.read_text(encoding="utf-8")
     script = js if js is not None else JS_PATH.read_text(encoding="utf-8")
-    sections = "".join(_group(group, view.waves) for group in view.groups) + _implemented(view) + _initiatives(view)
+    sections = "".join(_section(section, view.waves) for section in view.sections)
     return (
         '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'

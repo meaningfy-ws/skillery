@@ -35,6 +35,7 @@ properties:
         id: {$ref: "#/$defs/id"}
         title: {type: string, minLength: 1}
         group: {$ref: "#/$defs/id"}
+        initiative: {$ref: "#/$defs/id", description: the initiative it belongs to; none puts it in the page's General section}
         number: {type: integer, minimum: 1}
   initiatives:
     type: array

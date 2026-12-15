@@ -165,6 +165,15 @@ def test_an_issue_in_an_epics_group_is_an_error():
     assert "fix-it" in err and "normal" in err and "epics" in err
 
 
+def test_an_issue_may_name_its_initiative():
+    assert roadmap.validate(_doc(_epic("a"), issues=[_issue(initiative="init")])) == []
+
+
+def test_an_issue_of_an_unknown_initiative_is_an_error():
+    (err,) = roadmap.validate(_doc(_epic("a"), issues=[_issue(initiative="ghost")]))
+    assert "fix-it" in err and "ghost" in err and "initiative" in err and "fix:" in err
+
+
 def test_duplicate_group_and_issue_ids_are_errors():
     doc = _doc(_epic("a"), issues=[_issue("x"), _issue("x")])
     doc["groups"].append(dict(_GROUPS[0]))

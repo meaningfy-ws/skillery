@@ -3,9 +3,10 @@
 # After a change here or in a change folder: make roadmap.
 schema: roadmap/1
 repository: meaningfy-ws/skillery
-# The priority groups, in the order the page shows them. An EPIC takes its initiative's `group`
-# unless it names its own; an issue names its group. EPICs already archived are listed by the page
-# in a derived "Implemented EPICs" group, whatever group they name here.
+# The priority groups, defined once and shown inside every initiative, in this order (an empty one
+# is hidden). An EPIC takes its initiative's `group` unless it names its own; an issue names its
+# group. EPICs already archived are listed by the page in a derived "Implemented EPICs" group of
+# their initiative, whatever group they name here.
 groups:
   - id: critical
     title: Critical, top priority EPICs
@@ -22,20 +23,25 @@ groups:
   - id: deferred-issues
     title: Deferred issues
     kind: issues
-# Tickets with no change folder; `number` (the GitHub issue) is optional.
+# Tickets with no change folder; `number` (the GitHub issue) is optional. An issue names the
+# initiative it sits under; one that names none is listed under "General".
 issues:
   - id: navigator-doc-stage-merge
     title: "`docs/environment/navigator.md` still says a stage merge offers no fresh session (the code does)."
     group: tickets
+    initiative: other-open
   - id: changelog-session-highlight
     title: "The `CHANGELOG.md` 4.1.0 highlight says one session per EPIC; it is one per stage."
     group: tickets
+    initiative: other-open
   - id: stage-sessions-deviations-leftover
     title: "The leftover `openspec/changes/stage-sessions/deviations.md` after its archive."
     group: tickets
+    initiative: other-open
   - id: epic-delivery-docs-review-set
     title: "`epic-delivery` docs stage: say that the code review set is skipped."
     group: tickets
+    initiative: other-open
 initiatives:
   - id: token-economy-mvp
     title: Token economy, MVP (owner, 2026-12-15)

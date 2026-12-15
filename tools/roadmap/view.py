@@ -31,8 +31,7 @@ class EpicRow:
     chips: list[Chip]
     stages_done: int
     stages_total: int
-    implemented: bool  # archived: the page lists it in the implemented group, not in its own
-    initiative: str  # title of the initiative that lists it
+    implemented: bool  # archived: its section lists it in the implemented group, not in its own
     state: str = ""  # what the change's hand-over says was done; empty without one
 
 
@@ -79,10 +78,18 @@ class Initiative:
 
 
 @dataclass(frozen=True)
-class View:
+class Section:
+    """One initiative with its priority groups (every group of the file, in file order, some empty) and
+    its implemented EPICs. A section with no initiative holds the issues that name none."""
+
+    initiative: Initiative | None
     groups: list[Group]
-    implemented: list[EpicRow]  # the archived EPICs, whatever their group
-    initiatives: list[Initiative]
+    implemented: list[EpicRow]
+
+
+@dataclass(frozen=True)
+class View:
+    sections: list[Section]
     waves: int
     stages_done: int
     stages_total: int
@@ -93,7 +100,9 @@ class View:
 
     @property
     def epics(self) -> list[EpicRow]:
-        return [e for group in self.groups for e in group.epics] + self.implemented
+        return [e for s in self.sections for g in s.groups for e in g.epics] + [
+            e for s in self.sections for e in s.implemented
+        ]
 
     @property
     def epics_total(self) -> int:

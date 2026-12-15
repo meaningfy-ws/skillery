@@ -61,8 +61,15 @@ def _group_errors(doc) -> list[str]:
     for init in doc["initiatives"]:
         for epic in init["epics"]:
             check("EPIC", epic["id"], epic_group(init, epic), "epics")
+    initiatives = {i["id"] for i in doc["initiatives"]}
     for issue in doc.get("issues", []):
         check("issue", issue["id"], issue["group"], "issues")
+        named = issue.get("initiative")
+        if named is not None and named not in initiatives:
+            errors.append(
+                f"{ROADMAP_FILE}: issue {issue['id']} is in unknown initiative {named} "
+                "— fix: add the initiative or name another"
+            )
     return errors
 
 
@@ -440,9 +447,7 @@ def _issue_row(issue: dict, repository: str | None) -> model.IssueRow:
     return model.IssueRow(issue["id"], issue["title"], number, href)
 
 
-def _epic_row(
-    repo: Path, epic: dict, found: Changes, wave: int, pos: Position, finished: set[str], initiative: str
-) -> model.EpicRow:
+def _epic_row(repo: Path, epic: dict, found: Changes, wave: int, pos: Position, finished: set[str]) -> model.EpicRow:
     """One EPIC of the view: its position, its appetite and one chip per stage."""
     id_ = epic["id"]
     listed = stages(repo, id_, found)
@@ -460,24 +465,16 @@ def _epic_row(
         stages_done=sum(c.state == "done" for c in chips) if listed else 0,
         stages_total=len(listed),
         implemented=id_ in found.archived,
-        initiative=initiative,
         state=handover_state(_folder(id_, found)),
     )
 
 
-def view(repo: Path, doc, found: Changes | None = None) -> model.View:
-    """The derived view of the roadmap: what the HTML page shows, from the file and the change folders."""
-    found = found or changes(repo)
-    wave = waves(doc)
-    pos = {e["id"]: position(repo, e["id"], found) for e in _epics(doc)}
-    finished = {i for i, p in pos.items() if i in found.archived or p.label == "delivered"}
-    rows = [  # (group id, row), in file order
-        (epic_group(init, e), _epic_row(repo, e, found, wave[e["id"]], pos[e["id"]], finished, init["title"]))
-        for init in doc["initiatives"]
-        for e in init["epics"]
-    ]
-    issues = doc.get("issues", [])
-    groups = [
+def _groups(doc, rows: list[tuple[str, model.EpicRow]], issues: list[dict]) -> list[model.Group]:
+    """Every group of the file, in file order, with the EPIC rows and issues of one section.
+
+    An implemented EPIC is left out: its section lists it apart. Empty groups stay; the page hides them.
+    """
+    return [
         model.Group(
             g["id"],
             g["title"],
@@ -487,14 +484,36 @@ def view(repo: Path, doc, found: Changes | None = None) -> model.View:
         )
         for g in doc["groups"]
     ]
-    every = [r for _, r in rows]
+
+
+def view(repo: Path, doc, found: Changes | None = None) -> model.View:
+    """The derived view of the roadmap: what the HTML page shows, from the file and the change folders."""
+    found = found or changes(repo)
+    wave = waves(doc)
+    pos = {e["id"]: position(repo, e["id"], found) for e in _epics(doc)}
+    finished = {i for i, p in pos.items() if i in found.archived or p.label == "delivered"}
+    issues = doc.get("issues", [])
+    sections, every = [], []
+    for init in doc["initiatives"]:
+        rows = [  # (group id, row), in file order
+            (epic_group(init, e), _epic_row(repo, e, found, wave[e["id"]], pos[e["id"]], finished))
+            for e in init["epics"]
+        ]
+        every += [r for _, r in rows]
+        mine = [i for i in issues if i.get("initiative") == init["id"]]
+        sections.append(
+            model.Section(
+                model.Initiative(init["id"], init["title"], init.get("notes", []), init.get("branch")),
+                _groups(doc, rows, mine),
+                [r for _, r in rows if r.implemented],
+            )
+        )
+    loose = [i for i in issues if i.get("initiative") is None]
+    if loose:
+        sections.append(model.Section(None, _groups(doc, [], loose), []))
     counted = [c for r in every if r.stages_total for c in r.chips]
     return model.View(
-        groups=groups,
-        implemented=[r for r in every if r.implemented],
-        initiatives=[
-            model.Initiative(i["id"], i["title"], i.get("notes", []), i.get("branch")) for i in doc["initiatives"]
-        ],
+        sections=sections,
         waves=max(wave.values(), default=1),
         stages_done=sum(c.state == "done" for c in counted),
         stages_total=len(counted),

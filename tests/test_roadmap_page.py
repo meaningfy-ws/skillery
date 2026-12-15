@@ -248,17 +248,23 @@ def test_page_is_self_contained(tmp_path):
 
 
 def _grouped(tmp_path):
-    """A critical EPIC, a normal one, an implemented one, a deferred one, a ticket and a deferred issue."""
+    """Two initiatives. `init`: a critical EPIC, a normal one, an implemented one, a deferred one and a
+    ticket. `other`: one EPIC and a deferred issue. A ticket with no initiative."""
     _change(tmp_path, "old", tasks="## 1. A\n\n- [x] 1.1 a\n", archived="2026-01-02")
     _change(tmp_path, "alpha", tasks=_TASKS)
     doc = _doc(
         _epic("alpha", group="critical"), _epic("old"), _epic("beta"), _epic("later", group="deferred-epics"),
-        issues=[_issue("fix-it", number=7), _issue("park-it", group="deferred-issues")],
+        issues=[
+            _issue("fix-it", number=7, initiative="init"),
+            _issue("park-it", group="deferred-issues", initiative="other"),
+            _issue("loose"),
+        ],
     )
     doc["groups"] += [
         {"id": "deferred-epics", "title": "Deferred EPICs", "kind": "epics"},
         {"id": "deferred-issues", "title": "Deferred issues", "kind": "issues"},
     ]
+    doc["initiatives"].append({"id": "other", "title": "Other", "group": "normal", "epics": [_epic("gamma")]})
     return doc
 
 
@@ -266,49 +272,81 @@ def _ids(rows):
     return [r.id for r in rows]
 
 
-def test_view_groups_follow_the_file_and_hold_their_epics_and_issues(tmp_path):
+def _section(view, id_):
+    return next(s for s in view.sections if s.initiative and s.initiative.id == id_)
+
+
+def test_view_has_a_section_per_initiative_then_a_general_one(tmp_path):
     view = _view(tmp_path, _grouped(tmp_path))
-    by = {g.id: g for g in view.groups}
-    assert [g.id for g in view.groups] == ["critical", "normal", "tickets", "deferred-epics", "deferred-issues"]
+    assert [s.initiative and s.initiative.id for s in view.sections] == ["init", "other", None]
+
+
+def test_view_has_no_general_section_without_a_loose_issue(tmp_path):
+    doc = _grouped(tmp_path)
+    doc["issues"] = [i for i in doc["issues"] if i["id"] != "loose"]
+    assert [s.initiative.id for s in _view(tmp_path, doc).sections] == ["init", "other"]
+
+
+def test_a_section_holds_its_epics_and_issues_by_group_in_file_order(tmp_path):
+    section = _section(_view(tmp_path, _grouped(tmp_path)), "init")
+    by = {g.id: g for g in section.groups}
+    assert list(by) == ["critical", "normal", "tickets", "deferred-epics", "deferred-issues"]
     assert _ids(by["critical"].epics) == ["alpha"] and _ids(by["normal"].epics) == ["beta"]
     assert _ids(by["deferred-epics"].epics) == ["later"]
-    assert _ids(by["tickets"].issues) == ["fix-it"] and _ids(by["deferred-issues"].issues) == ["park-it"]
+    assert _ids(by["tickets"].issues) == ["fix-it"] and by["deferred-issues"].issues == []
 
 
-def test_an_archived_epic_is_implemented_and_leaves_its_group(tmp_path):
+def test_an_initiative_never_shows_another_initiatives_rows(tmp_path):
     view = _view(tmp_path, _grouped(tmp_path))
-    assert _ids(view.implemented) == ["old"]
-    assert "old" not in [e.id for g in view.groups for e in g.epics]
-    assert (view.epics_total, view.epics_archived) == (4, 1)
+    other = _section(view, "other")
+    assert _ids([e for g in other.groups for e in g.epics]) == ["gamma"]
+    assert _ids([i for g in other.groups for i in g.issues]) == ["park-it"]
+    general = view.sections[-1]
+    assert _ids([i for g in general.groups for i in g.issues]) == ["loose"]
+    assert [e for g in general.groups for e in g.epics] == []
 
 
-def test_a_row_names_its_initiative(tmp_path):
+def test_an_archived_epic_is_implemented_in_its_own_section_and_leaves_its_group(tmp_path):
     view = _view(tmp_path, _grouped(tmp_path))
-    assert {e.initiative for e in view.epics} == {"Init"}
+    section = _section(view, "init")
+    assert _ids(section.implemented) == ["old"]
+    assert "old" not in [e.id for g in section.groups for e in g.epics]
+    assert _ids(_section(view, "other").implemented) == []
+    assert (view.epics_total, view.epics_archived) == (5, 1)
 
 
 def test_an_issue_links_to_github_only_with_a_repository_and_a_number(tmp_path):
+    def hrefs(doc):
+        return {i.id: i.href for s in _view(tmp_path, doc).sections for g in s.groups for i in g.issues}
+
     doc = _grouped(tmp_path)
-    plain = {i.id: i.href for g in _view(tmp_path, doc).groups for i in g.issues}
+    plain = hrefs(doc)
     doc["repository"] = "owner/name"
-    linked = {i.id: i.href for g in _view(tmp_path, doc).groups for i in g.issues}
-    assert plain == {"fix-it": None, "park-it": None}
-    assert linked == {"fix-it": "https://github.com/owner/name/issues/7", "park-it": None}
+    assert set(plain.values()) == {None}
+    assert hrefs(doc) == {"fix-it": "https://github.com/owner/name/issues/7", "park-it": None, "loose": None}
 
 
-def test_page_has_a_fold_per_group_and_the_implemented_one_is_collapsed(tmp_path):
+def test_page_nests_a_fold_per_group_inside_a_fold_per_initiative(tmp_path):
     page = roadmap_page.render_html(_view(tmp_path, _grouped(tmp_path)))
-    for title in ("Critical", "Normal", "Tickets", "Deferred EPICs", "Deferred issues"):
+    assert page.index("<summary>Init") < page.index("<summary>Critical") < page.index("<summary>Other")
+    for title in ("Critical", "Normal", "Tickets", "Deferred EPICs", "Deferred issues", "General"):
         assert f"<summary>{title}" in page
-    assert page.count('<details class="grp" open>') == 5
-    assert '<details class="grp implemented">' in page and "Implemented EPICs" in page
-    assert page.index("<summary>Deferred issues") < page.index("Implemented EPICs")
+    assert page.count('<details class="grp init" open>') == 3  # init, other, general
 
 
-def test_an_empty_group_says_so(tmp_path):
-    doc = _doc(_epic("alpha"))
-    page = roadmap_page.render_html(_view(tmp_path, doc))
-    assert "No EPICs in this group." in page and "No issues in this group." in page
+def test_page_hides_the_groups_that_are_empty_in_an_initiative(tmp_path):
+    page = roadmap_page.render_html(_view(tmp_path, _grouped(tmp_path)))
+    other = page[page.index("<summary>Other") : page.index("<summary>General")]
+    assert "<summary>Normal" in other and "<summary>Deferred issues" in other
+    assert "<summary>Critical" not in other and "<summary>Tickets" not in other
+    assert "No EPICs in this group" not in page and "No issues in this group" not in page
+
+
+def test_the_implemented_group_of_an_initiative_is_collapsed(tmp_path):
+    page = roadmap_page.render_html(_view(tmp_path, _grouped(tmp_path)))
+    assert page.count('<details class="grp implemented">') == 1  # only `init` has an archived EPIC
+    init = page[page.index("<summary>Init") : page.index("<summary>Other")]
+    assert init.index("<summary>Deferred EPICs") < init.index("Implemented EPICs")
 
 
 def test_issues_render_as_a_list_with_a_link_and_escaped_text(tmp_path):
@@ -320,11 +358,12 @@ def test_issues_render_as_a_list_with_a_link_and_escaped_text(tmp_path):
     assert "&lt;b&gt;x&lt;/b&gt;" in page and "<b>x</b>" not in page
 
 
-def test_initiative_notes_and_branch_sit_in_their_own_fold(tmp_path):
+def test_initiative_notes_and_branch_sit_in_its_fold_before_its_groups(tmp_path):
     doc = _grouped(tmp_path)
     doc["initiatives"][0].update(notes=["a note"], branch="feature/x")
     page = roadmap_page.render_html(_view(tmp_path, doc))
-    assert "a note" in page and "feature/x" in page and page.index("a note") > page.index("Implemented EPICs")
+    assert page.index("<summary>Init") < page.index("a note") < page.index("<summary>Critical")
+    assert "feature/x" in page
 
 
 def test_page_has_the_two_controls(tmp_path):
