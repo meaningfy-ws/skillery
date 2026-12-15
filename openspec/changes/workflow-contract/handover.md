@@ -1,34 +1,29 @@
-# Hand-over: workflow-contract, after the clarity gate (PLAN gated 9.0/10)
+# Hand-over: workflow-contract, after stage 1
 
 ## Done
-EPIC shaped (`proposal.md`, DEC-1 to DEC-17) and PLAN derived (`design.md`, `tasks.md`, 25 tasks in
-4 stages), spec delta for `workflow-definitions`, `inputs/qa.md`. Plan attack folded (round 3);
-gate run 1 8.3/10 fail (`gate-runner`), run 2 9.0/10 pass (planner, inline;
-`evidence/clarity-gate.md`). Nothing committed.
+Stage 1 (the schema defined once and navigator pinned to it, tasks 1.1 to 1.8), PR #573 (merged by
+the merge command after this note), on `feature/workflow-contract`. Review: no Critical; the
+under-the-floor findings are in issue #574. Checker: pass.
+Merged PRs of this EPIC: none before this one.
 
 ## Decided since the PLAN
-- Lead decision A: `jsonschema` stands, no fallback; DEC-15 amends `lint-contract` D-1.
-- Lead decision B: the phase-exit note is cut (DEC-12); the `session-navigation` delta is removed.
-- Attack findings 5 to 12 folded: DEC-3, DEC-8, DEC-13 (SK-5), DEC-16, DEC-17.
-- Gate gaps fixed: invariants write paths, three worked examples, D-6 judgement words replaced by
-  per-file lists in `tasks.md` 3.1–3.9, id legend and anchors.
+D-9 to D-14 (`evidence/delivery-decisions.md`; `design.md`, Delivery decisions points there).
 
 ## Open
-- For the lead's roadmap: `devops-opponents` (DEC-16; the devops phases with no opponent source),
-  needed before task 4.1 (RISK-6). `release-opponents`, `docs-opponents` and `next-session-note`
-  are in `docs/development/roadmap.md#after-the-mvp-candidates-no-proposal-yet`; the
-  `next-session-note` seeds are the plan attacker's findings 2, 3 and 4 on this PLAN (failure modes
-  of the note, the `sameSession` offer input and the `session:next` warning), A-1 (`NavState.offer`
-  may have no reader) and X-10.
-- Owner answers applied (X-11, X-12; `inputs/qa.md` round 4): schema in YAML, `jsonschema`
-  approved (OQ-3, OQ-5 closed), no model spend.
-- Owner items: OQ-4 (DEC-2 to DEC-17, scenarios), OQ-6
-  (opponent lists, DEC-16 ids), OQ-2 (advisory `due` dates, A-2).
+- For the owner, decided by recommendation while away: DEC-2 to DEC-17 (OQ-4), the stage-3 opponent
+  lists and DEC-16 ids (OQ-6), the advisory `due` dates (OQ-2), D-9 (name-only override) and D-10.
+- The roadmap needs `devops-opponents` (DEC-16) before task 4.1 (RISK-6); the lead adds the row.
+- Issue #574 holds the stage 1 findings under the floor, among them the schema accepting
+  `{name, gates}` without `extends` (INV-1 gap).
+- `skill-types` and `agent-contract` run in parallel and share `tools/repo_lint/registry.yaml`;
+  the later one to merge rebases (and `roadmap.yaml`).
+- Not started: two `workflow.test.ts` ATTACK exclude tests are `todo` from before this EPIC.
 
 ## Next
-Commit the PLAN (lead), then delivery after `lint-contract` is archived. Read first: `proposal.md`,
-`design.md`, `tasks.md`, `../economy-rules/inputs/cross-cutting-decisions.md`.
+Stage 2, task 2.1 (the five advisory phase contract checks in `tools/repo_lint/checks/workflow_contract.py`).
+Read first: `tasks.md` section 2, `design.md` D-5, INV-2, INV-3, `proposal.md#key-decisions` DEC-13.
 
 ## Prompt
-Start on sonnet (lead). Act as the team lead: deliver openspec/changes/workflow-contract stage by
-stage per tasks.md once lint-contract is archived; one fresh session per stage, from this file.
+Start on sonnet (lead). Act as the team lead: deliver stage 2 of openspec/changes/workflow-contract
+from handover.md, on feature/workflow-contract in the Orca worktree workflow-contract (bring it up to
+date with origin/develop first); one fresh session per stage.

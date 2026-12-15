@@ -5,8 +5,11 @@ INV-4: a scenario is affected iff its D-7 hash differs from the baseline's, or i
 import json
 from pathlib import Path
 
-from hypothesis import given, settings
-from hypothesis import strategies as st
+import pytest
+
+pytest.importorskip("hypothesis")  # CI installs only pyyaml, pytest, jsonschema
+from hypothesis import given, settings  # noqa: E402
+from hypothesis import strategies as st  # noqa: E402
 
 from tools.scenarios import affected as A
 from tools.scenarios import baseline, compare, record
