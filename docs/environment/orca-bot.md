@@ -97,7 +97,7 @@ version at each run, so a plugin update needs no edit here:
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'd=$(ls -d \"$HOME\"/.claude/plugins/cache/meaningfy-skillery/meaningfy-building/*/ | sort -V | tail -n 1); exec python3 -I \"${d}skills/epic-delivery/scripts/stage-feed.py\" --repo meaningfy-ws/skillery'",
+            "command": "sh -c 'd=$(ls -d \"$HOME\"/.claude/plugins/cache/meaningfy-skillery/meaningfy-building/*/ 2>/dev/null | sort -V | tail -n 1); [ -n \"$d\" ] || exit 0; exec python3 -I \"${d}skills/epic-delivery/scripts/stage-feed.py\" --repo meaningfy-ws/skillery'",
             "timeout": 60
           }
         ]
@@ -108,7 +108,7 @@ version at each run, so a plugin update needs no edit here:
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'd=$(ls -d \"$HOME\"/.claude/plugins/cache/meaningfy-skillery/meaningfy-building/*/ | sort -V | tail -n 1); exec python3 -I \"${d}skills/epic-delivery/scripts/stop-gate.py\" --repo meaningfy-ws/skillery'",
+            "command": "sh -c 'd=$(ls -d \"$HOME\"/.claude/plugins/cache/meaningfy-skillery/meaningfy-building/*/ 2>/dev/null | sort -V | tail -n 1); [ -n \"$d\" ] || exit 0; exec python3 -I \"${d}skills/epic-delivery/scripts/stop-gate.py\" --repo meaningfy-ws/skillery'",
             "timeout": 120
           }
         ]
@@ -118,12 +118,16 @@ version at each run, so a plugin update needs no edit here:
 }
 ```
 
-Replace `<version>` with the catalogue version in use. The bot needs the `meaningfy-skillery`
+When no `meaningfy-building` version is installed, `d` is empty and the command exits 0 (the hook
+adds nothing and blocks nothing). Replace `<version>` with the catalogue version in use. The bot needs the `meaningfy-skillery`
 marketplace and its `meaningfy-building` plugin installed for the user that runs Orca.
 
 ## The three automations
 
-Copied from `orca automations list --json` (bot `skillery-lead`). Each runs the bot in a new
+**Reconstructed, not verified.** The prompts are copied verbatim from `orca automations list --json`
+(bot `skillery-lead`), but the `orca automations create` flags were rebuilt from that listing and were
+never run: `<skillery-folder>` is a placeholder, and `from=me` is a guess for the listing's
+`fromOwner` flag. Check each command against the listing before you rely on it. Each runs the bot in a new
 conversation. `<skillery-folder>` is the selector of the skillery folder the runs work in (`orca
 automations list --json`, field `workspaceId`); `--on` takes `in=` the repository.
 
