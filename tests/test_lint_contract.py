@@ -327,6 +327,25 @@ def test_main_json_without_a_path_is_a_usage_error(tmp_path, capsys):
     assert capsys.readouterr().err.count("\n") == 1
 
 
+def test_main_registry_error_prints_it_exits_one_and_writes_no_json(tmp_path, capsys, monkeypatch):
+    from tools.repo_lint import lint
+
+    broken = registry(tmp_path, "checks: [unclosed")
+    real_run = contract.run
+    monkeypatch.setattr(contract, "run", lambda repo: real_run(repo, registry=broken))
+    out = tmp_path / "gates" / "lint.json"
+    out.parent.mkdir()
+    assert lint.main([str(_synthetic_tree(tmp_path / "repo")), "--json", str(out)]) == 1
+    assert "registry error" in capsys.readouterr().out
+    assert not out.exists()  # an existing file at that path is left as it was, not deleted
+
+
+def test_finding_text_line_names_id_requirement_file_line_message_and_fix():
+    """Spec 'A finding names the file, the rule and the fix'; design Text row."""
+    report = contract.Report(entries=[contract.Entry("finds", "SK-2", "blocking", False, finds(Path(".")))])
+    assert "finds [SK-2]: a.md:3: bad — fix: fix it" in contract.render_text(report)
+
+
 def test_makefile_lint_writes_the_gate_json():
     assert "--json .gates/lint.json" in Path("Makefile").read_text(encoding="utf-8")
 

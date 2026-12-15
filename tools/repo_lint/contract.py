@@ -144,11 +144,12 @@ def _legacy_result(fn: Callable[[Path], list[str]], repo: Path) -> CheckResult:
 
 
 def _line(entry: Entry, f: Finding) -> str:
-    """The text line of a finding: legacy `<name>: <message>`, contract `<file>:<line>: <message> (fix: ...)`."""
+    """The text line of a finding: legacy `<name>: <message>`, contract `<id> [<requirement>]: <file>:<line>: <message> — fix: <fix>`."""
     if entry.legacy:
         return f"{entry.id}: {f.message}" if entry.level == "blocking" else f.message
     where = f"{f.file}:{f.line}: " if f.line is not None else (f"{f.file}: " if f.file else "")
-    return f"{entry.id}: {where}{f.message}" + (f" (fix: {f.fix})" if f.fix else "")
+    rule = f"{entry.id} [{entry.requirement}]" if entry.requirement else entry.id
+    return f"{rule}: {where}{f.message}" + (f" — fix: {f.fix}" if f.fix else "")
 
 
 def render_text(report: Report, candidates: list[str] | tuple[str, ...] = ()) -> str:

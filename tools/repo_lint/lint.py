@@ -2107,7 +2107,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         json_path = Path(args[i + 1])
         del args[i : i + 2]
-    repo =Path(args[0]) if args else Path(__file__).resolve().parents[2]
+    repo = Path(args[0]) if args else Path(__file__).resolve().parents[2]
     if fix:
         for f in normalize_spec_links(repo):
             print(f"fixed spec link: {f}")
