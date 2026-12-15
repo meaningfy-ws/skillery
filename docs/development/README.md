@@ -276,6 +276,7 @@ at any depth below it.
 | `docs/practice/engineering-standards/**` | hand-written | Engineering standards for Meaningfy code projects | — |
 | `docs/practice/philosophy/**` | hand-written | Essays on working with an LLM | — |
 | `docs/development/governance.md` | hand-written | Artifact types and placement rules | — |
+| `docs/development/token-economy.md` | hand-written | The token economy: why, target shape, how each rule by id is kept and where it lives, and the reasoning; cites the requirement catalogue, never restates a rule | — |
 | `docs/development/mods.md` | hand-written | The Mod type for developers: structure, state contract, bundling, checks | — |
 | `docs/development/quality.md` | hand-written | The Quality check type for developers: add a Semgrep rule, an external source or a tool, and how skillery tests them | — |
 | `docs/environment/navigator.md` | hand-written | Using the navigator mod (CLI and desktop): install, progress report, commands | — |

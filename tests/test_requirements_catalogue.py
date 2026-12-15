@@ -252,6 +252,37 @@ def test_idle_bullet_names_the_key_and_no_number_of_minutes():
     assert not re.search(r"minutes?\b", bullet.replace("`idle_reset_minutes`", ""))
 
 
+DOC = REPO / "docs/development/token-economy.md"
+OWNERSHIP = REPO / "tests/ownership.yaml"
+CITED_ID = re.compile(r"\b(?:MP-\d+|R\d+|SK-\d+|BU-\d+|CO-\d+|SY-\d+|C\d+|LI-\d+)\b")
+
+
+def _unresolved(text, known):
+    """Ids the text cites that the catalogue does not hold (INV-1)."""
+    return sorted(set(CITED_ID.findall(text)) - set(known))
+
+
+def test_citation_check_flags_an_id_with_no_entry():
+    assert _unresolved("see SK-5 and BU-6", {"SK-5"}) == ["BU-6"]
+    assert _unresolved("see SK-5, R1", {"SK-5", "R1"}) == []
+
+
+def test_token_economy_doc_cites_only_catalogue_ids():
+    text = DOC.read_text(encoding="utf-8")
+    assert CITED_ID.search(text), "the doc cites no id"
+    assert _unresolved(text, _real()) == []
+
+
+def test_token_economy_doc_holds_none_of_the_guardrails_rule_phrases():
+    """INV-2: the doc cites R1, R2 and the meta principle by id; it never restates them."""
+    caps = yaml.safe_load(OWNERSHIP.read_text(encoding="utf-8"))["capabilities"]
+    patterns = [p for c in caps if c["owner"] == "guardrails" for p in c["claim_patterns"]]
+    assert patterns
+    text = DOC.read_text(encoding="utf-8")
+    for pattern in patterns:
+        assert not re.search(pattern, text, re.IGNORECASE), pattern
+
+
 def test_note_required_for_proposed_and_assigned():
     for source in NOTE_SOURCES:
         assert any("note required" in e for e in validate(_data(_entry(source=source))))
