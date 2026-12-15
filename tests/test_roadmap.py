@@ -152,6 +152,20 @@ def test_graph_errors_duplicate_across_initiatives():  # bulk
     assert len(errs) == 1 and "duplicate" in errs[0] and "a" in errs[0]
 
 
+def test_graph_errors_duplicate_initiative_ids():
+    doc = _two_inits([_epic("a")], [_epic("b")])
+    doc["initiatives"][1]["id"] = "i0"
+    errs = roadmap.validate(doc)
+    assert len(errs) == 1 and "duplicate" in errs[0] and "i0" in errs[0]
+
+
+def test_graph_errors_initiative_id_equal_to_an_epic_id():
+    doc = _two_inits([_epic("a")], [_epic("b")])
+    doc["initiatives"][1]["id"] = "a"
+    errs = roadmap.validate(doc)
+    assert len(errs) == 1 and "duplicate" in errs[0] and "a" in errs[0]
+
+
 def test_graph_errors_schema_failure_skips_graph_checks():
     errs = roadmap.validate(_doc(_epic("a", ["a"], state="x")))
     assert errs and all("->" not in e for e in errs)
@@ -250,6 +264,18 @@ def test_position_last_run_fail_with_accepted_dec_gap_is_gated(tmp_path):
     gate = "run 2, 2026-12-15, 8.9/10, fail\n\nAccepted gaps: none yet.\n"
     _change(tmp_path, "b", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate=gate)
     assert _pos(tmp_path, "b").label == "planned"
+
+
+def test_position_accepted_gap_of_an_earlier_run_does_not_gate_a_later_fail(tmp_path):
+    gate = "run 1, 2026-12-15, 7/10, fail\nAccepted gaps: item 3 (DEC-3)\n\nrun 2, 2026-12-15, 8.0/10, fail\n"
+    _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate=gate)
+    assert _pos(tmp_path, "a").label == "planned"
+
+
+def test_position_accepted_gap_after_the_last_run_gates_it_not_an_earlier_one(tmp_path):
+    gate = "run 1, 2026-12-15, 7/10, fail\nAccepted gaps: none\n\nrun 2, 2026-12-15, 8.0/10, fail\n\nAccepted gaps: item 3 (DEC-3)\n"
+    _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate=gate)
+    assert _pos(tmp_path, "a").label == "gated 8.0"
 
 
 def test_position_delivering_stage_with_zero_based_headings(tmp_path):

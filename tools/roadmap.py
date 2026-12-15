@@ -36,15 +36,17 @@ def _epics(doc):
 
 def _graph_errors(doc) -> list[str]:
     errors, seen = [], set()
-    for epic in _epics(doc):
-        if epic["id"] in seen:
-            errors.append(f"{ROADMAP_FILE}: duplicate id {epic['id']} — fix: keep one entry per id")
-        seen.add(epic["id"])
+    # one id namespace: initiatives and EPICs
+    for entry in [*doc["initiatives"], *_epics(doc)]:
+        if entry["id"] in seen:
+            errors.append(f"{ROADMAP_FILE}: duplicate id {entry['id']} — fix: keep one entry per id")
+        seen.add(entry["id"])
+    epic_ids = {e["id"] for e in _epics(doc)}
     deps = {}
     for epic in _epics(doc):
         deps.setdefault(epic["id"], epic["starts_after"])
         for dep in epic["starts_after"]:
-            if dep not in seen:
+            if dep not in epic_ids:
                 errors.append(f"{ROADMAP_FILE}: {epic['id']} starts after unknown id {dep} — fix: add {dep} or remove the edge")
     errors.extend(_cycle_errors(deps))
     return errors
@@ -173,7 +175,7 @@ def _stage_checks(tasks: list[str]) -> list[list[bool]]:
 
 
 def _gate_score(log: list[str]) -> str | None:
-    """The score of the last run line when its verdict is pass, or fail with accepted DEC gaps."""
+    """The score of the last run line when its verdict is pass, or fail with DEC gaps accepted at or after it."""
     runs = [i for i, line in enumerate(log) if _RUN.search(line)]
     if not runs:
         return None
@@ -182,7 +184,7 @@ def _gate_score(log: list[str]) -> str | None:
     verdict = _VERDICT.search(line, score.end()) if score else None
     if not verdict:
         return None
-    if verdict.group(1) == "pass" or _accepted_dec_gap(log):
+    if verdict.group(1) == "pass" or _accepted_dec_gap(log[runs[-1] :]):
         return score.group(1)
     return ""  # read, but not gated
 
