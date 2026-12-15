@@ -87,9 +87,9 @@ def field_line_errors(path: str, text: str, fields: tuple[str, ...] = ()) -> lis
 # --- regression cases: today's package facts, pinned from the tree (they must fail) -------------
 
 REGRESSION = {
-    "calendar-boxed duration": "| **Proof of Value** | 4–6 weeks, calendar-boxed | a safe, informed decision |",
-    "the fixed frame": "whose price is the 11-day fixed frame; and a SoW whose section 4 (out)",
-    "discovery workshop": "The ladder: a 1–2 day discovery workshop then the next stage",
+    "calendar-boxed duration": "| **Proof of Value** | 7–9 weeks, calendar-boxed | a safe, informed decision |",
+    "the fixed frame": "whose price is the 17-day fixed frame; and a SoW whose section 4 (out)",
+    "discovery workshop": "The ladder: a 3–4 day discovery workshop then the next stage",
     "a euro price beside a package": "the offer for this package costs €5,000 per client",
     "a dollar price": "the package price is $4,000 for the workshop",
     "a EUR price": "Offer: EUR 5 000 fixed",
@@ -97,7 +97,7 @@ REGRESSION = {
     "a spelled-out count": "a two-day workshop",
     "abbreviated weeks": "workshop 2-3 wks",
     "working days": "pilot: 10 working days",
-    "person-days beside a frame": "the fixed frame is 11 person-days",
+    "person-days beside a frame": "the fixed frame is 17 person-days",
     "euros in words": "the package costs 5,000 euros",
 }
 
@@ -153,7 +153,6 @@ def test_inv2_field_line_only_in_the_template():
 
 # Scope: .md, .yaml and .yml under skills/ (design INV-1 says every file; no other suffix holds a
 # hit today, and a wider set would scan templates and JSON whose numbers are not package facts).
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="commercial-portfolio, until 3.1")
 def test_inv1_no_skill_states_a_package_fact():
     errors = [f"{p.relative_to(REPO)} {e}" for p in _skill_files()
               for e in package_fact_errors(p.read_text(encoding="utf-8"))]

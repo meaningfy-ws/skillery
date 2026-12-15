@@ -68,7 +68,7 @@ and says what applies if the rule is retired by then.
 
 ## 3. Citers, specs, docs (PR 3)
 
-- [ ] 3.1 Sweep the 35 citers of `engagement-lifecycle.md` and the Proof of Value mentions under `skills/`, `docs/`, `use-cases/`, `agents/`: each restated package fact becomes a pointer; `pipelines.yaml` keeps its stages and loses lines 35, 36, 77, 78, 86's durations ([D-7](design.md#d-7)); then remove the `xfail` of 1.4 (INV-1 passes). R2's files: only ladder-pointer lines, nothing of Voss or Hormozi (DEC-12). Todo from the stage 1 review: in `tests/test_no_package_facts.py` reword the regression strings that copy today's package facts ("4–6 weeks, calendar-boxed", "11-day fixed frame", "1–2 day discovery workshop") to synthetic figures once the facts leave `skills/`, so the public test holds none (keep their shape). Each edited skill measured with `prose_budget`; offset in the same PR.
+- [x] 3.1 Sweep the 35 citers of `engagement-lifecycle.md` and the Proof of Value mentions under `skills/`, `docs/`, `use-cases/`, `agents/`: each restated package fact becomes a pointer; `pipelines.yaml` keeps its stages and loses lines 35, 36, 77, 78, 86's durations ([D-7](design.md#d-7)); then remove the `xfail` of 1.4 (INV-1 passes). R2's files: only ladder-pointer lines, nothing of Voss or Hormozi (DEC-12). Todo from the stage 1 review: in `tests/test_no_package_facts.py` reword the regression strings that copy today's package facts ("4–6 weeks, calendar-boxed", "11-day fixed frame", "1–2 day discovery workshop") to synthetic figures once the facts leave `skills/`, so the public test holds none (keep their shape). Each edited skill measured with `prose_budget`; offset in the same PR.
 - [ ] 3.2 `docs/practice/ai-sales/` services index, `semantic-layer-services.md`, runbook: point to the general rules and the template ([D-1](design.md#d-1)).
 - [ ] 3.3 Re-check the spec deltas `specs/engagement-model/spec.md` and `specs/sales-method-ownership/spec.md` (written 2026-12-05, [D-6](design.md#d-6)) against the swept files, and rebase them if R2 archived first (DEC-12); `openspec validate commercial-portfolio --strict` green. Raise a follow-up issue for `openspec/specs/build-lifecycle/spec.md:34` (the Proof of Value as the company flow; [D-11](design.md#d-11)).
 - [ ] 3.4 Offer catalogue to portfolio index ([D-10](design.md#d-10), DEC-13): `offer-catalogue.example.md` and `configuration.md` drop price ranges and name each offering's document and status; `docs/environment/sales-agent.md` follows; so do every other reader of the ranges: `sales-pipeline-custody/references/write-rules.md:36`, `routes.md:20`, `sales-operations/references/run-types.md:49`, `templates/weekly-review.md:77`, `tests/features/agents/sales-agent.feature:39`; unattended runs raise a decision card ([D-11](design.md#d-11) #4, #10). `sales-conversations/references/selling-method.md:44,65` is R2's: send it to R2 as a coordination item, do not edit (RISK-8). `sales-operations` has about 5 bytes left: offset in the same PR. Spec: "The offer catalogue indexes the portfolio".
@@ -86,7 +86,7 @@ and says what applies if the rule is retired by then.
 - [x] 0.1 · [ ] 0.2
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7
 - [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6
-- [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5
+- [x] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
 
 1.2 to 1.4 and 1.7 can run in parallel; 1.5 needs D-2 only. Stage 3 may start in parallel with 2.2 and 2.3 once 2.1 lands.
