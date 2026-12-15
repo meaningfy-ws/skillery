@@ -182,6 +182,9 @@ initiatives:
       - id: context-economy
         summary: Evidence stage, the measurement of token use across sessions.
         starts_after: []
+      - id: hook-driven-sessions
+        summary: One hand-over check and two bot hooks that feed and gate the stage coordinator.
+        starts_after: []
       - id: commercial-portfolio
         summary: More than one commercial package, with a package structure.
         starts_after: []
