@@ -37,6 +37,10 @@ spec **spine** (`docs/development/` + `openspec/`) is projected into project rep
 4. **A binding routes and mandates.** It is thin and always-on; it never restates the standard.
 5. **A mod observes and points.** No rule text, threshold or phase list is written into a mod; a
    number or a list it needs is a data file in the owning skill's `assets/`, which the mod reads.
+6. **A requirement has an id in the catalogue.** The meta principle, R1, R2 and the skill, bundle,
+   core, system, check and linter requirements are listed once, with their ids, in
+   [`requirements.yaml`](../../skills/guardrails/assets/requirements.yaml); a doc or a check cites
+   the id and never restates the rule ([`token-economy.md`](token-economy.md)).
 
 ## Agents
 
