@@ -92,7 +92,9 @@ def copy_login(login: Path, home: Path, repo: Path, now: float | None = None) ->
         expires = json.loads(login.read_text()).get("claudeAiOauth", {}).get("expiresAt")
     except (ValueError, AttributeError, OSError):
         raise HomeError("the login file is unreadable") from None
-    if isinstance(expires, (int, float)) and expires / 1000 <= (time.time() if now is None else now):
+    if isinstance(expires, bool) or not isinstance(expires, (int, float)):
+        raise LoginExpired("the login has no valid expiry: log in with `claude` again") from None
+    if expires / 1000 <= (time.time() if now is None else now):
         raise LoginExpired("the login has expired: log in with `claude` again")
     dest = home / ".claude" / CREDENTIALS
     dest.touch(mode=0o600)

@@ -125,9 +125,11 @@ def test_copy_login_refuses_an_unreadable_login_without_leaking_it(tmp_path):
     assert SECRET not in str(e.value)
 
 
-def test_copy_login_without_expiry_field_is_accepted(tmp_path):
+def test_copy_login_without_expiry_field_is_refused(tmp_path):
     h = H.make_home(REPO, tmp_path)
-    H.copy_login(_login(tmp_path), h, REPO)
+    with pytest.raises(H.LoginExpired):
+        H.copy_login(_login(tmp_path), h, REPO)
+    assert not (h / ".claude" / H.CREDENTIALS).exists()
 
 
 def test_copy_login_refuses_a_login_inside_the_repository(tmp_path):
