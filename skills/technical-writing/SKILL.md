@@ -6,10 +6,9 @@ metadata:
   purpose: content
   area: cross-cutting
   subject: generic
-  posture: reusable
+  type: methodology
   stage: any
   maturity: stable
-  invocation: entry
 ---
 
 # Technical Writing

@@ -6,10 +6,9 @@ metadata:
   purpose: crm
   area: sales
   subject: generic
-  posture: precise
+  type: methodology
   stage: sell
   maturity: experimental
-  invocation: entry
 ---
 
 # Sales Operations

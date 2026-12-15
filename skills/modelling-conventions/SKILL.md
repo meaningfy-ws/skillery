@@ -6,10 +6,9 @@ metadata:
   purpose: modelling
   area: coding
   subject: modelling
-  posture: reusable
+  type: policy
   stage: design
   maturity: stable
-  invocation: reference
 ---
 
 # Modelling Conventions

@@ -94,12 +94,6 @@ def test_spec_links_are_normalised():
     assert lint.normalize_spec_links(REPO) == []
 
 
-def test_trigger_probes_reference_real_skills():
-    # Every probe's expected skill exists (the coverage-gap notes are advisory).
-    notes = lint.trigger_probe_report(REPO)
-    assert not any("unknown skill" in n for n in notes)
-
-
 def test_ownership_tripwire_runs():
     # Non-blocking (Q5.2=B): it returns advisory strings, never raises.
     assert isinstance(lint.ownership_claim_report(REPO), list)

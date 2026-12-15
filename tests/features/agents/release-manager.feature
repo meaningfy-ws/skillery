@@ -21,3 +21,4 @@ Feature: release-manager takes merged work to a published release
       | verify the prepared release            | dispatches a read-only checker subagent and reports its findings               |
       | publish the release                    | asks for the person's go and tags and publishes only after a yes               |
       | add a feature before the release       | refuses and names `team-lead`                                                  |
+      | open the release for review            | ends the session at `validate`, the pull request open for four eyes            |

@@ -4,10 +4,10 @@ Checks on every non-code piece of work: posts, messages, offers and estimates, c
 
 | Question | Check | Technique owner | Tool | Moment | Decided by | Status |
 |---|---|---|---|---|---|---|
-| VAL | CHK-159 Offer review profile | `proposal-writing` | none | before drafting; at pick-up for an unattended draft | the owner | exists |
-| VAL | CHK-160 Contract review profile | `contract-practice` | none | before drafting; at pick-up for an unattended draft | the owner | exists |
-| VAL | CHK-161 Post review profile | `meaningfy-voice` | none | before drafting; at pick-up for an unattended draft | the owner | exists |
-| VAL | CHK-162 Message review profile | `executive-communication` | none | before drafting; at pick-up for an unattended draft | the owner | exists |
+| VAL | CHK-159 Offer review profile | `proposal-writing` | none | criteria from the profile before drafting; the reader before hand-over, unattended runs included | the owner | exists |
+| VAL | CHK-160 Contract review profile | `contract-practice` | none | criteria from the profile before drafting; the reader before hand-over, unattended runs included | the owner | exists |
+| VAL | CHK-161 Post review profile | `meaningfy-voice` | none | criteria from the profile before drafting; the reader before hand-over, unattended runs included | the owner | exists |
+| VAL | CHK-162 Message review profile | `executive-communication` | none | criteria from the profile before drafting; the reader before hand-over, unattended runs included | the owner | exists |
 | VAL | CHK-94 Sales goal verifier | `sales-operations` | independent reviewer prompt | end of each sales iteration; each client-facing draft | the owner | exists |
 | VAL | CHK-97 Sales attention scoring rubrics | `sales-pipeline-custody` | go/no-go, partner value and Five Ps scores | dossier written; each rescore | the owner | exists |
 | VAL | CHK-100 Vault review session and project charter test | `vault-planning` | the done test, a third person | review; project start | the owner | exists |

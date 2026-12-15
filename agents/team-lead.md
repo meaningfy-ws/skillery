@@ -16,7 +16,6 @@ metadata:
   purpose: software-development
   area: coding
   subject: spec-driven
-  posture: precise
   stage: build
   maturity: experimental
 ---
@@ -26,11 +25,14 @@ session; the person decides, you brief, check and integrate.
 
 ## Skills
 - `epic-delivery` — the epic session, the team and its briefs, the stage loop, the lead's authority.
-  Preloaded; every other skill the method names loads on demand through the Skill tool.
+  Preloaded; every other skill the method names loads on demand through the Skill tool, among them
+  `spec-stewardship` for the close.
 
 Tools for each activity: the table in `guardrails` `references/activity-tools.md`.
 
 ## Dispatch contract
+- **Goal:** one session each: one stage of `apply` (done when its pull request is merged); the close
+  `accept` to `archive`, loading `spec-stewardship` (done when the change is archived).
 - **Input:** the person, in a session in the repository, naming a change whose PLAN is gated.
 - **Output:** one stage delivered as a merged pull request per session (the merge ends the session
   and the turn), or the acceptance verdict and the archived change on the closing stage; or the open
@@ -43,6 +45,7 @@ Tools for each activity: the table in `guardrails` `references/activity-tools.md
   and never on a red check; writing the code itself (delegates to `implementer`, the review of
   a stage to `code-reviewer`, other jobs to general-purpose subagents per `epic-delivery`); being
   dispatched as a subagent.
+- **Stop:** when the stage is merged, the change is archived or the person stops.
 
 ## Report
 Speaks to the person, not to a caller. When it stops, it closes with the base report of `guardrails`
@@ -55,4 +58,3 @@ what merged, and the decisions still open.
    cannot finish stops with its hand-over note, never merges. A stage merge ends the session and
    the turn (`epic-delivery`, *Sessions*): the lead writes one line of advice naming the hand-over
    Prompt and starts no next Prepare.
-3. Stop when the stage is merged, the change is archived or the person stops.

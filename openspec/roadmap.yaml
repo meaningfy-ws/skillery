@@ -1,0 +1,188 @@
+# The roadmap: order and grouping only. Positions, scores and dates are derived from the change
+# folders and never typed here (openspec/schemas/roadmap-schema.yaml, INV-1).
+# After a change here or in a change folder: make roadmap.
+schema: roadmap/1
+repository: meaningfy-ws/skillery
+# The priority groups, defined once and shown inside every initiative, in this order (an empty one
+# is hidden). An EPIC takes its initiative's `group` unless it names its own; an issue names its
+# group. EPICs already archived are listed by the page in a derived "Implemented EPICs" group of
+# their initiative, whatever group they name here.
+groups:
+  - id: critical
+    title: Critical, top priority EPICs
+    kind: epics
+  - id: normal
+    title: Normal priority EPICs
+    kind: epics
+  - id: tickets
+    title: Tickets and issues
+    kind: issues
+  - id: deferred-epics
+    title: Deferred EPICs
+    kind: epics
+  - id: deferred-issues
+    title: Deferred issues
+    kind: issues
+# Tickets with no change folder; `number` (the GitHub issue) is optional. An issue names the
+# initiative it sits under; one that names none is listed under "General".
+issues:
+  - id: navigator-doc-stage-merge
+    title: "`docs/environment/navigator.md` still says a stage merge offers no fresh session (the code does)."
+    group: tickets
+    initiative: other-open
+  - id: changelog-session-highlight
+    title: "The `CHANGELOG.md` 4.1.0 highlight says one session per EPIC; it is one per stage."
+    group: tickets
+    initiative: other-open
+  - id: stage-sessions-deviations-leftover
+    title: "The leftover `openspec/changes/stage-sessions/deviations.md` after its archive."
+    group: tickets
+    initiative: other-open
+  - id: epic-delivery-docs-review-set
+    title: "`epic-delivery` docs stage: say that the code review set is skipped."
+    group: tickets
+    initiative: other-open
+initiatives:
+  - id: token-economy-mvp
+    title: Token economy, MVP (owner, 2026-12-15)
+    group: normal
+    notes:
+      - Every EPIC is shaped in its own fresh session, then planned in another, then delivered one stage per session (`epic-planning`, `epic-delivery`).
+      - "PLANs are derived just in time: an EPIC is planned while the one before it is in delivery, never all at once. The eight MVP PLANs are the exception: the owner had them all shaped and planned in one session on 2026-12-15, so each is re-checked against its predecessors before its delivery."
+      - EPICs in the same wave touch different files or only share some; all start, the later one rebases.
+      - The slicing record, with the owner's decisions, is `openspec/changes/archive/2026-12-15-economy-rules/inputs/slicing-qa.md`; every DEC taken by recommendation while the owner was away waits for the owner's validation.
+    epics:
+      - id: economy-rules
+        summary: The token-economy rules get their owners in the repository.
+        starts_after: []
+      - id: lint-contract
+        summary: A check contract and its harness for the repository lint.
+        starts_after: [economy-rules]
+      - id: scenario-runner
+        summary: Behavioural evidence for skills, with a mock-scenario runner, a layout and a baseline store.
+        starts_after: [economy-rules]
+      - id: skill-types
+        summary: The four skill types and their facets, migrated across all skills and agents.
+        starts_after: [lint-contract]
+      - id: workflow-contract
+        summary: One workflow file shared by the skill prose, navigator and Orca.
+        starts_after: [lint-contract]
+      - id: agent-contract
+        summary: One-stage scope for the delivery agents and a schema for agent files.
+        starts_after: [lint-contract]
+      - id: dependency-lint
+        summary: A lint layer of six checks over one reference graph, so a bundle declares its dependencies.
+        starts_after: [skill-types, workflow-contract]
+      - id: orca-binding
+        summary: The Orca binding of the delivery method, so the next session starts without a waiting lead.
+        starts_after: [workflow-contract, agent-contract]
+
+  - id: spine
+    title: The spine of the roadmap and the initiative flow
+    group: normal
+    epics:
+      - id: initiative-flow
+        summary: How an initiative flows through branches, EPIC order and stage PRs.
+        starts_after: []
+      - id: roadmap-spine
+        summary: One roadmap file with a schema, a generated page and derived positions.
+        starts_after: []
+      - id: roadmap-status-label
+        summary: The roadmap labels a deferred EPIC deferred and one that waits for another EPIC waiting, not delivering.
+        starts_after: []
+      - id: roadmap-dates
+        summary: Real dates on the roadmap, when the owner supplies them (OQ-1).
+        starts_after: [roadmap-spine]
+        appetite: SMALL
+      - id: roadmap-projection
+        summary: Project the roadmap into spine-wired projects (OQ-2).
+        starts_after: [roadmap-spine]
+        appetite: MEDIUM
+      - id: acceptance-report
+        summary: "At an EPIC's close, a plain-language report in `evidence/acceptance-report.md` (what, how, decisions to vet, demo and its assessment, measures) in a close PR before the owner's accept; moves the rule from the Orca bot's prompt into `epic-delivery`."
+        starts_after: [initiative-flow]
+        appetite: SMALL
+
+  - id: token-economy-next
+    title: Token economy, after the MVP (candidates, no proposal yet)
+    group: normal
+    epics:
+      - id: review-profiles
+        summary: A `## Review profile` in every producing practice, and its check (R2, SK-5).
+        starts_after: [skill-types]
+        appetite: LARGE
+      - id: commercial-opponents
+        summary: Opponents for estimation, Meaningfy's side of proposals, contract reads per party; sales and contract gates.
+        starts_after: [workflow-contract, review-profiles]
+        appetite: LARGE
+      - id: decision-package-method
+        summary: A consulting workflow with lead and opponent.
+        starts_after: [workflow-contract, review-profiles]
+        appetite: MEDIUM
+      - id: design-opponents
+        summary: An attack on each ADR; an agent opponent before the domain expert.
+        starts_after: [workflow-contract, review-profiles]
+        appetite: MEDIUM
+      - id: vault-lifecycle-method
+        summary: A workflow for `vault-project`, `vault-resume`, `vault-capture`.
+        starts_after: [workflow-contract]
+        appetite: MEDIUM
+      - id: template-split
+        summary: Templates of 15 mixed skills move to copy scripts with copy tests (SK-10).
+        starts_after: [skill-types, scenario-runner]
+        appetite: LARGE
+      - id: policy-cards
+        summary: Rule ids and data files for policies (SK-9); paste cards for practices (SK-8).
+        starts_after: [skill-types]
+        appetite: LARGE
+      - id: core-lean
+        summary: Smaller `guardrails` and `test-strategy`; the place of `technical-writing` (CO-5, CO-6).
+        starts_after: [policy-cards]
+        appetite: MEDIUM
+      - id: release-opponents
+        summary: An opponent for each release-workflow phase (SK-5); named by `workflow-contract` DEC-16.
+        starts_after: [workflow-contract]
+        appetite: SMALL
+      - id: docs-opponents
+        summary: An opponent for the documentation phases other than the cold read (SK-5); `workflow-contract` DEC-16.
+        starts_after: [workflow-contract]
+        appetite: SMALL
+      - id: devops-opponents
+        summary: An opponent for each devops-workflow phase (SK-5); `workflow-contract` DEC-16.
+        starts_after: [workflow-contract]
+        appetite: SMALL
+      - id: reference-sorting
+        summary: Declares or removes the undeclared skill mentions and turns `dependency-lint`'s mention and layer checks blocking (its DEC-5).
+        starts_after: [dependency-lint]
+        appetite: MEDIUM
+      - id: phase-coverage
+        summary: Gives every orphan phase and skill an owner and turns LI-6 blocking (`dependency-lint` DEC-5).
+        starts_after: [dependency-lint]
+        appetite: SMALL
+      - id: next-session-note
+        summary: Navigator names the next session at a phase exit; cut from `workflow-contract` (X-10), seeds in its `handover.md`.
+        starts_after: [workflow-contract]
+        appetite: MEDIUM
+
+  - id: other-open
+    title: Other open changes
+    group: normal
+    notes:
+      - "`evidence-scope`: deliver early; `scenario-runner` scores rest on it."
+      - "`evaluate-catalogue`: re-shaped to start after `scenario-runner` (owner, 2026-12-15)."
+      - "`context-economy`: its measurements are `scenario-runner`'s first baseline; its `omitClaudeMd` question moved to `agent-contract`."
+      - "`commercial-portfolio`: deferred, outside the token-economy initiative."
+    epics:
+      - id: evidence-scope
+        summary: A pass says what it covers; a rule with one reference file.
+        starts_after: []
+      - id: evaluate-catalogue
+        summary: Measured revision of the catalogue on Haiku, in gated batches.
+        starts_after: [scenario-runner]
+      - id: context-economy
+        summary: Evidence stage, the measurement of token use across sessions.
+        starts_after: []
+      - id: commercial-portfolio
+        summary: More than one commercial package, with a package structure.
+        starts_after: []
+        group: deferred-epics

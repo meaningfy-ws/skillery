@@ -59,7 +59,7 @@ Worked example, a stage under this flow (repository on `merge-on: local-gates`):
 ```
 $ skills/epic-delivery/scripts/quiet-gate.sh .gates/check-all.log make check-all
 PASS make check-all @3f9a1c2 log:.gates/check-all.log
-$ sha=$(skills/epic-delivery/scripts/merge-ready.sh local-gates 42 3f9a1c2 my-change) && gh pr merge 42 --match-head-commit "$sha" --admin --merge --delete-branch
+$ sha=$(skills/epic-delivery/scripts/merge-ready.sh local-gates 42 3f9a1c2 my-change) && gh pr merge 42 --match-head-commit "$sha" --admin --merge
 ci: pending (advisory)
 stage 2 merged; start a fresh session: <Prompt from the hand-over note>
 ```
@@ -76,6 +76,11 @@ explore  → elicit from seed inputs (changes/<id>/inputs/)
 ```
 The flow ends at the clarity gate; delivery is the next session. The steps are owned by
 [`epic-planning`](../../skills/epic-planning/SKILL.md).
+
+An initiative's EPICs are shaped and planned together on one branch, checked against each other,
+and merged once. Each EPIC is then delivered on its own branch
+([`epic-delivery`](../../skills/epic-delivery/SKILL.md)); the branch names are owned by
+[`meaningfy-git-workflow`](../../skills/meaningfy-git-workflow/SKILL.md).
 
 ### Brownfield change (delta-only)
 ```

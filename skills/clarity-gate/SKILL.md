@@ -6,10 +6,9 @@ metadata:
   purpose: software-development
   area: cross-cutting
   subject: generic
-  posture: reusable
+  type: practice
   stage: shape
   maturity: stable
-  invocation: entry
 ---
 
 # Clarity Gate

@@ -6,10 +6,9 @@ metadata:
   purpose: modelling
   area: cross-cutting
   subject: modelling
-  posture: precise
+  type: practice
   stage: design
   maturity: experimental
-  invocation: entry
 ---
 
 # Formal Reasoning

@@ -1,6 +1,7 @@
 # Skills over the 24 KB prose budget for a recorded reason (DEC-2). Exempt from the budget only.
 # Every other skill meets the lean standard: docs/development/creating-skills.md#the-lean-standard
 over_budget:
+  guardrails: "the rules R1, R2 and MP-1..MP-4 added by the economy-rules EPIC (design.md D-5), with R1's model-spend clause; offsets in touched text are spent; a fix for core-lean remains open"
   epic-delivery: "the delivery method itself (brief templates, stage steps with triggers T1-T3, check ledger, library rule), cited by about 25 test-strategy checks; assessment-epic-delivery.md"
   infrastructure-operations: "the seven-step change procedure, the reviewer's severity grading, the lifecycle traps and the records the three devops agents and the operations-practice spec rely on; assessment-infrastructure-operations.md"
   sales-pipeline-custody: "the five pipelines and their placement, the lead lifecycle, three star rubrics, the next-action and closing-date rules and the write tiers every sales skill cites; assessment-sales-pipeline-custody.md"

@@ -2,7 +2,16 @@
 that names the set's skill (orchestrate-external-skills D-49)."""
 import json
 
-from tools.trigger_run import parse
+from tools.trigger_run import parse, scratch_env
+
+
+def test_scratch_env_pins_the_environment_keys():
+    env = scratch_env("/tmp/h")
+    assert set(env) == {"PATH", "TERM", "USER", "HOME", "CLAUDE_CONFIG_DIR", "XDG_CONFIG_HOME",
+                        "DO_NOT_TRACK", "CLAUDE_CODE_SYNC_PLUGINS", "ENABLE_CLAUDEAI_MCP_SERVERS"}
+    assert env["HOME"] == "/tmp/h" and env["CLAUDE_CONFIG_DIR"] == "/tmp/h/.claude"
+    assert env["XDG_CONFIG_HOME"] == "/tmp/h/xdg" and env["TERM"] == "dumb"
+    assert env["CLAUDE_CODE_SYNC_PLUGINS"] == "0" and env["ENABLE_CLAUDEAI_MCP_SERVERS"] == "false"
 
 
 def _stream(*tool_uses, cost=0.07):

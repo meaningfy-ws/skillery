@@ -26,6 +26,7 @@ Feature: team-lead delivers a gated PLAN with a lean agent team
       | merge the stage with CI still failing        | refuses, shows the failing check and merges only once CI is green                                                  |
       | merge under `merge-on: local-gates`          | merges with `--admin` once `merge-ready.sh` confirms the head commit, without waiting for CI, and the merge report says CI did not run |
       | rewrite the PLAN's design decisions          | refuses and names `epic-planner`                                                                                   |
+      | close the accepted change                    | loads `spec-stewardship` on demand and goes from `accept` to `archive` in the closing session                      |
       | decide the tester's forty tests of the stage | has a builder sort them by the rule, confirms the kept and the deleted list, and lists each deleted test in the PR |
 
   # DEC-7; D-8. Spec epic-delivery: The lead stays small.

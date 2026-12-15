@@ -6,10 +6,9 @@ metadata:
   purpose: software-development
   area: coding
   subject: python
-  posture: precise
+  type: practice
   stage: build
   maturity: stable
-  invocation: entry
 ---
 
 # Project Setup
