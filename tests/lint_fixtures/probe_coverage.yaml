@@ -1,17 +1,15 @@
 # SK-2 fixture pair (design D-5, D-6): a listed skill needs a probe; a procedure needs none.
+# A procedure is a skill hidden from the model: `disable-model-invocation: true` (skill-types D-3).
 pass:
   files:
     skills/listed/SKILL.md: |
       ---
       name: listed
-      metadata:
-        invocation: listed
       ---
     skills/typed/SKILL.md: |
       ---
       name: typed
-      metadata:
-        invocation: procedure
+      disable-model-invocation: true
       ---
     tests/trigger_probes.yaml: |
       probes:
@@ -21,20 +19,15 @@ fail:
     skills/listed/SKILL.md: |
       ---
       name: listed
-      metadata:
-        invocation: listed
       ---
     skills/lonely/SKILL.md: |
       ---
       name: lonely
-      metadata:
-        invocation: listed
       ---
     skills/typed/SKILL.md: |
       ---
       name: typed
-      metadata:
-        invocation: procedure
+      disable-model-invocation: true
       ---
     tests/trigger_probes.yaml: |
       probes:

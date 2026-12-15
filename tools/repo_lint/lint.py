@@ -32,9 +32,6 @@ MAX_SKILL_LINES = 650
 SPEC_SKILL_KEYS = ("name", "description", "license", "compatibility", "metadata", "allowed-tools")
 CLAUDE_ONLY_SKILL_KEYS = ("argument-hint", "disable-model-invocation")
 MAX_DESCRIPTION_CHARS = 1024  # the specification's hard limit
-# How a skill is started (agent-runtime D-2): `metadata.invocation`. The values live here, not in
-# facets.yaml, whose facets bind agents too.
-INVOCATIONS = ("entry", "reference", "procedure")
 HIDE_KEY = "disable-model-invocation"
 # Listing caps (agent-runtime D-1, DEC-7). Measured 2026-12-13: the session's skill listing holds
 # 30,000 characters on Opus and Sonnet 5.5; other plugins use 10,652 of them, leaving 19,348 for ours.
@@ -261,26 +258,9 @@ def _invocation(fm: dict) -> object:
 
 
 def _procedures(repo: Path) -> set[str]:
+    """The hidden skills: those whose frontmatter has `disable-model-invocation: true` (skill-types D-3)."""
     return {n for n in _skill_dirs(repo)
-            if _invocation(_frontmatter(_skill_md(repo, n)) or {}) == "procedure"}
-
-
-def skill_invocation(repo: Path) -> list[str]:
-    """Every skill declares `metadata.invocation`, and `procedure` holds to
-    `disable-model-invocation: true` both ways (agent-runtime D-2)."""
-    out: list[str] = []
-    for name in _skill_dirs(repo):
-        fm = _frontmatter(_skill_md(repo, name)) or {}
-        inv = _invocation(fm)
-        if inv not in INVOCATIONS:
-            out.append(f"{name}: metadata.invocation is {inv!r}; it must be one of {', '.join(INVOCATIONS)}")
-            continue
-        hidden = fm.get(HIDE_KEY) is True
-        if inv == "procedure" and not hidden:
-            out.append(f"{name}: invocation is procedure but '{HIDE_KEY}: true' is missing")
-        elif inv != "procedure" and hidden:
-            out.append(f"{name}: invocation is {inv} but has '{HIDE_KEY}: true'; only a procedure is hidden")
-    return out
+            if (_frontmatter(_skill_md(repo, n)) or {}).get(HIDE_KEY) is True}
 
 
 def procedure_preload(repo: Path) -> list[str]:
@@ -2031,7 +2011,7 @@ def orchestration_coverage(repo: Path) -> list[str]:
 ALL_CHECKS = (
     missing_skill_dirs, wip_isolation, frontmatter_present_errors,
     frontmatter_errors, frontmatter_strict_yaml, frontmatter_keys, description_too_long, description_angle_brackets,
-    skill_invocation, procedure_preload, description_caps,
+    procedure_preload, description_caps,
     name_mismatch, expected_bundle_membership,
     agent_bundle_membership,
     broken_links, skill_too_long, orphan_agent_references,

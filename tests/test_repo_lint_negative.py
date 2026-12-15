@@ -2095,38 +2095,24 @@ def _listed(root: Path, name: str, invocation: str | None, desc: str = "x", hidd
     _skill_fm(root, name, fm)
 
 
-@pytest.mark.parametrize("invocation", [None, "type", ""])
-def test_missing_or_unknown_invocation_names_the_skill(tmp_path, invocation):
-    _listed(tmp_path, "s", invocation)
-    assert [e for e in lint.skill_invocation(tmp_path) if e.startswith("s:")]
+HIDDEN_SIX = {"rule-steward", "session-retrospective", "vault-daily", "vault-promote", "vault-setup", "vault-tidy"}
 
 
-@pytest.mark.parametrize("invocation", ["entry", "reference"])
-def test_listed_skill_without_flag_passes(tmp_path, invocation):
-    _listed(tmp_path, "s", invocation)
-    assert lint.skill_invocation(tmp_path) == []
+def test_real_hidden_set_is_the_six_procedures():
+    """INV-6: a new `disable-model-invocation: true` is a reviewed edit of this set, never a silent
+    escape from the caps (skill-types D-3)."""
+    assert lint._procedures(Path(__file__).resolve().parent.parent) == HIDDEN_SIX
 
 
-def test_procedure_with_flag_passes(tmp_path):
-    _listed(tmp_path, "s", "procedure", hidden=True)
-    assert lint.skill_invocation(tmp_path) == []
-
-
-def test_procedure_without_flag_names_skill_and_missing_key(tmp_path):
-    _listed(tmp_path, "rule-steward", "procedure")
-    errs = lint.skill_invocation(tmp_path)
-    assert len(errs) == 1 and "rule-steward" in errs[0] and "disable-model-invocation" in errs[0]
-
-
-@pytest.mark.parametrize("invocation", ["entry", "reference"])
-def test_hidden_skill_that_is_not_a_procedure_is_flagged(tmp_path, invocation):
-    _listed(tmp_path, "s", invocation, hidden=True)
-    errs = lint.skill_invocation(tmp_path)
-    assert len(errs) == 1 and errs[0].startswith("s:") and "disable-model-invocation" in errs[0]
+def test_procedures_are_the_skills_with_the_flag(tmp_path):
+    _listed(tmp_path, "hid", None, hidden=True)
+    _listed(tmp_path, "old", "procedure")  # the retired field alone no longer hides a skill
+    _listed(tmp_path, "plain", None)
+    assert lint._procedures(tmp_path) == {"hid"}
 
 
 def test_agent_preloading_a_procedure_names_both(tmp_path):
-    _listed(tmp_path, "session-retrospective", "procedure", hidden=True)
+    _listed(tmp_path, "session-retrospective", None, hidden=True)
     _listed(tmp_path, "ok", "entry")
     _agent(tmp_path, "ag", {"name": "ag", "description": "x", "skills": ["ok", "session-retrospective"]})
     errs = lint.procedure_preload(tmp_path)
@@ -2134,7 +2120,7 @@ def test_agent_preloading_a_procedure_names_both(tmp_path):
 
 
 def test_agent_preloading_a_prefixed_procedure_is_flagged(tmp_path):
-    _listed(tmp_path, "rule-steward", "procedure", hidden=True)
+    _listed(tmp_path, "rule-steward", None, hidden=True)
     _agent(tmp_path, "ag", {"name": "ag", "description": "x", "skills": ["meaningfy-core:rule-steward"]})
     errs = lint.procedure_preload(tmp_path)
     assert len(errs) == 1 and "ag" in errs[0] and "rule-steward" in errs[0]
