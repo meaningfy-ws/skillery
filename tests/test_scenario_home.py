@@ -147,7 +147,7 @@ def test_settings_deny_file_tools_under_the_home_claude_dir(tmp_path):
     assert p == h / ".claude" / "settings.json"
     deny = json.loads(p.read_text())["permissions"]["deny"]
     for tool in ("Read", "Edit", "Grep"):
-        assert any(d.startswith(f"{tool}(") and f"{h}/.claude/" in d for d in deny), tool
+        assert any(d.startswith(f"{tool}(") and f"(/{h}/.claude/" in d for d in deny), tool
 
 
 def test_install_bundles_uses_argument_lists_and_the_scratch_env(tmp_path):

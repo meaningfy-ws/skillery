@@ -95,7 +95,7 @@ def copy_login(login: Path, home: Path, repo: Path, now: float | None = None) ->
 
 def write_settings(home: Path) -> Path:
     """Deny the session's file tools the home's `.claude/` (the login sits there, DEC-19)."""
-    guard = f"{home}/.claude/"
+    guard = f"/{home}/.claude/"  # `//path` is absolute in a permission rule; one `/` is relative (D-19)
     deny = [f"{tool}({guard}**)" for tool in ("Read", "Edit", "Write", "Grep", "Glob")]
     path = home / ".claude" / "settings.json"
     path.write_text(json.dumps({"permissions": {"deny": deny}}, indent=2))
