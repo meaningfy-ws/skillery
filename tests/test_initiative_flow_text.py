@@ -12,6 +12,7 @@ OWNER = "skills/meaningfy-git-workflow/SKILL.md"
 PATTERNS = ("feature/<initiative>", "feature/<epic-id>")
 
 REQUIRED: dict[str, tuple[str, ...]] = {
+    "skills/epic-delivery/references/stage-loop.md": ("--ff-only", "a stage merge keeps the branch"),
     "skills/epic-delivery/SKILL.md": (
         "on its own branch",
         "never holds the only copy",
@@ -44,6 +45,13 @@ def test_branch_patterns_single_owner():
             text = path.read_text(encoding="utf-8").lower()
             strays += [f"{rel}: {p}" for p in PATTERNS if p in text]
     assert not strays, strays
+
+
+def test_no_branch_deleting_merge():
+    files = list((ROOT / "skills" / "epic-delivery").rglob("*.md"))
+    files.append(ROOT / "docs" / "development" / "workflows.md")
+    hits = [p.relative_to(ROOT).as_posix() for p in files if "--delete-branch" in p.read_text(encoding="utf-8").lower()]
+    assert not hits, hits
 
 
 def test_required_phrases():

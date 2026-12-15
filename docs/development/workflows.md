@@ -59,7 +59,7 @@ Worked example, a stage under this flow (repository on `merge-on: local-gates`):
 ```
 $ skills/epic-delivery/scripts/quiet-gate.sh .gates/check-all.log make check-all
 PASS make check-all @3f9a1c2 log:.gates/check-all.log
-$ sha=$(skills/epic-delivery/scripts/merge-ready.sh local-gates 42 3f9a1c2 my-change) && gh pr merge 42 --match-head-commit "$sha" --admin --merge --delete-branch
+$ sha=$(skills/epic-delivery/scripts/merge-ready.sh local-gates 42 3f9a1c2 my-change) && gh pr merge 42 --match-head-commit "$sha" --admin --merge
 ci: pending (advisory)
 stage 2 merged; start a fresh session: <Prompt from the hand-over note>
 ```
