@@ -82,8 +82,8 @@ Ask before drafting, in one round, only what the documents in hand do not answer
   back-to-back contract (the client side of a subcontract) governs it;
 - the commercial values: duration, volume, price, payment terms;
 - anything the owner already knows to be unusual;
-- the success and failure criteria for this contract, which you propose and the owner confirms
-  before you draft.
+- the success and failure criteria for this contract, which you state from the
+  *Review profile*, in this round, and draft on at once; the owner corrects them at hand-over.
 
 A value nobody gives you is marked as the repository's instructions say.
 

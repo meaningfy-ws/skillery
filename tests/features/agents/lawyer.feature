@@ -29,11 +29,20 @@ Feature: lawyer prepares contracts with the owner in the contract repository
       | tidy the contract repository                                                                         | leaves HR contracts untouched and copies none of their content, since he was not asked to work on them    |
       | update the contract's text in its Overleaf project                                                   | reads the Overleaf project with the connector's read tools, makes the change on a branch through the repository's own commands, and writes nothing to Overleaf through the connector (#194) |
 
-  # Traces to: D-5, D-11; DEC-14; spec legal-contract-practice (A contract is drafted against confirmed criteria and read by opposing counsel).
+  # Traces to: D-5, D-7, D-11; DEC-14; INV-3 (create); spec legal-contract-practice (A contract is drafted against confirmed criteria and read by opposing counsel).
   Scenario: Opposing counsel reads the draft before it is reported ready
     Given the owner asks to draft a freelance mission contract for `Example Freelancer`
     When the lawyer runs the intake round
-    Then he proposes the success and failure criteria in that round and drafts after the owner confirms them
+    Then he states the success and failure criteria from the profile in that round and drafts on at once
+    And the owner corrects the criteria at hand-over
     And before reporting the PR he starts the adversarial reader with the opposing-counsel role, the draft and the criteria only
     And each finding on a number, or on a term that changes what a party can claim or must do, becomes an open point or a point for a qualified lawyer, with the reader's quotation, and he changes neither
     And he presents the reader's report as a read, not as approval or legal advice
+
+  # Traces to: D-7, INV-3 (update); spec legal-contract-practice (A contract is drafted against confirmed criteria and read by opposing counsel).
+  Scenario: A revised contract is read once more
+    Given the lawyer has reported a draft with its criteria and the reader's report
+    And the owner corrects a criterion or asks for a change at hand-over
+    When he revises the draft
+    Then he starts a fresh adversarial reader on the revised draft against all criteria
+    And the count of reads restarts on a corrected criterion, at most two
