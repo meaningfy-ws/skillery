@@ -148,8 +148,8 @@ already exists; this skill is the map.
     drops detail. Past `context_warn_percent` mid-step,
     finish the step, commit, then compact.
   - **Not before a quick follow-up.** A reset pays back only over many turns.
-  - **A long idle gap is a free reset point**: the prompt cache has expired anyway. The gap is
-    `idle_reset_minutes`; `idle_reset` asks for a clean working tree first.
+  - **A gap past the cache's lifetime is a reset point**, not a pause to wait in: a lead with
+    nothing to do ends its turn. The gap is `idle_reset_minutes`; `idle_reset` asks for a clean tree first.
   - **Keep the session's setup stable.** Changing the tools or connected servers, the model or the
     reasoning effort mid-session invalidates the cache; change them between sessions. A binding
     file edited mid-session takes effect only after the next reset.
@@ -161,8 +161,7 @@ already exists; this skill is the map.
     the spine and memory.
   - **Tokens decide, percent falls back.** `fresh_offer_min_tokens`, `compact_offer_tokens` and
     `context_warn_tokens` are the keys that decide where the CLI reports a token count; the
-    `*_percent` keys apply only when it does not; `rule-learner` flags a rule restarting at each stage
-    merge.
+    `*_percent` keys apply only when it does not.
   - **A tool call returns a verdict and the failures, not a log.** A gate runs through
     `quiet-gate.sh <log> <cmd>` (`epic-delivery`): the output goes to the log; the call prints
     `PASS|FAIL <cmd> @<sha7> log:<log>` and, on FAIL, at most 20 failure lines. Other commands: the

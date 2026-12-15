@@ -222,6 +222,26 @@ def test_guardrails_no_four_eyes_checker_text_remains():
     assert "fresh checker" not in text
 
 
+def test_session_hygiene_clause_is_gone_from_rule_learner_and_guardrails():
+    forbidden = "conflicts with session hygiene"
+    for rel in (
+        "skills/rule-learner/SKILL.md",
+        "skills/rule-learner/references/approval-card.md",
+        "skills/guardrails/SKILL.md",
+    ):
+        assert forbidden not in (REPO / rel).read_text(encoding="utf-8"), rel
+    assert "L-10" not in (REPO / "skills/rule-learner/SKILL.md").read_text(encoding="utf-8")
+    assert "`rule-learner` flags" not in GUARDRAILS.read_text(encoding="utf-8")
+
+
+def test_guardrails_idle_bullet_says_reset_point_and_ends_the_turn():
+    text = GUARDRAILS.read_text(encoding="utf-8")
+    bullet = text[text.index("**A gap past the cache"):].split("\n  - **")[0]
+    assert "reset point" in bullet and "ends its turn" in bullet
+    assert "`idle_reset_minutes`" in bullet
+    assert not re.search(r"\d", bullet)
+
+
 def test_note_required_for_proposed_and_assigned():
     for source in NOTE_SOURCES:
         assert any("note required" in e for e in validate(_data(_entry(source=source))))
