@@ -1,0 +1,167 @@
+"""The lint contract runner (design D-1): legacy checks, legacy advisory reports, registry rows.
+
+Standard library and PyYAML only. `lint.py` imports this module inside `main` only, so this module
+may import `lint` without a cycle.
+"""
+from __future__ import annotations
+
+import importlib
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable
+
+import yaml
+
+REGISTRY = Path(__file__).with_name("registry.yaml")
+LEVELS = ("blocking", "advisory")
+
+
+class RegistryError(Exception):
+    """The registry cannot be used; the message is `registry error: <reason>`."""
+
+    def __init__(self, reason: str):
+        super().__init__(f"registry error: {reason}")
+
+
+@dataclass(frozen=True)
+class Finding:
+    file: str  # repo-relative; "" for a legacy finding
+    line: int | None
+    message: str
+    fix: str | None  # non-empty for a contract check; None for a legacy finding
+
+
+@dataclass(frozen=True)
+class Exempt:
+    file: str
+    reason: str
+
+
+@dataclass
+class CheckResult:
+    findings: list[Finding] = field(default_factory=list)
+    exempt: list[Exempt] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Row:
+    id: str
+    function: Callable[[Path], CheckResult]
+    requirement: str | None
+    level: str
+    owner: str | None = None
+    due: str | None = None
+
+
+@dataclass
+class Entry:
+    """One check's outcome in a run."""
+
+    id: str
+    requirement: str | None
+    level: str
+    legacy: bool
+    result: CheckResult
+    owner: str | None = None
+    due: str | None = None
+
+
+@dataclass
+class Report:
+    entries: list[Entry] = field(default_factory=list)
+
+    @property
+    def blocking_findings(self) -> list[Finding]:
+        return [f for e in self.entries if e.level == "blocking" or _crashed(e) for f in e.result.findings]
+
+    @property
+    def exit_code(self) -> int:
+        """INV-5: 1 iff a blocking finding exists."""
+        return 1 if self.blocking_findings else 0
+
+
+def _crashed(entry: Entry) -> bool:
+    return any(f.message.startswith("check crashed: ") for f in entry.result.findings)
+
+
+def load_registry(path: Path, reserved: set[str] | frozenset[str] = frozenset()) -> list[Row]:
+    """Rows of `checks:` in file order; `reserved` holds the legacy names an id may not reuse."""
+    try:
+        data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        raise RegistryError(f"cannot read {path}: {exc}") from exc
+    if not isinstance(data, dict) or not isinstance(data.get("checks"), list):
+        raise RegistryError(f"{path} needs a top-level `checks:` list")
+    rows: list[Row] = []
+    seen = set(reserved)
+    for i, raw in enumerate(data["checks"]):
+        if not isinstance(raw, dict) or not isinstance(raw.get("id"), str):
+            raise RegistryError(f"row {i} needs an `id`")
+        id_ = raw["id"]
+        if id_ in seen:
+            raise RegistryError(f"duplicate id: {id_}")
+        seen.add(id_)
+        rows.append(
+            Row(
+                id=id_,
+                function=_import_function(id_, raw.get("function")),
+                requirement=raw.get("requirement"),
+                level=raw.get("level"),
+                owner=raw.get("owner"),
+                due=None if raw.get("due") is None else str(raw["due"]),
+            )
+        )
+    return rows
+
+
+def _import_function(id_: str, target: object) -> Callable[[Path], CheckResult]:
+    if not isinstance(target, str) or target.count(":") != 1:
+        raise RegistryError(f"{id_}: function must be `module:name`, got {target!r}")
+    module_name, name = target.split(":")
+    try:
+        fn = getattr(importlib.import_module(module_name), name)
+    except (ImportError, AttributeError) as exc:
+        raise RegistryError(f"{id_}: cannot import function {target}: {exc}") from exc
+    if not callable(fn):
+        raise RegistryError(f"{id_}: function {target} is not callable")
+    return fn
+
+
+def _crash(exc: Exception) -> CheckResult:
+    return CheckResult(
+        findings=[Finding("", None, f"check crashed: {type(exc).__name__}: {exc}", "fix the check so it does not raise")]
+    )
+
+
+def _legacy_result(fn: Callable[[Path], list[str]], repo: Path) -> CheckResult:
+    try:
+        return CheckResult(findings=[Finding("", None, m, None) for m in fn(repo)])
+    except Exception as exc:  # noqa: BLE001 - a crash is a finding, the run goes on
+        return _crash(exc)
+
+
+def run(
+    repo: Path,
+    registry: Path = REGISTRY,
+    legacy: tuple | None = None,
+    advisory: tuple | None = None,
+) -> Report:
+    """Legacy `ALL_CHECKS`, the legacy advisory `(label, function)` tuple, then registry rows in file order."""
+    from tools.repo_lint import lint
+
+    legacy = lint.ALL_CHECKS if legacy is None else legacy
+    # ADVISORY_CHECKS arrives with task 1.2; until then there is none to run.
+    advisory = getattr(lint, "ADVISORY_CHECKS", ()) if advisory is None else advisory
+    rows = load_registry(registry, reserved={fn.__name__ for fn in legacy} | {label for label, _ in advisory})
+    report = Report()
+    for fn in legacy:
+        report.entries.append(Entry(fn.__name__, None, "blocking", True, _legacy_result(fn, repo)))
+    for label, fn in advisory:
+        report.entries.append(Entry(label, None, "advisory", True, _legacy_result(fn, repo)))
+    for r in rows:
+        try:
+            result = r.function(repo)
+        except Exception as exc:  # noqa: BLE001
+            result = _crash(exc)
+        report.entries.append(Entry(r.id, r.requirement, r.level, False, result, r.owner, r.due))
+    return report
