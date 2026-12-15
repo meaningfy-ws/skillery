@@ -55,7 +55,7 @@ Stage PR merged → Orca opens a bot chat → feed injects the note → coordina
 and runs the stage → commits the note, runs `merge-ready.sh`, merges → gate checks the PR head.
 Example: `merge-ready.sh local-gates 541 a1b2c3d demo`, PR #541's last commit changes `skills/x/SKILL.md`:
 one block naming the missing note and the file; the coordinator pushes the note; its next Stop passes.
-Idempotent: reads only, plus a temp folder and the marker; a retry never blocks twice.
+Idempotent: reads and the marker only; a retry never blocks twice.
 
 ### Anti-patterns
 
