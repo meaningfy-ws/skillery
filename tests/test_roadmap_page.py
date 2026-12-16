@@ -423,8 +423,11 @@ def test_markdown_lists_the_issues_in_their_group_and_loose_ones_under_general(t
 
 
 def test_markdown_keeps_one_table_row_per_epic(tmp_path):
-    page = _markdown(tmp_path)
-    for id_ in ("alpha", "old", "beta", "later", "gamma"):
+    doc = _grouped(tmp_path)
+    page = roadmap.render(tmp_path, doc)
+    ids = [e["id"] for init in doc["initiatives"] for e in init["epics"]]
+    assert sorted(ids) == ["alpha", "beta", "gamma", "later", "old"]  # the fixture still holds them all
+    for id_ in ids:  # no EPIC falls out of every group, none is listed twice
         assert page.count(f"| `{id_}` |") + page.count(f"[`{id_}`]") == 1, id_
 
 
