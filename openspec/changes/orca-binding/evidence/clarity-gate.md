@@ -27,6 +27,24 @@ project automation). Both are go criteria of the spike (D-1); false means a no-g
 - run 2, 2026-12-16, 9.0/10, pass at LARGE (DEC-17): the plan amended by DEC-14 to DEC-16 (stall
   sweep); `design.md` is 16,105 bytes, inside LARGE's 16,384 (over MEDIUM's 12,288)
 
+## Re-shape, 2026-12-16 (group B merged, DEC-18 to DEC-25): not re-gated
+
+Plan attack by `plan-attacker` (LARGE), 10 findings, folded into `design.md` D-1, D-5, D-7, D-9,
+D-10 and DEC-25 except those listed as todos (`tasks.md` OT-15 to OT-18): (1) a merged stage's
+claim blocked the next: a line now holds only while the note names its task; (2) stage 1 could not
+claim: `--claim` takes the first open task without a note; (3) a pending gate started a paid session
+hourly, `--release` emptied the daily cap and could delete another's claim: live sign (5), Open
+`none`, the `starts` file, a release token; (4) a replayed event before the bot claims: install
+order (D-10, DEC-25); (5) local roadmap and `uv` writes: an `origin/<base>` export and
+`.venv/bin/python -B`, `PATH` rendered, exit 2 visible in `automations runs`; (6) row matching and
+other repositories folded, stage disagreement open (OT-15); (7) `parent.parent` and `named_tasks`
+folded, symlink check open (OT-18); (8) the project kind dropped (DEC-25), `<R>` run in a test;
+(9) task sizing partly folded (3.1 to 3.5), the rest open (OT-16); (10) the SOUL.md guards apply
+through the bot kind; the spec deltas are not updated (OT-17).
+No gate run 1 or 2: the owner stopped the work as good enough. The last score is run 2 below,
+9.0/10, on the PLAN before the re-shape; it does not cover DEC-18 to DEC-25 (`tasks.md` OT-10).
+`design.md` is 15,3xx bytes, inside LARGE's 16,384.
+
 ## Run 2: the score (the amendment)
 
 Items 1 to 13 hold after three fixes made during the run: a circular definition of a fresh claim

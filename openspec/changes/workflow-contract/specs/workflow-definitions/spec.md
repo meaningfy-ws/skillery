@@ -20,6 +20,15 @@ SHALL stay the navigator's (DEC-2).
 - **WHEN** the schema gains a phase key that the navigator validator does not accept
 - **THEN** the pin test fails, naming the key
 
+#### Scenario: An override with gates but no extends
+- **WHEN** a repository override is `{name, gates}`, without `extends`
+- **THEN** the schema and the navigator both reject it (DEC-21)
+
+#### Scenario: A full repository workflow without extends
+- **WHEN** a repository file defines a whole new workflow (`name`, `title`, `owner`, `activate`,
+  `phases`) with no `extends`
+- **THEN** the schema and the navigator both accept it
+
 ### Requirement: Every workflow phase states its iteration contract
 Every phase of a default workflow file SHALL state `loads`, `proponent`, `opponent`, `model` and
 `next`; its goal and done condition SHALL be its `criteria.succeeds`. A `next` trigger SHALL be one
@@ -33,11 +42,21 @@ of `continue`, `developer`, `merge`, `ci`, `schedule`, `webhook` or `none` (DEC-
 ### Requirement: Every workflow reference resolves
 Each `loads` entry SHALL name a skill or a file inside one; `proponent` and an opponent role SHALL
 be roles of `role-inventory.json`; each `next` phase SHALL exist; a `none_yet` opponent SHALL name
-a change folder or a roadmap id (DEC-3, DEC-5).
+a change folder or an epic id of `openspec/roadmap.yaml` (DEC-3, DEC-5, DEC-20).
 
 #### Scenario: A role that does not exist
 - **WHEN** a phase's opponent names the role `tester`, which `role-inventory.json` does not hold
 - **THEN** the lint reports the file, the phase, the reference and `SK-4`
+
+### Requirement: A phase loads only what its bundle installs
+A `loads` skill SHALL sit in the bundle of the workflow's owning skill, in `meaningfy-core`, in a
+bundle that bundle requires, or be an external of `dependencies.yaml` whose `bundle`, if any, is
+one of those, so installing the bundle installs what its phases load (SK-4, DEC-19).
+
+#### Scenario: A phase loads a skill of a bundle not required
+- **WHEN** a phase of `sales.workflow.json` loads `cosmic-python` (`meaningfy-building`) and
+  `meaningfy-sales` does not require `meaningfy-building`
+- **THEN** the lint reports the file, the phase, the skill, its bundle and `SK-4`
 
 ### Requirement: Repository overrides need not carry the phase contract
 In a repository override the keys of the phase contract and `decisions` SHALL be optional, and the

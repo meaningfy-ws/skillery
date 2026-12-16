@@ -1,3 +1,7 @@
+> DEFERRED 2026-12-16 ([DEC-15](proposal.md#key-decisions)): D-5, INV-3, RISK-1 to RISK-3 and
+> OQ-3 moved to `../workflow-contract/design.md` (D-15, INV-6, RISK-7 to RISK-9, OQ-5); they stay
+> here as the gated text of 2026-12-15 and are not delivered here. Re-derive on resume.
+>
 > Derives from: EPIC `dependency-lint` ([DEC-1..11](proposal.md#key-decisions)); X-n are rows of
 > `../economy-rules/inputs/cross-cutting-decisions.md`; ids SY-4, CO-1, BU-2, SK-4, LI-6 are
 > `../economy-rules/design.md#d-2-the-id-set`.

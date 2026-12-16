@@ -43,6 +43,15 @@ after its dated row in `inputs/approvals.md`.
 - [ ] 3.2 Review (one L2 and L3 pass, one checker) and the PR, with the merge order of
       [D-6](design.md#d-6) checked. **Accept:** the developer's yes on the PR.
 
+## Open todos (deferred 2026-12-16, R-0012)
+
+- [ ] T-1 Tasks 2.1 to 3.2 are carried by `scenario-runner` (tasks 4.5 to 4.8, stage 6); none starts here.
+- [ ] T-2 When `scenario-runner` archives, close this change without merging its `specs/` (archive with
+      `--skip-specs`, or remove the deltas first): the same requirements arrive through the main EPIC.
+- [ ] T-3 The owner says whether the merge of `6c68f77a` (PR #606) before *before* was intended
+      (main OQ-10).
+- [ ] T-4 The owner signs off what round 3 added to `specs/` (`inputs/qa.md`); now asked in the main EPIC's copies.
+
 ## Roadmap
 
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2

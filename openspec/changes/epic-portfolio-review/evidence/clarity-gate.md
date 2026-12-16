@@ -1,0 +1,45 @@
+# Clarity gate: epic-portfolio-review PLAN
+
+PLAN = `design.md` + `tasks.md`, appetite MEDIUM. The lead asked for subagents (P-0006): the plan
+attack by `plan-attacker`, run 1 by `gate-runner`, run 2 inline by the planner on run 1's gaps only.
+
+- run 1, 2026-12-16, 8.9/10, fail
+- run 2, 2026-12-16, 9.2/10, pass
+
+Accepted gaps: none (no `DEC-` needed).
+
+## Plan attack (before run 1) and how it was folded
+
+17 findings, 3 critical; the sinking assumption was "the D-3 to D-7 wording equals the prototype's
+rules" (answered: the build's rules are the PLAN's, `design.md#d-3` to `#d-8` now say each case).
+
+| # | Finding | Fold |
+|---|---|---|
+| 1 | the agent body is at the 40-line cap; the review adds about 8 | 3.6 holds the full text, *Sessions* folded into *Goal*; checked on a scratch copy: 40 lines, no lint finding |
+| 2 | `S` loads before `score` exists | 1.2 writes `score` and `expected.md`; `scenario.yaml` lands last (1.3) |
+| 3 | the *without* arm at stage 1 refuses (covers hash, approvals in that tree) | D-11 d: the traced session is the hand-scored baseline; 3.9 |
+| 4 | replay identity and hashes | D-1: fixed identity and dates, `repo.head`; `test_replay_is_reproducible` |
+| 5, 6 | PF-1 scanned text; any pass versus the last run | D-2 header text before the first `## `; D-3 last run line; RISK-8 |
+| 7 | PF-2 vacuous "all ticked"; which sections count | D-5 numbered sections, at least one task; 2.5 cases |
+| 8 | `git mv` loses the shaped date | D-4 `--follow`; none → skipped per change; 2.4 case |
+| 9 | 11 checks, not 12 | D-9 and 1.2: 12 |
+| 10 | INV-5's test never runs | template tests 3.2 to 3.4, score `test_changed_repo_fails` |
+| 11 | one subagent shaping and planning breaks the one-session rule | D-10 and D-11 e: a shaping then a fresh planning subagent; spec deltas amended |
+| 12 | *Side effects* omit `CHANGELOG.md`, `make roadmap` | 3.6 text |
+| 13 | ownership rows prove little, `<date>` never matches | 3.1: regex, scope stated |
+| 14 | a copy without `.git` inside another repository | D-8 top-level check; 2.8 case |
+| 15 | PF-7 flags this EPIC's own example; nested layout | D-7 any scope line with new/create/add; RISK-9 |
+| 16 | limits keys | 1.3 exact keys |
+| 17 | coarse PF-5 fixture | D-1: `navigator.md` at `201ac9a5^`, `CHANGELOG.md` via `401c3f21` |
+
+## Run 1 gaps and their fixes (run 2 read only these)
+
+| # | Item | Gap | Fix |
+|---|---|---|---|
+| 1 | 10 | INV-5 and INV-3 had no test per path | each path names a test or "none" with its reason; `test_markdown_cut_keeps_evidence` (2.4), `test_cluster_brief_forbids_shared_files` (3.3), `test_cluster_record_quotes_the_decision` (3.4) |
+| 2 | 12 | 2.9 had no `design.md#d-n` anchor | `design.md#d-1` added |
+| 3 | 12 | bare references to `inputs/qa.md`, `tasks.md` 3.3, `specs/epic-shape/spec.md` | anchored: `#risks`, `#q6-…`, `tasks.md#t-3-3`, the requirement anchor |
+| 4 | 2 | "12 checks on `review.md`" | "12 checks, 11 on `review.md`", one on `repo/` |
+
+Run 2 (inline): the four gaps are closed; item 10 passes (every INV row names a test or a reasoned
+"none" per path), item 12 passes; consistency and reference clarity rise to 9; score 9.2/10.

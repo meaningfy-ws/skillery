@@ -1,4 +1,30 @@
+<!-- STATUS 2026-12-16: DEFERRED by owner decision: merged into scenario-runner (its DEC-21,
+     DEC-22), which absorbs none of this change's remaining tasks. Stages 0 and 1 are done (route
+     proof); stages 2 to 4 wait. Starts after: scenario-runner archived. The logged note below says
+     what moved, what stays and what resumes it. -->
+
 # EPIC: Evaluate the catalogue — measured revision on Haiku
+
+> **DEFERRED 2026-12-16 by owner decision: merged into
+> [`scenario-runner`](../scenario-runner/proposal.md)** (its DEC-21 to DEC-29, by recommendation,
+> to validate). The owner asked for one main EPIC for the measurement group.
+>
+> - **Moved there (earlier and now).** The spend rules (its DEC-10, the requirement *Model runs are
+>   approved and started locally*), the ledger format (seven columns, one ledger per running change,
+>   its DEC-25) and the record rule (the change's files; Langfuse a copy, its DEC-24).
+> - **Stays here.** Everything this change still has to do: stage 2 (20 skill cases, 6 agent cases,
+>   the `test-strategy` baseline, the suites' *before*), stage 3 (batch A, the long descriptions),
+>   stage 4 (the suites' *after*); `specs/catalogue-evaluation/`; the history in `inputs/`. Not
+>   absorbed because three more stages would take the main EPIC past LARGE (R-0022).
+> - **Corrected while merging.** The 2026-12-15 note says this change "runs them on that runner":
+>   it does not. Its trigger sets and outcome suites are single-prompt cases on `claude plugin eval`
+>   (design D-2, D-4), which the main EPIC keeps as the second run kind (its DEC-23); only the spend
+>   rules and the ledger come from there. The STATUS line of 2026-12-05 says "not yet gated": the
+>   PLAN passed (run 2, 9.25) and stages 0 and 1 were delivered on 2026-12-13 and 14.
+> - **What resumes it.** `scenario-runner` archived. Then: re-derive the PLAN from stage 2 (the
+>   suites' *before* is taken after the check-scope text is settled, which removes `evidence-scope`
+>   D-6's merge-order rule); convert `inputs/approvals.md` to the seven-column form; re-check DD-5
+>   (`review-restructure` was archived on 2026-12-14, so `test-strategy` is no longer held); re-gate.
 
 > **Golden thread.** Split out of `restructure-and-evaluate-catalogue` on 2026-10-26 (owner: "we will
 > do evaluation later"). Its parents are that change's: the baseline audit of 2026-10-26

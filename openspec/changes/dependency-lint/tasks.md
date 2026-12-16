@@ -21,14 +21,16 @@ Each task: one function in `dependencies.py`, its `registry.yaml` row (advisory;
 
 ## 3. Stage 3: the rendered manifest, the view and the docs (`proposal.md#key-decisions` DEC-1, DEC-6, DEC-9)
 
-- [ ] 3.1 `tools/bundle_gen/gen.py` (`CORE_BUNDLE`, `plugin_manifests`), `tests/test_bundle_gen.py`: render `dependencies` as `design.md#d-5-rendered-dependencies-dec-6`; `test_plugin_manifests` stays as is (no core in its fixture); new cases: a core bundle (no key), a bundle with core only, with core and `requires` in order, a `requires` without a core bundle, an unknown `requires` name skipped, a stale manifest caught by `gate_errors` (INV-3); then `make bundles` and commit the 8 changed `bundles/*/.claude-plugin/plugin.json`; acceptance: scenarios "A bundle with requirements", "A hand-edited manifest", "Core is rendered explicitly", and the @manual scenario "claude plugin validate accepts `dependencies`" (the report pastes the 9 runs; its stop rule applies; until then the field is unverified, RISK-3); `design.md#algorithm--approach` example 3 in the committed devops manifest · small 15. Impact:
-  - `plugin_manifests` LOW, exact; 2 direct, 5 impacted; process `main` (`tools/bundle_gen/__main__.py`)
+- 3.1 MOVED 2026-12-16 to `openspec/changes/workflow-contract/tasks.md` tasks 2.8 and 2.9 (`proposal.md#key-decisions` DEC-15): the rendered `dependencies` in `plugin.json`, with its cases, its scenarios and the @manual `claude plugin validate` run. Not a task here any more.
 - [ ] 3.2 `tools/repo_lint/anatomy.py` (`render`, `main`), `tests/test_anatomy.py`: render cases on a fixture tree (bundle flowchart with `requires` and dashed core edges, one section per bundle with workflows or agents, phase order kept, escaped ids, rendered twice and equal; INV-4 internal); acceptance: the render cases pass and `render` of the catalogue gives Mermaid blocks under the headings of `design.md#d-6-anatomy-dec-1-dec-9` · small 80. Impact: new symbols only.
 - [ ] 3.3 `Makefile` (`skill-inventory` target runs `anatomy`), `docs/development/README.md` (§8 register row for `docs/development/anatomy.md`), `tests/test_anatomy.py` (drift case, message `stale — run make skill-inventory`); then `make skill-inventory` and commit the generated `docs/development/anatomy.md`; acceptance: scenario "A requirement edited without regeneration"; the drift case fails on a hand-edited copy and passes after the regeneration (INV-4) · small 3. Impact: none on indexed symbols (Makefile and docs are outside the index).
 - [ ] 3.4 `docs/development/governance.md` (the six checks and the rendered `dependencies` where the legacy check is described), `docs/development/creating-skills.md` (hard edge vs Related, one paragraph), `CHANGELOG.md` (one line: installing a bundle installs core and its required bundles, RISK-1); acceptance: `make lint` green, the docs point to the checks and restate no rule (single source) · small 0 (docs).
 - [ ] 3.5 `docs/development/roadmap.md`: mark `dependency-lint` delivered; confirm the rows `reference-sorting` and `phase-coverage` (`design.md#d-7-plan-deviations` DEC-14) each cite their advisory check as the work list (`proposal.md#key-decisions` DEC-5); acceptance: `make lint` green · small 0 (docs).
 
 ## Open (owner validation; R-0012)
+
+- [ ] DEFERRED 2026-12-16 (`proposal.md#key-decisions` DEC-15): on resume, re-derive and re-gate the PLAN: task 1.4 drops the `loads` kind (`workflow_refs_resolve` owns it), 3.4 drops the CHANGELOG install line, 3.5 reads `openspec/roadmap.yaml` (the roadmap page is generated), `design.md` line numbers re-read (`lint.py` `CORE_BUNDLE` is l.272, `bundle_requirements` l.580 on 2026-12-16), the spec deltas re-read against `workflow-contract`'s archived specs.
+- [ ] Owner decides when to resume; `reference-sorting` and `phase-coverage` wait on this EPIC (the lead keeps them in the roadmap's deferred group).
 
 - [ ] Owner validates DEC-2 to DEC-14 (`proposal.md#key-decisions`, `design.md#d-7-plan-deviations`) and signs off the scenarios, including the two @manual ones.
 - [ ] Owner accepts the DEC-5 re-shape.
@@ -37,7 +39,7 @@ Each task: one function in `dependencies.py`, its `registry.yaml` row (advisory;
 
 ## Roadmap
 
-Stage 1 blocks stage 2 (the graph); 3.1 depends on nothing in stages 1 and 2 and may run first; 3.2 and 3.3 need 1.1. Against `small_stage.max_added_lines` (150) of `skills/epic-delivery/assets/workflows/epic-delivery.workflow.json`: stage 1 is about 240 lines and holds the riskiest task (1.5, a blocking check removed), so it merges with nothing; stage 2 (about 95) and stage 3 (about 98) together exceed 150, so they stay apart. Starts after `skill-types` and `workflow-contract` are archived (`proposal.md`); sibling EPICs touching `registry.yaml` or `lint.py` rebase on whichever lands first (RISK-7).
+Stage 1 blocks stage 2 (the graph); 3.1 moved out (DEC-15); 3.2 and 3.3 need 1.1. Against `small_stage.max_added_lines` (150) of `skills/epic-delivery/assets/workflows/epic-delivery.workflow.json`: stage 1 is about 240 lines and holds the riskiest task (1.5, a blocking check removed), so it merges with nothing; stage 2 (about 95) and stage 3 (about 98) together exceed 150, so they stay apart. Starts after `skill-types` and `workflow-contract` are archived (`proposal.md`); sibling EPICs touching `registry.yaml` or `lint.py` rebase on whichever lands first (RISK-7).
 
 ## Verification
 

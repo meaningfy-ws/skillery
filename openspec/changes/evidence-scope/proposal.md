@@ -1,4 +1,31 @@
+<!-- STATUS 2026-12-16: DEFERRED by owner decision: merged into scenario-runner (its DEC-21,
+     DEC-22). Tasks 1.1 to 1.5 done here; the rest runs there. Do not start a task or a run from this
+     folder; the logged note below says what moved, what stays and what resumes it. -->
+
 # EPIC: A pass says what it covers (evidence scope)
+
+> **DEFERRED 2026-12-16 by owner decision: merged into
+> [`scenario-runner`](../scenario-runner/proposal.md)** (its DEC-21 to DEC-29, by recommendation,
+> to validate). The owner asked for one main EPIC for the measurement group; this one was closed.
+>
+> - **Moved there.** Tasks 2.1 to 3.2: design D-3's corrections and D-8's lines (its tasks 4.5 to
+>   4.8), the *before* and *after* runs, the verdicts and removals (its stage 6, with design D-4,
+>   D-5 and D-7 here cited as "ES D-n", not copied). The six `specs/` deltas, copied to
+>   `../scenario-runner/specs/`; the copies here are frozen history (see the todo in `tasks.md`).
+>   The spend approvals: the next row is `A-3` in `scenario-runner`'s seven-column ledger.
+> - **Stays here.** The EPIC's why, proof points and risks; `inputs/` (seed, Q&A, `draft.patch`);
+>   `evidence/cases.md` (start check, grader reading, Langfuse dataset, calibration), which the main
+>   EPIC reads; `inputs/approvals.md` as the history of the calibration row.
+> - **Found while merging.** The draft text was merged into `develop` on 2026-12-16 (`6c68f77a`, PR
+>   #606) before *before* ran and without D-3's corrections or D-8's lines, against DEC-4 and D-7;
+>   the main EPIC measures it against a reversed base (its DEC-27). DEC-7 and D-1 name
+>   `delivery-economy`, `workflow-engine`, `agent-runtime` and `generic-task-test-profiles` as open:
+>   all four were archived on 2026-12-13, and PR #442 merged the same day; their constraints are void.
+>   D-6's merge-order rule against `evaluate-catalogue` holds trivially: that change is deferred
+>   until after the main EPIC is archived. DEC-9 (Langfuse holds the cases and runs) stands as a copy:
+>   the record is the change's files (main DEC-24).
+> - **What resumes it.** Nothing is planned to: it closes when the main EPIC archives (its stage 6
+>   settles the text). Only an owner decision to split the measurement back out resumes it.
 
 > **Golden thread.** Parents: the living specs `test-strategy`, `subagent-dispatch`, `epic-delivery`,
 > `epic-shape`, `formal-reasoning` and `linkml-engineering`. Source: Hoehndorf's account of building an

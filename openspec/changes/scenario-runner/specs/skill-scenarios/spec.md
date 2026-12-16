@@ -106,6 +106,17 @@ the remaining amount.
 - **WHEN** a run is killed before its record is written and another run is asked under the same approval
 - **THEN** the killed run counts at its full cap against the ceiling
 
+### Requirement: The change's files are the record of its model runs
+
+Every model run of a scenario or an evaluation case SHALL be recorded in a file of the change that
+ran it, with its cost and the approval it ran under, and its approval SHALL be a seven-column row of
+that change's approvals file. An upload to a tracing service SHALL be a copy: no verdict, spend sum
+or approval decision SHALL read from it.
+
+#### Scenario: The tracing service holds fewer runs than the record
+- **WHEN** an upload dropped a run that the change's record holds
+- **THEN** the verdict and the spend are computed from the record and the run counts
+
 ### Requirement: A change lists the scenarios it affects
 
 The runner SHALL list as affected each scenario whose covered skill or agent files, or whose own

@@ -88,6 +88,15 @@ Starts after D and R2 are delivered (DEC-1).
 - [ ] 4.3 Sum the cost column of every evidence file against each approval
       ([D-5](design.md#d-5), INV-2). **Accept:** the sum ≤ the approvals, stated in the final PR.
 
+## Open todos (deferred 2026-12-16, R-0012)
+
+- [ ] T-1 Resume only after `scenario-runner` is archived; re-derive the PLAN from stage 2 and re-gate it.
+- [ ] T-2 Cite `skill-scenarios`' spend and record requirements; drop this change's own spend rules (`scenario-runner` OQ-5).
+- [ ] T-3 Convert `inputs/approvals.md` to the seven-column ledger (Date, Id, Scope, Models, Runs, Cap USD, Ceiling USD); the old rows stay as history.
+- [ ] T-4 Re-check DD-5: `review-restructure` is archived (2026-12-14); rerun the `test-strategy` trigger *before* on its current description.
+- [ ] T-5 Issue #445: the owner may close it with a pointer to the archived `agent-runtime` (its DEC-6).
+- [ ] T-6 A grader's `max: 0` is still unconfirmed (no near-miss fired in 60 runs).
+
 ## Roadmap
 
 0.1 · 0.2 · 0.3 · 0.4 · 1.1 · 1.2 · 1.3 · 1.4 · 2.1 · 2.2 · 2.3 · 2.4 · 2.5 · 3.1 · 3.2 (× sub-batches) ·

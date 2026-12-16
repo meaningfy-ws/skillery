@@ -1,11 +1,15 @@
-<!-- STATUS 2026-12-15: SHAPED and PLAN derived (owner away, decisions by recommendation). Plan
-     attack and gate run 1 wait for the lead (LARGE, P-0006). Seeds: ../economy-rules/inputs/;
-     Q&A: inputs/qa.md. -->
+<!-- STATUS 2026-12-15: SHAPED and PLAN derived (owner away, decisions by recommendation); plan
+     attack folded; gate run 1 8.5 fail, run 2 9.0 pass (evidence/clarity-gate.md).
+     Seeds: ../archive/2026-12-15-economy-rules/inputs/; Q&A: inputs/qa.md.
+     2026-12-16: DEFERRED by owner decision (DEC-15): group C merged into workflow-contract, which
+     took the `loads` reach check and the rendered `requires` (re-audit 3.4). The PLAN's 9.0 no
+     longer holds: re-plan and re-gate on resume. No task starts until the owner resumes it. -->
 
 # EPIC: dependency-lint — an import linter for skills
 
-**Starts after:** `skill-types` archived and `workflow-contract` archived. `agent-contract` and
-`orca-binding` also edit `tools/repo_lint/registry.yaml`: all start, the second to land rebases.
+**Starts after:** `workflow-contract` archived, and the owner's resume (DEC-15); `skill-types` is
+archived (2026-12-16). `orca-binding` also edits `tools/repo_lint/registry.yaml`: the later lander
+rebases.
 
 Golden-thread parents: the handbook's "The deterministic linter" (dependency layer), "Anatomy view
 of Skillery", SY-1, SY-4, C1, SK-4, CO-1, BU-2, LI-6, LI-7; audit F-7; re-audit item 3.4
@@ -37,7 +41,8 @@ generated from the same graph and cannot drift.
    core depends on nothing, every hard edge is declared (DEC-3).
 3. Advisory, as a work list: mentions that reach an undeclared bundle, references that point up
    into a methodology, orphan phases and orphan skills (DEC-4, DEC-7, DEC-8).
-4. `requires`, with core first, rendered into each installed manifest (DEC-6).
+4. `requires`, with core first, rendered into each installed manifest (DEC-6; moved to
+   `workflow-contract`, DEC-15).
 5. The anatomy view generated from the graph on every `make skill-inventory` (DEC-1, DEC-9).
 
 ## Key decisions
@@ -79,6 +84,24 @@ DEC-1 is the handbook's (2026-12-14); DEC-2 to DEC-11 are by recommendation (own
   outside the bundle graph and are reported exempt; `EXTERNAL_SKILLS` in `lint.py` is untouched.
 - **DEC-11** (by recommendation) The modified living requirement is `catalogue-governance`'s
   "Bundles declare the bundles they require", not `catalogue-model` as the sliced stub said.
+- **DEC-15** DEFERRED 2026-12-16 by owner decision: merged into `workflow-contract` (its DEC-18 to
+  DEC-22; record `../workflow-contract/inputs/qa.md#round-5-2026-12-16-group-c-merge`).
+  - *What moved:* the `loads` half of DEC-2's hard edges, as a reach rule inside
+    `workflow_refs_resolve` (SK-4), and DEC-6's rendered `dependencies` (design D-5, INV-3, RISK-1
+    to RISK-3, task 3.1, the requirement "Required bundles are rendered into the installed
+    manifest" and its four scenarios, the rendering sentence and scenario "Core is rendered
+    explicitly" of the `catalogue-governance` delta).
+    The defect of re-audit 3.4 is fixed there (its tasks 2.8 and 2.9).
+  - *What stays:* the reference graph, the port of `bundle_requirements` to `bundle_graph`,
+    `core_independent` and `hard_refs_declared`, the three advisory checks, the anatomy view, DEC-5
+    and its two roadmap candidates `reference-sorting` and `phase-coverage`, which wait on this EPIC.
+  - *What changes on resume:* `hard_refs_declared` reads `delegates` and `preload` only (`loads` is
+    `workflow_refs_resolve`'s, so no edge is reported twice); the graph still carries `loads` edges
+    for `phase_coverage` and the view; DEC-4's "due plus 14 days" is superseded by DEC-14 (the
+    owner's date); line numbers in `design.md` are re-read; the PLAN is re-derived and re-gated.
+  - *What resumes it:* `workflow-contract` archived and the owner's decision to resume.
+  - The reason for the deferral: the merge would make one VERY LARGE EPIC (R-0022, R-0021); the
+    parts that read the workflow contract or fix the user-visible defect went to the main EPIC.
 
 ## Rabbit-holes
 
@@ -92,7 +115,9 @@ DEC-1 is the handbook's (2026-12-14); DEC-2 to DEC-11 are by recommendation (own
 - No skill body, agent or workflow file changes (DEC-5).
 - No re-bundling, no new `requires` entry, no new bundle.
 - No version constraints in rendered dependencies; no marketplace-entry dependencies.
-- No change to `EXTERNAL_SKILLS`, `workflow_refs_resolve` or `skill_type_declared` (siblings').
+- No change to `EXTERNAL_SKILLS`, `workflow_refs_resolve` (which owns the `loads` reach since
+  DEC-15) or `skill_type_declared` (siblings').
+- No rendering of `dependencies` (moved to `workflow-contract`, DEC-15).
 - No new Python dependency.
 
 ---
@@ -101,8 +126,7 @@ DEC-1 is the handbook's (2026-12-14); DEC-2 to DEC-11 are by recommendation (own
 
 - `tools/repo_lint/checks/dependencies.py` (graph and six checks), six `registry.yaml` rows and
   fixtures; legacy `bundle_requirements` removed from `lint.py` with its six tests.
-- `tools/bundle_gen/gen.py` renders `dependencies`; the nine `bundles/*/.claude-plugin/plugin.json`
-  regenerated. Installing a bundle now installs core and its required bundles.
+- ~~`tools/bundle_gen/gen.py` renders `dependencies`~~: moved to `workflow-contract` (DEC-15).
 - `tools/repo_lint/anatomy.py`, `docs/development/anatomy.md` (generated), `Makefile`.
 - `docs/development/README.md` (register), `governance.md`, `creating-skills.md`, `roadmap.md`,
   `CHANGELOG.md`.
@@ -112,13 +136,13 @@ DEC-1 is the handbook's (2026-12-14); DEC-2 to DEC-11 are by recommendation (own
 ### New Capabilities
 
 - `skill-dependencies`: hard, soft and mentioned references; the bundle graph; layers; coverage;
-  rendered dependencies; the anatomy view.
+  the anatomy view (rendered dependencies moved to `workflow-contract`, DEC-15).
 
 ### Modified Capabilities
 
 - `catalogue-governance`: "Bundles declare the bundles they require" widens hard edges to `loads`
-  and preloads and adds the rendered manifest (DEC-11).
+  and preloads (DEC-11); the rendered manifest is `workflow-contract`'s own requirement (DEC-15).
 
 ## Impact
 
-All bundles: each installed plugin declares its dependencies. Skillery tooling and CI.
+Skillery tooling and CI (the install change moved to `workflow-contract`, DEC-15).

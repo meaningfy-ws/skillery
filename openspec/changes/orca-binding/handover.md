@@ -1,25 +1,28 @@
-# Hand-over: orca-binding, after planning (PLAN gated)
+# Hand-over: orca-binding, after the re-shape (group B merged, PLAN re-gated)
 
 ## Done
-EPIC shaped (`proposal.md`, DEC-1 to DEC-13; appetite cut from the provisional LARGE to MEDIUM,
-DEC-3) and PLAN derived (`design.md` D-1 to D-8, `tasks.md`, 11 tasks in 3 stages, plus 7 owner todos), spec deltas for
-`orca-runtime` and `epic-delivery`, `inputs/qa.md`, `inputs/approvals.md` (no row yet). Plan attack
-and gate run 1 inline: 9.1/10, pass (`evidence/clarity-gate.md`). Nothing committed.
+EPIC shaped (2026-12-15), amended with the stall sweep (DEC-14 to DEC-17, LARGE) and re-shaped on
+2026-12-16 (DEC-18 to DEC-24): group B ("starting the next session") is this one EPIC; it builds on
+the delivered `hook-driven-sessions` (the bot stays the starter, the sweep only catches, every
+starter claims, one note reader, one binding page). PLAN re-derived (`design.md` D-1 to D-10,
+`tasks.md`, 13 tasks in 3 stages), spec deltas `orca-runtime`, `epic-delivery`, `stage-automation`,
+plan attack folded in part (`evidence/clarity-gate.md`); not re-gated, the owner judged the plan
+good enough. Record: `inputs/reshape-2026-12-16.md`. Nothing committed.
 
 ## Decided since the PLAN
-2026-12-16: the stall sweep joined this EPIC (DEC-14 to DEC-16: bot rule as interim bridge, stalled
-= eligible and not live, daily and concurrent caps; D-9, INV-5, tasks 3.7 and 3.8); the owner raised
-the appetite to LARGE (DEC-17) because `design.md` outgrew the MEDIUM budget. Gate run 2: 9.0/10, pass.
+DEC-18 to DEC-25 (re-shape, by recommendation, to validate: `tasks.md` OT-11); D-10 (the starters,
+install order); the sweep is a bot automation only (DEC-25, D-7), cut if spike rows S-6 or S-9 fail.
 
 ## Open
-- Owner items: `tasks.md` OT-1 to OT-10, chiefly the approval rows `O-1` and `O-2` (X-7): without
-  `O-1` the spike, and so the EPIC, waits (RISK-5); the X-9 items stay the owner's.
-- Assumptions A-1 to A-7 (`inputs/qa.md`) are checked by the spike, S-1 to S-8 (`design.md#d-1`).
-- Starts after `workflow-contract` and `agent-contract` are archived.
+- Owner items: `tasks.md` OT-1 to OT-18, chiefly the approval rows `O-1` and `O-2` (X-7): without
+  `O-1` the spike, and so the EPIC, waits (RISK-5); OT-11 validates the re-shape; OT-10 the re-gate.
+- Unfolded attack findings OT-15 to OT-18 (spec deltas, task sizing): fix before stage 3 starts.
+- Lead: the roadmap and `workflow-contract` edits of OT-14.
+- Assumptions A-1 to A-7 (`inputs/qa.md`) are checked by the spike, S-1 to S-9 (`design.md#d-1`).
 
 ## Next
 Stage 1, task 1.1, once row `O-1` exists. Read first: `tasks.md` §1, `design.md` D-1 and D-2,
-`inputs/qa.md` (F-n, A-n).
+`inputs/qa.md` (F-n, A-n), `docs/environment/orca-bot.md`.
 
 ## Prompt
 Start on sonnet (guardrails §5). Act as the team lead. Deliver stage 1 of

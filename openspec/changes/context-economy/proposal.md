@@ -1,4 +1,24 @@
+<!-- STATUS 2026-12-16: DEFERRED by owner decision: merged into scenario-runner (its DEC-21,
+     DEC-22). Evidence only, no PLAN. Its measurements are that EPIC's reference; the re-measure, the
+     lever choice and the omitClaudeMd verification stay here. The logged note below says more. -->
+
 # context-economy: evidence stage
+
+> **DEFERRED 2026-12-16 by owner decision: merged into
+> [`scenario-runner`](../scenario-runner/proposal.md)** (its DEC-21 to DEC-29, by recommendation,
+> to validate). The owner asked for one main EPIC for the measurement group.
+>
+> - **Moved there.** The 47,017-token first call is the runner's reference (its DEC-12); the spike
+>   read it on 2026-12-15 (`start_tokens` 21,054 in a scratch home, `../scenario-runner/evidence/spike.md`).
+> - **Stays here.** The evidence files and `token_anatomy.py`; the requirement in `specs/`; the
+>   re-measure "in a week" (due about 2026-12-21) and the choice of which lever becomes an EPIC.
+> - **Corrected while merging.** "Next" says the `omitClaudeMd` question moved to `agent-contract`.
+>   That EPIC (archived 2026-12-15) shipped the key and its lint only: its verification run (task 4.1)
+>   was blocked by the spend freeze (X-12) and its adoption on the four read-only agents skipped (its
+>   D-19). The verification is a model run under approval and has no owner now; it stays here as a
+>   todo, not in the main EPIC (an agent change; R-0022).
+> - **What resumes it.** The owner's choice of a lever, or the owner's yes to the `omitClaudeMd`
+>   verification; either becomes its own SMALL EPIC that cites these files.
 
 ## Why
 

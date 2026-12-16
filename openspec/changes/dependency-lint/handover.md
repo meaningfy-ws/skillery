@@ -1,32 +1,27 @@
-# Hand-over: dependency-lint, after the clarity gate (PLAN gated 9.0/10)
+# Hand-over: dependency-lint, DEFERRED (2026-12-16)
 
 ## Done
-EPIC shaped (`proposal.md`, LARGE, DEC-1 to DEC-11); PLAN derived (`design.md` 15,951 bytes,
-DEC-12 to DEC-14 in D-7; `tasks.md`, 14 tasks in 3 stages); spec deltas `skill-dependencies`
-(ADDED, 7 requirements) and `catalogue-governance` (MODIFIED "Bundles declare the bundles they
-require"), written inline (DEC-12); `inputs/qa.md`; `evidence/clarity-gate.md` (readiness check
-pass). Nothing committed.
+EPIC shaped (LARGE, DEC-1 to DEC-11); PLAN derived and gated 2026-12-15 (run 1 8.5 fail, run 2 9.0
+pass, `evidence/clarity-gate.md`); spec deltas `skill-dependencies` and `catalogue-governance`.
+Nothing delivered.
 
 ## Decided
-- The core of the bet already exists: legacy `bundle_requirements` (blocking) covers cycles, core
-  and Delegates; it moves onto the check contract as three blocking checks (DEC-3).
-- Measured: 0 cross-bundle hard edges, 39 skills with undeclared mentions, 14 upward Delegates
-  edges; mentions and layers are advisory (DEC-4, DEC-7).
-- The reference migration leaves this EPIC for `reference-sorting` and `phase-coverage` (DEC-5).
-- `plugin.json` gets `dependencies` as `name@meaningfy-skillery`, core first (DEC-6); `CORE_BUNDLE`
-  defined in `gen.py` to avoid an import cycle (D-5).
+- 2026-12-16, by owner decision: group C merged into `workflow-contract`; this EPIC deferred
+  (`proposal.md#key-decisions` DEC-15). Moved there: the `loads` reach check (its task 2.6) and the
+  rendered `dependencies` in `plugin.json` (its tasks 2.8 and 2.9, the fix for re-audit 3.4).
+- Stays here: the reference graph, the three blocking checks replacing `bundle_requirements`, the
+  three advisory checks, the anatomy view; `reference-sorting` and `phase-coverage` wait on it.
 
 ## Open
-- Gate: run 1 8.5/10 fail (`gate-runner`), run 2 9.0/10 pass (planner, inline).
-- Plan attack folded (`inputs/qa.md#round-2-plan-attack-folded`); DEC-14 is the lead's; 14 tasks.
-- Owner items: DEC-2 to DEC-14 and the scenarios, the DEC-5 re-shape, OQ-1 (advisory `due`, DEC-14),
-  OQ-2 (layer id), OQ-3 (install change approval and desktop check, RISK-1, RISK-2), OQ-4.
+- The 9.0 gate no longer holds for the changed PLAN: re-derive and re-gate on resume (`tasks.md`,
+  Open list).
+- Owner items still open: DEC-2 to DEC-14, the DEC-5 re-shape, OQ-1, OQ-2, OQ-4 (OQ-3 moved with
+  the rendering to `workflow-contract` OQ-5).
 
 ## Next
-Commit the PLAN (lead); delivery once `skill-types` and `workflow-contract` are archived. Read
-first: `proposal.md`, `design.md`, `tasks.md`, `../economy-rules/inputs/cross-cutting-decisions.md`.
+Nothing until `workflow-contract` is archived and the owner resumes this EPIC. Then a planning
+session: read `proposal.md` DEC-15, `tasks.md` Open, `../workflow-contract/design.md` D-5, D-15.
 
 ## Prompt
-Start on sonnet (lead). Act as the team lead: deliver openspec/changes/dependency-lint stage by
-stage per tasks.md once skill-types and workflow-contract are archived; one fresh session per
-stage, from this file.
+Start on opus (planner). Act as the epic planner: resume openspec/changes/dependency-lint after
+its DEC-15 deferral; re-derive the PLAN against develop and re-gate it.

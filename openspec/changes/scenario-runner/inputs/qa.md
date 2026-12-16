@@ -200,3 +200,55 @@ Seeds are cited in place, not copied: they are already archived, never groomed, 
 Problem stated with evidence (F-8, re-audit 3.5); appetite named; no-gos present; every open item of
 the sliced proposal decided (DEC-3 to DEC-7); parents cited. Pass. Spec deltas written inline at
 LARGE: a recorded deviation (`design.md#dec-16`).
+
+## Round 5, 2026-12-16: the group-A re-shape (logged event; no question sent, R-0027)
+
+The owner's instruction, through the coordinator: merge the four measurement changes
+(`scenario-runner`, `evidence-scope`, `evaluate-catalogue`, `context-economy`) into one main EPIC
+and close the others as deferred; challenge the shaping, resolve conflicts, leave the main EPIC
+executable. Each answer below is by recommendation, to validate (OQ-7).
+
+What was read: the four folders; `tools/scenarios/approvals.py` (any `|` line must be a
+seven-column row); `tools/outcome_upload.py`, `tools/trigger_run.py`, `tests/evals/README.md`; the
+record `3994c5f23bb0`; `git log` of `develop` (commit `6c68f77a`, PR #606); the archived
+`agent-contract` (its task 4.1 skipped, D-19); `openspec/roadmap.yaml` (group-A notes).
+
+## Q-24: Which EPIC is the main one?
+- Answer: this one: it owns the runner, the spend requirement and the ledger format; three stages
+  are merged. `evidence-scope`'s text is on `develop`, so what it has left is measurement.
+- → DEC-21
+
+## Q-25: What moves, what stays?
+- Answer: `evidence-scope` tasks 2.1 to 3.2 and its six deltas move; `evaluate-catalogue` and
+  `context-economy`'s levers stay, so the EPIC stays LARGE (R-0022).
+- → DEC-22
+
+## Q-26: Three run routes?
+- Answer: two kinds, one route each; `trigger_run.py` is superseded; three thin uploaders on one
+  route module stay. The five cases are not rebuilt as scenarios (they need a judge).
+- → DEC-23
+
+## Q-27: `evidence-scope` DEC-9 (Langfuse is home) against DEC-2 (local record)?
+- Answer: the change's files are the record, Langfuse a copy; DEC-9's dataset stays as a copy.
+- → DEC-24 and the new `skill-scenarios` requirement
+
+## Q-28: Three approvals ledgers?
+- Answer: one per running change, seven columns; after the merge one running change, so one ledger.
+- → DEC-25
+
+## Q-29: Do the runner's scores rest on `evidence-scope`?
+- Answer: no longer: the `covers:` line is built and the cases do not use the runner.
+- → DEC-26
+
+## Q-30: The check-scope text merged before *before* ran?
+- Answer: measure against a reversed base; corrections first; owner asked whether intended (OQ-10).
+- → DEC-27, DEC-28
+
+## Q-31: The probe's 0.0 score?
+- Answer: keep the run's work and transcript (without the login), diagnose once, fix once, else cut.
+- → DEC-29, design D-33
+
+## Readiness check (step 5, lightweight), 2026-12-16
+
+Problem and appetite stated; no-gos merged; each conflict decided (DEC-21 to DEC-29); parents
+cited. Pass.
