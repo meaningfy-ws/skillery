@@ -34,10 +34,6 @@ issues:
     title: "The `CHANGELOG.md` 4.1.0 highlight says one session per EPIC; it is one per stage."
     group: tickets
     initiative: other-open
-  - id: stage-sessions-deviations-leftover
-    title: "The leftover `openspec/changes/stage-sessions/deviations.md` after its archive."
-    group: tickets
-    initiative: other-open
   - id: epic-delivery-docs-review-set
     title: "`epic-delivery` docs stage: say that the code review set is skipped."
     group: tickets
