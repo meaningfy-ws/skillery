@@ -18,7 +18,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 2 | [`scenario-runner`](../../openspec/changes/scenario-runner/proposal.md) | LARGE | `economy-rules` | delivering stage 4 of 4 | — | Behavioural evidence for skills, with a mock-scenario runner, a layout and a baseline store. |
 | 3 | [`workflow-contract`](../../openspec/changes/workflow-contract/proposal.md) | LARGE | `lint-contract` | delivering stage 2 of 4 | — | One workflow file shared by the skill prose, navigator and Orca. |
 | 4 | [`dependency-lint`](../../openspec/changes/dependency-lint/proposal.md) | LARGE | `skill-types`, `workflow-contract` | gated 9.0 | — | A lint layer of six checks over one reference graph, so a bundle declares its dependencies. |
-| 4 | [`orca-binding`](../../openspec/changes/orca-binding/proposal.md) | MEDIUM | `workflow-contract`, `agent-contract` | gated 9.1 | — | The Orca binding of the delivery method, so the next session starts without a waiting lead. |
+| 4 | [`orca-binding`](../../openspec/changes/orca-binding/proposal.md) | LARGE | `workflow-contract`, `agent-contract` | gated 9.0 | — | The Orca binding of the delivery method, so the next session starts without a waiting lead. |
 
 ### Implemented EPICs
 
@@ -114,7 +114,7 @@ flowchart LR
     n4["workflow-contract<br/>delivering stage 2 of 4"]
     n5["agent-contract<br/>archived 2026-12-15"]
     n6["dependency-lint<br/>gated 9.0"]
-    n7["orca-binding<br/>gated 9.1"]
+    n7["orca-binding<br/>gated 9.0"]
   end
   subgraph g1["The spine of the roadmap and the initiative flow"]
     n8["initiative-flow<br/>archived 2026-12-15"]
@@ -198,7 +198,7 @@ gantt
   workflow-contract · delivering stage 2 of 4 :active, t4, 691200, 5d
   agent-contract · archived 2026-12-15 :done, t5, 691200, 5d
   dependency-lint · gated 9.0 :t6, 1123200, 5d
-  orca-binding · gated 9.1 :t7, 1123200, 3d
+  orca-binding · gated 9.0 :t7, 1123200, 5d
   section The spine of the roadmap and the initiative flow
   initiative-flow · archived 2026-12-15 :done, t8, 0, 3d
   roadmap-spine · archived 2026-12-15 :done, t9, 0, 3d

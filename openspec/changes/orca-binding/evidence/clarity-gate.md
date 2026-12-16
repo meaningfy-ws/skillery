@@ -24,6 +24,32 @@ project automation). Both are go criteria of the spike (D-1); false means a no-g
 ## Runs
 
 - run 1, 2026-12-15, 9.1/10, pass (epic-planner, inline; MEDIUM, P-0006)
+- run 2, 2026-12-16, 9.0/10, pass at LARGE (DEC-17): the plan amended by DEC-14 to DEC-16 (stall
+  sweep); `design.md` is 16,105 bytes, inside LARGE's 16,384 (over MEDIUM's 12,288)
+
+## Run 2: the score (the amendment)
+
+Items 1 to 13 hold after three fixes made during the run: a circular definition of a fresh claim
+(D-5 against D-9), the liveness list copied into DEC-15 (now a link to `design.md#d-9`), and
+"recently active" in DEC-15 and the spec (now `--stale-hours`). Item 10's invariants clause holds
+(INV-1 to INV-5, six kinds each, a test per path; the new manual checks are `@manual` scenarios to
+add in task 3.4). Minimums LARGE: 8 anti-patterns, 15 error rows, 3 worked examples.
+
+| Criterion | Weight | Score |
+|---|---|---|
+| Actionability | 0.25 | 9.2 |
+| Specificity | 0.20 | 8.6 |
+| Consistency | 0.15 | 9.2 |
+| Structure | 0.15 | 9.2 |
+| Disambiguation | 0.15 | 9.0 |
+| Reference clarity | 0.10 | 8.8 |
+
+Remaining deductions: the roadmap command line's output is unread (task 3.7 reads it first) and S-8
+is unseen (a spike row, with RISK-7 as fallback); the caps' values are defaults awaiting the owner
+(OQ-4). The byte budget was the blocker: the amendment adds about 4 KB, so the plan fits LARGE, not
+MEDIUM. The owner chose DEC-17 on 2026-12-16: the appetite is LARGE and the sweep stays in this EPIC.
+The weighted sum is 9.01; the margin is thin, so any further growth of `design.md` (283 bytes of room)
+needs a trim first. No accepted-gap `DEC-`.
 
 ## Run 1: the score
 

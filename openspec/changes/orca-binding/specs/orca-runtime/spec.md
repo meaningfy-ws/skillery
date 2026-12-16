@@ -48,6 +48,53 @@ or `timed_out`, or when the note naming the task exists only on a feature branch
 - **WHEN** the stage branch holds a note naming task 2.1 and the base branch does not
 - **THEN** no session is started
 
+### Requirement: A stalled EPIC restarts only when nothing is writing
+
+The precheck SHALL start a lead for a `delivering` EPIC whose note names an open task only when it
+is not live: no open PR names it, its `feature/<id>` worktree is clean and idle for the stale
+period, and no Orca terminal is in it. A stale claim SHALL be reclaimed; a started session SHALL
+reuse that worktree (`design.md#d-5`, `#d-9`; DEC-15; INV-1, INV-5).
+
+#### Scenario: A crashed session
+
+- **WHEN** the claim on task 2.1 is older than the stale period, no PR names the change and its worktree is clean and idle
+- **THEN** the next tick reclaims the claim and starts one lead in that worktree
+
+#### Scenario: Uncommitted work in the worktree
+
+- **WHEN** the change's worktree holds a modified file and the claim is stale
+- **THEN** no session is started
+
+#### Scenario: A deferred EPIC
+
+- **WHEN** the roadmap marks the EPIC deferred or waiting
+- **THEN** no session is started whatever its note says
+
+### Requirement: The sweep stays within a daily and a concurrent cap
+
+The precheck SHALL start nothing when the claims dated today reach the owner's `Max per day`, or
+when the fresh claims reach the concurrent cap (`design.md#d-5`; DEC-16; INV-5).
+
+#### Scenario: The daily cap is reached
+
+- **WHEN** today's claims equal `Max per day` and another EPIC is stalled
+- **THEN** no session is started until the next day
+
+#### Scenario: Two leads are live
+
+- **WHEN** two fresh claims exist and a third EPIC is stalled
+- **THEN** no session is started
+
+### Requirement: The live bot rule is retired before the automation is installed
+
+The `skillery-lead` rule on `github.pr_merged` SHALL be disabled before the local automation is
+installed, because only the automation claims a task (`design.md#d-8`; DEC-14).
+
+#### Scenario: Installing the automation
+
+- **WHEN** the developer follows the install steps of `docs/environment/orca.md`
+- **THEN** the first step disables the bot rule and the second renders the automation
+
 ### Requirement: A worker plays a catalogue agent from its spec
 
 A worker started by the lead SHALL receive a spec made of one header line, the body of the named

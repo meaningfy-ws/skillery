@@ -7,13 +7,14 @@ DEC-3) and PLAN derived (`design.md` D-1 to D-8, `tasks.md`, 11 tasks in 3 stage
 and gate run 1 inline: 9.1/10, pass (`evidence/clarity-gate.md`). Nothing committed.
 
 ## Decided since the PLAN
-none.
+2026-12-16: the stall sweep joined this EPIC (DEC-14 to DEC-16: bot rule as interim bridge, stalled
+= eligible and not live, daily and concurrent caps; D-9, INV-5, tasks 3.7 and 3.8); the owner raised
+the appetite to LARGE (DEC-17) because `design.md` outgrew the MEDIUM budget. Gate run 2: 9.0/10, pass.
 
 ## Open
-- Owner items: `tasks.md` OT-1 to OT-7, chiefly the approval rows `O-1` and `O-2` (X-7): without
+- Owner items: `tasks.md` OT-1 to OT-10, chiefly the approval rows `O-1` and `O-2` (X-7): without
   `O-1` the spike, and so the EPIC, waits (RISK-5); the X-9 items stay the owner's.
-- Assumptions A-1 to A-7 (`inputs/qa.md`) are checked by the spike, S-1 to S-7 (`design.md#d-1`).
-- The roadmap row still says LARGE (OT-6).
+- Assumptions A-1 to A-7 (`inputs/qa.md`) are checked by the spike, S-1 to S-8 (`design.md#d-1`).
 - Starts after `workflow-contract` and `agent-contract` are archived.
 
 ## Next
