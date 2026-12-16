@@ -40,11 +40,16 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 - 2026-12-16 portfolio review (owner): `evidence-scope`, `evaluate-catalogue` and `context-economy` are deferred, merged into `scenario-runner`; each folder says what moved, what stays and what resumes it.
 - `evaluate-catalogue`: resumes from its stage 2 after `scenario-runner` is archived.
 
-### Normal priority EPICs
+### Critical, top priority EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 2 | [`scenario-runner`](../../openspec/changes/scenario-runner/proposal.md) | VERY LARGE | `economy-rules` | delivered | — | Behavioural evidence for skills, with a mock-scenario runner, a layout, a baseline store, one approvals ledger, and the check-scope text measured before and after (merged in from evidence-scope, 2026-12-16). |
+
+### Normal priority EPICs
+
+| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
+|---|---|---|---|---|---|---|
 | 4 | `review-profiles` | LARGE | `skill-types` | candidate | — | A `## Review profile` in every producing practice, and its check (R2, SK-5). |
 
 ### Deferred EPICs
@@ -57,7 +62,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 ## Delivery engine
 
-### Normal priority EPICs
+### Critical, top priority EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
