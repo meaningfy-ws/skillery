@@ -10,17 +10,7 @@ from tools.repo_lint import lint
 from tools.repo_lint.contract import CheckResult, Finding
 
 CHANGE_BUDGETS_FILE = "skills/clarity-gate/assets/change-budgets.json"
-LEAN_MIGRATION_PENDING = "openspec/changes/.lean-migration-pending"
 _SHAPED = ("proposal.md", "design.md", "tasks.md")
-
-
-def _pending(repo: Path) -> set[str]:
-    """The ids listed, one per line with `#` comments, in the migration-pending list; none when it is absent."""
-    path = repo / LEAN_MIGRATION_PENDING
-    if not path.exists():
-        return set()
-    text = path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
-    return {line.split("#")[0].strip() for line in text.splitlines()} - {""}
 
 
 def _budgets(repo: Path) -> dict | None:
@@ -34,7 +24,7 @@ def _budgets(repo: Path) -> dict | None:
 
 
 def _no_budget(appetite: str | None, proposal_text: str) -> str:
-    """The reason `design_budget` gives for a change with no usable appetite."""
+    """The reason a change with no usable appetite has no budget."""
     para = (lint._appetite_paragraph(proposal_text) or "").strip()
     return ("the appetite is HUGE (it has no PLAN)" if appetite else
             f"the appetite is not found in proposal.md under ## Appetite (read: {para[:60]!r})" if para else
@@ -43,7 +33,7 @@ def _no_budget(appetite: str | None, proposal_text: str) -> str:
 
 def change_budget(repo: Path) -> CheckResult:
     """D-1: proposal.md + design.md + tasks.md of each active change, in bytes, stay within the budget of its
-    appetite. HUGE has no PLAN. Archived changes and ids in the migration-pending list are skipped (D-2)."""
+    appetite. HUGE has no PLAN. Archived changes are skipped; no list exempts a change (D-2)."""
     result = CheckResult()
     changes = repo / "openspec" / "changes"
     if not changes.exists():
@@ -53,8 +43,7 @@ def change_budget(repo: Path) -> CheckResult:
         result.findings.append(Finding(CHANGE_BUDGETS_FILE, None, f"{CHANGE_BUDGETS_FILE} is missing or malformed",
                                        "restore the appetite to byte-budget object"))
         return result
-    skip = _pending(repo) | {"archive"}
-    for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name not in skip):
+    for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != "archive"):
         cid, where = folder.name, f"openspec/changes/{folder.name}"
         if not any((folder / n).exists() for n in ("design.md", "tasks.md")):
             continue  # a change still being shaped has no PLAN to budget (issue #613)
@@ -164,14 +153,13 @@ def _marker_findings(name: str, text: str):
 
 def plan_lint(repo: Path) -> CheckResult:
     """D-3: the shaped files of each active change hold no history marker and no id defined nowhere in the
-    change. Ids in the migration-pending list are skipped (D-2)."""
+    change. Archived changes are skipped; no list exempts a change (D-2)."""
     result = CheckResult()
     changes = repo / "openspec" / "changes"
     if not changes.exists():
         return result
     all_names = _change_names(changes)
-    skip = _pending(repo) | {"archive"}
-    for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name not in skip):
+    for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != "archive"):
         names = all_names - {folder.name}  # the change's own name makes no id foreign
         files = {n: (folder / n).read_text(encoding="utf-8") for n in _SHAPED if (folder / n).exists()}
         blanked = {n: _blank(t) for n, t in files.items()}
