@@ -1,0 +1,133 @@
+"""`census.py`: `make branches`, the branch census (`branch-discipline` D-2, D-3).
+
+`classify(state)` is a pure function from a `RepoState` to findings, in the order of the table in
+`references/branch-lifecycle.md` ("Census findings"). `main` reads git through `branch_state` and
+prints one line per finding, `<CODE> <ref> <detail>`, or `branches: clean`. It changes nothing.
+Standard library only.
+"""
+
+import argparse
+import re
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from branch_state import RepoState, Worktree, read  # noqa: E402
+
+BASES = ("develop", "main", "master", "releases")
+PREFIXES = ("feature/", "release/", "hotfix/")
+# The order of the table; later tasks add UNPUSHED, DIRTY, TASK-MERGED and STALE-CLAIM in place.
+CODE_ORDER = ("DUPLICATE", "PREFIX", "ARCHIVED", "TASK-MERGED", "ORPHAN", "UNPUSHED", "DIRTY", "STALE-CLAIM")
+CLEAN = "branches: clean"
+
+
+@dataclass(frozen=True)
+class Finding:
+    code: str
+    ref: str
+    detail: str
+
+    def line(self) -> str:
+        return f"{self.code} {self.ref} {self.detail}"
+
+
+def epic_of(branch: str, ids: set[str]) -> str | None:
+    """The id whose EPIC or task branch `branch` is: exactly `feature/<id>` or `feature/<id>-t<n>-<m>`.
+
+    The match is exact per id, so `foo` never reads `feature/foo-bar` and `foo-bar` is never a task of `foo`.
+    """
+    if not branch.startswith("feature/"):
+        return None
+    rest = branch[len("feature/"):]
+    for id_ in sorted(ids):
+        if rest == id_ or re.fullmatch(re.escape(id_) + r"-t\d+-\d+", rest):
+            return id_
+    return None
+
+
+def _worktree_epic(wt: Worktree, ids: set[str]) -> str | None:
+    """The id a worktree belongs to: its folder `<id>` or child `<id>--t<n>-<m>` (the main checkout never)."""
+    if wt.is_main:
+        return None
+    name = wt.name
+    for id_ in sorted(ids):
+        if name == id_ or re.fullmatch(re.escape(id_) + r"--t\d+-\d+", name):
+            return id_
+    return None
+
+
+def _duplicates(state: RepoState) -> list[Finding]:
+    found: list[Finding] = []
+    for id_ in sorted(state.live_ids):
+        epic = f"feature/{id_}"
+        for b in sorted(state.branches):
+            if b != epic and (b == id_ or b.endswith("/" + id_)):
+                found.append(Finding("DUPLICATE", id_, b))
+        mine = [w for w in state.worktrees if w.branch == epic or (not w.is_main and w.name == id_)]
+        canonical = next((w for w in mine if w.branch == epic and w.name == id_), None) or (mine[0] if mine else None)
+        for w in sorted(mine, key=lambda w: w.path):
+            if w is not canonical:
+                found.append(Finding("DUPLICATE", id_, f"worktree {w.path}"))
+    return found
+
+
+def _prefixes(state: RepoState) -> list[Finding]:
+    return [
+        Finding("PREFIX", b, "forbidden prefix")
+        for b in sorted(state.branches)
+        if b not in BASES and not b.startswith(PREFIXES)
+    ]
+
+
+def _archived(state: RepoState) -> list[Finding]:
+    found = []
+    for b in sorted(state.branches):
+        id_ = epic_of(b, state.archived_ids)
+        if id_:
+            found.append(Finding("ARCHIVED", b, f"archived EPIC {id_}"))
+    for w in sorted(state.worktrees, key=lambda w: w.path):
+        id_ = _worktree_epic(w, state.archived_ids)
+        if id_:
+            found.append(Finding("ARCHIVED", w.name, f"worktree of archived EPIC {id_}"))
+    return found
+
+
+def _orphans(state: RepoState, reported: set[str]) -> list[Finding]:
+    found = []
+    for b in sorted(state.branches):
+        if b in BASES or b in reported:
+            continue
+        if epic_of(b, state.live_ids) or b in state.pr_heads:
+            continue
+        if b.startswith(("release/", "hotfix/")) and b not in state.merged_into_main:
+            continue
+        found.append(Finding("ORPHAN", b, "no live EPIC, no open PR"))
+    return found
+
+
+def classify(state: RepoState) -> list[Finding]:
+    """Findings in table order, then by ref. A branch already named by DUPLICATE, PREFIX or ARCHIVED
+    is not reported again as ORPHAN: one explanation per branch."""
+    dup, pre, arch = _duplicates(state), _prefixes(state), _archived(state)
+    reported = {f.ref for f in pre + arch} | {f.detail for f in dup}
+    found = dup + pre + arch + _orphans(state, reported)
+    return sorted(found, key=lambda f: (CODE_ORDER.index(f.code), f.ref, f.detail))
+
+
+def render(findings: list[Finding]) -> list[str]:
+    return [f.line() for f in findings] or [CLEAN]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Report branch and worktree strays; changes nothing.")
+    parser.add_argument("--repo", default=".", help="a checkout of the repository (default: cwd)")
+    args = parser.parse_args(argv)
+    for line in render(classify(read(Path(args.repo)))):
+        print(line)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
