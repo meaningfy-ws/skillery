@@ -15,12 +15,8 @@ Delivery decisions); they collide in number with design D-15 to D-17. Earlier: d
 DEC-18 to DEC-23.
 
 ## Open
-- For the owner, decided by recommendation: DEC-2 to DEC-17 (OQ-4), DEC-18 to DEC-22 (OQ-7), the
-  stage-3 opponent lists (OQ-6), the advisory `due` dates, now 2026-12-30 (OQ-2).
-- Before the next release: the owner approves the install change and runs the @manual desktop
-  check (OQ-8; RISK-7, RISK-8). The install of `meaningfy-sales` already pulls core and consulting.
-- Issue 574 items 2 to 7 and issue 641 stay open (floor lines).
-- Not started: two `workflow.test.ts` ATTACK exclude tests are `todo` from before this EPIC.
+none. The owner's checks (OQ-2, OQ-4, OQ-6, OQ-7, OQ-8), issues 574 and 641, and the two `todo`
+`workflow.test.ts` ATTACK tests stay in `tasks.md` Open todos and the log, not blocking.
 
 ## Next
 Stage 3, tasks 3.1 to 3.9 (the 9 default workflow files migrate). Read first: `tasks.md` section 3,
