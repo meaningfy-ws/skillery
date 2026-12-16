@@ -1,9 +1,9 @@
 ## ADDED Requirements
 
 ### Requirement: Every phase of the five default workflows names a real opponent
-In `release`, `documentation`, `devops`, `architecting` and `modelling`, every phase's `opponent`
-SHALL be a `role` of `role-inventory.json` or a `human`, never `none_yet` (DEC-6, DEC-11). A phase
-whose output a later read of the same workflow sees SHALL name that read's opponent, and each of
+Each phase of the five default workflows SHALL name an `opponent` that is a `role` of
+`role-inventory.json` or a `human`, never `none_yet` (DEC-6, DEC-11); the five are `release`,
+`documentation`, `devops`, `architecting` and `modelling`. A phase whose output a later read of the same workflow sees SHALL name that read's opponent, and each of
 these workflows SHALL add at most one new agent read to a run (DEC-6, DEC-13).
 
 #### Scenario: A placeholder is left

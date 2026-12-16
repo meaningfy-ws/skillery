@@ -2,8 +2,8 @@
 
 ### Requirement: A stall sweep starts the stage an event missed
 
-A scheduled sweep (a bot automation, or a project automation where spike S-9 refutes the bot kind)
-SHALL start a fresh lead only for an eligible change that is not live and whose `handover.md`
+The system SHALL run a scheduled sweep (a bot automation, or a project automation where spike S-9
+refutes the bot kind) that starts a fresh lead only for an eligible change that is not live and whose `handover.md`
 `## Next`, read through `check-handover.py`, names a task still open in `tasks.md` on the base
 branch. A change is eligible when its roadmap row, column 5, starts with `delivering`. The sweep is
 a catch-up, not a second path for a normal merge, and it starts no stage 1. No session SHALL stay
@@ -21,8 +21,8 @@ alive only to wait for a merge (`design.md#d-5`, `#d-7`; DEC-18, DEC-19, DEC-21)
 
 ### Requirement: Each named task starts one session
 
-Every starter, whether the bot's event session, the sweep's session or a manual start from the
-hand-over Prompt, SHALL first claim the change and the named task; a claimed task SHALL NOT start a
+Every starter SHALL first claim the change and the named task, whether it is the bot's event session,
+the sweep's session or a manual start from the hand-over Prompt; a claimed task SHALL NOT start a
 session again until it is released (`design.md#d-5`; DEC-20; INV-1).
 
 #### Scenario: The same task on the following tick

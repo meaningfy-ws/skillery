@@ -113,8 +113,8 @@ pass or name its accepted DEC ids, and `evidence/decisions-log.md` SHALL have a 
 - **THEN** the precheck prints no plan line for it
 
 ### Requirement: Any outcome other than a merge sets a plan PR back to draft
-When a plan PR is not merged, for red gates, a conflict, a required review or branch protection, the
-session SHALL run `gh pr ready --undo` and comment the reason, so that a draft is never retried (DEC-8, D-5).
+The session SHALL run `gh pr ready --undo` and comment the reason when a plan PR is not merged, for
+red gates, a conflict, a required review or branch protection, so that a draft is never retried (DEC-8, D-5).
 
 #### Scenario: make validate fails
 - **WHEN** `make validate` is red on the head of a plan PR
