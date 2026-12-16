@@ -70,6 +70,12 @@ probes:
   - probe: "have a cold reader test this installation manual"
     expect: technical-writing
     near_miss_of: guardrails
+  # phase-opponents D-6: a phase read's brief is in guardrails §7; writing the section is the release skill's.
+  - probe: "the release bump phase names cold-reader as its opponent: brief the reader on the new changelog section"
+    expect: guardrails
+  - probe: "write the 4.2.0 changelog section and the release notes"
+    expect: meaningfy-release
+    near_miss_of: guardrails
   - probe: "which tools must the builder use to read and edit code, Serena and ast-grep or sed"
     expect: epic-delivery
   - probe: "should I spawn a subagent to search the codebase with ast-grep"
