@@ -20,7 +20,7 @@ Impact lines from `gitnexus impact`, index 62 commits behind HEAD on 2026-12-16.
   Steps: rows with requirement C4, `level: advisory`, owner `team-lead`, due at the end of stage 3;
   a pass and a fail fixture each.
   Keep: `LEGACY_NAMES`. Done when: `make lint` is green and prints no note for this change.
-- [ ] 1.4 Add the fact check for migrations · D-9 · DEC-12 · small 80
+- [x] 1.4 Add the fact check for migrations · D-9 · DEC-12 · small 80
   Files: `tools/migration_facts.py`, `tests/test_migration_facts.py`
   Steps: tests first: `test_lost_id_is_reported` (INV-2); an id only mentioned, not defined, is
   lost; a logged id is kept; a changed checkbox is reported; a lost no-go line is reported; a parked
@@ -113,7 +113,7 @@ Impact lines from `gitnexus impact`, index 62 commits behind HEAD on 2026-12-16.
 
 ## Roadmap
 
-- [x] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8 · [ ] 3.9 · [ ] 3.10 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3
+- [x] 1.1 · [ ] 1.2 · [ ] 1.3 · [x] 1.4 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8 · [ ] 3.9 · [ ] 3.10 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3
 
 Stages: 1, 2 and 3 are task groups 1 to 3; stage 4 is one PR per 4.1, then 4.2 and 4.3 together.
 
