@@ -74,6 +74,8 @@ is on the branch: `handover.md`, `tasks.md` ticked, `inputs/`, `evidence/` and t
 format is `roadmap-spine`'s). A commit message or PR body traces and points; it
 never holds the only copy of a decision or a next step.
 
+Read [`references/roadmap-lead.md`](references/roadmap-lead.md) when a roadmap trigger starts an unattended session: it adds the precheck, the claim, one item and the release.
+
 ### The loop of a stage
 
 A stage is a group of tasks that ends in one PR; the PLAN cuts the tasks into stages. Its six

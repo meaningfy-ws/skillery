@@ -7,6 +7,10 @@ review set of each appetite is in
 ## The steps
 
 1. **Prepare.**
+   - **Claim first.** Before any write the lead takes the worktree's claim, `worktree_claim.py take
+     stage --task <n.m>`, and releases it before the merge command of step 6 (`meaningfy-git-workflow`,
+     `references/branch-lifecycle.md`, *One writer per worktree*). A refused claim ends the session
+     in one line naming the holder.
    - Every change the stage needs in one of our libraries is merged upstream and the lock is
      refreshed. A missing one blocks the stage ([`dependencies.md`](dependencies.md)).
    - Every external-library decision the stage needs is recorded in `design.md`.

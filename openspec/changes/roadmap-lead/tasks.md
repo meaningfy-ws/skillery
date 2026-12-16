@@ -71,11 +71,11 @@
   Files: `<ed>/scripts/lead-precheck.py`, `tests/test_lead_precheck.py`
   Steps: one example per INV-2 path, including two open stage-1 PRs against `--max-live 2`.
   Keep: the precheck never claims. Done when: the INV-2 examples pass. Impact: new symbols only.
-- [ ] 4.4 Write the lead's loop · D-5 · D-6 · DEC-3 · DEC-11
+- [x] 4.4 Write the lead's loop · D-5 · D-6 · DEC-3 · DEC-11
   Files: `<ed>/references/roadmap-lead.md`, `<ed>/SKILL.md`
   Steps: D-6 (claim before the update, release before the merge, the stop as a draft, the owner's three Prompts) and the session's part of D-5, with one pointer from `SKILL.md`.
   Keep: no stage-loop step changes; `description` unchanged. Done when: `make lint` is green. Impact: none.
-- [ ] 4.5 Claim at Prepare, release at shaping end, log the closing round · D-2 · D-5 · DEC-7
+- [x] 4.5 Claim at Prepare, release at shaping end, log the closing round · D-2 · D-5 · DEC-7
   Files: `<ed>/references/stage-loop.md`, `skills/epic-planning/SKILL.md`
   Steps: Prepare takes the claim first. The shaping end releases it, then opens the PR as a draft. Once the owner answers the closing round, it adds a line with `closing round · answered` to `evidence/decisions-log.md`. Each rule is cited from `<gw>`.
   Keep: `description` unchanged. Done when: `make lint` is green. Impact: none.
