@@ -4,12 +4,16 @@
 // leaves no entry; the lead's Stop ends the turn's ledger. How it fails: a second allowed reviewer denied, or N parallel spawns
 // against an allowance of fewer all passing.
 
-import { test } from 'node:test'
+import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, copyFileSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
+import { appendFileSync, copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
+const made: string[] = []
+after(() => { for (const d of made) rmSync(d, { recursive: true, force: true }) }) // a test run leaves no folder in /tmp
+const scratch = (prefix: string) => { const d = mkdtempSync(join(tmpdir(), prefix)); made.push(d); return d }
 import { main, type Options } from './hook.ts'
 import { storeOf } from './hook-io.ts'
 
@@ -26,7 +30,7 @@ const workflow = (reviewers: number) => JSON.stringify({ name: 'ops', title: 'Op
   reviews: { MEDIUM: review(reviewers) }, roles: { reviewer: { agents: ['code-reviewer'] } } })
 
 function repo(reviewers: number) {
-  const dir = mkdtempSync(join(tmpdir(), 'nav-spawn-'))
+  const dir = scratch('nav-spawn-')
   const root = join(dir, 'repo')
   mkdirSync(root)
   sh(root, 'init', '-q', '-b', 'main')
@@ -97,7 +101,7 @@ const INVENTORY = join(import.meta.dirname, '..', '..', 'skills', 'guardrails', 
 
 /** A repository with no workflow and a plugin root whose `data/role-inventory.json` is the shipped file, or `broken` text. */
 function bare(broken?: string) {
-  const dir = mkdtempSync(join(tmpdir(), 'nav-role-'))
+  const dir = scratch('nav-role-')
   const root = join(dir, 'repo')
   mkdirSync(root)
   sh(root, 'init', '-q', '-b', 'main')
