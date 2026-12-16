@@ -37,7 +37,7 @@
   Files: `<ed>/scripts/stage-feed.py`, `hooks.yaml`, `tests/test_stage_feed.py`
   Steps: as `BD` 2.5.
   Keep: stdout as today on a census error, exit 0. Done when: the tests pass. Impact: `feed` is called by `main` and `tests/test_stage_feed.py`.
-- [ ] 2.6 Take, release and show a worktree claim · D-2 · DEC-7 · small 80
+- [x] 2.6 Take, release and show a worktree claim · D-2 · DEC-7 · small 80
   Files: `<gw>/scripts/worktree_claim.py`, `tests/test_worktree_claim.py`
   Steps: as `BD` 2.6, plus `--task` and `show --json`. For kinds `plan` and `stage`, a dead holder is taken over only over a clean tree, whatever the holder string; this is the INV-4 property.
   Keep: no lease. Done when: the property and the two-process example pass. Impact: new symbols only.
