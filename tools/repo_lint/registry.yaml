@@ -45,3 +45,15 @@ checks:
     function: tools.repo_lint.checks.roles:role_agent_or_reason
     requirement: BU-4
     level: blocking
+  - id: change_budget
+    function: tools.repo_lint.checks.plan_shape:change_budget
+    requirement: C4
+    level: advisory
+    owner: team-lead
+    due: 2027-01-31
+  - id: plan_lint
+    function: tools.repo_lint.checks.plan_shape:plan_lint
+    requirement: C4
+    level: advisory
+    owner: team-lead
+    due: 2027-01-31

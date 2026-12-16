@@ -98,7 +98,7 @@ Per listed id, one PR (DEC-12):
 2. A change with every task checked goes to `spec-stewardship` for archive; remove its id.
 3. Rewrite proposal, design and tasks to the skeletons; history to the log; a deferred change per
    D-7. `specs/` untouched.
-4. `tools/migration_facts.py <id> <base>` writes `evidence/fact-checklist.md`; for a parked change
+4. `tools/migration_facts.py <id> <base> > evidence/fact-checklist.md`; for a parked change
    it checks the proposal and names the commit that holds the dropped PLAN (DEC-9).
 5. Before merge: if `develop` changed the folder since the base, rebase and rerun step 4. Remove the
    id; `make lint`; `openspec validate <id> --strict`.

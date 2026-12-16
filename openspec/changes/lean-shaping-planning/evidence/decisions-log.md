@@ -1,0 +1,9 @@
+# Decisions log: lean-shaping-planning
+
+## Shaping and planning
+
+## Delivery decisions
+
+2026-12-16 · D-13 · `tools/migration_facts.py` prints the checklist; the migrator saves it with `> evidence/fact-checklist.md` · tasks 1.4 says the tool only reads, D-9 says it writes the file; printing keeps it read-only and the file still lands. Undo: add an `--out` option.
+2026-12-16 · D-14 · One module owns the id grammar and the forms that define an id, including a bold run that starts with the id (`**D-1 Title.**`, an anchored `<a id="d-1"></a>**D-1 …**`); `plan_lint` and `migration_facts` both import it · stage 1 review, Critical: the fact check missed most real `D-` definitions, so a migration could drop them and exit 0 (INV-2). Undo: revert the fix commit.
+2026-12-16 · D-15 · The stage review's findings below Critical go to #613, resolved before task 3.10 makes the checks blocking · the floor fixes only Criticals; these would become false positives once blocking. Undo: close #613.

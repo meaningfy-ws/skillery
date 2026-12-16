@@ -1,0 +1,35 @@
+# C4 fixture pair (lean-shaping-planning D-3, INV-3): a shaped file holds no history marker and no id defined
+# nowhere in its change. One `expect` per rule. The pass tree: ids defined in each of the three places, a marker
+# inside a code span, and an id that follows the name of another change.
+pass:
+  files:
+    openspec/changes/other/proposal.md: |
+      ## Appetite
+
+      TINY.
+    openspec/changes/clean/proposal.md: |
+      **DEC-1** Keep it short.
+    openspec/changes/clean/design.md: |
+      ### D-1 Short
+      The `STATUS` banner and `Amended` are not read here. `other` DEC-9, D-4 are foreign.
+    openspec/changes/clean/tasks.md: |
+      - [ ] 1.1 Do it · D-1 · DEC-1 · D-2
+    openspec/changes/clean/evidence/decisions-log.md: |
+      2026-12-16 · D-2 · what · why
+fail:
+  files:
+    openspec/changes/dirty/proposal.md: |
+      STATUS: delivered
+    openspec/changes/dirty/design.md: |
+      ### D-1 Short
+      Replaced, superseded by D-2.
+      Amended after review.
+      ## Delivery decisions
+    openspec/changes/dirty/tasks.md: |
+      - [ ] 1.1 Do it · D-99
+  expect:
+    - {file: openspec/changes/dirty/proposal.md, message: "Banner"}
+    - {file: openspec/changes/dirty/design.md, message: "Superseded"}
+    - {file: openspec/changes/dirty/design.md, message: "Amendment"}
+    - {file: openspec/changes/dirty/design.md, message: "Log in design"}
+    - {file: openspec/changes/dirty/tasks.md, message: "Unresolved id: D-99"}
