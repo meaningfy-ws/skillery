@@ -260,3 +260,8 @@ Tests moved: none.
 ## Open Questions
 
 None. The owner's validations go to the closing round.
+
+## Delivery decisions
+
+- **D-10** (stage 2) The census names a branch once: a branch already reported as `DUPLICATE`, `PREFIX` or `ARCHIVED` is not also `ORPHAN`, following the worked example of `branch-discipline` D-2. `DUPLICATE` is one line per extra branch or worktree. Undo: drop the exclusion in `census.classify`.
+- **D-11** (stage 2) The stage's claim is not taken at Prepare: `worktree_claim.py` is built in task 2.6 of this stage, so nothing can take it yet. Undo: none needed; stage 3 onward takes it.

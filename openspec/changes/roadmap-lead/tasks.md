@@ -17,7 +17,7 @@
 
 ## 2. Stage 2: the census and the claim
 
-- [ ] 2.1 Read the repository state · D-2 · DEC-9 · small 70
+- [x] 2.1 Read the repository state · D-2 · DEC-9 · small 70
   Files: `<gw>/scripts/branch_state.py`, `tests/test_branch_state.py`
   Steps: as `BD` 2.1.
   Keep: no write to git. Done when: the examples pass against a bare remote. Impact: new symbols only.
