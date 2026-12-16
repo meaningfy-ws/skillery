@@ -31,7 +31,7 @@ names `openspec/changes/<id>`, `<id>` is listed outside `deferred-epics`, the he
 and `tasks.md`, a passing clarity-gate line, and the decisions-log line `closing round · answered`.
 
 The session then runs `make validate` on the head, then `merge-ready.sh local-gates <pr> <head>
-<id>`, then `gh pr merge --merge`, without `--delete-branch`. Every outcome other than merged (red
+<id>`, then `gh pr merge --merge`; the branch stays. Every outcome other than merged (red
 gates, a conflict, a required review, branch protection) sets the PR back to draft with
 `gh pr ready --undo` and a comment naming the reason. A draft is never retried by the lead.
 
