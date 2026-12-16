@@ -89,7 +89,6 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 - `docs/environment/navigator.md` still says a stage merge offers no fresh session (the code does).
 - The `CHANGELOG.md` 4.1.0 highlight says one session per EPIC; it is one per stage.
-- The leftover `openspec/changes/stage-sessions/deviations.md` after its archive.
 - `epic-delivery` docs stage: say that the code review set is skipped.
 
 ### Deferred EPICs
