@@ -35,7 +35,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`branch-discipline`](../../openspec/changes/branch-discipline/proposal.md) | LARGE | none | gated 9.1 | — | One EPIC, one branch, one worktree in one place; a census of strays, a close-out at archive, a roadmap merge driver and worktree setup. |
+| 1 | [`branch-discipline`](../../openspec/changes/branch-discipline/proposal.md) | VERY LARGE | none | gated 9.1 | — | One EPIC, one branch, one worktree in one place; a census of strays, a close-out at archive, a roadmap merge driver and worktree setup. |
 | 1 | [`roadmap-status-label`](../../openspec/changes/roadmap-status-label/proposal.md) | SMALL | none | shaped | — | The roadmap labels a deferred EPIC deferred and one that waits for another EPIC waiting, not delivering. |
 | 2 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | `branch-discipline` | gated 9.2 | — | A Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast. |
 | 1 | [`lean-shaping-planning`](../../openspec/changes/lean-shaping-planning/proposal.md) | — | none | delivering stage 4 of 4 | — | Lean EPICs and PLANs, shaped and planned in one session; one budget per change, a necessity item in the gate, and the active changes migrated. |
@@ -204,10 +204,10 @@ gantt
   orca-binding · gated 9.0 :t7, 1123200, 5d
   section The spine of the roadmap and the initiative flow
   initiative-flow · archived 2026-12-15 :done, t8, 0, 3d
-  branch-discipline · gated 9.1 :t9, 0, 5d
+  branch-discipline · gated 9.1 :t9, 0, 8d
   roadmap-spine · archived 2026-12-15 :done, t10, 0, 3d
   roadmap-status-label · shaped :t11, 0, 2d
-  roadmap-dates · gated 9.2 :t12, 432000, 3d
+  roadmap-dates · gated 9.2 :t12, 691200, 3d
   lean-shaping-planning · delivering stage 4 of 4 :active, t13, 0, 1d
   roadmap-projection · candidate :t14, 259200, 3d
   acceptance-report · candidate :t15, 259200, 2d
