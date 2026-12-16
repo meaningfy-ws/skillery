@@ -1,0 +1,175 @@
+"""`check-handover.py --pr <n> --repo <r>`: the pull-request mode of the one hand-over check (D-1, D-12).
+
+A recording fake `gh` (`tests/gh_fake.py`) alone on PATH serves canned GitHub answers. The scenario
+names are those of `tests/features/stage-automation.feature`: "Only a stage pull request is checked",
+"The hand-over check reads a pull request" (last commit, plan PR, two changes). INV-2: the rule code is
+the folder mode's; INV-3: the script runs `gh` reads only.
+"""
+
+import importlib.util
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+import gh_fake
+
+REPO = Path(__file__).resolve().parent.parent
+SCRIPT = REPO / "skills/epic-delivery/scripts/check-handover.py"
+
+_spec = importlib.util.spec_from_file_location("check_handover_pr_script", SCRIPT)
+script = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(script)
+
+CHANGE = "demo-change"
+BASE = f"openspec/changes/{CHANGE}"
+SHA = "a1b2c3d4e5f6"
+SLUG = "meaningfy-ws/skillery"
+TASKS = "# Tasks\n\n- [ ] 1.1 first\n- [x] 1.2 second\n- [ ] 2.1 third\n"
+DESIGN = "# Design\n\n- **D-1 one.** a\n- **D-2 two.** b\n"
+
+
+def note(next_task="1.2", decided="D-1, D-2") -> str:
+    return (
+        f"# Hand-over: {CHANGE}, after stage 1\n\n"
+        "## Done\nStage 1, PR #5.\n\n"
+        f"## Decided since the PLAN\n{decided} (design.md).\n\n"
+        "## Open\nnone\n\n"
+        f"## Next\nStage 2, task {next_task}. Read first: design.md D-1.\n\n"
+        f"## Prompt\nStart on sonnet. Deliver stage 2 of {BASE} from handover.md.\n"
+    )
+
+
+def stage(**kw) -> dict:
+    return gh_fake.stage_scenario(CHANGE, SHA, kw.pop("note", note()), TASKS, DESIGN, **kw)
+
+
+def run(tmp_path, scenario, n="540", extra=None):
+    fake = gh_fake.install(tmp_path, scenario)
+    args = ["--pr", n, "--repo", SLUG] if extra is None else extra
+    done = subprocess.run(
+        [sys.executable, str(SCRIPT), *args], capture_output=True, text=True, env=fake.env(), timeout=60
+    )
+    return done, fake
+
+
+def test_valid_stage_pr_is_clean_and_reads_only(tmp_path):
+    """Scenario: A merged stage pull request (clean): exit 0, nothing printed, gh reads only (INV-3)."""
+    done, fake = run(tmp_path, stage())
+    assert (done.returncode, done.stdout) == (0, "")
+    calls = fake.calls()
+    assert calls and all(c[0] in ("pr", "api") for c in calls)
+    forbidden = {"-X", "--method", "-f", "-F", "--field", "--raw-field", "--input"}
+    assert not [c for c in calls if forbidden & set(c)]
+    assert not [c for c in calls if c[0] == "pr" and c[1] != "view"]
+
+
+def test_note_not_last_commit(tmp_path):
+    """Scenario: A note that is not the last commit: the problem names the file, exit 1."""
+    done, _ = run(tmp_path, stage(last_commit_files=["skills/x/SKILL.md"]))
+    assert done.returncode == 1
+    assert "skills/x/SKILL.md" in done.stdout
+    assert f"{BASE}/handover.md" in done.stdout
+
+
+def test_note_missing_at_head(tmp_path):
+    """A stage PR without a note at its head fails naming the missing note."""
+    scenario = stage()
+    del scenario["contents"][f"{BASE}/handover.md"]
+    done, _ = run(tmp_path, scenario)
+    assert done.returncode == 1
+    assert "missing hand-over note" in done.stdout
+
+
+def test_note_rules_are_the_folder_rules(tmp_path):
+    """INV-2: PR mode reports the folder mode's problems for the same three texts."""
+    bad = note(decided="D-7")
+    folder = tmp_path / "folder" / CHANGE
+    folder.mkdir(parents=True)
+    (folder / "tasks.md").write_text(TASKS)
+    (folder / "design.md").write_text(DESIGN)
+    (folder / "handover.md").write_text(bad)
+    expected = script.check_handover(folder)
+    assert expected and "D-7 is not in design.md" in expected
+    done, _ = run(tmp_path, stage(note=bad))
+    assert done.returncode == 1
+    assert done.stdout.splitlines() == expected
+
+
+STAGE_KINDS = [
+    # (files of the PR: (name, status) tuples, tasks.md at head, exit, text)
+    ("ticks the plan's tasks of an open change", [("tasks.md", "modified"), ("handover.md", "added")], True, 0, ""),
+    ("adds the plan of a change", [("tasks.md", "added"), ("design.md", "added")], True, 0, "not a stage PR: #540"),
+    ("adds only a proposal", [("proposal.md", "added")], False, 0, "not a stage PR: #540"),
+    ("moves a change to the archive", [("tasks.md", "removed"), ("design.md", "removed")], False, 0, "not a stage PR: #540"),
+]
+
+
+@pytest.mark.parametrize(("label", "files", "tasks_at_head", "code", "text"), STAGE_KINDS)
+def test_only_a_stage_pr_is_checked(tmp_path, label, files, tasks_at_head, code, text):
+    """Scenario Outline: Only a stage pull request is checked."""
+    scenario = stage()
+    scenario["files"] = [{"filename": f"{BASE}/{n}", "status": s} for n, s in files]
+    if not tasks_at_head:
+        del scenario["contents"][f"{BASE}/tasks.md"]
+    if label.startswith("moves"):
+        scenario["files"].append(
+            {"filename": f"openspec/changes/archive/2026-12-16-{CHANGE}/tasks.md", "status": "added"}
+        )
+    done, _ = run(tmp_path, scenario)
+    assert (done.returncode, done.stdout.strip()) == (code, text), label
+
+
+def test_plan_pr_is_not_a_stage_in_the_api(tmp_path, monkeypatch):
+    """Scenario: A plan pull request is not a stage: fetch_pr_change says so, with the head and note state."""
+    scenario = stage()
+    scenario["files"] = [
+        {"filename": f"{BASE}/tasks.md", "status": "added"},
+        {"filename": f"{BASE}/design.md", "status": "added"},
+    ]
+    fake = gh_fake.install(tmp_path, scenario)
+    for key, value in fake.env().items():
+        monkeypatch.setenv(key, value)
+    pr = script.fetch_pr_change(540, SLUG)
+    assert (pr.change, pr.state, pr.is_stage, pr.has_note, pr.head) == (CHANGE, "OPEN", False, True, SHA)
+
+
+@pytest.mark.parametrize(
+    "files",
+    [
+        ["openspec/changes/one/tasks.md", "openspec/changes/two/tasks.md"],
+        ["skills/x/SKILL.md"],
+        ["openspec/changes/archive/2026-12-16-one/tasks.md"],
+    ],
+    ids=["two changes", "no change", "archive only"],
+)
+def test_zero_or_several_changes_cannot_be_read(tmp_path, files):
+    """Scenario: Two changes in one pull request: `cannot read PR #<n>`, exit 2 (also zero)."""
+    scenario = stage()
+    scenario["files"] = [{"filename": f, "status": "modified"} for f in files]
+    done, _ = run(tmp_path, scenario)
+    assert done.returncode == 2
+    assert "cannot read PR #540:" in done.stderr
+
+
+def test_gh_failure_exits_2(tmp_path):
+    """A failing `gh` is a read error: exit 2, `cannot read PR #<n>: ...`."""
+    done, _ = run(tmp_path, {"fail": True})
+    assert done.returncode == 2
+    assert "cannot read PR #540:" in done.stderr
+
+
+@pytest.mark.parametrize("args", [["--pr", "x1", "--repo", SLUG], ["--pr", "5"], ["--repo", SLUG]])
+def test_usage_errors_exit_2(tmp_path, args):
+    """A malformed number or a missing option is a usage error: exit 2, no `gh` call."""
+    done, fake = run(tmp_path, stage(), extra=args)
+    assert done.returncode == 2
+    assert fake.calls() == []
+
+
+def test_folder_mode_unchanged(tmp_path):
+    """The `<change-dir>` mode still reports a missing folder with exit 2."""
+    done, _ = run(tmp_path, stage(), extra=[str(tmp_path / "nope")])
+    assert done.returncode == 2
+    assert "not a change folder" in done.stderr

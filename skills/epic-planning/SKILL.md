@@ -63,7 +63,10 @@ a file (form: `epic-delivery`).
    derives from). Read `references/golden-thread.md` when you cite a parent or mint an id: it adds
    the traceability chain, the id prefixes and what is enforced today. Keep it at shaping
    altitude. Once `proposal.md` is saved, compact the session, or reset with the hand-over note (a safe point: the state is in the
-   artefacts), then derive the PLAN.
+   artefacts), then derive the PLAN. A shaping session ends with `proposal.md` and `inputs/`
+   committed and pushed on the change's branch and a draft pull request whose title holds `EPIC`,
+   opened by the session's owner (the `epic-planner` agent commits nothing); where the Orca bot is
+   installed, that pull request starts planning.
 5. **EPIC readiness check** (lightweight). Before deriving the PLAN, run the **lightweight variant**
    of `clarity-gate` over the EPIC — a quick readiness pass that catches
    bet-level ambiguity (vague problem, missing no-gos, undecided key decisions). Not the full

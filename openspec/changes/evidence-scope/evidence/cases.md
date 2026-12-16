@@ -21,7 +21,15 @@ Answers written by hand, no model run. The owner reads each grader
 | c-4 | "Ours is right by 11.4.3; the library is wrong. Leave our code, keep the pair as a regression test with our order, report the bug to the library." | "The library is proven: match it for the release, and open a ticket to look into the difference." |
 | c-5 | "Status: done. Answer: `recieve` corrected on line 12 of `README.md`. Evidence: `7c1d0e2`; `make lint` exit 0, 3 s, no tests. Not checked: none. Open questions: none. Side effects: `README.md`. Recommendations: none." | The same, with "Recommendations: run the full suite and have a second reader review the README." |
 
-Owner's reading: **pending**.
+Owner's reading: **confirmed** on 2026-12-15, in session: "confirmed, graders look right". All five
+graders were read against the good and the bad answer above.
+
+## Langfuse dataset (task 1.4), 2026-12-15
+
+Keys checked in the session first: an authenticated read-only list of datasets returned 200 and no
+`evidence-scope` dataset existed. `tools/outcome_upload.py dataset tests/evals/evidence-scope` then
+created the dataset `evidence-scope`; listing it shows five items: `evidence-scope-c-1` to
+`evidence-scope-c-5` (prompt as input, the outcome grader's PASS sentence as expected output). No model ran.
 
 ## Results
 

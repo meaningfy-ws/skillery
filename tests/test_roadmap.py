@@ -577,11 +577,12 @@ def test_changes_archive_dir_itself_is_not_a_change(tmp_path):
 
 _TREE_DOC = {
     "schema": "roadmap/1",
-    "groups": [{"id": "tickets", "title": "Tickets", "kind": "issues"}],
+    "groups": [{"id": "normal", "title": "Normal", "kind": "epics"}, {"id": "tickets", "title": "Tickets", "kind": "issues"}],
     "initiatives": [
         {
             "id": "init",
             "title": "Init",
+            "group": "normal",
             "notes": ["first note"],
             "epics": [
                 {"id": "base", "summary": "Base | pipe", "starts_after": [], "branch": "feature/base"},
@@ -591,6 +592,7 @@ _TREE_DOC = {
         {
             "id": "later-init",
             "title": "Later",
+            "group": "normal",
             "epics": [{"id": "later", "summary": "Last", "starts_after": ["mid"], "appetite": "SMALL"}],
         },
     ],
@@ -607,12 +609,21 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 - first note
 
+### Normal
+
+| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
+|---|---|---|---|---|---|---|
+| 2 | [`mid`](../../openspec/changes/mid/proposal.md) | LARGE | `base` | delivering stage 2 of 2 | — | Middle |
+
+### Implemented EPICs
+
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`base`](../../openspec/changes/archive/2026-01-02-base/) | MEDIUM | none | archived 2026-01-02 | `feature/base` | Base \\| pipe |
-| 2 | [`mid`](../../openspec/changes/mid/proposal.md) | LARGE | `base` | delivering stage 2 of 2 | — | Middle |
 
 ## Later
+
+### Normal
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|

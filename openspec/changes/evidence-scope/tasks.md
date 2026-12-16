@@ -8,13 +8,13 @@ after its dated row in `inputs/approvals.md`.
 - [x] 1.1 Start check ([D-1](design.md#d-1), [D-6](design.md#d-6)): rebase the branch on `develop`;
       read the state of PR #442 and of `evaluate-catalogue` task 2.5; update the table of D-1 if a
       sibling moved. **Accept:** the base commit and the two states are in `evidence/cases.md`.
-- [ ] 1.2 Write the five cases ([D-4](design.md#d-4), [D-5](design.md#d-5)). **Accept:** each folder has
+- [x] 1.2 Write the five cases ([D-4](design.md#d-4), [D-5](design.md#d-5)). **Accept:** each folder has
       its prompt and two graders; no prompt holds a case name or the expected answer; a person has read
       each grader against one good and one bad answer written by hand.
-- [ ] 1.3 Test first: `tests/test_outcome_upload.py`, with the network stubbed as in
+- [x] 1.3 Test first: `tests/test_outcome_upload.py`, with the network stubbed as in
       `tests/test_scenario_upload.py` (red), then `tools/outcome_upload.py` ([D-9](design.md#d-9)).
       **Accept:** the test is green; no key or path outside the case reaches the stub; no keys, no upload.
-- [ ] 1.4 Create the dataset `evidence-scope` with the five items, after the owner's Langfuse keys
+- [x] 1.4 Create the dataset `evidence-scope` with the five items, after the owner's Langfuse keys
       ([D-9](design.md#d-9)). No model runs. **Accept:** five items listed in `evidence/cases.md`.
 - [ ] 1.5 Calibrate: 2 runs, after approval ([D-6](design.md#d-6)). **Accept:** unit cost and CLI version
       in `inputs/approvals.md`; `skill-fired` passes in both; the runs uploaded as the experiment
@@ -45,7 +45,7 @@ after its dated row in `inputs/approvals.md`.
 
 ## Roadmap
 
-- [x] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 1.5 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2
 
 ## Verification
 

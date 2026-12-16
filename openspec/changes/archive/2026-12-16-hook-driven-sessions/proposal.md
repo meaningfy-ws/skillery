@@ -111,8 +111,10 @@ worktrees of the repository; the hooks therefore belong to the bot (DEC-9).
 ## What Changes
 
 - `skills/epic-delivery/scripts/`: a hand-over check (the rules of `check_handover`, one definition, the
-  test imports it) and the two hook entry points, the `SessionStart` feed and the `Stop` gate (DEC-2,
-  DEC-3, DEC-9).
+  test imports it) and the two hook entry points, the feed and the `Stop` gate (DEC-2, DEC-3, DEC-9).
+  As delivered (PR #598, PR #600): the feed runs on `UserPromptSubmit`, not `SessionStart`, because only
+  the first prompt carries the merge event (`design.md` D-2); the gate arms on the session's
+  `merge-ready.sh` call (D-3). Not got: the `@manual` run, which waits for the release (D-11).
 - The bot's `.claude/settings.json` (owner's machine, outside the repository): the two hook entries,
   recorded on the docs page.
 - `hooks.yaml`: two entries for these behaviours, each citing its owning skill (`epic-delivery`), if the

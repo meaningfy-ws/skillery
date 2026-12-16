@@ -3,13 +3,12 @@
 ## Context
 
 Verified 2026-12-15:
-- Bot chats run in `~/.orca/bots/skillery-lead`; `SessionStart` hooks run before the prompt
-  (transcript `75524598…`, lines 6–11, prompt line 12), so they cannot know the event.
+- Bot chats run in `~/.orca/bots/skillery-lead`; `SessionStart` hooks run before the prompt, so
+  they cannot know the event.
 - The prompt carries `[Orca event: GitHub · pr merged …]` and `Link: https://github.com/<repo>/pull/<n>`.
 - Transcripts record Bash calls (`tool_use`, `input.command`); stages merge via `merge-ready.sh`.
 - Plugin versions sit side by side in `~/.claude/plugins/cache/meaningfy-skillery/meaningfy-building/`.
 - Workers run in repository worktrees; the bot's settings never reach them.
-- GitNexus `impact`: `check_handover`, `headings`, `section` 0 direct (index 65 commits behind).
 
 ## Goals / Non-Goals
 
@@ -26,18 +25,17 @@ Verified 2026-12-15:
   problems)`, imported by path.
 - **D-2 Feed on the first prompt (amends DEC-2's event, keeps its behaviour).** `stage-feed.py` binds to
   `UserPromptSubmit`, which carries the prompt; it takes the first `Link:` after the `pr merged` marker.
-  Rejected: `SessionStart` with a pending-stage lookup (injects into every bot chat), a pointer (stale). Q1.
+  Rejected: `SessionStart` lookup (hits every chat), a pointer (stale). Q1.
 - **D-3 Gate armed by the merge command (DEC-3).** A coordinator ends many turns waiting for workers;
   `stop-gate.py` checks only after the session's last `merge-ready.sh` call, on that PR. "The stage
   worktree's note committed last" is read as the PR head, the commit the merge takes. Once per session:
   a marker `<tempdir>/stage-gate-<uid>/<session_id>` plus `stop_hook_active`, which resets each turn.
-  Rejected: a worktree pointer (new state), every Stop (blocks waiting turns). Q2.
+  Rejected: a worktree pointer (state), every Stop (blocks waits). Q2.
 - **D-4 No guess, no state.** The PR comes from what the session received or ran, the change from its
   files; only the D-3 marker is written; no `orca` call.
 - **D-5 Stable path.** The settings run
   `sh -c 'd=$(ls -d "$HOME"/.claude/plugins/cache/meaningfy-skillery/meaningfy-building/*/ | sort -V | tail -n 1); exec python3 -I "${d}skills/epic-delivery/scripts/stop-gate.py" --repo meaningfy-ws/skillery'`
-  (likewise `stage-feed.py`); timeouts 60 s feed, 120 s gate. Rejected: a version path, a checkout
-  (release sessions switch it), a hand-kept symlink. Q3.
+  (likewise `stage-feed.py`); timeouts 60 s feed, 120 s gate. Rejected: a version path, a checkout, a symlink. Q3.
 - **D-6 hooks.yaml.** `stage-feed`, `stage-gate`: `agent` bindings, triggers naming the bot.
 - **D-7 Binding page (DEC-7).** `docs/environment/orca-bot.md`, contents in task 2.3; also says how to
   re-create `settings.json` if Orca drops it.
@@ -53,9 +51,8 @@ Verified 2026-12-15:
 
 Stage PR merged → Orca opens a bot chat → feed injects the note → coordinator checks `gh pr list` (DEC-6)
 and runs the stage → commits the note, runs `merge-ready.sh`, merges → gate checks the PR head.
-Example: `merge-ready.sh local-gates 541 a1b2c3d demo`, PR #541's last commit changes `skills/x/SKILL.md`:
-one block naming the missing note and the file; the coordinator pushes the note; its next Stop passes.
-Idempotent: reads only, plus a temp folder and the marker; a retry never blocks twice.
+Example: PR #541's last commit changes `skills/x/SKILL.md`: one block naming the missing note; the
+coordinator pushes it; the next Stop passes. Idempotent: a retry never blocks twice.
 
 ### Anti-patterns
 
@@ -88,14 +85,14 @@ Idempotent: reads only, plus a temp folder and the marker; a retry never blocks 
 
 ## Risks / Trade-offs
 
-- **RISK-1** Transcript format changes (low; gate silent) → tests pin it; `@manual` after updates.
-- **RISK-2** Glob picks a non-active version (low; downgrades) → the page says delete newer folders.
-- **RISK-3** Orca changes its event header (low; feed silent) → accept.
-- **RISK-4** Gate runs after the merge (medium; next stage stalls visibly) → note first; Q4.
-- **RISK-5** Merge with `gh pr merge` alone (low; gate unarmed) → stage loop requires the script.
-- **RISK-6** Injected PR text (low) → merged PRs of `--repo`, three sections, 60 lines.
-- **RISK-7** GitHub latency (medium; 60 s worst) → accept.
-- **RISK-8** This EPIC runs without its hooks (certain) → D-11.
+- **RISK-1** Transcript format changes (low; gate silent) → tests pin it.
+- **RISK-2** Glob picks a non-active version (low) → the page says delete newer folders.
+- **RISK-3** Orca changes its event header (low).
+- **RISK-4** Gate runs after the merge (medium; the next stage stalls) → note first; Q4.
+- **RISK-5** Merge with `gh pr merge` alone (low; gate unarmed) → the stage loop requires the script.
+- **RISK-6** Injected PR text (low) → `--repo` PRs, three sections, 60 lines.
+- **RISK-7** GitHub latency (medium) → accept.
+- **RISK-8** No hooks for this EPIC → D-11.
 
 ## Open Questions
 
@@ -103,4 +100,9 @@ Q1 D-2, Q2 D-3, Q3 D-5, Q4 RISK-4, Q5 D-9, Q6 the risks: the closing round.
 
 ## Delivery decisions
 
-None yet.
+- Stage 1 review: no Critical; Warnings under the floor, in issue #599.
+- Stage 2 review: Infos in #599.
+- **D-13 Register.** `orca-bot.md` is in the docs register (gate). Undo: drop the row.
+- **D-14 Unverified.** Automation `create` flags (`<skillery-folder>`, `from=me`). Undo: confirm them.
+- **D-15 Env.** The bot's `CC_LANGFUSE_*` env (no secret) stays in the settings block. Undo: delete it.
+- **D-5 amended** The command ends `[ -n "$d" ] || exit 0` when no version exists.
