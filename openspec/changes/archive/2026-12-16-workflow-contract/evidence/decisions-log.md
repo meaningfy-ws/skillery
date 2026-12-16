@@ -33,3 +33,6 @@ Stage 2 (PR 640).
 2026-12-16 · D-17 · Advisory `due` set to 2026-12-30 (stage 2 date plus 14 days, OQ-2) · the owner may change it.
 2026-12-16 · D-18 · `workflow_refs_resolve` and the reach rule exceed their line estimates (about 187 and 52 lines against 60 and 25) · shared helpers and the source loader; no behaviour added.
 2026-12-16 · checker · Pass, no unmet item; the 2.9 report summarises the nine validate runs instead of pasting them, a minor gap · stage 2 check.
+2026-12-16 · D-19 · Stage 3 continued the unfinished edits of an earlier session (9 uncommitted workflow files, correct against tasks 3.1 to 3.9, five checks 0 findings); only task 3.2's `same_as` for `VERY LARGE` and `HUGE` was missing and was added, with the one test that read those entries raw (`epic-delivery-workflow.test.ts`) now reading the expanded set · undo: revert the stage 3 commit.
+2026-12-16 · D-20 · Review floor, stage 3: no Critical, no Warning; 3 Info under the floor (the `as unknown as` cast in the test; devops `triage` and `check` chained linearly where D-6 mandates it and a later contract may want `when` branches; the inline `proponent`/`model` per phase, which the schema has no default for) · stage 3 review.
+2026-12-16 · checker · Pass, items 1 to 4 met; the RISK-3 opponent-and-source list is the PR body report · stage 3 check.

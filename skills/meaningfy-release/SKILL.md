@@ -47,7 +47,8 @@ The navigator mod tracks these phases and their gates from
 4. **Merge** (`merged`). A human reviews the release PR (four-eyes); it is never merged with red gates.
 5. **Publish** (`published`). The tag `vX.Y.Z` points at the merge commit and the publish job runs
    green.
-6. **Back-merge** (`back`) back into `develop`.
+6. **Back-merge** (`back`) back into `develop`, the day the release is tagged and before the release
+   is closed (runbook, *Same-day back-merge*).
 
 ## Rules
 

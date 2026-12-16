@@ -2,12 +2,16 @@
 // warm cache. Success: both hold on this machine. Failure: either budget is missed, which turns the test red. The transcript
 // is built here from the shapes of the fixtures, never committed. The numbers print so a report can quote them.
 
-import { test } from 'node:test'
+import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
+const made: string[] = []
+after(() => { for (const d of made) rmSync(d, { recursive: true, force: true }) }) // a test run leaves no folder in /tmp
+const scratch = (prefix: string) => { const d = mkdtempSync(join(tmpdir(), prefix)); made.push(d); return d }
 import { main } from './hook.ts'
 import { EMPTY } from './lib/state.ts'
 import { replay } from './lib/transcript.ts'
@@ -52,7 +56,7 @@ test('a full replay of a 10 MB transcript takes under 2 s', () => {
 })
 
 test('an unguarded call with a warm cache takes under 300 ms at p95', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'nav-perf-'))
+  const dir = scratch('nav-perf-')
   const root = join(dir, 'repo')
   mkdirSync(root)
   for (const args of [['init', '-q', '-b', 'main'], ['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-q', '--allow-empty', '-m', 'init']]) {

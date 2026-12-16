@@ -30,41 +30,41 @@ Tasks 2.1 to 2.5: one function in `tools/repo_lint/checks/workflow_contract.py`,
 
 Each task: one workflow file, filled by the D-6 rules; `loads`, `proponent` and `model` follow D-6 mechanically; opponent, `continue` joins and escalations are the task's own list below, each with its source, copied as written. Proponent role and model from `skills/guardrails/assets/role-inventory.json`. Handbook: its "End-to-end workflow" table (`economy-rules` seeds). Every `none_yet` id below is an epic id of `openspec/roadmap.yaml` (DEC-20). Done when: the five stage-2 checks (reach included) report no note for that file, `make mods` (TC-16 and the file's `*-workflow.test.ts`) is green, and the stage report lists each phase's opponent and its source (RISK-3).
 
-- [ ] 3.1 `skills/epic-planning/assets/workflows/epic-shaping.workflow.json` (6 phases; proponent `planner`, `opus`) · small 40
+- [x] 3.1 `skills/epic-planning/assets/workflows/epic-shaping.workflow.json` (6 phases; proponent `planner`, `opus`) · small 40
   - opponent: `explore`, `variants`, `decide` → `{human: developer}` (their `criteria.succeeds` name the developer); `propose` → `{human: developer}` (`agents/epic-planner.md` description: "asking the open questions directly"); `design` → `{role: attacker}` (`plan-attacker` attacks `design.md` and `tasks.md`, `agents/plan-attacker.md`); `revise` → `{role: gate-reader}` (`clarity` skill gate)
   - `continue`: explore→variants→decide→propose (handbook row "Shape the EPIC"), design→revise ("Plan and gate"); `propose` → `design` and `revise` → `epic-delivery:ready`, trigger `developer`
   - escalate: the two defaults only
-- [ ] 3.2 `skills/epic-delivery/assets/workflows/epic-delivery.workflow.json` (4 phases; proponent `lead`, `sonnet`; `VERY LARGE` and `HUGE` become `{"same_as": "LARGE"}`, re-audit 2.10; INV-4) · small 30
+- [x] 3.2 `skills/epic-delivery/assets/workflows/epic-delivery.workflow.json` (4 phases; proponent `lead`, `sonnet`; `VERY LARGE` and `HUGE` become `{"same_as": "LARGE"}`, re-audit 2.10; INV-4) · small 30
   - opponent: `ready` → `{role: gate-reader}` (DEC-16); `apply` → `{role: reviewer-single}` (`reviews`); `accept` → `{human: developer}` (criteria); `archive` → `{human: developer}` (handbook row "Accept, docs, archive": developer validates)
   - `continue`: accept→archive (same row); `apply` loop note (DEC-17)
   - escalate: the two defaults only
-- [ ] 3.3 `skills/technical-writing/assets/workflows/documentation.workflow.json` (5 phases; proponent `lead`) · small 30
+- [x] 3.3 `skills/technical-writing/assets/workflows/documentation.workflow.json` (5 phases; proponent `lead`) · small 30
   - opponent: `cold-read` → `{role: cold-reader}`; `inventory`, `write`, `verify`, `publish` → `{none_yet: phase-opponents}` (DEC-16, DEC-23; `openspec/roadmap.yaml`)
   - `continue`: none; escalate: publishing (`published` gate)
-- [ ] 3.4 `skills/architecture/assets/workflows/architecting.workflow.json` (5 phases; proponent `lead`) · small 30
+- [x] 3.4 `skills/architecture/assets/workflows/architecting.workflow.json` (5 phases; proponent `lead`) · small 30
   - opponent: `drivers` → `{human: developer}` (criteria); `use-cases`, `c4`, `decide`, `domain` → `{none_yet: phase-opponents}` (DEC-23)
   - `continue`: none; escalate: the two defaults only
-- [ ] 3.5 `skills/conceptual-modelling/assets/workflows/modelling.workflow.json` (4 phases; proponent `lead`) · small 25
+- [x] 3.5 `skills/conceptual-modelling/assets/workflows/modelling.workflow.json` (4 phases; proponent `lead`) · small 25
   - opponent: `elicit` → `{human: developer}` (criteria); `validate` → `{human: domain expert}` (criteria: "the domain expert's review"); `model`, `generate` → `{none_yet: phase-opponents}` (DEC-23)
   - `continue`: none; escalate: the two defaults only
-- [ ] 3.6 `skills/meaningfy-release/assets/workflows/release.workflow.json` (6 phases; proponent `lead`) · small 35
+- [x] 3.6 `skills/meaningfy-release/assets/workflows/release.workflow.json` (6 phases; proponent `lead`) · small 35
   - opponent: all six → `{none_yet: phase-opponents}` (DEC-16, DEC-23)
   - `continue`: none; escalate: publishing (`published` gate)
-- [ ] 3.7 `skills/infrastructure-operations/assets/workflows/devops.workflow.json` (9 phases; proponent `lead`) · small 50
+- [x] 3.7 `skills/infrastructure-operations/assets/workflows/devops.workflow.json` (9 phases; proponent `lead`) · small 50
   - opponent: `plan` → `{role: reviewer-single}` (`skills/infrastructure-operations/references/safe-change-protocol.md`, "The reviewer": `infra-reviewer` on the plan before execution); `apply` → `{human: developer}` (`consent` gate); `read`, `triage`, `check`, `dry-run`, `card`, `verify`, `record` → `{none_yet: phase-opponents}` (DEC-16, DEC-23)
   - `continue`: none; escalate: the apply step (`consent` gate)
-- [ ] 3.8 `skills/sales-operations/assets/workflows/sales.workflow.json` (4 phases; proponent `proposal`, the role of `proposal-writer`, the first `activate.agents`) · small 25
+- [x] 3.8 `skills/sales-operations/assets/workflows/sales.workflow.json` (4 phases; proponent `proposal`, the role of `proposal-writer`, the first `activate.agents`) · small 25
   - opponent: all four → `{none_yet: commercial-opponents}` (roadmap, same section)
   - `continue`: none; escalate: an offer sent to a client (phase `offer`)
-- [ ] 3.9 `skills/contract-practice/assets/workflows/contract.workflow.json` (7 phases; proponent `lead`) · small 40
+- [x] 3.9 `skills/contract-practice/assets/workflows/contract.workflow.json` (7 phases; proponent `lead`) · small 40
   - opponent: all seven → `{none_yet: commercial-opponents}`
   - `continue`: none; escalate: signing (phase `sign`)
 
 ## 4. Stage 4: blocking and docs
 
-- [ ] 4.1 `tools/repo_lint/registry.yaml`: the five stage-2 rows become `level: blocking` (owner and due removed; D-5, D-8); done when `make lint` is green on the catalogue (X-4; INV-2, INV-3) · small 0
-- [ ] 4.2 `docs/development/mods.md` (Workflow files), `docs/development/workflows.md` (the phase contract and the reach rule, D-8), `docs/development/governance.md` (where it describes `requires`: each non-core manifest declares core and its `requires`, by link to `specs/catalogue-governance/spec.md`; restates no rule) · small 0
-- [ ] 4.3 `CHANGELOG.md` lines (workflow schema in core, phase contract, review alias, `jsonschema` dev dependency; installing a bundle now installs core and its required bundles, RISK-7); `make bundles` and `make skill-inventory`, commit any diff (CO-4) · small 0
+- [x] 4.1 `tools/repo_lint/registry.yaml`: the five stage-2 rows become `level: blocking` (owner and due removed; D-5, D-8); done when `make lint` is green on the catalogue (X-4; INV-2, INV-3) · small 0
+- [x] 4.2 `docs/development/mods.md` (Workflow files), `docs/development/workflows.md` (the phase contract and the reach rule, D-8), `docs/development/governance.md` (where it describes `requires`: each non-core manifest declares core and its `requires`, by link to `specs/catalogue-governance/spec.md`; restates no rule) · small 0
+- [x] 4.3 `CHANGELOG.md` lines (workflow schema in core, phase contract, review alias, `jsonschema` dev dependency; installing a bundle now installs core and its required bundles, RISK-7); `make bundles` and `make skill-inventory`, commit any diff (CO-4) · small 0
 
 ## Open todos
 
@@ -82,7 +82,8 @@ Each task: one workflow file, filled by the D-6 rules; `loads`, `proponent` and 
 
 - [x] 1.1 · 1.2 · 1.3 · 1.4 · 1.5 · 1.6 · 1.7 · 1.8
 - [x] 2.1 · 2.2 · 2.3 · 2.4 · 2.5 · 2.6 · 2.7 · 2.8 · 2.9
-- [ ] 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 3.8 · 3.9 · 4.1 · 4.2 · 4.3
+- [x] 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 3.8 · 3.9
+- [x] 4.1 · 4.2 · 4.3
 
 Stage sizes against `small_stage.max_added_lines` (150): stage 2 about 190 lines and holds the riskiest tasks (2.8 and 2.9, an install change with a stop rule), so it merges with nothing; stage 3 about 305; stage 4 0. Stage order 2, 3, 4.
 
