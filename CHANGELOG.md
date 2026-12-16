@@ -39,6 +39,14 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - Changed: an initiative is shaped and planned on one branch, each EPIC delivered on its own; stage merges keep the branch; notes live in files
 - roadmap: an EPIC with a checked task now reads `deferred, stage k of m` when it is in the `deferred-epics` group and `waiting for <ids>, stage k of m` when an EPIC it starts after is not archived, instead of `delivering`. Only `delivering` gives a chip the state `build` and the Gantt bar `active`. Derived from the group and the archive; the yaml gains no status key. EPIC `roadmap-status-label`.
 
+## [4.1.2] - 2026-12-14
+
+### Fixed
+
+- navigator: the in-app module still showed "its hooks module did not load" in 4.1.1. The engine
+  refuses a `$` passed to a helper bound as a function expression (`const port = ($) => $.fs`);
+  `io.ts` now passes `$.fs` directly. Nothing to do on upgrade; run `/reload-plugins`.
+
 ## [4.1.1] - 2026-12-14
 
 ### Fixed
