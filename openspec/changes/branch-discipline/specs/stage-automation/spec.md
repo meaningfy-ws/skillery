@@ -27,3 +27,18 @@ install (DEC-7).
 
 - **WHEN** the owner reads `docs/environment/orca-bot.md`
 - **THEN** the prompt text names `meaningfy-git-workflow` for branches and worktrees and states no prefix, location or deletion rule
+
+### Requirement: Bot sessions claim first and wake only on a shaping PR
+
+The bot's planner and stage sessions SHALL take the worktree claim before their first write and stop
+when another session holds it. The "Plan shaped EPICs" automation shipped in
+`docs/environment/orca-bot.md` SHALL wake only on a pull request titled `docs: shape the`, which a
+shaping session opens last, after releasing its claim (DEC-13).
+
+#### Scenario: A PR that only mentions an EPIC
+- **WHEN** a pull request titled `fix: …` whose body mentions "EPIC" is opened
+- **THEN** the shipped automation filter does not match it
+
+#### Scenario: A shaping PR
+- **WHEN** a shaping session commits, pushes, releases its claim and then opens `docs: shape the x EPIC`
+- **THEN** the filter matches and the planner takes the free claim

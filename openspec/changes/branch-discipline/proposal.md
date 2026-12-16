@@ -1,5 +1,6 @@
-<!-- STATUS 2026-12-16: SHAPED in a session with the owner (4 rounds). PLAN not derived yet: derive it in
-     a fresh planning session. Q&A: inputs/qa.md. Seeds: inputs/seeds/. -->
+<!-- STATUS 2026-12-16: AMENDED (DEC-13, one writer per worktree; logged below; PLAN revised and
+     re-gated, evidence/clarity-gate.md). Before: SHAPED with the owner (4 rounds), PLAN gated 9.2.
+     Q&A: inputs/qa.md. Seeds: inputs/seeds/. -->
 
 # EPIC: branch-discipline — one EPIC, one branch, one worktree, and nothing left behind
 
@@ -68,10 +69,13 @@ How:
 4. **A merge driver** that regenerates the roadmap pages instead of conflicting, installed by
    **`make worktree-setup`**, which also links `.venv` and `node_modules` (DEC-8).
 5. **The same-day hotfix back-merge** in `meaningfy-release` (DEC-2).
-6. **The Orca spike first:** set skillery's Orca Worktree Location and prove one worktree lands in
+6. **One writer per worktree:** a claim in the worktree's private git directory, taken before the
+   first write and released at the end. The census shows it (DEC-13).
+7. **The Orca spike first:** set skillery's Orca Worktree Location and prove one worktree lands in
    `<repo>/.worktrees/<id>` (DEC-1).
 
-Invariants I-1 to I-4 are in `inputs/qa.md`; the design half restates them with their tests.
+Invariants I-1 to I-4 are in `inputs/qa.md`, with I-5 (one writer per worktree, DEC-13) proposed
+there for the owner to confirm; the design half restates them with their tests.
 
 ## Key decisions
 
@@ -138,6 +142,29 @@ Every decision is the owner's, 2026-12-16, unless marked by recommendation. Reas
   derived as `feature/<id>` for each change folder not archived. Rejected: a roadmap Branch column
   kept by hand, which is state that goes stale.
 
+**Amendment of 2026-12-16 (logged; the owner's).** Why: an hour after shaping, two sessions wrote
+one worktree at once. The bot's "Plan shaped EPICs" started a planner in `feature/roadmap-dates` while
+the shaping session was still committing there (`inputs/seeds/planning-collision-2026-12-16.md`).
+DEC-1 sends every session to the one EPIC worktree, but nothing says who may write there now. The bet
+holds and gains one rule; it is not a re-shape.
+
+- **DEC-13** (the owner, 2026-12-16) One writer per worktree.
+  - **Claim.** A session takes the worktree's claim before its first write and releases it at its
+    end. A live claim held by another session makes it stop in one line, naming the holder.
+  - **Dead holder.** A dead holder's claim over a clean tree may be taken over. Over a dirty tree it
+    waits for a person, as `orca-binding` DEC-15 already requires.
+  - **Shaping.** A shaping session releases its claim, then opens its PR as its last act, titled
+    `docs: shape the <id> EPIC` (or `… initiative`).
+  - **The bot.** The bot's planner and stage sessions take the claim first. "Plan shaped EPICs"
+    filters on `docs: shape the`, which the owner installs (DEC-7).
+  - **Ownership.** The claim is the generic writer lock and lives in `meaningfy-git-workflow`.
+    `orca-binding`'s start-once claim (its DEC-20) stays its own and takes this one too, whichever
+    lands second.
+  - **Rejected:**
+    - a deny hook (DEC-3);
+    - a time-only lease;
+    - relying on the bot to notice a live session.
+
 ## Rabbit-holes
 
 - **A clever census.** It reads:
@@ -147,7 +174,9 @@ Every decision is the owner's, 2026-12-16, unless marked by recommendation. Reas
   - the folders under `openspec/changes/`;
   - `gh pr list`.
 
-  No daemon, no state file, and it never deletes.
+  No daemon, and it never deletes. It writes no state; it reads the claims of DEC-13.
+- **A clever claim.** One file per worktree, a process check and a lock. No heartbeat, no lease
+  renewal, no server.
 - **Orca internals.** Only the documented per-project setting and `--setup run`. If the spike
   fails, take DEC-1's fallback and do not dig.
 - **The `CHANGELOG.md` conflict in back-merges.** The rule is same-day. A changelog merge driver is
@@ -171,7 +200,10 @@ Every decision is the owner's, 2026-12-16, unless marked by recommendation. Reas
 
 - `skills/meaningfy-git-workflow/`:
   - a branch and worktree lifecycle (a new reference) and the prefix table fixed;
-  - the census script and the merge driver with their tests.
+  - the census script and the merge driver with their tests;
+  - the worktree claim script with its tests (DEC-13).
+- `skills/epic-planning/SKILL.md`: the shaping session releases its claim and opens its PR last
+  (DEC-13).
 - `skills/epic-delivery/`: `SKILL.md`, `references/stage-loop.md` and
   `references/team-and-briefs.md` cite the lifecycle. The close gains the close-out, and the
   Assessment row drops the cleanup.
@@ -191,19 +223,21 @@ Every decision is the owner's, 2026-12-16, unless marked by recommendation. Reas
 
 - `branch-lifecycle`: where worktrees live; branch names; the EPIC branch and task branches from
   creation to close-out; the census and its findings; the generated-file merge driver; worktree
-  setup.
+  setup; one writer per worktree.
 
 ### Modified Capabilities
 
 - `epic-delivery`: the close removes the EPIC's branches and worktrees. Parallel builders use task
   branches. The mechanics are cited, not stated.
-- `stage-automation`: the bot's session start shows the census line, and its branch rule points to
-  the skill.
+- `stage-automation`: the bot's session start shows the census line, its branch rule points to the
+  skill, its sessions take the worktree claim first, and "Plan shaped EPICs" wakes only on a shaping
+  PR's title.
 - `release-lifecycle`: a hotfix is back-merged into `develop` on the day it is released.
 
 ## Impact
 
-- **Bundles:** core (`meaningfy-git-workflow`) and building (`epic-delivery`, `meaningfy-release`).
+- **Bundles:** core (`meaningfy-git-workflow`) and building (`epic-delivery`, `epic-planning`,
+  `meaningfy-release`).
 - **Tooling:** the repository's `Makefile`, `.gitattributes` and the `stage-feed` hook.
 - **Install:** the owner's Orca project setting and the bot's install text.
 - **Projects:** every spine-wired project inherits the lifecycle through the skill. The census and

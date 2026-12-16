@@ -128,3 +128,42 @@ Those are DEC-9 to DEC-11.
   folder not archived. The census reads that, not the roadmap's `branch` key. Rule 2 of the analysis
   wanted a roadmap Branch column as the registry, but a typed field is state that goes stale, which
   is the failure seen. `roadmap-spine` owns the roadmap.
+
+## Amendment, 2026-12-16 (after the PLAN was gated at 9.2)
+
+## Q: How was the planning triggered, and why the duplicates? Is it the bot?
+- Asked by: the owner. Answered with the evidence in `seeds/planning-collision-2026-12-16.md`.
+- Answer: yes. The bot's "Plan shaped EPICs" started a planner in the one EPIC worktree while the
+  shaping session was still writing there.
+
+## Q: Add a one-writer rule, as DEC-13?
+- Recommendation:
+  - A session claims a worktree before writing.
+  - A shaping session hands over by releasing its claim and opening its PR last.
+  - The bot waits on the claim.
+  - The census reports claims.
+  - The planner's filter narrows to shaping PRs.
+  - The PLAN is revised and re-gated.
+- Answer: "yes, add DEC-13 to branch-discipline".
+- → DEC-13
+
+## Invariant proposed with DEC-13, for the owner to confirm
+- **I-5** A worktree has at most one live claim. A dead claim over a dirty tree is taken only by its
+  own holder resuming. Holds: the bot's planner is refused while the shaping session holds `x`.
+  Breaks: the shaping session and the planner both write `x`, as happened on 2026-12-16.
+
+## Taken while revising the PLAN, by recommendation, to validate
+- **D-11** The claim lives in the worktree's private git directory, not in a global state file, so
+  it disappears with the worktree. "Live" means unreleased and the holder process still running.
+  A claim with no known process, or from another host, stays live until released. The plan attack
+  showed that a 2-hour fallback would free a long session's claim, which is the time lease DEC-13
+  rejects. A resumed session re-takes its own claim by its holder string.
+- **The shaping end.** Commit, push, release, then open the PR. After that the planner owns the
+  worktree, and review fixes go through it.
+- **RISK-10.** The claim is advisory and binds only the sessions that take it. A refused bot session
+  is not retried, and a person restarts it.
+- **The ownership split with `orca-binding`.** This EPIC owns the generic writer claim;
+  `orca-binding` keeps its own start-once claim and takes this one as well, whichever EPIC lands
+  second (RISK-8).
+- **The filter.** The planner wakes on the title `docs: shape the`. The filter cannot see files, so
+  it relies on the shaping PR's title convention.

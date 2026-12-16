@@ -92,3 +92,33 @@ SHALL be skillery's Orca repo setup hook (DEC-8).
 #### Scenario: A new worktree
 - **WHEN** a worktree is created and `make worktree-setup` runs in it
 - **THEN** `make roadmap` succeeds there and the roadmap merge driver is configured
+
+### Requirement: One writer per worktree
+A session SHALL take the worktree claim before its first write and release it at its end. A live
+claim held by another session SHALL stop the taker with one line naming the holder. A dead holder's
+claim over a clean tree MAY be taken over; over a dirty tree it SHALL NOT be taken, except by its own
+holder resuming (DEC-13).
+
+#### Scenario: The planner meets a shaping session
+- **WHEN** a shaping session holds the claim on worktree `x` and the bot's planner tries to take it
+- **THEN** the planner stops with one line naming the shaping session and writes nothing
+
+#### Scenario: A dead claim over a clean tree
+- **WHEN** the holder's process has ended and the worktree has no uncommitted changes
+- **THEN** a new session takes the claim
+
+#### Scenario: A dead claim over a dirty tree
+- **WHEN** the holder's process has ended and the worktree has uncommitted changes
+- **THEN** the take is refused and the census reports `STALE-CLAIM` for the worktree
+
+#### Scenario: Two sessions take at once
+- **WHEN** two sessions take the claim on a free worktree at the same moment
+- **THEN** exactly one holds it and the other stops naming it
+
+#### Scenario: A resumed session
+- **WHEN** a session holding the claim is resumed with a new process over a dirty tree
+- **THEN** it re-takes its own claim
+
+#### Scenario: Close-out over a live claim
+- **WHEN** the close-out of `x` runs while another session holds the claim on worktree `x`
+- **THEN** it deletes nothing and names the holder

@@ -1,21 +1,22 @@
-> Derives from: EPIC `branch-discipline` (`proposal.md`, DEC-1 to DEC-12; invariants I-1 to I-4 in `inputs/qa.md`). The decisions below are `D-n`; the EPIC's are cited as `DEC-n`.
+> Derives from: EPIC `branch-discipline` (`proposal.md`, DEC-1 to DEC-13; invariants I-1 to I-4 in `inputs/qa.md`, I-5 with DEC-13). The decisions below are `D-n`; the EPIC's are cited as `DEC-n`.
 
 ## Context
 
 The 2026-12-16 cleanup (`inputs/seeds/cleanup-analysis-2026-12-16.md`) found the rules written and
 nothing checking them. This PLAN adds the checks and moves the standard into one skill. It adds no
 hook that denies a command (DEC-3 and the no-gos). Everything runs from `git`, `gh` and the standard
-library; the repository already tests such scripts in `tests/` (`test_stage_feed.py`).
+library, tested in `tests/` like `test_stage_feed.py`.
 
 **Succeeds when** the owner's cleanup could be replaced by one `make branches` run that names every
 stray, one close-out per EPIC, and two roadmap-changing branches that merge locally without a
-hand-resolved conflict. **Fails when** a close-out deletes a commit that exists nowhere else (I-3), or
-the census stays silent on a stray.
+hand-resolved conflict. **Fails when** a close-out deletes a commit that exists nowhere else (I-3),
+the census stays silent on a stray, or two sessions write one worktree at once (I-5).
 
 ## Goals / Non-Goals
 
 **Goals:** the lifecycle in `meaningfy-git-workflow`; the census; the close-out; the roadmap merge
-driver and its regenerating hook; `make worktree-setup`; the same-day back-merge; the shorter bot text.
+driver and its regenerating hook; `make worktree-setup`; the same-day back-merge; the shorter bot text;
+the worktree claim.
 
 **Non-Goals:** the bot that takes EPICs from the roadmap; a deny hook; deleting outside the close-out;
 a changelog merge driver; a roadmap Branch column (DEC-12); editing the bot's installed prompt.
@@ -24,7 +25,8 @@ a changelog merge driver; a roadmap Branch column (DEC-12); editing the bot's in
 
 Settled in the EPIC and cited, not repeated: DEC-1 (location, the spike), DEC-2 (scope), DEC-3
 (report only), DEC-4 (close-out), DEC-5 and DEC-6 (task branches), DEC-7 (bot text), DEC-8 (setup),
-DEC-9 (one owner), DEC-10 (EPIC branch kept), DEC-11 (prefixes), DEC-12 (derived branch).
+DEC-9 (one owner), DEC-10 (EPIC branch kept), DEC-11 (prefixes), DEC-12 (derived branch), DEC-13
+(one writer per worktree, amendment).
 
 <a id="d-1"></a>
 **D-1. One state reader, one pure classifier.** `skills/meaningfy-git-workflow/scripts/branch_state.py`
@@ -33,7 +35,6 @@ archived change ids, open PR heads) and exposes the safety predicate `holds_uniq
 branch has a commit reachable from neither `origin/<branch>` nor `origin/develop`. `classify(state)` is
 a pure function from `RepoState` to findings. The census and the close-out both import it, so I-3 and the
 census can never disagree. Rejected: two scripts each shelling out to git (two definitions of unpushed).
-Projects other than skillery inherit the scripts through the skill (Impact in the EPIC).
 
 <a id="d-2"></a>
 **D-2. The findings.** One line each, `<CODE> <ref> <detail>`, in this order of check:
@@ -47,12 +48,12 @@ Projects other than skillery inherit the scripts through the skill (Impact in th
 | `ORPHAN` | a branch outside the bases that is neither a live EPIC's, an open PR's head, nor a `release/` or `hotfix/` branch not yet merged into `main` |
 | `UNPUSHED` | a worktree's branch holds unique work (D-1), with the count |
 | `DIRTY` | a worktree has uncommitted changes |
+| `STALE-CLAIM` | a worktree's claim holder is dead and its tree is dirty (D-11) |
 
 A live id is a folder of `openspec/changes/` other than `archive`; an archived id is `archive/<date>-<id>`
 (DEC-12). Exit 0 with findings or without; exit 2 only when git cannot be read. Clean output is the line
-`branches: clean`. The census reads `git worktree list --porcelain`, never a path (RISK-1). A
-`feature/<descriptor>` branch pushed before its PR exists reads `ORPHAN` until the PR opens: a short,
-safe false alarm.
+`branches: clean`. The census reads `git worktree list --porcelain`, never a path (RISK-1). A branch
+pushed before its PR reads `ORPHAN` until the PR opens: a safe false alarm.
 
 <a id="d-3"></a>
 **D-3. Remote reads.** The census runs `git fetch --prune --quiet origin` first, which refreshes
@@ -65,26 +66,22 @@ verdict on stale refs is only ever a false alarm, never a hidden stray (error ma
 merged and fetched. It (1) checks that `<id>` is archived, (2) collects `.worktrees/<id>`, every
 `<id>--t*` worktree, `feature/<id>` and `feature/<id>-t*`, local and remote, (3) refuses, deleting
 nothing, when any holds unique work or a dirty tree or when its own cwd is inside one, naming each
-reason, (4) otherwise removes worktrees, deletes branches (`-D` after its own check, since a lagging local
+reason (another session's live claim too, D-11), (4) otherwise removes worktrees, deletes branches (`-D` after its own check, since a lagging local
 `develop` makes `-d` refuse a merged branch), `git push origin --delete`, `git worktree prune`. It is
 idempotent: a second run finds nothing and exits 0. `--dry-run` prints the plan. A branch whose PR was
 squash-merged and whose remote was deleted reads as unique work and is refused: safe, and the lead
 decides by hand (RISK-6).
 
 <a id="d-5"></a>
-**D-5. The merge driver cannot regenerate alone.** Git runs a merge driver per file while other files are
-still being merged, so the generator would read unmerged inputs. The design is two parts:
-`roadmap-merge-driver.sh %A` exits 0 leaving the current side (no conflict), and a `pre-merge-commit`
-hook runs `.venv/bin/python -m tools.roadmap` (`python3` when no `.venv`) and stages both pages once every input is merged; a generator error
-aborts the merge commit with its message. `make worktree-setup` installs the driver config (shared by all
-worktrees, in `.git/config`) and the hook (only when no hook of that name exists or it carries our marker
-line). Limits, stated honestly: `rebase`, `cherry-pick` and a merge made on GitHub run no
-`pre-merge-commit` hook or no driver, so the pages may be stale or conflict there. Stale pages are caught
-by the freshness tests (`tests/test_roadmap.py`) in `make validate`, and DEC-10's "regenerate just before
-each stage PR" repairs them. A conflict on GitHub is resolved by merging `develop` into the branch
-locally, where the driver applies. This revises the EPIC's phrase "a merge driver that regenerates":
-the outcome (I-4 after a local merge) stands, the mechanism needs the hook. No re-shape: DEC-2 and DEC-8
-still hold.
+**D-5. The merge driver cannot regenerate alone.** Git runs a driver per file while other files still
+merge, so the generator would read unmerged inputs. Two parts: `roadmap-merge-driver.sh %A` exits 0
+keeping the current side, and a `pre-merge-commit` hook runs `.venv/bin/python -m tools.roadmap`
+(`python3` without `.venv`) and stages both pages once every input is merged; a generator error aborts
+the merge commit. `make worktree-setup` installs the driver config (`.git/config`, shared) and the hook
+(only when absent or carrying our marker line). Limits: `rebase`, `cherry-pick` and GitHub merges run
+no hook or driver; stale pages fail the freshness tests in `make validate`, DEC-10's regeneration
+repairs them, and a GitHub conflict is resolved by merging `develop` locally. DEC-8's outcome (I-4
+after a local merge) stands; no re-shape.
 
 <a id="d-6"></a>
 **D-6. `worktree-setup.sh`.** Run from a worktree, it links `.venv` and `node_modules` from the main
@@ -93,32 +90,51 @@ a second run changes nothing and exits 0. A missing `.venv` in the main checkout
 `make install`. It does not run `make install` (DEC-8).
 
 <a id="d-7"></a>
-**D-7. The session-start line.** `stage-feed.py` already acts at the bot's merge-event prompts, which
-start its sessions. After the hand-over text (if any) it runs `census.py --summary` and prints
-`branches: clean` or `branches: <n> findings, run make branches`. The census runs under a 20-second timeout
-(the hook must not stall a session); a timeout or error is one stderr line, stdout unchanged; exit 0
-always, as today. `hooks.yaml`'s intent for `stage-feed` is updated in the same
-task. The census is therefore *run* at session start from the repository the hook runs in.
+**D-7. The session-start line.** `stage-feed.py` acts at the bot's merge-event prompts, which start its
+sessions. After the hand-over text it runs `census.py --summary` under a 20-second timeout and prints
+`branches: clean` or `branches: <n> findings, run make branches`; a timeout or error is one stderr
+line, stdout unchanged, exit 0 as today. `hooks.yaml`'s `stage-feed` intent is updated in the same task.
 
 <a id="d-8"></a>
 **D-8. Placement and no new trigger surface.** Scripts live in `skills/meaningfy-git-workflow/scripts/`,
 the lifecycle in `references/branch-lifecycle.md`; `SKILL.md` gains pointers only and its `description`
-is not changed, so no trigger probe is owed. `epic-delivery` stays over budget by its recorded reason and
-grows only by pointers (DEC-9). The Makefile targets call the scripts.
+is not changed, so no trigger probe is owed. `epic-delivery` grows only by pointers (DEC-9).
 
 <a id="d-9"></a>
-**D-9. The spike is the owner's step.** Orca's Worktree Location is an Orca UI setting; no agent sets it.
-Task 1.1 lists the owner's setting and the lead's check (create one worktree with `orca worktree create`,
-read its path and branch with `git worktree list`) and records go or no-go in `evidence/spike.md`. On go,
-P-0012 stands (task 5.4 closes as "unchanged"); on no-go, 5.4 amends P-0012 to one place per tool through
-`rulebook`. Nothing else in the PLAN depends on the answer (RISK-1).
+**D-9. The spike is the owner's step.** Orca's Worktree Location is a UI setting no agent sets. Task 1.1
+holds the owner's setting and the lead's check (`orca worktree create`, then `git worktree list`) and
+records go or no-go in `evidence/spike.md`. Go: P-0012 stands; no-go: 5.4 amends it to one place per
+tool through `rulebook`. Nothing else depends on the answer (RISK-1).
 
 <a id="d-10"></a>
-**D-10. Planning deviations.** At LARGE the plan attack, gate run 1 and the spec deltas belong to
-subagents; this planning session was dispatched with "no subagents", so the attack and both gate runs
-are inline and the three deltas of the modified capabilities were written inline (the `branch-lifecycle`
-delta was shaped earlier). The coordinator may re-run gate run 1 with `gate-runner`. Spec deltas use
-ADDED requirements only, so no `MODIFIED` header has to match a living spec.
+**D-10. Planning deviations.** Dispatched with "no subagents": at LARGE the first attack, both first
+gate runs and the three modified-capability deltas ran inline. The DEC-13 re-gate used `plan-attacker`
+and `gate-runner`; its deltas were written inline, a deviation for their small size. Deltas are ADDED only, so no `MODIFIED` header must match a living spec.
+
+<a id="d-11"></a>
+**D-11. The worktree claim (DEC-13).** `<skill>/scripts/worktree_claim.py take|release|show <kind>`
+keeps one claim per worktree in its private git directory (`$(git rev-parse --git-dir)/claim`:
+holder, kind `shape|plan|stage|build|other`, pid, host, time), read and written under `flock` on
+`claim.lock`, so two takers never both win. The main checkout's claim is `.git/claim`; the census finds
+each worktree by `git worktree list` and its claim by `git -C <wt> rev-parse --git-dir`.
+
+- **Live:** unreleased, written on this host, and its pid runs (the agent's CLI:
+  `ORCA_HOOK_AGENT_PID`, else the first `claude` ancestor). A claim with no pid, or from another host
+  or pid namespace, is live until released: no timer, so no lease (DEC-13).
+- **Own:** the recorded pid is the caller's, or it is dead and the holder string is the caller's
+  (`--holder`, default `<user>@<host>:<kind>`): a resumed session re-takes its own claim, dirty tree
+  or not. A live pid under the same holder string is another session and is refused.
+- **Dirty:** `git status --porcelain` not empty; ignored files (`.venv`, `node_modules`) never count.
+- `take` exits 0 for a free, dead or own claim, 1 naming a live holder; a dead claim over a dirty tree
+  is refused unless own. `release` by a non-holder exits 1 naming the holder; a person may
+  `release --force`. The file is written to a temporary name and renamed, so a reader never sees half.
+- `read_claim(worktree) -> Claim | None` reads without the lock; the census and the close-out use it.
+  The census reports `STALE-CLAIM` (dead holder, dirty tree) as a finding after `DIRTY`, and prints
+  `CLAIMED <wt> <kind> <age>` only with `--claims`: information, never counted.
+- **Shaping end, in order:** commit, push, release, then open the PR (it writes nothing in the
+  worktree). Once the PR is open the planner owns the worktree; review fixes go through it.
+- The close-out (D-4) refuses a worktree with a live claim other than its caller's; the lead releases
+  its own claim before it runs. Removing a worktree removes its claim.
 
 ## Algorithm / approach
 
@@ -134,8 +150,8 @@ Census, one pass: `state = read()`; `findings = classify(state)`; print by code 
 3. Merge: `develop` and `feature/y` both regenerated the pages; `git merge develop` on `feature/y` → the
    driver keeps the current pages, no conflict → `pre-merge-commit` regenerates and stages them → commit.
 
-Idempotency: census and `--dry-run` write nothing; close-out and `worktree-setup` converge (a retry finds
-nothing left to do); the hook regenerates from inputs, so running it twice yields the same pages.
+Idempotency: census and `--dry-run` write nothing; close-out and `worktree-setup` converge; the hook
+regenerates from inputs, so a second run yields the same pages.
 
 ### Anti-patterns
 
@@ -153,8 +169,9 @@ nothing left to do); the hook regenerates from inputs, so running it twice yield
 |---|---|---|---|---|
 | INV-1 | (I-1) The census reports `DUPLICATE` for every live id with more than one branch or worktree, and for none with one | holds: `feature/x` + worktree `x` is silent; breaks: `feat/x` beside `feature/x` unreported | create: Orca, Claude Code or the bot makes a second branch or worktree; update: `git branch -m` to another name; replace: none, a reset keeps the name; delete: none, removal only lowers the count; bulk or import: a fetch brings a remote `x` branch; internal: tool auto-names (`worktree-x`) | one Hypothesis property over generated `RepoState`s covering all paths (`tests/test_branch_census.py`) |
 | INV-2 | (I-2) Every non-base remote branch is accounted for (live change, open PR, release or hotfix in flight) or appears in a finding | holds: `feature/evidence-scope` while live; breaks: `feature/x` after `x` is archived and not reported | create: a push of a new branch; update: a force-push; replace: none; delete: a merged PR's branch deleted (leaves the set); bulk or import: a mirror push; internal: none, nothing writes remote branches by itself | one property over generated states (`tests/test_branch_census.py`) |
-| INV-3 | (I-3) The close-out deletes no branch or worktree that holds unique work or a dirty tree; with any such, it deletes nothing | holds: deletion after push and merge; breaks: deleting `feat/hook-driven-sessions` with 2 local-only commits | create: a commit made between the plan and the delete (the check reruns per item before each delete); update: an amend after the check, same rerun; replace: none; delete: a second close-out run (finds nothing, safe); bulk or import: none; internal: none | one property over generated states plus one example for the rerun race (`tests/test_branch_closeout.py`) |
-| INV-4 | (I-4) After a local merge made with the setup installed, both roadmap pages equal the generator's output on the merged inputs | holds: two branches regenerated, merged, no diff to `make roadmap`; breaks: one side picked by hand | create: a merge commit made by `git merge` (example); update: a conflict resolved by hand then `git commit` (example: the hook runs on the concluding commit); replace: none; delete: none; bulk or import: `rebase` or `cherry-pick` (example: pages stale, `tests/test_roadmap.py` freshness fails, so caught not prevented); internal: none | three examples in `tests/test_roadmap_merge.py`, real git in a temp repository |
+| INV-3 | (I-3) The close-out deletes no branch or worktree that holds unique work, a dirty tree or another session's live claim; with any such, it deletes nothing | holds: deletion after push and merge; breaks: deleting `feat/hook-driven-sessions` with 2 local-only commits | create: a commit or a claim made between the plan and the delete (the check reruns per item before each delete); update: an amend after the check, same rerun; replace: none; delete: a second close-out run (finds nothing, safe); bulk or import: none; internal: none | one property over generated states plus one example for the rerun race (`tests/test_branch_closeout.py`) |
+| INV-4 | (I-4) After a local merge made with the setup installed, both roadmap pages equal the generator's output on the merged inputs | holds: two branches regenerated, merged, no diff to `make roadmap`; breaks: one side picked by hand | create: a merge commit made by `git merge` (example); update: a conflict resolved by hand then `git commit` (example: the hook runs on the concluding commit); replace: none; delete: none; bulk or import: `rebase` or `cherry-pick` (example: pages stale, freshness fails, so caught not prevented); internal: none | three examples in `tests/test_roadmap_merge.py`, real git in a temp repository |
+| INV-5 | (I-5, proposed) At most one live claim per worktree; a dead claim over a dirty tree is taken only by its own holder | holds: the planner is refused while the shaping session holds `x`; breaks: both write `x`, or two live sessions with one holder string both take | create: two concurrent `take`s, holder strings equal or not (two-process example); update: a re-take by the live owner, and by a resumed owner (examples); replace: a dead claim taken over, clean or dirty tree (property); delete: `release` by a non-holder, `release --force`, the worktree removed (examples); bulk or import: none, claims are never copied or imported (one file per git directory); internal: the holder's pid ends (property, generated pid liveness) | one Hypothesis property over generated claim states, holders (with collisions) and pid liveness, plus the examples named, in `tests/test_worktree_claim.py` |
 
 ## Error matrix
 
@@ -168,8 +185,18 @@ nothing left to do); the hook regenerates from inputs, so running it twice yield
 | `worktree-setup` with no `.venv` in the main checkout | missing path | exit 1, "run make install in the main checkout" |
 | Existing `pre-merge-commit` hook not ours | no marker line | do not overwrite; print the line to add; the driver alone leaves stale pages that tests catch |
 | Generator fails in the hook | non-zero from `python -m tools.roadmap` | abort the merge commit with the generator's error (spec scenario) |
-| Duplicate stage-feed event | `stage-feed` is stateless | the census line repeats; harmless |
+| Duplicate stage-feed event | stateless feed | the census line repeats; harmless |
 | Two EPIC ids where one is a prefix of the other (`foo`, `foo-bar`) and task names `feature/foo-t1-1` | id match is exact `feature/<id>` or `feature/<id>-t<n>-<m>` | `foo-bar` is never read as a task of `foo` |
+| Claim with no pid (no `ORCA_HOOK_AGENT_PID`, no `claude` ancestor), or from another host | no pid recorded, host differs | live until released; `--claims` shows its age (D-11) |
+| Claim file unreadable | parse error | read as live, holder "unknown"; a person runs `release --force` |
+| `flock` not granted in 10 s, or `git rev-parse --git-dir` fails | timeout, non-zero | exit 2 with one line; nothing written |
+| `release` by a non-holder | pid and holder differ | exit 1 naming the holder |
+| Dead claim over a dirty tree | pid gone, `git status --porcelain` not empty | `take` exits 1; census `STALE-CLAIM`; a person runs `release --force` |
+| The bot's planner refused (live or stale claim) | `take` exits 1 | one line naming the holder; the PR stays unplanned until a person releases and restarts it (RISK-10) |
+| A writer that never claims (an editor, plain git) | none at write time | not prevented; `DIRTY` under no claim in the census (RISK-10) |
+| Resumed session, new pid | old pid dead, holder string equals | own claim, re-taken (D-11) |
+| Two live sessions, one holder string | recorded pid alive, not the caller's | the second is refused (D-11) |
+| Shaping PR not titled `docs: shape the` | the filter does not match | not planned; a person starts the planner; a re-shape is pushed to the open PR, which wakes nothing |
 
 ## Risks / Trade-offs
 
@@ -180,6 +207,13 @@ nothing left to do); the hook regenerates from inputs, so running it twice yield
 - **RISK-5** The hook runs only on local `git merge`. A GitHub-side conflict still needs a local merge of `develop`. Mitigated by D-5, DEC-10 and the freshness tests. Proposed, to accept.
 - **RISK-6** The census or close-out reads a squash-merged branch as unique work. Failure is safe (a false alarm or a refusal). Proposed, to accept.
 - **RISK-7** The spike needs the owner's Orca setting; stage 1 task 1.1 waits for it, the rest do not. Proposed, to accept.
+- **RISK-8** `orca-binding` designs its own start-once claim. Mitigated: the generic claim lives here;
+  whichever EPIC lands second makes its claim take this one too. Proposed, to accept.
+- **RISK-9** A reused pid, or a session left open idle, keeps a claim live. Safe (a refusal naming the
+  holder; `CLAIMED` shows its age); a person releases. Proposed, to accept.
+- **RISK-10** The claim is advisory: it binds only sessions that take it, and a refused bot session
+  is not retried. Mitigated: the census shows `DIRTY`, `CLAIMED` and `STALE-CLAIM`; a deny hook is
+  rejected by DEC-13. Proposed, to accept.
 
 ## Open Questions
 

@@ -30,5 +30,35 @@ Inline by the planner (D-10); the coordinator may re-run run 1 with `gate-runner
   examples in `design.md` (Algorithm). Item 10: INV-1 to INV-4 address all six kinds and name a test per
   path; the owner confirmed I-1 to I-4 (`inputs/qa.md`). `design.md` 15.5 KB of the 16 KB LARGE budget.
 
+## Re-gate after the DEC-13 amendment (2026-12-16)
+
+Plan attack by `plan-attacker`, ten findings, all answered in the PLAN:
+
+| # | Counterexample | Answer |
+|---|---|---|
+| 1 | A writer that never claims (an editor, plain git) | RISK-10, error row; census `DIRTY` |
+| 2 | A refused bot planner is never retried | error row; RISK-10 |
+| 3 | A resumed session gets a new pid; an idle session holds forever | "own" by pid or dead pid plus holder (D-11); RISK-9 |
+| 4 | Another host or pid namespace | live until released, no takeover (D-11, error row) |
+| 5 | The 2-hour fallback frees a long session's claim | dropped: no pid means live until released |
+| 6 | Release, push and PR order not pinned | commit, push, release, open PR (D-11, 3.5, spec) |
+| 7 | The title filter misses or over-matches | error row; a false match finds no shaped EPIC |
+| 8 | The close-out ignores a live claim | D-4 refusal, INV-3, spec scenario, 3.1 |
+| 9 | "Dirty" and the main checkout's claim undefined | `git status --porcelain`, ignored files excluded; `.git/claim` (D-11) |
+| 10 | `orca-binding`'s claim | RISK-8; RISK-4 covers the rebase |
+
+- run 1, 2026-12-16, 8.6/10, fail (`gate-runner`). Gaps: (1) I-5 not confirmed by the owner;
+  (2) "own" let two live sessions with one holder string both write, and INV-5 lacked a test per
+  path; (3) INV-3 silent on the claim, and the lead's claim blocked its own close-out; (4) error rows
+  for claim I/O, `STALE-CLAIM` and `CLAIMED` in D-2, the reader unnamed; (5) no `@manual` home for the
+  filter and the planner's refusal, and `epic-planning`'s description not stated as unchanged.
+- run 2, 2026-12-16, 9.1/10, pass on the score, inline over those gaps only: (2) "own" means the
+  caller's pid, or a dead pid under the caller's holder; INV-5 names a test per path, with holder
+  collisions; (3) INV-3 and D-4 cover another session's claim, and the lead releases before the
+  close-out; (4) four error rows, `STALE-CLAIM` in D-2, `CLAIMED` only with `--claims`, `read_claim`;
+  (5) 5.3 holds the two scenarios and 3.5 states the description is unchanged. Gap (1) remains:
+  I-5 is proposed in `inputs/qa.md`. Item 10 passes only once the owner confirms it.
+  `design.md` is over budget, recorded in `.design-budget-exempt`.
+
 Accepted gaps: none. Scenario sign-off: `inputs/qa.md` round 3; the scenarios added by this plan
 (census line, hook regeneration, same-day back-merge) await the owner (open question 2).
