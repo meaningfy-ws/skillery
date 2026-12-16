@@ -1,28 +1,33 @@
-# Hand-over: lean-shaping-planning, stage 4 waiting on two held changes
+# Hand-over: lean-shaping-planning, stage 4 delivered, EPIC close next
 
 ## Done
-Stage 4, task 4.1, one PR per migrated id: `stage-sessions` (#617, its archive leftover closed),
-`roadmap-status-label` (#618; delivered in 8179cb04, acceptance and archive open),
-`context-economy` (#619), `orca-binding` (#620), `workflow-contract` (#621), `evidence-scope`
-(#622), `evaluate-catalogue` (#623), `dependency-lint` (#624), `scenario-runner` (#625),
-`commercial-portfolio` (#626). Merged PRs of this EPIC: #611, #612, #614, #615, #617 to #626.
+Stage 4. Task 4.1, one PR per migrated id: `stage-sessions` (#617), `roadmap-status-label` (#618;
+delivered in 8179cb04, acceptance and archive open), `context-economy` (#619), `orca-binding`
+(#620), `workflow-contract` (#621), `evidence-scope` (#622), `evaluate-catalogue` (#623),
+`dependency-lint` (#624), `scenario-runner` (#625), `commercial-portfolio` (#626),
+`roadmap-dates` (#628). `branch-discipline` needed no migration: develop parked it into
+`roadmap-lead` and deleted its PLAN (PR #629 closed unmerged, D-25).
+Tasks 4.2 and 4.3 (this PR): `design_budget`, `design-budgets.json`, `.design-budget-exempt` and
+`.lean-migration-pending` with the code that read it are gone; `test_no_exempt_lists` guards INV-1;
+the legacy check names are 48. Issue #613 item 5 closes with it.
 
 ## Decided since the PLAN
-D-20 to D-24 (`evidence/decisions-log.md`, Delivery decisions): `branch-discipline` and
-`roadmap-dates` are held and skipped; a migration's check is DEC-12's; the migration scope; the
-`stage-sessions` leftover; `commercial-portfolio` migrated active, not parked (its DEC-15 conflict
-is in its own log for the owner).
+D-20 to D-28 (`evidence/decisions-log.md`, Delivery decisions).
+
+## Decisions to vet at the EPIC close
+- D-24: `commercial-portfolio` migrated active although its DEC-15 says deferred (its log holds
+  the conflict).
+- D-25: the owner's VERY LARGE raise for `branch-discipline` never reached develop (parked, #629
+  closed); confirm no trace is wanted.
+- D-28: the epic-end review was read inline by the lead, not by review agents.
 
 ## Open
-- Blocker: `branch-discipline` and `roadmap-dates` are still held (worktrees on
-  `feature/branch-discipline` and `feature/roadmap-dates`), so `.lean-migration-pending` is not
-  empty; 4.2 and 4.3 wait (error matrix). Issue #613 item 5 closes at 4.2.
+None. The flaky `mods/navigator/lib/gate-check.test.ts:116` belongs to the mod owner.
 
 ## Next
-When both are released: task 4.1 for each (D-9), then 4.2 and 4.3 together in one PR with the
-epic-end review set (correctness, design; D-21). Then the EPIC close: accept, docs, archive.
-Read first: `tasks.md` §4, `design.md` D-9, D-10, `plan-shapes.md`. Regenerate the roadmap pages
-with the hand-over note (`make roadmap`), or the merge check refuses.
+The EPIC close, in this order: accept (`evidence/acceptance.md`; vet the decisions above), docs
+(`technical-writing`: the CHANGELOG line and any page naming the lists), archive
+(`spec-stewardship`). Regenerate the roadmap pages with `make roadmap` before the merge check.
 
 ## Prompt
-On `feature/lean-shaping-planning` (up to date with `develop`), start on opus (guardrails §5). Act as the team lead. Continue stage 4 of openspec/changes/lean-shaping-planning from handover.md once `branch-discipline` and `roadmap-dates` are released.
+On `feature/lean-shaping-planning` (up to date with `develop`), start on opus (guardrails §5). Act as the team lead. Run the EPIC close of openspec/changes/lean-shaping-planning from handover.md: accept, docs, archive.
