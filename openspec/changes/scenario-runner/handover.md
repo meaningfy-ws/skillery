@@ -7,7 +7,8 @@ runs, `compare` gives PASS). `small-plan-one-task`: cause H3 (`pytest` not on th
 `python3 -m pytest` denied), fixed in `scenario.yaml` test first (D-39); the confirming run still
 scored 0.0, so the scenario is cut with no baseline (D-40). 5.5 skipped (no row `A-4`, D-41); 5.6
 skipped (OQ-3 open, D-42). Evidence: `evidence/delivery-diagnosis.md`, `evidence/acceptance.md`.
-The stage ran no checker or reviewer: the dispatch allowed no helper workers; the full gates on the
+CI on PR #642 caught a stage 4 defect: `home._holds_token` used `Path.walk` (Python 3.12 and later;
+CI runs 3.11), fixed with `iterdir` and a test. The stage ran no checker or reviewer: the dispatch allowed no helper workers; the full gates on the
 head commit are the check.
 
 ## Decided since the PLAN
