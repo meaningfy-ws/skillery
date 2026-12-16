@@ -41,6 +41,10 @@ the id of the decision that owns it (`branch-discipline` DEC-n, `roadmap-lead` f
 - It refuses, and deletes nothing, on a commit that exists nowhere else, a dirty tree, another
   session's live claim, or a cwd inside a target. (DEC-4)
 - It releases its own claim first. A second run finds nothing and exits 0. (DEC-4)
+- The script is `scripts/closeout.py <id>` (`--dry-run` prints the plan). It re-reads the state
+  before each delete, so a commit or claim made meanwhile stops it; a remote branch not contained in
+  `origin/develop` counts as unique work. Exit 0 done or nothing to do, 1 refused, 2 git failed.
+  (DEC-4, `roadmap-lead` D-20)
 
 ## One writer per worktree
 
