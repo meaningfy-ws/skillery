@@ -157,14 +157,20 @@ def _git_log(work: Path, env: dict) -> str:
 
 def _holds_token(folder: Path, needles: Sequence[bytes]) -> bool:
     """True when a name, a symlink target or a file's bytes under `folder` holds any of the tokens."""
-    for base, dirs, files in folder.walk(follow_symlinks=False):
-        for name in [*dirs, *files]:
-            path = base / name
-            texts = [name.encode(errors="surrogateescape")]
+    pending = [folder]
+    while pending:
+        try:
+            entries = list(pending.pop().iterdir())
+        except OSError:
+            continue
+        for path in entries:
+            texts = [path.name.encode(errors="surrogateescape")]
             if path.is_symlink():
                 texts.append(str(path.readlink()).encode(errors="surrogateescape"))
             elif path.is_file():
                 texts.append(path.read_bytes())
+            elif path.is_dir():
+                pending.append(path)
             if any(n in t for n in needles for t in texts):
                 return True
     return False
