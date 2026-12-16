@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 
+from tools import spine_ids
 from tools.repo_lint import lint
 from tools.repo_lint.contract import CheckResult, Finding
 
@@ -84,10 +85,7 @@ _ID = re.compile(r"(?<![\w-])(?:DEC|D)-\d+\b")
 _BANNER = re.compile(r"^\W*STATUS\b")
 _AMENDMENT = re.compile(r"\bAmended\b|\bAs delivered\b")
 _JOINERS = (", ", " and ", " to ")
-_DEFINES = {
-    "proposal.md": re.compile(r"\*\*(DEC-\d+)\*\*"),
-    "design.md": re.compile(r"^###\s+(D-\d+)\b|\*\*(D-\d+)\*\*", re.MULTILINE),
-}
+_DEFINES = {"proposal.md": "DEC-", "design.md": "D-"}  # the prefix each file may define
 
 
 def _wipe(text: str) -> str:
@@ -115,12 +113,7 @@ def _logged_ids(folder: Path) -> set[str]:
     log = folder / "evidence" / "decisions-log.md"
     if not log.exists():
         return set()
-    ids: set[str] = set()
-    for line in log.read_text(encoding="utf-8").splitlines():
-        fields = line.split("·")
-        if len(fields) > 1:
-            ids.update(m.group() for m in _ID.finditer(fields[1]))
-    return ids
+    return spine_ids.logged_in(log.read_text(encoding="utf-8"))
 
 
 def _change_names(changes: Path) -> set[str]:
@@ -175,9 +168,9 @@ def plan_lint(repo: Path) -> CheckResult:
         files = {n: (folder / n).read_text(encoding="utf-8") for n in _SHAPED if (folder / n).exists()}
         blanked = {n: _blank(t) for n, t in files.items()}
         defined = _logged_ids(folder)
-        for name, pattern in _DEFINES.items():
+        for name, prefix in _DEFINES.items():
             if name in blanked:
-                defined.update(g for m in pattern.finditer(blanked[name]) for g in m.groups() if g)
+                defined.update(i for i in spine_ids.defined_in(blanked[name]) if i.startswith(prefix))
         for name, text in blanked.items():
             where = f"openspec/changes/{folder.name}/{name}"
             found = list(_marker_findings(name, text)) + [

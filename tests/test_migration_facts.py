@@ -17,6 +17,12 @@ def test_lost_id_is_reported():
     assert "lost id INV-2" in check(BASE, new)
 
 
+def test_bold_run_and_anchored_definitions_are_ids():
+    base = {**BASE, "design.md": "**D-1 Title.** text\n- <a id=\"d-2\"></a>**D-2 Title.** text\n"}
+    new = {**BASE, "design.md": "**D-1 Title.** text\n"}
+    assert check(base, new) == ["lost id D-2"]
+
+
 def test_id_only_mentioned_is_lost():
     new = {**BASE, "design.md": "### D-1 Budget\nsee INV-2 and RISK-1\n"}
     assert {"lost id INV-2", "lost id RISK-1"} <= set(check(BASE, new))

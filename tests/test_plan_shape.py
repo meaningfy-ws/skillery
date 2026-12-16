@@ -205,6 +205,12 @@ def test_unresolved_id_fails_and_defined_ids_pass(tmp_path):
     assert _lint(tmp_path) == [("proposal.md", 2, "Unresolved id"), ("design.md", 3, "Unresolved id")]
 
 
+def test_a_bold_run_starting_with_the_id_defines_it(tmp_path):
+    _plan(tmp_path, **{"design.md": "**D-1 Title.** text\n- <a id=\"d-2\"></a>**D-2 Title.** text\n",
+                       "tasks.md": "x · D-1 · D-2\n"})
+    assert _lint(tmp_path) == []
+
+
 def test_id_in_code_span_is_not_read(tmp_path):
     _plan(tmp_path, **{"tasks.md": "the `D-99` form\n"})
     assert _lint(tmp_path) == []

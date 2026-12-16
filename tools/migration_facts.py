@@ -11,27 +11,21 @@ import re
 import subprocess
 import sys
 
+from tools import spine_ids
+
 FILES = ("proposal.md", "design.md", "tasks.md", "evidence/decisions-log.md")
 _LOG = "evidence/decisions-log.md"
-_ID = r"(?:DEC|D|RISK|INV)-\d+"
-_DEFS = (
-    re.compile(rf"\*\*({_ID})\*\*"),
-    re.compile(rf"^#{{1,6}}\s+({_ID})\b", re.M),
-    re.compile(rf"^\|\s*({_ID})\s*\|", re.M),
-)
-_LOG_ID = re.compile(rf"^[^·\n]*·\s*({_ID})\s*·", re.M)
 _TASK = re.compile(r"^\s*- \[([ xX])\]\s+(\d+(?:\.\d+)*)\b", re.M)
 _PARKED = re.compile(r"^\*\*Parked:\*\*", re.M)
 
 
 def defined_ids(files: dict[str, str]) -> set[str]:
-    """Ids defined in the files: bold, heading or table-first-cell, or the id field of a log line."""
+    """Ids defined in the files, by the forms of `tools.spine_ids`."""
     found: set[str] = set()
     for name, text in files.items():
-        for rx in _DEFS:
-            found.update(rx.findall(text))
+        found |= spine_ids.defined_in(text)
         if name == _LOG:
-            found.update(_LOG_ID.findall(text))
+            found |= spine_ids.logged_in(text)
     return found
 
 
