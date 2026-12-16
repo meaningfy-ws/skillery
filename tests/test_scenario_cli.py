@@ -351,6 +351,42 @@ def test_affected_defaults_to_the_repository_scenarios_folder_and_writes_nothing
     assert sorted(p for p in cmp.repo.rglob("*") if p.is_file()) == before
 
 
+def test_keep_copies_the_run_and_records_where(world, tmp_path):
+    keep = tmp_path / "kept"
+    assert scenario_run.main(world.argv + ["--keep", str(keep)], world.deps) == 0
+    final = lines(world)[-1]
+    assert final["kept"] == str(keep / final["run_id"]) and (keep / final["run_id"]).is_dir()
+    assert not any(SECRET in p.read_text() for p in keep.rglob("*") if p.is_file())
+    assert list(world.tmp.iterdir()) == []
+
+
+def test_without_keep_the_record_says_nothing_was_kept(world):
+    assert scenario_run.main(world.argv, world.deps) == 0
+    assert lines(world)[-1]["kept"] is None
+
+
+def test_keep_with_a_leaked_login_keeps_nothing(world, tmp_path):
+    world.state["leak"] = True
+    keep = tmp_path / "kept"
+    assert scenario_run.main(world.argv + ["--keep", str(keep)], world.deps) == 1
+    final = lines(world)[-1]
+    assert final["kept"] is None and not (keep / final["run_id"]).exists()
+
+
+def test_keep_inside_the_repository_is_refused_before_anything_runs(world):
+    inside = world.repo / "kept"
+    assert scenario_run.main(world.argv + ["--keep", str(inside)], world.deps) == 2
+    assert world.state["calls"] == [] and not world.evidence.exists() and not inside.exists()
+    assert any("REFUSED" in o and "repository" in o for o in world.out)
+
+
+def test_a_stopped_run_stops_the_batch(world):
+    world.approvals.write_text(HEADER + ROW.replace("5.00", "7.00"))
+    world.state["result"] = SessionResult("stopped", 2.0, 1)
+    assert scenario_run.main(world.argv + ["--runs", "3"], world.deps) == 1
+    assert len(world.state["calls"]) == 1 and lines(world)[-1]["status"] == "stopped"
+
+
 def test_help_lists_every_subcommand(capsys):
     with pytest.raises(SystemExit) as exc:
         scenario_run.main(["--help"])
