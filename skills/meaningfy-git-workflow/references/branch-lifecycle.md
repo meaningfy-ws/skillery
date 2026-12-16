@@ -6,9 +6,10 @@ the id of the decision that owns it (`branch-discipline` DEC-n, `roadmap-lead` f
 
 ## Location and names
 
-- **One location.** Every worktree sits at `<repo>/.worktrees/<id>`, whichever tool made it; Orca's
-  per-project Worktree Location is set to match. Tools find worktrees with
-  `git worktree list --porcelain`, never by a fixed path. (DEC-1)
+- **One place per tool.** A worktree git makes sits at `<repo>/.worktrees/<id>`; one Orca makes stays
+  in Orca's own folder, because `orca worktree create` ignored the Worktree Location (spike L-1,
+  Orca 1.4.310; P-0012). The name is `<id>` either way. Tools find worktrees with
+  `git worktree list --porcelain`, never by a fixed path. (DEC-1, `roadmap-lead` D-9)
 - **One branch and one worktree per live EPIC:** branch `feature/<id>`, worktree `<id>`. A live id is
   a folder of `openspec/changes/` other than `archive`; an archived id is `archive/<date>-<id>`.
   The branch is derived from the id, never kept in a roadmap column. (DEC-12)
