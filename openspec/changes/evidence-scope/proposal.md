@@ -1,18 +1,6 @@
 # EPIC: A pass says what it covers (evidence scope)
 
-> **Golden thread.** Parents: the living specs `test-strategy`, `subagent-dispatch`, `epic-delivery`,
-> `epic-shape`, `formal-reasoning` and `linkml-engineering`. Source: Hoehndorf's account of building an
-> OWL reasoner with coding agents (<https://arxiv.org/html/2612.07506v1>). Seeds and our own recorded
-> failures: [`inputs/seed.md`](inputs/seed.md). Answers: [`inputs/qa.md`](inputs/qa.md). Draft of the
-> edits: [`inputs/draft.patch`](inputs/draft.patch).
-
-**Status:** shaped 2026-12-12; the PLAN ([`design.md`](design.md), [`tasks.md`](tasks.md))
-passed the clarity gate the same day ([`evidence/clarity-gate.md`](evidence/clarity-gate.md)).
-
-## Appetite
-
-**MEDIUM** (DEC-1). One new capability, a rule with one reference file, and a line or two in six
-neighbours. No new skill, agent, hook or bundle.
+**Parents:** the living specs `test-strategy`, `subagent-dispatch`, `epic-delivery`, `epic-shape`, `formal-reasoning`, `linkml-engineering`; source: Hoehndorf's account of building an OWL reasoner with coding agents (<https://arxiv.org/html/2612.07506v1>); seeds and failures `inputs/seed.md`, answers `inputs/qa.md`, draft `inputs/draft.patch`
 
 ## Why
 
@@ -23,6 +11,11 @@ for six rounds on the same two offers, and the merge guard passed on a secret sc
 still queued (#407). Our skills say which check to run, but not what its pass leaves uncovered. Now,
 because `evaluate-catalogue`, `delivery-economy` and `workflow-engine` are each about to rest
 decisions on scores and gates.
+
+## Appetite
+
+**MEDIUM** (DEC-1). One new capability, a rule with one reference file, and a line or two in six
+neighbours. No new skill, agent, hook or bundle.
 
 ## Solution outline
 
@@ -49,21 +42,21 @@ Outcomes, in order.
   Rejected: a stage of `delivery-economy` (its aim is cost, and it is LARGE); a direct PR (the owner
   wants an EPIC); `agent-runtime` (already split once).
 - **DEC-2**: The general rule lives in `test-strategy`; the other skills cite it or state only their
-  own step. Reason: one owner per fact. Rejected: a new skill; a copy in each skill.
+  own step. Because: one owner per fact. Not: a new skill; a copy in each skill.
 - **DEC-3**: Six neighbours: `guardrails`, `epic-delivery`, `stage-check`, `epic-planning`,
   `formal-reasoning`, `linkml-engineering`. The others are served by the activity table. Reason: these
-  are the steps where a pass is claimed or accepted. Rejected: a line in every skill.
+  are the steps where a pass is claimed or accepted. Not: a line in every skill.
 - **DEC-4**: Behaviour is measured before merge: the five cases, before and after. The run count,
   model and amount are the owner's and **OPEN**; no run starts without a dated approval. Reason: a test
   that the words are present does not show that agents act on them. Rejected: merging on text tests
   alone; a full suite.
-- **DEC-5**: The held-out half of a trigger set stays in `evaluate-catalogue` (its design D-9). This
-  EPIC states the general rule; that one applies it to descriptions. Rejected: moving it here.
+- **DEC-5**: The held-out half of a trigger set stays in `evaluate-catalogue` (`evaluate-catalogue` D-9).
+  This EPIC states the general rule; that one applies it to descriptions. Not: moving it here.
 - **DEC-6**: The draft on `feature/check-scope-lessons` is an input, not the delivery. The PLAN may
-  cut it. Its existing tests and review still apply. Rejected: starting again.
+  cut it. Its existing tests and review still apply. Not: starting again.
 - **DEC-7**: Order: this EPIC waits for none. It shares files with `delivery-economy` (`epic-delivery`,
   `guardrails`, `test-strategy`) and `workflow-engine` (navigator text in the same skills); whichever
-  lands second rebases. Rejected: one waiting for the other.
+  lands second rebases. Not: one waiting for the other.
 - **DEC-8**: The paper's weight is stated wherever it is cited: one project, one maintainer, no
   control group. Reason: it shows that these failures happen, not how often.
 - **DEC-9** (owner, 2026-12-15): The five cases, their sample data and the before and after runs live in
