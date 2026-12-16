@@ -135,7 +135,7 @@
   Keep: it prints and never runs. Done when: the tests pass. Impact: new symbols only.
 - [ ] 7.2 Rewrite the bot's page · D-7 · DEC-11 · DEC-14
   Files: `docs/environment/orca-bot.md`
-  Steps: two automations ("Roadmap lead", "Fix failed CI"). Install order: render and create the new ones, then delete "Next stage after merge" and "Plan shaped EPICs". New `SOUL.md` lines point to `roadmap-lead.md` and `<gw>`, and drop "Leading an initiative". Add the Worktree Location setting.
+  Steps: two automations ("Roadmap lead", "Fix failed CI"). Install order: render and create the new ones, then delete "Next stage after merge" and "Plan shaped EPICs". New `SOUL.md` lines point to `roadmap-lead.md` and `<gw>`, and drop "Leading an initiative". Add the Worktree Location setting and the repo's setup command, `make worktree-setup` (D-30).
   Keep: no agent edits the bot. Done when: `make lint` is green, and the prompt states no branch or queue rule. Impact: none.
 - [ ] 7.3 Write the acceptance scenarios · D-6 · D-8
   Files: `tests/features/roadmap-lead.feature`
