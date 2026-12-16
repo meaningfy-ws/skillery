@@ -5,6 +5,7 @@ read into a message, never logged, denied to the session's file tools, and remov
 External commands go through an injected `run(args, cwd, env)` taking an argument list, never a shell.
 """
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -143,6 +144,62 @@ def _remove_login(home: Path) -> None:
             claude.chmod(0o700)
     finally:
         (claude / CREDENTIALS).unlink(missing_ok=True)
+
+
+def _git_log(work: Path, env: dict) -> str:
+    """`git log --stat` of the working copy as text; empty when git cannot say."""
+    try:
+        done = subprocess.run(["git", "--no-pager", "log", "--stat"], cwd=work, env=env, check=True,
+                              capture_output=True, text=True, timeout=60)
+    except (subprocess.SubprocessError, OSError):
+        return ""
+    return done.stdout
+
+
+def _holds_token(folder: Path, needle: bytes) -> bool:
+    """True when a name, a symlink target or a file's bytes under `folder` holds the token."""
+    for base, dirs, files in os.walk(folder, followlinks=False):
+        for name in [*dirs, *files]:
+            path = Path(base) / name
+            if needle in name.encode(errors="surrogateescape"):
+                return True
+            if path.is_symlink():
+                if needle in os.readlink(path).encode(errors="surrogateescape"):
+                    return True
+            elif path.is_file() and needle in path.read_bytes():
+                return True
+    return False
+
+
+def keep(home: Path, dest: Path, token: str) -> Path | None:
+    """Keep a run's evidence at `dest` (D-33, INV-6): `work/` without `.git`, `git log --stat` as
+    `git-log.txt`, the transcript folder as `transcript/`. Only after the login is removed.
+
+    Returns `dest`, or None when the scan found the token (the copy is then deleted)."""
+    if not token:
+        raise HomeError("no token to scan for: nothing is kept")
+    if (home / ".claude" / CREDENTIALS).exists():
+        raise HomeError("the login is still in the home: nothing is kept")
+    dest = Path(dest)
+    if dest.exists():
+        raise HomeError("the keep folder already exists")
+    try:
+        work = home / "work"
+        if work.is_dir():
+            shutil.copytree(work, dest / "work", symlinks=True, ignore=shutil.ignore_patterns(".git"))
+            (dest / "git-log.txt").write_text(_git_log(work, scratch_env(str(home))))
+        else:
+            dest.mkdir(parents=True)
+        transcripts = home / ".claude" / "projects"
+        if transcripts.is_dir():
+            shutil.copytree(transcripts, dest / "transcript", symlinks=True)
+        if _holds_token(dest, token.encode()):
+            shutil.rmtree(dest, ignore_errors=True)
+            return None
+    except OSError as exc:
+        shutil.rmtree(dest, ignore_errors=True)
+        raise HomeError(f"the keep step failed ({type(exc).__name__})") from None
+    return dest
 
 
 def remove_home(home: Path) -> None:
