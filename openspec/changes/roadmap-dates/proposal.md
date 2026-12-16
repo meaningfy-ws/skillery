@@ -1,5 +1,7 @@
 # EPIC: roadmap-dates — a Gantt in real time, read from the change folders
 
+**Parked:** 2026-12-17.
+
 **Parents:** `roadmap-spine` DEC-9, DEC-2 and DEC-5, and its OQ-1 (archived 2026-12-15); the living spec `roadmap`; `branch-discipline` DEC-12 (a live EPIC's branch is derived)
 **Starts after:** none (the owner's order, 2026-12-16, `roadmap-lead` DEC-15). `roadmap-spine` is archived, so that dependency is met; `branch-discipline` was merged into `roadmap-lead`. This EPIC shares `skills/epic-delivery/` (the one line it adds to the stage close, DEC-1) and the roadmap tool with `roadmap-lead`: both start, the second to land rebases.
 
