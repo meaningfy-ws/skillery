@@ -43,7 +43,9 @@ if git cat-file -e "$sha:tools/roadmap/__main__.py" 2>/dev/null; then
   tree=$(mktemp -d) && trap 'rm -rf "$tree"' EXIT
   git archive "$sha" | tar -x -C "$tree"
   for page in roadmap.md roadmap.html; do cp "$tree/docs/development/$page" "$tree/$page.head" 2>/dev/null || :; done
-  (cd "$tree" && "${PYTHON:-python3}" -m tools.roadmap >/dev/null 2>&1) || refuse "the roadmap generator failed on $sha: run make roadmap"
+  py=${PYTHON:-} venv=$(git rev-parse --show-toplevel)/.venv/bin/python # the repo's own interpreter has its dependencies
+  [ -n "$py" ] || { [ -x "$venv" ] && py=$venv || py=python3; }
+  (cd "$tree" && "$py" -m tools.roadmap >/dev/null 2>&1) || refuse "the roadmap generator failed on $sha: run make roadmap"
   for page in roadmap.md roadmap.html; do
     [ ! -e "$tree/$page.head" ] && [ ! -e "$tree/docs/development/$page" ] && continue
     cmp -s "$tree/$page.head" "$tree/docs/development/$page" ||

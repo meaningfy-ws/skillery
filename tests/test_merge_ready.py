@@ -321,6 +321,16 @@ def test_a_note_with_stale_roadmap_pages_is_refused(world, tmp_path):
     assert "roadmap pages are stale" in err and "make roadmap" in err
 
 
+def test_the_repo_venv_python_is_the_default_interpreter(world, tmp_path):
+    sandbox = _roadmap_sandbox(world, tmp_path, "new", "new")
+    venv = sandbox["repo"] / ".venv" / "bin"
+    venv.mkdir(parents=True)
+    (venv / "python").write_text(f'#!/bin/sh\ntouch "{venv}/ran"\nexec python3 "$@"\n')
+    (venv / "python").chmod(0o755)
+    assert _run(sandbox, "local-gates", {})[:2] == (0, True)
+    assert (venv / "ran").exists()
+
+
 def test_a_note_with_regenerated_roadmap_pages_merges(world, tmp_path):
     sandbox = _roadmap_sandbox(world, tmp_path, "new", "new")
     assert _run(sandbox, "local-gates", {})[:2] == (0, True)
