@@ -1,6 +1,5 @@
-> Derives from: EPIC `dependency-lint` ([DEC-1..11](proposal.md#key-decisions)); X-n are rows of
-> `../economy-rules/inputs/cross-cutting-decisions.md`; ids SY-4, CO-1, BU-2, SK-4, LI-6 are
-> `../economy-rules/design.md#d-2-the-id-set`.
+> Derives from: EPIC `dependency-lint` (DEC-1 to DEC-14, `proposal.md`); X-n are rows of the
+> cross-cutting decisions of `economy-rules`; SY-4, CO-1, BU-2, SK-4, LI-6 are `economy-rules` D-2.
 
 ## Context
 
@@ -11,10 +10,9 @@ passes. No `plugin.json` declares a dependency; Claude Code has a `dependencies`
 missing plugins (`inputs/qa.md`, docs fetched 2026-12-15). Measured: 39 skills with undeclared
 mentions (0 on Delegates lines), 14 upward Delegates edges, 40 of 50 phases and 18 skills orphaned
 (proxy; `inputs/qa.md#measurements-at-head-2026-12-15-scratch-script-indicative`).
-Assumed landed (A-1): `lint-contract` (`../lint-contract/design.md#the-check-contract`),
-`skill-types` (`metadata.type`, `../skill-types/design.md#d-4-skill_type_declared-dec-8-sk-1`) and
-`workflow-contract` (`loads` in the 9 default files,
-`../workflow-contract/design.md#decisions`, bullet D-6 "Migration rules", which has no anchor). GitNexus (index 64 commits behind, indicative): lines per task in `tasks.md`.
+Assumed landed (A-1): `lint-contract` (the check contract), `skill-types` (`metadata.type`,
+`skill-types` D-4) and `workflow-contract` (`loads` in the 9 default files,
+`workflow-contract` D-6). GitNexus (index 64 commits behind, indicative): lines per task in `tasks.md`.
 
 **Succeeds when:** the three blocking checks pass on the catalogue, the three advisory checks list
 the work, 8 manifests declare their dependencies, and the view is fresh; `make validate` and
@@ -49,7 +47,7 @@ bundle_gates reports it`).
 
 ### D-2 The six checks (DEC-3, DEC-4, DEC-7, DEC-8)
 Each `(repo) -> CheckResult` in `dependencies.py`, a `registry.yaml` row, a fixture
-`tests/lint_fixtures/<id>.yaml` (`../lint-contract/design.md#the-check-contract`). "Cross" means
+`tests/lint_fixtures/<id>.yaml` (the `lint-contract` check contract). "Cross" means
 `dst`'s bundle is neither `src`'s nor core and not in `requires[src's bundle]`.
 
 | Id | Req | Level | Finding (message; fix) |
@@ -70,7 +68,7 @@ reports it`. A mention from a core skill into another bundle is `skill_mentions_
 
 ### D-3 Legacy retired (DEC-3)
 Task 1.5 deletes `bundle_requirements` and its `ALL_CHECKS` entry; the subset ratchet allows a
-removal (`../lint-contract/design.md#decisions` D-7); task 1.6 updates the two docs naming it. Its six tests in
+removal (`lint-contract` D-7); task 1.6 updates the two docs naming it. Its six tests in
 `tests/test_repo_lint_negative.py` (l.950-980) become `expect` entries of the three blocking
 fixtures, one per case. `wip_isolation` keeps calling `_depends_on`.
 
@@ -102,15 +100,6 @@ each other bundle; `## <bundle>` per bundle with workflows or agents: a `flowcha
 target runs it after `tools.skill_inventory`. `tests/test_anatomy.py`: render cases on a fixture
 tree, and a drift case comparing the committed file to `render(repo)`, failing with `stale — run make
 skill-inventory`. Register row in `docs/development/README.md` §8.
-
-### D-7 Plan deviations
-- **DEC-12** Spec deltas written inline at LARGE: the lead forbade subagents in this session
-  (precedent `../workflow-contract/design.md#decisions` D-10).
-- **DEC-13** `layer_direction` cites `SY-4` beside `bundle_graph` (LI-5 strain): the catalogue
-  has no layer id (DEC-7); the owner may assign one (OQ-2).
-- **DEC-14** (lead decision) Advisory `due` is set by the owner at the stage-2 merge; promotion to
-  blocking belongs to the later EPICs `reference-sorting` and `phase-coverage` (the lead adds them
-  to `docs/development/roadmap.md`), named in each row's `owner`.
 
 ## Algorithm / approach
 
@@ -164,7 +153,7 @@ its body: an advisory `SK-4` note, line given; on its Related line the same name
 | `claude plugin validate` warns on `dependencies` | @manual scenario "claude plugin validate accepts `dependencies`" (task 3.1) | lead stops, owner decides (RISK-3) |
 | View stale | drift case | `make test` fails naming the command |
 | A check raises | runner | `check crashed`, blocking (`lint-contract` D-1) |
-| `make lint` over 5 s | stage report | owner (`../lint-contract/design.md#decisions` D-8); `graph_for` builds the graph once per tree |
+| `make lint` over 5 s | stage report | owner (`lint-contract` D-8); `graph_for` builds the graph once per tree |
 
 ## Risks / Trade-offs
 
