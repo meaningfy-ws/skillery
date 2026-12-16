@@ -6,6 +6,8 @@
   tasks 2.1 to 2.9), PR 640 (merged by the merge command after this note). Review: no Critical; the
   floor is issue 641. Checker: pass. Task 2.9 (`claude plugin validate` on the 9 bundles, a
   throw-away install of `meaningfy-sales`): passed, RISK-9 not triggered; the report is in the PR body.
+- Not blocking, kept in `tasks.md` Open todos and the log: the owner's checks (OQ-2, OQ-4, OQ-6,
+  OQ-7, OQ-8), issues 574 and 641, and the two `todo` `workflow.test.ts` ATTACK tests.
 - Rebased on origin/develop before the PR (roadmap-lead had merged); only the generated roadmap
   pages conflicted and were regenerated.
 
@@ -15,8 +17,7 @@ Delivery decisions); they collide in number with design D-15 to D-17. Earlier: d
 DEC-18 to DEC-23.
 
 ## Open
-none. The owner's checks (OQ-2, OQ-4, OQ-6, OQ-7, OQ-8), issues 574 and 641, and the two `todo`
-`workflow.test.ts` ATTACK tests stay in `tasks.md` Open todos and the log, not blocking.
+none
 
 ## Next
 Stage 3, tasks 3.1 to 3.9 (the 9 default workflow files migrate). Read first: `tasks.md` section 3,
