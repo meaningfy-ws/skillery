@@ -12,12 +12,11 @@ key stops the run before any write: `HALT: configuration <key> missing`.
 | `objection_library` | the vault note holding objections met |
 | `partner_notes` | per named partner: the owner's rating and a one-line note |
 | `booking_link` | the owner's meeting-booking URL, put in drafts that propose a meeting |
-| `offer_catalogue` | the vault note, kept by the owner, holding the current offerings, the commercial structures and the approved price ranges; a price it does not list is *ask first* |
+| `offer_catalogue` | the vault note, kept by the owner, indexing each offering's package document and status, and the commercial structures; no price: it comes from the package document, none is *ask first* |
 
 Odoo ids are not configuration: they are read live from Odoo by name. The connectors and their
 server names are installation, described in the catalogue's runtime page, not here.
 
 A filled example with placeholders: [`../assets/sales-config.example.yaml`](../assets/sales-config.example.yaml).
 The shape of the offer catalogue note: [`../assets/offer-catalogue.example.md`](../assets/offer-catalogue.example.md).
-The catalogue holds what this installation sells and at what price (the ladder itself is
-`semantic-consulting-coach`'s); the agent never edits it.
+The catalogue indexes the package documents; the agent never edits it.
