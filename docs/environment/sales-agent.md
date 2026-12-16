@@ -19,10 +19,10 @@ The `meaningfy-sales` bundle ships the `sales-agent` agent and five skills (`sal
    meeting-booking link and the name of your offer catalogue note) and a filled
    example with placeholders are in the `sales-operations` skill (`references/configuration.md`,
    `assets/sales-config.example.yaml`). Without it, every run stops before writing.
-5. **Your offer catalogue**, a vault note you keep: your offerings, commercial structures (direct,
-   via partner, framework, consortium) and approved price ranges. Start from
-   `sales-operations/assets/offer-catalogue.example.md`. A price it does not list always comes to
-   you for approval.
+5. **Your offer catalogue**, a vault note you keep: your offerings (each with its package document and
+   status) and commercial structures (direct, via partner, framework, consortium). Start from
+   `sales-operations/assets/offer-catalogue.example.md`. It holds no price: a price comes from the
+   package document, and a price with none always comes to you for approval.
 
 Keep the server names `odoo` and `google-workspace`: the agent's tool rules name them.
 
