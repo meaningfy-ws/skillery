@@ -1,0 +1,189 @@
+## ADDED Requirements
+
+### Requirement: The roadmap is the only queue
+The lead SHALL start only an item that `python -m tools.roadmap next --json` prints, read from the
+base branch tree, or an eligible plan PR, and never an EPIC that is unlisted, deferred, or whose
+`starts_after` EPICs are not archived. No prompt SHALL parse proposal prose or the Markdown page
+(DEC-3, DEC-5, D-3, I-2).
+
+#### Scenario: A deferred EPIC
+- **WHEN** a gated EPIC sits in `deferred-epics`
+- **THEN** the precheck prints nothing for it and the lead starts nothing
+
+#### Scenario: A delivered dependency
+- **WHEN** `b` has `starts_after: [demo]` and `demo` is delivered but not archived
+- **THEN** no start is printed for `b`
+
+### Requirement: The precheck reads, logs attempts and exits by outcome
+`lead-precheck.py` SHALL write nothing to the repository. It SHALL print the first eligible plan PR
+as `<id> plan <pr> plan`, else the first item left as `<id> <stage> <task> <kind>`, append
+`<utc-iso> <repo> <line>` to the attempts log under `flock` and exit 0; with nothing eligible it
+SHALL exit 1. `--peek` SHALL print and log nothing. A failure of `git`, `gh`, the archive, `next` or
+the claim script SHALL exit 2 with one stderr line (D-4, INV-2).
+
+#### Scenario: Nothing to start
+- **WHEN** no plan PR is eligible and no item is left
+- **THEN** the precheck exits 1 and the session ends in one line
+
+#### Scenario: A tool fails
+- **WHEN** `gh` is offline
+- **THEN** the precheck exits 2 with one stderr line and prints nothing
+
+#### Scenario: Peek logs nothing
+- **WHEN** the precheck runs with `--peek` and prints a line
+- **THEN** the attempts log is unchanged
+
+#### Scenario: Plan PRs come first
+- **WHEN** an eligible plan PR and a `ready` item both exist
+- **THEN** the precheck prints `<id> plan <pr> plan`
+
+### Requirement: Nothing starts on a red base
+The precheck SHALL exit 1 with `base head is red` when a run on the base head commit concluded
+`failure` or `timed_out`, before any other check (DEC-12, D-4).
+
+#### Scenario: A red base head
+- **WHEN** the base head's CI run concluded `failure`
+- **THEN** the precheck prints `base head is red`, exits 1 and starts nothing
+
+### Requirement: The daily cap counts every printed attempt
+After the base check the precheck SHALL exit 1 when today's UTC lines in the attempts log reach
+`--max-per-day` (default 3). Every printed line, of any kind and including a plan, counts, whatever
+happens to the session afterwards (DEC-12, D-4, RISK-5).
+
+#### Scenario: The daily cap is reached
+- **WHEN** the attempts log holds three lines dated today, one of them a plan line, with `--max-per-day 3`
+- **THEN** the precheck exits 1 and prints nothing
+
+#### Scenario: A session that died before its claim
+- **WHEN** an attempt was printed and its session died before `take`
+- **THEN** the attempt still counts toward the cap
+
+### Requirement: A live EPIC is not started
+An EPIC SHALL be live when an open PR body names `openspec/changes/<id>`, its `feature/<id>` worktree
+is dirty, a live claim is held there, `## Open` of its note on the base is not `none`, or its position
+is `delivering`. The precheck SHALL skip an item of a live EPIC, except a `next` or `close` item whose
+only live reason is `delivering` (DEC-12, D-4, INV-2).
+
+#### Scenario: A PR names the EPIC
+- **WHEN** an open PR body names `openspec/changes/demo`
+- **THEN** no item is printed for `demo`
+
+#### Scenario: A dirty worktree
+- **WHEN** the worktree of `feature/demo` has uncommitted changes
+- **THEN** no item is printed for `demo`
+
+#### Scenario: A delivering EPIC resumes
+- **WHEN** `demo` is delivering, nothing else makes it live, and its note names open task 2.1
+- **THEN** the precheck prints `demo 2 2.1 next`
+
+### Requirement: The live cap counts the live set
+A `ready` item SHALL be skipped when the live set already holds `--max-live` ids (default 2) (DEC-12, D-4).
+
+#### Scenario: The live cap
+- **WHEN** three EPICs are `ready` and two EPICs are live with `--max-live 2`
+- **THEN** no `ready` item is printed
+
+### Requirement: A plan PR merges only when every check holds
+The lead SHALL merge a plan PR only when it is not a draft, its head is `feature/<id>`, its body
+names `openspec/changes/<id>`, `<id>` is listed outside `deferred-epics` in the head's yaml, the head
+is gated (next requirement) and the local gates are green. The plan PR is opened as a draft and the
+lead never marks one ready. The precheck reads each head with `git fetch origin pull/<n>/head`
+(DEC-8, D-5, INV-3).
+
+#### Scenario: A gated plan PR
+- **WHEN** the owner marks PR 9 of `demo` ready, and the head's gate line passes and its closing-round line exists
+- **THEN** the precheck prints `demo plan 9 plan`
+
+#### Scenario: A draft plan PR
+- **WHEN** the plan PR is a draft
+- **THEN** the precheck prints no plan line for it and it is never merged
+
+### Requirement: A plan PR head is gated and the session merges after local gates
+The head SHALL hold `design.md` and `tasks.md`, the last run line of `evidence/clarity-gate.md` SHALL
+pass or name its accepted DEC ids, and `evidence/decisions-log.md` SHALL have a line with
+`closing round · answered`. The session SHALL then run `make validate`, `merge-ready.sh local-gates
+<pr> <head> <id>` and `gh pr merge --merge` (DEC-8, D-5).
+
+#### Scenario: Green gates
+- **WHEN** the precheck printed `demo plan 9 plan` and the local gates are green
+- **THEN** the session runs `gh pr merge --merge` on PR 9
+
+#### Scenario: A closing round not answered
+- **WHEN** the decisions log holds `closing round` but not `closing round · answered`
+- **THEN** the precheck prints no plan line for it
+
+### Requirement: Any outcome other than a merge sets a plan PR back to draft
+When a plan PR is not merged, for red gates, a conflict, a required review or branch protection, the
+session SHALL run `gh pr ready --undo` and comment the reason, so that a draft is never retried (DEC-8, D-5).
+
+#### Scenario: make validate fails
+- **WHEN** `make validate` is red on the head of a plan PR
+- **THEN** the PR goes back to draft with a comment naming the failing check
+
+#### Scenario: The merge is refused
+- **WHEN** `gh pr merge` is refused by branch protection
+- **THEN** the PR goes back to draft with a comment giving the reason
+
+### Requirement: The lead creates, claims, then updates
+The session SHALL run the precheck with `--peek`, create `.worktrees/<id>` on `feature/<id>` if it is
+missing, run `take <kind> --task <task>` there (kind `plan` or `stage`), ending with a line naming the
+holder if refused, and only then bring the worktree up to date (DEC-7, D-6).
+
+#### Scenario: Two starters at once
+- **WHEN** a merge event and a tick both print an item for `demo`
+- **THEN** exactly one `take` succeeds and the other session ends before any write
+
+#### Scenario: Update follows the claim
+- **WHEN** the session holds the claim on `demo`
+- **THEN** it updates the worktree afterwards, never before `take`
+
+### Requirement: The claim is released before the merge
+After a stage the session SHALL commit and push the hand-over, and release the claim before
+`gh pr merge`, so that the merge event finds the EPIC free. A plan session releases after D-5 (D-6, RISK-9).
+
+#### Scenario: A stage merges
+- **WHEN** the session has pushed the hand-over of stage 2
+- **THEN** the claim is released before `gh pr merge` runs
+
+### Requirement: A stalled EPIC resumes by takeover
+A session that dies after its claim, before any PR, over a clean tree SHALL leave a dead claim that the
+next start takes over and resumes; over a dirty tree nothing starts and the census reports
+`STALE-CLAIM` (DEC-7, D-6).
+
+#### Scenario: A clean stall
+- **WHEN** the holder's pid is dead, the tree is clean and the note names open task 2.1
+- **THEN** the next tick prints `demo 2 2.1 next` and the new session takes over the claim
+
+#### Scenario: A dirty stall
+- **WHEN** the holder's pid is dead and the tree is dirty
+- **THEN** nothing is printed and the census reports `STALE-CLAIM`
+
+### Requirement: A stop for the owner leaves a draft stage PR
+When the lead needs the owner (an open question, a scope change, a breaking public interface) it SHALL
+commit the question under `## Open`, push, set the stage PR to draft, release the claim and end, so
+that the EPIC reads as live until the owner answers (DEC-3, D-6).
+
+#### Scenario: An open question
+- **WHEN** stage 2 raises a scope question
+- **THEN** the question is committed under `## Open`, the stage PR is a draft, and the next tick starts nothing for the EPIC
+
+### Requirement: The owner has three manual Prompts
+The owner's `answer <id>: ...`, `accept <id>` and `reject <id>: ...` SHALL each name the EPIC and be
+handled by the loop after its own claim; no other start SHALL bypass the precheck. On `answer` the
+session SHALL clear `## Open`, mark the PR ready and resume the stage (DEC-12, D-6, I-2).
+
+#### Scenario: The owner answers
+- **WHEN** the owner sends `answer demo: use option B`
+- **THEN** the session takes the claim, clears `## Open`, marks the stage PR ready and resumes the stage
+
+#### Scenario: A manual start of a deferred EPIC
+- **WHEN** the owner asks the lead to start a deferred EPIC with any other Prompt
+- **THEN** the precheck prints nothing and the lead starts nothing
+
+### Requirement: The lead stops at the acceptance report
+The lead SHALL run every stage up to the acceptance report and SHALL NOT accept an EPIC; for
+`<id> close - close` it SHALL write the report, open the close PR, release the claim and end (DEC-3, DEC-10, D-6).
+
+#### Scenario: The last stage
+- **WHEN** the precheck prints `demo close - close`
+- **THEN** the session opens the close PR, releases the claim and ends, and the lead does not merge it
