@@ -16,7 +16,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 2 | [`scenario-runner`](../../openspec/changes/scenario-runner/proposal.md) | VERY LARGE | `economy-rules` | delivering stage 5 of 6 | — | Behavioural evidence for skills, with a mock-scenario runner, a layout, a baseline store, one approvals ledger, and the check-scope text measured before and after (merged in from evidence-scope, 2026-12-16). |
-| 3 | [`workflow-contract`](../../openspec/changes/workflow-contract/proposal.md) | VERY LARGE | `lint-contract` | delivering stage 2 of 4 | — | One workflow file shared by the skill prose, navigator and Orca, and installed bundles declare their dependencies (merged in from dependency-lint, 2026-12-16). |
+| 3 | [`workflow-contract`](../../openspec/changes/workflow-contract/proposal.md) | VERY LARGE | `lint-contract` | delivering stage 3 of 4 | — | One workflow file shared by the skill prose, navigator and Orca, and installed bundles declare their dependencies (merged in from dependency-lint, 2026-12-16). |
 | 1 | [`roadmap-lead`](../../openspec/changes/roadmap-lead/proposal.md) | VERY LARGE | none | delivering stage 6 of 7 | — | The roadmap-driven lead: the bot takes the next ready EPIC from the roadmap, claims it and delivers it stage by stage up to the owner's accept; one EPIC, one branch, one worktree (merged from orca-binding, branch-discipline and acceptance-report, 2026-12-16). |
 
 ### Deferred EPICs
@@ -120,7 +120,7 @@ flowchart LR
     n1["lint-contract<br/>archived 2026-12-15"]
     n2["scenario-runner<br/>delivering stage 5 of 6"]
     n3["skill-types<br/>archived 2026-12-16"]
-    n4["workflow-contract<br/>delivering stage 2 of 4"]
+    n4["workflow-contract<br/>delivering stage 3 of 4"]
     n5["agent-contract<br/>archived 2026-12-15"]
     n6["dependency-lint<br/>gated 9.0"]
     n7["roadmap-lead<br/>delivering stage 6 of 7"]
@@ -200,7 +200,7 @@ gantt
   lint-contract · archived 2026-12-15 :done, t1, 432000, 3d
   scenario-runner · delivering stage 5 of 6 :active, t2, 432000, 8d
   skill-types · archived 2026-12-16 :done, t3, 691200, 5d
-  workflow-contract · delivering stage 2 of 4 :active, t4, 691200, 8d
+  workflow-contract · delivering stage 3 of 4 :active, t4, 691200, 8d
   agent-contract · archived 2026-12-15 :done, t5, 691200, 5d
   dependency-lint · gated 9.0 :t6, 1382400, 5d
   roadmap-lead · delivering stage 6 of 7 :active, t7, 0, 8d

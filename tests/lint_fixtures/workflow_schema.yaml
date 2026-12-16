@@ -33,6 +33,18 @@ fail:
       type: object
       additionalProperties: false
       required: [name, phases]
+      $defs:
+        override:
+          type: object
+          required: [name]
+          properties:
+            name: {type: string}
+            gates: {type: object}
+            extends: {type: string}
+          anyOf:
+            - {required: [extends]}
+            - {maxProperties: 1}
+            - {required: [name, phases]}
       properties:
         name: {type: string}
         phases:
@@ -54,9 +66,12 @@ fail:
       {"name": "x", "phases": [{"id": "a", "colour": "red"}]}
     skills/s/assets/workflows/bad-trigger.workflow.json: |
       {"name": "x", "phases": [{"id": "a", "next": [{"trigger": "whenever"}]}]}
+    docs/navigator/partial.workflow.json: |
+      {"name": "documentation", "gates": {}}
     skills/s/assets/workflows/broken.workflow.json: |
       {"name": "x", "phases": [
   expect:
     - {file: skills/s/assets/workflows/unknown-key.workflow.json, message: "$.phases[0]"}
     - {file: skills/s/assets/workflows/bad-trigger.workflow.json, message: "$.phases[0].next[0].trigger"}
+    - {file: docs/navigator/partial.workflow.json, message: "$"}
     - {file: skills/s/assets/workflows/broken.workflow.json, message: "not valid JSON"}

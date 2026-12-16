@@ -42,7 +42,13 @@
       "workflow": { "name": "documentation" } },
     { "name": "override: name, extends and gates", "origin": "repo",
       "workflow": { "name": "documentation", "extends": "documentation",
-        "gates": { "docs-gate": { "kind": "check", "run": "make validate", "guards": ["ship"] } } } }
+        "gates": { "docs-gate": { "kind": "check", "run": "make validate", "guards": ["ship"] } } } },
+    { "name": "override: a full file without extends", "origin": "repo",
+      "workflow": { "name": "local-flow", "title": "Local flow", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {} } ] } },
+    { "name": "override: a full file with mode strict", "origin": "repo",
+      "workflow": { "name": "local-flow", "mode": "strict", "title": "Local flow", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {} } ] } }
   ],
   "invalid": [
     { "name": "loads: an empty list", "origin": "default", "why": "loads has minItems 1",
@@ -98,7 +104,12 @@
     { "name": "override: a name that is not kebab-case", "origin": "repo", "why": "name is kebab-case",
       "workflow": { "name": "Not Kebab" } },
     { "name": "override: a mode outside loose and strict", "origin": "repo", "why": "mode is loose or strict",
-      "workflow": { "name": "documentation", "mode": "lax" } },
+      "workflow": { "name": "documentation", "extends": "documentation", "mode": "lax" } },
+    { "name": "override: a partial file without extends, name and gates", "origin": "repo", "why": "a partial override names extends",
+      "workflow": { "name": "documentation",
+        "gates": { "docs-gate": { "kind": "check", "run": "make validate", "guards": ["ship"] } } } },
+    { "name": "override: a partial file without extends, name and mode strict", "origin": "repo", "why": "a partial override names extends",
+      "workflow": { "name": "documentation", "mode": "strict" } },
     { "name": "default file: an unknown top key", "origin": "default", "why": "additionalProperties is false",
       "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [{ "id": "a", "owner": "x", "expect": [], "enter": {} }], "colour": "red" } }
   ]

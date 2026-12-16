@@ -4,5 +4,9 @@
   "description": "The commercial role: proposal and offer writing, and estimation",
   "author": {
     "name": "Meaningfy"
-  }
+  },
+  "dependencies": [
+    "meaningfy-core@meaningfy-skillery",
+    "meaningfy-consulting@meaningfy-skillery"
+  ]
 }

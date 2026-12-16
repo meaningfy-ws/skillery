@@ -19,6 +19,36 @@ checks:
     function: tools.repo_lint.checks.workflow_contract:workflow_schema
     requirement: SY-2
     level: blocking
+  - id: workflow_phase_contract
+    function: tools.repo_lint.checks.workflow_contract:workflow_phase_contract
+    requirement: SK-7
+    level: advisory
+    owner: epic-planner
+    due: 2026-12-30
+  - id: workflow_phase_roles
+    function: tools.repo_lint.checks.workflow_contract:workflow_phase_roles
+    requirement: SK-5
+    level: advisory
+    owner: epic-planner
+    due: 2026-12-30
+  - id: workflow_phase_model
+    function: tools.repo_lint.checks.workflow_contract:workflow_phase_model
+    requirement: SK-12
+    level: advisory
+    owner: epic-planner
+    due: 2026-12-30
+  - id: workflow_decision_policy
+    function: tools.repo_lint.checks.workflow_contract:workflow_decision_policy
+    requirement: SK-6
+    level: advisory
+    owner: epic-planner
+    due: 2026-12-30
+  - id: workflow_refs_resolve
+    function: tools.repo_lint.checks.workflow_contract:workflow_refs_resolve
+    requirement: SK-4
+    level: advisory
+    owner: epic-planner
+    due: 2026-12-30
   - id: skill_type_declared
     function: tools.repo_lint.checks.skill_types:skill_type_declared
     requirement: SK-1
