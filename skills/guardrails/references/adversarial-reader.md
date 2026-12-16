@@ -1,6 +1,6 @@
 # The adversarial reader
 
-Open this when a piece may leave the company (section 1). It adds the criteria step, the reader's
+Open this when a piece may leave the company (section 1) or a methodology skill places a phase read (section 7). It adds the criteria step, the reader's
 brief and its report; the dispatch rules are `SKILL.md` §5, the base report is `subagent-reports.md`.
 
 ## 1. When it applies
@@ -31,9 +31,11 @@ and *Search text*. The recipient line is one sentence: role, relationship, what 
 ```text
 Goal: read <draft path> as <role> and try to break it, so its author can fix it before
 <recipient, one line> reads it.
-Work from this brief and the draft only; open no other file.
+Work from this brief, the draft and the inputs below only; open no other file.
+Inputs: <path: what it is>, one per line
 Tools: <the tools the table gives for this read>, and no other.
-Criteria (stated by the author from <skill>'s Review profile):
+Criteria (stated by the author from <skill>'s Review profile; a phase read: the phases' own,
+from <workflow>.workflow.json, one <phase>: block each):
   Succeeds: <…>
   Fails: <…>
 Attack along:
@@ -65,3 +67,13 @@ finding becomes an open point with its quotation, and the second brief lists tha
 When no reader can be started (tool absent, scope refusing it, depth limit), the piece is *unread*:
 say so first in the hand-over or report, never call it ready to send; the session that receives it
 runs the reader.
+
+## 7. A workflow phase's read
+
+A methodology skill's line places the read at a default workflow phase (`` `adversarial-reader` `` at
+the exit of `<phase>`); the phase data alone never starts it, and documentation's `cold-read` is not
+this reader. It runs once per run, at the exit of the named phase, or at the last phase the run
+reaches when it ends earlier. The criteria are each covered phase's `succeeds` and `fails`, quoted,
+plus the owning skill's Review profile attacks when one exists. The inputs are paths; the author saves
+any command output to a file first. The brief is §3's, with the three lines of the phase read. The
+findings go to the phase's proponent; §5 and §6 apply.

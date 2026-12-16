@@ -36,6 +36,21 @@ Feature: adversarial-reader reads one draft in a role and reports where it break
     And the findings are merged by quotation
     And the draft keeps its one profile
 
+  # Traces to: guardrails references/adversarial-reader.md section 7; phase-opponents D-4, D-5; spec subagent-dispatch (A phase read's brief carries the phases' criteria and its inputs).
+  Scenario: A phase read opens only its draft and inputs
+    Given a methodology skill's line places a read at the exit of a workflow phase
+    And the brief names the draft, the covered phases' succeeds and fails lines as criteria, and the inputs as paths
+    When the caller dispatches the adversarial-reader
+    Then it opens the draft and the named inputs and no other file
+    And each finding names the criterion of a covered phase and quotes the draft
+
+  # Traces to: guardrails references/adversarial-reader.md section 7; phase-opponents D-4; spec subagent-dispatch (A brief that names no inputs).
+  Scenario: A phase brief with no inputs
+    Given a phase read's brief names a draft and criteria but no inputs
+    When the caller dispatches the adversarial-reader
+    Then it reads only the draft
+    And it lists each criterion it could not check under open questions
+
   # Traces to: guardrails references/adversarial-reader.md section 6; D-8; INV-3 (internal).
   Scenario: No reader can start
     Given the depth limit or the tool scope refuses a new agent
