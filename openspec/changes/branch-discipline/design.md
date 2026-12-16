@@ -171,7 +171,7 @@ regenerates from inputs, so a second run yields the same pages.
 | INV-2 | (I-2) Every non-base remote branch is accounted for (live change, open PR, release or hotfix in flight) or appears in a finding | holds: `feature/evidence-scope` while live; breaks: `feature/x` after `x` is archived and not reported | create: a push of a new branch; update: a force-push; replace: none; delete: a merged PR's branch deleted (leaves the set); bulk or import: a mirror push; internal: none, nothing writes remote branches by itself | one property over generated states (`tests/test_branch_census.py`) |
 | INV-3 | (I-3) The close-out deletes no branch or worktree that holds unique work, a dirty tree or another session's live claim; with any such, it deletes nothing | holds: deletion after push and merge; breaks: deleting `feat/hook-driven-sessions` with 2 local-only commits | create: a commit or a claim made between the plan and the delete (the check reruns per item before each delete); update: an amend after the check, same rerun; replace: none; delete: a second close-out run (finds nothing, safe); bulk or import: none; internal: none | one property over generated states plus one example for the rerun race (`tests/test_branch_closeout.py`) |
 | INV-4 | (I-4) After a local merge made with the setup installed, both roadmap pages equal the generator's output on the merged inputs | holds: two branches regenerated, merged, no diff to `make roadmap`; breaks: one side picked by hand | create: a merge commit made by `git merge` (example); update: a conflict resolved by hand then `git commit` (example: the hook runs on the concluding commit); replace: none; delete: none; bulk or import: `rebase` or `cherry-pick` (example: pages stale, freshness fails, so caught not prevented); internal: none | three examples in `tests/test_roadmap_merge.py`, real git in a temp repository |
-| INV-5 | (I-5, proposed) At most one live claim per worktree; a dead claim over a dirty tree is taken only by its own holder | holds: the planner is refused while the shaping session holds `x`; breaks: both write `x`, or two live sessions with one holder string both take | create: two concurrent `take`s, holder strings equal or not (two-process example); update: a re-take by the live owner, and by a resumed owner (examples); replace: a dead claim taken over, clean or dirty tree (property); delete: `release` by a non-holder, `release --force`, the worktree removed (examples); bulk or import: none, claims are never copied or imported (one file per git directory); internal: the holder's pid ends (property, generated pid liveness) | one Hypothesis property over generated claim states, holders (with collisions) and pid liveness, plus the examples named, in `tests/test_worktree_claim.py` |
+| INV-5 | (I-5) At most one live claim per worktree; a dead claim over a dirty tree is taken only by its own holder | holds: the planner is refused while the shaping session holds `x`; breaks: both write `x`, or two live sessions with one holder string both take | create: two concurrent `take`s, holder strings equal or not (two-process example); update: a re-take by the live owner, and by a resumed owner (examples); replace: a dead claim taken over, clean or dirty tree (property); delete: `release` by a non-holder, `release --force`, the worktree removed (examples); bulk or import: none, claims are never copied or imported (one file per git directory); internal: the holder's pid ends (property, generated pid liveness) | one Hypothesis property over generated claim states, holders (with collisions) and pid liveness, plus the examples named, in `tests/test_worktree_claim.py` |
 
 ## Error matrix
 
@@ -208,12 +208,12 @@ regenerates from inputs, so a second run yields the same pages.
 - **RISK-6** The census or close-out reads a squash-merged branch as unique work. Failure is safe (a false alarm or a refusal). Proposed, to accept.
 - **RISK-7** The spike needs the owner's Orca setting; stage 1 task 1.1 waits for it, the rest do not. Proposed, to accept.
 - **RISK-8** `orca-binding` designs its own start-once claim. Mitigated: the generic claim lives here;
-  whichever EPIC lands second makes its claim take this one too. Proposed, to accept.
+  whichever EPIC lands second makes its claim take this one too. Accepted by the owner (qa).
 - **RISK-9** A reused pid, or a session left open idle, keeps a claim live. Safe (a refusal naming the
-  holder; `CLAIMED` shows its age); a person releases. Proposed, to accept.
+  holder; `CLAIMED` shows its age); a person releases. Accepted by the owner (qa).
 - **RISK-10** The claim is advisory: it binds only sessions that take it, and a refused bot session
   is not retried. Mitigated: the census shows `DIRTY`, `CLAIMED` and `STALE-CLAIM`; a deny hook is
-  rejected by DEC-13. Proposed, to accept.
+  rejected by DEC-13. Accepted by the owner (qa).
 
 ## Open Questions
 

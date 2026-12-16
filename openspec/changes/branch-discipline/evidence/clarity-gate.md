@@ -57,7 +57,8 @@ Plan attack by `plan-attacker`, ten findings, all answered in the PLAN:
   collisions; (3) INV-3 and D-4 cover another session's claim, and the lead releases before the
   close-out; (4) four error rows, `STALE-CLAIM` in D-2, `CLAIMED` only with `--claims`, `read_claim`;
   (5) 5.3 holds the two scenarios and 3.5 states the description is unchanged. Gap (1) remains:
-  I-5 is proposed in `inputs/qa.md`. Item 10 passes only once the owner confirms it.
+  I-5 was proposed in `inputs/qa.md`; the owner confirmed it on 2026-12-16, so item 10 passes.
+  The owner also accepted D-11, the split with `orca-binding`, the title filter and RISK-8 to RISK-10.
   `design.md` is over budget, recorded in `.design-budget-exempt`.
 
 Accepted gaps: none. Scenario sign-off: `inputs/qa.md` round 3; the scenarios added by this plan
