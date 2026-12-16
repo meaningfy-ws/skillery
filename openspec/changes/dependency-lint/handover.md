@@ -2,7 +2,7 @@
 
 ## Done
 EPIC shaped (`proposal.md`, LARGE, DEC-1 to DEC-11); PLAN derived (`design.md` 15,951 bytes,
-DEC-12 to DEC-14 in D-7; `tasks.md`, 14 tasks in 3 stages); spec deltas `skill-dependencies`
+DEC-12 to DEC-14 now in the proposal (lean shape, 2026-12-16); `tasks.md`, 14 tasks in 3 stages); spec deltas `skill-dependencies`
 (ADDED, 7 requirements) and `catalogue-governance` (MODIFIED "Bundles declare the bundles they
 require"), written inline (DEC-12); `inputs/qa.md`; `evidence/clarity-gate.md` (readiness check
 pass). Nothing committed.
@@ -24,7 +24,7 @@ pass). Nothing committed.
 
 ## Next
 Commit the PLAN (lead); delivery once `skill-types` and `workflow-contract` are archived. Read
-first: `proposal.md`, `design.md`, `tasks.md`, `../economy-rules/inputs/cross-cutting-decisions.md`.
+first: `proposal.md`, `design.md`, `tasks.md`, the cross-cutting decisions in the archived `economy-rules` inputs.
 
 ## Prompt
 Start on sonnet (lead). Act as the team lead: deliver openspec/changes/dependency-lint stage by
