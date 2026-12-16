@@ -110,9 +110,9 @@
 
 ## 6. Stage 6: the merge driver, the setup and the back-merge
 
-- [ ] 6.1 Keep the current pages, regenerate before the merge commit · D-2 · small 30
-  Files: `<gw>/scripts/roadmap-merge-driver.sh`, `<gw>/scripts/pre-merge-commit-roadmap.sh`, `tests/test_roadmap_merge.py`
-  Steps: as `BD` 4.1 (`BD` INV-4).
+- [x] 6.1 Keep the current pages, regenerate before the merge commit · D-2 · small 30
+  Files: `<gw>/scripts/roadmap-merge-driver.sh`, `<gw>/scripts/roadmap-merge-hook.sh`, `tests/test_roadmap_merge.py`
+  Steps: as `BD` 4.1 (`BD` INV-4), with the three hooks of D-25 (`evidence/decisions-log.md`).
   Keep: a generator error aborts the commit. Done when: the three examples pass. Impact: new symbols only.
 - [ ] 6.2 Set up a worktree · D-2 · small 40
   Files: `<gw>/scripts/worktree-setup.sh`, `tests/test_worktree_setup.py`
