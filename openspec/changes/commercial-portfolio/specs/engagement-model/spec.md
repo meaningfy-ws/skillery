@@ -7,11 +7,10 @@
 
 ### Requirement: A fixed-frame stage has a safeguards mechanism
 A stage that a package sells at a fixed price and duration SHALL carry a safeguards mechanism:
-when agreed outcomes cannot reasonably be reached within the agreed duration for reasons outside
-Meaningfy's control, Meaningfy SHALL signal this explicitly and propose one of exactly three
-options — a scope reduction, a short extension, or a formal stop with partial delivery. A silent
-overrun SHALL NOT be an available outcome. The stage's name, duration and price basis SHALL come
-from the package document, not from the general rules.
+when agreed outcomes cannot be reached in the agreed duration for reasons outside Meaningfy's
+control, Meaningfy SHALL signal it and propose one of three options: a scope reduction, a short
+extension, or a formal stop with partial delivery. A silent overrun SHALL NOT be an option. The
+stage's name, duration and price basis SHALL come from the package document.
 
 #### Scenario: The Proof of Value risks running past its agreed duration
 - **WHEN** stakeholder unavailability, information access problems, late decision-makers, or a
@@ -27,13 +26,17 @@ from the package document, not from the general rules.
 
 ### Requirement: Commercial facts and coaching knowledge live in separate coach references
 `skills/semantic-consulting-coach/references/engagement-lifecycle.md` SHALL state the general
-commercial rules (the free/paid line, the separate execution engagement, direct-to-build without a
-gate, the safeguards mechanism, the building blocks, the repeat-client rule). A package's stages,
-durations, prices and terms SHALL live only in its package document.
-`skills/semantic-consulting-coach/references/engagement-model.md` SHALL carry only reusable
-coaching knowledge (the client cognitive states, state-2 signals, boundary-holding technique, and
-engagement-design questions) and SHALL cite `engagement-lifecycle.md` for general rules rather than
-restating them.
+commercial rules; a package's stages, durations, prices and terms SHALL live only in its package
+document. `engagement-model.md` in the same folder SHALL carry only reusable coaching knowledge
+and SHALL cite `engagement-lifecycle.md` for general rules rather than restating them.
+
+#### Scenario: The general rules are complete
+- **WHEN** `engagement-lifecycle.md` is read
+- **THEN** it states the free/paid line, the separate execution engagement, direct-to-build without a gate, the safeguards mechanism, the building blocks and the repeat-client rule
+
+#### Scenario: The coaching reference holds coaching only
+- **WHEN** `engagement-model.md` is read
+- **THEN** it holds the client cognitive states, the state-2 signals, the boundary-holding technique and the engagement-design questions
 
 #### Scenario: The coaching reference states a commercial fact directly
 - **WHEN** `engagement-model.md` states a general rule without citing `engagement-lifecycle.md`, or
