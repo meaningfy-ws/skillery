@@ -6,6 +6,8 @@
   are in `tests/test_roadmap_queue.py`.
 - Task 3.2: `python -m tools.roadmap next [--json] [--repo PATH]` (exit 0, 1, 2); every other argv is
   unchanged. On this repo it prints the five items now startable.
+- CI fix: `worktree_claim.read_claim` also catches `RecursionError` (Python 3.11 raises it on a
+  claim file of 5000 `[`), which failed the stage 2 test in CI only.
 - Small stage: no reviewer or checker, the full gates are the check. Gates: `make validate` green.
 
 ## Decided since the PLAN
