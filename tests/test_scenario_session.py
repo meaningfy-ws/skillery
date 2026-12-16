@@ -83,10 +83,21 @@ def test_timeout_is_infra(tmp_path, stub):
     assert out.status == "infra"
 
 
-def test_budget_stop_counts_as_error_until_the_spike(tmp_path, stub):
-    # OQ-9: the stream field of a budget stop is unknown; such a run is `error` for now
-    home = stub([result_event(is_error=True, subtype="error_max_budget_usd")])
+def test_budget_stop_is_stopped(tmp_path, stub):
+    # D-32: the spike's field is `subtype` `error_max_budget_usd`, with the cost and turns reported
+    home = stub([result_event(is_error=True, subtype="error_max_budget_usd", total_cost_usd=1.02, num_turns=9)])
+    out = S.run_session(make_scenario(tmp_path), home, cap=1)
+    assert out.status == "stopped" and out.cost == 1.02 and out.turns == 9 and out.auth_failed is False
+
+
+def test_other_error_subtype_stays_error(tmp_path, stub):
+    home = stub([result_event(is_error=True, subtype="error_max_turns")])
     assert S.run_session(make_scenario(tmp_path), home, cap=1).status == "error"
+
+
+def test_success_subtype_stays_ok(tmp_path, stub):
+    home = stub([result_event(subtype="success")])
+    assert S.run_session(make_scenario(tmp_path), home, cap=1).status == "ok"
 
 
 def test_authentication_error_is_flagged_to_stop_the_batch(tmp_path, stub):

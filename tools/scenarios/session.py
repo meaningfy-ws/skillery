@@ -12,8 +12,8 @@ from tools.scenarios.layout import Scenario
 from tools.trigger_run import parse, scratch_env
 
 STATUSES = ("ok", "error", "infra", "stopped", "invalid")
-# OQ-9: the stream field of a budget stop is named by the spike (task 2.2); `stopped` is not yet
-# produced, and a budget stop counts as `error` until then.
+# D-32: the result event of a budget stop carries this `subtype`; the run is `stopped`.
+_BUDGET_STOP = "error_max_budget_usd"
 _AUTH_WORDS = ("authentication", "/login", "invalid api key", "oauth", "unauthorized")
 
 
@@ -51,11 +51,14 @@ def _result_event(stream: str) -> dict | None:
 
 
 def classify(stream: str) -> SessionResult:
-    """Status of a finished stream: no result event is `infra`; `is_error` is `error`; else `ok`."""
+    """Status of a finished stream: no result event is `infra`; a budget-stop `subtype` is `stopped`;
+    `is_error` is `error`; else `ok`."""
     event = _result_event(stream)
     if event is None:
         return SessionResult("infra", stdout=stream)
     parsed = parse(stream, "")
+    if event.get("subtype") == _BUDGET_STOP:
+        return SessionResult("stopped", parsed["cost"], parsed["turns"], False, stream)
     if event.get("is_error"):
         text = str(event.get("result", "")).lower()
         return SessionResult("error", parsed["cost"], parsed["turns"],
