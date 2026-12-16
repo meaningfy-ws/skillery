@@ -84,6 +84,9 @@ initiatives:
       - id: initiative-flow
         summary: How an initiative flows through branches, EPIC order and stage PRs.
         starts_after: []
+      - id: branch-discipline
+        summary: One EPIC, one branch, one worktree in one place; a census of strays, a close-out at archive, a roadmap merge driver and worktree setup.
+        starts_after: []
       - id: roadmap-spine
         summary: One roadmap file with a schema, a generated page and derived positions.
         starts_after: []

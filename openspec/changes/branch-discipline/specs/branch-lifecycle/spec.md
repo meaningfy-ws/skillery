@@ -1,0 +1,88 @@
+## ADDED Requirements
+
+### Requirement: One EPIC, one branch, one worktree, in one place
+A live EPIC `<id>` (a change folder under `openspec/changes/` that is not archived) SHALL have at
+most one EPIC branch, `feature/<id>`, and one EPIC worktree, named `<id>`. The worktree SHALL be at
+`<repo>/.worktrees/<id>` for every tool, Orca included, unless the stage 1 spike fails, in which case
+it SHALL be in the one place P-0012 names for that tool (DEC-1). Branch names SHALL use only the
+prefixes `feature/`, `release/` and `hotfix/` (DEC-11).
+
+#### Scenario: Orca creates an EPIC worktree
+- **WHEN** Orca creates a worktree named `branch-discipline` for skillery
+- **THEN** it is at `<repo>/.worktrees/branch-discipline`, on the branch `feature/branch-discipline`
+
+#### Scenario: A second branch for a live EPIC
+- **WHEN** `feat/x` is created while `feature/x` exists for the live EPIC `x`
+- **THEN** the census reports `feat/x` as a duplicate of `feature/x` and as a forbidden prefix
+
+### Requirement: Task branches for parallel builders only
+A stage with one builder SHALL work on `feature/<id>` in the EPIC worktree. A stage that runs
+builders in parallel SHALL give each a task branch `feature/<id>-t<n>-<m>` off `feature/<id>`, in a
+child worktree `<id>--t<n>-<m>`. The lead SHALL merge each task back through a PR into `feature/<id>`
+whose body names `openspec/changes/<id>`, with a merge commit and `--delete-branch`, and SHALL remove
+the child worktree (DEC-5, DEC-6).
+
+#### Scenario: A parallel stage
+- **WHEN** stage 2 of EPIC `x` runs tasks 2.1 and 2.2 in parallel
+- **THEN** each has its own branch `feature/x-t2-1` and `feature/x-t2-2`, each returns by a PR into
+  `feature/x`, and after the stage merges neither branch nor child worktree remains
+
+#### Scenario: A task branch left behind
+- **WHEN** the stage PR of stage 2 has merged and `feature/x-t2-1` still exists
+- **THEN** the census reports it as a task branch whose stage merged
+
+### Requirement: The census reports strays and never deletes
+`make branches` SHALL list every worktree, local branch and remote branch not accounted for by a
+live change, an open PR, a release or hotfix in flight, or `develop`, `main` and `releases`, and
+every worktree with an unpushed commit or a dirty tree. It SHALL read `git worktree list`, never a
+fixed path, and SHALL change nothing. It SHALL run at the bot's session start and in the Assessment
+session (DEC-3, DEC-12).
+
+#### Scenario: A clean repository
+- **WHEN** every branch and worktree belongs to a live change or a base branch, and none has an
+  unpushed commit or a dirty tree
+- **THEN** the census prints one line saying so and exits 0
+
+#### Scenario: The branch of an archived EPIC
+- **WHEN** `feature/x` exists on the remote and `x` is archived
+- **THEN** the census reports `feature/x` as the branch of an archived EPIC
+
+#### Scenario: Work that exists only locally
+- **WHEN** a worktree's branch has a commit that is on neither its remote nor `develop`
+- **THEN** the census reports the worktree, its branch and the number of unpushed commits
+
+### Requirement: The close-out at archive leaves nothing behind
+After an EPIC's archive PR merges, the lead SHALL remove its EPIC worktree and any task worktree,
+delete its local and remote branches, and prune. It SHALL refuse, and name why, when any of them
+holds a commit missing from both its remote and `develop`, or has a dirty tree (DEC-4, I-3).
+
+#### Scenario: A clean close
+- **WHEN** EPIC `x` is archived and `feature/x` is pushed and merged
+- **THEN** the close-out removes the worktree `x` and deletes `feature/x` locally and on the remote
+
+#### Scenario: Unpushed work at close
+- **WHEN** EPIC `x` is archived and its worktree holds one unpushed commit
+- **THEN** the close-out deletes nothing and names the worktree and the commit
+
+### Requirement: Generated roadmap pages merge without conflict
+A merge that touches `docs/development/roadmap.md` or `roadmap.html` on both sides SHALL take the
+generator's output on the merged inputs, through a merge driver that `make worktree-setup` installs.
+When the driver fails, the merge SHALL leave a normal conflict (DEC-8, I-4).
+
+#### Scenario: Two EPICs change the roadmap
+- **WHEN** two branches each change a change folder and regenerate the roadmap, and one is merged
+  into the other
+- **THEN** the merge completes without a conflict and the pages equal the generator's output
+
+#### Scenario: The driver fails
+- **WHEN** the generator exits non-zero during the merge
+- **THEN** the merge stops with a normal conflict on the roadmap pages
+
+### Requirement: A fresh worktree can run the gates
+`make worktree-setup` SHALL make a fresh worktree able to run `make roadmap` and `make validate`,
+by linking `.venv` and `node_modules` from the main checkout, and SHALL install the merge driver. It
+SHALL be skillery's Orca repo setup hook (DEC-8).
+
+#### Scenario: A new worktree
+- **WHEN** a worktree is created and `make worktree-setup` runs in it
+- **THEN** `make roadmap` succeeds there and the roadmap merge driver is configured
