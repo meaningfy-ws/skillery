@@ -52,7 +52,7 @@ def world(tmp_path):
         if state["leak"]:
             proj = home / ".claude" / "projects" / "p"
             proj.mkdir(parents=True)
-            (proj / "s.jsonl").write_text(SECRET)
+            (proj / "s.jsonl").write_text(SECRET if state["leak"] is True else state["leak"])
         return state["result"]
 
     def digest(root, out_dir):
@@ -367,6 +367,14 @@ def test_without_keep_the_record_says_nothing_was_kept(world):
 
 def test_keep_with_a_leaked_login_keeps_nothing(world, tmp_path):
     world.state["leak"] = True
+    keep = tmp_path / "kept"
+    assert scenario_run.main(world.argv + ["--keep", str(keep)], world.deps) == 1
+    final = lines(world)[-1]
+    assert final["kept"] is None and not (keep / final["run_id"]).exists()
+
+
+def test_keep_with_a_leaked_refresh_token_keeps_nothing(world, tmp_path):
+    world.state["leak"] = "rt-FAKE"  # the refresh token, not the access token
     keep = tmp_path / "kept"
     assert scenario_run.main(world.argv + ["--keep", str(keep)], world.deps) == 1
     final = lines(world)[-1]

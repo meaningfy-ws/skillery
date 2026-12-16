@@ -116,7 +116,7 @@ def _keep_run(work_home: Path, dest: Path, deps: Deps) -> Path | None:
     tokens = _login_tokens(work_home)
     home._remove_login(work_home)
     try:
-        return home.keep(work_home, dest, tokens[0] if tokens else "")
+        return home.keep(work_home, dest, tokens)
     except home.HomeError as exc:
         deps.out(f"KEEP {exc}")
         return None

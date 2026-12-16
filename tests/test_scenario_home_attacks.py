@@ -106,6 +106,46 @@ def test_attack_unicode_token_in_a_file_name(tmp_path):
     assert not (tmp_path / "out" / "r").exists()
 
 
+# --- several tokens: the access and the refresh token (D-38) --------------------------------------
+
+REFRESH = "sk-ant-ATTACK-REFRESH-9876543210"
+
+
+def _expect_hit_any(home, dest):
+    assert H.keep(home, dest, [TOKEN, REFRESH]) is None
+    assert not dest.exists(), "a hit on any token must delete the copy"
+
+
+def test_attack_refresh_token_planted_in_work(tmp_path):
+    _expect_hit_any(_home(tmp_path, {"r.txt": REFRESH}), tmp_path / "out" / "r")
+
+
+def test_attack_refresh_token_in_the_git_log_text(tmp_path):
+    home = _home(tmp_path)
+    _commit(home, msg=f"debug {REFRESH}")
+    _expect_hit_any(home, tmp_path / "out" / "r")
+
+
+def test_attack_refresh_token_in_the_transcript(tmp_path):
+    home = _home(tmp_path)
+    (home / ".claude" / "projects" / "p" / "s.jsonl").write_text(REFRESH)
+    _expect_hit_any(home, tmp_path / "out" / "r")
+
+
+def test_clean_copy_with_several_tokens_is_kept(tmp_path):
+    home = _home(tmp_path)
+    dest = tmp_path / "out" / "r"
+    assert H.keep(home, dest, [TOKEN, REFRESH]) == dest
+
+
+@pytest.mark.parametrize("tokens", [[], [TOKEN, ""], ["", REFRESH]])
+def test_every_token_must_be_non_empty(tmp_path, tokens):
+    home = _home(tmp_path)
+    with pytest.raises(H.HomeError):
+        H.keep(home, tmp_path / "out" / "r", tokens)
+    assert not (tmp_path / "out").exists()
+
+
 # --- git and the transcript ----------------------------------------------------------------------
 
 def test_attack_token_in_a_committed_file_name_shown_by_the_git_log(tmp_path):

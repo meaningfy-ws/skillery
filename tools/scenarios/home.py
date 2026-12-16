@@ -155,17 +155,17 @@ def _git_log(work: Path, env: dict) -> str:
     return done.stdout
 
 
-def _holds_token(folder: Path, needle: bytes) -> bool:
-    """True when a name, a symlink target or a file's bytes under `folder` holds the token."""
+def _holds_token(folder: Path, needles: Sequence[bytes]) -> bool:
+    """True when a name, a symlink target or a file's bytes under `folder` holds any of the tokens."""
     for base, dirs, files in folder.walk(follow_symlinks=False):
         for name in [*dirs, *files]:
             path = base / name
-            if needle in name.encode(errors="surrogateescape"):
-                return True
+            texts = [name.encode(errors="surrogateescape")]
             if path.is_symlink():
-                if needle in str(path.readlink()).encode(errors="surrogateescape"):
-                    return True
-            elif path.is_file() and needle in path.read_bytes():
+                texts.append(str(path.readlink()).encode(errors="surrogateescape"))
+            elif path.is_file():
+                texts.append(path.read_bytes())
+            if any(n in t for n in needles for t in texts):
                 return True
     return False
 
@@ -191,13 +191,16 @@ def _destroy(dest: Path) -> None:
         raise HomeError("the kept copy could not be deleted")
 
 
-def keep(home: Path, dest: Path, token: str) -> Path | None:
+def keep(home: Path, dest: Path, tokens: str | Sequence[str]) -> Path | None:
     """Keep a run's evidence at `dest` (D-33, INV-6): `work/` without `.git`, `git log --stat` as
     `git-log.txt`, the transcript folder as `transcript/`. Only after the login is removed.
 
-    Returns `dest`, or None when the scan found the token (the copy is then deleted)."""
-    if not token:
+    `tokens` is one token or every secret of the login (access and refresh); a hit on any of them
+    deletes the copy. Returns `dest`, or None when the scan found one."""
+    needles = [tokens] if isinstance(tokens, str) else list(tokens)
+    if not needles or not all(isinstance(t, str) and t for t in needles):
         raise HomeError("no token to scan for: nothing is kept")
+    needles = [t.encode() for t in needles]
     if (home / ".claude" / CREDENTIALS).exists():
         raise HomeError("the login is still in the home: nothing is kept")
     dest = Path(dest)
@@ -214,7 +217,7 @@ def keep(home: Path, dest: Path, token: str) -> Path | None:
         if transcripts.is_dir():
             shutil.copytree(transcripts, dest / "transcript", symlinks=True)
         _unlock(dest)
-        if _holds_token(dest, token.encode()):
+        if _holds_token(dest, needles):
             _destroy(dest)
             return None
     except OSError as exc:
