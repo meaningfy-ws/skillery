@@ -14,8 +14,7 @@
 - L-1 refuted: Orca created the scratch worktree under `~/orca/workspaces/agent-skills/`, not
   `<repo>/.worktrees`. Task 7.4 settles P-0012 on that result.
 - L-4 refuted: `pr_merged` has no base filter, so task 7.1's precheck alone guards the base.
-
-- The refuted rows are logged as `design.md` D-9: 7.4 amends P-0012 (undo: set the Worktree
+- Logged as D-9 in `evidence/decisions-log.md`: 7.4 amends P-0012 (undo: set the Worktree
   Location and repeat L-1); the precheck alone guards the base. `develop` merged in 2026-12-16.
 
 ## Open
