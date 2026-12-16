@@ -8,7 +8,7 @@
 capabilities:
   - tag: clarity-rubric
     owner: clarity-gate
-    claim_patterns: ["6-criterion rubric", "13-item checklist"]
+    claim_patterns: ["6-criterion rubric", "14-item checklist"]
   - tag: gherkin-authoring
     owner: bdd-gherkin
     claim_patterns: ["Scenario Outline"]

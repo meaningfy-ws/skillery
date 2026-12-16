@@ -29,25 +29,25 @@ Impact lines from `gitnexus impact`, index 62 commits behind HEAD on 2026-12-16.
 
 ## 2. Gate and its agents
 
-- [ ] 2.1 Rewrite the checklist · D-4 · DEC-4 · DEC-5 · small 30
+- [x] 2.1 Rewrite the checklist · D-4 · DEC-4 · DEC-5 · small 30
   Files: `skills/clarity-gate/references/clarity-gate-checklist.md`, `skills/clarity-gate/SKILL.md`, `tests/trigger_probes.yaml`
   Steps: items 10, 12 and 14; *Rows by appetite*; `change-budgets.json`; the description drops the
   count; one positive and one near-miss probe.
   Keep: threshold, weights, rubric. Done when: `wc -c` of the checklist is at most 4,096, and
   `make skill-inventory` and `make lint` leave no diff.
-- [ ] 2.2 Point `gate-runner` at the checklist · D-4 · small 10
+- [x] 2.2 Point `gate-runner` at the checklist · D-4 · small 10
   Files: `agents/gate-runner.md`, `tests/features/agents/gate-runner.feature`, `tests/trigger_probes.yaml`
   Steps: the scenario first; then the description and output name no count; probes.
   Done when: `make bundles`, `make skill-inventory` and `make lint` leave no diff.
-- [ ] 2.3 Add the surplus list to `plan-attacker` · D-4 · DEC-4 · small 10
+- [x] 2.3 Add the surplus list to `plan-attacker` · D-4 · DEC-4 · small 10
   Files: `agents/plan-attacker.md`, `tests/features/agents/plan-attacker.feature`
   Steps: the scenario "a removable row is listed as surplus" first; then the output.
   Keep: the description. Done when: `make lint` is green.
-- [ ] 2.4 Drop the item count in `test-strategy` · D-4 · small 10
+- [x] 2.4 Drop the item count in `test-strategy` · D-4 · small 10
   Files: `skills/test-strategy/references/shaping.md`, `skills/test-strategy/references/inventory.md`, `tests/ownership.yaml`
   Done when: with 2.5, `grep -rnE '13[- ]item|13 items|Tick 13' --exclude-dir=openspec --exclude-dir=bundles .`
   lists nothing.
-- [ ] 2.5 The same in `technical-writing` and the notes · D-4 · small 5
+- [x] 2.5 The same in `technical-writing` and the notes · D-4 · small 5
   Files: `skills/technical-writing/SKILL.md`, `docs/practice/engineering-standards/references/stream-coding-notes.md`
   Done when: as 2.4.
 

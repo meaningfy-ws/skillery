@@ -83,6 +83,11 @@ probes:
     near_miss_of: guardrails
   - probe: "score this spec against the clarity gate before implementation"
     expect: clarity-gate
+  - probe: "check that every section of this plan traces to a seed or a failure case and flag the untraced ones"
+    expect: clarity-gate
+  - probe: "list which sections of this plan could be removed without losing a failure case, as the plan's opponent"
+    expect: epic-planning
+    near_miss_of: clarity-gate
   - probe: "write Gherkin feature files for this acceptance criterion"
     expect: bdd-gherkin
   - probe: "review this change against the cosmic-python layers before the PR"
