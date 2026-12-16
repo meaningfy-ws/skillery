@@ -18,7 +18,7 @@ the old split and half-way through SHALL be read by the same phases (lean-delive
 - **WHEN** a shaping session finishes an EPIC
 - **THEN** its PLAN is derived and gated; the session does not end "shaped, not planned"
 
-#### Scenario: The shape-to-plan boundary
+#### Scenario: The proposal is saved
 - **WHEN** the planner saves `proposal.md` of change `x`
 - **THEN** it asks the owner to `/compact` with the focus line naming `x`, its DEC list and its open questions, and does not compact or reset the session itself
 
@@ -26,7 +26,7 @@ the old split and half-way through SHALL be read by the same phases (lean-delive
 - **WHEN** EPIC `b` follows EPIC `a`, whose PLAN is gated
 - **THEN** the planner asks the owner to `/compact` with a focus line for `b` and continues in the same session
 
-#### Scenario: The owner leaves
+#### Scenario: A reset between EPIC and PLAN
 - **WHEN** the owner ends the session before the PLAN is gated
 - **THEN** a hand-over note with the standard headings carries the work to the next session
 
@@ -64,7 +64,9 @@ DEC-2, D-8).
 - **WHEN** one EPIC is shaped outside any initiative
 - **THEN** its shaping, planning and delivery all sit on its own branch
 
-### Requirement: A PLAN has a size budget by appetite
+## ADDED Requirements
+
+### Requirement: A change has a size budget by appetite
 `proposal.md`, `design.md` and `tasks.md` of an active change SHALL together stay within a budget read
 from the appetite in its `proposal.md`: `TINY` 6 KB, `SMALL` 14 KB, `MEDIUM` 22 KB, `LARGE` 32 KB,
 `VERY LARGE` 44 KB (KB = 1024 raw bytes). `inputs/`, `evidence/` and `specs/` SHALL NOT count. The
@@ -104,6 +106,8 @@ DEC-5, DEC-8; D-1, D-2, D-4).
 #### Scenario: A TINY PLAN with fewer rows and a reason
 - **WHEN** a `TINY` PLAN has 1 anti-pattern row and 1 error-matrix row, and a one-line reason under the table
 - **THEN** the gate asks for no more rows
+
+## MODIFIED Requirements
 
 ### Requirement: The gate checks every write path
 `clarity-gate`'s checklist SHALL ask, within its existing item on placed test cases, that every
@@ -260,3 +264,11 @@ DEC-12; D-9; INV-2).
 #### Scenario: A fully delivered change
 - **WHEN** every task of a listed change is checked
 - **THEN** it goes to `spec-stewardship` for archive and is not rewritten
+
+## REMOVED Requirements
+
+### Requirement: A PLAN has a size budget by appetite
+**Reason**: the budget covers `proposal.md`, `design.md` and `tasks.md` together, and no exempt list
+exists; the new requirement "A change has a size budget by appetite" replaces it, and its scenarios
+are rewritten there (lean-shaping-planning DEC-3, D-1).
+**Migration**: read "A change has a size budget by appetite".
