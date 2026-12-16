@@ -1,4 +1,4 @@
-.PHONY: install validate validate-quiet lint test mods validate-spine fix-spec-links bundles skill-inventory roadmap branches
+.PHONY: install validate validate-quiet lint test mods validate-spine fix-spec-links bundles skill-inventory roadmap branches worktree-setup
 
 install:
 	python3 -m venv .venv && . .venv/bin/activate && pip install -q -r requirements-dev.txt -r requirements-quality.txt
@@ -54,6 +54,12 @@ roadmap:
 # dirty and merged strays; changes nothing, exits 0 (owner: meaningfy-git-workflow).
 branches:
 	python3 skills/meaningfy-git-workflow/scripts/census.py
+
+# worktree-setup = make this worktree able to run the gates: links .venv and node_modules from the
+# main checkout and installs the roadmap merge driver and hooks; idempotent, never over a foreign
+# hook (owner: meaningfy-git-workflow; Orca's repo setup hook).
+worktree-setup:
+	sh skills/meaningfy-git-workflow/scripts/worktree-setup.sh
 
 # validate-spine = the structural gate on the OpenSpec spine (needs node + npx).
 # Kept separate from `validate` so the Python guardrail runs without a node
