@@ -3,12 +3,12 @@
 ## Done
 Stages 1 to 3 (PRs #559, #568, #570) and the score fix #590; task 4.1 (row `A-2`, one cost probe:
 `ok`, $0.27, score 0.0). Re-shaped 2026-12-16 (DEC-21 to DEC-29): main EPIC of the measurement group;
-`evidence-scope`, `evaluate-catalogue` and `context-economy` deferred. PLAN re-derived into stages 4
+`evidence-scope`, `evaluate-catalogue` and `context-economy` parked. PLAN re-derived into stages 4
 to 6, attacked and re-gated: run 3 8.5, run 4 9.1, pass (`evidence/clarity-gate.md`).
 
 ## Decided since the PLAN
-D-15 to D-31 ([evidence/delivery-decisions.md](evidence/delivery-decisions.md)); the re-shape's
-DEC-21 to DEC-29 (`proposal.md`) and D-32 to D-35 (`design.md`).
+D-15 to D-31, in `evidence/decisions-log.md` (Delivery decisions); the re-shape's DEC-21 to DEC-29
+(`proposal.md`) and D-32 to D-35 (`design.md`).
 
 ## Open
 - Stage 4 needs nothing from the owner. Stage 5 runs under `A-2` (11 of 12 runs left, $29.73 of $30);
@@ -17,13 +17,14 @@ DEC-21 to DEC-29 (`proposal.md`) and D-32 to D-35 (`design.md`).
   before *before* intended?), OQ-13 (the fake Langfuse record of stage 3), OQ-3 (Langfuse keys for
   scenario uploads).
 - Live on `develop` until task 4.5 lands: `stage-check` fails gate evidence "not on the head of the
-  diff range", which fails every stage of two or more tasks (`evidence-scope` design D-3).
+  diff range", which fails every stage of two or more tasks (`evidence-scope` D-3).
 
 ## Next
 Stage 4, task 4.2, then 4.3 to 4.8 (no spend); 4.5 first if the stage-check defect bites a delivery.
-Read first: tasks.md §4, design.md D-32, D-33, INV-6, ES D-3 and D-8 (`../evidence-scope/design.md`).
-Re-index GitNexus first (`npx gitnexus analyze --skip-agents-md`): on 2026-12-16 it did not hold
-`tools/scenarios/`.
+Read first: tasks.md §4, design.md D-32, D-33, INV-6, `evidence-scope` D-3 and D-8 (its `design.md`,
+frozen). Re-index GitNexus first (`npx gitnexus analyze --skip-agents-md`): on 2026-12-16 it did not
+hold `tools/scenarios/`.
+Notes: set up with `make install`; the full gates are `make validate` and `make validate-spine`.
 
 ## Prompt
 On a new branch `feature/scenario-runner-stage-4` from `develop`: Start on sonnet. Act as the team

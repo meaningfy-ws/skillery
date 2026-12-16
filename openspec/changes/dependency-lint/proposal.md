@@ -1,25 +1,12 @@
-<!-- STATUS 2026-12-15: SHAPED and PLAN derived (owner away, decisions by recommendation); plan
-     attack folded; gate run 1 8.5 fail, run 2 9.0 pass (evidence/clarity-gate.md).
-     Seeds: ../archive/2026-12-15-economy-rules/inputs/; Q&A: inputs/qa.md.
-     2026-12-16: DEFERRED by owner decision (DEC-15): group C merged into workflow-contract, which
-     took the `loads` reach check and the rendered `requires` (re-audit 3.4). The PLAN's 9.0 no
-     longer holds: re-plan and re-gate on resume. No task starts until the owner resumes it. -->
-
 # EPIC: dependency-lint — an import linter for skills
 
+**Parked:** 2026-12-16. Merged into [`workflow-contract`](../workflow-contract/proposal.md) by the owner (`workflow-contract` DEC-18 to DEC-23; here DEC-15), which took the `loads` reach check and the rendered `requires` (re-audit 3.4). Resumes when `workflow-contract` is archived and the owner resumes it: re-derive the PLAN and re-gate (the gated PLAN, 9.0, is at `1ab93eaf`; `evidence/decisions-log.md`).
+
+**Parents:** the handbook's "The deterministic linter" (dependency layer) and "Anatomy view of Skillery"; SY-1, SY-4, C1, SK-4, CO-1, BU-2, LI-6, LI-7 (`economy-rules` D-2); audit F-7; re-audit item 3.4.
+
 **Starts after:** `workflow-contract` archived, and the owner's resume (DEC-15); `skill-types` is
-archived (2026-12-16). `orca-binding` also edits `tools/repo_lint/registry.yaml`: the later lander
-rebases.
-
-Golden-thread parents: the handbook's "The deterministic linter" (dependency layer), "Anatomy view
-of Skillery", SY-1, SY-4, C1, SK-4, CO-1, BU-2, LI-6, LI-7; audit F-7; re-audit item 3.4
-(`../economy-rules/inputs/`). Ids: `../economy-rules/design.md#d-2-the-id-set`.
-
-## Appetite
-
-**LARGE.** A new lint layer of six checks over one reference graph, one legacy check moved onto the
-check contract, `requires` rendered into every installed `plugin.json`, and a generated anatomy
-view. The migration of the catalogue's references is cut out (DEC-5).
+archived (2026-12-16). A sibling that also edits `tools/repo_lint/registry.yaml` then: the later
+lander rebases.
 
 ## Why
 
@@ -28,6 +15,31 @@ installing `meaningfy-building` leaves out `meaningfy-architecture` while its sk
 to load architecture skills. Today's lint sees only the `**Delegates:**` line; 39 skills name
 skills of bundles they do not require elsewhere in their text (`inputs/qa.md`, measurements), and
 nothing draws the catalogue's shape from the repository.
+
+## Appetite
+
+**LARGE.** A new lint layer of six checks over one reference graph, one legacy check moved onto the
+check contract, `requires` rendered into every installed `plugin.json`, and a generated anatomy
+view. The migration of the catalogue's references is cut out (DEC-5). Since DEC-15 the rendering
+lives in `workflow-contract`.
+
+## Open
+
+- [ ] T-1 On resume, re-derive and re-gate the PLAN (at `1ab93eaf`): task 1.4 drops the `loads`
+  kind (`workflow_refs_resolve` owns it), task 3.1 stays moved to `workflow-contract` tasks 2.8 and
+  2.9, 3.4 drops the CHANGELOG install line, 3.5 reads `openspec/roadmap.yaml` (the roadmap page is
+  generated), the design's line numbers are re-read (`lint.py` `CORE_BUNDLE` is l.272,
+  `bundle_requirements` l.580 on 2026-12-16), the spec deltas are re-read against
+  `workflow-contract`'s archived specs.
+- [ ] T-2 The owner decides when to resume; `reference-sorting` and `phase-coverage` wait on this
+  EPIC (the lead keeps them in the roadmap's deferred group).
+- [ ] T-3 The owner validates DEC-2 to DEC-14 and signs off the scenarios, including the two
+  @manual ones.
+- [ ] T-4 Open questions: the owner's `due` dates for the three advisory rows, at the stage-2 merge
+  (DEC-14); an id for the layer rule (DEC-13); three copies of `CORE_BUNDLE` (`gen.py`, `lint.py`,
+  `skill_inventory.py`), one later direct fix points the two older ones at `bundle_gen.CORE_BUNDLE`.
+  The install-change approval and its desktop check moved with the rendering (`workflow-contract`
+  OQ-5).
 
 ## Solution outline
 
@@ -47,61 +59,55 @@ generated from the same graph and cannot drift.
 
 ## Key decisions
 
-DEC-1 is the handbook's (2026-12-14); DEC-2 to DEC-11 are by recommendation (owner away,
-2026-12-15), to validate; reasoning in `inputs/qa.md`.
+DEC-1 is the handbook's; DEC-2 to DEC-14 are to validate (reasoning in `inputs/qa.md`).
 
 - **DEC-1** The anatomy view is generated from the lint graph, Mermaid, no LinkML (handbook).
-- **DEC-2** (by recommendation) Hard edges are the `**Delegates:**` line, a phase's `loads` and an
-  agent's `skills:`; a `**Related:**` line is soft; any other backticked skill name in `SKILL.md`
-  or `references/` (also `<bundle>:<skill>`) is a mention, which SK-4 allows only into its own
-  bundle, core or a required bundle. Rejected: all prose hard (no soft form left), a verb heuristic
-  (fragile), prose ignored (F-7 stays).
-- **DEC-3** (by recommendation) The legacy `bundle_requirements` moves onto the check contract as
-  `bundle_graph` (SY-4), `core_independent` (CO-1) and `hard_refs_declared` (BU-2), all blocking
-  (`../lint-contract/design.md#decisions` D-7; its OQ-4). Rejected: extending the legacy function.
-- **DEC-4** (by recommendation) `skill_mentions_declared` (SK-4), `layer_direction` and
-  `phase_coverage` (LI-6) land advisory, owner `epic-planner`, `due` the commit date plus 14 days
-  (`../workflow-contract/design.md#open-questions` OQ-2 precedent). Rejected: blocking now.
-- **DEC-5** (by recommendation; a logged re-shape of outline item 6) The migration leaves this EPIC:
-  the 39 skills' mentions, the two mention cycles, core's outward mentions and the 14 upward edges
-  go to `reference-sorting`; the 40 orphan phases and 18 orphan skills to `phase-coverage`. Both
-  join the roadmap as candidates. Reason: R-0022 (`inputs/qa.md`, measurements). Rejected: sorting
-  here (VERY LARGE).
-- **DEC-6** (by recommendation) Rendered form: each non-core `plugin.json` gets `dependencies`:
+- **DEC-2** Hard edges are the `**Delegates:**` line, a phase's `loads` and an agent's `skills:`; a
+  `**Related:**` line is soft; any other backticked skill name in `SKILL.md` or `references/` (also
+  `<bundle>:<skill>`) is a mention, which SK-4 allows only into its own bundle, core or a required
+  bundle. Not: all prose hard (no soft form left), a verb heuristic (fragile), prose ignored (F-7
+  stays).
+- **DEC-3** The legacy `bundle_requirements` moves onto the check contract as `bundle_graph`
+  (SY-4), `core_independent` (CO-1) and `hard_refs_declared` (BU-2), all blocking
+  (`lint-contract` D-7; its OQ-4). Not: extending the legacy function.
+- **DEC-4** `skill_mentions_declared` (SK-4), `layer_direction` and `phase_coverage` (LI-6) land
+  advisory, owner `epic-planner`, `due` the owner's date (DEC-14). Not: blocking now; `due` the
+  commit date plus 14 days (`workflow-contract` OQ-2 precedent).
+- **DEC-5** The migration leaves this EPIC: the 39 skills' mentions, the two mention cycles, core's
+  outward mentions and the 14 upward edges go to `reference-sorting`; the 40 orphan phases and 18
+  orphan skills to `phase-coverage`. Both join the roadmap as candidates. Because: R-0022
+  (`inputs/qa.md`, measurements). Not: sorting here (VERY LARGE).
+- **DEC-6** Rendered form: each non-core `plugin.json` gets `dependencies`:
   `meaningfy-core@meaningfy-skillery`, then its `requires` in file order, same form; core gets none;
-  `bundles.yaml` keeps core implicit. Rejected: core in `requires` (two homes), the marketplace
-  entry (one home is enough), version ranges (one `VERSION`, tags `vX.Y.Z`).
-- **DEC-7** (by recommendation) The layer rule reads hard edges only: a practice, policy or
-  template never delegates to a methodology; methodology to methodology is allowed. It cites `SY-4`
-  until the owner assigns an id. Rejected: mentions too; forbidding methodology hand-offs.
-- **DEC-8** (by recommendation) LI-6 is one check: an orphan phase loads no practice, policy,
-  template or external skill; an orphan skill is a practice, policy or template that no default
-  phase loads and no agent preloads; a hidden procedure is exempt. Rejected: two checks.
-- **DEC-9** (by recommendation) The view is `docs/development/anatomy.md`, written by a generator
-  that calls the checks' own graph function, run by `make skill-inventory`; a drift test fails CI.
-  Rejected: reading the lint JSON (findings only), a new make target, Graphviz (a tool to install).
-- **DEC-10** (by recommendation) External skills (`dependencies.yaml`, workflow-contract DEC-3) sit
-  outside the bundle graph and are reported exempt; `EXTERNAL_SKILLS` in `lint.py` is untouched.
-- **DEC-11** (by recommendation) The modified living requirement is `catalogue-governance`'s
-  "Bundles declare the bundles they require", not `catalogue-model` as the sliced stub said.
-- **DEC-15** DEFERRED 2026-12-16 by owner decision: merged into `workflow-contract` (its DEC-18 to
-  DEC-22; record `../workflow-contract/inputs/qa.md#round-5-2026-12-16-group-c-merge`).
-  - *What moved:* the `loads` half of DEC-2's hard edges, as a reach rule inside
-    `workflow_refs_resolve` (SK-4), and DEC-6's rendered `dependencies` (design D-5, INV-3, RISK-1
-    to RISK-3, task 3.1, the requirement "Required bundles are rendered into the installed
-    manifest" and its four scenarios, the rendering sentence and scenario "Core is rendered
-    explicitly" of the `catalogue-governance` delta).
-    The defect of re-audit 3.4 is fixed there (its tasks 2.8 and 2.9).
-  - *What stays:* the reference graph, the port of `bundle_requirements` to `bundle_graph`,
-    `core_independent` and `hard_refs_declared`, the three advisory checks, the anatomy view, DEC-5
-    and its two roadmap candidates `reference-sorting` and `phase-coverage`, which wait on this EPIC.
-  - *What changes on resume:* `hard_refs_declared` reads `delegates` and `preload` only (`loads` is
-    `workflow_refs_resolve`'s, so no edge is reported twice); the graph still carries `loads` edges
-    for `phase_coverage` and the view; DEC-4's "due plus 14 days" is superseded by DEC-14 (the
-    owner's date); line numbers in `design.md` are re-read; the PLAN is re-derived and re-gated.
-  - *What resumes it:* `workflow-contract` archived and the owner's decision to resume.
-  - The reason for the deferral: the merge would make one VERY LARGE EPIC (R-0022, R-0021); the
-    parts that read the workflow contract or fix the user-visible defect went to the main EPIC.
+  `bundles.yaml` keeps core implicit. Not: core in `requires` (two homes), the marketplace entry
+  (one home is enough), version ranges (one `VERSION`, tags `vX.Y.Z`).
+- **DEC-7** The layer rule reads hard edges only: a practice, policy or template never delegates to
+  a methodology; methodology to methodology is allowed. It cites `SY-4` until the owner assigns an
+  id. Not: mentions too; forbidding methodology hand-offs.
+- **DEC-8** LI-6 is one check: an orphan phase loads no practice, policy, template or external
+  skill; an orphan skill is a practice, policy or template that no default phase loads and no agent
+  preloads; a hidden procedure is exempt. Not: two checks.
+- **DEC-9** The view is `docs/development/anatomy.md`, written by a generator that calls the checks'
+  own graph function, run by `make skill-inventory`; a drift test fails CI. Not: reading the lint
+  JSON (findings only), a new make target, Graphviz (a tool to install).
+- **DEC-10** External skills (`dependencies.yaml`, `workflow-contract` DEC-3) sit outside the bundle
+  graph and are reported exempt; `EXTERNAL_SKILLS` in `lint.py` is untouched.
+- **DEC-11** The modified living requirement is `catalogue-governance`'s "Bundles declare the
+  bundles they require", not `catalogue-model` as the sliced stub said.
+- **DEC-12** Spec deltas are written inline at LARGE: the lead forbade subagents in the session
+  that derived the PLAN (precedent `workflow-contract` D-10).
+- **DEC-13** `layer_direction` cites `SY-4` beside `bundle_graph`: the catalogue has no layer id
+  (DEC-7); the owner may assign one (T-4).
+- **DEC-14** Advisory `due` is set by the owner at the stage-2 merge; promotion to blocking belongs
+  to the later EPICs `reference-sorting` and `phase-coverage`, named in each row's `owner`.
+- **DEC-15** (owner, 2026-12-16) Deferred: merged into `workflow-contract`
+  (`workflow-contract` DEC-18 to `workflow-contract` DEC-22, its Q&A round 5). It took the `loads` half of DEC-2's hard edges, as a reach
+  rule inside `workflow_refs_resolve` (SK-4), and DEC-6's rendered `dependencies`, the fix for
+  re-audit 3.4 (its tasks 2.8 and 2.9). The reference graph, the three blocking and three advisory
+  checks, the anatomy view and DEC-5 stay here; `reference-sorting` and `phase-coverage` wait on
+  this EPIC. On resume `hard_refs_declared` reads `delegates` and `preload` only, so no edge is
+  reported twice; the graph keeps `loads` edges for `phase_coverage` and the view. Because: merged
+  whole it would be one VERY LARGE EPIC (R-0022, R-0021). Not: absorbing it whole.
 
 ## Rabbit-holes
 
