@@ -1,16 +1,18 @@
 ## ADDED Requirements
 
-### Requirement: A merged stage starts the next session from the repository
+### Requirement: A stall sweep starts the stage an event missed
 
-A scheduled local automation SHALL start a fresh lead session only when its precheck finds, on the
-base branch, a change whose `handover.md` `## Next` names a task still open in that change's
-`tasks.md`. No session SHALL stay alive only to wait for a merge (`design.md#d-5`, `#d-7`; DEC-5,
-DEC-6).
+The system SHALL run a scheduled sweep (a bot automation, or a project automation where spike S-9
+refutes the bot kind) that starts a fresh lead only for an eligible change that is not live and whose `handover.md`
+`## Next`, read through `check-handover.py`, names a task still open in `tasks.md` on the base
+branch. A change is eligible when its roadmap row, column 5, starts with `delivering`. The sweep is
+a catch-up, not a second path for a normal merge, and it starts no stage 1. No session SHALL stay
+alive only to wait for a merge (`design.md#d-5`, `#d-7`; DEC-18, DEC-19, DEC-21).
 
-#### Scenario: A stage merges with a next stage named
+#### Scenario: A merge missed while Orca was closed
 
-- **WHEN** the PR of stage 1 merges and the merged `handover.md` names task 2.1, open in `tasks.md`
-- **THEN** the next tick starts one lead, which delivers stage 2 from the note
+- **WHEN** stage 1 of `demo` merged while Orca was closed, the base holds its note naming task 2.1 open in `tasks.md`, the base head is green, no PR names the change and its worktree is clean and idle for the stale period (`design.md` Example 1)
+- **THEN** the next tick starts one lead, which claims task 2.1 and delivers stage 2 from the note
 
 #### Scenario: The last stage merges
 
@@ -19,9 +21,9 @@ DEC-6).
 
 ### Requirement: Each named task starts one session
 
-Every lead session, started by the automation or by hand from the hand-over Prompt, SHALL first
-claim the change and the named task; a claimed task SHALL NOT start a session again until it is
-released (`design.md#d-5`; INV-1).
+Every starter SHALL first claim the change and the named task, whether it is the bot's event session,
+the sweep's session or a manual start from the hand-over Prompt; a claimed task SHALL NOT start a
+session again until it is released (`design.md#d-5`; DEC-20; INV-1).
 
 #### Scenario: The same task on the following tick
 
@@ -30,8 +32,13 @@ released (`design.md#d-5`; INV-1).
 
 #### Scenario: A manual start after the automatic one
 
-- **WHEN** the developer starts a session from the Prompt while the automatic lead holds the claim
+- **WHEN** the developer starts a session from the Prompt while an automatic lead holds the claim
 - **THEN** the manual session's claim prints nothing and it ends
+
+#### Scenario: A bot-started stage is not swept
+
+- **WHEN** the bot's `github.pr_merged` rule started the stage at 10:01 and claimed it, and the sweep runs at 11:00 (`design.md` Example 3)
+- **THEN** the sweep finds the claim and the fresh note commit, treats the change as live, and starts nothing
 
 ### Requirement: No stage starts on a red base or from an unmerged note
 
@@ -50,10 +57,11 @@ or `timed_out`, or when the note naming the task exists only on a feature branch
 
 ### Requirement: A stalled EPIC restarts only when nothing is writing
 
-The precheck SHALL start a lead for a `delivering` EPIC whose note names an open task only when it
-is not live: no open PR names it, its `feature/<id>` worktree is clean and idle for the stale
-period, and no Orca terminal is in it. A stale claim SHALL be reclaimed; a started session SHALL
-reuse that worktree (`design.md#d-5`, `#d-9`; DEC-15; INV-1, INV-5).
+The precheck SHALL start a lead for an eligible EPIC (roadmap row column 5 starts with `delivering`)
+whose note names an open task only when it is not live: no open PR names it, its `feature/<id>`
+worktree is clean and idle for the stale period, and no Orca terminal is in it. A stale claim SHALL
+be reclaimed; a started session SHALL reuse that worktree (`design.md#d-5`, `#d-9`; DEC-15, DEC-19;
+INV-1, INV-5).
 
 #### Scenario: A crashed session
 
@@ -67,7 +75,7 @@ reuse that worktree (`design.md#d-5`, `#d-9`; DEC-15; INV-1, INV-5).
 
 #### Scenario: A deferred EPIC
 
-- **WHEN** the roadmap marks the EPIC deferred or waiting
+- **WHEN** the roadmap row of the EPIC does not start with `delivering`, for example it is deferred or waiting
 - **THEN** no session is started whatever its note says
 
 ### Requirement: The sweep stays within a daily and a concurrent cap
@@ -85,16 +93,6 @@ when the fresh claims reach the concurrent cap (`design.md#d-5`; DEC-16; INV-5).
 - **WHEN** two fresh claims exist and a third EPIC is stalled
 - **THEN** no session is started
 
-### Requirement: The live bot rule is retired before the automation is installed
-
-The `skillery-lead` rule on `github.pr_merged` SHALL be disabled before the local automation is
-installed, because only the automation claims a task (`design.md#d-8`; DEC-14).
-
-#### Scenario: Installing the automation
-
-- **WHEN** the developer follows the install steps of `docs/environment/orca.md`
-- **THEN** the first step disables the bot rule and the second renders the automation
-
 ### Requirement: A worker plays a catalogue agent from its spec
 
 A worker started by the lead SHALL receive a spec made of one header line, the body of the named
@@ -111,13 +109,18 @@ missing agent file or model SHALL stop the start (`design.md#d-3`; DEC-9, INV-3)
 - **WHEN** the agent file named for a worker does not exist
 - **THEN** no spec is written and no worker is started
 
-### Requirement: The binding stays on the developer's machine
+### Requirement: The rendered sweep command is schedule-driven and stays local
 
-The automation SHALL be a project automation of the local Orca with a schedule and a precheck; it
-SHALL NOT be a bot, an event rule, a paired server or a channel that sends its results out of the
-machine (X-9; `design.md#d-7`, INV-4).
+The rendered sweep command SHALL carry a schedule and a precheck and SHALL NOT carry an event
+(`--on`), a PR results target (`--results-to thread`), a pairing code or a remote environment; the
+bot kind SHALL report to the bot's chat (X-9; `design.md#d-7`; DEC-18, DEC-19; INV-4).
 
-#### Scenario: The rendered automation
+#### Scenario: The rendered bot sweep
 
-- **WHEN** the developer renders the automation for a repository
-- **THEN** the command names a provider, a schedule, a precheck and the repository path, and names no bot, event, results target or server
+- **WHEN** the developer renders the sweep for the bot kind
+- **THEN** the command names a trigger schedule, a precheck and the repository path, reports to the bot's chat, and names no `--on`, `--results-to thread`, pairing code or environment
+
+#### Scenario: The rendered project sweep
+
+- **WHEN** the developer renders the sweep for the project kind after S-9 is refuted
+- **THEN** the command names a provider, a schedule, a precheck and the repository path, and names no event, results target, pairing code or environment

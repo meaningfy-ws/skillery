@@ -1,5 +1,7 @@
 # context-economy: evidence stage
 
+**Parked:** 2026-12-16. Merged into [`scenario-runner`](../scenario-runner/proposal.md) by the owner (`scenario-runner` DEC-21 to DEC-29). Resumes when the owner chooses a lever or says yes to the `omitClaudeMd` verification, each as its own SMALL EPIC. What moved and what stays: `evidence/decisions-log.md`.
+
 **Parents:** none
 **Starts after:** none
 
@@ -17,9 +19,16 @@ None: an evidence stage, with no PLAN. Its measurements are the first baseline o
 
 ## Open
 
-- Re-measure against the baseline a week after 14 Dec 2026; then decide which lever becomes an EPIC.
-- Which skillery agents get `omitClaudeMd` (an agent change: failure case, Gherkin scenario,
-  `make bundles`), decided per agent, belongs to the EPIC `agent-contract`.
+- [ ] T-1 Re-measure the token anatomy against the 2026-12-14 baseline with
+  `evidence/token_anatomy.py` (no model spend; due about 2026-12-21).
+- [ ] T-2 The owner chooses which lever, if any, becomes an EPIC (session length and compact window
+  in `project-setup`'s templates; what subagents inherit; start-up load).
+- [ ] T-3 The `omitClaudeMd` verification on a shipped agent (`agent-contract` task 4.1, skipped
+  under X-12, `agent-contract` D-19): two runs of one prompt on `plan-attacker`, with and without
+  the key; needs the owner's yes to the spend; on a pass, the four read-only agents set the key in
+  a SMALL EPIC.
+- [ ] T-4 Not proven yet: a path-scoped rule's cost once loaded; whether the 100,000 compact window
+  lowers the compaction share.
 
 ## Not in this stage
 

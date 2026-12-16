@@ -1,6 +1,6 @@
 # EPIC: workflow-contract — one session, one phase, one stated goal
 
-**Parents:** the handbook's "Iteration contract", "Where workflows live" and "What each type adds" (SK-4, SK-6, SK-7, SK-12, SY-2, CO-2, C2, R1, R2), audit F-2, F-10, F-12, re-audit 2.10 and 3.1 (`../economy-rules/inputs/`); X-1, X-2, X-4, X-6, X-8, X-10, X-11, X-12; the archived `workflow-engine` and `stage-sessions`
+**Parents:** the handbook's "Iteration contract", "Where workflows live" and "What each type adds" (SK-4, SK-6, SK-7, SK-12, SY-2, CO-2, C2, R1, R2), audit F-2, F-10, F-12, re-audit 2.10, 3.1 and 3.4 (`../economy-rules/inputs/`); BU-2 (since DEC-18); X-1, X-2, X-4, X-6, X-8, X-10, X-11, X-12; the archived `workflow-engine` and `stage-sessions`; `dependency-lint` DEC-6 and D-5 (moved here by DEC-19)
 **Starts after:** `lint-contract` archived
 
 ## Why
@@ -12,30 +12,41 @@ session cannot know what to read, R2 is checked only in prose, and `orca-binding
 read. The schema is a TypeScript type inside the navigator bundle, while CO-2 wants it defined once
 in core.
 
+A phase's `loads` is only useful if the loaded skill is installed. Today no installed bundle
+declares a dependency: `requires` never reaches a `plugin.json` (re-audit 3.4, verified 2026-12-16:
+0 of 9 manifests), so installing `meaningfy-building` leaves out `meaningfy-architecture`, whose
+skills building's workflows and skills name.
+
 ## Appetite
 
-**LARGE.** A schema is defined once in core and gains fields; navigator reads them; the 9 default
-workflow files (50 phases) migrate; six checks land on the lint contract. Shares `tools/repo_lint/`
-with `skill-types` and `agent-contract`, and `skills/guardrails/assets/schemas/` with
-`agent-contract`: all start, the later ones rebase. Q&A: `inputs/qa.md`.
+**VERY LARGE** (DEC-24). A schema is defined once in core and gains fields; navigator reads them; the 9 default
+workflow files (50 phases) migrate; six checks land on the lint contract; since the re-shape
+(DEC-18) one check also reads `bundles.yaml` and the bundle generator renders `requires` into the
+installed manifests: no new check, one generator function (DEC-18). Shares
+`tools/repo_lint/` (`registry.yaml`, `checks/`) with the deferred `dependency-lint`: the later
+lander rebases. Q&A: `inputs/qa.md`.
 
 ## Solution outline
 
 Outcome: every phase of every default workflow states what it loads, its proponent and opponent, its
 model and its next session, beside the done condition it already has, so a session can read only
-what its phase loads and Orca has something to sequence.
+what its phase loads and Orca has something to sequence; and what a phase loads is installed with
+the bundle that owns the workflow.
 
 1. One JSON Schema in core for the whole workflow file; navigator's validator is pinned to it and
    accepts the new keys.
 2. Per phase: `loads`, `proponent`, `opponent`, `model`, `next`; per workflow a `decisions` policy;
    identical review entries written once.
 3. The 9 default files migrate; the checks turn blocking when they pass.
+4. A `loads` skill sits in the workflow's bundle, core, a required bundle or `dependencies.yaml`
+   (SK-4); each installed non-core manifest declares core and its `requires` (BU-2).
 
 ## Key decisions
 
 DEC-1 comes from the handbook; DEC-2 to DEC-17 are by recommendation (owner away, 2026-12-15), to
 validate; DEC-12 follows a lead decision after the plan attack; DEC-2, DEC-11, DEC-14 and DEC-15
-are decided by the owner (X-11, 2026-12-15). The reasoning is in `inputs/qa.md`.
+are decided by the owner (X-11, 2026-12-15). DEC-18 to DEC-23 come from the owner's group C merge
+(2026-12-16), by recommendation, to validate. The reasoning is in `inputs/qa.md`.
 
 - **DEC-1** One phase per session is the default unit; a delivery stage is one session inside
   `apply` (handbook, iteration contract; `stage-sessions` DEC-1).
@@ -75,18 +86,39 @@ are decided by the owner (X-11, 2026-12-15). The reasoning is in `inputs/qa.md`.
   "standard library and PyYAML only". Not: a subset interpreter.
 - **DEC-16** Phases with no opponent source name a post-MVP id: release's six phases
   `release-opponents`, documentation's phases other than `cold-read` `docs-opponents`, devops
-  phases with no source `devops-opponents` (all in `docs/development/roadmap.md`, the lead adds the
-  third); epic-delivery `ready` names `{role: gate-reader}`, since its done condition is the gate's
+  phases with no source `devops-opponents` (all three ids of `openspec/roadmap.yaml`, DEC-20; one
+  EPIC since DEC-23); epic-delivery `ready` names `{role: gate-reader}`, since its done condition is the gate's
   evidence. Not: reusing `review-profiles` (skill-level, not phase).
 - **DEC-17** A `next` entry back to its own phase (`apply` → `apply`) is a loop note only: no reader
   acts on it in this EPIC. Not: a loop trigger.
+- **DEC-18** This EPIC is the main one of group C; `dependency-lint` is deferred with its folder
+  kept. It absorbs only what reads the workflow contract or is needed for what a phase loads to be
+  installed (R-0021, R-0022); the appetite is DEC-24's. Not: `dependency-lint` main (it would strand
+  stages 2 to 4 here and re-plan a delivering EPIC); both whole (VERY LARGE).
+- **DEC-19** Moved in from `dependency-lint`: (a) the `loads` half of its hard edges, as a reach rule
+  inside `workflow_refs_resolve` (SK-4: a named skill exists in its bundle or a declared
+  dependency), not a new check; (b) its rendering of `requires` into each non-core `plugin.json`
+  (its DEC-6, D-5, INV-3, RISK-1 to RISK-3, the two @manual scenarios), the fix for re-audit 3.4.
+  Not: the reference graph and the five other checks, the anatomy view.
+- **DEC-20** `none_yet` resolves against the epic ids of `openspec/roadmap.yaml`, the one source
+  since `roadmap-spine`. Not: reading the generated page.
+- **DEC-21** Issue 574 item 1 (the schema accepts `{name, gates}` without `extends`, an INV-1 gap)
+  is fixed in stage 2; items 2 to 7 stay in the issue (R-0012 todo).
+- **DEC-22** The new work lands in stage 2 (the next stage), so the defect is fixed first and no
+  stage is added; `orca-binding` waits no extra session. Not: a stage 5.
+- **DEC-23** DEC-16's three post-MVP ids and `design-opponents` are one EPIC, `phase-opponents`:
+  every `none_yet` that named `release-opponents`, `docs-opponents`, `devops-opponents` or
+  `design-opponents` names `phase-opponents`; `commercial-opponents` stays (deferred with
+  `commercial-portfolio`). Not: keeping the four old ids as aliases (two names for one EPIC).
+- **DEC-24** (owner, 2026-12-16) Appetite VERY LARGE: the re-shape (DEC-18 to DEC-23) took the
+  lean PLAN to about 42 KB, over the LARGE budget. Not: splitting the `requires` rendering back out
+  into `dependency-lint`; a deferred lean pass.
 
 ## Rabbit-holes
 
 - Navigator rework: only the validator's accepted keys and the review alias change (X-10).
 - Filling opponents that do not exist yet: a phase names `none_yet` with the EPIC that fills it;
-  `commercial-opponents`, `design-opponents`, `release-opponents` and `docs-opponents` fill them
-  later.
+  `phase-opponents` and `commercial-opponents` fill them later (DEC-23).
 - Encoding navigator's cross-field rules in JSON Schema: they stay in navigator (`design.md`).
 
 ## No-gos
@@ -98,17 +130,23 @@ are decided by the owner (X-11, 2026-12-15). The reasoning is in `inputs/qa.md`.
 - No change to phase detection, plan drift, gates, the fresh offer or any session-close behaviour
   (X-10, DEC-12).
 - No new required field for repository overrides (DEC-6).
+- No reference graph, mention, layer or coverage check, no anatomy view, no port of the legacy
+  `bundle_requirements` (deferred in `dependency-lint`, DEC-18).
+- No new `requires` entry, no re-bundling, no version range or marketplace-entry dependency
+  (`dependency-lint` DEC-6, kept).
 
 ---
 
 ## What Changes
 
 - `skills/guardrails/assets/schemas/workflow.schema.yaml` (new); `requirements-dev.txt` and
-  `.github/workflows/validate.yml` (today `pip install pyyaml pytest`) gain `jsonschema`.
+  `.github/workflows/validate.yml` carry `jsonschema` (stage 1, already present).
 - `mods/navigator/types.d.ts`, `lib/workflow.ts` (new optional keys, `same_as`), their tests.
 - The 9 `skills/*/assets/workflows/*.workflow.json`.
 - `tools/repo_lint/checks/workflow_contract.py`, six `registry.yaml` rows and fixtures.
-- `docs/development/mods.md`, `docs/development/workflows.md`, `CHANGELOG.md`.
+- `tools/bundle_gen/gen.py` renders `dependencies`; the 8 non-core `bundles/*/.claude-plugin/plugin.json`
+  regenerated. Installing a bundle then installs core and its required bundles.
+- `docs/development/mods.md`, `workflows.md`, `governance.md`, `CHANGELOG.md`.
 
 ## Capabilities
 
@@ -119,9 +157,13 @@ None.
 ### Modified Capabilities
 
 - `workflow-definitions`: the schema's home, the phase contract fields, the decision policy, review
-  aliases.
+  aliases, the reach of `loads`.
+- `catalogue-governance`: gains "Required bundles are rendered into the installed manifest",
+  moved from `dependency-lint`'s `skill-dependencies` delta (DEC-19).
 
 ## Impact
 
 Core (`guardrails` assets), navigator, Skillery tooling and CI, and every bundle that owns a workflow
-(building, architecture, legal, devops, sales, core) through its workflow file.
+(building, architecture, legal, devops, sales, core) through its workflow file. Every installed
+non-core bundle: its manifest declares its dependencies, so an install pulls them (owner approves
+before the release, RISK-7).

@@ -41,3 +41,29 @@ Scenario sign-off by the owner: skipped (R-0033); the scenarios are the spec del
 `#### Scenario:` blocks.
 Accepted gaps: the item-12 residual (ids resolved through the legend) and the `devops-opponents`
 roadmap row, both by recommendation (owner away), to validate.
+
+## Re-gate after the group C re-shape (2026-12-16)
+
+Re-shape logged as `proposal.md` DEC-18 to DEC-22 (dependency-lint deferred, its reach rule and
+the `requires` rendering moved here; round 5 in `inputs/qa.md#round-5-2026-12-16-group-c-merge`).
+Stage 1 untouched; stage 2 gains tasks 2.6 to 2.9; stage 4 grows.
+
+- Readiness check (lightweight, inline): appetite LARGE kept, no-gos extended, every new decision a
+  `DEC-`. Pass. The `devops-opponents` residual above is closed (the id is in `openspec/roadmap.yaml`;
+  RISK-6 closed).
+- Plan attack (plan-attacker): 5 sinking assumptions, 6 counterexamples, all folded: D-17 full-file
+  `anyOf` branch (S1); source-file crash rules (S2); owning skill, externals, bundle reach (S3);
+  install proof as task 2.9 with plan B (S4); a transitive case in 2.6 (S5); archive exclusion,
+  core dedupe, INV-3 scope, PR body cites issue 574, `workflow_schema` expect (M1-M6).
+- run 1, 2026-12-16, 8.6/10, fail (gate-runner). Gaps: G1 no `@manual` install scenario; G2 INV-6
+  without per-path labels; G3 unparseable source files and wrong-type nodes; G4 2.6 trees not
+  enumerated; G5 D-15 order and Example 2 wording; G6 owning skill, `skills[]` kind, fixture keys;
+  G7 2.9 commands; G8 stale texts (tasks.md re-derive note, D-10 count, proposal header, byte
+  count); G9 anchors on 2.1-2.4 and 4.1, DL anchors in the legend.
+- run 2, 2026-12-16, 9.0/10, pass (planner, inline, on G1-G9 only; R-0005). Each gap fixed in
+  `design.md` (D-5, D-15, D-17, INV-6, error matrix, legend), `tasks.md` (2.1-2.9, 4.1, re-derive
+  note) and the spec deltas (`catalogue-governance` `@manual` scenarios). No new gap; `design.md`
+  16,211 bytes (budget 16,384).
+
+Accepted gaps: none new. To validate by the owner: DEC-18 to DEC-22 (OQ-7), the install change and
+the synced-copy check (OQ-8). Scenario sign-off: pending (owner), as R-0033 above.

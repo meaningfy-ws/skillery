@@ -1,0 +1,10 @@
+# Decisions log: roadmap-lead
+
+## Shaping and planning
+
+2026-12-16 · DEC-1 to DEC-15 · Shaped from the merge of `orca-binding`, `branch-discipline` and the `acceptance-report` row, one round with the owner (`inputs/qa.md`, `inputs/merge-2026-12-16.md`) · the owner asked for one roadmap-driven lead. DEC-5 to DEC-8 and DEC-15 are by recommendation, to validate.
+2026-12-16 · D-1 to D-8 · PLAN derived; the plan attack (15 findings, 2 critical) folded in: `ready` needs archived dependencies, a `close` item for delivered EPICs, claim before update, release before merge, attempts counted toward the cap, plan PRs opened as drafts and set back to draft on any refused merge, the owner's `answer` Prompt, spike checks L-4 and L-5 · the attack found double starts, stalls and hourly loops.
+2026-12-16 · D-7 · The caps are flags set at install rather than DEC-12's approvals row · nothing runs outside skillery; to validate in the closing round.
+2026-12-16 · closing round · answered · The owner validated DEC-8 (ready is consent), DEC-15 (`roadmap-dates` starts after none; DEC-15 rewritten in place, its proposal and yaml row aligned), D-7's caps as install flags (DEC-12 rewritten in place), RISK-1 to RISK-9, and DEC-5 to DEC-7. Scenario sign-off was skipped under R-0033; task 7.5's acceptance demo is the owner's check · the closing decision round.
+
+## Delivery decisions

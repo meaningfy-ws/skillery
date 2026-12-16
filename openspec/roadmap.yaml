@@ -26,10 +26,6 @@ groups:
 # Tickets with no change folder; `number` (the GitHub issue) is optional. An issue names the
 # initiative it sits under; one that names none is listed under "General".
 issues:
-  - id: navigator-doc-stage-merge
-    title: "`docs/environment/navigator.md` still says a stage merge offers no fresh session (the code does)."
-    group: tickets
-    initiative: other-open
   - id: changelog-session-highlight
     title: "The `CHANGELOG.md` 4.1.0 highlight says one session per EPIC; it is one per stage."
     group: tickets
@@ -55,23 +51,33 @@ initiatives:
         summary: A check contract and its harness for the repository lint.
         starts_after: [economy-rules]
       - id: scenario-runner
-        summary: Behavioural evidence for skills, with a mock-scenario runner, a layout and a baseline store.
+        summary: Behavioural evidence for skills, with a mock-scenario runner, a layout, a baseline store, one approvals ledger, and the check-scope text measured before and after (merged in from evidence-scope, 2026-12-16).
         starts_after: [economy-rules]
       - id: skill-types
         summary: The four skill types and their facets, migrated across all skills and agents.
         starts_after: [lint-contract]
       - id: workflow-contract
-        summary: One workflow file shared by the skill prose, navigator and Orca.
+        summary: One workflow file shared by the skill prose, navigator and Orca, and installed bundles declare their dependencies (merged in from dependency-lint, 2026-12-16).
         starts_after: [lint-contract]
       - id: agent-contract
         summary: One-stage scope for the delivery agents and a schema for agent files.
         starts_after: [lint-contract]
       - id: dependency-lint
-        summary: A lint layer of six checks over one reference graph, so a bundle declares its dependencies.
-        starts_after: [skill-types, workflow-contract]
+        summary: "Deferred 2026-12-16, merged into workflow-contract: the reference graph, acyclicity and coverage checks and the anatomy view stay here."
+        starts_after: [workflow-contract]
+        group: deferred-epics
+      - id: roadmap-lead
+        summary: "The roadmap-driven lead: the bot takes the next ready EPIC from the roadmap, claims it and delivers it stage by stage up to the owner's accept; one EPIC, one branch, one worktree (merged from orca-binding, branch-discipline and acceptance-report, 2026-12-16)."
+        starts_after: []
       - id: orca-binding
-        summary: The Orca binding of the delivery method, so the next session starts without a waiting lead.
-        starts_after: [workflow-contract, agent-contract]
+        summary: "Parked 2026-12-16, merged into roadmap-lead (its DEC-1); the stage run as Orca workers went to orca-workers."
+        starts_after: [agent-contract]
+        group: deferred-epics
+      - id: orca-workers
+        summary: "A delivery stage run as Orca workers from agent specs, with Orca decision gates; deferred from orca-binding by roadmap-lead DEC-2 (its D-3, D-4, D-6 at 9ffea2a1)."
+        starts_after: [roadmap-lead]
+        appetite: MEDIUM
+        group: deferred-epics
 
   - id: spine
     title: The spine of the roadmap and the initiative flow
@@ -81,8 +87,9 @@ initiatives:
         summary: How an initiative flows through branches, EPIC order and stage PRs.
         starts_after: []
       - id: branch-discipline
-        summary: One EPIC, one branch, one worktree in one place; a census of strays, a close-out at archive, a roadmap merge driver and worktree setup.
+        summary: "Parked 2026-12-16, merged whole into roadmap-lead (its DEC-1, DEC-9): one EPIC, one branch, one worktree, census, close-out, merge driver."
         starts_after: []
+        group: deferred-epics
       - id: roadmap-spine
         summary: One roadmap file with a schema, a generated page and derived positions.
         starts_after: []
@@ -91,7 +98,7 @@ initiatives:
         starts_after: []
       - id: roadmap-dates
         summary: A Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast.
-        starts_after: [branch-discipline]
+        starts_after: []
       - id: lean-shaping-planning
         summary: Lean EPICs and PLANs, shaped and planned in one session; one budget per change, a necessity item in the gate, and the active changes migrated.
         starts_after: []
@@ -100,9 +107,13 @@ initiatives:
         starts_after: [roadmap-spine]
         appetite: MEDIUM
       - id: acceptance-report
-        summary: "At an EPIC's close, a plain-language report in `evidence/acceptance-report.md` (what, how, decisions to vet, demo and its assessment, measures) in a close PR before the owner's accept; moves the rule from the Orca bot's prompt into `epic-delivery`."
+        summary: "At an EPIC's close, a plain-language report in `evidence/acceptance-report.md` (what, how, decisions to vet, demo and its assessment, measures) in a close PR before the owner's accept; moves the rule from the Orca bot's prompt into `epic-delivery`. Merged 2026-12-16 into `roadmap-lead` (its DEC-1, DEC-10)."
         starts_after: [initiative-flow]
         appetite: SMALL
+        group: deferred-epics
+      - id: epic-portfolio-review
+        summary: Review all open EPICs together against the facts; merge or defer them into executable EPICs on the owner's decision.
+        starts_after: []
 
   - id: token-economy-next
     title: Token economy, after the MVP (candidates, no proposal yet)
@@ -112,18 +123,19 @@ initiatives:
         summary: A `## Review profile` in every producing practice, and its check (R2, SK-5).
         starts_after: [skill-types]
         appetite: LARGE
+      - id: phase-opponents
+        summary: "Every phase of the release, documentation, devops, architecting and modelling workflows names a real opponent with a cited source (merged from release-, docs-, devops- and design-opponents, 2026-12-16)."
+        starts_after: [workflow-contract]
       - id: commercial-opponents
-        summary: Opponents for estimation, Meaningfy's side of proposals, contract reads per party; sales and contract gates.
+        summary: Opponents for estimation, Meaningfy's side of proposals, contract reads per party; sales and contract gates. Deferred with commercial-portfolio (2026-12-16).
         starts_after: [workflow-contract, review-profiles]
         appetite: LARGE
+        group: deferred-epics
       - id: decision-package-method
-        summary: A consulting workflow with lead and opponent.
+        summary: A consulting workflow with lead and opponent. Deferred with commercial-portfolio (2026-12-16).
         starts_after: [workflow-contract, review-profiles]
         appetite: MEDIUM
-      - id: design-opponents
-        summary: An attack on each ADR; an agent opponent before the domain expert.
-        starts_after: [workflow-contract, review-profiles]
-        appetite: MEDIUM
+        group: deferred-epics
       - id: vault-lifecycle-method
         summary: A workflow for `vault-project`, `vault-resume`, `vault-capture`.
         starts_after: [workflow-contract]
@@ -140,49 +152,42 @@ initiatives:
         summary: Smaller `guardrails` and `test-strategy`; the place of `technical-writing` (CO-5, CO-6).
         starts_after: [policy-cards]
         appetite: MEDIUM
-      - id: release-opponents
-        summary: An opponent for each release-workflow phase (SK-5); named by `workflow-contract` DEC-16.
-        starts_after: [workflow-contract]
-        appetite: SMALL
-      - id: docs-opponents
-        summary: An opponent for the documentation phases other than the cold read (SK-5); `workflow-contract` DEC-16.
-        starts_after: [workflow-contract]
-        appetite: SMALL
-      - id: devops-opponents
-        summary: An opponent for each devops-workflow phase (SK-5); `workflow-contract` DEC-16.
-        starts_after: [workflow-contract]
-        appetite: SMALL
       - id: reference-sorting
-        summary: Declares or removes the undeclared skill mentions and turns `dependency-lint`'s mention and layer checks blocking (its DEC-5).
+        summary: Declares or removes the undeclared skill mentions and turns `dependency-lint`'s mention and layer checks blocking (its DEC-5). Deferred with dependency-lint (2026-12-16).
         starts_after: [dependency-lint]
         appetite: MEDIUM
+        group: deferred-epics
       - id: phase-coverage
-        summary: Gives every orphan phase and skill an owner and turns LI-6 blocking (`dependency-lint` DEC-5).
+        summary: Gives every orphan phase and skill an owner and turns LI-6 blocking (`dependency-lint` DEC-5). Deferred with dependency-lint (2026-12-16).
         starts_after: [dependency-lint]
         appetite: SMALL
+        group: deferred-epics
       - id: next-session-note
-        summary: Navigator names the next session at a phase exit; cut from `workflow-contract` (X-10), seeds in its `handover.md`.
+        summary: "Navigator names the next session at a phase exit, reading `## Next` through `check-handover.py`; cut from `workflow-contract` (X-10), seeds in `workflow-contract/inputs/qa.md`. Deferred 2026-12-16 by the group-B review into `orca-binding`."
         starts_after: [workflow-contract]
         appetite: MEDIUM
+        group: deferred-epics
 
   - id: other-open
     title: Other open changes
     group: normal
     notes:
-      - "`evidence-scope`: deliver early; `scenario-runner` scores rest on it."
-      - "`evaluate-catalogue`: re-shaped to start after `scenario-runner` (owner, 2026-12-15)."
-      - "`context-economy`: its measurements are `scenario-runner`'s first baseline; its `omitClaudeMd` question moved to `agent-contract`."
+      - "2026-12-16 portfolio review (owner): `evidence-scope`, `evaluate-catalogue` and `context-economy` are deferred, merged into `scenario-runner`; each folder says what moved, what stays and what resumes it."
+      - "`evaluate-catalogue`: resumes from its stage 2 after `scenario-runner` is archived."
       - "`commercial-portfolio`: deferred, outside the token-economy initiative."
     epics:
       - id: evidence-scope
-        summary: A pass says what it covers; a rule with one reference file.
+        summary: "Deferred 2026-12-16, merged into scenario-runner: its rule text is on develop, its cases and verdicts moved."
         starts_after: []
+        group: deferred-epics
       - id: evaluate-catalogue
-        summary: Measured revision of the catalogue on Haiku, in gated batches.
+        summary: Measured revision of the catalogue on Haiku, in gated batches. Deferred until scenario-runner is archived (2026-12-16).
         starts_after: [scenario-runner]
+        group: deferred-epics
       - id: context-economy
-        summary: Evidence stage, the measurement of token use across sessions.
+        summary: Evidence stage, the measurement of token use across sessions. Deferred 2026-12-16; re-measure, then choose a lever.
         starts_after: []
+        group: deferred-epics
       - id: hook-driven-sessions
         summary: One hand-over check and two bot hooks that feed and gate the stage coordinator.
         starts_after: []

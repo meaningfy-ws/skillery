@@ -1,5 +1,7 @@
 # EPIC: Evaluate the catalogue — measured revision on Haiku
 
+**Parked:** 2026-12-16. Merged into [`scenario-runner`](../scenario-runner/proposal.md) by the owner (`scenario-runner` DEC-21 to DEC-29), which takes the spend rules and the ledger only; stages 0 and 1 are done, stages 2 to 4 stay here. Resumes when `scenario-runner` is archived: re-derive the PLAN from stage 2 and re-gate (`evidence/decisions-log.md`). The gated PLAN is at `1ab93eaf`; open todos under Open.
+
 **Parents:** the archived `restructure-and-evaluate-catalogue` (split out on 2026-10-26), its baseline audit (`skill-crafting-method`, archived) and the use-case catalogue [`use-cases/`](../../../use-cases/)
 **Starts after:** `scenario-runner` archived
 
@@ -18,10 +20,23 @@ approval, on Haiku only (no Opus) until the owner says otherwise.
 The starting PLAN is the parent's design, `restructure-and-evaluate-catalogue` D-1 to D-13
 (evidence files, trigger sets, outcome suites, Haiku as the record model, approval per batch, the
 spend cap, trigger sets run through `claude plugin eval`), and its spend log `inputs/approvals.md`;
-cite them, do not restate. The EPIC `scenario-runner` builds the runner and owns the spend rules
+cite them, do not restate. The EPIC `scenario-runner` owns the spend rules and the ledger
 (the parent's decisions that concern running and approving model runs); this change keeps its
-description batch and outcome suites and runs them on that runner. The PLAN is re-derived when
+description batch and outcome suites, single-prompt cases on `claude plugin eval`, which
+`scenario-runner` keeps as its second run kind (`scenario-runner` DEC-23). The PLAN is re-derived when
 `scenario-runner` is archived. History: `evidence/decisions-log.md`.
+
+## Open
+
+- [ ] T-1 Resume only after `scenario-runner` is archived; re-derive the PLAN from stage 2 and re-gate it.
+- [ ] T-2 Cite `skill-scenarios`' spend and record requirements; drop this change's own spend rules
+  (`scenario-runner` OQ-5).
+- [ ] T-3 Convert `inputs/approvals.md` to the seven-column ledger (Date, Id, Scope, Models, Runs,
+  Cap USD, Ceiling USD); the old rows stay as history.
+- [ ] T-4 Re-check DD-5: `review-restructure` is archived (2026-12-14); rerun the `test-strategy`
+  trigger *before* on its current description.
+- [ ] T-5 Issue #445: the owner may close it with a pointer to the archived `agent-runtime` (`agent-runtime` DEC-6).
+- [ ] T-6 A grader's `max: 0` is still unconfirmed (no near-miss fired in 60 runs).
 
 ## Solution outline
 
@@ -42,7 +57,7 @@ The requirements are in `specs/catalogue-evaluation/spec.md`.
 - **DEC-3.** No carry-over of the 2026-10-27 approval. Stage 1 gets a fresh approval after
   calibration; every amount stays OPEN until the owner gives it.
 - **DEC-4.** Batch B (the oversized skills) is dropped: the size advisory is empty since `lean-skills`.
-- **DEC-5.** Suites cover the bundles named in design D-8; devops and legal are deferred.
+- **DEC-5.** Suites cover the bundles the PLAN named (its design at `1ab93eaf`); devops and legal are deferred.
 - **DEC-6.** The "full skill / rules only / no skill" comparison (a `lean-skills` finding) is a
   separate, later EPIC: a follow-up, not this scope.
 - **DEC-7.** The appetite names a size, not a duration.

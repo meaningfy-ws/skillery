@@ -8,6 +8,11 @@
 2026-12-15 · DEC-15 · Amends `lint-contract` D-1 with the `jsonschema` exception; the owner approved the dependency · X-11.
 2026-12-15 · D-10 · The spec deltas were written by the planner, not a subagent · the lead forbade spawning in that session.
 2026-12-16 · migration · Rewritten to the lean shape (`lean-shaping-planning` D-9): the status banner and the provenance tags moved here; slug anchors became short ids; the delivered tasks 1.1 to 1.8 keep one line each (the detail is in PR 573); `evidence/delivery-decisions.md` merged below · the skeletons of `plan-shapes.md`, the LARGE budget.
+2026-12-15 · stage 1 · Delivered (PR 573, tasks 1.1 to 1.8); the review floor is issue 574 · the stage loop.
+2026-12-16 · DEC-18 to DEC-22 · Re-shaped by owner decision: group C ("lint over the workflow contract": this EPIC, `dependency-lint`, the candidates `reference-sorting` and `phase-coverage`) merged into this EPIC as the main one; `dependency-lint` deferred with its folder kept; this EPIC takes re-audit 3.4 (the `requires` rendering) and the `loads` reach check; DEC-18 to DEC-22 by recommendation, to validate; the PLAN re-derived (stages 2 and 4 grow, stage 1 untouched), attacked and re-gated (run 1 8.6 fail, run 2 9.0 pass, `evidence/clarity-gate.md`); D-10 holds for the re-shape's deltas · `inputs/qa.md`, round 5.
+2026-12-16 · DEC-23 · DEC-16's three post-MVP ids and `design-opponents` became one EPIC, `phase-opponents`; by recommendation, to validate · the lead, after the candidate merge.
+2026-12-16 · merge · The lean migration (develop, `f21b789f`) was taken before the re-shape reached develop; the re-shape (`1ab93eaf`) was re-applied in the lean form while merging develop into `roadmap-lead`: banner history here, tags dropped, rejected options as "Not:", slug anchors as short ids · merging develop into `roadmap-lead`.
+2026-12-16 · DEC-24 · Appetite LARGE → VERY LARGE: the faithful lean form is 41,932 bytes against the LARGE budget of 32,768 · the owner chose it over splitting the `requires` rendering out or a deferred lean pass.
 
 ## Delivery decisions
 

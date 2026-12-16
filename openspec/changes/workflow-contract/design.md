@@ -1,187 +1,190 @@
-> Derives from: EPIC `workflow-contract` (`proposal.md`, DEC-1 to DEC-17). In the archived `economy-rules`
-> (`openspec/changes/archive/2026-12-15-economy-rules/`), X-n are rows of
-> `inputs/cross-cutting-decisions.md` and SK-n, SY-n, R-n its D-2 ids.
+> Derives from: EPIC `workflow-contract` (`proposal.md`, DEC-1 to DEC-23; re-shaped 2026-12-16). In
+> the archived `economy-rules` (`openspec/changes/archive/2026-12-15-economy-rules/`), X-n are rows
+> of `inputs/cross-cutting-decisions.md`; SK-n, SY-n, BU-n are ids of
+> `skills/guardrails/assets/requirements.yaml`. Delivery D-9 to D-14 (`evidence/decisions-log.md`,
+> Delivery decisions) collide with design D-9 and D-10: cite them as "delivery D-n"; new design
+> decisions start at D-15. DL is `dependency-lint` (`openspec/changes/dependency-lint/`): DL DEC-n,
+> D-5, RISK-n, OQ-n are its ids.
 
 ## Context
 
-Navigator's `lib/workflow.ts` is the one validator today (`workflowError` → `phaseError`,
-`reviewError`, `gateError`); the shape is the `Workflow` type in `mods/navigator/types.d.ts`;
-`resolveWorkflows` merges an `extends` file shallowly, then re-validates. The lint holds
-`workflow_lead` and `workflow_criteria`. GitNexus (64 commits behind, indicative): `workflowError`
-HIGH, `parseWorkflow` and `reviewError` LOW; impact lines per task in `tasks.md`. No session-close
-code changes (DEC-12), so `offer` and `eventsOf` (CRITICAL) are not touched.
+Stage 1 is on `develop` (PR 573); `jsonschema` was already installed (delivery D-11); issue 574 is
+its floor. 0 of 9 manifests carry `dependencies` (2026-12-16). Proxy of the stage-3 `loads` (owner,
+`expect`, skill gates): 0 outside the reach set (2026-12-16). GitNexus: `plugin_manifests` LOW.
 
 ## Goals / Non-Goals
 
-**Goals:** the three outcomes of the EPIC's outline in four stages, `make validate` green at every task.
-**Non-Goals:** the EPIC's no-gos; moving navigator's cross-field rules into the schema.
+**Goals:** the four outcomes of the EPIC's outline in four stages, `make validate` green at every
+task. **Non-Goals:** the EPIC's no-gos; navigator's cross-field rules in the schema.
 
 ## Decisions
 
-- **D-1 Schema (DEC-2, DEC-14; X-11).** `workflow.schema.yaml`: JSON Schema Draft 2020-12 written
-  in YAML, read only by Python (`yaml.safe_load`, then `jsonschema`), `$id` `workflow.schema.yaml`,
-  `$defs` for `phase`, `gate`, `review`, `activate`, `opponent`, `next`.
-  It states shape only: keys (`additionalProperties: false`), types, enums, `required` as navigator's
-  `REQUIRED` and the phase's `id`, `owner`, `expect`, `enter`. The new keys are optional in it
-  (DEC-6); the lint requires them in default files. Cross-field rules stay navigator's: lens groups
-  equal `reviewers`, a phase gate names a declared gate, `risk_reviewers` appetites, regex and glob
-  validity. `$defs/override` (repository files) is the same properties plus `mode` (`loose|strict`)
-  and `extends` (string), with `required: [name]` only, so a name-only file and an `{name, extends,
-  gates}` file both pass (`workflow.ts` lines 36-37); the top-level schema has no `mode`/`extends`.
-- **D-2 New keys.** Phase: `loads: [string]` (min 1; `^[a-z0-9-]+(/[^\s]+)?$`), `proponent: string`,
-  `opponent`: exactly one of `{role}`, `{human}`, `{none_yet}` (non-empty strings), `model`:
-  `opus|sonnet|haiku`, `next`: list (min 1) of `{trigger, phase?, when?}`, trigger in the DEC-4 enum,
-  `phase` absent iff trigger `none`, `when` required when the list has two or more entries. Workflow:
-  `decisions: {escalate: [string] (min 1)}`. Review entry: the full form, or `{same_as: <key>}`.
-- **D-3 Navigator reads (X-10; DEC-6).** `phaseError` accepts the new keys and checks their shape
-  when present; `workflowError` accepts `decisions`. One function `expandReviews` turns each
-  `same_as` into a copy of its target, looked up in the file's resulting `reviews`: `parseWorkflow`
-  calls it for a file without `extends`, `resolveWorkflows` after the shallow merge for one with it.
-  The merge replaces `reviews` whole, so an override's alias must name an entry of its own `reviews`
-  (`"VERY LARGE": {"same_as": "LARGE"}` with no `LARGE` beside it is an error). An alias to an alias
-  or a missing key is `reviews.<k>: same_as '<t>' must name a full entry`. `workflow.ts` exports
-  `TOP_KEYS`, `PHASE_KEYS`, `TRIGGERS`, `MODELS` for the pin. No navigator module reads the new keys.
-- **D-4 The pin (X-2).** `tests/fixtures/workflow-schema-cases.json`: `{valid: [{name, origin,
-  workflow}], invalid: [{name, origin, workflow, why}]}`, each a whole file, each invalid one breaking
-  one shape rule; no case breaks a cross-field rule (navigator rejects more than the schema there).
-  `tests/test_workflow_schema.py` checks every case and every default and `docs/navigator` file with
-  `jsonschema` (origin `repo` against `$defs/override`), and asserts `workflow-schema-keys.json`
-  (`{top, phase, triggers, models}`) equals the YAML schema's property sets and enums;
-  `mods/navigator/lib/workflow-schema.test.ts` (run from the repository root by `make mods`; the
-  bundled copy carries no tests) reads only the two JSON files: every case through `workflowError`,
-  and the four constants equal the keys file. Navigator never reads YAML (X-10).
-- **D-5 Checks (DEC-13; X-4).** `tools/repo_lint/checks/workflow_contract.py`, over
-  `skills/*/assets/workflows/*.workflow.json` (and `docs/navigator/` for the schema check only):
+- **D-1 Schema (DEC-2, DEC-14; X-11).** Delivered. JSON Schema Draft 2020-12 in YAML, read only by
+  Python, `$defs` `phase`, `gate`, `review`, `activate`, `opponent`, `next`; shape only; new keys
+  optional (DEC-6). `$defs/override`: the same properties plus `mode`, `extends`, `required:
+  [name]`; D-17 adds the `extends` rule. Cross-field rules stay navigator's.
+- **D-2 New keys.** Phase: `loads: [string]` (min 1; `^[a-z0-9-]+(/[^\s]+)?$`), `proponent`,
+  `opponent` exactly one of `{role}`, `{human}`, `{none_yet}`, `model` `opus|sonnet|haiku`, `next`
+  (min 1) of `{trigger, phase?, when?}` (DEC-4 enum; `phase` absent iff `none`; `when` required
+  with two or more entries). Workflow: `decisions: {escalate: [string] (min 1)}`. Review: full or
+  `{same_as: <key>}`.
+- **D-3 Navigator (DEC-6, X-10).** Delivered: the new keys shape-checked; `expandReviews`.
+- **D-4 The pin (X-2).** Delivered: `tests/fixtures/workflow-schema-cases.json` (each invalid case
+  breaks one shape rule), `workflow-schema-keys.json`, read by both pin tests.
+- **D-5 Checks (DEC-13, X-4).** `tools/repo_lint/checks/workflow_contract.py`, over
+  `skills/*/assets/workflows/*.workflow.json` (and `docs/navigator/` for the schema check):
 
-  | Id | Requirement | Level at landing | Finding |
+  | Id | Req | Level at landing | Finding |
   |---|---|---|---|
-  | `workflow_schema` | SY-2 | blocking | first `jsonschema` error per file, its JSON path |
+  | `workflow_schema` | SY-2 | blocking (delivered) | first `jsonschema` error per file, its JSON path |
   | `workflow_phase_contract` | SK-7 | advisory | phase without `loads` or `next` |
   | `workflow_phase_roles` | SK-5 | advisory | phase without `proponent` or `opponent` |
   | `workflow_phase_model` | SK-12 | advisory | phase without `model` |
   | `workflow_decision_policy` | SK-6 | advisory | workflow without `decisions.escalate` |
-  | `workflow_refs_resolve` | SK-4 | advisory | a reference that does not resolve (below) |
+  | `workflow_refs_resolve` | SK-4 | advisory | a reference that does not resolve or reach (below) |
 
-  Resolution: a `loads` entry is a `skills/<s>/` folder, a file under it, or an external skill of
-  `dependencies.yaml` (DEC-3); `proponent` and `opponent.role` are keys of
-  `skills/guardrails/assets/role-inventory.json` `roles`; `next.phase` is a phase id of the same file
-  or `<workflow>:<phase>` of a default file; `none_yet` is a folder under `openspec/changes/` or a
-  backticked id in `docs/development/roadmap.md`. A file that is not JSON or not an object is
-  exempt (`workflow_schema` reports it). Every check is `(repo: Path) -> CheckResult` and reads
-  these fixed paths in the tree it checks (`lint-contract`'s check contract), so each fixture tree
-  carries the minimum it needs: `workflow_schema` trees a minimal schema at the schema path (one
-  phase with `additionalProperties: false`, the trigger enum); `workflow_refs_resolve` trees a
-  minimal `role-inventory.json`, one `skills/<s>/`, a `dependencies.yaml` and a one-line
-  `roadmap.md`. Advisory rows: `owner: epic-planner`, `due`: the date the stage-2 task is committed
-  plus 14 days, written by that task (assumption A-2, OQ-2). Task 4.1 sets the five to blocking. `jsonschema`
-  missing: one blocking finding `jsonschema is not installed — fix: pip install -r
-  requirements-dev.txt` (DEC-11, DEC-15).
-- **D-6 Migration rules (stage 3).** Per phase, from the file itself and the paths below; the
-  opponent, `continue` joins and escalations are fixed per file in `tasks.md` 3.1–3.9 with their
-  source, so the builder copies, never judges:
+  Resolve: a `loads` entry is a `skills/<s>/` folder, a file under it, or an external of
+  `dependencies.yaml` (DEC-3); `proponent`, `opponent.role` are keys of
+  `skills/guardrails/assets/role-inventory.json` `roles`; `next.phase` a phase id of the same file
+  or `<workflow>:<phase>` of a default file; `none_yet` a folder under `openspec/changes/` other
+  than `archive`, or an `epics[].id` of an initiative in `openspec/roadmap.yaml` (DEC-20). An
+  external is a `loads` entry equal to a `skills[]` name (any `kind`) or a `kind: skill` entry's
+  `name` of `dependencies.yaml`, matched before the `<s>/<path>` split. A source file
+  (`role-inventory.json`, `dependencies.yaml`, `roadmap.yaml`) missing or unparseable: one finding
+  naming it, dependent references skipped; a node of the wrong type is skipped (`workflow_schema`
+  reports it); no check raises. Reach (DEC-19, task 2.6), direct only: the owning skill is `<s>`
+  of the file's `skills/<s>/` folder; the reach set is the bundle holding it, `meaningfy-core` and
+  that bundle's `requires`; a `loads` skill (`<s>/<path>` reduced to `<s>`) outside it is a
+  finding, its bundle printed or `no bundle`; an external with a `bundle:` is checked by that
+  bundle, one without is reachable. Bundles from `tools.bundle_gen.gen.load`; exempt, reach
+  skipped: `bundles.yaml` invalid (`invalid: bundle_gates reports it`), an owning skill in 0 or 2
+  bundles. A file not JSON or not an object is exempt. Every check is `(repo: Path) ->
+  CheckResult` over fixed paths, so fixture trees carry the minimum: a minimal schema; for
+  `workflow_refs_resolve` a `role-inventory.json`, `skills/<s>/` folders, a `dependencies.yaml`, a
+  `bundles.yaml` shaped as `tests/test_bundle_gen.py` `_doc` with two bundles, a one-epic
+  `roadmap.yaml`. Advisory rows: `owner: epic-planner`, `due` the task's commit date plus 14 days
+  (A-2, OQ-2); task 4.1 sets the five to blocking. `jsonschema` missing: one blocking finding.
+- **D-6 Migration rules (stage 3).** Per phase; opponent, `continue` joins and escalations are fixed
+  per file in `tasks.md` 3.1–3.9 with their source, so the builder copies, never judges:
   - `loads`: the phase `owner`, each `expect` skill and each `kind: skill` gate's skill; no
-    reference files in this EPIC.
-  - `proponent`: the role holding the file's first `activate.agents` entry in
-    `skills/guardrails/assets/role-inventory.json`.
-  - `opponent`, the first that applies: a DEC-16 mapping; `apply` in a
-    file with `reviews` → `reviewer-single`; a `kind: skill` gate on `clarity-gate` → `gate-reader`;
-    phase id `cold-read` → `cold-reader`; a source cited in the task's table; a `criteria.succeeds`
-    naming "the developer" or a `kind: consent` gate → `{human: developer}`; else the file's
-    `none_yet` id from the task. No phase is left without one.
-  - `model`: the proponent role's `model` (X-6); no phase states an exception.
+    reference files.
+  - `proponent`: the role holding the file's first `activate.agents` entry in `role-inventory.json`.
+  - `opponent`, the first that applies: DEC-16; `apply` with `reviews` → `reviewer-single`; a skill
+    gate on `clarity-gate` → `gate-reader`; `cold-read` → `cold-reader`; the task's cited source;
+    `criteria.succeeds` naming "the developer" or a `consent` gate → `{human: developer}`; else the
+    task's `none_yet` id.
+  - `model`: the proponent role's `model` (X-6); no exception.
   - `next`: the following phase, trigger `developer`; `continue` only for the joins of the
-    handbook's "End-to-end workflow" table (`economy-rules/inputs/seeds/`):
-    "Shape the EPIC" joins explore→variants→decide→propose, "Plan and gate" design→revise, "Accept,
-    docs, archive" accept→archive; epic-shaping `revise` → `epic-delivery:ready`; delivery `apply` →
-    `[{merge, apply, when: tasks remain}, {merge, accept, when: all tasks ticked}]`, the first entry a
-    loop note only (DEC-17); the last phase `[{trigger: none}]`.
-  - `decisions.escalate`: "scope change", "breaking change to a public interface", plus the steps
-    each task 3.x names (a `published` gate, a `consent` gate, phase `sign`, sales `offer` sent).
-- **D-7 Cut: the phase-exit note (DEC-12).** No `session-close.ts`, no `offer` input, no
-  `session:next` warning; navigator's `hygiene.ts` and `lean.ts` are not edited.
-- **D-8 Docs.** `mods.md` "Workflow files" points to the schema and lists the new keys;
-  `workflows.md` gains the phase contract and the migration rules by link to the living spec after
-  archive (`openspec/specs/workflow-definitions/spec.md`).
-- **D-9 Impact split.** `workflowError` HIGH: each new key lands in its own task with its own case
-  (1.4, 1.5, 1.6); no task touches a CRITICAL symbol, so no stage carries a recorded risk.
-- **D-10 Spec deltas.** The planner writes them inline, following the stub and the criteria
-  precedent.
+    handbook's "End-to-end workflow" table (`economy-rules/inputs/seeds/`): explore→variants→decide→propose, design→revise, accept→archive; epic-shaping `revise` →
+    `epic-delivery:ready`; delivery `apply` → `[{merge, apply, when: tasks remain}, {merge, accept,
+    when: all tasks ticked}]`, the first a loop note (DEC-17); the last phase `[{trigger: none}]`.
+  - `decisions.escalate`: "scope change", "breaking change to a public interface", plus each
+    task's steps.
+- **D-7 Cut: the phase-exit note (DEC-12).** No `session-close.ts`, `offer` input or `session:next`.
+- **D-8 Docs.** `mods.md` points to the schema and lists the new keys; `workflows.md` gains the
+  phase contract and the reach rule by link to the living spec.
+- **D-9 Impact split.** Each `workflowError` key had its own task (1.4–1.6).
+- **D-10 Spec deltas.** The planner writes them inline (planning and re-shape): the re-shape moves
+  one DL requirement verbatim and adds one requirement and three scenarios.
+- **D-15 Rendered dependencies (DEC-19; DL D-5).** `gen.py` gains `CORE_BUNDLE = "meaningfy-core"`
+  (importing `skill_inventory` would be a cycle; DL OQ-4). In `plugin_manifests`, `doc = load(repo)`,
+  `doc["name"]` the marketplace (`meaningfy-skillery`), `names = {b["name"] for b in
+  doc["bundles"]}`; for each bundle other than core: `[f"{CORE_BUNDLE}@{doc['name']}"]` if
+  `CORE_BUNDLE in names`, plus `f"{r}@{doc['name']}"` for each `r` of its `requires` in `names` and
+  not core (an unknown name or core skipped; legacy `bundle_requirements` reports both). Not empty:
+  `manifest["dependencies"]`, set right after `author`, before `hooks`, `types`, `userConfig`.
+  `gate_errors` compares bytes. A tree with no core bundle and no `requires` renders today's
+  manifest. Bare `name@marketplace` (DL DEC-6).
+- **D-16 Placement (DEC-22).** Tasks 2.6 to 2.9 join stage 2; 4.2 and 4.3 carry their docs.
+- **D-17 A partial override needs `extends` (DEC-21; issue 574 item 1).** As `parseWorkflow`
+  reads a repository file: name-only (delivery D-9), with `extends`, or a full new workflow.
+  `$defs/override` gains `anyOf: [{required: [extends]}, {maxProperties: 1}, {required: [name,
+  title, owner, activate, phases]}]`. Invalid cases `{name, gates}`, `{name, mode: strict}`; valid
+  cases a full repository file without `extends`, and one with `mode: strict`; the case "a mode
+  outside loose and strict" gains `extends` so it still breaks one rule.
 
 ## Algorithm / approach
 
-Lint: `contract.run` → registry rows → `workflow_contract.*` (read files, `json.loads`, check, report).
-Navigator: `resolveWorkflows` → `parseWorkflow` (`expandReviews` unless `extends`) → merge →
-`expandReviews` → `workflowError`.
+Lint: `contract.run` → registry rows → `workflow_contract.*`. Navigator: `resolveWorkflows` →
+`parseWorkflow` → merge → `expandReviews` → `workflowError`. `make bundles` → `plugin_manifests`.
 
 **Example 1, `epic-shaping` `propose` after migration (D-6).** `"loads": ["epic-planning"],
 "proponent": "planner", "opponent": {"human": "developer"}, "model": "opus", "next": [{"trigger":
-"developer", "phase": "design"}]` (`opus` is the `planner` role's model, not a stage rule).
+"developer", "phase": "design"}]`.
 
-**Example 2, an override with `same_as` (D-3).** A repository's `epic-delivery.workflow.json` is
-`{"name": "epic-delivery", "extends": "epic-delivery", "reviews": {"LARGE": {…full…}, "HUGE":
-{"same_as": "LARGE"}}}`. The merge takes the override's `reviews` whole (the default's `MEDIUM` and
-`VERY LARGE` are gone, as today), then `expandReviews` copies its `LARGE` into `HUGE`. Without the
-override's own `LARGE`: error `reviews.HUGE: same_as 'LARGE' must name a full entry`, default kept.
+**Example 2, a reach finding (D-5).** In the 2.6 fail tree, which copies the catalogue's paths and
+bundles, `sales.workflow.json` phase `offer` loads
+`cosmic-python` (building); sales requires consulting only: `SK-4 advisory
+skills/sales-operations/assets/workflows/sales.workflow.json: phase 'offer' loads 'cosmic-python'
+(meaningfy-building), not required by meaningfy-sales — fix: drop the load, or ask the owner to
+require the bundle`.
 
-**Example 3, a `workflow_refs_resolve` finding (D-5).** `release.workflow.json` phase `merge` with
-`"opponent": {"none_yet": "release-oponents"}` (typo): `SK-4 advisory
-skills/meaningfy-release/assets/workflows/release.workflow.json: phase 'merge' opponent.none_yet
-'release-oponents' is no change folder and no roadmap id`.
+**Example 3, the rendering (D-15).** `meaningfy-devops` (requires consulting): `"dependencies":
+["meaningfy-core@meaningfy-skillery", "meaningfy-consulting@meaningfy-skillery"]`;
+`meaningfy-navigator`: core only; `meaningfy-core`: no key.
 
 ### Anti-patterns
 
 | Don't | Do instead | Why |
 |---|---|---|
 | Add `goal` beside `criteria` | Read `criteria.succeeds` | One source (DEC-7) |
-| Name an agent as opponent | Name a role | Agents are `agent-contract`'s (DEC-5) |
-| Read the new keys in `hygiene.ts` or `lean.ts` | Validate them only | Cut (DEC-12, X-10) |
-| Encode lens groups or gate references in the schema, or as pin cases | Keep them navigator's | Shape only (D-1, D-4) |
-| Invent an opponent the skill lacks | `none_yet` with the EPIC that fills it | No new method (D-6) |
-| Copy the schema into navigator | Pin by the case file | X-2, X-10 (D-4) |
+| Name an agent as opponent | Name a role | DEC-5 |
+| Read the new keys in `hygiene.ts` or `lean.ts` | Validate them only | DEC-12, X-10 |
+| Encode cross-field rules in the schema | Keep them navigator's | D-1, D-4 |
+| Invent an opponent the skill lacks | `none_yet` with the EPIC that fills it | D-6 |
+| Add `requires` to silence a reach note | Drop the load or ask the owner | No-go; hides a cycle |
+| Build a reference graph for reach | Read `bundles.yaml` only | DEC-19; the graph is DL's |
+| Add a version range | Bare `name@marketplace` | DL DEC-6 |
 
 ## Invariants
 
 | Id | Invariant | Example (holds; breaks) | Write paths that can break it | Test |
 |---|---|---|---|---|
-| INV-1 | Schema and navigator give the same verdict on every shape case and accept every default and override file; navigator may reject more only by a cross-field rule | Holds: `loads: []` invalid in both. Breaks: schema adds a key navigator rejects | create: new case; update: schema edited; replace: validator edited; delete: key removed from schema; bulk: stage-3 migration; internal: `same_as` expansion | `test_workflow_schema.py` and `workflow-schema.test.ts` over the case file (one case per path) and the key-set assertions |
-| INV-2 | After task 4.1 every default phase has `loads`, `next`, `proponent`, `opponent`, `model`, and every default file `decisions` | Holds: migrated file. Breaks: a new phase without `model` | create: phase added; update: key removed; replace: file rewritten; delete: field deleted; bulk: stage-3 migration (3.1–3.9, then 4.1); internal: none, no code writes default files | the five checks' fail trees, one `expect` per path; bulk: `make lint` on the catalogue after each 3.x and at 4.1 (blocking) |
-| INV-3 | Every reference resolves | Holds: `loads: [bdd-gherkin]`. Breaks: `opponent: {role: tester}` | create: new entry; update: renamed; replace: target skill renamed; delete: role removed from the inventory; bulk: stage-3 migration (3.1–3.9, then 4.1); internal: none, `expandReviews` copies review entries, which hold no `loads`, role or `next` reference | `workflow_refs_resolve.yaml`, one `expect` per path; bulk: `make lint` on the catalogue after each 3.x and at 4.1 |
-| INV-4 | A `same_as` entry equals its target after parsing and any merge; the review keys stay six | Holds: `VERY LARGE` = `LARGE`. Breaks: alias of an alias; override alias with no target of its own | create: alias; update: target edited; replace: target replaced by alias; delete: target removed; bulk: none; internal: expansion before the merge | `workflow.test.ts`, one case per path; TC-16 six appetites |
-| INV-5 | A repository override without the new keys loads with no error | Holds: `docs/navigator/*.json`. Breaks: navigator requires `loads` | create: override; update and replace: none, only the owner repository edits an override and the EPIC writes none; delete: none, a deleted override leaves the default; bulk: none, no task writes overrides; internal: validator or schema `required` edited | create: `workflow.test.ts` "override without the new keys loads"; internal: `test_workflow_schema.py` and `workflow-schema.test.ts` on the two override cases (1.3) |
+| INV-1 | Schema and navigator give the same verdict on every shape case and accept every default and override file | Holds: `loads: []` invalid in both. Breaks: `{name, gates}` (issue 574) | create: new case; update: schema edited; replace: validator edited; delete: key removed; bulk: stage-3 migration; internal: `same_as` expansion | the two pin tests over the case file and the keys file; 2.7 adds the issue-574 cases |
+| INV-2 | After 4.1 every default phase has `loads`, `next`, `proponent`, `opponent`, `model`, every default file `decisions` | Holds: migrated file. Breaks: a new phase without `model` | create: phase added; update: key removed; replace: file rewritten; delete: field deleted; bulk: stage 3 then 4.1; internal: none, no code writes default files | the five checks' fail trees, one `expect` per path; bulk: `make lint` after each 3.x and at 4.1 |
+| INV-3 | Every reference resolves, and every `loads` skill is in the workflow's reach set (D-5; role agents are out of scope) | Holds: building loads `architecture`. Breaks: `opponent: {role: tester}`; sales loads `cosmic-python` | create: new entry; update: renamed; replace: skill moved between bundles; delete: role or `requires` entry removed; bulk: stage 3 then 4.1; internal: none, `expandReviews` copies no reference | `workflow_refs_resolve.yaml`, one `expect` per path; bulk: `make lint` after each 3.x and at 4.1 |
+| INV-4 | A `same_as` entry equals its target after parsing and merge; six review keys | Holds: `VERY LARGE` = `LARGE`. Breaks: alias of an alias | create, update, replace, delete: alias or target edited; bulk: none; internal: expansion before merge | `workflow.test.ts`, one case per path |
+| INV-5 | A repository override without the new keys loads | Holds: `docs/navigator/*.json`. Breaks: navigator requires `loads` | create: override; update, replace, delete, bulk: none, the EPIC writes no override; internal: `required` edited | the two override cases in both pin tests |
+| INV-6 | Each non-core manifest's `dependencies` is core then `requires` in order; core has none | Holds: devops core, consulting. Breaks: core manifest with the key | create: bundle added; update: `requires` edited; replace: bundle renamed; delete: `requires` emptied; bulk: `make bundles`; internal: hand edit of `bundles/` | `tests/test_bundle_gen.py`, the 2.8 cases labelled by path (create: core-only bundle; update: core then `requires` order; replace: unknown name skipped; delete: `requires` emptied; bulk: `gate_errors` empty on the repository; internal: the stale case) |
 
 ## Error matrix
 
 | Failure mode | How it is detected | Expected handling |
 |---|---|---|
-| `jsonschema` not installed | import in `workflow_schema` | one blocking finding naming the package |
-| Schema file missing or not YAML | `workflow_schema` | one blocking finding naming the schema path |
-| Workflow file not JSON | `json.loads` | `workflow_schema` finding; other checks exempt it |
-| `same_as` to alias or missing key | `expandReviews` | file error; navigator keeps the default (today's rule) |
-| `next.phase` unknown | `workflow_refs_resolve` | finding naming file, phase, target |
-| Fixture tree lacks the schema or inventory | the check | blocking finding naming the path (fixture author fixes the tree) |
+| `jsonschema` not installed | import | one blocking finding naming the package |
+| Schema missing or not YAML | `workflow_schema` | one blocking finding naming the path |
+| Workflow file not JSON | `json.loads` | `workflow_schema` finding; others exempt it |
+| `same_as` to alias or missing key | `expandReviews` | file error; default kept |
+| `next.phase` unknown; `loads` out of reach | `workflow_refs_resolve` | finding naming file, phase, target |
+| `bundles.yaml` invalid; owning skill in 0 or 2 bundles | `load` raises; lookup | reach skipped, one exempt |
+| Role inventory, `dependencies.yaml` or `roadmap.yaml` missing or unparseable | `workflow_refs_resolve` | one finding naming it; dependent references skipped |
+| A node of the wrong type (`phases` not a list, `loads: 5`) | checks 2.1 to 2.6 | node skipped; `workflow_schema` reports it |
+| `requires` names an unknown bundle or core | `plugin_manifests` | skipped; legacy `bundle_requirements` blocks |
+| `claude plugin validate` warns or strips `dependencies`; the throw-away install lacks core | task 2.9 | the stage does not merge; owner decides (RISK-9) |
 | Navigator and schema disagree | pin tests | `make mods` or `make test` fails naming the case |
-| Migration finds no opponent source | builder | report; lead logs `D-n`, `none_yet` row |
+| Migration finds no opponent source | builder | report; lead logs a delivery D-n |
 
 ## Risks / Trade-offs
 
-- **RISK-1 `jsonschema` missing** (low, small) → the finding names the fix (DEC-11, DEC-15).
-- **RISK-2 Sibling rebases** (high, small): `skill-types`, `agent-contract`, `economy-rules` touch
-  `registry.yaml` and `requirements-dev.txt`, `agent-contract` a schema beside ours → the later
-  lander rebases those files (proposal).
-- **RISK-3 Opponents judged wrong** (medium, small) → data only; the stage-3 report lists each
-  phase's opponent and its source for the owner.
+- **RISK-1 `jsonschema` missing** (low) → the finding names the fix.
+- **RISK-2 Sibling rebases** (high, small): `orca-binding` and later `dependency-lint` touch
+  `registry.yaml`, `gen.py` → the later lander rebases.
+- **RISK-3 Opponents judged wrong** (medium, small) → the stage-3 report lists each opponent and source.
 - **RISK-4 `next` too thin for Orca** (medium) → `orca-binding` extends it additively.
-- **RISK-5 Catalogue ids differ** (low): `SK-4`, `SK-5`, `SK-6`, `SK-7`, `SK-12`, `SY-2` → read the
-  archived economy-rules `requirements.yaml` before 1.8.
-- **RISK-6 Roadmap id absent at migration** (medium, small): `release-opponents` and
-  `docs-opponents` are in `docs/development/roadmap.md#after-the-mvp-candidates-no-proposal-yet`;
-  `devops-opponents` (DEC-16) is not yet → `workflow_refs_resolve` notes it; 4.1 waits for it.
+- **RISK-5, RISK-6** Closed 2026-12-16: ids in `requirements.yaml`; `devops-opponents` in the roadmap.
+- **RISK-7 Installs change** (certain, medium; DL RISK-1): installing a bundle installs core and
+  its required bundles → BU-2's intent; CHANGELOG line; the owner approves before the release (OQ-5).
+- **RISK-8 Synced desktop copies** (possible, high; DL RISK-2) → `name@marketplace` is the
+  documented synced form; @manual "A synced copy keeps the bundle enabled" before the release.
+- **RISK-9 `dependencies` unverified** (unknown, medium; DL RISK-3): an unknown key is stripped, so
+  a bundle would install without core; validation proves syntax only → task 2.9 also installs
+  `meaningfy-sales` in a throw-away config; a failure stops the stage (plan B is the owner's).
 
-Tests moved: none; `workflow_criteria` and `workflow_lead` stay legacy (lint-contract D-7).
+Tests moved: none; `workflow_criteria`, `workflow_lead` and `bundle_requirements` stay legacy.
 
 ## Open Questions
 
 - **OQ-1** Should `loads` replace `expect`/`allow` for navigator later? Not here (X-10).
-- **OQ-2** A-2, the planner's assumption: advisory `due` = the stage-2 task's commit date plus 14
-  days; the owner may set others.
-- **OQ-3** Closed: the owner approved `jsonschema` (X-11), so DEC-15 stands.
+- **OQ-2** A-2: advisory `due` = the task's commit date plus 14 days; the owner may set others.
+- **OQ-3** Closed: `jsonschema` approved (X-11), so DEC-15 stands.
+- **OQ-5** The owner approves the install change and runs the desktop check before the release.

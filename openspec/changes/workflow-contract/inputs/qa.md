@@ -254,3 +254,69 @@ Source: "Owner answers" in `../economy-rules/inputs/cross-cutting-decisions.md` 
 - Answer: No. No task runs scenarios, evals or paid calls, and none is gated on an approval row;
   every check is local (`make`, `pytest`, `node --test`). Recorded in `tasks.md#verification`.
 - → none
+
+## Round 5 (2026-12-16): group C merge
+
+Source: the owner's instruction, relayed by the lead on 2026-12-16: merge group C ("lint over the
+workflow contract": `workflow-contract`, `dependency-lint`, and the roadmap candidates
+`reference-sorting` and `phase-coverage`) into one main EPIC, close the others as deferred, and
+leave the main EPIC executable. The owner was not asked further (R-0027: act on the
+recommendation and record it); every answer below is by recommendation, to validate (OQ-7).
+
+Checks run on `develop` at `f6274ee9`: `git log` of this change (stage 1 ticked, PR 573 merged);
+`tools/repo_lint/registry.yaml` (only `workflow_schema` of this EPIC landed); `requirements-dev.txt`
+and `validate.yml` (`jsonschema` present); `bundles/*/.claude-plugin/plugin.json` (0 of 9 carry
+`dependencies`); a scratch proxy of the stage-3 `loads` (owner, `expect`, skill gates): 0 entries
+outside the workflow's bundle, core and `requires`; `openspec/roadmap.yaml` (`devops-opponents`,
+`commercial-opponents`, `design-opponents`, `release-opponents`, `docs-opponents` present);
+issue 574 (open, 7 items); `openspec/changes/archive/` (`lint-contract`, `economy-rules`,
+`agent-contract`, `skill-types` archived).
+
+## Q: Which EPIC is the main one?
+- Asked because: both are LARGE; merged whole they are VERY LARGE (R-0022, R-0021).
+- Answer: `workflow-contract`. It is delivering (stage 1 merged), `orca-binding` and eight roadmap
+  candidates start after its archive, and the two EPICs were already ordered (dependency-lint
+  starts after it). It absorbs only the parts that read the workflow contract or make what a phase
+  loads installable. Rejected: `dependency-lint` as main (re-plans a delivering EPIC, strands its
+  stages 2 to 4); both whole (VERY LARGE); no merge (against the owner's instruction).
+- → DEC-18
+
+## Q: What moves in, and why those parts?
+- Answer: (a) the `loads` hard edge, as a reach rule in `workflow_refs_resolve`: SK-4's statement
+  ("exists in its bundle or a declared dependency") already covers it, so no new check and no
+  graph; it guards the stage-3 migration, measured clean. (b) The rendering of `requires` into
+  `plugin.json` (DL DEC-6, D-5, INV-3, RISK-1 to RISK-3, two @manual scenarios): the user-visible
+  defect of re-audit 3.4, which would otherwise wait behind a deferred EPIC. Stay deferred: the
+  reference graph, the port of legacy `bundle_requirements`, mentions, layers, phase coverage (it
+  needs the method work of `phase-coverage` to be useful), the anatomy view.
+- → DEC-19
+
+## Q: Where does `none_yet` resolve now that the roadmap page is generated?
+- Answer: `openspec/roadmap.yaml` epic ids, the one source; `docs/development/roadmap.md` is its
+  rendering and its old anchor `#after-the-mvp-candidates-no-proposal-yet` no longer exists.
+- → DEC-20; DEC-16 wording; tasks 2.5, 3.3, 3.4, 3.7
+
+## Q: Does issue 574 enter the PLAN?
+- Answer: item 1 only: INV-1 claims schema and navigator agree, and `{name, gates}` breaks it.
+  Items 2 to 7 are robustness and messages under the floor; they stay in the issue (R-0012).
+- → DEC-21; task 2.7
+
+## Q: Where does the new work sit in the stages?
+- Answer: stage 2, the next one: the defect is fixed first, no stage is added, so `orca-binding`
+  (starts after this EPIC's archive) waits no extra session. Stage 1 untouched; stage 3 unchanged
+  except its roadmap source; stage 4 gains the docs lines.
+- → DEC-22; design D-16
+
+## Q: Conflicts between the two EPICs' decisions?
+- `jsonschema` (DEC-11, DEC-15) vs DL no-go "No new Python dependency": no conflict on `develop`;
+  `jsonschema` was already installed (delivery D-11); DL adds none.
+- DEC-3 vs DL DEC-10 (externals): the same source, `dependencies.yaml`; consistent.
+- DEC-14 (schemas folder) vs DL: DL writes no schema; consistent.
+- DL DEC-2 (hard edges include `loads`) vs DL no-go "No change to `workflow_refs_resolve`": now
+  `workflow_refs_resolve` owns the `loads` reach, so on resume DL's `hard_refs_declared` reads
+  `delegates` and `preload` only (DL DEC-15).
+- Advisory `due`: here A-2 (commit date plus 14 days, promoted inside this EPIC at 4.1); DL DEC-14
+  (owner's date, promoted by later EPICs) superseded DL DEC-4's due clause. Different promotion
+  owners, so both stand; DL's internal clash is noted in its DEC-15.
+- Id collision: design D-9, D-10 and delivery-decisions D-9 to D-14; new design ids start at D-15.
+- → DEC-18 to DEC-22; DL DEC-15

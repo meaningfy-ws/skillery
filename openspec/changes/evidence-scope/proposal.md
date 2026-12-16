@@ -1,5 +1,18 @@
 # EPIC: A pass says what it covers (evidence scope)
 
+**Parked:** 2026-12-16. Merged into [`scenario-runner`](../scenario-runner/proposal.md) by the owner (`scenario-runner` DEC-21 to DEC-29) and closed: tasks 1.1 to 1.5 are done here, the rest runs there; start no task or run from this folder. Resumes only when the owner splits the measurement back out; it closes when `scenario-runner` archives (`evidence/decisions-log.md`). `design.md` stays, frozen, because `scenario-runner` cites its D-3 to D-8; `tasks.md` is at `1ab93eaf`.
+
+## Open
+
+- [ ] T-1 Tasks 2.1 to 3.2 are carried by `scenario-runner` (its tasks 4.5 to 4.8, stage 6); none
+  starts here.
+- [ ] T-2 When `scenario-runner` archives, close this change without merging its `specs/` (archive
+  with `--skip-specs`, or remove the deltas first): the same requirements arrive through it.
+- [ ] T-3 The owner says whether the merge of `6c68f77a` (PR #606) before *before* was intended
+  (`scenario-runner` OQ-10).
+- [ ] T-4 The owner signs off what round 3 added to `specs/` (`inputs/qa.md`); now asked in
+  `scenario-runner`'s copies.
+
 **Parents:** the living specs `test-strategy`, `subagent-dispatch`, `epic-delivery`, `epic-shape`, `formal-reasoning`, `linkml-engineering`; source: Hoehndorf's account of building an OWL reasoner with coding agents (<https://arxiv.org/html/2612.07506v1>); seeds and failures `inputs/seed.md`, answers `inputs/qa.md`, draft `inputs/draft.patch`
 
 ## Why

@@ -1,8 +1,6 @@
-<!-- STATUS 2026-12-16: AMENDED (DEC-13, one writer per worktree; logged below; PLAN revised and
-     re-gated, evidence/clarity-gate.md). Before: SHAPED with the owner (4 rounds), PLAN gated 9.2.
-     Q&A: inputs/qa.md. Seeds: inputs/seeds/. -->
-
 # EPIC: branch-discipline — one EPIC, one branch, one worktree, and nothing left behind
+
+**Parked:** 2026-12-16. Merged whole into [`roadmap-lead`](../roadmap-lead/proposal.md) by the owner (its DEC-1, DEC-9); resumes only if the owner splits it back out. What moved: `../roadmap-lead/inputs/merge-2026-12-16.md`; the gated PLAN is at `9ffea2a1`.
 
 **Starts after:** none
 
