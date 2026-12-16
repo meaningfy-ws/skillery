@@ -260,6 +260,13 @@ def test_script_on_a_real_repository(tmp_path):
     assert findings == ["PREFIX feat/stray forbidden prefix"]
 
 
+def test_make_branches_runs_the_census_and_exits_zero():
+    root = Path(__file__).resolve().parent.parent
+    run = subprocess.run(["make", "-s", "branches"], cwd=root, capture_output=True, text=True, check=False)
+    assert run.returncode == 0, run.stderr
+    assert run.stdout.strip()  # findings, or `branches: clean`
+
+
 # ---- invariants over generated states -------------------------------------------------------------
 
 IDS = ["x", "foo", "foo-bar", "bar", "evidence-scope"]

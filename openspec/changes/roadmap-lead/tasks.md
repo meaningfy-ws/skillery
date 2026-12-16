@@ -29,7 +29,7 @@
   Files: `<gw>/scripts/census.py`, `tests/test_branch_census.py`
   Steps: as `BD` 2.3.
   Keep: exit 0 with findings. Done when: `--summary`, exit 2 and the stale-remote line are tested. Impact: new symbols only.
-- [ ] 2.4 Add `make branches` · D-2
+- [x] 2.4 Add `make branches` · D-2
   Files: `Makefile`
   Steps: as `BD` 2.4.
   Keep: `.PHONY`. Done when: `make branches` exits 0 here. Impact: none.
