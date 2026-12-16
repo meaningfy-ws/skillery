@@ -47,11 +47,17 @@ $defs:
     enum: [none, proposal, plan, tasks-no-design, tasks-open, tasks-partial, tasks-done, archived, merged]
 
   # A repository file: the same properties plus mode and extends; only `name` is required, so a
-  # name-only file and an {name, extends, gates} file both pass.
+  # name-only file and an {name, extends, gates} file both pass. As parseWorkflow reads it (D-17), a
+  # file is one of: a name only (it extends the default of that name), a partial that names `extends`,
+  # or a full new workflow; a partial without `extends` is rejected.
   override:
     type: object
     additionalProperties: false
     required: [name]
+    anyOf:
+      - required: [extends]
+      - maxProperties: 1
+      - required: [name, title, owner, activate, phases]
     properties:
       <<: *workflow_properties
       mode: {enum: [loose, strict]}
