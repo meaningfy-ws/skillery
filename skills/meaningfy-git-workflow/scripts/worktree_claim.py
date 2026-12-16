@@ -218,7 +218,12 @@ def release(worktree: Path, holder: Optional[str], force: bool) -> tuple[int, st
         existing = _parse(gdir / "claim")
         if existing is None:
             return 0, "no claim"
-        mine = (pid is not None and existing.pid == pid) or (holder is not None and existing.holder == holder)
+        # A holder string alone is not identity (bot sessions share one): it counts only when the
+        # recorded pid is dead or unknown, never against a live other pid.
+        by_pid = pid is not None and existing.pid == pid
+        by_holder = (holder is not None and existing.holder == holder
+                     and (existing.pid is None or not pid_alive(existing.pid)))
+        mine = by_pid or by_holder
         if not (force or mine):
             return 1, f"worktree claim held by {existing.holder} ({existing.kind}); release --force is a person's"
         (gdir / "claim").unlink()
