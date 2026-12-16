@@ -1,19 +1,24 @@
-# Hand-over: roadmap-lead, stage 1 partly done (2026-12-16)
+# Hand-over: roadmap-lead, stage 1 done (2026-12-16)
 
 ## Done
 - Task 1.2: `skills/meaningfy-git-workflow/references/branch-lifecycle.md` written (location, names,
-  EPIC branch, task branches, close-out, "One writer per worktree" with claim kinds and `--task`,
-  census findings); each rule carries its id.
+  EPIC branch, task branches, close-out, "One writer per worktree" with claim kinds and `--task`);
+  each rule carries its id.
 - Task 1.3: the branch prefix table in `meaningfy-git-workflow/SKILL.md` fixed (only `feature/`,
-  `release/`, `hotfix/`; no author form) and a pointer to the reference added; `description`
-  unchanged.
-- Checks: `make lint`, `make bundles`, `make skill-inventory` (no diff) and `make validate` green.
+  `release/`, `hotfix/`) and a pointer to the reference added; `description` unchanged.
+- Task 1.1: the spike ran (Orca 1.4.310), `evidence/spike.md`. L-2 verified; L-3 verified (the run
+  record does not name the precheck's directory); L-5 partly (no `ORCA_HOOK_AGENT_PID`; the `claude`
+  ancestor works); L-1 and L-4 refuted. Scratch automation, worktree and branch removed.
+
+## Decided since the PLAN
+- L-1 refuted: Orca created the scratch worktree under `~/orca/workspaces/agent-skills/`, not
+  `<repo>/.worktrees`. Task 7.4 settles P-0012 on that result.
+- L-4 refuted: `pr_merged` has no base filter, so task 7.1's precheck alone guards the base.
 
 ## Open
-- Task 1.1 (the spike) is not done and not run. It is blocked on the owner: set Orca's Worktree
-  Location for skillery first. Until then each L row of `evidence/spike.md` is unverified.
+None for stage 2. For the owner, before stage 7: does the Worktree Location setting need a re-check
+(then repeat L-1) or does 7.4 amend P-0012 to one place per tool?
 
 ## Next
-Stage 1 is not complete, so stage 2 does not start. When the owner has set the Worktree Location,
-run task 1.1 in skillery (scratch automation, "reply ok and stop"), record L-1 to L-5 in
-`evidence/spike.md`, then start stage 2.
+Stage 2 of `tasks.md` (the census and the claim; 2.1 first). The claim takes its pid from the first
+`claude` ancestor.

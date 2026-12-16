@@ -17,7 +17,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 |---|---|---|---|---|---|---|
 | 2 | [`scenario-runner`](../../openspec/changes/scenario-runner/proposal.md) | VERY LARGE | `economy-rules` | delivering stage 4 of 6 | — | Behavioural evidence for skills, with a mock-scenario runner, a layout, a baseline store, one approvals ledger, and the check-scope text measured before and after (merged in from evidence-scope, 2026-12-16). |
 | 3 | [`workflow-contract`](../../openspec/changes/workflow-contract/proposal.md) | VERY LARGE | `lint-contract` | delivering stage 2 of 4 | — | One workflow file shared by the skill prose, navigator and Orca, and installed bundles declare their dependencies (merged in from dependency-lint, 2026-12-16). |
-| 1 | [`roadmap-lead`](../../openspec/changes/roadmap-lead/proposal.md) | VERY LARGE | none | delivering stage 1 of 7 | — | The roadmap-driven lead: the bot takes the next ready EPIC from the roadmap, claims it and delivers it stage by stage up to the owner's accept; one EPIC, one branch, one worktree (merged from orca-binding, branch-discipline and acceptance-report, 2026-12-16). |
+| 1 | [`roadmap-lead`](../../openspec/changes/roadmap-lead/proposal.md) | VERY LARGE | none | delivering stage 2 of 7 | — | The roadmap-driven lead: the bot takes the next ready EPIC from the roadmap, claims it and delivers it stage by stage up to the owner's accept; one EPIC, one branch, one worktree (merged from orca-binding, branch-discipline and acceptance-report, 2026-12-16). |
 
 ### Deferred EPICs
 
@@ -123,7 +123,7 @@ flowchart LR
     n4["workflow-contract<br/>delivering stage 2 of 4"]
     n5["agent-contract<br/>archived 2026-12-15"]
     n6["dependency-lint<br/>gated 9.0"]
-    n7["roadmap-lead<br/>delivering stage 1 of 7"]
+    n7["roadmap-lead<br/>delivering stage 2 of 7"]
     n8["orca-binding<br/>gated 9.0"]
     n9["orca-workers<br/>candidate"]
   end
@@ -203,7 +203,7 @@ gantt
   workflow-contract · delivering stage 2 of 4 :active, t4, 691200, 8d
   agent-contract · archived 2026-12-15 :done, t5, 691200, 5d
   dependency-lint · gated 9.0 :t6, 1382400, 5d
-  roadmap-lead · delivering stage 1 of 7 :active, t7, 0, 8d
+  roadmap-lead · delivering stage 2 of 7 :active, t7, 0, 8d
   orca-binding · gated 9.0 :t8, 1123200, 5d
   orca-workers · candidate :t9, 691200, 3d
   section The spine of the roadmap and the initiative flow

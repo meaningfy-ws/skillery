@@ -2,7 +2,7 @@
 
 ## 1. Stage 1: the spike and the standard
 
-- [ ] 1.1 Run the spike · D-1 · DEC-13
+- [x] 1.1 Run the spike · D-1 · DEC-13
   Files: `openspec/changes/roadmap-lead/evidence/spike.md`
   Steps: the owner sets the Worktree Location. In skillery, the lead runs L-1 to L-5 with one scratch automation, whose prompt is "reply ok and stop" and whose precheck exits 0 once, then 1. Afterwards it removes every scratch automation and worktree.
   Keep: no session does work. Done when: each L row reads verified or refuted, with its command and Orca's version. Impact: none.
