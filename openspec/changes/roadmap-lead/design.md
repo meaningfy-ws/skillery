@@ -174,16 +174,6 @@ report`, which the lead never merges. Then:
 
 Because: DEC-10. So: an unanswered close PR keeps the EPIC live.
 
-## Delivery decisions
-
-### D-9 The spike refuted L-1 and L-4 (2026-12-16)
-`evidence/spike.md`, Orca 1.4.310. **L-1 refuted:** `orca worktree create` put its worktree under
-`~/orca/workspaces/agent-skills/`, not `<repo>/.worktrees`. So task 7.4 amends P-0012 to one place
-per tool (Orca's folder for Orca, `.worktrees/` for the rest, the worktree named `<id>` either way).
-Undo: set the Worktree Location and repeat L-1; if it verifies, 7.4 confirms P-0012 unchanged.
-**L-4 refuted:** `pr_merged` takes no base filter (`Unknown filter "base=…"`). So the precheck alone
-guards the base, the fallback already named in D-1; task 7.1 sets no base filter on the rule.
-
 ## Algorithm / approach
 
 A merge or a tick wakes the automation. The precheck costs no model call. On exit 0, a session runs

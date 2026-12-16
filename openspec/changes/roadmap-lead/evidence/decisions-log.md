@@ -8,3 +8,5 @@
 2026-12-16 · closing round · answered · The owner validated DEC-8 (ready is consent), DEC-15 (`roadmap-dates` starts after none; DEC-15 rewritten in place, its proposal and yaml row aligned), D-7's caps as install flags (DEC-12 rewritten in place), RISK-1 to RISK-9, and DEC-5 to DEC-7. Scenario sign-off was skipped under R-0033; task 7.5's acceptance demo is the owner's check · the closing decision round.
 
 ## Delivery decisions
+
+2026-12-16 · D-9 · Spike rows L-1 and L-4 refuted (`evidence/spike.md`, Orca 1.4.310) · L-1: `orca worktree create` put its worktree under `~/orca/workspaces/agent-skills/`, not `<repo>/.worktrees`, so task 7.4 amends P-0012 to one place per tool (Orca's folder for Orca, `.worktrees/` for the rest, the worktree named `<id>` either way); undo: set the Worktree Location and repeat L-1, and if it verifies, 7.4 confirms P-0012 unchanged. L-4: `pr_merged` takes no base filter, so the precheck alone guards the base (the fallback of design.md D-1); task 7.1 sets no base filter on the rule.
