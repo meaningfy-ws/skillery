@@ -373,6 +373,61 @@ def test_page_has_the_two_controls(tmp_path):
     assert "tpast" not in page and "hide-past" not in page
 
 
+# ---------- counts read as English ----------
+
+
+def test_one_epic_and_one_issue_are_singular_and_many_are_plural(tmp_path):
+    page = roadmap_page.render_html(_view(tmp_path, _grouped(tmp_path)))
+    other = page[page.index("<summary>Other") : page.index("<summary>General")]
+    assert "1 EPIC · " in other and "1 EPICs" not in page
+    assert "1 issue<" in other and "1 issues" not in page
+    assert "4 EPICs · " in page  # init: alpha, beta, later and the archived old
+
+
+# ---------- groups on the markdown page ----------
+
+
+def _markdown(tmp_path):
+    return roadmap.render(tmp_path, _grouped(tmp_path))
+
+
+def test_markdown_nests_a_heading_per_group_inside_each_initiative(tmp_path):
+    page = _markdown(tmp_path)
+    assert page.index("## Init") < page.index("### Critical") < page.index("### Normal") < page.index("## Other")
+    for title in ("Critical", "Normal", "Tickets", "Deferred EPICs", "Deferred issues"):
+        assert f"### {title}" in page
+    assert "\n## Tickets" not in page and "\n## Critical" not in page  # a group is never a top-level heading
+
+
+def test_markdown_hides_the_groups_that_are_empty_in_an_initiative(tmp_path):
+    page = _markdown(tmp_path)
+    other = page[page.index("## Other") : page.index("## General")]
+    assert "### Normal" in other and "### Deferred issues" in other
+    assert "### Critical" not in other and "### Tickets" not in other
+
+
+def test_markdown_puts_each_epic_under_its_group_and_the_archived_ones_last(tmp_path):
+    page = _markdown(tmp_path)
+    init = page[page.index("## Init") : page.index("## Other")]
+    assert init.index("### Critical") < init.index("`alpha`") < init.index("### Normal") < init.index("`beta`")
+    assert init.index("`later`") < init.index("### Implemented EPICs") < init.index("`old`")
+    assert "`gamma`" not in init
+
+
+def test_markdown_lists_the_issues_in_their_group_and_loose_ones_under_general(tmp_path):
+    page = _markdown(tmp_path)
+    init = page[page.index("## Init") : page.index("## Other")]
+    assert init.index("### Tickets") < init.index("- Fix it") < init.index("### Deferred")
+    general = page[page.index("## General") : page.index("## Dependencies")]
+    assert "### Tickets" in general and "- Fix it" in general and "| Wave |" not in general
+
+
+def test_markdown_keeps_one_table_row_per_epic(tmp_path):
+    page = _markdown(tmp_path)
+    for id_ in ("alpha", "old", "beta", "later", "gamma"):
+        assert page.count(f"| `{id_}` |") + page.count(f"[`{id_}`]") == 1, id_
+
+
 def test_controls_are_hidden_until_the_script_runs(tmp_path):
     assert '<div class="bar" hidden>' in roadmap_page.render_html(_view(tmp_path, _grouped(tmp_path)))
 

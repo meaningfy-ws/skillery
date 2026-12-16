@@ -591,28 +591,36 @@ def render(repo: Path, doc, found: Changes | None = None) -> str:
         "Waves are derived from the dependencies. Bars show order and relative appetite, not time.",
         "",
     ]
-    for init in doc["initiatives"]:
-        out += [f"## {init['title']}", ""]
-        if init.get("branch"):
-            out += [f"Branch: `{init['branch']}`", ""]
-        out += [f"- {_cell(n)}" for n in init.get("notes", [])]
-        out += [""] if init.get("notes") else []
-        out += [
+    by_id = {e["id"]: e for e in epics}
+
+    def table(rows: list[model.EpicRow]) -> list[str]:
+        lines = [
             "| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |",
             "|---|---|---|---|---|---|---|",
         ]
-        for e in init["epics"]:
-            i = e["id"]
+        for row in rows:
+            e, i = by_id[row.id], row.id
             branch = f"`{e['branch']}`" if e.get("branch") else "—"
-            out.append(
+            lines.append(
                 f"| {wave[i]} | {_epic_link(i, found)} | {size[i] or '—'} | {_ids(e['starts_after'])} "
                 f"| {pos[i].label} | {branch} | {_cell(e['summary'])} |"
             )
-        out.append("")
-    for group in doc["groups"]:
-        listed = [i for i in doc.get("issues", []) if i["group"] == group["id"]]
-        if listed:
-            out += [f"## {group['title']}", ""] + [f"- {_cell(i['title'])}" for i in listed] + [""]
+        return lines + [""]
+
+    for section in view(repo, doc, found).sections:  # the groups of the HTML page, so the pages agree
+        init = section.initiative
+        out += [f"## {init.title if init else 'General'}", ""]
+        if init and init.branch:
+            out += [f"Branch: `{init.branch}`", ""]
+        if init and init.notes:
+            out += [f"- {_cell(n)}" for n in init.notes] + [""]
+        for group in section.groups:
+            if group.kind == "issues" and group.issues:
+                out += [f"### {group.title}", ""] + [f"- {_cell(i.title)}" for i in group.issues] + [""]
+            elif group.kind == "epics" and group.epics:
+                out += [f"### {group.title}", ""] + table(group.epics)
+        if section.implemented:
+            out += ["### Implemented EPICs", ""] + table(section.implemented)
     out += ["## Dependencies", "", "```mermaid", "flowchart LR"]
     for g, init in enumerate(doc["initiatives"]):
         out.append(f'  subgraph g{g}["{init["title"].replace(chr(34), chr(39))}"]')

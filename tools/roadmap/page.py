@@ -65,9 +65,14 @@ def _table(rows: list[EpicRow], waves: int) -> str:
     )
 
 
+def _count(n: int, noun: str) -> str:
+    """`1 EPIC`, `2 EPICs`."""
+    return f"{n} {noun}" if n == 1 else f"{n} {noun}s"
+
+
 def _stage_sum(rows: list[EpicRow]) -> str:
     done, total = sum(e.stages_done for e in rows), sum(e.stages_total for e in rows)
-    return f"{len(rows)} EPICs · {done}/{total} stages done"
+    return f"{_count(len(rows), 'EPIC')} · {done}/{total} stages done"
 
 
 def _issue(issue: IssueRow) -> str:
@@ -80,7 +85,7 @@ def _group(group: Group, waves: int) -> str:
     """One priority group of an initiative: a table of its EPICs or a list of its issues, open without the
     script. The caller leaves out an empty group."""
     if group.kind == "issues":
-        summary = f"{len(group.issues)} issues"
+        summary = _count(len(group.issues), "issue")
         body = f"<ul class=notes>{''.join(_issue(i) for i in group.issues)}</ul>"
     else:
         summary = _stage_sum(group.epics)
@@ -109,7 +114,7 @@ def _section(section: Section, waves: int) -> str:
     notes = "".join(f"<li>{_text(n)}</li>" for n in init.notes) if init else ""
     rows = [e for g in section.groups for e in g.epics] + section.implemented
     issues = sum(len(g.issues) for g in section.groups)
-    summary = " · ".join(part for part in (_stage_sum(rows) if rows else "", f"{issues} issues" if issues else "") if part)
+    summary = " · ".join(part for part in (_stage_sum(rows) if rows else "", _count(issues, "issue") if issues else "") if part)
     groups = "".join(_group(g, waves) for g in section.groups if g.epics or g.issues)
     return (
         f'<details class="grp init" open><summary>{title}<span class="sum">{summary}</span></summary>'
