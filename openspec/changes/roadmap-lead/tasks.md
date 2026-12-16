@@ -129,15 +129,15 @@
 
 ## 7. Stage 7: the binding and the acceptance demo
 
-- [ ] 7.1 Render the "Roadmap lead" automations · D-7 · DEC-6 · small 40
+- [x] 7.1 Render the "Roadmap lead" automations · D-7 · DEC-6 · small 40
   Files: `<ed>/scripts/lead-automation.py`, `tests/test_lead_automation.py`
   Steps: the argv is pinned whole for each trigger, in the form spike L-2 and L-3 recorded, plus the cap flags and a usage error.
   Keep: it prints and never runs. Done when: the tests pass. Impact: new symbols only.
-- [ ] 7.2 Rewrite the bot's page · D-7 · DEC-11 · DEC-14
+- [x] 7.2 Rewrite the bot's page · D-7 · DEC-11 · DEC-14
   Files: `docs/environment/orca-bot.md`
   Steps: two automations ("Roadmap lead", "Fix failed CI"). Install order: render and create the new ones, then delete "Next stage after merge" and "Plan shaped EPICs". New `SOUL.md` lines point to `roadmap-lead.md` and `<gw>`, and drop "Leading an initiative". Add the Worktree Location setting and the repo's setup command, `make worktree-setup` (D-30).
   Keep: no agent edits the bot. Done when: `make lint` is green, and the prompt states no branch or queue rule. Impact: none.
-- [ ] 7.3 Write the acceptance scenarios · D-6 · D-8
+- [x] 7.3 Write the acceptance scenarios · D-6 · D-8
   Files: `tests/features/roadmap-lead.feature`
   Steps: `@manual` scenarios:
   - a ready plan PR merges and stage 1 starts;
@@ -147,11 +147,11 @@
   - a stop leaves a draft PR, and `answer <id>` resumes it;
   - the session start shows the census line.
   Keep: one behaviour each. Done when: `make validate` is green. Impact: none.
-- [ ] 7.4 Settle P-0012 through `rulebook` · D-1 · DEC-13
+- [x] 7.4 Settle P-0012 through `rulebook` · D-1 · DEC-13
   Files: `docs/rules/` P-0012
   Steps: as `BD` 5.4, on the result of L-1.
   Keep: the worktree is named `<id>`. Done when: `rules.py lint` is clean. Impact: none.
-- [ ] 7.5 Run the demo and close · D-8 · DEC-3
+- [x] 7.5 Run the demo and close · D-8 · DEC-3
   Files: `CHANGELOG.md`, `docs/skill-inventory.md`, `openspec/changes/roadmap-lead/evidence/acceptance-report.md`
   Steps: after the owner installs 7.2, run the 7.3 scenarios and record each with its date and versions.
   Keep: the lead never accepts. Done when: `make validate` and `make validate-spine` are green and the close PR is open. Impact: none.
