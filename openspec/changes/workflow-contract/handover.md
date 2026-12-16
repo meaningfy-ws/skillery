@@ -4,15 +4,15 @@
 - Stage 1 (the schema defined once and navigator pinned to it, tasks 1.1 to 1.8), PR 573, merged.
   Review: no Critical; the floor is issue 574. Checker: pass.
 - 2026-12-16, logged re-shape (owner decision: merge group C into one main EPIC): this EPIC is the
-  main one (`proposal.md#key-decisions` DEC-18 to DEC-22); `dependency-lint` deferred with its
+  main one (DEC-18 to DEC-22); `dependency-lint` deferred with its
   folder kept (its DEC-15). Moved in: the `loads` reach rule (task 2.6) and the rendering of
   `requires` into `plugin.json` (tasks 2.8 and 2.9, re-audit 3.4). PLAN re-derived (stage 1 untouched),
   attacked and re-gated (`evidence/clarity-gate.md`). Record: `inputs/qa.md`, round 5.
 
 ## Decided since the PLAN
-Delivery D-9 to D-14 (`evidence/delivery-decisions.md`); the re-shape DEC-18 to DEC-22 and design
-D-15 to D-17. Design ids D-9, D-10 and delivery ids D-9 to D-14 collide: cite delivery ones with
-the file name.
+Delivery D-9 to D-14 (`evidence/decisions-log.md`, Delivery decisions); the re-shape DEC-18 to
+DEC-23 and design D-15 to D-17. Design ids D-9, D-10 and delivery ids D-9 to D-14 collide: cite a
+delivery one as "delivery D-n" (the log's Delivery decisions).
 
 ## Open
 - For the owner, decided by recommendation: DEC-2 to DEC-17 (OQ-4), DEC-18 to DEC-22 (OQ-7), the
@@ -27,7 +27,7 @@ the file name.
 ## Next
 Stage 2, tasks 2.1 to 2.9 (five advisory checks, the reach rule, the override rule, the rendered
 dependencies and their manual check). Read first: `tasks.md` section 2, `design.md` D-5, D-15,
-D-17, INV-2, INV-3, INV-6, RISK-9, `proposal.md#key-decisions` DEC-13, DEC-19. Task 2.9 runs
+D-17, INV-2, INV-3, INV-6, RISK-9, DEC-13, DEC-19. Task 2.9 runs
 `claude plugin validate` on the 9 bundles and a throw-away install; a failure stops the stage
 before its merge, for the owner.
 

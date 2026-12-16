@@ -1,13 +1,10 @@
-> Derives from: EPIC `workflow-contract` (`proposal.md`, DEC-1 to DEC-22; re-shaped 2026-12-16).
-> Ids: DEC-n `proposal.md#key-decisions`; D-n `#decisions` (D-9 to D-14 of
-> `evidence/delivery-decisions.md` are cited with that file's name: the two series collide, so new
-> design decisions start at D-15); X-n rows of
-> `openspec/changes/archive/2026-12-15-economy-rules/inputs/cross-cutting-decisions.md`; SK-n, SY-n,
-> BU-n `skills/guardrails/assets/requirements.yaml`; lint-contract D-n
-> `openspec/changes/archive/2026-12-15-lint-contract/design.md#decisions`; dependency-lint (DL), in
-> `openspec/changes/dependency-lint/`: DEC-n `proposal.md#key-decisions`, D-5
-> `design.md#d-5-rendered-dependencies-dec-6`, RISK-n `design.md#risks--trade-offs`, OQ-n
-> `design.md#open-questions`.
+> Derives from: EPIC `workflow-contract` (`proposal.md`, DEC-1 to DEC-23; re-shaped 2026-12-16). In
+> the archived `economy-rules` (`openspec/changes/archive/2026-12-15-economy-rules/`), X-n are rows
+> of `inputs/cross-cutting-decisions.md`; SK-n, SY-n, BU-n are ids of
+> `skills/guardrails/assets/requirements.yaml`. Delivery D-9 to D-14 (`evidence/decisions-log.md`,
+> Delivery decisions) collide with design D-9 and D-10: cite them as "delivery D-n"; new design
+> decisions start at D-15. DL is `dependency-lint` (`openspec/changes/dependency-lint/`): DL DEC-n,
+> D-5, RISK-n, OQ-n are its ids.
 
 ## Context
 
@@ -77,9 +74,8 @@ task. **Non-Goals:** the EPIC's no-gos; navigator's cross-field rules in the sch
     `criteria.succeeds` naming "the developer" or a `consent` gate → `{human: developer}`; else the
     task's `none_yet` id.
   - `model`: the proponent role's `model` (X-6); no exception.
-  - `next`: the following phase, trigger `developer`; `continue` only for the handbook joins
-    (`openspec/changes/archive/2026-12-15-economy-rules/inputs/seeds/token-economy-handbook-2026-12-14.md#end-to-end-workflow-brainstorm-to-merge`):
-    explore→variants→decide→propose, design→revise, accept→archive; epic-shaping `revise` →
+  - `next`: the following phase, trigger `developer`; `continue` only for the joins of the
+    handbook's "End-to-end workflow" table (`economy-rules/inputs/seeds/`): explore→variants→decide→propose, design→revise, accept→archive; epic-shaping `revise` →
     `epic-delivery:ready`; delivery `apply` → `[{merge, apply, when: tasks remain}, {merge, accept,
     when: all tasks ticked}]`, the first a loop note (DEC-17); the last phase `[{trigger: none}]`.
   - `decisions.escalate`: "scope change", "breaking change to a public interface", plus each
@@ -88,8 +84,8 @@ task. **Non-Goals:** the EPIC's no-gos; navigator's cross-field rules in the sch
 - **D-8 Docs.** `mods.md` points to the schema and lists the new keys; `workflows.md` gains the
   phase contract and the reach rule by link to the living spec.
 - **D-9 Impact split.** Each `workflowError` key had its own task (1.4–1.6).
-- **D-10 Spec deltas inline at LARGE** (planning and re-shape): the re-shape moves one DL
-  requirement verbatim and adds one requirement and three scenarios; no subagent.
+- **D-10 Spec deltas.** The planner writes them inline (planning and re-shape): the re-shape moves
+  one DL requirement verbatim and adds one requirement and three scenarios.
 - **D-15 Rendered dependencies (DEC-19; DL D-5).** `gen.py` gains `CORE_BUNDLE = "meaningfy-core"`
   (importing `skill_inventory` would be a cycle; DL OQ-4). In `plugin_manifests`, `doc = load(repo)`,
   `doc["name"]` the marketplace (`meaningfy-skillery`), `names = {b["name"] for b in
@@ -190,9 +186,5 @@ Tests moved: none; `workflow_criteria`, `workflow_lead` and `bundle_requirements
 
 - **OQ-1** Should `loads` replace `expect`/`allow` for navigator later? Not here (X-10).
 - **OQ-2** A-2: advisory `due` = the task's commit date plus 14 days; the owner may set others.
-- **OQ-3** Closed: `jsonschema` approved (X-11).
+- **OQ-3** Closed: `jsonschema` approved (X-11), so DEC-15 stands.
 - **OQ-5** The owner approves the install change and runs the desktop check before the release.
-
-## Delivery decisions
-
-In `evidence/delivery-decisions.md` (the LARGE budget is full).

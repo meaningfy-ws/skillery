@@ -43,6 +43,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- epic-delivery: `merge-ready.sh local-gates` refuses a head whose roadmap pages are stale, so the hand-over commit carries the regenerated pages and `develop` stays green after a stage merges.
+
 - stage-check: gate evidence from an earlier commit stands when no file the item covers changed
   after it; the check no longer asks for the head of the diff range, which failed every stage with
   two tasks (`openspec/changes/evidence-scope/design.md#d-3`)

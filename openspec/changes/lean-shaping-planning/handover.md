@@ -1,22 +1,21 @@
-# Hand-over: lean-shaping-planning, after stage 3
+# Hand-over: lean-shaping-planning, stage 4 in progress
 
 ## Done
-Stage 3 (tasks 3.1 to 3.10), PR #615 (merged by the merge command after this note): `epic-planning` is
-15,329 bytes with `references/plan-shapes.md`; one session in `epic-planner`; lean templates; delivery
-decisions live in `evidence/decisions-log.md`; `change_budget` and `plan_lint` are blocking;
-`.lean-migration-pending` lists the 12 other active changes.
-Merged PRs of this EPIC: #611, #612, #614, #615.
+Stage 4, task 4.1, one PR per migrated id: `stage-sessions` (#617, its archive leftover closed),
+`roadmap-status-label` (delivered in 8179cb04; acceptance and archive open), `context-economy`, `orca-binding`, `workflow-contract`, `evidence-scope`, `evaluate-catalogue`.
+Merged PRs of this EPIC: #611, #612, #614, #615, #617, #618, #619, #620, #621, #622, then the stage 4 migration PRs.
 
 ## Decided since the PLAN
-D-17 to D-19 (`evidence/decisions-log.md`, Delivery decisions). Findings under the floor: #613.
+D-20 to D-23 (`evidence/decisions-log.md`, Delivery decisions): `branch-discipline` and
+`roadmap-dates` are held and skipped; a migration's check is DEC-12's; the migration scope; the
+`stage-sessions` leftover.
 
 ## Open
 None.
 
 ## Next
-Stage 4, task 4.1: one PR per id of `.lean-migration-pending` (D-9; skip a held change), then 4.2 and 4.3 together.
-Read first: `tasks.md` §4, `design.md` D-9, D-10, the templates and `plan-shapes.md`. Issue #613 item 5 closes at 4.2.
-A fresh worktree needs `make install` (if it stops on `.venv/bin/activate.csh`, run the `pip install` line of the Makefile instead) and then `rm -rf skillery_roadmap.egg-info` before `make lint`; Serena is bound to the `develop` checkout, so builders in a worktree use Read and Grep.
+Task 4.1 for the remaining unheld ids of `.lean-migration-pending` (D-9), then 4.2 and 4.3 together
+once the list is empty. Read first: `tasks.md` §4, `design.md` D-9, D-10, `plan-shapes.md`.
 
 ## Prompt
-On `feature/lean-shaping-planning` (up to date with `develop`), start on opus (guardrails §5). Act as the team lead. Deliver stage 4 of openspec/changes/lean-shaping-planning from handover.md.
+On `feature/lean-shaping-planning` (up to date with `develop`), start on opus (guardrails §5). Act as the team lead. Continue stage 4 of openspec/changes/lean-shaping-planning from handover.md.

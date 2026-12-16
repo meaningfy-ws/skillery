@@ -1,13 +1,6 @@
 # Active changes awaiting migration to the lean shape (lean-shaping-planning D-2, D-9); one id per line.
 branch-discipline
 commercial-portfolio
-context-economy
 dependency-lint
-evaluate-catalogue
-evidence-scope
-orca-binding
 roadmap-dates
-roadmap-status-label
 scenario-runner
-stage-sessions
-workflow-contract

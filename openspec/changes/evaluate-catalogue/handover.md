@@ -8,10 +8,10 @@ $5.00) and the route proof on `test-strategy` ($0.348 of $1.00), both as dated r
 candidate, tested and not applied, fired 7 of 10. Evidence: `inputs/evidence/test-strategy.md`.
 
 ## Decided since the PLAN
-DD-8 (calibration reading) and DD-9 (candidate held), in design.md; the deferral note in `proposal.md`.
+DD-8 (calibration reading) and DD-9 (candidate held). Both in `evidence/decisions-log.md`, Delivery decisions, with the deferral of 2026-12-16.
 
 ## Open
-Nothing starts before `scenario-runner` is archived. Todos T-1 to T-6 in `tasks.md`.
+Nothing starts before `scenario-runner` is archived. Todos T-1 to T-6 under Open in `proposal.md`.
 
 ## Next
 On resume: re-derive the PLAN from stage 2 (T-1 to T-4), re-gate, then present the stage 2 estimate
@@ -19,5 +19,5 @@ On resume: re-derive the PLAN from stage 2 (T-1 to T-4), re-gate, then present t
 
 ## Prompt
 Only after `scenario-runner` is archived: Act as the planner. Re-derive the PLAN of
-openspec/changes/evaluate-catalogue from stage 2, following the deferral note in proposal.md and the
-todos in tasks.md; re-gate it; then hand the stage 2 estimate to the owner.
+openspec/changes/evaluate-catalogue from stage 2 (the gated PLAN is at 1ab93eaf), following the
+resume line in evidence/decisions-log.md and the Open todos in proposal.md; re-gate it; then hand the stage 2 estimate to the owner.

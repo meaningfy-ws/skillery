@@ -2,28 +2,8 @@
 
 **Parked:** 2026-12-16. Merged into [`roadmap-lead`](../roadmap-lead/proposal.md) by the owner (its DEC-1, DEC-2); resumes only if the owner splits it back out. What moved: `../roadmap-lead/inputs/merge-2026-12-16.md`; the PLAN is at `9ffea2a1`.
 
+**Parents:** the handbook's "Role of Orca", "End-to-end workflow", "Hooks" and C5 (`../economy-rules/inputs/seeds/token-economy-handbook-2026-12-14.md`); re-audit item 2.1 (`../economy-rules/inputs/reaudit-2026-12-15.md`, decided in DEC-8); cross-cutting decisions X-6 to X-10; the `epic-delivery`, `merge-policy` and `stage-automation` specs (one session per stage; the unattended escalation; Orca starts stage sessions, one hand-over check)
 **Starts after:** `agent-contract` archived (DEC-23; was also `workflow-contract`)
-
-In the MVP by owner decision (slicing Q-1), against the handbook's "skills first, bots second"
-recommendation; it reads the agents' Goal and Stop lines (agent-contract D-4). It builds on the
-delivered `hook-driven-sessions` (archived 2026-12-16): the `skillery-lead` bot, its
-`github.pr_merged` starter and its two hooks are fact, not options (DEC-18). Shares
-`skills/epic-delivery/` with `workflow-contract` and `docs/environment/orca-bot.md` with the deferred
-`acceptance-report`: both start, the second to land rebases.
-
-Golden-thread parents: the handbook's "Role of Orca", "End-to-end workflow", "Hooks" and C5
-(`../economy-rules/inputs/seeds/token-economy-handbook-2026-12-14.md`); re-audit item 2.1
-(`../economy-rules/inputs/reaudit-2026-12-15.md`, decided in DEC-8); cross-cutting decisions X-6,
-X-7, X-8, X-9, X-10; the `epic-delivery`, `merge-policy` and `stage-automation` specs (one session
-per stage; the unattended escalation; Orca starts stage sessions, one hand-over check).
-
-## Appetite
-
-**LARGE** (DEC-17; MEDIUM under DEC-3 until the stall sweep, DEC-14 to DEC-16, took `design.md` past
-the MEDIUM byte budget). One new capability, the Orca binding of the delivery methodology, with its
-scripts, tests and docs, and the stall sweep; `epic-delivery` is touched lightly. Preceded by a
-spike on the developer's machine, since Orca's orchestration is a moving target (inputs/qa.md A-1).
-LARGE adds the mandatory acceptance demo (task 3.6) and the LARGE review set of `epic-delivery`.
 
 ## Why
 
@@ -34,6 +14,19 @@ behind that line is nowhere in `epic-delivery`, nothing proves it runs, and noth
 An EPIC can also stall: the merge happened while Orca was closed (the gap `hook-driven-sessions`
 DEC-5 accepted for version 1), or the session died; its next task is open, nothing touches it, and
 nothing wakes it. A scheduled precheck that costs no model call can find it (inputs/qa.md F-2, F-6).
+
+## Appetite
+
+**LARGE** (DEC-17). One new capability, the Orca binding of the delivery methodology, with its
+scripts, tests and docs, and the stall sweep; `epic-delivery` is touched lightly. Preceded by a
+spike on the developer's machine, since Orca's orchestration is a moving target (inputs/qa.md A-1).
+LARGE adds the mandatory acceptance demo (task 3.6) and the LARGE review set of `epic-delivery`.
+
+In the MVP by owner decision (slicing Q-1), against the handbook's "skills first, bots second"
+recommendation; it reads the agents' Goal and Stop lines (`agent-contract` D-4). It builds on the
+delivered `hook-driven-sessions` (archived 2026-12-16): the `skillery-lead` bot, its
+`github.pr_merged` starter and its two hooks are fact, not options (DEC-18). Q&A: `inputs/qa.md`;
+seeds: `../economy-rules/inputs/`; the re-shape: `inputs/reshape-2026-12-16.md`.
 
 ## Solution outline
 
@@ -53,7 +46,7 @@ named task starts once; a developer's question blocks only its task while the re
    the named task first (DEC-20); all read `## Next` through the one hand-over check (DEC-21).
 4. Escalations: the unattended rule as today, plus a decision gate on the task (DEC-10).
 
-The design, examples, error matrix and anti-patterns are in `design.md`; the tasks in `tasks.md`.
+The design and the tasks were removed when parked; they are at `9ffea2a1` (`design.md`, `tasks.md`).
 
 ## Key decisions
 
@@ -65,13 +58,14 @@ the reasoning is in `inputs/qa.md` and `inputs/reshape-2026-12-16.md`.
 
 - **DEC-1** Orca is in the MVP (owner, slicing Q-1).
 - **DEC-2** Continuity lives in the repository and `handover.md`, never in a bot's or Orca's memory (handbook).
-- **DEC-3** (by recommendation) MEDIUM, not the provisional LARGE: one methodology, one machine, no
-  bot; rejected: every bundle with a methodology and a remote server now. Superseded by DEC-17.
+- **DEC-3** (by recommendation) The scope is one methodology and one machine, with no bot; the size
+  is DEC-17's. Not: every bundle with a methodology and a remote server now.
 - **DEC-4** (by recommendation) The binding lives in `epic-delivery` (`references/orca-runtime.md`,
   `scripts/orca/`); rejected: a mod (mods are Claude Code hooks), a new runtime bundle (a boundary move).
-- **DEC-5** (superseded by DEC-18 and DEC-19) The next stage starts from a scheduled **project** automation with a
-  deterministic precheck, run by the local Orca; rejected: a bot rule on `github.pr_merged`, which
-  needs Orca Cloud, a GitHub connector and posts on the pull request (X-9, the owner's).
+- **DEC-5** (rewritten by DEC-18 and DEC-19) The bot's `github.pr_merged` rule starts the next
+  stage; a scheduled automation with a deterministic precheck is only the stall sweep's catch-up.
+  Not: a project automation as the starter, since X-9's reasons (Orca Cloud, a GitHub connector) no
+  longer hold.
 - **DEC-6** (by recommendation) The next stage is the `task n.m` that `## Next` of `handover.md`
   names on the base branch, still open in `tasks.md` there; no new hand-over field, no workflow
   schema change; only the `merge` trigger is bound; rejected: a `next-stage:` field.
@@ -92,11 +86,10 @@ the reasoning is in `inputs/qa.md` and `inputs/reshape-2026-12-16.md`.
   stays, so a missed run costs only today's manual start.
 - **DEC-13** (by recommendation) The spike's go criteria are fixed before it runs (`design.md#d-1`);
   a no-go is a logged re-shape that drops stages 2 and 3.
-- **DEC-14** (superseded by DEC-18) DEC-5 stands as the end state.
-  The `skillery-lead` bot's "Next stage after merge" rule (`github.pr_merged`, `contains=openspec/changes/`)
-  is an interim bridge: it stays until acceptance task 3.6 passes and is disabled before the
-  automation is installed; rejected: both from day one, since the bot does not use the claim and
-  would start a stage twice.
+- **DEC-14** (rewritten by DEC-18) The `skillery-lead` bot's "Next stage after merge" rule
+  (`github.pr_merged`, `contains=openspec/changes/`) stays installed as the end state; the stall sweep
+  starts no stage while the change is live (DEC-19). Not: an interim bridge disabled before the
+  automation is installed.
 - **DEC-15** (by recommendation) A stalled EPIC is *eligible* and not *live*, as `design.md#d-9`
   defines both; a dirty worktree is live and never reconciled automatically (a dead session's
   uncommitted work waits for a person); the session reuses the `feature/<id>` worktree; its own

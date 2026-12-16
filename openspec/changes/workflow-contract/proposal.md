@@ -1,32 +1,7 @@
-<!-- STATUS 2026-12-15: SHAPED, PLAN derived and gated (run 1 8.3 fail, run 2 9.0 pass).
-     Owner away; decisions by recommendation, to validate.
-     Roadmap: docs/development/roadmap.md. Q&A: inputs/qa.md.
-     2026-12-15: stage 1 delivered (PR 573, tasks 1.1 to 1.8); review floor in issue 574.
-     2026-12-16: RE-SHAPED by owner decision (group C "lint over the workflow contract" merged into
-     this EPIC; DEC-18 to DEC-22, by recommendation, to validate). dependency-lint DEFERRED; this
-     EPIC takes its user-visible defect (re-audit 3.4) and the `loads` reach check. PLAN re-derived
-     (stages 2 and 4 grow, stage 1 untouched), attacked and re-gated 2026-12-16 (run 1 8.6 fail,
-     run 2 9.0 pass; evidence/clarity-gate.md). -->
-
 # EPIC: workflow-contract — one session, one phase, one stated goal
 
-**Starts after:** `lint-contract` archived (done 2026-12-15)
-
-Shares `tools/repo_lint/` (`registry.yaml`, `checks/`) with the deferred `dependency-lint` and
-with `orca-binding`; `skill-types` and `agent-contract` are archived. The later lander rebases.
-
-Golden-thread parents: the handbook's "Iteration contract", "Where workflows live" and "What each
-type adds" (SK-4, SK-6, SK-7, SK-12, SY-2, CO-2, C2, R1, R2), audit F-2, F-10, F-12 and re-audit
-items 2.10, 3.1 and 3.4 (`../archive/2026-12-15-economy-rules/inputs/`); BU-2 (since DEC-18);
-cross-cutting decisions X-1, X-2, X-4, X-6, X-8, X-10, X-11, X-12; the archived `workflow-engine`
-and `stage-sessions`; `dependency-lint` DEC-6 and design D-5 (moved here by DEC-19).
-
-## Appetite
-
-**LARGE.** A schema is defined once in core and gains fields; navigator reads them; the 9 default
-workflow files (50 phases) migrate; six checks land on the lint contract; since the 2026-12-16
-re-shape (DEC-18) one check also reads `bundles.yaml` and the bundle generator renders `requires`
-into the installed manifests. Still LARGE: no new check, one generator function (DEC-18).
+**Parents:** the handbook's "Iteration contract", "Where workflows live" and "What each type adds" (SK-4, SK-6, SK-7, SK-12, SY-2, CO-2, C2, R1, R2), audit F-2, F-10, F-12, re-audit 2.10, 3.1 and 3.4 (`../economy-rules/inputs/`); BU-2 (since DEC-18); X-1, X-2, X-4, X-6, X-8, X-10, X-11, X-12; the archived `workflow-engine` and `stage-sessions`; `dependency-lint` DEC-6 and D-5 (moved here by DEC-19)
+**Starts after:** `lint-contract` archived
 
 ## Why
 
@@ -41,6 +16,15 @@ A phase's `loads` is only useful if the loaded skill is installed. Today no inst
 declares a dependency: `requires` never reaches a `plugin.json` (re-audit 3.4, verified 2026-12-16:
 0 of 9 manifests), so installing `meaningfy-building` leaves out `meaningfy-architecture`, whose
 skills building's workflows and skills name.
+
+## Appetite
+
+**VERY LARGE** (DEC-24). A schema is defined once in core and gains fields; navigator reads them; the 9 default
+workflow files (50 phases) migrate; six checks land on the lint contract; since the re-shape
+(DEC-18) one check also reads `bundles.yaml` and the bundle generator renders `requires` into the
+installed manifests: no new check, one generator function (DEC-18). Shares
+`tools/repo_lint/` (`registry.yaml`, `checks/`) with the deferred `dependency-lint`: the later
+lander rebases. Q&A: `inputs/qa.md`.
 
 ## Solution outline
 
@@ -61,90 +45,74 @@ the bundle that owns the workflow.
 
 DEC-1 comes from the handbook; DEC-2 to DEC-17 are by recommendation (owner away, 2026-12-15), to
 validate; DEC-12 follows a lead decision after the plan attack; DEC-2, DEC-11, DEC-14 and DEC-15
-are decided by the owner (X-11, 2026-12-15). The reasoning is in `inputs/qa.md`.
+are decided by the owner (X-11, 2026-12-15). DEC-18 to DEC-23 come from the owner's group C merge
+(2026-12-16), by recommendation, to validate. The reasoning is in `inputs/qa.md`.
 
 - **DEC-1** One phase per session is the default unit; a delivery stage is one session inside
   `apply` (handbook, iteration contract; `stage-sessions` DEC-1).
-- **DEC-2** (owner, X-11) The schema is JSON Schema written in YAML,
+- **DEC-2** The schema is JSON Schema written in YAML,
   `skills/guardrails/assets/schemas/workflow.schema.yaml` (X-2, X-11); only Python reads it;
   navigator keeps its validator, pinned to it by a shared case file and a key-set file the Python
-  test checks against the schema; rejected: a run-time schema engine or a YAML reader in navigator,
-  a copy into the navigator bundle.
-- **DEC-3** (by recommendation) `loads` lists skill names or `<skill>/<path>` files, each resolvable;
-  an external skill resolves through `dependencies.yaml` only (navigator's register), not lint.py's
-  `EXTERNAL_SKILLS`; rejected: skills only.
-- **DEC-4** (by recommendation) `next` is a list of `{trigger, phase, when}`, trigger one of
-  `continue | developer | merge | ci | schedule | webhook | none`; rejected: free text, one object.
-- **DEC-5** (by recommendation) `proponent` is a role id; `opponent` is one of `{role}`, `{human}`,
-  `{none_yet: <change id>}`; rejected: agent names.
-- **DEC-6** (by recommendation) The new fields are required in default files by the lint and
-  optional in repository overrides, as `criteria` is; nothing breaks; rejected: required everywhere.
-- **DEC-7** (by recommendation) The goal and done condition are `criteria.succeeds`; no `goal` field;
-  rejected: a goal string per phase.
-- **DEC-8** (by recommendation) `model` per phase, `opus | sonnet | haiku`, written as the proponent
-  role's model unless the phase states an exception (X-6); rejected: implied by role, a model per
-  workflow stage.
-- **DEC-9** (by recommendation) `decisions.escalate` lists what waits for the owner; the rest is
-  decided by recommendation (R1); rejected: listing what is decided.
-- **DEC-10** (by recommendation) A review entry may be `{"same_as": "<appetite>"}`, expanded at parse
-  time; rejected: a range key.
-- **DEC-11** (owner, X-11) The schema check loads the YAML with PyYAML and validates with
-  `jsonschema` (Draft 2020-12), added to the dev and CI dependencies; no fallback; rejected: an
-  in-house subset.
-- **DEC-12** (by recommendation, lead decision) Navigator changes only its validator, pinned to the
-  schema and accepting the new keys; the next-session note at a phase exit, a shared-session offer
-  input and a `session:next` warning are cut (R-0021, X-10) and go to the roadmap as a post-MVP
-  candidate (`handover.md`); rejected: the note in this EPIC.
-- **DEC-13** (by recommendation) Six checks on the lint contract, one requirement each: SY-2
-  (blocking at once), SK-7, SK-5 (the opponent; R2 is its parent rule), SK-12, SK-6, SK-4
-  (advisory, then blocking after migration).
-- **DEC-14** (one mechanism by lead decision; format and dependency by the owner, X-11) This EPIC
-  creates `schemas/` if it does not yet exist, and the workflow schema only; `agent-contract` owns
-  `agent.schema.yaml`; both use `jsonschema` (DEC-11), added by whichever lands first and reused by
-  the other; phases name roles, never agents.
-- **DEC-15** (owner, X-11: the `jsonschema` dependency is approved) This EPIC amends
-  `lint-contract` D-1's "standard library and PyYAML only"
-  (`openspec/changes/lint-contract/design.md#decisions`) with one exception: `jsonschema` for
-  schema checks; rejected: a subset interpreter.
-- **DEC-16** (by recommendation) Phases with no opponent source name a post-MVP id: release's six
-  phases `release-opponents`, documentation's phases other than `cold-read` `docs-opponents`,
-  devops phases with no source `devops-opponents` (all three are ids of `openspec/roadmap.yaml`
-  since 2026-12-16, DEC-20); epic-delivery `ready` names `{role: gate-reader}`, since its done
-  condition is the gate's evidence; rejected: reusing `review-profiles` (skill-level, not phase).
-- **DEC-17** (by recommendation) A `next` entry back to its own phase (`apply` → `apply`) is a loop
-  note only: no reader acts on it in this EPIC; rejected: a loop trigger.
-
-### Re-shape, 2026-12-16 (logged; owner decision to merge group C, DEC-18 to DEC-22 by recommendation, to validate)
-
-The owner merged group C ("lint over the workflow contract": this EPIC, `dependency-lint`, and the
-roadmap candidates `reference-sorting` and `phase-coverage`) into one main EPIC and deferred the
-others. Record: `inputs/qa.md#round-5-2026-12-16-group-c-merge`.
-
-- **DEC-18** (by recommendation) This EPIC is the main one; `dependency-lint` is deferred with its
-  folder kept. Merging both whole would be VERY LARGE (R-0022: call it another EPIC rather than
-  grow one; R-0021: simplest version first), and this EPIC is mid-delivery with `orca-binding` and
-  eight candidates waiting on its archive. It absorbs only what reads the workflow contract or is
-  needed for what a phase loads to be installed; appetite stays LARGE. Rejected: `dependency-lint`
-  main (it would strand stages 2 to 4 here and re-plan a delivering EPIC); both whole (VERY LARGE).
-- **DEC-19** (by recommendation) Moved in from `dependency-lint`: (a) the `loads` half of its hard
-  edges, as a reach rule inside `workflow_refs_resolve` (SK-4's own statement: a named skill exists
-  in its bundle or a declared dependency), not a new check; (b) its rendering of `requires` into
-  each non-core `plugin.json` (its DEC-6, design D-5, INV-3, RISK-1 to RISK-3, the two @manual
-  scenarios), the fix for re-audit 3.4. Rejected: the reference graph and the five other checks
-  (no workflow reading, or blocked on reference sorting), the anatomy view.
-- **DEC-20** (by recommendation) `none_yet` resolves against the epic ids of `openspec/roadmap.yaml`,
-  the one source since `roadmap-spine`; `docs/development/roadmap.md` is generated from it.
-  Rejected: reading the generated page.
-- **DEC-21** (by recommendation) Issue 574 item 1 (the schema accepts `{name, gates}` without
-  `extends`, an INV-1 gap) is fixed in stage 2; items 2 to 7 stay in the issue (R-0012 todo).
-- **DEC-22** (by recommendation) The new work lands in stage 2 (the next stage), so the defect is
-  fixed first and no stage is added; `orca-binding` waits no extra session. Rejected: a stage 5.
-- **DEC-23** (by recommendation, 2026-12-16, to validate; lead, after the candidate merge) DEC-16's
-  three post-MVP ids and `design-opponents` are one EPIC now, `phase-opponents`
-  (`openspec/changes/phase-opponents/`): every `none_yet` that named `release-opponents`,
-  `docs-opponents`, `devops-opponents` or `design-opponents` names `phase-opponents`;
-  `commercial-opponents` stays (deferred with `commercial-portfolio`). Rejected: keeping the four
-  old ids on the roadmap as aliases (two names for one EPIC).
+  test checks against the schema. Not: a run-time schema engine or a YAML reader in navigator, a
+  copy into the navigator bundle.
+- **DEC-3** `loads` lists skill names or `<skill>/<path>` files, each resolvable; an external skill
+  resolves through `dependencies.yaml` only (navigator's register), not lint.py's `EXTERNAL_SKILLS`.
+  Not: skills only.
+- **DEC-4** `next` is a list of `{trigger, phase, when}`, trigger one of
+  `continue | developer | merge | ci | schedule | webhook | none`. Not: free text, one object.
+- **DEC-5** `proponent` is a role id; `opponent` is one of `{role}`, `{human}`,
+  `{none_yet: <change id>}`. Not: agent names.
+- **DEC-6** The new fields are required in default files by the lint and optional in repository
+  overrides, as `criteria` is; nothing breaks. Not: required everywhere.
+- **DEC-7** The goal and done condition are `criteria.succeeds`; no `goal` field. Not: a goal string.
+- **DEC-8** `model` per phase, `opus | sonnet | haiku`, written as the proponent role's model unless
+  the phase states an exception (X-6). Not: implied by role, a model per workflow stage.
+- **DEC-9** `decisions.escalate` lists what waits for the owner; the rest is decided by
+  recommendation (R1). Not: listing what is decided.
+- **DEC-10** A review entry may be `{"same_as": "<appetite>"}`, expanded at parse time. Not: a range
+  key.
+- **DEC-11** The schema check loads the YAML with PyYAML and validates with `jsonschema` (Draft
+  2020-12), added to the dev and CI dependencies; no fallback. Not: an in-house subset.
+- **DEC-12** Navigator changes only its validator, pinned to the schema and accepting the new keys;
+  the next-session note at a phase exit, a shared-session offer input and a `session:next` warning
+  are cut (R-0021, X-10) and go to the roadmap as a post-MVP candidate. Not: the note in this EPIC.
+- **DEC-13** Six checks on the lint contract, one requirement each: SY-2 (blocking at once), SK-7,
+  SK-5 (the opponent; R2 is its parent rule), SK-12, SK-6, SK-4 (advisory, then blocking after
+  migration).
+- **DEC-14** This EPIC creates `schemas/` if it does not yet exist, and the workflow schema only;
+  `agent-contract` owns `agent.schema.yaml`; both use `jsonschema` (DEC-11), added by whichever
+  lands first; phases name roles, never agents.
+- **DEC-15** `jsonschema` is the one exception, for schema checks, to `lint-contract` D-1's
+  "standard library and PyYAML only". Not: a subset interpreter.
+- **DEC-16** Phases with no opponent source name a post-MVP id: release's six phases
+  `release-opponents`, documentation's phases other than `cold-read` `docs-opponents`, devops
+  phases with no source `devops-opponents` (all three ids of `openspec/roadmap.yaml`, DEC-20; one
+  EPIC since DEC-23); epic-delivery `ready` names `{role: gate-reader}`, since its done condition is the gate's
+  evidence. Not: reusing `review-profiles` (skill-level, not phase).
+- **DEC-17** A `next` entry back to its own phase (`apply` → `apply`) is a loop note only: no reader
+  acts on it in this EPIC. Not: a loop trigger.
+- **DEC-18** This EPIC is the main one of group C; `dependency-lint` is deferred with its folder
+  kept. It absorbs only what reads the workflow contract or is needed for what a phase loads to be
+  installed (R-0021, R-0022); the appetite is DEC-24's. Not: `dependency-lint` main (it would strand
+  stages 2 to 4 here and re-plan a delivering EPIC); both whole (VERY LARGE).
+- **DEC-19** Moved in from `dependency-lint`: (a) the `loads` half of its hard edges, as a reach rule
+  inside `workflow_refs_resolve` (SK-4: a named skill exists in its bundle or a declared
+  dependency), not a new check; (b) its rendering of `requires` into each non-core `plugin.json`
+  (its DEC-6, D-5, INV-3, RISK-1 to RISK-3, the two @manual scenarios), the fix for re-audit 3.4.
+  Not: the reference graph and the five other checks, the anatomy view.
+- **DEC-20** `none_yet` resolves against the epic ids of `openspec/roadmap.yaml`, the one source
+  since `roadmap-spine`. Not: reading the generated page.
+- **DEC-21** Issue 574 item 1 (the schema accepts `{name, gates}` without `extends`, an INV-1 gap)
+  is fixed in stage 2; items 2 to 7 stay in the issue (R-0012 todo).
+- **DEC-22** The new work lands in stage 2 (the next stage), so the defect is fixed first and no
+  stage is added; `orca-binding` waits no extra session. Not: a stage 5.
+- **DEC-23** DEC-16's three post-MVP ids and `design-opponents` are one EPIC, `phase-opponents`:
+  every `none_yet` that named `release-opponents`, `docs-opponents`, `devops-opponents` or
+  `design-opponents` names `phase-opponents`; `commercial-opponents` stays (deferred with
+  `commercial-portfolio`). Not: keeping the four old ids as aliases (two names for one EPIC).
+- **DEC-24** (owner, 2026-12-16) Appetite VERY LARGE: the re-shape (DEC-18 to DEC-23) took the
+  lean PLAN to about 42 KB, over the LARGE budget. Not: splitting the `requires` rendering back out
+  into `dependency-lint`; a deferred lean pass.
 
 ## Rabbit-holes
 
@@ -198,4 +166,4 @@ None.
 Core (`guardrails` assets), navigator, Skillery tooling and CI, and every bundle that owns a workflow
 (building, architecture, legal, devops, sales, core) through its workflow file. Every installed
 non-core bundle: its manifest declares its dependencies, so an install pulls them (owner approves
-before the release, `design.md` RISK-7).
+before the release, RISK-7).
