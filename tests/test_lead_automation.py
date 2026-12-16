@@ -1,0 +1,117 @@
+"""`skills/epic-delivery/scripts/lead-automation.py` (roadmap-lead D-7, task 7.1; DEC-6, DEC-11, DEC-14).
+
+The renderer prints one `orca automations create` per trigger and runs none. The argv of each command
+is pinned whole, in the form spike L-2 (an hourly `--trigger`) and L-3 (a `--precheck`) recorded; L-4
+refuted a base filter on `pr_merged`, so the rule carries none.
+"""
+
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / "skills" / "epic-delivery" / "scripts" / "lead-automation.py"
+
+PROMPT = "Act as the roadmap lead: follow skills/epic-delivery/references/roadmap-lead.md; unattended run."
+BASE = ["--repo-path", "/work/skillery", "--workspace", "path:/work/skillery"]
+
+
+def render(*args):
+    return subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True, text=True)
+
+
+def commands(out: str) -> list[list[str]]:
+    """One argv per line that starts a command; a trailing backslash joins the next line."""
+    return [shlex.split(block, posix=True) for block in out.replace("\\\n", " ").strip().split("\n\n")]
+
+
+def option(argv: list[str], flag: str) -> str:
+    return argv[argv.index(flag) + 1]
+
+
+def precheck(argv: list[str]) -> str:
+    return option(argv, "--precheck")
+
+
+def test_the_two_argvs_are_pinned_whole():
+    """Scenario: The renderer prints both triggers (same name stem, prompt and precheck)."""
+    res = render(*BASE)
+    assert res.returncode == 0, res.stderr
+    merged, tick = commands(res.stdout)
+    shared_tail = ["--prompt", PROMPT]
+    head = ["orca", "automations", "create", "--bot", "skillery-lead", "--agent", "claude",
+            "--model", "claude-sonnet-5-5", "--runs-in", "new", "--results-to", "chat",
+            "--workspace", "path:/work/skillery"]
+    assert merged[: len(head) + 2] == head + ["--name", "Roadmap lead: merge"]
+    assert tick[: len(head) + 2] == head + ["--name", "Roadmap lead: tick"]
+    assert merged[len(head) + 2 : len(head) + 4] == ["--on", "github.pr_merged in=meaningfy-ws/skillery"]
+    assert tick[len(head) + 2 : len(head) + 4] == ["--trigger", "hourly"]
+    pre = precheck(merged)
+    assert merged[len(head) + 4 :] == ["--precheck", pre, *shared_tail]
+    assert tick[len(head) + 4 :] == ["--precheck", pre, *shared_tail]
+
+
+def test_the_merge_rule_has_no_base_filter():
+    """Scenario: The base filter depends on L-4 (refuted: the precheck alone guards the base)."""
+    merged, _ = commands(render(*BASE).stdout)
+    on = option(merged, "--on")
+    assert "base=" not in on and "contains=" not in on
+
+
+def test_the_prompt_names_the_skill_page_and_states_no_branch_rule():
+    """Scenario: The prompt text."""
+    for argv in commands(render(*BASE).stdout):
+        prompt = option(argv, "--prompt")
+        assert "roadmap-lead.md" in prompt
+        for word in ("prefix", "branch", "worktree", "delete", "queue"):
+            assert word not in prompt.lower()
+
+
+def test_the_precheck_resolves_both_plugins_and_passes_the_caps():
+    merged, _ = commands(render(*BASE).stdout)
+    pre = precheck(merged)
+    assert pre.startswith("sh -c ")
+    assert "meaningfy-building" in pre and "meaningfy-core" in pre
+    assert "skills/epic-delivery/scripts/lead-precheck.py" in pre
+    assert "skills/meaningfy-git-workflow/scripts/worktree_claim.py" in pre
+    assert "--repo /work/skillery" in pre
+    assert "--max-per-day 3" in pre and "--max-live 2" in pre
+    assert "--peek" not in pre  # the automation's precheck counts the attempt (D-4 step 6)
+
+
+def test_a_missing_plugin_skips_the_run():
+    """The precheck exits 1 (a skipped run) when either plugin is not installed."""
+    merged, _ = commands(render(*BASE).stdout)
+    inner = shlex.split(precheck(merged))[2]
+    done = subprocess.run(["sh", "-c", inner], env={"HOME": "/nonexistent", "PATH": "/usr/bin:/bin"})
+    assert done.returncode == 1
+
+
+def test_the_cap_flags_are_carried_into_the_precheck():
+    res = render(*BASE, "--max-per-day", "5", "--max-live", "1")
+    pre = precheck(commands(res.stdout)[0])
+    assert "--max-per-day 5" in pre and "--max-live 1" in pre
+
+
+def test_the_bot_model_and_github_repository_can_be_set():
+    res = render(*BASE, "--bot", "other", "--model", "m-1", "--github", "acme/repo")
+    merged, tick = commands(res.stdout)
+    assert option(merged, "--bot") == "other" and option(merged, "--model") == "m-1"
+    assert option(merged, "--on") == "github.pr_merged in=acme/repo"
+    assert option(tick, "--bot") == "other"
+
+
+def test_a_usage_error_exits_2_with_one_line_and_prints_no_command():
+    for args in ([], ["--repo-path", "/x"], [*BASE, "--max-live", "0"], [*BASE, "--max-per-day", "x"],
+                 ["--repo-path", "relative/path", "--workspace", "w"]):
+        res = render(*args)
+        assert res.returncode == 2, args
+        assert res.stdout == ""
+        assert len(res.stderr.strip().splitlines()) >= 1
+
+
+def test_it_prints_and_never_runs():
+    """The script has no subprocess call: running it changes nothing outside stdout."""
+    text = SCRIPT.read_text()
+    assert "subprocess" not in text and "os.system" not in text
