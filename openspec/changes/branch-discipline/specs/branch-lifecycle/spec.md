@@ -35,7 +35,7 @@ the child worktree (DEC-5, DEC-6).
 `make branches` SHALL list every worktree, local branch and remote branch not accounted for by a
 live change, an open PR, a release or hotfix in flight, or `develop`, `main` and `releases`, and
 every worktree with an unpushed commit or a dirty tree. It SHALL read `git worktree list`, never a
-fixed path, and SHALL change nothing. It SHALL run at the bot's session start and in the Assessment
+fixed path, and SHALL change no branch, worktree or remote (it may refresh remote-tracking refs, D-3). It SHALL run at the bot's session start and in the Assessment
 session (DEC-3, DEC-12).
 
 #### Scenario: A clean repository
@@ -66,17 +66,23 @@ holds a commit missing from both its remote and `develop`, or has a dirty tree (
 
 ### Requirement: Generated roadmap pages merge without conflict
 A merge that touches `docs/development/roadmap.md` or `roadmap.html` on both sides SHALL take the
-generator's output on the merged inputs, through a merge driver that `make worktree-setup` installs.
-When the driver fails, the merge SHALL leave a normal conflict (DEC-8, I-4).
+generator's output on the merged inputs. A merge driver that `make worktree-setup` installs SHALL
+keep the current side so the merge raises no conflict, and a `pre-merge-commit` hook SHALL regenerate
+and stage the pages once every input is merged (D-5). When the driver or the hook is not installed, or
+the generator fails, the merge SHALL leave a normal conflict or stop before the commit (DEC-8, I-4).
 
 #### Scenario: Two EPICs change the roadmap
 - **WHEN** two branches each change a change folder and regenerate the roadmap, and one is merged
   into the other
 - **THEN** the merge completes without a conflict and the pages equal the generator's output
 
-#### Scenario: The driver fails
-- **WHEN** the generator exits non-zero during the merge
-- **THEN** the merge stops with a normal conflict on the roadmap pages
+#### Scenario: The generator fails
+- **WHEN** the generator exits non-zero while the merge commit is being prepared
+- **THEN** the merge commit is not made and the output names the generator's error
+
+#### Scenario: The driver is not installed
+- **WHEN** two branches change the roadmap pages and `make worktree-setup` was never run
+- **THEN** the merge leaves a normal conflict on the pages
 
 ### Requirement: A fresh worktree can run the gates
 `make worktree-setup` SHALL make a fresh worktree able to run `make roadmap` and `make validate`,
