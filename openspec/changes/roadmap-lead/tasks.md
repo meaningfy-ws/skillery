@@ -17,31 +17,31 @@
 
 ## 2. Stage 2: the census and the claim
 
-- [ ] 2.1 Read the repository state · D-2 · DEC-9 · small 70
+- [x] 2.1 Read the repository state · D-2 · DEC-9 · small 70
   Files: `<gw>/scripts/branch_state.py`, `tests/test_branch_state.py`
   Steps: as `BD` 2.1.
   Keep: no write to git. Done when: the examples pass against a bare remote. Impact: new symbols only.
-- [ ] 2.2 Classify duplicates, prefixes, archived and orphans · D-2 · DEC-9 · small 70
+- [x] 2.2 Classify duplicates, prefixes, archived and orphans · D-2 · DEC-9 · small 70
   Files: `<gw>/scripts/census.py`, `tests/test_branch_census.py`
   Steps: as `BD` 2.2, with the properties for `BD` INV-1 and INV-2.
   Keep: `foo` never reads `foo-bar`. Done when: both properties pass. Impact: new symbols only.
-- [ ] 2.3 Report unpushed, dirty and merged task branches · D-2 · small 50
+- [x] 2.3 Report unpushed, dirty and merged task branches · D-2 · small 50
   Files: `<gw>/scripts/census.py`, `tests/test_branch_census.py`
   Steps: as `BD` 2.3.
   Keep: exit 0 with findings. Done when: `--summary`, exit 2 and the stale-remote line are tested. Impact: new symbols only.
-- [ ] 2.4 Add `make branches` · D-2
+- [x] 2.4 Add `make branches` · D-2
   Files: `Makefile`
   Steps: as `BD` 2.4.
   Keep: `.PHONY`. Done when: `make branches` exits 0 here. Impact: none.
-- [ ] 2.5 Print the census line at session start · D-2 · small 20
+- [x] 2.5 Print the census line at session start · D-2 · small 20
   Files: `<ed>/scripts/stage-feed.py`, `hooks.yaml`, `tests/test_stage_feed.py`
   Steps: as `BD` 2.5.
   Keep: stdout as today on a census error, exit 0. Done when: the tests pass. Impact: `feed` is called by `main` and `tests/test_stage_feed.py`.
-- [ ] 2.6 Take, release and show a worktree claim · D-2 · DEC-7 · small 80
+- [x] 2.6 Take, release and show a worktree claim · D-2 · DEC-7 · small 80
   Files: `<gw>/scripts/worktree_claim.py`, `tests/test_worktree_claim.py`
   Steps: as `BD` 2.6, plus `--task` and `show --json`. For kinds `plan` and `stage`, a dead holder is taken over only over a clean tree, whatever the holder string; this is the INV-4 property.
   Keep: no lease. Done when: the property and the two-process example pass. Impact: new symbols only.
-- [ ] 2.7 Show claims and stale claims in the census · D-2 · small 15
+- [x] 2.7 Show claims and stale claims in the census · D-2 · small 15
   Files: `<gw>/scripts/census.py`, `tests/test_branch_census.py`
   Steps: as `BD` 2.7.
   Keep: `CLAIMED` lines are not counted. Done when: the tests pass. Impact: new symbols only.

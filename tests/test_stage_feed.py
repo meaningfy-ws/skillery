@@ -46,15 +46,26 @@ def scenario(state="MERGED", note=NOTE, plan=False, **kw) -> dict:
     return s
 
 
-def run(tmp_path, scn, prompt=None, stdin=None, args=None):
+CENSUS = "branches: clean"
+
+
+def stub_census(tmp_path, body=f"print({CENSUS!r})") -> Path:
+    """A fake census script; the hook runs it as `<script> --summary`."""
+    path = tmp_path / "census_stub.py"
+    path.write_text(f"import sys\nassert sys.argv[1:] == ['--summary']\n{body}\n")
+    return path
+
+
+def run(tmp_path, scn, prompt=None, stdin=None, args=None, census=None, extra_env=None):
     fake = gh_fake.install(tmp_path, scn)
     data = stdin if stdin is not None else json.dumps({"prompt": event() if prompt is None else prompt})
+    stub = census if census is not None else stub_census(tmp_path)
     done = subprocess.run(
         [sys.executable, "-I", str(SCRIPT), *(args or ["--repo", SLUG])],
         input=data,
         capture_output=True,
         text=True,
-        env=fake.env(),
+        env={**fake.env(), "STAGE_FEED_CENSUS": str(stub), **(extra_env or {})},
         timeout=60,
     )
     assert done.returncode == 0
@@ -70,7 +81,7 @@ def test_valid_handover_is_told(tmp_path):
     assert lines[0] == f"Stage hand-over of {BASE} from PR #540:"
     assert "OPEN-TEXT" in done.stdout and "task 2.1" in done.stdout and f"Deliver stage 2 of {BASE}" in done.stdout
     assert "STAGE-ONE-DONE-TEXT" not in done.stdout and "no stage may start" not in done.stdout
-    assert done.stderr == "" and len(lines) <= 60
+    assert done.stderr == "" and len(lines) <= 61 and lines[-1] == CENSUS
 
 
 def test_invalid_handover_says_no_stage_may_start(tmp_path):
@@ -91,19 +102,51 @@ def test_long_note_is_capped_at_sixty_lines(tmp_path):
     long_note = NOTE.replace("OPEN-TEXT", "\n".join(f"line {i}" for i in range(200)))
     done, _ = run(tmp_path, scenario(note=long_note, last_commit_files=["x"]))
     lines = done.stdout.splitlines()
-    assert len(lines) == 60 and lines[-1].startswith("No stage may start")
+    assert len(lines) == 61 and lines[-2].startswith("No stage may start") and lines[-1] == CENSUS
 
 
-def test_plan_pr_adds_nothing(tmp_path):
-    """Scenario: merged plan pull request: nothing."""
+def test_plan_pr_prints_only_the_census_line(tmp_path):
+    """Scenario: merged plan pull request: no hand-over, the census line alone."""
     done, _ = run(tmp_path, scenario(plan=True))
-    assert (done.stdout, done.stderr) == ("", "")
+    assert (done.stdout, done.stderr) == (CENSUS + "\n", "")
 
 
-def test_open_stage_pr_adds_nothing(tmp_path):
-    """Scenario: a stage PR that is not merged: nothing."""
+def test_open_stage_pr_prints_only_the_census_line(tmp_path):
+    """Scenario: a stage PR that is not merged: the census line alone."""
     done, _ = run(tmp_path, scenario(state="OPEN"))
+    assert done.stdout == CENSUS + "\n"
+
+
+def test_findings_line_and_stale_line_pass_through(tmp_path):
+    """The census stdout is printed as is: a stale notice, then the findings count."""
+    body = "print('branches: remote not read, results may be stale'); print('branches: 3 findings, run make branches')"
+    done, _ = run(tmp_path, scenario(plan=True), census=stub_census(tmp_path, body))
+    assert done.stdout == (
+        "branches: remote not read, results may be stale\nbranches: 3 findings, run make branches\n"
+    )
+
+
+def test_census_error_is_one_stderr_line_and_stdout_as_before(tmp_path):
+    """A census that fails (exit 2) adds one stderr line and nothing on stdout."""
+    stub = stub_census(tmp_path, "print('partial'); print('boom', file=sys.stderr); sys.exit(2)")
+    done, _ = run(tmp_path, scenario(), census=stub)
+    assert "OPEN-TEXT" in done.stdout and CENSUS not in done.stdout and "partial" not in done.stdout
+    assert done.stderr.startswith("stage-feed: ") and len(done.stderr.splitlines()) == 1
+
+
+def test_census_timeout_is_one_stderr_line(tmp_path):
+    """A census past its timeout is cut: one stderr line, stdout as before, exit 0."""
+    stub = stub_census(tmp_path, "import time; time.sleep(30)")
+    done, _ = run(tmp_path, scenario(plan=True), census=stub, extra_env={"STAGE_FEED_CENSUS_TIMEOUT": "1"})
     assert done.stdout == ""
+    assert done.stderr.startswith("stage-feed: ") and len(done.stderr.splitlines()) == 1
+
+
+def test_missing_census_script_is_one_stderr_line(tmp_path):
+    """The census lives in another plugin bundle; when it is not there, the feed goes on without it."""
+    done, _ = run(tmp_path, scenario(), census=tmp_path / "absent.py")
+    assert "OPEN-TEXT" in done.stdout and "branches:" not in done.stdout
+    assert done.stderr.startswith("stage-feed: ") and len(done.stderr.splitlines()) == 1
 
 
 def test_other_event_adds_nothing(tmp_path):

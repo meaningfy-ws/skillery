@@ -6,16 +6,21 @@ Usage: stage-feed.py --repo <owner/name>   (the hook JSON arrives on stdin, fiel
 Acts only on a prompt holding `[Orca event: GitHub · pr merged` and the first `Link:` to a pull request
 of `--repo`. For a merged stage PR it prints the hand-over's Prompt, Next and Open sections (at most
 60 lines), plus a line per problem saying that no stage may start. Anything else prints nothing; a
-failed read adds one `stage-feed: <reason>` line on stderr. Exit 0 always. `gh` reads only (INV-3);
+failed read adds one `stage-feed: <reason>` line on stderr. After the text, for any merge of `--repo`, it
+prints the branch census summary (`meaningfy-git-workflow/scripts/census.py --summary`, 20 s timeout);
+a census error or timeout is one stderr line. Exit 0 always. `gh` reads only (INV-3);
 the note rules are `check-handover.py`'s, imported by path (INV-2). Standard library only.
 """
 
 import importlib.util
 import json
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
+CENSUS_TIMEOUT = 20  # seconds
 MARKER = "[Orca event: GitHub · pr merged"
 MAX_LINES = 60
 SECTIONS = ("Prompt", "Next", "Open")
@@ -65,6 +70,25 @@ def load_handover():
     return module
 
 
+def census_line() -> str:
+    """The branch census summary of the current repository; RuntimeError, OSError or TimeoutExpired on failure.
+
+    The script belongs to `meaningfy-git-workflow`, a sibling skill that may sit in another plugin
+    bundle: `STAGE_FEED_CENSUS` overrides its path, a missing script is an error the caller reports.
+    """
+    default = Path(__file__).resolve().parents[2] / "meaningfy-git-workflow/scripts/census.py"
+    script = Path(os.environ.get("STAGE_FEED_CENSUS", default))
+    if not script.is_file():
+        raise RuntimeError(f"census script not found: {script}")
+    timeout = float(os.environ.get("STAGE_FEED_CENSUS_TIMEOUT", CENSUS_TIMEOUT))
+    done = subprocess.run(
+        [sys.executable, str(script), "--summary"], capture_output=True, text=True, timeout=timeout, check=False
+    )
+    if done.returncode != 0:
+        raise RuntimeError(f"census failed with exit {done.returncode}")
+    return done.stdout.rstrip("\n")
+
+
 def main(argv: list[str], stdin) -> int:
     try:
         if len(argv) != 2 or argv[0] != "--repo":
@@ -75,6 +99,13 @@ def main(argv: list[str], stdin) -> int:
         text = feed(prompt, argv[1], load_handover())
         if text:
             print(text)
+        if pr_number(prompt, argv[1]) is not None:
+            try:
+                line = census_line()
+            except subprocess.TimeoutExpired:
+                raise RuntimeError("census timed out") from None
+            if line:
+                print(line)
     except Exception as err:  # a hook never raises (INV-5)
         print(f"stage-feed: {err}", file=sys.stderr)
     return 0
