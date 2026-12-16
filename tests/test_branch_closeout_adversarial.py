@@ -135,9 +135,8 @@ def test_a_task_branch_that_is_its_own_live_epic_survives(repo):
     assert "refs/heads/feature/x-t1-2" in refs(repo) and "feature/x-t1-2" in git(repo, "ls-remote", "origin")
 
 
-@pytest.mark.xfail(strict=True, reason="F-5: a worktree is a target by name alone; `x--t1-1` holding another live EPIC's branch is removed")
 def test_a_worktree_named_like_a_task_on_a_live_epics_branch_is_kept(repo):
-    """A worktree is a target by name alone: `x--t1-1` holding another EPIC's live branch is removed."""
+    """F-5, fixed: a worktree named `x--t1-1` holding another EPIC's live branch is not a target."""
     (repo / "openspec/changes/y").mkdir(parents=True)
     git(repo, "worktree", "add", "-q", "-b", "feature/y", str(repo / ".worktrees/x--t1-1"), "develop")
     r = closeout(repo, "x")
@@ -146,12 +145,12 @@ def test_a_worktree_named_like_a_task_on_a_live_epics_branch_is_kept(repo):
     assert (repo / ".worktrees/x--t1-1").is_dir()
 
 
-def test_a_dirty_worktree_found_by_name_on_an_unrelated_branch_is_refused(repo):
+def test_a_dirty_worktree_named_like_a_target_on_an_unrelated_branch_is_left_alone(repo):
     git(repo, "worktree", "add", "-q", "-b", "feature/y", str(repo / ".worktrees/x--t1-1"), "develop")
     (repo / ".worktrees/x--t1-1/wip").write_text("wip")
     r = closeout(repo, "x")
-    assert r.returncode == 1 and "DIRTY" in r.stderr
-    assert untouched(repo) and (repo / ".worktrees/x--t1-1/wip").exists()
+    assert r.returncode == 0, r.stderr
+    assert (repo / ".worktrees/x--t1-1/wip").exists() and "refs/heads/feature/y" in refs(repo)
 
 
 def test_a_worktree_on_the_branch_under_another_name_is_removed_with_it(repo):
@@ -169,7 +168,6 @@ def test_a_dirty_worktree_on_the_branch_under_another_name_is_refused(repo):
     assert "refs/heads/feature/x" in refs(repo)
 
 
-@pytest.mark.xfail(strict=True, reason="F-1: a detached worktree named <id> is removed with its commits; unique is read per branch only")
 def test_a_detached_worktree_with_commits_on_no_branch_is_refused(repo):
     wt = repo / ".worktrees/x"
     git(wt, "checkout", "-q", "--detach")
@@ -179,7 +177,6 @@ def test_a_detached_worktree_with_commits_on_no_branch_is_refused(repo):
     assert wt.is_dir()
 
 
-@pytest.mark.xfail(strict=True, reason="F-1: a rebase or bisect in progress reads as detached; its commits are lost with the worktree")
 def test_a_detached_task_worktree_with_commits_is_refused(repo):
     git(repo, "worktree", "add", "-q", "--detach", str(repo / ".worktrees/x--t1-1"), "develop")
     wt = repo / ".worktrees/x--t1-1"
@@ -312,7 +309,6 @@ def _state(claim_host: str):
     return state, claims
 
 
-@pytest.mark.xfail(strict=True, reason="F-3: `own` compares the pid only; another host's claim with the same number as the caller's pid is treated as the caller's own")
 def test_a_claim_of_another_host_with_the_callers_pid_number_blocks():
     state, claims = _state("elsewhere")
     p = co.plan("x", state, claims=claims, remote_unmerged=set(), cwd="/q", caller_pid=100, host=HOST,
@@ -446,7 +442,6 @@ def test_race_a_claim_taken_after_the_plan_stops_the_run(repo, monkeypatch, caps
     assert untouched(repo)
 
 
-@pytest.mark.xfail(strict=True, reason="F-4: the re-plan before each delete reuses the first fetch; a commit pushed to origin/<branch> after it is deleted with the branch")
 def test_race_the_remote_branch_is_re_read_before_its_delete(repo, monkeypatch, capsys):
     def push_elsewhere(_p):
         other = repo.parent / "other"

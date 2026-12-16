@@ -75,11 +75,17 @@ def plan(
     host: str,
     alive: Callable[[int], bool] = pid_alive,
     fetched: bool = True,
+    head_unmerged: Optional[dict[str, int]] = None,
 ) -> Plan:
-    """What the close-out of `cid` deletes, or why it deletes nothing. Pure: the facts are arguments."""
+    """What the close-out of `cid` deletes, or why it deletes nothing. Pure: the facts are arguments.
+
+    `head_unmerged` maps a worktree path to the commits of its HEAD not in `origin/develop`: a
+    detached worktree (a rebase or bisect too) holds work no branch check sees (F-1). A worktree is a
+    target on a target branch, or by name when detached; by name on another branch it is not (F-5)."""
     branches = {b for b in state.branches if is_target_branch(cid, b, state.live_ids)}
     trees = [w for w in state.worktrees if not w.is_main
-             and (is_target_worktree(cid, w.name) or w.branch in branches)]
+             and (w.branch in branches or (w.branch is None and is_target_worktree(cid, w.name)))]
+    head_unmerged = head_unmerged or {}
     refusals: list[str] = []
     if not fetched:
         refusals.append("REMOTE-UNREAD origin could not be fetched")
@@ -92,9 +98,13 @@ def plan(
         if state.dirty.get(w.path):
             refusals.append(f"DIRTY {w.path} has uncommitted changes")
         claim = claims.get(w.path)
-        own = caller_pid is not None and claim is not None and claim.pid == caller_pid
+        own = (caller_pid is not None and claim is not None and claim.pid == caller_pid
+               and claim.host == host)  # a pid number is identity on this host only (F-3)
         if claim and not own and is_live(claim, host, alive):
             refusals.append(f"CLAIMED {w.path} held by {claim.holder} ({claim.kind})")
+        n = head_unmerged.get(w.path, 0)
+        if w.branch is None and n:
+            refusals.append(f"UNIQUE-WORK {w.path} detached HEAD has {n} commit{'s' if n > 1 else ''} not in origin/develop")
         if _inside(cwd, w.path):
             refusals.append(f"CWD {w.path} contains the current directory")
     for b in sorted(branches & state.local_branches):
@@ -128,11 +138,36 @@ def _no_prs(_repo: Path) -> list[str]:
     return []
 
 
+def worktree_heads(repo: Path) -> dict[str, str]:
+    """Each worktree's HEAD commit by path, from `git worktree list --porcelain` (detached ones too)."""
+    heads: dict[str, str] = {}
+    path = None
+    for line in _git(repo, "worktree", "list", "--porcelain").stdout.splitlines():
+        if line.startswith("worktree "):
+            path = line[len("worktree "):]
+        elif line.startswith("HEAD ") and path is not None:
+            heads[path] = line[len("HEAD "):]
+    return heads
+
+
+def head_unmerged(repo: Path, heads: dict[str, str]) -> dict[str, int]:
+    """Commits of each HEAD not contained in `origin/develop` (all of them without it)."""
+    base = ["^refs/remotes/origin/develop"] if _ref_exists(repo, "refs/remotes/origin/develop") else []
+    out: dict[str, int] = {}
+    for path, sha in heads.items():
+        r = _git(repo, "rev-list", "--count", sha, *base, check=False)
+        out[path] = int(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip().isdigit() else 1
+    return out
+
+
 def current_plan(repo: Path, cid: str, *, fetched: bool, cwd: str, pid: Optional[int]) -> Plan:
     state = read(repo, _no_prs)
     remote = {b for b in state.remote_branches if is_target_branch(cid, b, state.live_ids)}
+    heads = {p: s for p, s in worktree_heads(repo).items()
+             if any(w.path == p and not w.is_main for w in state.worktrees)}
     return plan(cid, state, claims=read_claims(state), remote_unmerged=remote_unmerged(repo, remote),
-                cwd=cwd, caller_pid=pid, host=socket.gethostname(), fetched=fetched)
+                cwd=cwd, caller_pid=pid, host=socket.gethostname(), fetched=fetched,
+                head_unmerged=head_unmerged(repo, heads))
 
 
 def execute(repo: Path, action: Action) -> None:
@@ -141,7 +176,10 @@ def execute(repo: Path, action: Action) -> None:
     elif action.kind == "local":
         _git(repo, "branch", "-D", action.ref)  # -D after plan's own check: a lagging develop makes -d refuse
     else:
-        _git(repo, "push", "--quiet", "origin", "--delete", action.ref)
+        # Leased on the tip this plan read: a commit pushed since the fetch makes the push fail (F-4).
+        sha = _git(repo, "rev-parse", f"refs/remotes/origin/{action.ref}").stdout.strip()
+        _git(repo, "push", "--quiet", f"--force-with-lease=refs/heads/{action.ref}:{sha}",
+             "origin", f":refs/heads/{action.ref}")
 
 
 def _between(_first: Plan) -> None:
