@@ -1756,12 +1756,8 @@ def _agent_roles(repo: Path) -> list[tuple[str, str | None, str | None, dict]]:
     return found
 
 
-# D-9, D-45 W2: the design.md byte budget by appetite lives in a clarity-gate asset, the one source.
-# HUGE has no PLAN, so it has no entry there.
-DESIGN_BUDGETS_FILE = "skills/clarity-gate/assets/design-budgets.json"
-DESIGN_BUDGET_EXEMPT = "openspec/changes/.design-budget-exempt"
-
-
+# The appetite readers below serve `change_budget` (tools/repo_lint/checks/plan_shape.py), whose budgets
+# live in skills/clarity-gate/assets/change-budgets.json. HUGE has no PLAN, so it has no entry there.
 def _appetite_paragraph(proposal: str) -> str | None:
     """The first paragraph under `## Appetite` (the way the navigator's `appetiteOf` reads it), or None."""
     parts = re.split(r"^## Appetite\s*$", proposal.replace("\r\n", "\n"), maxsplit=1, flags=re.MULTILINE)
@@ -1780,54 +1776,6 @@ def _appetite_of(proposal: str, budgets: dict) -> str | None:
     names = sorted([*budgets, "HUGE"], key=len, reverse=True)
     found = [(m.start(), -len(a), a) for a in names if (m := re.search(rf"(?<![\w-]){re.escape(a)}(?![\w-])", para))]
     return min(found)[2] if found else None
-
-
-def _design_budgets(repo: Path) -> tuple[dict | None, str | None]:
-    """The appetite to byte-budget mapping, or None and one error line when the asset is missing or malformed."""
-    if not (repo / DESIGN_BUDGETS_FILE).exists():
-        return None, f"{DESIGN_BUDGETS_FILE} does not exist"
-    try:
-        doc = json.loads(_read(repo, DESIGN_BUDGETS_FILE))
-    except ValueError as exc:
-        return None, f"{DESIGN_BUDGETS_FILE} is not valid JSON ({exc})"
-    if not isinstance(doc, dict) or not doc or not all(isinstance(v, int) and not isinstance(v, bool)
-                                                       for v in doc.values()):
-        return None, f"{DESIGN_BUDGETS_FILE} must be an object of appetite to byte budget"
-    return doc, None
-
-
-def design_budget(repo: Path) -> list[str]:
-    """An active change's design.md stays within the byte budget of its appetite (D-9). Archived changes
-    are exempt; so are the ids listed, one per line with `#` comments, in openspec/changes/.design-budget-exempt."""
-    changes = repo / "openspec" / "changes"
-    if not changes.exists():
-        return []
-    budgets, error = _design_budgets(repo)
-    if budgets is None:
-        return [error]
-    exempt_file = repo / DESIGN_BUDGET_EXEMPT
-    exempt_text = exempt_file.read_text(encoding="utf-8-sig").replace("\r\n", "\n") if exempt_file.exists() else ""
-    exempt = {line.split("#")[0].strip() for line in exempt_text.splitlines()}
-    out: list[str] = []
-    for design in sorted(changes.glob("*/design.md")):
-        cid = design.parent.name
-        if cid == "archive" or cid in exempt:
-            continue
-        proposal = design.parent / "proposal.md"
-        text = proposal.read_text(encoding="utf-8") if proposal.exists() else ""
-        appetite = _appetite_of(text, budgets)
-        if appetite not in budgets:
-            para = (_appetite_paragraph(text) or "").strip()
-            out.append(f"openspec/changes/{cid}: no budget, " + (
-                "the appetite is HUGE (it has no PLAN)" if appetite else
-                f"the appetite is not found in proposal.md under ## Appetite (read: {para[:60]!r})" if para else
-                "no appetite paragraph under ## Appetite in proposal.md"))
-            continue
-        size = design.stat().st_size
-        if size > budgets[appetite]:
-            out.append(f"openspec/changes/{cid}/design.md: {size} bytes, over the {appetite} budget of "
-                       f"{budgets[appetite]}; cut prose, or list the change in {DESIGN_BUDGET_EXEMPT}")
-    return out
 
 
 # ---------------------------------------------------- opencode is retired (P3, design D-3)
@@ -1946,7 +1894,7 @@ ALL_CHECKS = (
     bundle_gates, facets_declared, bundle_requirements, doc_register_complete, use_case_catalogue,
     cross_skill_paths, use_case_coverage, use_case_changes_registered, dependencies_register,
     top_level_folders, quality_files, prose_budget, reference_pointers, activity_tools_table,
-    binding_size, role_inventory, design_budget, opencode_retired, orchestration_coverage,
+    binding_size, role_inventory, opencode_retired, orchestration_coverage,
 )
 
 # The method checks (skill-crafting-method DEC-6, H-6): they hold in any catalogue repo with a

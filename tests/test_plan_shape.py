@@ -102,19 +102,18 @@ def test_budget_property(tmp_path, appetite, delta):
     assert bool(plan_shape.change_budget(repo).findings) == (delta > 0)
 
 
-def test_listed_id_is_skipped(tmp_path):
+def test_no_exempt_lists():
+    """INV-1: no list or old asset exempts a change from the shape checks."""
+    root = Path(__file__).resolve().parents[1]
+    gone = ["openspec/changes/.design-budget-exempt", "openspec/changes/.lean-migration-pending",
+            "skills/clarity-gate/assets/design-budgets.json"]
+    assert [p for p in gone if (root / p).exists()] == []
+
+
+def test_a_listed_id_is_no_longer_skipped(tmp_path):
     repo = _repo(tmp_path)
     _change(repo, "a", "TINY", design=9000)
-    _change(repo, "b", "TINY", design=9000)
-    (repo / plan_shape.LEAN_MIGRATION_PENDING).write_text("# held\na\n", encoding="utf-8")
-    findings = plan_shape.change_budget(repo).findings
-    assert [f.message.split(":")[0] for f in findings] == ["b"]
-
-
-def test_listed_id_without_folder_is_ignored(tmp_path):
-    repo = _repo(tmp_path)
-    _change(repo, "b", "TINY", design=9000)
-    (repo / plan_shape.LEAN_MIGRATION_PENDING).write_text("ghost\n", encoding="utf-8")
+    (repo / "openspec" / "changes" / ".lean-migration-pending").write_text("a\n", encoding="utf-8")
     assert len(plan_shape.change_budget(repo).findings) == 1
 
 
@@ -298,11 +297,10 @@ def test_a_folder_with_no_plan_file_has_no_budget_check(tmp_path):
     assert plan_shape.change_budget(repo).findings == []
 
 
-def test_listed_change_is_not_linted(tmp_path):
+def test_a_listed_change_is_linted_like_any_other(tmp_path):
     _plan(tmp_path, "a", **{"design.md": "Amended\n"})
-    _plan(tmp_path, "b", **{"design.md": "Amended\n"})
-    (tmp_path / plan_shape.LEAN_MIGRATION_PENDING).write_text("a\n", encoding="utf-8")
-    assert [f.file for f in plan_shape.plan_lint(tmp_path).findings] == ["openspec/changes/b/design.md"]
+    (tmp_path / "openspec" / "changes" / ".lean-migration-pending").write_text("a\n", encoding="utf-8")
+    assert [f.file for f in plan_shape.plan_lint(tmp_path).findings] == ["openspec/changes/a/design.md"]
 
 
 def test_archive_folder_is_not_linted(tmp_path):

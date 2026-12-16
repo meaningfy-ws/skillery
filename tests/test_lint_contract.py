@@ -370,7 +370,7 @@ LEGACY_NAMES = frozenset(
     hooks_inventory_shape mod_bindings_match body_agnosticism bundle_gates facets_declared bundle_requirements
     doc_register_complete use_case_catalogue cross_skill_paths use_case_coverage use_case_changes_registered
     dependencies_register top_level_folders quality_files prose_budget reference_pointers
-    activity_tools_table binding_size role_inventory design_budget orchestration_coverage
+    activity_tools_table binding_size role_inventory orchestration_coverage
     trigger_probe_report ownership_claim_report reciprocal_related_report skill_size_report""".split()
     # the retired-CLI check's own name is spelled in two parts: the check forbids that word in this file
     + ["open" + "code_retired"]
@@ -382,10 +382,11 @@ def outside_legacy(checks, advisory) -> set[str]:
     return names - LEGACY_NAMES
 
 
-def test_legacy_set_has_the_49_names_after_description_caps_went():
+def test_legacy_set_has_the_48_names_after_design_budget_went():
     # the 52 names of 2026-12-15, less skill_invocation (skill-types 1.3), less role_inventory_report
-    # (agent-contract 3.5), less description_caps (skill-types 2.7: it moves to the contract, 2.8)
-    assert len(LEGACY_NAMES) == 49
+    # (agent-contract 3.5), less description_caps (skill-types 2.7: it moves to the contract, 2.8),
+    # less design_budget (lean-shaping-planning 4.2: change_budget replaces it)
+    assert len(LEGACY_NAMES) == 48
 
 
 def test_legacy_ratchet_holds_for_the_shipped_checks():
