@@ -102,6 +102,19 @@ top-level `activate.agents` lists it. The lead may delegate parts of the work
 ([`agent-template.md` § *Workers*](agent-template.md#workers)). The `workflow_lead` check of
 `make validate` holds both rules; the *Lead* column below is a summary kept by hand.
 
+**The phase contract.** Each phase of a default workflow also states what it loads, who proposes
+(`proponent`) and who attacks (`opponent`), the model tier and what triggers the next phase (`next`);
+each file states `decisions.escalate`, what waits for the owner. Five blocking checks of `make lint`
+(`workflow_phase_contract`, `workflow_phase_roles`, `workflow_phase_model`,
+`workflow_decision_policy`, `workflow_refs_resolve`) hold it in the default files; a repository's
+own file may omit it. Keys are listed in [`mods.md`](mods.md#workflow-files).
+
+**The reach rule.** A phase loads only what its bundle installs: a skill of the workflow's own
+bundle, of `meaningfy-core`, of a bundle the first requires, or an external of `dependencies.yaml`
+in one of those. Installing a bundle installs core and the bundles it requires, so every skill a
+phase loads is there. The rule is the spec `workflow-definitions`; the install side is
+`catalogue-governance`.
+
 **Criteria on every phase.** Each phase of a default workflow says how it succeeds and how it fails,
 in one line each (`criteria`, schema in [`mods.md`](mods.md#workflow-files)). The
 `workflow_criteria` check of `make validate`, beside `workflow_lead`, requires it in the default

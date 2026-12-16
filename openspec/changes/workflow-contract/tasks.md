@@ -62,9 +62,9 @@ Each task: one workflow file, filled by the D-6 rules; `loads`, `proponent` and 
 
 ## 4. Stage 4: blocking and docs
 
-- [ ] 4.1 `tools/repo_lint/registry.yaml`: the five stage-2 rows become `level: blocking` (owner and due removed; D-5, D-8); done when `make lint` is green on the catalogue (X-4; INV-2, INV-3) · small 0
-- [ ] 4.2 `docs/development/mods.md` (Workflow files), `docs/development/workflows.md` (the phase contract and the reach rule, D-8), `docs/development/governance.md` (where it describes `requires`: each non-core manifest declares core and its `requires`, by link to `specs/catalogue-governance/spec.md`; restates no rule) · small 0
-- [ ] 4.3 `CHANGELOG.md` lines (workflow schema in core, phase contract, review alias, `jsonschema` dev dependency; installing a bundle now installs core and its required bundles, RISK-7); `make bundles` and `make skill-inventory`, commit any diff (CO-4) · small 0
+- [x] 4.1 `tools/repo_lint/registry.yaml`: the five stage-2 rows become `level: blocking` (owner and due removed; D-5, D-8); done when `make lint` is green on the catalogue (X-4; INV-2, INV-3) · small 0
+- [x] 4.2 `docs/development/mods.md` (Workflow files), `docs/development/workflows.md` (the phase contract and the reach rule, D-8), `docs/development/governance.md` (where it describes `requires`: each non-core manifest declares core and its `requires`, by link to `specs/catalogue-governance/spec.md`; restates no rule) · small 0
+- [x] 4.3 `CHANGELOG.md` lines (workflow schema in core, phase contract, review alias, `jsonschema` dev dependency; installing a bundle now installs core and its required bundles, RISK-7); `make bundles` and `make skill-inventory`, commit any diff (CO-4) · small 0
 
 ## Open todos
 
@@ -83,7 +83,7 @@ Each task: one workflow file, filled by the D-6 rules; `loads`, `proponent` and 
 - [x] 1.1 · 1.2 · 1.3 · 1.4 · 1.5 · 1.6 · 1.7 · 1.8
 - [x] 2.1 · 2.2 · 2.3 · 2.4 · 2.5 · 2.6 · 2.7 · 2.8 · 2.9
 - [x] 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 3.8 · 3.9
-- [ ] 4.1 · 4.2 · 4.3
+- [x] 4.1 · 4.2 · 4.3
 
 Stage sizes against `small_stage.max_added_lines` (150): stage 2 about 190 lines and holds the riskiest tasks (2.8 and 2.9, an install change with a stop rule), so it merges with nothing; stage 3 about 305; stage 4 0. Stage order 2, 3, 4.
 

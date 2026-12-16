@@ -14,6 +14,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- workflows: the workflow schema is defined once in core (`workflow.schema.yaml`), the navigator validator is pinned to it by tests, and every phase of the 9 default files states `loads`, `proponent`, `opponent`, `model` and `next`, with `decisions.escalate` per file; the five phase-contract checks of `make lint` are blocking; a review entry may be `{"same_as": "<appetite>"}`; `jsonschema` is a dev dependency. Installing a bundle now installs core and the bundles it requires (`openspec/changes/workflow-contract`)
 - scenario runner (stage 4): a budget stop is `stopped` and ends the batch; `run --keep <dir>` keeps a scanned copy of a run's work, git log and transcript, never the login; `check-scope.md`, the builder brief and `formal-reasoning` carry the evidence-scope verdict lines, with two scenarios for the verifier and the implementer.
 - scenario runner (stage 5): `shape-lint-size` has its first `baseline.json` (3 runs, score 1.0); `small-plan-one-task` now allows `python3 -m pytest` but its confirming run still scored 0.0, so it takes no baseline (D-40); the live deny probe and the Langfuse upload are skipped until `A-4` and OQ-3 are answered.
 
