@@ -1,8 +1,8 @@
 # EPIC: Lean shaping and planning
 
-**Starts after:** none. Shares files with `branch-discipline`, `workflow-contract` and
-`orca-binding` (`epic-planning`, `clarity-gate`, `epic-delivery`): all start, the second to land
-rebases. **Parents:** `openspec/specs/epic-shape`, rule P-0003, `inputs/seeds/planning-artefact-analysis-2026-12-16.md`.
+**Starts after:** none. Shares files with `branch-discipline`, `workflow-contract`,
+`orca-binding` and `scenario-runner` (`epic-planning`, `clarity-gate`, `epic-delivery`, their
+specs): all start, the second to land rebases. **Parents:** `openspec/specs/epic-shape`, rule P-0003, `inputs/seeds/planning-artefact-analysis-2026-12-16.md`.
 
 ## Why
 
@@ -97,9 +97,8 @@ to be shaped and planned under its own rules.
   modernisation.
 - A changed skill or agent description ships with trigger probes (AGENTS.md).
 - The migration is the last stage: it applies rules that must already exist.
-- Open for the planning decision round, from the seed: should a late amendment repeat the
-  appetite check (seed §3, item 7)? Should planning run narrow checks and `make validate` once
-  before the push (seed §4)?
+- The appetite check on a late amendment and the checks run while planning are PLAN decisions
+  (design D-11, D-12).
 
 ## No-gos
 
@@ -127,7 +126,7 @@ None.
 
 - `epic-shape`: the one-session rule, the whole-change budget, task citations, the gate's write-path
   clause and the templates.
-- `epic-delivery`: where delivery decisions are written.
+- `epic-delivery`, `pr-review-modes`: where delivery decisions are written.
 
 ## Impact
 

@@ -76,3 +76,12 @@ and 168 (Delivery decisions in `design.md`); `tools/repo_lint/lint.py` `design_b
   - RISK-3: budgets make prose cramped rather than scoped. History and duplicates are cut first;
     the budgets are reviewed after three EPICs.
   - RISK-4: the gate scores short PLANs lower. Item 14 and the new minimums land together.
+
+## Closing round (planning)
+
+## Q: Scenario sign-off, migration edge cases, planning decisions
+- Asked because: the gate passed (run 2, 9.2/10); `epic-planning` step 8 closes with one round.
+- Answer: scenarios signed off. A change that cannot fit its budget without losing a fact stops
+  for the owner (split, cut scope, raise appetite). Clean-up (tasks 4.2, 4.3) waits for an empty
+  pending list. D-11, D-12 and RISK-5 accepted; merge on local gates (P-0009); no external library.
+- → design error matrix, D-2, D-11, D-12
