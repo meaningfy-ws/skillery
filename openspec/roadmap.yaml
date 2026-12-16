@@ -157,8 +157,9 @@ initiatives:
         summary: The roadmap labels a deferred EPIC deferred and one that waits for another EPIC waiting, not delivering.
         starts_after: []
       - id: roadmap-dates
-        summary: A Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast.
+        summary: "Deferred 2026-12-17 (owner): a Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast."
         starts_after: []
+        group: deferred-epics
       - id: roadmap-projection
         summary: Project the roadmap into spine-wired projects (OQ-2).
         starts_after: [roadmap-spine]
