@@ -822,7 +822,10 @@ def test_real_repo_generation_is_noop():
 
 def test_real_repo_candidates_after_roadmap_spine():
     epics = {e["id"]: e for i in roadmap.load(REPO)["initiatives"] for e in i["epics"]}
-    assert epics["roadmap-dates"]["starts_after"] == ["roadmap-spine"] and epics["roadmap-dates"]["appetite"] == "SMALL"
+    assert epics["roadmap-dates"]["starts_after"] == ["branch-discipline"]  # the owner's order, 2026-12-16
+    # shaped 2026-12-16: the appetite now comes from its proposal, not the yaml
+    assert "appetite" not in epics["roadmap-dates"]
+    assert roadmap.appetite(REPO, epics["roadmap-dates"], roadmap.changes(REPO))[0] == "MEDIUM"
     assert epics["roadmap-projection"]["starts_after"] == ["roadmap-spine"]
     assert epics["roadmap-projection"]["appetite"] == "MEDIUM"
     assert epics["initiative-flow"]["starts_after"] == []
