@@ -122,7 +122,7 @@
   Files: `Makefile`, `.gitattributes`, `tests/test_worktree_setup.py`
   Steps: as `BD` 4.3.
   Keep: `make roadmap` runs in a fresh worktree. Done when: the scenarios pass. Impact: none.
-- [ ] 6.4 Back-merge a hotfix the same day · D-2
+- [x] 6.4 Back-merge a hotfix the same day · D-2
   Files: `skills/meaningfy-release/SKILL.md`
   Steps: as `BD` 5.1.
   Keep: `description` unchanged. Done when: `make lint` is green. Impact: none.
