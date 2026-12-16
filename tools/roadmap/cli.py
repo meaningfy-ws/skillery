@@ -2,17 +2,21 @@
 
     skillery-roadmap [--repo PATH] [--format md|html|both] [--out FILE] [--base-url URL]
 
+    skillery-roadmap next [--repo PATH] [--json]     # the items the lead may start now (roadmap-lead D-3)
+
 Without `--out` each page goes to its usual place in the repo. With `--out` one file is written (one
 format) and its links to the repo are rebased to where the file sits, or to `--base-url` when given.
 """
 from __future__ import annotations
 
 import argparse
+import json
 import os
+import sys
 from pathlib import Path
 from typing import Sequence
 
-from . import derive
+from . import derive, queue
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -24,8 +28,39 @@ def _parser() -> argparse.ArgumentParser:
     return p
 
 
+def _next_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="skillery-roadmap next", description="Print the items the lead may start now.")
+    p.add_argument("--repo", type=Path, help="the repo to read (default: the current directory)")
+    p.add_argument("--json", action="store_true", help='print {"startable": [...], "delivering": [ids]}')
+    return p
+
+
+def _next(argv: Sequence[str]) -> int:
+    """`next`: one line `<id> <stage> <task> <kind>` per item, or JSON. Writes nothing; a source error goes to stderr."""
+    args = _next_parser().parse_args(argv)
+    repo = args.repo or Path.cwd()
+    doc, errors = derive._source_errors(repo)
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        return 1
+    result = queue.startable(repo, doc, derive.changes(repo))
+    if args.json:
+        items = [{"id": i.id, "stage": i.stage, "task": i.task, "kind": i.kind} for i in result.items]
+        print(json.dumps({"startable": items, "delivering": result.delivering}))
+    else:
+        for item in result.items:
+            print(item.line())
+    return 0
+
+
 def run(argv: Sequence[str] | None = None) -> int:
-    """Parse `argv`, write what was asked and return the exit code (1 on a source error, 2 on a bad call)."""
+    """Parse `argv`, write what was asked and return the exit code (1 on a source error, 2 on a bad call).
+
+    An argv that starts with `next` goes to the queue; every other argv writes the pages.
+    """
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv[:1] == ["next"]:
+        return _next(argv[1:])
     parser = _parser()
     args = parser.parse_args(argv)
     if args.out and args.format == "both":

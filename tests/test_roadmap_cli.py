@@ -5,6 +5,7 @@
 
 import importlib
 import importlib.util
+import json
 import sys
 import tomllib
 from pathlib import Path
@@ -142,3 +143,57 @@ def test_the_package_declares_the_command_and_ships_its_assets():
 def test_no_symlink_leaves_the_bundles_folder():
     """CI refuses a git symlink outside bundles/ (a Windows checkout cannot follow it)."""
     assert not (REPO / "tools" / "roadmap" / "roadmap-schema.yaml").is_symlink()
+
+
+# ---------- `next` (roadmap-lead D-3) ----------
+
+_GATE_PASS = "- run 1, 2026-01-01: 9.5/10 pass\n"
+
+
+def _queue_repo(tmp_path):
+    """One gated EPIC with no dependency: the queue holds one `ready` item."""
+    _change(tmp_path, "alpha", design=True, tasks="## 1. S\n\n- [ ] 1.1 a\n", gate=_GATE_PASS)
+    _write_yaml(tmp_path, _doc(_epic("alpha")))
+    return tmp_path
+
+
+def test_next_prints_one_line_per_item(tmp_path, capsys):
+    assert cli.run(["next", "--repo", str(_queue_repo(tmp_path))]) == 0
+    assert capsys.readouterr().out == "alpha 1 1.1 ready\n"
+
+
+def test_next_json_prints_startable_and_delivering(tmp_path, capsys):
+    assert cli.run(["next", "--json", "--repo", str(_queue_repo(tmp_path))]) == 0
+    got = json.loads(capsys.readouterr().out)
+    assert got == {"startable": [{"id": "alpha", "stage": 1, "task": "1.1", "kind": "ready"}], "delivering": []}
+
+
+def test_next_without_items_exits_0_and_prints_nothing(tmp_path, capsys):
+    _change(tmp_path, "alpha", tasks="## 1. S\n\n- [ ] 1.1 a\n")
+    _write_yaml(tmp_path, _doc(_epic("alpha")))
+    assert cli.run(["next", "--repo", str(tmp_path)]) == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_next_defaults_to_the_current_directory(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(_queue_repo(tmp_path))
+    assert cli.run(["next"]) == 0
+    assert "alpha" in capsys.readouterr().out
+
+
+def test_next_source_error_exits_1_and_prints_nothing_on_stdout(tmp_path, capsys):
+    assert cli.run(["next", "--repo", str(tmp_path)]) == 1
+    assert capsys.readouterr().out == ""
+
+
+def test_next_bad_call_exits_2():
+    with pytest.raises(SystemExit) as stop:
+        cli.run(["next", "--format", "md"])
+    assert stop.value.code == 2
+
+
+def test_next_writes_nothing(tmp_path):
+    repo = _queue_repo(tmp_path)
+    before = sorted(p for p in repo.rglob("*") if p.is_file())
+    cli.run(["next", "--repo", str(repo)])
+    assert sorted(p for p in repo.rglob("*") if p.is_file()) == before

@@ -157,7 +157,7 @@ def _parse(path: Path) -> Optional[Claim]:
         pid = d.get("pid")
         return Claim(str(d["kind"]), str(d["holder"]), int(pid) if pid is not None else None,
                      str(d["host"]), float(d["time"]), d.get("task"))
-    except (ValueError, KeyError, TypeError, AttributeError):
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError):  # Python 3.11 raises RecursionError on "[" * 5000
         return Claim("other", UNKNOWN, None, UNKNOWN, 0.0)
 
 
