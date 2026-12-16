@@ -1,29 +1,7 @@
-<!-- STATUS 2026-12-16: AMENDED (stall sweep, DEC-14 to DEC-17), LARGE, gate run 2 9.0/10 pass. 2026-12-15: SHAPED, PLAN derived, gate run 1 9.1/10 pass (inline, MEDIUM). Owner away; decisions by
-     recommendation, to validate (tasks.md, Open todos). Roadmap: docs/development/roadmap.md.
-     Q&A: inputs/qa.md. Seeds: ../economy-rules/inputs/. -->
-
 # EPIC: orca-binding — stages start and wait on events, not on a person or a live session
 
+**Parents:** the handbook's "Role of Orca", "End-to-end workflow", "Hooks" and C5 (`../economy-rules/inputs/seeds/token-economy-handbook-2026-12-14.md`); re-audit item 2.1 (`../economy-rules/inputs/reaudit-2026-12-15.md`, decided in DEC-8); cross-cutting decisions X-6 to X-10; the `epic-delivery` and `merge-policy` specs (one session per stage; the unattended escalation)
 **Starts after:** `workflow-contract` archived and `agent-contract` archived
-
-In the MVP by owner decision (slicing Q-1), against the handbook's "skills first, bots second"
-recommendation; it reads the `apply` phase's `merge` trigger (workflow-contract DEC-4) and the
-agents' Goal and Stop lines (agent-contract D-4). Shares `skills/epic-delivery/` with any sibling
-that edits it: both start, the second to land rebases.
-
-Golden-thread parents: the handbook's "Role of Orca", "End-to-end workflow", "Hooks" and C5
-(`../economy-rules/inputs/seeds/token-economy-handbook-2026-12-14.md`); re-audit item 2.1
-(`../economy-rules/inputs/reaudit-2026-12-15.md`, decided in DEC-8); cross-cutting decisions X-6,
-X-7, X-8, X-9, X-10; the `epic-delivery` and `merge-policy` specs (one session per stage; the
-unattended escalation).
-
-## Appetite
-
-**LARGE** (DEC-17; MEDIUM under DEC-3 until the stall sweep, DEC-14 to DEC-16, took `design.md` past
-the MEDIUM byte budget). One new capability, the Orca binding of the delivery methodology, with its
-scripts, tests and docs, and the stall sweep; `epic-delivery` is touched lightly. Preceded by a
-spike on the developer's machine, since Orca's orchestration is a moving target (inputs/qa.md A-1).
-LARGE adds the mandatory acceptance demo (task 3.6) and the LARGE review set of `epic-delivery`.
 
 ## Why
 
@@ -33,6 +11,19 @@ pastes the hand-over Prompt into a new session. Orca can wake a coordinator when
 and can start a session on a schedule whose precheck costs no model call (inputs/qa.md F-2, F-6).
 An EPIC can also stall: its next task is open, but no session, PR or worktree activity touches it,
 and nothing wakes it. The same precheck can find it.
+
+## Appetite
+
+**LARGE** (DEC-17). One new capability, the Orca binding of the delivery methodology, with its
+scripts, tests and docs, and the stall sweep; `epic-delivery` is touched lightly. Preceded by a
+spike on the developer's machine, since Orca's orchestration is a moving target (inputs/qa.md A-1).
+LARGE adds the mandatory acceptance demo (task 3.6) and the LARGE review set of `epic-delivery`.
+
+In the MVP by owner decision (slicing Q-1), against the handbook's "skills first, bots second"
+recommendation; it reads the `apply` phase's `merge` trigger (`workflow-contract` DEC-4) and the
+agents' Goal and Stop lines (`agent-contract` D-4). Shares `skills/epic-delivery/` with any sibling
+that edits it: both start, the second to land rebases. Q&A: `inputs/qa.md`; seeds:
+`../economy-rules/inputs/`; open todos to validate: `tasks.md`.
 
 ## Solution outline
 
@@ -61,8 +52,8 @@ the reasoning is in `inputs/qa.md`.
 
 - **DEC-1** Orca is in the MVP (owner, slicing Q-1).
 - **DEC-2** Continuity lives in the repository and `handover.md`, never in a bot's or Orca's memory (handbook).
-- **DEC-3** (by recommendation) MEDIUM, not the provisional LARGE: one methodology, one machine, no
-  bot; rejected: every bundle with a methodology and a remote server now. Superseded by DEC-17.
+- **DEC-3** (by recommendation) The scope is one methodology and one machine, with no bot; the size
+  is DEC-17's. Not: every bundle with a methodology and a remote server now.
 - **DEC-4** (by recommendation) The binding lives in `epic-delivery` (`references/orca-runtime.md`,
   `scripts/orca/`); rejected: a mod (mods are Claude Code hooks), a new runtime bundle (a boundary move).
 - **DEC-5** (by recommendation) The next stage starts from a scheduled **project** automation with a
