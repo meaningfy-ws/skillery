@@ -1,20 +1,19 @@
 # Acceptance: workflow-contract
 
-Date: 2026-12-16. Given by: the owner, by the reply `accept workflow-contract`.
+Date: 2026-12-16. Decided by: the owner (developer).
 
 ## What was shown
 
-The acceptance report (`evidence/acceptance-report.md`, PR 647): the schema and the nine migrated
-workflow files, five blocking lint checks, and the demo of section 5 (`claude plugin validate` on all
-nine bundles, a throw-away install that pulled in its two dependencies, `make lint` at exit 0).
+The acceptance report (`acceptance-report.md`, PR 647): the two local @manual scenarios run on the
+head of `feature/workflow-contract`.
+
+- `claude plugin validate` passed on all 9 bundles; eight print one warning about symlinks, none about `dependencies`.
+- A throw-away install of `meaningfy-sales@meaningfy-skillery` pulled in `meaningfy-core` and `meaningfy-consulting`, all enabled.
+- `make lint` exit 0 with the five workflow checks blocking.
+
+Not run: the desktop @manual scenario "A synced copy keeps the bundle enabled" (OQ-8); it stays with
+the owner before the next release.
 
 ## Verdict
 
-Accepted. The decisions of section 4 stand as recommended (DEC-2 to DEC-23, D-9 to D-20, and the
-`none_yet` placeholder opponents).
-
-## Still the owner's, before the next release
-
-- OQ-8: the @manual scenario "A synced copy keeps the bundle enabled", on the desktop app.
-- RISK-7: every non-core bundle now pulls in core; the owner approves before release.
-- Issues 574 and 641 stay open for the review findings under the floor.
+accept workflow-contract (the owner's answer, 2026-12-16).
