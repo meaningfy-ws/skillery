@@ -93,9 +93,14 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`roadmap-status-label`](../../openspec/changes/roadmap-status-label/proposal.md) | SMALL | none | shaped | — | The roadmap labels a deferred EPIC deferred and one that waits for another EPIC waiting, not delivering. |
-| 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | gated 9.2 | — | A Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast. |
 | 2 | `roadmap-projection` | MEDIUM | `roadmap-spine` | candidate | — | Project the roadmap into spine-wired projects (OQ-2). |
 | 1 | [`epic-portfolio-review`](../../openspec/changes/epic-portfolio-review/proposal.md) | LARGE | none | gated 9.2 | — | Review all open EPICs together against the facts; merge or defer them into executable EPICs on the owner's decision. |
+
+### Deferred EPICs
+
+| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
+|---|---|---|---|---|---|---|
+| 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | gated 9.2 | — | Deferred 2026-12-17 (owner): a Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast. |
 
 ### Implemented EPICs
 
