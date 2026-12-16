@@ -56,6 +56,7 @@ class Deps:
     today: Callable = dt.date.today
     env: Mapping = field(default_factory=lambda: dict(os.environ))
     out: Callable = print
+    keep: Path | None = None
 
 
 def score_run(scenario: layout.Scenario, work_home: Path) -> tuple[float | None, int | None]:
@@ -110,6 +111,17 @@ def final_status(result: session.SessionResult, score, measured) -> str:
     return "ok"
 
 
+def _keep_run(work_home: Path, dest: Path, deps: Deps) -> Path | None:
+    """D-33: remove the login, then keep the run's evidence at `dest`; None on no token, a scan hit or a failure."""
+    tokens = _login_tokens(work_home)
+    home._remove_login(work_home)
+    try:
+        return home.keep(work_home, dest, tokens)
+    except home.HomeError as exc:
+        deps.out(f"KEEP {exc}")
+        return None
+
+
 def _scenario_run(scenario, decision, approval, covers, version, handle, ev_path, deps) -> tuple[str, bool]:
     """One run; returns its status and whether the batch must stop."""
     run_id = uuid.uuid4().hex[:12]
@@ -120,7 +132,7 @@ def _scenario_run(scenario, decision, approval, covers, version, handle, ev_path
     base = {"run_id": run_id, "scenario": scenario.id, "covers_hash": covers, "bundle_version": version,
             "cli": deps.cli_version(), "approval": approval, "started": started}
     result, score, decisions, measured = session.SessionResult("infra"), None, None, None
-    stop, exit_login = False, False
+    stop, exit_login, kept = False, False, None
     try:
         with home.scratch_home(deps.repo, deps.login, scenario.path / "input", scenario.bundles,
                                deps.home_run, deps.tmp_root) as work_home:
@@ -128,6 +140,8 @@ def _scenario_run(scenario, decision, approval, covers, version, handle, ev_path
             if result.status == "ok":
                 score, decisions = score_run(scenario, work_home)
             measured = measure_run(work_home, deps) if result.status != "infra" else None
+            if deps.keep is not None:
+                kept = _keep_run(work_home, deps.keep / run_id, deps)
         # a session with no reported cost (killed, timed out) is charged its cap, as a killed run is
         cost = result.cost if result.cost is not None else cap
     except (home.LoginMissing, home.LoginExpired) as exc:
@@ -137,13 +151,14 @@ def _scenario_run(scenario, decision, approval, covers, version, handle, ev_path
         deps.out(f"INFRA {exc}")
         cost, stop = 0.0, True
     status = final_status(result, score, measured) if not (stop and result.status == "infra") else "infra"
-    stop = stop or result.auth_failed
+    stop = stop or result.auth_failed or result.status == "stopped"
     m = measured or {}
     record.append_final(handle, {**base, "status": status, "score": score, "decisions": decisions,
                                  "models": m.get("models", {}), "sessions": m.get("sessions"),
                                  "workers": m.get("workers"), "review_runs": m.get("review_runs"),
                                  "tokens": m.get("tokens", {}), "marks": m.get("marks"),
                                  "start_tokens": m.get("start_tokens"), "cost_usd": cost,
+                                 "kept": str(kept) if kept else None,
                                  "scanned": m.get("scanned", False),
                                  "scanned_tokens": m.get("scanned_tokens", 0)})
     deps.out(f"run {run_id} {scenario.id} {status} score={score} cost={cost}")
@@ -163,6 +178,8 @@ def run_command(change: str, approval: str, scenario_dir, runs: int, deps: Deps)
             raise approvals.Refused(f"REFUSED {exc}") from exc
         if runs < 1:
             raise approvals.Refused("REFUSED runs must be at least 1")
+        if deps.keep is not None and deps.keep.resolve().is_relative_to(deps.repo.resolve()):
+            raise approvals.Refused("REFUSED --keep must name a folder outside the repository")
         ev_path = approvals.evidence_path(change, deps.repo)
         ap_path = approvals.approvals_path(change, deps.repo)
         if not ap_path.is_file():

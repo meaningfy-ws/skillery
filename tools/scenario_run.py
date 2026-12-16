@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Scenario runner: `run --change <id> --approval <id> --scenario <folder> [--runs N]`.
+"""Scenario runner: `run --change <id> --approval <id> --scenario <folder> [--runs N] [--keep <dir>]`.
 
 Runs a scenario's sessions under a dated approval in
 `openspec/changes/<id>/inputs/approvals.md`, locally and never in CI, and appends the records to
 `openspec/changes/<id>/evidence/scenario-runs.jsonl`. Exit 0: every run `ok`; 1: a run not `ok`;
-2: refused, nothing ran (or the login is unusable).
+2: refused, nothing ran (or the login is unusable). `--keep <dir>` copies each run's work (no `.git`),
+`git log --stat` and transcript to `<dir>/<run_id>`, scanned for the login, after the login is removed;
+`<dir>` inside the repository is refused; the final record's `kept` is the path, or null.
 
 Also, with no model run: `compare --change <id> --scenario <folder> [--accept <change>:DEC-n]` (exit 0
 for `PASS` and `NO-BASELINE`, 1 otherwise), `accept` (same arguments; writes the scenario's
@@ -31,6 +33,8 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--scenario", required=True, type=Path, help="the scenario folder")
     run.add_argument("--runs", type=int, default=1, help="how many runs (default 1)")
     run.add_argument("--login", type=Path, default=DEFAULT_LOGIN, help="the login file to copy")
+    run.add_argument("--keep", type=Path, help="keep each run's work and transcript in <dir>/<run_id>, "
+                     "scanned for the login; a folder outside the repository")
     for name, text in (("compare", "give the verdict of a scenario's latest runs against its baseline"),
                        ("accept", "write a scenario's baseline from an allowed verdict")):
         step = sub.add_parser(name, help=text)
@@ -50,6 +54,8 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv=None, deps: Deps | None = None) -> int:
     args = build_parser().parse_args(argv)
     deps = deps or Deps(login=getattr(args, "login", DEFAULT_LOGIN))
+    if args.command == "run" and getattr(args, "keep", None) is not None:
+        deps.keep = args.keep
     if args.command == "compare":
         return commands.compare_command(args.change, args.scenario, args.accept, deps)
     if args.command == "accept":

@@ -145,6 +145,87 @@ def _remove_login(home: Path) -> None:
         (claude / CREDENTIALS).unlink(missing_ok=True)
 
 
+def _git_log(work: Path, env: dict) -> str:
+    """`git log --stat` of the working copy as text; empty when git cannot say."""
+    try:
+        done = subprocess.run(["git", "--no-pager", "log", "--stat"], cwd=work, env=env, check=True,
+                              capture_output=True, text=True, timeout=60)
+    except (subprocess.SubprocessError, OSError):
+        return ""
+    return done.stdout
+
+
+def _holds_token(folder: Path, needles: Sequence[bytes]) -> bool:
+    """True when a name, a symlink target or a file's bytes under `folder` holds any of the tokens."""
+    for base, dirs, files in folder.walk(follow_symlinks=False):
+        for name in [*dirs, *files]:
+            path = base / name
+            texts = [name.encode(errors="surrogateescape")]
+            if path.is_symlink():
+                texts.append(str(path.readlink()).encode(errors="surrogateescape"))
+            elif path.is_file():
+                texts.append(path.read_bytes())
+            if any(n in t for n in needles for t in texts):
+                return True
+    return False
+
+
+def _unlock(path: Path) -> None:
+    """Make every directory under `path` (and `path`) owner-writable, so a copy never keeps a read-only
+    mode from its source and can always be deleted. Symlinks are not followed."""
+    try:
+        if path.is_symlink() or not path.is_dir():
+            return
+        path.chmod(0o700)
+        for child in path.iterdir():
+            _unlock(child)
+    except OSError:
+        pass
+
+
+def _destroy(dest: Path) -> None:
+    """Delete the kept copy for certain: a copy that still exists is an error, never a silent pass."""
+    _unlock(dest)
+    shutil.rmtree(dest, ignore_errors=True)
+    if dest.exists():
+        raise HomeError("the kept copy could not be deleted")
+
+
+def keep(home: Path, dest: Path, tokens: str | Sequence[str]) -> Path | None:
+    """Keep a run's evidence at `dest` (D-33, INV-6): `work/` without `.git`, `git log --stat` as
+    `git-log.txt`, the transcript folder as `transcript/`. Only after the login is removed.
+
+    `tokens` is one token or every secret of the login (access and refresh); a hit on any of them
+    deletes the copy. Returns `dest`, or None when the scan found one."""
+    needles = [tokens] if isinstance(tokens, str) else list(tokens)
+    if not needles or not all(isinstance(t, str) and t for t in needles):
+        raise HomeError("no token to scan for: nothing is kept")
+    needles = [t.encode() for t in needles]
+    if (home / ".claude" / CREDENTIALS).exists():
+        raise HomeError("the login is still in the home: nothing is kept")
+    dest = Path(dest)
+    if dest.exists():
+        raise HomeError("the keep folder already exists")
+    try:
+        work = home / "work"
+        if work.is_dir():
+            shutil.copytree(work, dest / "work", symlinks=True, ignore=shutil.ignore_patterns(".git"))
+            (dest / "git-log.txt").write_text(_git_log(work, scratch_env(str(home))))
+        else:
+            dest.mkdir(parents=True)
+        transcripts = home / ".claude" / "projects"
+        if transcripts.is_dir():
+            shutil.copytree(transcripts, dest / "transcript", symlinks=True)
+        _unlock(dest)
+        if _holds_token(dest, needles):
+            _destroy(dest)
+            return None
+    except OSError as exc:
+        _destroy(dest)
+        raise HomeError(f"the keep step failed ({type(exc).__name__})") from None
+    return dest
+
+
 def remove_home(home: Path) -> None:
     """Login first, then the whole home; each step runs even if the other fails."""
     try:

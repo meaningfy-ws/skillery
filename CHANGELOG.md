@@ -14,6 +14,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- scenario runner (stage 4): a budget stop is `stopped` and ends the batch; `run --keep <dir>` keeps a scanned copy of a run's work, git log and transcript, never the login; `check-scope.md`, the builder brief and `formal-reasoning` carry the evidence-scope verdict lines, with two scenarios for the verifier and the implementer.
+
 - epic-planning, epic-delivery: shaping and planning run in one session (the planner asks the owner for `/compact` at the boundary); the proposal, design and tasks templates follow fixed skeletons in `epic-planning`'s new `references/plan-shapes.md`; delivery decisions go to `## Delivery decisions` in `evidence/decisions-log.md`, no longer to `design.md` (`openspec/changes/lean-shaping-planning`)
 - clarity-gate, repo lint: one budget covers `proposal.md`, `design.md` and `tasks.md` together (`skills/clarity-gate/assets/change-budgets.json`), checked by the new `change_budget`; `plan_lint` fails a status banner, a "superseded" note, a history marker and an unresolved `D-n`; the gate gains item 14 *Necessary* and no longer states an item count; `tools/migration_facts.py` proves a rewrite kept every fact. The design-only check `design_budget`, `design-budgets.json`, `.design-budget-exempt` and `.lean-migration-pending` are removed, and the active changes were rewritten to the lean shape (`openspec/changes/lean-shaping-planning`)
 
