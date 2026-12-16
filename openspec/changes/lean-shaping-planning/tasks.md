@@ -9,13 +9,13 @@ Impact lines from `gitnexus impact`, index 62 commits behind HEAD on 2026-12-16.
   Steps: tests first: each row of D-1; bytes not characters; `test_budget_property` (INV-1); a listed
   id skipped, an archived listed id ignored. Then `change_budget`.
   Impact: `_appetite_of` upstream LOW, 3 direct (tests). Keep: `design_budget`. Done when: the tests pass.
-- [ ] 1.2 Add the plan lint · D-3 · DEC-5 · DEC-8 · small 100
+- [x] 1.2 Add the plan lint · D-3 · DEC-5 · DEC-8 · small 100
   Files: `tools/repo_lint/checks/plan_shape.py`, `tests/test_plan_shape.py`
   Steps: tests first: one per rule; `test_markers_fail` (INV-3); `<!-- STATUS` fails; a marker in a
   code span passes; line numbers survive blanking; a log line defines its id; `` `stage-sessions`
   DEC-10, D-36 `` is foreign; `Add the whole-change budget check · D-99` fails. Then `plan_lint`.
   Keep: no model, no network (LI-1). Done when: the tests pass.
-- [ ] 1.3 Register both, advisory · D-2 · small 20
+- [x] 1.3 Register both, advisory · D-2 · small 20
   Files: `tools/repo_lint/registry.yaml`, `tests/lint_fixtures/change_budget.yaml`, `tests/lint_fixtures/plan_lint.yaml`
   Steps: rows with requirement C4, `level: advisory`, owner `team-lead`, due at the end of stage 3;
   a pass and a fail fixture each.
