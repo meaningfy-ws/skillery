@@ -1,7 +1,9 @@
-"""SY-2 `workflow_schema` (workflow-contract design D-5): every workflow file is valid against the one schema."""
+"""Workflow contract checks (workflow-contract design D-5): SY-2 `workflow_schema` (every workflow file is valid
+against the one schema) and the advisory phase checks SK-4 to SK-7 and SK-12 over the default workflow files."""
 from __future__ import annotations
 
 import json
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import yaml
@@ -55,4 +57,188 @@ def workflow_schema(repo: Path) -> CheckResult:
         if error is not None:
             result.findings.append(Finding(rel, None, f"{_json_path(error.absolute_path)}: {error.message}",
                                            f"fix the file to match {SCHEMA_REL}"))
+    return result
+
+
+ROLES_REL = "skills/guardrails/assets/role-inventory.json"
+DEPENDENCIES_REL = "dependencies.yaml"
+ROADMAP_REL = "openspec/roadmap.yaml"
+CHANGES_REL = "openspec/changes"
+
+
+def _workflows(repo: Path) -> Iterator[tuple[str, dict]]:
+    """Default workflow files that are a JSON object; any other file is `workflow_schema`'s to report."""
+    for path in sorted(repo.glob(DEFAULTS_GLOB)):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict):
+            yield path.relative_to(repo).as_posix(), data
+
+
+def _phases(data: dict) -> Iterator[tuple[str, dict]]:
+    """(label, phase) of each phase that is an object, when `phases` is a list; the rest is skipped."""
+    phases = data.get("phases")
+    if not isinstance(phases, list):
+        return
+    for i, phase in enumerate(phases):
+        if isinstance(phase, dict):
+            yield str(phase.get("id", i)), phase
+
+
+def _each_phase(repo: Path, problem: Callable[[dict], str | None], fix: str) -> CheckResult:
+    result = CheckResult()
+    for rel, data in _workflows(repo):
+        for label, phase in _phases(data):
+            message = problem(phase)
+            if message:
+                result.findings.append(Finding(rel, None, f"phase '{label}' {message}", fix))
+    return result
+
+
+def _missing(*keys: str) -> Callable[[dict], str | None]:
+    def problem(phase: dict) -> str | None:
+        absent = [k for k in keys if k not in phase]
+        return "has no " + " and no ".join(f"`{k}`" for k in absent) if absent else None
+    return problem
+
+
+def workflow_phase_contract(repo: Path) -> CheckResult:
+    """SK-7: every phase names what it `loads` and where it goes `next`."""
+    return _each_phase(repo, _missing("loads", "next"),
+                       "add the missing keys to the phase (docs/development/workflows.md, the phase contract)")
+
+
+def workflow_phase_roles(repo: Path) -> CheckResult:
+    """SK-5: every phase names a `proponent` and an `opponent`."""
+    return _each_phase(repo, _missing("proponent", "opponent"),
+                       "name the role that produces and the role or human that challenges the phase")
+
+
+def workflow_phase_model(repo: Path) -> CheckResult:
+    """SK-12: every phase names its `model`."""
+    return _each_phase(repo, _missing("model"), "set `model` to opus, sonnet or haiku, as the proponent role's")
+
+
+def workflow_decision_policy(repo: Path) -> CheckResult:
+    """SK-6: every workflow lists what it escalates in `decisions.escalate`."""
+    result = CheckResult()
+    for rel, data in _workflows(repo):
+        decisions = data.get("decisions", {})
+        if isinstance(decisions, dict) and "escalate" not in decisions:
+            result.findings.append(Finding(rel, None, f"workflow '{data.get('name', rel)}' has no `decisions.escalate`",
+                                           "add `decisions: {escalate: [...]}` naming what goes to the developer"))
+    return result
+
+
+def _read_roles(repo: Path) -> set[str]:
+    roles = json.loads((repo / ROLES_REL).read_text(encoding="utf-8"))["roles"]
+    return {str(k) for k in roles}
+
+
+def _read_externals(repo: Path) -> set[str]:
+    names: set[str] = set()
+    for entry in yaml.safe_load((repo / DEPENDENCIES_REL).read_text(encoding="utf-8")):
+        if not isinstance(entry, dict):
+            continue
+        if entry.get("kind") == "skill" and isinstance(entry.get("name"), str):
+            names.add(entry["name"])
+        if isinstance(entry.get("skills"), list):
+            names.update(s for s in entry["skills"] if isinstance(s, str))
+    return names
+
+
+def _read_epics(repo: Path) -> set[str]:
+    epics: set[str] = set()
+    for initiative in yaml.safe_load((repo / ROADMAP_REL).read_text(encoding="utf-8"))["initiatives"]:
+        for epic in initiative.get("epics") or []:
+            if isinstance(epic, dict) and isinstance(epic.get("id"), str):
+                epics.add(epic["id"])
+    return epics
+
+
+class _Sources:
+    """The three register files, each read on first need; a missing or unparseable one is one finding."""
+
+    def __init__(self, repo: Path, result: CheckResult) -> None:
+        self.repo, self.result, self._cache = repo, result, {}
+
+    def get(self, rel: str, reader: Callable[[Path], set[str]]) -> set[str] | None:
+        if rel not in self._cache:
+            try:
+                self._cache[rel] = reader(self.repo)
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, yaml.YAMLError) as exc:
+                self._cache[rel] = None
+                self.result.findings.append(Finding(rel, None, f"{rel} missing or unparseable: {exc}",
+                                                    f"restore {rel}; references that need it are not checked"))
+        return self._cache[rel]
+
+
+def _loads_resolves(repo: Path, entry: str, externals: set[str] | None) -> bool | None:
+    """True or False; None when the answer needs `dependencies.yaml` and it is unavailable."""
+    if externals is not None and entry in externals:
+        return True
+    skill, _, sub = entry.partition("/")
+    folder = repo / "skills" / skill
+    if ".." in entry.split("/") or not folder.is_dir():
+        return None if externals is None else False
+    return (folder / sub).exists() if sub else True
+
+
+def _next_resolves(target: str, own: set[str], by_workflow: dict[str, set[str]]) -> bool:
+    workflow, sep, phase = target.partition(":")
+    return phase in by_workflow.get(workflow, set()) if sep else target in own
+
+
+def workflow_refs_resolve(repo: Path) -> CheckResult:
+    """SK-4: every `loads`, `proponent`, `opponent.role`, `next.phase` and `none_yet` resolves (D-5, INV-3)."""
+    result = CheckResult()
+    sources = _Sources(repo, result)
+    workflows = list(_workflows(repo))
+    ids = {rel: {str(p.get("id")) for _, p in _phases(data)} for rel, data in workflows}
+    by_workflow: dict[str, set[str]] = {}
+    for rel, data in workflows:
+        for key in (data.get("name"), Path(rel).name.removesuffix(".workflow.json")):
+            if isinstance(key, str):
+                by_workflow.setdefault(key, set()).update(ids[rel])
+    changes = repo / CHANGES_REL
+
+    def add(rel: str, label: str, message: str, fix: str) -> None:
+        result.findings.append(Finding(rel, None, f"phase '{label}' {message}", fix))
+
+    for rel, data in workflows:
+        for label, phase in _phases(data):
+            loads = phase.get("loads")
+            for entry in loads if isinstance(loads, list) else []:
+                if not isinstance(entry, str):
+                    continue
+                if _loads_resolves(repo, entry, sources.get(DEPENDENCIES_REL, _read_externals)) is False:
+                    add(rel, label, f"loads '{entry}', which is no skills/ folder, no file under one and no external "
+                        f"of {DEPENDENCIES_REL}", "name an existing skill, a file under it or a dependencies.yaml skill")
+            proponent = phase.get("proponent")
+            if isinstance(proponent, str):
+                roles = sources.get(ROLES_REL, _read_roles)
+                if roles is not None and proponent not in roles:
+                    add(rel, label, f"proponent '{proponent}' is not a role of {ROLES_REL}",
+                        f"use a key of `roles` in {ROLES_REL}")
+            opponent = phase.get("opponent")
+            if isinstance(opponent, dict) and isinstance(opponent.get("role"), str):
+                roles = sources.get(ROLES_REL, _read_roles)
+                if roles is not None and opponent["role"] not in roles:
+                    add(rel, label, f"opponent role '{opponent['role']}' is not a role of {ROLES_REL}",
+                        f"use a key of `roles` in {ROLES_REL}")
+            if isinstance(opponent, dict) and isinstance(opponent.get("none_yet"), str):
+                wanted = opponent["none_yet"]
+                epics = sources.get(ROADMAP_REL, _read_epics)
+                is_change = wanted != "archive" and (changes / wanted).is_dir()
+                if epics is not None and not is_change and wanted not in epics:
+                    add(rel, label, f"none_yet '{wanted}' is no change folder (not archive) and no epic of {ROADMAP_REL}",
+                        f"name the EPIC that will fill the opponent, in {CHANGES_REL} or {ROADMAP_REL}")
+            nxt = phase.get("next")
+            for step in nxt if isinstance(nxt, list) else []:
+                target = step.get("phase") if isinstance(step, dict) else None
+                if isinstance(target, str) and not _next_resolves(target, ids[rel], by_workflow):
+                    add(rel, label, f"next.phase '{target}' is no phase of this file and no `<workflow>:<phase>` "
+                        "of a default file", "name a phase id of the file, or `<workflow>:<phase>`")
     return result
