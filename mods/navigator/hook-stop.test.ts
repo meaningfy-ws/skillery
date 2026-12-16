@@ -4,12 +4,16 @@
 // acts log, so losing the cache changes nothing. How it fails: a block for a subagent, for `stop_hook_active`, in loose mode, with
 // no workflow, for a failure older than the prompt, or for a pass; a throw that escapes as a deny.
 
-import { test } from 'node:test'
+import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
+const made: string[] = []
+after(() => { for (const d of made) rmSync(d, { recursive: true, force: true }) }) // a test run leaves no folder in /tmp
+const scratch = (prefix: string) => { const d = mkdtempSync(join(tmpdir(), prefix)); made.push(d); return d }
 import { main, type Options } from './hook.ts'
 import { storeOf } from './hook-io.ts'
 
@@ -24,7 +28,7 @@ const workflow = (gates: Record<string, object>) => JSON.stringify({ name: 'ops'
   phases: [{ id: 'p', owner: 'x', expect: [], gates: Object.keys(gates), enter: {} }], gates })
 
 function repo(gates: Record<string, object> | null = { g: { kind: 'check', run: 'make g' } }, mode: string = 'strict') { // D-39: loose is the default, so the fixture says strict
-  const dir = mkdtempSync(join(tmpdir(), 'nav-stop-'))
+  const dir = scratch('nav-stop-')
   const root = join(dir, 'repo')
   mkdirSync(root)
   sh(root, 'init', '-q', '-b', 'main')
