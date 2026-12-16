@@ -43,7 +43,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`roadmap-status-label`](../../openspec/changes/roadmap-status-label/proposal.md) | SMALL | none | shaped | — | The roadmap labels a deferred EPIC deferred and one that waits for another EPIC waiting, not delivering. |
-| 2 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | `roadmap-lead` | gated 9.2 | — | A Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast. |
+| 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | gated 9.2 | — | A Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast. |
 | 1 | [`lean-shaping-planning`](../../openspec/changes/lean-shaping-planning/proposal.md) | — | none | delivering stage 4 of 4 | — | Lean EPICs and PLANs, shaped and planned in one session; one budget per change, a necessity item in the gate, and the active changes migrated. |
 | 2 | `roadmap-projection` | MEDIUM | `roadmap-spine` | candidate | — | Project the roadmap into spine-wired projects (OQ-2). |
 | 1 | [`epic-portfolio-review`](../../openspec/changes/epic-portfolio-review/proposal.md) | MEDIUM | none | gated 9.2 | — | Review all open EPICs together against the facts; merge or defer them into executable EPICs on the owner's decision. |
@@ -167,7 +167,6 @@ flowchart LR
   n4 --> n6
   n5 --> n8
   n7 --> n9
-  n7 --> n14
   n12 --> n16
   n10 --> n17
   n3 --> n19
@@ -213,7 +212,7 @@ gantt
   branch-discipline · gated 9.1 :t11, 0, 5d
   roadmap-spine · archived 2026-12-15 :done, t12, 0, 3d
   roadmap-status-label · shaped :t13, 0, 2d
-  roadmap-dates · gated 9.2 :t14, 691200, 3d
+  roadmap-dates · gated 9.2 :t14, 0, 3d
   lean-shaping-planning · delivering stage 4 of 4 :active, t15, 0, 1d
   roadmap-projection · candidate :t16, 259200, 3d
   acceptance-report · candidate :t17, 259200, 2d

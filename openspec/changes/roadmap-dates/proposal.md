@@ -4,12 +4,13 @@
 
 # EPIC: roadmap-dates — a Gantt in real time, read from the change folders
 
-**Starts after:** `roadmap-lead` archived
+**Starts after:** none
 
-`roadmap-spine` is archived (2026-12-15), so that dependency is met. The owner ordered this EPIC after
-`branch-discipline` on 2026-12-16 (it derives a live EPIC's branch, DEC-5, and edits the same
-`epic-delivery` and roadmap files); `branch-discipline` was merged into `roadmap-lead` the same day
-(its DEC-15), so this EPIC now waits for that one.
+`roadmap-spine` is archived (2026-12-15), so that dependency is met. `branch-discipline`, which
+this EPIC once waited for, was merged into `roadmap-lead` on 2026-12-16. The owner then set this
+EPIC to start after none (`roadmap-lead` DEC-15). It only shares files with `roadmap-lead`
+(`epic-delivery` and the roadmap tool), and the second to land rebases. Its DEC-5 derives a live
+EPIC's branch as `feature/<id>`, the name already in use.
 
 This EPIC adds one line to `epic-delivery`'s stage close (DEC-1). `orca-binding` also edits
 `skills/epic-delivery/`; both start, and the second to land rebases.

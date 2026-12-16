@@ -4,8 +4,8 @@
 **Starts after:** none
 
 Shares `skills/epic-delivery/` with `workflow-contract` and `lean-shaping-planning`, and
-`skills/epic-planning/` with `lean-shaping-planning`: all start, the second to land rebases.
-`roadmap-dates` starts after this EPIC (DEC-15).
+`skills/epic-planning/` with `lean-shaping-planning`, and the roadmap files with `roadmap-dates`:
+all start, and the second to land rebases (DEC-15).
 
 ## Why
 
@@ -135,16 +135,17 @@ Carried as they stand, and cited, not restated:
   starts in any of these cases:
   - the base head is red;
   - the EPIC is live: an open PR, a dirty worktree, a live claim, or `## Open` other than `none`;
-  - a cap is reached: 3 starts a day, 2 live EPICs (defaults; the owner's approvals row sets them).
+  - a cap is reached: 3 starts a day, 2 live EPICs (defaults; the owner sets them as flags at
+    install, design D-7).
 - **DEC-13** The spike goes first. The owner sets Orca's Worktree Location, and an Orca run outside
   `skillery` waits for a dated approvals row (`orca-binding` DEC-11). The spike gates only what
   depends on it: the location and the tick.
 - **DEC-14** The live bot keeps running as it is until the owner installs the new prompts (task in
   the last stage). Because: an accepted EPIC's starter is never disabled (`orca-binding` DEC-18).
-- **DEC-15** (by recommendation) `roadmap-lead` takes `orca-binding`'s place in the token-economy
-  MVP initiative. `roadmap-dates`, which the owner ordered after `branch-discipline`, now starts
-  after this EPIC. Because: `branch-discipline` lives here now. So: the owner may move
-  `roadmap-dates` to `none` (it only shares files).
+- **DEC-15** (owner, 2026-12-16) `roadmap-lead` takes `orca-binding`'s place in the token-economy
+  MVP initiative. `roadmap-dates`, which the owner ordered after `branch-discipline`, starts after
+  none. Because: it only shares files, and a VERY LARGE EPIC would hold it up. So: the second to
+  land rebases.
 
 ## Rabbit-holes
 
