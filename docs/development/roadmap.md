@@ -36,7 +36,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`roadmap-status-label`](../../openspec/changes/roadmap-status-label/proposal.md) | SMALL | none | shaped | — | The roadmap labels a deferred EPIC deferred and one that waits for another EPIC waiting, not delivering. |
-| 2 | `roadmap-dates` | SMALL | `roadmap-spine` | candidate | — | Real dates on the roadmap, when the owner supplies them (OQ-1). |
+| 2 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | `roadmap-spine` | shaped | — | A Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast. |
 | 2 | `roadmap-projection` | MEDIUM | `roadmap-spine` | candidate | — | Project the roadmap into spine-wired projects (OQ-2). |
 | 2 | `acceptance-report` | SMALL | `initiative-flow` | candidate | — | At an EPIC's close, a plain-language report in `evidence/acceptance-report.md` (what, how, decisions to vet, demo and its assessment, measures) in a close PR before the owner's accept; moves the rule from the Orca bot's prompt into `epic-delivery`. |
 
@@ -120,7 +120,7 @@ flowchart LR
     n8["initiative-flow<br/>archived 2026-12-15"]
     n9["roadmap-spine<br/>archived 2026-12-15"]
     n10["roadmap-status-label<br/>shaped"]
-    n11["roadmap-dates<br/>candidate"]
+    n11["roadmap-dates<br/>shaped"]
     n12["roadmap-projection<br/>candidate"]
     n13["acceptance-report<br/>candidate"]
   end
@@ -203,7 +203,7 @@ gantt
   initiative-flow · archived 2026-12-15 :done, t8, 0, 3d
   roadmap-spine · archived 2026-12-15 :done, t9, 0, 3d
   roadmap-status-label · shaped :t10, 0, 2d
-  roadmap-dates · candidate :t11, 259200, 2d
+  roadmap-dates · shaped :t11, 259200, 3d
   roadmap-projection · candidate :t12, 259200, 3d
   acceptance-report · candidate :t13, 259200, 2d
   section Token economy, after the MVP (candidates, no proposal yet)
