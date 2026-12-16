@@ -35,7 +35,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | `branch-discipline` | — | none | candidate | — | One EPIC, one branch, one worktree in one place; a census of strays, a close-out at archive, a roadmap merge driver and worktree setup. |
+| 1 | [`branch-discipline`](../../openspec/changes/branch-discipline/proposal.md) | LARGE | none | gated 9.1 | — | One EPIC, one branch, one worktree in one place; a census of strays, a close-out at archive, a roadmap merge driver and worktree setup. |
 | 1 | [`roadmap-status-label`](../../openspec/changes/roadmap-status-label/proposal.md) | SMALL | none | shaped | — | The roadmap labels a deferred EPIC deferred and one that waits for another EPIC waiting, not delivering. |
 | 2 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | `branch-discipline` | gated 9.2 | — | A Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast. |
 | 2 | `roadmap-projection` | MEDIUM | `roadmap-spine` | candidate | — | Project the roadmap into spine-wired projects (OQ-2). |
@@ -119,7 +119,7 @@ flowchart LR
   end
   subgraph g1["The spine of the roadmap and the initiative flow"]
     n8["initiative-flow<br/>archived 2026-12-15"]
-    n9["branch-discipline<br/>candidate"]
+    n9["branch-discipline<br/>gated 9.1"]
     n10["roadmap-spine<br/>archived 2026-12-15"]
     n11["roadmap-status-label<br/>shaped"]
     n12["roadmap-dates<br/>gated 9.2"]
@@ -203,10 +203,10 @@ gantt
   orca-binding · gated 9.0 :t7, 1123200, 5d
   section The spine of the roadmap and the initiative flow
   initiative-flow · archived 2026-12-15 :done, t8, 0, 3d
-  branch-discipline · candidate :t9, 0, 1d
+  branch-discipline · gated 9.1 :t9, 0, 5d
   roadmap-spine · archived 2026-12-15 :done, t10, 0, 3d
   roadmap-status-label · shaped :t11, 0, 2d
-  roadmap-dates · gated 9.2 :t12, 86400, 3d
+  roadmap-dates · gated 9.2 :t12, 432000, 3d
   roadmap-projection · candidate :t13, 259200, 3d
   acceptance-report · candidate :t14, 259200, 2d
   section Token economy, after the MVP (candidates, no proposal yet)
