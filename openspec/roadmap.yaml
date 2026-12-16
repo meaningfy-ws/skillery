@@ -94,9 +94,8 @@ initiatives:
         summary: The roadmap labels a deferred EPIC deferred and one that waits for another EPIC waiting, not delivering.
         starts_after: []
       - id: roadmap-dates
-        summary: Real dates on the roadmap, when the owner supplies them (OQ-1).
-        starts_after: [roadmap-spine]
-        appetite: SMALL
+        summary: A Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast.
+        starts_after: [branch-discipline]
       - id: roadmap-projection
         summary: Project the roadmap into spine-wired projects (OQ-2).
         starts_after: [roadmap-spine]
