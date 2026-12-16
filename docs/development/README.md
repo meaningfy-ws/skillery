@@ -351,5 +351,7 @@ A skill or agent change is done when every line below is true. It is the review 
 - [ ] The iteration contract is stated (principle 13): goal, inputs, done, stop, output and next
       trigger.
 - [ ] Scenario evidence is attached where `tests/scenarios/` holds a scenario for the change; a
-      model spend to produce it happens only after the owner accepts the lead's proposal (X-12).
+      model spend to produce it happens only after the owner accepts the lead's proposal (X-12). A
+      scenario with no baseline is a recorded skip: the decision in the change's `decisions-log.md`
+      that cut it (`scenario-runner` D-40), and `affected` keeps listing it.
 - [ ] EPIC: scenarios signed off at the PLAN gate; the trial-run acceptance recorded in `evidence/acceptance.md` before archive ([§3](#3-lifecycle--skills)).
