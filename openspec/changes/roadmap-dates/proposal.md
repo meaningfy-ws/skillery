@@ -4,10 +4,14 @@
 
 # EPIC: roadmap-dates — a Gantt in real time, read from the change folders
 
-**Starts after:** `roadmap-spine` archived (it is, 2026-12-15)
+**Starts after:** `branch-discipline` archived
 
-This EPIC adds one line to `epic-delivery`'s stage close (DEC-1). `branch-discipline` and
-`orca-binding` also edit `skills/epic-delivery/`; all three start, and the second to land rebases.
+`roadmap-spine` is archived (2026-12-15), so that dependency is met. The owner ordered this EPIC after
+`branch-discipline` on 2026-12-16 (it derives a live EPIC's branch, DEC-5, and edits the same
+`epic-delivery` and roadmap files).
+
+This EPIC adds one line to `epic-delivery`'s stage close (DEC-1). `orca-binding` also edits
+`skills/epic-delivery/`; both start, and the second to land rebases.
 
 Golden-thread parents: `roadmap-spine` (archived 2026-12-15) OQ-1, DEC-2, DEC-5 and DEC-9; the living
 spec `roadmap`; `branch-discipline` DEC-12 (a live EPIC's branch is derived).
