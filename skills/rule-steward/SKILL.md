@@ -7,10 +7,9 @@ metadata:
   purpose: knowledge
   area: personal
   subject: obsidian
-  posture: precise
+  type: methodology
   stage: any
   maturity: experimental
-  invocation: procedure
 ---
 
 # Rule Steward

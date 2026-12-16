@@ -39,10 +39,15 @@ def parse(stream: str, skill: str) -> dict:
     return {"skills": skills, "first_tool": first, "fired": fired, "cost": cost, "turns": turns, "error": error}
 
 
+def scratch_env(home: str) -> dict:
+    """The environment of a `claude -p` run under the isolated configuration `home`."""
+    return {"PATH": os.environ["PATH"], "TERM": "dumb", "USER": os.environ.get("USER", ""), "HOME": home,
+            "CLAUDE_CONFIG_DIR": f"{home}/.claude", "XDG_CONFIG_HOME": f"{home}/xdg", "DO_NOT_TRACK": "1",
+            "CLAUDE_CODE_SYNC_PLUGINS": "0", "ENABLE_CLAUDEAI_MCP_SERVERS": "false"}
+
+
 def run_one(home: str, max_turns: int, skill: str, query: str) -> dict:
-    env = {"PATH": os.environ["PATH"], "TERM": "dumb", "USER": os.environ.get("USER", ""), "HOME": home,
-           "CLAUDE_CONFIG_DIR": f"{home}/.claude", "XDG_CONFIG_HOME": f"{home}/xdg", "DO_NOT_TRACK": "1",
-           "CLAUDE_CODE_SYNC_PLUGINS": "0", "ENABLE_CLAUDEAI_MCP_SERVERS": "false"}
+    env = scratch_env(home)
     try:
         proc = subprocess.run(
             ["claude", "-p", query, "--model", "sonnet", "--output-format", "stream-json", "--verbose",

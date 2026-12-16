@@ -8,10 +8,9 @@ metadata:
   purpose: knowledge
   area: personal
   subject: obsidian
-  posture: precise
+  type: practice
   stage: any
   maturity: stable
-  invocation: procedure
 ---
 
 # Vault Tidy

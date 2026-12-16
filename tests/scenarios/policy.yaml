@@ -1,0 +1,4 @@
+margin: 0.15
+runs: 3
+score_tolerance: 0
+max_reruns: 2

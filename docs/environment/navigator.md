@@ -205,9 +205,9 @@ Navigator reads the thresholds in `guardrails` and, at the end of each turn:
 These are advice in a warning; there is no button, and you compact or start the session yourself.
 
 A stage merge inside an open EPIC (a followed change that is not archived and still has an unticked
-task) offers no fresh session. A merge alone is not a safe point, so navigator offers no compaction there
-either: compact by hand, or when navigator offers it at the next safe point (a commit together with a
-phase left or a task group done, once the context passes the compaction threshold).
+task) offers a fresh session: the stage ends at its merge, and the next starts from the hand-over
+note. Where the Orca bot is installed, the next stage starts by itself on the merge
+([`orca-bot.md`](orca-bot.md)); otherwise start it yourself from the note's Prompt.
 The stage ends with a hand-over note committed as its pull request's last commit (`epic-delivery`).
 A merged PR after the archive still offers a fresh session.
 

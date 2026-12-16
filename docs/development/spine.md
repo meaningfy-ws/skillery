@@ -26,6 +26,8 @@ as the artifact-lifecycle engine, with a thin Meaningfy fork of its schema.
 
 - [`workflows.md`](workflows.md) — the `/opsx` verb roster, the named Meaningfy
   workflow patterns, the profile, and the command → driving-skill map.
+- [`workflows.md#work-shaping`](workflows.md#work-shaping-seed--gated-plan) — how an initiative's
+  EPICs are shaped on one branch and each delivered on its own.
 - [`golden-thread.md`](../../skills/epic-planning/references/golden-thread.md) — the traceability chain and the
   cite-your-parent rule (deliberately coarse / provisional).
 - [`epic-change-memory-mapping.md`](epic-change-memory-mapping.md) — how the

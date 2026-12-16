@@ -3,9 +3,10 @@
 The fillable template for the **proposal**: the persuasive, executive-facing half of the offer. Write
 it answer-first with the `executive-communication`
 skill (SCQA + a 3-point pyramid; trade-offs and scope boundaries explicit; short close). The offer it
-frames is the **Proof of Value**, whose deliverable is defined by
-`decision-package`. The numbers come from
-`estimation`. The contractual companion is the
+frames is **the offer of the package in hand**: every `<package …>` slot below is filled from that
+package's fields in the package document (read through `semantic-consulting-coach`), never from
+memory. The price and its basis come only from the package document; effort and exclusions come from
+`estimation` where the basis needs effort. The contractual companion is the
 [SoW](sow-template.md).
 
 Keep it tight. Cut anything that could appear in any consultancy's deck about any client.
@@ -13,7 +14,7 @@ Keep it tight. Cut anything that could appear in any consultancy's deck about an
 ---
 
 ```markdown
-# Proposal: <client / engagement>   <!-- e.g. "Semantic Readiness & Direction — Proof of Value" -->
+# Proposal: <client / engagement>   <!-- <package name> from the package document -->
 
 - **For:** <deciding persona — who commits, and to what>
 - **Date / version:**
@@ -27,41 +28,43 @@ Keep it tight. Cut anything that could appear in any consultancy's deck about an
 
 ## Our recommendation   <!-- Answer / Governing Thought, answer-first -->
 
-**<One actionable sentence: run the Proof of Value to make the first commitment safe.>**
+**<One actionable sentence: take <package name> to make the next commitment safe.>**
 
-Three reasons this is the right next step:
+Three reasons this is the right next step (drawn from the package's stated purpose):
 
-1. **<It absorbs the uncertainty before any build.>** <evidence>
-2. **<It produces a ready-to-contract direction, not open-ended discovery.>** <evidence>
-3. **<It is bounded — a fixed frame, with a clean handover to execution.>** <evidence>
+1. **<What uncertainty the package absorbs before any commitment.>** <evidence>
+2. **<What it produces: its deliverable, not open-ended work.>** <evidence>
+3. **<How it is bounded, and the clean handover that follows.>** <evidence>
 
-## What the Proof of Value delivers
+## What <package name> delivers
 
-The engagement produces a **Decision Package** (see `decision-package` for the full structure):
-a clear recommendation for the first initiative, a defined **in/out scope**, a sequenced
-**pilot → scale** roadmap, explicit **buy/build/defer** decisions, and a ready-to-contract
-**execution brief**. From there you can execute with us, or take it and execute elsewhere.
+<The package's deliverable, as the package document names it. Where the package names a decision
+deliverable, `decision-package` gives its structure. State what the client holds at the end and
+that they may execute with us or take it elsewhere, if the package says so.>
 
 ## Scope boundary   <!-- the load-bearing in/out — mirrors the SoW exactly -->
 
-**In scope:** <the Proof of Value activities and the Decision Package deliverable.>
-**Out of scope:** <implementation/build (Scaling, separately scoped), and the named exclusions.>
+**In scope:** <the package's activities and its deliverable.>
+**Out of scope:** <what the package document puts out (the execution stage is a separate
+engagement), and the named exclusions.>
 
-> Scaling is a separate engagement with its own scope and budget. This proposal commits only to
-> making the decision safe.
+> <The execution stage is a separate engagement with its own scope and budget. This proposal
+> commits only to the package's deliverable.>
 
-## Price and shape   <!-- the fixed frame -->
+## Price and shape
 
-- **Fixed-frame price:** <amount> — covering the scope above.
-- **Shape:** <duration / effort-box; team and seniority.>
-- **Stop/extend mechanics:** <if agreed outcomes can't be reached for reasons outside our control:
-  scope reduction, short extension, or clean stop with partial delivery — never silent overwork.>
+- **Price:** <amount and basis, from the package document; if the field is missing, stop and ask
+  the owner, never estimate it.>
+- **Shape:** <duration and team, from the package document; effort-box from `estimation` if the
+  basis needs effort.>
+- **Stop/extend mechanics:** <only if the package is a fixed frame: cite the general safeguard
+  rule of the fixed-frame stage in `semantic-consulting-coach`. Drop this line otherwise.>
 
-<The number is derived in `estimation` (PERT-weighted effort + contingency). Do not show the
-worksheet here; the SoW carries the assumptions/exclusions that justify it.>
+<Do not show the `estimation` worksheet here; the SoW carries the assumptions and exclusions that
+justify the scope.>
 
 ## Next steps
 
 Immediate: <countersign the SoW.> · Short-term: <kick-off, inputs/access secured.> ·
-Medium-term: <Decision Package delivered; decide on Scaling.>
+Medium-term: <the package's deliverable delivered; decide on the execution stage.>
 ```

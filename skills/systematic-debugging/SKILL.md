@@ -6,10 +6,9 @@ metadata:
   purpose: software-development
   area: coding
   subject: generic
-  posture: reusable
+  type: practice
   stage: verify
   maturity: experimental
-  invocation: entry
 ---
 
 # Systematic Debugging

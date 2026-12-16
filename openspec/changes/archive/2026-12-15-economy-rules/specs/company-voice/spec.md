@@ -1,0 +1,33 @@
+## MODIFIED Requirements
+
+### Requirement: A public post is drafted against confirmed criteria and read by a stranger
+`meaningfy-voice` SHALL hold the post profile in the LinkedIn channel file
+(`references/channels/linkedin.md`), in a `## Review profile` section: what makes a public post
+succeed and fail, the reader's role (a stranger scrolling), what that reader attacks, and the two
+step lines (criteria from the profile before drafting, the reader before hand-over). The blog
+channel file SHALL point to that section and state only what differs for an article. For a post or
+an article the author SHALL take the criteria from the profile and draft without waiting for a
+confirmation, and the reader SHALL read the draft by the brief of `guardrails` before it is handed
+over, in an attended session or an unattended run, and return an assessment: findings with
+quotations, for the author to revise on and the owner to judge; the criteria SHALL go to the owner
+with the draft, and a corrected criterion SHALL restart the reads. A post SHALL be assessed and
+reviewed, not tested: skillery SHALL hold no test case or fixture for posts or articles
+(DEC-11). The agent SHALL NOT publish or post.
+Until their tone is written, both channel files SHALL keep pointing to the default voice profile
+(generic-task-test-profiles DEC-1, DEC-3, DEC-5, DEC-8; economy-rules DEC-10, DEC-11).
+
+#### Scenario: A LinkedIn post
+- **WHEN** an agent is asked to write a LinkedIn post announcing a new service
+- **THEN** it states the criteria from the profile, drafts at once, and a stranger-scrolling reader reports against them before the post goes to the owner with the criteria
+
+#### Scenario: A claim with nothing behind it
+- **WHEN** the draft says a service "is trusted across the EU" and a criterion says every claim names real work
+- **THEN** the reader raises a finding on that criterion and quotes the sentence, and the author revises or the owner decides
+
+#### Scenario: A blog article
+- **WHEN** an agent is asked for a blog article
+- **THEN** it follows the LinkedIn profile through the blog channel file, with the differences that file states
+
+#### Scenario: The owner corrects a criterion
+- **WHEN** the owner, reading the post and its criteria, corrects one criterion
+- **THEN** the post is revised and read again against the corrected criteria, and nothing is published

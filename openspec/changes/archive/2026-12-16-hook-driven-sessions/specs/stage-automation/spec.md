@@ -1,0 +1,132 @@
+## ADDED Requirements
+
+### Requirement: Orca starts stage sessions and no hook does
+A stage session SHALL be started only by the Orca bot's automations (`github.pr_merged` for the next
+stage, `github.pr_opened` with `EPIC` in the title for planning). The bot's hooks SHALL read GitHub
+with `gh` only (`gh pr view`, `gh api` without a write method or field) and SHALL NOT start, resume or
+stop a session or write to Orca (DEC-1, D-4, INV-3).
+
+#### Scenario: A hook makes reads only
+- **WHEN** the feed or the gate runs on any input
+- **THEN** every external call it made is a `gh pr view` or a `gh api` read, and no `orca` or `claude` command ran
+
+### Requirement: One definition of a valid hand-over
+`skills/epic-delivery/scripts/check-handover.py` SHALL hold the only definition of a valid hand-over:
+the five headings of the template in order; `Next` names a task id of `tasks.md` or its first non-blank
+line starts with `Accept`; `Prompt` names `openspec/changes/<id>`; every `D-n` it cites exists in
+`design.md`. `tests/test_handover.py` and both hooks SHALL use this script and define no rule of their
+own (DEC-9, D-1, D-12, INV-2).
+
+#### Scenario: A valid note passes
+- **WHEN** the note has the five headings in order, `Next` names task 1.2 of `tasks.md`, `Prompt` names the change folder and its cited `D-1` exists in `design.md`
+- **THEN** the script prints nothing and exits 0
+
+#### Scenario: The last stage's note passes
+- **WHEN** `Next` reads "Accept, docs and archive in this session" and names no task
+- **THEN** the script prints nothing and exits 0
+
+#### Scenario: A broken note is named
+- **WHEN** `Next` names task 9.9, absent from `tasks.md`
+- **THEN** the script prints `Next names no existing task: ['9.9']` and exits 1
+
+### Requirement: The hand-over check reads a pull request
+Given `--pr <n> --repo <owner/name>`, the check SHALL read the pull request's head on GitHub and add the
+rule that the head commit changes only the note. Only a stage pull request is checked: one change folder
+outside `archive/`, whose `tasks.md` exists at the head and which adds neither `tasks.md` nor
+`design.md`. Exit codes: 0 clean or not a stage, 1 problems, 2 usage or read error (D-1, D-12).
+
+#### Scenario: A note that is not the last commit
+- **WHEN** `--pr` names a stage pull request whose head commit changes `skills/x/SKILL.md` after the note
+- **THEN** the script names the last-commit problem and exits 1
+
+#### Scenario: A plan pull request is not a stage
+- **WHEN** `--pr` names a pull request that adds `tasks.md` and `design.md` of a change
+- **THEN** the script prints `not a stage PR: #<n>` and exits 0
+
+#### Scenario: Two changes in one pull request
+- **WHEN** `--pr` names a pull request touching two change folders outside `archive/`
+- **THEN** the script prints `cannot read PR #<n>: ...` and exits 2
+
+### Requirement: The coordinator is told its stage's hand-over at its first prompt
+The bot's `UserPromptSubmit` hook (`stage-feed.py`) SHALL act only on a prompt holding Orca's
+`[Orca event: GitHub · pr merged` marker followed by a `Link:` to a pull request of the configured
+repository. For a merged stage pull request it SHALL add the note's Prompt, Next and Open sections, at
+most 60 lines, and, when the check finds problems, a line naming them and saying that no stage may
+start (DEC-2 amended by D-2).
+
+#### Scenario: A merged stage pull request
+- **WHEN** the first prompt is the merge event of stage pull request #540 whose last commit is a valid `openspec/changes/demo/handover.md`
+- **THEN** the session receives `Stage hand-over of openspec/changes/demo from PR #540:` and the note's Prompt, Next and Open sections
+
+#### Scenario: An invalid hand-over
+- **WHEN** the merged stage pull request's note cites `D-7`, absent from `design.md`
+- **THEN** the session receives the three sections and a line naming `D-7` and saying that no stage may start
+
+### Requirement: The feed adds nothing it cannot name
+The feed SHALL add nothing to the session for any other prompt, for a pull request that is not a
+merged stage pull request, or when a GitHub read fails; it SHALL always exit 0 (INV-5).
+
+#### Scenario: Another automation's prompt
+- **WHEN** the first prompt is a failed-check event
+- **THEN** the hook prints nothing on stdout and exits 0
+
+#### Scenario: GitHub cannot be read
+- **WHEN** `gh` fails or times out
+- **THEN** the hook adds nothing, prints one `stage-feed:` line on stderr and exits 0
+
+### Requirement: The session that merges a stage is held once without a valid hand-over
+The bot's `Stop` hook (`stop-gate.py`) SHALL arm only when the session's transcript holds a Bash call of
+`merge-ready.sh` naming a pull request. When that pull request is a stage pull request and its check
+finds problems, the first Stop of the session SHALL block with a reason naming every problem. An
+unreadable transcript, a malformed pull request number or a failed GitHub read SHALL never block (DEC-3
+amended by D-3, INV-1, INV-5).
+
+#### Scenario: A code commit after the note
+- **WHEN** the session ran `merge-ready.sh local-gates 541 a1b2c3d demo` and PR #541's last commit changes `skills/x/SKILL.md`
+- **THEN** the Stop is blocked once with a reason naming the files and the missing last-commit note
+
+#### Scenario: A waiting turn
+- **WHEN** the session ends a turn after starting workers and ran no `merge-ready.sh`
+- **THEN** the hook prints nothing and the session ends
+
+### Requirement: The gate blocks at most once per session
+After a block, every later Stop of that session SHALL NOT block and SHALL show the remaining problems as
+a system message. Once per session SHALL hold across turns: a per-session marker records the block,
+because `stop_hook_active` resets at each new turn (D-3, INV-4).
+
+#### Scenario: No second block in the same turn
+- **WHEN** the gate blocked and the next Stop arrives with `stop_hook_active` true and the note still invalid
+- **THEN** the session ends and a system message names the remaining problems
+
+#### Scenario: No second block
+- **WHEN** the gate already blocked this session and, in a later turn with `stop_hook_active` false, the note is still invalid
+- **THEN** the session ends and a system message names the remaining problems
+
+### Requirement: The bot's hooks have a stable home and a recorded binding
+The bot's `.claude/settings.json` SHALL call the two scripts through a command that resolves the newest
+installed `meaningfy-building` version at each run, so that a plugin update needs no settings edit.
+`docs/environment/orca-bot.md` SHALL record the bot's `SOUL.md`, its settings and hooks block, its app
+settings and connectors, and the three automations as `orca automations create` commands, with no
+secret, and SHALL say how to re-create the settings file (DEC-7, D-5, D-7).
+
+#### Scenario: A plugin update
+- **WHEN** a newer `meaningfy-building` version is installed beside the old one
+- **THEN** the next hook run executes the newer version's script without a settings change
+
+### Requirement: The coordinator guards against a stale hand-over
+Before it starts a stage, the coordinator SHALL check with `gh pr list` that the stage named in Next has
+no open or merged pull request, and SHALL start none when it has; the rule lives in the bot's `SOUL.md`
+and is recorded on the binding page (DEC-6).
+
+#### Scenario: The next stage already has a pull request
+- **WHEN** the hand-over names stage 3 and `gh pr list` shows an open stage-3 pull request
+- **THEN** the coordinator starts no worker and says why in one line
+
+### Requirement: Shaping ends with a draft pull request
+A shaping session SHALL end with `proposal.md` and `inputs/` committed and pushed on the change's
+branch and a draft pull request whose title holds `EPIC`, opened by the session's owner; that pull
+request is the event that starts planning where the bot is installed (DEC-8, D-9).
+
+#### Scenario: Shaping is done
+- **WHEN** the EPIC is shaped and no decision is open
+- **THEN** a draft pull request titled with `EPIC` holds `proposal.md` and `inputs/`, and the shaping session ends

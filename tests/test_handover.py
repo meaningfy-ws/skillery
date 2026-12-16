@@ -1,53 +1,34 @@
-"""INV-3: every hand-over note the template and the lead produce is resumable.
+"""INV-2: the script, the helper and the CLI agree on every hand-over note (D-1, D-12).
 
-One property (`check_handover`) over every lifecycle state of a note: created from the template,
-edited, re-committed as last, removed. Fixtures are built in tmp_path; the real template is checked
-once for its five-heading shape.
+One property (`check_handover` of `skills/epic-delivery/scripts/check-handover.py`) over every
+lifecycle state of a note: created from the template, edited, re-committed as last, removed, the
+last stage's `Accept` note. The CLI must print what the function returns. Scenario: "The hand-over
+check names what is wrong" (`tests/features/stage-automation.feature`). Fixtures are built in
+tmp_path; the real template is checked once for its five-heading shape.
 """
 
-import re
+import importlib.util
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 TEMPLATE = REPO / "skills/epic-delivery/assets/templates/handover.md"
+SCRIPT = REPO / "skills/epic-delivery/scripts/check-handover.py"
 
-HEADINGS = ["Done", "Decided since the PLAN", "Open", "Next", "Prompt"]
+_spec = importlib.util.spec_from_file_location("check_handover_script", SCRIPT)
+script = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(script)
+
+HEADINGS = script.HEADINGS
+headings = script.headings
+check_handover = script.check_handover
+
 CHANGE_ID = "demo-change"
 TASKS = "# Tasks\n\n- [ ] 1.1 first\n- [x] 1.2 second\n- [ ] 2.1 third\n"
 DESIGN = "# Design\n\n- **D-1 one.** a\n- **D-2 two.** b\n"
-
-
-def headings(text: str) -> list[str]:
-    return re.findall(r"^## (.+?)\s*$", text, flags=re.M)
-
-
-def section(text: str, name: str) -> str:
-    m = re.search(rf"^## {re.escape(name)}\s*$(.*?)(?=^## |\Z)", text, flags=re.M | re.S)
-    return m.group(1) if m else ""
-
-
-def check_handover(change_dir: Path) -> list[str]:
-    """Return the problems of the change's hand-over note; empty means INV-3 holds."""
-    note = change_dir / "handover.md"
-    if not note.is_file():
-        return [f"missing hand-over note: {note}"]
-    text = note.read_text()
-    problems = []
-    if headings(text) != HEADINGS:
-        problems.append(f"headings {headings(text)} are not {HEADINGS}")
-    task_ids = set(re.findall(r"^- \[[ x]\] (\d+\.\d+)\b", (change_dir / "tasks.md").read_text(), re.M))
-    named = re.findall(r"\btask (\d+\.\d+)\b", section(text, "Next"))
-    if not named or not set(named) <= task_ids:
-        problems.append(f"Next names no existing task: {named}")
-    if f"openspec/changes/{change_dir.name}" not in section(text, "Prompt"):
-        problems.append("Prompt does not name the change folder")
-    design = (change_dir / "design.md").read_text()
-    for d in sorted(set(re.findall(r"\bD-\d+\b", text))):
-        if f"**{d} " not in design:
-            problems.append(f"{d} is not in design.md")
-    return problems
 
 
 def good_note(next_task="1.2", decided="D-1, D-2") -> str:
@@ -124,3 +105,56 @@ def test_headings_order_matters(change):
 
 def test_real_template_has_the_five_headings():
     assert headings(TEMPLATE.read_text()) == HEADINGS
+
+
+def accept_note() -> str:
+    return good_note().replace(
+        "Stage 2, task 1.2. Read first: design.md D-1.", "Accept, docs and archive in this session."
+    )
+
+
+def test_last_stage_accept_note_holds(change):
+    """Scenario: the last stage's note names the acceptance, no task."""
+    write(change, accept_note())
+    assert check_handover(change) == []
+
+
+def test_accept_must_open_the_next_section(change):
+    write(change, good_note().replace("Stage 2, task 1.2.", "Then Accept, docs."))
+    assert any("Next names no existing task" in p for p in check_handover(change))
+
+
+def run_cli(*args) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, "-I", str(SCRIPT), *map(str, args)], capture_output=True, text=True)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        good_note(),
+        accept_note(),
+        good_note().replace("task 1.2", "task 9.9"),
+        good_note().replace("D-1, D-2", "D-1, D-7"),
+        good_note().replace("## Open\nnone\n\n", ""),
+        None,  # removed note
+    ],
+)
+def test_cli_agrees_with_function(change, text):
+    """INV-2: one problem per line on stdout, exit 0 when clean and 1 otherwise."""
+    if text is not None:
+        write(change, text)
+    result = run_cli(change)
+    problems = check_handover(change)
+    assert result.stdout.splitlines() == problems
+    assert result.returncode == (1 if problems else 0)
+
+
+def test_cli_usage_error_exits_2(tmp_path):
+    assert run_cli().returncode == 2
+    assert run_cli(tmp_path / "missing").returncode == 2
+
+
+def test_cli_exits_2_without_tasks_md(change):
+    write(change, good_note())
+    (change / "tasks.md").unlink()
+    assert run_cli(change).returncode == 2

@@ -6,10 +6,9 @@ metadata:
   purpose: knowledge
   area: cross-cutting
   subject: generic
-  posture: precise
+  type: methodology
   stage: any
   maturity: experimental
-  invocation: entry
 ---
 
 # Skill orchestration
@@ -69,8 +68,8 @@ advice aside and say which preference applies.
   persuasion in binding text or a public tender.
 - **Honest claims.** `meaningfy-voice` wins: no spin and no overclaiming. Every figure is the
   client's own or published with its source. Give ranges, not one confident number.
-- **Free work.** Presale is the only free stage. A free audit, diagnostic or pilot is the paid
-  Proof of Value (`semantic-consulting-coach`).
+- **Free work.** Presale is the only free stage. A free audit, diagnostic or pilot is a paid
+  stage of the package in hand (`semantic-consulting-coach`).
 - **Offer shape.** Offers come from the services catalogue: one recommended option with at most one
   fallback (`proposal-writing`, `sales-qualification`). No decoy tiers, no anchors.
 - **People's data and gifts.** The personal-details and Odoo rules of `sales-accounts` and

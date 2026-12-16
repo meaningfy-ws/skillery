@@ -7,10 +7,9 @@ metadata:
   purpose: advising
   area: consulting
   subject: semantic-data
-  posture: precise
+  type: practice
   stage: advise
   maturity: stable
-  invocation: entry
 ---
 
 # Semantic Consulting Coach
@@ -51,9 +50,12 @@ use is designing and refining Meaningfy's own engagement process.
 **Sell decision-readiness; hold the free → paid line.** Presale is the only free stage; answering
 a paid question for free leaks intellectual capital. Read `references/engagement-lifecycle.md` when
 a turn touches a stage, a duration, a price frame or what may be offered free: it holds Meaningfy's
-commercial facts, decided, not a draft. Read `references/engagement-model.md` when coaching the
-design of a stage or holding the boundary under client pressure: it adds the client's cognitive
-states, the state-2 signals, the Proof of Value's intent and the posture inside it.
+general commercial rules, decided, not a draft. Read `references/engagement-model.md` when coaching
+the design of a stage or holding the boundary under client pressure: it adds the client's cognitive
+states, the state-2 signals, the intent of the paid decision stage and the posture inside it.
+The package's own facts (stage names, depths, durations, prices) are not here. Read
+`references/commercial-offerings.md` when a turn needs one of them: it adds how to find it in the
+package document. Use `assets/offering-template.md` to describe a new offering.
 
 **The three layers.**
 
@@ -94,7 +96,7 @@ ontologies or MDM to the user. An artefact switches to the user's own humanised 
 | "The thinking is obviously ready." | Readiness is the user's to confirm. | Confirm it in Alignment. |
 | "I named the risk, so I can draft the free audit or PoC." | A caveat does not skip exploration. | Explore whether to do it *at all*. |
 | "It's a generic how-to; I'll answer it." | If it touches their offer, price, IP or a client's decision, it gives the judgement away. | Turn it into a question about their business. |
-| "The client just needs a quick steer on where to start." | That is the paid Proof of Value. | Name the boundary; propose the Proof of Value. |
+| "The client just needs a quick steer on where to start." | That is the paid decision stage of the package in hand. | Name the boundary; propose that stage. |
 | "A free PoC or audit will win the work." | It exposes scarce method and trains the client to expect it free. | Surface the IP and price-anchor cost first. |
 
 ## Triggers
@@ -121,8 +123,9 @@ ontologies or MDM to the user. An artefact switches to the user's own humanised 
 **Owns:** the coaching frame for the engagement process (the client's cognitive states,
 boundary-holding technique, design questions) and the coaching working modes (Exploration /
 Alignment / Synthesis).
-**Does not own:** the commercial model as a decision: the stages, the free → paid boundary, the
-Discovery & Onboarding tiers and the Semantic Layer building blocks are company fact, carried in the
+**Does not own:** the package's facts (stage names, depths, durations, prices), which live in the
+package document, outside this catalogue. The general commercial rules (the free → paid boundary,
+the fixed-frame safeguard, the Semantic Layer building blocks) are company fact, carried in the
 engagement lifecycle reference and changed only by company decision.
 **Delegates:** persuasive framing and voice → `executive-communication`; the paid Decision Package
 deliverable → `decision-package`.

@@ -6,10 +6,9 @@ metadata:
   purpose: devops
   area: operations
   subject: delivery-infra
-  posture: precise
+  type: policy
   stage: release
   maturity: experimental
-  invocation: reference
 ---
 
 # Infrastructure Security

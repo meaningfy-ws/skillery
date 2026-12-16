@@ -6,10 +6,9 @@ metadata:
   purpose: knowledge
   area: personal
   subject: obsidian
-  posture: precise
+  type: policy
   stage: any
   maturity: stable
-  invocation: reference
 ---
 
 # Vault Conventions

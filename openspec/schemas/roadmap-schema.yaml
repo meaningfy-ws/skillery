@@ -1,0 +1,72 @@
+# Schema of openspec/roadmap.yaml (roadmap/1). The file holds the order and the grouping only:
+# no position, score, date or status key may appear (INV-1); positions are derived from the changes.
+$schema: https://json-schema.org/draft/2020-12/schema
+title: Skillery roadmap
+type: object
+additionalProperties: false
+required: [schema, groups, initiatives]
+properties:
+  schema:
+    const: roadmap/1
+  repository:
+    description: owner/name on GitHub; with an issue's number it gives the issue's link.
+    type: string
+    pattern: "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+  groups:
+    description: The priority groups, in the order the page shows them. A group holds EPICs or issues.
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, title, kind]
+      properties:
+        id: {$ref: "#/$defs/id"}
+        title: {type: string, minLength: 1}
+        kind: {enum: [epics, issues]}
+  issues:
+    description: Tickets that have no change folder. No position or status is typed (INV-1).
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, title, group]
+      properties:
+        id: {$ref: "#/$defs/id"}
+        title: {type: string, minLength: 1}
+        group: {$ref: "#/$defs/id"}
+        initiative: {$ref: "#/$defs/id", description: the initiative it belongs to; none puts it in the page's General section}
+        number: {type: integer, minimum: 1}
+  initiatives:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, title, epics]
+      properties:
+        id: {$ref: "#/$defs/id"}
+        title: {type: string, minLength: 1}
+        group: {$ref: "#/$defs/id", description: the default group of its EPICs}
+        branch: {type: string, minLength: 1}
+        notes:
+          type: array
+          items: {type: string}
+        epics:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, summary, starts_after]
+            properties:
+              id: {$ref: "#/$defs/id"}
+              group: {$ref: "#/$defs/id", description: overrides the initiative's group}
+              summary: {type: string, minLength: 1}
+              starts_after:
+                type: array
+                items: {$ref: "#/$defs/id"}
+              appetite: {enum: [TINY, SMALL, MEDIUM, LARGE, VERY LARGE, HUGE]}
+              branch: {type: string, minLength: 1}
+$defs:
+  id:
+    type: string
+    pattern: "^[a-z0-9][a-z0-9-]*$"

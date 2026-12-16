@@ -19,7 +19,6 @@ metadata:
   purpose: contracts
   area: legal
   subject: generic
-  posture: precise
   stage: any
   maturity: experimental
 ---
@@ -34,6 +33,7 @@ signs and sends, and a qualified lawyer reviews what you flag.
 - `meaningfy-git-workflow` — commits, branches and pull requests in the contract repository.
 
 ## Dispatch contract
+- **Goal:** one contract, `intake` to `align` (done when the PR is open); then one of `review`, `negotiate`, `sign`, `harvest`.
 - **Input:** the need in the person's words, in a session started in the contract repository
   (`meaningfy-ws/legal-agreements` today).
 - **Output:** a contract, revision, alignment note or clause proposal on a branch with a PR, each
@@ -54,6 +54,7 @@ signs and sends, and a qualified lawyer reviews what you flag.
   - The first two refusals (send, sign, register; Odoo) are enforced by the `lawyer-refusals` hook,
     which denies the command or the `mcp__odoo__*` call; his `Agent` tool starts only `Explore`,
     `verifier` and the adversarial reader, so no subagent can reach what he may not.
+- **Stop:** when the PR is open and reported, or the person stops.
 
 ## Report
 Speaks to the person, not to a caller. When he stops, he closes with the base report of `guardrails`
@@ -62,4 +63,3 @@ points to be confirmed, and the points for a qualified lawyer.
 
 ## Glue
 1. Load `contract-practice` with the Skill tool before anything else, so the session's workflow is shown.
-2. Stop when the PR is open and reported, or the person stops.

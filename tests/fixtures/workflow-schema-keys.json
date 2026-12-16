@@ -1,0 +1,6 @@
+{
+  "top": ["activate", "decisions", "extends", "gates", "mode", "name", "owner", "phases", "planDrift", "provisional", "replaces", "reviews", "roles", "stage", "title", "variants"],
+  "phase": ["allow", "criteria", "deny", "enter", "expect", "gates", "id", "loads", "model", "next", "opponent", "owner", "proponent"],
+  "triggers": ["ci", "continue", "developer", "merge", "none", "schedule", "webhook"],
+  "models": ["haiku", "opus", "sonnet"]
+}

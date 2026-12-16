@@ -1,0 +1,105 @@
+{
+  "valid": [
+    { "name": "loads: skill and skill/path entries", "origin": "default",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "loads": ["epic-delivery", "epic-delivery/references/stage-loop.md"] } ] } },
+    { "name": "proponent: a role id", "origin": "default",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "proponent": "implementer" } ] } },
+    { "name": "opponent: a role", "origin": "default",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "opponent": { "role": "code-reviewer" } } ] } },
+    { "name": "opponent: a human", "origin": "default",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "opponent": { "human": "the developer" } } ] } },
+    { "name": "opponent: none yet", "origin": "default",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "opponent": { "none_yet": "some-change" } } ] } },
+    { "name": "model: each of the three", "origin": "default",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "model": "opus" },
+        { "id": "b", "owner": "x", "expect": [], "enter": {}, "model": "sonnet" },
+        { "id": "c", "owner": "x", "expect": [], "enter": {}, "model": "haiku" } ] } },
+    { "name": "next: one entry, a trigger and a phase", "origin": "default",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "next": [{ "trigger": "continue", "phase": "b" }] },
+        { "id": "b", "owner": "x", "expect": [], "enter": {}, "next": [{ "trigger": "none" }] } ] } },
+    { "name": "next: two entries, each with a when", "origin": "default",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "next": [
+          { "trigger": "continue", "phase": "b", "when": "the gate passed" },
+          { "trigger": "developer", "phase": "a", "when": "the gate failed" } ] },
+        { "id": "b", "owner": "x", "expect": [], "enter": {} } ] } },
+    { "name": "decisions: escalate list", "origin": "default",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "decisions": { "escalate": ["a scope change"] },
+        "phases": [{ "id": "a", "owner": "x", "expect": [], "enter": {} }] } },
+    { "name": "reviews: a same_as alias beside its target", "origin": "default",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [{ "id": "a", "owner": "x", "expect": [], "enter": {} }],
+        "reviews": {
+          "LARGE": { "challenge": "One run", "reviewers": 1, "lenses": ["correctness", "design"], "ux": null, "check": "Verifier", "checker": true, "tester": null },
+          "HUGE": { "same_as": "LARGE" } } } },
+    { "name": "override: a name only", "origin": "repo",
+      "workflow": { "name": "documentation" } },
+    { "name": "override: name, extends and gates", "origin": "repo",
+      "workflow": { "name": "documentation", "extends": "documentation",
+        "gates": { "docs-gate": { "kind": "check", "run": "make validate", "guards": ["ship"] } } } }
+  ],
+  "invalid": [
+    { "name": "loads: an empty list", "origin": "default", "why": "loads has minItems 1",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "loads": [] } ] } },
+    { "name": "loads: an entry that is not a skill name or path", "origin": "default", "why": "the entry pattern is ^[a-z0-9-]+(/[^\\s]+)?$",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "loads": ["Not A Skill"] } ] } },
+    { "name": "proponent: not a string", "origin": "default", "why": "proponent is a string",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "proponent": 3 } ] } },
+    { "name": "opponent: two forms at once", "origin": "default", "why": "exactly one of role, human, none_yet",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "opponent": { "role": "code-reviewer", "human": "the developer" } } ] } },
+    { "name": "opponent: an empty string", "origin": "default", "why": "the value is a non-empty string",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "opponent": { "human": "" } } ] } },
+    { "name": "opponent: an unknown form", "origin": "default", "why": "only role, human, none_yet",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "opponent": { "agent": "code-reviewer" } } ] } },
+    { "name": "model: not one of the three", "origin": "default", "why": "model is opus, sonnet or haiku",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "model": "gpt" } ] } },
+    { "name": "next: an empty list", "origin": "default", "why": "next has minItems 1",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "next": [] } ] } },
+    { "name": "next: a trigger outside the enum", "origin": "default", "why": "the trigger is one of the seven",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "next": [{ "trigger": "whenever", "phase": "a" }] } ] } },
+    { "name": "next: trigger none with a phase", "origin": "default", "why": "phase is absent iff the trigger is none",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "next": [{ "trigger": "none", "phase": "a" }] } ] } },
+    { "name": "next: a trigger other than none with no phase", "origin": "default", "why": "phase is absent iff the trigger is none",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "next": [{ "trigger": "continue" }] } ] } },
+    { "name": "next: two entries and one has no when", "origin": "default", "why": "when is required when the list has two or more entries",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [
+        { "id": "a", "owner": "x", "expect": [], "enter": {}, "next": [
+          { "trigger": "continue", "phase": "a", "when": "the gate passed" },
+          { "trigger": "developer", "phase": "a" } ] } ] } },
+    { "name": "decisions: an empty escalate list", "origin": "default", "why": "escalate has minItems 1",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "decisions": { "escalate": [] },
+        "phases": [{ "id": "a", "owner": "x", "expect": [], "enter": {}, "opponent": { "human": "the developer" } }] } },
+    { "name": "decisions: an unknown key", "origin": "default", "why": "decisions holds escalate only",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "decisions": { "escalate": ["a scope change"], "decide": ["the rest"] },
+        "phases": [{ "id": "a", "owner": "x", "expect": [], "enter": {} }] } },
+    { "name": "reviews: a same_as that is not a string", "origin": "default", "why": "same_as is a key name",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [{ "id": "a", "owner": "x", "expect": [], "enter": {} }],
+        "reviews": { "HUGE": { "same_as": 1 } } } },
+    { "name": "reviews: a same_as beside other keys", "origin": "default", "why": "an alias carries no other key",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [{ "id": "a", "owner": "x", "expect": [], "enter": {} }],
+        "reviews": { "HUGE": { "same_as": "LARGE", "reviewers": 2 } } } },
+    { "name": "override: a name that is not kebab-case", "origin": "repo", "why": "name is kebab-case",
+      "workflow": { "name": "Not Kebab" } },
+    { "name": "override: a mode outside loose and strict", "origin": "repo", "why": "mode is loose or strict",
+      "workflow": { "name": "documentation", "mode": "lax" } },
+    { "name": "default file: an unknown top key", "origin": "default", "why": "additionalProperties is false",
+      "workflow": { "name": "case", "title": "Case", "owner": "x", "activate": {}, "phases": [{ "id": "a", "owner": "x", "expect": [], "enter": {} }], "colour": "red" } }
+  ]
+}

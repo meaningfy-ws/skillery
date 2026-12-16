@@ -1,0 +1,48 @@
+# LI-3 fixture pair (design D-5, INV-2). The check reads the tree's own registry and fixtures.
+pass:
+  files:
+    tools/repo_lint/registry.yaml: |
+      checks:
+        - id: probe_coverage
+          function: x:y
+          requirement: SK-2
+          level: blocking
+    tests/lint_fixtures/probe_coverage.yaml: |
+      pass:
+        files: {}
+      fail:
+        files: {}
+        expect:
+          - {message: x}
+fail:
+  files:
+    tools/repo_lint/registry.yaml: |
+      checks:
+        - id: planted_create
+          function: x:y
+          requirement: SK-2
+          level: blocking
+        - id: planted_replace
+          function: x:y
+          requirement: SK-2
+          level: blocking
+        - id: planted_unparseable
+          function: x:y
+          requirement: SK-2
+          level: blocking
+        - id: planted_one_tree
+          function: x:y
+          requirement: SK-2
+          level: blocking
+    tests/lint_fixtures/planted_replace_old.yaml: |
+      pass: {}
+      fail: {}
+    tests/lint_fixtures/planted_unparseable.yaml: ": : :\n"
+    tests/lint_fixtures/planted_one_tree.yaml: |
+      pass:
+        files: {}
+  expect:
+    - {file: tests/lint_fixtures/planted_create.yaml, message: "planted_create has no fixture"}
+    - {file: tests/lint_fixtures/planted_replace.yaml, message: "planted_replace has no fixture"}
+    - {file: tests/lint_fixtures/planted_unparseable.yaml, message: "planted_unparseable"}
+    - {file: tests/lint_fixtures/planted_one_tree.yaml, message: "planted_one_tree"}

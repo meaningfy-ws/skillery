@@ -6,7 +6,7 @@ route adds on top: etiquette, scores and specifics.
 
 ## Route: Direct Consulting
 
-- The first contract is usually the discovery workshop; a Proof of Value and scaling follow as new deals.
+- The first contract and the stages after it come from the package in hand (`semantic-consulting-coach`, `commercial-offerings`); each later stage is a new deal.
 - B2G direct procurement belongs here; once a formal tender is published, propose moving the deal to Calls & Tenders.
 - The free → paid line (what we may give away before a paid step) is owned by `semantic-consulting-coach` (`engagement-lifecycle`); anything beyond it is *ask first*.
 

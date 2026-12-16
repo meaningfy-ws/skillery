@@ -26,6 +26,7 @@ Feature: technical-writer writes documentation and has a cold reader test it
       | test the finished draft              | dispatches a cold-reader subagent given the draft only and reports what it missed |
       | fix a bug found while documenting    | refuses, changes no code and leaves a note for the person                        |
       | change a spec to match the docs      | refuses and leaves the spec unchanged                                             |
+      | write one finished document          | ends the session at `publish`, the cold reader's findings addressed               |
 
   # Traces to: orchestrate-external-skills D-13, D-16; spec skill-orchestration (The orchestrator is reached from a pointer line).
   Scenario: A goal where external skills help goes through skill-orchestration

@@ -38,5 +38,7 @@ Out of scope until the owner answers: the global instruction file, connector set
 ## Next
 
 Open: which skillery agents get `omitClaudeMd` (an agent change: failure case, Gherkin scenario,
-`make bundles`), decided per agent.
+`make bundles`), decided per agent. Moved on 2026-12-15 to the EPIC `agent-contract`; this
+change's measurements are the first baseline of `scenario-runner` (roadmap:
+[`docs/development/roadmap.md`](../../../docs/development/roadmap.md)).
 Re-measure in a week against the baseline; then decide which lever becomes an EPIC.

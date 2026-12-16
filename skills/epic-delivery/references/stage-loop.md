@@ -10,6 +10,14 @@ review set of each appetite is in
    - Every change the stage needs in one of our libraries is merged upstream and the lock is
      refreshed. A missing one blocks the stage ([`dependencies.md`](dependencies.md)).
    - Every external-library decision the stage needs is recorded in `design.md`.
+   - **Branch.** The lead checks `git branch --show-current` against the note's branch and switches
+     if it differs (a stop if the session holds uncommitted work). Stage 1 runs
+     `git switch -c <branch> origin/develop` in the EPIC's worktree and re-reads the PLAN against
+     the archived `design.md` and *Delivery decisions* of any EPIC it starts after that was archived
+     after the PLAN was gated: a change inside the PLAN is a `D-n`, one that breaks the bet a stop.
+     Stage n>1 runs `git fetch origin && git merge --ff-only origin/develop`; when it refuses, rebase
+     onto `origin/develop`. In a repository that squashes, `git switch -C <branch> origin/develop`
+     (every commit is merged, the note last).
    - **Merge policy.** The lead searches `AGENTS.md` and the repository's rules once for `merge-on:`
      and `ci-lanes:` (`- **Merge policy:** merge-on: local-gates; ci-lanes: partial`) and writes both
      values in the PR body. No parser. A missing `merge-on` is `local-gates`, a missing `ci-lanes` is
@@ -60,7 +68,7 @@ review set of each appetite is in
      their own builder. The bundle's report has one section per task, and the lead commits one
      commit per task. A brief that runs past
      `task_target_minutes` or `task_target_tool_calls` (`guardrails`
-     `assets/session-thresholds.json`) is noted under *Open* in `handover.md`; nothing stops the
+     `assets/session-thresholds.json`) is noted under *Done* in `handover.md`, never under *Open*; nothing stops the
      builder mid-run.
    - Builders take the tasks one at a time, test-first. Parallel builders only on disjoint files;
      otherwise one after another, or in separate worktrees. Parallel builders in one worktree give one
@@ -175,13 +183,15 @@ review set of each appetite is in
    `merge-on: ci` (the opt-out):
 
    ```bash
-   sha=$(<scripts>/merge-ready.sh ci <n>) && gh pr merge <n> --match-head-commit "$sha" --merge --delete-branch
+   sha=$(<scripts>/merge-ready.sh ci <n>) && gh pr merge <n> --match-head-commit "$sha" --merge
    ```
+
+   A stage merge keeps the branch; the assessment session deletes those of archived EPICs.
 
    Under `merge-on: local-gates` (the default), the pasted gate result earns the merge and CI is not waited for:
 
    ```bash
-   sha=$(<scripts>/merge-ready.sh local-gates <n> <gate-sha> <id>) && gh pr merge <n> --match-head-commit "$sha" --admin --merge --delete-branch
+   sha=$(<scripts>/merge-ready.sh local-gates <n> <gate-sha> <id>) && gh pr merge <n> --match-head-commit "$sha" --admin --merge
    ```
 
    The script refuses, with the reason, when CI did not pass (`ci`), when a file other than the note

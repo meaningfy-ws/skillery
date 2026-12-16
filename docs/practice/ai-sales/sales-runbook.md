@@ -3,8 +3,8 @@
 **Audience:** Sales/Presales and anyone stepping into that role on a Meaningfy engagement.
 
 **Purpose:** the day-to-day operational script for a client relationship, presale through
-repeat-client. For the commercial facts each stage rests on (durations, tiers, safeguards, the
-free→paid boundary), see [`engagement-lifecycle.md`](../../../skills/semantic-consulting-coach/references/engagement-lifecycle.md); for who is
+repeat-client. For the commercial facts each stage rests on (safeguards, the
+free→paid boundary), see [`engagement-lifecycle.md`](../../../skills/semantic-consulting-coach/references/engagement-lifecycle.md); for a package's own stages, durations and prices, the package document, read by the steps in [`commercial-offerings.md`](../../../skills/semantic-consulting-coach/references/commercial-offerings.md) and shaped by [`offering-template.md`](../../../skills/semantic-consulting-coach/assets/offering-template.md); for who is
 accountable at each stage, see [`roles-and-raci.md`](../roles-and-raci.md#raci-matrix). This
 runbook points to both; it restates neither.
 
@@ -25,9 +25,10 @@ accountable. Daily grooming, qualification and meeting preparation run through t
 
 ## 2. Discovery & Onboarding (discovery workshop or Proof of Value)
 
-Move the qualified relationship into the paid package, at whichever depth the client chooses. See
-[`engagement-lifecycle.md#discovery--onboarding-paid-two-depths`](../../../skills/semantic-consulting-coach/references/engagement-lifecycle.md#discovery--onboarding-paid-two-depths)
-for the two tiers and their safeguards, and
+Move the qualified relationship into the paid package, at whichever stage the client chooses; the
+stages come from the package document. See
+[`engagement-lifecycle.md#discovery--onboarding-paid`](../../../skills/semantic-consulting-coach/references/engagement-lifecycle.md#discovery--onboarding-paid)
+for the safeguards, and
 [`roles-and-raci.md`](../roles-and-raci.md#raci-matrix) for the accountability split with the
 Technical Consultant.
 
