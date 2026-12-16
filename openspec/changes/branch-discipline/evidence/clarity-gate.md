@@ -61,5 +61,6 @@ Plan attack by `plan-attacker`, ten findings, all answered in the PLAN:
   The owner also accepted D-11, the split with `orca-binding`, the title filter and RISK-8 to RISK-10.
   `design.md` is over budget, recorded in `.design-budget-exempt`.
 
-Accepted gaps: none. Scenario sign-off: `inputs/qa.md` round 3; the scenarios added by this plan
-(census line, hook regeneration, same-day back-merge) await the owner (open question 2).
+Accepted gaps: none. Score after the owner's confirmation of I-5: 9.1/10, pass. Scenario sign-off:
+`inputs/qa.md` round 3, and the scenarios added by this plan (census line, hook regeneration, same-day
+back-merge) signed off by the owner on 2026-12-16 (`design.md#d-12`).

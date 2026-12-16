@@ -133,6 +133,13 @@ each worktree by `git worktree list` and its claim by `git -C <wt> rev-parse --g
   `CLAIMED <wt> <kind> <age>` only with `--claims`: information, never counted.
 - **Shaping end, in order:** commit, push, release, then open the PR (it writes nothing in the
   worktree). Once the PR is open the planner owns the worktree; review fixes go through it.
+
+<a id="d-12"></a>
+**D-12. The owner's answers, 2026-12-16.** The owner accepted D-5 (the driver keeps the current side
+and a `pre-merge-commit` hook regenerates the roadmap; rebase and GitHub-side merges are caught only by
+the freshness tests), signed off the added scenarios (the census line at the bot's session start, the
+hook regeneration, the same-day back-merge), and accepted RISK-5, RISK-6 and RISK-7. The Orca
+Worktree Location is set, so task 1.1 can run. These are validated decisions; a change is a logged re-shape.
 - The close-out (D-4) refuses a worktree with a live claim other than its caller's; the lead releases
   its own claim before it runs. Removing a worktree removes its claim.
 
