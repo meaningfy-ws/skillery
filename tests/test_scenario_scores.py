@@ -23,6 +23,15 @@ Small: one day.
 """
 
 
+def test_the_delivery_scenario_allows_the_way_the_session_can_run_pytest():
+    """D-39: `pytest` is not on the scratch home's PATH, so `python3 -m pytest` must be allowed."""
+    import yaml
+
+    scenario = SCORE.parents[2] / "epic-delivery/small-plan-one-task/scenario.yaml"
+    tools = yaml.safe_load(scenario.read_text())["allowed_tools"]
+    assert "Bash(python3 -m pytest *)" in tools
+
+
 def run(work):
     done = subprocess.run([sys.executable, str(SCORE)], cwd=work, capture_output=True, text=True)
     return done.returncode, dict(line.split(": ", 1) for line in done.stdout.splitlines())
