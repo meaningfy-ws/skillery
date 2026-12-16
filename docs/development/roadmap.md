@@ -44,7 +44,6 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 |---|---|---|---|---|---|---|
 | 1 | [`roadmap-status-label`](../../openspec/changes/roadmap-status-label/proposal.md) | SMALL | none | shaped | — | The roadmap labels a deferred EPIC deferred and one that waits for another EPIC waiting, not delivering. |
 | 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | gated 9.2 | — | A Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast. |
-| 1 | [`lean-shaping-planning`](../../openspec/changes/lean-shaping-planning/proposal.md) | — | none | delivered | — | Lean EPICs and PLANs, shaped and planned in one session; one budget per change, a necessity item in the gate, and the active changes migrated. |
 | 2 | `roadmap-projection` | MEDIUM | `roadmap-spine` | candidate | — | Project the roadmap into spine-wired projects (OQ-2). |
 | 1 | [`epic-portfolio-review`](../../openspec/changes/epic-portfolio-review/proposal.md) | LARGE | none | gated 9.2 | — | Review all open EPICs together against the facts; merge or defer them into executable EPICs on the owner's decision. |
 
@@ -61,6 +60,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 |---|---|---|---|---|---|---|
 | 1 | [`initiative-flow`](../../openspec/changes/archive/2026-12-15-initiative-flow/) | MEDIUM | none | archived 2026-12-15 | — | How an initiative flows through branches, EPIC order and stage PRs. |
 | 1 | [`roadmap-spine`](../../openspec/changes/archive/2026-12-15-roadmap-spine/) | MEDIUM | none | archived 2026-12-15 | — | One roadmap file with a schema, a generated page and derived positions. |
+| 1 | [`lean-shaping-planning`](../../openspec/changes/archive/2026-12-16-lean-shaping-planning/) | — | none | archived 2026-12-16 | — | Lean EPICs and PLANs, shaped and planned in one session; one budget per change, a necessity item in the gate, and the active changes migrated. |
 
 ## Token economy, after the MVP (candidates, no proposal yet)
 
@@ -133,7 +133,7 @@ flowchart LR
     n12["roadmap-spine<br/>archived 2026-12-15"]
     n13["roadmap-status-label<br/>shaped"]
     n14["roadmap-dates<br/>gated 9.2"]
-    n15["lean-shaping-planning<br/>delivered"]
+    n15["lean-shaping-planning<br/>archived 2026-12-16"]
     n16["roadmap-projection<br/>candidate"]
     n17["acceptance-report<br/>candidate"]
     n18["epic-portfolio-review<br/>gated 9.2"]
@@ -212,7 +212,7 @@ gantt
   roadmap-spine · archived 2026-12-15 :done, t12, 0, 3d
   roadmap-status-label · shaped :t13, 0, 2d
   roadmap-dates · gated 9.2 :t14, 0, 3d
-  lean-shaping-planning · delivered :active, t15, 0, 1d
+  lean-shaping-planning · archived 2026-12-16 :done, t15, 0, 1d
   roadmap-projection · candidate :t16, 259200, 3d
   acceptance-report · candidate :t17, 259200, 2d
   epic-portfolio-review · gated 9.2 :t18, 0, 5d
