@@ -1,8 +1,6 @@
-> Derives from: EPIC `scenario-runner` ([`proposal.md#key-decisions`](proposal.md#key-decisions),
-> DEC-1 to DEC-15; DEC-16 to DEC-20 below). Acceptance: [`spec.md`](specs/skill-scenarios/spec.md).
-> Record: [`inputs/qa.md`](inputs/qa.md). X-n: [`cross-cutting-decisions.md`](../archive/2026-12-15-economy-rules/inputs/cross-cutting-decisions.md);
-> SY-6: [handbook](../archive/2026-12-15-economy-rules/inputs/seeds/token-economy-handbook-2026-12-14.md#skillery-level-requirements);
-> `evidence-scope`: [`proposal.md`](../evidence-scope/proposal.md). RISK-n: [below](#risks--trade-offs).
+> Derives from: EPIC `scenario-runner` (DEC-1 to DEC-20, `proposal.md`). Acceptance:
+> `specs/skill-scenarios/spec.md`. Record: `inputs/qa.md`. X-n and SY-6: `economy-rules` inputs
+> (cross-cutting decisions; the handbook). Delivery decisions: `evidence/decisions-log.md`.
 
 ## Context
 
@@ -21,7 +19,7 @@ indicative): `run_one`, `parse`, `post`, `attr` all LOW.
 
 ## Decisions
 
-- <a id="d-1"></a>**D-1 Layout (DEC-1, DEC-11, DEC-19).** `scenario.yaml`: `id`, `entry`, `covers`
+- **D-1 Layout (DEC-1, DEC-11, DEC-19).** `scenario.yaml`: `id`, `entry`, `covers`
   (skills; an agent as `agents/<name>`), `bundles`, `prompt`, `allowed_tools`, `max_turns`,
   `timeout_s` (default 1800). A `Bash` entry must be command-scoped (`Bash(git *)`); bare `Bash`
   fails. `limits.yaml`: `roles` (role → full model id; `lead` = main session, else an agent type),
@@ -29,7 +27,7 @@ indicative): `run_one`, `parse`, `post`, `attr` all LOW.
   the work folder, prints `score: <0..1>` and optionally `decisions: <n>`; no line or a non-zero exit
   makes the run `invalid`. `tests/scenarios/policy.yaml`: `margin: 0.15`, `runs: 3`,
   `score_tolerance: 0`, `max_reruns: 2`.
-- <a id="d-2"></a>**D-2 Approvals (DEC-3, DEC-17, DEC-18).** `run --change <id>` reads only
+- **D-2 Approvals (DEC-3, DEC-17, DEC-18).** `run --change <id>` reads only
   `openspec/changes/<id>/inputs/approvals.md` and writes only `.../evidence/scenario-runs.jsonl`; no
   path option. Row: `| Date | Id | Scope | Models | Runs | Cap USD | Ceiling USD |`; `Scope` lists
   scenario ids (`*` fails), `Models` the ids allowed. Refuse when `CI` is set (an accident guard; no
@@ -37,35 +35,35 @@ indicative): `run_one`, `parse`, `post`, `attr` all LOW.
   list the scenario or its models, its `Runs` would be exceeded, or spent + estimate > ceiling.
   Estimate = runs × (baseline median cost, else `Cap`). Spent: D-5. Per run cap =
   min(ceiling − spent, `Cap`), passed as `--max-budget-usd`.
-- <a id="d-3"></a>**D-3 Scratch home (DEC-19).** `tools/scenarios/home.py`: first removes any
+- **D-3 Scratch home (DEC-19).** `tools/scenarios/home.py`: first removes any
   `skillery-scenario-*` home left in the temp folder (a killed run); makes a new one with `mkdtemp`
   (refused inside the repository); copies the login, refusing when it is missing (expiry: OQ-6); writes `.claude/settings.json` denying `Read`, `Edit` and `Grep` under `<home>/.claude/`;
   installs `bundles` from the working tree; copies `input/` into `work/` and commits. Removal of the
   login and home runs in `finally` and at the next start.
-- <a id="d-4"></a>**D-4 Session (DEC-2, DEC-14).** `trigger_run.py` gains `scratch_env(home)` (what
+- **D-4 Session (DEC-2, DEC-14).** `trigger_run.py` gains `scratch_env(home)` (what
   `run_one` builds; `run_one` calls it). `tools/scenarios/session.py` runs `claude -p <prompt> --model
   <roles.lead> --output-format stream-json --verbose --strict-mcp-config --max-turns <n>
   --allowedTools <...> --max-budget-usd <cap>` under `timeout_s` and reads it with `parse`. Status:
   `ok`; `error` (result `is_error`); `infra` (no result event: kill, timeout, crash); `stopped`
   (budget reached; its signal is OQ-6, until then such a run is `error`); `invalid` (D-1, D-6). An
   `error` whose result names authentication stops the batch.
-- <a id="d-5"></a>**D-5 Record and spend (DEC-15, DEC-17).** `run` holds an exclusive `flock` on the
+- **D-5 Record and spend (DEC-15, DEC-17).** `run` holds an exclusive `flock` on the
   evidence file for the whole call (a second call refuses) and appends, append-only: a `started` line
   (`run_id`, scenario, approval, `cap`) before each session, then the final record (`run_id`,
   scenario, `covers_hash`, `bundle_version`, `cli`, `models`, `status`, `score`, `decisions`,
   `sessions`, `workers`, `review_runs`, `tokens`, `marks`, `start_tokens`, `cost_usd`, approval,
   `started`). Spent per approval = the final `cost_usd` of each run, plus the full `cap` of each
   `started` line with no final record (a killed run, charged pessimistically).
-- <a id="d-6"></a>**D-6 Measure (SY-6).** `tools/scenarios/measure.py` reads the digest of
+- **D-6 Measure (SY-6).** `tools/scenarios/measure.py` reads the digest of
   `--root <home>/.claude/projects` (only this run's transcripts, `--days 1`): `sessions`, `workers`,
   `review_runs` (agent type `code-reviewer`, any prefix), `models` (`lead` = main session's most used,
   plus each agent type's), tokens per `<phase>/<stage>` from `llm` events under the latest main-session
   `mark` (`-/-` before any; `marks` = their count), `start_tokens`, cost = stream `total_cost_usd`.
   It scans every transcript for the copied token; a hit makes the run `invalid` and blocks upload.
-- <a id="d-7"></a>**D-7 Hash (DEC-15).** `covers_hash`: name → sha256 over sorted relative paths and
+- **D-7 Hash (DEC-15).** `covers_hash`: name → sha256 over sorted relative paths and
   bytes of `skills/<name>/` or `agents/<name>.md`, plus `scenario` over the scenario's own folder.
   Never `bundles/`. Skills a scenario loads but does not list are not hashed (RISK-11).
-- <a id="d-8"></a>**D-8 Compare (DEC-5, DEC-20).** Takes the latest `runs` records with status `ok`
+- **D-8 Compare (DEC-5, DEC-20).** Takes the latest `runs` records with status `ok`
   and the current `covers_hash` (D-7). In order: an `ok` record with an older hash among the latest →
   `STALE`; fewer than `runs` → `INSUFFICIENT` (`compare` only reports; `run --rerun` reruns `infra`
   runs up to `max_reruns`, under D-2; `error`, `stopped`, `invalid` are reported, never rerun); no baseline → `NO-BASELINE`; models or `cli` differ → `INCOMPARABLE`;
@@ -74,37 +72,25 @@ indicative): `run_one`, `parse`, `post`, `attr` all LOW.
   change's `proposal.md` or `design.md` (archive included) whose line names the scenario id; else
   `PASS`. Each line ends `covers: <models>, CLI <v>; not other inputs` (`evidence-scope`); it also
   prints the non-`ok` count. Exit 1 unless `PASS` or `NO-BASELINE`.
-- <a id="d-9"></a>**D-9 Accept (INV-3).** Writes `baseline.json` (medians, `covers_hash`, models,
+- **D-9 Accept (INV-3).** Writes `baseline.json` (medians, `covers_hash`, models,
   `cli`, `runs`, `accepted`) only for `PASS`, `NO-BASELINE`, or `FAIL cost` with a valid `--accept`.
-- <a id="d-10"></a>**D-10 Affected (DEC-13, INV-4).** Lists a scenario whose D-7 hash differs from
+- **D-10 Affected (DEC-13, INV-4).** Lists a scenario whose D-7 hash differs from
   `baseline.json`, or has none. Advisory, exit 0.
-- <a id="d-11"></a>**D-11 Upload (DEC-2, DEC-4).** `post` and `attr` move to `tools/langfuse_route.py`;
+- **D-11 Upload (DEC-2, DEC-4).** `post` and `attr` move to `tools/langfuse_route.py`;
   `trigger_upload.py` keeps its command line under `main()`. `tools/scenarios/upload.py`: one trace per
   final record, experiment `<scenario> <bundle_version>`, tags `skill:`, `bundle:`, `scenario:`, one
   `phase:` per token key; scores `score`, `cost_usd`; ids from `run_id` (scenario, `started`, index).
   Refuses without keys or on an `invalid` record.
-- <a id="d-12"></a>**D-12 Scenarios (DEC-8, DEC-9).** Contents are in `tasks.md` 1.9 to 1.11 and 3.7
+- **D-12 Scenarios (DEC-8, DEC-9).** Contents are in `tasks.md` 1.9 to 1.11 and 3.7
   to 3.10, only there. Roles: shaping `lead` Opus; delivery `lead`, `implementer`, `code-reviewer` Sonnet (X-6),
   full ids read from the CLI at task time.
-- <a id="d-13"></a>**D-13 Order, gates, spike (DEC-7, X-7).** Stage 2 starts only on row `A-1`, task
+- **D-13 Order, gates, spike (DEC-7, X-7).** Stage 2 starts only on row `A-1`, task
   4.2 only on `A-2`. `A-1` absent when stage 1 merges: stage 3 runs first; `A-1` arriving during stage
   3: stage 3 finishes, then stage 2. Stage 3 tests use stub records; task 2.3 adds the spike's real
   record as a fixture. `runs` drops to 1 only if (max − min) ÷ median cost is under half the margin in
   both the spike and the first baselines.
-- <a id="d-14"></a>**D-14 The rule's home (DEC-13).** `docs/development/README.md` §9: a change that
+- **D-14 The rule's home (DEC-13).** `docs/development/README.md` §9: a change that
   `affected` lists carries the verdicts in the PR body, or a recorded skip and its reason.
-- <a id="dec-16"></a>**DEC-16 (deviation, P-0006).** Spec deltas written inline at LARGE: the lead
-  runs the opponents separately, one planner context per EPIC.
-- <a id="dec-17"></a>**DEC-17 (by recommendation, attack 1, 7).** Pessimistic spend: an intent line
-  per run, the cap charged until a final record exists, one runner per evidence file (`flock`), fixed
-  paths; rejected: trusting "sequential" and `--approvals <path>`.
-- <a id="dec-18"></a>**DEC-18 (by recommendation, attack 2, 8).** Each approval row names its models,
-  scenarios and a per-run cap; no `*`; rejected: ceiling only.
-- <a id="dec-19"></a>**DEC-19 (by recommendation, attack 3).** The login is denied to the session's
-  file tools, Bash is command-scoped, leftovers are swept, transcripts are scanned; rejected: trusting
-  `finally`.
-- <a id="dec-20"></a>**DEC-20 (by recommendation, attack 5).** Only `ok` records of the current hash
-  are compared; infrastructure failures are rerun, not scored; rejected: one bad run failing the gate.
 
 ## Algorithm / approach
 
@@ -183,7 +169,3 @@ record. Spent = 0.70 + 1.00 = $1.70; a third run gets a cap of min(1.30, 1) = $1
 - **OQ-5** `evaluate-catalogue`'s PLAN cites the spend requirement (its planner; DEC-10).
 - **OQ-6** The stream field of a budget stop and the login's expiry signal: task 2.2 names both and
   records them as a D-n; tasks 1.6 and 1.7 then add the check.
-
-## Delivery decisions
-
-D-15 to D-24: [evidence/delivery-decisions.md](evidence/delivery-decisions.md).

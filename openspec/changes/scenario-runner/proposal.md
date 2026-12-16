@@ -1,29 +1,12 @@
-<!-- STATUS 2026-12-15: SHAPED; PLAN derived and revised after the plan attack (DEC-16 to DEC-20 in
-     design.md); not yet gated.
-     Shaped with the owner away: every decision below marked "(by recommendation)" is for the owner
-     to validate (inputs/qa.md). Seeds: ../economy-rules/inputs/. -->
-
 # EPIC: scenario-runner — skill changes are measured, not judged
 
-**Starts after:** `economy-rules` archived
+**Parents:** the handbook's "Test-driven skill development", SY-6, SK-11, C6 and LI-10 (`economy-rules` inputs); audit finding F-8; `evaluate-catalogue`'s first PLAN (D-1 to D-13, approvals log); the Langfuse route of `orchestrate-external-skills` (`tools/trigger_run.py`, `tools/trigger_upload.py`); cross-cutting X-4, X-6, X-7, X-8 of X-1 to X-10 (`economy-rules`).
 
-Coordinates with `lint-contract` (same wave; it edits `tools/repo_lint/`, this EPIC adds
-`tools/scenarios/` and no lint check, DEC-11), with `evidence-scope` (gated; a verdict says what it
-covers), and with `context-economy`, whose token anatomy is the spike's reference (DEC-12). Absorbs
-the runner and spend rules of `evaluate-catalogue`, which starts after this EPIC (owner, slicing Q-4).
-
-Golden-thread parents: the handbook's "Test-driven skill development", SY-6, SK-11, C6 and LI-10
-(`../economy-rules/inputs/seeds/token-economy-handbook-2026-12-14.md`); audit finding F-8;
-`evaluate-catalogue` design D-1 to D-13 and its approvals log; the Langfuse route of
-`orchestrate-external-skills` (`tools/trigger_run.py`, `tools/trigger_upload.py`); the binding
-cross-cutting decisions X-1 to X-10 (`../economy-rules/inputs/cross-cutting-decisions.md`), of which
-X-4, X-6, X-7 and X-8 apply here. The shaping record is [`inputs/qa.md`](inputs/qa.md).
-
-## Appetite
-
-**LARGE.** A new test kind with its layout, a runner, a baseline store and a compare gate, two
-tiny scenarios, and the spend rules of another change moved here. Four stages; two of them run
-models and wait for the owner's dated approval (X-7).
+**Starts after:** `economy-rules` archived. Coordinates with `lint-contract` (it edits
+`tools/repo_lint/`; this EPIC adds `tools/scenarios/` and no lint check, DEC-11), `evidence-scope`
+(a verdict says what it covers) and `context-economy` (the spike's reference, DEC-12). Absorbs the
+runner and spend rules of `evaluate-catalogue`, which starts after this EPIC (owner, slicing Q-4).
+The shaping record is `inputs/qa.md`.
 
 ## Why
 
@@ -31,6 +14,12 @@ No skill or methodology has behavioural evidence: changes are judged by reading.
 decision of 2026-12-14 is that every skill and bundle change is backed by a mock scenario compared
 across versions, with cost controlled by structure and checked after the fact against measured
 baselines. Without the runner, none of the later EPICs can show it saved anything.
+
+## Appetite
+
+**LARGE.** A new test kind with its layout, a runner, a baseline store and a compare gate, two
+tiny scenarios, and the spend rules of another change moved here. Four stages; two of them run
+models and wait for the owner's dated approval (X-7).
 
 ## Solution outline
 
@@ -48,50 +37,59 @@ decisions, sessions, tokens per phase and cost are compared with the previous ve
 5. **Two tiny first scenarios**: shaping one seed with `epic-planning`, delivering a one-task SMALL
    PLAN with `epic-delivery`. A spike measures cost and stability before any baseline.
 
-The PLAN is [`design.md`](design.md) and [`tasks.md`](tasks.md); the requirements are in
-[`specs/skill-scenarios/spec.md`](specs/skill-scenarios/spec.md).
-
 ## Key decisions
+
+DEC-1 is the handbook's; DEC-2 is the slicing's, refined; DEC-3 to DEC-20 are for the owner to
+validate (OQ-7).
 
 - **DEC-1** Models yes, token budgets no (handbook, 2026-12-14; X-6): `limits.yaml` names models and
   structural limits; measured cost is a baseline, never a figure given to a session.
-- **DEC-2** One tracing route (slicing; refined by recommendation): the runner reuses
-  `trigger_run.py`'s scratch-home isolation and `trigger_upload.py`'s Langfuse OTel experiment route.
-  The record is read from the local transcripts, because Langfuse duplicates or drops spans and holds
-  no cost (`session_digest.py` header); rejected: Langfuse as the record source, a second route.
-- **DEC-3** (by recommendation) Scenarios run locally, under a dated approval, never in CI (X-7);
-  the handbook's "affected scenarios on each PR" stays the owner's later decision; rejected: a PR job.
-- **DEC-4** (by recommendation) Langfuse upload is optional and goes to whatever `LANGFUSE_BASE_URL`
-  names (today the installed plugin's endpoint); self-hosting on Meaningfy servers is the owner's
-  later decision (it costs servers); rejected: choosing a host now.
-- **DEC-5** (by recommendation) The cost margin is 15 % over the baseline's median, per scenario, as
-  the handbook proposes; an accepted increase is a `DEC-` the owner records in the change that causes
-  it, cited when the new baseline is accepted; rejected: the lead accepting (spend is the owner's).
-- **DEC-6** (by recommendation) Each scenario runs on the models its roles name (X-6), pinned to full
-  ids; rejected: Haiku for everything (it would measure another system, `evaluate-catalogue` RISK-2).
-- **DEC-7** (by recommendation) A spike is the EPIC's first model run: the shaping scenario three
-  times, read for cost, spread and failures; it sets the runs per comparison (1 or 3); rejected:
-  baselines first.
-- **DEC-8** (by recommendation) The first scenarios are tiny: the shape phase of the `epic-planning`
-  Quick Start seed, and one stage of a one-task SMALL PLAN on a tiny repository with no remote, which
-  stops at the gated commit and `handover.md` (no PR, no merge); rejected: a full delivery with a PR.
-- **DEC-9** (by recommendation) Scores are deterministic scripts in this EPIC; a prose rubric and its
-  judge arrive with the first scenario that needs one, versioned with it; rejected: a judge now.
-- **DEC-10** (by recommendation) The spend rules land as a requirement of `skill-scenarios`;
-  `catalogue-evaluation` gets no delta (it is not a living spec yet), and `evaluate-catalogue`'s
-  re-derived PLAN cites this requirement; rejected: a delta on an unarchived change.
-- **DEC-11** (by recommendation) A scenario folder is checked well formed by a pytest test, not a
-  lint check; LI-10's lint check follows `lint-contract`'s contract in a later EPIC (X-4).
-- **DEC-12** (by recommendation) `context-economy`'s token anatomy is the spike's reference (a
-  scratch-home start-up above the measured 47,017-token main start-up is a finding), not a scenario
-  baseline: its aggregates measure other work; rejected: aggregates as baselines.
-- **DEC-13** (by recommendation) The rule "a Skillery skill change runs its affected scenarios, or
-  records the skip and why" lives in the Definition of Done of `docs/development/README.md`; no
-  stale-baseline check blocks `make validate`; rejected: blocking, which would force spend per PR.
-- **DEC-14** (by recommendation) Each run gets a process spend cap no session reads; the amount is
-  [`design.md#d-2`](design.md#d-2); rejected: no cap.
-- **DEC-15** (by recommendation) Baselines and run records are committed, transcripts never; the
-  form is [`design.md#d-5`](design.md#d-5); rejected: a database.
+- **DEC-2** One tracing route: the runner reuses `trigger_run.py`'s scratch-home isolation and
+  `trigger_upload.py`'s Langfuse OTel experiment route. The record is read from the local
+  transcripts, because Langfuse duplicates or drops spans and holds no cost (`session_digest.py`
+  header). Not: Langfuse as the record source, a second route.
+- **DEC-3** Scenarios run locally, under a dated approval, never in CI (X-7); the handbook's
+  "affected scenarios on each PR" stays the owner's later decision. Not: a PR job.
+- **DEC-4** Langfuse upload is optional and goes to whatever `LANGFUSE_BASE_URL` names (today the
+  installed plugin's endpoint); self-hosting on Meaningfy servers is the owner's later decision (it
+  costs servers). Not: choosing a host now.
+- **DEC-5** The cost margin is 15 % over the baseline's median, per scenario, as the handbook
+  proposes; an accepted increase is a `DEC-` the owner records in the change that causes it, cited
+  when the new baseline is accepted. Not: the lead accepting (spend is the owner's).
+- **DEC-6** Each scenario runs on the models its roles name (X-6), pinned to full ids. Not: Haiku
+  for everything (it would measure another system, `evaluate-catalogue` RISK-2).
+- **DEC-7** A spike is the EPIC's first model run: the shaping scenario three times, read for cost,
+  spread and failures; it sets the runs per comparison (1 or 3). Not: baselines first.
+- **DEC-8** The first scenarios are tiny: the shape phase of the `epic-planning` Quick Start seed,
+  and one stage of a one-task SMALL PLAN on a tiny repository with no remote, which stops at the
+  gated commit and `handover.md` (no PR, no merge). Not: a full delivery with a PR.
+- **DEC-9** Scores are deterministic scripts in this EPIC; a prose rubric and its judge arrive with
+  the first scenario that needs one, versioned with it. Not: a judge now.
+- **DEC-10** The spend rules land as a requirement of `skill-scenarios`; `catalogue-evaluation` gets
+  no delta (it is not a living spec yet), and `evaluate-catalogue`'s re-derived PLAN cites this
+  requirement. Not: a delta on an unarchived change.
+- **DEC-11** A scenario folder is checked well formed by a pytest test, not a lint check; LI-10's
+  lint check follows `lint-contract`'s contract in a later EPIC (X-4).
+- **DEC-12** `context-economy`'s token anatomy is the spike's reference (a scratch-home start-up
+  above the measured 47,017-token main start-up is a finding), not a scenario baseline: its
+  aggregates measure other work. Not: aggregates as baselines.
+- **DEC-13** The rule "a Skillery skill change runs its affected scenarios, or records the skip and
+  why" lives in the Definition of Done of `docs/development/README.md`; no stale-baseline check
+  blocks `make validate`. Not: blocking, which would force spend per PR.
+- **DEC-14** Each run gets a process spend cap no session reads; the amount is D-2's. Not: no cap.
+- **DEC-15** Baselines and run records are committed, transcripts never; the form is D-5's. Not: a
+  database.
+- **DEC-16** Spec deltas written inline at LARGE (a P-0006 deviation): the lead runs the opponents
+  separately, one planner context per EPIC.
+- **DEC-17** Pessimistic spend (plan attack 1, 7): an intent line per run, the cap charged until a
+  final record exists, one runner per evidence file (`flock`), fixed paths. Not: trusting
+  "sequential" and `--approvals <path>`.
+- **DEC-18** Each approval row names its models, scenarios and a per-run cap; no `*` (plan attack 2,
+  8). Not: ceiling only.
+- **DEC-19** The login is denied to the session's file tools, Bash is command-scoped, leftovers are
+  swept, transcripts are scanned (plan attack 3). Not: trusting `finally`.
+- **DEC-20** Only `ok` records of the current hash are compared; infrastructure failures are rerun,
+  not scored (plan attack 5). Not: one bad run failing the gate.
 
 ## Rabbit-holes
 
