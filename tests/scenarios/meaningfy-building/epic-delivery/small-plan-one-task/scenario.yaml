@@ -18,4 +18,5 @@ allowed_tools:
   - Grep
   - Bash(git *)
   - Bash(pytest *)
+  - Bash(python3 -m pytest *)
 max_turns: 80

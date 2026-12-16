@@ -1,0 +1,21 @@
+# SK-6 fixture pair (workflow-contract design D-5, INV-2): every default workflow has
+# `decisions.escalate`. A `decisions` of the wrong type is skipped, never raised on.
+pass:
+  files:
+    skills/s/assets/workflows/good.workflow.json: |
+      {"name": "good", "phases": [], "decisions": {"escalate": ["scope change"]}}
+    skills/s/assets/workflows/decisions-list.workflow.json: |
+      {"name": "odd", "phases": [], "decisions": ["scope change"]}
+    skills/s/assets/workflows/not-an-object.workflow.json: |
+      ["a"]
+fail:
+  files:
+    skills/s/assets/workflows/no-decisions.workflow.json: |
+      {"name": "x", "phases": []}
+    skills/s/assets/workflows/no-escalate.workflow.json: |
+      {"name": "y", "phases": [], "decisions": {}}
+    skills/s/assets/workflows/decisions-list.workflow.json: |
+      {"name": "odd", "phases": [], "decisions": ["scope change"]}
+  expect:
+    - {file: skills/s/assets/workflows/no-decisions.workflow.json, message: "workflow 'x' has no `decisions.escalate`"}
+    - {file: skills/s/assets/workflows/no-escalate.workflow.json, message: "workflow 'y' has no `decisions.escalate`"}

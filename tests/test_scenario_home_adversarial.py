@@ -430,6 +430,12 @@ def test_every_subprocess_call_in_home_py_is_a_list_without_shell():
         assert not any(k.arg == "shell" for k in c.keywords)
 
 
+def test_home_py_uses_no_path_walk_that_python_3_11_lacks():
+    """CI runs Python 3.11 and the package says >=3.10: `Path.walk` is 3.12 and later."""
+    tree = ast.parse((REPO / "tools" / "scenarios" / "home.py").read_text())
+    assert not [n for n in ast.walk(tree) if isinstance(n, ast.Attribute) and n.attr == "walk"]
+
+
 @pytest.mark.parametrize("name", ["a b", "a;b", "-x", ".hidden", "a/../b", "", "é",
                                   "a\x00b", "x\n--scope user"])
 def test_bundle_names_that_are_not_plain_are_refused_before_any_command(tmp_path, name):

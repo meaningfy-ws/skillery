@@ -1,0 +1,116 @@
+# SK-4 fixture pair (workflow-contract design D-5, INV-3): every `loads`, `proponent`, `opponent.role`,
+# `next.phase` and `none_yet` of a default workflow resolves. The reach rule is task 2.6. A source file
+# missing or unparseable (one finding each) is proven in tests/test_workflow_contract.py: a tree has one
+# of each source, so it cannot both carry it and lack it.
+pass:
+  files:
+    skills/guardrails/assets/role-inventory.json: |
+      {"roles": {"lead": {"model": "sonnet"}, "gate-reader": {"model": "haiku"}}}
+    dependencies.yaml: |
+      - name: stream-coding
+        kind: skill
+      - name: superpowers
+        kind: plugin
+        skills: [brainstorming]
+      - name: ext-in
+        kind: skill
+        bundle: b-req
+    bundles.yaml: |
+      name: mkt
+      owner: {name: Meaningfy, email: info@meaningfy.ws}
+      description: Catalogue
+      bundles:
+        - {name: meaningfy-core, description: Core, skills: [c], agents: []}
+        - {name: b-own, description: Own, skills: [s], agents: [], requires: [b-req]}
+        - {name: b-req, description: Required, skills: [r], agents: []}
+        - {name: b-two, description: Two, skills: [t], agents: []}
+    skills/c/SKILL.md: "x"
+    skills/r/SKILL.md: "x"
+    openspec/changes/my-change/proposal.md: "x"
+    openspec/changes/archive/old-change/proposal.md: "x"
+    openspec/roadmap.yaml: |
+      initiatives:
+        - id: init
+          epics:
+            - id: epic-one
+    skills/s/SKILL.md: "x"
+    skills/s/references/r.md: "x"
+    skills/s/assets/workflows/a.workflow.json: |
+      {"name": "a", "phases": [
+        {"id": "one", "loads": ["s", "s/references/r.md", "stream-coding", "brainstorming", "c", "r", "ext-in"],
+         "proponent": "lead", "opponent": {"role": "gate-reader"},
+         "next": [{"trigger": "developer", "phase": "two"}, {"trigger": "merge", "phase": "b:p", "when": "x"}]},
+        {"id": "two", "loads": 5, "proponent": 5, "opponent": "x", "next": "x"},
+        {"id": "three", "opponent": {"none_yet": "my-change"}},
+        {"id": "four", "opponent": {"none_yet": "epic-one"}, "next": [5, {"trigger": "none"}]},
+        {"id": "five", "loads": [5, {"a": 1}], "opponent": {"human": "developer"}},
+        "not a phase"]}
+    skills/s/assets/workflows/odd.workflow.json: |
+      {"name": "odd", "phases": "none"}
+    skills/t/assets/workflows/b.workflow.json: |
+      {"name": "b", "phases": [{"id": "p"}]}
+fail:
+  files:
+    skills/guardrails/assets/role-inventory.json: |
+      {"roles": {"lead": {"model": "sonnet"}}}
+    dependencies.yaml: |
+      - name: stream-coding
+        kind: skill
+      - name: ext-out
+        kind: skill
+        bundle: b-other
+    bundles.yaml: |
+      name: mkt
+      owner: {name: Meaningfy, email: info@meaningfy.ws}
+      description: Catalogue
+      bundles:
+        - {name: meaningfy-core, description: Core, skills: [c], agents: []}
+        - {name: b-own, description: Own, skills: [s], agents: [], requires: [b-req]}
+        - {name: b-req, description: Required, skills: [req-s], agents: [], requires: [b-deep]}
+        - {name: b-deep, description: Deep, skills: [deep-s], agents: []}
+        - {name: b-other, description: Other, skills: [other-s, t], agents: []}
+    skills/other-s/SKILL.md: "x"
+    skills/other-s/references/r.md: "x"
+    skills/deep-s/SKILL.md: "x"
+    skills/orphan/SKILL.md: "x"
+    openspec/changes/my-change/proposal.md: "x"
+    openspec/changes/archive/old-change/proposal.md: "x"
+    openspec/roadmap.yaml: |
+      initiatives:
+        - id: init
+          epics:
+            - id: epic-one
+    skills/s/SKILL.md: "x"
+    skills/t/assets/workflows/b.workflow.json: |
+      {"name": "b", "phases": [{"id": "p"}]}
+    skills/s/assets/workflows/a.workflow.json: |
+      {"name": "a", "phases": [
+        {"id": "one", "loads": ["ghost"]},
+        {"id": "two", "loads": ["s/references/missing.md"]},
+        {"id": "three", "proponent": "ghost-role"},
+        {"id": "four", "opponent": {"role": "tester"}},
+        {"id": "five", "next": [{"trigger": "developer", "phase": "nope"}]},
+        {"id": "six", "next": [{"trigger": "developer", "phase": "b:nope"}]},
+        {"id": "seven", "next": [{"trigger": "developer", "phase": "zzz:p"}]},
+        {"id": "eight", "opponent": {"none_yet": "ghost-epic"}},
+        {"id": "nine", "opponent": {"none_yet": "archive"}},
+        {"id": "ten", "loads": ["other-s"]},
+        {"id": "eleven", "loads": ["other-s/references/r.md"]},
+        {"id": "twelve", "loads": ["deep-s"]},
+        {"id": "thirteen", "loads": ["ext-out"]},
+        {"id": "fourteen", "loads": ["orphan"]}]}
+  expect:
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'one' loads 'ghost'"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'two' loads 's/references/missing.md'"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'three' proponent 'ghost-role'"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'four' opponent role 'tester'"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'five' next.phase 'nope'"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'six' next.phase 'b:nope'"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'seven' next.phase 'zzz:p'"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'eight' none_yet 'ghost-epic'"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'nine' none_yet 'archive'"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'ten' loads 'other-s' (b-other), not required by b-own"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'eleven' loads 'other-s/references/r.md' (b-other), not required by b-own"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'twelve' loads 'deep-s' (b-deep), not required by b-own"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'thirteen' loads 'ext-out' (b-other), not required by b-own"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'fourteen' loads 'orphan' (no bundle), not required by b-own"}

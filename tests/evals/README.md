@@ -11,6 +11,13 @@ fixes it.
 | Trigger set | whether a skill's description fires on the right requests and stays quiet on near-misses | `tests/evals/triggers/<skill>.json` | [`tools/trigger_cases.py`](../../tools/trigger_cases.py), then `claude plugin eval` |
 | Outcome suite | whether a skill or agent, once fired, produces the right result | `tests/evals/<bundle>/<case>/` (`prompt.md` + `graders/`) | `claude plugin eval` |
 
+## Spend
+
+Every run that uses a model is charged to one dated row of the running change's `inputs/approvals.md`,
+a seven-column ledger (date, id, scope, models, runs, cap, ceiling) with one ledger per running change
+(`scenario-runner` DEC-25). The owner writes the row before the run; the scenario runner refuses without it
+([`tests/scenarios/README.md`](../scenarios/README.md), *The approval row*).
+
 ## Trigger sets
 
 A set is a JSON list of `{"query": "...", "should_trigger": true|false}`: 10 queries that should
