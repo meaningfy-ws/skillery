@@ -198,6 +198,7 @@ of wrongness — handle them differently:
 |---|---|---|
 | Are the seeds and the Q&A record in `inputs/`? | The shaping is untraceable | Write them (step 3) |
 | Does `proposal.md` have no-gos and every key decision as a `DEC-`? | The readiness check fails | Ask, then fill them |
+| Does each success measure name its inputs, its baseline and what must not be used to reach it? | Agents reach the number, not the aim | Ask the developer; only they amend it later |
 | Does `tasks.md` cite its parent EPIC on its first line? | The schema rule fails | Add the parent id |
 | Does a task or stage name another EPIC's stage or task? | Stages wait on stages | Split it off as a later EPIC, or set `Starts after:` |
 | Is every task within the size limits (step 6)? | A brief runs long | Split the task before the gate |

@@ -11,6 +11,7 @@ path and a summary.
 Status: done | partly done | blocked | failed
 Answer: <the conclusion to what was asked, 1–3 sentences>
 Evidence: <paths:lines, commands run — pointers, not content>
+Substituted: <asked for X, delivered Y, and why — or "none">
 Not checked: <what was skipped; how sure it is>
 Open questions: <decisions the coordinator must take>
 Side effects: <files changed, commands with effects — or "none">
