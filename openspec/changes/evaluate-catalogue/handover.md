@@ -8,7 +8,7 @@ applied, fired 7 of 10 (tuning 2/5 to 5/5, held-out 2/5 to 2/5). Evidence:
 `inputs/evidence/test-strategy.md`. Q-1 answered: batch A stays, as DD-4 redefines it.
 
 ## Decided since the PLAN
-DD-8 (calibration reading) and DD-9 (candidate held). Both in design.md, Delivery decisions.
+DD-8 (calibration reading) and DD-9 (candidate held). Both in `evidence/decisions-log.md`, Delivery decisions.
 
 ## Open
 - `test-strategy` is held by `review-restructure` (DD-5): its description is unchanged; the candidate
