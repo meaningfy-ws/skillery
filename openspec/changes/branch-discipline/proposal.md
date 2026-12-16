@@ -74,8 +74,8 @@ How:
 7. **The Orca spike first:** set skillery's Orca Worktree Location and prove one worktree lands in
    `<repo>/.worktrees/<id>` (DEC-1).
 
-Invariants I-1 to I-4 are in `inputs/qa.md`, with I-5 (one writer per worktree, DEC-13) proposed
-there for the owner to confirm; the design half restates them with their tests.
+Invariants I-1 to I-4 are in `inputs/qa.md`, with I-5 (one writer per worktree, DEC-13) confirmed
+by the owner; the design half restates them with their tests.
 
 ## Key decisions
 

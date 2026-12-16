@@ -147,12 +147,12 @@ Those are DEC-9 to DEC-11.
 - Answer: "yes, add DEC-13 to branch-discipline".
 - → DEC-13
 
-## Invariant proposed with DEC-13, for the owner to confirm
+## Invariant proposed with DEC-13, confirmed by the owner on 2026-12-16 ("Confirm I-5")
 - **I-5** A worktree has at most one live claim. A dead claim over a dirty tree is taken only by its
   own holder resuming. Holds: the bot's planner is refused while the shaping session holds `x`.
   Breaks: the shaping session and the planner both write `x`, as happened on 2026-12-16.
 
-## Taken while revising the PLAN, by recommendation, to validate
+## Taken while revising the PLAN, by recommendation; validated by the owner on 2026-12-16 ("Accept all", with RISK-8 to RISK-10)
 - **D-11** The claim lives in the worktree's private git directory, not in a global state file, so
   it disappears with the worktree. "Live" means unreleased and the holder process still running.
   A claim with no known process, or from another host, stays live until released. The plan attack
