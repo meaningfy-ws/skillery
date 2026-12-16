@@ -173,7 +173,8 @@ review set of each appetite is in
    fails again, a follow-up issue, or a stop when it is Critical. No second fix pass.
 6. **Merge.** Within the lead's authority (`SKILL.md`, *Authority*): the lead holds the grant by
    default; only where the developer withdrew it does the developer approve the merge first. The note ([template](../assets/templates/handover.md)) is committed as
-   `openspec/changes/<id>/handover.md`, the PR's last commit; a fix after a red check goes before
+   `openspec/changes/<id>/handover.md`, the PR's last commit, with the pages `make roadmap` regenerates from it
+   in the same commit (`merge-ready.sh` refuses stale pages); a fix after a red check goes before
    it, the note re-committed last, then the command runs again. Never when the PR opens: it
    would merge before the review set and the note. Run one command, in the background, from any
    folder of the repository, after the push. `<n>` is the PR, `<gate-sha>` the commit named in the
