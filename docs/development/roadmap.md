@@ -61,7 +61,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`roadmap-lead`](../../openspec/changes/roadmap-lead/proposal.md) | VERY LARGE | none | delivering stage 7 of 7 | — | The roadmap-driven lead: the bot takes the next ready EPIC from the roadmap, claims it and delivers it stage by stage up to the owner's accept; one EPIC, one branch, one worktree (merged from orca-binding, branch-discipline and acceptance-report, 2026-12-16). |
+| 1 | [`roadmap-lead`](../../openspec/changes/roadmap-lead/proposal.md) | VERY LARGE | none | delivered | — | The roadmap-driven lead: the bot takes the next ready EPIC from the roadmap, claims it and delivers it stage by stage up to the owner's accept; one EPIC, one branch, one worktree (merged from orca-binding, branch-discipline and acceptance-report, 2026-12-16). |
 
 ### Tickets and issues
 
@@ -157,7 +157,7 @@ flowchart LR
     n14["initiative-flow<br/>archived 2026-12-15"]
     n15["hook-driven-sessions<br/>archived 2026-12-16"]
     n16["lean-shaping-planning<br/>archived 2026-12-16"]
-    n17["roadmap-lead<br/>delivering stage 7 of 7"]
+    n17["roadmap-lead<br/>delivered"]
     n18["branch-discipline<br/>gated 9.1"]
     n19["orca-binding<br/>gated 9.0"]
     n20["acceptance-report<br/>candidate"]
@@ -239,7 +239,7 @@ gantt
   initiative-flow · archived 2026-12-15 :done, t14, 0, 3d
   hook-driven-sessions · archived 2026-12-16 :done, t15, 0, 1d
   lean-shaping-planning · archived 2026-12-16 :done, t16, 0, 1d
-  roadmap-lead · delivering stage 7 of 7 :active, t17, 0, 8d
+  roadmap-lead · delivered :active, t17, 0, 8d
   branch-discipline · gated 9.1 :t18, 0, 5d
   orca-binding · gated 9.0 :t19, 1123200, 5d
   acceptance-report · candidate :t20, 259200, 2d
