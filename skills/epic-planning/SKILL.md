@@ -57,21 +57,19 @@ never in a file (form: `epic-delivery`).
    `references/golden-thread.md` when you cite a parent or mint an id: it adds the traceability chain,
    the id prefixes and what is enforced today. Read `references/plan-shapes.md` when you write any
    shaped file or log line: it adds the skeletons, the parked-EPIC form and four writing rules. Keep
-   it at shaping altitude. Once `proposal.md` is saved, ask the owner to `/compact` (D-8), then derive
-   the PLAN in the same session. The owner commits and pushes `proposal.md` and `inputs/` and
+   it at shaping altitude. Once saved, ask the owner to `/compact`, then derive the PLAN. The owner commits and pushes `proposal.md` and `inputs/` and
    opens a draft pull request titled with `EPIC` (the planner commits nothing); where the Orca bot is installed, that pull request starts planning.
 5. **EPIC readiness check.** Before deriving the PLAN, run the lightweight variant of `clarity-gate`
    over the EPIC: it catches bet-level ambiguity (vague problem, missing no-gos, undecided key
-   decisions). Not the full ≥9/10 gate.
+   decisions), not the full gate.
 6. **Derive the PLAN** (`design.md` + `tasks.md`) in the skeletons of step 4's reference.
    From the shaped EPIC, produce the design half (algorithm, examples, anti-patterns, error matrix,
    decisions, and the elicited risks as `RISK-<n>`) and the tasks half (ordered breakdown, acceptance,
-   roadmap). Each PLAN cites its parent EPIC id; its depth follows the appetite. For every test the
+   roadmap). Each PLAN cites its parent EPIC id; depth follows the appetite. For every test the
    PLAN moves or rewrites, it lists the CI lane that still runs it and what it still proves.
    **Spec deltas** (`changes/<id>/specs/`): at LARGE and above one subagent writes them
    (`guardrails`, *Subagent dispatch*), also on a re-shape; at TINY to MEDIUM you write them inline,
-   unless the developer asks for subagents. Inline at LARGE or above is a deviation: record it as a
-   `DEC-`.
+   unless the developer asks for subagents. Inline at LARGE or above is a deviation: a `DEC-`.
    **An oversized task is split at planning time.** Each task changes at most `task_max_files`
    files of `guardrails`' `assets/session-thresholds.json` (generated files aside), carries one
    behaviour (one scenario or one outcome, checked by one acceptance line), and has no HIGH or
@@ -80,15 +78,14 @@ never in a file (form: `epic-delivery`).
    share a builder with `· small <n>`, `n` its estimated added lines outside tests and docs. Two
    adjacent stages merge only when their lines stay within `small_stage.max_added_lines` of the
    workflow file and neither holds the riskiest task. While writing, run `openspec validate <id> --strict` and
-   `make lint`, `make roadmap` after a `tasks.md` change; `make validate` once before the push (D-12).
+   `make lint`; `make roadmap` after a `tasks.md` change; `make validate` once before pushing.
    The design half also holds an `## Invariants` section: each row addresses all six write-path kinds
    and names a test per path, and the gate checks it; no accepted gap waives that item. Read
    `references/invariants.md` when you write the section: it adds the six kinds, the test rule, the
    empty and unconfirmed cases and a worked example.
 7. **Attack the PLAN.** Before the gate, try to break it: at LARGE and above the named
    agent `plan-attacker` attacks (`guardrails`, *Subagent dispatch*), at TINY to MEDIUM you attack it
-   inline. Find the input, state or order of events under which it fails, and the assumption which,
-   if false, sinks it. Each counterexample becomes an error-matrix row, a `RISK-` entry or a PLAN fix.
+   inline. Find the input, state or order of events that breaks it, and the assumption that sinks it. Each counterexample becomes an error-matrix row, a `RISK-` entry or a PLAN fix.
    Run `make lint` before gate run 1.
 8. **Gate the PLAN** (full `clarity-gate`, ≥9/10; run 1 by the named agent `gate-runner` at LARGE and
    above, inline at TINY to MEDIUM; run 2 always inline; when the developer asks for subagents, they
@@ -103,14 +100,14 @@ never in a file (form: `epic-delivery`).
    in `epic-delivery`'s question format: (1) the gate's gaps when below 9; (2) the scenario
    sign-off; (3) each `RISK-` to accept; (4) the merge policy when the repository names none;
    (5) each known external-library choice. After it, delivery asks only a scope change or a breaking
-   change to a public interface.
+   change to a public interface. Once answered, log `closing round · answered` in `evidence/decisions-log.md`.
+   Shaping end: commit, push, release the claim, open the draft PR (`branch-lifecycle.md`).
 
 The PLAN cuts its tasks into stages; delivery after the gate is `epic-delivery`'s.
 
 **One session** shapes and plans at every appetite. At the shape-to-plan boundary and between the
 EPICs of an initiative, ask the owner to `/compact` with the line `Focus: <id>: DEC-1..n, open
-questions; next: <phase>`, and never compact yourself. Write a hand-over note only when the owner
-leaves.
+questions; next: <phase>`, and never compact yourself.
 
 **History leaves the shaped files.** Banners, re-shape notes, superseded DECs and re-gate notes go to
 `evidence/decisions-log.md`. A parked EPIC keeps its proposal and drops its PLAN.

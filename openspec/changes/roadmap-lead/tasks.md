@@ -59,28 +59,28 @@
 
 ## 4. Stage 4: the lead's loop
 
-- [ ] 4.1 Precheck the base and run the queue · D-4 · DEC-12 · small 50
+- [x] 4.1 Precheck the base and run the queue · D-4 · DEC-12 · small 50
   Files: `<ed>/scripts/lead-precheck.py`, `tests/test_lead_precheck.py`
   Steps: steps 1, 2, 5 and 6 of D-4 (attempts log under `flock`, `--peek`, UTC day), with a bare remote and a stub `gh`; the red base and the exit 2 paths.
   Keep: nothing written to the repo. Done when: the INV-2 internal-path examples pass. Impact: new symbols only.
-- [ ] 4.2 Find the eligible plan PRs · D-5 · DEC-8 · small 40
+- [x] 4.2 Find the eligible plan PRs · D-5 · DEC-8 · small 40
   Files: `<ed>/scripts/lead-precheck.py`, `tests/test_lead_precheck.py`
   Steps: one example per D-5 check (INV-3), each read on the fetched PR head (`pull/<n>/head`), reusing `derive._gate_score`.
   Keep: no gate run in the precheck. Done when: the INV-3 examples pass. Impact: new symbols only.
-- [ ] 4.3 Build the live set and apply the caps · D-4 · DEC-7 · DEC-12 · small 60
+- [x] 4.3 Build the live set and apply the caps · D-4 · DEC-7 · DEC-12 · small 60
   Files: `<ed>/scripts/lead-precheck.py`, `tests/test_lead_precheck.py`
   Steps: one example per INV-2 path, including two open stage-1 PRs against `--max-live 2`.
   Keep: the precheck never claims. Done when: the INV-2 examples pass. Impact: new symbols only.
-- [ ] 4.4 Write the lead's loop · D-5 · D-6 · DEC-3 · DEC-11
+- [x] 4.4 Write the lead's loop · D-5 · D-6 · DEC-3 · DEC-11
   Files: `<ed>/references/roadmap-lead.md`, `<ed>/SKILL.md`
   Steps: D-6 (claim before the update, release before the merge, the stop as a draft, the owner's three Prompts) and the session's part of D-5, with one pointer from `SKILL.md`.
   Keep: no stage-loop step changes; `description` unchanged. Done when: `make lint` is green. Impact: none.
-- [ ] 4.5 Claim at Prepare, release at shaping end, log the closing round · D-2 · D-5 · DEC-7
+- [x] 4.5 Claim at Prepare, release at shaping end, log the closing round · D-2 · D-5 · DEC-7
   Files: `<ed>/references/stage-loop.md`, `skills/epic-planning/SKILL.md`
   Steps: Prepare takes the claim first. The shaping end releases it, then opens the PR as a draft. Once the owner answers the closing round, it adds a line with `closing round · answered` to `evidence/decisions-log.md`. Each rule is cited from `<gw>`.
   Keep: `description` unchanged. Done when: `make lint` is green. Impact: none.
 
-- [ ] 4.6 Refuse a stage merge with an open question · D-6 · DEC-12 · small 10
+- [x] 4.6 Refuse a stage merge with an open question · D-6 · DEC-12 · small 10
   Files: `<ed>/scripts/merge-ready.sh`, `tests/test_merge_ready.py`
   Steps: a note whose `## Open` is not `none` at the head is refused, naming it (INV-3).
   Keep: the existing tests pass. Done when: the new test passes. Impact: `merge-ready.sh` is called by the stage loop's docs and `tests/test_merge_ready.py`.

@@ -1,26 +1,30 @@
-# Hand-over: roadmap-lead, stage 3 done (2026-12-16)
+# Hand-over: roadmap-lead, stage 4 done (2026-12-16)
 
 ## Done
-- Task 3.1: `tools/roadmap/queue.py`, `startable(repo, doc, found)` yields `ready`, `next` and `close`
-  items in group then yaml order, plus the ids being built; the INV-1 property and the named examples
-  are in `tests/test_roadmap_queue.py`.
-- Task 3.2: `python -m tools.roadmap next [--json] [--repo PATH]` (exit 0, 1, 2); every other argv is
-  unchanged. On this repo it prints the five items now startable.
-- CI fix: `worktree_claim.read_claim` also catches `RecursionError` (Python 3.11 raises it on a
-  claim file of 5000 `[`), which failed the stage 2 test in CI only.
-- Small stage: no reviewer or checker, the full gates are the check. Gates: `make validate` green, run once on the merge of `develop`.
+- Tasks 4.1 to 4.3: `skills/epic-delivery/scripts/lead-precheck.py` checks the base, the daily cap, the live
+  set and the plan PR rule (each check read on the fetched `pull/<n>/head`), prints one item line and
+  logs the attempt before it prints; any failure is exit 2 with one line. Tests: `tests/test_lead_precheck.py`
+  (INV-2 and INV-3 examples) and `tests/test_lead_precheck_adversarial.py`.
+- Task 4.4: `skills/epic-delivery/references/roadmap-lead.md` (the session, the plan PR, the stop, the owner's
+  three Prompts) with one pointer from `SKILL.md`.
+- Task 4.5: the stage loop's Prepare claims first; `epic-planning` logs `closing round · answered` and
+  releases the claim before the draft PR.
+- Task 4.6: `merge-ready.sh local-gates` refuses a note whose `## Open` is not `none`, naming the question.
+- Not a small stage (about 300 added lines): one reviewer (correctness and design), one checker and one
+  tester ran. Gates: `make validate` green on `2136d2a`, run once.
 
 ## Decided since the PLAN
-- The two stage 3 entries of `evidence/decisions-log.md`: stage 3 ran as a small stage; a `## Next` task is the
-  first `n.m` that `tasks.md` shows unchecked, and a deferred or waiting EPIC is not `next`.
+- The three stage 4 entries of `evidence/decisions-log.md`: the stage ran with review, check and tester;
+  the fork-PR hole, the unlogged attempt and the tracebacks were fixed; four review notes stay under the
+  floor, one line each in the second entry.
 
 ## Open
 None.
 
 ## Next
-Stage 4 of `tasks.md` (the lead's loop; task 4.1 first). Take the worktree claim at Prepare with
-`worktree_claim.py take stage --task 4.1`.
+Stage 5 of `tasks.md` (the close; task 5.1 first). Take the worktree claim at Prepare with
+`worktree_claim.py take stage --task 5.1`.
 
 ## Prompt
-Start on opus (guardrails §5). Act as the team-lead of stage 4 of openspec/changes/roadmap-lead: read
-handover.md and tasks.md, load epic-delivery, and follow its stage loop from task 4.1.
+Start on opus (guardrails §5). Act as the team-lead of stage 5 of openspec/changes/roadmap-lead: read
+handover.md and tasks.md, load epic-delivery, and follow its stage loop from task 5.1.

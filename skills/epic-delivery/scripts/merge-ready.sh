@@ -34,6 +34,15 @@ git fetch -q origin "$sha" 2>/dev/null || refuse "cannot fetch $sha"
 note=$(git ls-tree --full-tree "$sha" -- "openspec/changes/$id/handover.md") || refuse "cannot read the head tree $sha"
 [ -z "$note" ] || [[ $note == "100644 blob "* ]] ||
   refuse "openspec/changes/$id/handover.md is not a regular file in $sha"
+# A note with a question still under `## Open` is no merge (INV-3); a note without that section is not a stage note.
+if [ -n "$note" ]; then
+  open=$(git show "$sha:openspec/changes/$id/handover.md" |
+    awk '{sub(/[ \t\r]+$/, "")} /^## /{on = ($0 == "## Open"); next} on && NF {print}' | tr '\n' ' ')
+  open=${open%% }
+  shopt -s nocasematch
+  [[ -z $open || $open == none || $open == none. ]] || refuse "the hand-over note has an open question under ## Open: $open"
+  shopt -u nocasematch
+fi
 git diff --quiet "$gate" "$sha" -- ':(top)' ":(top,exclude)openspec/changes/$id/handover.md" \
   ":(top,exclude)docs/development/roadmap.md" ":(top,exclude)docs/development/roadmap.html" ||
   refuse "files changed since the gates ran on $gate"
