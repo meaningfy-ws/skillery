@@ -1,26 +1,24 @@
-# Hand-over: roadmap-lead, stage 2 done (2026-12-16)
+# Hand-over: roadmap-lead, stage 3 done (2026-12-16)
 
 ## Done
-- Tasks 2.1 to 2.3: `branch_state.py` and `census.py` in `skills/meaningfy-git-workflow/scripts/`
-  (DUPLICATE, PREFIX, ARCHIVED, ORPHAN, UNPUSHED, DIRTY, TASK-MERGED, `--summary`, exit 2, the
-  stale-remote line).
-- Task 2.4: `make branches` (`python3`, no virtualenv; CI has none).
-- Task 2.5: `stage-feed.py` prints the census line; `hooks.yaml` intent updated.
-- Task 2.6: `worktree_claim.py` (take, release, show, `--task`; the INV-4 property and a two-process
-  example).
-- Task 2.7: `STALE-CLAIM` and `--claims` in the census.
-- Review (correctness and design), checker and tester ran; one Critical (F-8, release by a shared
-  holder string) fixed. Gates: `make validate` green.
+- Task 3.1: `tools/roadmap/queue.py`, `startable(repo, doc, found)` yields `ready`, `next` and `close`
+  items in group then yaml order, plus the ids being built; the INV-1 property and the named examples
+  are in `tests/test_roadmap_queue.py`.
+- Task 3.2: `python -m tools.roadmap next [--json] [--repo PATH]` (exit 0, 1, 2); every other argv is
+  unchanged. On this repo it prints the five items now startable.
+- Small stage: no reviewer or checker, the full gates are the check. Gates: `make validate` green.
 
 ## Decided since the PLAN
-- D-10 to D-14 in `evidence/decisions-log.md`: one name per branch in the census; no claim taken at
-  stage 2 Prepare; the stale line on stdout; the floor list; the tester's findings. Ten tester
-  findings stay as strict xfail tests in `tests/test_branch_tools_adversarial.py` (F-1 to F-7, F-9,
-  F-10), to fix when a stage touches that code.
+- The two stage 3 entries of `evidence/decisions-log.md`: stage 3 ran as a small stage; a `## Next` task is the
+  first `n.m` that `tasks.md` shows unchecked, and a deferred or waiting EPIC is not `next`.
 
 ## Open
 None.
 
 ## Next
-Stage 3 of `tasks.md` (the queue; 3.1 first). Take the worktree claim at Prepare with
-`worktree_claim.py take stage --task 3.1`.
+Stage 4 of `tasks.md` (the lead's loop; task 4.1 first). Take the worktree claim at Prepare with
+`worktree_claim.py take stage --task 4.1`.
+
+## Prompt
+Start on opus (guardrails §5). Act as the team-lead of stage 4 of openspec/changes/roadmap-lead: read
+handover.md and tasks.md, load epic-delivery, and follow its stage loop from task 4.1.
