@@ -67,9 +67,11 @@ holds a commit missing from both its remote and `develop`, or has a dirty tree.
 ### Requirement: Generated roadmap pages merge without conflict
 A merge that touches `docs/development/roadmap.md` or `roadmap.html` on both sides SHALL take the
 generator's output on the merged inputs. A merge driver that `make worktree-setup` installs SHALL
-keep the current side so the merge raises no conflict, and a `pre-merge-commit` hook SHALL regenerate
-and stage the pages once every input is merged. When the driver or the hook is not installed, or
-the generator fails, the merge SHALL leave a normal conflict or stop before the commit.
+keep the current side so the merge raises no conflict, and the hooks it installs SHALL put the
+regenerated pages into the merge commit once every input is merged: `post-merge` for a merge `git
+merge` completes, `pre-commit` for a merge concluded by `git commit`, and `pre-merge-commit` to stop
+a merge whose generator fails. When the driver or the hooks are not installed, or the generator
+fails, the merge SHALL leave a normal conflict or stop before the commit.
 
 #### Scenario: Two EPICs change the roadmap
 - **WHEN** two branches each change a change folder and regenerate the roadmap, and one is merged
