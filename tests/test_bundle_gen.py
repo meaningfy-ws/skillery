@@ -80,6 +80,78 @@ def test_plugin_manifests(tmp_path):
         "author": {"name": "Meaningfy"}}
 
 
+def _bundle(name: str, **over) -> dict:
+    return {"name": name, "description": name, "skills": [], "agents": [], **over}
+
+
+def _deps(tmp_path: Path, bundles: list[dict]) -> dict:
+    """bundle name -> its manifest `dependencies` (None when the key is absent)."""
+    repo = _repo(tmp_path, _doc(bundles=bundles))
+    return {b["name"]: json.loads(gen.plugin_manifests(repo)[f"bundles/{b['name']}/.claude-plugin/plugin.json"])
+            .get("dependencies") for b in bundles}
+
+
+CORE = "meaningfy-core"
+
+
+# INV-6 (workflow-contract D-15): non-core manifests list core, then `requires` in order.
+def test_dependencies_core_bundle_has_no_key(tmp_path):
+    # holds: core has none (breaks: a core manifest with the key)
+    assert _deps(tmp_path, [_bundle(CORE), _bundle("b-x", requires=[CORE])])[CORE] is None
+
+
+def test_dependencies_create_bundle_with_core_only(tmp_path):
+    deps = _deps(tmp_path, [_bundle(CORE), _bundle("b-new")])
+    assert deps["b-new"] == [f"{CORE}@mkt"]
+
+
+def test_dependencies_update_core_then_requires_in_order(tmp_path):
+    deps = _deps(tmp_path, [_bundle(CORE), _bundle("b-a"), _bundle("b-b"),
+                            _bundle("b-x", requires=["b-b", "b-a"])])
+    assert deps["b-x"] == [f"{CORE}@mkt", "b-b@mkt", "b-a@mkt"]
+
+
+def test_dependencies_replace_unknown_requires_name_skipped(tmp_path):
+    deps = _deps(tmp_path, [_bundle(CORE), _bundle("b-a"), _bundle("b-x", requires=["gone", "b-a"])])
+    assert deps["b-x"] == [f"{CORE}@mkt", "b-a@mkt"]
+
+
+def test_dependencies_delete_requires_emptied_leaves_core_only(tmp_path):
+    deps = _deps(tmp_path, [_bundle(CORE), _bundle("b-x", requires=[])])
+    assert deps["b-x"] == [f"{CORE}@mkt"]
+
+
+def test_dependencies_without_core_bundle_in_tree(tmp_path):
+    deps = _deps(tmp_path, [_bundle("b-a"), _bundle("b-x", requires=["b-a"]), _bundle("b-y")])
+    assert deps == {"b-a": None, "b-x": ["b-a@mkt"], "b-y": None}
+
+
+def test_dependencies_core_in_requires_not_written_twice(tmp_path):
+    deps = _deps(tmp_path, [_bundle(CORE), _bundle("b-a"), _bundle("b-x", requires=[CORE, "b-a"])])
+    assert deps["b-x"] == [f"{CORE}@mkt", "b-a@mkt"]
+
+
+def test_dependencies_key_follows_author_before_hooks(tmp_path):
+    repo = _repo(tmp_path, _doc(bundles=[_bundle(CORE), _bundle("b-x")]))
+    manifest = json.loads(gen.plugin_manifests(repo)["bundles/b-x/.claude-plugin/plugin.json"])
+    assert list(manifest) == ["name", "version", "description", "author", "dependencies"]
+
+
+def test_dependencies_bulk_gate_errors_empty_on_the_repository():
+    # bulk: after `make bundles` the committed manifests equal the rendering
+    assert gen.gate_errors(REPO) == []
+
+
+def test_dependencies_internal_stale_manifest_caught(tmp_path):
+    repo = _repo(tmp_path, _doc(bundles=[_bundle(CORE), _bundle("b-x")]))
+    gen.write(repo)
+    path = repo / "bundles/b-x/.claude-plugin/plugin.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    del manifest["dependencies"]  # a hand edit
+    path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    assert any("bundles/b-x/.claude-plugin/plugin.json is stale" in e for e in gen.gate_errors(repo))
+
+
 def _snapshot(repo: Path) -> dict:
     out = {p: (repo / p).read_bytes() for p in (gen.MARKETPLACE, gen.PACKAGE_JSON)}
     for dirpath, dirnames, filenames in os.walk(repo / "bundles"):

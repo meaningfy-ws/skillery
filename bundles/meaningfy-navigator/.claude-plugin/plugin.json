@@ -5,6 +5,9 @@
   "author": {
     "name": "Meaningfy"
   },
+  "dependencies": [
+    "meaningfy-core@meaningfy-skillery"
+  ],
   "hooks": [
     "./mods/navigator/hooks.json"
   ],

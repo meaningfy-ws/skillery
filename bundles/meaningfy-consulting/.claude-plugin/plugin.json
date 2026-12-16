@@ -4,5 +4,8 @@
   "description": "The advisory role: semantic-technologies coaching, the Decision Package, and executive communication",
   "author": {
     "name": "Meaningfy"
-  }
+  },
+  "dependencies": [
+    "meaningfy-core@meaningfy-skillery"
+  ]
 }
