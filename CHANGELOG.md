@@ -22,7 +22,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   ask before you rely on a check, how to score work that was tuned on a sample, how to settle a
   disagreement with a reference tool, and, for twelve activities from code to contracts, what a pass
   misses. Subagents now report what they substituted, builder briefs name the source a task follows,
-  and the stage checker fails a replaced mechanism or a gate result from another commit.
+  and the stage checker fails a replaced mechanism or a gate result older than a change to what
+  it covers.
 - Added: `omitClaudeMd` (boolean) in the agent schema, allowed only on `delegated` agents and checked by `agent_frontmatter`; no agent sets it (the measurement waits on the spend freeze); the dispatch contract docs name Goal and Stop (`openspec/changes/agent-contract/design.md#d-8`)
 - Added: an advisory lint check `agent_mcp_deferred` (BU-5): an agent that lists an MCP tool lists `ToolSearch`, except the `lawyer` safety allowlist; `sales-agent` and the `sales` role gain `ToolSearch` (`openspec/changes/agent-contract/design.md#d-6`)
 - Added: a lint check contract (registry row with requirement id and level, a pass and fail fixture pair, a JSON report), documented in governance "Adding a check" (`openspec/changes/lint-contract/design.md#the-check-contract`)
@@ -35,6 +36,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `docs/development/roadmap.md` from it and the change folders: derived positions, a dependency
   graph and a dateless appetite view. `make test` fails on a stale page, an unlisted open change,
   a cycle, or a `Starts after:` line that disagrees with the file.
+
+### Fixed
+
+- stage-check: gate evidence from an earlier commit stands when no file the item covers changed
+  after it; the check no longer asks for the head of the diff range, which failed every stage with
+  two tasks (`openspec/changes/evidence-scope/design.md#d-3`)
 
 ### Changed
 
