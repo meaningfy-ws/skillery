@@ -89,7 +89,13 @@ def world(tmp_path_factory):
     gate = commit("src.py", "1")
     noted = commit("openspec/changes/x/handover.md", "n")
     moved = commit("src.py", "2")
-    return {"tmp": tmp, "bin": bin_dir, "repo": repo, "gate": gate, "noted": noted, "moved": moved}
+    note = "# Hand-over\n\n## Done\n- x\n\n## Open\n{}\n\n## Next\ntask 1.1\n"
+    open_note = commit("openspec/changes/x/handover.md", note.format("Which option?"))
+    closed_note = commit("openspec/changes/x/handover.md", note.format("None"))
+    return {
+        "tmp": tmp, "bin": bin_dir, "repo": repo, "gate": gate, "noted": noted, "moved": moved,
+        "open_note": open_note, "closed_note": closed_note,
+    }
 
 
 def _run(world, mode, options):
@@ -184,6 +190,18 @@ def test_local_gates_prints_the_ci_line_and_merges(world, roll, expected):
     code, merged, err = _run(world, "local-gates", dict(roll=roll, steps=9))
     assert (code, merged) == (0, True)
     assert f"ci: {expected} (advisory)" in err.splitlines()
+
+
+def test_a_note_with_an_open_question_is_refused_by_name(world):
+    """INV-3: no stage PR merges while its note's `## Open` is not `none`."""
+    code, merged, err = _run(world, "local-gates", dict(head="open_note", gate=world["moved"]))
+    assert (code, merged) == (1, False)
+    assert err.startswith("not ready to merge:") and "## Open" in err and "Which option?" in err
+
+
+def test_a_note_whose_open_section_is_none_merges(world):
+    code, merged, _ = _run(world, "local-gates", dict(head="closed_note", gate=world["moved"]))
+    assert (code, merged) == (0, True)
 
 
 def test_refusals_are_named_not_usage(world):
