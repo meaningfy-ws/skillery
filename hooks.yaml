@@ -317,7 +317,7 @@ hooks:
 
   # ---- agent / the Orca bot's stage sessions (docs/environment/orca-bot.md) ----
   - id: stage-feed
-    intent: Tell the bot's coordinator, at its first prompt, the hand-over of the stage pull request whose merge started it (Prompt, Next and Open), and name any problem the shared hand-over check finds; reads GitHub only, adds nothing it cannot name
+    intent: Tell the bot's coordinator, at its first prompt, the hand-over of the stage pull request whose merge started it (Prompt, Next and Open), and name any problem the shared hand-over check finds, then the branch census line (clean, or the findings count) for any merge; reads GitHub and git only, adds nothing it cannot name
     provenance: { skill: epic-delivery }
     bindings: [{ mechanism: agent, phase: quality, trigger: UserPromptSubmit (bot skillery-lead) }]
   - id: stage-gate

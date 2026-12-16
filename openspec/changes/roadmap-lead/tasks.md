@@ -33,7 +33,7 @@
   Files: `Makefile`
   Steps: as `BD` 2.4.
   Keep: `.PHONY`. Done when: `make branches` exits 0 here. Impact: none.
-- [ ] 2.5 Print the census line at session start · D-2 · small 20
+- [x] 2.5 Print the census line at session start · D-2 · small 20
   Files: `<ed>/scripts/stage-feed.py`, `hooks.yaml`, `tests/test_stage_feed.py`
   Steps: as `BD` 2.5.
   Keep: stdout as today on a census error, exit 0. Done when: the tests pass. Impact: `feed` is called by `main` and `tests/test_stage_feed.py`.
