@@ -15,4 +15,5 @@
 
 ## Delivery decisions
 
-None yet.
+2026-12-17 · D-11 · The §3 brief keeps its Review-profile criteria wording and adds the phase-read variant after it, so offer, contract and post reads keep a worded slot; D-4 said three lines change, this widens the criteria line only · stage 1 task 1.6 builder flag. Undo: restore the D-4 line.
+2026-12-17 · D-12 · `make worktree-setup` links the venv (the worktree had none) · gates need it. Merge policy `merge-on: local-gates; ci-lanes: partial` (P-0009).
