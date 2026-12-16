@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from tools.repo_lint import lint
@@ -74,4 +75,114 @@ def change_budget(repo: Path) -> CheckResult:
                 result.findings.append(Finding(
                     where, None, f"{cid}: {size} bytes in proposal+design+tasks, over the {appetite} budget of "
                     f"{budgets[appetite]}", "cut history and duplicates first, else re-shape with the owner"))
+    return result
+
+
+_FENCE = re.compile(r"^\s*(```|~~~)")
+_SPAN = re.compile(r"(`+)(?!`)(?:(?!\n[ \t]*\n).)+?(?<!`)\1(?!`)", re.DOTALL)  # may cross a line, not a blank line
+_ID = re.compile(r"(?<![\w-])(?:DEC|D)-\d+\b")
+_BANNER = re.compile(r"^\W*STATUS\b")
+_AMENDMENT = re.compile(r"\bAmended\b|\bAs delivered\b")
+_JOINERS = (", ", " and ", " to ")
+_DEFINES = {
+    "proposal.md": re.compile(r"\*\*(DEC-\d+)\*\*"),
+    "design.md": re.compile(r"^###\s+(D-\d+)\b|\*\*(D-\d+)\*\*", re.MULTILINE),
+}
+
+
+def _wipe(text: str) -> str:
+    return re.sub(r"[^\n]", " ", text)
+
+
+def _blank(text: str) -> str:
+    """The text with fenced code blocks and code spans replaced by spaces; line numbers and offsets survive."""
+    out, fence = [], None
+    for line in text.split("\n"):
+        mark = _FENCE.match(line)
+        if fence:
+            out.append(_wipe(line))
+            fence = None if mark and mark.group(1) == fence else fence
+        elif mark:
+            out.append(_wipe(line))
+            fence = mark.group(1)
+        else:
+            out.append(line)
+    return _SPAN.sub(lambda m: _wipe(m.group()), "\n".join(out))
+
+
+def _logged_ids(folder: Path) -> set[str]:
+    """The ids in the second field of each line of `evidence/decisions-log.md`."""
+    log = folder / "evidence" / "decisions-log.md"
+    if not log.exists():
+        return set()
+    ids: set[str] = set()
+    for line in log.read_text(encoding="utf-8").splitlines():
+        fields = line.split("·")
+        if len(fields) > 1:
+            ids.update(m.group() for m in _ID.finditer(fields[1]))
+    return ids
+
+
+def _change_names(changes: Path) -> set[str]:
+    """The names of the active and archived changes, the date prefix of an archived one dropped."""
+    names = {p.name for p in changes.iterdir() if p.is_dir() and p.name != "archive"}
+    archive = changes / "archive"
+    if archive.is_dir():
+        names |= {re.sub(r"^\d{4}-\d{2}-\d{2}-", "", p.name) for p in archive.iterdir() if p.is_dir()}
+    return names
+
+
+def _follows_name(original: str, pos: int, names: set[str]) -> bool:
+    """True when only backticks, spaces or `design` sit between a change name and the position."""
+    m = re.search(r"(?<![\w-])([\w-]+)[`\s]*(?:design[`\s]*)?$", original[max(0, pos - 120):pos])
+    return bool(m) and m.group(1) in names
+
+
+def _unresolved(original: str, blanked: str, defined: set[str], names: set[str]):
+    """Yield (line, id) of each id defined nowhere and not foreign (an id chained by `, `, ` and `, ` to ` too)."""
+    prev_end, prev_foreign = -1, False
+    for m in _ID.finditer(blanked):
+        foreign = _follows_name(original, m.start(), names) or (
+            prev_foreign and original[prev_end:m.start()] in _JOINERS)
+        prev_end, prev_foreign = m.end(), foreign
+        if not foreign and m.group() not in defined:
+            yield blanked.count("\n", 0, m.start()) + 1, m.group()
+
+
+def _marker_findings(name: str, text: str):
+    """Yield (line, rule, what, fix) of each history marker in the blanked text of one shaped file."""
+    for number, line in enumerate(text.split("\n"), 1):
+        if _BANNER.match(line):
+            yield number, "Banner", "a STATUS banner", "delete it; history lives in the git log"
+        if re.search("superseded by", line, re.IGNORECASE):
+            yield number, "Superseded", "'superseded by'", "rewrite the decision in place"
+        if _AMENDMENT.search(line):
+            yield number, "Amendment", "'Amended' or 'As delivered'", "rewrite the text in place"
+        if name == "design.md" and line.startswith("## Delivery decisions"):
+            yield number, "Log in design", "a '## Delivery decisions' heading", "move it to evidence/decisions-log.md"
+
+
+def plan_lint(repo: Path) -> CheckResult:
+    """D-3: the shaped files of each active change hold no history marker and no id defined nowhere in the
+    change. Ids in the migration-pending list are skipped (D-2)."""
+    result = CheckResult()
+    changes = repo / "openspec" / "changes"
+    if not changes.exists():
+        return result
+    names = _change_names(changes)
+    skip = _pending(repo) | {"archive"}
+    for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name not in skip):
+        files = {n: (folder / n).read_text(encoding="utf-8") for n in _SHAPED if (folder / n).exists()}
+        blanked = {n: _blank(t) for n, t in files.items()}
+        defined = _logged_ids(folder)
+        for name, pattern in _DEFINES.items():
+            if name in blanked:
+                defined.update(g for m in pattern.finditer(blanked[name]) for g in m.groups() if g)
+        for name, text in blanked.items():
+            where = f"openspec/changes/{folder.name}/{name}"
+            found = list(_marker_findings(name, text)) + [
+                (n, "Unresolved id", f"{i} is defined nowhere in the change",
+                 "define it, drop it, or name the change that owns it")
+                for n, i in _unresolved(files[name], text, defined, names)]
+            result.findings.extend(Finding(where, n, f"{rule}: {what}", fix) for n, rule, what, fix in found)
     return result
