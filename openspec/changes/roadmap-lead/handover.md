@@ -8,7 +8,7 @@
   unchanged. On this repo it prints the five items now startable.
 - CI fix: `worktree_claim.read_claim` also catches `RecursionError` (Python 3.11 raises it on a
   claim file of 5000 `[`), which failed the stage 2 test in CI only.
-- Small stage: no reviewer or checker, the full gates are the check. Gates: `make validate` green.
+- Small stage: no reviewer or checker, the full gates are the check. Gates: `make validate` green, run once on the merge of `develop`.
 
 ## Decided since the PLAN
 - The two stage 3 entries of `evidence/decisions-log.md`: stage 3 ran as a small stage; a `## Next` task is the
