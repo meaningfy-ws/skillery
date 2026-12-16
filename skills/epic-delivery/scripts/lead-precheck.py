@@ -154,6 +154,9 @@ def load_derive(repo: Path):
 
 
 def pr_head_file(repo: Path, sha: str, path: str) -> str | None:
+    entry = subprocess.run(["git", "ls-tree", sha, "--", path], cwd=repo, capture_output=True, text=True).stdout
+    if not entry.startswith("100644 blob "):  # absent, a symlink or a directory
+        return None
     proc = subprocess.run(["git", "show", f"{sha}:{path}"], cwd=repo, capture_output=True, text=True)
     return proc.stdout if proc.returncode == 0 else None
 
@@ -193,6 +196,8 @@ def listed_outside_deferred(text: str, id_: str, derive) -> bool:
 
     try:
         doc = yaml.safe_load(text)
+        if derive.validate(doc):  # an unknown group or a broken graph is no listing
+            return False
         return any(
             e["id"] == id_ and derive.epic_group(init, e) != derive.DEFERRED_GROUP
             for init in doc["initiatives"]
@@ -265,12 +270,15 @@ def main(argv=None) -> int:
         line = choose(repo, args.claim_script, args.base, args.max_live)
         if line is None:
             return 1
-        print(line)
-        if not args.peek:
+        if not args.peek:  # an attempt counts toward the cap before anything is printed
             append_attempt(log, repo, line)
+        print(line)
         return 0
     except Failure as exc:
         print(f"lead-precheck: {exc}", file=sys.stderr)
+        return 2
+    except Exception as exc:  # unreadable input of any kind is a failed tool, never a traceback
+        print(f"lead-precheck: unexpected {type(exc).__name__}: {' '.join(str(exc).split())[:120]}", file=sys.stderr)
         return 2
 
 
