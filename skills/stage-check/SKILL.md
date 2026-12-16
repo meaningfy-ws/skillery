@@ -34,7 +34,7 @@ Nothing else: not the builders' conversations.
 1. Every brief item and every accepted finding is met: yes or no, each with evidence (a path and
    line, a command run and its exit code). No evidence is a no. Three more cases are a no:
    - the result is right but the mechanism asked for was replaced by another, unless a decision says so;
-   - the gate evidence names no commit, or not the head of the diff range;
+   - the gate evidence names no commit, or a file that item covers changed after that commit;
    - a branch or threshold exists only to satisfy one known test input.
 2. Every finding re-labelled as Critical: agree or not, one line.
 3. Only for a stage whose review was skipped: traceability, per `bdd-gherkin`: each scenario of the
