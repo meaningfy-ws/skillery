@@ -1,33 +1,36 @@
-# Hand-over: scenario-runner, after stage 4
+# Hand-over: scenario-runner, after stage 5
 
 ## Done
-Stage 4 (tasks 4.2 to 4.8, no model run), PR #639 (merged by the merge command after this note).
-Merged PRs of this EPIC: #559, #568, #570, #590, #608 (task 4.5(a), direct), #639.
-`stage-check`'s gate-evidence defect is closed on `develop` (PR #608).
+Stage 5 (tasks 5.1 to 5.7), one kept diagnostic run, one confirming run, three baseline runs, all
+under `A-2` (6 of 12 runs, $1.10 of $30). `shape-lint-size` has its `baseline.json` (score 1.0, three
+runs, `compare` gives PASS). `small-plan-one-task`: cause H3 (`pytest` not on the scratch PATH,
+`python3 -m pytest` denied), fixed in `scenario.yaml` test first (D-39); the confirming run still
+scored 0.0, so the scenario is cut with no baseline (D-40). 5.5 skipped (no row `A-4`, D-41); 5.6
+skipped (OQ-3 open, D-42). Evidence: `evidence/delivery-diagnosis.md`, `evidence/acceptance.md`.
+The stage ran no checker or reviewer: the dispatch allowed no helper workers; the full gates on the
+head commit are the check.
 
 ## Decided since the PLAN
-D-32 to D-35 (design.md); the delivery decisions of stages 3 and 4 are in
-`evidence/decisions-log.md`.
+D-39 to D-42 (`evidence/decisions-log.md`).
 
 ## Open
-none
+- Owner: `small-plan-one-task` still scores 0.0 and its second cause is unread (the confirming run
+  was not kept). Approve one more kept run under `A-2` (6 runs left), or leave it cut.
+- Owner: row `A-4` (OQ-12) for the live deny probe; OQ-3 (Langfuse) for the upload of the baseline.
+- Owner, not blocking: OQ-7, OQ-10, OQ-13, OQ-3.
+- Under the floor from stage 4 (still no issue opened): see the last lines of the stage 4 entries in
+  `evidence/decisions-log.md`.
+- Environment: this machine's root volume ran out of inodes during the gates (`/tmp/pytest-of-lps`
+  held about 140,000 files); old pytest temp folders were removed. An empty `semgrep-mcp/` folder
+  appeared in the worktree root and fails `make lint` (`top_level_folders`): remove it with `rmdir`.
 
 ## Next
-Stage 5, task 5.1 (diagnostic run with `--keep`, under `A-2`), then 5.2 to 5.7. Read first: tasks.md §5,
-design.md D-33 and Example 1, `inputs/approvals.md` rows `A-2` and `A-4`.
-Rows: stage 5 runs under `A-2` (11 of 12 runs left, $29.73 of $30); task 5.5 needs `A-4` (OQ-12);
-stage 6 needs `A-3` (OQ-11, recommended 36 runs, $0.50). Without the row, stop at that task.
-Under the floor in stage 4 (follow-up list, no issue opened yet; the last two lines of the stage 4
-entries in `evidence/decisions-log.md`): a re-encoded or line-split token, a whitespace-only token,
-`--keep` dest inside `work/`, the transcripts or with `..`, a dangling-symlink login; a `--keep` that
-kept nothing exits 0; `keep` grows `home.py` and `run.py` calls a private `home` function.
-For the owner, not blocking: OQ-7, OQ-10, OQ-13, OQ-3.
-Environment: a `uv run` in the worktree repoints `.venv/bin/python`; if `make validate` says "No
-module named pytest", `rm -rf .venv && make install`.
+Stage 6, task 6.1 (row `A-3`, OQ-11, owner): without that row no model runs; stop at 6.1 and say so.
+Read first: tasks.md §6, design.md D-34 and D-35, `inputs/approvals.md`.
 
 ## Prompt
 Start on sonnet. Act as the team lead of openspec/changes/scenario-runner in meaningfy-ws/skillery:
-read handover.md and tasks.md, load epic-delivery, deliver stage 5 (tasks 5.1 to 5.7) on a new branch
-`feature/scenario-runner-stage-5` from `develop` in the worktree `.worktrees/scenario-runner`; take the
-claim first: skills/meaningfy-git-workflow/scripts/worktree_claim.py take stage --task 5.1. Models run
+read handover.md and tasks.md, load epic-delivery, deliver stage 6 (tasks 6.1 to the end) on
+`feature/scenario-runner` in the worktree `.worktrees/scenario-runner` (one branch per EPIC); take the
+claim first: skills/meaningfy-git-workflow/scripts/worktree_claim.py take stage --task 6.1. Models run
 only under rows A-2, A-3, A-4 of inputs/approvals.md; without the row, stop at that task and say so.
