@@ -2,7 +2,7 @@
 
 ## Done
 - Tasks 4.1 to 4.3: `skills/epic-delivery/scripts/lead-precheck.py` checks the base, the daily cap, the live
-  set and the plan PR rule (D-5, each check read on the fetched `pull/<n>/head`), prints one item line and
+  set and the plan PR rule (each check read on the fetched `pull/<n>/head`), prints one item line and
   logs the attempt before it prints; any failure is exit 2 with one line. Tests: `tests/test_lead_precheck.py`
   (INV-2 and INV-3 examples) and `tests/test_lead_precheck_adversarial.py`.
 - Task 4.4: `skills/epic-delivery/references/roadmap-lead.md` (the session, the plan PR, the stop, the owner's
@@ -14,9 +14,9 @@
   tester ran. Gates: `make validate` green on `2136d2a`, run once.
 
 ## Decided since the PLAN
-- D-17 to D-19 of `evidence/decisions-log.md`: the stage ran with review, check and tester; the fork-PR
-  hole, the unlogged attempt and the tracebacks were fixed; four review notes stay under the floor, one
-  line each in D-18.
+- The three stage 4 entries of `evidence/decisions-log.md`: the stage ran with review, check and tester;
+  the fork-PR hole, the unlogged attempt and the tracebacks were fixed; four review notes stay under the
+  floor, one line each in the second entry.
 
 ## Open
 None.
