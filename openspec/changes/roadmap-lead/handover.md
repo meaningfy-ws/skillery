@@ -1,30 +1,26 @@
-# Hand-over: roadmap-lead, stage 4 done (2026-12-16)
+# Hand-over: roadmap-lead, after stage 5
 
 ## Done
-- Tasks 4.1 to 4.3: `skills/epic-delivery/scripts/lead-precheck.py` checks the base, the daily cap, the live
-  set and the plan PR rule (each check read on the fetched `pull/<n>/head`), prints one item line and
-  logs the attempt before it prints; any failure is exit 2 with one line. Tests: `tests/test_lead_precheck.py`
-  (INV-2 and INV-3 examples) and `tests/test_lead_precheck_adversarial.py`.
-- Task 4.4: `skills/epic-delivery/references/roadmap-lead.md` (the session, the plan PR, the stop, the owner's
-  three Prompts) with one pointer from `SKILL.md`.
-- Task 4.5: the stage loop's Prepare claims first; `epic-planning` logs `closing round · answered` and
-  releases the claim before the draft PR.
-- Task 4.6: `merge-ready.sh local-gates` refuses a note whose `## Open` is not `none`, naming the question.
-- Not a small stage (about 300 added lines): one reviewer (correctness and design), one checker and one
-  tester ran. Gates: `make validate` green on `2136d2a`, run once.
+Stage 5, PR #638 (merged by the merge command after this note): `closeout.py` (tasks 5.1, 5.2), the
+close in `stage-loop.md` with the acceptance report (5.3), branch mechanics cited in `epic-delivery`
+(5.4, 5.5). Review, tester and checker ran; gates `make validate` PASS on `55b34fa`, run once after
+the last fix.
+Merged PRs of this EPIC: #627, #631, #634, #636, #637 (the epic-end set lists the files they share).
 
 ## Decided since the PLAN
-- The three stage 4 entries of `evidence/decisions-log.md`: the stage ran with review, check and tester;
-  the fork-PR hole, the unlogged attempt and the tracebacks were fixed; four review notes stay under the
-  floor, one line each in the second entry.
+The four stage 5 entries of `evidence/decisions-log.md` (Delivery decisions): the close-out's reading
+of the carried contract; the stage ran with review, tester and checker; the tester's two Critical
+findings and two guards fixed; twelve review notes under the floor, one line each.
 
 ## Open
-None.
+none
 
 ## Next
-Stage 5 of `tasks.md` (the close; task 5.1 first). Take the worktree claim at Prepare with
-`worktree_claim.py take stage --task 5.1`.
+Stage 6, task 6.1. Read first: tasks.md §6, design.md (what changes in the carried branch design),
+specs/branch-lifecycle (the merge driver).
+Take the worktree claim at Prepare with `worktree_claim.py take stage --task 6.1`.
 
 ## Prompt
-Start on opus (guardrails §5). Act as the team-lead of stage 5 of openspec/changes/roadmap-lead: read
-handover.md and tasks.md, load epic-delivery, and follow its stage loop from task 5.1.
+On feature/roadmap-lead: Start on opus (guardrails §5). Act as the team lead. Deliver stage 6 of
+openspec/changes/roadmap-lead from handover.md: load epic-delivery and follow its stage loop from
+task 6.1.
