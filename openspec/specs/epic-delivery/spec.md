@@ -4,7 +4,9 @@
 How a gated PLAN is delivered by a lean agent team: the main session leads and alone talks to the
 developer, the loop of a stage scales with the EPIC's appetite, people validate once per EPIC, and a
 library gap is handled by who owns the library.
+
 ## Requirements
+
 ### Requirement: One lead talks to the developer
 In an epic session the main session SHALL act as the lead: it alone SHALL talk to the developer,
 record decisions, write briefs, read each diff and each member's report, commit, file issues in our
@@ -331,10 +333,10 @@ repeat it in its last message (design D-22).
 A review finding SHALL become a fix only when it is Critical on the scale of `meaningfy-code-review`,
 unless the developer chose the option **fix every finding** for the EPIC.
 Findings under the floor SHALL be rejected with the reason "under the floor" and listed, one line
-each, in one follow-up issue per EPIC, which `## Delivery decisions` in `design.md` links; the pull
+each, in one follow-up issue per EPIC, which `## Delivery decisions` in `evidence/decisions-log.md` links; the pull
 request body SHALL give their number. The lead SHALL open or extend that issue under the same
 approval as the pull request; where no issue can be opened, the list SHALL stay under
-`## Delivery decisions`. Under the option *fix every finding*, recorded as a `D-n` when the developer
+`## Delivery decisions` in `evidence/decisions-log.md`. Under the option *fix every finding*, recorded as a `D-n` when the developer
 states it, every finding the lead accepts as a defect or an improvement SHALL be fixed in the
 stage's one fix pass, the reviewers' briefs SHALL say that the report cap is lifted, and a finding
 the lead rejects SHALL be listed with its reason. A lead MAY re-label a finding Critical with a
@@ -353,11 +355,11 @@ re-label SHALL each be fixed once, as a `D-n`, by one fixer and, if that fixer c
 full-gates run, without asking and without a second fix pass; if that fails, the item SHALL become a
 follow-up issue, or stop the stage when it is Critical. Under `merge-on: ci` a red CI run or a
 refused merge SHALL NOT be a review round: only that failure is fixed and no new finding is
-accepted (DEC-4, DEC-12, D-5; delivery-economy DEC-7, D-7; stage-sessions DEC-3, DEC-4, D-6).
+accepted (DEC-4, DEC-12, D-5; delivery-economy DEC-7, D-7; stage-sessions DEC-3, DEC-4, D-6; lean-shaping-planning DEC-6; D-5).
 
 #### Scenario: A Warning is rejected
 - **WHEN** a reviewer reports a Warning
-- **THEN** the lead rejects it as "under the floor", lists it in the EPIC's follow-up issue, which `design.md` links under `## Delivery decisions`, and the PR body gives the number of such findings
+- **THEN** the lead rejects it as "under the floor", lists it in the EPIC's follow-up issue, which `evidence/decisions-log.md` links under `## Delivery decisions`, and the PR body gives the number of such findings
 
 #### Scenario: The second stage has Warnings too
 - **WHEN** stage 2 rejects three findings and stage 1 already opened the follow-up issue
@@ -365,7 +367,7 @@ accepted (DEC-4, DEC-12, D-5; delivery-economy DEC-7, D-7; stage-sessions DEC-3,
 
 #### Scenario: No issue can be opened
 - **WHEN** the repository has no issue tracker the lead may write to
-- **THEN** the lines stay in `design.md` under `## Delivery decisions`
+- **THEN** the lines stay in `evidence/decisions-log.md` under `## Delivery decisions`
 
 #### Scenario: The developer chose to fix every finding
 - **WHEN** the developer says before stage 1 "fix every finding in this EPIC" and a review returns one Critical and eight Warnings, of which the lead accepts seven
@@ -738,15 +740,15 @@ request and merge for the EPIC, within the repository's merge policy (`merge-on:
 the repository names none, DEC-4) and the grant's existing limits. The developer MAY withdraw it for
 one named EPIC. The lead SHALL ask the developer only for a scope change or a breaking change to a
 public interface. Every other choice SHALL take the PLAN's recommendation, or the lead's where the
-PLAN has none, recorded as a `D-n` with its undo under `## Delivery decisions`. A stage that cannot
+PLAN has none, recorded as a `D-n` with its undo under `## Delivery decisions` in `evidence/decisions-log.md`. A stage that cannot
 finish inside the PLAN SHALL stop, not ask: a Critical finding still open after the second fixer, a
 merge refused three times, or a stage blocked as a whole by our library; the lead writes it under
 Open in `handover.md`, commits, pushes and ends the session (flow-delivery DEC-4, DEC-5, D-5;
-stage-sessions DEC-4).
+stage-sessions DEC-4; lean-shaping-planning DEC-6; D-5).
 
 #### Scenario: A choice in building
 - **WHEN** a stage meets a choice the PLAN did not settle that changes no scope and no public interface
-- **THEN** the lead takes its recommendation as a `D-n` with its undo, and asks nobody
+- **THEN** the lead takes its recommendation as a `D-n` with its undo in `evidence/decisions-log.md`, and asks nobody
 
 #### Scenario: A repository that names no merge policy
 - **WHEN** a repository's `AGENTS.md` and rules name no `merge-on`
@@ -899,9 +901,10 @@ body SHALL trace and point to them and SHALL NOT hold the only copy of a decisio
 
 ### Requirement: A PLAN planned ahead is re-read at its first stage
 When an EPIC's PLAN was gated before an EPIC it starts after was archived, stage 1's Prepare SHALL
-re-read the PLAN against that EPIC's archived `design.md` and Delivery decisions; a change inside the
+re-read the PLAN against that EPIC's archived `design.md` and the `## Delivery decisions` of its
+`evidence/decisions-log.md`; a change inside the
 PLAN SHALL be a `D-n`, and one that breaks the bet SHALL be a stop with a logged re-shape
-(initiative-flow DEC-11).
+(initiative-flow DEC-11; lean-shaping-planning DEC-6; D-5).
 
 #### Scenario: A field renamed by the predecessor
 - **WHEN** the archived predecessor named a catalogue field differently from the PLAN's task
@@ -937,4 +940,3 @@ an unattended start of the next stage reads *Open* (initiative-flow DEC-18).
 #### Scenario: A question that blocks
 - **WHEN** the next stage needs the owner's choice between two libraries
 - **THEN** *Open* names the question with its options and recommendation, and the next stage does not start
-
