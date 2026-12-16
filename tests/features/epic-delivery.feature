@@ -57,7 +57,7 @@ Feature: The lead delivers a gated PLAN with a team scaled to the appetite
 
     Examples:
       | label   | lead_view                                                  | outcome                                                                                   |
-      | Warning | the lead agrees it is a Warning                            | it is rejected as "under the floor" and listed under Delivery decisions in the design     |
+      | Warning | the lead agrees it is a Warning                            | it is rejected as "under the floor" and listed under Delivery decisions in the decisions log |
       | Warning | the lead judges it Critical and records why                | it is re-labelled Critical and fixed in the one fix pass                                  |
       | Warning | the lead re-labelled it Critical and the checker disagrees | the re-label goes to the developer and the floor stands until the developer decides       |
 

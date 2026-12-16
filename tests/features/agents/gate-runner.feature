@@ -21,6 +21,10 @@ Feature: gate-runner scores a PLAN as the independent reader and reports the sco
       | 0      | 10    | pass    |
       | 4      | 7     | fail    |
 
+  Scenario: The agent names no item count
+    When the planner reads the gate-runner's description and output
+    Then they point to the checklist for the items and name no item count
+
   Scenario: A brief with no PLAN pair is refused
     Given the brief names no `design.md` and `tasks.md`
     When the planner dispatches the gate-runner

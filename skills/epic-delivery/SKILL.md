@@ -33,7 +33,7 @@ A SMALL EPIC, "add a trigger probe and sharpen one rule", gated and ready.
 3. **Challenge.** The lead runs the full gates once, records the report in the PR body and opens
    the PR. One `code-reviewer` pass covers spec and tests (`correctness`) and structure
    (`design`); it reads that gate report and does not re-run the suite.
-4. **Decide and fix.** The lead records the one Critical finding in `design.md` and lists two
+4. **Decide and fix.** The lead logs the one Critical finding in `evidence/decisions-log.md` and lists two
    Warnings "under the floor"; a fixer fixes it, its failing test re-run alone until green, then
    the full gates once more.
 5. **Check.** No checker or tester at SMALL: the stage's full gates and CI are the check.
@@ -130,7 +130,7 @@ Questions belong to planning: its closing decision round (`epic-planning`, step 
 delivery would otherwise ask. In building the lead asks only for a scope change (a no-go moved, a
 capability added, a new dependency or a fork) or a breaking change to a public interface. Any other
 choice takes the PLAN's recommendation, or the lead's where the PLAN has none, recorded as a `D-n`
-with its undo under `## Delivery decisions`; the developer reads it in the PR after the merge. A
+with its undo under `## Delivery decisions` in `evidence/decisions-log.md`; the developer reads it in the PR after the merge. A
 stage that cannot finish inside the PLAN is a **stop**, not a question: a Critical finding still
 open after the second fixer, a merge refused three times, or a stage blocked as a whole by our
 library. The lead writes it under *Open* in `handover.md`, commits, pushes and ends the session.
@@ -138,7 +138,7 @@ library. The lead writes it under *Open* in `handover.md`, commits, pushes and e
 Only the lead asks. Every question explains each term it uses in one plain sentence, lists the
 options and marks one as recommended, with the reason. Open questions go together in one round,
 unless an answer changes what the next question is. When the developer says "choose what is best",
-the lead decides, records the choice in `design.md` as its own, and the developer may overrule it.
+the lead decides, logs the choice as its own `D-n`, and the developer may overrule it.
 
 ### Authority
 
@@ -165,7 +165,7 @@ run), a question that is the developer's (a scope change or a breaking change) s
 its options and recommendation under *Open* in `handover.md`, commits, pushes if the grant covers
 it, and ends the session. It goes on only when the PLAN or the grant marks that item
 `reversible: <how to undo>`; it then takes the recommendation, records it as a `D-n` under
-`## Delivery decisions` in `design.md` with the undo, and goes on. A merge grant alone is no such mark, and nothing that leaves the company goes on, whatever
+`## Delivery decisions` in `evidence/decisions-log.md` with the undo, and goes on. A merge grant alone is no such mark, and nothing that leaves the company goes on, whatever
 the mark.
 
 ### Libraries and validation
@@ -192,7 +192,7 @@ the demo's rule by appetite, the review's questions and the evidence folder.
 | Is the review set the appetite's, no larger? | Wasted rounds | Scale it from the workflow file |
 | Are the result lines, `accepted=<n>`, under `Results` in the PR body? | The round is not counted | Add them |
 | Does the PR body say "security surface: yes/no" with the reason? | The checker cannot test it | Judge it in Prepare and add it |
-| Is every finding below Critical listed "under the floor"? | A silent drop | One line each in the EPIC's one follow-up issue, linked under `## Delivery decisions` |
+| Is every finding below Critical listed "under the floor"? | A silent drop | One line each in the EPIC's one follow-up issue, linked under `## Delivery decisions` in `evidence/decisions-log.md` |
 | Does the PR body name `merge-on` and `ci-lanes`? | The merge condition is unknown | Read them (Prepare) and add them |
 | Is the hand-over note the PR's last commit? | The next session starts blind | Commit it last, then the merge command of the policy |
 | Unattended, is a question of the developer's still open? | A merge nobody approved | Stop: the question under *Open* in `handover.md`, then end the session |

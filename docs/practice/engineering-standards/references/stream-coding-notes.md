@@ -36,7 +36,7 @@ links): [`stream-coding`](https://github.com/frmoretto/stream-coding), Phase 2. 
 
 ## ⚠️ THE CLARITY GATE (Mandatory Between Phase 2 & 3)
 
-**NEVER SKIP THIS GATE.** The 13-item checklist and the 6-criterion score (≥ 9/10 to proceed) are
+**NEVER SKIP THIS GATE.** The checklist and the 6-criterion score (≥ 9/10 to proceed) are
 owned by the [`clarity-gate`](../../../../skills/clarity-gate/SKILL.md) skill.
 
 ---

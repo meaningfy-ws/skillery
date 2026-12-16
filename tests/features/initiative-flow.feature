@@ -55,7 +55,7 @@ Feature: An initiative is shaped on one branch and each EPIC is delivered on its
   @manual @DEC-11 @spec-epic-delivery-reread
   Scenario: The PLAN is re-read at stage 1
     Given a PLAN gated before the EPIC it starts after was archived
-    When stage 1 Prepare reads the archived design and Delivery decisions
+    When stage 1 Prepare reads the archived design and the Delivery decisions of its decisions log
     Then a change inside the PLAN is recorded as a D-n
     And a change that breaks the bet stops the stage with a logged re-shape
 

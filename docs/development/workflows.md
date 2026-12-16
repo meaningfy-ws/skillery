@@ -190,8 +190,9 @@ change the limit or the lenses in its own `docs/navigator/epic-delivery.workflow
 
 #### Delivery decisions
 
-Navigator hashes `design.md` without its `## Delivery decisions` section, so recording a delivery
-decision does not mark the clarity gate stale, while an edit anywhere else in `design.md` does. A
+Delivery decisions are recorded under `## Delivery decisions` in the change's
+`evidence/decisions-log.md`, a file Navigator does not hash, so recording one does not mark the
+clarity gate stale, while an edit to `design.md` does. A
 clarity-gate run after the last `design.md` edit, even in the same turn, is not marked stale either. What gets
 recorded there, and when, is owned by [`epic-delivery`](../../skills/epic-delivery/SKILL.md).
 

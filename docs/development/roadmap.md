@@ -43,6 +43,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 1 | [`branch-discipline`](../../openspec/changes/branch-discipline/proposal.md) | LARGE | none | gated 9.1 | — | One EPIC, one branch, one worktree in one place; a census of strays, a close-out at archive, a roadmap merge driver and worktree setup. |
 | 1 | [`roadmap-status-label`](../../openspec/changes/roadmap-status-label/proposal.md) | SMALL | none | shaped | — | The roadmap labels a deferred EPIC deferred and one that waits for another EPIC waiting, not delivering. |
 | 2 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | `branch-discipline` | gated 9.2 | — | A Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast. |
+| 1 | [`lean-shaping-planning`](../../openspec/changes/lean-shaping-planning/proposal.md) | — | none | delivering stage 4 of 4 | — | Lean EPICs and PLANs, shaped and planned in one session; one budget per change, a necessity item in the gate, and the active changes migrated. |
 | 2 | `roadmap-projection` | MEDIUM | `roadmap-spine` | candidate | — | Project the roadmap into spine-wired projects (OQ-2). |
 | 1 | [`epic-portfolio-review`](../../openspec/changes/epic-portfolio-review/proposal.md) | MEDIUM | none | gated 9.2 | — | Review all open EPICs together against the facts; merge or defer them into executable EPICs on the owner's decision. |
 
@@ -129,29 +130,30 @@ flowchart LR
     n10["roadmap-spine<br/>archived 2026-12-15"]
     n11["roadmap-status-label<br/>shaped"]
     n12["roadmap-dates<br/>gated 9.2"]
-    n13["roadmap-projection<br/>candidate"]
-    n14["acceptance-report<br/>candidate"]
-    n15["epic-portfolio-review<br/>gated 9.2"]
+    n13["lean-shaping-planning<br/>delivering stage 4 of 4"]
+    n14["roadmap-projection<br/>candidate"]
+    n15["acceptance-report<br/>candidate"]
+    n16["epic-portfolio-review<br/>gated 9.2"]
   end
   subgraph g2["Token economy, after the MVP (candidates, no proposal yet)"]
-    n16["review-profiles<br/>candidate"]
-    n17["phase-opponents<br/>gated 9.2"]
-    n18["commercial-opponents<br/>candidate"]
-    n19["decision-package-method<br/>candidate"]
-    n20["vault-lifecycle-method<br/>candidate"]
-    n21["template-split<br/>candidate"]
-    n22["policy-cards<br/>candidate"]
-    n23["core-lean<br/>candidate"]
-    n24["reference-sorting<br/>candidate"]
-    n25["phase-coverage<br/>candidate"]
-    n26["next-session-note<br/>candidate"]
+    n17["review-profiles<br/>candidate"]
+    n18["phase-opponents<br/>gated 9.2"]
+    n19["commercial-opponents<br/>candidate"]
+    n20["decision-package-method<br/>candidate"]
+    n21["vault-lifecycle-method<br/>candidate"]
+    n22["template-split<br/>candidate"]
+    n23["policy-cards<br/>candidate"]
+    n24["core-lean<br/>candidate"]
+    n25["reference-sorting<br/>candidate"]
+    n26["phase-coverage<br/>candidate"]
+    n27["next-session-note<br/>candidate"]
   end
   subgraph g3["Other open changes"]
-    n27["evidence-scope<br/>deferred, stage 2 of 3"]
-    n28["evaluate-catalogue<br/>deferred, stage 3 of 5"]
-    n29["context-economy<br/>sliced"]
-    n30["hook-driven-sessions<br/>archived 2026-12-16"]
-    n31["commercial-portfolio<br/>deferred, stage 1 of 5"]
+    n28["evidence-scope<br/>deferred, stage 2 of 3"]
+    n29["evaluate-catalogue<br/>deferred, stage 3 of 5"]
+    n30["context-economy<br/>sliced"]
+    n31["hook-driven-sessions<br/>archived 2026-12-16"]
+    n32["commercial-portfolio<br/>deferred, stage 1 of 5"]
   end
   n0 --> n1
   n0 --> n2
@@ -161,23 +163,23 @@ flowchart LR
   n4 --> n6
   n5 --> n7
   n9 --> n12
-  n10 --> n13
-  n8 --> n14
-  n3 --> n16
-  n4 --> n17
+  n10 --> n14
+  n8 --> n15
+  n3 --> n17
   n4 --> n18
-  n16 --> n18
   n4 --> n19
-  n16 --> n19
+  n17 --> n19
   n4 --> n20
-  n3 --> n21
-  n2 --> n21
+  n17 --> n20
+  n4 --> n21
   n3 --> n22
-  n22 --> n23
-  n6 --> n24
+  n2 --> n22
+  n3 --> n23
+  n23 --> n24
   n6 --> n25
-  n4 --> n26
-  n2 --> n28
+  n6 --> n26
+  n4 --> n27
+  n2 --> n29
 ```
 
 ## Relative appetite
@@ -205,25 +207,26 @@ gantt
   roadmap-spine · archived 2026-12-15 :done, t10, 0, 3d
   roadmap-status-label · shaped :t11, 0, 2d
   roadmap-dates · gated 9.2 :t12, 432000, 3d
-  roadmap-projection · candidate :t13, 259200, 3d
-  acceptance-report · candidate :t14, 259200, 2d
-  epic-portfolio-review · gated 9.2 :t15, 0, 3d
+  lean-shaping-planning · delivering stage 4 of 4 :active, t13, 0, 1d
+  roadmap-projection · candidate :t14, 259200, 3d
+  acceptance-report · candidate :t15, 259200, 2d
+  epic-portfolio-review · gated 9.2 :t16, 0, 3d
   section Token economy, after the MVP (candidates, no proposal yet)
-  review-profiles · candidate :t16, 1123200, 5d
-  phase-opponents · gated 9.2 :t17, 1123200, 3d
-  commercial-opponents · candidate :t18, 1555200, 5d
-  decision-package-method · candidate :t19, 1555200, 3d
-  vault-lifecycle-method · candidate :t20, 1123200, 3d
-  template-split · candidate :t21, 1123200, 5d
-  policy-cards · candidate :t22, 1123200, 5d
-  core-lean · candidate :t23, 1555200, 3d
-  reference-sorting · candidate :t24, 1555200, 3d
-  phase-coverage · candidate :t25, 1555200, 2d
-  next-session-note · candidate :t26, 1123200, 3d
+  review-profiles · candidate :t17, 1123200, 5d
+  phase-opponents · gated 9.2 :t18, 1123200, 3d
+  commercial-opponents · candidate :t19, 1555200, 5d
+  decision-package-method · candidate :t20, 1555200, 3d
+  vault-lifecycle-method · candidate :t21, 1123200, 3d
+  template-split · candidate :t22, 1123200, 5d
+  policy-cards · candidate :t23, 1123200, 5d
+  core-lean · candidate :t24, 1555200, 3d
+  reference-sorting · candidate :t25, 1555200, 3d
+  phase-coverage · candidate :t26, 1555200, 2d
+  next-session-note · candidate :t27, 1123200, 3d
   section Other open changes
-  evidence-scope · deferred, stage 2 of 3 :t27, 0, 3d
-  evaluate-catalogue · deferred, stage 3 of 5 :t28, 864000, 3d
-  context-economy · sliced :t29, 0, 1d
-  hook-driven-sessions · archived 2026-12-16 :done, t30, 0, 1d
-  commercial-portfolio · deferred, stage 1 of 5 :t31, 0, 5d
+  evidence-scope · deferred, stage 2 of 3 :t28, 0, 3d
+  evaluate-catalogue · deferred, stage 3 of 5 :t29, 864000, 3d
+  context-economy · sliced :t30, 0, 1d
+  hook-driven-sessions · archived 2026-12-16 :done, t31, 0, 1d
+  commercial-portfolio · deferred, stage 1 of 5 :t32, 0, 5d
 ```

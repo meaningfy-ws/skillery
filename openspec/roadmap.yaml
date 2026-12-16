@@ -93,6 +93,9 @@ initiatives:
       - id: roadmap-dates
         summary: A Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast.
         starts_after: [branch-discipline]
+      - id: lean-shaping-planning
+        summary: Lean EPICs and PLANs, shaped and planned in one session; one budget per change, a necessity item in the gate, and the active changes migrated.
+        starts_after: []
       - id: roadmap-projection
         summary: Project the roadmap into spine-wired projects (OQ-2).
         starts_after: [roadmap-spine]
