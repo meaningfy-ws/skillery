@@ -41,7 +41,7 @@
   Files: `<gw>/scripts/worktree_claim.py`, `tests/test_worktree_claim.py`
   Steps: as `BD` 2.6, plus `--task` and `show --json`. For kinds `plan` and `stage`, a dead holder is taken over only over a clean tree, whatever the holder string; this is the INV-4 property.
   Keep: no lease. Done when: the property and the two-process example pass. Impact: new symbols only.
-- [ ] 2.7 Show claims and stale claims in the census · D-2 · small 15
+- [x] 2.7 Show claims and stale claims in the census · D-2 · small 15
   Files: `<gw>/scripts/census.py`, `tests/test_branch_census.py`
   Steps: as `BD` 2.7.
   Keep: `CLAIMED` lines are not counted. Done when: the tests pass. Impact: new symbols only.

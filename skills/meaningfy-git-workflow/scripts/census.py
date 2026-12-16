@@ -8,17 +8,21 @@ Standard library only.
 
 import argparse
 import re
+import socket
 import sys
+import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from branch_state import GitError, RepoState, Worktree, fetch_prune, read  # noqa: E402
+from worktree_claim import Claim, ClaimError, is_live, pid_alive, read_claim  # noqa: E402
 
 BASES = ("develop", "main", "master", "releases")
 PREFIXES = ("feature/", "release/", "hotfix/")
-# The order of the table; STALE-CLAIM is added in place by a later task.
+# The order of the table; STALE-CLAIM follows DIRTY.
 CODE_ORDER = ("DUPLICATE", "PREFIX", "ARCHIVED", "TASK-MERGED", "ORPHAN", "UNPUSHED", "DIRTY", "STALE-CLAIM")
 CLEAN = "branches: clean"
 STALE = "branches: remote not read, results may be stale"
@@ -128,12 +132,46 @@ def _dirty(state: RepoState) -> list[Finding]:
     ]
 
 
-def classify(state: RepoState) -> list[Finding]:
+def read_claims(state: RepoState) -> dict[str, Claim]:
+    """Each worktree's claim by path; a worktree whose claim cannot be read (a ClaimError) has none."""
+    claims: dict[str, Claim] = {}
+    for w in state.worktrees:
+        try:
+            claim = read_claim(w.path)
+        except ClaimError:
+            continue
+        if claim is not None:
+            claims[w.path] = claim
+    return claims
+
+
+def _stale_claims(state: RepoState, claims: dict[str, Claim], host: str, alive: Callable[[int], bool]) -> list[Finding]:
+    return [
+        Finding("STALE-CLAIM", w.path, f"{claims[w.path].kind} {claims[w.path].holder} is dead, tree is dirty")
+        for w in sorted(state.worktrees, key=lambda w: w.path)
+        if w.path in claims and state.dirty.get(w.path) and not is_live(claims[w.path], host, alive)
+    ]
+
+
+def claimed_lines(claims: dict[str, Claim], now: float | None = None) -> list[str]:
+    """`CLAIMED <worktree> <kind> <age>`: information for `--claims`, never a finding."""
+    now = time.time() if now is None else now
+    return [f"CLAIMED {path} {c.kind} {max(0, int(now - c.time))}s" for path, c in sorted(claims.items())]
+
+
+def classify(
+    state: RepoState,
+    claims: dict[str, Claim] | None = None,
+    host: str | None = None,
+    alive: Callable[[int], bool] = pid_alive,
+) -> list[Finding]:
     """Findings in table order, then by ref. A branch already named by DUPLICATE, PREFIX, ARCHIVED or
-    TASK-MERGED is not reported again as ORPHAN: one explanation per branch."""
+    TASK-MERGED is not reported again as ORPHAN: one explanation per branch. `claims` (worktree path to
+    its claim) adds STALE-CLAIM after DIRTY."""
     dup, pre, arch, task = _duplicates(state), _prefixes(state), _archived(state), _task_merged(state)
     reported = {f.ref for f in pre + arch + task} | {f.detail for f in dup}
     found = dup + pre + arch + task + _orphans(state, reported) + _unpushed(state) + _dirty(state)
+    found += _stale_claims(state, claims or {}, host or socket.gethostname(), alive)
     return sorted(found, key=lambda f: (CODE_ORDER.index(f.code), f.ref, f.detail))
 
 
@@ -149,6 +187,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Report branch and worktree strays; changes nothing.")
     parser.add_argument("--repo", default=".", help="a checkout of the repository (default: cwd)")
     parser.add_argument("--summary", action="store_true", help="print one line: clean, or the findings count")
+    parser.add_argument("--claims", action="store_true", help="also print one CLAIMED line per claimed worktree")
     args = parser.parse_args(argv)
     repo = Path(args.repo)
     fetched = fetch_prune(repo)  # remote-tracking refs only; a failure only makes results stale (D-3)
@@ -159,9 +198,13 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if not (fetched and state.prs_read):
         print(STALE)
-    findings = classify(state)
+    claims = read_claims(state)
+    findings = classify(state, claims)
     for line in [summary(findings)] if args.summary else render(findings):
         print(line)
+    if args.claims and not args.summary:
+        for line in claimed_lines(claims):
+            print(line)
     return 0
 
 

@@ -4,8 +4,11 @@
 temporary repository. Findings keep the order of the table in `branch-lifecycle.md`.
 """
 
+import json
+import socket
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from hypothesis import given, settings
@@ -17,6 +20,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 import census  # noqa: E402
 from branch_state import RepoState, Worktree  # noqa: E402
+from worktree_claim import Claim  # noqa: E402
 
 
 def wt(name: str, branch: str | None, main: bool = False) -> Worktree:
@@ -347,3 +351,88 @@ def test_inv2_every_remote_branch_is_accounted_for_or_in_a_finding(s):
             assert b not in orphans, b
         else:
             assert b in named, b
+
+
+# --- claims (`branch-discipline` D-11): STALE-CLAIM is a finding, CLAIMED is information ----------
+
+HOST = "h1"
+
+
+def _claim(pid=4242, host=HOST, kind="build") -> Claim:
+    return Claim(kind=kind, holder="me@h1:build", pid=pid, host=host, time=1000.0)
+
+
+def _claimed_state(dirty: bool) -> tuple[RepoState, Worktree]:
+    w = wt("x", "feature/x")
+    s = state(["feature/x"], live=["x"], worktrees=[w])
+    s.dirty = {w.path: dirty, "/r": False}
+    return s, w
+
+
+def _classify(s, claims, alive):
+    return [f.line() for f in census.classify(s, claims=claims, host=HOST, alive=alive)]
+
+
+def test_stale_claim_dead_holder_over_a_dirty_tree():
+    s, w = _claimed_state(dirty=True)
+    got = _classify(s, {w.path: _claim()}, alive=lambda pid: False)
+    assert got[0] == f"DIRTY {w.path} uncommitted changes"  # STALE-CLAIM follows DIRTY
+    assert len(got) == 2 and got[1].startswith(f"STALE-CLAIM {w.path} build ")
+
+
+def test_no_stale_claim_over_a_clean_tree():
+    s, w = _claimed_state(dirty=False)
+    assert _classify(s, {w.path: _claim()}, alive=lambda pid: False) == []
+
+
+def test_no_stale_claim_when_the_holder_is_live():
+    s, w = _claimed_state(dirty=True)
+    got = _classify(s, {w.path: _claim()}, alive=lambda pid: True)
+    assert got == [f"DIRTY {w.path} uncommitted changes"]
+
+
+def test_no_stale_claim_for_a_claim_from_another_host_or_without_a_pid():
+    s, w = _claimed_state(dirty=True)
+    for claim in (_claim(host="other"), _claim(pid=None)):
+        got = _classify(s, {w.path: claim}, alive=lambda pid: False)
+        assert got == [f"DIRTY {w.path} uncommitted changes"]
+
+
+def test_claimed_line_shows_worktree_kind_and_age():
+    got = census.claimed_lines({"/r/.worktrees/x": _claim()}, now=1090.0)
+    assert got == ["CLAIMED /r/.worktrees/x build 90s"]
+
+
+def _no_stale(run: subprocess.CompletedProcess) -> list[str]:
+    return [ln for ln in run.stdout.splitlines() if ln != census.STALE]  # `gh` may not read a temp repo
+
+
+def _write_dead_claim(work: Path) -> None:
+    dead = subprocess.Popen([sys.executable, "-c", "pass"])
+    dead.wait()
+    claim = {"kind": "build", "holder": "me@h:build", "pid": dead.pid, "host": socket.gethostname(),
+             "time": time.time() - 30}
+    (work / ".git" / "claim").write_text(json.dumps(claim))
+
+
+def test_claimed_lines_only_with_the_claims_flag_and_never_counted(tmp_path):
+    _, work, env = _make_repo(tmp_path)
+    _write_dead_claim(work)
+    plain = _census(work, env)
+    assert not any(ln.startswith("CLAIMED") for ln in plain.stdout.splitlines())
+    shown = _census(work, env, "--claims")
+    claimed = [ln for ln in shown.stdout.splitlines() if ln.startswith("CLAIMED")]
+    assert len(claimed) == 1 and claimed[0].startswith(f"CLAIMED {work} build 3")
+    assert "branches: clean" in shown.stdout.splitlines()  # claims are information, not findings
+    summary = _census(work, env, "--summary", "--claims")
+    assert _no_stale(summary) == ["branches: clean"]
+
+
+def test_stale_claim_through_the_script_over_a_dirty_tree(tmp_path):
+    _, work, env = _make_repo(tmp_path)
+    _write_dead_claim(work)
+    (work / "f.txt").write_text("x")
+    out = _no_stale(_census(work, env))
+    assert [ln.split()[0] for ln in out] == ["DIRTY", "STALE-CLAIM"]
+    assert out[1].startswith(f"STALE-CLAIM {work} build ")
+    assert _no_stale(_census(work, env, "--summary")) == ["branches: 2 findings, run make branches"]
