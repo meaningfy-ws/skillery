@@ -53,43 +53,43 @@ Impact lines from `gitnexus impact`, index 62 commits behind HEAD on 2026-12-16.
 
 ## 3. Planning and delivery text
 
-- [ ] 3.1 Shrink `epic-planning` and add its shapes · D-6 · D-7 · D-8 · D-12 · DEC-2 · DEC-10 · DEC-11 · small 60
+- [x] 3.1 Shrink `epic-planning` and add its shapes · D-6 · D-7 · D-8 · D-12 · DEC-2 · DEC-10 · DEC-11 · small 60
   Files: `skills/epic-planning/SKILL.md`, `skills/epic-planning/references/plan-shapes.md`
   Steps: one session with `/compact` (D-8); the narrow checks and `make lint` before gate run 1 (D-12); history to the log;
   parked EPICs; skeletons and the four rules in the reference, generic rules cited.
   Keep: steps 1 to 8, the appetite table. Done when: SKILL.md is under 16,797 bytes and
   `prose_budget` passes (body and references at most 24,576).
-- [ ] 3.2 One session in `epic-planner` · D-8 · DEC-2 · small 15
+- [x] 3.2 One session in `epic-planner` · D-8 · DEC-2 · small 15
   Files: `agents/epic-planner.md`, `tests/features/agents/epic-planner.feature`, `tests/trigger_probes.yaml`
   Steps: replace "Shaping and planning are two sessions" with the `@manual` scenario "the planner
   asks for /compact at the shape-to-plan boundary" (proof 4); then description, contract, refusals.
   Done when: `make bundles`, `make skill-inventory` and `make lint` leave no diff.
-- [ ] 3.3 Proposal template · D-6 · DEC-7 · small 20
+- [x] 3.3 Proposal template · D-6 · DEC-7 · small 20
   Files, under `skills/project-setup/assets/openspec-schema/meaningfy/`: `templates/proposal.md`, `schema.yaml`
   Steps: Why before Appetite; one-line Parents; the DEC skeleton; What Changes and Impact as pointers.
   Keep: `## Why`, `## What Changes`. Done when: `make bundles` leaves no diff and a scratch change
   from the template passes `openspec validate --strict`.
-- [ ] 3.4 Design and tasks templates · D-5 · D-6 · DEC-7 · small 25
+- [x] 3.4 Design and tasks templates · D-5 · D-6 · DEC-7 · small 25
   Files, under the same folder: `templates/design.md`, `templates/tasks.md`, `schema.yaml`
   Steps: D-n and task skeletons; invariant `none`; tasks cite `D-n`; no `## Delivery decisions`.
   Done when: as 3.3.
-- [ ] 3.5 Delivery decisions to the log in `epic-delivery` · D-5 · DEC-6 · small 10
+- [x] 3.5 Delivery decisions to the log in `epic-delivery` · D-5 · DEC-6 · small 10
   Files: `skills/epic-delivery/SKILL.md`, `skills/epic-delivery/references/stage-loop.md`
   Keep: the stage loop. Done when: neither file places `## Delivery decisions` in `design.md`.
-- [ ] 3.6 The same for the reviewer · D-5 · small 10
+- [x] 3.6 The same for the reviewer · D-5 · small 10
   Files: `agents/code-reviewer.md`, `tests/features/agents/code-reviewer.feature`, `skills/meaningfy-code-review/SKILL.md`
   Steps: the scenario first (`D-3` read from `evidence/decisions-log.md`); then the two texts.
   Done when: `make lint` is green.
-- [ ] 3.7 The same in the hand-over and the retrospective · D-5 · small 5
+- [x] 3.7 The same in the hand-over and the retrospective · D-5 · small 5
   Files: `skills/epic-delivery/assets/templates/handover.md`, `skills/session-retrospective/SKILL.md`
   Done when: as 3.5.
-- [ ] 3.8 The same in the features · D-5 · small 5
+- [x] 3.8 The same in the features · D-5 · small 5
   Files: `tests/features/epic-delivery.feature`, `tests/features/initiative-flow.feature`
   Done when: as 3.5.
-- [ ] 3.9 The same in the docs; changelog · D-5 · small 10
+- [x] 3.9 The same in the docs; changelog · D-5 · small 10
   Files: `docs/development/workflows.md`, `docs/development/mods.md`, `CHANGELOG.md`
   Done when: `grep -rn 'Delivery decisions' skills agents docs tests` names no `design.md` home.
-- [ ] 3.10 Make both checks blocking; list the pending changes · D-2 · small 15
+- [x] 3.10 Make both checks blocking; list the pending changes · D-2 · small 15
   Files: `tools/repo_lint/registry.yaml`, `openspec/changes/.lean-migration-pending`
   Steps: list every active change but this one; set both rows `blocking`, drop owner and due.
   Done when: `make validate` is green.
@@ -113,7 +113,7 @@ Impact lines from `gitnexus impact`, index 62 commits behind HEAD on 2026-12-16.
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8 · [ ] 3.9 · [ ] 3.10 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 3.8 · [x] 3.9 · [x] 3.10 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3
 
 Stages: 1, 2 and 3 are task groups 1 to 3; stage 4 is one PR per 4.1, then 4.2 and 4.3 together.
 

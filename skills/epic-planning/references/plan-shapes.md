@@ -18,6 +18,7 @@ The skeletons of the shaped files. Shaped files hold what is true now; history g
 - **Log line** (`evidence/decisions-log.md`, under `## Shaping and planning` or
   `## Delivery decisions`): `<date> · <id> · <what changed> · <why>`; a delivery `D-n` ends with its
   undo.
+- **Another change's id**: its name in backticks, then the id (`` `orca-binding` DEC-9 ``).
 - **Parked EPIC**: keep `proposal.md`, `inputs/`, `evidence/` and `specs/`; delete `design.md` and
   `tasks.md`; write under the title `**Parked:** <date>. Resumes when <condition>.`; the rest of a
   deferral note goes to the log. Re-derive the PLAN on resume; git keeps the gated one.
@@ -29,4 +30,4 @@ The skeletons of the shaped files. Shaped files hold what is true now; history g
 3. Put three or more parallel items in a list or a table.
 4. Order every entry problem, decision, consequence.
 
-Every other writing rule is `technical-writing`'s and `writing-antipatterns`'s, cited, not restated.
+Other writing rules: `technical-writing`, `writing-antipatterns`.
