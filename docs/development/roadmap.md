@@ -38,7 +38,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 1 | [`branch-discipline`](../../openspec/changes/branch-discipline/proposal.md) | LARGE | none | gated 9.1 | — | One EPIC, one branch, one worktree in one place; a census of strays, a close-out at archive, a roadmap merge driver and worktree setup. |
 | 1 | [`roadmap-status-label`](../../openspec/changes/roadmap-status-label/proposal.md) | SMALL | none | shaped | — | The roadmap labels a deferred EPIC deferred and one that waits for another EPIC waiting, not delivering. |
 | 2 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | `branch-discipline` | gated 9.2 | — | A Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast. |
-| 1 | [`lean-shaping-planning`](../../openspec/changes/lean-shaping-planning/proposal.md) | — | none | delivering stage 2 of 4 | — | Lean EPICs and PLANs, shaped and planned in one session; one budget per change, a necessity item in the gate, and the active changes migrated. |
+| 1 | [`lean-shaping-planning`](../../openspec/changes/lean-shaping-planning/proposal.md) | — | none | delivering stage 3 of 4 | — | Lean EPICs and PLANs, shaped and planned in one session; one budget per change, a necessity item in the gate, and the active changes migrated. |
 | 2 | `roadmap-projection` | MEDIUM | `roadmap-spine` | candidate | — | Project the roadmap into spine-wired projects (OQ-2). |
 | 2 | `acceptance-report` | SMALL | `initiative-flow` | candidate | — | At an EPIC's close, a plain-language report in `evidence/acceptance-report.md` (what, how, decisions to vet, demo and its assessment, measures) in a close PR before the owner's accept; moves the rule from the Orca bot's prompt into `epic-delivery`. |
 
@@ -124,7 +124,7 @@ flowchart LR
     n10["roadmap-spine<br/>archived 2026-12-15"]
     n11["roadmap-status-label<br/>shaped"]
     n12["roadmap-dates<br/>gated 9.2"]
-    n13["lean-shaping-planning<br/>delivering stage 2 of 4"]
+    n13["lean-shaping-planning<br/>delivering stage 3 of 4"]
     n14["roadmap-projection<br/>candidate"]
     n15["acceptance-report<br/>candidate"]
   end
@@ -209,7 +209,7 @@ gantt
   roadmap-spine · archived 2026-12-15 :done, t10, 0, 3d
   roadmap-status-label · shaped :t11, 0, 2d
   roadmap-dates · gated 9.2 :t12, 432000, 3d
-  lean-shaping-planning · delivering stage 2 of 4 :active, t13, 0, 1d
+  lean-shaping-planning · delivering stage 3 of 4 :active, t13, 0, 1d
   roadmap-projection · candidate :t14, 259200, 3d
   acceptance-report · candidate :t15, 259200, 2d
   section Token economy, after the MVP (candidates, no proposal yet)

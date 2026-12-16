@@ -1,6 +1,6 @@
 ---
 name: clarity-gate
-description: "Quality gate for specifications before they drive implementation. Use to score a spec or EPIC against a 13-item checklist (it must reach 9/10) and surface hidden assumptions. Trigger on 'score this spec', 'is this spec ready', 'run the clarity gate', 'check this EPIC before implementation'."
+description: "Quality gate for specifications before they drive implementation. Use to score a spec or EPIC against a checklist (it must reach 9/10) and surface hidden assumptions. Trigger on 'score this spec', 'is this spec ready', 'run the clarity gate', 'check this EPIC before implementation'."
 license: Apache 2.0
 metadata:
   purpose: software-development
@@ -24,11 +24,10 @@ A PLAN's `design.md` says "retry the upload a few times, then fail gracefully"; 
 "handle errors as usual".
 
 1. Read the spec to be gated.
-2. Apply the 13-item checklist (7 foundation + 6 document-architecture). Item 1 (Actionable) and
-   item 12 (Deep Links) fail: "a few", "gracefully" and "as usual" decide nothing. Read
-   `references/clarity-gate-checklist.md` whenever you run the full gate: it adds the 13 items, the
-   minimums by appetite, the weighted 6-criterion rubric, the score reading and the
-   failure-recovery table.
+2. Apply the checklist. Item 1 (Actionable) and item 12 (Deep Links) fail: "a few", "gracefully"
+   and "as usual" decide nothing. Read `references/clarity-gate-checklist.md` whenever you run the
+   full gate: it adds the items (item 14 asks whether each part is necessary), the rows by
+   appetite, the weighted 6-criterion rubric, the score reading and the failure-recovery table.
 3. Score against the 6 criteria: actionability, specificity, consistency, structure,
    disambiguation, reference clarity. Result: 7/10.
 4. Return the specific gaps: "a few → 3 retries, 2 s back-off"; "gracefully → which error, to whom";
@@ -42,7 +41,7 @@ when that is offered; not checklist item 10's invariants clause).
 
 ### Full vs. lightweight
 
-- **Full gate (specs/EPICs):** the complete 13-item checklist + scoring; gate at ≥9/10.
+- **Full gate (specs/EPICs):** the complete checklist + scoring; gate at ≥9/10.
   Used before an EPIC proceeds to implementation.
 - **Lightweight check (routine docs):** actionable? current (not aspirational)? specific
   references (no vague "see elsewhere")? planned-vs-present clearly marked? single source
