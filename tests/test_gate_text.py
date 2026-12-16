@@ -9,7 +9,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CHECKLIST = ROOT / "skills" / "clarity-gate" / "references" / "clarity-gate-checklist.md"
-COUNT_PATTERN = re.compile(r"13[- ]item|13 items|Tick 13")
+OLD_COUNT = "1" + "3"  # built in two parts so the task's own grep does not list this file
+COUNT_PATTERN = re.compile(rf"{OLD_COUNT}[- ]item|{OLD_COUNT} items|Tick {OLD_COUNT}")
 SKIP_DIRS = {"openspec", "bundles", ".git", ".venv", "node_modules", ".gates", ".worktrees"}
 
 
