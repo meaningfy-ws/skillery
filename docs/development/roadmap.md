@@ -15,7 +15,6 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 3 | [`workflow-contract`](../../openspec/changes/workflow-contract/proposal.md) | VERY LARGE | `lint-contract` | delivered | — | One workflow file shared by the skill prose, navigator and Orca, and installed bundles declare their dependencies (merged in from dependency-lint, 2026-12-16). |
 | 4 | [`phase-opponents`](../../openspec/changes/phase-opponents/proposal.md) | LARGE | `workflow-contract` | gated 9.2 | — | Every phase of the release, documentation, devops, architecting and modelling workflows names a real opponent with a cited source (merged from release-, docs-, devops- and design-opponents, 2026-12-16). |
 
 ### Deferred EPICs
@@ -33,6 +32,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 1 | [`economy-rules`](../../openspec/changes/archive/2026-12-15-economy-rules/) | LARGE | none | archived 2026-12-15 | — | The token-economy rules get their owners in the repository. |
 | 2 | [`lint-contract`](../../openspec/changes/archive/2026-12-15-lint-contract/) | MEDIUM | `economy-rules` | archived 2026-12-15 | — | A check contract and its harness for the repository lint. |
 | 3 | [`skill-types`](../../openspec/changes/archive/2026-12-16-skill-types/) | LARGE | `lint-contract` | archived 2026-12-16 | — | The four skill types and their facets, migrated across all skills and agents. |
+| 3 | [`workflow-contract`](../../openspec/changes/archive/2026-12-16-workflow-contract/) | VERY LARGE | `lint-contract` | archived 2026-12-16 | — | One workflow file shared by the skill prose, navigator and Orca, and installed bundles declare their dependencies (merged in from dependency-lint, 2026-12-16). |
 | 3 | [`agent-contract`](../../openspec/changes/archive/2026-12-15-agent-contract/) | LARGE | `lint-contract` | archived 2026-12-15 | — | One-stage scope for the delivery agents and a schema for agent files. |
 
 ## Evidence and review
@@ -93,9 +93,14 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`roadmap-status-label`](../../openspec/changes/roadmap-status-label/proposal.md) | SMALL | none | shaped | — | The roadmap labels a deferred EPIC deferred and one that waits for another EPIC waiting, not delivering. |
-| 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | gated 9.2 | — | A Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast. |
 | 2 | `roadmap-projection` | MEDIUM | `roadmap-spine` | candidate | — | Project the roadmap into spine-wired projects (OQ-2). |
 | 1 | [`epic-portfolio-review`](../../openspec/changes/epic-portfolio-review/proposal.md) | LARGE | none | gated 9.2 | — | Review all open EPICs together against the facts; merge or defer them into executable EPICs on the owner's decision. |
+
+### Deferred EPICs
+
+| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
+|---|---|---|---|---|---|---|
+| 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | gated 9.2 | — | Deferred 2026-12-17 (owner): a Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast. |
 
 ### Implemented EPICs
 
@@ -139,7 +144,7 @@ flowchart LR
     n0["economy-rules<br/>archived 2026-12-15"]
     n1["lint-contract<br/>archived 2026-12-15"]
     n2["skill-types<br/>archived 2026-12-16"]
-    n3["workflow-contract<br/>delivered"]
+    n3["workflow-contract<br/>archived 2026-12-16"]
     n4["agent-contract<br/>archived 2026-12-15"]
     n5["phase-opponents<br/>gated 9.2"]
     n6["dependency-lint<br/>gated 9.0"]
@@ -223,7 +228,7 @@ gantt
   economy-rules · archived 2026-12-15 :done, t0, 0, 5d
   lint-contract · archived 2026-12-15 :done, t1, 432000, 3d
   skill-types · archived 2026-12-16 :done, t2, 691200, 5d
-  workflow-contract · delivered :active, t3, 691200, 8d
+  workflow-contract · archived 2026-12-16 :done, t3, 691200, 8d
   agent-contract · archived 2026-12-15 :done, t4, 691200, 5d
   phase-opponents · gated 9.2 :t5, 1382400, 5d
   dependency-lint · gated 9.0 :t6, 1382400, 5d
