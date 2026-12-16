@@ -20,7 +20,7 @@ REQUIRED: dict[str, tuple[str, ...]] = {
     "skills/epic-delivery/SKILL.md": (
         "on its own branch",
         "never holds the only copy",
-        "of archived epics",
+        "reported and never cleaned up",
     ),
     "skills/epic-delivery/assets/templates/handover.md": ("on <branch>:", "only what blocks the next stage"),
     "skills/meaningfy-git-workflow/SKILL.md": ("names openspec/changes/<id>",),

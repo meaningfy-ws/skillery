@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""`closeout.py <id>`: the close-out at archive (`branch-discipline` D-4, INV-3; `roadmap-lead` D-8).
+
+Run on the main checkout after the archive PR has merged. It removes the worktrees `<id>` and
+`<id>--t<n>-<m>`, deletes `feature/<id>` and `feature/<id>-t<n>-<m>` locally and on `origin`, and
+prunes. `plan` is pure: with any hazard (the id not archived, the remote not read, a commit that
+exists nowhere else, a dirty tree, another session's live claim, the cwd inside a target, a target
+checked out in the main checkout) it plans nothing and names each reason. The run re-reads the state
+and re-plans before each delete, so a commit or a claim made after the first plan stops it. A second
+run finds nothing. Exit codes: 0 done or nothing to do, 1 refused, 2 usage or environment failure.
+Standard library only.
+"""
+
+import argparse
+import re
+import socket
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable, Optional
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from branch_state import GitError, RepoState, _git, _ref_exists, fetch_prune, read  # noqa: E402
+from census import read_claims  # noqa: E402
+from worktree_claim import Claim, caller_pid, is_live, pid_alive  # noqa: E402
+
+_ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+ORDER = ("worktree", "local", "remote")
+
+
+@dataclass(frozen=True)
+class Action:
+    kind: str  # worktree | local | remote
+    ref: str  # a worktree path or a branch name
+
+    def line(self) -> str:
+        if self.kind == "worktree":
+            return f"remove worktree {self.ref}"
+        if self.kind == "local":
+            return f"delete branch {self.ref}"
+        return f"delete remote branch origin/{self.ref}"
+
+
+@dataclass
+class Plan:
+    actions: list[Action] = field(default_factory=list)
+    refusals: list[str] = field(default_factory=list)
+
+
+def is_target_branch(cid: str, name: str, live_ids: set[str]) -> bool:
+    """`feature/<id>` or a task branch `feature/<id>-t<n>-<m>` that is not itself a live EPIC's."""
+    if name == f"feature/{cid}":
+        return True
+    m = re.fullmatch(rf"feature/({re.escape(cid)}-t\d+-\d+)", name)
+    return bool(m) and m.group(1) not in live_ids
+
+
+def is_target_worktree(cid: str, name: str) -> bool:
+    return name == cid or re.fullmatch(rf"{re.escape(cid)}--t\d+-\d+", name) is not None
+
+
+def _inside(cwd: str, path: str) -> bool:
+    return cwd == path or cwd.startswith(path.rstrip("/") + "/")
+
+
+def plan(
+    cid: str,
+    state: RepoState,
+    *,
+    claims: dict[str, Claim],
+    remote_unmerged: set[str],
+    cwd: str,
+    caller_pid: Optional[int],
+    host: str,
+    alive: Callable[[int], bool] = pid_alive,
+    fetched: bool = True,
+    head_unmerged: Optional[dict[str, int]] = None,
+) -> Plan:
+    """What the close-out of `cid` deletes, or why it deletes nothing. Pure: the facts are arguments.
+
+    `head_unmerged` maps a worktree path to the commits of its HEAD not in `origin/develop`: a
+    detached worktree (a rebase or bisect too) holds work no branch check sees (F-1). A worktree is a
+    target on a target branch, or by name when detached; by name on another branch it is not (F-5)."""
+    branches = {b for b in state.branches if is_target_branch(cid, b, state.live_ids)}
+    trees = [w for w in state.worktrees if not w.is_main
+             and (w.branch in branches or (w.branch is None and is_target_worktree(cid, w.name)))]
+    head_unmerged = head_unmerged or {}
+    refusals: list[str] = []
+    if not fetched:
+        refusals.append("REMOTE-UNREAD origin could not be fetched")
+    if cid in state.live_ids or cid not in state.archived_ids:
+        refusals.append(f"NOT-ARCHIVED {cid} has no archive/<date>-{cid} folder or is still live")
+    for w in state.worktrees:
+        if w.is_main and w.branch in branches:
+            refusals.append(f"CHECKED-OUT {w.path} {w.branch} is the main checkout's branch")
+    for w in sorted(trees, key=lambda w: w.path):
+        if state.dirty.get(w.path):
+            refusals.append(f"DIRTY {w.path} has uncommitted changes")
+        claim = claims.get(w.path)
+        own = (caller_pid is not None and claim is not None and claim.pid == caller_pid
+               and claim.host == host)  # a pid number is identity on this host only (F-3)
+        if claim and not own and is_live(claim, host, alive):
+            refusals.append(f"CLAIMED {w.path} held by {claim.holder} ({claim.kind})")
+        n = head_unmerged.get(w.path, 0)
+        if w.branch is None and n:
+            refusals.append(f"UNIQUE-WORK {w.path} detached HEAD has {n} commit{'s' if n > 1 else ''} not in origin/develop")
+        if _inside(cwd, w.path):
+            refusals.append(f"CWD {w.path} contains the current directory")
+    for b in sorted(branches & state.local_branches):
+        n = state.unique.get(b, 0)
+        if n:
+            refusals.append(f"UNIQUE-WORK {b} {n} commit{'s' if n > 1 else ''} on neither origin/{b} nor origin/develop")
+    for b in sorted(branches & state.remote_branches & remote_unmerged):
+        refusals.append(f"UNMERGED origin/{b} is not contained in origin/develop")
+    if refusals:
+        return Plan(refusals=refusals)
+    actions = [Action("worktree", w.path) for w in sorted(trees, key=lambda w: w.path)]
+    actions += [Action("local", b) for b in sorted(branches & state.local_branches)]
+    actions += [Action("remote", b) for b in sorted(branches & state.remote_branches)]
+    return Plan(actions=actions)
+
+
+# --- reading and running --------------------------------------------------------------------------
+
+def remote_unmerged(repo: Path, names: set[str]) -> set[str]:
+    """Remote branches whose tip is not contained in `origin/develop` (all of them without it)."""
+    if not _ref_exists(repo, "refs/remotes/origin/develop"):
+        return set(names)
+    return {
+        n for n in names
+        if _git(repo, "merge-base", "--is-ancestor", f"refs/remotes/origin/{n}",
+                "refs/remotes/origin/develop", check=False).returncode != 0
+    }
+
+
+def _no_prs(_repo: Path) -> list[str]:
+    return []
+
+
+def worktree_heads(repo: Path) -> dict[str, str]:
+    """Each worktree's HEAD commit by path, from `git worktree list --porcelain` (detached ones too)."""
+    heads: dict[str, str] = {}
+    path = None
+    for line in _git(repo, "worktree", "list", "--porcelain").stdout.splitlines():
+        if line.startswith("worktree "):
+            path = line[len("worktree "):]
+        elif line.startswith("HEAD ") and path is not None:
+            heads[path] = line[len("HEAD "):]
+    return heads
+
+
+def head_unmerged(repo: Path, heads: dict[str, str]) -> dict[str, int]:
+    """Commits of each HEAD not contained in `origin/develop` (all of them without it)."""
+    base = ["^refs/remotes/origin/develop"] if _ref_exists(repo, "refs/remotes/origin/develop") else []
+    out: dict[str, int] = {}
+    for path, sha in heads.items():
+        r = _git(repo, "rev-list", "--count", sha, *base, check=False)
+        out[path] = int(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip().isdigit() else 1
+    return out
+
+
+def current_plan(repo: Path, cid: str, *, fetched: bool, cwd: str, pid: Optional[int]) -> Plan:
+    state = read(repo, _no_prs)
+    remote = {b for b in state.remote_branches if is_target_branch(cid, b, state.live_ids)}
+    heads = {p: s for p, s in worktree_heads(repo).items()
+             if any(w.path == p and not w.is_main for w in state.worktrees)}
+    return plan(cid, state, claims=read_claims(state), remote_unmerged=remote_unmerged(repo, remote),
+                cwd=cwd, caller_pid=pid, host=socket.gethostname(), fetched=fetched,
+                head_unmerged=head_unmerged(repo, heads))
+
+
+def execute(repo: Path, action: Action) -> None:
+    if action.kind == "worktree":
+        _git(repo, "worktree", "remove", action.ref)
+    elif action.kind == "local":
+        _git(repo, "branch", "-D", action.ref)  # -D after plan's own check: a lagging develop makes -d refuse
+    else:
+        # Leased on the tip this plan read: a commit pushed since the fetch makes the push fail (F-4).
+        sha = _git(repo, "rev-parse", f"refs/remotes/origin/{action.ref}").stdout.strip()
+        _git(repo, "push", "--quiet", f"--force-with-lease=refs/heads/{action.ref}:{sha}",
+             "origin", f":refs/heads/{action.ref}")
+
+
+def _between(_first: Plan) -> None:
+    """A seam for the race test: runs after the first plan, before the first delete."""
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="Remove an archived EPIC's worktrees and branches.")
+    parser.add_argument("id", help="the archived change id")
+    parser.add_argument("--repo", default=".", help="the main checkout (default: cwd)")
+    parser.add_argument("--dry-run", action="store_true", help="print the plan and delete nothing")
+    args = parser.parse_args(argv)
+    if not _ID.match(args.id):
+        print(f"close-out: not a change id: {args.id!r}", file=sys.stderr)
+        return 2
+    repo, cwd = Path(args.repo).resolve(), str(Path.cwd().resolve())
+    try:
+        pid = caller_pid()
+        fetched = fetch_prune(repo)
+        first = current_plan(repo, args.id, fetched=fetched, cwd=cwd, pid=pid)
+        if not first.refusals and not first.actions:
+            print(f"close-out {args.id}: nothing to do")
+            return 0
+        if args.dry_run or first.refusals:
+            for line in first.refusals:
+                print(f"refused: {line}", file=sys.stderr)
+            for a in first.actions:
+                print(a.line())
+            if first.actions:
+                print("prune worktrees")
+            return 1 if first.refusals else 0
+        _between(first)
+        done = 0
+        while True:  # re-read and re-plan before each delete (INV-3, the race)
+            now = current_plan(repo, args.id, fetched=True, cwd=cwd, pid=pid)
+            if now.refusals:
+                for line in now.refusals:
+                    print(f"refused: {line}", file=sys.stderr)
+                print(f"close-out {args.id}: stopped after {done} deletions", file=sys.stderr)
+                return 1
+            if not now.actions:
+                break
+            action = min(now.actions, key=lambda a: ORDER.index(a.kind))
+            execute(repo, action)
+            print(action.line())
+            done += 1
+        _git(repo, "worktree", "prune")
+        print("prune worktrees")
+        return 0
+    except (GitError, OSError) as exc:
+        print(f"close-out: git failed: {str(exc).splitlines()[0] if str(exc) else exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

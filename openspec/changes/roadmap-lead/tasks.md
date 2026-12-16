@@ -87,23 +87,23 @@
 
 ## 5. Stage 5: the close
 
-- [ ] 5.1 Plan the close-out and refuse unsafe ones · D-8 · small 80
+- [x] 5.1 Plan the close-out and refuse unsafe ones · D-8 · small 80
   Files: `<gw>/scripts/closeout.py`, `tests/test_branch_closeout.py`
   Steps: as `BD` 3.1, with the property for `BD` INV-3.
   Keep: nothing is deleted on any refusal. Done when: the property and the race example pass. Impact: new symbols only.
-- [ ] 5.2 Run the close-out · D-8 · small 40
+- [x] 5.2 Run the close-out · D-8 · small 40
   Files: `<gw>/scripts/closeout.py`, `tests/test_branch_closeout.py`
   Steps: as `BD` 3.2.
   Keep: idempotent. Done when: the second run finds nothing. Impact: new symbols only.
-- [ ] 5.3 Move the acceptance report into the close · D-8 · DEC-10
+- [x] 5.3 Move the acceptance report into the close · D-8 · DEC-10
   Files: `<ed>/references/stage-loop.md`, `<ed>/references/verification-validation.md`
   Steps: replace "After the last build stage … accept, docs and archive follow in the same session" with D-8: the report's sections, the close PR, and the `accept` and `reject` replies.
   Keep: the demo rule stays in `verification-validation.md`. Done when: `make lint` is green. Impact: none.
-- [ ] 5.4 Cite the branch mechanics in the close · D-2 · DEC-9
+- [x] 5.4 Cite the branch mechanics in the close · D-2 · DEC-9
   Files: `<ed>/SKILL.md`, `<ed>/references/stage-loop.md`
   Steps: as `BD` 3.3.
   Keep: `grep` finds no location, prefix or deletion rule in `<ed>`. Done when: `make lint` is green. Impact: none.
-- [ ] 5.5 Brief parallel builders on task branches · D-2 · DEC-9
+- [x] 5.5 Brief parallel builders on task branches · D-2 · DEC-9
   Files: `<ed>/references/team-and-briefs.md`, `<ed>/references/stage-loop.md`
   Steps: as `BD` 3.4.
   Keep: rules by citation. Done when: `make lint` is green. Impact: none.

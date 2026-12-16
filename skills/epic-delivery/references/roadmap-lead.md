@@ -11,8 +11,8 @@ One session runs on each trigger (a merge, or the hourly tick). It does one item
 
 1. **Precheck.** Run `scripts/lead-precheck.py ... --peek`. It prints one item line or nothing. With
    nothing, end in one line. It reads and never claims; the session claims. (D-4)
-2. **Worktree and claim.** Create `.worktrees/<id>` on `feature/<id>` when it is missing (per
-   `meaningfy-git-workflow`). Take the claim there before the first write, `take <kind> --task
+2. **Worktree and claim.** Create the EPIC's worktree and branch when they are missing, where
+   and as `meaningfy-git-workflow` says. Take the claim there before the first write, `take <kind> --task
    <task>`, with kind `plan` or `stage`. If it is refused, end with one line naming the holder. Then
    bring the worktree up to date with the base. (D-2, D-6)
 3. **Act on the item kind.**
