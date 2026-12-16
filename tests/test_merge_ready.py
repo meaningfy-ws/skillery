@@ -199,6 +199,17 @@ def test_a_note_with_an_open_question_is_refused_by_name(world):
     assert err.startswith("not ready to merge:") and "## Open" in err and "Which option?" in err
 
 
+def test_a_trailing_space_or_crlf_on_the_open_heading_does_not_hide_the_question(world):
+    repo = world["repo"]
+    for suffix in (" ", "\r"):
+        (repo / "openspec/changes/x/handover.md").write_text(f"## Open{suffix}\nWhich?\n\n## Next\nt\n")
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-qm", "n")
+        head = _git(repo, "rev-parse", "HEAD")
+        code, merged, err = _run({**world, "tail": head}, "local-gates", dict(head="tail", gate=world["moved"]))
+        assert (code, merged) == (1, False) and "Which?" in err
+
+
 def test_a_note_whose_open_section_is_none_merges(world):
     code, merged, _ = _run(world, "local-gates", dict(head="closed_note", gate=world["moved"]))
     assert (code, merged) == (0, True)

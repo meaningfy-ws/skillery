@@ -37,7 +37,7 @@ note=$(git ls-tree --full-tree "$sha" -- "openspec/changes/$id/handover.md") || 
 # A note with a question still under `## Open` is no merge (INV-3); a note without that section is not a stage note.
 if [ -n "$note" ]; then
   open=$(git show "$sha:openspec/changes/$id/handover.md" |
-    awk '/^## /{on = ($0 == "## Open"); next} on && NF {print}' | tr '\n' ' ')
+    awk '{sub(/[ \t\r]+$/, "")} /^## /{on = ($0 == "## Open"); next} on && NF {print}' | tr '\n' ' ')
   open=${open%% }
   shopt -s nocasematch
   [[ -z $open || $open == none || $open == none. ]] || refuse "the hand-over note has an open question under ## Open: $open"

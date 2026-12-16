@@ -131,8 +131,8 @@ def world(tmp_path):
     return World(tmp_path)
 
 
-def pr(n, id_, body=None, head=None, draft=False):
-    return {"number": n, "isDraft": draft, "headRefName": head or f"feature/{id_}",
+def pr(n, id_, body=None, head=None, draft=False, fork=False):
+    return {"number": n, "isDraft": draft, "isCrossRepository": fork, "headRefName": head or f"feature/{id_}",
             "body": body if body is not None else f"Plan. openspec/changes/{id_}"}
 
 
@@ -251,6 +251,13 @@ def test_a_bad_claim_script_exits_two(world):
     assert proc.returncode == 2 and proc.stderr.startswith("lead-precheck:")
 
 
+def test_a_pruned_worktree_does_not_stop_the_precheck(world):
+    world.base(["a"], epic_files("a"))
+    wt = world.worktree("a")
+    shutil.rmtree(wt)
+    assert world.run("--peek")[:2] == (0, "a 1 1.1 ready")
+
+
 def test_the_precheck_writes_nothing_to_the_repo(world):
     world.base(["a"], epic_files("a"))
     before = git(world.repo, "status", "--porcelain", "--ignored")
@@ -280,6 +287,7 @@ def test_a_plan_pr_is_not_counted_by_max_live(world):
 
 @pytest.mark.parametrize("name,kw,files", [
     ("draft", dict(draft=True), {}),
+    ("from a fork", dict(fork=True), {}),
     ("head is not feature/<id>", dict(head="fix/p"), {}),
     ("head names another change", dict(head="feature/other"), {}),
     ("body does not name the change", dict(body="Plan"), {}),

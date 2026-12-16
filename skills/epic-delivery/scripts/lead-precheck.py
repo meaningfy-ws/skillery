@@ -120,7 +120,7 @@ def worktree_reasons(repo: Path, claim_script: str) -> dict[str, set[str]]:
     for line in run(["git", "worktree", "list", "--porcelain"], repo).splitlines() + [""]:
         if line.startswith("worktree "):
             path = line[len("worktree "):]
-        elif line.startswith("branch refs/heads/feature/") and path:
+        elif line.startswith("branch refs/heads/feature/") and path and os.path.isdir(path):  # a pruned one is gone
             id_ = line[len("branch refs/heads/feature/"):]
             if run(["git", "-C", path, "status", "--porcelain"]).strip():
                 reasons.setdefault(id_, set()).add("dirty")
@@ -160,7 +160,7 @@ def pr_head_file(repo: Path, sha: str, path: str) -> str | None:
 
 def eligible_plan(repo: Path, pr: dict, derive) -> str | None:
     """D-5: the id of a plan PR that passes every check on its fetched head, else None."""
-    if pr.get("isDraft"):
+    if pr.get("isDraft") or pr.get("isCrossRepository"):  # a fork's head would run its code on the lead's host
         return None
     head = pr.get("headRefName", "")
     if not head.startswith("feature/"):
@@ -217,7 +217,7 @@ def live_set(repo: Path, claim_script: str, prs: list[dict], tree: Path, deliver
 
 def choose(repo, claim_script, base, max_live) -> str | None:
     prs = run_json(["gh", "pr", "list", "--state", "open", "--limit", "200", "--json",
-                    "number,body,headRefName,isDraft"], repo)
+                    "number,body,headRefName,isDraft,isCrossRepository"], repo)
     derive = load_derive(repo)
     with tempfile.TemporaryDirectory() as tmp:
         tree = Path(tmp)
