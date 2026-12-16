@@ -14,7 +14,8 @@ from pathlib import Path
 from typing import Callable, Optional
 
 ARCHIVE_DIR = "archive"
-_DATE_PREFIX = re.compile(r"^\d{4}-\d{2}-\d{2}-(?P<id>.+)$")
+_TASK_BRANCH = re.compile(r"^feature/(?P<id>.+)-t\d+-\d+$")
+_DATE_PREFIX =re.compile(r"^\d{4}-\d{2}-\d{2}-(?P<id>.+)$")
 
 
 class GitError(RuntimeError):
@@ -44,6 +45,7 @@ class RepoState:
     unique: dict[str, int] = field(default_factory=dict)  # local branch -> commits on no origin ref
     dirty: dict[str, bool] = field(default_factory=dict)  # worktree path -> uncommitted changes
     merged_into_main: set[str] = field(default_factory=set)  # release/ and hotfix/ names merged
+    merged_tasks: set[str] = field(default_factory=set)  # task branches contained in their EPIC or develop
 
     @property
     def branches(self) -> set[str]:
@@ -98,6 +100,33 @@ def unique_commits(repo: Path, branch: str) -> int:
         if _ref_exists(repo, f"refs/remotes/{other}"):
             args.append(f"^refs/remotes/{other}")
     return int(_git(repo, *args).stdout.strip() or 0)
+
+
+def fetch_prune(repo: Path) -> bool:
+    """`git fetch --prune --quiet origin`: refreshes remote-tracking refs only. False when it fails."""
+    try:
+        return _git(repo, "fetch", "--prune", "--quiet", "origin", check=False).returncode == 0
+    except GitError:
+        return False
+
+
+def merged_task_branches(repo: Path, branches: set[str]) -> set[str]:
+    """Task branches `feature/<id>-t<n>-<m>` whose tip is contained in `feature/<id>` or `develop`."""
+    merged: set[str] = set()
+    for name in branches:
+        m = _TASK_BRANCH.match(name)
+        if not m:
+            continue
+        local = f"refs/heads/{name}"
+        tip = local if _ref_exists(repo, local) else f"refs/remotes/origin/{name}"
+        parents = (f"refs/heads/feature/{m.group('id')}", f"refs/remotes/origin/feature/{m.group('id')}",
+                   "refs/heads/develop", "refs/remotes/origin/develop")
+        if any(
+            _ref_exists(repo, p) and _git(repo, "merge-base", "--is-ancestor", tip, p, check=False).returncode == 0
+            for p in parents
+        ):
+            merged.add(name)
+    return merged
 
 
 def holds_unique_work(repo: Path, branch: str) -> bool:
@@ -156,6 +185,7 @@ def read(repo: Path, pr_reader: Optional[PrReader] = None) -> RepoState:
         if Path(wt.path).is_dir():
             status = _git(Path(wt.path), "status", "--porcelain", check=False)
             state.dirty[wt.path] = status.returncode == 0 and bool(status.stdout.strip())
+    state.merged_tasks = merged_task_branches(repo, state.branches)
     main_ref = next((r for r in ("origin/main", "main") if _ref_exists(repo, r)), None)
     if main_ref:
         for name in state.branches:

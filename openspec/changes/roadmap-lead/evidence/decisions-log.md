@@ -10,3 +10,6 @@
 ## Delivery decisions
 
 2026-12-16 · D-9 · Spike rows L-1 and L-4 refuted (`evidence/spike.md`, Orca 1.4.310) · L-1: `orca worktree create` put its worktree under `~/orca/workspaces/agent-skills/`, not `<repo>/.worktrees`, so task 7.4 amends P-0012 to one place per tool (Orca's folder for Orca, `.worktrees/` for the rest, the worktree named `<id>` either way); undo: set the Worktree Location and repeat L-1, and if it verifies, 7.4 confirms P-0012 unchanged. L-4: `pr_merged` takes no base filter, so the precheck alone guards the base (the fallback of design.md D-1); task 7.1 sets no base filter on the rule.
+2026-12-16 · D-10 · The census names a branch once: a branch already reported as `DUPLICATE`, `PREFIX`, `ARCHIVED` or `TASK-MERGED` is not also `ORPHAN`, following the worked example of `branch-discipline` D-2; `DUPLICATE` is one line per extra branch or worktree · stage 2 · undo: drop the exclusion in `census.classify`.
+2026-12-16 · D-11 · Stage 2 takes no claim at Prepare, since `worktree_claim.py` is built in its task 2.6 · undo: none; stage 3 onward takes it.
+2026-12-16 · D-12 · The census prints the stale-remote line on stdout before the findings, also under `--summary` · stage 2 · undo: move it to stderr in `census.main`.

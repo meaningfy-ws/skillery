@@ -14,13 +14,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from branch_state import RepoState, Worktree, read  # noqa: E402
+from branch_state import GitError, RepoState, Worktree, fetch_prune, read  # noqa: E402
 
 BASES = ("develop", "main", "master", "releases")
 PREFIXES = ("feature/", "release/", "hotfix/")
-# The order of the table; later tasks add UNPUSHED, DIRTY, TASK-MERGED and STALE-CLAIM in place.
+# The order of the table; STALE-CLAIM is added in place by a later task.
 CODE_ORDER = ("DUPLICATE", "PREFIX", "ARCHIVED", "TASK-MERGED", "ORPHAN", "UNPUSHED", "DIRTY", "STALE-CLAIM")
 CLEAN = "branches: clean"
+STALE = "branches: remote not read, results may be stale"
 
 
 @dataclass(frozen=True)
@@ -107,12 +108,32 @@ def _orphans(state: RepoState, reported: set[str]) -> list[Finding]:
     return found
 
 
+def _task_merged(state: RepoState) -> list[Finding]:
+    return [
+        Finding("TASK-MERGED", b, "contained in its EPIC or develop")
+        for b in sorted(state.merged_tasks)
+    ]
+
+
+def _unpushed(state: RepoState) -> list[Finding]:
+    branches = sorted({w.branch for w in state.worktrees if w.branch})
+    return [Finding("UNPUSHED", b, str(state.unique[b])) for b in branches if state.holds_unique_work(b)]
+
+
+def _dirty(state: RepoState) -> list[Finding]:
+    return [
+        Finding("DIRTY", w.path, "uncommitted changes")
+        for w in sorted(state.worktrees, key=lambda w: w.path)
+        if state.dirty.get(w.path)
+    ]
+
+
 def classify(state: RepoState) -> list[Finding]:
-    """Findings in table order, then by ref. A branch already named by DUPLICATE, PREFIX or ARCHIVED
-    is not reported again as ORPHAN: one explanation per branch."""
-    dup, pre, arch = _duplicates(state), _prefixes(state), _archived(state)
-    reported = {f.ref for f in pre + arch} | {f.detail for f in dup}
-    found = dup + pre + arch + _orphans(state, reported)
+    """Findings in table order, then by ref. A branch already named by DUPLICATE, PREFIX, ARCHIVED or
+    TASK-MERGED is not reported again as ORPHAN: one explanation per branch."""
+    dup, pre, arch, task = _duplicates(state), _prefixes(state), _archived(state), _task_merged(state)
+    reported = {f.ref for f in pre + arch + task} | {f.detail for f in dup}
+    found = dup + pre + arch + task + _orphans(state, reported) + _unpushed(state) + _dirty(state)
     return sorted(found, key=lambda f: (CODE_ORDER.index(f.code), f.ref, f.detail))
 
 
@@ -120,11 +141,26 @@ def render(findings: list[Finding]) -> list[str]:
     return [f.line() for f in findings] or [CLEAN]
 
 
+def summary(findings: list[Finding]) -> str:
+    return f"branches: {len(findings)} findings, run make branches" if findings else CLEAN
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Report branch and worktree strays; changes nothing.")
     parser.add_argument("--repo", default=".", help="a checkout of the repository (default: cwd)")
+    parser.add_argument("--summary", action="store_true", help="print one line: clean, or the findings count")
     args = parser.parse_args(argv)
-    for line in render(classify(read(Path(args.repo)))):
+    repo = Path(args.repo)
+    fetched = fetch_prune(repo)  # remote-tracking refs only; a failure only makes results stale (D-3)
+    try:
+        state = read(repo)
+    except GitError as exc:
+        print(f"branches: git cannot be read: {exc}", file=sys.stderr)
+        return 2
+    if not (fetched and state.prs_read):
+        print(STALE)
+    findings = classify(state)
+    for line in [summary(findings)] if args.summary else render(findings):
         print(line)
     return 0
 

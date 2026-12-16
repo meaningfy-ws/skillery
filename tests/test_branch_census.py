@@ -127,6 +127,119 @@ def test_a_branch_is_explained_once():
     assert not any(line.startswith("ORPHAN") for line in out)
 
 
+def test_unpushed_names_the_worktree_branch_with_its_count():
+    s = state(["feature/x"], live=["x"], worktrees=[wt("x", "feature/x")])
+    s.unique = {"feature/x": 2, "feature/other": 5}
+    assert lines(s) == ["UNPUSHED feature/x 2"]
+
+
+def test_unpushed_ignores_branches_without_a_worktree():
+    s = state(["feature/x"], live=["x"])
+    s.unique = {"feature/x": 2}
+    assert lines(s) == ["branches: clean"]
+
+
+def test_dirty_worktree():
+    w = wt("x", "feature/x")
+    s = state(["feature/x"], live=["x"], worktrees=[w])
+    s.dirty = {w.path: True, "/r": False}
+    assert lines(s) == [f"DIRTY {w.path} uncommitted changes"]
+
+
+def test_task_merged():
+    s = state(["feature/x", "feature/x-t1-1"], live=["x"])
+    s.merged_tasks = {"feature/x-t1-1"}
+    assert lines(s) == ["TASK-MERGED feature/x-t1-1 contained in its EPIC or develop"]
+
+
+def test_new_findings_follow_the_table_order():
+    w = wt("x", "feature/x")
+    s = state(["feature/x", "feature/x-t1-1", "feature/lost", "feat/y"], live=["x"], worktrees=[w])
+    s.merged_tasks = {"feature/x-t1-1"}
+    s.unique = {"feature/x": 1}
+    s.dirty = {w.path: True}
+    codes = [line.split()[0] for line in lines(s)]
+    assert codes == ["PREFIX", "TASK-MERGED", "ORPHAN", "UNPUSHED", "DIRTY"]
+
+
+def test_a_task_branch_of_an_archived_epic_is_explained_once():
+    s = state(["feature/x-t1-1"], archived=["x"])
+    s.merged_tasks = {"feature/x-t1-1"}
+    assert [line.split()[0] for line in lines(s)] == ["ARCHIVED", "TASK-MERGED"]
+
+
+# ---- the script on real repositories ---------------------------------------------------------------
+
+def _env(tmp_path) -> dict[str, str]:
+    return {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
+            "GIT_COMMITTER_EMAIL": "t@t", "PATH": "/usr/bin:/bin:/usr/local/bin", "HOME": str(tmp_path)}
+
+
+def _make_repo(tmp_path) -> tuple[Path, Path, dict[str, str]]:
+    remote = tmp_path / "remote.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "develop", str(remote)], check=True)
+    work = tmp_path / "work"
+    subprocess.run(["git", "init", "-q", "-b", "develop", str(work)], check=True)
+    env = _env(tmp_path)
+    for args in (["remote", "add", "origin", str(remote)], ["commit", "-q", "--allow-empty", "-m", "b"],
+                 ["push", "-q", "origin", "develop"]):
+        subprocess.run(["git", "-C", str(work), *args], check=True, env=env)
+    return remote, work, env
+
+
+def _census(work: Path, env: dict[str, str], *flags: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(SCRIPTS / "census.py"), "--repo", str(work), *flags],
+                          capture_output=True, text=True, env=env, check=False)
+
+
+def test_summary_prints_clean(tmp_path):
+    _, work, env = _make_repo(tmp_path)
+    run = _census(work, env, "--summary")
+    assert run.returncode == 0
+    assert "branches: clean" in run.stdout.splitlines()
+
+
+def test_summary_counts_the_findings(tmp_path):
+    _, work, env = _make_repo(tmp_path)
+    for name in ("feat/a", "feat/b"):
+        subprocess.run(["git", "-C", str(work), "branch", name], check=True, env=env)
+    run = _census(work, env, "--summary")
+    assert run.returncode == 0
+    assert "branches: 2 findings, run make branches" in run.stdout.splitlines()
+    assert not any(line.startswith("PREFIX") for line in run.stdout.splitlines())
+
+
+def test_exit_2_with_one_stderr_line_when_git_cannot_be_read(tmp_path):
+    nowhere = tmp_path / "nowhere"
+    nowhere.mkdir()
+    run = _census(nowhere, _env(tmp_path), "--summary")
+    assert run.returncode == 2
+    assert len(run.stderr.strip().splitlines()) == 1
+    assert run.stdout == ""
+
+
+def test_stale_remote_line_when_the_fetch_fails(tmp_path):
+    remote, work, env = _make_repo(tmp_path)
+    remote.rename(tmp_path / "gone.git")
+    run = _census(work, env, "--summary")
+    assert run.returncode == 0
+    assert "branches: remote not read, results may be stale" in run.stdout.splitlines()
+
+
+def test_the_census_fetches_first_and_changes_no_local_branch(tmp_path):
+    remote, work, env = _make_repo(tmp_path)
+    other = tmp_path / "other"
+    subprocess.run(["git", "clone", "-q", str(remote), str(other)], check=True, env=env)
+    subprocess.run(["git", "-C", str(other), "push", "-q", "origin", "develop:feature/new"], check=True, env=env)
+    before = subprocess.run(["git", "-C", str(work), "for-each-ref", "refs/heads"], capture_output=True,
+                            text=True, env=env, check=True).stdout
+    run = _census(work, env)
+    assert "ORPHAN feature/new no live EPIC, no open PR" in run.stdout  # seen only after the fetch
+    after = subprocess.run(["git", "-C", str(work), "for-each-ref", "refs/heads"], capture_output=True,
+                           text=True, env=env, check=True).stdout
+    assert before == after
+
+
 def test_script_on_a_real_repository(tmp_path):
     remote = tmp_path / "remote.git"
     subprocess.run(["git", "init", "-q", "--bare", "-b", "develop", str(remote)], check=True)
@@ -143,7 +256,8 @@ def test_script_on_a_real_repository(tmp_path):
         capture_output=True, text=True, env=env, check=False,
     )
     assert run.returncode == 0
-    assert run.stdout.splitlines() == ["PREFIX feat/stray forbidden prefix"]
+    findings = [line for line in run.stdout.splitlines() if line != census.STALE]  # `gh` may not read a temp repo
+    assert findings == ["PREFIX feat/stray forbidden prefix"]
 
 
 # ---- invariants over generated states -------------------------------------------------------------

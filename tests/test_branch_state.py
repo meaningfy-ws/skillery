@@ -167,6 +167,23 @@ def test_read_writes_nothing(repo):
     assert before == after
 
 
+def test_merged_tasks_are_task_branches_contained_in_the_epic_or_develop(repo):
+    git(repo, "checkout", "-q", "-b", "feature/x")
+    git(repo, "checkout", "-q", "-b", "feature/x-t1-1")
+    commit(repo, "a")
+    git(repo, "checkout", "-q", "feature/x")
+    git(repo, "merge", "-q", "--ff-only", "feature/x-t1-1")
+    git(repo, "checkout", "-q", "-b", "feature/x-t1-2")
+    commit(repo, "b")
+    git(repo, "checkout", "-q", "develop")
+    git(repo, "checkout", "-q", "-b", "feature/x-t2-1", "develop")
+    git(repo, "checkout", "-q", "develop")
+    state = bs.read(repo, no_prs)
+    assert "feature/x-t1-1" in state.merged_tasks
+    assert "feature/x-t1-2" not in state.merged_tasks
+    assert "feature/x" not in state.merged_tasks  # the EPIC branch is no task branch
+
+
 def test_not_a_repository_raises(tmp_path):
     with pytest.raises(bs.GitError):
         bs.read(tmp_path / "nowhere", no_prs)

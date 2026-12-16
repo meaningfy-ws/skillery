@@ -25,7 +25,7 @@
   Files: `<gw>/scripts/census.py`, `tests/test_branch_census.py`
   Steps: as `BD` 2.2, with the properties for `BD` INV-1 and INV-2.
   Keep: `foo` never reads `foo-bar`. Done when: both properties pass. Impact: new symbols only.
-- [ ] 2.3 Report unpushed, dirty and merged task branches · D-2 · small 50
+- [x] 2.3 Report unpushed, dirty and merged task branches · D-2 · small 50
   Files: `<gw>/scripts/census.py`, `tests/test_branch_census.py`
   Steps: as `BD` 2.3.
   Keep: exit 0 with findings. Done when: `--summary`, exit 2 and the stale-remote line are tested. Impact: new symbols only.
