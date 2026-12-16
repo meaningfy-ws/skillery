@@ -12,6 +12,20 @@ pass:
       - name: superpowers
         kind: plugin
         skills: [brainstorming]
+      - name: ext-in
+        kind: skill
+        bundle: b-req
+    bundles.yaml: |
+      name: mkt
+      owner: {name: Meaningfy, email: info@meaningfy.ws}
+      description: Catalogue
+      bundles:
+        - {name: meaningfy-core, description: Core, skills: [c], agents: []}
+        - {name: b-own, description: Own, skills: [s], agents: [], requires: [b-req]}
+        - {name: b-req, description: Required, skills: [r], agents: []}
+        - {name: b-two, description: Two, skills: [t], agents: []}
+    skills/c/SKILL.md: "x"
+    skills/r/SKILL.md: "x"
     openspec/changes/my-change/proposal.md: "x"
     openspec/changes/archive/old-change/proposal.md: "x"
     openspec/roadmap.yaml: |
@@ -23,7 +37,7 @@ pass:
     skills/s/references/r.md: "x"
     skills/s/assets/workflows/a.workflow.json: |
       {"name": "a", "phases": [
-        {"id": "one", "loads": ["s", "s/references/r.md", "stream-coding", "brainstorming"],
+        {"id": "one", "loads": ["s", "s/references/r.md", "stream-coding", "brainstorming", "c", "r", "ext-in"],
          "proponent": "lead", "opponent": {"role": "gate-reader"},
          "next": [{"trigger": "developer", "phase": "two"}, {"trigger": "merge", "phase": "b:p", "when": "x"}]},
         {"id": "two", "loads": 5, "proponent": 5, "opponent": "x", "next": "x"},
@@ -42,6 +56,23 @@ fail:
     dependencies.yaml: |
       - name: stream-coding
         kind: skill
+      - name: ext-out
+        kind: skill
+        bundle: b-other
+    bundles.yaml: |
+      name: mkt
+      owner: {name: Meaningfy, email: info@meaningfy.ws}
+      description: Catalogue
+      bundles:
+        - {name: meaningfy-core, description: Core, skills: [c], agents: []}
+        - {name: b-own, description: Own, skills: [s], agents: [], requires: [b-req]}
+        - {name: b-req, description: Required, skills: [req-s], agents: [], requires: [b-deep]}
+        - {name: b-deep, description: Deep, skills: [deep-s], agents: []}
+        - {name: b-other, description: Other, skills: [other-s, t], agents: []}
+    skills/other-s/SKILL.md: "x"
+    skills/other-s/references/r.md: "x"
+    skills/deep-s/SKILL.md: "x"
+    skills/orphan/SKILL.md: "x"
     openspec/changes/my-change/proposal.md: "x"
     openspec/changes/archive/old-change/proposal.md: "x"
     openspec/roadmap.yaml: |
@@ -62,7 +93,12 @@ fail:
         {"id": "six", "next": [{"trigger": "developer", "phase": "b:nope"}]},
         {"id": "seven", "next": [{"trigger": "developer", "phase": "zzz:p"}]},
         {"id": "eight", "opponent": {"none_yet": "ghost-epic"}},
-        {"id": "nine", "opponent": {"none_yet": "archive"}}]}
+        {"id": "nine", "opponent": {"none_yet": "archive"}},
+        {"id": "ten", "loads": ["other-s"]},
+        {"id": "eleven", "loads": ["other-s/references/r.md"]},
+        {"id": "twelve", "loads": ["deep-s"]},
+        {"id": "thirteen", "loads": ["ext-out"]},
+        {"id": "fourteen", "loads": ["orphan"]}]}
   expect:
     - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'one' loads 'ghost'"}
     - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'two' loads 's/references/missing.md'"}
@@ -73,3 +109,8 @@ fail:
     - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'seven' next.phase 'zzz:p'"}
     - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'eight' none_yet 'ghost-epic'"}
     - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'nine' none_yet 'archive'"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'ten' loads 'other-s' (b-other), not required by b-own"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'eleven' loads 'other-s/references/r.md' (b-other), not required by b-own"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'twelve' loads 'deep-s' (b-deep), not required by b-own"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'thirteen' loads 'ext-out' (b-other), not required by b-own"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'fourteen' loads 'orphan' (no bundle), not required by b-own"}

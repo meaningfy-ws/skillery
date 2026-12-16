@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-from tools.repo_lint.contract import CheckResult, Finding
+from tools.repo_lint.contract import CheckResult, Exempt, Finding
 
 SCHEMA_REL = "skills/guardrails/assets/schemas/workflow.schema.yaml"
 DEFAULTS_GLOB = "skills/*/assets/workflows/*.workflow.json"
@@ -137,18 +137,6 @@ def _read_roles(repo: Path) -> set[str]:
     return {str(k) for k in roles}
 
 
-def _read_externals(repo: Path) -> set[str]:
-    names: set[str] = set()
-    for entry in yaml.safe_load((repo / DEPENDENCIES_REL).read_text(encoding="utf-8")):
-        if not isinstance(entry, dict):
-            continue
-        if entry.get("kind") == "skill" and isinstance(entry.get("name"), str):
-            names.add(entry["name"])
-        if isinstance(entry.get("skills"), list):
-            names.update(s for s in entry["skills"] if isinstance(s, str))
-    return names
-
-
 def _read_epics(repo: Path) -> set[str]:
     epics: set[str] = set()
     for initiative in yaml.safe_load((repo / ROADMAP_REL).read_text(encoding="utf-8"))["initiatives"]:
@@ -164,7 +152,7 @@ class _Sources:
     def __init__(self, repo: Path, result: CheckResult) -> None:
         self.repo, self.result, self._cache = repo, result, {}
 
-    def get(self, rel: str, reader: Callable[[Path], set[str]]) -> set[str] | None:
+    def get(self, rel: str, reader: Callable[[Path], set | dict]) -> set | dict | None:
         if rel not in self._cache:
             try:
                 self._cache[rel] = reader(self.repo)
@@ -175,7 +163,7 @@ class _Sources:
         return self._cache[rel]
 
 
-def _loads_resolves(repo: Path, entry: str, externals: set[str] | None) -> bool | None:
+def _loads_resolves(repo: Path, entry: str, externals: dict[str, str | None] | None) -> bool | None:
     """True or False; None when the answer needs `dependencies.yaml` and it is unavailable."""
     if externals is not None and entry in externals:
         return True
@@ -191,8 +179,43 @@ def _next_resolves(target: str, own: set[str], by_workflow: dict[str, set[str]])
     return phase in by_workflow.get(workflow, set()) if sep else target in own
 
 
+def _read_externals(repo: Path) -> dict[str, str | None]:
+    """External skill name (a `kind: skill` entry's name or any `skills[]` name) -> its `bundle:`, None without one."""
+    out: dict[str, str | None] = {}
+    for entry in yaml.safe_load((repo / DEPENDENCIES_REL).read_text(encoding="utf-8")):
+        if not isinstance(entry, dict):
+            continue
+        bundle = entry.get("bundle") if isinstance(entry.get("bundle"), str) else None
+        names = [entry["name"]] if entry.get("kind") == "skill" and isinstance(entry.get("name"), str) else []
+        names += [s for s in entry.get("skills") or [] if isinstance(s, str)] if isinstance(entry.get("skills"), list) else []
+        for name in names:
+            out.setdefault(name, bundle)
+    return out
+
+
+def _reach(repo: Path, rel: str) -> tuple[str, set[str], dict[str, list[str]]] | str:
+    """(own bundle, reach set, skill -> bundles) of a workflow file; the exempt reason (a str) when reach is
+    skipped: `bundles.yaml` invalid (`bundle_gates` reports it), or the owning skill in 0 or 2 bundles."""
+    from tools.bundle_gen.gen import CORE_BUNDLE, load
+    try:
+        bundles = load(repo)["bundles"]
+    except (ValueError, KeyError, TypeError, OSError):
+        return "invalid: bundle_gates reports it"
+    holders: dict[str, list[str]] = {}
+    for b in bundles:
+        for skill in b.get("skills", []):
+            holders.setdefault(skill, []).append(b["name"])
+    parts = rel.split("/")
+    own = holders.get(parts[1], []) if len(parts) > 1 and parts[0] == "skills" else []
+    if len(own) != 1:
+        return "owning skill in no bundle" if not own else f"owning skill in two bundles: {', '.join(own)}"
+    requires = next((b.get("requires", []) for b in bundles if b["name"] == own[0]), [])
+    return own[0], {own[0], CORE_BUNDLE, *requires}, holders
+
+
 def workflow_refs_resolve(repo: Path) -> CheckResult:
-    """SK-4: every `loads`, `proponent`, `opponent.role`, `next.phase` and `none_yet` resolves (D-5, INV-3)."""
+    """SK-4: every `loads`, `proponent`, `opponent.role`, `next.phase` and `none_yet` resolves, and every `loads`
+    skill is in the workflow's reach set (D-5, INV-3)."""
     result = CheckResult()
     sources = _Sources(repo, result)
     workflows = list(_workflows(repo))
@@ -208,14 +231,29 @@ def workflow_refs_resolve(repo: Path) -> CheckResult:
         result.findings.append(Finding(rel, None, f"phase '{label}' {message}", fix))
 
     for rel, data in workflows:
+        reach = _reach(repo, rel)
+        if isinstance(reach, str):
+            result.exempt.append(Exempt(rel, reach))
         for label, phase in _phases(data):
             loads = phase.get("loads")
             for entry in loads if isinstance(loads, list) else []:
                 if not isinstance(entry, str):
                     continue
-                if _loads_resolves(repo, entry, sources.get(DEPENDENCIES_REL, _read_externals)) is False:
+                resolved = _loads_resolves(repo, entry, sources.get(DEPENDENCIES_REL, _read_externals))
+                if resolved is False:
                     add(rel, label, f"loads '{entry}', which is no skills/ folder, no file under one and no external "
                         f"of {DEPENDENCIES_REL}", "name an existing skill, a file under it or a dependencies.yaml skill")
+                if resolved is not True or isinstance(reach, str):
+                    continue
+                own, reachable, holders = reach
+                bundle_of = sources.get(DEPENDENCIES_REL, _read_externals) or {}
+                if entry in bundle_of:
+                    held = [bundle_of[entry]] if bundle_of[entry] else None
+                else:
+                    held = holders.get(entry.partition("/")[0], [])
+                if held is not None and not reachable.intersection(held):
+                    add(rel, label, f"loads '{entry}' ({', '.join(held) or 'no bundle'}), not required by {own}",
+                        "drop the load, or ask the owner to require the bundle")
             proponent = phase.get("proponent")
             if isinstance(proponent, str):
                 roles = sources.get(ROLES_REL, _read_roles)
