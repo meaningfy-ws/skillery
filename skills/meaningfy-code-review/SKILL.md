@@ -53,7 +53,7 @@ the main thread.
   `epic-delivery`'s workflow file (the rule is there). No lens changes what it checks when grouped.
 - The **deep review** is three single runs, `correctness`, `design` and `security`. The caller asks
   for it only from LARGE up and on a recorded risk: a `RISK-` row of the PLAN that names the stage
-  or its files, or a decision under `## Delivery decisions` in `design.md`, cited in the brief. A
+  or its files, or a decision under `## Delivery decisions` in `evidence/decisions-log.md`, cited in the brief. A
   MEDIUM change with a recorded risk keeps its set, the risk named as a focus, and the review says
   that the deep review applies from LARGE up.
 - One run of all three lenses is refused. The five single lenses of the earlier version are gone:

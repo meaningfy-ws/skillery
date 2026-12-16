@@ -12,6 +12,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Changed
+
+- epic-planning, epic-delivery: shaping and planning run in one session (the planner asks the owner for `/compact` at the boundary); the proposal, design and tasks templates follow fixed skeletons in `epic-planning`'s new `references/plan-shapes.md`; delivery decisions go to `## Delivery decisions` in `evidence/decisions-log.md`, no longer to `design.md` (`openspec/changes/lean-shaping-planning`)
+
 ### Added
 
 - epic-delivery: the Orca bot's two hooks, `stage-feed` (the merged stage's hand-over at the coordinator's first prompt) and `stage-gate` (one hold at the stop when the stage pull request has no valid hand-over), both on the one `check-handover.py`; `docs/environment/orca-bot.md` records the bot's soul, settings, hooks block and three automations; `epic-planning` ends shaping with a draft pull request titled `EPIC`; install the hooks after this release (`openspec/changes/hook-driven-sessions`)

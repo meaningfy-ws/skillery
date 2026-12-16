@@ -13,7 +13,7 @@ review set of each appetite is in
    - **Branch.** The lead checks `git branch --show-current` against the note's branch and switches
      if it differs (a stop if the session holds uncommitted work). Stage 1 runs
      `git switch -c <branch> origin/develop` in the EPIC's worktree and re-reads the PLAN against
-     the archived `design.md` and *Delivery decisions* of any EPIC it starts after that was archived
+     the archived `design.md` and the *Delivery decisions* of its `evidence/decisions-log.md` of any EPIC it starts after that was archived
      after the PLAN was gated: a change inside the PLAN is a `D-n`, one that breaks the bet a stop.
      Stage n>1 runs `git fetch origin && git merge --ff-only origin/develop`; when it refuses, rebase
      onto `origin/develop`. In a repository that squashes, `git switch -C <branch> origin/develop`
@@ -134,15 +134,15 @@ review set of each appetite is in
      defect raised by several lenses is one decision, at the highest severity any lens gave it.
    - **The floor:** only a Critical finding (`meaningfy-code-review`'s scale) is fixed. The rest
      are rejected "under the floor", one line each in the EPIC's one follow-up issue, which
-     `## Delivery decisions` links and later stages add to (the lines stay under `## Delivery
-     decisions` where no issue can be opened); the PR body gives their number. A tester
+     `## Delivery decisions` of `evidence/decisions-log.md` links and later stages add to (the
+     lines stay there where no issue can be opened); the PR body gives their number. A tester
      test that failed first for one is deleted. A re-label to Critical needs a reason; the label,
      not the lens, decides, and the checker judges it. The developer's option **fix every
      finding** is a `D-n`: every finding the lead accepts is fixed in the one pass, the reviewers'
      briefs say the report cap is lifted, a rejected one is listed with its reason, and the lead's
      result lines carry `critical=<n>`; the option lifts neither the one pass nor the checker.
      Every accepted finding is a fixer brief, one fixer per stage; the lead applies none.
-   - Each accepted finding is a decision in `design.md` before any code (the Rule of Divergence),
+   - Each accepted finding is a logged decision before any code (the Rule of Divergence),
      or an upstream issue when it is our library's. The PR body gets the result lines again, and a
      `role=late` line for each Critical accepted from the tester or CI (`team-and-briefs.md`).
    - **One fix pass:** fixers in one batch, security first, then structure; a fixer re-runs
@@ -224,7 +224,7 @@ In this order: accept, docs stage, archive.
   developer accepts it or names what is wrong. Whether it may be skipped is set by the appetite
   table in [`verification-validation.md`](verification-validation.md). The verdict, what was shown
   and the date, or the skip (who, why, date), go to `evidence/acceptance.md`. A rejection is a
-  decision in `design.md` and a fix stage (steps 4–6) before any docs are written.
+  logged decision and a fix stage (steps 4–6) before any docs are written.
 - **Docs stage.** The lead decides at accept. If the EPIC changed a use case, the architecture,
   installation or user-facing behaviour, it loads `technical-writing` first, then writes
   `evidence/docs-owed.md` (the pages owed) during the workflow's *inventory* phase, so the
