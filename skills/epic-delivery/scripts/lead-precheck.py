@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""The roadmap lead's precheck: what, if anything, a lead session may start now (roadmap-lead D-4, D-5).
+
+Usage: lead-precheck.py --repo <abs> --claim-script <path> [--base develop] [--max-per-day 3]
+                        [--max-live 2] [--peek] [--attempts-log <file>]
+
+Prints one line and exits 0: `<id> plan <pr> plan` for an eligible plan PR, else `<id> <stage> <task>
+<kind>` from `python -m tools.roadmap next`. Exit 1 prints nothing to start (a red base, the daily cap,
+no item left); exit 2 is a failure of git, gh, the archive, `next` or the claim script, one stderr line.
+It never writes to the repository: it reads, and appends the printed line to the attempts log (not
+with `--peek`). The session claims. Standard library plus PyYAML (the roadmap's own).
+"""
+
+import argparse
+import fcntl
+import json
+import os
+import re
+import subprocess
+import sys
+import tarfile
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+LIVE_REASONS = ("pr", "dirty", "claim", "open", "delivering")
+_CHANGE = re.compile(r"openspec/changes/([a-z0-9][a-z0-9-]*)")
+_OPEN = re.compile(r"^## Open\s*$(.*?)(?=^## |\Z)", re.M | re.S)
+_TICKED = re.compile(r"^\s*-\s+\[[xX]\]", re.M)
+_ANSWERED = "closing round · answered"
+
+
+class Failure(Exception):
+    """A tool the precheck depends on failed: exit 2 with one line."""
+
+
+def run(cmd, cwd=None) -> str:
+    try:
+        proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    except OSError as exc:
+        raise Failure(f"{cmd[0]} cannot run: {exc}") from exc
+    if proc.returncode:
+        last = (proc.stderr.strip().splitlines() or ["failed"])[-1]
+        raise Failure(f"{' '.join(cmd[:3])} failed ({proc.returncode}): {last}")
+    return proc.stdout
+
+
+def run_json(cmd, cwd=None):
+    out = run(cmd, cwd)
+    try:
+        return json.loads(out)
+    except ValueError as exc:
+        raise Failure(f"{' '.join(cmd[:3])} printed no JSON") from exc
+
+
+def base_is_red(repo: Path, base: str) -> bool:
+    """D-4 step 1: a failed or timed-out run on the base head. A pending or absent run is not red."""
+    run(["git", "fetch", "-q", "origin", base], repo)
+    head = run(["git", "rev-parse", f"origin/{base}"], repo).strip()
+    runs = run_json(["gh", "run", "list", "--commit", head, "--json", "conclusion"], repo)
+    return any(r.get("conclusion") in ("failure", "timed_out") for r in runs)
+
+
+def attempts_today(log: Path, repo: Path, today: str) -> int:
+    """D-4 step 2: this repo's lines of the UTC day."""
+    try:
+        lines = log.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        return 0
+    except OSError as exc:
+        raise Failure(f"attempts log unreadable: {exc}") from exc
+    return sum(1 for ln in lines if ln.startswith(today) and f" {repo} " in ln)
+
+
+def append_attempt(log: Path, repo: Path, line: str) -> None:
+    log.parent.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    try:
+        with open(log, "a", encoding="utf-8") as fh:
+            fcntl.flock(fh, fcntl.LOCK_EX)
+            fh.write(f"{stamp} {repo} {line}\n")
+    except OSError as exc:
+        raise Failure(f"attempts log unwritable: {exc}") from exc
+
+
+def archive_tree(repo: Path, base: str, dest: Path) -> None:
+    """The base's files, extracted into `dest`."""
+    proc = subprocess.run(["git", "archive", f"origin/{base}"], cwd=repo, capture_output=True)
+    if proc.returncode:
+        raise Failure(f"git archive failed: {proc.stderr.decode(errors='replace').strip()[-120:]}")
+    tmp = dest / "base.tar"
+    tmp.write_bytes(proc.stdout)
+    with tarfile.open(tmp) as tar:
+        tar.extractall(dest, filter="data")
+    tmp.unlink()
+
+
+def run_next(repo: Path, tree: Path) -> dict:
+    """D-4 step 5: `next --json` in the extracted base, with the repo's own interpreter when it has one."""
+    venv = repo / ".venv" / "bin" / "python"
+    py = str(venv) if venv.is_file() else "python3"
+    return run_json([py, "-m", "tools.roadmap", "next", "--json"], tree)
+
+
+def open_questions(tree: Path) -> set[str]:
+    """Ids whose note on the base has an `## Open` that is not `none`."""
+    found = set()
+    for note in (tree / "openspec" / "changes").glob("*/handover.md"):
+        m = _OPEN.search(note.read_text(encoding="utf-8"))
+        body = " ".join(m.group(1).split()).rstrip(".") if m else ""
+        if body and body.lower() != "none":
+            found.add(note.parent.name)
+    return found
+
+
+def worktree_reasons(repo: Path, claim_script: str) -> dict[str, set[str]]:
+    """Ids of `feature/<id>` worktrees that are dirty or hold a live claim."""
+    reasons: dict[str, set[str]] = {}
+    path = None
+    for line in run(["git", "worktree", "list", "--porcelain"], repo).splitlines() + [""]:
+        if line.startswith("worktree "):
+            path = line[len("worktree "):]
+        elif line.startswith("branch refs/heads/feature/") and path:
+            id_ = line[len("branch refs/heads/feature/"):]
+            if run(["git", "-C", path, "status", "--porcelain"]).strip():
+                reasons.setdefault(id_, set()).add("dirty")
+            claim = run_json([sys.executable, claim_script, "--worktree", path, "show", "--json"])
+            if claim and claim_is_live(claim):
+                reasons.setdefault(id_, set()).add("claim")
+    return reasons
+
+
+def claim_is_live(claim: dict) -> bool:
+    """Unreleased, and on this host its pid runs; no pid or another host reads live."""
+    if claim.get("host") != os.uname().nodename or not isinstance(claim.get("pid"), int):
+        return True
+    try:
+        os.kill(claim["pid"], 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        return True
+    return True
+
+
+def load_derive(repo: Path):
+    sys.dont_write_bytecode = True  # the precheck writes nothing into the repository
+    sys.path.insert(0, str(repo))
+    try:
+        from tools.roadmap import derive
+    except ImportError as exc:
+        raise Failure(f"cannot import tools.roadmap from {repo}: {exc}") from exc
+    return derive
+
+
+def pr_head_file(repo: Path, sha: str, path: str) -> str | None:
+    proc = subprocess.run(["git", "show", f"{sha}:{path}"], cwd=repo, capture_output=True, text=True)
+    return proc.stdout if proc.returncode == 0 else None
+
+
+def eligible_plan(repo: Path, pr: dict, derive) -> str | None:
+    """D-5: the id of a plan PR that passes every check on its fetched head, else None."""
+    if pr.get("isDraft"):
+        return None
+    head = pr.get("headRefName", "")
+    if not head.startswith("feature/"):
+        return None
+    id_ = head[len("feature/"):]
+    if id_ not in _CHANGE.findall(pr.get("body") or "") or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", id_):
+        return None
+    run(["git", "fetch", "-q", "origin", f"pull/{pr['number']}/head"], repo)
+    sha = run(["git", "rev-parse", "FETCH_HEAD"], repo).strip()
+    folder = f"openspec/changes/{id_}"
+    design, tasks = (pr_head_file(repo, sha, f"{folder}/{n}") for n in ("design.md", "tasks.md"))
+    gate = pr_head_file(repo, sha, f"{folder}/evidence/clarity-gate.md")
+    decisions = pr_head_file(repo, sha, f"{folder}/evidence/decisions-log.md")
+    if design is None or tasks is None or gate is None or decisions is None:
+        return None
+    if _TICKED.search(tasks):  # a plan PR plans only: a ticked task is a stage PR
+        return None
+    if not derive._gate_score(gate.splitlines()):
+        return None
+    if not any(_ANSWERED in ln for ln in decisions.splitlines()):
+        return None
+    listed = pr_head_file(repo, sha, derive.ROADMAP_FILE)
+    if listed is None or not listed_outside_deferred(listed, id_, derive):
+        return None
+    return id_
+
+
+def listed_outside_deferred(text: str, id_: str, derive) -> bool:
+    import yaml
+
+    try:
+        doc = yaml.safe_load(text)
+        return any(
+            e["id"] == id_ and derive.epic_group(init, e) != derive.DEFERRED_GROUP
+            for init in doc["initiatives"]
+            for e in init["epics"]
+        )
+    except (yaml.YAMLError, KeyError, TypeError):
+        return False
+
+
+def live_set(repo: Path, claim_script: str, prs: list[dict], tree: Path, delivering: list[str]) -> dict[str, set[str]]:
+    """D-4 step 3: every live EPIC and why."""
+    live = worktree_reasons(repo, claim_script)
+    for pr in prs:
+        for id_ in set(_CHANGE.findall(pr.get("body") or "")):
+            live.setdefault(id_, set()).add("pr")
+    for id_ in open_questions(tree):
+        live.setdefault(id_, set()).add("open")
+    for id_ in delivering:
+        live.setdefault(id_, set()).add("delivering")
+    return live
+
+
+def choose(repo, claim_script, base, max_live) -> str | None:
+    prs = run_json(["gh", "pr", "list", "--state", "open", "--limit", "200", "--json",
+                    "number,body,headRefName,isDraft"], repo)
+    derive = load_derive(repo)
+    with tempfile.TemporaryDirectory() as tmp:
+        tree = Path(tmp)
+        archive_tree(repo, base, tree)
+        result = run_next(repo, tree)
+        live = live_set(repo, claim_script, prs, tree, result.get("delivering", []))
+        for pr in prs:  # plan PRs first; their own PR is no live reason, others are
+            id_ = eligible_plan(repo, pr, derive)
+            if id_ is None:
+                continue
+            others = [p for p in prs if p["number"] != pr["number"] and id_ in _CHANGE.findall(p.get("body") or "")]
+            if live.get(id_, set()) - {"pr"} or others:
+                continue
+            return f"{id_} plan {pr['number']} plan"
+        for item in result.get("startable", []):
+            why = live.get(item["id"], set())
+            if why and not (item["kind"] in ("next", "close") and why == {"delivering"}):
+                continue
+            if item["kind"] == "ready" and len(live) >= max_live:
+                continue
+            return f"{item['id']} {item['stage']} {item['task']} {item['kind']}"
+    return None
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(description="What the roadmap lead may start now.")
+    p.add_argument("--repo", required=True, type=Path)
+    p.add_argument("--claim-script", required=True)
+    p.add_argument("--base", default="develop")
+    p.add_argument("--max-per-day", type=int, default=3)
+    p.add_argument("--max-live", type=int, default=2)
+    p.add_argument("--peek", action="store_true")
+    p.add_argument("--attempts-log", type=Path)
+    args = p.parse_args(argv)
+    state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state")
+    log = args.attempts_log or state / "skillery-lead" / "attempts"
+    repo = args.repo.resolve()
+    try:
+        if base_is_red(repo, args.base):
+            print("base head is red")
+            return 1
+        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        if attempts_today(log, repo, today) >= args.max_per_day:
+            return 1
+        line = choose(repo, args.claim_script, args.base, args.max_live)
+        if line is None:
+            return 1
+        print(line)
+        if not args.peek:
+            append_attempt(log, repo, line)
+        return 0
+    except Failure as exc:
+        print(f"lead-precheck: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

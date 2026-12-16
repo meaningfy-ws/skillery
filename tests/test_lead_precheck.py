@@ -1,0 +1,330 @@
+"""`skills/epic-delivery/scripts/lead-precheck.py` (roadmap-lead D-4, D-5; INV-2, INV-3).
+
+A bare remote, a clone with the real `tools/roadmap`, and a stub `gh` that answers from a state file.
+One example per INV-2 path (the precheck prints an item only when its EPIC is free and the caps allow it)
+and one per D-5 check (a plan PR is eligible only when every check holds on its fetched head).
+"""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / "skills" / "epic-delivery" / "scripts" / "lead-precheck.py"
+CLAIM = ROOT / "skills" / "meaningfy-git-workflow" / "scripts" / "worktree_claim.py"
+
+GROUPS = [
+    {"id": "normal", "title": "Normal", "kind": "epics"},
+    {"id": "deferred-epics", "title": "Deferred", "kind": "epics"},
+]
+GATE = "- run 1, 2026-01-01: 9.5/10 pass\n"
+TWO_STAGES = "## 1. Stage 1\n\n- [ ] 1.1 a\n\n## 2. Stage 2\n\n- [ ] 2.1 c\n"
+STARTED = "## 1. Stage 1\n\n- [x] 1.1 a\n\n## 2. Stage 2\n\n- [ ] 2.1 c\n"
+ANSWERED = "2026-01-01 · closing round · answered · the owner answered\n"
+
+STUB = r"""#!/usr/bin/env python3
+import json, os, sys
+a = sys.argv[1:]; s = json.load(open(os.environ["GH_STATE"]))
+if s.get("gh_fails"): sys.exit(1)
+if a[:2] == ["run", "list"]: print(json.dumps(s["runs"])); sys.exit(0)
+if a[:2] == ["pr", "list"]: print(json.dumps(s["prs"])); sys.exit(0)
+sys.exit(9)
+"""
+
+
+def git(cwd, *args):
+    cmd = ["git", "-C", str(cwd), "-c", "user.name=t", "-c", "user.email=t@t", *args]
+    return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def write(root: Path, rel: str, text: str) -> None:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+
+
+def note(open_text: str = "none", next_text: str = "task 2.1") -> str:
+    return f"# Hand-over\n\n## Done\nx\n\n## Open\n{open_text}\n\n## Next\n{next_text}\n\n## Prompt\np\n"
+
+
+def epic_files(id_: str, tasks: str = TWO_STAGES, gate: str = GATE, decisions: str = ANSWERED,
+               note_text: str | None = None) -> dict[str, str]:
+    base = f"openspec/changes/{id_}"
+    files = {f"{base}/proposal.md": "# P\n", f"{base}/design.md": "# D\n", f"{base}/tasks.md": tasks,
+             f"{base}/evidence/clarity-gate.md": gate, f"{base}/evidence/decisions-log.md": decisions}
+    if note_text is not None:
+        files[f"{base}/handover.md"] = note_text
+    return files
+
+
+def roadmap(ids: list[str], deferred: tuple[str, ...] = ()) -> str:
+    epics = [{"id": i, "summary": "S", "starts_after": [], "group": "deferred-epics" if i in deferred else "normal"}
+             for i in ids]
+    return yaml.safe_dump({"schema": "roadmap/1", "groups": GROUPS, "initiatives": [{"id": "i", "title": "I", "epics": epics}]})
+
+
+class World:
+    def __init__(self, tmp: Path):
+        self.tmp = tmp
+        self.remote = tmp / "origin.git"
+        self.repo = tmp / "repo"
+        self.log = tmp / "attempts"
+        self.state_file = tmp / "gh.json"
+        bin_dir = tmp / "bin"
+        bin_dir.mkdir()
+        (bin_dir / "gh").write_text(STUB)
+        (bin_dir / "gh").chmod(0o755)
+        (bin_dir / "python3").write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')  # a symlink would lose the venv
+        (bin_dir / "python3").chmod(0o755)
+        self.env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "GH_STATE": str(self.state_file)}
+        subprocess.run(["git", "init", "-q", "--bare", str(self.remote)], check=True)
+        subprocess.run(["git", "init", "-q", "-b", "develop", str(self.repo)], check=True)
+        git(self.repo, "remote", "add", "origin", str(self.remote))
+        shutil.copytree(ROOT / "tools" / "roadmap", self.repo / "tools" / "roadmap", ignore=shutil.ignore_patterns("__pycache__"))
+        (self.repo / "tools" / "__init__.py").write_text("")
+        shutil.copytree(ROOT / "openspec" / "schemas", self.repo / "openspec" / "schemas")
+        self.set_gh()
+
+    def set_gh(self, runs=(), prs=(), gh_fails=False):
+        self.state_file.write_text(json.dumps({"runs": list(runs), "prs": list(prs), "gh_fails": gh_fails}))
+
+    def base(self, ids: list[str], files: dict[str, str] | None = None, deferred=()):
+        write(self.repo, "openspec/roadmap.yaml", roadmap(ids, deferred))
+        for rel, text in (files or {}).items():
+            write(self.repo, rel, text)
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-qm", "base")
+        git(self.repo, "push", "-q", "origin", "develop")
+
+    def pull(self, n: int, id_: str, files: dict[str, str], ids: list[str] | None = None, deferred=()):
+        """Push a PR head `refs/pull/<n>/head`: develop plus `files` and a roadmap listing `ids`."""
+        git(self.repo, "checkout", "-q", "-B", f"pr{n}", "develop")
+        write(self.repo, "openspec/roadmap.yaml", roadmap(ids if ids is not None else [id_], deferred))
+        for rel, text in files.items():
+            write(self.repo, rel, text)
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-qm", f"pr {n}")
+        git(self.repo, "push", "-q", "origin", f"HEAD:refs/pull/{n}/head")
+        git(self.repo, "checkout", "-q", "develop")
+
+    def worktree(self, id_: str) -> Path:
+        path = self.tmp / "wt" / id_
+        git(self.repo, "worktree", "add", "-q", "-b", f"feature/{id_}", str(path), "develop")
+        return path
+
+    def run(self, *extra: str):
+        cmd = [sys.executable, str(SCRIPT), "--repo", str(self.repo), "--claim-script", str(CLAIM),
+               "--attempts-log", str(self.log), *extra]
+        proc = subprocess.run(cmd, capture_output=True, text=True, env=self.env)
+        return proc.returncode, proc.stdout.strip(), proc.stderr.strip()
+
+
+@pytest.fixture
+def world(tmp_path):
+    return World(tmp_path)
+
+
+def pr(n, id_, body=None, head=None, draft=False):
+    return {"number": n, "isDraft": draft, "headRefName": head or f"feature/{id_}",
+            "body": body if body is not None else f"Plan. openspec/changes/{id_}"}
+
+
+# --- INV-2: the base, the caps and the live set -------------------------------------------------
+
+def test_a_ready_item_is_printed_and_logged(world):
+    world.base(["a"], epic_files("a"))
+    code, out, err = world.run()
+    assert (code, out) == (0, "a 1 1.1 ready"), err
+    assert " a 1 1.1 ready" in world.log.read_text()
+
+
+def test_peek_prints_and_logs_nothing(world):
+    world.base(["a"], epic_files("a"))
+    assert world.run("--peek")[:2] == (0, "a 1 1.1 ready")
+    assert not world.log.exists()
+
+
+@pytest.mark.parametrize("runs,red", [
+    ([{"conclusion": "failure"}], True), ([{"conclusion": "timed_out"}], True),
+    ([{"conclusion": ""}], False), ([], False), ([{"conclusion": "success"}], False),
+])
+def test_only_a_failed_base_run_is_red(world, runs, red):
+    world.base(["a"], epic_files("a"))
+    world.set_gh(runs=runs)
+    code, out, _ = world.run()
+    assert (code, out) == ((1, "base head is red") if red else (0, "a 1 1.1 ready"))
+
+
+def test_the_daily_cap_counts_todays_lines_of_this_repo(world):
+    world.base(["a"], epic_files("a"))
+    today = datetime.now(timezone.utc)
+    yesterday = (today - timedelta(days=1)).strftime("%Y-%m-%dT12:00:00Z")
+    lines = [f"{yesterday} {world.repo} x"] * 5 + [f"{today:%Y-%m-%dT00:00:00Z} /other/repo x"] * 5
+    lines += [f"{today:%Y-%m-%dT00:00:01Z} {world.repo} x"] * 2
+    world.log.write_text("\n".join(lines) + "\n")
+    assert world.run()[0] == 0  # two today: under the cap of 3
+    assert world.run()[0] == 1  # three today now
+    assert world.run("--max-per-day", "10")[0] == 0
+
+
+def test_an_open_pr_naming_the_change_makes_it_live(world):
+    world.base(["a", "b"], {**epic_files("a"), **epic_files("b")})
+    world.set_gh(prs=[pr(7, "a", head="feature/a-stage-1", body="Stage 1 of openspec/changes/a")])
+    assert world.run("--peek")[:2] == (0, "b 1 1.1 ready")
+
+
+def test_a_dirty_worktree_makes_the_change_live(world):
+    world.base(["a", "b"], {**epic_files("a"), **epic_files("b")})
+    (world.worktree("a") / "scratch.txt").write_text("x")
+    assert world.run("--peek")[:2] == (0, "b 1 1.1 ready")
+
+
+def test_a_live_claim_makes_the_change_live_and_a_released_one_does_not(world):
+    world.base(["a", "b"], {**epic_files("a"), **epic_files("b")})
+    wt = world.worktree("a")
+    subprocess.run([sys.executable, str(CLAIM), "--worktree", str(wt), "take", "stage"], check=True, capture_output=True)
+    assert world.run("--peek")[:2] == (0, "b 1 1.1 ready")
+    subprocess.run([sys.executable, str(CLAIM), "--worktree", str(wt), "release", "--force"], check=True, capture_output=True)
+    assert world.run("--peek")[:2] == (0, "a 1 1.1 ready")
+
+
+def test_an_open_question_on_the_base_note_makes_the_change_live(world):
+    files = {**epic_files("a", STARTED, note_text=note("Which option?")), **epic_files("b")}
+    world.base(["a", "b"], files)
+    assert world.run("--peek")[:2] == (0, "b 1 1.1 ready")
+
+
+def test_a_delivering_epic_with_nothing_else_live_is_next(world):
+    world.base(["a"], epic_files("a", STARTED, note_text=note()))
+    assert world.run("--peek")[:2] == (0, "a 2 2.1 next")
+
+
+def test_a_delivering_epic_with_an_open_pr_is_not_next(world):
+    world.base(["a"], epic_files("a", STARTED, note_text=note()))
+    world.set_gh(prs=[pr(7, "a", head="feature/a-stage-2")])
+    assert world.run("--peek")[0] == 1
+
+
+def test_two_open_stage_one_prs_hold_a_third_ready_epic_back_at_max_live_two(world):
+    files = {**epic_files("a"), **epic_files("b"), **epic_files("c")}
+    world.base(["a", "b", "c"], files)
+    world.set_gh(prs=[pr(7, "a", head="feature/a-stage-1"), pr(8, "b", head="feature/b-stage-1")])
+    assert world.run("--peek", "--max-live", "2")[0] == 1
+    assert world.run("--peek", "--max-live", "3")[:2] == (0, "c 1 1.1 ready")
+
+
+def test_nothing_startable_exits_one_and_logs_nothing(world):
+    world.base(["a"], {})
+    assert world.run()[0] == 1
+    assert not world.log.exists()
+
+
+@pytest.mark.parametrize("what", ["gh", "git", "next"])
+def test_a_failing_tool_exits_two_with_one_line(world, what):
+    world.base(["a"], epic_files("a"))
+    if what == "gh":
+        world.set_gh(gh_fails=True)
+    elif what == "git":
+        git(world.repo, "remote", "set-url", "origin", str(world.tmp / "missing.git"))
+    else:
+        write(world.repo, "openspec/roadmap.yaml", "initiatives: [broken")
+        git(world.repo, "commit", "-qam", "break")
+        git(world.repo, "push", "-q", "origin", "develop")
+    code, out, err = world.run()
+    assert (code, out) == (2, "")
+    assert err.startswith("lead-precheck:") and len(err.splitlines()) == 1
+
+
+def test_a_bad_claim_script_exits_two(world):
+    world.base(["a"], epic_files("a"))
+    world.worktree("a")
+    cmd = [sys.executable, str(SCRIPT), "--repo", str(world.repo), "--claim-script", "/nonexistent.py",
+           "--attempts-log", str(world.log)]
+    proc = subprocess.run(cmd, capture_output=True, text=True, env=world.env)
+    assert proc.returncode == 2 and proc.stderr.startswith("lead-precheck:")
+
+
+def test_the_precheck_writes_nothing_to_the_repo(world):
+    world.base(["a"], epic_files("a"))
+    before = git(world.repo, "status", "--porcelain", "--ignored")
+    world.run()
+    assert git(world.repo, "status", "--porcelain", "--ignored") == before
+
+
+# --- INV-3: one example per D-5 check, each read on the fetched PR head --------------------------
+
+def plan_files(id_="p", **kw):
+    return epic_files(id_, **kw)
+
+
+def test_an_eligible_plan_pr_is_printed_before_a_ready_item(world):
+    world.base(["a"], epic_files("a"))
+    world.pull(5, "p", plan_files(), ids=["a", "p"])
+    world.set_gh(prs=[pr(5, "p")])
+    assert world.run("--peek")[:2] == (0, "p plan 5 plan")
+
+
+def test_a_plan_pr_is_not_counted_by_max_live(world):
+    world.base(["a"], epic_files("a"))
+    world.pull(5, "p", plan_files(), ids=["a", "p"])
+    world.set_gh(prs=[pr(5, "p"), pr(6, "a", head="feature/a-stage-1"), pr(7, "q", head="feature/q-stage-1")])
+    assert world.run("--peek", "--max-live", "1")[:2] == (0, "p plan 5 plan")
+
+
+@pytest.mark.parametrize("name,kw,files", [
+    ("draft", dict(draft=True), {}),
+    ("head is not feature/<id>", dict(head="fix/p"), {}),
+    ("head names another change", dict(head="feature/other"), {}),
+    ("body does not name the change", dict(body="Plan"), {}),
+    ("body names a prefix only", dict(body="openspec/changes/pp"), {}),
+    ("no design", {}, {"drop": "design.md"}),
+    ("no tasks", {}, {"drop": "tasks.md"}),
+    ("gate fails", {}, {"gate": "- run 1, 2026-01-01: 6.0/10 fail\n"}),
+    ("no gate log", {}, {"drop": "evidence/clarity-gate.md"}),
+    ("no decisions log", {}, {"drop": "evidence/decisions-log.md"}),
+    ("closing round not answered", {}, {"decisions": "2026-01-01 · D-1 · x\n"}),
+    ("a task is ticked (a stage PR)", {}, {"tasks": STARTED}),
+    ("not listed in the head yaml", {}, {"ids": ["a"]}),
+    ("listed as deferred", {}, {"deferred": ("p",)}),
+])
+def test_a_plan_pr_failing_one_check_is_not_eligible(world, name, kw, files):
+    world.base(["a"], {})
+    options = {k: v for k, v in files.items() if k in ("gate", "decisions", "tasks")}
+    built = plan_files(**options)
+    if "drop" in files:
+        built.pop(f"openspec/changes/p/{files['drop']}")
+    world.pull(5, "p", built, ids=files.get("ids", ["a", "p"]), deferred=files.get("deferred", ()))
+    world.set_gh(prs=[pr(5, "p", **kw)])
+    assert world.run("--peek")[0] == 1, name
+
+
+def test_the_check_reads_the_fetched_head_not_the_base(world):
+    """The base holds an unanswered log; only the PR head has the answer, so a base read would refuse."""
+    world.base(["a"], {})
+    world.pull(5, "p", plan_files(decisions=ANSWERED))
+    world.set_gh(prs=[pr(5, "p")])
+    assert world.run("--peek")[:2] == (0, "p plan 5 plan")
+
+
+def test_two_plan_prs_one_eligible_prints_the_eligible_one(world):
+    world.base(["a"], {})
+    world.pull(5, "p", plan_files("p", decisions="nothing\n"), ids=["p", "q"])
+    world.pull(6, "q", plan_files("q"), ids=["p", "q"])
+    world.set_gh(prs=[pr(5, "p"), pr(6, "q")])
+    assert world.run("--peek")[:2] == (0, "q plan 6 plan")
+
+
+def test_a_plan_pr_with_a_live_claim_is_skipped(world):
+    world.base(["a"], {})
+    world.pull(5, "p", plan_files())
+    wt = world.worktree("p")
+    subprocess.run([sys.executable, str(CLAIM), "--worktree", str(wt), "take", "plan"], check=True, capture_output=True)
+    world.set_gh(prs=[pr(5, "p")])
+    assert world.run("--peek")[0] == 1
