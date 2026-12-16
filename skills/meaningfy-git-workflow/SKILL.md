@@ -77,7 +77,7 @@ those belong to *commit messages*, not branches.
 
 | Prefix | Branch off | Merge back into | Name |
 |--------|-----------|-----------------|------|
-| `feature/` | `develop` | `develop` | `feature/<descriptor>` or `feature/<author>/<ticket-id>` (e.g. `feature/login-ui`, `feature/ec/PROJ-123`) |
+| `feature/` | `develop` | `develop` | `feature/<descriptor>` (e.g. `feature/login-ui`); docs, fix and chore work go here too, never under `docs/`, `fix/` or `chore/`; no author or tool prefix |
 | `release/` | `develop` | `main` **and** `develop` | `release/<version>` (e.g. `release/1.2.0`) |
 | `hotfix/`  | `main`    | `main` **and** `develop` | `hotfix/<version>` or `hotfix/<issue>` (e.g. `hotfix/1.2.1`) |
 
@@ -89,6 +89,10 @@ is a short descriptor (`token-economy-roadmap`), `<epic-id>` the change id.
 Prefer the ticketing system's branch-name feature (e.g. Jira) to generate a `feature/` name. The
 `release/` + `hotfix/` *lifecycle* (cut-from, back-merge, tagging) is owned by
 `meaningfy-release` — this skill owns only the branch *shape*.
+
+Read `references/branch-lifecycle.md` when you place a worktree, keep an EPIC branch, close out
+an EPIC or take a worktree claim: it adds the location, the task branches, the close-out, the
+one-writer rule and the census findings.
 
 ## Workflow
 
@@ -134,6 +138,6 @@ the WSL filesystem trap, the RDF auto-format warning, editor plugins and notific
 **Owns:** VCS/PR conventions + dev-environment hygiene. **Does NOT own:** code structure
 (`cosmic-python`), the mechanical commit/push/PR *commands* (external `commit-commands`), or the
 **release/hotfix branch lifecycle + versioning** (`meaningfy-release` — this skill owns only the
-branch *mechanics* it builds on).
+branch *mechanics* it builds on). It owns the branch and worktree lifecycle.
 **Related:** `cosmic-python`, `meaningfy-release`, `commit-commands` (external), `code-review`
 (external) + `meaningfy-code-review` (the checklist).
