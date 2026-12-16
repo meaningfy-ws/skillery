@@ -123,7 +123,7 @@ Those are DEC-9 to DEC-11.
   - If not: round 1's one place per tool.
 - → DEC-1
 
-## By recommendation, to validate (taken while writing the EPIC)
+## By recommendation, validated by the owner on 2026-12-16 ("DEC-12 is fine"; "fine with your recommendations of decisions, and also okay for dec12")
 - **DEC-12** No typed branch field. A live EPIC's branch is derived: `feature/<id>` for each change
   folder not archived. The census reads that, not the roadmap's `branch` key. Rule 2 of the analysis
   wanted a roadmap Branch column as the registry, but a typed field is state that goes stale, which

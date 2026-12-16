@@ -134,7 +134,7 @@ Every decision is the owner's, 2026-12-16, unless marked by recommendation. Reas
   - Rejected: a short-lived branch per stage.
 - **DEC-11** The only branch prefixes are `feature/`, `release/` and `hotfix/`, with no author or
   tool prefix. Docs, fix and chore work go under `feature/<descriptor>`.
-- **DEC-12** (by recommendation, to validate) No typed branch field. A live EPIC's branch is
+- **DEC-12** (by recommendation; validated by the owner, 2026-12-16) No typed branch field. A live EPIC's branch is
   derived as `feature/<id>` for each change folder not archived. Rejected: a roadmap Branch column
   kept by hand, which is state that goes stale.
 
