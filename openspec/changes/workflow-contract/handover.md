@@ -1,37 +1,35 @@
-# Hand-over: workflow-contract, after stage 1 and the group C re-shape (2026-12-16)
+# Hand-over: workflow-contract, after stage 2 (2026-12-16)
 
 ## Done
 - Stage 1 (the schema defined once and navigator pinned to it, tasks 1.1 to 1.8), PR 573, merged.
-  Review: no Critical; the floor is issue 574. Checker: pass.
-- 2026-12-16, logged re-shape (owner decision: merge group C into one main EPIC): this EPIC is the
-  main one (DEC-18 to DEC-22); `dependency-lint` deferred with its
-  folder kept (its DEC-15). Moved in: the `loads` reach rule (task 2.6) and the rendering of
-  `requires` into `plugin.json` (tasks 2.8 and 2.9, re-audit 3.4). PLAN re-derived (stage 1 untouched),
-  attacked and re-gated (`evidence/clarity-gate.md`). Record: `inputs/qa.md`, round 5.
+- Stage 2 (the five advisory checks, the reach rule, the override rule, the rendered dependencies,
+  tasks 2.1 to 2.9), PR 640 (merged by the merge command after this note). Review: no Critical; the
+  floor is issue 641. Checker: pass. Task 2.9 (`claude plugin validate` on the 9 bundles, a
+  throw-away install of `meaningfy-sales`): passed, RISK-9 not triggered; the report is in the PR body.
+- Rebased on origin/develop before the PR (roadmap-lead had merged); only the generated roadmap
+  pages conflicted and were regenerated.
 
 ## Decided since the PLAN
-Delivery D-9 to D-14 (`evidence/decisions-log.md`, Delivery decisions); the re-shape DEC-18 to
-DEC-23 and design D-15 to D-17. Design ids D-9, D-10 and delivery ids D-9 to D-14 collide: cite a
-delivery one as "delivery D-n" (the log's Delivery decisions).
+Delivery decisions of stage 2 are cited as "delivery D-15 to D-18" (`evidence/decisions-log.md`,
+Delivery decisions); they collide in number with design D-15 to D-17. Earlier: delivery D-9 to D-14,
+DEC-18 to DEC-23.
 
 ## Open
 - For the owner, decided by recommendation: DEC-2 to DEC-17 (OQ-4), DEC-18 to DEC-22 (OQ-7), the
-  stage-3 opponent lists (OQ-6), the advisory `due` dates (OQ-2), delivery D-9 and D-10.
+  stage-3 opponent lists (OQ-6), the advisory `due` dates, now 2026-12-30 (OQ-2).
 - Before the next release: the owner approves the install change and runs the @manual desktop
-  check (OQ-8; RISK-7, RISK-8).
-- Issue 574 items 2 to 7 stay open; item 1 is task 2.7.
-- The lead's shared-file edits for the re-shape (roadmap groups and summaries) are listed in the
-  re-shape report, not here.
+  check (OQ-8; RISK-7, RISK-8). The install of `meaningfy-sales` already pulls core and consulting.
+- Issue 574 items 2 to 7 and issue 641 stay open (floor lines).
 - Not started: two `workflow.test.ts` ATTACK exclude tests are `todo` from before this EPIC.
 
 ## Next
-Stage 2, tasks 2.1 to 2.9 (five advisory checks, the reach rule, the override rule, the rendered
-dependencies and their manual check). Read first: `tasks.md` section 2, `design.md` D-5, D-15,
-D-17, INV-2, INV-3, INV-6, RISK-9, DEC-13, DEC-19. Task 2.9 runs
-`claude plugin validate` on the 9 bundles and a throw-away install; a failure stops the stage
-before its merge, for the owner.
+Stage 3, tasks 3.1 to 3.9 (the 9 default workflow files migrate). Read first: `tasks.md` section 3,
+`design.md` D-6 and D-5, INV-2, INV-3, RISK-3. Done per file when the five checks report no note for
+it; the stage report lists each phase's opponent and its source. `skills/epic-delivery/` is shared
+with roadmap-lead: keep edits to `epic-delivery.workflow.json` (3.2) minimal and resync with
+origin/develop before the PR.
 
 ## Prompt
-Start on sonnet (lead). Act as the team lead: deliver stage 2 of openspec/changes/workflow-contract
-from handover.md, on feature/workflow-contract in the Orca worktree workflow-contract (bring it up to
-date with origin/develop first); one fresh session per stage.
+On feature/workflow-contract in the Orca worktree workflow-contract: Start on sonnet (lead). Act as
+the team lead: deliver stage 3 of openspec/changes/workflow-contract from handover.md (bring the
+branch up to date with origin/develop first); take the worktree claim first; one fresh session per stage.

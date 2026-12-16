@@ -25,3 +25,11 @@ Taken by the lead by recommendation, the owner being away; the owner may overrul
 2026-12-15 · D-13 · `tests/test_lint_contract.py` `_synthetic_tree` carries a minimal schema · the new `workflow_schema` row fails any tree without the schema file.
 2026-12-15 · D-14 · Delivery decisions lived in `evidence/delivery-decisions.md`, not `design.md` · `design.md` was at the LARGE budget. Now in this log.
 2026-12-15 · checker · Task 1.7's test takes its verdict from `parseWorkflow`, not `workflowError` directly; INV-5 names a test `override without the new keys loads` that does not exist under that name (covered by `workflow-schema.test.ts` and `test_workflow_schema.py`) · stage 1 check.
+
+Stage 2 (PR 640).
+
+2026-12-16 · D-15 · Review floor: no Critical finding; 3 warnings and 3 notes under the floor, in issue 641, none fixed here; later stages add to it · stage 2 review.
+2026-12-16 · D-16 · One commit for tasks 2.1 to 2.5 · they edit the same check file, registry and tests; 2.6 to 2.8 one commit each; 2.9 is the PR body report, which passed (RISK-9 not triggered).
+2026-12-16 · D-17 · Advisory `due` set to 2026-12-30 (stage 2 date plus 14 days, OQ-2) · the owner may change it.
+2026-12-16 · D-18 · `workflow_refs_resolve` and the reach rule exceed their line estimates (about 187 and 52 lines against 60 and 25) · shared helpers and the source loader; no behaviour added.
+2026-12-16 · checker · Pass, no unmet item; the 2.9 report summarises the nine validate runs instead of pasting them, a minor gap · stage 2 check.
