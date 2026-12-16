@@ -2,8 +2,8 @@
 
 ## Done
 Stage 4, task 4.1, one PR per migrated id: `stage-sessions` (#617, its archive leftover closed),
-`roadmap-status-label` (delivered in 8179cb04; acceptance and archive open).
-Merged PRs of this EPIC: #611, #612, #614, #615, #617, then the stage 4 migration PRs.
+`roadmap-status-label` (delivered in 8179cb04; acceptance and archive open), `context-economy`.
+Merged PRs of this EPIC: #611, #612, #614, #615, #617, #618, then the stage 4 migration PRs.
 
 ## Decided since the PLAN
 D-20 to D-23 (`evidence/decisions-log.md`, Delivery decisions): `branch-discipline` and
