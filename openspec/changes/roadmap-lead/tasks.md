@@ -2,15 +2,15 @@
 
 ## 1. Stage 1: the spike and the standard
 
-- [ ] 1.1 Run the spike · D-1 · DEC-13
+- [x] 1.1 Run the spike · D-1 · DEC-13
   Files: `openspec/changes/roadmap-lead/evidence/spike.md`
   Steps: the owner sets the Worktree Location. In skillery, the lead runs L-1 to L-5 with one scratch automation, whose prompt is "reply ok and stop" and whose precheck exits 0 once, then 1. Afterwards it removes every scratch automation and worktree.
   Keep: no session does work. Done when: each L row reads verified or refuted, with its command and Orca's version. Impact: none.
-- [ ] 1.2 Write the branch lifecycle · D-2 · DEC-9
+- [x] 1.2 Write the branch lifecycle · D-2 · DEC-9
   Files: `<gw>/references/branch-lifecycle.md`
   Steps: as `BD` 1.2, plus the section "One writer per worktree" (claim kinds, `--task`).
   Keep: each rule carries its id. Done when: `make lint` is green. Impact: none.
-- [ ] 1.3 Fix the branch prefixes · D-2 · DEC-9
+- [x] 1.3 Fix the branch prefixes · D-2 · DEC-9
   Files: `<gw>/SKILL.md`
   Steps: as `BD` 1.3.
   Keep: `description` unchanged. Done when: `make skill-inventory` shows no diff. Impact: none.
