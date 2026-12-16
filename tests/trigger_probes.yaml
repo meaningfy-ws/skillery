@@ -6,7 +6,7 @@
 # The on-demand `claude plugin eval` workflow (.github/workflows/plugin-eval.yml) runs bundle suites
 # from tests/evals/ when a maintainer starts it.
 probes:
-  - probe: "help me price this ontology / knowledge-graph consulting engagement"
+  - probe: "help me decide how to price our new consulting offer"
     expect: semantic-consulting-coach
   - probe: "produce the decision package: recommendation, scope, buy/build/defer, execution brief"
     expect: decision-package
@@ -157,6 +157,17 @@ probes:
   - probe: "write the proposal and SoW for the Proof of Value"
     expect: proposal-writing
     near_miss_of: executive-communication
+  # commercial-portfolio 2.4 (D-8): the offer of the package in hand; offer design is the coach's.
+  - probe: "write the proposal for the Luxembourg SME package for this client"
+    expect: proposal-writing
+  - probe: "should our new package be priced per stage or fixed"
+    expect: semantic-consulting-coach
+    near_miss_of: proposal-writing
+  - probe: "produce the decision package the paid discovery stage promised this client"
+    expect: decision-package
+  - probe: "which package should we offer this prospect before any paid stage"
+    expect: semantic-consulting-coach
+    near_miss_of: decision-package
   - probe: "is this Odoo deal rotting, and may the sales agent move it to the next stage?"
     expect: sales-pipeline-custody
   - probe: "write the proposal for the workshop deal in our Odoo pipeline"

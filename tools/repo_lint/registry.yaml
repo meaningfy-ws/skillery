@@ -1,0 +1,47 @@
+checks:
+  - id: check_cites_requirement
+    function: tools.repo_lint.checks.contract_checks:check_cites_requirement
+    requirement: LI-2
+    level: blocking
+  - id: check_has_fixture
+    function: tools.repo_lint.checks.contract_checks:check_has_fixture
+    requirement: LI-3
+    level: blocking
+  - id: check_declares_level
+    function: tools.repo_lint.checks.contract_checks:check_declares_level
+    requirement: LI-4
+    level: blocking
+  - id: probe_coverage
+    function: tools.repo_lint.checks.probe_coverage:probe_coverage
+    requirement: SK-2
+    level: blocking
+  - id: workflow_schema
+    function: tools.repo_lint.checks.workflow_contract:workflow_schema
+    requirement: SY-2
+    level: blocking
+  - id: skill_type_declared
+    function: tools.repo_lint.checks.skill_types:skill_type_declared
+    requirement: SK-1
+    level: blocking
+  - id: description_caps
+    function: tools.repo_lint.checks.listing:description_caps
+    requirement: SK-3
+    level: blocking
+  - id: agent_frontmatter
+    function: tools.repo_lint.checks.agents:agent_frontmatter
+    requirement: SY-2
+    level: blocking
+  - id: agent_iteration_contract
+    function: tools.repo_lint.checks.agents:agent_iteration_contract
+    requirement: C3
+    level: blocking
+  - id: agent_mcp_deferred
+    function: tools.repo_lint.checks.agents:agent_mcp_deferred
+    requirement: BU-5
+    level: advisory
+    owner: team-lead
+    due: 2026-12-15
+  - id: role_agent_or_reason
+    function: tools.repo_lint.checks.roles:role_agent_or_reason
+    requirement: BU-4
+    level: blocking

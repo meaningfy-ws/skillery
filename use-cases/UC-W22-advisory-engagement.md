@@ -60,7 +60,7 @@ proposed: a scope reduction, a short extension, or a formal stop with partial de
 
 - 1a. The client is still asking "is this relevant to us?": this is presale; the agent holds the free
   and paid line and hands back to sales (UC-W10).
-- 1b. It is a discovery workshop: the engagement is a one or two day workshop, and the output at 7 is an
+- 1b. It is a discovery workshop: the engagement is the package's workshop stage, its length from the package document, and the output at 7 is an
   expert read and a strategic roadmap, not a full Decision Package.
 - 4a. Intake needs a technique with no owning skill: the agent says so plainly, and the consultant
   tells the client.

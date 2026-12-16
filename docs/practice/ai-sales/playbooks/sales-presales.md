@@ -8,12 +8,12 @@
 - **Presale (free)**: qualify the relationship and hold the free→paid boundary; no deliverable
   yet. See
   [`../engagement-lifecycle.md`](../../../../skills/semantic-consulting-coach/references/engagement-lifecycle.md#presale-free-no-deliverable).
-- **Discovery & Onboarding, discovery workshop (paid)**: commercial lead; you are accountable (`A`), the
+- **Discovery & Onboarding, discovery workshop**: commercial lead; you are accountable (`A`), the
   Technical Consultant does the assessment work (`R`). See
   [`roles-and-raci.md`](../../roles-and-raci.md#raci-matrix).
-- **Discovery & Onboarding, Proof of Value (paid)**: commercial lead; you are accountable (`A`) while
+- **Discovery & Onboarding, Proof of Value**: commercial lead; you are accountable (`A`) while
   the Technical Consultant and Decision-Package skills produce the content. See
-  [`../engagement-lifecycle.md`](../../../../skills/semantic-consulting-coach/references/engagement-lifecycle.md#discovery--onboarding-paid-two-depths).
+  [`../engagement-lifecycle.md`](../../../../skills/semantic-consulting-coach/references/engagement-lifecycle.md#discovery--onboarding-paid).
 - **Partnership/account-nurture**: once a client has closed two or more contracts, you lead the
   repeat-client relationship. See
   [`../engagement-lifecycle.md#repeat-clients`](../../../../skills/semantic-consulting-coach/references/engagement-lifecycle.md#repeat-clients).
@@ -21,9 +21,9 @@
 ## Skills you invoke
 
 - [`semantic-consulting-coach`](../../../../skills/semantic-consulting-coach/SKILL.md): holds the
-  free→paid line and coaches which tier fits.
-- [`proposal-writing`](../../../../skills/proposal-writing/SKILL.md): frames and prices the Proof of
-  Value offer, writes the proposal + SoW.
+  free→paid line, coaches which stage fits and reads the package document.
+- [`proposal-writing`](../../../../skills/proposal-writing/SKILL.md): frames and prices the offer
+  from the package document, writes the proposal + SoW.
 - [`executive-communication`](../../../../skills/executive-communication/SKILL.md): client-facing
   messaging and board-level framing.
 - The `sales-agent` and its five skills: daily pipeline grooming, accounts, qualification, meeting
@@ -41,7 +41,7 @@ Full list: [`roles-and-raci.md`](../../roles-and-raci.md#salespresales).
 
 ## You hand off to
 
-- At both tiers of Discovery & Onboarding, you stay accountable (`A`) while the **Technical
+- At every Discovery & Onboarding stage, you stay accountable (`A`) while the **Technical
   Consultant** does the assessment/Decision-Package work (`R`). See
   [`roles-and-raci.md`](../../roles-and-raci.md#raci-matrix).
 - The Proof of Value's own hand-off into a build contract is the Decision Package's execution brief;

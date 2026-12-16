@@ -1,0 +1,13 @@
+prune tests
+prune skills
+prune agents
+prune bundles
+prune docs
+prune mods
+prune openspec
+prune quality
+prune use-cases
+prune node_modules
+prune .github
+include VERSION
+include openspec/schemas/roadmap-schema.yaml

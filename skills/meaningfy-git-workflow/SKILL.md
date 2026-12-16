@@ -6,10 +6,9 @@ metadata:
   purpose: software-development
   area: coding
   subject: git-release
-  posture: precise
+  type: practice
   stage: build
   maturity: stable
-  invocation: entry
 ---
 
 # Meaningfy Git Workflow
@@ -50,7 +49,8 @@ Task: add credit-note support, OpenSpec change `add-export`, task 2.3.
   - **Why** — the reason for the change, in a sentence or two.
   - **What** — one bullet per concern changed.
   - **Trace** — `Refs: <change-id> <task>` when the commit belongs to an OpenSpec change (for
-    example `Refs: add-export 2.3`).
+    example `Refs: add-export 2.3`). A PR body's Trace names openspec/changes/<id> for each change
+    folder the PR adds, edits or archives; the `pr-trace` check fails a PR that does not.
 
   A trivial change (a typo, a link) takes a one-line body instead.
 - Commit often, in **granular, conceptually atomic** chunks so peers can follow the change.
@@ -80,6 +80,11 @@ those belong to *commit messages*, not branches.
 | `feature/` | `develop` | `develop` | `feature/<descriptor>` or `feature/<author>/<ticket-id>` (e.g. `feature/login-ui`, `feature/ec/PROJ-123`) |
 | `release/` | `develop` | `main` **and** `develop` | `release/<version>` (e.g. `release/1.2.0`) |
 | `hotfix/`  | `main`    | `main` **and** `develop` | `hotfix/<version>` or `hotfix/<issue>` (e.g. `hotfix/1.2.1`) |
+
+*Spine work.* `feature/<initiative>` holds the shaping and planning of several EPICs, spine files
+only (`openspec/` and the roadmap), in one PR. `feature/<epic-id>` holds one EPIC from its first
+stage to its archive (a lone EPIC's shaping too), deleted once the EPIC is archived. `<initiative>`
+is a short descriptor (`token-economy-roadmap`), `<epic-id>` the change id.
 
 Prefer the ticketing system's branch-name feature (e.g. Jira) to generate a `feature/` name. The
 `release/` + `hotfix/` *lifecycle* (cut-from, back-merge, tagging) is owned by

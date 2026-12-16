@@ -6,10 +6,9 @@ metadata:
   purpose: quality
   area: coding
   subject: spec-driven
-  posture: precise
+  type: policy
   stage: verify
   maturity: experimental
-  invocation: reference
 ---
 
 # Stage Check

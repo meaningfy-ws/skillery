@@ -314,3 +314,13 @@ hooks:
     intent: "Deny a subagent's Bash command that matches an entry denied to every subagent or to its role (the pattern kill among them, also when the inventory is broken); the lead is never held; loose mode turns the deny into a warning; the message ends in [role-rule: <entry id>]"
     provenance: { skill: guardrails }
     bindings: [{ mechanism: mod, phase: phase-gate, trigger: tool.call(Bash) }]
+
+  # ---- agent / the Orca bot's stage sessions (docs/environment/orca-bot.md) ----
+  - id: stage-feed
+    intent: Tell the bot's coordinator, at its first prompt, the hand-over of the stage pull request whose merge started it (Prompt, Next and Open), and name any problem the shared hand-over check finds; reads GitHub only, adds nothing it cannot name
+    provenance: { skill: epic-delivery }
+    bindings: [{ mechanism: agent, phase: quality, trigger: UserPromptSubmit (bot skillery-lead) }]
+  - id: stage-gate
+    intent: Hold the session that ran merge-ready.sh once, at its first Stop, when the stage pull request has no valid hand-over as its last commit; never blocks twice, never on an unreadable input
+    provenance: { skill: epic-delivery }
+    bindings: [{ mechanism: agent, phase: phase-gate, trigger: Stop (bot skillery-lead) }]

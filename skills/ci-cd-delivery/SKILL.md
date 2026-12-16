@@ -6,10 +6,9 @@ metadata:
   purpose: devops
   area: coding
   subject: delivery-infra
-  posture: precise
+  type: practice
   stage: release
   maturity: stable
-  invocation: entry
 ---
 
 # CI/CD Delivery

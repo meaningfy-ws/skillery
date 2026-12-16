@@ -6,10 +6,9 @@ metadata:
   purpose: software-development
   area: coding
   subject: generic
-  posture: reusable
+  type: practice
   stage: build
   maturity: experimental
-  invocation: entry
 ---
 
 # Test-Driven Development

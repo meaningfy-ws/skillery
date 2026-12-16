@@ -102,20 +102,6 @@ def test_missing_role_is_an_error(tmp_path):
     assert any("implementer" in e and "metadata.role" in e for e in errors)
 
 
-def test_role_no_agent_declares_is_a_note_not_an_error(tmp_path):
-    # Some roles are workflow roles a spawn takes without a catalogue agent: advisory, never failing.
-    _fleet(tmp_path)
-    (tmp_path / "agents" / "scout.md").unlink()
-    assert lint.role_inventory(tmp_path) == []
-    notes = lint.role_inventory_report(tmp_path)
-    assert len(notes) == 1 and "explorer" in notes[0]
-
-
-def test_every_role_in_use_has_no_note(tmp_path):
-    _fleet(tmp_path)
-    assert lint.role_inventory_report(tmp_path) == []
-
-
 def test_the_inventory_check_is_registered_and_the_matrix_check_is_gone():
     assert lint.role_inventory in lint.ALL_CHECKS
     assert not hasattr(lint, "agent_model_matrix") and not hasattr(lint, "agent_model_matrix_report")
@@ -129,19 +115,11 @@ def test_role_as_a_list_is_an_error_not_a_crash(tmp_path):
     assert any("implementer" in e for e in errors)
 
 
-def test_role_as_a_list_does_not_crash_the_advisory_report(tmp_path):
-    """probe of D-2: the report builds a set of roles; a list role is unhashable."""
-    _fleet(tmp_path)
-    _agent(tmp_path, "implementer", "sonnet", ["builder"], "medium")
-    assert isinstance(lint.role_inventory_report(tmp_path), list)
-
-
 def test_inventory_file_missing_is_one_error(tmp_path):
     _fleet(tmp_path)
     (tmp_path / INVENTORY_FILE).unlink()
     errors = lint.role_inventory(tmp_path)
     assert len(errors) == 1 and "role-inventory.json" in errors[0]
-    assert lint.role_inventory_report(tmp_path) == []
 
 
 @pytest.mark.parametrize("raw", ["{not json", "[]", '{"roles": []}', '{"roles": "x"}'])
@@ -151,7 +129,6 @@ def test_malformed_inventory_is_one_error_not_a_crash(tmp_path, raw):
     _inventory(tmp_path, raw=raw)
     errors = lint.role_inventory(tmp_path)
     assert len(errors) == 1 and "role-inventory.json" in errors[0]
-    assert lint.role_inventory_report(tmp_path) == []
 
 
 def test_inventory_without_its_required_keys_names_each(tmp_path):
@@ -185,6 +162,32 @@ def test_two_agents_may_share_a_role(tmp_path):
     _fleet(tmp_path)
     _agent(tmp_path, "implementer-two", "sonnet", "builder", "medium", ["Read"])
     assert lint.role_inventory(tmp_path) == []
+
+
+def test_no_agent_reason_string_is_accepted(tmp_path):
+    """D-7: a row may carry `no_agent_reason`, a string."""
+    _fleet(tmp_path)
+    inv = _changed(explorer={"no_agent_reason": "built-in agent"})
+    _inventory(tmp_path, inv)
+    assert lint.role_inventory(tmp_path) == []
+
+
+@pytest.mark.parametrize("value", [3, ["x"], None, True])
+def test_no_agent_reason_that_is_not_a_string_is_an_error(tmp_path, value):
+    _fleet(tmp_path)
+    _inventory(tmp_path, _changed(explorer={"no_agent_reason": value}))
+    errors = lint.role_inventory(tmp_path)
+    assert len(errors) == 1 and "explorer" in errors[0] and "no_agent_reason" in errors[0]
+
+
+def test_shipped_inventory_gives_the_eight_reasons_of_d7():
+    rows = json.loads((ROOT / INVENTORY_FILE).read_text(encoding="utf-8"))["roles"]
+    reasons = {r: row["no_agent_reason"] for r, row in rows.items() if "no_agent_reason" in row}
+    assert set(reasons) == {"fixer", "reviewer-merged", "gate-run-2", "spec-delta",
+                            "explorer", "general", "utility", "fork"}
+    assert reasons["fixer"] == "played by implementer: same card and tools"
+    assert reasons["gate-run-2"] == "run inline by the planner"
+    assert all(isinstance(v, str) and v for v in reasons.values())
 
 
 def test_agent_in_no_row_is_an_error(tmp_path):
@@ -339,15 +342,6 @@ def test_agents_outside_the_catalogue_are_not_checked(tmp_path):
     (tmp_path / "skills" / "x" / "agents").mkdir(parents=True)
     (tmp_path / "skills" / "x" / "agents" / "other.md").write_text("---\nname: other\n---\n", encoding="utf-8")
     assert lint.role_inventory(tmp_path) == []
-
-
-@pytest.mark.parametrize("effort, ok", [("low", True), ("medium", True), ("high", True), ("xhigh", True),
-                                        ("max", True), ("turbo", False)])
-def test_agent_contract_accepts_the_five_efforts(effort, ok):
-    fm = {"name": "a", "description": "Use when x", "type": "delegated", "model": "sonnet", "skills": [],
-          "tools": ["Read"], "effort": effort}
-    errors = [e for e in lint._agent_frontmatter_errors("agents/a.md", "a", fm) if "effort" in e]
-    assert (errors == []) is ok
 
 
 def test_the_real_catalogue_holds_to_the_real_inventory():

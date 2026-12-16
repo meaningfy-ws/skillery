@@ -1,31 +1,30 @@
 ---
 name: decision-package
-description: "Produce the Decision Package, the paid deliverable of a consulting Proof of Value: recommendation, scope, roadmap, buy/build/defer, execution brief. Trigger on \"produce a decision package\", \"scope this engagement\", \"execution brief for the build\". Coaching is semantic-consulting-coach."
+description: "Produce the Decision Package, the deliverable of a paid consulting stage whose package names it: recommendation, scope, roadmap, buy/build/defer, execution brief. Trigger on \"produce a decision package\", \"scope this engagement\", \"execution brief for the build\". Coaching and package choice are semantic-consulting-coach."
 license: Apache 2.0
 metadata:
   purpose: advising
   area: consulting
   subject: semantic-data
-  posture: profiled
+  type: practice
   stage: advise
   maturity: stable
-  invocation: entry
 ---
 
 # Decision Package
 
 > **Provisional pending the first-engagement gate.** The consulting depth here refines after the first real
-> paid Proof of Value engagement; treat this wiring as the floor, not the finished standard.
+> paid engagement; treat this wiring as the floor, not the finished standard.
 
-This skill **produces** the Decision Package, the paid keystone deliverable of Discovery &
-Onboarding's **Proof of Value**. Its unit of value is **decision-readiness**: the client knows what
+This skill **produces** the Decision Package, the paid keystone deliverable of a paid stage whose
+package names it (read the package with `semantic-consulting-coach`). Its unit of value is **decision-readiness**: the client knows what
 to do next, why, what success looks like and what comes later. It corrects two drifts: a package
 that reads as a maturity assessment or open-ended discovery, and a package that pre-empts the build
 (stack, layers, architecture) instead of deciding whether and what to build.
 
 ## Quick Start
 
-A regional statistics office bought a Proof of Value. Its package, at `openspec/decisions/<id>.md`
+A regional statistics office bought a paid stage whose package names a decision deliverable. Its package, at `openspec/decisions/<id>.md`
 with the id `DEC-7`:
 
 - **Recommendation (Governing Thought):** "Start with one shared code-list vocabulary for the three
@@ -41,7 +40,7 @@ with the id `DEC-7`:
 
 ## Workflow
 
-The **Proof of Value discovery flow** (R3, R5), one framework that has absorbed the still-relevant
+The **discovery flow** (R3, R5), one framework that has absorbed the still-relevant
 items of the internal product-blueprint checklist:
 
 1. **Structured discovery:** the deciding persona, the problem, the measurable outcome, why now.
@@ -69,17 +68,17 @@ how it reads while this skill supplies what it says:
 
 1. **Recommendation:** the first initiative, as a Governing Thought, with why it is safe to commit.
 2. **Scope:** explicitly in and explicitly **out**; the out list protects the boundary with the
-   build tier (Scaling) and is load-bearing.
+   execution stage and is load-bearing.
 3. **Sequenced roadmap:** pilot → scale, in deliberate order.
 4. **Buy / build / defer:** a named decision with rationale per capability.
-5. **Ready-to-contract execution brief:** enough for Scaling, or another implementer, to scope and
+5. **Ready-to-contract execution brief:** enough for the execution stage, or another implementer, to scope and
    contract cleanly.
 
 Copy `assets/decision-package-template.md` to start the document.
 
-**Only inside the paid Proof of Value (R6).** Presale is the only free stage; if the work asked
-for is still presale, do not produce the package: that is `semantic-consulting-coach`'s territory,
-and the coach holds the line.
+**Only inside a paid stage whose package names a decision deliverable; presale never (R6).** If
+the package in hand names no such deliverable, or the work asked for is still presale, do not
+produce the package: that is `semantic-consulting-coach`'s territory, and the coach holds the line.
 
 **Golden-thread root (R7).** The package lands at `openspec/decisions/<id>.md`, its own spine
 artefact type, never `openspec/specs/` (those are RFC-2119 behaviour contracts; this is an
@@ -96,7 +95,7 @@ trade-offs explicit; decisions named, not hedged; never consultancy-bland.
 
 | Mistake | Why it fails | Do instead |
 |---|---|---|
-| Choosing the stack, layers or ADRs in the package | Pre-empts architecture and blurs the Proof of Value / Scaling boundary | Record the commercial buy/build/defer; defer the stack |
+| Choosing the stack, layers or ADRs in the package | Pre-empts architecture and blurs the boundary with the execution stage | Record the commercial buy/build/defer; defer the stack |
 | One recommended option, no alternatives | The client cannot see the decision | Frame 2–3 options with trade-offs, then decide |
 | An empty or vague "out" list | Scope creeps into the build tier | Name what is out and when it returns |
 | Silent overrun when outcomes slip | Breaks the safeguard | Signal it; offer scope reduction, short extension or clean stop |
@@ -113,14 +112,15 @@ trade-offs explicit; decisions named, not hedged; never consultancy-bland.
 ## Boundary & Related Skills
 
 **This skill OWNS:** producing the Decision Package (the five R1 parts) and running the
-**Proof of Value discovery flow** that yields it (structured discovery → landscape reading → gap
+**discovery flow** that yields it (structured discovery → landscape reading → gap
 analysis → option framing → sequencing → buy/build/defer → execution brief), including the absorbed
 product-blueprint items recast for decision-readiness.
 
 **This skill DELEGATES:**
 - Coaching the engagement design and **holding the free → paid boundary** →
-  `semantic-consulting-coach`. The coach decides *whether/how* to run the Proof of Value; this
-  skill builds its deliverable.
+  `semantic-consulting-coach`. The coach decides *whether/how* to run the paid stage and which
+  package is in hand; this skill builds its deliverable. Load the coach when the package in hand
+  is unknown or its deliverables are in doubt.
 - Executive framing and voice (Governing Thought, SCQA, Minto) → `executive-communication`.
 
 The proposal or Statement of Work for the engagement is a sales hand-off, not a peer: see also
@@ -131,7 +131,7 @@ system/solution architecture that descends from the package are hand-offs, not p
 `conceptual-modelling` for the model sketch and `architecture` for the system design that follows.
 
 **Related:** `semantic-consulting-coach`, `executive-communication`, `proposal-writing` (the SoW that
-sells the Proof of Value), `estimation` (effort ranges for the sequenced options),
+sells the package), `estimation` (effort ranges for the sequenced options),
 `writing-antipatterns` (Decision genre failure modes).
 
 Answers `VER` in `test-strategy`'s matrix (`references/generic-writing.md`).

@@ -6,10 +6,9 @@ metadata:
   purpose: content
   area: cross-cutting
   subject: generic
-  posture: reusable
+  type: policy
   stage: any
   maturity: stable
-  invocation: reference
 ---
 
 # Writing Antipatterns

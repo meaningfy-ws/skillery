@@ -16,14 +16,20 @@ const isStr = (v: unknown): v is string => typeof v === 'string' && v !== ''
 const isStrs = (v: unknown) => Array.isArray(v) && v.every(isStr)
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
-const TOP = ['name', 'title', 'owner', 'provisional', 'mode', 'stage', 'extends', 'activate', 'variants', 'phases', 'gates',
-  'reviews', 'roles', 'replaces', 'planDrift']
+// The four key sets are exported for the pin to tests/fixtures/workflow-schema-keys.json (D-4).
+export const TOP_KEYS = ['name', 'title', 'owner', 'provisional', 'mode', 'stage', 'extends', 'activate', 'variants', 'phases', 'gates',
+  'reviews', 'roles', 'replaces', 'planDrift', 'decisions']
+export const PHASE_KEYS = ['id', 'owner', 'expect', 'allow', 'gates', 'enter', 'criteria', 'deny', 'loads', 'proponent', 'opponent', 'model', 'next']
+export const MODELS = ['opus', 'sonnet', 'haiku']
+export const TRIGGERS = ['continue', 'developer', 'merge', 'ci', 'schedule', 'webhook', 'none']
+const LOADS = /^[a-z0-9-]+(\/[^\s]+)?$/
+const OPPONENTS = ['role', 'human', 'none_yet']
 const REQUIRED = ['name', 'title', 'owner', 'activate', 'phases']
 
 /** The first error of a workflow object, or null. `partial` skips the required fields (an `extends` file). */
 export function workflowError(w: unknown, origin: Origin, partial = false): string | null {
   if (!isObj(w)) return 'not a JSON object'
-  const unknown = Object.keys(w).find(k => !TOP.includes(k))
+  const unknown = Object.keys(w).find(k => !TOP_KEYS.includes(k))
   if (unknown) return `unknown key '${unknown}'`
   if (!partial) {
     const missing = REQUIRED.find(k => !(k in w))
@@ -110,6 +116,12 @@ export function workflowError(w: unknown, origin: Origin, partial = false): stri
   if ('replaces' in w && (!isObj(w.replaces) || !Object.values(w.replaces).every(isStr))) {
     return `'replaces' must map skill names to skill names`
   }
+  if ('decisions' in w) {
+    const d = w.decisions
+    if (!isObj(d) || Object.keys(d).some(k => k !== 'escalate') || !isStrs(d.escalate) || (d.escalate as string[]).length === 0) {
+      return `'decisions' must be {escalate: [what waits for the owner]}, a non-empty list of strings`
+    }
+  }
   if ('planDrift' in w) {
     const d = w.planDrift
     if (!isObj(d) || Object.keys(d).some(k => k !== 'ignore') || !isStrs(d.ignore)) return `'planDrift' must be {ignore: [globs]}`
@@ -137,7 +149,7 @@ function activateError(a: unknown, at: string): string | null {
 
 function phaseError(p: unknown, at: string): string | null {
   if (!isObj(p)) return `${at}: not an object`
-  const extra = Object.keys(p).find(k => !['id', 'owner', 'expect', 'allow', 'gates', 'enter', 'criteria', 'deny'].includes(k))
+  const extra = Object.keys(p).find(k => !PHASE_KEYS.includes(k))
   if (extra) return `${at}: unknown key '${extra}'`
   if (!isStr(p.id) || !isStr(p.owner)) return `${at}: needs 'id' and 'owner'`
   if (!Array.isArray(p.expect)) return `${at}.expect must be a list`
@@ -157,6 +169,8 @@ function phaseError(p: unknown, at: string): string | null {
     const e = denyError(p.deny, `${at}.deny`)
     if (e) return e
   }
+  const contract = contractError(p, at)
+  if (contract) return contract
   if (!isObj(p.enter)) return `${at}.enter must be an object`
   for (const [k, v] of Object.entries(p.enter)) {
     if (k === 'skills' || k === 'agents') { if (!isStrs(v)) return `${at}.enter.${k} must be a list of names` }
@@ -166,6 +180,35 @@ function phaseError(p: unknown, at: string): string | null {
       if (!list.length || stray !== undefined) return `${at}.enter.change: unknown '${String(stray)}'`
     }
     else return `${at}.enter: unknown key '${k}'`
+  }
+  return null
+}
+
+/** The phase keys of the workflow contract (workflow-contract D-2): shape only, each optional. */
+function contractError(p: Obj, at: string): string | null {
+  if ('loads' in p && !(isStrs(p.loads) && (p.loads as string[]).length > 0 && (p.loads as string[]).every(l => LOADS.test(l)))) {
+    return `${at}.loads must be a non-empty list of skill names or '<skill>/<path>' files`
+  }
+  if ('proponent' in p && !isStr(p.proponent)) return `${at}.proponent must be a role id`
+  if ('opponent' in p) {
+    const o = p.opponent
+    if (!isObj(o) || Object.keys(o).length !== 1 || !OPPONENTS.includes(Object.keys(o)[0]!) || !isStr(Object.values(o)[0])) {
+      return `${at}.opponent must be exactly one of {role}, {human}, {none_yet}, each a non-empty string`
+    }
+  }
+  if ('model' in p && !MODELS.includes(p.model as string)) return `${at}.model must be ${MODELS.join(', ')}`
+  if ('next' in p) {
+    const n = p.next
+    if (!Array.isArray(n) || n.length === 0) return `${at}.next must be a non-empty list of {trigger, phase?, when?}`
+    for (const [i, x] of n.entries()) {
+      const here = `${at}.next[${i}]`
+      if (!isObj(x) || Object.keys(x).some(k => !['trigger', 'phase', 'when'].includes(k))) return `${here}: only 'trigger', 'phase' and 'when'`
+      if (!TRIGGERS.includes(x.trigger as string)) return `${here}.trigger must be ${TRIGGERS.join(', ')}`
+      if ((x.trigger === 'none') === ('phase' in x)) return `${here}: 'phase' is given exactly when the trigger is not 'none'`
+      if ('phase' in x && !isStr(x.phase)) return `${here}.phase must be a phase id`
+      if ('when' in x && !isStr(x.when)) return `${here}.when must be a non-empty string`
+      if (n.length > 1 && !('when' in x)) return `${here}: needs 'when', the list has several entries`
+    }
   }
   return null
 }
@@ -250,8 +293,30 @@ function lensGroups(v: unknown): string[][] | null {
 const SMALL_STAGE_KEYS = ['max_added_lines', 'reviewers', 'lenses', 'exclude']
 const TOP_FOLDER = /^[^/]+\/$/
 
+const aliasError = (r: Obj, at: string) =>
+  Object.keys(r).length !== 1 || !isStr(r.same_as) ? `${at}: an alias is {"same_as": "<key>"} alone` : null
+
+/** DEC-10, D-3: each `{same_as: k}` review entry becomes a copy of the full entry `k` of the same `reviews`. The target
+ *  is looked up before any expansion, so an alias of an alias, a missing key and an alias with no target of its own
+ *  (an override's `reviews` replaces the default's whole) are errors. */
+export function expandReviews<W>(w: W): { workflow: W } | { error: string } {
+  const reviews = isObj(w) ? w.reviews : undefined
+  if (!isObj(reviews)) return { workflow: w }
+  const out: Obj = {}
+  for (const [k, r] of Object.entries(reviews)) {
+    if (!isObj(r) || !('same_as' in r)) { out[k] = r; continue }
+    const bad = aliasError(r, `reviews.${k}`)
+    if (bad) return { error: bad }
+    const t = reviews[r.same_as as string]
+    if (!isObj(t) || 'same_as' in t) return { error: `reviews.${k}: same_as '${String(r.same_as)}' must name a full entry` }
+    out[k] = structuredClone(t)
+  }
+  return { workflow: { ...w, reviews: out } }
+}
+
 function reviewError(r: unknown, at: string): string | null {
   if (!isObj(r)) return `${at}: not an object`
+  if ('same_as' in r) return aliasError(r, at) // an `extends` file's alias is expanded after the merge
   const fields = ['challenge', 'reviewers', 'risk_reviewers', 'lenses', 'epic_end', 'small_stage', 'ux', 'check', 'checker', 'tester']
   const extra = Object.keys(r).find(k => !fields.includes(k))
   if (extra) return `${at}: unknown key '${extra}'`
@@ -320,9 +385,17 @@ export function parseWorkflow(src: Source, origin: Origin): { workflow: Workflow
   } catch (e) {
     return { error: `workflow file ${src.path}: not JSON (${(e as Error).message})` }
   }
+  // A repository file with only a name overrides the default of that name: it extends it (design D-1).
+  if (origin === 'repo' && isObj(raw) && Object.keys(raw).length === 1 && isStr(raw.name)) raw = { ...raw, extends: raw.name }
   const partial = isObj(raw) && 'extends' in raw
-  const error = workflowError(raw, origin, partial)
-  return error ? { error: `workflow file ${src.path}: ${error}` } : { workflow: raw as Workflow }
+  let file = raw
+  if (!partial) { // a file with `extends` expands after the merge (D-3)
+    const x = expandReviews(raw)
+    if ('error' in x) return { error: `workflow file ${src.path}: ${x.error}` }
+    file = x.workflow
+  }
+  const error = workflowError(file, origin, partial)
+  return error ? { error: `workflow file ${src.path}: ${error}` } : { workflow: file as Workflow }
 }
 
 export type Resolved = { workflows: Workflow[]; errors: string[]; mode: 'loose' | 'strict' }
@@ -356,6 +429,12 @@ export function resolveWorkflows(defaults: Source[], repo: Source[]): Resolved {
       }
       const { source: _, ...fields } = from
       merged = { ...fields, ...own } // shallow: `phases` and every other field wholesale
+      const x = expandReviews(merged)
+      if ('error' in x) {
+        errors.push(`workflow file ${src.path}: ${x.error}`)
+        continue
+      }
+      merged = x.workflow
       const error = workflowError(merged, 'repo')
       if (error) {
         errors.push(`workflow file ${src.path}: ${error}`)

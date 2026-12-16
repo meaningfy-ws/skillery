@@ -6,10 +6,9 @@ metadata:
   purpose: modelling
   area: coding
   subject: semantic-data
-  posture: precise
+  type: practice
   stage: design
   maturity: stable
-  invocation: entry
 ---
 
 # LinkML Engineering

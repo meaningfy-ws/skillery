@@ -6,10 +6,9 @@ metadata:
   purpose: software-development
   area: coding
   subject: spec-driven
-  posture: reusable
+  type: methodology
   stage: shape
   maturity: stable
-  invocation: entry
 ---
 
 # EPIC Planning
@@ -64,7 +63,10 @@ a file (form: `epic-delivery`).
    derives from). Read `references/golden-thread.md` when you cite a parent or mint an id: it adds
    the traceability chain, the id prefixes and what is enforced today. Keep it at shaping
    altitude. Once `proposal.md` is saved, compact the session, or reset with the hand-over note (a safe point: the state is in the
-   artefacts), then derive the PLAN.
+   artefacts), then derive the PLAN. A shaping session ends with `proposal.md` and `inputs/`
+   committed and pushed on the change's branch and a draft pull request whose title holds `EPIC`,
+   opened by the session's owner (the `epic-planner` agent commits nothing); where the Orca bot is
+   installed, that pull request starts planning.
 5. **EPIC readiness check** (lightweight). Before deriving the PLAN, run the **lightweight variant**
    of `clarity-gate` over the EPIC — a quick readiness pass that catches
    bet-level ambiguity (vague problem, missing no-gos, undecided key decisions). Not the full
@@ -140,11 +142,19 @@ this is how an initiative becomes several, in order:
    archived (`Starts after: <id> archived`), or `none`. No task and no stage names another EPIC's
    task or stage: a part that needs another EPIC's output is split off as a later EPIC, or the
    whole EPIC starts after the other is archived. Two EPICs that only edit the same files both
-   start; the second to land rebases, and its proposal says so.
+   start; the second to land rebases, and its proposal says so. Where the repository keeps
+   `openspec/roadmap.yaml`, record each EPIC and its `starts_after` there (`spec-stewardship`,
+   *The roadmap*), and remove the yaml `appetite` once a proposal states one.
 
-The session ends with each EPIC's `proposal.md` committed and its scenarios signed off; the PLAN is
-derived and gated in a fresh planning session. After slicing, each EPIC is shaped and planned in a fresh session started
-from the hand-over note (`epic-delivery`'s `assets/templates/handover.md`); the reset is mandatory.
+**Branch and checks.** The initiative's EPICs are shaped and planned on the initiative's branch
+(`meaningfy-git-workflow`), spine files only, each EPIC in its own fresh session or planner subagent,
+started from the hand-over note (`epic-delivery`'s `assets/templates/handover.md`). When planners run
+as subagents, the main session starts each LARGE PLAN's `plan-attacker` and `gate-runner`, because
+a subagent cannot start another. Before the PR, the lead checks the plans together for a file two
+EPICs edit (order named in `Starts after:`), a definition both create (one owns, one cites) and a
+skill whose summed edits pass its prose budget (both Risks name it); one log line
+`cross-check <date>: <n> clashes; fixed in <ids>`. Every change validates with the pinned OpenSpec,
+never a global one. The PR merges once every PLAN is gated and the check logged.
 
 ## Rules
 

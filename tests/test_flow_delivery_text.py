@@ -12,14 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 OLD_RULE_PHRASES = (
-    "between stages, a fresh session",
-    "session ends after the merge",
-    "session ends, no compaction",
-    "next starts fresh",
-    "next stage starts in a fresh session",
-    "next session starts from its prompt",
-    "ends the session after the merge",
-    "instead of compacting",
+    "the same session goes on",
+    "an offered compaction on the hand-over note",
+    "the same session closes the epic",
+    "conflicts with session hygiene",
 )
 
 TASK_SIZE_KEYS = ("task_max_files", "task_target_minutes", "task_target_tool_calls")
@@ -33,7 +29,7 @@ def _live_text_files():
                 yield path
 
 
-def test_no_fresh_session_between_stages():
+def test_no_compaction_at_stage_merge():
     hits = []
     for path in _live_text_files():
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -41,7 +37,7 @@ def test_no_fresh_session_between_stages():
             for phrase in OLD_RULE_PHRASES:
                 if phrase in lowered:
                     hits.append(f"{path.relative_to(ROOT)}:{number}: {phrase!r}")
-    assert not hits, "a stage merge still ends the session (INV-1):\n" + "\n".join(hits)
+    assert not hits, "a text still puts a compaction at a stage merge (INV-1):\n" + "\n".join(hits)
 
 
 def test_task_size_keys():

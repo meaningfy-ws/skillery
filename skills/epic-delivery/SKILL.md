@@ -6,10 +6,9 @@ metadata:
   purpose: software-development
   area: coding
   subject: spec-driven
-  posture: precise
+  type: methodology
   stage: build
   maturity: experimental
-  invocation: entry
 ---
 
 # EPIC Delivery
@@ -54,7 +53,7 @@ closing round; the PR merged with nobody asked, read by the developer afterwards
 |---|---|---|
 | **Shaping** | One per initiative, run by `epic-planning` | Gated PLANs, their `inputs/` and `evidence/`; upstream issues for library needs |
 | **Epic** | One per EPIC, from a gated PLAN | Merged PRs, each ending with its hand-over note; the acceptance verdict; docs current (`technical-writing`); the change archived; upstream issues linked from `design.md` |
-| **Assessment** | Occasional, started by the developer | The order of EPICs and the roadmap; merged branches and worktrees cleaned up; the retrospective (`session-retrospective`) and the validation review (CHK-69); findings as seeds or shaping inputs. It routes no work: it never sends work to another session, relays a prompt or starts an EPIC session |
+| **Assessment** | Occasional, started by the developer | The order of EPICs and the roadmap; branches and worktrees of archived EPICs cleaned up; the retrospective (`session-retrospective`) and the validation review (CHK-69); findings as seeds or shaping inputs. It routes no work: it never sends work to another session, relays a prompt or starts an EPIC session |
 
 An epic session plans nothing: it starts from a gated PLAN (one not gated returns to shaping), or
 from the last stage's hand-over note, and reads what that names. A missing decision takes the
@@ -64,7 +63,16 @@ ends the session and the turn: after the merge command the lead writes one line,
 start a fresh session: <Prompt>", and starts no next Prepare. The last stage's session also runs
 accept, docs and archive. The note is the resume point: when the session ends or idles past
 `idle_reset_minutes`, a fresh session starts from its Prompt. A new EPIC starts in a fresh session
-(`guardrails`, *Session hygiene*).
+(`guardrails`, *Session hygiene*). A valid hand-over is one `scripts/check-handover.py` passes. Where
+the Orca bot runs the stages, its hooks feed the coordinator the note and gate the merge on that
+check (`docs/environment/orca-bot.md`).
+
+**One EPIC, one branch.** An EPIC is delivered on its own branch (`meaningfy-git-workflow`) in its
+own worktree, started from `develop` once its PLAN is there and its `Starts after:` is met; EPICs
+whose turn has come run in parallel. **Notes live in files.** What the next session or agent needs
+is on the branch: `handover.md`, `tasks.md` ticked, `inputs/`, `evidence/` and the roadmap (its
+format is `roadmap-spine`'s). A commit message or PR body traces and points; it
+never holds the only copy of a decision or a next step.
 
 ### The loop of a stage
 

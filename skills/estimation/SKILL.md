@@ -6,10 +6,9 @@ metadata:
   purpose: offers
   area: sales
   subject: generic
-  posture: reusable
+  type: practice
   stage: sell
   maturity: stable
-  invocation: entry
 ---
 
 # Estimation
@@ -30,7 +29,7 @@ Input: a Proof of Value with two leaves, in person-days.
 | option framing | 2 | 3 | 7 | 3.50 | 0.83 | 0.69 |
 
 Output: engagement TE 9.17; engagement SD √2.47 = 1.57; contingency 1 × SD = 1.57 (about 84%
-confidence); fixed frame 10.7 ≈ 11 person-days, with the assumptions and the exclusions that go
+confidence); fixed frame 10.7, rounded to 11 in the worksheet's unit, with the assumptions and the exclusions that go
 to `proposal-writing` as the SoW's out-of-scope list. Open
 [`assets/pert-worksheet.md`](assets/pert-worksheet.md) to fill the same table for a real bid.
 
