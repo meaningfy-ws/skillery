@@ -96,24 +96,24 @@ Impact lines from `gitnexus impact`, index 62 commits behind HEAD on 2026-12-16.
 
 ## 4. Migration
 
-- [ ] 4.1 Migrate one pending change; repeat per id · D-7 · D-9 · DEC-9 · DEC-12 · one change folder, net bytes negative
+- [x] 4.1 Migrate one pending change; repeat per id · D-7 · D-9 · DEC-9 · DEC-12 · one change folder, net bytes negative
   Files: one change folder (D-9). Steps: D-9, one PR per change.
   Keep: `specs/`, every fact (INV-2). Done when: `tools/migration_facts.py` exits 0, the id is off
   the list, and `make lint` and `openspec validate <id> --strict` pass.
-- [ ] 4.2 Remove the design-only check · D-10 · D-2 · DEC-3 · small −120
+- [x] 4.2 Remove the design-only check · D-10 · D-2 · DEC-3 · small −120
   Files: `tools/repo_lint/lint.py`, `tests/test_repo_lint_budget.py`, `tests/test_lint_contract.py`
   Steps: only when the list is empty; `grep -rn design_budget` first; delete the function, its
   `ALL_CHECKS` entry, its tests, its legacy name; the count test reads 48.
   Impact: `design_budget` upstream HIGH, 20 direct, all in `tests/test_repo_lint_budget.py` (D-10).
   Keep: the `_appetite_of` tests. Done when: `make validate` is green.
-- [ ] 4.3 Delete the lists and the old asset · D-2 · small −20
+- [x] 4.3 Delete the lists and the old asset · D-2 · small −20
   Files: `openspec/changes/.design-budget-exempt`, `openspec/changes/.lean-migration-pending`, `skills/clarity-gate/assets/design-budgets.json`
   Steps: `test_no_exempt_lists` in `tests/test_plan_shape.py` first (INV-1); then delete.
   Done when: `make validate` is green.
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 3.8 · [x] 3.9 · [x] 3.10 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 3.8 · [x] 3.9 · [x] 3.10 · [x] 4.1 · [x] 4.2 · [x] 4.3
 
 Stages: 1, 2 and 3 are task groups 1 to 3; stage 4 is one PR per 4.1, then 4.2 and 4.3 together.
 

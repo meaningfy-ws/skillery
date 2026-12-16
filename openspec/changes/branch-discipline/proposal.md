@@ -9,9 +9,9 @@ Shares `skills/epic-delivery/` and `docs/environment/orca-bot.md` with `orca-bin
 
 Golden-thread parents:
 - The failure record: `inputs/seeds/cleanup-analysis-2026-12-16.md`.
-- `initiative-flow` (archived 2026-12-15): DEC-1 to DEC-4, DEC-13 and DEC-15.
+- `initiative-flow` DEC-1 to DEC-4, DEC-13 and DEC-15 (archived 2026-12-15).
 - The rule P-0012.
-- `orca-binding`: DEC-9, DEC-15 and DEC-20.
+- `orca-binding` DEC-9, DEC-15 and DEC-20.
 - The `skillery-lead` bot of `hook-driven-sessions`.
 - The `epic-delivery`, `stage-automation` and `release-lifecycle` specs.
 
@@ -156,7 +156,7 @@ holds and gains one rule; it is not a re-shape.
   - **The bot.** The bot's planner and stage sessions take the claim first. "Plan shaped EPICs"
     filters on `docs: shape the`, which the owner installs (DEC-7).
   - **Ownership.** The claim is the generic writer lock and lives in `meaningfy-git-workflow`.
-    `orca-binding`'s start-once claim (its DEC-20) stays its own and takes this one too, whichever
+    The start-once claim of `orca-binding` DEC-20 stays its own and takes this one too, whichever
     lands second.
   - **Rejected:**
     - a deny hook (DEC-3);
@@ -179,7 +179,7 @@ holds and gains one rule; it is not a re-shape.
   fails, take DEC-1's fallback and do not dig.
 - **The `CHANGELOG.md` conflict in back-merges.** The rule is same-day. A changelog merge driver is
   not in scope.
-- **The live `orca-binding`.** Its sweep reuses `feature/<id>` (its DEC-15), which this EPIC keeps.
+- **The live `orca-binding`.** Its sweep reuses `feature/<id>` (`orca-binding` DEC-15), which this EPIC keeps.
   Its edits to `epic-delivery` and `orca-bot.md` are rebased onto, not redone.
 
 ## No-gos

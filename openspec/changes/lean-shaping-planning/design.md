@@ -103,6 +103,8 @@ Per listed id, one PR (DEC-12):
 5. Before merge: if `develop` changed the folder since the base, rebase and rerun step 4. Remove the
    id; `make lint`; `openspec validate <id> --strict`.
 A migration task's scope is one change folder; the 3-file limit counts folders here.
+A held change is migrated once its owner releases it (D-25 in the log); a change parked meanwhile
+needs no migration.
 
 ### D-10 Removing `design_budget`
 Impact HIGH (20 direct callers), all tests in `tests/test_repo_lint_budget.py`. Task 4.2 deletes
