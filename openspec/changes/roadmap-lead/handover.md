@@ -15,9 +15,11 @@
   `<repo>/.worktrees`. Task 7.4 settles P-0012 on that result.
 - L-4 refuted: `pr_merged` has no base filter, so task 7.1's precheck alone guards the base.
 
+- The refuted rows are logged as `design.md` D-9: 7.4 amends P-0012 (undo: set the Worktree
+  Location and repeat L-1); the precheck alone guards the base. `develop` merged in 2026-12-16.
+
 ## Open
-None for stage 2. For the owner, before stage 7: does the Worktree Location setting need a re-check
-(then repeat L-1) or does 7.4 amend P-0012 to one place per tool?
+None.
 
 ## Next
 Stage 2 of `tasks.md` (the census and the claim; 2.1 first). The claim takes its pid from the first
