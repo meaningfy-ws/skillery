@@ -257,6 +257,87 @@ def test_the_secret_never_reaches_a_command_line_or_the_environment(tmp_path):
     assert SECRET not in blob and "FAKE-SECRET" not in blob
 
 
+def _kept_home(tmp_path, plant=None):
+    """A home with a committed `work/` (real git), a transcript and no login (already removed)."""
+    (tmp_path / "t").mkdir()
+    home = H.make_home(REPO, tmp_path / "t")
+    inp = _input(tmp_path)
+    if plant == "work-file":
+        (inp / "b.txt").write_text(f"x {SECRET} y")
+    if plant == "work-name":
+        (inp / f"n-{SECRET}.txt").write_text("x")
+    H.commit_input(home, inp, H.run_command)
+    work = home / "work"
+    env = H.scratch_env(str(home))
+    if plant == "git-object":  # the token only in a git object: a committed file name, shown by `log --stat`
+        (work / f"g-{SECRET}.txt").write_text("x")
+        H.run_command(["git", "add", "-A"], work, env)
+        H.run_command(["git", "-c", "user.name=s", "-c", "user.email=s@l", "commit", "-q", "-m", "m"], work, env)
+    if plant == "git-message":
+        H.run_command(["git", "-c", "user.name=s", "-c", "user.email=s@l", "commit", "-q", "--allow-empty",
+                       "-m", SECRET], work, env)
+    if plant == "git-config":  # never copied: `.git` is left out
+        with (work / ".git" / "config").open("a") as f:
+            f.write(f"[x]\n\ttoken = {SECRET}\n")
+    (home / ".claude" / "projects" / "p").mkdir(parents=True)
+    (home / ".claude" / "projects" / "p" / "s.jsonl").write_text(
+        f'{{"t": "{SECRET}"}}' if plant == "transcript" else '{"t": "ok"}')
+    return home
+
+
+def _holds(folder):
+    """True when a file's bytes or a name under the folder holds the token (never prints it)."""
+    needle = SECRET.encode()
+    for p in folder.rglob("*"):
+        if needle in str(p.relative_to(folder)).encode() or (p.is_file() and needle in p.read_bytes()):
+            return True
+    return False
+
+
+def test_keep_copies_work_without_git_the_log_and_the_transcript(tmp_path):
+    home = _kept_home(tmp_path)
+    dest = tmp_path / "out" / "run1"
+    kept = H.keep(home, dest, SECRET)
+    assert kept == dest
+    assert (dest / "work" / "a.txt").read_text() == "hello"
+    assert not (dest / "work" / ".git").exists()
+    assert "input" in (dest / "git-log.txt").read_text()
+    assert (dest / "transcript" / "p" / "s.jsonl").is_file()
+    assert not _holds(dest)
+
+
+@pytest.mark.parametrize("plant", ["work-file", "work-name", "transcript", "git-object", "git-message"])
+def test_keep_deletes_the_copy_when_the_token_is_found(tmp_path, plant):
+    home = _kept_home(tmp_path, plant)
+    dest = tmp_path / "out" / "run1"
+    assert H.keep(home, dest, SECRET) is None
+    assert not dest.exists()
+
+
+def test_keep_leaves_out_a_token_in_dot_git_config(tmp_path):
+    home = _kept_home(tmp_path, "git-config")
+    dest = tmp_path / "out" / "run1"
+    assert H.keep(home, dest, SECRET) == dest
+    assert not _holds(dest)
+
+
+def test_keep_refuses_while_the_login_is_still_in_the_home(tmp_path):
+    home = _kept_home(tmp_path)
+    H.copy_login(_login(tmp_path, _future()), home, REPO)
+    dest = tmp_path / "out" / "run1"
+    with pytest.raises(H.HomeError) as exc:
+        H.keep(home, dest, SECRET)
+    assert SECRET not in str(exc.value)
+    assert not dest.exists()
+
+
+def test_keep_refuses_an_empty_token(tmp_path):
+    home = _kept_home(tmp_path)
+    with pytest.raises(H.HomeError):
+        H.keep(home, tmp_path / "out" / "run1", "")
+    assert not (tmp_path / "out").exists()
+
+
 def test_no_shell_is_used():
     src = (REPO / "tools" / "scenarios" / "home.py").read_text()
     assert "shell=True" not in src and "os.system" not in src

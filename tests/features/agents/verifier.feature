@@ -46,3 +46,11 @@ Feature: verifier checks one finished stage against its briefs and reports a ver
     When the caller dispatches the verifier on the stage
     Then it has Read, Grep, Glob and Bash only
     And it has no `Skill` tool and no tool of any MCP server
+
+  # Traces to: evidence-scope D-3, D-35 (an item's evidence stands only while the files it covers are unchanged).
+  Scenario: Evidence older than a change to its file is a no
+    Given a gate item's evidence names a commit
+    And a file that item covers changed after that commit
+    When the caller dispatches the verifier on the stage
+    Then the item is unmet
+    And the report names the file and the commit
