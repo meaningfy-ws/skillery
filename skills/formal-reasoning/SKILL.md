@@ -135,6 +135,7 @@ predicate the program never uses is refused, like an unknown procedure in Prolog
 | Loading a million-row CSV into clingo | grounding blows up | SWI-Prolog, or query the data where it lives |
 | A facts file defining a predicate the rules also define | SWI-Prolog silently replaces the rules | facts on base predicates (`direct_part_of/2`); the run refuses the warning |
 | Reading "no output" as "no solutions" | an unknown predicate or a syntax error also prints nothing | the run treats any engine error or warning as a refusal |
+| Reporting `PASS` as "the policy is consistent" | it covers the rules as written, not the step from the text or the data to them | name the rules and facts checked; say who read the paraphrases |
 | Formalising a clause that cannot be paraphrased back | the rule says something the text does not | list it as flagged prose for a human |
 | Copying an engine's install steps into a project's docs | they drift | point to the engine's entry in skillery's `dependencies.yaml` |
 

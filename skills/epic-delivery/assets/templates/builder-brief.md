@@ -4,6 +4,7 @@
 
 **Goal:** <ids>, test-first, one red run per test file or parametrised table. Update the docs it changes.
 **Read:** `design.md#d-<n>`; `.feature`; spec requirement.
+**Source:** <spec or reference implementation the task follows, or "none">. Follow it; report each deviation under *Substituted*.
 **Decided:** <DEC and D ids>.
 **Out of scope:** <...>.
 **Gate:** `skills/epic-delivery/scripts/quiet-gate.sh .gates/<task-id>.log <task gate command>` (own), or narrow and non-test checks only (shared; `stage-loop.md` step 2). Its verdict line is your verification; do not run it twice.

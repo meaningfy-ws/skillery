@@ -16,7 +16,7 @@ after its dated row in `inputs/approvals.md`.
       **Accept:** the test is green; no key or path outside the case reaches the stub; no keys, no upload.
 - [x] 1.4 Create the dataset `evidence-scope` with the five items, after the owner's Langfuse keys
       ([D-9](design.md#d-9)). No model runs. **Accept:** five items listed in `evidence/cases.md`.
-- [ ] 1.5 Calibrate: 2 runs, after approval ([D-6](design.md#d-6)). **Accept:** unit cost and CLI version
+- [x] 1.5 Calibrate: 2 runs, after approval ([D-6](design.md#d-6)). **Accept:** unit cost and CLI version
       in `inputs/approvals.md`; `skill-fired` passes in both; the runs uploaded as the experiment
       `evidence-scope calibration` and its name in `evidence/cases.md`.
 
@@ -45,7 +45,7 @@ after its dated row in `inputs/approvals.md`.
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 1.5 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2
 
 ## Verification
 

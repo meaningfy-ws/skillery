@@ -79,7 +79,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`evidence-scope`](../../openspec/changes/evidence-scope/proposal.md) | MEDIUM | none | delivering stage 1 of 3 | — | A pass says what it covers; a rule with one reference file. |
+| 1 | [`evidence-scope`](../../openspec/changes/evidence-scope/proposal.md) | MEDIUM | none | delivering stage 2 of 3 | — | A pass says what it covers; a rule with one reference file. |
 | 3 | [`evaluate-catalogue`](../../openspec/changes/evaluate-catalogue/proposal.md) | MEDIUM | `scenario-runner` | waiting for scenario-runner, stage 3 of 5 | — | Measured revision of the catalogue on Haiku, in gated batches. |
 | 1 | [`context-economy`](../../openspec/changes/context-economy/proposal.md) | — | none | sliced | — | Evidence stage, the measurement of token use across sessions. |
 
@@ -141,7 +141,7 @@ flowchart LR
     n27["next-session-note<br/>candidate"]
   end
   subgraph g3["Other open changes"]
-    n28["evidence-scope<br/>delivering stage 1 of 3"]
+    n28["evidence-scope<br/>delivering stage 2 of 3"]
     n29["evaluate-catalogue<br/>waiting for scenario-runner, stage 3 of 5"]
     n30["context-economy<br/>sliced"]
     n31["hook-driven-sessions<br/>archived 2026-12-16"]
@@ -222,7 +222,7 @@ gantt
   phase-coverage · candidate :t26, 1555200, 2d
   next-session-note · candidate :t27, 1123200, 3d
   section Other open changes
-  evidence-scope · delivering stage 1 of 3 :active, t28, 0, 3d
+  evidence-scope · delivering stage 2 of 3 :active, t28, 0, 3d
   evaluate-catalogue · waiting for scenario-runner, stage 3 of 5 :t29, 864000, 3d
   context-economy · sliced :t30, 0, 1d
   hook-driven-sessions · archived 2026-12-16 :done, t31, 0, 1d

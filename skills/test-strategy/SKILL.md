@@ -60,6 +60,18 @@ next gate that runs it anyway is its evidence. A non-test check (lint, types, ar
 cheap and may be re-run. `epic-delivery` applies this to the stage loop.
 Read `references/software.md` when you need which gate each role runs, and which runs queue: it adds *The gate ladder*.
 
+### What a pass covers
+
+A pass holds only for the object that was checked: these inputs, this build, this step. Report it as
+"checked X with Y on Z; not covered: W".
+
+- Write "proven" or "verified" only with that object named.
+- Count what did not run, was refused, fell back or timed out apart from the passes.
+- A score on the cases the work was tuned on is not evidence; score on cases its author has not seen.
+
+Read `references/check-scope.md` when a later decision rests on a check, when work is tuned to a score
+or compared with a reference: it adds the questions to ask and, per activity, what a pass misses.
+
 ### Verification and validation
 
 Verification asks "did we build it right?": each artefact against its own specification, mostly by
@@ -140,6 +152,7 @@ fill a row.
 | A `VAL` row marked done by an agent | validation ends with a person | prepare the evidence; a person decides |
 | Copying a technique's steps into a brief or a family file | two homes drift apart | cite the owning skill |
 | Revising the criterion to fit the draft | the test no longer tests | revise the draft |
+| Taking a disagreement with a reference as our defect | the reference or the harness can be wrong | reduce it, then settle it by the specification |
 
 ## Before you hand over
 

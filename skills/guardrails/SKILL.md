@@ -116,6 +116,8 @@ already exists; this skill is the map.
   - **R2.** Every activity has a proponent and a fresh opponent. A report steers the next step; it
     is not proof. When a coherent unit is complete, a fresh subagent that did not do it attacks it
     once, cold, against stated criteria. In an EPIC's delivery it is the verifier of each stage, per `epic-delivery`.
+    Count progress from the work itself, never from a status file, and question a report with short
+    closed questions ("did the run produce output?").
 - **Enforced by:** `assets/requirements.yaml` (R2), the binding's one-line mandate (read every session), each agent's `## Report`
   section (checked by the catalogue's own lint), and the coordinator's own judgement. The
   `no-poll-loops` (`hooks.yaml`) denies a sleep loop or tail wait, and `no-shell-edits` a file written or
@@ -195,6 +197,7 @@ It gets back about ten lines:
 Status: done
 Answer: empty files now import as an empty batch; 3.2 is ticked.
 Evidence: importer/service.py:41-58; tests/unit/test_import.py::test_empty_file
+Substituted: none
 Not checked: files over 2 GB (no fixture)
 Open questions: none
 Side effects: 2 files changed; no commits
