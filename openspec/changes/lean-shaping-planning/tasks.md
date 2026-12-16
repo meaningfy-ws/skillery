@@ -4,7 +4,7 @@ Impact lines from `gitnexus impact`, index 62 commits behind HEAD on 2026-12-16.
 
 ## 1. Lint checks (code)
 
-- [ ] 1.1 Add the whole-change budget check · D-1 · DEC-3 · small 60
+- [x] 1.1 Add the whole-change budget check · D-1 · DEC-3 · small 60
   Files: `tools/repo_lint/checks/plan_shape.py`, `skills/clarity-gate/assets/change-budgets.json`, `tests/test_plan_shape.py`
   Steps: tests first: each row of D-1; bytes not characters; `test_budget_property` (INV-1); a listed
   id skipped, an archived listed id ignored. Then `change_budget`.
@@ -113,7 +113,7 @@ Impact lines from `gitnexus impact`, index 62 commits behind HEAD on 2026-12-16.
 
 ## Roadmap
 
-- [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8 · [ ] 3.9 · [ ] 3.10 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3
+- [x] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8 · [ ] 3.9 · [ ] 3.10 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3
 
 Stages: 1, 2 and 3 are task groups 1 to 3; stage 4 is one PR per 4.1, then 4.2 and 4.3 together.
 
