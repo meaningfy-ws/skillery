@@ -1,6 +1,6 @@
 # Hand-over: <change-id>, after <stage>
 
-<!-- Five headings, nothing else. Point, never copy: decisions stay in design.md.
+<!-- Five headings, nothing else. Point, never copy: decisions stay in the log.
      Saved as openspec/changes/<change-id>/handover.md, the last commit of the stage's PR. -->
 
 ## Done
@@ -8,7 +8,7 @@
 Merged PRs of this EPIC: #<n>, #<n> (the epic-end set lists the files they share).
 
 ## Decided since the PLAN
-<D-n ids only, or "none"> (design.md, Delivery decisions).
+<D-n ids only, or "none"> (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 <Only what blocks the next stage, or "none"; after-the-fact checks stay in tasks.md.>

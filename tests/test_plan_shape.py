@@ -261,6 +261,43 @@ def test_chain_needs_a_foreign_head(tmp_path):
     assert _lint(tmp_path) == [("tasks.md", 1, "Unresolved id")] * 2
 
 
+# issue #613: findings of the stage 1 review
+
+def test_the_name_lookback_does_not_cross_a_line_break(tmp_path):
+    _plan(tmp_path, "other")
+    _plan(tmp_path, **{"tasks.md": "see `other`\nD-7\n"})
+    assert _lint(tmp_path) == [("tasks.md", 2, "Unresolved id")]
+
+
+def test_the_changes_own_name_is_not_foreign(tmp_path):
+    _plan(tmp_path, "a", **{"tasks.md": "`a` D-7\n"})
+    assert _lint(tmp_path) == [("tasks.md", 1, "Unresolved id")]
+
+
+@pytest.mark.parametrize("text", ["DEC-1 superseded\nby DEC-2\n", "As\ndelivered it moved\n", "Seen: SUPERSEDED  \n by x\n"])
+def test_a_marker_wrapped_over_a_line_break_is_read(tmp_path, text):
+    _plan(tmp_path, **{"design.md": text})
+    assert any(rule in ("Superseded", "Amendment") for _f, _n, rule in _lint(tmp_path))
+
+
+def test_a_fence_closes_only_on_its_own_marker(tmp_path):
+    text = "````\nAmended\n```\nAmended\n````\nAmended\n"
+    _plan(tmp_path, **{"design.md": text})
+    assert _lint(tmp_path) == [("design.md", 6, "Amendment")]
+
+
+def test_a_closing_fence_has_no_info_string(tmp_path):
+    _plan(tmp_path, **{"design.md": "```\nAmended\n```python\nAmended\n```\nAmended\n"})
+    assert _lint(tmp_path) == [("design.md", 6, "Amendment")]
+
+
+def test_a_folder_with_no_plan_file_has_no_budget_check(tmp_path):
+    repo = _repo(tmp_path)
+    _change(repo, "shaping", None, pad=99999)
+    _change(repo, "none", proposal=False)
+    assert plan_shape.change_budget(repo).findings == []
+
+
 def test_listed_change_is_not_linted(tmp_path):
     _plan(tmp_path, "a", **{"design.md": "Amended\n"})
     _plan(tmp_path, "b", **{"design.md": "Amended\n"})

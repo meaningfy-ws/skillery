@@ -81,13 +81,13 @@ Feature: code-reviewer reviews one change through one lens or the group correctn
     And the result line keeps its fields with `findings=7`
 
   Scenario: Several lenses are accepted with a recorded decision
-    Given the change's design.md records "D-3" under "## Delivery decisions" with lenses "security" and "correctness"
+    Given the change's evidence/decisions-log.md records "D-3" under "## Delivery decisions" with lenses "security" and "correctness"
     When the caller dispatches the code-reviewer with lenses "security" and "correctness" and cites "D-3"
-    Then it reads "D-3" in design.md to confirm the lenses
+    Then it reads "D-3" in evidence/decisions-log.md to confirm the lenses
     And every finding reported is tagged with its own lens "security" or "correctness"
 
   Scenario: Several lenses are refused when the cited decision is not recorded
-    Given the change's design.md records no "D-3" under "## Delivery decisions"
+    Given the change's evidence/decisions-log.md records no "D-3" under "## Delivery decisions"
     When the caller dispatches the code-reviewer with lenses "security" and "correctness" and cites "D-3"
     Then it returns "one lens, the group correctness+design, or the deep review as three runs"
     And it reviews nothing

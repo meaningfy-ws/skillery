@@ -92,7 +92,7 @@ the plugin's name (`meaningfy-navigator.state`). Its types live in `types.d.ts`,
 requires to be self-contained; `lib/state.ts` imports them from there.
 
 What the atom holds beyond the change, the phase and the warnings (the decisions are D-1 to D-4 of
-`openspec/changes/navigator-follows-the-work/design.md`, amended under its *Delivery decisions*):
+`openspec/changes/navigator-follows-the-work/design.md`, amended by its delivery log):
 
 | Field | Holds |
 |---|---|
