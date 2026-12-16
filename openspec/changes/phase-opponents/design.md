@@ -57,3 +57,8 @@ Delete and internal paths: none can break INV-2 to INV-4; deleting an opponent i
 - **RISK-6** `review-profiles` edits the same reference and agent (medium, small): both start, the later lander rebases.
 
 Tests moved: none. Open questions: `tasks.md` OQ-1 to OQ-4.
+
+## Delivery decisions
+
+- **D-11 (stage 1, task 1.6)** The §3 brief keeps its Review-profile criteria wording and adds the phase-read variant after it, so offer, contract and post reads keep a worded slot; D-4 said three lines change, this widens the criteria line only. Undo: restore the D-4 line.
+- **D-12 (stage 1)** The worktree has no `.venv`; gates run with the develop checkout's venv. Merge policy: `merge-on: local-gates; ci-lanes: partial` (P-0009).
