@@ -5,7 +5,6 @@ read into a message, never logged, denied to the session's file tools, and remov
 External commands go through an injected `run(args, cwd, env)` taking an argument list, never a shell.
 """
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -158,17 +157,38 @@ def _git_log(work: Path, env: dict) -> str:
 
 def _holds_token(folder: Path, needle: bytes) -> bool:
     """True when a name, a symlink target or a file's bytes under `folder` holds the token."""
-    for base, dirs, files in os.walk(folder, followlinks=False):
+    for base, dirs, files in folder.walk(follow_symlinks=False):
         for name in [*dirs, *files]:
-            path = Path(base) / name
+            path = base / name
             if needle in name.encode(errors="surrogateescape"):
                 return True
             if path.is_symlink():
-                if needle in os.readlink(path).encode(errors="surrogateescape"):
+                if needle in str(path.readlink()).encode(errors="surrogateescape"):
                     return True
             elif path.is_file() and needle in path.read_bytes():
                 return True
     return False
+
+
+def _unlock(path: Path) -> None:
+    """Make every directory under `path` (and `path`) owner-writable, so a copy never keeps a read-only
+    mode from its source and can always be deleted. Symlinks are not followed."""
+    try:
+        if path.is_symlink() or not path.is_dir():
+            return
+        path.chmod(0o700)
+        for child in path.iterdir():
+            _unlock(child)
+    except OSError:
+        pass
+
+
+def _destroy(dest: Path) -> None:
+    """Delete the kept copy for certain: a copy that still exists is an error, never a silent pass."""
+    _unlock(dest)
+    shutil.rmtree(dest, ignore_errors=True)
+    if dest.exists():
+        raise HomeError("the kept copy could not be deleted")
 
 
 def keep(home: Path, dest: Path, token: str) -> Path | None:
@@ -193,11 +213,12 @@ def keep(home: Path, dest: Path, token: str) -> Path | None:
         transcripts = home / ".claude" / "projects"
         if transcripts.is_dir():
             shutil.copytree(transcripts, dest / "transcript", symlinks=True)
+        _unlock(dest)
         if _holds_token(dest, token.encode()):
-            shutil.rmtree(dest, ignore_errors=True)
+            _destroy(dest)
             return None
     except OSError as exc:
-        shutil.rmtree(dest, ignore_errors=True)
+        _destroy(dest)
         raise HomeError(f"the keep step failed ({type(exc).__name__})") from None
     return dest
 
