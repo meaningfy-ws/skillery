@@ -53,7 +53,7 @@ roadmap:
 # branches = the branch and worktree census: reports duplicate, prefix, archived, orphan, unpushed,
 # dirty and merged strays; changes nothing, exits 0 (owner: meaningfy-git-workflow).
 branches:
-	. .venv/bin/activate && python skills/meaningfy-git-workflow/scripts/census.py
+	python3 skills/meaningfy-git-workflow/scripts/census.py
 
 # validate-spine = the structural gate on the OpenSpec spine (needs node + npx).
 # Kept separate from `validate` so the Python guardrail runs without a node
