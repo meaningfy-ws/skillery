@@ -19,7 +19,9 @@ Every artifact is exactly one of these, and that decides its home:
 Authoring governance (`docs/development/`, incl. `docs/development/skill-template.md`) and distribution
 (`bundles.yaml`, rendered to `.claude-plugin/` and `bundles/`) sit alongside as supporting infrastructure. The durable
 spec **spine** (`docs/development/` + `openspec/`) is projected into project repos by the
-`project-setup` skill.
+`project-setup` skill. Each non-core bundle declares `meaningfy-core` and the bundles it `requires`
+in its rendered manifest, so installing it installs them (spec `catalogue-governance`; the
+workflow reach rule is in [`workflows.md`](workflows.md#workflow-files)).
 
 ## Placement rules
 

@@ -15,7 +15,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 3 | [`workflow-contract`](../../openspec/changes/workflow-contract/proposal.md) | VERY LARGE | `lint-contract` | delivering stage 3 of 4 | — | One workflow file shared by the skill prose, navigator and Orca, and installed bundles declare their dependencies (merged in from dependency-lint, 2026-12-16). |
+| 3 | [`workflow-contract`](../../openspec/changes/workflow-contract/proposal.md) | VERY LARGE | `lint-contract` | delivered | — | One workflow file shared by the skill prose, navigator and Orca, and installed bundles declare their dependencies (merged in from dependency-lint, 2026-12-16). |
 | 4 | [`phase-opponents`](../../openspec/changes/phase-opponents/proposal.md) | LARGE | `workflow-contract` | gated 9.2 | — | Every phase of the release, documentation, devops, architecting and modelling workflows names a real opponent with a cited source (merged from release-, docs-, devops- and design-opponents, 2026-12-16). |
 
 ### Deferred EPICs
@@ -139,7 +139,7 @@ flowchart LR
     n0["economy-rules<br/>archived 2026-12-15"]
     n1["lint-contract<br/>archived 2026-12-15"]
     n2["skill-types<br/>archived 2026-12-16"]
-    n3["workflow-contract<br/>delivering stage 3 of 4"]
+    n3["workflow-contract<br/>delivered"]
     n4["agent-contract<br/>archived 2026-12-15"]
     n5["phase-opponents<br/>gated 9.2"]
     n6["dependency-lint<br/>gated 9.0"]
@@ -223,7 +223,7 @@ gantt
   economy-rules · archived 2026-12-15 :done, t0, 0, 5d
   lint-contract · archived 2026-12-15 :done, t1, 432000, 3d
   skill-types · archived 2026-12-16 :done, t2, 691200, 5d
-  workflow-contract · delivering stage 3 of 4 :active, t3, 691200, 8d
+  workflow-contract · delivered :active, t3, 691200, 8d
   agent-contract · archived 2026-12-15 :done, t4, 691200, 5d
   phase-opponents · gated 9.2 :t5, 1382400, 5d
   dependency-lint · gated 9.0 :t6, 1382400, 5d

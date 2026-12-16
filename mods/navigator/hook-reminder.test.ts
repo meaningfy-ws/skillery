@@ -4,12 +4,16 @@
 // a lead's Stop that is not held logs one TurnEnded, which a lost cache replays. How it fails: a reminder in loose mode, with no
 // workflow or outside a repository; a TurnEnded for a subagent's Stop or for a Stop that 3.6 holds.
 
-import { test } from 'node:test'
+import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
+const made: string[] = []
+after(() => { for (const d of made) rmSync(d, { recursive: true, force: true }) }) // a test run leaves no folder in /tmp
+const scratch = (prefix: string) => { const d = mkdtempSync(join(tmpdir(), prefix)); made.push(d); return d }
 import { main, type Options } from './hook.ts'
 import { storeOf } from './hook-io.ts'
 
@@ -25,7 +29,7 @@ const workflow = (mode?: string) => JSON.stringify({ name: 'ops', title: 'Ops', 
   phases: [{ id: 'p', owner: 'x', expect: [], gates: Object.keys(GATES), enter: {} }], gates: GATES })
 
 function repo(withWorkflow = true, mode: string = 'strict') { // D-39: loose is the default, so the fixture says strict
-  const dir = mkdtempSync(join(tmpdir(), 'nav-rem-'))
+  const dir = scratch('nav-rem-')
   const root = join(dir, 'repo')
   mkdirSync(root)
   sh(root, 'init', '-q', '-b', 'main')
