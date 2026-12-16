@@ -70,9 +70,18 @@ initiatives:
         summary: "Deferred 2026-12-16, merged into workflow-contract: the reference graph, acyclicity and coverage checks and the anatomy view stay here."
         starts_after: [workflow-contract]
         group: deferred-epics
+      - id: roadmap-lead
+        summary: "The roadmap-driven lead: the bot takes the next ready EPIC from the roadmap, claims it and delivers it stage by stage up to the owner's accept; one EPIC, one branch, one worktree (merged from orca-binding, branch-discipline and acceptance-report, 2026-12-16)."
+        starts_after: []
       - id: orca-binding
-        summary: The Orca binding of the delivery method, so the next session starts without a waiting lead; the Orca bot stays the one runtime (re-shaped 2026-12-16, absorbs the group-B review).
+        summary: "Parked 2026-12-16, merged into roadmap-lead (its DEC-1); the stage run as Orca workers went to orca-workers."
         starts_after: [agent-contract]
+        group: deferred-epics
+      - id: orca-workers
+        summary: "A delivery stage run as Orca workers from agent specs, with Orca decision gates; deferred from orca-binding by roadmap-lead DEC-2 (its D-3, D-4, D-6 at 9ffea2a1)."
+        starts_after: [roadmap-lead]
+        appetite: MEDIUM
+        group: deferred-epics
 
   - id: spine
     title: The spine of the roadmap and the initiative flow
@@ -82,8 +91,9 @@ initiatives:
         summary: How an initiative flows through branches, EPIC order and stage PRs.
         starts_after: []
       - id: branch-discipline
-        summary: One EPIC, one branch, one worktree in one place; a census of strays, a close-out at archive, a roadmap merge driver and worktree setup.
+        summary: "Parked 2026-12-16, merged whole into roadmap-lead (its DEC-1, DEC-9): one EPIC, one branch, one worktree, census, close-out, merge driver."
         starts_after: []
+        group: deferred-epics
       - id: roadmap-spine
         summary: One roadmap file with a schema, a generated page and derived positions.
         starts_after: []
@@ -92,7 +102,7 @@ initiatives:
         starts_after: []
       - id: roadmap-dates
         summary: A Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast.
-        starts_after: [branch-discipline]
+        starts_after: [roadmap-lead]
       - id: lean-shaping-planning
         summary: Lean EPICs and PLANs, shaped and planned in one session; one budget per change, a necessity item in the gate, and the active changes migrated.
         starts_after: []
@@ -101,7 +111,7 @@ initiatives:
         starts_after: [roadmap-spine]
         appetite: MEDIUM
       - id: acceptance-report
-        summary: "At an EPIC's close, a plain-language report in `evidence/acceptance-report.md` (what, how, decisions to vet, demo and its assessment, measures) in a close PR before the owner's accept; moves the rule from the Orca bot's prompt into `epic-delivery`. Deferred 2026-12-16 by the group-B review into `orca-binding`; shares `docs/environment/orca-bot.md`, the second to land rebases."
+        summary: "At an EPIC's close, a plain-language report in `evidence/acceptance-report.md` (what, how, decisions to vet, demo and its assessment, measures) in a close PR before the owner's accept; moves the rule from the Orca bot's prompt into `epic-delivery`. Merged 2026-12-16 into `roadmap-lead` (its DEC-1, DEC-10)."
         starts_after: [initiative-flow]
         appetite: SMALL
         group: deferred-epics

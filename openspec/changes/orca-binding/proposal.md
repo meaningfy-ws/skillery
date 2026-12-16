@@ -1,10 +1,6 @@
-<!-- STATUS 2026-12-16: RE-SHAPED (group B merged, DEC-18 to DEC-25; the PLAN re-derived and attacked,
-     not re-gated by the owner's word, evidence/clarity-gate.md). Before: AMENDED (stall sweep, DEC-14 to DEC-17), LARGE, gate 9.0.
-     2026-12-15: SHAPED, gate run 1 9.1/10 (inline, MEDIUM). Owner away; decisions by
-     recommendation, to validate (tasks.md, Open todos). Roadmap: docs/development/roadmap.md.
-     Q&A: inputs/qa.md (re-shape record: inputs/reshape-2026-12-16.md). Seeds: ../economy-rules/inputs/. -->
-
 # EPIC: orca-binding — stages start and wait on events, not on a person or a live session
+
+**Parked:** 2026-12-16. Merged into [`roadmap-lead`](../roadmap-lead/proposal.md) by the owner (its DEC-1, DEC-2); resumes only if the owner splits it back out. What moved: `../roadmap-lead/inputs/merge-2026-12-16.md`; the PLAN is at `9ffea2a1`.
 
 **Starts after:** `agent-contract` archived (DEC-23; was also `workflow-contract`)
 

@@ -17,13 +17,15 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 |---|---|---|---|---|---|---|
 | 2 | [`scenario-runner`](../../openspec/changes/scenario-runner/proposal.md) | LARGE | `economy-rules` | delivering stage 4 of 6 | — | Behavioural evidence for skills, with a mock-scenario runner, a layout, a baseline store, one approvals ledger, and the check-scope text measured before and after (merged in from evidence-scope, 2026-12-16). |
 | 3 | [`workflow-contract`](../../openspec/changes/workflow-contract/proposal.md) | LARGE | `lint-contract` | delivering stage 2 of 4 | — | One workflow file shared by the skill prose, navigator and Orca, and installed bundles declare their dependencies (merged in from dependency-lint, 2026-12-16). |
-| 4 | [`orca-binding`](../../openspec/changes/orca-binding/proposal.md) | LARGE | `agent-contract` | gated 9.0 | — | The Orca binding of the delivery method, so the next session starts without a waiting lead; the Orca bot stays the one runtime (re-shaped 2026-12-16, absorbs the group-B review). |
+| 1 | [`roadmap-lead`](../../openspec/changes/roadmap-lead/proposal.md) | VERY LARGE | none | shaped | — | The roadmap-driven lead: the bot takes the next ready EPIC from the roadmap, claims it and delivers it stage by stage up to the owner's accept; one EPIC, one branch, one worktree (merged from orca-binding, branch-discipline and acceptance-report, 2026-12-16). |
 
 ### Deferred EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 4 | [`dependency-lint`](../../openspec/changes/dependency-lint/proposal.md) | LARGE | `workflow-contract` | gated 9.0 | — | Deferred 2026-12-16, merged into workflow-contract: the reference graph, acyclicity and coverage checks and the anatomy view stay here. |
+| 4 | [`orca-binding`](../../openspec/changes/orca-binding/proposal.md) | LARGE | `agent-contract` | gated 9.0 | — | Parked 2026-12-16, merged into roadmap-lead (its DEC-1); the stage run as Orca workers went to orca-workers. |
+| 2 | `orca-workers` | MEDIUM | `roadmap-lead` | candidate | — | A delivery stage run as Orca workers from agent specs, with Orca decision gates; deferred from orca-binding by roadmap-lead DEC-2 (its D-3, D-4, D-6 at 9ffea2a1). |
 
 ### Implemented EPICs
 
@@ -40,9 +42,8 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`branch-discipline`](../../openspec/changes/branch-discipline/proposal.md) | LARGE | none | gated 9.1 | — | One EPIC, one branch, one worktree in one place; a census of strays, a close-out at archive, a roadmap merge driver and worktree setup. |
 | 1 | [`roadmap-status-label`](../../openspec/changes/roadmap-status-label/proposal.md) | SMALL | none | shaped | — | The roadmap labels a deferred EPIC deferred and one that waits for another EPIC waiting, not delivering. |
-| 2 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | `branch-discipline` | gated 9.2 | — | A Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast. |
+| 2 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | `roadmap-lead` | gated 9.2 | — | A Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast. |
 | 1 | [`lean-shaping-planning`](../../openspec/changes/lean-shaping-planning/proposal.md) | — | none | delivering stage 4 of 4 | — | Lean EPICs and PLANs, shaped and planned in one session; one budget per change, a necessity item in the gate, and the active changes migrated. |
 | 2 | `roadmap-projection` | MEDIUM | `roadmap-spine` | candidate | — | Project the roadmap into spine-wired projects (OQ-2). |
 | 1 | [`epic-portfolio-review`](../../openspec/changes/epic-portfolio-review/proposal.md) | MEDIUM | none | gated 9.2 | — | Review all open EPICs together against the facts; merge or defer them into executable EPICs on the owner's decision. |
@@ -51,7 +52,8 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 2 | `acceptance-report` | SMALL | `initiative-flow` | candidate | — | At an EPIC's close, a plain-language report in `evidence/acceptance-report.md` (what, how, decisions to vet, demo and its assessment, measures) in a close PR before the owner's accept; moves the rule from the Orca bot's prompt into `epic-delivery`. Deferred 2026-12-16 by the group-B review into `orca-binding`; shares `docs/environment/orca-bot.md`, the second to land rebases. |
+| 1 | [`branch-discipline`](../../openspec/changes/branch-discipline/proposal.md) | LARGE | none | gated 9.1 | — | Parked 2026-12-16, merged whole into roadmap-lead (its DEC-1, DEC-9): one EPIC, one branch, one worktree, census, close-out, merge driver. |
+| 2 | `acceptance-report` | SMALL | `initiative-flow` | candidate | — | At an EPIC's close, a plain-language report in `evidence/acceptance-report.md` (what, how, decisions to vet, demo and its assessment, measures) in a close PR before the owner's accept; moves the rule from the Orca bot's prompt into `epic-delivery`. Merged 2026-12-16 into `roadmap-lead` (its DEC-1, DEC-10). |
 
 ### Implemented EPICs
 
@@ -122,38 +124,40 @@ flowchart LR
     n4["workflow-contract<br/>delivering stage 2 of 4"]
     n5["agent-contract<br/>archived 2026-12-15"]
     n6["dependency-lint<br/>gated 9.0"]
-    n7["orca-binding<br/>gated 9.0"]
+    n7["roadmap-lead<br/>shaped"]
+    n8["orca-binding<br/>gated 9.0"]
+    n9["orca-workers<br/>candidate"]
   end
   subgraph g1["The spine of the roadmap and the initiative flow"]
-    n8["initiative-flow<br/>archived 2026-12-15"]
-    n9["branch-discipline<br/>gated 9.1"]
-    n10["roadmap-spine<br/>archived 2026-12-15"]
-    n11["roadmap-status-label<br/>shaped"]
-    n12["roadmap-dates<br/>gated 9.2"]
-    n13["lean-shaping-planning<br/>delivering stage 4 of 4"]
-    n14["roadmap-projection<br/>candidate"]
-    n15["acceptance-report<br/>candidate"]
-    n16["epic-portfolio-review<br/>gated 9.2"]
+    n10["initiative-flow<br/>archived 2026-12-15"]
+    n11["branch-discipline<br/>gated 9.1"]
+    n12["roadmap-spine<br/>archived 2026-12-15"]
+    n13["roadmap-status-label<br/>shaped"]
+    n14["roadmap-dates<br/>gated 9.2"]
+    n15["lean-shaping-planning<br/>delivering stage 4 of 4"]
+    n16["roadmap-projection<br/>candidate"]
+    n17["acceptance-report<br/>candidate"]
+    n18["epic-portfolio-review<br/>gated 9.2"]
   end
   subgraph g2["Token economy, after the MVP (candidates, no proposal yet)"]
-    n17["review-profiles<br/>candidate"]
-    n18["phase-opponents<br/>gated 9.2"]
-    n19["commercial-opponents<br/>candidate"]
-    n20["decision-package-method<br/>candidate"]
-    n21["vault-lifecycle-method<br/>candidate"]
-    n22["template-split<br/>candidate"]
-    n23["policy-cards<br/>candidate"]
-    n24["core-lean<br/>candidate"]
-    n25["reference-sorting<br/>candidate"]
-    n26["phase-coverage<br/>candidate"]
-    n27["next-session-note<br/>candidate"]
+    n19["review-profiles<br/>candidate"]
+    n20["phase-opponents<br/>gated 9.2"]
+    n21["commercial-opponents<br/>candidate"]
+    n22["decision-package-method<br/>candidate"]
+    n23["vault-lifecycle-method<br/>candidate"]
+    n24["template-split<br/>candidate"]
+    n25["policy-cards<br/>candidate"]
+    n26["core-lean<br/>candidate"]
+    n27["reference-sorting<br/>candidate"]
+    n28["phase-coverage<br/>candidate"]
+    n29["next-session-note<br/>candidate"]
   end
   subgraph g3["Other open changes"]
-    n28["evidence-scope<br/>deferred, stage 2 of 3"]
-    n29["evaluate-catalogue<br/>deferred, stage 3 of 5"]
-    n30["context-economy<br/>sliced"]
-    n31["hook-driven-sessions<br/>archived 2026-12-16"]
-    n32["commercial-portfolio<br/>deferred, stage 1 of 5"]
+    n30["evidence-scope<br/>deferred, stage 2 of 3"]
+    n31["evaluate-catalogue<br/>deferred, stage 3 of 5"]
+    n32["context-economy<br/>sliced"]
+    n33["hook-driven-sessions<br/>archived 2026-12-16"]
+    n34["commercial-portfolio<br/>deferred, stage 1 of 5"]
   end
   n0 --> n1
   n0 --> n2
@@ -161,25 +165,26 @@ flowchart LR
   n1 --> n4
   n1 --> n5
   n4 --> n6
-  n5 --> n7
-  n9 --> n12
-  n10 --> n14
-  n8 --> n15
-  n3 --> n17
-  n4 --> n18
-  n4 --> n19
-  n17 --> n19
+  n5 --> n8
+  n7 --> n9
+  n7 --> n14
+  n12 --> n16
+  n10 --> n17
+  n3 --> n19
   n4 --> n20
-  n17 --> n20
   n4 --> n21
-  n3 --> n22
-  n2 --> n22
-  n3 --> n23
-  n23 --> n24
-  n6 --> n25
-  n6 --> n26
-  n4 --> n27
-  n2 --> n29
+  n19 --> n21
+  n4 --> n22
+  n19 --> n22
+  n4 --> n23
+  n3 --> n24
+  n2 --> n24
+  n3 --> n25
+  n25 --> n26
+  n6 --> n27
+  n6 --> n28
+  n4 --> n29
+  n2 --> n31
 ```
 
 ## Relative appetite
@@ -200,33 +205,35 @@ gantt
   workflow-contract · delivering stage 2 of 4 :active, t4, 691200, 5d
   agent-contract · archived 2026-12-15 :done, t5, 691200, 5d
   dependency-lint · gated 9.0 :t6, 1123200, 5d
-  orca-binding · gated 9.0 :t7, 1123200, 5d
+  roadmap-lead · shaped :t7, 0, 8d
+  orca-binding · gated 9.0 :t8, 1123200, 5d
+  orca-workers · candidate :t9, 691200, 3d
   section The spine of the roadmap and the initiative flow
-  initiative-flow · archived 2026-12-15 :done, t8, 0, 3d
-  branch-discipline · gated 9.1 :t9, 0, 5d
-  roadmap-spine · archived 2026-12-15 :done, t10, 0, 3d
-  roadmap-status-label · shaped :t11, 0, 2d
-  roadmap-dates · gated 9.2 :t12, 432000, 3d
-  lean-shaping-planning · delivering stage 4 of 4 :active, t13, 0, 1d
-  roadmap-projection · candidate :t14, 259200, 3d
-  acceptance-report · candidate :t15, 259200, 2d
-  epic-portfolio-review · gated 9.2 :t16, 0, 3d
+  initiative-flow · archived 2026-12-15 :done, t10, 0, 3d
+  branch-discipline · gated 9.1 :t11, 0, 5d
+  roadmap-spine · archived 2026-12-15 :done, t12, 0, 3d
+  roadmap-status-label · shaped :t13, 0, 2d
+  roadmap-dates · gated 9.2 :t14, 691200, 3d
+  lean-shaping-planning · delivering stage 4 of 4 :active, t15, 0, 1d
+  roadmap-projection · candidate :t16, 259200, 3d
+  acceptance-report · candidate :t17, 259200, 2d
+  epic-portfolio-review · gated 9.2 :t18, 0, 3d
   section Token economy, after the MVP (candidates, no proposal yet)
-  review-profiles · candidate :t17, 1123200, 5d
-  phase-opponents · gated 9.2 :t18, 1123200, 3d
-  commercial-opponents · candidate :t19, 1555200, 5d
-  decision-package-method · candidate :t20, 1555200, 3d
-  vault-lifecycle-method · candidate :t21, 1123200, 3d
-  template-split · candidate :t22, 1123200, 5d
-  policy-cards · candidate :t23, 1123200, 5d
-  core-lean · candidate :t24, 1555200, 3d
-  reference-sorting · candidate :t25, 1555200, 3d
-  phase-coverage · candidate :t26, 1555200, 2d
-  next-session-note · candidate :t27, 1123200, 3d
+  review-profiles · candidate :t19, 1123200, 5d
+  phase-opponents · gated 9.2 :t20, 1123200, 3d
+  commercial-opponents · candidate :t21, 1555200, 5d
+  decision-package-method · candidate :t22, 1555200, 3d
+  vault-lifecycle-method · candidate :t23, 1123200, 3d
+  template-split · candidate :t24, 1123200, 5d
+  policy-cards · candidate :t25, 1123200, 5d
+  core-lean · candidate :t26, 1555200, 3d
+  reference-sorting · candidate :t27, 1555200, 3d
+  phase-coverage · candidate :t28, 1555200, 2d
+  next-session-note · candidate :t29, 1123200, 3d
   section Other open changes
-  evidence-scope · deferred, stage 2 of 3 :t28, 0, 3d
-  evaluate-catalogue · deferred, stage 3 of 5 :t29, 864000, 3d
-  context-economy · sliced :t30, 0, 1d
-  hook-driven-sessions · archived 2026-12-16 :done, t31, 0, 1d
-  commercial-portfolio · deferred, stage 1 of 5 :t32, 0, 5d
+  evidence-scope · deferred, stage 2 of 3 :t30, 0, 3d
+  evaluate-catalogue · deferred, stage 3 of 5 :t31, 864000, 3d
+  context-economy · sliced :t32, 0, 1d
+  hook-driven-sessions · archived 2026-12-16 :done, t33, 0, 1d
+  commercial-portfolio · deferred, stage 1 of 5 :t34, 0, 5d
 ```
