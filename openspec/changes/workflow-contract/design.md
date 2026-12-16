@@ -1,9 +1,6 @@
-> Derives from: EPIC `workflow-contract` (`proposal.md`, DEC-1 to DEC-17).
-> Ids: DEC-n are `proposal.md#key-decisions`; D-n `#decisions`; X-n rows of
-> `openspec/changes/economy-rules/inputs/cross-cutting-decisions.md`; SK-n, SY-n, R-n ids of
-> `openspec/changes/economy-rules/design.md#d-2-the-id-set`; A-2 is `#open-questions` OQ-2;
-> lint-contract D-n are `openspec/changes/lint-contract/design.md#decisions` (its archive path after
-> archive).
+> Derives from: EPIC `workflow-contract` (`proposal.md`, DEC-1 to DEC-17). In the archived `economy-rules`
+> (`openspec/changes/archive/2026-12-15-economy-rules/`), X-n are rows of
+> `inputs/cross-cutting-decisions.md` and SK-n, SY-n, R-n its D-2 ids.
 
 ## Context
 
@@ -36,7 +33,7 @@ code changes (DEC-12), so `offer` and `eventsOf` (CRITICAL) are not touched.
   `opus|sonnet|haiku`, `next`: list (min 1) of `{trigger, phase?, when?}`, trigger in the DEC-4 enum,
   `phase` absent iff trigger `none`, `when` required when the list has two or more entries. Workflow:
   `decisions: {escalate: [string] (min 1)}`. Review entry: the full form, or `{same_as: <key>}`.
-- **D-3 Navigator reads (X-10 of the cross-cutting file; `proposal.md#key-decisions` DEC-6).** `phaseError` accepts the new keys and checks their shape
+- **D-3 Navigator reads (X-10; DEC-6).** `phaseError` accepts the new keys and checks their shape
   when present; `workflowError` accepts `decisions`. One function `expandReviews` turns each
   `same_as` into a copy of its target, looked up in the file's resulting `reviews`: `parseWorkflow`
   calls it for a file without `extends`, `resolveWorkflows` after the shallow merge for one with it.
@@ -44,7 +41,7 @@ code changes (DEC-12), so `offer` and `eventsOf` (CRITICAL) are not touched.
   (`"VERY LARGE": {"same_as": "LARGE"}` with no `LARGE` beside it is an error). An alias to an alias
   or a missing key is `reviews.<k>: same_as '<t>' must name a full entry`. `workflow.ts` exports
   `TOP_KEYS`, `PHASE_KEYS`, `TRIGGERS`, `MODELS` for the pin. No navigator module reads the new keys.
-- **D-4 The pin (X-2 of the cross-cutting file).** `tests/fixtures/workflow-schema-cases.json`: `{valid: [{name, origin,
+- **D-4 The pin (X-2).** `tests/fixtures/workflow-schema-cases.json`: `{valid: [{name, origin,
   workflow}], invalid: [{name, origin, workflow, why}]}`, each a whole file, each invalid one breaking
   one shape rule; no case breaks a cross-field rule (navigator rejects more than the schema there).
   `tests/test_workflow_schema.py` checks every case and every default and `docs/navigator` file with
@@ -53,7 +50,7 @@ code changes (DEC-12), so `offer` and `eventsOf` (CRITICAL) are not touched.
   `mods/navigator/lib/workflow-schema.test.ts` (run from the repository root by `make mods`; the
   bundled copy carries no tests) reads only the two JSON files: every case through `workflowError`,
   and the four constants equal the keys file. Navigator never reads YAML (X-10).
-- **D-5 Checks (`proposal.md#key-decisions` DEC-13; X-4 of the cross-cutting file).** `tools/repo_lint/checks/workflow_contract.py`, over
+- **D-5 Checks (DEC-13; X-4).** `tools/repo_lint/checks/workflow_contract.py`, over
   `skills/*/assets/workflows/*.workflow.json` (and `docs/navigator/` for the schema check only):
 
   | Id | Requirement | Level at landing | Finding |
@@ -71,12 +68,12 @@ code changes (DEC-12), so `offer` and `eventsOf` (CRITICAL) are not touched.
   or `<workflow>:<phase>` of a default file; `none_yet` is a folder under `openspec/changes/` or a
   backticked id in `docs/development/roadmap.md`. A file that is not JSON or not an object is
   exempt (`workflow_schema` reports it). Every check is `(repo: Path) -> CheckResult` and reads
-  these fixed paths in the tree it checks (`openspec/changes/lint-contract/design.md#the-check-contract`), so each fixture tree
+  these fixed paths in the tree it checks (`lint-contract`'s check contract), so each fixture tree
   carries the minimum it needs: `workflow_schema` trees a minimal schema at the schema path (one
   phase with `additionalProperties: false`, the trigger enum); `workflow_refs_resolve` trees a
   minimal `role-inventory.json`, one `skills/<s>/`, a `dependencies.yaml` and a one-line
   `roadmap.md`. Advisory rows: `owner: epic-planner`, `due`: the date the stage-2 task is committed
-  plus 14 days, written by that task (assumption A-2, `#open-questions` OQ-2). Task 4.1 sets the five to blocking. `jsonschema`
+  plus 14 days, written by that task (assumption A-2, OQ-2). Task 4.1 sets the five to blocking. `jsonschema`
   missing: one blocking finding `jsonschema is not installed — fix: pip install -r
   requirements-dev.txt` (DEC-11, DEC-15).
 - **D-6 Migration rules (stage 3).** Per phase, from the file itself and the paths below; the
@@ -86,15 +83,14 @@ code changes (DEC-12), so `offer` and `eventsOf` (CRITICAL) are not touched.
     reference files in this EPIC.
   - `proponent`: the role holding the file's first `activate.agents` entry in
     `skills/guardrails/assets/role-inventory.json`.
-  - `opponent`, the first that applies: a `proposal.md#key-decisions` DEC-16 mapping; `apply` in a
+  - `opponent`, the first that applies: a DEC-16 mapping; `apply` in a
     file with `reviews` → `reviewer-single`; a `kind: skill` gate on `clarity-gate` → `gate-reader`;
     phase id `cold-read` → `cold-reader`; a source cited in the task's table; a `criteria.succeeds`
     naming "the developer" or a `kind: consent` gate → `{human: developer}`; else the file's
     `none_yet` id from the task. No phase is left without one.
-  - `model`: the proponent role's `model` (X-6 in
-    `openspec/changes/economy-rules/inputs/cross-cutting-decisions.md`); no phase states an exception.
+  - `model`: the proponent role's `model` (X-6); no phase states an exception.
   - `next`: the following phase, trigger `developer`; `continue` only for the joins of the
-    handbook table (`openspec/changes/economy-rules/inputs/seeds/token-economy-handbook-2026-12-14.md#end-to-end-workflow-brainstorm-to-merge`):
+    handbook's "End-to-end workflow" table (`economy-rules/inputs/seeds/`):
     "Shape the EPIC" joins explore→variants→decide→propose, "Plan and gate" design→revise, "Accept,
     docs, archive" accept→archive; epic-shaping `revise` → `epic-delivery:ready`; delivery `apply` →
     `[{merge, apply, when: tasks remain}, {merge, accept, when: all tasks ticked}]`, the first entry a
@@ -108,8 +104,8 @@ code changes (DEC-12), so `offer` and `eventsOf` (CRITICAL) are not touched.
   archive (`openspec/specs/workflow-definitions/spec.md`).
 - **D-9 Impact split.** `workflowError` HIGH: each new key lands in its own task with its own case
   (1.4, 1.5, 1.6); no task touches a CRITICAL symbol, so no stage carries a recorded risk.
-- **D-10 Spec deltas inline at LARGE.** Written by the planner, not a subagent: the lead forbade
-  spawning in this session; the deltas follow the stub and the criteria precedent.
+- **D-10 Spec deltas.** The planner writes them inline, following the stub and the criteria
+  precedent.
 
 ## Algorithm / approach
 
@@ -189,7 +185,3 @@ Tests moved: none; `workflow_criteria` and `workflow_lead` stay legacy (lint-con
 - **OQ-2** A-2, the planner's assumption: advisory `due` = the stage-2 task's commit date plus 14
   days; the owner may set others.
 - **OQ-3** Closed: the owner approved `jsonschema` (X-11), so DEC-15 stands.
-
-## Delivery decisions
-
-In `evidence/delivery-decisions.md` (the LARGE budget is full).

@@ -1,23 +1,7 @@
-<!-- STATUS 2026-12-15: SHAPED, PLAN derived and gated (run 1 8.3 fail, run 2 9.0 pass).
-     Owner away; decisions by recommendation, to validate.
-     Roadmap: docs/development/roadmap.md. Q&A: inputs/qa.md. -->
-
 # EPIC: workflow-contract — one session, one phase, one stated goal
 
+**Parents:** the handbook's "Iteration contract", "Where workflows live" and "What each type adds" (SK-4, SK-6, SK-7, SK-12, SY-2, CO-2, C2, R1, R2), audit F-2, F-10, F-12, re-audit 2.10 and 3.1 (`../economy-rules/inputs/`); X-1, X-2, X-4, X-6, X-8, X-10, X-11, X-12; the archived `workflow-engine` and `stage-sessions`
 **Starts after:** `lint-contract` archived
-
-Shares `tools/repo_lint/` (`registry.yaml`, `checks/`) with `skill-types` and `agent-contract`, and
-`skills/guardrails/assets/schemas/` with `agent-contract`: all start, the later ones rebase.
-
-Golden-thread parents: the handbook's "Iteration contract", "Where workflows live" and "What each
-type adds" (SK-4, SK-6, SK-7, SK-12, SY-2, CO-2, C2, R1, R2), audit F-2, F-10, F-12 and re-audit
-items 2.10 and 3.1 (`../economy-rules/inputs/`); cross-cutting decisions X-1, X-2, X-4, X-6, X-8, X-11, X-12,
-X-10; the archived `workflow-engine` and `stage-sessions`.
-
-## Appetite
-
-**LARGE.** A schema is defined once in core and gains fields; navigator reads them; the 9 default
-workflow files (50 phases) migrate; six checks land on the lint contract.
 
 ## Why
 
@@ -27,6 +11,13 @@ it loads, its opponent, its model or what starts the next session (F-2, 0 of 50 
 session cannot know what to read, R2 is checked only in prose, and `orca-binding` has nothing to
 read. The schema is a TypeScript type inside the navigator bundle, while CO-2 wants it defined once
 in core.
+
+## Appetite
+
+**LARGE.** A schema is defined once in core and gains fields; navigator reads them; the 9 default
+workflow files (50 phases) migrate; six checks land on the lint contract. Shares `tools/repo_lint/`
+with `skill-types` and `agent-contract`, and `skills/guardrails/assets/schemas/` with
+`agent-contract`: all start, the later ones rebase. Q&A: `inputs/qa.md`.
 
 ## Solution outline
 
@@ -48,54 +39,47 @@ are decided by the owner (X-11, 2026-12-15). The reasoning is in `inputs/qa.md`.
 
 - **DEC-1** One phase per session is the default unit; a delivery stage is one session inside
   `apply` (handbook, iteration contract; `stage-sessions` DEC-1).
-- **DEC-2** (owner, X-11) The schema is JSON Schema written in YAML,
+- **DEC-2** The schema is JSON Schema written in YAML,
   `skills/guardrails/assets/schemas/workflow.schema.yaml` (X-2, X-11); only Python reads it;
   navigator keeps its validator, pinned to it by a shared case file and a key-set file the Python
-  test checks against the schema; rejected: a run-time schema engine or a YAML reader in navigator,
-  a copy into the navigator bundle.
-- **DEC-3** (by recommendation) `loads` lists skill names or `<skill>/<path>` files, each resolvable;
-  an external skill resolves through `dependencies.yaml` only (navigator's register), not lint.py's
-  `EXTERNAL_SKILLS`; rejected: skills only.
-- **DEC-4** (by recommendation) `next` is a list of `{trigger, phase, when}`, trigger one of
-  `continue | developer | merge | ci | schedule | webhook | none`; rejected: free text, one object.
-- **DEC-5** (by recommendation) `proponent` is a role id; `opponent` is one of `{role}`, `{human}`,
-  `{none_yet: <change id>}`; rejected: agent names.
-- **DEC-6** (by recommendation) The new fields are required in default files by the lint and
-  optional in repository overrides, as `criteria` is; nothing breaks; rejected: required everywhere.
-- **DEC-7** (by recommendation) The goal and done condition are `criteria.succeeds`; no `goal` field;
-  rejected: a goal string per phase.
-- **DEC-8** (by recommendation) `model` per phase, `opus | sonnet | haiku`, written as the proponent
-  role's model unless the phase states an exception (X-6); rejected: implied by role, a model per
-  workflow stage.
-- **DEC-9** (by recommendation) `decisions.escalate` lists what waits for the owner; the rest is
-  decided by recommendation (R1); rejected: listing what is decided.
-- **DEC-10** (by recommendation) A review entry may be `{"same_as": "<appetite>"}`, expanded at parse
-  time; rejected: a range key.
-- **DEC-11** (owner, X-11) The schema check loads the YAML with PyYAML and validates with
-  `jsonschema` (Draft 2020-12), added to the dev and CI dependencies; no fallback; rejected: an
-  in-house subset.
-- **DEC-12** (by recommendation, lead decision) Navigator changes only its validator, pinned to the
-  schema and accepting the new keys; the next-session note at a phase exit, a shared-session offer
-  input and a `session:next` warning are cut (R-0021, X-10) and go to the roadmap as a post-MVP
-  candidate (`handover.md`); rejected: the note in this EPIC.
-- **DEC-13** (by recommendation) Six checks on the lint contract, one requirement each: SY-2
-  (blocking at once), SK-7, SK-5 (the opponent; R2 is its parent rule), SK-12, SK-6, SK-4
-  (advisory, then blocking after migration).
-- **DEC-14** (one mechanism by lead decision; format and dependency by the owner, X-11) This EPIC
-  creates `schemas/` if it does not yet exist, and the workflow schema only; `agent-contract` owns
-  `agent.schema.yaml`; both use `jsonschema` (DEC-11), added by whichever lands first and reused by
-  the other; phases name roles, never agents.
-- **DEC-15** (owner, X-11: the `jsonschema` dependency is approved) This EPIC amends
-  `lint-contract` D-1's "standard library and PyYAML only"
-  (`openspec/changes/lint-contract/design.md#decisions`) with one exception: `jsonschema` for
-  schema checks; rejected: a subset interpreter.
-- **DEC-16** (by recommendation) Phases with no opponent source name a post-MVP id: release's six
-  phases `release-opponents`, documentation's phases other than `cold-read` `docs-opponents`,
-  devops phases with no source `devops-opponents` (all in `docs/development/roadmap.md`, the lead
-  adds the third); epic-delivery `ready` names `{role: gate-reader}`, since its done
-  condition is the gate's evidence; rejected: reusing `review-profiles` (skill-level, not phase).
-- **DEC-17** (by recommendation) A `next` entry back to its own phase (`apply` → `apply`) is a loop
-  note only: no reader acts on it in this EPIC; rejected: a loop trigger.
+  test checks against the schema. Not: a run-time schema engine or a YAML reader in navigator, a
+  copy into the navigator bundle.
+- **DEC-3** `loads` lists skill names or `<skill>/<path>` files, each resolvable; an external skill
+  resolves through `dependencies.yaml` only (navigator's register), not lint.py's `EXTERNAL_SKILLS`.
+  Not: skills only.
+- **DEC-4** `next` is a list of `{trigger, phase, when}`, trigger one of
+  `continue | developer | merge | ci | schedule | webhook | none`. Not: free text, one object.
+- **DEC-5** `proponent` is a role id; `opponent` is one of `{role}`, `{human}`,
+  `{none_yet: <change id>}`. Not: agent names.
+- **DEC-6** The new fields are required in default files by the lint and optional in repository
+  overrides, as `criteria` is; nothing breaks. Not: required everywhere.
+- **DEC-7** The goal and done condition are `criteria.succeeds`; no `goal` field. Not: a goal string.
+- **DEC-8** `model` per phase, `opus | sonnet | haiku`, written as the proponent role's model unless
+  the phase states an exception (X-6). Not: implied by role, a model per workflow stage.
+- **DEC-9** `decisions.escalate` lists what waits for the owner; the rest is decided by
+  recommendation (R1). Not: listing what is decided.
+- **DEC-10** A review entry may be `{"same_as": "<appetite>"}`, expanded at parse time. Not: a range
+  key.
+- **DEC-11** The schema check loads the YAML with PyYAML and validates with `jsonschema` (Draft
+  2020-12), added to the dev and CI dependencies; no fallback. Not: an in-house subset.
+- **DEC-12** Navigator changes only its validator, pinned to the schema and accepting the new keys;
+  the next-session note at a phase exit, a shared-session offer input and a `session:next` warning
+  are cut (R-0021, X-10) and go to the roadmap as a post-MVP candidate. Not: the note in this EPIC.
+- **DEC-13** Six checks on the lint contract, one requirement each: SY-2 (blocking at once), SK-7,
+  SK-5 (the opponent; R2 is its parent rule), SK-12, SK-6, SK-4 (advisory, then blocking after
+  migration).
+- **DEC-14** This EPIC creates `schemas/` if it does not yet exist, and the workflow schema only;
+  `agent-contract` owns `agent.schema.yaml`; both use `jsonschema` (DEC-11), added by whichever
+  lands first; phases name roles, never agents.
+- **DEC-15** `jsonschema` is the one exception, for schema checks, to `lint-contract` D-1's
+  "standard library and PyYAML only". Not: a subset interpreter.
+- **DEC-16** Phases with no opponent source name a post-MVP id: release's six phases
+  `release-opponents`, documentation's phases other than `cold-read` `docs-opponents`, devops
+  phases with no source `devops-opponents` (all in `docs/development/roadmap.md`, the lead adds the
+  third); epic-delivery `ready` names `{role: gate-reader}`, since its done condition is the gate's
+  evidence. Not: reusing `review-profiles` (skill-level, not phase).
+- **DEC-17** A `next` entry back to its own phase (`apply` → `apply`) is a loop note only: no reader
+  acts on it in this EPIC. Not: a loop trigger.
 
 ## Rabbit-holes
 

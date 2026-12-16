@@ -7,7 +7,7 @@ under-the-floor findings are in issue #574. Checker: pass.
 Merged PRs of this EPIC: none before this one.
 
 ## Decided since the PLAN
-D-9 to D-14 (`evidence/delivery-decisions.md`; `design.md`, Delivery decisions points there).
+D-9 to D-14 (`evidence/decisions-log.md`, Delivery decisions).
 
 ## Open
 - For the owner, decided by recommendation while away: DEC-2 to DEC-17 (OQ-4), the stage-3 opponent
