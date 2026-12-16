@@ -1,0 +1,25 @@
+# SK-7 fixture pair (workflow-contract design D-5, INV-2): every phase of a default workflow has `loads`
+# and `next`. A node of the wrong type is skipped: `workflow_schema` reports it, this check never raises.
+pass:
+  files:
+    skills/s/assets/workflows/good.workflow.json: |
+      {"name": "good", "phases": [{"id": "a", "loads": ["s"], "next": [{"trigger": "none"}]}]}
+    skills/s/assets/workflows/phases-not-a-list.workflow.json: |
+      {"name": "odd", "phases": "none"}
+    skills/s/assets/workflows/phase-not-an-object.workflow.json: |
+      {"name": "odd2", "phases": ["a", 5, null]}
+    skills/s/assets/workflows/not-an-object.workflow.json: |
+      ["a"]
+    skills/s/assets/workflows/not-json.workflow.json: |
+      {"name":
+fail:
+  files:
+    skills/s/assets/workflows/no-loads.workflow.json: |
+      {"name": "x", "phases": [{"id": "a", "next": [{"trigger": "none"}]}]}
+    skills/s/assets/workflows/no-next.workflow.json: |
+      {"name": "x", "phases": [{"id": "b", "loads": ["s"]}]}
+    skills/s/assets/workflows/phases-not-a-list.workflow.json: |
+      {"name": "odd", "phases": {"id": "c"}}
+  expect:
+    - {file: skills/s/assets/workflows/no-loads.workflow.json, message: "phase 'a' has no `loads`"}
+    - {file: skills/s/assets/workflows/no-next.workflow.json, message: "phase 'b' has no `next`"}

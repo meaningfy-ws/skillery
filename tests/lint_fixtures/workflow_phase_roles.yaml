@@ -1,0 +1,24 @@
+# SK-5 fixture pair (workflow-contract design D-5, INV-2): every phase of a default workflow names a
+# `proponent` and an `opponent`. Whether they resolve is `workflow_refs_resolve`; a node of the wrong
+# type (an `opponent` string) is skipped, never raised on.
+pass:
+  files:
+    skills/s/assets/workflows/good.workflow.json: |
+      {"name": "good", "phases": [{"id": "a", "proponent": "lead", "opponent": {"human": "developer"}}]}
+    skills/s/assets/workflows/opponent-string.workflow.json: |
+      {"name": "odd", "phases": [{"id": "a", "proponent": "lead", "opponent": "developer"}]}
+    skills/s/assets/workflows/phases-not-a-list.workflow.json: |
+      {"name": "odd2", "phases": "none"}
+    skills/s/assets/workflows/phase-not-an-object.workflow.json: |
+      {"name": "odd3", "phases": ["a", 5]}
+fail:
+  files:
+    skills/s/assets/workflows/no-proponent.workflow.json: |
+      {"name": "x", "phases": [{"id": "a", "opponent": {"human": "developer"}}]}
+    skills/s/assets/workflows/no-opponent.workflow.json: |
+      {"name": "x", "phases": [{"id": "b", "proponent": "lead"}]}
+    skills/s/assets/workflows/opponent-string.workflow.json: |
+      {"name": "odd", "phases": [{"id": "c", "proponent": "lead", "opponent": "developer"}]}
+  expect:
+    - {file: skills/s/assets/workflows/no-proponent.workflow.json, message: "phase 'a' has no `proponent`"}
+    - {file: skills/s/assets/workflows/no-opponent.workflow.json, message: "phase 'b' has no `opponent`"}

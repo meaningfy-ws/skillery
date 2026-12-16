@@ -45,6 +45,8 @@ _NOT_COPIED = ("__pycache__", "*.pyc", "*.test.ts", "*.test.mjs", ".*", "fixture
 # Written by Claude Code into a plugin loaded with --plugin-dir (editor types); git-ignored, not ours.
 _ENGINE_DEV = (".claude-plugin/types", "tsconfig.json")
 PLUGIN_AUTHOR = {"name": "Meaningfy"}
+# The bundle every other bundle depends on (workflow-contract D-15); skill_inventory would be a cycle.
+CORE_BUNDLE = "meaningfy-core"
 SCHEMA_COPY = ("openspec/schemas/meaningfy", "../../skills/project-setup/assets/openspec-schema/meaningfy")
 
 _TOP_KEYS = ("name", "owner", "description", "bundles")
@@ -236,10 +238,16 @@ def render(repo: Path) -> tuple[bytes, dict[str, str]]:
 def plugin_manifests(repo: Path) -> dict[str, bytes]:
     """bundles/<b>/.claude-plugin/plugin.json per bundle; it carries VERSION for /plugin."""
     doc, ver = load(repo), version(repo)
+    names = {b["name"] for b in doc["bundles"]}
     out: dict[str, bytes] = {}
     for b in doc["bundles"]:
         manifest = {"name": b["name"], "version": ver, "description": b["description"],
                     "author": PLUGIN_AUTHOR}
+        if b["name"] != CORE_BUNDLE:  # core first, then `requires` in order; unknown names are skipped
+            wanted = ([CORE_BUNDLE] if CORE_BUNDLE in names else []) + [
+                r for r in b.get("requires", []) if r in names and r != CORE_BUNDLE]
+            if wanted:
+                manifest["dependencies"] = [f"{r}@{doc['name']}" for r in wanted]
         for m in b.get("mods", []):
             manifest.setdefault("hooks", []).append(f"./mods/{m}/{MOD_HOOKS}")
             if not _is_modules_mod(repo, m):  # types and userConfig are the modules mod's alone
