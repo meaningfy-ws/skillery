@@ -48,11 +48,11 @@
 
 ## 3. Stage 3: the queue
 
-- [ ] 3.1 Derive the startable items · D-3 · DEC-5 · small 60
+- [x] 3.1 Derive the startable items · D-3 · DEC-5 · small 60
   Files: `tools/roadmap/queue.py`, `tests/test_roadmap_queue.py`
   Steps: the INV-1 property first, then examples for a delivered dependency (no `ready`), the `close` item and a deferred gated EPIC.
   Keep: `derive.py` unchanged. Done when: the property passes. Impact: new symbols only; reads `derive._positions`.
-- [ ] 3.2 Add `next` to the command line · D-3 · DEC-5 · small 25
+- [x] 3.2 Add `next` to the command line · D-3 · DEC-5 · small 25
   Files: `tools/roadmap/cli.py`, `tests/test_roadmap_cli.py`
   Steps: text and `--json` output, exit codes 0, 1 and 2, `--repo`.
   Keep: every existing argv works. Done when: the existing and new cli tests pass. Impact: `run` is called by `__main__`, `skillery-roadmap` and `tests/test_roadmap_cli.py`.
