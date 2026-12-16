@@ -89,6 +89,7 @@ initiatives:
       - id: scenario-runner
         summary: Behavioural evidence for skills, with a mock-scenario runner, a layout, a baseline store, one approvals ledger, and the check-scope text measured before and after (merged in from evidence-scope, 2026-12-16).
         starts_after: [economy-rules]
+        group: critical
       - id: evidence-scope
         summary: "Deferred 2026-12-16, merged into scenario-runner: its rule text is on develop, its cases and verdicts moved."
         starts_after: []
@@ -122,6 +123,7 @@ initiatives:
       - id: roadmap-lead
         summary: "The roadmap-driven lead: the bot takes the next ready EPIC from the roadmap, claims it and delivers it stage by stage up to the owner's accept; one EPIC, one branch, one worktree (merged from orca-binding, branch-discipline and acceptance-report, 2026-12-16)."
         starts_after: []
+        group: critical
       - id: branch-discipline
         summary: "Parked 2026-12-16, merged whole into roadmap-lead (its DEC-1, DEC-9): one EPIC, one branch, one worktree, census, close-out, merge driver."
         starts_after: []
