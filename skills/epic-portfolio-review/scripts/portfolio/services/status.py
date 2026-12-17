@@ -1,7 +1,7 @@
 """Checks of a change's status text against its own files: PF-1 (header behind the facts)."""
 import re
 
-from portfolio.models import Flag
+from portfolio.models import Flag, Skip, Unavailable
 
 _DATE = r"\d{4}-\d{2}-\d{2}"
 _WAITING = re.compile(r"not\s+(yet\s+)?gated|gate\s+(run\s+\d+\s+)?waits?", re.IGNORECASE)
@@ -75,13 +75,18 @@ def _last_task_line(spine, change, task):
 
 def pf2(spine, history, roadmap):
     """Work landed in an open folder: every task ticked, or no task ticked and a trace commit touched code (D-5)."""
-    flags = []
+    flags, commit_half = [], True
     for change in spine.changes():
         ticks = spine.ticks(change)
         if ticks and all(ticks.values()):
             flags.append(Flag("PF-2", change, _last_task_line(spine, change, list(ticks)[-1]),
                               f"all {len(ticks)} tasks ticked; the change is still open"))
-        elif not any(ticks.values()):
-            flags += [Flag("PF-2", change, f"{c.hash} {c.path}", f"no task ticked; commit {c.hash} (Refs) touched {c.path}")
-                      for c in history.trace_commits(change)]
+        elif commit_half and not any(ticks.values()):
+            try:
+                flags += [Flag("PF-2", change, f"{c.hash} {c.path}",
+                               f"no task ticked; commit {c.hash} (Refs) touched {c.path}")
+                          for c in history.trace_commits(change)]
+            except Unavailable as gone:  # the tasks half still ran
+                commit_half = False
+                flags.append(Skip("PF-2", f"commit half: {gone.reason}"))
     return flags

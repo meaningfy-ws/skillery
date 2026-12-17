@@ -40,7 +40,7 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
 - [x] 2.13 The adapters raise `Unavailable(reason)`: `git.py` (no binary, no commit, top level differs), `roadmap.py` (no file, no `yaml`, position through `skillery_roadmap`), and extend `TA` · D-8 · D-11 · INV-4 · small 25
   - Done when: one case each: no roadmap file, `yaml` hidden (a `yaml/__init__.py` raising `ImportError` first on `PYTHONPATH`), no `.git`, a copy without `.git` inside another repository, `skillery_roadmap` hidden.
   - Impact: reads `skillery_roadmap.derive.position` and `changes`, edits neither; callers `tools/roadmap/derive.py` `_positions`, `tests/test_roadmap.py:299`.
-- [ ] 2.14 `services/report.py` turns `Unavailable` into a `Skip` and skips the checks that need it; extend `TS` and `T` · D-8 · D-11 · INV-4 · small 15
+- [x] 2.14 `services/report.py` turns `Unavailable` into a `Skip` and skips the checks that need it; extend `TS` and `T` · D-8 · D-11 · INV-4 · small 15
   - Done when: `test_skips_are_listed` (a fake adapter raising `Unavailable` per case of 2.13; the skip names its reason); `test_runs_are_read_only` extended to the no-git and no-roadmap copies.
 - [ ] 2.15 Pin `EXPECTED` in `T`, the full set of `(check, change)` flags on the fixture · D-1 · DEC-9 · INV-3 · small 0
   - Steps: each extra carries a comment "reviewed: true" or "reviewed: accepted noise" (the calibration example in `design.md`); `test_every_flag_has_evidence`. Done when: the set is equal, `control-clean` has no flag.
