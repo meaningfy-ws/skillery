@@ -56,7 +56,9 @@ session.
 - **A merge, a deferral or a re-shape is the owner's decision**, recorded with date and words. Status
   corrections are applied and listed. With the owner away, a merge is recorded and not applied.
 - **The deferral note** reads "DEFERRED <date> by owner decision: merged into <main>; what moved,
-  what stays, what resumes it"; its todos go in the deferred EPIC's `tasks.md`.
+  what stays, what resumes it"; its todos go in the deferred EPIC's `tasks.md`. Read
+  [`assets/templates/deferral-note.md`](assets/templates/deferral-note.md) when you defer an EPIC:
+  it adds the decision line and the todos.
 - **A re-shape cites DEC and task ids**, never line numbers.
 - **The script never writes**, and the report is the arbiter of status: where a header and a fact
   differ, the fact wins and the owner reads both.
