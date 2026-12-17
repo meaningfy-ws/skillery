@@ -12,6 +12,7 @@
 2026-12-16 · DEC-16 · The spec deltas `epic-portfolio-review` and `epic-shape` carry DEC-16 · the PLAN corrections.
 2026-12-16 · migration · Rewritten to the lean shape: the STATUS banner moved here, slug anchors became short ids, the PLAN corrections of the former `design.md` D-11 were folded into DEC-8, DEC-10, DEC-16 and D-10, the planned text for `agents/epic-planner.md` moved to `evidence/epic-planner-text.md` · the skeletons of `plan-shapes.md`.
 2026-12-16 · DEC-13 · Appetite MEDIUM → LARGE, scope unchanged: the faithful lean form is 30,940 bytes against the MEDIUM budget of 22,528 · the owner chose it over splitting the scenario stage out.
+2026-12-17 · closing round · answered · The owner resumed the EPIC and kept the facts script, with the layered design D-11 under rule P-0013 (stage 2 renumbered 2.1 to 2.15, gate run 4); allow-listed the captured fixture in the opencode lint; and asked for stage 2 onwards to go to the bot. DEC-1 to DEC-16, INV-1 to INV-5 and the scenario sign-off (OQ-1) were not validated one by one: they stand by recommendation, assumed accepted by the instruction to delegate; the owner may reopen any of them · the owner's instruction to add this line.
 
 ## Delivery decisions
 
