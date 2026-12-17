@@ -227,7 +227,7 @@ def test_page_escapes_what_the_yaml_carries(tmp_path):
     doc["initiatives"][0]["epics"][0]["summary"] = '<img src="x">'
     page = _html(tmp_path, doc)
     assert "<script>x</script>" not in page and "<img" not in page
-    assert "&lt;script&gt;x&lt;/script&gt; &amp; <code>code</code>" in page
+    assert 'title="• a &lt;script&gt;x&lt;/script&gt; &amp; code"' in page  # the notes are a tooltip: plain text
 
 
 def test_page_escapes_stage_titles_ids_branches_and_appetites(tmp_path):
@@ -358,19 +358,37 @@ def test_issues_render_as_a_list_with_a_link_and_escaped_text(tmp_path):
     assert "&lt;b&gt;x&lt;/b&gt;" in page and "<b>x</b>" not in page
 
 
-def test_initiative_notes_and_branch_sit_in_its_fold_before_its_groups(tmp_path):
+def test_initiative_notes_are_a_tooltip_on_its_heading_and_the_branch_sits_before_its_groups(tmp_path):
     doc = _grouped(tmp_path)
-    doc["initiatives"][0].update(notes=["a note"], branch="feature/x")
+    doc["initiatives"][0].update(notes=["a note", "b `note`"], branch="feature/x")
     page = roadmap_page.render_html(_view(tmp_path, doc))
-    assert page.index("<summary>Init") < page.index("a note") < page.index("<summary>Critical")
-    assert "feature/x" in page
+    assert '<summary title="• a note\n• b note">Init' in page
+    assert "<li>a note</li>" not in page  # no longer a list under the heading
+    assert page.index("<summary title") < page.index("feature/x") < page.index("<summary>Critical")
 
 
-def test_page_has_the_two_controls(tmp_path):
+def test_page_has_the_controls_at_the_top_and_again_at_the_bottom(tmp_path):
     page = roadmap_page.render_html(_view(tmp_path, _grouped(tmp_path)))
-    assert 'id="tall"' in page and "Expand all groups" in page
-    assert 'id="tnone"' in page and "Collapse all groups" in page
+    assert page.count('class="tall"') == 2 and page.count('class="tnone"') == 2
+    assert page.count("Expand all groups") == 2 and page.count("Collapse all groups") == 2
+    assert 'id="tall"' not in page and 'id="tnone"' not in page  # an id may occur once
+    assert page.index('class="bar"') < page.index("<summary") < page.rindex('class="bar"')
     assert "tpast" not in page and "hide-past" not in page
+
+
+def test_page_puts_the_reading_key_above_the_groups(tmp_path):
+    page = roadmap_page.render_html(_view(tmp_path, _grouped(tmp_path)))
+    assert page.count('class="key"') == 1
+    assert page.index('class="key"') < page.index("<summary")
+
+
+def test_group_heading_shows_the_percentage_of_stages_done(tmp_path):
+    page = roadmap_page.render_html(_view(tmp_path, _grouped(tmp_path)))
+    assert '<b class="pct">' in page
+    critical = page[page.index("<summary>Critical") : page.index("<summary>Normal")]
+    assert '1 EPIC · 1/3 stages done · <b class="pct">33%</b>' in critical
+    other = page[page.index("<summary>Other") : page.index("<summary>General")]
+    assert '1 EPIC · 0/0 stages done</span>' in other  # no stages, no percentage
 
 
 # ---------- counts read as English ----------
@@ -551,3 +569,30 @@ def test_the_markdown_page_and_gantt_do_not_mark_deferred_or_waiting_epics_activ
     assert "| deferred, stage 2 of 2 |" in page and "| waiting for base, stage 2 of 2 |" in page
     assert "park · deferred, stage 2 of 2 :t" in page and "next · waiting for base, stage 2 of 2 :t" in page
     assert "base · delivering stage 1 of 1 :active" in page
+
+
+# ---------- the page names the repository ----------
+
+
+def _titled(tmp_path, **top):
+    _change(tmp_path, "alpha", tasks=_TASKS)
+    doc = _doc(_epic("alpha"))
+    doc.update(top)
+    return roadmap_page.render_html(_view(tmp_path, doc))
+
+
+def test_title_and_heading_name_the_repository_after_the_slash(tmp_path):
+    page = _titled(tmp_path, repository="acme/widget")
+    assert "<title>widget roadmap</title>" in page and "<h1>widget roadmap</h1>" in page
+
+
+@pytest.mark.parametrize("repository, name", [("widget", "widget"), ("a/b/widget", "widget"), ("o/x&y", "x&amp;y")])
+def test_title_without_a_slash_uses_the_whole_value_and_escapes(tmp_path, repository, name):
+    page = _titled(tmp_path, repository=repository)
+    assert f"<title>{name} roadmap</title>" in page and f"<h1>{name} roadmap</h1>" in page
+
+
+def test_title_falls_back_to_roadmap_without_a_repository(tmp_path):
+    page = _titled(tmp_path)
+    assert "<title>roadmap</title>" in page and "<h1>roadmap</h1>" in page
+    assert "skillery" not in page
