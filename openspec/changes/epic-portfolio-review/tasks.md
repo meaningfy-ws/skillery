@@ -47,26 +47,26 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
 
 ## 3. Stage 3: the method's assets, the agent, docs and acceptance (DEC-3 to DEC-5, DEC-10, DEC-11, DEC-16)
 
-- [ ] 3.1 Write `references/overlap-taxonomy.md` (nine kinds of `inputs/session-2026-12-16.md`, each with how found and resolved), `tests/ownership.yaml` rows (owner `epic-portfolio-review`: `overlap-taxonomy` `["Inverted dependency note", "Id-space collision"]`; `deferral-note` `["DEFERRED \\S+ by owner decision"]`), the SKILL.md link · D-10 · small 0
+- [x] 3.1 Write `references/overlap-taxonomy.md` (nine kinds of `inputs/session-2026-12-16.md`, each with how found and resolved), `tests/ownership.yaml` rows (owner `epic-portfolio-review`: `overlap-taxonomy` `["Inverted dependency note", "Id-space collision"]`; `deferral-note` `["DEFERRED \\S+ by owner decision"]`), the SKILL.md link · D-10 · small 0
   - Done when: `make lint` green, ownership check silent.
-- [ ] 3.2 Write `assets/templates/deferral-note.md` (a `decision:` line with the date and the owner's words, the `tasks.md` todos, R-0012), the SKILL.md link, `TT` · D-10 · INV-5 · small 0
+- [x] 3.2 Write `assets/templates/deferral-note.md` (a `decision:` line with the date and the owner's words, the `tasks.md` todos, R-0012), the SKILL.md link, `TT` · D-10 · INV-5 · small 0
   - Done when: `test_deferral_note_requires_the_decision`.
-- [ ] 3.3 Write `assets/templates/cluster-brief.md`, the SKILL.md link, `TT` · D-10 · INV-5 · small 0
+- [x] 3.3 Write `assets/templates/cluster-brief.md`, the SKILL.md link, `TT` · D-10 · INV-5 · small 0
   - Steps: fields: model (explicit); type `general-purpose`, background; goal, re-shape `<main>` (shaping subagent) or plan it (fresh planning subagent after the shaping one reported); the owner's decision with date and words; folders owned; forbidden (`openspec/roadmap.yaml`, `CHANGELOG.md`, other folders, `skills/`, `agents/`, `tests/`, commits); rules (a merge is a cut within the appetite; cite DEC and task ids, never line numbers; rename no id elsewhere, list the renames needed; budget `design.md`); opponents for the planning goal (`plan-attacker`, `gate-runner` run 1, run 2 inline; ≥9/10, 8.8 only by the owner, R-0005); deferral notes and todos; checks (`openspec validate <main> --strict`, `make lint`; findings outside the folders reported, not fixed); report (≤40 lines: stages, tasks, scores, DEC ids, renames needed, lead edits, owner questions, learning log).
   - Done when: `test_cluster_brief_quotes_the_decision` (each field present, the decision field asks for date and words), `test_cluster_brief_forbids_shared_files`.
-- [ ] 3.4 Write `assets/templates/cluster-record.md` (members, main, absorbed, deferred, overlaps by kind, facts rows cited, the owner's decision with date and words for every move), the SKILL.md link, `TT` · D-10 · INV-5 · small 0
+- [x] 3.4 Write `assets/templates/cluster-record.md` (members, main, absorbed, deferred, overlaps by kind, facts rows cited, the owner's decision with date and words for every move), the SKILL.md link, `TT` · D-10 · INV-5 · small 0
   - Done when: `test_cluster_record_quotes_the_decision`.
-- [ ] 3.5 Write the `tests/features/agents/epic-planner.feature` scenarios (test first for 3.6) · DEC-3 · DEC-4 · DEC-11 · DEC-16 · INV-5 · small 0
+- [x] 3.5 Write the `tests/features/agents/epic-planner.feature` scenarios (test first for 3.6) · DEC-3 · DEC-4 · DEC-11 · DEC-16 · INV-5 · small 0
   - Steps: four scenarios: "A portfolio review ends at the applied decision" (loads the skill, runs `P` before reading a proposal, one decision round, notes and records, re-shapes nothing, advises a fresh shaping session); "Asked to re-shape in the review" (refuses, names the hand-over note); "The person asks for subagents" (DEC-16: a shaping then a planning subagent per cluster from `cluster-brief.md`; keeps the roadmap and `CHANGELOG.md`; commits nothing); "The owner is away" (a merge recorded, nothing applied); `# Traces to:` this EPIC and the `epic-shape` delta requirement "The planner runs a portfolio review apart from shaping and planning".
   - Done when: the agent-feature check is green; the scenarios are run by hand in 3.9.
-- [ ] 3.6 Edit `agents/epic-planner.md` to the text of `evidence/epic-planner-text.md`, then `make bundles` · D-10 · DEC-3 · small 0
+- [x] 3.6 Edit `agents/epic-planner.md` to the text of `evidence/epic-planner-text.md`, then `make bundles` · D-10 · DEC-3 · small 0
   - Steps: that text was checked in planning on a scratch copy against the agent lint (body 40 lines, no finding).
   - Done when: `make lint` green; the 3.5 scenarios trace to the text.
-- [ ] 3.7 Add one line each to `## Boundary & Related Skills` of `skills/spec-stewardship/SKILL.md` and `skills/epic-planning/SKILL.md` naming `epic-portfolio-review` (reviewing all open EPICs together), then `make bundles` · D-10 · small 2
+- [x] 3.7 Add one line each to `## Boundary & Related Skills` of `skills/spec-stewardship/SKILL.md` and `skills/epic-planning/SKILL.md` naming `epic-portfolio-review` (reviewing all open EPICs together), then `make bundles` · D-10 · small 2
   - Done when: `make lint` green, `epic-planning` under its size cap.
-- [ ] 3.8 Add the README catalogue row and one Unreleased `CHANGELOG.md` line (review all open EPICs together against a facts report; merges and deferrals on the owner's decision); `make skill-inventory` · D-10 · small 0
+- [x] 3.8 Add the README catalogue row and one Unreleased `CHANGELOG.md` line (review all open EPICs together against a facts report; merges and deferrals on the owner's decision); `make skill-inventory` · D-10 · small 0
   - Done when: `make validate` green.
-- [ ] 3.9 Acceptance demo by the lead, evidence only in `evidence/acceptance.md` · D-9 · DEC-10 · small 0
+- [x] 3.9 Acceptance demo by the lead, evidence only in `evidence/acceptance.md` · D-9 · DEC-10 · small 0
   - Steps: run `P` on `develop` and record the report; score the traced session by hand on `S/expected.md` (the *without* baseline); run the 3.5 scenarios by hand in a real review with the owner's round; the *with* arm only under an approval row, else "not run, no row" (RISK-4).
   - Done when: the report shows every seed-like row with evidence, the review ends at the applied decision.
 
@@ -81,7 +81,7 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
 
 - [x] 1.1 · 1.2 · 1.3
 - [x] 2.1 · 2.2 · 2.3 · 2.4 · 2.5 · 2.6 · 2.7 · 2.8 · 2.9 · 2.10 · 2.11 · 2.12 · 2.13 · 2.14 · 2.15
-- [ ] 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 3.8 · 3.9
+- [x] 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 3.8 · 3.9
 
 Stage sizes against `small_stage.max_added_lines` (150, tests and docs excluded): stage 1 about 125, stage 2 about 460 (holds 2.8), stage 3 about 2. No merge: 1 + 2 is over 150. Order 1, 2, 3.
 
