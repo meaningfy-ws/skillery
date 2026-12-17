@@ -258,6 +258,15 @@ def test_a_pruned_worktree_does_not_stop_the_precheck(world):
     assert world.run("--peek")[:2] == (0, "a 1 1.1 ready")
 
 
+def test_the_roadmap_code_comes_from_the_base_not_the_checkout(world):
+    """A checkout left behind (here: no roadmap code at all) still reads the base's roadmap code."""
+    world.base(["a"], epic_files("a"))
+    shutil.rmtree(world.repo / "tools" / "roadmap")
+    (world.repo / "tools" / "roadmap" / "__pycache__").mkdir(parents=True)
+    code, out, err = world.run("--peek")
+    assert (code, out) == (0, "a 1 1.1 ready"), err
+
+
 def test_the_precheck_writes_nothing_to_the_repo(world):
     world.base(["a"], epic_files("a"))
     before = git(world.repo, "status", "--porcelain", "--ignored")
