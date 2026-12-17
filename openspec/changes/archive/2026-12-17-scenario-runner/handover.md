@@ -23,9 +23,11 @@ D-43 and D-44 (`evidence/decisions-log.md`).
   `evidence/decisions-log.md`.
 - Acceptance, docs and archive (the last stage's close) wait on those owner answers.
 
-## Next
-Owner answers on D-34, `A-2`, `A-4` and OQ-3; then a fresh session for the EPIC's close
-(`evidence/acceptance.md`, docs, archive).
+## Closed
+2026-12-17, owner decision: skillery development is halted, so the EPIC is archived as delivered.
+The D-34 measurement, a further `A-2` run, `A-4` and OQ-3 are left unmade; `A-2`, `A-3` and `A-4`
+stay unspent. Acceptance stays "partly met" (`evidence/acceptance.md`). The open todos in
+`tasks.md` stay open, unowned, with the archive.
 
 ## Prompt
 Start on sonnet. Act as the team lead of openspec/changes/scenario-runner in meaningfy-ws/skillery:

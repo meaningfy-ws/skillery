@@ -9,7 +9,7 @@ the runner refuses when `CI` is set. No model runs without the owner's dated app
 
 This page describes what the code does today. Stage 1 ships `run`; stage 3 adds `compare`,
 `accept`, `affected` and `upload`. The decisions are in
-`openspec/changes/scenario-runner/design.md` (D-1 to D-7).
+`openspec/changes/archive/2026-12-17-scenario-runner/design.md` (D-1 to D-7).
 
 ## Layout
 
