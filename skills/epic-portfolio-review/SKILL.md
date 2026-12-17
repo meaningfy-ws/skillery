@@ -64,7 +64,9 @@ brief a cluster subagent: it adds the fields every brief carries.
 - **The script never writes**, and the report is the arbiter of status: where a header and a fact
   differ, the fact wins and the owner reads both.
 - The record of each cluster goes into its main EPIC's `inputs/`; housekeeping becomes roadmap
-  tickets or archive requests to `spec-stewardship`.
+  tickets or archive requests to `spec-stewardship`. Read
+  [`assets/templates/cluster-record.md`](assets/templates/cluster-record.md) when you record a
+  cluster: it adds the fields and one decision row per move.
 
 ## Boundary & Related Skills
 

@@ -47,3 +47,11 @@ def test_cluster_brief_forbids_shared_files():
     forbidden = _field(_text("cluster-brief.md"), "Forbidden")
     for item in ("`openspec/roadmap.yaml`", "`CHANGELOG.md`", "`skills/`", "`agents/`", "`tests/`", "commits"):
         assert item in forbidden, item
+
+
+def test_cluster_record_quotes_the_decision():
+    text = _text("cluster-record.md")
+    for name in ("Members", "Main", "Absorbed", "Deferred", "Overlaps by kind", "Facts rows cited"):
+        _field(text, name)
+    moves = [line for line in text.splitlines() if line.startswith("|") and "<move>" in line]
+    assert moves and all(_asks_date_and_words(line) for line in moves), moves
