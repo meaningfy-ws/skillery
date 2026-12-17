@@ -2,10 +2,11 @@
 """The roadmap lead's precheck: what, if anything, a lead session may start now (roadmap-lead D-4, D-5).
 
 Usage: lead-precheck.py --repo <abs> --claim-script <path> [--base develop] [--max-per-day 3]
-                        [--max-live 2] [--peek] [--attempts-log <file>]
+                        [--max-live 2] [--peek] [--attempts-log <file>] [--roadmap-cmd <cmd>]
 
 Prints one line and exits 0: `<id> plan <pr> plan` for an eligible plan PR, else `<id> <stage> <task>
-<kind>` from `python -m tools.roadmap next`. Exit 1 prints nothing to start (a red base, the daily cap,
+<kind>` from the roadmap's `next` (the base's `tools.roadmap`, else the installed `skillery_roadmap`,
+else `--roadmap-cmd`, to which `next --json` is appended). Exit 1 prints nothing to start (a red base, the daily cap,
 no item left); exit 2 is a failure of git, gh, the archive, `next` or the claim script, one stderr line.
 It never writes to the repository: it reads, and appends the printed line to the attempts log (not
 with `--peek`). The session claims. Standard library plus PyYAML (the roadmap's own).
@@ -16,6 +17,7 @@ import fcntl
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tarfile
@@ -95,11 +97,24 @@ def archive_tree(repo: Path, base: str, dest: Path) -> None:
     tmp.unlink()
 
 
-def run_next(repo: Path, tree: Path) -> dict:
-    """D-4 step 5: `next --json` in the extracted base, with the repo's own interpreter when it has one."""
+def vendors_roadmap(tree: Path) -> bool:
+    """A base that carries its own `tools/roadmap` (skillery itself); any other uses the installed package."""
+    return (tree / "tools" / "roadmap").is_dir()
+
+
+def run_next(repo: Path, tree: Path, roadmap_cmd: str | None = None) -> dict:
+    """D-4 step 5: `next --json` in the extracted base, with the repo's own interpreter when it has one.
+
+    The roadmap command is `--roadmap-cmd`, else the base's `tools.roadmap`, else the installed
+    `skillery_roadmap` package (S-7).
+    """
     venv = repo / ".venv" / "bin" / "python"
     py = str(venv) if venv.is_file() else "python3"
-    return run_json([py, "-m", "tools.roadmap", "next", "--json"], tree)
+    if roadmap_cmd:
+        cmd = shlex.split(roadmap_cmd)
+    else:
+        cmd = [py, "-m", "tools.roadmap" if vendors_roadmap(tree) else "skillery_roadmap"]
+    return run_json([*cmd, "next", "--json"], tree)
 
 
 def open_questions(tree: Path) -> set[str]:
@@ -144,13 +159,22 @@ def claim_is_live(claim: dict) -> bool:
 
 
 def load_derive(tree: Path):
-    """The roadmap code of the extracted base, never of the checkout, which may be behind."""
+    """The roadmap code of the extracted base, never of the checkout, which may be behind.
+
+    A base without `tools/roadmap` is served by the installed `skillery_roadmap` package (S-7).
+    """
     sys.dont_write_bytecode = True  # the precheck writes nothing into the repository
-    sys.path.insert(0, str(tree))
+    if vendors_roadmap(tree):
+        sys.path.insert(0, str(tree))
+        try:
+            from tools.roadmap import derive
+        except ImportError as exc:
+            raise Failure(f"cannot import tools.roadmap from the base: {exc}") from exc
+        return derive
     try:
-        from tools.roadmap import derive
+        from skillery_roadmap import derive
     except ImportError as exc:
-        raise Failure(f"cannot import tools.roadmap from the base: {exc}") from exc
+        raise Failure(f"no tools/roadmap in the base and skillery_roadmap is not installed: {exc}") from exc
     return derive
 
 
@@ -221,14 +245,14 @@ def live_set(repo: Path, claim_script: str, prs: list[dict], tree: Path, deliver
     return live
 
 
-def choose(repo, claim_script, base, max_live) -> str | None:
+def choose(repo, claim_script, base, max_live, roadmap_cmd=None) -> str | None:
     prs = run_json(["gh", "pr", "list", "--state", "open", "--limit", "200", "--json",
                     "number,body,headRefName,isDraft,isCrossRepository"], repo)
     with tempfile.TemporaryDirectory() as tmp:
         tree = Path(tmp)
         archive_tree(repo, base, tree)
         derive = load_derive(tree)
-        result = run_next(repo, tree)
+        result = run_next(repo, tree, roadmap_cmd)
         live = live_set(repo, claim_script, prs, tree, result.get("delivering", []))
         for pr in prs:  # plan PRs first; their own PR is no live reason, others are
             id_ = eligible_plan(repo, pr, derive)
@@ -257,6 +281,8 @@ def main(argv=None) -> int:
     p.add_argument("--max-live", type=int, default=2)
     p.add_argument("--peek", action="store_true")
     p.add_argument("--attempts-log", type=Path)
+    p.add_argument("--roadmap-cmd", help="the roadmap command, run in the extracted base with `next --json` "
+                   "appended (default: the base's tools.roadmap, else the installed skillery_roadmap)")
     args = p.parse_args(argv)
     state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state")
     log = args.attempts_log or state / "skillery-lead" / "attempts"
@@ -268,7 +294,7 @@ def main(argv=None) -> int:
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         if attempts_today(log, repo, today) >= args.max_per_day:
             return 1
-        line = choose(repo, args.claim_script, args.base, args.max_live)
+        line = choose(repo, args.claim_script, args.base, args.max_live, args.roadmap_cmd)
         if line is None:
             return 1
         if not args.peek:  # an attempt counts toward the cap before anything is printed

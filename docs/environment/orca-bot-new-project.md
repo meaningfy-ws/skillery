@@ -12,7 +12,7 @@ flowchart LR
   autos["Orca automations<br/>merge · hourly · failed CI"] -- run the precheck --> scripts
   hooks["Bot folder<br/>SOUL.md · settings.json hooks"] -- run --> scripts
   scripts["Plugin cache<br/>meaningfy-building · meaningfy-core"] -- read develop --> repo
-  repo["Project repository<br/>openspec/ · roadmap.yaml · tools/roadmap"]
+  repo["Project repository<br/>openspec/ · roadmap.yaml"]
 ```
 
 `<skillery>` is a skillery checkout (`git clone https://github.com/meaningfy-ws/skillery`),
@@ -28,19 +28,24 @@ flowchart LR
 
 ## 1. Give the project a roadmap
 
-The precheck runs the roadmap code from the project's `develop`. Only skillery ships it, so copy it
-in. This is untested outside skillery's own tests.
+The precheck needs the roadmap code. Skillery ships it as the `skillery-roadmap` package, which the
+precheck uses when the project's `develop` has no `tools/roadmap` of its own. Install it into the
+project's `.venv`, the interpreter the precheck runs with. This is untested outside skillery's own
+tests.
 
 ```sh
 cd <project>
-cp -r <skillery>/tools/roadmap tools/roadmap && touch tools/__init__.py
-mkdir -p openspec/schemas && cp <skillery>/openspec/schemas/roadmap-schema.yaml openspec/schemas/
+.venv/bin/pip install <skillery>
 ```
 
 1. Write `openspec/roadmap.yaml`, with `<skillery>/openspec/roadmap.yaml` as the model.
-2. Add `pyyaml` and `jsonschema` to the development dependencies and install them into `.venv`.
-3. Generate the roadmap pages: `.venv/bin/python -m tools.roadmap`.
-4. Merge it all into `develop` by a PR.
+2. Generate the roadmap pages: `.venv/bin/skillery-roadmap`.
+3. Merge it into `develop` by a PR.
+
+A project that runs the roadmap some other way passes the command to the precheck as
+`--roadmap-cmd "<command>"` (the renderer takes the same flag and writes it into both automations);
+the precheck appends `next --json` and runs it in the base's files.
+The precheck still reads the roadmap's rules from the installed package.
 
 ## 2. Create the bot
 
@@ -64,6 +69,18 @@ python3 skills/epic-delivery/scripts/lead-automation.py --repo-path <project> \
 It prints two `orca automations create` commands. In each `--prompt`, make the same path
 replacement as in `SOUL.md`, then run them. Add *Fix failed CI on a stage PR* from
 [`orca-bot.md`](orca-bot.md), with `<bot>` and `<owner>/<repo>` in place of skillery's.
+
+### One bot for several repos
+
+A bot can serve several repositories: run the renderer once per repository, with that repository's
+`--repo-path` and `--github`, and the same `--bot`. Each command names its automations
+`Roadmap lead <repo>: merge` and `: tick`, and its prompt names the repository and its checkout, so
+the automations do not collide and a session knows which repository its item is for. The precheck's
+caps and attempts log are per repository. In the bot's `.claude/settings.json`, list the
+`stage-feed` and `stop-gate` hook entries once per repository, each with its own `--repo <owner>/<repo>`.
+Each hook takes one `--repo`; the issue that asked for this setup reports that each stays silent and
+exits 0 on another repository's events (not re-verified here). `SOUL.md` names one repository: say in
+it that the prompt's repository is the one a session works in.
 
 ## 4. Check it
 

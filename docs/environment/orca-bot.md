@@ -136,7 +136,11 @@ the roadmap and GitHub, and exits 0 only when an item may start; with exit 1 Orc
 run and no model runs (spike L-3). The caps, three attempts a day and two live EPICs, are flags of
 the precheck, set when you render the commands. The prompt names the skill page and states no rule:
 
-> Act as the roadmap lead: follow skills/epic-delivery/references/roadmap-lead.md; unattended run.
+> Act as the roadmap lead for meaningfy-ws/skillery (checkout `<repo-path>`): follow skills/epic-delivery/references/roadmap-lead.md; unattended run.
+
+The automations are named `Roadmap lead skillery: merge` and `: tick`; the renderer takes the repo
+name from `--github`, so a second repository gets its own pair (see
+[`orca-bot-new-project.md`](orca-bot-new-project.md#one-bot-for-several-repos)).
 
 Print the two `orca automations create` commands, then read them before you run them. The renderer
 only prints:

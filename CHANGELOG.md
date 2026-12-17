@@ -18,6 +18,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   picks up, when it needs you), and `docs/environment/orca-bot-new-project.md`, how to set up a
   delivery bot for another repository.
 
+### Fixed
+
+- epic-delivery: the lead precheck uses the installed `skillery-roadmap` package when the watched repo has no `tools/roadmap`, and takes `--roadmap-cmd` (S-7); the lead automations are named and prompted after the repo, and the docs show one bot serving several repos (S-8)
+
 ### Changed
 
 - workflows: every phase of the release, documentation, devops, architecting and modelling workflows names a real opponent (a covering `cold-reader` read or `{human: developer}`), and the adversarial reader also runs where a methodology skill places a phase read (`openspec/changes/phase-opponents`)
