@@ -258,6 +258,13 @@ def test_pf7_flags_a_cited_agent_or_skill_that_does_not_exist():
     assert [(f.evidence, f.detail.split()[0]) for f in flags] == [("es/design.md:2", "checker"), ("es/design.md:4", "outer")]
 
 
+def test_pf7_skips_a_name_announced_as_new_on_any_line_of_the_change():
+    scope_ = lines("es/design.md", "New skill `skills/control-probe/` is added", "later `skills/control-probe/SKILL.md` reads it",
+                   "also `agents/ghost.md` is cited")
+    spine = FakeSpine(**{"evidence-scope": {"scope": scope_}})
+    assert [(f.evidence, f.detail.split()[0]) for f in flags_of(references.pf7, spine)] == [("es/design.md:3", "ghost")]
+
+
 def test_pf5_flags_a_ticket_a_later_commit_fixed():
     nav = Issue("navigator-doc-stage-merge", "`docs/environment/navigator.md` still says a stage merge offers no "
                 "fresh session (the code does).")
