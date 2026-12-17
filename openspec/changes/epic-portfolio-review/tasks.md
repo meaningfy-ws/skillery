@@ -15,7 +15,7 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
 
 - [x] 2.1 Write `skills/epic-portfolio-review/SKILL.md` (facets `type: methodology`, `stage: shape`; Quick Start; the four phases with the fan-out branch; the rules of `proposal.md` Outcome; `## Boundary & Related Skills`), `bundles.yaml` (`meaningfy-building`), `tests/trigger_probes.yaml` (positive "review all the open EPICs for overlaps and stale status" → `epic-portfolio-review`; near-miss "groom the specs" → `spec-stewardship`, `near_miss_of: epic-portfolio-review`), then `make skill-inventory` · D-10 · small 0
   - Done when: `make lint` (`probe_coverage`, description cap) green.
-- [ ] 2.2 Write `PK` `models.py` (with `Unavailable`), `ports.py` (the three protocols with every method of D-11) and `TL` · D-11 · P-0013 · small 35
+- [x] 2.2 Write `PK` `models.py` (with `Unavailable`), `ports.py` (the three protocols with every method of D-11) and `TL` · D-11 · P-0013 · small 35
   - Done when: `test_layers_import_downward` (an AST check of D-11's import rule) passes; the models are frozen and sort as D-2 says. No `__init__.py`.
 - [ ] 2.3 Write `PK` `adapters/spine.py` (every `SpineReader` method of D-11) and `TA` · D-2 · D-4 · D-7 · D-11 · INV-1 · small 70
   - Done when: on the replayed fixture each method returns what D-2, D-4 and D-7 name; a run changes no byte of the repository.
