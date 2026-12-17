@@ -1,120 +1,47 @@
 # Skillery — Repo Operating Manual
 
-This file is the **canonical, CLI-agnostic Binding** for this repo: it mandates and routes.
-It carries no reusable knowledge — every substantive topic lives in the skill or doc it points to.
-**Claude Code** is pointed to it by `CLAUDE.md`.
-Claude Code-specific guidance lives in `CLAUDE.md`, never here.
+The canonical, CLI-agnostic **Binding** of this repo: it mandates and routes, and carries no reusable
+knowledge. `CLAUDE.md` points here and adds only Claude Code guidance.
 
 ## What this repo is
 
-A company-wide skills/agents/docs catalogue for **Claude Code**. Every artifact is
-exactly one of six types (defined in [`docs/development/governance.md`](docs/development/governance.md)):
+A skills/agents/docs catalogue for **Claude Code** only ([retired second CLI](docs/environment/opencode-retired.md)).
+Every artifact is one of six types: Skill (`skills/`), Agent (`agents/`, [template](docs/development/agent-template.md)),
+Doc (`docs/`), Binding (root `AGENTS.md`, `CLAUDE.md`), Mod (`mods/`, [guide](docs/development/mods.md)), Quality check (`quality/`);
+placement is in [`governance.md`](docs/development/governance.md). **A fact belongs to one skill and lives nowhere else.**
+Enforced: `AGENTS.md` canonical, `CLAUDE.md` a thin pointer; strict YAML frontmatter; CLI-agnostic skill bodies;
+one [`VERSION`](VERSION) and one [`bundles.yaml`](bundles.yaml). Installs come only from the `releases` branch
+([`releasing.md`](docs/development/releasing.md)).
 
-| Type | Home | Rule |
-|------|------|------|
-| **Skill** | `skills/` | Reusable knowledge; single source of authority per fact |
-| **Agent** | `agents/` | Thin wrapper — see [`docs/development/agent-template.md`](docs/development/agent-template.md) |
-| **Doc** | `docs/` | Written for people; narrates and points, never restates skill rules |
-| **Binding** | root agentic files (`AGENTS.md`, `CLAUDE.md`) + `project-setup`'s agentic templates | Mandates and routes; never carries the standard |
-| **Mod** | `mods/` | Claude Code hooks module; observes, displays, runs commands or denies a command; carries no method |
-| **Quality check** | `quality/` | Executable checks (rule files, configurations) that projects run and skillery tests; no rule text, the owning skill holds it |
+## Method
 
-**Single-source-of-authority rule:** if a fact belongs to a skill, it lives there and nowhere else.
-See [`docs/development/governance.md`](docs/development/governance.md) for placement rules.
+The method is [`docs/development/README.md`](docs/development/README.md); this binding mandates it.
 
-## Claude Code target
+- **Change path.** New skill or agent, rename, boundary move, retirement → an EPIC in `openspec/changes/`
+  ([spine](docs/development/spine.md), [`openspec/`](openspec/)). A tweak that moves no boundary → a direct PR. Unsure: EPIC.
+- **Branches.** Feature branch off `develop`, PR into `develop`; [`meaningfy-release`](skills/meaningfy-release),
+  [`meaningfy-git-workflow`](skills/meaningfy-git-workflow) (conventional commits mandatory).
+- **Failure-first.** No skill or agent is written or changed without a recorded failure case.
+- **Proven triggers.** A description change ships a positive and a near-miss probe; a behavioural agent change ships a Gherkin scenario in `tests/features/`.
+- **Docs in the change.** User docs and a CHANGELOG line; issues via [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/).
+- **Done** is [§9](docs/development/README.md#9-definition-of-done) and `make validate` green.
 
-The catalogue targets Claude Code only (P-0008; the retired second CLI:
-[`docs/environment/opencode-retired.md`](docs/environment/opencode-retired.md)). Four habits stay enforced:
+## Maintain
 
-- `AGENTS.md` is canonical and `CLAUDE.md` is a thin pointer that adds only Claude Code guidance.
-- Frontmatter is strict YAML.
-- Skill bodies stay CLI-agnostic.
-- One [`VERSION`](VERSION) and one [`bundles.yaml`](bundles.yaml) manifest.
-
-The catalogue installs only from the `releases` branch (`meaningfy-ws/skillery#releases`); the
-convention and the release steps are in [`docs/development/releasing.md`](docs/development/releasing.md).
-
-## Skills and agents development method
-
-The method is [`docs/development/README.md`](docs/development/README.md): principles, lifecycles,
-documentation standard, the issue-driven loop and the Definition of Done. This binding mandates it;
-it does not restate it.
-
-- **Change path.** New skill or agent, rename, boundary move, retirement → an EPIC in
-  `openspec/changes/`. Wording, link, probe or description tweak that moves no boundary → a direct PR
-  from a feature branch. When unsure, EPIC.
-- **Branch flow.** A feature branch off `develop`, a PR into `develop`; release and hotfix branches
-  follow the [`meaningfy-release`](skills/meaningfy-release) skill. Branch naming and PR mechanics
-  are owned by [`meaningfy-git-workflow`](skills/meaningfy-git-workflow).
-- **Failure-first.** No skill or agent is written or changed without a recorded failure case; it
-  becomes the acceptance test.
-- **Proven triggers.** Every description change ships with trigger probes (one positive, one
-  near-miss); every behavioural agent change ships with a Gherkin scenario under `tests/features/`.
-- **One owner, one bundle; docs in the change.** A fact lives in one skill, a skill and an agent in
-  one bundle; user-facing docs and a CHANGELOG line ship with the change. Issues come in through
-  [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/).
-- **Done** means the checklist in [§9 of the method](docs/development/README.md#9-definition-of-done)
-  is true and `make validate` is green.
-
-## How to maintain / extend the catalogue
-
-- **Adding or changing a skill** — follow the **Skills and agents development method** above; the structural detail is in [`docs/development/creating-skills.md`](docs/development/creating-skills.md). After any
-  add, rename, re-bundle, re-describe or facet change, run `make skill-inventory` to regenerate the
-  catalogue map [`docs/skill-inventory.md`](docs/skill-inventory.md) (drift is caught by
-  `tests/test_skill_inventory.py` in `make validate`); every skill and agent declares the six facets
-  of [`facets.yaml`](facets.yaml) under `metadata`.
-- **Adding or changing a mod** — the Mod type and its structure are in
-  [`docs/development/mods.md`](docs/development/mods.md); a mod is declared in one bundle under `mods:`
-  and checked by `make mods` (inside `make validate`).
-- **Assigning to a bundle** — every skill and every agent is declared in exactly one bundle of
-  [`bundles.yaml`](bundles.yaml), the one bundle definition. Then run `make bundles`, which renders
-  `.claude-plugin/marketplace.json`, the committed `bundles/` tree (symlinks into skills/agents plus one
-  `.claude-plugin/plugin.json` per bundle), and the `openspec/schemas/meaningfy` copy.
-  **Never write into `bundles/` (or those generated files) by hand —
-  always regenerate them with `make bundles` and commit the result;** `make validate` and CI fail on
-  any difference.
-- **Boundary / related-skills** — every skill's body carries a `## Boundary & Related Skills`
-  section (a body section, not frontmatter) that states its boundary and names its related skills.
-- **Versioning** — the root [`VERSION`](VERSION) file is the single source of version truth.
-
-## How to validate
-
-**Narrow checks** (while editing, before the first full run): `make lint` (line caps, frontmatter,
-links) and `make skill-inventory` (it rewrites `docs/skill-inventory.md`; commit any change), plus
-`make bundles` after a skill or agent edit and `make mods` after a mod edit.
-
-`make validate` is the guardrail. Run it before every PR; CI runs it too (without the reasoning
-engines and the LinkML toolchain, which run only locally), plus `make validate-spine`. What the
-validator enforces: [`docs/development/governance.md`](docs/development/governance.md).
+- **Skill** ([how](docs/development/creating-skills.md)): after add, rename, re-bundle, re-describe or facet change run
+  `make skill-inventory` ([map](docs/skill-inventory.md)); declare the six [`facets.yaml`](facets.yaml) facets; keep a `## Boundary & Related Skills` body section.
+- **Bundle:** each skill and agent sits in one bundle; run `make bundles`. **Never hand-write `bundles/` or generated files.**
+- **Mod:** declared under `mods:`; `make mods`. **Hooks:** intent in [`hooks.yaml`](hooks.yaml) ([doc](docs/development/hooks.md)).
+- **Versioning:** [`VERSION`](VERSION) is the one source.
+- **Validate:** `make lint` while editing; `make validate` before every PR (CI too, plus `make validate-spine`).
 
 ## Working conventions
 
-- Never poll: run one background command and wait for its notice.
-- Edit files with the edit tool, never a shell or script (`sed`, a `python` heredoc). A pipe may
-  filter command output; generated files are written only by their generator.
-- Never save effort on understanding; scale only the output (*Diligence*, `guardrails`).
-- Read a range, not the whole file, when the range is known; read several known files in one call.
-- Tools for each activity: `guardrails` (`references/activity-tools.md`).
-
-## Common Meaningfy practices
-
-- **Architecture** — align on cosmic-python layering (see the
-  [`skills/cosmic-python`](skills/cosmic-python) skill when designing non-trivial additions).
-- **Commits** — conventional commits are mandatory; see the
-  [`skills/meaningfy-git-workflow`](skills/meaningfy-git-workflow) skill for the full standard.
-- **Spine / OpenSpec conventions** — the durable spec spine lives in [`openspec/`](openspec/) (the live OpenSpec instance + the forked `meaningfy` schema); how this repo runs it is in [`docs/development/spine.md`](docs/development/spine.md).
-- **External method skills land in the spine (binding).** Outside method skills (`superpowers`,
-  optional: switch the plugin off, both ship the same skill names) give *disciplines*, not a parallel
-  spec system. Their artifacts MUST land in the spine, never in a `docs/superpowers/` tree: a
-  brainstorming design feeds the **EPIC**, **writing-plans is SUPERSEDED** by the **PLAN**. The
-  verb↔artifact map is in [`docs/development/workflows.md`](docs/development/workflows.md#superpowers--spine).
-  Skillery dogfoods this: its own non-trivial changes are `openspec/changes/` EPICs.
-- **Subagents and context** — follow *Subagent dispatch* and *Session hygiene* in the `guardrails`
-  skill.
-- **Success and failure first** — for every activity, state how the work succeeds and how it fails
-  before you start it ([`test-strategy`](skills/test-strategy)).
-- **Hooks** — hook *intent* is single-sourced in [`hooks.yaml`](hooks.yaml) (see [`docs/development/hooks.md`](docs/development/hooks.md)); git-mechanism hooks run at commit, agent-mechanism hooks run in Claude Code.
+- Never poll: one background command, wait for its notice.
+- Edit with the edit tool, never `sed` or a script; generated files only by their generator.
+- Never save effort on understanding (*Diligence*, `guardrails`); tools per activity: `guardrails` (`references/activity-tools.md`).
+- Architecture: [`cosmic-python`](skills/cosmic-python). Subagents and context: `guardrails`. State success and failure first: [`test-strategy`](skills/test-strategy).
+- **External method skills (`superpowers`) MUST land their artifacts in the spine**, never `docs/superpowers/`; writing-plans is SUPERSEDED by the PLAN ([map](docs/development/workflows.md#superpowers--spine)).
 
 GitNexus scope in this repo: the code in `tools/`, `tests/` and skills' `scripts/`. This block lives here only (not in
 `CLAUDE.md`, a lint check enforces it); re-index with `npx gitnexus analyze --skip-agents-md`, which
