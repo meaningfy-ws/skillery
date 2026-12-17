@@ -59,7 +59,7 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
 - [x] 3.5 Write the `tests/features/agents/epic-planner.feature` scenarios (test first for 3.6) · DEC-3 · DEC-4 · DEC-11 · DEC-16 · INV-5 · small 0
   - Steps: four scenarios: "A portfolio review ends at the applied decision" (loads the skill, runs `P` before reading a proposal, one decision round, notes and records, re-shapes nothing, advises a fresh shaping session); "Asked to re-shape in the review" (refuses, names the hand-over note); "The person asks for subagents" (DEC-16: a shaping then a planning subagent per cluster from `cluster-brief.md`; keeps the roadmap and `CHANGELOG.md`; commits nothing); "The owner is away" (a merge recorded, nothing applied); `# Traces to:` this EPIC and the `epic-shape` delta requirement "The planner runs a portfolio review apart from shaping and planning".
   - Done when: the agent-feature check is green; the scenarios are run by hand in 3.9.
-- [ ] 3.6 Edit `agents/epic-planner.md` to the text of `evidence/epic-planner-text.md`, then `make bundles` · D-10 · DEC-3 · small 0
+- [x] 3.6 Edit `agents/epic-planner.md` to the text of `evidence/epic-planner-text.md`, then `make bundles` · D-10 · DEC-3 · small 0
   - Steps: that text was checked in planning on a scratch copy against the agent lint (body 40 lines, no finding).
   - Done when: `make lint` green; the 3.5 scenarios trace to the text.
 - [ ] 3.7 Add one line each to `## Boundary & Related Skills` of `skills/spec-stewardship/SKILL.md` and `skills/epic-planning/SKILL.md` naming `epic-portfolio-review` (reviewing all open EPICs together), then `make bundles` · D-10 · small 2
