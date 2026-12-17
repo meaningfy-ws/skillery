@@ -12,6 +12,22 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-17
+
+A MINOR release: the roadmap lead and branch discipline, the workflow contract, skill types, the
+agent contract, the lint contract, lean shaping and planning, and the scenario runner. No skill,
+agent or bundle that installs from `releases` is removed or renamed.
+
+Upgrade notes:
+
+- **Bundle installs now bring core.** A bundle declares the bundles it requires, and the generated
+  `plugin.json` files render them, so installing a non-core bundle installs `meaningfy-core` with it.
+- **Skill authors:** declare `metadata.type` on every skill; `metadata.invocation` and
+  `metadata.posture` are retired and `make lint` reports them (details under Changed).
+- **Orca users:** install the new hooks and the "Roadmap lead" automation after this release
+  (`docs/environment/orca-bot.md`), then remove "Next stage after merge" and "Plan shaped EPICs".
+- **Contributors:** run `make worktree-setup` once in each new worktree.
+
 ### Changed
 
 - workflows: every phase of the release, documentation, devops, architecting and modelling workflows names a real opponent (a covering `cold-reader` read or `{human: developer}`), and the adversarial reader also runs where a methodology skill places a phase read (`openspec/changes/phase-opponents`)
@@ -22,6 +38,15 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 - epic-planning, epic-delivery: shaping and planning run in one session (the planner asks the owner for `/compact` at the boundary); the proposal, design and tasks templates follow fixed skeletons in `epic-planning`'s new `references/plan-shapes.md`; delivery decisions go to `## Delivery decisions` in `evidence/decisions-log.md`, no longer to `design.md` (`openspec/changes/lean-shaping-planning`)
 - clarity-gate, repo lint: one budget covers `proposal.md`, `design.md` and `tasks.md` together (`skills/clarity-gate/assets/change-budgets.json`), checked by the new `change_budget`; `plan_lint` fails a status banner, a "superseded" note, a history marker and an unresolved `D-n`; the gate gains item 14 *Necessary* and no longer states an item count; `tools/migration_facts.py` proves a rewrite kept every fact. The design-only check `design_budget`, `design-budgets.json`, `.design-budget-exempt` and `.lean-migration-pending` are removed, and the active changes were rewritten to the lean shape (`openspec/changes/lean-shaping-planning`)
+- **BREAKING for skills that declare the old keys:** every skill now declares `metadata.type` (`methodology`, `practice`, `policy` or `template`), a blocking check (`skill_type_declared`); `metadata.invocation` and `metadata.posture` are retired and the check reports them. Description caps follow the type (320 for methodology and practice, 200 for policy and template), and the skill template and the method docs say so (`openspec/changes/skill-types/design.md`)
+- guardrails and rule-learner: a stage merge inside an EPIC no longer has a session-hygiene rule of its own; the idle bullet says a gap past the cache's lifetime is a reset point and a lead with nothing to do ends its turn. The flow-delivery text test now forbids the compaction-at-merge phrases.
+- the adversarial reader (R1, R2): the author takes a piece's criteria from the owning skill's Review profile and drafts at once, with no confirmation question first; the criteria travel with the draft and the owner corrects them on receipt. A scheduled run starts the reader and never sends, and marks the draft *unread* when none can start. A profile may name several roles, read in one batch. Changed in `guardrails`' reader reference, `proposal-writing`, `contract-practice`, `executive-communication`, the post profile, `proposal-writer` and `sales-agent`, with CHK-159..CHK-162 and their scenarios; a text test (`tests/test_reader_criteria_text.py`) forbids the old wording.
+- an initiative is shaped and planned on one branch, each EPIC delivered on its own; stage merges keep the branch; notes live in files
+- roadmap: an EPIC with a checked task now reads `deferred, stage k of m` when it is in the `deferred-epics` group and `waiting for <ids>, stage k of m` when an EPIC it starts after is not archived, instead of `delivering`. Only `delivering` gives a chip the state `build` and the Gantt bar `active`. Derived from the group and the archive; the yaml gains no status key. EPIC `roadmap-status-label`.
+- roadmap: the roadmap is reorganised into six lanes by purpose, and `roadmap-lead` and `scenario-runner` are set to critical priority (`openspec/roadmap.yaml`, both pages regenerated)
+- commercial-portfolio: the offer catalogue is a portfolio index (offer, package, document location, status); a price comes only from the package document, never from an approved range, and `sales-operations`, `sales-agent` and `docs/environment/sales-agent.md` read it from there, so a price no package document states is "ask first" (`openspec/changes/commercial-portfolio`)
+- agent-contract: every catalogue agent states Goal and Stop, `agent_iteration_contract` is blocking, the agent frontmatter has a schema with a lint check, and `role_agent_or_reason` replaces `role_inventory_report` (a role row may carry `no_agent_reason`) (`openspec/changes/agent-contract`)
+- lint-contract: every lint check row names its requirement id and level and has a pass and a fail fixture; `probe_coverage` replaces `trigger_probe_report` (`openspec/changes/lint-contract`)
 
 ### Added
 
@@ -51,21 +76,23 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   graph and a dateless appetite view. `make test` fails on a stale page, an unlisted open change,
   a cycle, or a `Starts after:` line that disagrees with the file.
 
+- phase-opponents (stage 1): a methodology skill may place an adversarial phase read, so the adversarial reader (section 7 of `guardrails`' reader reference, the `adversarial-reader` agent's description and input) is no longer only for pieces that leave the company; four `@manual` acceptance scenarios, two reader scenarios, two probes and `tests/test_phase_opponents.py`. Stage 1 of the change is delivered; the change stays open (`openspec/changes/phase-opponents`)
+- roadmap-lead (stages 1 to 7): the tooling of a roadmap lead that picks the next startable item and works a stage: the branch census (`make branches`, printed at session start) that classifies duplicate, prefix, archived and orphan branches and reports unpushed, dirty and merged task branches; `worktree_claim.py` (take, release, show; a claim is taken over only over a clean tree); the lead's precheck, which refuses fork plan PRs and a stage merge while the hand-over note has an open question; and `closeout.py`, which removes an archived EPIC's worktrees and branches and refuses whenever that could lose work (unmerged or unpushed work, a dirty tree, another session's live claim, detached work), with `--dry-run` and an idempotent re-run (`skills/meaningfy-git-workflow/references/branch-lifecycle.md`, `openspec/changes/roadmap-lead`, `openspec/changes/branch-discipline`)
+- scenario-runner (stages 1 to 3): the spike, the `compare`, `accept` and `affected` commands, the scenario upload and the delivery-scenario score (`openspec/changes/scenario-runner`)
+- bundles: each bundle's `plugin.json` renders the bundles it requires, so installing a bundle installs core and the others it needs
+- epic-planning, epic-delivery: the PLAN checks are blocking, and a stage merge is refused while the roadmap pages are stale
+
 ### Fixed
 
+- tests: the rulebook and navigator tests no longer leave a `rulebook-home` or `nav-*` folder in `/tmp` on every run (thousands of them used up the inodes of `/`); the rulebook test removes its folder at exit and five navigator tests create theirs through a helper that deletes them (`fix/test-tmp-leak`)
+- roadmap: stale `roadmap.md` and `roadmap.html` regenerated, and the merge-ready check no longer lets a stale page through (`fix/roadmap-pages-stale`)
+- scenario runner: a kept copy is scanned for every login token and deleted, even behind a read-only folder, and the scan fails closed; the kept-folder walk no longer needs `Path.walk`, which Python 3.11 lacks; a partial repository override must declare `extends`
+- pr-trace: it diffs the test merge commit, not the old base, and the validate workflow installs `hypothesis`
 - epic-delivery: `merge-ready.sh local-gates` refuses a head whose roadmap pages are stale, so the hand-over commit carries the regenerated pages and `develop` stays green after a stage merges.
-
 - stage-check: gate evidence from an earlier commit stands when no file the item covers changed
   after it; the check no longer asks for the head of the diff range, which failed every stage with
   two tasks (`openspec/changes/evidence-scope/design.md#d-3`)
-
-### Changed
-
-- **BREAKING for skills that declare the old keys:** every skill now declares `metadata.type` (`methodology`, `practice`, `policy` or `template`), a blocking check (`skill_type_declared`); `metadata.invocation` and `metadata.posture` are retired and the check reports them. Description caps follow the type (320 for methodology and practice, 200 for policy and template), and the skill template and the method docs say so (`openspec/changes/skill-types/design.md`)
-- guardrails and rule-learner: a stage merge inside an EPIC no longer has a session-hygiene rule of its own; the idle bullet says a gap past the cache's lifetime is a reset point and a lead with nothing to do ends its turn. The flow-delivery text test now forbids the compaction-at-merge phrases.
-- the adversarial reader (R1, R2): the author takes a piece's criteria from the owning skill's Review profile and drafts at once, with no confirmation question first; the criteria travel with the draft and the owner corrects them on receipt. A scheduled run starts the reader and never sends, and marks the draft *unread* when none can start. A profile may name several roles, read in one batch. Changed in `guardrails`' reader reference, `proposal-writing`, `contract-practice`, `executive-communication`, the post profile, `proposal-writer` and `sales-agent`, with CHK-159..CHK-162 and their scenarios; a text test (`tests/test_reader_criteria_text.py`) forbids the old wording.
-- Changed: an initiative is shaped and planned on one branch, each EPIC delivered on its own; stage merges keep the branch; notes live in files
-- roadmap: an EPIC with a checked task now reads `deferred, stage k of m` when it is in the `deferred-epics` group and `waiting for <ids>, stage k of m` when an EPIC it starts after is not archived, instead of `delivering`. Only `delivering` gives a chip the state `build` and the Gantt bar `active`. Derived from the group and the archive; the yaml gains no status key. EPIC `roadmap-status-label`.
+- the roadmap schema ships without a symlink
 
 ## [4.1.3] - 2026-12-14
 
