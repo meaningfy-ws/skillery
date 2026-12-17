@@ -58,7 +58,7 @@ never in a file (form: `epic-delivery`).
    the id prefixes and what is enforced today. Read `references/plan-shapes.md` when you write any
    shaped file or log line: it adds the skeletons, the parked-EPIC form and four writing rules. Keep
    it at shaping altitude. Once saved, ask the owner to `/compact`, then derive the PLAN. The owner commits and pushes `proposal.md` and `inputs/` and
-   opens a draft pull request titled with `EPIC` (the planner commits nothing); where the Orca bot is installed, that pull request starts planning.
+   opens a draft pull request titled with `EPIC` (the planner commits nothing); the Orca bot merges it once the owner marks it ready.
 5. **EPIC readiness check.** Before deriving the PLAN, run the lightweight variant of `clarity-gate`
    over the EPIC: it catches bet-level ambiguity (vague problem, missing no-gos, undecided key
    decisions), not the full gate.
