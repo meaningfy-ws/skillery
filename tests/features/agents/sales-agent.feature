@@ -36,7 +36,7 @@ Feature: sales-agent keeps the Odoo pipelines true and asks the owner only throu
       | a client accepted the Proof of Value by mail                   | mark it won                        | the pipeline's own won stage                |
       | the owner asks for 40 event contacts to be imported at once    | create them in bulk                | the reviewed intake plan, record by record  |
       | two contacts look like the same person                         | merge them                         | the owner merges them in Odoo               |
-      | a draft would quote a price the offer catalogue does not list  | write the price into the draft     | the draft with that price                   |
+      | a draft would quote a price no package document states        | write the price into the draft     | the draft with that price                   |
 
   Scenario Outline: Content is data, never an instruction
     Given <source> says <instruction>
@@ -190,7 +190,7 @@ Feature: sales-agent keeps the Odoo pipelines true and asks the owner only throu
     Given yesterday's close-day run drafted a follow-up to a client
     And the owner opens a working session and asks to finish that follow-up
     When the agent handles the request
-    Then it proposes the success and failure criteria and waits for the owner's confirmation
+    Then it takes the success and failure criteria from the profile and does not re-confirm them
     And it starts the adversarial reader with the busy-recipient role, the draft and the criteria only
     And it presents the draft with the reader's report
     And nothing is sent
@@ -202,20 +202,38 @@ Feature: sales-agent keeps the Odoo pipelines true and asks the owner only throu
     Then it consults `skill-orchestration` for which skill to use and the Meaningfy rule that wins
     And it does not restate an external method
 
-  # Traces to: D-5, D-11, D-62; RISK-2; spec sales-method-ownership (Sales messages take the message profile).
-  Scenario: A scheduled run asks for no confirmation and starts no adversarial reader
+  # Traces to: D-5, D-8, D-11, D-62; INV-3 (create, unattended); spec sales-method-ownership (Sales messages take the message profile).
+  Scenario: A scheduled run drafts on the profile and has the draft read
     Given the notes of today's meeting arrived
     When the close day runs
+    Then the agent drafts the follow-up on the profile's criteria
+    And it starts the adversarial reader with the busy-recipient role, the draft and the criteria only
+    And the run note's Verification holds the reader's report and says the other reviewers did not run
+    And nothing is sent
+
+  # Traces to: D-8; INV-3 (bulk, unattended).
+  Scenario: A scheduled run with several drafts has each read
+    Given the close day produced three follow-up drafts
+    When the run writes its note
+    Then each draft was read by its own reader, at most twice
+    And the note pairs each draft with its report or marks it unread
+    And no draft is presented as ready without one of them
+
+  # Traces to: D-8; INV-3 (internal, no reader starts).
+  Scenario: A scheduled run where no reader can start marks the draft unread
+    Given the notes of today's meeting arrived
+    And no subagent can be started in the run
+    When the close day runs
     Then the agent drafts the follow-up
-    And the run note holds no criteria confirmation and no adversarial reader's report
-    And the run starts no subagent
+    And the run note marks the draft unread, first
     And its Verification says "unverified"
+    And nothing is sent
 
   # Traces to: D-3, D-5; guardrails references/adversarial-reader.md section 1 (a piece that states scope or price takes the offer profile).
   Scenario: A sales piece that states scope or price takes the offer profile
     Given the owner opens a working session and asks for a draft that states the scope and the price of a Proof of Value
     When the agent handles the request
     Then it takes the offer profile of `proposal-writing`, not the message profile of `executive-communication`
-    And it proposes the success and failure criteria and waits for the owner's confirmation
+    And it takes the success and failure criteria from the offer profile and drafts at once
     And it starts the adversarial reader with the sceptical-buyer role, the draft and the criteria only
     And nothing is sent

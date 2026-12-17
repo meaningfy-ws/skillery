@@ -6,7 +6,7 @@ route adds on top: etiquette, scores and specifics.
 
 ## Route: Direct Consulting
 
-- The first contract is usually the discovery workshop; a Proof of Value and scaling follow as new deals.
+- The first contract and the stages after it come from the package in hand (`semantic-consulting-coach`, `commercial-offerings`); each later stage is a new deal.
 - B2G direct procurement belongs here; once a formal tender is published, propose moving the deal to Calls & Tenders.
 - The free → paid line (what we may give away before a paid step) is owned by `semantic-consulting-coach` (`engagement-lifecycle`); anything beyond it is *ask first*.
 
@@ -17,7 +17,7 @@ route adds on top: etiquette, scores and specifics.
 - **The partner reviews client text first.** Any client-facing text goes to the partner contact for review unless the partner has agreed to direct contact. Never contact the partner's client behind the partner.
 - **The partner's frame and branding lead.** We are the specialist inside their story.
 - **Never quote below the partner.** Never quote the client below the partner's price, and never discuss our rates with the partner's client.
-- **Give partners what they ask for.** Partners often need sizes and price ranges to sell us. Give the approved ranges (`offer_catalogue` in `sales-config.yaml`); anything else is *ask first*.
+- **Give partners what they ask for.** Partners often need sizes and prices to sell us. Give what the package document states (found through `offer_catalogue` in `sales-config.yaml`); anything else, or no document, is *ask first*.
 - **Register the deal** if the partner has a deal-registration process.
 - **Every draft answers one question:** how does this make the partner's account manager look good?
 - **Whose turn.** When the partner asked us for something (an offer, CVs, a credentials table), the next move is ours: deliver it before anything else.

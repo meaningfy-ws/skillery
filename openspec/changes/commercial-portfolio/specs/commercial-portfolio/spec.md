@@ -1,12 +1,14 @@
 ## ADDED Requirements
 
 ### Requirement: Skills work from a package document and the general rules
-Each skill that coaches, frames or produces a sale SHALL work from the user's context, the general
-rules and the matching package document. These skills (`semantic-consulting-coach`,
-`proposal-writing`, `decision-package`) work from the context the user gives (whom the work addresses and what is
-being sold or proposed), the company's general commercial rules, and the package document that
-matches. They SHALL NOT carry any one package's prices, terms or nuances in their own text. When the
-skill does not know where the packages live, it SHALL ask.
+Each sales skill SHALL work from the user's context, the general commercial rules and the matching
+package document. The sales skills are `semantic-consulting-coach`, `proposal-writing` and
+`decision-package`. A sales skill SHALL NOT carry any one package's prices, terms or nuances in its
+own text, and SHALL ask where the packages live when it does not know.
+
+#### Scenario: The user's context is the starting point
+- **WHEN** a user starts work on a sale
+- **THEN** the skill takes from the user whom the work addresses and what is being sold or proposed, before it reads any package
 
 #### Scenario: A proposal for a named package
 - **WHEN** the user asks for a proposal for a Luxembourg SME client and names the package to offer

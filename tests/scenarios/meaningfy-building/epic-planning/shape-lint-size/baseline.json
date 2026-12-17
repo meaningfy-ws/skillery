@@ -1,0 +1,19 @@
+{
+  "accepted": null,
+  "cli": "2.1.349 (Claude Code)",
+  "covers_hash": "9e91514a6f23bb922037703445aa3049ec42684cce7fb732373bd82ee21def84",
+  "medians": {
+    "cost_usd": 0.15239550000000002,
+    "decisions": 9,
+    "review_runs": 0,
+    "score": 1.0,
+    "sessions": 1,
+    "start_tokens": 23616,
+    "workers": 0
+  },
+  "models": {
+    "lead": "claude-sonnet-5-5"
+  },
+  "runs": 3,
+  "scenario": "shape-lint-size"
+}

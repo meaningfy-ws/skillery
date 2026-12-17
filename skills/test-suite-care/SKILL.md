@@ -6,10 +6,9 @@ metadata:
   purpose: quality
   area: coding
   subject: generic
-  posture: reusable
+  type: practice
   stage: verify
   maturity: experimental
-  invocation: entry
 ---
 
 # Test suite care

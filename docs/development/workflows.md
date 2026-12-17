@@ -59,7 +59,7 @@ Worked example, a stage under this flow (repository on `merge-on: local-gates`):
 ```
 $ skills/epic-delivery/scripts/quiet-gate.sh .gates/check-all.log make check-all
 PASS make check-all @3f9a1c2 log:.gates/check-all.log
-$ sha=$(skills/epic-delivery/scripts/merge-ready.sh local-gates 42 3f9a1c2 my-change) && gh pr merge 42 --match-head-commit "$sha" --admin --merge --delete-branch
+$ sha=$(skills/epic-delivery/scripts/merge-ready.sh local-gates 42 3f9a1c2 my-change) && gh pr merge 42 --match-head-commit "$sha" --admin --merge
 ci: pending (advisory)
 stage 2 merged; start a fresh session: <Prompt from the hand-over note>
 ```
@@ -76,6 +76,11 @@ explore  → elicit from seed inputs (changes/<id>/inputs/)
 ```
 The flow ends at the clarity gate; delivery is the next session. The steps are owned by
 [`epic-planning`](../../skills/epic-planning/SKILL.md).
+
+An initiative's EPICs are shaped and planned together on one branch, checked against each other,
+and merged once. Each EPIC is then delivered on its own branch
+([`epic-delivery`](../../skills/epic-delivery/SKILL.md)); the branch names are owned by
+[`meaningfy-git-workflow`](../../skills/meaningfy-git-workflow/SKILL.md).
 
 ### Brownfield change (delta-only)
 ```
@@ -96,6 +101,19 @@ of its own for the lead: it follows from the agent's type and primary skill, and
 top-level `activate.agents` lists it. The lead may delegate parts of the work
 ([`agent-template.md` § *Workers*](agent-template.md#workers)). The `workflow_lead` check of
 `make validate` holds both rules; the *Lead* column below is a summary kept by hand.
+
+**The phase contract.** Each phase of a default workflow also states what it loads, who proposes
+(`proponent`) and who attacks (`opponent`), the model tier and what triggers the next phase (`next`);
+each file states `decisions.escalate`, what waits for the owner. Five blocking checks of `make lint`
+(`workflow_phase_contract`, `workflow_phase_roles`, `workflow_phase_model`,
+`workflow_decision_policy`, `workflow_refs_resolve`) hold it in the default files; a repository's
+own file may omit it. Keys are listed in [`mods.md`](mods.md#workflow-files).
+
+**The reach rule.** A phase loads only what its bundle installs: a skill of the workflow's own
+bundle, of `meaningfy-core`, of a bundle the first requires, or an external of `dependencies.yaml`
+in one of those. Installing a bundle installs core and the bundles it requires, so every skill a
+phase loads is there. The rule is the spec `workflow-definitions`; the install side is
+`catalogue-governance`.
 
 **Criteria on every phase.** Each phase of a default workflow says how it succeeds and how it fails,
 in one line each (`criteria`, schema in [`mods.md`](mods.md#workflow-files)). The
@@ -185,8 +203,9 @@ change the limit or the lenses in its own `docs/navigator/epic-delivery.workflow
 
 #### Delivery decisions
 
-Navigator hashes `design.md` without its `## Delivery decisions` section, so recording a delivery
-decision does not mark the clarity gate stale, while an edit anywhere else in `design.md` does. A
+Delivery decisions are recorded under `## Delivery decisions` in the change's
+`evidence/decisions-log.md`, a file Navigator does not hash, so recording one does not mark the
+clarity gate stale, while an edit to `design.md` does. A
 clarity-gate run after the last `design.md` edit, even in the same turn, is not marked stale either. What gets
 recorded there, and when, is owned by [`epic-delivery`](../../skills/epic-delivery/SKILL.md).
 

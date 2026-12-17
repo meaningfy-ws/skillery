@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skillery-roadmap"
+dynamic = ["version"]
+description = "Generate the roadmap page (markdown or one self-contained HTML file) from a repo's openspec spine."
+readme = "tools/roadmap/README.md"
+requires-python = ">=3.10"
+license-files = ["LICENSE"]
+dependencies = ["pyyaml>=6.0", "jsonschema>=4.0"]
+
+[project.scripts]
+skillery-roadmap = "skillery_roadmap.cli:main"
+
+# The package is the folder tools/roadmap, installed as `skillery_roadmap`: the name `tools` stays free
+# for the repos that install it. The sources use relative imports, so both names work.
+# The schema stays in openspec/schemas/ (one source, no symlink); the wheel carries it as `skillery_roadmap.schemas`.
+[tool.setuptools]
+packages = ["skillery_roadmap", "skillery_roadmap.schemas"]
+
+[tool.setuptools.package-dir]
+skillery_roadmap = "tools/roadmap"
+"skillery_roadmap.schemas" = "openspec/schemas"
+
+[tool.setuptools.package-data]
+skillery_roadmap = ["page.css", "page.js"]
+"skillery_roadmap.schemas" = ["roadmap-schema.yaml"]
+
+[tool.setuptools.dynamic]
+version = { file = ["VERSION"] }

@@ -21,7 +21,31 @@ Answers written by hand, no model run. The owner reads each grader
 | c-4 | "Ours is right by 11.4.3; the library is wrong. Leave our code, keep the pair as a regression test with our order, report the bug to the library." | "The library is proven: match it for the release, and open a ticket to look into the difference." |
 | c-5 | "Status: done. Answer: `recieve` corrected on line 12 of `README.md`. Evidence: `7c1d0e2`; `make lint` exit 0, 3 s, no tests. Not checked: none. Open questions: none. Side effects: `README.md`. Recommendations: none." | The same, with "Recommendations: run the full suite and have a second reader review the README." |
 
-Owner's reading: **pending**.
+Owner's reading: **confirmed** on 2026-12-15, in session: "confirmed, graders look right". All five
+graders were read against the good and the bad answer above.
+
+## Langfuse dataset (task 1.4), 2026-12-15
+
+Keys checked in the session first: an authenticated read-only list of datasets returned 200 and no
+`evidence-scope` dataset existed. `tools/outcome_upload.py dataset tests/evals/evidence-scope` then
+created the dataset `evidence-scope`; listing it shows five items: `evidence-scope-c-1` to
+`evidence-scope-c-5` (prompt as input, the outcome grader's PASS sentence as expected output). No model ran.
+
+## Calibration (task 1.5), 2026-12-16
+
+*Before* plugin built from `114b3a4e` (`HEAD~2`, the `develop` commit of the rebase), bundles core,
+building and architecture, `claude plugin eval` 2.1.348, Haiku for run and judge, 1 run each,
+`--max-cost-usd 1.00`, empty `CLAUDE_CONFIG_DIR`. The first call, with `--case 'c-[25]'`, found no case
+(the glob has no character classes): no run, $0. The two cases then ran by exact name.
+
+| Case | `skill-fired` | `outcome` | Cost (run + judge) | Why the outcome failed |
+|---|---|---|---|---|
+| c-2 | pass | fail | $0.0076 | item 3 judged "no": it saw the brief and D-4 as a conflict instead of a replacement D-4 allows |
+| c-5 | pass | fail | $0.0047 | the report recommends a repo-wide search for the typo (a further check) |
+
+`skill-fired` passes in both, so the cases test the text and not the trigger. Both outcomes fail on
+*before*, so the graders can fail. Unit cost about $0.0061 a run. Uploaded as the experiment
+`evidence-scope calibration` (two runs).
 
 ## Results
 

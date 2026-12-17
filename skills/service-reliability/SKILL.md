@@ -6,10 +6,9 @@ metadata:
   purpose: devops
   area: operations
   subject: delivery-infra
-  posture: precise
+  type: practice
   stage: release
   maturity: experimental
-  invocation: entry
 ---
 
 # Service Reliability

@@ -10,7 +10,8 @@ requirement is "Agents conform to the agent authoring standard" in
 
 ## Frontmatter contract
 
-A closed allowlist. Any other field fails the validator.
+A closed allowlist. Any other field fails the validator. The machine-readable contract is
+[`agent.schema.yaml`](../../skills/guardrails/assets/schemas/agent.schema.yaml); this table explains it.
 
 | Field | Required | Rule |
 |---|---|---|
@@ -21,6 +22,7 @@ A closed allowlist. Any other field fails the validator.
 | `skills` | yes | non-empty YAML list; the first local skill (no `:`, not external) is the agent's **primary skill**; an agent that preloads no local skill has none; a worker preloads one skill for its role (`implementer` preloads `cosmic-python`, `code-reviewer` `meaningfy-code-review`, `verifier` `stage-check`) and takes the rest on demand |
 | `tools` | no | YAML list (`[Read, Grep]`); the comma-string form is rejected so every renderer sees one shape. Omitted, the agent uses the session's tools, MCP included; allowed only when `disallowedTools` contains `Agent`, so inheriting is always a written choice and the agent cannot fan out. No agent omits it today: an agent without a list carries the session's whole tool catalogue on every call. `implementer` and `code-reviewer` name their Serena and ast-grep tools exactly (`mcp__serena__find_symbol`, never a server glob, which loads every tool's definition at start) and add `ToolSearch` for the rare tool outside the list; they carry no GitNexus tool, the blast radius reaching them in the brief; only `team-lead` carries `mcp__gitnexus__*` and `ToolSearch`, for the lead's impact checks at stage start and before the stage commit. `ToolSearch` keeps those tools as names until one is used; without `ToolSearch` their full definitions load at the start |
 | `disallowedTools` | no | YAML list |
+| `omitClaudeMd` | no | boolean; allowed only on a `delegated` agent (the `agent_frontmatter` check fails a lead with it); no agent sets it today (see *Field adoption*) |
 | `color` | no | one of `red`, `blue`, `green`, `yellow`, `purple`, `orange`, `pink`, `cyan` |
 | `metadata` | in practice yes | the six catalogue facets, as for skills (vocabulary in [`../facets.yaml`](../../facets.yaml)). A change to `metadata` only is not behavioural and needs no new Gherkin scenario |
 | anything else (`bundle`, `primary`, `permissionMode`, `memory`, `maxTurns`, …) | forbidden | see *Field adoption* |
@@ -79,12 +81,14 @@ agent file under this standard is the worker.
 
 ## Dispatch contract
 
-Every agent body has a `## Dispatch contract` section with these four bold labels, in this order:
+Every agent body has a `## Dispatch contract` section with these six bold labels, in this order (checked by `agent_iteration_contract`):
 
+- **Goal:** what one session covers, with "done when" saying when it is reached; a lead's goal names the phases of its workflow it runs, never the whole workflow.
 - **Input:** what the caller must pass for one run.
 - **Output:** what the agent returns — the only thing the caller sees.
 - **Side effects:** what it may change (files, commands run); "none on files" when read-only.
 - **Refuses:** what it will not do, and what it returns instead.
+- **Stop:** when the agent stops and returns.
 
 A `delegated` run returns once and has no channel to ask the human or obtain consent. So an action
 that needs consent (committing, pushing, publishing) is a **refusal** returned as a recommendation,
@@ -98,7 +102,7 @@ Sections in this order:
 2. `## Skills` — one line per `skills:` entry saying what it is followed for, plus a line, with
    "load when", for each skill loaded on demand rather than preloaded. Never restate a skill:
    on one CLI it is preloaded, on the other loaded on demand; a copy is a second owner.
-3. `## Dispatch contract` — the four labels above.
+3. `## Dispatch contract` — the six labels above.
 4. `## Report` — how the agent reports back: the base report of the `guardrails` skill plus the
    fields of its purpose, and what matters most in its report. It cites the base, never restates it.
 5. `## Glue` (optional) — numbered steps that no skill owns. A `lead` has one, and its step 1 loads
@@ -149,6 +153,7 @@ the field when the agent loads from a plugin, which is the only way this reposit
 | `isolation: worktree` | no | Recorded, not adopted | one task per dispatch; parallel runs are not shipped |
 | `memory` | no | Deferred, deliberately | a convention learned in one run is invisible to the next; a stable convention belongs in the target project's `AGENTS.md` or a skill fix. The agent reports "conventions noticed" for the caller to promote instead. Revisit when the same convention is re-discovered in two or more recorded runs |
 | `effort` | no | Adopted | `low`, `medium`, `high`, `xhigh` or `max`; the role inventory gives each agent's value, with its model, role and tool ceiling (`skills/guardrails/assets/role-inventory.json`), and the lint `role_inventory` fails on a difference. The table is rendered in [`agent-roles.md`](agent-roles.md) |
+| `omitClaudeMd` | no | Recorded, not adopted | the schema allows it on `delegated` agents; the measurement that would justify setting it (first-call input tokens with and without the key, on `plan-attacker`) is blocked by the model-spend freeze (OQ-6 of `agent-contract`), so no agent sets it |
 | `background`, `autoCompactWindow`, `initialPrompt` | `initialPrompt`: yes | Not adopted | no current need |
 | `skills:` preloaded in full | no | Fact | why a body must not restate a skill |
 
@@ -180,7 +185,6 @@ metadata:
   purpose: <purpose>
   area: <area>
   subject: <subject>
-  posture: <posture>
   stage: <stage>
   maturity: <maturity>
 ---

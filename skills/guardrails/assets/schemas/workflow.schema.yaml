@@ -1,0 +1,323 @@
+# The shape of a navigator workflow file (JSON Schema Draft 2020-12, written in YAML).
+# Read only by Python (yaml.safe_load, then jsonschema). It states SHAPE only: keys, types, enums,
+# required. Cross-field rules stay navigator's: lens groups equal `reviewers`, a phase gate names a
+# declared gate, `risk_reviewers` appetites, regex and glob validity.
+# The new keys (phase loads, proponent, opponent, model, next; workflow decisions) are optional here;
+# the lint requires them in default files (DEC-6). Repository overrides use $defs/override.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: workflow.schema.yaml
+title: Navigator workflow file
+type: object
+additionalProperties: false
+required: [name, title, owner, activate, phases]
+properties: &workflow_properties
+  name: {$ref: "#/$defs/kebab"}
+  title: {$ref: "#/$defs/text"}
+  owner: {$ref: "#/$defs/text"}
+  provisional: {type: boolean}
+  stage: {enum: [shaping, building, operating]}
+  activate: {$ref: "#/$defs/activate"}
+  variants:
+    type: array
+    items: {$ref: "#/$defs/variant"}
+  phases:
+    type: array
+    minItems: 1
+    items: {$ref: "#/$defs/phase"}
+  gates:
+    type: object
+    additionalProperties: {$ref: "#/$defs/gate"}
+  reviews:
+    type: object
+    additionalProperties: {$ref: "#/$defs/review"}
+  roles: {$ref: "#/$defs/roles"}
+  replaces:
+    type: object
+    additionalProperties: {$ref: "#/$defs/text"}
+  planDrift: {$ref: "#/$defs/planDrift"}
+  decisions: {$ref: "#/$defs/decisions"}
+
+$defs:
+  text: {type: string, minLength: 1}
+  kebab: {type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"}
+  names:
+    type: array
+    items: {$ref: "#/$defs/text"}
+  change_predicate:
+    enum: [none, proposal, plan, tasks-no-design, tasks-open, tasks-partial, tasks-done, archived, merged]
+
+  # A repository file: the same properties plus mode and extends; only `name` is required, so a
+  # name-only file and an {name, extends, gates} file both pass. As parseWorkflow reads it (D-17), a
+  # file is one of: a name only (it extends the default of that name), a partial that names `extends`,
+  # or a full new workflow; a partial without `extends` is rejected.
+  override:
+    type: object
+    additionalProperties: false
+    required: [name]
+    anyOf:
+      - required: [extends]
+      - maxProperties: 1
+      - required: [name, title, owner, activate, phases]
+    properties:
+      <<: *workflow_properties
+      mode: {enum: [loose, strict]}
+      extends: {$ref: "#/$defs/text"}
+
+  activate:
+    type: object
+    additionalProperties: false
+    properties:
+      skills: {$ref: "#/$defs/names"}
+      agents: {$ref: "#/$defs/names"}
+      unlessTicked: {$ref: "#/$defs/names"}
+      commands: {$ref: "#/$defs/names"}
+      openChange: {type: boolean}
+      interactive: {type: boolean}
+      change: {$ref: "#/$defs/change_predicate"}
+
+  variant:
+    type: object
+    additionalProperties: false
+    required: [name, phases, activate]
+    properties:
+      name: {$ref: "#/$defs/text"}
+      phases: {$ref: "#/$defs/names"}
+      activate: {$ref: "#/$defs/activate"}
+
+  phase:
+    type: object
+    additionalProperties: false
+    required: [id, owner, expect, enter]
+    properties:
+      id: {$ref: "#/$defs/text"}
+      owner: {$ref: "#/$defs/text"}
+      expect:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [skill, by]
+          properties:
+            skill: {$ref: "#/$defs/text"}
+            by: {enum: [commit, exit]}
+      allow: {$ref: "#/$defs/names"}
+      gates: {$ref: "#/$defs/names"}
+      criteria:
+        type: object
+        additionalProperties: false
+        required: [succeeds, fails]
+        properties:
+          succeeds: {type: string, pattern: "\\S"}
+          fails: {type: string, pattern: "\\S"}
+      deny:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [tools, paths]
+          properties:
+            tools: {type: array, minItems: 1, items: {$ref: "#/$defs/text"}}
+            paths: {type: array, minItems: 1, items: {$ref: "#/$defs/text"}}
+            except: {$ref: "#/$defs/names"}
+      enter:
+        type: object
+        additionalProperties: false
+        properties:
+          skills: {$ref: "#/$defs/names"}
+          agents: {$ref: "#/$defs/names"}
+          change:
+            oneOf:
+              - {$ref: "#/$defs/change_predicate"}
+              - {type: array, minItems: 1, items: {$ref: "#/$defs/change_predicate"}}
+      # The D-2 keys, all optional here.
+      loads:
+        type: array
+        minItems: 1
+        items: {type: string, pattern: "^[a-z0-9-]+(/[^\\s]+)?$"}
+      proponent: {$ref: "#/$defs/text"}
+      opponent: {$ref: "#/$defs/opponent"}
+      model: {enum: [opus, sonnet, haiku]}
+      next:
+        type: array
+        minItems: 1
+        items: {$ref: "#/$defs/next"}
+        # `when` is required when the list has two or more entries.
+        if: {minItems: 2}
+        then:
+          items: {required: [when]}
+
+  opponent:
+    oneOf:
+      - type: object
+        additionalProperties: false
+        required: [role]
+        properties: {role: {$ref: "#/$defs/text"}}
+      - type: object
+        additionalProperties: false
+        required: [human]
+        properties: {human: {$ref: "#/$defs/text"}}
+      - type: object
+        additionalProperties: false
+        required: [none_yet]
+        properties: {none_yet: {$ref: "#/$defs/text"}}
+
+  next:
+    type: object
+    additionalProperties: false
+    required: [trigger]
+    properties:
+      trigger: {enum: [continue, developer, merge, ci, schedule, webhook, none]}
+      phase: {$ref: "#/$defs/text"}
+      when: {$ref: "#/$defs/text"}
+    # `phase` is absent if and only if the trigger is `none`.
+    if:
+      properties: {trigger: {const: none}}
+      required: [trigger]
+    then:
+      not: {required: [phase]}
+    else:
+      required: [phase]
+
+  gate:
+    type: object
+    required: [kind]
+    properties:
+      kind: {enum: [command, check, skill, consent, file]}
+    oneOf:
+      - properties:
+          kind: {const: command}
+          match: {$ref: "#/$defs/text"}
+          run: {$ref: "#/$defs/text"}
+        required: [kind, match]
+        additionalProperties: false
+      - properties:
+          kind: {const: check}
+          run: {$ref: "#/$defs/text"}
+          inline: {type: boolean}
+          timeout: {type: number, exclusiveMinimum: 0}
+          guards: {$ref: "#/$defs/guards"}
+        required: [kind, run]
+        additionalProperties: false
+      - properties:
+          kind: {const: skill}
+          skill: {$ref: "#/$defs/text"}
+        required: [kind, skill]
+        additionalProperties: false
+      - properties:
+          kind: {const: consent}
+          shown: {$ref: "#/$defs/text"}
+          before: {$ref: "#/$defs/text"}
+        required: [kind, shown, before]
+        additionalProperties: false
+      - properties:
+          kind: {const: file}
+          glob: {$ref: "#/$defs/text"}
+          guards: {$ref: "#/$defs/guards"}
+        required: [kind, glob]
+        additionalProperties: false
+  guards:
+    type: array
+    minItems: 1
+    items: {enum: [ship, merge, publish, archive]}
+
+  lens: {enum: [correctness, design, security]}
+  lens_groups:
+    type: array
+    items:
+      type: array
+      items: {$ref: "#/$defs/lens"}
+
+  review:
+    oneOf:
+      - $ref: "#/$defs/review_full"
+      - $ref: "#/$defs/review_alias"
+  review_alias:
+    type: object
+    additionalProperties: false
+    required: [same_as]
+    properties:
+      same_as: {$ref: "#/$defs/text"}
+  review_full:
+    type: object
+    additionalProperties: false
+    required: [challenge, reviewers, check, checker, tester, ux]
+    properties:
+      challenge: {$ref: "#/$defs/text"}
+      reviewers: {type: integer, minimum: 0}
+      risk_reviewers: {type: integer, minimum: 1}
+      lenses:
+        oneOf:
+          - type: array
+            items: {$ref: "#/$defs/lens"}
+          - {$ref: "#/$defs/lens_groups"}
+      epic_end:
+        type: array
+        minItems: 1
+        items:
+          type: array
+          minItems: 1
+          items: {$ref: "#/$defs/lens"}
+      small_stage:
+        type: object
+        additionalProperties: false
+        required: [max_added_lines, reviewers, lenses]
+        properties:
+          max_added_lines: {type: integer, minimum: 1}
+          reviewers: {type: integer, minimum: 0}
+          lenses: {$ref: "#/$defs/lens_groups"}
+          exclude:
+            type: array
+            items: {type: string, pattern: "^[^/]+/$"}
+      ux:
+        oneOf:
+          - type: "null"
+          - type: object
+            additionalProperties: false
+            required: [wording, extra_reviewers]
+            properties:
+              wording: {$ref: "#/$defs/text"}
+              extra_reviewers: {type: integer}
+      check: {$ref: "#/$defs/text"}
+      checker: {type: boolean}
+      tester:
+        oneOf:
+          - type: "null"
+          - {$ref: "#/$defs/text"}
+
+  roles:
+    type: object
+    additionalProperties: false
+    properties:
+      reviewer: {$ref: "#/$defs/role"}
+      checker: {$ref: "#/$defs/role"}
+      tester: {$ref: "#/$defs/role"}
+      matrix:
+        type: object
+        additionalProperties: false
+        properties:
+          reviewer: {$ref: "#/$defs/text"}
+          checker: {$ref: "#/$defs/text"}
+          tester: {$ref: "#/$defs/text"}
+  role:
+    type: object
+    additionalProperties: false
+    properties:
+      agents: {$ref: "#/$defs/names"}
+      describe: {$ref: "#/$defs/text"}
+
+  planDrift:
+    type: object
+    additionalProperties: false
+    required: [ignore]
+    properties:
+      ignore: {$ref: "#/$defs/names"}
+
+  decisions:
+    type: object
+    additionalProperties: false
+    required: [escalate]
+    properties:
+      escalate:
+        type: array
+        minItems: 1
+        items: {$ref: "#/$defs/text"}

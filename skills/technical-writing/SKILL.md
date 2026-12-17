@@ -6,10 +6,9 @@ metadata:
   purpose: content
   area: cross-cutting
   subject: generic
-  posture: reusable
+  type: methodology
   stage: any
   maturity: stable
-  invocation: entry
 ---
 
 # Technical Writing
@@ -61,7 +60,7 @@ stuck point.
 
 Apply the **lightweight clarity check owned by `clarity-gate`**
 (actionable · current · specific references · single-source). It is defined there; this skill
-*applies* it to prose and does not restate the criteria. The full 13-item gate (for specs) also
+*applies* it to prose and does not restate the criteria. The full gate (for specs) also
 lives in `clarity-gate`.
 
 ## The cold reader (task-oriented pages: how-to, tutorial, installation manual)

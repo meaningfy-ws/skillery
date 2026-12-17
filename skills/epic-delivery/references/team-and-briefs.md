@@ -112,12 +112,13 @@ the sum of `n` stays within `small_stage.max_added_lines` of the workflow file; 
 any unmarked task keep their own brief. The builder works the tasks in order, test-first, and its
 report has one section per task (the base report fields each); the lead commits one commit per task.
 
-**Worktrees.** The lead makes each builder's worktree (`git worktree add <path> <sha>`, outside the
-sandbox) inside a folder its session can edit: a git-ignored `.worktrees/` in the repository, or a
-folder the session was started with (`--add-dir`, `permissions.additionalDirectories`). A worktree
-beside the repository is outside the session, so `Edit` is refused there and the builder falls
-back to shell edits. Never the Agent tool's `isolation: worktree`, which bases on the remote
-default branch. The brief names the path and the base commit. The builder runs
+**Worktrees.** The lead makes each parallel builder's task branch and child worktree (outside the
+sandbox) where and as `meaningfy-git-workflow` says (`references/branch-lifecycle.md`, *Location
+and names*, *Task branches and their PR*), in a folder its session can edit, or a folder the
+session was started with (`--add-dir`, `permissions.additionalDirectories`). A worktree outside the
+session's folders refuses `Edit`, and the builder falls back to shell edits. Never the Agent tool's
+`isolation: worktree`, which bases on the remote default branch. The brief names the task branch,
+the worktree's path, the base commit and the PR into the EPIC's branch that the lead merges. The builder runs
 `git rev-parse HEAD` there first and, if it is not the named commit, stops and reports. Builder and
 lead use the sandbox bypass only for commands that write `.git` or the environment (`git commit`,
 `uv sync`). Parallel sessions each started in their own worktree need none of this; the lead of a
@@ -154,7 +155,9 @@ evidence in `evidence/spike-<topic>.md`, and its code is not kept.
 > per invariant in the PLAN's `## Invariants`, or per error-matrix row if none;
 > name the test and assert that already proves it, else write one (checklist rules 10 and
 > 22), and report it per invariant: a row with the `INV-` id and its proving test, existing or
-> new. Nothing is sorted or deleted afterwards: every test written stays. No Python changed: say so and report edge cases tried by hand. **Read:** the stage's tasks, scenarios
+> new. Nothing is sorted or deleted afterwards: every test written stays. Where a second
+> implementation exists, compare the two on small generated inputs and reduce each disagreement
+> (`test-strategy` `references/check-scope.md`). No Python changed: say so and report edge cases tried by hand. **Read:** the stage's tasks, scenarios
 > and diff range (run right after the riskiest task: that task's diff only). **Standing rules:** as
 > for the builder. **On a security surface:** the security checklist of the `security` lens's
 > region in `meaningfy-code-review`, and the attacks written as tests. **Report:** base report + a row per invariant (`INV-` id, proving test existing or new) and per property and test added: what it attacks

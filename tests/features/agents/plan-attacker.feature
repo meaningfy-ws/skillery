@@ -21,6 +21,12 @@ Feature: plan-attacker attacks one PLAN as the planner's opponent and reports wh
       | holds a task that two stages both depend on |
       | holds an assumption the specs do not back   |
 
+  Scenario: A removable row is listed as surplus
+    Given the PLAN holds a design section whose removal loses no failure case
+    When the planner dispatches the plan-attacker on the PLAN
+    Then the report lists the section, quoted, under Surplus
+    And it still gives no verdict and no score
+
   Scenario: A PLAN with no break found says so
     Given the PLAN holds no counterexample the attacker can find
     When the planner dispatches the plan-attacker on the PLAN

@@ -1,0 +1,77 @@
+# SY-2 fixture pair (workflow-contract design D-5, INV-1): every workflow file is valid against the one
+# schema. The trees carry the minimal schema (one phase, additionalProperties false, the trigger enum).
+# The missing schema and the missing package are proven in tests/test_workflow_contract.py: a tree has
+# one schema, so it cannot both carry and lack it.
+pass:
+  files:
+    skills/guardrails/assets/schemas/workflow.schema.yaml: |
+      type: object
+      additionalProperties: false
+      required: [name, phases]
+      properties:
+        name: {type: string}
+        phases:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id]
+            properties:
+              id: {type: string}
+              next:
+                type: array
+                items:
+                  type: object
+                  required: [trigger]
+                  properties:
+                    trigger: {enum: [continue, developer, merge, ci, schedule, webhook, none]}
+    skills/s/assets/workflows/good.workflow.json: |
+      {"name": "good", "phases": [{"id": "a", "next": [{"trigger": "merge"}]}]}
+fail:
+  files:
+    skills/guardrails/assets/schemas/workflow.schema.yaml: |
+      type: object
+      additionalProperties: false
+      required: [name, phases]
+      $defs:
+        override:
+          type: object
+          required: [name]
+          properties:
+            name: {type: string}
+            gates: {type: object}
+            extends: {type: string}
+          anyOf:
+            - {required: [extends]}
+            - {maxProperties: 1}
+            - {required: [name, phases]}
+      properties:
+        name: {type: string}
+        phases:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id]
+            properties:
+              id: {type: string}
+              next:
+                type: array
+                items:
+                  type: object
+                  required: [trigger]
+                  properties:
+                    trigger: {enum: [continue, developer, merge, ci, schedule, webhook, none]}
+    skills/s/assets/workflows/unknown-key.workflow.json: |
+      {"name": "x", "phases": [{"id": "a", "colour": "red"}]}
+    skills/s/assets/workflows/bad-trigger.workflow.json: |
+      {"name": "x", "phases": [{"id": "a", "next": [{"trigger": "whenever"}]}]}
+    docs/navigator/partial.workflow.json: |
+      {"name": "documentation", "gates": {}}
+    skills/s/assets/workflows/broken.workflow.json: |
+      {"name": "x", "phases": [
+  expect:
+    - {file: skills/s/assets/workflows/unknown-key.workflow.json, message: "$.phases[0]"}
+    - {file: skills/s/assets/workflows/bad-trigger.workflow.json, message: "$.phases[0].next[0].trigger"}
+    - {file: docs/navigator/partial.workflow.json, message: "$"}
+    - {file: skills/s/assets/workflows/broken.workflow.json, message: "not valid JSON"}

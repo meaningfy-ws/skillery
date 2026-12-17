@@ -13,6 +13,7 @@ not on a saved response. Task 6.1 replaces it with a sanitised real one.
 
 The clock is fixed with `--today`.
 """
+import atexit
 import importlib.util
 import json
 import os
@@ -46,6 +47,7 @@ def _module():
 
 
 _NO_CONFIG = tempfile.mkdtemp(prefix="rulebook-home-")  # empty, so no developer file leaks into a test
+atexit.register(shutil.rmtree, _NO_CONFIG, ignore_errors=True)  # a test run leaves no folder in /tmp
 
 
 def run(*args, vault=VAULT, env=None, cwd=None, script=SCRIPT):

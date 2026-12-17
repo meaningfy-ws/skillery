@@ -6,10 +6,9 @@ metadata:
   purpose: modelling
   area: coding
   subject: semantic-data
-  posture: precise
+  type: practice
   stage: design
   maturity: stable
-  invocation: entry
 ---
 
 # LinkML Engineering
@@ -70,6 +69,7 @@ artefacts together, never separately.
 | A bare `string` where a closed set fits | the set lives in code, spellings diverge | an `enum` with described values |
 | Muting the linter | every convention it enforces is lost | fix what it reports |
 | Committing model changes without regenerating | the code no longer matches the YAML | regenerate and commit both together |
+| Trusting a regenerated golden file | it proves the output is stable, not that it says what the schema means | validate one valid and one invalid instance per constraint |
 | Hand-written `class_uri` everywhere | identity stops being systematic | implicit URIs; explicit only for a reused term |
 
 ## Before you hand over

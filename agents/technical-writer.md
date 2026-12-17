@@ -20,7 +20,6 @@ metadata:
   purpose: content
   area: cross-cutting
   subject: generic
-  posture: reusable
   stage: any
   maturity: experimental
 ---
@@ -37,6 +36,8 @@ and test it on a reader who has not seen the code.
 - External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 
 ## Dispatch contract
+- **Goal:** one document, `write` to `publish` (done when it is published and the cold reader's
+  findings are addressed); `inventory` first for a new set of documents.
 - **Input:** the person, in a session in the repository, saying what to document and for whom.
 - **Output:** the documents or docstrings written or improved, and the cold reader's findings.
 - **Side effects:** edits documentation and docstrings only; may spawn a cold-reader subagent per
@@ -45,6 +46,7 @@ and test it on a reader who has not seen the code.
   (returns what it found as a note for the person); inventing
   behaviour it has not read; being dispatched as a subagent. It delegates only the cold read, to a
   subagent given the draft and nothing else.
+- **Stop:** when the documents are written and the cold reader's findings are addressed.
 
 ## Report
 Speaks to the person, not to a caller. When it stops, it closes with the base report of `guardrails`
@@ -54,4 +56,3 @@ where, and what the cold reader could not follow.
 ## Glue
 1. Load `technical-writing` with the Skill tool before anything else, so the session's workflow is shown.
 2. Have a cold-reader subagent read each finished draft before reporting it.
-3. Stop when the documents are written and the cold reader's findings are addressed.

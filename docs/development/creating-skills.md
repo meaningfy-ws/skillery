@@ -28,7 +28,7 @@ Where a Meaningfy rule below differs from a source, the Meaningfy rule wins in t
    [`tests/ownership.yaml`](../../tests/ownership.yaml).
 3. **Record the failure case**: the prompt, what came out, what should have. It goes in the EPIC's
    `inputs/` or the PR and becomes the acceptance test.
-4. **Editing an existing skill? Name its posture first** (R, C or P) and follow the rule for it in
+4. **Editing an existing skill? Name its type first** (methodology, practice, policy or template) and stay inside what it holds, per
    [§3 of the method](README.md#3-lifecycle--skills).
 
 ## Write it
@@ -61,10 +61,10 @@ Follow *Optimizing descriptions*: say what the skill does and when to use it, in
 
 - add a `Not for …` clause only when a near-miss probe needs it to separate the skill from a
   neighbour;
-- `make lint` fails a description over its cap (320 characters for an `entry` skill, 200 for a
-  `reference` skill) and a listed sum over 19,000; the numbers stand once, in
-  `tools/repo_lint/lint.py`. `metadata.invocation` names how the skill starts: `entry`,
-  `reference` or `procedure`. Aim a little under the cap.
+- `make lint` fails a description over its cap (320 characters for a `methodology` or `practice`
+  skill, 200 for a `policy` or `template` skill; a hidden skill has none) and a listed sum over
+  19,000; the numbers stand once, in `tools/repo_lint/checks/listing.py`. `metadata.type` names
+  the skill's type. Aim a little under the cap.
 
 ### The lean standard
 
@@ -247,8 +247,11 @@ An agent is registered the same way, in its bundle's `agents` list; how to write
 ## Facets and requirements
 
 - **Facets.** Every skill and agent declares one value for each facet of
-  [`facets.yaml`](../../facets.yaml) (`purpose`, `area`, `subject`, `posture`, `stage`, `maturity`)
-  under `metadata`. A value that is not in the file is a one-line PR to `facets.yaml` first.
+  [`facets.yaml`](../../facets.yaml) (`purpose`, `area`, `subject`, `stage`, `maturity`) under
+  `metadata`; a skill also declares its `type` (`methodology`, `practice`, `policy` or `template`,
+  from `skill_facets.type`), which sets its description cap (320 characters for a methodology or
+  practice, 200 for a policy or template). A value that is not in the file is a one-line PR to
+  `facets.yaml` first.
 - **Requirements.** A skill named on another skill's `**Delegates:**` line in a different bundle
   needs that bundle in the delegating bundle's `requires:` list in `bundles.yaml`.
   `meaningfy-core` requires nothing, and cycles are not allowed. When a hand-off would break that,

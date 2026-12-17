@@ -177,13 +177,16 @@ test('D-7: the matrix names the verifier for the checker key, and the checker ro
 
 // stage-sessions D-7: the review set names the verifier from MEDIUM up; the checker role and flag stay (stage 3 moves the data).
 test('D-7: the reviews check entry names the Verifier from MEDIUM up, and the checker flag stays', () => {
-  const reviews = JSON.parse(file('epic-delivery', 'epic-delivery').text).reviews
+  // VERY LARGE and HUGE are `same_as` LARGE in the file (workflow-contract 3.2): read the expanded set.
+  type Entry = { check: string; checker: boolean }
+  const expanded = defaults.workflows.find(w => w.name === 'epic-delivery') as unknown as { reviews: Record<string, Entry> }
+  const entry = (size: string): Entry => expanded.reviews[size] ?? assert.fail(`no review set for ${size}`)
   for (const size of ['MEDIUM', 'LARGE', 'VERY LARGE', 'HUGE']) {
-    assert.match(reviews[size].check, /^Verifier \(narrow read of the fix diff, accepted findings and brief items\)/, size)
-    assert.equal(reviews[size].checker, true, size)
+    assert.match(entry(size).check, /^Verifier \(narrow read of the fix diff, accepted findings and brief items\)/, size)
+    assert.equal(entry(size).checker, true, size)
   }
   for (const size of ['TINY', 'SMALL']) {
-    assert.match(reviews[size].check, /^The stage's full gates and CI/, size)
-    assert.equal(reviews[size].checker, false, size)
+    assert.match(entry(size).check, /^The stage's full gates and CI/, size)
+    assert.equal(entry(size).checker, false, size)
   }
 })

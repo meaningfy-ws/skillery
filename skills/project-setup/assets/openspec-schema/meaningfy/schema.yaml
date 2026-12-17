@@ -17,45 +17,11 @@ artifacts:
     template: proposal.md
     instruction: >
       Create the EPIC for this change. In Meaningfy an EPIC *is* the OpenSpec
-      proposal (file `proposal.md`): the shaping sections plain OpenSpec lacks,
-      then OpenSpec's own proposal sections.
-
-
-      Shaping sections:
-
-      - **Appetite**: one size — TINY, SMALL, MEDIUM, LARGE, VERY LARGE or
-      HUGE — saying how deep and how extensive the solution may be (definitions
-      in the epic-planning skill). Never days or weeks; not an estimate.
-
-      - **Why** (the problem): 1-2 sentences — the raw problem or opportunity.
-      Why now? (The heading stays `## Why`, as OpenSpec expects.)
-
-      - **Solution outline**: the approach chosen, in enough detail to start,
-      not a full design (design.md carries the how).
-
-      - **Key decisions**: the decisions already taken, each with its reason and
-      the alternative rejected. Give each an id (e.g. `DEC-1`) so the design,
-      tasks and specs can cite it.
-
-      - **Rabbit-holes**: known traps to avoid; things deliberately left vague.
-
-      - **No-gos**: explicitly out of scope (MANDATORY — an EPIC without no-gos
-      is not ready to plan).
-
-
-      OpenSpec's proposal sections (what the specs are written from):
-
-      - **What Changes**: bullet list; mark breaking changes **BREAKING**.
-
-      - **Capabilities**:
-        - **New Capabilities**: kebab-case names; each becomes `specs/<name>/spec.md`.
-        - **Modified Capabilities**: existing specs whose REQUIREMENTS change. Check `openspec/specs/` first. Leave empty if no requirement changes.
-      - **Impact**: affected code, APIs, dependencies, systems.
-
-
-      Keep it concise (1-2 pages). Focus on the problem and the "why" — the
-      "how" belongs in design.md. This is the foundation: specs, design, and tasks all
-      build on it.
+      proposal (file `proposal.md`). Fill the template section by section: Why
+      before Appetite, parents on one line, key decisions as `DEC-n`, a mandatory
+      No-gos section, then OpenSpec's What Changes, Capabilities and Impact as
+      pointers. The skeletons are in the epic-planning skill's
+      `references/plan-shapes.md`. Keep it concise; the "how" belongs in design.md.
     requires: []
   - id: specs
     generates: specs/**/*.md
@@ -126,33 +92,13 @@ artifacts:
       migration complexity, or ambiguity worth resolving before coding.
 
 
-      Sections:
-
-      - **Derives from**: name the EPIC this plan derives from.
-
-      - **Context**: background, current state, constraints.
-
-      - **Goals / Non-Goals**.
-
-      - **Decisions**: key technical choices with rationale (why X over Y;
-      alternatives considered).
-
-      - **Algorithm / approach**: the shape of the solution; concrete worked
-      examples; **anti-patterns** to avoid, as a table: don't / do instead / why.
-
-      - **Invariants**: what must stay true whatever path writes the data: id,
-      invariant (checkable by a property test), example (holds; breaks), write
-      paths that can break it, test.
-
-      - **Error matrix**: failure mode → how it is detected → expected handling.
-
-      - **Risks / Trade-offs**: [Risk] → Mitigation.
-
-      - **Open Questions**: unknowns to resolve (HARD questions get parked here).
-
-
-      Reference the EPIC for motivation and specs for requirements. Architecture
-      and approach, not line-by-line code.
+      Fill the template section by section. Each new technical choice is a
+      `### D-n <title>` with its decision, because and so; an invariant's write
+      path that cannot break it is `none`; the file holds the current state
+      only, with history in `evidence/decisions-log.md`. The skeletons are in
+      the epic-planning skill's `references/plan-shapes.md`. Reference the EPIC
+      for motivation and specs for requirements; architecture and approach, not
+      line-by-line code.
     requires:
       - proposal
   - id: tasks
@@ -171,32 +117,15 @@ artifacts:
 
       Guidelines:
 
-      - Group related tasks under `## N.` numbered headings.
+      - Group related tasks under `## N.` numbered headings, ordered by
+      dependency.
 
-      - Each task: `- [ ] X.Y <description>` — small enough for one session,
-      ordered by dependency.
+      - Each task follows the template: a verb phrase, its `D-n` and `DEC-n`
+      (short ids, never slug anchors), at most 3 files, steps with the test
+      first, what must not change, done when, size.
 
-      - Close with a **Roadmap** checklist (the task IDs in execution order) and
-      a one-line **Verification** note (how the whole change is checked).
-
-
-      Example:
-
-      ```
-
-      ## 1. Setup
-
-      - [ ] 1.1 Create the module structure
-
-      - [ ] 1.2 Add dependencies
-
-
-      ## 2. Core implementation
-
-      - [ ] 2.1 Implement the export function
-
-      - [ ] 2.2 Add CSV formatting
-      ```
+      - Close with a **Roadmap** checklist (the task ids in execution order) and
+      a one-line **Verification** note.
 
 
       Reference specs for WHAT and design.md for HOW. Each task is verifiable.

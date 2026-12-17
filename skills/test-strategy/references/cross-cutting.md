@@ -33,7 +33,7 @@ Checks that apply to every family: how agents report and check each other, the h
 | VER | CHK-141 Navigator strict mode | the navigator mod | strict hooks | commit, archive, spawn in strict repositories | the verifier | exists |
 | VER | CHK-142 Workflow phase gates of the other eight workflows | the navigator mod | `expect` and `gates` | during each workflow's phases | the verifier | exists |
 | ADQ | CHK-119 Rule usage flags | `rule-steward` | flags from session traces | weekly review | the checker | exists |
-| ADQ | CHK-120 Trigger probes, static | repository lint | `trigger_probe_report` | `make validate` output | the checker | exists |
+| ADQ | CHK-120 Trigger probes, static | repository lint | `probe_coverage` (SK-2, blocking) | `make validate` output | the checker | exists |
 | ADQ | CHK-121 Trigger probes, behavioural | `skill-creator` (external) | about 20 queries, 3 runs each | description change; on demand | the checker | exists |
 | ADQ | CHK-123 Eval suites | repository evals | `claude plugin eval` | maintainer-started | the checker | exists |
 | ADQ | CHK-130 Assist reports | repository lint | ownership tripwire, skill-size and other notes | `make validate` output | the checker | exists |

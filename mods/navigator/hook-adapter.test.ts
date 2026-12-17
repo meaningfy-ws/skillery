@@ -2,12 +2,16 @@
 // transcripts, as the launcher calls it. Each test says how it succeeds and how it fails (R-0003). Workflow, change and
 // result files are the real shapes; nothing here stubs a lib function.
 
-import { test } from 'node:test'
+import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { appendFileSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, existsSync, statSync, writeFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
+const made: string[] = []
+after(() => { for (const d of made) rmSync(d, { recursive: true, force: true }) }) // a test run leaves no folder in /tmp
+const scratch = (prefix: string) => { const d = mkdtempSync(join(tmpdir(), prefix)); made.push(d); return d }
 import { main, type Options } from './hook.ts'
 import { gitIn, storeOf } from './hook-io.ts'
 import { resultPath } from './lib/gate-check.ts'
@@ -31,7 +35,7 @@ const workflow = (o: Wf = {}) => JSON.stringify({
 
 /** A repository on branch feature/c with an open change `c`, an origin, and the workflow files given. */
 function repo(wf: Wf | null = { gates: { g: { kind: 'check', run: 'make g', guards: ['ship'] } } }, mode: string = 'strict') { // D-39: loose is the default, so the fixture says strict
-  const dir = mkdtempSync(join(tmpdir(), 'nav-hook-'))
+  const dir = scratch('nav-hook-')
   const root = join(dir, 'repo')
   const origin = join(dir, 'origin.git')
   mkdirSync(root)
@@ -352,7 +356,7 @@ test('D-8 in Orca the denial ends by telling the model to ask the person', async
 test('D-8 outside a repository nothing is active (D-2), and a Read of a protected path is no write', async () => {
   const r = repo()
   assert.deepEqual(await pre(r, call(r, 'Read', { file_path: NAV(r) })), {})
-  const out = mkdtempSync(join(tmpdir(), 'nav-none-'))
+  const out = scratch('nav-none-')
   assert.deepEqual(await pre(r, call(r, 'Write', { file_path: join(out, 'docs/navigator/a') }, { cwd: out })), {})
 })
 

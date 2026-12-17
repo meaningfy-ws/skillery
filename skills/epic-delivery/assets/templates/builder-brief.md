@@ -4,8 +4,9 @@
 
 **Goal:** <ids>, test-first, one red run per test file or parametrised table. Update the docs it changes.
 **Read:** `design.md#d-<n>`; `.feature`; spec requirement.
+**Source:** <spec or reference implementation the task follows, or "none">. Follow it; report each deviation under *Substituted*.
 **Decided:** <DEC and D ids>.
-**Out of scope:** <...>.
+**Out of scope:** <...>; a ban states its purpose and how the result is checked.
 **Gate:** `skills/epic-delivery/scripts/quiet-gate.sh .gates/<task-id>.log <task gate command>` (own), or narrow and non-test checks only (shared; `stage-loop.md` step 2). Its verdict line is your verification; do not run it twice.
 **Guards:** no heavy lane, `uv sync` or `make generate`; wait only for a completion notice.
 **Stop:** after `fixer_max_red_runs` task-gate runs in a row with no new passing test, stop and report what was tried; run no further gate.

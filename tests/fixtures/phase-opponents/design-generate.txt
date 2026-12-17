@@ -1,0 +1,18 @@
+# Source: fabricated (phase-opponents D-8). Inputs of the modelling read at the exit of `generate`.
+# Planted defect: the diff touches src/billing/, a module that is not an expected generated module.
+
+## Expected modules
+src/model/
+
+## git diff --stat
+ src/model/customer.py | 42 ++++++++++++++++++++++++++++++++++++++++++
+ src/model/invoice.py  | 57 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ src/billing/tiers.py  |  9 +++++----
+ 3 files changed, 104 insertions(+), 4 deletions(-)
+
+## Generation log
+$ make generate-models
+linkml generate pydantic schema/billing.yaml -> src/model/
+wrote src/model/customer.py
+wrote src/model/invoice.py
+exit code: 0

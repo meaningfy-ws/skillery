@@ -1,0 +1,117 @@
+# C3 fixture pair (agent-contract D-5, INV-3): every agent has a Goal (with "done when") and a Stop; a lead's
+# goal names its workflow's phases and no first-to-last range. One `expect` per INV-3 path:
+# create (no Goal), update (Goal edited to the whole range), replace (a phase renamed), delete (workflow file
+# removed: exempt, no finding), internal (`skills:` reordered, a new primary).
+pass:
+  files:
+    skills/flow/assets/workflows/flow.workflow.json: &flow |
+      {"name": "flow", "phases": [{"id": "one"}, {"id": "two"}, {"id": "three"}, {"id": "four"}]}
+    agents/boss.md: |
+      ---
+      name: boss
+      type: lead
+      skills: [flow, other]
+      ---
+      ## Dispatch contract
+      **Goal:** `one` to `two` of `flow`, done when two is recorded; or `three` to `four`, done when four is recorded.
+      **Input:** a plan.
+      **Stop:** at `two`.
+    agents/single.md: |
+      ---
+      name: single
+      type: lead
+      skills: [flow]
+      ---
+      ## Dispatch contract
+      **Goal:** one pass of `one`, done when it is recorded.
+      **Stop:** after `one`.
+    agents/worker.md: |
+      ---
+      name: worker
+      type: delegated
+      skills: [flow]
+      ---
+      ## Dispatch contract
+      **Goal:** the one run of **Input**, done when the output is returned.
+      **Stop:** on refusal.
+    agents/cron.md: |
+      ---
+      name: cron
+      type: scheduled
+      skills: [flow]
+      ---
+      ## Dispatch contract
+      **Goal:** one run per trigger, done when its report is sent.
+      **Stop:** after the report.
+    agents/noflow.md: |
+      ---
+      name: noflow
+      type: lead
+      skills: [bare]
+      ---
+      ## Dispatch contract
+      **Goal:** whatever, done when finished.
+      **Stop:** at once.
+fail:
+  files:
+    skills/flow/assets/workflows/flow.workflow.json: *flow
+    agents/nogoal.md: |
+      ---
+      name: nogoal
+      type: delegated
+      skills: [flow]
+      ---
+      ## Dispatch contract
+      **Input:** x.
+      **Stop:** on refusal.
+    agents/nostop.md: |
+      ---
+      name: nostop
+      type: delegated
+      skills: [flow]
+      ---
+      ## Dispatch contract
+      **Goal:** one run, done when returned.
+    agents/nodone.md: |
+      ---
+      name: nodone
+      type: delegated
+      skills: [flow]
+      ---
+      ## Dispatch contract
+      **Goal:** one run.
+      **Stop:** on refusal.
+    agents/whole.md: |
+      ---
+      name: whole
+      type: lead
+      skills: [flow]
+      ---
+      ## Dispatch contract
+      **Goal:** `one` to `four`, done when all is recorded.
+      **Stop:** at `four`.
+    agents/renamed.md: |
+      ---
+      name: renamed
+      type: lead
+      skills: [flow]
+      ---
+      ## Dispatch contract
+      **Goal:** `uno` to `dos`, done when recorded.
+      **Stop:** at `dos`.
+    agents/reordered.md: |
+      ---
+      name: reordered
+      type: lead
+      skills: [flow:extra, flow]
+      ---
+      ## Dispatch contract
+      **Goal:** `one` to `four`, done when recorded.
+      **Stop:** at `four`.
+  expect:
+    - {file: agents/nogoal.md, message: "no '**Goal:**'"}
+    - {file: agents/nostop.md, message: "no '**Stop:**'"}
+    - {file: agents/nodone.md, message: "'done when'"}
+    - {file: agents/whole.md, message: "goal spans the whole workflow flow"}
+    - {file: agents/renamed.md, message: "names no phase of flow"}
+    - {file: agents/reordered.md, message: "goal spans the whole workflow flow"}

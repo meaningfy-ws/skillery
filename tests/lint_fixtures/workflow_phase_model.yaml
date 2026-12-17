@@ -1,0 +1,18 @@
+# SK-12 fixture pair (workflow-contract design D-5, INV-2): every phase of a default workflow names a
+# `model`. A phase that is not an object is skipped, never raised on.
+pass:
+  files:
+    skills/s/assets/workflows/good.workflow.json: |
+      {"name": "good", "phases": [{"id": "a", "model": "opus"}]}
+    skills/s/assets/workflows/phase-not-an-object.workflow.json: |
+      {"name": "odd", "phases": ["a", 5, null, ["b"]]}
+    skills/s/assets/workflows/phases-not-a-list.workflow.json: |
+      {"name": "odd2", "phases": "none"}
+fail:
+  files:
+    skills/s/assets/workflows/no-model.workflow.json: |
+      {"name": "x", "phases": [{"id": "a", "model": "opus"}, {"id": "b"}]}
+    skills/s/assets/workflows/phase-not-an-object.workflow.json: |
+      {"name": "odd", "phases": ["a", 5]}
+  expect:
+    - {file: skills/s/assets/workflows/no-model.workflow.json, message: "phase 'b' has no `model`"}

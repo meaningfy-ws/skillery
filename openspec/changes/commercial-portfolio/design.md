@@ -1,9 +1,6 @@
-<!-- PLAN (design half), derived 2026-12-05; the owner's answers to Q-1 to Q-6 folded in the same
-     day (DEC-12 to DEC-14). Gate run 1 failed (8.5/10); its gaps fixed. OPEN: only the Luxembourg
-     SME package (D-9). -->
-
-> Derives from: the EPIC [`proposal.md`](proposal.md) (`commercial-portfolio`), DEC-1 to DEC-14.
-> Readiness check, drift and the owner's question round: [`inputs/planning-2026-12-05.md`](inputs/planning-2026-12-05.md).
+> Derives from: the EPIC `commercial-portfolio` (`proposal.md`), DEC-1 to DEC-14. Readiness check,
+> drift and the owner's question round: `inputs/planning-2026-12-05.md`. History and delivery
+> decisions: `evidence/decisions-log.md`.
 
 ## Context
 
@@ -33,7 +30,6 @@ orchestrator (R2's); the design of an offer (UC-W12); linking an offering to Odo
 
 ## Decisions
 
-<a id="d-1"></a>
 ### D-1 Where the three pieces live
 
 - **General rules:** `semantic-consulting-coach/references/engagement-lifecycle.md`, same file name,
@@ -45,14 +41,13 @@ orchestrator (R2's); the design of an offer (UC-W12); linking an offering to Odo
 - **Template:** `semantic-consulting-coach/assets/offering-template.md`, the EPIC's twelve fields,
   one line each, placeholders only. An asset, so the owner copies it into wherever offerings live.
 
-Rejected: the template in `sales-operations` (D-10: the index lists, the coach holds the shape); a
+Not: the template in `sales-operations` (D-10: the index lists, the coach holds the shape); a
 new skill (No-go "no skill per package"); the protocol in each skill (three copies of one fact).
 
-<a id="d-2"></a>
 ### D-2 The split of today's text (owner confirmed, Q-4)
 
 Each passage goes to one side; the row-by-row table is
-[`inputs/split-2026-12-05.md`](inputs/split-2026-12-05.md). **General:** presale is the only free
+`inputs/split-2026-12-05.md`. **General:** presale is the only free
 stage; execution is a separate engagement; direct-to-build without a gate; the safeguard of a
 fixed-frame stage (three options, never a silent overrun); the Semantic Layer and its six blocks;
 repeat clients; the coaching states, signals and posture; Known gaps. **Package:** the two depths and
@@ -61,7 +56,6 @@ duration, not man-day priced; the Decision Package as the Proof of Value's deliv
 keystone section of `engagement-model.md`, rewritten as "the paid decision stage of the package in
 hand".
 
-<a id="d-3"></a>
 ### D-3 Price: the document sets it (DEC-10, DEC-14)
 
 The price and its basis come only from the package; its own basis wins, and R2's effort frame
@@ -70,7 +64,6 @@ applies only to `estimation`'s numbers. Missing → name the field and ask; neve
 never replaces the document's price. A bespoke offer: effort from `estimation`, price from the
 owner, output marked "no package".
 
-<a id="d-4"></a>
 ### D-4 `proposal-writing` after the change
 
 Description and body say "the offer of the package in hand" where they say "the Proof of Value".
@@ -80,7 +73,6 @@ Templates: Proof of Value headings become slots filled from the package's fields
 section cites the general safeguard rule and is dropped when the package is not fixed-frame. The
 Quick Start uses placeholders, never real figures.
 
-<a id="d-5"></a>
 ### D-5 `decision-package` after the change
 
 It produces the deliverable when the package in hand names one (DEC-6). R6 becomes "only inside a
@@ -88,7 +80,6 @@ paid stage whose package names a decision deliverable; presale never". The five 
 discovery flow and the golden-thread root stay. The description loses "of a … Proof of Value" as the
 only home and keeps its trigger words.
 
-<a id="d-6"></a>
 ### D-6 Specs
 
 - New `commercial-portfolio`: the two shaped requirements plus source citing, the catalogue index
@@ -101,7 +92,6 @@ only home and keeps its trigger words.
   from a package. R2's ADDED requirements stay R2's; whichever change archives second rebases
   (DEC-12, RISK-2).
 
-<a id="d-7"></a>
 ### D-7 Today's package becomes document 1
 
 At stage 1 the moved passages are written into the template's fields as `offering-current.md` in
@@ -110,7 +100,6 @@ currency, terms, proof) read "MISSING: owner to fill". The owner places it where
 (DEC-9) and says so. Only then does stage 2 delete the passages from skillery (checkpoint C-1).
 `pipelines.yaml` keeps its stages and only loses the restated duration, replaced by a pointer.
 
-<a id="d-8"></a>
 ### D-8 Checks that move
 
 - `tests/ownership.yaml` is advisory and reads only `SKILL.md` (`ownership_claim_report`), while
@@ -118,17 +107,17 @@ currency, terms, proof) read "MISSING: owner to fill". The owner places it where
   **retired** in stage 2 (repointing would flag `decision-package`); the test below carries it.
 - New blocking test `tests/test_no_package_facts.py` (test-first in 1.4; `xfail` until 3.1 ends):
   walks every file under `skills/`; fails on a number of days or weeks within five words of a
-  **stage or frame word** (workshop, Proof of Value, Discovery, Scaling, stage, tier, frame, pilot)
-  or a currency amount (€, EUR, $) within five words of a **package word** (package, offer,
-  offering, stage, workshop, Proof of Value); and on the field line "Price and pricing basis"
-  outside `offering-template.md`. One list in the test; 1.4's regression cases pin it. Stage names
-  alone are allowed. Lane: pytest in `make validate`, CI.
+  **stage or frame word** (workshop, Proof of Value, Discovery, Scaling, frame, pilot; not bare
+  `stage` or `tier`, which match a CRM stage's cadence and an alert tier) or a currency amount (€,
+  EUR, $) within five words of a **package word** (package, offer, offering, stage, tier, workshop,
+  Proof of Value); and on the field line "Price and pricing basis" outside `offering-template.md`.
+  One list in the test; 1.4's regression cases pin it. Stage names alone are allowed. Lane: pytest
+  in `make validate`, CI.
 - `tests/trigger_probes.yaml`: the Proof of Value probes stay; one positive and one near-miss per
   changed description; line 9 retargeted (`inputs/attack-2026-12-05.md` #9). Lane: probe
   structure in `make validate`; routing in the local eval.
 - `skill-budget.yaml`: the coach's reason rewritten, or removed under 24 KB; never a new entry.
 
-<a id="d-9"></a>
 ### D-9 The second package is an input, never content (date OPEN)
 
 Stage 4 reads the Luxembourg SME package as the owner supplies it. Nothing of it is written
@@ -136,7 +125,6 @@ anywhere beyond field names present or missing and the verdict. Until it arrives
 its placeholder is `<LUX-SME PACKAGE: OPEN, owner supplies>`. The "no decision deliverable" case
 of 4.2 uses a placeholder package built from the template, kept in the scratchpad.
 
-<a id="d-10"></a>
 ### D-10 The offer catalogue becomes the portfolio index (DEC-13)
 
 `offer-catalogue.example.md` keeps Offerings (offer, package, where its document lives, status),
@@ -144,11 +132,10 @@ Commercial structures and Materials; "Approved price ranges" goes. `configuratio
 `docs/environment/sales-agent.md` follow: a price comes from the package document; none → *ask
 first*, as today. The `sales-agent` feature file changes only if a scenario names a range.
 
-<a id="d-11"></a>
 ### D-11 Attack by subagent, 2026-12-05
 
 Ten findings, each folded as a task, an error row or a RISK; the table is
-[`inputs/attack-2026-12-05.md`](inputs/attack-2026-12-05.md). `build-lifecycle` spec line 34 is a
+`inputs/attack-2026-12-05.md`. `build-lifecycle` spec line 34 is a
 follow-up issue, not this EPIC.
 
 ## Algorithm / approach
@@ -249,4 +236,4 @@ Confirmed by the owner (Q-6, 2026-12-05).
 ## Open Questions
 
 Only the Luxembourg SME package's date (D-9, task 0.2). Q-1 to Q-6 answered:
-[`inputs/planning-2026-12-05.md`](inputs/planning-2026-12-05.md).
+`inputs/planning-2026-12-05.md`.

@@ -74,7 +74,7 @@ Week: <Mon date> to <Sun date>
 - [ ] The week's objections are added to the objection library.
 - [ ] Proposed changes to the skills are cards.
 - [ ] *Next week* holds 3–5 outcomes, the focus deals and the capacity.
-- [ ] The offer catalogue is checked: offers or prices used this week but missing from it are cards.
+- [ ] The offer catalogue is checked: offers used this week but missing from it, and prices with no package document, are cards.
 
 ### Weekly filters
 

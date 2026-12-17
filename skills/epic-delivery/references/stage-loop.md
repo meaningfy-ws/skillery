@@ -7,9 +7,23 @@ review set of each appetite is in
 ## The steps
 
 1. **Prepare.**
+   - **Claim first.** Before any write the lead takes the worktree's claim, `worktree_claim.py take
+     stage --task <n.m>`, and releases it before the merge command of step 6 (`meaningfy-git-workflow`,
+     `references/branch-lifecycle.md`, *One writer per worktree*). A refused claim ends the session
+     in one line naming the holder.
    - Every change the stage needs in one of our libraries is merged upstream and the lock is
      refreshed. A missing one blocks the stage ([`dependencies.md`](dependencies.md)).
    - Every external-library decision the stage needs is recorded in `design.md`.
+   - **Branch.** The lead checks `git branch --show-current` against the note's branch and switches
+     if it differs (a stop if the session holds uncommitted work). Stage 1 runs
+     `git switch -c <branch> origin/develop` in the EPIC's worktree and re-reads the PLAN against
+     the archived `design.md` and the *Delivery decisions* of its `evidence/decisions-log.md` of any EPIC it starts after that was archived
+     after the PLAN was gated: a change inside the PLAN is a `D-n`, one that breaks the bet a stop.
+     Stage n>1 runs `git fetch origin && git merge --ff-only origin/develop`; when it refuses, rebase
+     onto `origin/develop`. In a repository that squashes, `git switch -C <branch> origin/develop`
+     (every commit is merged, the note last). The resync after a stage merge and the stop on a
+     commit outside a PR are `meaningfy-git-workflow`'s (`references/branch-lifecycle.md`, *The EPIC
+     branch*).
    - **Merge policy.** The lead searches `AGENTS.md` and the repository's rules once for `merge-on:`
      and `ci-lanes:` (`- **Merge policy:** merge-on: local-gates; ci-lanes: partial`) and writes both
      values in the PR body. No parser. A missing `merge-on` is `local-gates`, a missing `ci-lanes` is
@@ -60,13 +74,16 @@ review set of each appetite is in
      their own builder. The bundle's report has one section per task, and the lead commits one
      commit per task. A brief that runs past
      `task_target_minutes` or `task_target_tool_calls` (`guardrails`
-     `assets/session-thresholds.json`) is noted under *Open* in `handover.md`; nothing stops the
+     `assets/session-thresholds.json`) is noted under *Done* in `handover.md`, never under *Open*; nothing stops the
      builder mid-run.
    - Builders take the tasks one at a time, test-first. Parallel builders only on disjoint files;
      otherwise one after another, or in separate worktrees. Parallel builders in one worktree give one
      test run per stage, with a failure found later (builders one after another keep their gate); separate worktrees give each task its gate, each with its
      own environment and selection data. The riskiest task named in Prepare, and a task the lead
-     records as needing early feedback (a `D-n`), get their own worktree. The brief says which.
+     records as needing early feedback (a `D-n`), get their own worktree. The brief says which. A
+     builder in its own worktree works on a task branch whose names, child worktree and PR into the
+     EPIC's branch are `meaningfy-git-workflow`'s (`references/branch-lifecycle.md`, *Task branches
+     and their PR*).
    - The builder also updates the docs its task changed. There is no separate writer.
    - While a task is in progress the builder runs only narrow checks: the edited test file and
      lint, never a lane or a folder.
@@ -126,15 +143,15 @@ review set of each appetite is in
      defect raised by several lenses is one decision, at the highest severity any lens gave it.
    - **The floor:** only a Critical finding (`meaningfy-code-review`'s scale) is fixed. The rest
      are rejected "under the floor", one line each in the EPIC's one follow-up issue, which
-     `## Delivery decisions` links and later stages add to (the lines stay under `## Delivery
-     decisions` where no issue can be opened); the PR body gives their number. A tester
+     `## Delivery decisions` of `evidence/decisions-log.md` links and later stages add to (the
+     lines stay there where no issue can be opened); the PR body gives their number. A tester
      test that failed first for one is deleted. A re-label to Critical needs a reason; the label,
      not the lens, decides, and the checker judges it. The developer's option **fix every
      finding** is a `D-n`: every finding the lead accepts is fixed in the one pass, the reviewers'
      briefs say the report cap is lifted, a rejected one is listed with its reason, and the lead's
      result lines carry `critical=<n>`; the option lifts neither the one pass nor the checker.
      Every accepted finding is a fixer brief, one fixer per stage; the lead applies none.
-   - Each accepted finding is a decision in `design.md` before any code (the Rule of Divergence),
+   - Each accepted finding is a logged decision before any code (the Rule of Divergence),
      or an upstream issue when it is our library's. The PR body gets the result lines again, and a
      `role=late` line for each Critical accepted from the tester or CI (`team-and-briefs.md`).
    - **One fix pass:** fixers in one batch, security first, then structure; a fixer re-runs
@@ -165,7 +182,8 @@ review set of each appetite is in
    fails again, a follow-up issue, or a stop when it is Critical. No second fix pass.
 6. **Merge.** Within the lead's authority (`SKILL.md`, *Authority*): the lead holds the grant by
    default; only where the developer withdrew it does the developer approve the merge first. The note ([template](../assets/templates/handover.md)) is committed as
-   `openspec/changes/<id>/handover.md`, the PR's last commit; a fix after a red check goes before
+   `openspec/changes/<id>/handover.md`, the PR's last commit, with the pages `make roadmap` regenerates from it
+   in the same commit (`merge-ready.sh` refuses stale pages); a fix after a red check goes before
    it, the note re-committed last, then the command runs again. Never when the PR opens: it
    would merge before the review set and the note. Run one command, in the background, from any
    folder of the repository, after the push. `<n>` is the PR, `<gate-sha>` the commit named in the
@@ -175,13 +193,16 @@ review set of each appetite is in
    `merge-on: ci` (the opt-out):
 
    ```bash
-   sha=$(<scripts>/merge-ready.sh ci <n>) && gh pr merge <n> --match-head-commit "$sha" --merge --delete-branch
+   sha=$(<scripts>/merge-ready.sh ci <n>) && gh pr merge <n> --match-head-commit "$sha" --merge
    ```
+
+   A stage merge keeps the branch (`meaningfy-git-workflow`, `references/branch-lifecycle.md`,
+   *The EPIC branch*); the close-out removes it.
 
    Under `merge-on: local-gates` (the default), the pasted gate result earns the merge and CI is not waited for:
 
    ```bash
-   sha=$(<scripts>/merge-ready.sh local-gates <n> <gate-sha> <id>) && gh pr merge <n> --match-head-commit "$sha" --admin --merge --delete-branch
+   sha=$(<scripts>/merge-ready.sh local-gates <n> <gate-sha> <id>) && gh pr merge <n> --match-head-commit "$sha" --admin --merge
    ```
 
    The script refuses, with the reason, when CI did not pass (`ci`), when a file other than the note
@@ -196,25 +217,46 @@ review set of each appetite is in
    command again), a refused merge, or only the local branch left. After a merge of a stage with
    more to build, the lead ends the session and the turn with one line, "stage n merged; start a
    fresh session: <Prompt>" (the note's Prompt), offers no compaction and starts no next Prepare.
-   After the last build stage, accept, docs and archive follow in the same session.
+   After the last build stage, the next session runs [the close](#the-close).
 
 A LARGE EPIC with screens, three stages, runs this way: the scenarios are set at the gate; per
 stage, builder tasks, full gates, the PR, then the appetite's review set (a small stage none, the
 last stage the epic-end set, a recorded risk the deep review), the UX lens and the tester on its
 condition in parallel, the one fix pass, full gates, the checker, the note, the merge, the
-one-line advice of a fresh session. After stage 3 the mandatory demo, then the docs stage when docs are owed (one PR
-with the LARGE review set), then archive.
+one-line advice of a fresh session. After stage 3 the close: the acceptance report with the
+mandatory demo, the developer's `accept`, the docs stage when docs are owed (one PR with the LARGE
+review set), the archive, the close-out.
 
-## After the last build stage
+## The close
 
-In this order: accept, docs stage, archive.
+After the last build stage merges, a fresh session runs the close from the note's Prompt (the
+`close` item of [`roadmap-lead.md`](roadmap-lead.md)). In this order: the acceptance report, the
+developer's answer, the docs stage, the archive, the close-out.
 
-- **Acceptance demo**, offered whenever the EPIC delivers or changes a use case: the lead runs the
-  use case in the running system (or through the API) against the EPIC's success measure. The
-  developer accepts it or names what is wrong. Whether it may be skipped is set by the appetite
-  table in [`verification-validation.md`](verification-validation.md). The verdict, what was shown
-  and the date, or the skip (who, why, date), go to `evidence/acceptance.md`. A rejection is a
-  decision in `design.md` and a fix stage (steps 4–6) before any docs are written.
+- **Acceptance report.** The lead writes `evidence/acceptance-report.md` on the EPIC's branch,
+  commits, pushes and opens the close PR `docs: <id> acceptance report`, its body naming
+  `openspec/changes/<id>` and linking the report. It never merges that PR and ends the session: an
+  unanswered close PR keeps the EPIC live. The report is for a reader who has not followed the
+  EPIC: plain British English, every id, acronym and file name explained at first use or left out,
+  at most two pages, in eight sections:
+  1. *In short*: the problem solved and what changed for the people who use it, one paragraph.
+  2. *What was done*: each stage in plain words, with its PR link.
+  3. *How it was done*: the approach in a few sentences.
+  4. *Decisions to vet*: each decision taken by recommendation or in delivery that the developer
+     has not validated, one sentence each with its consequence and the lead's recommendation; or
+     "none".
+  5. *Demo and assessment*: the acceptance demo, by the rule of
+     [`verification-validation.md`](verification-validation.md): what was run, what was seen, pass
+     or fail against the EPIC's success measure; or why there is no demo.
+  6. *Measurements*: the measured value against each target the PLAN defines; or "no measure
+     defined".
+  7. *Left open*: risks and follow-ups.
+  8. *Your answer*: reply `accept <id>` or `reject <id>: <what is wrong>`.
+- **`accept <id>`**, the developer's only: the lead adds `evidence/acceptance.md` (what was shown,
+  the verdict, the date) to the close PR, merges it after the local gates, then runs the docs
+  stage, the archive and the close-out.
+- **`reject <id>: …`**: the lead logs the rejection in `evidence/decisions-log.md` and plans a fix
+  stage (steps 4–6); nothing is archived.
 - **Docs stage.** The lead decides at accept. If the EPIC changed a use case, the architecture,
   installation or user-facing behaviour, it loads `technical-writing` first, then writes
   `evidence/docs-owed.md` (the pages owed) during the workflow's *inventory* phase, so the
@@ -223,6 +265,9 @@ In this order: accept, docs stage, archive.
   decides; the page is not edited to match.
 - **Archive.** The lead archives the change per `spec-stewardship`; before it, the review-cost
   record, as `session-retrospective`'s *Review cost* says.
+- **Close-out.** Once the archive PR has merged, the lead runs `meaningfy-git-workflow`'s
+  `scripts/closeout.py <id>` on the main checkout, as its `references/branch-lifecycle.md`
+  (*Close-out*) says. A refusal goes to the developer with its reasons; nothing is forced.
 
 In `tasks.md` only the build stages carry checkboxes. The docs stage and the close are plain lines
 under their own headings, with no checkbox; the documentation workflow tracks the docs stage. The
@@ -251,6 +296,6 @@ a row.
 | Evidence before a claim (`verification-before-completion`) | Before the lead reports a stage done: the T3 or CI report (under `ci-lanes: all`, the CI runs) on the head commit, no new run | Lead | — |
 | Cold reader (separate agent) | A how-to or tutorial changed in a stage; every task-oriented page of the docs stage | Cold reader | The page changed again |
 | CI | Each push | CI | — |
-| Acceptance demo or skip record | After the last build stage | Developer | Rejection → fix stage |
+| Acceptance demo or skip record | The close, in the acceptance report | Developer | Rejection → fix stage |
 | Docs-stage verify (snippets, docs gate) | Docs stage | Builder | — |
 | `openspec validate --strict` | Archive | Lead | — |

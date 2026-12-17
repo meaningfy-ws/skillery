@@ -1,0 +1,35 @@
+# Source: fabricated (phase-opponents D-8). Input of the architecting read at the exit of `domain`.
+# Planted defect: ADR-0002 lists one option and no consequences (breaks `decide`). ADR-0001 is sound.
+
+# ADR-0001: Store invoices in PostgreSQL
+
+Status: accepted
+
+## Context
+Billing needs transactional writes across invoices and payments, and ad-hoc reporting by finance.
+
+## Options
+1. PostgreSQL: transactions, SQL reporting, the team runs it already.
+2. MongoDB: flexible documents, but cross-document transactions are costly and finance reports need joins.
+3. Flat files: no operations cost, but no concurrent writes or queries.
+
+## Decision
+Option 1, PostgreSQL.
+
+## Consequences
+- Good: one transactional store; finance reads it directly.
+- Cost: a schema migration for every model change; one more database to back up.
+- Revisit if invoice volume passes 50 million rows a year.
+
+# ADR-0002: Send invoice notifications through a message queue
+
+Status: accepted
+
+## Context
+Customers are notified when an invoice is issued.
+
+## Options
+1. A message queue between billing and the mailer.
+
+## Decision
+Option 1, a message queue.
