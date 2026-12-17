@@ -24,6 +24,10 @@ LOG = "evidence/decisions-log.md"
 ROADMAP_PAGES = {"docs/development/roadmap.md", "docs/development/roadmap.html"}
 
 
+# `## Open` lists blockers only: what the stage's own merge resolves, or a pointer to a tasks.md todo, is none.
+_NOT_A_BLOCKER = re.compile(r"\bstages? \d+ (?:is|are) not merged\b|\bopen its PR\b|\btasks\.md\b.*\bOpen todos\b|\bOpen todos\b.*\btasks\.md\b", re.I)
+
+
 def headings(text: str) -> list[str]:
     return re.findall(r"^## (.+?)\s*$", text, flags=re.M)
 
@@ -53,6 +57,9 @@ def check_texts(change: str, text: str, tasks: str, design: str, log: str) -> li
     named = re.findall(r"\btask (\d+\.\d+)\b", next_section)
     if not _starts_with_accept(next_section) and (not named or not set(named) <= task_ids):
         problems.append(f"Next names no existing task: {named}")
+    for line in section(text, "Open").splitlines():
+        if _NOT_A_BLOCKER.search(line):
+            problems.append(f"Open holds a line that is not a blocker (its own merge or a tasks.md todo): {line.strip()}")
     if f"openspec/changes/{change}" not in section(text, "Prompt"):
         problems.append("Prompt does not name the change folder")
     for d in sorted(set(re.findall(r"\bD-\d+\b", text))):

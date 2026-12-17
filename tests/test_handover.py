@@ -171,3 +171,26 @@ def test_cli_exits_2_without_tasks_md(change):
     write(change, good_note())
     (change / "tasks.md").unlink()
     assert run_cli(change).returncode == 2
+
+
+# --- Open lists blockers only (DEC-18): the stage's own merge and tasks.md todos are not blockers ----
+
+def with_open(open_text: str) -> str:
+    return good_note().replace("## Open\nnone\n", f"## Open\n{open_text}\n")
+
+
+@pytest.mark.parametrize("line", [
+    "- Stage 1 is not merged: open its PR before stage 2 starts.",
+    "Open its PR before stage 2.",
+    "Owner items stay in `tasks.md` *Open todos* (OQ-1 to OQ-4).",
+])
+def test_open_refuses_lines_that_are_not_blockers(change, line):
+    write(change, with_open(line))
+    problems = check_handover(change)
+    assert len(problems) == 1 and problems[0].startswith("Open holds a line that is not a blocker")
+
+
+@pytest.mark.parametrize("open_text", ["none", "- Waits on PR #12, not merged: owner decides.", "- Which of the two schemas should stage 2 keep? Owner decides."])
+def test_open_accepts_none_and_a_real_owner_question(change, open_text):
+    write(change, with_open(open_text))
+    assert check_handover(change) == []

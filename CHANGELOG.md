@@ -20,6 +20,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- epic-delivery: the roadmap lead no longer stalls silently on a stale `## Open` blocker (#694). `check-handover.py` refuses Open lines the stage's own merge resolves or that point to `tasks.md` todos; `lead-precheck.py` names each held-back EPIC and its reason on stderr (`<id> live: <reason>`); `roadmap-lead.md` has the lead clear a line that only waits on a merged PR and raise any other once per EPIC to the owner. Consumers pin a tag: raise it
 - roadmap: the generated `roadmap.html` is titled `<repository name> roadmap` (the part of `repository:` after the slash; `roadmap` without one), not `skillery roadmap`, in every consuming repo. Also on the page: a wider EPIC column, a bold percentage in each group heading, an initiative's notes as a tooltip on its heading, the reading key above the groups and a second set of expand/collapse buttons at the bottom. Consumers pin a tag: raise it, then run `skillery-roadmap --repo .` and commit the page
 - epic-delivery: `check-handover.py` finds a delivery `D-n` in `evidence/decisions-log.md` as well as `design.md` (#679), and accepts the regenerated roadmap pages in the note's commit (#680)
 - docs: the roadmap lead's prompt in `docs/environment/orca-bot.md` records a delivery `D-n` in `evidence/decisions-log.md`, as `epic-delivery` says, not in `design.md`

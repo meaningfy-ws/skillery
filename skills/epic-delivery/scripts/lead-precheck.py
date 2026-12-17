@@ -7,7 +7,7 @@ Usage: lead-precheck.py --repo <abs> --claim-script <path> [--base develop] [--m
 Prints one line and exits 0: `<id> plan <pr> plan` for an eligible plan PR, else `<id> <stage> <task>
 <kind>` from the roadmap's `next` (the base's `tools.roadmap`, else the installed `skillery_roadmap`,
 else `--roadmap-cmd`, to which `next --json` is appended). Exit 1 prints nothing to start (a red base, the daily cap,
-no item left); exit 2 is a failure of git, gh, the archive, `next` or the claim script, one stderr line.
+no item left) and, when EPICs were held back, names on stderr each one, `<id> live: <reason>[, <reason>]`; exit 2 is a failure of git, gh, the archive, `next` or the claim script, one stderr line.
 It never writes to the repository: it reads, and appends the printed line to the attempts log (not
 with `--peek`). The session claims. Standard library plus PyYAML (the roadmap's own).
 """
@@ -245,7 +245,8 @@ def live_set(repo: Path, claim_script: str, prs: list[dict], tree: Path, deliver
     return live
 
 
-def choose(repo, claim_script, base, max_live, roadmap_cmd=None) -> str | None:
+def choose(repo, claim_script, base, max_live, roadmap_cmd=None, blocked=None) -> str | None:
+    """The item line to start, else None; `blocked` (a list) gets `<id> live: <reasons>` per EPIC held back."""
     prs = run_json(["gh", "pr", "list", "--state", "open", "--limit", "200", "--json",
                     "number,body,headRefName,isDraft,isCrossRepository"], repo)
     with tempfile.TemporaryDirectory() as tmp:
@@ -265,6 +266,8 @@ def choose(repo, claim_script, base, max_live, roadmap_cmd=None) -> str | None:
         for item in result.get("startable", []):
             why = live.get(item["id"], set())
             if why and not (item["kind"] in ("next", "close") and why == {"delivering"}):
+                if blocked is not None:
+                    blocked.append(f"{item['id']} live: {', '.join(sorted(why))}")
                 continue
             if item["kind"] == "ready" and len(live) >= max_live:
                 continue
@@ -294,8 +297,11 @@ def main(argv=None) -> int:
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         if attempts_today(log, repo, today) >= args.max_per_day:
             return 1
-        line = choose(repo, args.claim_script, args.base, args.max_live, args.roadmap_cmd)
+        blocked: list[str] = []
+        line = choose(repo, args.claim_script, args.base, args.max_live, args.roadmap_cmd, blocked)
         if line is None:
+            for entry in blocked:  # stdout stays empty; stderr tells a stall from nothing to do
+                print(entry, file=sys.stderr)
             return 1
         if not args.peek:  # an attempt counts toward the cap before anything is printed
             append_attempt(log, repo, line)
