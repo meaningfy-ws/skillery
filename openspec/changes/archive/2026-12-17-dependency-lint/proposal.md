@@ -1,5 +1,7 @@
 # EPIC: dependency-lint — an import linter for skills
 
+**Dropped:** 2026-12-17 by owner decision (skillery development halted). Archived unbuilt, no spec delta merged; its `loads` reach check shipped in `workflow-contract`. `reference-sorting` and `phase-coverage` are dropped with it.
+
 **Parked:** 2026-12-16. Merged into [`workflow-contract`](../archive/2026-12-16-workflow-contract/proposal.md) by the owner (`workflow-contract` DEC-18 to DEC-23; here DEC-15), which took the `loads` reach check and the rendered `requires` (re-audit 3.4). Resumes when `workflow-contract` is archived and the owner resumes it: re-derive the PLAN and re-gate (the gated PLAN, 9.0, is at `1ab93eaf`; `evidence/decisions-log.md`).
 
 **Parents:** the handbook's "The deterministic linter" (dependency layer) and "Anatomy view of Skillery"; SY-1, SY-4, C1, SK-4, CO-1, BU-2, LI-6, LI-7 (`economy-rules` D-2); audit F-7; re-audit item 3.4.

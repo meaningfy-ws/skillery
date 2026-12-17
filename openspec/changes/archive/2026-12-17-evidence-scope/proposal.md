@@ -1,5 +1,7 @@
 # EPIC: A pass says what it covers (evidence scope)
 
+**Dropped:** 2026-12-17 by owner decision (skillery development halted). Closed with `scenario-runner`'s archive, as planned; no spec delta merged.
+
 **Parked:** 2026-12-16. Merged into [`scenario-runner`](../archive/2026-12-17-scenario-runner/proposal.md) by the owner (`scenario-runner` DEC-21 to DEC-29) and closed: tasks 1.1 to 1.5 are done here, the rest runs there; start no task or run from this folder. Resumes only when the owner splits the measurement back out; it closes when `scenario-runner` archives (`evidence/decisions-log.md`). `design.md` stays, frozen, because `scenario-runner` cites its D-3 to D-8; `tasks.md` is at `1ab93eaf`.
 
 ## Open
