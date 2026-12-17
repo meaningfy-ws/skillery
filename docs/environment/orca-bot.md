@@ -125,8 +125,8 @@ marketplace and its `meaningfy-building` plugin installed for the user that runs
 
 ## The two automations
 
-Each runs the bot in a new conversation. `<skillery-folder>` is the selector of the skillery folder
-the runs work in (`orca automations list --json`, field `workspaceId`).
+Each runs the bot in a new conversation, in the bot's folder: Orca 1.4.312 refuses `--workspace`
+with `--bot`.
 
 ### Roadmap lead
 
@@ -143,9 +143,12 @@ only prints:
 
 ```sh
 python3 skills/epic-delivery/scripts/lead-automation.py \
-  --repo-path <absolute path of the skillery checkout> --workspace "<skillery-folder>" \
-  [--max-per-day 3] [--max-live 2]
+  --repo-path <absolute path of the skillery checkout> [--max-per-day 3] [--max-live 2]
 ```
+
+The checkout only lends its git remote and its `.venv`: the precheck reads the roadmap code from
+`develop` as fetched, so a checkout on another branch or behind still works. Run `make install` in it
+once, so its `.venv` has PyYAML; without a `.venv` the precheck falls back to `python3`.
 
 `pr_merged` takes no base-branch filter (spike L-4), so the precheck alone guards the base branch.
 The tick is the hourly schedule of spike L-2. A merge event and a tick that fire together are safe:
@@ -159,7 +162,7 @@ were never run: check the command against the listing before you rely on it.
 
 ```sh
 orca automations create --bot skillery-lead --agent claude --model claude-sonnet-5-5 \
-  --runs-in new --results-to chat --workspace "<skillery-folder>" \
+  --runs-in new --results-to chat \
   --name "Fix failed CI on a stage PR" \
   --on "github.ci_failed in=meaningfy-ws/skillery" \
   --prompt "$(cat <<'EOF'

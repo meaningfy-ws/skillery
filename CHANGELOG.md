@@ -12,6 +12,18 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [4.2.1] - 2026-12-17
+
+### Fixed
+
+- roadmap lead: the precheck failed on every run (exit 2), so the bot started nothing. It loaded the
+  roadmap code from the checkout it was given, which may be on another branch or behind; it now loads
+  it from `develop` as fetched. The rendered precheck now runs with the checkout's `.venv` Python,
+  which has PyYAML, and falls back to `python3`. `lead-automation.py` no longer prints
+  `--workspace`, which Orca 1.4.312 refuses with `--bot`. On upgrade: run `make install` in the
+  checkout the precheck reads, then re-create the two *Roadmap lead* automations
+  (`docs/environment/orca-bot.md`).
+
 ## [4.2.0] - 2026-12-17
 
 A MINOR release: the roadmap lead and branch discipline, the workflow contract, skill types, the
