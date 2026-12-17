@@ -14,7 +14,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 
-FILLED = ()  # workflow names (the file's `name`) filled so far; stage-2 tasks 2.1 to 2.5 extend it
+FILLED = ("release", "documentation", "devops", "architecting", "modelling")  # workflow names (the file's `name`) filled
 
 WORKFLOWS = sorted(ROOT.glob("skills/*/assets/workflows/*.workflow.json"))
 ROLES = json.loads((ROOT / "skills/guardrails/assets/role-inventory.json").read_text(encoding="utf-8"))["roles"]
