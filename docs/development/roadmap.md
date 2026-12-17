@@ -12,7 +12,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`context-economy`](../../openspec/changes/context-economy/proposal.md) | MEDIUM | none | delivering stage 4 of 4 | — | A smaller start-up load, measured before and after: the bot's connectors off, `AGENTS.md` cut, descriptions at 250 characters (`core-lean` folded in, 2026-12-17, its DEC-1). |
+| 1 | [`context-economy`](../../openspec/changes/context-economy/proposal.md) | MEDIUM | none | delivered | — | A smaller start-up load, measured before and after: the bot's connectors off, `AGENTS.md` cut, descriptions at 250 characters (`core-lean` folded in, 2026-12-17, its DEC-1). |
 
 ## Deferred while development is halted
 
@@ -42,7 +42,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 ```mermaid
 flowchart LR
   subgraph g0["Start-up load, the one EPIC in development"]
-    n0["context-economy<br/>delivering stage 4 of 4"]
+    n0["context-economy<br/>delivered"]
   end
   subgraph g1["Deferred while development is halted"]
     n1["reference-graph<br/>candidate"]
@@ -64,7 +64,7 @@ gantt
   axisFormat %j
   todayMarker off
   section Start-up load, the one EPIC in development
-  context-economy · delivering stage 4 of 4 :active, t0, 0, 3d
+  context-economy · delivered :active, t0, 0, 3d
   section Deferred while development is halted
   reference-graph · candidate :t1, 0, 1d
   roadmap-dates · gated 9.2 :t2, 0, 3d
