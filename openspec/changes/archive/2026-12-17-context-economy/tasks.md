@@ -67,7 +67,7 @@ Each of 3.1 to 3.21 edits only the `description:` line of the files it names (`S
 - [x] 2.1
 - [x] 3.1 to 3.22
 - [x] 4.1
-- [ ] 4.2
+- [x] 4.2
 
 ## Verification
 

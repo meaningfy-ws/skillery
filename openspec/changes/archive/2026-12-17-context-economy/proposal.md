@@ -95,6 +95,13 @@ characters (DEC-5). Same-day paid probes measure them; transcripts confirm the b
 
 ### Modified Capabilities
 
+## As delivered
+
+All four stages merged (PRs #676, #677, #678, #681). Not got, with the reason: M-1 missed by 217 tokens
+(1,783 against 2,000; only 57 characters left the skill listing), M-2 missed (0 against 6,000; the key
+had no effect under the probe's flags, cause not found), M-3 provisional at n = 0. The owner accepted
+the misses as measured (`evidence/decisions-log.md`, D-8). The spec delta is true of the code.
+
 ## Impact
 
 - Every session that loads a Meaningfy bundle, after the next release; every skillery session and

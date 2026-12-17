@@ -34,17 +34,6 @@ issues:
 # Open work only. Archived EPICs leave the file; the page's archive log lists them from their
 # folders. 2026-12-17 (owner): the six purpose lanes became two, now and deferred.
 initiatives:
-  - id: start-up-load
-    title: Start-up load, the one EPIC in development
-    group: critical
-    notes:
-      - "2026-12-17 (owner): skillery development is halted except this EPIC."
-    epics:
-      - id: context-economy
-        summary: "A smaller start-up load, measured before and after: the bot's connectors off, `AGENTS.md` cut, descriptions at 250 characters (`core-lean` folded in, 2026-12-17, its DEC-1)."
-        starts_after: []
-        appetite: MEDIUM
-
   - id: deferred
     title: Deferred while development is halted
     group: deferred-epics
