@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "skills" / "epic-delivery" / "scripts" / "lead-automation.py"
 
 PROMPT = "Act as the roadmap lead: follow skills/epic-delivery/references/roadmap-lead.md; unattended run."
-BASE = ["--repo-path", "/work/skillery", "--workspace", "path:/work/skillery"]
+BASE = ["--repo-path", "/work/skillery"]
 
 
 def render(*args):
@@ -41,8 +41,7 @@ def test_the_two_argvs_are_pinned_whole():
     merged, tick = commands(res.stdout)
     shared_tail = ["--prompt", PROMPT]
     head = ["orca", "automations", "create", "--bot", "skillery-lead", "--agent", "claude",
-            "--model", "claude-sonnet-5-5", "--runs-in", "new", "--results-to", "chat",
-            "--workspace", "path:/work/skillery"]
+            "--model", "claude-sonnet-5-5", "--runs-in", "new", "--results-to", "chat"]
     assert merged[: len(head) + 2] == head + ["--name", "Roadmap lead: merge"]
     assert tick[: len(head) + 2] == head + ["--name", "Roadmap lead: tick"]
     assert merged[len(head) + 2 : len(head) + 4] == ["--on", "github.pr_merged in=meaningfy-ws/skillery"]
@@ -88,6 +87,47 @@ def test_a_missing_plugin_skips_the_run():
     assert done.returncode == 1
 
 
+def test_no_workspace_is_printed_with_a_bot():
+    """Orca 1.4.312 refuses `--workspace` with `--bot`; a bot's automation takes the bot's folder."""
+    for argv in commands(render(*BASE).stdout):
+        assert "--workspace" not in argv
+
+
+def _plugins(home: Path, body: str) -> None:
+    for plugin, rel in (("meaningfy-building", "skills/epic-delivery/scripts/lead-precheck.py"),
+                        ("meaningfy-core", "skills/meaningfy-git-workflow/scripts/worktree_claim.py")):
+        path = home / ".claude/plugins/cache/meaningfy-skillery" / plugin / "4.2.1" / rel
+        path.parent.mkdir(parents=True)
+        path.write_text(body)
+
+
+def _run_precheck(tmp_path: Path, with_venv: bool) -> str:
+    home, repo = tmp_path / "home", tmp_path / "repo"
+    _plugins(home, "import sys; print('ran')\n")
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "python3").write_text('#!/bin/sh\necho system\n')
+    (bin_dir / "python3").chmod(0o755)
+    if with_venv:
+        venv = repo / ".venv" / "bin"
+        venv.mkdir(parents=True)
+        (venv / "python").write_text('#!/bin/sh\necho venv\n')
+        (venv / "python").chmod(0o755)
+    merged, _ = commands(render("--repo-path", str(repo)).stdout)
+    inner = shlex.split(precheck(merged))[2]
+    env = {"HOME": str(home), "PATH": f"{bin_dir}:/usr/bin:/bin"}
+    return subprocess.run(["sh", "-c", inner], env=env, capture_output=True, text=True).stdout.strip()
+
+
+def test_the_precheck_runs_with_the_repos_own_python(tmp_path):
+    """The checkout's `.venv` has the roadmap's dependencies (PyYAML); a bare `python3` may not."""
+    assert _run_precheck(tmp_path, with_venv=True) == "venv"
+
+
+def test_without_a_venv_the_precheck_falls_back_to_python3(tmp_path):
+    assert _run_precheck(tmp_path, with_venv=False) == "system"
+
+
 def test_the_cap_flags_are_carried_into_the_precheck():
     res = render(*BASE, "--max-per-day", "5", "--max-live", "1")
     pre = precheck(commands(res.stdout)[0])
@@ -103,8 +143,8 @@ def test_the_bot_model_and_github_repository_can_be_set():
 
 
 def test_a_usage_error_exits_2_with_one_line_and_prints_no_command():
-    for args in ([], ["--repo-path", "/x"], [*BASE, "--max-live", "0"], [*BASE, "--max-per-day", "x"],
-                 ["--repo-path", "relative/path", "--workspace", "w"]):
+    for args in ([], [*BASE, "--max-live", "0"], [*BASE, "--max-per-day", "x"],
+                 ["--repo-path", "relative/path"], [*BASE, "--workspace", "w"]):
         res = render(*args)
         assert res.returncode == 2, args
         assert res.stdout == ""

@@ -143,13 +143,14 @@ def claim_is_live(claim: dict) -> bool:
     return True
 
 
-def load_derive(repo: Path):
+def load_derive(tree: Path):
+    """The roadmap code of the extracted base, never of the checkout, which may be behind."""
     sys.dont_write_bytecode = True  # the precheck writes nothing into the repository
-    sys.path.insert(0, str(repo))
+    sys.path.insert(0, str(tree))
     try:
         from tools.roadmap import derive
     except ImportError as exc:
-        raise Failure(f"cannot import tools.roadmap from {repo}: {exc}") from exc
+        raise Failure(f"cannot import tools.roadmap from the base: {exc}") from exc
     return derive
 
 
@@ -223,10 +224,10 @@ def live_set(repo: Path, claim_script: str, prs: list[dict], tree: Path, deliver
 def choose(repo, claim_script, base, max_live) -> str | None:
     prs = run_json(["gh", "pr", "list", "--state", "open", "--limit", "200", "--json",
                     "number,body,headRefName,isDraft,isCrossRepository"], repo)
-    derive = load_derive(repo)
     with tempfile.TemporaryDirectory() as tmp:
         tree = Path(tmp)
         archive_tree(repo, base, tree)
+        derive = load_derive(tree)
         result = run_next(repo, tree)
         live = live_set(repo, claim_script, prs, tree, result.get("delivering", []))
         for pr in prs:  # plan PRs first; their own PR is no live reason, others are
