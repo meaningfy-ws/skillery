@@ -21,29 +21,29 @@ Each of 3.1 to 3.21 edits only the `description:` line of the files it names (`S
 (it fails: each is over 250); edit; `make lint`. Keep: every other line. Done when: each description is
 1 to 250 characters, keeps its `Not for` or neighbour clause, and `make lint` is green.
 
-- [ ] 3.1 S/`corpus-repository`, `explanatory-writing`, `meaningfy-git-workflow` · D-3 · DEC-5 · small 3
-- [ ] 3.2 S/`rule-learner`, `rulebook`, `skill-orchestration` · D-3 · DEC-5 · small 3
-- [ ] 3.3 S/`skillery-feedback`, `systematic-debugging`, `technical-writing` · D-3 · DEC-5, DEC-6 · small 3
-- [ ] 3.4 S/`test-driven-development`, `test-strategy`, `verification-before-completion` · D-3 · DEC-5, DEC-6 · small 3
-- [ ] 3.5 S/`bdd-gherkin`, `ci-cd-delivery`, `clarity-gate` · D-3 · DEC-5 · small 3
-- [ ] 3.6 S/`cosmic-python`, `epic-delivery`, `epic-planning` · D-3 · DEC-5 · small 3
-- [ ] 3.7 S/`meaningfy-code-review`, `meaningfy-release`, `project-setup` · D-3 · DEC-5 · small 3
-- [ ] 3.8 S/`spec-stewardship`, `test-suite-care`, `ui-testing` · D-3 · DEC-5 · small 3
-- [ ] 3.9 S/`linkml-engineering`, `vault-planning`, and `tests/trigger_probes.yaml` · D-3, D-4 · DEC-5 · small 5
+- [x] 3.1 S/`corpus-repository`, `explanatory-writing`, `meaningfy-git-workflow` · D-3 · DEC-5 · small 3
+- [x] 3.2 S/`rule-learner`, `rulebook`, `skill-orchestration` · D-3 · DEC-5 · small 3
+- [x] 3.3 S/`skillery-feedback`, `systematic-debugging`, `technical-writing` · D-3 · DEC-5, DEC-6 · small 3
+- [x] 3.4 S/`test-driven-development`, `test-strategy`, `verification-before-completion` · D-3 · DEC-5, DEC-6 · small 3
+- [x] 3.5 S/`bdd-gherkin`, `ci-cd-delivery`, `clarity-gate` · D-3 · DEC-5 · small 3
+- [x] 3.6 S/`cosmic-python`, `epic-delivery`, `epic-planning` · D-3 · DEC-5 · small 3
+- [x] 3.7 S/`meaningfy-code-review`, `meaningfy-release`, `project-setup` · D-3 · DEC-5 · small 3
+- [x] 3.8 S/`spec-stewardship`, `test-suite-care`, `ui-testing` · D-3 · DEC-5 · small 3
+- [x] 3.9 S/`linkml-engineering`, `vault-planning`, and `tests/trigger_probes.yaml` · D-3, D-4 · DEC-5 · small 5
   Also: the probe `expect: vault-planning`, `near_miss_of: vault-daily`; `make validate` green.
-- [ ] 3.10 S/`architecture`, `conceptual-modelling`, `formal-reasoning` · D-3 · DEC-5 · small 3
-- [ ] 3.11 S/`estimation`, `proposal-writing`, `sales-conversations` · D-3 · DEC-5 · small 3
-- [ ] 3.12 S/`sales-operations`, `sales-qualification`, `contract-practice` · D-3 · DEC-5 · small 3
-- [ ] 3.13 S/`decision-package`, `executive-communication`, `semantic-consulting-coach` · D-3 · DEC-5 · small 3
-- [ ] 3.14 S/`infrastructure-operations`, `service-reliability`, `stack-operations` · D-3 · DEC-5 · small 3
-- [ ] 3.15 S/`vault-capture`, `vault-project`, `vault-resume` · D-3 · DEC-5 · small 3
-- [ ] 3.16 A/`adversarial-reader`, `code-reviewer`, `conceptual-modeller` · D-3 · DEC-5 · small 3
-- [ ] 3.17 A/`devops-engineer`, `epic-planner`, `gate-runner` · D-3 · DEC-5 · small 3
-- [ ] 3.18 A/`implementer`, `infra-reviewer`, `lawyer` · D-3 · DEC-5 · small 3
-- [ ] 3.19 A/`ops-watch`, `plan-attacker`, `proposal-writer` · D-3 · DEC-5 · small 3
-- [ ] 3.20 A/`release-manager`, `sales-agent`, `system-architect` · D-3 · DEC-5 · small 3
-- [ ] 3.21 A/`team-lead`, `technical-writer`, `verifier` · D-3 · DEC-5 · small 3
-- [ ] 3.22 Regenerate, record and check the invariants · D-3, D-6 · DEC-5 · small 1
+- [x] 3.10 S/`architecture`, `conceptual-modelling`, `formal-reasoning` · D-3 · DEC-5 · small 3
+- [x] 3.11 S/`estimation`, `proposal-writing`, `sales-conversations` · D-3 · DEC-5 · small 3
+- [x] 3.12 S/`sales-operations`, `sales-qualification`, `contract-practice` · D-3 · DEC-5 · small 3
+- [x] 3.13 S/`decision-package`, `executive-communication`, `semantic-consulting-coach` · D-3 · DEC-5 · small 3
+- [x] 3.14 S/`infrastructure-operations`, `service-reliability`, `stack-operations` · D-3 · DEC-5 · small 3
+- [x] 3.15 S/`vault-capture`, `vault-project`, `vault-resume` · D-3 · DEC-5 · small 3
+- [x] 3.16 A/`adversarial-reader`, `code-reviewer`, `conceptual-modeller` · D-3 · DEC-5 · small 3
+- [x] 3.17 A/`devops-engineer`, `epic-planner`, `gate-runner` · D-3 · DEC-5 · small 3
+- [x] 3.18 A/`implementer`, `infra-reviewer`, `lawyer` · D-3 · DEC-5 · small 3
+- [x] 3.19 A/`ops-watch`, `plan-attacker`, `proposal-writer` · D-3 · DEC-5 · small 3
+- [x] 3.20 A/`release-manager`, `sales-agent`, `system-architect` · D-3 · DEC-5 · small 3
+- [x] 3.21 A/`team-lead`, `technical-writer`, `verifier` · D-3 · DEC-5 · small 3
+- [x] 3.22 Regenerate, record and check the invariants · D-3, D-6 · DEC-5 · small 1
   Files: `CHANGELOG.md` (plus generated `bundles/`, `.claude-plugin/marketplace.json`, `docs/skill-inventory.md`)
   Steps: the INV-1 to INV-3 command against `5d3bd8a1` first; `make bundles`; `make skill-inventory`; one CHANGELOG line; the command and its output into `evidence/start-up-probe-<date>.md`.
   Keep: no hand edit in generated files. Done when: the command reports no difference and `make validate` is green.
@@ -65,7 +65,7 @@ Each of 3.1 to 3.21 edits only the `description:` line of the files it names (`S
      builder (about 70 added lines, under small_stage.max_added_lines). One PR per stage. -->
 - [x] 1.1
 - [x] 2.1
-- [ ] 3.1 to 3.22
+- [x] 3.1 to 3.22
 - [ ] 4.1
 - [ ] 4.2
 

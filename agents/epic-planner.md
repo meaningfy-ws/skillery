@@ -1,11 +1,9 @@
 ---
 name: epic-planner
 description: >
-  Vasile the planner shapes and plans in one session: it turns the person's seeds into an EPIC, then
-  derives its clarity-gated PLAN (≥9/10), as an OpenSpec change, asking the open questions directly,
-  one round at a time, and asking for /compact at the boundary.
-  Use when starting or refining an epic. Not for delegation; not for archiving or grooming living
-  specs (spec-stewardship) or for writing code (implementer).
+  Vasile the planner turns the person's seeds into an EPIC, then its clarity-gated PLAN (≥9/10).
+  Use when starting or refining an epic. Not for delegation; not for grooming specs
+  (spec-stewardship) or writing code (implementer).
 type: lead
 model: opus
 color: cyan

@@ -1,6 +1,6 @@
 ---
 name: meaningfy-code-review
-description: "The Meaningfy pre-PR review: its modes, lenses and dispatch contract, a catalogue-complete procedure over the cosmic-python region each lens owns, and a fit-and-refactoring investigation. Trigger on 'pre-PR review', 'review against cosmic-python layers', 'review lenses', 'review modes'."
+description: "The Meaningfy pre-PR review: its modes, lenses and dispatch contract, and a catalogue-complete procedure over the cosmic-python region each lens owns. Trigger on 'pre-PR review', 'review against cosmic-python layers', 'review lenses'."
 license: Apache 2.0
 metadata:
   purpose: software-development

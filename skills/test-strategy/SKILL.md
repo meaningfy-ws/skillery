@@ -1,6 +1,6 @@
 ---
 name: test-strategy
-description: "Use to decide which check answers which question, and how any work (code, docs, an offer, a contract) succeeds or fails: \"how do we know this succeeded or failed\", \"which checks does this need before I publish it\", \"verification versus validation\". Not how to write a test (test-driven-development)."
+description: "Use to decide which check answers which question: \"how do we know this succeeded or failed\", \"verification versus validation\". Not how to write a test (test-driven-development)."
 license: Apache 2.0
 metadata:
   purpose: quality

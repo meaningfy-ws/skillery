@@ -1,6 +1,6 @@
 ---
 name: contract-practice
-description: "Use when drafting, revising or aligning a contract in a contract repository: \"draft the freelance contract for this mission\", \"the client sent back their version\", \"does this match the client addendum\", \"propose a new clause version\". Not for offers or SoW (proposal-writing)."
+description: "Use when drafting, revising or aligning a contract in a contract repository: \"draft the freelance contract for this mission\", \"the client sent back their version\", \"propose a new clause version\". Not for offers or SoW (proposal-writing)."
 license: Apache 2.0
 metadata:
   purpose: contracts

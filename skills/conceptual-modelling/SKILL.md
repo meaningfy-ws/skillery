@@ -1,6 +1,6 @@
 ---
 name: conceptual-modelling
-description: "Build a living conceptual model of a product project's domain and choose its source. Use to model the domain, decide LinkML or model2owl first, or manage terminology. Trigger on 'model the domain', 'conceptual data model', 'ubiquitous language glossary'. LinkML craft is linkml-engineering."
+description: "Build a living conceptual model of a product project's domain and choose its source. Use to model the domain or manage terminology. Trigger on 'model the domain', 'conceptual data model'. LinkML craft is linkml-engineering."
 license: Apache 2.0
 metadata:
   purpose: modelling

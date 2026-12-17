@@ -1,6 +1,6 @@
 ---
 name: epic-delivery
-description: "Use when a gated PLAN is ready to be delivered by a lean agent team, or when asked how that delivery runs: 'run this epic', 'who does what in the stage loop', 'how many reviewers', 'can I work around this library', 'acceptance demo'. Not for shaping the EPIC (epic-planning)."
+description: "Use when a gated PLAN is ready to be delivered by a lean agent team, or when asked how that delivery runs: 'run this epic', 'who does what in the stage loop', 'acceptance demo'. Not for shaping the EPIC (epic-planning)."
 license: Apache 2.0
 metadata:
   purpose: software-development

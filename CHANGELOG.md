@@ -24,6 +24,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- skills, agents: the descriptions of 44 skills and 18 agents are cut to 250 characters or fewer, each keeping its `Not for` or neighbour clause, to shrink the listing every session loads (`openspec/changes/context-economy`); one trigger probe added for `vault-planning`
 - workflows: every phase of the release, documentation, devops, architecting and modelling workflows names a real opponent (a covering `cold-reader` read or `{human: developer}`), and the adversarial reader also runs where a methodology skill places a phase read (`openspec/changes/phase-opponents`)
 - epic-planning: a draft plan pull request no longer starts planning; the bot merges it once the
   owner marks it ready.

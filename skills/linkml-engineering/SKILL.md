@@ -1,6 +1,6 @@
 ---
 name: linkml-engineering
-description: "LinkML craft, downstream of an existing model or spec. Use to derive a schema from UML or a spec, author it, generate Pydantic, OWL and SHACL, and set quality gates. Trigger on 'derive a LinkML schema', 'generate OWL/SHACL from LinkML', 'make generate-models'. Not greenfield modelling (conceptual-modelling)."
+description: "LinkML craft, downstream of an existing model or spec. Use to derive a schema from UML or a spec and generate Pydantic, OWL and SHACL. Trigger on 'derive a LinkML schema', 'make generate-models'. Not greenfield modelling (conceptual-modelling)."
 license: Apache 2.0
 metadata:
   purpose: modelling

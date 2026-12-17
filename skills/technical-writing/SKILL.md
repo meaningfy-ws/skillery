@@ -1,6 +1,6 @@
 ---
 name: technical-writing
-description: Write clear documentation, explanations, summaries and docstrings, in AsciiDoc/Antora or Markdown, with a light clarity check. Trigger on "document this", "write docs/README", "explain how X works", "add docstrings", "summarise this module". Not for explainer craft (explanatory-writing).
+description: Write clear documentation, explanations, summaries and docstrings, in AsciiDoc/Antora or Markdown. Trigger on "document this", "write docs/README", "explain how X works". Not for explainer craft (explanatory-writing).
 license: Apache 2.0
 metadata:
   purpose: content

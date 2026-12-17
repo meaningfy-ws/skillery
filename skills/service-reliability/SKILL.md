@@ -1,6 +1,6 @@
 ---
 name: service-reliability
-description: "Use when someone asks \"is everything ok\" about Meaningfy's servers, runs the daily check-up, says an alert fired or the site is down, opens an incident, writes a postmortem, checks a backup or restore test, or asks \"may the agent do this at night\"; holds the monitoring, incident and backup standards."
+description: "Use when someone asks \"is everything ok\" about Meaningfy's servers, runs the daily check-up, says an alert fired or the site is down, opens an incident, writes a postmortem or checks a backup; holds the monitoring, incident and backup standards."
 license: Apache 2.0
 metadata:
   purpose: devops

@@ -1,10 +1,10 @@
 ---
 name: gate-runner
 description: >
-  Dorin the gate runner reads one PLAN as the independent reader, scores it against the clarity gate's
-  checklist and reports the score and the gaps; read-only.
-  Use when the planner dispatches gate run 1 on a PLAN at LARGE appetite and above.
-  Not for gate run 2 (the planner's, inline), for attacking the PLAN (plan-attacker) or for revising it (epic-planner).
+  Dorin the gate runner reads one PLAN as the independent reader, scores it against the clarity gate
+  and reports the gaps; read-only.
+  Use when the planner dispatches gate run 1.
+  Not for attacking (plan-attacker) or revising (epic-planner).
 type: delegated
 model: sonnet
 color: yellow

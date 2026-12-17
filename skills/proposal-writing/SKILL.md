@@ -1,6 +1,6 @@
 ---
 name: proposal-writing
-description: "Produce the proposal and Statement of Work (SoW) for the offer of the package in hand, with an explicit in/out scope boundary and the package document's price. Triggers: \"write a proposal\", \"draft the SoW\", \"scope boundary for this engagement\", \"fixed-cost proposal\". Not for the deliverable itself (decision-package)."
+description: "Produce the proposal and Statement of Work (SoW) with an explicit in/out scope boundary. Triggers: \"write a proposal\", \"draft the SoW\", \"scope boundary for this engagement\". Not for the deliverable itself (decision-package)."
 license: Apache 2.0
 metadata:
   purpose: proposals

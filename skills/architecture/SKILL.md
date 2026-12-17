@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: "System-level solution architecture: C4 levels, ArchiMate and UML notations, ADRs and contracts (OpenAPI, AsyncAPI, LinkML). Use for system and solution design, architecture documentation and architectural decisions. Not for code structure inside a service (cosmic-python)."
+description: "System-level solution architecture: C4, ArchiMate and UML notations, ADRs and API contracts. Use for system and solution design and architectural decisions. Not for code structure inside a service (cosmic-python)."
 license: Apache 2.0
 metadata:
   purpose: modelling
