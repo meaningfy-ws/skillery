@@ -227,11 +227,11 @@ def skipped(done):
     return [line[2:] for line in block.splitlines() if line.startswith("- ")]
 
 
-def test_a_copy_without_git_lists_its_skips_and_stays_read_only(fixture_repo, tmp_path):
+def test_a_copy_without_git_lists_its_skips_and_stays_read_only(fixture_repo, tmp_path, roadmap_site):
     copy = tmp_path / "nogit"
     shutil.copytree(fixture_repo, copy, ignore=shutil.ignore_patterns(".git"))
     before = tree_digest(copy)
-    done = facts("--repo", str(copy))
+    done = facts("--repo", str(copy), env={"PYTHONPATH": str(roadmap_site)})
     assert done.returncode == 0 and tree_digest(copy) == before
     assert [s.split(":")[0] for s in skipped(done)] == ["PF-2", "PF-3", "PF-4", "PF-5"]
     assert "no git repository" in skipped(done)[1] and str(tmp_path) not in done.stdout

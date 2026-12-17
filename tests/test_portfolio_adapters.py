@@ -155,7 +155,8 @@ def test_roadmap_issues_come_back_as_models_and_the_file_is_not_written(repo):
     assert tree_digest(repo) == before
 
 
-def test_roadmap_position_is_derived_and_labelled(repo):
+def test_roadmap_position_is_derived_and_labelled(repo, roadmap_site, monkeypatch):
+    monkeypatch.syspath_prepend(str(roadmap_site))
     assert RoadmapAdapter(repo).position("control-clean") == "gated 9.2 (no group or predecessor)"
 
 
