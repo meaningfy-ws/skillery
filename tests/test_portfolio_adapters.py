@@ -1,5 +1,7 @@
 """The portfolio facts adapters read the replayed fixture (epic-portfolio-review D-2, D-4, D-7, D-11)."""
 import hashlib
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -8,9 +10,11 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / "skills/epic-portfolio-review/scripts"))
 sys.path.insert(0, str(Path(__file__).parent))
 
-from test_portfolio_facts import replay_into  # noqa: E402
+from test_portfolio_facts import git, replay_into  # noqa: E402
 
+from portfolio.adapters.git import GitAdapter  # noqa: E402
 from portfolio.adapters.spine import SpineAdapter  # noqa: E402
+from portfolio.models import Commit  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -93,4 +97,64 @@ def test_spine_reads_change_no_byte(repo):
         spine.header(change), spine.ticks(change), spine.last_run_line(change)
         spine.recommendation_lines(change), spine.scope_text(change), spine.handover_next(change)
     spine.folders_without_proposal(), spine.archived(), spine.skill_names(), spine.agent_names(), spine.mod_names()
+    assert tree_digest(repo) == before
+
+
+# --- GitAdapter ---
+
+def commit_by_subject(repo, subject):
+    return git(repo, "log", "-1", "--format=%H", "--grep", subject)
+
+
+def test_shaped_and_last_touch_follow_the_history(repo):
+    history = GitAdapter(repo)
+    assert history.shaped("evidence-scope") == "2026-12-12"
+    assert history.last_touch("evidence-scope") == "2026-12-16"
+    assert history.shaped("nonexistent") is None and history.last_touch("nonexistent") is None
+
+
+def test_shaped_survives_a_git_mv(tmp_path):
+    def run(*args, date="2026-01-02T10:00:00+00:00"):
+        env = {**os.environ, "GIT_AUTHOR_DATE": date, "GIT_COMMITTER_DATE": date}
+        return subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@invalid", *args],
+                              check=True, capture_output=True, text=True, env=env)
+    run("init", "-q")
+    old = tmp_path / "openspec/changes/old"
+    old.mkdir(parents=True)
+    (old / "proposal.md").write_text("# EPIC: new idea\n\nSome text of the proposal, long enough to be followed.\n")
+    run("add", "-A")
+    run("commit", "-qm", "docs: shape old")
+    (tmp_path / "openspec/changes/new").mkdir()
+    run("mv", "openspec/changes/old/proposal.md", "openspec/changes/new/proposal.md")
+    run("commit", "-qm", "docs: rename old", date="2026-03-04T10:00:00+00:00")
+    assert GitAdapter(tmp_path).shaped("new") == "2026-01-02"
+    assert GitAdapter(tmp_path).last_touch("new") == "2026-03-04"
+
+
+def test_trace_commits_carry_their_first_outside_path(repo):
+    history = GitAdapter(repo)
+    commits = history.trace_commits("roadmap-status-label")
+    assert commits == [Commit(commit_by_subject(repo, "label deferred and waiting")[:8], "tools/roadmap/derive.py")]
+    assert history.trace_commits("control-clean") == []
+    assert [c.path for c in history.trace_commits("hook-driven-sessions")] == ["docs/environment/navigator.md"]
+
+
+def test_trace_count_is_commits_with_a_trace_line(repo):
+    traced, total = GitAdapter(repo).trace_count()
+    assert total == int(git(repo, "rev-list", "--count", "HEAD")) and 2 <= traced < total
+
+
+def test_deleted_lines_of_a_path_after_the_ticket(repo):
+    history = GitAdapter(repo)
+    deleted = history.deleted_lines("docs/environment/navigator.md", "navigator-doc-stage-merge")
+    hook = commit_by_subject(repo, "bind the Orca bot")[:8]
+    assert any(d.hash == hook and "offers no fresh session" in d.line for d in deleted)
+    assert history.deleted_lines("docs/environment/navigator.md", "no-such-ticket") == []
+
+
+def test_git_reads_change_no_byte(repo):
+    before = tree_digest(repo)
+    history = GitAdapter(repo)
+    history.shaped("evidence-scope"), history.last_touch("evidence-scope"), history.trace_commits("hook-driven-sessions")
+    history.trace_count(), history.deleted_lines("CHANGELOG.md", "changelog-session-highlight")
     assert tree_digest(repo) == before
