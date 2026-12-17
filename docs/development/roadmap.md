@@ -11,12 +11,6 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 - EPICs in the same wave touch different files or only share some; all start, the later one rebases.
 - The slicing record, with the owner's decisions, is `openspec/changes/archive/2026-12-15-economy-rules/inputs/slicing-qa.md`; every DEC taken by recommendation while the owner was away waits for the owner's validation.
 
-### Normal priority EPICs
-
-| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
-|---|---|---|---|---|---|---|
-| 4 | [`phase-opponents`](../../openspec/changes/phase-opponents/proposal.md) | LARGE | `workflow-contract` | delivered | — | Every phase of the release, documentation, devops, architecting and modelling workflows names a real opponent with a cited source (merged from release-, docs-, devops- and design-opponents, 2026-12-16). |
-
 ### Deferred EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
@@ -34,6 +28,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 3 | [`skill-types`](../../openspec/changes/archive/2026-12-16-skill-types/) | LARGE | `lint-contract` | archived 2026-12-16 | — | The four skill types and their facets, migrated across all skills and agents. |
 | 3 | [`workflow-contract`](../../openspec/changes/archive/2026-12-16-workflow-contract/) | VERY LARGE | `lint-contract` | archived 2026-12-16 | — | One workflow file shared by the skill prose, navigator and Orca, and installed bundles declare their dependencies (merged in from dependency-lint, 2026-12-16). |
 | 3 | [`agent-contract`](../../openspec/changes/archive/2026-12-15-agent-contract/) | LARGE | `lint-contract` | archived 2026-12-15 | — | One-stage scope for the delivery agents and a schema for agent files. |
+| 4 | [`phase-opponents`](../../openspec/changes/archive/2026-12-17-phase-opponents/) | LARGE | `workflow-contract` | archived 2026-12-17 | — | Every phase of the release, documentation, devops, architecting and modelling workflows names a real opponent with a cited source (merged from release-, docs-, devops- and design-opponents, 2026-12-16). |
 
 ## Evidence and review
 
@@ -146,7 +141,7 @@ flowchart LR
     n2["skill-types<br/>archived 2026-12-16"]
     n3["workflow-contract<br/>archived 2026-12-16"]
     n4["agent-contract<br/>archived 2026-12-15"]
-    n5["phase-opponents<br/>delivered"]
+    n5["phase-opponents<br/>archived 2026-12-17"]
     n6["dependency-lint<br/>gated 9.0"]
     n7["reference-sorting<br/>candidate"]
     n8["phase-coverage<br/>candidate"]
@@ -230,7 +225,7 @@ gantt
   skill-types · archived 2026-12-16 :done, t2, 691200, 5d
   workflow-contract · archived 2026-12-16 :done, t3, 691200, 8d
   agent-contract · archived 2026-12-15 :done, t4, 691200, 5d
-  phase-opponents · delivered :active, t5, 1382400, 5d
+  phase-opponents · archived 2026-12-17 :done, t5, 1382400, 5d
   dependency-lint · gated 9.0 :t6, 1382400, 5d
   reference-sorting · candidate :t7, 1814400, 3d
   phase-coverage · candidate :t8, 1814400, 2d
