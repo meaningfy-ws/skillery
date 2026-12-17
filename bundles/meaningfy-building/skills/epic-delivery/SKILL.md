@@ -6,10 +6,9 @@ metadata:
   purpose: software-development
   area: coding
   subject: spec-driven
-  posture: precise
+  type: methodology
   stage: build
   maturity: experimental
-  invocation: entry
 ---
 
 # EPIC Delivery
@@ -34,7 +33,7 @@ A SMALL EPIC, "add a trigger probe and sharpen one rule", gated and ready.
 3. **Challenge.** The lead runs the full gates once, records the report in the PR body and opens
    the PR. One `code-reviewer` pass covers spec and tests (`correctness`) and structure
    (`design`); it reads that gate report and does not re-run the suite.
-4. **Decide and fix.** The lead records the one Critical finding in `design.md` and lists two
+4. **Decide and fix.** The lead logs the one Critical finding in `evidence/decisions-log.md` and lists two
    Warnings "under the floor"; a fixer fixes it, its failing test re-run alone until green, then
    the full gates once more.
 5. **Check.** No checker or tester at SMALL: the stage's full gates and CI are the check.
@@ -53,18 +52,30 @@ closing round; the PR merged with nobody asked, read by the developer afterwards
 | Session | When | What it leaves behind |
 |---|---|---|
 | **Shaping** | One per initiative, run by `epic-planning` | Gated PLANs, their `inputs/` and `evidence/`; upstream issues for library needs |
-| **Epic** | One per EPIC, from a gated PLAN | Merged PRs, each ending with its hand-over note; the acceptance verdict; docs current (`technical-writing`); the change archived; upstream issues linked from `design.md` |
-| **Assessment** | Occasional, started by the developer | The order of EPICs and the roadmap; merged branches and worktrees cleaned up; the retrospective (`session-retrospective`) and the validation review (CHK-69); findings as seeds or shaping inputs. It routes no work: it never sends work to another session, relays a prompt or starts an EPIC session |
+| **Epic** | One per EPIC, from a gated PLAN | Merged PRs, each ending with its hand-over note; the acceptance verdict; docs current (`technical-writing`); the change archived and its branches closed out; upstream issues linked from `design.md` |
+| **Assessment** | Occasional, started by the developer | The order of EPICs and the roadmap; the branch census (`make branches`, `meaningfy-git-workflow`), reported and never cleaned up; the retrospective (`session-retrospective`) and the validation review (CHK-69); findings as seeds or shaping inputs. It routes no work: it never sends work to another session, relays a prompt or starts an EPIC session |
 
 An epic session plans nothing: it starts from a gated PLAN (one not gated returns to shaping), or
 from the last stage's hand-over note, and reads what that names. A missing decision takes the
 PLAN's recommendation as a `D-n` (*Questions to the developer*); a missing library capability goes
 upstream; neither goes into the code. **One session runs one stage of an EPIC.** A stage merge
 ends the session and the turn: after the merge command the lead writes one line, "stage <n> merged;
-start a fresh session: <Prompt>", and starts no next Prepare. The last stage's session also runs
-accept, docs and archive. The note is the resume point: when the session ends or idles past
+start a fresh session: <Prompt>", and starts no next Prepare. After the last stage a fresh session runs
+the close: the acceptance report, then on the developer's `accept` the docs, the archive and the
+close-out (the stage loop's *The close*). The note is the resume point: when the session ends or idles past
 `idle_reset_minutes`, a fresh session starts from its Prompt. A new EPIC starts in a fresh session
-(`guardrails`, *Session hygiene*).
+(`guardrails`, *Session hygiene*). A valid hand-over is one `scripts/check-handover.py` passes. Where
+the Orca bot runs the stages, its hooks feed the coordinator the note and gate the merge on that
+check (`docs/environment/orca-bot.md`).
+
+**One EPIC, one branch.** An EPIC is delivered on its own branch in its own worktree, named, placed
+and closed out as `meaningfy-git-workflow` says (`references/branch-lifecycle.md`), started from `develop` once its PLAN is there and its `Starts after:` is met; EPICs
+whose turn has come run in parallel. **Notes live in files.** What the next session or agent needs
+is on the branch: `handover.md`, `tasks.md` ticked, `inputs/`, `evidence/` and the roadmap (its
+format is `roadmap-spine`'s). A commit message or PR body traces and points; it
+never holds the only copy of a decision or a next step.
+
+Read [`references/roadmap-lead.md`](references/roadmap-lead.md) when a roadmap trigger starts an unattended session: it adds the precheck, the claim, one item and the release.
 
 ### The loop of a stage
 
@@ -122,7 +133,7 @@ Questions belong to planning: its closing decision round (`epic-planning`, step 
 delivery would otherwise ask. In building the lead asks only for a scope change (a no-go moved, a
 capability added, a new dependency or a fork) or a breaking change to a public interface. Any other
 choice takes the PLAN's recommendation, or the lead's where the PLAN has none, recorded as a `D-n`
-with its undo under `## Delivery decisions`; the developer reads it in the PR after the merge. A
+with its undo under `## Delivery decisions` in `evidence/decisions-log.md`; the developer reads it in the PR after the merge. A
 stage that cannot finish inside the PLAN is a **stop**, not a question: a Critical finding still
 open after the second fixer, a merge refused three times, or a stage blocked as a whole by our
 library. The lead writes it under *Open* in `handover.md`, commits, pushes and ends the session.
@@ -130,7 +141,7 @@ library. The lead writes it under *Open* in `handover.md`, commits, pushes and e
 Only the lead asks. Every question explains each term it uses in one plain sentence, lists the
 options and marks one as recommended, with the reason. Open questions go together in one round,
 unless an answer changes what the next question is. When the developer says "choose what is best",
-the lead decides, records the choice in `design.md` as its own, and the developer may overrule it.
+the lead decides, logs the choice as its own `D-n`, and the developer may overrule it.
 
 ### Authority
 
@@ -157,7 +168,7 @@ run), a question that is the developer's (a scope change or a breaking change) s
 its options and recommendation under *Open* in `handover.md`, commits, pushes if the grant covers
 it, and ends the session. It goes on only when the PLAN or the grant marks that item
 `reversible: <how to undo>`; it then takes the recommendation, records it as a `D-n` under
-`## Delivery decisions` in `design.md` with the undo, and goes on. A merge grant alone is no such mark, and nothing that leaves the company goes on, whatever
+`## Delivery decisions` in `evidence/decisions-log.md` with the undo, and goes on. A merge grant alone is no such mark, and nothing that leaves the company goes on, whatever
 the mark.
 
 ### Libraries and validation
@@ -184,7 +195,7 @@ the demo's rule by appetite, the review's questions and the evidence folder.
 | Is the review set the appetite's, no larger? | Wasted rounds | Scale it from the workflow file |
 | Are the result lines, `accepted=<n>`, under `Results` in the PR body? | The round is not counted | Add them |
 | Does the PR body say "security surface: yes/no" with the reason? | The checker cannot test it | Judge it in Prepare and add it |
-| Is every finding below Critical listed "under the floor"? | A silent drop | One line each in the EPIC's one follow-up issue, linked under `## Delivery decisions` |
+| Is every finding below Critical listed "under the floor"? | A silent drop | One line each in the EPIC's one follow-up issue, linked under `## Delivery decisions` in `evidence/decisions-log.md` |
 | Does the PR body name `merge-on` and `ci-lanes`? | The merge condition is unknown | Read them (Prepare) and add them |
 | Is the hand-over note the PR's last commit? | The next session starts blind | Commit it last, then the merge command of the policy |
 | Unattended, is a question of the developer's still open? | A merge nobody approved | Stop: the question under *Open* in `handover.md`, then end the session |

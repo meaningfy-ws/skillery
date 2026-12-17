@@ -34,8 +34,33 @@ git fetch -q origin "$sha" 2>/dev/null || refuse "cannot fetch $sha"
 note=$(git ls-tree --full-tree "$sha" -- "openspec/changes/$id/handover.md") || refuse "cannot read the head tree $sha"
 [ -z "$note" ] || [[ $note == "100644 blob "* ]] ||
   refuse "openspec/changes/$id/handover.md is not a regular file in $sha"
-git diff --quiet "$gate" "$sha" -- ':(top)' ":(top,exclude)openspec/changes/$id/handover.md" ||
+# A note with a question still under `## Open` is no merge (INV-3); a note without that section is not a stage note.
+if [ -n "$note" ]; then
+  open=$(git show "$sha:openspec/changes/$id/handover.md" |
+    awk '{sub(/[ \t\r]+$/, "")} /^## /{on = ($0 == "## Open"); next} on && NF {print}' | tr '\n' ' ')
+  open=${open%% }
+  shopt -s nocasematch
+  [[ -z $open || $open == none || $open == none. ]] || refuse "the hand-over note has an open question under ## Open: $open"
+  shopt -u nocasematch
+fi
+git diff --quiet "$gate" "$sha" -- ':(top)' ":(top,exclude)openspec/changes/$id/handover.md" \
+  ":(top,exclude)docs/development/roadmap.md" ":(top,exclude)docs/development/roadmap.html" ||
   refuse "files changed since the gates ran on $gate"
+# The note feeds the generated roadmap pages, which the exclusion above lets through: they must be what the
+# generator makes from the head tree, else develop goes red (run `make roadmap`, commit it with the note).
+if git cat-file -e "$sha:tools/roadmap/__main__.py" 2>/dev/null; then
+  tree=$(mktemp -d) && trap 'rm -rf "$tree"' EXIT
+  git archive "$sha" | tar -x -C "$tree"
+  for page in roadmap.md roadmap.html; do cp "$tree/docs/development/$page" "$tree/$page.head" 2>/dev/null || :; done
+  py=${PYTHON:-} venv=$(git rev-parse --show-toplevel)/.venv/bin/python # the repo's own interpreter has its dependencies
+  [ -n "$py" ] || { [ -x "$venv" ] && py=$venv || py=python3; }
+  (cd "$tree" && "$py" -m tools.roadmap >/dev/null 2>&1) || refuse "the roadmap generator failed on $sha: run make roadmap"
+  for page in roadmap.md roadmap.html; do
+    [ ! -e "$tree/$page.head" ] && [ ! -e "$tree/docs/development/$page" ] && continue
+    cmp -s "$tree/$page.head" "$tree/docs/development/$page" ||
+      refuse "the roadmap pages are stale at $sha: run make roadmap and commit the pages with the note"
+  done
+fi
 review=$(gh pr view "$pr" --json reviewDecision -q .reviewDecision)
 case "$review" in "" | APPROVED) ;; *) refuse "a required review is missing ($review)" ;; esac
 # CI state is advisory under local-gates: reported, never a reason to refuse.

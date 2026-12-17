@@ -23,6 +23,7 @@ Feature: conceptual-modeller builds and evolves a domain's conceptual model with
       | no model yet                   | the model source and its rendering         | is created in the chosen source             |
       | a model and a new requirement  | a new entity and its relationships         | gains the entity, following the conventions |
       | a model with naming drift      | renaming terms to the shared conventions   | uses the agreed terms throughout            |
+      | the agreed model, not rendered | ends the session at `model`                | `generate` to `validate` waits for a fresh session |
 
   Scenario: A rejected term change leaves the model whole
     Given an existing conceptual model

@@ -38,7 +38,7 @@ This section follows Rory Sutherland. Buyers in compliance, banking and the publ
 
 Not this skill's to set. The safeguard options a client may be offered are owned by
 `semantic-consulting-coach` (`engagement-lifecycle`); the fixed frame and stop points by
-`proposal-writing`; price by `estimation`, inside the approved ranges `sales-operations` holds.
+`proposal-writing`; price by `estimation` and the package document, never from memory.
 Any guarantee, bonus or price in a draft is *ask first*. Never guarantee an outcome that depends on
 the client's data, staff or decisions, and never offer a guarantee in a B2G tender.
 

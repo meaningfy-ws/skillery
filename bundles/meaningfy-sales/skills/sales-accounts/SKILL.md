@@ -6,10 +6,9 @@ metadata:
   purpose: crm
   area: sales
   subject: generic
-  posture: profiled
+  type: policy
   stage: sell
   maturity: experimental
-  invocation: reference
 ---
 
 # Sales Accounts

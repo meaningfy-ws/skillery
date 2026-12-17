@@ -6,7 +6,7 @@
 # The on-demand `claude plugin eval` workflow (.github/workflows/plugin-eval.yml) runs bundle suites
 # from tests/evals/ when a maintainer starts it.
 probes:
-  - probe: "help me price this ontology / knowledge-graph consulting engagement"
+  - probe: "help me decide how to price our new consulting offer"
     expect: semantic-consulting-coach
   - probe: "produce the decision package: recommendation, scope, buy/build/defer, execution brief"
     expect: decision-package
@@ -70,6 +70,12 @@ probes:
   - probe: "have a cold reader test this installation manual"
     expect: technical-writing
     near_miss_of: guardrails
+  # phase-opponents D-6: a phase read's brief is in guardrails §7; writing the section is the release skill's.
+  - probe: "the release bump phase names cold-reader as its opponent: brief the reader on the new changelog section"
+    expect: guardrails
+  - probe: "write the 4.2.0 changelog section and the release notes"
+    expect: meaningfy-release
+    near_miss_of: guardrails
   - probe: "which tools must the builder use to read and edit code, Serena and ast-grep or sed"
     expect: epic-delivery
   - probe: "should I spawn a subagent to search the codebase with ast-grep"
@@ -83,6 +89,11 @@ probes:
     near_miss_of: guardrails
   - probe: "score this spec against the clarity gate before implementation"
     expect: clarity-gate
+  - probe: "check that every section of this plan traces to a seed or a failure case and flag the untraced ones"
+    expect: clarity-gate
+  - probe: "list which sections of this plan could be removed without losing a failure case, as the plan's opponent"
+    expect: epic-planning
+    near_miss_of: clarity-gate
   - probe: "write Gherkin feature files for this acceptance criterion"
     expect: bdd-gherkin
   - probe: "review this change against the cosmic-python layers before the PR"
@@ -157,6 +168,17 @@ probes:
   - probe: "write the proposal and SoW for the Proof of Value"
     expect: proposal-writing
     near_miss_of: executive-communication
+  # commercial-portfolio 2.4 (D-8): the offer of the package in hand; offer design is the coach's.
+  - probe: "write the proposal for the Luxembourg SME package for this client"
+    expect: proposal-writing
+  - probe: "should our new package be priced per stage or fixed"
+    expect: semantic-consulting-coach
+    near_miss_of: proposal-writing
+  - probe: "produce the decision package the paid discovery stage promised this client"
+    expect: decision-package
+  - probe: "which package should we offer this prospect before any paid stage"
+    expect: semantic-consulting-coach
+    near_miss_of: decision-package
   - probe: "is this Odoo deal rotting, and may the sales agent move it to the next stage?"
     expect: sales-pipeline-custody
   - probe: "write the proposal for the workshop deal in our Odoo pipeline"

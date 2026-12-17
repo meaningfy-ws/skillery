@@ -6,10 +6,9 @@ metadata:
   purpose: crm
   area: sales
   subject: generic
-  posture: precise
+  type: policy
   stage: sell
   maturity: experimental
-  invocation: reference
 ---
 
 # Sales Pipeline Custody

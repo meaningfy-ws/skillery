@@ -6,11 +6,12 @@ anything used in a deal but missing here. Placeholders only. -->
 
 ## Offerings
 
-| Offer | Ladder step | What it includes | Typical length |
+| Offer | Package | Where its document lives | Status |
 |---|---|---|---|
-| <offer name> | discovery workshop | <what the client gets> | <n days> |
-| <offer name> | Proof of Value | <what the client gets> | <n weeks> |
-| <offer name> | Scaling | <what the client gets> | <n months> |
+| <offer name> | <package name> | <place the package document is kept> | <draft, current or retired> |
+
+No price, price range or duration is held here: they come from the package document. A price with
+no package document is *ask first*.
 
 ## Commercial structures
 
@@ -18,14 +19,6 @@ anything used in a deal but missing here. Placeholders only. -->
 - **Via partner**: <who contracts, how the work and the margin are shared>.
 - **Framework contract**: <how work orders are priced and approved>.
 - **Consortium (tenders)**: <our usual role and share>.
-
-## Approved price ranges
-
-| Offer | Minimum | Maximum | Approved on |
-|---|---|---|---|
-| <offer name> | <amount> | <amount> | <YYYY-MM-DD> |
-
-A price outside these ranges, or for an offer not listed, is *ask first*.
 
 ## Materials
 

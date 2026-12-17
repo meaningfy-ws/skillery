@@ -27,6 +27,8 @@ Feature: epic-planner shapes an EPIC and derives a gated PLAN with the person
       | 0              | writes the EPIC, the PLAN and the clarity-gate scorecard                |
       | 1              | asks one question with options and a recommended answer, then writes   |
       | 3              | asks the three questions in one round, grouped by concern, then writes  |
+      | 0, shaping     | reaches `propose`, asks for `/compact` and goes on to the PLAN          |
+      | 0, planning    | ends the session at `revise` with the PLAN gated or accepted            |
 
   Scenario: The PLAN below 9/10 is revised, not reported Ready
     Given every decision is answered
@@ -43,25 +45,26 @@ Feature: epic-planner shapes an EPIC and derives a gated PLAN with the person
     And no third revision or gate run is made
     And a gap the person accepts is recorded as a decision before the PLAN proceeds
 
-  # stage-sessions DEC-10, D-13, D-30. Shaping and planning are two sessions, each from the other's committed artefact.
-  Scenario: Shaping and planning are two sessions
-    Given the person and the epic-planner have shaped an EPIC in a shaping session
-    When the shaping session ends
-    Then the EPIC's `proposal.md` is committed and the planner advises a fresh planning session
-    And the planning session starts from that committed `proposal.md` and derives and gates the PLAN
-    And one session does not carry both the shaping and the planning
+  # lean-shaping-planning DEC-2, D-8. Spec epic-shape: The PLAN is derived and gated while shaping.
+  @manual
+  Scenario: The planner asks for /compact at the shape-to-plan boundary
+    Given the epic-planner has saved `proposal.md` of change `x` with its DEC list and open questions
+    When it reaches the boundary between shaping and planning
+    Then it asks the person to `/compact` with the line `Focus: x: DEC-1..n, open questions; next: plan`
+    And it does not compact or reset the session itself
+    And it derives and gates the PLAN in the same session
 
   # DEC-19; D-17. Spec epic-shape: The PLAN is derived and gated.
-  Scenario: The planning session ends with the PLAN gated
-    Given the planning session started from a committed EPIC
-    When the planning session ends
+  Scenario: The session ends with the PLAN gated
+    Given the planner has shaped an EPIC and derived its PLAN
+    When the session ends
     Then the EPIC's PLAN is derived and gated, not left "shaped, not planned"
     And each gate run's verdict is written to the change's `evidence/clarity-gate.md`, one line per run
     And the person signs off the PLAN's scenarios at that gate
 
   # stage-sessions D-12. Spec role-inventory: A plan attack is dispatched; A gate run is dispatched.
   Scenario: The attack and gate run 1 go to named agents
-    Given a PLAN is derived in the planning session
+    Given a PLAN is derived in the session
     When the epic-planner dispatches the plan attack and gate run 1
     Then it spawns `plan-attacker` for the attack and `gate-runner` for gate run 1
     And it spawns no general-purpose subagent for either

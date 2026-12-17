@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Print the "Roadmap lead" automations for the owner to install (roadmap-lead D-7).
+
+Usage: lead-automation.py --repo-path <abs checkout> --workspace <selector> [--bot skillery-lead]
+                          [--model claude-sonnet-5-5] [--github meaningfy-ws/skillery]
+                          [--max-per-day 3] [--max-live 2]
+
+Prints one `orca automations create` per trigger (a merged pull request, then an hourly tick), the same
+prompt and the same precheck in both, separated by a blank line. It prints and never runs: the owner
+installs the commands. `pr_merged` takes no base filter (spike L-4), so the precheck alone guards the base.
+Exit 2 with one stderr line on a usage error. Standard library only.
+"""
+
+import argparse
+import shlex
+import sys
+from pathlib import Path
+
+PROMPT = "Act as the roadmap lead: follow skills/epic-delivery/references/roadmap-lead.md; unattended run."
+_CACHE = '"$HOME"/.claude/plugins/cache/meaningfy-skillery'
+# Newest installed plugin versions, as the hook commands of docs/environment/orca-bot.md resolve them.
+# A missing plugin exits 1, which Orca records as a skipped run.
+_PRECHECK = (
+    "b=$(ls -d {cache}/meaningfy-building/*/ 2>/dev/null | sort -V | tail -n 1); "
+    "c=$(ls -d {cache}/meaningfy-core/*/ 2>/dev/null | sort -V | tail -n 1); "
+    '[ -n "$b" ] && [ -n "$c" ] || exit 1; '
+    'exec python3 -I "${{b}}skills/epic-delivery/scripts/lead-precheck.py" --repo {repo} '
+    '--claim-script "${{c}}skills/meaningfy-git-workflow/scripts/worktree_claim.py" '
+    "--max-per-day {per_day} --max-live {live}"
+)
+
+
+class Usage(argparse.ArgumentParser):
+    def error(self, message):
+        print(f"lead-automation: {message}", file=sys.stderr)
+        sys.exit(2)
+
+
+def positive(text: str) -> int:
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return value
+
+
+def precheck(repo: str, per_day: int, live: int) -> str:
+    inner = _PRECHECK.format(cache=_CACHE, repo=shlex.quote(repo), per_day=per_day, live=live)
+    return f"sh -c {shlex.quote(inner)}"
+
+
+def render(args) -> str:
+    pre = precheck(args.repo_path, args.max_per_day, args.max_live)
+    common = ["orca", "automations", "create", "--bot", args.bot, "--agent", "claude", "--model", args.model,
+              "--runs-in", "new", "--results-to", "chat", "--workspace", args.workspace]
+    tail = ["--precheck", pre, "--prompt", PROMPT]
+    triggers = [
+        ("Roadmap lead: merge", ["--on", f"github.pr_merged in={args.github}"]),
+        ("Roadmap lead: tick", ["--trigger", "hourly"]),
+    ]
+    blocks = []
+    for name, trigger in triggers:
+        argv = [*common, "--name", name, *trigger, *tail]
+        lines = ["orca automations create"] + [
+            " ".join(shlex.quote(a) for a in argv[i : i + 2]) for i in range(3, len(argv), 2)
+        ]
+        blocks.append(" \\\n  ".join(lines))
+    return "\n\n".join(blocks) + "\n"
+
+
+def main(argv=None) -> int:
+    p = Usage(description=__doc__.splitlines()[0])
+    p.add_argument("--repo-path", required=True, help="absolute path of the skillery checkout the precheck reads")
+    p.add_argument("--workspace", required=True, help="Orca selector of the folder the runs work in")
+    p.add_argument("--bot", default="skillery-lead")
+    p.add_argument("--model", default="claude-sonnet-5-5")
+    p.add_argument("--github", default="meaningfy-ws/skillery")
+    p.add_argument("--max-per-day", type=positive, default=3)
+    p.add_argument("--max-live", type=positive, default=2)
+    args = p.parse_args(argv)
+    if not Path(args.repo_path).is_absolute():
+        p.error("--repo-path must be an absolute path")
+    sys.stdout.write(render(args))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

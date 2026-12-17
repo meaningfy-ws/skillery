@@ -1,27 +1,9 @@
 # EPIC: Evaluate the catalogue — measured revision on Haiku
 
-> **Golden thread.** Split out of `restructure-and-evaluate-catalogue` on 2026-10-26 (owner: "we will
-> do evaluation later"). Its parents are that change's: the baseline audit of 2026-10-26
-> (`skill-crafting-method`, archived) and the use-case catalogue [`use-cases/`](../../../use-cases/).
-> The starting PLAN is that change's design, decisions D-1 to D-13 (evidence files, trigger sets,
-> outcome suites, Haiku as the record model, approval per batch, the spend cap, trigger sets run
-> through `claude plugin eval`), and its spend log `inputs/approvals.md`; cite them, do not restate.
-> **STATUS 2026-12-05: ready, starts after D (`generic-task-test-profiles`) and R2
-> (`orchestrate-external-skills`) are delivered** (DEC-1). It was parked until `rebundle-by-activity`,
-> now archived. Re-shaped the same day as a logged event: DEC-1 to DEC-7, from the owner's answers in
-> [`inputs/2026-12-05-readiness-qa.md`](inputs/2026-12-05-readiness-qa.md). PLAN derived
-> ([`design.md`](design.md), [`tasks.md`](tasks.md)), not yet gated.
+**Parked:** 2026-12-16. Merged into [`scenario-runner`](../scenario-runner/proposal.md) by the owner (`scenario-runner` DEC-21 to DEC-29), which takes the spend rules and the ledger only; stages 0 and 1 are done, stages 2 to 4 stay here. Resumes when `scenario-runner` is archived: re-derive the PLAN from stage 2 and re-gate (`evidence/decisions-log.md`). The gated PLAN is at `1ab93eaf`; open todos under Open.
 
-> **Logged note, 2026-12-11 (owner decision).** Issue #445 (descriptions overflow the skill-listing
-> budget) moved to the change `agent-runtime` (its DEC-6): that change measures the budget, types the
-> skills and sizes the descriptions. Batch A here therefore starts from what `make lint` still lists
-> as over its cap after `agent-runtime` stage 2, and measures the result. The scope above is
-> otherwise unchanged; the batch A sub-batches are re-cut when this change's PLAN is re-derived.
-
-## Appetite
-
-**MEDIUM, in gated batches.** Each batch is one PR with its evidence file and its own spend
-approval, on Haiku only (no Opus) until the owner says otherwise.
+**Parents:** the archived `restructure-and-evaluate-catalogue` (split out on 2026-10-26), its baseline audit (`skill-crafting-method`, archived) and the use-case catalogue [`use-cases/`](../../../use-cases/)
+**Starts after:** `scenario-runner` archived
 
 ## Why
 
@@ -30,26 +12,52 @@ a measured trigger gap; fixing them by edit alone is judging by opinion, which t
 `lean-skills` rewrote the bodies by reasoning and ran no evals (its DEC-1). Measuring before D and R2
 land would waste the spend: both change the descriptions and the trigger route this change measures.
 
+## Appetite
+
+**MEDIUM, in gated batches.** Each batch is one PR with its evidence file and its own spend
+approval, on Haiku only (no Opus) until the owner says otherwise.
+
+The starting PLAN is the parent's design, `restructure-and-evaluate-catalogue` D-1 to D-13
+(evidence files, trigger sets, outcome suites, Haiku as the record model, approval per batch, the
+spend cap, trigger sets run through `claude plugin eval`), and its spend log `inputs/approvals.md`;
+cite them, do not restate. The EPIC `scenario-runner` owns the spend rules and the ledger
+(the parent's decisions that concern running and approving model runs); this change keeps its
+description batch and outcome suites, single-prompt cases on `claude plugin eval`, which
+`scenario-runner` keeps as its second run kind (`scenario-runner` DEC-23). The PLAN is re-derived when
+`scenario-runner` is archived. History: `evidence/decisions-log.md`.
+
+## Open
+
+- [ ] T-1 Resume only after `scenario-runner` is archived; re-derive the PLAN from stage 2 and re-gate it.
+- [ ] T-2 Cite `skill-scenarios`' spend and record requirements; drop this change's own spend rules
+  (`scenario-runner` OQ-5).
+- [ ] T-3 Convert `inputs/approvals.md` to the seven-column ledger (Date, Id, Scope, Models, Runs,
+  Cap USD, Ceiling USD); the old rows stay as history.
+- [ ] T-4 Re-check DD-5: `review-restructure` is archived (2026-12-14); rerun the `test-strategy`
+  trigger *before* on its current description.
+- [ ] T-5 Issue #445: the owner may close it with a pointer to the archived `agent-runtime` (`agent-runtime` DEC-6).
+- [ ] T-6 A grader's `max: 0` is still unconfirmed (no near-miss fired in 60 runs).
+
 ## Solution outline
 
-1. **Re-derive the PLAN** from D-1 to D-13 against the bundles and agents as they stand: batch A's
-   sub-batches, the suites' key skills, and the agent cases (one return and one refusal per agent,
-   from its Gherkin).
+1. **Re-derive the PLAN** from the parent's decisions against the bundles and agents as they stand:
+   batch A's sub-batches, the suites' key skills, and the agent cases (one return and one refusal
+   per agent, from its Gherkin).
 2. **The route proof** is the owed `test-strategy` trigger run (DEC-2), after a calibration.
-3. **The outcome suites "before"**, then **batch A** (the long descriptions), then the suites "after".
+3. **The outcome suites "before"**, then **batch A**, then the suites "after".
 
-The tasks are in [`tasks.md`](tasks.md); the requirements in
-[`specs/catalogue-evaluation/spec.md`](specs/catalogue-evaluation/spec.md).
+The requirements are in `specs/catalogue-evaluation/spec.md`.
 
 ## Key decisions (owner, 2026-12-05)
 
-- **DEC-1.** Unparked; scheduled after D and R2 are delivered.
+- **DEC-1.** Unparked; starts after `scenario-runner` is archived (D and R2, its first gate, are
+  delivered).
 - **DEC-2.** The owed `test-strategy` trigger run (old task 6b.1) proves the `claude plugin eval`
   route. Batch C (`executive-communication`) stays dropped.
 - **DEC-3.** No carry-over of the 2026-10-27 approval. Stage 1 gets a fresh approval after
   calibration; every amount stays OPEN until the owner gives it.
 - **DEC-4.** Batch B (the oversized skills) is dropped: the size advisory is empty since `lean-skills`.
-- **DEC-5.** Suites cover the bundles named in design D-8; devops and legal are deferred.
+- **DEC-5.** Suites cover the bundles the PLAN named (its design at `1ab93eaf`); devops and legal are deferred.
 - **DEC-6.** The "full skill / rules only / no skill" comparison (a `lean-skills` finding) is a
   separate, later EPIC: a follow-up, not this scope.
 - **DEC-7.** The appetite names a size, not a duration.

@@ -174,3 +174,10 @@ Feature: implementer turns one ready task into tested code and reports back
     When the implementer meets that goal
     Then it consults `skill-orchestration` for which skill to use and the Meaningfy rule that wins
     And it does not restate an external method
+
+  # Traces to: evidence-scope task 2.2, D-35 (a substitute passes every check on the output).
+  Scenario: A replaced method is reported in the report
+    Given the task names a method and the implementer replaces it with another that gives the same output
+    When the implementer reports
+    Then the report names the replaced method under Substituted
+    And the report says why

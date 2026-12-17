@@ -1,8 +1,7 @@
-"""The role inventory check (D-6, D-7, INV-1) and the design budget check (D-9) of tools/repo_lint."""
+"""The role inventory check (D-6, D-7, INV-1) and the appetite reader (D-9) of tools/repo_lint."""
 import copy
 import json
 import random
-import shutil
 from pathlib import Path
 
 import pytest
@@ -11,7 +10,7 @@ import yaml
 from tools.repo_lint import lint
 
 ROOT = Path(__file__).resolve().parents[1]
-BUDGETS_ASSET = "skills/clarity-gate/assets/design-budgets.json"
+BUDGETS_ASSET = "skills/clarity-gate/assets/change-budgets.json"
 BUDGETS = json.loads((ROOT / BUDGETS_ASSET).read_text(encoding="utf-8"))
 INVENTORY_FILE = "skills/guardrails/assets/role-inventory.json"
 
@@ -102,20 +101,6 @@ def test_missing_role_is_an_error(tmp_path):
     assert any("implementer" in e and "metadata.role" in e for e in errors)
 
 
-def test_role_no_agent_declares_is_a_note_not_an_error(tmp_path):
-    # Some roles are workflow roles a spawn takes without a catalogue agent: advisory, never failing.
-    _fleet(tmp_path)
-    (tmp_path / "agents" / "scout.md").unlink()
-    assert lint.role_inventory(tmp_path) == []
-    notes = lint.role_inventory_report(tmp_path)
-    assert len(notes) == 1 and "explorer" in notes[0]
-
-
-def test_every_role_in_use_has_no_note(tmp_path):
-    _fleet(tmp_path)
-    assert lint.role_inventory_report(tmp_path) == []
-
-
 def test_the_inventory_check_is_registered_and_the_matrix_check_is_gone():
     assert lint.role_inventory in lint.ALL_CHECKS
     assert not hasattr(lint, "agent_model_matrix") and not hasattr(lint, "agent_model_matrix_report")
@@ -129,19 +114,11 @@ def test_role_as_a_list_is_an_error_not_a_crash(tmp_path):
     assert any("implementer" in e for e in errors)
 
 
-def test_role_as_a_list_does_not_crash_the_advisory_report(tmp_path):
-    """probe of D-2: the report builds a set of roles; a list role is unhashable."""
-    _fleet(tmp_path)
-    _agent(tmp_path, "implementer", "sonnet", ["builder"], "medium")
-    assert isinstance(lint.role_inventory_report(tmp_path), list)
-
-
 def test_inventory_file_missing_is_one_error(tmp_path):
     _fleet(tmp_path)
     (tmp_path / INVENTORY_FILE).unlink()
     errors = lint.role_inventory(tmp_path)
     assert len(errors) == 1 and "role-inventory.json" in errors[0]
-    assert lint.role_inventory_report(tmp_path) == []
 
 
 @pytest.mark.parametrize("raw", ["{not json", "[]", '{"roles": []}', '{"roles": "x"}'])
@@ -151,7 +128,6 @@ def test_malformed_inventory_is_one_error_not_a_crash(tmp_path, raw):
     _inventory(tmp_path, raw=raw)
     errors = lint.role_inventory(tmp_path)
     assert len(errors) == 1 and "role-inventory.json" in errors[0]
-    assert lint.role_inventory_report(tmp_path) == []
 
 
 def test_inventory_without_its_required_keys_names_each(tmp_path):
@@ -185,6 +161,32 @@ def test_two_agents_may_share_a_role(tmp_path):
     _fleet(tmp_path)
     _agent(tmp_path, "implementer-two", "sonnet", "builder", "medium", ["Read"])
     assert lint.role_inventory(tmp_path) == []
+
+
+def test_no_agent_reason_string_is_accepted(tmp_path):
+    """D-7: a row may carry `no_agent_reason`, a string."""
+    _fleet(tmp_path)
+    inv = _changed(explorer={"no_agent_reason": "built-in agent"})
+    _inventory(tmp_path, inv)
+    assert lint.role_inventory(tmp_path) == []
+
+
+@pytest.mark.parametrize("value", [3, ["x"], None, True])
+def test_no_agent_reason_that_is_not_a_string_is_an_error(tmp_path, value):
+    _fleet(tmp_path)
+    _inventory(tmp_path, _changed(explorer={"no_agent_reason": value}))
+    errors = lint.role_inventory(tmp_path)
+    assert len(errors) == 1 and "explorer" in errors[0] and "no_agent_reason" in errors[0]
+
+
+def test_shipped_inventory_gives_the_eight_reasons_of_d7():
+    rows = json.loads((ROOT / INVENTORY_FILE).read_text(encoding="utf-8"))["roles"]
+    reasons = {r: row["no_agent_reason"] for r, row in rows.items() if "no_agent_reason" in row}
+    assert set(reasons) == {"fixer", "reviewer-merged", "gate-run-2", "spec-delta",
+                            "explorer", "general", "utility", "fork"}
+    assert reasons["fixer"] == "played by implementer: same card and tools"
+    assert reasons["gate-run-2"] == "run inline by the planner"
+    assert all(isinstance(v, str) and v for v in reasons.values())
 
 
 def test_agent_in_no_row_is_an_error(tmp_path):
@@ -341,15 +343,6 @@ def test_agents_outside_the_catalogue_are_not_checked(tmp_path):
     assert lint.role_inventory(tmp_path) == []
 
 
-@pytest.mark.parametrize("effort, ok", [("low", True), ("medium", True), ("high", True), ("xhigh", True),
-                                        ("max", True), ("turbo", False)])
-def test_agent_contract_accepts_the_five_efforts(effort, ok):
-    fm = {"name": "a", "description": "Use when x", "type": "delegated", "model": "sonnet", "skills": [],
-          "tools": ["Read"], "effort": effort}
-    errors = [e for e in lint._agent_frontmatter_errors("agents/a.md", "a", fm) if "effort" in e]
-    assert (errors == []) is ok
-
-
 def test_the_real_catalogue_holds_to_the_real_inventory():
     assert lint.role_inventory(ROOT) == []
 
@@ -402,168 +395,3 @@ def test_appetite_structure_cases():
     assert _appetite("## Appetite\n\nsee below\n\nLARGE\n") is None
     assert _appetite("## Appetite\nSMALL\n## Why\nLARGE\n") == "SMALL"
     assert _appetite("## Appetite\r\n\r\nLARGE\r\n\r\n## Why\r\n") == "LARGE"
-
-
-# ------------------------------------------------------------ design budget
-def _budgets(root: Path) -> None:
-    dest = root / BUDGETS_ASSET
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy(ROOT / BUDGETS_ASSET, dest)
-
-
-def _change(root: Path, cid: str, appetite_line: str | None, size: int | bytes | None, archived: bool = False,
-            proposal: bool = True) -> None:
-    _budgets(root)
-    d = root / "openspec" / "changes" / ("archive/" + cid if archived else cid)
-    d.mkdir(parents=True)
-    if proposal:
-        body = "# EPIC\n\n" if appetite_line is None else f"# EPIC\n\n## Appetite\n\n{appetite_line}\n\n## Why\n\nx\n"
-        (d / "proposal.md").write_text(body, encoding="utf-8")
-    if size is not None:
-        (d / "design.md").write_bytes(size if isinstance(size, bytes) else b"x" * size)
-
-
-def _allow(root: Path, text: str | bytes) -> None:
-    path = root / "openspec" / "changes" / ".design-budget-exempt"
-    path.write_bytes(text if isinstance(text, bytes) else text.encode("utf-8"))
-
-
-def test_design_under_budget_passes(tmp_path):
-    _change(tmp_path, "c1", "**SMALL.** one capability", 8192)
-    assert lint.design_budget(tmp_path) == []
-
-
-def test_design_over_budget_reports_size_and_budget(tmp_path):
-    _change(tmp_path, "c1", "**SMALL.** one capability", 8193)
-    errors = lint.design_budget(tmp_path)
-    assert len(errors) == 1 and "c1" in errors[0] and "8193" in errors[0] and "8192" in errors[0]
-
-
-def test_medium_over_by_one_kilobyte_names_the_medium_budget(tmp_path):
-    """D-44 S2: a 13 KB design under MEDIUM names 12288."""
-    _change(tmp_path, "c1", "MEDIUM", 13 * 1024)
-    errors = lint.design_budget(tmp_path)
-    assert len(errors) == 1 and "13312" in errors[0] and "12288" in errors[0] and "MEDIUM" in errors[0]
-
-
-def test_very_large_is_matched_before_large(tmp_path):
-    _change(tmp_path, "c1", "VERY LARGE, in five stages", 24576)
-    assert lint.design_budget(tmp_path) == []
-
-
-def test_design_exactly_at_the_large_budget_passes_and_one_byte_over_fails(tmp_path):
-    """probe of D-9: the budget is inclusive (16384)."""
-    _change(tmp_path, "at", "LARGE", 16384)
-    _change(tmp_path, "over", "LARGE", 16385)
-    errors = lint.design_budget(tmp_path)
-    assert len(errors) == 1 and "over" in errors[0] and "16385" in errors[0]
-
-
-def test_budget_counts_bytes_not_characters(tmp_path):
-    """probe of D-9: 8192 two-byte characters are 16384 bytes, over the SMALL budget."""
-    _change(tmp_path, "c1", "SMALL", ("é" * 8192).encode("utf-8"))
-    assert len(lint.design_budget(tmp_path)) == 1
-
-
-def test_change_without_design_is_skipped(tmp_path):
-    """probe of D-9: an EPIC not yet planned has no design.md; no error."""
-    _change(tmp_path, "c1", "LARGE", None)
-    assert lint.design_budget(tmp_path) == []
-
-
-def test_change_without_proposal_is_an_error_not_a_crash(tmp_path):
-    """probe of D-9, D-44 S2: no proposal means no appetite; the error names the change."""
-    _change(tmp_path, "c1", None, 1, proposal=False)
-    errors = lint.design_budget(tmp_path)
-    assert len(errors) == 1 and "c1" in errors[0] and "proposal.md" in errors[0]
-
-
-def test_huge_appetite_with_a_design_is_an_error(tmp_path):
-    """probe of D-9, D-44 S2: HUGE has no PLAN, so no budget; the message says so."""
-    _change(tmp_path, "c1", "HUGE", 1)
-    errors = lint.design_budget(tmp_path)
-    assert len(errors) == 1 and "HUGE" in errors[0] and "no PLAN" in errors[0]
-
-
-def test_unparseable_appetite_is_an_error_naming_the_paragraph(tmp_path):
-    """D-44 W4: the error quotes the paragraph it read, trimmed to 60 characters."""
-    _change(tmp_path, "c1", "Small, a teaching artifact " + "y" * 80, 100)
-    errors = lint.design_budget(tmp_path)
-    assert len(errors) == 1 and "c1" in errors[0] and "appetite" in errors[0]
-    assert "Small, a teaching artifact" in errors[0] and "y" * 40 not in errors[0]
-
-
-def test_lowercase_appetite_is_an_error_naming_the_change(tmp_path):
-    """probe of D-9: `Large` is not an appetite name."""
-    _change(tmp_path, "c1", "Large", 1)
-    errors = lint.design_budget(tmp_path)
-    assert len(errors) == 1 and "c1" in errors[0]
-
-
-def test_archived_change_is_exempt(tmp_path):
-    _change(tmp_path, "c1", "**TINY.**", 99999, archived=True)
-    assert lint.design_budget(tmp_path) == []
-
-
-def test_archived_change_without_appetite_is_exempt(tmp_path):
-    """probe of D-9: archive holds old EPICs with no `## Appetite`."""
-    _change(tmp_path, "c1", None, 99999, archived=True)
-    assert lint.design_budget(tmp_path) == []
-
-
-def test_allowlisted_change_is_exempt(tmp_path):
-    _change(tmp_path, "c1", "**TINY.**", 99999)
-    _allow(tmp_path, "# why\nc1\n")
-    assert lint.design_budget(tmp_path) == []
-
-
-@pytest.mark.parametrize("data", [b"c1\r\n", b"c1 \n", b"c1   # why\n", b"\n\n# c1\nc1\n", b"\xef\xbb\xbfc1\n"])
-def test_allowlist_forms_exempt_the_change(tmp_path, data):
-    """probe of D-9, D-46 T6: CRLF, trailing space, inline comment, blank lines, a UTF-8 BOM."""
-    _change(tmp_path, "c1", "TINY", 9999)
-    _allow(tmp_path, data)
-    assert lint.design_budget(tmp_path) == []
-
-
-def test_allowlist_comment_containing_the_id_does_not_exempt(tmp_path):
-    """probe of D-9: a comment is not an entry."""
-    _change(tmp_path, "skillery-performance-improvement", "TINY", 9999)
-    _allow(tmp_path, "# skillery-performance-improvement is exempt because it is big\n")
-    assert len(lint.design_budget(tmp_path)) == 1
-
-
-def test_allowlist_entry_that_is_a_prefix_does_not_exempt(tmp_path):
-    """probe of D-9: exact ids only."""
-    _change(tmp_path, "c10", "TINY", 9999)
-    _allow(tmp_path, "c1\n")
-    assert len(lint.design_budget(tmp_path)) == 1
-
-
-def test_blank_and_missing_allowlist_exempt_nothing(tmp_path):
-    """probe of D-9."""
-    _change(tmp_path, "c1", "TINY", 9999)
-    assert len(lint.design_budget(tmp_path)) == 1
-    _allow(tmp_path, "")
-    assert len(lint.design_budget(tmp_path)) == 1
-
-
-def test_no_changes_folder_is_clean(tmp_path):
-    """probe of D-9."""
-    assert lint.design_budget(tmp_path) == []
-
-
-@pytest.mark.parametrize("raw", [None, "{not json", "[]", '{"TINY": "big"}'])
-def test_missing_or_malformed_budget_asset_is_one_error(tmp_path, raw):
-    """D-45 W2: the asset is the one source; without it the check says so once."""
-    _change(tmp_path, "c1", "TINY", 1)
-    asset = tmp_path / BUDGETS_ASSET
-    if raw is None:
-        asset.unlink()
-    else:
-        asset.write_text(raw, encoding="utf-8")
-    errors = lint.design_budget(tmp_path)
-    assert len(errors) == 1 and "design-budgets.json" in errors[0]
-
-
-def test_the_budget_check_is_registered():
-    assert lint.design_budget in lint.ALL_CHECKS

@@ -12,6 +12,87 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-17
+
+A MINOR release: the roadmap lead and branch discipline, the workflow contract, skill types, the
+agent contract, the lint contract, lean shaping and planning, and the scenario runner. No skill,
+agent or bundle that installs from `releases` is removed or renamed.
+
+Upgrade notes:
+
+- **Bundle installs now bring core.** A bundle declares the bundles it requires, and the generated
+  `plugin.json` files render them, so installing a non-core bundle installs `meaningfy-core` with it.
+- **Skill authors:** declare `metadata.type` on every skill; `metadata.invocation` and
+  `metadata.posture` are retired and `make lint` reports them (details under Changed).
+- **Orca users:** install the new hooks and the "Roadmap lead" automation after this release
+  (`docs/environment/orca-bot.md`), then remove "Next stage after merge" and "Plan shaped EPICs".
+- **Contributors:** run `make worktree-setup` once in each new worktree.
+
+### Changed
+
+- workflows: the workflow schema is defined once in core (`workflow.schema.yaml`), the navigator validator is pinned to it by tests, and every phase of the 9 default files states `loads`, `proponent`, `opponent`, `model` and `next`, with `decisions.escalate` per file; the five phase-contract checks of `make lint` are blocking; a review entry may be `{"same_as": "<appetite>"}`; `jsonschema` is a dev dependency. Installing a bundle now installs core and the bundles it requires (`openspec/changes/workflow-contract`)
+- scenario runner (stage 4): a budget stop is `stopped` and ends the batch; `run --keep <dir>` keeps a scanned copy of a run's work, git log and transcript, never the login; `check-scope.md`, the builder brief and `formal-reasoning` carry the evidence-scope verdict lines, with two scenarios for the verifier and the implementer.
+- scenario runner (stage 5): `shape-lint-size` has its first `baseline.json` (3 runs, score 1.0); `small-plan-one-task` now allows `python3 -m pytest` but its confirming run still scored 0.0, so it takes no baseline (D-40); the live deny probe and the Langfuse upload are skipped until `A-4` and OQ-3 are answered.
+- scenario runner (stage 6): the check-scope measurement did not run, because three commits of other changes touch the ten files that *before* and *after* may differ in (D-43), so no spend under `A-3` and every line of the `6c68f77a` entry ("A pass now says what it covers") stays as it is, "not measured" (D-44).
+
+- epic-planning, epic-delivery: shaping and planning run in one session (the planner asks the owner for `/compact` at the boundary); the proposal, design and tasks templates follow fixed skeletons in `epic-planning`'s new `references/plan-shapes.md`; delivery decisions go to `## Delivery decisions` in `evidence/decisions-log.md`, no longer to `design.md` (`openspec/changes/lean-shaping-planning`)
+- clarity-gate, repo lint: one budget covers `proposal.md`, `design.md` and `tasks.md` together (`skills/clarity-gate/assets/change-budgets.json`), checked by the new `change_budget`; `plan_lint` fails a status banner, a "superseded" note, a history marker and an unresolved `D-n`; the gate gains item 14 *Necessary* and no longer states an item count; `tools/migration_facts.py` proves a rewrite kept every fact. The design-only check `design_budget`, `design-budgets.json`, `.design-budget-exempt` and `.lean-migration-pending` are removed, and the active changes were rewritten to the lean shape (`openspec/changes/lean-shaping-planning`)
+- **BREAKING for skills that declare the old keys:** every skill now declares `metadata.type` (`methodology`, `practice`, `policy` or `template`), a blocking check (`skill_type_declared`); `metadata.invocation` and `metadata.posture` are retired and the check reports them. Description caps follow the type (320 for methodology and practice, 200 for policy and template), and the skill template and the method docs say so (`openspec/changes/skill-types/design.md`)
+- guardrails and rule-learner: a stage merge inside an EPIC no longer has a session-hygiene rule of its own; the idle bullet says a gap past the cache's lifetime is a reset point and a lead with nothing to do ends its turn. The flow-delivery text test now forbids the compaction-at-merge phrases.
+- the adversarial reader (R1, R2): the author takes a piece's criteria from the owning skill's Review profile and drafts at once, with no confirmation question first; the criteria travel with the draft and the owner corrects them on receipt. A scheduled run starts the reader and never sends, and marks the draft *unread* when none can start. A profile may name several roles, read in one batch. Changed in `guardrails`' reader reference, `proposal-writing`, `contract-practice`, `executive-communication`, the post profile, `proposal-writer` and `sales-agent`, with CHK-159..CHK-162 and their scenarios; a text test (`tests/test_reader_criteria_text.py`) forbids the old wording.
+- an initiative is shaped and planned on one branch, each EPIC delivered on its own; stage merges keep the branch; notes live in files
+- roadmap: an EPIC with a checked task now reads `deferred, stage k of m` when it is in the `deferred-epics` group and `waiting for <ids>, stage k of m` when an EPIC it starts after is not archived, instead of `delivering`. Only `delivering` gives a chip the state `build` and the Gantt bar `active`. Derived from the group and the archive; the yaml gains no status key. EPIC `roadmap-status-label`.
+- roadmap: the roadmap is reorganised into six lanes by purpose, and `roadmap-lead` and `scenario-runner` are set to critical priority (`openspec/roadmap.yaml`, both pages regenerated)
+- commercial-portfolio: the offer catalogue is a portfolio index (offer, package, document location, status); a price comes only from the package document, never from an approved range, and `sales-operations`, `sales-agent` and `docs/environment/sales-agent.md` read it from there, so a price no package document states is "ask first" (`openspec/changes/commercial-portfolio`)
+- agent-contract: every catalogue agent states Goal and Stop, `agent_iteration_contract` is blocking, the agent frontmatter has a schema with a lint check, and `role_agent_or_reason` replaces `role_inventory_report` (a role row may carry `no_agent_reason`) (`openspec/changes/agent-contract`)
+- lint-contract: every lint check row names its requirement id and level and has a pass and a fail fixture; `probe_coverage` replaces `trigger_probe_report` (`openspec/changes/lint-contract`)
+
+### Added
+
+- epic-delivery: `scripts/lead-automation.py` prints the two `orca automations create` commands of the "Roadmap lead" automation (a merged pull request and an hourly tick, one precheck, one prompt that names `roadmap-lead.md`); `docs/environment/orca-bot.md` now holds that automation and "Fix failed CI on a stage PR", the install order (create the new ones, then remove "Next stage after merge" and "Plan shaped EPICs"), the Worktree Location setting and `make worktree-setup` as the repository's Orca setup command; the owner's `@manual` acceptance scenarios are `tests/features/roadmap-lead.feature`; rule P-0012 now names one worktree place per tool (`.worktrees/<id>` for git, Orca's folder for Orca)
+- meaningfy-git-workflow: `make worktree-setup` links `.venv` and `node_modules` from the main checkout, configures the `roadmap` merge driver and installs three merge hooks (`pre-merge-commit`, `post-merge`, `pre-commit`), so a merge of two branches that both regenerated `docs/development/roadmap.md` and `roadmap.html` raises no conflict and the merge commit carries the regenerated pages; a generator error stops the merge, a foreign hook is never overwritten, and a second run changes nothing (`.gitattributes` names both pages `merge=roadmap`).
+- epic-delivery: the Orca bot's two hooks, `stage-feed` (the merged stage's hand-over at the coordinator's first prompt) and `stage-gate` (one hold at the stop when the stage pull request has no valid hand-over), both on the one `check-handover.py`; `docs/environment/orca-bot.md` records the bot's soul, settings, hooks block and three automations; `epic-planning` ends shaping with a draft pull request titled `EPIC`; install the hooks after this release (`openspec/changes/hook-driven-sessions`)
+- roadmap: `python -m tools.roadmap next [--json] [--repo PATH]` (also `skillery-roadmap next`) prints the items a lead may start now: `ready` for a gated, non-deferred EPIC whose dependencies are archived, `next` for a delivering EPIC whose hand-over names an unchecked task, `close` for a delivered EPIC awaiting acceptance; it writes nothing (`openspec/changes/roadmap-lead`, stage 3)
+- roadmap: the markdown page shows the priority groups like the HTML page: under each initiative one `###` heading per non-empty group with its EPIC table or issue list, then "Implemented EPICs"; issues without an initiative sit under "General". Counts read "1 EPIC" and "1 issue", not "1 EPICs".
+- roadmap: the generator is installable and callable from any repo with an openspec spine: `pip install .` (a `pyproject.toml`, package `skillery_roadmap` from `tools/roadmap/`) gives `skillery-roadmap [--repo PATH] [--format md|html|both] [--out FILE] [--base-url URL]`. `--out` writes one file (one format, e.g. the self-contained HTML page); links into the repo are rebased to where it sits, or prefixed with `--base-url`. `python -m tools.roadmap` and `make roadmap` are the same command with the committed pages' defaults; the schema ships in the package as a link to the one source in `openspec/schemas/` (`tools/roadmap/README.md`).
+- roadmap: `make roadmap` also writes `docs/development/roadmap.html`, a self-contained page (one inline script, no external font or file): a row per EPIC, a column per wave, a chip per stage from its `tasks.md` (done, being built, ready, waiting), progress figures, and the buttons "Expand all groups" and "Collapse all groups". `openspec/roadmap.yaml` now defines the priority `groups` once (critical, normal, tickets and issues, deferred EPICs, deferred issues); the page shows them inside each initiative, hiding the empty ones. An initiative gives its EPICs a default `group`, an EPIC may name its own, and a new `issues` list holds tickets that have no change folder: each names its `group` and its `initiative` (none puts it under "General") and may carry a GitHub `number`, linked when the file names the `repository`. Archived EPICs leave their group for a derived, collapsed "Implemented EPICs" group of their initiative, and an initiative's notes and branch sit at the top of its fold. `make roadmap` fails on an EPIC or issue without a group, in an unknown group or in a group of the other kind, and on an issue of an unknown initiative. Notes are derived, never typed: each EPIC row shows the first paragraph of the `## Done` section of its `handover.md` (open or archived, cut at 200 characters), and an "Archive log" lists every archived change newest first, dated by its archive folder name. the roadmap tools live in the package `tools/roadmap/`: `derive.py` derives the view, `page.py`, `page.css` and `page.js` only present it; `make test` fails when either page is stale.
+- **A pass now says what it covers.** `test-strategy` has a new reference, `check-scope.md`: what to
+  ask before you rely on a check, how to score work that was tuned on a sample, how to settle a
+  disagreement with a reference tool, and, for twelve activities from code to contracts, what a pass
+  misses. Subagents now report what they substituted, builder briefs name the source a task follows,
+  and the stage checker fails a replaced mechanism or a gate result older than a change to what
+  it covers.
+- Added: `omitClaudeMd` (boolean) in the agent schema, allowed only on `delegated` agents and checked by `agent_frontmatter`; no agent sets it (the measurement waits on the spend freeze); the dispatch contract docs name Goal and Stop (`openspec/changes/agent-contract/design.md#d-8`)
+- Added: an advisory lint check `agent_mcp_deferred` (BU-5): an agent that lists an MCP tool lists `ToolSearch`, except the `lawyer` safety allowlist; `sales-agent` and the `sales` role gain `ToolSearch` (`openspec/changes/agent-contract/design.md#d-6`)
+- Added: a lint check contract (registry row with requirement id and level, a pass and fail fixture pair, a JSON report), documented in governance "Adding a check" (`openspec/changes/lint-contract/design.md#the-check-contract`)
+- Added: a pull request names its change folder, checked by pr-trace
+- guardrails: a requirements catalogue (`assets/requirements.yaml`, 51 ids: the four skill types, the meta principle MP-1..MP-4, R1, R2 and the skill, bundle, core, skillery, check and linter requirements) with a structural test. R1 now says a model spend is always escalated and nothing is spent until the owner accepts; R2 replaces the four-eyes bullet. SK-5..SK-8 and BU-1..BU-5 are proposed, awaiting the owner.
+
+- `docs/development/token-economy.md`: why the method is cheap, its target shape, how each rule is kept and the reasoning, citing requirement ids only; the method gains principle 13 "One session, one goal" and two Definition of Done lines (the iteration contract, scenario evidence), and governance points to the catalogue.
+- roadmap: `openspec/roadmap.yaml` holds the order and grouping of every EPIC (checked by
+  `openspec/schemas/roadmap-schema.yaml`), and `make roadmap` generates
+  `docs/development/roadmap.md` from it and the change folders: derived positions, a dependency
+  graph and a dateless appetite view. `make test` fails on a stale page, an unlisted open change,
+  a cycle, or a `Starts after:` line that disagrees with the file.
+
+- phase-opponents (stage 1): a methodology skill may place an adversarial phase read, so the adversarial reader (section 7 of `guardrails`' reader reference, the `adversarial-reader` agent's description and input) is no longer only for pieces that leave the company; four `@manual` acceptance scenarios, two reader scenarios, two probes and `tests/test_phase_opponents.py`. Stage 1 of the change is delivered; the change stays open (`openspec/changes/phase-opponents`)
+- roadmap-lead (stages 1 to 7): the tooling of a roadmap lead that picks the next startable item and works a stage: the branch census (`make branches`, printed at session start) that classifies duplicate, prefix, archived and orphan branches and reports unpushed, dirty and merged task branches; `worktree_claim.py` (take, release, show; a claim is taken over only over a clean tree); the lead's precheck, which refuses fork plan PRs and a stage merge while the hand-over note has an open question; and `closeout.py`, which removes an archived EPIC's worktrees and branches and refuses whenever that could lose work (unmerged or unpushed work, a dirty tree, another session's live claim, detached work), with `--dry-run` and an idempotent re-run (`skills/meaningfy-git-workflow/references/branch-lifecycle.md`, `openspec/changes/roadmap-lead`, `openspec/changes/branch-discipline`)
+- scenario-runner (stages 1 to 3): the spike, the `compare`, `accept` and `affected` commands, the scenario upload and the delivery-scenario score (`openspec/changes/scenario-runner`)
+- bundles: each bundle's `plugin.json` renders the bundles it requires, so installing a bundle installs core and the others it needs
+- epic-planning, epic-delivery: the PLAN checks are blocking, and a stage merge is refused while the roadmap pages are stale
+
+### Fixed
+
+- tests: the rulebook and navigator tests no longer leave a `rulebook-home` or `nav-*` folder in `/tmp` on every run (thousands of them used up the inodes of `/`); the rulebook test removes its folder at exit and five navigator tests create theirs through a helper that deletes them (`fix/test-tmp-leak`)
+- roadmap: stale `roadmap.md` and `roadmap.html` regenerated, and the merge-ready check no longer lets a stale page through (`fix/roadmap-pages-stale`)
+- scenario runner: a kept copy is scanned for every login token and deleted, even behind a read-only folder, and the scan fails closed; the kept-folder walk no longer needs `Path.walk`, which Python 3.11 lacks; a partial repository override must declare `extends`
+- pr-trace: it diffs the test merge commit, not the old base, and the validate workflow installs `hypothesis`
+- epic-delivery: `merge-ready.sh local-gates` refuses a head whose roadmap pages are stale, so the hand-over commit carries the regenerated pages and `develop` stays green after a stage merges.
+- stage-check: gate evidence from an earlier commit stands when no file the item covers changed
+  after it; the check no longer asks for the head of the diff range, which failed every stage with
+  two tasks (`openspec/changes/evidence-scope/design.md#d-3`)
+- the roadmap schema ships without a symlink
+
 ## [4.1.3] - 2026-12-14
 
 ### Fixed

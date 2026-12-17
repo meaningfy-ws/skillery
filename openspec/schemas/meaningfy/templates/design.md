@@ -1,13 +1,12 @@
-<!-- PLAN (design half). PLAN = this file + tasks.md. The clarity gate scores the pair (≥9/10).
-
-     What belongs here: HOW, and why this how. Cite the EPIC's DEC-n; never re-explain a settled decision.
-     Acceptance criteria live in the spec deltas as WHEN/THEN scenarios, NOT here. -->
+<!-- PLAN (design half); PLAN = this file + tasks.md, scored by the clarity gate. HOW, and why this how.
+     Cite the EPIC's DEC-n, never restate it. Current state only: history and delivery decisions go to
+     evidence/decisions-log.md. Skeletons: skills/epic-planning/references/plan-shapes.md. -->
 
 > Derives from: <the EPIC this plan derives from>
 
 ## Context
 
-<!-- Background, current state, constraints. -->
+<!-- Current state and constraints. -->
 
 ## Goals / Non-Goals
 
@@ -17,44 +16,38 @@
 
 ## Decisions
 
-<!-- NEW technical choices made while planning + rationale (why X over Y; alternatives considered).
-     For anything already settled in the EPIC, cite its DEC-n — do not re-explain it. -->
+<!-- One entry per new technical choice; tasks cite the id. -->
+### D-1 <title>
+<decision>. Because: <reason>. So: <what the builder does>.
 
 ## Algorithm / approach
 
-<!-- The shape of the solution; concrete worked examples.
-     Idempotency by design: state whether operations are safe to retry/replay (at-least-once) and how
-     (idempotency keys, upserts, dedupe) — or why the operation is inherently safe. -->
+<!-- The shape of the solution, with worked examples. State whether operations are safe to retry. -->
 
 ### Anti-patterns
-<!-- Explicit things to avoid in this change. -->
+<!-- One row per trap of this change, naming its risk; fewer rows with a one-line reason. -->
 | Don't | Do instead | Why |
 |---|---|---|
 
 ## Invariants
 
-<!-- What must stay true, whatever path writes the data. Columns: Id (INV-<n>) · Invariant (checkable by a
-     property test) · Example (holds; breaks) · Write paths that can break it · Test.
-     No invariant: write "None: <why>", never an empty heading. With no invariants answer in inputs/qa.md,
-     propose rows from facts the EPIC keeps in more than one place, mark each "proposed, not confirmed", and
-     ask the developer before the gate.
-     The paths cell addresses all six kinds: create, update, replace, delete, bulk or import, internal, each
-     with its paths or "none". The Test cell names one test per path: an example per path, or one property
-     over them, never both. `tester` first when no builder test proves it. -->
+<!-- What must stay true whatever path writes the data; `None: <why>` if nothing. Columns: Id (INV-n) ·
+     Invariant (a property test can check it) · Example (holds; breaks) · Write paths that can break it ·
+     Test. The paths cell covers create, update, replace, delete, bulk or import, internal; a path that
+     cannot break it is `none`. The Test cell names one test per path, or one property over them. -->
 | Id | Invariant | Example (holds; breaks) | Write paths that can break it | Test |
 |---|---|---|---|---|
 
 ## Error matrix
 
-<!-- Failure mode → how it is detected → expected handling. Include retry/replay paths (timeouts, duplicate delivery) and
-     the idempotency guarantee that keeps them safe. -->
+<!-- Failure mode, how it is detected, expected handling; include retry and replay paths. -->
 | Failure mode | How it is detected | Expected handling |
 |---|---|---|
 
 ## Risks / Trade-offs
 
-<!-- [Risk] → Mitigation -->
+<!-- RISK-n: likelihood, impact, mitigation or acceptance. -->
 
 ## Open Questions
 
-<!-- Unknowns to resolve. HARD questions get parked here, not guessed. -->
+<!-- Unknowns to resolve; HARD questions are parked here, not guessed. -->

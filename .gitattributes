@@ -1,1 +1,3 @@
 bundles/*/mods/** linguist-generated=true
+docs/development/roadmap.md merge=roadmap
+docs/development/roadmap.html merge=roadmap

@@ -12,18 +12,18 @@ the [scope-boundary checklist](../references/scope-boundary-checklist.md)).
 
 - **Parties:** <provider> and <client>
 - **Reference / version / date:**
-- **Engagement phase:** Proof of Value (paid, fixed frame)
+- **Package and engagement phase:** <package name and stage, from the package document>
 
 ## 1. Objective
 
-<One sentence: deliver a Decision Package that makes the first commitment safe and informed.>
+<One sentence: deliver the package's deliverable, as the package document states its purpose.>
 
 ## 2. Deliverables
 
 | # | Deliverable | Definition of done |
 |---|-------------|--------------------|
-| D1 | Decision Package | Recommendation, in/out scope, pilot→scale roadmap, buy/build/defer, execution brief (per `decision-package`) |
-| D2 | <e.g. first-cut conceptual model sketch, if in scope> | <done criteria> |
+| D1 | <the package's deliverable> | <done criteria from the package document; `decision-package` gives the structure where it names a decision deliverable> |
+| D2 | <further deliverable the package lists, if any> | <done criteria> |
 
 ## 3. Scope — in
 
@@ -32,7 +32,7 @@ the [scope-boundary checklist](../references/scope-boundary-checklist.md)).
 
 ## 4. Scope — out (load-bearing — = the estimate's exclusions)
 
-- **Implementation / build (Scaling)** — separately scoped and priced.
+- **<The execution stage the package document names as out>** — separately scoped and priced.
 - <exclusion> — <when it might return, as a future engagement>
 - <exclusion> — <…>
 
@@ -41,27 +41,28 @@ the [scope-boundary checklist](../references/scope-boundary-checklist.md)).
 
 ## 5. Price and payment
 
-- **Fixed-frame price:** <amount> (covers Section 3 only).
+- **Price:** <amount and basis, from the package document> (covers Section 3 only).
 - **Payment schedule:** <e.g. on signature / on delivery>.
 - Work beyond Section 3 is a separate, separately-priced engagement.
 
 ## 6. Assumptions
 
 <The assumptions the estimate rests on — client inputs, access, availability, decisions. Drawn from
-the `estimation` worksheet. If an assumption fails, the stop/extend mechanics in Section 8 apply.>
+the `estimation` worksheet. If an assumption fails and the package is a fixed frame, the stop/extend
+mechanics in Section 8 apply.>
 
 ## 7. Inputs required from the client
 
 - <data access, SME time, decision authority, source documents — and by when.>
 
-## 8. Stop / extend mechanics
+## 8. Stop / extend mechanics   <!-- only if the package is a fixed frame; otherwise drop and renumber -->
 
-If agreed outcomes cannot be reached for reasons outside the provider's control, the provider will
-signal it explicitly and offer: a scope reduction, a short time-boxed extension, or a clean stop with
-partial delivery. No silent overwork.
+<Cite the general safeguard rule of the fixed-frame stage in `semantic-consulting-coach`: the
+provider signals explicitly and offers a scope reduction, a short time-boxed extension, or a clean
+stop with partial delivery. No silent overwork.>
 
 ## 9. Handover
 
-Scaling (build/implementation) is a separate engagement with its own scope and budget. This SoW
-commits only to delivering the Decision Package.
+<The execution stage is a separate engagement with its own scope and budget. This SoW commits only
+to delivering the package's deliverable.>
 ```

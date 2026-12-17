@@ -7,10 +7,9 @@ metadata:
   purpose: software-development
   area: coding
   subject: spec-driven
-  posture: precise
+  type: methodology
   stage: any
   maturity: experimental
-  invocation: procedure
 ---
 
 # Session retrospective
@@ -103,7 +102,7 @@ python3 <this skill's folder>/scripts/epic_report.py <digest> \
 - **The record.** The lead copies the epic's rows into `evidence/review-cost.md`: counts, never
   text. An `after-merge` find counts only until the archive.
 - **What a miss asks of the lead:** a `RECALL MISS`
-  becomes a `D-n` under `## Delivery decisions` that gives the EPIC's remaining stages two runs,
+  becomes a `D-n` under `## Delivery decisions` in `evidence/decisions-log.md` that gives the EPIC's remaining stages two runs,
   `correctness` and `design`; a `SKIP MISS` becomes a `D-n` "no small-stage skip for the remaining
   stages". The lead reads the lines at each stage's note and before the archive. The shared default
   does not change.

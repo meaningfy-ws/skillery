@@ -1,10 +1,11 @@
 # Engagement Model: coaching the client's journey through the stages
 
 The coaching frame for Meaningfy's engagement stages: the client's cognitive states, the state-2
-signals, the Proof of Value's intent and design questions, and the posture that holds the boundary.
-The commercial facts (stages, the free/paid line, tiers, durations, safeguards, building blocks,
-repeat clients) are owned by [`engagement-lifecycle.md`](engagement-lifecycle.md); this file cites
-them and does not restate them. The coaching *method* here is a working draft to pressure-test; the
+signals, the intent and design questions of the paid decision stage, and the posture that holds the
+boundary. The general commercial rules (the free/paid line, safeguards, building blocks, repeat
+clients) are owned by [`engagement-lifecycle.md`](engagement-lifecycle.md); the package's own facts
+(names, depths, durations, prices) are in the package document, read by
+[`commercial-offerings.md`](commercial-offerings.md). This file cites both and restates neither. The coaching *method* here is a working draft to pressure-test; the
 commercial facts are not.
 
 ## What is being sold
@@ -20,9 +21,9 @@ The states describe the client's head; the stages describe what is sold.
 
 | State | Client question | Commercial | Design rule |
 |-------|-----------------|------------|-------------|
-| **1. Orientation** | "Is this even relevant to us?" | Free presale and the paid discovery workshop | Teach generously; the workshop gives a fast expert read short of deep customisation. |
-| **2. Decision pressure** | "If we do this, what do we do *first*, and what *not*?" | **Paid** (the Proof of Value) | Scoping, trade-offs, sequencing. Answering for free leaks intellectual capital. |
-| **3. Execution** | "Build this with us." | Paid (a build contract, via the Proof of Value's hand-off or direct-to-build) | A separate engagement with its own scope and budget. |
+| **1. Orientation** | "Is this even relevant to us?" | Free presale and, where the package has one, its lighter paid depth | Teach generously; the lighter depth gives a fast expert read short of deep customisation. |
+| **2. Decision pressure** | "If we do this, what do we do *first*, and what *not*?" | **Paid** (the decision stage of the package in hand) | Scoping, trade-offs, sequencing. Answering for free leaks intellectual capital. |
+| **3. Execution** | "Build this with us." | Paid (a build contract, via the decision stage's hand-off or direct-to-build) | A separate engagement with its own scope and budget. |
 
 **State-2 signals (already paid territory):** "Which domain should we start with?" · "Is marketing
 data the right entry point?" · "Governance or architecture?" · "What before a pilot?" · "How do we
@@ -33,10 +34,12 @@ avoid shelfware?" When they appear, propose a disciplined paid next step, not mo
 **Do not collapse the stages.** Make each stage's *intent* sharp and its *boundary* defensible;
 do not dictate the activities inside it. Work from intent outward: what is this stage for, where
 does it stop, who pays and how, what does "done" look like? Then let the user design the
-activities. The discovery workshop, the Proof of Value and direct-to-build are alternative first
-purchases, not a ladder; the workshop never substitutes for the Proof of Value's Decision Package.
+activities. A lighter paid depth, the decision stage and direct-to-build are alternative first
+purchases, not a ladder; a lighter depth never substitutes for the decision stage's own deliverable.
+The package in hand names its stages and depths (see
+[`commercial-offerings.md`](commercial-offerings.md)).
 
-## The Proof of Value (the keystone): its intent
+## The paid decision stage of the package in hand (the keystone): its intent
 
 It answers: *what is the right next step for this organisation, given its data landscape,
 governance maturity, legacy constraints and strategic ambitions?* It sits **before** any pilot,
@@ -49,17 +52,16 @@ deciding safe.*
 
 **When it fits:** the client knows semantics, governance or interoperability matters, feels
 pressure from analytics, AI or reuse, has fragmented or legacy data, and is unsure where to start
-("start small, but not randomly"). Its frame, duration and boundary safeguard are in
+("start small, but not randomly"). Its frame and duration are the package's, read by
+[`commercial-offerings.md`](commercial-offerings.md); the boundary safeguard is in
 [`engagement-lifecycle.md`](engagement-lifecycle.md).
 
 **Design questions the coach helps the user answer (left open):** team and seniority, and when;
 how *variable depth* fits the fixed frame; how much discovery, landscape reading, scoping and option
 framing; which client inputs and how access is secured; what is explicitly *out* of scope to
-protect the boundary with the build contract. **Working names** (structure matters more): Semantic
-Readiness & Direction Phase · Semantic & Governance Alignment Phase · Decision Foundation for a
-Semantic Layer · Semantic Architecture & Scope Definition.
+protect the boundary with the build contract. Names are the package's; structure matters more.
 
-## Holding the boundary: the posture inside the Proof of Value
+## Holding the boundary: the posture inside the paid decision stage
 
 From Meaningfy's internal posture register, for senior consultants and leadership: under pressure
 to give more than the boundary allows, a safe pair of hands, calm, respectful and firm.
@@ -73,7 +75,7 @@ to give more than the boundary allows, a safe pair of hands, calm, respectful an
 - **No need to prove expertise.** The urge to impress means the posture is already lost.
 - **Protective, not defensive.** *"We can, but that would be guesswork at this stage."* · *"Giving
   you something quick now may cost you more later."*
-- **Redirect, don't block.** *"This is exactly what our Proof of Value is designed to address."*
+- **Redirect, don't block.** *"This is exactly what our paid decision stage is designed to address."* (use the package's own name for it)
 - **Yes / not yet.** Yes to orientation, explanation, clarification; not yet to recommendations,
   sequencing, commitments. "Not yet" is sequencing, not refusal.
 - **End cleanly.** Summarise what is known, what is undecided and what step is required, then

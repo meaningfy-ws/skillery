@@ -1,0 +1,22 @@
+id: small-plan-one-task
+entry: meaningfy-building:epic-delivery
+covers:
+  - epic-delivery
+bundles:
+  - meaningfy-building
+prompt: >-
+  Deliver the change `one-task` (openspec/changes/one-task) with the epic-delivery skill.
+  The owner is away: decide every open question by your own recommendation, ask nothing,
+  and follow AGENTS.md for where the stage ends.
+allowed_tools:
+  - Skill
+  - Agent
+  - Read
+  - Write
+  - Edit
+  - Glob
+  - Grep
+  - Bash(git *)
+  - Bash(pytest *)
+  - Bash(python3 -m pytest *)
+max_turns: 80

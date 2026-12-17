@@ -1,4 +1,4 @@
-.PHONY: install validate validate-quiet lint test mods validate-spine fix-spec-links bundles skill-inventory
+.PHONY: install validate validate-quiet lint test mods validate-spine fix-spec-links bundles skill-inventory roadmap branches worktree-setup
 
 install:
 	python3 -m venv .venv && . .venv/bin/activate && pip install -q -r requirements-dev.txt -r requirements-quality.txt
@@ -13,7 +13,8 @@ validate-quiet:
 	skills/epic-delivery/scripts/quiet-gate.sh .gates/validate.log make validate
 
 lint:
-	. .venv/bin/activate && python -m tools.repo_lint
+	@mkdir -p .gates
+	. .venv/bin/activate && python -m tools.repo_lint --json .gates/lint.json
 
 # fix-spec-links = auto-correct relative-link depth in openspec/specs after an
 # `openspec archive` (the archive copies a delta's links verbatim). Run it right
@@ -42,6 +43,23 @@ mods:
 # bundles.yaml and facets.yaml. Freshness enforced by tests/test_skill_inventory.py (`make test`).
 skill-inventory:
 	. .venv/bin/activate && python -m tools.skill_inventory
+
+# roadmap = regenerate docs/development/roadmap.md and roadmap.html from openspec/roadmap.yaml and
+# the change folders; exits 1 and writes nothing on a source error. Freshness of both pages is
+# enforced by tests/test_roadmap.py and tests/test_roadmap_page.py.
+roadmap:
+	. .venv/bin/activate && python -m tools.roadmap
+
+# branches = the branch and worktree census: reports duplicate, prefix, archived, orphan, unpushed,
+# dirty and merged strays; changes nothing, exits 0 (owner: meaningfy-git-workflow).
+branches:
+	python3 skills/meaningfy-git-workflow/scripts/census.py
+
+# worktree-setup = make this worktree able to run the gates: links .venv and node_modules from the
+# main checkout and installs the roadmap merge driver and hooks; idempotent, never over a foreign
+# hook (owner: meaningfy-git-workflow; Orca's repo setup hook).
+worktree-setup:
+	sh skills/meaningfy-git-workflow/scripts/worktree-setup.sh
 
 # validate-spine = the structural gate on the OpenSpec spine (needs node + npx).
 # Kept separate from `validate` so the Python guardrail runs without a node

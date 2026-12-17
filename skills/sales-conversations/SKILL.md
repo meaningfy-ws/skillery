@@ -6,10 +6,9 @@ metadata:
   purpose: offers
   area: sales
   subject: semantic-data
-  posture: profiled
+  type: practice
   stage: sell
   maturity: experimental
-  invocation: entry
 ---
 
 # Sales Conversations

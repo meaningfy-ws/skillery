@@ -1,0 +1,9 @@
+# Source: git show 0618da7b:openspec/changes/archive/2026-12-14-stage-sessions/proposal.md  (Key decisions DEC-1, DEC-2 only)
+
+- **DEC-1** One session per stage. `epic-delivery` *Sessions* and `guardrails` §6: a stage merge ends
+  the session; the next starts from `handover.md`. This reverses DD-44 (a stage merge is a
+  compaction). Reason: growth re-read is 43 % of cost and idle gaps cause 47 % of cold re-writes;
+  rejected: compaction at each merge (it re-reads the whole context and loses detail).
+- **DEC-2** Navigator advises the fresh session. At a stage merge inside an open EPIC and at a phase
+  exit it offers a fresh session from the note; rejected: today's rule that offers none inside an
+  open EPIC.

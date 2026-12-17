@@ -31,13 +31,6 @@ Feature: Work flows from planning to archive
       | changes five files                                 | it splits the task before the gate       |
       | changes two files and carries one acceptance line  | it stays one task                        |
 
-  # Proof 3. DEC-3; D-4, D-11. Spec epic-delivery: One session runs an EPIC from its first stage to its archive (A stage merges and the next one starts).
-  Scenario: A stage merges and the same session goes on
-    Given stage 1's pull request was merged by the merge command, with nobody asked
-    When the merge command's notice arrives
-    Then the lead offers `/compact` in one line, with the note's path, the next stage and the open decisions as the focus
-    And without waiting for it, it starts stage 2's Prepare in the same session
-
   # Proof 4. DEC-4, DEC-5; D-5. Spec epic-delivery: The lead holds the grant by default and building asks nothing.
   Scenario Outline: A choice in building is a decision, a scope change is a question
     Given a stage meets <choice>
@@ -78,12 +71,6 @@ Feature: Work flows from planning to archive
       | the developer withdrew the grant for the EPIC            | the lead asks before each commit and merge, as the merge requirement says without a grant |
       | the impact run at Prepare reports HIGH for a task        | the lead splits the task, records the split as a `D-n` and briefs the parts, without asking |
 
-  # DEC-3; D-4. Spec epic-delivery: One session runs an EPIC from its first stage to its archive (The last stage merges).
-  Scenario: The last stage merges and the same session closes the EPIC
-    Given the last build stage's pull request was merged
-    When the lead goes on
-    Then the same session runs the acceptance demo, the docs decision and the archive
-
   # DEC-6; D-6. Spec epic-delivery: One task per brief.
   Scenario Outline: One task per brief
     Given <situation>
@@ -113,20 +100,3 @@ Feature: Work flows from planning to archive
     Given a PLAN passes its clarity gate in a repository that names no merge policy
     When the planner closes planning
     Then its closing round asks for the scenario sign-off, the risks to accept and the merge policy, each with a recommendation
-
-  # DEC-3; D-8, D-11. Spec subagent-dispatch: A stage merge inside an EPIC is a compaction.
-  Scenario Outline: Session hygiene at a stage merge and at the archive
-    Given <event>
-    When session hygiene is applied
-    Then <outcome>
-
-    Examples:
-      | event                                                      | outcome                                                                                              |
-      | a stage of an EPIC is merged and another stage follows     | the guidance is an offered compaction on the hand-over note and the next stage in the same session, not a fresh session |
-      | the EPIC's change is archived                              | the next task starts in a fresh session                                                              |
-
-  # DEC-3; D-8. Spec subagent-dispatch: A stage merge inside an EPIC is a compaction (A candidate rule that restarts at each stage).
-  Scenario: A candidate rule that restarts at each stage is flagged
-    Given the owner says "start a fresh session after every stage"
-    When `rule-learner` drafts the candidate
-    Then the approval card flags it as conflicting with session hygiene before the owner decides

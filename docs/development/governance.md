@@ -19,7 +19,9 @@ Every artifact is exactly one of these, and that decides its home:
 Authoring governance (`docs/development/`, incl. `docs/development/skill-template.md`) and distribution
 (`bundles.yaml`, rendered to `.claude-plugin/` and `bundles/`) sit alongside as supporting infrastructure. The durable
 spec **spine** (`docs/development/` + `openspec/`) is projected into project repos by the
-`project-setup` skill.
+`project-setup` skill. Each non-core bundle declares `meaningfy-core` and the bundles it `requires`
+in its rendered manifest, so installing it installs them (spec `catalogue-governance`; the
+workflow reach rule is in [`workflows.md`](workflows.md#workflow-files)).
 
 ## Placement rules
 
@@ -37,6 +39,10 @@ spec **spine** (`docs/development/` + `openspec/`) is projected into project rep
 4. **A binding routes and mandates.** It is thin and always-on; it never restates the standard.
 5. **A mod observes and points.** No rule text, threshold or phase list is written into a mod; a
    number or a list it needs is a data file in the owning skill's `assets/`, which the mod reads.
+6. **A requirement has an id in the catalogue.** The meta principle, R1, R2 and the skill, bundle,
+   core, system, check and linter requirements are listed once, with their ids, in
+   [`requirements.yaml`](../../skills/guardrails/assets/requirements.yaml); a doc or a check cites
+   the id and never restates the rule ([`token-economy.md`](token-economy.md)).
 
 ## Agents
 
@@ -54,6 +60,21 @@ strict-YAML frontmatter with `name`==dir, declared facets, no broken navigationa
 size, rendered bundle files in sync with `bundles.yaml` (`bundle_gates`), agents conforming to
 [`agent-template.md`](agent-template.md) (`agent_conformance`) and a complete documentation
 register (`doc_register_complete`). Run it in CI. The validator is the reusable guardrail — adopt it alongside this spec.
+
+### Adding a check
+
+A check is a function in `tools/repo_lint/checks/<module>.py`, `(repo: Path) -> CheckResult`, that
+reads the working tree only, declared by one row in `tools/repo_lint/registry.yaml`:
+
+- `id` (the function's name), `function` (`module:name`), `requirement` (an id of
+  `skills/guardrails/assets/requirements.yaml`), `level` (`blocking` or `advisory`; advisory also
+  `owner` and `due`, `YYYY-MM-DD`). A new check lands advisory unless the catalogue passes it.
+- A fixture pair `tests/lint_fixtures/<id>.yaml`: a `pass` tree and a `fail` tree with one `expect`
+  per planted defect; `tests/test_lint_fixtures.py` runs it, so a row needs no new test code.
+- Each finding has `file`, `line`, `message` and a `fix`; each skipped file is an `Exempt`.
+
+Spec: `openspec/specs/lint-contract/spec.md` after archive;
+[`design.md`](../../openspec/changes/archive/2026-12-15-lint-contract/design.md#the-check-contract) until then.
 
 ## Beyond verification
 

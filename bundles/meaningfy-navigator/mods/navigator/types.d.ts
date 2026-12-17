@@ -38,6 +38,12 @@ export type Phase = {
   gates?: string[]
   criteria?: { succeeds: string; fails: string }
   deny?: DenyRule[] // tools the model may not use on these paths while in the phase (D-9)
+  // workflow-contract D-2: validated here, read by no navigator module
+  loads?: string[] // skill names or `<skill>/<path>` files
+  proponent?: string // a role id
+  opponent?: { role: string } | { human: string } | { none_yet: string }
+  model?: 'opus' | 'sonnet' | 'haiku'
+  next?: { trigger: 'continue' | 'developer' | 'merge' | 'ci' | 'schedule' | 'webhook' | 'none'; phase?: string; when?: string }[]
   enter: { skills?: string[]; agents?: string[]; change?: ChangePredicate | ChangePredicate[] }
 }
 
@@ -54,6 +60,8 @@ export type Gate =
   | { kind: 'consent'; shown: string; before: string }
   | { kind: 'file'; glob: string; guards?: GuardAction[] }
 
+/** A review entry in a file may instead be `{same_as: <key>}` (DEC-10); `expandReviews` copies the target in, so a parsed
+ *  workflow holds only full entries. */
 export type Review = {
   challenge: string
   reviewers: number
@@ -88,6 +96,7 @@ export type Workflow = {
   }
   replaces?: Record<string, string>
   planDrift?: { ignore: string[] }
+  decisions?: { escalate: string[] } // what waits for the owner (workflow-contract DEC-9)
   source?: string // the file it was read from; set by resolveWorkflows, never written in a file
 }
 

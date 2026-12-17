@@ -61,9 +61,11 @@ If a change helps the agent but confuses the user, it is not done.
    (7.0.0) and agentskills.io [*Evaluating skills*](https://agentskills.io/skill-creation/evaluating-skills).
 6. **Trigger is the product.** The `description` is the only text the agent reads before deciding to
    load a skill. It says what the skill does and when to use it, in the imperative ("Use this skill
-   when…"), in at most 320 characters for an `entry` skill and 200 for a `reference` skill, with a listed sum
-   of 19,000 (`make lint` enforces them; the numbers stand once, in `tools/repo_lint/lint.py`).
-   `metadata.invocation` names how the skill starts: `entry`, `reference` or `procedure`. Add
+   when…"), in at most 320 characters for a `methodology` or `practice` skill and 200 for a `policy`
+   or `template` skill, with a listed sum of 19,000 (`make lint` enforces them; the numbers stand
+   once, in `tools/repo_lint/checks/listing.py`). A hidden skill (`disable-model-invocation: true`)
+   is typed but never listed, so it has no cap. `metadata.type` names the skill's type
+   (`facets.yaml` `skill_facets.type`). Add
    `Not for…` only where a near-miss probe needs it. Prove it with probes; the method is agentskills.io
    [*Optimizing descriptions*](https://agentskills.io/skill-creation/optimizing-descriptions).
 7. **Progressive disclosure.** A skill has three tiers: a body read whenever it fires, references
@@ -83,6 +85,10 @@ If a change helps the agent but confuses the user, it is not done.
     minimal diff, a capped report, fewer runs) says what to cut from the output; reading, finding
     the cause and checking the result are never cut. The rule is *Diligence* in
     [`guardrails`](../../skills/guardrails).
+13. **One session, one goal.** Each session is one iteration and states six fields before it starts:
+    its goal, its inputs, its done condition, its stop condition, its output and its next trigger.
+    State lives in files, so the next session starts from them. Why and which rules:
+    [`token-economy.md`](token-economy.md).
 
 ## 3. Lifecycle — skills
 
@@ -109,10 +115,12 @@ agents verify and the owner validates. For skillery the two look like this:
 A trial run replaces the acceptance demo: a skillery EPIC has no running application, but its skills
 and agents can be used on real work.
 
-**Read the posture before you edit** an existing skill: it is recorded as `metadata.posture`
-(`reusable` R, `profiled` C, `precise` P; [`catalogue-governance`](../../openspec/specs/catalogue-governance/spec.md)).
-An R fix adds no domain content to `SKILL.md`; a C fix adds a switch or a profile, never a silent
-default; a P fix adds a guardrail with an enforcement home.
+**Name the type before you edit** an existing skill: it is recorded as `metadata.type`
+(`methodology`, `practice`, `policy` or `template`; vocabulary in [`facets.yaml`](../../facets.yaml),
+rule in [`catalogue-governance`](../../openspec/specs/catalogue-governance/spec.md)). Stay inside what
+the type holds: a methodology fix changes its workflow file or phase prose; a practice fix its
+procedure, principles or examples, a client-domain fact going to a reference file or profile; a
+policy fix a rule, its id and its enforcement home; a template fix the copied file.
 
 | # | Step | Produces | Route |
 |---|---|---|---|
@@ -247,6 +255,8 @@ at any depth below it.
 | `docs/development/agent-roles.md` | generated | the role inventory [`role-inventory.json`](../../skills/guardrails/assets/role-inventory.json): each role's model, effort and tool ceiling | `make skill-inventory` |
 | `docs/development/catalogue-architecture.md` | hand-written | the catalogue's conceptual model (class view source `docs/development/catalogue-architecture.class.puml`), where each class lives, the area↔domain mapping, the target structure and the built agents | — |
 | `docs/future-features.md` | hand-written | the features still to build: use cases, bundle, agents and skills to build, material needed and in hand, and the change (`use_case_changes_registered` checks every partial or missing use case's change is listed) | — |
+| `docs/development/roadmap.md` | generated | [`openspec/roadmap.yaml`](../../openspec/roadmap.yaml) and the change folders under `openspec/changes/`: each EPIC's wave, position and order | `make roadmap` |
+| `docs/development/roadmap.html` | generated | the same sources, as a self-contained page for a browser: a fold per initiative with the priority groups of the roadmap file inside it (critical, normal, tickets, deferred) and a collapsed group of its implemented EPICs, a row per EPIC, a column per wave, a chip per stage (done, being built, ready, waiting) from its `tasks.md`, with progress figures, each EPIC's hand-over summary (first paragraph of `## Done`) and the archive log dated by folder name | `make roadmap` |
 | `tests/evals/README.md` | hand-written | how to run trigger sets and outcome suites, isolated and within an approved spend | — |
 | `README.md` | hand-written | What the catalogue is and how to install it | — |
 | `AGENTS.md` | hand-written | The repo operating rules for any CLI, and the pointer `CLAUDE.md` adds to | — |
@@ -275,9 +285,11 @@ at any depth below it.
 | `docs/practice/engineering-standards/**` | hand-written | Engineering standards for Meaningfy code projects | — |
 | `docs/practice/philosophy/**` | hand-written | Essays on working with an LLM | — |
 | `docs/development/governance.md` | hand-written | Artifact types and placement rules | — |
+| `docs/development/token-economy.md` | hand-written | The token economy: why, target shape, how each rule by id is kept and where it lives, and the reasoning; cites the requirement catalogue, never restates a rule | — |
 | `docs/development/mods.md` | hand-written | The Mod type for developers: structure, state contract, bundling, checks | — |
 | `docs/development/quality.md` | hand-written | The Quality check type for developers: add a Semgrep rule, an external source or a tool, and how skillery tests them | — |
 | `docs/environment/navigator.md` | hand-written | Using the navigator mod (CLI and desktop): install, progress report, commands | — |
+| `docs/environment/orca-bot.md` | hand-written | The Orca bot `skillery-lead`: its soul, settings, hooks and automations, and how to re-create them | — |
 | `docs/environment/workflow-engine.md` | hand-written | Why skillery has its own workflow engine (navigator), how it works, its limits, and how it compares with LangGraph and other tools | — |
 | `docs/development/agent-skills-spec.md` | hand-written | The skill file format and metadata | — |
 | `docs/development/skill-template.md` | hand-written | The skill file template | — |
@@ -336,4 +348,10 @@ A skill or agent change is done when every line below is true. It is the review 
       commit, licence, date, reviewer) per [principle 4](#2-principles).
 - [ ] README row if it is a new entry point; CHANGELOG line in user language; issue referenced.
 - [ ] Fresh install shows the expected skills (release-time).
+- [ ] The iteration contract is stated (principle 13): goal, inputs, done, stop, output and next
+      trigger.
+- [ ] Scenario evidence is attached where `tests/scenarios/` holds a scenario for the change; a
+      model spend to produce it happens only after the owner accepts the lead's proposal (X-12). A
+      scenario with no baseline is a recorded skip: the decision in the change's `decisions-log.md`
+      that cut it (`scenario-runner` D-40), and `affected` keeps listing it.
 - [ ] EPIC: scenarios signed off at the PLAN gate; the trial-run acceptance recorded in `evidence/acceptance.md` before archive ([§3](#3-lifecycle--skills)).

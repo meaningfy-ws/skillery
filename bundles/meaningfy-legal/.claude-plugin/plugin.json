@@ -1,10 +1,13 @@
 {
   "name": "meaningfy-legal",
-  "version": "4.1.3",
+  "version": "4.2.0",
   "description": "The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation",
   "author": {
     "name": "Meaningfy"
   },
+  "dependencies": [
+    "meaningfy-core@meaningfy-skillery"
+  ],
   "hooks": [
     "./mods/lawyer-refusals/hooks.json"
   ]

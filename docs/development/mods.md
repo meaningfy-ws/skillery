@@ -92,7 +92,7 @@ the plugin's name (`meaningfy-navigator.state`). Its types live in `types.d.ts`,
 requires to be self-contained; `lib/state.ts` imports them from there.
 
 What the atom holds beyond the change, the phase and the warnings (the decisions are D-1 to D-4 of
-`openspec/changes/navigator-follows-the-work/design.md`, amended under its *Delivery decisions*):
+`openspec/changes/navigator-follows-the-work/design.md`, amended by its delivery log):
 
 | Field | Holds |
 |---|---|
@@ -145,6 +145,22 @@ per appetite. The schema is the `Workflow` type in
 `skills/*/assets/workflows/*.workflow.json`, so a misspelt skill name fails `make validate`. A name
 may be a `skills/` folder, an `agents/` file, or an external skill listed in the `skills: [a, b]`
 list of its entry in [`dependencies.yaml`](../../dependencies.yaml).
+
+The schema is defined once, in core: [`workflow.schema.yaml`](../../skills/guardrails/assets/schemas/workflow.schema.yaml).
+`validate_workflow` and the navigator validator are pinned to it by tests, so a key added to one
+must be added to the other. The keys beyond the phase list:
+
+- Per phase: `loads` (skills the phase loads), `proponent` and `opponent` (roles of
+  `role-inventory.json`, or `{none_yet: <change or epic id>}`), `model` and `next` (one trigger of
+  `continue`, `developer`, `merge`, `ci`, `schedule`, `webhook`, `none`, and the phase it leads to).
+- Per file: `decisions.escalate`, the list of what waits for the owner.
+- In `reviews`: `{"same_as": "<appetite>"}` repeats a full entry; the navigator expands it after any
+  `extends` merge.
+
+The default files must carry the phase keys and `decisions` (five blocking `workflow_*` checks of
+`make lint`); a repository's own file may leave them out, and the navigator checks only their shape.
+The rules and their scenarios are the spec `workflow-definitions` (and, for installing, 
+`catalogue-governance`) under `openspec/`.
 
 A phase may carry a `criteria` key: `{"succeeds": "...", "fails": "..."}`, two non-empty strings that
 name the evidence of success and of failure. The validator accepts it, checks its shape when it is

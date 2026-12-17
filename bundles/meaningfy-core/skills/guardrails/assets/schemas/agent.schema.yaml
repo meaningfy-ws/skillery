@@ -1,0 +1,27 @@
+# The agent frontmatter contract (agent-contract D-1). JSON Schema draft 2020-12 written in YAML.
+# Cross-field rules (name = file stem, "Use when", Agent grants) live in the agent_frontmatter check.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: agent.schema.yaml
+title: Agent frontmatter
+type: object
+additionalProperties: false
+required: [name, description, type, model, skills]
+properties:
+  name: {type: string, minLength: 1}
+  description: {type: string, minLength: 1}
+  type: {enum: [delegated, lead, scheduled]}
+  model: {enum: [opus, sonnet, haiku]}
+  effort: {enum: [low, medium, high, xhigh, max]}
+  color: {enum: [red, blue, green, yellow, purple, orange, pink, cyan]}
+  skills:
+    type: array
+    minItems: 1
+    items: {type: string}
+  tools:
+    type: array
+    items: {type: string}
+  disallowedTools:
+    type: array
+    items: {type: string}
+  omitClaudeMd: {type: boolean}  # only on type: delegated (agent_frontmatter, D-8)
+  metadata: {type: object}

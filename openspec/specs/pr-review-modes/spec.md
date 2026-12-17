@@ -5,7 +5,9 @@
 Define the two modes of a Meaningfy PR review (standalone vs interactive), where each runs, how
 interactive mode is entered, and the fit-and-refactoring investigation that both modes perform. The
 review remains read-only; refactoring output is recommendations only.
+
 ## Requirements
+
 ### Requirement: The review skill defines two modes with distinct homes
 
 `meaningfy-code-review` SHALL define exactly two review modes — **standalone** and **interactive** —
@@ -56,13 +58,13 @@ caller names a security surface or a recorded risk. Each run SHALL report its fi
 so that a finding stays traceable to its lens. The **deep review** SHALL be three runs,
 `correctness`, `design` and `security`, run only from LARGE up and only when the caller asks for it
 on a recorded risk: a `RISK-` row of the PLAN that names the stage or its files, or a decision
-recorded under `## Delivery decisions` in the change's `design.md`, cited in the brief; a MEDIUM
+recorded under `## Delivery decisions` in the change's `evidence/decisions-log.md`, cited in the brief; a MEDIUM
 change with a recorded risk keeps its set, the risk named as a focus. The `code-reviewer` agent
 SHALL accept a single lens or the group `correctness`+`design`, and SHALL refuse any other
 several-lens brief that cites no recorded decision or active project rule, including one that puts
 all three lenses in one run. A brief that names a retired lens id (L1 to L5) SHALL be answered with
 the map to the new ids and the accepted groups (review-restructure DEC-2, DEC-3, DEC-6, D-4, D-7;
-delivery-economy DEC-14, DEC-18, D-5, D-14).
+delivery-economy DEC-14, DEC-18, D-5, D-14; lean-shaping-planning DEC-6; D-5).
 
 #### Scenario: A full standalone review
 
@@ -267,4 +269,3 @@ region one by one, and SHALL stay silent where nothing is wrong (delivery-econom
 #### Scenario: A clean diff
 - **WHEN** a `correctness` run finds the diff agrees with every scenario it touches
 - **THEN** it reports no findings and its result line says `findings=0`
-
