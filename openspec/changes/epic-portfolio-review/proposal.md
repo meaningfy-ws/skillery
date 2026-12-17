@@ -81,7 +81,7 @@ numbers, and renames no id in another folder.
   `plan-attacker` and `gate-runner` in its own session. Not: a new opponent.
 - **DEC-13** (owner, 2026-12-16) Appetite LARGE with the cut line above: the scope is MEDIUM's, but
   its fixture, scenario, brief fields and Gherkin take the lean PLAN to about 31 KB, over the MEDIUM
-  budget. Not: carrying the workflow variant; splitting the scenario stage out.
+  budget (2026-12-17: the layered script adds D-11 and about a KB of tasks; the cut line is unchanged). Not: carrying the workflow variant; splitting the scenario stage out.
 - **DEC-14** Starts after none; shared files rebase. Not: waiting for `workflow-contract`.
 - **DEC-15** Name `epic-portfolio-review`. Not: `epic-stewardship` (collides with `spec-stewardship`).
 - **DEC-16** (owner) Both paths. By default DEC-4. When the owner asks for subagents (P-0006), the
@@ -129,7 +129,8 @@ without. Each is a *Done when* of `tasks.md`; the trial run goes to `evidence/ac
 ## What Changes
 
 - New skill `skills/epic-portfolio-review/` (methodology, bundle `meaningfy-building`): `SKILL.md`, the
-  reference `overlap-taxonomy.md`, three templates, `scripts/portfolio_facts.py`.
+  reference `overlap-taxonomy.md`, three templates, `scripts/portfolio_facts.py` (the entrypoint) and
+  the layered package `scripts/portfolio/` (`design.md` D-11, rule P-0013).
 - `agents/epic-planner.md` (third session kind); the tests, the scenario folder and the probes; one
   boundary line each in `spec-stewardship` and `epic-planning`; generated files, README row, CHANGELOG
   line (`tasks.md` lists the files).

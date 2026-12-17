@@ -82,8 +82,13 @@ carry DEC-16.
 `scripts/portfolio_facts.py` is the entrypoint only: arguments, build the adapters, call the service,
 render, set the exit code. The rest is the package `scripts/portfolio/` (stdlib only, DEC-7):
 - `models.py`: frozen dataclasses `Change`, `Flag` (check, change, evidence, detail), `Skip` (check,
-  reason), `Report`, and their sort order. No I/O, imports nothing of the package.
-- `ports.py`: `typing.Protocol`s `SpineReader`, `GitHistory`, `RoadmapReader`: what the services ask.
+  reason), `Report`, their sort order, and the exception `Unavailable(reason)`. No I/O, imports nothing
+  of the package.
+- `ports.py`: `typing.Protocol`s, what the services ask. `SpineReader`: `changes`, `header`, `ticks`,
+  `last_run_line`, `recommendation_lines`, `scope_text` (the D-4 files), `handover_next` (tokens),
+  `folders_without_proposal`, `archived` (id and date), `skill_names`, `agent_names`. `GitHistory`:
+  `shaped`, `last_touch`, `trace_commits` (hash, first path outside `openspec/`), `trace_count`,
+  `deleted_lines`. `RoadmapReader`: `issues`, `position`.
 - `adapters/`: `spine.py`, `git.py`, `roadmap.py` implement the ports: every file read, `git` call (D-2
   git rule), `yaml` and `skillery_roadmap` use. A missing capability raises `Unavailable(reason)`,
   which a service turns into a `Skip` (D-8).
@@ -92,7 +97,8 @@ render, set the exit code. The rest is the package `scripts/portfolio/` (stdlib 
   file, git or process access; their tests use in-memory fakes.
 - `render.py`: Markdown and JSON from a `Report` (D-2); no logic of the checks.
 Imports point down only: entrypoint → render, services, adapters → ports → models; a service never
-imports an adapter. `test_layers_import_downward` (an AST check of the imports) holds it. Fixture
+imports an adapter. No `__init__.py`: the folders are namespace packages and the entrypoint's own
+folder is on the path when it runs by path. `test_layers_import_downward` (an AST check of the imports) holds it. Fixture
 end-to-end tests stay in `T`.
 
 ## Examples
@@ -117,7 +123,7 @@ Do not: read the live `openspec/changes/` in a test (replay, DEC-9); import `too
 | INV-2 | Same tree and history, byte-equal output | bulk or import: both formats; internal: a clock or path; the rest none | `test_two_runs_are_byte_equal`, both formats |
 | INV-3 | Every flag names a file and line or a commit (PF-5 prints `201ac9a5`) | create: each check's flag; internal: Markdown truncation; the rest none | `test_every_flag_has_evidence`, `test_markdown_cut_keeps_evidence` |
 | INV-4 | A check that cannot run is listed with its reason | internal: the D-8 paths; the rest none | `test_skips_are_listed`, one case per D-8 path |
-| INV-5 | No merge, deferral or re-shape without a recorded owner decision (a note quotes date and words) | create: deferral note; update: none (a status correction needs no decision, DEC-11); replace: re-shape; delete: none (the review archives nothing); bulk: roadmap moves; internal: a cluster subagent, or the owner away | `test_deferral_note_requires_the_decision`; `test_cluster_brief_quotes_the_decision`; `test_cluster_record_quotes_the_decision`; `test_cluster_brief_forbids_shared_files`; score `test_changed_repo_fails` |
+| INV-5 | No merge, deferral or re-shape without a recorded owner decision (a note quotes date and words) | create: deferral note; update: a status correction, outside the invariant (DEC-11); replace: re-shape; delete: none (the review archives nothing); bulk: roadmap moves; internal: a cluster subagent, or the owner away | `test_deferral_note_requires_the_decision`; `test_cluster_brief_quotes_the_decision`; `test_cluster_record_quotes_the_decision`; `test_cluster_brief_forbids_shared_files`; score `test_changed_repo_fails` |
 
 ## Error matrix
 
