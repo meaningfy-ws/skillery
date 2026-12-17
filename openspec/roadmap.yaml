@@ -80,9 +80,9 @@ initiatives:
         starts_after: [economy-rules]
         group: critical
       - id: context-economy
-        summary: Evidence stage, the measurement of token use across sessions. Deferred 2026-12-16; re-measure, then choose a lever.
+        summary: "A smaller start-up load, measured before and after: the bot's connectors off, `AGENTS.md` cut, descriptions at 250 characters (`core-lean` folded in, 2026-12-17, its DEC-1)."
         starts_after: []
-        group: deferred-epics
+        appetite: MEDIUM
 
   - id: delivery-engine
     title: Delivery engine
@@ -125,10 +125,6 @@ initiatives:
         summary: Templates of 15 mixed skills move to copy scripts with copy tests (SK-10).
         starts_after: [skill-types, scenario-runner]
         appetite: LARGE
-      - id: core-lean
-        summary: Smaller `guardrails` and `test-strategy`; the place of `technical-writing` (CO-5, CO-6).
-        starts_after: [skill-types]
-        appetite: MEDIUM
 
   - id: commercial-vault
     title: Commercial and vault methods

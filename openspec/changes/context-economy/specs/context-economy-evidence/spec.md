@@ -10,3 +10,20 @@ A claim about what a session start-up or a lever costs in tokens SHALL cite a fi
 
 - **WHEN** a recommendation names a saving, such as connectors off or a path-scoped rule
 - **THEN** it points to an evidence file that holds the measured totals and a "Not proven" list
+
+### Requirement: A start-up cut ships with its before-and-after pair
+
+A change that cuts the start-up load SHALL record, in one evidence file, the first-call total of
+each variant before and after the cut, measured the same day with the same command, model and
+settings, so that the only difference between the two runs of a pair is the cut itself.
+
+#### Scenario: The descriptions are cut
+
+- **WHEN** the listed descriptions are shortened on a branch
+- **THEN** the evidence file holds two first-call totals, one loading the base commit's `bundles/` and one
+  loading the branch's, and their difference
+
+#### Scenario: A pair differs in more than the cut
+
+- **WHEN** the after run uses another model or another plugin set than the before run
+- **THEN** the pair is not a proof and is run again
