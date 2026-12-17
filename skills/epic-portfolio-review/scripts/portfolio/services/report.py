@@ -2,6 +2,9 @@
 import re
 
 from portfolio.models import Change, Report
+from portfolio.services import status
+
+CHECKS = (status.pf1,)  # each: (spine, history, roadmap) -> list of Flag
 
 
 def _collapse(lines):
@@ -26,4 +29,5 @@ def _row(change, spine, history, roadmap):
 
 def build_report(spine, history, roadmap):
     changes = tuple(sorted(_row(c, spine, history, roadmap) for c in spine.changes()))
-    return Report(changes=changes, trace_lines=history.trace_count())
+    flags = tuple(flag for check in CHECKS for flag in check(spine, history, roadmap))
+    return Report(changes=changes, flags=flags, trace_lines=history.trace_count())

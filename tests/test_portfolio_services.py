@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "skills/epic-portfolio-rev
 
 from portfolio import render  # noqa: E402
 from portfolio.models import Change, Flag, Line, Report, Skip  # noqa: E402
+from portfolio.services import status  # noqa: E402
 from portfolio.services.report import build_report  # noqa: E402
 
 
@@ -98,7 +99,8 @@ def test_report_columns():
         id="a", shaped="2026-12-01", last_touch="2026-12-02", ticked=1, tasks=2,
         last_run="run 1, 2026-12-01, 9.0/10, pass", recommended=1, position="wave 1",
         header="# EPIC: a not yet gated")
-    assert report.trace_lines == (4, 26) and report.flags == () and report.skips == ()
+    assert report.trace_lines == (4, 26) and report.skips == ()
+    assert [(f.check, f.change) for f in report.flags] == [("PF-1", "a")]  # "not yet gated" over a passed gate
 
 
 def tables(markdown):
@@ -134,6 +136,33 @@ def test_markdown_cut_keeps_evidence():
     assert "and 2 more (--json)" in markdown
     assert len(json.loads(render.as_json(report))["flags"]) == 12
     assert all(f["evidence"] for f in json.loads(render.as_json(report))["flags"])
+
+
+def flags_of(check, spine, history=None, roadmap=None):
+    return check(spine, history or FakeHistory(), roadmap or FakeRoadmap())
+
+
+def lines(path, *texts):
+    return [Line(path, n, text) for n, text in enumerate(texts, 1)]
+
+
+PASS = Line("gate.md", 3, "run 2, 2026-12-15, 9.0/10, pass (planner, inline)")
+FAIL = Line("gate.md", 5, "run 1, 2026-12-15, 8.5/10, fail (gate-runner)")
+
+
+def test_pf1_flags_a_header_behind_a_passed_gate():
+    spine = FakeSpine(
+        **{"dependency-lint": {"header": lines("dl/proposal.md", "<!-- STATUS: SHAPED. Plan attack and",
+                                               "     gate run 1 wait for the lead -->"), "last_run": PASS},
+           "evaluate-catalogue": {"header": lines("ec/proposal.md", "# EPIC", "", "text, not yet gated, more"),
+                                  "last_run": PASS},
+           "control-clean": {"header": lines("cc/proposal.md", "# EPIC", "PLAN gated, gate passed"), "last_run": PASS},
+           "failed": {"header": lines("f/proposal.md", "# EPIC: not gated"), "last_run": FAIL},
+           "no-log": {"header": lines("n/proposal.md", "# EPIC: not gated")}})
+    flags = flags_of(status.pf1, spine)
+    assert [(f.check, f.change) for f in flags] == [("PF-1", "dependency-lint"), ("PF-1", "evaluate-catalogue")]
+    assert flags[0].evidence == "dl/proposal.md:2; gate.md:3" and flags[1].evidence == "ec/proposal.md:3; gate.md:3"
+    assert "gate run 1 wait" in flags[0].detail and "run 2, 2026-12-15, 9.0/10, pass" in flags[0].detail
 
 
 def test_markdown_cuts_the_header_at_120_characters_and_json_does_not():

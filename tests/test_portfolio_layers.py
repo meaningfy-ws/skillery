@@ -42,7 +42,8 @@ def test_layers_import_downward():
     seen = list(modules())
     assert {layer for layer, _ in seen} >= {"models", "ports"}
     for layer, path in seen:
-        assert imported_layers(path) <= ALLOWED[layer], f"{path.name} imports {imported_layers(path)}"
+        outside = imported_layers(path) - {layer}  # a layer may import itself
+        assert outside <= ALLOWED[layer], f"{path.name} imports {outside}"
 
 
 def test_there_is_no_init_file():
