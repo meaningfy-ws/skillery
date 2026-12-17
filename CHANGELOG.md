@@ -12,12 +12,23 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-17
+
 ### Added
 
 - epic-portfolio-review: review all open EPICs together against a facts report
-  (`scripts/portfolio_facts.py`, read-only); merges and deferrals only on the owner's decision,
-  recorded with date and words; in `epic-planner` the review is the only separate session kind,
-  beside the one shaping-and-planning session.
+  (`scripts/portfolio_facts.py`, read-only: eight checks such as archived changes named as open,
+  work landed in an open change folder, a ticket a later commit fixed, each skipped check listed
+  with its reason); the overlap taxonomy and the deferral note, cluster brief and cluster record
+  templates; merges and deferrals only on the owner's decision, recorded with date and words.
+  Validated by the facts run and the fixture tests only: a real review with the owner and the
+  with-skill scoring have not run yet.
+
+### Changed
+
+- epic-planner: the portfolio review is the one separate session kind, beside the one
+  shaping-and-planning session; the planner still refuses to commit and advises the commit.
+  `epic-planning` and `spec-stewardship` name the new skill in their boundaries.
 
 ## [4.3.0] - 2026-12-17
 
