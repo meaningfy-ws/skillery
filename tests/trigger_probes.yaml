@@ -157,6 +157,12 @@ probes:
   - probe: "archive this completed change and merge its spec deltas into specs"
     expect: spec-stewardship
     near_miss_of: epic-planning
+  - probe: "review all the open EPICs for overlaps and stale status"
+    expect: epic-portfolio-review
+    near_miss_of: spec-stewardship
+  - probe: "groom the specs"
+    expect: spec-stewardship
+    near_miss_of: epic-portfolio-review
   - probe: "deploy a stack with docker compose and roll back if the health gate fails"
     expect: stack-operations
     near_miss_of: ci-cd-delivery

@@ -12,7 +12,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`epic-portfolio-review`](../../openspec/changes/epic-portfolio-review/proposal.md) | LARGE | none | delivering stage 2 of 3 | — | Review all open EPICs together against the repository's facts: clusters, overlaps, merges and deferrals on the owner's decision. |
+| 1 | [`epic-portfolio-review`](../../openspec/changes/epic-portfolio-review/proposal.md) | LARGE | none | delivering stage 3 of 3 | — | Review all open EPICs together against the repository's facts: clusters, overlaps, merges and deferrals on the owner's decision. |
 
 ## Deferred while development is halted
 
@@ -41,7 +41,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 ```mermaid
 flowchart LR
   subgraph g0["Now"]
-    n0["epic-portfolio-review<br/>delivering stage 2 of 3"]
+    n0["epic-portfolio-review<br/>delivering stage 3 of 3"]
   end
   subgraph g1["Deferred while development is halted"]
     n1["reference-graph<br/>candidate"]
@@ -63,7 +63,7 @@ gantt
   axisFormat %j
   todayMarker off
   section Now
-  epic-portfolio-review · delivering stage 2 of 3 :active, t0, 0, 5d
+  epic-portfolio-review · delivering stage 3 of 3 :active, t0, 0, 5d
   section Deferred while development is halted
   reference-graph · candidate :t1, 0, 1d
   roadmap-dates · gated 9.2 :t2, 0, 3d
