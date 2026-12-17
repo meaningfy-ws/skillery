@@ -72,10 +72,10 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
 
 ## Open todos
 
-- [ ] OQ-1 Owner validates DEC-1 to DEC-16, INV-1 to INV-5 and the corrections in `evidence/decisions-log.md`, and signs off the scenarios (`specs/`, 3.5).
-- [ ] OQ-2 Owner writes an approval row for the *with* arm (D-9), or accepts "not run" (RISK-4).
-- [ ] OQ-3 Lead adds the roadmap entry of `proposal.md` Impact.
-- [ ] OQ-4 Lead: check on `develop` the headers of `scenario-runner` and `commercial-portfolio`, which contradicted their gate logs at `f6274ee9`.
+- [x] OQ-1 Owner validates DEC-1 to DEC-16, INV-1 to INV-5 and the corrections in `evidence/decisions-log.md`, and signs off the scenarios (`specs/`, 3.5).
+- [x] OQ-2 Owner writes an approval row for the *with* arm (D-9), or accepts "not run" (RISK-4).
+- [x] OQ-3 Lead adds the roadmap entry of `proposal.md` Impact.
+- [x] OQ-4 Lead: check on `develop` the headers of `scenario-runner` and `commercial-portfolio`, which contradicted their gate logs at `f6274ee9`.
 
 ## Roadmap
 

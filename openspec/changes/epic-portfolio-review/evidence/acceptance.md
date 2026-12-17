@@ -13,3 +13,7 @@ Date: 2026-12-17. Run by the lead in an unattended session. Verdict: partly show
 - **The score of the traced session by hand on `S/expected.md`** (the *without* baseline) and **the *with* arm**: not run, no approval row (RISK-4, OQ-2).
 
 Task 3.9 is ticked on this record, by recommendation (D-29): the lead's part is done, and the owner's round is the acceptance the close asks for.
+
+## Owner's answer (2026-12-17)
+
+`accept epic-portfolio-review`, the *with* arm not run (OQ-2 closed as "not run"; RISK-4). OQ-1 closed: DEC-1 to DEC-16, INV-1 to INV-5 and the scenarios stand as accepted. OQ-3: the roadmap entry exists. OQ-4: `scenario-runner` is archived and `commercial-portfolio` reads deferred and ungated, as its log says. Verdict: accepted, partly demonstrated (facts report only).
