@@ -21,6 +21,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 ### Fixed
 
 - epic-delivery: `check-handover.py` finds a delivery `D-n` in `evidence/decisions-log.md` as well as `design.md` (#679), and accepts the regenerated roadmap pages in the note's commit (#680)
+- docs: the roadmap lead's prompt in `docs/environment/orca-bot.md` records a delivery `D-n` in `evidence/decisions-log.md`, as `epic-delivery` says, not in `design.md`
 - epic-delivery: the lead precheck uses the installed `skillery-roadmap` package when the watched repo has no `tools/roadmap`, and takes `--roadmap-cmd` (S-7); the lead automations are named and prompted after the repo, and the docs show one bot serving several repos (S-8)
 
 ### Changed
