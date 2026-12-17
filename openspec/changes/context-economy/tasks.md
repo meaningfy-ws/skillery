@@ -2,7 +2,7 @@
 
 ## 1. Stage 1: the bot's connectors off (DEC-3)
 
-- [ ] 1.1 Connectors off in the bot home, and its row in the bot page · D-1 · DEC-3 · small 2
+- [x] 1.1 Connectors off in the bot home, and its row in the bot page · D-1 · DEC-3 · small 2
   Files: `~/.orca/bots/skillery-lead/.claude/settings.json` (outside the repository), `docs/environment/orca-bot.md`
   Steps: INV-4's JSON comparison first, failing on an unchanged copy; the backup; the key; a row `Connectors in the session` in *App settings and connectors*; the change date in `evidence/decisions-log.md` (M-3 counts from the next day).
   Keep: the `hooks` block, the other `env` keys, `.bak-20261217`. Done when: the comparison prints exactly one added key and `python3 -m json.tool` accepts the file.
@@ -63,7 +63,7 @@ Each of 3.1 to 3.21 edits only the `description:` line of the files it names (`S
 
 <!-- Stage 1 first, so bot sessions feed M-3 while the rest is built. Stage 3's tasks share one
      builder (about 70 added lines, under small_stage.max_added_lines). One PR per stage. -->
-- [ ] 1.1
+- [x] 1.1
 - [ ] 2.1
 - [ ] 3.1 to 3.22
 - [ ] 4.1

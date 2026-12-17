@@ -66,6 +66,7 @@ The stale-hand-over guard (the `gh pr list` check before a stage starts) is the 
 | Bot | `skillery-lead`, agent `claude`, model `claude-sonnet-5-5` |
 | Each run | a new conversation (`--runs-in new`), results to the bot's chat (`--results-to chat`) |
 | Connector | GitHub, linked, with the Orca GitHub app installed on `meaningfy-ws/skillery`; no other connector |
+| Connectors in the session | The bot's Claude session loads no claude.ai connector, because `env` `ENABLE_CLAUDEAI_MCP_SERVERS` is `"false"` in the bot's `.claude/settings.json`. The GitHub connector row above is Orca's app link and is unaffected; the lead uses `gh`. To undo, restore the `settings.json.bak-20261217-ce` backup over `settings.json`. |
 | Local tools | `gh` signed in with push and merge rights on `meaningfy-ws/skillery`; `python3` on the path |
 | Worktree Location | the repository's own folder, `<repo>/.worktrees`, so that worktrees Orca makes sit beside the others |
 | Repo setup command | `make worktree-setup`, so that a worktree Orca makes links the virtual environment and installs the roadmap hooks (D-30) |
