@@ -1,25 +1,27 @@
-# Hand-over: phase-opponents, after stage 1
+# Hand-over: phase-opponents, after stage 2 (last stage)
 
 ## Done
-Stage 1 (tasks 1.1 to 1.7), PR #655: four `@manual` scenarios and six fixtures; §7 of
-`skills/guardrails/references/adversarial-reader.md` and the agent's description and input; two
-reader scenarios and two probes; `tests/test_phase_opponents.py` (`FILLED = ()`). Full gates
-(`make validate`, `make validate-spine`) green on 10c7d977; review skipped (small stage, about 22
-added lines); verifier pass, 0 findings. Roadmap pages regenerated. Merge: `merge-on: local-gates`.
+Stage 2 (tasks 2.1 to 2.7): `opponent` set in the release, documentation, devops, architecting and
+modelling workflows (D-1); the D-2 `fails` clauses for release `bump` and documentation `write`; the
+D-3 line in the four skills that place a read; `FILLED` holds the five names; the D-10 paragraph in
+`docs/development/workflows.md` and one Unreleased `CHANGELOG.md` line; the acceptance run in
+`evidence/acceptance.md` (four fresh `adversarial-reader` runs, all four quotations found, nothing on
+the sound ADR). Full gates (`make validate`, `make validate-spine`) green on a844a592; no review
+(small stage); merge: `merge-on: local-gates`, `ci-lanes: partial`.
 
 ## Decided since the PLAN
-D-11 (the §3 brief keeps its Review-profile criteria wording and adds the phase-read variant) and
-D-12 (`make worktree-setup` for the venv), in `evidence/decisions-log.md`.
+The architecture skill sat 342 bytes over its prose budget with the D-3 line; the lead trimmed
+existing prose in `skills/architecture/SKILL.md` (two Common-mistakes rows folded into step 3, small
+wording cuts) instead of listing the skill as over budget. Undo: restore those rows. RISK-1 did not
+fire: tasks 2.4 and 2.5 were kept.
 
 ## Open
 None.
 
 ## Next
-Stage 2, task 2.1: fill the five workflows and add each D-3 line, then docs and the acceptance run
-(2.6, 2.7). Read first: `tasks.md` §2, `design.md` D-1 to D-3, D-10, RISK-1. Run `make worktree-setup`
-in a fresh worktree.
+Close the EPIC: accept, docs, archive (the coordinator automation prepares the owner's acceptance
+report). Owner seeds from the acceptance run: check each docs-owed "updated with" claim by quoting
+the page; state each file's provenance in a generation read.
 
 ## Prompt
-Start on sonnet (guardrails §5). Act as the team lead. Deliver stage 2 of
-openspec/changes/phase-opponents from handover.md; it is the last stage, so accept, docs and archive
-follow in the same session.
+Close openspec/changes/phase-opponents: accept, docs-archive, archive.
