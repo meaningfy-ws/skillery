@@ -8,7 +8,7 @@ SCOPE = ("proposal.md", "design.md", "tasks.md", "handover.md")
 _DATE = r"\d{4}-\d{2}-\d{2}"
 _NUMBERED = re.compile(r"^##\s+\d+\.")
 _ANY_H2 = re.compile(r"^##\s")
-_TASK = re.compile(r"^\s*-\s+\[([ xX])\]\s*(\d+\.\d+)?")
+_TASK = re.compile(r"^\s*-\s+\[([ xX])\]\s*(\d+\.\d+[a-z]?\b)?")
 _RUN = re.compile(rf"run\s+\d+,\s*{_DATE}")
 
 

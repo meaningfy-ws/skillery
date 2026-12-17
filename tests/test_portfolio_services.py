@@ -236,12 +236,14 @@ def test_pf6_flags_a_folder_without_a_proposal():
 
 def test_pf8_flags_a_hand_over_that_names_a_ticked_task():
     nxt = lines("es/handover.md", "Task 1.5, the calibration, then 2.1 (not yet), see 4.2.1 and v1.50.",
-                "Version 11.5 and 1.5.2 are no tasks; 1.5.")
-    spine = FakeSpine(**{"evidence-scope": {"ticks": {"1.1": True, "1.5": True, "2.1": False}, "next": nxt},
+                "Version 11.5 and 1.5.2 are no tasks; 1.5.", "Tasks 3.0a done, 3.0c to re-run.")
+    spine = FakeSpine(**{"evidence-scope": {"ticks": {"1.1": True, "1.5": True, "2.1": False, "3.0a": True,
+                                                      "3.0c": False}, "next": nxt},
                          "control-clean": {"ticks": {"1.1": False}, "next": lines("cc/handover.md", "Task 1.1")}})
     flags = flags_of(status.pf8, spine)
     assert [(f.change, f.evidence, f.detail.split()[-1]) for f in flags] == [
-        ("evidence-scope", "es/handover.md:1", "1.5"), ("evidence-scope", "es/handover.md:2", "1.5")]
+        ("evidence-scope", "es/handover.md:1", "1.5"), ("evidence-scope", "es/handover.md:2", "1.5"),
+        ("evidence-scope", "es/handover.md:3", "3.0a")]  # a lettered task is its own task, 3.0c is not ticked
 
 
 def test_pf7_flags_a_cited_agent_or_skill_that_does_not_exist():

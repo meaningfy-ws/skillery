@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -179,6 +180,45 @@ def test_runs_are_read_only(fixture_repo):
     facts("--repo", str(fixture_repo))
     facts("--repo", str(fixture_repo), "--json")
     assert tree_digest(fixture_repo) == before
+
+
+# The full set of (check, change) flags on the fixture (D-1, DEC-9). A row without a comment is a seed row of
+# `inputs/qa.md` Q6; an extra carries its review: "reviewed: true" (a real disagreement the seed list lacked) or
+# "reviewed: accepted noise" (the owner reads the evidence column, design.md RISK-5, RISK-8).
+EXPECTED = {
+    ("PF-1", "dependency-lint"), ("PF-1", "evaluate-catalogue"),
+    ("PF-1", "commercial-portfolio"),  # reviewed: true (header "not gated" over a passed gate, OQ-4)
+    ("PF-1", "scenario-runner"),  # reviewed: true (header "not yet gated" over a passed gate, OQ-4)
+    ("PF-2", "roadmap-status-label"),
+    ("PF-3", "evidence-scope"),
+    ("PF-3", "commercial-portfolio"),  # reviewed: true (names `review-restructure`, archived since)
+    ("PF-3", "context-economy"),  # reviewed: true (names `agent-contract` as the EPIC it moved to)
+    ("PF-3", "dependency-lint"),  # reviewed: true (cites `skill-types` as a sibling)
+    ("PF-3", "evaluate-catalogue"),  # reviewed: true (names `review-restructure`, archived since)
+    ("PF-3", "scenario-runner"),  # reviewed: accepted noise (`--accept skill-types:DEC-4` is a CLI example)
+    ("PF-3", "workflow-contract"),  # reviewed: true (shares files with `skill-types`, archived since)
+    ("PF-4", "orca-binding"),
+    ("PF-4", "commercial-portfolio"), ("PF-4", "context-economy"), ("PF-4", "dependency-lint"),
+    ("PF-4", "evaluate-catalogue"), ("PF-4", "evidence-scope"), ("PF-4", "roadmap-status-label"),
+    ("PF-4", "scenario-runner"), ("PF-4", "workflow-contract"),  # reviewed: accepted noise (RISK-5, the list is long)
+    ("PF-5", "navigator-doc-stage-merge"),
+    ("PF-6", "stage-sessions"),
+    ("PF-7", "evidence-scope"),
+    ("PF-8", "evidence-scope"), ("PF-8", "commercial-portfolio"),
+    ("PF-8", "scenario-runner"),  # reviewed: true (Next sends the reader to task 3.0c, which tasks.md ticks)
+}
+
+
+def test_the_flags_on_the_fixture_are_the_pinned_set(fixture_repo):
+    flags = json.loads(facts("--repo", str(fixture_repo), "--json").stdout)["flags"]
+    assert {(f["check"], f["change"]) for f in flags} == EXPECTED
+    assert not [f for f in flags if f["change"] == "control-clean"]
+
+
+def test_every_flag_has_evidence(fixture_repo):
+    flags = json.loads(facts("--repo", str(fixture_repo), "--json").stdout)["flags"]
+    place = re.compile(r"^(\S+:\d+|[0-9a-f]{8} \S+|openspec/changes/\S+)(; \S+:\d+)?$")
+    assert flags and all(place.match(f["evidence"]) for f in flags), [f for f in flags if not place.match(f["evidence"])]
 
 
 def skipped(done):

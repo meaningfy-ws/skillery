@@ -42,8 +42,9 @@ def test_ticks_count_numbered_sections_only(repo, tmp_path):
     folder = tmp_path / "openspec/changes/c"
     folder.mkdir(parents=True)
     (folder / "proposal.md").write_text("# c\n")
-    (folder / "tasks.md").write_text("## 1. S\n\n- [x] 1.1 a\n- [ ] 1.2 b\n\n## Open todos\n\n- [x] OQ-1 c\n")
-    assert SpineAdapter(tmp_path).ticks("c") == {"1.1": True, "1.2": False}
+    (folder / "tasks.md").write_text("## 1. S\n\n- [x] 1.1 a\n- [ ] 1.2 b\n- [x] 1.3a c\n- [ ] 1.3b d\n\n"
+                                     "## Open todos\n\n- [x] OQ-1 c\n")
+    assert SpineAdapter(tmp_path).ticks("c") == {"1.1": True, "1.2": False, "1.3a": True, "1.3b": False}
     (folder / "tasks.md").unlink()
     assert SpineAdapter(tmp_path).ticks("c") == {}
 

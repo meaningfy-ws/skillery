@@ -46,7 +46,7 @@ def pf1(spine, history, roadmap):
     return flags
 
 
-_TASK_TOKEN = re.compile(r"(?<![\d.])(\d+\.\d+)(?!\d|\.\d)")
+_TASK_TOKEN = re.compile(r"(?<![\d.])(\d+\.\d+[a-z]?)(?!\w|\.\d)")  # 3.0a is its own task, 4.2.1 is no task
 
 
 def pf6(spine, history, roadmap):
