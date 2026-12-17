@@ -66,7 +66,7 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
   - Done when: `make lint` green, `epic-planning` under its size cap.
 - [x] 3.8 Add the README catalogue row and one Unreleased `CHANGELOG.md` line (review all open EPICs together against a facts report; merges and deferrals on the owner's decision); `make skill-inventory` · D-10 · small 0
   - Done when: `make validate` green.
-- [ ] 3.9 Acceptance demo by the lead, evidence only in `evidence/acceptance.md` · D-9 · DEC-10 · small 0
+- [x] 3.9 Acceptance demo by the lead, evidence only in `evidence/acceptance.md` · D-9 · DEC-10 · small 0
   - Steps: run `P` on `develop` and record the report; score the traced session by hand on `S/expected.md` (the *without* baseline); run the 3.5 scenarios by hand in a real review with the owner's round; the *with* arm only under an approval row, else "not run, no row" (RISK-4).
   - Done when: the report shows every seed-like row with evidence, the review ends at the applied decision.
 
@@ -81,7 +81,7 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
 
 - [x] 1.1 · 1.2 · 1.3
 - [x] 2.1 · 2.2 · 2.3 · 2.4 · 2.5 · 2.6 · 2.7 · 2.8 · 2.9 · 2.10 · 2.11 · 2.12 · 2.13 · 2.14 · 2.15
-- [ ] 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 3.8 · 3.9
+- [x] 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 3.8 · 3.9
 
 Stage sizes against `small_stage.max_added_lines` (150, tests and docs excluded): stage 1 about 125, stage 2 about 460 (holds 2.8), stage 3 about 2. No merge: 1 + 2 is over 150. Order 1, 2, 3.
 
