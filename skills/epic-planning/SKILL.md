@@ -197,11 +197,12 @@ The EPIC **freezes once shaped**. Two kinds of wrongness differ:
 ## Boundary & Related Skills
 
 **Owns:** the **authoring** practice — seed intake, elicitation, EPIC shaping (= `proposal.md`), the
-lightweight EPIC readiness check, and PLAN derivation (= `design.md` + `tasks.md`).
+EPIC readiness check, and PLAN derivation (= `design.md` + `tasks.md`).
 **Delegates:** PLAN scoring → `clarity-gate`; delivery of the gated PLAN → `epic-delivery`; the
 living-spec lifecycle (archive, grooming) → `spec-stewardship`; Gherkin → `bdd-gherkin`; code →
-`cosmic-python`; the doc-first build loop → external `stream-coding`; the texture of the narrative
-prose → `technical-writing` and `explanatory-writing`, cited, not restated.
+`cosmic-python`; the doc-first build loop → external `stream-coding`; prose texture →
+`technical-writing`, `explanatory-writing`, cited, not restated; a review of all open EPICs →
+`epic-portfolio-review`.
 **Not an EPIC:** a team's Shape Up work shape kept in a personal vault is a `work-shape` note
 (`vault-conventions`); it may feed an EPIC but is not one.
 **Related:** `clarity-gate`, `epic-delivery`, `spec-stewardship`, `bdd-gherkin`, `architecture`, `technical-writing`, `stream-coding` (external).

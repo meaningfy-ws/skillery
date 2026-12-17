@@ -19,6 +19,7 @@ served_by:
   skills:
   - epic-planning
   - epic-delivery
+  - epic-portfolio-review
   - session-retrospective
   - spec-stewardship
   - clarity-gate
