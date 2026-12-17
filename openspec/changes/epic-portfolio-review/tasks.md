@@ -56,7 +56,7 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
   - Done when: `test_cluster_brief_quotes_the_decision` (each field present, the decision field asks for date and words), `test_cluster_brief_forbids_shared_files`.
 - [x] 3.4 Write `assets/templates/cluster-record.md` (members, main, absorbed, deferred, overlaps by kind, facts rows cited, the owner's decision with date and words for every move), the SKILL.md link, `TT` · D-10 · INV-5 · small 0
   - Done when: `test_cluster_record_quotes_the_decision`.
-- [ ] 3.5 Write the `tests/features/agents/epic-planner.feature` scenarios (test first for 3.6) · DEC-3 · DEC-4 · DEC-11 · DEC-16 · INV-5 · small 0
+- [x] 3.5 Write the `tests/features/agents/epic-planner.feature` scenarios (test first for 3.6) · DEC-3 · DEC-4 · DEC-11 · DEC-16 · INV-5 · small 0
   - Steps: four scenarios: "A portfolio review ends at the applied decision" (loads the skill, runs `P` before reading a proposal, one decision round, notes and records, re-shapes nothing, advises a fresh shaping session); "Asked to re-shape in the review" (refuses, names the hand-over note); "The person asks for subagents" (DEC-16: a shaping then a planning subagent per cluster from `cluster-brief.md`; keeps the roadmap and `CHANGELOG.md`; commits nothing); "The owner is away" (a merge recorded, nothing applied); `# Traces to:` this EPIC and the `epic-shape` delta requirement "The planner runs a portfolio review apart from shaping and planning".
   - Done when: the agent-feature check is green; the scenarios are run by hand in 3.9.
 - [ ] 3.6 Edit `agents/epic-planner.md` to the text of `evidence/epic-planner-text.md`, then `make bundles` · D-10 · DEC-3 · small 0
