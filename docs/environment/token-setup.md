@@ -1,7 +1,7 @@
 # Token setup: keep sessions small
 
 Measured on 10–14 Dec 2026; the evidence is in
-[`openspec/changes/context-economy/evidence/`](../../openspec/changes/context-economy/evidence/).
+[`openspec/changes/archive/2026-12-17-context-economy/evidence/`](../../openspec/changes/archive/2026-12-17-context-economy/evidence/).
 This page says what to set and why; it carries no skill rule.
 
 ## Where the tokens go

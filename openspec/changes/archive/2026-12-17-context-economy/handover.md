@@ -14,7 +14,7 @@ The owner accepted the M-1 and M-2 misses as measured, with no further lever. Th
 none
 
 ## Next
-The close, after M-3 is recorded: re-run `python3 -I evidence/token_anatomy.py 2026-12-17 rows.json` after 2026-12-18 and record the median and n. Then the acceptance report on M-1 to M-3, then on the owner's `accept` the docs, the archive (`spec-stewardship`) and the close-out.
+The close PR carries the acceptance report, the archive and the regenerated pages; on its merge run the close-out (`scripts/closeout.py context-economy`). M-3 stays provisional (n = 0): after 2026-12-18 re-run `python3 -I token_anatomy.py 2026-12-17 rows.json` in the archived change's `evidence/` and record the median and n (follow-up line in `decisions-log.md`).
 
 ## Prompt
 Start on sonnet (guardrails §5). Act as the team lead. Run the close of openspec/changes/context-economy from handover.md: the acceptance report, then on the developer's `accept` the docs, the archive and the close-out.
