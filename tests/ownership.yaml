@@ -97,3 +97,10 @@ capabilities:
   - tag: proponent-opponent
     owner: guardrails
     claim_patterns: ["has a proponent and a fresh opponent"]
+  # epic-portfolio-review (D-10): the overlap kinds and the deferral note have one home.
+  - tag: overlap-taxonomy
+    owner: epic-portfolio-review
+    claim_patterns: ["Inverted dependency note", "Id-space collision"]
+  - tag: deferral-note
+    owner: epic-portfolio-review
+    claim_patterns: ["DEFERRED \\S+ by owner decision"]

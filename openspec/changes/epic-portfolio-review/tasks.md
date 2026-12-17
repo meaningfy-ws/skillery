@@ -47,7 +47,7 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
 
 ## 3. Stage 3: the method's assets, the agent, docs and acceptance (DEC-3 to DEC-5, DEC-10, DEC-11, DEC-16)
 
-- [ ] 3.1 Write `references/overlap-taxonomy.md` (nine kinds of `inputs/session-2026-12-16.md`, each with how found and resolved), `tests/ownership.yaml` rows (owner `epic-portfolio-review`: `overlap-taxonomy` `["Inverted dependency note", "Id-space collision"]`; `deferral-note` `["DEFERRED \\S+ by owner decision"]`), the SKILL.md link · D-10 · small 0
+- [x] 3.1 Write `references/overlap-taxonomy.md` (nine kinds of `inputs/session-2026-12-16.md`, each with how found and resolved), `tests/ownership.yaml` rows (owner `epic-portfolio-review`: `overlap-taxonomy` `["Inverted dependency note", "Id-space collision"]`; `deferral-note` `["DEFERRED \\S+ by owner decision"]`), the SKILL.md link · D-10 · small 0
   - Done when: `make lint` green, ownership check silent.
 - [ ] 3.2 Write `assets/templates/deferral-note.md` (a `decision:` line with the date and the owner's words, the `tasks.md` todos, R-0012), the SKILL.md link, `TT` · D-10 · INV-5 · small 0
   - Done when: `test_deferral_note_requires_the_decision`.

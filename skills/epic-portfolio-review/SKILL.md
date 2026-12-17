@@ -26,7 +26,8 @@ starting from facts that no status text can contradict, and ends at the owner's 
    reading any proposal. It prints the changes and the flags (PF-1 to PF-8), each with a file and
    line or a commit, and lists every check it skipped with the reason. `--json` holds all rows.
 2. **Diagnose.** Read what the report names. Group the EPICs into clusters; name each overlap by its
-   kind.
+   kind. Read [`references/overlap-taxonomy.md`](references/overlap-taxonomy.md) when you name an
+   overlap: it adds the nine kinds, how each is found and how it is resolved.
 3. **Decide.** One round with the owner: per cluster the main EPIC, what it absorbs, what is deferred;
    the status corrections.
 4. **Apply.** Corrections, deferral notes, roadmap moves, one hand-over note per cluster. The review
