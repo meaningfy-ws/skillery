@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Print the "Roadmap lead" automations for the owner to install (roadmap-lead D-7).
 
-Usage: lead-automation.py --repo-path <abs checkout> --workspace <selector> [--bot skillery-lead]
+Usage: lead-automation.py --repo-path <abs checkout> [--bot skillery-lead]
                           [--model claude-sonnet-5-5] [--github meaningfy-ws/skillery]
                           [--max-per-day 3] [--max-live 2]
 
 Prints one `orca automations create` per trigger (a merged pull request, then an hourly tick), the same
 prompt and the same precheck in both, separated by a blank line. It prints and never runs: the owner
 installs the commands. `pr_merged` takes no base filter (spike L-4), so the precheck alone guards the base.
+No `--workspace`: Orca 1.4.312 refuses it with `--bot`, and a bot's automation runs in the bot's folder.
 Exit 2 with one stderr line on a usage error. Standard library only.
 """
 
@@ -19,12 +20,14 @@ from pathlib import Path
 PROMPT = "Act as the roadmap lead: follow skills/epic-delivery/references/roadmap-lead.md; unattended run."
 _CACHE = '"$HOME"/.claude/plugins/cache/meaningfy-skillery'
 # Newest installed plugin versions, as the hook commands of docs/environment/orca-bot.md resolve them.
-# A missing plugin exits 1, which Orca records as a skipped run.
+# A missing plugin exits 1, which Orca records as a skipped run. The checkout's own `.venv` runs the
+# precheck when it has one: the roadmap code needs PyYAML, which a bare `python3` may lack.
 _PRECHECK = (
     "b=$(ls -d {cache}/meaningfy-building/*/ 2>/dev/null | sort -V | tail -n 1); "
     "c=$(ls -d {cache}/meaningfy-core/*/ 2>/dev/null | sort -V | tail -n 1); "
     '[ -n "$b" ] && [ -n "$c" ] || exit 1; '
-    'exec python3 -I "${{b}}skills/epic-delivery/scripts/lead-precheck.py" --repo {repo} '
+    'p={repo}/.venv/bin/python; [ -x "$p" ] || p=python3; '
+    'exec "$p" -I "${{b}}skills/epic-delivery/scripts/lead-precheck.py" --repo {repo} '
     '--claim-script "${{c}}skills/meaningfy-git-workflow/scripts/worktree_claim.py" '
     "--max-per-day {per_day} --max-live {live}"
 )
@@ -51,7 +54,7 @@ def precheck(repo: str, per_day: int, live: int) -> str:
 def render(args) -> str:
     pre = precheck(args.repo_path, args.max_per_day, args.max_live)
     common = ["orca", "automations", "create", "--bot", args.bot, "--agent", "claude", "--model", args.model,
-              "--runs-in", "new", "--results-to", "chat", "--workspace", args.workspace]
+              "--runs-in", "new", "--results-to", "chat"]
     tail = ["--precheck", pre, "--prompt", PROMPT]
     triggers = [
         ("Roadmap lead: merge", ["--on", f"github.pr_merged in={args.github}"]),
@@ -70,7 +73,6 @@ def render(args) -> str:
 def main(argv=None) -> int:
     p = Usage(description=__doc__.splitlines()[0])
     p.add_argument("--repo-path", required=True, help="absolute path of the skillery checkout the precheck reads")
-    p.add_argument("--workspace", required=True, help="Orca selector of the folder the runs work in")
     p.add_argument("--bot", default="skillery-lead")
     p.add_argument("--model", default="claude-sonnet-5-5")
     p.add_argument("--github", default="meaningfy-ws/skillery")
