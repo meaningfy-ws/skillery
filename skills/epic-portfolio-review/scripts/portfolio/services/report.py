@@ -19,7 +19,7 @@ def _row(change, spine, history, roadmap):
         tasks=len(ticks),
         last_run=run.text if run else "",
         recommended=len(spine.recommendation_lines(change)),
-        position=roadmap.position(change),
+        position=roadmap.position(change) if roadmap else "",
         header=_collapse(spine.header(change)),
     )
 

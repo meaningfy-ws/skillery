@@ -1,5 +1,4 @@
 """The portfolio facts adapters read the replayed fixture (epic-portfolio-review D-2, D-4, D-7, D-11)."""
-import hashlib
 import os
 import subprocess
 import sys
@@ -10,7 +9,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / "skills/epic-portfolio-review/scripts"))
 sys.path.insert(0, str(Path(__file__).parent))
 
-from test_portfolio_facts import git, replay_into  # noqa: E402
+from test_portfolio_facts import git, replay_into, tree_digest  # noqa: E402
 
 from portfolio.adapters.git import GitAdapter  # noqa: E402
 from portfolio.adapters.spine import SpineAdapter  # noqa: E402
@@ -22,15 +21,6 @@ def repo(tmp_path_factory):
     folder = tmp_path_factory.mktemp("fixture")
     assert replay_into(folder).returncode == 0
     return folder / "repo"
-
-
-def tree_digest(root):
-    """One digest of every file under root, `.git` included."""
-    digest = hashlib.sha256()
-    for path in sorted(p for p in root.rglob("*") if p.is_file()):
-        digest.update(str(path.relative_to(root)).encode())
-        digest.update(path.read_bytes())
-    return digest.hexdigest()
 
 
 # --- SpineAdapter ---

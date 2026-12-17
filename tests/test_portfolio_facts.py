@@ -1,10 +1,13 @@
 """The portfolio-review fixture replays into a repository at commit f6274ee9 (epic-portfolio-review D-1)."""
+import hashlib
 import json
 import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 INPUT = Path(__file__).parent / "scenarios/meaningfy-building/epic-portfolio-review/review-f6274ee9/input"
 
@@ -128,6 +131,53 @@ def test_an_escaping_path_exits_1_and_writes_nothing(tmp_path):
         done = run_replay(folder, folder)
         assert done.returncode == 1 and done.stderr
         assert sorted(p.name for p in folder.iterdir()) == ["history.json", "replay.py"]
+
+
+def tree_digest(root):
+    """One digest of every file under root, `.git` included."""
+    digest = hashlib.sha256()
+    for path in sorted(p for p in Path(root).rglob("*") if p.is_file()):
+        digest.update(str(path.relative_to(root)).encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+# --- the entrypoint, end to end on the fixture (epic-portfolio-review D-2, INV-1, INV-2) ---
+
+FACTS = Path(__file__).parent.parent / "skills/epic-portfolio-review/scripts/portfolio_facts.py"
+
+
+def facts(*args):
+    return subprocess.run([sys.executable, str(FACTS), *args], capture_output=True, text=True)
+
+
+@pytest.fixture(scope="module")
+def fixture_repo(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("facts")
+    assert replay_into(folder).returncode == 0
+    return folder / "repo"
+
+
+def test_no_spine_exits_2(tmp_path):
+    done = facts("--repo", str(tmp_path))
+    assert done.returncode == 2 and "openspec/changes" in done.stderr and done.stdout == ""
+    assert facts("--no-such-flag").returncode == 2
+
+
+def test_two_runs_are_byte_equal(fixture_repo):
+    for extra in ([], ["--json"]):
+        one, two = facts("--repo", str(fixture_repo), *extra), facts("--repo", str(fixture_repo), *extra)
+        assert one.returncode == 0 and one.stdout == two.stdout and one.stdout
+    assert "# Portfolio facts" in facts("--repo", str(fixture_repo)).stdout
+    ids = [c["id"] for c in json.loads(facts("--repo", str(fixture_repo), "--json").stdout)["changes"]]
+    assert ids == sorted(ids) and "evidence-scope" in ids
+
+
+def test_runs_are_read_only(fixture_repo):
+    before = tree_digest(fixture_repo)
+    facts("--repo", str(fixture_repo))
+    facts("--repo", str(fixture_repo), "--json")
+    assert tree_digest(fixture_repo) == before
 
 
 def test_a_dangling_symlink_repo_exits_1_without_a_traceback(tmp_path):
