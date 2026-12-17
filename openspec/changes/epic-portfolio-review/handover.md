@@ -10,9 +10,10 @@ DEC-16, RISK-1 to RISK-5), `inputs/`, spec deltas `epic-portfolio-review` and `e
 Owner resumed the EPIC (it had been dropped the same day) on `feature/epic-portfolio-review`, the
 roadmap entry added. Owner decisions: keep the facts script; every script built here follows
 Meaningfy coding practice and clean architecture (rule P-0013), so the script is layered (D-11) and
-stage 2 was rewritten and renumbered (2.1 to 2.12). Issue #691 (test and refactor the existing
-scripts) is the separate, later work. **Gate run 3 on the revised PLAN: 8.4/10, fail**
-(`evidence/clarity-gate.md`): the PLAN is not ready to build.
+stage 2 was rewritten and renumbered (2.1 to 2.15). Issue #691 (test and refactor the existing
+scripts) is the separate, later work. Gate on the revised PLAN: run 3 8.4/10 fail (independent
+reader), its eight gaps fixed, run 4 9.0/10 pass (planner inline, own estimate; the reader allows one
+scoring) in `evidence/clarity-gate.md`.
 
 ## Decided since the PLAN
 The owner decisions of "Resumed". The PLAN's corrections to the EPIC are folded into DEC-8, DEC-10, DEC-16 and D-10 (the
@@ -26,12 +27,10 @@ the traced session scored by hand; per cluster a shaping, then a planning subage
 - Lead: OQ-3 the roadmap entry; OQ-4 the `scenario-runner` and `commercial-portfolio` headers.
 
 ## Next
-Fix the eight gaps of run 3 in the PLAN, then gate run 4 (inline, on those gaps), then stage 1, task
-1.1: `history.json`, `replay.py` and their tests. Read first: `evidence/clarity-gate.md` run 3,
-`tasks.md` stage 2, `design.md` D-11.
+Stage 1, task 1.1: `history.json`, `replay.py` and their tests. Read first: `tasks.md` stage 1,
+`design.md` D-1, D-9; stage 2 is layered by D-11 and rule P-0013.
 
 ## Prompt
-Start on opus (guardrails §5). Act as the epic-planner of openspec/changes/epic-portfolio-review:
-fix the gaps listed under run 3 in evidence/clarity-gate.md, rerun the gate on them, and ask for
-/compact at the boundary. Only when the gate passes, the team-lead starts stage 1 from task 1.1
-(load epic-delivery, follow its stage loop). No model runs.
+Start on opus (guardrails §5). Act as the team-lead of stage 1 of
+openspec/changes/epic-portfolio-review: read handover.md and tasks.md, load epic-delivery, and follow
+its stage loop from task 1.1. No model runs.
