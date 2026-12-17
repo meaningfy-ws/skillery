@@ -64,7 +64,7 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
   - Done when: `make lint` green; the 3.5 scenarios trace to the text.
 - [x] 3.7 Add one line each to `## Boundary & Related Skills` of `skills/spec-stewardship/SKILL.md` and `skills/epic-planning/SKILL.md` naming `epic-portfolio-review` (reviewing all open EPICs together), then `make bundles` · D-10 · small 2
   - Done when: `make lint` green, `epic-planning` under its size cap.
-- [ ] 3.8 Add the README catalogue row and one Unreleased `CHANGELOG.md` line (review all open EPICs together against a facts report; merges and deferrals on the owner's decision); `make skill-inventory` · D-10 · small 0
+- [x] 3.8 Add the README catalogue row and one Unreleased `CHANGELOG.md` line (review all open EPICs together against a facts report; merges and deferrals on the owner's decision); `make skill-inventory` · D-10 · small 0
   - Done when: `make validate` green.
 - [ ] 3.9 Acceptance demo by the lead, evidence only in `evidence/acceptance.md` · D-9 · DEC-10 · small 0
   - Steps: run `P` on `develop` and record the report; score the traced session by hand on `S/expected.md` (the *without* baseline); run the 3.5 scenarios by hand in a real review with the owner's round; the *with* arm only under an approval row, else "not run, no row" (RISK-4).
