@@ -70,11 +70,11 @@ Tasks 4.5 to 4.8 touch no code symbol (skill text, a text test, features): no im
 
 ## 6. Stage 6: the check-scope text measured and settled (DEC-22, 23, 27; A-3)
 
-- [ ] 6.1 Gate: row `A-3` in `inputs/approvals.md`: seven columns, scope `c-1, c-2, c-3, c-4, c-5`, model `claude-haiku-5-5`, `Cap` and ceiling as OQ-11 (owner, X-12) (D-13). **Accept:** the dated row
-- [ ] 6.2 Build both plugins from one commit X after stage 4 (D-34). F, the ten files: `skills/epic-delivery/assets/templates/builder-brief.md`, `skills/epic-delivery/references/team-and-briefs.md`, `skills/epic-planning/SKILL.md`, `skills/formal-reasoning/SKILL.md`, `skills/guardrails/SKILL.md`, `skills/guardrails/references/subagent-reports.md`, `skills/linkml-engineering/SKILL.md`, `skills/stage-check/SKILL.md`, `skills/test-strategy/SKILL.md`, `skills/test-strategy/references/check-scope.md`. INV-5's row in `evidence/check-scope.md`: X, the `git log` check, CLI version, `diff -rq` listing only files of F. No spend. **Accept:** the row; a mismatch is the D-n of D-34 before any run
-- [ ] 6.3 Under `A-3`: *before*, one call, 15 runs (D-34); spent summed after the call; upload as `evidence-scope before`. **Accept:** five rows, passes out of 3, cost with judge; spent ≤ the ceiling
-- [ ] 6.4 Under `A-3`: *after*, one call, 15 runs; reruns from the reserve as the error matrix says; a person's reading beside each grade; upload as `evidence-scope after`. **Accept:** the *after* column; total spent ≤ the ceiling, stated
-- [ ] 6.5 Verdicts per D-35: a D-n per case in `evidence/decisions-log.md`; "not measured" for `evidence-scope` D-7's untested lines, in `evidence/check-scope.md`. **Accept:** a verdict per case
+- [x] 6.1 Gate: row `A-3` in `inputs/approvals.md`: seven columns, scope `c-1, c-2, c-3, c-4, c-5`, model `claude-haiku-5-5`, `Cap` and ceiling as OQ-11 (owner, X-12) (D-13). **Accept:** the dated row
+- [x] 6.2 (mismatch, D-43) Build both plugins from one commit X after stage 4 (D-34). F, the ten files: `skills/epic-delivery/assets/templates/builder-brief.md`, `skills/epic-delivery/references/team-and-briefs.md`, `skills/epic-planning/SKILL.md`, `skills/formal-reasoning/SKILL.md`, `skills/guardrails/SKILL.md`, `skills/guardrails/references/subagent-reports.md`, `skills/linkml-engineering/SKILL.md`, `skills/stage-check/SKILL.md`, `skills/test-strategy/SKILL.md`, `skills/test-strategy/references/check-scope.md`. INV-5's row in `evidence/check-scope.md`: X, the `git log` check, CLI version, `diff -rq` listing only files of F. No spend. **Accept:** the row; a mismatch is the D-n of D-34 before any run
+- [x] 6.3 (skipped, D-43) Under `A-3`: *before*, one call, 15 runs (D-34); spent summed after the call; upload as `evidence-scope before`. **Accept:** five rows, passes out of 3, cost with judge; spent ≤ the ceiling
+- [x] 6.4 (skipped, D-43) Under `A-3`: *after*, one call, 15 runs; reruns from the reserve as the error matrix says; a person's reading beside each grade; upload as `evidence-scope after`. **Accept:** the *after* column; total spent ≤ the ceiling, stated
+- [x] 6.5 (D-44) Verdicts per D-35: a D-n per case in `evidence/decisions-log.md`; "not measured" for `evidence-scope` D-7's untested lines, in `evidence/check-scope.md`. **Accept:** a verdict per case
 
   | Case | What it can remove (`evidence-scope` D-7) | Task | Files | Spec delta |
   |---|---|---|---|---|
@@ -83,11 +83,11 @@ Tasks 4.5 to 4.8 touch no code symbol (skill text, a text test, features): no im
   | C-3 | the sentence on tuned scores | 6.8 | `test-strategy/SKILL.md` | `specs/test-strategy` |
   | C-4 | the mistake row on references | 6.8 | `test-strategy/references/check-scope.md` | `specs/test-strategy` |
 
-- [ ] 6.6 C-1 or C-5 removes: the line from both `skills/guardrails/` files and its assertion from `tests/test_check_scope.py`; else ticked "kept" (D-35) · small 0
-- [ ] 6.7 C-2 removes one or more of its three items: each removed item's line from `skills/stage-check/SKILL.md` and its assertion from `tests/test_check_scope.py`; else ticked "kept" (D-35) · small 0
-- [ ] 6.8 C-3 or C-4 removes: its line from the `skills/test-strategy/` file of the table and its assertion from `tests/test_check_scope.py`; else ticked "kept" (D-35) · small 0
-- [ ] 6.9 The spec delta of each removal (table): the requirement or scenario that states the removed line, removed (D-35). **Accept:** `openspec validate scenario-runner --strict` green
-- [ ] 6.10 `CHANGELOG.md`: the `6c68f77a` entry matched to what stayed; `make validate` green · small 0
+- [x] 6.6 (kept, D-44) C-1 or C-5 removes: the line from both `skills/guardrails/` files and its assertion from `tests/test_check_scope.py`; else ticked "kept" (D-35) · small 0
+- [x] 6.7 (kept, D-44) C-2 removes one or more of its three items: each removed item's line from `skills/stage-check/SKILL.md` and its assertion from `tests/test_check_scope.py`; else ticked "kept" (D-35) · small 0
+- [x] 6.8 (kept, D-44) C-3 or C-4 removes: its line from the `skills/test-strategy/` file of the table and its assertion from `tests/test_check_scope.py`; else ticked "kept" (D-35) · small 0
+- [x] 6.9 (no removal) The spec delta of each removal (table): the requirement or scenario that states the removed line, removed (D-35). **Accept:** `openspec validate scenario-runner --strict` green
+- [x] 6.10 `CHANGELOG.md`: the `6c68f77a` entry matched to what stayed; `make validate` green · small 0
 
 ## Open todos
 
@@ -108,7 +108,7 @@ Tasks 4.5 to 4.8 touch no code symbol (skill text, a text test, features): no im
 ## Roadmap
 
 - [x] 1.1 to 1.12 · 2.1 to 2.3 · 3.0a to 3.11 · 4.1
-- [ ] 4.2 to 4.8 · 5.1 to 5.7 · 6.1 to 6.10
+- [x] 4.2 to 4.8 · 5.1 to 5.7 · 6.1 to 6.10
 
 ## Verification
 
