@@ -8,14 +8,11 @@ and nothing was merged in this session (owner's instruction): the owner or the n
 PR and merges it. No model ran.
 
 ## Decided since the PLAN
-D-12, D-13, D-14 (evidence/decisions-log.md, Delivery decisions): the three PLAN files were cut by
-4.2 KB to meet the LARGE budget and sit 33 bytes under it.
+D-12 to D-15 (evidence/decisions-log.md, Delivery decisions): the three PLAN files were cut by
+4.2 KB to meet the LARGE budget and sit 33 bytes under it; stages 2 and 3 add no text to them (D-15).
 
 ## Open
-- Stage 1 is not merged: open its PR before stage 2 starts (`merge-on: local-gates`).
-- `tasks.md` + `design.md` + `proposal.md` hold no more room (32,735 of 32,768 bytes): stage 2 and 3
-  must not grow them; cut or raise the budget first.
-- Owner items stay in `tasks.md` *Open todos* (OQ-1 to OQ-4).
+none
 
 ## Next
 Stage 2, task 2.1. Read first: `tasks.md` stage 2, `design.md` decisions on the skill, the layers (rule P-0013) and the report.
