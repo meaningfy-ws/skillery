@@ -23,6 +23,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - workflows: every phase of the release, documentation, devops, architecting and modelling workflows names a real opponent (a covering `cold-reader` read or `{human: developer}`), and the adversarial reader also runs where a methodology skill places a phase read (`openspec/changes/phase-opponents`)
 - epic-planning: a draft plan pull request no longer starts planning; the bot merges it once the
   owner marks it ready.
+- tests: `make test` and CI run the suite in parallel (`pytest -n auto`); locally about 4 min to
+  under 1 min.
 
 ## [4.2.1] - 2026-12-17
 
