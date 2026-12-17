@@ -35,7 +35,7 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
   - Done when: on the fixture, the issue entries of `openspec/roadmap.yaml` come back as models; the file is not written.
 - [x] 2.11 Add PF-5 to `services/tickets.py` and `TS` · D-6 · D-11 · small 25
   - Done when, on fakes: `navigator-doc-stage-merge` with `201ac9a5` and the deleted line; `changelog-session-highlight` not flagged although `401c3f21` edits `CHANGELOG.md`.
-- [ ] 2.12 Add PF-6 and PF-8 to `services/status.py`, PF-7 to `services/references.py`, and `TS` · D-7 · D-11 · small 40
+- [x] 2.12 Add PF-6 and PF-8 to `services/status.py`, PF-7 to `services/references.py`, and `TS` · D-7 · D-11 · small 40
   - Done when, on fakes: `stage-sessions` (PF-6, no other row), `checker.feature` in `evidence-scope` (PF-7), `evidence-scope` 1.5 (PF-8); `skills/control-probe/` not flagged.
 - [ ] 2.13 The adapters raise `Unavailable(reason)`: `git.py` (no binary, no commit, top level differs), `roadmap.py` (no file, no `yaml`, position through `skillery_roadmap`), and extend `TA` · D-8 · D-11 · INV-4 · small 25
   - Done when: one case each: no roadmap file, `yaml` hidden (a `yaml/__init__.py` raising `ImportError` first on `PYTHONPATH`), no `.git`, a copy without `.git` inside another repository, `skillery_roadmap` hidden.

@@ -46,6 +46,27 @@ def pf1(spine, history, roadmap):
     return flags
 
 
+_TASK_TOKEN = re.compile(r"(?<![\d.])(\d+\.\d+)(?!\d|\.\d)")
+
+
+def pf6(spine, history, roadmap):
+    """A folder under `changes/` without a `proposal.md` (D-7)."""
+    return [Flag("PF-6", name, f"openspec/changes/{name}/", "folder has no proposal.md")
+            for name in spine.folders_without_proposal()]
+
+
+def pf8(spine, history, roadmap):
+    """The hand-over's `## Next` names a task that is already ticked (D-7)."""
+    flags = []
+    for change in spine.changes():
+        ticks = spine.ticks(change)
+        for line in spine.handover_next(change):
+            for task in dict.fromkeys(_TASK_TOKEN.findall(line.text)):
+                if ticks.get(task):
+                    flags.append(Flag("PF-8", change, line.where, f"hand-over Next names ticked task {task}"))
+    return flags
+
+
 def _last_task_line(spine, change, task):
     pattern = re.compile(rf"^\s*-\s+\[[xX]\]\s*{re.escape(task)}\b")
     found = [line for line in spine.scope_text(change) if line.path.endswith("/tasks.md") and pattern.match(line.text)]

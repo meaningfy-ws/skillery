@@ -43,6 +43,28 @@ def pf3(spine, history, roadmap):
     return out
 
 
+_CITED = (re.compile(r"agents/([\w-]+)\.md"), re.compile(r"tests/features/agents/([\w-]+)\.feature"),
+          re.compile(r"skills/([\w-]+)/"))
+_NEW = re.compile(r"\b(new|creates?|created|adds?)\b", re.IGNORECASE)
+
+
+def pf7(spine, history, roadmap):
+    """A cited agent or skill that exists nowhere and is not announced as new on its line (D-7, RISK-9)."""
+    known = set(spine.skill_names()) | set(spine.agent_names())
+    flags = []
+    for change in spine.changes():
+        seen = set()
+        for line in spine.scope_text(change):
+            if _NEW.search(line.text):
+                continue
+            for pattern in _CITED:
+                for name in pattern.findall(line.text):
+                    if name not in known and name != change and (name, line.where) not in seen:
+                        seen.add((name, line.where))
+                        flags.append(Flag("PF-7", change, line.where, f"{name} is cited but no such agent or skill exists"))
+    return flags
+
+
 def pf4(spine, history, roadmap):
     """A sibling is named nowhere in the change's scope."""
     out = []

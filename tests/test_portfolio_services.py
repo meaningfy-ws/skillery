@@ -14,8 +14,9 @@ from portfolio.services.report import build_report  # noqa: E402
 class FakeSpine:
     """Rows per change id; every port method answers from them."""
 
-    def __init__(self, archive=(), names=(), **rows):
+    def __init__(self, archive=(), names=(), agents=(), folders=(), **rows):
         self.rows, self.archive, self.names = rows, list(archive), list(names)
+        self.agents, self.folders = list(agents), list(folders)
 
     def _row(self, change, key, default):
         return self.rows.get(change, {}).get(key, default)
@@ -42,7 +43,7 @@ class FakeSpine:
         return self._row(change, "next", [])
 
     def folders_without_proposal(self):
-        return []
+        return self.folders
 
     def archived(self):
         return self.archive
@@ -51,7 +52,7 @@ class FakeSpine:
         return self.names
 
     def agent_names(self):
-        return []
+        return self.agents
 
     def mod_names(self):
         return []
@@ -185,6 +186,33 @@ def test_pf2_flags_work_landed_in_an_open_folder():
     assert [(f.change, f.evidence) for f in flags] == [("all-ticked", "at/tasks.md:3"),
                                                       ("roadmap-status-label", "a1b2c3d4 tools/roadmap/derive.py")]
     assert "all 2 tasks ticked" in flags[0].detail and "a1b2c3d4" in flags[1].detail
+
+
+def test_pf6_flags_a_folder_without_a_proposal():
+    flags = flags_of(status.pf6, FakeSpine(folders=["stage-sessions"], a={}))
+    assert [(f.check, f.change, f.evidence) for f in flags] == [("PF-6", "stage-sessions", "openspec/changes/stage-sessions/")]
+
+
+def test_pf8_flags_a_hand_over_that_names_a_ticked_task():
+    nxt = lines("es/handover.md", "Task 1.5, the calibration, then 2.1 (not yet), see 4.2.1 and v1.50.",
+                "Version 11.5 and 1.5.2 are no tasks; 1.5.")
+    spine = FakeSpine(**{"evidence-scope": {"ticks": {"1.1": True, "1.5": True, "2.1": False}, "next": nxt},
+                         "control-clean": {"ticks": {"1.1": False}, "next": lines("cc/handover.md", "Task 1.1")}})
+    flags = flags_of(status.pf8, spine)
+    assert [(f.change, f.evidence, f.detail.split()[-1]) for f in flags] == [
+        ("evidence-scope", "es/handover.md:1", "1.5"), ("evidence-scope", "es/handover.md:2", "1.5")]
+
+
+def test_pf7_flags_a_cited_agent_or_skill_that_does_not_exist():
+    scope_ = lines("es/design.md",
+                   "the `agents/verifier.md` agent and `skills/epic-delivery/SKILL.md` exist",
+                   "wire `tests/features/agents/checker.feature` to the planner",
+                   "New skill `skills/control-probe/` and it creates agents/helper.md",
+                   "a nested `skills/outer/inner/x.md` path reads outer",
+                   "the change itself skills/evidence-scope/ is no other name")
+    spine = FakeSpine(names=["epic-delivery"], agents=["verifier"], **{"evidence-scope": {"scope": scope_}})
+    flags = flags_of(references.pf7, spine)
+    assert [(f.evidence, f.detail.split()[0]) for f in flags] == [("es/design.md:2", "checker"), ("es/design.md:4", "outer")]
 
 
 def test_pf5_flags_a_ticket_a_later_commit_fixed():

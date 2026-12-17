@@ -4,7 +4,7 @@ import re
 from portfolio.models import Change, Flag, Report, Skip
 from portfolio.services import references, status, tickets
 
-CHECKS = (status.pf1, status.pf2, references.pf3, references.pf4, tickets.pf5)  # each: (spine, history, roadmap) -> list of Flag and Skip
+CHECKS = (status.pf1, status.pf2, references.pf3, references.pf4, tickets.pf5, status.pf6, references.pf7, status.pf8)  # each: (spine, history, roadmap) -> list of Flag and Skip
 
 
 def _collapse(lines):
