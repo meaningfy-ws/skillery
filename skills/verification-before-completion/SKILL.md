@@ -1,6 +1,6 @@
 ---
 name: verification-before-completion
-description: "Use this skill before you say that work is done, fixed or passing, and before you commit, open a PR, hand over or accept a subagent's report: run the command that proves the claim, read its output, then claim. Triggers: done, fixed, passes, ready to commit, should work, evidence before claims."
+description: "Use before you say that work is done, fixed or passing, and before you commit, open a PR or accept a subagent's report: run the command that proves the claim, read its output, then claim. Triggers: done, fixed, passes, ready to commit."
 license: Apache 2.0
 metadata:
   purpose: software-development

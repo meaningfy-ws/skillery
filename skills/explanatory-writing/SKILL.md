@@ -1,6 +1,6 @@
 ---
 name: explanatory-writing
-description: Apply explanatory craft so explainer prose reads clearly, with a controlling metaphor and a concrete example per claim. Trigger on "make this explainer clearer", "why does this read flat", "write a blog-style explanation", "add a worked example or metaphor". Not document structure (executive-communication).
+description: Apply explanatory craft so explainer prose reads clearly, with a controlling metaphor. Trigger on "make this explainer clearer", "why does this read flat", "add a worked example or metaphor". Not document structure (executive-communication).
 license: Apache 2.0
 metadata:
   purpose: content

@@ -1,6 +1,6 @@
 ---
 name: semantic-consulting-coach
-description: Use when someone running a semantic-technologies or data consulting business (ontologies, knowledge graphs, MDM) wants to think through a service-design, pricing, partnering, B2B sale, B2G tender or negotiation decision before committing. Not for building delivery artefacts (an ontology).
+description: Use when someone running a semantic-technologies or data consulting business wants to think through a service-design, pricing, partnering, tender or negotiation decision before committing. Not for building delivery artefacts (an ontology).
 license: Apache 2.0
 metadata:
   version: "1.0.0"

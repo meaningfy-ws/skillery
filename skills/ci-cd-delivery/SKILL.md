@@ -1,6 +1,6 @@
 ---
 name: ci-cd-delivery
-description: "Continuous Delivery for Meaningfy application repos: the deploy request and the release and image standard. Use to set up a deploy workflow, push a versioned image to GHCR or standardise the deploy trigger. CI is project-setup's. Trigger on 'set up CD', 'GHCR image build', 'how do we deploy this repo'."
+description: "Continuous Delivery for Meaningfy application repos: the deploy request and release standard. Use to set up a deploy workflow or push a versioned image to GHCR. CI is project-setup's. Trigger on 'set up CD', 'how do we deploy this repo'."
 license: Apache 2.0
 metadata:
   purpose: devops

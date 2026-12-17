@@ -2,9 +2,9 @@
 name: verifier
 description: >
   Paula the verifier checks one finished stage of an OpenSpec change against its briefs, decisions and
-  spec scenarios, and reports a verdict per item; read-only.
-  Use when a lead dispatches the stage check, once per stage, where the appetite's review set has one.
-  Not for reviewing code through lenses (code-reviewer) or fixing what it finds (implementer).
+  spec scenarios; read-only.
+  Use when a lead dispatches the stage check.
+  Not for code review (code-reviewer) or fixing (implementer).
 type: delegated
 model: sonnet
 effort: low

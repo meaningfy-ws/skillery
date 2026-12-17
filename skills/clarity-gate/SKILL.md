@@ -1,6 +1,6 @@
 ---
 name: clarity-gate
-description: "Quality gate for specifications before they drive implementation. Use to score a spec or EPIC against a checklist (it must reach 9/10) and surface hidden assumptions. Trigger on 'score this spec', 'is this spec ready', 'run the clarity gate', 'check this EPIC before implementation'."
+description: "Quality gate for specifications before they drive implementation. Use to score a spec or EPIC against a checklist (it must reach 9/10). Trigger on 'score this spec', 'is this spec ready', 'run the clarity gate'."
 license: Apache 2.0
 metadata:
   purpose: software-development

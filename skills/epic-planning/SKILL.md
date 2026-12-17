@@ -1,6 +1,6 @@
 ---
 name: epic-planning
-description: "Shape an EPIC from human seeds, then derive its clarity-gated PLAN (design and tasks), Shape-Up style. Trigger on 'write an EPIC', 'shape this work', 'plan this epic', 'derive the plan', 'turn these seed notes into an epic'. Archive and grooming are spec-stewardship's."
+description: "Shape an EPIC from human seeds, then derive its clarity-gated PLAN (design and tasks), Shape-Up style. Trigger on 'write an EPIC', 'plan this epic', 'derive the plan'. Archive and grooming are spec-stewardship's."
 license: Apache 2.0
 metadata:
   purpose: software-development
