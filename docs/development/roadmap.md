@@ -11,6 +11,12 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 - EPICs in the same wave touch different files or only share some; all start, the later one rebases.
 - The slicing record, with the owner's decisions, is `openspec/changes/archive/2026-12-15-economy-rules/inputs/slicing-qa.md`; every DEC taken by recommendation while the owner was away waits for the owner's validation.
 
+### Deferred EPICs
+
+| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
+|---|---|---|---|---|---|---|
+| 4 | `reference-graph` | — | `workflow-contract` | candidate | — | The skill reference graph, its acyclicity and coverage checks, and the anatomy view; then the undeclared mentions sorted and the checks made blocking. Kept from `dependency-lint` (dropped 2026-12-17; its gated PLAN is at `1ab93eaf`), with `reference-sorting` and `phase-coverage` folded in. |
+
 ### Implemented EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
@@ -60,15 +66,13 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`roadmap-status-label`](../../openspec/changes/roadmap-status-label/proposal.md) | SMALL | none | shaped | — | The roadmap labels a deferred EPIC deferred and one that waits for another EPIC waiting, not delivering. |
-| 2 | `roadmap-projection` | MEDIUM | `roadmap-spine` | candidate | — | Project the roadmap into spine-wired projects (OQ-2). |
-| 1 | [`epic-portfolio-review`](../../openspec/changes/epic-portfolio-review/proposal.md) | LARGE | none | gated 9.2 | — | Review all open EPICs together against the facts; merge or defer them into executable EPICs on the owner's decision. |
+| 1 | [`epic-portfolio-review`](../../openspec/changes/epic-portfolio-review/proposal.md) | LARGE | none | gated 9.2 | — | Review all open EPICs together against the facts; merge or defer them into executable EPICs on the owner's decision (absorbs roadmap-status-label, 2026-12-17). |
 
 ### Deferred EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | gated 9.2 | — | Deferred 2026-12-17 (owner): a Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast. |
+| 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | gated 9.2 | — | Deferred 2026-12-17 (owner): a Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast (absorbs roadmap-projection, 2026-12-17). |
 
 ### Implemented EPICs
 
@@ -99,9 +103,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`commercial-portfolio`](../../openspec/changes/commercial-portfolio/proposal.md) | LARGE | none | deferred, stage 1 of 5 | — | More than one commercial package, with a package structure. |
-| 4 | `commercial-opponents` | LARGE | `workflow-contract` | candidate | — | Opponents for estimation, Meaningfy's side of proposals, contract reads per party; sales and contract gates. Deferred with commercial-portfolio (2026-12-16). |
-| 4 | `decision-package-method` | MEDIUM | `workflow-contract` | candidate | — | A consulting workflow with lead and opponent. Deferred with commercial-portfolio (2026-12-16). |
+| 1 | [`commercial-portfolio`](../../openspec/changes/commercial-portfolio/proposal.md) | LARGE | none | deferred, stage 1 of 5 | — | More than one commercial package, with a package structure (absorbs commercial-opponents and decision-package-method, 2026-12-17). |
 
 ## Dependencies
 
@@ -114,47 +116,42 @@ flowchart LR
     n3["workflow-contract<br/>archived 2026-12-16"]
     n4["agent-contract<br/>archived 2026-12-15"]
     n5["phase-opponents<br/>archived 2026-12-17"]
+    n6["reference-graph<br/>candidate"]
   end
   subgraph g1["Evidence and review"]
-    n6["scenario-runner<br/>archived 2026-12-17"]
-    n7["context-economy<br/>sliced"]
+    n7["scenario-runner<br/>archived 2026-12-17"]
+    n8["context-economy<br/>sliced"]
   end
   subgraph g2["Delivery engine"]
-    n8["initiative-flow<br/>archived 2026-12-15"]
-    n9["hook-driven-sessions<br/>archived 2026-12-16"]
-    n10["lean-shaping-planning<br/>archived 2026-12-16"]
-    n11["roadmap-lead<br/>archived 2026-12-17"]
+    n9["initiative-flow<br/>archived 2026-12-15"]
+    n10["hook-driven-sessions<br/>archived 2026-12-16"]
+    n11["lean-shaping-planning<br/>archived 2026-12-16"]
+    n12["roadmap-lead<br/>archived 2026-12-17"]
   end
   subgraph g3["Roadmap and portfolio"]
-    n12["roadmap-spine<br/>archived 2026-12-15"]
-    n13["roadmap-status-label<br/>shaped"]
+    n13["roadmap-spine<br/>archived 2026-12-15"]
     n14["roadmap-dates<br/>gated 9.2"]
-    n15["roadmap-projection<br/>candidate"]
-    n16["epic-portfolio-review<br/>gated 9.2"]
+    n15["epic-portfolio-review<br/>gated 9.2"]
   end
   subgraph g4["Skill content"]
-    n17["template-split<br/>candidate"]
-    n18["core-lean<br/>candidate"]
+    n16["template-split<br/>candidate"]
+    n17["core-lean<br/>candidate"]
   end
   subgraph g5["Commercial and vault methods"]
-    n19["commercial-portfolio<br/>deferred, stage 1 of 5"]
-    n20["commercial-opponents<br/>candidate"]
-    n21["decision-package-method<br/>candidate"]
-    n22["vault-lifecycle-method<br/>candidate"]
+    n18["commercial-portfolio<br/>deferred, stage 1 of 5"]
+    n19["vault-lifecycle-method<br/>candidate"]
   end
   n0 --> n1
   n1 --> n2
   n1 --> n3
   n1 --> n4
   n3 --> n5
-  n0 --> n6
-  n12 --> n15
+  n3 --> n6
+  n0 --> n7
+  n2 --> n16
+  n7 --> n16
   n2 --> n17
-  n6 --> n17
-  n2 --> n18
-  n3 --> n20
-  n3 --> n21
-  n3 --> n22
+  n3 --> n19
 ```
 
 ## Relative appetite
@@ -174,26 +171,23 @@ gantt
   workflow-contract · archived 2026-12-16 :done, t3, 691200, 8d
   agent-contract · archived 2026-12-15 :done, t4, 691200, 5d
   phase-opponents · archived 2026-12-17 :done, t5, 1382400, 5d
+  reference-graph · candidate :t6, 1382400, 1d
   section Evidence and review
-  scenario-runner · archived 2026-12-17 :done, t6, 432000, 8d
-  context-economy · sliced :t7, 0, 1d
+  scenario-runner · archived 2026-12-17 :done, t7, 432000, 8d
+  context-economy · sliced :t8, 0, 1d
   section Delivery engine
-  initiative-flow · archived 2026-12-15 :done, t8, 0, 3d
-  hook-driven-sessions · archived 2026-12-16 :done, t9, 0, 1d
-  lean-shaping-planning · archived 2026-12-16 :done, t10, 0, 1d
-  roadmap-lead · archived 2026-12-17 :done, t11, 0, 8d
+  initiative-flow · archived 2026-12-15 :done, t9, 0, 3d
+  hook-driven-sessions · archived 2026-12-16 :done, t10, 0, 1d
+  lean-shaping-planning · archived 2026-12-16 :done, t11, 0, 1d
+  roadmap-lead · archived 2026-12-17 :done, t12, 0, 8d
   section Roadmap and portfolio
-  roadmap-spine · archived 2026-12-15 :done, t12, 0, 3d
-  roadmap-status-label · shaped :t13, 0, 2d
+  roadmap-spine · archived 2026-12-15 :done, t13, 0, 3d
   roadmap-dates · gated 9.2 :t14, 0, 3d
-  roadmap-projection · candidate :t15, 259200, 3d
-  epic-portfolio-review · gated 9.2 :t16, 0, 5d
+  epic-portfolio-review · gated 9.2 :t15, 0, 5d
   section Skill content
-  template-split · candidate :t17, 1123200, 5d
-  core-lean · candidate :t18, 1123200, 3d
+  template-split · candidate :t16, 1123200, 5d
+  core-lean · candidate :t17, 1123200, 3d
   section Commercial and vault methods
-  commercial-portfolio · deferred, stage 1 of 5 :t19, 0, 5d
-  commercial-opponents · candidate :t20, 1382400, 5d
-  decision-package-method · candidate :t21, 1382400, 3d
-  vault-lifecycle-method · candidate :t22, 1382400, 3d
+  commercial-portfolio · deferred, stage 1 of 5 :t18, 0, 5d
+  vault-lifecycle-method · candidate :t19, 1382400, 3d
 ```

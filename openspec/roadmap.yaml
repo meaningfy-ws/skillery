@@ -64,6 +64,10 @@ initiatives:
       - id: phase-opponents
         summary: "Every phase of the release, documentation, devops, architecting and modelling workflows names a real opponent with a cited source (merged from release-, docs-, devops- and design-opponents, 2026-12-16)."
         starts_after: [workflow-contract]
+      - id: reference-graph
+        summary: "The skill reference graph, its acyclicity and coverage checks, and the anatomy view; then the undeclared mentions sorted and the checks made blocking. Kept from `dependency-lint` (dropped 2026-12-17; its gated PLAN is at `1ab93eaf`), with `reference-sorting` and `phase-coverage` folded in."
+        starts_after: [workflow-contract]
+        group: deferred-epics
 
   - id: evidence-review
     title: Evidence and review
@@ -105,19 +109,12 @@ initiatives:
       - id: roadmap-spine
         summary: One roadmap file with a schema, a generated page and derived positions.
         starts_after: []
-      - id: roadmap-status-label
-        summary: The roadmap labels a deferred EPIC deferred and one that waits for another EPIC waiting, not delivering.
-        starts_after: []
       - id: roadmap-dates
-        summary: "Deferred 2026-12-17 (owner): a Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast."
+        summary: "Deferred 2026-12-17 (owner): a Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast (absorbs roadmap-projection, 2026-12-17)."
         starts_after: []
         group: deferred-epics
-      - id: roadmap-projection
-        summary: Project the roadmap into spine-wired projects (OQ-2).
-        starts_after: [roadmap-spine]
-        appetite: MEDIUM
       - id: epic-portfolio-review
-        summary: Review all open EPICs together against the facts; merge or defer them into executable EPICs on the owner's decision.
+        summary: Review all open EPICs together against the facts; merge or defer them into executable EPICs on the owner's decision (absorbs roadmap-status-label, 2026-12-17).
         starts_after: []
 
   - id: skill-content
@@ -140,18 +137,8 @@ initiatives:
       - "`commercial-portfolio`: deferred, outside the token-economy initiative."
     epics:
       - id: commercial-portfolio
-        summary: More than one commercial package, with a package structure.
+        summary: More than one commercial package, with a package structure (absorbs commercial-opponents and decision-package-method, 2026-12-17).
         starts_after: []
-        group: deferred-epics
-      - id: commercial-opponents
-        summary: Opponents for estimation, Meaningfy's side of proposals, contract reads per party; sales and contract gates. Deferred with commercial-portfolio (2026-12-16).
-        starts_after: [workflow-contract]
-        appetite: LARGE
-        group: deferred-epics
-      - id: decision-package-method
-        summary: A consulting workflow with lead and opponent. Deferred with commercial-portfolio (2026-12-16).
-        starts_after: [workflow-contract]
-        appetite: MEDIUM
         group: deferred-epics
       - id: vault-lifecycle-method
         summary: A workflow for `vault-project`, `vault-resume`, `vault-capture`.
