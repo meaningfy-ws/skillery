@@ -30,7 +30,7 @@ bundles:
 	. .venv/bin/activate && python -m tools.bundle_gen generate
 
 test:
-	. .venv/bin/activate && python -m pytest tests/ -q
+	. .venv/bin/activate && python -m pytest tests/ -q -n auto
 
 # mods = the mods' tests, in lib/ and beside it, under Node and their type check (navigator DD-24)
 mods:

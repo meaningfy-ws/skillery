@@ -12,6 +12,31 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-17
+
+### Added
+
+- docs: `docs/environment/orca-bot-guide.md`, how to work with the skillery bot (your part, what it
+  picks up, when it needs you), and `docs/environment/orca-bot-new-project.md`, how to set up a
+  delivery bot for another repository.
+
+### Fixed
+
+- epic-delivery: the roadmap lead no longer stalls silently on a stale `## Open` blocker (#694). `check-handover.py` refuses Open lines the stage's own merge resolves or that point to `tasks.md` todos; `lead-precheck.py` names each held-back EPIC and its reason on stderr (`<id> live: <reason>`); `roadmap-lead.md` has the lead clear a line that only waits on a merged PR and raise any other once per EPIC to the owner. Consumers pin a tag: raise it
+- roadmap: the generated `roadmap.html` is titled `<repository name> roadmap` (the part of `repository:` after the slash; `roadmap` without one), not `skillery roadmap`, in every consuming repo. Also on the page: a wider EPIC column, a bold percentage in each group heading, an initiative's notes as a tooltip on its heading, the reading key above the groups and a second set of expand/collapse buttons at the bottom. Consumers pin a tag: raise it, then run `skillery-roadmap --repo .` and commit the page
+- epic-delivery: `check-handover.py` finds a delivery `D-n` in `evidence/decisions-log.md` as well as `design.md` (#679), and accepts the regenerated roadmap pages in the note's commit (#680)
+- docs: the roadmap lead's prompt in `docs/environment/orca-bot.md` records a delivery `D-n` in `evidence/decisions-log.md`, as `epic-delivery` says, not in `design.md`
+- epic-delivery: the lead precheck uses the installed `skillery-roadmap` package when the watched repo has no `tools/roadmap`, and takes `--roadmap-cmd` (S-7); the lead automations are named and prompted after the repo, and the docs show one bot serving several repos (S-8)
+
+### Changed
+
+- skills, agents: the descriptions of 44 skills and 18 agents are cut to 250 characters or fewer, each keeping its `Not for` or neighbour clause, to shrink the listing every session loads (`openspec/changes/archive/2026-12-17-context-economy`); one trigger probe added for `vault-planning`; measured with paid probes: the skillery start-up is 1,783 tokens lighter (30,335 to 28,552), the bot's connectors key showed no effect in the probe, and the bot's median stays to be recorded from sessions after 2026-12-18
+- workflows: every phase of the release, documentation, devops, architecting and modelling workflows names a real opponent (a covering `cold-reader` read or `{human: developer}`), and the adversarial reader also runs where a methodology skill places a phase read (`openspec/changes/phase-opponents`)
+- epic-planning: a draft plan pull request no longer starts planning; the bot merges it once the
+  owner marks it ready.
+- tests: `make test` and CI run the suite in parallel (`pytest -n auto`); locally about 4 min to
+  under 1 min.
+
 ## [4.2.1] - 2026-12-17
 
 ### Fixed

@@ -5,6 +5,7 @@ safe outcome: exit 1 or 2, at most one stderr line, no traceback, and no plan it
 """
 
 import json
+import re
 import subprocess
 import sys
 
@@ -15,7 +16,8 @@ from test_lead_precheck import world  # noqa: F401  (the fixture)
 
 def assert_safe(code, out, err, *, printed_ok=False):
     assert "Traceback" not in err, err
-    assert len(err.splitlines()) <= 1, err
+    lines = [ln for ln in err.splitlines() if not re.match(r"^[a-z0-9-]+ live: ", ln)]  # `<id> live: <reason>` lines name a stall
+    assert len(lines) <= 1, err
     assert code in ((0, 1, 2) if printed_ok else (1, 2)), (code, out, err)
     if code == 2:
         assert err.startswith("lead-precheck:"), err

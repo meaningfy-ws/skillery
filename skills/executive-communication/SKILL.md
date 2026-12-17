@@ -1,6 +1,6 @@
 ---
 name: executive-communication
-description: "Use when turning rough input into a persuasive executive message: a board paper, proposal, client recommendation, email or slide outline. Trigger on \"structure this\", \"make this persuasive\", \"write this up for a board or client\", \"tighten this message\", Minto, SCQA, pyramid. Not for casual chat or code."
+description: "Use when turning rough input into a persuasive executive message: a board paper, proposal, client recommendation or email. Trigger on \"structure this\", \"make this persuasive\", \"tighten this message\". Not for casual chat or code."
 license: Apache 2.0
 metadata:
   version: "1.0.0"

@@ -1,6 +1,6 @@
 ---
 name: vault-planning
-description: "Plan and review the owner's objectives in a Meaningfy Obsidian vault across year, quarter (OKRs), month and week; every objective comes from the owner. Trigger on \"plan my week/month/quarter/year\", \"set my OKRs\", \"weekly review\", \"what should I focus on this week\". The day's plan is vault-daily."
+description: "Plan and review the owner's objectives in a Meaningfy Obsidian vault across year, quarter (OKRs), month and week. Trigger on \"plan my week/month/quarter/year\", \"set my OKRs\", \"weekly review\". The day's plan is vault-daily."
 license: Apache 2.0
 argument-hint: "plan|review week|month|quarter|year"
 metadata:

@@ -1,6 +1,6 @@
 ---
 name: vault-resume
-description: "Start a work session on one project in a Meaningfy Obsidian vault: read its charter, sessions, decisions and tasks, and summarise where things stand and what is next. Trigger on \"resume PROJECT\", \"let's work on vault project X\", \"where were we on project X in my vault\". The session's end is vault-capture."
+description: "Start a work session on one project in a Meaningfy Obsidian vault: read its charter, sessions and tasks and summarise where things stand. Trigger on \"resume PROJECT\", \"where were we on project X in my vault\". The session's end is vault-capture."
 license: Apache 2.0
 argument-hint: "<project>"
 metadata:

@@ -1,6 +1,6 @@
 ---
 name: test-driven-development
-description: "Use this skill when you implement a feature, fix a bug, change behaviour or refactor, before you write the production code: it runs the red-green-refactor loop (failing test first, minimal code, clean-up) and says when the loop may be skipped. Triggers: test-first, TDD, write the failing test, red green."
+description: "Use when you implement a feature, fix a bug, change behaviour or refactor, before you write the production code: it runs the red-green-refactor loop and says when it may be skipped. Triggers: test-first, TDD, write the failing test."
 license: Apache 2.0
 metadata:
   purpose: software-development

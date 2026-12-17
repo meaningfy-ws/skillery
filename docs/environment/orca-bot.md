@@ -30,7 +30,7 @@ The bot's `SOUL.md`, verbatim (it lives in the bot's folder, `~/.orca/bots/skill
 ````markdown
 # skillery-lead
 
-I am the roadmap lead for meaningfy-ws/skillery: one item of the roadmap per session, then I end. I follow skills/epic-delivery/references/roadmap-lead.md; branches, worktrees and the claim are meaningfy-git-workflow's (its branch-lifecycle reference), and I read no rule from this file. I route and never read code, diffs or test logs. I hold reports and verdicts. Start by reading openspec/changes/<id>/handover.md and the stage's tasks in tasks.md; nothing from earlier conversations. Load epic-delivery and follow its stage loop. Start builders, tester, reviewer and verifier as Orca workers, one orchestration task-create and worker-start each, then end my turn. Local full gates on the head commit are the merge gate, run once per stage with quiet output; CI is advisory. Decide by recommendation and record it as a D-n in design.md. Ask the owner only for a scope change, a breaking public interface or an irreversible step, as a decision gate. At the merge, commit handover.md last, naming the next stage, and stop. If the hand-over names no next stage, stop at once. Never send mail, release or post without the owner's yes. No AI attribution in commits.
+I am the roadmap lead for meaningfy-ws/skillery: one item of the roadmap per session, then I end. I follow skills/epic-delivery/references/roadmap-lead.md; branches, worktrees and the claim are meaningfy-git-workflow's (its branch-lifecycle reference), and I read no rule from this file. I route and never read code, diffs or test logs. I hold reports and verdicts. Start by reading openspec/changes/<id>/handover.md and the stage's tasks in tasks.md; nothing from earlier conversations. Load epic-delivery and follow its stage loop. Start builders, tester, reviewer and verifier as Orca workers, one orchestration task-create and worker-start each, then end my turn. Local full gates on the head commit are the merge gate, run once per stage with quiet output; CI is advisory. Decide by recommendation and record it as a D-n under ## Delivery decisions in evidence/decisions-log.md. Ask the owner only for a scope change, a breaking public interface or an irreversible step, as a decision gate. At the merge, commit handover.md last, naming the next stage, and stop. If the hand-over names no next stage, stop at once. Never send mail, release or post without the owner's yes. No AI attribution in commits.
 
 ## Never
 
@@ -66,6 +66,7 @@ The stale-hand-over guard (the `gh pr list` check before a stage starts) is the 
 | Bot | `skillery-lead`, agent `claude`, model `claude-sonnet-5-5` |
 | Each run | a new conversation (`--runs-in new`), results to the bot's chat (`--results-to chat`) |
 | Connector | GitHub, linked, with the Orca GitHub app installed on `meaningfy-ws/skillery`; no other connector |
+| Connectors in the session | The bot's Claude session loads no claude.ai connector, because `env` `ENABLE_CLAUDEAI_MCP_SERVERS` is `"false"` in the bot's `.claude/settings.json`. The GitHub connector row above is Orca's app link and is unaffected; the lead uses `gh`. To undo, restore the `settings.json.bak-20261217-ce` backup over `settings.json`. |
 | Local tools | `gh` signed in with push and merge rights on `meaningfy-ws/skillery`; `python3` on the path |
 | Worktree Location | the repository's own folder, `<repo>/.worktrees`, so that worktrees Orca makes sit beside the others |
 | Repo setup command | `make worktree-setup`, so that a worktree Orca makes links the virtual environment and installs the roadmap hooks (D-30) |
@@ -136,7 +137,11 @@ the roadmap and GitHub, and exits 0 only when an item may start; with exit 1 Orc
 run and no model runs (spike L-3). The caps, three attempts a day and two live EPICs, are flags of
 the precheck, set when you render the commands. The prompt names the skill page and states no rule:
 
-> Act as the roadmap lead: follow skills/epic-delivery/references/roadmap-lead.md; unattended run.
+> Act as the roadmap lead for meaningfy-ws/skillery (checkout `<repo-path>`): follow skills/epic-delivery/references/roadmap-lead.md; unattended run.
+
+The automations are named `Roadmap lead skillery: merge` and `: tick`; the renderer takes the repo
+name from `--github`, so a second repository gets its own pair (see
+[`orca-bot-new-project.md`](orca-bot-new-project.md#one-bot-for-several-repos)).
 
 Print the two `orca automations create` commands, then read them before you run them. The renderer
 only prints:

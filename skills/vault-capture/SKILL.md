@@ -1,6 +1,6 @@
 ---
 name: vault-capture
-description: "File what matters into one project's files in a Meaningfy Obsidian vault, at session end or from pasted call notes, as a dated `sessions.md` entry. Trigger on \"capture this into the project\", \"log this session in the vault\", \"file these notes under project X\". Starting a session is vault-resume."
+description: "File what matters into one project's files in a Meaningfy Obsidian vault, at session end, as a dated `sessions.md` entry. Trigger on \"capture this into the project\", \"log this session in the vault\". Starting a session is vault-resume."
 license: Apache 2.0
 argument-hint: "<project> [notes]"
 metadata:

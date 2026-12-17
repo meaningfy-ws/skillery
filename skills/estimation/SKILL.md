@@ -1,6 +1,6 @@
 ---
 name: estimation
-description: "A lightweight fixed-cost scoping and estimation checklist: work breakdown, PERT-weighted effort, uncertainty ranges, assumptions, exclusions and contingency. Triggers: \"estimate this engagement\", \"PERT estimate\", \"fixed-cost scoping\", \"contingency\". Not for the proposal or SoW (proposal-writing)."
+description: "A fixed-cost scoping and estimation checklist: work breakdown, PERT-weighted effort, uncertainty ranges and contingency. Triggers: \"estimate this engagement\", \"PERT estimate\", \"fixed-cost scoping\". Not for the proposal or SoW (proposal-writing)."
 license: Apache 2.0
 metadata:
   purpose: offers

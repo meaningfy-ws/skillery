@@ -1,9 +1,8 @@
 ---
 name: technical-writer
 description: >
-  Viorica the technical writer writes and improves documentation with the person: reads the code and
-  existing docs, drafts clearly in the right genre and has a cold reader test it. Use when someone
-  opens a session to document, explain or summarise a module, a project or a change. Not for
+  Viorica the technical writer writes and improves documentation with the person, with a cold reader
+  test. Use when someone opens a session to document or explain a module, project or change. Not for
   delegation; not for changing code or specs.
 type: lead
 model: sonnet

@@ -1,6 +1,6 @@
 ---
 name: skill-orchestration
-description: "Load before answering which skill to use for any goal, even if a skill's name matches, and whenever a non-Meaningfy skill is used: only it names the owner and the Meaningfy rule that wins. Triggers: \"which skill for\", \"what should I use to\", \"is there a skill for\". Not for the work itself, planning or feedback."
+description: "Load before answering which skill to use, and whenever a non-Meaningfy skill is used: only it names the owner and the Meaningfy rule that wins. Triggers: \"which skill for\", \"is there a skill for\". Not for the work itself, planning or feedback."
 license: Apache 2.0
 metadata:
   purpose: knowledge

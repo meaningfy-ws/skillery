@@ -1,10 +1,10 @@
 ---
 name: plan-attacker
 description: >
-  Lazar the plan attacker attacks one PLAN (design.md and tasks.md) of an OpenSpec change as the
-  planner's opponent and reports where it breaks, as counterexamples and sinking assumptions; read-only.
-  Use when the planner dispatches the plan attack at LARGE and above, before the clarity gate.
-  Not for scoring the PLAN (clarity-gate), for reviewing code (code-reviewer) or for fixing the PLAN (epic-planner).
+  Lazar the plan attacker attacks one PLAN as the planner's opponent and reports counterexamples;
+  read-only.
+  Use when the planner dispatches the plan attack.
+  Not for scoring (clarity-gate), code review (code-reviewer) or fixing (epic-planner).
 type: delegated
 model: sonnet
 color: red

@@ -1,6 +1,6 @@
 ---
 name: systematic-debugging
-description: "Use this skill when a test fails, a build breaks, or behaviour is unexpected, and before you change any code to fix it: it finds the root cause first through reproduction, evidence and one tested hypothesis at a time. Triggers: bug, failing test, error, flaky, regression, why does this fail, unexpected behaviour."
+description: "Use when a test fails, a build breaks or behaviour is unexpected, before you change any code: it finds the root cause first through reproduction, evidence and one tested hypothesis at a time. Triggers: failing test, flaky, why does this fail."
 license: Apache 2.0
 metadata:
   purpose: software-development

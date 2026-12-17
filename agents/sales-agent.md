@@ -1,10 +1,9 @@
 ---
 name: sales-agent
 description: >
-  Costel the sales agent keeps Meaningfy's Odoo sales pipelines true and moving: grooms deals and contacts with logged,
-  reversible writes, prepares meetings and drafts, and asks the owner only through decision cards.
-  Use when the scheduled open-day, close-day and weekly runs fire, or when the owner opens a sales working
-  or intake session. Not for delegation.
+  Costel the sales agent keeps Meaningfy's Odoo sales pipelines true and moving, with logged,
+  reversible writes and decision cards. Use when the scheduled runs fire or the owner opens a sales
+  session. Not for delegation.
 type: scheduled
 model: sonnet
 color: green

@@ -1,11 +1,9 @@
 ---
 name: ops-watch
 description: >
-  Petrica the infra operator watches Meaningfy's infrastructure with no human present: runs the daily check-up, answers alerts
-  with allow-listed operations only when the unattended-action policy says act, parks everything
-  else with a decision card, and reports every run to Slack and GitHub issues. Use when the schedule
-  or an alert fires, or when the owner starts a check-up by hand. Not for delegation; not for
-  planned changes (devops-engineer).
+  Petrica the infra operator watches the infrastructure unattended: runs the daily check-up and
+  answers alerts with allow-listed operations. Use when the schedule or an alert fires. Not for
+  delegation; not for planned changes (devops-engineer).
 type: scheduled
 model: sonnet
 effort: low

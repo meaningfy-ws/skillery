@@ -1,6 +1,6 @@
 ---
 name: cosmic-python
-description: "Clean Architecture and Cosmic Python guidance for layered, well-tested Python systems. Use for the layers (models, adapters, services, entrypoints), Clean Code and SOLID, what each layer's tests check, and where code belongs. Trigger on 'design the layers', 'where does this code go'."
+description: "Clean Architecture and Cosmic Python guidance for layered, well-tested Python systems. Use for the layers (models, adapters, services, entrypoints) and where code belongs. Trigger on 'design the layers', 'where does this code go'."
 license: Apache 2.0
 metadata:
   version: "1.0.0"

@@ -125,7 +125,7 @@ def test_every_problem_is_named(root):
     """Scenario: held once / a hand-over that fails its check: each problem named, plus the last commit."""
     gate = Gate(root, stage(note=note(next_task="9.9", decided="D-7"), last_commit_files=["a.py"]))
     reason = gate.stop()["reason"]
-    for fragment in ("Next names no existing task", "D-7 is not in design.md", "a.py"):
+    for fragment in ("Next names no existing task", "D-7 is in neither design.md", "a.py"):
         assert fragment in reason
 
 
@@ -316,7 +316,7 @@ def test_inv1_blocks_iff_stage_with_problems(kind, has_note, valid, last_is_note
         if out.get("decision") == "block":
             reason = out["reason"]
             assert ("missing hand-over note" in reason) == (not has_note)
-            assert ("D-7 is not in design.md" in reason) == (has_note and not valid)
+            assert ("D-7 is in neither design.md" in reason) == (has_note and not valid)
             assert ("skills/x/SKILL.md" in reason) == (has_note and not last_is_note_only)
         assert gate.reads_only()
 

@@ -73,6 +73,33 @@ def test_note_not_last_commit(tmp_path):
     assert f"{BASE}/handover.md" in done.stdout
 
 
+ROADMAP = ["docs/development/roadmap.html", "docs/development/roadmap.md"]
+
+
+@pytest.mark.parametrize("pages", [ROADMAP[:1], ROADMAP], ids=["one page", "both pages"])
+def test_note_with_regenerated_roadmap_pages_is_clean(tmp_path, pages):
+    """Scenario: held once / last commit is a valid hand-over and the roadmap pages (#680): clean."""
+    done, _ = run(tmp_path, stage(last_commit_files=[f"{BASE}/handover.md", *pages]))
+    assert (done.returncode, done.stdout) == (0, "")
+
+
+@pytest.mark.parametrize(
+    "files", [[f"{BASE}/handover.md", *ROADMAP, "skills/x/SKILL.md"], ROADMAP], ids=["other file", "pages only"]
+)
+def test_roadmap_pages_do_not_let_other_commits_through(tmp_path, files):
+    done, _ = run(tmp_path, stage(last_commit_files=files))
+    assert done.returncode == 1
+    assert "head commit changes" in done.stdout
+
+
+def test_delivery_decision_in_the_log_holds_at_head(tmp_path):
+    """#679: PR mode reads the delivery D-n from evidence/decisions-log.md at the head."""
+    scenario = stage(note=note(decided="D-1, D-9"))
+    scenario["contents"][f"{BASE}/evidence/decisions-log.md"] = "## Delivery decisions\n\n- 2026-12-17 · D-9 · x · Undo: y\n"
+    done, _ = run(tmp_path, scenario)
+    assert (done.returncode, done.stdout) == (0, "")
+
+
 def test_note_missing_at_head(tmp_path):
     """A stage PR without a note at its head fails naming the missing note."""
     scenario = stage()
@@ -91,7 +118,7 @@ def test_note_rules_are_the_folder_rules(tmp_path):
     (folder / "design.md").write_text(DESIGN)
     (folder / "handover.md").write_text(bad)
     expected = script.check_handover(folder)
-    assert expected and "D-7 is not in design.md" in expected
+    assert expected and "D-7 is in neither design.md nor evidence/decisions-log.md" in expected
     done, _ = run(tmp_path, stage(note=bad))
     assert done.returncode == 1
     assert done.stdout.splitlines() == expected

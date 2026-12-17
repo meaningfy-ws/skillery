@@ -1,6 +1,6 @@
 ---
 name: vault-project
-description: "Start or close a project folder in a Meaningfy Obsidian vault: `new NAME` runs the charter gate and creates the folder; `close PROJECT` archives it after the owner's yes. Trigger on \"create a project in my vault\", \"new vault project\", \"close/archive vault project X\". Not for software EPICs (epic-planning)."
+description: "Start or close a project in a Meaningfy Obsidian vault: `new NAME` runs the charter gate; `close PROJECT` archives it after the owner's yes. Trigger on \"create a project in my vault\", \"close vault project X\". Not for software EPICs (epic-planning)."
 license: Apache 2.0
 argument-hint: "new <name> | close <project>"
 metadata:

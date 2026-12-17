@@ -148,4 +148,5 @@ def test_inv4_arguments_cannot_widen_the_verdict(repo, shape, exit_code):
     r = _run(repo, repo / ".gates" / "g.log", "bash", "-c", f"{body}\nexit {exit_code}")
     out = r.stdout.decode()
     assert len(out.split("\n")) - 1 <= 25
-    assert len(out.splitlines()[0]) <= 300
+    # The log path is the test's tmp dir, not an argument; it is longer under pytest-xdist.
+    assert len(out.splitlines()[0].split(" log:")[0]) <= 300

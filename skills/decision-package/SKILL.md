@@ -1,6 +1,6 @@
 ---
 name: decision-package
-description: "Produce the Decision Package, the deliverable of a paid consulting stage whose package names it: recommendation, scope, roadmap, buy/build/defer, execution brief. Trigger on \"produce a decision package\", \"scope this engagement\", \"execution brief for the build\". Coaching and package choice are semantic-consulting-coach."
+description: "Produce the Decision Package, the deliverable of a paid consulting stage: recommendation, scope, roadmap, execution brief. Trigger on \"produce a decision package\", \"scope this engagement\". Coaching and package choice are semantic-consulting-coach."
 license: Apache 2.0
 metadata:
   purpose: advising

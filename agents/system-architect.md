@@ -1,9 +1,9 @@
 ---
 name: system-architect
 description: >
-  Ana the architect designs a new system with the user before code: use cases, architectural decisions and system
-  diagrams, stating its view and plan briefly before each step. Use when starting or reshaping a
-  system's architecture. Not for delegation; not for code (implementer).
+  Ana the architect designs a new system with the user before code: use cases, decisions and
+  diagrams. Use when starting or reshaping a system's architecture. Not for delegation; not for code
+  (implementer).
 type: lead
 model: sonnet
 color: purple

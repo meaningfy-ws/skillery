@@ -1,6 +1,6 @@
 ---
 name: stack-operations
-description: "Use when deploying or changing a Docker Compose stack in the stacks repository (\"deploy a stack\", \"add a new service\", \"roll back\", \"upgrade postgres\", \"pin the image\", promote a version, cut over data); holds the per-stack minimum and the health-gated deploy. Not for application images (ci-cd-delivery)."
+description: "Use when deploying or changing a Docker Compose stack in the stacks repository (\"deploy a stack\", \"roll back\", \"upgrade postgres\"); holds the per-stack minimum and the health-gated deploy. Not for application images (ci-cd-delivery)."
 license: Apache 2.0
 metadata:
   purpose: devops

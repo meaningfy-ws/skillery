@@ -4,7 +4,9 @@
 Exact, explained answers about rules and facts: one skill picks the engine (clingo or SWI-Prolog) by
 the shape of the question and runs a test-first, paraphrase-back loop, with competency questions as
 tests whose answers are agreed beforehand.
+
 ## Requirements
+
 ### Requirement: One reasoning skill owns engine choice and the reasoning loop
 The catalogue SHALL have exactly one skill, `formal-reasoning` in meaningfy-architecture, that owns which
 reasoning engine to use for which question and how to use it: the test-first, paraphrase-back loop,
@@ -80,3 +82,10 @@ that can be paraphrased back SHALL be formalised, and the rest SHALL be listed a
 - **WHEN** a clause cannot be paraphrased back unambiguously
 - **THEN** it is listed as flagged prose for human judgement and no rule is written for it
 
+### Requirement: A rule-set pass covers the rules as written
+`formal-reasoning` SHALL say that `PASS` covers the rules and facts as written, not the translation from
+the text or the data, and that the report names the rules and facts checked and who read the paraphrases.
+
+#### Scenario: Reporting a passing policy
+- **WHEN** every test of a policy's rule set passes
+- **THEN** the report says which rules and facts were checked, and does not say that the policy itself is consistent

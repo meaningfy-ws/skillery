@@ -1,6 +1,6 @@
 ---
 name: spec-stewardship
-description: 'Steward the living specs after an EPIC is authored: archive completed changes, merge spec deltas into specs/, groom the durable store, refresh the orientation index. Trigger on "archive this change", "groom the specs", "sync the spec deltas", "merge into specs". To author the EPIC or PLAN use epic-planning.'
+description: 'Steward the living specs after an EPIC is authored: archive completed changes, merge spec deltas into specs/, groom the durable store. Trigger on "archive this change", "groom the specs". To author the EPIC or PLAN use epic-planning.'
 license: Apache 2.0
 metadata:
   purpose: software-development

@@ -1,6 +1,6 @@
 ---
 name: formal-reasoning
-description: "Use when a question has an exact answer an engine can check and clingo or SWI-Prolog is installed: a quick test of facts and rules, conflicts or dead rules, a minimal fix, closure or lineage, competency questions as tests. Not for building the model (conceptual-modelling) or data checks (linkml-engineering)."
+description: "Use when a question has an exact answer an engine can check and clingo or SWI-Prolog is installed: a quick test of facts and rules, a minimal fix. Not for building the model (conceptual-modelling) or data checks (linkml-engineering)."
 license: Apache 2.0
 metadata:
   purpose: modelling
