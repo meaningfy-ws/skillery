@@ -23,3 +23,7 @@ is checked by quoting the page passage", "each file in the diff has a stated pro
 owner as seeds.
 
 These four reads are the only model runs of the change.
+
+## Owner verdict
+
+2026-12-17: the owner accepted the EPIC ("accept phase-opponents") on `evidence/acceptance-report.md`. Shown: four fresh reader runs, all met, nothing on the sound ADR. Verdict: accepted.
