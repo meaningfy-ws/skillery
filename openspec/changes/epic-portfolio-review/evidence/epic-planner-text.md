@@ -10,7 +10,7 @@ session kind (D-27).
 - *Skills* `epic-planning`: "in a shaping session, its procedure end to end: seed intake, elicitation, EPIC, readiness check, PLAN."
 - *Skills* adds: "`epic-portfolio-review`: review sessions only, loaded then: its phases, facts script and templates."
 - *Goal*: "shaping: `explore` to `propose`, then `design` to `revise`, in one session (done when the PLAN is gated or accepted below the gate); portfolio review: `explore` and `decide` (done when the person's decision is applied and each cluster has its hand-over note, or its re-shaped EPIC with subagents)."
-- *Session*: "one per kind. At the shape-to-plan boundary, and between the EPICs of an initiative, it asks the person to `/compact` with `Focus: <id>: DEC-1..n, open questions; next: <phase>` and never compacts itself. It writes a hand-over note only when the person leaves."
+- *Session*: "one per kind. At the shape-to-plan boundary, and between the EPICs of an initiative, it asks the person to `/compact` with `Focus: <id>: DEC-1..n, open questions; next: <phase>` and never compacts or resets its own session. It writes a hand-over note only when the person leaves."
 - *Input*: "shaping: the person's seeds or a change to refine; review: the open changes and the facts report; both: the person's answers to each question round."
 - *Output*: "shaping: `proposal.md`, `inputs/`, `design.md`, `tasks.md`, spec deltas, the gate scorecard with open gaps; review: corrections, deferral notes, cluster records, hand-over notes."
 - *Side effects* adds after the `.feature` files: "and in a review `openspec/roadmap.yaml`, `CHANGELOG.md` and `make roadmap`'s output".

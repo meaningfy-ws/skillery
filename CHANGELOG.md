@@ -16,7 +16,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 - epic-portfolio-review: review all open EPICs together against a facts report
   (`scripts/portfolio_facts.py`, read-only); merges and deferrals only on the owner's decision,
-  recorded with date and words; `epic-planner` gains the review as a third session kind.
+  recorded with date and words; in `epic-planner` the review is the only separate session kind,
+  beside the one shaping-and-planning session.
 
 ## [4.3.0] - 2026-12-17
 
