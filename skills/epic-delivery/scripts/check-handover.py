@@ -25,7 +25,7 @@ ROADMAP_PAGES = {"docs/development/roadmap.md", "docs/development/roadmap.html"}
 
 
 # `## Open` lists blockers only: what the stage's own merge resolves, or a pointer to a tasks.md todo, is none.
-_NOT_A_BLOCKER = re.compile(r"\bnot merged\b|\bopen its PR\b|\btasks\.md\b.*\bOpen todos\b|\bOpen todos\b.*\btasks\.md\b", re.I)
+_NOT_A_BLOCKER = re.compile(r"\bstages? \d+ (?:is|are) not merged\b|\bopen its PR\b|\btasks\.md\b.*\bOpen todos\b|\bOpen todos\b.*\btasks\.md\b", re.I)
 
 
 def headings(text: str) -> list[str]:

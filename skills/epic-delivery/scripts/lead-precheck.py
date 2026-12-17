@@ -7,7 +7,7 @@ Usage: lead-precheck.py --repo <abs> --claim-script <path> [--base develop] [--m
 Prints one line and exits 0: `<id> plan <pr> plan` for an eligible plan PR, else `<id> <stage> <task>
 <kind>` from the roadmap's `next` (the base's `tools.roadmap`, else the installed `skillery_roadmap`,
 else `--roadmap-cmd`, to which `next --json` is appended). Exit 1 prints nothing to start (a red base, the daily cap,
-no item left) and names on stderr each EPIC held back, `<id> live: <reason>[, <reason>]`; exit 2 is a failure of git, gh, the archive, `next` or the claim script, one stderr line.
+no item left) and, when EPICs were held back, names on stderr each one, `<id> live: <reason>[, <reason>]`; exit 2 is a failure of git, gh, the archive, `next` or the claim script, one stderr line.
 It never writes to the repository: it reads, and appends the printed line to the attempts log (not
 with `--peek`). The session claims. Standard library plus PyYAML (the roadmap's own).
 """

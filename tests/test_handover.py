@@ -190,7 +190,7 @@ def test_open_refuses_lines_that_are_not_blockers(change, line):
     assert len(problems) == 1 and problems[0].startswith("Open holds a line that is not a blocker")
 
 
-@pytest.mark.parametrize("open_text", ["none", "- Which of the two schemas should stage 2 keep? Owner decides."])
+@pytest.mark.parametrize("open_text", ["none", "- Waits on PR #12, not merged: owner decides.", "- Which of the two schemas should stage 2 keep? Owner decides."])
 def test_open_accepts_none_and_a_real_owner_question(change, open_text):
     write(change, with_open(open_text))
     assert check_handover(change) == []

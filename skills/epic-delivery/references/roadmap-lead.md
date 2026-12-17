@@ -51,13 +51,16 @@ ends in one silent line on it.
 
 - **Stale: the lead clears it.** An Open line that only waits on a PR, and `gh pr view <n> --json
   state` shows that PR `MERGED`, is provably stale. The lead sets `## Open` to `none` in a hand-over
-  fix PR (`fix: <id> hand-over open line is stale`), records a delivery D-n in
-  `evidence/decisions-log.md` naming the line and the merged PR, and runs the merge as the stage loop
-  does (INV-3 of `merge-ready.sh` is unchanged: it still refuses a note whose Open is not `none`).
+  fix PR (`fix: <id> hand-over open line is stale`) off the base, in the EPIC's worktree under its
+  claim (step 2), records a delivery D-n in `evidence/decisions-log.md` naming the line and the merged
+  PR, merges that fix PR by the stage loop's merge command, releases the claim and ends. The next
+  trigger starts the next stage. (INV-3 of `merge-ready.sh` is unchanged: it still refuses a note whose
+  Open is not `none`.)
 - **Every other line needs the owner.** The lead raises it once per EPIC through the runtime's
   decision channel (in Orca, a Needs-you item), quoting the Open lines and naming `answer <id>: <text>`
-  as the way to clear them. Before raising, check that this EPIC has not been raised already (an item
-  or a decisions-log line for the same Open text); the hourly tick must not repeat it.
+  as the way to clear them. Raising records a delivery D-n titled `open raised to owner` in
+  `evidence/decisions-log.md` on the base, with the Open text; before raising, look for that D-n with
+  the same text and, if present, end in one line. The hourly tick must not repeat it.
 
 ## The owner's three Prompts
 
