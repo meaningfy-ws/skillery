@@ -22,3 +22,5 @@
 2026-12-17 · closing round · answered: no gate gaps (9.2); scenario sign-off skipped (R-0033); RISK-1 accepted by the owner's lever choice, RISK-2 to RISK-5 accepted by recommendation (R-0027), shown at the close; merge policy is the repository's; no external library · the owner asked for one question round only.
 
 ## Delivery decisions
+
+2026-12-17 D-1 applied: key set in the bot settings, backup settings.json.bak-20261217-ce; M-3 counts bot sessions whose first call is on 2026-12-18 or later; undo: copy the backup back.
