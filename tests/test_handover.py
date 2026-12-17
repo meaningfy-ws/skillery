@@ -87,13 +87,26 @@ def test_removed_note_refuses_and_names_it(change):
         (lambda t: t.replace("task 1.2", "task 9.9"), "Next names no existing task"),
         (lambda t: t.replace("task 1.2", "the next task"), "Next names no existing task"),
         (lambda t: t.replace(f"openspec/changes/{CHANGE_ID}", "somewhere"), "Prompt"),
-        (lambda t: t.replace("D-1, D-2", "D-1, D-7"), "D-7 is not in design.md"),
+        (lambda t: t.replace("D-1, D-2", "D-1, D-7"), "D-7 is in neither design.md nor evidence/decisions-log.md"),
     ],
 )
 def test_broken_note_is_named(change, mutate, fragment):
     write(change, mutate(good_note()))
     problems = check_handover(change)
     assert problems and any(fragment in p for p in problems)
+
+
+LOG = "# Decisions log\n\n## Delivery decisions\n\n- 2026-12-17 · D-9 · took the recommendation · Undo: revert\n"
+
+
+def test_delivery_decision_in_the_log_holds(change):
+    """#679: a delivery D-n lives in evidence/decisions-log.md, not in design.md."""
+    (change / "evidence").mkdir()
+    (change / "evidence/decisions-log.md").write_text(LOG)
+    write(change, good_note(decided="D-1, D-9"))
+    assert check_handover(change) == []
+    write(change, good_note(decided="D-1, D-8"))
+    assert check_handover(change) == ["D-8 is in neither design.md nor evidence/decisions-log.md"]
 
 
 def test_headings_order_matters(change):
