@@ -80,7 +80,7 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
 ## Roadmap
 
 - [x] 1.1 · 1.2 · 1.3
-- [ ] 2.1 · 2.2 · 2.3 · 2.4 · 2.5 · 2.6 · 2.7 · 2.8 · 2.9 · 2.10 · 2.11 · 2.12 · 2.13 · 2.14 · 2.15
+- [x] 2.1 · 2.2 · 2.3 · 2.4 · 2.5 · 2.6 · 2.7 · 2.8 · 2.9 · 2.10 · 2.11 · 2.12 · 2.13 · 2.14 · 2.15
 - [ ] 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 3.8 · 3.9
 
 Stage sizes against `small_stage.max_added_lines` (150, tests and docs excluded): stage 1 about 125, stage 2 about 460 (holds 2.8), stage 3 about 2. No merge: 1 + 2 is over 150. Order 1, 2, 3.
