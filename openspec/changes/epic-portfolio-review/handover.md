@@ -1,36 +1,28 @@
-# Hand-over: epic-portfolio-review, after planning
+# Hand-over: epic-portfolio-review, after stage 1
 
 ## Done
-Shaping, then planning, 2026-12-16 (nothing committed by either session): `proposal.md` (DEC-1 to
-DEC-16, RISK-1 to RISK-5), `inputs/`, spec deltas `epic-portfolio-review` and `epic-shape`;
-`design.md` (D-1 to D-11, INV-1 to INV-5, RISK-6 to RISK-9), `tasks.md` (3 stages, 21 tasks),
-`inputs/approvals.md` (empty table). Gate: run 1 8.9, run 2 9.2, pass (`evidence/clarity-gate.md`).
-
-## Resumed 2026-12-17
-Owner resumed the EPIC (it had been dropped the same day) on `feature/epic-portfolio-review`, the
-roadmap entry added. Owner decisions: keep the facts script; every script built here follows
-Meaningfy coding practice and clean architecture (rule P-0013), so the script is layered (D-11) and
-stage 2 was rewritten and renumbered (2.1 to 2.15). Issue #691 (test and refactor the existing
-scripts) is the separate, later work. Gate on the revised PLAN: run 3 8.4/10 fail (independent
-reader), its eight gaps fixed, run 4 9.0/10 pass (planner inline, own estimate; the reader allows one
-scoring) in `evidence/clarity-gate.md`.
+Stage 1 (tasks 1.1 to 1.3, ticked) on `feature/epic-portfolio-review`: the fixture `history.json` and
+`replay.py`, the scenario score and `expected.md`, `scenario.yaml` and `limits.yaml`, the tests
+`tests/test_portfolio_facts.py` and the new cases of `tests/test_scenario_scores.py`. No PR was opened
+and nothing was merged in this session (owner's instruction): the owner or the next session opens the
+PR and merges it. No model ran.
 
 ## Decided since the PLAN
-The owner decisions of "Resumed". The PLAN's corrections to the EPIC are folded into DEC-8, DEC-10, DEC-16 and D-10 (the
-review advises the commit; spec deltas carry DEC-16; DEC-8's skips gain PF-3; the *without* arm is
-the traced session scored by hand; per cluster a shaping, then a planning subagent); the log is
-`evidence/decisions-log.md`.
+D-12, D-13, D-14 (evidence/decisions-log.md, Delivery decisions): the three PLAN files were cut by
+4.2 KB to meet the LARGE budget and sit 33 bytes under it.
 
 ## Open
-- Owner: OQ-1 validate DEC-1 to DEC-16, INV-1 to INV-5 and the logged corrections, sign off the scenarios; OQ-2 an
-  approval row for the *with* arm, or "not run".
-- Lead: OQ-3 the roadmap entry; OQ-4 the `scenario-runner` and `commercial-portfolio` headers.
+- Stage 1 is not merged: open its PR before stage 2 starts (`merge-on: local-gates`).
+- `tasks.md` + `design.md` + `proposal.md` hold no more room (32,735 of 32,768 bytes): stage 2 and 3
+  must not grow them; cut or raise the budget first.
+- Owner items stay in `tasks.md` *Open todos* (OQ-1 to OQ-4).
 
 ## Next
-Stage 1, task 1.1: `history.json`, `replay.py` and their tests. Read first: `tasks.md` stage 1,
-`design.md` D-1, D-9; stage 2 is layered by D-11 and rule P-0013.
+Stage 2, task 2.1. Read first: `tasks.md` stage 2, `design.md` decisions on the skill, the layers (rule P-0013) and the report.
 
 ## Prompt
-Start on opus (guardrails §5). Act as the team-lead of stage 1 of
+On feature/epic-portfolio-review: start on opus (guardrails §5). Act as the team-lead of stage 2 of
 openspec/changes/epic-portfolio-review: read handover.md and tasks.md, load epic-delivery, and follow
-its stage loop from task 1.1. No model runs.
+its stage loop from task 2.1. No model runs. Each task: test first, at most three files, one behaviour;
+`make validate` and `openspec validate epic-portfolio-review --strict` stay green after every task.
+Short names are in the first paragraph of tasks.md.
