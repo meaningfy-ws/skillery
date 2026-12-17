@@ -1,5 +1,7 @@
 # EPIC: Evaluate the catalogue — measured revision on Haiku
 
+**Dropped:** 2026-12-17 by owner decision (skillery development halted). Stages 0 and 1 done, stages 2 to 4 not built; no spec delta merged.
+
 **Parked:** 2026-12-16. Merged into [`scenario-runner`](../archive/2026-12-17-scenario-runner/proposal.md) by the owner (`scenario-runner` DEC-21 to DEC-29), which takes the spend rules and the ledger only; stages 0 and 1 are done, stages 2 to 4 stay here. Resumes when `scenario-runner` is archived: re-derive the PLAN from stage 2 and re-gate (`evidence/decisions-log.md`). The gated PLAN is at `1ab93eaf`; open todos under Open.
 
 **Parents:** the archived `restructure-and-evaluate-catalogue` (split out on 2026-10-26), its baseline audit (`skill-crafting-method`, archived) and the use-case catalogue [`use-cases/`](../../../use-cases/)

@@ -1,5 +1,7 @@
 # EPIC: branch-discipline — one EPIC, one branch, one worktree, and nothing left behind
 
+**Dropped:** 2026-12-17 by owner decision (skillery development halted). Merged whole into `roadmap-lead`, archived 2026-12-17; no spec delta merged here.
+
 **Parked:** 2026-12-16. Merged whole into [`roadmap-lead`](../archive/2026-12-17-roadmap-lead/proposal.md) by the owner (its DEC-1, DEC-9); resumes only if the owner splits it back out. What moved: `../roadmap-lead/inputs/merge-2026-12-16.md`; the gated PLAN is at `9ffea2a1`.
 
 **Starts after:** none
