@@ -1,25 +1,27 @@
-# Hand-over: phase-opponents, after planning
+# Hand-over: phase-opponents, after stage 2 (last stage)
 
 ## Done
-Planning, 2026-12-16 (no PR yet; nothing committed by the planning session). The EPIC was
-strengthened (DEC-12 to DEC-21, `inputs/qa.md#strengthening-pass-2026-12-16`), the PLAN derived and
-gated: run 1 8.7 fail, run 2 9.2 pass (`evidence/clarity-gate.md`).
-`openspec validate phase-opponents --strict` passes.
+Stage 2 (tasks 2.1 to 2.7): `opponent` set in the release, documentation, devops, architecting and
+modelling workflows (D-1); the D-2 `fails` clauses for release `bump` and documentation `write`; the
+D-3 line in the four skills that place a read; `FILLED` holds the five names; the D-10 paragraph in
+`docs/development/workflows.md` and one Unreleased `CHANGELOG.md` line; the acceptance run in
+`evidence/acceptance.md` (four fresh `adversarial-reader` runs, all four quotations found, nothing on
+the sound ADR). Full gates (`make validate`, `make validate-spine`) green on a844a592; no review
+(small stage); merge: `merge-on: local-gates`, `ci-lanes: partial`.
 
 ## Decided since the PLAN
-None (design.md, Delivery decisions).
+The architecture skill sat 342 bytes over its prose budget with the D-3 line; the lead trimmed
+existing prose in `skills/architecture/SKILL.md` (two Common-mistakes rows folded into step 3, small
+wording cuts) instead of listing the skill as over budget. Undo: restore those rows. RISK-1 did not
+fire: tasks 2.4 and 2.5 were kept.
 
 ## Open
-- Starts only after `workflow-contract` is archived (A-2); its lead renames the four old `none_yet`
-  ids to `phase-opponents` or keeps them in the roadmap (A-1, RISK-2, `tasks.md` OQ-3).
-- Owner: validate DEC-1 to DEC-21 and A-1 to A-4, sign off the scenarios, confirm A-4 (`tasks.md`
-  OQ-1, OQ-4).
-- For `workflow-contract`'s lead: who plays documentation `cold-read` (OQ-2); close
-  `navigator-doc-stage-merge` (OQ-3).
+None.
 
 ## Next
-Stage 1, task 1.1. Read first: `tasks.md` §1, `design.md` D-8, D-9, `specs/subagent-dispatch/spec.md`.
+Close the EPIC: accept, docs, archive (the coordinator automation prepares the owner's acceptance
+report). Owner seeds from the acceptance run: check each docs-owed "updated with" claim by quoting
+the page; state each file's provenance in a generation read.
 
 ## Prompt
-Start on sonnet (guardrails §5). Act as the team lead. Deliver stage 1 of
-openspec/changes/phase-opponents from handover.md, once `workflow-contract` is archived.
+Close openspec/changes/phase-opponents: accept, docs-archive, archive.

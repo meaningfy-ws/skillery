@@ -46,6 +46,7 @@ The navigator mod tracks these phases from
 2. **Model** in the chosen source, applying `modelling-conventions`; the source decision is recorded.
    External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 3. **Generate** through `make generate-models` (the craft is `linkml-engineering`'s).
+   The adversarial read (`adversarial-reader`, as a domain expert about to review the model) runs once, at the exit of `generate`, on the model and its generated artefacts, against the criteria of `model` and `generate`; inputs: the recorded source choice, the saved generation output, the saved `git diff --stat`, the expected modules (`guardrails` `references/adversarial-reader.md` §7).
 4. **Validate**, as below.
 
 ### Model validation

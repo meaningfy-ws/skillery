@@ -84,6 +84,8 @@ loading this skill starts it. When it runs in a delivery, and the load order, ar
 | cold-read | Run the cold reader on the task-oriented pages | `evidence/cold-read.md` |
 | publish | Scrub the changed pages, then open the PR | the PR |
 
+The adversarial read (`adversarial-reader`, as a maintainer who knows what the change altered) runs once, at the exit of `write`, on the written pages, against the criteria of `inventory` and `write`; inputs: `docs-owed.md`, the change's decisions, the docs folder (`guardrails` `references/adversarial-reader.md` §7).
+
 Read `references/docs-checks.md` when you run `inventory`, `verify` or `publish`: it adds the
 old-wording search, the planted bad page and the scrub. At `verify`, run Vale as the Vale paragraph
 of the project's `.quality/README.md` (fetched from skillery's `quality/`) says and list its findings in the PR description.

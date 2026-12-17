@@ -15,7 +15,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 4 | [`phase-opponents`](../../openspec/changes/phase-opponents/proposal.md) | LARGE | `workflow-contract` | gated 9.2 | — | Every phase of the release, documentation, devops, architecting and modelling workflows names a real opponent with a cited source (merged from release-, docs-, devops- and design-opponents, 2026-12-16). |
+| 4 | [`phase-opponents`](../../openspec/changes/phase-opponents/proposal.md) | LARGE | `workflow-contract` | delivered | — | Every phase of the release, documentation, devops, architecting and modelling workflows names a real opponent with a cited source (merged from release-, docs-, devops- and design-opponents, 2026-12-16). |
 
 ### Deferred EPICs
 
@@ -44,7 +44,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 2 | [`scenario-runner`](../../openspec/changes/scenario-runner/proposal.md) | VERY LARGE | `economy-rules` | delivering stage 6 of 6 | — | Behavioural evidence for skills, with a mock-scenario runner, a layout, a baseline store, one approvals ledger, and the check-scope text measured before and after (merged in from evidence-scope, 2026-12-16). |
+| 2 | [`scenario-runner`](../../openspec/changes/scenario-runner/proposal.md) | VERY LARGE | `economy-rules` | delivered | — | Behavioural evidence for skills, with a mock-scenario runner, a layout, a baseline store, one approvals ledger, and the check-scope text measured before and after (merged in from evidence-scope, 2026-12-16). |
 
 ### Normal priority EPICs
 
@@ -151,13 +151,13 @@ flowchart LR
     n2["skill-types<br/>archived 2026-12-16"]
     n3["workflow-contract<br/>archived 2026-12-16"]
     n4["agent-contract<br/>archived 2026-12-15"]
-    n5["phase-opponents<br/>gated 9.2"]
+    n5["phase-opponents<br/>delivered"]
     n6["dependency-lint<br/>gated 9.0"]
     n7["reference-sorting<br/>candidate"]
     n8["phase-coverage<br/>candidate"]
   end
   subgraph g1["Evidence and review"]
-    n9["scenario-runner<br/>delivering stage 6 of 6"]
+    n9["scenario-runner<br/>delivered"]
     n10["evidence-scope<br/>gated 9.1"]
     n11["evaluate-catalogue<br/>gated 9.2"]
     n12["context-economy<br/>sliced"]
@@ -235,12 +235,12 @@ gantt
   skill-types · archived 2026-12-16 :done, t2, 691200, 5d
   workflow-contract · archived 2026-12-16 :done, t3, 691200, 8d
   agent-contract · archived 2026-12-15 :done, t4, 691200, 5d
-  phase-opponents · gated 9.2 :t5, 1382400, 5d
+  phase-opponents · delivered :active, t5, 1382400, 5d
   dependency-lint · gated 9.0 :t6, 1382400, 5d
   reference-sorting · candidate :t7, 1814400, 3d
   phase-coverage · candidate :t8, 1814400, 2d
   section Evidence and review
-  scenario-runner · delivering stage 6 of 6 :active, t9, 432000, 8d
+  scenario-runner · delivered :active, t9, 432000, 8d
   evidence-scope · gated 9.1 :t10, 0, 3d
   evaluate-catalogue · gated 9.2 :t11, 1123200, 3d
   context-economy · sliced :t12, 0, 1d
