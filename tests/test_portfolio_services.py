@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent / "skills/epic-portfolio-review/scripts"))
 
 from portfolio import render  # noqa: E402
-from portfolio.models import Change, Flag, Line, Report, Skip  # noqa: E402
+from portfolio.models import Change, Commit, Flag, Line, Report, Skip  # noqa: E402
 from portfolio.services import references, status  # noqa: E402
 from portfolio.services.report import build_report  # noqa: E402
 
@@ -58,8 +58,8 @@ class FakeSpine:
 
 
 class FakeHistory:
-    def __init__(self, shaped=None):
-        self._shaped = shaped
+    def __init__(self, shaped=None, trace=None):
+        self._shaped, self._trace = shaped, trace or {}
 
     def shaped(self, change):
         return "2026-12-01" if self._shaped is None else self._shaped.get(change)
@@ -68,7 +68,7 @@ class FakeHistory:
         return "2026-12-02"
 
     def trace_commits(self, change):
-        return []
+        return self._trace.get(change, [])
 
     def trace_count(self):
         return 4, 26
@@ -166,6 +166,22 @@ def test_pf1_flags_a_header_behind_a_passed_gate():
     assert [(f.check, f.change) for f in flags] == [("PF-1", "dependency-lint"), ("PF-1", "evaluate-catalogue")]
     assert flags[0].evidence == "dl/proposal.md:2; gate.md:3" and flags[1].evidence == "ec/proposal.md:3; gate.md:3"
     assert "gate run 1 wait" in flags[0].detail and "run 2, 2026-12-15, 9.0/10, pass" in flags[0].detail
+
+
+def test_pf2_flags_work_landed_in_an_open_folder():
+    done = {"1.1": True, "1.2": True}
+    spine = FakeSpine(**{
+        "all-ticked": {"ticks": done, "scope": lines("at/tasks.md", "## 1. S", "- [x] 1.1 a", "- [x] 1.2 b")},
+        "roadmap-status-label": {"ticks": {"1.1": False}},
+        "working": {"ticks": {"1.1": True, "1.2": False}},
+        "no-tasks": {},
+        "todos-only": {"ticks": {}}})
+    code = Commit("a1b2c3d4", "tools/roadmap/derive.py")
+    history = FakeHistory(trace={"roadmap-status-label": [code], "working": [code], "no-tasks": []})
+    flags = flags_of(status.pf2, spine, history)
+    assert [(f.change, f.evidence) for f in flags] == [("all-ticked", "at/tasks.md:3"),
+                                                      ("roadmap-status-label", "a1b2c3d4 tools/roadmap/derive.py")]
+    assert "all 2 tasks ticked" in flags[0].detail and "a1b2c3d4" in flags[1].detail
 
 
 ARCHIVE = [("delivery-economy", "2026-12-14"), ("workflow-engine", "2026-12-15"), ("agent-runtime", "2026-12-15"),

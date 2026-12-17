@@ -29,7 +29,7 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
   - Done when, on fakes mirroring the fixture rows: `dependency-lint` and `evaluate-catalogue` flagged with both `file:line`; `control-clean` not; a log whose last run line fails is not flagged.
 - [x] 2.8 Add PF-3 and PF-4 to `services/references.py` and `TS` · D-4 · D-11 · INV-3 · small 55 (the riskiest task)
   - Done when, on fakes mirroring the fixture rows: `evidence-scope` PF-3 names `delivery-economy`, `workflow-engine`, `agent-runtime`; `orca-binding` PF-4 lists `hook-driven-sessions`; `control-clean` flags neither; a change with no shaped date is listed as skipped for both.
-- [ ] 2.9 Add PF-2 to `services/status.py` and `TS` · D-5 · D-11 · small 35
+- [x] 2.9 Add PF-2 to `services/status.py` and `TS` · D-5 · D-11 · small 35
   - Done when, on fakes: `roadmap-status-label` with `8179cb04`; a change with a ticked task and a `Refs:` commit not flagged; no `tasks.md`, or ticks only under `## Open todos`, is not "all ticked".
 - [ ] 2.10 Write `PK` `adapters/roadmap.py` (`RoadmapReader.issues`, from the roadmap yaml) and extend `TA` · D-6 · D-11 · small 20
   - Done when: on the fixture, the issue entries of `openspec/roadmap.yaml` come back as models; the file is not written.

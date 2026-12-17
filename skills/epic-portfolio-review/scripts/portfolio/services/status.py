@@ -44,3 +44,23 @@ def pf1(spine, history, roadmap):
             flags.append(Flag("PF-1", change, f"{line.where}; {run.where}",
                               f"header says “{' '.join(phrase.split())}”; gate log: {run.text}"))
     return flags
+
+
+def _last_task_line(spine, change, task):
+    pattern = re.compile(rf"^\s*-\s+\[[xX]\]\s*{re.escape(task)}\b")
+    found = [line for line in spine.scope_text(change) if line.path.endswith("/tasks.md") and pattern.match(line.text)]
+    return found[-1].where if found else f"openspec/changes/{change}/tasks.md"
+
+
+def pf2(spine, history, roadmap):
+    """Work landed in an open folder: every task ticked, or no task ticked and a trace commit touched code (D-5)."""
+    flags = []
+    for change in spine.changes():
+        ticks = spine.ticks(change)
+        if ticks and all(ticks.values()):
+            flags.append(Flag("PF-2", change, _last_task_line(spine, change, list(ticks)[-1]),
+                              f"all {len(ticks)} tasks ticked; the change is still open"))
+        elif not any(ticks.values()):
+            flags += [Flag("PF-2", change, f"{c.hash} {c.path}", f"no task ticked; commit {c.hash} (Refs) touched {c.path}")
+                      for c in history.trace_commits(change)]
+    return flags
