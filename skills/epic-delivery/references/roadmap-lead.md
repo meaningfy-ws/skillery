@@ -10,7 +10,9 @@ worktree*); the ids below are `roadmap-lead`'s.
 One session runs on each trigger (a merge, or the hourly tick). It does one item and ends.
 
 1. **Precheck.** Run `scripts/lead-precheck.py ... --peek`. It prints one item line or nothing. With
-   nothing, end in one line. It reads and never claims; the session claims. (D-4)
+   nothing, read its stderr: each `<id> live: <reason>` is an EPIC held back, and a reason `open` is
+   handled as *A stale or open blocker* below. With no such line, end in one line. It reads and never
+   claims; the session claims. (D-4)
 2. **Worktree and claim.** Create the EPIC's worktree and branch when they are missing, where
    and as `meaningfy-git-workflow` says. Take the claim there before the first write, `take <kind> --task
    <task>`, with kind `plan` or `stage`. If it is refused, end with one line naming the holder. Then
@@ -41,6 +43,21 @@ An open question, a scope change or a breaking interface is a stop. The session 
 under `## Open` of the hand-over note and pushes. It marks the stage PR as a draft, releases the
 claim and ends. The EPIC reads live until the owner answers, so the precheck starts nothing on it.
 `merge-ready.sh` refuses a stage merge while `## Open` is not `none` (INV-3).
+
+## A stale or open blocker
+
+The precheck names an EPIC with reason `open` while its note's `## Open` is not `none`. The lead never
+ends in one silent line on it.
+
+- **Stale: the lead clears it.** An Open line that only waits on a PR, and `gh pr view <n> --json
+  state` shows that PR `MERGED`, is provably stale. The lead sets `## Open` to `none` in a hand-over
+  fix PR (`fix: <id> hand-over open line is stale`), records a delivery D-n in
+  `evidence/decisions-log.md` naming the line and the merged PR, and runs the merge as the stage loop
+  does (INV-3 of `merge-ready.sh` is unchanged: it still refuses a note whose Open is not `none`).
+- **Every other line needs the owner.** The lead raises it once per EPIC through the runtime's
+  decision channel (in Orca, a Needs-you item), quoting the Open lines and naming `answer <id>: <text>`
+  as the way to clear them. Before raising, check that this EPIC has not been raised already (an item
+  or a decisions-log line for the same Open text); the hourly tick must not repeat it.
 
 ## The owner's three Prompts
 

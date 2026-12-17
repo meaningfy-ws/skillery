@@ -369,3 +369,10 @@ def test_a_plan_pr_with_a_live_claim_is_skipped(world):
     subprocess.run([sys.executable, str(CLAIM), "--worktree", str(wt), "take", "plan"], check=True, capture_output=True)
     world.set_gh(prs=[pr(5, "p")])
     assert world.run("--peek")[0] == 1
+
+
+def test_a_stall_names_each_blocked_epic_and_its_live_reason_on_stderr(world):
+    world.base(["a"], epic_files("a", STARTED, note_text=note("Which option?")))
+    code, out, err = world.run("--peek")
+    assert (code, out) == (1, "")
+    assert "a live: delivering, open" in err.splitlines()

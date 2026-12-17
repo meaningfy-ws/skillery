@@ -15,7 +15,8 @@ from test_lead_precheck import world  # noqa: F401  (the fixture)
 
 def assert_safe(code, out, err, *, printed_ok=False):
     assert "Traceback" not in err, err
-    assert len(err.splitlines()) <= 1, err
+    lines = [ln for ln in err.splitlines() if " live: " not in ln]  # `<id> live: <reason>` lines name a stall
+    assert len(lines) <= 1, err
     assert code in ((0, 1, 2) if printed_ok else (1, 2)), (code, out, err)
     if code == 2:
         assert err.startswith("lead-precheck:"), err
