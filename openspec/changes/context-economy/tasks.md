@@ -50,11 +50,11 @@ Each of 3.1 to 3.21 edits only the `description:` line of the files it names (`S
 
 ## 4. Stage 4: measure after (DEC-2, DEC-7)
 
-- [ ] 4.1 The four probes · D-5 · DEC-7
+- [x] 4.1 The four probes · D-5 · DEC-7
   Files: `evidence/start-up-probe-<date>.md`
   Steps: `<P>` outside the repository; S-before, S-after, B-before, B-after per D-5; each transcript checked against [`design.md#error-matrix`](design.md#error-matrix) before its figure counts.
   Keep: the eight-call cap; paths shortened to `~`. Done when: the file holds four totals, the two differences against M-1 and M-2 (met or missed, as measured), the commands and *Not proven*.
-- [ ] 4.2 The bot's transcript figure and the user doc · D-1, D-5 · DEC-2, DEC-7 · small 0
+- [x] 4.2 The bot's transcript figure and the user doc · D-1, D-5 · DEC-2, DEC-7 · small 0
   Files: `evidence/start-up-probe-<date>.md`, `docs/environment/token-setup.md`
   Steps: INV-4's comparison again; `token_anatomy.py` for M-3 with n, per M-3's day rule; the bot's row and the new medians in `token-setup.md`.
   Keep: the owner's earlier rows. Done when: M-3 is recorded with n (provisional under 10) and `make validate` is green.
@@ -66,7 +66,7 @@ Each of 3.1 to 3.21 edits only the `description:` line of the files it names (`S
 - [x] 1.1
 - [x] 2.1
 - [x] 3.1 to 3.22
-- [ ] 4.1
+- [x] 4.1
 - [ ] 4.2
 
 ## Verification
