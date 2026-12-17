@@ -57,12 +57,6 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 ## Delivery engine
 
-### Critical, top priority EPICs
-
-| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
-|---|---|---|---|---|---|---|
-| 1 | [`roadmap-lead`](../../openspec/changes/roadmap-lead/proposal.md) | VERY LARGE | none | delivered | — | The roadmap-driven lead: the bot takes the next ready EPIC from the roadmap, claims it and delivers it stage by stage up to the owner's accept; one EPIC, one branch, one worktree (merged from orca-binding, branch-discipline and acceptance-report, 2026-12-16). |
-
 ### Tickets and issues
 
 - The `CHANGELOG.md` 4.1.0 highlight says one session per EPIC; it is one per stage.
@@ -85,6 +79,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 1 | [`initiative-flow`](../../openspec/changes/archive/2026-12-15-initiative-flow/) | MEDIUM | none | archived 2026-12-15 | — | How an initiative flows through branches, EPIC order and stage PRs. |
 | 1 | [`hook-driven-sessions`](../../openspec/changes/archive/2026-12-16-hook-driven-sessions/) | — | none | archived 2026-12-16 | — | One hand-over check and two bot hooks that feed and gate the stage coordinator. |
 | 1 | [`lean-shaping-planning`](../../openspec/changes/archive/2026-12-16-lean-shaping-planning/) | — | none | archived 2026-12-16 | — | Lean EPICs and PLANs, shaped and planned in one session; one budget per change, a necessity item in the gate, and the active changes migrated. |
+| 1 | [`roadmap-lead`](../../openspec/changes/archive/2026-12-17-roadmap-lead/) | VERY LARGE | none | archived 2026-12-17 | — | The roadmap-driven lead: the bot takes the next ready EPIC from the roadmap, claims it and delivers it stage by stage up to the owner's accept; one EPIC, one branch, one worktree (merged from orca-binding, branch-discipline and acceptance-report, 2026-12-16). |
 
 ## Roadmap and portfolio
 
@@ -162,7 +157,7 @@ flowchart LR
     n14["initiative-flow<br/>archived 2026-12-15"]
     n15["hook-driven-sessions<br/>archived 2026-12-16"]
     n16["lean-shaping-planning<br/>archived 2026-12-16"]
-    n17["roadmap-lead<br/>delivered"]
+    n17["roadmap-lead<br/>archived 2026-12-17"]
     n18["branch-discipline<br/>gated 9.1"]
     n19["orca-binding<br/>gated 9.0"]
     n20["acceptance-report<br/>candidate"]
@@ -244,7 +239,7 @@ gantt
   initiative-flow · archived 2026-12-15 :done, t14, 0, 3d
   hook-driven-sessions · archived 2026-12-16 :done, t15, 0, 1d
   lean-shaping-planning · archived 2026-12-16 :done, t16, 0, 1d
-  roadmap-lead · delivered :active, t17, 0, 8d
+  roadmap-lead · archived 2026-12-17 :done, t17, 0, 8d
   branch-discipline · gated 9.1 :t18, 0, 5d
   orca-binding · gated 9.0 :t19, 1123200, 5d
   acceptance-report · candidate :t20, 259200, 2d
