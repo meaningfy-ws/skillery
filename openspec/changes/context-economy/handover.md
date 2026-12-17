@@ -1,7 +1,7 @@
 # Hand-over: context-economy, after stage 3
 
 ## Done
-Stage 3, PR to develop (merged by the merge command after this note): 44 skill and 18 agent descriptions cut to 250 characters or fewer (tasks 3.1 to 3.22); INV-1 to INV-3 pass against `5d3bd8a1` (evidence/start-up-probe-2026-12-17.md); `make validate` green.
+Stage 3, PR to develop (merged by the merge command after this note): 44 skill and 18 agent descriptions cut to 250 characters or fewer (tasks 3.1 to 3.22); INV-1 to INV-3 pass against `5d3bd8a1` (evidence/start-up-probe-2026-12-17.md); `make validate` green at afae5632 (CI's roadmap-drift failure fixed by `make roadmap`).
 Merged PRs of this EPIC: #676 (stage 1), #677 (stage 2).
 
 ## Decided since the PLAN
