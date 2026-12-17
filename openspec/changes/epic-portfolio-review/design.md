@@ -21,7 +21,7 @@ pass`; a line naming `hook-driven-sessions`, `skill-types` with `archive/` links
 `skills/control-probe/`"; `agents/verifier.md`; task `- [ ] 1.1`; `## Next` "Task 1.1".
 
 ### D-2 Report (DEC-6; INV-2, INV-3)
-`portfolio_facts.py [--repo PATH] [--json]`. Per open change (by id): shaped (D-4), last touch, ticks
+`portfolio_facts.py [--repo PATH] [--json]` (the entrypoint of D-11). Per open change (by id): shaped (D-4), last touch, ticks
 `x/n` (D-5 sections), last run line, lines saying "by recommendation", position (D-8), header =
 `proposal.md` text before the first `## `, collapsed (shown cut at 120 characters; PF-1 reads it
 whole). Markdown: `# Portfolio facts`, *Skipped*, trace-line count `n of m` (RISK-3), *Changes* table,
@@ -77,6 +77,23 @@ each); one on `repo/`, unchanged (HEAD equals `repo.head`, `git status --porcela
 Phases facts, diagnose, decide, apply; the fan-out is a branch of apply: per cluster a shaping
 subagent, then, after its report, a fresh planning subagent. Brief fields: task 3.3. The spec deltas
 carry DEC-16.
+
+### D-11 Layers (P-0013, `cosmic-python`; added 2026-12-17 on the owner's rule)
+`scripts/portfolio_facts.py` is the entrypoint only: arguments, build the adapters, call the service,
+render, set the exit code. The rest is the package `scripts/portfolio/` (stdlib only, DEC-7):
+- `models.py`: frozen dataclasses `Change`, `Flag` (check, change, evidence, detail), `Skip` (check,
+  reason), `Report`, and their sort order. No I/O, imports nothing of the package.
+- `ports.py`: `typing.Protocol`s `SpineReader`, `GitHistory`, `RoadmapReader`: what the services ask.
+- `adapters/`: `spine.py`, `git.py`, `roadmap.py` implement the ports: every file read, `git` call (D-2
+  git rule), `yaml` and `skillery_roadmap` use. A missing capability raises `Unavailable(reason)`,
+  which a service turns into a `Skip` (D-8).
+- `services/`: `status.py` (PF-1, PF-2, PF-6, PF-8), `references.py` (PF-3, PF-4, PF-7), `tickets.py`
+  (PF-5), `report.py` (runs the checks, gathers flags and skips). Pure functions over the ports: no
+  file, git or process access; their tests use in-memory fakes.
+- `render.py`: Markdown and JSON from a `Report` (D-2); no logic of the checks.
+Imports point down only: entrypoint → render, services, adapters → ports → models; a service never
+imports an adapter. `test_layers_import_downward` (an AST check of the imports) holds it. Fixture
+end-to-end tests stay in `T`.
 
 ## Examples
 

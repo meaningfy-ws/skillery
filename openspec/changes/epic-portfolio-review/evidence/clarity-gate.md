@@ -36,7 +36,7 @@ rules" (answered: the build's rules are the PLAN's, `design.md#d-3` to `#d-8` no
 
 | # | Item | Gap | Fix |
 |---|---|---|---|
-| 1 | 10 | INV-5 and INV-3 had no test per path | each path names a test or "none" with its reason; `test_markdown_cut_keeps_evidence` (2.4), `test_cluster_brief_forbids_shared_files` (3.3), `test_cluster_record_quotes_the_decision` (3.4) |
+| 1 | 10 | INV-5 and INV-3 had no test per path | each path names a test or "none" with its reason; `test_markdown_cut_keeps_evidence` (2.7 since the 2026-12-17 renumbering), `test_cluster_brief_forbids_shared_files` (3.3), `test_cluster_record_quotes_the_decision` (3.4) |
 | 2 | 12 | 2.9 had no `design.md#d-n` anchor | `design.md#d-1` added |
 | 3 | 12 | bare references to `inputs/qa.md`, `tasks.md` 3.3, `specs/epic-shape/spec.md` | anchored: `#risks`, `#q6-…`, `tasks.md#t-3-3`, the requirement anchor |
 | 4 | 2 | "12 checks on `review.md`" | "12 checks, 11 on `review.md`", one on `repo/` |

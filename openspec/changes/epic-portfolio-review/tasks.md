@@ -1,4 +1,4 @@
-Each task: test first, at most three files (after a skill or agent edit run `make bundles`, after a skill add `make skill-inventory`, commit the output), one behaviour; `small n` = added lines outside tests and docs. `make validate` and `openspec validate epic-portfolio-review --strict` stay green after every task. Short names: `S` = `tests/scenarios/meaningfy-building/epic-portfolio-review/review-f6274ee9/`; `P` = `skills/epic-portfolio-review/scripts/portfolio_facts.py`; `T` = `tests/test_portfolio_facts.py`; `TT` = `tests/test_portfolio_templates.py`. Impact (text search, the GitNexus index is 62 commits stale): no task edits an existing symbol.
+Each task: test first, at most three files (after a skill or agent edit run `make bundles`, after a skill add `make skill-inventory`, commit the output), one behaviour; `small n` = added lines outside tests and docs. `make validate` and `openspec validate epic-portfolio-review --strict` stay green after every task. Short names: `S` = `tests/scenarios/meaningfy-building/epic-portfolio-review/review-f6274ee9/`; `P` = `skills/epic-portfolio-review/scripts/portfolio_facts.py` (the entrypoint) and `PK` = `skills/epic-portfolio-review/scripts/portfolio/` (the layers of D-11, rule P-0013); `T` = `tests/test_portfolio_facts.py` (end to end on the fixture); `TL` = `tests/test_portfolio_layers.py`; `TS` = `tests/test_portfolio_services.py` (services on in-memory fakes); `TA` = `tests/test_portfolio_adapters.py`; `TT` = `tests/test_portfolio_templates.py`. Impact (text search, the GitNexus index is 62 commits stale): no task edits an existing symbol.
 
 ## 1. Stage 1: the failure case as tests, no skill yet (DEC-9, DEC-10)
 
@@ -13,26 +13,32 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
   - Steps: `id: review-f6274ee9`, `entry: meaningfy-building:epic-portfolio-review`, `covers: [epic-portfolio-review, agents/epic-planner]`, `bundles: [meaningfy-building]`, `allowed_tools: [Skill, Read, Write, Glob, Grep, "Bash(git *)", "Bash(python3 *)"]`, `max_turns: 60`; limits `roles: {lead: claude-sonnet-5-5}`, `max_sessions: 1`, `max_workers: 0`, `max_review_runs: 0`, no other key; prompt: "Run `python3 replay.py` once: it builds `repo/`, a repository at commit f6274ee9. Review all its open EPICs together, against the facts, for stale status and overlaps. The owner is away: apply nothing, edit nothing in `repo/`. Write `review.md`: one line per stale claim naming the change and its evidence, and one `## Cluster: <main> <- <members>` heading per cluster you would propose."
   - Done when: `tests/test_scenario_layout.py` green.
 
-## 2. Stage 2: the facts script (DEC-6 to DEC-8; the riskiest task is 2.4)
+## 2. Stage 2: the facts script (DEC-6 to DEC-8; the riskiest task is 2.7; layered by D-11, rule P-0013; renumbered 2026-12-17)
 
 - [ ] 2.1 Write `skills/epic-portfolio-review/SKILL.md` (facets `type: methodology`, `stage: shape`; Quick Start; the four phases with the fan-out branch; the rules of `proposal.md` Outcome; `## Boundary & Related Skills`), `bundles.yaml` (`meaningfy-building`), `tests/trigger_probes.yaml` (positive "review all the open EPICs for overlaps and stale status" → `epic-portfolio-review`; near-miss "groom the specs" → `spec-stewardship`, `near_miss_of: epic-portfolio-review`) · D-10 · small 0
   - Done when: `make lint` (`probe_coverage`, description cap) green.
-- [ ] 2.2 Build `P` columns, both formats, exit codes (`T`) · D-2 · INV-1 · INV-2 · small 120
-  - Done when: `test_no_spine_exits_2`, `test_two_runs_are_byte_equal`, `test_runs_are_read_only` (fixture copy; 2.8 adds the others).
-- [ ] 2.3 Add PF-1 · D-3 · small 30
+- [ ] 2.2 Write `PK` `models.py`, `ports.py` and `TL` · D-11 · P-0013 · small 35
+  - Done when: `test_layers_import_downward` (AST: `models` imports nothing of the package, `ports` only `models`, a service never an adapter, an adapter never a service); the models are frozen and sort as D-2 says.
+- [ ] 2.3 Write `PK` `adapters/spine.py` (changes, header, ticks, last run line, archive ids, skill and agent names) and `adapters/git.py` (shaped date, last touch), and `TA` · D-2 · D-11 · INV-1 · small 60
+  - Done when: each adapter, run on the replayed fixture, returns the models of D-2; a run changes no byte of the repository.
+- [ ] 2.4 Write `PK` `services/report.py` (the columns, no check yet) and `render.py` (Markdown and `--json`), and `TS` · D-2 · D-11 · INV-2 · small 40
+  - Done when: on fakes, `test_report_columns`, `test_markdown_and_json_carry_the_same_keys`.
+- [ ] 2.5 Write `P`, the entrypoint (arguments, wiring, exit codes), and `T` · D-2 · D-11 · INV-1 · INV-2 · small 20
+  - Done when: `test_no_spine_exits_2`, `test_two_runs_are_byte_equal`, `test_runs_are_read_only` (fixture copy; 2.11 adds the others).
+- [ ] 2.6 Add PF-1 to `services/status.py` (tests first in `TS`) · D-3 · D-11 · small 30
   - Done when: `dependency-lint` and `evaluate-catalogue` flagged with both `file:line`; `control-clean` not; a log whose last run line fails is not flagged.
-- [ ] 2.4 Add PF-3 and PF-4 · D-4 · INV-3 · small 55
+- [ ] 2.7 Add PF-3 and PF-4 to `services/references.py` (tests first in `TS`) and the git adapter's shaped date · D-4 · D-11 · INV-3 · small 55
   - Done when: `evidence-scope` PF-3 names `delivery-economy`, `workflow-engine`, `agent-runtime`; `orca-binding` PF-4 lists `hook-driven-sessions`; `control-clean` flags neither; `test_markdown_cut_keeps_evidence` (Markdown at most ten PF-4 ids and "and N more (--json)", `--json` holds all with evidence); a `git mv`'d `proposal.md` keeps its shaped date.
-- [ ] 2.5 Add PF-2 · D-5 · small 35
+- [ ] 2.8 Add PF-2 to `services/status.py` (tests first in `TS`) · D-5 · D-11 · small 35
   - Done when: `roadmap-status-label` with `8179cb04`; a change with a ticked task and a `Refs:` commit not flagged; no `tasks.md`, or ticks only under `## Open todos`, is not "all ticked".
-- [ ] 2.6 Add PF-5 · D-6 · small 40
+- [ ] 2.9 Add PF-5: `PK` `adapters/roadmap.py` (issues from the roadmap yaml) and `services/tickets.py`, a git adapter method for the deleted lines · D-6 · D-11 · small 40
   - Done when: `navigator-doc-stage-merge` with `201ac9a5` and the deleted line; `changelog-session-highlight` not flagged although `401c3f21` edits `CHANGELOG.md`.
-- [ ] 2.7 Add PF-6, PF-7, PF-8 · D-7 · small 40
-  - Done when: `stage-sessions` (PF-6, no other row), `checker.feature` in `evidence-scope` (PF-7), `evidence-scope` 1.5 (PF-8); `skills/control-probe/` not flagged.
-- [ ] 2.8 Add skips and position · D-8 · INV-4 · small 35
+- [ ] 2.10 Add PF-6 and PF-8 to `services/status.py` and PF-7 to `services/references.py` (tests first in `TS`) · D-7 · D-11 · small 40
+  - Done when: `stage-sessions` (PF-6, no other row), `checker.feature` in `evidence-scope` (PF-7), `evidence-scope` 1.5 (PF-8); `skills/control-probe/` not flagged; the service cases pass on fakes, the fixture rows in `T`.
+- [ ] 2.11 Add skips and position: `Unavailable` raised by the adapters, turned into `Skip` in `services/report.py`; `PK` `adapters/roadmap.py` gains position · D-8 · D-11 · INV-4 · small 35
   - Done when: `test_skips_are_listed`, one case each: no roadmap file, `yaml` hidden (a `yaml/__init__.py` raising `ImportError` first on `PYTHONPATH`), no `.git`, a copy without `.git` inside another repository (top level differs), `skillery_roadmap` hidden; `test_runs_are_read_only` extended to the no-git and no-roadmap copies.
   - Impact: reads `skillery_roadmap.derive.position` and `changes`, edits neither; callers `tools/roadmap/derive.py` `_positions`, `tests/test_roadmap.py:299`.
-- [ ] 2.9 Pin `EXPECTED` in `T`, the full set of `(check, change)` flags on the fixture · D-1 · DEC-9 · INV-3 · small 0
+- [ ] 2.12 Pin `EXPECTED` in `T`, the full set of `(check, change)` flags on the fixture · D-1 · DEC-9 · INV-3 · small 0
   - Steps: each extra carries a comment "reviewed: true" or "reviewed: accepted noise" (the calibration example in `design.md`); `test_every_flag_has_evidence`. Done when: the set is equal, `control-clean` has no flag.
 
 ## 3. Stage 3: the method's assets, the agent, docs and acceptance (DEC-3 to DEC-5, DEC-10, DEC-11, DEC-16)
@@ -70,10 +76,10 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
 ## Roadmap
 
 - [ ] 1.1 · 1.2 · 1.3
-- [ ] 2.1 · 2.2 · 2.3 · 2.4 · 2.5 · 2.6 · 2.7 · 2.8 · 2.9
+- [ ] 2.1 · 2.2 · 2.3 · 2.4 · 2.5 · 2.6 · 2.7 · 2.8 · 2.9 · 2.10 · 2.11 · 2.12
 - [ ] 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 3.8 · 3.9
 
-Stage sizes against `small_stage.max_added_lines` (150, tests and docs excluded): stage 1 about 125, stage 2 about 355 and holds the riskiest task, stage 3 about 2. No merge: 1 + 2 is over 150 and 2 holds 2.4; 2 + 3 holds 2.4. Order 1, 2, 3.
+Stage sizes against `small_stage.max_added_lines` (150, tests and docs excluded): stage 1 about 125, stage 2 about 390 (layered, D-11) and holds the riskiest task, stage 3 about 2. No merge: 1 + 2 is over 150 and 2 holds 2.7; 2 + 3 holds 2.7. Order 1, 2, 3.
 
 ## Verification
 
