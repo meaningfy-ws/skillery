@@ -76,8 +76,11 @@ A bot can serve several repositories: run the renderer once per repository, with
 `--repo-path` and `--github`, and the same `--bot`. Each command names its automations
 `Roadmap lead <repo>: merge` and `: tick`, and its prompt names the repository and its checkout, so
 the automations do not collide and a session knows which repository its item is for. The precheck's
-caps and attempts log are per repository. The bot's `SOUL.md` and hooks name one repository: write
-them for the first and make the prompt's repository the one a session works in.
+caps and attempts log are per repository. In the bot's `.claude/settings.json`, list the
+`stage-feed` and `stop-gate` hook entries once per repository, each with its own `--repo <owner>/<repo>`.
+Each hook takes one `--repo`; the issue that asked for this setup reports that each stays silent and
+exits 0 on another repository's events (not re-verified here). `SOUL.md` names one repository: say in
+it that the prompt's repository is the one a session works in.
 
 ## 4. Check it
 
