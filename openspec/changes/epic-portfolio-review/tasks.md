@@ -21,7 +21,7 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
   - Done when: on the replayed fixture each method returns what D-2, D-4 and D-7 name; a run changes no byte of the repository.
 - [x] 2.4 Write `PK` `adapters/git.py` (every `GitHistory` method of D-11: shaped date, last touch, trace commits with their first outside path, trace-line count, deleted lines of a path) and extend `TA` · D-4 · D-5 · D-6 · D-11 · INV-1 · small 50
   - Done when: on the fixture, a `git mv`'d `proposal.md` keeps its shaped date; `8179cb04` is a trace commit with its first outside path; the deleted line of `201ac9a5` is returned; git is read-only.
-- [ ] 2.5 Write `PK` `services/report.py` (the columns, no check yet) and `render.py` (Markdown with the ten-id cut and "and N more (--json)", `--json`), and `TS` · D-2 · D-11 · INV-2 · INV-3 · small 40
+- [x] 2.5 Write `PK` `services/report.py` (the columns, no check yet) and `render.py` (Markdown with the ten-id cut and "and N more (--json)", `--json`), and `TS` · D-2 · D-11 · INV-2 · INV-3 · small 40
   - Done when: on fakes, `test_report_columns`, `test_markdown_and_json_carry_the_same_keys`, `test_markdown_cut_keeps_evidence` (twelve PF-4 flags: Markdown shows ten and the count, `--json` holds all with evidence).
 - [ ] 2.6 Write `P`, the entrypoint (arguments, wiring, exit codes), and `T` · D-2 · D-11 · INV-1 · INV-2 · small 20
   - Done when: `test_no_spine_exits_2`, `test_two_runs_are_byte_equal`, `test_runs_are_read_only` (fixture copy; 2.14 adds the others).
