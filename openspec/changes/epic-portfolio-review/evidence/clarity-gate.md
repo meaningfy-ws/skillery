@@ -5,6 +5,15 @@ attack by `plan-attacker`, run 1 by `gate-runner`, run 2 inline by the planner o
 
 - run 1, 2026-12-16, 8.9/10, fail
 - run 2, 2026-12-16, 9.2/10, pass
+- run 3, 2026-12-17, 8.4/10, fail
+
+Run 3 is `gate-runner` run 1 on the PLAN revised for the layered script (D-11, rule P-0013; stage 2
+renumbered 2.1 to 2.12). Gaps: 2.7, 2.9, 2.10 and 2.11 break the three-files limit or omit files they
+need; the shaped date is built in 2.3 and again in 2.7; the adapters lack methods the checks read (PF-2
+commit half, scope text, hand-over `## Next`, folders without `proposal.md`, trace-line count);
+`Unavailable` and the `__init__.py` files have no task; the Verification `pytest` line omits `TL`,
+`TS`, `TA`; `proposal.md` still names one script file; this log claims anchors the files do not show.
+Not yet fixed; run 4 follows the fixes.
 
 Accepted gaps: none (no `DEC-` needed).
 
