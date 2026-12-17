@@ -1,6 +1,6 @@
 # EPIC: orca-binding — stages start and wait on events, not on a person or a live session
 
-**Parked:** 2026-12-16. Merged into [`roadmap-lead`](../roadmap-lead/proposal.md) by the owner (its DEC-1, DEC-2); resumes only if the owner splits it back out. What moved: `../roadmap-lead/inputs/merge-2026-12-16.md`; the PLAN is at `9ffea2a1`.
+**Parked:** 2026-12-16. Merged into [`roadmap-lead`](../archive/2026-12-17-roadmap-lead/proposal.md) by the owner (its DEC-1, DEC-2); resumes only if the owner splits it back out. What moved: `../roadmap-lead/inputs/merge-2026-12-16.md`; the PLAN is at `9ffea2a1`.
 
 **Parents:** the handbook's "Role of Orca", "End-to-end workflow", "Hooks" and C5 (`../economy-rules/inputs/seeds/token-economy-handbook-2026-12-14.md`); re-audit item 2.1 (`../economy-rules/inputs/reaudit-2026-12-15.md`, decided in DEC-8); cross-cutting decisions X-6 to X-10; the `epic-delivery`, `merge-policy` and `stage-automation` specs (one session per stage; the unattended escalation; Orca starts stage sessions, one hand-over check)
 **Starts after:** `agent-contract` archived (DEC-23; was also `workflow-contract`)
