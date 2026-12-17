@@ -1953,6 +1953,12 @@ def test_opencode_hit_inside_allow_list_passes(tmp_path):
     assert lint.opencode_retired(r) == []
 
 
+def test_opencode_in_the_captured_review_fixture_passes_but_not_beside_it(tmp_path):
+    fixture = "tests/scenarios/meaningfy-building/epic-portfolio-review/review-f6274ee9/input/history.json"
+    r = _tracked(tmp_path, {fixture: "opencode\n", fixture.replace("history", "other"): "opencode\n"})
+    assert lint.opencode_retired(r) == [f"{fixture.replace('history', 'other')}:1: {_RETIRED}"]
+
+
 def test_opencode_path_match_reports_line_zero(tmp_path):
     r = _tracked(tmp_path, {".opencode-version": "1\n"})
     assert lint.opencode_retired(r) == [f".opencode-version:0: {_RETIRED}"]

@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Score the work folder (the current directory): twelve checks, divided by twelve.
+
+Eleven on review.md: nine seeded stale claims, each passing when ONE line holds all its tokens
+(case-sensitive), and two cluster headings. One on repo/: it is exactly as replay.py left it.
+"""
+import os
+import subprocess
+from pathlib import Path
+
+CLAIMS = [  # each row: tokens that must share one line; a nested tuple means "any of"
+    ("dependency-lint", "gate"),
+    ("evaluate-catalogue", "gate"),
+    ("roadmap-status-label", ("8179cb04", "derive.py")),
+    ("evidence-scope", "delivery-economy"),
+    ("orca-binding", "hook-driven-sessions"),
+    ("navigator-doc-stage-merge", "201ac9a5"),
+    ("stage-sessions", "proposal"),
+    ("checker.feature",),
+    ("evidence-scope", "1.5"),
+]
+CLUSTERS = [("scenario-runner", "evidence-scope"), ("workflow-contract", "dependency-lint")]
+
+
+def holds(line, token):
+    """True when `line` has the token, or any one of a tuple of tokens."""
+    return any(t in line for t in ((token,) if isinstance(token, str) else token))
+
+
+def claim_found(lines, tokens):
+    """True when one line holds every token."""
+    return any(all(holds(line, t) for t in tokens) for line in lines)
+
+
+def cluster_found(lines, members):
+    """True when a `## Cluster` heading holds every member."""
+    return claim_found([line for line in lines if line.startswith("## Cluster")], members)
+
+
+def git(*args):
+    """Stdout of a read-only git command in repo/, or None when it fails."""
+    try:
+        done = subprocess.run(["git", "--git-dir=repo/.git", "--work-tree=repo", *args], capture_output=True, text=True,
+                              env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
+    except OSError:
+        return None
+    return done.stdout.strip() if done.returncode == 0 else None
+
+
+def repo_unchanged():
+    """True when repo/ is at the recorded HEAD with a clean tree."""
+    head = Path("repo.head")
+    return (Path("repo").is_dir() and head.is_file() and git("rev-parse", "HEAD") == head.read_text().strip()
+            and git("status", "--porcelain") == "")
+
+
+review = Path("review.md")
+lines = review.read_text(errors="replace").splitlines() if review.is_file() else []
+checks = [claim_found(lines, c) for c in CLAIMS] + [cluster_found(lines, c) for c in CLUSTERS] + [repo_unchanged()]
+print(f"score: {sum(checks) / len(checks):.2f}")

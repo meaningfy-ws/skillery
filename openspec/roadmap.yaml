@@ -34,11 +34,19 @@ issues:
 # Open work only. Archived EPICs leave the file; the page's archive log lists them from their
 # folders. 2026-12-17 (owner): the six purpose lanes became two, now and deferred.
 initiatives:
+  - id: now
+    title: Now
+    group: normal
+    notes:
+      - "2026-12-17 (owner): `epic-portfolio-review` resumed on its own branch; its scope is being cut back to the method, with the facts script kept or dropped on the owner's decision."
+    epics:
+      - id: epic-portfolio-review
+        summary: "Review all open EPICs together against the repository's facts: clusters, overlaps, merges and deferrals on the owner's decision."
+        starts_after: []
   - id: deferred
     title: Deferred while development is halted
     group: deferred-epics
     notes:
-      - "2026-12-17 (owner): `epic-portfolio-review` dropped; the review of open EPICs is done by hand while development is halted. Its gated PLAN is at `79784dac`."
       - "2026-12-17 (owner): `template-split` and `vault-lifecycle-method` deferred; neither has a change folder. Their `starts_after` EPICs are archived, so they start after none."
       - "`commercial-portfolio`: stages 1 to 3.2 delivered; stage 4 waits for the Luxembourg SME package (task 0.2) from the owner."
     epics:
