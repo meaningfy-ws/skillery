@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from portfolio import render  # noqa: E402
 from portfolio.adapters.git import GitAdapter  # noqa: E402
+from portfolio.adapters.roadmap import RoadmapAdapter  # noqa: E402
 from portfolio.adapters.spine import SpineAdapter  # noqa: E402
 from portfolio.services.report import build_report  # noqa: E402
 
@@ -25,7 +26,7 @@ def main(argv=None):
     if not (repo / "openspec" / "changes").is_dir():
         print(f"portfolio_facts: no openspec/changes/ under {repo}", file=sys.stderr)
         return 2
-    report = build_report(SpineAdapter(repo), GitAdapter(repo), None)
+    report = build_report(SpineAdapter(repo), GitAdapter(repo), RoadmapAdapter(repo))
     sys.stdout.write(render.as_json(report) if args.json else render.markdown(report))
     return 0
 

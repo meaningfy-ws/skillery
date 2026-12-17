@@ -6,8 +6,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent / "skills/epic-portfolio-review/scripts"))
 
 from portfolio import render  # noqa: E402
-from portfolio.models import Change, Commit, Flag, Line, Report, Skip  # noqa: E402
-from portfolio.services import references, status  # noqa: E402
+from portfolio.models import Change, Commit, Deletion, Flag, Issue, Line, Report, Skip  # noqa: E402
+from portfolio.services import references, status, tickets  # noqa: E402
 from portfolio.services.report import build_report  # noqa: E402
 
 
@@ -58,8 +58,8 @@ class FakeSpine:
 
 
 class FakeHistory:
-    def __init__(self, shaped=None, trace=None):
-        self._shaped, self._trace = shaped, trace or {}
+    def __init__(self, shaped=None, trace=None, deleted=None):
+        self._shaped, self._trace, self._deleted = shaped, trace or {}, deleted or {}
 
     def shaped(self, change):
         return "2026-12-01" if self._shaped is None else self._shaped.get(change)
@@ -74,12 +74,15 @@ class FakeHistory:
         return 4, 26
 
     def deleted_lines(self, path, issue):
-        return []
+        return self._deleted.get((path, issue), [])
 
 
 class FakeRoadmap:
+    def __init__(self, issues=()):
+        self._issues = list(issues)
+
     def issues(self):
-        return []
+        return self._issues
 
     def position(self, change):
         return "wave 1"
@@ -182,6 +185,24 @@ def test_pf2_flags_work_landed_in_an_open_folder():
     assert [(f.change, f.evidence) for f in flags] == [("all-ticked", "at/tasks.md:3"),
                                                       ("roadmap-status-label", "a1b2c3d4 tools/roadmap/derive.py")]
     assert "all 2 tasks ticked" in flags[0].detail and "a1b2c3d4" in flags[1].detail
+
+
+def test_pf5_flags_a_ticket_a_later_commit_fixed():
+    nav = Issue("navigator-doc-stage-merge", "`docs/environment/navigator.md` still says a stage merge offers no "
+                "fresh session (the code does).")
+    log = Issue("changelog-session-highlight", "The `CHANGELOG.md` 4.1.0 highlight says one session per EPIC; "
+                "it is one per stage.")
+    left = Issue("stage-sessions-deviations-leftover", "The leftover `openspec/changes/stage-sessions/deviations.md` "
+                 "after its archive.")
+    skill = Issue("epic-delivery-docs-review-set", "`epic-delivery` docs stage: say that the code review set is skipped.")
+    history = FakeHistory(deleted={
+        ("docs/environment/navigator.md", nav.id): [Deletion("3e9267fd", "task) offers no fresh session. A merge alone")],
+        ("CHANGELOG.md", log.id): [Deletion("54f9b472", "- roadmap: `make roadmap` also writes a page, a row per EPIC, a column per wave")],
+        ("epic-delivery", skill.id): [Deletion("aaaaaaaa", "docs stage: say that the code review set is skipped")]})
+    flags = flags_of(tickets.pf5, FakeSpine(), history, FakeRoadmap([nav, log, left, skill]))
+    assert [(f.check, f.change, f.evidence) for f in flags] == [
+        ("PF-5", "navigator-doc-stage-merge", "3e9267fd docs/environment/navigator.md")]
+    assert "offers no fresh session" in flags[0].detail
 
 
 ARCHIVE = [("delivery-economy", "2026-12-14"), ("workflow-engine", "2026-12-15"), ("agent-runtime", "2026-12-15"),

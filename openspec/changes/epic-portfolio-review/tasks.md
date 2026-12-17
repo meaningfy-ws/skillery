@@ -33,7 +33,7 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
   - Done when, on fakes: `roadmap-status-label` with `8179cb04`; a change with a ticked task and a `Refs:` commit not flagged; no `tasks.md`, or ticks only under `## Open todos`, is not "all ticked".
 - [x] 2.10 Write `PK` `adapters/roadmap.py` (`RoadmapReader.issues`, from the roadmap yaml) and extend `TA` · D-6 · D-11 · small 20
   - Done when: on the fixture, the issue entries of `openspec/roadmap.yaml` come back as models; the file is not written.
-- [ ] 2.11 Add PF-5 to `services/tickets.py` and `TS` · D-6 · D-11 · small 25
+- [x] 2.11 Add PF-5 to `services/tickets.py` and `TS` · D-6 · D-11 · small 25
   - Done when, on fakes: `navigator-doc-stage-merge` with `201ac9a5` and the deleted line; `changelog-session-highlight` not flagged although `401c3f21` edits `CHANGELOG.md`.
 - [ ] 2.12 Add PF-6 and PF-8 to `services/status.py`, PF-7 to `services/references.py`, and `TS` · D-7 · D-11 · small 40
   - Done when, on fakes: `stage-sessions` (PF-6, no other row), `checker.feature` in `evidence-scope` (PF-7), `evidence-scope` 1.5 (PF-8); `skills/control-probe/` not flagged.
