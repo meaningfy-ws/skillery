@@ -18,7 +18,7 @@ jobs:
       # only what the repo checks need; the reasoning engines (clingo, SWI-Prolog) and the LinkML
       # toolchain are not installed here, so their tests skip in CI and run in local make validate
       # hypothesis: the scenario-runner tests import it; pinned as in requirements-quality.txt
-      - run: pip install pyyaml pytest jsonschema hypothesis==6.170.15
+      - run: pip install pyyaml pytest pytest-xdist==3.8.0 jsonschema hypothesis==6.170.15
       - run: python -m tools.repo_lint
       # bundles/ is generated and committed: regenerate it and prove nothing changed (never hand-edited).
       - run: python -m tools.bundle_gen generate
@@ -27,7 +27,7 @@ jobs:
       # tracked symlinks only under bundles/ (generated links into skills/ and agents/)
       - run: test -z "$(git ls-files -s | awk '$1 == 120000 && $4 !~ /^bundles\//')"
       - run: python -m tools.bundle_gen check
-      - run: python -m pytest tests/ -q
+      - run: python -m pytest tests/ -q -n auto
       - uses: actions/setup-node@v4
         with:
           node-version: "22"

@@ -19,6 +19,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 HEADINGS = ["Done", "Decided since the PLAN", "Open", "Next", "Prompt"]
+LOG = "evidence/decisions-log.md"
+# The pages `make roadmap` regenerates from the note go in the note's commit (stage loop, merge-ready.sh).
+ROADMAP_PAGES = {"docs/development/roadmap.md", "docs/development/roadmap.html"}
+
+
+# `## Open` lists blockers only: what the stage's own merge resolves, or a pointer to a tasks.md todo, is none.
+_NOT_A_BLOCKER = re.compile(r"\bstages? \d+ (?:is|are) not merged\b|\bopen its PR\b|\btasks\.md\b.*\bOpen todos\b|\bOpen todos\b.*\btasks\.md\b", re.I)
 
 
 def headings(text: str) -> list[str]:
@@ -36,8 +43,12 @@ def _starts_with_accept(next_section: str) -> bool:
     return first.startswith("Accept")
 
 
-def check_texts(change: str, text: str, tasks: str, design: str) -> list[str]:
-    """The one definition of the note rules, applied to the texts of note, tasks.md and design.md."""
+def check_texts(change: str, text: str, tasks: str, design: str, log: str) -> list[str]:
+    """The one definition of the note rules, applied to the texts of note, tasks.md, design.md and the log.
+
+    A `D-n` is a PLAN decision (`**D-n ` in design.md) or a delivery decision (`· D-n ·` in
+    evidence/decisions-log.md); `log` is empty when the change has no decisions log.
+    """
     problems = []
     if headings(text) != HEADINGS:
         problems.append(f"headings {headings(text)} are not {HEADINGS}")
@@ -46,11 +57,14 @@ def check_texts(change: str, text: str, tasks: str, design: str) -> list[str]:
     named = re.findall(r"\btask (\d+\.\d+)\b", next_section)
     if not _starts_with_accept(next_section) and (not named or not set(named) <= task_ids):
         problems.append(f"Next names no existing task: {named}")
+    for line in section(text, "Open").splitlines():
+        if _NOT_A_BLOCKER.search(line):
+            problems.append(f"Open holds a line that is not a blocker (its own merge or a tasks.md todo): {line.strip()}")
     if f"openspec/changes/{change}" not in section(text, "Prompt"):
         problems.append("Prompt does not name the change folder")
     for d in sorted(set(re.findall(r"\bD-\d+\b", text))):
-        if f"**{d} " not in design:
-            problems.append(f"{d} is not in design.md")
+        if f"**{d} " not in design and f"· {d} ·" not in log:
+            problems.append(f"{d} is in neither design.md nor {LOG}")
     return problems
 
 
@@ -62,8 +76,13 @@ def check_handover(change_dir: Path) -> list[str]:
     note = change_dir / "handover.md"
     if not note.is_file():
         return [f"missing hand-over note: {note}"]
+    log = change_dir / LOG
     return check_texts(
-        change_dir.name, note.read_text(), (change_dir / "tasks.md").read_text(), (change_dir / "design.md").read_text()
+        change_dir.name,
+        note.read_text(),
+        (change_dir / "tasks.md").read_text(),
+        (change_dir / "design.md").read_text(),
+        log.read_text() if log.is_file() else "",
     )
 
 
@@ -147,14 +166,14 @@ def check_pr(pr: int, repo: str) -> tuple[PrChange, list[str]]:
     texts = [_raw(repo, f"{base}/{name}", found.head) for name in ("tasks.md", "design.md")]
     if None in texts:
         raise OSError(f"{base} lacks tasks.md or design.md at {found.head}")
-    problems = check_texts(found.change, note, *texts)
+    problems = check_texts(found.change, note, *texts, _raw(repo, f"{base}/{LOG}", found.head) or "")
     try:
         commit = json.loads(_gh("api", f"repos/{repo}/commits/{found.head}"))
         changed = sorted(f["filename"] for f in commit["files"])
     except (ValueError, KeyError, TypeError) as err:
         raise OSError(f"unexpected GitHub answer: {err}") from err
-    if changed != [f"{base}/handover.md"]:
-        problems.append(f"head commit changes {changed}, not only {base}/handover.md")
+    if [f for f in changed if f not in ROADMAP_PAGES] != [f"{base}/handover.md"]:
+        problems.append(f"head commit changes {changed}, not only {base}/handover.md and the roadmap pages")
     return found, problems
 
 

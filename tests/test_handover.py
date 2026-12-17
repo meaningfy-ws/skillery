@@ -87,13 +87,26 @@ def test_removed_note_refuses_and_names_it(change):
         (lambda t: t.replace("task 1.2", "task 9.9"), "Next names no existing task"),
         (lambda t: t.replace("task 1.2", "the next task"), "Next names no existing task"),
         (lambda t: t.replace(f"openspec/changes/{CHANGE_ID}", "somewhere"), "Prompt"),
-        (lambda t: t.replace("D-1, D-2", "D-1, D-7"), "D-7 is not in design.md"),
+        (lambda t: t.replace("D-1, D-2", "D-1, D-7"), "D-7 is in neither design.md nor evidence/decisions-log.md"),
     ],
 )
 def test_broken_note_is_named(change, mutate, fragment):
     write(change, mutate(good_note()))
     problems = check_handover(change)
     assert problems and any(fragment in p for p in problems)
+
+
+LOG = "# Decisions log\n\n## Delivery decisions\n\n- 2026-12-17 · D-9 · took the recommendation · Undo: revert\n"
+
+
+def test_delivery_decision_in_the_log_holds(change):
+    """#679: a delivery D-n lives in evidence/decisions-log.md, not in design.md."""
+    (change / "evidence").mkdir()
+    (change / "evidence/decisions-log.md").write_text(LOG)
+    write(change, good_note(decided="D-1, D-9"))
+    assert check_handover(change) == []
+    write(change, good_note(decided="D-1, D-8"))
+    assert check_handover(change) == ["D-8 is in neither design.md nor evidence/decisions-log.md"]
 
 
 def test_headings_order_matters(change):
@@ -158,3 +171,26 @@ def test_cli_exits_2_without_tasks_md(change):
     write(change, good_note())
     (change / "tasks.md").unlink()
     assert run_cli(change).returncode == 2
+
+
+# --- Open lists blockers only (DEC-18): the stage's own merge and tasks.md todos are not blockers ----
+
+def with_open(open_text: str) -> str:
+    return good_note().replace("## Open\nnone\n", f"## Open\n{open_text}\n")
+
+
+@pytest.mark.parametrize("line", [
+    "- Stage 1 is not merged: open its PR before stage 2 starts.",
+    "Open its PR before stage 2.",
+    "Owner items stay in `tasks.md` *Open todos* (OQ-1 to OQ-4).",
+])
+def test_open_refuses_lines_that_are_not_blockers(change, line):
+    write(change, with_open(line))
+    problems = check_handover(change)
+    assert len(problems) == 1 and problems[0].startswith("Open holds a line that is not a blocker")
+
+
+@pytest.mark.parametrize("open_text", ["none", "- Waits on PR #12, not merged: owner decides.", "- Which of the two schemas should stage 2 keep? Owner decides."])
+def test_open_accepts_none_and_a_real_owner_question(change, open_text):
+    write(change, with_open(open_text))
+    assert check_handover(change) == []

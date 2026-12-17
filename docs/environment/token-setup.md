@@ -1,7 +1,7 @@
 # Token setup: keep sessions small
 
 Measured on 10–14 Dec 2026; the evidence is in
-[`openspec/changes/context-economy/evidence/`](../../openspec/changes/context-economy/evidence/).
+[`openspec/changes/archive/2026-12-17-context-economy/evidence/`](../../openspec/changes/archive/2026-12-17-context-economy/evidence/).
 This page says what to set and why; it carries no skill rule.
 
 ## Where the tokens go
@@ -24,6 +24,15 @@ Cold re-writes (cache expired, 379 events, 22.2M tokens): idle gaps about 47 %, 
 | Connectors | `ENABLE_CLAUDEAI_MCP_SERVERS=false` in `.claude/settings.local.json` under `env` (project-local, git-ignored) | First call 53,062 → 47,017 tokens (−6,045, −11.4 %) in this repo; removes Gmail, Slack, Drive and the like from the session |
 | Plugins | Enable only the bundles the work needs | About −3.0k in the scratch experiment |
 | Subagent instructions | `omitClaudeMd` on agents that need no project instructions | Subagent first call 9,506 → 3,651 tokens (−5,855, −62 %) on a scratch plugin agent; about −11.3k on an inline subagent. Recorded, not adopted: the schema allows it on `delegated` agents only, and no skillery agent sets it, because the measurement on `plan-attacker` is blocked by the spend freeze (OQ-6 of `agent-contract`); adopting it is an agent change |
+
+The Orca bot `skillery-lead` carries the connectors key in its own `~/.orca/bots/skillery-lead/.claude/settings.json`
+(since 2026-12-17). Probe of 2026-12-17 (Haiku, `-p`, `--setting-sources user`): before 36,206 tokens, with
+the key 36,206 (no difference); the bot's real median is not yet known (no bot session after 2026-12-17,
+n = 0, recorded in `evidence/start-up-probe-2026-12-17.md`). Medians of the first call of 2026-12-15 on:
+bot main sessions 64.5k, skillery main 34.9k, skillery subagents 17.2k.
+
+After the cuts of `AGENTS.md` (9.7k to 5.0k characters) and of 44 skill and 18 agent descriptions, the
+same probe measured a skillery start-up of 30,335 → 28,552 tokens (−1,783; the target was −2,000).
 
 A path-scoped rule costs nothing at start and loads when a matching file is touched (checked: reading
 a file under `openspec/` injected `git-and-spine.md`).

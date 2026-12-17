@@ -1,6 +1,6 @@
 ---
 name: meaningfy-release
-description: "The Meaningfy release lifecycle: semantic versioning, GitFlow release and hotfix branches, changelog and release notes, release-please, PyPI Trusted Publishing, supply-chain hardening. Trigger on 'cut a release', 'bump the version', 'publish to PyPI', 'write release notes', 'yank a bad release'."
+description: "The Meaningfy release lifecycle: semantic versioning, GitFlow release and hotfix branches, changelog and release notes, PyPI Trusted Publishing. Trigger on 'cut a release', 'bump the version', 'write release notes'."
 license: Apache 2.0
 metadata:
   purpose: devops
@@ -42,6 +42,7 @@ The navigator mod tracks these phases and their gates from
    promotion and tag protection.
 2. **Bump** (`bumped`). The engine bumps the version file(s) and writes the CHANGELOG section; both
    name the same version.
+   The adversarial read (`adversarial-reader`, as a maintainer who knows the merged changes) runs once, at the exit of `bump`, on the changelog section, against the criteria of `bump`; inputs: the saved `git log --oneline <last tag>..HEAD` and the merged changes' decisions (`guardrails` `references/adversarial-reader.md` §7).
 3. **Validate** (`validated`). The project's full gates run on the release branch before the merge,
    and their saved output shows them passing (runbook step 4).
 4. **Merge** (`merged`). A human reviews the release PR (four-eyes); it is never merged with red gates.

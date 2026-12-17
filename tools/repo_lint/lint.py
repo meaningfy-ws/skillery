@@ -1786,6 +1786,8 @@ _OPENCODE_ALLOWED = (
     "openspec/", "CHANGELOG.md", "docs/environment/opencode-retired.md", "docs/rules/",
     "docs/development/roadmap.html",  # generated: its archive log links the archived folders by name
     "tools/repo_lint/lint.py", "tests/test_repo_lint_negative.py",
+    # captured history: the replay of the repository at commit f6274ee9, text kept as it was
+    "tests/scenarios/meaningfy-building/epic-portfolio-review/review-f6274ee9/input/history.json",
 )
 
 

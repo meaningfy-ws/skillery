@@ -1,6 +1,6 @@
 ---
 name: ui-testing
-description: "Use when you write, fix or review UI, end-to-end, Cypress or Playwright tests: 'write a Playwright test for the login page', 'our Cypress tests use cy.wait(5000)', flaky waits, accessibility checks. Not for Gherkin (bdd-gherkin) or slow suites (test-suite-care)."
+description: "Use when you write, fix or review UI, end-to-end, Cypress or Playwright tests: 'write a Playwright test for the login page', flaky waits, accessibility checks. Not for Gherkin (bdd-gherkin) or slow suites (test-suite-care)."
 license: Apache 2.0
 metadata:
   purpose: quality

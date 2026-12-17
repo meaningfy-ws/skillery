@@ -1,6 +1,6 @@
 ---
 name: technical-writing
-description: Write clear documentation, explanations, summaries and docstrings, in AsciiDoc/Antora or Markdown, with a light clarity check. Trigger on "document this", "write docs/README", "explain how X works", "add docstrings", "summarise this module". Not for explainer craft (explanatory-writing).
+description: Write clear documentation, explanations, summaries and docstrings, in AsciiDoc/Antora or Markdown. Trigger on "document this", "write docs/README", "explain how X works". Not for explainer craft (explanatory-writing).
 license: Apache 2.0
 metadata:
   purpose: content
@@ -83,6 +83,8 @@ loading this skill starts it. When it runs in a delivery, and the load order, ar
 | verify | Run the snippets, the project's docs gate and Vale | the gate's output and Vale's findings, in the PR description |
 | cold-read | Run the cold reader on the task-oriented pages | `evidence/cold-read.md` |
 | publish | Scrub the changed pages, then open the PR | the PR |
+
+The adversarial read (`adversarial-reader`, as a maintainer who knows what the change altered) runs once, at the exit of `write`, on the written pages, against the criteria of `inventory` and `write`; inputs: `docs-owed.md`, the change's decisions, the docs folder (`guardrails` `references/adversarial-reader.md` §7).
 
 Read `references/docs-checks.md` when you run `inventory`, `verify` or `publish`: it adds the
 old-wording search, the planted bad page and the scrub. At `verify`, run Vale as the Vale paragraph

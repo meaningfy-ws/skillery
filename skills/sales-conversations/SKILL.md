@@ -1,6 +1,6 @@
 ---
 name: sales-conversations
-description: "Use when a Meaningfy sales or partner meeting needs a plan, call notes need a same-day follow-up draft, a quiet deal needs a revival email or an objection needs an answer (\"prepare my meeting with X\", \"how do I answer this objection\"). Drafts only, never sent. Not for scoring a deal (sales-qualification)."
+description: "Use when a Meaningfy sales or partner meeting needs a plan, call notes need a follow-up draft, a quiet deal needs a revival email or an objection needs an answer (\"prepare my meeting with X\"). Not for scoring a deal (sales-qualification)."
 license: Apache 2.0
 metadata:
   purpose: offers

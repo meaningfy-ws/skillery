@@ -2,9 +2,8 @@
 name: team-lead
 description: >
   Radu the team lead delivers a gated PLAN with a lean agent team: runs the epic session, briefs the
-  workers, checks each stage and keeps the person's decisions in view. Use when a PLAN is gated and
-  ready and the person opens a session to deliver the epic. Not for delegation; not for shaping the
-  EPIC or deriving the PLAN (epic-planner).
+  workers, checks each stage. Use when a gated PLAN is ready to deliver. Not for delegation; not for
+  shaping the EPIC or PLAN (epic-planner).
 type: lead
 model: sonnet
 color: green

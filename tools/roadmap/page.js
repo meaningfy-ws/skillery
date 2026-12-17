@@ -2,7 +2,7 @@
 // implemented group closed, the others open) and the buttons stay hidden.
 (() => {
   const groups = () => document.querySelectorAll("details.grp");
-  document.getElementById("tall").onclick = () => groups().forEach((d) => (d.open = true));
-  document.getElementById("tnone").onclick = () => groups().forEach((d) => (d.open = false));
-  document.querySelector(".bar").hidden = false;
+  document.querySelectorAll(".tall").forEach((b) => (b.onclick = () => groups().forEach((d) => (d.open = true))));
+  document.querySelectorAll(".tnone").forEach((b) => (b.onclick = () => groups().forEach((d) => (d.open = false))));
+  document.querySelectorAll(".bar").forEach((bar) => (bar.hidden = false));
 })();

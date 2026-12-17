@@ -1,6 +1,6 @@
 ---
 name: meaningfy-git-workflow
-description: Meaningfy git and GitHub conventions (Conventional Commits, branch naming, rebase/merge etiquette, the pull-request workflow, dev-environment hygiene). Use when committing, branching, opening or maintaining a PR, or setting up a development environment for a Meaningfy project.
+description: Meaningfy git and GitHub conventions (Conventional Commits, branch naming, pull-request workflow, dev-environment hygiene). Use when committing, branching, opening or maintaining a PR, or setting up a development environment.
 license: Apache 2.0
 metadata:
   purpose: software-development

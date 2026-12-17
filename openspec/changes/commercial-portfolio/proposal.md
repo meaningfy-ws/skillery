@@ -1,5 +1,7 @@
 # EPIC: A commercial portfolio of packages
 
+**Absorbs (2026-12-17, owner):** the roadmap rows `commercial-opponents` (opponents for estimation, Meaningfy's side of proposals, contract reads per party; sales and contract gates) and `decision-package-method` (a consulting workflow with lead and opponent). Neither was shaped. A merge is a cut: when this EPIC resumes, its planner takes only what fits its contract and appetite and records the rest as dropped.
+
 **Parents:** the archived EPIC `define-blc-engagement-model`, whose engagement model this change generalises from one package to many, and the durable specs `engagement-model` and `sales-method-ownership`.
 
 ## Why

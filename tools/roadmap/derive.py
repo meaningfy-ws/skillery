@@ -549,6 +549,7 @@ def view(repo: Path, doc, found: Changes | None = None) -> model.View:
         stages_ready=sum(c.state == "ready" for c in counted),
         epics_archived=sum(r.implemented for r in every),
         log=_log(doc, found),
+        name=str(doc.get("repository") or "").rsplit("/", 1)[-1],
     )
 
 

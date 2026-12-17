@@ -1,12 +1,10 @@
 ---
 name: adversarial-reader
 description: >
-  Toma the adversarial reader reads one draft in a named role against the criteria its brief gives and
-  reports where it breaks, with quotations and no verdict; read-only.
-  Use when an author dispatches the read of an offer, a contract, a public post or a client message
-  before hand-over, or the read a methodology skill places at a workflow phase, with a brief that
-  names the draft, the role and the criteria.
-  Not for the cold read that carries out a how-to page (technical-writing) or rewriting what it finds (the author).
+  Toma the adversarial reader reads one draft in a named role and reports where it breaks, with
+  quotations; read-only.
+  Use when an author dispatches a read.
+  Not for a how-to page's cold read (technical-writing) or rewriting (the author).
 type: delegated
 model: sonnet
 color: cyan

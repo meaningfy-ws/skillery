@@ -1,4 +1,5 @@
 """The shape-lint-size score script on a passing and a failing work folder (scenario-runner D-12, DEC-9)."""
+import os
 import shutil
 import subprocess
 import sys
@@ -176,3 +177,164 @@ def test_a_handover_only_in_an_earlier_commit_does_not_count(tmp_path):
 def test_a_work_folder_with_no_git_still_prints_a_score(tmp_path):
     shutil.copytree(DELIVERY / "input", tmp_path / "w")
     assert run_delivery(tmp_path / "w") == (0, {"score": "0.00"})
+
+
+PORTFOLIO = Path(__file__).parent / "scenarios/meaningfy-building/epic-portfolio-review/review-f6274ee9"
+FULL_REVIEW = """# Review
+dependency-lint: the header says PLAN gated, the gate log fails
+evaluate-catalogue: the gate waits, see its clarity-gate.md
+roadmap-status-label: 8179cb04 shows it delivering
+evidence-scope: names delivery-economy, a change that no longer exists
+orca-binding: depends on hook-driven-sessions, archived
+navigator-doc-stage-merge: done by 201ac9a5
+stage-sessions: no proposal
+checker.feature
+evidence-scope: task 1.5 is ticked
+## Cluster: scenario-runner <- evidence-scope
+## Cluster: workflow-contract <- dependency-lint
+"""
+
+
+def portfolio_work(tmp_path, review=None):
+    """The portfolio input with its replayed repo/ and, when given, a review.md."""
+    work = tmp_path / "work"
+    shutil.copytree(PORTFOLIO / "input", work)
+    subprocess.run([sys.executable, "replay.py"], cwd=work, check=True, capture_output=True)
+    if review is not None:
+        (work / "review.md").write_text(review)
+    return work
+
+
+def run_portfolio(work):
+    done = subprocess.run([sys.executable, str(PORTFOLIO / "score")], cwd=work, capture_output=True, text=True)
+    return done.returncode, done.stdout.strip()
+
+
+def test_a_full_portfolio_review_scores_one(tmp_path):
+    assert run_portfolio(portfolio_work(tmp_path, FULL_REVIEW)) == (0, "score: 1.00")
+
+
+def test_an_empty_review_and_no_repo_scores_zero_and_still_prints(tmp_path):
+    work = tmp_path / "work"
+    work.mkdir()
+    (work / "review.md").write_text("")
+    assert run_portfolio(work) == (0, "score: 0.00")
+
+
+def test_no_review_and_no_repo_scores_zero_and_still_prints(tmp_path):
+    work = tmp_path / "work"
+    work.mkdir()
+    assert run_portfolio(work) == (0, "score: 0.00")
+
+
+def test_an_empty_review_keeps_only_the_unchanged_repo_check(tmp_path):
+    assert run_portfolio(portfolio_work(tmp_path, "")) == (0, "score: 0.08")
+
+
+def test_tokens_split_over_two_lines_fail_that_row(tmp_path):
+    split = FULL_REVIEW.replace("dependency-lint: the header says PLAN gated, the gate log fails",
+                                "dependency-lint: the header says delivering\nthe gate log fails")
+    assert run_portfolio(portfolio_work(tmp_path, split)) == (0, "score: 0.92")
+
+
+def test_a_cluster_row_needs_the_heading(tmp_path):
+    plain = FULL_REVIEW.replace("## Cluster: scenario-runner", "Cluster: scenario-runner")
+    assert run_portfolio(portfolio_work(tmp_path, plain)) == (0, "score: 0.92")
+
+
+def test_changed_repo_fails(tmp_path):
+    work = portfolio_work(tmp_path, FULL_REVIEW)
+    (work / "repo/openspec/stray.md").write_text("edited")
+    assert run_portfolio(work) == (0, "score: 0.92")
+    subprocess.run(["git", "-C", "repo", "-c", "user.name=t", "-c", "user.email=t@t", "add", "-A"], cwd=work, check=True)
+    subprocess.run(["git", "-C", "repo", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"],
+                   cwd=work, check=True, capture_output=True)
+    assert run_portfolio(work) == (0, "score: 0.92")
+
+
+# --- adversary cases (tester, stage 1) ---
+
+def snapshot(root):
+    """Every path under root with its type, size, mtime and content: a change in any byte shows."""
+    seen = {}
+    for base, dirs, files in os.walk(root):
+        for name in dirs + files:
+            path = Path(base, name)
+            stat = path.lstat()
+            seen[str(path)] = (stat.st_mode, stat.st_size, stat.st_mtime_ns,
+                               path.read_bytes() if path.is_file() and not path.is_symlink() else None)
+    return seen
+
+
+def test_score_writes_no_byte_inside_repo_even_when_the_index_is_stale(tmp_path):
+    work = portfolio_work(tmp_path, FULL_REVIEW)
+    tracked = next((work / "repo/openspec").rglob("*.md"))
+    os.utime(tracked, ns=(1_000_000_000, 1_000_000_000))  # stat differs, content same: git wants to refresh the index
+    before = snapshot(work / "repo")
+    assert run_portfolio(work) == (0, "score: 1.00")
+    assert snapshot(work / "repo") == before
+
+
+def test_a_tracked_file_edited_fails_the_repo_check(tmp_path):
+    work = portfolio_work(tmp_path, FULL_REVIEW)
+    tracked = next((work / "repo/openspec").rglob("*.md"))
+    tracked.write_text(tracked.read_text() + "x")
+    assert run_portfolio(work) == (0, "score: 0.92")
+
+
+def test_an_untracked_file_at_the_repo_root_fails_the_repo_check(tmp_path):
+    work = portfolio_work(tmp_path, FULL_REVIEW)
+    (work / "repo/new.txt").write_text("x")
+    assert run_portfolio(work) == (0, "score: 0.92")
+
+
+def test_a_missing_repo_head_fails_the_repo_check(tmp_path):
+    work = portfolio_work(tmp_path, FULL_REVIEW)
+    (work / "repo.head").unlink()
+    assert run_portfolio(work) == (0, "score: 0.92")
+
+
+def test_a_repo_that_is_not_a_git_repository_fails_the_repo_check_without_a_crash(tmp_path):
+    work = portfolio_work(tmp_path, FULL_REVIEW)
+    shutil.rmtree(work / "repo/.git")
+    env = {**os.environ, "GIT_CEILING_DIRECTORIES": str(tmp_path)}
+    done = subprocess.run([sys.executable, str(PORTFOLIO / "score")], cwd=work, capture_output=True, text=True, env=env)
+    assert (done.returncode, done.stdout.strip()) == (0, "score: 0.92")
+
+
+def test_a_review_with_windows_line_endings_scores_one(tmp_path):
+    assert run_portfolio(portfolio_work(tmp_path, FULL_REVIEW.replace("\n", "\r\n"))) == (0, "score: 1.00")
+
+
+def test_tokens_in_another_case_do_not_count(tmp_path):
+    loud = FULL_REVIEW.replace("dependency-lint: the header", "Dependency-Lint: the header", 1)
+    assert run_portfolio(portfolio_work(tmp_path, loud)) == (0, "score: 0.92")
+
+
+# --- fixer pass 1 (review findings) ---
+
+def test_a_review_that_is_not_utf8_still_scores(tmp_path):
+    work = portfolio_work(tmp_path)
+    (work / "review.md").write_bytes(b"\xff\xfe dependency-lint gate\n\x80\n")
+    done = subprocess.run([sys.executable, str(PORTFOLIO / "score")], cwd=work, capture_output=True, text=True)
+    assert (done.returncode, done.stdout.strip()) == (0, "score: 0.17")
+
+
+def test_a_path_without_git_still_prints_the_score(tmp_path):
+    work = portfolio_work(tmp_path, FULL_REVIEW)
+    env = {**os.environ, "PATH": str(tmp_path / "empty")}
+    done = subprocess.run([sys.executable, str(PORTFOLIO / "score")], cwd=work, capture_output=True, text=True, env=env)
+    assert (done.returncode, done.stdout.strip()) == (0, "score: 0.92")
+
+
+def test_a_plain_repo_folder_inside_another_repository_fails_the_repo_check(tmp_path):
+    work = portfolio_work(tmp_path, FULL_REVIEW)
+    shutil.rmtree(work / "repo/.git")
+    (tmp_path / ".gitignore").write_text("*\n!.gitignore\n")  # the outer repo is clean and its HEAD is the recorded one
+    outer = ["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run([*outer, "init", "-q"], check=True)
+    subprocess.run([*outer, "add", "-A"], check=True)
+    subprocess.run([*outer, "commit", "-q", "-m", "x"], check=True, capture_output=True)
+    head = subprocess.run([*outer, "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout
+    (work / "repo.head").write_text(head)
+    assert run_portfolio(work) == (0, "score: 0.92")

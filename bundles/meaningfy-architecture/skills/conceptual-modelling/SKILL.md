@@ -1,6 +1,6 @@
 ---
 name: conceptual-modelling
-description: "Build a living conceptual model of a product project's domain and choose its source. Use to model the domain, decide LinkML or model2owl first, or manage terminology. Trigger on 'model the domain', 'conceptual data model', 'ubiquitous language glossary'. LinkML craft is linkml-engineering."
+description: "Build a living conceptual model of a product project's domain and choose its source. Use to model the domain or manage terminology. Trigger on 'model the domain', 'conceptual data model'. LinkML craft is linkml-engineering."
 license: Apache 2.0
 metadata:
   purpose: modelling
@@ -46,6 +46,7 @@ The navigator mod tracks these phases from
 2. **Model** in the chosen source, applying `modelling-conventions`; the source decision is recorded.
    External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
 3. **Generate** through `make generate-models` (the craft is `linkml-engineering`'s).
+   The adversarial read (`adversarial-reader`, as a domain expert about to review the model) runs once, at the exit of `generate`, on the model and its generated artefacts, against the criteria of `model` and `generate`; inputs: the recorded source choice, the saved generation output, the saved `git diff --stat`, the expected modules (`guardrails` `references/adversarial-reader.md` §7).
 4. **Validate**, as below.
 
 ### Model validation

@@ -109,6 +109,14 @@ each file states `decisions.escalate`, what waits for the owner. Five blocking c
 `workflow_decision_policy`, `workflow_refs_resolve`) hold it in the default files; a repository's
 own file may omit it. Keys are listed in [`mods.md`](mods.md#workflow-files).
 
+**The opponent field.** In the release, documentation, devops, architecting and modelling files
+every phase names a real opponent: `{human: developer}`, or `{role: cold-reader}` where the
+adversarial reader reads. One read covers the phases before it: it runs once, at the exit of the
+latest phase it covers, and the skill states that placement on one line. A methodology skill may
+place such a phase read for the `adversarial-reader` agent; the brief is §7 of
+[`adversarial-reader.md`](../../skills/guardrails/references/adversarial-reader.md). The map of
+phases to opponents is in the files, not here.
+
 **The reach rule.** A phase loads only what its bundle installs: a skill of the workflow's own
 bundle, of `meaningfy-core`, of a bundle the first requires, or an external of `dependencies.yaml`
 in one of those. Installing a bundle installs core and the bundles it requires, so every skill a

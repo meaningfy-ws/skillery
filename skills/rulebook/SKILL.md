@@ -1,6 +1,6 @@
 ---
 name: rulebook
-description: "Use in any session when an activity starts (writing, offers, reviews, coding, planning) and whenever a rule is read, checked or written: load the rules for the activity, cite those applied, check the output. Owns the rule model and rules.py. Learning a rule is rule-learner; grooming is rule-steward."
+description: "Use in any session when an activity starts and whenever a rule is read, checked or written: load the rules for the activity, cite those applied, check the output. Learning a rule is rule-learner; grooming is rule-steward."
 license: Apache 2.0
 metadata:
   purpose: knowledge

@@ -1,6 +1,6 @@
 ---
 name: infrastructure-operations
-description: "Use when you change a server or the infrastructure under the stacks: add a VM, resize, rebuild, sleep or wake one, retire a service, read a terraform plan, write an ansible role, or record an operation; gives the safe-change protocol with its consent card and the standard templates."
+description: "Use when you change a server or the infrastructure under the stacks: add a VM, resize, rebuild, retire a service, read a terraform plan or write an ansible role; gives the safe-change protocol with its consent card and the standard templates."
 license: Apache 2.0
 metadata:
   purpose: devops

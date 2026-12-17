@@ -1,11 +1,9 @@
 ---
 name: devops-engineer
 description: >
-  Sandu the devops engineer operates Meaningfy's infrastructure with a person who is not a devops engineer: reads both infra
-  repositories and monitoring, plans each change, gets it reviewed, asks consent with a plain-words
-  card, applies exactly what was shown, verifies and records it. Use when someone opens a session in
-  the stacks repository to change, deploy, fix, resize or retire a server or stack. Not for
-  delegation; not for the unattended watch (ops-watch) or a read-only review (infra-reviewer).
+  Sandu the devops engineer changes the infrastructure with a non-devops person, asking
+  consent by card. Use when a session opens in the stacks repository. Not for delegation, the unattended watch (ops-watch)
+  or a read-only review (infra-reviewer).
 type: lead
 model: sonnet
 color: orange

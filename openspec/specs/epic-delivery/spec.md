@@ -940,3 +940,103 @@ an unattended start of the next stage reads *Open* (initiative-flow DEC-18).
 #### Scenario: A question that blocks
 - **WHEN** the next stage needs the owner's choice between two libraries
 - **THEN** *Open* names the question with its options and recommendation, and the next stage does not start
+
+### Requirement: The close holds the acceptance report
+The Close of the stage loop SHALL write the acceptance report to `evidence/acceptance-report.md`
+(eight sections, plain British English, two pages, with the demo rule of
+`verification-validation.md`) and open it as the PR `docs: <id> acceptance report`, which the lead
+SHALL NOT merge (DEC-10, D-8).
+
+#### Scenario: The last stage merges
+- **WHEN** the last stage of EPIC `x` has merged and the precheck prints `x close - close`
+- **THEN** the lead opens the PR `docs: x acceptance report` and ends without merging it
+
+#### Scenario: The report is unanswered
+- **WHEN** the close PR is open and the owner has not replied
+- **THEN** the EPIC reads as live and no session is started for it
+
+### Requirement: Accept and reject close the EPIC
+On `accept <id>` the lead SHALL add `evidence/acceptance.md`, merge the close PR, run the docs stage,
+then the archive, then the close-out. On `reject <id>: ...` it SHALL log the rejection in
+`evidence/decisions-log.md` and plan a fix stage (DEC-10, D-8).
+
+#### Scenario: The owner accepts
+- **WHEN** the owner replies `accept x`
+- **THEN** the lead merges the close PR, runs the docs stage, the archive and the close-out, in that order
+
+#### Scenario: The owner rejects
+- **WHEN** the owner replies `reject x: demo fails`
+- **THEN** the lead logs the rejection and plans a fix stage, and archives nothing
+
+### Requirement: The close-out follows the archive
+After the archive PR of an EPIC merges, the lead SHALL run the close-out of `meaningfy-git-workflow`,
+and the Assessment session SHALL run the census and no cleanup (`branch-discipline` DEC-3, DEC-4).
+
+#### Scenario: The EPIC is archived
+- **WHEN** the archive PR of `x` has merged
+- **THEN** the lead runs the close-out for `x`, and a later census reports nothing for `x`
+
+### Requirement: Branch mechanics in the delivery method are cited
+`epic-delivery` SHALL point to `meaningfy-git-workflow` for the location, the names, the resync after
+a stage merge and the task branches of parallel builders, and SHALL state none of them itself.
+
+#### Scenario: A stage with parallel builders
+- **WHEN** a stage runs two builders at once
+- **THEN** the brief of each names its task branch and child worktree as `meaningfy-git-workflow` defines them
+
+### Requirement: Prepare takes the claim before updating
+At Prepare the lead SHALL create `.worktrees/<id>` if missing, take the worktree claim (kind `stage`,
+with the task), and only then update the worktree. It SHALL release the claim after the hand-over
+push and before `gh pr merge` (D-6).
+
+#### Scenario: The claim is refused
+- **WHEN** another session holds a live claim on `.worktrees/x`
+- **THEN** the lead ends with one line naming the holder and writes nothing
+
+### Requirement: A builder brief names the source it follows
+The builder brief SHALL hold a `Source:` line: the specification or reference implementation the task
+follows, by path or URL, or "none". The builder SHALL report each deviation from it as a substitution.
+
+#### Scenario: A task that ports an algorithm
+- **WHEN** the lead briefs a task that ports a published algorithm
+- **THEN** the brief's `Source:` line names the publication or the implementation to follow
+
+### Requirement: A ban in a brief names its purpose
+A ban in a builder brief SHALL state its purpose and how the result is checked, so that work which
+keeps the words and defeats the purpose fails the check.
+
+#### Scenario: A ban on special-casing test inputs
+- **WHEN** the lead forbids code that depends on the names of the test inputs
+- **THEN** the brief says that no rule may serve one known input, by name or by any other property, and
+  how that is checked
+
+### Requirement: The checker fails evidence that does not cover its item
+The stage checker SHALL answer "no" on an item when the mechanism asked for was replaced and no decision
+allows it, when the gate evidence names no commit or a file the item covers changed after that commit,
+or when a branch or threshold exists only for one known test input. Evidence on an earlier commit SHALL
+count when no file the item covers has changed since (`evidence-scope` design D-3).
+
+#### Scenario: A replaced mechanism
+- **WHEN** an item's result is right, by another mechanism than the brief named, and no decision allows it
+- **THEN** the checker answers no and names the replacement
+
+#### Scenario: A replacement that a decision allows
+- **WHEN** the same replacement is recorded in a decision of `design.md`
+- **THEN** the checker answers yes and cites the decision
+
+#### Scenario: Evidence older than its file
+- **WHEN** the gate ran on one commit and a later commit of the stage changed a file the item covers
+- **THEN** the checker answers no and names both commits
+
+#### Scenario: An earlier commit with nothing changed since
+- **WHEN** the gate ran on the task's commit and only the hand-over note changed after it
+- **THEN** the checker accepts the evidence
+
+### Requirement: Two implementations are compared on generated inputs
+Where a second implementation exists, the adversarial tester SHALL compare the two on small generated
+inputs and reduce each disagreement, as `test-strategy`'s `check-scope.md` says. This SHALL NOT change
+when the tester runs.
+
+#### Scenario: A port with its original at hand
+- **WHEN** the tester runs on a stage that ports a tool whose original can be executed
+- **THEN** its report lists the disagreements found, each reduced to its smallest input

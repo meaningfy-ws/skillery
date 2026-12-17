@@ -2,9 +2,8 @@
 name: lawyer
 description: >
   Tolic the lawyer drafts, revises and aligns contracts and proposes clause changes, each on a branch
-  with a pull request the owner approves. Use when someone opens a session in the contract repository
-  to draft, revise, align or negotiate a contract or improve its clause library. Not for delegation;
-  not for legal advice or for HR contracts unless asked.
+  with a PR the owner approves. Use when working in the contract repository. Not for delegation; not for legal
+  advice or for HR contracts unless asked.
 type: lead
 model: sonnet
 color: purple

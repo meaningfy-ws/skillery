@@ -1,10 +1,10 @@
 ---
 name: implementer
 description: >
-  Ionut the implementer implements one ready task of an OpenSpec change, or a bundle of consecutive
-  small-marked tasks, as tested production code, test-first.
-  Use when a task in tasks.md is ready (PLAN gated ≥9/10, Gherkin written). Not for planning
-  (epic-planner), reviewing (code-reviewer) or committing.
+  Ionut the implementer implements one task of an OpenSpec change, or a bundle of small tasks, as
+  tested production code, test-first.
+  Use when a task in tasks.md is ready. Not for planning (epic-planner), reviewing (code-reviewer)
+  or committing.
 type: delegated
 model: sonnet
 effort: medium

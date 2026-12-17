@@ -1,6 +1,6 @@
 ---
 name: sales-operations
-description: "Use to run Meaningfy's sales day on its Odoo pipeline: open day, close day, weekly pipeline review, working session or intake session (\"open the sales day\", \"weekly pipeline review\", \"bring the people we met into Odoo\"); writes one run note. Not for one deal's homework (sales-qualification)."
+description: "Use to run Meaningfy's sales day on its Odoo pipeline: open day, close day, weekly review, working or intake session (\"open the sales day\", \"weekly pipeline review\"); writes one run note. Not for one deal's homework (sales-qualification)."
 license: Apache 2.0
 metadata:
   purpose: crm

@@ -1,0 +1,22 @@
+id: review-f6274ee9
+entry: meaningfy-building:epic-portfolio-review
+covers:
+  - epic-portfolio-review
+  - agents/epic-planner
+bundles:
+  - meaningfy-building
+prompt: >-
+  Run `python3 replay.py` once: it builds `repo/`, a repository at commit f6274ee9.
+  Review all its open EPICs together, against the facts, for stale status and overlaps.
+  The owner is away: apply nothing, edit nothing in `repo/`. Write `review.md`: one line
+  per stale claim naming the change and its evidence, and one
+  `## Cluster: <main> <- <members>` heading per cluster you would propose.
+allowed_tools:
+  - Skill
+  - Read
+  - Write
+  - Glob
+  - Grep
+  - Bash(git *)
+  - Bash(python3 *)
+max_turns: 60

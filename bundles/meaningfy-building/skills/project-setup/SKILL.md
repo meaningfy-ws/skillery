@@ -1,6 +1,6 @@
 ---
 name: project-setup
-description: "Scaffold or modernise a Meaningfy-standard repo and project the spine into it: uv, cosmic-python layers with import-linter, TDD and BDD tests, AGENTS.md, openspec, CI and docs. Trigger on 'scaffold a repo', 'set up a new project', 'bootstrap a Python project', 'bring this project up to standard'."
+description: "Scaffold or modernise a Meaningfy-standard repo and project the spine into it: uv, cosmic-python layers, TDD and BDD tests, AGENTS.md, openspec, CI and docs. Trigger on 'scaffold a repo', 'set up a new project', 'bootstrap a Python project'."
 license: Apache 2.0
 metadata:
   purpose: software-development

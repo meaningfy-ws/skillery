@@ -1,6 +1,6 @@
 ---
 name: corpus-repository
-description: "Use when a worker must read, add to or change an external repository of house material (templates, guidelines): \"add this to the repository\", \"update our house material\", \"draft from the library\". Follows the repository's own AGENTS.md and commands; stops when its checks fail."
+description: "Use when a worker must read, add to or change an external repository of house material: \"add this to the repository\", \"update our house material\", \"draft from the library\". Follows the repository's own AGENTS.md; stops when its checks fail."
 license: Apache 2.0
 metadata:
   purpose: house-material
