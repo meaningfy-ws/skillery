@@ -64,6 +64,10 @@ initiatives:
       - id: phase-opponents
         summary: "Every phase of the release, documentation, devops, architecting and modelling workflows names a real opponent with a cited source (merged from release-, docs-, devops- and design-opponents, 2026-12-16)."
         starts_after: [workflow-contract]
+      - id: reference-graph
+        summary: "The skill reference graph, its acyclicity and coverage checks, and the anatomy view; then the undeclared mentions sorted and the checks made blocking. Kept from `dependency-lint` (dropped 2026-12-17; its gated PLAN is at `1ab93eaf`), with `reference-sorting` and `phase-coverage` folded in."
+        starts_after: [workflow-contract]
+        group: deferred-epics
 
   - id: evidence-review
     title: Evidence and review
