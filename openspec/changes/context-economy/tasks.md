@@ -9,7 +9,7 @@
 
 ## 2. Stage 2: `AGENTS.md` cut (DEC-4)
 
-- [ ] 2.1 Cut `AGENTS.md` to 5,000 characters or fewer · D-2 · DEC-4
+- [x] 2.1 Cut `AGENTS.md` to 5,000 characters or fewer · D-2 · DEC-4
   Files: `AGENTS.md`
   Steps: INV-5's comparison first (links and the GitNexus block against `git show 5d3bd8a1:AGENTS.md`); cut per D-2; `make lint`, then `make validate`.
   Keep: every mandate and link; the GitNexus block; `CLAUDE.md`. Done when: `wc -c AGENTS.md` ≤ 5,000 (or D-2's stop rule, logged as a D-n), INV-5 passes, `make validate` is green.
@@ -64,7 +64,7 @@ Each of 3.1 to 3.21 edits only the `description:` line of the files it names (`S
 <!-- Stage 1 first, so bot sessions feed M-3 while the rest is built. Stage 3's tasks share one
      builder (about 70 added lines, under small_stage.max_added_lines). One PR per stage. -->
 - [x] 1.1
-- [ ] 2.1
+- [x] 2.1
 - [ ] 3.1 to 3.22
 - [ ] 4.1
 - [ ] 4.2
