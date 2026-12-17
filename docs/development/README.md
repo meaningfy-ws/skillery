@@ -290,6 +290,8 @@ at any depth below it.
 | `docs/development/quality.md` | hand-written | The Quality check type for developers: add a Semgrep rule, an external source or a tool, and how skillery tests them | — |
 | `docs/environment/navigator.md` | hand-written | Using the navigator mod (CLI and desktop): install, progress report, commands | — |
 | `docs/environment/orca-bot.md` | hand-written | The Orca bot `skillery-lead`: its soul, settings, hooks and automations, and how to re-create them | — |
+| `docs/environment/orca-bot-guide.md` | hand-written | Working with the bot: your part of an EPIC, what the bot picks up, when it needs you | — |
+| `docs/environment/orca-bot-new-project.md` | hand-written | Setting up a delivery bot for another repository | — |
 | `docs/environment/workflow-engine.md` | hand-written | Why skillery has its own workflow engine (navigator), how it works, its limits, and how it compares with LangGraph and other tools | — |
 | `docs/development/agent-skills-spec.md` | hand-written | The skill file format and metadata | — |
 | `docs/development/skill-template.md` | hand-written | The skill file template | — |
