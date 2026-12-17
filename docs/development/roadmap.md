@@ -32,11 +32,11 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 - 2026-12-17 (owner): skillery development halted; `evidence-scope`, `evaluate-catalogue` and `review-profiles` dropped.
 
-### Deferred EPICs
+### Normal priority EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`context-economy`](../../openspec/changes/context-economy/proposal.md) | — | none | sliced | — | Evidence stage, the measurement of token use across sessions. Deferred 2026-12-16; re-measure, then choose a lever. |
+| 1 | [`context-economy`](../../openspec/changes/context-economy/proposal.md) | MEDIUM | none | gated 9.2 | — | A smaller start-up load, measured before and after: the bot's connectors off, `AGENTS.md` cut, descriptions at 250 characters (`core-lean` folded in, 2026-12-17, its DEC-1). |
 
 ### Implemented EPICs
 
@@ -87,7 +87,6 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 4 | `template-split` | LARGE | `skill-types`, `scenario-runner` | candidate | — | Templates of 15 mixed skills move to copy scripts with copy tests (SK-10). |
-| 4 | `core-lean` | MEDIUM | `skill-types` | candidate | — | Smaller `guardrails` and `test-strategy`; the place of `technical-writing` (CO-5, CO-6). |
 
 ## Commercial and vault methods
 
@@ -120,7 +119,7 @@ flowchart LR
   end
   subgraph g1["Evidence and review"]
     n7["scenario-runner<br/>archived 2026-12-17"]
-    n8["context-economy<br/>sliced"]
+    n8["context-economy<br/>gated 9.2"]
   end
   subgraph g2["Delivery engine"]
     n9["initiative-flow<br/>archived 2026-12-15"]
@@ -135,11 +134,10 @@ flowchart LR
   end
   subgraph g4["Skill content"]
     n16["template-split<br/>candidate"]
-    n17["core-lean<br/>candidate"]
   end
   subgraph g5["Commercial and vault methods"]
-    n18["commercial-portfolio<br/>deferred, stage 1 of 5"]
-    n19["vault-lifecycle-method<br/>candidate"]
+    n17["commercial-portfolio<br/>deferred, stage 1 of 5"]
+    n18["vault-lifecycle-method<br/>candidate"]
   end
   n0 --> n1
   n1 --> n2
@@ -150,8 +148,7 @@ flowchart LR
   n0 --> n7
   n2 --> n16
   n7 --> n16
-  n2 --> n17
-  n3 --> n19
+  n3 --> n18
 ```
 
 ## Relative appetite
@@ -174,7 +171,7 @@ gantt
   reference-graph · candidate :t6, 1382400, 1d
   section Evidence and review
   scenario-runner · archived 2026-12-17 :done, t7, 432000, 8d
-  context-economy · sliced :t8, 0, 1d
+  context-economy · gated 9.2 :t8, 0, 3d
   section Delivery engine
   initiative-flow · archived 2026-12-15 :done, t9, 0, 3d
   hook-driven-sessions · archived 2026-12-16 :done, t10, 0, 1d
@@ -186,8 +183,7 @@ gantt
   epic-portfolio-review · gated 9.2 :t15, 0, 5d
   section Skill content
   template-split · candidate :t16, 1123200, 5d
-  core-lean · candidate :t17, 1123200, 3d
   section Commercial and vault methods
-  commercial-portfolio · deferred, stage 1 of 5 :t18, 0, 5d
-  vault-lifecycle-method · candidate :t19, 1382400, 3d
+  commercial-portfolio · deferred, stage 1 of 5 :t17, 0, 5d
+  vault-lifecycle-method · candidate :t18, 1382400, 3d
 ```
