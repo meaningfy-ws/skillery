@@ -3,7 +3,7 @@ import os
 import re
 import subprocess
 
-from portfolio.models import Commit, Deletion
+from portfolio.models import Commit, Deletion, Unavailable
 
 # D-5: a trace commit counts only for a path outside these
 _NOT_WORK = ("openspec/", "CHANGELOG.md", "docs/development/roadmap.")
@@ -13,10 +13,30 @@ _ROADMAP = "openspec/roadmap.yaml"
 class GitAdapter:
     def __init__(self, repo):
         self.repo = str(repo)
+        self._ready = False
+
+    def _run(self, *args):
+        try:
+            return subprocess.run(["git", "-C", self.repo, *args], capture_output=True, text=True, encoding="utf-8",
+                                  errors="replace", env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
+        except FileNotFoundError:
+            raise Unavailable("git is not installed") from None
+
+    def _check(self):
+        """The repository is git's own top level and has a commit; else Unavailable (D-8)."""
+        top = self._run("rev-parse", "--show-toplevel")
+        if top.returncode != 0:
+            raise Unavailable("no git repository")
+        if os.path.realpath(top.stdout.strip()) != os.path.realpath(self.repo):
+            raise Unavailable("the folder is inside another git repository")
+        if self._run("rev-parse", "--verify", "-q", "HEAD").returncode != 0:
+            raise Unavailable("the repository has no commit")
+        self._ready = True
 
     def _git(self, *args):
-        done = subprocess.run(["git", "-C", self.repo, *args], capture_output=True, text=True, encoding="utf-8",
-                              errors="replace", env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
+        if not self._ready:
+            self._check()
+        done = self._run(*args)
         return done.stdout if done.returncode == 0 else ""
 
     def shaped(self, change):

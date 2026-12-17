@@ -1,5 +1,6 @@
 """The portfolio facts adapters read the replayed fixture (epic-portfolio-review D-2, D-4, D-7, D-11)."""
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -14,7 +15,7 @@ from test_portfolio_facts import git, replay_into, tree_digest  # noqa: E402
 from portfolio.adapters.git import GitAdapter  # noqa: E402
 from portfolio.adapters.roadmap import RoadmapAdapter  # noqa: E402
 from portfolio.adapters.spine import SpineAdapter  # noqa: E402
-from portfolio.models import Commit, Issue  # noqa: E402
+from portfolio.models import Commit, Issue, Unavailable  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -155,6 +156,51 @@ def test_roadmap_issues_come_back_as_models_and_the_file_is_not_written(repo):
 
 def test_roadmap_position_is_derived_and_labelled(repo):
     assert RoadmapAdapter(repo).position("control-clean") == "gated 9.2 (no group or predecessor)"
+
+
+# --- what a missing capability raises (D-8, INV-4) ---
+
+def test_no_roadmap_file_is_unavailable(tmp_path):
+    with pytest.raises(Unavailable, match="roadmap.yaml"):
+        RoadmapAdapter(tmp_path).issues()
+
+
+def test_a_hidden_yaml_reader_is_unavailable(repo, monkeypatch):
+    monkeypatch.setitem(sys.modules, "yaml", None)  # an import of yaml raises ImportError
+    with pytest.raises(Unavailable, match="yaml"):
+        RoadmapAdapter(repo).issues()
+
+
+def test_a_hidden_roadmap_package_is_unavailable(repo, monkeypatch):
+    monkeypatch.setitem(sys.modules, "skillery_roadmap", None)
+    with pytest.raises(Unavailable, match="skillery_roadmap"):
+        RoadmapAdapter(repo).position("control-clean")
+
+
+def without_git(repo, target):
+    shutil.copytree(repo, target, ignore=shutil.ignore_patterns(".git"))
+    return target
+
+
+def test_a_copy_without_git_is_unavailable(repo, tmp_path):
+    with pytest.raises(Unavailable, match="no git repository"):
+        GitAdapter(without_git(repo, tmp_path / "copy")).shaped("control-clean")
+
+
+def test_a_copy_inside_another_repository_is_unavailable(repo, tmp_path):
+    subprocess.run(["git", "init", "-q", str(tmp_path / "outer")], check=True)
+    with pytest.raises(Unavailable, match="another git repository") as info:
+        GitAdapter(without_git(repo, tmp_path / "outer" / "inner")).trace_count()
+    assert str(tmp_path) not in info.value.reason  # no absolute path in a reason (D-2)
+
+
+def test_a_repository_without_a_commit_and_no_git_binary_are_unavailable(tmp_path, monkeypatch):
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    with pytest.raises(Unavailable, match="no commit"):
+        GitAdapter(tmp_path).last_touch("x")
+    monkeypatch.setenv("PATH", "")
+    with pytest.raises(Unavailable, match="not installed"):
+        GitAdapter(tmp_path).shaped("x")
 
 
 def test_git_reads_change_no_byte(repo):
