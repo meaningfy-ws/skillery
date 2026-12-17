@@ -12,8 +12,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 from test_portfolio_facts import git, replay_into, tree_digest  # noqa: E402
 
 from portfolio.adapters.git import GitAdapter  # noqa: E402
+from portfolio.adapters.roadmap import RoadmapAdapter  # noqa: E402
 from portfolio.adapters.spine import SpineAdapter  # noqa: E402
-from portfolio.models import Commit  # noqa: E402
+from portfolio.models import Commit, Issue  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -140,6 +141,16 @@ def test_deleted_lines_of_a_path_after_the_ticket(repo):
     hook = commit_by_subject(repo, "bind the Orca bot")[:8]
     assert any(d.hash == hook and "offers no fresh session" in d.line for d in deleted)
     assert history.deleted_lines("docs/environment/navigator.md", "no-such-ticket") == []
+
+
+def test_roadmap_issues_come_back_as_models_and_the_file_is_not_written(repo):
+    before = tree_digest(repo)
+    issues = RoadmapAdapter(repo).issues()
+    assert [i.id for i in issues] == ["navigator-doc-stage-merge", "changelog-session-highlight",
+                                      "stage-sessions-deviations-leftover", "epic-delivery-docs-review-set"]
+    assert issues[0] == Issue("navigator-doc-stage-merge", "`docs/environment/navigator.md` still says a stage "
+                              "merge offers no fresh session (the code does).")
+    assert tree_digest(repo) == before
 
 
 def test_git_reads_change_no_byte(repo):
