@@ -1,6 +1,6 @@
 # context-economy: evidence stage
 
-**Parked:** 2026-12-16. Merged into [`scenario-runner`](../scenario-runner/proposal.md) by the owner (`scenario-runner` DEC-21 to DEC-29). Resumes when the owner chooses a lever or says yes to the `omitClaudeMd` verification, each as its own SMALL EPIC. What moved and what stays: `evidence/decisions-log.md`.
+**Parked:** 2026-12-16. Merged into [`scenario-runner`](../archive/2026-12-17-scenario-runner/proposal.md) by the owner (`scenario-runner` DEC-21 to DEC-29). Resumes when the owner chooses a lever or says yes to the `omitClaudeMd` verification, each as its own SMALL EPIC. What moved and what stays: `evidence/decisions-log.md`.
 
 **Parents:** none
 **Starts after:** none

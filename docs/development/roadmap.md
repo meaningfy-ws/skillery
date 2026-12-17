@@ -35,12 +35,6 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 - 2026-12-16 portfolio review (owner): `evidence-scope`, `evaluate-catalogue` and `context-economy` are deferred, merged into `scenario-runner`; each folder says what moved, what stays and what resumes it.
 - `evaluate-catalogue`: resumes from its stage 2 after `scenario-runner` is archived.
 
-### Critical, top priority EPICs
-
-| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
-|---|---|---|---|---|---|---|
-| 2 | [`scenario-runner`](../../openspec/changes/scenario-runner/proposal.md) | VERY LARGE | `economy-rules` | delivered | — | Behavioural evidence for skills, with a mock-scenario runner, a layout, a baseline store, one approvals ledger, and the check-scope text measured before and after (merged in from evidence-scope, 2026-12-16). |
-
 ### Normal priority EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
@@ -54,6 +48,12 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 1 | [`evidence-scope`](../../openspec/changes/evidence-scope/proposal.md) | MEDIUM | none | gated 9.1 | — | Deferred 2026-12-16, merged into scenario-runner: its rule text is on develop, its cases and verdicts moved. |
 | 3 | [`evaluate-catalogue`](../../openspec/changes/evaluate-catalogue/proposal.md) | MEDIUM | `scenario-runner` | gated 9.2 | — | Measured revision of the catalogue on Haiku, in gated batches. Deferred until scenario-runner is archived (2026-12-16). |
 | 1 | [`context-economy`](../../openspec/changes/context-economy/proposal.md) | — | none | sliced | — | Evidence stage, the measurement of token use across sessions. Deferred 2026-12-16; re-measure, then choose a lever. |
+
+### Implemented EPICs
+
+| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
+|---|---|---|---|---|---|---|
+| 2 | [`scenario-runner`](../../openspec/changes/archive/2026-12-17-scenario-runner/) | VERY LARGE | `economy-rules` | archived 2026-12-17 | — | Behavioural evidence for skills, with a mock-scenario runner, a layout, a baseline store, one approvals ledger, and the check-scope text measured before and after (merged in from evidence-scope, 2026-12-16). |
 
 ## Delivery engine
 
@@ -147,7 +147,7 @@ flowchart LR
     n8["phase-coverage<br/>candidate"]
   end
   subgraph g1["Evidence and review"]
-    n9["scenario-runner<br/>delivered"]
+    n9["scenario-runner<br/>archived 2026-12-17"]
     n10["evidence-scope<br/>gated 9.1"]
     n11["evaluate-catalogue<br/>gated 9.2"]
     n12["context-economy<br/>sliced"]
@@ -230,7 +230,7 @@ gantt
   reference-sorting · candidate :t7, 1814400, 3d
   phase-coverage · candidate :t8, 1814400, 2d
   section Evidence and review
-  scenario-runner · delivered :active, t9, 432000, 8d
+  scenario-runner · archived 2026-12-17 :done, t9, 432000, 8d
   evidence-scope · gated 9.1 :t10, 0, 3d
   evaluate-catalogue · gated 9.2 :t11, 1123200, 3d
   context-economy · sliced :t12, 0, 1d

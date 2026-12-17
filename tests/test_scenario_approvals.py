@@ -104,7 +104,7 @@ def test_a_refusal_names_the_approval_and_the_estimate():
 
 def test_the_approvals_file_holds_the_owners_a1_a2_and_a3_rows_and_no_other():
     """D-26: rows A-1, A-2 and A-3, each written once on the owner's instruction; no other."""
-    text = (REPO / "openspec/changes/scenario-runner/inputs/approvals.md").read_text()
+    text = (REPO / "openspec/changes/archive/2026-12-17-scenario-runner/inputs/approvals.md").read_text()
     rows = ap.parse_rows(text)
     assert [(r.id, r.scope, r.models, r.runs, r.cap, r.ceiling) for r in rows] == [
         ("A-1", ("shape-lint-size",), ("claude-sonnet-5-5",), 3, 8.0, 24.0),
