@@ -30,10 +30,12 @@ For 2.1 to 2.5, test first: add the workflow to `FILLED` and see INV-1 (and INV-
 - [ ] OQ-2 `workflow-contract`'s lead: documentation `cold-read` names `cold-reader` while the skill's cold read is a carry-out agent (DEC-15).
 - [ ] OQ-3 The lead closes `navigator-doc-stage-merge` in `openspec/roadmap.yaml` (fixed in 201ac9a5) and renames or keeps the old `none_yet` ids (A-1, RISK-2).
 - [ ] OQ-4 Owner confirms A-4: who reads the devops `Daily check-up log`, and whether a missing report should notify.
+- [ ] OQ-5 Owner seed (acceptance, 2026-12-17): add the criterion "each docs-owed `updated with` line is checked by quoting the page passage" to the documentation phase reads (`evidence/acceptance.md`).
+- [ ] OQ-6 Owner seed (acceptance, 2026-12-17): add the criterion "each file in the diff has a stated provenance" to the phase reads (`evidence/acceptance.md`).
 
 ## Roadmap
 
-- [ ] 1.1 · 1.2 · 1.3 · 1.4 · 1.5 · 1.6 · 1.7 (stage 1, about 30 lines, holds 1.6, merges with nothing)
+- [x] 1.1 · 1.2 · 1.3 · 1.4 · 1.5 · 1.6 · 1.7 (stage 1, about 30 lines, holds 1.6, merges with nothing)
 - [x] 2.1 · 2.2 · 2.3 · 2.4 · 2.5 · 2.6 · 2.7 (stage 2, about 39 lines)
 
 Against `small_stage.max_added_lines` (150, tests and docs excluded). Verification: `make validate` and `make validate-spine` on each stage's head; the gate in `evidence/clarity-gate.md`; the acceptance run in `evidence/acceptance.md`.
