@@ -14,6 +14,13 @@ def _change(change):
     return {key: row[key] for key in CHANGE_KEYS}
 
 
+SHOWN = {"PF-3": 1}  # lines shown per archived sibling, not ten per change (D-4)
+
+
+def _group(flag):
+    return (flag.check, flag.change, flag.detail) if flag.check in SHOWN else (flag.check, flag.change)
+
+
 def _sorted_flags(report):
     return sorted(report.flags, key=lambda f: (f.check, f.change))  # stable: a service may order its own group
 
@@ -50,12 +57,12 @@ def markdown(report):
     out += _table(CHANGE_KEYS, [_cut_header(_change(c)) for c in report.changes])
     shown, count, more = [], {}, {}
     for flag in _sorted_flags(report):
-        group = (flag.check, flag.change)
+        group = _group(flag)
         count[group] = count.get(group, 0) + 1
-        if count[group] <= CUT:
+        if count[group] <= SHOWN.get(flag.check, CUT):
             shown.append(asdict(flag))
         else:
             more[group] = more.get(group, 0) + 1
     out += ["", "## Flags", ""] + _table(FLAG_KEYS, shown)
-    out += [f"\n{check} {change}: and {n} more (--json)" for (check, change), n in more.items()]
+    out += [f"\n{group[0]} {group[1]}: and {n} more (--json)" for group, n in more.items()]
     return "\n".join(out) + "\n"

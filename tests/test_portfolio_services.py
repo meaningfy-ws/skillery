@@ -7,15 +7,15 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "skills/epic-portfolio-rev
 
 from portfolio import render  # noqa: E402
 from portfolio.models import Change, Flag, Line, Report, Skip  # noqa: E402
-from portfolio.services import status  # noqa: E402
+from portfolio.services import references, status  # noqa: E402
 from portfolio.services.report import build_report  # noqa: E402
 
 
 class FakeSpine:
     """Rows per change id; every port method answers from them."""
 
-    def __init__(self, **rows):
-        self.rows = rows
+    def __init__(self, archive=(), names=(), **rows):
+        self.rows, self.archive, self.names = rows, list(archive), list(names)
 
     def _row(self, change, key, default):
         return self.rows.get(change, {}).get(key, default)
@@ -45,10 +45,10 @@ class FakeSpine:
         return []
 
     def archived(self):
-        return []
+        return self.archive
 
     def skill_names(self):
-        return []
+        return self.names
 
     def agent_names(self):
         return []
@@ -58,8 +58,11 @@ class FakeSpine:
 
 
 class FakeHistory:
+    def __init__(self, shaped=None):
+        self._shaped = shaped
+
     def shaped(self, change):
-        return "2026-12-01"
+        return "2026-12-01" if self._shaped is None else self._shaped.get(change)
 
     def last_touch(self, change):
         return "2026-12-02"
@@ -163,6 +166,67 @@ def test_pf1_flags_a_header_behind_a_passed_gate():
     assert [(f.check, f.change) for f in flags] == [("PF-1", "dependency-lint"), ("PF-1", "evaluate-catalogue")]
     assert flags[0].evidence == "dl/proposal.md:2; gate.md:3" and flags[1].evidence == "ec/proposal.md:3; gate.md:3"
     assert "gate run 1 wait" in flags[0].detail and "run 2, 2026-12-15, 9.0/10, pass" in flags[0].detail
+
+
+ARCHIVE = [("delivery-economy", "2026-12-14"), ("workflow-engine", "2026-12-15"), ("agent-runtime", "2026-12-15"),
+           ("hook-driven-sessions", "2026-12-16"), ("skill-types", "2026-12-16"), ("old-thing", "2026-11-01"),
+           ("control-probe", "2026-12-14")]
+SHAPED = {"evidence-scope": "2026-12-12", "orca-binding": "2026-12-15", "control-clean": "2026-12-15"}
+
+
+def scope(path, *texts):
+    return {"scope": lines(path, *texts)}
+
+
+def references_spine(**extra):
+    return FakeSpine(archive=ARCHIVE, names=["control-probe"], **{
+        "evidence-scope": scope(
+            "es/design.md", "waits on delivery-economy and workflow-engine", "also delivery-economy again",
+            "agent-runtime is a sibling", "see delivery-economy in `openspec/changes/archive/2026-12-14-delivery-economy/`",
+            "old-thing is older than the shaping", "the skill control-probe is not a change"),
+        "orca-binding": scope("ob/design.md", "skill-types is archived: `archive/2026-12-16-skill-types/`"),
+        "control-clean": scope("cc/design.md", "hook-driven-sessions in `archive/2026-12-16-hook-driven-sessions/`",
+                               "skill-types, archived on 2026-12-16"),
+        **extra})
+
+
+def test_pf3_names_an_archived_change_as_open():
+    flags = flags_of(references.pf3, references_spine(), FakeHistory(SHAPED))
+    assert all(f.check == "PF-3" and f.change == "evidence-scope" for f in flags)
+    assert sorted((f.evidence, f.detail.split()[1]) for f in flags) == [
+        ("es/design.md:1", "delivery-economy"), ("es/design.md:1", "workflow-engine"),
+        ("es/design.md:2", "delivery-economy"), ("es/design.md:3", "agent-runtime")]
+
+
+def test_pf4_lists_what_was_archived_since_shaping_and_never_named_newest_first():
+    flags = flags_of(references.pf4, references_spine(), FakeHistory(SHAPED))
+    assert [(f.change, f.evidence) for f in flags if f.change == "orca-binding"] == [
+        ("orca-binding", "openspec/changes/archive/2026-12-16-hook-driven-sessions")]
+    es = [f.evidence for f in flags if f.change == "evidence-scope"]
+    assert es == ["openspec/changes/archive/2026-12-16-hook-driven-sessions",
+                  "openspec/changes/archive/2026-12-16-skill-types"]  # newest first; the skill name is no sibling
+    assert not [f for f in flags if f.change == "control-clean"]
+
+
+def test_control_clean_flags_neither_pf3_nor_pf4():
+    for check in (references.pf3, references.pf4):
+        assert not [f for f in flags_of(check, references_spine(), FakeHistory(SHAPED)) if f.change == "control-clean"]
+
+
+def test_a_change_with_no_shaped_date_is_skipped_for_both():
+    spine = references_spine()
+    for check, name in ((references.pf3, "PF-3"), (references.pf4, "PF-4")):
+        out = flags_of(check, spine, FakeHistory({"evidence-scope": "2026-12-12"}))
+        skips = [s for s in out if isinstance(s, Skip)]
+        assert {(s.check, s.reason.split(":")[0]) for s in skips} == {(name, "orca-binding"), (name, "control-clean")}
+        assert all("no shaped date" in s.reason for s in skips)
+
+
+def test_markdown_shows_the_first_line_of_a_pf3_sibling_and_the_count():
+    flags = tuple(Flag("PF-3", "c", f"c/design.md:{n}", "names delivery-economy (archived 2026-12-14)") for n in (1, 2, 3))
+    markdown = render.markdown(Report(flags=flags))
+    assert "c/design.md:1" in markdown and "c/design.md:2" not in markdown and "and 2 more (--json)" in markdown
+    assert len(json.loads(render.as_json(Report(flags=flags)))["flags"]) == 3
 
 
 def test_markdown_cuts_the_header_at_120_characters_and_json_does_not():

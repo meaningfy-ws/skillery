@@ -1,10 +1,10 @@
 """Builds the report: one row per open change, then the flags and skips of the checks (D-2)."""
 import re
 
-from portfolio.models import Change, Report
-from portfolio.services import status
+from portfolio.models import Change, Flag, Report, Skip
+from portfolio.services import references, status
 
-CHECKS = (status.pf1,)  # each: (spine, history, roadmap) -> list of Flag
+CHECKS = (status.pf1, references.pf3, references.pf4)  # each: (spine, history, roadmap) -> list of Flag and Skip
 
 
 def _collapse(lines):
@@ -29,5 +29,6 @@ def _row(change, spine, history, roadmap):
 
 def build_report(spine, history, roadmap):
     changes = tuple(sorted(_row(c, spine, history, roadmap) for c in spine.changes()))
-    flags = tuple(flag for check in CHECKS for flag in check(spine, history, roadmap))
-    return Report(changes=changes, flags=flags, trace_lines=history.trace_count())
+    found = [item for check in CHECKS for item in check(spine, history, roadmap)]
+    return Report(changes=changes, flags=tuple(i for i in found if isinstance(i, Flag)),
+                  skips=tuple(i for i in found if isinstance(i, Skip)), trace_lines=history.trace_count())

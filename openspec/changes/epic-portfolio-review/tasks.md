@@ -27,7 +27,7 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
   - Done when: `test_no_spine_exits_2`, `test_two_runs_are_byte_equal`, `test_runs_are_read_only` (fixture copy; 2.14 adds the others).
 - [x] 2.7 Add PF-1 to `services/status.py` and `TS` · D-3 · D-11 · small 30
   - Done when, on fakes mirroring the fixture rows: `dependency-lint` and `evaluate-catalogue` flagged with both `file:line`; `control-clean` not; a log whose last run line fails is not flagged.
-- [ ] 2.8 Add PF-3 and PF-4 to `services/references.py` and `TS` · D-4 · D-11 · INV-3 · small 55 (the riskiest task)
+- [x] 2.8 Add PF-3 and PF-4 to `services/references.py` and `TS` · D-4 · D-11 · INV-3 · small 55 (the riskiest task)
   - Done when, on fakes mirroring the fixture rows: `evidence-scope` PF-3 names `delivery-economy`, `workflow-engine`, `agent-runtime`; `orca-binding` PF-4 lists `hook-driven-sessions`; `control-clean` flags neither; a change with no shaped date is listed as skipped for both.
 - [ ] 2.9 Add PF-2 to `services/status.py` and `TS` · D-5 · D-11 · small 35
   - Done when, on fakes: `roadmap-status-label` with `8179cb04`; a change with a ticked task and a `Refs:` commit not flagged; no `tasks.md`, or ticks only under `## Open todos`, is not "all ticked".
