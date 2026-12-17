@@ -826,8 +826,6 @@ def test_real_repo_candidates_after_roadmap_spine():
     # shaped 2026-12-16: the appetite now comes from its proposal, not the yaml
     assert "appetite" not in epics["roadmap-dates"]
     assert roadmap.appetite(REPO, epics["roadmap-dates"], roadmap.changes(REPO))[0] == "MEDIUM"
-    assert epics["roadmap-projection"]["starts_after"] == ["roadmap-spine"]
-    assert epics["roadmap-projection"]["appetite"] == "MEDIUM"
     assert epics["initiative-flow"]["starts_after"] == []
 
 

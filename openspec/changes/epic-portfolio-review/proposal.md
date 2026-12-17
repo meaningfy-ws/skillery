@@ -1,5 +1,7 @@
 # EPIC: epic-portfolio-review — review the open EPICs together, against the facts
 
+**Absorbs (2026-12-17, owner):** `roadmap-status-label` (shaped, SMALL; archived as merged here): the roadmap labels a deferred EPIC "deferred" and one waiting on another "waiting for <id>", not "delivering". Same failure class: status text that disagrees with the repository. Its proposal and spec delta are in `openspec/changes/archive/2026-12-17-roadmap-status-label/`. A merge is a cut: re-check its fit against DEC-13 before the next delivery.
+
 **Parents:** the failure case `inputs/session-2026-12-16.md`; development method principle 5 and §3;
 `epic-shape` "EPICs depend on EPICs, never stages on stages" and "The PLANs of an initiative are
 checked together"; `roadmap` "Each EPIC's position is derived from its change folder";

@@ -1,5 +1,7 @@
 # EPIC: The roadmap labels deferred and waiting EPICs as what they are
 
+**Merged:** 2026-12-17 by owner decision into [`epic-portfolio-review`](../../epic-portfolio-review/proposal.md); archived unbuilt, no spec delta merged.
+
 **Parents:** the `roadmap` capability (`openspec/specs/roadmap/spec.md`, requirement "Each EPIC's position is derived from its change folder"); INV-1 of `openspec/schemas/roadmap-schema.yaml`
 **Starts after:** none
 
