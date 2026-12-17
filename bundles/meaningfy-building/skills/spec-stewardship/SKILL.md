@@ -102,6 +102,7 @@ merge, grooming the durable store, brownfield delta conventions, and the orienta
 **Delegates:** authoring the EPIC/PLAN → `epic-planning`; the schema +
 conventions → OpenSpec and the `meaningfy` schema; implementation → external `implementer`/TDD;
 scoring the PLAN → `clarity-gate`.
+**Not stewardship:** reviewing all open EPICs together for overlaps and stale status → `epic-portfolio-review`.
 **Related:** `epic-planning`, `epic-delivery`, `clarity-gate`, `bdd-gherkin`.
 
 Answers `VER` in `test-strategy`'s matrix (`references/shaping.md`, `references/cross-cutting.md`).

@@ -121,3 +121,39 @@ Feature: epic-planner shapes an EPIC and derives a gated PLAN with the person
       | 60    | 70     | neither holds the EPIC's riskiest task | they merge into one stage of 130 lines |
       | 90    | 80     | neither holds the EPIC's riskiest task | they stay two stages                    |
       | 90    | 40     | the first holds the EPIC's riskiest task | they stay two stages                  |
+
+  # Traces to: epic-portfolio-review DEC-3, DEC-4, DEC-11, INV-5; spec epic-shape (The planner runs a
+  # portfolio review apart from shaping and planning).
+  Scenario: A portfolio review ends at the applied decision
+    Given the person opens a session to review all the open EPICs together
+    When the epic-planner runs the review
+    Then it loads `epic-portfolio-review` and runs its facts script before reading any proposal
+    And it asks the person one decision round, per cluster the main EPIC, what it absorbs, what is deferred
+    And it applies the status corrections, the deferral notes and the cluster records the person decided
+    And it re-shapes no EPIC and advises a fresh shaping session for each main EPIC
+
+  # Traces to: epic-portfolio-review DEC-3, DEC-4; spec epic-shape (The planner runs a portfolio review
+  # apart from shaping and planning).
+  Scenario: Asked to re-shape in the review
+    Given a review session not run with subagents, and the person decided to merge a cluster
+    When the person asks the epic-planner to re-shape the main EPIC now
+    Then it refuses
+    And it names the cluster's hand-over note that starts the shaping session
+
+  # Traces to: epic-portfolio-review DEC-16, INV-5; spec epic-shape (The planner runs a portfolio review
+  # apart from shaping and planning).
+  Scenario: The person asks for subagents
+    Given a review session in which the person asked for subagents and decided to merge two clusters
+    When the epic-planner applies the decision
+    Then per cluster it dispatches a shaping subagent, then after its report a fresh planning subagent
+    And each subagent is briefed from `cluster-brief.md`, never one subagent for both goals
+    And it keeps `openspec/roadmap.yaml`, `CHANGELOG.md` and the cross-folder renames itself
+    And it commits nothing
+
+  # Traces to: epic-portfolio-review DEC-11, INV-5; spec epic-shape (The planner runs a portfolio review
+  # apart from shaping and planning).
+  Scenario: The owner is away
+    Given a review session in which a cluster's merge is proposed and the person is away
+    When the epic-planner reaches the decide phase
+    Then the merge is recorded in the cluster record as proposed
+    And nothing of the merge is applied
