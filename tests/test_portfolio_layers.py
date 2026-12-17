@@ -73,7 +73,8 @@ def test_ports_name_every_method_of_d11():
     from portfolio import ports
     expected = {
         "SpineReader": {"changes", "header", "ticks", "last_run_line", "recommendation_lines", "scope_text",
-                        "handover_next", "folders_without_proposal", "archived", "skill_names", "agent_names"},
+                        "handover_next", "folders_without_proposal", "archived", "skill_names", "agent_names",
+                        "mod_names"},  # mod_names: D-4 names mods among the siblings it subtracts
         "GitHistory": {"shaped", "last_touch", "trace_commits", "trace_count", "deleted_lines"},
         "RoadmapReader": {"issues", "position"},
     }

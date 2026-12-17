@@ -7,7 +7,7 @@ from portfolio.models import Commit, Deletion, Issue, Line
 
 class SpineReader(Protocol):
     def changes(self) -> list[str]: ...  # ids of the open changes, sorted
-    def header(self, change: str) -> Line: ...  # `proposal.md` text before the first `## `, collapsed
+    def header(self, change: str) -> list[Line]: ...  # `proposal.md` lines before the first `## `, blanks dropped
     def ticks(self, change: str) -> dict[str, bool]: ...  # task id `N.M` -> ticked, numbered sections only
     def last_run_line(self, change: str) -> Line | None: ...  # last run line of the gate log
     def recommendation_lines(self, change: str) -> list[Line]: ...  # lines saying "by recommendation"
@@ -17,6 +17,7 @@ class SpineReader(Protocol):
     def archived(self) -> list[tuple[str, str]]: ...  # (id, date) of `archive/YYYY-MM-DD-<id>`
     def skill_names(self) -> list[str]: ...
     def agent_names(self) -> list[str]: ...
+    def mod_names(self) -> list[str]: ...  # D-4 subtracts mod names from the archived siblings
 
 
 class GitHistory(Protocol):

@@ -17,7 +17,7 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
   - Done when: `make lint` (`probe_coverage`, description cap) green.
 - [x] 2.2 Write `PK` `models.py` (with `Unavailable`), `ports.py` (the three protocols with every method of D-11) and `TL` · D-11 · P-0013 · small 35
   - Done when: `test_layers_import_downward` (an AST check of D-11's import rule) passes; the models are frozen and sort as D-2 says. No `__init__.py`.
-- [ ] 2.3 Write `PK` `adapters/spine.py` (every `SpineReader` method of D-11) and `TA` · D-2 · D-4 · D-7 · D-11 · INV-1 · small 70
+- [x] 2.3 Write `PK` `adapters/spine.py` (every `SpineReader` method of D-11) and `TA` · D-2 · D-4 · D-7 · D-11 · INV-1 · small 70
   - Done when: on the replayed fixture each method returns what D-2, D-4 and D-7 name; a run changes no byte of the repository.
 - [ ] 2.4 Write `PK` `adapters/git.py` (every `GitHistory` method of D-11: shaped date, last touch, trace commits with their first outside path, trace-line count, deleted lines of a path) and extend `TA` · D-4 · D-5 · D-6 · D-11 · INV-1 · small 50
   - Done when: on the fixture, a `git mv`'d `proposal.md` keeps its shaped date; `8179cb04` is a trace commit with its first outside path; the deleted line of `201ac9a5` is returned; git is read-only.
