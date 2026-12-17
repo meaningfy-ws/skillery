@@ -47,7 +47,8 @@ subagent re-shapes the main EPIC, then, after its report, a fresh planning subag
 owns its cluster's folders only and commits nothing. The lead keeps `openspec/roadmap.yaml` and
 `CHANGELOG.md`, renames ids across folders after the owner subagent finished, runs `make roadmap` and
 `make validate`, and advises the one commit. Without that request, each re-shape is its own shaping
-session.
+session. Read [`assets/templates/cluster-brief.md`](assets/templates/cluster-brief.md) when you
+brief a cluster subagent: it adds the fields every brief carries.
 
 ## Rules
 

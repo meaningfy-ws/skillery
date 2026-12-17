@@ -24,3 +24,26 @@ def test_deferral_note_requires_the_decision():
     decision = [line for line in text.splitlines() if line.startswith("decision:")]
     assert decision and _asks_date_and_words(decision[0]), decision
     assert "tasks.md" in text and "R-0012" in text
+
+
+BRIEF_FIELDS = ("Model", "Type", "Goal", "Decision", "Folders owned", "Forbidden", "Rules", "Opponents",
+                "Deferral notes and todos", "Checks", "Report")
+
+
+def _field(text, name):
+    found = re.findall(rf"^- \*\*{re.escape(name)}:\*\*.*(?:\n  .*)*", text, re.M)
+    assert len(found) == 1, f"field {name!r}: {found}"
+    return " ".join(found[0].split())
+
+
+def test_cluster_brief_quotes_the_decision():
+    text = _text("cluster-brief.md")
+    for name in BRIEF_FIELDS:
+        _field(text, name)
+    assert _asks_date_and_words(_field(text, "Decision"))
+
+
+def test_cluster_brief_forbids_shared_files():
+    forbidden = _field(_text("cluster-brief.md"), "Forbidden")
+    for item in ("`openspec/roadmap.yaml`", "`CHANGELOG.md`", "`skills/`", "`agents/`", "`tests/`", "commits"):
+        assert item in forbidden, item
