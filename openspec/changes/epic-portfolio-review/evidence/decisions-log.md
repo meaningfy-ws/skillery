@@ -15,4 +15,6 @@
 
 ## Delivery decisions
 
-None yet.
+2026-12-17 · D-12 · Stage 1, `make lint` was red before any build: `change_budget` C4, 36,907 bytes in `proposal.md`, `design.md` and `tasks.md` against the LARGE budget of 32,768 (the 2026-12-17 resume added the absorbed EPIC and D-11). The lead cut 4.2 KB of duplicated and history prose (no decision, id, invariant or task changed; tasks 1.2 and 1.3 now point to `S/score` and `scenario.yaml` for the tokens and the prompt); now 32,735 bytes, 33 under the budget, so later stages must not grow the three files. Undo: restore the three files from `38db56bb` and take the owner's choice (re-shape or raise the budget) · `change_budget`.
+2026-12-17 · D-13 · Stage 1 judged `security surface: yes` (`replay.py` and `S/score` run `git` as a subprocess), so the small-stage skip does not apply: one review run (correctness and design) and the tester condition holds; no PR is opened and nothing is merged (owner's instruction for this session) · stage loop, Prepare.
+2026-12-17 · D-14 · `.venv` of the worktree is the symlink `make worktree-setup` makes to the main checkout's environment; nothing in the main checkout is written · `worktree-setup.sh`.
