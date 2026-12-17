@@ -62,7 +62,7 @@ Each task: test first, at most three files (after a skill or agent edit run `mak
 - [x] 3.6 Edit `agents/epic-planner.md` to the text of `evidence/epic-planner-text.md`, then `make bundles` · D-10 · DEC-3 · small 0
   - Steps: that text was checked in planning on a scratch copy against the agent lint (body 40 lines, no finding).
   - Done when: `make lint` green; the 3.5 scenarios trace to the text.
-- [ ] 3.7 Add one line each to `## Boundary & Related Skills` of `skills/spec-stewardship/SKILL.md` and `skills/epic-planning/SKILL.md` naming `epic-portfolio-review` (reviewing all open EPICs together), then `make bundles` · D-10 · small 2
+- [x] 3.7 Add one line each to `## Boundary & Related Skills` of `skills/spec-stewardship/SKILL.md` and `skills/epic-planning/SKILL.md` naming `epic-portfolio-review` (reviewing all open EPICs together), then `make bundles` · D-10 · small 2
   - Done when: `make lint` green, `epic-planning` under its size cap.
 - [ ] 3.8 Add the README catalogue row and one Unreleased `CHANGELOG.md` line (review all open EPICs together against a facts report; merges and deferrals on the owner's decision); `make skill-inventory` · D-10 · small 0
   - Done when: `make validate` green.
