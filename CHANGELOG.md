@@ -12,6 +12,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-17
+
 ### Added
 
 - docs: `docs/environment/orca-bot-guide.md`, how to work with the skillery bot (your part, what it
