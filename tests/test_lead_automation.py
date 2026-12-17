@@ -64,6 +64,15 @@ def test_two_repos_get_distinct_names_and_prompts():
     assert "acme/alpha" in option(a[0], "--prompt") and "/work/skillery" in option(a[0], "--prompt")
 
 
+def test_roadmap_cmd_is_rendered_into_the_precheck_only_when_given():
+    """S-7: `--roadmap-cmd` reaches the precheck, quoted whole, in both automations."""
+    for argv in commands(render(*BASE).stdout):
+        assert "--roadmap-cmd" not in precheck(argv)
+    for argv in commands(render(*BASE, "--roadmap-cmd", "uvx skillery-roadmap").stdout):
+        inner = shlex.split(precheck(argv))[2]
+        assert shlex.split(inner)[-2:] == ["--roadmap-cmd", "uvx skillery-roadmap"]
+
+
 def test_the_merge_rule_has_no_base_filter():
     """Scenario: The base filter depends on L-4 (refuted: the precheck alone guards the base)."""
     merged, _ = commands(render(*BASE).stdout)

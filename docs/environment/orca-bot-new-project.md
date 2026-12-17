@@ -43,7 +43,8 @@ cd <project>
 3. Merge it into `develop` by a PR.
 
 A project that runs the roadmap some other way passes the command to the precheck as
-`--roadmap-cmd "<command>"`; the precheck appends `next --json` and runs it in the base's files.
+`--roadmap-cmd "<command>"` (the renderer takes the same flag and writes it into both automations);
+the precheck appends `next --json` and runs it in the base's files.
 The precheck still reads the roadmap's rules from the installed package.
 
 ## 2. Create the bot

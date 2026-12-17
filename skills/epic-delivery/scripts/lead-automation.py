@@ -3,7 +3,7 @@
 
 Usage: lead-automation.py --repo-path <abs checkout> [--bot skillery-lead]
                           [--model claude-sonnet-5-5] [--github meaningfy-ws/skillery]
-                          [--max-per-day 3] [--max-live 2]
+                          [--max-per-day 3] [--max-live 2] [--roadmap-cmd <cmd>]
 
 Prints one `orca automations create` per trigger (a merged pull request, then an hourly tick), the same
 prompt and the same precheck in both, separated by a blank line. The names and the prompt carry the repo
@@ -48,13 +48,15 @@ def positive(text: str) -> int:
     return value
 
 
-def precheck(repo: str, per_day: int, live: int) -> str:
+def precheck(repo: str, per_day: int, live: int, roadmap_cmd: str | None = None) -> str:
     inner = _PRECHECK.format(cache=_CACHE, repo=shlex.quote(repo), per_day=per_day, live=live)
+    if roadmap_cmd:
+        inner += f" --roadmap-cmd {shlex.quote(roadmap_cmd)}"
     return f"sh -c {shlex.quote(inner)}"
 
 
 def render(args) -> str:
-    pre = precheck(args.repo_path, args.max_per_day, args.max_live)
+    pre = precheck(args.repo_path, args.max_per_day, args.max_live, args.roadmap_cmd)
     common = ["orca", "automations", "create", "--bot", args.bot, "--agent", "claude", "--model", args.model,
               "--runs-in", "new", "--results-to", "chat"]
     tail = ["--precheck", pre, "--prompt", PROMPT.format(github=args.github, repo=args.repo_path)]
@@ -81,6 +83,7 @@ def main(argv=None) -> int:
     p.add_argument("--github", default="meaningfy-ws/skillery")
     p.add_argument("--max-per-day", type=positive, default=3)
     p.add_argument("--max-live", type=positive, default=2)
+    p.add_argument("--roadmap-cmd", help="passed to the precheck as its --roadmap-cmd (default: the installed skillery_roadmap)")
     args = p.parse_args(argv)
     if not Path(args.repo_path).is_absolute():
         p.error("--repo-path must be an absolute path")
