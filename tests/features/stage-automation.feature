@@ -63,6 +63,7 @@ Feature: A stage coordinator starts from the hand-over and cannot end without on
     Examples:
       | last commit                                  | outcome                                       |
       | is a valid hand-over and nothing else        | ends                                          |
+      | is a valid hand-over and the roadmap pages   | ends                                          |
       | is a code change after the hand-over         | is held once with the files named             |
       | holds no hand-over                           | is held once with the missing note named      |
       | is a hand-over that fails its check          | is held once with each problem named          |
