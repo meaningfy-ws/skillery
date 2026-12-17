@@ -8,13 +8,13 @@ Merged PRs of this EPIC: #676, #677, stage 3's PR; stage 4's is this one.
 ## Decided since the PLAN
 Delivery decision 7: the owner answered the probes question: the 13 near-miss probes were approved and added (`f42c88d8`). Per the error matrix, the missed M-1 and M-2 are recorded as measured, with no extra edit.
 
+The owner accepted the M-1 and M-2 misses as measured, with no further lever. The owner moved the floor-list question out of Open without restoring any cut trigger: none is restored (decisions-log.md, delivery decision 7, keeps the list).
+
 ## Open
-- Owner, floor list (non-blocking): restore any cut trigger the floor list names (delivery decision 7 in `evidence/decisions-log.md`: `epic-delivery`, `vault-capture`, `rule-learner`, `sales-conversations`, `cosmic-python`, and the agent and secondary notes)? Restoring is a direct PR (RISK-1).
-- Owner, at the acceptance demo: M-1 and M-2 missed as measured; accept, or decide a further lever.
-- M-3: re-run `python3 -I evidence/token_anatomy.py 2026-12-17 rows.json` after 2026-12-18 and record the median and n.
+none
 
 ## Next
-The close: the acceptance report on M-1 to M-3, then on the owner's `accept` the docs, the archive (`spec-stewardship`) and the close-out.
+The close, after M-3 is recorded: re-run `python3 -I evidence/token_anatomy.py 2026-12-17 rows.json` after 2026-12-18 and record the median and n. Then the acceptance report on M-1 to M-3, then on the owner's `accept` the docs, the archive (`spec-stewardship`) and the close-out.
 
 ## Prompt
 Start on sonnet (guardrails §5). Act as the team lead. Run the close of openspec/changes/context-economy from handover.md: the acceptance report, then on the developer's `accept` the docs, the archive and the close-out.
