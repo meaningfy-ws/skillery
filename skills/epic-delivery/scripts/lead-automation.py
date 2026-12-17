@@ -6,7 +6,8 @@ Usage: lead-automation.py --repo-path <abs checkout> [--bot skillery-lead]
                           [--max-per-day 3] [--max-live 2]
 
 Prints one `orca automations create` per trigger (a merged pull request, then an hourly tick), the same
-prompt and the same precheck in both, separated by a blank line. It prints and never runs: the owner
+prompt and the same precheck in both, separated by a blank line. The names and the prompt carry the repo
+(`Roadmap lead <repo>: merge`), so one bot can serve several repos: run the renderer once per repo. It prints and never runs: the owner
 installs the commands. `pr_merged` takes no base filter (spike L-4), so the precheck alone guards the base.
 No `--workspace`: Orca 1.4.312 refuses it with `--bot`, and a bot's automation runs in the bot's folder.
 Exit 2 with one stderr line on a usage error. Standard library only.
@@ -17,7 +18,8 @@ import shlex
 import sys
 from pathlib import Path
 
-PROMPT = "Act as the roadmap lead: follow skills/epic-delivery/references/roadmap-lead.md; unattended run."
+PROMPT = ("Act as the roadmap lead for {github} (checkout {repo}): "
+          "follow skills/epic-delivery/references/roadmap-lead.md; unattended run.")
 _CACHE = '"$HOME"/.claude/plugins/cache/meaningfy-skillery'
 # Newest installed plugin versions, as the hook commands of docs/environment/orca-bot.md resolve them.
 # A missing plugin exits 1, which Orca records as a skipped run. The checkout's own `.venv` runs the
@@ -55,10 +57,11 @@ def render(args) -> str:
     pre = precheck(args.repo_path, args.max_per_day, args.max_live)
     common = ["orca", "automations", "create", "--bot", args.bot, "--agent", "claude", "--model", args.model,
               "--runs-in", "new", "--results-to", "chat"]
-    tail = ["--precheck", pre, "--prompt", PROMPT]
+    tail = ["--precheck", pre, "--prompt", PROMPT.format(github=args.github, repo=args.repo_path)]
+    stem = f"Roadmap lead {args.github.rsplit('/', 1)[-1]}"  # one bot, several repos: the name tells them apart (S-8)
     triggers = [
-        ("Roadmap lead: merge", ["--on", f"github.pr_merged in={args.github}"]),
-        ("Roadmap lead: tick", ["--trigger", "hourly"]),
+        (f"{stem}: merge", ["--on", f"github.pr_merged in={args.github}"]),
+        (f"{stem}: tick", ["--trigger", "hourly"]),
     ]
     blocks = []
     for name, trigger in triggers:

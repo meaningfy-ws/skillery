@@ -71,7 +71,7 @@ def roadmap(ids: list[str], deferred: tuple[str, ...] = ()) -> str:
 
 
 class World:
-    def __init__(self, tmp: Path):
+    def __init__(self, tmp: Path, vendored: bool = True):
         self.tmp = tmp
         self.remote = tmp / "origin.git"
         self.repo = tmp / "repo"
@@ -87,8 +87,14 @@ class World:
         subprocess.run(["git", "init", "-q", "--bare", str(self.remote)], check=True)
         subprocess.run(["git", "init", "-q", "-b", "develop", str(self.repo)], check=True)
         git(self.repo, "remote", "add", "origin", str(self.remote))
-        shutil.copytree(ROOT / "tools" / "roadmap", self.repo / "tools" / "roadmap", ignore=shutil.ignore_patterns("__pycache__"))
-        (self.repo / "tools" / "__init__.py").write_text("")
+        if vendored:
+            shutil.copytree(ROOT / "tools" / "roadmap", self.repo / "tools" / "roadmap", ignore=shutil.ignore_patterns("__pycache__"))
+            (self.repo / "tools" / "__init__.py").write_text("")
+        else:  # S-7: the repo has no roadmap code; the package is installed, as the wheel lays it out
+            site = tmp / "site"
+            shutil.copytree(ROOT / "tools" / "roadmap", site / "skillery_roadmap", ignore=shutil.ignore_patterns("__pycache__"))
+            shutil.copytree(ROOT / "openspec" / "schemas", site / "skillery_roadmap" / "schemas")
+            self.env["PYTHONPATH"] = str(site)
         shutil.copytree(ROOT / "openspec" / "schemas", self.repo / "openspec" / "schemas")
         self.set_gh()
 
@@ -134,6 +140,24 @@ def world(tmp_path):
 def pr(n, id_, body=None, head=None, draft=False, fork=False):
     return {"number": n, "isDraft": draft, "isCrossRepository": fork, "headRefName": head or f"feature/{id_}",
             "body": body if body is not None else f"Plan. openspec/changes/{id_}"}
+
+
+# --- S-7: the roadmap code of a repo that does not carry tools/roadmap ----------------------------
+
+def test_an_installed_roadmap_package_serves_a_repo_without_tools_roadmap(tmp_path):
+    world = World(tmp_path, vendored=False)
+    world.base(["a"], epic_files("a"))
+    code, out, err = world.run("--peek")
+    assert (code, out) == (0, "a 1 1.1 ready"), err
+
+
+def test_roadmap_cmd_replaces_the_default_command(tmp_path):
+    world = World(tmp_path, vendored=False)
+    world.base(["a"], epic_files("a"))
+    cmd = f"{sys.executable} -m skillery_roadmap"
+    assert world.run("--peek", "--roadmap-cmd", cmd)[:2] == (0, "a 1 1.1 ready")
+    code, out, err = world.run("--peek", "--roadmap-cmd", "/nonexistent-roadmap")
+    assert (code, out) == (2, "") and err.startswith("lead-precheck:")
 
 
 # --- INV-2: the base, the caps and the live set -------------------------------------------------
