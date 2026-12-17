@@ -97,6 +97,7 @@ class View:
     stages_ready: int
     epics_archived: int
     log: list[Entry] = field(default_factory=list)  # newest first
+    name: str = ""  # the repository's name (the part of `repository:` after the slash); empty without one
 
     @property
     def epics(self) -> list[EpicRow]:
