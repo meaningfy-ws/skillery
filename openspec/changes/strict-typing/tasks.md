@@ -2,7 +2,7 @@
 
 ## 1. Stage 1: measure first (DEC-8, DEC-9)
 
-- [ ] 1.1 Take the token baseline · D-5 · DEC-9
+- [x] 1.1 Take the token baseline · D-5 · DEC-9
   Files: `evidence/token-baseline.md`. Keep: no transcript text. Done when: D-5's figures, date and command lines are there.
 - [ ] 1.2 Run the ty spike · D-4 · DEC-8
   Files: `evidence/ty-spike.md`. Keep: no commit in either repository. Done when: D-4's figures per repository and the `checker to pin:` line.
@@ -32,7 +32,7 @@
 
 ## Roadmap
 
-- [ ] 1.1
+- [x] 1.1
 - [ ] 1.2
 - [ ] 2.1
 - [ ] 2.2
