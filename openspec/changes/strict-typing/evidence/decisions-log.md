@@ -1,0 +1,9 @@
+# Decisions log: strict-typing
+
+## Shaping and planning
+
+- 2026-12-19 · DEC-1 to DEC-10 · shaped by a planner subagent from the seed and the owner's brief decisions · the owner could not be asked; Q1 to Q4 go back as one question round
+- 2026-12-19 · DEC-3 · pyright set to `off`, not removed or `strict` as the seed offered · the seed did not know Serena reads the table and the implementer calls it after each edit
+- 2026-12-19 · DEC-4 · the type check enters the narrow check through the `AGENTS.md.tmpl` row only · the gate ladder is `test-strategy`'s (core), unchanged by brief decision 2
+- 2026-12-19 · DEC-3, DEC-4, DEC-6, DEC-7, D-8 · round 2 (brief decisions 10 to 16): Q1, Q2 (a), Q5, Q6 adopted by the lead for the owner; RISK-6, RISK-8 accepted; ratchet and template notes moved to assets; `config-files.md` *Hooks* line deleted; D4 edit dropped; ratchet clause in *2. Plan* step 6, after `test-setup-lanes`' step 1; no paid scenario run · `project-setup` prose net -7 bytes (+26, +61, -94)
+- 2026-12-19 · PLAN · cut to the SMALL budget of 14,336 bytes (from 28,748) · `change_budget` lint
