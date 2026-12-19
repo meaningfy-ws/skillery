@@ -12,6 +12,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Changed
+
+- project-setup: Hypothesis profiles per lane, a `characterisation` lane; a modernisation pins behaviour first.
+
 ## [4.4.0] - 2026-12-17
 
 ### Added
