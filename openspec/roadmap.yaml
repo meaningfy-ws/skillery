@@ -39,9 +39,19 @@ initiatives:
     group: normal
     notes:
       - "2026-12-17 (owner): `epic-portfolio-review` resumed on its own branch; its scope is being cut back to the method, with the facts script kept or dropped on the owner's decision."
+      - "cross-check 2026-12-20 (`shape-kinds`, `live-conversation`, `model-behaviour`): 1 clash; fixed in `model-behaviour` (room for the kind line). `shape-kinds` lands first; the other two rebase and offset their own bytes in `epic-planning` and `conceptual-modelling`."
     epics:
       - id: epic-portfolio-review
         summary: "Review all open EPICs together against the repository's facts: clusters, overlaps, merges and deferrals on the owner's decision."
+        starts_after: []
+      - id: shape-kinds
+        summary: "A shape names its kind (architecture, modelling, development or general), its success measure and its demo; the PLAN names the records it touches; a lint fails a missing kind."
+        starts_after: []
+      - id: live-conversation
+        summary: "One core skill for how a lead agent talks with a person: result first, a picture before prose, open questions, a proposed picture to correct, one decision round, short confirmations. Rebases on `shape-kinds`."
+        starts_after: []
+      - id: model-behaviour
+        summary: "The model marks where consistency lives (aggregate root, value object, invariant with an id) and the five-rung constraint ladder, with what LinkML 1.12.1 renders stated. Rebases on `shape-kinds`."
         starts_after: []
   - id: coding-contracts
     title: Contracts and verification for agentic coding
