@@ -12,5 +12,6 @@
 | Write feature files and UI tests; shrink a slow suite | `bdd-gherkin`, `ui-testing`, `test-suite-care` | | |
 | Review a change before a pull request | `meaningfy-code-review`, `code-reviewer` | | |
 | Scaffold or modernise a repository | `project-setup` | | |
+| Choose or change a project's assurance tier and its checks | `assurance-profile` | | |
 | Set up deploy and image publishing | `ci-cd-delivery` | | |
 | Cut a release: version, branches, changelog, publish | `meaningfy-release`, `release-manager` | | the changelog comes from Conventional Commits through release-please |
