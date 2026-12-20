@@ -10,3 +10,5 @@
 
 - 2026-12-20 · D-1 · served_by edit in UC-W19 (needed by use_case_coverage, no task listed it); undo: revert that edit
 - 2026-12-21 · D-2 · the owner's own merge of close PR #775 is taken as accept; docs stage: none owed (`evidence/docs-owed.md`); the archive stays a stop for the owner until the trial run; undo: not applicable
+- 2026-12-21 · D-3 · after trial run 1 failed on a stale plugin copy: one fix cycle and one rerun, then stop; undo: not applicable
+- 2026-12-21 · D-4 · the owner said (item 146) to solve the trial automatically; the archive goes on scenario 1 passing (run 2, issue #765); scenario 2 (read-back) is not exercised, its precondition needs the owner reading a derived artefact, and stays an owner todo for the first architect session; undo: reopen the todo in tasks.md Open todos
