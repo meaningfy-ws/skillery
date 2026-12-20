@@ -13,6 +13,10 @@ contradicts (gap G6). No port names the exceptions it may raise.
 
 SMALL. One check, a few files of `project-setup` and `cosmic-python`; the profile and lanes reused.
 
+## Kind
+
+general
+
 ## Solution outline
 
 - A *contract class* (`<Thing>Contract`, a plain pytest class never collected alone) holds the tests

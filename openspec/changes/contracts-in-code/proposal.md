@@ -21,6 +21,10 @@ The trace check `check_invariants.py` is therefore split off as its own SMALL EP
 stays is one new capability, the `design-by-contract` skill, with its tests and docs; the
 neighbours are touched lightly.
 
+## Kind
+
+general
+
 ## Solution outline
 
 1. **Spike first.** A throwaway project tries icontract on an abstract port inherited by a fake, on

@@ -1,7 +1,7 @@
 # EPIC: Assurance profile per project
 
 **Parents:** seed `inputs/seeds/handover.md` WP 10 (its "Closes" cell is the failure case; the gap table ends at G9); owner decisions 1, 3, 9 of 2026-12-19
-**Starts after:** none. Owns `CHECKS` in `project-setup`'s `Makefile.tmpl`; shares `Makefile.tmpl`, `AGENTS.md.tmpl`, `scaffold.sh` and `project-setup/SKILL.md` with `strict-typing` and `test-setup-lanes`: the second to land rebases.
+**Starts after:** none. Owns `CHECKS` in `project-setup`'s `Makefile.tmpl`; shares `Makefile.tmpl`, `AGENTS.md.tmpl`, `scaffold.sh` and `project-setup/SKILL.md`: the second to land rebases.
 
 ## Why
 
@@ -12,6 +12,10 @@ per-project choice in the repository, each burdens every project or none.
 ## Appetite
 
 MEDIUM: one new skill and its data, a tier flag and profile in the scaffold, tests, docs.
+
+## Kind
+
+general
 
 ## Solution outline
 
