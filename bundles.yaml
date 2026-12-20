@@ -12,6 +12,7 @@ bundles:
       - explanatory-writing
       - writing-antipatterns
       - meaningfy-voice
+      - live-conversation
       - meaningfy-git-workflow
       - guardrails
       - skillery-feedback
