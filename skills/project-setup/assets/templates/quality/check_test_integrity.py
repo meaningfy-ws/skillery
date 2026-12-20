@@ -11,9 +11,11 @@ Exit codes: 0 clean or all lifted, 1 an unlifted finding, 2 the repository canno
 """
 import ast
 import fnmatch
+import io
 import re
 import subprocess
 import sys
+import tokenize
 from collections import Counter
 from pathlib import Path, PurePosixPath
 
@@ -147,10 +149,6 @@ def contracts_of(path, text, scope=""):
 
 def contract_findings(path, old, new):
     """K5: a contract decorator of the base absent in the tree, keyed by qualname and its text."""
-    try:
-        (old or "").encode(), (new or "").encode()
-    except UnicodeEncodeError:
-        return []
     after = contracts_of(path, new) if new is not None else {}
     return sorted((line, f"contract removed or changed: {name}")
                   for (name, dec), line in (contracts_of(path, old) if old is not None else {}).items()
@@ -184,11 +182,7 @@ def assertions(node):
 
 
 def test_findings(path, old, new):
-    """K1 and K2: a base test absent in the tree, or with fewer assertions. Non-UTF-8 files are skipped."""
-    try:
-        (old or "").encode(), (new or "").encode()
-    except UnicodeEncodeError:
-        return []
+    """K1 and K2: a base test absent in the tree, or with fewer assertions."""
     before = tests_of(path, old) if old is not None else {}
     after = tests_of(path, new) if new is not None else {}
     found = []
@@ -200,9 +194,22 @@ def test_findings(path, old, new):
     return sorted(found)
 
 
+def holds(text, path):
+    """The path as a whole token: not inside a longer path or file name."""
+    return re.search(rf"(?<![\w/.-]){re.escape(path)}(?![\w/-]|\.\w)", text) is not None
+
+
+def decode(data):
+    """Text of a file by its PEP 263 coding, else latin-1, so no byte string is unreadable."""
+    try:
+        return data.decode(tokenize.detect_encoding(io.BytesIO(data).readline)[0])
+    except (SyntaxError, UnicodeDecodeError, LookupError):
+        return data.decode("latin-1")
+
+
 def lift(found, lines):
     """Per finding (path, line, what[, own id]): its own id, else the first decision id on a line that holds its path."""
-    return [(own or [None])[0] or next((m.group() for text in lines if path in text and (m := DECISION.search(text))), None)
+    return [(own or [None])[0] or next((m.group() for text in lines if holds(text, path) and (m := DECISION.search(text))), None)
             for path, _line, _what, *own in found]
 
 
@@ -236,9 +243,9 @@ def read(base):
     registry = tiers.read_text(encoding="utf-8", errors="replace") if tiers.is_file() else None
     for path in sorted({n.decode() for n in names.split(b"\0") if n}):
         shown = git("show", f"{mb}:{path}", check=False)
-        old = None if shown.returncode else shown.stdout.decode("utf-8", "surrogateescape")
+        old = None if shown.returncode else decode(shown.stdout)
         try:
-            new = (top / path).read_bytes().decode("utf-8", "surrogateescape") if (top / path).is_file() else None
+            new = decode((top / path).read_bytes()) if (top / path).is_file() else None
         except OSError as error:
             raise Unreadable(f"cannot read: {path}: {error}") from error
         found += [(path, *item) for item in findings(path, old, new, registry)]

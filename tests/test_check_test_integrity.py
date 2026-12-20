@@ -28,7 +28,7 @@ def commit(cwd, message, files=None, remove=()):
     for name, text in (files or {}).items():
         target = Path(cwd, name)
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text, encoding="utf-8")
+        target.write_bytes(text if isinstance(text, bytes) else text.encode("utf-8"))
     for name in remove:
         Path(cwd, name).unlink()
     git(cwd, "add", "-A")
@@ -124,7 +124,7 @@ PATHS = st.sampled_from(["tests/a.py", "tests/b.py", "x/c.feature"])
 
 @settings(max_examples=60, deadline=None)
 @given(paths=st.lists(PATHS, min_size=1, max_size=3, unique=True),
-       lines=st.lists(st.tuples(st.sampled_from(["D-1", "DEC-2", "ADR-3", "none"]), PATHS | st.just("zzz")),
+       lines=st.lists(st.tuples(st.sampled_from(["D-1", "DEC-2", "ADR-3", "none"]), PATHS | st.sampled_from(["zzz", "mytests/a.py", "tests/a.py.bak", "docs/x/c.feature"])),
                       max_size=4))
 def test_lift_is_per_path(paths, lines):
     """INV-4: a finding is lifted only by a line that holds a decision id and its own path."""
@@ -230,10 +230,47 @@ def test_unparsable_test_file_exits_2(tmp_path):
     assert "tests/test_o.py:1: cannot parse" in err
 
 
-def test_non_utf8_test_file_is_skipped(tmp_path):
-    make_repo(tmp_path, {"tests/test_o.py": TWO})
-    Path(tmp_path, "tests/test_o.py").write_bytes(b"\xff\xfe")
-    assert run(tmp_path, "develop") == (0, [], "")
+def test_non_utf8_test_file_cannot_hide_removed_assertions(tmp_path):
+    latin = b"# -*- coding: latin-1 -*-\n# caf\xe9\ndef test_a():\n    assert 1 == 1\n    assert 2 == 2\n"
+    make_repo(tmp_path, {"README.md": "x\n", "tests/test_a.py": latin})
+    commit(tmp_path, "weaken", {"tests/test_a.py": b"# -*- coding: latin-1 -*-\n# caf\xe9\ndef test_a():\n    pass\n"})
+    code, out, _ = run(tmp_path, "develop")
+    assert (code, out[0].split(": ", 1)[1].startswith("assertions 2 -> 0: test_a")) == (1, True)
+
+
+def test_adding_a_latin1_byte_hides_no_removed_assertions(tmp_path):
+    make_repo(tmp_path, {"tests/test_a.py": "def test_a():\n    assert 1 == 1\n    assert 2 == 2\n"})
+    commit(tmp_path, "weaken", {"tests/test_a.py": b"# \xe9\ndef test_a():\n    pass\n"})
+    assert run(tmp_path, "develop")[0] == 1
+
+
+def test_deleting_a_non_utf8_test_file_is_found(tmp_path):
+    make_repo(tmp_path, {"README.md": "x\n", "tests/test_a.py": b"# \xe9\ndef test_a():\n    assert 1 == 1\n"})
+    commit(tmp_path, "delete", remove=["tests/test_a.py"])
+    assert run(tmp_path, "develop")[1] == [f"tests/test_a.py:2: test removed: test_a: {NO}"]
+
+
+def test_non_utf8_source_cannot_hide_a_removed_contract(tmp_path):
+    src = b"# -*- coding: latin-1 -*-\n# caf\xe9\n@require('x')\ndef f(x):\n    return x\n"
+    make_repo(tmp_path, {"README.md": "x\n", "src/m.py": src})
+    commit(tmp_path, "drop", {"src/m.py": b"# -*- coding: latin-1 -*-\n# caf\xe9\ndef f(x):\n    return x\n"})
+    assert run(tmp_path, "develop")[1] == [f"src/m.py:3: contract removed or changed: f: {NO}"]
+
+
+@pytest.mark.parametrize("line", ["D-1 mytests/test_a.py merged", "D-1 tests/test_a.py.bak merged",
+                                  "D-1 other/tests/test_a.py merged", "D-1 tests/test_a.pyc", "D-1 tests/ merged"])
+def test_lift_naming_a_longer_path_containing_the_finding_path_does_not_lift(tmp_path, line):
+    make_repo(tmp_path, {"tests/test_a.py": "def test_a():\n    assert 1\n"})
+    commit(tmp_path, "weaken", {"tests/test_a.py": "def test_a():\n    pass\n"})
+    git(tmp_path, "commit", "-q", "--allow-empty", "-m", line)
+    assert run(tmp_path, "develop")[0] == 1
+
+
+def test_makefile_finding_is_not_lifted_by_a_longer_filename(tmp_path):
+    make_repo(tmp_path, {"Makefile": "CHECKS = lint test\n"})
+    commit(tmp_path, "gate", {"Makefile": "CHECKS = test\n"})
+    git(tmp_path, "commit", "-q", "--allow-empty", "-m", "D-2 docs/Makefile.md updated")
+    assert run(tmp_path, "develop")[0] == 1
 
 
 def test_non_test_python_file_is_ignored(tmp_path):
@@ -253,6 +290,13 @@ def test_strengthening_is_clean(bodies, added):
         tests += [f"def test_new{i}():\n    pass\n" for i in range(extra_tests)]
         return "\n\n".join(tests)
     assert load().findings("tests/test_x.py", source(0, False), source(added, True)) == []
+
+
+@pytest.mark.parametrize("path, text", [
+    ("tests/test_a.py", "D-1 mytests/test_a.py"), ("tests/test_a.py", "D-1 tests/test_a.py.bak"),
+    ("Makefile", "D-2 docs/Makefile.md"), ("tests/test_a.py", "D-1 tests/test_a.py, then more")])
+def test_lift_needs_a_token_boundary(path, text):
+    assert load().lift([(path, 1, "w")], [text]) == [None if "more" not in text else "D-1"]
 
 
 # --- 1.4 skip markers and suppressions (K3) -------------------------------------------------------
