@@ -73,8 +73,8 @@ Scenario Outline: <description>
 
 These are validation activities this skill owns; when they run in a delivery is `epic-delivery`'s.
 
-- **Sign-off.** The developer reads the scenarios and signs them off before build; when, is
-  `epic-delivery`'s. The sign-off is recorded in the change.
+- **No sign-off (R-0033).** The developer does not sign the scenarios off; the traceability
+  check, `clarity-gate` and the acceptance demo validate them.
 - **Traceability.** Every spec scenario has a test. Every feature test names its scenario. Every
   scenario names its requirement (a use case id or an acceptance criterion). A gap in any of the
   three links is a finding.
@@ -98,7 +98,7 @@ is always a Gherkin feature tagged `@manual`, never a checklist or a prose list.
 (that is the implementer's job, following `cosmic-python` + `test-driven-development`),
 and does NOT plan (`epic-planning`) or score specs (`clarity-gate`).
 **Related:** `architecture` (the White/Blue use case catalogue Gherkin projects from), `epic-planning`,
-`epic-delivery` (when sign-off and the traceability check run),
+`epic-delivery` (when the traceability check runs),
 `clarity-gate`, `spec-stewardship`, `cosmic-python`, `ui-testing` (how UI tests are written and run).
 
 Answers `VAL, VER, ADQ` in `test-strategy`'s matrix (`references/software.md`, `references/shaping.md`, `references/architecture.md`, `references/cross-cutting.md`).

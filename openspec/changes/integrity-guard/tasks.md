@@ -63,7 +63,7 @@ U = `tests/test_sign_off_text.py`: no line of its file list matches
 `signs? (them |the scenarios )?off|sign-off` outside a line holding `R-0033` or the heading cited by
 CHK-10.
 
-- [ ] 3.1 `bdd-gherkin` and `epic-planning` · D-8 · DEC-1 · small 0
+- [x] 3.1 `bdd-gherkin` and `epic-planning` · D-8 · DEC-1 · small 0
   Files: `skills/bdd-gherkin/SKILL.md`, `skills/epic-planning/SKILL.md`, U
   Done when: U passes for both; `epic-planning` prose measured before and after, after ≤ before − 70.
 - [ ] 3.2 CHK-68 · D-8 · DEC-1 · small 0
