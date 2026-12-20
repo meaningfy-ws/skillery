@@ -51,10 +51,10 @@ Feature: A scaffolded repository checks types strictly with one checker
     Then the quality checks "<result>"
 
     Examples:
-      | comment                                         | result |
-      | # type: ignore                                  | fail   |
-      | # type: ignore[arg-type]                        | fail   |
-      | # type: ignore[arg-type] -- legacy call, see #9 | pass   |
+      | comment                                           | result |
+      | # type: ignore                                    | fail   |
+      | # type: ignore[arg-type]                          | fail   |
+      | # type: ignore[arg-type]  # -- legacy call, see #9 | pass   |
 
   Scenario Outline: The ratchet relaxes only the listed modules
     Given a product skeleton whose type configuration lists the module "legacy" in its ratchet

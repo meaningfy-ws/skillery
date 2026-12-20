@@ -27,22 +27,26 @@ and its prose SHALL NOT grow (contracts-in-code DEC-3, DEC-7; gap G3).
 
 ### Requirement: A contract states only what a row names
 A function SHALL get a contract only when an `INV-` row, an error-matrix row or a port names it. A
-concrete adapter SHALL inherit its port's contracts and add none that are stricter on input. A
-private helper and a test SHALL carry none. A contract SHALL NOT duplicate the validation done once
-at the trust boundary (contracts-in-code DEC-9, DEC-10).
+concrete adapter or a fake SHALL inherit its port's contracts and SHALL add no precondition:
+icontract joins an added precondition to the port's with OR, so a stricter one is never checked
+and a weaker one lets a test pass a call the port refuses (`evidence/spike-report.md`, question a).
+A private helper and a test SHALL carry none. A contract SHALL NOT duplicate the validation done
+once at the trust boundary (contracts-in-code DEC-9, DEC-10).
 
 #### Scenario: A contract added for confidence
 - **WHEN** a `design` review reads a postcondition on a private helper that no `INV-` row, error-matrix row or port names
 - **THEN** it reports a finding citing the skill's rule
 
-#### Scenario: A stricter precondition on an implementation
-- **WHEN** a fake adds a precondition its port does not state
-- **THEN** a `design` review reports it as a breach of `CC-LSP`
+#### Scenario: A precondition on an implementation
+- **WHEN** a fake adds a precondition, stricter or weaker than its port's
+- **THEN** a `design` review reports it as a breach of `CC-LSP`, because no run-time check sees it
 
 ### Requirement: Contracts are on in every test run
 Contracts SHALL be checked in every test run of a scaffolded project. Whether they run in
 production SHALL be a decision the project records as a `DEC-`; the skill SHALL describe the switch
-and SHALL NOT state a production default (owner decision 6; contracts-in-code DEC-5).
+the spike found (a contract is on while `__debug__` holds, so `python -O` turns it off unless it is
+declared always on) and SHALL NOT state a production default (owner decision 6; contracts-in-code
+DEC-5).
 
 #### Scenario: A broken postcondition in a test
 - **WHEN** a test calls a service whose postcondition its result breaks
@@ -63,6 +67,10 @@ works with the pinned Hypothesis (contracts-in-code DEC-2, DEC-6).
 #### Scenario: The spike confirms the library
 - **WHEN** the spike shows a fake failing its port's inherited postcondition, an async postcondition failing on `await`, a clean strict type check and a working switch
 - **THEN** the template pins icontract, and a scaffolded skeleton passes `make check-all`
+
+#### Scenario: The contract strategy plugin breaks the pinned Hypothesis
+- **WHEN** the spike shows that installing icontract-hypothesis makes `import hypothesis` fail
+- **THEN** the template does not pin it, and the skill names plain Hypothesis tests over contracted functions instead
 
 #### Scenario: The spike fails on ports
 - **WHEN** the spike shows that a fake does not inherit its port's contract

@@ -7,7 +7,7 @@ Feature: conceptual-modeller builds and evolves a domain's conceptual model with
   asks before deciding, then writes the conceptual model the use case names.
 
   Background:
-    Given the conceptual-modeller agent is installed with skills `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`
+    Given the conceptual-modeller agent is installed with skills `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`, `live-conversation`
     And the user starts a session to model a domain
 
   Scenario Outline: The model is built step by step with the user's agreement
@@ -55,3 +55,11 @@ Feature: conceptual-modeller builds and evolves a domain's conceptual model with
     When the conceptual-modeller meets that goal
     Then it consults `skill-orchestration` for which skill to use and the Meaningfy rule that wins
     And it does not restate an external method
+
+  # live-conversation DEC-8 (spec live-conversation: a visual to correct).
+  @manual
+  Scenario: The modeller shows a draft concept table and asks what is wrong in it
+    Given the person has described the concepts of their domain
+    When the conceptual-modeller proposes its first model
+    Then it shows a draft table of the concepts, not a prose description
+    And it asks what is wrong or missing in that table
