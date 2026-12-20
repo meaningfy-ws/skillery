@@ -30,7 +30,7 @@
 - [x] 3.2 `docs/practice/ai-sales/` services index, `semantic-layer-services.md`, runbook: point to the general rules and the template (D-1).
 - [x] 3.3 The spec deltas `engagement-model` and `sales-method-ownership` (D-6) re-checked against the swept files (DEC-12); `openspec validate commercial-portfolio --strict` green; follow-up for `openspec/specs/build-lifecycle/spec.md:34` (D-11).
 - [x] 3.4 Offer catalogue to portfolio index (D-10, DEC-13): `offer-catalogue.example.md`, `configuration.md`, `docs/environment/sales-agent.md` and every other reader of the ranges; unattended runs raise a decision card (D-11 #4, #10); `selling-method.md` is R2's, not edited (RISK-8). Spec: "The offer catalogue indexes the portfolio".
-- [ ] 3.5 CHANGELOG line for the installer; Quick Start worked example in `commercial-offerings.md` (D-1).
+- [x] 3.5 CHANGELOG line for the installer; Quick Start worked example in `commercial-offerings.md` (D-1).
 
 ## 4. Two packages hold (PR 4; waits on 0.2)
 
@@ -44,7 +44,7 @@
 - [x] 0.1 · [ ] 0.2
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7
 - [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6
-- [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [ ] 3.5
+- [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
 
 1.2 to 1.4 and 1.7 can run in parallel; 1.5 needs D-2 only. Stage 3 may start in parallel with 2.2 and 2.3 once 2.1 lands.

@@ -14,6 +14,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- skills now read a commercial package from a document you name instead of stating package facts themselves (`proposal-writing`, `decision-package`, `semantic-consulting-coach`); copy `offering-template.md` to where your offerings live and fill it in.
 - you can now ask where a fact lives, record a read-back and test a new requirement for fit (`living-specification`, in `meaningfy-architecture`).
 - integrity-guard: `make check-integrity` fails a weakened test, scenario, contract or gate without a decision id.
 
