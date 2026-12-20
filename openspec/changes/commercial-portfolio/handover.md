@@ -6,9 +6,9 @@
   reached `develop` in PRs 593 and 605; this PR carries 3.5 (CHANGELOG line for the installer,
   the placeholder-only worked example in `commercial-offerings.md`, 3021 bytes of the 3072 target).
 - Gates on the branch: `make lint` green and `tests/test_no_package_facts.py` 22 passed (builder).
-  The full `make validate` was started but its result was not read: the next session runs it once
-  on the head commit (`make worktree-setup` first, to link the `.venv`) and merges under
-  `merge-on: local-gates` when it is green.
+  The full `make validate` first failed on two stale-roadmap tests; `make roadmap` regenerated
+  `roadmap.html`, and the second full run was green (3901 passed) on that commit. Merged under
+  `merge-on: local-gates`.
 
 ## Open
 
