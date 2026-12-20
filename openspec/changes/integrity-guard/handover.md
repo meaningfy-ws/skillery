@@ -10,7 +10,7 @@ D-1 to D-10 (evidence/decisions-log.md, Delivery decisions). Follow-up lines: is
 none
 
 ## Next
-Docs stage decided: no docs owed (`evidence/docs-owed.md`, D-11). The archive follows, then the close-out, one step per session (stage-loop.md, The close). Read first: evidence/docs-owed.md, evidence/decisions-log.md.
+Accepted; docs stage decided: no docs owed (`evidence/docs-owed.md`, D-11). The archive follows, then the close-out, one step per session (stage-loop.md, The close). Read first: evidence/docs-owed.md, evidence/decisions-log.md.
 
 ## Prompt
 On develop: start on sonnet. Act as the roadmap lead: follow skills/epic-delivery/references/roadmap-lead.md and run the next step of the close of openspec/changes/integrity-guard from handover.md: archive the change per spec-stewardship, with the review-cost record first.
