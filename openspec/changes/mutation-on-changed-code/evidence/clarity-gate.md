@@ -24,3 +24,39 @@ readiness 2, 2026-12-19, pass
   a filter script is needed. Owner's choice: keep or cut the paid scenario run (DEC-12).
 
 Scenario sign-off: not asked (R-0033); the drafted scenarios are in `inputs/qa.md` for the PLAN.
+
+## PLAN gate (full `clarity-gate`, inline at MEDIUM)
+
+Plan attack, inline, before run 1. Fixed in the PLAN:
+- Mixed output on a red baseline: buffered (D-2 step 4).
+- `fermut` missing from the tests' `PATH`: `sys.executable`'s folder leads it.
+- S-3 with CI off: CI on.
+- Scenario entry form: corrected.
+- `score` expectation: 13 survivors.
+- The Standard override of `mutation`: runs nothing (D-4).
+- DEC-10 versus an alpha tool: D-1, pending the owner.
+`make lint` green before run 1.
+
+run 1, 2026-12-20, 8.7/10, fail
+
+Actionability 9, specificity 9, consistency 9, structure 8, disambiguation 8.5, reference clarity 8.
+Gaps:
+1. Item 10: INV-3's create, update and delete tests are the scenario `score`, which the owner may cut.
+2. INV-5's bulk path (two layers) is not in M-5.
+3. The error matrix has no fallback column.
+4. Item 12: the spike is cited without an anchor (header, D-3, D-6, anti-patterns).
+5. Item 4: "likely" in RISK-7.
+6. Structure: the risks are prose, not a table (byte budget).
+
+run 2, 2026-12-20, 9.0/10, pass
+
+This run read only run 1's gaps.
+Actionability 9, specificity 9.5, consistency 9, structure 8.5, disambiguation 9, reference clarity 9.5.
+- Fixed:
+  - Gap 1: INV-3 is tested by T-1 on all four paths, plus `score` if kept.
+  - Gap 2: M-5 uses two layers.
+  - Gap 3: the matrix has a fallback column, and D-4 covers runner exits 1 and 2.
+  - Gap 4: `<S>#invocations`, `#marker`, `#result`.
+  - Gap 5: RISK-7 says "in any order".
+- Open: gap 6. The risks stay prose: the change sits at 22.5K of 22528 bytes. No `DEC-` needed at 9.0.
+Item 10: each invariant row names all six kinds and a test per path.

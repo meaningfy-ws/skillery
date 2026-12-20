@@ -45,7 +45,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 3 | [`conformance-and-drift`](../../openspec/changes/conformance-and-drift/proposal.md) | — | `integrity-guard` | gated 9.1 | — | A project is checked against its assurance profile, and setup drift is reported. |
 | 3 | [`contracts-in-code`](../../openspec/changes/contracts-in-code/proposal.md) | — | `integrity-guard` | shaped | — | Design by contract in a new small skill: contracts in code, decided per project. |
 | 4 | [`rules-to-checks`](../../openspec/changes/rules-to-checks/proposal.md) | MEDIUM | `contracts-in-code`, `port-contract-tests` | shaped | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
-| 4 | [`mutation-on-changed-code`](../../openspec/changes/mutation-on-changed-code/proposal.md) | — | `contracts-in-code` | shaped | — | Mutation on changed code, run by the tester in the Critical tier. |
+| 4 | [`mutation-on-changed-code`](../../openspec/changes/mutation-on-changed-code/proposal.md) | — | `contracts-in-code` | gated 9.0 | — | Mutation on changed code, run by the tester in the Critical tier. |
 
 ## Deferred while development is halted
 
@@ -88,7 +88,7 @@ flowchart LR
     n9["conformance-and-drift<br/>gated 9.1"]
     n10["contracts-in-code<br/>shaped"]
     n11["rules-to-checks<br/>shaped"]
-    n12["mutation-on-changed-code<br/>shaped"]
+    n12["mutation-on-changed-code<br/>gated 9.0"]
   end
   subgraph g2["Deferred while development is halted"]
     n13["reference-graph<br/>candidate"]
@@ -130,7 +130,7 @@ gantt
   conformance-and-drift · gated 9.1 :t9, 345600, 1d
   contracts-in-code · shaped :t10, 345600, 1d
   rules-to-checks · shaped :t11, 432000, 3d
-  mutation-on-changed-code · shaped :t12, 432000, 1d
+  mutation-on-changed-code · gated 9.0 :t12, 432000, 1d
   section Deferred while development is halted
   reference-graph · candidate :t13, 0, 1d
   roadmap-dates · gated 9.2 :t14, 0, 3d
