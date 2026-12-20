@@ -9,3 +9,4 @@
 ## Delivery decisions
 
 - 2026-12-20 · D-1 · served_by edit in UC-W19 (needed by use_case_coverage, no task listed it); undo: revert that edit
+- 2026-12-21 · D-2 · the owner's own merge of close PR #775 is taken as accept; docs stage: none owed (`evidence/docs-owed.md`); the archive stays a stop for the owner until the trial run; undo: not applicable
