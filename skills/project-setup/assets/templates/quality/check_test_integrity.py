@@ -21,7 +21,7 @@ from pathlib import Path, PurePosixPath
 
 DEFAULT_BASE = "develop"
 DECISION = re.compile(r"\b(?:DEC|D|ADR)-\d+\b")
-K4_GLOBS = ("*.feature", "openspec/specs/*", "openspec/changes/*/specs/*")
+K4_GLOBS = ("*.feature", "openspec/specs/*")
 K6_NAMES = ("mypy.ini", "ruff.toml", ".coveragerc", ".importlinter", "pytest.ini", ".semgrepignore", "conftest.py")
 K6_PREFIX = "scripts/quality/"
 SKIP = re.compile(r"\b(skip|skipif|xfail|quarantine)\b")
@@ -83,6 +83,12 @@ def profile_findings(old, new, registry):
         raise Unreadable(f"{PROFILE}: cannot parse") from error
 
 
+def open_change_spec(path):
+    """True for openspec/changes/<id>/specs/<more>, <id> not archive: archived copies are history."""
+    parts = PurePosixPath(path).parts
+    return len(parts) > 4 and parts[:2] == ("openspec", "changes") and parts[3] == "specs" and parts[2] != "archive"
+
+
 def findings(path, old, new, registry=None):
     """Return [(line, what)] for one path; old and new are its text, or None when absent."""
     if old == new:
@@ -91,7 +97,7 @@ def findings(path, old, new, registry=None):
         return makefile_findings(old, new)
     if path == PROFILE:
         return profile_findings(old, new, registry)
-    if any(fnmatch.fnmatchcase(path, glob) for glob in K4_GLOBS):
+    if any(fnmatch.fnmatchcase(path, glob) for glob in K4_GLOBS) or open_change_spec(path):
         what = "scenario or spec changed"
     elif PurePosixPath(path).name in K6_NAMES or path.startswith(K6_PREFIX):
         what = "gate config changed"

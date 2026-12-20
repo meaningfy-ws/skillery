@@ -19,6 +19,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 ### Fixed
 
 - navigator: a gate's tree key no longer misses a same-size edit made in the second the index was written.
+- integrity-guard: moving a finished change into `openspec/changes/archive/` no longer makes its spec files a finding.
 
 ## [4.5.0] - 2026-12-20
 
