@@ -98,8 +98,8 @@ DEC-10; rules-to-checks DEC-5, DEC-21).
 
 #### Scenario: A fully checked entry leaves the region
 
-- **WHEN** the "Checked by" value of `BP-STRICT-BASE-MODEL` names a gating Semgrep rule with no partial clause
-- **THEN** the `design` region of `meaningfy-code-review` no longer names `BP-STRICT-BASE-MODEL`, and `make validate` stays green
+- **WHEN** the "Checked by" value of `PR-COMPONENT-FIRST` names an import-linter contract with no partial clause
+- **THEN** the `design` region of `meaningfy-code-review` no longer names `PR-COMPONENT-FIRST`, and `make validate` stays green
 
 #### Scenario: A partially checked entry stays in the region
 
