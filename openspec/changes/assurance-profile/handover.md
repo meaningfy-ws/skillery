@@ -10,7 +10,7 @@ D-14 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Acceptance, the close of assurance-profile: all build tasks are ticked, write the acceptance report (`evidence/acceptance.md`). Read first: tasks.md (Open todos), design.md, specs/.
+Archive: accepted 2026-12-20 (evidence/acceptance.md), no docs owed (evidence/docs-owed.md). Archive the change per spec-stewardship, then the close-out. Read first: evidence/acceptance.md, tasks.md.
 
 ## Prompt
-On feature/assurance-profile: start on sonnet. Act as the team lead. Close openspec/changes/assurance-profile from handover.md: write the acceptance report.
+On feature/assurance-profile: start on sonnet. Act as the team lead. Archive openspec/changes/assurance-profile from handover.md.
