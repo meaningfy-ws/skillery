@@ -17,8 +17,10 @@ owner, who answered "work, do not stop"; it is not an owner decision.
 | LS 2 (git is the merge, no delta format), LS 3 (flip at archive), LS 9, LS 6 (script) | `source-changes` | shaped, PLAN gated 2026-12-20 (PR #766), after `use-case-requirements` and `integrity-guard` |
 | LS 4 (use cases in the site only), MA 4 (generation of the import contracts) | `generated-views` | shaped, PLAN gated 2026-12-20 (PR #766), after `source-changes` |
 
-Every decision in the five EPICs of PR #766 is a main session default, shown to the owner and not
-yet confirmed.
+The owner approved the main session's round 2 proposal for the five EPICs of PR #766 on 2026-12-20
+("go"). Two things stay the owner's to name: the project whose records are read back before
+`source-changes` starts, and a durable private home for the two handover originals. The guard's fix
+for archive moves is PR #767, outside the five.
 
 ## Derived nothing, with the trigger that reopens it
 
