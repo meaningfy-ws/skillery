@@ -2,7 +2,7 @@
 
 ## Done
 Stage 2 (tasks 2.1 to 2.4), PR #759 (merged by the merge command after this note).
-Merged PRs of this EPIC: #755.
+Merged PRs of this EPIC: #755. Develop (release 4.5.0) was merged into the branch before the merge; the changelog line sits under Unreleased.
 
 ## Decided since the PLAN
 D-1 to D-6 (evidence/decisions-log.md, Delivery decisions). Follow-up lines: issue #757.
