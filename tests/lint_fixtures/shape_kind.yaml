@@ -1,0 +1,50 @@
+# C4 fixture pair (shape-kinds D-5): an active proposal names a kind of the plan-shapes table as the first
+# word under `## Kind`. The pass tree: a bare kind, a backticked one and one after a comment; the fail tree: no
+# section, an empty one and an unknown kind.
+pass:
+  files:
+    skills/epic-planning/references/plan-shapes.md: |
+      ## Kinds
+
+      | Kind | Going in | Done when | Runs it |
+      |---|---|---|---|
+      | `modelling` | a | b | c |
+      | `general` | a | b | c |
+    openspec/changes/bare/proposal.md: |
+      ## Kind
+
+      general
+    openspec/changes/ticks/proposal.md: |
+      ## Kind
+
+      `modelling`: a model change
+    openspec/changes/commented/proposal.md: |
+      ## Kind
+
+      <!-- One kind. -->
+      general.
+fail:
+  files:
+    skills/epic-planning/references/plan-shapes.md: |
+      ## Kinds
+
+      | Kind | Going in | Done when | Runs it |
+      |---|---|---|---|
+      | `modelling` | a | b | c |
+      | `general` | a | b | c |
+    openspec/changes/none/proposal.md: |
+      ## Appetite
+
+      TINY.
+    openspec/changes/empty/proposal.md: |
+      ## Kind
+
+      <!-- One kind. -->
+    openspec/changes/unknown/proposal.md: |
+      ## Kind
+
+      research.
+  expect:
+    - {file: openspec/changes/none/proposal.md, message: "no `## Kind` section"}
+    - {file: openspec/changes/empty/proposal.md, message: "`## Kind` is empty"}
+    - {file: openspec/changes/unknown/proposal.md, message: "unknown kind 'research'; known: modelling, general"}

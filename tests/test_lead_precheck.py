@@ -244,6 +244,21 @@ def test_two_open_stage_one_prs_hold_a_third_ready_epic_back_at_max_live_two(wor
     assert world.run("--peek", "--max-live", "3")[:2] == (0, "c 1 1.1 ready")
 
 
+def test_an_epic_waiting_only_on_the_owner_does_not_fill_the_live_cap(world):
+    """Tick run 79, 2026-12-20: an EPIC parked under ## Open held every ready EPIC back at --max-live 1."""
+    files = {**epic_files("a", STARTED, note_text=note("Which option?")), **epic_files("b")}
+    world.base(["a", "b"], files)
+    assert world.run("--peek", "--max-live", "1")[:2] == (0, "b 1 1.1 ready")
+
+
+def test_an_epic_waiting_on_the_owner_with_an_open_pr_still_fills_the_live_cap(world):
+    files = {**epic_files("a", STARTED, note_text=note("Which option?")), **epic_files("b")}
+    world.base(["a", "b"], files)
+    world.set_gh(prs=[pr(7, "a", head="feature/a-stage-2")])
+    code, out, err = world.run("--peek", "--max-live", "1")
+    assert (code, out, err) == (1, "", "a live: delivering, open, pr")
+
+
 def test_nothing_startable_exits_one_and_logs_nothing(world):
     world.base(["a"], {})
     assert world.run()[0] == 1

@@ -1,7 +1,9 @@
 # Invariants in the PLAN
 
-The `## Invariants` section of `design.md` sits before `## Error matrix`. One row per invariant:
+`design.md`'s `## Invariants` sits before `## Error matrix`. One row per invariant:
 *Id* `INV-<n>`, *Invariant*, *Example* (holds; breaks), *Write paths that can break it*, *Test*.
+An invariant the project's model states is cited as `<schema name> INV-n` (the file's `name`),
+never restated.
 
 ## The paths cell
 
@@ -18,27 +20,25 @@ Address all six kinds, each with its paths or "none":
 
 ## The Test cell
 
-- One test per path: an example per path, or one property over them, never both.
-- Start with `tester` when no builder test proves the row.
-- Where no tester runs, the cell names the builder's test per path.
-- When the tester runs, and what it writes per row, is `epic-delivery`'s: the tester's brief and
-  the stage loop's Prepare.
+- One test per path: an example each, or one property over them, never both.
+- Start with `tester` when no builder test proves the row; where none runs, name the builder's test
+  per path.
+- When the tester runs and what it writes: `epic-delivery`'s stage loop.
 
 ## Empty and unconfirmed
 
-- No invariant: write "None: `<why>`", never an empty heading.
-- No invariants answer in `inputs/qa.md`: propose rows from facts the EPIC keeps in more than
-  one place, mark each "proposed, not confirmed", and ask the developer before the gate.
+- No invariant: write "None: `<why>`", not an empty heading.
+- No invariants answer in `inputs/qa.md`: propose rows from facts the EPIC keeps in two places, mark each "proposed, not confirmed", and ask the developer first.
 
-## Worked example 1: #143
+## Worked example: #143
 
-The PLAN that failed:
+The failed PLAN:
 
 | Id | Invariant | Example | Write paths that can break it | Test |
 |---|---|---|---|---|
 | INV-1 | An entity's label is the same in both stores | holds: rename updates both | rename, replace | one scenario each |
 
-Addressing all six kinds makes the missing create show:
+Addressing all six kinds shows the missing create:
 
 | Id | Invariant | Example | Write paths that can break it | Test |
 |---|---|---|---|---|

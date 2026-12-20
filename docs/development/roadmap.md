@@ -7,12 +7,40 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 ## Now
 
 - 2026-12-17 (owner): `epic-portfolio-review` resumed on its own branch; its scope is being cut back to the method, with the facts script kept or dropped on the owner's decision.
+- cross-check 2026-12-20 (`shape-kinds`, `live-conversation`, `model-behaviour`): 1 clash; fixed in `model-behaviour` (room for the kind line). `shape-kinds` lands first; the other two rebase and offset their own bytes in `epic-planning` and `conceptual-modelling`.
 
 ### Implemented EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`epic-portfolio-review`](../../openspec/changes/archive/2026-12-17-epic-portfolio-review/) | LARGE | none | archived 2026-12-17 | — | Review all open EPICs together against the repository's facts: clusters, overlaps, merges and deferrals on the owner's decision. |
+| 1 | [`shape-kinds`](../../openspec/changes/archive/2026-12-20-shape-kinds/) | — | none | archived 2026-12-20 | — | A shape names its kind (architecture, modelling, development or general), its success measure and its demo; the PLAN names the records it touches; a lint fails a missing kind. |
+| 1 | [`live-conversation`](../../openspec/changes/archive/2026-12-20-live-conversation/) | MEDIUM | none | archived 2026-12-20 | — | One core skill for how a lead agent talks with a person: result first, a picture before prose, open questions, a proposed picture to correct, one decision round, short confirmations. Rebases on `shape-kinds`. |
+| 1 | [`model-behaviour`](../../openspec/changes/archive/2026-12-20-model-behaviour/) | SMALL | none | archived 2026-12-20 | — | The model marks where consistency lives (aggregate root, value object, invariant with an id) and the five-rung constraint ladder, with what LinkML 1.12.1 renders stated. Rebases on `shape-kinds`. |
+
+## Contracts and verification for agentic coding
+
+- 2026-12-20 (owner): `strict-typing`, `test-setup-lanes` and `assurance-profile`, already in delivery, lead the queue (group critical), ahead of the EPICs of PR #710; up to four EPICs live at once.
+- 2026-12-19 (owner): nine EPICs shaped from the coding toolkit handover; six have a gated PLAN, and `contracts-in-code`, `rules-to-checks` and `mutation-on-changed-code` are planned after their spikes. The core bundle stays as it is.
+
+### Normal priority EPICs
+
+| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
+|---|---|---|---|---|---|---|
+| 2 | [`integrity-guard`](../../openspec/changes/integrity-guard/proposal.md) | MEDIUM | `assurance-profile` | gated 9.0 | — | A check cannot be weakened unnoticed; a weakened test or gate needs a decision id. |
+| 2 | [`port-contract-tests`](../../openspec/changes/port-contract-tests/proposal.md) | — | `assurance-profile` | gated 9.1 | — | One contract test suite per port, run against the fake and the real adapter. |
+| 3 | [`conformance-and-drift`](../../openspec/changes/conformance-and-drift/proposal.md) | — | `integrity-guard` | gated 9.1 | — | A project is checked against its assurance profile, and setup drift is reported. |
+| 3 | [`contracts-in-code`](../../openspec/changes/contracts-in-code/proposal.md) | — | `integrity-guard` | waiting for integrity-guard, stage 1 of 4 | — | Design by contract in a new small skill: contracts in code, decided per project. |
+| 4 | [`rules-to-checks`](../../openspec/changes/rules-to-checks/proposal.md) | MEDIUM | `contracts-in-code`, `port-contract-tests` | gated 8.9 | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
+| 4 | [`mutation-on-changed-code`](../../openspec/changes/mutation-on-changed-code/proposal.md) | — | `contracts-in-code` | gated 9.0 | — | Mutation on changed code, run by the tester in the Critical tier. |
+
+### Implemented EPICs
+
+| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
+|---|---|---|---|---|---|---|
+| 1 | [`strict-typing`](../../openspec/changes/archive/2026-12-20-strict-typing/) | SMALL | none | archived 2026-12-20 | — | Strict types as a gate in the scaffold: one checker, one line per error. |
+| 1 | [`test-setup-lanes`](../../openspec/changes/archive/2026-12-20-test-setup-lanes/) | — | none | archived 2026-12-20 | — | Hypothesis profiles per test lane and a characterisation lane. |
+| 1 | [`assurance-profile`](../../openspec/changes/archive/2026-12-20-assurance-profile/) | — | none | archived 2026-12-20 | — | An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier. |
 
 ## Deferred while development is halted
 
@@ -42,14 +70,35 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 flowchart LR
   subgraph g0["Now"]
     n0["epic-portfolio-review<br/>archived 2026-12-17"]
+    n1["shape-kinds<br/>archived 2026-12-20"]
+    n2["live-conversation<br/>archived 2026-12-20"]
+    n3["model-behaviour<br/>archived 2026-12-20"]
   end
-  subgraph g1["Deferred while development is halted"]
-    n1["reference-graph<br/>candidate"]
-    n2["roadmap-dates<br/>gated 9.2"]
-    n3["commercial-portfolio<br/>deferred, stage 1 of 5"]
-    n4["template-split<br/>candidate"]
-    n5["vault-lifecycle-method<br/>candidate"]
+  subgraph g1["Contracts and verification for agentic coding"]
+    n4["strict-typing<br/>archived 2026-12-20"]
+    n5["test-setup-lanes<br/>archived 2026-12-20"]
+    n6["assurance-profile<br/>archived 2026-12-20"]
+    n7["integrity-guard<br/>gated 9.0"]
+    n8["port-contract-tests<br/>gated 9.1"]
+    n9["conformance-and-drift<br/>gated 9.1"]
+    n10["contracts-in-code<br/>waiting for integrity-guard, stage 1 of 4"]
+    n11["rules-to-checks<br/>gated 8.9"]
+    n12["mutation-on-changed-code<br/>gated 9.0"]
   end
+  subgraph g2["Deferred while development is halted"]
+    n13["reference-graph<br/>candidate"]
+    n14["roadmap-dates<br/>gated 9.2"]
+    n15["commercial-portfolio<br/>deferred, stage 1 of 5"]
+    n16["template-split<br/>candidate"]
+    n17["vault-lifecycle-method<br/>candidate"]
+  end
+  n6 --> n7
+  n6 --> n8
+  n7 --> n9
+  n7 --> n10
+  n10 --> n11
+  n8 --> n11
+  n10 --> n12
 ```
 
 ## Relative appetite
@@ -64,10 +113,23 @@ gantt
   todayMarker off
   section Now
   epic-portfolio-review · archived 2026-12-17 :done, t0, 0, 5d
+  shape-kinds · archived 2026-12-20 :done, t1, 0, 1d
+  live-conversation · archived 2026-12-20 :done, t2, 0, 3d
+  model-behaviour · archived 2026-12-20 :done, t3, 0, 2d
+  section Contracts and verification for agentic coding
+  strict-typing · archived 2026-12-20 :done, t4, 0, 2d
+  test-setup-lanes · archived 2026-12-20 :done, t5, 0, 1d
+  assurance-profile · archived 2026-12-20 :done, t6, 0, 1d
+  integrity-guard · gated 9.0 :t7, 86400, 3d
+  port-contract-tests · gated 9.1 :t8, 86400, 1d
+  conformance-and-drift · gated 9.1 :t9, 345600, 1d
+  contracts-in-code · waiting for integrity-guard, stage 1 of 4 :t10, 345600, 1d
+  rules-to-checks · gated 8.9 :t11, 432000, 3d
+  mutation-on-changed-code · gated 9.0 :t12, 432000, 1d
   section Deferred while development is halted
-  reference-graph · candidate :t1, 0, 1d
-  roadmap-dates · gated 9.2 :t2, 0, 3d
-  commercial-portfolio · deferred, stage 1 of 5 :t3, 0, 5d
-  template-split · candidate :t4, 0, 5d
-  vault-lifecycle-method · candidate :t5, 0, 3d
+  reference-graph · candidate :t13, 0, 1d
+  roadmap-dates · gated 9.2 :t14, 0, 3d
+  commercial-portfolio · deferred, stage 1 of 5 :t15, 0, 5d
+  template-split · candidate :t16, 0, 5d
+  vault-lifecycle-method · candidate :t17, 0, 3d
 ```

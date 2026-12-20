@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Score the work folder (the current directory): `quality-profile.toml` says tier script, and no openspec/ exists."""
+import tomllib
+from pathlib import Path
+
+profiles = sorted(Path(".").glob("quality-profile.toml")) + sorted(Path(".").glob("*/quality-profile.toml"))
+tier = None
+if profiles:
+    try:
+        tier = tomllib.loads(profiles[0].read_text()).get("tier")
+    except tomllib.TOMLDecodeError:
+        tier = None
+no_spine = not any(p.is_dir() for p in [Path("openspec"), *Path(".").glob("*/openspec")])
+checks = [tier == "script", no_spine]
+print(f"score: {sum(checks) / len(checks):.2f}")

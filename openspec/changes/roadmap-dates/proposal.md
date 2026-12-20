@@ -3,7 +3,7 @@
 **Parked:** 2026-12-17.
 
 **Parents:** `roadmap-spine` DEC-9, DEC-2 and DEC-5, and its OQ-1 (archived 2026-12-15); the living spec `roadmap`; `branch-discipline` DEC-12 (a live EPIC's branch is derived)
-**Starts after:** none (the owner's order, 2026-12-16, `roadmap-lead` DEC-15). `roadmap-spine` is archived, so that dependency is met; `branch-discipline` was merged into `roadmap-lead`. This EPIC shares `skills/epic-delivery/` (the one line it adds to the stage close, DEC-1) and the roadmap tool with `roadmap-lead`: both start, the second to land rebases.
+**Starts after:** none (the owner's order, 2026-12-16, `roadmap-lead` DEC-15). `roadmap-spine` is archived, so that dependency is met; This EPIC shares `skills/epic-delivery/` (the one line it adds to the stage close, DEC-1) and the roadmap tool with `roadmap-lead`: both start, the second to land rebases.
 
 ## Why
 
@@ -19,6 +19,10 @@ name. The rest can be written the same way at each stage close.
 **MEDIUM.** One new capability, dated bars and a forecast on the roadmap's Gantt, with its tests.
 Neighbours are touched lightly: the roadmap schema gains `target` and loses `branch`, the page
 reads the proposal title, and `epic-delivery` gains one line at stage close.
+
+## Kind
+
+development
 
 ## Solution outline
 

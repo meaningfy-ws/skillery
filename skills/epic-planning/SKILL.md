@@ -39,7 +39,7 @@ never in a file (form: `epic-delivery`).
    rounds**, to settle every ambiguity, conflict and assumption **before** writing the EPIC. Rounds
    are capped by appetite: `TINY` and `SMALL` two, `MEDIUM` three, `LARGE` and above four; at
    the cap the open gaps become assumptions in the EPIC and no further round is sent.
-   Confirm what you understood inside the next round. **Include a test-scenario interview**: help the human enumerate what the EPIC must *prove* (assertions,
+   Confirm what you understood inside the next round, in the form of `live-conversation`. **Include a test-scenario interview**: help the human enumerate what the EPIC must *prove* (assertions,
    scenarios, edge cases; manual checks are `@manual` features, see `bdd-gherkin`) so the design phase
    can author `.feature` coverage; step definitions stay in implement.
    **Ask which facts must stay true** (invariants), each stated so a property test could check it, with
@@ -52,16 +52,18 @@ never in a file (form: `epic-delivery`).
    **secondary** and **never deleted or groomed**; the EPIC is the primary truth.
 4. **Shape the EPIC** (`/opsx:propose` → `proposal.md`). Use the `meaningfy` schema's
    `proposal.md` template (`openspec/schemas/meaningfy/templates/proposal.md` in a spine-wired repo):
-   why, appetite, solution outline, **key decisions** (each with a citeable `DEC-` id), rabbit-holes,
+   why, appetite, **kind** (ask; the kinds table), outline, success measure,
+   demo, **key decisions** (each with a citeable `DEC-` id), rabbit-holes,
    **no-gos** (mandatory). Cite the **golden-thread parents** on one line. Read
    `references/golden-thread.md` when you cite a parent or mint an id: it adds the traceability chain,
    the id prefixes and what is enforced today. Read `references/plan-shapes.md` when you write any
-   shaped file or log line: it adds the skeletons, the parked-EPIC form and four writing rules. Keep
-   it at shaping altitude. Once saved, ask the owner to `/compact`, then derive the PLAN. The owner commits and pushes `proposal.md` and `inputs/` and
+   shaped file or log line: it adds the skeletons, the kinds table, the parked-EPIC form and four writing rules. Keep
+   it at shaping altitude. The owner commits and pushes `proposal.md` and `inputs/` and
    opens a draft pull request titled with `EPIC` (the planner commits nothing); the Orca bot merges it once the owner marks it ready.
 5. **EPIC readiness check.** Before deriving the PLAN, run the lightweight variant of `clarity-gate`
    over the EPIC: it catches bet-level ambiguity (vague problem, missing no-gos, undecided key
-   decisions), not the full gate.
+   decisions), not the full gate. It fails a shape with no kind, a success measure lacking inputs,
+   baseline or what must not be used to reach it, or a demo nobody can see.
 6. **Derive the PLAN** (`design.md` + `tasks.md`) in the skeletons of step 4's reference.
    From the shaped EPIC, produce the design half (algorithm, examples, anti-patterns, error matrix,
    decisions, and the elicited risks as `RISK-<n>`) and the tasks half (ordered breakdown, acceptance,
@@ -97,7 +99,7 @@ never in a file (form: `epic-delivery`).
    a line to `evidence/clarity-gate.md` (`run <n>, <date>, <score>/10, pass|fail`), accepted `DEC-`
    ids below. The developer signs off the scenarios here.
    **Planning closes with one decision round** holding everything delivery would otherwise ask,
-   in `epic-delivery`'s question format: (1) the gate's gaps when below 9; (2) the scenario
+   in `live-conversation`'s question format: (1) the gate's gaps when below 9; (2) the scenario
    sign-off; (3) each `RISK-` to accept; (4) the merge policy when the repository names none;
    (5) each known external-library choice. After it, delivery asks only a scope change or a breaking
    change to a public interface. Once answered, log `closing round · answered` in `evidence/decisions-log.md`.
@@ -188,7 +190,6 @@ The EPIC **freezes once shaped**. Two kinds of wrongness differ:
 |---|---|---|
 | Are the seeds and the Q&A record in `inputs/`? | The shaping is untraceable | Write them (step 3) |
 | Does `proposal.md` have no-gos and every key decision as a `DEC-`? | The readiness check fails | Ask, then fill them |
-| Does each success measure name its inputs, its baseline and what must not be used to reach it? | Agents reach the number, not the aim | Ask the developer |
 | Does `tasks.md` cite its parent EPIC on its first line? | The schema rule fails | Add the parent id |
 | Does a task or stage name another EPIC's stage or task? | Stages wait on stages | Split it off, or set `Starts after:` |
 | Is every task within the size limits (step 6)? | A brief runs long | Split it before the gate |

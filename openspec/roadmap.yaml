@@ -39,10 +39,57 @@ initiatives:
     group: normal
     notes:
       - "2026-12-17 (owner): `epic-portfolio-review` resumed on its own branch; its scope is being cut back to the method, with the facts script kept or dropped on the owner's decision."
+      - "cross-check 2026-12-20 (`shape-kinds`, `live-conversation`, `model-behaviour`): 1 clash; fixed in `model-behaviour` (room for the kind line). `shape-kinds` lands first; the other two rebase and offset their own bytes in `epic-planning` and `conceptual-modelling`."
     epics:
       - id: epic-portfolio-review
         summary: "Review all open EPICs together against the repository's facts: clusters, overlaps, merges and deferrals on the owner's decision."
         starts_after: []
+      - id: shape-kinds
+        summary: "A shape names its kind (architecture, modelling, development or general), its success measure and its demo; the PLAN names the records it touches; a lint fails a missing kind."
+        starts_after: []
+      - id: live-conversation
+        summary: "One core skill for how a lead agent talks with a person: result first, a picture before prose, open questions, a proposed picture to correct, one decision round, short confirmations. Rebases on `shape-kinds`."
+        starts_after: []
+      - id: model-behaviour
+        summary: "The model marks where consistency lives (aggregate root, value object, invariant with an id) and the five-rung constraint ladder, with what LinkML 1.12.1 renders stated. Rebases on `shape-kinds`."
+        starts_after: []
+  - id: coding-contracts
+    title: Contracts and verification for agentic coding
+    group: normal
+    notes:
+      - "2026-12-20 (owner): `strict-typing`, `test-setup-lanes` and `assurance-profile`, already in delivery, lead the queue (group critical), ahead of the EPICs of PR #710; up to four EPICs live at once."
+      - "2026-12-19 (owner): nine EPICs shaped from the coding toolkit handover; six have a gated PLAN, and `contracts-in-code`, `rules-to-checks` and `mutation-on-changed-code` are planned after their spikes. The core bundle stays as it is."
+    epics:
+      - id: strict-typing
+        summary: "Strict types as a gate in the scaffold: one checker, one line per error."
+        group: critical
+        starts_after: []
+      - id: test-setup-lanes
+        summary: Hypothesis profiles per test lane and a characterisation lane.
+        group: critical
+        starts_after: []
+      - id: assurance-profile
+        summary: "An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier."
+        group: critical
+        starts_after: []
+      - id: integrity-guard
+        summary: A check cannot be weakened unnoticed; a weakened test or gate needs a decision id.
+        starts_after: [assurance-profile]
+      - id: port-contract-tests
+        summary: One contract test suite per port, run against the fake and the real adapter.
+        starts_after: [assurance-profile]
+      - id: conformance-and-drift
+        summary: A project is checked against its assurance profile, and setup drift is reported.
+        starts_after: [integrity-guard]
+      - id: contracts-in-code
+        summary: "Design by contract in a new small skill: contracts in code, decided per project."
+        starts_after: [integrity-guard]
+      - id: rules-to-checks
+        summary: Review-only rules promoted to deterministic checks and removed from the review lenses.
+        starts_after: [contracts-in-code, port-contract-tests]
+      - id: mutation-on-changed-code
+        summary: Mutation on changed code, run by the tester in the Critical tier.
+        starts_after: [contracts-in-code]
   - id: deferred
     title: Deferred while development is halted
     group: deferred-epics

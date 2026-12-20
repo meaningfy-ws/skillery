@@ -1,0 +1,7 @@
+# The five assurance questions, answered yes or no. Fields, tab-separated: n question if_yes
+# The tier is the highest if_yes among the questions answered yes; all no gives script.
+1	Will it be deployed, or run by anyone other than its author?	standard
+2	Will other code or another team depend on it?	standard
+3	Does it hold data that must stay consistent, or touch money, personal data or access control?	critical
+4	Will it live beyond one EPIC?	standard
+5	Would a wrong result be expensive to notice or to undo?	critical

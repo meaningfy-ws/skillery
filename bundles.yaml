@@ -12,6 +12,7 @@ bundles:
       - explanatory-writing
       - writing-antipatterns
       - meaningfy-voice
+      - live-conversation
       - meaningfy-git-workflow
       - guardrails
       - skillery-feedback
@@ -70,6 +71,7 @@ bundles:
       - test-suite-care
       - ui-testing
       - project-setup
+      - assurance-profile
       - ci-cd-delivery
       - meaningfy-release
     agents: [epic-planner, team-lead, implementer, code-reviewer, verifier,plan-attacker, gate-runner, release-manager]

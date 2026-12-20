@@ -1,15 +1,16 @@
 [mypy]
-# Strict-ish static typing. Config in this dedicated root file (decision D2).
+# Strict static typing. Config in this dedicated root file (decision D2).
 python_version = <<PYTHON_VERSION>>
 mypy_path = .
-warn_unused_configs = True
-warn_unused_ignores = True
-warn_return_any = True
+strict = True
 warn_unreachable = True
-implicit_reexport = False
-check_untyped_defs = True
-no_implicit_optional = True
-pretty = True
+# One line per error, so an agent reads it in one pass.
+pretty = False
+show_error_context = False
+enable_error_code = ignore-without-code, redundant-expr, truthy-bool, possibly-undefined
+# The pydantic plugin comes with the dev group (linkml pulls pydantic in). With no pydantic
+# in the project, drop the plugin line and the [pydantic-mypy] section below.
+plugins = pydantic.mypy
 
 # No-src layout: the package sits at the repo root, so namespace discovery is flat.
 explicit_package_bases = True
@@ -19,15 +20,19 @@ namespace_packages = True
 # True only if a hard dependency ships no py.typed and has no stubs at all.
 # ignore_missing_imports = True
 
-# Tests may use loosely-typed fixtures and parametrisation. `make typecheck` scopes
-# mypy to the package only, so this override is an example — uncomment it (and add
-# `tests` to the typecheck target) if you decide to type-check tests too.
-# [mypy-tests.*]
-# disallow_untyped_defs = False
+[pydantic-mypy]
+init_forbid_extra = True
+init_typed = True
+warn_required_dynamic_aliases = True
+
+# Tests may use loosely-typed fixtures and parametrisation.
+[mypy-tests.*]
+disallow_untyped_defs = False
 
 # ---------------------------------------------------------------------------
 # Per-module suppressions for third-party typing limitations.
 # Add narrowly-scoped overrides here instead of a blanket ignore.
+# Generated code gets an override here that cites a decision id (DEC-6).
 # ---------------------------------------------------------------------------
 # Example: a third-party client whose async methods return `Awaitable[T] | T`
 # unions that mypy cannot narrow through `await`.

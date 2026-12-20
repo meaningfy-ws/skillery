@@ -15,9 +15,21 @@
 
 <!-- One size: TINY / SMALL / MEDIUM / LARGE / VERY LARGE / HUGE. Never days or weeks. -->
 
+## Kind
+
+<!-- One kind, as the first word: see the kinds table in the epic-planning skill's references/plan-shapes.md. It decides what the plan holds and how the work is proven done. -->
+
 ## Solution outline
 
 <!-- The approach chosen, as outcomes, in enough detail to start; not the design. -->
+
+## Success measure
+
+<!-- What is measured, from which inputs, against which baseline, and what must not be used to reach it. -->
+
+## Demo
+
+<!-- What the person this work is for will see or do at acceptance, in one or two sentences. -->
 
 ## Key decisions
 

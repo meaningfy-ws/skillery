@@ -245,6 +245,12 @@ def live_set(repo: Path, claim_script: str, prs: list[dict], tree: Path, deliver
     return live
 
 
+def _waits_on_owner(why: set[str]) -> bool:
+    """Live only for an `## Open` question (and its started tasks): no PR, claim or dirty worktree.
+    Such an EPIC lets another move, so it does not count toward `--max-live`."""
+    return "open" in why and why <= {"open", "delivering"}
+
+
 def choose(repo, claim_script, base, max_live, roadmap_cmd=None, blocked=None) -> str | None:
     """The item line to start, else None; `blocked` (a list) gets `<id> live: <reasons>` per EPIC held back."""
     prs = run_json(["gh", "pr", "list", "--state", "open", "--limit", "200", "--json",
@@ -269,7 +275,7 @@ def choose(repo, claim_script, base, max_live, roadmap_cmd=None, blocked=None) -
                 if blocked is not None:
                     blocked.append(f"{item['id']} live: {', '.join(sorted(why))}")
                 continue
-            if item["kind"] == "ready" and len(live) >= max_live:
+            if item["kind"] == "ready" and sum(1 for w in live.values() if not _waits_on_owner(w)) >= max_live:
                 continue
             return f"{item['id']} {item['stage']} {item['task']} {item['kind']}"
     return None

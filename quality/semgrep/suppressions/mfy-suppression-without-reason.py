@@ -21,6 +21,15 @@ v = os.environ["I"]  # ruff: noqa
 # ruleid: mfy-suppression-without-reason
 t = os.environ["J"]  # flake8: noqa
 
+# ruleid: mfy-suppression-without-reason
+q = os.environ["M"]  # type: ignore[arg-type]
+
+# ruleid: mfy-suppression-without-reason
+p = os.environ["N"]  # TYPE: IGNORE[misc]
+
+# ok: mfy-suppression-without-reason
+o = os.environ["O"]  # type: ignore[arg-type] -- legacy signature, issue #9
+
 # A file-wide suppression on its own line.
 # ruleid: mfy-suppression-without-reason
 # ruff: noqa

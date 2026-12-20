@@ -2,7 +2,7 @@
 
 WHY THIS HOOK EXISTS
 --------------------
-Test-type markers (``unit``, ``feature``, ``e2e``, ``integration``) are stamped
+Test-type markers (``unit``, ``feature``, ``e2e``, ``integration``, ``characterisation``) are stamped
 onto every collected test **by file path**, not by per-file ``pytestmark``.
 
 The natural-looking shortcut — putting ``pytestmark = pytest.mark.unit`` in a
@@ -20,6 +20,15 @@ Markers must also be registered in ``pytest.ini`` under ``[pytest] markers``
 from pathlib import Path
 
 import pytest
+from hypothesis import settings
+
+# `dev` is the default for a bare run and every lane but `make test`; `make test` passes `gate`
+# (the same examples every run); the tester passes `tester`. Chosen by flag, not by an
+# environment variable, because Ruff TID251 bans os.environ here.
+settings.register_profile("dev", max_examples=25, deadline=None)
+settings.register_profile("gate", max_examples=100, derandomize=True, deadline=None)
+settings.register_profile("tester", max_examples=1000, deadline=None)
+settings.load_profile("dev")
 
 # Path constants — single source of truth for the test directory structure.
 TESTS_ROOT_DIR = Path(__file__).parent
@@ -32,10 +41,11 @@ _MARKER_BY_DIR = {
     "/feature/": "feature",
     "/integration/": "integration",
     "/e2e/": "e2e",
+    "/characterisation/": "characterisation",
 }
 
 
-def pytest_collection_modifyitems(items: list) -> None:
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     """Stamp each collected test with its test-type marker by directory.
 
     pytest does not honour ``pytestmark`` defined in a ``conftest.py`` (conftest
