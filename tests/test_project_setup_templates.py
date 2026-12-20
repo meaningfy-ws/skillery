@@ -1078,3 +1078,37 @@ def test_missing_registry_fails(tmp_path):
     done = _assure(tmp_path / "out", env={"ASSURANCE_TIERS": str(gone)})
     assert done.returncode == 1
     assert f"MISSING: {gone} (reinstall meaningfy-building)" in done.stderr
+
+
+# ---- assurance-profile 2.3: the profile file and the registry copy ------------------------------
+
+
+@needs_bash
+@pytest.mark.parametrize("tier", ["script", "standard", "critical"])
+@pytest.mark.parametrize("archetype", ["product", "library"])
+def test_profile_records_archetype_and_tier(tmp_path, tier, archetype):
+    import tomllib
+
+    done = _assure(tmp_path, "--assurance", tier, archetype=archetype)
+    assert done.returncode == 0, done.stdout + done.stderr
+    profile = tomllib.loads(_text(tmp_path / "quality-profile.toml"))
+    assert profile == {"archetype": archetype, "tier": tier}
+
+
+@needs_bash
+def test_registry_copy_matches_the_skill(tmp_path):
+    assert _assure(tmp_path).returncode == 0
+    assert (tmp_path / "scripts/quality/assurance-tiers.tsv").read_bytes() == TIERS_TSV.read_bytes()
+
+
+@needs_bash
+@pytest.mark.parametrize("extra", [("-a", "doc-only"), ("--minimal",)])
+def test_no_profile_for_doc_only_or_minimal(tmp_path, extra):
+    done = subprocess.run(
+        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "--no-lock", "--no-docs", "--no-infra",
+         "--target", str(tmp_path), *extra],
+        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not (tmp_path / "quality-profile.toml").exists()
+    assert not (tmp_path / "scripts/quality/assurance-tiers.tsv").exists()

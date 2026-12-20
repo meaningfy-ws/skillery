@@ -36,7 +36,7 @@ Tests are in `tests/test_assurance_profile.py` (T) unless named; each is written
   Files: `scaffold.sh`, T
   Tests: `test_lists_follow_the_registry[tier]` (INV-1), `test_refusals` over the refusal rows,
   `test_malformed_registry_line_fails` via `ASSURANCE_TIERS`. Done when: they pass.
-- [ ] 2.3 Profile and registry copy · D-3 · D-5 · DEC-5 · DEC-10 · small 25
+- [x] 2.3 Profile and registry copy · D-3 · D-5 · DEC-5 · DEC-10 · small 25
   Files: `scaffold.sh`, `root/quality-profile.toml.tmpl`, T
   Tests: `test_profile_records_archetype_and_tier[tier]` (`tomllib`),
   `test_registry_copy_matches_the_skill`, `test_no_profile_for_doc_only_or_minimal`.

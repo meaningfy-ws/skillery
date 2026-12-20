@@ -250,6 +250,8 @@ render() {
            -e "s|<<SERENA_EXTRA_SERVERS>>|$(esc "$SERENA_EXTRA")|g" \
            -e "s|<<CHECKS>>|$(esc "$CHECKS_LIST")|g" \
            -e "s|<<ADVISORY>>|$(esc "$ADVISORY_LIST")|g" \
+           -e "s|<<ASSURANCE_TIER>>|$(esc "$ASSURANCE")|g" \
+           -e "s|<<ARCHETYPE>>|$(esc "$ARCHETYPE")|g" \
            > "$dst.tmp"; then
     echo "  RENDER FAILED: $src" >&2; rm -f "$dst.tmp"; exit 1
   fi
@@ -386,6 +388,11 @@ render "$TPL/root/dot-semgrepignore"              "$TARGET/.semgrepignore"
 render "$TPL/root/dot-serena-project.yml.tmpl"    "$TARGET/.serena/project.yml"
 render "$TPL/root/dot-importlinter.tmpl"          "$TARGET/.importlinter"
 render "$TPL/root/Makefile.tmpl"                  "$TARGET/Makefile"
+# The profile and a copy of the registry (design D-5): product and library only.
+if [[ "$CODE" -eq 1 ]]; then
+  render "$TPL/root/quality-profile.toml.tmpl"    "$TARGET/quality-profile.toml"
+  render "$TIERS_FILE"                            "$TARGET/scripts/quality/assurance-tiers.tsv"
+fi
 [[ "$TEST_QUEUE" -eq 1 ]] && render "$TPL/test-queue/test-control.mk" "$TARGET/test-control.mk"
 [[ "$TEST_QUEUE" -eq 1 ]] && render "$TPL/test-queue/test_lanes.py" "$TARGET/tests/unit/test_lanes.py"
 render "$TPL/root/sonar-project.properties.tmpl"  "$TARGET/sonar-project.properties"
