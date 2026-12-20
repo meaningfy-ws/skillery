@@ -12,6 +12,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Added
+
+- live-conversation: you can now have a lead agent report the result first, ask open questions while no options exist, show a picture to correct, ask decision questions with one recommended option, and confirm what it understood in numbered claims.
+
 ### Changed
 
 - project-setup: scaffolded repositories get strict mypy (`strict`, the pydantic plugin, tests type-checked), pyright set to `off`, Ruff `PGH003` and `ANN401`, and the suppression rule now covers `# type: ignore[<code>]`. Raising `QUALITY_VERSION` makes a `type: ignore[code]` without a reason fail `make check-semgrep` until it gains one; write it `  # -- <reason>`, as mypy rejects a bare ` -- `.
