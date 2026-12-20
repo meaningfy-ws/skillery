@@ -2,7 +2,7 @@
 
 ## Done
 Stage 2, PR #720 (merged by the merge command after this note): tasks 2.1 to 2.12; strict mypy template, tests type-checked, pyright off, Ruff PGH003 and ANN401, suppression rule, ratchet asset, acceptance probe.
-Merged PRs of this EPIC: #709 (the plan), #716, #720.
+Merged PRs of this EPIC: #709 (the plan), #716, #720 (merged; stage 2 is the last build stage).
 
 ## Decided since the PLAN
 D-4, D-5, D-9, D-10, D-11 (evidence/decisions-log.md, Delivery decisions).
