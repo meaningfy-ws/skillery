@@ -17,7 +17,7 @@
   Files: `T/root/pyproject.toml.tmpl`, `TP`. Steps: rewrite the pyright test, then edit. Done when: it passes.
 - [x] 2.5 Ruff `PGH003`, `ANN401` · DEC-5 · small 2
   Files: `T/root/ruff.toml.tmpl`, `tests/fixtures/quality/ruff/bad.py`. Steps: add a bare-ignore and an `Any` case, then select. Keep: `good.py` silent. Done when: the Ruff fixture tests pass.
-- [ ] 2.4 Run the strict probe, fix what it names · D-3 · DEC-1, DEC-2
+- [x] 2.4 Run the strict probe, fix what it names · D-3 · DEC-1, DEC-2
   Files: at most three of `T/tests/conftest.py`, `T/tests/changed.py`, `T/tests/feature/test_example.py`, `skills/project-setup/scripts/scaffold.sh`, `T/root/mypy.ini.tmpl`. Keep: no strict flag relaxed. Done when: `make typecheck lint` passes on a product and a library skeleton.
 - [ ] 2.6 Suppression rule covers `type: ignore` · DEC-5 · small 1
   Files: `quality/semgrep/suppressions/mfy-suppression-without-reason.{yaml,py}`. Steps: `ruleid` cases (`# type: ignore[arg-type]`, `# TYPE: IGNORE[misc]`), an `ok` case with a reason; then the pattern. Done when: the Semgrep fixture test passes.
@@ -38,7 +38,7 @@
 - [x] 2.2
 - [x] 2.3
 - [x] 2.5
-- [ ] 2.4
+- [x] 2.4
 - [ ] 2.6
 - [ ] 2.7
 - [ ] 2.8

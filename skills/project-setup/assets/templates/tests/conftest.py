@@ -35,7 +35,7 @@ _MARKER_BY_DIR = {
 }
 
 
-def pytest_collection_modifyitems(items: list) -> None:
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     """Stamp each collected test with its test-type marker by directory.
 
     pytest does not honour ``pytestmark`` defined in a ``conftest.py`` (conftest
