@@ -11,6 +11,7 @@ served_by:
   skills:
   - architecture
   - live-conversation
+  - living-specification
   - test-strategy
 status: covered
 ---

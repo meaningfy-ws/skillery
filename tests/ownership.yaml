@@ -118,3 +118,7 @@ capabilities:
   - tag: question-format
     owner: live-conversation
     claim_patterns: ["one recommended with its reason", "marks one as recommended"]
+  # living-specification (task 1.5, D-6): the fit test, ride-along, statuses and lifetimes have one home.
+  - tag: living-specification-rules
+    owner: living-specification
+    claim_patterns: ["fit test asks", "ride-along", "draft, planned (and|or) present", "four lifetimes"]

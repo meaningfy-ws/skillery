@@ -926,19 +926,6 @@ DEC-15, DEC-16, DEC-17).
 - **WHEN** a pull request touches no file under `openspec/changes/`
 - **THEN** the check passes whatever the body says
 
-### Requirement: A hand-over's Open lists blockers only
-A hand-over note's *Open* SHALL list only what blocks the next stage, or "none"; checks the owner
-makes after the fact SHALL stay in `tasks.md` *Open todos* and not be listed under *Open*, because
-an unattended start of the next stage reads *Open* (initiative-flow DEC-18).
-
-#### Scenario: A sign-off that does not block
-- **WHEN** a stage ends with the owner's scenario sign-off still to do and nothing else pending
-- **THEN** *Open* reads "none" and the sign-off stays an unticked item in `tasks.md` *Open todos*
-
-#### Scenario: A question that blocks
-- **WHEN** the next stage needs the owner's choice between two libraries
-- **THEN** *Open* names the question with its options and recommendation, and the next stage does not start
-
 ### Requirement: The close holds the acceptance report
 The Close of the stage loop SHALL write the acceptance report to `evidence/acceptance-report.md`
 (eight sections, plain British English, two pages, with the demo rule of
@@ -1038,3 +1025,16 @@ when the tester runs.
 #### Scenario: A port with its original at hand
 - **WHEN** the tester runs on a stage that ports a tool whose original can be executed
 - **THEN** its report lists the disagreements found, each reduced to its smallest input
+
+### Requirement: A hand-over's Open lists only what blocks the next stage
+A hand-over note's *Open* SHALL list only what blocks the next stage, or "none"; checks the owner
+makes after the fact SHALL stay in `tasks.md` *Open todos* and not be listed under *Open*, because
+an unattended start of the next stage reads *Open* (initiative-flow DEC-18).
+
+#### Scenario: A check after the fact that does not block
+- **WHEN** a stage ends with an owner's `@manual` feature run still to do and nothing else pending
+- **THEN** *Open* reads "none" and the run stays an unticked item in `tasks.md` *Open todos*
+
+#### Scenario: A question that blocks
+- **WHEN** the next stage needs the owner's choice between two libraries
+- **THEN** *Open* names the question with its options and recommendation, and the next stage does not start

@@ -1,7 +1,7 @@
 // The tree key (design D-3): the one gate-check function that touches the file system. It lives beside the adapters, not in
 // `lib/`, because the in-app module reaches `lib/gate-check.ts` and the engine refuses a module that imports `node:` files.
 
-import { copyFile, rm } from 'node:fs/promises'
+import { copyFile, rm, stat, utimes } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import type { Git } from './lib/gate-check.ts'
@@ -22,7 +22,10 @@ export async function treeKey(git: Git, at: { commit: string } | null = null): P
       const tree = (await git(['rev-parse', '--verify', '--end-of-options', `${at.commit}^{tree}`])).trim()
       await git(['read-tree', tree], env)
     } else {
-      await copyFile(index, temp).catch((e: NodeJS.ErrnoException) => { if (e.code !== 'ENOENT') throw e }) // no index: empty
+      // The copy keeps the index's mtime: git reads an entry no older than it as racily clean and re-hashes it;
+      // a fresh mtime would trust a same-size edit made in the second of the index write.
+      const times = await stat(index).catch((e: NodeJS.ErrnoException) => { if (e.code !== 'ENOENT') throw e }) // no index: empty
+      if (times) { await copyFile(index, temp); await utimes(temp, times.atime, times.mtime) }
       await git(['add', '-u'], env)
     }
     await git(['rm', '--cached', '-q', '--ignore-unmatch', '--', HANDOVER], env)

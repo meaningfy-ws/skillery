@@ -107,7 +107,7 @@ agents verify and the owner validates. For skillery the two look like this:
 
 | | Verification (built right?) | Validation (the right thing?) |
 |---|---|---|
-| What | `make validate`, the probes, the review, one fresh checker per stage | Scenario sign-off: the owner approves the EPIC's probes and `.feature` scenarios at the PLAN gate. Acceptance: a **trial run** of the changed skill or agent on a real task or repo, shown against the EPIC's success measure. Validation review: at each release, did each EPIC since the last one deliver? |
+| What | `make validate`, the probes, the review, one fresh checker per stage | No scenario sign-off (R-0033): the traceability check, the acceptance demo and the clarity gate validate the scenarios. Acceptance: a **trial run** of the changed skill or agent on a real task or repo, shown against the EPIC's success measure. Validation review: at each release, did each EPIC since the last one deliver? |
 | Who | agents | the owner decides; an agent prepares the evidence |
 | Evidence | CI and the review findings | `evidence/acceptance.md` in the change (what was tried, where, the verdict, the date); review findings go into the next EPIC's `inputs/` |
 | Docs | Docs a change makes false are fixed in the build; the `correctness` lens checks they agree with the change | Manuals and architecture pages are written in the docs stage after accept; the cold reader validates the task-oriented ones (`evidence/cold-read.md`). Rules: `epic-delivery` (`references/stage-loop.md`) and `technical-writing` |
@@ -356,4 +356,4 @@ A skill or agent change is done when every line below is true. It is the review 
       model spend to produce it happens only after the owner accepts the lead's proposal (X-12). A
       scenario with no baseline is a recorded skip: the decision in the change's `decisions-log.md`
       that cut it (`scenario-runner` D-40), and `affected` keeps listing it.
-- [ ] EPIC: scenarios signed off at the PLAN gate; the trial-run acceptance recorded in `evidence/acceptance.md` before archive ([§3](#3-lifecycle--skills)).
+- [ ] EPIC: the PLAN passed its clarity gate (no scenario sign-off, R-0033); the trial-run acceptance recorded in `evidence/acceptance.md` before archive ([§3](#3-lifecycle--skills)).

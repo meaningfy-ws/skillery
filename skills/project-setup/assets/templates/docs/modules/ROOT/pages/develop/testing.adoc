@@ -13,7 +13,7 @@ _What makes a test acceptable here?_
 == The generic rules
 
 The testing checklist of the `cosmic-python` skill: where tests live, test doubles, test data,
-assertions, time and containers. Scenario sign-off and the traceability check: the `bdd-gherkin`
+assertions, time and containers. The traceability check: the `bdd-gherkin`
 skill.
 
 == This project's rules

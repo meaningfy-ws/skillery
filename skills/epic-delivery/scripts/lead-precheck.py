@@ -245,6 +245,17 @@ def live_set(repo: Path, claim_script: str, prs: list[dict], tree: Path, deliver
     return live
 
 
+def roadmap_ids(tree: Path, derive) -> set[str]:
+    """The EPICs the base roadmap lists: only these hold the live cap, not a PR of an unlisted change."""
+    import yaml
+
+    try:
+        doc = yaml.safe_load((tree / derive.ROADMAP_FILE).read_text(encoding="utf-8"))
+        return {e["id"] for init in doc["initiatives"] for e in init["epics"]}
+    except (OSError, yaml.YAMLError, KeyError, TypeError) as exc:
+        raise Failure(f"base roadmap unreadable: {exc}") from exc
+
+
 def _waits_on_owner(why: set[str]) -> bool:
     """Live only for an `## Open` question (and its started tasks): no PR, claim or dirty worktree.
     Such an EPIC lets another move, so it does not count toward `--max-live`."""
@@ -261,6 +272,8 @@ def choose(repo, claim_script, base, max_live, roadmap_cmd=None, blocked=None) -
         derive = load_derive(tree)
         result = run_next(repo, tree, roadmap_cmd)
         live = live_set(repo, claim_script, prs, tree, result.get("delivering", []))
+        listed = roadmap_ids(tree, derive)
+        holding = {i: w for i, w in live.items() if i in listed and not _waits_on_owner(w)}
         for pr in prs:  # plan PRs first; their own PR is no live reason, others are
             id_ = eligible_plan(repo, pr, derive)
             if id_ is None:
@@ -275,7 +288,10 @@ def choose(repo, claim_script, base, max_live, roadmap_cmd=None, blocked=None) -
                 if blocked is not None:
                     blocked.append(f"{item['id']} live: {', '.join(sorted(why))}")
                 continue
-            if item["kind"] == "ready" and sum(1 for w in live.values() if not _waits_on_owner(w)) >= max_live:
+            if item["kind"] == "ready" and len(holding) >= max_live:
+                if blocked is not None:
+                    held_by = ", ".join(f"{i} ({', '.join(sorted(w))})" for i, w in sorted(holding.items()))
+                    blocked.append(f"{item['id']} held: live cap {max_live} full: {held_by}")
                 continue
             return f"{item['id']} {item['stage']} {item['task']} {item['kind']}"
     return None

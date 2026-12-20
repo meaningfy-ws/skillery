@@ -11,8 +11,9 @@ One session runs on each trigger (a merge, or the hourly tick). It does one item
 
 1. **Precheck.** Run `scripts/lead-precheck.py ... --peek`. It prints one item line or nothing. With
    nothing, read its stderr: each `<id> live: <reason>` is an EPIC held back, and a reason `open` is
-   handled as *A stale or open blocker* below. With no such line, end in one line. It reads and never
-   claims; the session claims. (D-4)
+   handled as *A stale or open blocker* below; a `<id> held: live cap <n> full: ...` line names the
+   roadmap EPICs holding the slots. With no `live:` line, end in one line quoting any `held:` line.
+   It reads and never claims; the session claims. (D-4)
 2. **Worktree and claim.** Create the EPIC's worktree and branch when they are missing, where
    and as `meaningfy-git-workflow` says. Take the claim there before the first write, `take <kind> --task
    <task>`, with kind `plan` or `stage`. If it is refused, end with one line naming the holder. Then
@@ -21,8 +22,11 @@ One session runs on each trigger (a merge, or the hourly tick). It does one item
    - `plan`: apply D-5 below, then release.
    - `ready` or `next`: run the stage loop, unchanged. Commit and push the hand-over note, then
      **release the claim before `gh pr merge`**, so the merge event finds the EPIC free. (D-6)
-   - `close`: write the acceptance report as the stage loop's close says, open the close PR,
-     release, end.
+   - `close`: every build box is ticked. Take the one step after the build that the note's Next
+     names, in the stage loop's close order: the acceptance report and the close PR (never merged
+     by the lead), the accept, the docs stage, or the archive, whose session merges the archive PR
+     after the local gates and then runs the close-out. Commit the note with Next naming the
+     following step, release, end. A Next that names no such step is a stop for the owner.
 4. **End.** The next merge or tick starts the next session. A session never starts another.
 
 ## A plan PR (D-5)

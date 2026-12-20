@@ -24,7 +24,7 @@ Seed: "the lint should flag a skill over 24 KB". Intake reads the seed and `tool
 round settles the counted files and the exception list; the answers become `DEC-1`, `DEC-2` and a
 `RISK-1` (old skills fail at once), and the round goes to `inputs/`. `proposal.md`: appetite `SMALL`,
 no-go "no auto-trimming". The PLAN is derived, attacked and gated: run 1, 8/10, one gap fixed; run 2,
-9/10, logged in `evidence/clarity-gate.md`. The developer signs off the scenarios.
+9/10, logged in `evidence/clarity-gate.md`.
 
 ## Workflow (maps to the OpenSpec `/opsx` build-tier flow)
 
@@ -97,11 +97,10 @@ never in a file (form: `epic-delivery`).
    the first listed. Still below 9: the gaps go to the developer as one question round, each with a
    recommendation (fix, accept, re-shape); an accepted gap is a `DEC-` in `design.md`. Each run adds
    a line to `evidence/clarity-gate.md` (`run <n>, <date>, <score>/10, pass|fail`), accepted `DEC-`
-   ids below. The developer signs off the scenarios here.
+   ids below. Scenarios get no sign-off (R-0033).
    **Planning closes with one decision round** holding everything delivery would otherwise ask,
-   in `live-conversation`'s question format: (1) the gate's gaps when below 9; (2) the scenario
-   sign-off; (3) each `RISK-` to accept; (4) the merge policy when the repository names none;
-   (5) each known external-library choice. After it, delivery asks only a scope change or a breaking
+   in `live-conversation`'s question format: (1) the gate's gaps when below 9; (2) each `RISK-` to accept; (3) the merge policy when the repository names none;
+   (4) each known external-library choice. After it, delivery asks only a scope change or a breaking
    change to a public interface. Once answered, log `closing round · answered` in `evidence/decisions-log.md`.
    Shaping end: commit, push, release the claim, open the draft PR (`branch-lifecycle.md`).
 
