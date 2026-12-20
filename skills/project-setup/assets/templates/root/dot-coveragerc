@@ -3,7 +3,6 @@
 [run]
 branch = True
 source = <<PACKAGE>>
-omit = */__init__.py
 
 [report]
 fail_under = 80

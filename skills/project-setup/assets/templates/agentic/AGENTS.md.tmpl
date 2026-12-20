@@ -79,7 +79,7 @@ the spine and the repository's docs.
 
   | Gate | When and who | Command |
   |---|---|---|
-  | Narrow checks | the builder, each edit: the tests the edit touches, the cheap static checks | <!-- e.g. `uv run pytest tests/<file>`, `make lint` --> |
+  | Narrow checks | the builder, each edit: the tests the edit touches, the cheap static checks | <!-- e.g. `uv run pytest tests/<file>`, `make lint`, `uv run mypy <edited modules>` --> |
   | Task gate | the builder, once per task | <!-- default: the full gates, e.g. `make check-all` --> |
   | Full gates | the lead, once per stage before the PR and once after the fix pass | <!-- e.g. `make check-all` --> |
   | Docs gate | the checker, when the docs change | <!-- e.g. `make build-docs` --> |

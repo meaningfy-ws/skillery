@@ -2,6 +2,7 @@
 import datetime
 import datetime as dt
 from datetime import datetime as DT
+from typing import Any
 
 import httpx
 import requests
@@ -81,3 +82,11 @@ def blind_base_exception():
         requests_no_timeout()
     except BaseException:  # expect: BLE001
         return None
+
+
+def bare_type_ignore() -> int:
+    return "a"  # type: ignore  # expect: PGH003
+
+
+def any_annotation(value: Any) -> None:  # expect: ANN401
+    return None

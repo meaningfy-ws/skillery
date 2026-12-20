@@ -97,6 +97,52 @@ def test_agents_template_has_the_gate_shape_table():
     assert "`no-poll-loops`" in block and "`quiet-tools`" in block and "`meaningfy-core`" in block
 
 
+def test_config_files_names_type_ignore_and_drops_the_hooks_line():
+    text = _text(SKILL / "references/config-files.md")
+    suppressions = text.split("## Suppressions", 1)[1].split("\n## ", 1)[0]
+    assert "`# type: ignore[<code>]`" in suppressions
+    assert "- **Hooks**" not in text
+    # D-10: mypy rejects `# type: ignore[code] -- reason`; the reason follows a second `#`.
+    assert "`  # -- <reason>`" in suppressions and "mypy rejects" in suppressions
+
+
+def test_coverage_counts_init_modules_so_a_library_skeleton_measures_code():
+    # D-9: a library has only `__init__.py` (its `__version__`); omitting it left 0% measured.
+    text = _text(TPL / "root/dot-coveragerc")
+    assert "omit" not in text and "__init__" not in text
+
+
+def test_ratchet_asset_has_the_per_module_section_and_no_pretty():
+    text = _text(TPL / "root/mypy-ratchet.ini")
+    comment = text.split("[mypy-", 1)[0]
+    for phrase in ("[mypy]", "make typecheck", "integrity-guard"):
+        assert phrase in comment, phrase
+    assert "[mypy-orders.legacy.billing,orders.legacy.export]" in text
+    assert "# Ratchet, issue #123 -- remove a module once clean; never add one." in text
+    for flag in ("disallow_untyped_defs", "disallow_incomplete_defs", "disallow_untyped_calls",
+                 "disallow_any_generics", "warn_return_any"):
+        assert f"{flag} = False" in text, flag
+    assert "pretty" not in text and "strict" not in text.split("[mypy-", 1)[1]
+
+
+def test_modernizing_plan_step_ends_with_the_ratchet_asset():
+    text = _text(SKILL / "references/modernizing-existing-projects.md")
+    assert "add strict mypy by ratchet (`assets/templates/root/mypy-ratchet.ini`)." in text
+
+
+def test_changelog_names_the_type_ignore_reason_risk():
+    unreleased = _text(ROOT / "CHANGELOG.md").split("## [Unreleased]", 1)[1].split("\n## [", 1)[0]
+    assert "type: ignore" in unreleased and "QUALITY_VERSION" in unreleased
+
+
+def test_narrow_checks_row_names_mypy_on_the_edited_modules():
+    row = next(ln for ln in _text(AGENTS).splitlines() if "| Narrow checks |" in ln)
+    clause = "`uv run mypy <edited modules>`"
+    assert clause in row
+    assert len(clause.encode("utf-8")) < 60
+    assert "scripts/" not in row
+
+
 def test_agents_template_keeps_the_gitnexus_block_at_two_points():
     text = _text(AGENTS)
     assert "npx gitnexus analyze --skip-agents-md" in text
@@ -974,7 +1020,7 @@ def test_a_test_under_tests_e2e_gets_the_e2e_marker_from_its_folder(tmp_path):
     assert "test_probe" not in collected("unit")
 
 
-def test_pyproject_template_configures_pyright_for_the_diagnostics_reader():
+def test_pyproject_template_keeps_the_pyright_table_with_checking_off_for_serena():
     import tomllib
 
     text = _text(TPL / "root/pyproject.toml.tmpl")
@@ -987,7 +1033,58 @@ def test_pyproject_template_configures_pyright_for_the_diagnostics_reader():
     pyright = tomllib.loads(text)["tool"]["pyright"]
     assert pyright["include"] == ["mypkg", "tests"]
     assert pyright["pythonVersion"] == "3.12"
-    assert pyright["typeCheckingMode"] == "basic"
+    assert pyright["typeCheckingMode"] == "off"  # mypy is the one checker (INV-2)
+
+
+STRICT_MYPY_LINES = (
+    "strict = True", "warn_unreachable = True", "plugins = pydantic.mypy",
+    "enable_error_code = ignore-without-code, redundant-expr, truthy-bool, possibly-undefined",
+    "pretty = False", "show_error_context = False", "mypy_path = .",
+    "explicit_package_bases = True", "namespace_packages = True",
+    "[pydantic-mypy]", "init_forbid_extra = True", "init_typed = True",
+    "warn_required_dynamic_aliases = True", "[mypy-tests.*]", "disallow_untyped_defs = False",
+)
+IMPLIED_BY_STRICT = (
+    "warn_unused_configs", "warn_unused_ignores", "warn_return_any", "implicit_reexport",
+    "check_untyped_defs", "no_implicit_optional",
+)
+
+
+def _assert_strict_mypy(text: str) -> None:
+    lines = [line.strip() for line in text.splitlines()]
+    for wanted in STRICT_MYPY_LINES:
+        assert wanted in lines, wanted
+    for gone in IMPLIED_BY_STRICT:
+        assert not any(line.startswith(gone) for line in lines), gone
+    assert "no pydantic" in text.lower()
+    assert "DEC-6" in text
+
+
+def test_mypy_template_is_strict_with_one_line_errors():
+    _assert_strict_mypy(_text(TPL / "root/mypy.ini.tmpl"))
+
+
+@needs_bash
+def test_scaffolded_mypy_ini_is_strict_with_one_line_errors(tmp_path):
+    _scaffold(tmp_path)
+    rendered = _text(tmp_path / "mypy.ini")
+    assert "<<" not in rendered
+    _assert_strict_mypy(rendered)
+
+
+def test_typecheck_recipe_covers_the_package_and_tests():
+    recipe = _make_target(_text(MAKEFILE), "typecheck")
+    assert "uv run mypy $(PACKAGE_NAME) tests" in recipe
+
+
+@needs_make
+def test_scaffolded_typecheck_dry_run_checks_tests_and_check_all_keeps_it(tmp_path):
+    _scaffold(tmp_path)
+    dry = subprocess.run(["make", "-n", "typecheck"], cwd=tmp_path, capture_output=True, text=True)
+    assert dry.returncode == 0, dry.stderr
+    assert "uv run mypy orders tests" in dry.stdout
+    all_ = subprocess.run(["make", "-n", "check-all"], cwd=tmp_path, capture_output=True, text=True)
+    assert re.search(r"-j\d+ lint typecheck check-architecture ", all_.stdout), all_.stdout
 
 
 @needs_bash
