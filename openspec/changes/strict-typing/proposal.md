@@ -14,6 +14,10 @@ task gate (G1, DEC-10). Errors print over several lines; pyright at `basic` give
 **SMALL.** The scaffold's type check, in four templates, a ratchet asset, two `project-setup`
 references (net -7 bytes, D-8) and one Semgrep rule; a spike and a measurement beside it.
 
+## Kind
+
+general
+
 ## Solution outline
 
 The outcomes are the decisions below. Reading load: the builder gains one narrow-check command,
@@ -29,7 +33,6 @@ silent when green; the reviewer loses type defects; checker and lead unchanged.
 ## Key decisions
 
 - **DEC-1** The mypy template is the seed's WP 1 block plus the no-src lines (`design.md` D-1).
-  Because: G1; one line per error is the cheapest signal.
 - **DEC-2** `make typecheck` covers the package and `tests/`; test functions may stay unannotated.
 - **DEC-3** Pyright stays only for Serena, at `off`. Because: the implementer reads Serena after each
   edit; without the table pyright runs at `standard`. Not: `strict`, two checkers disagreeing (Q1, adopted).

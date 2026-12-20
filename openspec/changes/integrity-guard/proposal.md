@@ -19,6 +19,10 @@ scenarios; `epic-delivery` and rule R-0033 say the developer is not asked.
 **MEDIUM.** One new check (a script, its target, its registry row) with tests; neighbours touched
 lightly: the checker's item 1, one ledger row, the sign-off sentences.
 
+## Kind
+
+development
+
 ## Solution outline
 
 - Standard and Critical projects run `check_test_integrity.py` in `make check-all`, so in the task

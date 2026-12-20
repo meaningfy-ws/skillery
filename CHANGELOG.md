@@ -12,6 +12,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Changed
+
+- epic-planning, project-setup, conceptual-modelling: an EPIC names one kind (`architecture`, `modelling`, `development` or `general`); the proposal template gains Kind, Success measure and Demo, the design template gains Records touched, and the new `shape_kind` check fails an active change with no known kind.
+
 ## [4.4.0] - 2026-12-17
 
 ### Added
