@@ -127,6 +127,6 @@ The stages and their order: `tasks.md#roadmap`. Every step is a file edit, safe 
 - **RISK-2** A later EPIC is cut or re-shaped. Possible, low. Accepted: only today's homes (DEC-3).
 - **RISK-3** The skill is not loaded. Possible, medium. Mitigated: two pointers and the probes.
 - **RISK-4** No shaping session soon after the merge, so the trial run waits. Possible, low.
-  Open, owner to decide; recommended: the archive waits for it.
+  Decided by the owner, 2026-12-20: the archive waits for it.
 - **RISK-5** An installer of `meaningfy-architecture` alone lacks the building skills the Related
-  line names. Likely, low: Related is unchecked and the rules stand alone. Open, owner to decide; recommended: accept.
+  line names. Likely, low: Related is unchecked and the rules stand alone. Accepted by the owner, 2026-12-20.
