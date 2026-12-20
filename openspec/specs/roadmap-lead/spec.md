@@ -87,7 +87,9 @@ only live reason is `delivering` (DEC-12, D-4, INV-2).
 A `ready` item SHALL be skipped when the live set already holds `--max-live` ids (default 2) (DEC-12, D-4).
 An EPIC that waits on the owner, live only as `open` or `open` and `delivering`, SHALL NOT count
 toward the cap (owner rule, 2026-12-20: a started EPIC is finished head to tail; another moves only
-while it waits on the owner).
+while it waits on the owner). Only an EPIC the base roadmap lists SHALL count toward the cap; a PR
+naming an unlisted change SHALL NOT. A `ready` item held back by the cap SHALL be named on stderr as
+`<id> held: live cap <n> full: <id> (<reasons>), ...`.
 
 #### Scenario: The live cap
 - **WHEN** three EPICs are `ready` and two EPICs are live with `--max-live 2`
@@ -95,6 +97,10 @@ while it waits on the owner).
 
 #### Scenario: An EPIC waiting on the owner does not fill the cap
 - **WHEN** one EPIC is live only for an `## Open` question, another is `ready`, and `--max-live 1`
+- **THEN** the precheck prints the `ready` item
+
+#### Scenario: A draft PR of an unlisted change
+- **WHEN** a draft PR names `openspec/changes/x`, `x` is not on the base roadmap, another EPIC is `ready`, and `--max-live 1`
 - **THEN** the precheck prints the `ready` item
 
 ### Requirement: A plan PR merges only when every check holds
@@ -195,9 +201,16 @@ session SHALL clear `## Open`, mark the PR ready and resume the stage (DEC-12, D
 - **THEN** the precheck prints nothing and the lead starts nothing
 
 ### Requirement: The lead stops at the acceptance report
-The lead SHALL run every stage up to the acceptance report and SHALL NOT accept an EPIC; for
-`<id> close - close` it SHALL write the report, open the close PR, release the claim and end (DEC-3, DEC-10, D-6).
+The lead SHALL run every stage up to the acceptance report and SHALL NOT accept an EPIC without the
+owner's `accept <id>`. The queue SHALL print `<id> close - close` for every delivered, unarchived
+EPIC, whatever its note's Next says (#750); the session SHALL take the one step after the build that
+Next names and end; without the owner's accept that step is at most the report and the close PR,
+which the lead SHALL NOT merge (DEC-3, DEC-10, D-6).
 
 #### Scenario: The last stage
-- **WHEN** the precheck prints `demo close - close`
+- **WHEN** the precheck prints `demo close - close` and no acceptance report exists
 - **THEN** the session opens the close PR, releases the claim and ends, and the lead does not merge it
+
+#### Scenario: The archive is next
+- **WHEN** `demo` is accepted and its note's Next reads "The archive follows"
+- **THEN** the precheck prints `demo close - close` and the session archives the change
