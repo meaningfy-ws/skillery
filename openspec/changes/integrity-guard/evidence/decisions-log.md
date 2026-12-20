@@ -19,3 +19,4 @@
 2026-12-20 · D-8 · stage 3 review (epic-end set): correctness critical=0 major=3 minor=3; design critical=0 major=1 minor=2; no Critical, so no fix pass; all findings rejected under the floor and listed in issue #757 · the live docs that still ask for sign-off are the stage's main gap; undo: none needed
 2026-12-20 · D-9 · stage 3 checker pass, unmet=0 · the verifier read tasks 3.1 to 3.3, D-7, D-8 and the epic-shape scenarios
 2026-12-20 · D-10 · close rejected by the owner: one sign-off rule measure fails · fix stage: spec delta errors and the five live pages from issue #757; undo: none needed
+2026-12-20 · D-11 · docs stage: no docs owed · the EPIC changes no use case, architecture or installation, and no page lists the contents of `make check-all`; undo: write the pages and run the docs stage
