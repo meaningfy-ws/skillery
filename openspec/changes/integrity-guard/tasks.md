@@ -8,11 +8,11 @@ S = `skills/project-setup/assets/templates/quality/check_test_integrity.py`; T =
 
 ## 1. The script
 
-- [ ] 1.1 Reader, lift and exits · D-1 · D-3 · D-5 · DEC-3 · DEC-5 · small 70
+- [x] 1.1 Reader, lift and exits · D-1 · D-3 · D-5 · DEC-3 · DEC-5 · small 70
   Files: S, T
   Tests: the first six error-matrix rows; `test_clean_tree_prints_nothing`; `test_lift_is_per_path`
   (INV-4, Hypothesis); `test_all_commits_since_merge_base_count`. Done when: they pass.
-- [ ] 1.2 Scenarios and gate configs (K4, K6 files) · D-2 · DEC-4 · small 25
+- [x] 1.2 Scenarios and gate configs (K4, K6 files) · D-2 · DEC-4 · small 25
   Files: S, T
   Tests: `test_untracked_feature_is_found`; one case per K6 file (a nested `conftest.py` and
   `scripts/quality/check_test_integrity.py` included) changed and deleted, each without and with a
