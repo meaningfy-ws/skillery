@@ -15,3 +15,6 @@
 2026-12-20 · D-4 · checker pass, unmet=0 · the verifier read the fix diff, C1, C2 and tasks 1.1 to 1.6
 2026-12-20 · D-5 · stage 2 tasks 2.1 to 2.4 bundled to one builder, no tester, review skipped · small stage, not the last build stage, no security surface; undo: none needed
 2026-12-20 · D-6 · stage 2 checker pass, unmet=0 · the verifier read the stage diff (review skipped); the `integrity-guard` registry row changed from method to make, as design D-6 requires
+2026-12-20 · D-7 · stage 3: the routing test that bans rule ids in skills exempts R-0033 · D-8 mandates 'R-0033' in epic-planning and bdd-gherkin and U keys on it; the narrowest change is one exemption in tests/test_rules_first_routing.py, not rewording the PLAN text; undo: remove the exemption
+2026-12-20 · D-8 · stage 3 review (epic-end set): correctness critical=0 major=3 minor=3; design critical=0 major=1 minor=2; no Critical, so no fix pass; all findings rejected under the floor and listed in issue #757 · the live docs that still ask for sign-off are the stage's main gap; undo: none needed
+2026-12-20 · D-9 · stage 3 checker pass, unmet=0 · the verifier read tasks 3.1 to 3.3, D-7, D-8 and the epic-shape scenarios

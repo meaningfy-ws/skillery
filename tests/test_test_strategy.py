@@ -61,7 +61,9 @@ def coverage_errors(inventory: str | None, matrix: dict[str, str | None]) -> lis
     if inventory is None:
         return [f"references/{INVENTORY} is missing"]
     defined = set(CHK.findall(inventory))
-    errors, cited = [], set()
+    # A retired check stays defined for its history; no matrix row need cite it (integrity-guard D-8).
+    retired = {cells[0] for cells in rows(inventory) if any("*(retired" in c for c in cells)}
+    errors, cited = [], set(retired)
     for name, text in matrix.items():
         if text is None:
             errors.append(f"references/{name} is missing")
