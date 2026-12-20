@@ -4,3 +4,7 @@
   - F7: INV-1 (`design.md`, Invariants) and task 1.5's grep (`tasks.md`) now cover only `SKILL.md` and `references/` files, because `source-changes` adds `check_fit.py` holding the literal `ride-along`.
   - F11c: the stage 2 roadmap line drops the rebase on `architecture-records` or `use-case-requirements`; both start after this EPIC is archived.
 - 2026-12-20, PLAN revision after independent gate run 3 (8.85): six gaps and one minor fixed, re-scored inline 9.0 (`evidence/clarity-gate.md`). RISK-4 and RISK-5 stay open for the owner's closing round, each with its recommendation.
+
+## Delivery decisions
+
+- D-1: served_by edit in UC-W19 (needed by use_case_coverage, no task listed it); undo: revert that edit
