@@ -1,0 +1,29 @@
+# Derivations
+
+Per input and requirement: the target and the derived EPIC. All targets below are this repository.
+
+## Modelling and architecture handover (MA 1 to 9) and living specification handover (LS 1 to 11)
+
+Analysed 2026-12-20 by the main session. The slicing is the main session's proposal, shown to the
+owner, who answered "work, do not stop"; it is not an owner decision.
+
+| Package | Derived EPIC | State |
+|---|---|---|
+| MA 8, MA 9 (reduced) | `shape-kinds` | archived 2026-12-20 |
+| MA 1 (reduced), MA 2 (ladder) | `model-behaviour` | archived 2026-12-20 |
+| LS 1, LS 11, LS 6 (the four questions), MA 8 (ride-along rule) | `living-specification` | to shape |
+| MA 4 (form and validity), MA 5, LS 3 (status field), LS 11 (read-by field), LS 5 (two missing homes) | `architecture-records` | to shape, after `living-specification` |
+| LS 10 | `use-case-requirements` | to shape, after `living-specification` |
+| LS 2, LS 3 (flip at archive), LS 9, LS 6 (script) | `source-changes` | to shape, after `architecture-records`, `use-case-requirements`, `integrity-guard` |
+| LS 4, LS 7, LS 8, MA 4 (generation) | `generated-views` | to shape, after `architecture-records` |
+
+## Derived nothing, with the trigger that reopens it
+
+| Package | Trigger |
+|---|---|
+| MA 3 model versions | a model has a second consumer |
+| MA 1 (lifecycles, classification, generator templates), MA 2 (fixture gate) | `contracts-in-code` archived |
+| MA 6 failure rules and trust boundaries | the first Critical-tier project |
+| MA 7 the thread as a graph | `architecture-records` used on a real project |
+| MA 8 (`Protected changes`, `Assurance tier` sections) | none: the integrity guard's decision line and `quality-profile.toml` hold those facts |
+| LS checks 7 (vocabulary) and 14 (coverage) | none yet |
