@@ -31,7 +31,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 2 | [`port-contract-tests`](../../openspec/changes/port-contract-tests/proposal.md) | — | `assurance-profile` | gated 9.1 | — | One contract test suite per port, run against the fake and the real adapter. |
 | 3 | [`conformance-and-drift`](../../openspec/changes/conformance-and-drift/proposal.md) | — | `integrity-guard` | gated 9.1 | — | A project is checked against its assurance profile, and setup drift is reported. |
 | 3 | [`contracts-in-code`](../../openspec/changes/contracts-in-code/proposal.md) | — | `integrity-guard` | waiting for integrity-guard, stage 1 of 4 | — | Design by contract in a new small skill: contracts in code, decided per project. |
-| 4 | [`rules-to-checks`](../../openspec/changes/rules-to-checks/proposal.md) | MEDIUM | `contracts-in-code`, `port-contract-tests` | shaped | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
+| 4 | [`rules-to-checks`](../../openspec/changes/rules-to-checks/proposal.md) | MEDIUM | `contracts-in-code`, `port-contract-tests` | gated 8.9 | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
 | 4 | [`mutation-on-changed-code`](../../openspec/changes/mutation-on-changed-code/proposal.md) | — | `contracts-in-code` | gated 9.0 | — | Mutation on changed code, run by the tester in the Critical tier. |
 
 ### Implemented EPICs
@@ -82,7 +82,7 @@ flowchart LR
     n8["port-contract-tests<br/>gated 9.1"]
     n9["conformance-and-drift<br/>gated 9.1"]
     n10["contracts-in-code<br/>waiting for integrity-guard, stage 1 of 4"]
-    n11["rules-to-checks<br/>shaped"]
+    n11["rules-to-checks<br/>gated 8.9"]
     n12["mutation-on-changed-code<br/>gated 9.0"]
   end
   subgraph g2["Deferred while development is halted"]
@@ -124,7 +124,7 @@ gantt
   port-contract-tests · gated 9.1 :t8, 86400, 1d
   conformance-and-drift · gated 9.1 :t9, 345600, 1d
   contracts-in-code · waiting for integrity-guard, stage 1 of 4 :t10, 345600, 1d
-  rules-to-checks · shaped :t11, 432000, 3d
+  rules-to-checks · gated 8.9 :t11, 432000, 3d
   mutation-on-changed-code · gated 9.0 :t12, 432000, 1d
   section Deferred while development is halted
   reference-graph · candidate :t13, 0, 1d
