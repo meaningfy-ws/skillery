@@ -892,6 +892,21 @@ def test_scaffolded_mypy_ini_is_strict_with_one_line_errors(tmp_path):
     _assert_strict_mypy(rendered)
 
 
+def test_typecheck_recipe_covers_the_package_and_tests():
+    recipe = _make_target(_text(MAKEFILE), "typecheck")
+    assert "uv run mypy $(PACKAGE_NAME) tests" in recipe
+
+
+@needs_make
+def test_scaffolded_typecheck_dry_run_checks_tests_and_check_all_keeps_it(tmp_path):
+    _scaffold(tmp_path)
+    dry = subprocess.run(["make", "-n", "typecheck"], cwd=tmp_path, capture_output=True, text=True)
+    assert dry.returncode == 0, dry.stderr
+    assert "uv run mypy orders tests" in dry.stdout
+    all_ = subprocess.run(["make", "-n", "check-all"], cwd=tmp_path, capture_output=True, text=True)
+    assert re.search(r"-j\d+ lint typecheck check-architecture ", all_.stdout), all_.stdout
+
+
 @needs_bash
 def test_a_doc_only_repository_asks_for_the_queue(tmp_path):
     done = subprocess.run(

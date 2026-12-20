@@ -11,7 +11,7 @@
 
 - [x] 2.1 Make the mypy template strict · D-1 · DEC-1 · small 15
   Files: `T/root/mypy.ini.tmpl`, `TP`. Steps: a test renders through `scaffold.sh` and one reads the template, both asserting D-1's lines and two comments; then edit. Keep: no-src lines. Done when: both tests pass.
-- [ ] 2.2 Type-check `tests/` · D-2 · DEC-2 · small 1
+- [x] 2.2 Type-check `tests/` · D-2 · DEC-2 · small 1
   Files: `T/root/Makefile.tmpl`, `TP`. Keep: `CHECKS`. Done when: a recipe test and the `make -n check-all` test pass.
 - [ ] 2.3 Pyright `off` · D-2, D-6 · DEC-3 · small 3
   Files: `T/root/pyproject.toml.tmpl`, `TP`. Steps: rewrite the pyright test, then edit. Done when: it passes.
@@ -35,7 +35,7 @@
 - [x] 1.1
 - [x] 1.2
 - [x] 2.1
-- [ ] 2.2
+- [x] 2.2
 - [ ] 2.3
 - [ ] 2.5
 - [ ] 2.4
