@@ -1,7 +1,7 @@
 # EPIC: What is true changes only through a change
 
 **Parents:** seeds `inputs/seeds/handover-living-specification.md` (statements 5 and 6, "How the source changes", LS 2, LS 3, LS 6, LS 9, checks 12, 13, 15, the three phases) and `inputs/seeds/handover-modelling-architecture.md` (MA 3 context, the rules between kinds); `inputs/seeds/session-brief.md`; `architecture-records` DEC-1, DEC-2, DEC-10; failure cases `inputs/qa.md` F-1, F-4, F-7
-**Starts after:** `architecture-records`, `use-case-requirements` and `integrity-guard` archived (`living-specification` before them). Files shared with open changes: `check_test_integrity.py` (`contracts-in-code`, `mutation-on-changed-code`), `Makefile.tmpl`, `scaffold.sh` and `tiers.tsv` (`conformance-and-drift`, `contracts-in-code`, `generated-views`), `check_records.py` (`generated-views`): the second to land rebases.
+**Starts after:** `architecture-records` archived, `use-case-requirements` archived, `integrity-guard` archived (`living-specification` before them). Files shared with open changes: `check_test_integrity.py` (`contracts-in-code`, `mutation-on-changed-code`), `Makefile.tmpl`, `scaffold.sh` and `tiers.tsv` (`conformance-and-drift`, `contracts-in-code`, `generated-views`), `check_records.py` (`generated-views`): the second to land rebases.
 
 ## Why
 

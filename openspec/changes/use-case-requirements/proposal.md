@@ -1,7 +1,7 @@
 # EPIC: use-case-requirements — the use case is the requirement
 
 **Parents:** seed `inputs/seeds/handover-living-specification.md` statement 3, LS 10 and its fallback; `inputs/seeds/handover-modelling-architecture.md` rule 2 of form; `inputs/seeds/session-brief.md`
-**Starts after:** `living-specification` and `architecture-records` archived. Shares `skills/architecture/` with both, `scaffold.sh` with `architecture-records` and `check_test_integrity.py` with `integrity-guard`: the second to land rebases and offsets its own bytes.
+**Starts after:** `living-specification` archived, `architecture-records` archived. Shares `skills/architecture/` with both, `scaffold.sh` with `architecture-records` and `check_test_integrity.py` with `integrity-guard`: the second to land rebases and offsets its own bytes.
 
 ## Why
 

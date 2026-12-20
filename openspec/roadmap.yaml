@@ -90,6 +90,27 @@ initiatives:
       - id: mutation-on-changed-code
         summary: Mutation on changed code, run by the tester in the Critical tier.
         starts_after: [contracts-in-code]
+  - id: single-source
+    title: One source for requirements and architecture
+    group: normal
+    notes:
+      - "2026-12-20 (main session default, shown to the owner): five EPICs shaped from the two handovers of 19 December 2026 (modelling and architecture toolkit, living specification), each with a gated PLAN; every decision in them is a main session default until the owner confirms it."
+    epics:
+      - id: living-specification
+        summary: "One small skill for the framework: what is source and what is a view, the three statuses, the four lifetimes, the read-back and the fit test."
+        starts_after: []
+      - id: architecture-records
+        summary: "Architecture records as checked tables in the project's `architecture/` folder: one table per kind, stable ids, status, read-back and confirmation per row."
+        starts_after: [living-specification]
+      - id: use-case-requirements
+        summary: "The use case is the requirement: one file is both the use case and the OpenSpec spec, with a stable id per scenario."
+        starts_after: [living-specification, architecture-records]
+      - id: source-changes
+        summary: "A change edits the source on its branch: planned rows name the change, one archive step makes them present, and the guard watches the source."
+        starts_after: [architecture-records, use-case-requirements, integrity-guard]
+      - id: generated-views
+        summary: "Views generated from the source: use cases in the docs site and the import contracts from the components table."
+        starts_after: [architecture-records, use-case-requirements]
   - id: deferred
     title: Deferred while development is halted
     group: deferred-epics

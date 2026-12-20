@@ -1,7 +1,7 @@
 # EPIC: The site shows the use cases, and import contracts come from the components table
 
 **Parents:** seeds `inputs/seeds/handover-living-specification.md` (LS 4, LS 7, LS 8, checks 8, 10) and `inputs/seeds/handover-modelling-architecture.md` (MA 4's generation half); `inputs/seeds/session-brief.md`; `architecture-records` DEC-1, D-3; `use-case-requirements` DEC-1, D-1; failure cases DEC-7
-**Starts after:** `architecture-records` and `use-case-requirements` archived. Shared files: `Makefile.tmpl`, `scaffold.sh`, the playbooks (`architecture-records`, `source-changes`, `integrity-guard`, `conformance-and-drift`, `contracts-in-code`); `architecture/antora.yml` (`architecture-records`); the use case templates (`use-case-requirements`). The second to land rebases.
+**Starts after:** `architecture-records` archived, `use-case-requirements` archived. Shared: `Makefile.tmpl`, `scaffold.sh`, the playbooks (`architecture-records`, `source-changes`, `integrity-guard`, `conformance-and-drift`, `contracts-in-code`); `architecture/antora.yml` (`architecture-records`); the use case templates (`use-case-requirements`). The second to land rebases.
 
 ## Why
 
