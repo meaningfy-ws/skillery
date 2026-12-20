@@ -14,6 +14,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- you can now ask where a fact lives, record a read-back and test a new requirement for fit (`living-specification`, in `meaningfy-architecture`).
 - integrity-guard: `make check-integrity` fails a weakened test, scenario, contract or gate without a decision id.
 
 ### Fixed

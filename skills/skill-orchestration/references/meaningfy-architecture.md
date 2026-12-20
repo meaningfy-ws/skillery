@@ -7,3 +7,4 @@
 | Choose a persistence, transaction or remoting pattern | `architecture` | `patterns-of-enterprise-application-architecture`: on demand only, for one concrete decision. Never beside domain-driven-design as equal guidance | `cosmic-python` fixes the structure; domain-driven-design is the primary of the two |
 | Author, generate and check a LinkML schema | `linkml-engineering`, `modelling-conventions` | | |
 | Answer an exact question with an engine: conflicts, dead rules, a minimal fix | `formal-reasoning` | | |
+| Decide where a fact lives, read back what an agent derived, test a new requirement for fit | `living-specification` | | |

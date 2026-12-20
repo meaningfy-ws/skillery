@@ -44,14 +44,11 @@ Records touched (DEC-6).
 - **THEN** a PLAN may cite the three use cases under Records touched
 
 ### Requirement: Every new requirement is tested for fit at intake
-Before eliciting, the planner SHALL answer four questions in order and stop at the first yes: (1) does
-the requirement contradict a driver or an accepted ADR, or need a new container or external system in
-the C4 views, then an architecture shape first; (2) does it need a new or changed concept, or break an
-invariant or a contract, then a modelling shape, or an architecture shape for a contract; (3) does it
-add only an optional field or slot, then a development shape with a ride-along when the shape is
-`TINY` or `SMALL`, else a modelling shape first; (4) otherwise a
-development shape. The answer and the identifiers consulted SHALL be recorded in `inputs/qa.md` as
-`fit: <question> · <shape> · consulted: <ids> | none` (DEC-4).
+Before eliciting, the planner SHALL answer four questions in order, stopping at the first yes: (1) a
+driver or ADR contradicted, or a new container or external system: architecture shape first; (2) a
+new or changed concept, or a broken invariant or contract: modelling shape (architecture for a
+contract); (3) only an optional field or slot: development shape, ride-along if `TINY` or `SMALL`,
+else modelling first; (4) otherwise development (DEC-4).
 
 #### Scenario: A new external system
 - **WHEN** a new requirement needs a new external payment system
@@ -72,6 +69,14 @@ development shape. The answer and the identifiers consulted SHALL be recorded in
 #### Scenario: A project with no architecture records
 - **WHEN** the project holds no drivers, ADRs or C4 views and the requirement changes behaviour only
 - **THEN** the `fit:` line reads question 4, a development shape, `consulted: none`
+
+### Requirement: The fit answer is recorded
+The answer and the identifiers consulted SHALL be recorded in `inputs/qa.md` as
+`fit: <question> · <shape> · consulted: <ids> | none` (DEC-4).
+
+#### Scenario: A fit line
+- **WHEN** the planner has answered the fit questions for a requirement
+- **THEN** `inputs/qa.md` holds one `fit:` line naming the question, the shape and what was consulted, or `none`
 
 ### Requirement: A small additive change may ride along
 A development shape SHALL carry a model or contract change as a ride-along only when the shape is
