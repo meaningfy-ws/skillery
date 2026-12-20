@@ -4,7 +4,7 @@ No task edits a code symbol: no impact lines apply (`design.md` Context).
 
 ## 1. Stage 1: the failure case and the skill
 
-- [ ] 1.1 Run S1 and S2 without the skill and record the failure case · D-4 · DEC-7
+- [x] 1.1 Run S1 and S2 without the skill and record the failure case · D-4 · DEC-7
   Files: `openspec/changes/live-conversation/inputs/failure-case.md`, `openspec/changes/live-conversation/evidence/baseline.md`
   Steps: run D-4's subagent (spend accepted, C1) per scenario without the skill; tick its checklist.
   Keep: no skill file exists yet. Done when: each run's reply and checklist are in `baseline.md`, each failed item is a dated line in `failure-case.md`, or the stop of the error matrix is reported.
