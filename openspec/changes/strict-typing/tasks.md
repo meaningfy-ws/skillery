@@ -27,8 +27,8 @@
   Files: `T/root/mypy-ratchet.ini`, `skills/project-setup/references/modernizing-existing-projects.md`, `TP`. Steps: an asset test (D-7's section and comment, no `pretty`), then write. Done when: it and `make lint` pass; D-8's net is at most 0.
 - [x] 2.10 Acceptance probe, no paid run (decision 13) · D-3 · DEC-1 to DEC-5
   Files: `tests/manual/strict-typing.feature` (from `features/strict-typing.feature`), `evidence/acceptance.md`. Steps: run each scenario on fresh skeletons; record name, result, date, environment. Done when: all pass, or each failure is a `D-n` with a fix task.
-- [ ] 2.11 Library skeleton passes its full gate · D-9
-  Files: the lead names them. Done when: `make check-all` exits 0 on a fresh library skeleton.
+- [x] 2.11 Library skeleton passes its full gate · D-9
+  Files: `T/root/dot-coveragerc`, `TP`. Done when: `make check-all` exits 0 on a fresh library skeleton.
 - [ ] 2.12 Reason form mypy accepts · D-10
   Files: `config-files.md`, `CHANGELOG.md`, `TP`. Steps: test `# type: ignore[<code>]  # -- <reason>`, then edit. Done when: it passes.
 
@@ -46,7 +46,7 @@
 - [x] 2.8
 - [x] 2.9
 - [x] 2.10
-- [ ] 2.11
+- [x] 2.11
 - [ ] 2.12
 
 ## Verification

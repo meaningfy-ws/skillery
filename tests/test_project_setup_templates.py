@@ -104,6 +104,12 @@ def test_config_files_names_type_ignore_and_drops_the_hooks_line():
     assert "- **Hooks**" not in text
 
 
+def test_coverage_counts_init_modules_so_a_library_skeleton_measures_code():
+    # D-9: a library has only `__init__.py` (its `__version__`); omitting it left 0% measured.
+    text = _text(TPL / "root/dot-coveragerc")
+    assert "omit" not in text and "__init__" not in text
+
+
 def test_ratchet_asset_has_the_per_module_section_and_no_pretty():
     text = _text(TPL / "root/mypy-ratchet.ini")
     comment = text.split("[mypy-", 1)[0]
