@@ -15,3 +15,4 @@
 2026-12-20 · D-4 · checker pass, unmet=0 · the verifier read the fix diff, C1, C2 and tasks 1.1 to 1.6
 2026-12-20 · D-5 · stage 2 tasks 2.1 to 2.4 bundled to one builder, no tester, review skipped · small stage, not the last build stage, no security surface; undo: none needed
 2026-12-20 · D-6 · stage 2 checker pass, unmet=0 · the verifier read the stage diff (review skipped); the `integrity-guard` registry row changed from method to make, as design D-6 requires
+2026-12-20 · D-7 · stage 3: the routing test that bans rule ids in skills exempts R-0033 · D-8 mandates 'R-0033' in epic-planning and bdd-gherkin and U keys on it; the narrowest change is one exemption in tests/test_rules_first_routing.py, not rewording the PLAN text; undo: remove the exemption
