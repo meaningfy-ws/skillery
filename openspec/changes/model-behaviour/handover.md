@@ -11,7 +11,7 @@ D-1 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Docs stage decision (write evidence/docs-owed.md), then the archive and the close-out. The close PR #733 is merged and accepted (evidence/acceptance.md). Read first: evidence/acceptance.md, tasks.md.
+Archive: accepted 2026-12-20 (evidence/acceptance.md), no docs owed (evidence/docs-owed.md). Archive the change per spec-stewardship, then the close-out. Read first: evidence/acceptance.md, tasks.md.
 
 ## Prompt
-On feature/model-behaviour: start on sonnet. Act as the roadmap lead and run the close of openspec/changes/model-behaviour from handover.md.
+On feature/model-behaviour: start on sonnet. Act as the roadmap lead and archive openspec/changes/model-behaviour from handover.md.
