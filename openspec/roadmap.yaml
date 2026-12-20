@@ -57,16 +57,20 @@ initiatives:
     title: Contracts and verification for agentic coding
     group: normal
     notes:
+      - "2026-12-20 (owner): `strict-typing`, `test-setup-lanes` and `assurance-profile`, already in delivery, lead the queue (group critical), ahead of the EPICs of PR #710; up to four EPICs live at once."
       - "2026-12-19 (owner): nine EPICs shaped from the coding toolkit handover; six have a gated PLAN, and `contracts-in-code`, `rules-to-checks` and `mutation-on-changed-code` are planned after their spikes. The core bundle stays as it is."
     epics:
       - id: strict-typing
         summary: "Strict types as a gate in the scaffold: one checker, one line per error."
+        group: critical
         starts_after: []
       - id: test-setup-lanes
         summary: Hypothesis profiles per test lane and a characterisation lane.
+        group: critical
         starts_after: []
       - id: assurance-profile
         summary: "An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier."
+        group: critical
         starts_after: []
       - id: integrity-guard
         summary: A check cannot be weakened unnoticed; a weakened test or gate needs a decision id.
