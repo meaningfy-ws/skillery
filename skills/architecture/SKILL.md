@@ -33,9 +33,9 @@ Driver: "orders from web, mobile and API; under 2 s; 10,000 concurrent users at 
 The navigator mod tracks these phases from `assets/workflows/architecting.workflow.json`.
 
 External skills help here; `skill-orchestration` names them and the Meaningfy rule that wins.
+What you derive is draft until read back (`living-specification`).
 
-1. **Drivers.** Extract the architectural drivers and have the developer confirm them; no modelling
-   starts without them. Read `references/business-requirements-to-architecture.md` when extracting
+1. **Drivers.** Extract the drivers; the developer confirms them before any modelling. Read `references/business-requirements-to-architecture.md` when extracting
    drivers: it adds the questions per area, what is not a driver, the traceability chain and the
    twelve-box checklist.
 2. **Use cases.** Write the White/Blue catalogue. Read `references/use-cases-cockburn.md` when
@@ -67,7 +67,7 @@ redundant decisions. Compress consequences that follow from one decision; split 
 Every consequence explicit and within the decision's scope: replace "best effort" or "appropriate"
 with structure, and over-absolute claims with conditions. Each ADR states its Confirmation (a tool
 or a reading) and where it appears in models, specs and code. The docs stage (`technical-writing`) brings the C4
-views and the index page to as-built and links each ADR to its change; it never changes an ADR's
+views and the index page to as-built; it never changes an ADR's
 status, and an as-built fact that contradicts an ADR goes to the lead.
 
 **Presenting a decision.** Recommend one option with a one- or two-sentence rationale, name
