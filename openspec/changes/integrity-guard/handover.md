@@ -11,7 +11,7 @@ D-1, D-2, D-3, D-4 (evidence/decisions-log.md, Delivery decisions). Follow-up li
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md D-6 and D-7, specs/.
+Stage 2, task 2.1. Read first: tasks.md §2, design.md Decisions (Wiring, The checker), specs/.
 
 ## Prompt
 On feature/integrity-guard: start on sonnet. Act as the roadmap lead: follow skills/epic-delivery/references/roadmap-lead.md and deliver stage 2 of openspec/changes/integrity-guard from handover.md.
