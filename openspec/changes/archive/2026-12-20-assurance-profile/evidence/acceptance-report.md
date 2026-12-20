@@ -62,7 +62,7 @@ design, since no Critical-only check exists yet.
 
 ## 7. Left open
 
-- The paid choose-tier baseline scenario (task 3.3) has not been run; it waits for your go-ahead. Pass test: the profile says `script` and no `openspec/` exists.
+- Criterion 3.3, the paid choose-tier baseline scenario: **FAIL once, then pass.** Run 391616e7d42f (A-1) scored 0.5 (0.09 USD) and kept no work folder, so the failing check is unknown (D-15). Re-run d1123e4f61ef (A-2) scored 1.0 (0.14 USD): profile says `script`, no `openspec/`. One pass in two runs: the skill can choose Script, but not shown to do so every time. No fix was made, since no cause was found.
 - `make check-all` has not been run on each tier's generated project (the `@manual` outline).
 - Minor findings in D-12 and D-13 have no follow-up issue; the Script footer wording is the most visible.
 - Existing repositories get warnings only; migration belongs to the modernisation path and a later EPIC.

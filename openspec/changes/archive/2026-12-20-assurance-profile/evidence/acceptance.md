@@ -11,6 +11,10 @@ What was shown (quoted from the report, section 5):
 - Measurements: `project-setup` edits delete 1,087 bytes and add 1,077; skill body 2,967 bytes (under
   4 KB); PLAN 22,521 bytes against 22,528. Pass.
 
-Caveats kept: the paid choose-tier baseline (task 3.3) is not run and waits for the owner's go-ahead;
-`make check-all` per generated tier is not run (`@manual`); the Script footer still mentions
+Condition met, 2026-12-20: the owner's condition was "run it, then accept if it passes". The paid
+choose-tier scenario ran twice: run 391616e7d42f scored 0.5 (cause unrecorded, D-15), re-run
+d1123e4f61ef scored 1.0 (profile says script, no `openspec/`). Accepted on the 1.0 run; the 0.5 run
+is not hidden, see `acceptance-report.md` section 7 and D-15.
+
+Caveats kept: `make check-all` per generated tier is not run (`@manual`); the Script footer still mentions
 `openspec` (D-13).
