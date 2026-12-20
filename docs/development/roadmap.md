@@ -7,6 +7,15 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 ## Now
 
 - 2026-12-17 (owner): `epic-portfolio-review` resumed on its own branch; its scope is being cut back to the method, with the facts script kept or dropped on the owner's decision.
+- cross-check 2026-12-20 (`shape-kinds`, `live-conversation`, `model-behaviour`): 1 clash; fixed in `model-behaviour` (room for the kind line). `shape-kinds` lands first; the other two rebase and offset their own bytes in `epic-planning` and `conceptual-modelling`.
+
+### Normal priority EPICs
+
+| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
+|---|---|---|---|---|---|---|
+| 1 | [`shape-kinds`](../../openspec/changes/shape-kinds/proposal.md) | — | none | gated 8.9 | — | A shape names its kind (architecture, modelling, development or general), its success measure and its demo; the PLAN names the records it touches; a lint fails a missing kind. |
+| 1 | [`live-conversation`](../../openspec/changes/live-conversation/proposal.md) | MEDIUM | none | gated 8.85 | — | One core skill for how a lead agent talks with a person: result first, a picture before prose, open questions, a proposed picture to correct, one decision round, short confirmations. Rebases on `shape-kinds`. |
+| 1 | [`model-behaviour`](../../openspec/changes/model-behaviour/proposal.md) | SMALL | none | gated 8.95 | — | The model marks where consistency lives (aggregate root, value object, invariant with an id) and the five-rung constraint ladder, with what LinkML 1.12.1 renders stated. Rebases on `shape-kinds`. |
 
 ### Implemented EPICs
 
@@ -60,32 +69,35 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 flowchart LR
   subgraph g0["Now"]
     n0["epic-portfolio-review<br/>archived 2026-12-17"]
+    n1["shape-kinds<br/>gated 8.9"]
+    n2["live-conversation<br/>gated 8.85"]
+    n3["model-behaviour<br/>gated 8.95"]
   end
   subgraph g1["Contracts and verification for agentic coding"]
-    n1["strict-typing<br/>gated 9.2"]
-    n2["test-setup-lanes<br/>gated 9.2"]
-    n3["assurance-profile<br/>gated 9.2"]
-    n4["integrity-guard<br/>gated 9.0"]
-    n5["port-contract-tests<br/>gated 9.1"]
-    n6["conformance-and-drift<br/>gated 9.1"]
-    n7["contracts-in-code<br/>shaped"]
-    n8["rules-to-checks<br/>shaped"]
-    n9["mutation-on-changed-code<br/>shaped"]
+    n4["strict-typing<br/>gated 9.2"]
+    n5["test-setup-lanes<br/>gated 9.2"]
+    n6["assurance-profile<br/>gated 9.2"]
+    n7["integrity-guard<br/>gated 9.0"]
+    n8["port-contract-tests<br/>gated 9.1"]
+    n9["conformance-and-drift<br/>gated 9.1"]
+    n10["contracts-in-code<br/>shaped"]
+    n11["rules-to-checks<br/>shaped"]
+    n12["mutation-on-changed-code<br/>shaped"]
   end
   subgraph g2["Deferred while development is halted"]
-    n10["reference-graph<br/>candidate"]
-    n11["roadmap-dates<br/>gated 9.2"]
-    n12["commercial-portfolio<br/>deferred, stage 1 of 5"]
-    n13["template-split<br/>candidate"]
-    n14["vault-lifecycle-method<br/>candidate"]
+    n13["reference-graph<br/>candidate"]
+    n14["roadmap-dates<br/>gated 9.2"]
+    n15["commercial-portfolio<br/>deferred, stage 1 of 5"]
+    n16["template-split<br/>candidate"]
+    n17["vault-lifecycle-method<br/>candidate"]
   end
-  n3 --> n4
-  n3 --> n5
-  n4 --> n6
-  n4 --> n7
-  n7 --> n8
-  n5 --> n8
+  n6 --> n7
+  n6 --> n8
   n7 --> n9
+  n7 --> n10
+  n10 --> n11
+  n8 --> n11
+  n10 --> n12
 ```
 
 ## Relative appetite
@@ -100,20 +112,23 @@ gantt
   todayMarker off
   section Now
   epic-portfolio-review · archived 2026-12-17 :done, t0, 0, 5d
+  shape-kinds · gated 8.9 :t1, 0, 1d
+  live-conversation · gated 8.85 :t2, 0, 3d
+  model-behaviour · gated 8.95 :t3, 0, 2d
   section Contracts and verification for agentic coding
-  strict-typing · gated 9.2 :t1, 0, 2d
-  test-setup-lanes · gated 9.2 :t2, 0, 1d
-  assurance-profile · gated 9.2 :t3, 0, 1d
-  integrity-guard · gated 9.0 :t4, 86400, 3d
-  port-contract-tests · gated 9.1 :t5, 86400, 1d
-  conformance-and-drift · gated 9.1 :t6, 345600, 1d
-  contracts-in-code · shaped :t7, 345600, 1d
-  rules-to-checks · shaped :t8, 432000, 3d
-  mutation-on-changed-code · shaped :t9, 432000, 1d
+  strict-typing · gated 9.2 :t4, 0, 2d
+  test-setup-lanes · gated 9.2 :t5, 0, 1d
+  assurance-profile · gated 9.2 :t6, 0, 1d
+  integrity-guard · gated 9.0 :t7, 86400, 3d
+  port-contract-tests · gated 9.1 :t8, 86400, 1d
+  conformance-and-drift · gated 9.1 :t9, 345600, 1d
+  contracts-in-code · shaped :t10, 345600, 1d
+  rules-to-checks · shaped :t11, 432000, 3d
+  mutation-on-changed-code · shaped :t12, 432000, 1d
   section Deferred while development is halted
-  reference-graph · candidate :t10, 0, 1d
-  roadmap-dates · gated 9.2 :t11, 0, 3d
-  commercial-portfolio · deferred, stage 1 of 5 :t12, 0, 5d
-  template-split · candidate :t13, 0, 5d
-  vault-lifecycle-method · candidate :t14, 0, 3d
+  reference-graph · candidate :t13, 0, 1d
+  roadmap-dates · gated 9.2 :t14, 0, 3d
+  commercial-portfolio · deferred, stage 1 of 5 :t15, 0, 5d
+  template-split · candidate :t16, 0, 5d
+  vault-lifecycle-method · candidate :t17, 0, 3d
 ```
