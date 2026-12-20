@@ -1,18 +1,18 @@
-## MODIFIED Requirements
+## REMOVED Requirements
 
 ### Requirement: The PLAN is derived and gated while shaping
+
+**Reason**: R-0033 says the developer is not asked to sign off scenarios; the requirement's scenario "Scenarios are signed off at the gate" contradicts it, and a modified block may not drop a scenario.
+**Migration**: replaced by "The PLAN is derived and gated while shaping, without scenario sign-off" below.
+
+## ADDED Requirements
+
+### Requirement: The PLAN is derived and gated while shaping, without scenario sign-off
 Deriving and gating the PLAN SHALL be part of the shaping session, in one workflow owned by
 `epic-planning`: seeds, EPIC, PLAN, gate. A shaping session SHALL end with each EPIC's PLAN gated,
-not "shaped, not planned". Shaping and planning SHALL run in one session at every appetite. At the
-shape-to-plan boundary, and between the EPICs of an initiative, the planner SHALL ask the owner to
-`/compact` with the focus line `Focus: <id>: DEC-1..n, open questions; next: <phase>`, and SHALL NOT
-compact or reset the session itself. A hand-over note on `epic-delivery`'s template SHALL be written
-only when the owner leaves.
-The developer SHALL NOT be asked to sign off the scenarios (R-0033; integrity-guard DEC-1).
-At `TINY` to `MEDIUM` the planner SHALL write the spec deltas, run the attack and run the gate
-inline; at `LARGE` and above it SHALL send one subagent for the attack and gate run 1 and one for
-all deltas, and gate run 2 SHALL run inline on the listed gaps. A change shaped under
-the old split and half-way through SHALL be read by the same phases (lean-delivery DEC-19 and D-17; D-8, DEC-3, DEC-4; lean-shaping-planning DEC-2; D-8).
+not "shaped, not planned", in one session at every appetite. At the shape-to-plan boundary and
+between EPICs the planner SHALL ask the owner to `/compact`, never compacting itself. The developer
+SHALL NOT be asked to sign off the scenarios (R-0033; integrity-guard DEC-1).
 
 #### Scenario: A shaping session ends
 - **WHEN** a shaping session finishes an EPIC
@@ -42,6 +42,8 @@ the old split and half-way through SHALL be read by the same phases (lean-delive
 - **WHEN** a `LARGE` EPIC reaches its PLAN
 - **THEN** one subagent runs the attack and gate run 1, one writes every delta, and gate run 2 runs inline on the listed gaps
 - **AND** a `SMALL` EPIC at the same point does all of it inline, with no subagent
+
+## MODIFIED Requirements
 
 ### Requirement: Planning closes with one decision round
 Planning SHALL close with one decision round to the developer holding everything delivery would

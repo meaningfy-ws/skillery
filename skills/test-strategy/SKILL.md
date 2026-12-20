@@ -118,7 +118,7 @@ the owner of each technique and never restates its steps.
   it adds the repository-check, deploy, backup, release and migration rows.
 - Read `references/ui.md` when the work is a user interface: it adds the few UI rows and their gaps.
 - Read `references/shaping.md` when the work is an EPIC, a PLAN or its scenarios: it adds the gate,
-  interview, attack, sign-off and validation-review rows.
+  interview, attack and validation-review rows.
 - Read `references/modelling.md` when the work is a domain model, a schema or a rule set: it adds
   the model-validation, schema-gate and engine-checked rule rows.
 - Read `references/architecture.md` when the work is system design, an ADR or a diagram: it adds

@@ -3,12 +3,12 @@
 ### Requirement: The guard fails a weakened check without a decision
 `check_test_integrity.py [BASE]` SHALL compare the working tree, untracked files included, with the
 merge base of `HEAD` and `BASE`, and SHALL print one `file:line: what: reason` line and exit 1 for
-each of these changes not lifted by a decision line: a test function removed; fewer assertions in a
-test; a `skip`, `xfail` or quarantine marker added without an issue link; a `.feature` file or an
-`openspec/` spec added, changed or deleted; a contract decorator or model validator removed or
-changed; a watched gate config changed or a gate target lowered; a profile level lowered. It SHALL
-print nothing and exit 0 when no such change exists, and exit 2 when it cannot read the repository
-or a file (DEC-3, DEC-4).
+each of the seven kinds of weakening not lifted by a decision line. It SHALL print nothing and exit
+0 when none exists, and exit 2 when it cannot read the repository or a file (DEC-3, DEC-4).
+
+#### Scenario: The seven kinds
+- **WHEN** a change removes a test function, lowers a test's assertion count, adds a `skip`, `xfail` or quarantine marker without an issue link, changes a `.feature` file or an `openspec/` spec, removes or changes a contract decorator or model validator, changes a watched gate config or lowers a gate target, or lowers a profile level
+- **THEN** the guard prints one finding line for it and exits 1 unless a decision line lifts it
 
 #### Scenario: A deleted test
 - **WHEN** a change deletes a test function and no decision line names its file
