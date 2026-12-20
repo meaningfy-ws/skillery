@@ -216,6 +216,7 @@ fi
 echo "Scaffolding '$PROJECT_NAME' (package: $PACKAGE, slug: $SLUG, archetype: $ARCHETYPE) into: $TARGET"
 echo "  pillars: docs=$WITH_DOCS infra=$WITH_INFRA ci=$WITH_CI  python=$PYVER branch=$BRANCH"
 echo "  legend: '+ create' = missing (gap)   '= keep' = already present"
+[[ "$DRY_RUN" -eq 1 && "$MINIMAL" -eq 0 ]] && printf '  assurance: %s\n  CHECKS = %s\n  ADVISORY = %s\n' "$ASSURANCE" "$CHECKS_LIST" "$ADVISORY_LIST"
 
 # ---- helpers --------------------------------------------------------------
 # esc VALUE : escape a string for safe use as a sed s/// replacement (| delimiter).

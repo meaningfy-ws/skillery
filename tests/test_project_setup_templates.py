@@ -1276,6 +1276,18 @@ def test_minimal_agents_unchanged(tmp_path):
 
 
 @needs_bash
+@pytest.mark.parametrize("tier", ["script", "critical"])
+def test_dry_run_prints_the_lists_and_writes_nothing(tmp_path, tier):
+    out = tmp_path / "out"
+    done = _assure(out, "--assurance", tier, "--dry-run")
+    assert done.returncode == 0, done.stdout + done.stderr
+    checks, advisory = _registry_lists(tier)
+    assert f"CHECKS = {' '.join(checks)}" in done.stdout
+    assert f"ADVISORY = {' '.join(advisory)}" in done.stdout
+    assert not out.exists() or not list(out.rglob("*"))
+
+
+@needs_bash
 def test_removed_row_leaves_lists(tmp_path):  # INV-1
     env = _edited_registry(tmp_path, lambda rows: [r for r in rows if not r.startswith("layout\t")])
     out = tmp_path / "out"

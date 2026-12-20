@@ -54,7 +54,7 @@ Tests are in `tests/test_assurance_profile.py` (T) unless named; each is written
   Files: `agentic/AGENTS.md.tmpl`, `scaffold.sh`, T
   Tests: `test_one_tier_everywhere[tier]` (INV-4), `test_script_agents_has_no_spine_or_layers`,
   `test_minimal_agents_unchanged`. Keep: `test_agents_template_is_smaller_than_before`.
-- [ ] 2.7 Dry run · D-2 · small 5
+- [x] 2.7 Dry run · D-2 · small 5
   Files: `scaffold.sh`, T
   Tests: `test_dry_run_prints_the_lists_and_writes_nothing`.
 
