@@ -69,7 +69,7 @@ CHK-10.
 - [x] 3.2 CHK-68 · D-8 · DEC-1 · small 0
   Files: `skills/test-strategy/references/inventory.md`, `skills/test-strategy/references/shaping.md`, U
   Done when: U passes; no other row of either file changed (`git diff` shows two hunks).
-- [ ] 3.3 Doc templates · D-8 · DEC-1 · small 0
+- [x] 3.3 Doc templates · D-8 · DEC-1 · small 0
   Files: `skills/project-setup/assets/templates/docs/modules/ROOT/pages/develop/agents.adoc`, `testing.adoc`, U
   Done when: U passes over the whole list.
 

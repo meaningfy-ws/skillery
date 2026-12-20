@@ -16,7 +16,7 @@ The developer. Agents draft, recommend and carry out. The lead asks every questi
 and a recommendation.
 
 *Can an agent accept the work?*::
-No. Agents verify; people validate (the scenario sign-off, the acceptance demo, the model review).
+No. Agents verify; people validate (the acceptance demo, the model review).
 
 *Can an agent commit and merge on its own?*::
 Only when the developer grants it for a named EPIC. See <<authority>>.
