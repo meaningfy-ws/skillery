@@ -11,3 +11,4 @@
 ## Delivery decisions
 
 - 2026-12-20 · D-4 · Q3 answered by the owner: the ty spike (task 1.2) runs on skillery and `rdf-persistence` (meaningfy-ws), temporary copies, no commit in either · unblocks task 1.2, open since 2026-12-20 00:16
+- 2026-12-20 · D-5 · stage 1 reviewed by the checker only (small stage: 145 added lines outside tests/ and docs/, at most 150; not the last build stage; no recorded risk; no security surface) · ty spike result: mypy 5/5 seeded defects, ty 4/5 with a false positive on each repo, so stage 2 pins mypy as the checker
