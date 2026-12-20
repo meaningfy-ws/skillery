@@ -59,6 +59,17 @@ def _next_task(folder: Path) -> str | None:
     return None
 
 
+def _first_task_without_note(folder: Path) -> str | None:
+    """A gated EPIC with a task ticked at planning (a spike) and no hand-over yet: its first unchecked task."""
+    if (folder / "handover.md").is_file():
+        return None
+    if not derive._gate_score(_read(folder / "evidence" / "clarity-gate.md").splitlines()):
+        return None
+    stages = re.findall(r"^##\s+\d+\..*?(?=^##\s|\Z)", _read(folder / "tasks.md"), re.M | re.S)
+    found = next((m for s in stages if (m := _UNCHECKED.search(s))), None)  # never a `## Roadmap` line
+    return found.group(1) if found else None
+
+
 def startable(repo: Path, doc, found: derive.Changes) -> Queue:
     """The items to start, in group order then yaml order, and the EPICs being built."""
     positions = derive._positions(repo, doc, found)
@@ -77,7 +88,7 @@ def startable(repo: Path, doc, found: derive.Changes) -> Queue:
         folder = found.open.get(id_)
         if pos.kind == derive.DELIVERING:
             delivering.append(id_)
-            task = _next_task(folder)
+            task = _next_task(folder) or _first_task_without_note(folder)
             if task:
                 items.append(Item(id_, int(task.split(".")[0]), task, NEXT))
         elif pos.label == "delivered" and folder:  # every step after the build, whatever the note's Next says (#750)
