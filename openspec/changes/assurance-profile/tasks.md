@@ -32,7 +32,7 @@ Tests are in `tests/test_assurance_profile.py` (T) unless named; each is written
   (`ok:` exits 0, `bad:` exits 1), `MAKEFILES=stub.mk make check-all JOBS=1 CHECKS=ok ADVISORY=bad`
   exits 0 with one warning; `CHECKS=bad ADVISORY=` fails. Done when: the file's tests pass,
   `test_scaffolded_check_all_lists_the_parallel_targets` unchanged.
-- [ ] 2.2 Flag and refusals · D-4 · DEC-7 · small 30
+- [x] 2.2 Flag and refusals · D-4 · DEC-7 · small 30
   Files: `scaffold.sh`, T
   Tests: `test_lists_follow_the_registry[tier]` (INV-1), `test_refusals` over the refusal rows,
   `test_malformed_registry_line_fails` via `ASSURANCE_TIERS`. Done when: they pass.

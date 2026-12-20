@@ -18,6 +18,8 @@ ARCHETYPE="product" ; TARGET="$(pwd)"
 WITH_DOCS=1 ; WITH_INFRA=1 ; WITH_CI=1 ; DEPLOYABLE=0
 FORCE=0 ; SKIP_EXISTING=0 ; NO_LOCK=0 ; DRY_RUN=0 ; MINIMAL=0 ; NEO4J=0 ; TYPESCRIPT=0
 UI_TOOL="none" ; TEST_QUEUE=0
+ASSURANCE="standard" ; ASSURANCE_SET=0
+TIERS_FILE="${ASSURANCE_TIERS:-$SCRIPT_DIR/../../assurance-profile/assets/tiers.tsv}"
 # OpenSpec version this skill pins schemas against (kept in sync with openspec/openspec-version.txt).
 OPENSPEC_PIN="1.4.1"
 
@@ -43,6 +45,8 @@ Options:
       --ui-tool TOOL     playwright|cypress|none  (default: none; product only) record the UI tool:
                          its config, make target and the AGENTS.md line (rules: the ui-testing skill).
                          TypeScript with --typescript or a frontend/ folder, else Python (Playwright)
+      --assurance TIER   script|standard|critical  (default: standard; product|library) which checks
+                         block, report or are off (rules: the assurance-profile skill)
       --test-queue       add the test queue to a Python package (product|library); a doc-only
                          repository is refused (exit 2)
       --python VER       Python version           (default: 3.12)
@@ -89,6 +93,7 @@ while [[ $# -gt 0 ]]; do
     --typescript) TYPESCRIPT=1; shift;;
     --ui-tool)    UI_TOOL="$2"; shift 2;;
     --test-queue) TEST_QUEUE=1; shift;;
+    --assurance)  ASSURANCE="$2"; ASSURANCE_SET=1; shift 2;;
     --linkml-generators) LINKML_NEO4J_DIR="$2"; shift 2;;
     --minimal)    MINIMAL=1; shift;;
     --no-docs)    WITH_DOCS=0; shift;;
@@ -130,6 +135,19 @@ case "$UI_TOOL" in
 esac
 [[ "$UI_TOOL" != "none" && "$ARCHETYPE" != "product" ]] && { echo "ERROR: --ui-tool needs the product archetype." >&2; exit 2; }
 [[ "$TEST_QUEUE" -eq 1 && "$ARCHETYPE" == "doc-only" ]] && { echo "ERROR: --test-queue needs a Python package (not the doc-only archetype)." >&2; exit 2; }
+# Assurance tier (design D-4): the default never triggers a refusal, only a given flag does.
+case "$ASSURANCE" in
+  script|standard|critical) ;;
+  *) echo "ERROR: unknown --assurance '$ASSURANCE' (use script|standard|critical)." >&2; exit 2;;
+esac
+[[ "$ASSURANCE_SET" -eq 1 && ( "$ARCHETYPE" == "doc-only" || "$MINIMAL" -eq 1 ) ]] \
+  && { echo "ERROR: --assurance does not apply to a doc-only repository or --minimal." >&2; exit 2; }
+if [[ "$ASSURANCE" == "script" ]]; then
+  for pair in "--ui-tool:$([[ "$UI_TOOL" != none ]] && echo 1 || echo 0)" "--test-queue:$TEST_QUEUE" \
+              "--neo4j:$NEO4J" "--deployable:$DEPLOYABLE"; do
+    [[ "${pair##*:}" -eq 1 ]] && { echo "ERROR: ${pair%%:*} needs Standard or Critical (not --assurance script)." >&2; exit 2; }
+  done
+fi
 # Test queue (--test-queue): the pins go into pyproject's test group and [tool.uv.sources]; test-control.mk is written below.
 TQ_DEPS_FILE="" ; TQ_SOURCES_FILE=""
 if [[ "$TEST_QUEUE" -eq 1 ]]; then TQ_DEPS_FILE="$TPL/test-queue/pyproject-deps.tmpl" ; TQ_SOURCES_FILE="$TPL/test-queue/pyproject-sources.tmpl"; fi
@@ -151,17 +169,31 @@ if [[ "$UI_TOOL" != "none" ]]; then
   UI_LINE="UI tests: $UI_NAME ($UI_LANG)"
 fi
 
-# Gate lists (design D-2): the registry's make rows at the tier's enforced and advisory level, in row order.
-ASSURANCE="standard"
-TIERS_FILE="${ASSURANCE_TIERS:-$SCRIPT_DIR/../../assurance-profile/assets/tiers.tsv}"
-tier_list() { # LEVEL : the make targets whose level in the ASSURANCE column is LEVEL
-  awk -F'\t' -v tier="$ASSURANCE" -v level="$1" '
-    BEGIN { col = (tier == "script") ? 4 : (tier == "standard") ? 5 : 6 }
+# Gate lists (design D-2): the registry's make rows at the tier's enforced and advisory level, in row
+# order. One awk program validates each line against D-1 and prints the two lists (nothing is written
+# before it passes). Minimal mode renders no Makefile and reads no registry.
+CHECKS_LIST="" ; ADVISORY_LIST=""
+if [[ "$MINIMAL" -eq 0 ]]; then
+  [[ -f "$TIERS_FILE" ]] || { echo "MISSING: $TIERS_FILE (reinstall meaningfy-building)" >&2; exit 1; }
+  lists="$(awk -F'\t' -v tier="$ASSURANCE" -v name="$(basename "$TIERS_FILE")" '
+    function bad(field, why) { printf "%s:%d: %s: %s\n", name, NR, field, why > "/dev/stderr"; failed = 1; exit 1 }
+    BEGIN { col = (tier == "script") ? 4 : (tier == "standard") ? 5 : 6
+            rank["off"] = 1; rank["advisory"] = 2; rank["enforced"] = 3 }
     /^#/ || /^[[:space:]]*$/ { next }
-    $2 == "make" && $col == level { printf "%s%s", sep, $3; sep = " " }
-    END { print "" }' "$TIERS_FILE"
-}
-CHECKS_LIST="$(tier_list enforced)" ; ADVISORY_LIST="$(tier_list advisory)"
+    { if (NF != 7) bad("fields", "expected 7, got " NF)
+      if ($1 !~ /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/) bad("id", "not kebab-case")
+      if ($1 in seen) bad("id", "duplicate")
+      seen[$1] = 1
+      if ($2 !~ /^(make|tester|method)$/) bad("by", "not make, tester or method")
+      if (($2 == "make") != ($3 != "-")) bad("target", "a make target exactly when by is make")
+      for (c = 4; c <= 6; c++) if (!($c in rank)) bad("level", "not off, advisory or enforced")
+      if (rank[$4] > rank[$5] || rank[$5] > rank[$6]) bad("levels", "fall from script to standard to critical")
+      if ($7 ~ /^[[:space:]]*$/) bad("concept", "empty")
+      if ($2 == "make" && $col == "enforced") { ec = ec sep1 $3; sep1 = " " }
+      if ($2 == "make" && $col == "advisory") { ac = ac sep2 $3; sep2 = " " } }
+    END { if (failed) exit 1; print ec; print ac }' "$TIERS_FILE")" || exit 1
+  CHECKS_LIST="$(sed -n 1p <<<"$lists")" ; ADVISORY_LIST="$(sed -n 2p <<<"$lists")"
+fi
 
 [[ "$DRY_RUN" -eq 1 ]] && echo "DRY RUN — gap analysis only, no files written." || true
 echo "Scaffolding '$PROJECT_NAME' (package: $PACKAGE, slug: $SLUG, archetype: $ARCHETYPE) into: $TARGET"

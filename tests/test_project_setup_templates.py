@@ -1011,3 +1011,70 @@ def test_test_queue_is_accepted_for_a_python_archetype(tmp_path, archetype):
         cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
     )
     assert done.returncode == 0, done.stdout + done.stderr
+
+
+# ---- assurance-profile 2.2: the --assurance flag, its refusals, a malformed registry -----------
+
+
+def _assure(target: Path, *extra: str, archetype: str = "product", env: dict | None = None):
+    return subprocess.run(
+        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "-a", archetype, "--no-lock",
+         "--no-docs", "--no-infra", "--target", str(target), *extra],
+        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+        env={**os.environ, **(env or {})},
+    )
+
+
+@needs_bash
+@pytest.mark.parametrize("tier", ["script", "standard", "critical"])
+def test_lists_follow_the_registry(tmp_path, tier):  # INV-1
+    done = _assure(tmp_path, "--assurance", tier)
+    assert done.returncode == 0, done.stdout + done.stderr
+    rendered = _text(tmp_path / "Makefile")
+    checks, advisory = _registry_lists(tier)
+    assert _list_of(rendered, "CHECKS") == checks
+    assert _list_of(rendered, "ADVISORY") == advisory
+
+
+REFUSALS = [
+    (("--assurance", "gold"), "product", "script|standard|critical"),
+    (("--assurance", "standard"), "doc-only", "--assurance"),
+    (("--assurance", "standard", "--minimal"), "product", "--assurance"),
+    (("--assurance", "script", "--ui-tool", "playwright"), "product", "--ui-tool"),
+    (("--assurance", "script", "--test-queue"), "product", "--test-queue"),
+    (("--assurance", "script", "--neo4j"), "product", "--neo4j"),
+    (("--assurance", "script", "--deployable"), "product", "--deployable"),
+]
+
+
+@needs_bash
+@pytest.mark.parametrize(("flags", "archetype", "named"), REFUSALS)
+def test_refusals(tmp_path, flags, archetype, named):
+    done = _assure(tmp_path, *flags, archetype=archetype)
+    assert done.returncode == 2, done.stdout + done.stderr
+    errors = [line for line in done.stderr.splitlines() if line.startswith("ERROR:")]
+    assert len(errors) == 1 and named in errors[0]
+    assert not list(tmp_path.iterdir())
+
+
+@needs_bash
+def test_malformed_registry_line_fails(tmp_path):
+    rows = TIERS_TSV.read_text(encoding="utf-8").splitlines()
+    ruff = next(i for i, r in enumerate(rows) if r.startswith("ruff\t"))
+    rows[ruff] = rows[ruff].rsplit("\t", 1)[0]  # six fields
+    registry = tmp_path / "reg" / "tiers.tsv"
+    registry.parent.mkdir()
+    registry.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    out = tmp_path / "out"
+    done = _assure(out, env={"ASSURANCE_TIERS": str(registry)})
+    assert done.returncode == 1
+    assert f"tiers.tsv:{ruff + 1}: fields: expected 7, got 6" in done.stderr
+    assert not out.exists() or not list(out.iterdir())
+
+
+@needs_bash
+def test_missing_registry_fails(tmp_path):
+    gone = tmp_path / "gone" / "tiers.tsv"
+    done = _assure(tmp_path / "out", env={"ASSURANCE_TIERS": str(gone)})
+    assert done.returncode == 1
+    assert f"MISSING: {gone} (reinstall meaningfy-building)" in done.stderr
