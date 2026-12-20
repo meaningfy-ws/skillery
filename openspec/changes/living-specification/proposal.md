@@ -36,7 +36,7 @@ general: a change to the method, none of the three defined kinds.
   D-4) a cold reader answers right.
 - Inputs: one `adversarial-reader` run given only the current skills (before) and one given only
   `living-specification` (after), recorded in `evidence/cold-read.md`.
-- Baseline: the before run's score, measured in task 1.1 (assumed below 6).
+- Baseline: the before run's score, measured in task 1.1 (assumed below 6; at 6 the stage stops and the lead decides).
 - Target: 6 of 6 after, and `technical-writing` no longer names `MEMORY.md`.
 - Not reached by: wording a question so that it holds its answer, or giving the after reader any file
   besides the skill.
@@ -47,6 +47,8 @@ The owner reads the skill's Quick Start and finds, for an optional field, the sh
 next shaping session the planner's `inputs/qa.md` holds a `fit:` line and a `read-back:` line.
 
 ## Key decisions
+
+F-n are the facts in `inputs/qa.md`.
 
 - **DEC-1** One new skill, `living-specification`, owns the rules above; it cites `test-strategy`
   (verify and validate), `clarity-gate` (planned versus present marked) and `conceptual-modelling`
@@ -69,7 +71,7 @@ next shaping session the planner's `inputs/qa.md` holds a `fit:` line and a `rea
 - **DEC-5** A ride-along is declared in `proposal.md` under What Changes, marked ride-along, with no
   **BREAKING** mark; it is allowed in a `TINY` or `SMALL` development shape when nothing is removed,
   no range is narrowed and no slot becomes required. Because: `Protected changes` is not a section
-  (`shape-kinds` DEC-5). So: no template change.
+  (DEC-5 of `openspec/changes/archive/2026-12-20-shape-kinds/proposal.md`). So: no template change.
 - **DEC-6** A read-back is one line, `read-back: <artefact or ids> · <reader> · <date>`, in the
   deriving change's `inputs/qa.md`; until then the artefact is draft and no PLAN builds on it.
   Because: the read-by field of a record is `architecture-records`'. So: no field in any artefact.
@@ -89,8 +91,7 @@ next shaping session the planner's `inputs/qa.md` holds a `fit:` line and a `rea
 
 ## Rabbit-holes
 
-- Stating the target framework (generated specs, the merge of every delta at archive, the source
-  folder's path) in the skill: it would state as true what is not; DEC-3 keeps it out.
+- Stating the target framework in the skill as true: DEC-3 keeps it out.
 - Deciding "breaking" by a script: the planner judges by DEC-5's three cases until a model-version
   check exists.
 
@@ -113,7 +114,7 @@ next shaping session the planner's `inputs/qa.md` holds a `fit:` line and a `rea
 - New `skills/living-specification/SKILL.md`; `bundles.yaml` (`meaningfy-architecture`).
 - `skills/epic-planning/references/seed-intake.md`: the fit-test pointer, offset.
 - `skills/architecture/SKILL.md`: the read-back pointer, offset.
-- `skills/technical-writing/SKILL.md` line 19.
+- `skills/technical-writing/SKILL.md`: the `MEMORY.md` sentence (`design.md` D-5).
 - `skills/skill-orchestration/references/meaningfy-architecture.md`: one routing row.
 - `tests/trigger_probes.yaml`, `tests/ownership.yaml`, `README.md`, `CHANGELOG.md`; generated
   `bundles/`, `.claude-plugin/marketplace.json`, `docs/skill-inventory.md`.

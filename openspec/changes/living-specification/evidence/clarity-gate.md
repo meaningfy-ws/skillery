@@ -5,6 +5,21 @@ run 2, 2026-12-20, 9.1/10, pass (planner, inline, the run 1 gaps only)
 
 After run 2, 2026-12-20: `design.md` Invariants (INV-1) and `tasks.md` task 1.5 and Roadmap changed for cross-check findings F7 and F11c (`evidence/decisions-log.md`); no new gate run was made.
 
+run 3, 2026-12-20, 8.85/10, fail (gate-runner, independent reader on the final text; 6 gaps and 1 minor)
+run 3 re-score, 2026-12-20, 9.0/10, pass (planner, inline, after the fixes below): actionability 9, specificity 9, consistency 9, structure 9, disambiguation 9, reference clarity 9
+
+## Run 3 gaps and their handling
+
+- Gap 1, task 1.5's grep omitted `draft, planned (and|or) present`: fixed (`tasks.md` 1.5).
+- Gap 2, "the lean order" had no reference: fixed, D-1 cites `docs/development/creating-skills.md#the-shape-of-a-body`.
+- Gap 3, F-n and `shape-kinds` DEC-5 had no path: fixed, Key decisions opens with "F-n are the facts in `inputs/qa.md`"; DEC-5 cites `openspec/changes/archive/2026-12-20-shape-kinds/proposal.md`.
+- Gap 4, "line 19" in What Changes: fixed, it names the `MEMORY.md` sentence of D-5.
+- Gap 5, RISK-4 and RISK-5 "Proposed": fixed, "Open, owner to decide; recommended: ...".
+- Gap 6, no handling for a before score of 6: fixed, an Error matrix row (stop; the lead decides) and the proposal's Baseline.
+- Minor, `small <n>` had no unit: fixed under the `tasks.md` title.
+- Offsets: the Rabbit-hole on the target framework shortened (DEC-3 and the No-gos hold it); the Algorithm's stage list replaced by a pointer to the Roadmap. No decision lost.
+- Rule ids: R-0033 is cited in `docs/development/README.md` (§3 and the Definition of Done); no rule file holds R-0005 or R-0033 under `docs/rules/`, so R-0005 above stays as logged at run 1, with no file to cite.
+
 ## Run 1 gaps and their handling
 
 - Gap 1, D-6 used the wrong key name: fixed, now `claim_patterns`.
@@ -16,4 +31,4 @@ After run 2, 2026-12-20: `design.md` Invariants (INV-1) and `tasks.md` task 1.5 
 
 ## Skipped
 
-The developer's scenario sign-off was skipped under standing rule R-0033 (no scenario sign-off by the developer), 2026-12-20.
+The developer's scenario sign-off was skipped under standing rule R-0033 (no scenario sign-off by the developer; cited in `docs/development/README.md`), 2026-12-20.

@@ -1,6 +1,6 @@
 > Derives from: `living-specification` (proposal.md)
 
-No task edits a code symbol: no impact lines apply (`design.md` Context).
+No impact lines apply (`design.md` Context). `small <n>`: estimated added lines outside tests and docs.
 
 ## 1. Stage 1: the skill
 
@@ -22,7 +22,7 @@ No task edits a code symbol: no impact lines apply (`design.md` Context).
   Keep: other probes. Done when: `make validate` green.
 - [ ] 1.5 Add the tripwire · D-6 · DEC-1 · small 4
   Files: `tests/ownership.yaml`
-  Steps: add D-6's tag; run `make lint` and `grep -lE "fit test asks|ride-along|four lifetimes" skills/*/SKILL.md skills/*/references/*` (scripts are out of scope: `check_fit.py` holds `ride-along`).
+  Steps: add D-6's tag; run `make lint` and `grep -lE "fit test asks|ride-along|draft, planned (and|or) present|four lifetimes" skills/*/SKILL.md skills/*/references/*` (no scripts: INV-1).
   Keep: other tags. Done when: no `living-specification-rules` line, and the grep lists only `skills/living-specification/SKILL.md` (INV-1).
 - [ ] 1.6 Add the user docs · DEC-2 · small 3
   Files: `README.md`, `CHANGELOG.md`

@@ -15,8 +15,8 @@ Facts F-2 to F-6 of `inputs/qa.md` hold. No task edits a code symbol, so no `imp
 ## Decisions
 
 ### D-1 The skill's body
-`skills/living-specification/SKILL.md`, body at most 6,144 bytes, no `references/`, in the lean
-order. Quick Start: D-3 (a). `## Rules`, six blocks:
+`skills/living-specification/SKILL.md`, body at most 6,144 bytes, no `references/`, ordered as
+`docs/development/creating-skills.md#the-shape-of-a-body`. Quick Start: D-3 (a). `## Rules`, six blocks:
 - *One source*: what the owner reads is the truth; a file nobody reads is a pointer or generated.
 - *Homes today*: D-2's table.
 - *Lifetimes*, the skill's own definitions: story (`inputs/`, kept, never the truth), shape
@@ -92,8 +92,7 @@ grep over references.
 
 ## Algorithm / approach
 
-Stage 1: before read, skill, registration, probes, tripwire, docs, after read. Stage 2, after stage
-1 merges: the three citations. Every step is a file edit, safe to redo.
+The stages and their order: `tasks.md` Roadmap. Every step is a file edit, safe to redo.
 
 ### Anti-patterns
 | Don't | Do instead | Why |
@@ -115,6 +114,7 @@ Stage 1: before read, skill, registration, probes, tripwire, docs, after read. S
 | Failure mode | How it is detected | Expected handling |
 |---|---|---|
 | A sibling EPIC changed a line D-5 cuts | rebase conflict, or the line is gone | take theirs, cut other text stated twice, log a D-n; never `over_budget` |
+| The before cold read scores 6 | `evidence/cold-read.md` | stop; the lead decides |
 | The after cold read scores below 6 | `evidence/cold-read.md` | fix the rule the wrong answer names, re-read once; still below, the stage stops and the lead decides |
 | The fit test answers architecture or modelling | the `fit:` line | that shape becomes its own EPIC in `Starts after:`; this shape waits |
 | Question 3 in a `MEDIUM` or larger shape | the appetite beside the `fit:` line | no ride-along: a modelling shape first |
@@ -127,6 +127,6 @@ Stage 1: before read, skill, registration, probes, tripwire, docs, after read. S
 - **RISK-2** A later EPIC is cut or re-shaped. Possible, low. Accepted: only today's homes (DEC-3).
 - **RISK-3** The skill is not loaded. Possible, medium. Mitigated: two pointers and the probes.
 - **RISK-4** No shaping session soon after the merge, so the trial run waits. Possible, low.
-  Proposed: the archive waits for it.
+  Open, owner to decide; recommended: the archive waits for it.
 - **RISK-5** An installer of `meaningfy-architecture` alone lacks the building skills the Related
-  line names. Likely, low: Related is unchecked and the rules stand alone. Proposed: accept.
+  line names. Likely, low: Related is unchecked and the rules stand alone. Open, owner to decide; recommended: accept.

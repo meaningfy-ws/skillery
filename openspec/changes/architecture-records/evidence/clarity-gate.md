@@ -3,6 +3,15 @@
 - run 1, 2026-12-20, 8.9/10, fail (`gate-runner`, independent reader; gaps 1 to 7)
 - run 2, 2026-12-20, 9.1/10, pass (epic-planner, reading only gaps 1 to 7)
 - After run 2, 2026-12-20: `design.md` D-3 (F11b), `tasks.md` task 4.3 and Roadmap, and `proposal.md` What Changes (F10) changed for the cross-check (`evidence/decisions-log.md`); no new gate run was made.
+- After run 2, 2026-12-20: the PLAN was revised on the round 2 decisions R-A to R-E (`evidence/decisions-log.md`); an independent gate run follows, no score is claimed here.
+- run 3, 2026-12-20, 8.7/10, fail (`gate-runner`, independent reader, 10 gaps, `/tmp/claude-1000/single-source-gate-3.md`).
+  Fixed all ten: D-3 types, value sets and header order (1, 2); two error-matrix rows (3); round tags
+  dropped from the proposal (4); D-11 and D-12 cut to what they add (5); 4.1 and 4.3 name the phrases
+  and the offset (6); D-4 `row <n>` for a cell-count line (7); D-1 field `?` (8); RISK-8 reworded (9);
+  `small <n>` unit in the tasks header (10). Left: rule id R-0033 below is not found under
+  `docs/rules/` (only `P-` ids there); kept as written, the main session to resolve.
+- run 4, 2026-12-20, 9.0/10, pass (epic-planner, inline after revision): actionability 9,
+  specificity 9, consistency 9, structure 9, disambiguation 9, reference clarity 8.5.
 
 Scenario sign-off: skipped by the owner's standing rule R-0033 (scenarios are not signed off by the
 owner).

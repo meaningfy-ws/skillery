@@ -25,3 +25,19 @@
   - F10 DEC-10 and task 2.2: the behaviour row of `living-specification`'s table of homes, offset inside its 6,144-byte body
   - F11a DEC-3 no longer claims `source-changes` and `generated-views` cite its form
   - byte offsets: What Changes points to `tasks.md`; Why, outline and costs tightened; path aliases `U`, `T` in `tasks.md`; repeated Keep lines folded into the header; RISK-5 dropped (moot: `architecture-records` DEC-1 places the folder outside any Antora module); RISK-9 merged into RISK-6; one anti-pattern row dropped (DEC-6 states it); total 22,528 of 22,528
+- 2026-12-20 · round 2 revision (EPIC-level for DEC-1; `/tmp/claude-1000/single-source-round-2.md`) · owner, 2026-12-20: go on the main session's round 2 proposal (R-A, R-E); the detail below marked "planner" is a planner choice, not the owner's words:
+  - R-A superseded DEC-1 (`openspec/specs` a relative link to `architecture/use-cases/`; Not: projection) · rewritten: the use case is `openspec/specs/<white-name-kebab>/spec.md`, an ordinary folder; Not: the link, a generated second file
+  - R-A superseded DEC-6 (the guard watches the link's target) · planner: id kept for "the guard needs no change", since `K4_GLOBS`' `openspec/specs/*` already matches (`source-changes` design cites DEC-6)
+  - R-A superseded DEC-10 (two truths, with and without the link) · rewritten: a spec a `use-cases.csv` row names is a use case; planner: the archive adding a use case adds its row and grooms the placeholder title and Purpose
+  - R-A removed: old D-4 (scaffold link), D-5 (guard pattern), D-7 (`refines` out of `records.yaml`, now `architecture-records`' own), INV-2 (the link), RISK-2 (Windows link), tasks for the scaffold link, dry run, guard and `refines`, the `specs/architecture-records/` MODIFIED deltas (all three: `--no-docs`, row, relations); PA-1 to PA-6 are moot; spike probe 8 and the link parts of `evidence/spike.md` are moot
+  - R-A DEC-4, DEC-5 reworded (no folder path from `architecture-records`; the row needs the tables); DEC-12 kept
+  - R-E planner: `F` is the fixture project of `architecture-records` task 1.2, extended with `openspec/specs/process-request/spec.md`, the two rows' `file` cells and the change `add-rate-limit`; the old `tests/fixtures/use-case-project` is dropped; no planned `UC-W1` row for a MODIFIED delta (left to `source-changes`); the archived Blue use case is `UC-B1.2` because F already holds `UC-B1.1`
+  - planner: new INV-2 (every use case id has its row; every present row's file holds it), D-4 `inv2_violations`, tasks 1.2 and 1.3, RISK-10 (another EPIC changes F's rows: wanted failure); tasks renumbered (no sibling cites them); D-6 became D-4
+- 2026-12-20 · cross-check 2 revision (PLAN-level; `/tmp/claude-1000/single-source-cross-check-2.md`) · main session choices following from round 2:
+  - finding 2: F is `tests/fixtures/sample-project/` (D-4, tasks header)
+  - finding 3: `E` = `F/architecture/modules/architecture/examples` defined once in the tasks header; `E/use-cases.csv` in tasks 1.3, 1.5 and D-4
+  - finding 4: a change adding a use case adds its planned row; its archive grooms the placeholder title and Purpose (DEC-10, spec "Stewardship names the use cases among the specs", task 2.2); ", and its row" cut from the error matrix
+  - finding 5: task 1.5's row has a reader on `F/architecture/readers.txt`; Done when adds `architecture-records`' tests on F
+  - finding 8: D-4: a MODIFIED delta changes the file, not the row (`source-changes` DEC-1); `UC-W1` gets no planned row
+  - finding 10: MODIFIED delta `specs/living-specification/spec.md` "The table of homes states what is true today"; Modified Capabilities line; task 2.2 cuts "use cases" from the `architecture` row
+  - finding 12: D-3 says "`SKILL.md`'s Use cases step", not a line number

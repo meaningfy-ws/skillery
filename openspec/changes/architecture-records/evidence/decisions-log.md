@@ -12,4 +12,28 @@
 2026-12-20 · D-3 · Decision `file` relative to `pages/`, UseCase `file` relative to the repository root · cross-check F11b, main session default, shown to the owner
 2026-12-20 · not edited · cross-check F2 (a use case's typed fields) · `use-case-requirements` modifies the requirement by a delta of its own; main session default, shown to the owner
 
+## Revision after gate run 2: round 2 decisions (`/tmp/claude-1000/single-source-round-2.md`)
+
+2026-12-20 · R-A · DEC-1, DEC-2, D-3, spec: use case files stay in `openspec/specs/<white-name-kebab>/spec.md`; no use case folder under `architecture/`; UseCase has no `refines` slot (folds in the F2 delta above) · owner, 2026-12-20: go on the main session's round 2 proposal
+2026-12-20 · R-B · DEC-14, D-11, INV-1, tasks 2.3, spec: at most one present and one not-present row per id; a reference resolves on any row · owner, 2026-12-20: go on the main session's round 2 proposal
+2026-12-20 · R-C · DEC-15, D-12, INV-6, task 2.5, spec: `read_by` checked against the project's readers list · owner, 2026-12-20: go on the main session's round 2 proposal
+2026-12-20 · R-D · DEC-13, D-9, D-10, RISK-7, task 2.1: CI installs `linkml==1.12.1`; record tests carry no skip · owner, 2026-12-20: go on the main session's round 2 proposal
+2026-12-20 · R-E · DEC-13, tasks header and 1.2: one sample project `tests/fixtures/sample-project/`, later EPICs extend it · owner, 2026-12-20: go on the main session's round 2 proposal
+2026-12-20 · planner choice · the list is `architecture/readers.txt`, one name per line, trimmed, blank lines skipped, absent file read as empty; the check takes `<architecture-dir>` (D-5) to reach both tables and list
+2026-12-20 · planner choice · the scaffold ships no `readers.txt` and ships ADR-0001 as draft with no reader (was present, read by `project maintainers`, a group, not a person): the scaffold knows no person (D-7)
+2026-12-20 · planner choice · UseCase `file` pattern `^openspec/specs/<kebab>/spec\.md$`, with a test and a spec scenario
+2026-12-20 · planner choice · the sample project's tables sit at the real layout `architecture/modules/architecture/examples/`; DR-7 present beside DR-7 planned is in the valid set
+2026-12-20 · planner choice · the LinkML-missing test runs the script under `python -S`; the CI task is 2.1, before any test needs LinkML; group 2 renumbered (old 2.1 to 2.3 are 2.2 to 2.4)
+2026-12-20 · planner choice · RISK-7 (CI install cost, measured locally: 96 packages, 164 MB, no pin conflict; CI time not measured) and RISK-8 (the list proves a name, not a reading)
+2026-12-20 · planner choice · the Success measure counts seven invalid cases (the reader case added), target 7 of 7
+
+## Second cross-check (`/tmp/claude-1000/single-source-cross-check-2.md`)
+
+2026-12-20 · finding 5 · task 1.1: DR-2 and the second DR-7 are planned by `add-rate-limit` (was `add-retry`) · main session choice following from round 2
+2026-12-20 · finding 10 · task 4.3: the `architecture` row of the table of homes names no folder path; the owning skill holds it · main session choice following from round 2
+2026-12-20 · finding 11 · task 4.3: the read-back-field Common-mistakes line excepts a record row's `read_by` and `read_on` · main session choice following from round 2
+2026-12-20 · planner choice · gate run 3 gap 1: Decision `level` is one of `L1` to `L4` (the C4 level `architecture` groups ADRs by); free text with no pattern: `title`, `confirmation`, `read_by`, Driver `source`, Component `package`, Decision `file` (relative to `pages/`), Contract `file` (relative to the repository root)
+2026-12-20 · planner choice · gate run 3 gaps 2, 3: header order `id`, `title`, DEC-10 slots in order, then D-3 slots; an empty or repeated header cell is exit 1 with the table's rows unread; an unreadable or non-UTF-8 table or `readers.txt` is exit 2
+2026-12-20 · offset · cut "(that skill's DEC-3)" in 4.3 and the unmeasured-CI-time clause in D-10; no decision lost
+
 ## Delivery decisions

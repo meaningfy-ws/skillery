@@ -95,7 +95,8 @@ initiatives:
     group: normal
     notes:
       - "2026-12-20 (main session default, shown to the owner): five EPICs shaped from the two handovers of 19 December 2026 (modelling and architecture toolkit, living specification), each with a gated PLAN; every decision in them is a main session default until the owner confirms it."
-      - "cross-check 2026-12-20 (the five EPICs): 4 clashes and 7 minor points; fixed in the EPICs. `generated-views` now starts after `source-changes`; `source-changes` carries the guard's fix for archive moves."
+      - "cross-check 2026-12-20 (the five EPICs): 4 clashes and 7 minor points; fixed in the EPICs. `generated-views` now starts after `source-changes`."
+      - "2026-12-20 (owner): go on the round 2 proposal. The use case stays in `openspec/specs/` (no link); a planned row sits beside the present row of the same id; the read-back is checked against a readers list; one fixture project serves the four EPICs. The guard's fix for archive moves is PR #767, outside these EPICs. Second cross-check: 5 clashes and 8 minor points, fixed in the EPICs."
     epics:
       - id: living-specification
         summary: "One small skill for the framework: what is source and what is a view, the three statuses, the four lifetimes, the read-back and the fit test."

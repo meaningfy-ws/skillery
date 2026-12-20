@@ -73,3 +73,16 @@ import-linter rejects: the generator omits that contract.
 - DEC-2: build-time copy by the collector; no committed page, no freshness gate for pages.
 - DEC-3: the template rule also bans HTML comments (probe 9).
 - D-2: planned rows appear only as optional layer names; present rows get the `forbidden` contracts.
+
+## 2026-12-20, second spike: the copy from `openspec/specs/`
+
+Run by the main session after round 2 (R-A), as reported in `/tmp/claude-1000/single-source-cross-check-2.md`;
+Antora 3.1.15 with `@antora/collector-extension` 1.0.3. Use case probes continue the first table.
+
+| # | Probe | Result |
+|---|---|---|
+| 10 | The collector copies `openspec/specs/process-request/spec.md`, outside the start paths, into the component; build from the local worktree | page rendered |
+| 11 | The same, from git objects (`worktrees: false`) | page rendered; the command runs in a temporary checkout of the whole repository at the ref, with the repository root as working directory, so relative `openspec/...` paths and a committed script work |
+
+Not established: a remote git URL; Antora 3.1.14; a real UI bundle; a Markdown table or link.
+Decides: RISK-6 shrinks to a git URL; task 2.1 builds from a `file://` URL.

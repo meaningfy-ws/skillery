@@ -34,3 +34,28 @@ Resolutions are main session defaults, shown to the owner (`/tmp/claude-1000/sin
 - 2026-12-20 · F3 · RISK-5 accepted: an edited component row is planned until the flip, out of every forbidden contract; a forbidden import then fails only on `develop` after the archive · no delta format (`source-changes` DEC-1)
 - 2026-12-20 · F5 · D-3 and D-9: only the generator checks the `<root>.<name>` form · `architecture-records` sets no pattern for `package`
 - 2026-12-20 · byte offset · cut: DEC-11 (inline delta is the MEDIUM default), the What Changes list, a duplicated anti-pattern, the Context versions (cited from the proposal), text-search line numbers, the task-size legend and rebase note, two restated matrix handlings; 1.6 folded into 1.5 (same files) · total stays 22,528
+
+## Revision on round 2 decisions (2026-12-20)
+
+R-A, R-B, R-E, R-F: owner, 2026-12-20: go on the main session's round 2 proposal (`/tmp/claude-1000/single-source-round-2.md`). Lines marked "planner choice" are detail added to make a decision buildable, not the owner's words.
+
+- 2026-12-20 · R-A · DEC-2, D-6, D-7, INV-3, spec: the copy step reads `use-cases.csv` and copies each distinct `file` in `openspec/specs/<folder>/spec.md`; folder pattern and DEC-3's template rule kept · the use case stays where OpenSpec reads it
+- 2026-12-20 · R-A · RISK-6 and task 2.1 (first of stage 2): the spike copied only from inside `architecture/`, a start path; a copy from `openspec/specs/`, outside the start paths, is unproven; on failure stage 2 stops and the lead brings it to the owner as a scope change · evidence gap stated
+- 2026-12-20 · R-A · planner choice: one page per distinct file (two rows naming one file); an absent file skipped, but on a present row an error, exit 1; a `file` not of the form `openspec/specs/<folder>/spec.md` an error; script arguments `<use-cases.csv> <repo root> <out>` · a planned use case's file lands only at its archive
+- 2026-12-20 · R-B · DEC-4, D-1, D-2, INV-2, error matrix, worked example, spec: contracts from present rows; a planned row beside a present row of its id ignored; a lone planned row stays an optional layer name; repeated id is an error only on two present or two not-present rows · RISK-5 deleted
+- 2026-12-20 · R-F · DEC-4, D-4, D-5, error matrix, task 1.3, task 1.5, spec: a hand-written `.importlinter` (no marker) refuses write and check, exit 1, one line; `--overwrite` writes · PA-11's accepted overwrite withdrawn
+- 2026-12-20 · R-F · planner choice: the flag is `--overwrite`, reached as `make architecture-derive OVERWRITE=1`; check mode also gives the hand-written line · one recovery line for both modes
+- 2026-12-20 · R-E · success measure, tasks 1.4 and 2.6: acceptance extends `tests/fixtures/architecture-records` (`architecture-records` task 1.2); the own fixture `tests/fixtures/generated-views/` dropped, unit rows become test constants · planner choice: 1.4 adds C-3, C-4 and sets packages to D-3's form under root `fixture` where they differ
+- 2026-12-20 · byte offset · cut: Why and DEC-1 tightened, outline shortened, one anti-pattern, three matrix rows restated by D-4 or D-8, Keep lines restating a step, "red; write" per task (one header line) · total 22,522 of 22,528
+
+## Revision after the second cross-check (2026-12-20)
+
+Main session choices that follow from round 2 (`/tmp/claude-1000/single-source-cross-check-2.md`), not the owner's words.
+
+- 2026-12-20 · finding 2 · fixture path `tests/fixtures/sample-project/` in the success measure and the tasks header · the fixture `architecture-records` defines
+- 2026-12-20 · finding 3 · `E` = `F/architecture/modules/architecture/examples` defined once in the tasks header; tasks 1.4 and 2.6 write `E/components.csv`, `E/use-cases.csv` · F is a project root
+- 2026-12-20 · finding 5 · task 1.4: C-4 planned by `add-rate-limit`; C-3's reader on `F/architecture/readers.txt` · a planned row names a change folder in F; a reader must be on the list
+- 2026-12-20 · finding 14 · second spike appended to `evidence/spike.md` (probes 10, 11); Context and D-6 cite it; D-6's stop clause cut; RISK-6 and task 2.1 shrink to a git URL, 2.1 building from a `file://` URL as stage 2's first build check · the copy from `openspec/specs/` is proven from the worktree and from git objects
+- 2026-12-20 · bytes · total 22,345 of 22,528; nothing else cut
+- 2026-12-20 · gate run 3 · 8.9, fail, 6 gaps fixed (`evidence/clarity-gate.md`); RISK-6 folded into RISK-2; R-0033 replaced by `docs/development/README.md` §9 (no file under `docs/rules/`) · planner choice: task 2.9's cuts are the `spec-stewardship` clause "; archive blocks on invalid deltas" and the guardrails' grooming clause on optional names and new contracts
+- 2026-12-20 · gate run 4 · 9.1 inline, pass · total 22,523 of 22,528
