@@ -91,7 +91,8 @@ differs from a fresh run (DEC-4, DEC-5, DEC-8, DEC-10; design D-6, D-7).
 `python -m tools.roadmap next [--json] [--repo PATH]` SHALL print one line per startable item,
 `<id> <stage> <task> <kind>`, in group order and then yaml order. `ready` SHALL mean stage 1 of a
 gated EPIC outside `deferred-epics` with every `starts_after` id archived, not merely delivered;
-`next` SHALL mean a `delivering` EPIC whose `## Next` names an unchecked task. It SHALL write
+`next` SHALL mean a `delivering` EPIC whose `## Next` names an unchecked task, or, for a gated one
+with no hand-over yet (a task ticked at planning, such as a spike), its first unchecked task. It SHALL write
 nothing and exit 0 (items or not), 1 on a source error, 2 on a bad call (DEC-5, D-3, INV-1).
 
 #### Scenario: A waiting and a deferred EPIC
@@ -105,6 +106,10 @@ nothing and exit 0 (items or not), 1 on a source error, 2 on a bad call (DEC-5, 
 #### Scenario: A delivering EPIC
 - **WHEN** the note of a delivering EPIC names `task 2.1`, unchecked
 - **THEN** `next` prints `<id> 2 2.1 next`
+
+#### Scenario: A gated EPIC started at planning
+- **WHEN** a gated EPIC has task 1.1 ticked, 1.2 unchecked and no hand-over note
+- **THEN** `next` prints `<id> 1 1.2 next`
 
 ### Requirement: The next command prints the close of a delivered EPIC
 `next` SHALL print `<id> close - close` for an EPIC whose position is `delivered` and that is not
