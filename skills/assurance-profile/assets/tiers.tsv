@@ -1,0 +1,24 @@
+# Assurance registry: one row per concept; the one place a level is written.
+# Fields, tab-separated: id by target script standard critical concept
+# by: make (a gate, target required), tester or method (no target, written "-").
+# Levels: off, advisory, enforced; they never fall from script to standard to critical.
+# Blank lines and lines starting with # are ignored. Row order is the order of CHECKS and ADVISORY.
+done-statement	method	-	enforced	enforced	enforced	A one-sentence statement of what done means, before the agent starts
+ruff	make	lint	enforced	enforced	enforced	Ruff
+strict-types	make	typecheck	enforced	enforced	enforced	Strict type check
+layers	make	check-architecture	off	enforced	enforced	Layers by import-linter
+bindings	make	check-bindings	enforced	enforced	enforced	Bindings carry no GitNexus block
+semgrep	make	check-semgrep	advisory	enforced	enforced	Shared Semgrep rules
+layout	make	check-layout	off	enforced	enforced	Banned file names
+makefile	make	check-makefile	off	enforced	enforced	Makefile hygiene
+spine	make	validate-spine	off	enforced	enforced	The openspec/ spine and the clarity gate
+tests	make	test	advisory	enforced	enforced	Test tiers and the coverage gate
+gherkin-first	method	-	off	enforced	enforced	Gherkin scenarios before code
+inv-properties	method	-	off	enforced	enforced	Properties for INV- rows
+integrity-guard	method	-	off	enforced	enforced	Test and spec integrity guard
+model-invariants	method	-	advisory	enforced	enforced	Model invariants on the strict Pydantic base
+contracts	method	-	off	advisory	enforced	icontract on ports and services
+port-contract-tests	method	-	off	advisory	enforced	Port contract tests
+inv-traceability	method	-	off	advisory	enforced	Traceability of INV- ids to code
+mutation	tester	-	off	off	enforced	Mutation on changed code
+symbolic	tester	-	off	off	advisory	Symbolic run; formal-reasoning on rule tables

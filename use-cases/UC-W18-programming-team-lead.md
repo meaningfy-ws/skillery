@@ -33,6 +33,7 @@ served_by:
   - test-suite-care
   - ui-testing
   - project-setup
+  - assurance-profile
   - ci-cd-delivery
   - meaningfy-release
   - meaningfy-git-workflow
