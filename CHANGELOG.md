@@ -22,6 +22,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - navigator: a gate's tree key no longer misses a same-size edit made in the second the index was written.
 - integrity-guard: moving a finished change into `openspec/changes/archive/` no longer makes its spec files a finding.
 - roadmap lead: a delivered EPIC is offered for its next step after the build (acceptance report, accept, docs, archive) whatever its hand-over's Next says; a PR of a change not on the roadmap no longer holds the live cap; a full cap names what holds it.
+- epic-delivery: the hand-over check accepts any Next once every build task is ticked, so a note naming the archive or the close no longer fails it.
 
 ## [4.5.0] - 2026-12-20
 
