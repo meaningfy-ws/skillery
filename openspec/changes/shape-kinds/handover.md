@@ -11,7 +11,7 @@ D-1 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md D-5 and D-6, specs/epic-shape/spec.md.
+Stage 2, task 2.1. Read first: tasks.md §2, design.md, specs/epic-shape/spec.md.
 
 ## Prompt
 On feature/shape-kinds: start on sonnet. Act as the team lead. Deliver stage 2 of openspec/changes/shape-kinds from handover.md.
