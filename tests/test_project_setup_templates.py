@@ -1199,6 +1199,26 @@ def test_registry_copy_matches_the_skill(tmp_path):
 
 
 @needs_bash
+@pytest.mark.parametrize("archetype", ["product", "library"])
+def test_code_archetypes_get_the_integrity_script(tmp_path, archetype):
+    done = _assure(tmp_path, archetype=archetype)
+    assert done.returncode == 0, done.stdout + done.stderr
+    script = tmp_path / "scripts/quality/check_test_integrity.py"
+    assert script.read_bytes() == (TPL / "quality/check_test_integrity.py").read_bytes()
+
+
+@needs_bash
+def test_doc_only_does_not_get_the_integrity_script(tmp_path):
+    done = subprocess.run(
+        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "--no-lock", "--no-docs", "--no-infra",
+         "--target", str(tmp_path), "-a", "doc-only"],
+        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not (tmp_path / "scripts/quality/check_test_integrity.py").exists()
+
+
+@needs_bash
 @pytest.mark.parametrize("extra", [("-a", "doc-only"), ("--minimal",)])
 def test_no_profile_for_doc_only_or_minimal(tmp_path, extra):
     done = subprocess.run(

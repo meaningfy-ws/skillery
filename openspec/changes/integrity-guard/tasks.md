@@ -43,7 +43,7 @@ S = `skills/project-setup/assets/templates/quality/check_test_integrity.py`; T =
   Files: `skills/assurance-profile/assets/tiers.tsv`, `skills/project-setup/assets/templates/root/Makefile.tmpl`, `tests/test_assurance_profile.py`
   Tests: `test_standard_and_critical_check_lists_hold_check_integrity`, Script's not. Keep:
   `test_every_make_target_is_a_makefile_target`, INV-1 to INV-3 of `assurance-profile`.
-- [ ] 2.2 Install the script · D-6 · DEC-2 · small 2
+- [x] 2.2 Install the script · D-6 · DEC-2 · small 2
   Files: `skills/project-setup/scripts/scaffold.sh`, `tests/test_project_setup_templates.py`
   Tests: `test_code_archetypes_get_the_integrity_script`; doc-only does not.
 - [ ] 2.3 The checker runs the guard · D-7 · DEC-1 · small 0
