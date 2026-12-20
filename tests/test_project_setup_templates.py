@@ -104,6 +104,24 @@ def test_config_files_names_type_ignore_and_drops_the_hooks_line():
     assert "- **Hooks**" not in text
 
 
+def test_ratchet_asset_has_the_per_module_section_and_no_pretty():
+    text = _text(TPL / "root/mypy-ratchet.ini")
+    comment = text.split("[mypy-", 1)[0]
+    for phrase in ("[mypy]", "make typecheck", "integrity-guard"):
+        assert phrase in comment, phrase
+    assert "[mypy-orders.legacy.billing,orders.legacy.export]" in text
+    assert "# Ratchet, issue #123 -- remove a module once clean; never add one." in text
+    for flag in ("disallow_untyped_defs", "disallow_incomplete_defs", "disallow_untyped_calls",
+                 "disallow_any_generics", "warn_return_any"):
+        assert f"{flag} = False" in text, flag
+    assert "pretty" not in text and "strict" not in text.split("[mypy-", 1)[1]
+
+
+def test_modernizing_plan_step_ends_with_the_ratchet_asset():
+    text = _text(SKILL / "references/modernizing-existing-projects.md")
+    assert "add strict mypy by ratchet (`assets/templates/root/mypy-ratchet.ini`)." in text
+
+
 def test_changelog_names_the_type_ignore_reason_risk():
     unreleased = _text(ROOT / "CHANGELOG.md").split("## [Unreleased]", 1)[1].split("\n## [", 1)[0]
     assert "type: ignore" in unreleased and "QUALITY_VERSION" in unreleased
