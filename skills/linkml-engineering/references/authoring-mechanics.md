@@ -93,6 +93,27 @@ concept.
 - `tree_root: true` on exactly one class per model: the root of the generated JSON Schema; the
   linter's `tree_root_class` rule expects one.
 
+## Aggregates and invariants
+
+Class annotations mark the aggregate: `aggregate_root: true` on the root, `value_object: true` on a
+class with no identity. An invariant a slot constraint states carries no id (a PLAN cites the slot).
+One a class `rules:` block states carries its id at the start of the rule's `description`; one no
+construct states is the annotation `invariant_INV-<n>: <statement>`. Never both for one invariant.
+Ids are numbered per schema. An invariant across two aggregates is no model rule.
+
+```yaml
+Loan:
+  annotations: {aggregate_root: true}
+  rules:
+    - description: "INV-2: a loan with a return date is marked returned."
+      preconditions: {slot_conditions: {returnedOn: {value_presence: PRESENT}}}
+      postconditions: {slot_conditions: {returned: {equals_string: "true"}}}
+```
+
+What is generated, on LinkML 1.12.1: `gen-pydantic` renders no class rule, and drops annotations under
+`--meta None`; `gen-shacl` renders a rule only as a boolean guard (the example) or an exclusive
+value, and skips any other without a message; no annotation becomes a check.
+
 ## Modularity is not profiling
 
 - `imports:` splits a large model into modules (mirror the bounded contexts, one concern per file).
