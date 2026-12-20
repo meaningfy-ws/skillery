@@ -1205,6 +1205,27 @@ def test_edited_row_moves_list(tmp_path):  # INV-1
 
 
 @needs_bash
+def test_script_skeleton(tmp_path):  # D-5; Standard and Critical keep the full skeleton
+    done = _assure(tmp_path / "s", "--assurance", "script", "--skip-existing")
+    assert done.returncode == 0, done.stdout + done.stderr
+    s = tmp_path / "s"
+    for absent in ("openspec", ".importlinter", "orders/domain", "orders/adapters", "orders/services",
+                   "orders/entrypoints", "orders/commons", "model", "tests/unit", "tests/feature",
+                   "tests/e2e", "tests/integration", "tests/manual", ".claude/memory/MEMORY.md", ".github"):
+        assert not (s / absent).exists(), absent
+    assert (s / "tests/test_smoke.py").is_file() and (s / "orders/__init__.py").is_file()
+    notes = [line for line in done.stdout.splitlines() if line.startswith("NOTE:") and "Script" in line]
+    assert len(notes) == 1 and "openspec/" in notes[0] and "tests/test_smoke.py" in notes[0]
+    for tier in ("standard", "critical"):
+        full = tmp_path / tier
+        assert _assure(full, "--assurance", tier).returncode == 0
+        for present in ("openspec/config.yaml", ".importlinter", "orders/domain", "orders/commons/domain", "model",
+                        "tests/unit/test_smoke.py", "tests/feature", "tests/manual", ".claude/memory/MEMORY.md",
+                        ".github/workflows/ci.yaml"):
+            assert (full / present).exists(), (tier, present)
+
+
+@needs_bash
 def test_removed_row_leaves_lists(tmp_path):  # INV-1
     env = _edited_registry(tmp_path, lambda rows: [r for r in rows if not r.startswith("layout\t")])
     out = tmp_path / "out"

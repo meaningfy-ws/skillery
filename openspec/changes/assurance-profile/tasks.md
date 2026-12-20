@@ -46,7 +46,7 @@ Tests are in `tests/test_assurance_profile.py` (T) unless named; each is written
   `test_unreadable_tier_is_refused`, `test_overrides_print_a_note`,
   `test_deleted_profile_is_rewritten_with_warning`, `test_force_rerun_renders_same_lists`,
   `test_edited_row_moves_list`, `test_removed_row_leaves_lists`. Keep: `--skip-existing`.
-- [ ] 2.5 Script skeleton (riskiest) · D-5 · DEC-8 · small 35
+- [x] 2.5 Script skeleton (riskiest) · D-5 · DEC-8 · small 35
   Files: `scaffold.sh`, T
   Tests: `test_script_skeleton` (D-5's absent paths, `tests/test_smoke.py`, the `NOTE:`). Keep:
   Standard and Critical output as after 2.3.

@@ -154,6 +154,8 @@ if [[ -f "$PROFILE" && "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]]; then
   grep -q '^\[\[override\]\]' "$PROFILE" \
     && echo "NOTE: quality-profile.toml has [[override]] tables: move their targets between CHECKS and ADVISORY in the Makefile by hand."
 fi
+SCRIPT=0 ; [[ "$ASSURANCE" == "script" && "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]] && SCRIPT=1
+[[ "$SCRIPT" -eq 1 ]] && WITH_CI=0   # Script writes no CI workflow (design D-5)
 if [[ "$ASSURANCE" == "script" ]]; then
   for pair in "--ui-tool:$([[ "$UI_TOOL" != none ]] && echo 1 || echo 0)" "--test-queue:$TEST_QUEUE" \
               "--neo4j:$NEO4J" "--deployable:$DEPLOYABLE"; do
@@ -307,7 +309,7 @@ scaffold_agentic() {
       render "$TPL/agentic/$f.tmpl" "$TARGET/$f"
     fi
   done
-  render "$TPL/agentic/MEMORY.md.tmpl"  "$TARGET/.claude/memory/MEMORY.md"
+  [[ "$SCRIPT" -eq 1 ]] || render "$TPL/agentic/MEMORY.md.tmpl"  "$TARGET/.claude/memory/MEMORY.md"
   keepdir ".claude/skills"  "Project-specific skills only — do NOT vendor the skillery here."
   keepdir ".claude/agents"  "Optional thin local agent wrappers — usually rely on installed skillery agents."
 }
@@ -398,7 +400,7 @@ render "$TPL/root/dot-pre-commit-config.yaml"     "$TARGET/.pre-commit-config.ya
 render "$TPL/root/dot-gitignore"                  "$TARGET/.gitignore"
 render "$TPL/root/dot-semgrepignore"              "$TARGET/.semgrepignore"
 render "$TPL/root/dot-serena-project.yml.tmpl"    "$TARGET/.serena/project.yml"
-render "$TPL/root/dot-importlinter.tmpl"          "$TARGET/.importlinter"
+[[ "$SCRIPT" -eq 1 ]] || render "$TPL/root/dot-importlinter.tmpl" "$TARGET/.importlinter"
 render "$TPL/root/Makefile.tmpl"                  "$TARGET/Makefile"
 # The profile and a copy of the registry (design D-5): product and library only.
 if [[ "$CODE" -eq 1 ]]; then
@@ -434,14 +436,16 @@ __version__ = \"0.1.0\"
 # Layers depend on archetype: a library has no entrypoints; a product has the full four.
 LAYERS="domain adapters services"
 [[ "$ARCHETYPE" != "library" ]] && LAYERS="$LAYERS entrypoints"
+if [[ "$SCRIPT" -eq 0 ]]; then
 for layer in $LAYERS; do pyinit "$PACKAGE/$layer"; done
 for layer in domain adapters services; do pyinit "$PACKAGE/commons/$layer"; done
 pyinit "$PACKAGE/commons"
+fi
 
 # Conditional model/ (R5): the PRODUCT archetype scaffolds a LinkML model dir + the
 # generate-models bridge. The model SOURCE and `make generate-models` are owned by the
 # conceptual-modelling skill — project-setup only lays down the home and a seed schema.
-if [[ "$PRODUCT" -eq 1 ]]; then
+if [[ "$PRODUCT" -eq 1 && "$SCRIPT" -eq 0 ]]; then
   keepdir "model" "LinkML conceptual model lives here. \`make generate-models\` renders targets (Pydantic, JSON Schema, OWL, SHACL). Owned by the conceptual-modelling skill."
   schema_seed="$TARGET/model/schema.yaml"
   if [[ "$DRY_RUN" -eq 1 ]]; then
@@ -503,6 +507,11 @@ fi  # CODE
 if [[ "$CODE" -eq 1 ]]; then
 render "$TPL/tests/conftest.py"             "$TARGET/tests/conftest.py"
 render "$TPL/tests/changed.py"              "$TARGET/tests/changed.py"
+if [[ "$SCRIPT" -eq 1 ]]; then
+  render "$TPL/tests/unit/test_smoke.py"    "$TARGET/tests/test_smoke.py"
+  pyinit "tests"
+  [[ "$DRY_RUN" -eq 0 ]] && mkdir -p "$TARGET/tests/test_data"
+else
 render "$TPL/tests/unit/test_smoke.py"      "$TARGET/tests/unit/test_smoke.py"
 render "$TPL/tests/feature/example.feature" "$TARGET/tests/feature/example.feature"
 render "$TPL/tests/feature/test_example.py" "$TARGET/tests/feature/test_example.py"
@@ -510,6 +519,7 @@ pyinit "tests"; pyinit "tests/unit"; pyinit "tests/feature"
 pyinit "tests/e2e"; pyinit "tests/integration"
 [[ "$DRY_RUN" -eq 0 ]] && mkdir -p "$TARGET/tests/test_data" "$TARGET/tests/manual"
 [[ "$DRY_RUN" -eq 0 ]] && : > "$TARGET/tests/manual/.gitkeep"
+fi
 fi
 
 # ---- 4b. UI tool (--ui-tool): config files; the Makefile, pyproject and AGENTS.md lines render above/below
@@ -538,7 +548,11 @@ fi
 
 # ---- 5. agentic layer (AGENTS.md canonical) + spine (openspec/) ---------------
 scaffold_agentic
-scaffold_openspec
+if [[ "$SCRIPT" -eq 1 ]]; then
+  echo "NOTE: Script tier skeleton: no openspec/, .importlinter, layer or commons folders, model/, tests/unit|feature|e2e|integration|manual, MEMORY.md or CI workflow; one tests/test_smoke.py. Re-run with --assurance standard for the full skeleton."
+else
+  scaffold_openspec
+fi
 
 # A kept Makefile, pyproject.toml or AGENTS.md misses the UI tool's part: name what to add.
 if [[ "$UI_TOOL" != "none" && "$DRY_RUN" -eq 0 ]]; then
