@@ -14,11 +14,10 @@ each file's content, `scripts/scaffold.sh` the placeholders. What they cannot sh
   `pyproject.toml`.
 - **Pin refresh**: also `ui/pyproject-playwright-deps.tmpl` (PyPI) and `ui/package-*.json.tmpl`
   (npm), from each registry's latest release.
-- **Hooks**: pre-commit runs Ruff only; mypy and import-linter run in `check-quality` and CI.
 
 ## Suppressions
 
-A `# noqa` or `# nosemgrep` comment (also `# ruff: noqa` and `# flake8: noqa`) names the code or
+A `# noqa` or `# nosemgrep` comment (also `# ruff: noqa`, `# flake8: noqa` and `# type: ignore[<code>]`) names the code or
 rule it silences and ends with ` -- <reason>`: `# noqa: PLR2004 -- status code from the spec`.
 `make check-semgrep` fails one without a reason (`mfy-suppression-without-reason`).
 

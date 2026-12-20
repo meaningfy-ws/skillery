@@ -97,6 +97,18 @@ def test_agents_template_has_the_gate_shape_table():
     assert "`no-poll-loops`" in block and "`quiet-tools`" in block and "`meaningfy-core`" in block
 
 
+def test_config_files_names_type_ignore_and_drops_the_hooks_line():
+    text = _text(SKILL / "references/config-files.md")
+    suppressions = text.split("## Suppressions", 1)[1].split("\n## ", 1)[0]
+    assert "`# type: ignore[<code>]`" in suppressions
+    assert "- **Hooks**" not in text
+
+
+def test_changelog_names_the_type_ignore_reason_risk():
+    unreleased = _text(ROOT / "CHANGELOG.md").split("## [Unreleased]", 1)[1].split("\n## [", 1)[0]
+    assert "type: ignore" in unreleased and "QUALITY_VERSION" in unreleased
+
+
 def test_narrow_checks_row_names_mypy_on_the_edited_modules():
     row = next(ln for ln in _text(AGENTS).splitlines() if "| Narrow checks |" in ln)
     clause = "`uv run mypy <edited modules>`"
