@@ -18,8 +18,8 @@ stop a session or write to Orca (DEC-1, D-4, INV-3).
 
 ### Requirement: One definition of a valid hand-over
 `skills/epic-delivery/scripts/check-handover.py` SHALL hold the only definition of a valid hand-over:
-the five headings of the template in order; `Next` names a task id of `tasks.md` or its first non-blank
-line starts with `Accept`; `Prompt` names `openspec/changes/<id>`; every `D-n` it cites exists in
+the five headings of the template in order; `Next` names a task id of `tasks.md`, or its first non-blank
+line starts with `Accept`, or every task box under a numbered stage of `tasks.md` is ticked (#750); `Prompt` names `openspec/changes/<id>`; every `D-n` it cites exists in
 `design.md`. `tests/test_handover.py` and both hooks SHALL use this script and define no rule of their
 own (DEC-9, D-1, D-12, INV-2).
 
@@ -29,6 +29,10 @@ own (DEC-9, D-1, D-12, INV-2).
 
 #### Scenario: The last stage's note passes
 - **WHEN** `Next` reads "Accept, docs and archive in this session" and names no task
+- **THEN** the script prints nothing and exits 0
+
+#### Scenario: A delivered change's note passes
+- **WHEN** every build box of `tasks.md` is ticked and `Next` reads "The archive follows"
 - **THEN** the script prints nothing and exits 0
 
 #### Scenario: A broken note is named

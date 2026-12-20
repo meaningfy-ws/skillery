@@ -107,11 +107,11 @@ nothing and exit 0 (items or not), 1 on a source error, 2 on a bad call (DEC-5, 
 - **THEN** `next` prints `<id> 2 2.1 next`
 
 ### Requirement: The next command prints the close of a delivered EPIC
-`next` SHALL print `<id> close - close` for an EPIC whose position is `delivered` and whose `## Next`
-starts with `Accept` (D-3).
+`next` SHALL print `<id> close - close` for an EPIC whose position is `delivered` and that is not
+archived, whatever its `## Next` says (D-3, #750).
 
-#### Scenario: A delivered EPIC awaits acceptance
-- **WHEN** `demo` is `delivered` and its `## Next` starts with `Accept`
+#### Scenario: A delivered EPIC awaits its next step
+- **WHEN** `demo` is `delivered` and its `## Next` reads "The archive follows"
 - **THEN** `next` prints `demo close - close`
 
 ### Requirement: The next command has a JSON form
