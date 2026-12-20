@@ -101,4 +101,4 @@ and does NOT plan (`epic-planning`) or score specs (`clarity-gate`).
 `epic-delivery` (when the traceability check runs),
 `clarity-gate`, `spec-stewardship`, `cosmic-python`, `ui-testing` (how UI tests are written and run).
 
-Answers `VAL, VER, ADQ` in `test-strategy`'s matrix (`references/software.md`, `references/shaping.md`, `references/architecture.md`, `references/cross-cutting.md`).
+Answers `VAL, VER, ADQ` in `test-strategy`'s matrix (`references/software.md`, `references/architecture.md`, `references/cross-cutting.md`).
