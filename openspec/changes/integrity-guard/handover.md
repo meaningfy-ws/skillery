@@ -11,7 +11,7 @@ D-1 to D-9 (evidence/decisions-log.md, Delivery decisions). Follow-up lines: iss
 none
 
 ## Next
-Close: the acceptance report, `evidence/acceptance-report.md` (stage-loop.md, The close). Read first: tasks.md, evidence/decisions-log.md, issue #757.
+Accept: the close, the acceptance report, `evidence/acceptance-report.md` (stage-loop.md, The close). Read first: tasks.md, evidence/decisions-log.md, issue #757.
 
 ## Prompt
 On feature/integrity-guard: start on sonnet. Act as the roadmap lead: follow skills/epic-delivery/references/roadmap-lead.md and write the acceptance report of openspec/changes/integrity-guard from handover.md.
