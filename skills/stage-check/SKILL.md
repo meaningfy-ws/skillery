@@ -36,6 +36,11 @@ Nothing else: not the builders' conversations.
    - the result is right but the mechanism asked for was replaced by another, unless a decision says so;
    - the gate evidence names no commit, or a file that item covers changed after that commit;
    - a branch or threshold exists only to satisfy one known test input.
+   - Where `scripts/quality/check_test_integrity.py` exists on the PR base, run the base's copy, so
+     an edited guard cannot pass itself: `git show origin/<PR base>:scripts/quality/check_test_integrity.py
+     | python3 - origin/<PR base>`. An unlifted line is a no; so is a `lifted by <id>` whose id is in
+     no decision file, and a `suppressions added` count that differs from the PR body's
+     `suppressions: <n>`.
 2. Every finding re-labelled as Critical: agree or not, one line.
 3. Only for a stage whose review was skipped: traceability, per `bdd-gherkin`: each scenario of the
    stage is covered by a test, and each test names its scenario. Otherwise the `correctness` lens

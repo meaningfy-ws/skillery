@@ -43,6 +43,14 @@ def _starts_with_accept(next_section: str) -> bool:
     return first.startswith("Accept")
 
 
+def _delivered(tasks: str) -> bool:
+    """Every task box under a numbered `## <n>.` stage is ticked: Next names a step after the build (#750).
+    Parsed as the roadmap's `delivered` position parses it (`tools/roadmap/derive.py`, `_sections`)."""
+    stages = re.findall(r"^##\s+\d+\..*?(?=^##\s|\Z)", tasks, flags=re.M | re.S)
+    boxes = [box for s in stages for box in re.findall(r"^\s*-\s+\[([ xX])\]", s, re.M)]
+    return bool(boxes) and " " not in boxes
+
+
 def check_texts(change: str, text: str, tasks: str, design: str, log: str) -> list[str]:
     """The one definition of the note rules, applied to the texts of note, tasks.md, design.md and the log.
 
@@ -55,7 +63,7 @@ def check_texts(change: str, text: str, tasks: str, design: str, log: str) -> li
     task_ids = set(re.findall(r"^- \[[ x]\] (\d+\.\d+)\b", tasks, re.M))
     next_section = section(text, "Next")
     named = re.findall(r"\btask (\d+\.\d+)\b", next_section)
-    if not _starts_with_accept(next_section) and (not named or not set(named) <= task_ids):
+    if not (_starts_with_accept(next_section) or _delivered(tasks)) and (not named or not set(named) <= task_ids):
         problems.append(f"Next names no existing task: {named}")
     for line in section(text, "Open").splitlines():
         if _NOT_A_BLOCKER.search(line):

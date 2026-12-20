@@ -42,6 +42,19 @@ def test_every_make_target_is_a_makefile_target() -> None:
     assert targets <= declared, sorted(targets - declared)
 
 
+def _enforced(tier: str) -> list[str]:
+    col = {"script": 3, "standard": 4, "critical": 5}[tier]
+    return [r[2] for r in _rows(ASSETS / "tiers.tsv") if r[1] == "make" and r[col] == "enforced"]
+
+
+def test_standard_and_critical_check_lists_hold_check_integrity() -> None:
+    assert "check-integrity" in _enforced("standard")
+    assert "check-integrity" in _enforced("critical")
+    assert "check-integrity" not in _enforced("script")
+    template = MAKEFILE_TMPL.read_text(encoding="utf-8")
+    assert "python3 scripts/quality/check_test_integrity.py $(BASE)" in template
+
+
 def _tier(answers: set[int]) -> str:
     rows = _rows(ASSETS / "questions.tsv")
     given = {r[2] for r in rows if int(r[0]) in answers}

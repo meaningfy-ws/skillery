@@ -137,6 +137,24 @@ def test_accept_must_open_the_next_section(change):
     assert any("Next names no existing task" in p for p in check_handover(change))
 
 
+DELIVERED = "# Tasks\n\n## 1. One\n\n- [x] 1.1 first\n\n## 2. Two\n\n- [x] 2.1 second\n\n## Roadmap\n\n- [ ] 1.1 → 2.1\n"
+
+
+@pytest.mark.parametrize("next_text", ["The archive follows.", "The close: write the report.", "Docs stage decided."])
+def test_a_delivered_change_needs_no_task_in_next(change, next_text):
+    """#750: once every build box is ticked, Next names a step after the build, not a task."""
+    (change / "tasks.md").write_text(DELIVERED)
+    write(change, good_note().replace("Stage 2, task 1.2. Read first: design.md D-1.", next_text))
+    assert check_handover(change) == []
+
+
+@pytest.mark.parametrize("tasks", [TASKS, DELIVERED.replace("- [x] 2.1", "  - [ ] 2.1"), "# Tasks\n\nno stages\n"])
+def test_an_undelivered_change_still_needs_a_task_in_next(change, tasks):
+    (change / "tasks.md").write_text(tasks)
+    write(change, good_note().replace("Stage 2, task 1.2.", "The archive follows."))
+    assert any("Next names no existing task" in p for p in check_handover(change))
+
+
 def run_cli(*args) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, "-I", str(SCRIPT), *map(str, args)], capture_output=True, text=True)
 

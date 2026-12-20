@@ -1,0 +1,284 @@
+#!/usr/bin/env python3
+"""Check that no test, scenario, contract or gate was weakened without a decision. Stdlib only.
+
+    python3 scripts/quality/check_test_integrity.py [BASE]
+
+Compares the working tree (untracked files included) with the merge base of HEAD and BASE
+(default develop). Prints `file:line: what: reason` per finding; a finding is lifted when a commit
+message since the merge base or an open change's design.md or evidence/decisions-log.md holds a
+line with a decision id (DEC-n, D-n or ADR-n) and the finding's path.
+Exit codes: 0 clean or all lifted, 1 an unlifted finding, 2 the repository cannot be read.
+"""
+import ast
+import fnmatch
+import io
+import re
+import subprocess
+import sys
+import tokenize
+from collections import Counter
+from pathlib import Path, PurePosixPath
+
+DEFAULT_BASE = "develop"
+DECISION = re.compile(r"\b(?:DEC|D|ADR)-\d+\b")
+K4_GLOBS = ("*.feature", "openspec/specs/*")
+K6_NAMES = ("mypy.ini", "ruff.toml", ".coveragerc", ".importlinter", "pytest.ini", ".semgrepignore", "conftest.py")
+K6_PREFIX = "scripts/quality/"
+SKIP = re.compile(r"\b(skip|skipif|xfail|quarantine)\b")
+LINK = re.compile(r"/issues/\d+|#\d+")
+RANK = {"off": 0, "advisory": 1, "enforced": 2}
+PROFILE = "quality-profile.toml"
+REGISTRY = "scripts/quality/assurance-tiers.tsv"
+CONTRACTS = ("require", "ensure", "invariant", "model_validator", "field_validator")
+SUPPRESSIONS = ("# noqa", "# type: ignore", "# pragma: no cover", "# nosemgrep")
+
+
+def gate_levels(text):
+    """{target: level} from the CHECKS and ADVISORY variables of a Makefile text."""
+    out = {}
+    for var, level in (("ADVISORY", "advisory"), ("CHECKS", "enforced")):
+        for found in re.finditer(rf"^{var}\s*[?:+]*=((?:.*\\\n)*.*)", text or "", re.M):
+            out.update({target: level for target in found.group(1).replace("\\\n", " ").split()})
+    return out
+
+
+def line_of(text, pattern):
+    return next((n for n, line in enumerate((text or "").splitlines(), 1) if re.search(pattern, line)), 1)
+
+
+def makefile_findings(old, new):
+    """K6 Makefile: a target whose level falls (CHECKS > ADVISORY > absent) or a lower --cov-fail-under."""
+    before, after = gate_levels(old), gate_levels(new)
+    found = [(line_of(old, rf"(?<![\w-]){re.escape(target)}(?![\w-])"), f"gate lowered: {target}")
+             for target, level in before.items() if RANK[after.get(target, "off")] < RANK[level]]
+    cov = [max(map(int, re.findall(r"--cov-fail-under=(\d+)", text or "")), default=0) for text in (old, new)]
+    if cov[1] < cov[0]:
+        found.append((line_of(old, "--cov-fail-under"), f"gate lowered: --cov-fail-under {cov[0]} -> {cov[1]}"))
+    return sorted(found)
+
+
+def profile_findings(old, new, registry):
+    """K7: a registry row whose effective level falls; an override's decision lifts its row."""
+    if old is None:
+        return []
+    if new is None:
+        return [(1, "level lowered: profile deleted")]
+    if registry is None:
+        raise Unreadable(f"MISSING: {REGISTRY}")
+    try:
+        import tomllib
+        rows = [r.split("\t") for r in registry.splitlines() if r.strip() and not r.startswith("#")]
+        levels = []
+        for text in (old, new):
+            profile = tomllib.loads(text)
+            col = {"script": 3, "standard": 4, "critical": 5}[profile["tier"]]
+            over = {o["check"]: o for o in profile.get("override", [])}
+            levels.append(({r[0]: over[r[0]]["level"] if r[0] in over else r[col] for r in rows}, over))
+        (before, _), (after, over) = levels
+        return [(line_of(new, rf'"{row}"') if row in over else line_of(new, "^tier"),
+                 f"level lowered: {row} {before[row]} -> {after[row]}",
+                 (DECISION.search(str(over.get(row, {}).get("decision", ""))) or [None])[0])
+                for row in before if RANK[after[row]] < RANK[before[row]]]
+    except (ImportError, ValueError, LookupError, AttributeError) as error:
+        raise Unreadable(f"{PROFILE}: cannot parse") from error
+
+
+def open_change_spec(path):
+    """True for openspec/changes/<id>/specs/<more>, <id> not archive: archived copies are history."""
+    parts = PurePosixPath(path).parts
+    return len(parts) > 4 and parts[:2] == ("openspec", "changes") and parts[3] == "specs" and parts[2] != "archive"
+
+
+def findings(path, old, new, registry=None):
+    """Return [(line, what)] for one path; old and new are its text, or None when absent."""
+    if old == new:
+        return []
+    if path == "Makefile":
+        return makefile_findings(old, new)
+    if path == PROFILE:
+        return profile_findings(old, new, registry)
+    if any(fnmatch.fnmatchcase(path, glob) for glob in K4_GLOBS) or open_change_spec(path):
+        what = "scenario or spec changed"
+    elif PurePosixPath(path).name in K6_NAMES or path.startswith(K6_PREFIX):
+        what = "gate config changed"
+    elif path.startswith("tests/") and fnmatch.fnmatchcase(PurePosixPath(path).name, "test_*.py") \
+            or fnmatch.fnmatchcase(path, "tests/*_test.py"):
+        return sorted(test_findings(path, old, new) + [
+            (n, "skip without issue link") for n, text in added(old, new)
+            if SKIP.search(text) and not LINK.search(text) and not ("skipif" in text and "which(" in text)])
+    elif path.endswith(".py"):
+        return contract_findings(path, old, new)
+    else:
+        return []
+    before, after = (old or "").splitlines(), (new or "").splitlines()
+    line = next((i for i, (a, b) in enumerate(zip(before, after), 1) if a != b), min(len(before), len(after)) + 1)
+    return [(line if new is not None else 1, what)]
+
+
+def added(old, new):
+    """Return [(line number, text)] of the lines of new that old does not hold (as a multiset)."""
+    left = Counter((old or "").splitlines())
+    out = []
+    for number, text in enumerate((new or "").splitlines(), 1):
+        if left[text] > 0:
+            left[text] -= 1
+        else:
+            out.append((number, text))
+    return out
+
+
+def suppressions(old, new):
+    return sum(text.count(marker) for _n, text in added(old, new) for marker in SUPPRESSIONS)
+
+
+def parse(path, text):
+    try:
+        return ast.parse(text)
+    except SyntaxError as error:
+        raise Unreadable(f"{path}:{error.lineno or 1}: cannot parse") from error
+
+
+def contracts_of(path, text, scope=""):
+    """Return {(qualname, unparsed decorator): line} of the contract decorators of one file."""
+    found = {}
+    nodes = [parse(path, text)] if isinstance(text, str) else [text]
+    for node in ast.iter_child_nodes(nodes[0]):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            name = scope + node.name
+            for dec in node.decorator_list:
+                head = dec.func if isinstance(dec, ast.Call) else dec
+                if getattr(head, "attr", getattr(head, "id", "")).endswith(CONTRACTS):
+                    found[(name, ast.unparse(dec))] = dec.lineno
+            found.update(contracts_of(path, node, name + "."))
+    return found
+
+
+def contract_findings(path, old, new):
+    """K5: a contract decorator of the base absent in the tree, keyed by qualname and its text."""
+    after = contracts_of(path, new) if new is not None else {}
+    return sorted((line, f"contract removed or changed: {name}")
+                  for (name, dec), line in (contracts_of(path, old) if old is not None else {}).items()
+                  if (name, dec) not in after)
+
+
+def tests_of(path, text):
+    """Return {qualname: (line, assertion count)} of the test functions of one parsed file."""
+    tree = parse(path, text)
+    tests = {}
+    for node in tree.body:
+        cls = isinstance(node, ast.ClassDef) and node.name.startswith("Test")
+        prefix = node.name + "." if cls else ""
+        for fn in node.body if cls else [node]:
+            if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) and fn.name.startswith("test_"):
+                tests[prefix + fn.name] = (fn.lineno, sum(assertions(n) for n in ast.walk(fn)))
+    return tests
+
+
+def assertions(node):
+    if isinstance(node, ast.Assert):
+        return 1
+    if isinstance(node, ast.Call):
+        name = getattr(node.func, "attr", getattr(node.func, "id", ""))
+        return name.startswith("assert")
+    if isinstance(node, (ast.With, ast.AsyncWith)):
+        names = (getattr(i.context_expr.func, "attr", getattr(i.context_expr.func, "id", ""))
+                 for i in node.items if isinstance(i.context_expr, ast.Call))
+        return sum(name in ("raises", "warns") for name in names)
+    return 0
+
+
+def test_findings(path, old, new):
+    """K1 and K2: a base test absent in the tree, or with fewer assertions."""
+    before = tests_of(path, old) if old is not None else {}
+    after = tests_of(path, new) if new is not None else {}
+    found = []
+    for name, (line, count) in before.items():
+        if name not in after:
+            found.append((line, f"test removed: {name}"))
+        elif after[name][1] < count:
+            found.append((after[name][0], f"assertions {count} -> {after[name][1]}: {name}"))
+    return sorted(found)
+
+
+def holds(text, path):
+    """The path as a whole token: not inside a longer path or file name."""
+    return re.search(rf"(?<![\w/.-]){re.escape(path)}(?![\w/-]|\.\w)", text) is not None
+
+
+def decode(data):
+    """Text of a file by its PEP 263 coding, else latin-1, so no byte string is unreadable."""
+    try:
+        return data.decode(tokenize.detect_encoding(io.BytesIO(data).readline)[0])
+    except (SyntaxError, UnicodeDecodeError, LookupError):
+        return data.decode("latin-1")
+
+
+def lift(found, lines):
+    """Per finding (path, line, what[, own id]): its own id, else the first decision id on a line that holds its path."""
+    return [(own or [None])[0] or next((m.group() for text in lines if holds(text, path) and (m := DECISION.search(text))), None)
+            for path, _line, _what, *own in found]
+
+
+class Unreadable(Exception):
+    pass
+
+
+def git(*args, check=True):
+    try:
+        done = subprocess.run(["git", *args], capture_output=True)
+    except OSError as error:
+        raise Unreadable("cannot read: not a git repository") from error
+    if check and done.returncode:
+        raise Unreadable("cannot read: " + done.stderr.decode(errors="replace").strip())
+    return done
+
+
+def read(base):
+    """Return (found, decision lines); found is [(path, line, what)] sorted by path, then line."""
+    if git("rev-parse", "--show-toplevel", check=False).returncode:
+        raise Unreadable("cannot read: not a git repository")
+    top = Path(git("rev-parse", "--show-toplevel").stdout.decode().strip())
+    merge_base = git("merge-base", "HEAD", base, check=False)
+    if merge_base.returncode:
+        raise Unreadable(f"cannot read: no merge base of HEAD and {base}")
+    mb = merge_base.stdout.decode().strip()
+    names = git("diff", "--name-only", "--no-renames", "-z", mb).stdout + b"\0" + \
+        git("ls-files", "--others", "--exclude-standard", "-z").stdout
+    found, count = [], 0
+    tiers = top / REGISTRY
+    registry = tiers.read_text(encoding="utf-8", errors="replace") if tiers.is_file() else None
+    for path in sorted({n.decode() for n in names.split(b"\0") if n}):
+        shown = git("show", f"{mb}:{path}", check=False)
+        old = None if shown.returncode else decode(shown.stdout)
+        try:
+            new = decode((top / path).read_bytes()) if (top / path).is_file() else None
+        except OSError as error:
+            raise Unreadable(f"cannot read: {path}: {error}") from error
+        found += [(path, *item) for item in findings(path, old, new, registry)]
+        count += suppressions(old, new)
+    lines = git("log", "--reverse", "--format=%B", f"{mb}..HEAD").stdout.decode(errors="replace").splitlines()
+    for name in ("design.md", "evidence/decisions-log.md"):
+        for p in sorted(top.glob(f"openspec/changes/*/{name}")):
+            if "archive" not in p.relative_to(top).parts:
+                lines += p.read_text(encoding="utf-8", errors="replace").splitlines()
+    return found, lines, count
+
+
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    try:
+        found, lines, count = read(args[0] if args else DEFAULT_BASE)
+    except Unreadable as error:
+        print(error, file=sys.stderr)
+        return 2
+    unlifted = 0
+    for (path, line, what, *_), ident in zip(found, lift(found, lines)):
+        unlifted += ident is None
+        print(f"{path}:{line}: {what}: " + (f"lifted by {ident}" if ident else "no decision line names this path"))
+    if count:
+        print(f"suppressions added: {count}")
+    return 1 if unlifted else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -53,6 +53,9 @@ the target between `CHECKS` and `ADVISORY` in the `Makefile` by hand. Do this by
 One row in `tiers.tsv`, one target in `Makefile.tmpl` and, when the check ships a script, one
 install line in `scaffold.sh`. Row order is list order, so place the row where it should run.
 
+The integrity guard's rules are `scripts/quality/check_test_integrity.py`'s constants; lowering a
+level needs a decision id.
+
 ## Common mistakes
 
 - Lowering a level without a decision id.

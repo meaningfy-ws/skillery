@@ -120,7 +120,8 @@ review set of each appetite is in
    - The lead runs the full gates once, unless the last task's report ran them on the commit that
      is the PR's head (same check, same code), through `skills/epic-delivery/scripts/quiet-gate.sh
      .gates/<stage>.log <full-gates command>`, and reads the verdict line only. It records the report, the *implementing* fields,
-     in the PR body and opens the PR.
+     in the PR body and opens the PR. The body states `suppressions: <n>` from the integrity
+     guard's last line.
    - **Epic end.** At the last build stage the workflow file's epic-end set takes the place of the
      stage's own run, over this input: the stage's own diff; the files listed by at least two of the
      EPIC's PRs, the open one included (`for n in <prs>; do gh pr diff $n --name-only; done | sort
@@ -287,6 +288,7 @@ a row.
 | Impact (GitNexus) | At planning: each task's impact lines (≤ 10) pasted into `tasks.md`; the lead copies them into the brief; no run at stage start or before the stage commit | Planner | A task's scope moves |
 | Narrow checks (the edited test file, lint) | While a task is in progress | Builder | Each edit |
 | Task gate | Once per task, before the report; builders in parallel in one worktree run its non-test part only | Builder | T1, T2 (lead), tests only when the outcome is in doubt |
+| Integrity guard (`assurance-profile`) | Task gate and full gates, in CHECKS from Standard | Builder, lead; the checker runs it | — |
 | Diff reading | Each task, before its commit | Lead | — |
 | Full gates | Once per stage before the PR (skipped only if the last report ran them on the PR's head commit); once after the fix pass, only if it changed code (not under `ci-lanes: all` with `merge-on: ci`: CI is it) | Lead | T3 is the second |
 | Review set of the appetite (incl. `correctness` doc agreement, `meaningfy-code-review`) | Once per stage on the PR, none for a small stage | Reviewers | — |

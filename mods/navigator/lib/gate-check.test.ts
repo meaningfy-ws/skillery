@@ -7,7 +7,7 @@
 import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
-import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, readdir, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -119,6 +119,25 @@ test('D-3: the key is the same from a subfolder', async () => {
   await git(['add', '.']); await commitAll(git)
   await put('top.txt', '2\n'); await put('openspec/changes/x/handover.md', 'h2\n')
   assert.equal(await treeKey(gitIn(join(dir, 'sub'))), await treeKey(git))
+})
+
+test('D-3: a racily clean entry is re-read, as git itself would', async () => {
+  // CI on main, 2026-12-20: a same-size edit in the second of the index write kept the old key once
+  // the clock passed that second, because the copied index had a new mtime and git no longer saw
+  // the entry as racily clean. A fixed past second stands in for "the same second".
+  const { dir, git, put } = await repo()
+  await git(['config', 'core.trustctime', 'false'])
+  const file = join(dir, 'a.txt')
+  const then = new Date('2020-01-01T00:00:00Z')
+  await put('a.txt', '1\n'); await utimes(file, then, then)
+  await git(['add', '.']); await commitAll(git)
+  const committed = await treeKey(git)
+  const { size, ino } = await stat(file)
+  await put('a.txt', '2\n'); await utimes(file, then, then)
+  const index = (await git(['rev-parse', '--path-format=absolute', '--git-path', 'index'])).trim()
+  await utimes(index, then, then)
+  assert.deepEqual(await stat(file).then(s => [s.size, s.ino]), [size, ino]) // the stat git caches is unchanged
+  assert.notEqual(await treeKey(git), committed)
 })
 
 test('D-3: a linked worktree, whose index is not in .git/, keys on its own files', async () => {
