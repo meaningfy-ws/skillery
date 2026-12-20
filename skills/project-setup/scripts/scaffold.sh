@@ -151,6 +151,18 @@ if [[ "$UI_TOOL" != "none" ]]; then
   UI_LINE="UI tests: $UI_NAME ($UI_LANG)"
 fi
 
+# Gate lists (design D-2): the registry's make rows at the tier's enforced and advisory level, in row order.
+ASSURANCE="standard"
+TIERS_FILE="${ASSURANCE_TIERS:-$SCRIPT_DIR/../../assurance-profile/assets/tiers.tsv}"
+tier_list() { # LEVEL : the make targets whose level in the ASSURANCE column is LEVEL
+  awk -F'\t' -v tier="$ASSURANCE" -v level="$1" '
+    BEGIN { col = (tier == "script") ? 4 : (tier == "standard") ? 5 : 6 }
+    /^#/ || /^[[:space:]]*$/ { next }
+    $2 == "make" && $col == level { printf "%s%s", sep, $3; sep = " " }
+    END { print "" }' "$TIERS_FILE"
+}
+CHECKS_LIST="$(tier_list enforced)" ; ADVISORY_LIST="$(tier_list advisory)"
+
 [[ "$DRY_RUN" -eq 1 ]] && echo "DRY RUN — gap analysis only, no files written." || true
 echo "Scaffolding '$PROJECT_NAME' (package: $PACKAGE, slug: $SLUG, archetype: $ARCHETYPE) into: $TARGET"
 echo "  pillars: docs=$WITH_DOCS infra=$WITH_INFRA ci=$WITH_CI  python=$PYVER branch=$BRANCH"
@@ -204,6 +216,8 @@ render() {
            -e "s|<<DESCRIPTION>>|$(esc "$DESC")|g" \
            -e "s|<<YEAR>>|$(esc "$YEAR")|g" \
            -e "s|<<SERENA_EXTRA_SERVERS>>|$(esc "$SERENA_EXTRA")|g" \
+           -e "s|<<CHECKS>>|$(esc "$CHECKS_LIST")|g" \
+           -e "s|<<ADVISORY>>|$(esc "$ADVISORY_LIST")|g" \
            > "$dst.tmp"; then
     echo "  RENDER FAILED: $src" >&2; rm -f "$dst.tmp"; exit 1
   fi

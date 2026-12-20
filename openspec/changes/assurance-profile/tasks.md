@@ -25,7 +25,7 @@ Tests are in `tests/test_assurance_profile.py` (T) unless named; each is written
 
 ## 2. The scaffold (`skills/project-setup/scripts/scaffold.sh` in each)
 
-- [ ] 2.1 Standard lists · D-2 · DEC-6 · DEC-9 · small 40
+- [x] 2.1 Standard lists · D-2 · DEC-6 · DEC-9 · small 40
   Files: `scaffold.sh`, `root/Makefile.tmpl`, `tests/test_project_setup_templates.py`
   Tests: rewrite `test_check_all_runs_separate_targets_in_parallel` to compare the rendered Makefile
   with lists derived from `tiers.tsv` (INV-2); `test_advisory_failure_does_not_block`, `test_enforced_failure_blocks`: a `stub.mk`

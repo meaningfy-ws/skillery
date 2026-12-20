@@ -324,6 +324,7 @@ def test_typescript_flag_and_frontend_folder_list_typescript_once(tmp_path):
 def test_missing_template_fails_naming_the_template_and_leaves_no_temp_file(tmp_path):
     skill = tmp_path / "skill"
     shutil.copytree(SKILL, skill)
+    shutil.copytree(ROOT / "skills/assurance-profile", tmp_path / "assurance-profile")  # the registry sibling
     (skill / "assets/templates/root/dot-serena-project.yml.tmpl").unlink()
     target = tmp_path / "out"
     done = _run_scaffold(target, "--skip-existing", script=skill / "scripts/scaffold.sh")
@@ -387,16 +388,56 @@ def test_ci_templates_build_and_upload_nothing(path):
     assert "upload-artifact" not in text and "sonar" not in text and "coverage.xml" not in text
 
 
-def test_check_all_runs_separate_targets_in_parallel():
+TIERS_TSV = ROOT / "skills/assurance-profile/assets/tiers.tsv"
+
+
+def _registry_lists(tier: str) -> tuple[list[str], list[str]]:
+    """CHECKS and ADVISORY derived from tiers.tsv: the make rows at that tier, in row order."""
+    col = {"script": 3, "standard": 4, "critical": 5}[tier]
+    rows = [r.split("\t") for r in TIERS_TSV.read_text(encoding="utf-8").splitlines()
+            if r.strip() and not r.startswith("#")]
+    return ([r[2] for r in rows if r[1] == "make" and r[col] == "enforced"],
+            [r[2] for r in rows if r[1] == "make" and r[col] == "advisory"])
+
+
+def _list_of(makefile: str, name: str) -> list[str]:
+    return re.search(rf"^{name}\s*=(.*)$", makefile, re.M).group(1).split()
+
+
+@needs_bash
+def test_check_all_runs_separate_targets_in_parallel(tmp_path):
     text = _text(MAKEFILE)
     target = _make_target(text, "check-all")
     assert "$(MAKE) -k -O -j$(JOBS)" in target and "$(CHECKS)" in target
     assert re.search(r"^JOBS \?= .*nproc.*\|\| .*echo \d", text, re.M)
-    checks = re.search(r"^CHECKS\s*=\s*(.+)$", text, re.M).group(1).split()
-    for name in ("lint", "typecheck", "check-architecture", "check-bindings", "check-semgrep",
-                 "check-layout", "check-makefile", "validate-spine", "test"):
-        assert name in checks
-        _make_target(text, name)  # each stays a target of its own
+    _scaffold(tmp_path)
+    rendered = _text(tmp_path / "Makefile")
+    checks, advisory = _registry_lists("standard")  # INV-2: no flag renders the Standard column
+    assert _list_of(rendered, "CHECKS") == checks
+    assert _list_of(rendered, "ADVISORY") == advisory
+    for name in checks + advisory:
+        _make_target(rendered, name)  # each stays a target of its own
+
+
+def _stub_check_all(tmp_path: Path, checks: str, advisory: str) -> subprocess.CompletedProcess:
+    _scaffold(tmp_path)
+    (tmp_path / "stub.mk").write_text("ok:\n\t@true\nbad:\n\t@false\n", encoding="utf-8")
+    env = {**os.environ, "MAKEFILES": "stub.mk"}
+    return subprocess.run(["make", "check-all", "JOBS=1", f"CHECKS={checks}", f"ADVISORY={advisory}"],
+                          cwd=tmp_path, capture_output=True, text=True, env=env)
+
+
+@needs_make
+def test_advisory_failure_does_not_block(tmp_path):
+    out = _stub_check_all(tmp_path, "ok", "bad")
+    assert out.returncode == 0, out.stdout + out.stderr
+    assert out.stdout.count("advisory checks failed: bad") == 1
+
+
+@needs_make
+def test_enforced_failure_blocks(tmp_path):
+    out = _stub_check_all(tmp_path, "bad", "")
+    assert out.returncode != 0 and "Full verification suite passed" not in out.stdout
 
 
 def test_check_all_says_which_targets_must_stay_serial():
