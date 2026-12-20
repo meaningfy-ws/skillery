@@ -1,0 +1,41 @@
+# Clarity gate: architecture-records
+
+- run 1, 2026-12-20, 8.9/10, fail (`gate-runner`, independent reader; gaps 1 to 7)
+- run 2, 2026-12-20, 9.1/10, pass (epic-planner, reading only gaps 1 to 7)
+
+Scenario sign-off: skipped by the owner's standing rule R-0033 (scenarios are not signed off by the
+owner).
+
+## Plan attack (`plan-attacker`, before run 1)
+
+1. The moved index page kept ROOT-relative `xref:requirements/`. Fixed: D-8, task 3.3 Done when.
+2. The `tiers.tsv` row lacked its concept field. Fixed: task 3.7 names all seven fields.
+3. The present-needs-a-reader rule had no schema task. Fixed: D-3's two class rules, task 1.1.
+4. The shipped tables' reader and date were unstated. Fixed: D-7, rendered `<<YEAR>>` date, 3.2
+   checks a rendered scaffold.
+5. ADR-0001 kept a status table against "prose only". Fixed: D-3, task 3.3 removes it.
+6. Three scenarios had no proof (wrong-kind relation, start paths, design lens). Fixed: task 2.1
+   case, task 3.6 Done when, task 4.2 scenario in `code-reviewer.feature`.
+7. Message text tied tests to one LinkML version; module-level skip hid the exit-2 test. Fixed: D-9
+   asserts table, record, field and exit code; per-test skips.
+8. `test_one_schema_file` would see worktree copies. Fixed: INV-5 uses `git ls-files`.
+9. Relation columns and a byte-order mark were unspecified. Fixed: D-2 constants, D-1 `utf-8-sig`,
+   algorithm step 4 skips cells that failed their pattern.
+10. Stale `QUALITY_VERSION` pin. Answered: a release pins its own version; trade-off line in design.
+11. Task 4.2 measured no budget. Fixed: named offset and Done when.
+12. The `choose-tier` scenario skip was unexplained. Fixed: task 5.1 names its source.
+Surplus dropped: none (the 3.7 test stays at run 1's request, since it also asserts the target).
+
+## Run 1: the gaps
+
+1. `tests/ownership.yaml` in What Changes with no task. Fixed: dropped from the proposal (YAGNI).
+2. The Script-versus-Standard scenario had no test-first step. Fixed: task 3.7.
+3. DR-9 and the `C-1` case named no fixture row. Fixed: DR-9 appended, DR-2 for `C-1`.
+4. `test_planned_without_change_fails` was in no task. Fixed: task 2.1.
+5. Task 4.2's "a few bytes" against DEC-11. Fixed: the cut is named, total not above its start.
+6. References without anchors. Fixed: `proposal.md#key-decisions`, `#risks`, `#success-measure`,
+   the spike's form R section.
+7. A future-state "may move" in DEC-1 and an unlinked `make check-architecture`. Fixed: clause
+   deleted; the scenario says "a check the project already runs".
+
+Remaining deduction (run 2): INV-1 covers its write paths with one property over the file state.
