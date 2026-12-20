@@ -228,12 +228,15 @@ flowchart LR
   a_system_architect -.-> s_architecture
   a_system_architect -.-> s_modelling_conventions
   a_system_architect -.-> s_conceptual_modelling
+  a_system_architect -.-> s_live_conversation
   a_conceptual_modeller -.-> s_conceptual_modelling
   a_conceptual_modeller -.-> s_modelling_conventions
   a_conceptual_modeller -.-> s_linkml_engineering
+  a_conceptual_modeller -.-> s_live_conversation
   a_epic_planner -.-> s_epic_planning
   a_epic_planner -.-> s_clarity_gate
   a_epic_planner -.-> s_bdd_gherkin
+  a_epic_planner -.-> s_live_conversation
   a_team_lead -.-> s_epic_delivery
   a_implementer -.-> s_cosmic_python
   a_code_reviewer -.-> s_meaningfy_code_review
@@ -385,7 +388,7 @@ flowchart LR
 
 ## Relations
 
-Same bundle containers as the Map, but skill boxes are now colour-coded by **purpose** (one dark shade per value) instead of uniform dark — at this many edges, colour is what makes the grouping legible without tracing every line. Two line types, not one: a **thick solid** arrow is *depends on* (114 edges, mechanically parsed from each skill's own "Delegates" text — a skill explicitly handing something off to another); a **thin dashed** arrow is *related* (253 edges, everything else in the "Related" list — weaker, a "see also" rather than a hand-off). Kept separate from the Map's classification edges — 367 relation edges plus 62 classification edges in one diagram was tried and was a long-crossing-line mess, confirmed by actually rendering it.
+Same bundle containers as the Map, but skill boxes are now colour-coded by **purpose** (one dark shade per value) instead of uniform dark — at this many edges, colour is what makes the grouping legible without tracing every line. Two line types, not one: a **thick solid** arrow is *depends on* (115 edges, mechanically parsed from each skill's own "Delegates" text — a skill explicitly handing something off to another); a **thin dashed** arrow is *related* (253 edges, everything else in the "Related" list — weaker, a "see also" rather than a hand-off). Kept separate from the Map's classification edges — 368 relation edges plus 62 classification edges in one diagram was tried and was a long-crossing-line mess, confirmed by actually rendering it.
 
 ```mermaid
 %%{init: {'flowchart': {'nodeSpacing': 12, 'rankSpacing': 45, 'curve': 'basis'}}}%%
@@ -492,6 +495,7 @@ flowchart LR
   s_cosmic_python ==> s_guardrails
   s_decision_package ==> s_semantic_consulting_coach
   s_decision_package ==> s_executive_communication
+  s_epic_delivery ==> s_live_conversation
   s_epic_delivery ==> s_guardrails
   s_epic_delivery ==> s_bdd_gherkin
   s_epic_delivery ==> s_architecture
@@ -980,8 +984,8 @@ The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contr
 | [`modelling-conventions`](../skills/modelling-conventions/SKILL.md) | Shared modelling craft: naming, anti-patterns, reusable properties, stable URIs. | `modelling` | `coding` | `modelling` | `design` | `stable` | `policy` | `conceptual-modelling`, `linkml-engineering` | `conceptual-modelling`, `linkml-engineering` |
 | [`linkml-engineering`](../skills/linkml-engineering/SKILL.md) | LinkML craft, downstream of an existing model or spec. | `modelling` | `coding` | `semantic-data` | `design` | `stable` | `practice` | `conceptual-modelling`, `formal-reasoning` | `modelling-conventions`, `conceptual-modelling`, `architecture`, `cosmic-python`, `project-setup`, `formal-reasoning` |
 | [`formal-reasoning`](../skills/formal-reasoning/SKILL.md) | Use when a question has an exact answer an engine can check and clingo or SWI-Prolog is installed: a quick test of facts and rules, a minimal fix. | `modelling` | `cross-cutting` | `modelling` | `design` | `experimental` | `practice` | — | `conceptual-modelling`, `linkml-engineering`, `bdd-gherkin`, `clarity-gate` |
-| [`system-architect`](../agents/system-architect.md) *(agent)* | Ana the architect designs a new system with the user before code: use cases, decisions and diagrams. | `modelling` | `coding` | `modelling` | `design` | `experimental` | — | `architecture`, `modelling-conventions`, `conceptual-modelling` | — |
-| [`conceptual-modeller`](../agents/conceptual-modeller.md) *(agent)* | Doina the modeller builds and evolves a domain's conceptual model with the user, model-driven and data-centric. | `modelling` | `coding` | `modelling` | `design` | `experimental` | — | `conceptual-modelling`, `modelling-conventions`, `linkml-engineering` | — |
+| [`system-architect`](../agents/system-architect.md) *(agent)* | Ana the architect designs a new system with the user before code: use cases, decisions and diagrams. | `modelling` | `coding` | `modelling` | `design` | `experimental` | — | `architecture`, `modelling-conventions`, `conceptual-modelling`, `live-conversation` | — |
+| [`conceptual-modeller`](../agents/conceptual-modeller.md) *(agent)* | Doina the modeller builds and evolves a domain's conceptual model with the user, model-driven and data-centric. | `modelling` | `coding` | `modelling` | `design` | `experimental` | — | `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`, `live-conversation` | — |
 
 ## meaningfy-building
 
@@ -990,7 +994,7 @@ The delivery / developer role: the spine build loop (epic-planning, spec-steward
 | Skill / agent | Summary | purpose | area | subject | stage | maturity | type | Depends on / loads | Related |
 |---|---|---|---|---|---|---|---|---|---|
 | [`epic-planning`](../skills/epic-planning/SKILL.md) | Shape an EPIC from human seeds, then derive its clarity-gated PLAN (design and tasks), Shape-Up style. | `software-development` | `coding` | `spec-driven` | `shape` | `stable` | `methodology` | `clarity-gate`, `epic-delivery`, `spec-stewardship`, `bdd-gherkin`, `cosmic-python`, `technical-writing`, `explanatory-writing`, `epic-portfolio-review` | `clarity-gate`, `epic-delivery`, `spec-stewardship`, `bdd-gherkin`, `architecture`, `technical-writing`, `stream-coding` |
-| [`epic-delivery`](../skills/epic-delivery/SKILL.md) | Use when a gated PLAN is ready to be delivered by a lean agent team, or when asked how that delivery runs: 'run this epic', 'who does what in the stage loop', 'acceptance demo'. | `software-development` | `coding` | `spec-driven` | `build` | `experimental` | `methodology` | `guardrails`, `bdd-gherkin`, `architecture`, `conceptual-modelling`, `technical-writing`, `meaningfy-code-review`, `spec-stewardship`, `cosmic-python`, `test-strategy` | `epic-planning`, `clarity-gate`, `meaningfy-git-workflow` |
+| [`epic-delivery`](../skills/epic-delivery/SKILL.md) | Use when a gated PLAN is ready to be delivered by a lean agent team, or when asked how that delivery runs: 'run this epic', 'who does what in the stage loop', 'acceptance demo'. | `software-development` | `coding` | `spec-driven` | `build` | `experimental` | `methodology` | `live-conversation`, `guardrails`, `bdd-gherkin`, `architecture`, `conceptual-modelling`, `technical-writing`, `meaningfy-code-review`, `spec-stewardship`, `cosmic-python`, `test-strategy` | `epic-planning`, `clarity-gate`, `meaningfy-git-workflow` |
 | [`epic-portfolio-review`](../skills/epic-portfolio-review/SKILL.md) | Review all open EPICs of a spine repo together against a facts report, group them into clusters, and apply the owner decision on merges and deferrals. | `software-development` | `coding` | `spec-driven` | `shape` | `stable` | `methodology` | `epic-planning`, `spec-stewardship`, `clarity-gate`, `epic-delivery` | `epic-planning`, `spec-stewardship`, `epic-delivery`, `clarity-gate` |
 | [`session-retrospective`](../skills/session-retrospective/SKILL.md) | Use this skill after an EPIC is archived, or before a decision about delivery cost or process (for example how much testing a stage deserves), to review where agent-session time and money actually went: run the digest and report scripts over the CLI's local transcripts, then read the signals and the rounds table instead of guessing. | `software-development` | `coding` | `spec-driven` | `any` | `experimental` | `methodology` | `epic-delivery`, `epic-planning`, `rule-steward` | `epic-delivery`, `epic-planning`, `spec-stewardship`, `test-strategy`, `rule-steward` |
 | [`spec-stewardship`](../skills/spec-stewardship/SKILL.md) | Steward the living specs after an EPIC is authored: archive completed changes, merge spec deltas into specs/, groom the durable store. | `software-development` | `coding` | `spec-driven` | `shape` | `stable` | `practice` | `epic-planning`, `clarity-gate` | `epic-planning`, `epic-delivery`, `clarity-gate`, `bdd-gherkin` |
@@ -1005,7 +1009,7 @@ The delivery / developer role: the spine build loop (epic-planning, spec-steward
 | [`assurance-profile`](../skills/assurance-profile/SKILL.md) | Use to choose or change a project's assurance tier (Script, Standard, Critical) and its quality-profile.toml: which checks block, report or are off. | `software-development` | `coding` | `python` | `build` | `experimental` | `policy` | `project-setup`, `epic-delivery`, `test-strategy`, `stage-check`, `clarity-gate` | `project-setup`, `epic-delivery`, `test-strategy`, `stage-check`, `clarity-gate` |
 | [`ci-cd-delivery`](../skills/ci-cd-delivery/SKILL.md) | Continuous Delivery for Meaningfy application repos: the deploy request and release standard. | `devops` | `coding` | `delivery-infra` | `release` | `stable` | `practice` | `project-setup`, `cosmic-python` | `stack-operations`, `infrastructure-security`, `meaningfy-release`, `project-setup`, `cosmic-python` |
 | [`meaningfy-release`](../skills/meaningfy-release/SKILL.md) | The Meaningfy release lifecycle: semantic versioning, GitFlow release and hotfix branches, changelog and release notes, PyPI Trusted Publishing. | `devops` | `coding` | `git-release` | `release` | `stable` | `methodology` | — | `meaningfy-git-workflow`, `ci-cd-delivery`, `project-setup` |
-| [`epic-planner`](../agents/epic-planner.md) *(agent)* | Vasile the planner runs two kinds of session: a shaping session turns the person's seeds into an EPIC, then its clarity-gated PLAN (≥9/10), as an OpenSpec change; a portfolio review, a session of its own, reads all open EPICs against the facts and applies the person's merge and deferral decisions. | `software-development` | `coding` | `spec-driven` | `shape` | `stable` | — | `epic-planning`, `clarity-gate`, `bdd-gherkin` | — |
+| [`epic-planner`](../agents/epic-planner.md) *(agent)* | Vasile the planner runs two kinds of session: a shaping session turns the person's seeds into an EPIC, then its clarity-gated PLAN (≥9/10), as an OpenSpec change; a portfolio review, a session of its own, reads all open EPICs against the facts and applies the person's merge and deferral decisions. | `software-development` | `coding` | `spec-driven` | `shape` | `stable` | — | `epic-planning`, `clarity-gate`, `bdd-gherkin`, `live-conversation` | — |
 | [`team-lead`](../agents/team-lead.md) *(agent)* | Radu the team lead delivers a gated PLAN with a lean agent team: runs the epic session, briefs the workers, checks each stage. | `software-development` | `coding` | `spec-driven` | `build` | `experimental` | — | `epic-delivery` | — |
 | [`implementer`](../agents/implementer.md) *(agent)* | Ionut the implementer implements one task of an OpenSpec change, or a bundle of small tasks, as tested production code, test-first. | `software-development` | `coding` | `python` | `build` | `stable` | — | `cosmic-python` | — |
 | [`code-reviewer`](../agents/code-reviewer.md) *(agent)* | Mircea the reviewer reviews a change through one review lens (correctness, design or security) and reports prioritised findings; read-only. | `software-development` | `coding` | `python` | `verify` | `stable` | — | `meaningfy-code-review` | — |

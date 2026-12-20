@@ -39,7 +39,7 @@ never in a file (form: `epic-delivery`).
    rounds**, to settle every ambiguity, conflict and assumption **before** writing the EPIC. Rounds
    are capped by appetite: `TINY` and `SMALL` two, `MEDIUM` three, `LARGE` and above four; at
    the cap the open gaps become assumptions in the EPIC and no further round is sent.
-   Confirm what you understood inside the next round. **Include a test-scenario interview**: help the human enumerate what the EPIC must *prove* (assertions,
+   Confirm what you understood inside the next round, in the form of `live-conversation`. **Include a test-scenario interview**: help the human enumerate what the EPIC must *prove* (assertions,
    scenarios, edge cases; manual checks are `@manual` features, see `bdd-gherkin`) so the design phase
    can author `.feature` coverage; step definitions stay in implement.
    **Ask which facts must stay true** (invariants), each stated so a property test could check it, with
@@ -99,7 +99,7 @@ never in a file (form: `epic-delivery`).
    a line to `evidence/clarity-gate.md` (`run <n>, <date>, <score>/10, pass|fail`), accepted `DEC-`
    ids below. The developer signs off the scenarios here.
    **Planning closes with one decision round** holding everything delivery would otherwise ask,
-   in `epic-delivery`'s question format: (1) the gate's gaps when below 9; (2) the scenario
+   in `live-conversation`'s question format: (1) the gate's gaps when below 9; (2) the scenario
    sign-off; (3) each `RISK-` to accept; (4) the merge policy when the repository names none;
    (5) each known external-library choice. After it, delivery asks only a scope change or a breaking
    change to a public interface. Once answered, log `closing round · answered` in `evidence/decisions-log.md`.
