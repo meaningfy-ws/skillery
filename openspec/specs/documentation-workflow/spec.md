@@ -83,3 +83,11 @@ be added for any of them (activity-test-profiles DEC-2, DEC-8; design D-12, D-14
 #### Scenario: A client name on a public page
 - **WHEN** a changed page in a public repository names a client project
 - **THEN** the writer replaces the name before opening the PR
+
+### Requirement: A writer takes terms from the glossary
+`technical-writing` SHALL tell the writer to read the project's glossary and existing docs for its
+terms, and SHALL NOT name a memory file as a source (living-specification DEC-8).
+
+#### Scenario: The writer looks for a term
+- **WHEN** a writer starts a page and needs the project's terms
+- **THEN** `technical-writing` sends it to the glossary and existing docs, and its text names no `MEMORY.md`
