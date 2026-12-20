@@ -16,13 +16,13 @@ No code symbol changes: no impact lines.
   Keep: rules, pointers, `--profile community`, neomodel reserved names. Done when: count at least
   1,000 B under start; `make lint` passes.
 
-- [ ] 1.3 Write the annotations and generation statement · D-1 · D-2 · DEC-3 · DEC-6 · small 12
+- [x] 1.3 Write the annotations and generation statement · D-1 · D-2 · DEC-3 · DEC-6 · small 12
   Files: `linkml-engineering/references/authoring-mechanics.md`
   Steps: red case is S-1 without; add a section with D-1's forms, one YAML example, DEC-6's line,
   D-2's paragraph.
   Keep: no claim beyond `evidence/spike.md`. Done when: INV-1 grep finds only this file.
 
-- [ ] 1.4 Write the ladder · D-3 · DEC-2 · small 10
+- [x] 1.4 Write the ladder · D-3 · DEC-2 · small 10
   Files: `linkml-engineering/SKILL.md`
   Steps: add D-3; delete its row; compress *Workflow* lists (D-6 row 3); re-measure.
   Keep: other mistakes rows. Done when: skill count ≤ start; `make lint` passes; INV-2 grep holds.
@@ -59,8 +59,8 @@ No code symbol changes: no impact lines.
 
 - [x] 1.1
 - [x] 1.2
-- [ ] 1.3
-- [ ] 1.4
+- [x] 1.3
+- [x] 1.4
 - [ ] 1.5
 - [ ] 1.6
 - [ ] 1.7
