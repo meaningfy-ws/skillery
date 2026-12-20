@@ -15,7 +15,7 @@ spine	make	validate-spine	off	enforced	enforced	The openspec/ spine and the clar
 tests	make	test	advisory	enforced	enforced	Test tiers and the coverage gate
 gherkin-first	method	-	off	enforced	enforced	Gherkin scenarios before code
 inv-properties	method	-	off	enforced	enforced	Properties for INV- rows
-integrity-guard	method	-	off	enforced	enforced	Test and spec integrity guard
+integrity-guard	make	check-integrity	off	enforced	enforced	Test and spec integrity guard
 model-invariants	method	-	advisory	enforced	enforced	Model invariants on the strict Pydantic base
 contracts	method	-	off	advisory	enforced	icontract on ports and services
 port-contract-tests	method	-	off	advisory	enforced	Port contract tests

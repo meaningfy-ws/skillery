@@ -27,7 +27,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 2 | [`integrity-guard`](../../openspec/changes/integrity-guard/proposal.md) | MEDIUM | `assurance-profile` | delivering stage 2 of 3 | — | A check cannot be weakened unnoticed; a weakened test or gate needs a decision id. |
+| 2 | [`integrity-guard`](../../openspec/changes/integrity-guard/proposal.md) | MEDIUM | `assurance-profile` | delivering stage 3 of 3 | — | A check cannot be weakened unnoticed; a weakened test or gate needs a decision id. |
 | 2 | [`port-contract-tests`](../../openspec/changes/port-contract-tests/proposal.md) | — | `assurance-profile` | gated 9.1 | — | One contract test suite per port, run against the fake and the real adapter. |
 | 3 | [`conformance-and-drift`](../../openspec/changes/conformance-and-drift/proposal.md) | — | `integrity-guard` | gated 9.1 | — | A project is checked against its assurance profile, and setup drift is reported. |
 | 3 | [`contracts-in-code`](../../openspec/changes/contracts-in-code/proposal.md) | — | `integrity-guard` | waiting for integrity-guard, stage 1 of 4 | — | Design by contract in a new small skill: contracts in code, decided per project. |
@@ -78,7 +78,7 @@ flowchart LR
     n4["strict-typing<br/>archived 2026-12-20"]
     n5["test-setup-lanes<br/>archived 2026-12-20"]
     n6["assurance-profile<br/>archived 2026-12-20"]
-    n7["integrity-guard<br/>delivering stage 2 of 3"]
+    n7["integrity-guard<br/>delivering stage 3 of 3"]
     n8["port-contract-tests<br/>gated 9.1"]
     n9["conformance-and-drift<br/>gated 9.1"]
     n10["contracts-in-code<br/>waiting for integrity-guard, stage 1 of 4"]
@@ -120,7 +120,7 @@ gantt
   strict-typing · archived 2026-12-20 :done, t4, 0, 2d
   test-setup-lanes · archived 2026-12-20 :done, t5, 0, 1d
   assurance-profile · archived 2026-12-20 :done, t6, 0, 1d
-  integrity-guard · delivering stage 2 of 3 :active, t7, 86400, 3d
+  integrity-guard · delivering stage 3 of 3 :active, t7, 86400, 3d
   port-contract-tests · gated 9.1 :t8, 86400, 1d
   conformance-and-drift · gated 9.1 :t9, 345600, 1d
   contracts-in-code · waiting for integrity-guard, stage 1 of 4 :t10, 345600, 1d
