@@ -1,17 +1,16 @@
-# Hand-over: assurance-profile, after stage 1
+# Hand-over: assurance-profile, after stage 2
 
 ## Done
-Stage 1, PR #714 merged as c8096011.
-Merged PRs of this EPIC: #714.
+Stage 2, PR #734 (tasks 2.1 to 2.7: the scaffold). Merged PRs of this EPIC: #714, #734.
 
 ## Decided since the PLAN
-D-12 (evidence/decisions-log.md, Delivery decisions).
+D-12, D-13 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
 
 ## Next
-Stage 2, task 2.1 (stage 2 runs tasks 2.1 to 2.7). Read first: tasks.md §2, design.md, specs/.
+Stage 3, task 3.1 (stage 3 runs tasks 3.1 to 3.3). Read first: tasks.md §3, design.md, specs/. Task 3.3 shows the owner its task before the paid run starts.
 
 ## Prompt
-On feature/assurance-profile: start on sonnet. Act as the team lead. Deliver stage 2 of openspec/changes/assurance-profile from handover.md.
+On feature/assurance-profile: start on sonnet. Act as the team lead. Deliver stage 3 of openspec/changes/assurance-profile from handover.md.
