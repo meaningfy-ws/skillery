@@ -10,3 +10,7 @@
 - 2026-12-19 · gate · run 1 8.78 fail, run 2 8.95 pass (`evidence/clarity-gate.md`)
 - 2026-12-19 · proposal `## Kind` · added `general`, wording trimmed in proposal and design to keep the SMALL budget · cross-check: `shape-kinds` task 2.2 requires the section; this EPIC changes skills (method), not a domain model, which is the general kind's case
 - 2026-12-20 · closing round · answered · owner approved four Sonnet baseline runs; a "without" run with no failure leaves that scenario's skills unchanged (tasks 1.1, 1.9; error matrix)
+
+## Delivery decisions
+
+- 2026-12-20 · D-1 · stage 1 review (correctness, design): 0 Critical, 1 Major and 5 Minor findings rejected under the floor, listed in https://github.com/meaningfy-ws/skillery/issues/719 · only Critical is fixed; the Major is a wording fix for a later pass

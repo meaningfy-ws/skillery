@@ -15,8 +15,7 @@ metadata:
 
 LinkML is the pivot from which a deterministic toolchain renders Pydantic, JSON Schema, OWL, SHACL,
 docs and diagrams. Left alone, an agent authors a schema from nothing, hand-writes URIs, edits
-generated files and mutes the linter; this skill derives the schema from an existing model and keeps
-generation outside the LLM path. With no model yet, `conceptual-modelling` comes first.
+generated files and mutes the linter; this skill derives the schema from an existing model. With no model yet, `conceptual-modelling` comes first.
 
 ## Quick Start
 
@@ -36,28 +35,31 @@ one property with domain, range and definition.
 ## Workflow
 
 1. **Derive** the draft from the upstream source. Read `references/deriving-linkml.md` when you start
-   from a UML model, a text spec, a model2owl output or another schema: it gives the entry point and
-   the mapping for each.
+   from a UML model, a text spec, a model2owl output or another schema: it gives the entry point and mapping.
 2. **Author and refine** with LinkML's own constructs. Read `references/authoring-mechanics.md`
-   before writing or reviewing any schema element: it holds the mandatory header, reusable slots and
-   `slot_usage`, implicit URIs, the URI-as-datatype artifice, the slot contract, enums as SKOS and the
-   class-design rules.
+   before writing or reviewing any schema element: it holds header, slots, URIs, enums, class design,
+   aggregate annotations and invariants.
 3. **Author for complete OWL/SHACL**, even when the project ships only JSON, Python or a database.
    Read `references/owl-shacl-completeness.md` when checking a schema or its generated semantics: it
-   holds what MUST be present in the OWL and in the SHACL.
+   holds what MUST be present in the OWL and the SHACL.
 4. **Generate** through `make` only. Read `references/generation-and-templates.md` when wiring or
-   changing generation: it holds the `make generate-models` bridge, the strict-base Pydantic template,
-   per-module output, the enable-on-demand targets and the Neo4j generators in `scripts/linkml_neo4j/`.
+   changing generation: it holds the `make generate-models` bridge, templates, per-module output,
+   optional targets and the Neo4j generators.
 5. **Guard** with gates chosen with the user, not imposed. Read `references/quality-gates.md` when
-   setting up or reviewing a project's gates: it gives the candidate table, the lint rules and the
-   freshness check.
+   setting up or reviewing gates: it gives the candidate table, lint rules and freshness check.
 
 The working loop, for every change: find the schemas folder and its `make` target; edit the YAML
-only; lint (warnings not muted) and fix; regenerate; review the generated diff (only what you
-expected); validate the inline examples and run the tests; commit the YAML and the regenerated
-artefacts together, never separately.
+only; lint (warnings not muted) and fix; regenerate; review the generated diff; validate the examples
+and run the tests; commit the YAML and the regenerated artefacts together.
 
 ## Rules
+
+### Where a constraint lives
+
+Take the lowest rung that holds it: (1) a schema constraint; (2) a class rule relating slots of one
+class, generated only as the authoring mechanics say; (3) SHACL written by hand; (4) a
+code contract on a port or service, also for rules across aggregates; (5) a test alone. Ask: could
+this sit one rung higher?
 
 ### Common mistakes
 
@@ -65,7 +67,6 @@ artefacts together, never separately.
 |---|---|---|
 | Editing a generated file | the next regeneration wipes it; the freshness gate fails | change the YAML or the template |
 | Running a generator ad hoc | output is not reproducible | add or use a `make` target |
-| A validation in Python that the schema can state | the contract drifts from the model | `pattern`, bounds, `required`, `unique_keys` in the YAML |
 | A bare `string` where a closed set fits | the set lives in code, spellings diverge | an `enum` with described values |
 | Muting the linter | every convention it enforces is lost | fix what it reports |
 | Committing model changes without regenerating | the code no longer matches the YAML | regenerate and commit both together |

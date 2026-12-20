@@ -12,8 +12,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Added
+
+- live-conversation: you can now have a lead agent report the result first, ask open questions while no options exist, show a picture to correct, ask decision questions with one recommended option, and confirm what it understood in numbered claims.
+
 ### Changed
 
+- linkml-engineering, modelling-conventions, conceptual-modelling, epic-planning: `linkml-engineering` gains a ladder of where a constraint lives and annotations for aggregates and invariants, with what LinkML 1.12.1 generates from a class rule; `modelling-conventions` states where consistency lives; a PLAN cites a model's invariants as `<schema name> INV-n`.
 - project-setup: Hypothesis profiles per lane, a `characterisation` lane; a modernisation pins behaviour first.
 - epic-planning, project-setup, conceptual-modelling: an EPIC names one kind (`architecture`, `modelling`, `development` or `general`); the proposal template gains Kind, Success measure and Demo, the design template gains Records touched, and the new `shape_kind` check fails an active change with no known kind.
 

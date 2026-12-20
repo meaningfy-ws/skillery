@@ -178,17 +178,7 @@ general
 
 ## What Changes
 
-- New skill `skills/design-by-contract/` (`SKILL.md`, `assets/`), registered as DEC-3 lists (DEC-3,
-  DEC-4, DEC-7, DEC-9).
-- `skills/cosmic-python/SKILL.md`: the Related line names the skill, net zero bytes (DEC-3).
-- `skills/epic-planning/references/invariants.md`, both `design.md` template copies,
-  `skills/clarity-gate/references/clarity-gate-checklist.md` item 10 (DEC-8).
-- `skills/project-setup/assets/templates/root/pyproject.toml.tmpl`: the two pins (DEC-6).
-- `skills/meaningfy-code-review/SKILL.md`: the two regions and the Related line (DEC-10).
-- `epic-delivery`'s builder brief: one line naming the skill (DEC-3).
-- Tests: the probes, the catalogue cross-check over the new file, the fixture project, a
-  `code-reviewer.feature` scenario, and two paid scenario runs, each a task marked "show the owner
-  before starting" (owner decision 13).
+- The six items of the solution outline; files per `tasks.md`.
 
 ## Capabilities
 
@@ -202,8 +192,4 @@ general
 
 ## Impact
 
-- Skills: new `design-by-contract`; light edits to `cosmic-python`, `epic-planning`, `clarity-gate`,
-  `project-setup`, `meaningfy-code-review` and `epic-delivery` (one reference line), all in
-  `meaningfy-building`.
-- Scaffolded projects: a new runtime dependency, icontract.
-- Every future PLAN's invariants table: two more cells.
+- `meaningfy-building` skills, scaffolded projects (icontract) and every future invariants table.

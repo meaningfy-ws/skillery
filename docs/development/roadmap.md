@@ -14,8 +14,8 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`shape-kinds`](../../openspec/changes/shape-kinds/proposal.md) | — | none | delivered | — | A shape names its kind (architecture, modelling, development or general), its success measure and its demo; the PLAN names the records it touches; a lint fails a missing kind. |
-| 1 | [`live-conversation`](../../openspec/changes/live-conversation/proposal.md) | MEDIUM | none | gated 8.85 | — | One core skill for how a lead agent talks with a person: result first, a picture before prose, open questions, a proposed picture to correct, one decision round, short confirmations. Rebases on `shape-kinds`. |
-| 1 | [`model-behaviour`](../../openspec/changes/model-behaviour/proposal.md) | SMALL | none | gated 8.95 | — | The model marks where consistency lives (aggregate root, value object, invariant with an id) and the five-rung constraint ladder, with what LinkML 1.12.1 renders stated. Rebases on `shape-kinds`. |
+| 1 | [`live-conversation`](../../openspec/changes/live-conversation/proposal.md) | MEDIUM | none | delivered | — | One core skill for how a lead agent talks with a person: result first, a picture before prose, open questions, a proposed picture to correct, one decision round, short confirmations. Rebases on `shape-kinds`. |
+| 1 | [`model-behaviour`](../../openspec/changes/model-behaviour/proposal.md) | SMALL | none | delivered | — | The model marks where consistency lives (aggregate root, value object, invariant with an id) and the five-rung constraint ladder, with what LinkML 1.12.1 renders stated. Rebases on `shape-kinds`. |
 
 ### Implemented EPICs
 
@@ -43,7 +43,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 2 | [`integrity-guard`](../../openspec/changes/integrity-guard/proposal.md) | MEDIUM | `assurance-profile` | gated 9.0 | — | A check cannot be weakened unnoticed; a weakened test or gate needs a decision id. |
 | 2 | [`port-contract-tests`](../../openspec/changes/port-contract-tests/proposal.md) | — | `assurance-profile` | gated 9.1 | — | One contract test suite per port, run against the fake and the real adapter. |
 | 3 | [`conformance-and-drift`](../../openspec/changes/conformance-and-drift/proposal.md) | — | `integrity-guard` | gated 9.1 | — | A project is checked against its assurance profile, and setup drift is reported. |
-| 3 | [`contracts-in-code`](../../openspec/changes/contracts-in-code/proposal.md) | — | `integrity-guard` | shaped | — | Design by contract in a new small skill: contracts in code, decided per project. |
+| 3 | [`contracts-in-code`](../../openspec/changes/contracts-in-code/proposal.md) | — | `integrity-guard` | waiting for integrity-guard, stage 1 of 4 | — | Design by contract in a new small skill: contracts in code, decided per project. |
 | 4 | [`rules-to-checks`](../../openspec/changes/rules-to-checks/proposal.md) | MEDIUM | `contracts-in-code`, `port-contract-tests` | shaped | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
 | 4 | [`mutation-on-changed-code`](../../openspec/changes/mutation-on-changed-code/proposal.md) | — | `contracts-in-code` | shaped | — | Mutation on changed code, run by the tester in the Critical tier. |
 
@@ -76,8 +76,8 @@ flowchart LR
   subgraph g0["Now"]
     n0["epic-portfolio-review<br/>archived 2026-12-17"]
     n1["shape-kinds<br/>delivered"]
-    n2["live-conversation<br/>gated 8.85"]
-    n3["model-behaviour<br/>gated 8.95"]
+    n2["live-conversation<br/>delivered"]
+    n3["model-behaviour<br/>delivered"]
   end
   subgraph g1["Contracts and verification for agentic coding"]
     n4["strict-typing<br/>delivering stage 2 of 2"]
@@ -86,7 +86,7 @@ flowchart LR
     n7["integrity-guard<br/>gated 9.0"]
     n8["port-contract-tests<br/>gated 9.1"]
     n9["conformance-and-drift<br/>gated 9.1"]
-    n10["contracts-in-code<br/>shaped"]
+    n10["contracts-in-code<br/>waiting for integrity-guard, stage 1 of 4"]
     n11["rules-to-checks<br/>shaped"]
     n12["mutation-on-changed-code<br/>shaped"]
   end
@@ -119,8 +119,8 @@ gantt
   section Now
   epic-portfolio-review · archived 2026-12-17 :done, t0, 0, 5d
   shape-kinds · delivered :active, t1, 0, 1d
-  live-conversation · gated 8.85 :t2, 0, 3d
-  model-behaviour · gated 8.95 :t3, 0, 2d
+  live-conversation · delivered :active, t2, 0, 3d
+  model-behaviour · delivered :active, t3, 0, 2d
   section Contracts and verification for agentic coding
   strict-typing · delivering stage 2 of 2 :active, t4, 0, 2d
   test-setup-lanes · delivered :active, t5, 0, 1d
@@ -128,7 +128,7 @@ gantt
   integrity-guard · gated 9.0 :t7, 86400, 3d
   port-contract-tests · gated 9.1 :t8, 86400, 1d
   conformance-and-drift · gated 9.1 :t9, 345600, 1d
-  contracts-in-code · shaped :t10, 345600, 1d
+  contracts-in-code · waiting for integrity-guard, stage 1 of 4 :t10, 345600, 1d
   rules-to-checks · shaped :t11, 432000, 3d
   mutation-on-changed-code · shaped :t12, 432000, 1d
   section Deferred while development is halted
