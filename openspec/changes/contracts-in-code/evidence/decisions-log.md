@@ -24,3 +24,5 @@ cross-check 2026-12-20: 6 clashes; fixed in RISK-12, `tasks.md#roadmap` (rebase 
 10. Library: no icontract-hypothesis pin; the skill names plain `@given`. Recommendation: yes; revisit only if a release supports Hypothesis 6.170.
 11. Merge policy: `AGENTS.md` names no `merge-on:`, so the default applies, the pasted local-gates result (`merge-policy.feature`). Recommendation: the default, one PR per stage, merged on green local gates and review.
 12. Paid runs 4.1 and 4.4: approve now in principle, the approval rows (`inputs/approvals.md`) written by the owner at the stage. Recommendation: rows at the stage, with a cap from the baseline.
+
+2026-12-20 · closing round · answered: owner accepted all twelve recommendations (item 111).
