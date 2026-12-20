@@ -4,7 +4,7 @@ No code symbol changes: no impact lines.
 
 ## 1. Stage 1
 
-- [ ] 1.1 Measure and run the baselines without the change · D-6 · D-7 · DEC-5 · DEC-8 · small 0
+- [x] 1.1 Measure and run the baselines without the change · D-6 · D-7 · DEC-5 · DEC-8 · small 0
   Files: `evidence/baseline.md`
   Steps: after the rebase, record the four start counts; run S-1, S-2 once each (Sonnet).
   Keep: skills untouched. Done when: recorded; a run failing no check drops its tasks (S-1:
@@ -57,7 +57,7 @@ No code symbol changes: no impact lines.
 
 ## Roadmap
 
-- [ ] 1.1
+- [x] 1.1
 - [ ] 1.2
 - [ ] 1.3
 - [ ] 1.4
