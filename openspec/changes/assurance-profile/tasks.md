@@ -6,18 +6,18 @@ Tests are in `tests/test_assurance_profile.py` (T) unless named; each is written
 
 ## 1. The skill
 
-- [ ] 1.1 Data files · D-1 · D-9 · DEC-2 · DEC-4 · small 30
+- [x] 1.1 Data files · D-1 · D-9 · DEC-2 · DEC-4 · small 30
   Files: `skills/assurance-profile/assets/tiers.tsv`, `assets/questions.tsv`, T
   Tests: `test_registry_rows_are_well_formed` (INV-3), `test_every_make_target_is_a_makefile_target`,
   `test_questions_derive_a_tier`. Done when: they pass; `Makefile.tmpl` untouched.
-- [ ] 1.2 Skill body · D-9 · DEC-1 · DEC-5 · DEC-11 · DEC-12 · DEC-15 · small 0
+- [x] 1.2 Skill body · D-9 · DEC-1 · DEC-5 · DEC-11 · DEC-12 · DEC-15 · small 0
   Files: `skills/assurance-profile/SKILL.md`
   Done when: `make lint` has no finding; body under 4 KB; no level or question copied from `assets/`.
-- [ ] 1.3 Register · DEC-1 · small 0
+- [x] 1.3 Register · DEC-1 · small 0
   Files: `bundles.yaml`, `README.md`, `skills/skill-orchestration/references/meaningfy-building.md`
   Steps: bundle entry, README cell, count and "I want to…" row, orchestration row; `make bundles`,
   `make skill-inventory`. Done when: `make lint` passes coverage, bundle and inventory checks.
-- [ ] 1.4 Probes · D-9 · DEC-14 · small 0
+- [x] 1.4 Probes · D-9 · DEC-14 · small 0
   Files: `tests/trigger_probes.yaml`
   Steps: positive "a one-off script for me alone: which assurance tier and which checks block?";
   near misses "scaffold a Python repo for an order service we deploy" (`project-setup`) and "how

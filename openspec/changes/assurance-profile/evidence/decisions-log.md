@@ -12,3 +12,7 @@
 2026-12-19 · DEC-11, INV-2, D-1 · widened: an install line in `scaffold.sh` when a check ships a script; lists and order derived from the registry · lead's cross-check
 cross-check 2026-12-19: 5 clashes; fixed in assurance-profile, rules-to-checks
 2026-12-19 · PLAN · compacted from 40,178 to 22,409 bytes, ids renumbered · `change_budget` C4 for MEDIUM is 22,528
+
+## Delivery decisions
+
+2026-12-20 · D-12 · stage 1 review findings rejected, no fix pass · correctness and design lenses found 0 Critical and 3 Minor, all under the floor: (a) SKILL.md refers to the stage 2 quality-profile template and flag; (b) the roadmap row says stage 2 of 3 while this is stage 1; (c) the Makefile-target regex in tests/test_assurance_profile.py is loose; no follow-up issue line exists, so they are listed here · checker verdict pass, unmet=0; merge policy local-gates, CI advisory
