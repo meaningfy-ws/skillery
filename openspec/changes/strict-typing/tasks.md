@@ -15,7 +15,7 @@
   Files: `T/root/Makefile.tmpl`, `TP`. Keep: `CHECKS`. Done when: a recipe test and the `make -n check-all` test pass.
 - [x] 2.3 Pyright `off` · D-2, D-6 · DEC-3 · small 3
   Files: `T/root/pyproject.toml.tmpl`, `TP`. Steps: rewrite the pyright test, then edit. Done when: it passes.
-- [ ] 2.5 Ruff `PGH003`, `ANN401` · DEC-5 · small 2
+- [x] 2.5 Ruff `PGH003`, `ANN401` · DEC-5 · small 2
   Files: `T/root/ruff.toml.tmpl`, `tests/fixtures/quality/ruff/bad.py`. Steps: add a bare-ignore and an `Any` case, then select. Keep: `good.py` silent. Done when: the Ruff fixture tests pass.
 - [ ] 2.4 Run the strict probe, fix what it names · D-3 · DEC-1, DEC-2
   Files: at most three of `T/tests/conftest.py`, `T/tests/changed.py`, `T/tests/feature/test_example.py`, `skills/project-setup/scripts/scaffold.sh`, `T/root/mypy.ini.tmpl`. Keep: no strict flag relaxed. Done when: `make typecheck lint` passes on a product and a library skeleton.
@@ -37,7 +37,7 @@
 - [x] 2.1
 - [x] 2.2
 - [x] 2.3
-- [ ] 2.5
+- [x] 2.5
 - [ ] 2.4
 - [ ] 2.6
 - [ ] 2.7

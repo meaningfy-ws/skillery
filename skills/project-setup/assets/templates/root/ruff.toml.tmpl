@@ -25,6 +25,8 @@ select = [
     "PLR0912", # too many branches, default 12 (clean code: small functions)
     "PLR0913", # too many arguments, default 5 (clean code: small functions)
     "PLR0915", # too many statements, default 50 (clean code: small functions)
+    "PGH003", # blanket `# type: ignore` without a code (a code and a reason: DEC-5)
+    "ANN401", # `Any` in an annotation (strict typing: name the type)
     "PT018",  # composite assertion `assert a and b` (testing checklist item 11)
 ]
 ignore = [
