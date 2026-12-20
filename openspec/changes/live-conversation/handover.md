@@ -1,17 +1,17 @@
-# Hand-over: live-conversation, after stage 1
+# Hand-over: live-conversation, after stage 2
 
 ## Done
-Stage 1, PR #717 (merged by the merge command after this note): tasks 1.1 to 1.5; the failure case, the `live-conversation` skill, its registration and probes, the user docs, the runs with the skill. Review: critical=0, six lower findings rejected under the floor (listed in the PR #717 comment); checker unmet=0.
-Merged PRs of this EPIC: #710 (the plan), #717.
+Stage 2, PR #722 (merged by the merge command after this note): tasks 2.1 to 2.6; `epic-delivery`, `epic-planning` and the project-setup interview cite `live-conversation`, the question format is cut from `epic-delivery` with its ownership tag, and the three agents preload the skill. Review: critical=0, lower findings rejected under the floor (listed in the PR #722 comment); checker unmet=0 after the PR body count was corrected.
+Merged PRs of this EPIC: #710 (the plan), #717, #722.
 
 ## Decided since the PLAN
-D-7, D-8, D-9 (evidence/decisions-log.md, Delivery decisions). D-8, the S2 checklist item, is for the owner to read at merge.
+D-7 to D-10 (evidence/decisions-log.md, Delivery decisions). D-8, the S2 checklist item, is for the owner to read at the close.
 
 ## Open
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md, specs/.
+Close: write evidence/acceptance-report.md and open the close PR. Read first: tasks.md, design.md, specs/.
 
 ## Prompt
-On feature/live-conversation: start on sonnet. Act as the team lead. Deliver stage 2 of openspec/changes/live-conversation from handover.md.
+On feature/live-conversation: start on sonnet. Act as the roadmap lead and run the close of openspec/changes/live-conversation from handover.md.
