@@ -25,15 +25,21 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 ## Contracts and verification for agentic coding
 
+- 2026-12-20 (owner): `strict-typing`, `test-setup-lanes` and `assurance-profile`, already in delivery, lead the queue (group critical), ahead of the EPICs of PR #710; up to four EPICs live at once.
 - 2026-12-19 (owner): nine EPICs shaped from the coding toolkit handover; six have a gated PLAN, and `contracts-in-code`, `rules-to-checks` and `mutation-on-changed-code` are planned after their spikes. The core bundle stays as it is.
 
-### Normal priority EPICs
+### Critical, top priority EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`strict-typing`](../../openspec/changes/strict-typing/proposal.md) | SMALL | none | gated 9.2 | — | Strict types as a gate in the scaffold: one checker, one line per error. |
 | 1 | [`test-setup-lanes`](../../openspec/changes/test-setup-lanes/proposal.md) | — | none | gated 9.2 | — | Hypothesis profiles per test lane and a characterisation lane. |
 | 1 | [`assurance-profile`](../../openspec/changes/assurance-profile/proposal.md) | — | none | gated 9.2 | — | An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier. |
+
+### Normal priority EPICs
+
+| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
+|---|---|---|---|---|---|---|
 | 2 | [`integrity-guard`](../../openspec/changes/integrity-guard/proposal.md) | MEDIUM | `assurance-profile` | gated 9.0 | — | A check cannot be weakened unnoticed; a weakened test or gate needs a decision id. |
 | 2 | [`port-contract-tests`](../../openspec/changes/port-contract-tests/proposal.md) | — | `assurance-profile` | gated 9.1 | — | One contract test suite per port, run against the fake and the real adapter. |
 | 3 | [`conformance-and-drift`](../../openspec/changes/conformance-and-drift/proposal.md) | — | `integrity-guard` | gated 9.1 | — | A project is checked against its assurance profile, and setup drift is reported. |
