@@ -43,7 +43,7 @@ No impact lines (`design.md` Context). `small <n>`: estimated added lines outsid
   Files: `skills/architecture/SKILL.md`
   Steps: `wc -c`; D-5's rewording, addition and cut; `wc -c`.
   Keep: every rule and pointer. Done when: not larger (INV-3), `make lint` green.
-- [ ] 2.3 Replace the memory line · D-5 · DEC-8 · DEC-10 · small 2
+- [x] 2.3 Replace the memory line · D-5 · DEC-8 · DEC-10 · small 2
   Files: `skills/technical-writing/SKILL.md`
   Steps: `grep -c MEMORY.md` (1); D-5's sentence; grep (0); `wc -c` before and after.
   Keep: the rest of the overview. Done when: grep 0, not larger (INV-3), task 1.5's checks still pass.

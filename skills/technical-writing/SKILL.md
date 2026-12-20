@@ -15,8 +15,8 @@ metadata:
 
 ## Overview
 
-Clear, concise documentation, explanations, and summaries. Aligns with the project's
-established terminology (read `MEMORY.md` and existing docs first).
+Clear, concise documentation, explanations and summaries in the project's terms (read the
+project's glossary and existing docs first).
 
 ## Quick Start
 
