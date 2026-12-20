@@ -13,3 +13,5 @@
 2026-12-20 · D-2 · tester runs in stage 1 · security surface: the script runs `git` and parses repository files; undo: none needed
 2026-12-20 · D-3 · stage 1 review: reviewer critical=0 major=1 minor=11; tester critical=2 major=5 minor=5; two Critical accepted and fixed in one pass: non-UTF-8 files hid removed assertions (INV-1; design.md error-matrix row changed to "read by its PEP 263 coding, else latin-1; never skipped") and substring lift (INV-4, reviewer Major, tester Critical, the higher label rules); the rest rejected under the floor, listed in issue #757; undo: revert the fix commit 9d491a8
 2026-12-20 · D-4 · checker pass, unmet=0 · the verifier read the fix diff, C1, C2 and tasks 1.1 to 1.6
+2026-12-20 · D-5 · stage 2 tasks 2.1 to 2.4 bundled to one builder, no tester, review skipped · small stage, not the last build stage, no security surface; undo: none needed
+2026-12-20 · D-6 · stage 2 checker pass, unmet=0 · the verifier read the stage diff (review skipped); the `integrity-guard` registry row changed from method to make, as design D-6 requires
