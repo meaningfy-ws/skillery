@@ -26,16 +26,12 @@ documentation-only repo does not scaffold one.
 
 **Input:** "model the tendering domain for the new procurement service".
 
-1. Elicit `Tender`, `Lot` and `Bid` with the developer, each with a definition a domain reader
-   understands; `Lot` is part of a `Tender`.
+1. Elicit `Tender`, `Lot` and `Bid` with the developer, each defined; `Lot` is part of a `Tender`.
 2. Decide the source with the team: they model in UML, so model2owl first, then the LinkML
    generators; record the decision.
 3. Put the model in `model/` and run `make generate-models`.
-4. Validate: example instances from two real tenders, the competency question "which lots belong to
-   tender t1?" with its agreed answer, and a domain expert's review recorded in `evidence/`.
-
-**Output:** a model in `model/` with defined terms, a recorded source decision, generated contracts,
-and validation kept as tests.
+4. Validate: instances from two real tenders, the question "which lots belong to tender t1?" with
+   its agreed answer, and a domain expert's review in `evidence/`.
 
 ## Workflow
 
@@ -44,7 +40,7 @@ The navigator mod tracks these phases from
 
 1. **Elicit** each concept with a definition for a domain reader; the developer confirms it.
 2. **Model** in the chosen source, applying `modelling-conventions`; the source decision is recorded.
-   External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
+   External skills help here; `skill-orchestration` names them and the Meaningfy rule that wins.
 3. **Generate** through `make generate-models` (the craft is `linkml-engineering`'s).
    The adversarial read (`adversarial-reader`, as a domain expert about to review the model) runs once, at the exit of `generate`, on the model and its generated artefacts, against the criteria of `model` and `generate`; inputs: the recorded source choice, the saved generation output, the saved `git diff --stat`, the expected modules (`guardrails` `references/adversarial-reader.md` §7).
 4. **Validate**, as below.
@@ -52,19 +48,18 @@ The navigator mod tracks these phases from
 ### Model validation
 
 Validation checks that the model means what the domain means. The modeller prepares it; the domain
-expert and the developer decide. It runs when the model changes, while shaping; when it runs in a
-delivery is `epic-delivery`'s.
+expert and the developer decide. It runs when the model changes, while shaping; in a delivery it is
+`epic-delivery`'s.
 
-1. **Example instances.** For each aggregate, instances taken from real cases (anonymised where
-   needed), written as data of the model's classes.
+1. **Example instances.** For each aggregate, instances taken from real cases, written as data of the model's classes.
 2. **Competency questions.** The domain questions the model must answer, each written as a query
    over the example instances with its expected answer. How to run them as exact tests is
    `formal-reasoning`'s.
 3. **Domain-expert review.** A person who knows the domain reads the diagrams and the examples, and
    confirms that each class and property means what the domain means.
 
-Once validated, the instances and the questions are kept as tests, so they go on verifying the
-model. The review's record goes to `evidence/` in the change.
+Once validated, the instances and questions are kept as tests; the review's record goes to
+`evidence/`.
 
 ## Rules
 
@@ -74,8 +69,8 @@ model. The review's record goes to `evidence/` in the change.
   `make generate-models`.
 - Its own repository, imported as a dependency (a published LinkML package or a versioned library of
   generated artefacts), for a model shared across repos; each consumer regenerates from the pinned
-  version, and downstream code and specs cite the model's entity IDs across repos (the cross-repo rung
-  of the golden thread, owned by `epic-planning`; convention only for now).
+  version, and downstream code and specs cite the model's entity IDs across repos (the golden thread's
+  cross-repo rung, `epic-planning`'s).
 
 **The source is an explicit decision, never silently defaulted.** LinkML is the wired default;
 model2owl first when the team models in UML (it generates the LinkML that drives the other
@@ -89,8 +84,10 @@ diffable, CI-checked toolchain; the LinkML authoring, generator wiring, template
 `linkml-engineering`'s. The model owns the contract: the generated Pydantic and JSON Schema are the
 contract, and a service's `entrypoints/api` consumes it, never redefines the domain.
 
-**Diagrams beside the model.** Generate or keep Mermaid (and other) diagrams from or beside the model,
-so the human and formal views stay in step; architecture's C4 and UML diagrams consume the same
+**The modelling shape.** A shape of kind `modelling` (`epic-planning`) changes the model so it answers the domain's questions. Its PLAN states the competency questions and who agreed their answers, the source texts and vocabularies, the aggregates in scope and the consumers a breaking change would reach; it produces the model change, regenerated artefacts, example instances and competency-question tests, never hand-written code. Done when `make generate-models` is clean, the questions give the agreed answers and the domain expert's review is in `evidence/`; the domain expert validates it; `conceptual-modeller` runs it.
+
+**Diagrams beside the model.** Generate or keep Mermaid (and other) diagrams from or beside the model;
+architecture's C4 and UML diagrams consume the same
 concepts, but the model is the source of truth. Once the model is LinkML, the diagrams shown for
 inspection and in the docs are the ones generated from it, never hand-drawn or editor exports. A
 model change updates the architecture docs (model page, glossary, ADRs) in the same change.
@@ -118,8 +115,7 @@ policy (stable-IRI policy, modularity, which vocabularies to reuse); the model-s
 validation.
 
 **Reuses:** the representation-agnostic craft (reusable-property and URI-everywhere principles,
-naming, anti-patterns, guardrails) from `modelling-conventions`; this skill applies it, never
-restates it.
+naming, anti-patterns, guardrails) from `modelling-conventions`, never restated here.
 
 **Delegates:**
 - the LinkML craft (authoring, generation, templates, quality gates, per-module output) →
@@ -129,10 +125,6 @@ restates it.
 - normative requirements → the OpenSpec specs (`openspec/specs/`): model classes are the ubiquitous
   language specs reference, specs state the rules.
 
-Code layering and the consumption of the generated contract belong to the related skill
-`cosmic-python`.
-
-**Related:** `modelling-conventions`, `linkml-engineering`, `architecture`, `cosmic-python`,
-`formal-reasoning`, `epic-delivery` (when model validation runs in a delivery).
+**Related:** `cosmic-python`, `epic-delivery`.
 
 Answers `VAL, ADQ` in `test-strategy`'s matrix (`references/modelling.md`).

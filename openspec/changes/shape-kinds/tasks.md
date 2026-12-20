@@ -2,22 +2,22 @@
 
 ## 1. Stage 1: the method and the templates (DEC-1, 2, 4, 5, 6)
 
-- [ ] 1.1 Add the kinds table and the readiness rule to `epic-planning` · D-1 · D-3 · DEC-1 · DEC-6 · small 20
+- [x] 1.1 Add the kinds table and the readiness rule to `epic-planning` · D-1 · D-3 · DEC-1 · DEC-6 · small 20
   Files: `skills/epic-planning/references/plan-shapes.md`, `skills/epic-planning/SKILL.md`, `skills/epic-planning/references/golden-thread.md`.
   Steps: record the skill's body-plus-references bytes; write `## Kinds` per D-1; step 4 asks for the kind, citing the table; step 5 fails a shape with no kind, a success measure without inputs, baseline or what must not be used, or a demo nobody can see; cut per D-3's `epic-planning` list until the size is at most the recorded one.
   Keep: steps 2 and 8 and `seed-intake.md` (`live-conversation` edits them); `invariants.md` (`model-behaviour`).
   Done when: `make lint` green, `prose_budget` silent, and the size after is at most the size before.
-- [ ] 1.2 Add Kind, Success measure, Demo and Records touched to the templates · D-4 · DEC-2 · DEC-5 · small 25
+- [x] 1.2 Add Kind, Success measure, Demo and Records touched to the templates · D-4 · DEC-2 · DEC-5 · small 25
   Files: `skills/project-setup/assets/openspec-schema/meaningfy/templates/proposal.md`, `.../templates/design.md`, `.../schema.yaml`.
   Steps: edit per D-4; run `make bundles` (writes `openspec/schemas/meaningfy/`); run `npx @fission-ai/openspec@1.4.1 schema validate meaningfy`.
   Keep: every other heading and comment; no kind name in any comment (INV-1).
   Done when: `diff -r` of the two copies is empty, `schema validate` passes, `make lint` green.
-- [ ] 1.3 Add the architecture shape to `architecture` · D-2 · D-3 · DEC-4 · DEC-6 · small 6
+- [x] 1.3 Add the architecture shape to `architecture` · D-2 · D-3 · DEC-4 · DEC-6 · small 6
   Files: `skills/architecture/SKILL.md`.
   Steps: record the bytes; add D-2's paragraph; cut per D-3's `architecture` list.
   Keep: the workflow steps and the ADR rules.
   Done when: size after at most size before; `make lint` green.
-- [ ] 1.4 Add the modelling shape to `conceptual-modelling` · D-2 · D-3 · DEC-4 · DEC-6 · small 6
+- [x] 1.4 Add the modelling shape to `conceptual-modelling` · D-2 · D-3 · DEC-4 · DEC-6 · small 6
   Files: `skills/conceptual-modelling/SKILL.md`.
   Steps: as 1.3, with D-3's `conceptual-modelling` list.
   Keep: the elicit step and the provisional banner (`model-behaviour`).
@@ -43,7 +43,7 @@
 
 ## Roadmap
 
-- [ ] 1.1 · 1.2 · 1.3 · 1.4
+- [x] 1.1 · 1.2 · 1.3 · 1.4
 - [ ] 2.1 · 2.2 · 2.3
 
 ## Verification
