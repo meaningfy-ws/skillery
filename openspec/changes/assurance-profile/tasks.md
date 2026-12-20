@@ -40,7 +40,7 @@ Tests are in `tests/test_assurance_profile.py` (T) unless named; each is written
   Files: `scaffold.sh`, `root/quality-profile.toml.tmpl`, T
   Tests: `test_profile_records_archetype_and_tier[tier]` (`tomllib`),
   `test_registry_copy_matches_the_skill`, `test_no_profile_for_doc_only_or_minimal`.
-- [ ] 2.4 Existing files · D-6 · small 35
+- [x] 2.4 Existing files · D-6 · small 35
   Files: `scaffold.sh`, T
   Tests: `test_conflicting_flag_is_refused`, `test_existing_tier_is_used_without_flag`,
   `test_unreadable_tier_is_refused`, `test_overrides_print_a_note`,

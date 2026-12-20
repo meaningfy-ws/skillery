@@ -142,6 +142,18 @@ case "$ASSURANCE" in
 esac
 [[ "$ASSURANCE_SET" -eq 1 && ( "$ARCHETYPE" == "doc-only" || "$MINIMAL" -eq 1 ) ]] \
   && { echo "ERROR: --assurance does not apply to a doc-only repository or --minimal." >&2; exit 2; }
+# An existing profile (design D-6): its tier is used when no flag is given; another tier is refused.
+PROFILE="$TARGET/quality-profile.toml"
+if [[ -f "$PROFILE" && "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]]; then
+  existing="$(sed -n -E 's/^tier = "(script|standard|critical)"$/\1/p' "$PROFILE")"
+  [[ -n "$existing" ]] || { echo "ERROR: quality-profile.toml has no readable tier: expected the line tier = \"script|standard|critical\"." >&2; exit 2; }
+  if [[ "$ASSURANCE_SET" -eq 1 && "$ASSURANCE" != "$existing" ]]; then
+    echo "ERROR: quality-profile.toml says tier $existing but --assurance says $ASSURANCE; edit the profile or drop the flag." >&2; exit 2
+  fi
+  ASSURANCE="$existing"
+  grep -q '^\[\[override\]\]' "$PROFILE" \
+    && echo "NOTE: quality-profile.toml has [[override]] tables: move their targets between CHECKS and ADVISORY in the Makefile by hand."
+fi
 if [[ "$ASSURANCE" == "script" ]]; then
   for pair in "--ui-tool:$([[ "$UI_TOOL" != none ]] && echo 1 || echo 0)" "--test-queue:$TEST_QUEUE" \
               "--neo4j:$NEO4J" "--deployable:$DEPLOYABLE"; do
@@ -538,6 +550,11 @@ if [[ "$UI_TOOL" != "none" && "$DRY_RUN" -eq 0 ]]; then
   [[ "$UI_LANG" == "Python" ]] && ui_missing pyproject.toml "pytest-playwright" \
     "the dev dependencies $(sed 's/^ *//; s/,$//' "$UI_PY_DEPS_FILE" | paste -sd' ' -)"
   ui_missing AGENTS.md "$UI_LINE" "the line '- $UI_LINE'"
+fi
+# A kept Makefile whose lists disagree with the tier names what to set (design D-6).
+if [[ "$CODE" -eq 1 && "$DRY_RUN" -eq 0 ]]; then
+  { grep -qxF "CHECKS = $CHECKS_LIST" "$TARGET/Makefile" && grep -qxF "ADVISORY = $ADVISORY_LIST" "$TARGET/Makefile"; } \
+    || echo "  WARNING: Makefile was kept with other gate lists: set CHECKS = $CHECKS_LIST and ADVISORY = $ADVISORY_LIST"
 fi
 [[ "$PRODUCT" -eq 1 && "$NEO4J" -eq 1 ]] && scaffold_neo4j_generators
 

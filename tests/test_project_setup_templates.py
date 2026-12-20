@@ -1112,3 +1112,102 @@ def test_no_profile_for_doc_only_or_minimal(tmp_path, extra):
     assert done.returncode == 0, done.stdout + done.stderr
     assert not (tmp_path / "quality-profile.toml").exists()
     assert not (tmp_path / "scripts/quality/assurance-tiers.tsv").exists()
+
+
+# ---- assurance-profile 2.4: existing profile, Makefile and registry --------------------------------
+
+
+def _profile(target: Path, body: str) -> Path:
+    target.mkdir(parents=True, exist_ok=True)
+    path = target / "quality-profile.toml"
+    path.write_text(body, encoding="utf-8")
+    return path
+
+
+@needs_bash
+def test_conflicting_flag_is_refused(tmp_path):  # INV-4
+    _profile(tmp_path, 'archetype = "product"\ntier = "script"\n')
+    before = _snapshot(tmp_path)
+    done = _assure(tmp_path, "--assurance", "standard", "--skip-existing")
+    assert done.returncode == 2
+    assert "script" in done.stderr and "standard" in done.stderr
+    assert _snapshot(tmp_path) == before
+
+
+@needs_bash
+def test_existing_tier_is_used_without_flag(tmp_path):
+    _profile(tmp_path, 'archetype = "product"\ntier = "script"\n')
+    done = _assure(tmp_path, "--skip-existing")
+    assert done.returncode == 0, done.stdout + done.stderr
+    checks, advisory = _registry_lists("script")
+    rendered = _text(tmp_path / "Makefile")
+    assert (_list_of(rendered, "CHECKS"), _list_of(rendered, "ADVISORY")) == (checks, advisory)
+
+
+@needs_bash
+def test_unreadable_tier_is_refused(tmp_path):
+    _profile(tmp_path, 'archetype = "product"\ntier = "gold"\n')
+    done = _assure(tmp_path, "--skip-existing")
+    assert done.returncode == 2
+    assert 'tier = "script|standard|critical"' in done.stderr
+    assert not (tmp_path / "Makefile").exists()
+
+
+@needs_bash
+def test_overrides_print_a_note(tmp_path):
+    _profile(tmp_path, 'archetype = "product"\ntier = "standard"\n[[override]]\ncheck = "tests"\nlevel = "advisory"\n')
+    done = _assure(tmp_path, "--skip-existing")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "NOTE:" in done.stdout and "[[override]]" in done.stdout
+
+
+@needs_bash
+def test_deleted_profile_is_rewritten_with_warning(tmp_path):  # INV-4
+    assert _assure(tmp_path, "--assurance", "script").returncode == 0
+    (tmp_path / "quality-profile.toml").unlink()
+    done = _assure(tmp_path, "--skip-existing")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert 'tier = "standard"' in _text(tmp_path / "quality-profile.toml")
+    assert "WARNING: Makefile" in done.stdout  # the kept Makefile still holds Script's lists
+
+
+@needs_bash
+@pytest.mark.parametrize("tier", ["script", "standard", "critical"])
+def test_force_rerun_renders_same_lists(tmp_path, tier):  # INV-1
+    assert _assure(tmp_path, "--assurance", tier).returncode == 0
+    first = _text(tmp_path / "Makefile")
+    again = _assure(tmp_path, "--force")
+    assert again.returncode == 0, again.stdout + again.stderr
+    assert _text(tmp_path / "Makefile") == first
+    assert "WARNING" not in again.stdout
+
+
+def _edited_registry(tmp_path: Path, edit) -> dict:
+    rows = TIERS_TSV.read_text(encoding="utf-8").splitlines()
+    registry = tmp_path / "reg" / "tiers.tsv"
+    registry.parent.mkdir()
+    registry.write_text("\n".join(edit(rows)) + "\n", encoding="utf-8")
+    return {"ASSURANCE_TIERS": str(registry)}
+
+
+@needs_bash
+def test_edited_row_moves_list(tmp_path):  # INV-1
+    def lower_layers(rows: list[str]) -> list[str]:  # layers: Standard enforced -> advisory
+        return [r.replace("\tenforced\tenforced\t", "\tadvisory\tenforced\t") if r.startswith("layers\t") else r
+                for r in rows]
+
+    env = _edited_registry(tmp_path, lower_layers)
+    out = tmp_path / "out"
+    assert _assure(out, env=env).returncode == 0
+    rendered = _text(out / "Makefile")
+    assert "check-architecture" not in _list_of(rendered, "CHECKS")
+    assert "check-architecture" in _list_of(rendered, "ADVISORY")
+
+
+@needs_bash
+def test_removed_row_leaves_lists(tmp_path):  # INV-1
+    env = _edited_registry(tmp_path, lambda rows: [r for r in rows if not r.startswith("layout\t")])
+    out = tmp_path / "out"
+    assert _assure(out, env=env).returncode == 0
+    rendered = _text(out / "Makefile")
+    assert "check-layout" not in _list_of(rendered, "CHECKS") + _list_of(rendered, "ADVISORY")
