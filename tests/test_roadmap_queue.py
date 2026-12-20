@@ -88,7 +88,7 @@ def test_inv1_items_are_exactly_the_startable_ones(specs):
             expected.add((id_, "ready"))
         if st_ == "delivering" and group != "deferred-epics" and set(after) <= archived:
             expected.add((id_, "next"))
-        if st_ == "delivered-accept":
+        if st_ in ("delivered-accept", "delivered-other"):
             expected.add((id_, "close"))
     assert {(i.id, i.kind) for i in result.items} == expected
     assert len(result.items) == len(expected)
@@ -108,7 +108,17 @@ def test_inv1_items_are_exactly_the_startable_ones(specs):
 
 def test_a_delivered_dependency_is_not_ready():
     specs = [("a", "delivered-other", "normal", []), ("b", "gated", "normal", ["a"])]
-    assert _items(specs).items == []
+    assert [(i.id, i.kind) for i in _items(specs).items] == [("a", "close")]
+
+
+def test_a_delivered_epic_is_offered_whatever_its_next_says():
+    """#750: hand-overs whose Next read "Archive:", "The close:" or "Docs stage decided" got no item."""
+    for next_text in ("Archive: accepted, no docs owed.", "The close: write the report.", "Docs stage decided."):
+        with tempfile.TemporaryDirectory() as tmp:
+            doc = _build(Path(tmp), [("a", "delivered-other", "normal", [])])
+            (Path(tmp) / "openspec/changes/a/handover.md").write_text(_note(next_text))
+            items = queue.startable(Path(tmp), doc, derive.changes(Path(tmp))).items
+        assert [i.line() for i in items] == ["a close - close"], next_text
 
 
 def test_a_gated_epic_after_an_archived_one_is_ready():
