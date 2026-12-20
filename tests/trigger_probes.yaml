@@ -471,3 +471,12 @@ probes:
   - probe: "write the decision email the client will answer next week"
     expect: executive-communication
     near_miss_of: live-conversation
+  # living-specification 1.4 (D-1): the fit test and the read-back; archive and the EPIC are the neighbours'.
+  - probe: "a new requirement came in: does it fit our architecture or does it need an architecture shape first?"
+    expect: living-specification
+  - probe: "archive this change and groom the merged specs"
+    expect: spec-stewardship
+    near_miss_of: living-specification
+  - probe: "write the EPIC for this seed and derive its plan"
+    expect: epic-planning
+    near_miss_of: living-specification

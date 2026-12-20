@@ -42,6 +42,22 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 1 | [`test-setup-lanes`](../../openspec/changes/archive/2026-12-20-test-setup-lanes/) | — | none | archived 2026-12-20 | — | Hypothesis profiles per test lane and a characterisation lane. |
 | 1 | [`assurance-profile`](../../openspec/changes/archive/2026-12-20-assurance-profile/) | — | none | archived 2026-12-20 | — | An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier. |
 
+## One source for requirements and architecture
+
+- 2026-12-20 (main session default, shown to the owner): five EPICs shaped from the two handovers of 19 December 2026 (modelling and architecture toolkit, living specification), each with a gated PLAN; every decision in them is a main session default until the owner confirms it.
+- cross-check 2026-12-20 (the five EPICs): 4 clashes and 7 minor points; fixed in the EPICs. `generated-views` now starts after `source-changes`.
+- 2026-12-20 (owner): go on the round 2 proposal. The use case stays in `openspec/specs/` (no link); a planned row sits beside the present row of the same id; the read-back is checked against a readers list; one fixture project serves the four EPICs. The guard's fix for archive moves is PR #767, outside these EPICs. Second cross-check: 5 clashes and 8 minor points, fixed in the EPICs.
+
+### Normal priority EPICs
+
+| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
+|---|---|---|---|---|---|---|
+| 1 | [`living-specification`](../../openspec/changes/living-specification/proposal.md) | — | none | delivered | — | One small skill for the framework: what is source and what is a view, the three statuses, the four lifetimes, the read-back and the fit test. |
+| 2 | [`architecture-records`](../../openspec/changes/architecture-records/proposal.md) | — | `living-specification` | gated 9.1 | — | Architecture records as checked tables in the project's `architecture/` folder: one table per kind, stable ids, status, read-back and confirmation per row. |
+| 3 | [`use-case-requirements`](../../openspec/changes/use-case-requirements/proposal.md) | MEDIUM | `living-specification`, `architecture-records` | gated 9.0 | — | The use case is the requirement: one file is both the use case and the OpenSpec spec, with a stable id per scenario. |
+| 4 | [`source-changes`](../../openspec/changes/source-changes/proposal.md) | — | `architecture-records`, `use-case-requirements`, `integrity-guard` | gated 9.15 | — | A change edits the source on its branch: planned rows name the change, one archive step makes them present, and the guard watches the source. |
+| 5 | [`generated-views`](../../openspec/changes/generated-views/proposal.md) | — | `architecture-records`, `use-case-requirements`, `source-changes` | gated 9.1 | — | Views generated from the source: use cases in the docs site and the import contracts from the components table. |
+
 ## Deferred while development is halted
 
 - 2026-12-17 (owner): `template-split` and `vault-lifecycle-method` deferred; neither has a change folder. Their `starts_after` EPICs are archived, so they start after none.
@@ -85,12 +101,19 @@ flowchart LR
     n11["rules-to-checks<br/>gated 8.9"]
     n12["mutation-on-changed-code<br/>gated 9.0"]
   end
-  subgraph g2["Deferred while development is halted"]
-    n13["reference-graph<br/>candidate"]
-    n14["roadmap-dates<br/>gated 9.2"]
-    n15["commercial-portfolio<br/>deferred, stage 1 of 5"]
-    n16["template-split<br/>candidate"]
-    n17["vault-lifecycle-method<br/>candidate"]
+  subgraph g2["One source for requirements and architecture"]
+    n13["living-specification<br/>delivered"]
+    n14["architecture-records<br/>gated 9.1"]
+    n15["use-case-requirements<br/>gated 9.0"]
+    n16["source-changes<br/>gated 9.15"]
+    n17["generated-views<br/>gated 9.1"]
+  end
+  subgraph g3["Deferred while development is halted"]
+    n18["reference-graph<br/>candidate"]
+    n19["roadmap-dates<br/>gated 9.2"]
+    n20["commercial-portfolio<br/>deferred, stage 1 of 5"]
+    n21["template-split<br/>candidate"]
+    n22["vault-lifecycle-method<br/>candidate"]
   end
   n6 --> n7
   n6 --> n8
@@ -99,6 +122,15 @@ flowchart LR
   n10 --> n11
   n8 --> n11
   n10 --> n12
+  n13 --> n14
+  n13 --> n15
+  n14 --> n15
+  n14 --> n16
+  n15 --> n16
+  n7 --> n16
+  n14 --> n17
+  n15 --> n17
+  n16 --> n17
 ```
 
 ## Relative appetite
@@ -126,10 +158,16 @@ gantt
   contracts-in-code · waiting for integrity-guard, stage 1 of 4 :t10, 345600, 1d
   rules-to-checks · gated 8.9 :t11, 432000, 3d
   mutation-on-changed-code · gated 9.0 :t12, 432000, 1d
+  section One source for requirements and architecture
+  living-specification · delivered :active, t13, 0, 1d
+  architecture-records · gated 9.1 :t14, 86400, 1d
+  use-case-requirements · gated 9.0 :t15, 172800, 3d
+  source-changes · gated 9.15 :t16, 432000, 1d
+  generated-views · gated 9.1 :t17, 518400, 1d
   section Deferred while development is halted
-  reference-graph · candidate :t13, 0, 1d
-  roadmap-dates · gated 9.2 :t14, 0, 3d
-  commercial-portfolio · deferred, stage 1 of 5 :t15, 0, 5d
-  template-split · candidate :t16, 0, 5d
-  vault-lifecycle-method · candidate :t17, 0, 3d
+  reference-graph · candidate :t18, 0, 1d
+  roadmap-dates · gated 9.2 :t19, 0, 3d
+  commercial-portfolio · deferred, stage 1 of 5 :t20, 0, 5d
+  template-split · candidate :t21, 0, 5d
+  vault-lifecycle-method · candidate :t22, 0, 3d
 ```
