@@ -18,3 +18,7 @@ Run 2026-12-20 on fresh skeletons scaffolded from this branch (`scaffold.sh -p o
 | Ratchet: unlisted module `fresh` | pass | exit 2, `[no-untyped-def]` |
 
 Logs: `/tmp/st-accept/logs/`, `/tmp/st-accept/*.gate.log`. Two first-run failures, each a `D-n` in `decisions-log.md` with a fix task in `tasks.md` (2.11, 2.12), both now passing; re-run logs: `/tmp/st-accept2/`.
+
+## Verdict
+
+Accepted 2026-12-20. Close PR #730 merged with every criterion of `acceptance-report.md` reading pass. Taken as the owner's `accept strict-typing` under the standing instruction of 2026-12-19/20 ("i want them impemened by the bot a-z", extended by "accept all").

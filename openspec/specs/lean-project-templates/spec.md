@@ -176,3 +176,104 @@ prose budget, so the profile is documented in the header of `test-control.mk` (D
 #### Scenario: A doc-only repository asks for the queue
 - **WHEN** a doc-only repository is scaffolded with `--test-queue`
 - **THEN** the scaffold exits 2 and says the option needs a Python package
+
+### Requirement: The scaffold checks types strictly with one checker
+A scaffolded Python repository SHALL run mypy in strict mode with the Pydantic plugin over its
+package and its `tests/` folder through `make typecheck`, and SHALL print each type error as one
+line. Test functions MAY stay unannotated. Pyright SHALL be configured only for the editor's
+syntax, import and undefined-name diagnostics and SHALL give no type verdict. A fresh skeleton
+SHALL pass `make check-all` under this configuration (strict-typing DEC-1, DEC-2, DEC-3).
+
+#### Scenario: A function without annotations
+- **WHEN** a package module defines `def total(lines): return sum(lines)` and the developer runs `make typecheck`
+- **THEN** it fails, and mypy prints one error line naming the file, the line and `no-untyped-def`
+
+#### Scenario: A type error in a test module
+- **WHEN** a test passes an `int` where a `str` parameter is declared
+- **THEN** `make typecheck` fails
+
+#### Scenario: An unannotated test function
+- **WHEN** a test function has no annotations and no other defect
+- **THEN** `make typecheck` passes
+
+#### Scenario: The editor gives no type verdict
+- **WHEN** the editor diagnostics are read for a module holding a function without annotations
+- **THEN** they report no type error
+
+#### Scenario: A fresh skeleton
+- **WHEN** a product or a library is scaffolded and the developer runs `make install` then `make check-all`
+- **THEN** every check passes
+
+### Requirement: The project's Checks block names the type check as a narrow check
+The `AGENTS.md` template's Narrow checks row SHALL name the type check of the edited modules
+(`uv run mypy <edited modules>`) beside the edited tests and lint (strict-typing DEC-4).
+
+#### Scenario: A builder brief takes its narrow checks
+- **WHEN** a lead copies the narrow checks of a freshly scaffolded repository into a brief
+- **THEN** they include the type check of the edited modules
+
+### Requirement: An existing repository adopts strict typing by ratchet
+`project-setup`'s modernisation reference SHALL state that an existing repository adopts the
+strict template by one override section that lists the modules not yet clean and relaxes the
+strict flags one by one; a module SHALL leave the list in the change that makes it clean, and a
+new module SHALL never be listed (strict-typing DEC-7).
+
+#### Scenario: A listed module
+- **WHEN** a module in the ratchet list holds a function without annotations
+- **THEN** `make typecheck` passes
+
+#### Scenario: A new module
+- **WHEN** a module not in the list holds a function without annotations
+- **THEN** `make typecheck` fails
+
+### Requirement: Each test lane runs a named Hypothesis profile
+
+The scaffold's `tests/conftest.py` SHALL register three Hypothesis profiles, `dev` (25 examples),
+`gate` (100 examples, derandomised) and `tester` (1000 examples), each without a deadline, and
+SHALL load `dev` as the default. `make test` SHALL pass `--hypothesis-profile=gate`; no other lane
+SHALL pass a profile. The profile SHALL be chosen by the flag, never by an environment variable.
+Answers gap G5 of the seed.
+
+#### Scenario: The full gate runs the same examples twice
+
+- **WHEN** a freshly scaffolded repository with one property test runs that test twice with the
+  profile flag that `make test` passes
+- **THEN** the flag is `--hypothesis-profile=gate`, and both runs try the same 100 examples
+
+#### Scenario: The fast lanes and a bare run use the dev profile
+
+- **WHEN** the same property test runs with no profile flag, as in `make test-fast` or a narrow check
+- **THEN** it tries 25 examples, and no lane recipe but that of `make test`, in the Makefile or in
+  `test-control.mk`, carries `--hypothesis-profile`
+
+#### Scenario: The tester names its own profile
+
+- **WHEN** the property test runs with `--hypothesis-profile=tester`
+- **THEN** it tries 1000 examples
+
+### Requirement: A characterisation lane pins behaviour during a modernisation
+
+The scaffold SHALL stamp the `characterisation` marker on every test under
+`tests/characterisation/`, register the marker in `pytest.ini`, and offer the lane
+`make test-characterisation`. `make test` SHALL run these tests; `make test-fast` and
+`make test-changed` SHALL NOT select them. The modernisation reference SHALL make the pin the first
+step of the plan and SHALL say that at the close each golden file becomes a scenario test or is
+deleted with a decision id. Answers gap G7 of the seed.
+
+#### Scenario: A pin is selected by its own lane and not by the fast lanes
+
+- **WHEN** a scaffolded repository holds `tests/characterisation/test_pin.py` and a unit test
+- **THEN** the selection `characterisation and not unit` collects the pin, and the selection of
+  `make test-fast` does not
+
+#### Scenario: Every other lane is unchanged
+
+- **WHEN** a repository without `test-control.mk` dry-runs each test lane
+- **THEN** each dry run equals the recorded one, and only `test` and `test-characterisation`
+  differ from before this change
+
+#### Scenario: The modernisation plan starts with the pin
+
+- **WHEN** a reader opens section *2. Plan* of `modernizing-existing-projects.md`
+- **THEN** step 1 is the pin in `tests/characterisation/`, and it names the close: each golden
+  file becomes a scenario test or is deleted with a decision id

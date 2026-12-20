@@ -13,7 +13,6 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`live-conversation`](../../openspec/changes/live-conversation/proposal.md) | MEDIUM | none | delivered | — | One core skill for how a lead agent talks with a person: result first, a picture before prose, open questions, a proposed picture to correct, one decision round, short confirmations. Rebases on `shape-kinds`. |
 | 1 | [`model-behaviour`](../../openspec/changes/model-behaviour/proposal.md) | SMALL | none | delivered | — | The model marks where consistency lives (aggregate root, value object, invariant with an id) and the five-rung constraint ladder, with what LinkML 1.12.1 renders stated. Rebases on `shape-kinds`. |
 
 ### Implemented EPICs
@@ -22,6 +21,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 |---|---|---|---|---|---|---|
 | 1 | [`epic-portfolio-review`](../../openspec/changes/archive/2026-12-17-epic-portfolio-review/) | LARGE | none | archived 2026-12-17 | — | Review all open EPICs together against the repository's facts: clusters, overlaps, merges and deferrals on the owner's decision. |
 | 1 | [`shape-kinds`](../../openspec/changes/archive/2026-12-20-shape-kinds/) | — | none | archived 2026-12-20 | — | A shape names its kind (architecture, modelling, development or general), its success measure and its demo; the PLAN names the records it touches; a lint fails a missing kind. |
+| 1 | [`live-conversation`](../../openspec/changes/archive/2026-12-20-live-conversation/) | MEDIUM | none | archived 2026-12-20 | — | One core skill for how a lead agent talks with a person: result first, a picture before prose, open questions, a proposed picture to correct, one decision round, short confirmations. Rebases on `shape-kinds`. |
 
 ## Contracts and verification for agentic coding
 
@@ -32,9 +32,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`strict-typing`](../../openspec/changes/strict-typing/proposal.md) | SMALL | none | delivered | — | Strict types as a gate in the scaffold: one checker, one line per error. |
-| 1 | [`test-setup-lanes`](../../openspec/changes/test-setup-lanes/proposal.md) | — | none | delivered | — | Hypothesis profiles per test lane and a characterisation lane. |
-| 1 | [`assurance-profile`](../../openspec/changes/assurance-profile/proposal.md) | — | none | delivering stage 2 of 3 | — | An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier. |
+| 1 | [`assurance-profile`](../../openspec/changes/assurance-profile/proposal.md) | — | none | delivered | — | An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier. |
 
 ### Normal priority EPICs
 
@@ -46,6 +44,13 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 3 | [`contracts-in-code`](../../openspec/changes/contracts-in-code/proposal.md) | — | `integrity-guard` | waiting for integrity-guard, stage 1 of 4 | — | Design by contract in a new small skill: contracts in code, decided per project. |
 | 4 | [`rules-to-checks`](../../openspec/changes/rules-to-checks/proposal.md) | MEDIUM | `contracts-in-code`, `port-contract-tests` | shaped | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
 | 4 | [`mutation-on-changed-code`](../../openspec/changes/mutation-on-changed-code/proposal.md) | — | `contracts-in-code` | shaped | — | Mutation on changed code, run by the tester in the Critical tier. |
+
+### Implemented EPICs
+
+| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
+|---|---|---|---|---|---|---|
+| 1 | [`strict-typing`](../../openspec/changes/archive/2026-12-20-strict-typing/) | SMALL | none | archived 2026-12-20 | — | Strict types as a gate in the scaffold: one checker, one line per error. |
+| 1 | [`test-setup-lanes`](../../openspec/changes/archive/2026-12-20-test-setup-lanes/) | — | none | archived 2026-12-20 | — | Hypothesis profiles per test lane and a characterisation lane. |
 
 ## Deferred while development is halted
 
@@ -76,13 +81,13 @@ flowchart LR
   subgraph g0["Now"]
     n0["epic-portfolio-review<br/>archived 2026-12-17"]
     n1["shape-kinds<br/>archived 2026-12-20"]
-    n2["live-conversation<br/>delivered"]
+    n2["live-conversation<br/>archived 2026-12-20"]
     n3["model-behaviour<br/>delivered"]
   end
   subgraph g1["Contracts and verification for agentic coding"]
-    n4["strict-typing<br/>delivered"]
-    n5["test-setup-lanes<br/>delivered"]
-    n6["assurance-profile<br/>delivering stage 2 of 3"]
+    n4["strict-typing<br/>archived 2026-12-20"]
+    n5["test-setup-lanes<br/>archived 2026-12-20"]
+    n6["assurance-profile<br/>delivered"]
     n7["integrity-guard<br/>gated 9.0"]
     n8["port-contract-tests<br/>gated 9.1"]
     n9["conformance-and-drift<br/>gated 9.1"]
@@ -119,12 +124,12 @@ gantt
   section Now
   epic-portfolio-review · archived 2026-12-17 :done, t0, 0, 5d
   shape-kinds · archived 2026-12-20 :done, t1, 0, 1d
-  live-conversation · delivered :active, t2, 0, 3d
+  live-conversation · archived 2026-12-20 :done, t2, 0, 3d
   model-behaviour · delivered :active, t3, 0, 2d
   section Contracts and verification for agentic coding
-  strict-typing · delivered :active, t4, 0, 2d
-  test-setup-lanes · delivered :active, t5, 0, 1d
-  assurance-profile · delivering stage 2 of 3 :active, t6, 0, 1d
+  strict-typing · archived 2026-12-20 :done, t4, 0, 2d
+  test-setup-lanes · archived 2026-12-20 :done, t5, 0, 1d
+  assurance-profile · delivered :active, t6, 0, 1d
   integrity-guard · gated 9.0 :t7, 86400, 3d
   port-contract-tests · gated 9.1 :t8, 86400, 1d
   conformance-and-drift · gated 9.1 :t9, 345600, 1d
