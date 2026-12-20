@@ -22,7 +22,7 @@ finding reads as a constraint.
 ## 2. Plan: least risk first
 
 1. Pin behaviour: golden files of each public entrypoint's output in `tests/characterisation/`;
-   at the close each becomes a scenario test or is deleted.
+   at close each becomes a scenario test or is deleted with a decision id.
 2. Additive files that touch nothing (configs, a permissive `.importlinter`, `LICENSE`,
    `CHANGELOG.md`, `.claude/`, CI): one `--skip-existing` run.
 3. The spine; the modernization itself is then a change.
