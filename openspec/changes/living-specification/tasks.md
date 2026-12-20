@@ -35,7 +35,7 @@ No impact lines (`design.md` Context). `small <n>`: estimated added lines outsid
 
 ## 2. Stage 2: the neighbours cite
 
-- [ ] 2.1 Point seed intake to the fit test · D-5 · DEC-4 · DEC-10 · small 2
+- [x] 2.1 Point seed intake to the fit test · D-5 · DEC-4 · DEC-10 · small 2
   Files: `skills/epic-planning/references/seed-intake.md`
   Steps: `wc -c`; D-5's rewording and cut; `wc -c`.
   Keep: every elicitation rule, the Q&A format. Done when: not larger (INV-3), `make lint` green.

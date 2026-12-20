@@ -11,7 +11,8 @@ How `epic-planning` turns messy human input into a shaped EPIC without losing th
 - **Existing-codebase analysis** (brownfield) — what already exists and constrains the change;
   optionally gathered with GitNexus (`gitnexus_query`, `gitnexus_context`).
 
-Enumerate what you read, out loud, so the human can correct the input set before you elicit.
+List what you read, so the human can correct the input set, then run the fit test of
+`living-specification` and write its `fit:` line to `inputs/qa.md`; then elicit.
 
 ## Elicitation discipline
 
@@ -22,7 +23,6 @@ Enumerate what you read, out loud, so the human can correct the input set before
   the gaps still open in the EPIC as assumptions for the developer; send no further round.
 - Make **no silent assumptions** (Human Sovereignty). If something cannot be decided now, park it as
   an Open Question in the PLAN's `design.md`, not a guess.
-- This maps to `/opsx:explore`; reference that command, don't restate it.
 
 ## Archiving the seeds (traceability, never deleted)
 
