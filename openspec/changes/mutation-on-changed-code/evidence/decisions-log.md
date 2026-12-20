@@ -8,3 +8,4 @@
 - 2026-12-20 · D-7 · SM-4's baseline is the merge base, not 4.4.0 · `contracts-in-code` and `test-setup-lanes` add brief lines first
 - 2026-12-20 · D-2 · an own `tests/test_mutate_changed.py`, no import from `tests/changed.py` · `strict-typing` and `assurance-profile` edit those files
 - cross-check 2026-12-20: 6 clashes; fixed in D-6, D-7, D-2 anti-patterns, INV-1 to INV-5 (Kind, Home), S-3, `tests/test_mutate_changed.py`
+- 2026-12-20 · closing round · answered, all recommendations accepted (owner 2026-12-20: accept all)
