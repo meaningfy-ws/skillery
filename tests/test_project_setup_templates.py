@@ -840,7 +840,7 @@ def test_a_test_under_tests_e2e_gets_the_e2e_marker_from_its_folder(tmp_path):
     assert "test_probe" not in collected("unit")
 
 
-def test_pyproject_template_configures_pyright_for_the_diagnostics_reader():
+def test_pyproject_template_keeps_the_pyright_table_with_checking_off_for_serena():
     import tomllib
 
     text = _text(TPL / "root/pyproject.toml.tmpl")
@@ -853,7 +853,7 @@ def test_pyproject_template_configures_pyright_for_the_diagnostics_reader():
     pyright = tomllib.loads(text)["tool"]["pyright"]
     assert pyright["include"] == ["mypkg", "tests"]
     assert pyright["pythonVersion"] == "3.12"
-    assert pyright["typeCheckingMode"] == "basic"
+    assert pyright["typeCheckingMode"] == "off"  # mypy is the one checker (INV-2)
 
 
 STRICT_MYPY_LINES = (
