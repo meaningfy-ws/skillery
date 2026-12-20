@@ -131,8 +131,9 @@ def test_modernizing_plan_step_ends_with_the_ratchet_asset():
 
 
 def test_changelog_names_the_type_ignore_reason_risk():
-    unreleased = _text(ROOT / "CHANGELOG.md").split("## [Unreleased]", 1)[1].split("\n## [", 1)[0]
-    assert "type: ignore" in unreleased and "QUALITY_VERSION" in unreleased
+    """The strict-typing change ships in the first release after 4.4.0, released or not."""
+    since = _text(ROOT / "CHANGELOG.md").split("## [Unreleased]", 1)[1].split("\n## [4.4.0]", 1)[0]
+    assert "type: ignore" in since and "QUALITY_VERSION" in since
 
 
 def test_narrow_checks_row_names_mypy_on_the_edited_modules():

@@ -14,8 +14,18 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
-- assurance-profile: choose a project's assurance tier; `scaffold.sh --assurance`.
 - integrity-guard: `make check-integrity` fails a weakened test, scenario, contract or gate without a decision id.
+
+## [4.5.0] - 2026-12-20
+
+### Action required
+
+- Spine repositories: every active change's `proposal.md` must name its kind (`architecture`, `modelling`, `development` or `general`), or `make lint` fails on the new `shape_kind` check.
+- Scaffolded repositories: after raising `QUALITY_VERSION`, give each `# type: ignore[<code>]` a reason (`  # -- <reason>`), or `make check-semgrep` fails.
+
+### Added
+
+- assurance-profile: choose a project's assurance tier; `scaffold.sh --assurance`. Existing repositories get warnings only.
 - live-conversation: you can now have a lead agent report the result first, ask open questions while no options exist, show a picture to correct, ask decision questions with one recommended option, and confirm what it understood in numbered claims.
 
 ### Changed
