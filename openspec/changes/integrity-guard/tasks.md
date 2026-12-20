@@ -17,7 +17,7 @@ S = `skills/project-setup/assets/templates/quality/check_test_integrity.py`; T =
   Tests: `test_untracked_feature_is_found`; one case per K6 file (a nested `conftest.py` and
   `scripts/quality/check_test_integrity.py` included) changed and deleted, each without and with a
   decision line. Keep: 1.1's tests.
-- [ ] 1.3 Tests removed and fewer assertions (K1, K2), riskiest · D-2 · DEC-4 · small 60
+- [x] 1.3 Tests removed and fewer assertions (K1, K2), riskiest · D-2 · DEC-4 · small 60
   Files: S, T
   Tests: `test_removed_assertion_is_found`, `test_renamed_file_removes_its_tests`,
   `test_deleted_file_lists_each_test`, `test_strengthening_is_clean` (INV-2, Hypothesis), a string

@@ -176,3 +176,80 @@ def test_unchanged_k6_file_is_clean(tmp_path):
     make_repo(tmp_path, {"ruff.toml": "a = 1\n"})
     commit(tmp_path, "other", {"README.md": "z\n"})
     assert run(tmp_path, "develop") == (0, [], "")
+
+
+# --- 1.3 tests removed and fewer assertions (K1, K2) ---------------------------------------------
+
+NO = "no decision line names this path"
+TWO = "def test_a():\n    assert 1\n    assert 2\n\n\ndef test_b():\n    assert 1\n"
+
+
+def test_removed_assertion_is_found(tmp_path):
+    make_repo(tmp_path, {"tests/unit/test_o.py": TWO})
+    commit(tmp_path, "weaken", {"tests/unit/test_o.py": TWO.replace("    assert 2\n", "")})
+    assert run(tmp_path, "develop")[1] == [f"tests/unit/test_o.py:1: assertions 2 -> 1: test_a: {NO}"]
+
+
+def test_removed_test_is_found_with_its_base_line(tmp_path):
+    make_repo(tmp_path, {"tests/unit/test_o.py": TWO})
+    commit(tmp_path, "drop", {"tests/unit/test_o.py": "def test_a():\n    assert 1\n    assert 2\n"})
+    assert run(tmp_path, "develop")[1] == [f"tests/unit/test_o.py:6: test removed: test_b: {NO}"]
+
+
+def test_renamed_file_removes_its_tests(tmp_path):
+    make_repo(tmp_path, {"tests/unit/test_o.py": TWO})
+    git(tmp_path, "mv", "tests/unit/test_o.py", "tests/unit/test_p.py")
+    commit(tmp_path, "rename")
+    assert run(tmp_path, "develop")[1] == [
+        f"tests/unit/test_o.py:1: test removed: test_a: {NO}",
+        f"tests/unit/test_o.py:6: test removed: test_b: {NO}"]
+
+
+def test_deleted_file_lists_each_test(tmp_path):
+    make_repo(tmp_path, {"tests/a_test.py": "class TestX:\n    def test_m(self):\n        assert 1\n\n"
+                                            "    def helper(self):\n        pass\n\n\ndef test_f():\n    assert 1\n"})
+    commit(tmp_path, "delete", remove=["tests/a_test.py"])
+    assert run(tmp_path, "develop")[1] == [f"tests/a_test.py:2: test removed: TestX.test_m: {NO}",
+                                           f"tests/a_test.py:9: test removed: test_f: {NO}"]
+
+
+def test_assertion_forms_are_counted_by_ast_not_text(tmp_path):
+    base = ('def test_a(self):\n    with pytest.raises(ValueError):\n        pass\n    self.assertEqual(1, 1)\n'
+            '    assert 1\n')
+    tree = 'def test_a(self):\n    s = "assert assert assert"\n    self.assertEqual(1, 1)\n    assert 1\n'
+    make_repo(tmp_path, {"tests/test_o.py": base})
+    commit(tmp_path, "swap", {"tests/test_o.py": tree})
+    assert run(tmp_path, "develop")[1] == [f"tests/test_o.py:1: assertions 3 -> 2: test_a: {NO}"]
+
+
+def test_unparsable_test_file_exits_2(tmp_path):
+    make_repo(tmp_path, {"tests/test_o.py": TWO})
+    commit(tmp_path, "break", {"tests/test_o.py": "def test_a(:\n"})
+    code, out, err = run(tmp_path, "develop")
+    assert (code, out) == (2, [])
+    assert "tests/test_o.py:1: cannot parse" in err
+
+
+def test_non_utf8_test_file_is_skipped(tmp_path):
+    make_repo(tmp_path, {"tests/test_o.py": TWO})
+    Path(tmp_path, "tests/test_o.py").write_bytes(b"\xff\xfe")
+    assert run(tmp_path, "develop") == (0, [], "")
+
+
+def test_non_test_python_file_is_ignored(tmp_path):
+    make_repo(tmp_path, {"src/a.py": TWO})
+    commit(tmp_path, "gone", remove=["src/a.py"])
+    assert run(tmp_path, "develop") == (0, [], "")
+
+
+@settings(max_examples=60, deadline=None)
+@given(bodies=st.lists(st.tuples(st.integers(0, 3), st.integers(0, 2)), min_size=1, max_size=4),
+       added=st.integers(0, 2))
+def test_strengthening_is_clean(bodies, added):
+    """INV-2: more tests, or more assertions in a test, is never a finding."""
+    def source(extra_tests, extra):
+        tests = [f"def test_{i}():\n" + "    assert 1\n" * (n + (extra and more)) + "    pass\n"
+                 for i, (n, more) in enumerate(bodies)]
+        tests += [f"def test_new{i}():\n    pass\n" for i in range(extra_tests)]
+        return "\n\n".join(tests)
+    assert load().findings("tests/test_x.py", source(0, False), source(added, True)) == []
