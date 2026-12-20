@@ -92,13 +92,14 @@ adds that change's `proposal.md` on the same branch, or keeps the rows `draft`.
    Appetite: the first size word (`TINY` to `HUGE`) of the first line under `## Appetite`, else none.
 3. Changed paths: as the guard (diff since the merge base, untracked included); git failures exit 2,
    `check-fit: cannot read: <reason>`.
-4. For each path, sorted: under `architecture/use-cases/`, skip. Under `architecture/`: any `*.csv`
-   directly under `T` always fails; any other file fails unless covered. Under `model/`: fails unless covered.
+4. For each path, sorted: under `architecture/use-cases/`, or `T/use-cases.csv`, skip. Under
+   `architecture/`: any other `*.csv` directly under `T`, or any path under `P`, always fails; any
+   other file fails unless covered. Under `model/`: fails unless covered.
    Covered: the appetite is TINY or SMALL and a line under `## What Changes` holds `ride-along` and
    the path, the file name or its stem as a whole token. Failure line:
    `<path>: needs an architecture shape: <id> is a development change` (`modelling` for `model/`).
-Exit 1 on any line. Because: DEC-6; a ride-along may add a contract field or a slot, a record row
-never.
+Exit 1 on any line. Because: DEC-6; a ride-along may add a contract field or a slot, never a
+record row or a page; a use case's standing row goes with its file (`use-case-requirements`).
 
 ### D-7 Wiring
 `tiers.tsv` row after `records`: `fit	make	check-fit	off	advisory	enforced	Fit of a development change
@@ -122,6 +123,11 @@ Each test file builds its tree in `tmp_path` from constants and, for the guard a
 git repository with `develop` as base, as `tests/test_check_test_integrity.py` does. Tests assert
 path, record, finding text up to the reason, and exit code. The `check_records.py` rule needs LinkML:
 its tests skip without it, as that file's other tests; the acceptance runs them at 1.12.1.
+
+### D-10 Archived spec deltas
+K4's third glob gives way to: the path's parts are `openspec`, `changes`, `<x>`, `specs` and at
+least one more, `<x>` not `archive`. So `openspec/changes/archive/<date>-<id>/specs/...` is no
+finding; the deleted open copy and `openspec/specs/` edits still are, lifted as today. Because: F-3.
 
 ## Algorithm / approach
 
@@ -169,7 +175,7 @@ deterministically: safe to rerun (INV-2).
 | Proposal has no kind | D-6 step 2 | exit 2 naming the change |
 | Two open changes plan one row | git conflict on the line | the second rebases; a row names one change |
 | A realising change named no table, so the archive PR's finding is unlifted | the guard | the lead adds the decision line to the archive commit message |
-| Archive moves still match K4 (F-3) | the guard on the archive PR | stop: `integrity-guard`'s fix (RISK-4) |
+| Archived copies match K4 (F-3) | task 1.4's test | D-10's match |
 
 ## Risks / Trade-offs
 
@@ -178,8 +184,8 @@ Main session defaults, shown to the owner (`inputs/qa.md` Q-10):
 - **RISK-2** `check_test_integrity.py`, `Makefile.tmpl`, `scaffold.sh`, `tiers.tsv` and
   `check_records.py` are edited by five other EPICs. Likely, low. Accepted: the second to land rebases.
 - **RISK-3** A wrong ride-along declaration passes `check-fit`. Possible, medium. Accepted until MA 3.
-- **RISK-4** F-3 stays unfixed, so every archive PR fails the guard. Possible, high. Owned by
-  `integrity-guard`; this plan assumes it fixed.
+- **RISK-4** F-3: every archive PR fails the guard on its archived copies. Certain today, high.
+  Mitigated here: D-10, task 1.4; `integrity-guard` is not edited.
 
 Found while planning, open until the closing round (below):
 - **RISK-5** `living-specification`'s body exceeds 6,144 bytes with D-8's text. Possible, low.

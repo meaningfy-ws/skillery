@@ -25,6 +25,14 @@ a decision line of the branch's own (a commit message since the merge base, or a
 - **WHEN** a branch changes `model/schema.yaml` and no decision line names it
 - **THEN** the guard reports `source changed` for it and exits 1
 
+### Requirement: An archived spec delta is no finding
+The guard's spec rule SHALL match `openspec/changes/<x>/specs/...` only when `<x>` is not `archive`
+and `specs` is the fourth path part (DEC-4).
+
+#### Scenario: The archive copies a delta
+- **WHEN** a branch adds `openspec/changes/archive/2026-12-20-add-cache/specs/cache/spec.md`
+- **THEN** the guard reports no finding for that path
+
 ### Requirement: An accepted decision is never rewritten
 The guard SHALL report `accepted decision rewritten: <ADR id>` for each row of the merge base's
 `decisions.csv` whose status is present when that row changes or is removed, or the prose file its
@@ -88,9 +96,10 @@ folder under it other than `archive` (DEC-8).
 ### Requirement: A development change keeps to its kind
 `check_fit.py [BASE [CHANGE]]`, run by `make check-fit`, SHALL take the change from `CHANGE` or from
 the branch `feature/<id>`; in an open change whose kind is development it SHALL fail each file changed
-under `architecture/` outside `architecture/use-cases/`, naming an architecture shape, and each file
-changed under `model/`, naming a modelling shape, unless a ride-along line under What Changes names
-the file and the appetite is TINY or SMALL, which never exempts a record table; otherwise it SHALL print nothing and exit 0 (DEC-6).
+under `architecture/` outside `architecture/use-cases/` and other than `use-cases.csv`, naming an
+architecture shape, and each file changed under `model/`, naming a modelling shape, unless a
+ride-along line under What Changes names the file and the appetite is TINY or SMALL, which never
+exempts a record table or a page; otherwise it SHALL print nothing and exit 0 (DEC-6).
 
 #### Scenario Outline: The fit of a change
 - **WHEN** change `<id>` of kind `<kind>` and appetite `<appetite>` changes `<file>` with `<declaration>`
@@ -104,6 +113,8 @@ the file and the appetite is TINY or SMALL, which never exempts a record table; 
   | add-cache | development | MEDIUM | `model/customer.yaml` | the same ride-along | 1 | needs a modelling shape |
   | add-cache | development | SMALL | `examples/components.csv` | "`components.csv`: ride-along" | 1 | needs an architecture shape |
   | add-cache | development | SMALL | `architecture/use-cases/order/spec.md` | none | 0 | nothing |
+  | add-cache | development | SMALL | `examples/use-cases.csv` | none | 0 | nothing |
+  | add-cache | development | SMALL | `pages/adr/0003.adoc` | "`0003.adoc`: ride-along" | 1 | needs an architecture shape |
   | shape-api | general | SMALL | `examples/components.csv` | none | 0 | nothing |
 
 #### Scenario: No open change

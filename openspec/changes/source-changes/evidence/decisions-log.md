@@ -21,3 +21,14 @@
   RISK-6 moved to Open Questions, task size units. The proposal's Success measure and Demo stay: the
   EPIC requires them.
 - 2026-12-20, scenario sign-off: skipped (R-0033).
+- 2026-12-20, PLAN revised after the initiative cross-check (`/tmp/claude-1000/single-source-cross-check.md`);
+  each resolution is a main session default, shown to the owner, not the owner's answer.
+  F2: D-6 and the spec exempt `use-cases.csv` as they exempt `architecture/use-cases/`; DEC-6 says
+  so. F4: `integrity-guard` has no task fixing the archive match, so it is this EPIC's: new D-10
+  (the third K4 glob matches only `openspec/changes/<x>/specs/...` with `<x>` not `archive`), task
+  1.4 test-first, a spec requirement, DEC-4 cites D-10; RISK-4, its error row and the no-go line no
+  longer assume `integrity-guard` fixes it; `inputs/qa.md` F-3 is left as recorded (secondary).
+  F6: `check_records.py` dropped from the Starts-after shared-files clause. F8: D-6 fails any path
+  under the pages folder, ride-along or not; task 3.1 and two spec rows. F9: DEC-1 and the outline
+  read "planned once read back, draft until then". Consistent with `generated-views` starting after
+  this EPIC and making `records-flip` run `architecture-derive` (no edit needed here).

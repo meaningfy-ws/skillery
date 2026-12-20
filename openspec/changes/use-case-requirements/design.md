@@ -2,7 +2,7 @@
 
 ## Records touched
 
-`architecture-records` DEC-1 (the use case folder's path); `living-specification` DEC-3 (today's
+`architecture-records` DEC-1 (the use case folder's path), DEC-2, D-3 (`use-cases.csv`); `living-specification` DEC-3 (today's
 homes); `integrity-guard` DEC-4, DEC-5 (finding kind 4, decision lines). No project use case ids:
 proof runs on a fixture (assumption: no pilot project is named).
 
@@ -41,28 +41,28 @@ The system SHALL return a result for each valid request and SHALL keep an audit 
 
 A Blue requirement's metadata line adds `**Refines:** UC-W<n>` and `**Supporting actors:**`; its
 scenarios state realisation deltas only (the DRY rule stands). Minimal guarantees are the THEN of the
-failure scenarios. Because: DEC-2, spike probes 1, 2, 7. So: the templates are this skeleton.
+failure scenarios. The row holds standing only (DEC-12). Because: DEC-2, spike
+probes 1, 2, 7. So: the templates are this skeleton.
 
 ### D-2 The identifier grammar
 `UC-(W<n>|B<n>.<m>).(MS|A<n>|E<step><letter>)`, as the regular expression
 `^UC-(W\d+|B\d+\.\d+)\.(MS|A\d+|E\d+[a-z])$` on the first word of a scenario name. Gherkin tag: `@` plus
 the id. A requirement keeps its use case id for life; a RENAMED delta changes only the words after it.
-Because: DEC-3. So: tests use this expression.
+Because: DEC-3. So: tests use it.
 
 ### D-3 The cockburn reference rewrite, byte-neutral
 `use-cases-cockburn.md` replaces "Numbering and anchors" and "The canonical skeleton" with "The use
-case file" (D-1, D-2 in prose, the link, the 500-character limit, no `####` section headings); the
-mapping's last bullet becomes "Tag each scenario with its scenario id (`@UC-W1.E2a`)". Cut: the
+case file" (D-1, D-2 in prose, the link, the 500-character limit, no `####` section headings, a new
+use case's `use-cases.csv` row); the mapping's last bullet becomes "Tag each scenario with its scenario id (`@UC-W1.E2a`)". Cut: the
 AsciiDoc anchor and doctitle rules, the `index.adoc` lockstep bullet (`openspec list --specs` lists
 the folder). `SKILL.md` line 44 names the `.md` templates.
 Because: DEC-11. So: the skill's prose-budget bytes after are at most before.
 
 ### D-4 The scaffold link
 In `scaffold_openspec`, before the specs README renders (`render` would make `openspec/specs` a
-directory, `scaffold.sh` lines 233, 330), in order: `mkdir -p` the use case folder (so `--no-docs`
-still has a target); when
-`openspec/specs` is absent, `ln -s <relative path> openspec/specs`; when it is a link, keep it; when it
-is a directory, print `NOTE: openspec/specs is a directory; move its specs into the use case folder and
+directory, `scaffold.sh` lines 233, 330), in order: `mkdir -p` the use case folder (a `--no-docs`
+`architecture/` holds only it); `openspec/specs` absent: `ln -s <relative path> openspec/specs`; a
+link: kept; a directory: print `NOTE: openspec/specs is a directory; move its specs into the use case folder and
 link it by hand` and leave it. Then the README renders through the link and says: this is the use case
 folder, the archive merges deltas here, edit only through a change. A dry run creates nothing and
 prints `+ link openspec/specs -> <path>`. Because: DEC-5, PA-1 to PA-4.
@@ -75,13 +75,17 @@ or a broken link, adds nothing. Because: DEC-6, spike probe 8, PA-5, PA-6. So: `
 as is; `findings()` gains the keyword `extra_globs=()`.
 
 ### D-6 The fixture test
-`tests/test_use_case_spec.py` holds only OpenSpec runs, a module skip when `shutil.which("npx")`
-is None: it copies `tests/fixtures/use-case-project/` to `tmp_path`, writes
-`openspec/config.yaml` (`schema: spec-driven`) and each change's `proposal.md`, links `openspec/specs`
-to the use case folder, and runs `npx --yes @fission-ai/openspec@<openspec-version.txt>`.
-`tests/test_use_case_form.py` holds the text tests and `inv1_violations(text)`, D-2's check (duplicate
-id; id not prefixed by its requirement's use case id), never skipped; the spec test imports it.
+`tests/test_use_case_spec.py`: OpenSpec runs only, a module skip without `npx` (`shutil.which`). It
+copies `tests/fixtures/use-case-project/` to `tmp_path`, writes `openspec/config.yaml` (`schema:
+spec-driven`) and each change's `proposal.md`, links `openspec/specs` to the use case folder, runs
+`npx --yes @fission-ai/openspec@<openspec-version.txt>`. `tests/test_use_case_form.py`: the text
+tests and `inv1_violations(text)` (duplicate id; id not prefixed by its requirement's use case id),
+never skipped; the spec test imports it.
 Because: DEC-8, PA-9, PA-12.
+
+### D-7 The row without `refines`
+`records.yaml` UseCase loses `refines`; `check_records.py`'s class-to-relations constant loses UseCase's;
+the fixture `use-cases.csv` loses the column. Because: DEC-12.
 
 ## Algorithm / approach
 
@@ -91,7 +95,6 @@ Nothing runs at a project's run time beyond OpenSpec itself.
 | Don't | Do instead | Why |
 |---|---|---|
 | Write use case sections as `####` headings | Bold labels | parsed as scenarios (RISK-1) |
-| Put the folder path in the guard | Resolve the link | the path is `architecture-records`' |
 
 ## Invariants
 
@@ -121,8 +124,7 @@ All accepted, main session defaults shown to the owner.
 - **RISK-2** A Windows clone turns the link into a file. Low, medium. Accepted.
 - **RISK-3** `architecture` (41 bytes left) is edited by three EPICs. Each offsets its own bytes; this one lands last (DEC-5) and measures on the rebased file.
 - **RISK-4** The archive drops blank lines in the owner's file. High, low. Accepted.
-- **RISK-5** The use case folder inside an Antora module would be read as pages. Mitigated: `architecture-records` DEC-1 places it; D-4 creates the link only.
-- **RISK-6** Scenario ids in projects are checked by no script. Accepted: INV-1's tests cover Skillery's templates and fixture; a project check is no-go.
+- **RISK-6** No script checks a project's scenario ids, or that each use case has its `use-cases.csv` row. Accepted: INV-1's tests cover Skillery's files; the reference states the row rule; a project check is no-go.
 - **RISK-7** An inserted step tempts a renumber. Mitigated by D-2's rule in the reference.
 - **RISK-8** OpenSpec 2.x is not run by the fixture test. Accepted: the pin is 1.4.1; spike probes 2 to 5 ran 2.4.1.
 

@@ -19,3 +19,9 @@
   - PA-12 task 1.1 held two behaviours; mixed test module · fixed: tasks 1.1 to 1.5, D-6 two files
 - 2026-12-20 · gate run 1 · `gate-runner` 8.8/10, 9 gaps · revised: delete cell, spec scenarios, `extra_globs`, PA paths, proposal DEC-2 and DEC-3 point to D-1 and D-2
 - 2026-12-20 · gate run 2 · 9.2/10 pass
+- 2026-12-20 · cross-check revision (PLAN-level; the bet holds) · resolutions are main session defaults, shown to the owner, not the owner's answers (`/tmp/claude-1000/single-source-cross-check.md`):
+  - F1 `--no-docs` keeps `architecture/use-cases/` only · MODIFIED delta `specs/architecture-records/spec.md` "The folder renders where the pages did"; D-4; task 2.4 changes `architecture-records`' `--no-docs` test; Modified Capabilities
+  - F2 a use case's typed fields had two homes · DEC-12 (the file keeps Level, primary actor, Refines; the row keeps standing and `file`; not chosen: the metadata line leaving the file); D-1, D-3, D-7; tasks 1.3, 1.5, 1.6, new 2.7 (changelog now 2.8); MODIFIED "Records are rows of one table per kind" and, because `refines` leaves the table, "Ids and relations"; RISK-6 widened to the row
+  - F10 DEC-10 and task 2.2: the behaviour row of `living-specification`'s table of homes, offset inside its 6,144-byte body
+  - F11a DEC-3 no longer claims `source-changes` and `generated-views` cite its form
+  - byte offsets: What Changes points to `tasks.md`; Why, outline and costs tightened; path aliases `U`, `T` in `tasks.md`; repeated Keep lines folded into the header; RISK-5 dropped (moot: `architecture-records` DEC-1 places the folder outside any Antora module); RISK-9 merged into RISK-6; one anti-pattern row dropped (DEC-6 states it); total 22,528 of 22,528

@@ -3,6 +3,8 @@
 run 1, 2026-12-20, 8.9/10, pass (gate-runner, independent reader; accepted at 8.8, R-0005)
 run 2, 2026-12-20, 9.1/10, pass (planner, inline, the run 1 gaps only)
 
+After run 2, 2026-12-20: `design.md` Invariants (INV-1) and `tasks.md` task 1.5 and Roadmap changed for cross-check findings F7 and F11c (`evidence/decisions-log.md`); no new gate run was made.
+
 ## Run 1 gaps and their handling
 
 - Gap 1, D-6 used the wrong key name: fixed, now `claim_patterns`.

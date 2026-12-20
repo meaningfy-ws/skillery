@@ -2,6 +2,7 @@
 
 - run 1, 2026-12-20, 8.9/10, fail (`gate-runner`, independent reader; gaps 1 to 7)
 - run 2, 2026-12-20, 9.1/10, pass (epic-planner, reading only gaps 1 to 7)
+- After run 2, 2026-12-20: `design.md` D-3 (F11b), `tasks.md` task 4.3 and Roadmap, and `proposal.md` What Changes (F10) changed for the cross-check (`evidence/decisions-log.md`); no new gate run was made.
 
 Scenario sign-off: skipped by the owner's standing rule R-0033 (scenarios are not signed off by the
 owner).

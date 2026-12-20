@@ -1,8 +1,6 @@
 > Derives from: `generated-views` (proposal.md)
 
-Impact, 2026-12-20: no GitNexus run, index stale; new scripts have no caller. Text search: `Makefile.tmpl` `check-architecture` (lines 154-157), `build-docs` (357-360); `scaffold.sh`
-renders (434-437, 588-595). Each task rebases on `develop` first. `small <n>`: added lines outside
-tests and docs. `QT` is `skills/project-setup/assets/templates`; `TPT` is
+Impact, 2026-12-20: no GitNexus run, index stale; new scripts have no caller. Text search: `Makefile.tmpl` `check-architecture`, `build-docs`; `scaffold.sh` renders. `QT` is `skills/project-setup/assets/templates`; `TPT` is
 `tests/test_project_setup_templates.py`.
 
 ## 1. Stage 1: the generated import contracts
@@ -33,14 +31,14 @@ tests and docs. `QT` is `skills/project-setup/assets/templates`; `TPT` is
   Steps: build a package in `tmp_path` from the fixture's names, generate, run `lint-imports` and
   `check_contracts.py`: valid tree, with the chain `billing` to `orders` to `commons`, exits 0;
   `orders` importing `billing` fails naming `c-1-depends-on`; an unclaimed module fails naming
-  the layers contract;
-  `check_contracts.py` exits 0. Skip per D-8. Done when: they pass on import-linter 2.16.
+  the layers contract. Skip per D-8. Done when: they pass on import-linter 2.16.
 
-- [ ] 1.5 Wire the targets and the scaffold · D-5 · DEC-5 · small 8
+- [ ] 1.5 Wire the targets, the flip and the scaffold · D-5 · DEC-5 · DEC-6 · small 9
   Files: `QT/root/Makefile.tmpl`, `skills/project-setup/scripts/scaffold.sh`, `TPT`
-  Steps: write `test_makefile_derives_and_checks_architecture` (`--check` before `lint-imports`) and
-  `test_scaffold_renders_derive_script` (`CODE=1` only); red; edit.
-  Keep: the `check_contracts.py` line. Done when: both pass.
+  Steps: write `test_makefile_derives_and_checks_architecture` (`--check` before `lint-imports`),
+  `test_records_flip_derives_importlinter` (after `flip_records.py`, when `$(COMPONENTS_CSV)`
+  exists), `test_scaffold_renders_derive_script` (`CODE=1` only); red; edit.
+  Keep: the `check_contracts.py` and flip lines. Done when: the three pass.
 
 ## 2. Stage 2: the use case pages
 
@@ -71,7 +69,7 @@ tests and docs. `QT` is `skills/project-setup/assets/templates`; `TPT` is
   Steps: `test_site_shows_each_use_case`: in `tmp_path` a git repository with D-7's files written
   from constants, two folders copied from `use-case-requirements`'
   `tests/fixtures/use-case-project/use-cases/process-request/spec.md`, the source a `file://` URL;
-  build with the pinned packages through `npx`; assert two pages, each `<h1>` and nav text the
+  build through `npx`; assert two pages, each `<h1>` and nav text the
   file's first heading; then an empty folder builds with none. Skip per D-8. Done when: it passes,
   run not skipped, in the stage check.
 
@@ -87,15 +85,17 @@ tests and docs. `QT` is `skills/project-setup/assets/templates`; `TPT` is
   `<!--` in either); red; add the line to each Purpose placeholder.
   Keep: the rest of each template. Done when: the test passes.
 
-- [ ] 2.8 Reword the guardrails reference · D-9 · DEC-10 · small 0
-  Files: `skills/project-setup/references/architecture-guardrails.md`, `tests/test_derive_importlinter.py`
-  Steps: record the skill's prose bytes; write `test_guardrails_names_the_generator`; red; edit;
-  re-measure. Keep: the tiers paragraph, the peer gotcha. Done when: it passes, bytes at most before,
-  `make lint` passes.
+- [ ] 2.8 Make the two prose edits · D-9 · DEC-6 · DEC-10 · small 0
+  Files: `skills/project-setup/references/architecture-guardrails.md`, `tests/test_derive_importlinter.py`,
+  `skills/spec-stewardship/SKILL.md`
+  Steps: record both skills' prose bytes; write `test_guardrails_names_the_generator`; red; edit
+  both, *Records at archive* naming `.importlinter` in a `components.csv` flip's decision line; cut
+  text each skill states twice. Keep: the tiers paragraph, the peer gotcha. Done when: it passes,
+  neither skill grows, `make lint` passes.
 
 - [ ] 2.9 Write the changelog line and validate · DEC-7 · small 2
   Files: `CHANGELOG.md`
-  Steps: one user-language line under `## [Unreleased]`; `make validate`.
+  Steps: one user-language line under `## [Unreleased]`.
   Done when: `make validate` is green.
 
 ## Roadmap
@@ -117,5 +117,4 @@ tests and docs. `QT` is `skills/project-setup/assets/templates`; `TPT` is
 
 ## Verification
 
-`pytest tests/test_derive_importlinter.py tests/test_stage_use_cases.py tests/test_project_setup_templates.py`
-and `make validate` pass.
+The three test files of the tasks pass, and `make validate`.

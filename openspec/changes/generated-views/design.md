@@ -3,12 +3,12 @@
 ## Records touched
 
 `architecture-records` DEC-1 (paths), D-3 (`components.csv`: `id`, `title`, `status`, `package`,
-`depends_on`); `use-case-requirements` D-1 (the use case file). No project ids: proof on fixtures.
+`depends_on`); `use-case-requirements` D-1 (the use case file); `source-changes` D-7 (`records-flip`). No project ids: proof on fixtures.
 
 ## Context
 
-The spike (`evidence/spike.md`, whose probes D-n cite) proved both halves. Projects pin import-linter 2.16 and Antora
-3.1.14; `build/` is git-ignored; CI runs `make build-docs`. PA-n: `evidence/decisions-log.md`.
+The spike (`evidence/spike.md`, whose probes D-n cite) proved both halves. Versions: `proposal.md#success-measure`;
+`build/` is git-ignored; CI runs `make build-docs`.
 
 ## Goals / Non-Goals
 
@@ -37,13 +37,14 @@ One value per indented line, a blank line between sections, a final newline. Bec
 ### D-2 Present and planned rows
 A planned row is only an optional name in the `layers` line; a present row is a plain name, a
 container, and a `forbidden` source or target. Because: import-linter errors on an absent module in
-a `forbidden` contract (probes 6, 7); a planned package may not exist yet. So: a present row whose
-package is missing fails import-linter, which is right.
+a `forbidden` contract (probes 6, 7); a planned package may not exist yet. So: a missing present
+package fails import-linter.
 
 ### D-3 The package form
 `package` is `<root>.<name>`, `<name>` matching `^[a-z_][a-z0-9_]*$`; the name is what the `layers`
 line lists. Because: `layers` names children of the container. So: any other value is an input
-error. A project whose components sit deeper keeps a hand-owned file by recording no component rows.
+error; only the generator checks it (`architecture-records` sets no pattern). A project whose
+components sit deeper keeps a hand-owned file by recording no component rows.
 
 ### D-4 Arguments, modes, exit codes
 `derive_importlinter.py <components.csv> <root> <.importlinter> [--check]`; one pure function
@@ -61,7 +62,9 @@ error. A project whose components sit deeper keeps a hand-owned file by recordin
 `architecture-derive: ## Write .importlinter from components.csv` runs
 `python3 scripts/quality/derive_importlinter.py $(COMPONENTS_CSV) $(PACKAGE_NAME) $(REPO_ROOT)/.importlinter`;
 `check-architecture` runs it with `--check` before `lint-imports`. `scaffold.sh` renders the script
-where `CODE=1`, beside `check_contracts.py`.
+where `CODE=1`. `records-flip` (`source-changes` D-7) then runs
+`$(MAKE) architecture-derive` when `$(COMPONENTS_CSV)` exists. Because: a flip changes the text
+(D-2).
 
 ### D-6 The copy step
 `stage_use_cases.py <use-cases dir> <out dir>` removes and recreates `<out>`; copies each
@@ -90,7 +93,8 @@ python3 docs/stage_use_cases.py architecture/use-cases build/use-cases` and
 ### D-9 The guardrails reference
 The two-step method gains: with present or planned component rows, `make architecture-derive`
 writes `.importlinter` and `code-anatomy.md` is not used; an exception between components is a
-`depends_on` entry; a shared top-level module is a component row.
+`depends_on` entry; a shared top-level module is a component row; only the generator checks the
+`<root>.<name>` form (D-3).
 
 ## Algorithm / approach
 
@@ -104,7 +108,6 @@ depends_on=C-1 C-3`, `C-3 commons present`, `C-4 shipping planned`. Layers line
 |---|---|---|
 | Read the file system to decide what exists | Decide by status | D-2 |
 | Keep hand lines in a generated file | Put the exception in `depends_on` | DEC-4 |
-| Convert Markdown in the copy step | Copy unchanged | DEC-2 |
 
 ## Invariants
 
@@ -118,23 +121,24 @@ depends_on=C-1 C-3`, `C-3 commons present`, `C-4 shipping planned`. Layers line
 
 | Failure mode | How it is detected | Expected handling |
 |---|---|---|
-| No kept row | D-4 | nothing written; check passes unless the marker is present |
-| `id` not `C-<n>` or repeated; `package` not `<root>.<name>` or repeated | D-3 | input error naming the field, exit 1 |
-| `depends_on` id with no row; `status` outside the three | lookup; value test | input error naming the field, exit 1 |
+| No kept row | D-4 | D-4's first case |
+| `id` not `C-<n>` or repeated; `package` not `<root>.<name>` or repeated | D-3 | D-4 input error |
+| `depends_on` id with no row; `status` outside the three | lookup; value test | D-4 input error |
 | `depends_on` lists itself, a planned or draft id | lookup | ignored |
 | Table unreadable or not UTF-8 | `OSError`, `UnicodeDecodeError` | one line, exit 2 |
 | Generated file edited, or table not regenerated | check compare | stale line, exit 1 |
+| The derive fails after a flip | make | `records-flip` exits 1, tables flipped; fix the row, rerun |
 | A present package absent from the code | import-linter | its "does not exist" error fails the target |
 | A top-level module in no row (`config.py`) | `exhaustive` | fails; add a row (D-9) |
 | First write over a hand file with `ignore_imports` | none | overwritten; the diff shows it (DEC-4) |
-| `npx` absent or registry unreachable | D-8 probe | Antora tests skip; copy tests run |
+| `npx` absent or registry unreachable | D-8 probe | D-8: Antora tests skip |
 | Copy step exits non-zero; a use case raises an Asciidoctor warning | collector; DEC-9 | build fails |
 | A link, table or HTML comment in a use case | none: shown raw | RISK-1, DEC-3 |
 
 ## Risks / Trade-offs
 
-RISK-1 to RISK-4 in `proposal.md#risks`, main session defaults shown to the owner. Trade-off: D-3.
+RISK-1 to RISK-5 in `proposal.md#risks`, main session defaults shown to the owner. Trade-off: D-3.
 
 ## Open Questions
 
-None for delivery. DEC-1's cut is listed for the owner at the close.
+None for delivery.

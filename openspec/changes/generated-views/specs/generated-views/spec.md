@@ -23,7 +23,12 @@ A scaffolded project's documentation build SHALL publish one page and one naviga
 - **THEN** each says to use no Markdown links, tables or HTML comments and to cite identifiers
 
 ### Requirement: The import contracts are generated from the components table
-When `components.csv` holds a present or planned row, `derive_importlinter.py` SHALL write the whole `.importlinter` from it: an exhaustive layers contract over the root package listing every present or planned component, one forbidden contract per present component whose `depends_on` omits another present component, naming those, the per-component layers and the domain I/O ban. Without such a row it SHALL leave `.importlinter` untouched.
+When `components.csv` holds a present or planned row, `derive_importlinter.py` SHALL write the whole `.importlinter` from it: an exhaustive layers contract over the root package listing every present or planned component, one forbidden contract per present component whose `depends_on` omits another present component, naming those, the per-component layers and the domain I/O ban. Without such a row it SHALL leave `.importlinter` untouched. `make records-flip` SHALL run the generator after the flip when `components.csv` exists.
+
+#### Scenario: The archive flip regenerates the contracts
+- **GIVEN** a planned component row whose change is archived
+- **WHEN** `make records-flip` runs for that change
+- **THEN** `.importlinter` gives the component its forbidden contract and `make check-architecture` reports no stale file
 
 #### Scenario: A forbidden import fails
 - **GIVEN** a present component whose `depends_on` omits another present component it imports

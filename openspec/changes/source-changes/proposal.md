@@ -1,7 +1,7 @@
 # EPIC: What is true changes only through a change
 
 **Parents:** seeds `inputs/seeds/handover-living-specification.md` (statements 5 and 6, "How the source changes", LS 2, LS 3, LS 6, LS 9, checks 12, 13, 15, the three phases) and `inputs/seeds/handover-modelling-architecture.md` (MA 3 context, the rules between kinds); `inputs/seeds/session-brief.md`; `architecture-records` DEC-1, DEC-2, DEC-10; failure cases `inputs/qa.md` F-1, F-4, F-7
-**Starts after:** `architecture-records` archived, `use-case-requirements` archived, `integrity-guard` archived (`living-specification` before them). Files shared with open changes: `check_test_integrity.py` (`contracts-in-code`, `mutation-on-changed-code`), `Makefile.tmpl`, `scaffold.sh` and `tiers.tsv` (`conformance-and-drift`, `contracts-in-code`, `generated-views`), `check_records.py` (`generated-views`): the second to land rebases.
+**Starts after:** `architecture-records` archived, `use-case-requirements` archived, `integrity-guard` archived (`living-specification` before them). Files shared with open changes: `check_test_integrity.py` (`contracts-in-code`, `mutation-on-changed-code`), `Makefile.tmpl`, `scaffold.sh` and `tiers.tsv` (`conformance-and-drift`, `contracts-in-code`, `generated-views`): the second to land rebases.
 
 ## Why
 
@@ -26,9 +26,10 @@ general: a change to the method and its project templates, none of the three def
 ## Solution outline
 
 - **Git is the merge.** A change edits the records and the model on its own branch; a row it adds or
-  changes is planned and names the change that will build it (DEC-1).
+  changes names the change that will build it, planned once read back, draft until then (DEC-1).
 - **Nobody edits the source outside a change.** The guard fails an edit to `architecture/` or
-  `model/` that no decision line names; an accepted decision is never rewritten (DEC-2 to DEC-4).
+  `model/` that no decision line names; an accepted decision is never rewritten; an archived copy
+  of a spec delta is no finding (DEC-2 to DEC-4).
 - **The archive makes it present.** One deterministic step turns the archived change's planned rows
   present (DEC-5); a planned row naming no open change fails `check-records` (DEC-8).
 - **Each change keeps to its kind.** A development change that alters the records, or edits the
@@ -65,8 +66,8 @@ All are main session defaults, shown to the owner (`inputs/qa.md`). DEC-1 and DE
 handover and are listed for the owner at the close.
 
 - **DEC-1** Git is the merge for the records and the model: a change edits rows and schema files on
-  its branch; a row it adds or changes carries status planned and `realised_by` naming the change
-  that will build it. Because: no delta format, parser or merge script, and two changes on one row
+  its branch; a row it adds or changes carries `realised_by` naming the change that will build it,
+  status planned once read back, draft until then. Because: no delta format, parser or merge script, and two changes on one row
   meet as a git conflict, not a silent overwrite. So: behaviour keeps OpenSpec's own merge
   (`use-case-requirements`). Not: the handover's delta per record merged at archive, which keeps the
   present text during the build but needs all three pieces.
@@ -81,13 +82,13 @@ handover and are listed for the owner at the close.
 - **DEC-4** The guard also reads the decision lines of changes archived since the merge base. A
   change that realises planned rows names each table the archive step will touch in a decision line
   of its `design.md`. Because: the archive moves the change folder, whose lines the guard skips
-  (F-1).
+  (F-1). The guard's spec-delta rule stops matching archived copies (F-3, design D-10).
 - **DEC-5** An archive step, `make records-flip`, runs after `openspec archive` and turns the
   change's planned rows present; it runs no command from a cell, because the full gates already ran
   each Confirmation (design D-4).
 - **DEC-6** `make check-fit` fails a development change that edits the source, naming the shape it
   needs, unless a TINY or SMALL change declares the file a ride-along; a record table never rides
-  along (design D-6). Because: "breaking" has no script (MA 3), so the declaration is what the
+  along, nor a page; a use case and its `use-cases.csv` row are exempt (design D-6). Because: "breaking" has no script (MA 3), so the declaration is what the
   check can read.
 - **DEC-7** The fit check's tier row is `off advisory enforced`, as the handover places check 13.
 - **DEC-8** `check_records.py` fails a planned row whose `realised_by` names no open change folder.
@@ -118,7 +119,8 @@ handover and are listed for the owner at the close.
 - The check that a change builds on a draft (check 15, deferred with tracing, MA 7): it needs
   Records touched parsed, not one rule over the status column.
 - Critical-tier records (MA 6); Vale rules; Skillery's own `openspec/specs/`.
-- Fixing the guard's match on archive moves (`inputs/qa.md` F-3, `integrity-guard`'s).
+- Any other change to the guard's spec-delta rule than not matching archived copies (D-10);
+  `integrity-guard` is not edited.
 
 ---
 

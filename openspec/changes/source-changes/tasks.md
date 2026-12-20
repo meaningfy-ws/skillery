@@ -29,6 +29,10 @@ code. "Keep" names tests that must still pass unchanged.
   Files: G, T
   Tests: a present ADR's prose file edited gives the finding; a planned ADR's does not; the base is
   not parsed when neither `decisions.csv` nor a file under `P` changed.
+- [ ] 1.4 Archived spec deltas · D-10 · DEC-4 · small 3
+  Files: G, T
+  Tests: an added `openspec/changes/archive/2026-12-20-x/specs/a/spec.md` gives no finding;
+  `openspec/changes/x/specs/a/spec.md` added or deleted still does; `openspec/changes/x/notes/specs/y` does not.
 
 ## 2. The archive step and the claimed-row rule
 
@@ -52,7 +56,7 @@ code. "Keep" names tests that must still pass unchanged.
   Files: `S/check_fit.py`, `tests/test_check_fit.py`
   Tests: the rows of `specs/source-changes/spec.md#scenario-outline-the-fit-of-a-change`, one test each; no open change and a non-development kind exit 0;
   a missing kind exits 2; a task branch `feature/<id>-t2-1` finds `<id>`; CHANGE wins over the
-  branch; a record table under ride-along still fails; a git failure exits 2.
+  branch; a record table or a page under ride-along still fails; a git failure exits 2.
 - [ ] 3.2 Targets and tier row · D-7 · DEC-7 · small 6
   Files: `skills/project-setup/assets/templates/root/Makefile.tmpl`, `skills/assurance-profile/assets/tiers.tsv`, `tests/test_assurance_profile.py`
   Tests: Standard's advisory list and Critical's check list hold `check-fit`, Script's lists do not;
@@ -81,7 +85,7 @@ U = `tests/test_source_changes_text.py`: each named file holds its D-8 sentences
 
 ## Roadmap
 
-Stage 1: 1.1 to 1.3. Stage 2: 2.1, 2.2 (after `architecture-records` lands). Stage 3: 3.1 to 3.3.
+Stage 1: 1.1 to 1.4. Stage 2: 2.1, 2.2 (after `architecture-records` lands). Stage 3: 3.1 to 3.3.
 Stage 4: 4.1 to 4.3. Proof is these pytest files; no paid run, no scenario run (DEC-12).
 
 ## Verification

@@ -107,7 +107,7 @@ Stage 1: before read, skill, registration, probes, tripwire, docs, after read. S
 
 | Id | Invariant | Example (holds; breaks) | Write paths that can break it | Test |
 |---|---|---|---|---|
-| INV-1 | D-6's phrases appear only in `living-specification` | holds: `seed-intake.md` names the fit test; breaks: a reference lists the ride-along rule | create: a new skill or reference; update: tasks 2.1 to 2.3, later EPICs; replace, delete, bulk or import, internal: none | one property: task 1.5's grep lists only the skill, and the tripwire prints no `living-specification-rules` line (tasks 1.5, 2.3) |
+| INV-1 | D-6's phrases appear in no `SKILL.md` or `references/` file but `living-specification`'s (scripts out of scope) | holds: `seed-intake.md` names the fit test; breaks: a reference lists the ride-along rule | create: a new skill or reference; update: tasks 2.1 to 2.3, later EPICs; replace, delete, bulk or import, internal: none | one property: task 1.5's grep lists only the skill, and the tripwire prints no `living-specification-rules` line (tasks 1.5, 2.3) |
 | INV-2 | The skill names no framework part untrue today | holds: D-2's homes; breaks: "the archive merges the use cases" | create: task 1.2; update: later edits; replace, delete, bulk or import, internal: none | task 1.2's grep prints nothing (tasks 1.2, 1.7) |
 | INV-3 | `seed-intake.md`, `architecture/SKILL.md`, `technical-writing/SKILL.md` are no larger after | holds: D-5's nets; breaks: a pointer with no cut | update: tasks 2.1 to 2.3; create, replace, delete, bulk or import, internal: none | `wc -c` before and after in each task, `prose_budget` green |
 

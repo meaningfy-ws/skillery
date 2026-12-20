@@ -23,3 +23,14 @@
 - 2026-12-20 · gate run 2 · 9.1, pass · run 1's gaps closed
 - 2026-12-20 · closing round · sent to the main session with the final report · this session is a subagent
 - 2026-12-20 · PA surplus · old 1.2 folded into 1.1; `make bundles` dropped from 2.9 · one test, no bundle edit
+
+## Revision after the cross-check (2026-12-20)
+
+Resolutions are main session defaults, shown to the owner (`/tmp/claude-1000/single-source-cross-check.md`), not the owner's answers.
+
+- 2026-12-20 · F3 · `Starts after` gains `source-changes` archived; shared list keeps only unordered EPICs · `records-flip` is its recipe
+- 2026-12-20 · F3 · D-5: `records-flip` runs `architecture-derive` when `components.csv` exists; task 1.5 tests it; spec scenario added; matrix row for a derive failing after a flip · a component flip changed the text and left the file stale
+- 2026-12-20 · F3 · DEC-6, DEC-10, task 2.8: the realising change's decision line names `.importlinter`, one clause in `spec-stewardship`'s *Records at archive*, offset by a cut there · the regenerated file is a guard finding
+- 2026-12-20 · F3 · RISK-5 accepted: an edited component row is planned until the flip, out of every forbidden contract; a forbidden import then fails only on `develop` after the archive · no delta format (`source-changes` DEC-1)
+- 2026-12-20 · F5 · D-3 and D-9: only the generator checks the `<root>.<name>` form · `architecture-records` sets no pattern for `package`
+- 2026-12-20 · byte offset · cut: DEC-11 (inline delta is the MEDIUM default), the What Changes list, a duplicated anti-pattern, the Context versions (cited from the proposal), text-search line numbers, the task-size legend and rebase note, two restated matrix handlings; 1.6 folded into 1.5 (same files) · total stays 22,528

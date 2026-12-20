@@ -143,6 +143,8 @@ and reads one line naming that row.
 - `skills/assurance-profile/assets/tiers.tsv`: one row.
 - `skills/architecture/`: `SKILL.md`, `references/architecture-index-page.md`,
   `assets/ADR_TEMPLATE.md`. `skills/meaningfy-code-review/SKILL.md`: one line.
+  `skills/living-specification/SKILL.md`: its `architecture` row of the table of homes, offset
+  inside its 6,144-byte body cap (DEC-11).
 - `tests/`: `test_check_records.py`, `fixtures/architecture-records/`, `test_project_setup_templates.py`,
   `features/agents/code-reviewer.feature`. `CHANGELOG.md`.
 

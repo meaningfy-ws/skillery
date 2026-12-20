@@ -38,7 +38,9 @@ relation columns (D-3); the schema names no file.
 
 ### D-3 Slots beyond DEC-10
 Driver `source`, `shapes`; Decision `level`, `file`, `supersedes`; UseCase `file`, `refines`;
-Contract `file`; Component `package`, `depends_on`. Each relation is a string whose pattern allows
+Contract `file`; Component `package`, `depends_on`. Decision `file` is relative to `pages/`
+(`decisions/adr-0001-record-architecture-decisions.adoc`); UseCase `file` is relative to the
+repository root (`architecture/use-cases/...`). Each relation is a string whose pattern allows
 space-separated ids of its target kind (`evidence/spike.md#form-r-tables-validated-by-linkml`); `realised_by` is kebab-case `^[a-z0-9]+(-[a-z0-9]+)*$`.
 Two class rules (spike's form): planned makes `realised_by`, `read_by`, `read_on` required;
 present makes `read_by`, `read_on` required. An ADR file keeps no status table: its status, reader

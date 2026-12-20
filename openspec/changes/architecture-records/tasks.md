@@ -119,6 +119,16 @@ on `scaffold.sh` returned no symbol of it, so no `impact` lines apply. Paths: `T
   "each touched record's Confirmation" (+3 bytes), offset by "by its tool where one exists, by
   reading where not" becoming "by its tool, else by reading". Keep: the template's other sections.
   Done when: `make lint` passes and the code-review skill's total is not above its measured start.
+- [ ] 4.3 Edit the `architecture` row of the table of homes · DEC-11 · small 5
+  Files: `skills/living-specification/SKILL.md`
+  Steps: `wc -c` the body; in *Homes today*, the row owned by `architecture` (that skill's DEC-3: a
+  later EPIC edits its row when it lands) names drivers, decisions, contracts, components, standing
+  risks and cross-cutting rules as rows of the `architecture/modules/architecture/examples/`
+  tables, checked by `make check-records`, ADR prose under `pages/decisions/`; offset every added
+  byte by cutting text the same skill states twice, never a rule; `wc -c`.
+  Keep: the other rows; present-tense homes only. Done when: the body is at most 6,144 bytes and
+  not above its measured start, `grep -nE "source folder|generated from|flips? at archive"` on the
+  file prints nothing, and `make lint` passes.
 
 ## 5. Acceptance
 
@@ -134,7 +144,7 @@ on `scaffold.sh` returned no symbol of it, so no `impact` lines apply. Paths: `T
 
 ## Roadmap
 
-- [ ] 1.1 · 1.2 · 1.3 · 1.4 · 2.1 · 2.2 · 2.3 · 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 4.1 · 4.2 · 5.1
+- [ ] 1.1 · 1.2 · 1.3 · 1.4 · 2.1 · 2.2 · 2.3 · 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 4.1 · 4.2 · 4.3 · 5.1
 
 ## Verification
 

@@ -22,7 +22,7 @@ No task edits a code symbol: no impact lines apply (`design.md` Context).
   Keep: other probes. Done when: `make validate` green.
 - [ ] 1.5 Add the tripwire · D-6 · DEC-1 · small 4
   Files: `tests/ownership.yaml`
-  Steps: add D-6's tag; run `make lint` and `grep -rlE "fit test asks|ride-along|four lifetimes" skills`.
+  Steps: add D-6's tag; run `make lint` and `grep -lE "fit test asks|ride-along|four lifetimes" skills/*/SKILL.md skills/*/references/*` (scripts are out of scope: `check_fit.py` holds `ride-along`).
   Keep: other tags. Done when: no `living-specification-rules` line, and the grep lists only `skills/living-specification/SKILL.md` (INV-1).
 - [ ] 1.6 Add the user docs · DEC-2 · small 3
   Files: `README.md`, `CHANGELOG.md`
@@ -51,7 +51,7 @@ No task edits a code symbol: no impact lines apply (`design.md` Context).
 ## Roadmap
 
 - [ ] 1.1 → 1.2 → 1.3 → 1.4 → 1.5 → 1.6 → 1.7 (stage 1, one PR)
-- [ ] 2.1 → 2.2 → 2.3 (stage 2, one PR, after stage 1 merges; rebased on `architecture-records` or `use-case-requirements` if one landed)
+- [ ] 2.1 → 2.2 → 2.3 (stage 2, one PR, after stage 1 merges)
 
 ## Verification
 

@@ -1,25 +1,24 @@
 # EPIC: The site shows the use cases, and import contracts come from the components table
 
-**Parents:** seeds `inputs/seeds/handover-living-specification.md` (LS 4, LS 7, LS 8, checks 8, 10) and `inputs/seeds/handover-modelling-architecture.md` (MA 4's generation half); `inputs/seeds/session-brief.md`; `architecture-records` DEC-1, D-3; `use-case-requirements` DEC-1, D-1; failure cases DEC-7
-**Starts after:** `architecture-records` archived, `use-case-requirements` archived. Shared: `Makefile.tmpl`, `scaffold.sh`, the playbooks (`architecture-records`, `source-changes`, `integrity-guard`, `conformance-and-drift`, `contracts-in-code`); `architecture/antora.yml` (`architecture-records`); the use case templates (`use-case-requirements`). The second to land rebases.
+**Parents:** seeds in `inputs/seeds/`: `handover-living-specification.md` (LS 4, LS 7, LS 8, checks 8, 10), `handover-modelling-architecture.md` (MA 4's generation half), `session-brief.md`; `architecture-records` DEC-1, D-3; `use-case-requirements` DEC-1, D-1; failure cases DEC-7
+**Starts after:** `architecture-records` archived, `use-case-requirements` archived, `source-changes` archived. Shared: `Makefile.tmpl`, `scaffold.sh`, the playbooks (`integrity-guard`, `conformance-and-drift`, `contracts-in-code`).
 
 ## Why
 
-Once the sibling EPICs land, a scaffolded project holds two facts twice. The use cases are Markdown
-files the documentation site cannot show, so a reader of the site sees no requirement. A
-component's allowed dependencies sit in `components.csv` and again in `.importlinter`, translated by
-hand (`architecture-guardrails.md`), so an import the table forbids passes `make check-architecture`
-until someone re-translates. This EPIC shows the use cases in the site as written and makes
-`.importlinter` an output of the table, with a gate on staleness.
+After the sibling EPICs, a scaffolded project holds two facts twice. The site cannot show the
+use case files, so its reader sees no requirement. Component dependencies sit in `components.csv`
+and again in `.importlinter`, translated by hand (`architecture-guardrails.md`), so an import the
+table forbids passes `make check-architecture` until someone re-translates. This EPIC shows the use
+cases in the site as written and generates `.importlinter` from the table, gated on staleness.
 
 ## Appetite
 
-`MEDIUM`: one build-time copy step and one generator, with tests; docs templates, Makefile and
-scaffold wired; one `project-setup` reference reworded. No new skill, agent or tier row.
+`MEDIUM`: one build-time copy step and one generator, with tests; docs templates, Makefile,
+scaffold and `records-flip` wired; two prose edits (DEC-10). No new skill, agent or tier row.
 
 ## Kind
 
-general: a change to the toolkit's project templates and scripts.
+general: the toolkit's project templates and scripts.
 
 ## Solution outline
 
@@ -59,8 +58,8 @@ All are main session defaults, shown to the owner (`inputs/qa.md`). DEC-1 is lis
   LS 7, LS 8) are cut.
 - **DEC-2** The Antora collector extension runs a copy step at build time: each use case file becomes
   a page and a nav entry. Because: Asciidoctor reads the file as written (`evidence/spike.md`) and
-  nothing generated is committed. So: no freshness gate for pages. Not: pandoc, a system binary
-  every machine and CI would install.
+  nothing generated is committed. So: no freshness gate for pages. Not: pandoc, a binary every
+  machine would install.
 - **DEC-3** The use case templates say: no Markdown links, tables or HTML comments; cite
   identifiers. Because: the three render raw (spike probes 2, 9). So: one line in each of
   `use-case-requirements`' two templates.
@@ -70,15 +69,16 @@ All are main session defaults, shown to the owner (`inputs/qa.md`). DEC-1 is lis
 - **DEC-5** `make architecture-derive` writes the file; `make check-architecture` first checks it is
   fresh. Because: tier row `layers` already gates that target. So: no new tier row.
 - **DEC-6** A regenerated `.importlinter` is an integrity-guard finding (`K6_NAMES`) lifted by a
-  decision line. Because: a component change is an architecture change. So: no guard change.
+  decision line. Because: a component change is an architecture change. So: no guard change;
+  the flip regenerates it (D-5), so the realising change's decision line names it.
 - **DEC-7** The recorded failures: the use cases missing from the site; a fixture whose
   `depends_on` omits an import a hand-translated `.importlinter` allows, which nothing fails.
 - **DEC-8** Proof: pytest on fixtures, Antora builds skipped without `npx`, template text tests; no
   paid run; scenario sign-off not asked (R-0033), recorded as a skip.
 - **DEC-9** `make build-docs` passes `--log-failure-level=warn`. Because: a page linking a removed
   use case must fail (spike probe 8).
-- **DEC-10** `architecture-guardrails.md` is the one prose edit, byte-neutral; no `over_budget`.
-- **DEC-11** The one capability's spec delta is written inline (MEDIUM).
+- **DEC-10** Two prose edits, each byte-neutral: `architecture-guardrails.md`, `spec-stewardship`'s
+  *Records at archive*; no `over_budget`.
 
 ## Risks
 
@@ -88,6 +88,9 @@ All are main session defaults, shown to the owner (`inputs/qa.md`). DEC-1 is lis
   from a `file://` URL.
 - **RISK-3** The shared files above. Accepted: the second to land rebases.
 - **RISK-4** `project-setup` has about 110 bytes of prose headroom. Mitigated: DEC-10.
+- **RISK-5** A component row a change edits is planned until the flip (`source-changes` DEC-1),
+  so in no forbidden contract: a forbidden import added on that branch passes, then fails on
+  `develop` after the archive and needs a repair PR. Low, medium. Accepted.
 
 ## Rabbit-holes
 
@@ -105,8 +108,7 @@ All are main session defaults, shown to the owner (`inputs/qa.md`). DEC-1 is lis
 
 ## What Changes
 
-The files of `tasks.md`: two new `project-setup` scripts, its Makefile, scaffold, docs templates and
-one reference; the two use case templates; tests; `CHANGELOG.md`.
+The files of `tasks.md`.
 
 ## Capabilities
 
@@ -118,4 +120,4 @@ one reference; the two use case templates; tests; `CHANGELOG.md`.
 
 ## Impact
 
-Projects scaffolded afterwards. Error matrix and invariants: `design.md`.
+Projects scaffolded afterwards.

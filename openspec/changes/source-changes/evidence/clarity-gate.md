@@ -16,6 +16,11 @@ success measure with input, baseline, target and what must not reach it.
 - run 2, 2026-12-20, 9.1/10, pass (inline; Actionability 9.2, Specificity 9.0, Consistency 9.0,
   Structure 9.5, Disambiguation 9.0, Reference clarity 9.0)
 
+- after run 2, 2026-12-20: proposal (Starts after, outline, DEC-1, DEC-4, DEC-6, No-gos), design
+  (D-6, new D-10, error matrix, RISK-4), tasks (new 1.4, 3.1, Roadmap) and the spec changed after
+  the cross-check (F2, F4, F6, F8, F9; `decisions-log.md`). No new gate run was made; the run 2
+  score does not cover these edits.
+
 ## Open gaps after run 2
 
 - INV-1 to INV-3 and RISK-1 to RISK-4 are confirmed by main session defaults, not by the owner.

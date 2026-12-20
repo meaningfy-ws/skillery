@@ -95,6 +95,7 @@ initiatives:
     group: normal
     notes:
       - "2026-12-20 (main session default, shown to the owner): five EPICs shaped from the two handovers of 19 December 2026 (modelling and architecture toolkit, living specification), each with a gated PLAN; every decision in them is a main session default until the owner confirms it."
+      - "cross-check 2026-12-20 (the five EPICs): 4 clashes and 7 minor points; fixed in the EPICs. `generated-views` now starts after `source-changes`; `source-changes` carries the guard's fix for archive moves."
     epics:
       - id: living-specification
         summary: "One small skill for the framework: what is source and what is a view, the three statuses, the four lifetimes, the read-back and the fit test."
@@ -110,7 +111,7 @@ initiatives:
         starts_after: [architecture-records, use-case-requirements, integrity-guard]
       - id: generated-views
         summary: "Views generated from the source: use cases in the docs site and the import contracts from the components table."
-        starts_after: [architecture-records, use-case-requirements]
+        starts_after: [architecture-records, use-case-requirements, source-changes]
   - id: deferred
     title: Deferred while development is halted
     group: deferred-epics

@@ -2,6 +2,7 @@
 
 - run 1, 2026-12-20, 8.6/10, fail (`gate-runner`, independent reader; item 10 failed on INV-3)
 - run 2, 2026-12-20, 9.1/10, pass (inline, reading only run 1's gaps)
+- after run 2, 2026-12-20: cross-check F3 and F5 changed `proposal.md` (Starts after, Appetite, DEC-6, DEC-10, RISK-5; DEC-11 cut), `design.md` (Records touched, D-3, D-5, D-9, error matrix) and `tasks.md` (1.5, 2.8); no new gate run was made, so these sections are ungated
 
 ## Run 1 gaps and their fixes
 
