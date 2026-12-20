@@ -1,0 +1,21 @@
+# Decisions log: use-case-requirements
+
+- 2026-12-20 · intake · seeds: session brief verbatim; two handovers as pointers only (owner decision, text not published)
+- 2026-12-20 · spike · probes 1 to 8 on OpenSpec 1.4.1 and 2.4.1 (`evidence/spike.md`)
+- 2026-12-20 · round 1 · answered by the main session, defaults shown to the owner (`inputs/qa.md`) · DEC-1 to DEC-11
+- 2026-12-20 · readiness check · pass
+- 2026-12-20 · plan attack · `plan-attacker`, 12 counterexamples:
+  - PA-1 the README render creates `openspec/specs` before the link · fixed: D-4 order
+  - PA-2 the use case folder may not exist when linked · fixed: D-4 `mkdir -p`; DEC-5
+  - PA-3 `--no-docs` not covered · fixed: D-4, INV-2
+  - PA-4 the dry run untested · fixed: task 2.5, spec scenario
+  - PA-5 a retargeted link not caught · fixed: D-5 watches `openspec/specs`
+  - PA-6 a README in the folder flagged · fixed: D-5 `/*/spec.md`
+  - PA-7 2.4.1 not run in the fixture · accepted: RISK-8
+  - PA-8 a new capability through the archive untested · fixed: spike probe 9, task 1.5
+  - PA-9 INV-1's tests cannot fail · fixed: task 1.1 red cases
+  - PA-10 RENAMED and MODIFIED from two changes · fixed: error matrix, the second rebases
+  - PA-11 byte claim unmeasured · fixed: task 1.6 measures on the rebased file; RISK-3
+  - PA-12 task 1.1 held two behaviours; mixed test module · fixed: tasks 1.1 to 1.5, D-6 two files
+- 2026-12-20 · gate run 1 · `gate-runner` 8.8/10, 9 gaps · revised: delete cell, spec scenarios, `extra_globs`, PA paths, proposal DEC-2 and DEC-3 point to D-1 and D-2
+- 2026-12-20 · gate run 2 · 9.2/10 pass
