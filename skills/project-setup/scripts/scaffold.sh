@@ -18,6 +18,8 @@ ARCHETYPE="product" ; TARGET="$(pwd)"
 WITH_DOCS=1 ; WITH_INFRA=1 ; WITH_CI=1 ; DEPLOYABLE=0
 FORCE=0 ; SKIP_EXISTING=0 ; NO_LOCK=0 ; DRY_RUN=0 ; MINIMAL=0 ; NEO4J=0 ; TYPESCRIPT=0
 UI_TOOL="none" ; TEST_QUEUE=0
+ASSURANCE="standard" ; ASSURANCE_SET=0
+TIERS_FILE="${ASSURANCE_TIERS:-$SCRIPT_DIR/../../assurance-profile/assets/tiers.tsv}"
 # OpenSpec version this skill pins schemas against (kept in sync with openspec/openspec-version.txt).
 OPENSPEC_PIN="1.4.1"
 
@@ -43,6 +45,8 @@ Options:
       --ui-tool TOOL     playwright|cypress|none  (default: none; product only) record the UI tool:
                          its config, make target and the AGENTS.md line (rules: the ui-testing skill).
                          TypeScript with --typescript or a frontend/ folder, else Python (Playwright)
+      --assurance TIER   script|standard|critical  (default: standard; product|library) which checks
+                         block, report or are off (rules: the assurance-profile skill)
       --test-queue       add the test queue to a Python package (product|library); a doc-only
                          repository is refused (exit 2)
       --python VER       Python version           (default: 3.12)
@@ -89,6 +93,7 @@ while [[ $# -gt 0 ]]; do
     --typescript) TYPESCRIPT=1; shift;;
     --ui-tool)    UI_TOOL="$2"; shift 2;;
     --test-queue) TEST_QUEUE=1; shift;;
+    --assurance)  ASSURANCE="$2"; ASSURANCE_SET=1; shift 2;;
     --linkml-generators) LINKML_NEO4J_DIR="$2"; shift 2;;
     --minimal)    MINIMAL=1; shift;;
     --no-docs)    WITH_DOCS=0; shift;;
@@ -130,6 +135,36 @@ case "$UI_TOOL" in
 esac
 [[ "$UI_TOOL" != "none" && "$ARCHETYPE" != "product" ]] && { echo "ERROR: --ui-tool needs the product archetype." >&2; exit 2; }
 [[ "$TEST_QUEUE" -eq 1 && "$ARCHETYPE" == "doc-only" ]] && { echo "ERROR: --test-queue needs a Python package (not the doc-only archetype)." >&2; exit 2; }
+# Assurance tier (design D-4): the default never triggers a refusal, only a given flag does.
+case "$ASSURANCE" in
+  script|standard|critical) ;;
+  *) echo "ERROR: unknown --assurance '$ASSURANCE' (use script|standard|critical)." >&2; exit 2;;
+esac
+[[ "$ASSURANCE_SET" -eq 1 && ( "$ARCHETYPE" == "doc-only" || "$MINIMAL" -eq 1 ) ]] \
+  && { echo "ERROR: --assurance does not apply to a doc-only repository or --minimal." >&2; exit 2; }
+# An existing profile (design D-6): its tier is used when no flag is given; another tier is refused.
+PROFILE="$TARGET/quality-profile.toml"
+if [[ -f "$PROFILE" && "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]]; then
+  existing="$(sed -n -E 's/^tier = "(script|standard|critical)"$/\1/p' "$PROFILE")"
+  [[ -n "$existing" ]] || { echo "ERROR: quality-profile.toml has no readable tier: expected the line tier = \"script|standard|critical\"." >&2; exit 2; }
+  if [[ "$ASSURANCE_SET" -eq 1 && "$ASSURANCE" != "$existing" ]]; then
+    echo "ERROR: quality-profile.toml says tier $existing but --assurance says $ASSURANCE; edit the profile or drop the flag." >&2; exit 2
+  fi
+  ASSURANCE="$existing"
+  grep -q '^\[\[override\]\]' "$PROFILE" \
+    && echo "NOTE: quality-profile.toml has [[override]] tables: move their targets between CHECKS and ADVISORY in the Makefile by hand."
+fi
+SCRIPT=0 ; [[ "$ASSURANCE" == "script" && "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]] && SCRIPT=1
+[[ "$SCRIPT" -eq 1 ]] && WITH_CI=0   # Script writes no CI workflow (design D-5)
+# The AGENTS.md tier line (design D-7): only where a profile is written.
+ASSURANCE_LINE=""
+[[ "$CODE" -eq 1 && "$MINIMAL" -eq 0 ]] && ASSURANCE_LINE="- **Assurance tier:** $ASSURANCE (\`quality-profile.toml\`); levels and changes → **assurance-profile**"
+if [[ "$ASSURANCE" == "script" ]]; then
+  for pair in "--ui-tool:$([[ "$UI_TOOL" != none ]] && echo 1 || echo 0)" "--test-queue:$TEST_QUEUE" \
+              "--neo4j:$NEO4J" "--deployable:$DEPLOYABLE"; do
+    [[ "${pair##*:}" -eq 1 ]] && { echo "ERROR: ${pair%%:*} needs Standard or Critical (not --assurance script)." >&2; exit 2; }
+  done
+fi
 # Test queue (--test-queue): the pins go into pyproject's test group and [tool.uv.sources]; test-control.mk is written below.
 TQ_DEPS_FILE="" ; TQ_SOURCES_FILE=""
 if [[ "$TEST_QUEUE" -eq 1 ]]; then TQ_DEPS_FILE="$TPL/test-queue/pyproject-deps.tmpl" ; TQ_SOURCES_FILE="$TPL/test-queue/pyproject-sources.tmpl"; fi
@@ -151,10 +186,37 @@ if [[ "$UI_TOOL" != "none" ]]; then
   UI_LINE="UI tests: $UI_NAME ($UI_LANG)"
 fi
 
+# Gate lists (design D-2): the registry's make rows at the tier's enforced and advisory level, in row
+# order. One awk program validates each line against D-1 and prints the two lists (nothing is written
+# before it passes). Minimal mode renders no Makefile and reads no registry.
+CHECKS_LIST="" ; ADVISORY_LIST=""
+if [[ "$MINIMAL" -eq 0 ]]; then
+  [[ -f "$TIERS_FILE" ]] || { echo "MISSING: $TIERS_FILE (reinstall meaningfy-building)" >&2; exit 1; }
+  lists="$(awk -F'\t' -v tier="$ASSURANCE" -v name="$(basename "$TIERS_FILE")" '
+    function bad(field, why) { printf "%s:%d: %s: %s\n", name, NR, field, why > "/dev/stderr"; failed = 1; exit 1 }
+    BEGIN { col = (tier == "script") ? 4 : (tier == "standard") ? 5 : 6
+            rank["off"] = 1; rank["advisory"] = 2; rank["enforced"] = 3 }
+    /^#/ || /^[[:space:]]*$/ { next }
+    { if (NF != 7) bad("fields", "expected 7, got " NF)
+      if ($1 !~ /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/) bad("id", "not kebab-case")
+      if ($1 in seen) bad("id", "duplicate")
+      seen[$1] = 1
+      if ($2 !~ /^(make|tester|method)$/) bad("by", "not make, tester or method")
+      if (($2 == "make") != ($3 != "-")) bad("target", "a make target exactly when by is make")
+      for (c = 4; c <= 6; c++) if (!($c in rank)) bad("level", "not off, advisory or enforced")
+      if (rank[$4] > rank[$5] || rank[$5] > rank[$6]) bad("levels", "fall from script to standard to critical")
+      if ($7 ~ /^[[:space:]]*$/) bad("concept", "empty")
+      if ($2 == "make" && $col == "enforced") { ec = ec sep1 $3; sep1 = " " }
+      if ($2 == "make" && $col == "advisory") { ac = ac sep2 $3; sep2 = " " } }
+    END { if (failed) exit 1; print ec; print ac }' "$TIERS_FILE")" || exit 1
+  CHECKS_LIST="$(sed -n 1p <<<"$lists")" ; ADVISORY_LIST="$(sed -n 2p <<<"$lists")"
+fi
+
 [[ "$DRY_RUN" -eq 1 ]] && echo "DRY RUN — gap analysis only, no files written." || true
 echo "Scaffolding '$PROJECT_NAME' (package: $PACKAGE, slug: $SLUG, archetype: $ARCHETYPE) into: $TARGET"
 echo "  pillars: docs=$WITH_DOCS infra=$WITH_INFRA ci=$WITH_CI  python=$PYVER branch=$BRANCH"
 echo "  legend: '+ create' = missing (gap)   '= keep' = already present"
+[[ "$DRY_RUN" -eq 1 && "$MINIMAL" -eq 0 ]] && printf '  assurance: %s\n  CHECKS = %s\n  ADVISORY = %s\n' "$ASSURANCE" "$CHECKS_LIST" "$ADVISORY_LIST"
 
 # ---- helpers --------------------------------------------------------------
 # esc VALUE : escape a string for safe use as a sed s/// replacement (| delimiter).
@@ -189,6 +251,11 @@ render() {
       TEST_QUEUE_DEPS) f="$TQ_DEPS_FILE";; *) f="$TQ_SOURCES_FILE";; esac
     if [[ -n "$f" ]]; then ui_sed+=(-e "/^<<$m>>\$/{" -e "r $f" -e "d" -e "}"); else ui_sed+=(-e "/^<<$m>>\$/d"); fi
   done
+  # The tier line shows only when a profile is written; Script drops the spine and layering ranges.
+  if [[ -n "$ASSURANCE_LINE" ]]; then ui_sed+=(-e "s|^<<ASSURANCE_LINE>>\$|$(esc "$ASSURANCE_LINE")|")
+  else ui_sed+=(-e "/^<<ASSURANCE_LINE>>\$/d"); fi
+  if [[ "$SCRIPT" -eq 1 ]]; then ui_sed+=(-e "/^<<NOT_SCRIPT>>\$/,/^<<\\/NOT_SCRIPT>>\$/d")
+  else ui_sed+=(-e "/^<<\\/\\{0,1\\}NOT_SCRIPT>>\$/d"); fi
   if [[ -n "$UI_LINE" ]]; then ui_sed+=(-e "s|^<<UI_TESTS_LINE>>\$|- $(esc "$UI_LINE")|")
   else ui_sed+=(-e "/^<<UI_TESTS_LINE>>\$/d"); fi
   if ! sed "${ui_sed[@]}" "$src" | sed \
@@ -204,6 +271,10 @@ render() {
            -e "s|<<DESCRIPTION>>|$(esc "$DESC")|g" \
            -e "s|<<YEAR>>|$(esc "$YEAR")|g" \
            -e "s|<<SERENA_EXTRA_SERVERS>>|$(esc "$SERENA_EXTRA")|g" \
+           -e "s|<<CHECKS>>|$(esc "$CHECKS_LIST")|g" \
+           -e "s|<<ADVISORY>>|$(esc "$ADVISORY_LIST")|g" \
+           -e "s|<<ASSURANCE_TIER>>|$(esc "$ASSURANCE")|g" \
+           -e "s|<<ARCHETYPE>>|$(esc "$ARCHETYPE")|g" \
            > "$dst.tmp"; then
     echo "  RENDER FAILED: $src" >&2; rm -f "$dst.tmp"; exit 1
   fi
@@ -247,7 +318,7 @@ scaffold_agentic() {
       render "$TPL/agentic/$f.tmpl" "$TARGET/$f"
     fi
   done
-  render "$TPL/agentic/MEMORY.md.tmpl"  "$TARGET/.claude/memory/MEMORY.md"
+  [[ "$SCRIPT" -eq 1 ]] || render "$TPL/agentic/MEMORY.md.tmpl"  "$TARGET/.claude/memory/MEMORY.md"
   keepdir ".claude/skills"  "Project-specific skills only — do NOT vendor the skillery here."
   keepdir ".claude/agents"  "Optional thin local agent wrappers — usually rely on installed skillery agents."
 }
@@ -338,8 +409,13 @@ render "$TPL/root/dot-pre-commit-config.yaml"     "$TARGET/.pre-commit-config.ya
 render "$TPL/root/dot-gitignore"                  "$TARGET/.gitignore"
 render "$TPL/root/dot-semgrepignore"              "$TARGET/.semgrepignore"
 render "$TPL/root/dot-serena-project.yml.tmpl"    "$TARGET/.serena/project.yml"
-render "$TPL/root/dot-importlinter.tmpl"          "$TARGET/.importlinter"
+[[ "$SCRIPT" -eq 1 ]] || render "$TPL/root/dot-importlinter.tmpl" "$TARGET/.importlinter"
 render "$TPL/root/Makefile.tmpl"                  "$TARGET/Makefile"
+# The profile and a copy of the registry (design D-5): product and library only.
+if [[ "$CODE" -eq 1 ]]; then
+  render "$TPL/root/quality-profile.toml.tmpl"    "$TARGET/quality-profile.toml"
+  render "$TIERS_FILE"                            "$TARGET/scripts/quality/assurance-tiers.tsv"
+fi
 [[ "$TEST_QUEUE" -eq 1 ]] && render "$TPL/test-queue/test-control.mk" "$TARGET/test-control.mk"
 [[ "$TEST_QUEUE" -eq 1 ]] && render "$TPL/test-queue/test_lanes.py" "$TARGET/tests/unit/test_lanes.py"
 render "$TPL/root/sonar-project.properties.tmpl"  "$TARGET/sonar-project.properties"
@@ -369,14 +445,16 @@ __version__ = \"0.1.0\"
 # Layers depend on archetype: a library has no entrypoints; a product has the full four.
 LAYERS="domain adapters services"
 [[ "$ARCHETYPE" != "library" ]] && LAYERS="$LAYERS entrypoints"
+if [[ "$SCRIPT" -eq 0 ]]; then
 for layer in $LAYERS; do pyinit "$PACKAGE/$layer"; done
 for layer in domain adapters services; do pyinit "$PACKAGE/commons/$layer"; done
 pyinit "$PACKAGE/commons"
+fi
 
 # Conditional model/ (R5): the PRODUCT archetype scaffolds a LinkML model dir + the
 # generate-models bridge. The model SOURCE and `make generate-models` are owned by the
 # conceptual-modelling skill — project-setup only lays down the home and a seed schema.
-if [[ "$PRODUCT" -eq 1 ]]; then
+if [[ "$PRODUCT" -eq 1 && "$SCRIPT" -eq 0 ]]; then
   keepdir "model" "LinkML conceptual model lives here. \`make generate-models\` renders targets (Pydantic, JSON Schema, OWL, SHACL). Owned by the conceptual-modelling skill."
   schema_seed="$TARGET/model/schema.yaml"
   if [[ "$DRY_RUN" -eq 1 ]]; then
@@ -438,6 +516,11 @@ fi  # CODE
 if [[ "$CODE" -eq 1 ]]; then
 render "$TPL/tests/conftest.py"             "$TARGET/tests/conftest.py"
 render "$TPL/tests/changed.py"              "$TARGET/tests/changed.py"
+if [[ "$SCRIPT" -eq 1 ]]; then
+  render "$TPL/tests/unit/test_smoke.py"    "$TARGET/tests/test_smoke.py"
+  pyinit "tests"
+  [[ "$DRY_RUN" -eq 0 ]] && mkdir -p "$TARGET/tests/test_data"
+else
 render "$TPL/tests/unit/test_smoke.py"      "$TARGET/tests/unit/test_smoke.py"
 render "$TPL/tests/feature/example.feature" "$TARGET/tests/feature/example.feature"
 render "$TPL/tests/feature/test_example.py" "$TARGET/tests/feature/test_example.py"
@@ -445,6 +528,7 @@ pyinit "tests"; pyinit "tests/unit"; pyinit "tests/feature"
 pyinit "tests/e2e"; pyinit "tests/integration"
 [[ "$DRY_RUN" -eq 0 ]] && mkdir -p "$TARGET/tests/test_data" "$TARGET/tests/manual"
 [[ "$DRY_RUN" -eq 0 ]] && : > "$TARGET/tests/manual/.gitkeep"
+fi
 fi
 
 # ---- 4b. UI tool (--ui-tool): config files; the Makefile, pyproject and AGENTS.md lines render above/below
@@ -473,7 +557,11 @@ fi
 
 # ---- 5. agentic layer (AGENTS.md canonical) + spine (openspec/) ---------------
 scaffold_agentic
-scaffold_openspec
+if [[ "$SCRIPT" -eq 1 ]]; then
+  echo "NOTE: Script tier skeleton: no openspec/, .importlinter, layer or commons folders, model/, tests/unit|feature|e2e|integration|manual, MEMORY.md or CI workflow; one tests/test_smoke.py. Re-run with --assurance standard for the full skeleton."
+else
+  scaffold_openspec
+fi
 
 # A kept Makefile, pyproject.toml or AGENTS.md misses the UI tool's part: name what to add.
 if [[ "$UI_TOOL" != "none" && "$DRY_RUN" -eq 0 ]]; then
@@ -485,6 +573,13 @@ if [[ "$UI_TOOL" != "none" && "$DRY_RUN" -eq 0 ]]; then
   [[ "$UI_LANG" == "Python" ]] && ui_missing pyproject.toml "pytest-playwright" \
     "the dev dependencies $(sed 's/^ *//; s/,$//' "$UI_PY_DEPS_FILE" | paste -sd' ' -)"
   ui_missing AGENTS.md "$UI_LINE" "the line '- $UI_LINE'"
+fi
+# A kept Makefile whose lists disagree with the tier names what to set (design D-6).
+if [[ "$CODE" -eq 1 && "$DRY_RUN" -eq 0 ]]; then
+  { grep -qxF "CHECKS = $CHECKS_LIST" "$TARGET/Makefile" && grep -qxF "ADVISORY = $ADVISORY_LIST" "$TARGET/Makefile"; } \
+    || echo "  WARNING: Makefile was kept with other gate lists: set CHECKS = $CHECKS_LIST and ADVISORY = $ADVISORY_LIST"
+  [[ "$MINIMAL" -eq 1 ]] || grep -qxF -- "$ASSURANCE_LINE" "$TARGET/AGENTS.md" 2>/dev/null \
+    || echo "  WARNING: AGENTS.md was kept without the tier line: add '$ASSURANCE_LINE'"
 fi
 [[ "$PRODUCT" -eq 1 && "$NEO4J" -eq 1 ]] && scaffold_neo4j_generators
 

@@ -34,7 +34,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 |---|---|---|---|---|---|---|
 | 1 | [`strict-typing`](../../openspec/changes/strict-typing/proposal.md) | SMALL | none | delivered | — | Strict types as a gate in the scaffold: one checker, one line per error. |
 | 1 | [`test-setup-lanes`](../../openspec/changes/test-setup-lanes/proposal.md) | — | none | delivered | — | Hypothesis profiles per test lane and a characterisation lane. |
-| 1 | [`assurance-profile`](../../openspec/changes/assurance-profile/proposal.md) | — | none | delivering stage 2 of 3 | — | An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier. |
+| 1 | [`assurance-profile`](../../openspec/changes/assurance-profile/proposal.md) | — | none | delivering stage 3 of 3 | — | An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier. |
 
 ### Normal priority EPICs
 
@@ -82,7 +82,7 @@ flowchart LR
   subgraph g1["Contracts and verification for agentic coding"]
     n4["strict-typing<br/>delivered"]
     n5["test-setup-lanes<br/>delivered"]
-    n6["assurance-profile<br/>delivering stage 2 of 3"]
+    n6["assurance-profile<br/>delivering stage 3 of 3"]
     n7["integrity-guard<br/>gated 9.0"]
     n8["port-contract-tests<br/>gated 9.1"]
     n9["conformance-and-drift<br/>gated 9.1"]
@@ -124,7 +124,7 @@ gantt
   section Contracts and verification for agentic coding
   strict-typing · delivered :active, t4, 0, 2d
   test-setup-lanes · delivered :active, t5, 0, 1d
-  assurance-profile · delivering stage 2 of 3 :active, t6, 0, 1d
+  assurance-profile · delivering stage 3 of 3 :active, t6, 0, 1d
   integrity-guard · gated 9.0 :t7, 86400, 3d
   port-contract-tests · gated 9.1 :t8, 86400, 1d
   conformance-and-drift · gated 9.1 :t9, 345600, 1d
