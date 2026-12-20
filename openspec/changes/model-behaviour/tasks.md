@@ -42,7 +42,7 @@ No code symbol changes: no impact lines.
   Steps: add D-5; cut per D-6; re-measure.
   Keep: kinds table, worked example. Done when: count ≤ start; `make lint` passes.
 
-- [ ] 1.8 Tag owners, add the changelog line · INV-1 · INV-2 · INV-3 · small 12
+- [x] 1.8 Tag owners, add the changelog line · INV-1 · INV-2 · INV-3 · small 12
   Files: `tests/ownership.yaml`, `CHANGELOG.md`
   Steps: tags `model-annotations` (`linkml-engineering`, `invariant_INV-|aggregate_root:`),
   `constraint-ladder` (`linkml-engineering`, `one rung higher`), `consistency-principle`
@@ -64,7 +64,7 @@ No code symbol changes: no impact lines.
 - [x] 1.5
 - [x] 1.6
 - [x] 1.7
-- [ ] 1.8
+- [x] 1.8
 - [ ] 1.9
 
 ## Verification

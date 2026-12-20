@@ -104,3 +104,13 @@ capabilities:
   - tag: deferral-note
     owner: epic-portfolio-review
     claim_patterns: ["DEFERRED \\S+ by owner decision"]
+  # model-behaviour (task 1.8): where a model's behaviour is stated has one home each.
+  - tag: model-annotations
+    owner: linkml-engineering
+    claim_patterns: ["invariant_INV-|aggregate_root:"]
+  - tag: constraint-ladder
+    owner: linkml-engineering
+    claim_patterns: ["one rung higher"]
+  - tag: consistency-principle
+    owner: modelling-conventions
+    claim_patterns: ["where consistency lives"]
