@@ -559,3 +559,12 @@ brief (epic-portfolio-review DEC-3, DEC-4, DEC-16).
 - **THEN** the planner dispatches per cluster a shaping then a planning subagent from the cluster
   brief, never one subagent for both, re-shapes nothing
   itself, and keeps `openspec/roadmap.yaml`, `CHANGELOG.md` and the cross-folder renames
+
+### Requirement: A PLAN cites a model invariant instead of restating it
+When the project's model states an invariant with an id, a PLAN's `## Invariants` row SHALL cite it
+as `<schema name> INV-n`, the schema name being the `name` of the schema file that holds it, and
+SHALL NOT restate the rule's text (`model-behaviour` DEC-4).
+
+#### Scenario: A PLAN touches a modelled invariant
+- **WHEN** a PLAN's change can break the invariant the `library` schema states as `INV-2`
+- **THEN** its invariant row reads `library INV-2` with the paths that can break it, and does not copy the rule
