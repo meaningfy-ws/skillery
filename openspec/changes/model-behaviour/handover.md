@@ -11,7 +11,7 @@ D-1 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Accept: the close. Write evidence/acceptance-report.md and open the close PR. Read first: tasks.md, design.md, specs/.
+Docs stage decision (write evidence/docs-owed.md), then the archive and the close-out. The close PR #733 is merged and accepted (evidence/acceptance.md). Read first: evidence/acceptance.md, tasks.md.
 
 ## Prompt
 On feature/model-behaviour: start on sonnet. Act as the roadmap lead and run the close of openspec/changes/model-behaviour from handover.md.
