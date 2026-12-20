@@ -32,9 +32,8 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`strict-typing`](../../openspec/changes/strict-typing/proposal.md) | SMALL | none | delivering stage 2 of 2 | — | Strict types as a gate in the scaffold: one checker, one line per error. |
 | 1 | [`test-setup-lanes`](../../openspec/changes/test-setup-lanes/proposal.md) | — | none | delivered | — | Hypothesis profiles per test lane and a characterisation lane. |
-| 1 | [`assurance-profile`](../../openspec/changes/assurance-profile/proposal.md) | — | none | delivering stage 2 of 3 | — | An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier. |
+| 1 | [`assurance-profile`](../../openspec/changes/assurance-profile/proposal.md) | — | none | delivered | — | An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier. |
 
 ### Normal priority EPICs
 
@@ -43,9 +42,15 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 2 | [`integrity-guard`](../../openspec/changes/integrity-guard/proposal.md) | MEDIUM | `assurance-profile` | gated 9.0 | — | A check cannot be weakened unnoticed; a weakened test or gate needs a decision id. |
 | 2 | [`port-contract-tests`](../../openspec/changes/port-contract-tests/proposal.md) | — | `assurance-profile` | gated 9.1 | — | One contract test suite per port, run against the fake and the real adapter. |
 | 3 | [`conformance-and-drift`](../../openspec/changes/conformance-and-drift/proposal.md) | — | `integrity-guard` | gated 9.1 | — | A project is checked against its assurance profile, and setup drift is reported. |
-| 3 | [`contracts-in-code`](../../openspec/changes/contracts-in-code/proposal.md) | — | `integrity-guard` | shaped | — | Design by contract in a new small skill: contracts in code, decided per project. |
+| 3 | [`contracts-in-code`](../../openspec/changes/contracts-in-code/proposal.md) | — | `integrity-guard` | waiting for integrity-guard, stage 1 of 4 | — | Design by contract in a new small skill: contracts in code, decided per project. |
 | 4 | [`rules-to-checks`](../../openspec/changes/rules-to-checks/proposal.md) | MEDIUM | `contracts-in-code`, `port-contract-tests` | shaped | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
 | 4 | [`mutation-on-changed-code`](../../openspec/changes/mutation-on-changed-code/proposal.md) | — | `contracts-in-code` | shaped | — | Mutation on changed code, run by the tester in the Critical tier. |
+
+### Implemented EPICs
+
+| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
+|---|---|---|---|---|---|---|
+| 1 | [`strict-typing`](../../openspec/changes/archive/2026-12-20-strict-typing/) | SMALL | none | archived 2026-12-20 | — | Strict types as a gate in the scaffold: one checker, one line per error. |
 
 ## Deferred while development is halted
 
@@ -80,13 +85,13 @@ flowchart LR
     n3["model-behaviour<br/>delivered"]
   end
   subgraph g1["Contracts and verification for agentic coding"]
-    n4["strict-typing<br/>delivering stage 2 of 2"]
+    n4["strict-typing<br/>archived 2026-12-20"]
     n5["test-setup-lanes<br/>delivered"]
-    n6["assurance-profile<br/>delivering stage 2 of 3"]
+    n6["assurance-profile<br/>delivered"]
     n7["integrity-guard<br/>gated 9.0"]
     n8["port-contract-tests<br/>gated 9.1"]
     n9["conformance-and-drift<br/>gated 9.1"]
-    n10["contracts-in-code<br/>shaped"]
+    n10["contracts-in-code<br/>waiting for integrity-guard, stage 1 of 4"]
     n11["rules-to-checks<br/>shaped"]
     n12["mutation-on-changed-code<br/>shaped"]
   end
@@ -122,13 +127,13 @@ gantt
   live-conversation · delivered :active, t2, 0, 3d
   model-behaviour · delivered :active, t3, 0, 2d
   section Contracts and verification for agentic coding
-  strict-typing · delivering stage 2 of 2 :active, t4, 0, 2d
+  strict-typing · archived 2026-12-20 :done, t4, 0, 2d
   test-setup-lanes · delivered :active, t5, 0, 1d
-  assurance-profile · delivering stage 2 of 3 :active, t6, 0, 1d
+  assurance-profile · delivered :active, t6, 0, 1d
   integrity-guard · gated 9.0 :t7, 86400, 3d
   port-contract-tests · gated 9.1 :t8, 86400, 1d
   conformance-and-drift · gated 9.1 :t9, 345600, 1d
-  contracts-in-code · shaped :t10, 345600, 1d
+  contracts-in-code · waiting for integrity-guard, stage 1 of 4 :t10, 345600, 1d
   rules-to-checks · shaped :t11, 432000, 3d
   mutation-on-changed-code · shaped :t12, 432000, 1d
   section Deferred while development is halted

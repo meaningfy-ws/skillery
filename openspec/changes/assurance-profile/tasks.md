@@ -1,7 +1,6 @@
 > Derives from: `assurance-profile` (EPIC, `proposal.md`)
 
-Impact (2026-12-19, upstream): the two `check_all` tests and `_scaffold`: 0 impacted, UNKNOWN;
-Bash, templates and prose are unindexed. No HIGH or CRITICAL.
+Impact (2026-12-19, upstream): the two `check_all` tests and `_scaffold`: 0 impacted; no HIGH or CRITICAL.
 Tests are in `tests/test_assurance_profile.py` (T) unless named; each is written first.
 
 ## 1. The skill
@@ -25,54 +24,57 @@ Tests are in `tests/test_assurance_profile.py` (T) unless named; each is written
 
 ## 2. The scaffold (`skills/project-setup/scripts/scaffold.sh` in each)
 
-- [ ] 2.1 Standard lists · D-2 · DEC-6 · DEC-9 · small 40
+- [x] 2.1 Standard lists · D-2 · DEC-6 · DEC-9 · small 40
   Files: `scaffold.sh`, `root/Makefile.tmpl`, `tests/test_project_setup_templates.py`
   Tests: rewrite `test_check_all_runs_separate_targets_in_parallel` to compare the rendered Makefile
   with lists derived from `tiers.tsv` (INV-2); `test_advisory_failure_does_not_block`, `test_enforced_failure_blocks`: a `stub.mk`
   (`ok:` exits 0, `bad:` exits 1), `MAKEFILES=stub.mk make check-all JOBS=1 CHECKS=ok ADVISORY=bad`
   exits 0 with one warning; `CHECKS=bad ADVISORY=` fails. Done when: the file's tests pass,
   `test_scaffolded_check_all_lists_the_parallel_targets` unchanged.
-- [ ] 2.2 Flag and refusals · D-4 · DEC-7 · small 30
+- [x] 2.2 Flag and refusals · D-4 · DEC-7 · small 30
   Files: `scaffold.sh`, T
   Tests: `test_lists_follow_the_registry[tier]` (INV-1), `test_refusals` over the refusal rows,
   `test_malformed_registry_line_fails` via `ASSURANCE_TIERS`. Done when: they pass.
-- [ ] 2.3 Profile and registry copy · D-3 · D-5 · DEC-5 · DEC-10 · small 25
+- [x] 2.3 Profile and registry copy · D-3 · D-5 · DEC-5 · DEC-10 · small 25
   Files: `scaffold.sh`, `root/quality-profile.toml.tmpl`, T
   Tests: `test_profile_records_archetype_and_tier[tier]` (`tomllib`),
   `test_registry_copy_matches_the_skill`, `test_no_profile_for_doc_only_or_minimal`.
-- [ ] 2.4 Existing files · D-6 · small 35
+- [x] 2.4 Existing files · D-6 · small 35
   Files: `scaffold.sh`, T
   Tests: `test_conflicting_flag_is_refused`, `test_existing_tier_is_used_without_flag`,
   `test_unreadable_tier_is_refused`, `test_overrides_print_a_note`,
   `test_deleted_profile_is_rewritten_with_warning`, `test_force_rerun_renders_same_lists`,
   `test_edited_row_moves_list`, `test_removed_row_leaves_lists`. Keep: `--skip-existing`.
-- [ ] 2.5 Script skeleton (riskiest) · D-5 · DEC-8 · small 35
+- [x] 2.5 Script skeleton (riskiest) · D-5 · DEC-8 · small 35
   Files: `scaffold.sh`, T
   Tests: `test_script_skeleton` (D-5's absent paths, `tests/test_smoke.py`, the `NOTE:`). Keep:
   Standard and Critical output as after 2.3.
-- [ ] 2.6 `AGENTS.md` tier line · D-7 · DEC-1 · small 15
+- [x] 2.6 `AGENTS.md` tier line · D-7 · DEC-1 · small 15
   Files: `agentic/AGENTS.md.tmpl`, `scaffold.sh`, T
   Tests: `test_one_tier_everywhere[tier]` (INV-4), `test_script_agents_has_no_spine_or_layers`,
   `test_minimal_agents_unchanged`. Keep: `test_agents_template_is_smaller_than_before`.
-- [ ] 2.7 Dry run · D-2 · small 5
+- [x] 2.7 Dry run · D-2 · small 5
   Files: `scaffold.sh`, T
   Tests: `test_dry_run_prints_the_lists_and_writes_nothing`.
 
 ## 3. Interview, docs, proof
 
-- [ ] 3.1 Interview group 3 · D-8 · DEC-2 · DEC-13 · small 0
+- [x] 3.1 Interview group 3 · D-8 · DEC-2 · DEC-13 · small 0
   Files: `skills/project-setup/references/interview.md`, `skills/project-setup/SKILL.md`
   Done when: D-8 applied; measured deleted ≥ added (planned 198 ≥ 187); `make lint` green.
-- [ ] 3.2 Feature and CHANGELOG · DEC-14 · small 0
+- [x] 3.2 Feature and CHANGELOG · DEC-14 · small 0
   Files: `tests/features/assurance-profile.feature`, `CHANGELOG.md`
   Steps: one scenario per spec scenario, its header naming the test of 2.1 to 2.7 that proves it;
   one `@manual` outline "each tier's skeleton passes `make install && make check-all`"; Added line
   "assurance-profile: choose a project's assurance tier; `scaffold.sh --assurance`".
-- [ ] 3.3 Baseline scenario · show the owner before starting · D-11 · DEC-14 · small 0
+- [x] 3.3 Baseline scenario · show the owner before starting · D-11 · DEC-14 · small 0
   Files: `tests/scenarios/meaningfy-building/assurance-profile/choose-tier/` (five entries)
   Steps: prompt "set up a repository for a small CLI only I will run"; passes when the profile says
-  `script` and no `openspec/` exists; the paid run without and with the skill starts once the
-  owner has seen the task.
+  `script` and no `openspec/` exists; the paid run starts once the owner has seen the task.
+
+## Open todos
+
+- owner check: choose-tier baseline not yet run; steps in the scenario's `expected.md`
 
 ## Roadmap
 

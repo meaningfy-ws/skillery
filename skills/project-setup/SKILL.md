@@ -32,13 +32,11 @@ Commit only when told. Read
 `references/modernizing-existing-projects.md` when the repo already exists, instead of steps 1 to 3:
 it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared checks.
 
-1. **Interview.** Read `references/interview.md` before the first question: it adds the seven
+1. **Interview.** Read `references/interview.md` before the first question: it adds the eight
    groups, the archetype filter, the doc-only elicitation and the echo-back.
 2. **Plan.** Show the resolved profile and the file tree; wait for a yes. An empty folder gets
    `git init` on the chosen default branch.
-3. **Scaffold.** `scripts/scaffold.sh -p <package> -n "<Name>" -a <product|library|doc-only>`, with
-   `--deployable`, `--minimal` (agentic files and `.claude/` only), `--python`, `--slug`, `--org`,
-   `--branch`, `--no-docs|--no-infra|--no-ci`, `--dry-run`, `--force|--skip-existing`. With
+3. **Scaffold.** `scripts/scaffold.sh -p <package> -n "<Name>" -a <product|library|doc-only>`; flags: `scripts/scaffold.sh --help`. With
    `--neo4j`, pass `--linkml-generators <linkml-engineering folder>/scripts/linkml_neo4j`: skills
    install apart, so no sibling is found. Idempotent; never clobbers unasked (it prompts, or fails
    without a terminal).
@@ -126,7 +124,7 @@ files, `openspec/`, docs, CI and infra templates, the `model/` home, the CD stub
 containers; other skills fill them.
 **Delegates:** layering and the code catalogue → `cosmic-python`; ADRs → `architecture`; the model
 → `conceptual-modelling`; LinkML gates → `linkml-engineering`; deploy → `ci-cd-delivery`; release
-→ `meaningfy-release`; EPIC and PLAN → `epic-planning`; the spine lifecycle → `spec-stewardship`;
+→ `meaningfy-release`; tiers → `assurance-profile`; EPIC and PLAN → `epic-planning`; the spine lifecycle → `spec-stewardship`;
 delivery → `epic-delivery`; prose → `technical-writing`; git → `meaningfy-git-workflow`; test
 policy → `test-strategy`.
 **Related:** `ci-cd-delivery`, `meaningfy-release`, `linkml-engineering`; external `ponytail`,
