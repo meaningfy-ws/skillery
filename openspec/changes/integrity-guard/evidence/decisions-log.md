@@ -6,3 +6,10 @@
 - 2026-12-19 · PLAN now, deltas now · brief decisions 10 to 16 · Q-1 to Q-8 adopted as recommended.
 - 2026-12-19 · tests in a new `tests/test_check_test_integrity.py`, not `tests/test_quality.py` (Q-7 named it) · that file is already 1,100+ lines; the proof is unchanged.
 - 2026-12-19 · plan attack (inline): an edited guard passes itself; `conftest.py` can deselect tests; `test_*.py` outside `tests/`; a stale local `develop` · fixed in D-7 (base copy), D-2 (K6, K1 paths), error matrix; RISK-7 accepted (early `return`).
+
+## Delivery decisions
+
+2026-12-20 · D-1 · stage 1 tasks bundled as 1.1 and 1.2, 1.3 alone, 1.4 to 1.6, one worker after another · S and T are shared files, so no parallel builders; 1.3 is the riskiest task; undo: none needed
+2026-12-20 · D-2 · tester runs in stage 1 · security surface: the script runs `git` and parses repository files; undo: none needed
+2026-12-20 · D-3 · stage 1 review: reviewer critical=0 major=1 minor=11; tester critical=2 major=5 minor=5; two Critical accepted and fixed in one pass: non-UTF-8 files hid removed assertions (INV-1; design.md error-matrix row changed to "read by its PEP 263 coding, else latin-1; never skipped") and substring lift (INV-4, reviewer Major, tester Critical, the higher label rules); the rest rejected under the floor, listed in issue #757; undo: revert the fix commit 9d491a8
+2026-12-20 · D-4 · checker pass, unmet=0 · the verifier read the fix diff, C1, C2 and tasks 1.1 to 1.6
