@@ -10,7 +10,7 @@ D-1 (`evidence/decisions-log.md`, Delivery decisions): served_by edit in UC-W19,
 none
 
 ## Next
-The close: write `evidence/acceptance-report.md`, open the close PR, and put RISK-4 and RISK-5 of design.md to the owner in it; the archive waits for the owner's answer on RISK-4. No build stage is left.
+The close: write `evidence/acceptance-report.md` and open the close PR. RISK-4 and RISK-5 are answered (`evidence/decisions-log.md`, 2026-12-20): the archive waits for the trial run, the `@manual` feature run in a real shaping session (Verification of tasks.md); until it has run, the archive step is a stop for the owner. No build stage is left.
 
 ## Prompt
 On develop: start on sonnet. Act as the roadmap lead: follow skills/epic-delivery/references/roadmap-lead.md and run the close of openspec/changes/living-specification from handover.md.
