@@ -12,11 +12,11 @@ No task edits a code symbol: no impact lines apply (`design.md` Context).
   Files: `skills/live-conversation/SKILL.md`
   Steps: write the sections of D-1 with D-2's description and the Algorithm table; `wc -c` the body.
   Keep: no field of the decision card, no diagram rule, no private rule of the owner. Done when: body ≤ 5,120 bytes, `make lint` green.
-- [ ] 1.3 Register and probe the skill · D-2 · DEC-1 · small 6
+- [x] 1.3 Register and probe the skill · D-2 · DEC-1 · small 6
   Files: `bundles.yaml`, `tests/trigger_probes.yaml`, `skills/skill-orchestration/references/meaningfy-core.md`
   Steps: add it to `meaningfy-core`; one positive probe ("interview me about the new system, one round at a time") and one near-miss of `executive-communication` ("write the decision email the client will answer next week"); one routing row; run `make bundles` and `make skill-inventory`.
   Keep: no other bundle changes. Done when: `make validate` green.
-- [ ] 1.4 Add the user docs · DEC-1 · small 2
+- [x] 1.4 Add the user docs · DEC-1 · small 2
   Files: `README.md`, `CHANGELOG.md`
   Steps: the skill in the README's `meaningfy-core` row; one CHANGELOG line "you can now…".
   Keep: other rows. Done when: `make validate` green.

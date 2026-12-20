@@ -72,8 +72,8 @@ If the role is unknown, ask once, or write for the business owner.
 
 **Owns:** how a lead agent reports, asks and confirms with a person in a session, including the
 question format. Others cite it and do not restate it.
-**Delegates:** the decision card for a decision taken later and alone → `executive-communication`;
-how a picture is drawn → `architecture`, `conceptual-modelling`, `technical-writing`; the question
-kinds of a method → `epic-planning`, `semantic-consulting-coach`.
+**Delegates:** how a picture is drawn in prose → `technical-writing`.
 
-**Related:** `epic-delivery`, `project-setup`, `guardrails`.
+**Related:** `executive-communication` (the decision card, for a decision taken later and alone);
+`architecture`, `conceptual-modelling` (how a picture is drawn); `epic-planning`,
+`semantic-consulting-coach` (the question kinds of a method); `epic-delivery`, `project-setup`, `guardrails`.
