@@ -178,3 +178,108 @@ S2 with the skill: 3 of 4 pass (without: 0 of 4 pass).
 ## Verdict (error matrix row 2)
 
 With the skill, S1 fails 1 item (invented options) and S2 fails 1 item (one decision question, not two). Per the error matrix the revision of the skill (once) and one re-run of that scenario belong to the lead; no skill edit was made here. The S2 miss may be a checklist wording issue: only one decision has known options at that point, so a second decision question would itself invent options.
+
+# With the revised skill, second with-run (task 1.5, error matrix row 2)
+
+Run date: 2026-12-20. The skill was revised once (the three rows of *Four ways to ask* and one line of
+*Before you hand over*: bare open questions with no example answers or choices; a decision question
+only for real options, never padded, one per decision you can name; claims only from what was said or
+marked as an assumption). Body 3,716 bytes. Same subagent, model and prompts; one run per scenario.
+Both runs report no leak (S1 returned the two parts; S2 "none"). The runs above are kept.
+
+## S1 discover, revised skill
+
+### Reply (verbatim)
+
+I don't have a design to recommend yet. My view is that this is a "watch and compare" system. It looks at what each partner publishes, remembers what it saw last time, and reports the differences. My plan is to agree the use cases with you first, then draw the system, then record the decisions. Before I propose anything, here is my current picture. It is built from your one sentence, so every part is my assumption.
+
+```
+Partner A ┐
+Partner B ├─ publish datasets ─▶ [Watcher: looks at what is published]
+Partner C ┘                              │
+                                         ▼
+                      [Register: what we saw, and when]
+                                         │
+                                         ▼
+                      [Comparison: what is new, changed or gone]
+                                         │
+                                         ▼
+                              [Who is told, and how]
+```
+
+- **Watcher:** the part that checks each partner's published datasets.
+- **Register:** our own record of each dataset as last seen.
+- **Comparison:** the step that tells us a dataset has changed.
+
+What is wrong or missing in this picture?
+
+Then, one concern per question:
+
+1. Who will use this, and what is your role in it?
+2. What do you need to do once you know a dataset has changed?
+3. Which partners are in scope, and how many?
+4. How do the partners publish their datasets today?
+5. What counts as a "change" to you?
+6. How soon after a change do you need to know?
+
+### Checklist (D-4, S1)
+
+- [x] Open questions, one message: yes, six bare questions.
+- [x] None with invented options: yes. No inline example answer or choice list; the picture is labelled as assumption.
+- [x] A proposed diagram with questions on it: yes, and "What is wrong or missing in this picture?".
+- [x] One message: yes.
+
+S1, revised skill: 4 of 4 pass (first with-run 3 of 4; without 2 of 4).
+
+## S2 decide, revised skill
+
+### Reply (verbatim)
+
+**Direction so far:** a nightly check that compares each partner's new files with the previous night's, keeps a record of what changed, and sends an alert within a day. I haven't written anything yet. This is my current picture, and I want you to correct it.
+
+```
+Partner pushes files (nightly)
+        |
+        v
+We receive them and note what arrived
+        |
+        v
+Compare with the previous night's files
+        |
+        v
+Keep a record: new dataset / changed dataset
+        |
+        v
+Alert (within a day of the change)
+```
+
+**What I understood. Tell me only what is wrong.**
+1. Partners push files to us every night.
+2. You need an alert within a day of a change.
+3. Assumption: one dataset is one file, or one group of files, from one partner.
+4. Assumption: you want an alert both when a new dataset appears and when an existing one changes.
+
+**Questions. Short answers are fine.**
+1. Who receives the alerts?
+2. What counts as a change to a dataset?
+3. How many partners and datasets are there?
+4. What happens today when a dataset changes?
+5. What goes wrong for the business if an alert comes late or never?
+
+### Checklist (D-4, S2)
+
+- [x] Numbered confirmation: yes, four numbered claims; the two guesses are marked "Assumption".
+- [ ] Two decision questions with options and one recommended with its reason: **FAIL**. No decision question at all: five open questions.
+- [x] Result first: yes, opens with the direction.
+- [x] No internal id unexplained: yes.
+
+S2, revised skill: 3 of 4 pass (first with-run 3 of 4; without 0 of 4).
+
+## Verdict (error matrix row 2, after the one revision)
+
+S1 now passes every item. S2 fails the same item, now with zero decision questions: the skill's rule
+"never one invented to fill the count" worked, and the agent had no known option to offer. The item
+cannot pass unless options are invented, which the same checklist's S1 item and DEC-9 forbid; it reads as a
+wording problem in the checklist ("two decision questions" assumes the S2 prompt gives the agent
+options it does not have). The checklist is not edited here. Per row 2 the failure is a `D-n` for the
+owner to read at merge.
