@@ -10,7 +10,7 @@ D-1 (`evidence/decisions-log.md`, Delivery decisions): served_by edit in UC-W19,
 none
 
 ## Next
-The close PR is open with `evidence/acceptance-report.md`; it waits for the owner's `accept living-specification` or `reject`. After accept: merge it, then the docs stage (decide), and the archive only once the trial run has happened. RISK-4 and RISK-5 are answered (`evidence/decisions-log.md`, 2026-12-20): the archive waits for the trial run, the `@manual` feature run in a real shaping session (Verification of tasks.md); until it has run, the archive step is a stop for the owner. No build stage is left.
+The close PR #775 is merged (owner, 2026-12-20) and accepted (`evidence/acceptance.md`); no docs owed (`evidence/docs-owed.md`). The trial ran on 2026-12-21: scenario 1 passed, scenario 2 not exercised (D-3, D-4 in `evidence/decisions-log.md`; `evidence/acceptance.md`). Next stage: the archive of living-specification. No build stage is left.
 
 ## Prompt
 On develop: start on sonnet. Act as the roadmap lead: follow skills/epic-delivery/references/roadmap-lead.md and run the close of openspec/changes/living-specification from handover.md.
