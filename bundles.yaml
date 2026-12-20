@@ -70,6 +70,7 @@ bundles:
       - test-suite-care
       - ui-testing
       - project-setup
+      - assurance-profile
       - ci-cd-delivery
       - meaningfy-release
     agents: [epic-planner, team-lead, implementer, code-reviewer, verifier,plan-attacker, gate-runner, release-manager]

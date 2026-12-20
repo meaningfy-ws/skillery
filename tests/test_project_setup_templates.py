@@ -470,8 +470,8 @@ def test_scaffolded_check_all_lists_the_parallel_targets(tmp_path):
 
 GITIGNORE = TPL / "root/dot-gitignore"
 LANES_FIXTURE = ROOT / "tests/fixtures/project-setup/lane-dry-runs.json"
-LANES = ("test", "test-unit", "test-feature", "test-e2e", "test-integration", "test-fast",
-         "profile-tests", "coverage-report")
+LANES = ("test", "test-unit", "test-feature", "test-e2e", "test-integration", "test-characterisation",
+         "test-fast", "profile-tests", "coverage-report")
 # test-changed runs its recipe even under -n (it calls $(MAKE)); a stub uv makes it deterministic.
 CHANGED_CASES = {
     "test-changed:fallback": ("3", ""),
@@ -661,6 +661,99 @@ def test_ci_never_queues(tmp_path):
     repo, env = _queued_repo(tmp_path)
     out = _dry(repo, env, "test-fast", CI="1")
     assert "uv run pytest" in out and "run_queue" not in out and "@workers" not in out
+
+
+# ---- test-setup-lanes: the Hypothesis profiles and the characterisation marker (P-1 to P-4) ----
+
+PROPERTY_TEST = (
+    "from hypothesis import given, strategies as st\n\n\n"
+    "@given(st.integers())\n"
+    "def test_property(n):\n"
+    "    with open({log!r}, 'a', encoding='utf-8') as out:\n"
+    "        out.write(f'{{n}}\\n')\n"
+)
+
+
+def _property_repo(tmp_path: Path) -> tuple[Path, Path]:
+    """A scaffolded repository holding one property test that logs each example it tries."""
+    pytest.importorskip("hypothesis")
+    repo = tmp_path / "repo"
+    _scaffold(repo)
+    log = tmp_path / "examples.log"
+    (repo / "tests/unit/test_prop.py").write_text(PROPERTY_TEST.format(log=str(log)), encoding="utf-8")
+    return repo, log
+
+
+def _run_property(repo: Path, log: Path, *flags: str) -> list[str]:
+    """Run the property test with skillery's pytest on the repository's config; return the examples."""
+    log.unlink(missing_ok=True)
+    done = subprocess.run(
+        [sys.executable, "-m", "pytest", str(repo / "tests/unit/test_prop.py"), "--rootdir", str(repo),
+         "-c", str(repo / "pytest.ini"), "-p", "no:cacheprovider", *flags],
+        cwd=repo, capture_output=True, text=True,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    return log.read_text(encoding="utf-8").splitlines()
+
+
+@needs_bash
+def test_a_bare_run_tries_25_examples(tmp_path):
+    """P-1: the dev profile is the default."""
+    repo, log = _property_repo(tmp_path)
+    assert len(_run_property(repo, log)) == 25
+
+
+@needs_bash
+def test_the_tester_profile_tries_1000_examples(tmp_path):
+    """P-3."""
+    repo, log = _property_repo(tmp_path)
+    assert len(_run_property(repo, log, "--hypothesis-profile=tester")) == 1000
+
+
+@needs_make
+def test_make_test_runs_the_same_100_examples_twice(tmp_path):
+    """P-2: the flag `make -n test` prints is `gate`, and two runs with it agree."""
+    repo, log = _property_repo(tmp_path)
+    dry = subprocess.run(["make", "-n", "test"], cwd=repo, capture_output=True, text=True,
+                         env={k: v for k, v in os.environ.items() if k not in {"MAKEFLAGS", "MFLAGS", "MAKELEVEL"}})
+    flags = re.findall(r"--hypothesis-profile=\S+", dry.stdout)
+    assert flags == ["--hypothesis-profile=gate"], dry.stdout + dry.stderr
+    first = _run_property(repo, log, *flags)
+    second = _run_property(repo, log, *flags)
+    assert len(first) == len(second) == 100
+    assert first == second
+
+
+def test_only_the_test_recipe_passes_a_profile():
+    """L-1: one flag in Makefile.tmpl, inside `test`; none in test-control.mk."""
+    makefile = _text(MAKEFILE)
+    assert makefile.count("--hypothesis-profile") == 1
+    assert "--hypothesis-profile=gate" in _make_target(makefile, "test")
+    assert "--hypothesis-profile" not in _text(TPL / "test-queue/test-control.mk")
+
+
+@needs_bash
+def test_a_pin_is_selected_by_its_own_lane_and_not_by_the_fast_lanes(tmp_path):
+    """P-4: tests/characterisation/ is stamped `characterisation`, which no fast lane selects."""
+    repo = tmp_path / "repo"
+    _scaffold(repo)
+    (repo / "tests/characterisation").mkdir()
+    (repo / "tests/characterisation/test_pin.py").write_text("def test_pin():\n    pass\n", encoding="utf-8")
+    (repo / "tests/unit/test_u.py").write_text("def test_u():\n    pass\n", encoding="utf-8")
+
+    def collected(expression: str) -> str:
+        done = subprocess.run(
+            [sys.executable, "-m", "pytest", "--collect-only", "-q", "-m", expression,
+             "tests/characterisation/test_pin.py", "tests/unit/test_u.py", "--rootdir", str(repo),
+             "-c", str(repo / "pytest.ini"), "-p", "no:cacheprovider"],
+            cwd=repo, capture_output=True, text=True,
+        )
+        return done.stdout + done.stderr
+
+    pinned = collected("characterisation and not unit")
+    assert "test_pin.py" in pinned and "test_u.py" not in pinned
+    fast = collected("(unit or feature) and not slow")
+    assert "test_u.py" in fast and "test_pin.py" not in fast
 
 
 def test_the_recorded_lanes_cover_every_test_lane():

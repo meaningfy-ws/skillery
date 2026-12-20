@@ -1,0 +1,69 @@
+---
+name: assurance-profile
+description: "Use to choose or change a project's assurance tier (Script, Standard, Critical) and its quality-profile.toml: which checks block, report or are off. Not scaffolding (project-setup)."
+license: Apache 2.0
+metadata:
+  purpose: software-development
+  area: coding
+  subject: python
+  type: policy
+  stage: build
+  maturity: experimental
+---
+
+# Assurance Profile
+
+A project takes one tier, and the tier decides, per check, whether it is off, advisory (runs,
+reports, never blocks) or enforced (blocks). The tier sits beside the archetype (product, library,
+doc-only), which decides the file layout.
+
+## Where the facts live
+
+- Levels per tier and per check: `assets/tiers.tsv`, one row per concept. Nowhere else.
+- The five questions and the tier they give: `assets/questions.tsv`.
+- The profile format: the `quality-profile.toml` template of `project-setup`.
+
+Never copy a level or a question into another file; point here.
+
+## Orders
+
+Levels: `off < advisory < enforced`. Tiers: `script < standard < critical`; Standard is the default.
+
+## Rules
+
+1. Raising a level is always allowed; lowering one needs a decision id (`DEC-n`, `D-n`, `ADR-n`).
+2. A Script project is re-assessed at its second EPIC, its first dependant or its first deployment.
+3. No tier skips the done statement: in Script the person states one `Done when:` line before the
+   agent starts, and the agent repeats it in its first reply and in the pull request body.
+4. Overrides are for single checks; a project with more than three is in the wrong tier.
+
+## Effective level
+
+A check's level is its override's `level` in `quality-profile.toml`, else the tier's column in
+`tiers.tsv`.
+
+## Changing a level
+
+Edit the override in `quality-profile.toml` (with `reason`, and `decision` when it lowers), then move
+the target between `CHECKS` and `ADVISORY` in the `Makefile` by hand. Do this by hand today:
+`check-profile` (a later EPIC) catches drift between the two.
+
+## Adding a check
+
+One row in `tiers.tsv`, one target in `Makefile.tmpl` and, when the check ships a script, one
+install line in `scaffold.sh`. Row order is list order, so place the row where it should run.
+
+## Common mistakes
+
+- Lowering a level without a decision id.
+- Copying levels into prose, a template or a test, instead of reading `tiers.tsv`.
+- Taking `--minimal` for the Script tier: it is a different thing and writes no profile.
+
+## Boundary & Related Skills
+
+**Owns:** the tiers, their levels per check, the five questions, the profile's rules.
+**Delegates:** scaffolding, the flag, the interview and the templates → `project-setup`; the stage
+loop and its gates → `epic-delivery`; what a test must prove → `test-strategy`; the stage verdict →
+`stage-check`; the plan's readiness → `clarity-gate`.
+**Expected arrival:** the gap-assessment rubric, from `conformance-and-drift`.
+**Related:** `project-setup`, `epic-delivery`, `test-strategy`, `stage-check`, `clarity-gate`.

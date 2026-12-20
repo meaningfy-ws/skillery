@@ -134,7 +134,7 @@ pre-commit: ## Run pre-commit hooks on all files
 # Validation — non-mutating targets
 #-----------------------------------------------------------------------------
 .PHONY: validate-spine lint typecheck check-architecture test test-unit test-feature test-e2e test-integration
-.PHONY: test-fast test-changed profile-tests
+.PHONY: test-characterisation test-fast test-changed profile-tests
 
 validate-spine: ## Validate the openspec/ spine (openspec validate --strict)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Validating the spine$(END_BUILD_PRINT)"
@@ -161,7 +161,7 @@ check-architecture: ## Check architecture constraints with import-linter
 # the per-file numbers are in coverage.xml). Coverage below the gate fails with one line.
 test: ## Run all tests (with coverage)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running all tests$(END_BUILD_PRINT)"
-	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) $(COV_FLAGS) --junitxml=$(REPO_ROOT)/test-results.xml
+	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) $(COV_FLAGS) --hypothesis-profile=gate --junitxml=$(REPO_ROOT)/test-results.xml
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) All tests passed$(END_BUILD_PRINT)"
 
 test-unit: ## Run unit tests only
@@ -183,6 +183,11 @@ test-integration: ## Run integration tests only (needs a running datastore)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running integration tests$(END_BUILD_PRINT)"
 	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "integration$(NOT_QUARANTINE)"
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Integration tests passed$(END_BUILD_PRINT)"
+
+test-characterisation: ## Run the golden-file pins of a modernisation only
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running characterisation tests$(END_BUILD_PRINT)"
+	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "characterisation$(NOT_QUARANTINE)"
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Characterisation tests passed$(END_BUILD_PRINT)"
 
 test-fast: ## Developer lane: unit and feature tests, no slow ones, no coverage (CI still runs all)
 	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "(unit or feature) and not slow$(NOT_QUARANTINE)"
