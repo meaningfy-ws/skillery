@@ -14,6 +14,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- project-setup: Hypothesis profiles per lane, a `characterisation` lane; a modernisation pins behaviour first.
 - epic-planning, project-setup, conceptual-modelling: an EPIC names one kind (`architecture`, `modelling`, `development` or `general`); the proposal template gains Kind, Success measure and Demo, the design template gains Records touched, and the new `shape_kind` check fails an active change with no known kind.
 
 ## [4.4.0] - 2026-12-17
