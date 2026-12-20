@@ -20,6 +20,10 @@ that the optional symbolic run needs.
 `MEDIUM`: one new capability (a tester step with its `make` targets and method), with tests and
 docs; four owner files touched lightly; one tool spike first. The PLAN is derived after the spike.
 
+## Kind
+
+general
+
 ## Solution outline
 
 1. **Spike first.** A three-way spike compares mutmut 3, fermut and irradiate against fixed

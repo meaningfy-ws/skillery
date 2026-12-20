@@ -17,6 +17,10 @@ refactor slice can change an entrypoint's output where the old suite never looke
 `SMALL`: the scaffold's test setup, in a few templates and two references; lanes, marker hook and
 gate ladder reused as they are.
 
+## Kind
+
+general
+
 ## Solution outline
 
 - Profiles in `tests/conftest.py`: `dev` (25, default), `gate` (100, derandomised) passed by

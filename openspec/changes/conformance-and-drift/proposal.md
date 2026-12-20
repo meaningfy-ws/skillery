@@ -17,6 +17,10 @@ full skill cannot spare (owner decision 10).
 MEDIUM: two standard-library scripts, two data files, one generated manifest, two targets; the
 rubric moves to `assurance-profile`; one-line edits to `stage-check` and `stage-loop.md`.
 
+## Kind
+
+development
+
 ## Solution outline
 
 - `check_profile.py` in the full gates fails when an enforced `make` concept lacks its `CHECKS`
