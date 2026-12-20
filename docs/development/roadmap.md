@@ -27,10 +27,9 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 2 | [`integrity-guard`](../../openspec/changes/integrity-guard/proposal.md) | MEDIUM | `assurance-profile` | delivered | — | A check cannot be weakened unnoticed; a weakened test or gate needs a decision id. |
 | 2 | [`port-contract-tests`](../../openspec/changes/port-contract-tests/proposal.md) | — | `assurance-profile` | gated 9.1 | — | One contract test suite per port, run against the fake and the real adapter. |
 | 3 | [`conformance-and-drift`](../../openspec/changes/conformance-and-drift/proposal.md) | — | `integrity-guard` | gated 9.1 | — | A project is checked against its assurance profile, and setup drift is reported. |
-| 3 | [`contracts-in-code`](../../openspec/changes/contracts-in-code/proposal.md) | — | `integrity-guard` | waiting for integrity-guard, stage 1 of 4 | — | Design by contract in a new small skill: contracts in code, decided per project. |
+| 3 | [`contracts-in-code`](../../openspec/changes/contracts-in-code/proposal.md) | — | `integrity-guard` | delivering stage 1 of 4 | — | Design by contract in a new small skill: contracts in code, decided per project. |
 | 4 | [`rules-to-checks`](../../openspec/changes/rules-to-checks/proposal.md) | MEDIUM | `contracts-in-code`, `port-contract-tests` | gated 8.9 | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
 | 4 | [`mutation-on-changed-code`](../../openspec/changes/mutation-on-changed-code/proposal.md) | — | `contracts-in-code` | gated 9.0 | — | Mutation on changed code, run by the tester in the Critical tier. |
 
@@ -41,6 +40,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 1 | [`strict-typing`](../../openspec/changes/archive/2026-12-20-strict-typing/) | SMALL | none | archived 2026-12-20 | — | Strict types as a gate in the scaffold: one checker, one line per error. |
 | 1 | [`test-setup-lanes`](../../openspec/changes/archive/2026-12-20-test-setup-lanes/) | — | none | archived 2026-12-20 | — | Hypothesis profiles per test lane and a characterisation lane. |
 | 1 | [`assurance-profile`](../../openspec/changes/archive/2026-12-20-assurance-profile/) | — | none | archived 2026-12-20 | — | An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier. |
+| 2 | [`integrity-guard`](../../openspec/changes/archive/2026-12-20-integrity-guard/) | MEDIUM | `assurance-profile` | archived 2026-12-20 | — | A check cannot be weakened unnoticed; a weakened test or gate needs a decision id. |
 
 ## One source for requirements and architecture
 
@@ -94,10 +94,10 @@ flowchart LR
     n4["strict-typing<br/>archived 2026-12-20"]
     n5["test-setup-lanes<br/>archived 2026-12-20"]
     n6["assurance-profile<br/>archived 2026-12-20"]
-    n7["integrity-guard<br/>delivered"]
+    n7["integrity-guard<br/>archived 2026-12-20"]
     n8["port-contract-tests<br/>gated 9.1"]
     n9["conformance-and-drift<br/>gated 9.1"]
-    n10["contracts-in-code<br/>waiting for integrity-guard, stage 1 of 4"]
+    n10["contracts-in-code<br/>delivering stage 1 of 4"]
     n11["rules-to-checks<br/>gated 8.9"]
     n12["mutation-on-changed-code<br/>gated 9.0"]
   end
@@ -152,10 +152,10 @@ gantt
   strict-typing · archived 2026-12-20 :done, t4, 0, 2d
   test-setup-lanes · archived 2026-12-20 :done, t5, 0, 1d
   assurance-profile · archived 2026-12-20 :done, t6, 0, 1d
-  integrity-guard · delivered :active, t7, 86400, 3d
+  integrity-guard · archived 2026-12-20 :done, t7, 86400, 3d
   port-contract-tests · gated 9.1 :t8, 86400, 1d
   conformance-and-drift · gated 9.1 :t9, 345600, 1d
-  contracts-in-code · waiting for integrity-guard, stage 1 of 4 :t10, 345600, 1d
+  contracts-in-code · delivering stage 1 of 4 :active, t10, 345600, 1d
   rules-to-checks · gated 8.9 :t11, 432000, 3d
   mutation-on-changed-code · gated 9.0 :t12, 432000, 1d
   section One source for requirements and architecture
