@@ -11,7 +11,7 @@ D-1 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Archive: accepted 2026-12-20 (evidence/acceptance.md), no docs owed (evidence/docs-owed.md). Archive the change per spec-stewardship, then the close-out. Read first: evidence/acceptance.md, tasks.md.
+Accepted 2026-12-20 (evidence/acceptance.md), no docs owed (evidence/docs-owed.md). Archive the change per spec-stewardship, then the close-out. Read first: evidence/acceptance.md, tasks.md.
 
 ## Prompt
 On feature/model-behaviour: start on sonnet. Act as the roadmap lead and archive openspec/changes/model-behaviour from handover.md.
