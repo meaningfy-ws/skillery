@@ -30,15 +30,14 @@ imports:
 - `default_prefix` is mandatory and is a decision: ask the user for the prefix and its namespace;
   it drives every implicit `class_uri`/`slot_uri`.
 - The schema `id` sits near the `default_prefix` namespace but stays distinct (a `/schema` suffix),
-  so the schema IRI and the instance namespace never collide.
-- `name`, `description` and `version` on every schema: they flow into the ontology metadata and docs.
+  so the two never collide.
+- `name`, `description` and `version` on every schema: they flow into ontology metadata and docs.
 
 ## Reusable slots
 
 Define each attribute once in the top-level `slots:` block and reference it by name from every
-class; never redefine a same-meaning attribute under a class's `attributes:`. A class that needs a
-refinement (tighter range, required here only) uses `slot_usage:` in that class; it never forks the
-slot.
+class; never redefine a same-meaning attribute under a class's `attributes:`. A class needing a
+refinement (tighter range, required here only) uses `slot_usage:`; it never forks the slot.
 
 ## Identity: implicit URIs by default
 
@@ -49,23 +48,21 @@ wherever they are not default-generatable, chiefly when the element reuses a pub
 hierarchies.
 
 `default_range: string` is a smell magnet: audit every string slot. Identifiers and URIs →
-`uriorcurie`; timestamps → `datetime`; a closed set → an `enum`. A bare `string` stays only for
-genuinely opaque free text.
+`uriorcurie`; timestamps → `datetime`; a closed set → an `enum`; a bare `string` only for opaque
+free text.
 
 ## The URI-as-datatype artifice
 
 When a slot's values are URIs (a link, a reference, an external identifier; not the element's own
 identity), type them `uriorcurie` or `uri`, never `string`. A project-specific URI notion is a `type`
 deriving from `uriorcurie`, named once. The generated OWL then treats the value as a resource
-reference, and JSON-LD contexts stay correct.
+reference.
 
 ## Every element defined and annotated
 
-- `description` on every class, slot, enum and permissible value: it is the definition, conceptual
-  not technical (the rule is `modelling-conventions`').
+- `description` on every class, slot, enum and permissible value: the definition.
 - `title` (label) and `aliases` (synonyms) where they aid understanding.
-- `examples:` on slots with non-obvious values, as much as possible: the round-trip gate validates
-  them.
+- `examples:` on slots with non-obvious values: the round-trip gate validates them.
 
 ## The slot contract: unambiguous
 
@@ -93,11 +90,11 @@ concept.
 - `is_a` for genuine taxonomy (one primary parent).
 - `mixins` for cross-cutting slot bundles across unrelated hierarchies, especially technical concepts
   (timestamped, identifiable, versioned); never overload `abstract` to fake a mixin.
-- `tree_root: true` on exactly one class per model: the root of the generated JSON Schema for JSON
-  and REST APIs, and the linter's `tree_root_class` rule expects one.
+- `tree_root: true` on exactly one class per model: the root of the generated JSON Schema; the
+  linter's `tree_root_class` rule expects one.
 
 ## Modularity is not profiling
 
 - `imports:` splits a large model into modules (mirror the bounded contexts, one concern per file).
-- `subsets:` + `in_subset` carve profiles or views (a "minimal" slice, like LinkML's BasicSubset)
-  out of one model; they never split it into modules.
+- `subsets:` + `in_subset` carve profiles or views (a "minimal" slice) out of one model; they never
+  split it into modules.

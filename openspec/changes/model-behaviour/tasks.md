@@ -10,7 +10,7 @@ No code symbol changes: no impact lines.
   Keep: skills untouched. Done when: recorded; a run failing no check drops its tasks (S-1:
   1.2-1.4; S-2: 1.5, 1.6).
 
-- [ ] 1.2 Cut in `linkml-engineering`'s references · D-6 · DEC-5 · small 0
+- [x] 1.2 Cut in `linkml-engineering`'s references · D-6 · DEC-5 · small 0
   Files: `linkml-engineering/references/generation-and-templates.md`, `…/authoring-mechanics.md`
   Steps: cut per D-6 rows 1 and 2; re-measure.
   Keep: rules, pointers, `--profile community`, neomodel reserved names. Done when: count at least
@@ -58,7 +58,7 @@ No code symbol changes: no impact lines.
 ## Roadmap
 
 - [x] 1.1
-- [ ] 1.2
+- [x] 1.2
 - [ ] 1.3
 - [ ] 1.4
 - [ ] 1.5
