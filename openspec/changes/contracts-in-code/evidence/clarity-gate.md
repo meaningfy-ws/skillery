@@ -19,6 +19,28 @@ the trace check) · pass, one open question (Q10) · no score
 | Success measures name input, baseline, what must not be used | Pass |
 | New-skill obligations named | Pass: DEC-3 lists them from `docs/development/creating-skills.md` |
 
-The PLAN is not derived now: it waits for `integrity-guard` to be archived. The icontract spike is
+## PLAN gate (full, `design.md` + `tasks.md`, inline at MEDIUM)
+
+Threshold used: 8.8, the owner's standing rule as relayed by the lead on 2026-12-20 (the
+checklist's 8.8 band); the owner confirms it in the closing round.
+
+run 1, 2026-12-20, 8.6/10, fail
+run 2, 2026-12-20, 8.9/10, pass (threshold 8.8; below the skill's 9)
+
+| Criterion | Run 1 | Run 2 | Gap left after run 2 |
+|---|---|---|---|
+| Actionability (0.25) | 8.5 | 9 | task 3.5 waits on open question 1 (brief line against the fixer-card no-go) |
+| Specificity (0.20) | 9 | 9 | the skill's description text is left to the builder, bounded by the S7 probes and the 1,024-character cap |
+| Consistency (0.15) | 9 | 9 | `inputs/qa.md` Q10 still reads open while DEC-11 is applied |
+| Structure (0.15) | 8.5 | 8.5 | anti-patterns are one prose line, not a table (change budget: 3 bytes left) |
+| Disambiguation (0.15) | 8.5 | 9 | the error matrix has no separate fallback column |
+| Reference clarity (0.10) | 8 | 9 | seed rules cited without an anchor |
+
+Run 1 gaps, fixed before run 2: INV-2's delete path named a path with no test (now `none`); the
+switch, the trigger method and the Roadmap cited without anchors; no row for a lens run scoring 0;
+task 2.3 named no scaffold command. Item 10 (invariants clause) passes in both runs. No accepted-gap
+`DEC-` yet: the gaps above go to the closing round.
+
+The PLAN was derived on 2026-12-20, after the spike (`evidence/spike-report.md`). The icontract spike is
 its first task. Spec deltas are written; `openspec validate contracts-in-code --strict` passes.
 Scenario sign-off: not asked (R-0033, owner decision 4).

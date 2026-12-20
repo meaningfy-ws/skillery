@@ -21,20 +21,22 @@ finding reads as a constraint.
 
 ## 2. Plan: least risk first
 
-1. Additive files that touch nothing (configs, a permissive `.importlinter`, `LICENSE`,
+1. Pin behaviour: golden files of each public entrypoint's output in `tests/characterisation/`;
+   at close each becomes a scenario test or is deleted with a decision id.
+2. Additive files that touch nothing (configs, a permissive `.importlinter`, `LICENSE`,
    `CHANGELOG.md`, `.claude/`, CI): one `--skip-existing` run.
-2. The spine; the modernization itself is then a change.
-3. Agent files: a symlink becomes a regular file, repo content merges into `AGENTS.md`, `CLAUDE.md`
+3. The spine; the modernization itself is then a change.
+4. Agent files: a symlink becomes a regular file, repo content merges into `AGENTS.md`, `CLAUDE.md`
    becomes the pointer, the standard stays global (DEC-12). `.claude/memory/epics/` moves to
    `openspec/changes/` (in flight), `openspec/specs/` (kept truth), `config.yaml`'s `context:`.
-4. pyproject normalization, Poetry → uv.
-5. Ruff replaces the old linters (lint debt in its own commits); add mypy.
-6. Tests into tiers with the marker hook and the coverage gate.
-7. The `/src` lift, alone, with `git mv`: the highest blast radius.
-8. Tighten `.importlinter` to the real contracts until `make check-architecture` passes; violations fixed in their own commits.
-9. Pillars: docs, `infra/`, `model/`, the CD stub, if wanted.
+5. pyproject normalization, Poetry → uv.
+6. Ruff replaces the old linters (lint debt in its own commits); add mypy.
+7. Tests into tiers with the marker hook and the coverage gate.
+8. The `/src` lift, alone, with `git mv`: the highest blast radius.
+9. Tighten `.importlinter` to the real contracts until `make check-architecture` passes; violations fixed in their own commits.
+10. Pillars: docs, `infra/`, `model/`, the CD stub, if wanted.
 
-Never mix the `/src` lift with a tooling swap. A repo without tests gets the smoke harness before step 6.
+Never mix the `/src` lift with a tooling swap.
 
 ## 3. Apply
 

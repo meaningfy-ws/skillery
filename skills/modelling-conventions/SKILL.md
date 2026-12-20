@@ -33,16 +33,20 @@ the syntax that realises them belongs to the skill that owns the representation.
 ## Rules
 
 **1. Decouple attributes from classes.** An attribute is a concept in its own right, with its own
-meaning, definition and identity, that classes reference. Define it once; the moment the same
-meaning appears on a second class, an inline copy is duplication that will drift. Reuse is by
-meaning, not by spelling. This is what lets an OWL/SHACL target treat properties as first-class.
+meaning, definition and identity, that classes reference. Define it once; a second class
+with the same meaning makes an inline copy that will drift. Reuse is by meaning, not by spelling.
+OWL/SHACL targets then treat properties as first-class.
 
 **2. Identify everything by a stable URI, implicit by default.** Every class, property and
 enumeration value has a URI minted once at authoring time and kept when the element is renamed or
 moved. It derives from the model's namespace plus the element's name; write it explicitly only when
 a specific value is required, chiefly when reusing a published vocabulary term. A model identified
-this way renders to OWL and SHACL completely, with no identity retrofitted; identity is a modelling
-decision, not a serialisation detail.
+this way renders to OWL and SHACL completely; identity is a modelling decision, not a serialisation
+detail.
+
+**3. State where consistency lives.** One root per aggregate owns its invariants and is the only way
+in; a value object has no identity and is defined by its values. An invariant across two aggregates
+is no model rule: the service that coordinates them owns it.
 
 **Simpler means smaller.** Asked to make a model more elegant, crisper or simpler, propose fewer
 concepts and links that still satisfy every requirement, never more classes or associations.
@@ -51,9 +55,8 @@ Read `references/naming-and-identity.md` when naming an element, writing a defin
 identity: it holds the property rules, the naming discipline, the conceptual-definition rule and the
 identity rules (opaque, permanent, reuse before minting).
 
-Read `references/anti-patterns.md` when reviewing a model for smells: it holds each modelling
-anti-pattern (free strings for closed sets, god-class, validation in code, redefined attributes,
-late identity, missing definitions, flattened value objects, a fact stated twice) with its fix.
+Read `references/anti-patterns.md` when reviewing a model for smells: it holds each anti-pattern
+with its fix.
 
 ## Before you hand over
 
@@ -71,7 +74,7 @@ per-edit checklist and how each check graduates into a linter, a review finding 
 ## Boundary & Related Skills
 
 **Owns:** the representation-agnostic modelling conventions, the modelling anti-patterns, the editor
-guardrails, and the two principles above stated as principles.
+guardrails, and the principles above.
 
 **Delegates:**
 - the living conceptual model, UML conceptual modelling, terminology and the model-source decision

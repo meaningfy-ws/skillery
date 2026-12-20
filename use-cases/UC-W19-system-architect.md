@@ -10,6 +10,7 @@ served_by:
   - system-architect
   skills:
   - architecture
+  - live-conversation
   - test-strategy
 status: covered
 ---

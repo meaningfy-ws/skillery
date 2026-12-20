@@ -5,7 +5,7 @@
      agent's frontmatter (agents/*.md), bundles.yaml and facets.yaml.
      tests/test_skill_inventory.py fails the build if this drifts. -->
 
-61 skills and 18 agents across 9 bundles (role bundles plus the `vault-assistant` workflow bundle). Install `meaningfy-core` plus the bundle(s) matching your role, and the bundles they require — see [Bundle requirements](#bundle-requirements) and the root [`README.md`](../README.md).
+62 skills and 18 agents across 9 bundles (role bundles plus the `vault-assistant` workflow bundle). Install `meaningfy-core` plus the bundle(s) matching your role, and the bundles they require — see [Bundle requirements](#bundle-requirements) and the root [`README.md`](../README.md).
 
 ## Map
 
@@ -19,6 +19,7 @@ flowchart LR
     s_explanatory_writing["explanatory-writing"]
     s_writing_antipatterns["writing-antipatterns"]
     s_meaningfy_voice["meaningfy-voice"]
+    s_live_conversation["live-conversation"]
     s_meaningfy_git_workflow["meaningfy-git-workflow"]
     s_guardrails["guardrails"]
     s_skillery_feedback["skillery-feedback"]
@@ -146,6 +147,7 @@ flowchart LR
   s_infrastructure_operations --> p_devops
   s_infrastructure_security --> p_devops
   s_linkml_engineering --> p_modelling
+  s_live_conversation --> p_content
   s_meaningfy_code_review --> p_software_development
   s_meaningfy_git_workflow --> p_software_development
   s_meaningfy_release --> p_devops
@@ -226,12 +228,15 @@ flowchart LR
   a_system_architect -.-> s_architecture
   a_system_architect -.-> s_modelling_conventions
   a_system_architect -.-> s_conceptual_modelling
+  a_system_architect -.-> s_live_conversation
   a_conceptual_modeller -.-> s_conceptual_modelling
   a_conceptual_modeller -.-> s_modelling_conventions
   a_conceptual_modeller -.-> s_linkml_engineering
+  a_conceptual_modeller -.-> s_live_conversation
   a_epic_planner -.-> s_epic_planning
   a_epic_planner -.-> s_clarity_gate
   a_epic_planner -.-> s_bdd_gherkin
+  a_epic_planner -.-> s_live_conversation
   a_team_lead -.-> s_epic_delivery
   a_implementer -.-> s_cosmic_python
   a_code_reviewer -.-> s_meaningfy_code_review
@@ -300,6 +305,7 @@ flowchart LR
   style s_infrastructure_operations fill:#1e1e1e,color:#ffffff,stroke:#000
   style s_infrastructure_security fill:#1e1e1e,color:#ffffff,stroke:#000
   style s_linkml_engineering fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_live_conversation fill:#1e1e1e,color:#ffffff,stroke:#000
   style s_meaningfy_code_review fill:#1e1e1e,color:#ffffff,stroke:#000
   style s_meaningfy_git_workflow fill:#1e1e1e,color:#ffffff,stroke:#000
   style s_meaningfy_release fill:#1e1e1e,color:#ffffff,stroke:#000
@@ -382,7 +388,7 @@ flowchart LR
 
 ## Relations
 
-Same bundle containers as the Map, but skill boxes are now colour-coded by **purpose** (one dark shade per value) instead of uniform dark — at this many edges, colour is what makes the grouping legible without tracing every line. Two line types, not one: a **thick solid** arrow is *depends on* (113 edges, mechanically parsed from each skill's own "Delegates" text — a skill explicitly handing something off to another); a **thin dashed** arrow is *related* (245 edges, everything else in the "Related" list — weaker, a "see also" rather than a hand-off). Kept separate from the Map's classification edges — 358 relation edges plus 61 classification edges in one diagram was tried and was a long-crossing-line mess, confirmed by actually rendering it.
+Same bundle containers as the Map, but skill boxes are now colour-coded by **purpose** (one dark shade per value) instead of uniform dark — at this many edges, colour is what makes the grouping legible without tracing every line. Two line types, not one: a **thick solid** arrow is *depends on* (115 edges, mechanically parsed from each skill's own "Delegates" text — a skill explicitly handing something off to another); a **thin dashed** arrow is *related* (253 edges, everything else in the "Related" list — weaker, a "see also" rather than a hand-off). Kept separate from the Map's classification edges — 368 relation edges plus 62 classification edges in one diagram was tried and was a long-crossing-line mess, confirmed by actually rendering it.
 
 ```mermaid
 %%{init: {'flowchart': {'nodeSpacing': 12, 'rankSpacing': 45, 'curve': 'basis'}}}%%
@@ -392,6 +398,7 @@ flowchart LR
     s_explanatory_writing["explanatory-writing"]
     s_writing_antipatterns["writing-antipatterns"]
     s_meaningfy_voice["meaningfy-voice"]
+    s_live_conversation["live-conversation"]
     s_meaningfy_git_workflow["meaningfy-git-workflow"]
     s_guardrails["guardrails"]
     s_skillery_feedback["skillery-feedback"]
@@ -488,6 +495,7 @@ flowchart LR
   s_cosmic_python ==> s_guardrails
   s_decision_package ==> s_semantic_consulting_coach
   s_decision_package ==> s_executive_communication
+  s_epic_delivery ==> s_live_conversation
   s_epic_delivery ==> s_guardrails
   s_epic_delivery ==> s_bdd_gherkin
   s_epic_delivery ==> s_architecture
@@ -516,6 +524,7 @@ flowchart LR
   s_executive_communication ==> s_guardrails
   s_linkml_engineering ==> s_conceptual_modelling
   s_linkml_engineering ==> s_formal_reasoning
+  s_live_conversation ==> s_technical_writing
   s_modelling_conventions ==> s_conceptual_modelling
   s_modelling_conventions ==> s_linkml_engineering
   s_project_setup ==> s_cosmic_python
@@ -666,6 +675,14 @@ flowchart LR
   s_linkml_engineering -.-> s_architecture
   s_linkml_engineering -.-> s_cosmic_python
   s_linkml_engineering -.-> s_project_setup
+  s_live_conversation -.-> s_executive_communication
+  s_live_conversation -.-> s_architecture
+  s_live_conversation -.-> s_conceptual_modelling
+  s_live_conversation -.-> s_epic_planning
+  s_live_conversation -.-> s_semantic_consulting_coach
+  s_live_conversation -.-> s_epic_delivery
+  s_live_conversation -.-> s_project_setup
+  s_live_conversation -.-> s_guardrails
   s_meaningfy_code_review -.-> s_cosmic_python
   s_meaningfy_code_review -.-> s_guardrails
   s_meaningfy_code_review -.-> s_meaningfy_git_workflow
@@ -857,6 +874,7 @@ flowchart LR
   style s_infrastructure_operations fill:#1f4f6b,color:#ffffff,stroke:#000
   style s_infrastructure_security fill:#1f4f6b,color:#ffffff,stroke:#000
   style s_linkml_engineering fill:#6b1f4d,color:#ffffff,stroke:#000
+  style s_live_conversation fill:#2b3a67,color:#ffffff,stroke:#000
   style s_meaningfy_code_review fill:#7a5c00,color:#ffffff,stroke:#000
   style s_meaningfy_git_workflow fill:#7a5c00,color:#ffffff,stroke:#000
   style s_meaningfy_release fill:#1f4f6b,color:#ffffff,stroke:#000
@@ -909,6 +927,7 @@ Cross-cutting basics everyone installs: clear technical writing, explanatory-wri
 | [`explanatory-writing`](../skills/explanatory-writing/SKILL.md) | Apply explanatory craft so explainer prose reads clearly, with a controlling metaphor. | `content` | `cross-cutting` | `generic` | `any` | `stable` | `practice` | — | `meaningfy-voice`, `technical-writing`, `executive-communication`, `writing-antipatterns` |
 | [`writing-antipatterns`](../skills/writing-antipatterns/SKILL.md) | The genre-conditional catalogue of how writing fails, with a genre map and an inversion matrix. | `content` | `cross-cutting` | `generic` | `any` | `stable` | `policy` | — | `meaningfy-voice`, `technical-writing`, `explanatory-writing`, `executive-communication`, `proposal-writing`, `decision-package`, `architecture`, `semantic-consulting-coach` |
 | [`meaningfy-voice`](../skills/meaningfy-voice/SKILL.md) | The Meaningfy voice profile, British English and no em dash, with its profiles for LinkedIn posts and blog articles. | `content` | `cross-cutting` | `generic` | `any` | `stable` | `policy` | — | `executive-communication`, `explanatory-writing`, `writing-antipatterns`, `vault-daily`, `sales-conversations` |
+| [`live-conversation`](../skills/live-conversation/SKILL.md) | Use when a lead agent talks with a person in a session: reporting a result, asking a question round, proposing a picture to correct, or confirming what it understood. | `content` | `cross-cutting` | `generic` | `any` | `experimental` | `practice` | `technical-writing` | `executive-communication`, `architecture`, `conceptual-modelling`, `epic-planning`, `semantic-consulting-coach`, `epic-delivery`, `project-setup`, `guardrails` |
 | [`meaningfy-git-workflow`](../skills/meaningfy-git-workflow/SKILL.md) | Meaningfy git and GitHub conventions (Conventional Commits, branch naming, pull-request workflow, dev-environment hygiene). | `software-development` | `coding` | `git-release` | `build` | `stable` | `practice` | — | `cosmic-python`, `meaningfy-release`, `commit-commands`, `code-review`, `meaningfy-code-review` |
 | [`guardrails`](../skills/guardrails/SKILL.md) | Guardrails for agent behaviour: decision bounds, injection defence, subagent dispatch, session hygiene. | `software-development` | `coding` | `generic` | `verify` | `stable` | `policy` | — | `clarity-gate`, `cosmic-python`, `meaningfy-code-review`, `epic-delivery`, `sales-pipeline-custody`, `sales-operations` |
 | [`skillery-feedback`](../skills/skillery-feedback/SKILL.md) | Use when a Meaningfy skill or agent misbehaved, gave wrong guidance, fired when it should not or is missing ("report this to skillery", "we need a skill for X"); says where to report, which form, what context to collect and what never goes in. | `knowledge` | `cross-cutting` | `generic` | `any` | `experimental` | `methodology` | — | `meaningfy-git-workflow`, `guardrails` |
@@ -965,8 +984,8 @@ The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contr
 | [`modelling-conventions`](../skills/modelling-conventions/SKILL.md) | Shared modelling craft: naming, anti-patterns, reusable properties, stable URIs. | `modelling` | `coding` | `modelling` | `design` | `stable` | `policy` | `conceptual-modelling`, `linkml-engineering` | `conceptual-modelling`, `linkml-engineering` |
 | [`linkml-engineering`](../skills/linkml-engineering/SKILL.md) | LinkML craft, downstream of an existing model or spec. | `modelling` | `coding` | `semantic-data` | `design` | `stable` | `practice` | `conceptual-modelling`, `formal-reasoning` | `modelling-conventions`, `conceptual-modelling`, `architecture`, `cosmic-python`, `project-setup`, `formal-reasoning` |
 | [`formal-reasoning`](../skills/formal-reasoning/SKILL.md) | Use when a question has an exact answer an engine can check and clingo or SWI-Prolog is installed: a quick test of facts and rules, a minimal fix. | `modelling` | `cross-cutting` | `modelling` | `design` | `experimental` | `practice` | — | `conceptual-modelling`, `linkml-engineering`, `bdd-gherkin`, `clarity-gate` |
-| [`system-architect`](../agents/system-architect.md) *(agent)* | Ana the architect designs a new system with the user before code: use cases, decisions and diagrams. | `modelling` | `coding` | `modelling` | `design` | `experimental` | — | `architecture`, `modelling-conventions`, `conceptual-modelling` | — |
-| [`conceptual-modeller`](../agents/conceptual-modeller.md) *(agent)* | Doina the modeller builds and evolves a domain's conceptual model with the user, model-driven and data-centric. | `modelling` | `coding` | `modelling` | `design` | `experimental` | — | `conceptual-modelling`, `modelling-conventions`, `linkml-engineering` | — |
+| [`system-architect`](../agents/system-architect.md) *(agent)* | Ana the architect designs a new system with the user before code: use cases, decisions and diagrams. | `modelling` | `coding` | `modelling` | `design` | `experimental` | — | `architecture`, `modelling-conventions`, `conceptual-modelling`, `live-conversation` | — |
+| [`conceptual-modeller`](../agents/conceptual-modeller.md) *(agent)* | Doina the modeller builds and evolves a domain's conceptual model with the user, model-driven and data-centric. | `modelling` | `coding` | `modelling` | `design` | `experimental` | — | `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`, `live-conversation` | — |
 
 ## meaningfy-building
 
@@ -975,7 +994,7 @@ The delivery / developer role: the spine build loop (epic-planning, spec-steward
 | Skill / agent | Summary | purpose | area | subject | stage | maturity | type | Depends on / loads | Related |
 |---|---|---|---|---|---|---|---|---|---|
 | [`epic-planning`](../skills/epic-planning/SKILL.md) | Shape an EPIC from human seeds, then derive its clarity-gated PLAN (design and tasks), Shape-Up style. | `software-development` | `coding` | `spec-driven` | `shape` | `stable` | `methodology` | `clarity-gate`, `epic-delivery`, `spec-stewardship`, `bdd-gherkin`, `cosmic-python`, `technical-writing`, `explanatory-writing`, `epic-portfolio-review` | `clarity-gate`, `epic-delivery`, `spec-stewardship`, `bdd-gherkin`, `architecture`, `technical-writing`, `stream-coding` |
-| [`epic-delivery`](../skills/epic-delivery/SKILL.md) | Use when a gated PLAN is ready to be delivered by a lean agent team, or when asked how that delivery runs: 'run this epic', 'who does what in the stage loop', 'acceptance demo'. | `software-development` | `coding` | `spec-driven` | `build` | `experimental` | `methodology` | `guardrails`, `bdd-gherkin`, `architecture`, `conceptual-modelling`, `technical-writing`, `meaningfy-code-review`, `spec-stewardship`, `cosmic-python`, `test-strategy` | `epic-planning`, `clarity-gate`, `meaningfy-git-workflow` |
+| [`epic-delivery`](../skills/epic-delivery/SKILL.md) | Use when a gated PLAN is ready to be delivered by a lean agent team, or when asked how that delivery runs: 'run this epic', 'who does what in the stage loop', 'acceptance demo'. | `software-development` | `coding` | `spec-driven` | `build` | `experimental` | `methodology` | `live-conversation`, `guardrails`, `bdd-gherkin`, `architecture`, `conceptual-modelling`, `technical-writing`, `meaningfy-code-review`, `spec-stewardship`, `cosmic-python`, `test-strategy` | `epic-planning`, `clarity-gate`, `meaningfy-git-workflow` |
 | [`epic-portfolio-review`](../skills/epic-portfolio-review/SKILL.md) | Review all open EPICs of a spine repo together against a facts report, group them into clusters, and apply the owner decision on merges and deferrals. | `software-development` | `coding` | `spec-driven` | `shape` | `stable` | `methodology` | `epic-planning`, `spec-stewardship`, `clarity-gate`, `epic-delivery` | `epic-planning`, `spec-stewardship`, `epic-delivery`, `clarity-gate` |
 | [`session-retrospective`](../skills/session-retrospective/SKILL.md) | Use this skill after an EPIC is archived, or before a decision about delivery cost or process (for example how much testing a stage deserves), to review where agent-session time and money actually went: run the digest and report scripts over the CLI's local transcripts, then read the signals and the rounds table instead of guessing. | `software-development` | `coding` | `spec-driven` | `any` | `experimental` | `methodology` | `epic-delivery`, `epic-planning`, `rule-steward` | `epic-delivery`, `epic-planning`, `spec-stewardship`, `test-strategy`, `rule-steward` |
 | [`spec-stewardship`](../skills/spec-stewardship/SKILL.md) | Steward the living specs after an EPIC is authored: archive completed changes, merge spec deltas into specs/, groom the durable store. | `software-development` | `coding` | `spec-driven` | `shape` | `stable` | `practice` | `epic-planning`, `clarity-gate` | `epic-planning`, `epic-delivery`, `clarity-gate`, `bdd-gherkin` |
@@ -990,7 +1009,7 @@ The delivery / developer role: the spine build loop (epic-planning, spec-steward
 | [`assurance-profile`](../skills/assurance-profile/SKILL.md) | Use to choose or change a project's assurance tier (Script, Standard, Critical) and its quality-profile.toml: which checks block, report or are off. | `software-development` | `coding` | `python` | `build` | `experimental` | `policy` | `project-setup`, `epic-delivery`, `test-strategy`, `stage-check`, `clarity-gate` | `project-setup`, `epic-delivery`, `test-strategy`, `stage-check`, `clarity-gate` |
 | [`ci-cd-delivery`](../skills/ci-cd-delivery/SKILL.md) | Continuous Delivery for Meaningfy application repos: the deploy request and release standard. | `devops` | `coding` | `delivery-infra` | `release` | `stable` | `practice` | `project-setup`, `cosmic-python` | `stack-operations`, `infrastructure-security`, `meaningfy-release`, `project-setup`, `cosmic-python` |
 | [`meaningfy-release`](../skills/meaningfy-release/SKILL.md) | The Meaningfy release lifecycle: semantic versioning, GitFlow release and hotfix branches, changelog and release notes, PyPI Trusted Publishing. | `devops` | `coding` | `git-release` | `release` | `stable` | `methodology` | — | `meaningfy-git-workflow`, `ci-cd-delivery`, `project-setup` |
-| [`epic-planner`](../agents/epic-planner.md) *(agent)* | Vasile the planner runs two kinds of session: a shaping session turns the person's seeds into an EPIC, then its clarity-gated PLAN (≥9/10), as an OpenSpec change; a portfolio review, a session of its own, reads all open EPICs against the facts and applies the person's merge and deferral decisions. | `software-development` | `coding` | `spec-driven` | `shape` | `stable` | — | `epic-planning`, `clarity-gate`, `bdd-gherkin` | — |
+| [`epic-planner`](../agents/epic-planner.md) *(agent)* | Vasile the planner runs two kinds of session: a shaping session turns the person's seeds into an EPIC, then its clarity-gated PLAN (≥9/10), as an OpenSpec change; a portfolio review, a session of its own, reads all open EPICs against the facts and applies the person's merge and deferral decisions. | `software-development` | `coding` | `spec-driven` | `shape` | `stable` | — | `epic-planning`, `clarity-gate`, `bdd-gherkin`, `live-conversation` | — |
 | [`team-lead`](../agents/team-lead.md) *(agent)* | Radu the team lead delivers a gated PLAN with a lean agent team: runs the epic session, briefs the workers, checks each stage. | `software-development` | `coding` | `spec-driven` | `build` | `experimental` | — | `epic-delivery` | — |
 | [`implementer`](../agents/implementer.md) *(agent)* | Ionut the implementer implements one task of an OpenSpec change, or a bundle of small tasks, as tested production code, test-first. | `software-development` | `coding` | `python` | `build` | `stable` | — | `cosmic-python` | — |
 | [`code-reviewer`](../agents/code-reviewer.md) *(agent)* | Mircea the reviewer reviews a change through one review lens (correctness, design or security) and reports prioritised findings; read-only. | `software-development` | `coding` | `python` | `verify` | `stable` | — | `meaningfy-code-review` | — |
@@ -1094,7 +1113,7 @@ One table per facet in [`facets.yaml`](../facets.yaml): each value, its one-line
 | `modelling` | ontology, conceptual and system modelling | `architecture`, `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`, `formal-reasoning`, `system-architect` *(agent)*, `conceptual-modeller` *(agent)* |
 | `client-delivery` | deliver to a client and manage the project | — |
 | `advising` | coach a client's decisions | `semantic-consulting-coach`, `decision-package` |
-| `content` | write and explain for people: docs, posts, blogs, messages | `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `executive-communication`, `technical-writer` *(agent)*, `adversarial-reader` *(agent)* |
+| `content` | write and explain for people: docs, posts, blogs, messages | `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `live-conversation`, `executive-communication`, `technical-writer` *(agent)*, `adversarial-reader` *(agent)* |
 | `offers` | commercial offers, packaging, pitch and pricing | `estimation`, `sales-conversations` |
 | `proposals` | proposal and offer documents | `proposal-writing`, `proposal-writer` *(agent)* |
 | `crm` | create, manage and groom deals and contacts | `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-operations`, `sales-agent` *(agent)* |
@@ -1116,13 +1135,13 @@ One table per facet in [`facets.yaml`](../facets.yaml): each value, its one-line
 | `business` | running and growing the company, negotiation and internal communication | — |
 | `legal` | contracts, NDAs and other legal documents | `contract-practice`, `lawyer` *(agent)* |
 | `design` | graphics, visuals and diagrams in company style | — |
-| `cross-cutting` | used in every area | `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `skillery-feedback`, `rulebook`, `rule-learner`, `corpus-repository`, `test-strategy`, `verification-before-completion`, `skill-orchestration`, `executive-communication`, `formal-reasoning`, `clarity-gate`, `technical-writer` *(agent)*, `adversarial-reader` *(agent)* |
+| `cross-cutting` | used in every area | `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `live-conversation`, `skillery-feedback`, `rulebook`, `rule-learner`, `corpus-repository`, `test-strategy`, `verification-before-completion`, `skill-orchestration`, `executive-communication`, `formal-reasoning`, `clarity-gate`, `technical-writer` *(agent)*, `adversarial-reader` *(agent)* |
 
 ### subject
 
 | Value | Meaning | Skills and agents |
 |---|---|---|
-| `generic` | no domain knowledge; transfers anywhere | `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `guardrails`, `skillery-feedback`, `rulebook`, `rule-learner`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `skill-orchestration`, `executive-communication`, `estimation`, `sales-pipeline-custody`, `sales-accounts`, `sales-operations`, `clarity-gate`, `bdd-gherkin`, `test-suite-care`, `ui-testing`, `contract-practice`, `technical-writer` *(agent)*, `adversarial-reader` *(agent)*, `sales-agent` *(agent)*, `lawyer` *(agent)* |
+| `generic` | no domain knowledge; transfers anywhere | `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `live-conversation`, `guardrails`, `skillery-feedback`, `rulebook`, `rule-learner`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `skill-orchestration`, `executive-communication`, `estimation`, `sales-pipeline-custody`, `sales-accounts`, `sales-operations`, `clarity-gate`, `bdd-gherkin`, `test-suite-care`, `ui-testing`, `contract-practice`, `technical-writer` *(agent)*, `adversarial-reader` *(agent)*, `sales-agent` *(agent)*, `lawyer` *(agent)* |
 | `semantic-data` | semantic technologies, ontologies, data governance | `semantic-consulting-coach`, `decision-package`, `proposal-writing`, `sales-qualification`, `sales-conversations`, `linkml-engineering`, `proposal-writer` *(agent)* |
 | `modelling` | conceptual and system modelling | `architecture`, `conceptual-modelling`, `modelling-conventions`, `formal-reasoning`, `system-architect` *(agent)*, `conceptual-modeller` *(agent)* |
 | `python` | Python code and repositories | `meaningfy-code-review`, `cosmic-python`, `project-setup`, `assurance-profile`, `implementer` *(agent)*, `code-reviewer` *(agent)* |
@@ -1142,13 +1161,13 @@ One table per facet in [`facets.yaml`](../facets.yaml): each value, its one-line
 | `build` | writing the code | `meaningfy-git-workflow`, `test-driven-development`, `epic-delivery`, `cosmic-python`, `project-setup`, `assurance-profile`, `team-lead` *(agent)*, `implementer` *(agent)* |
 | `verify` | testing and reviewing | `guardrails`, `systematic-debugging`, `verification-before-completion`, `bdd-gherkin`, `meaningfy-code-review`, `stage-check`, `test-suite-care`, `ui-testing`, `adversarial-reader` *(agent)*, `code-reviewer` *(agent)*, `verifier` *(agent)*, `plan-attacker` *(agent)*, `gate-runner` *(agent)* |
 | `release` | shipping and operating | `ci-cd-delivery`, `meaningfy-release`, `infrastructure-operations`, `stack-operations`, `service-reliability`, `infrastructure-security`, `release-manager` *(agent)*, `devops-engineer` *(agent)*, `ops-watch` *(agent)*, `infra-reviewer` *(agent)* |
-| `any` | no single stage | `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `corpus-repository`, `test-strategy`, `skill-orchestration`, `executive-communication`, `session-retrospective`, `contract-practice`, `vault-setup`, `vault-conventions`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily`, `technical-writer` *(agent)*, `lawyer` *(agent)* |
+| `any` | no single stage | `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `live-conversation`, `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `corpus-repository`, `test-strategy`, `skill-orchestration`, `executive-communication`, `session-retrospective`, `contract-practice`, `vault-setup`, `vault-conventions`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily`, `technical-writer` *(agent)*, `lawyer` *(agent)* |
 
 ### maturity
 
 | Value | Meaning | Skills and agents |
 |---|---|---|
-| `experimental` | in trial; may change or go | `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `skill-orchestration`, `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`, `sales-operations`, `formal-reasoning`, `epic-delivery`, `session-retrospective`, `stage-check`, `test-suite-care`, `ui-testing`, `assurance-profile`, `infrastructure-operations`, `stack-operations`, `service-reliability`, `infrastructure-security`, `contract-practice`, `technical-writer` *(agent)*, `adversarial-reader` *(agent)*, `proposal-writer` *(agent)*, `sales-agent` *(agent)*, `system-architect` *(agent)*, `conceptual-modeller` *(agent)*, `team-lead` *(agent)*, `verifier` *(agent)*, `plan-attacker` *(agent)*, `gate-runner` *(agent)*, `release-manager` *(agent)*, `devops-engineer` *(agent)*, `ops-watch` *(agent)*, `infra-reviewer` *(agent)*, `lawyer` *(agent)* |
+| `experimental` | in trial; may change or go | `live-conversation`, `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `skill-orchestration`, `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`, `sales-operations`, `formal-reasoning`, `epic-delivery`, `session-retrospective`, `stage-check`, `test-suite-care`, `ui-testing`, `assurance-profile`, `infrastructure-operations`, `stack-operations`, `service-reliability`, `infrastructure-security`, `contract-practice`, `technical-writer` *(agent)*, `adversarial-reader` *(agent)*, `proposal-writer` *(agent)*, `sales-agent` *(agent)*, `system-architect` *(agent)*, `conceptual-modeller` *(agent)*, `team-lead` *(agent)*, `verifier` *(agent)*, `plan-attacker` *(agent)*, `gate-runner` *(agent)*, `release-manager` *(agent)*, `devops-engineer` *(agent)*, `ops-watch` *(agent)*, `infra-reviewer` *(agent)*, `lawyer` *(agent)* |
 | `stable` | in use and maintained | `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `meaningfy-git-workflow`, `guardrails`, `semantic-consulting-coach`, `decision-package`, `executive-communication`, `proposal-writing`, `estimation`, `architecture`, `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`, `epic-planning`, `epic-portfolio-review`, `spec-stewardship`, `clarity-gate`, `bdd-gherkin`, `meaningfy-code-review`, `cosmic-python`, `project-setup`, `ci-cd-delivery`, `meaningfy-release`, `vault-setup`, `vault-conventions`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily`, `epic-planner` *(agent)*, `implementer` *(agent)*, `code-reviewer` *(agent)* |
 | `deprecated` | kept for now; do not start using it | — |
 
@@ -1157,6 +1176,6 @@ One table per facet in [`facets.yaml`](../facets.yaml): each value, its one-line
 | Value | Meaning | Skills |
 |---|---|---|
 | `methodology` | when, in what order, with which goal and opponent; loaded by the coordinator, one phase at a time | `technical-writing`, `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `skill-orchestration`, `sales-operations`, `architecture`, `conceptual-modelling`, `epic-planning`, `epic-delivery`, `epic-portfolio-review`, `session-retrospective`, `meaningfy-release`, `infrastructure-operations`, `contract-practice` |
-| `practice` | how to do one craft well; loaded by one worker for one task | `explanatory-writing`, `meaningfy-git-workflow`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `semantic-consulting-coach`, `decision-package`, `executive-communication`, `proposal-writing`, `estimation`, `sales-qualification`, `sales-conversations`, `linkml-engineering`, `formal-reasoning`, `spec-stewardship`, `clarity-gate`, `bdd-gherkin`, `meaningfy-code-review`, `cosmic-python`, `test-suite-care`, `ui-testing`, `project-setup`, `ci-cd-delivery`, `stack-operations`, `service-reliability`, `vault-setup`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily` |
+| `practice` | how to do one craft well; loaded by one worker for one task | `explanatory-writing`, `live-conversation`, `meaningfy-git-workflow`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `semantic-consulting-coach`, `decision-package`, `executive-communication`, `proposal-writing`, `estimation`, `sales-qualification`, `sales-conversations`, `linkml-engineering`, `formal-reasoning`, `spec-stewardship`, `clarity-gate`, `bdd-gherkin`, `meaningfy-code-review`, `cosmic-python`, `test-suite-care`, `ui-testing`, `project-setup`, `ci-cd-delivery`, `stack-operations`, `service-reliability`, `vault-setup`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily` |
 | `policy` | what must or must not happen; pasted into briefs or enforced by hooks | `writing-antipatterns`, `meaningfy-voice`, `guardrails`, `sales-pipeline-custody`, `sales-accounts`, `modelling-conventions`, `stage-check`, `assurance-profile`, `infrastructure-security`, `vault-conventions` |
 | `template` | artefacts copied as they are, by a script | — |

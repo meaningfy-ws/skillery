@@ -8,11 +8,9 @@ capabilities, which hint at import-linter components), `tests/e2e/`, `tests/inte
 - **Markers by path** (D5): `pytest_collection_modifyitems` in `tests/conftest.py` stamps each
   test's marker from its folder. Never a per-file `pytestmark`.
   Register every marker (`--strict-markers`).
-- **Lanes**: `make test-unit`, `test-feature`, `test-integration`, `test-e2e` filter with `-m`;
-  `make test` runs all with coverage. `make test-fast` skips slow tests (CI runs them);
-  `make test-changed` is the task gate (`test-strategy`); `--test-queue` adds the shared queue
-  (`test-control.mk`). `ci-quick` each push,
-  `ci-full` on merge.
+- **Lanes**: `make test-<marker>` filters with `-m`; `make test` runs all with coverage;
+  `test-fast` skips slow tests; `test-changed` is the task gate (`test-strategy`);
+  `--test-queue` adds the shared queue (`test-control.mk`).
 - **UI tests**: rules in `ui-testing`; `scaffold.sh --ui-tool` sets them up.
 - **Test data**: `test_data/` only for fixtures awkward to build in code; model objects follow
   rule 6 of `cosmic-python`'s testing-checklist.md. A tree's fixture lives in its nearest `conftest.py`.

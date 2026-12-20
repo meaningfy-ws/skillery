@@ -465,3 +465,9 @@ probes:
   - probe: "how do we know this release succeeded?"
     expect: test-strategy
     near_miss_of: assurance-profile
+  # live-conversation 1.3 (D-2): the live session form; a decision taken later and alone is the card's.
+  - probe: "interview me about the new system, one round at a time"
+    expect: live-conversation
+  - probe: "write the decision email the client will answer next week"
+    expect: executive-communication
+    near_miss_of: live-conversation
