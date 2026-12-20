@@ -38,8 +38,8 @@ here as a standing rule. A project adds its own beside them, never copies them.
     stateful test (`RuleBasedStateMachine`) where behaviour depends on the order of calls;
     Schemathesis (`schema.parametrize()`, `case.call_and_validate()`) where the project has an
     OpenAPI contract. A property is written instead of the example cases of its invariant, never
-    on top of them, and only where named equivalence classes cannot cover the input. CI runs them
-    derandomised. Every other random generator is seeded.
+    on top of them, and only where named equivalence classes cannot cover the input. `make test`
+    derandomises. Every other random generator is seeded.
     *Checked by:* review only, because invariants are a design judgement
 11. One assert per idea in unit and feature tests, each with a message. No `and` chains. Each
     Gherkin `Then` asserts one thing. *Checked by:* Ruff `PT018` (partial: messages are reviewed)
