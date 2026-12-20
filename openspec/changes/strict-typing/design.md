@@ -75,7 +75,7 @@ Found 1 error in 1 file (checked <n> source files)
 ```
 
 `# type: ignore` fails `make lint` (`PGH003`); `# type: ignore[no-untyped-def]` fails
-`check-semgrep`; adding ` -- legacy signature, issue #9` passes both.
+`check-semgrep`; adding `  # -- legacy signature, issue #9` passes both (mypy rejects a bare ` -- `).
 
 ### Anti-patterns
 | Don't | Do instead | Why |

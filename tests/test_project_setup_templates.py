@@ -102,6 +102,8 @@ def test_config_files_names_type_ignore_and_drops_the_hooks_line():
     suppressions = text.split("## Suppressions", 1)[1].split("\n## ", 1)[0]
     assert "`# type: ignore[<code>]`" in suppressions
     assert "- **Hooks**" not in text
+    # D-10: mypy rejects `# type: ignore[code] -- reason`; the reason follows a second `#`.
+    assert "`  # -- <reason>`" in suppressions and "mypy rejects" in suppressions
 
 
 def test_coverage_counts_init_modules_so_a_library_skeleton_measures_code():

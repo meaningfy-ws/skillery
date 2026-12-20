@@ -17,9 +17,9 @@ each file's content, `scripts/scaffold.sh` the placeholders. What they cannot sh
 
 ## Suppressions
 
-A `# noqa` or `# nosemgrep` comment (also `# ruff: noqa`, `# flake8: noqa` and `# type: ignore[<code>]`) names the code or
-rule it silences and ends with ` -- <reason>`: `# noqa: PLR2004 -- status code from the spec`.
-`make check-semgrep` fails one without a reason (`mfy-suppression-without-reason`).
+Each of `# noqa`, `# nosemgrep`, `# ruff: noqa`, `# flake8: noqa` and `# type: ignore[<code>]`
+names its code or rule and ends with ` -- <reason>`: `# noqa: PLR2004 -- status`. For `type: ignore`
+write `  # -- <reason>`; mypy rejects a bare ` -- `. `make check-semgrep` fails one without a reason.
 
 ## Migrating an existing repo's `pyproject.toml`
 

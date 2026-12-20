@@ -29,7 +29,7 @@
   Files: `tests/manual/strict-typing.feature` (from `features/strict-typing.feature`), `evidence/acceptance.md`. Steps: run each scenario on fresh skeletons; record name, result, date, environment. Done when: all pass, or each failure is a `D-n` with a fix task.
 - [x] 2.11 Library skeleton passes its full gate · D-9
   Files: `T/root/dot-coveragerc`, `TP`. Done when: `make check-all` exits 0 on a fresh library skeleton.
-- [ ] 2.12 Reason form mypy accepts · D-10
+- [x] 2.12 Reason form mypy accepts · D-10
   Files: `config-files.md`, `CHANGELOG.md`, `TP`. Steps: test `# type: ignore[<code>]  # -- <reason>`, then edit. Done when: it passes.
 
 ## Roadmap
@@ -47,7 +47,7 @@
 - [x] 2.9
 - [x] 2.10
 - [x] 2.11
-- [ ] 2.12
+- [x] 2.12
 
 ## Verification
 
