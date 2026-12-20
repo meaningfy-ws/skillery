@@ -26,3 +26,7 @@ cross-check 2026-12-20: 6 clashes; fixed in RISK-12, `tasks.md#roadmap` (rebase 
 12. Paid runs 4.1 and 4.4: approve now in principle, the approval rows (`inputs/approvals.md`) written by the owner at the stage. Recommendation: rows at the stage, with a cap from the baseline.
 
 2026-12-20 · closing round · answered: owner accepted all twelve recommendations (item 111).
+
+## Delivery decisions
+
+- D-1 · stage 1 review: 0 Critical; 2 warnings and 3 nits rejected under the floor, one line each in issue #784 (https://github.com/meaningfy-ws/skillery/issues/784). The Rule 6 switch pointer (SKILL.md:38) is the one most worth a later fix: an installed skill cannot read the EPIC folder. Recommendation: a one-line edit in stage 2 or 3.
