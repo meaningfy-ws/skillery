@@ -11,7 +11,7 @@ D-7, D-8, D-9 (evidence/decisions-log.md, Delivery decisions). D-8, the S2 check
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md D-3, D-5, D-6, specs/.
+Stage 2, task 2.1. Read first: tasks.md §2, design.md, specs/.
 
 ## Prompt
 On feature/live-conversation: start on sonnet. Act as the team lead. Deliver stage 2 of openspec/changes/live-conversation from handover.md.
