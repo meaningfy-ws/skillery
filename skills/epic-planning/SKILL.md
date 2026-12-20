@@ -63,7 +63,7 @@ never in a file (form: `epic-delivery`).
 5. **EPIC readiness check.** Before deriving the PLAN, run the lightweight variant of `clarity-gate`
    over the EPIC: it catches bet-level ambiguity (vague problem, missing no-gos, undecided key
    decisions), not the full gate. It fails a shape with no kind, a success measure lacking inputs,
-   baseline or what must not be used, or a demo nobody can see.
+   baseline or what must not be used to reach it, or a demo nobody can see.
 6. **Derive the PLAN** (`design.md` + `tasks.md`) in the skeletons of step 4's reference.
    From the shaped EPIC, produce the design half (algorithm, examples, anti-patterns, error matrix,
    decisions, and the elicited risks as `RISK-<n>`) and the tasks half (ordered breakdown, acceptance,
