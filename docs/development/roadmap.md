@@ -13,7 +13,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`shape-kinds`](../../openspec/changes/shape-kinds/proposal.md) | — | none | gated 8.9 | — | A shape names its kind (architecture, modelling, development or general), its success measure and its demo; the PLAN names the records it touches; a lint fails a missing kind. |
+| 1 | [`shape-kinds`](../../openspec/changes/shape-kinds/proposal.md) | — | none | delivering stage 2 of 2 | — | A shape names its kind (architecture, modelling, development or general), its success measure and its demo; the PLAN names the records it touches; a lint fails a missing kind. |
 | 1 | [`live-conversation`](../../openspec/changes/live-conversation/proposal.md) | MEDIUM | none | gated 8.85 | — | One core skill for how a lead agent talks with a person: result first, a picture before prose, open questions, a proposed picture to correct, one decision round, short confirmations. Rebases on `shape-kinds`. |
 | 1 | [`model-behaviour`](../../openspec/changes/model-behaviour/proposal.md) | SMALL | none | gated 8.95 | — | The model marks where consistency lives (aggregate root, value object, invariant with an id) and the five-rung constraint ladder, with what LinkML 1.12.1 renders stated. Rebases on `shape-kinds`. |
 
@@ -69,7 +69,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 flowchart LR
   subgraph g0["Now"]
     n0["epic-portfolio-review<br/>archived 2026-12-17"]
-    n1["shape-kinds<br/>gated 8.9"]
+    n1["shape-kinds<br/>delivering stage 2 of 2"]
     n2["live-conversation<br/>gated 8.85"]
     n3["model-behaviour<br/>gated 8.95"]
   end
@@ -112,7 +112,7 @@ gantt
   todayMarker off
   section Now
   epic-portfolio-review · archived 2026-12-17 :done, t0, 0, 5d
-  shape-kinds · gated 8.9 :t1, 0, 1d
+  shape-kinds · delivering stage 2 of 2 :active, t1, 0, 1d
   live-conversation · gated 8.85 :t2, 0, 3d
   model-behaviour · gated 8.95 :t3, 0, 2d
   section Contracts and verification for agentic coding

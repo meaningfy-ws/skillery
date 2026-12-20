@@ -4,10 +4,9 @@ The skeletons of the shaped files. Shaped files hold what is true now; history g
 
 ## Skeletons
 
-- **Work shape** (`proposal.md`): `## Why` first, then `## Appetite`, so the bet can be judged from
-  the first 15 lines; parents on one line (`Parents: <ids>`); then key decisions, rabbit-holes and
-  no-gos. `## What Changes` and `## Impact` are pointer lists, because OpenSpec requires both
-  headings.
+- **Work shape** (`proposal.md`): `## Why` then `## Appetite` first, so the bet can be judged from
+  the first 15 lines; parents on one line (`Parents: <ids>`). `## What Changes` and `## Impact` are
+  pointer lists, because OpenSpec requires both.
 - **DEC** (`**DEC-n** <decision>. Because: <reason>. So: <what the builder does>.`): add `Not:
   <alternative>` only when a reviewer would propose it, and its cost.
 - **D-n** (`design.md`): `### D-n <title>`, then the decision, because, so. An invariant's write
@@ -22,6 +21,17 @@ The skeletons of the shaped files. Shaped files hold what is true now; history g
 - **Parked EPIC**: keep `proposal.md`, `inputs/`, `evidence/` and `specs/`; delete `design.md` and
   `tasks.md`; write under the title `**Parked:** <date>. Resumes when <condition>.`; the rest of a
   deferral note goes to the log. Re-derive the PLAN on resume; git keeps the gated one.
+
+## Kinds
+
+| Kind | The PLAN states going in | Done when | Runs it |
+|---|---|---|---|
+| `architecture` | `architecture`, *The architecture shape* | `architecture`, *The architecture shape* | `system-architect` |
+| `modelling` | `conceptual-modelling`, *The modelling shape* | `conceptual-modelling`, *The modelling shape* | `conceptual-modeller` |
+| `development` | the use case ids and scenarios, the model version and contracts used, the invariants and the error matrix | the gates pass, each scenario traces to a test, the acceptance demo is accepted | `epic-planner`, then the delivery team |
+| `general` | what it reads, under *Records touched*, or none | the check the author writes under *Demo*, one someone can run or observe | the agent whose activity fits, or the main session |
+
+One kind per shape: work that needs a decision, a model change and code is three shapes linked by `Starts after:`.
 
 ## Four writing rules
 

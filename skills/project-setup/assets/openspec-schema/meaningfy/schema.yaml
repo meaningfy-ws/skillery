@@ -18,7 +18,8 @@ artifacts:
     instruction: >
       Create the EPIC for this change. In Meaningfy an EPIC *is* the OpenSpec
       proposal (file `proposal.md`). Fill the template section by section: Why
-      before Appetite, parents on one line, key decisions as `DEC-n`, a mandatory
+      before Appetite, Kind after Appetite, Success measure and Demo after the
+      Solution outline, parents on one line, key decisions as `DEC-n`, a mandatory
       No-gos section, then OpenSpec's What Changes, Capabilities and Impact as
       pointers. The skeletons are in the epic-planning skill's
       `references/plan-shapes.md`. Keep it concise; the "how" belongs in design.md.
@@ -92,7 +93,7 @@ artifacts:
       migration complexity, or ambiguity worth resolving before coding.
 
 
-      Fill the template section by section. Each new technical choice is a
+      Fill the template section by section; it opens with Records touched. Each new technical choice is a
       `### D-n <title>` with its decision, because and so; an invariant's write
       path that cannot break it is `none`; the file holds the current state
       only, with history in `evidence/decisions-log.md`. The skeletons are in
