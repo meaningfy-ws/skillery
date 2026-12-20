@@ -11,7 +11,7 @@ D-7 to D-10 (evidence/decisions-log.md, Delivery decisions). D-8, the S2 checkli
 none
 
 ## Next
-Accept: the close. Write evidence/acceptance-report.md and open the close PR. Read first: tasks.md, design.md, specs/.
+Archive: the change is accepted (evidence/acceptance.md, owner standing instruction "accept all") and no docs are owed (evidence/docs-owed.md). Archive it per spec-stewardship, then the close-out. Read first: evidence/acceptance.md, specs/.
 
 ## Prompt
-On feature/live-conversation: start on sonnet. Act as the roadmap lead and run the close of openspec/changes/live-conversation from handover.md.
+On feature/live-conversation: start on sonnet. Act as the roadmap lead and run the archive of openspec/changes/live-conversation from handover.md.
