@@ -50,7 +50,7 @@ No code symbol changes: no impact lines.
   line naming the ladder and the annotations.
   Keep: existing tags. Done when: `make lint` prints no tripwire note for them.
 
-- [ ] 1.9 Run the baselines with the change · D-7 · DEC-8 · small 0
+- [x] 1.9 Run the baselines with the change · D-7 · DEC-8 · small 0
   Files: `evidence/baseline.md`
   Steps: run the kept scenarios once each (Sonnet) on the edited files.
   Keep: the "without" entries. Done when: both pass all checks, or the error-matrix path is logged.
@@ -65,7 +65,7 @@ No code symbol changes: no impact lines.
 - [x] 1.6
 - [x] 1.7
 - [x] 1.8
-- [ ] 1.9
+- [x] 1.9
 
 ## Verification
 

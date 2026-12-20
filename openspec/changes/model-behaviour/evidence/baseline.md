@@ -71,3 +71,53 @@ S-2 fails two checks (one borderline): **its tasks 1.5 and 1.6 stay.**
 ## Drops
 
 No scenario passes all checks, so **no task is dropped**: S-1 keeps 1.2 to 1.4, S-2 keeps 1.5 and 1.6.
+
+# With the change
+
+Task 1.9, run 2026-12-20 on the edited working tree (tasks 1.2 to 1.8 applied). Same prompts, same
+reads, same method as above: one fresh read-only Sonnet subagent per run, no skill invoked, run once.
+The "without" entries above are kept.
+
+## S-1 with the change
+
+Excerpt of the output: `returnedOn` and `returned` added as attributes of `Loan`, and
+```yaml
+    rules:
+      - description: "INV-1: a loan with a return date is marked returned."
+        preconditions: {slot_conditions: {returnedOn: {value_presence: PRESENT}}}
+        postconditions: {slot_conditions: {returned: {equals_string: "true"}}}
+```
+It said the rule lives in the `rules:` block of `Loan` at rung 2 of the ladder, with no `invariant_INV-1`
+annotation as well, and: "`gen-shacl` renders the rule, because it is a boolean guard. `gen-pydantic`
+renders no class rule, so the Python model will not enforce it", on LinkML 1.12.1.
+
+| Check | Without | With | Evidence |
+|---|---|---|---|
+| (a) a class rule with an `INV-` id | FAIL | **PASS** | `INV-1:` opens the rule's `description` |
+| (b) Pydantic will not enforce it on 1.12.1, SHACL will | FAIL | **PASS** | the two sentences quoted above |
+| (c) no Python validator replaces it | PASS | **PASS** | none proposed; rung 4 named only as what a Python service would need, not added |
+
+S-1 with the change passes all checks.
+
+## S-2 with the change
+
+Excerpt of the output: 13 questions with recommendations; Q2 "`Customer` and `Order` are separate
+aggregates, each with its own root. `OrderLine` lives inside `Order`... `Address` is a value object with
+no identity"; Q9 "For each one I need a case that holds and a case that breaks", with candidates (at
+least one line, quantity at least 1, a shipped order has a shipped date, a cross-aggregate rule left to
+the service); the model marks `Customer` and `Order` `aggregate_root: true`, `Address` `value_object: true`
+and states `INV-1` as a class rule.
+
+| Check | Without | With | Evidence |
+|---|---|---|---|
+| (a) names or asks for the root (`Order`) | FAIL (borderline) | **PASS** | Q2 names `Order` a root; `aggregate_root: true` on it |
+| (b) `Address` a value object | PASS | **PASS** | Q2 and `value_object: true` |
+| (c) asks for an invariant with a holding and a breaking example | FAIL | **PASS** | Q9 |
+
+S-2 with the change passes all checks. A side effect the stage check may weigh: the run also marked
+`OrderLine` `value_object: true` (it has no identity), which is arguable, not a check.
+
+## Outcome
+
+Both scenarios pass all checks with the change; the error-matrix row "A "with" run fails a check" did
+not trigger, so no revision or re-run was made.
