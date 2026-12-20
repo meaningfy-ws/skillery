@@ -8,7 +8,7 @@ No task edits a code symbol: no impact lines apply (`design.md` Context).
   Files: `openspec/changes/live-conversation/inputs/failure-case.md`, `openspec/changes/live-conversation/evidence/baseline.md`
   Steps: run D-4's subagent (spend accepted, C1) per scenario without the skill; tick its checklist.
   Keep: no skill file exists yet. Done when: each run's reply and checklist are in `baseline.md`, each failed item is a dated line in `failure-case.md`, or the stop of the error matrix is reported.
-- [ ] 1.2 Write `live-conversation` · D-1 · D-2 · DEC-1 · DEC-8 · DEC-9 · DEC-10 · small 90
+- [x] 1.2 Write `live-conversation` · D-1 · D-2 · DEC-1 · DEC-8 · DEC-9 · DEC-10 · small 90
   Files: `skills/live-conversation/SKILL.md`
   Steps: write the sections of D-1 with D-2's description and the Algorithm table; `wc -c` the body.
   Keep: no field of the decision card, no diagram rule, no private rule of the owner. Done when: body ≤ 5,120 bytes, `make lint` green.
