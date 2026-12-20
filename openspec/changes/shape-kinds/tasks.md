@@ -25,17 +25,17 @@
 
 ## 2. Stage 2: the kind check (DEC-3)
 
-- [ ] 2.1 Give `commercial-portfolio` and `roadmap-dates` their kind · D-6 · DEC-3 · small 4
+- [x] 2.1 Give `commercial-portfolio` and `roadmap-dates` their kind · D-6 · DEC-3 · small 4
   Files: `openspec/changes/commercial-portfolio/proposal.md`, `openspec/changes/roadmap-dates/proposal.md`.
   Steps: add `## Kind` after `## Appetite` with D-6's bare kind; in `roadmap-dates` cut the clause D-6 names.
   Keep: every other line.
   Done when: `make lint` green (`change_budget` within budget).
-- [ ] 2.2 Check the other changes' kinds; add the changelog line · D-6 · DEC-3 · small 2
+- [x] 2.2 Check the other changes' kinds; add the changelog line · D-6 · DEC-3 · small 2
   Files: `CHANGELOG.md`.
   Steps: confirm `live-conversation` and `model-behaviour` carry `general`; any other active change without a kind per D-6 (a new task if past three files); one `### Changed` line under Unreleased naming the four sections and the check.
   Keep: every other line.
   Done when: `make lint` green.
-- [ ] 2.3 Add the `shape_kind` check · D-5 · DEC-3 · INV-1 · INV-2 · small 45
+- [x] 2.3 Add the `shape_kind` check · D-5 · DEC-3 · INV-1 · INV-2 · small 45
   Files: `tests/test_shape_kind.py`, `tools/repo_lint/checks/plan_shape.py`, `tools/repo_lint/registry.yaml`.
   Steps: write the tests first (the spec's lint scenarios and the INV-1, INV-2 tests named in the design, on a tmp repo; `test_kind_rows_cite_their_skill` on the real files), see them fail; write `shape_kind` per D-5; register it.
   Keep: `change_budget` and `plan_lint` unchanged; standard library only.
@@ -44,7 +44,7 @@
 ## Roadmap
 
 - [x] 1.1 · 1.2 · 1.3 · 1.4
-- [ ] 2.1 · 2.2 · 2.3
+- [x] 2.1 · 2.2 · 2.3
 
 ## Verification
 

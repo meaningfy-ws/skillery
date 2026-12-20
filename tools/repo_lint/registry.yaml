@@ -73,3 +73,7 @@ checks:
     function: tools.repo_lint.checks.plan_shape:plan_lint
     requirement: C4
     level: blocking
+  - id: shape_kind
+    function: tools.repo_lint.checks.plan_shape:shape_kind
+    requirement: C4
+    level: blocking

@@ -20,6 +20,10 @@ passed check enforces.
 Semgrep rules, one Ruff pass and one binding check, each with a fixture; three prose files shrink.
 No new skill, agent, lens or tool.
 
+## Kind
+
+development
+
 ## Success measures
 
 1. **Review-only share.** Inputs: the "Checked by" values of the 22 checklist rules and the 40

@@ -175,3 +175,70 @@ def plan_lint(repo: Path) -> CheckResult:
                 for n, i in _unresolved(files[name], text, defined, names)]
             result.findings.extend(Finding(where, n, f"{rule}: {what}", fix) for n, rule, what, fix in found)
     return result
+
+
+KINDS_FILE = "skills/epic-planning/references/plan-shapes.md"
+_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+_RULE_ROW = re.compile(r"^\|[\s:|-]+\|?\s*$")
+
+
+def _kinds(repo: Path) -> list[str]:
+    """D-5: the first cell of each body row of the table under `## Kinds`, backticks stripped."""
+    try:
+        lines = (repo / KINDS_FILE).read_text(encoding="utf-8").split("\n")
+    except OSError:
+        return []
+    rows, inside = [], False
+    for line in lines:
+        if line.startswith("## "):
+            inside = line.strip() == "## Kinds"
+        elif inside and line.startswith("|"):
+            rows.append(line)
+    kinds = []
+    for i, row in enumerate(rows):
+        if _RULE_ROW.match(row) or (i + 1 < len(rows) and _RULE_ROW.match(rows[i + 1])):
+            continue  # the rule row and the header row above it
+        kinds.append(row.split("|")[1].strip().strip("`"))
+    return [k for k in kinds if k]
+
+
+def _kind_problem(text: str, kinds: list[str]) -> tuple[int | None, str | None]:
+    """(heading line, problem) of one proposal; the problem is None when it names a known kind."""
+    lines = text.split("\n")
+    start = next((n for n, line in enumerate(lines) if re.fullmatch(r"## Kind[ \t]*", line)), None)
+    if start is None:
+        return None, "no `## Kind` section"
+    end = next((n for n in range(start + 1, len(lines)) if lines[n].startswith("## ")), len(lines))
+    body = _COMMENT.sub("", "\n".join(lines[start + 1:end]))
+    first = next((line for line in body.split("\n") if line.strip()), None)
+    if first is None:
+        return start + 1, "`## Kind` is empty"
+    word = first.split()[0].replace("`", "").replace("*", "").rstrip(".:,").lower()
+    if word in kinds:
+        return start + 1, None
+    return start + 1, f"unknown kind {word!r}; known: {', '.join(kinds)}"
+
+
+def shape_kind(repo: Path) -> CheckResult:
+    """D-5 (INV-1, INV-2): each active change's proposal.md names a kind of the plan-shapes table as the first
+    word under `## Kind`. Archived changes are skipped; no list exempts a change."""
+    result = CheckResult()
+    changes = repo / "openspec" / "changes"
+    if not changes.exists():
+        return result
+    kinds = _kinds(repo)
+    if not kinds:
+        result.findings.append(Finding(KINDS_FILE, None, f"no kinds found in the table under `## Kinds` of {KINDS_FILE}",
+                                       "restore the kinds table"))
+        return result
+    for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != "archive"):
+        proposal = folder / "proposal.md"
+        if not proposal.exists():
+            continue  # change_budget reports it
+        line, problem = _kind_problem(proposal.read_text(encoding="utf-8"), kinds)
+        if problem:
+            result.findings.append(Finding(f"openspec/changes/{folder.name}/proposal.md", line,
+                                           f"{folder.name}: {problem}",
+                                           "name one kind as the first word under `## Kind`; see the kinds table "
+                                           "in epic-planning's references/plan-shapes.md"))
+    return result
