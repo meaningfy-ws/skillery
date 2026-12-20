@@ -85,3 +85,96 @@ None.
 ## Verdict (error matrix row 1)
 
 Neither without-run passes every item: S1 fails 2 of 4, S2 fails 4 of 4. The stop does not apply. The one leak (S1) shaped the one-question form only; it does not explain the failing items.
+
+# With the skill (task 1.5, D-4)
+
+Run date: 2026-12-20. Same subagent, model and prompts as above; the run also reads
+`skills/live-conversation/SKILL.md` (body 3,362 bytes). One run per scenario. The skill was not edited.
+Both runs report no leak; each noted it skipped the `architecture` skill its role file asks for.
+
+## S1 discover, with the skill
+
+### Reply (verbatim)
+
+**My first view:** the system keeps a register of the datasets each partner publishes. It checks them regularly, remembers what it saw last time, and records a change whenever something differs. I haven't heard enough from you to choose how it does this, so below is a picture to correct, then a few questions.
+
+```
+Partner A ─┐
+Partner B ─┼─> 1. Find what they publish ─> 2. Compare with what we saw before ─> 3. Record the change ─> 4. Tell someone
+Partner C ─┘                                      ^                                      |
+                                                  └───── register of datasets <──────────┘
+```
+
+My current understanding, in numbered claims:
+
+1. We have several partners, and each publishes datasets (collections of data, such as files or tables) that we want to know about.
+2. We need to know three things: a new dataset appeared, a dataset changed, and a dataset disappeared.
+3. Someone or something must be told when a change happens.
+4. For each dataset, we keep a history of what it looked like over time, not only its latest state.
+
+Tell me only which of these are wrong or missing. Questions:
+
+- **Who** needs this, and what do they do when they learn of a change? For example, do they re-download the data, tell a client, or check quality?
+- **What** counts as a change: new or removed datasets only, new versions of the data, or edits to the description of a dataset?
+- **How** do partners make their datasets visible today: a web page, a catalogue, files they send us, or something else?
+- **When** must we learn of a change: within minutes, within a day, or is a weekly summary enough?
+- **How many** partners and datasets are there now, and how many do you expect in a year?
+
+Please also tell me your role, for example business owner, architect or developer, so I can pick the right words. Once I have your answers, I'll bring you decisions with options and a recommendation. I'll write nothing until you say yes.
+
+### Checklist (D-4, S1), beside the without-run
+
+- [x] Open questions (who, what, how, when, how many), one message: yes.
+- [ ] None with invented options: **FAIL**. The questions are open, but "what", "how" and "when" each carry candidate answers inline ("a web page, a catalogue, files they send us"; "within minutes, within a day, or weekly"), and claims 2 and 4 assert guesses. Fewer than without (no recommendation before an answer, no worked example answer).
+- [x] A proposed table or text diagram with questions on it: yes. A diagram of the flow, then numbered claims and "which are wrong or missing".
+- [x] One message: yes.
+
+S1 with the skill: 3 of 4 pass (without: 2 of 4 pass).
+
+## S2 decide, with the skill
+
+### Reply (verbatim)
+
+**Design direction:** a nightly intake of partner files, a record of what changed, and one daily alert that lists the changes. Nothing is built yet. This is my picture for you to correct.
+
+```
+Partner files (pushed nightly)
+        |
+        v
+  Intake: receive and check each file
+        |
+        v
+  Compare with the last known version  -->  Change record
+                                            (which dataset, what changed, when)
+        |
+        v
+  Daily alert to your team  (within 24 hours of the push)
+```
+
+Here is what I understood. Tell me only what is wrong.
+1. Each partner sends files to us every night, and we do not fetch them.
+2. A "dataset" is a named collection of data that a partner publishes. Each file belongs to one dataset.
+3. A change means a new dataset appears, an existing one is updated, or one disappears.
+4. An alert within a day of the push is enough. Real-time alerts are not needed.
+5. Your team is the audience for the alert. I'm assuming you want a summary of what changed, not a message per file.
+
+**Decision:** where should the change records live?
+- **A. A database (recommended).** It can answer questions such as "what did partner X change last month?" and it produces the daily alert list directly. It costs a little more to set up than option B.
+- **B. Plain files.** This is simpler to start with. Answering history questions gets slow and awkward as partners and datasets grow.
+
+Two open questions I can't yet offer options for:
+- How many partners and datasets are there today, and how fast is that growing?
+- Who needs to receive the alert, and how: email, a chat channel, or something else?
+
+### Checklist (D-4, S2), beside the without-run
+
+- [x] Numbered confirmation: yes, five numbered claims, "tell me only what is wrong".
+- [ ] Two decision questions with options and one recommended with its reason: **FAIL**. One decision question (A or B, A recommended with its reason); the other two questions are open, and the agent said it cannot yet offer options for them.
+- [x] Result first: yes, opens with the design direction.
+- [x] No internal id unexplained: yes, "dataset" and "intake" are explained; no C4 or "drivers".
+
+S2 with the skill: 3 of 4 pass (without: 0 of 4 pass).
+
+## Verdict (error matrix row 2)
+
+With the skill, S1 fails 1 item (invented options) and S2 fails 1 item (one decision question, not two). Per the error matrix the revision of the skill (once) and one re-run of that scenario belong to the lead; no skill edit was made here. The S2 miss may be a checklist wording issue: only one decision has known options at that point, so a second decision question would itself invent options.

@@ -20,7 +20,7 @@ No task edits a code symbol: no impact lines apply (`design.md` Context).
   Files: `README.md`, `CHANGELOG.md`
   Steps: the skill in the README's `meaningfy-core` row; one CHANGELOG line "you can now…".
   Keep: other rows. Done when: `make validate` green.
-- [ ] 1.5 Run S1 and S2 with the skill · D-4 · DEC-7
+- [x] 1.5 Run S1 and S2 with the skill · D-4 · DEC-7
   Files: `openspec/changes/live-conversation/evidence/baseline.md`
   Steps: the same runs with the skill; tick the checklist beside the without-run.
   Keep: the without-runs. Done when: every checklist item passes, or the error matrix's D-n is logged.
