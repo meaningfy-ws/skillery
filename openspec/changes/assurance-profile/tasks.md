@@ -50,7 +50,7 @@ Tests are in `tests/test_assurance_profile.py` (T) unless named; each is written
   Files: `scaffold.sh`, T
   Tests: `test_script_skeleton` (D-5's absent paths, `tests/test_smoke.py`, the `NOTE:`). Keep:
   Standard and Critical output as after 2.3.
-- [ ] 2.6 `AGENTS.md` tier line · D-7 · DEC-1 · small 15
+- [x] 2.6 `AGENTS.md` tier line · D-7 · DEC-1 · small 15
   Files: `agentic/AGENTS.md.tmpl`, `scaffold.sh`, T
   Tests: `test_one_tier_everywhere[tier]` (INV-4), `test_script_agents_has_no_spine_or_layers`,
   `test_minimal_agents_unchanged`. Keep: `test_agents_template_is_smaller_than_before`.

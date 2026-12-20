@@ -156,6 +156,9 @@ if [[ -f "$PROFILE" && "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]]; then
 fi
 SCRIPT=0 ; [[ "$ASSURANCE" == "script" && "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]] && SCRIPT=1
 [[ "$SCRIPT" -eq 1 ]] && WITH_CI=0   # Script writes no CI workflow (design D-5)
+# The AGENTS.md tier line (design D-7): only where a profile is written.
+ASSURANCE_LINE=""
+[[ "$CODE" -eq 1 && "$MINIMAL" -eq 0 ]] && ASSURANCE_LINE="- **Assurance tier:** $ASSURANCE (\`quality-profile.toml\`); levels and changes → **assurance-profile**"
 if [[ "$ASSURANCE" == "script" ]]; then
   for pair in "--ui-tool:$([[ "$UI_TOOL" != none ]] && echo 1 || echo 0)" "--test-queue:$TEST_QUEUE" \
               "--neo4j:$NEO4J" "--deployable:$DEPLOYABLE"; do
@@ -247,6 +250,11 @@ render() {
       TEST_QUEUE_DEPS) f="$TQ_DEPS_FILE";; *) f="$TQ_SOURCES_FILE";; esac
     if [[ -n "$f" ]]; then ui_sed+=(-e "/^<<$m>>\$/{" -e "r $f" -e "d" -e "}"); else ui_sed+=(-e "/^<<$m>>\$/d"); fi
   done
+  # The tier line shows only when a profile is written; Script drops the spine and layering ranges.
+  if [[ -n "$ASSURANCE_LINE" ]]; then ui_sed+=(-e "s|^<<ASSURANCE_LINE>>\$|$(esc "$ASSURANCE_LINE")|")
+  else ui_sed+=(-e "/^<<ASSURANCE_LINE>>\$/d"); fi
+  if [[ "$SCRIPT" -eq 1 ]]; then ui_sed+=(-e "/^<<NOT_SCRIPT>>\$/,/^<<\\/NOT_SCRIPT>>\$/d")
+  else ui_sed+=(-e "/^<<\\/\\{0,1\\}NOT_SCRIPT>>\$/d"); fi
   if [[ -n "$UI_LINE" ]]; then ui_sed+=(-e "s|^<<UI_TESTS_LINE>>\$|- $(esc "$UI_LINE")|")
   else ui_sed+=(-e "/^<<UI_TESTS_LINE>>\$/d"); fi
   if ! sed "${ui_sed[@]}" "$src" | sed \
@@ -569,6 +577,8 @@ fi
 if [[ "$CODE" -eq 1 && "$DRY_RUN" -eq 0 ]]; then
   { grep -qxF "CHECKS = $CHECKS_LIST" "$TARGET/Makefile" && grep -qxF "ADVISORY = $ADVISORY_LIST" "$TARGET/Makefile"; } \
     || echo "  WARNING: Makefile was kept with other gate lists: set CHECKS = $CHECKS_LIST and ADVISORY = $ADVISORY_LIST"
+  [[ "$MINIMAL" -eq 1 ]] || grep -qxF -- "$ASSURANCE_LINE" "$TARGET/AGENTS.md" 2>/dev/null \
+    || echo "  WARNING: AGENTS.md was kept without the tier line: add '$ASSURANCE_LINE'"
 fi
 [[ "$PRODUCT" -eq 1 && "$NEO4J" -eq 1 ]] && scaffold_neo4j_generators
 

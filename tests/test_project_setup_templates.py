@@ -1226,6 +1226,56 @@ def test_script_skeleton(tmp_path):  # D-5; Standard and Critical keep the full 
 
 
 @needs_bash
+@pytest.mark.parametrize("tier", ["script", "standard", "critical"])
+def test_one_tier_everywhere(tmp_path, tier):  # INV-4
+    import tomllib
+
+    assert _assure(tmp_path, "--assurance", tier).returncode == 0
+    checks, advisory = _registry_lists(tier)
+    rendered = _text(tmp_path / "Makefile")
+    assert tomllib.loads(_text(tmp_path / "quality-profile.toml"))["tier"] == tier
+    assert (_list_of(rendered, "CHECKS"), _list_of(rendered, "ADVISORY")) == (checks, advisory)
+    lines = [ln for ln in _text(tmp_path / "AGENTS.md").splitlines() if ln.startswith("- **Assurance tier:**")]
+    assert len(lines) == 1 and f"**Assurance tier:** {tier} (`quality-profile.toml`)" in lines[0]
+    assert "assurance-profile" in lines[0]
+
+
+@needs_bash
+def test_kept_agents_without_the_tier_line_warns(tmp_path):
+    (tmp_path / "AGENTS.md").write_text("# my own\n", encoding="utf-8")
+    done = _assure(tmp_path, "--skip-existing")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "WARNING: AGENTS.md was kept without the tier line" in done.stdout
+
+
+@needs_bash
+def test_script_agents_has_no_spine_or_layers(tmp_path):
+    assert _assure(tmp_path, "--assurance", "script").returncode == 0
+    text = _text(tmp_path / "AGENTS.md")
+    for gone in ("openspec/", ".importlinter", "## The spine", "regenerable index", "<<", "NOT_SCRIPT"):
+        assert gone not in text, gone
+    assert "**Assurance tier:** script" in text and "## How work runs here" in text
+
+
+@needs_bash
+def test_minimal_agents_unchanged(tmp_path):
+    done = subprocess.run(
+        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Order Processing", "--minimal", "--target", str(tmp_path)],
+        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    # What the template yields with no tier line and every marker dropped (the output before this change).
+    expected = "".join(
+        line.replace("<<PROJECT_NAME>>", "Order Processing").replace("<<PACKAGE>>", "orders")
+        .replace("<<DEFAULT_BRANCH>>", "develop")
+        for line in _text(AGENTS).splitlines(keepends=True)
+        if not re.fullmatch(r"<<(/?NOT_SCRIPT|ASSURANCE_LINE|UI_TESTS_LINE)>>", line.strip())
+    )
+    assert _text(tmp_path / "AGENTS.md") == expected
+    assert "Assurance tier" not in expected
+
+
+@needs_bash
 def test_removed_row_leaves_lists(tmp_path):  # INV-1
     env = _edited_registry(tmp_path, lambda rows: [r for r in rows if not r.startswith("layout\t")])
     out = tmp_path / "out"
