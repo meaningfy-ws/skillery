@@ -283,10 +283,12 @@ check-quality: lint typecheck check-architecture check-bindings check-semgrep ch
 # report every failure instead of the first. Only `test` writes coverage.xml, test-results.xml and
 # .coverage; keep any other target that writes them (coverage-report) out of CHECKS, or run it
 # after check-all, serial. Add a target to CHECKS only if it writes no file another one reads.
-CHECKS = lint typecheck check-architecture check-bindings check-semgrep check-layout check-makefile validate-spine test
+CHECKS = <<CHECKS>>
+ADVISORY = <<ADVISORY>>
 
-check-all: ## Full local gate: every check in parallel (JOBS=n to change); put its result line in the PR body
+check-all: ## Full local gate: CHECKS block, ADVISORY reports (quality-profile.toml); JOBS=n to change; put its result line in the PR body
 	@ $(MAKE) -k -O -j$(JOBS) $(CHECKS)
+	@ $(if $(strip $(ADVISORY)),$(MAKE) -k -O -j$(JOBS) $(ADVISORY) || echo "$(ICON_WARNING) advisory checks failed: $(ADVISORY) (not blocking)")
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Full verification suite passed$(END_BUILD_PRINT)"
 
 ci-quick: check-quality test-unit ## CI fast: quality + unit tests

@@ -370,6 +370,7 @@ def test_typescript_flag_and_frontend_folder_list_typescript_once(tmp_path):
 def test_missing_template_fails_naming_the_template_and_leaves_no_temp_file(tmp_path):
     skill = tmp_path / "skill"
     shutil.copytree(SKILL, skill)
+    shutil.copytree(ROOT / "skills/assurance-profile", tmp_path / "assurance-profile")  # the registry sibling
     (skill / "assets/templates/root/dot-serena-project.yml.tmpl").unlink()
     target = tmp_path / "out"
     done = _run_scaffold(target, "--skip-existing", script=skill / "scripts/scaffold.sh")
@@ -433,16 +434,56 @@ def test_ci_templates_build_and_upload_nothing(path):
     assert "upload-artifact" not in text and "sonar" not in text and "coverage.xml" not in text
 
 
-def test_check_all_runs_separate_targets_in_parallel():
+TIERS_TSV = ROOT / "skills/assurance-profile/assets/tiers.tsv"
+
+
+def _registry_lists(tier: str) -> tuple[list[str], list[str]]:
+    """CHECKS and ADVISORY derived from tiers.tsv: the make rows at that tier, in row order."""
+    col = {"script": 3, "standard": 4, "critical": 5}[tier]
+    rows = [r.split("\t") for r in TIERS_TSV.read_text(encoding="utf-8").splitlines()
+            if r.strip() and not r.startswith("#")]
+    return ([r[2] for r in rows if r[1] == "make" and r[col] == "enforced"],
+            [r[2] for r in rows if r[1] == "make" and r[col] == "advisory"])
+
+
+def _list_of(makefile: str, name: str) -> list[str]:
+    return re.search(rf"^{name}\s*=(.*)$", makefile, re.M).group(1).split()
+
+
+@needs_bash
+def test_check_all_runs_separate_targets_in_parallel(tmp_path):
     text = _text(MAKEFILE)
     target = _make_target(text, "check-all")
     assert "$(MAKE) -k -O -j$(JOBS)" in target and "$(CHECKS)" in target
     assert re.search(r"^JOBS \?= .*nproc.*\|\| .*echo \d", text, re.M)
-    checks = re.search(r"^CHECKS\s*=\s*(.+)$", text, re.M).group(1).split()
-    for name in ("lint", "typecheck", "check-architecture", "check-bindings", "check-semgrep",
-                 "check-layout", "check-makefile", "validate-spine", "test"):
-        assert name in checks
-        _make_target(text, name)  # each stays a target of its own
+    _scaffold(tmp_path)
+    rendered = _text(tmp_path / "Makefile")
+    checks, advisory = _registry_lists("standard")  # INV-2: no flag renders the Standard column
+    assert _list_of(rendered, "CHECKS") == checks
+    assert _list_of(rendered, "ADVISORY") == advisory
+    for name in checks + advisory:
+        _make_target(rendered, name)  # each stays a target of its own
+
+
+def _stub_check_all(tmp_path: Path, checks: str, advisory: str) -> subprocess.CompletedProcess:
+    _scaffold(tmp_path)
+    (tmp_path / "stub.mk").write_text("ok:\n\t@true\nbad:\n\t@false\n", encoding="utf-8")
+    env = {**os.environ, "MAKEFILES": "stub.mk"}
+    return subprocess.run(["make", "check-all", "JOBS=1", f"CHECKS={checks}", f"ADVISORY={advisory}"],
+                          cwd=tmp_path, capture_output=True, text=True, env=env)
+
+
+@needs_make
+def test_advisory_failure_does_not_block(tmp_path):
+    out = _stub_check_all(tmp_path, "ok", "bad")
+    assert out.returncode == 0, out.stdout + out.stderr
+    assert out.stdout.count("advisory checks failed: bad") == 1
+
+
+@needs_make
+def test_enforced_failure_blocks(tmp_path):
+    out = _stub_check_all(tmp_path, "bad", "")
+    assert out.returncode != 0 and "Full verification suite passed" not in out.stdout
 
 
 def test_check_all_says_which_targets_must_stay_serial():
@@ -1067,3 +1108,286 @@ def test_test_queue_is_accepted_for_a_python_archetype(tmp_path, archetype):
         cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
     )
     assert done.returncode == 0, done.stdout + done.stderr
+
+
+# ---- assurance-profile 2.2: the --assurance flag, its refusals, a malformed registry -----------
+
+
+def _assure(target: Path, *extra: str, archetype: str = "product", env: dict | None = None):
+    return subprocess.run(
+        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "-a", archetype, "--no-lock",
+         "--no-docs", "--no-infra", "--target", str(target), *extra],
+        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+        env={**os.environ, **(env or {})},
+    )
+
+
+@needs_bash
+@pytest.mark.parametrize("tier", ["script", "standard", "critical"])
+def test_lists_follow_the_registry(tmp_path, tier):  # INV-1
+    done = _assure(tmp_path, "--assurance", tier)
+    assert done.returncode == 0, done.stdout + done.stderr
+    rendered = _text(tmp_path / "Makefile")
+    checks, advisory = _registry_lists(tier)
+    assert _list_of(rendered, "CHECKS") == checks
+    assert _list_of(rendered, "ADVISORY") == advisory
+
+
+REFUSALS = [
+    (("--assurance", "gold"), "product", "script|standard|critical"),
+    (("--assurance", "standard"), "doc-only", "--assurance"),
+    (("--assurance", "standard", "--minimal"), "product", "--assurance"),
+    (("--assurance", "script", "--ui-tool", "playwright"), "product", "--ui-tool"),
+    (("--assurance", "script", "--test-queue"), "product", "--test-queue"),
+    (("--assurance", "script", "--neo4j"), "product", "--neo4j"),
+    (("--assurance", "script", "--deployable"), "product", "--deployable"),
+]
+
+
+@needs_bash
+@pytest.mark.parametrize(("flags", "archetype", "named"), REFUSALS)
+def test_refusals(tmp_path, flags, archetype, named):
+    done = _assure(tmp_path, *flags, archetype=archetype)
+    assert done.returncode == 2, done.stdout + done.stderr
+    errors = [line for line in done.stderr.splitlines() if line.startswith("ERROR:")]
+    assert len(errors) == 1 and named in errors[0]
+    assert not list(tmp_path.iterdir())
+
+
+@needs_bash
+def test_malformed_registry_line_fails(tmp_path):
+    rows = TIERS_TSV.read_text(encoding="utf-8").splitlines()
+    ruff = next(i for i, r in enumerate(rows) if r.startswith("ruff\t"))
+    rows[ruff] = rows[ruff].rsplit("\t", 1)[0]  # six fields
+    registry = tmp_path / "reg" / "tiers.tsv"
+    registry.parent.mkdir()
+    registry.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    out = tmp_path / "out"
+    done = _assure(out, env={"ASSURANCE_TIERS": str(registry)})
+    assert done.returncode == 1
+    assert f"tiers.tsv:{ruff + 1}: fields: expected 7, got 6" in done.stderr
+    assert not out.exists() or not list(out.iterdir())
+
+
+@needs_bash
+def test_missing_registry_fails(tmp_path):
+    gone = tmp_path / "gone" / "tiers.tsv"
+    done = _assure(tmp_path / "out", env={"ASSURANCE_TIERS": str(gone)})
+    assert done.returncode == 1
+    assert f"MISSING: {gone} (reinstall meaningfy-building)" in done.stderr
+
+
+# ---- assurance-profile 2.3: the profile file and the registry copy ------------------------------
+
+
+@needs_bash
+@pytest.mark.parametrize("tier", ["script", "standard", "critical"])
+@pytest.mark.parametrize("archetype", ["product", "library"])
+def test_profile_records_archetype_and_tier(tmp_path, tier, archetype):
+    import tomllib
+
+    done = _assure(tmp_path, "--assurance", tier, archetype=archetype)
+    assert done.returncode == 0, done.stdout + done.stderr
+    profile = tomllib.loads(_text(tmp_path / "quality-profile.toml"))
+    assert profile == {"archetype": archetype, "tier": tier}
+
+
+@needs_bash
+def test_registry_copy_matches_the_skill(tmp_path):
+    assert _assure(tmp_path).returncode == 0
+    assert (tmp_path / "scripts/quality/assurance-tiers.tsv").read_bytes() == TIERS_TSV.read_bytes()
+
+
+@needs_bash
+@pytest.mark.parametrize("extra", [("-a", "doc-only"), ("--minimal",)])
+def test_no_profile_for_doc_only_or_minimal(tmp_path, extra):
+    done = subprocess.run(
+        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "--no-lock", "--no-docs", "--no-infra",
+         "--target", str(tmp_path), *extra],
+        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not (tmp_path / "quality-profile.toml").exists()
+    assert not (tmp_path / "scripts/quality/assurance-tiers.tsv").exists()
+
+
+# ---- assurance-profile 2.4: existing profile, Makefile and registry --------------------------------
+
+
+def _profile(target: Path, body: str) -> Path:
+    target.mkdir(parents=True, exist_ok=True)
+    path = target / "quality-profile.toml"
+    path.write_text(body, encoding="utf-8")
+    return path
+
+
+@needs_bash
+def test_conflicting_flag_is_refused(tmp_path):  # INV-4
+    _profile(tmp_path, 'archetype = "product"\ntier = "script"\n')
+    before = _snapshot(tmp_path)
+    done = _assure(tmp_path, "--assurance", "standard", "--skip-existing")
+    assert done.returncode == 2
+    assert "script" in done.stderr and "standard" in done.stderr
+    assert _snapshot(tmp_path) == before
+
+
+@needs_bash
+def test_existing_tier_is_used_without_flag(tmp_path):
+    _profile(tmp_path, 'archetype = "product"\ntier = "script"\n')
+    done = _assure(tmp_path, "--skip-existing")
+    assert done.returncode == 0, done.stdout + done.stderr
+    checks, advisory = _registry_lists("script")
+    rendered = _text(tmp_path / "Makefile")
+    assert (_list_of(rendered, "CHECKS"), _list_of(rendered, "ADVISORY")) == (checks, advisory)
+
+
+@needs_bash
+def test_unreadable_tier_is_refused(tmp_path):
+    _profile(tmp_path, 'archetype = "product"\ntier = "gold"\n')
+    done = _assure(tmp_path, "--skip-existing")
+    assert done.returncode == 2
+    assert 'tier = "script|standard|critical"' in done.stderr
+    assert not (tmp_path / "Makefile").exists()
+
+
+@needs_bash
+def test_overrides_print_a_note(tmp_path):
+    _profile(tmp_path, 'archetype = "product"\ntier = "standard"\n[[override]]\ncheck = "tests"\nlevel = "advisory"\n')
+    done = _assure(tmp_path, "--skip-existing")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "NOTE:" in done.stdout and "[[override]]" in done.stdout
+
+
+@needs_bash
+def test_deleted_profile_is_rewritten_with_warning(tmp_path):  # INV-4
+    assert _assure(tmp_path, "--assurance", "script").returncode == 0
+    (tmp_path / "quality-profile.toml").unlink()
+    done = _assure(tmp_path, "--skip-existing")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert 'tier = "standard"' in _text(tmp_path / "quality-profile.toml")
+    assert "WARNING: Makefile" in done.stdout  # the kept Makefile still holds Script's lists
+
+
+@needs_bash
+@pytest.mark.parametrize("tier", ["script", "standard", "critical"])
+def test_force_rerun_renders_same_lists(tmp_path, tier):  # INV-1
+    assert _assure(tmp_path, "--assurance", tier).returncode == 0
+    first = _text(tmp_path / "Makefile")
+    again = _assure(tmp_path, "--force")
+    assert again.returncode == 0, again.stdout + again.stderr
+    assert _text(tmp_path / "Makefile") == first
+    assert "WARNING" not in again.stdout
+
+
+def _edited_registry(tmp_path: Path, edit) -> dict:
+    rows = TIERS_TSV.read_text(encoding="utf-8").splitlines()
+    registry = tmp_path / "reg" / "tiers.tsv"
+    registry.parent.mkdir()
+    registry.write_text("\n".join(edit(rows)) + "\n", encoding="utf-8")
+    return {"ASSURANCE_TIERS": str(registry)}
+
+
+@needs_bash
+def test_edited_row_moves_list(tmp_path):  # INV-1
+    def lower_layers(rows: list[str]) -> list[str]:  # layers: Standard enforced -> advisory
+        return [r.replace("\tenforced\tenforced\t", "\tadvisory\tenforced\t") if r.startswith("layers\t") else r
+                for r in rows]
+
+    env = _edited_registry(tmp_path, lower_layers)
+    out = tmp_path / "out"
+    assert _assure(out, env=env).returncode == 0
+    rendered = _text(out / "Makefile")
+    assert "check-architecture" not in _list_of(rendered, "CHECKS")
+    assert "check-architecture" in _list_of(rendered, "ADVISORY")
+
+
+@needs_bash
+def test_script_skeleton(tmp_path):  # D-5; Standard and Critical keep the full skeleton
+    done = _assure(tmp_path / "s", "--assurance", "script", "--skip-existing")
+    assert done.returncode == 0, done.stdout + done.stderr
+    s = tmp_path / "s"
+    for absent in ("openspec", ".importlinter", "orders/domain", "orders/adapters", "orders/services",
+                   "orders/entrypoints", "orders/commons", "model", "tests/unit", "tests/feature",
+                   "tests/e2e", "tests/integration", "tests/manual", ".claude/memory/MEMORY.md", ".github"):
+        assert not (s / absent).exists(), absent
+    assert (s / "tests/test_smoke.py").is_file() and (s / "orders/__init__.py").is_file()
+    notes = [line for line in done.stdout.splitlines() if line.startswith("NOTE:") and "Script" in line]
+    assert len(notes) == 1 and "openspec/" in notes[0] and "tests/test_smoke.py" in notes[0]
+    for tier in ("standard", "critical"):
+        full = tmp_path / tier
+        assert _assure(full, "--assurance", tier).returncode == 0
+        for present in ("openspec/config.yaml", ".importlinter", "orders/domain", "orders/commons/domain", "model",
+                        "tests/unit/test_smoke.py", "tests/feature", "tests/manual", ".claude/memory/MEMORY.md",
+                        ".github/workflows/ci.yaml"):
+            assert (full / present).exists(), (tier, present)
+
+
+@needs_bash
+@pytest.mark.parametrize("tier", ["script", "standard", "critical"])
+def test_one_tier_everywhere(tmp_path, tier):  # INV-4
+    import tomllib
+
+    assert _assure(tmp_path, "--assurance", tier).returncode == 0
+    checks, advisory = _registry_lists(tier)
+    rendered = _text(tmp_path / "Makefile")
+    assert tomllib.loads(_text(tmp_path / "quality-profile.toml"))["tier"] == tier
+    assert (_list_of(rendered, "CHECKS"), _list_of(rendered, "ADVISORY")) == (checks, advisory)
+    lines = [ln for ln in _text(tmp_path / "AGENTS.md").splitlines() if ln.startswith("- **Assurance tier:**")]
+    assert len(lines) == 1 and f"**Assurance tier:** {tier} (`quality-profile.toml`)" in lines[0]
+    assert "assurance-profile" in lines[0]
+
+
+@needs_bash
+def test_kept_agents_without_the_tier_line_warns(tmp_path):
+    (tmp_path / "AGENTS.md").write_text("# my own\n", encoding="utf-8")
+    done = _assure(tmp_path, "--skip-existing")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "WARNING: AGENTS.md was kept without the tier line" in done.stdout
+
+
+@needs_bash
+def test_script_agents_has_no_spine_or_layers(tmp_path):
+    assert _assure(tmp_path, "--assurance", "script").returncode == 0
+    text = _text(tmp_path / "AGENTS.md")
+    for gone in ("openspec/", ".importlinter", "## The spine", "regenerable index", "<<", "NOT_SCRIPT"):
+        assert gone not in text, gone
+    assert "**Assurance tier:** script" in text and "## How work runs here" in text
+
+
+@needs_bash
+def test_minimal_agents_unchanged(tmp_path):
+    done = subprocess.run(
+        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Order Processing", "--minimal", "--target", str(tmp_path)],
+        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    # What the template yields with no tier line and every marker dropped (the output before this change).
+    expected = "".join(
+        line.replace("<<PROJECT_NAME>>", "Order Processing").replace("<<PACKAGE>>", "orders")
+        .replace("<<DEFAULT_BRANCH>>", "develop")
+        for line in _text(AGENTS).splitlines(keepends=True)
+        if not re.fullmatch(r"<<(/?NOT_SCRIPT|ASSURANCE_LINE|UI_TESTS_LINE)>>", line.strip())
+    )
+    assert _text(tmp_path / "AGENTS.md") == expected
+    assert "Assurance tier" not in expected
+
+
+@needs_bash
+@pytest.mark.parametrize("tier", ["script", "critical"])
+def test_dry_run_prints_the_lists_and_writes_nothing(tmp_path, tier):
+    out = tmp_path / "out"
+    done = _assure(out, "--assurance", tier, "--dry-run")
+    assert done.returncode == 0, done.stdout + done.stderr
+    checks, advisory = _registry_lists(tier)
+    assert f"CHECKS = {' '.join(checks)}" in done.stdout
+    assert f"ADVISORY = {' '.join(advisory)}" in done.stdout
+    assert not out.exists() or not list(out.rglob("*"))
+
+
+@needs_bash
+def test_removed_row_leaves_lists(tmp_path):  # INV-1
+    env = _edited_registry(tmp_path, lambda rows: [r for r in rows if not r.startswith("layout\t")])
+    out = tmp_path / "out"
+    assert _assure(out, env=env).returncode == 0
+    rendered = _text(out / "Makefile")
+    assert "check-layout" not in _list_of(rendered, "CHECKS") + _list_of(rendered, "ADVISORY")
