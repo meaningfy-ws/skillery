@@ -11,11 +11,14 @@ owner, who answered "work, do not stop"; it is not an owner decision.
 |---|---|---|
 | MA 8, MA 9 (reduced) | `shape-kinds` | archived 2026-12-20 |
 | MA 1 (reduced), MA 2 (ladder) | `model-behaviour` | archived 2026-12-20 |
-| LS 1, LS 11, LS 6 (the four questions), MA 8 (ride-along rule) | `living-specification` | to shape |
-| MA 4 (form and validity), MA 5, LS 3 (status field), LS 11 (read-by field), LS 5 (two missing homes) | `architecture-records` | to shape, after `living-specification` |
-| LS 10 | `use-case-requirements` | to shape, after `living-specification` |
-| LS 2, LS 3 (flip at archive), LS 9, LS 6 (script) | `source-changes` | to shape, after `architecture-records`, `use-case-requirements`, `integrity-guard` |
-| LS 4, LS 7, LS 8, MA 4 (generation) | `generated-views` | to shape, after `architecture-records` |
+| LS 1, LS 11, LS 6 (the four questions), MA 8 (ride-along rule) | `living-specification` | shaped, PLAN gated 2026-12-20 (PR #766) |
+| MA 4 (form and validity), MA 5, LS 3 (status field), LS 11 (read-by field), LS 5 (two missing homes) | `architecture-records` | shaped, PLAN gated 2026-12-20 (PR #766), after `living-specification` |
+| LS 10 | `use-case-requirements` | shaped, PLAN gated 2026-12-20 (PR #766), after `architecture-records` |
+| LS 2 (git is the merge, no delta format), LS 3 (flip at archive), LS 9, LS 6 (script) | `source-changes` | shaped, PLAN gated 2026-12-20 (PR #766), after `use-case-requirements` and `integrity-guard` |
+| LS 4 (use cases in the site only), MA 4 (generation of the import contracts) | `generated-views` | shaped, PLAN gated 2026-12-20 (PR #766), after `source-changes` |
+
+Every decision in the five EPICs of PR #766 is a main session default, shown to the owner and not
+yet confirmed.
 
 ## Derived nothing, with the trigger that reopens it
 
@@ -27,3 +30,7 @@ owner, who answered "work, do not stop"; it is not an owner decision.
 | MA 7 the thread as a graph | `architecture-records` used on a real project |
 | MA 8 (`Protected changes`, `Assurance tier` sections) | none: the integrity guard's decision line and `quality-profile.toml` hold those facts |
 | LS checks 7 (vocabulary) and 14 (coverage) | none yet |
+| LS 4 (typed page headers) | a tool reads the page type |
+| LS 4 (single-home lint) | a project page is recorded restating a requirement |
+| LS 7 orientation index | a recorded session shows an agent reading a whole document for a few facts |
+| LS 8 pages owed | `source-changes` archived |
