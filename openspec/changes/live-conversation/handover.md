@@ -11,7 +11,7 @@ D-7 to D-10 (evidence/decisions-log.md, Delivery decisions). D-8, the S2 checkli
 none
 
 ## Next
-Close: write evidence/acceptance-report.md and open the close PR. Read first: tasks.md, design.md, specs/.
+Accept: the close. Write evidence/acceptance-report.md and open the close PR. Read first: tasks.md, design.md, specs/.
 
 ## Prompt
 On feature/live-conversation: start on sonnet. Act as the roadmap lead and run the close of openspec/changes/live-conversation from handover.md.
