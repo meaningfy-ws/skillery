@@ -14,6 +14,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- assurance-profile: choose a project's assurance tier; `scaffold.sh --assurance`.
 - live-conversation: you can now have a lead agent report the result first, ask open questions while no options exist, show a picture to correct, ask decision questions with one recommended option, and confirm what it understood in numbered claims.
 
 ### Changed
