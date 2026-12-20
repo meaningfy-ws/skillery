@@ -27,17 +27,17 @@ No code symbol changes: no impact lines.
   Steps: add D-3; delete its row; compress *Workflow* lists (D-6 row 3); re-measure.
   Keep: other mistakes rows. Done when: skill count ≤ start; `make lint` passes; INV-2 grep holds.
 
-- [ ] 1.5 Write rule 3 in `modelling-conventions` · D-4 · DEC-5 · small 5
+- [x] 1.5 Write rule 3 in `modelling-conventions` · D-4 · DEC-5 · small 5
   Files: `modelling-conventions/SKILL.md`
   Steps: add D-4's rule; cut per D-6; re-measure.
   Keep: rules 1, 2, pointers. Done when: count ≤ start; INV-3 grep holds.
 
-- [ ] 1.6 Elicit aggregates in `conceptual-modelling` · D-4 · DEC-5 · DEC-7 · small 3
+- [x] 1.6 Elicit aggregates in `conceptual-modelling` · D-4 · DEC-5 · DEC-7 · small 3
   Files: `conceptual-modelling/SKILL.md`
   Steps: add D-4's sentence; cut per D-6; re-measure.
   Keep: banner, workflow pointer. Done when: count ≤ start; INV-1 and INV-3 greps hold.
 
-- [ ] 1.7 Add the citing line · D-5 · DEC-4 · DEC-5 · small 1
+- [x] 1.7 Add the citing line · D-5 · DEC-4 · DEC-5 · small 1
   Files: `epic-planning/references/invariants.md`
   Steps: add D-5; cut per D-6; re-measure.
   Keep: kinds table, worked example. Done when: count ≤ start; `make lint` passes.
@@ -61,9 +61,9 @@ No code symbol changes: no impact lines.
 - [x] 1.2
 - [x] 1.3
 - [x] 1.4
-- [ ] 1.5
-- [ ] 1.6
-- [ ] 1.7
+- [x] 1.5
+- [x] 1.6
+- [x] 1.7
 - [ ] 1.8
 - [ ] 1.9
 
