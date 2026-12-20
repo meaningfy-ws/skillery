@@ -52,7 +52,7 @@ S = `skills/project-setup/assets/templates/quality/check_test_integrity.py`; T =
   naming its test in T, and "the checker runs the base's copy and meets an unlifted line" naming
   item 1. Done when: `make lint`
   green; `epic-delivery/SKILL.md` unchanged.
-- [ ] 2.4 Rule pointer and changelog · D-8 · DEC-3 · small 0
+- [x] 2.4 Rule pointer and changelog · D-8 · DEC-3 · small 0
   Files: `skills/assurance-profile/SKILL.md`, `CHANGELOG.md`
   Done when: one sentence added; Added line "integrity-guard: `make check-integrity` fails a weakened
   test, scenario, contract or gate without a decision id".
