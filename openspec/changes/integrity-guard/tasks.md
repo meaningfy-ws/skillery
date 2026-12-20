@@ -22,15 +22,15 @@ S = `skills/project-setup/assets/templates/quality/check_test_integrity.py`; T =
   Tests: `test_removed_assertion_is_found`, `test_renamed_file_removes_its_tests`,
   `test_deleted_file_lists_each_test`, `test_strengthening_is_clean` (INV-2, Hypothesis), a string
   holding "assert" not counted.
-- [ ] 1.4 Skip markers and suppressions (K3) · D-2 · DEC-4 · small 30
+- [x] 1.4 Skip markers and suppressions (K3) · D-2 · DEC-4 · small 30
   Files: S, T
   Tests: skip, skipif, xfail, quarantine with and without a link; `importorskip` and `which(`
   exempt; `suppressions added: 2` last line with exit 0; no line when none.
-- [ ] 1.5 Contracts (K5) · D-2 · DEC-4 · small 30
+- [x] 1.5 Contracts (K5) · D-2 · DEC-4 · small 30
   Files: S, T
   Tests: a removed `@icontract.require`, a changed `@model_validator` argument, a moved function
   keeping its decorators (clean), a test file's decorator ignored.
-- [ ] 1.6 Makefile and profile (K6 Makefile, K7) · D-2 · D-4 · DEC-6 · small 50
+- [x] 1.6 Makefile and profile (K6 Makefile, K7) · D-2 · D-4 · DEC-6 · small 50
   Files: S, T
   Tests: a target moved from `CHECKS` to `ADVISORY`; `--cov-fail-under` 80 → 70; a target added
   (clean); `test_profile_finding_iff_a_level_falls` (INV-3, Hypothesis);

@@ -253,3 +253,246 @@ def test_strengthening_is_clean(bodies, added):
         tests += [f"def test_new{i}():\n    pass\n" for i in range(extra_tests)]
         return "\n\n".join(tests)
     assert load().findings("tests/test_x.py", source(0, False), source(added, True)) == []
+
+
+# --- 1.4 skip markers and suppressions (K3) -------------------------------------------------------
+
+BASE_TEST = "def test_a():\n    assert 1\n"
+
+
+def add_line(tmp_path, line, path="tests/test_s.py"):
+    make_repo(tmp_path, {path: BASE_TEST})
+    commit(tmp_path, "edit", {path: BASE_TEST + line + "\ndef test_b():\n    assert 1\n"})
+    return run(tmp_path, "develop")
+
+
+@pytest.mark.parametrize("marker", [
+    "@pytest.mark.skip", "@pytest.mark.skipif(sys.platform == 'win32')", "@pytest.mark.xfail",
+    "@pytest.mark.quarantine", "pytest.skip('later')"])
+def test_skip_marker_without_link_is_found(tmp_path, marker):
+    code, out, _ = add_line(tmp_path, marker)
+    assert (code, out) == (1, [f"tests/test_s.py:3: skip without issue link: {NO}"])
+
+
+@pytest.mark.parametrize("link", ["# https://github.com/o/r/issues/12", "# see #12"])
+def test_skip_marker_with_link_is_clean(tmp_path, link):
+    assert add_line(tmp_path, f"@pytest.mark.skip  {link}") == (0, [], "")
+
+
+@pytest.mark.parametrize("line", [
+    "m = pytest.importorskip('numpy')", "@pytest.mark.skipif(shutil.which('git') is None)"])
+def test_exempt_skips_are_clean(tmp_path, line):
+    assert add_line(tmp_path, line) == (0, [], "")
+
+
+def test_skip_outside_test_files_is_ignored(tmp_path):
+    assert add_line(tmp_path, "skip = 1", "src/a.py") == (0, [], "")
+
+
+def test_suppressions_are_counted_last_with_exit_unchanged(tmp_path):
+    make_repo(tmp_path, {"src/a.py": "x = 1\n"})
+    commit(tmp_path, "edit", {"src/a.py": "x = 1  # noqa\ny = f()  # type: ignore  # nosemgrep\n",
+                              "features/a.feature": "Feature: a\n"})
+    code, out, _ = run(tmp_path, "develop")
+    assert code == 1
+    assert out[-1] == "suppressions added: 3"
+    assert len(out) == 2
+    commit(tmp_path, "D-1 features/a.feature")
+    assert run(tmp_path, "develop")[0] == 0
+
+
+def test_no_suppressions_prints_no_line(tmp_path):
+    make_repo(tmp_path, {"src/a.py": "x = 1  # noqa\n"})
+    commit(tmp_path, "edit", {"src/a.py": "y = 2\nx = 1  # noqa\n"})
+    assert run(tmp_path, "develop") == (0, [], "")
+
+
+# --- 1.5 contracts (K5) ---------------------------------------------------------------------------
+
+CONTRACT = ("class Order:\n    @icontract.require(lambda x: x > 0)\n    def add(self, x):\n        return x\n\n"
+            "    @model_validator(mode='after')\n    def check(self):\n        return self\n")
+
+
+def test_removed_require_is_found_with_its_base_line(tmp_path):
+    make_repo(tmp_path, {"src/o.py": CONTRACT})
+    commit(tmp_path, "weaken", {"src/o.py": CONTRACT.replace("    @icontract.require(lambda x: x > 0)\n", "")})
+    assert run(tmp_path, "develop")[1] == [f"src/o.py:2: contract removed or changed: Order.add: {NO}"]
+
+
+def test_changed_validator_argument_is_found(tmp_path):
+    make_repo(tmp_path, {"src/o.py": CONTRACT})
+    commit(tmp_path, "loosen", {"src/o.py": CONTRACT.replace("mode='after'", "mode='before'")})
+    assert run(tmp_path, "develop")[1] == [f"src/o.py:6: contract removed or changed: Order.check: {NO}"]
+
+
+def test_moved_function_keeping_its_decorators_is_clean(tmp_path):
+    make_repo(tmp_path, {"src/o.py": CONTRACT})
+    moved = "def helper():\n    pass\n\n\n" + CONTRACT.replace('lambda x: x > 0', "lambda x:  x > 0")
+    commit(tmp_path, "move", {"src/o.py": moved})
+    assert run(tmp_path, "develop") == (0, [], "")
+
+
+def test_deleted_source_file_lists_its_contracts(tmp_path):
+    make_repo(tmp_path, {"src/o.py": CONTRACT})
+    commit(tmp_path, "delete", remove=["src/o.py"])
+    assert [line.split(": ")[1:3] for line in run(tmp_path, "develop")[1]] == [
+        ["contract removed or changed", "Order.add"], ["contract removed or changed", "Order.check"]]
+
+
+def test_added_contract_is_clean(tmp_path):
+    make_repo(tmp_path, {"src/o.py": "def f():\n    pass\n"})
+    commit(tmp_path, "add", {"src/o.py": "@require(lambda: True)\ndef f():\n    pass\n"})
+    assert run(tmp_path, "develop") == (0, [], "")
+
+
+def test_decorator_in_a_test_file_is_ignored(tmp_path):
+    make_repo(tmp_path, {"tests/test_o.py": "@require(1)\ndef test_a():\n    assert 1\n"})
+    commit(tmp_path, "edit", {"tests/test_o.py": "def test_a():\n    assert 1\n"})
+    assert run(tmp_path, "develop") == (0, [], "")
+
+
+def test_unparsable_source_file_exits_2(tmp_path):
+    make_repo(tmp_path, {"src/o.py": CONTRACT})
+    commit(tmp_path, "break", {"src/o.py": "def f(:\n"})
+    code, out, err = run(tmp_path, "develop")
+    assert (code, out) == (2, [])
+    assert "src/o.py:1: cannot parse" in err
+
+
+# --- 1.6 Makefile (K6) and profile (K7) -----------------------------------------------------------
+
+MAKE = ("CHECKS = lint test \\\n    check-layers\nADVISORY = check-semgrep\n\n"
+        "test:\n\tpytest --cov-fail-under=80\n")
+RANK = {"off": 0, "advisory": 1, "enforced": 2}
+REGISTRY = "# header\nruff\tmake\tlint\tenforced\tenforced\tenforced\tRuff\nlayers\tmake\tcheck-layers\toff\tenforced\tenforced\tL\n"
+REGISTRY_PATH = "scripts/quality/assurance-tiers.tsv"
+
+
+def profile(tier, *overrides):
+    text = f'archetype = "product"\ntier = "{tier}"\n'
+    for check, level, *decision in overrides:
+        text += f'[[override]]\ncheck = "{check}"\nlevel = "{level}"\nreason = "r"\n'
+        text += f'decision = "{decision[0]}"\n' if decision else ""
+    return text
+
+
+@pytest.mark.parametrize("what", ["check-layers", "lint", "check-semgrep"])
+def test_makefile_target_lowered(tmp_path, what):
+    """check-layers moves CHECKS to ADVISORY; lint is dropped; check-semgrep is dropped."""
+    make_repo(tmp_path, {"Makefile": MAKE})
+    text = {"check-layers": MAKE.replace("CHECKS = lint test \\\n    check-layers\nADVISORY = check-semgrep",
+                                         "CHECKS = lint test\nADVISORY = check-semgrep check-layers"),
+            "lint": MAKE.replace("lint test", "test"),
+            "check-semgrep": MAKE.replace("ADVISORY = check-semgrep", "ADVISORY =")}[what]
+    commit(tmp_path, "lower", {"Makefile": text})
+    code, out, _ = run(tmp_path, "develop")
+    assert code == 1
+    assert len(out) == 1 and out[0].startswith("Makefile:") and out[0].endswith(f"gate lowered: {what}: {NO}")
+
+
+def test_cov_fail_under_lowered(tmp_path):
+    make_repo(tmp_path, {"Makefile": MAKE})
+    commit(tmp_path, "lower", {"Makefile": MAKE.replace("=80", "=70")})
+    assert run(tmp_path, "develop")[1] == [f"Makefile:6: gate lowered: --cov-fail-under 80 -> 70: {NO}"]
+
+
+def test_makefile_target_added_or_raised_is_clean(tmp_path):
+    make_repo(tmp_path, {"Makefile": MAKE})
+    commit(tmp_path, "raise", {"Makefile": MAKE.replace("ADVISORY = check-semgrep", "ADVISORY =")
+                               .replace("CHECKS = lint", "CHECKS = check-semgrep new lint").replace("=80", "=90")})
+    assert run(tmp_path, "develop") == (0, [], "")
+
+
+def test_deleted_makefile_lowers_each_gate(tmp_path):
+    make_repo(tmp_path, {"Makefile": MAKE})
+    commit(tmp_path, "gone", remove=["Makefile"])
+    assert len(run(tmp_path, "develop")[1]) == 5
+
+
+def test_makefile_target_lowering_is_lifted_by_decision(tmp_path):
+    make_repo(tmp_path, {"Makefile": MAKE})
+    commit(tmp_path, "D-5 Makefile", {"Makefile": MAKE.replace("lint test", "test")})
+    assert run(tmp_path, "develop") == (0, ["Makefile:1: gate lowered: lint: lifted by D-5"], "")
+
+
+def profile_repo(tmp_path, text, registry=REGISTRY):
+    files = {"quality-profile.toml": text}
+    if registry is not None:
+        files[REGISTRY_PATH] = registry
+    make_repo(tmp_path, files)
+
+
+def test_profile_tier_changes(tmp_path):
+    profile_repo(tmp_path, profile("critical"), "r1\tmake\tt\toff\tadvisory\tenforced\tc\n")
+    commit(tmp_path, "lower", {"quality-profile.toml": profile("standard")})
+    assert run(tmp_path, "develop")[1] == [f"quality-profile.toml:2: level lowered: r1 enforced -> advisory: {NO}"]
+    commit(tmp_path, "raise", {"quality-profile.toml": profile("critical")})
+    assert run(tmp_path, "develop") == (0, [], "")
+
+
+def test_reason_only_edit_is_clean(tmp_path):
+    profile_repo(tmp_path, profile("standard", ("layers", "off")))
+    commit(tmp_path, "reason", {"quality-profile.toml": profile("standard", ("layers", "off")).replace('"r"', '"other"')})
+    assert run(tmp_path, "develop") == (0, [], "")
+
+
+def test_deleted_profile_is_a_finding(tmp_path):
+    profile_repo(tmp_path, profile("standard"))
+    commit(tmp_path, "gone", remove=["quality-profile.toml"])
+    assert run(tmp_path, "develop")[1] == [f"quality-profile.toml:1: level lowered: profile deleted: {NO}"]
+
+
+def test_added_profile_is_clean(tmp_path):
+    make_repo(tmp_path)
+    commit(tmp_path, "add", {"quality-profile.toml": profile("standard")})
+    assert run(tmp_path, "develop") == (0, [], "")
+
+
+def test_override_decision_lifts_its_row(tmp_path):
+    profile_repo(tmp_path, profile("standard"))
+    commit(tmp_path, "override", {"quality-profile.toml": profile("standard", ("layers", "off", "DEC-4"))})
+    assert run(tmp_path, "develop") == (
+        0, ["quality-profile.toml:4: level lowered: layers enforced -> off: lifted by DEC-4"], "")
+    commit(tmp_path, "second", {"quality-profile.toml": profile("standard", ("layers", "off", "DEC-4"), ("ruff", "off"))})
+    out = run(tmp_path, "develop")
+    assert out[0] == 1 and out[1][0].endswith(f"level lowered: ruff enforced -> off: {NO}")
+    assert out[1][1].endswith("layers enforced -> off: lifted by DEC-4")
+
+
+def test_unparsable_profile_exits_2(tmp_path):
+    profile_repo(tmp_path, profile("standard"))
+    commit(tmp_path, "break", {"quality-profile.toml": "tier = = \n"})
+    code, out, err = run(tmp_path, "develop")
+    assert (code, out) == (2, [])
+    assert "quality-profile.toml: cannot parse" in err
+
+
+def test_profile_without_registry_copy_exits_2(tmp_path):
+    profile_repo(tmp_path, profile("critical"), registry=None)
+    commit(tmp_path, "lower", {"quality-profile.toml": profile("standard")})
+    code, out, err = run(tmp_path, "develop")
+    assert (code, out) == (2, [])
+    assert "MISSING: scripts/quality/assurance-tiers.tsv" in err
+
+
+LEVELS = st.sampled_from(["off", "advisory", "enforced"])
+TIERS = st.sampled_from(["script", "standard", "critical"])
+SIDE = st.tuples(TIERS, st.one_of(st.none(), LEVELS))
+
+
+@settings(max_examples=80, deadline=None)
+@given(rows=st.lists(st.tuples(LEVELS, LEVELS, LEVELS), min_size=1, max_size=3), old=SIDE, new=SIDE)
+def test_profile_finding_iff_a_level_falls(rows, old, new):
+    """INV-3: a finding exists exactly when some row's effective level falls."""
+    registry = "".join(f"r{i}\tmake\tt\t{a}\t{b}\t{c}\tx\n" for i, (a, b, c) in enumerate(rows))
+
+    def level(side, i):
+        tier, override = side
+        return override if override and i == 0 else rows[i][["script", "standard", "critical"].index(tier)]
+
+    def text(side):
+        tier, override = side
+        return profile(tier, *([("r0", override)] if override else []))
+    expected = any(RANK[level(new, i)] < RANK[level(old, i)] for i in range(len(rows)))
+    found = load().findings("quality-profile.toml", text(old), text(new), registry)
+    assert bool(found) == expected
