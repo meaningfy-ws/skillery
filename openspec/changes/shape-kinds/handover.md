@@ -11,7 +11,7 @@ D-1, D-2, D-3 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-The close: write evidence/acceptance-report.md on feature/shape-kinds and open the close PR. All build stages are done.
+Accept: the close. Write evidence/acceptance-report.md on feature/shape-kinds and open the close PR. All build stages are done.
 
 ## Prompt
 On feature/shape-kinds: start on sonnet. Act as the team lead. Run the close of openspec/changes/shape-kinds from handover.md.
