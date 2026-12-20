@@ -1,7 +1,7 @@
 # Hand-over: assurance-profile, after stage 2
 
 ## Done
-Stage 2, PR #734 (tasks 2.1 to 2.7: the scaffold). Merged PRs of this EPIC: #714, #734.
+Stage 2, PR #734 merged as 29a456b7 (tasks 2.1 to 2.7: the scaffold). Merged PRs of this EPIC: #714, #734.
 
 ## Decided since the PLAN
 D-12, D-13 (evidence/decisions-log.md, Delivery decisions).
