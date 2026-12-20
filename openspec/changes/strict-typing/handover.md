@@ -11,7 +11,7 @@ D-4, D-5 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md D-1, D-2, D-3, evidence/ty-spike.md.
+Stage 2, task 2.1. Read first: tasks.md §2, design.md, evidence/ty-spike.md.
 
 ## Prompt
 On feature/strict-typing: start on sonnet. Act as the team lead. Deliver stage 2 of openspec/changes/strict-typing from handover.md.
