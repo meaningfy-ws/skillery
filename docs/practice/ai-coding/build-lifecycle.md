@@ -79,7 +79,7 @@ EPIC-tier loop below.
 
 **Sessions and stages.** Shaping the EPIC (step 1) happens in a *shaping session*. The rest happens
 in an *epic session*: the main session acts as the lead, finishes and gates the PLAN, has the
-developer sign off the scenarios once, then briefs a small team of agents and runs the PLAN stage
+developer decide the open questions once (no scenario sign-off, R-0033), then briefs a small team of agents and runs the PLAN stage
 by stage, each stage one PR. Each stage runs the same loop (prepare, build, challenge, decide
 and fix, check, merge), scaled by the EPIC's appetite. After the last stage, the developer accepts
 the EPIC at the acceptance demo when it delivers or changes a use case, the lead writes any docs the EPIC owes, and archives it. The team, the loop and its scaling are owned by

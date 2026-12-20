@@ -187,7 +187,7 @@ developer* is whichever role holds the decision at that point.
 |---|---|---|
 | Work Shaper | The developer in a shaping session: decides the why, the appetite and the shape | The shaping lead (`epic-planner`, started as the session) |
 | Solution Architect | The developer for architecture and model decisions; brings in the domain expert when the model changes | The architect (`system-architect`); `conceptual-modeller` |
-| Solution Builder | The developer in an epic session: signs off the scenarios, decides findings, accepts the EPIC | The delivery lead (`team-lead`, or the main session); the builder (`implementer`), the reviewer (`code-reviewer`), the checker |
+| Solution Builder | The developer in an epic session: decides findings (not asked to sign off scenarios, R-0033), accepts the EPIC | The delivery lead (`team-lead`, or the main session); the builder (`implementer`), the reviewer (`code-reviewer`), the checker |
 | Solution Shipper | Outside the loop: signs off the review gate from the merged stages and the acceptance evidence, then releases | `release-manager` |
 | Sales/Presales, Technical Consultant | Not in the build-plane team | Their own planes' agents |
 
