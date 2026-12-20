@@ -43,7 +43,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 2 | [`integrity-guard`](../../openspec/changes/integrity-guard/proposal.md) | MEDIUM | `assurance-profile` | gated 9.0 | — | A check cannot be weakened unnoticed; a weakened test or gate needs a decision id. |
 | 2 | [`port-contract-tests`](../../openspec/changes/port-contract-tests/proposal.md) | — | `assurance-profile` | gated 9.1 | — | One contract test suite per port, run against the fake and the real adapter. |
 | 3 | [`conformance-and-drift`](../../openspec/changes/conformance-and-drift/proposal.md) | — | `integrity-guard` | gated 9.1 | — | A project is checked against its assurance profile, and setup drift is reported. |
-| 3 | [`contracts-in-code`](../../openspec/changes/contracts-in-code/proposal.md) | — | `integrity-guard` | shaped | — | Design by contract in a new small skill: contracts in code, decided per project. |
+| 3 | [`contracts-in-code`](../../openspec/changes/contracts-in-code/proposal.md) | — | `integrity-guard` | waiting for integrity-guard, stage 1 of 4 | — | Design by contract in a new small skill: contracts in code, decided per project. |
 | 4 | [`rules-to-checks`](../../openspec/changes/rules-to-checks/proposal.md) | MEDIUM | `contracts-in-code`, `port-contract-tests` | shaped | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
 | 4 | [`mutation-on-changed-code`](../../openspec/changes/mutation-on-changed-code/proposal.md) | — | `contracts-in-code` | shaped | — | Mutation on changed code, run by the tester in the Critical tier. |
 
@@ -86,7 +86,7 @@ flowchart LR
     n7["integrity-guard<br/>gated 9.0"]
     n8["port-contract-tests<br/>gated 9.1"]
     n9["conformance-and-drift<br/>gated 9.1"]
-    n10["contracts-in-code<br/>shaped"]
+    n10["contracts-in-code<br/>waiting for integrity-guard, stage 1 of 4"]
     n11["rules-to-checks<br/>shaped"]
     n12["mutation-on-changed-code<br/>shaped"]
   end
@@ -128,7 +128,7 @@ gantt
   integrity-guard · gated 9.0 :t7, 86400, 3d
   port-contract-tests · gated 9.1 :t8, 86400, 1d
   conformance-and-drift · gated 9.1 :t9, 345600, 1d
-  contracts-in-code · shaped :t10, 345600, 1d
+  contracts-in-code · waiting for integrity-guard, stage 1 of 4 :t10, 345600, 1d
   rules-to-checks · shaped :t11, 432000, 3d
   mutation-on-changed-code · shaped :t12, 432000, 1d
   section Deferred while development is halted
