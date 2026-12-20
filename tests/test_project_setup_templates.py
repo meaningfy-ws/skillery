@@ -97,6 +97,14 @@ def test_agents_template_has_the_gate_shape_table():
     assert "`no-poll-loops`" in block and "`quiet-tools`" in block and "`meaningfy-core`" in block
 
 
+def test_narrow_checks_row_names_mypy_on_the_edited_modules():
+    row = next(ln for ln in _text(AGENTS).splitlines() if "| Narrow checks |" in ln)
+    clause = "`uv run mypy <edited modules>`"
+    assert clause in row
+    assert len(clause.encode("utf-8")) < 60
+    assert "scripts/" not in row
+
+
 def test_agents_template_keeps_the_gitnexus_block_at_two_points():
     text = _text(AGENTS)
     assert "npx gitnexus analyze --skip-agents-md" in text

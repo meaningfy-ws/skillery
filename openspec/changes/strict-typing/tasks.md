@@ -21,7 +21,7 @@
   Files: at most three of `T/tests/conftest.py`, `T/tests/changed.py`, `T/tests/feature/test_example.py`, `skills/project-setup/scripts/scaffold.sh`, `T/root/mypy.ini.tmpl`. Keep: no strict flag relaxed. Done when: `make typecheck lint` passes on a product and a library skeleton.
 - [x] 2.6 Suppression rule covers `type: ignore` · DEC-5 · small 1
   Files: `quality/semgrep/suppressions/mfy-suppression-without-reason.{yaml,py}`. Steps: `ruleid` cases (`# type: ignore[arg-type]`, `# TYPE: IGNORE[misc]`), an `ok` case with a reason; then the pattern. Done when: the Semgrep fixture test passes.
-- [ ] 2.7 Narrow checks row · D-2 · DEC-4 · small 1
+- [x] 2.7 Narrow checks row · D-2 · DEC-4 · small 1
   Files: `T/agentic/AGENTS.md.tmpl`, `TP`. Done when: a row test, the gate-shape and size tests pass.
 - [ ] 2.8 `config-files.md` and changelog (naming RISK-8) · D-8 · DEC-5
   Files: `skills/project-setup/references/config-files.md`, `TP`, `CHANGELOG.md`. Steps: a text test (`type: ignore` named, *Hooks* line gone), then edit. Done when: it passes.
@@ -40,7 +40,7 @@
 - [x] 2.5
 - [x] 2.4
 - [x] 2.6
-- [ ] 2.7
+- [x] 2.7
 - [ ] 2.8
 - [ ] 2.9
 - [ ] 2.10
