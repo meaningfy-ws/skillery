@@ -32,7 +32,6 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`strict-typing`](../../openspec/changes/strict-typing/proposal.md) | SMALL | none | delivered | — | Strict types as a gate in the scaffold: one checker, one line per error. |
 | 1 | [`test-setup-lanes`](../../openspec/changes/test-setup-lanes/proposal.md) | — | none | delivered | — | Hypothesis profiles per test lane and a characterisation lane. |
 | 1 | [`assurance-profile`](../../openspec/changes/assurance-profile/proposal.md) | — | none | delivering stage 3 of 3 | — | An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier. |
 
@@ -46,6 +45,12 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 3 | [`contracts-in-code`](../../openspec/changes/contracts-in-code/proposal.md) | — | `integrity-guard` | waiting for integrity-guard, stage 1 of 4 | — | Design by contract in a new small skill: contracts in code, decided per project. |
 | 4 | [`rules-to-checks`](../../openspec/changes/rules-to-checks/proposal.md) | MEDIUM | `contracts-in-code`, `port-contract-tests` | shaped | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
 | 4 | [`mutation-on-changed-code`](../../openspec/changes/mutation-on-changed-code/proposal.md) | — | `contracts-in-code` | shaped | — | Mutation on changed code, run by the tester in the Critical tier. |
+
+### Implemented EPICs
+
+| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
+|---|---|---|---|---|---|---|
+| 1 | [`strict-typing`](../../openspec/changes/archive/2026-12-20-strict-typing/) | SMALL | none | archived 2026-12-20 | — | Strict types as a gate in the scaffold: one checker, one line per error. |
 
 ## Deferred while development is halted
 
@@ -80,7 +85,7 @@ flowchart LR
     n3["model-behaviour<br/>delivered"]
   end
   subgraph g1["Contracts and verification for agentic coding"]
-    n4["strict-typing<br/>delivered"]
+    n4["strict-typing<br/>archived 2026-12-20"]
     n5["test-setup-lanes<br/>delivered"]
     n6["assurance-profile<br/>delivering stage 3 of 3"]
     n7["integrity-guard<br/>gated 9.0"]
@@ -122,7 +127,7 @@ gantt
   live-conversation · delivered :active, t2, 0, 3d
   model-behaviour · delivered :active, t3, 0, 2d
   section Contracts and verification for agentic coding
-  strict-typing · delivered :active, t4, 0, 2d
+  strict-typing · archived 2026-12-20 :done, t4, 0, 2d
   test-setup-lanes · delivered :active, t5, 0, 1d
   assurance-profile · delivering stage 3 of 3 :active, t6, 0, 1d
   integrity-guard · gated 9.0 :t7, 86400, 3d
