@@ -6,7 +6,7 @@ Feature: system-architect designs a new system with the user before code
   asks before deciding, then writes the architecture artefacts the use case names.
 
   Background:
-    Given the system-architect agent is installed with skills `architecture`, `modelling-conventions`, `conceptual-modelling`
+    Given the system-architect agent is installed with skills `architecture`, `modelling-conventions`, `conceptual-modelling`, `live-conversation`
     And the user starts a session to design a new system
 
   Scenario Outline: Each step is announced, agreed and then produced
@@ -59,3 +59,21 @@ Feature: system-architect designs a new system with the user before code
     When the system-architect meets that goal
     Then it consults `skill-orchestration` for which skill to use and the Meaningfy rule that wins
     And it does not restate an external method
+
+  # live-conversation D-4 S1 (spec live-conversation: open questions and a picture to correct).
+  @manual
+  Scenario: A vague goal gets open questions and a proposed picture
+    Given the person says "We need to track which datasets our partners publish and when they change"
+    When the system-architect answers in its first reply
+    Then it asks open questions and offers no option it has invented
+    And it shows a proposed table or text diagram of its current picture with a question on it
+    And all of it is in one message
+
+  # live-conversation D-4 S2 (spec live-conversation: confirmation and decision questions).
+  @manual
+  Scenario: A business owner gets the result first and decisions with one recommended
+    Given the person says they are the business owner, partners push files nightly and alerts are needed within a day
+    When the system-architect answers
+    Then the result comes first, in words without an unexplained internal id
+    And it lists numbered claims for the person to confirm
+    And each decision question shows its options with one recommended and its reason

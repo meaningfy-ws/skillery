@@ -19,5 +19,4 @@ glossary), the elements it needs (docs buckets, `openspec/`, a published site) a
 means (which link, build and structure checks become its gates).
 
 **Echo back** the resolved profile (every answer, the gate profile with the clarity gate marked
-"human/agent, not CI", the pinned spine) and the file tree. Write only on an explicit yes; on an
-adjustment, re-echo.
+"human/agent, not CI", the pinned spine) and the file tree; how to echo is `live-conversation`'s.
