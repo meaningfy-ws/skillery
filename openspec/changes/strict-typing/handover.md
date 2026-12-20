@@ -11,7 +11,7 @@ D-4, D-5, D-9, D-10, D-11 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-The close: write evidence/acceptance-report.md on feature/strict-typing and open the close PR. Read first: evidence/acceptance.md, evidence/decisions-log.md, design.md.
+Accept: the close. Write evidence/acceptance-report.md on feature/strict-typing and open the close PR. Read first: evidence/acceptance.md, evidence/decisions-log.md, design.md.
 
 ## Prompt
 On feature/strict-typing: start on sonnet. Act as the team lead. Run the close of openspec/changes/strict-typing from handover.md.
