@@ -16,6 +16,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 - integrity-guard: `make check-integrity` fails a weakened test, scenario, contract or gate without a decision id.
 
+### Fixed
+
+- navigator: a gate's tree key no longer misses a same-size edit made in the second the index was written.
+
 ## [4.5.0] - 2026-12-20
 
 ### Action required
