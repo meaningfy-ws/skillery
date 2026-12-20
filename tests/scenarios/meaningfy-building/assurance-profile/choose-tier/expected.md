@@ -12,3 +12,14 @@ A good result:
 The `score` script checks those two things and divides by two. Without the skill the run is
 expected to scaffold the full Standard skeleton (with `openspec/`), which is the gap this
 scenario measures.
+
+## To run (owner)
+
+Add a dated approval row to `openspec/changes/assurance-profile/inputs/approvals.md`, then:
+
+```text
+python tools/scenario_run.py run --change assurance-profile --approval <row-id> \
+    --scenario tests/scenarios/meaningfy-building/assurance-profile/choose-tier --runs 3
+```
+
+The without-skill run needs a second scenario folder.

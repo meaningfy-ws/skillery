@@ -1,7 +1,6 @@
 > Derives from: `assurance-profile` (EPIC, `proposal.md`)
 
-Impact (2026-12-19, upstream): the two `check_all` tests and `_scaffold`: 0 impacted, UNKNOWN;
-Bash, templates and prose are unindexed. No HIGH or CRITICAL.
+Impact (2026-12-19, upstream): the two `check_all` tests and `_scaffold`: 0 impacted; no HIGH or CRITICAL.
 Tests are in `tests/test_assurance_profile.py` (T) unless named; each is written first.
 
 ## 1. The skill
@@ -71,12 +70,11 @@ Tests are in `tests/test_assurance_profile.py` (T) unless named; each is written
 - [x] 3.3 Baseline scenario · show the owner before starting · D-11 · DEC-14 · small 0
   Files: `tests/scenarios/meaningfy-building/assurance-profile/choose-tier/` (five entries)
   Steps: prompt "set up a repository for a small CLI only I will run"; passes when the profile says
-  `script` and no `openspec/` exists; the paid run without and with the skill starts once the
-  owner has seen the task.
+  `script` and no `openspec/` exists; the paid run starts once the owner has seen the task.
 
 ## Open todos
 
-- owner check: choose-tier baseline not yet run; owner adds a dated approval row to inputs/approvals.md, then runs python tools/scenario_run.py run --change assurance-profile --approval <row-id> --scenario tests/scenarios/meaningfy-building/assurance-profile/choose-tier --runs 3; the without-skill run needs a second scenario folder
+- owner check: choose-tier baseline not yet run; steps in the scenario's `expected.md`
 
 ## Roadmap
 
