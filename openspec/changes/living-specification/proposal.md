@@ -10,8 +10,7 @@ disagree: `technical-writing` tells a writer to read `MEMORY.md` for a project's
 `project-setup` and `spec-stewardship` say a memory file is a pointer index that is never the truth
 (F-4). Nothing stops an artefact an agent derived from the owner's story from being built on before
 the owner has read it. Nothing decides, at seed intake, whether a new requirement needs an
-architecture or modelling shape first. The four EPICs that follow in this initiative need one
-vocabulary to cite, so this EPIC goes first.
+architecture or modelling shape first. The EPICs that follow cite its vocabulary, so it goes first.
 
 ## Appetite
 
@@ -36,7 +35,7 @@ general: a change to the method, none of the three defined kinds.
   D-4) a cold reader answers right.
 - Inputs: one `adversarial-reader` run given only the current skills (before) and one given only
   `living-specification` (after), recorded in `evidence/cold-read.md`.
-- Baseline: the before run's score, measured in task 1.1 (assumed below 6; at 6 the stage stops and the lead decides).
+- Baseline: the before run's score, measured in task 1.1 (assumed below 6; 6 of 6 stops the stage, the lead decides).
 - Target: 6 of 6 after, and `technical-writing` no longer names `MEMORY.md`.
 - Not reached by: wording a question so that it holds its answer, or giving the after reader any file
   besides the skill.
@@ -54,8 +53,8 @@ F-n are the facts in `inputs/qa.md`.
   (verify and validate), `clarity-gate` (planned versus present marked) and `conceptual-modelling`
   (terms cited, the domain-expert review) for what they already own. Because: a fact lives in one
   skill (F-3). So: no rule of those three is restated in it.
-- **DEC-2** The skill sits in `meaningfy-architecture`, not in `meaningfy-building` as the handover
-  and the session brief proposed. Because: `meaningfy-building` requires `meaningfy-architecture`,
+- **DEC-2** The skill sits in `meaningfy-architecture`, not in `meaningfy-building` as the seeds
+  proposed. Because: `meaningfy-building` requires `meaningfy-architecture`,
   so only this placement lets the building and the architecture skills both delegate to it and gives
   it to every installer of either (F-2). So: `bundles.yaml` and the architecture routing file.
 - **DEC-3** The table of homes states today's homes only, each row citing its owning skill;

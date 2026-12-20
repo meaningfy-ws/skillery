@@ -81,7 +81,7 @@ U = `tests/test_source_changes_text.py`: each named file holds its D-8 sentences
 
 - [ ] 4.1 `living-specification` · D-8 · DEC-10 · small 0
   Files: `skills/living-specification/SKILL.md`, U
-  Done when: U passes for it; body measured before and after, at most 6,144 bytes (RISK-5).
+  Done when: U passes for it; body measured before and after, at most 6,144 bytes (RISK-4).
 - [ ] 4.2 `spec-stewardship` · D-8 · DEC-10 · small 0
   Files: `skills/spec-stewardship/SKILL.md`, U
   Done when: U passes; *Records at archive* sits between the archive and `make fix-spec-links`.

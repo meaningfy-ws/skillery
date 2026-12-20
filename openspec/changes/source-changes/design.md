@@ -4,7 +4,8 @@
 
 None: Skillery keeps no architecture records. Cited from each change's folder:
 `architecture-records` DEC-1, DEC-2, DEC-10, its uniqueness rule (at most one present and one
-not-present row per id), its readers list and its task 1.2 fixture; `integrity-guard` DEC-4, DEC-5;
+not-present row per id), its readers list and its task 1.2 fixture (the seven tables: its `design.md`,
+D-2 Tables and classes); `integrity-guard` DEC-4, DEC-5;
 `living-specification` DEC-4, DEC-5.
 
 ## Context
@@ -70,7 +71,7 @@ archive before the merge base is never read; a repair PR lifts by its commit mes
    `<changes-dir>/<id>/` exists, or no folder under `<changes-dir>/archive/` matches
    `^\d{4}-\d{2}-\d{2}-<id>$` exactly: `records-flip: <id> is not archived`, exit 2. No
    `<tables-dir>`: exit 0, silent.
-2. For each of the seven tables of `architecture-records`, sorted by name, present: read bytes,
+2. For each of the seven tables listed there, sorted by name, present: read bytes,
    decode `utf-8-sig` (remember the BOM), keep the line ending (CRLF when the header line has one,
    else LF); iterate `io.StringIO(text, newline="")` once, keeping its lines, and parse that
    iterator with `csv.reader`, mapping each record to its physical lines by `reader.line_num`.
@@ -143,7 +144,7 @@ Tests assert path, record, finding text up to the reason, and exit code. CI inst
 
 Worked example, on the fixture copy (DR-3 present). `add-cache` (development, SMALL) changes DR-3
 and adds DR-8. On `feature/shape-cache`, an architecture change adds a planned DR-3 beside the
-present one and a planned DR-8, both `realised_by` `add-cache`, read back; its `design.md` holds
+present one and a planned DR-8, both `realised_by` `add-cache`, read back; that `shape-cache` change's `design.md` holds
 `D-2 architecture/modules/architecture/examples/drivers.csv`, which lifts `source changed`; both
 planned rows are new, so D-2 finds nothing else; the branch adds `add-cache`'s `proposal.md`, so
 `check-records` passes. On `feature/add-cache`, `design.md` holds `D-5 <that path>: flipped at
@@ -192,8 +193,8 @@ Main session defaults, shown to the owner (`inputs/qa.md` Q-10):
   `check_records.py` are edited by five other EPICs. Likely, low. Accepted: the second to land rebases.
 - **RISK-3** A wrong ride-along declaration passes `check-fit`. Possible, medium. Accepted until MA 3.
 
-- **RISK-5** (planner) `living-specification`'s body passes 6,144 bytes with D-8's text. Possible,
-  low. Mitigated: D-8's named cut; no `over_budget` entry.
+- **RISK-4** (planner) `living-specification`'s body passes 6,144 bytes with D-8's text. Possible,
+  low. Mitigated: D-8's named cut; no `over_budget` entry (`skill-budget.yaml`, `creating-skills.md`).
 
 ## Open Questions
 

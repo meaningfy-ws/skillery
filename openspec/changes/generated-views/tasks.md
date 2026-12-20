@@ -25,10 +25,10 @@ Impact, 2026-12-20: no GitNexus run, index stale; new scripts have no caller. Te
 
 - [ ] 1.4 Prove the file with import-linter · D-2 · DEC-7 · small 0
   Files: `tests/test_derive_importlinter.py`, `E/components.csv`
-  Steps: add to F's C-1, C-2 (`architecture-records` 1.3; packages in D-3's form, root `fixture`)
-  C-3 present depending on C-2, its reader on `F/architecture/readers.txt`, and C-4 planned by
-  `add-rate-limit`; build the package in `tmp_path`, generate, run
-  `lint-imports`, `check_contracts.py`: the valid tree (chain C-3, C-2, C-1) exits 0; C-1 importing
+  Steps: to F's C-1, C-2 (`architecture-records` 1.3; packages in D-3's form, root `fixture`) add
+  C-3 present depending on C-2, its `read_by` a name already on `F/architecture/readers.txt`, and
+  C-4 planned by `add-rate-limit`, same reader and a `read_on`; build the package in `tmp_path`, generate, run `lint-imports`,
+  `check_contracts.py`: the valid tree (C-3 imports C-2, C-2 imports C-1) exits 0; C-1 importing
   C-3 fails naming `c-1-depends-on`; an unclaimed module fails naming the layers contract. Skip per
   D-8. Done when: they pass on import-linter 2.16 and F's tests still pass.
 
@@ -49,7 +49,7 @@ Impact, 2026-12-20: no GitNexus run, index stale; new scripts have no caller. Te
 
 - [ ] 2.2 Write the copy step · D-6 · DEC-2 · small 40
   Files: `tests/test_stage_use_cases.py`, `QT/docs/stage_use_cases.py`
-  Steps: `test_two_files_two_pages` (pages byte-equal to sources, nav, `antora.yml`; two rows naming
+  Steps: `test_two_files_two_pages` (pages byte-equal to sources, nav, `antora.yml` = D-6's `nav:`; two rows naming
   one file give one page), `test_absent_table_leaves_out_empty`, `test_one_page_per_use_case`
   (INV-3), `test_bad_file_path_exits_1`, `test_present_row_without_file_exits_1`.
   Done when: all pass.
@@ -84,7 +84,7 @@ Impact, 2026-12-20: no GitNexus run, index stale; new scripts have no caller. Te
 - [ ] 2.8 State the rule in the use case templates · DEC-3 · small 2
   Files: `skills/architecture/assets/use-case-template-white.md`, `use-case-template-blue.md`,
   `tests/test_stage_use_cases.py`
-  Steps: `test_templates_state_the_raw_constructs_rule` (the rule's words; no `](`, `|---` or
+  Steps: `test_templates_state_the_raw_constructs_rule` (DEC-3's "no Markdown links, tables or HTML comments; cite identifiers"; no `](`, `|---` or
   `<!--` in either); the line goes in each Purpose placeholder. Done when: it passes.
 
 - [ ] 2.9 Make the two prose edits · D-9 · DEC-6 · DEC-10 · small 0

@@ -1,6 +1,6 @@
 > Derives from: `living-specification` (proposal.md)
 
-No impact lines apply (`design.md` Context). `small <n>`: estimated added lines outside tests and docs.
+No impact lines (`design.md` Context). `small <n>`: estimated added lines outside tests and docs.
 
 ## 1. Stage 1: the skill
 
@@ -16,8 +16,8 @@ No impact lines apply (`design.md` Context). `small <n>`: estimated added lines 
   Files: `bundles.yaml`, `skills/skill-orchestration/references/meaningfy-architecture.md`
   Steps: add it to `meaningfy-architecture`; routing row "Decide where a fact lives, read back what an agent derived, test a new requirement for fit"; `make bundles`, `make skill-inventory`.
   Keep: other bundles. Done when: `make validate` green.
-- [ ] 1.4 Add the probes · D-1 · DEC-9 · small 6
-  Files: `tests/trigger_probes.yaml`
+- [ ] 1.4 Add the probes and the manual feature · D-1 · DEC-9 · small 6
+  Files: `tests/trigger_probes.yaml`, `tests/manual/living-specification.feature` (from `features/`)
   Steps: positive "a new requirement came in: does it fit our architecture or does it need an architecture shape first?"; near miss of `spec-stewardship` "archive this change and groom the merged specs"; near miss of `epic-planning` "write the EPIC for this seed and derive its plan".
   Keep: other probes. Done when: `make validate` green.
 - [ ] 1.5 Add the tripwire · D-6 · DEC-1 · small 4
@@ -26,7 +26,7 @@ No impact lines apply (`design.md` Context). `small <n>`: estimated added lines 
   Keep: other tags. Done when: no `living-specification-rules` line, and the grep lists only `skills/living-specification/SKILL.md` (INV-1).
 - [ ] 1.6 Add the user docs · DEC-2 · small 3
   Files: `README.md`, `CHANGELOG.md`
-  Steps: the skill in the `meaningfy-architecture` cell, the count updated; CHANGELOG "you can now ask where a fact lives, record a read-back and test a new requirement for fit (`living-specification`, in `meaningfy-architecture`)".
+  Steps: the skill in the `meaningfy-architecture` cell; "46 skills" (line 30) set to the `bundles.yaml` total; CHANGELOG "you can now ask where a fact lives, record a read-back and test a new requirement for fit (`living-specification`, in `meaningfy-architecture`)".
   Keep: other rows. Done when: `make validate` green.
 - [ ] 1.7 Run the after cold read · D-4 · DEC-9
   Files: `openspec/changes/living-specification/evidence/cold-read.md`
@@ -57,6 +57,5 @@ No impact lines apply (`design.md` Context). `small <n>`: estimated added lines 
 
 `make validate` and `openspec validate living-specification --strict` green; `evidence/cold-read.md`
 shows the before score and 6 of 6 after; acceptance passes when a real change's `inputs/qa.md`
-holds a `fit:` and a `read-back:` line written by the planner unprompted; the lead records the
-change id and date in `evidence/acceptance.md` before archive (RISK-4). It is a manual trial run with
-no Gherkin feature: the skill changes no agent behaviour (DEC-9).
+holds a `fit:` and a `read-back:` line written by the planner unprompted: the `@manual` feature
+`features/living-specification.feature` (DEC-9), run by the lead, recorded in `evidence/acceptance.md` before archive (RISK-4).

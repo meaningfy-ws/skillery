@@ -54,7 +54,7 @@ them buildable is a planner choice, logged there. The rest: main session default
 - **DEC-1** One file, where OpenSpec reads it: the use case is `openspec/specs/<white-name-kebab>/spec.md`,
   an ordinary folder; no link, no use case folder elsewhere, no migration of a project's `openspec/specs`.
   Because: a source stays where its tool already reads it. So: no `specs-project` target and no
-  freshness check (check 16, `inputs/seeds/handover-living-specification.md`). Not: a link from
+  freshness check (checks table row 16 of `inputs/seeds/handover-living-specification.md`). Not: a link from
   `openspec/specs` to an `architecture/use-cases/` folder (every repository turns a folder into a
   link; OpenSpec 1.4.1 has no link handling); a generated second file (a parser and a delta generator).
 - **DEC-2** Compact form (D-1): a SHALL guarantee line and a metadata line, then scenarios; context in
@@ -64,7 +64,7 @@ them buildable is a planner choice, logged there. The rest: main session default
   never renumbered: an inserted step takes the next unused number. Because: it reuses Cockburn's step key the owner reads.
 - **DEC-4** One folder per White use case, holding the White requirement and its Blue ones, each header
   led by its use case id.
-- **DEC-5** Starts after `living-specification` and `architecture-records` archived. Because: the row
+- **DEC-5** Starts after both EPICs of the header archived. Because: the row
   needs the tables and the fixture project. So: nothing provisional ships.
 - **DEC-6** The integrity guard needs no change: its kind 4 pattern `openspec/specs/*` already matches
   every use case file (`fnmatch`'s `*` crosses `/`).

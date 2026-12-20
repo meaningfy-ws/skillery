@@ -136,5 +136,5 @@ each touched record's Confirmation (DEC-8).
 
 #### Scenario: A reviewer reads a component's Confirmation
 - **WHEN** a pull request changes a row of `components.csv` whose Confirmation is `reviewed`
-  although a check the project already runs could decide it
+  although `make check-records` or a test row could decide it
 - **THEN** the `design` lens reports an automatable Confirmation that is not automated

@@ -39,12 +39,11 @@ in `examples/` is not read. So: two constants in the script, table to class and 
 relations (D-3); the schema names no file.
 
 ### D-3 Slots beyond DEC-10
-Driver `source`, `shapes`; Decision `level`, `file`, `supersedes`; UseCase `file`; Contract `file`;
+All optional but UseCase `file`: Driver `source`, `shapes`; Decision `level`, `file`, `supersedes`; UseCase `file`; Contract `file`;
 Component `package`, `depends_on`. A table's header is `id`, `title`, the DEC-10 slots in DEC-10's
-order, then its D-3 slots in this order. Free text, no pattern: `title`, `confirmation`, `read_by`,
+order, then its D-3 slots in this order. No pattern: `title`, `confirmation`, `read_by`,
 Driver `source`, Component `package`, Decision `file` (relative to `pages/`), Contract `file`
-(relative to the repository root). Decision `level` is one of `L1`, `L2`, `L3`, `L4` (the C4 level
-`architecture` groups ADRs by). UseCase `file`: repository root, pattern
+(relative to the repository root). Decision `level` is one of `L1`, `L2`, `L3`, `L4` (the C4 level). UseCase `file`: repository root, pattern
 `^openspec/specs/[a-z0-9]+(-[a-z0-9]+)*/spec\.md$`; no relation slot (the file states what it
 refines). `read_on` is a date. Each relation is a string whose pattern allows
 space-separated ids of its target kind (`evidence/spike.md#form-r-tables-validated-by-linkml`);
@@ -86,8 +85,7 @@ page's `xref:requirements/index.adoc` becomes `xref:ROOT:requirements/index.adoc
 `tests/test_check_records.py` has no skip marker. The LinkML-missing test runs the script with
 `python -S` (no site-packages, so LinkML is not importable; the script imports only the standard
 library before LinkML). Tests assert table, record, field and exit code, never message text, so
-local `linkml>=1.11` and CI's 1.12.1 both pass. Each invalid case is a copy of the sample project
-(DEC-13) in `tmp_path` with one row or line changed.
+local `linkml>=1.11` and CI's 1.12.1 both pass.
 
 ### D-10 CI installs LinkML
 `validate.yml`'s install line adds `linkml==1.12.1`; its comment names the reasoning engines alone

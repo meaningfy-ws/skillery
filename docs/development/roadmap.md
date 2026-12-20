@@ -53,7 +53,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`living-specification`](../../openspec/changes/living-specification/proposal.md) | — | none | planned | — | One small skill for the framework: what is source and what is a view, the three statuses, the four lifetimes, the read-back and the fit test. |
-| 2 | [`architecture-records`](../../openspec/changes/architecture-records/proposal.md) | — | `living-specification` | gated 9.0 | — | Architecture records as checked tables in the project's `architecture/` folder: one table per kind, stable ids, status, read-back and confirmation per row. |
+| 2 | [`architecture-records`](../../openspec/changes/architecture-records/proposal.md) | — | `living-specification` | gated 9.1 | — | Architecture records as checked tables in the project's `architecture/` folder: one table per kind, stable ids, status, read-back and confirmation per row. |
 | 3 | [`use-case-requirements`](../../openspec/changes/use-case-requirements/proposal.md) | MEDIUM | `living-specification`, `architecture-records` | gated 9.0 | — | The use case is the requirement: one file is both the use case and the OpenSpec spec, with a stable id per scenario. |
 | 4 | [`source-changes`](../../openspec/changes/source-changes/proposal.md) | — | `architecture-records`, `use-case-requirements`, `integrity-guard` | gated 9.15 | — | A change edits the source on its branch: planned rows name the change, one archive step makes them present, and the guard watches the source. |
 | 5 | [`generated-views`](../../openspec/changes/generated-views/proposal.md) | — | `architecture-records`, `use-case-requirements`, `source-changes` | gated 9.1 | — | Views generated from the source: use cases in the docs site and the import contracts from the components table. |
@@ -103,7 +103,7 @@ flowchart LR
   end
   subgraph g2["One source for requirements and architecture"]
     n13["living-specification<br/>planned"]
-    n14["architecture-records<br/>gated 9.0"]
+    n14["architecture-records<br/>gated 9.1"]
     n15["use-case-requirements<br/>gated 9.0"]
     n16["source-changes<br/>gated 9.15"]
     n17["generated-views<br/>gated 9.1"]
@@ -160,7 +160,7 @@ gantt
   mutation-on-changed-code · gated 9.0 :t12, 432000, 1d
   section One source for requirements and architecture
   living-specification · planned :t13, 0, 1d
-  architecture-records · gated 9.0 :t14, 86400, 1d
+  architecture-records · gated 9.1 :t14, 86400, 1d
   use-case-requirements · gated 9.0 :t15, 172800, 3d
   source-changes · gated 9.15 :t16, 432000, 1d
   generated-views · gated 9.1 :t17, 518400, 1d

@@ -59,9 +59,8 @@ present, replaces present`; a second run prints nothing.
 
 ## Key decisions
 
-DEC-1, DEC-3, DEC-4, DEC-6, DEC-14 where they apply round 2 (`evidence/decisions-log.md`): owner,
-2026-12-20: go on the main session's round 2 proposal; the rest, main session defaults shown to the owner
-(`inputs/qa.md`); added detail is a planner choice (`evidence/decisions-log.md`). DEC-9 departs
+Round 2 (owner, 2026-12-20, `evidence/decisions-log.md`) set DEC-1, DEC-3, DEC-4, DEC-6 and DEC-14;
+the rest are main session defaults, shown to the owner (`inputs/qa.md`); added detail is a planner choice (`evidence/decisions-log.md`). DEC-9 departs
 from the handover and is listed for the owner at the close.
 
 - **DEC-1** A present row is never edited by a change. A change that alters a present record adds a
@@ -127,7 +126,7 @@ from the handover and is listed for the owner at the close.
 - `skills/assurance-profile/assets/tiers.tsv`: one row.
 - `skills/spec-stewardship/SKILL.md`; `skills/living-specification/SKILL.md`.
 - `tests/`: `test_check_test_integrity.py`, `test_check_records.py`, `test_flip_records.py`,
-  `test_check_fit.py`, `test_project_setup_templates.py`, `test_source_changes_text.py`;
+  `test_check_fit.py`, `test_project_setup_templates.py`, `test_assurance_profile.py`, `test_source_changes_text.py`;
   `CHANGELOG.md`.
 
 ## Capabilities

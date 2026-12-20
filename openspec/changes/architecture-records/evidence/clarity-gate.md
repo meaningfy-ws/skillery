@@ -12,6 +12,11 @@
   `docs/rules/` (only `P-` ids there); kept as written, the main session to resolve.
 - run 4, 2026-12-20, 9.0/10, pass (epic-planner, inline after revision): actionability 9,
   specificity 9, consistency 9, structure 9, disambiguation 9, reference clarity 8.5.
+- run 5, 2026-12-20, 8.9/10, fail (independent reader, 4 gaps). Fixed: 1.1 names DR-2 `shapes`
+  ADR-0001 and each row's `confirmation_strength`, 2.3 removes ADR-0001's row (1); 3.1 states the
+  descriptor's two lines from `docs/antora.yml.tmpl` (2); 2.2 tests the header and non-UTF-8 rows
+  (3); the design-lens scenario names `make check-records` or a test row (4).
+- run 6, 2026-12-20, 9.1/10, pass (epic-planner, inline, reading only run 5's gaps).
 
 Scenario sign-off: skipped by the owner's standing rule R-0033 (scenarios are not signed off by the
 owner).

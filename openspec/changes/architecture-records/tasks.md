@@ -1,6 +1,6 @@
 > Derives from: `architecture-records` EPIC (`proposal.md`)
 
-Impact: no task edits an indexed symbol (new files, shell, templates, Markdown, a workflow);
+Impact: no task edits an indexed symbol;
 `gitnexus query` on `scaffold.sh` returned no symbol of it, so no `impact` lines apply. Paths: `T`
 is `skills/project-setup/assets/templates`, `A` is `T/architecture/modules/architecture`, `F` is
 `tests/fixtures/sample-project`, `E` is `F/architecture/modules/architecture/examples`.
@@ -12,7 +12,8 @@ outside tests and docs.
 - [ ] 1.1 Write the schema core and the Driver class · D-3 · DEC-2 · DEC-3 · DEC-9 · DEC-10 · small 80
   Files: `quality/architecture-records/records.yaml`, `quality/README.md`, `E/drivers.csv`
   Steps: first a valid `drivers.csv`: DR-1 draft with no reader, DR-3 to DR-7 present with a
-  reader, DR-2 and a second DR-7 planned by `add-rate-limit`, with a reader. Then the abstract record (DEC-10 slots, D-3's two class rules) and Driver; the
+  reader, DR-2 and a second DR-7 planned by `add-rate-limit`, with a reader; DR-2 `shapes`
+  ADR-0001; `confirmation_strength` DR-6 `reviewed`, the rest `checked`. Then the abstract record (DEC-10 slots, D-3's two class rules) and Driver; the
   README row. Keep: every other `quality/` file. Done when: `linkml-validate -s records.yaml -C
   Driver E/drivers.csv` prints no issues, the same file with DR-3's reader removed fails, and
   `make lint` passes.
@@ -20,7 +21,7 @@ outside tests and docs.
   Files: `records.yaml`, `E/decisions.csv`, `E/use-cases.csv`
   Steps: valid rows first (ADR-0001 present; UC-W1 and UC-B1.1, both with `file`
   `openspec/specs/process-request/spec.md`); then the classes, UseCase with `file` and no relation.
-  `F` is the initiative's one sample project: later EPICs extend it (the spec file comes with
+  Later EPICs extend `F` (the spec file comes with
   `use-case-requirements`). Keep: Driver. Done when: `linkml-validate` passes both files, and a
   UseCase `file` of `docs/use-cases/x.md` fails.
 - [ ] 1.3 Add Contract and Component · D-3 · DEC-2 · DEC-3 · small 35
@@ -42,21 +43,20 @@ outside tests and docs.
   .github/workflows/validate.yml` gives 1 and the pull request's `validate` job is green.
 - [ ] 2.2 Validate rows against the schema · D-1 · D-2 · D-4 · D-5 · D-9 · DEC-7 · small 100
   Files: `tests/test_check_records.py`, `T/quality/check_records.py`
-  Steps: tests first, failing, each asserting table, record, field and exit code, run on
+  Steps: tests first, failing, run on
   `F/architecture`: `test_valid_set_passes` (silent, exit 0, DR-7 present and planned); no folder exit 0; header-only table exit 0; the valid
   set copied to `tmp_path` with one row changed for no title (DR-3), status `done` (DR-4),
   `test_planned_without_change_fails` (DR-5), no `confirmation` (DR-6), DR-2's `shapes` = `C-1`
-  (one line), UC-W1's `file` = `docs/use-cases/x.md`, an extra cell, an unknown column; `test_present_without_reader_fails` (DR-3's reader
-  removed); schema missing exit 2; LinkML missing exit 2 (script run with `python -S`). Then the
+  (one line), UC-W1's `file` = `docs/use-cases/x.md`, an extra cell, an unknown column, an empty and a repeated header cell; `test_present_without_reader_fails` (DR-3's reader
+  removed); schema missing exit 2; a non-UTF-8 table exit 2; LinkML missing exit 2 (script run with `python -S`). Then the
   script, algorithm steps 1 and 2. Keep: no field rule in Python; no skip marker. Done when: the
   tests pass with LinkML installed, and CI's `validate` job reports them passed, none skipped.
 - [ ] 2.3 Check ids and references · D-4 · D-11 · DEC-14 · INV-1 · INV-2 · small 45
   Files: `tests/test_check_records.py`, `T/quality/check_records.py`
   Steps: tests first, on changed copies as in 2.2: `test_duplicate_id_fails` (a second draft `DR-1`), `test_second_present_row_fails` (a
   third `DR-7`, present), `test_dangling_reference_fails` (a DR-9 row appended, citing ADR-0099),
-  `test_deleted_target_fails`; then steps 3 and 4. Keep: 2.2's tests green, `test_valid_set_passes`
-  among them. Done when: these tests
-  pass.
+  `test_deleted_target_fails` (ADR-0001's row removed); then steps 3 and 4. Keep: 2.2's tests green, `test_valid_set_passes`
+  among them. Done when: they pass.
 - [ ] 2.4 Guard the one schema file · DEC-9 · INV-5 · small 15
   Files: `tests/test_check_records.py`
   Steps: `test_one_schema_file`: `git ls-files '*records.yaml'` lists only
@@ -73,14 +73,14 @@ outside tests and docs.
 - [ ] 3.1 Render the source folder and the script · D-5 · D-6 · DEC-1 · small 25
   Files: `tests/test_project_setup_templates.py`, `skills/project-setup/scripts/scaffold.sh`,
   `T/architecture/antora.yml`
-  Steps: tests first: a Standard scaffold has `architecture/antora.yml` naming the project slug and
-  `scripts/quality/check_records.py`; a `--no-docs` scaffold has no `architecture/`. Then the
-  two-line descriptor, the render loop under `WITH_DOCS=1`, the script line under `CODE=1`.
+  Steps: tests first: a Standard scaffold has `architecture/antora.yml` with `docs/antora.yml`'s
+  `name` and `version`, and `scripts/quality/check_records.py`; a `--no-docs` scaffold has no
+  `architecture/`. Then the descriptor, exactly `name: <<PROJECT_SLUG>>` and `version: '~'` (one component, so `xref:architecture:` resolves), the render loop under `WITH_DOCS=1`, the script line under `CODE=1`.
   Keep: every other pillar's output. Done when: the tests pass.
 - [ ] 3.2 Ship the drivers and decisions tables · D-7 · DEC-6 · INV-4 · small 25
   Files: `tests/test_check_records.py`, `A/examples/drivers.csv`, `A/examples/decisions.csv`
   Steps: tests first: `test_template_headers_match_schema`, and the check on a Standard scaffold's
-  rendered `architecture/` is silent; then the tables per D-7 (DR-1 and ADR-0001, draft, no reader).
+  rendered `architecture/` is silent; then the tables per D-7.
   Keep: no other table and no `readers.txt` ships. Done when: both tests pass.
 - [ ] 3.3 Move the index page and ADR-0001 · D-7 · D-8 · DEC-1 · DEC-6 · small 60
   Files: `A/pages/index.adoc`, `A/pages/decisions/adr-0001-record-architecture-decisions.adoc`,

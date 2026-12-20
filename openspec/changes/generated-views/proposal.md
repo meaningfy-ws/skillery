@@ -7,8 +7,7 @@
 
 The site cannot show the use case files in `openspec/specs/`, so its reader sees no requirement.
 Component dependencies sit in `components.csv` and again, translated by hand, in `.importlinter`,
-so an import the table forbids passes `make check-architecture`. This EPIC shows the use cases in
-the site as written and generates `.importlinter` from the table, gated on staleness.
+so an import the table forbids passes `make check-architecture`.
 
 ## Appetite
 
@@ -43,8 +42,7 @@ into contracts, a stale file failing the check, and a fixture site with one page
 
 ## Key decisions
 
-DEC-2, DEC-4 as revised: owner, 2026-12-20: go on round 2 (`evidence/decisions-log.md`); the rest:
-main session defaults shown to the owner (`inputs/qa.md`).
+Defaults shown to the owner (`inputs/qa.md`); DEC-2, DEC-4 owner-revised (`evidence/decisions-log.md`).
 
 - **DEC-1** Scope is the use case pages and the generated `.importlinter`. Deferred until a
   recorded failure: typed page headers (a tool reads the type); the single-home lint (a page
@@ -78,11 +76,11 @@ main session defaults shown to the owner (`inputs/qa.md`).
 ## Risks
 
 - **RISK-1** A use case's link, table or comment shows raw; an Asciidoctor warning in one fails the
-  build. Medium, low. Mitigated: DEC-3.
+  build. Likelihood medium, impact low. Mitigated: DEC-3.
 - **RISK-2** The collector and its copy from `openspec/specs/` are untried on a remote git URL.
   Low, medium. Mitigated: tasks 2.1, 2.6 use a `file://` URL.
 - **RISK-3** The shared files above. Accepted: the second to land rebases.
-- **RISK-4** `project-setup` has about 110 bytes of prose headroom. Mitigated: DEC-10.
+- **RISK-4** `project-setup` is near its prose budget. Mitigated: DEC-10.
 
 ## Rabbit-holes
 

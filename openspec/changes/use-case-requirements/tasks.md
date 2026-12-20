@@ -1,29 +1,27 @@
 > Derives from: `use-case-requirements` (proposal.md)
 
 Impact, 2026-12-20: no task edits an indexed symbol; no `impact` lines. Each task rebases on `develop` first and keeps every existing
-test. Title tail: size, prose bytes added. Paths: `F` is `tests/fixtures/sample-project/`, the
-fixture project of `architecture-records` task 1.2 (D-4), `E` is `F/architecture/modules/architecture/examples`,
-`T` is `skills/project-setup/assets/templates`.
+test. Title tail: size, prose bytes added. Paths: `F` and `E` as in D-4; `T` is `skills/project-setup/assets/templates`.
 
 ## 1. Stage 1: the form and its proof
 
 - [ ] 1.1 Write the INV-1 checker · D-2 · D-4 · DEC-3 · small 0
   Files: `tests/test_use_case_form.py`
-  Steps: write `test_inv1_checker_finds_breaks` (INV-1's two breaks, a valid file); red; write
+  Steps: write `test_inv1_checker_finds_breaks` (INV-1's three breaks, a valid file); red; write
   `inv1_violations(text)` per D-4.
-  Keep: no OpenSpec call here. Done when: it passes without `npx`.
+  Done when: it passes without `npx`.
 
 - [ ] 1.2 Write the INV-2 checker · D-1 · D-4 · DEC-12 · small 0
   Files: `tests/test_use_case_form.py`
   Steps: write `test_inv2_checker_finds_breaks` on `tmp_path` trees (a requirement with no row; a
-  present row naming a missing file; a present row whose file lacks its requirement; a valid tree);
+  present row naming a missing file; a present row whose file lacks its requirement; a valid tree with such a planned row);
   red; write `inv2_violations(root)`.
   Done when: it passes without `npx`.
 
 - [ ] 1.3 Extend the fixture project with a use case file · D-1 · D-4 · DEC-1 · DEC-4 · small 0
-  Files: `F/openspec/specs/process-request/spec.md`, `E/use-cases.csv`, `tests/test_use_case_form.py`
-  Steps: write `test_fixture_holds_inv2` (`inv2_violations(F)` empty); red; write the file in D-1's
-  form (`UC-W1`: MS, E2a, E3a; `UC-B1.1`); set the two rows' `file` cells per D-4.
+  Files: `F/openspec/specs/process-request/spec.md`, `tests/test_use_case_form.py`
+  Steps: write `test_fixture_holds_inv2` (`inv2_violations(F)` empty); red; write the file the two
+  rows name, in D-1's form (`UC-W1`: MS, E2a, E3a; `UC-B1.1`).
   Keep: the rest of F. Done when: it passes and `architecture-records`' tests on F pass.
 
 - [ ] 1.4 Prove strict validation of the use case file · D-4 · DEC-1 · DEC-8 · small 0
@@ -35,21 +33,21 @@ fixture project of `architecture-records` task 1.2 (D-4), `E` is `F/architecture
 - [ ] 1.5 Prove the archive merges into the use case file · D-4 · DEC-1 · DEC-12 · small 0
   Files: `tests/test_use_case_spec.py`, `F/openspec/changes/add-rate-limit/specs/process-request/spec.md`, `E/use-cases.csv`
   Steps: write `test_archive_merges_into_use_case` (`UC-W1.E1a` and `UC-B1.2` in the file after
-  archive; INV-1; INV-2); red; write the delta (MODIFIED `UC-W1` adding E1a, ADDED `UC-B1.2`) a row
-  copied from `UC-B1.1` (same `file`; `read_by` on `F/architecture/readers.txt`) except `id`
-  `UC-B1.2`, `title`, `status` planned, `realised_by` `add-rate-limit`.
+  archive; INV-1; INV-2); red; write the delta: MODIFIED `UC-W1` adding E1a, ADDED `UC-B1.2`; add the
+  planned row (DEC-10): a copy of the `UC-B1.1` row, keeping `file`, `read_on` and `read_by` (a name
+  on `F/architecture/readers.txt`), with `id` `UC-B1.2`, a `title`, `status` planned, `realised_by` `add-rate-limit`.
   Done when: it passes and `architecture-records`' tests on F pass.
 
 - [ ] 1.6 Prove a rename keeps the ids · D-2 · DEC-3 · small 0
   Files: `tests/test_use_case_spec.py`
-  Steps: write `test_rename_keeps_ids`: a test-written delta renames `UC-W1 Process a request` to
+  Steps: write `test_rename_keeps_ids`: its delta renames `UC-W1 Process a request` to
   `UC-W1 Handle a request`; archive; assert INV-1 and INV-2.
   Done when: it passes.
 
 - [ ] 1.7 Prove an archive creates a new use case · D-4 · DEC-4 · DEC-12 · small 0
   Files: `tests/test_use_case_spec.py`
-  Steps: write `test_archive_creates_new_use_case`: a test-written delta ADDS `UC-W2` in a new
-  capability, and the test writes its row as 1.5's except `id` `UC-W2`, `title`, `file` its `spec.md`; archive; assert its folder under `openspec/specs/`,
+  Steps: write `test_archive_creates_new_use_case`: a test-written delta in `add-rate-limit` ADDS `UC-W2` in
+  capability `rate-limiting`, and the test writes its row as 1.5's except `id` `UC-W2`, `title`, `file` its `spec.md`; archive; assert its folder under `openspec/specs/`,
   INV-1, INV-2, strict validation (probe 9).
   Done when: it passes.
 
@@ -86,7 +84,8 @@ fixture project of `architecture-records` task 1.2 (D-4), `E` is `F/architecture
   `spec-stewardship`; `use-cases.csv` in the behaviour row of `living-specification`); red; add
   DEC-10's sentence to the grooming section after the "durable truth" line; per the
   `living-specification` delta, the behaviour row of the table of homes says use cases are the specs
-  `use-cases.csv` names, and the `architecture` row loses "use cases", offset by a cut.
+  `use-cases.csv` names, and the `architecture` row loses "use cases"; over the cap, cut words in
+  that table's two rows only, never a home or an owner.
   Keep: the description; "Truth = `openspec/specs/`"; no claim of `source-changes`' merge. Done when:
   the test passes; the `living-specification` body is at most 6,144 bytes.
 

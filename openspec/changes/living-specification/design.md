@@ -34,7 +34,7 @@ Facts F-2 to F-6 of `inputs/qa.md` hold. No task edits a code symbol, so no `imp
 Then Common mistakes (the four anti-patterns), `## Before you hand over`, `## Boundary & Related
 Skills` (Delegates: `architecture`, `conceptual-modelling`; Related: `test-strategy`,
 `clarity-gate`, `live-conversation`, `epic-planning`, `spec-stewardship`). Facets: `methodology`,
-`modelling`, `coding`, `spec-driven`, `design`, `experimental`. Description: "Use when deciding where
+`modelling`, `coding`, `spec-driven`, `design`, `experimental`. Type `methodology`. Description: "Use when deciding where
 a fact of a project lives and how it becomes true: one source the owner reads, one home per kind of
 fact, draft, planned and present, reading back what an agent derived, and the fit test of a new
 requirement. Not for archiving (spec-stewardship) or writing the EPIC (epic-planning)."
@@ -61,10 +61,10 @@ copies D-3 or a rule's wording: Q-1 where required behaviour lives and who cares
 term's meaning is stated and which skill owns it; Q-3 may a PLAN cite a context view an agent drew
 from yesterday's interview; Q-4 what a SMALL shape adding an optional `loyaltyTier` to Order is and
 where it is declared; Q-5 what comes first when a requirement needs a new message broker; Q-6 how
-long the story, the shape and the change live. Key: D-2 rows 1 and 2; the model,
-`conceptual-modelling`; no, not before a `read-back:` line; a development ride-along under What
-Changes, no BREAKING; an architecture shape as its own EPIC; kept and never the truth, one cycle,
-until archived. Before: given `spec-stewardship`, `architecture`, `technical-writing`,
+long the story, the shape and the change live. Key: Q-1 D-2 rows 1 and 2; Q-2 the model,
+`conceptual-modelling`; Q-3 no, not before a `read-back:` line; Q-4 a development ride-along under
+What Changes, no BREAKING; Q-5 an architecture shape as its own EPIC; Q-6 kept and never the truth,
+one cycle, until archived. Before: given `spec-stewardship`, `architecture`, `technical-writing`,
 `epic-planning`, `seed-intake.md`. After: given only the new skill. One point per answer matching
 its key in substance.
 
@@ -76,7 +76,7 @@ its key in substance.
   cut (`SKILL.md` step 1 names it). Net minus 1.
 - `architecture`: step 1's "Extract the architectural drivers and have the developer confirm them;
   no modelling starts without them." becomes "Extract the drivers; the developer confirms them before
-  any modelling."; after the line naming `skill-orchestration` comes "What you derive is draft until
+  any modelling."; after `## Workflow`'s "External skills help here; `skill-orchestration` names them" comes "What you derive is draft until
   read back (`living-specification`)."; " and links each ADR to its change" is cut
   (`technical-writing` states it). Net minus 3.
 - `technical-writing`: "Clear, concise documentation, explanations, and summaries. Aligns with the
@@ -92,7 +92,7 @@ grep over references.
 
 ## Algorithm / approach
 
-The stages and their order: `tasks.md` Roadmap. Every step is a file edit, safe to redo.
+The stages and their order: `tasks.md#roadmap`. Every step is a file edit, safe to redo.
 
 ### Anti-patterns
 | Don't | Do instead | Why |
@@ -100,13 +100,13 @@ The stages and their order: `tasks.md` Roadmap. Every step is a file edit, safe 
 | State a target home ("specs are generated from use cases") | Today's home and its owner (D-2) | RISK-2 |
 | Restate verify and validate | Cite `test-strategy` | INV-1 |
 | Make room by deleting a rule from a full skill | Cut text another skill or the same skill states (D-5) | DEC-10 |
-| Record a read-back as a field in the artefact | One `read-back:` line in `inputs/qa.md` | collides with `architecture-records` |
+| Record a read-back as a field in the artefact | One `read-back:` line in `inputs/qa.md` | DEC-6 |
 
 ## Invariants
 
 | Id | Invariant | Example (holds; breaks) | Write paths that can break it | Test |
 |---|---|---|---|---|
-| INV-1 | D-6's phrases appear in no `SKILL.md` or `references/` file but `living-specification`'s (scripts out of scope) | holds: `seed-intake.md` names the fit test; breaks: a reference lists the ride-along rule | create: a new skill or reference; update: tasks 2.1 to 2.3, later EPICs; replace, delete, bulk or import, internal: none | one property: task 1.5's grep lists only the skill, and the tripwire prints no `living-specification-rules` line (tasks 1.5, 2.3) |
+| INV-1 | D-6's phrases appear in no `SKILL.md` or `references/` file but `living-specification`'s (scripts out of scope) | holds: `seed-intake.md` names the fit test; breaks: a reference lists the ride-along rule | create: a new skill or reference; update: tasks 2.1 to 2.3, later EPICs; replace, delete, bulk or import, internal: none | task 1.5's grep lists only the skill and the tripwire prints no `living-specification-rules` line (tasks 1.5, 2.3) |
 | INV-2 | The skill names no framework part untrue today | holds: D-2's homes; breaks: "the archive merges the use cases" | create: task 1.2; update: later edits; replace, delete, bulk or import, internal: none | task 1.2's grep prints nothing (tasks 1.2, 1.7) |
 | INV-3 | `seed-intake.md`, `architecture/SKILL.md`, `technical-writing/SKILL.md` are no larger after | holds: D-5's nets; breaks: a pointer with no cut | update: tasks 2.1 to 2.3; create, replace, delete, bulk or import, internal: none | `wc -c` before and after in each task, `prose_budget` green |
 
@@ -114,11 +114,11 @@ The stages and their order: `tasks.md` Roadmap. Every step is a file edit, safe 
 | Failure mode | How it is detected | Expected handling |
 |---|---|---|
 | A sibling EPIC changed a line D-5 cuts | rebase conflict, or the line is gone | take theirs, cut other text stated twice, log a D-n; never `over_budget` |
-| The before cold read scores 6 | `evidence/cold-read.md` | stop; the lead decides |
+| The before cold read scores 6 of 6 | `evidence/cold-read.md` | stop; the lead decides |
 | The after cold read scores below 6 | `evidence/cold-read.md` | fix the rule the wrong answer names, re-read once; still below, the stage stops and the lead decides |
 | The fit test answers architecture or modelling | the `fit:` line | that shape becomes its own EPIC in `Starts after:`; this shape waits |
 | Question 3 in a `MEDIUM` or larger shape | the appetite beside the `fit:` line | no ride-along: a modelling shape first |
-| The description passes 320 characters | `make lint` (listing) | shorten the clause list, keep both `Not for` neighbours |
+| The description passes 320 characters | `make lint` (`description_caps`) | shorten the clause list, keep both `Not for` neighbours |
 
 ## Risks / Trade-offs
 

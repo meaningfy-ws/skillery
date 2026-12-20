@@ -8,6 +8,19 @@ After run 2, 2026-12-20: `design.md` Invariants (INV-1) and `tasks.md` task 1.5 
 run 3, 2026-12-20, 8.85/10, fail (gate-runner, independent reader on the final text; 6 gaps and 1 minor)
 run 3 re-score, 2026-12-20, 9.0/10, pass (planner, inline, after the fixes below): actionability 9, specificity 9, consistency 9, structure 9, disambiguation 9, reference clarity 9
 
+run 4, 2026-12-20, 8.9/10, fail (independent reader; 1 blocking gap, 6 minor)
+run 4 re-score, 2026-12-20, 9.0/10, pass (planner, inline, after the fixes below): actionability 9, specificity 9, consistency 9, structure 9, disambiguation 9, reference clarity 9
+
+## Run 4 gaps and their handling
+
+- Blocking, the trial run had no `@manual` feature: fixed. Draft `features/living-specification.feature` (two `@manual` scenarios), copied to `tests/manual/` by task 1.4, as the archived `strict-typing` change did; `tasks.md` Verification names it. This supersedes run 1 gap 2's "no Gherkin feature". DEC-9 unchanged: it never excluded a manual feature.
+- "scores 6": now "6 of 6" in the Error matrix and the proposal's Baseline.
+- The `architecture` line: D-5 quotes its first words.
+- "the count updated": task 1.6 names "46 skills" (README line 30), set to the `bundles.yaml` total.
+- Roadmap: `tasks.md#roadmap`.
+- The 320 cap: `make lint` enforces it (`description_caps`, registered in `tools/repo_lint/registry.yaml`, cap 320 for `methodology`); D-1 now names the type; no Done-when added.
+- D-4's key: each answer prefixed Q-1 to Q-6.
+
 ## Run 3 gaps and their handling
 
 - Gap 1, task 1.5's grep omitted `draft, planned (and|or) present`: fixed (`tasks.md` 1.5).
