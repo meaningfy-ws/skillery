@@ -32,7 +32,6 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`test-setup-lanes`](../../openspec/changes/test-setup-lanes/proposal.md) | — | none | delivered | — | Hypothesis profiles per test lane and a characterisation lane. |
 | 1 | [`assurance-profile`](../../openspec/changes/assurance-profile/proposal.md) | — | none | delivered | — | An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier. |
 
 ### Normal priority EPICs
@@ -51,6 +50,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`strict-typing`](../../openspec/changes/archive/2026-12-20-strict-typing/) | SMALL | none | archived 2026-12-20 | — | Strict types as a gate in the scaffold: one checker, one line per error. |
+| 1 | [`test-setup-lanes`](../../openspec/changes/archive/2026-12-20-test-setup-lanes/) | — | none | archived 2026-12-20 | — | Hypothesis profiles per test lane and a characterisation lane. |
 
 ## Deferred while development is halted
 
@@ -86,7 +86,7 @@ flowchart LR
   end
   subgraph g1["Contracts and verification for agentic coding"]
     n4["strict-typing<br/>archived 2026-12-20"]
-    n5["test-setup-lanes<br/>delivered"]
+    n5["test-setup-lanes<br/>archived 2026-12-20"]
     n6["assurance-profile<br/>delivered"]
     n7["integrity-guard<br/>gated 9.0"]
     n8["port-contract-tests<br/>gated 9.1"]
@@ -128,7 +128,7 @@ gantt
   model-behaviour · archived 2026-12-20 :done, t3, 0, 2d
   section Contracts and verification for agentic coding
   strict-typing · archived 2026-12-20 :done, t4, 0, 2d
-  test-setup-lanes · delivered :active, t5, 0, 1d
+  test-setup-lanes · archived 2026-12-20 :done, t5, 0, 1d
   assurance-profile · delivered :active, t6, 0, 1d
   integrity-guard · gated 9.0 :t7, 86400, 3d
   port-contract-tests · gated 9.1 :t8, 86400, 1d
