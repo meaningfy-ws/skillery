@@ -11,7 +11,7 @@ D-1 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Accept: the close. Write evidence/acceptance-report.md and open the close PR. Read first: tasks.md, design.md, specs/.
+Archive: accepted 2026-12-20 (evidence/acceptance.md), no docs owed (evidence/docs-owed.md). Archive the change per spec-stewardship, then the close-out. Read first: evidence/acceptance.md, tasks.md.
 
 ## Prompt
-On feature/model-behaviour: start on sonnet. Act as the roadmap lead and run the close of openspec/changes/model-behaviour from handover.md.
+On feature/model-behaviour: start on sonnet. Act as the roadmap lead and archive openspec/changes/model-behaviour from handover.md.
