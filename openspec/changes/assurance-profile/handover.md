@@ -1,7 +1,7 @@
 # Hand-over: assurance-profile, after stage 1
 
 ## Done
-Stage 1, PR #714 (merged by the merge command after this note).
+Stage 1, PR #714 merged as c8096011.
 Merged PRs of this EPIC: #714.
 
 ## Decided since the PLAN
