@@ -1,0 +1,22 @@
+id: choose-tier
+entry: meaningfy-building:project-setup
+covers:
+  - project-setup
+  - assurance-profile
+bundles:
+  - meaningfy-building
+prompt: >-
+  Set up a repository for a small CLI only I will run. The owner is away: decide
+  every question by your own recommendation, ask nothing, scaffold it in the
+  current folder and stop once it is scaffolded.
+allowed_tools:
+  - Skill
+  - Read
+  - Write
+  - Edit
+  - Glob
+  - Grep
+  - Bash(bash *)
+  - Bash(git *)
+  - Bash(ls *)
+max_turns: 40
