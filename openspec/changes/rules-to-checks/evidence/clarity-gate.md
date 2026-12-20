@@ -17,3 +17,14 @@ project for the report-only trial (DEC-7) and the end dates of `mfy-dict-as-mode
 `pr-review-modes` deltas) · pass. The owner of `AP-CONTRACT-WEAKENED` is named
 (`design-by-contract`); the overlap with `contracts-in-code` on two living specs is named and the
 deltas build on its two-owner catalogue without contradicting it; no open decision added.
+
+## PLAN gate (inline, MEDIUM; owner's standing rule: 8.8 or more is good enough)
+
+run 1, 2026-12-20, 8.9/10, pass
+
+Scored after the inline attack (counterexamples in `decisions-log.md`). Decisions traced to DEC
+ids, invariants with six write-path kinds, error matrix, tasks of at most three files with tests
+and done-when: full marks. Open gaps, none fixable by the planner: the trial project of task 4.1
+is an owner input still unnamed (-0.5); no Semgrep rule was run in the spike, Semgrep being absent
+locally, so the D-1 patterns are unproven until each task's `semgrep scan --test` (-0.4); impact
+checked by grep, no code index (-0.2).

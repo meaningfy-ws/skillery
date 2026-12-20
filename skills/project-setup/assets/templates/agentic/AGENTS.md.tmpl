@@ -21,6 +21,7 @@ release and image (deployable repos) → **ci-cd-delivery**. Commits, branches a
 **meaningfy-git-workflow**; the pre-PR review → **meaningfy-code-review**; docs →
 **technical-writing**; BDD features → **bdd-gherkin**.
 
+<<NOT_SCRIPT>>
 ## The spine
 
 Work is shaped and remembered under `openspec/` (schema `meaningfy`): the EPIC is
@@ -28,6 +29,7 @@ Work is shaped and remembered under `openspec/` (schema `meaningfy`): the EPIC i
 are `changes/<id>/specs/<cap>/spec.md` and merge into `openspec/specs/`, the durable truth, on
 archive. Drive it with `/opsx:*`; artefacts of outside method
 skills land here. Method: **epic-planning**, **clarity-gate**, **spec-stewardship**.
+<</NOT_SCRIPT>>
 
 ## How work runs here
 
@@ -38,19 +40,23 @@ skills land here. Method: **epic-planning**, **clarity-gate**, **spec-stewardshi
 
 ## Working conventions
 
+<<NOT_SCRIPT>>
 - The innermost layer is **`domain`** (the book's `models/`). Direction:
   `entrypoints → services → domain`, `adapters → domain`. `domain` imports nothing upward.
   Enforced by `.importlinter`; checked via `make check-architecture`.
+<</NOT_SCRIPT>>
 - Run Python tooling through uv (`uv run pytest`, `uv run ruff`, …) or the `make` targets below.
 - Default branch is **`<<DEFAULT_BRANCH>>`** (the PR target). Branch off it; never commit to it
   directly.
 
+<<NOT_SCRIPT>>
 ## `.claude/` is a regenerable index — the truth is `openspec/specs/`
 
 `.claude/memory/MEMORY.md` is a cheap orientation note (≤200 lines; stable patterns only; a
 repository file, not the CLI's own memory). It is an
 **index, not authority**: if it disagrees with `openspec/specs/`, `specs/` wins. Do not reintroduce
 parallel epic files under `.claude/`.
+<</NOT_SCRIPT>>
 
 Preferences and corrections go to the rulebook, never to the CLI's memory; project state goes to
 the spine and the repository's docs.
@@ -60,6 +66,7 @@ the spine and the repository's docs.
 <!-- Fill these in for this repository. Delete the guidance comments once resolved. -->
 
 - **Archetype:** <!-- product | library | doc-only -->
+<<ASSURANCE_LINE>>
 - **Top-level package(s):** `<<PACKAGE>>/` (no `/src`). Multiple deployable units → multiple
   top-level packages.
 - **Modules / bounded contexts:** <!-- e.g. billing, notifications, commons -->

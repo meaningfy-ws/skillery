@@ -85,10 +85,17 @@ only live reason is `delivering` (DEC-12, D-4, INV-2).
 
 ### Requirement: The live cap counts the live set
 A `ready` item SHALL be skipped when the live set already holds `--max-live` ids (default 2) (DEC-12, D-4).
+An EPIC that waits on the owner, live only as `open` or `open` and `delivering`, SHALL NOT count
+toward the cap (owner rule, 2026-12-20: a started EPIC is finished head to tail; another moves only
+while it waits on the owner).
 
 #### Scenario: The live cap
 - **WHEN** three EPICs are `ready` and two EPICs are live with `--max-live 2`
 - **THEN** no `ready` item is printed
+
+#### Scenario: An EPIC waiting on the owner does not fill the cap
+- **WHEN** one EPIC is live only for an `## Open` question, another is `ready`, and `--max-live 1`
+- **THEN** the precheck prints the `ready` item
 
 ### Requirement: A plan PR merges only when every check holds
 The lead SHALL merge a plan PR only when it is not a draft, its head is `feature/<id>`, its body

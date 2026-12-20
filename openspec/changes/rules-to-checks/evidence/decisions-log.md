@@ -1,0 +1,31 @@
+# Decisions log: `rules-to-checks`
+
+- 2026-12-20 · spikes S1 (DEC-13), S2 (DEC-14), S3 (DEC-9) run; `evidence/spike-report.md`.
+- 2026-12-20 · PLAN derived: `design.md` D-1 to D-5, `tasks.md` stages 1 to 4, on the
+  `contracts-in-code` and `port-contract-tests` PLANs (cited, not contradicted).
+- 2026-12-20 · D-1 refines DEC-14 after S2: `socket`, `subprocess`, `urllib`, `http` join
+  `domain-no-io` (import-linter), not Semgrep; `pathlib` stays out, Semgrep bans its I/O methods.
+- 2026-12-20 · DEC-13 settled by S1: no script; `check-features` greps pytest-bdd's lines, as it
+  exits 0 on a finding. pytest 9.2 crashes `--generate-missing`; the scaffold pins 9.0.3 (RISK-10).
+- 2026-12-20 · RISK-5's mitigation corrected: no check reads message ids; task 2.2's cell edit
+  catches a renamed id.
+- 2026-12-20 · spec `pr-review-modes`, scenario "A fully checked entry leaves the region": example
+  `BP-STRICT-BASE-MODEL` replaced by `PR-COMPONENT-FIRST`, since the first stays partial (D-5).
+- 2026-12-20 · proposal trimmed to fit the MEDIUM budget (30,512 to 19,919 bytes with the PLAN):
+  What Changes and Impact become pointers, "What the EPIC must prove" moves to the spec scenarios
+  and the tasks' Tests lines, the Because clauses are cut; no decision changed (precedent:
+  `contracts-in-code`).
+- 2026-12-20 · plan attack, inline (MEDIUM). Counterexamples folded in: RISK-5 overclaimed; cells
+  with no partial that overclaim (`PR-CONFIG-DECOUPLED`, `PR-COMPONENT-FIRST`,
+  `AP-CROSS-VARIANT-IMPORT`) leave the region (RISK-9); pytest-bdd's exit 0; the pytest 9.2 crash;
+  interim cells marked `report-only; ` so measure 1 counts only gating rules; new report-only rules
+  lacked the end date in the task template (fixed, Q added to done-when); task 4.9 demanded exact
+  byte deltas (now: smaller, no larger).
+- cross-check 2026-12-20: 1 clash; fixed in none (reported: `port-contract-tests` D-5). Its rule 5
+  cell "`check_port_contracts.py`" matches no tool shape of `tests/test_quality.py`; it should read
+  make `check-port-contracts`. Outside this change's folder. Shared files, no clash: `Makefile.tmpl`
+  (`mutation-on-changed-code`, `port-contract-tests`), `tiers.tsv` (`port-contract-tests`),
+  `meaningfy-code-review/SKILL.md` and `tests/test_quality.py` (`contracts-in-code`); none with
+  `assurance-profile`, `model-behaviour`, `shape-kinds`, `test-setup-lanes` (archived).
+- 2026-12-20 · gate run 1, 8.9/10, accepted under the owner's standing rule (8.8).
+- closing round · answered, all recommendations accepted (owner 2026-12-20: accept all)
