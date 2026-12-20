@@ -60,19 +60,23 @@ Tests are in `tests/test_assurance_profile.py` (T) unless named; each is written
 
 ## 3. Interview, docs, proof
 
-- [ ] 3.1 Interview group 3 · D-8 · DEC-2 · DEC-13 · small 0
+- [x] 3.1 Interview group 3 · D-8 · DEC-2 · DEC-13 · small 0
   Files: `skills/project-setup/references/interview.md`, `skills/project-setup/SKILL.md`
   Done when: D-8 applied; measured deleted ≥ added (planned 198 ≥ 187); `make lint` green.
-- [ ] 3.2 Feature and CHANGELOG · DEC-14 · small 0
+- [x] 3.2 Feature and CHANGELOG · DEC-14 · small 0
   Files: `tests/features/assurance-profile.feature`, `CHANGELOG.md`
   Steps: one scenario per spec scenario, its header naming the test of 2.1 to 2.7 that proves it;
   one `@manual` outline "each tier's skeleton passes `make install && make check-all`"; Added line
   "assurance-profile: choose a project's assurance tier; `scaffold.sh --assurance`".
-- [ ] 3.3 Baseline scenario · show the owner before starting · D-11 · DEC-14 · small 0
+- [x] 3.3 Baseline scenario · show the owner before starting · D-11 · DEC-14 · small 0
   Files: `tests/scenarios/meaningfy-building/assurance-profile/choose-tier/` (five entries)
   Steps: prompt "set up a repository for a small CLI only I will run"; passes when the profile says
   `script` and no `openspec/` exists; the paid run without and with the skill starts once the
   owner has seen the task.
+
+## Open todos
+
+- owner check: choose-tier baseline not yet run; owner adds a dated approval row to inputs/approvals.md, then runs python tools/scenario_run.py run --change assurance-profile --approval <row-id> --scenario tests/scenarios/meaningfy-building/assurance-profile/choose-tier --runs 3; the without-skill run needs a second scenario folder
 
 ## Roadmap
 
