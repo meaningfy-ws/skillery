@@ -856,6 +856,42 @@ def test_pyproject_template_configures_pyright_for_the_diagnostics_reader():
     assert pyright["typeCheckingMode"] == "basic"
 
 
+STRICT_MYPY_LINES = (
+    "strict = True", "warn_unreachable = True", "plugins = pydantic.mypy",
+    "enable_error_code = ignore-without-code, redundant-expr, truthy-bool, possibly-undefined",
+    "pretty = False", "show_error_context = False", "mypy_path = .",
+    "explicit_package_bases = True", "namespace_packages = True",
+    "[pydantic-mypy]", "init_forbid_extra = True", "init_typed = True",
+    "warn_required_dynamic_aliases = True", "[mypy-tests.*]", "disallow_untyped_defs = False",
+)
+IMPLIED_BY_STRICT = (
+    "warn_unused_configs", "warn_unused_ignores", "warn_return_any", "implicit_reexport",
+    "check_untyped_defs", "no_implicit_optional",
+)
+
+
+def _assert_strict_mypy(text: str) -> None:
+    lines = [line.strip() for line in text.splitlines()]
+    for wanted in STRICT_MYPY_LINES:
+        assert wanted in lines, wanted
+    for gone in IMPLIED_BY_STRICT:
+        assert not any(line.startswith(gone) for line in lines), gone
+    assert "no pydantic" in text.lower()
+    assert "DEC-6" in text
+
+
+def test_mypy_template_is_strict_with_one_line_errors():
+    _assert_strict_mypy(_text(TPL / "root/mypy.ini.tmpl"))
+
+
+@needs_bash
+def test_scaffolded_mypy_ini_is_strict_with_one_line_errors(tmp_path):
+    _scaffold(tmp_path)
+    rendered = _text(tmp_path / "mypy.ini")
+    assert "<<" not in rendered
+    _assert_strict_mypy(rendered)
+
+
 @needs_bash
 def test_a_doc_only_repository_asks_for_the_queue(tmp_path):
     done = subprocess.run(
