@@ -1,11 +1,9 @@
-> Derives from: EPIC `strict-typing` (`proposal.md`). Impact (GitNexus, 2026-12-19): only 2.3's test is indexed, 0 upstream callers. Riskiest: 2.4 (network). Stage 1 waits on open inputs Q3, Q4; stage 2 merges after 1.1. `T` = `skills/project-setup/assets/templates`; `TP` = `tests/test_project_setup_templates.py`.
+> Derives from: EPIC `strict-typing` (`proposal.md`). Impact (GitNexus, 2026-12-19): only 2.3's test is indexed, 0 upstream callers. `T` = `skills/project-setup/assets/templates`; `TP` = `tests/test_project_setup_templates.py`.
 
 ## 1. Stage 1: measure first (DEC-8, DEC-9)
 
 - [x] 1.1 Take the token baseline · D-5 · DEC-9
-  Files: `evidence/token-baseline.md`. Keep: no transcript text. Done when: D-5's figures, date and command lines are there.
 - [x] 1.2 Run the ty spike · D-4 · DEC-8
-  Files: `evidence/ty-spike.md`. Keep: no commit in either repository. Done when: D-4's figures per repository and the `checker to pin:` line.
 
 ## 2. Stage 2: the strict scaffold (DEC-1 to DEC-7)
 
@@ -27,8 +25,12 @@
   Files: `skills/project-setup/references/config-files.md`, `TP`, `CHANGELOG.md`. Steps: a text test (`type: ignore` named, *Hooks* line gone), then edit. Done when: it passes.
 - [x] 2.9 Ratchet asset and step · D-7, D-8 · DEC-7
   Files: `T/root/mypy-ratchet.ini`, `skills/project-setup/references/modernizing-existing-projects.md`, `TP`. Steps: an asset test (D-7's section and comment, no `pretty`), then write. Done when: it and `make lint` pass; D-8's net is at most 0.
-- [ ] 2.10 Acceptance probe, no paid run (decision 13) · D-3 · DEC-1 to DEC-5
+- [x] 2.10 Acceptance probe, no paid run (decision 13) · D-3 · DEC-1 to DEC-5
   Files: `tests/manual/strict-typing.feature` (from `features/strict-typing.feature`), `evidence/acceptance.md`. Steps: run each scenario on fresh skeletons; record name, result, date, environment. Done when: all pass, or each failure is a `D-n` with a fix task.
+- [ ] 2.11 Library skeleton passes its full gate · D-9
+  Files: the lead names them. Done when: `make check-all` exits 0 on a fresh library skeleton.
+- [ ] 2.12 Reason form mypy accepts · D-10
+  Files: `config-files.md`, `CHANGELOG.md`, `TP`. Steps: test `# type: ignore[<code>]  # -- <reason>`, then edit. Done when: it passes.
 
 ## Roadmap
 
@@ -43,7 +45,9 @@
 - [x] 2.7
 - [x] 2.8
 - [x] 2.9
-- [ ] 2.10
+- [x] 2.10
+- [ ] 2.11
+- [ ] 2.12
 
 ## Verification
 
