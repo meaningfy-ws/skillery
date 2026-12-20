@@ -33,7 +33,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`strict-typing`](../../openspec/changes/strict-typing/proposal.md) | SMALL | none | gated 9.2 | — | Strict types as a gate in the scaffold: one checker, one line per error. |
-| 1 | [`test-setup-lanes`](../../openspec/changes/test-setup-lanes/proposal.md) | — | none | gated 9.2 | — | Hypothesis profiles per test lane and a characterisation lane. |
+| 1 | [`test-setup-lanes`](../../openspec/changes/test-setup-lanes/proposal.md) | — | none | delivered | — | Hypothesis profiles per test lane and a characterisation lane. |
 | 1 | [`assurance-profile`](../../openspec/changes/assurance-profile/proposal.md) | — | none | gated 9.2 | — | An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier. |
 
 ### Normal priority EPICs
@@ -81,7 +81,7 @@ flowchart LR
   end
   subgraph g1["Contracts and verification for agentic coding"]
     n4["strict-typing<br/>gated 9.2"]
-    n5["test-setup-lanes<br/>gated 9.2"]
+    n5["test-setup-lanes<br/>delivered"]
     n6["assurance-profile<br/>gated 9.2"]
     n7["integrity-guard<br/>gated 9.0"]
     n8["port-contract-tests<br/>gated 9.1"]
@@ -123,7 +123,7 @@ gantt
   model-behaviour · gated 8.95 :t3, 0, 2d
   section Contracts and verification for agentic coding
   strict-typing · gated 9.2 :t4, 0, 2d
-  test-setup-lanes · gated 9.2 :t5, 0, 1d
+  test-setup-lanes · delivered :active, t5, 0, 1d
   assurance-profile · gated 9.2 :t6, 0, 1d
   integrity-guard · gated 9.0 :t7, 86400, 3d
   port-contract-tests · gated 9.1 :t8, 86400, 1d
