@@ -11,8 +11,8 @@ checks (`make lint`) now refuse an active change that names no known kind.
 
 ## 2. What was done
 
-- **Stage 1, the method and the templates** (PR [#712](https://github.com/meaningfy-ws/agent-skills/pull/712)): the kinds table and the readiness rule in `epic-planning`; the new proposal sections (Kind, Success measure, Demo) and the design section "Records touched" in the template; one paragraph each in `architecture` and `conceptual-modelling` for their kind.
-- **Stage 2, the kind check** (PR [#713](https://github.com/meaningfy-ws/agent-skills/pull/713)): a new lint check, `shape_kind`, with tests; every active change given its kind; one changelog line.
+- **Stage 1, the method and the templates** (PR [#712](https://github.com/meaningfy-ws/skillery/pull/712)): the kinds table and the readiness rule in `epic-planning`; the new proposal sections (Kind, Success measure, Demo) and the design section "Records touched" in the template; one paragraph each in `architecture` and `conceptual-modelling` for their kind.
+- **Stage 2, the kind check** (PR [#713](https://github.com/meaningfy-ws/skillery/pull/713)): a new lint check, `shape_kind`, with tests; every active change given its kind; one changelog line.
 
 ## 3. How it was done
 
