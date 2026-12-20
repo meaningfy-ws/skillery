@@ -39,7 +39,7 @@ No impact lines (`design.md` Context). `small <n>`: estimated added lines outsid
   Files: `skills/epic-planning/references/seed-intake.md`
   Steps: `wc -c`; D-5's rewording and cut; `wc -c`.
   Keep: every elicitation rule, the Q&A format. Done when: not larger (INV-3), `make lint` green.
-- [ ] 2.2 Point the architect to the read-back · D-5 · DEC-7 · DEC-10 · small 2
+- [x] 2.2 Point the architect to the read-back · D-5 · DEC-7 · DEC-10 · small 2
   Files: `skills/architecture/SKILL.md`
   Steps: `wc -c`; D-5's rewording, addition and cut; `wc -c`.
   Keep: every rule and pointer. Done when: not larger (INV-3), `make lint` green.
