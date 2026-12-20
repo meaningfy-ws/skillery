@@ -14,7 +14,6 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`shape-kinds`](../../openspec/changes/shape-kinds/proposal.md) | — | none | delivered | — | A shape names its kind (architecture, modelling, development or general), its success measure and its demo; the PLAN names the records it touches; a lint fails a missing kind. |
-| 1 | [`live-conversation`](../../openspec/changes/live-conversation/proposal.md) | MEDIUM | none | delivered | — | One core skill for how a lead agent talks with a person: result first, a picture before prose, open questions, a proposed picture to correct, one decision round, short confirmations. Rebases on `shape-kinds`. |
 | 1 | [`model-behaviour`](../../openspec/changes/model-behaviour/proposal.md) | SMALL | none | delivered | — | The model marks where consistency lives (aggregate root, value object, invariant with an id) and the five-rung constraint ladder, with what LinkML 1.12.1 renders stated. Rebases on `shape-kinds`. |
 
 ### Implemented EPICs
@@ -22,6 +21,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`epic-portfolio-review`](../../openspec/changes/archive/2026-12-17-epic-portfolio-review/) | LARGE | none | archived 2026-12-17 | — | Review all open EPICs together against the repository's facts: clusters, overlaps, merges and deferrals on the owner's decision. |
+| 1 | [`live-conversation`](../../openspec/changes/archive/2026-12-20-live-conversation/) | MEDIUM | none | archived 2026-12-20 | — | One core skill for how a lead agent talks with a person: result first, a picture before prose, open questions, a proposed picture to correct, one decision round, short confirmations. Rebases on `shape-kinds`. |
 
 ## Contracts and verification for agentic coding
 
@@ -33,7 +33,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`test-setup-lanes`](../../openspec/changes/test-setup-lanes/proposal.md) | — | none | delivered | — | Hypothesis profiles per test lane and a characterisation lane. |
-| 1 | [`assurance-profile`](../../openspec/changes/assurance-profile/proposal.md) | — | none | delivering stage 3 of 3 | — | An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier. |
+| 1 | [`assurance-profile`](../../openspec/changes/assurance-profile/proposal.md) | — | none | delivered | — | An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier. |
 
 ### Normal priority EPICs
 
@@ -81,13 +81,13 @@ flowchart LR
   subgraph g0["Now"]
     n0["epic-portfolio-review<br/>archived 2026-12-17"]
     n1["shape-kinds<br/>delivered"]
-    n2["live-conversation<br/>delivered"]
+    n2["live-conversation<br/>archived 2026-12-20"]
     n3["model-behaviour<br/>delivered"]
   end
   subgraph g1["Contracts and verification for agentic coding"]
     n4["strict-typing<br/>archived 2026-12-20"]
     n5["test-setup-lanes<br/>delivered"]
-    n6["assurance-profile<br/>delivering stage 3 of 3"]
+    n6["assurance-profile<br/>delivered"]
     n7["integrity-guard<br/>gated 9.0"]
     n8["port-contract-tests<br/>gated 9.1"]
     n9["conformance-and-drift<br/>gated 9.1"]
@@ -124,12 +124,12 @@ gantt
   section Now
   epic-portfolio-review · archived 2026-12-17 :done, t0, 0, 5d
   shape-kinds · delivered :active, t1, 0, 1d
-  live-conversation · delivered :active, t2, 0, 3d
+  live-conversation · archived 2026-12-20 :done, t2, 0, 3d
   model-behaviour · delivered :active, t3, 0, 2d
   section Contracts and verification for agentic coding
   strict-typing · archived 2026-12-20 :done, t4, 0, 2d
   test-setup-lanes · delivered :active, t5, 0, 1d
-  assurance-profile · delivering stage 3 of 3 :active, t6, 0, 1d
+  assurance-profile · delivered :active, t6, 0, 1d
   integrity-guard · gated 9.0 :t7, 86400, 3d
   port-contract-tests · gated 9.1 :t8, 86400, 1d
   conformance-and-drift · gated 9.1 :t9, 345600, 1d

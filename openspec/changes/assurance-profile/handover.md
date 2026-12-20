@@ -1,16 +1,16 @@
-# Hand-over: assurance-profile, after stage 2
+# Hand-over: assurance-profile, after stage 3
 
 ## Done
-Stage 2, PR #734 (tasks 2.1 to 2.7: the scaffold). Merged PRs of this EPIC: #714, #734.
+Stage 3, PR #738 (tasks 3.1 to 3.3: interview, feature, baseline scenario). Merged PRs of this EPIC: #714, #734, #738.
 
 ## Decided since the PLAN
-D-12, D-13 (evidence/decisions-log.md, Delivery decisions).
+D-14 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
 
 ## Next
-Stage 3, task 3.1 (stage 3 runs tasks 3.1 to 3.3). Read first: tasks.md §3, design.md, specs/. Task 3.3 shows the owner its task before the paid run starts.
+Archive: accepted 2026-12-20 (evidence/acceptance.md), no docs owed (evidence/docs-owed.md). Archive the change per spec-stewardship, then the close-out. Read first: evidence/acceptance.md, tasks.md.
 
 ## Prompt
-On feature/assurance-profile: start on sonnet. Act as the team lead. Deliver stage 3 of openspec/changes/assurance-profile from handover.md.
+On feature/assurance-profile: start on sonnet. Act as the team lead. Archive openspec/changes/assurance-profile from handover.md.
