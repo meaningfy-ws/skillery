@@ -138,9 +138,7 @@ stage that cannot finish inside the PLAN is a **stop**, not a question: a Critic
 open after the second fixer, a merge refused three times, or a stage blocked as a whole by our
 library. The lead writes it under *Open* in `handover.md`, commits, pushes and ends the session.
 
-Only the lead asks. Every question explains each term it uses in one plain sentence, lists the
-options and marks one as recommended, with the reason. Open questions go together in one round,
-unless an answer changes what the next question is. When the developer says "choose what is best",
+Only the lead asks, in the question format of `live-conversation`. When the developer says "choose what is best",
 the lead decides, logs the choice as its own `D-n`, and the developer may overrule it.
 
 ### Authority
@@ -204,10 +202,10 @@ the demo's rule by appetite, the review's questions and the evidence folder.
 
 **Owns:** delivery of a gated PLAN: the sessions, the team and its brief templates, the stage loop
 and its scaling by appetite, the check ledger, the order after the last build stage, the lead's
-authority, the question format, the acceptance demo
+authority, the acceptance demo
 and the validation review, and the rule for our own and external libraries.
 
-**Delegates:** the brief and report mechanics and the four-eyes rule → `guardrails` (§5);
+**Delegates:** the question format → `live-conversation`; the brief and report mechanics and the four-eyes rule → `guardrails` (§5);
 the traceability check → `bdd-gherkin`; the walkthrough and the spike →
 `architecture`; model validation → `conceptual-modelling`; the cold reader and the docs stage → `technical-writing`;
 the review lenses → `meaningfy-code-review`; archiving the change → `spec-stewardship`; the testing

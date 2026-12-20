@@ -114,3 +114,7 @@ capabilities:
   - tag: consistency-principle
     owner: modelling-conventions
     claim_patterns: ["where consistency lives"]
+  # live-conversation (task 2.1): the question format has one home; others cite it.
+  - tag: question-format
+    owner: live-conversation
+    claim_patterns: ["one recommended with its reason", "marks one as recommended"]
