@@ -10,7 +10,7 @@ D-1 to D-10 (evidence/decisions-log.md, Delivery decisions). Follow-up lines: is
 none
 
 ## Next
-Accepted; the rest of the close follows: the docs stage decision (does the EPIC change a use case, the architecture, installation or user-facing behaviour: write `evidence/docs-owed.md`), then the archive, then the close-out, one step per session (stage-loop.md, The close). Read first: evidence/acceptance.md, evidence/decisions-log.md, issue #757.
+Docs stage decided: no docs owed (`evidence/docs-owed.md`, D-11). The archive follows, then the close-out, one step per session (stage-loop.md, The close). Read first: evidence/docs-owed.md, evidence/decisions-log.md.
 
 ## Prompt
-On develop: start on sonnet. Act as the roadmap lead: follow skills/epic-delivery/references/roadmap-lead.md and run the next step of the close of openspec/changes/integrity-guard from handover.md: decide the docs stage and write evidence/docs-owed.md.
+On develop: start on sonnet. Act as the roadmap lead: follow skills/epic-delivery/references/roadmap-lead.md and run the next step of the close of openspec/changes/integrity-guard from handover.md: archive the change per spec-stewardship, with the review-cost record first.
