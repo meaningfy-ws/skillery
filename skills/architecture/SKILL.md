@@ -27,7 +27,6 @@ Driver: "orders from web, mobile and API; under 2 s; 10,000 concurrent users at 
 | Use case | `UC-W1: Place an order` (contract), refined by `UC-B1.1` (sync API) and `UC-B1.2` (async channel) |
 | L2 view (ArchiMate) | API Gateway, Order Orchestrator, Order Repository, Event Broker; Flow orchestrator → broker marked async |
 | ADR-0007 (L2) | async order events; rejected: synchronous calls; "we trade operational complexity for independent scaling" |
-| Contract | AsyncAPI `order-events`; the order entity from the conceptual model |
 
 ## Workflow
 
@@ -60,9 +59,6 @@ External skills help here; `skill-orchestration` names them and the Meaningfy ru
    the design: it adds the index page's shape, a library's consumer needs, and the walkthrough and
    spike to pass before an ADR is Accepted.
 
-Deliverables, versioned with the code: the Enterprise Architect (Sparks) models, the index page
-with its ADRs, and the specifications.
-
 ## Rules
 
 **ADRs.** One per irreversible architectural commitment, grouped by C4 level, never deleted, only superseded. Typical counts: L1
@@ -78,6 +74,8 @@ status, and an as-built fact that contradicts an ADR goes to the lead.
 exactly one rejected alternative and why, and state the trade-off in one sentence ("we gain X, we
 accept Y"). If premature, say so and list what must be decided first. House defaults, each an ADR: the consumer or orchestrator owns an interface contract and the
 provider realises it; entity evolution is tracked by monotonic versions, not status fields.
+
+**The architecture shape.** A shape of kind `architecture` (`epic-planning`) answers its drivers with decisions. Its PLAN states the drivers with numbers, the decisions as questions, the use cases in scope and the constraints; it produces drivers, use cases, contracts, ADRs with Confirmation, walkthrough evidence and spike results, never production code. Done when the walkthrough passes every use case step and every driver has a decision with its Confirmation; the developer validates it there; `system-architect` runs it.
 
 **Diagrams.** Draw one only if it answers one C4 question and backs a decision; skip one that
 mixes levels or carries meaning in prose labels; unclear scope → an ADR instead. Review a diagram
@@ -114,4 +112,4 @@ that needs an ADR uses `assets/ADR_TEMPLATE.md`.
 in a repo (`project-setup`), the living conceptual model and its source (`conceptual-modelling`), or
 the LinkML craft and generated artefacts (`linkml-engineering`).
 
-**Related:** `stream-coding` (doc-first delivery method), `epic-planning` (turning a Work Shape into an implementation spec), `writing-antipatterns` (Decision-record/Contract genre failure modes for ADRs and contracts; this skill's diagram mistakes are a separate axis), `bdd-gherkin` (projects the use case catalogue into `.feature` scenarios), `conceptual-modelling` (the living domain model behind the contracts), `linkml-engineering` (generates the typed artefacts from a LinkML contract), `epic-delivery` (when the walkthrough and the spike run in a delivery), `technical-writing` (the docs stage brings C4 and index pages to as-built), `test-strategy` (answers `VAL, VER, ADQ, CLR, RSK` in its matrix, `references/architecture.md`).
+**Related:** `stream-coding` (doc-first delivery method), `epic-planning`, `writing-antipatterns` (genre failure modes for ADRs and contracts), `bdd-gherkin` (projects the use case catalogue into `.feature` scenarios), `conceptual-modelling`, `linkml-engineering`, `epic-delivery`, `technical-writing`, `test-strategy` (answers `VAL, VER, ADQ, CLR, RSK` in its matrix, `references/architecture.md`).

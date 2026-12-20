@@ -25,6 +25,10 @@ package instead of carrying one. If the work starts to price deals automatically
 build a store for the packages, or need a package the owner has not supplied, it has overrun this
 appetite.
 
+## Kind
+
+general
+
 ## Solution outline
 
 - **Two layers.**

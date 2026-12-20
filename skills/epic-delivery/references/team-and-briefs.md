@@ -154,7 +154,7 @@ evidence in `evidence/spike-<topic>.md`, and its code is not kept.
 > cases, bad input, failures, limits. Tests only, never production code. **Method:** one property
 > per invariant in the PLAN's `## Invariants`, or per error-matrix row if none;
 > name the test and assert that already proves it, else write one (checklist rules 10 and
-> 22), and report it per invariant: a row with the `INV-` id and its proving test, existing or
+> 22), run with `--hypothesis-profile=tester`, and report it per invariant: a row with the `INV-` id and its proving test, existing or
 > new. Nothing is sorted or deleted afterwards: every test written stays. Where a second
 > implementation exists, compare the two on small generated inputs and reduce each disagreement
 > (`test-strategy` `references/check-scope.md`). No Python changed: say so and report edge cases tried by hand. **Read:** the stage's tasks, scenarios

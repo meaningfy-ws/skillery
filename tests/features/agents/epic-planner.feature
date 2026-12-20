@@ -6,7 +6,7 @@ Feature: epic-planner shapes an EPIC and derives a gated PLAN with the person
   one round at a time, and writes the change once no decision is open.
 
   Background:
-    Given the epic-planner agent is installed with skills `epic-planning`, `clarity-gate`, `bdd-gherkin`
+    Given the epic-planner agent is installed with skills `epic-planning`, `clarity-gate`, `bdd-gherkin`, `live-conversation`
     And the person starts a session with seeds for a new change
 
   # Traces to: D-16, DEC-16; spec epic-shape (Planning effort follows the appetite).

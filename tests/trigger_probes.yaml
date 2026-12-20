@@ -456,3 +456,18 @@ probes:
   - probe: "should I spawn a subagent for these tasks, and what should its brief contain"
     expect: guardrails
     near_miss_of: skill-orchestration
+  # assurance-profile (DEC-14): one positive and two near misses.
+  - probe: "a one-off script for me alone: which assurance tier and which checks block?"
+    expect: assurance-profile
+  - probe: "scaffold a Python repo for an order service we deploy"
+    expect: project-setup
+    near_miss_of: assurance-profile
+  - probe: "how do we know this release succeeded?"
+    expect: test-strategy
+    near_miss_of: assurance-profile
+  # live-conversation 1.3 (D-2): the live session form; a decision taken later and alone is the card's.
+  - probe: "interview me about the new system, one round at a time"
+    expect: live-conversation
+  - probe: "write the decision email the client will answer next week"
+    expect: executive-communication
+    near_miss_of: live-conversation

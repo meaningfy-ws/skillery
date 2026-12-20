@@ -4,6 +4,10 @@
 
 > Derives from: <the EPIC this plan derives from>
 
+## Records touched
+
+<!-- The identifiers this work reads (use cases, ADRs, model classes, contracts, specs), cited, never restated; or none. -->
+
 ## Context
 
 <!-- Current state and constraints. -->
