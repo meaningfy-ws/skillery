@@ -10,7 +10,7 @@ D-1 (`evidence/decisions-log.md`, Delivery decisions): served_by edit in UC-W19,
 none
 
 ## Next
-Stage 2, tasks 2.1 to 2.3: the neighbours cite (`skills/epic-planning/references/seed-intake.md`, `skills/architecture/SKILL.md`, `skills/technical-writing/SKILL.md`). Then the close. RISK-4 and RISK-5 of design.md go to the owner in the closing round; the archive waits for the owner's answer on RISK-4. proposal.md, design.md and tasks.md stay at 22,526 of 22,528 bytes: only ticks.
+Stage 2, from task 2.1 to task 2.3: the neighbours cite (`skills/epic-planning/references/seed-intake.md`, `skills/architecture/SKILL.md`, `skills/technical-writing/SKILL.md`). Then the close. RISK-4 and RISK-5 of design.md go to the owner in the closing round; the archive waits for the owner's answer on RISK-4. proposal.md, design.md and tasks.md stay at 22,526 of 22,528 bytes: only ticks.
 
 ## Prompt
 On develop: start on sonnet. Act as the roadmap lead: follow skills/epic-delivery/references/roadmap-lead.md and run stage 2 of openspec/changes/living-specification from handover.md.

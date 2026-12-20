@@ -7,4 +7,4 @@
 
 ## Delivery decisions
 
-- D-1: served_by edit in UC-W19 (needed by use_case_coverage, no task listed it); undo: revert that edit
+- 2026-12-20 · D-1 · served_by edit in UC-W19 (needed by use_case_coverage, no task listed it); undo: revert that edit
