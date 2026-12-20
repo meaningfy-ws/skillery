@@ -80,7 +80,7 @@ def startable(repo: Path, doc, found: derive.Changes) -> Queue:
             task = _next_task(folder)
             if task:
                 items.append(Item(id_, int(task.split(".")[0]), task, NEXT))
-        elif pos.label == "delivered" and folder and _next_section(folder).strip().startswith("Accept"):
+        elif pos.label == "delivered" and folder:  # every step after the build, whatever the note's Next says (#750)
             items.append(Item(id_, "close", "-", CLOSE))
         elif pos.label.startswith("gated") and group != derive.DEFERRED_GROUP and set(epic["starts_after"]) <= archived:
             task = _ready_task(_read(folder / "tasks.md"))

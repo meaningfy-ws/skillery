@@ -256,7 +256,48 @@ def test_an_epic_waiting_on_the_owner_with_an_open_pr_still_fills_the_live_cap(w
     world.base(["a", "b"], files)
     world.set_gh(prs=[pr(7, "a", head="feature/a-stage-2")])
     code, out, err = world.run("--peek", "--max-live", "1")
-    assert (code, out, err) == (1, "", "a live: delivering, open, pr")
+    assert (code, out, err) == (1, "", "a live: delivering, open, pr\nb held: live cap 1 full: a (delivering, open, pr)")
+
+
+def test_a_pr_of_a_change_not_on_the_roadmap_does_not_fill_the_live_cap(world):
+    """Tick run 88, 2026-12-20: a draft PR naming an unlisted change held every ready EPIC back."""
+    world.base(["b"], epic_files("b"))  # x lives only on its PR branch
+    world.set_gh(prs=[pr(9, "x", draft=True, body="Shaping. openspec/changes/x")])
+    assert world.run("--peek", "--max-live", "1")[:2] == (0, "b 1 1.1 ready")
+
+
+DELIVERED = "## 1. Stage 1\n\n- [x] 1.1 a\n\n## 2. Stage 2\n\n- [x] 2.1 c\n"
+
+
+def test_a_delivered_epic_is_closed_until_its_close_pr_or_an_open_question_holds_it(world):
+    """#750: the close item does not repeat while the close PR is open or the owner is asked."""
+    world.base(["a", "b"], {**epic_files("a", DELIVERED, note_text=note(next_text="The archive follows.")),
+                            **epic_files("b")})
+    assert world.run("--peek")[:2] == (0, "a close - close")
+    world.set_gh(prs=[pr(7, "a", head="feature/a-close", body="Close. openspec/changes/a")])
+    assert world.run("--peek")[:2] == (0, "b 1 1.1 ready")
+
+
+def test_a_delivered_epic_stopped_for_the_owner_is_not_offered(world):
+    files = {**epic_files("a", DELIVERED, note_text=note("Run the trial first?", "The archive.")), **epic_files("b")}
+    world.base(["a", "b"], files)
+    assert world.run("--peek", "--max-live", "1")[:2] == (0, "b 1 1.1 ready")
+
+
+def test_an_unreadable_base_roadmap_exits_two(world):
+    world.base(["a"], epic_files("a"))
+    write(world.repo, "openspec/roadmap.yaml", "schema: roadmap/1\ninitiatives: [unclosed\n")
+    git(world.repo, "commit", "-qam", "break")
+    git(world.repo, "push", "-q", "origin", "develop")
+    code, out, err = world.run("--peek")
+    assert (code, out) == (2, "") and err.startswith("lead-precheck:")
+
+
+def test_a_full_live_cap_names_what_holds_it(world):
+    world.base(["a", "b"], {**epic_files("a"), **epic_files("b")})
+    world.set_gh(prs=[pr(7, "a", head="feature/a-stage-1")])
+    code, out, err = world.run("--peek", "--max-live", "1")
+    assert (code, out, err) == (1, "", "a live: pr\nb held: live cap 1 full: a (pr)")
 
 
 def test_nothing_startable_exits_one_and_logs_nothing(world):
