@@ -145,10 +145,37 @@ def test_untracked_feature_is_found(tmp_path):
 
 
 @pytest.mark.parametrize("path", [
-    "openspec/specs/x/spec.md", "openspec/changes/c/specs/x/spec.md", "tests/features/a.feature"])
+    "openspec/specs/x/spec.md", "openspec/changes/c/specs/x/spec.md", "tests/features/a.feature",
+    "openspec/changes/archive/x/specs/cap/a.feature"])
 def test_k4_paths_are_watched(tmp_path, path):
     make_repo(tmp_path, {path: "a\n"})
     commit(tmp_path, "edit", {path: "b\n"})
+    assert run(tmp_path, "develop")[1][0].startswith(f"{path}:1: scenario or spec changed")
+
+
+ARCHIVED = "openspec/changes/archive/2026-12-20-x/specs/cap/spec.md"
+
+
+@pytest.mark.parametrize("action", ["added", "modified", "deleted"])
+@pytest.mark.parametrize("path", [ARCHIVED, "openspec/changes/a/b/specs/cap/spec.md"])
+def test_archived_or_nested_change_specs_are_not_k4(tmp_path, path, action):
+    """History is not a weakened check: archive/<id>/specs and a folder deeper than one level are out."""
+    make_repo(tmp_path, {} if action == "added" else {path: "a\n"})
+    if action == "deleted":
+        commit(tmp_path, "move", remove=[path])
+    else:
+        commit(tmp_path, "edit", {path: "b\n"})
+    assert run(tmp_path, "develop") == (0, [], "")
+
+
+@pytest.mark.parametrize("action", ["added", "deleted"])
+def test_open_change_spec_is_still_k4(tmp_path, action):
+    path = "openspec/changes/open-one/specs/cap/spec.md"
+    make_repo(tmp_path, {} if action == "added" else {path: "a\n"})
+    if action == "deleted":
+        commit(tmp_path, "rm", remove=[path])
+    else:
+        commit(tmp_path, "add", {path: "b\n"})
     assert run(tmp_path, "develop")[1][0].startswith(f"{path}:1: scenario or spec changed")
 
 
