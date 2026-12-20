@@ -118,7 +118,7 @@ so a re-run is safe.
 | Local `develop` behind `origin/develop` | findings on files the stage never touched | the guard cannot tell; the lead re-runs with `BASE=origin/develop` |
 | The builder edits the guard or the registry to pass | K6 on `scripts/quality/**`, seen by the base copy | the checker's run (D-7) fails item 1 |
 | A test or source `.py` does not parse (base or tree) | `SyntaxError` | exit 2, `path:line: cannot parse` |
-| A file is not UTF-8 or binary | `UnicodeDecodeError` | skipped unless its path is K4 or K6, which compare bytes |
+| A file is not UTF-8 | `UnicodeDecodeError` | read by its PEP 263 coding, else latin-1; never skipped |
 | Profile unparsable, or `tomllib` missing (Python < 3.11) | `TOMLDecodeError`, `ImportError` | exit 2, `quality-profile.toml: cannot parse` |
 | Profile present, registry copy missing | path check | exit 2, `MISSING: scripts/quality/assurance-tiers.tsv` |
 | The archive merges deltas into `openspec/specs/` | K4 on the archive commit | none needed: the archive follows the last full gates; the next branch's merge base is past it |

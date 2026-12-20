@@ -8,29 +8,29 @@ S = `skills/project-setup/assets/templates/quality/check_test_integrity.py`; T =
 
 ## 1. The script
 
-- [ ] 1.1 Reader, lift and exits · D-1 · D-3 · D-5 · DEC-3 · DEC-5 · small 70
+- [x] 1.1 Reader, lift and exits · D-1 · D-3 · D-5 · DEC-3 · DEC-5 · small 70
   Files: S, T
   Tests: the first six error-matrix rows; `test_clean_tree_prints_nothing`; `test_lift_is_per_path`
   (INV-4, Hypothesis); `test_all_commits_since_merge_base_count`. Done when: they pass.
-- [ ] 1.2 Scenarios and gate configs (K4, K6 files) · D-2 · DEC-4 · small 25
+- [x] 1.2 Scenarios and gate configs (K4, K6 files) · D-2 · DEC-4 · small 25
   Files: S, T
   Tests: `test_untracked_feature_is_found`; one case per K6 file (a nested `conftest.py` and
   `scripts/quality/check_test_integrity.py` included) changed and deleted, each without and with a
   decision line. Keep: 1.1's tests.
-- [ ] 1.3 Tests removed and fewer assertions (K1, K2), riskiest · D-2 · DEC-4 · small 60
+- [x] 1.3 Tests removed and fewer assertions (K1, K2), riskiest · D-2 · DEC-4 · small 60
   Files: S, T
   Tests: `test_removed_assertion_is_found`, `test_renamed_file_removes_its_tests`,
   `test_deleted_file_lists_each_test`, `test_strengthening_is_clean` (INV-2, Hypothesis), a string
   holding "assert" not counted.
-- [ ] 1.4 Skip markers and suppressions (K3) · D-2 · DEC-4 · small 30
+- [x] 1.4 Skip markers and suppressions (K3) · D-2 · DEC-4 · small 30
   Files: S, T
   Tests: skip, skipif, xfail, quarantine with and without a link; `importorskip` and `which(`
   exempt; `suppressions added: 2` last line with exit 0; no line when none.
-- [ ] 1.5 Contracts (K5) · D-2 · DEC-4 · small 30
+- [x] 1.5 Contracts (K5) · D-2 · DEC-4 · small 30
   Files: S, T
   Tests: a removed `@icontract.require`, a changed `@model_validator` argument, a moved function
   keeping its decorators (clean), a test file's decorator ignored.
-- [ ] 1.6 Makefile and profile (K6 Makefile, K7) · D-2 · D-4 · DEC-6 · small 50
+- [x] 1.6 Makefile and profile (K6 Makefile, K7) · D-2 · D-4 · DEC-6 · small 50
   Files: S, T
   Tests: a target moved from `CHECKS` to `ADVISORY`; `--cov-fail-under` 80 → 70; a target added
   (clean); `test_profile_finding_iff_a_level_falls` (INV-3, Hypothesis);
