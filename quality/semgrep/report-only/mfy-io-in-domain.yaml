@@ -1,0 +1,24 @@
+rules:
+  - id: mfy-io-in-domain
+    languages: [python]
+    severity: WARNING
+    message: "File I/O in the domain (cosmic-python:AP-IO-IN-MODELS). Move it to adapters/ and inject it; a Path value alone is fine."
+    metadata:
+      end-date: 2027-06-30
+    pattern-either:
+      - pattern: open(...)
+      - pattern: io.open(...)
+      - pattern: $P.read_text(...)
+      - pattern: $P.write_text(...)
+      - pattern: $P.read_bytes(...)
+      - pattern: $P.write_bytes(...)
+      - pattern: $P.unlink(...)
+      - pattern: $P.mkdir(...)
+      - pattern: $P.iterdir(...)
+      - pattern: $P.glob(...)
+      - pattern: $P.rglob(...)
+    paths:
+      include:
+        - "**/domain/**"
+        - "**/models/**"
+        - "**/mfy-io-in-domain.py"
