@@ -78,7 +78,8 @@ no decision.
 - **DEC-4** The text records are the source; an Enterprise Architect model is a view drawn from
   them for an audience that needs one. So: one sentence in `architecture`.
 - **DEC-5** The golden thread is MA 7's matter: `golden-thread.md`, its provisional note and
-  `epic-planning` are not edited; the RDF rendering (DEC-16) is what MA 7 would query.
+  `epic-planning` are not edited; the RDF rendering (DEC-16) is what MA 7's wider query set,
+  `generated-views` DEC-11, queries.
 - **DEC-6** The recorded failure is the scaffold's templates as found (typed tables in the index
   page, no home for a risk or a rule) and a dangling reference nothing rejects. No paid agent run.
 - **DEC-7** A tier row `records make check-records off enforced enforced`. The check validates what

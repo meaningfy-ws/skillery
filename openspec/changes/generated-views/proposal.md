@@ -2,7 +2,7 @@
 
 **Parked:** 2026-12-21. Resumes when `architecture-records`, `use-case-requirements` and `source-changes` are archived.
 
-**Parents:** seeds in `inputs/seeds/`: `handover-living-specification.md` (LS 4, LS 7, LS 8, checks 8, 10), `handover-modelling-architecture.md` (MA 4's generation half), `session-brief.md`; `architecture-records` DEC-1, D-3; `use-case-requirements` DEC-1; failure cases DEC-7
+**Parents:** seeds in `inputs/seeds/`: `handover-living-specification.md` (LS 4, LS 7, LS 8, checks 8, 10), `handover-modelling-architecture.md` (MA 4's generation half; MA 7's query set, DEC-11), `session-brief.md`; `architecture-records` DEC-1, D-3; `use-case-requirements` DEC-1; failure cases DEC-7
 **Starts after:** `architecture-records` archived, `use-case-requirements` archived, `source-changes` archived. Shared: `Makefile.tmpl`, `scaffold.sh`, the playbooks (`integrity-guard`, `conformance-and-drift`, `contracts-in-code`).
 
 ## Why
@@ -13,8 +13,10 @@ so an import the table forbids passes `make check-architecture`.
 
 ## Appetite
 
-`MEDIUM`: one build-time copy step and one generator, with tests; docs templates, Makefile,
-scaffold and `records-flip` wired; two prose edits (DEC-10). No new skill, agent or tier row.
+`LARGE`: one build-time copy step and one generator, with tests; docs templates, Makefile,
+scaffold and `records-flip` wired; two prose edits (DEC-10); the query set over the records' RDF,
+with tests (DEC-11). No new skill, agent or tier row. Was MEDIUM until DEC-11: the dropped PLAN
+used 22,474 of MEDIUM's 22,528 bytes without the query set.
 
 ## Kind
 
@@ -24,6 +26,7 @@ general: the toolkit's project templates and scripts.
 
 - Use case pages copied at build time (DEC-2, DEC-3, DEC-9).
 - `.importlinter` generated from `components.csv`, freshness checked (DEC-4, DEC-5).
+- The wider query set over the records rendered as RDF (DEC-11).
 
 ## Success measure
 
@@ -44,9 +47,10 @@ into contracts, a stale file failing the check, and a fixture site with one page
 
 ## Key decisions
 
-Defaults shown to the owner (`inputs/qa.md`); DEC-2, DEC-4 owner-revised (`evidence/decisions-log.md`).
+Defaults shown to the owner (`inputs/qa.md`); DEC-2, DEC-4 owner-revised (`evidence/decisions-log.md`);
+DEC-11 owner, 2026-12-21.
 
-- **DEC-1** Scope is the use case pages and the generated `.importlinter`. Deferred until a
+- **DEC-1** Scope is the use case pages, the generated `.importlinter` and the query set (DEC-11). Deferred until a
   recorded failure: typed page headers (a tool reads the type); the single-home lint (a page
   restates a requirement); the orientation index (an agent reads a whole document for a few
   facts); the pages-owed list (from the tables' diff). So: LS 4's page types and lint, LS 7, LS 8 cut.
@@ -74,6 +78,12 @@ Defaults shown to the owner (`inputs/qa.md`); DEC-2, DEC-4 owner-revised (`evide
   use case must fail (spike probe 8).
 - **DEC-10** Two prose edits, each byte-neutral: `architecture-guardrails.md`, `spec-stewardship`'s
   *Records at archive*; no `over_budget`.
+- **DEC-11** The wider RDF query set over the architecture records, work package MA 7 of
+  `architecture-records/inputs/seeds/handover-modelling-architecture.md` (L157, L337), is this
+  EPIC's: the owner's approval of 2026-12-21. Because: rendered as RDF, the records answer the
+  walkthrough's questions as queries. So: `architecture-records` keeps `make records-rdf` and its
+  one query test, which driver shapes no decision (its DEC-16, task 2.6); this EPIC adds the other
+  queries over that rendering, with tests on the fixture. Not: the rendering or the record schema.
 
 ## Risks
 
