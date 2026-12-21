@@ -52,7 +52,7 @@ templates and prose are outside the index. No HIGH or CRITICAL. Tests are in
 - [x] 2.5 Rubric data · D-5 · DEC-11 · small 30
   Files: `skills/assurance-profile/assets/setup-rubric.tsv`, Q`check_setup.py`, T
   Tests: `test_rubric_has_sixteen_known_rows`, `test_rubric_flag_prints_each_row`.
-- [ ] 2.6 Install and target · D-3 · D-4 · DEC-8 · small 20
+- [x] 2.6 Install and target · D-3 · D-4 · DEC-8 · small 20
   Files: `scaffold.sh`, `Makefile.tmpl`, `tests/test_project_setup_templates.py`
   Tests: `test_check_setup_in_no_list[tier]` (INV-3), `test_check_setup_offline_exits_2`
   (`SETUP_MANIFEST_URL=file:///absent`), `test_check_setup_flags_pass_through`.
