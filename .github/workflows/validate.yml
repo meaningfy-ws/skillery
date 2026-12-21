@@ -15,10 +15,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      # only what the repo checks need; the reasoning engines (clingo, SWI-Prolog) and the LinkML
-      # toolchain are not installed here, so their tests skip in CI and run in local make validate
+      # only what the repo checks need; the reasoning engines (clingo, SWI-Prolog) alone are not
+      # installed here, so their tests skip in CI and run in local make validate
       # hypothesis: the scenario-runner tests import it; pinned as in requirements-quality.txt
-      - run: pip install pyyaml pytest pytest-xdist==3.8.0 jsonschema hypothesis==6.170.15
+      # linkml: the architecture-record tests need it; pinned (design D-10)
+      - run: pip install pyyaml pytest pytest-xdist==3.8.0 jsonschema hypothesis==6.170.15 linkml==1.12.1
       - run: python -m tools.repo_lint
       # bundles/ is generated and committed: regenerate it and prove nothing changed (never hand-edited).
       - run: python -m tools.bundle_gen generate
