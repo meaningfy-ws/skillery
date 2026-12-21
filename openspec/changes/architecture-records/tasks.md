@@ -10,7 +10,7 @@ lines outside tests and docs.
 
 ## 0. Spike
 
-- [ ] 0.1 Records to Turtle · D-13 · DEC-16 · RISK-9 · small 0
+- [x] 0.1 Records to Turtle · D-13 · DEC-16 · RISK-9 · small 0
   Files: `evidence/spike.md`, `evidence/decisions-log.md`
   Steps: in `/tmp`, a schema with Driver and Decision (`shapes` multivalued, range Decision), two
   rows each, loaded as D-1 says into a `Records` instance; `rdflib_dumper` to Turtle; rdflib parses
