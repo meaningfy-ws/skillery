@@ -11,7 +11,7 @@ D-1, D-2, D-3, D-4 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Docs stage: close PR #805 accepted (owner 2026-12-20 "accept all", D-5) and merged. Decide whether docs are owed (write evidence/docs-owed.md), then the archive, the close-out.
+Docs stage: close PR #805 accepted (owner 2026-12-20 "accept all", D-5) and merged (acceptance record in #806). Decide whether docs are owed (write evidence/docs-owed.md), then the archive, the close-out.
 
 ## Prompt
 On feature/port-contract-tests: Start on sonnet. Act as the team lead. Close PR #805 is accepted and merged for openspec/changes/port-contract-tests; run the docs stage decision, then the archive and the close-out.
