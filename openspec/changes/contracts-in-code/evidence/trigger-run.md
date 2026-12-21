@@ -64,3 +64,17 @@ Fires out of 3, `with` arm, after (before in brackets where it changed): 01 3, 0
 The count did not move: the two visible misses (09, 17) now fire 3/3, but 07 (held-out, 3 to 0) and 13 (visible, 2 to 1, below 0.5) now miss. Held-out misses: 1 of 5 (07), up from 0. Run-to-run noise at 3 runs is large (07 and 13 changed with no change in their wording), so the result does not show the rework is better or worse. Per the lead's rule, nothing more was changed after this run.
 
 Spend: 0.3316 (before) + 0.3263 (after) = **0.658 USD of the 0.75 cap**; a third batch would exceed it.
+
+The reworded description above is a recorded attempt only; commit `c7e49624` was reverted and the original description is back.
+
+## Rerun: original description, 5 runs per query (owner, item 148)
+
+Approval: `inputs/approvals.md`, second 4.1 row, cap raised by 0.5 USD to 1.25 USD in total. Same set, model (`claude-haiku-5-5`, judge the same), CLI 2.1.352, `--ablation with-without`; only the runs change, 3 to 5. Estimate: 20 x 5 = 100 case-runs x 0.0059 = 0.59 USD, against 0.592 left; ceiling passed `--max-cost-usd 0.59`. The run finished (not partial) at 0.5545 USD.
+
+| Item | Posture | Change | Eval | Model | Runs | Before | After | Cost | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| contracts-in-code 4.1 (item 148) | with-without | none (original description) | trigger set, 10 + 10 | claude-haiku-5-5 | 5 | should 8/10 at 3 runs, near-miss 0/10 | should 8/10 at 5 runs, near-miss 0/10 | 0.5545 USD | fail: 80% < 90% |
+
+Fires out of 5, `with` arm: 01 5, 03 5, 05 5, 07 3, 09 **0**, 11 5, 13 3, 15 5, 17 **0**, 19 5. All ten near-misses 0/5. Mean score delta 0.36. With more runs the noisy queries settle (07 and 13 at 3/5, at or above 0.5); the two misses of the first run, 09 (fake returns another invoice) and 17 (stricter precondition in an implementation), stay at 0/5, so the miss is stable, not noise. The pass line (9 of 10) is not met: 8 of 10.
+
+Total spend: 0.658 + 0.5545 = **1.2125 USD of the 1.25 USD cap**; 0.04 left. Tasks 4.1 not ticked.
