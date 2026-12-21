@@ -7,13 +7,13 @@ T = `tests/test_design_by_contract.py`, M = `tests/scenarios/meaningfy-building/
 ## 1. The skill
 
 - [x] 1.1 Spike · D-2 · DEC-2. Done: `evidence/spike-report.md`.
-- [ ] 1.2 Skill, bundle row, probes · D-1 · D-2 · DEC-3 · DEC-9 · small 70
+- [x] 1.2 Skill, bundle row, probes · D-1 · D-2 · DEC-3 · DEC-9 · small 70
   Files: S`SKILL.md`, `bundles.yaml`, `tests/trigger_probes.yaml`; then `make bundles skill-inventory`.
   Done when: `make lint` reports only the README and orchestration gaps of the skill.
-- [ ] 1.3 Registration · DEC-3 · small 4
+- [x] 1.3 Registration · DEC-3 · small 4
   Files: `README.md` (cell, 47 skills, code-rules pointer), the orchestration row file, `CHANGELOG.md`.
   Done when: `make lint` green.
-- [ ] 1.4 Assets, caps · D-1 · DEC-7 · small 60
+- [x] 1.4 Assets, caps · D-1 · DEC-7 · small 60
   Files: S`assets/contract-forms.md`, S`assets/examples.md`, T (`test_design_by_contract_caps`).
   Done when: T passes; examples match the spike report.
 
@@ -34,17 +34,17 @@ T = `tests/test_design_by_contract.py`, M = `tests/scenarios/meaningfy-building/
 
 ## 3. Neighbours
 
-- [ ] 3.1 `cosmic-python` pointer · D-4 · DEC-3 · small 1
+- [x] 3.1 `cosmic-python` pointer · D-4 · DEC-3 · small 1
   Files: its `SKILL.md`. Done when: prose 67 bytes lower.
-- [ ] 3.2 `invariants.md` · D-4 · DEC-8 · small 6
+- [x] 3.2 `invariants.md` · D-4 · DEC-8 · small 6
   Done when: `epic-planning` prose not higher.
-- [ ] 3.3 Template, item 10 · D-5 · DEC-8 · small 4
+- [x] 3.3 Template, item 10 · D-5 · DEC-8 · small 4
   Files: `project-setup`'s `templates/design.md`, `clarity-gate-checklist.md`, T (`test_invariants_columns`); `make bundles`.
   Done when: T and `make lint` pass.
-- [ ] 3.4 Review regions · D-4 · DEC-10 · small 4
+- [x] 3.4 Review regions · D-4 · DEC-10 · small 4
   Files: `meaningfy-code-review/SKILL.md`, `tests/features/agents/code-reviewer.feature` (S8, S9 first).
   Done when: growth ≤ 400 bytes; `make lint` green.
-- [ ] 3.5 Brief line · D-6 · DEC-3 · small 1
+- [x] 3.5 Brief line · D-6 · DEC-3 · small 1
   Files: `builder-brief.md`. Done when: `make test` green.
 
 ## 4. Paid runs
