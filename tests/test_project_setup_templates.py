@@ -1445,6 +1445,37 @@ def test_removed_row_leaves_lists(tmp_path):  # INV-1
     assert "check-layout" not in _list_of(rendered, "CHECKS") + _list_of(rendered, "ADVISORY")
 
 
+# ---- conformance-and-drift 1.5: the profile check is installed and runs in a scaffold ----------------
+
+
+def _make(target: Path, name: str):
+    return subprocess.run(["make", name], cwd=target, capture_output=True, text=True, timeout=60)
+
+
+@needs_bash
+@needs_make
+@pytest.mark.parametrize("tier", ["script", "standard", "critical"])
+def test_scaffolded_tiers_pass(tmp_path, tier):  # INV-1
+    assert _assure(tmp_path, "--assurance", tier).returncode == 0
+    assert (tmp_path / "scripts/quality/check_profile.py").is_file()
+    assert (tmp_path / "scripts/quality/assurance-limits.tsv").read_bytes() == (
+        ROOT / "skills/assurance-profile/assets/limits.tsv").read_bytes()
+    done = _make(tmp_path, "check-profile")
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+@needs_bash
+@needs_make
+def test_registry_copy_change_is_read(tmp_path):  # INV-1
+    assert _assure(tmp_path, "--assurance", "standard").returncode == 0
+    registry = tmp_path / "scripts/quality/assurance-tiers.tsv"
+    registry.write_text(registry.read_text(encoding="utf-8")
+                        + "extra\tmake\tcheck-extra\tenforced\tenforced\tenforced\tAn added row\n", encoding="utf-8")
+    done = _make(tmp_path, "check-profile")
+    assert done.returncode != 0
+    assert "extra: check-extra is enforced (standard) but not in CHECKS" in done.stdout + done.stderr
+
+
 def test_invariants_columns():
     """DEC-8: the PLAN template and the gate checklist name the Kind and Home columns."""
     tmpl = (ROOT / "skills/project-setup/assets/openspec-schema/meaningfy/templates/design.md").read_text(encoding="utf-8")

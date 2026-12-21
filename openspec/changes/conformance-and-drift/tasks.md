@@ -24,7 +24,7 @@ templates and prose are outside the index. No HIGH or CRITICAL. Tests are in
   Files: Q`check_profile.py`, T
   Tests: `test_unreadable_inputs_exit_2[case]` over the error matrix's first four rows,
   `test_output_sorted_and_silent_when_clean`. Done when: they pass.
-- [ ] 1.5 Install and target · D-2 · DEC-1 · small 15
+- [x] 1.5 Install and target · D-2 · DEC-1 · small 15
   Files: `skills/project-setup/scripts/scaffold.sh`, `skills/project-setup/assets/templates/root/Makefile.tmpl`,
   `tests/test_project_setup_templates.py`
   Tests: `test_scaffolded_tiers_pass[tier]` (scaffold, run `make check-profile`, exit 0),

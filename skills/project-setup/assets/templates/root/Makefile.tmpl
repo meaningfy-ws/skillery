@@ -275,6 +275,13 @@ check-integrity: ## Check that no test, scenario, contract or gate was weakened 
 	@ python3 scripts/quality/check_test_integrity.py $(BASE)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) No test, scenario, contract or gate was weakened$(END_BUILD_PRINT)"
 
+.PHONY: check-profile
+
+check-profile: ## Check that the enforced checks are in CHECKS and the config floors hold (quality-profile.toml)
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the quality profile$(END_BUILD_PRINT)"
+	@ python3 scripts/quality/check_profile.py
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The profile is honoured$(END_BUILD_PRINT)"
+
 # --skip-agents-md leaves AGENTS.md and CLAUDE.md untouched.
 reindex: ## Re-index the code for GitNexus (the lead runs it at stage start and before the last commit)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Re-indexing the code$(END_BUILD_PRINT)"
