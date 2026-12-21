@@ -28,7 +28,7 @@
 | `BP-CONSTANTS-HOME` | A couple of small reusable constants can live in the package `__init__.py`; don't manufacture a `constants.py` for them. Shared **domain vocabulary** is a *maintained resource* in `core`/`commons`, not an inline dict in an adapter (`PR-SSOT-DRY`). | review only, because placement is a judgement |
 | `BP-ABC-INTERFACES` | An abstract interface is an `abc.ABC` named `<Thing>ABC`, or a `typing.Protocol` where structural typing fits, and lives in `adapters/`; each implementation is named for what it wraps (`RepositoryABC` → `MongoDBRepository`). | review only, because a judgement on responsibilities |
 | `BP-INJECT-ADAPTERS` | A service takes each adapter as a parameter typed by the adapter's `<Thing>ABC`, so a test passes a fake; it never builds a concrete adapter in its logic. It may default the parameter to the production implementation (`loader = loader or PackageLoader()`), its only concrete import. | review only, because a judgement on responsibilities |
-| `BP-STRICT-BASE-MODEL` | Domain models inherit one shared Pydantic base in `core`/`commons` that rejects unknown fields and validates on assignment (`extra="forbid"`, `validate_assignment=True`). Code reads field names through the model (`fields(Model).x`). | review only, because a judgement on responsibilities |
+| `BP-STRICT-BASE-MODEL` | The shared Pydantic base in `core`/`commons` rejects unknown fields and validates on assignment (`extra="forbid"`, `validate_assignment=True`). Code reads field names through the model (`fields(Model).x`). | Semgrep `mfy-model-not-on-strict-base` (partial: report-only) |
 
 ## Anti-patterns (the ❌ "don't" — smell → fix)
 
