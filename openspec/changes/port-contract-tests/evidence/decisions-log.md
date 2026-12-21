@@ -10,3 +10,6 @@
 ## Delivery decisions
 
 2026-12-21 · D-1 · stage 1 review (PR #799): 0 Critical, 3 Major and 4 Minor found; all rejected under the floor and listed in follow-up issue #801 · lead recommendation
+2026-12-21 · D-2 · rule 5 as built differs from D-5's block: "Checked by" names make `check-port-contracts` (the target the catalogue parser accepts) and "one shared suite" reads "shared suite"; the file is still 1 byte smaller (DEC-10) · lead recommendation
+2026-12-21 · D-3 · stage 2 merges under merge-on: local-gates, CI not waited for · rule P-0009
+2026-12-21 · D-4 · stage 2 review (PR #803): 0 Critical, 4 Minor; all rejected under the floor and added to follow-up issue #801 · lead recommendation

@@ -134,7 +134,7 @@ pre-commit: ## Run pre-commit hooks on all files
 # Validation — non-mutating targets
 #-----------------------------------------------------------------------------
 .PHONY: validate-spine lint typecheck check-architecture test test-unit test-feature test-e2e test-integration
-.PHONY: test-characterisation test-fast test-changed profile-tests
+.PHONY: check-port-contracts test-characterisation test-fast test-changed profile-tests
 
 validate-spine: ## Validate the openspec/ spine (openspec validate --strict)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Validating the spine$(END_BUILD_PRINT)"
@@ -156,6 +156,9 @@ check-architecture: ## Check architecture constraints with import-linter
 	@ uv run lint-imports --config $(REPO_ROOT)/.importlinter
 	@ python3 scripts/quality/check_contracts.py $(REPO_ROOT)/.importlinter
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Architecture checks passed$(END_BUILD_PRINT)"
+
+check-port-contracts: ## Check each port has a shared contract suite (quality-profile.toml)
+	@ python3 scripts/quality/check_port_contracts.py $(PACKAGE_NAME) $(TEST_PATH)
 
 # A gate prints its result: one summary line, the failures, and coverage.xml (no coverage table;
 # the per-file numbers are in coverage.xml). Coverage below the gate fails with one line.
