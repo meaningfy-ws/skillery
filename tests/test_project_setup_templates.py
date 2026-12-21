@@ -1570,6 +1570,16 @@ def test_architecture_pages_live_in_the_architecture_component():
     assert "| Status" not in adr and "[cols=\"1,3\"]" not in adr
 
 
+DOCS_ROOT = TPL / "docs/modules/ROOT"
+STALE_XREF = re.compile(r"xref:(architecture/|adr/)")
+
+
+@pytest.mark.parametrize("rel", ["nav.adoc", "pages/index.adoc", "pages/requirements/index.adoc"])
+def test_nav_home_and_requirements_link_the_architecture_component(rel):
+    text = _text(DOCS_ROOT / rel)
+    assert not STALE_XREF.search(text) and "xref:architecture:" in text
+
+
 @needs_bash
 def test_script_no_docs_scaffold_check_records_is_silent(tmp_path):
     _scaffold_with(tmp_path, "--assurance", "script", "--no-docs")

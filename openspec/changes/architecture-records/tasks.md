@@ -127,7 +127,7 @@ lines outside tests and docs.
   Then `git mv` both; typed tables become includes; drop the status line; xrefs follow D-8;
   ADR-0001 names its new folder and its row. Keep: the other sections. Done when: the test passes and `grep -n
   "xref:requirements/\|xref:adr/" A/pages/index.adoc` prints nothing.
-- [ ] 3.4 Relink nav, home and requirements · D-8 · DEC-1 · small 10
+- [x] 3.4 Relink nav, home and requirements · D-8 · DEC-1 · small 10
   Files: `T/docs/modules/ROOT/nav.adoc`, `T/docs/modules/ROOT/pages/index.adoc`,
   `T/docs/modules/ROOT/pages/requirements/index.adoc`
   Steps: replace each xref per D-8. Keep: link text. Done when: none of the three contains
