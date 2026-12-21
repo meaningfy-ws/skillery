@@ -1,5 +1,7 @@
 # EPIC: use-case-requirements — the use case is the requirement
 
+**Parked:** 2026-12-21. Resumes when `architecture-records` is archived.
+
 **Parents:** seed `inputs/seeds/handover-living-specification.md` statement 3, LS 10 and its fallback; `inputs/seeds/handover-modelling-architecture.md` rule 2 of form; `inputs/seeds/session-brief.md`
 **Starts after:** `living-specification` archived, `architecture-records` archived. Shares `skills/architecture/` with both and the fixture project of `architecture-records` task 1.2 with `source-changes` and `generated-views`: the second to land rebases and offsets its own bytes.
 
@@ -62,10 +64,10 @@ logged there. The rest: main session defaults shown to the owner (`inputs/qa.md`
 - **DEC-1** The use case's one home is `architecture/use-cases/<white-name-kebab>/spec.md`
   (`architecture-records` DEC-1); nothing in `openspec/specs/` is written by hand. Because: LS
   statement 3 and "One folder" (L19, L228-247, L305). So: the row's `file` names that path.
-- **DEC-2** Compact form (D-1): a SHALL guarantee line and a metadata line, then scenarios; context in
+- **DEC-2** Compact form: a SHALL guarantee line and a metadata line, then scenarios; context in
   `## Purpose`. Because: it passes OpenSpec 1.4.1 and 2.4.1 and keeps every testable rule in a delta.
   So: a Purpose edit is outside deltas and a guard finding a decision line lifts.
-- **DEC-3** A scenario identifier is `<UC id>.<key>` (D-2), e.g. `UC-W1.E2a`; never reused. Steps are
+- **DEC-3** A scenario identifier is `<UC id>.<key>`, e.g. `UC-W1.E2a`; never reused. Steps are
   never renumbered: an inserted step takes the next unused number. Because: it reuses Cockburn's step key the owner reads.
 - **DEC-4** One folder per White use case, holding the White requirement and its Blue ones, each header
   led by its use case id.
@@ -86,12 +88,12 @@ logged there. The rest: main session defaults shown to the owner (`inputs/qa.md`
 - **DEC-12** Level and primary actor stay in the use case file; what a Blue use case refines is its
   row's `refines` (`architecture-records` DEC-2); `use-cases.csv` keeps one row per use case id,
   White and Blue. Because: one home per fact. So: a new use case adds its row.
-- **DEC-13** Spike first (task 0.1, D-5): can `make specs-project` generate `openspec/specs/` from the
+- **DEC-13** Spike first: can `make specs-project` generate `openspec/specs/` from the
   use cases, and can a change archived there end in the use case file? Pass: LS 10's test (one use
   case, two extensions: one requirement, three scenarios, strict validation; a hand-edited copy
-  fails the freshness check) and the merge back; stage 3 builds D-5. Fail: LS L220's fallback,
-  `openspec/specs` a relative link to `../architecture/use-cases` (D-6, the form an earlier plan of
-  this EPIC gated); stage 3 builds D-6. The lead follows the verdict; nobody is asked.
+  fails the freshness check) and the merge back; the projection is built. Fail: LS L220's fallback,
+  `openspec/specs` a relative link to `../architecture/use-cases` (the form an earlier plan of
+  this EPIC gated); the link is built. The lead follows the verdict; nobody is asked.
 
 ## Rabbit-holes
 
@@ -104,13 +106,13 @@ rows in projects by a script; making Antora render Markdown; a projection that c
 - Typed pages, view freshness, the orientation index, a rendered use case page (`generated-views`).
 - The record header, statuses, the `use-cases.csv` schema, the source folder's path (`architecture-records`).
 - Skillery's own `openspec/specs/`; generating `.feature` files by script.
-- A guard change; a check or tier row beyond D-5's freshness check.
+- A guard change; a check or tier row beyond the projection's freshness check.
 
 ---
 
 ## What Changes
 
-The skills, templates, scaffold and tests each task names in `tasks.md`; `CHANGELOG.md`.
+The skills, templates, scaffold and tests the PLAN names; `CHANGELOG.md`.
 
 ## Capabilities
 

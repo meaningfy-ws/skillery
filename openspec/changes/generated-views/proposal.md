@@ -1,6 +1,8 @@
 # EPIC: The site shows the use cases, and import contracts come from the components table
 
-**Parents:** seeds in `inputs/seeds/`: `handover-living-specification.md` (LS 4, LS 7, LS 8, checks 8, 10), `handover-modelling-architecture.md` (MA 4's generation half), `session-brief.md`; `architecture-records` DEC-1, D-3; `use-case-requirements` DEC-1, D-1; failure cases DEC-7
+**Parked:** 2026-12-21. Resumes when `architecture-records`, `use-case-requirements` and `source-changes` are archived.
+
+**Parents:** seeds in `inputs/seeds/`: `handover-living-specification.md` (LS 4, LS 7, LS 8, checks 8, 10), `handover-modelling-architecture.md` (MA 4's generation half), `session-brief.md`; `architecture-records` DEC-1, D-3; `use-case-requirements` DEC-1; failure cases DEC-7
 **Starts after:** `architecture-records` archived, `use-case-requirements` archived, `source-changes` archived. Shared: `Makefile.tmpl`, `scaffold.sh`, the playbooks (`integrity-guard`, `conformance-and-drift`, `contracts-in-code`).
 
 ## Why
@@ -63,7 +65,7 @@ Defaults shown to the owner (`inputs/qa.md`); DEC-2, DEC-4 owner-revised (`evide
   fresh. Because: tier row `layers` already gates that target. So: no new tier row.
 - **DEC-6** A regenerated `.importlinter` is an integrity-guard finding (`K6_NAMES`) lifted by a
   decision line. Because: a component change is an architecture change. So: no guard change; the
-  realising change's decision line names it, as the flip regenerates it (D-5).
+  realising change's decision line names it, as the flip regenerates it.
 - **DEC-7** The recorded failures: the use cases missing from the site; a fixture whose
   `depends_on` omits an import a hand-translated `.importlinter` allows, which nothing fails.
 - **DEC-8** Proof: pytest on fixtures, Antora builds skipped without `npx`, template text tests; no
@@ -78,7 +80,7 @@ Defaults shown to the owner (`inputs/qa.md`); DEC-2, DEC-4 owner-revised (`evide
 - **RISK-1** A use case's link, table or comment shows raw; an Asciidoctor warning in one fails the
   build. Likelihood medium, impact low. Mitigated: DEC-3.
 - **RISK-2** The collector and its copy are untried on a remote git URL.
-  Low, medium. Mitigated: tasks 2.1, 2.6 use a `file://` URL.
+  Low, medium. Mitigated: the copy and the fixture site are proved on a `file://` URL.
 - **RISK-3** The shared files above. Accepted: the second to land rebases.
 - **RISK-4** `project-setup` is near its prose budget. Mitigated: DEC-10.
 
@@ -98,7 +100,7 @@ Defaults shown to the owner (`inputs/qa.md`); DEC-2, DEC-4 owner-revised (`evide
 
 ## What Changes
 
-The files of `tasks.md`.
+The files the PLAN names.
 
 ## Capabilities
 
