@@ -49,12 +49,12 @@ lines outside tests and docs.
 
 ## 2. Check
 
-- [ ] 2.1 Install LinkML in CI · D-10 · DEC-13 · RISK-7 · small 2
+- [x] 2.1 Install LinkML in CI · D-10 · DEC-13 · RISK-7 · small 2
   Files: `.github/workflows/validate.yml`
   Steps: add `linkml==1.12.1` to the `pip install` line; the comment above it names the reasoning
   engines alone as not installed. Keep: every other step. Done when: `grep -c "linkml==1.12.1"
   .github/workflows/validate.yml` gives 1 and the pull request's `validate` job is green.
-- [ ] 2.2 Validate rows against the schema · D-1 · D-2 · D-4 · D-5 · D-9 · DEC-7 · INV-3 · small 100
+- [x] 2.2 Validate rows against the schema · D-1 · D-2 · D-4 · D-5 · D-9 · DEC-7 · INV-3 · small 100
   Files: `tests/test_check_records.py`, `T/quality/check_records.py`
   Steps: tests first, failing, run on
   `F/architecture`: `test_valid_set_passes` (silent, exit 0, DR-7 present and planned); no folder exit 0; header-only table exit 0; the valid
@@ -66,7 +66,7 @@ lines outside tests and docs.
   `realised_by`); schema missing exit 2; a non-UTF-8 table exit 2; LinkML missing exit 2 (script run with `python -S`). Then the
   script, algorithm steps 1 and 2. Keep: no field rule in Python; no skip marker. Done when: the
   tests pass with LinkML installed, and CI's `validate` job reports them passed, none skipped.
-- [ ] 2.3 Check ids and references · D-3 · D-4 · D-11 · DEC-14 · INV-1 · INV-2 · INV-8 · small 45
+- [x] 2.3 Check ids and references · D-3 · D-4 · D-11 · DEC-14 · INV-1 · INV-2 · INV-8 · small 45
   Files: `tests/test_check_records.py`, `T/quality/check_records.py`
   Steps: tests first, on changed copies as in 2.2: `test_duplicate_id_fails` (a second draft
   `DR-1` appended), `test_white_row_refines_fails` (a UC-W2 row appended refining UC-W1: one line,
@@ -78,11 +78,11 @@ lines outside tests and docs.
   (`decisions.csv` removed: one line, DR-2, `shapes`), `test_wrong_target_kind_fails` (DR-2's
   `shapes` = `C-1`, one line); then steps 3 and 4. Keep: 2.2's tests green, `test_valid_set_passes`
   among them. Done when: they pass.
-- [ ] 2.4 Guard the one schema file · DEC-9 · INV-5 · small 15
+- [x] 2.4 Guard the one schema file · DEC-9 · INV-5 · small 15
   Files: `tests/test_check_records.py`
   Steps: `test_one_schema_file`: `git ls-files '*records.yaml'` lists only
   `quality/architecture-records/records.yaml`. Keep: no LinkML import. Done when: it passes.
-- [ ] 2.5 Check readers against the list · D-12 · DEC-15 · INV-6 · small 25
+- [x] 2.5 Check readers against the list · D-12 · DEC-15 · INV-6 · small 25
   Files: `F/architecture/readers.txt`, `tests/test_check_records.py`, `T/quality/check_records.py`
   Steps: first the list, naming each reader of the fixture rows; tests first:
   `test_reader_not_on_list_fails` (DR-3's `read_by` becomes `epic-planner`),
@@ -91,7 +91,7 @@ lines outside tests and docs.
   `test_no_readers_list_fails` (list removed: one line per row with a `read_by`),
   `test_unreadable_readers_list_exits_2` (a non-UTF-8 `readers.txt`: one line, exit 2); then step 5.
   Keep: 2.2 and 2.3 green. Done when: `proposal.md#success-measure`'s seven cases give 7 of 7.
-- [ ] 2.6 Render the records as RDF · D-13 · DEC-16 · INV-7 · small 60
+- [x] 2.6 Render the records as RDF · D-13 · DEC-16 · INV-7 · small 60
   Files: `tests/test_render_records.py`, `T/quality/render_records.py`
   Steps: tests first, on `F/architecture`, base IRI `https://example.org/sample/architecture/`:
   `test_rdf_answers_driver_without_decision` (rdflib parses the output; a SPARQL query for drivers

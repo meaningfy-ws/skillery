@@ -84,3 +84,4 @@
 ## Delivery decisions
 
 2026-12-21 · task 0.1 · DEC-16, D-13, RISK-9 · spike passed at linkml 1.12.1: `rdflib_dumper` writes the Turtle, one `shapes` triple per id, the SPARQL query returns the one driver; the rdflib fallback is not used; ids and relation values go to the dumper as `<base-iri><id>` (`evidence/spike.md#records-to-turtle-task-01-2026-12-21`) · builder, stage 1
+2026-12-22 · stage 2 · D-14 · review under the floor: nine findings, none Critical, rejected and not fixed, kept for the EPIC's follow-up lines: untyped tuples between check_records and render_records; ROOT_SLOTS repeats TABLES; render assumes the Records class (AttributeError, not exit 2); RELATIONS repeats the multivalued slots (RISK-1); a "?" failure does not suppress step 4 and the bare-name import; render exception exits 1 like a failed check; readers.txt read without utf-8-sig; row n counts records not lines; the `python -S` tests assert only exit 2 · lead, stage 2
