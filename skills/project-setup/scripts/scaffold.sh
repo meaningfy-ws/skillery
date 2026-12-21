@@ -20,6 +20,7 @@ FORCE=0 ; SKIP_EXISTING=0 ; NO_LOCK=0 ; DRY_RUN=0 ; MINIMAL=0 ; NEO4J=0 ; TYPESC
 UI_TOOL="none" ; TEST_QUEUE=0
 ASSURANCE="standard" ; ASSURANCE_SET=0
 TIERS_FILE="${ASSURANCE_TIERS:-$SCRIPT_DIR/../../assurance-profile/assets/tiers.tsv}"
+LIMITS_FILE="$SCRIPT_DIR/../../assurance-profile/assets/limits.tsv"
 # OpenSpec version this skill pins schemas against (kept in sync with openspec/openspec-version.txt).
 OPENSPEC_PIN="1.4.1"
 
@@ -415,6 +416,8 @@ render "$TPL/root/Makefile.tmpl"                  "$TARGET/Makefile"
 if [[ "$CODE" -eq 1 ]]; then
   render "$TPL/root/quality-profile.toml.tmpl"    "$TARGET/quality-profile.toml"
   render "$TIERS_FILE"                            "$TARGET/scripts/quality/assurance-tiers.tsv"
+  render "$LIMITS_FILE"                           "$TARGET/scripts/quality/assurance-limits.tsv"
+  render "$TPL/quality/check_profile.py"          "$TARGET/scripts/quality/check_profile.py"
 fi
 [[ "$TEST_QUEUE" -eq 1 ]] && render "$TPL/test-queue/test-control.mk" "$TARGET/test-control.mk"
 [[ "$TEST_QUEUE" -eq 1 ]] && render "$TPL/test-queue/test_lanes.py" "$TARGET/tests/unit/test_lanes.py"

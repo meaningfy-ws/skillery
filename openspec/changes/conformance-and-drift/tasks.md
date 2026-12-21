@@ -7,24 +7,24 @@ templates and prose are outside the index. No HIGH or CRITICAL. Tests are in
 
 ## 1. The profile check
 
-- [ ] 1.1 Limits and registry row · D-1 · DEC-4 · DEC-5 · small 10
+- [x] 1.1 Limits and registry row · D-1 · DEC-4 · DEC-5 · small 10
   Files: `skills/assurance-profile/assets/limits.tsv`, `skills/assurance-profile/assets/tiers.tsv`, T
   Tests: `test_limits_rows_are_well_formed` (ids in the registry, five fields, known files),
   `test_profile_row_enforced_everywhere`. Done when: both pass.
-- [ ] 1.2 `CHECKS` rule (riskiest) · D-2 · DEC-3 · small 90
+- [x] 1.2 `CHECKS` rule (riskiest) · D-2 · DEC-3 · small 90
   Files: Q`check_profile.py`, T
   Tests: `test_removed_enforced_target_fails`, `test_advisory_and_tester_rows_never_fail`,
   `test_override_moves_requirement`, `test_check_all_without_checks_fails`,
   `test_raised_override_passes`, `test_unlogged_lowering_fails`. Done when: they pass (INV-1, INV-2).
-- [ ] 1.3 Limits rule · D-1 · D-2 · DEC-5 · small 50
+- [x] 1.3 Limits rule · D-1 · D-2 · DEC-5 · small 50
   Files: Q`check_profile.py`, T
   Tests: `test_loosened_key_fails[row]`, `test_missing_key_fails`, `test_tightened_key_passes`,
   `test_limit_skipped_when_not_enforced`. Done when: they pass.
-- [ ] 1.4 Cannot read · D-2 · DEC-2 · small 30
+- [x] 1.4 Cannot read · D-2 · DEC-2 · small 30
   Files: Q`check_profile.py`, T
   Tests: `test_unreadable_inputs_exit_2[case]` over the error matrix's first four rows,
   `test_output_sorted_and_silent_when_clean`. Done when: they pass.
-- [ ] 1.5 Install and target · D-2 · DEC-1 · small 15
+- [x] 1.5 Install and target · D-2 · DEC-1 · small 15
   Files: `skills/project-setup/scripts/scaffold.sh`, `skills/project-setup/assets/templates/root/Makefile.tmpl`,
   `tests/test_project_setup_templates.py`
   Tests: `test_scaffolded_tiers_pass[tier]` (scaffold, run `make check-profile`, exit 0),
