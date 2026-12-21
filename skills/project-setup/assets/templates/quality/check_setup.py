@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Report how far a scaffolded repository has drifted from the current scaffold. Standard library only.
 
-    python3 scripts/quality/check_setup.py MANIFEST [root] [--fan]
+    python3 scripts/quality/check_setup.py MANIFEST [root] [--fan] [--rubric]
 
 MANIFEST is skillery's quality/setup-manifest.json (`make check-setup` downloads it). Under `root`
 (default: the current folder) it reports, as `file:line: topic: reason`, sorted: files the scaffold
@@ -9,7 +9,8 @@ lays down and the repository lacks, pins (QUALITY_VERSION, the AGENTS.md templat
 manifest, and scripts under scripts/quality/ whose bytes differ from the manifest's. A pin ahead is
 not a finding. Where check_profile.py and the profile exist, its lines are repeated once. Silent when
 current. `--fan` adds one `fan: <pkg>/<sub>: in <n>, out <n>` line per direct subpackage (how many
-other components import it, and it imports); it never changes the exit code. Exit codes: 0 current, 1 a finding, 2 cannot read (the larger of its own and the profile check's).
+other components import it, and it imports); it never changes the exit code. `--rubric` prints the gap
+rubric of scripts/quality/setup-rubric.tsv: `rubric: <id>: ...` per row (exit 2 when it cannot be read). Exit codes: 0 current, 1 a finding, 2 cannot read (the larger of its own and the profile check's).
 """
 import ast
 import hashlib
@@ -167,6 +168,54 @@ def fan_lines(root):
             for sub in subs]
 
 
+def rubric_rows(root):
+    path = root / "scripts/quality/setup-rubric.tsv"
+    text = read_text(path)
+    if text is None:
+        raise Unreadable(f"{path}:1: rubric: cannot read")
+    rows = []
+    for number, line in enumerate(text.splitlines(), start=1):
+        if line.strip() and not line.startswith("#"):
+            fields = line.split("\t")
+            if len(fields) != 3:
+                raise Unreadable(f"{path}:{number}: rubric: expected 3 fields, got {len(fields)}")
+            rows.append(fields)
+    return rows
+
+
+def effective_levels(root):
+    """{registry id: level} from the profile and the registry, or {} when either is absent."""
+    if not (root / "quality-profile.toml").is_file() or not (root / "scripts/quality/check_profile.py").is_file():
+        return {}
+    sys.path.insert(0, str(root / "scripts/quality"))
+    try:
+        import check_profile
+        rows = check_profile.registry(root / "scripts/quality/assurance-tiers.tsv")
+        data, _ = check_profile.profile(root / "quality-profile.toml")
+        column = check_profile.TIER_COLUMN[data["tier"]]
+        levels = {id_: row[column] for id_, row in rows.items()}
+        levels.update({o["check"]: o["level"] for o in data.get("override", []) if o.get("check") in rows})
+        return levels
+    except (ImportError, KeyError, check_profile.Unreadable) as error:
+        raise Unreadable(f"{root}/quality-profile.toml:1: rubric: cannot rate ({error})") from error
+    finally:
+        sys.path.pop(0)
+
+
+def rubric_lines(root, profile_output):
+    """`rubric: <id>: ...` per row: by hand for a person row, the level and finding count for a profile row."""
+    levels = effective_levels(root)
+    lines = []
+    for id_, source, conformant in rubric_rows(root):
+        registry_id = source.removeprefix("profile:")
+        if source == "person" or registry_id not in levels:
+            lines.append(f"rubric: {id_}: rate by hand: {conformant}")
+        else:
+            count = sum(f": {registry_id}: " in line for line in profile_output)
+            lines.append(f"rubric: {id_}: {levels[registry_id]}, {count} findings")
+    return lines
+
+
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     flags = [a for a in args if a.startswith("--")]
@@ -186,6 +235,12 @@ def main(argv=None):
         print("\n".join(found))
     if "--fan" in flags:
         print("\n".join(fan_lines(root)))
+    if "--rubric" in flags:
+        try:
+            print("\n".join(rubric_lines(root, lines)))
+        except Unreadable as error:
+            print(error, file=sys.stderr)
+            return 2
     return max(1 if found else 0, profile_exit)
 
 

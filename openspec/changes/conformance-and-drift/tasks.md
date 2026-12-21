@@ -49,7 +49,7 @@ templates and prose are outside the index. No HIGH or CRITICAL. Tests are in
   Files: Q`check_setup.py`, T
   Tests: `test_fan_counts_components[fixture]` (three subpackages, a relative import),
   `test_fan_never_changes_exit`, `test_fan_without_subpackages`.
-- [ ] 2.5 Rubric data · D-5 · DEC-11 · small 30
+- [x] 2.5 Rubric data · D-5 · DEC-11 · small 30
   Files: `skills/assurance-profile/assets/setup-rubric.tsv`, Q`check_setup.py`, T
   Tests: `test_rubric_has_sixteen_known_rows`, `test_rubric_flag_prints_each_row`.
 - [ ] 2.6 Install and target · D-3 · D-4 · DEC-8 · small 20

@@ -400,6 +400,38 @@ def test_fan_without_subpackages(tmp_path) -> None:
     assert nameless.stdout.splitlines()[-1].startswith("fan: ") and "PACKAGE_NAME" in nameless.stdout.splitlines()[-1]
 
 
+RUBRIC = ASSETS / "setup-rubric.tsv"
+PROFILE_RUBRIC = {"type-strictness": "strict-types", "contracts": "contracts", "test-integrity": "integrity-guard"}
+
+
+def test_rubric_has_sixteen_known_rows() -> None:
+    rows = _rows(RUBRIC)
+    assert len(rows) == 16 and all(len(r) == 3 and all(r) for r in rows), rows
+    assert len({r[0] for r in rows}) == 16
+    registry = {r[0] for r in _rows(ASSETS / "tiers.tsv")}
+    profile = {r[0]: r[1].removeprefix("profile:") for r in rows if r[1].startswith("profile:")}
+    assert profile == PROFILE_RUBRIC and set(profile.values()) <= registry
+    assert [r[1] for r in rows].count("person") == 13
+
+
+def test_rubric_flag_prints_each_row(tmp_path) -> None:
+    root, manifest = make_setup(tmp_path)
+    (root / "scripts/quality/setup-rubric.tsv").write_bytes(RUBRIC.read_bytes())
+    (root / "mypy.ini").write_text("[mypy]\nstrict = False\n", encoding="utf-8")
+    done = run_setup(manifest, root, "--rubric")
+    column = TIER_COLUMN["standard"]
+    level = {r[0]: r[column] for r in _rows(ASSETS / "tiers.tsv")}
+    lines = [line for line in done.stdout.splitlines() if line.startswith("rubric: ")]
+    assert len(lines) == 16
+    assert any(line.startswith("rubric: layout: rate by hand: ") for line in lines)
+    for name, registry_id in PROFILE_RUBRIC.items():
+        count = 1 if registry_id == "strict-types" else 0
+        assert f"rubric: {name}: {level[registry_id]}, {count} findings" in lines
+    assert done.returncode == 1  # the strict-types finding, not the rubric
+    (root / "scripts/quality/setup-rubric.tsv").write_text("layout\tperson\n", encoding="utf-8")
+    assert run_setup(manifest, root, "--rubric").returncode == 2
+
+
 def test_exit_is_the_larger(tmp_path) -> None:
     root, manifest = make_setup(tmp_path)
     (root / ".importlinter").unlink()
