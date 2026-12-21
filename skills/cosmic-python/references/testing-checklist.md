@@ -16,8 +16,9 @@ here as a standing rule. A project adds its own beside them, never copies them.
 4. For a port of one of our own libraries, use the library's fakes. Never write your own: a fake
    that is missing or wrong is an issue for the library (the dependency rule of `epic-delivery`).
    *Checked by:* review only, because it is a choice between correct options
-5. For the project's own ports, write one fake that implements the real port, with a small API.
-   Prefer it over mock stubs. *Checked by:* review only, because it is a choice between correct options
+5. For each own port, one fake, not mock stubs; fake and real adapter inherit a shared
+   suite that proves each exception named in the port's `Raises:`.
+   *Checked by:* make `check-port-contracts`
 6. Build model objects with polyfactory factories, through the models, never bare dicts; a
    project whose validated named builders exist already meets this. Never `model_copy(update=…)`: it
    skips validation. Write a builder only where a factory cannot express the object. Shared read-only data is

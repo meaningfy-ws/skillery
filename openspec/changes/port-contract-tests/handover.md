@@ -1,17 +1,17 @@
-# Hand-over: port-contract-tests, after stage 1
+# Hand-over: port-contract-tests, after stage 2
 
 ## Done
-Stage 1 (tasks 1.1 to 1.4, `check_port_contracts.py` and `tests/test_port_contracts.py`), PR to be merged by the merge command after this note.
-Merged PRs of this EPIC: none before this one. Full gates green on 86ea3bb.
+Stage 2 (tasks 2.1 to 2.3, registry row, make target, scaffold, rule 5), PR #803 (merged by the merge command after this note).
+Merged PRs of this EPIC: #799. Full gates green on 59d259c.
 
 ## Decided since the PLAN
-D-1 (evidence/decisions-log.md, Delivery decisions).
+D-1, D-2, D-3, D-4 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md D-4 and D-5.
+Close: the acceptance report (evidence/acceptance-report.md) and the close PR. Read first: proposal.md, tasks.md Verification.
 
 ## Prompt
-On feature/port-contract-tests: Start on sonnet. Act as the team lead. Deliver stage 2 of openspec/changes/port-contract-tests from handover.md.
+On feature/port-contract-tests: Start on sonnet. Act as the team lead. Write the acceptance report for openspec/changes/port-contract-tests from handover.md and open the close PR; do not merge it.

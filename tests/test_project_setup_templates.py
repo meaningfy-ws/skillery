@@ -462,6 +462,9 @@ def test_check_all_runs_separate_targets_in_parallel(tmp_path):
     checks, advisory = _registry_lists("standard")  # INV-2: no flag renders the Standard column
     assert _list_of(rendered, "CHECKS") == checks
     assert _list_of(rendered, "ADVISORY") == advisory
+    assert advisory == ["check-port-contracts"]  # DEC-6: advisory at Standard
+    assert _registry_lists("critical")[0].index("check-port-contracts") == \
+        _registry_lists("critical")[0].index("check-architecture") + 1  # enforced after layers
     for name in checks + advisory:
         _make_target(rendered, name)  # each stays a target of its own
 
@@ -1217,6 +1220,26 @@ def test_doc_only_does_not_get_the_integrity_script(tmp_path):
     )
     assert done.returncode == 0, done.stdout + done.stderr
     assert not (tmp_path / "scripts/quality/check_test_integrity.py").exists()
+
+
+@needs_bash
+def test_scaffold_installs_port_contract_check(tmp_path):
+    product = tmp_path / "product"
+    done = _assure(product)
+    assert done.returncode == 0, done.stdout + done.stderr
+    script = product / "scripts/quality/check_port_contracts.py"
+    assert script.read_bytes() == (TPL / "quality/check_port_contracts.py").read_bytes()
+    ran = subprocess.run(["python3", str(script), "orders", "tests"], cwd=product,
+                         capture_output=True, text=True)
+    assert ran.returncode == 0, ran.stdout + ran.stderr  # the fresh skeleton has no finding
+    doc = tmp_path / "doc"
+    done = subprocess.run(
+        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "--no-lock", "--no-docs", "--no-infra",
+         "--target", str(doc), "-a", "doc-only"],
+        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not (doc / "scripts/quality/check_port_contracts.py").exists()
 
 
 @needs_bash
