@@ -30,6 +30,10 @@ review set of each appetite is in
      `partial`. A value outside the list is the default, and the developer is told it is not one of
      the allowed values. Two places that disagree: use `ci` and report the disagreement with both
      places named. `local-gates` with `all`: tell the developer `all` has no effect.
+   - **Setup check.** Where the `Makefile` has `check-setup`, the lead runs it in stage 1, and again
+     in a stage whose sync changed the `QUALITY_VERSION` line (`git diff` of the sync on `Makefile`);
+     its lines go to the PR body as follow-ups, asking nobody. Without the target, one line says so
+     (`assurance-profile`).
    - The lead runs no `impact` and no `detect_changes` at stage start. Each task's impact lines
      (at most ten) were pasted into `tasks.md` at planning; the lead copies a task's lines into
      that task's brief. A HIGH or CRITICAL line splits the task: the lead records the split as a
@@ -288,6 +292,7 @@ a row.
 | Impact (GitNexus) | At planning: each task's impact lines (≤ 10) pasted into `tasks.md`; the lead copies them into the brief; no run at stage start or before the stage commit | Planner | A task's scope moves |
 | Narrow checks (the edited test file, lint) | While a task is in progress | Builder | Each edit |
 | Task gate | Once per task, before the report; builders in parallel in one worktree run its non-test part only | Builder | T1, T2 (lead), tests only when the outcome is in doubt |
+| Setup check | Prepare of stage 1 | Lead | the pin changes |
 | Integrity guard (`assurance-profile`) | Task gate and full gates, in CHECKS from Standard | Builder, lead; the checker runs it | — |
 | Diff reading | Each task, before its commit | Lead | — |
 | Full gates | Once per stage before the PR (skipped only if the last report ran them on the PR's head commit); once after the fix pass, only if it changed code (not under `ci-lanes: all` with `merge-on: ci`: CI is it) | Lead | T3 is the second |
