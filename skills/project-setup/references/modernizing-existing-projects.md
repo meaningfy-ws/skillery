@@ -9,12 +9,8 @@ apply in slices; archive into `openspec/specs/`.
 
 `scripts/scaffold.sh -p <pkg> -n "<Name>" -a <archetype> --dry-run` writes nothing, prints
 `+ create` per missing standard file and `= keep` per present one, and flags an `AGENTS.md` or
-`CLAUDE.md` symlink. Rate the 13 dimensions it cannot see as conformant, partial or missing: layout (`/src`?), pyproject (`[tool.*]`
-sprawl, uv and `uv.lock` or Poetry), root tool configs, lint (Ruff or black/isort/flake8/pylint),
-tests (tiers, marker hook, pytest-bdd, coverage gate), architecture (`.importlinter` in CI), agent
-files (D8), spine (pinned schema, commands), memory (`MEMORY.md` a ≤ 200-line index), docs (Antora
-buckets), infra (root, multistage non-root, layered env), CI (a light lint on `make`; the heavy `check-all` is local),
-versions (`requires-python` bound, Ruff and mypy track it).
+`CLAUDE.md` symlink. Then rate each dimension of `assurance-profile`'s gap rubric as conformant,
+partial or missing; a scaffolded repository prints it with `make check-setup RUBRIC=1`.
 
 Carry only detected gaps into the EPIC: a conformant dimension named as a no-go, decision or
 finding reads as a constraint.
