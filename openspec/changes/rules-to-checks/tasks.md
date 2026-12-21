@@ -20,7 +20,7 @@ D-5; done when `semgrep scan --test` (1.185.0), Q and `make lint` pass.
 
 - [x] 2.1 Contract owner form · D-1 · DEC-10 · small 2
   Files: Q, `docs/development/quality.md`. Lane: `make test`, still proving the three forms.
-- [ ] 2.2 `mfy-contract-violation-caught` · D-1 · DEC-10 · small 15
+- [x] 2.2 `mfy-contract-violation-caught` · D-1 · DEC-10 · small 15
   Owner: `skills/design-by-contract/SKILL.md`; also `test_design_by_contract_caps`.
 - [ ] 2.3 `mfy-model-not-on-strict-base` · D-1 · DEC-6 · small 15
 - [ ] 2.4 `mfy-adapter-built-in-service`, two cells (riskiest) · D-1 · DEC-6 · small 30
