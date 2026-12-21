@@ -242,3 +242,94 @@ def test_unlogged_lowering_fails(tmp_path) -> None:
     done = run_check(make_root(tmp_path, overrides=[("layers", "advisory", "")]))
     assert done.returncode == 1
     assert done.stdout == "quality-profile.toml:4: layers: lowered without a decision id\n"
+
+
+# ---- the setup check (stage 2): a fixture repository against a hand-made manifest -----------------
+
+SETUP_SCRIPT = ROOT / "skills/project-setup/assets/templates/quality/check_setup.py"
+PROFILE_COPY = "scripts/quality/check_profile.py"
+CRITICAL_FILES = ["Makefile", "AGENTS.md", "extra.txt"]
+
+
+def make_setup(tmp_path: Path, *, quality="v4.6.0", template="3.1.0", openspec="1.4.1", profile=True,
+               script_bytes=None) -> tuple[Path, Path]:
+    """A current repository (the clean profile fixture plus pins, AGENTS.md and the profile script)
+    and the manifest that describes it. Returns (root, manifest)."""
+    import hashlib
+    import json
+    (tmp_path / "repo").mkdir()
+    root = make_root(tmp_path / "repo")
+    with (root / "Makefile").open("a", encoding="utf-8") as handle:
+        handle.write(f"QUALITY_VERSION   = {quality}\nOPENSPEC_VERSION = {openspec}\n")
+    (root / "AGENTS.md").write_text(f"# Agents\n<!-- meaningfy-template-version: {template} -->\n", encoding="utf-8")
+    script = SCRIPT.read_bytes()
+    (root / PROFILE_COPY).write_bytes(script if script_bytes is None else script_bytes)
+    files = sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
+    manifest = {
+        "version": "4.6.0", "quality_version": "v4.6.0", "template_version": "3.1.0", "openspec_version": "1.4.1",
+        "files": {"product/standard": files, "product/critical": CRITICAL_FILES},
+        "scripts": {PROFILE_COPY: hashlib.sha256(script).hexdigest()},
+    }
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    if not profile:
+        (root / "quality-profile.toml").unlink()
+    return root, path
+
+
+def run_setup(manifest: Path, root: Path, *flags: str):
+    import subprocess
+    import sys
+    return subprocess.run([sys.executable, str(SETUP_SCRIPT), str(manifest), str(root), *flags],
+                          capture_output=True, text=True)
+
+
+def test_current_repo_is_silent(tmp_path) -> None:  # INV-4
+    root, manifest = make_setup(tmp_path)
+    done = run_setup(manifest, root)
+    assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
+
+
+def test_older_repo_one_line_each(tmp_path) -> None:  # INV-4
+    root, manifest = make_setup(tmp_path, quality="v4.5.0", template="3.0.0", script_bytes=b"# edited\n")
+    (root / ".importlinter").unlink()
+    done = run_setup(manifest, root)
+    assert done.returncode == 1
+    assert done.stdout.splitlines() == sorted([
+        ".importlinter:1: files: missing",
+        "AGENTS.md:2: versions: template 3.0.0 is behind 3.1.0",
+        "Makefile:8: versions: QUALITY_VERSION v4.5.0 is behind v4.6.0",
+        "scripts/quality/check_profile.py:1: versions: differs from 4.6.0",
+    ])
+
+
+def test_no_profile_uses_common_files(tmp_path) -> None:
+    root, manifest = make_setup(tmp_path, profile=False)
+    (root / "AGENTS.md").unlink()
+    done = run_setup(manifest, root)
+    assert done.returncode == 1
+    # only the files every key lists are required: Makefile and AGENTS.md, not .importlinter or extra.txt
+    assert done.stdout.splitlines() == ["AGENTS.md:1: files: missing", "quality-profile.toml:1: files: missing"]
+
+
+def test_pin_ahead_is_quiet(tmp_path) -> None:
+    root, manifest = make_setup(tmp_path, quality="v4.10.0", template="3.2.0")
+    done = run_setup(manifest, root)
+    assert (done.returncode, done.stdout) == (0, "")
+
+
+def test_bad_pin_is_a_finding(tmp_path) -> None:
+    root, manifest = make_setup(tmp_path, quality="latest")
+    done = run_setup(manifest, root)
+    assert done.returncode == 1
+    assert done.stdout == "Makefile:8: versions: QUALITY_VERSION latest is not a version\n"
+
+
+def test_bad_manifest_exits_2(tmp_path) -> None:
+    root, manifest = make_setup(tmp_path)
+    manifest.write_text("{not json", encoding="utf-8")
+    done = run_setup(manifest, root)
+    assert done.returncode == 2 and done.stdout == ""
+    assert "manifest" in done.stderr
+    manifest.write_text('{"version": "1"}', encoding="utf-8")
+    assert run_setup(manifest, root).returncode == 2

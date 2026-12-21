@@ -37,7 +37,7 @@ templates and prose are outside the index. No HIGH or CRITICAL. Tests are in
   (generated: `quality/setup-manifest.json`)
   Tests: `test_manifest_is_fresh` (INV-5), `test_manifest_keys_and_exclusions`. Done when: `make
   bundles` writes it and both pass.
-- [ ] 2.2 Files and pins · D-4 · DEC-7 · small 80
+- [x] 2.2 Files and pins · D-4 · DEC-7 · small 80
   Files: Q`check_setup.py`, T
   Tests: `test_older_repo_one_line_each`, `test_current_repo_is_silent` (INV-4),
   `test_no_profile_uses_common_files`, `test_pin_ahead_is_quiet`, `test_bad_pin_is_a_finding`,
