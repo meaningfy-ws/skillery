@@ -119,7 +119,7 @@ lines outside tests and docs.
   Steps: tests first: `test_template_headers_match_schema`, and the check on a Standard scaffold's
   rendered `architecture/` is silent; then the two rows with D-7's cells, word for word.
   Keep: no other table and no `readers.txt` ships. Done when: both tests pass.
-- [ ] 3.3 Move the index page and ADR-0001 · D-7 · D-8 · DEC-1 · DEC-6 · small 60
+- [x] 3.3 Move the index page and ADR-0001 · D-7 · D-8 · DEC-1 · DEC-6 · small 60
   Files: `A/pages/index.adoc`, `A/pages/decisions/adr-0001-record-architecture-decisions.adoc`,
   `tests/test_project_setup_templates.py`
   Steps: test first: no scaffolded page under `docs/modules/ROOT/pages/architecture/` or `adr/`; the

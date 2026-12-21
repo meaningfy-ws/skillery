@@ -1558,6 +1558,18 @@ def test_architecture_folder_follows_the_tier_rule(tmp_path, extra, has_folder):
     assert (tmp_path / "architecture/antora.yml").is_file() is has_folder
 
 
+ARCH = TPL / "architecture/modules/architecture"
+
+
+def test_architecture_pages_live_in_the_architecture_component():
+    root_pages = TPL / "docs/modules/ROOT/pages"
+    assert not (root_pages / "architecture").exists() and not (root_pages / "adr").exists()
+    index = _text(ARCH / "pages/index.adoc")
+    assert "include::example$drivers.csv[]" in index and "include::example$decisions.csv[]" in index
+    adr = _text(ARCH / "pages/decisions/adr-0001-record-architecture-decisions.adoc")
+    assert "| Status" not in adr and "[cols=\"1,3\"]" not in adr
+
+
 @needs_bash
 def test_script_no_docs_scaffold_check_records_is_silent(tmp_path):
     _scaffold_with(tmp_path, "--assurance", "script", "--no-docs")
