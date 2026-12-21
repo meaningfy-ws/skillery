@@ -143,10 +143,10 @@ change and sees it at once; he approves, and reads the seed file and two `SC-` r
 
 ### New Capabilities
 - `product-discovery`: the brainstorm, the live prototype and its gates, screen records, the exit
-  seed.
+  seed. It also carries the screen kind and its ids for `architecture-records`' schema (DEC-4):
+  that capability is not yet in `openspec/specs/`, so no delta can modify it before it is archived.
 
 ### Modified Capabilities
-- `architecture-records`: the screen kind and its ids.
 
 ## Impact
 
