@@ -1580,6 +1580,11 @@ def test_nav_home_and_requirements_link_the_architecture_component(rel):
     assert not STALE_XREF.search(text) and "xref:architecture:" in text
 
 
+def test_no_docs_page_links_to_the_moved_pages_by_the_old_path():
+    stale = [str(p) for p in (TPL / "docs").rglob("*.adoc") if STALE_XREF.search(_text(p))]
+    assert stale == []
+
+
 @needs_bash
 def test_script_no_docs_scaffold_check_records_is_silent(tmp_path):
     _scaffold_with(tmp_path, "--assurance", "script", "--no-docs")

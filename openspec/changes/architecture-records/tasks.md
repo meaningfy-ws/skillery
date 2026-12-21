@@ -132,7 +132,7 @@ lines outside tests and docs.
   `T/docs/modules/ROOT/pages/requirements/index.adoc`
   Steps: replace each xref per D-8. Keep: link text. Done when: none of the three contains
   `xref:architecture/` or `xref:adr/`.
-- [ ] 3.5 Relink the tutorial and the how-to · D-8 · DEC-1 · small 4
+- [x] 3.5 Relink the tutorial and the how-to · D-8 · DEC-1 · small 4
   Files: `T/docs/modules/ROOT/pages/tutorials/getting-started.adoc`,
   `T/docs/modules/ROOT/pages/how-to/example-how-to.adoc`
   Steps: replace the xrefs. Keep: link text. Done when: `grep -rn "xref:architecture/\|xref:adr/"
