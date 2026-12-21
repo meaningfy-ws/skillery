@@ -79,5 +79,6 @@
 2026-12-21 · gap 3 · budget, measured after this revision: proposal 12,120 + design 16,947 + tasks 15,158 = 44,225 bytes, within VERY LARGE's 45,056; supersedes the 36,145 above · planner
 2026-12-21 · gap 4 · `evidence/clarity-gate.md` marks its earlier runs as the PLAN before the 2026-12-21 revision and lists the revised PLAN's three runs · planner
 2026-12-21 · gap 5 · D-4 names the `header` record form; D-13 marks the `RECORDS_BASE` default assumed; tests `test_unreadable_readers_list_exits_2` (2.5), `test_rdf_unreadable_table_exits_2` (2.6) · planner
+2026-12-21 · owner acceptance · 2026-12-21: the owner accepted the PLAN at 8.9/10 (run 3); the five gaps of run 3 were fixed afterwards and not re-scored · owner, 2026-12-21 (`evidence/clarity-gate.md`)
 
 ## Delivery decisions

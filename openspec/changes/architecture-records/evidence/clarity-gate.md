@@ -69,3 +69,7 @@ was followed by a revision, logged in `evidence/decisions-log.md` under its run.
 - run 1, 2026-12-21, 8.7/10, fail (independent reader, 10 gaps); revised (decisions log, "Revision after gate run 1 of the revised PLAN, 8.7").
 - run 2, 2026-12-21, 8.9/10, fail (independent reader, 11 gaps; one invariants cell tripped item 10's fail-regardless clause); revised ("Revision after gate run 2 of the revised PLAN, 8.9").
 - run 3, 2026-12-21, 8.9/10, fail (independent reader, 5 gaps; no fail-regardless clause tripped); revised ("Revision after gate run 3 of the revised PLAN, 8.9").
+
+Owner's word (clarity-gate checklist, reading the score: 8.8 to under 9): 2026-12-21: the owner
+accepted the PLAN at 8.9/10 (run 3); the five gaps of run 3 were fixed afterwards and not
+re-scored. No run 4 was made.
