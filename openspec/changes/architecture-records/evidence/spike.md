@@ -161,6 +161,23 @@ So a wrong-kind reference is the check's step 4 to find, and a list item's path 
 - How the check behaves on a project built with `--no-docs` beyond the folder existing: the check
   reads files, not the site.
 
+## Records to Turtle (task 0.1, 2026-12-21)
+
+Run in `/tmp/spike01`, linkml 1.12.1 (`uv run --with linkml==1.12.1`), kept nothing in the
+repository. A schema of Driver (`shapes` multivalued, range Decision), Decision and a tree-root
+`Records` (one inlined list per kind); two rows each; each row loaded as D-1 says (empty cells
+dropped, `shapes` split on spaces) into a `Records` instance built with `PythonGenerator`'s module;
+`linkml_runtime.dumpers.rdflib_dumper.dumps`, then rdflib parsed the Turtle.
+
+- The dumper did not raise. The graph has one `shapes` triple, `<base>DR-2 shapes <base>ADR-0001`;
+  one node per id; the query for a Driver with no `shapes` triple returned `<base>DR-1` alone.
+- The dumper reads an `identifier` as a URI or CURIE, so a bare `DR-1` raises `Unknown CURIE
+  prefix: @base`. The loader must therefore pass each id and each relation value as the full IRI
+  `<base-iri><id>`; no `prefix_map` is needed (a `prefix_map` remapping the schema's default prefix
+  moved the class and slot URIs under the base: do not pass one).
+- Verdict: the dumper holds; D-13's rdflib fallback is not needed. Task 2.6 builds each instance
+  with `<base-iri><id>` ids.
+
 ## What this decides
 
 - DEC-1: layout A', by the main session's rule; the source folder is `architecture/`.

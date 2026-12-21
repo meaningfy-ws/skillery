@@ -17,6 +17,7 @@ tests	make	test	advisory	enforced	enforced	Test tiers and the coverage gate
 gherkin-first	method	-	off	enforced	enforced	Gherkin scenarios before code
 inv-properties	method	-	off	enforced	enforced	Properties for INV- rows
 integrity-guard	make	check-integrity	off	enforced	enforced	Test and spec integrity guard
+profile	make	check-profile	enforced	enforced	enforced	Enforced checks are in CHECKS and config floors hold
 model-invariants	method	-	advisory	enforced	enforced	Model invariants on the strict Pydantic base
 contracts	method	-	off	advisory	enforced	icontract on ports and services
 inv-traceability	method	-	off	advisory	enforced	Traceability of INV- ids to code

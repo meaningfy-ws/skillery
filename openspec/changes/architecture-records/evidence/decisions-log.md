@@ -82,3 +82,5 @@
 2026-12-21 · owner acceptance · 2026-12-21: the owner accepted the PLAN at 8.9/10 (run 3); the five gaps of run 3 were fixed afterwards and not re-scored · owner, 2026-12-21 (`evidence/clarity-gate.md`)
 
 ## Delivery decisions
+
+2026-12-21 · task 0.1 · DEC-16, D-13, RISK-9 · spike passed at linkml 1.12.1: `rdflib_dumper` writes the Turtle, one `shapes` triple per id, the SPARQL query returns the one driver; the rdflib fallback is not used; ids and relation values go to the dumper as `<base-iri><id>` (`evidence/spike.md#records-to-turtle-task-01-2026-12-21`) · builder, stage 1
