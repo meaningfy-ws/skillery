@@ -35,7 +35,7 @@ Task: "INV-2: the order repository returns the order asked for, or nothing."
 - **Rule 3, what, never how.** A condition does no I/O, has no side effect and calls queries only (`BP-COMMAND-QUERY`). Keep it constant time, or mark it slow.
 - **Rule 4, blame.** A broken precondition is the caller's bug, a broken postcondition the supplier's. Input is validated once at the trust boundary (`BP-VALIDATE-AT-BOUNDARY`); a contracted body never re-tests its own precondition, and a precondition names only arguments and public queries of the port, so the caller can check it.
 - **Rule 5, contracts are inherited.** The port carries them; an implementation adds no precondition. icontract ORs an added precondition with the port's, so a stricter one is never checked and a weaker one lets a test pass a call the port refuses; only review sees it (`CC-LSP`). A condition mypy must check is a typed named function, as mypy skips a lambda's body.
-- **Rule 6, on in every test run.** Whether contracts run in production is a project decision, a `DEC-`; this skill sets no default. The switch is in `openspec/changes/contracts-in-code/evidence/spike-report.md#d-the-production-switch`. An async contract runs on `await`, not on the call.
+- **Rule 6, on in every test run.** Whether contracts run in production is a project decision, a `DEC-`; this skill sets no default. The switch is in `assets/examples.md`, *The production switch*. An async contract runs on `await`, not on the call.
 - **Rule 7, never weakened to pass a build.** Removing or loosening a contract needs a decision id (`AP-CONTRACT-WEAKENED`).
 - **Rule 8, only what a row names.** A contract is for an `INV-` row, an error-matrix row or a port. None on a concrete adapter, a private helper or a test.
 

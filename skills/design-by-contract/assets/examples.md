@@ -58,3 +58,9 @@ Without the `@snapshot`, the first call fails: the condition's `OLD` is not set.
 
 A plain `@given` test drives a contracted function and fails on its broken postcondition.
 `icontract-hypothesis` is not used: with Hypothesis 6.170.15 it breaks `import hypothesis`.
+
+## The production switch
+
+Each decorator takes `enabled=`, default `__debug__`: `python` checks, `python -O` does not, and
+`enabled=True` checks under both. `icontract.SLOW` needs the environment variable `ICONTRACT_SLOW`.
+One precondition costs about 1.5 µs per call. The default is a project's own `DEC-`.

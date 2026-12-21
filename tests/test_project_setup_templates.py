@@ -1420,3 +1420,11 @@ def test_removed_row_leaves_lists(tmp_path):  # INV-1
     assert _assure(out, env=env).returncode == 0
     rendered = _text(out / "Makefile")
     assert "check-layout" not in _list_of(rendered, "CHECKS") + _list_of(rendered, "ADVISORY")
+
+
+def test_invariants_columns():
+    """DEC-8: the PLAN template and the gate checklist name the Kind and Home columns."""
+    tmpl = (ROOT / "skills/project-setup/assets/openspec-schema/meaningfy/templates/design.md").read_text(encoding="utf-8")
+    assert "| Id | Invariant | Kind | Example (holds; breaks) | Write paths that can break it | Home | Test |" in tmpl
+    checklist = (ROOT / "skills/clarity-gate/references/clarity-gate-checklist.md").read_text(encoding="utf-8")
+    assert "*Kind*" in checklist and "*Home*" in checklist

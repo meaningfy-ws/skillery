@@ -394,7 +394,7 @@ flowchart LR
 
 ## Relations
 
-Same bundle containers as the Map, but skill boxes are now colour-coded by **purpose** (one dark shade per value) instead of uniform dark — at this many edges, colour is what makes the grouping legible without tracing every line. Two line types, not one: a **thick solid** arrow is *depends on* (118 edges, mechanically parsed from each skill's own "Delegates" text — a skill explicitly handing something off to another); a **thin dashed** arrow is *related* (262 edges, everything else in the "Related" list — weaker, a "see also" rather than a hand-off). Kept separate from the Map's classification edges — 380 relation edges plus 64 classification edges in one diagram was tried and was a long-crossing-line mess, confirmed by actually rendering it.
+Same bundle containers as the Map, but skill boxes are now colour-coded by **purpose** (one dark shade per value) instead of uniform dark — at this many edges, colour is what makes the grouping legible without tracing every line. Two line types, not one: a **thick solid** arrow is *depends on* (118 edges, mechanically parsed from each skill's own "Delegates" text — a skill explicitly handing something off to another); a **thin dashed** arrow is *related* (264 edges, everything else in the "Related" list — weaker, a "see also" rather than a hand-off). Kept separate from the Map's classification edges — 382 relation edges plus 64 classification edges in one diagram was tried and was a long-crossing-line mess, confirmed by actually rendering it.
 
 ```mermaid
 %%{init: {'flowchart': {'nodeSpacing': 12, 'rankSpacing': 45, 'curve': 'basis'}}}%%
@@ -632,6 +632,7 @@ flowchart LR
   s_corpus_repository -.-> s_rulebook
   s_corpus_repository -.-> s_project_setup
   s_corpus_repository -.-> s_technical_writing
+  s_cosmic_python -.-> s_design_by_contract
   s_cosmic_python -.-> s_meaningfy_code_review
   s_cosmic_python -.-> s_ci_cd_delivery
   s_cosmic_python -.-> s_epic_delivery
@@ -704,6 +705,7 @@ flowchart LR
   s_living_specification -.-> s_epic_planning
   s_living_specification -.-> s_spec_stewardship
   s_meaningfy_code_review -.-> s_cosmic_python
+  s_meaningfy_code_review -.-> s_design_by_contract
   s_meaningfy_code_review -.-> s_guardrails
   s_meaningfy_code_review -.-> s_meaningfy_git_workflow
   s_meaningfy_code_review -.-> s_epic_delivery
@@ -1023,9 +1025,9 @@ The delivery / developer role: the spine build loop (epic-planning, spec-steward
 | [`spec-stewardship`](../skills/spec-stewardship/SKILL.md) | Steward the living specs after an EPIC is authored: archive completed changes, merge spec deltas into specs/, groom the durable store. | `software-development` | `coding` | `spec-driven` | `shape` | `stable` | `practice` | `epic-planning`, `clarity-gate` | `epic-planning`, `epic-delivery`, `clarity-gate`, `bdd-gherkin` |
 | [`clarity-gate`](../skills/clarity-gate/SKILL.md) | Quality gate for specifications before they drive implementation. | `software-development` | `cross-cutting` | `generic` | `shape` | `stable` | `practice` | — | `epic-planning`, `bdd-gherkin`, `spec-stewardship`, `guardrails`, `stream-coding`, `technical-writing` |
 | [`bdd-gherkin`](../skills/bdd-gherkin/SKILL.md) | Write BDD Gherkin feature files and fabricate test data from a specification. | `software-development` | `coding` | `generic` | `verify` | `stable` | `practice` | — | `architecture`, `epic-planning`, `epic-delivery`, `clarity-gate`, `spec-stewardship`, `cosmic-python`, `ui-testing` |
-| [`meaningfy-code-review`](../skills/meaningfy-code-review/SKILL.md) | The Meaningfy pre-PR review: its modes, lenses and dispatch contract, and a catalogue-complete procedure over the cosmic-python region each lens owns. | `software-development` | `coding` | `python` | `verify` | `stable` | `practice` | — | `cosmic-python`, `guardrails`, `meaningfy-git-workflow`, `epic-delivery`, `code-review` |
+| [`meaningfy-code-review`](../skills/meaningfy-code-review/SKILL.md) | The Meaningfy pre-PR review: its modes, lenses and dispatch contract, and a catalogue-complete procedure over the cosmic-python region each lens owns. | `software-development` | `coding` | `python` | `verify` | `stable` | `practice` | — | `cosmic-python`, `design-by-contract`, `guardrails`, `meaningfy-git-workflow`, `epic-delivery`, `code-review` |
 | [`stage-check`](../skills/stage-check/SKILL.md) | Use when checking a finished delivery stage or briefing its checker: 'check this stage against its briefs', 'four-eyes pass', 'stage verdict'. | `quality` | `coding` | `spec-driven` | `verify` | `experimental` | `policy` | — | `epic-delivery`, `meaningfy-code-review`, `bdd-gherkin`, `guardrails` |
-| [`cosmic-python`](../skills/cosmic-python/SKILL.md) | Clean Architecture and Cosmic Python guidance for layered, well-tested Python systems. | `software-development` | `coding` | `python` | `build` | `stable` | `practice` | `test-driven-development`, `architecture`, `conceptual-modelling`, `linkml-engineering`, `project-setup`, `bdd-gherkin`, `ui-testing`, `meaningfy-git-workflow`, `guardrails` | `meaningfy-code-review`, `ci-cd-delivery`, `epic-delivery` |
+| [`cosmic-python`](../skills/cosmic-python/SKILL.md) | Clean Architecture and Cosmic Python guidance for layered, well-tested Python systems. | `software-development` | `coding` | `python` | `build` | `stable` | `practice` | `test-driven-development`, `architecture`, `conceptual-modelling`, `linkml-engineering`, `project-setup`, `bdd-gherkin`, `ui-testing`, `meaningfy-git-workflow`, `guardrails` | `design-by-contract`, `meaningfy-code-review`, `ci-cd-delivery`, `epic-delivery` |
 | [`design-by-contract`](../skills/design-by-contract/SKILL.md) | Use when a task names an INV- row or a port and a Python contract (precondition, postcondition, class invariant) must be placed in code: 'add a postcondition for INV-3', 'where does this invariant live'. | `software-development` | `coding` | `python` | `build` | `experimental` | `practice` | — | `cosmic-python`, `epic-planning`, `meaningfy-code-review`, `test-strategy` |
 | [`test-suite-care`](../skills/test-suite-care/SKILL.md) | Use when a test suite has grown slow or large and must shrink without losing a specified feature: 'our tests take too long', 'which tests can we drop'. | `quality` | `coding` | `generic` | `verify` | `experimental` | `practice` | — | `cosmic-python`, `test-strategy`, `project-setup`, `epic-delivery`, `bdd-gherkin`, `ui-testing` |
 | [`ui-testing`](../skills/ui-testing/SKILL.md) | Use when you write, fix or review UI, end-to-end, Cypress or Playwright tests: 'write a Playwright test for the login page', flaky waits, accessibility checks. | `quality` | `coding` | `generic` | `verify` | `experimental` | `practice` | `bdd-gherkin`, `cosmic-python`, `meaningfy-code-review`, `test-suite-care`, `test-strategy` | `bdd-gherkin`, `cosmic-python`, `test-suite-care`, `test-strategy`, `meaningfy-code-review` |
