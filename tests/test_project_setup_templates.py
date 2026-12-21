@@ -1592,6 +1592,23 @@ def test_playbooks_and_workflow_carry_the_architecture_start_path():
     assert _text(TPL / "ci/docs.yaml.tmpl").count("architecture/**") == 1
 
 
+def _make_list(makefile: str, name: str) -> list[str]:
+    return re.search(rf"^{name} = (.*)$", makefile, re.M).group(1).split()
+
+
+@needs_bash
+@pytest.mark.parametrize(
+    ("tier", "in_checks"), [("script", False), ("standard", True), ("critical", True)]
+)
+def test_check_records_is_registered_by_tier(tmp_path, tier, in_checks):
+    _scaffold_with(tmp_path, "--assurance", tier, "--no-docs")
+    makefile = _text(tmp_path / "Makefile")
+    assert ("check-records" in _make_list(makefile, "CHECKS")) is in_checks
+    assert "check-records" not in _make_list(makefile, "ADVISORY")
+    assert re.search(r"^check-records:", makefile, re.M) and re.search(r"^records-rdf:", makefile, re.M)
+    assert "RECORDS_BASE ?= https://example.org/orders/architecture/" in makefile
+
+
 @needs_bash
 def test_script_no_docs_scaffold_check_records_is_silent(tmp_path):
     _scaffold_with(tmp_path, "--assurance", "script", "--no-docs")

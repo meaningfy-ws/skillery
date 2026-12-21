@@ -143,7 +143,7 @@ lines outside tests and docs.
   Steps: `start_path: docs` becomes `start_paths: [docs, architecture]`; the path filter adds
   `architecture/**`. Keep: the url lines, other triggers. Done when: `grep -c "start_paths: \[docs,
   architecture\]"` gives 1 in each playbook and `grep -c "architecture/\*\*"` gives 1 in the workflow.
-- [ ] 3.7 Register the check · D-5 · D-13 · DEC-7 · small 25
+- [x] 3.7 Register the check · D-5 · D-13 · DEC-7 · small 25
   Files: `skills/assurance-profile/assets/tiers.tsv`, `T/root/Makefile.tmpl`,
   `tests/test_project_setup_templates.py`
   Steps: test first: a Script scaffold's Makefile has `check-records` in neither `CHECKS` nor

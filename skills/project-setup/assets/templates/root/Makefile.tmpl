@@ -275,6 +275,19 @@ check-integrity: ## Check that no test, scenario, contract or gate was weakened 
 	@ python3 scripts/quality/check_test_integrity.py $(BASE)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) No test, scenario, contract or gate was weakened$(END_BUILD_PRINT)"
 
+.PHONY: check-records records-rdf
+
+check-records: quality-fetch ## Check the architecture record tables against their schema
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the architecture records$(END_BUILD_PRINT)"
+	@ uv run python scripts/quality/check_records.py architecture $(QUALITY_DIR)/architecture-records/records.yaml
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The architecture records pass$(END_BUILD_PRINT)"
+
+RECORDS_BASE ?= https://example.org/<<PROJECT_SLUG>>/architecture/
+records-rdf: check-records ## Render the architecture records as Turtle
+	@ mkdir -p build
+	@ uv run python scripts/quality/render_records.py architecture \
+	  $(QUALITY_DIR)/architecture-records/records.yaml $(RECORDS_BASE) build/architecture.ttl
+
 .PHONY: check-profile
 
 check-profile: ## Check that the enforced checks are in CHECKS and the config floors hold (quality-profile.toml)

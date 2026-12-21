@@ -13,6 +13,7 @@ semgrep	make	check-semgrep	advisory	enforced	enforced	Shared Semgrep rules
 layout	make	check-layout	off	enforced	enforced	Banned file names
 makefile	make	check-makefile	off	enforced	enforced	Makefile hygiene
 spine	make	validate-spine	off	enforced	enforced	The openspec/ spine and the clarity gate
+records	make	check-records	off	enforced	enforced	Architecture records against their schema
 tests	make	test	advisory	enforced	enforced	Test tiers and the coverage gate
 gherkin-first	method	-	off	enforced	enforced	Gherkin scenarios before code
 inv-properties	method	-	off	enforced	enforced	Properties for INV- rows
