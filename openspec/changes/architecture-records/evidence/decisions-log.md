@@ -72,4 +72,12 @@
 2026-12-21 · gap 5 · D-7's shipped cells: `title`, `source`, `shapes`, `file` and the empty `level` from the scaffold's index page and ADR-0001; `confirmation_strength` and `confirmation` assumed (no template holds a Confirmation) · planner
 2026-12-21 · gaps 1, 3, 6 to 9, 11 · INV-7's paths cell bare `none`; DEC-2 names the direction; every fixture driver's `shapes` stated; the use case scenario's title; six stages, groups 0 to 5; two lines in `living-specification`; spec and Open Questions anchored; the duplicate `DR-1` appended in task 2.3 as in the spec; the Demo reads this repository's schema, as the feature does · planner
 
+## Revision after gate run 3 of the revised PLAN, 8.9
+
+2026-12-21 · gap 1 · task 5.1, the feature and the Demo run `check_records.py` and `render_records.py` directly against this repository's `quality/architecture-records/records.yaml`; no `make` target; `QUALITY_DIR` is never pointed at the repository (`quality-fetch` deletes it on a version difference) · planner
+2026-12-21 · gap 2 · task 3.1 asserts a Script scaffold with docs has `architecture/`; no spec scenario added (the spec's form asks one scenario per requirement, and the requirement has two) · planner
+2026-12-21 · gap 3 · budget, measured after this revision: proposal 12,120 + design 16,947 + tasks 15,158 = 44,225 bytes, within VERY LARGE's 45,056; supersedes the 36,145 above · planner
+2026-12-21 · gap 4 · `evidence/clarity-gate.md` marks its earlier runs as the PLAN before the 2026-12-21 revision and lists the revised PLAN's three runs · planner
+2026-12-21 · gap 5 · D-4 names the `header` record form; D-13 marks the `RECORDS_BASE` default assumed; tests `test_unreadable_readers_list_exits_2` (2.5), `test_rdf_unreadable_table_exits_2` (2.6) · planner
+
 ## Delivery decisions

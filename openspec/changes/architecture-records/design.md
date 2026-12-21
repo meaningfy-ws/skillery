@@ -68,7 +68,8 @@ ADR file keeps no status table.
 
 ### D-4 Output and exit
 One line per failure, `<table>: <record>: <field>: <message>`, where record is the id, or
-`row <n>` (data rows from 1) when the id is missing or the cells outnumber the header; exit 1. Nothing and exit 0 when all pass.
+`row <n>` (data rows from 1) when the id is missing or the cells outnumber the header, or
+`header` for a header cell (`<table>: header: <cell>: <message>`); exit 1. Nothing and exit 0 when all pass.
 Exit 2 with one line for a setup error (Error matrix). Read only: safe to rerun.
 
 ### D-5 Arguments and target
@@ -143,6 +144,7 @@ records-rdf: check-records ## Render the architecture records as Turtle
 	  $(QUALITY_DIR)/architecture-records/records.yaml $(RECORDS_BASE) build/architecture.ttl
 ```
 
+The `RECORDS_BASE` default is assumed (a planner placeholder, no source gives one).
 `build/` is in the scaffold's `.gitignore`. A project sets its base by editing the line or by
 `make records-rdf RECORDS_BASE=<iri>`. The schema's own `id` is DEC-9's.
 

@@ -88,7 +88,8 @@ lines outside tests and docs.
   `test_reader_not_on_list_fails` (DR-3's `read_by` becomes `epic-planner`),
   `test_appended_row_unknown_reader_fails` (a DR-8 row appended, present, read by `Nobody Listed`),
   `test_reader_removed_from_list_fails` (DR-3's reader's line deleted),
-  `test_no_readers_list_fails` (list removed: one line per row with a `read_by`); then step 5.
+  `test_no_readers_list_fails` (list removed: one line per row with a `read_by`),
+  `test_unreadable_readers_list_exits_2` (a non-UTF-8 `readers.txt`: one line, exit 2); then step 5.
   Keep: 2.2 and 2.3 green. Done when: `proposal.md#success-measure`'s seven cases give 7 of 7.
 - [ ] 2.6 Render the records as RDF · D-13 · DEC-16 · INV-7 · small 60
   Files: `tests/test_render_records.py`, `T/quality/render_records.py`
@@ -98,7 +99,8 @@ lines outside tests and docs.
   object is `<https://example.org/sample/architecture/ADR-0001>`); `test_rdf_one_node_per_id` (DR-7
   once, status present); `test_rdf_planned_row_alone` (DR-7's present row removed: DR-7 once,
   planned); a copy failing the check exits 1 and writes nothing; exit 2 and no file under
-  `python -S` and for an `<out.ttl>` in a missing folder. Then the script, by spike 0.1's verdict.
+  `python -S` and for an `<out.ttl>` in a missing folder; `test_rdf_unreadable_table_exits_2` (a
+  non-UTF-8 `drivers.csv`: exit 2, no file). Then the script, by spike 0.1's verdict.
   Keep: 2.2 to 2.5 green. Done when: the tests pass in CI, none skipped.
 
 ## 3. Templates and wiring
@@ -108,7 +110,7 @@ lines outside tests and docs.
   `T/architecture/antora.yml`
   Steps: tests first: a Standard scaffold has `architecture/antora.yml` with `docs/antora.yml`'s
   `name` and `version`, and `scripts/quality/check_records.py` and `render_records.py`; a Standard
-  `--no-docs` scaffold has `architecture/`, a Script `--no-docs` one has none and
+  `--no-docs` scaffold has `architecture/`, a Script scaffold with docs has `architecture/`, a Script `--no-docs` one has none and
   `scripts/quality/check_records.py architecture` with this repository's `records.yaml`, run in it,
   prints nothing and exits 0. Then the descriptor, exactly `name: <<PROJECT_SLUG>>` and `version: '~'` (one component, so `xref:architecture:` resolves), the render loop per D-6, the script lines under `CODE=1`.
   Keep: every other pillar's output. Done when: the tests pass.
@@ -179,9 +181,13 @@ lines outside tests and docs.
 - [ ] 5.1 Run the demo · DEC-6 · DEC-13 · small 0
   Files: `tests/manual/architecture-records.feature` (from `features/`), `evidence/acceptance.md`,
   `evidence/decisions-log.md`
-  Steps: copy the `@manual` feature to `tests/manual/`; run its scenarios: scaffold a Standard sample in `/tmp`; build its site with Antora 3.1 and
-  `--log-failure-level=warn`; run the check against the repo's `records.yaml` (silent), add a
-  driver citing `ADR-0099` (one line); remove it, run `make records-rdf` and 2.6's query; link the pull request's `validate` run with
+  Steps: copy the `@manual` feature to `tests/manual/`; run its scenarios: scaffold a Standard sample `s` in `/tmp`; build its site with Antora 3.1 and
+  `--log-failure-level=warn`; in `s`, with `R` this repository's `quality/architecture-records/records.yaml`
+  (the scaffold's pin predates it; `QUALITY_DIR` is never pointed at the repository), run
+  `uv run python scripts/quality/check_records.py architecture R` (silent), add a driver citing
+  `ADR-0099` (one line); remove it, run `mkdir -p build` and `uv run python
+  scripts/quality/render_records.py architecture R https://example.org/s/architecture/
+  build/architecture.ttl`, then 2.6's query; link the pull request's `validate` run with
   `tests/test_check_records.py` passed at linkml 1.12.1; log `assurance-profile/choose-tier`
   (`tools/scenario_run.py affected`, for `tiers.tsv`) as not run: no spend without the owner's
   dated acceptance.

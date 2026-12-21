@@ -48,10 +48,11 @@ general: a change to the method and its project templates, none of the three def
 ## Demo
 
 The `@manual` feature `features/architecture-records.feature`, run in task 5.1: the owner scaffolds a Standard-tier sample project, builds its site and sees the drivers table
-rendered from `architecture/`; with the check and render reading this repository's schema (a
-scaffold's pin predates it until release, `design.md#risks--trade-offs`), he adds a driver that
-cites `ADR-0099`, runs the check and reads one line naming that row; the render and one query list
-the drivers that shape no decision.
+rendered from `architecture/`; he adds a driver that cites `ADR-0099`, runs the check script and
+reads one line naming that row; the render script and one query list the drivers that shape no
+decision. Both scripts run directly against this repository's
+`quality/architecture-records/records.yaml`, since a scaffold's pin predates it
+(`design.md#risks--trade-offs`); `QUALITY_DIR` is never pointed at the repository (task 5.1).
 
 ## Key decisions
 

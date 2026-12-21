@@ -8,7 +8,8 @@ Feature: The owner reads the records in the site, sees a dangling reference reje
 
   Background:
     Given a Standard-tier sample project scaffolded in /tmp from this repository
-    And its check and render read this repository's quality/architecture-records/records.yaml
+    And scripts/quality/check_records.py and render_records.py are run directly against this repository's quality/architecture-records/records.yaml, as task 5.1 gives them
+    And QUALITY_DIR is never pointed at the repository
 
   Scenario: The site shows the drivers table from the source folder
     When the owner builds its site with Antora 3.1 and --log-failure-level=warn
@@ -17,11 +18,11 @@ Feature: The owner reads the records in the site, sees a dangling reference reje
 
   Scenario: A dangling reference is rejected in one line
     Given the owner adds a driver whose shapes cell cites ADR-0099
-    When he runs the check
+    When he runs the check script
     Then it prints one line naming drivers.csv, that driver and shapes
     And it exits 1
 
   Scenario: A walkthrough question is answered by a query
-    Given the added driver is removed and the check prints nothing
-    When he renders the records as Turtle and runs the query for drivers that shape no decision
+    Given the added driver is removed and the check script prints nothing
+    When he runs the render script and the query for drivers that shape no decision
     Then the query lists exactly the drivers whose shapes cell is empty
