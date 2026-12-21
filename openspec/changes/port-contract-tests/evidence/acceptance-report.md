@@ -13,10 +13,10 @@ exceptions they may raise, and the suite proves each one.
 
 ## 2. What was done
 
-- **Stage 1**, PR [#799](https://github.com/meaningfy-ws/agent-skills/pull/799): the check script
+- **Stage 1**, PR [#799](https://github.com/meaningfy-ws/skillery/pull/799): the check script
   `check_port_contracts.py` (finds ports, shared suites, implementations and named exceptions) with
   its tests.
-- **Stage 2**, PR [#803](https://github.com/meaningfy-ws/agent-skills/pull/803): the check entered
+- **Stage 2**, PR [#803](https://github.com/meaningfy-ws/skillery/pull/803): the check entered
   the assurance profile (the per-project table of which checks block, report or are off) as the
   `make check-port-contracts` target; the scaffold script installs it; rule 5 of the testing
   checklist was rewritten; `CHANGELOG.md` has a line.
