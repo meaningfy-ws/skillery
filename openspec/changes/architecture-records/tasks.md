@@ -49,7 +49,7 @@ lines outside tests and docs.
 
 ## 2. Check
 
-- [ ] 2.1 Install LinkML in CI · D-10 · DEC-13 · RISK-7 · small 2
+- [x] 2.1 Install LinkML in CI · D-10 · DEC-13 · RISK-7 · small 2
   Files: `.github/workflows/validate.yml`
   Steps: add `linkml==1.12.1` to the `pip install` line; the comment above it names the reasoning
   engines alone as not installed. Keep: every other step. Done when: `grep -c "linkml==1.12.1"
