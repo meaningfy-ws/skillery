@@ -7,7 +7,8 @@ default, shown to the owner**.
 ## What was read
 
 - Seeds: `seeds/handover-modelling-architecture.md` and `seeds/handover-living-specification.md`
-  (pointers; the sections used are listed in each); `seeds/session-brief.md`.
+  (full texts since 2026-12-21, when the owner published them here; pointers before that);
+  `seeds/handover.md` (the coding handover, added the same day); `seeds/session-brief.md`.
 - Skills: `architecture` (`SKILL.md`, `references/architecture-index-page.md`, the headings of
   `business-requirements-to-architecture.md` and `use-cases-cockburn.md`, `assets/ADR_TEMPLATE.md`,
   `assets/use-case-template-blue.adoc`); `epic-planning` (`SKILL.md`, `references/seed-intake.md`,
