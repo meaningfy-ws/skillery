@@ -1,0 +1,112 @@
+id: https://github.com/meaningfy-ws/skillery/quality/architecture-records/
+name: architecture_records
+title: Architecture records
+description: >-
+  The one schema of the architecture records: a Driver, a Decision and the other kinds are rows of
+  CSV tables under an architecture folder. The check validates each row against its class; it
+  names no file.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  arch: https://github.com/meaningfy-ws/skillery/quality/architecture-records/
+default_prefix: arch
+default_range: string
+imports:
+  - linkml:types
+
+enums:
+  Status:
+    description: Where the record stands, as `living-specification` defines the three.
+    permissible_values:
+      draft:
+      planned:
+      present:
+  ConfirmationStrength:
+    description: How the confirmation was obtained.
+    permissible_values:
+      generated:
+      checked:
+      reviewed:
+
+slots:
+  id:
+    identifier: true
+    description: The record's identifier; each class gives it a pattern.
+  title:
+    description: One sentence naming the record.
+    required: true
+  status:
+    range: Status
+    required: true
+  realised_by:
+    description: The change that realises a planned record, in kebab-case.
+    pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+  read_by:
+    description: The person who read the record.
+  read_on:
+    description: The date the record was read.
+    range: date
+  confirmation_strength:
+    range: ConfirmationStrength
+    required: true
+  confirmation:
+    description: The command or test that confirms the record, or the reason when it is reviewed.
+    required: true
+  source:
+    description: Who or what said so.
+
+classes:
+  Record:
+    abstract: true
+    description: What every record row carries.
+    slots:
+      - id
+      - title
+      - status
+      - realised_by
+      - read_by
+      - read_on
+      - confirmation_strength
+      - confirmation
+    rules:
+      - description: A planned record names the change that realises it and who read it, and when.
+        preconditions:
+          slot_conditions:
+            status:
+              equals_string: planned
+        postconditions:
+          slot_conditions:
+            realised_by:
+              required: true
+            read_by:
+              required: true
+            read_on:
+              required: true
+      - description: A present record names who read it, and when.
+        preconditions:
+          slot_conditions:
+            status:
+              equals_string: present
+        postconditions:
+          slot_conditions:
+            read_by:
+              required: true
+            read_on:
+              required: true
+
+  Driver:
+    is_a: Record
+    description: A quality, constraint or goal the design must meet.
+    slots:
+      - source
+    slot_usage:
+      id:
+        pattern: '^DR-[0-9]+$'
+
+  Records:
+    tree_root: true
+    description: All the records of a project, one list per kind.
+    attributes:
+      drivers:
+        range: Driver
+        multivalued: true
+        inlined_as_list: true
