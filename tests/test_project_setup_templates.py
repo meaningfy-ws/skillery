@@ -1486,6 +1486,45 @@ def test_registry_copy_change_is_read(tmp_path):  # INV-1
     assert "extra: check-extra is enforced (standard) but not in CHECKS" in done.stdout + done.stderr
 
 
+# ---- conformance-and-drift 2.6: check-setup is installed, on demand and in no gate list -------------
+
+
+@needs_bash
+@needs_make
+@pytest.mark.parametrize("tier", ["script", "standard", "critical"])
+def test_check_setup_in_no_list(tmp_path, tier):  # INV-3
+    assert _assure(tmp_path, "--assurance", tier).returncode == 0
+    makefile = (tmp_path / "Makefile").read_text(encoding="utf-8")
+    assert "check-setup" not in _list_of(makefile, "CHECKS") + _list_of(makefile, "ADVISORY")
+    assert "check-setup" not in (ROOT / "skills/assurance-profile/assets/tiers.tsv").read_text(encoding="utf-8")
+    assert re.search(r"^check-setup:", makefile, re.M)
+    for name, source in (("check_setup.py", "skills/project-setup/assets/templates/quality/check_setup.py"),
+                         ("setup-rubric.tsv", "skills/assurance-profile/assets/setup-rubric.tsv")):
+        assert (tmp_path / "scripts/quality" / name).read_bytes() == (ROOT / source).read_bytes()
+
+
+@needs_bash
+@needs_make
+def test_check_setup_offline_exits_2(tmp_path):
+    assert _assure(tmp_path).returncode == 0
+    done = subprocess.run(["make", "check-setup", "SETUP_MANIFEST_URL=file:///absent"], cwd=tmp_path,
+                          capture_output=True, text=True, timeout=60)
+    assert done.returncode == 2
+    assert "file:///absent" in done.stdout + done.stderr
+
+
+@needs_bash
+@needs_make
+def test_check_setup_flags_pass_through(tmp_path):
+    assert _assure(tmp_path).returncode == 0
+    manifest = ROOT / "quality/setup-manifest.json"
+    done = subprocess.run(["make", "check-setup", f"SETUP_MANIFEST_URL=file://{manifest}", "FAN=1", "RUBRIC=1"],
+                          cwd=tmp_path, capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "fan: orders/commons: in 0, out 0" in done.stdout.splitlines()
+    assert len([line for line in done.stdout.splitlines() if line.startswith("rubric: ")]) == 16
+
+
 def test_invariants_columns():
     """DEC-8: the PLAN template and the gate checklist name the Kind and Home columns."""
     tmpl = (ROOT / "skills/project-setup/assets/openspec-schema/meaningfy/templates/design.md").read_text(encoding="utf-8")

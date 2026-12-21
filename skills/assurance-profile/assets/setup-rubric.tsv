@@ -1,0 +1,20 @@
+# The gap rubric: how a scaffolded repository is rated against the scaffold. `make check-setup RUBRIC=1` prints it (installed as scripts/quality/setup-rubric.tsv).
+# Fields, tab-separated: id source conformant
+# source: `person` (rate by hand as conformant, partial or missing) or `profile:<registry id>` (the profile check rates it).
+# conformant: what a conformant repository looks like. Blank and `#` lines are ignored.
+layout	person	no `/src` folder; the package sits at the repository root
+pyproject	person	no `[tool.*]` sprawl; uv with `uv.lock`, not Poetry
+root-configs	person	the tool configs sit at the root
+lint	person	Ruff, not black, isort, flake8 or pylint
+tests	person	tiers, marker hook, pytest-bdd, coverage gate
+architecture	person	`.importlinter` runs in CI
+agent-files	person	AGENTS.md canonical and CLAUDE.md a thin pointer (D8)
+spine	person	pinned schema and commands
+memory	person	`MEMORY.md` is an index of at most 200 lines
+docs	person	Antora buckets
+infra	person	root, multistage non-root, layered env
+ci	person	a light lint on `make`; the heavy `check-all` is local
+versions	person	`requires-python` bound; Ruff and mypy track it
+type-strictness	profile:strict-types	mypy strict as the tier requires
+contracts	profile:contracts	contract checks as the tier requires
+test-integrity	profile:integrity-guard	the test-integrity guard as the tier requires
