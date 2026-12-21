@@ -15,7 +15,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 3 | [`conformance-and-drift`](../../openspec/changes/conformance-and-drift/proposal.md) | — | `integrity-guard` | delivering stage 2 of 3 | — | A project is checked against its assurance profile, and setup drift is reported. |
+| 3 | [`conformance-and-drift`](../../openspec/changes/conformance-and-drift/proposal.md) | — | `integrity-guard` | delivering stage 3 of 3 | — | A project is checked against its assurance profile, and setup drift is reported. |
 | 4 | [`rules-to-checks`](../../openspec/changes/rules-to-checks/proposal.md) | MEDIUM | `contracts-in-code`, `port-contract-tests` | gated 8.9 | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
 
 ### Implemented EPICs
@@ -85,7 +85,7 @@ flowchart LR
     n0["assurance-profile<br/>archived 2026-12-20"]
     n1["integrity-guard<br/>archived 2026-12-20"]
     n2["port-contract-tests<br/>archived 2026-12-21"]
-    n3["conformance-and-drift<br/>delivering stage 2 of 3"]
+    n3["conformance-and-drift<br/>delivering stage 3 of 3"]
     n4["contracts-in-code<br/>archived 2026-12-21"]
     n5["rules-to-checks<br/>gated 8.9"]
   end
@@ -141,7 +141,7 @@ gantt
   assurance-profile · archived 2026-12-20 :done, t0, 0, 1d
   integrity-guard · archived 2026-12-20 :done, t1, 86400, 3d
   port-contract-tests · archived 2026-12-21 :done, t2, 86400, 1d
-  conformance-and-drift · delivering stage 2 of 3 :active, t3, 345600, 1d
+  conformance-and-drift · delivering stage 3 of 3 :active, t3, 345600, 1d
   contracts-in-code · archived 2026-12-21 :done, t4, 345600, 1d
   rules-to-checks · gated 8.9 :t5, 432000, 3d
   section One source for requirements and architecture
