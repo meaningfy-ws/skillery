@@ -91,7 +91,7 @@ lines outside tests and docs.
   `test_no_readers_list_fails` (list removed: one line per row with a `read_by`),
   `test_unreadable_readers_list_exits_2` (a non-UTF-8 `readers.txt`: one line, exit 2); then step 5.
   Keep: 2.2 and 2.3 green. Done when: `proposal.md#success-measure`'s seven cases give 7 of 7.
-- [ ] 2.6 Render the records as RDF · D-13 · DEC-16 · INV-7 · small 60
+- [x] 2.6 Render the records as RDF · D-13 · DEC-16 · INV-7 · small 60
   Files: `tests/test_render_records.py`, `T/quality/render_records.py`
   Steps: tests first, on `F/architecture`, base IRI `https://example.org/sample/architecture/`:
   `test_rdf_answers_driver_without_decision` (rdflib parses the output; a SPARQL query for drivers
