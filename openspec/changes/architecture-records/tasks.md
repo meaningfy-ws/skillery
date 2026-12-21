@@ -21,7 +21,7 @@ lines outside tests and docs.
 
 ## 1. Schema and the sample project
 
-- [ ] 1.1 Write the schema core and the Driver class · D-3 · DEC-2 · DEC-3 · DEC-9 · DEC-10 · small 80
+- [x] 1.1 Write the schema core and the Driver class · D-3 · DEC-2 · DEC-3 · DEC-9 · DEC-10 · small 80
   Files: `quality/architecture-records/records.yaml`, `quality/README.md`, `E/drivers.csv`
   Steps: first a valid `drivers.csv`: DR-1 draft with no reader, DR-3 to DR-7 present with a
   reader, DR-2 and a second DR-7 planned by `add-rate-limit`, with a reader; `shapes` is
@@ -31,18 +31,18 @@ lines outside tests and docs.
   README row. Keep: every other `quality/` file. Done when: `linkml-validate
   quality/architecture-records/records.yaml` (no `-s`: the schema against the metamodel) reports
   no issues and `make lint` passes.
-- [ ] 1.2 Add Decision and UseCase · D-3 · DEC-2 · DEC-3 · DEC-13 · INV-8 · small 45
+- [x] 1.2 Add Decision and UseCase · D-3 · DEC-2 · DEC-3 · DEC-13 · INV-8 · small 45
   Files: `records.yaml`, `E/decisions.csv`, `E/use-cases.csv`
   Steps: valid rows first (ADR-0001 present; UC-W1 and UC-B1.1, both with `file`
   `architecture/use-cases/process-request/spec.md`, UC-B1.1 `refines` UC-W1); then the classes.
   Later EPICs extend `F` (the use case file comes with `use-case-requirements`). `refines` with
   D-3's item pattern and UseCase class rule. Keep: Driver.
   Done when: as 1.1's `linkml-validate`.
-- [ ] 1.3 Add Contract and Component · D-3 · DEC-2 · DEC-3 · small 35
+- [x] 1.3 Add Contract and Component · D-3 · DEC-2 · DEC-3 · small 35
   Files: `records.yaml`, `E/contracts.csv`, `E/components.csv`
   Steps: valid rows first (CT-1; C-1, C-2 depending on C-1); then the classes.
   Keep: the classes of 1.1 and 1.2. Done when: as 1.2.
-- [ ] 1.4 Add Risk and CrossCuttingRule · D-3 · DEC-2 · DEC-3 · small 30
+- [x] 1.4 Add Risk and CrossCuttingRule · D-3 · DEC-2 · DEC-3 · small 30
   Files: `records.yaml`, `E/risks.csv`, `E/rules.csv`
   Steps: valid rows first (RK-1, XC-1); then the classes.
   Keep: the other classes. Done when: as 1.2.
