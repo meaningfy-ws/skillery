@@ -1,6 +1,6 @@
 ---
 name: design-by-contract
-description: "Use when a task names an INV- row, a port or its fake and a Python contract (pre-, postcondition, invariant) must be placed or kept: 'postcondition for INV-3', 'a fake returns the wrong object, which contract catches it', 'an adapter adds a precondition'. Not layers (cosmic-python) or legal ones (contract-practice)."
+description: "Use when a task names an INV- row or a port and a Python contract (precondition, postcondition, class invariant) must be placed in code: 'add a postcondition for INV-3', 'where does this invariant live'. Not for layers (cosmic-python) or legal contracts (contract-practice)."
 license: Apache 2.0
 metadata:
   purpose: software-development
