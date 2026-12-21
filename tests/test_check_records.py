@@ -285,6 +285,55 @@ def test_one_schema_file():
     assert listed == ["quality/architecture-records/records.yaml"]
 
 
+def test_reader_not_on_list_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    change(arch, "drivers.csv", "DR-3", read_by="epic-planner")
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("drivers.csv", "DR-3", "read_by")]
+
+
+def test_appended_row_unknown_reader_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    append(arch, "drivers.csv", id="DR-8", **new_driver(status="present", read_by="Nobody Listed",
+                                                         read_on="2026-12-21"))
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("drivers.csv", "DR-8", "read_by")]
+
+
+def test_reader_removed_from_list_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    (arch / "readers.txt").write_text("Someone Else\n", encoding="utf-8")
+    result = run(arch)
+    assert result.returncode == 1
+    found = lines(result)
+    assert ("drivers.csv", "DR-3", "read_by") in found
+    assert {field for _, _, field in found} == {"read_by"}
+
+
+def test_no_readers_list_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    (arch / "readers.txt").unlink()
+    result = run(arch)
+    assert result.returncode == 1
+    found = lines(result)
+    assert found and {field for _, _, field in found} == {"read_by"}
+    rows_with_reader = sum(
+        1 for name in ("drivers.csv", "use-cases.csv", "contracts.csv", "components.csv", "decisions.csv",
+                       "risks.csv", "rules.csv")
+        for row in read_table(arch, name)[1] if row.get("read_by"))
+    assert len(found) == rows_with_reader
+
+
+def test_unreadable_readers_list_exits_2(tmp_path):
+    arch = copy_set(tmp_path)
+    (arch / "readers.txt").write_bytes(b"Mar\xe9a\n")
+    result = run(arch)
+    assert result.returncode == 2
+    assert len(result.stderr.strip().splitlines()) == 1
+
+
 def test_missing_schema_exits_2(tmp_path):
     result = run(FIXTURE, schema=tmp_path / "none.yaml")
     assert result.returncode == 2

@@ -131,7 +131,26 @@ def check(architecture: Path, schema: Path) -> tuple[list[tuple], dict]:
                     failures.append((name, record, field, result.message))
     failures += unique_ids(data)
     failures += dangling_references(data, failed)
+    failures += unlisted_readers(data, architecture / "readers.txt")
     return failures, data
+
+
+def unlisted_readers(data: dict, path: Path) -> list[tuple]:
+    """Step 5: each `read_by` is a line of readers.txt (D-12); an absent file is an empty list."""
+    try:
+        listed = {line.strip() for line in path.read_text(encoding="utf-8").splitlines() if line.strip()}
+    except FileNotFoundError:
+        listed = set()
+    except (OSError, UnicodeDecodeError) as error:
+        raise SetupError(f"cannot read {path}") from error
+    failures = []
+    for name, rows in data.items():
+        for number, cells, surplus in rows:
+            reader = cells.get("read_by")
+            if reader and not surplus and reader not in listed:
+                failures.append((name, cells.get("id", f"row {number}"), "read_by",
+                                 f"{reader} is not on readers.txt"))
+    return failures
 
 
 def unique_ids(data: dict) -> list[tuple]:

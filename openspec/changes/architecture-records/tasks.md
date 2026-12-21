@@ -82,7 +82,7 @@ lines outside tests and docs.
   Files: `tests/test_check_records.py`
   Steps: `test_one_schema_file`: `git ls-files '*records.yaml'` lists only
   `quality/architecture-records/records.yaml`. Keep: no LinkML import. Done when: it passes.
-- [ ] 2.5 Check readers against the list · D-12 · DEC-15 · INV-6 · small 25
+- [x] 2.5 Check readers against the list · D-12 · DEC-15 · INV-6 · small 25
   Files: `F/architecture/readers.txt`, `tests/test_check_records.py`, `T/quality/check_records.py`
   Steps: first the list, naming each reader of the fixture rows; tests first:
   `test_reader_not_on_list_fails` (DR-3's `read_by` becomes `epic-planner`),
