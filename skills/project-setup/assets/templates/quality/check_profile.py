@@ -43,6 +43,8 @@ def registry(path):
             fields = line.split("\t")
             if len(fields) != 7:
                 raise Unreadable(f"{path}:{number}: registry: expected 7 fields, got {len(fields)}")
+            if any(level not in RANK for level in fields[3:6]):
+                raise Unreadable(f"{path}:{number}: registry: a level is not off, advisory or enforced")
             rows[fields[0]] = fields
     return rows
 
@@ -53,6 +55,9 @@ def profile(path):
         data = tomllib.loads("\n".join(lines))
     except tomllib.TOMLDecodeError as error:
         raise Unreadable(f"{path}:1: profile: malformed ({error})") from error
+    overrides = data.get("override", [])
+    if not isinstance(overrides, list) or not all(isinstance(item, dict) for item in overrides):
+        raise Unreadable(f"{path}:1: profile: override must be a list of [[override]] tables")
     headers = [n for n, line in enumerate(lines, start=1) if line.strip() == "[[override]]"]
     return data, headers
 
@@ -128,7 +133,7 @@ def limit_findings(root, rows, levels):
         if levels.get(id_) != "enforced":
             continue
         path = root / file
-        lines = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
+        lines = read_lines(path) if path.exists() or path.is_symlink() else []
         values = makefile_value(lines, key) if section == "-" else ini_values(lines, section, key)
         if any(holds(value, floor) for _, value in values):
             continue

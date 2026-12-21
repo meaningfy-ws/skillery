@@ -147,6 +147,11 @@ def test_missing_key_fails(tmp_path) -> None:
     assert (done.returncode, done.stdout) == (1, "mypy.ini:1: strict-types: strict is missing, the floor is True\n")
 
 
+def test_absent_limit_target_is_a_missing_finding(tmp_path) -> None:
+    done = run_check(make_root(tmp_path, mypy=None))
+    assert (done.returncode, done.stdout) == (1, "mypy.ini:1: strict-types: strict is missing, the floor is True\n")
+
+
 def test_tightened_key_passes(tmp_path) -> None:
     done = run_check(make_root(tmp_path, coveragerc=COVERAGERC.replace("80", "90"), cov_flag="90"))
     assert (done.returncode, done.stdout) == (0, "")
@@ -182,6 +187,20 @@ UNREADABLE = {
         lambda root: _break_profile(root, 'archetype = "product"\ntier = "standard"\n\n[[override]]\n'
                                           'check = "nope"\nlevel = "enforced"\nreason = "r"\n'),
         "quality-profile.toml:4: nope"),
+    "registry-bad-level": (
+        _break_file("scripts/quality/assurance-tiers.tsv",
+                    (ASSETS / "tiers.tsv").read_text(encoding="utf-8").replace(
+                        "check-architecture\toff\tenforced", "check-architecture\toff\tstrict")),
+        "assurance-tiers.tsv:"),
+    "override-not-a-list": (
+        lambda root: _break_profile(root, 'archetype = "product"\ntier = "standard"\n\n[override]\ncheck = "layers"\n'),
+        "quality-profile.toml:"),
+    "override-not-a-table": (
+        lambda root: _break_profile(root, 'archetype = "product"\ntier = "standard"\noverride = [1]\n'),
+        "quality-profile.toml:"),
+    "limit-target-is-a-directory": (lambda root: (root / "mypy.ini").unlink() or (root / "mypy.ini").mkdir(),
+                                    "mypy.ini"),
+    "limit-target-not-utf8": (lambda root: (root / "mypy.ini").write_bytes(b"[mypy]\nstrict = \xff\xfe\n"), "mypy.ini"),
     "checks-with-reference": (_break_file("Makefile", "CHECKS = $(OTHER) lint\ncheck-all:\n\t@ $(CHECKS)\n"),
                               "cannot read CHECKS"),
 }
