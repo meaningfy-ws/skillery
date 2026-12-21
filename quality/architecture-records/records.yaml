@@ -167,6 +167,20 @@ classes:
       id:
         pattern: '^C-[0-9]+$'
 
+  Risk:
+    is_a: Record
+    description: A standing risk the design carries.
+    slot_usage:
+      id:
+        pattern: '^RK-[0-9]+$'
+
+  CrossCuttingRule:
+    is_a: Record
+    description: A rule that holds across components.
+    slot_usage:
+      id:
+        pattern: '^XC-[0-9]+$'
+
   UseCase:
     is_a: Record
     description: A White (system-level) or Blue (component-level) use case.
@@ -215,5 +229,13 @@ classes:
         inlined_as_list: true
       components:
         range: Component
+        multivalued: true
+        inlined_as_list: true
+      risks:
+        range: Risk
+        multivalued: true
+        inlined_as_list: true
+      rules:
+        range: CrossCuttingRule
         multivalued: true
         inlined_as_list: true
