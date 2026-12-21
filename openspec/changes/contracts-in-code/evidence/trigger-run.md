@@ -78,3 +78,19 @@ Approval: `inputs/approvals.md`, second 4.1 row, cap raised by 0.5 USD to 1.25 U
 Fires out of 5, `with` arm: 01 5, 03 5, 05 5, 07 3, 09 **0**, 11 5, 13 3, 15 5, 17 **0**, 19 5. All ten near-misses 0/5. Mean score delta 0.36. With more runs the noisy queries settle (07 and 13 at 3/5, at or above 0.5); the two misses of the first run, 09 (fake returns another invoice) and 17 (stricter precondition in an implementation), stay at 0/5, so the miss is stable, not noise. The pass line (9 of 10) is not met: 8 of 10.
 
 Total spend: 0.658 + 0.5545 = **1.2125 USD of the 1.25 USD cap**; 0.04 left. Tasks 4.1 not ticked.
+
+## Rerun: description reworked for the two stable misses, 5 runs (owner, item 148)
+
+Approval: `inputs/approvals.md`, third 4.1 row, cap raised by 0.7 USD to 1.95 USD in total (1.2125 spent, 0.7375 left). Estimate 100 case-runs x 0.0055 = 0.55 USD; ceiling passed `--max-cost-usd 0.7`. Same set, model (`claude-haiku-5-5`, judge the same), CLI 2.1.352, 5 runs, `--ablation with-without`. The description was drafted from the ten visible queries and their results (the misses 09 and 17, the stable hits) and only the held-out miss count (0 at 5 runs). Commit `4be1394b`; 317 characters (cap 320); `make bundles`, `make lint` and `test_design_by_contract_caps` green.
+
+Before: "Use when a task names an INV- row or a port and a Python contract (precondition, postcondition, class invariant) must be placed in code: 'add a postcondition for INV-3', 'where does this invariant live'. Not for layers (cosmic-python) or legal contracts (contract-practice)."
+
+After: "Use when a task names an INV- row or a port, or its fake, and a Python contract must be placed or kept: 'add a postcondition for INV-3', 'where does this invariant live', 'a fake returns the wrong object, which contract catches it', 'an adapter adds a precondition'. Not for layers (cosmic-python) or legal contracts."
+
+| Item | Posture | Change | Eval | Model | Runs | Before | After | Cost | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| contracts-in-code 4.1 (item 148) | with-without | description rework | trigger set, 10 + 10 | claude-haiku-5-5 | 5 | should 8/10, near-miss 0/10 | should 10/10, near-miss 0/10 | 0.5497 USD | pass |
+
+Fires out of 5, `with` arm: every should-trigger query 5/5 (09 and 17 from 0/5 to 5/5); every near-miss 0/5. Held-out ten: 0 misses, 0 fires among the near-misses. Mean score delta 0.50, all 20 cases pass. The pass line holds: 10/10 (at least 9) at rate 0.5 or more, 0/10 near-misses (at most 1), not worse than before.
+
+Total spend: 1.2125 + 0.5497 = **1.7622 USD of the 1.95 USD cap**. Caveat: the rework was written with sight of the two misses, which are visible queries by the owner's decision; the held-out half did not regress.
