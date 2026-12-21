@@ -1,17 +1,17 @@
-# Hand-over: conformance-and-drift, after stage 2
+# Hand-over: conformance-and-drift, after stage 3
 
 ## Done
-Stage 2 (tasks 2.1 to 2.7, the setup check: manifest and generator, `check_setup.py` with files, pins, profile lines, fan figures, rubric and OpenSpec pin, install and `make check-setup`), PR 812, merged.
-Merged PRs of this EPIC: 810 (stage 1), 812 (stage 2). Full gates green on 88b176c, the merged head (develop merged in, one conflict in quality/README.md kept both rows); one correctness review and one tester pass, four Critical fixed in one pass (D-4), verifier unmet=0.
+Stage 3 (tasks 3.1 to 3.4, prose and proof: rubric move out of `project-setup` prose, `assurance-profile` section, delivery prose and its two text tests, feature file, CHANGELOG), PR 816, merged. All build stages are done.
+Merged PRs of this EPIC: 810 (stage 1), 812 (stage 2), 816 (stage 3). Full gates green on 3fe6107; one epic-end review (correctness and design), critical=0; checker unmet=0.
 
 ## Decided since the PLAN
-D-3 (builder choices), D-4 (review and tester outcome), D-5 (task 2.2 not red-first), all in evidence/decisions-log.md. Follow-ups under the floor: issue 814.
+D-6 to D-8 (review outcome, builder placement choices, checker), in evidence/decisions-log.md. Follow-ups under the floor: issue 814 and the two should-fix of D-6.
 
 ## Open
 none
 
 ## Next
-Stage 3, task 3.1 (then 3.2 to 3.4, prose and proof). Read first: tasks.md §3, design.md (DEC-1, DEC-6, DEC-10, DEC-11, DEC-13). Carried to the close: `openspec validate conformance-and-drift --strict` (D-2).
+Close: the acceptance report `evidence/acceptance-report.md` and the close PR `docs: conformance-and-drift acceptance report`, with the acceptance demo. Carried to the close: `openspec validate conformance-and-drift --strict` fails on the spec deltas (D-2); fix or record before the archive.
 
 ## Prompt
-On feature/conformance-and-drift: Start on sonnet. Act as the roadmap lead. Deliver stage 3 of openspec/changes/conformance-and-drift from handover.md.
+On feature/conformance-and-drift: Start on sonnet. Act as the roadmap lead. Deliver the close of openspec/changes/conformance-and-drift from handover.md.

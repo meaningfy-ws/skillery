@@ -63,20 +63,20 @@ templates and prose are outside the index. No HIGH or CRITICAL. Tests are in
 
 ## 3. Prose and proof
 
-- [ ] 3.1 Rubric move · D-6 · DEC-11 · small 0
+- [x] 3.1 Rubric move · D-6 · DEC-11 · small 0
   Files: `skills/project-setup/references/modernizing-existing-projects.md`, `skills/project-setup/SKILL.md`
   Done when: `project-setup` prose measured with `_prose_size` before and after is at least 300
   bytes smaller; no dimension is named in it; `make lint` green.
-- [ ] 3.2 Skill section · D-6 · DEC-1 · small 0
+- [x] 3.2 Skill section · D-6 · DEC-1 · small 0
   Files: `skills/assurance-profile/SKILL.md` (generated: `docs/skill-inventory.md`)
   Steps: the section cites the three data files and both targets, restates no row; Boundary line;
   `make skill-inventory`. Done when: `make lint` green, description unchanged.
-- [ ] 3.3 Delivery prose · D-7 · DEC-6 · DEC-10 · small 0
+- [x] 3.3 Delivery prose · D-7 · DEC-6 · DEC-10 · small 0
   Files: `skills/epic-delivery/references/stage-loop.md`, `skills/stage-check/SKILL.md`
   Steps: rebase on `integrity-guard`'s sentence first; add `test_prepare_names_setup_check` and
   `test_checker_reads_profile_lines` to `tests/test_flow_delivery_text.py` (a third file, a text
   test). Done when: `make test` passes them and the existing text tests.
-- [ ] 3.4 Feature and CHANGELOG · DEC-13 · small 0
+- [x] 3.4 Feature and CHANGELOG · DEC-13 · small 0
   Files: `tests/features/conformance-and-drift.feature`, `CHANGELOG.md`
   Steps: one scenario per spec scenario, its header naming the test that proves it; Added line.
 
