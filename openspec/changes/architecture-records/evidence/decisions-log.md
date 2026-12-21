@@ -47,7 +47,7 @@
 2026-12-21 · planner choice · tasks 1.1 to 1.4 prove the schema with `linkml-validate records.yaml` only (the CSV loader rejects list cells); the row cases stay in 2.2 and 2.3; the wrong-kind case moves to 2.3 (`test_wrong_target_kind_fails`), since the target's kind is no longer a pattern
 2026-12-21 · planner assumption, listed for the owner · the schema `id` `https://github.com/meaningfy-ws/skillery/quality/architecture-records/` and the scaffolded `RECORDS_BASE` placeholder `https://example.org/<<PROJECT_SLUG>>/architecture/`
 2026-12-21 · Appetite · LARGE to VERY LARGE · the ruling's scope (RDF rendering, spike, two homes) brings the shaped files to 36,145 bytes after cutting DEC-8 and task 4.2; no budget raised
-2026-12-21 · not re-gated · the revised PLAN has not been through the clarity gate again
+2026-12-21 · re-gated since · the revised PLAN's gate runs are recorded in `evidence/clarity-gate.md`
 
 ## Revision after gate run 1 of the revised PLAN, 8.7
 
@@ -62,5 +62,14 @@
 2026-12-21 · G8 · "(spike)", seed line numbers, "D-10" and "the Success measure" replaced by path and anchor; MA 7 added to the Parents · planner
 2026-12-21 · G9 · task 3.1 runs the check on a Script `--no-docs` scaffold · planner
 2026-12-21 · G10 · `evidence/spike.md` carries a dated superseded note; D-3 cites the spike's class rule by anchor · planner
+
+## Revision after gate run 2 of the revised PLAN, 8.9
+
+2026-12-21 · DEC-9 · the schema's `id` is `https://github.com/meaningfy-ws/skillery/quality/architecture-records/`; task 1.1 unblocked · owner, 2026-12-21 (`inputs/qa.md` Q-14)
+2026-12-21 · DEC-2, D-3, INV-8, task 2.3, spec · only a `UC-B` row carries `refines`, each id a `UC-W`: item pattern `^UC-W[0-9]+$` and a UseCase class rule (White id → `refines` absent); tests `test_white_row_refines_fails`, `test_refines_blue_target_fails`; task 1.2 unblocked · owner, 2026-12-21 (`inputs/qa.md` Q-15)
+2026-12-21 · planner assumption · a Blue row need not carry `refines`: no seed, DEC or spec line makes it required, and D-3 lists it optional · reported to the owner
+2026-12-21 · gap 4 · seen at linkml 1.11.1 and 1.12.1: a class-range reference is not checked against the target's id pattern (`C-1` in `shapes` passes), so the kind is step 4's; a list item's path is `/<slot>/<n>`, stripped to the slot; a forbidding class rule reports `should not be valid under {'required': ['<slot>']}` (`evidence/spike.md#messages-seen-2026-12-21`) · planner, from the run
+2026-12-21 · gap 5 · D-7's shipped cells: `title`, `source`, `shapes`, `file` and the empty `level` from the scaffold's index page and ADR-0001; `confirmation_strength` and `confirmation` assumed (no template holds a Confirmation) · planner
+2026-12-21 · gaps 1, 3, 6 to 9, 11 · INV-7's paths cell bare `none`; DEC-2 names the direction; every fixture driver's `shapes` stated; the use case scenario's title; six stages, groups 0 to 5; two lines in `living-specification`; spec and Open Questions anchored; the duplicate `DR-1` appended in task 2.3 as in the spec; the Demo reads this repository's schema, as the feature does · planner
 
 ## Delivery decisions

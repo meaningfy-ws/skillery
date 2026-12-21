@@ -32,10 +32,13 @@ byte-order mark is no column), drops empty cells, splits each relation cell (D-3
 list (`load_rows`, shared with D-13), and validates each row with `linkml.validator.Validator(schema, validation_plugins=[JsonschemaValidationPlugin(closed=True)])`
 against the class of its table. Because: in process, the row index maps to the row's id and the
 message to one field; `closed=True` rejects an unknown column. So: the field is the name after
-`in /` in the message, or the quoted name before `is a required property`, or, for
+`in /` with a trailing `/<n>` stripped (`in /refines/1` is `refines`), or the quoted name before
+`is a required property`, or the name in `should not be valid under {'required': ['<name>']}`
+(a class rule that forbids a slot), or, for
 `Additional properties are not allowed ('colour', 'size' were unexpected) in /`, each quoted name
-in the parentheses, one line each (message seen at linkml 1.11.1 and 1.12.1, 2026-12-21); else
-field `?`, which fails the tests' field assertions if LinkML's format changes.
+in the parentheses, one line each; else field `?`, which fails the tests' field assertions if
+LinkML's format changes. Messages and the reference behaviour:
+`evidence/spike.md#messages-seen-2026-12-21`.
 
 ### D-2 Tables and classes
 `drivers.csv` Driver, `use-cases.csv` UseCase, `contracts.csv` Contract, `components.csv`
@@ -51,9 +54,11 @@ Driver `source`, Component `package`, Decision `file` (relative to `pages/`), Co
 (relative to the repository root). Decision `level` is one of `L1`, `L2`, `L3`, `L4` (the C4 level). UseCase `file`: repository root, pattern
 `^architecture/use-cases/[a-z0-9]+(-[a-z0-9]+)*/spec\.md$`. `read_on` is a date. Relations, each
 multivalued with its target class as range (ids are `identifier` slots): `shapes` Decision,
-`depends_on` Component, `supersedes` Decision, `refines` UseCase (a Blue row names its White id;
-whether the check enforces that is Open Question 2);
-the target's kind is checked by algorithm step 4, not by a pattern. `realised_by` is kebab-case `^[a-z0-9]+(-[a-z0-9]+)*$`.
+`depends_on` Component, `supersedes` Decision, `refines` UseCase. LinkML does not apply the
+target's id pattern to a reference, so the target's kind is checked by algorithm step 4.
+`refines` is Blue to White (DEC-2): its item pattern `^UC-W[0-9]+$`, and a UseCase class rule
+whose precondition is `id` matching `^UC-W[0-9]+$` and whose postcondition is `refines` absent;
+a Blue row may leave it empty (assumed: no source makes it required). `realised_by` is kebab-case `^[a-z0-9]+(-[a-z0-9]+)*$`.
 Id patterns (DEC-3): Driver `^DR-[0-9]+$`, UseCase `^UC-(W[0-9]+|B[0-9]+\.[0-9]+)$`, Contract
 `^CT-[0-9]+$`, Component `^C-[0-9]+$`, Decision `^ADR-[0-9]{4}$`, Risk `^RK-[0-9]+$`,
 CrossCuttingRule `^XC-[0-9]+$`. Two class rules (as the spike's class rule,
@@ -80,7 +85,16 @@ at Script under `WITH_DOCS=1` only. So: at Script its check is off (DEC-7).
 
 ### D-7 Shipped tables
 Only `drivers.csv` (`DR-1`) and `decisions.csv` (`ADR-0001`) ship, both draft with no reader: the
-scaffold knows no person, so it ships no `readers.txt` (D-12). The index page includes both with
+scaffold knows no person, so it ships no `readers.txt` (D-12). Cells beyond `id` and `status`,
+taken from the index page and ADR-0001 they replace; the two marked * are assumed (no template
+holds a Confirmation):
+
+| Row | `title` | D-3 slots | `confirmation_strength`* | `confirmation`* |
+|---|---|---|---|---|
+| DR-1 | `A quality, constraint or goal the design must meet.` | `source` `who or what said so`; `shapes` `ADR-0001` | `reviewed` | `Placeholder: replace with the command or test that confirms it, or the reason it is reviewed.` |
+| ADR-0001 | `Record architecture decisions` | `file` `decisions/adr-0001-record-architecture-decisions.adoc`; no `level` (the page's `–`) | `reviewed` | `Every decision has a page under pages/decisions/ and a row here.` |
+
+The index page includes both with
 `[%header,format=csv]` and `include::example$<t>.csv[]`, and loses its status line. The architect
 creates the other five tables when the first record of a kind exists.
 
@@ -130,8 +144,7 @@ records-rdf: check-records ## Render the architecture records as Turtle
 ```
 
 `build/` is in the scaffold's `.gitignore`. A project sets its base by editing the line or by
-`make records-rdf RECORDS_BASE=<iri>`. The schema's own `id` is assumed:
-`https://github.com/meaningfy-ws/skillery/quality/architecture-records/` (Open Question 1).
+`make records-rdf RECORDS_BASE=<iri>`. The schema's own `id` is DEC-9's.
 
 ## Algorithm / approach
 
@@ -140,7 +153,7 @@ records-rdf: check-records ## Render the architecture records as Turtle
 2. For each known table present: each row, empty cells dropped, through D-1; each result one line.
 3. Collect `(id, status)` per row; a repeat against D-11 is one line on the later row, field `id`.
 4. For each relation cell that passed step 2, each id no row of its target class carries: one
-   line, that field.
+   line, that field. A wrong-kind id (`C-1` in `shapes`) passes step 2 and fails here.
 5. Each non-empty `read_by` not on the readers list: one line, field `read_by`.
 
 Worked example: `drivers.csv` row `DR-9,...,shapes=ADR-0099` and no such decision prints
@@ -169,7 +182,8 @@ copy of the fixture in that path's final state.
 | INV-4 | Each shipped table's header is D-3's header order | state | templates and schema | holds: header `id,title,...`; breaks: a renamed slot | create: a template table added; update: a slot renamed or a header edited; replace: none; delete: none; bulk or import: none; internal: none | `test_template_headers_match_schema` (create, update: it reads every shipped table) |
 | INV-5 | The schema exists in one tracked file, `quality/architecture-records/records.yaml` | state | repository index | holds: one file; breaks: a copy under `skills/`, or none | create: a copy added; update: none; replace: none; delete: the file removed; bulk or import: a skill's assets copied in; internal: none | `test_one_schema_file` (create, delete, bulk: `git ls-files '*records.yaml'` lists exactly that path, so worktrees and `.quality/` are not seen) |
 | INV-6 | Every `read_by` is a line of `readers.txt` | state | check, step 5 | holds: `Maria Ionescu` listed; breaks: `epic-planner` | create: a row appended; update: a reader edited; replace: the list rewritten; delete: a name or the list removed; bulk or import: rows pasted; internal: none | `test_appended_row_unknown_reader_fails` (create, bulk); `test_reader_not_on_list_fails` (update); `test_reader_removed_from_list_fails` (replace, delete of a name); `test_no_readers_list_fails` (delete of the list) |
-| INV-7 | The Turtle holds one subject per id, from its present row when there is one | state | render, D-13 | holds: DR-7 once, present; breaks: DR-7 twice | create: a planned row beside a present one; update: none (read at render); replace: none; delete: the present row removed; bulk or import: none; internal: none | `test_rdf_one_node_per_id` (create); `test_rdf_planned_row_alone` (delete) |
+| INV-7 | The Turtle holds one subject per id, from its present row when there is one | state | render, D-13 | holds: DR-7 once, present; breaks: DR-7 twice | create: a planned row beside a present one; update: none; replace: none; delete: the present row removed; bulk or import: none; internal: none | `test_rdf_one_node_per_id` (create); `test_rdf_planned_row_alone` (delete) |
+| INV-8 | Only a `UC-B` row carries `refines`, and each id it names is a `UC-W` | state | schema, D-3's item pattern and class rule | holds: UC-B1.1 refines UC-W1; breaks: UC-W1 refines UC-W2, or UC-B1.1 refines UC-B2.1 | create: a row appended; update: a `refines` cell edited; replace: the table rewritten; delete: none; bulk or import: rows pasted; internal: none | `test_white_row_refines_fails` (create, bulk); `test_refines_blue_target_fails` (update, replace) |
 
 ## Error matrix
 
@@ -196,11 +210,5 @@ until the pin rises, as for any new `quality/` file.
 
 ## Open Questions
 
-For the owner; each blocks the task named until answered.
-
-1. The schema's own `id`: keep the assumed `https://github.com/meaningfy-ws/skillery/quality/architecture-records/`?
-   Recommended: yes, the schema's tracked home. Blocks task 1.1.
-2. Does the check enforce `refines` as Blue to White (only a `UC-B` row carries it; each id it
-   names is a `UC-W`)? DEC-2 and the spec name the direction, nothing decides the enforcement.
-   Recommended: yes, by a class rule on UseCase and an item pattern `^UC-W[0-9]+$`, with a test in
-   2.3. Blocks task 1.2.
+None: the owner answered both questions on 2026-12-21 (`inputs/qa.md#q-14-the-schemas-id`,
+`inputs/qa.md#q-15-refines-blue-to-white`).

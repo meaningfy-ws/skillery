@@ -6,7 +6,7 @@ root, a second Antora start path of the docs component, with prose records in
 `architecture/modules/architecture/pages/` (ADRs under `pages/decisions/`), tables in
 `architecture/modules/architecture/examples/` and the readers list in `architecture/readers.txt`.
 The same folder SHALL be the home of the use cases, `architecture/use-cases/`, and of the model,
-`architecture/model/` (DEC-1).
+`architecture/model/` (`openspec/changes/architecture-records/proposal.md#key-decisions`, DEC-1).
 
 #### Scenario: A Standard-tier scaffold has the source folder
 - **WHEN** `scaffold.sh` scaffolds a product at the Standard tier
@@ -44,7 +44,7 @@ and under `architecture/use-cases/`.
 - **THEN** its drivers and decisions sections are AsciiDoc CSV tables that include
   `example$drivers.csv` and `example$decisions.csv`, with no row typed into the page
 
-#### Scenario: A use case row points outside the specs folder
+#### Scenario: A use case row points outside the use cases folder
 - **WHEN** a `use-cases.csv` row's `file` is `docs/use-cases/x.md`
 - **THEN** the check prints one line naming that use case and `file`, and exits 1
 
@@ -53,12 +53,16 @@ A record's id SHALL match its kind's pattern (DEC-3): `DR-<n>`, `UC-W<n>` or `UC
 `CT-<n>`, `C-<n>`, `ADR-<nnnn>`, `RK-<n>`, `XC-<n>`. A relation SHALL be a multivalued slot whose
 range is its target class, kept as one cell of space-separated ids: `shapes` (driver to decision),
 `depends_on` (component to component), `supersedes` (decision to decision), `refines` (Blue use
-case to White use case). Per id there SHALL be at most one present row and at most one row that is
+case to White use case; only a Blue row carries it). Per id there SHALL be at most one present row and at most one row that is
 not present; a reference SHALL resolve when any row of its target class carries the id (DEC-14).
 
 #### Scenario: A relation names the wrong kind
 - **WHEN** DR-2's `shapes` cell holds `C-1`
 - **THEN** the check prints one line naming that driver and `shapes`, and exits 1
+
+#### Scenario: Only a Blue use case refines, and only a White one
+- **WHEN** a White row `UC-W2` carries `refines`, or Blue `UC-B1.1`'s `refines` names `UC-B1.1`
+- **THEN** the check prints one line naming that use case and `refines`, and exits 1
 
 #### Scenario: A planned row sits beside its present row
 - **WHEN** `drivers.csv` holds `DR-7` present and `DR-7` planned

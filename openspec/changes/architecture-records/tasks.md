@@ -24,19 +24,19 @@ lines outside tests and docs.
 - [ ] 1.1 Write the schema core and the Driver class · D-3 · DEC-2 · DEC-3 · DEC-9 · DEC-10 · small 80
   Files: `quality/architecture-records/records.yaml`, `quality/README.md`, `E/drivers.csv`
   Steps: first a valid `drivers.csv`: DR-1 draft with no reader, DR-3 to DR-7 present with a
-  reader, DR-2 and a second DR-7 planned by `add-rate-limit`, with a reader; DR-2 `shapes`
-  ADR-0001; `confirmation_strength` DR-6 `reviewed`, the rest `checked`. Then the schema's `id`
-  (D-13; blocked until `design.md#open-questions` 1 is answered), the abstract record (DEC-10
+  reader, DR-2 and a second DR-7 planned by `add-rate-limit`, with a reader; `shapes` is
+  ADR-0001 for DR-2 and empty for DR-1, DR-3 to DR-6 and both DR-7 rows; `confirmation_strength`
+  DR-6 `reviewed`, the rest `checked`. Then the schema's `id` (DEC-9), the abstract record (DEC-10
   slots, D-3's two class rules), Driver with D-3's id pattern and the `Records` tree root; the
   README row. Keep: every other `quality/` file. Done when: `linkml-validate
   quality/architecture-records/records.yaml` (no `-s`: the schema against the metamodel) reports
   no issues and `make lint` passes.
-- [ ] 1.2 Add Decision and UseCase · D-3 · DEC-2 · DEC-3 · DEC-13 · small 40
+- [ ] 1.2 Add Decision and UseCase · D-3 · DEC-2 · DEC-3 · DEC-13 · INV-8 · small 45
   Files: `records.yaml`, `E/decisions.csv`, `E/use-cases.csv`
   Steps: valid rows first (ADR-0001 present; UC-W1 and UC-B1.1, both with `file`
   `architecture/use-cases/process-request/spec.md`, UC-B1.1 `refines` UC-W1); then the classes.
-  Later EPICs extend `F` (the use case file comes with `use-case-requirements`). `refines` by the
-  answer to `design.md#open-questions` 2 (blocked until then). Keep: Driver.
+  Later EPICs extend `F` (the use case file comes with `use-case-requirements`). `refines` with
+  D-3's item pattern and UseCase class rule. Keep: Driver.
   Done when: as 1.1's `linkml-validate`.
 - [ ] 1.3 Add Contract and Component · D-3 · DEC-2 · DEC-3 · small 35
   Files: `records.yaml`, `E/contracts.csv`, `E/components.csv`
@@ -66,10 +66,12 @@ lines outside tests and docs.
   `realised_by`); schema missing exit 2; a non-UTF-8 table exit 2; LinkML missing exit 2 (script run with `python -S`). Then the
   script, algorithm steps 1 and 2. Keep: no field rule in Python; no skip marker. Done when: the
   tests pass with LinkML installed, and CI's `validate` job reports them passed, none skipped.
-- [ ] 2.3 Check ids and references · D-4 · D-11 · DEC-14 · INV-1 · INV-2 · small 45
+- [ ] 2.3 Check ids and references · D-3 · D-4 · D-11 · DEC-14 · INV-1 · INV-2 · INV-8 · small 45
   Files: `tests/test_check_records.py`, `T/quality/check_records.py`
-  Steps: tests first, on changed copies as in 2.2: `test_duplicate_id_fails` (`drivers.csv`
-  rewritten with a second draft `DR-1`), `test_second_present_row_fails` (a third `DR-7`,
+  Steps: tests first, on changed copies as in 2.2: `test_duplicate_id_fails` (a second draft
+  `DR-1` appended), `test_white_row_refines_fails` (a UC-W2 row appended refining UC-W1: one line,
+  UC-W2, `refines`), `test_refines_blue_target_fails` (UC-B1.1's `refines` = `UC-W1 UC-B1.1`: one
+  line, UC-B1.1, `refines`), `test_second_present_row_fails` (a third `DR-7`,
   present), `test_status_flip_duplicate_fails` (the planned `DR-7` set present),
   `test_dangling_reference_fails` (a DR-9 row appended, citing ADR-0099),
   `test_deleted_target_fails` (ADR-0001's row removed), `test_missing_target_table_fails`
@@ -113,7 +115,7 @@ lines outside tests and docs.
 - [ ] 3.2 Ship the drivers and decisions tables · D-7 · DEC-6 · INV-4 · small 25
   Files: `tests/test_check_records.py`, `A/examples/drivers.csv`, `A/examples/decisions.csv`
   Steps: tests first: `test_template_headers_match_schema`, and the check on a Standard scaffold's
-  rendered `architecture/` is silent; then the tables per D-7.
+  rendered `architecture/` is silent; then the two rows with D-7's cells, word for word.
   Keep: no other table and no `readers.txt` ships. Done when: both tests pass.
 - [ ] 3.3 Move the index page and ADR-0001 · D-7 · D-8 · DEC-1 · DEC-6 · small 60
   Files: `A/pages/index.adoc`, `A/pages/decisions/adr-0001-record-architecture-decisions.adoc`,

@@ -17,7 +17,7 @@ other EPICs need one source folder and one record form to build on, so this EPIC
 `VERY LARGE`: a record schema with relations, a check and an RDF rendering with tests; the
 scaffold's architecture templates move to the source folder every EPIC of the initiative builds
 on; the tier registry, the Makefile, the scaffold and this repository's CI are wired;
-`architecture` is touched; five stages. No new skill or agent.
+`architecture` is touched; six stages, task groups 0 to 5. No new skill or agent.
 
 ## Kind
 
@@ -48,9 +48,10 @@ general: a change to the method and its project templates, none of the three def
 ## Demo
 
 The `@manual` feature `features/architecture-records.feature`, run in task 5.1: the owner scaffolds a Standard-tier sample project, builds its site and sees the drivers table
-rendered from `architecture/`; he adds a driver that cites `ADR-0099`, runs `make check-records`
-and reads one line naming that row; `make records-rdf` and one query list the drivers that shape
-no decision.
+rendered from `architecture/`; with the check and render reading this repository's schema (a
+scaffold's pin predates it until release, `design.md#risks--trade-offs`), he adds a driver that
+cites `ADR-0099`, runs the check and reads one line naming that row; the render and one query list
+the drivers that shape no decision.
 
 ## Key decisions
 
@@ -64,8 +65,9 @@ no decision.
   (owner ruling 2026-12-21), in Antora's `modules/` layout, which the spike chose
   (`evidence/spike.md#verdicts`). So: every EPIC of the initiative cites these paths.
 - **DEC-2** The records are instances of one LinkML schema whose classes carry their relations as
-  multivalued slots ranging over the target class: `shapes`, `depends_on`, `supersedes`, `refines`
-  (D-3). They are kept as one CSV table per kind in `examples/`, the form the owner reads on GitHub
+  multivalued slots ranging over the target class: `shapes`, `depends_on`, `supersedes`, and
+  `refines`, which only a Blue (`UC-B`) row carries and which names White (`UC-W`) ids only (owner,
+  2026-12-21) (D-3). They are kept as one CSV table per kind in `examples/`, the form the owner reads on GitHub
   and in the site by a plain include (`evidence/spike.md#verdicts`); a relation cell holds
   space-separated ids, read as `design.md#d-1-the-check-validates-in-process` says. An ADR file holds prose only, its typed fields in `decisions.csv`; a use case's row
   carries its standing fields, `file` and `refines`. Not: YAML instance files (no table to read), a
@@ -85,7 +87,9 @@ no decision.
   exists: no folder or an empty table passes. So: it never demands a full set.
 - **DEC-9** The schema's one home is `quality/architecture-records/records.yaml`, owned by
   `architecture`; projects get it by `make quality-fetch`; the script is `project-setup`'s
-  `scripts/quality/check_records.py`. Because: bundles install apart. So: no schema copy in a skill.
+  `scripts/quality/check_records.py`. Its `id` is
+  `https://github.com/meaningfy-ws/skillery/quality/architecture-records/` (owner, 2026-12-21).
+  Because: bundles install apart. So: no schema copy in a skill.
 - **DEC-10** Each row carries `status` (draft, planned, present, as `living-specification` defines
   them), `realised_by` (required when planned), `read_by` and `read_on` (required when planned or
   present), `confirmation_strength` (generated, checked, reviewed) and `confirmation` (always: the
@@ -154,7 +158,7 @@ no decision.
 - `skills/project-setup/`: the check and render scripts and `architecture/` templates (new; the
   index page and ADR-0001 move there), the links of `nav.adoc` and four ROOT pages, playbooks, docs workflow, Makefile,
   scaffold. **BREAKING** for a re-scaffold: the architecture pages change path.
-- `tiers.tsv` one row; `architecture` (skill, reference); one line in `living-specification`;
+- `tiers.tsv` one row; `architecture` (skill, reference); two lines in `living-specification` (its table of homes and one Common mistakes line);
   `validate.yml`; `CHANGELOG.md`.
 - `tests/`: `test_check_records.py`, `test_render_records.py`, `fixtures/sample-project/`,
   `test_project_setup_templates.py`, `manual/architecture-records.feature`. Files per task: `tasks.md`.

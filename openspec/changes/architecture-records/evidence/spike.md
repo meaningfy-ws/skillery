@@ -132,6 +132,28 @@ local playbook (`antora-playbook.local.yml.tmpl`) needs the same one-line change
 one, and the docs workflow's path filter (`ci/docs.yaml.tmpl`, `docs/**`) needs `architecture/**`
 for a records change to publish. Both are configuration, not a generator or a copy.
 
+## Messages seen 2026-12-21
+
+Run by the planner during the PLAN's revision, in a throwaway directory under `/tmp`, outside the
+repository: `linkml.validator.Validator(schema, validation_plugins=[JsonschemaValidationPlugin(closed=True)])`
+on dicts, at linkml 1.11.1 (this repository's `.venv`) and 1.12.1 (`uv run --with`); the same
+messages at both. Schema: Driver (`id` pattern `^DR-[0-9]+$`, `shapes` multivalued, range Decision),
+Decision (`id` pattern `^ADR-[0-9]{4}$`), UseCase (`id` pattern `^UC-(W[0-9]+|B[0-9]+\.[0-9]+)$`,
+`refines` multivalued, range UseCase, pattern `^UC-W[0-9]+$`, and a rule: precondition `id` matches
+`^UC-W[0-9]+$`, postcondition `refines` `value_presence: ABSENT`).
+
+| Instance | Result |
+|---|---|
+| Driver with an unknown key `colour` | `Additional properties are not allowed ('colour' was unexpected) in /` |
+| Driver with `colour` and `size` | `Additional properties are not allowed ('colour', 'size' were unexpected) in /` |
+| Driver `shapes: [ADR-0001, C-1]` | no issue: the range's id pattern is not applied to a reference |
+| UC-B1.1 `refines: [UC-W1]` | no issue |
+| UC-B1.1 `refines: [UC-W1, UC-B2.1]` | `'UC-B2.1' does not match '^UC-W[0-9]+$' in /refines/1` |
+| UC-W1 `refines: [UC-W2]` | `{'id': 'UC-W1', 'refines': ['UC-W2']} should not be valid under {'required': ['refines']} in /` |
+| UC-B1.1 with no `refines` | no issue |
+
+So a wrong-kind reference is the check's step 4 to find, and a list item's path ends in `/<n>`.
+
 ## Not established
 
 - Antora versions other than 3.1; LinkML other than 1.12.1.

@@ -147,6 +147,17 @@ any of them himself.
   public registries into `/tmp`.
 - → DEC-2, `evidence/spike.md`
 
+## Q-14: The schema's id
+- Asked because: the schema's own `id` was a planner assumption (gate run 1 of the revised PLAN).
+- Answer (owner, 2026-12-21): yes, `https://github.com/meaningfy-ws/skillery/quality/architecture-records/`.
+- → DEC-9
+
+## Q-15: `refines` Blue to White
+- Asked because: DEC-2 and the spec named the direction; nothing decided the check enforces it.
+- Answer (owner, 2026-12-21): yes: only a `UC-B` row carries `refines`, and each id it names is a
+  `UC-W`. Whether a Blue row must carry it was not decided: it stays optional (D-3, assumed).
+- → DEC-2, D-3, INV-8, task 2.3, spec
+
 ## Understood, to confirm inside the round
 - Claims C-1 to C-10 as returned on 2026-12-20 (starts after `living-specification`; the seven
   kinds; no fitness test; read-back fields and check 15 out; the arc42 table out; no per-component
