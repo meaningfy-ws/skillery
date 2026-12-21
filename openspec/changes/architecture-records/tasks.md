@@ -66,7 +66,7 @@ lines outside tests and docs.
   `realised_by`); schema missing exit 2; a non-UTF-8 table exit 2; LinkML missing exit 2 (script run with `python -S`). Then the
   script, algorithm steps 1 and 2. Keep: no field rule in Python; no skip marker. Done when: the
   tests pass with LinkML installed, and CI's `validate` job reports them passed, none skipped.
-- [ ] 2.3 Check ids and references · D-3 · D-4 · D-11 · DEC-14 · INV-1 · INV-2 · INV-8 · small 45
+- [x] 2.3 Check ids and references · D-3 · D-4 · D-11 · DEC-14 · INV-1 · INV-2 · INV-8 · small 45
   Files: `tests/test_check_records.py`, `T/quality/check_records.py`
   Steps: tests first, on changed copies as in 2.2: `test_duplicate_id_fails` (a second draft
   `DR-1` appended), `test_white_row_refines_fails` (a UC-W2 row appended refining UC-W1: one line,

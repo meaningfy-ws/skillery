@@ -196,6 +196,89 @@ def test_appended_planned_without_change_fails(tmp_path):
     assert lines(result) == [("drivers.csv", "DR-8", "realised_by")]
 
 
+def new_use_case(**cells) -> dict:
+    base = {"title": "A new use case", "status": "draft", "confirmation_strength": "checked",
+            "confirmation": "make test-new", "file": "architecture/use-cases/process-request/spec.md"}
+    return {**base, **cells}
+
+
+def test_duplicate_id_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    append(arch, "drivers.csv", id="DR-1", **new_driver())
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("drivers.csv", "DR-1", "id")]
+
+
+def test_white_row_refines_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    append(arch, "use-cases.csv", id="UC-W2", refines="UC-W1", **new_use_case())
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("use-cases.csv", "UC-W2", "refines")]
+
+
+def test_refines_blue_target_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    change(arch, "use-cases.csv", "UC-B1.1", refines="UC-W1 UC-B1.1")
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("use-cases.csv", "UC-B1.1", "refines")]
+
+
+def test_second_present_row_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    append(arch, "drivers.csv", id="DR-7", **new_driver(status="present", read_by="Maria Ionescu",
+                                                         read_on="2026-12-21"))
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("drivers.csv", "DR-7", "id")]
+
+
+def test_status_flip_duplicate_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    header, rows = read_table(arch, "drivers.csv")
+    planned = [r for r in rows if r["id"] == "DR-7" and r["status"] == "planned"][0]
+    planned["status"] = "present"
+    write_table(arch, "drivers.csv", header, rows)
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("drivers.csv", "DR-7", "id")]
+
+
+def test_dangling_reference_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    append(arch, "drivers.csv", id="DR-9", shapes="ADR-0099", **new_driver())
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("drivers.csv", "DR-9", "shapes")]
+
+
+def test_deleted_target_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    header, _ = read_table(arch, "decisions.csv")
+    write_table(arch, "decisions.csv", header, [])
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("drivers.csv", "DR-2", "shapes")]
+
+
+def test_missing_target_table_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    table(arch, "decisions.csv").unlink()
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("drivers.csv", "DR-2", "shapes")]
+
+
+def test_wrong_target_kind_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    change(arch, "drivers.csv", "DR-2", shapes="C-1")
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("drivers.csv", "DR-2", "shapes")]
+
+
 def test_missing_schema_exits_2(tmp_path):
     result = run(FIXTURE, schema=tmp_path / "none.yaml")
     assert result.returncode == 2

@@ -29,12 +29,12 @@ TABLES = {
     "risks.csv": "Risk",
     "rules.csv": "CrossCuttingRule",
 }
-# class -> its relation slots, each a space-separated list of ids in one cell (D-3)
+# class -> its relation slots and their target class; each a space-separated list of ids in one cell (D-3)
 RELATIONS = {
-    "Driver": ("shapes",),
-    "UseCase": ("refines",),
-    "Component": ("depends_on",),
-    "Decision": ("supersedes",),
+    "Driver": {"shapes": "Decision"},
+    "UseCase": {"refines": "UseCase"},
+    "Component": {"depends_on": "Component"},
+    "Decision": {"supersedes": "Decision"},
 }
 
 
@@ -110,6 +110,7 @@ def check(architecture: Path, schema: Path) -> tuple[list[tuple], dict]:
         raise SetupError("LinkML missing; run uv sync") from error
     validator = Validator(str(schema), validation_plugins=[JsonschemaValidationPlugin(closed=True)])
     failures = []
+    failed = set()  # (table, row, field) that step 2 rejected
     data = {}
     for name, cls in TABLES.items():
         path = examples / name
@@ -126,8 +127,46 @@ def check(architecture: Path, schema: Path) -> tuple[list[tuple], dict]:
                 continue
             for result in validator.validate(cells, target_class=cls).results:
                 for field in field_of(result.message):
+                    failed.add((name, number, field))
                     failures.append((name, record, field, result.message))
+    failures += unique_ids(data)
+    failures += dangling_references(data, failed)
     return failures, data
+
+
+def unique_ids(data: dict) -> list[tuple]:
+    """Step 3: per table and id, at most one present row and one other row (D-11); the later row fails."""
+    failures = []
+    for name, rows in data.items():
+        seen = set()
+        for _, cells, _ in rows:
+            if "id" not in cells:
+                continue
+            key = (cells["id"], cells.get("status") == "present")
+            if key in seen:
+                failures.append((name, cells["id"], "id", f"{cells['id']} is defined twice"))
+            seen.add(key)
+    return failures
+
+
+def dangling_references(data: dict, failed: set) -> list[tuple]:
+    """Step 4: each id in a relation cell that passed step 2 is carried by a row of the target class."""
+    table_of = {cls: name for name, cls in TABLES.items()}
+    ids = {cls: {cells["id"] for _, cells, _ in data.get(name, []) if "id" in cells}
+           for cls, name in table_of.items()}
+    failures = []
+    for name, rows in data.items():
+        for number, cells, surplus in rows:
+            if surplus:
+                continue
+            for slot, target in RELATIONS.get(TABLES[name], {}).items():
+                if (name, number, slot) in failed:
+                    continue
+                for ref in cells.get(slot, []):
+                    if ref not in ids[target]:
+                        failures.append((name, cells.get("id", f"row {number}"), slot,
+                                         f"cites {ref}, which no {target} defines"))
+    return failures
 
 
 def main(argv: list[str]) -> int:
