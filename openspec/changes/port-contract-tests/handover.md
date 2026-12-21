@@ -5,7 +5,7 @@ Stage 1 (tasks 1.1 to 1.4, `check_port_contracts.py` and `tests/test_port_contra
 Merged PRs of this EPIC: none before this one.
 
 ## Decided since the PLAN
-none (evidence/decisions-log.md, Delivery decisions).
+D-1 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
