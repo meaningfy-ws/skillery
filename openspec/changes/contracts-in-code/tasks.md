@@ -57,7 +57,7 @@ T = `tests/test_design_by_contract.py`, M = `tests/scenarios/meaningfy-building/
 - [x] 4.3 Lens input · D-7 · small 0
   Files: M`expected.md`, M`input/orders/models/order.py`, M`input/AGENTS.md`.
   Done when: `score` gives 0 on the bare input.
-- [ ] 4.4 Lens run · D-7 · small 0 · show the owner before starting
+- [x] 4.4 Lens run · D-7 · small 0 · show the owner before starting
   Done when: score 1 in `evidence/scenario-runs.jsonl`.
 
 ## Roadmap
