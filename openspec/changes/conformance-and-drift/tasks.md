@@ -32,7 +32,7 @@ templates and prose are outside the index. No HIGH or CRITICAL. Tests are in
 
 ## 2. The setup check
 
-- [ ] 2.1 Manifest · D-3 · DEC-8 · small 70
+- [x] 2.1 Manifest · D-3 · DEC-8 · small 70
   Files: `tools/setup_manifest.py`, `tools/bundle_gen/gen.py`, `tests/test_setup_manifest.py`
   (generated: `quality/setup-manifest.json`)
   Tests: `test_manifest_is_fresh` (INV-5), `test_manifest_keys_and_exclusions`. Done when: `make

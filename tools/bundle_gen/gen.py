@@ -15,6 +15,8 @@ from pathlib import Path
 
 import yaml
 
+from tools import setup_manifest
+
 BUNDLES_FILE = "bundles.yaml"
 BUNDLES_DIR = "bundles"
 MARKETPLACE = ".claude-plugin/marketplace.json"
@@ -303,7 +305,8 @@ def write(repo: Path) -> list[str]:
             shutil.copy2(src, dst)
     _sync_package_version(repo, version(repo))
     _sync_makefile_pin(repo, version(repo))
-    return [MARKETPLACE, *manifests, *links, *copies]
+    setup = [setup_manifest.write(repo)] if (repo / setup_manifest.SCAFFOLD).exists() else []
+    return [MARKETPLACE, *manifests, *links, *copies, *setup]
 
 
 def _schema_copy(repo: Path) -> dict[str, str]:
