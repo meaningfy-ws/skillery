@@ -1,0 +1,241 @@
+id: https://github.com/meaningfy-ws/skillery/quality/architecture-records/
+name: architecture_records
+title: Architecture records
+description: >-
+  The one schema of the architecture records: a Driver, a Decision and the other kinds are rows of
+  CSV tables under an architecture folder. The check validates each row against its class; it
+  names no file.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  arch: https://github.com/meaningfy-ws/skillery/quality/architecture-records/
+default_prefix: arch
+default_range: string
+imports:
+  - linkml:types
+
+enums:
+  Status:
+    description: Where the record stands, as `living-specification` defines the three.
+    permissible_values:
+      draft:
+      planned:
+      present:
+  ConfirmationStrength:
+    description: How the confirmation was obtained.
+    permissible_values:
+      generated:
+      checked:
+      reviewed:
+  Level:
+    description: The C4 level a decision is grouped by.
+    permissible_values:
+      L1:
+      L2:
+      L3:
+      L4:
+
+slots:
+  id:
+    identifier: true
+    description: The record's identifier; each class gives it a pattern.
+  title:
+    description: One sentence naming the record.
+    required: true
+  status:
+    range: Status
+    required: true
+  realised_by:
+    description: The change that realises a planned record, in kebab-case.
+    pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+  read_by:
+    description: The person who read the record.
+  read_on:
+    description: The date the record was read.
+    range: date
+  confirmation_strength:
+    range: ConfirmationStrength
+    required: true
+  confirmation:
+    description: The command or test that confirms the record, or the reason when it is reviewed.
+    required: true
+  source:
+    description: Who or what said so.
+  shapes:
+    description: The decisions this record shapes.
+    range: Decision
+    multivalued: true
+  level:
+    description: The C4 level the decision belongs to.
+    range: Level
+  file:
+    description: The file that holds the record's prose.
+  supersedes:
+    description: The decisions this one replaces.
+    range: Decision
+    multivalued: true
+  package:
+    description: The code package that realises the component.
+  depends_on:
+    description: The components this one depends on.
+    range: Component
+    multivalued: true
+  refines:
+    description: The White use cases a Blue use case refines.
+    range: UseCase
+    multivalued: true
+
+classes:
+  Record:
+    abstract: true
+    description: What every record row carries.
+    slots:
+      - id
+      - title
+      - status
+      - realised_by
+      - read_by
+      - read_on
+      - confirmation_strength
+      - confirmation
+    rules:
+      - description: A planned record names the change that realises it and who read it, and when.
+        preconditions:
+          slot_conditions:
+            status:
+              equals_string: planned
+        postconditions:
+          slot_conditions:
+            realised_by:
+              required: true
+            read_by:
+              required: true
+            read_on:
+              required: true
+      - description: A present record names who read it, and when.
+        preconditions:
+          slot_conditions:
+            status:
+              equals_string: present
+        postconditions:
+          slot_conditions:
+            read_by:
+              required: true
+            read_on:
+              required: true
+
+  Driver:
+    is_a: Record
+    description: A quality, constraint or goal the design must meet.
+    slots:
+      - source
+      - shapes
+    slot_usage:
+      id:
+        pattern: '^DR-[0-9]+$'
+
+  Decision:
+    is_a: Record
+    description: An architecture decision; its page lives under pages/decisions/.
+    slots:
+      - level
+      - file
+      - supersedes
+    slot_usage:
+      id:
+        pattern: '^ADR-[0-9]{4}$'
+      file:
+        description: The decision page, relative to pages/.
+
+  Contract:
+    is_a: Record
+    description: An interface contract; its file is relative to the repository root.
+    slots:
+      - file
+    slot_usage:
+      id:
+        pattern: '^CT-[0-9]+$'
+      file:
+        description: The contract file, relative to the repository root.
+
+  Component:
+    is_a: Record
+    description: A building block of the system.
+    slots:
+      - package
+      - depends_on
+    slot_usage:
+      id:
+        pattern: '^C-[0-9]+$'
+
+  Risk:
+    is_a: Record
+    description: A standing risk the design carries.
+    slot_usage:
+      id:
+        pattern: '^RK-[0-9]+$'
+
+  CrossCuttingRule:
+    is_a: Record
+    description: A rule that holds across components.
+    slot_usage:
+      id:
+        pattern: '^XC-[0-9]+$'
+
+  UseCase:
+    is_a: Record
+    description: A White (system-level) or Blue (component-level) use case.
+    slots:
+      - file
+      - refines
+    slot_usage:
+      id:
+        pattern: '^UC-(W[0-9]+|B[0-9]+\.[0-9]+)$'
+      file:
+        description: The use case file, relative to the repository root.
+        required: true
+        pattern: '^architecture/use-cases/[a-z0-9]+(-[a-z0-9]+)*/spec\.md$'
+      refines:
+        pattern: '^UC-W[0-9]+$'
+    rules:
+      - description: A White use case refines nothing; only a Blue one refines a White one.
+        preconditions:
+          slot_conditions:
+            id:
+              pattern: '^UC-W[0-9]+$'
+        postconditions:
+          slot_conditions:
+            refines:
+              value_presence: ABSENT
+
+  Records:
+    tree_root: true
+    description: All the records of a project, one list per kind.
+    attributes:
+      drivers:
+        range: Driver
+        multivalued: true
+        inlined_as_list: true
+      decisions:
+        range: Decision
+        multivalued: true
+        inlined_as_list: true
+      use_cases:
+        range: UseCase
+        multivalued: true
+        inlined_as_list: true
+      contracts:
+        range: Contract
+        multivalued: true
+        inlined_as_list: true
+      components:
+        range: Component
+        multivalued: true
+        inlined_as_list: true
+      risks:
+        range: Risk
+        multivalued: true
+        inlined_as_list: true
+      rules:
+        range: CrossCuttingRule
+        multivalued: true
+        inlined_as_list: true
