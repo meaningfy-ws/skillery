@@ -87,3 +87,19 @@ CI, new lens or role, cheaper checker model, mutation in a gate, formal methods,
 ## Impact
 
 Standard (advisory) and Critical (enforced) projects; skillery's tests; the `quality-checks` spec.
+
+## Reconciliation
+
+Delivered as shaped; no plan drift, no deviation. Rule 5's wording differs from the PLAN's block in
+two places (D-2 in `evidence/decisions-log.md`); the file is still 1 byte smaller (DEC-10).
+
+| Item | Delivered | PR |
+|---|---|---|
+| Stage 1, tasks 1.1 to 1.4: `check_port_contracts.py` and its tests | final | #799 |
+| Stage 2, tasks 2.1 to 2.3: registry row, `make check-port-contracts`, scaffold, rule 5, CHANGELOG | final | #803 |
+| Acceptance close | accepted (D-5) | #805 |
+| Hand-over and acceptance record | final | #806 |
+| Docs stage: no docs owed (D-6) | final | #807 |
+
+Not got: nothing the shape promised. Review findings rejected under the floor sit in follow-up
+issue #801.
