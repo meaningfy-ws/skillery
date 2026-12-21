@@ -1,0 +1,19 @@
+rules:
+  - id: mfy-test-without-assert
+    languages: [python]
+    severity: WARNING
+    message: "Test without an assertion (cosmic-python:testing-checklist#17). Assert the outcome, or suppress with a reason."
+    metadata:
+      end-date: 2027-06-30
+    patterns:
+      - pattern: |
+          def $F(...):
+              ...
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^test_
+      - pattern-not-regex: '(?m)^\s*assert\b|\bpytest\.(raises|warns)\(|\bcall_and_validate\(|\.assert_\w*\('
+    paths:
+      include:
+        - "**/tests/**"
+        - "**/mfy-test-without-assert.py"
