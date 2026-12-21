@@ -1,8 +1,8 @@
 # Hand-over: conformance-and-drift, after stage 2
 
 ## Done
-Stage 2 (tasks 2.1 to 2.7, the setup check: manifest and generator, `check_setup.py` with files, pins, profile lines, fan figures, rubric and OpenSpec pin, install and `make check-setup`), PR 812, merged by the merge command after this note.
-Merged PRs of this EPIC: 810 (stage 1). Full gates green on 70aefa9; one correctness review and one tester pass, four Critical fixed in one pass (D-4), verifier unmet=0.
+Stage 2 (tasks 2.1 to 2.7, the setup check: manifest and generator, `check_setup.py` with files, pins, profile lines, fan figures, rubric and OpenSpec pin, install and `make check-setup`), PR 812, merged.
+Merged PRs of this EPIC: 810 (stage 1), 812 (stage 2). Full gates green on 88b176c, the merged head (develop merged in, one conflict in quality/README.md kept both rows); one correctness review and one tester pass, four Critical fixed in one pass (D-4), verifier unmet=0.
 
 ## Decided since the PLAN
 D-3 (builder choices), D-4 (review and tester outcome), D-5 (task 2.2 not red-first), all in evidence/decisions-log.md. Follow-ups under the floor: issue 814.
