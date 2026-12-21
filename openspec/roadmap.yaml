@@ -70,6 +70,7 @@ initiatives:
       - "cross-check 2026-12-20 (the five EPICs, two rounds): the clashes are fixed in the EPICs. `generated-views` starts after `source-changes`."
       - "`living-specification` was archived on 2026-12-21 and stays here while open proposals name it in `Starts after:`."
       - "2026-12-21 (owner): the EPICs follow the two handovers where they differ, and this note supersedes the 2026-12-20 note's \"the use case stays in `openspec/specs/` (no link)\": the use case lives in `architecture/use-cases/` and `openspec/specs/` is its projection, or a link if the spike fails; the model moves to `architecture/model/`; the records are schema instances rendered as RDF. The four revised PLANs are not re-gated."
+      - "2026-12-21 (owner): `product-discovery` shaped from the owner's request; it joins this initiative because it adds a record kind to `architecture-records` and reads the model as example instances. Placement is open question 7 of its proposal."
     epics:
       - id: living-specification
         summary: "One small skill for the framework: what is source and what is a view, the three statuses, the four lifetimes, the read-back and the fit test."
@@ -86,6 +87,9 @@ initiatives:
       - id: generated-views
         summary: "Views generated from the source: the use cases of `architecture/use-cases/` in the docs site and the import contracts from the components table."
         starts_after: [architecture-records, use-case-requirements, source-changes]
+      - id: product-discovery
+        summary: "The business user's front end in one new skill: a brainstorm, a live React prototype on the model's example instances with three gates, screen records, and a seed for `epic-planning`; shaped, no PLAN until `architecture-records` is archived."
+        starts_after: [architecture-records]
   - id: deferred
     title: Deferred while development is halted
     group: deferred-epics
