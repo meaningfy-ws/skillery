@@ -106,6 +106,16 @@ def test_config_files_names_type_ignore_and_drops_the_hooks_line():
     assert "`  # -- <reason>`" in suppressions and "mypy rejects" in suppressions
 
 
+def test_domain_no_io_forbids_standard_io():
+    # S2: the standard-library clients join the contract; pathlib does not, a Path value is legal.
+    text = _text(TPL / "root/dot-importlinter.tmpl")
+    block = text.split("[importlinter:contract:domain-no-io]", 1)[1].split("\n[", 1)[0]
+    forbidden = block.split("forbidden_modules =", 1)[1].split("\n\n", 1)[0].split()
+    for module in ("socket", "subprocess", "urllib", "http"):
+        assert module in forbidden
+    assert "pathlib" not in forbidden
+
+
 def test_coverage_counts_init_modules_so_a_library_skeleton_measures_code():
     # D-9: a library has only `__init__.py` (its `__version__`); omitting it left 0% measured.
     text = _text(TPL / "root/dot-coveragerc")

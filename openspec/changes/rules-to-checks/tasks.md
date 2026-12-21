@@ -25,7 +25,7 @@ D-5; done when `semgrep scan --test` (1.185.0), Q and `make lint` pass.
 - [x] 2.3 `mfy-model-not-on-strict-base` · D-1 · DEC-6 · small 15
 - [x] 2.4 `mfy-adapter-built-in-service`, two cells (riskiest) · D-1 · DEC-6 · small 30
 - [x] 2.5 `mfy-io-in-domain` · D-1 · DEC-14 · small 20
-- [ ] 2.6 `domain-no-io` gains four modules · D-1 · DEC-14 · small 4
+- [x] 2.6 `domain-no-io` gains four modules · D-1 · DEC-14 · small 4
   Files: `dot-importlinter.tmpl`, P (`test_domain_no_io_forbids_standard_io`).
 
 ## 3. Stage 3: make gates
