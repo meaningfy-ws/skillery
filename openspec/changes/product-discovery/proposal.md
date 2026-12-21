@@ -73,18 +73,18 @@ change and sees it at once; he approves, and reads the seed file and two `SC-` r
 - **DEC-4** This EPIC adds a screen kind to `architecture-records`' schema after it lands: a
   `screens` table, ids `SC-<n>`, a relation to use cases. Because: `SC-` is free (F-7) and the gated
   `architecture-records` PLAN stays closed. Not: re-shaping `architecture-records` now, which
-  re-gates it. Assumed pending open question 1.
+  re-gates it. Owner decision 2026-12-21 (`inputs/qa.md` Q-1).
 - **DEC-5** A screen record cites use case ids (`UC-W<n>`, `UC-B<n>.<m>`), not scenario ids.
-  Assumed pending open question 2; scenario ids would add `use-case-requirements` to `Starts after:`.
+  Owner decision 2026-12-21 (Q-2); scenario ids would add `use-case-requirements` to `Starts after:`.
 - **DEC-6** Mock data is the model's example instances (`conceptual-modelling` L54), validated with
   `linkml-validate` before conversion to JSON; TypeScript types come from `gen-typescript`
   (`linkml-engineering`, `generation-and-templates.md` L76). The skill names the model's folder by
   citing its owner, never a path, so `source-changes`' move needs no edit here.
 - **DEC-7** The prototype lives in `prototype/` at the project root on the change's branch; at exit
-  it is deleted, or kept as the start of a later frontend EPIC. Assumed pending open question 4.
+  it is deleted, or kept as the start of a later frontend EPIC. Owner decision 2026-12-21 (Q-4).
 - **DEC-8** The three gates are the prototype's own scripts (`tsc` strict, ESLint, Playwright), with
   no `tiers.tsv` row, because the prototype is not the product. Playwright craft is `ui-testing`'s,
-  cited. Assumed pending open question 5.
+  cited. Owner decision 2026-12-21 (Q-5).
 - **DEC-9** The failure case is F-1 and F-2 in `inputs/qa.md`.
 - **DEC-10** The exit seed, `inputs/seeds/prototype.md`, holds: the approved story or its path; each
   screen with its `SC-` id and cited use case ids; the UX decisions' `ADR-` ids; each domain
@@ -102,7 +102,7 @@ change and sees it at once; he approves, and reads the seed file and two `SC-` r
   records what LinkML 1.12.1 emits; the mock data is validated by LinkML anyway; the PLAN chooses a
   fallback for the live adapter if bounds are lost.
 - **RISK-2** Node packages and Playwright browsers add CI time (F-10). Mitigated: pinned versions,
-  Chromium only (open question 6).
+  Chromium only, in one separate CI job (owner decision 2026-12-21, Q-6).
 - **RISK-3** The prototype grows into the product. Mitigated: the exit step and the no-gos.
 - **RISK-4** `architecture-records` changes its schema or tables before it lands. Accepted: this
   EPIC starts after it is archived.
@@ -153,13 +153,18 @@ change and sees it at once; he approves, and reads the seed file and two `SC-` r
 Projects that prototype a UI before shaping; the UX designer role; this repository's CI; the
 `architecture-records` schema.
 
+## Owner decisions (2026-12-21)
+
+The seven open questions are answered as assumed (`inputs/qa.md`, "Round 1 answered"):
+
+1. Screen kind: this EPIC adds it after `architecture-records` lands (DEC-4).
+2. Screens cite use case ids only (DEC-5).
+3. Bundle: `meaningfy-building`, beside `ui-testing`.
+4. Prototype home `prototype/`, deleted or kept at exit (DEC-7).
+5. The three gates without a tier row (DEC-8).
+6. CI: Playwright in one separate Chromium-only job (RISK-2).
+7. Roadmap: joins `single-source`.
+
 ## Open questions for the owner
 
-1. Screen kind: this EPIC adds it after `architecture-records` lands (recommended), or re-shape
-   `architecture-records` now?
-2. Screens cite use case ids only (recommended), or scenario ids too?
-3. Bundle: `meaningfy-building` (recommended, beside `ui-testing`), or `meaningfy-architecture`?
-4. Prototype home `prototype/`, deleted or kept at exit (recommended)?
-5. The three gates without a tier row (recommended)?
-6. CI: Playwright in one separate Chromium-only job (recommended)?
-7. Roadmap: join `single-source` (recommended), or a new initiative?
+None.

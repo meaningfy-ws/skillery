@@ -1,8 +1,10 @@
 # EPIC: What is true changes only through a change
 
+**Parked:** 2026-12-21. Resumes when `architecture-records`, `use-case-requirements` and `conformance-and-drift` are archived.
+
 **Parents:** seeds `inputs/seeds/handover-living-specification.md` (statements 5 and 6, "How the source changes", LS 2, LS 3, LS 6, LS 9, checks 12, 13, 15, the three phases) and `inputs/seeds/handover-modelling-architecture.md` (MA 3 context, the rules between kinds); `inputs/seeds/session-brief.md`; `architecture-records` DEC-1, DEC-2, DEC-10; failure cases `inputs/qa.md` F-1, F-4, F-7. LS n and MA n below are the numbered items of these two seeds.
 **Starts after:** `architecture-records` archived, `use-case-requirements` archived, `integrity-guard` archived, `conformance-and-drift` archived (`living-specification` before them). Files shared with open changes: `check_test_integrity.py` (`contracts-in-code`, `mutation-on-changed-code`), `Makefile.tmpl`, `scaffold.sh` and `tiers.tsv` (`conformance-and-drift`, `contracts-in-code`, `generated-views`): the second to land rebases.
-**Precondition:** a project the owner names has had its records read back by a person; the owner records its name in `evidence/decisions-log.md` before stage 1.
+**Precondition:** a project the owner names has had its records read back by a person; the owner records its name in `evidence/decisions-log.md` before delivery starts.
 
 ## Why
 
@@ -74,32 +76,32 @@ DEC-9 follow the owner's ruling of 2026-12-21.
   not-present row per id). Because: the table shows what is and what will be, with no delta format,
   parser or merge script. Not: the handover's delta per record merged at archive, nor an edit in place.
 - **DEC-2** The guard watches `architecture/`, the model and use cases included: any added, changed or deleted file there
-  is a finding, lifted by a decision line of the branch's own naming it (D-1, D-3); `realised_by`
+  is a finding, lifted by a decision line of the branch's own naming it; `realised_by`
   lifts nothing. Because: the least new mechanism.
 - **DEC-3** A present record is never rewritten: a finding that only a decision line holding the
-  path, the id and `wording only` lifts (D-2). An ADR is replaced by a new ADR whose `supersedes`
+  path, the id and `wording only` lifts. An ADR is replaced by a new ADR whose `supersedes`
   names it; "replaced" is read from the successor (F-6).
-- **DEC-4** The guard also reads the decision lines of changes archived on the branch (D-3), so a
+- **DEC-4** The guard also reads the decision lines of changes archived on the branch, so a
   change that realises planned rows, or has a spec delta, names each table and use case file its
   archive touches in a decision line of its `design.md` (F-1). Fix PR #767 (archived spec copies) lands on `develop` before this EPIC starts.
 - **DEC-5** An archive step, `make records-flip`, run after `openspec archive`, replaces each present
   row by the change's planned row of its id, or makes a lone planned row present; it runs no command
-  from a cell, since the full gates ran each Confirmation (D-4).
+  from a cell, since the full gates ran each Confirmation.
 - **DEC-6** `make check-fit` fails a development change that edits the source, naming the shape it
-  needs, unless a declared ride-along covers it; rules: design D-6. Because: "breaking" has no
+  needs, unless a declared ride-along covers it; the PLAN sets the rules. Because: "breaking" has no
   script (MA 3), so the declaration is what the check can read.
 - **DEC-7** The fit check's tier row is `off advisory enforced`, as the handover places check 13.
 - **DEC-8** `check_records.py` fails a planned row whose `realised_by` names no open change folder.
   So: a cut change and a forgotten archive step both show.
 - **DEC-9** The model lives in `architecture/model/`: the scaffold and every skill text naming
-  `model/` move to it (D-10). Because: the handover's source is one folder (LS L228, L234, L264,
+  `model/` move to it. Because: the handover's source is one folder (LS L228, L234, L264,
   L532); a root `model/` was a stepping stone. Existing repositories: the Makefile's `MODEL_DIR`
   (default `architecture/model`) lets one keep `model/` until it moves, and `check-setup` reports
   the drift, since the scaffold manifest then lists `architecture/model/schema.yaml`. Not: a
   migration script; keeping `model/` (F-9 counted 20 places; the move is paid once here).
 - **DEC-10** `living-specification` states the rule of change; `spec-stewardship` cares for the
-  whole source and runs the archive step, citing it (D-8). Other skills change only the path
-  `model/` (D-10).
+  whole source and runs the archive step, citing it. Other skills change only the path
+  `model/`.
 - **DEC-11** The recorded failure is F-1, F-4 and F-7 as found, and a fixture repository where an
   edit to a record outside any change passes the guard today.
 - **DEC-12** Proof is pytest on fixture git repositories; no paid run; no scenario sign-off
@@ -107,7 +109,7 @@ DEC-9 follow the owner's ruling of 2026-12-21.
 - **DEC-13** The spec delta is written inline by the planner at LARGE, not by a subagent. Because:
   one capability, and the planner holds the design.
 - **DEC-14** The read-back is checked: a change to a row's meaning cells with no newer `read_on`,
-  and a change to the readers list of `architecture-records`, are guard findings (D-2).
+  and a change to the readers list of `architecture-records`, are guard findings.
   `architecture-records` owns the list and the check that `read_by` is on it.
 
 ## Rabbit-holes
@@ -135,7 +137,7 @@ DEC-9 follow the owner's ruling of 2026-12-21.
   new `flip_records.py` and `check_fit.py`; `root/Makefile.tmpl`; `scripts/scaffold.sh`.
 - `skills/assurance-profile/assets/tiers.tsv`: one row.
 - `skills/spec-stewardship/SKILL.md`; `skills/living-specification/SKILL.md`; the `model/` path in
-  `conceptual-modelling`, `linkml-engineering`, `project-setup` and `architecture` (D-10).
+  `conceptual-modelling`, `linkml-engineering`, `project-setup` and `architecture` (DEC-9).
 - `tests/`: `test_check_test_integrity.py`, `test_check_records.py`, `test_flip_records.py`,
   `test_check_fit.py`, `test_project_setup_templates.py`, `test_assurance_profile.py`, `test_source_changes_text.py`;
   `CHANGELOG.md`.
@@ -152,4 +154,4 @@ DEC-9 follow the owner's ruling of 2026-12-21.
 
 Standard and Critical projects: four new guard findings; `check-records` gains one rule; Critical
 blocks on `check-fit`; new scaffolds put the model in `architecture/model/`, and an existing
-repository on `model/` sets `MODEL_DIR` and sees one `check-setup` line. Error matrix and invariants: `design.md`.
+repository on `model/` sets `MODEL_DIR` and sees one `check-setup` line. Error matrix and invariants: the PLAN.

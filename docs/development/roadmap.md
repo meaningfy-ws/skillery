@@ -35,6 +35,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 - 2026-12-21 (owner): the EPICs follow the two handovers where they differ, and this note supersedes the 2026-12-20 note's "the use case stays in `openspec/specs/` (no link)": the use case lives in `architecture/use-cases/` and `openspec/specs/` is its projection, or a link if the spike fails; the model moves to `architecture/model/`; the records are schema instances rendered as RDF. The four revised PLANs are not re-gated.
 - 2026-12-21 (owner): rule P-0017, a shaped EPIC whose `starts_after` names an EPIC that is not yet archived carries no PLAN; its PLAN is derived once the predecessors are archived. The PLANs of `use-case-requirements` and `generated-views` are dropped (parked form; in git at `eee2f0dd`). The wider RDF query set over the records (MA 7) moves to `generated-views`; `architecture-records` keeps the rendering and one query test.
 - 2026-12-21 (owner): `product-discovery` shaped from the owner's request; it joins this initiative because it adds a record kind to `architecture-records` and reads the model as example instances. Placement is open question 7 of its proposal.
+- 2026-12-21 (owner): the PLAN of `source-changes` is dropped under P-0017 (parked form; in git at `10294e05`). `rules-to-checks` keeps its PLAN as an owner exception: its one predecessor, `port-contract-tests`, is ready to build. The seven open questions of `product-discovery` are answered as assumed.
 
 ### Normal priority EPICs
 

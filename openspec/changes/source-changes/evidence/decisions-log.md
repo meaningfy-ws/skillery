@@ -78,3 +78,8 @@
   `check-setup` and the manifest. Appetite `LARGE` to `VERY LARGE` (the migration; 32,347 bytes
   before). Open for the owner: where an external model consumed at a pinned version sits. Not
   re-gated: the revised PLAN has not been through `plan-attacker` or `clarity-gate`.
+- 2026-12-21, parked form: `design.md` and `tasks.md` removed under the owner's rule P-0017 (an
+  EPIC whose `Starts after:` names an EPIC not yet archived carries no PLAN); the PLAN is derived
+  again when `architecture-records`, `use-case-requirements` and `conformance-and-drift` are
+  archived; the dropped PLAN is at `10294e05`; the proposal's citations of D-1 to D-4, D-6, D-8,
+  D-10, `design.md` and "stage 1" reworded. Owner decision, 2026-12-21.
