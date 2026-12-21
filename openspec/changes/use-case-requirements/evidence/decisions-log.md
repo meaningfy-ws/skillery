@@ -51,3 +51,4 @@
   - Appetite MEDIUM to LARGE: the projection or link and its spike are new scope; 22,527 bytes before
   - open point for the owner: LS names `architecture/` at the root (L228, L531) and `openspec/architecture/` in its skills table (L462-463); this PLAN follows the root
   - not re-gated: the revised PLAN has not been through `plan-attacker` or `clarity-gate`
+- 2026-12-21 · parked form · `design.md` and `tasks.md` removed under the owner's rule P-0017 (an EPIC whose `Starts after:` names an EPIC not yet archived carries no PLAN); the PLAN is derived again when the predecessors are archived; the dropped PLAN is at `eee2f0dd`; the proposal's citations of D-1, D-2, D-5, D-6 and task 0.1 reworded · owner decision, 2026-12-21
