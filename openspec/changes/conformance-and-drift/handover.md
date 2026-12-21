@@ -1,7 +1,7 @@
 # Hand-over: conformance-and-drift, after stage 3
 
 ## Done
-Stage 3 (tasks 3.1 to 3.4, prose and proof: rubric move out of `project-setup` prose, `assurance-profile` section, delivery prose and its two text tests, feature file, CHANGELOG), PR 816, merged. All build stages are done.
+Stage 3 (tasks 3.1 to 3.4, prose and proof: rubric move out of `project-setup` prose, `assurance-profile` section, delivery prose and its two text tests, feature file, CHANGELOG), PR 816, merged on 2026-12-22. All build stages are done.
 Merged PRs of this EPIC: 810 (stage 1), 812 (stage 2), 816 (stage 3). Full gates green on 3fe6107; one epic-end review (correctness and design), critical=0; checker unmet=0.
 
 ## Decided since the PLAN
