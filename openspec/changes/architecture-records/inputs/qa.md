@@ -114,7 +114,7 @@ any of them himself.
 - Asked because: F-7.
 - Answer (main session default, shown to the owner): option A. One line extends the lens from
   each touched ADR's Confirmation to each touched record's.
-- → DEC-8
+- → DEC-8, dropped 2026-12-21 (MA 5's matter; `evidence/decisions-log.md`); the id is not reused
 
 ## Q-9: Appetite and kind
 - Asked because: the method asks for both.
@@ -146,6 +146,17 @@ any of them himself.
 - Answer (main session default, shown to the owner): approved: `linkml==1.12.1` and Antora from the
   public registries into `/tmp`.
 - → DEC-2, `evidence/spike.md`
+
+## Q-14: The schema's id
+- Asked because: the schema's own `id` was a planner assumption (gate run 1 of the revised PLAN).
+- Answer (owner, 2026-12-21): yes, `https://github.com/meaningfy-ws/skillery/quality/architecture-records/`.
+- → DEC-9
+
+## Q-15: `refines` Blue to White
+- Asked because: DEC-2 and the spec named the direction; nothing decided the check enforces it.
+- Answer (owner, 2026-12-21): yes: only a `UC-B` row carries `refines`, and each id it names is a
+  `UC-W`. Whether a Blue row must carry it was not decided: it stays optional (D-3, assumed).
+- → DEC-2, D-3, INV-8, task 2.3, spec
 
 ## Understood, to confirm inside the round
 - Claims C-1 to C-10 as returned on 2026-12-20 (starts after `living-specification`; the seven

@@ -47,6 +47,38 @@
 2026-12-21 · planner choice · tasks 1.1 to 1.4 prove the schema with `linkml-validate records.yaml` only (the CSV loader rejects list cells); the row cases stay in 2.2 and 2.3; the wrong-kind case moves to 2.3 (`test_wrong_target_kind_fails`), since the target's kind is no longer a pattern
 2026-12-21 · planner assumption, listed for the owner · the schema `id` `https://github.com/meaningfy-ws/skillery/quality/architecture-records/` and the scaffolded `RECORDS_BASE` placeholder `https://example.org/<<PROJECT_SLUG>>/architecture/`
 2026-12-21 · Appetite · LARGE to VERY LARGE · the ruling's scope (RDF rendering, spike, two homes) brings the shaped files to 36,145 bytes after cutting DEC-8 and task 4.2; no budget raised
-2026-12-21 · not re-gated · the revised PLAN has not been through the clarity gate again
+2026-12-21 · re-gated since · the revised PLAN's gate runs are recorded in `evidence/clarity-gate.md`
+
+## Revision after gate run 1 of the revised PLAN, 8.7
+
+2026-12-21 · DEC-1 · layout deviates from `inputs/seeds/handover-living-specification.md#one-folder` (`contracts/`, `decisions/` at the folder's root): records sit in Antora's `architecture/modules/architecture/` (`pages/decisions/`, `examples/`), because Antora reads nothing outside `modules/<name>/<family>/` (`evidence/spike.md#verdicts`) · DEC-1, owner ruling 2026-12-21; recorded here at gate run 1
+2026-12-21 · G1 · Goals name DEC-1 to DEC-7 and DEC-9 to DEC-16; `inputs/qa.md` Q-8 marked dropped; seven table kinds; task 4.3 renumbered 4.2 (no other open change cites it); the Appetite's history line cut; the links counted from the templates: `nav.adoc` and four ROOT pages (home, requirements, tutorial, how-to), plus the moved index page's ADR link · planner, from the files
+2026-12-21 · G2 · D-6 points to DEC-1's tier rule; DEC-2 points to D-1 for the loader · planner
+2026-12-21 · G3 · `features/architecture-records.feature` (`@manual`, copied to `tests/manual/` by task 5.1, as `living-specification` did); the Demo points to it; task 4.1 greps the skill for the spec's "The skill names the source" · planner
+2026-12-21 · G4 · Invariants gain *Kind* and *Home* (clarity-gate item 10) and a test per write path; INV-2 reads "of its target class"; new tests `test_status_flip_duplicate_fails`, `test_missing_target_table_fails` (2.3), `test_appended_planned_without_change_fails` (2.2), `test_appended_row_unknown_reader_fails`, `test_reader_removed_from_list_fails` (2.5), `test_rdf_planned_row_alone` (2.6) · planner
+2026-12-21 · G5 · the render: setup errors exit 2, failed records exit 1; D-9's standard-library-first rule applies to it; three matrix rows; spike 0.1's failure criterion · planner
+2026-12-21 · G6 · D-13 holds the `records-rdf` recipe and `RECORDS_BASE ?=` (override on the command line); task 2.6's base IRI `https://example.org/sample/architecture/` and one asserted IRI; the schema `id` stays assumed and is Open Question 1, blocking task 1.1 · planner
+2026-12-21 · G7 · D-1 reads the unknown-column message `Additional properties are not allowed ('<c>' was unexpected) in /`, seen 2026-12-21 at linkml 1.11.1 and 1.12.1 on a throwaway schema outside the repository; D-3 lists the id patterns (DR, CT, C, ADR, RK from the spike; UC and XC from DEC-3); who carries `refines` is Open Question 2, blocking task 1.2; `linkml-validate <schema>` without `-s` validates the schema against the metamodel (CLI help, 1.11.1), so 1.1's command stands with its full path · planner
+2026-12-21 · G8 · "(spike)", seed line numbers, "D-10" and "the Success measure" replaced by path and anchor; MA 7 added to the Parents · planner
+2026-12-21 · G9 · task 3.1 runs the check on a Script `--no-docs` scaffold · planner
+2026-12-21 · G10 · `evidence/spike.md` carries a dated superseded note; D-3 cites the spike's class rule by anchor · planner
+
+## Revision after gate run 2 of the revised PLAN, 8.9
+
+2026-12-21 · DEC-9 · the schema's `id` is `https://github.com/meaningfy-ws/skillery/quality/architecture-records/`; task 1.1 unblocked · owner, 2026-12-21 (`inputs/qa.md` Q-14)
+2026-12-21 · DEC-2, D-3, INV-8, task 2.3, spec · only a `UC-B` row carries `refines`, each id a `UC-W`: item pattern `^UC-W[0-9]+$` and a UseCase class rule (White id → `refines` absent); tests `test_white_row_refines_fails`, `test_refines_blue_target_fails`; task 1.2 unblocked · owner, 2026-12-21 (`inputs/qa.md` Q-15)
+2026-12-21 · planner assumption · a Blue row need not carry `refines`: no seed, DEC or spec line makes it required, and D-3 lists it optional · reported to the owner
+2026-12-21 · gap 4 · seen at linkml 1.11.1 and 1.12.1: a class-range reference is not checked against the target's id pattern (`C-1` in `shapes` passes), so the kind is step 4's; a list item's path is `/<slot>/<n>`, stripped to the slot; a forbidding class rule reports `should not be valid under {'required': ['<slot>']}` (`evidence/spike.md#messages-seen-2026-12-21`) · planner, from the run
+2026-12-21 · gap 5 · D-7's shipped cells: `title`, `source`, `shapes`, `file` and the empty `level` from the scaffold's index page and ADR-0001; `confirmation_strength` and `confirmation` assumed (no template holds a Confirmation) · planner
+2026-12-21 · gaps 1, 3, 6 to 9, 11 · INV-7's paths cell bare `none`; DEC-2 names the direction; every fixture driver's `shapes` stated; the use case scenario's title; six stages, groups 0 to 5; two lines in `living-specification`; spec and Open Questions anchored; the duplicate `DR-1` appended in task 2.3 as in the spec; the Demo reads this repository's schema, as the feature does · planner
+
+## Revision after gate run 3 of the revised PLAN, 8.9
+
+2026-12-21 · gap 1 · task 5.1, the feature and the Demo run `check_records.py` and `render_records.py` directly against this repository's `quality/architecture-records/records.yaml`; no `make` target; `QUALITY_DIR` is never pointed at the repository (`quality-fetch` deletes it on a version difference) · planner
+2026-12-21 · gap 2 · task 3.1 asserts a Script scaffold with docs has `architecture/`; no spec scenario added (the spec's form asks one scenario per requirement, and the requirement has two) · planner
+2026-12-21 · gap 3 · budget, measured after this revision: proposal 12,120 + design 16,947 + tasks 15,158 = 44,225 bytes, within VERY LARGE's 45,056; supersedes the 36,145 above · planner
+2026-12-21 · gap 4 · `evidence/clarity-gate.md` marks its earlier runs as the PLAN before the 2026-12-21 revision and lists the revised PLAN's three runs · planner
+2026-12-21 · gap 5 · D-4 names the `header` record form; D-13 marks the `RECORDS_BASE` default assumed; tests `test_unreadable_readers_list_exits_2` (2.5), `test_rdf_unreadable_table_exits_2` (2.6) · planner
+2026-12-21 · owner acceptance · 2026-12-21: the owner accepted the PLAN at 8.9/10 (run 3); the five gaps of run 3 were fixed afterwards and not re-scored · owner, 2026-12-21 (`evidence/clarity-gate.md`)
 
 ## Delivery decisions

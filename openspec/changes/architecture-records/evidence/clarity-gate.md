@@ -1,5 +1,11 @@
 # Clarity gate: architecture-records
 
+## The PLAN before the 2026-12-21 revision (history)
+
+These runs, the plan attack and the run 1 gaps below describe the PLAN as it stood before the
+owner's ruling of 2026-12-21 (`evidence/decisions-log.md`); names such as `code-reviewer.feature`,
+the design-lens task 4.2 and R-0033 belong to it.
+
 - run 1, 2026-12-20, 8.9/10, fail (`gate-runner`, independent reader; gaps 1 to 7)
 - run 2, 2026-12-20, 9.1/10, pass (epic-planner, reading only gaps 1 to 7)
 - After run 2, 2026-12-20: `design.md` D-3 (F11b), `tasks.md` task 4.3 and Roadmap, and `proposal.md` What Changes (F10) changed for the cross-check (`evidence/decisions-log.md`); no new gate run was made.
@@ -21,7 +27,7 @@
 Scenario sign-off: skipped by the owner's standing rule R-0033 (scenarios are not signed off by the
 owner).
 
-## Plan attack (`plan-attacker`, before run 1)
+### Plan attack (`plan-attacker`, before run 1)
 
 1. The moved index page kept ROOT-relative `xref:requirements/`. Fixed: D-8, task 3.3 Done when.
 2. The `tiers.tsv` row lacked its concept field. Fixed: task 3.7 names all seven fields.
@@ -41,7 +47,7 @@ owner).
 12. The `choose-tier` scenario skip was unexplained. Fixed: task 5.1 names its source.
 Surplus dropped: none (the 3.7 test stays at run 1's request, since it also asserts the target).
 
-## Run 1: the gaps
+### Run 1: the gaps
 
 1. `tests/ownership.yaml` in What Changes with no task. Fixed: dropped from the proposal (YAGNI).
 2. The Script-versus-Standard scenario had no test-first step. Fixed: task 3.7.
@@ -54,3 +60,16 @@ Surplus dropped: none (the 3.7 test stays at run 1's request, since it also asse
    deleted; the scenario says "a check the project already runs".
 
 Remaining deduction (run 2): INV-1 covers its write paths with one property over the file state.
+
+## The revised PLAN (2026-12-21)
+
+Runs by independent readers on the PLAN as revised on the owner's ruling of 2026-12-21; each fail
+was followed by a revision, logged in `evidence/decisions-log.md` under its run.
+
+- run 1, 2026-12-21, 8.7/10, fail (independent reader, 10 gaps); revised (decisions log, "Revision after gate run 1 of the revised PLAN, 8.7").
+- run 2, 2026-12-21, 8.9/10, fail (independent reader, 11 gaps; one invariants cell tripped item 10's fail-regardless clause); revised ("Revision after gate run 2 of the revised PLAN, 8.9").
+- run 3, 2026-12-21, 8.9/10, fail (independent reader, 5 gaps; no fail-regardless clause tripped); revised ("Revision after gate run 3 of the revised PLAN, 8.9").
+
+Owner's word (clarity-gate checklist, reading the score: 8.8 to under 9): 2026-12-21: the owner
+accepted the PLAN at 8.9/10 (run 3); the five gaps of run 3 were fixed afterwards and not
+re-scored. No run 4 was made.
