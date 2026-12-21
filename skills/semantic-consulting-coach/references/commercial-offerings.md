@@ -43,10 +43,12 @@ replaces the document's price.
 One short source per fact, at the fact: "price (source: <package document>, reviewed <date>)".
 A fact with no source is removed or turned into a question.
 
-## Examples (shape only)
+## Worked example (placeholders only)
 
-- Terms missing: "Terms: missing from <package>, reviewed <date>". Stages and price are cited from
-  the document.
-- Price missing: "Price: missing from <package>; I need it before the proposal." No draft.
-- Contradiction: "<package> offers <stage> free of charge; the free→paid boundary in the general
-  rules says otherwise. Which holds?" Nothing is written.
+"Proposal for <client>, package <name>, offerings in <folder>."
+
+1-2. Client and sale are given; the place is <folder>. 3-4. Read <folder>/<name>; one match.
+5. Terms are missing: "Terms: missing from <name>, reviewed <date>. Please supply them."
+6. No contradiction with a general rule (else: "<name> offers <stage> free; the free→paid boundary
+   says otherwise. Which holds?" and nothing is written).
+7. "Price: <amount> (source: <name>, reviewed <date>)". Price missing: stop, no draft.
