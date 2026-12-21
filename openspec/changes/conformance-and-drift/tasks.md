@@ -11,7 +11,7 @@ templates and prose are outside the index. No HIGH or CRITICAL. Tests are in
   Files: `skills/assurance-profile/assets/limits.tsv`, `skills/assurance-profile/assets/tiers.tsv`, T
   Tests: `test_limits_rows_are_well_formed` (ids in the registry, five fields, known files),
   `test_profile_row_enforced_everywhere`. Done when: both pass.
-- [ ] 1.2 `CHECKS` rule (riskiest) · D-2 · DEC-3 · small 90
+- [x] 1.2 `CHECKS` rule (riskiest) · D-2 · DEC-3 · small 90
   Files: Q`check_profile.py`, T
   Tests: `test_removed_enforced_target_fails`, `test_advisory_and_tester_rows_never_fail`,
   `test_override_moves_requirement`, `test_check_all_without_checks_fails`,

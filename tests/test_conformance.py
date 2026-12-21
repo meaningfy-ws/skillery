@@ -26,3 +26,104 @@ def test_limits_rows_are_well_formed() -> None:
 def test_profile_row_enforced_everywhere() -> None:
     (row,) = [r for r in _rows(ASSETS / "tiers.tsv") if r[0] == "profile"]
     assert row[1:6] == ["make", "check-profile", "enforced", "enforced", "enforced"]
+
+
+# ---- the profile check: fixture projects, the script run as `python3 S ROOT` ----------------------
+
+SCRIPT = ROOT / "skills/project-setup/assets/templates/quality/check_profile.py"
+TIER_COLUMN = {"script": 3, "standard": 4, "critical": 5}
+
+MYPY = "[mypy]\nstrict = True\n"
+COVERAGERC = "[run]\nbranch = True\n\n[report]\nfail_under = 80\n"
+IMPORTLINTER = "[importlinter]\nroot_package = pkg\n\n[importlinter:contract:layers]\nname = Layers\ntype = layers\n"
+MAKEFILE = (
+    "COV_FLAGS = --cov=pkg \\\n            --cov-fail-under=80\n"
+    "CHECKS = {checks}\n"
+    "ADVISORY =\n"
+    "\n"
+    "check-all: ## gate\n"
+    "\t@ $(MAKE) -k -O -j$(JOBS) {run}\n"
+)
+
+
+def _tier_checks(tier: str) -> list[str]:
+    col = TIER_COLUMN[tier]
+    return [r[2] for r in _rows(ASSETS / "tiers.tsv") if r[1] == "make" and r[col] == "enforced"]
+
+
+def make_root(tmp_path: Path, tier: str = "standard", *, checks=None, overrides=(), run="$(CHECKS)",
+              mypy=MYPY, coveragerc=COVERAGERC, importlinter=IMPORTLINTER, cov_flag="80") -> Path:
+    """A clean fixture project of one tier; each keyword breaks one thing."""
+    names = _tier_checks(tier) if checks is None else checks
+    profile = f'archetype = "product"\ntier = "{tier}"\n'
+    for check, level, decision in overrides:
+        profile += f'\n[[override]]\ncheck = "{check}"\nlevel = "{level}"\nreason = "because"\n'
+        profile += f'decision = "{decision}"\n' if decision else ""
+    (tmp_path / "quality-profile.toml").write_text(profile, encoding="utf-8")
+    quality = tmp_path / "scripts/quality"
+    quality.mkdir(parents=True)
+    (quality / "assurance-tiers.tsv").write_bytes((ASSETS / "tiers.tsv").read_bytes())
+    (quality / "assurance-limits.tsv").write_bytes((ASSETS / "limits.tsv").read_bytes())
+    makefile = MAKEFILE.format(checks=" ".join(names), run=run).replace("--cov-fail-under=80", f"--cov-fail-under={cov_flag}")
+    (tmp_path / "Makefile").write_text(makefile, encoding="utf-8")
+    for name, text in (("mypy.ini", mypy), (".coveragerc", coveragerc), (".importlinter", importlinter)):
+        if text is not None:
+            (tmp_path / name).write_text(text, encoding="utf-8")
+    return tmp_path
+
+
+def run_check(root: Path):
+    import subprocess
+    import sys
+    return subprocess.run([sys.executable, str(SCRIPT), str(root)], capture_output=True, text=True)
+
+
+def test_clean_fixture_passes(tmp_path) -> None:
+    for tier in TIER_COLUMN:
+        (tmp_path / tier).mkdir()
+        done = run_check(make_root(tmp_path / tier, tier))
+        assert (done.returncode, done.stdout) == (0, ""), (tier, done.stdout, done.stderr)
+
+
+def test_removed_enforced_target_fails(tmp_path) -> None:
+    names = [c for c in _tier_checks("standard") if c != "check-architecture"]
+    done = run_check(make_root(tmp_path, checks=names))
+    assert done.returncode == 1
+    assert done.stdout == "Makefile:3: layers: check-architecture is enforced (standard) but not in CHECKS\n"
+
+
+def test_advisory_and_tester_rows_never_fail(tmp_path) -> None:
+    # script: semgrep is advisory; critical: mutation is an enforced tester row with no target
+    for tier in ("script", "critical"):
+        (tmp_path / tier).mkdir()
+        done = run_check(make_root(tmp_path / tier, tier))
+        assert (done.returncode, done.stdout) == (0, ""), (tier, done.stdout)
+
+
+def test_override_moves_requirement(tmp_path) -> None:
+    (tmp_path / "up").mkdir()
+    (tmp_path / "down").mkdir()
+    up = run_check(make_root(tmp_path / "up", overrides=[("port-contract-tests", "enforced", "")]))
+    assert up.returncode == 1
+    assert "port-contract-tests: check-port-contracts is enforced (override) but not in CHECKS" in up.stdout
+    names = [c for c in _tier_checks("standard") if c != "check-architecture"]
+    down = run_check(make_root(tmp_path / "down", checks=names, overrides=[("layers", "advisory", "DEC-4")]))
+    assert (down.returncode, down.stdout) == (0, "")
+
+
+def test_check_all_without_checks_fails(tmp_path) -> None:
+    done = run_check(make_root(tmp_path, run="$(MAKE) lint"))
+    assert done.returncode == 1
+    assert done.stdout == "Makefile:6: profile: check-all does not run CHECKS\n"
+
+
+def test_raised_override_passes(tmp_path) -> None:
+    names = _tier_checks("script") + ["check-semgrep"]
+    done = run_check(make_root(tmp_path, "script", checks=names, overrides=[("semgrep", "enforced", "")]))
+    assert (done.returncode, done.stdout) == (0, "")
+
+
+def test_unlogged_lowering_fails(tmp_path) -> None:
+    done = run_check(make_root(tmp_path, overrides=[("layers", "advisory", "")]))
+    assert done.returncode == 1
+    assert done.stdout == "quality-profile.toml:4: layers: lowered without a decision id\n"

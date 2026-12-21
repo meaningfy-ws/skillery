@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Check that the quality profile is honoured. Standard library only (Python 3.11).
+
+    python3 scripts/quality/check_profile.py [root]
+
+Reads quality-profile.toml, scripts/quality/assurance-tiers.tsv and the Makefile under `root`
+(default: the current folder). Fails when a check enforced at its effective level (the override's
+level, else the tier's) is a `make` row whose target is not in CHECKS, when check-all does not run
+CHECKS, or when an override lowers a level without a decision id. Raising a level never fails.
+Prints `file:line: id: reason` per finding, sorted. Exit codes: 0 clean, 1 a finding, 2 cannot read.
+"""
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+RANK = {"off": 0, "advisory": 1, "enforced": 2}
+TIER_COLUMN = {"script": 3, "standard": 4, "critical": 5}
+ASSIGN = re.compile(r"^CHECKS\s*(?::=|\+=|=)(.*)$")
+
+
+class Unreadable(Exception):
+    """An input cannot be read; the message is one line naming file and line."""
+
+
+def read_lines(path):
+    try:
+        return Path(path).read_text(encoding="utf-8").splitlines()
+    except (OSError, ValueError) as error:
+        raise Unreadable(f"{path}:1: profile: cannot read ({error})") from error
+
+
+def registry(path):
+    rows = {}
+    for number, line in enumerate(read_lines(path), start=1):
+        if line.strip() and not line.startswith("#"):
+            fields = line.split("\t")
+            if len(fields) != 7:
+                raise Unreadable(f"{path}:{number}: registry: expected 7 fields, got {len(fields)}")
+            rows[fields[0]] = fields
+    return rows
+
+
+def profile(path):
+    lines = read_lines(path)
+    try:
+        data = tomllib.loads("\n".join(lines))
+    except tomllib.TOMLDecodeError as error:
+        raise Unreadable(f"{path}:1: profile: malformed ({error})") from error
+    headers = [n for n, line in enumerate(lines, start=1) if line.strip() == "[[override]]"]
+    return data, headers
+
+
+def checks_of(path):
+    """Return (line of the first CHECKS assignment or 1, set of targets, line of check-all or 1,
+    whether check-all's recipe names $(CHECKS))."""
+    lines = read_lines(path)
+    first, targets, runs, all_line = 1, set(), False, 1
+    number = 0
+    while number < len(lines):
+        found = ASSIGN.match(lines[number])
+        if found:
+            if not targets:
+                first = number + 1
+            text = found.group(1)
+            while text.rstrip().endswith("\\") and number + 1 < len(lines):
+                number += 1
+                text = text.rstrip()[:-1] + " " + lines[number]
+            targets.update(text.replace("\\", " ").split())
+        elif lines[number].startswith("check-all:"):
+            all_line = number + 1
+            probe = number + 1
+            while probe < len(lines) and lines[probe].startswith(("\t", " ")):
+                runs = runs or "$(CHECKS)" in lines[probe]
+                probe += 1
+        number += 1
+    return first, targets, all_line, runs
+
+
+def problems(root):
+    root = Path(root)
+    rows = registry(root / "scripts/quality/assurance-tiers.tsv")
+    data, headers = profile(root / "quality-profile.toml")
+    column = TIER_COLUMN[data["tier"]]
+    levels = {id_: row[column] for id_, row in rows.items()}
+    sources = dict.fromkeys(rows, data["tier"])
+    found = []
+    for index, override in enumerate(data.get("override", [])):
+        id_, level = override["check"], override["level"]
+        line = headers[index] if index < len(headers) else 1
+        if RANK[level] < RANK[levels[id_]] and not override.get("decision"):
+            found.append(f"quality-profile.toml:{line}: {id_}: lowered without a decision id")
+        levels[id_], sources[id_] = level, "override"
+    first, targets, all_line, runs = checks_of(root / "Makefile")
+    for id_, row in rows.items():
+        if row[1] == "make" and levels[id_] == "enforced" and row[2] not in targets:
+            found.append(f"Makefile:{first}: {id_}: {row[2]} is enforced ({sources[id_]}) but not in CHECKS")
+    if not runs:
+        found.append(f"Makefile:{all_line}: profile: check-all does not run CHECKS")
+    return sorted(found)
+
+
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    try:
+        found = problems(args[0] if args else ".")
+    except Unreadable as error:
+        print(error, file=sys.stderr)
+        return 2
+    if found:
+        print("\n".join(found))
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
