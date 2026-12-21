@@ -36,3 +36,10 @@
   - W1 the new partial cells read `(partial: report-only)` where D-5 requires `report-only; ` plus a reason: tasks 4.2 to 4.4 delete `report-only; ` from the cell and would leave an empty partial that breaks the PARTIAL regex. Stage 4 writes the final cell text when it moves each rule.
   - W2 `mfy-test-without-assert` misses a bare test whose only "assert" is a comment line starting with `assert` (Semgrep has no statement-level deep ellipsis, so `pattern-not-regex`). Acceptable for a report-only rule; trial 4.1 counts it.
   - W3 (checker) a bare `assert_x(` call is not exempted in `mfy-test-without-assert`: a false positive only, report-only; trial 4.1 counts it.
+- 2026-12-22 · D-7 · stage 2 review (PR 815, 0 Critical, 1 high, 4 medium), all rejected under the floor; undo: a fixer in stage 4, after trial 4.1 counts them.
+  - H1 `mfy-contract-violation-caught` misses a tuple where `ViolationError` is not the last of two elements; report-only, trial 4.1 counts it.
+  - M1 `mfy-model-not-on-strict-base` requires `BaseModel` first in the bases.
+  - M2 `mfy-adapter-built-in-service` has no method fixture and its exemption is broad.
+  - M3 `mfy-io-in-domain` matches any receiver.
+  - M4 the commons and tests exclusions have no fixture proof.
+  - The partial wording matches stage 1 and differs from D-1's text; stage 4 writes the final cell text (D-6).
