@@ -1,0 +1,216 @@
+"""check_records.py (the template, run as a script) on copies of the sample project's records.
+
+Design D-1 to D-5, D-9; tests assert table, record, field and exit code, never message text.
+No skip marker: LinkML is a dependency of the repository's tests (D-10).
+"""
+import csv
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / "skills/project-setup/assets/templates/quality/check_records.py"
+SCHEMA = ROOT / "quality/architecture-records/records.yaml"
+FIXTURE = ROOT / "tests/fixtures/sample-project/architecture"
+EXAMPLES = "modules/architecture/examples"
+
+
+def run(arch: Path, schema: Path = SCHEMA, python_args: tuple = ()) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, *python_args, str(SCRIPT), str(arch), str(schema)],
+                          capture_output=True, text=True)
+
+
+def lines(result: subprocess.CompletedProcess) -> list[tuple[str, str, str]]:
+    """Each output line as (table, record, field)."""
+    out = []
+    for line in result.stdout.splitlines():
+        table, record, field, *_ = line.split(": ", 3)
+        out.append((table, record, field))
+    return out
+
+
+def copy_set(tmp_path: Path) -> Path:
+    arch = tmp_path / "architecture"
+    shutil.copytree(FIXTURE, arch)
+    return arch
+
+
+def table(arch: Path, name: str) -> Path:
+    return arch / EXAMPLES / name
+
+
+def read_table(arch: Path, name: str) -> tuple[list[str], list[dict]]:
+    with table(arch, name).open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        return list(reader.fieldnames), list(reader)
+
+
+def write_table(arch: Path, name: str, header: list[str], rows: list[dict]) -> None:
+    with table(arch, name).open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=header, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def change(arch: Path, name: str, record: str, **cells) -> None:
+    """Set cells on the first row with this id (a value None adds nothing: use '')."""
+    header, rows = read_table(arch, name)
+    for row in rows:
+        if row["id"] == record:
+            row.update(cells)
+            break
+    else:
+        raise AssertionError(f"no row {record} in {name}")
+    write_table(arch, name, header, rows)
+
+
+def append(arch: Path, name: str, **cells) -> None:
+    header, rows = read_table(arch, name)
+    rows.append({column: cells.get(column, "") for column in header})
+    write_table(arch, name, header, rows)
+
+
+def new_driver(**cells) -> dict:
+    base = {"title": "A new driver", "status": "draft", "confirmation_strength": "checked",
+            "confirmation": "make test-new"}
+    return {**base, **cells}
+
+
+def test_valid_set_passes():
+    result = run(FIXTURE)
+    assert (result.stdout, result.stderr, result.returncode) == ("", "", 0)
+    _, rows = read_table(FIXTURE, "drivers.csv")
+    assert [r["status"] for r in rows if r["id"] == "DR-7"] == ["present", "planned"]
+
+
+def test_no_folder_passes(tmp_path):
+    result = run(tmp_path / "absent")
+    assert (result.stdout, result.returncode) == ("", 0)
+
+
+def test_no_examples_folder_passes(tmp_path):
+    (tmp_path / "architecture").mkdir()
+    assert run(tmp_path / "architecture").returncode == 0
+
+
+def test_header_only_table_passes(tmp_path):
+    arch = copy_set(tmp_path)
+    header, _ = read_table(arch, "drivers.csv")
+    write_table(arch, "drivers.csv", header, [])
+    result = run(arch)
+    assert (result.stdout, result.returncode) == ("", 0)
+
+
+def test_missing_title_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    change(arch, "drivers.csv", "DR-3", title="")
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("drivers.csv", "DR-3", "title")]
+
+
+def test_wrong_status_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    change(arch, "drivers.csv", "DR-4", status="done")
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("drivers.csv", "DR-4", "status")]
+
+
+def test_planned_without_change_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    change(arch, "drivers.csv", "DR-2", realised_by="")
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("drivers.csv", "DR-2", "realised_by")]
+
+
+def test_missing_confirmation_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    change(arch, "drivers.csv", "DR-6", confirmation="")
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("drivers.csv", "DR-6", "confirmation")]
+
+
+def test_use_case_file_outside_architecture_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    change(arch, "use-cases.csv", "UC-W1", file="docs/use-cases/x.md")
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("use-cases.csv", "UC-W1", "file")]
+
+
+def test_extra_cell_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    with table(arch, "risks.csv").open("a", encoding="utf-8") as f:
+        f.write("RK-2,t,present,,Maria Ionescu,2026-12-21,reviewed,why,surplus\n")
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("risks.csv", "row 2", "cells")]
+
+
+def test_unknown_column_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    header, rows = read_table(arch, "drivers.csv")
+    rows[2]["colour"] = "red"
+    write_table(arch, "drivers.csv", [*header, "colour"], rows)
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("drivers.csv", "DR-3", "colour")]
+
+
+def test_empty_header_cell_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    path = table(arch, "risks.csv")
+    path.write_text(path.read_text(encoding="utf-8").replace("id,title", "id,,title", 1), encoding="utf-8")
+    result = run(arch)
+    assert result.returncode == 1
+    assert [(t, r) for t, r, _ in lines(result)] == [("risks.csv", "header")]
+
+
+def test_repeated_header_cell_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    path = table(arch, "risks.csv")
+    path.write_text(path.read_text(encoding="utf-8").replace("id,title", "id,title,title", 1), encoding="utf-8")
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("risks.csv", "header", "title")]
+
+
+def test_present_without_reader_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    change(arch, "drivers.csv", "DR-3", read_by="")
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("drivers.csv", "DR-3", "read_by")]
+
+
+def test_appended_planned_without_change_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    append(arch, "drivers.csv", id="DR-8", **new_driver(status="planned", read_by="Maria Ionescu",
+                                                         read_on="2026-12-21"))
+    result = run(arch)
+    assert result.returncode == 1
+    assert lines(result) == [("drivers.csv", "DR-8", "realised_by")]
+
+
+def test_missing_schema_exits_2(tmp_path):
+    result = run(FIXTURE, schema=tmp_path / "none.yaml")
+    assert result.returncode == 2
+    assert result.stdout == "" and len(result.stderr.strip().splitlines()) == 1
+
+
+def test_non_utf8_table_exits_2(tmp_path):
+    arch = copy_set(tmp_path)
+    table(arch, "drivers.csv").write_bytes(b"id,title\nDR-1,caf\xe9\n")
+    result = run(arch)
+    assert result.returncode == 2
+    assert len(result.stderr.strip().splitlines()) == 1
+
+
+def test_missing_linkml_exits_2():
+    result = run(FIXTURE, python_args=("-S",))
+    assert result.returncode == 2
+    assert len(result.stderr.strip().splitlines()) == 1

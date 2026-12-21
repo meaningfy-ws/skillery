@@ -54,7 +54,7 @@ lines outside tests and docs.
   Steps: add `linkml==1.12.1` to the `pip install` line; the comment above it names the reasoning
   engines alone as not installed. Keep: every other step. Done when: `grep -c "linkml==1.12.1"
   .github/workflows/validate.yml` gives 1 and the pull request's `validate` job is green.
-- [ ] 2.2 Validate rows against the schema · D-1 · D-2 · D-4 · D-5 · D-9 · DEC-7 · INV-3 · small 100
+- [x] 2.2 Validate rows against the schema · D-1 · D-2 · D-4 · D-5 · D-9 · DEC-7 · INV-3 · small 100
   Files: `tests/test_check_records.py`, `T/quality/check_records.py`
   Steps: tests first, failing, run on
   `F/architecture`: `test_valid_set_passes` (silent, exit 0, DR-7 present and planned); no folder exit 0; header-only table exit 0; the valid
