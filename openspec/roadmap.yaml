@@ -70,6 +70,7 @@ initiatives:
       - "cross-check 2026-12-20 (the five EPICs, two rounds): the clashes are fixed in the EPICs. `generated-views` starts after `source-changes`."
       - "`living-specification` was archived on 2026-12-21 and stays here while open proposals name it in `Starts after:`."
       - "2026-12-21 (owner): the EPICs follow the two handovers where they differ, and this note supersedes the 2026-12-20 note's \"the use case stays in `openspec/specs/` (no link)\": the use case lives in `architecture/use-cases/` and `openspec/specs/` is its projection, or a link if the spike fails; the model moves to `architecture/model/`; the records are schema instances rendered as RDF. The four revised PLANs are not re-gated."
+      - "2026-12-21 (owner): rule P-0017, a shaped EPIC whose `starts_after` names an EPIC that is not yet archived carries no PLAN; its PLAN is derived once the predecessors are archived. The PLANs of `use-case-requirements` and `generated-views` are dropped (parked form; in git at `eee2f0dd`). The wider RDF query set over the records (MA 7) moves to `generated-views`; `architecture-records` keeps the rendering and one query test."
     epics:
       - id: living-specification
         summary: "One small skill for the framework: what is source and what is a view, the three statuses, the four lifetimes, the read-back and the fit test."
@@ -84,7 +85,7 @@ initiatives:
         summary: "A change edits the source on its branch: planned rows name the change, one archive step makes them present, the guard watches `architecture/`, and the model moves into it."
         starts_after: [architecture-records, use-case-requirements, integrity-guard, conformance-and-drift]
       - id: generated-views
-        summary: "Views generated from the source: the use cases of `architecture/use-cases/` in the docs site and the import contracts from the components table."
+        summary: "Views generated from the source: the use cases of `architecture/use-cases/` in the docs site, the import contracts from the components table, and the wider query set over the records' RDF (MA 7)."
         starts_after: [architecture-records, use-case-requirements, source-changes]
   - id: deferred
     title: Deferred while development is halted
