@@ -31,7 +31,7 @@ plan. Facts F-n: [`inputs/qa.md`](inputs/qa.md#facts-found-while-reading-verifie
 ### D-1 The source finding
 In `findings()` of `S/check_test_integrity.py`, after the `K4_GLOBS` test and before the branch
 giving `gate config changed`, a path starting
-with `architecture/` or `model/` (constant `SOURCE = ("architecture/", "model/")`) gives one finding
+with `architecture/` (constant `SOURCE = ("architecture/",)`; the model and the use cases are in it) gives one finding
 `source changed` at its first differing line, or line 1 when deleted. `lift()` lifts it only from the
 branch's own lines (D-3), never from a change that sits untouched on the base. Because: DEC-2; an
 open change naming a shared table must not lift an unrelated edit to it.
@@ -108,13 +108,15 @@ plans rows for a change adds that change's `proposal.md` on the same branch, or 
    Appetite: the first size word (`TINY` to `HUGE`) of the first line under `## Appetite`, else none.
 3. Changed paths: as the guard (diff since the merge base, untracked included); git failures exit 2,
    `check-fit: cannot read: <reason>`.
-4. For each path, sorted: `T/use-cases.csv`, skip. Under `architecture/`: any other `*.csv` directly
-   under `T`, or any path under `P`, always fails; any other file fails unless covered. Under
-   `model/`: fails unless covered. Any other path, `openspec/specs/` included, is not looked at.
+4. For each path, sorted: `T/use-cases.csv` or a path under `architecture/use-cases/`, skip. Under
+   `architecture/model/`: fails unless covered. Under `architecture/`: any other `*.csv` directly
+   under `T`, or any path under `P`, always fails; any other file fails unless covered. Any other
+   path, `openspec/specs/` included, is not looked at.
    Covered: the appetite is TINY or SMALL and a line under `## What Changes` holds `ride-along` and
    the path, the file name or its stem as a whole token. Failure line:
-   `<path>: needs an architecture shape: <id> is a development change` (`modelling` for `model/`).
-Exit 1 on any line. Because: DEC-6; a use case's standing row goes with its spec file.
+   `<path>: needs an architecture shape: <id> is a development change` (`modelling` under
+   `architecture/model/`).
+Exit 1 on any line. Because: DEC-6; a use case and its standing row go with its spec delta.
 
 ### D-7 Wiring
 `tiers.tsv` row after `records`: `fit	make	check-fit	off	advisory	enforced	Fit of a development change
@@ -129,7 +131,7 @@ both scripts beside `check_records.py`. Because: DEC-7.
 | File | Edit | Bytes |
 |---|---|---|
 | `living-specification/SKILL.md` | *Statuses* gains "At the archive of the change it names, a planned row replaces the present row of its id, or becomes present (`spec-stewardship` runs the step)."; a block *Changing the source*: a change adds a planned row of a present row's id, never edits it; it names each source file it edits, and each table its archive touches, in a decision line of its `design.md`; a present ADR is replaced by a new ADR naming it under `supersedes`; a `wording only` fix is read back again | at most +540; body over 6,144: drop the ADR and `wording only` clauses (D-2 enforces them) |
-| `spec-stewardship/SKILL.md` | Overview: where a project keeps `architecture/` and `model/`, its records and model are truth it cares for; lifecycle bullet *Records at archive*: `make records-flip CHANGE=<id>` after `openspec archive`, before `make fix-spec-links`, running no Confirmation; grooming: a planned row naming no open change is removed or claimed; the rule of change cited from `living-specification` | at most +620, within 18,610 |
+| `spec-stewardship/SKILL.md` | Overview: where a project keeps `architecture/`, its records, use cases and model are truth it cares for; lifecycle bullet *Records at archive*: `make records-flip CHANGE=<id>` after `openspec archive`, before `make fix-spec-links`, running no Confirmation; grooming: a planned row naming no open change is removed or claimed; the rule of change cited from `living-specification` | at most +620, within 18,610 |
 Because: DEC-10. So: neither text uses a phrase `living-specification` claims as its own: "fit test
 asks", "ride-along", "draft, planned and present" (or "or present"), "four lifetimes".
 
@@ -139,6 +141,22 @@ into `tmp_path`, without editing the shared files, and adds only the rows and ch
 tests make it a git repository with `develop` as base, as `tests/test_check_test_integrity.py` does.
 Tests assert path, record, finding text up to the reason, and exit code. CI installs LinkML 1.12.1
 (`architecture-records`), so the `check_records.py` tests run there.
+
+### D-10 The model's home
+`scaffold.sh` keeps `architecture/model/` (seed `architecture/model/schema.yaml`) in place of
+`model/` (its messages and the Script-tier NOTE follow); `Makefile.tmpl`, which has no model
+target today, gains `MODEL_DIR ?= architecture/model`, and the `generate-models` recipe the skills
+give reads `$(MODEL_DIR)/schema.yaml`. `quality/setup-manifest.json` is regenerated by `make bundles`
+(`conformance-and-drift` D-3), so a repository still on `model/` gets
+`architecture/model/schema.yaml:1: files: missing` from `check-setup`. The path `model/` becomes
+`architecture/model/` in: `conceptual-modelling` (`SKILL.md`, `assets/workflows/modelling.workflow.json`),
+`linkml-engineering` (`references/generation-and-templates.md`), `project-setup` (`SKILL.md`,
+`references/interview.md`, `references/modernizing-existing-projects.md`, which also names
+`MODEL_DIR`; `assets/templates/agentic/AGENTS.md.tmpl`), `architecture`
+(`assets/workflows/architecting.workflow.json`); the build first runs `grep -rn "model/" skills/`
+and moves any other hit naming the project's model folder. A text grows only by the longer path,
+except `modernizing-existing-projects.md` (+200 bytes at most). Because: DEC-9. So: nothing moves
+an existing repository's files.
 
 ## Algorithm / approach
 
@@ -195,7 +213,11 @@ Main session defaults, shown to the owner (`inputs/qa.md` Q-10):
 
 - **RISK-4** (planner) `living-specification`'s body passes 6,144 bytes with D-8's text. Possible,
   low. Mitigated: D-8's named cut; no `over_budget` entry (`skill-budget.yaml`, `creating-skills.md`).
+- **RISK-5** (planner) A repository still on `model/` is outside `SOURCE`, so its model edits go
+  unwatched until it moves. Likely, medium. Mitigated: `check-setup` reports the drift (D-10);
+  accepted: no second watched path.
 
 ## Open Questions
 
-DEC-9 is listed for the owner at the close. None blocks delivery.
+Where an external model consumed at a pinned version sits (inside `architecture/model/` or apart) is
+open for the owner. None blocks delivery.
