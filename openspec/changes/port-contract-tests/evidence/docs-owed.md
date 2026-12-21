@@ -1,0 +1,1 @@
+No docs owed. The EPIC adds one check to the project-setup templates; the builder updated the pages its tasks changed (rule 5 in `skills/cosmic-python/references/testing-checklist.md`, `CHANGELOG.md`, task 2.3). No use case, architecture, installation or user-facing page changed.
