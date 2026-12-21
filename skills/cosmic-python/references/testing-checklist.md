@@ -23,7 +23,7 @@ here as a standing rule. A project adds its own beside them, never copies them.
    project whose validated named builders exist already meets this. Never `model_copy(update=…)`: it
    skips validation. Write a builder only where a factory cannot express the object. Shared read-only data is
    session-scoped; mutable state is function-scoped. Costly set-up is shared at the widest scope
-   whose tests do not change what it builds; a mock is never shared. *Checked by:* review only, because it is a choice between correct options
+   whose tests do not change what it builds; a mock is never shared. *Checked by:* Semgrep `mfy-model-copy-update` (partial: report-only)
 
 ## Assertions
 
