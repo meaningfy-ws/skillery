@@ -73,6 +73,12 @@ slots:
     description: The decisions this one replaces.
     range: Decision
     multivalued: true
+  package:
+    description: The code package that realises the component.
+  depends_on:
+    description: The components this one depends on.
+    range: Component
+    multivalued: true
   refines:
     description: The White use cases a Blue use case refines.
     range: UseCase
@@ -140,6 +146,27 @@ classes:
       file:
         description: The decision page, relative to pages/.
 
+  Contract:
+    is_a: Record
+    description: An interface contract; its file is relative to the repository root.
+    slots:
+      - file
+    slot_usage:
+      id:
+        pattern: '^CT-[0-9]+$'
+      file:
+        description: The contract file, relative to the repository root.
+
+  Component:
+    is_a: Record
+    description: A building block of the system.
+    slots:
+      - package
+      - depends_on
+    slot_usage:
+      id:
+        pattern: '^C-[0-9]+$'
+
   UseCase:
     is_a: Record
     description: A White (system-level) or Blue (component-level) use case.
@@ -180,5 +207,13 @@ classes:
         inlined_as_list: true
       use_cases:
         range: UseCase
+        multivalued: true
+        inlined_as_list: true
+      contracts:
+        range: Contract
+        multivalued: true
+        inlined_as_list: true
+      components:
+        range: Component
         multivalued: true
         inlined_as_list: true
