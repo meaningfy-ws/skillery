@@ -279,6 +279,12 @@ def test_wrong_target_kind_fails(tmp_path):
     assert lines(result) == [("drivers.csv", "DR-2", "shapes")]
 
 
+def test_one_schema_file():
+    listed = subprocess.run(["git", "ls-files", "*records.yaml"], cwd=ROOT, capture_output=True,
+                            text=True, check=True).stdout.split()
+    assert listed == ["quality/architecture-records/records.yaml"]
+
+
 def test_missing_schema_exits_2(tmp_path):
     result = run(FIXTURE, schema=tmp_path / "none.yaml")
     assert result.returncode == 2

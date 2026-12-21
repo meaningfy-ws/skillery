@@ -78,7 +78,7 @@ lines outside tests and docs.
   (`decisions.csv` removed: one line, DR-2, `shapes`), `test_wrong_target_kind_fails` (DR-2's
   `shapes` = `C-1`, one line); then steps 3 and 4. Keep: 2.2's tests green, `test_valid_set_passes`
   among them. Done when: they pass.
-- [ ] 2.4 Guard the one schema file · DEC-9 · INV-5 · small 15
+- [x] 2.4 Guard the one schema file · DEC-9 · INV-5 · small 15
   Files: `tests/test_check_records.py`
   Steps: `test_one_schema_file`: `git ls-files '*records.yaml'` lists only
   `quality/architecture-records/records.yaml`. Keep: no LinkML import. Done when: it passes.
