@@ -114,7 +114,7 @@ lines outside tests and docs.
   `scripts/quality/check_records.py architecture` with this repository's `records.yaml`, run in it,
   prints nothing and exits 0. Then the descriptor, exactly `name: <<PROJECT_SLUG>>` and `version: '~'` (one component, so `xref:architecture:` resolves), the render loop per D-6, the script lines under `CODE=1`.
   Keep: every other pillar's output. Done when: the tests pass.
-- [ ] 3.2 Ship the drivers and decisions tables · D-7 · DEC-6 · INV-4 · small 25
+- [x] 3.2 Ship the drivers and decisions tables · D-7 · DEC-6 · INV-4 · small 25
   Files: `tests/test_check_records.py`, `A/examples/drivers.csv`, `A/examples/decisions.csv`
   Steps: tests first: `test_template_headers_match_schema`, and the check on a Standard scaffold's
   rendered `architecture/` is silent; then the two rows with D-7's cells, word for word.

@@ -1,0 +1,2 @@
+id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,source,shapes
+DR-1,"A quality, constraint or goal the design must meet.",draft,,,,reviewed,"Placeholder: replace with the command or test that confirms it, or the reason it is reviewed.",who or what said so,ADR-0001
