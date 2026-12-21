@@ -49,6 +49,7 @@ VALE_FIX = FIX / "vale/vale"
 
 # What a rule's message cites (design D-3): a catalogue entry, a checklist item, the suppression rule.
 MESSAGE_FORM = re.compile(r"cosmic-python:(?:[A-Z]{2}-[A-Z0-9-]+|testing-checklist#\d+)"
+                          r"|design-by-contract:[A-Z]{2}-[A-Z0-9-]+"
                           r"|project-setup:config-files#suppressions")
 RULE_ID_PREFIX = "mfy-"
 
@@ -70,7 +71,7 @@ def fixture_problems(folder):
             if not rule["id"].startswith(RULE_ID_PREFIX):
                 problems.append(f"{name}: rule id '{rule['id']}' does not start with {RULE_ID_PREFIX}")
             if not MESSAGE_FORM.search(rule.get("message", "")):
-                problems.append(f"{name}: message cites none of the three owner forms")
+                problems.append(f"{name}: message cites none of the four owner forms")
     return problems
 
 
@@ -302,7 +303,8 @@ def test_good_rule_has_no_problem(tmp_path):
 @pytest.mark.parametrize("message", [
     "x (cosmic-python:AP-SPARQL-FROM-STRINGS)",
     "x (cosmic-python:testing-checklist#12)",
-    "x (project-setup:config-files#suppressions)"])
+    "x (project-setup:config-files#suppressions)",
+    "x (design-by-contract:AP-CONTRACT-WEAKENED)"])
 def test_each_message_form_is_accepted(tmp_path, message):
     write_rule(tmp_path, "mfy-x", message=message)
     assert fixture_problems(tmp_path) == []
@@ -315,6 +317,7 @@ def test_each_message_form_is_accepted(tmp_path, message):
     ("id without prefix", {"rule_id": "x"}, "mfy-"),
     ("no message form", {"message": "avoid foo"}, "message"),
     ("an unknown owner", {"message": "x (cosmic-python:testing-checklist)"}, "message"),
+    ("a contract owner without an id", {"message": "x (design-by-contract:weakened)"}, "message"),
 ])
 def test_fixture_problem_is_named(tmp_path, case, kwargs, needle):
     write_rule(tmp_path, "mfy-x", **kwargs)
