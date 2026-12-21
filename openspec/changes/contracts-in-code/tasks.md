@@ -49,15 +49,15 @@ T = `tests/test_design_by_contract.py`, M = `tests/scenarios/meaningfy-building/
 
 ## 4. Paid runs
 
-- [ ] 4.1 Trigger set and run · D-7 · small 0 · show the owner before starting
+- [x] 4.1 Trigger set and run · D-7 · small 0 · show the owner before starting
   Files: `tests/evals/triggers/design-by-contract.json`, `evidence/trigger-run.md`.
   Done when: no query names the skill; the pass line of `tests/evals/README.md` holds.
-- [ ] 4.2 Lens scenario · D-7 · small 0
+- [x] 4.2 Lens scenario · D-7 · small 0
   Files: M`scenario.yaml`, M`limits.yaml`, M`score`. Done when: the loader accepts M; the prompt names no defect.
-- [ ] 4.3 Lens input · D-7 · small 0
+- [x] 4.3 Lens input · D-7 · small 0
   Files: M`expected.md`, M`input/orders/models/order.py`, M`input/AGENTS.md`.
   Done when: `score` gives 0 on the bare input.
-- [ ] 4.4 Lens run · D-7 · small 0 · show the owner before starting
+- [x] 4.4 Lens run · D-7 · small 0 · show the owner before starting
   Done when: score 1 in `evidence/scenario-runs.jsonl`.
 
 ## Roadmap

@@ -11,6 +11,17 @@ SPIKE = REPO / "openspec/changes/contracts-in-code/evidence/spike-report.md"
 PROSE_CAP, BODY_CAP = 8192, 6144
 
 
+def test_trigger_set_is_ten_and_ten_and_never_names_the_skill():
+    import json
+
+    queries = json.loads((REPO / "tests/evals/triggers/design-by-contract.json").read_text())
+    assert sum(q["should_trigger"] for q in queries) == 10
+    assert sum(not q["should_trigger"] for q in queries) == 10
+    assert len({q["query"] for q in queries}) == 20
+    for q in queries:
+        assert not re.search(r"design[\s-]*by[\s-]*contract", q["query"], re.I)
+
+
 def test_design_by_contract_caps():
     body, refs = _prose_size(SKILL / "SKILL.md")
     assert body < BODY_CAP

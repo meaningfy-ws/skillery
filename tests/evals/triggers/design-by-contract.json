@@ -1,0 +1,22 @@
+[
+  {"query": "add a precondition and a postcondition for INV-3 on the order repository port", "should_trigger": true},
+  {"query": "does the order repository code belong in adapters or services", "should_trigger": false},
+  {"query": "INV-2 says the repository returns the order asked for, or nothing: where does that check go in the code", "should_trigger": true},
+  {"query": "which layer should hold the pricing logic, the model or a service", "should_trigger": false},
+  {"query": "put the postcondition for INV-5 on the payment gateway port and make sure its fake inherits it", "should_trigger": true},
+  {"query": "review the liability clause of this supplier contract", "should_trigger": false},
+  {"query": "where does INV-4 live, in the Order model or in a service", "should_trigger": true},
+  {"query": "draft a termination clause for our consulting agreement", "should_trigger": false},
+  {"query": "the fake invoice repository returns another invoice: which contract should catch that, and on what", "should_trigger": true},
+  {"query": "how do I structure the adapters folder for the SPARQL store", "should_trigger": false},
+  {"query": "add an icontract ensure for INV-7 on the shipment port", "should_trigger": true},
+  {"query": "is the indemnity in this NDA mutual or one-way", "should_trigger": false},
+  {"query": "INV-6 spans orders and customers: which module holds its check", "should_trigger": true},
+  {"query": "where does the unit of work go in the cosmic-python layout", "should_trigger": false},
+  {"query": "write the property test that drives the postcondition of INV-2 on the order port", "should_trigger": true},
+  {"query": "compare the payment terms of these two supplier contracts", "should_trigger": false},
+  {"query": "an implementation of the stock port added a stricter precondition than the port has: is that allowed", "should_trigger": true},
+  {"query": "write tests for this function", "should_trigger": false},
+  {"query": "the order status may only move forward (INV-9): express that as a contract on the repository port", "should_trigger": true},
+  {"query": "what does the force majeure clause in this contract cover", "should_trigger": false}
+]
