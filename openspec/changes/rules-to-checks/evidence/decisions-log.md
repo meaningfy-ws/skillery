@@ -32,7 +32,7 @@
 
 ## Delivery decisions
 
-- D-6 · stage 1 review (PR 811, 0 Critical, 2 Warning), both rejected under the floor; undo: a fixer in stage 4.
+- 2026-12-22 · D-6 · stage 1 review (PR 811, 0 Critical, 2 Warning), both rejected under the floor; undo: a fixer in stage 4.
   - W1 the new partial cells read `(partial: report-only)` where D-5 requires `report-only; ` plus a reason: tasks 4.2 to 4.4 delete `report-only; ` from the cell and would leave an empty partial that breaks the PARTIAL regex. Stage 4 writes the final cell text when it moves each rule.
   - W2 `mfy-test-without-assert` misses a bare test whose only "assert" is a comment line starting with `assert` (Semgrep has no statement-level deep ellipsis, so `pattern-not-regex`). Acceptable for a report-only rule; trial 4.1 counts it.
   - W3 (checker) a bare `assert_x(` call is not exempted in `mfy-test-without-assert`: a false positive only, report-only; trial 4.1 counts it.
