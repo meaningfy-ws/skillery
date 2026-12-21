@@ -1,6 +1,6 @@
 # EPIC: Architecture records a person reads and a check validates
 
-**Parents:** seeds `inputs/seeds/handover-modelling-architecture.md` (MA 4, MA 5) and `inputs/seeds/handover-living-specification.md` (the single source, the seven kinds, LS 3, LS 5's two homes, LS 11's read-back field); `inputs/seeds/session-brief.md`; failure case `inputs/qa.md` Q-6
+**Parents:** seeds `inputs/seeds/handover-modelling-architecture.md` (MA 4, MA 5, MA 7) and `inputs/seeds/handover-living-specification.md` (the single source, the seven kinds, LS 3, LS 5's two homes, LS 11's read-back field); `inputs/seeds/session-brief.md`; failure case `inputs/qa.md` Q-6
 **Starts after:** `living-specification` archived (it owns the statuses and the read-back this EPIC's fields carry). `use-case-requirements` starts after this EPIC and cites DEC-1. Open changes that edit `skills/project-setup/` (`Makefile.tmpl`, `scaffold.sh`) or `tiers.tsv`, namely `integrity-guard`, `conformance-and-drift` and `contracts-in-code`, may land first: the second to land rebases.
 
 ## Why
@@ -17,8 +17,7 @@ other EPICs need one source folder and one record form to build on, so this EPIC
 `VERY LARGE`: a record schema with relations, a check and an RDF rendering with tests; the
 scaffold's architecture templates move to the source folder every EPIC of the initiative builds
 on; the tier registry, the Makefile, the scaffold and this repository's CI are wired;
-`architecture` is touched; five stages. No new skill or agent. Was `LARGE` until the owner's ruling
-of 2026-12-21 added the RDF rendering, its spike and the folder's two homes.
+`architecture` is touched; five stages. No new skill or agent.
 
 ## Kind
 
@@ -48,7 +47,7 @@ general: a change to the method and its project templates, none of the three def
 
 ## Demo
 
-The owner scaffolds a Standard-tier sample project, builds its site and sees the drivers table
+The `@manual` feature `features/architecture-records.feature`, run in task 5.1: the owner scaffolds a Standard-tier sample project, builds its site and sees the drivers table
 rendered from `architecture/`; he adds a driver that cites `ADR-0099`, runs `make check-records`
 and reads one line naming that row; `make records-rdf` and one query list the drivers that shape
 no decision.
@@ -61,20 +60,20 @@ no decision.
   `architecture/modules/architecture/examples/`; the readers list `architecture/readers.txt`; use
   cases in `architecture/use-cases/<white-name-kebab>/spec.md` (`use-case-requirements`); the model
   in `architecture/model/` (`source-changes`). The scaffold writes it at Standard and Critical with
-  or without docs, at Script only with docs. Because: LS "One folder" (owner ruling 2026-12-21); the
-  spike chose A' (`evidence/spike.md`). So: every EPIC of the initiative cites these paths.
+  or without docs, at Script only with docs. Because: `inputs/seeds/handover-living-specification.md#one-folder`
+  (owner ruling 2026-12-21), in Antora's `modules/` layout, which the spike chose
+  (`evidence/spike.md#verdicts`). So: every EPIC of the initiative cites these paths.
 - **DEC-2** The records are instances of one LinkML schema whose classes carry their relations as
   multivalued slots ranging over the target class: `shapes`, `depends_on`, `supersedes`, `refines`
   (D-3). They are kept as one CSV table per kind in `examples/`, the form the owner reads on GitHub
-  and in the site by a plain include (spike); a relation cell holds space-separated ids, which one
-  loader splits into a list before validation (D-1), because LinkML's CSV loader rejects a list in a
-  cell (spike). An ADR file holds prose only, its typed fields in `decisions.csv`; a use case's row
+  and in the site by a plain include (`evidence/spike.md#verdicts`); a relation cell holds
+  space-separated ids, read as `design.md#d-1-the-check-validates-in-process` says. An ADR file holds prose only, its typed fields in `decisions.csv`; a use case's row
   carries its standing fields, `file` and `refines`. Not: YAML instance files (no table to read), a
   typed header in each prose file (a parser).
 - **DEC-3** Identifiers: `DR-<n>` driver, `UC-W<n>` and `UC-B<n>.<m>` use case, `CT-<n>` contract,
   `C-<n>` component, `ADR-<nnnn>` decision, `RK-<n>` standing risk, `XC-<n>` cross-cutting rule.
   Because: `CC-` and `RISK-` are taken (`inputs/qa.md` F-6). So: each table's id column has its
-  pattern.
+  pattern (`design.md#d-3-slots-beyond-dec-10`).
 - **DEC-4** The text records are the source; an Enterprise Architect model is a view drawn from
   them for an audience that needs one. So: one sentence in `architecture`.
 - **DEC-5** The golden thread is MA 7's matter: `golden-thread.md`, its provisional note and
@@ -104,13 +103,15 @@ no decision.
 - **DEC-15** `read_by` names a person on `architecture/readers.txt`, never an agent; the check
   rejects any other name.
 - **DEC-16** `make records-rdf` renders the checked records as Turtle, one node per id, its IRI the
-  project's base IRI plus the id (D-13). Because: MA 4 L157, the walkthrough's questions as queries.
+  project's base IRI plus the id (D-13). Because: the walkthrough's questions as queries
+  (`inputs/seeds/handover-modelling-architecture.md#the-records-have-a-schema-of-their-own-ma-4`).
   So: a test answers one ("which driver shapes no decision") by SPARQL. The Turtle conversion is
   untried: spike task 0.1 runs first, with D-13's fallback.
 
 ## Risks
 
-- **RISK-1** LinkML checks no references. Mitigated: the script checks ids and references (spike).
+- **RISK-1** LinkML checks no references. Mitigated: the script checks ids and references
+  (`evidence/spike.md#form-r-tables-validated-by-linkml`).
 - **RISK-2** `living-specification` names its statuses otherwise. Mitigated: the cross-check aligns
   the schema's enum with its file.
 - **RISK-3** The open `project-setup` EPICs edit the same files. Accepted: rebase.
@@ -120,7 +121,7 @@ no decision.
   offsets its own bytes (DEC-11); the second to land re-measures.
 - **RISK-6** Records become bureaucracy. Mitigated: Script needs none; the check never asks for a
   full set (DEC-7).
-- **RISK-7** LinkML adds 96 packages to every CI run (`design.md` D-10). Accepted: the record tests prove the
+- **RISK-7** LinkML adds 96 packages to every CI run (`design.md#d-10-ci-installs-linkml`). Accepted: the record tests prove the
   Success measure; the pin is exact.
 - **RISK-8** The list proves a name, not a reading. Accepted: the read-back is the person's word.
 - **RISK-9** LinkML's Turtle dumper fails on the loaded records. Mitigated: spike 0.1 first; D-13's
@@ -151,12 +152,12 @@ no decision.
 
 - `quality/architecture-records/records.yaml` (new); `quality/README.md`.
 - `skills/project-setup/`: the check and render scripts and `architecture/` templates (new; the
-  index page and ADR-0001 move there), five ROOT pages' links, playbooks, docs workflow, Makefile,
+  index page and ADR-0001 move there), the links of `nav.adoc` and four ROOT pages, playbooks, docs workflow, Makefile,
   scaffold. **BREAKING** for a re-scaffold: the architecture pages change path.
 - `tiers.tsv` one row; `architecture` (skill, reference); one line in `living-specification`;
   `validate.yml`; `CHANGELOG.md`.
 - `tests/`: `test_check_records.py`, `test_render_records.py`, `fixtures/sample-project/`,
-  `test_project_setup_templates.py`. Files per task: `tasks.md`.
+  `test_project_setup_templates.py`, `manual/architecture-records.feature`. Files per task: `tasks.md`.
 
 ## Capabilities
 

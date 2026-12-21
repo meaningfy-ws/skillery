@@ -49,4 +49,18 @@
 2026-12-21 · Appetite · LARGE to VERY LARGE · the ruling's scope (RDF rendering, spike, two homes) brings the shaped files to 36,145 bytes after cutting DEC-8 and task 4.2; no budget raised
 2026-12-21 · not re-gated · the revised PLAN has not been through the clarity gate again
 
+## Revision after gate run 1 of the revised PLAN, 8.7
+
+2026-12-21 · DEC-1 · layout deviates from `inputs/seeds/handover-living-specification.md#one-folder` (`contracts/`, `decisions/` at the folder's root): records sit in Antora's `architecture/modules/architecture/` (`pages/decisions/`, `examples/`), because Antora reads nothing outside `modules/<name>/<family>/` (`evidence/spike.md#verdicts`) · DEC-1, owner ruling 2026-12-21; recorded here at gate run 1
+2026-12-21 · G1 · Goals name DEC-1 to DEC-7 and DEC-9 to DEC-16; `inputs/qa.md` Q-8 marked dropped; seven table kinds; task 4.3 renumbered 4.2 (no other open change cites it); the Appetite's history line cut; the links counted from the templates: `nav.adoc` and four ROOT pages (home, requirements, tutorial, how-to), plus the moved index page's ADR link · planner, from the files
+2026-12-21 · G2 · D-6 points to DEC-1's tier rule; DEC-2 points to D-1 for the loader · planner
+2026-12-21 · G3 · `features/architecture-records.feature` (`@manual`, copied to `tests/manual/` by task 5.1, as `living-specification` did); the Demo points to it; task 4.1 greps the skill for the spec's "The skill names the source" · planner
+2026-12-21 · G4 · Invariants gain *Kind* and *Home* (clarity-gate item 10) and a test per write path; INV-2 reads "of its target class"; new tests `test_status_flip_duplicate_fails`, `test_missing_target_table_fails` (2.3), `test_appended_planned_without_change_fails` (2.2), `test_appended_row_unknown_reader_fails`, `test_reader_removed_from_list_fails` (2.5), `test_rdf_planned_row_alone` (2.6) · planner
+2026-12-21 · G5 · the render: setup errors exit 2, failed records exit 1; D-9's standard-library-first rule applies to it; three matrix rows; spike 0.1's failure criterion · planner
+2026-12-21 · G6 · D-13 holds the `records-rdf` recipe and `RECORDS_BASE ?=` (override on the command line); task 2.6's base IRI `https://example.org/sample/architecture/` and one asserted IRI; the schema `id` stays assumed and is Open Question 1, blocking task 1.1 · planner
+2026-12-21 · G7 · D-1 reads the unknown-column message `Additional properties are not allowed ('<c>' was unexpected) in /`, seen 2026-12-21 at linkml 1.11.1 and 1.12.1 on a throwaway schema outside the repository; D-3 lists the id patterns (DR, CT, C, ADR, RK from the spike; UC and XC from DEC-3); who carries `refines` is Open Question 2, blocking task 1.2; `linkml-validate <schema>` without `-s` validates the schema against the metamodel (CLI help, 1.11.1), so 1.1's command stands with its full path · planner
+2026-12-21 · G8 · "(spike)", seed line numbers, "D-10" and "the Success measure" replaced by path and anchor; MA 7 added to the Parents · planner
+2026-12-21 · G9 · task 3.1 runs the check on a Script `--no-docs` scaffold · planner
+2026-12-21 · G10 · `evidence/spike.md` carries a dated superseded note; D-3 cites the spike's class rule by anchor · planner
+
 ## Delivery decisions

@@ -15,7 +15,9 @@ lines outside tests and docs.
   Steps: in `/tmp`, a schema with Driver and Decision (`shapes` multivalued, range Decision), two
   rows each, loaded as D-1 says into a `Records` instance; `rdflib_dumper` to Turtle; rdflib parses
   it and a SPARQL query lists the driver that shapes no decision. Keep: nothing in the repository
-  but the evidence. Done when: the verdict, the dumper or D-13's fallback, is logged.
+  but the evidence. Fails when: the dumper raises, the parsed graph lacks one `shapes` triple per id
+  with the target IRI `<base-iri><id>`, or the query returns other than the one driver. Done when:
+  the verdict, the dumper or D-13's fallback, is logged.
 
 ## 1. Schema and the sample project
 
@@ -24,15 +26,18 @@ lines outside tests and docs.
   Steps: first a valid `drivers.csv`: DR-1 draft with no reader, DR-3 to DR-7 present with a
   reader, DR-2 and a second DR-7 planned by `add-rate-limit`, with a reader; DR-2 `shapes`
   ADR-0001; `confirmation_strength` DR-6 `reviewed`, the rest `checked`. Then the schema's `id`
-  (D-13), the abstract record (DEC-10 slots, D-3's two class rules), Driver and the `Records` tree
-  root; the README row. Keep: every other `quality/` file. Done when: `linkml-validate
-  records.yaml` reports no issues and `make lint` passes.
+  (D-13; blocked until `design.md#open-questions` 1 is answered), the abstract record (DEC-10
+  slots, D-3's two class rules), Driver with D-3's id pattern and the `Records` tree root; the
+  README row. Keep: every other `quality/` file. Done when: `linkml-validate
+  quality/architecture-records/records.yaml` (no `-s`: the schema against the metamodel) reports
+  no issues and `make lint` passes.
 - [ ] 1.2 Add Decision and UseCase · D-3 · DEC-2 · DEC-3 · DEC-13 · small 40
   Files: `records.yaml`, `E/decisions.csv`, `E/use-cases.csv`
   Steps: valid rows first (ADR-0001 present; UC-W1 and UC-B1.1, both with `file`
   `architecture/use-cases/process-request/spec.md`, UC-B1.1 `refines` UC-W1); then the classes.
-  Later EPICs extend `F` (the use case file comes with `use-case-requirements`). Keep: Driver.
-  Done when: `linkml-validate records.yaml` reports no issues.
+  Later EPICs extend `F` (the use case file comes with `use-case-requirements`). `refines` by the
+  answer to `design.md#open-questions` 2 (blocked until then). Keep: Driver.
+  Done when: as 1.1's `linkml-validate`.
 - [ ] 1.3 Add Contract and Component · D-3 · DEC-2 · DEC-3 · small 35
   Files: `records.yaml`, `E/contracts.csv`, `E/components.csv`
   Steps: valid rows first (CT-1; C-1, C-2 depending on C-1); then the classes.
@@ -49,21 +54,26 @@ lines outside tests and docs.
   Steps: add `linkml==1.12.1` to the `pip install` line; the comment above it names the reasoning
   engines alone as not installed. Keep: every other step. Done when: `grep -c "linkml==1.12.1"
   .github/workflows/validate.yml` gives 1 and the pull request's `validate` job is green.
-- [ ] 2.2 Validate rows against the schema · D-1 · D-2 · D-4 · D-5 · D-9 · DEC-7 · small 100
+- [ ] 2.2 Validate rows against the schema · D-1 · D-2 · D-4 · D-5 · D-9 · DEC-7 · INV-3 · small 100
   Files: `tests/test_check_records.py`, `T/quality/check_records.py`
   Steps: tests first, failing, run on
   `F/architecture`: `test_valid_set_passes` (silent, exit 0, DR-7 present and planned); no folder exit 0; header-only table exit 0; the valid
   set copied to `tmp_path` with one row changed for no title (DR-3), status `done` (DR-4),
   `test_planned_without_change_fails` (DR-5), no `confirmation` (DR-6), UC-W1's `file` =
-  `docs/use-cases/x.md`, an extra cell, an unknown column, an empty and a repeated header cell; `test_present_without_reader_fails` (DR-3's reader
-  removed); schema missing exit 2; a non-UTF-8 table exit 2; LinkML missing exit 2 (script run with `python -S`). Then the
+  `docs/use-cases/x.md`, an extra cell, an unknown column `colour` (one line, field `colour`), an
+  empty and a repeated header cell; `test_present_without_reader_fails` (DR-3's reader removed);
+  `test_appended_planned_without_change_fails` (a DR-8 row appended, planned, with a reader, no
+  `realised_by`); schema missing exit 2; a non-UTF-8 table exit 2; LinkML missing exit 2 (script run with `python -S`). Then the
   script, algorithm steps 1 and 2. Keep: no field rule in Python; no skip marker. Done when: the
   tests pass with LinkML installed, and CI's `validate` job reports them passed, none skipped.
 - [ ] 2.3 Check ids and references · D-4 · D-11 · DEC-14 · INV-1 · INV-2 · small 45
   Files: `tests/test_check_records.py`, `T/quality/check_records.py`
-  Steps: tests first, on changed copies as in 2.2: `test_duplicate_id_fails` (a second draft `DR-1`), `test_second_present_row_fails` (a
-  third `DR-7`, present), `test_dangling_reference_fails` (a DR-9 row appended, citing ADR-0099),
-  `test_deleted_target_fails` (ADR-0001's row removed), `test_wrong_target_kind_fails` (DR-2's
+  Steps: tests first, on changed copies as in 2.2: `test_duplicate_id_fails` (`drivers.csv`
+  rewritten with a second draft `DR-1`), `test_second_present_row_fails` (a third `DR-7`,
+  present), `test_status_flip_duplicate_fails` (the planned `DR-7` set present),
+  `test_dangling_reference_fails` (a DR-9 row appended, citing ADR-0099),
+  `test_deleted_target_fails` (ADR-0001's row removed), `test_missing_target_table_fails`
+  (`decisions.csv` removed: one line, DR-2, `shapes`), `test_wrong_target_kind_fails` (DR-2's
   `shapes` = `C-1`, one line); then steps 3 and 4. Keep: 2.2's tests green, `test_valid_set_passes`
   among them. Done when: they pass.
 - [ ] 2.4 Guard the one schema file · DEC-9 · INV-5 · small 15
@@ -74,14 +84,19 @@ lines outside tests and docs.
   Files: `F/architecture/readers.txt`, `tests/test_check_records.py`, `T/quality/check_records.py`
   Steps: first the list, naming each reader of the fixture rows; tests first:
   `test_reader_not_on_list_fails` (DR-3's `read_by` becomes `epic-planner`),
+  `test_appended_row_unknown_reader_fails` (a DR-8 row appended, present, read by `Nobody Listed`),
+  `test_reader_removed_from_list_fails` (DR-3's reader's line deleted),
   `test_no_readers_list_fails` (list removed: one line per row with a `read_by`); then step 5.
-  Keep: 2.2 and 2.3 green. Done when: the Success measure's seven cases give 7 of 7.
+  Keep: 2.2 and 2.3 green. Done when: `proposal.md#success-measure`'s seven cases give 7 of 7.
 - [ ] 2.6 Render the records as RDF · D-13 · DEC-16 · INV-7 · small 60
   Files: `tests/test_render_records.py`, `T/quality/render_records.py`
-  Steps: tests first, on `F/architecture`: `test_rdf_answers_driver_without_decision` (rdflib
-  parses the output; a SPARQL query for drivers with no `shapes` returns the ids whose `shapes` cell
-  is empty in `E/drivers.csv`); `test_rdf_one_node_per_id` (DR-7 once, status present); a copy
-  failing the check exits 1 and writes nothing. Then the script, by spike 0.1's verdict.
+  Steps: tests first, on `F/architecture`, base IRI `https://example.org/sample/architecture/`:
+  `test_rdf_answers_driver_without_decision` (rdflib parses the output; a SPARQL query for drivers
+  with no `shapes` returns the ids whose `shapes` cell is empty in `E/drivers.csv`; DR-2's `shapes`
+  object is `<https://example.org/sample/architecture/ADR-0001>`); `test_rdf_one_node_per_id` (DR-7
+  once, status present); `test_rdf_planned_row_alone` (DR-7's present row removed: DR-7 once,
+  planned); a copy failing the check exits 1 and writes nothing; exit 2 and no file under
+  `python -S` and for an `<out.ttl>` in a missing folder. Then the script, by spike 0.1's verdict.
   Keep: 2.2 to 2.5 green. Done when: the tests pass in CI, none skipped.
 
 ## 3. Templates and wiring
@@ -91,7 +106,9 @@ lines outside tests and docs.
   `T/architecture/antora.yml`
   Steps: tests first: a Standard scaffold has `architecture/antora.yml` with `docs/antora.yml`'s
   `name` and `version`, and `scripts/quality/check_records.py` and `render_records.py`; a Standard
-  `--no-docs` scaffold has `architecture/`, a Script `--no-docs` one has none. Then the descriptor, exactly `name: <<PROJECT_SLUG>>` and `version: '~'` (one component, so `xref:architecture:` resolves), the render loop per D-6, the script lines under `CODE=1`.
+  `--no-docs` scaffold has `architecture/`, a Script `--no-docs` one has none and
+  `scripts/quality/check_records.py architecture` with this repository's `records.yaml`, run in it,
+  prints nothing and exits 0. Then the descriptor, exactly `name: <<PROJECT_SLUG>>` and `version: '~'` (one component, so `xref:architecture:` resolves), the render loop per D-6, the script lines under `CODE=1`.
   Keep: every other pillar's output. Done when: the tests pass.
 - [ ] 3.2 Ship the drivers and decisions tables · D-7 · DEC-6 · INV-4 · small 25
   Files: `tests/test_check_records.py`, `A/examples/drivers.csv`, `A/examples/decisions.csv`
@@ -127,7 +144,8 @@ lines outside tests and docs.
   `tests/test_project_setup_templates.py`
   Steps: test first: a Script scaffold's Makefile has `check-records` in neither `CHECKS` nor
   `ADVISORY`, a Standard one in `CHECKS`, and both define it and `records-rdf`. Then the row `records`, `make`, `check-records`, `off`, `enforced`, `enforced`, `Architecture
-  records against their schema` (tab-separated); the targets and `RECORDS_BASE` per D-5, D-13. Keep: the other rows' order. Done when:
+  records against their schema` (tab-separated); `check-records` per D-5, `RECORDS_BASE` and
+  `records-rdf` as D-13's block. Keep: the other rows' order. Done when:
   `tests/test_assurance_profile.py` and `tests/test_project_setup_templates.py` pass.
 
 ## 4. Skills and docs
@@ -141,10 +159,12 @@ lines outside tests and docs.
   them); cut the reference's typed drivers and decisions tables for a pointer to the template's
   includes; fix its path to `architecture/modules/architecture/pages/`; one `[Unreleased]` line.
   Keep: every rule; no "source folder", "generated from" or "flips at archive". Done when: total
-  at most 24,536 bytes and `make lint` passes.
-- [ ] 4.3 Edit the `architecture` row of the table of homes · DEC-11 · small 5
+  at most 24,536 bytes, `grep -c "make check-records"` and `grep -c "Enterprise Architect"` on
+  `skills/architecture/SKILL.md` each give at least 1 (both 0 on 2026-12-21; the spec's "The
+  skill names the source"), and `make lint` passes.
+- [ ] 4.2 Edit the `architecture` row of the table of homes · DEC-11 · small 5
   Files: `skills/living-specification/SKILL.md`
-  Steps: `wc -c` the body; in *Homes today*, the `architecture` row names the six table kinds as
+  Steps: `wc -c` the body; in *Homes today*, the `architecture` row names the seven table kinds as
   record tables checked by `make check-records`, no folder path (the owning skill holds it); in
   Common mistakes, the read-back-field line excepts a record row's `read_by` and `read_on`; the
   row's dropped folder paths pay for it, never a rule.
@@ -155,19 +175,21 @@ lines outside tests and docs.
 ## 5. Acceptance
 
 - [ ] 5.1 Run the demo · DEC-6 · DEC-13 · small 0
-  Files: `evidence/acceptance.md`, `evidence/decisions-log.md`
-  Steps: scaffold a Standard sample in `/tmp`; build its site with Antora 3.1 and
+  Files: `tests/manual/architecture-records.feature` (from `features/`), `evidence/acceptance.md`,
+  `evidence/decisions-log.md`
+  Steps: copy the `@manual` feature to `tests/manual/`; run its scenarios: scaffold a Standard sample in `/tmp`; build its site with Antora 3.1 and
   `--log-failure-level=warn`; run the check against the repo's `records.yaml` (silent), add a
   driver citing `ADR-0099` (one line); remove it, run `make records-rdf` and 2.6's query; link the pull request's `validate` run with
   `tests/test_check_records.py` passed at linkml 1.12.1; log `assurance-profile/choose-tier`
   (`tools/scenario_run.py affected`, for `tiers.tsv`) as not run: no spend without the owner's
   dated acceptance.
-  Keep: nothing written outside `/tmp` but the evidence. Done when: the site build has no warning,
-  the check gives the two results, and the owner accepts the demo.
+  Keep: nothing written outside `/tmp` but the evidence and the feature. Done when: each scenario
+  is recorded pass in `evidence/acceptance.md` (scenario, pass or fail, date, environment) and the
+  owner accepts the demo there.
 
 ## Roadmap
 
-- [ ] 0.1 · 1.1 · 1.2 · 1.3 · 1.4 · 2.1 · 2.2 · 2.3 · 2.4 · 2.5 · 2.6 · 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 4.1 · 4.3 · 5.1
+- [ ] 0.1 · 1.1 · 1.2 · 1.3 · 1.4 · 2.1 · 2.2 · 2.3 · 2.4 · 2.5 · 2.6 · 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 4.1 · 4.2 · 5.1
 
 ## Verification
 

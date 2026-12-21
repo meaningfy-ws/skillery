@@ -55,6 +55,11 @@ So a relation is a single-valued string of space-separated ids with a pattern
 (`^ADR-[0-9]{4}( ADR-[0-9]{4})*$`): the pattern decides the kind of the target, the script splits
 the cell and decides that each id exists.
 
+*Superseded 2026-12-21 (owner ruling, `decisions-log.md`):* a relation is now a multivalued slot
+ranging over its target class; the loader splits the cell before validation, and the target's kind
+is checked by the script (`design.md` D-1, D-3, algorithm step 4), not by a pattern. The finding on
+the CSV loader stands.
+
 Observed on the valid fixture and on one row per bad case:
 
 ```

@@ -114,7 +114,7 @@ any of them himself.
 - Asked because: F-7.
 - Answer (main session default, shown to the owner): option A. One line extends the lens from
   each touched ADR's Confirmation to each touched record's.
-- → DEC-8
+- → DEC-8, dropped 2026-12-21 (MA 5's matter; `evidence/decisions-log.md`); the id is not reused
 
 ## Q-9: Appetite and kind
 - Asked because: the method asks for both.
