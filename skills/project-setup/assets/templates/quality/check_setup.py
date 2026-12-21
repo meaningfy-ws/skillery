@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Report how far a scaffolded repository has drifted from the current scaffold. Standard library only.
 
-    python3 scripts/quality/check_setup.py MANIFEST [root]
+    python3 scripts/quality/check_setup.py MANIFEST [root] [--fan]
 
 MANIFEST is skillery's quality/setup-manifest.json (`make check-setup` downloads it). Under `root`
 (default: the current folder) it reports, as `file:line: topic: reason`, sorted: files the scaffold
 lays down and the repository lacks, pins (QUALITY_VERSION, the AGENTS.md template version) behind the
 manifest, and scripts under scripts/quality/ whose bytes differ from the manifest's. A pin ahead is
 not a finding. Where check_profile.py and the profile exist, its lines are repeated once. Silent when
-current. Exit codes: 0 current, 1 a finding, 2 cannot read (the larger of its own and the profile check's).
+current. `--fan` adds one `fan: <pkg>/<sub>: in <n>, out <n>` line per direct subpackage (how many
+other components import it, and it imports); it never changes the exit code. Exit codes: 0 current, 1 a finding, 2 cannot read (the larger of its own and the profile check's).
 """
+import ast
 import hashlib
 import json
 import re
@@ -120,10 +122,57 @@ def profile_lines(root):
     return done.stdout.splitlines(), done.returncode
 
 
+def imported_components(path, package, parts, known):
+    """Components of `package` the file imports. `parts` is the file's own package path."""
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, SyntaxError):
+        return set()
+    found = set()
+
+    def add(module, names=()):
+        if not module or module[0] != package:
+            return
+        if len(module) > 1:
+            found.add(module[1])
+        else:
+            found.update(names)
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                add(alias.name.split("."))
+        elif isinstance(node, ast.ImportFrom):
+            base = parts[:len(parts) - (node.level - 1)] if node.level else []
+            add(base + (node.module.split(".") if node.module else []), [a.name for a in node.names])
+    return found & known
+
+
+def fan_lines(root):
+    """`fan: <pkg>/<sub>: in <n>, out <n>` per direct subpackage (components imported / importing)."""
+    makefile = read_text(root / "Makefile") or ""
+    _, package = pin_line(makefile.splitlines(), r"PACKAGE_NAME\s*[:?]?=\s*(\S+)")
+    if package is None:
+        return ["fan: PACKAGE_NAME not found in the Makefile"]
+    base = root / package
+    subs = sorted(p.name for p in base.glob("*") if (p / "__init__.py").is_file()) if base.is_dir() else []
+    if not subs:
+        return ["fan: no subpackages"]
+    out = {sub: set() for sub in subs}
+    for sub in subs:
+        for path in (base / sub).rglob("*.py"):
+            parts = [package, *path.relative_to(base).parent.parts]
+            out[sub] |= imported_components(path, package, parts, set(subs)) - {sub}
+    return [f"fan: {package}/{sub}: in {sum(sub in targets for targets in out.values())}, out {len(out[sub])}"
+            for sub in subs]
+
+
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
+    flags = [a for a in args if a.startswith("--")]
+    args = [a for a in args if not a.startswith("--")]
     if not args:
-        print("usage: check_setup.py MANIFEST [root]", file=sys.stderr)
+        print("usage: check_setup.py MANIFEST [root] [--fan]", file=sys.stderr)
         return 2
     root = Path(args[1] if len(args) > 1 else ".")
     try:
@@ -135,6 +184,8 @@ def main(argv=None):
     found = sorted(found + lines)
     if found:
         print("\n".join(found))
+    if "--fan" in flags:
+        print("\n".join(fan_lines(root)))
     return max(1 if found else 0, profile_exit)
 
 

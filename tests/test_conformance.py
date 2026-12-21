@@ -349,6 +349,57 @@ def test_profile_lines_repeated_once(tmp_path) -> None:
     assert done.stdout == own
 
 
+def _package(root: Path, files: dict[str, str]) -> None:
+    """Add PACKAGE_NAME = pkg to the Makefile and the given pkg/ files."""
+    with (root / "Makefile").open("a", encoding="utf-8") as handle:
+        handle.write("PACKAGE_NAME = pkg\n")
+    for name, text in files.items():
+        path = root / "pkg" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+
+THREE = {
+    "__init__.py": "",
+    "a/__init__.py": "from pkg.b import x\nimport pkg.a.inner\nimport os\n",
+    "a/deep/__init__.py": "",
+    "a/deep/m.py": "from ...c import z\nfrom .. import inner\n",
+    "b/__init__.py": "from ..c import y\nfrom pkg import b\n",
+    "c/__init__.py": "import requests\n",
+}
+
+
+@pytest.mark.parametrize("files, expected", [
+    pytest.param(THREE, ["fan: pkg/a: in 0, out 2", "fan: pkg/b: in 1, out 1", "fan: pkg/c: in 2, out 0"],
+                 id="three-subpackages-and-a-relative-import"),
+])
+def test_fan_counts_components(tmp_path, files, expected) -> None:
+    root, manifest = make_setup(tmp_path)
+    _package(root, files)
+    done = run_setup(manifest, root, "--fan")
+    assert (done.returncode, done.stdout.splitlines()) == (0, expected)
+
+
+def test_fan_never_changes_exit(tmp_path) -> None:
+    root, manifest = make_setup(tmp_path)
+    _package(root, THREE)
+    assert run_setup(manifest, root, "--fan").returncode == 0
+    (root / ".importlinter").unlink()
+    plain, fan = run_setup(manifest, root), run_setup(manifest, root, "--fan")
+    assert plain.returncode == fan.returncode == 1
+    assert fan.stdout.startswith(plain.stdout) and "fan: pkg/a: in 0, out 2" in fan.stdout
+
+
+def test_fan_without_subpackages(tmp_path) -> None:
+    root, manifest = make_setup(tmp_path)
+    _package(root, {"__init__.py": "", "main.py": "import os\n"})
+    done = run_setup(manifest, root, "--fan")
+    assert (done.returncode, done.stdout) == (0, "fan: no subpackages\n")
+    (root / "Makefile").write_text("CHECKS =\ncheck-all:\n\t$(CHECKS)\n", encoding="utf-8")
+    nameless = run_setup(manifest, root, "--fan")
+    assert nameless.stdout.splitlines()[-1].startswith("fan: ") and "PACKAGE_NAME" in nameless.stdout.splitlines()[-1]
+
+
 def test_exit_is_the_larger(tmp_path) -> None:
     root, manifest = make_setup(tmp_path)
     (root / ".importlinter").unlink()
