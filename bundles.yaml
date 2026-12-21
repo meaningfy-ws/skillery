@@ -69,6 +69,7 @@ bundles:
       - meaningfy-code-review
       - stage-check
       - cosmic-python
+      - design-by-contract
       - test-suite-care
       - ui-testing
       - project-setup

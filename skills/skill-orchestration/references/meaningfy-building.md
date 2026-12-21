@@ -9,6 +9,7 @@
 | Deliver a gated plan with a lean team; check a stage; review a session | `epic-delivery`, `team-lead`, `stage-check`, `verifier`, `session-retrospective` | | |
 | Keep the living specs: archive, merge, groom | `spec-stewardship` | | |
 | Review all open EPICs together: overlaps, stale status | `epic-portfolio-review`, `epic-planner` | | |
+| Place a contract for an `INV-` row or a port | `design-by-contract`, `implementer` | | `cosmic-python` wins on layers |
 | Write feature files and UI tests; shrink a slow suite | `bdd-gherkin`, `ui-testing`, `test-suite-care` | | |
 | Review a change before a pull request | `meaningfy-code-review`, `code-reviewer` | | |
 | Scaffold or modernise a repository | `project-setup` | | |
