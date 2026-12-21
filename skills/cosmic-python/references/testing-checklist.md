@@ -57,7 +57,7 @@ here as a standing rule. A project adds its own beside them, never copies them.
     and an issue link, gets its own task or issue, and is never retried with new seeds inside a
     stage; the stage PR names it. A `skip` or `xfail` that is not a quarantine carries an issue
     link, unless it skips for a tool the machine lacks.
-    *Checked by:* review only, because flakiness shows across runs
+    *Checked by:* Semgrep `mfy-skip-without-issue` (partial: report-only)
 
 ## Traceability and validated examples
 

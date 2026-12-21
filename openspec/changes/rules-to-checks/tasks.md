@@ -14,7 +14,7 @@ D-5; done when `semgrep scan --test` (1.185.0), Q and `make lint` pass.
 - [x] 1.2 `mfy-test-without-assert`, rule 17 (riskiest) · D-1 · DEC-11 · small 30
   Tests: `ruleid:` a bare test; `ok:` asserts in `with`, `for`, `if`; a reasoned suppression.
 - [x] 1.3 `mfy-model-copy-update`, rule 6 · D-1 · DEC-19 · small 12
-- [ ] 1.4 `mfy-skip-without-issue`, rule 14 · D-1 · DEC-12 · small 20
+- [x] 1.4 `mfy-skip-without-issue`, rule 14 · D-1 · DEC-12 · small 20
 
 ## 2. Stage 2: layer rules
 

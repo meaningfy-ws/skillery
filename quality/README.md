@@ -18,6 +18,7 @@ To add a check, a source or a tool, see [`docs/development/quality.md`](../docs/
 | No free string as a key or attribute name | Semgrep, report-only | `semgrep/report-only/mfy-free-string-key.yaml` | `cosmic-python` (catalogue `AP-FREESTR-ANYLAYER`) |
 | A test asserts something | Semgrep, report-only | `semgrep/report-only/mfy-test-without-assert.yaml` | `cosmic-python` (testing checklist item 17) |
 | A model is built through its factory, not `model_copy(update=)` | Semgrep, report-only | `semgrep/report-only/mfy-model-copy-update.yaml` | `cosmic-python` (testing checklist item 6) |
+| A skip or xfail names its issue | Semgrep, report-only | `semgrep/report-only/mfy-skip-without-issue.yaml` | `cosmic-python` (testing checklist item 14) |
 | A suppression carries a reason | Semgrep, own pass | `semgrep/suppressions/mfy-suppression-without-reason.yaml` | `project-setup` (`config-files.md`, *Suppressions*) |
 | External rule sources, pinned by commit | Semgrep | `semgrep/external.json` | `project-setup` |
 | No spaced em or en dash, undefined acronym or passive sentence in documentation | Vale, report-only | `vale/vale.ini` | `technical-writing` |
