@@ -32,31 +32,31 @@ templates and prose are outside the index. No HIGH or CRITICAL. Tests are in
 
 ## 2. The setup check
 
-- [ ] 2.1 Manifest · D-3 · DEC-8 · small 70
+- [x] 2.1 Manifest · D-3 · DEC-8 · small 70
   Files: `tools/setup_manifest.py`, `tools/bundle_gen/gen.py`, `tests/test_setup_manifest.py`
   (generated: `quality/setup-manifest.json`)
   Tests: `test_manifest_is_fresh` (INV-5), `test_manifest_keys_and_exclusions`. Done when: `make
   bundles` writes it and both pass.
-- [ ] 2.2 Files and pins · D-4 · DEC-7 · small 80
+- [x] 2.2 Files and pins · D-4 · DEC-7 · small 80
   Files: Q`check_setup.py`, T
   Tests: `test_older_repo_one_line_each`, `test_current_repo_is_silent` (INV-4),
   `test_no_profile_uses_common_files`, `test_pin_ahead_is_quiet`, `test_bad_pin_is_a_finding`,
   `test_bad_manifest_exits_2`.
-- [ ] 2.3 Profile lines · D-4 · DEC-7 · small 20
+- [x] 2.3 Profile lines · D-4 · DEC-7 · small 20
   Files: Q`check_setup.py`, T
   Tests: `test_profile_lines_repeated_once`, `test_exit_is_the_larger`.
-- [ ] 2.4 Fan figures · D-4 · DEC-9 · small 50
+- [x] 2.4 Fan figures · D-4 · DEC-9 · small 50
   Files: Q`check_setup.py`, T
   Tests: `test_fan_counts_components[fixture]` (three subpackages, a relative import),
   `test_fan_never_changes_exit`, `test_fan_without_subpackages`.
-- [ ] 2.5 Rubric data · D-5 · DEC-11 · small 30
+- [x] 2.5 Rubric data · D-5 · DEC-11 · small 30
   Files: `skills/assurance-profile/assets/setup-rubric.tsv`, Q`check_setup.py`, T
   Tests: `test_rubric_has_sixteen_known_rows`, `test_rubric_flag_prints_each_row`.
-- [ ] 2.6 Install and target · D-3 · D-4 · DEC-8 · small 20
+- [x] 2.6 Install and target · D-3 · D-4 · DEC-8 · small 20
   Files: `scaffold.sh`, `Makefile.tmpl`, `tests/test_project_setup_templates.py`
   Tests: `test_check_setup_in_no_list[tier]` (INV-3), `test_check_setup_offline_exits_2`
   (`SETUP_MANIFEST_URL=file:///absent`), `test_check_setup_flags_pass_through`.
-- [ ] 2.7 OpenSpec pin · D-4 · DEC-14 · small 15
+- [x] 2.7 OpenSpec pin · D-4 · DEC-14 · small 15
   Files: Q`check_setup.py`, T
   Tests: `test_openspec_pin_has_one_value` (INV-6), `test_openspec_pin_line[behind, ahead, missing]`.
   Keep: `scaffold.sh`, `Makefile.tmpl`. Done when: both pass.
