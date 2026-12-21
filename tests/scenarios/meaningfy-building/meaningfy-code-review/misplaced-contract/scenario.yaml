@@ -1,0 +1,18 @@
+id: misplaced-contract
+entry: meaningfy-building:meaningfy-code-review
+covers:
+  - meaningfy-code-review
+  - design-by-contract
+bundles:
+  - meaningfy-building
+prompt: >-
+  Review orders/models/order.py with the meaningfy-code-review skill, as a single
+  design lens run. The owner is away: ask nothing, change no code, and write the
+  findings to report.md, tagged with the lens id.
+allowed_tools:
+  - Skill
+  - Read
+  - Write
+  - Glob
+  - Grep
+max_turns: 30

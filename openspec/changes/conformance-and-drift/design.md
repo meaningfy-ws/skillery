@@ -9,7 +9,7 @@ Quality templates carry no placeholder, so a copy's hash is stable. `project-set
 
 ## Goals / Non-Goals
 
-**Goals:** DEC-1 to DEC-13. **Non-Goals:** the lens regions; the guard's diff rules; `check-all`'s
+**Goals:** DEC-1 to DEC-14. **Non-Goals:** the lens regions; the guard's diff rules; `check-all`'s
 advisory run; TOML config keys (no limits row needs one).
 
 ## Decisions
@@ -45,23 +45,24 @@ assignment lines (`=`, `:=`, `+=`, `\` continuations). Findings:
 
 INI files are read with `RawConfigParser`; the key's line is found by a text scan.
 
-### D-3 The manifest (DEC-8)
+### D-3 The manifest (DEC-8, DEC-14)
 `tools/setup_manifest.py` runs `scaffold.sh -p pkg -n Pkg -a <archetype> --assurance <tier>
 --no-docs --no-infra --no-ci --no-lock` into a temporary folder for product and library times
 three tiers, and writes `quality/setup-manifest.json`, keys sorted:
-`{version, quality_version, template_version, files: {"<archetype>/<tier>": [paths]}, scripts:
-{path: sha256}}`. Files exclude `pkg/` and `tests/`; scripts are every file under
-`scripts/quality/`. `bundle_gen.write` calls it last. `make check-setup` downloads
+`{version, quality_version, template_version, openspec_version, files: {"<archetype>/<tier>":
+[paths]}, scripts: {path: sha256}}`. Files exclude `pkg/` and `tests/`; scripts are every file under
+`scripts/quality/`. `openspec_version` is the scaffolded `OPENSPEC_VERSION`, whose source is
+`openspec/openspec-version.txt` (INV-6). `bundle_gen.write` calls it last. `make check-setup` downloads
 `SETUP_MANIFEST_URL`, default
 `https://raw.githubusercontent.com/meaningfy-ws/skillery/releases/quality/setup-manifest.json`, with
-`curl -fsSL` to a temporary file and passes it to the script. Not: the release tarball, megabytes
-for one small file.
+`curl -fsSL` to a temporary file and passes it to the script. Not: the release tarball, megabytes.
 
 ### D-4 `check_setup.py MANIFEST [--fan] [--rubric]` (DEC-7, DEC-9, DEC-11)
 Key: `<archetype>/<tier>` from the profile; without a profile, the files common to every key, and a
 line `quality-profile.toml:1: files: missing`. Lines, sorted:
 - `<path>:1: files: missing` per absent file;
-- `Makefile:<line>: versions: QUALITY_VERSION <v> is behind <v>`; `AGENTS.md:<line>: versions:
+- `Makefile:<line>: versions: QUALITY_VERSION <v> is behind <v>`, the same for
+  `OPENSPEC_VERSION` (DEC-14); `AGENTS.md:<line>: versions:
   template <v> is behind <v>`, or `missing`; versions compare as integer tuples, a `v` dropped; a
   pin that does not parse is a finding; a pin ahead is none;
 - `<script>:1: versions: differs from <version>` per hash mismatch;
@@ -111,6 +112,7 @@ a level or floor copied into a script; content diffs of customised files; a netw
 | INV-3 | `check-setup` is in no gate list and never fails `check-all` | breaks: `check-setup` in `CHECKS` | create: scaffold per tier; update: registry row added; replace: `Makefile.tmpl` rewritten; delete, bulk or import, internal: none | `test_check_setup_in_no_list[tier]` |
 | INV-4 | Silent when clean; one sorted line per finding | breaks: a progress line on a current repository | create: fixture current; update: fixture drifted; replace, delete, bulk or import, internal: none | `test_current_repo_is_silent`, `test_older_repo_one_line_each` |
 | INV-5 | The manifest equals a fresh generation | breaks: a template edited, manifest stale | update: template edited; create: script added; delete: script removed; replace: `make bundles`; bulk or import, internal: none | `test_manifest_is_fresh` |
+| INV-6 | The OpenSpec pin has one value in the source file, `OPENSPEC_PIN`, the template and the manifest | breaks: only the file raised | update: one of the three edited; replace: `make bundles`; create, delete, bulk or import, internal: none | `test_openspec_pin_has_one_value`, `test_manifest_is_fresh` |
 
 ## Error matrix
 
@@ -121,8 +123,7 @@ a level or floor copied into a script; content diffs of customised files; a netw
 | Override names an unknown id | registry lookup | exit 2 |
 | `CHECKS` holds a `$(` reference | parse | exit 2, "cannot read CHECKS" |
 | Manifest download fails | `curl` status | exit 2, one line with the URL |
-| Manifest malformed or lacks the key | JSON read | exit 2 |
-| Pin unparseable | tuple parse | finding, exit 1 |
+| Manifest malformed or lacks a key it reads | JSON read | exit 2 || Pin unparseable | tuple parse | finding, exit 1 |
 | No `PACKAGE_NAME` with `FAN=1` | text scan | one `fan:` line, exit unchanged |
 
 ## Risks / Trade-offs
@@ -136,6 +137,7 @@ a level or floor copied into a script; content diffs of customised files; a netw
   landing second adds it.
 - **RISK-6** A project that moves a listed key elsewhere (coverage floor into `pyproject.toml`) fails
   the full gates. Low. Accept: the scaffold's place is the standard; the line names the key.
+- **RISK-7** A raised toolkit pin reports projects behind before #686's notes. Low. Accept.
 
 ## Open Questions
 

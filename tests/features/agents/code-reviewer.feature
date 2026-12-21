@@ -206,3 +206,21 @@ Feature: code-reviewer reviews one change through one lens or the group correctn
     When the code-reviewer meets that goal
     Then it consults `skill-orchestration` for which skill to use and the Meaningfy rule that wins
     And it does not restate an external method
+
+  # Traces to: contracts-in-code DEC-10; spec pr-review-modes (The design and correctness regions cover contracts and properties).
+  Scenario: A misplaced contract is a design finding
+    Given a stage whose model validator checks an invariant that spans two aggregates
+    When the code-reviewer runs the design lens
+    Then it reports a finding under design citing `BP-INVARIANT-IN-MODEL`
+
+  # Traces to: contracts-in-code DEC-10; spec pr-review-modes (The design and correctness regions cover contracts and properties).
+  Scenario: A re-checked precondition is a design finding
+    Given a function whose body tests again the precondition its contract states
+    When the code-reviewer runs the design lens
+    Then it reports a finding under design
+
+  # Traces to: contracts-in-code DEC-10; spec pr-review-modes (The design and correctness regions cover contracts and properties).
+  Scenario: A property without teeth is a correctness finding
+    Given a property that asserts only that a result is not empty
+    When the code-reviewer runs the correctness lens
+    Then it reports a finding under correctness naming a wrong implementation the property would pass

@@ -41,3 +41,14 @@
   - finding 8: D-4: a MODIFIED delta changes the file, not the row (`source-changes` DEC-1); `UC-W1` gets no planned row
   - finding 10: MODIFIED delta `specs/living-specification/spec.md` "The table of homes states what is true today"; Modified Capabilities line; task 2.2 cuts "use cases" from the `architecture` row
   - finding 12: D-3 says "`SKILL.md`'s Use cases step", not a line number
+- 2026-12-21 · re-shape to the handovers (EPIC-level for DEC-1) · owner ruling, 2026-12-21: where an EPIC differs from `architecture-records/inputs/seeds/handover-living-specification.md` (LS 10) it follows the handover. This ruling supersedes the owner's approval of DEC-1 on 2026-12-20 (R-A):
+  - DEC-1 rewritten: the home is `architecture/use-cases/<white-name-kebab>/spec.md`; `openspec/specs/` is its projection (LS L228, L531)
+  - DEC-13 new: spike 0.1 first; pass builds D-5 (projection, `check-specs`, absorb after archive), fail builds D-6 (relative link, R-A's old scaffold tasks restored as 4.1 and 4.2); the lead deletes the unbuilt group and logs it
+  - DEC-6 rewritten: the guard is not changed here; `source-changes` watches `architecture/`, which holds the use cases; the old guard task is not restored; RISK-11 (unwatched until then)
+  - DEC-10 rewritten: stewardship names `architecture/use-cases/` and `openspec/specs/` reaching it
+  - DEC-12 narrowed: Level and actor stay in the file; `refines` is the row's (`architecture-records` DEC-2), so the Blue template drops `**Refines:**`
+  - spec deltas: paths to `architecture/use-cases/`; new requirement "OpenSpec reads the use cases through openspec/specs"; the `living-specification` delta no longer forbids naming a source-folder path or generated spec files
+  - Appetite MEDIUM to LARGE: the projection or link and its spike are new scope; 22,527 bytes before
+  - open point for the owner: LS names `architecture/` at the root (L228, L531) and `openspec/architecture/` in its skills table (L462-463); this PLAN follows the root
+  - not re-gated: the revised PLAN has not been through `plan-attacker` or `clarity-gate`
+- 2026-12-21 · parked form · `design.md` and `tasks.md` removed under the owner's rule P-0017 (an EPIC whose `Starts after:` names an EPIC not yet archived carries no PLAN); the PLAN is derived again when the predecessors are archived; the dropped PLAN is at `eee2f0dd`; the proposal's citations of D-1, D-2, D-5, D-6 and task 0.1 reworded · owner decision, 2026-12-21

@@ -385,12 +385,19 @@ def test_catalogue_values_are_read_from_table_rows_and_suffixes():
         ("- A bullet", "ls-lint")]
 
 
+DESIGN_BY_CONTRACT = ROOT / "skills/design-by-contract/SKILL.md"
 CATALOGUE_SOURCES = [COSMIC / "references/principles-and-anti-patterns.md",
-                     COSMIC / "references/testing-checklist.md"]  # D-42: SKILL.md holds no entry
+                     COSMIC / "references/testing-checklist.md",
+                     DESIGN_BY_CONTRACT]  # D-42: cosmic-python's SKILL.md holds no entry; design-by-contract owns four
 NUMBERED_ITEM = re.compile(r"(\d+)\. ")
 
 
-def catalogue_entries(text):
+def source_entries(source):
+    """The entries of one source; the skill's numbered steps are a walk-through, not checklist items."""
+    return catalogue_entries(source.read_text(encoding="utf-8"), numbered=source != DESIGN_BY_CONTRACT)
+
+
+def catalogue_entries(text, numbered=True):
     """(label, value) of every catalogue table row and every numbered item; '' when it has no value (D-52)."""
     values, entries, item = dict(catalogue_values(text)), [], None
     for line in [*text.splitlines(), ""]:
@@ -401,7 +408,7 @@ def catalogue_entries(text):
             found = catalogue_values(" ".join(item[1]))
             entries.append((f"testing-checklist#{item[0]}", found[0][1] if found else ""))
             item = None
-        number = NUMBERED_ITEM.match(line)
+        number = NUMBERED_ITEM.match(line) if numbered else None
         if number:
             item = (number.group(1), [line])
         elif line.startswith("| `"):
@@ -417,9 +424,14 @@ def test_the_collector_finds_a_row_and_an_item_with_no_value():
         ("AP-X", "Ruff `E501`"), ("AP-Y", ""), ("testing-checklist#1", "ls-lint"), ("testing-checklist#2", "")]
 
 
+def test_no_id_has_two_owners():
+    labels = [label for s in CATALOGUE_SOURCES for label, _ in source_entries(s)]
+    assert sorted({x for x in labels if labels.count(x) > 1}) == []
+
+
 @pytest.mark.parametrize("source", CATALOGUE_SOURCES, ids=lambda s: s.name)
 def test_the_live_catalogue_values_all_parse(source):
-    entries = catalogue_entries(source.read_text(encoding="utf-8"))
+    entries = source_entries(source)
     assert entries, source
     for label, value in entries:
         try:
@@ -501,7 +513,7 @@ def test_makefile_targets_and_phony_are_read():
 
 
 def test_the_live_catalogue_names_only_real_checkers():
-    values = dict(v for s in CATALOGUE_SOURCES for v in catalogue_entries(s.read_text(encoding="utf-8")))
+    values = dict(v for s in CATALOGUE_SOURCES for v in source_entries(s))
     template = re.sub(r"^<<\w+>>$", "", RUFF_TMPL.read_text(encoding="utf-8"), flags=re.M)  # a bare placeholder line
     select = ruff_select(template)
     assert cross_check_problems(values, SEMGREP, select, makefile_targets(MAKEFILE_TMPL.read_text())) == []

@@ -64,3 +64,22 @@
   <architecture-dir> <schema>`; `READERS` is `architecture/readers.txt` and the error-matrix row on
   the unknown readers path and `file` cell is deleted; "fix PR #767" replaces "the direct fix PR of
   2026-12-20" (also in design Context); spec scenarios edit DR-3's and DR-2's `title`.
+- 2026-12-21, re-shape to the handovers (EPIC-level for DEC-9): owner ruling, 2026-12-21: where an
+  EPIC differs from the handovers it follows them. DEC-9 rewritten: the model lives in
+  `architecture/model/` (LS L228, L234, L264, L532), replacing "the model stays in `model/`"; the
+  move was a no-go and is now scope. Planner choices: D-10 (scaffold path, `MODEL_DIR ?=
+  architecture/model` in `Makefile.tmpl`, the skill texts that name `model/`, a `grep` sweep for
+  any other hit); tasks 3.4 to 3.8 (stage 4, changelog stage 5); RISK-5 (a repository still on
+  `model/` is unwatched; `check-setup` shows it). D-1 `SOURCE = ("architecture/",)`; DEC-2 and
+  the spec now say the model and use cases are inside it. D-6 skips `architecture/use-cases/`
+  (`use-case-requirements` DEC-1: use cases change with spec deltas) and gives the modelling shape
+  under `architecture/model/`. DEC-4 adds the use case files an archive touches. Task 3.3 loses
+  its `model/` test (now 3.4). `conformance-and-drift` archived added to Starts after, for
+  `check-setup` and the manifest. Appetite `LARGE` to `VERY LARGE` (the migration; 32,347 bytes
+  before). Open for the owner: where an external model consumed at a pinned version sits. Not
+  re-gated: the revised PLAN has not been through `plan-attacker` or `clarity-gate`.
+- 2026-12-21, parked form: `design.md` and `tasks.md` removed under the owner's rule P-0017 (an
+  EPIC whose `Starts after:` names an EPIC not yet archived carries no PLAN); the PLAN is derived
+  again when `architecture-records`, `use-case-requirements` and `conformance-and-drift` are
+  archived; the dropped PLAN is at `10294e05`; the proposal's citations of D-1 to D-4, D-6, D-8,
+  D-10, `design.md` and "stage 1" reworded. Owner decision, 2026-12-21.

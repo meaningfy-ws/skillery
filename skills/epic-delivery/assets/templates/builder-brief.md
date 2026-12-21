@@ -3,7 +3,7 @@
 <!-- Builder and fixer card: fill each line; point, never copy. -->
 
 **Goal:** <ids>, test-first, one red run per test file or parametrised table. Update the docs it changes.
-**Read:** `design.md#d-<n>`; `.feature`; spec requirement.
+**Read:** `design.md#d-<n>`; `.feature`; spec requirement; `design-by-contract` when the task names an `INV-` row or a port.
 **Source:** <spec or reference implementation the task follows, or "none">. Follow it; report each deviation under *Substituted*.
 **Decided:** <DEC and D ids>.
 **Out of scope:** <...>; a ban states its purpose and how the result is checked.

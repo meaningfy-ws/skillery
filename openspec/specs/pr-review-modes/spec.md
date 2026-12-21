@@ -48,8 +48,9 @@ aggregation of returned findings and the interactive discussion of them occur in
 `meaningfy-code-review` SHALL define a fixed set of **three lenses** — **`correctness`** (the
 specs, tests and docs agree with the code), **`design`** (architecture conformance, principles and
 clean code, fit and refactoring) and **`security`** (security and safety). Each lens SHALL anchor
-its region to existing `cosmic-python` catalogue ids; together the regions SHALL cover the
-catalogue, and the skill SHALL NOT mint new catalogue entries for the lenses. Inside an EPIC the
+its region to existing catalogue ids, those of `cosmic-python` and the contract entries of
+`design-by-contract`; together the regions SHALL cover both, and the skill SHALL NOT mint new
+catalogue entries for the lenses. Inside an EPIC the
 review set SHALL be the one the epic-delivery workflow file states: **one run,
 `correctness`+`design`**, per stage, none for a small stage the file allows; from MEDIUM up, at the
 epic end, **two runs**, `correctness` and `design`, over what no stage's review saw. A standalone
@@ -64,7 +65,7 @@ SHALL accept a single lens or the group `correctness`+`design`, and SHALL refuse
 several-lens brief that cites no recorded decision or active project rule, including one that puts
 all three lenses in one run. A brief that names a retired lens id (L1 to L5) SHALL be answered with
 the map to the new ids and the accepted groups (review-restructure DEC-2, DEC-3, DEC-6, D-4, D-7;
-delivery-economy DEC-14, DEC-18, D-5, D-14; lean-shaping-planning DEC-6; D-5).
+delivery-economy DEC-14, DEC-18, D-5, D-14; lean-shaping-planning DEC-6; D-5; contracts-in-code DEC-10).
 
 #### Scenario: A full standalone review
 
@@ -269,3 +270,22 @@ region one by one, and SHALL stay silent where nothing is wrong (delivery-econom
 #### Scenario: A clean diff
 - **WHEN** a `correctness` run finds the diff agrees with every scenario it touches
 - **THEN** it reports no findings and its result line says `findings=0`
+
+### Requirement: The design and correctness regions cover contracts and properties
+The `design` region SHALL cover contract placement: the four contract entries of
+`design-by-contract`, and a defensive re-check of a precondition inside a contracted function. The
+`correctness` region SHALL cover property quality: a property that a plausible wrong implementation
+would also pass is a finding. Both SHALL cite the ids and SHALL NOT restate the rules. No lens SHALL
+be added (contracts-in-code DEC-10; seed WP 11).
+
+#### Scenario: A misplaced contract
+- **WHEN** a `design` run reviews a stage whose model validator checks an invariant that spans two aggregates
+- **THEN** it reports a finding under `design`, citing `BP-INVARIANT-IN-MODEL`
+
+#### Scenario: A re-checked precondition
+- **WHEN** a `design` run reviews a function whose body tests again the precondition its contract states
+- **THEN** it reports a finding under `design`
+
+#### Scenario: A property without teeth
+- **WHEN** a `correctness` run reviews a property that asserts only that a result is not empty
+- **THEN** it reports a finding under `correctness`, naming a wrong implementation the property would pass

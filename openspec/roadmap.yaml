@@ -31,43 +31,18 @@ issues:
   - id: epic-delivery-docs-review-set
     title: "`epic-delivery` docs stage: say that the code review set is skipped."
     group: tickets
-# Open work only. Archived EPICs leave the file; the page's archive log lists them from their
-# folders. 2026-12-17 (owner): the six purpose lanes became two, now and deferred.
+# Open work only. An archived EPIC leaves the file once no open proposal names it in
+# `Starts after:`; the page's archive log lists the archived EPICs from their folders.
 initiatives:
-  - id: now
-    title: Now
-    group: normal
-    notes:
-      - "2026-12-17 (owner): `epic-portfolio-review` resumed on its own branch; its scope is being cut back to the method, with the facts script kept or dropped on the owner's decision."
-      - "cross-check 2026-12-20 (`shape-kinds`, `live-conversation`, `model-behaviour`): 1 clash; fixed in `model-behaviour` (room for the kind line). `shape-kinds` lands first; the other two rebase and offset their own bytes in `epic-planning` and `conceptual-modelling`."
-    epics:
-      - id: epic-portfolio-review
-        summary: "Review all open EPICs together against the repository's facts: clusters, overlaps, merges and deferrals on the owner's decision."
-        starts_after: []
-      - id: shape-kinds
-        summary: "A shape names its kind (architecture, modelling, development or general), its success measure and its demo; the PLAN names the records it touches; a lint fails a missing kind."
-        starts_after: []
-      - id: live-conversation
-        summary: "One core skill for how a lead agent talks with a person: result first, a picture before prose, open questions, a proposed picture to correct, one decision round, short confirmations. Rebases on `shape-kinds`."
-        starts_after: []
-      - id: model-behaviour
-        summary: "The model marks where consistency lives (aggregate root, value object, invariant with an id) and the five-rung constraint ladder, with what LinkML 1.12.1 renders stated. Rebases on `shape-kinds`."
-        starts_after: []
   - id: coding-contracts
     title: Contracts and verification for agentic coding
     group: normal
     notes:
-      - "2026-12-20 (owner): `strict-typing`, `test-setup-lanes` and `assurance-profile`, already in delivery, lead the queue (group critical), ahead of the EPICs of PR #710; up to four EPICs live at once."
-      - "2026-12-19 (owner): nine EPICs shaped from the coding toolkit handover; six have a gated PLAN, and `contracts-in-code`, `rules-to-checks` and `mutation-on-changed-code` are planned after their spikes. The core bundle stays as it is."
+      - "2026-12-19 (owner): nine EPICs shaped from the coding toolkit handover; up to four EPICs live at once. `assurance-profile` and `integrity-guard` are archived and stay here while open proposals name them in `Starts after:`."
+      - "2026-12-21 (owner): the open issues were placed against the open EPICs; none needs a new EPIC."
+      - "cross-check 2026-12-21 (`commercial-portfolio` with issue 603, `conformance-and-drift` with issue 686): 0 clashes. No other open change carries a `build-lifecycle` delta; `quality-checks` deltas are also in `port-contract-tests` and `rules-to-checks`, each on its own requirements."
+      - "2026-12-21 (owner): `mutation-on-changed-code` deferred until a Critical-tier project is named. `invariant-trace` (the trace check that `contracts-in-code` DEC-11 split off) gets a deferred row, so that work package 3 of the handover has a carrier."
     epics:
-      - id: strict-typing
-        summary: "Strict types as a gate in the scaffold: one checker, one line per error."
-        group: critical
-        starts_after: []
-      - id: test-setup-lanes
-        summary: Hypothesis profiles per test lane and a characterisation lane.
-        group: critical
-        starts_after: []
       - id: assurance-profile
         summary: "An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier."
         group: critical
@@ -87,38 +62,42 @@ initiatives:
       - id: rules-to-checks
         summary: Review-only rules promoted to deterministic checks and removed from the review lenses.
         starts_after: [contracts-in-code, port-contract-tests]
-      - id: mutation-on-changed-code
-        summary: Mutation on changed code, run by the tester in the Critical tier.
-        starts_after: [contracts-in-code]
   - id: single-source
     title: One source for requirements and architecture
     group: normal
     notes:
-      - "2026-12-20 (main session default, shown to the owner): five EPICs shaped from the two handovers of 19 December 2026 (modelling and architecture toolkit, living specification), each with a gated PLAN; every decision in them is a main session default until the owner confirms it."
-      - "cross-check 2026-12-20 (the five EPICs): 4 clashes and 7 minor points; fixed in the EPICs. `generated-views` now starts after `source-changes`."
-      - "2026-12-20 (owner): go on the round 2 proposal. The use case stays in `openspec/specs/` (no link); a planned row sits beside the present row of the same id; the read-back is checked against a readers list; one fixture project serves the four EPICs. The guard's fix for archive moves is PR #767, outside these EPICs. Second cross-check: 5 clashes and 8 minor points, fixed in the EPICs."
+      - "2026-12-20 (owner): five EPICs shaped from the two handovers of 19 December 2026 (modelling and architecture toolkit, living specification), each with a gated PLAN; go on the round 2 proposal. The use case stays in `openspec/specs/` (no link); a planned row sits beside the present row of the same id; the read-back is checked against a readers list; one fixture project serves the four EPICs."
+      - "cross-check 2026-12-20 (the five EPICs, two rounds): the clashes are fixed in the EPICs. `generated-views` starts after `source-changes`."
+      - "`living-specification` was archived on 2026-12-21 and stays here while open proposals name it in `Starts after:`."
+      - "2026-12-21 (owner): the EPICs follow the two handovers where they differ, and this note supersedes the 2026-12-20 note's \"the use case stays in `openspec/specs/` (no link)\": the use case lives in `architecture/use-cases/` and `openspec/specs/` is its projection, or a link if the spike fails; the model moves to `architecture/model/`; the records are schema instances rendered as RDF. The four revised PLANs are not re-gated."
+      - "2026-12-21 (owner): rule P-0017, a shaped EPIC whose `starts_after` names an EPIC that is not yet archived carries no PLAN; its PLAN is derived once the predecessors are archived. The PLANs of `use-case-requirements` and `generated-views` are dropped (parked form; in git at `eee2f0dd`). The wider RDF query set over the records (MA 7) moves to `generated-views`; `architecture-records` keeps the rendering and one query test."
+      - "2026-12-21 (owner): `product-discovery` shaped from the owner's request; it joins this initiative because it adds a record kind to `architecture-records` and reads the model as example instances. Placement is open question 7 of its proposal."
+      - "2026-12-21 (owner): the PLAN of `source-changes` is dropped under P-0017 (parked form; in git at `10294e05`). `rules-to-checks` keeps its PLAN as an owner exception: its one predecessor, `port-contract-tests`, is ready to build. The seven open questions of `product-discovery` are answered as assumed."
     epics:
       - id: living-specification
         summary: "One small skill for the framework: what is source and what is a view, the three statuses, the four lifetimes, the read-back and the fit test."
         starts_after: []
       - id: architecture-records
-        summary: "Architecture records as checked tables in the project's `architecture/` folder: one table per kind, stable ids, status, read-back and confirmation per row."
+        summary: "Architecture records as instances of a LinkML schema in the project's `architecture/` folder: one table per kind, stable ids, typed relations, status and read-back per row, rendered as RDF."
         starts_after: [living-specification]
       - id: use-case-requirements
-        summary: "The use case is the requirement: one file is both the use case and the OpenSpec spec, with a stable id per scenario."
+        summary: "The use case is the requirement: one file in `architecture/use-cases/`, projected into `openspec/specs/`, with a stable id per scenario."
         starts_after: [living-specification, architecture-records]
       - id: source-changes
-        summary: "A change edits the source on its branch: planned rows name the change, one archive step makes them present, and the guard watches the source."
-        starts_after: [architecture-records, use-case-requirements, integrity-guard]
+        summary: "A change edits the source on its branch: planned rows name the change, one archive step makes them present, the guard watches `architecture/`, and the model moves into it."
+        starts_after: [architecture-records, use-case-requirements, integrity-guard, conformance-and-drift]
       - id: generated-views
-        summary: "Views generated from the source: use cases in the docs site and the import contracts from the components table."
+        summary: "Views generated from the source: the use cases of `architecture/use-cases/` in the docs site, the import contracts from the components table, and the wider query set over the records' RDF (MA 7)."
         starts_after: [architecture-records, use-case-requirements, source-changes]
+      - id: product-discovery
+        summary: "The business user's front end in one new skill: a brainstorm, a live React prototype on the model's example instances with three gates, screen records, and a seed for `epic-planning`; shaped, no PLAN until `architecture-records` is archived."
+        starts_after: [architecture-records]
   - id: deferred
     title: Deferred while development is halted
     group: deferred-epics
     notes:
-      - "2026-12-17 (owner): `template-split` and `vault-lifecycle-method` deferred; neither has a change folder. Their `starts_after` EPICs are archived, so they start after none."
-      - "`commercial-portfolio`: stages 1 to 3.2 delivered; stage 4 waits for the Luxembourg SME package (task 0.2) from the owner."
+      - "2026-12-17 (owner): `template-split` and `vault-lifecycle-method` deferred. They, `reference-graph` and `invariant-trace` have no change folder."
+      - "`commercial-portfolio`: stages 1 and 2 delivered, stage 3 in delivery; stage 4 waits for the Luxembourg SME package (task 0.2) from the owner."
     epics:
       - id: reference-graph
         summary: "The skill reference graph, its acyclicity and coverage checks, and the anatomy view; then the undeclared mentions sorted and the checks made blocking. Kept from `dependency-lint` (dropped 2026-12-17; its gated PLAN is at `1ab93eaf`), with `reference-sorting` and `phase-coverage` folded in."
@@ -137,3 +116,10 @@ initiatives:
         summary: A workflow for `vault-project`, `vault-resume`, `vault-capture`.
         starts_after: []
         appetite: MEDIUM
+      - id: mutation-on-changed-code
+        summary: "Deferred 2026-12-21 (owner): mutation on changed code, run by the tester in the Critical tier; resumes when a Critical-tier project is named."
+        starts_after: [contracts-in-code]
+      - id: invariant-trace
+        summary: "A check that every invariant of a PLAN traces to a contract or a test (split from `contracts-in-code`, DEC-11); not shaped."
+        starts_after: [contracts-in-code]
+        appetite: SMALL

@@ -1,8 +1,8 @@
 ## ADDED Requirements
 
 ### Requirement: The guard watches the source
-`check_test_integrity.py` SHALL report every file added, changed or deleted under `architecture/` or
-`model/` since the merge base as `source changed`; only a decision line of the branch's own (a commit
+`check_test_integrity.py` SHALL report every file added, changed or deleted under `architecture/`,
+the model and the use cases included, since the merge base as `source changed`; only a decision line of the branch's own (a commit
 message since the merge base, or a change's `design.md` or decisions log changed since the merge
 base) naming the file SHALL lift it. A row's `realised_by` SHALL lift nothing (DEC-2).
 
@@ -21,7 +21,7 @@ base) naming the file SHALL lift it. A row's `realised_by` SHALL lift nothing (D
 - **THEN** the finding is not lifted and the guard exits 1
 
 #### Scenario: A model edit
-- **WHEN** a branch changes `model/schema.yaml` and no decision line names it
+- **WHEN** a branch changes `architecture/model/schema.yaml` and no decision line names it
 - **THEN** the guard reports `source changed` for it and exits 1
 
 ### Requirement: A present record is never rewritten
@@ -115,8 +115,8 @@ folder under it other than `archive` (DEC-8).
 ### Requirement: A development change keeps to its kind
 `check_fit.py [BASE [CHANGE]]`, run by `make check-fit`, SHALL take the change from `CHANGE` or from
 the branch `feature/<id>`; in an open change whose kind is development it SHALL fail each file changed
-under `architecture/` other than `use-cases.csv`, naming an architecture shape, and each file
-changed under `model/`, naming a modelling shape, unless a ride-along line under What Changes names
+under `architecture/` other than `use-cases.csv`, the use case files and the model, naming an
+architecture shape, and each file changed under `architecture/model/`, naming a modelling shape, unless a ride-along line under What Changes names
 the file and the appetite is TINY or SMALL, which never exempts a record table or a page; any other
 path SHALL pass; otherwise it SHALL print nothing and exit 0 (DEC-6).
 
@@ -127,11 +127,11 @@ path SHALL pass; otherwise it SHALL print nothing and exit 0 (DEC-6).
   | id | kind | appetite | file | declaration | exit | line |
   |---|---|---|---|---|---|---|
   | add-cache | development | SMALL | `examples/components.csv` | none | 1 | needs an architecture shape |
-  | add-cache | development | SMALL | `model/customer.yaml` | none | 1 | needs a modelling shape |
-  | add-cache | development | SMALL | `model/customer.yaml` | "`customer` schema: optional slot, ride-along" | 0 | nothing |
-  | add-cache | development | MEDIUM | `model/customer.yaml` | the same ride-along | 1 | needs a modelling shape |
+  | add-cache | development | SMALL | `architecture/model/customer.yaml` | none | 1 | needs a modelling shape |
+  | add-cache | development | SMALL | `architecture/model/customer.yaml` | "`customer` schema: optional slot, ride-along" | 0 | nothing |
+  | add-cache | development | MEDIUM | `architecture/model/customer.yaml` | the same ride-along | 1 | needs a modelling shape |
   | add-cache | development | SMALL | `examples/components.csv` | "`components.csv`: ride-along" | 1 | needs an architecture shape |
-  | add-cache | development | SMALL | `openspec/specs/order/spec.md` | none | 0 | nothing |
+  | add-cache | development | SMALL | `architecture/use-cases/order/spec.md` | none | 0 | nothing |
   | add-cache | development | SMALL | `examples/use-cases.csv` | none | 0 | nothing |
   | add-cache | development | SMALL | `pages/decisions/adr-0003.adoc` | "`adr-0003.adoc`: ride-along" | 1 | needs an architecture shape |
   | shape-api | general | SMALL | `examples/components.csv` | none | 0 | nothing |
@@ -149,8 +149,8 @@ path SHALL pass; otherwise it SHALL print nothing and exit 0 (DEC-6).
 - **THEN** `check-fit` is absent from the first's gates, in `ADVISORY` of the second and in `CHECKS` of the third
 
 ### Requirement: Stewardship covers the whole source
-`spec-stewardship` SHALL state that where a project keeps `architecture/` and `model/`, its records
-and model are truth it cares for beside the specs, that the archive step runs after `openspec
+`spec-stewardship` SHALL state that where a project keeps `architecture/`, its records, use cases
+and model are truth it cares for, that the archive step runs after `openspec
 archive`, and SHALL cite `living-specification` for the rule of change. `living-specification` SHALL
 state that a change never edits a present row but adds a planned row of the same id, that it names
 each source file it edits in a decision line of its `design.md`, and that a planned row replaces or
@@ -161,9 +161,15 @@ becomes the present row when the change it names is archived (DEC-10).
 - **THEN** the procedure runs `make records-flip CHANGE=<id>` after `openspec archive` and before
   `make fix-spec-links`
 
-### Requirement: The model stays where it is
-The model SHALL stay in `model/`; no template, target or skill SHALL move it (DEC-9).
+### Requirement: The model lives in architecture/model/
+The scaffold SHALL put the model in `architecture/model/`, the Makefile SHALL read it from
+`MODEL_DIR` (default `architecture/model`), no skill text SHALL name a root `model/` as the
+project's model folder, and `check-setup` SHALL report a repository whose model is not there (DEC-9).
 
 #### Scenario: A product scaffold
 - **WHEN** `scaffold.sh` scaffolds a product
-- **THEN** `model/schema.yaml` exists and `architecture/model/` does not
+- **THEN** `architecture/model/schema.yaml` exists and a root `model/` does not
+
+#### Scenario: An existing repository on model/
+- **WHEN** a Standard scaffold's `architecture/model/` is moved to `model/` and `check_setup.py` runs
+- **THEN** it prints `architecture/model/schema.yaml:1: files: missing`, and setting `MODEL_DIR=model` points the model recipes at `model/schema.yaml`
