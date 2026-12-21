@@ -1521,3 +1521,49 @@ def test_invariants_columns():
     assert "| Id | Invariant | Kind | Example (holds; breaks) | Write paths that can break it | Home | Test |" in tmpl
     checklist = (ROOT / "skills/clarity-gate/references/clarity-gate-checklist.md").read_text(encoding="utf-8")
     assert "*Kind*" in checklist and "*Home*" in checklist
+
+
+# ---- architecture records: the source folder and the scripts (architecture-records 3.1) ----
+
+def _scaffold_with(target: Path, *extra: str) -> None:
+    subprocess.run(
+        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Order Processing", "-a", "product",
+         "--no-lock", "--no-infra", "--target", str(target), "--skip-existing", *extra],
+        cwd=ROOT, check=True, capture_output=True, text=True,
+    )
+
+
+@needs_bash
+def test_standard_scaffold_renders_the_architecture_component(tmp_path):
+    _scaffold_with(tmp_path)
+    desc = yaml.safe_load(_text(tmp_path / "architecture/antora.yml"))
+    docs = yaml.safe_load(_text(tmp_path / "docs/antora.yml"))
+    assert desc == {"name": docs["name"], "version": docs["version"]}
+    assert desc["version"] == "~"
+    for script in ("check_records.py", "render_records.py"):
+        assert (tmp_path / "scripts/quality" / script).is_file()
+
+
+@needs_bash
+@pytest.mark.parametrize(
+    ("extra", "has_folder"),
+    [
+        (("--no-docs",), True),  # Standard, no docs
+        (("--assurance", "script"), True),  # Script, with docs
+        (("--assurance", "script", "--no-docs"), False),  # Script, no docs
+    ],
+)
+def test_architecture_folder_follows_the_tier_rule(tmp_path, extra, has_folder):
+    _scaffold_with(tmp_path, *extra)
+    assert (tmp_path / "architecture/antora.yml").is_file() is has_folder
+
+
+@needs_bash
+def test_script_no_docs_scaffold_check_records_is_silent(tmp_path):
+    _scaffold_with(tmp_path, "--assurance", "script", "--no-docs")
+    schema = ROOT / "quality/architecture-records/records.yaml"
+    done = subprocess.run(
+        [sys.executable, "scripts/quality/check_records.py", "architecture", str(schema)],
+        cwd=tmp_path, capture_output=True, text=True,
+    )
+    assert (done.returncode, done.stdout, done.stderr) == (0, "", "")

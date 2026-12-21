@@ -105,7 +105,7 @@ lines outside tests and docs.
 
 ## 3. Templates and wiring
 
-- [ ] 3.1 Render the source folder and the script · D-5 · D-6 · DEC-1 · small 25
+- [x] 3.1 Render the source folder and the script · D-5 · D-6 · DEC-1 · small 25
   Files: `tests/test_project_setup_templates.py`, `skills/project-setup/scripts/scaffold.sh`,
   `T/architecture/antora.yml`
   Steps: tests first: a Standard scaffold has `architecture/antora.yml` with `docs/antora.yml`'s
