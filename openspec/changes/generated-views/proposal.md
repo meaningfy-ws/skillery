@@ -82,8 +82,8 @@ DEC-11 owner, 2026-12-21.
   `architecture-records/inputs/seeds/handover-modelling-architecture.md` (L157, L337), is this
   EPIC's: the owner's approval of 2026-12-21. Because: rendered as RDF, the records answer the
   walkthrough's questions as queries. So: `architecture-records` keeps `make records-rdf` and its
-  one query test, which driver shapes no decision (its DEC-16, task 2.6); this EPIC adds the other
-  queries over that rendering, with tests on the fixture. Not: the rendering or the record schema.
+  one query test, which driver shapes no decision (`architecture-records` DEC-16, task 2.6); this
+  EPIC adds the other queries over that rendering, with tests on the fixture. Not: the rendering or the record schema.
 
 ## Risks
 
