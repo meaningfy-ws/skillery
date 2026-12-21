@@ -46,3 +46,21 @@ Only one model is used (record route: `claude-haiku-5-5`, the judge the same), s
 | **Spent** | **0.3316** |
 
 Unit cost: 0.0059 USD per case-run (both arms and the judge). The batch is 60 case-runs, so about 0.35 USD expected. The owner gave no dollar amount ("cap from the baseline"; there is no baseline for a new skill), so the cap is derived: 60 x 0.0059 = 0.354, doubled for variance, rounded to **0.75 USD**, passed as `--max-cost-usd 0.75`. The run finished at 0.325 (not partial); spent 0.332 of 0.75.
+
+## After: reworked description (D-8, lead decision, same set)
+
+Before and after share the set, model id (`claude-haiku-5-5`, judge the same), CLI version (2.1.352) and runs (3), `--ablation with-without`. The set was not changed. The description was drafted from the five visible should-trigger queries (01, 05, 09, 13, 17) and their results, plus only the count of misses among the held-out ten (0 in the first run). Visible misses were 09 and 17; the new text adds the "fake returns the wrong object" and "adapter adds a precondition" forms (SK-3 cap of 320 characters met; `make lint`, `make bundles` and `test_design_by_contract_caps` green).
+
+Before: "Use when a task names an INV- row or a port and a Python contract (precondition, postcondition, class invariant) must be placed in code: 'add a postcondition for INV-3', 'where does this invariant live'. Not for layers (cosmic-python) or legal contracts (contract-practice)."
+
+After: "Use when a task names an INV- row, a port or its fake and a Python contract (pre-, postcondition, invariant) must be placed or kept: 'postcondition for INV-3', 'a fake returns the wrong object, which contract catches it', 'an adapter adds a precondition'. Not layers (cosmic-python) or legal ones (contract-practice)."
+
+| Item | Posture | Change | Eval | Model | Runs | Before | After | Cost | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| contracts-in-code 4.1 (D-8) | with-without | description rework | trigger set, 10 + 10 | claude-haiku-5-5 | 3 | should 8/10, near-miss 0/10 | should 8/10, near-miss 0/10 | 0.326 USD | fail: 80% < 90% |
+
+Fires out of 3, `with` arm, after (before in brackets where it changed): 01 3, 03 2 (3), 05 3, 07 **0** (3), 09 3 (0), 11 3, 13 **1** (2), 15 3 (2), 17 3 (0), 19 3. All ten near-misses 0/3. Mean score delta with minus without: 0.40 (before 0.367).
+
+The count did not move: the two visible misses (09, 17) now fire 3/3, but 07 (held-out, 3 to 0) and 13 (visible, 2 to 1, below 0.5) now miss. Held-out misses: 1 of 5 (07), up from 0. Run-to-run noise at 3 runs is large (07 and 13 changed with no change in their wording), so the result does not show the rework is better or worse. Per the lead's rule, nothing more was changed after this run.
+
+Spend: 0.3316 (before) + 0.3263 (after) = **0.658 USD of the 0.75 cap**; a third batch would exceed it.
