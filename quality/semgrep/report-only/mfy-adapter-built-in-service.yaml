@@ -1,0 +1,27 @@
+rules:
+  - id: mfy-adapter-built-in-service
+    languages: [python]
+    severity: WARNING
+    message: "A service builds a concrete adapter (cosmic-python:BP-INJECT-ADAPTERS). Take the adapter as a parameter typed by its ABC; defaulting it (`a = a or Adapter()`) is allowed."
+    metadata:
+      end-date: 2027-06-30
+    patterns:
+      - pattern: $C(...)
+      - pattern-inside: |
+          from $M import $C
+          ...
+      - metavariable-regex:
+          metavariable: $M
+          regex: (.*\.)?adapters(\..*)?
+      - metavariable-regex:
+          metavariable: $C
+          regex: ^[A-Z]
+      - pattern-inside: |
+          def $F(...):
+              ...
+      - pattern-not-inside: $P or $C(...)
+      - pattern-not-inside: raise $C(...)
+    paths:
+      include:
+        - "**/services/**"
+        - "**/mfy-adapter-built-in-service.py"
