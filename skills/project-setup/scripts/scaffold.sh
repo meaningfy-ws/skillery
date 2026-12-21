@@ -442,6 +442,15 @@ render "$TPL/project/CHANGELOG.md.tmpl"       "$TARGET/CHANGELOG.md"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_contracts.py"  "$TARGET/scripts/quality/check_contracts.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_port_contracts.py" "$TARGET/scripts/quality/check_port_contracts.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_test_integrity.py" "$TARGET/scripts/quality/check_test_integrity.py"
+[[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_records.py"    "$TARGET/scripts/quality/check_records.py"
+[[ "$CODE" -eq 1 ]] && render "$TPL/quality/render_records.py"   "$TARGET/scripts/quality/render_records.py"
+
+# The architecture source folder (design D-6): every tier, except Script without docs.
+if [[ "$SCRIPT" -eq 0 || "$WITH_DOCS" -eq 1 ]]; then
+  while IFS= read -r f; do
+    rel="${f#"$TPL"/architecture/}"; render "$f" "$TARGET/architecture/$rel"
+  done < <(find "$TPL/architecture" -type f)
+fi
 
 # ---- 3. top-level package skeleton (NO src/) ------------------------------
 # doc-only repos carry no Python package, no tests, no model.

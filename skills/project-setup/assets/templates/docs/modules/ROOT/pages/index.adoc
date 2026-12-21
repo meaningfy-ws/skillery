@@ -23,13 +23,13 @@ New here? Start with the xref:tutorials/getting-started.adoc[Getting Started] tu
 | xref:reference/index.adoc[Reference]
 | Information-oriented, exhaustive descriptions: REST API, configuration variables, CLI flags.
 
-| xref:architecture/index.adoc[Architecture]
+| xref:architecture:index.adoc[Architecture]
 | Understanding-oriented explanation: C4 views, the conceptual model, and why the system is shaped this way.
 
 | xref:requirements/index.adoc[Requirements]
 | The requirement specifications and use cases the system is built to satisfy.
 
-| xref:adr/adr-0001-record-architecture-decisions.adoc[Decision Records]
+| xref:architecture:decisions/adr-0001-record-architecture-decisions.adoc[Decision Records]
 | The log of significant architectural decisions and their rationale.
 
 | xref:develop/index.adoc[Development]

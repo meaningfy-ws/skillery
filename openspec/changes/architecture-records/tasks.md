@@ -105,7 +105,7 @@ lines outside tests and docs.
 
 ## 3. Templates and wiring
 
-- [ ] 3.1 Render the source folder and the script · D-5 · D-6 · DEC-1 · small 25
+- [x] 3.1 Render the source folder and the script · D-5 · D-6 · DEC-1 · small 25
   Files: `tests/test_project_setup_templates.py`, `skills/project-setup/scripts/scaffold.sh`,
   `T/architecture/antora.yml`
   Steps: tests first: a Standard scaffold has `architecture/antora.yml` with `docs/antora.yml`'s
@@ -114,12 +114,12 @@ lines outside tests and docs.
   `scripts/quality/check_records.py architecture` with this repository's `records.yaml`, run in it,
   prints nothing and exits 0. Then the descriptor, exactly `name: <<PROJECT_SLUG>>` and `version: '~'` (one component, so `xref:architecture:` resolves), the render loop per D-6, the script lines under `CODE=1`.
   Keep: every other pillar's output. Done when: the tests pass.
-- [ ] 3.2 Ship the drivers and decisions tables · D-7 · DEC-6 · INV-4 · small 25
+- [x] 3.2 Ship the drivers and decisions tables · D-7 · DEC-6 · INV-4 · small 25
   Files: `tests/test_check_records.py`, `A/examples/drivers.csv`, `A/examples/decisions.csv`
   Steps: tests first: `test_template_headers_match_schema`, and the check on a Standard scaffold's
   rendered `architecture/` is silent; then the two rows with D-7's cells, word for word.
   Keep: no other table and no `readers.txt` ships. Done when: both tests pass.
-- [ ] 3.3 Move the index page and ADR-0001 · D-7 · D-8 · DEC-1 · DEC-6 · small 60
+- [x] 3.3 Move the index page and ADR-0001 · D-7 · D-8 · DEC-1 · DEC-6 · small 60
   Files: `A/pages/index.adoc`, `A/pages/decisions/adr-0001-record-architecture-decisions.adoc`,
   `tests/test_project_setup_templates.py`
   Steps: test first: no scaffolded page under `docs/modules/ROOT/pages/architecture/` or `adr/`; the
@@ -127,23 +127,23 @@ lines outside tests and docs.
   Then `git mv` both; typed tables become includes; drop the status line; xrefs follow D-8;
   ADR-0001 names its new folder and its row. Keep: the other sections. Done when: the test passes and `grep -n
   "xref:requirements/\|xref:adr/" A/pages/index.adoc` prints nothing.
-- [ ] 3.4 Relink nav, home and requirements · D-8 · DEC-1 · small 10
+- [x] 3.4 Relink nav, home and requirements · D-8 · DEC-1 · small 10
   Files: `T/docs/modules/ROOT/nav.adoc`, `T/docs/modules/ROOT/pages/index.adoc`,
   `T/docs/modules/ROOT/pages/requirements/index.adoc`
   Steps: replace each xref per D-8. Keep: link text. Done when: none of the three contains
   `xref:architecture/` or `xref:adr/`.
-- [ ] 3.5 Relink the tutorial and the how-to · D-8 · DEC-1 · small 4
+- [x] 3.5 Relink the tutorial and the how-to · D-8 · DEC-1 · small 4
   Files: `T/docs/modules/ROOT/pages/tutorials/getting-started.adoc`,
   `T/docs/modules/ROOT/pages/how-to/example-how-to.adoc`
   Steps: replace the xrefs. Keep: link text. Done when: `grep -rn "xref:architecture/\|xref:adr/"
   T/docs` prints nothing.
-- [ ] 3.6 Add the second start path · D-8 · DEC-1 · small 6
+- [x] 3.6 Add the second start path · D-8 · DEC-1 · small 6
   Files: `T/docs/antora-playbook.yml.tmpl`, `T/docs/antora-playbook.local.yml.tmpl`,
   `T/ci/docs.yaml.tmpl`
   Steps: `start_path: docs` becomes `start_paths: [docs, architecture]`; the path filter adds
   `architecture/**`. Keep: the url lines, other triggers. Done when: `grep -c "start_paths: \[docs,
   architecture\]"` gives 1 in each playbook and `grep -c "architecture/\*\*"` gives 1 in the workflow.
-- [ ] 3.7 Register the check · D-5 · D-13 · DEC-7 · small 25
+- [x] 3.7 Register the check · D-5 · D-13 · DEC-7 · small 25
   Files: `skills/assurance-profile/assets/tiers.tsv`, `T/root/Makefile.tmpl`,
   `tests/test_project_setup_templates.py`
   Steps: test first: a Script scaffold's Makefile has `check-records` in neither `CHECKS` nor
