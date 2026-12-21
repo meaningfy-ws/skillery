@@ -22,6 +22,7 @@ To add a check, a source or a tool, see [`docs/development/quality.md`](../docs/
 | A contract violation is never caught | Semgrep, report-only | `semgrep/report-only/mfy-contract-violation-caught.yaml` | `design-by-contract` (catalogue `AP-CONTRACT-WEAKENED`) |
 | A domain model sits on the strict base | Semgrep, report-only | `semgrep/report-only/mfy-model-not-on-strict-base.yaml` | `cosmic-python` (catalogue `BP-STRICT-BASE-MODEL`) |
 | A service takes its adapters, never builds them | Semgrep, report-only | `semgrep/report-only/mfy-adapter-built-in-service.yaml` | `cosmic-python` (catalogue `BP-INJECT-ADAPTERS`, `CC-DIP`) |
+| The domain does no file I/O | Semgrep, report-only | `semgrep/report-only/mfy-io-in-domain.yaml` | `cosmic-python` (catalogue `AP-IO-IN-MODELS`) |
 | A suppression carries a reason | Semgrep, own pass | `semgrep/suppressions/mfy-suppression-without-reason.yaml` | `project-setup` (`config-files.md`, *Suppressions*) |
 | External rule sources, pinned by commit | Semgrep | `semgrep/external.json` | `project-setup` |
 | No spaced em or en dash, undefined acronym or passive sentence in documentation | Vale, report-only | `vale/vale.ini` | `technical-writing` |
