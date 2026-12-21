@@ -5,8 +5,8 @@ A scaffolded project SHALL keep its architecture records in `architecture/` at t
 root, a second Antora start path of the docs component, with prose records in
 `architecture/modules/architecture/pages/` (ADRs under `pages/decisions/`), tables in
 `architecture/modules/architecture/examples/` and the readers list in `architecture/readers.txt`.
-A use case file SHALL stay at `openspec/specs/<white-name-kebab>/spec.md`, where OpenSpec reads it
-(DEC-1).
+The same folder SHALL be the home of the use cases, `architecture/use-cases/`, and of the model,
+`architecture/model/` (DEC-1).
 
 #### Scenario: A Standard-tier scaffold has the source folder
 - **WHEN** `scaffold.sh` scaffolds a product at the Standard tier
@@ -19,19 +19,25 @@ A use case file SHALL stay at `openspec/specs/<white-name-kebab>/spec.md`, where
 - **THEN** both list `start_paths: [docs, architecture]`, and the docs workflow's path filter lists
   `architecture/**`
 
-### Requirement: The folder renders where the pages did
-The scaffold SHALL write `architecture/` wherever it wrote the architecture pages before, at every
-tier, and SHALL NOT write `docs/modules/ROOT/pages/architecture/` or `docs/modules/ROOT/pages/adr/`.
+### Requirement: Where the folder renders
+The scaffold SHALL write `architecture/` at the Standard and Critical tiers with or without docs,
+and at the Script tier only with docs, and SHALL NOT write `docs/modules/ROOT/pages/architecture/`
+or `docs/modules/ROOT/pages/adr/`.
 
-#### Scenario: A scaffold without docs has no source folder
-- **WHEN** `scaffold.sh` runs with `--no-docs`
+#### Scenario: A Standard scaffold without docs has the source folder
+- **WHEN** `scaffold.sh` runs at the Standard tier with `--no-docs`
+- **THEN** `architecture/modules/architecture/examples/drivers.csv` exists
+
+#### Scenario: A Script scaffold without docs has no source folder
+- **WHEN** `scaffold.sh` runs at the Script tier with `--no-docs`
 - **THEN** no `architecture/` folder exists, and `check_records.py` prints nothing and exits 0
 
-### Requirement: Records are rows of one table per kind
-Each record SHALL be one row of its kind's CSV table (DEC-2): `drivers.csv`, `use-cases.csv`,
-`contracts.csv`, `components.csv`, `decisions.csv`, `risks.csv` or `rules.csv`. An ADR file SHALL
-hold prose only, its typed fields being its row in `decisions.csv`. A use case's row SHALL name its
-file by `file`, relative to the repository root and under `openspec/specs/`.
+### Requirement: Records are instances of the schema, kept as one table per kind
+Each record SHALL be an instance of a class of the record schema, kept as one row of its kind's CSV
+table (DEC-2): `drivers.csv`, `use-cases.csv`, `contracts.csv`, `components.csv`, `decisions.csv`,
+`risks.csv` or `rules.csv`. An ADR file SHALL hold prose only, its typed fields being its row in
+`decisions.csv`. A use case's row SHALL name its file by `file`, relative to the repository root
+and under `architecture/use-cases/`.
 
 #### Scenario: The index page shows the tables as written
 - **WHEN** the scaffolded `index.adoc` is read
@@ -44,10 +50,11 @@ file by `file`, relative to the repository root and under `openspec/specs/`.
 
 ### Requirement: Ids and relations
 A record's id SHALL match its kind's pattern (DEC-3): `DR-<n>`, `UC-W<n>` or `UC-B<n>.<m>`,
-`CT-<n>`, `C-<n>`, `ADR-<nnnn>`, `RK-<n>`, `XC-<n>`. A relation SHALL be one cell of space-separated
-ids: `shapes` (driver to decision), `depends_on` (component to component), `supersedes` (decision
-to decision). Per id there SHALL be at most one present row and at most one row that is not
-present; a reference SHALL resolve when any row carries the id (DEC-14).
+`CT-<n>`, `C-<n>`, `ADR-<nnnn>`, `RK-<n>`, `XC-<n>`. A relation SHALL be a multivalued slot whose
+range is its target class, kept as one cell of space-separated ids: `shapes` (driver to decision),
+`depends_on` (component to component), `supersedes` (decision to decision), `refines` (Blue use
+case to White use case). Per id there SHALL be at most one present row and at most one row that is
+not present; a reference SHALL resolve when any row of its target class carries the id (DEC-14).
 
 #### Scenario: A relation names the wrong kind
 - **WHEN** DR-2's `shapes` cell holds `C-1`
@@ -128,13 +135,22 @@ enforced` (DEC-7), and `Makefile.tmpl` SHALL define `check-records`.
 - **THEN** `check-records` is in neither `CHECKS` nor `ADVISORY` of the first, and in `CHECKS` of
   the second
 
-### Requirement: Text records are the source and every Confirmation is reviewed
-`architecture` SHALL name the records in `architecture/` as the source of a project's architecture
-and an Enterprise Architect model as a view drawn from them (DEC-4). The ADR template's
-Confirmation SHALL ask for its strength. The `design` lens of `meaningfy-code-review` SHALL review
-each touched record's Confirmation (DEC-8).
+### Requirement: The records render as RDF
+`render_records.py`, run by `make records-rdf`, SHALL write the records that pass the check as
+Turtle, one subject per id (its present row when there is one), each id the IRI of the project's
+base IRI plus the id, each relation a triple to the target's IRI; on records that fail the check it
+SHALL write nothing and exit 1 (DEC-16).
 
-#### Scenario: A reviewer reads a component's Confirmation
-- **WHEN** a pull request changes a row of `components.csv` whose Confirmation is `reviewed`
-  although `make check-records` or a test row could decide it
-- **THEN** the `design` lens reports an automatable Confirmation that is not automated
+#### Scenario: A walkthrough question as a query
+- **WHEN** the sample project's records are rendered and a SPARQL query asks for the drivers that
+  shape no decision
+- **THEN** it returns exactly the drivers whose `shapes` cell is empty, `DR-7` once
+
+### Requirement: Text records are the source
+`architecture` SHALL name the records in `architecture/` as the source of a project's architecture
+and an Enterprise Architect model as a view drawn from them (DEC-4).
+
+#### Scenario: The skill names the source
+- **WHEN** `architecture` is read
+- **THEN** it names the record tables checked by `make check-records` and an Enterprise Architect
+  model as a view of them

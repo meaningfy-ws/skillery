@@ -43,8 +43,8 @@ Impact, 2026-12-20: no GitNexus run, index stale; new scripts have no caller. Te
 
 - [ ] 2.1 Prove the copy from a git URL · D-6 · RISK-2 · small 0
   Files: `tests/test_stage_use_cases.py`
-  Steps: `test_collector_reads_openspec_specs`: a `tmp_path` git repository, start paths `docs`,
-  `architecture`, a `run.command` copying `openspec/specs/a/spec.md`; the source a `file://` URL;
+  Steps: `test_collector_reads_use_cases`: a `tmp_path` git repository, start paths `docs`,
+  `architecture`, a `run.command` copying `architecture/use-cases/a/spec.md`; the source a `file://` URL;
   assert the page. Skip per D-8. Done when: it passes, not skipped.
 
 - [ ] 2.2 Write the copy step · D-6 · DEC-2 · small 40

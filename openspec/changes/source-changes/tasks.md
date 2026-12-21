@@ -12,7 +12,8 @@ added production lines. "Keep": tests that must still pass unchanged.
 
 - [ ] 1.1 The source finding and own lines · D-1 · D-3 · DEC-2 · DEC-4 · small 30
   Files: G, T
-  Tests: a changed `architecture/x.md` and a deleted `model/schema.yaml` each give `source changed`;
+  Tests: a changed `architecture/x.md`, a changed `architecture/use-cases/a/spec.md` and a deleted
+  `architecture/model/schema.yaml` each give `source changed`, a changed root `model/schema.yaml` none;
   it is lifted by a commit message or by a `design.md` the branch adds, not by an open change
   untouched on the base; a change archived on the branch lifts with its `design.md` and its
   decisions log and is in `archived`, one archived before the merge base is not. Keep: every
@@ -64,15 +65,39 @@ added production lines. "Keep": tests that must still pass unchanged.
   Files: `S/check_fit.py`, `tests/test_check_fit.py`
   Tests: the rows of `specs/source-changes/spec.md#scenario-outline-the-fit-of-a-change`, one test each; no open change and a non-development kind exit 0;
   a missing kind exits 2; a task branch `feature/<id>-t2-1` finds `<id>`; CHANGE wins over the
-  branch; a record table or a page under ride-along still fails; a git failure exits 2.
+  branch; a record table or a page under ride-along still fails; a use case file is skipped; a git
+  failure exits 2.
 - [ ] 3.2 Targets and tier row · D-7 · DEC-7 · small 6
   Files: `skills/project-setup/assets/templates/root/Makefile.tmpl`, `skills/assurance-profile/assets/tiers.tsv`, `tests/test_assurance_profile.py`
   Tests: Standard's advisory list and Critical's check list hold `check-fit`, Script's lists do not;
   `records-flip` and `check-fit` are targets. Keep: `test_every_make_target_is_a_makefile_target`.
-- [ ] 3.3 Install the scripts · D-7 · DEC-9 · small 4
+- [ ] 3.3 Install the scripts · D-7 · small 4
   Files: `skills/project-setup/scripts/scaffold.sh`, `tests/test_project_setup_templates.py`
-  Tests: a code archetype gets `check_fit.py` and `flip_records.py`, a doc-only one does not; a
-  scaffold has `model/schema.yaml` and no `architecture/model/`.
+  Tests: a code archetype gets `check_fit.py` and `flip_records.py`, a doc-only one does not.
+
+## 3b. The model's home
+
+- [ ] 3.4 Scaffold the model in `architecture/model/` · D-10 · DEC-9 · small 8
+  Files: `skills/project-setup/scripts/scaffold.sh`, `skills/project-setup/assets/templates/root/Makefile.tmpl`, `tests/test_project_setup_templates.py`
+  Tests: a product scaffold has `architecture/model/schema.yaml` and no root `model/`; its
+  `Makefile` sets `MODEL_DIR ?= architecture/model`.
+- [ ] 3.5 Report a model left in `model/` · D-10 · DEC-9 · small 0
+  Files: `quality/setup-manifest.json` (by `make bundles`), `tests/test_conformance.py`
+  Tests: a Standard scaffold copy whose `architecture/model/` is moved to `model/` gets
+  `architecture/model/schema.yaml:1: files: missing` from `check_setup.py`; the untouched copy has
+  no `files` line.
+- [ ] 3.6 Move the path in `conceptual-modelling` and `architecture` · D-10 · DEC-9 · small 0
+  Files: `skills/conceptual-modelling/SKILL.md`, `skills/conceptual-modelling/assets/workflows/modelling.workflow.json`, `skills/architecture/assets/workflows/architecting.workflow.json`
+  Done when: `grep -n "model/"` in the three shows only `architecture/model/`; `make lint` passes.
+- [ ] 3.7 Move the path in `project-setup` · D-10 · DEC-9 · small 0
+  Files: `skills/project-setup/SKILL.md`, `skills/project-setup/references/interview.md`, `skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl`
+  Done when: as 3.6 for the three files.
+- [ ] 3.8 Move the path in the references · D-10 · DEC-9 · small 0
+  Files: `skills/project-setup/references/modernizing-existing-projects.md`, `skills/linkml-engineering/references/generation-and-templates.md`
+  Done when: as 3.6; the `generate-models` recipe reads `$(MODEL_DIR)/schema.yaml`;
+  `modernizing-existing-projects.md` names `MODEL_DIR` and `check-setup`'s line;
+  the build's `grep -rn "model/" skills/` finds no other project model path (a hit gets its own
+  task, at most three files, logged by the lead).
 
 ## 4. Skill text
 
@@ -87,13 +112,14 @@ U = `tests/test_source_changes_text.py`: each named file holds its D-8 sentences
   Done when: U passes; *Records at archive* sits between the archive and `make fix-spec-links`.
 - [ ] 4.3 Changelog · DEC-10 · small 0
   Files: `CHANGELOG.md`
-  Done when: Added line "source-changes: the integrity guard watches `architecture/` and `model/`
-  and keeps present records and read-backs, `make records-flip` makes an archived change's records
-  present, `make check-fit` reports a development change that edits the source".
+  Done when: Added line "source-changes: the integrity guard watches `architecture/` and keeps
+  present records and read-backs, `make records-flip` makes an archived change's records present,
+  `make check-fit` reports a development change that edits the source"; Changed line "the model
+  moves to `architecture/model/`; set `MODEL_DIR=model` to keep it in place".
 
 ## Roadmap
 
-Stage 1: 1.1 to 1.5. Stage 2: 2.1, 2.2. Stage 3: 3.1 to 3.3. Stage 4: 4.1 to 4.3. Proof is these
+Stage 1: 1.1 to 1.5. Stage 2: 2.1, 2.2. Stage 3: 3.1 to 3.3. Stage 4: 3.4 to 3.8. Stage 5: 4.1 to 4.3. Proof is these
 pytest files; no paid run, no scenario run (DEC-12).
 
 ## Verification

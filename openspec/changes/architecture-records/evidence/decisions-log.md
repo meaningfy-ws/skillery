@@ -36,4 +36,17 @@
 2026-12-20 · planner choice · gate run 3 gaps 2, 3: header order `id`, `title`, DEC-10 slots in order, then D-3 slots; an empty or repeated header cell is exit 1 with the table's rows unread; an unreadable or non-UTF-8 table or `readers.txt` is exit 2
 2026-12-20 · offset · cut "(that skill's DEC-3)" in 4.3 and the unmeasured-CI-time clause in D-10; no decision lost
 
+## Re-shape to the handovers (owner ruling, 2026-12-21)
+
+2026-12-21 · DEC-1 · the folder also holds `use-cases/` and `model/`, and renders at Standard and Critical with or without docs (D-6, spec) · owner ruling 2026-12-21: the EPICs follow LS "One folder" (L228-247); this reverses R-A of 2026-12-20 for this EPIC
+2026-12-21 · DEC-2 · records are instances of the LinkML schema with relations as multivalued slots, still kept as CSV tables; a loader splits relation cells (D-1, D-3); `refines` added; was: one CSV per kind with relations as patterned strings, no RDF · owner ruling 2026-12-21, MA 4 L153-157, L373
+2026-12-21 · DEC-16 · RDF rendering, `make records-rdf`, one query test (D-13, task 2.6), spike task 0.1 first with an rdflib fallback · owner ruling 2026-12-21; the Turtle conversion is untried
+2026-12-21 · DEC-5 · re-pointed to MA 7, not expanded · owner ruling 2026-12-21
+2026-12-21 · DEC-8 · dropped with task 4.2 (the `design` lens and the ADR template's strength): MA 5 content, not this EPIC's · owner ruling 2026-12-21, budget preference (a); the id is not reused
+2026-12-21 · planner choice · relations in scope: `shapes`, `depends_on`, `supersedes`, `refines`; MA 4's `realises`, `crosses`, `confirms` need code-path, trust-boundary and test records that are out of scope
+2026-12-21 · planner choice · tasks 1.1 to 1.4 prove the schema with `linkml-validate records.yaml` only (the CSV loader rejects list cells); the row cases stay in 2.2 and 2.3; the wrong-kind case moves to 2.3 (`test_wrong_target_kind_fails`), since the target's kind is no longer a pattern
+2026-12-21 · planner assumption, listed for the owner · the schema `id` `https://github.com/meaningfy-ws/skillery/quality/architecture-records/` and the scaffolded `RECORDS_BASE` placeholder `https://example.org/<<PROJECT_SLUG>>/architecture/`
+2026-12-21 · Appetite · LARGE to VERY LARGE · the ruling's scope (RDF rendering, spike, two homes) brings the shaped files to 36,145 bytes after cutting DEC-8 and task 4.2; no budget raised
+2026-12-21 · not re-gated · the revised PLAN has not been through the clarity gate again
+
 ## Delivery decisions

@@ -5,7 +5,7 @@
 
 ## Why
 
-The site cannot show the use case files in `openspec/specs/`, so its reader sees no requirement.
+The site shows no use case file, so its reader sees no requirement.
 Component dependencies sit in `components.csv` and again, translated by hand, in `.importlinter`,
 so an import the table forbids passes `make check-architecture`.
 
@@ -49,8 +49,8 @@ Defaults shown to the owner (`inputs/qa.md`); DEC-2, DEC-4 owner-revised (`evide
   restates a requirement); the orientation index (an agent reads a whole document for a few
   facts); the pages-owed list (from the tables' diff). So: LS 4's page types and lint, LS 7, LS 8 cut.
 - **DEC-2** The Antora collector extension runs a copy step at build time: each `spec.md` in
-  `openspec/specs/` a `use-cases.csv` row's `file` names becomes a page and a nav entry. Because:
-  the file stays where OpenSpec reads it; Asciidoctor reads it as written (`evidence/spike.md`).
+  `architecture/use-cases/` a `use-cases.csv` row's `file` names becomes a page and a nav entry.
+  Because: the file stays in its home; Asciidoctor reads it as written (`evidence/spike.md`).
   So: nothing generated is committed, no freshness gate for pages. Not: pandoc.
 - **DEC-3** The use case templates say: no Markdown links, tables or HTML comments; cite
   identifiers. Because: the three render raw (spike probes 2, 9). So: one line in each of
@@ -77,7 +77,7 @@ Defaults shown to the owner (`inputs/qa.md`); DEC-2, DEC-4 owner-revised (`evide
 
 - **RISK-1** A use case's link, table or comment shows raw; an Asciidoctor warning in one fails the
   build. Likelihood medium, impact low. Mitigated: DEC-3.
-- **RISK-2** The collector and its copy from `openspec/specs/` are untried on a remote git URL.
+- **RISK-2** The collector and its copy are untried on a remote git URL.
   Low, medium. Mitigated: tasks 2.1, 2.6 use a `file://` URL.
 - **RISK-3** The shared files above. Accepted: the second to land rebases.
 - **RISK-4** `project-setup` is near its prose budget. Mitigated: DEC-10.

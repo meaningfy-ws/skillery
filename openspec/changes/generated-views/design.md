@@ -67,7 +67,7 @@ where `CODE=1`. `records-flip` (`source-changes` D-7) then runs `$(MAKE) archite
 
 ### D-6 The copy step
 `stage_use_cases.py <use-cases.csv> <repo root> <out dir>` removes and recreates `<out>`; for each
-distinct `file` cell, sorted, of the form `openspec/specs/<folder>/spec.md` (`<folder>` matching
+distinct `file` cell, sorted, of the form `architecture/use-cases/<folder>/spec.md` (`<folder>` matching
 `^[a-z0-9][a-z0-9-]*$`, else one line naming the row, exit 1), copies `<repo root>/<file>`
 unchanged to `<out>/modules/architecture/pages/use-cases/<folder>.adoc`; an absent file is skipped
 unless any present row names it: one line, exit 1. When one or more was copied, writes

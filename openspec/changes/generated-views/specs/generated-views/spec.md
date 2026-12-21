@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The site shows each use case as written
-A scaffolded project's documentation build SHALL publish one page and one navigation entry per distinct `openspec/specs/<name>/spec.md` that a `use-cases.csv` row's `file` names and that exists, built from that file's text at build time, and SHALL commit no generated page.
+A scaffolded project's documentation build SHALL publish one page and one navigation entry per distinct `architecture/use-cases/<name>/spec.md` that a `use-cases.csv` row's `file` names and that exists, built from that file's text at build time, and SHALL commit no generated page.
 
 #### Scenario: Each use case file has a page
 - **GIVEN** a project whose `use-cases.csv` names two existing use case files
