@@ -27,18 +27,18 @@ P = `tests/test_port_contracts.py`, a `CASES` table of tmp trees, each test writ
 
 ## 2. Wiring and rule
 
-- [ ] 2.1 Registry row and target · D-4 · DEC-6 · DEC-11 · small 3
+- [x] 2.1 Registry row and target · D-4 · DEC-6 · DEC-11 · small 3
   Files: `skills/assurance-profile/assets/tiers.tsv`, `skills/project-setup/assets/templates/root/Makefile.tmpl`,
   `tests/test_project_setup_templates.py`
   Steps: first set the expected lists in `test_check_all_runs_separate_targets_in_parallel`
   (Standard `ADVISORY = check-port-contracts`; Critical `CHECKS` gains it after
   `check-architecture`); then the row and target. Keep: `tests/test_assurance_profile.py` unchanged.
   Done when: both test files pass.
-- [ ] 2.2 Scaffold installs the script · D-4 · DEC-9 · small 1
+- [x] 2.2 Scaffold installs the script · D-4 · DEC-9 · small 1
   Files: `skills/project-setup/scripts/scaffold.sh`, `tests/test_project_setup_templates.py`
   Tests: `test_scaffold_installs_port_contract_check` (product: present; doc-only: absent); on the
   fresh skeleton `check_port_contracts.py <pkg> tests` exits 0.
-- [ ] 2.3 Rule 5 and CHANGELOG · D-5 · DEC-7 · DEC-10 · small 0
+- [x] 2.3 Rule 5 and CHANGELOG · D-5 · DEC-7 · DEC-10 · small 0
   Files: `skills/cosmic-python/references/testing-checklist.md`, `CHANGELOG.md`
   Steps: replace lines 19 to 20 with D-5's block; Added line "port contract check:
   `check_port_contracts.py`, `make check-port-contracts`". Done when: the file is 1 byte smaller;
