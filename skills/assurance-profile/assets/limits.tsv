@@ -1,0 +1,8 @@
+# Config floors: the one place a gate key's floor is written; check_profile.py reads it (installed as scripts/quality/assurance-limits.tsv).
+# Fields, tab-separated: id file section key floor
+# id: a registry id; file: an INI file or Makefile; section: an INI section name, a * glob suffix, or - for the Makefile.
+# floor: an integer (the value must be at least it) or a word (the value must equal it). A row applies when its id is enforced.
+strict-types	mypy.ini	mypy	strict	True
+tests	.coveragerc	report	fail_under	80
+tests	Makefile	-	--cov-fail-under	80
+layers	.importlinter	importlinter:contract:*	type	layers

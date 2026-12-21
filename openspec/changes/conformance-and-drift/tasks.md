@@ -7,7 +7,7 @@ templates and prose are outside the index. No HIGH or CRITICAL. Tests are in
 
 ## 1. The profile check
 
-- [ ] 1.1 Limits and registry row · D-1 · DEC-4 · DEC-5 · small 10
+- [x] 1.1 Limits and registry row · D-1 · DEC-4 · DEC-5 · small 10
   Files: `skills/assurance-profile/assets/limits.tsv`, `skills/assurance-profile/assets/tiers.tsv`, T
   Tests: `test_limits_rows_are_well_formed` (ids in the registry, five fields, known files),
   `test_profile_row_enforced_everywhere`. Done when: both pass.
