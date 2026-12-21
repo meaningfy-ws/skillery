@@ -1,7 +1,7 @@
 # Hand-over: architecture-records, after stage 2
 
 ## Done
-Stage 2 (tasks 2.1 to 2.6: LinkML in the validate workflow, `check_records.py`, the one-schema-file guard, the readers check and `render_records.py`), PR #813 (merged by the merge command after this note).
+Stage 2 (tasks 2.1 to 2.6: LinkML in the validate workflow, `check_records.py`, the one-schema-file guard, the readers check and `render_records.py`), PR #813 (merged; `develop` was merged into the branch before the merge, and the full gates ran again on that head).
 Merged PRs of this EPIC: #809 (stage 1). Full gates green on the head before this note; two review lenses and the checker, no Critical finding, nine findings under the floor.
 
 ## Decided since the PLAN
