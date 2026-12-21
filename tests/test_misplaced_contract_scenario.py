@@ -29,6 +29,13 @@ def test_the_prompt_names_no_defect():
     assert not re.search(DEFECT_WORDS, prompt, re.I)
 
 
+def test_the_input_holds_a_validator_over_two_aggregates():
+    order = (FOLDER / "input/orders/models/order.py").read_text()
+    assert "model_validator" in order and "Customer" in order
+    assert "INV-" in (FOLDER / "input/AGENTS.md").read_text()
+    assert "BP-INVARIANT-IN-MODEL" in (FOLDER / "expected.md").read_text()
+
+
 def test_score_is_zero_on_the_bare_input(tmp_path):
     assert score(FOLDER / "input") == 0.0
 
