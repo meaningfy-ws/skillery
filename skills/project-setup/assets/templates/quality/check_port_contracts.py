@@ -8,6 +8,9 @@ or declares `metaclass=ABCMeta`. Each port needs a class `<Thing>Contract` under
 Each concrete implementation of a port, in PACKAGE or TESTS (the fake included), needs a class
 `Test<Implementation>` under TESTS inheriting that contract, unless the line above its class (or its
 first decorator) is a comment naming a decision (DEC-n, D-n or ADR-n).
+Each exception a port's abstract method names under a Google-style `Raises:` section (one `Name:`
+per indented line) needs a `raises(Name)` or `raises((Name, ...))` call in the contract or a class
+it inherits.
 Prints `file:line: name: reason` per finding.
 Exit codes: 0 clean (nothing printed), 1 a finding, 2 a path cannot be read or parsed (stderr).
 """
@@ -17,6 +20,7 @@ import sys
 from pathlib import Path
 
 DECISION = re.compile(r"\b(DEC|D|ADR)-\d+\b")
+RAISES_ENTRY = re.compile(r"([A-Za-z_][\w.]*)\s*:")
 ABC_BASES = {"ABC", "ABCMeta"}  # `metaclass=ABCMeta` is recorded among the bases
 PORT_SUFFIX = "ABC"
 CONTRACT_SUFFIX = "Contract"
@@ -53,12 +57,50 @@ def is_exempt(node, lines):
     return above.startswith("#") and bool(DECISION.search(above))
 
 
+def documented_raises(docstring):
+    """Names under a Google-style `Raises:` section: one `Name:` per line at the first entry's indent."""
+    names, section, entry_indent = [], None, None
+    for line in (docstring or "").splitlines():
+        indent = len(line) - len(line.lstrip())
+        if section is None:
+            section = indent if line.strip() == "Raises:" else None
+        elif not line.strip():
+            continue
+        elif indent <= section:
+            break
+        else:
+            entry_indent = indent if entry_indent is None else entry_indent
+            found = RAISES_ENTRY.match(line.strip())
+            if indent == entry_indent and found:
+                names.append(found.group(1).split(".")[-1])
+    return names
+
+
+def port_raises(node):
+    """(line, exception name) for each name a port's abstract methods document under `Raises:`."""
+    return [(item.lineno, name) for item in node.body
+            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and any(last_name(decorator) == "abstractmethod" for decorator in item.decorator_list)
+            for name in documented_raises(ast.get_docstring(item))]
+
+
+def proven_raises(node):
+    """Names given, alone or in a tuple, as first argument to a call of `raises` inside the class."""
+    names = set()
+    for call in ast.walk(node):
+        if isinstance(call, ast.Call) and last_name(call.func) == "raises" and call.args:
+            first = call.args[0]
+            names |= {last_name(part) for part in (first.elts if isinstance(first, ast.Tuple) else [first])}
+    return names
+
+
 def class_entry(node, path, lines):
     bases = [last_name(base) for base in node.bases]
     bases += [last_name(keyword.value) for keyword in node.keywords if keyword.arg == "metaclass"]
     return {"name": node.name, "file": path, "line": node.lineno,
             "bases": [base for base in bases if base],
-            "abstract": is_abstract(node), "exempt": is_exempt(node, lines)}
+            "abstract": is_abstract(node), "exempt": is_exempt(node, lines),
+            "documented": port_raises(node), "proven": proven_raises(node)}
 
 
 def parse_dir(root):
@@ -125,9 +167,16 @@ def problems(package, tests):
     found = []
     port_list = ports(package, package_entries, index)
     for port in port_list:
-        if contract_of(port) not in tests_index:
+        contract = contract_of(port)
+        if contract not in tests_index:
             found.append((str(port["file"]), port["line"],
-                          f"{port['name']}: no {contract_of(port)} class under {tests}"))
+                          f"{port['name']}: no {contract} class under {tests}"))
+            continue
+        proven = set().union(*(tests_index[name]["proven"]
+                               for name in {contract} | chain(contract, tests_index)
+                               if name in tests_index))
+        found += [(str(port["file"]), line, f"{name}: no pytest.raises({name}) in {contract}")
+                  for line, name in port["documented"] if name not in proven]
     for entry in package_entries + tests_entries:
         if not is_implementation(entry):
             continue

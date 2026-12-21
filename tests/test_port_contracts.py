@@ -37,7 +37,44 @@ class OrderRepositoryABC(Protocol):
     def get(self, order_id):
         ...
 """
+PORT_RAISES = '''\
+from abc import ABC, abstractmethod
+
+
+class OrderRepositoryABC(ABC):
+    @abstractmethod
+    def get(self, order_id):
+        """Return the order.
+
+        Raises:
+            OrderNotFound: when the id is unknown,
+                even after a retry.
+            errors.OrderLocked: when another writer holds it.
+        """
+'''
+PROVING = """\
+import pytest
+
+
+class OrderRepositoryContract:
+    def test_get(self, repo):
+        with pytest.raises({arg}):
+            repo.get("x")
+"""
+BARE_PROVING = """\
+from pytest import raises
+
+
+class OrderRepositoryContract:
+    def test_get(self, repo):
+        with raises(OrderNotFound):
+            repo.get("x")
+        with raises(OrderLocked):
+            repo.get("y")
+"""
 PORT_FILE = "pkg/adapters/order_repository.py"
+UNPROVEN = [f"{PORT_FILE}:6: {name}: no pytest.raises({name}) in OrderRepositoryContract"
+            for name in ("OrderLocked", "OrderNotFound")]  # sorted: same line, then text
 CONTRACT_FILE = "tests/unit/pkg/adapters/order_repository_contract.py"
 OTHER = "x = 1\n"
 NO_CONTRACT = (f"{PORT_FILE}:4: OrderRepositoryABC: "
@@ -101,6 +138,18 @@ CASES = [
      {PORT_FILE: PORT, CONTRACT_FILE: CONTRACT, "tests/fakes.py": MONGO.replace("Mongo", "Fake")}, 1,
      ["tests/fakes.py:4: FakeOrderRepository: no TestFakeOrderRepository class "
       "inheriting OrderRepositoryContract"]),
+    ("raises-unproven", {PORT_FILE: PORT_RAISES, CONTRACT_FILE: CONTRACT}, 1, UNPROVEN),
+    ("raises-partly-proven",
+     {PORT_FILE: PORT_RAISES, CONTRACT_FILE: PROVING.format(arg="OrderNotFound")}, 1, UNPROVEN[:1]),
+    ("raises-tuple",
+     {PORT_FILE: PORT_RAISES, CONTRACT_FILE: PROVING.format(arg="(OrderNotFound, errors.OrderLocked)")},
+     0, []),
+    ("bare-raises-import", {PORT_FILE: PORT_RAISES, CONTRACT_FILE: BARE_PROVING}, 0, []),
+    ("raises-in-base-contract",
+     {PORT_FILE: PORT_RAISES,
+      CONTRACT_FILE: CONTRACT.replace("Contract:", "Contract(BaseContract):"),
+      "tests/base.py": BARE_PROVING.replace("OrderRepositoryContract", "BaseContract")}, 0, []),
+    ("extra-raises-undocumented", {PORT_FILE: PORT, CONTRACT_FILE: BARE_PROVING}, 0, []),
     ("missing-path", {"tests/test_x.py": OTHER}, 2, []),
     ("unparsable", {PORT_FILE: "class (:\n", "tests/test_x.py": OTHER}, 2, []),
 ]
