@@ -17,7 +17,6 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 |---|---|---|---|---|---|---|
 | 2 | [`port-contract-tests`](../../openspec/changes/port-contract-tests/proposal.md) | — | `assurance-profile` | gated 9.1 | — | One contract test suite per port, run against the fake and the real adapter. |
 | 3 | [`conformance-and-drift`](../../openspec/changes/conformance-and-drift/proposal.md) | — | `integrity-guard` | gated 9.0 | — | A project is checked against its assurance profile, and setup drift is reported. |
-| 3 | [`contracts-in-code`](../../openspec/changes/contracts-in-code/proposal.md) | — | `integrity-guard` | delivered | — | Design by contract in a new small skill: contracts in code, decided per project. |
 | 4 | [`rules-to-checks`](../../openspec/changes/rules-to-checks/proposal.md) | MEDIUM | `contracts-in-code`, `port-contract-tests` | gated 8.9 | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
 
 ### Implemented EPICs
@@ -26,6 +25,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 |---|---|---|---|---|---|---|
 | 1 | [`assurance-profile`](../../openspec/changes/archive/2026-12-20-assurance-profile/) | — | none | archived 2026-12-20 | — | An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier. |
 | 2 | [`integrity-guard`](../../openspec/changes/archive/2026-12-20-integrity-guard/) | MEDIUM | `assurance-profile` | archived 2026-12-20 | — | A check cannot be weakened unnoticed; a weakened test or gate needs a decision id. |
+| 3 | [`contracts-in-code`](../../openspec/changes/archive/2026-12-21-contracts-in-code/) | — | `integrity-guard` | archived 2026-12-21 | — | Design by contract in a new small skill: contracts in code, decided per project. |
 
 ## One source for requirements and architecture
 
@@ -81,7 +81,7 @@ flowchart LR
     n1["integrity-guard<br/>archived 2026-12-20"]
     n2["port-contract-tests<br/>gated 9.1"]
     n3["conformance-and-drift<br/>gated 9.0"]
-    n4["contracts-in-code<br/>delivered"]
+    n4["contracts-in-code<br/>archived 2026-12-21"]
     n5["rules-to-checks<br/>gated 8.9"]
   end
   subgraph g1["One source for requirements and architecture"]
@@ -134,7 +134,7 @@ gantt
   integrity-guard · archived 2026-12-20 :done, t1, 86400, 3d
   port-contract-tests · gated 9.1 :t2, 86400, 1d
   conformance-and-drift · gated 9.0 :t3, 345600, 1d
-  contracts-in-code · delivered :active, t4, 345600, 1d
+  contracts-in-code · archived 2026-12-21 :done, t4, 345600, 1d
   rules-to-checks · gated 8.9 :t5, 432000, 3d
   section One source for requirements and architecture
   living-specification · archived 2026-12-21 :done, t6, 0, 1d

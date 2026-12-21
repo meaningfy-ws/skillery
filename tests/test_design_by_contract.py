@@ -7,7 +7,7 @@ from tools.repo_lint.lint import _prose_size
 
 REPO = Path(__file__).resolve().parents[1]
 SKILL = REPO / "skills" / "design-by-contract"
-SPIKE = REPO / "openspec/changes/contracts-in-code/evidence/spike-report.md"
+SPIKE = REPO / "openspec/changes/archive/2026-12-21-contracts-in-code/evidence/spike-report.md"
 PROSE_CAP, BODY_CAP = 8192, 6144
 
 
