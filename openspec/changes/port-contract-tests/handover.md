@@ -11,7 +11,7 @@ D-1, D-2, D-3, D-4 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Close: the acceptance report (evidence/acceptance-report.md) and the close PR. Read first: proposal.md, tasks.md Verification.
+Accept: the owner's answer on close PR #805 (acceptance report, every criterion pass). On accept: merge it, then the docs stage if owed, the archive, the close-out.
 
 ## Prompt
-On feature/port-contract-tests: Start on sonnet. Act as the team lead. Write the acceptance report for openspec/changes/port-contract-tests from handover.md and open the close PR; do not merge it.
+On feature/port-contract-tests: Start on sonnet. Act as the team lead. Take the owner's accept or reject of close PR #805 for openspec/changes/port-contract-tests, then run the next close step.
