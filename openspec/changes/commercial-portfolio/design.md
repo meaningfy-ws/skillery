@@ -91,6 +91,8 @@ only home and keeps its trigger words.
   names" RENAMED and MODIFIED to "The general commercial rules have one owner"; ladder names come
   from a package. R2's ADDED requirements stay R2's; whichever change archives second rebases
   (DEC-12, RISK-2).
+- `build-lifecycle` (#603): the two-depths requirement MODIFIED: the shallow depth feeds "the paid
+  decision stage of the package in hand"; the doc follows in 3.6.
 
 ### D-7 Today's package becomes document 1
 
@@ -135,8 +137,8 @@ first*, as today. The `sales-agent` feature file changes only if a scenario name
 ### D-11 Attack by subagent, 2026-12-05
 
 Ten findings, each folded as a task, an error row or a RISK; the table is
-`inputs/attack-2026-12-05.md`. `build-lifecycle` spec line 34 is a
-follow-up issue, not this EPIC.
+`inputs/attack-2026-12-05.md`. `build-lifecycle` spec line 34 was
+raised as issue #603 and is now task 3.6 (D-6).
 
 ## Algorithm / approach
 

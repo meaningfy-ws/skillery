@@ -34,40 +34,15 @@ issues:
 # Open work only. Archived EPICs leave the file; the page's archive log lists them from their
 # folders. 2026-12-17 (owner): the six purpose lanes became two, now and deferred.
 initiatives:
-  - id: now
-    title: Now
-    group: normal
-    notes:
-      - "2026-12-17 (owner): `epic-portfolio-review` resumed on its own branch; its scope is being cut back to the method, with the facts script kept or dropped on the owner's decision."
-      - "cross-check 2026-12-20 (`shape-kinds`, `live-conversation`, `model-behaviour`): 1 clash; fixed in `model-behaviour` (room for the kind line). `shape-kinds` lands first; the other two rebase and offset their own bytes in `epic-planning` and `conceptual-modelling`."
-    epics:
-      - id: epic-portfolio-review
-        summary: "Review all open EPICs together against the repository's facts: clusters, overlaps, merges and deferrals on the owner's decision."
-        starts_after: []
-      - id: shape-kinds
-        summary: "A shape names its kind (architecture, modelling, development or general), its success measure and its demo; the PLAN names the records it touches; a lint fails a missing kind."
-        starts_after: []
-      - id: live-conversation
-        summary: "One core skill for how a lead agent talks with a person: result first, a picture before prose, open questions, a proposed picture to correct, one decision round, short confirmations. Rebases on `shape-kinds`."
-        starts_after: []
-      - id: model-behaviour
-        summary: "The model marks where consistency lives (aggregate root, value object, invariant with an id) and the five-rung constraint ladder, with what LinkML 1.12.1 renders stated. Rebases on `shape-kinds`."
-        starts_after: []
   - id: coding-contracts
     title: Contracts and verification for agentic coding
     group: normal
     notes:
-      - "2026-12-20 (owner): `strict-typing`, `test-setup-lanes` and `assurance-profile`, already in delivery, lead the queue (group critical), ahead of the EPICs of PR #710; up to four EPICs live at once."
-      - "2026-12-19 (owner): nine EPICs shaped from the coding toolkit handover; six have a gated PLAN, and `contracts-in-code`, `rules-to-checks` and `mutation-on-changed-code` are planned after their spikes. The core bundle stays as it is."
+      - "2026-12-21 (owner): the open issues were placed against the open EPICs; none needs a new EPIC. Six archived EPICs left this file; `assurance-profile` and `integrity-guard`, also archived, stay while open proposals name them in `Starts after:`."
+      - "2026-12-19 (owner): nine EPICs shaped from the coding toolkit handover. `strict-typing`, `test-setup-lanes`, `assurance-profile` and `integrity-guard` were archived on 2026-12-20; up to four EPICs live at once."
+      - "cross-check 2026-12-21 (`commercial-portfolio` with issue 603, `conformance-and-drift` with issue 686): 0 clashes. No other open change carries a `build-lifecycle` delta; `quality-checks` deltas are also in `port-contract-tests` and `rules-to-checks`, each on its own requirements."
+      - "2026-12-21 (owner): `mutation-on-changed-code` deferred until a Critical-tier project is named. `invariant-trace` (the trace check that `contracts-in-code` DEC-11 split off) gets a deferred row, so that work package 3 of the handover has a carrier."
     epics:
-      - id: strict-typing
-        summary: "Strict types as a gate in the scaffold: one checker, one line per error."
-        group: critical
-        starts_after: []
-      - id: test-setup-lanes
-        summary: Hypothesis profiles per test lane and a characterisation lane.
-        group: critical
-        starts_after: []
       - id: assurance-profile
         summary: "An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier."
         group: critical
@@ -87,9 +62,6 @@ initiatives:
       - id: rules-to-checks
         summary: Review-only rules promoted to deterministic checks and removed from the review lenses.
         starts_after: [contracts-in-code, port-contract-tests]
-      - id: mutation-on-changed-code
-        summary: Mutation on changed code, run by the tester in the Critical tier.
-        starts_after: [contracts-in-code]
   - id: single-source
     title: One source for requirements and architecture
     group: normal
@@ -137,3 +109,10 @@ initiatives:
         summary: A workflow for `vault-project`, `vault-resume`, `vault-capture`.
         starts_after: []
         appetite: MEDIUM
+      - id: mutation-on-changed-code
+        summary: "Deferred 2026-12-21 (owner): mutation on changed code, run by the tester in the Critical tier; resumes when a Critical-tier project is named."
+        starts_after: [contracts-in-code]
+      - id: invariant-trace
+        summary: "A check that every invariant of a PLAN traces to a contract or a test (split from `contracts-in-code`, DEC-11); not shaped."
+        starts_after: [contracts-in-code]
+        appetite: SMALL
