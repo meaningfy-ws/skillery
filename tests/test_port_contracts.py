@@ -184,6 +184,118 @@ def test_unparsable_message(tmp_path):
     assert run(tmp_path).stderr.startswith(f"{PORT_FILE}:1: cannot parse")
 
 
+def test_help_shows_contract_example():
+    """DEC-10: --help carries the contract example, the Raises: form and the exemption comment."""
+    result = run(Path.cwd(), "--help")
+    assert result.returncode == 0 and result.stderr == ""
+    for part in ("class OrderRepositoryContract:", "def repository(self)",
+                 "class TestFakeOrderRepository(OrderRepositoryContract)",
+                 "class TestMongoOrderRepository(OrderRepositoryContract)",
+                 "Raises:", "# no test backend: DEC-4"):
+        assert part in result.stdout, part
+
+
+DRIFT_PORT = '''\
+from abc import ABC, abstractmethod
+
+
+class OrderRepositoryABC(ABC):
+    @abstractmethod
+    def add(self, order):
+        ...
+
+    @abstractmethod
+    def list(self):
+        """List the orders in insertion order."""
+'''
+DRIFT_FAKE = '''\
+from pkg.adapters.order_repository import OrderRepositoryABC
+
+
+class FakeOrderRepository(OrderRepositoryABC):
+    def __init__(self):
+        self.orders = []
+
+    def add(self, order):
+        self.orders.append(order)
+
+    def list(self):
+        return list(reversed(self.orders))
+'''
+DRIFT_CONTRACT = '''\
+import pytest
+
+
+class OrderRepositoryContract:
+    @pytest.fixture
+    def repository(self):
+        raise NotImplementedError
+
+    def test_list_in_insertion_order(self, repository):
+        repository.add("a")
+        repository.add("b")
+        assert repository.list() == ["a", "b"]
+'''
+DRIFT_FAKE_TEST = '''\
+import pytest
+
+from pkg.adapters.fake_order_repository import FakeOrderRepository
+from tests.unit.pkg.adapters.order_repository_contract import OrderRepositoryContract
+
+
+class TestFakeOrderRepository(OrderRepositoryContract):
+    @pytest.fixture
+    def repository(self):
+        return FakeOrderRepository()
+'''
+DRIFT_REAL_TEST = '''\
+import pytest
+
+from tests.unit.pkg.adapters.order_repository_contract import OrderRepositoryContract
+
+
+class StandInStore:
+    def __init__(self):
+        self.orders = []
+
+    def add(self, order):
+        self.orders.append(order)
+
+    def list(self):
+        return list(self.orders)
+
+
+class TestStandInOrderRepository(OrderRepositoryContract):
+    @pytest.fixture
+    def repository(self):
+        return StandInStore()
+'''
+
+
+def test_drifted_fake_fails_shared_suite(tmp_path):
+    """The fake listing in reverse fails its test class; the real adapter's passes; only the two run."""
+    package_files = {name: "" for name in (
+        "pkg/__init__.py", "pkg/adapters/__init__.py", "tests/__init__.py", "tests/unit/__init__.py",
+        "tests/unit/pkg/__init__.py", "tests/unit/pkg/adapters/__init__.py",
+        "tests/integration/__init__.py")}
+    build(tmp_path, {**package_files, "pytest.ini": "[pytest]\npythonpath = .\n",
+                     "pkg/adapters/order_repository.py": DRIFT_PORT,
+                     "pkg/adapters/fake_order_repository.py": DRIFT_FAKE,
+                     "tests/unit/pkg/adapters/order_repository_contract.py": DRIFT_CONTRACT,
+                     "tests/unit/test_fake.py": DRIFT_FAKE_TEST,
+                     "tests/integration/test_real.py": DRIFT_REAL_TEST})
+    result = subprocess.run([sys.executable, "-m", "pytest", "-q", "-rA", "-p", "no:cacheprovider"],
+                            cwd=tmp_path, capture_output=True, text=True, check=False)
+    verdicts = {line.split()[1]: line.split()[0] for line in result.stdout.splitlines()
+                if line.startswith(("PASSED ", "FAILED "))}
+    test = "test_list_in_insertion_order"
+    assert verdicts == {
+        f"tests/unit/test_fake.py::TestFakeOrderRepository::{test}": "FAILED",
+        f"tests/integration/test_real.py::TestStandInOrderRepository::{test}": "PASSED",
+    }, result.stdout
+    assert result.returncode == 1
+
+
 def clean_tree(tmp_path):
     build(tmp_path, {**BASE_TREE, TEST_FILE: TEST_CLASS})
     assert run(tmp_path).returncode == 0

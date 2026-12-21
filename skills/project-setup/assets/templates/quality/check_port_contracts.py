@@ -13,6 +13,38 @@ per indented line) needs a `raises(Name)` or `raises((Name, ...))` call in the c
 it inherits.
 Prints `file:line: name: reason` per finding.
 Exit codes: 0 clean (nothing printed), 1 a finding, 2 a path cannot be read or parsed (stderr).
+
+The shared suite: a plain class, never collected alone (not `Test...`, not in `test_*.py`); the
+fake's test class and each real adapter's inherit it, each in its own lane.
+
+    # tests/unit/<pkg>/adapters/order_repository_contract.py
+    class OrderRepositoryContract:
+        @pytest.fixture
+        def repository(self) -> OrderRepositoryABC:
+            raise NotImplementedError
+
+        def test_get_returns_what_was_saved(self, repository): ...
+
+    # tests/unit/...: the fake            # tests/integration/...: the real adapter
+    class TestFakeOrderRepository(OrderRepositoryContract): ...
+    class TestMongoOrderRepository(OrderRepositoryContract): ...
+
+The port names its exceptions on each abstract method, Google style only; the contract raises each:
+
+    @abstractmethod
+    def get(self, order_id):
+        \"\"\"Return the order.
+
+        Raises:
+            OrderNotFound: when the id is unknown.
+        \"\"\"
+    # contract: with pytest.raises(OrderNotFound): repository.get("missing")
+
+A real adapter whose backend runs in no lane is exempt by a comment naming a decision on the line
+above its class (or its first decorator):
+
+    # no test backend: DEC-4
+    class MongoOrderRepository(OrderRepositoryABC): ...
 """
 import ast
 import re
@@ -193,6 +225,9 @@ def problems(package, tests):
 
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
+    if args in (["--help"], ["-h"]):
+        print(__doc__)
+        return 0
     if len(args) != 2:
         print("usage: check_port_contracts.py PACKAGE TESTS", file=sys.stderr)
         return 2
