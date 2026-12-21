@@ -1,7 +1,7 @@
 # Examples the spike ran
 
 Each snippet ran on icontract 2.7.3, Python 3.12 and strict mypy
-(`openspec/changes/contracts-in-code/evidence/spike-report.md`).
+(`openspec/changes/archive/2026-12-21-contracts-in-code/evidence/spike-report.md`).
 
 ## A port's contract reaches a fake
 
