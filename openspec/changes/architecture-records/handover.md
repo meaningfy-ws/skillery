@@ -1,17 +1,16 @@
-# Hand-over: architecture-records, after stage 2
+# Hand-over: architecture-records, after stage 3
 
 ## Done
-Stage 2 (tasks 2.1 to 2.6: LinkML in the validate workflow, `check_records.py`, the one-schema-file guard, the readers check and `render_records.py`), PR #813 (merged by the merge command after this note).
-Merged PRs of this EPIC: #809 (stage 1). Full gates green on the head before this note; two review lenses and the checker, no Critical finding, nine findings under the floor.
+Stage 3 (tasks 3.1 to 3.7: the `architecture/` source folder and descriptor, the drivers and decisions tables, the index page and ADR-0001 moved, the relinks, the second start path, the `records` check registered), the stage PR. Merged PRs of this EPIC: #809 (stage 1), #813 (stage 2). Full gates green on the head before this note; review skipped as a small stage (97 added lines), checker run.
 
 ## Decided since the PLAN
-D-14: the nine sub-floor review findings are rejected and logged in evidence/decisions-log.md; none is fixed.
+D-15: the builder's decisions beyond the PLAN are accepted and logged in evidence/decisions-log.md.
 
 ## Open
 none
 
 ## Next
-Stage 3, task 3.1 (then 3.2 to 3.7, the templates and the wiring). Read first: tasks.md §3 and design.md. The check and the render scripts live in `skills/project-setup/assets/templates/quality/`; the dev dependencies come from `uv pip install -r requirements-dev.txt -r requirements-quality.txt` into `.venv`.
+Stage 4, task 4.1 (then 4.2 onward, the skills and docs). Read first: tasks.md §4 and design.md (DEC-4, DEC-11, DEC-15).
 
 ## Prompt
-On feature/architecture-records: Start on sonnet. Act as the roadmap lead. Deliver stage 3 of openspec/changes/architecture-records from handover.md.
+On feature/architecture-records: Start on sonnet. Act as the roadmap lead. Deliver stage 4 of openspec/changes/architecture-records from handover.md.

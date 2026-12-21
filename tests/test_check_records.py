@@ -352,3 +352,26 @@ def test_missing_linkml_exits_2():
     result = run(FIXTURE, python_args=("-S",))
     assert result.returncode == 2
     assert len(result.stderr.strip().splitlines()) == 1
+
+
+TEMPLATE = ROOT / "skills/project-setup/assets/templates/architecture"
+SHIPPED = ("drivers.csv", "decisions.csv")
+
+
+def test_template_headers_match_schema():
+    """Each shipped table has the columns of the schema-valid sample's table of the same name."""
+    shipped = sorted(p.name for p in (TEMPLATE / EXAMPLES).glob("*"))
+    assert shipped == sorted(SHIPPED)  # no other table, no readers.txt
+    for name in SHIPPED:
+        want, _ = read_table(FIXTURE, name)
+        got, _ = read_table(TEMPLATE, name)
+        assert got == want, name
+
+
+def test_standard_scaffold_architecture_passes_the_check(tmp_path):
+    subprocess.run(["bash", str(ROOT / "skills/project-setup/scripts/scaffold.sh"), "-p", "orders",
+                    "-n", "Orders", "-a", "product", "--no-lock", "--no-infra", "--no-docs",
+                    "--target", str(tmp_path), "--skip-existing"],
+                   cwd=ROOT, check=True, capture_output=True, text=True)
+    result = run(tmp_path / "architecture")
+    assert (result.returncode, result.stdout, result.stderr) == (0, "", "")

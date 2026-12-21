@@ -1531,3 +1531,100 @@ def test_invariants_columns():
     assert "| Id | Invariant | Kind | Example (holds; breaks) | Write paths that can break it | Home | Test |" in tmpl
     checklist = (ROOT / "skills/clarity-gate/references/clarity-gate-checklist.md").read_text(encoding="utf-8")
     assert "*Kind*" in checklist and "*Home*" in checklist
+
+
+# ---- architecture records: the source folder and the scripts (architecture-records 3.1) ----
+
+def _scaffold_with(target: Path, *extra: str) -> None:
+    subprocess.run(
+        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Order Processing", "-a", "product",
+         "--no-lock", "--no-infra", "--target", str(target), "--skip-existing", *extra],
+        cwd=ROOT, check=True, capture_output=True, text=True,
+    )
+
+
+@needs_bash
+def test_standard_scaffold_renders_the_architecture_component(tmp_path):
+    _scaffold_with(tmp_path)
+    desc = yaml.safe_load(_text(tmp_path / "architecture/antora.yml"))
+    docs = yaml.safe_load(_text(tmp_path / "docs/antora.yml"))
+    assert desc == {"name": docs["name"], "version": docs["version"]}
+    assert desc["version"] == "~"
+    for script in ("check_records.py", "render_records.py"):
+        assert (tmp_path / "scripts/quality" / script).is_file()
+
+
+@needs_bash
+@pytest.mark.parametrize(
+    ("extra", "has_folder"),
+    [
+        (("--no-docs",), True),  # Standard, no docs
+        (("--assurance", "script"), True),  # Script, with docs
+        (("--assurance", "script", "--no-docs"), False),  # Script, no docs
+    ],
+)
+def test_architecture_folder_follows_the_tier_rule(tmp_path, extra, has_folder):
+    _scaffold_with(tmp_path, *extra)
+    assert (tmp_path / "architecture/antora.yml").is_file() is has_folder
+
+
+ARCH = TPL / "architecture/modules/architecture"
+
+
+def test_architecture_pages_live_in_the_architecture_component():
+    root_pages = TPL / "docs/modules/ROOT/pages"
+    assert not (root_pages / "architecture").exists() and not (root_pages / "adr").exists()
+    index = _text(ARCH / "pages/index.adoc")
+    assert "include::example$drivers.csv[]" in index and "include::example$decisions.csv[]" in index
+    adr = _text(ARCH / "pages/decisions/adr-0001-record-architecture-decisions.adoc")
+    assert "| Status" not in adr and "[cols=\"1,3\"]" not in adr
+
+
+DOCS_ROOT = TPL / "docs/modules/ROOT"
+STALE_XREF = re.compile(r"xref:(architecture/|adr/)")
+
+
+@pytest.mark.parametrize("rel", ["nav.adoc", "pages/index.adoc", "pages/requirements/index.adoc"])
+def test_nav_home_and_requirements_link_the_architecture_component(rel):
+    text = _text(DOCS_ROOT / rel)
+    assert not STALE_XREF.search(text) and "xref:architecture:" in text
+
+
+def test_no_docs_page_links_to_the_moved_pages_by_the_old_path():
+    stale = [str(p) for p in (TPL / "docs").rglob("*.adoc") if STALE_XREF.search(_text(p))]
+    assert stale == []
+
+
+def test_playbooks_and_workflow_carry_the_architecture_start_path():
+    for name in ("antora-playbook.yml.tmpl", "antora-playbook.local.yml.tmpl"):
+        text = _text(TPL / "docs" / name)
+        assert text.count("start_paths: [docs, architecture]") == 1 and "start_path: docs" not in text
+    assert _text(TPL / "ci/docs.yaml.tmpl").count("architecture/**") == 1
+
+
+def _make_list(makefile: str, name: str) -> list[str]:
+    return re.search(rf"^{name} = (.*)$", makefile, re.M).group(1).split()
+
+
+@needs_bash
+@pytest.mark.parametrize(
+    ("tier", "in_checks"), [("script", False), ("standard", True), ("critical", True)]
+)
+def test_check_records_is_registered_by_tier(tmp_path, tier, in_checks):
+    _scaffold_with(tmp_path, "--assurance", tier, "--no-docs")
+    makefile = _text(tmp_path / "Makefile")
+    assert ("check-records" in _make_list(makefile, "CHECKS")) is in_checks
+    assert "check-records" not in _make_list(makefile, "ADVISORY")
+    assert re.search(r"^check-records:", makefile, re.M) and re.search(r"^records-rdf:", makefile, re.M)
+    assert "RECORDS_BASE ?= https://example.org/orders/architecture/" in makefile
+
+
+@needs_bash
+def test_script_no_docs_scaffold_check_records_is_silent(tmp_path):
+    _scaffold_with(tmp_path, "--assurance", "script", "--no-docs")
+    schema = ROOT / "quality/architecture-records/records.yaml"
+    done = subprocess.run(
+        [sys.executable, "scripts/quality/check_records.py", "architecture", str(schema)],
+        cwd=tmp_path, capture_output=True, text=True,
+    )
+    assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
