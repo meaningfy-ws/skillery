@@ -7,7 +7,7 @@ P = `tests/test_port_contracts.py`, a `CASES` table of tmp trees, each test writ
 
 ## 1. The script
 
-- [ ] 1.1 Ports and contracts (riskiest) · D-1 · D-2 · DEC-2 · DEC-4 · small 60
+- [x] 1.1 Ports and contracts (riskiest) · D-1 · D-2 · DEC-2 · DEC-4 · small 60
   Files: S, P
   Tests: `CASES` rows port-without-contract, complete, protocol-port, abcmeta-port, no-adapters, missing-path,
   unparsable (error matrix); `test_quiet_iff_clean` (INV-1); `test_contract_class_missing`.
