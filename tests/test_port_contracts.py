@@ -43,6 +43,21 @@ OTHER = "x = 1\n"
 NO_CONTRACT = (f"{PORT_FILE}:4: OrderRepositoryABC: "
                "no OrderRepositoryContract class under tests")
 
+MONGO = """\
+from pkg.adapters.order_repository import OrderRepositoryABC
+
+
+class MongoOrderRepository(OrderRepositoryABC):
+    def get(self, order_id):
+        ...
+"""
+MONGO_FILE = "pkg/adapters/mongo.py"
+TEST_FILE = "tests/integration/test_mongo.py"
+BASE_TREE = {PORT_FILE: PORT, CONTRACT_FILE: CONTRACT, MONGO_FILE: MONGO}
+NO_TEST = (f"{MONGO_FILE}:4: MongoOrderRepository: no TestMongoOrderRepository class "
+           "inheriting OrderRepositoryContract")
+TEST_CLASS = "class TestMongoOrderRepository(OrderRepositoryContract):\n    pass\n"
+
 # id, files (relative to the tmp root), expected exit code, expected stdout lines
 CASES = [
     ("port-without-contract", {PORT_FILE: PORT, "tests/test_x.py": OTHER}, 1, [NO_CONTRACT]),
@@ -62,6 +77,30 @@ CASES = [
                           "tests/test_x.py": OTHER}, 1,
      ["pkg/adapters/a.py:4: AyABC: no AyContract class under tests",
       "pkg/adapters/b.py:4: BeeABC: no BeeContract class under tests"]),
+    ("implementation-tested", {**BASE_TREE, TEST_FILE: TEST_CLASS}, 0, []),
+    ("implementation-untested", BASE_TREE, 1, [NO_TEST]),
+    ("test-class-base-renamed",
+     {**BASE_TREE, TEST_FILE: "class TestMongoOrderRepository(OtherContract):\n    pass\n"}, 1,
+     [NO_TEST]),
+    ("exempt-adapter",
+     {**BASE_TREE, MONGO_FILE: MONGO.replace("class Mongo", "# no test backend: DEC-4\nclass Mongo")},
+     0, []),
+    ("exempt-above-decorator",
+     {**BASE_TREE, MONGO_FILE: MONGO.replace("class Mongo", "# no test backend: D-4\n@final\nclass Mongo")},
+     0, []),
+    ("comment-without-decision",
+     {**BASE_TREE, MONGO_FILE: MONGO.replace("class Mongo", "# no test backend\nclass Mongo")}, 1,
+     [NO_TEST.replace(":4:", ":5:")]),
+    ("abstract-subclass",
+     {**BASE_TREE, MONGO_FILE: MONGO.replace("    def get", "    @abstractmethod\n    def get")
+      .replace("from pkg", "from abc import abstractmethod\nfrom pkg")}, 0, []),
+    ("abstract-by-name",
+     {PORT_FILE: PORT, CONTRACT_FILE: CONTRACT,
+      "pkg/services/base.py": MONGO.replace("MongoOrderRepository", "BaseRepositoryABC")}, 0, []),
+    ("fake-under-tests",
+     {PORT_FILE: PORT, CONTRACT_FILE: CONTRACT, "tests/fakes.py": MONGO.replace("Mongo", "Fake")}, 1,
+     ["tests/fakes.py:4: FakeOrderRepository: no TestFakeOrderRepository class "
+      "inheriting OrderRepositoryContract"]),
     ("missing-path", {"tests/test_x.py": OTHER}, 2, []),
     ("unparsable", {PORT_FILE: "class (:\n", "tests/test_x.py": OTHER}, 2, []),
 ]
@@ -94,6 +133,34 @@ def test_missing_path_message(tmp_path):
 def test_unparsable_message(tmp_path):
     build(tmp_path, {PORT_FILE: "class (:\n", "tests/test_x.py": OTHER})
     assert run(tmp_path).stderr.startswith(f"{PORT_FILE}:1: cannot parse")
+
+
+def clean_tree(tmp_path):
+    build(tmp_path, {**BASE_TREE, TEST_FILE: TEST_CLASS})
+    assert run(tmp_path).returncode == 0
+
+
+def test_new_implementation_untested(tmp_path):
+    """INV-2 create: an adapter added to a clean tree fails the check."""
+    clean_tree(tmp_path)
+    build(tmp_path, {"pkg/adapters/second.py": MONGO.replace("Mongo", "Second")})
+    result = run(tmp_path)
+    assert (result.returncode, "SecondOrderRepository" in result.stdout) == (1, True)
+
+
+def test_test_class_base_renamed(tmp_path):
+    """INV-2 update: renaming the test class base breaks a clean tree."""
+    clean_tree(tmp_path)
+    build(tmp_path, {TEST_FILE: TEST_CLASS.replace("OrderRepositoryContract", "Renamed")})
+    assert run(tmp_path).returncode == 1
+
+
+def test_test_class_removed(tmp_path):
+    """INV-2 delete: removing the test class breaks a clean tree."""
+    clean_tree(tmp_path)
+    (tmp_path / TEST_FILE).unlink()
+    build(tmp_path, {"tests/test_x.py": OTHER})
+    assert run(tmp_path).returncode == 1
 
 
 def test_quiet_iff_clean(tmp_path):

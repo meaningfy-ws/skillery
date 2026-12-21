@@ -12,7 +12,7 @@ P = `tests/test_port_contracts.py`, a `CASES` table of tmp trees, each test writ
   Tests: `CASES` rows port-without-contract, complete, protocol-port, abcmeta-port, no-adapters, missing-path,
   unparsable (error matrix); `test_quiet_iff_clean` (INV-1); `test_contract_class_missing`.
   Done when: they pass; S imports only the standard library.
-- [ ] 1.2 Implementations · D-2 · DEC-1 · DEC-5 · small 35
+- [x] 1.2 Implementations · D-2 · DEC-1 · DEC-5 · small 35
   Files: S, P
   Tests: `test_new_implementation_untested`, `test_test_class_base_renamed`, `test_test_class_removed`
   (INV-2); rows exempt-adapter, abstract-subclass, fake-under-tests.

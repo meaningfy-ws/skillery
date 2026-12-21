@@ -5,13 +5,18 @@
 
 A port is a class named `<Thing>ABC` under a folder named `adapters` in PACKAGE that reaches `ABC`
 or declares `metaclass=ABCMeta`. Each port needs a class `<Thing>Contract` under TESTS.
+Each concrete implementation of a port, in PACKAGE or TESTS (the fake included), needs a class
+`Test<Implementation>` under TESTS inheriting that contract, unless the line above its class (or its
+first decorator) is a comment naming a decision (DEC-n, D-n or ADR-n).
 Prints `file:line: name: reason` per finding.
 Exit codes: 0 clean (nothing printed), 1 a finding, 2 a path cannot be read or parsed (stderr).
 """
 import ast
+import re
 import sys
 from pathlib import Path
 
+DECISION = re.compile(r"\b(DEC|D|ADR)-\d+\b")
 ABC_BASES = {"ABC", "ABCMeta"}  # `metaclass=ABCMeta` is recorded among the bases
 PORT_SUFFIX = "ABC"
 CONTRACT_SUFFIX = "Contract"
@@ -33,11 +38,27 @@ def last_name(node):
     return None
 
 
-def class_entry(node, path):
+def is_abstract(node):
+    """DEC-1/D-1: the name ends `ABC` or a method carries `abstractmethod`."""
+    return node.name.endswith(PORT_SUFFIX) or any(
+        last_name(decorator) == "abstractmethod"
+        for item in node.body if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
+        for decorator in item.decorator_list)
+
+
+def is_exempt(node, lines):
+    """DEC-5: the line above `class`, or above its first decorator, is a comment naming a decision."""
+    first = min([node.lineno] + [decorator.lineno for decorator in node.decorator_list])
+    above = lines[first - 2].strip() if first >= 2 else ""
+    return above.startswith("#") and bool(DECISION.search(above))
+
+
+def class_entry(node, path, lines):
     bases = [last_name(base) for base in node.bases]
     bases += [last_name(keyword.value) for keyword in node.keywords if keyword.arg == "metaclass"]
     return {"name": node.name, "file": path, "line": node.lineno,
-            "bases": [base for base in bases if base]}
+            "bases": [base for base in bases if base],
+            "abstract": is_abstract(node), "exempt": is_exempt(node, lines)}
 
 
 def parse_dir(root):
@@ -48,12 +69,15 @@ def parse_dir(root):
     entries = []
     for path in sorted(root.rglob("*.py")):
         try:
-            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+            text = path.read_text(encoding="utf-8")
+            tree = ast.parse(text, filename=str(path))
         except SyntaxError as error:
             raise SourceError(f"{path}:{error.lineno or 1}: cannot parse") from error
         except (OSError, ValueError) as error:
             raise SourceError(f"cannot read {path}: {error}") from error
-        entries += [class_entry(node, path) for node in ast.walk(tree) if isinstance(node, ast.ClassDef)]
+        lines = text.splitlines()
+        entries += [class_entry(node, path, lines)
+                    for node in ast.walk(tree) if isinstance(node, ast.ClassDef)]
     return sorted(entries, key=lambda entry: (str(entry["file"]), entry["line"]))
 
 
@@ -84,16 +108,37 @@ def ports(package, package_entries, index):
             and ABC_BASES & chain(entry["name"], index)]
 
 
+def contract_of(port):
+    return port["name"][:-len(PORT_SUFFIX)] + CONTRACT_SUFFIX
+
+
+def is_implementation(entry):
+    name = entry["name"]
+    return not (entry["abstract"] or entry["exempt"]
+                or name.startswith("Test") or name.endswith(CONTRACT_SUFFIX))
+
+
 def problems(package, tests):
     package_entries, tests_entries = parse_dir(package), parse_dir(tests)
     index = index_of(package_entries + tests_entries)
-    tests_names = {entry["name"] for entry in tests_entries}
+    tests_index = index_of(tests_entries)
     found = []
-    for port in ports(package, package_entries, index):
-        contract = port["name"][:-len(PORT_SUFFIX)] + CONTRACT_SUFFIX
-        if contract not in tests_names:
+    port_list = ports(package, package_entries, index)
+    for port in port_list:
+        if contract_of(port) not in tests_index:
             found.append((str(port["file"]), port["line"],
-                          f"{port['name']}: no {contract} class under {tests}"))
+                          f"{port['name']}: no {contract_of(port)} class under {tests}"))
+    for entry in package_entries + tests_entries:
+        if not is_implementation(entry):
+            continue
+        reached = chain(entry["name"], index)
+        for port in port_list:
+            if port["name"] not in reached:
+                continue
+            contract, test_class = contract_of(port), f"Test{entry['name']}"
+            if contract not in chain(test_class, tests_index):
+                found.append((str(entry["file"]), entry["line"],
+                              f"{entry['name']}: no {test_class} class inheriting {contract}"))
     return [f"{file}:{line}: {text}" for file, line, text in sorted(found)]
 
 
