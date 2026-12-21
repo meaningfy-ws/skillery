@@ -137,7 +137,7 @@ lines outside tests and docs.
   `T/docs/modules/ROOT/pages/how-to/example-how-to.adoc`
   Steps: replace the xrefs. Keep: link text. Done when: `grep -rn "xref:architecture/\|xref:adr/"
   T/docs` prints nothing.
-- [ ] 3.6 Add the second start path · D-8 · DEC-1 · small 6
+- [x] 3.6 Add the second start path · D-8 · DEC-1 · small 6
   Files: `T/docs/antora-playbook.yml.tmpl`, `T/docs/antora-playbook.local.yml.tmpl`,
   `T/ci/docs.yaml.tmpl`
   Steps: `start_path: docs` becomes `start_paths: [docs, architecture]`; the path filter adds

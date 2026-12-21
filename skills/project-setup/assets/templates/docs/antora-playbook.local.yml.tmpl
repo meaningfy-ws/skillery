@@ -8,7 +8,7 @@ content:
   sources:
     # '.' resolves to the local repository; HEAD + worktrees picks up uncommitted edits.
     - url: ./..
-      start_path: docs
+      start_paths: [docs, architecture]
       branches: [HEAD]
       worktrees: true
       tags: []

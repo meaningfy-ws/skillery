@@ -1585,6 +1585,13 @@ def test_no_docs_page_links_to_the_moved_pages_by_the_old_path():
     assert stale == []
 
 
+def test_playbooks_and_workflow_carry_the_architecture_start_path():
+    for name in ("antora-playbook.yml.tmpl", "antora-playbook.local.yml.tmpl"):
+        text = _text(TPL / "docs" / name)
+        assert text.count("start_paths: [docs, architecture]") == 1 and "start_path: docs" not in text
+    assert _text(TPL / "ci/docs.yaml.tmpl").count("architecture/**") == 1
+
+
 @needs_bash
 def test_script_no_docs_scaffold_check_records_is_silent(tmp_path):
     _scaffold_with(tmp_path, "--assurance", "script", "--no-docs")
