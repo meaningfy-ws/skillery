@@ -23,7 +23,7 @@ D-5; done when `semgrep scan --test` (1.185.0), Q and `make lint` pass.
 - [x] 2.2 `mfy-contract-violation-caught` · D-1 · DEC-10 · small 15
   Owner: `skills/design-by-contract/SKILL.md`; also `test_design_by_contract_caps`.
 - [x] 2.3 `mfy-model-not-on-strict-base` · D-1 · DEC-6 · small 15
-- [ ] 2.4 `mfy-adapter-built-in-service`, two cells (riskiest) · D-1 · DEC-6 · small 30
+- [x] 2.4 `mfy-adapter-built-in-service`, two cells (riskiest) · D-1 · DEC-6 · small 30
 - [ ] 2.5 `mfy-io-in-domain` · D-1 · DEC-14 · small 20
 - [ ] 2.6 `domain-no-io` gains four modules · D-1 · DEC-14 · small 4
   Files: `dot-importlinter.tmpl`, P (`test_domain_no_io_forbids_standard_io`).
