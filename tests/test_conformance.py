@@ -260,7 +260,9 @@ def make_setup(tmp_path: Path, *, quality="v4.6.0", template="3.1.0", openspec="
     (tmp_path / "repo").mkdir()
     root = make_root(tmp_path / "repo")
     with (root / "Makefile").open("a", encoding="utf-8") as handle:
-        handle.write(f"QUALITY_VERSION   = {quality}\nOPENSPEC_VERSION = {openspec}\n")
+        handle.write(f"QUALITY_VERSION   = {quality}\n")
+        if openspec is not None:
+            handle.write(f"OPENSPEC_VERSION = {openspec}\n")
     (root / "AGENTS.md").write_text(f"# Agents\n<!-- meaningfy-template-version: {template} -->\n", encoding="utf-8")
     script = SCRIPT.read_bytes()
     (root / PROFILE_COPY).write_bytes(script if script_bytes is None else script_bytes)
@@ -323,6 +325,29 @@ def test_bad_pin_is_a_finding(tmp_path) -> None:
     done = run_setup(manifest, root)
     assert done.returncode == 1
     assert done.stdout == "Makefile:8: versions: QUALITY_VERSION latest is not a version\n"
+
+
+def test_openspec_pin_has_one_value() -> None:  # INV-6
+    import json
+    import re
+    source = (ROOT / "openspec/openspec-version.txt").read_text(encoding="utf-8").strip()
+    scaffold = re.search(r'^OPENSPEC_PIN="([^"]+)"', (ROOT / "skills/project-setup/scripts/scaffold.sh").read_text(
+        encoding="utf-8"), re.M).group(1)
+    template = re.search(r"^OPENSPEC_VERSION\s*=\s*(\S+)", (ROOT / "skills/project-setup/assets/templates/root/Makefile.tmpl")
+                         .read_text(encoding="utf-8"), re.M).group(1)
+    manifest = json.loads((ROOT / "quality/setup-manifest.json").read_text(encoding="utf-8"))["openspec_version"]
+    assert {source, scaffold, template, manifest} == {source}, (source, scaffold, template, manifest)
+
+
+@pytest.mark.parametrize("pin, expected", [
+    pytest.param("1.4.0", "Makefile:9: versions: OPENSPEC_VERSION 1.4.0 is behind 1.4.1\n", id="behind"),
+    pytest.param("1.5.0", "", id="ahead"),
+    pytest.param(None, "Makefile:1: versions: OPENSPEC_VERSION missing\n", id="missing"),
+])
+def test_openspec_pin_line(tmp_path, pin, expected) -> None:
+    root, manifest = make_setup(tmp_path, openspec=pin)
+    done = run_setup(manifest, root)
+    assert (done.returncode, done.stdout) == (1 if expected else 0, expected)
 
 
 def test_bad_manifest_exits_2(tmp_path) -> None:

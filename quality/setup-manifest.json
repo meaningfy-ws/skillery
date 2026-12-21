@@ -273,7 +273,7 @@
     "scripts/quality/check_contracts.py": "a767eb42aa553b7e3b134ddc13ddd45b9a42658f99ff9b64f82a1ffa208cc42e",
     "scripts/quality/check_port_contracts.py": "268c94c8e995a6c6d5d105b9abb62e85f39356f0fadb831246f5c0230e24818e",
     "scripts/quality/check_profile.py": "1db7a34ee2268a903344a7a04fd83a22b7c8807e8366cd05e8281bc714928b39",
-    "scripts/quality/check_setup.py": "620e124c4d0dbc0403c158256415ef16f147c0ab4042302b7f3f35e0ed67b936",
+    "scripts/quality/check_setup.py": "f4d72efcefcd40fe9b1cdb8f1e1389bc62271e6dfb06920209a5c506232107d8",
     "scripts/quality/check_test_integrity.py": "8bb5a347680e3c810dd4fa55ae001ea1f6802fb21f6be77ded6e8ef40e116cfb",
     "scripts/quality/external_sources.py": "67db507ea35368fcc9691c76298755c908cf9c21e1fda809543068c44eac9b42",
     "scripts/quality/setup-rubric.tsv": "031b849b8e9dc6cbb85eff09ce1e48eedfbcc28ee09d18f0307e7e86ea86a89a",

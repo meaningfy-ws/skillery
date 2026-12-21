@@ -56,7 +56,7 @@ templates and prose are outside the index. No HIGH or CRITICAL. Tests are in
   Files: `scaffold.sh`, `Makefile.tmpl`, `tests/test_project_setup_templates.py`
   Tests: `test_check_setup_in_no_list[tier]` (INV-3), `test_check_setup_offline_exits_2`
   (`SETUP_MANIFEST_URL=file:///absent`), `test_check_setup_flags_pass_through`.
-- [ ] 2.7 OpenSpec pin · D-4 · DEC-14 · small 15
+- [x] 2.7 OpenSpec pin · D-4 · DEC-14 · small 15
   Files: Q`check_setup.py`, T
   Tests: `test_openspec_pin_has_one_value` (INV-6), `test_openspec_pin_line[behind, ahead, missing]`.
   Keep: `scaffold.sh`, `Makefile.tmpl`. Done when: both pass.

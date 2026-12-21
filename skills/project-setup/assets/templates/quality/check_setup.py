@@ -5,7 +5,7 @@
 
 MANIFEST is skillery's quality/setup-manifest.json (`make check-setup` downloads it). Under `root`
 (default: the current folder) it reports, as `file:line: topic: reason`, sorted: files the scaffold
-lays down and the repository lacks, pins (QUALITY_VERSION, the AGENTS.md template version) behind the
+lays down and the repository lacks, pins (QUALITY_VERSION, OPENSPEC_VERSION, the AGENTS.md template version) behind the
 manifest, and scripts under scripts/quality/ whose bytes differ from the manifest's. A pin ahead is
 not a finding. Where check_profile.py and the profile exist, its lines are repeated once. Silent when
 current. `--fan` adds one `fan: <pkg>/<sub>: in <n>, out <n>` line per direct subpackage (how many
@@ -99,8 +99,9 @@ def problems(manifest, root):
             found.append(f"{path}:1: files: missing")
     makefile = read_text(root / "Makefile")
     if makefile is not None:
-        line, have = pin_line(makefile.splitlines(), r"QUALITY_VERSION\s*[:?]?=\s*(\S*)")
-        found += behind("QUALITY_VERSION", "Makefile", line, have or None, manifest["quality_version"])
+        for name, key in (("QUALITY_VERSION", "quality_version"), ("OPENSPEC_VERSION", "openspec_version")):
+            line, have = pin_line(makefile.splitlines(), rf"{name}\s*[:?]?=\s*(\S*)")
+            found += behind(name, "Makefile", line, have or None, manifest[key])
     agents = read_text(root / "AGENTS.md")
     if agents is not None:
         line, have = pin_line(agents.splitlines(), r".*?<!--\s*meaningfy-template-version:\s*(\S+?)\s*-->")
