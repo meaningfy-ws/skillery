@@ -32,15 +32,16 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 - 2026-12-20 (owner): five EPICs shaped from the two handovers of 19 December 2026 (modelling and architecture toolkit, living specification), each with a gated PLAN; go on the round 2 proposal. The use case stays in `openspec/specs/` (no link); a planned row sits beside the present row of the same id; the read-back is checked against a readers list; one fixture project serves the four EPICs.
 - cross-check 2026-12-20 (the five EPICs, two rounds): the clashes are fixed in the EPICs. `generated-views` starts after `source-changes`.
 - `living-specification` was archived on 2026-12-21 and stays here while open proposals name it in `Starts after:`.
+- 2026-12-21 (owner): the EPICs follow the two handovers where they differ, and this note supersedes the 2026-12-20 note's "the use case stays in `openspec/specs/` (no link)": the use case lives in `architecture/use-cases/` and `openspec/specs/` is its projection, or a link if the spike fails; the model moves to `architecture/model/`; the records are schema instances rendered as RDF. The four revised PLANs are not re-gated.
 
 ### Normal priority EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 2 | [`architecture-records`](../../openspec/changes/architecture-records/proposal.md) | — | `living-specification` | gated 9.1 | — | Architecture records as checked tables in the project's `architecture/` folder: one table per kind, stable ids, status, read-back and confirmation per row. |
-| 3 | [`use-case-requirements`](../../openspec/changes/use-case-requirements/proposal.md) | MEDIUM | `living-specification`, `architecture-records` | gated 9.0 | — | The use case is the requirement: one file is both the use case and the OpenSpec spec, with a stable id per scenario. |
-| 4 | [`source-changes`](../../openspec/changes/source-changes/proposal.md) | — | `architecture-records`, `use-case-requirements`, `integrity-guard` | gated 9.15 | — | A change edits the source on its branch: planned rows name the change, one archive step makes them present, and the guard watches the source. |
-| 5 | [`generated-views`](../../openspec/changes/generated-views/proposal.md) | — | `architecture-records`, `use-case-requirements`, `source-changes` | gated 9.1 | — | Views generated from the source: use cases in the docs site and the import contracts from the components table. |
+| 2 | [`architecture-records`](../../openspec/changes/architecture-records/proposal.md) | — | `living-specification` | gated 9.1 | — | Architecture records as instances of a LinkML schema in the project's `architecture/` folder: one table per kind, stable ids, typed relations, status and read-back per row, rendered as RDF. |
+| 3 | [`use-case-requirements`](../../openspec/changes/use-case-requirements/proposal.md) | LARGE | `living-specification`, `architecture-records` | gated 9.0 | — | The use case is the requirement: one file in `architecture/use-cases/`, projected into `openspec/specs/`, with a stable id per scenario. |
+| 4 | [`source-changes`](../../openspec/changes/source-changes/proposal.md) | — | `architecture-records`, `use-case-requirements`, `integrity-guard`, `conformance-and-drift` | gated 9.15 | — | A change edits the source on its branch: planned rows name the change, one archive step makes them present, the guard watches `architecture/`, and the model moves into it. |
+| 5 | [`generated-views`](../../openspec/changes/generated-views/proposal.md) | — | `architecture-records`, `use-case-requirements`, `source-changes` | gated 9.1 | — | Views generated from the source: the use cases of `architecture/use-cases/` in the docs site and the import contracts from the components table. |
 
 ### Implemented EPICs
 
@@ -112,6 +113,7 @@ flowchart LR
   n7 --> n9
   n8 --> n9
   n1 --> n9
+  n3 --> n9
   n7 --> n10
   n8 --> n10
   n9 --> n10
@@ -139,9 +141,9 @@ gantt
   section One source for requirements and architecture
   living-specification · archived 2026-12-21 :done, t6, 0, 1d
   architecture-records · gated 9.1 :t7, 86400, 1d
-  use-case-requirements · gated 9.0 :t8, 172800, 3d
-  source-changes · gated 9.15 :t9, 432000, 1d
-  generated-views · gated 9.1 :t10, 518400, 1d
+  use-case-requirements · gated 9.0 :t8, 172800, 5d
+  source-changes · gated 9.15 :t9, 604800, 1d
+  generated-views · gated 9.1 :t10, 691200, 1d
   section Deferred while development is halted
   reference-graph · candidate :t11, 0, 1d
   roadmap-dates · gated 9.2 :t12, 0, 3d
