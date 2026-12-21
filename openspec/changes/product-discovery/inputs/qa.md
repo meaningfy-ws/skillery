@@ -2,7 +2,8 @@
 
 **Secondary input, never groomed.** Shaped 2026-12-21 by a planner running as a subagent, which
 cannot ask the owner: round 1 below is returned to the caller unsent, each question with its
-recommendation. Until the owner answers, each recommendation stands in the EPIC as an assumption.
+recommendation. The owner answered round 1 on 2026-12-21: every recommendation is confirmed (see
+"Round 1 answered" below).
 
 ## What was read
 
@@ -73,51 +74,71 @@ The UX designer role is described as working "with the design skills" (F-1) whil
 exists, and the catalogue has no skill for brainstorming with a business user or prototyping a UI
 (F-2). → DEC-9.
 
+## Round 1 answered 2026-12-21 by the owner: "as assumed"
+
+Every Q-1 to Q-7 takes the recommended option (the `Answer:` lines below say so):
+1. Screen record kind `SC-<n>`: added by this EPIC after `architecture-records` lands.
+2. Screens cite use case ids only, not scenario ids.
+3. Bundle: `meaningfy-building`.
+4. Prototype home: `prototype/` at the project root, deleted or kept as the start of a later
+   frontend EPIC at exit.
+5. Gates: the three (strict type check, lint, Playwright) run as the prototype's own scripts, with
+   no tier row.
+6. CI: Playwright in one separate Chromium-only job.
+7. Roadmap: joins the `single-source` initiative.
+
 ## Round 1 (returned to the caller unsent, 2026-12-21)
 
 ## Q-1: Who adds the screen record kind
 - Asked because: screens need a record kind (`SC-`) that `architecture-records` does not define (F-7).
 - Recommendation: this EPIC adds it after `architecture-records` is archived, so its gated PLAN is
   not re-opened. Other option: re-shape `architecture-records` to include it now (re-gate).
-- → DEC-4 (assumed), open question 1.
+- Answer: recommended option (owner, 2026-12-21).
+- → DEC-4.
 
 ## Q-2: What a screen record cites
 - Asked because: scenario ids belong to `use-case-requirements`; use case ids to
   `architecture-records`.
 - Recommendation: use case ids only; `Starts after:` then needs `architecture-records` alone.
-- → DEC-5 (assumed), open question 2.
+- Answer: recommended option (owner, 2026-12-21).
+- → DEC-5.
 
 ## Q-3: Which bundle
 - Asked because: the skill sits between the business user and architecture, and is loaded by a
   delivery role.
 - Recommendation: `meaningfy-building`, beside `ui-testing` and `epic-delivery`. Other:
   `meaningfy-architecture`, beside `living-specification`.
-- → open question 3.
+- Answer: recommended option, `meaningfy-building` (owner, 2026-12-21).
+- → the proposal's What Changes (`bundles.yaml`).
 
 ## Q-4: Where the prototype lives and what "promoted" means
 - Asked because: the brief says "local, thrown away or promoted" and names no folder.
 - Recommendation: `prototype/` at the project root on the change's branch; promoted means a later
   frontend EPIC starts from it; thrown away means deleted at exit. The seed holds what matters
   either way.
-- → DEC-7 (assumed), open question 4.
+- Answer: recommended option (owner, 2026-12-21).
+- → DEC-7.
 
 ## Q-5: Do the three gates enter the assurance tiers
 - Asked because: every other check of a project has a `tiers.tsv` row.
 - Recommendation: no tier row; they are the prototype's own scripts, because the prototype is not
   the product.
-- → DEC-8 (assumed), open question 5.
+- Answer: recommended option (owner, 2026-12-21).
+- → DEC-8.
 
 ## Q-6: How this repository's CI runs Playwright
 - Asked because: Playwright downloads browsers (F-10: none installed today).
 - Recommendation: type check and lint on the template in the main job; Playwright in one separate
   job with Chromium only.
-- → RISK-2, open question 6.
+- Answer: recommended option (owner, 2026-12-21).
+- → RISK-2.
 
 ## Q-7: Roadmap initiative
 - Asked because: the EPIC builds on the `single-source` records and model but is not about one
   source.
 - Recommendation: join `single-source`; a new initiative for one EPIC adds a heading and no order.
-- → open question 7.
+- Answer: recommended option (owner, 2026-12-21).
+- → `openspec/roadmap.yaml`, the `single-source` initiative.
 
 ## Test scenarios (proposed, for the PLAN; unconfirmed)
 
@@ -149,6 +170,6 @@ RISK-1 to RISK-7 in `proposal.md`.
 
 Kind named; success measure with inputs, baseline, target and "not reached by"; a demo the owner can
 watch; no-gos; every key decision a `DEC-`; parents and `Starts after:` on their lines; specific
-references; planned versus present marked. Result: pass on form. DEC-4, DEC-5, DEC-7 and DEC-8 are
-assumptions awaiting open questions 1, 2, 4 and 5; an answer other than the recommendation re-shapes
-the EPIC before its PLAN is derived.
+references; planned versus present marked. Result: pass on form. DEC-4, DEC-5, DEC-7 and DEC-8 were
+assumptions awaiting open questions 1, 2, 4 and 5; the owner confirmed them on 2026-12-21, so no
+re-shape is needed.
