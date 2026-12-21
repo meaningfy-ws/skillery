@@ -410,6 +410,21 @@ def test_deleted_source_file_lists_its_contracts(tmp_path):
         ["contract removed or changed", "Order.add"], ["contract removed or changed", "Order.check"]]
 
 
+PORT = ("class OrderRepositoryABC(icontract.DBC):\n    @icontract.ensure(lambda id, result: result is None or result.id == id)\n"
+        "    @abc.abstractmethod\n    def get(self, id):\n        ...\n")
+
+
+def test_removed_ensure_on_a_port_is_found_and_lifted_by_a_decision(tmp_path):  # S5
+    make_repo(tmp_path, {"adapters/repository.py": PORT})
+    weakened = PORT.replace("    @icontract.ensure(lambda id, result: result is None or result.id == id)\n", "")
+    commit(tmp_path, "weaken", {"adapters/repository.py": weakened})
+    assert run(tmp_path, "develop") == (
+        1, [f"adapters/repository.py:2: contract removed or changed: OrderRepositoryABC.get: {NO}"], "")
+    commit(tmp_path, "docs: accept the weaker port\n\nDecision: D-9 adapters/repository.py")
+    code, out, _ = run(tmp_path, "develop")
+    assert (code, out) == (0, ["adapters/repository.py:2: contract removed or changed: OrderRepositoryABC.get: lifted by D-9"])
+
+
 def test_added_contract_is_clean(tmp_path):
     make_repo(tmp_path, {"src/o.py": "def f():\n    pass\n"})
     commit(tmp_path, "add", {"src/o.py": "@require(lambda: True)\ndef f():\n    pass\n"})

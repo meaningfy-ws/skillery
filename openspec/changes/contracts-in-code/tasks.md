@@ -19,16 +19,16 @@ T = `tests/test_design_by_contract.py`, M = `tests/scenarios/meaningfy-building/
 
 ## 2. Catalogue and scaffold
 
-- [ ] 2.1 Cross-check reads the skill · DEC-4 · small 0
+- [x] 2.1 Cross-check reads the skill · DEC-4 · small 0
   Files: `tests/test_quality.py`: S`SKILL.md` joins `CATALOGUE_SOURCES`; `test_no_id_has_two_owners`.
   Lane: `make test`, still proving every `cosmic-python` entry. Done when: both pass.
-- [ ] 2.2 Pin · D-3 · DEC-6 · small 1
+- [x] 2.2 Pin · D-3 · DEC-6 · small 1
   Files: `pyproject.toml.tmpl`, `tests/test_project_setup_templates.py`.
   Done when: `test_icontract_pinned_without_hypothesis_plugin` passes.
-- [ ] 2.3 Scaffold probe, by the lead · D-3 · small 0
+- [x] 2.3 Scaffold probe, by the lead · D-3 · small 0
   Files: `evidence/scaffold-probe.md`: `scaffold.sh --target $(mktemp -d)`, `make install check-all`.
   Done when: exit 0 recorded (S6).
-- [ ] 2.4 Guard on a port contract · DEC-1 · small 0
+- [x] 2.4 Guard on a port contract · DEC-1 · small 0
   Files: `tests/test_check_test_integrity.py`: S5, `@ensure` over `@abc.abstractmethod` in `adapters/`.
   Lane: `make test`, still proving K5. Done when: exit 1, and 0 with a decision line.
 

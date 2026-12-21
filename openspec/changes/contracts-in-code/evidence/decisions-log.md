@@ -30,3 +30,4 @@ cross-check 2026-12-20: 6 clashes; fixed in RISK-12, `tasks.md#roadmap` (rebase 
 ## Delivery decisions
 
 - D-1 · stage 1 review: 0 Critical; 2 warnings and 3 nits rejected under the floor, one line each in issue #784 (https://github.com/meaningfy-ws/skillery/issues/784). The Rule 6 switch pointer (SKILL.md:38) is the one most worth a later fix: an installed skill cannot read the EPIC folder. Recommendation: a one-line edit in stage 2 or 3.
+- D-2 · stage 2 review: 0 Critical; 3 warnings and 2 nits rejected under the floor, one line each in issue #784. The first warning (scaffold probe needs a develop branch with one commit) is the probe repo's setup, recorded in `evidence/scaffold-probe.md`. Recommendation: none further.
