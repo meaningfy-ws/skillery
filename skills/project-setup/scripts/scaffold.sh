@@ -21,6 +21,7 @@ UI_TOOL="none" ; TEST_QUEUE=0
 ASSURANCE="standard" ; ASSURANCE_SET=0
 TIERS_FILE="${ASSURANCE_TIERS:-$SCRIPT_DIR/../../assurance-profile/assets/tiers.tsv}"
 LIMITS_FILE="$SCRIPT_DIR/../../assurance-profile/assets/limits.tsv"
+RUBRIC_FILE="$SCRIPT_DIR/../../assurance-profile/assets/setup-rubric.tsv"
 # OpenSpec version this skill pins schemas against (kept in sync with openspec/openspec-version.txt).
 OPENSPEC_PIN="1.4.1"
 
@@ -418,6 +419,8 @@ if [[ "$CODE" -eq 1 ]]; then
   render "$TIERS_FILE"                            "$TARGET/scripts/quality/assurance-tiers.tsv"
   render "$LIMITS_FILE"                           "$TARGET/scripts/quality/assurance-limits.tsv"
   render "$TPL/quality/check_profile.py"          "$TARGET/scripts/quality/check_profile.py"
+  render "$TPL/quality/check_setup.py"            "$TARGET/scripts/quality/check_setup.py"
+  render "$RUBRIC_FILE"                           "$TARGET/scripts/quality/setup-rubric.tsv"
 fi
 [[ "$TEST_QUEUE" -eq 1 ]] && render "$TPL/test-queue/test-control.mk" "$TARGET/test-control.mk"
 [[ "$TEST_QUEUE" -eq 1 ]] && render "$TPL/test-queue/test_lanes.py" "$TARGET/tests/unit/test_lanes.py"
