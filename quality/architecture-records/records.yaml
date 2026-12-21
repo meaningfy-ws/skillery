@@ -26,6 +26,13 @@ enums:
       generated:
       checked:
       reviewed:
+  Level:
+    description: The C4 level a decision is grouped by.
+    permissible_values:
+      L1:
+      L2:
+      L3:
+      L4:
 
 slots:
   id:
@@ -53,6 +60,23 @@ slots:
     required: true
   source:
     description: Who or what said so.
+  shapes:
+    description: The decisions this record shapes.
+    range: Decision
+    multivalued: true
+  level:
+    description: The C4 level the decision belongs to.
+    range: Level
+  file:
+    description: The file that holds the record's prose.
+  supersedes:
+    description: The decisions this one replaces.
+    range: Decision
+    multivalued: true
+  refines:
+    description: The White use cases a Blue use case refines.
+    range: UseCase
+    multivalued: true
 
 classes:
   Record:
@@ -98,9 +122,49 @@ classes:
     description: A quality, constraint or goal the design must meet.
     slots:
       - source
+      - shapes
     slot_usage:
       id:
         pattern: '^DR-[0-9]+$'
+
+  Decision:
+    is_a: Record
+    description: An architecture decision; its page lives under pages/decisions/.
+    slots:
+      - level
+      - file
+      - supersedes
+    slot_usage:
+      id:
+        pattern: '^ADR-[0-9]{4}$'
+      file:
+        description: The decision page, relative to pages/.
+
+  UseCase:
+    is_a: Record
+    description: A White (system-level) or Blue (component-level) use case.
+    slots:
+      - file
+      - refines
+    slot_usage:
+      id:
+        pattern: '^UC-(W[0-9]+|B[0-9]+\.[0-9]+)$'
+      file:
+        description: The use case file, relative to the repository root.
+        required: true
+        pattern: '^architecture/use-cases/[a-z0-9]+(-[a-z0-9]+)*/spec\.md$'
+      refines:
+        pattern: '^UC-W[0-9]+$'
+    rules:
+      - description: A White use case refines nothing; only a Blue one refines a White one.
+        preconditions:
+          slot_conditions:
+            id:
+              pattern: '^UC-W[0-9]+$'
+        postconditions:
+          slot_conditions:
+            refines:
+              value_presence: ABSENT
 
   Records:
     tree_root: true
@@ -108,5 +172,13 @@ classes:
     attributes:
       drivers:
         range: Driver
+        multivalued: true
+        inlined_as_list: true
+      decisions:
+        range: Decision
+        multivalued: true
+        inlined_as_list: true
+      use_cases:
+        range: UseCase
         multivalued: true
         inlined_as_list: true
