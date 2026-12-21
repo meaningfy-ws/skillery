@@ -2,7 +2,7 @@
 
 ## Done
 Stage 1 (tasks 1.1 to 1.4, `check_port_contracts.py` and `tests/test_port_contracts.py`), PR to be merged by the merge command after this note.
-Merged PRs of this EPIC: none before this one.
+Merged PRs of this EPIC: none before this one. Full gates green on 86ea3bb.
 
 ## Decided since the PLAN
 D-1 (evidence/decisions-log.md, Delivery decisions).
