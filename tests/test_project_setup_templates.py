@@ -1393,6 +1393,14 @@ def test_minimal_agents_unchanged(tmp_path):
     assert "Assurance tier" not in expected
 
 
+def test_icontract_pinned_without_hypothesis_plugin():  # D-3
+    text = (TPL / "root/pyproject.toml.tmpl").read_text(encoding="utf-8")
+    block = re.search(r"^dependencies = \[\n(.*?)^\]", text, flags=re.M | re.S).group(1)
+    first = next(line.strip() for line in block.splitlines() if line.strip() and not line.strip().startswith("#"))
+    assert first == '"icontract==2.7.3",'
+    assert "icontract-hypothesis" not in text
+
+
 @needs_bash
 @pytest.mark.parametrize("tier", ["script", "critical"])
 def test_dry_run_prints_the_lists_and_writes_nothing(tmp_path, tier):
