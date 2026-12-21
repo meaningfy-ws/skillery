@@ -14,6 +14,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- port contract check: `check_port_contracts.py`, `make check-port-contracts`
 - skills now read a commercial package from a document you name instead of stating package facts themselves (`proposal-writing`, `decision-package`, `semantic-consulting-coach`); copy `offering-template.md` to where your offerings live and fill it in.
 - design-by-contract: a builder places a contract for an `INV-` row or a port in the right form and layer (`design-by-contract`, in `meaningfy-building`).
 
