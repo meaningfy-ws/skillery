@@ -333,3 +333,30 @@ def test_bad_manifest_exits_2(tmp_path) -> None:
     assert "manifest" in done.stderr
     manifest.write_text('{"version": "1"}', encoding="utf-8")
     assert run_setup(manifest, root).returncode == 2
+
+
+def _drop_target(root: Path, target: str) -> None:
+    makefile = root / "Makefile"
+    makefile.write_text(makefile.read_text(encoding="utf-8").replace(f" {target}", "", 1), encoding="utf-8")
+
+
+def test_profile_lines_repeated_once(tmp_path) -> None:
+    root, manifest = make_setup(tmp_path)
+    _drop_target(root, "check-architecture")
+    own = run_check(root).stdout
+    done = run_setup(manifest, root)
+    assert own and done.returncode == 1
+    assert done.stdout == own
+
+
+def test_exit_is_the_larger(tmp_path) -> None:
+    root, manifest = make_setup(tmp_path)
+    (root / ".importlinter").unlink()
+    assert run_setup(manifest, root).returncode == 1  # setup 1, profile 0
+    (root / ".importlinter").write_text(IMPORTLINTER, encoding="utf-8")
+    _drop_target(root, "check-architecture")
+    assert run_setup(manifest, root).returncode == 1  # setup 0, profile 1
+    (root / "scripts/quality/assurance-tiers.tsv").unlink()
+    done = run_setup(manifest, root)
+    assert done.returncode == 2  # setup 1 (file missing), profile 2
+    assert "assurance-tiers.tsv" in done.stderr

@@ -42,7 +42,7 @@ templates and prose are outside the index. No HIGH or CRITICAL. Tests are in
   Tests: `test_older_repo_one_line_each`, `test_current_repo_is_silent` (INV-4),
   `test_no_profile_uses_common_files`, `test_pin_ahead_is_quiet`, `test_bad_pin_is_a_finding`,
   `test_bad_manifest_exits_2`.
-- [ ] 2.3 Profile lines · D-4 · DEC-7 · small 20
+- [x] 2.3 Profile lines · D-4 · DEC-7 · small 20
   Files: Q`check_setup.py`, T
   Tests: `test_profile_lines_repeated_once`, `test_exit_is_the_larger`.
 - [ ] 2.4 Fan figures · D-4 · DEC-9 · small 50

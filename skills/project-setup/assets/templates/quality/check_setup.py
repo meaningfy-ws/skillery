@@ -7,11 +7,13 @@ MANIFEST is skillery's quality/setup-manifest.json (`make check-setup` downloads
 (default: the current folder) it reports, as `file:line: topic: reason`, sorted: files the scaffold
 lays down and the repository lacks, pins (QUALITY_VERSION, the AGENTS.md template version) behind the
 manifest, and scripts under scripts/quality/ whose bytes differ from the manifest's. A pin ahead is
-not a finding. Silent when current. Exit codes: 0 current, 1 a finding, 2 cannot read the manifest.
+not a finding. Where check_profile.py and the profile exist, its lines are repeated once. Silent when
+current. Exit codes: 0 current, 1 a finding, 2 cannot read (the larger of its own and the profile check's).
 """
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -107,20 +109,33 @@ def problems(manifest, root):
     return sorted(found)
 
 
+def profile_lines(root):
+    """(lines, exit code) of check_profile.py when it and the profile exist; else ([], 0)."""
+    script = root / "scripts/quality/check_profile.py"
+    if not script.is_file() or not (root / "quality-profile.toml").is_file():
+        return [], 0
+    done = subprocess.run([sys.executable, str(script), str(root)], capture_output=True, text=True)
+    if done.stderr:
+        print(done.stderr, end="", file=sys.stderr)
+    return done.stdout.splitlines(), done.returncode
+
+
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     if not args:
         print("usage: check_setup.py MANIFEST [root]", file=sys.stderr)
         return 2
+    root = Path(args[1] if len(args) > 1 else ".")
     try:
-        found = problems(read_manifest(args[0]), args[1] if len(args) > 1 else ".")
+        found = problems(read_manifest(args[0]), root)
     except Unreadable as error:
         print(error, file=sys.stderr)
         return 2
+    lines, profile_exit = profile_lines(root)
+    found = sorted(found + lines)
     if found:
         print("\n".join(found))
-        return 1
-    return 0
+    return max(1 if found else 0, profile_exit)
 
 
 if __name__ == "__main__":
