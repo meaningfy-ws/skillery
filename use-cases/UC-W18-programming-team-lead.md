@@ -27,6 +27,7 @@ served_by:
   - meaningfy-code-review
   - stage-check
   - cosmic-python
+  - design-by-contract
   - test-driven-development
   - systematic-debugging
   - verification-before-completion

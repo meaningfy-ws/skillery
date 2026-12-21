@@ -15,8 +15,7 @@ metadata:
 # Cosmic Python: code structure inside a service
 
 This skill places code in the right layer of one Python service or package, keeps imports
-pointing inwards and tests each layer for what it owns. It is not system design: service
-boundaries, deployment and C4 belong to `architecture`.
+pointing inwards and tests each layer for what it owns.
 
 ## Quick Start
 
@@ -132,6 +131,6 @@ contracts and ADRs → `architecture`; domain model → `conceptual-modelling`; 
 `make generate-models` → `linkml-engineering`; tooling, CI and import-linter contracts →
 `project-setup`; Gherkin → `bdd-gherkin`; UI tests → `ui-testing`; commit and PR mechanics →
 `meaningfy-git-workflow`; sensitive-data interaction safety → `guardrails`.
-**Related:** `meaningfy-code-review`, `ci-cd-delivery`, `epic-delivery`.
+**Related:** `design-by-contract`, `meaningfy-code-review`, `ci-cd-delivery`, `epic-delivery`.
 
 Answers `VER, ADQ, ROB` in `test-strategy`'s matrix (`references/software.md`).

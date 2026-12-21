@@ -616,3 +616,12 @@ SHALL NOT be asked to sign off the scenarios (R-0033; integrity-guard DEC-1).
 - **WHEN** a `LARGE` EPIC reaches its PLAN
 - **THEN** one subagent runs the attack and gate run 1, one writes every delta, and gate run 2 runs inline on the listed gaps
 - **AND** a `SMALL` EPIC at the same point does all of it inline, with no subagent
+
+### Requirement: Seed intake runs the fit test
+`epic-planning`'s seed intake SHALL run the fit test of `living-specification` on each new
+requirement before elicitation and SHALL record its `fit:` line in `inputs/qa.md`; the test's
+questions SHALL be cited, not restated (living-specification DEC-4).
+
+#### Scenario: A seed with a new requirement
+- **WHEN** a planner takes in a seed that adds an optional field
+- **THEN** its `inputs/qa.md` holds a `fit:` line naming question 3 and the identifiers it consulted before the first question round

@@ -17,7 +17,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 |---|---|---|---|---|---|---|
 | 2 | [`port-contract-tests`](../../openspec/changes/port-contract-tests/proposal.md) | — | `assurance-profile` | gated 9.1 | — | One contract test suite per port, run against the fake and the real adapter. |
 | 3 | [`conformance-and-drift`](../../openspec/changes/conformance-and-drift/proposal.md) | — | `integrity-guard` | gated 9.0 | — | A project is checked against its assurance profile, and setup drift is reported. |
-| 3 | [`contracts-in-code`](../../openspec/changes/contracts-in-code/proposal.md) | — | `integrity-guard` | delivering stage 1 of 4 | — | Design by contract in a new small skill: contracts in code, decided per project. |
+| 3 | [`contracts-in-code`](../../openspec/changes/contracts-in-code/proposal.md) | — | `integrity-guard` | delivered | — | Design by contract in a new small skill: contracts in code, decided per project. |
 | 4 | [`rules-to-checks`](../../openspec/changes/rules-to-checks/proposal.md) | MEDIUM | `contracts-in-code`, `port-contract-tests` | gated 8.9 | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
 
 ### Implemented EPICs
@@ -37,11 +37,16 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`living-specification`](../../openspec/changes/living-specification/proposal.md) | — | none | delivered | — | One small skill for the framework: what is source and what is a view, the three statuses, the four lifetimes, the read-back and the fit test. |
 | 2 | [`architecture-records`](../../openspec/changes/architecture-records/proposal.md) | — | `living-specification` | gated 9.1 | — | Architecture records as checked tables in the project's `architecture/` folder: one table per kind, stable ids, status, read-back and confirmation per row. |
 | 3 | [`use-case-requirements`](../../openspec/changes/use-case-requirements/proposal.md) | MEDIUM | `living-specification`, `architecture-records` | gated 9.0 | — | The use case is the requirement: one file is both the use case and the OpenSpec spec, with a stable id per scenario. |
 | 4 | [`source-changes`](../../openspec/changes/source-changes/proposal.md) | — | `architecture-records`, `use-case-requirements`, `integrity-guard` | gated 9.15 | — | A change edits the source on its branch: planned rows name the change, one archive step makes them present, and the guard watches the source. |
 | 5 | [`generated-views`](../../openspec/changes/generated-views/proposal.md) | — | `architecture-records`, `use-case-requirements`, `source-changes` | gated 9.1 | — | Views generated from the source: use cases in the docs site and the import contracts from the components table. |
+
+### Implemented EPICs
+
+| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
+|---|---|---|---|---|---|---|
+| 1 | [`living-specification`](../../openspec/changes/archive/2026-12-21-living-specification/) | — | none | archived 2026-12-21 | — | One small skill for the framework: what is source and what is a view, the three statuses, the four lifetimes, the read-back and the fit test. |
 
 ## Deferred while development is halted
 
@@ -76,11 +81,11 @@ flowchart LR
     n1["integrity-guard<br/>archived 2026-12-20"]
     n2["port-contract-tests<br/>gated 9.1"]
     n3["conformance-and-drift<br/>gated 9.0"]
-    n4["contracts-in-code<br/>delivering stage 1 of 4"]
+    n4["contracts-in-code<br/>delivered"]
     n5["rules-to-checks<br/>gated 8.9"]
   end
   subgraph g1["One source for requirements and architecture"]
-    n6["living-specification<br/>delivered"]
+    n6["living-specification<br/>archived 2026-12-21"]
     n7["architecture-records<br/>gated 9.1"]
     n8["use-case-requirements<br/>gated 9.0"]
     n9["source-changes<br/>gated 9.15"]
@@ -129,10 +134,10 @@ gantt
   integrity-guard · archived 2026-12-20 :done, t1, 86400, 3d
   port-contract-tests · gated 9.1 :t2, 86400, 1d
   conformance-and-drift · gated 9.0 :t3, 345600, 1d
-  contracts-in-code · delivering stage 1 of 4 :active, t4, 345600, 1d
+  contracts-in-code · delivered :active, t4, 345600, 1d
   rules-to-checks · gated 8.9 :t5, 432000, 3d
   section One source for requirements and architecture
-  living-specification · delivered :active, t6, 0, 1d
+  living-specification · archived 2026-12-21 :done, t6, 0, 1d
   architecture-records · gated 9.1 :t7, 86400, 1d
   use-case-requirements · gated 9.0 :t8, 172800, 3d
   source-changes · gated 9.15 :t9, 432000, 1d

@@ -36,11 +36,12 @@
 ## Invariants
 
 <!-- What must stay true whatever path writes the data; `None: <why>` if nothing. Columns: Id (INV-n) ·
-     Invariant (a property test can check it) · Example (holds; breaks) · Write paths that can break it ·
-     Test. The paths cell covers create, update, replace, delete, bulk or import, internal; a path that
-     cannot break it is `none`. The Test cell names one test per path, or one property over them. -->
-| Id | Invariant | Example (holds; breaks) | Write paths that can break it | Test |
-|---|---|---|---|---|
+     Invariant (a property test can check it) · Kind (`state` or `history`) · Example (holds; breaks) ·
+     Write paths that can break it · Home (model or service) · Test. The paths cell covers create,
+     update, replace, delete, bulk or import, internal; a path that cannot break it is `none`. The Test
+     cell names one test per path, or one property over them. -->
+| Id | Invariant | Kind | Example (holds; breaks) | Write paths that can break it | Home | Test |
+|---|---|---|---|---|---|---|
 
 ## Error matrix
 

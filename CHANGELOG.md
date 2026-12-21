@@ -14,6 +14,16 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- design-by-contract: a builder places a contract for an `INV-` row or a port in the right form and layer (`design-by-contract`, in `meaningfy-building`).
+
+### Fixed
+
+- roadmap lead: a gated EPIC whose spike was ticked at planning and has no hand-over yet is resumed at its first open task instead of holding the live cap with no item.
+
+## [4.6.0] - 2026-12-21
+
+### Added
+
 - you can now ask where a fact lives, record a read-back and test a new requirement for fit (`living-specification`, in `meaningfy-architecture`).
 - integrity-guard: `make check-integrity` fails a weakened test, scenario, contract or gate without a decision id.
 
