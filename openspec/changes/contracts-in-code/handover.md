@@ -1,13 +1,13 @@
-# Hand-over: contracts-in-code, after the close PR
+# Hand-over: contracts-in-code, after the accept
 
 ## Done
-Stages 1 to 4 merged (#726, #783, #785, #787, #788). The acceptance report `evidence/acceptance-report.md` is written and the close PR is open; every criterion reads pass.
+Stages 1 to 4 merged (#726, #783, #785, #787, #788). The close PR is accepted (standing owner instruction "accept all", 2026-12-20; `evidence/acceptance.md`) and merged.
 
 ## Open
 none
 
 ## Next
-The owner's answer on the close PR (`accept contracts-in-code`; the standing "accept all" applies, every criterion reads pass): add `evidence/acceptance.md`, merge the close PR after the local gates, then the docs stage when owed, the archive and the close-out, one step per session. Never merge the close PR without that answer.
+The docs stage: decide at the start whether docs are owed and write `evidence/docs-owed.md`, then the archive and the close-out, one step per session.
 
 ## Prompt
-On feature/contracts-in-code: Start on sonnet (guardrails §5). Act as the roadmap lead. Take the owner's accept of contracts-in-code on the close PR from handover.md and run the next close step.
+On feature/contracts-in-code: Start on sonnet (guardrails §5). Act as the roadmap lead. Run the docs step of contracts-in-code from handover.md.
