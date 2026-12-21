@@ -11,7 +11,7 @@ D-1 (review outcome), D-2 (the strict spec validation is fixed at the close), bo
 none
 
 ## Next
-Stage 2, task 2.1 (then 2.2 to 2.7, the setup check). Read first: tasks.md §2, design.md (D-3, D-4, D-5, DEC-7 to DEC-9, DEC-11, DEC-14). Run `npm ci` in the worktree before the gates (the mods step needs it).
+Stage 2, task 2.1 (then 2.2 to 2.7, the setup check). Read first: tasks.md §2, design.md (the setup check, DEC-7 to DEC-9, DEC-11, DEC-14). Run `npm ci` in the worktree before the gates (the mods step needs it).
 
 ## Prompt
 On feature/conformance-and-drift: Start on sonnet. Act as the roadmap lead. Deliver stage 2 of openspec/changes/conformance-and-drift from handover.md.
