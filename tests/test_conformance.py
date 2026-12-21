@@ -327,6 +327,131 @@ def test_bad_pin_is_a_finding(tmp_path) -> None:
     assert done.stdout == "Makefile:8: versions: QUALITY_VERSION latest is not a version\n"
 
 
+def _edit_manifest(path: Path, change) -> None:
+    import json
+    data = json.loads(path.read_text(encoding="utf-8"))
+    change(data)
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+
+def _exits_2_in_one_line(done) -> None:
+    assert done.returncode == 2, (done.stdout, done.stderr)
+    assert "Traceback" not in done.stderr
+    assert len(done.stderr.strip().splitlines()) == 1, done.stderr
+
+
+@pytest.mark.parametrize("name", ["dotdot-file", "absolute-file", "dotdot-script", "absolute-script",
+                                  "symlink-script", "symlink-file"])
+def test_path_escape_exits_2(tmp_path, name) -> None:
+    import os
+    (tmp_path / "work").mkdir()
+    outside = tmp_path / "outside.txt"
+    outside.write_text("secret", encoding="utf-8")
+    root, manifest = make_setup(tmp_path / "work")
+    os.symlink(outside, root / "link")
+    key = "product/standard"
+    cases = {
+        "dotdot-file": lambda d: d["files"][key].append("../../outside.txt"),
+        "absolute-file": lambda d: d["files"][key].append(str(outside)),
+        "dotdot-script": lambda d: d["scripts"].update({"../../outside.txt": "0" * 64}),
+        "absolute-script": lambda d: d["scripts"].update({str(outside): "0" * 64}),
+        "symlink-script": lambda d: d["scripts"].update({"link": "0" * 64}),
+        "symlink-file": lambda d: d["files"][key].append("link"),
+    }
+    _edit_manifest(manifest, cases[name])
+    done = run_setup(manifest, root)
+    _exits_2_in_one_line(done)
+    assert done.stdout == "" and "outside" in done.stderr, done.stderr
+
+
+def test_package_name_escape_exits_2(tmp_path) -> None:
+    (tmp_path / "elsewhere/sub").mkdir(parents=True)
+    (tmp_path / "elsewhere/sub/__init__.py").write_text("", encoding="utf-8")
+    root, manifest = make_setup(tmp_path)
+    with (root / "Makefile").open("a", encoding="utf-8") as handle:
+        handle.write("PACKAGE_NAME = ../elsewhere\n")
+    done = run_setup(manifest, root, "--fan")
+    _exits_2_in_one_line(done)
+    assert "fan:" not in done.stdout
+
+
+def _bad_shape_cases():
+    key = "product/standard"
+    return {
+        "files-int": lambda d: d["files"].update({key: 5}),
+        "files-null": lambda d: d["files"].update({key: None}),
+        "files-mixed": lambda d: d["files"].update({key: [1, None]}),
+        "scripts-int-value": lambda d: d["scripts"].update({PROFILE_COPY: 5}),
+        "pin-int": lambda d: d.update(quality_version=5),
+        "pin-null": lambda d: d.update(openspec_version=None),
+        "pin-list": lambda d: d.update(template_version=["3"]),
+        "pin-5000-digits": lambda d: d.update(quality_version="1." + "9" * 5000),
+        "pin-superscript": lambda d: d.update(quality_version="\u00b2"),
+        "version-int": lambda d: d.update(version=4),
+    }
+
+
+@pytest.mark.parametrize("name", list(_bad_shape_cases()))
+def test_manifest_shape_exits_2(tmp_path, name) -> None:
+    root, manifest = make_setup(tmp_path)
+    _edit_manifest(manifest, _bad_shape_cases()[name])
+    _exits_2_in_one_line(run_setup(manifest, root))
+
+
+def test_deeply_nested_manifest_exits_2(tmp_path) -> None:
+    root, manifest = make_setup(tmp_path)
+    manifest.write_text("[" * 100000 + "]" * 100000, encoding="utf-8")
+    _exits_2_in_one_line(run_setup(manifest, root))
+
+
+def test_long_or_unicode_repo_pin_is_a_finding(tmp_path) -> None:
+    for pin in ("1." + "9" * 5000, "\u00b2"):
+        (tmp_path / "x").mkdir(exist_ok=True)
+        root, manifest = make_setup(tmp_path / "x", quality=pin)
+        done = run_setup(manifest, root)
+        assert done.returncode == 1 and "QUALITY_VERSION" in done.stdout and "is not a version" in done.stdout
+        assert "Traceback" not in done.stderr
+        import shutil
+        shutil.rmtree(tmp_path / "x")
+
+
+def test_broken_profile_script_under_rubric_exits_2(tmp_path) -> None:
+    root, manifest = make_setup(tmp_path, script_bytes=b"def (\n")
+    (root / "scripts/quality/setup-rubric.tsv").write_bytes(RUBRIC.read_bytes())
+    done = run_setup(manifest, root, "--rubric")
+    assert done.returncode == 2
+    last = done.stderr.strip().splitlines()[-1]
+    assert "rubric" in last and "Traceback" not in last
+
+
+def test_unreadable_script_is_a_finding(tmp_path) -> None:
+    import os
+    if os.geteuid() == 0:
+        pytest.skip("root reads anything")
+    root, manifest = make_setup(tmp_path)
+    locked = root / "scripts/quality/tools.sha256"
+    locked.write_text("x", encoding="utf-8")
+    _edit_manifest(manifest, lambda d: d["scripts"].update({"scripts/quality/tools.sha256": "0" * 64}))
+    locked.chmod(0)
+    try:
+        done = run_setup(manifest, root)
+    finally:
+        locked.chmod(0o644)
+    assert "Traceback" not in done.stderr
+    assert done.returncode == 1
+    assert "scripts/quality/tools.sha256:1: versions: cannot read" in done.stdout.splitlines()
+
+
+def test_empty_manifest_for_the_profile_key_exits_2(tmp_path) -> None:
+    root, manifest = make_setup(tmp_path)
+    _edit_manifest(manifest, lambda d: d.update(
+        files={"product/standard": []}, scripts={}, version="0", quality_version="0",
+        template_version="0", openspec_version="0"))
+    done = run_setup(manifest, root)
+    _exits_2_in_one_line(done)
+    assert done.stdout == ""
+
+
 def test_openspec_pin_has_one_value() -> None:  # INV-6
     import json
     import re

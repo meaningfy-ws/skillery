@@ -20,7 +20,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-MANIFEST_KEYS = ("version", "quality_version", "template_version", "openspec_version", "files", "scripts")
+VERSION_KEYS = ("version", "quality_version", "template_version", "openspec_version")
+MANIFEST_KEYS = (*VERSION_KEYS, "files", "scripts")
 
 
 class Unreadable(Exception):
@@ -30,13 +31,34 @@ class Unreadable(Exception):
 def read_manifest(path):
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
-    except (OSError, ValueError) as error:
-        raise Unreadable(f"{path}:1: manifest: cannot read ({error})") from error
+    except (OSError, ValueError, RecursionError) as error:
+        raise Unreadable(f"{path}:1: manifest: cannot read ({type(error).__name__})") from error
     if not isinstance(data, dict) or any(key not in data for key in MANIFEST_KEYS):
         raise Unreadable(f"{path}:1: manifest: lacks one of {', '.join(MANIFEST_KEYS)}")
-    if not isinstance(data["files"], dict) or not isinstance(data["scripts"], dict):
-        raise Unreadable(f"{path}:1: manifest: files and scripts must be objects")
+    for key in VERSION_KEYS:
+        if not isinstance(data[key], str) or parse_version(data[key]) is None:
+            raise Unreadable(f"{path}:1: manifest: {key} is not a version string")
+    files, scripts = data["files"], data["scripts"]
+    if not isinstance(files, dict) or not all(
+            isinstance(paths, list) and all(isinstance(p, str) for p in paths) for paths in files.values()):
+        raise Unreadable(f"{path}:1: manifest: files must map each key to a list of paths")
+    if not isinstance(scripts, dict) or not all(isinstance(h, str) for h in scripts.values()):
+        raise Unreadable(f"{path}:1: manifest: scripts must map each path to a hash string")
     return data
+
+
+def inside(root, relative):
+    """The path under root, or Unreadable when it is absolute, has a `..` part or resolves outside root."""
+    parts = Path(relative).parts
+    target = Path(root) / relative
+    try:
+        escapes = Path(relative).is_absolute() or ".." in parts or not target.resolve().is_relative_to(
+            Path(root).resolve())
+    except (OSError, RuntimeError, ValueError):
+        escapes = True
+    if escapes:
+        raise Unreadable(f"{relative}:1: manifest: path is outside the repository")
+    return target
 
 
 def read_text(path):
@@ -49,7 +71,7 @@ def read_text(path):
 def parse_version(text):
     """Integer tuple of `v1.2.3` or `1.2.3`; None when it does not parse."""
     parts = text.removeprefix("v").split(".")
-    return tuple(int(p) for p in parts) if parts and all(p.isdigit() for p in parts) else None
+    return tuple(int(p) for p in parts) if all(re.fullmatch(r"[0-9]{1,9}", p, re.ASCII) for p in parts) else None
 
 
 def pin_line(lines, pattern):
@@ -75,6 +97,8 @@ def expected_files(manifest, profile_key):
     if profile_key is not None:
         if profile_key not in files:
             raise Unreadable(f"quality-profile.toml:1: manifest: has no key {profile_key}")
+        if not files[profile_key]:
+            raise Unreadable(f"quality-profile.toml:1: manifest: key {profile_key} lists no files")
         return set(files[profile_key])
     return set.intersection(*(set(paths) for paths in files.values())) if files else set()
 
@@ -91,6 +115,8 @@ def profile_key(root):
 def problems(manifest, root):
     root = Path(root)
     found = []
+    for path in (*(p for paths in manifest["files"].values() for p in paths), *manifest["scripts"]):
+        inside(root, path)
     key = profile_key(root)
     if key is None:
         found.append("quality-profile.toml:1: files: missing")
@@ -108,7 +134,14 @@ def problems(manifest, root):
         found += behind("template", "AGENTS.md", line, have, manifest["template_version"])
     for path, digest in sorted(manifest["scripts"].items()):
         target = root / path
-        if target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest() != digest:
+        if not target.is_file():
+            continue
+        try:
+            same = hashlib.sha256(target.read_bytes()).hexdigest() == digest
+        except OSError:
+            found.append(f"{path}:1: versions: cannot read")
+            continue
+        if not same:
             found.append(f"{path}:1: versions: differs from {manifest['version']}")
     return sorted(found)
 
@@ -156,15 +189,18 @@ def fan_lines(root):
     _, package = pin_line(makefile.splitlines(), r"PACKAGE_NAME\s*[:?]?=\s*(\S+)")
     if package is None:
         return ["fan: PACKAGE_NAME not found in the Makefile"]
-    base = root / package
-    subs = sorted(p.name for p in base.glob("*") if (p / "__init__.py").is_file()) if base.is_dir() else []
-    if not subs:
-        return ["fan: no subpackages"]
-    out = {sub: set() for sub in subs}
-    for sub in subs:
-        for path in (base / sub).rglob("*.py"):
-            parts = [package, *path.relative_to(base).parent.parts]
-            out[sub] |= imported_components(path, package, parts, set(subs)) - {sub}
+    base = inside(root, package)
+    try:
+        subs = sorted(p.name for p in base.glob("*") if (p / "__init__.py").is_file()) if base.is_dir() else []
+        if not subs:
+            return ["fan: no subpackages"]
+        out = {sub: set() for sub in subs}
+        for sub in subs:
+            for path in (base / sub).rglob("*.py"):
+                parts = [package, *path.relative_to(base).parent.parts]
+                out[sub] |= imported_components(path, package, parts, set(subs)) - {sub}
+    except OSError as error:
+        raise Unreadable(f"{package}:1: fan: cannot read ({type(error).__name__})") from error
     return [f"fan: {package}/{sub}: in {sum(sub in targets for targets in out.values())}, out {len(out[sub])}"
             for sub in subs]
 
@@ -190,14 +226,20 @@ def effective_levels(root):
         return {}
     sys.path.insert(0, str(root / "scripts/quality"))
     try:
-        import check_profile
+        try:
+            import check_profile
+        except Exception as error:  # a broken copy: SyntaxError, a failing import
+            raise Unreadable(f"{root}/scripts/quality/check_profile.py:1: rubric: cannot load "
+                             f"({type(error).__name__})") from error
         rows = check_profile.registry(root / "scripts/quality/assurance-tiers.tsv")
         data, _ = check_profile.profile(root / "quality-profile.toml")
         column = check_profile.TIER_COLUMN[data["tier"]]
         levels = {id_: row[column] for id_, row in rows.items()}
         levels.update({o["check"]: o["level"] for o in data.get("override", []) if o.get("check") in rows})
         return levels
-    except (ImportError, KeyError, check_profile.Unreadable) as error:
+    except Unreadable:
+        raise
+    except (KeyError, check_profile.Unreadable) as error:
         raise Unreadable(f"{root}/quality-profile.toml:1: rubric: cannot rate ({error})") from error
     finally:
         sys.path.pop(0)
@@ -234,14 +276,14 @@ def main(argv=None):
     found = sorted(found + lines)
     if found:
         print("\n".join(found))
-    if "--fan" in flags:
-        print("\n".join(fan_lines(root)))
-    if "--rubric" in flags:
-        try:
+    try:
+        if "--fan" in flags:
+            print("\n".join(fan_lines(root)))
+        if "--rubric" in flags:
             print("\n".join(rubric_lines(root, lines)))
-        except Unreadable as error:
-            print(error, file=sys.stderr)
-            return 2
+    except Unreadable as error:
+        print(error, file=sys.stderr)
+        return 2
     return max(1 if found else 0, profile_exit)
 
 
