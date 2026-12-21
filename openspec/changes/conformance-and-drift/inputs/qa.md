@@ -201,3 +201,50 @@ in `design.md`.
 - Answer: the lead. The guard blocks a gate-config change in a diff; this EPIC judges the current
   state. Both edit *Read* of `stage-check/SKILL.md`; this EPIC lands second and rebases.
 - → DEC-6
+
+## Merge of issue #686 (2026-12-21, a planner subagent that could not ask the owner)
+
+Seed: `inputs/seeds/issue-686.md`. Owner decision, 2026-12-21: "start planning the open issues into
+epics, group them into minimal number of epics or merge into already existent ones as they are
+related. do the shaping and (re)planning in subagents"; the owner approved "#686 into
+`conformance-and-drift`".
+
+Read on branch `docs/shape-issue-backlog`, 2026-12-21 (the issue is not stale):
+
+| Place | What it says |
+|---|---|
+| `openspec/openspec-version.txt` | `1.4.1`; read by the root `Makefile` (`validate-spine`) and `.github/workflows/validate.yml` |
+| `skills/project-setup/scripts/scaffold.sh` | `OPENSPEC_PIN="1.4.1"`, "kept in sync" by a comment only |
+| `skills/project-setup/assets/templates/root/Makefile.tmpl` | `OPENSPEC_VERSION = 1.4.1`, used by `validate-spine`; so the scaffold already gives a project its check pin |
+| `skills/project-setup/SKILL.md` step 6 | "OpenSpec 1.4.1 with `--profile core`" |
+| `docs/environment/setup.md` | "(currently `1.4.1`)" |
+| `dependencies.yaml`, OpenSpec row | `pin: 'unpinned: installed from the source head'`; install `npm i -g @fission-ai/openspec` |
+| `docs/environment/setup-claude.md` | `npm i -g @fission-ai/openspec` unpinned; step 6 registers `/opsx:*` commands |
+| `tests/`, `tools/`, `quality/` | no test or check compares any of these |
+
+## Q: What of #686 does this EPIC absorb?
+- Asked because: a merge is a cut; the EPIC's contract is a reference and a drift check against it.
+- Answer: the check half. The check pin has one value in the toolkit (a test over the three
+  machine-read places), the manifest carries it, and `check-setup` prints one line when a project's
+  `OPENSPEC_VERSION` is behind or absent; ahead is quiet, as for the other pins, so a project that
+  raised its pin on purpose (the issue's 1.13.2) is not reported. `check-setup` never gates, so a
+  new OpenSpec release never turns a project's CI red, as the issue asks.
+- → DEC-14, INV-6
+
+## Q: What stays in #686?
+- Answer: the install half (`setup.md`, `setup-claude.md`, `dependencies.yaml` and `project-setup`
+  step 6 saying "install the latest", with no number), the upgrade notes per major OpenSpec version
+  (2.x: the 500-character rule, the baseline file, skills replacing `/opsx:*` commands) and
+  `setup-claude.md` step 6. Because: documents of `docs/environment/` and install prose, which no
+  script of this EPIC reads, and a judgement on OpenSpec 2.x the EPIC never bet on.
+
+## Q: Which fact must stay true (invariant)?
+- Answer: from the issue's own words, "four different OpenSpec versions, with no single source to
+  follow": the check pin has one value. Holds: the file, `OPENSPEC_PIN` and the template all say
+  1.4.1. Breaks: the file is raised and the template is left.
+- → INV-6
+
+## Q: Are `scaffold.sh` and `Makefile.tmpl` edited for the pin?
+- Asked because: the EPIC `scaffold-fixes`, shaped at the same time, edits `project-setup` templates.
+- Answer: no. The three values already agree; a test holds them equal. Rendering the two copies
+  from the source file is the alternative, not taken: an edit to both shared files for no finding.

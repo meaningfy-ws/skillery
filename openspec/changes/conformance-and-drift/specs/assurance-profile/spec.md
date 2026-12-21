@@ -32,7 +32,7 @@ of `stage-check`; a finding SHALL make the item unmet.
 ### Requirement: The setup check reports setup drift and never gates
 `make check-setup` SHALL compare the repository with `quality/setup-manifest.json` of the newest
 release and print one line per missing standard file, per pin behind (`QUALITY_VERSION`, the
-`AGENTS.md` template version, a `scripts/quality/` copy whose hash differs) and per line of
+OpenSpec check pin `OPENSPEC_VERSION`, the `AGENTS.md` template version, a `scripts/quality/` copy whose hash differs) and per line of
 `check_profile.py`. It SHALL exit 0 silent on a current repository, 1 on drift, 2 when it cannot
 download or read. It SHALL be in no `CHECKS` or `ADVISORY` list. `FAN=1` SHALL add fan-in and
 fan-out per direct subpackage and never change the exit code.
@@ -40,6 +40,10 @@ fan-out per direct subpackage and never change the exit code.
 #### Scenario: A repository scaffolded at an older release
 - **WHEN** the manifest names a newer `QUALITY_VERSION`, a file the repository lacks and a changed script hash
 - **THEN** the check exits 1 with exactly one line for each
+
+#### Scenario: An OpenSpec check pin behind, and one ahead
+- **WHEN** the project's `OPENSPEC_VERSION` is older than the manifest's, then newer
+- **THEN** the first run prints one line naming both versions and exits 1, the second prints none
 
 #### Scenario: A current repository
 - **WHEN** the repository matches the manifest and the profile check is clean

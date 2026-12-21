@@ -1,6 +1,6 @@
 # EPIC: conformance and setup drift
 
-**Parents:** seed `inputs/seeds/handover.md` WP 11 (script part) and WP 12; owner decisions 1, 8, 10, 11, 13, 15 of 2026-12-19
+**Parents:** seed `inputs/seeds/handover.md` WP 11 (script part) and WP 12; owner decisions 1, 8, 10, 11, 13, 15 of 2026-12-19; issue #686
 **Starts after:** `integrity-guard` archived. Builds on `assurance-profile` D-10; edits `Makefile.tmpl` (owner `assurance-profile`), `stage-check/SKILL.md` *Read* (after `integrity-guard`), `stage-loop.md`; owns the rubric of `modernizing-existing-projects.md`, where `strict-typing` and `test-setup-lanes` add steps: the second to land rebases.
 
 ## Why
@@ -66,6 +66,10 @@ development
 - **DEC-12** The term is "setup drift"; the navigator's `drift-detection` is untouched.
 - **DEC-13** Proof is pytest on fixtures; no paid run (decision 13); `assurance-profile`'s
   description and triggers do not change.
+- **DEC-14** The OpenSpec check pin has one toolkit value, from
+  `openspec/openspec-version.txt`, in the manifest; `check-setup` reports a project's
+  `OPENSPEC_VERSION` behind it. Because: #686, no single source. Not: install docs and upgrade
+  notes, which stay in #686.
 
 ## Rabbit-holes
 
