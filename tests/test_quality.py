@@ -13,6 +13,7 @@ import subprocess
 import tarfile
 import tomllib
 from configparser import ConfigParser
+from datetime import date
 from io import BytesIO
 from pathlib import Path
 
@@ -70,6 +71,25 @@ def fixture_problems(folder):
                 problems.append(f"{name}: rule id '{rule['id']}' does not start with {RULE_ID_PREFIX}")
             if not MESSAGE_FORM.search(rule.get("message", "")):
                 problems.append(f"{name}: message cites none of the three owner forms")
+    return problems
+
+
+def end_date_problems(folder, today):
+    """One line per report-only rule with no end date, a malformed one or a passed one (design D-2)."""
+    problems = []
+    for rule_file in sorted(folder.glob("*.yaml")):
+        for rule in yaml.safe_load(rule_file.read_text(encoding="utf-8"))["rules"]:
+            raw = (rule.get("metadata") or {}).get("end-date")
+            if raw is None:
+                problems.append(f"{rule['id']}: no end date")
+                continue
+            try:
+                end = raw if isinstance(raw, date) else date.fromisoformat(str(raw))
+            except ValueError:
+                problems.append(f"{rule['id']}: end date {raw} is not a date")
+                continue
+            if end < today:
+                problems.append(f"{rule['id']}: end date {end} has passed")
     return problems
 
 
@@ -306,6 +326,35 @@ def test_fixture_problem_is_named(tmp_path, case, kwargs, needle):
 
 def test_a_missing_folder_is_a_problem(tmp_path):
     assert fixture_problems(tmp_path / "nowhere")
+
+
+# --- End date of a report-only rule (design D-2) ------------------------------------------------
+
+TODAY = date(2026, 12, 21)
+
+
+def write_dated_rule(folder, name, end_date=None):
+    folder.mkdir(parents=True, exist_ok=True)
+    rule = {"id": name, "message": "x", "severity": "ERROR", "languages": ["python"], "pattern": "foo()"}
+    if end_date is not None:
+        rule["metadata"] = {"end-date": end_date}
+    (folder / f"{name}.yaml").write_text(yaml.safe_dump({"rules": [rule]}))
+
+
+@pytest.mark.parametrize("end_date, expected", [
+    (None, "mfy-x: no end date"),
+    ("soon", "mfy-x: end date soon is not a date"),
+    ("2026-12-20", "mfy-x: end date 2026-12-20 has passed"),
+    ("2026-12-21", None),
+    ("2027-06-30", None),
+])
+def test_end_date_problems(tmp_path, end_date, expected):
+    write_dated_rule(tmp_path, "mfy-x", end_date)
+    assert end_date_problems(tmp_path, TODAY) == ([expected] if expected else [])
+
+
+def test_report_only_rules_all_have_a_live_end_date():
+    assert end_date_problems(SEMGREP / "report-only", date.today()) == []
 
 
 # --- TC-04 the "Checked by" parser -------------------------------------------------------------

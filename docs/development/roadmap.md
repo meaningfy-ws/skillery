@@ -16,7 +16,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 3 | [`conformance-and-drift`](../../openspec/changes/conformance-and-drift/proposal.md) | — | `integrity-guard` | delivering stage 2 of 3 | — | A project is checked against its assurance profile, and setup drift is reported. |
-| 4 | [`rules-to-checks`](../../openspec/changes/rules-to-checks/proposal.md) | MEDIUM | `contracts-in-code`, `port-contract-tests` | gated 8.9 | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
+| 4 | [`rules-to-checks`](../../openspec/changes/rules-to-checks/proposal.md) | MEDIUM | `contracts-in-code`, `port-contract-tests` | delivering stage 2 of 4 | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
 
 ### Implemented EPICs
 
@@ -87,7 +87,7 @@ flowchart LR
     n2["port-contract-tests<br/>archived 2026-12-21"]
     n3["conformance-and-drift<br/>delivering stage 2 of 3"]
     n4["contracts-in-code<br/>archived 2026-12-21"]
-    n5["rules-to-checks<br/>gated 8.9"]
+    n5["rules-to-checks<br/>delivering stage 2 of 4"]
   end
   subgraph g1["One source for requirements and architecture"]
     n6["living-specification<br/>archived 2026-12-21"]
@@ -143,7 +143,7 @@ gantt
   port-contract-tests · archived 2026-12-21 :done, t2, 86400, 1d
   conformance-and-drift · delivering stage 2 of 3 :active, t3, 345600, 1d
   contracts-in-code · archived 2026-12-21 :done, t4, 345600, 1d
-  rules-to-checks · gated 8.9 :t5, 432000, 3d
+  rules-to-checks · delivering stage 2 of 4 :active, t5, 432000, 3d
   section One source for requirements and architecture
   living-specification · archived 2026-12-21 :done, t6, 0, 1d
   architecture-records · delivering stage 4 of 6 :active, t7, 86400, 1d
