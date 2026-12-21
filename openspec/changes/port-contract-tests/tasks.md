@@ -7,19 +7,19 @@ P = `tests/test_port_contracts.py`, a `CASES` table of tmp trees, each test writ
 
 ## 1. The script
 
-- [ ] 1.1 Ports and contracts (riskiest) · D-1 · D-2 · DEC-2 · DEC-4 · small 60
+- [x] 1.1 Ports and contracts (riskiest) · D-1 · D-2 · DEC-2 · DEC-4 · small 60
   Files: S, P
   Tests: `CASES` rows port-without-contract, complete, protocol-port, abcmeta-port, no-adapters, missing-path,
   unparsable (error matrix); `test_quiet_iff_clean` (INV-1); `test_contract_class_missing`.
   Done when: they pass; S imports only the standard library.
-- [ ] 1.2 Implementations · D-2 · DEC-1 · DEC-5 · small 35
+- [x] 1.2 Implementations · D-2 · DEC-1 · DEC-5 · small 35
   Files: S, P
   Tests: `test_new_implementation_untested`, `test_test_class_base_renamed`, `test_test_class_removed`
   (INV-2); rows exempt-adapter, abstract-subclass, fake-under-tests.
-- [ ] 1.3 Exceptions · D-2 · DEC-3 · small 25
+- [x] 1.3 Exceptions · D-2 · DEC-3 · small 25
   Files: S, P
   Tests: rows raises-unproven, raises-tuple, bare-raises-import.
-- [ ] 1.4 Help and the drifted fake · D-3 · DEC-1 · DEC-10 · small 20
+- [x] 1.4 Help and the drifted fake · D-3 · DEC-1 · DEC-10 · small 20
   Files: S, P
   Tests: `test_help_shows_contract_example`; `test_drifted_fake_fails_shared_suite` runs pytest on a
   tmp tree (`pytest.ini` with `pythonpath = .`): `TestFakeOrderRepository` fails, the stand-in real
