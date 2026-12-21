@@ -12,8 +12,13 @@ Prints `file:line: id: reason` per finding, sorted. Exit codes: 0 clean, 1 a fin
 """
 import re
 import sys
-import tomllib
 from pathlib import Path
+
+try:
+    import tomllib
+except ImportError:
+    print("needs Python 3.11", file=sys.stderr)
+    sys.exit(2)
 
 RANK = {"off": 0, "advisory": 1, "enforced": 2}
 TIER_COLUMN = {"script": 3, "standard": 4, "critical": 5}
@@ -67,6 +72,8 @@ def checks_of(path):
             while text.rstrip().endswith("\\") and number + 1 < len(lines):
                 number += 1
                 text = text.rstrip()[:-1] + " " + lines[number]
+            if "$(" in text:
+                raise Unreadable(f"{path}:{number + 1}: profile: cannot read CHECKS (it holds a $( reference)")
             targets.update(text.replace("\\", " ").split())
         elif lines[number].startswith("check-all:"):
             all_line = number + 1
@@ -134,13 +141,17 @@ def problems(root):
     root = Path(root)
     rows = registry(root / "scripts/quality/assurance-tiers.tsv")
     data, headers = profile(root / "quality-profile.toml")
+    if data.get("tier") not in TIER_COLUMN:
+        raise Unreadable("quality-profile.toml:1: tier: not script, standard or critical")
     column = TIER_COLUMN[data["tier"]]
     levels = {id_: row[column] for id_, row in rows.items()}
     sources = dict.fromkeys(rows, data["tier"])
     found = []
     for index, override in enumerate(data.get("override", [])):
-        id_, level = override["check"], override["level"]
+        id_, level = override.get("check"), override.get("level")
         line = headers[index] if index < len(headers) else 1
+        if id_ not in rows or level not in RANK:
+            raise Unreadable(f"quality-profile.toml:{line}: {id_}: unknown check id or level")
         if RANK[level] < RANK[levels[id_]] and not override.get("decision"):
             found.append(f"quality-profile.toml:{line}: {id_}: lowered without a decision id")
         levels[id_], sources[id_] = level, "override"

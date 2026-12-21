@@ -159,6 +159,66 @@ def test_limit_skipped_when_not_enforced(tmp_path) -> None:
     assert (done.returncode, done.stdout) == (0, "")
 
 
+def _break_profile(root, text=None):
+    (root / "quality-profile.toml").write_text(text, encoding="utf-8") if text else (root / "quality-profile.toml").unlink()
+
+
+def _break_file(name, text=None):
+    def apply(root):
+        path = root / name
+        path.write_text(text, encoding="utf-8") if text is not None else path.unlink()
+    return apply
+
+
+UNREADABLE = {
+    "profile-absent": (lambda root: _break_profile(root), "quality-profile.toml"),
+    "profile-malformed": (lambda root: _break_profile(root, "tier = \n"), "quality-profile.toml"),
+    "registry-absent": (_break_file("scripts/quality/assurance-tiers.tsv"), "assurance-tiers.tsv"),
+    "registry-malformed": (_break_file("scripts/quality/assurance-tiers.tsv", "a\tb\n"), "assurance-tiers.tsv:1"),
+    "limits-absent": (_break_file("scripts/quality/assurance-limits.tsv"), "assurance-limits.tsv"),
+    "limits-malformed": (_break_file("scripts/quality/assurance-limits.tsv", "a\tb\n"), "assurance-limits.tsv:1"),
+    "makefile-absent": (_break_file("Makefile"), "Makefile"),
+    "unknown-override-id": (
+        lambda root: _break_profile(root, 'archetype = "product"\ntier = "standard"\n\n[[override]]\n'
+                                          'check = "nope"\nlevel = "enforced"\nreason = "r"\n'),
+        "quality-profile.toml:4: nope"),
+    "checks-with-reference": (_break_file("Makefile", "CHECKS = $(OTHER) lint\ncheck-all:\n\t@ $(CHECKS)\n"),
+                              "cannot read CHECKS"),
+}
+
+
+@pytest.mark.parametrize("case", UNREADABLE)
+def test_unreadable_inputs_exit_2(tmp_path, case) -> None:
+    apply, expected = UNREADABLE[case]
+    root = make_root(tmp_path)
+    apply(root)
+    done = run_check(root)
+    assert done.returncode == 2, (done.stdout, done.stderr)
+    assert done.stdout == ""
+    assert expected in done.stderr
+    assert len(done.stderr.splitlines()) == 1
+
+
+def test_missing_tomllib_exits_2(tmp_path) -> None:
+    import subprocess
+    import sys
+    root = make_root(tmp_path)
+    code = f"import sys, runpy; sys.modules['tomllib'] = None; sys.argv = ['x', {str(root)!r}]; runpy.run_path({str(SCRIPT)!r}, run_name='__main__')"
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert (done.returncode, done.stderr.strip()) == (2, "needs Python 3.11")
+
+
+def test_output_sorted_and_silent_when_clean(tmp_path) -> None:
+    (tmp_path / "c").mkdir()
+    (tmp_path / "d").mkdir()
+    clean = run_check(make_root(tmp_path / "c"))
+    assert (clean.returncode, clean.stdout, clean.stderr) == (0, "", "")
+    names = [c for c in _tier_checks("standard") if c not in ("check-architecture", "lint")]
+    done = run_check(make_root(tmp_path / "d", checks=names, mypy="[mypy]\nstrict = False\n", run="x"))
+    lines = done.stdout.splitlines()
+    assert done.returncode == 1 and len(lines) == 4 and lines == sorted(lines), lines
+
+
 def test_unlogged_lowering_fails(tmp_path) -> None:
     done = run_check(make_root(tmp_path, overrides=[("layers", "advisory", "")]))
     assert done.returncode == 1

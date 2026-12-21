@@ -20,7 +20,7 @@ templates and prose are outside the index. No HIGH or CRITICAL. Tests are in
   Files: Q`check_profile.py`, T
   Tests: `test_loosened_key_fails[row]`, `test_missing_key_fails`, `test_tightened_key_passes`,
   `test_limit_skipped_when_not_enforced`. Done when: they pass.
-- [ ] 1.4 Cannot read · D-2 · DEC-2 · small 30
+- [x] 1.4 Cannot read · D-2 · DEC-2 · small 30
   Files: Q`check_profile.py`, T
   Tests: `test_unreadable_inputs_exit_2[case]` over the error matrix's first four rows,
   `test_output_sorted_and_silent_when_clean`. Done when: they pass.
