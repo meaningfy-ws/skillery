@@ -1,8 +1,8 @@
 # Hand-over: rules-to-checks, after stage 2
 
 ## Done
-Stage 2 (tasks 2.1 to 2.6), PR #815 (merged by the merge command after this note).
-Merged PRs of this EPIC: #811.
+Stage 2 (tasks 2.1 to 2.6), PR #815, merged. The branch was synced with `develop` before the merge, so the merge commit carries the parallel EPICs' files.
+Merged PRs of this EPIC: #811, #815.
 
 ## Decided since the PLAN
 D-6, D-7 (evidence/decisions-log.md, Delivery decisions).
