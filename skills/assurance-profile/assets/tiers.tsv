@@ -7,6 +7,7 @@ done-statement	method	-	enforced	enforced	enforced	A one-sentence statement of w
 ruff	make	lint	enforced	enforced	enforced	Ruff
 strict-types	make	typecheck	enforced	enforced	enforced	Strict type check
 layers	make	check-architecture	off	enforced	enforced	Layers by import-linter
+port-contract-tests	make	check-port-contracts	off	advisory	enforced	Port contract tests
 bindings	make	check-bindings	enforced	enforced	enforced	Bindings carry no GitNexus block
 semgrep	make	check-semgrep	advisory	enforced	enforced	Shared Semgrep rules
 layout	make	check-layout	off	enforced	enforced	Banned file names
@@ -18,7 +19,6 @@ inv-properties	method	-	off	enforced	enforced	Properties for INV- rows
 integrity-guard	make	check-integrity	off	enforced	enforced	Test and spec integrity guard
 model-invariants	method	-	advisory	enforced	enforced	Model invariants on the strict Pydantic base
 contracts	method	-	off	advisory	enforced	icontract on ports and services
-port-contract-tests	method	-	off	advisory	enforced	Port contract tests
 inv-traceability	method	-	off	advisory	enforced	Traceability of INV- ids to code
 mutation	tester	-	off	off	enforced	Mutation on changed code
 symbolic	tester	-	off	off	advisory	Symbolic run; formal-reasoning on rule tables
