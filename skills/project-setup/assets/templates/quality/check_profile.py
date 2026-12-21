@@ -6,7 +6,8 @@
 Reads quality-profile.toml, scripts/quality/assurance-tiers.tsv and the Makefile under `root`
 (default: the current folder). Fails when a check enforced at its effective level (the override's
 level, else the tier's) is a `make` row whose target is not in CHECKS, when check-all does not run
-CHECKS, or when an override lowers a level without a decision id. Raising a level never fails.
+CHECKS, when a key of scripts/quality/assurance-limits.tsv is below its floor for an enforced id,
+or when an override lowers a level without a decision id. Raising a level never fails.
 Prints `file:line: id: reason` per finding, sorted. Exit codes: 0 clean, 1 a finding, 2 cannot read.
 """
 import re
@@ -77,6 +78,58 @@ def checks_of(path):
     return first, targets, all_line, runs
 
 
+def limits(path):
+    rows = []
+    for number, line in enumerate(read_lines(path), start=1):
+        if line.strip() and not line.startswith("#"):
+            fields = line.split("\t")
+            if len(fields) != 5:
+                raise Unreadable(f"{path}:{number}: limits: expected 5 fields, got {len(fields)}")
+            rows.append(fields)
+    return rows
+
+
+def holds(value, floor):
+    if floor.isdigit():
+        return value.isdigit() and int(value) >= int(floor)
+    return value.casefold() == floor.casefold()
+
+
+def ini_values(lines, section, key):
+    """Return [(line, value)] of `key` in each section `section` names (`*` ends a glob)."""
+    found, current = [], None
+    for number, line in enumerate(lines, start=1):
+        text = line.strip()
+        if text.startswith("[") and text.endswith("]"):
+            name = text[1:-1]
+            current = name.startswith(section[:-1]) if section.endswith("*") else name == section
+        elif current and (match := re.match(rf"{re.escape(key)}\s*[=:]\s*(.*)$", text)):
+            found.append((number, match.group(1).strip()))
+    return found
+
+
+def makefile_value(lines, key):
+    for number, line in enumerate(lines, start=1):
+        if match := re.search(rf"(?<![\w-]){re.escape(key)}=(\S+)", line):
+            return [(number, match.group(1))]
+    return []
+
+
+def limit_findings(root, rows, levels):
+    found = []
+    for id_, file, section, key, floor in rows:
+        if levels.get(id_) != "enforced":
+            continue
+        path = root / file
+        lines = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
+        values = makefile_value(lines, key) if section == "-" else ini_values(lines, section, key)
+        if any(holds(value, floor) for _, value in values):
+            continue
+        line, value = values[0] if values else (1, "missing")
+        found.append(f"{file}:{line}: {id_}: {key} is {value}, the floor is {floor}")
+    return found
+
+
 def problems(root):
     root = Path(root)
     rows = registry(root / "scripts/quality/assurance-tiers.tsv")
@@ -95,6 +148,7 @@ def problems(root):
     for id_, row in rows.items():
         if row[1] == "make" and levels[id_] == "enforced" and row[2] not in targets:
             found.append(f"Makefile:{first}: {id_}: {row[2]} is enforced ({sources[id_]}) but not in CHECKS")
+    found += limit_findings(root, limits(root / "scripts/quality/assurance-limits.tsv"), levels)
     if not runs:
         found.append(f"Makefile:{all_line}: profile: check-all does not run CHECKS")
     return sorted(found)

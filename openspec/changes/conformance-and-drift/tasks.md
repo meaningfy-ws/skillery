@@ -16,7 +16,7 @@ templates and prose are outside the index. No HIGH or CRITICAL. Tests are in
   Tests: `test_removed_enforced_target_fails`, `test_advisory_and_tester_rows_never_fail`,
   `test_override_moves_requirement`, `test_check_all_without_checks_fails`,
   `test_raised_override_passes`, `test_unlogged_lowering_fails`. Done when: they pass (INV-1, INV-2).
-- [ ] 1.3 Limits rule · D-1 · D-2 · DEC-5 · small 50
+- [x] 1.3 Limits rule · D-1 · D-2 · DEC-5 · small 50
   Files: Q`check_profile.py`, T
   Tests: `test_loosened_key_fails[row]`, `test_missing_key_fails`, `test_tightened_key_passes`,
   `test_limit_skipped_when_not_enforced`. Done when: they pass.

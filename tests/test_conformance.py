@@ -1,6 +1,8 @@
 """conformance-and-drift stage 1: the data files and the profile check (check_profile.py)."""
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "skills/assurance-profile/assets"
 
@@ -120,6 +122,40 @@ def test_check_all_without_checks_fails(tmp_path) -> None:
 def test_raised_override_passes(tmp_path) -> None:
     names = _tier_checks("script") + ["check-semgrep"]
     done = run_check(make_root(tmp_path, "script", checks=names, overrides=[("semgrep", "enforced", "")]))
+    assert (done.returncode, done.stdout) == (0, "")
+
+
+LOOSENED = {
+    "mypy": ({"mypy": "[mypy]\nstrict = False\n"}, "mypy.ini:2: strict-types: strict is False, the floor is True"),
+    "coveragerc": ({"coveragerc": COVERAGERC.replace("80", "70")},
+                   ".coveragerc:5: tests: fail_under is 70, the floor is 80"),
+    "makefile": ({"cov_flag": "70"}, "Makefile:2: tests: --cov-fail-under is 70, the floor is 80"),
+    "importlinter": ({"importlinter": IMPORTLINTER.replace("type = layers", "type = forbidden")},
+                     ".importlinter:6: layers: type is forbidden, the floor is layers"),
+}
+
+
+@pytest.mark.parametrize("row", LOOSENED)
+def test_loosened_key_fails(tmp_path, row) -> None:
+    changes, expected = LOOSENED[row]
+    done = run_check(make_root(tmp_path, **changes))
+    assert (done.returncode, done.stdout) == (1, expected + "\n")
+
+
+def test_missing_key_fails(tmp_path) -> None:
+    done = run_check(make_root(tmp_path, mypy="[mypy]\npretty = False\n"))
+    assert (done.returncode, done.stdout) == (1, "mypy.ini:1: strict-types: strict is missing, the floor is True\n")
+
+
+def test_tightened_key_passes(tmp_path) -> None:
+    done = run_check(make_root(tmp_path, coveragerc=COVERAGERC.replace("80", "90"), cov_flag="90"))
+    assert (done.returncode, done.stdout) == (0, "")
+
+
+def test_limit_skipped_when_not_enforced(tmp_path) -> None:
+    # script: layers is off and tests is advisory, so a loosened .importlinter and floor pass
+    done = run_check(make_root(tmp_path, "script", cov_flag="10", coveragerc=COVERAGERC.replace("80", "10"),
+                               importlinter=IMPORTLINTER.replace("type = layers", "type = forbidden")))
     assert (done.returncode, done.stdout) == (0, "")
 
 
