@@ -6,7 +6,7 @@ All three stages merged: PRs #843, #845, #846. Accepted 2026-12-22 (`evidence/ac
 register.
 
 ## Decided since the PLAN
-D-8 to D-18 (evidence/decisions-log.md, Delivery decisions).
+D-8 to D-19 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
