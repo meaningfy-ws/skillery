@@ -42,7 +42,7 @@ and 1.7 turn them green before the stage's pull request.
   Trigger: `C` is on `develop`. If not, tick it "not triggered": `artefact-governance` adds the row.
   Files: `C`, `docs/development/architecture-artefacts.md` (by `make artefact-overview`)
   Steps: D-10's row, owner `architecture`. Done when: `test_registry_has_no_problem` passes.
-- [ ] 1.7 Name the screen kind in a delta of `architecture-records` · D-1 · D-10 · DEC-4 · small 0
+- [x] 1.7 Name the screen kind in a delta of `architecture-records` · D-1 · D-10 · DEC-4 · small 0
   Files: `specs/architecture-records/spec.md`
   Steps: MODIFIED copies, from the living spec of that day, of "Records are instances of the schema, kept
   as one table per kind" and "Ids and relations", plus `screens.csv`, `SC-<n>` and `serves`. An interim
