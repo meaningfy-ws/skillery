@@ -2,12 +2,9 @@
 
 ### Requirement: The profile check fails an unenforced profile
 A scaffolded project SHALL have `scripts/quality/check_profile.py`, run by `make check-profile`, a
-target in `CHECKS` at every tier through the registry row `profile`. It SHALL exit 1, with one line
-`file:line: what: reason` per finding, when a `make` row whose effective level is `enforced` has no
-target in `CHECKS`, or when a config key listed in `assets/limits.tsv` for an enforced concept is
-missing or looser than its floor. It SHALL exit 0 and print nothing otherwise, and exit 2 with one
-line when it cannot read the profile, the registry, the limits or the `Makefile`. A row enforced by
-`tester` or `method`, and an advisory or off concept, SHALL never give a finding.
+target in `CHECKS` at every tier. It SHALL exit 1, one line `file:line: what: reason` per finding,
+when an enforced `make` row has no target in `CHECKS` or a listed config key is missing or looser
+than its floor; exit 0 silent otherwise; exit 2 with one line when it cannot read its inputs.
 
 #### Scenario: An enforced check removed from the gate list
 - **WHEN** `check-architecture` is removed from `CHECKS` in a Standard project
@@ -31,11 +28,10 @@ of `stage-check`; a finding SHALL make the item unmet.
 
 ### Requirement: The setup check reports setup drift and never gates
 `make check-setup` SHALL compare the repository with `quality/setup-manifest.json` of the newest
-release and print one line per missing standard file, per pin behind (`QUALITY_VERSION`, the
-OpenSpec check pin `OPENSPEC_VERSION`, the `AGENTS.md` template version, a `scripts/quality/` copy whose hash differs) and per line of
-`check_profile.py`. It SHALL exit 0 silent on a current repository, 1 on drift, 2 when it cannot
-download or read. It SHALL be in no `CHECKS` or `ADVISORY` list. `FAN=1` SHALL add fan-in and
-fan-out per direct subpackage and never change the exit code.
+release and print one line per drift: a missing standard file, a pin behind (`QUALITY_VERSION`,
+`OPENSPEC_VERSION`, the `AGENTS.md` template version), a changed `scripts/quality/` copy, or a line
+of `check_profile.py`. It SHALL exit 0 silent when current, 1 on drift, 2 when it cannot read, and
+SHALL be in no `CHECKS` or `ADVISORY` list. `FAN=1` SHALL add fan figures and never change the exit.
 
 #### Scenario: A repository scaffolded at an older release
 - **WHEN** the manifest names a newer `QUALITY_VERSION`, a file the repository lacks and a changed script hash
