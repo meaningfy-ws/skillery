@@ -44,7 +44,7 @@ called once, in the same script. 1.3 reads `_git`, `PACKAGE` of `<T>/tests/chang
 - [x] 2.4 `ADQ` reason · D-5 · DEC-9 · small 1
   Files: `skills/test-strategy/references/software.md`, `<x>`
   Steps: T-3 red. Done when: T-3 and `tests/test_test_strategy*.py` pass.
-- [ ] 2.5 Feature and CHANGELOG · DEC-3 · DEC-12 · small 0
+- [x] 2.5 Feature and CHANGELOG · DEC-3 · DEC-12 · small 0
   Files: `tests/features/mutation-on-changed-code.feature`, `CHANGELOG.md`
   Steps: one scenario per spec scenario, its header naming the test that proves it; `### Added` line. Done when: `make validate` green.
 - [ ] 2.6 Scenario input and score · DEC-12 · show the owner before starting
