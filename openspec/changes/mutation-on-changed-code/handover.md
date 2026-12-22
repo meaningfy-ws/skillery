@@ -11,7 +11,7 @@ D-8 to D-17 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Accepted 2026-12-22 (owner's standing instruction, `evidence/acceptance.md`), close PR merged. Next:
+Accepted 2026-12-22 (owner's standing instruction, `evidence/acceptance.md`), close PR #847 merged. Next:
 the docs stage (decide docs owed), then the archive and the close-out (stage-loop.md, The close).
 
 ## Prompt
