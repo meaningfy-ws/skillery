@@ -51,7 +51,7 @@ Tasks 4.2 to 4.8, D-5, DEC-7, small 0: `git mv` the rule's two files to `quality
 delete `report-only; ` from its cell. Lane: `test_semgrep_rule_fixtures_pass[rules]`, local. Done
 when: Q passes.
 
-- [ ] 4.2 `mfy-test-without-assert`
+- [x] 4.2 `mfy-test-without-assert`
 - [ ] 4.3 `mfy-model-copy-update`
 - [ ] 4.4 `mfy-skip-without-issue`
 - [ ] 4.5 `mfy-contract-violation-caught`
