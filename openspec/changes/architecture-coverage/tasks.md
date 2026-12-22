@@ -73,7 +73,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
 
 ## 2. The page and the text
 
-- [ ] 2.1 Ship the node and component headers · D-3 · small 2
+- [x] 2.1 Ship the node and component headers · D-3 · small 2
   Files: `A/examples/nodes.csv`, `A/examples/components.csv`, `TC`
   Steps: `SHIPPED` in `test_template_headers_match_schema` gains both names.
   Impact: `scaffold.sh` copies `A`; `TPT`
