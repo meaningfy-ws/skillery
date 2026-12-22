@@ -4,9 +4,12 @@ CASES is `openspec/changes/generated-views/evidence/contract-cases.md`; the inva
 that change's design.
 """
 import contextlib
+import csv
 import importlib.util
 import io
+import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -232,6 +235,138 @@ def test_layers_line_names_each_kept_row_once(rows):
             if r["package"] and r["status"] in ("present", "planned")}
     root_folders = {"__main__", "entrypoints", "services", "adapters", "domain", "commons"}
     assert set(named) == root_folders | kept
+
+
+# ---- the contracts on a real scaffold, with the real import-linter (CASES) ---
+
+SCAFFOLD = ROOT / "skills/project-setup/scripts/scaffold.sh"
+COMPONENTS = "architecture/modules/architecture/examples/components.csv"
+# The names import-linter prints for the contracts that CASES names by section.
+PRINTED = {
+    "domain-no-io": "Domain layer has no I/O dependencies",
+    "layers": "layers:", "components": "components:", "component-layers": "component-layers:",
+    "orders-depends-on": "orders-depends-on:", "sales-depends-on": "sales-depends-on:",
+    "ship-depends-on": "ship-depends-on:", "commons-depends-on": "commons-depends-on:",
+}
+
+
+def comp(status: str, number: int, name: str = "", *depends_on: int) -> tuple:
+    return status, number, name, depends_on
+
+
+def p(*args) -> tuple:
+    return comp("present", *args)
+
+
+def planned(*args) -> tuple:
+    return comp("planned", *args)
+
+
+ONE = [p(1, "orders")]
+TWO = [p(1, "orders"), p(2, "billing", 1)]
+MOVE = [*TWO, planned(1, "sales")]
+NEW = [*TWO, planned(3, "ship", 1)]
+PASSES = None
+# (table, the modules written beside the scaffold, the contract broken or the text printed)
+CASES = {
+    1: (ONE, {"orders": ""}, PASSES),
+    2: ([planned(1, "orders")], {}, PASSES),
+    3: ([planned(1, "orders")], {"orders": ""}, PASSES),
+    4: (ONE, {"orders": "", "domain.bad": "services"}, "layers"),
+    5: (ONE, {"orders": "", "domain.bad": "http"}, "domain-no-io"),
+    6: (ONE, {"orders.domain": "http"}, "domain-no-io"),
+    7: (ONE, {"orders": "", "stray.py": ""}, "components"),
+    8: (TWO, {"orders": "", "billing": "orders"}, PASSES),
+    9: (TWO, {"orders": "billing", "billing": ""}, "orders-depends-on"),
+    10: ([*TWO, planned(1, "orders", 2)], {"orders": "billing", "billing": ""}, PASSES),
+    11: ([*TWO, planned(1, "", 2)], {"orders": "billing", "billing": ""}, PASSES),
+    12: ([*TWO, planned(2, "billing")], {"orders": "", "billing": "orders"}, PASSES),
+    13: (MOVE, {"orders": "", "billing": "orders"}, PASSES),
+    14: (MOVE, {"sales": "", "billing": "sales"}, PASSES),
+    15: (MOVE, {"orders": "sales", "sales": "", "billing": ""}, PASSES),
+    16: (MOVE, {"sales": "billing", "billing": ""}, "sales-depends-on"),
+    17: ([p(1, "orders"), p(2, "billing"), planned(4, "orders", 2)], {"orders": "billing", "billing": ""}, PASSES),
+    18: (NEW, {"orders": "", "billing": ""}, PASSES),
+    19: (NEW, {"orders": "", "billing": "", "ship": "orders"}, PASSES),
+    20: (NEW, {"orders": "", "billing": "", "ship": "billing"}, "ship-depends-on"),
+    21: (NEW, {"orders": "ship", "billing": "", "ship": ""}, "orders-depends-on"),
+    22: ([*TWO, p(5, "")], {"orders": "", "billing": ""}, PASSES),
+    23: (TWO, {"orders": ""}, "module shop.billing does not exist"),
+    24: (TWO, {"orders": "", "billing": "", "commons.bad": "orders"}, "commons-depends-on"),
+    25: (TWO, {"orders": "commons", "billing": ""}, PASSES),
+    26: ([*TWO, p(3, "commons")], {"orders": "commons", "billing": ""}, "orders-depends-on"),
+    27: ([p(1, "domain"), p(2, "orders", 1)], {"orders": "domain"}, PASSES),
+    28: ([p(1, "orders"), p(2, "billing")], {"orders": "", "billing.py": ""}, PASSES),
+    29: ([*TWO, p(3, "pay", 2)], {"orders": "", "billing": "orders", "pay": "billing"}, PASSES),
+    30: (ONE, {"orders.domain": "orders.services", "orders.services": ""}, "component-layers"),
+    31: (TWO, {"orders": "", "billing": "", "entrypoints.both": "orders billing"}, PASSES),
+    32: ([planned(1, "orders"), planned(2, "billing")], {}, PASSES),
+    33: ([planned(1, "orders")], {"orders.domain": "orders.services", "orders.services": ""}, "component-layers"),
+}
+
+
+@pytest.fixture(scope="module")
+def shop(tmp_path_factory) -> tuple[Path, dict[str, str]]:
+    """A scaffolded product, and an environment whose `uv run X` runs X beside this Python (D-8)."""
+    base = tmp_path_factory.mktemp("shop")
+    repo, stub = base / "repo", base / "bin/uv"
+    subprocess.run(["bash", str(SCAFFOLD), "-p", "shop", "-n", "Shop", "-a", "product", "--no-lock",
+                    "--no-docs", "--no-infra", "--target", str(repo), "--skip-existing"],
+                   check=True, capture_output=True, text=True)
+    stub.parent.mkdir()
+    stub.write_text(f'#!/bin/sh\nshift\ntool=$1\nshift\nexec "{Path(sys.executable).parent}/$tool" "$@"\n',
+                    encoding="utf-8")
+    stub.chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if k not in ("OVERWRITE", "MAKEFLAGS", "MAKEFILES")}
+    return repo, {**env, "PATH": f"{stub.parent}{os.pathsep}{env['PATH']}"}
+
+
+def add_module(repo: Path, name: str, imports: str) -> None:
+    """`a.b` is a package folder, `a.py` a plain module; `imports` names modules under shop."""
+    package = repo / "shop"
+    if name.endswith(".py"):
+        path = package / name
+    elif name in ("domain.bad", "commons.bad", "entrypoints.both"):
+        path = package / f"{name.replace('.', '/')}.py"
+    else:
+        path = package.joinpath(*name.split("."), "__init__.py")
+    for folder in reversed([f for f in path.parents if f.is_relative_to(package)]):
+        folder.mkdir(exist_ok=True)
+        (folder / "__init__.py").touch()
+    lines = [f"import {other}" if other == "http" else f"import shop.{other}" for other in imports.split()]
+    path.write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_contracts_on_a_scaffold(shop, tmp_path, case):
+    template, env = shop
+    rows, modules, expected = CASES[case]
+    repo = tmp_path / "repo"
+    shutil.copytree(template, repo)
+    table = repo / COMPONENTS
+    header = table.read_text(encoding="utf-8").splitlines()[0].split(",")
+    with table.open("a", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, header, restval="", lineterminator="\n")
+        for status, id_, name, depends_on in rows:
+            writer.writerow({"id": f"C-{id_}", "status": status, "package": f"shop.{name}" if name else "",
+                             "depends_on": " ".join(f"C-{other}" for other in depends_on)})
+    for name, imports in modules.items():
+        add_module(repo, name, imports)
+
+    for args in (["architecture-derive", "OVERWRITE=1"], ["check-architecture"]):
+        done = subprocess.run(["make", *args], cwd=repo, env=env, capture_output=True, text=True, check=False)
+        output = done.stdout + done.stderr
+        if args[0] == "architecture-derive":
+            assert done.returncode == 0, output
+
+    broken = [line for line in output.splitlines() if line.endswith("BROKEN")]
+    if expected is PASSES:
+        assert done.returncode == 0 and not broken, output
+    elif expected in PRINTED:
+        assert done.returncode != 0, output
+        assert any(line.startswith(PRINTED[expected]) for line in broken), output
+    else:
+        assert done.returncode != 0 and expected.lower() in output.lower(), output
 
 
 # ---- D-4: modes and exit codes ---------------------------------------------

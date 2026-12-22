@@ -39,7 +39,7 @@ so there are no `impact` lines.
   stale line and never prints `lint-imports`. `test_only_overwrite_1_replaces_a_hand_written_file`:
   `OVERWRITE` unset, `0`, `no`, and `yes` from the environment: exit not 0, the file unchanged.
   `test_derive_is_silent_without_rows`. `test_library_holds_the_script`.
-- [ ] 1.5 Prove the contracts with import-linter · D-1 · D-2 · D-8 · DEC-7 · DEC-8 · small 1
+- [x] 1.5 Prove the contracts with import-linter · D-1 · D-2 · D-8 · DEC-7 · DEC-8 · small 1
   Files: `TD`, `requirements-quality.txt`, `.github/workflows/validate.yml`
   Steps: `import-linter==2.16` in both files; `test_contracts_on_a_scaffold`, the 33 cases of CASES,
   each with `make architecture-derive OVERWRITE=1` and `make check-architecture`, D-8's stub `uv`.

@@ -20,7 +20,8 @@ jobs:
       # hypothesis: the scenario-runner tests import it; pinned as in requirements-quality.txt
       # linkml: the architecture-record tests need it; pinned (design D-10)
       # fermut: the mutation runner's tests; pinned as in requirements-quality.txt
-      - run: pip install pyyaml pytest pytest-xdist==3.8.0 jsonschema hypothesis==6.170.15 linkml==1.12.1 fermut==0.10.0
+      # import-linter: the generated import contracts are proved with it; pinned as in requirements-quality.txt
+      - run: pip install pyyaml pytest pytest-xdist==3.8.0 jsonschema hypothesis==6.170.15 linkml==1.12.1 fermut==0.10.0 import-linter==2.16
       - run: python -m tools.repo_lint
       # bundles/ is generated and committed: regenerate it and prove nothing changed (never hand-edited).
       - run: python -m tools.bundle_gen generate
