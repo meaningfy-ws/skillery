@@ -13,7 +13,7 @@ Impact by grep (GitNexus holds no function of this package): `view` ← `render`
 
 ## 1. Stage 1: the HTML page holds every feature
 
-- [ ] 1.1 Write the dependency graph from the view · D-1 · DEC-9 · small 25
+- [x] 1.1 Write the dependency graph from the view · D-1 · DEC-9 · small 25
   Files: `G`, `TG`
   Steps: a pinned text with two initiatives, an archived EPIC and an edge between lanes; a `"` in a title;
   an initiative without EPICs and the General section give no subgraph.
