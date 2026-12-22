@@ -62,6 +62,17 @@ What remains, by cause:
 Price missing and free deliverable were re-run in round 1 and still pass. The decision deliverable
 runs were not repeated after the fix.
 
+## Round 3, 2026-12-22, approved by the owner ("do the third fix round")
+
+Two edits: the unmarked line is out of the SoW template; the numbered reasons of the proposal
+template have a source slot. Ten headless runs followed, in `headless5/` of the scratchpad: proposal
+A once, proposal B three times, terms missing, no place known, price missing, free deliverable, and
+the decision deliverable on A and on B. Nine produced output; the third proposal B run ended on a
+progress message and gave no draft (the same happened once in round 2).
+
+**Not counted yet.** A second reader, not the builder, counts (a), (b) and (c) per draft and judges
+the two decision deliverable runs; the table goes here.
+
 ## Template fields (4.3)
 
 No run met a template field that did not fit. Not proposed to the owner yet.
