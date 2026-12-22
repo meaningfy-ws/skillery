@@ -46,7 +46,7 @@
   Steps: replace passages 24 to 27 of `inputs/price-texts-2026-12-22.md`; `make bundles`.
   Keep: the free→paid boundary and the questions' intent.
   Done when: none of the three contains "Proof of Value" or "Decision Package". Spec: "A file presents one package as the offer".
-- [ ] 3.9 Correct who owns the price and the ladder in `sales-qualification` (assumed) · D-6 · D-10 · small 6
+- [x] 3.9 Correct who owns the price and the ladder in `sales-qualification` (assumed) · D-6 · D-10 · small 6
   Files: `SKILL.md`, `references/value-equation.md`, `references/five-ps.md` in `skills/sales-qualification/`.
   Steps: replace passages 7 to 12 of `inputs/price-texts-2026-12-22.md`; `make bundles`.
   Keep: guarantees and bonuses *ask first*.
