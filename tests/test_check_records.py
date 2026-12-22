@@ -501,6 +501,7 @@ def assert_passes(arch: Path) -> None:
 NEW_RELATIONS = [
     ("components.csv", "C-1", "runs_on", "DN-1", "DN-9"),
     ("drivers.csv", "DR-3", "owned_by", "SH-1", "SH-9"),
+    ("contracts.csv", "CT-1", "guarded_by", "XC-1", "XC-9"),
 ]
 
 

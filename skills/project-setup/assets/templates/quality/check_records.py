@@ -37,6 +37,7 @@ RELATIONS = {
     "UseCase": {"refines": "UseCase"},
     "Component": {"depends_on": "Component", "runs_on": "Node"},
     "Decision": {"supersedes": "Decision"},
+    "Contract": {"guarded_by": "CrossCuttingRule"},
 }
 
 

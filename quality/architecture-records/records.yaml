@@ -70,6 +70,10 @@ slots:
     multivalued: true
   expectation:
     description: What the stakeholder expects of the architecture.
+  guarded_by:
+    description: The cross-cutting rules that guard access to the contract.
+    range: CrossCuttingRule
+    multivalued: true
   level:
     description: The C4 level the decision belongs to.
     range: Level
@@ -174,6 +178,7 @@ classes:
     description: An interface contract; its file is relative to the repository root.
     slots:
       - file
+      - guarded_by
     slot_usage:
       id:
         pattern: '^CT-[0-9]+$'

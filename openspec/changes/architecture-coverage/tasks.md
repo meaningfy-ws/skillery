@@ -25,7 +25,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   Files: `Y`, `Q/check_records.py`, `TC`
   Steps: `SCH#stakeholders`; cases `owned_by` and `S-1`; `test_stakeholder_needs_no_expectation`.
   Impact: IC
-- [ ] 1.3 Check `guarded_by` · DEC-5 · small 7
+- [x] 1.3 Check `guarded_by` · DEC-5 · small 7
   Files: `Y`, `Q/check_records.py`, `TC`
   Steps: `SCH#guard`; case `guarded_by`.
   Impact: IC
