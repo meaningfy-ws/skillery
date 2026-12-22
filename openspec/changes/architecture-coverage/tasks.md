@@ -124,7 +124,8 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   Steps: `evidence/acceptance-steps.md#set-up` to its end.
   Done when: 8 of 8, 5 of 5 and both builds with no message are recorded.
   Impact: none
-- [ ] 2.12 Keep both texts of the two shared requirements · D-6 · RISK-4 · small 0
+- [x] 2.12 Keep both texts of the two shared requirements · D-6 · RISK-4 · small 0
+  Not triggered, 2026-12-22: the living spec on `develop` does not name `screens.csv`; check again at archive.
   Trigger: `openspec/specs/architecture-records/spec.md` names `screens.csv` when this change is about to
   be archived. If not, tick it "not triggered".
   Files: `specs/architecture-records/spec.md`
