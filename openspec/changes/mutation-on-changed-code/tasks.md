@@ -38,7 +38,7 @@ called once, in the same script. 1.3 reads `_git`, `PACKAGE` of `<T>/tests/chang
 - [x] 2.2 Ledger row · D-5 · DEC-3 · small 1
   Files: `skills/epic-delivery/references/stage-loop.md`, `<x>`
   Done when: T-2, first red, passes.
-- [ ] 2.3 Reading a run · D-5 · DEC-3 · small 8
+- [x] 2.3 Reading a run · D-5 · DEC-3 · small 8
   Files: `skills/test-suite-care/references/measuring.md`, `<x>`
   Steps: T-4 red. Done when: T-4 passes; `make lint` green.
 - [ ] 2.4 `ADQ` reason · D-5 · DEC-9 · small 1
