@@ -334,6 +334,7 @@ scaffold_openspec() {
   keepdir "openspec/changes/archive" "Archived (completed) changes land here after /opsx:archive."
   # The use cases are the source of openspec/specs/ (make specs-project), so both exist together.
   render "$TPL/quality/project_specs.py"        "$TARGET/scripts/quality/project_specs.py"
+  render "$TPL/quality/flip_records.py"         "$TARGET/scripts/quality/flip_records.py"
   keepdir "architecture/use-cases" "One folder per White use case: <name>/spec.md. Then make specs-project."
   # Copy the meaningfy schema PINNED from this skill's assets (skillery's openspec/schemas/meaningfy
   # links here; the pin is OPENSPEC_PIN, kept in sync with skillery's openspec/openspec-version.txt).
@@ -445,6 +446,7 @@ render "$TPL/project/CHANGELOG.md.tmpl"       "$TARGET/CHANGELOG.md"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_contracts.py"  "$TARGET/scripts/quality/check_contracts.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_port_contracts.py" "$TARGET/scripts/quality/check_port_contracts.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_test_integrity.py" "$TARGET/scripts/quality/check_test_integrity.py"
+[[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_fit.py"         "$TARGET/scripts/quality/check_fit.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_records.py"    "$TARGET/scripts/quality/check_records.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/render_records.py"   "$TARGET/scripts/quality/render_records.py"
 

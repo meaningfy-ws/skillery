@@ -86,7 +86,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
 
 ## 3. The fit check and the wiring
 
-- [ ] 3.1 Check that a development change keeps to its kind · D-6 · DEC-6 · small 70
+- [x] 3.1 Check that a development change keeps to its kind · D-6 · DEC-6 · small 70
   Relies on: A-1, A-4
   Files: `S/check_fit.py`, `tests/test_check_fit.py`
   Steps: one test per row of the outline "The fit of a change" (`specs/source-changes/spec.md`);
@@ -94,14 +94,14 @@ Impact, 2026-12-22, upstream, per edited symbol:
   silent; an archived change is silent); `test_fit_errors` (no kind, a misspelt one, unknown BASE: exit
   2; a kind after a two-line comment is read). Red; D-6.
   Done when: they pass.
-- [ ] 3.2 Wire the targets and the tier row · D-7 · DEC-5 · DEC-7 · small 12
+- [x] 3.2 Wire the targets and the tier row · D-7 · DEC-5 · DEC-7 · small 12
   Relies on: A-6 (tier row `specs`)
   Files: `MK`, `skills/assurance-profile/assets/tiers.tsv`, `tests/test_assurance_profile.py`
   Steps: `test_fit_levels_by_tier`: `check-fit` in no list at Script, advisory at Standard, enforced
   at Critical; `test_records_targets`: `check-fit` and `records-flip` are targets and `check-records`
   passes `openspec/changes`. Red; D-7.
   Keep: `test_every_make_target_is_a_makefile_target`. Done when: they pass.
-- [ ] 3.3 Install the two scripts · D-7 · DEC-5 · DEC-6 · small 2
+- [x] 3.3 Install the two scripts · D-7 · DEC-5 · DEC-6 · small 2
   Relies on: A-2
   Files: `SC`, `TPT`
   Steps: `test_source_scripts_installed`: a Standard product and library hold `check_fit.py` and

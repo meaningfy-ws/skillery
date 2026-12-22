@@ -472,7 +472,7 @@ def test_check_all_runs_separate_targets_in_parallel(tmp_path):
     checks, advisory = _registry_lists("standard")  # INV-2: no flag renders the Standard column
     assert _list_of(rendered, "CHECKS") == checks
     assert _list_of(rendered, "ADVISORY") == advisory
-    assert advisory == ["check-port-contracts"]  # DEC-6: advisory at Standard
+    assert advisory == ["check-port-contracts", "check-fit"]  # DEC-6, DEC-7: advisory at Standard
     assert _registry_lists("critical")[0].index("check-port-contracts") == \
         _registry_lists("critical")[0].index("check-architecture") + 1  # enforced after layers
     for name in checks + advisory:
@@ -1122,6 +1122,28 @@ def test_test_queue_is_accepted_for_a_python_archetype(tmp_path, archetype):
         cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
     )
     assert done.returncode == 0, done.stdout + done.stderr
+
+
+# ---- source-changes 3.3: the fit check and the archive step are installed (D-7) ----------------
+
+
+@needs_make
+def test_source_scripts_installed(tmp_path):
+    for name, archetype, tier, expected in (
+        ("product", "product", "standard", {"check_fit.py", "flip_records.py"}),
+        ("library", "library", "standard", {"check_fit.py", "flip_records.py"}),
+        ("docs", "doc-only", None, {"flip_records.py"}),
+        ("script", "product", "script", {"check_fit.py"}),
+    ):
+        target = tmp_path / name
+        done = _assure(target, *(("--assurance", tier) if tier and tier != "standard" else ()), archetype=archetype)
+        assert done.returncode == 0, done.stdout + done.stderr
+        quality = target / "scripts/quality"
+        assert {s for s in ("check_fit.py", "flip_records.py") if (quality / s).is_file()} == expected, name
+    flipped = subprocess.run(["make", "records-flip", "CHANGE=add-cache"], cwd=tmp_path / "product",
+                             capture_output=True, text=True, check=False)
+    assert flipped.returncode != 0
+    assert "records-flip: add-cache is not archived" in flipped.stderr
 
 
 # ---- assurance-profile 2.2: the --assurance flag, its refusals, a malformed registry -----------

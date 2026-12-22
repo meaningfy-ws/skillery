@@ -1,17 +1,17 @@
-# Hand-over: source-changes, after stage 2
+# Hand-over: source-changes, after stage 3
 
 ## Done
-Stage 2 (tasks 2.1 and 2.2, the archive step and the claimed row), PR #860 (merged by the merge command after this note).
-Merged PRs of this EPIC: #858, #860.
+Stage 3 (tasks 3.1 to 3.3, the fit check, the wiring and the install; 3.4 waits for the registry file `C` on develop), PR #863 (merged by the merge command after this note).
+Merged PRs of this EPIC: #858, #860, #863.
 
 ## Decided since the PLAN
-D-1, D-2 (evidence/decisions-log.md, Delivery decisions). Findings under the floor, stages 1 and 2: issue #859.
+D-1 to D-3 (evidence/decisions-log.md, Delivery decisions). Findings under the floor, stages 1 and 2: issue #859 (stage 3: none).
 
 ## Open
 none
 
 ## Next
-Stage 3, task 3.1. Read first: tasks.md §3, design.md D-6 and D-7, specs/source-changes/spec.md.
+Stage 4, task 4.1 (tasks 3.4 and 4.9 run in the commit that follows, once `C` is on develop). Read first: tasks.md §4, design.md D-10, specs/source-changes/spec.md.
 
 ## Prompt
-On feature/source-changes: Start on sonnet (guardrails §5). Act as the roadmap lead. Deliver stage 3 of openspec/changes/source-changes from handover.md.
+On feature/source-changes: Start on sonnet (guardrails §5). Act as the roadmap lead. Deliver stage 4 of openspec/changes/source-changes from handover.md.

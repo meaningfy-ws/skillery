@@ -304,7 +304,7 @@ check-integrity: ## Check that no test, scenario, contract or gate was weakened 
 
 check-records: quality-fetch ## Check the architecture record tables against their schema
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the architecture records$(END_BUILD_PRINT)"
-	@ uv run python scripts/quality/check_records.py architecture $(QUALITY_DIR)/architecture-records/records.yaml
+	@ uv run python scripts/quality/check_records.py architecture $(QUALITY_DIR)/architecture-records/records.yaml openspec/changes
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The architecture records pass$(END_BUILD_PRINT)"
 
 RECORDS_BASE ?= https://example.org/<<PROJECT_SLUG>>/architecture/
@@ -325,6 +325,16 @@ check-specs: ## Check that openspec/specs/ is the projection of the use cases
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the specs$(END_BUILD_PRINT)"
 	@ python3 scripts/quality/project_specs.py architecture openspec --check
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The specs match the use cases$(END_BUILD_PRINT)"
+
+.PHONY: check-fit records-flip
+
+check-fit: ## Check that a development change does not edit the architecture source (CHANGE=<id>)
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the fit of the change$(END_BUILD_PRINT)"
+	@ python3 scripts/quality/check_fit.py $(BASE) $(CHANGE)
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The change keeps to its kind$(END_BUILD_PRINT)"
+
+records-flip: ## Make the planned records of an archived change present (CHANGE=<id>)
+	@ python3 scripts/quality/flip_records.py "$(CHANGE)" architecture/modules/architecture/examples openspec/changes
 
 .PHONY: check-profile
 
