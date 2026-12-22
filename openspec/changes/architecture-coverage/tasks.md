@@ -94,7 +94,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   Files: `skills/architecture/SKILL.md`, `TX`
   Steps: `TXT#architecture-skill`, cut 1 with it; `test_skill_names_the_record_kinds_and_the_risk_rule`.
   Impact: none, prose
-- [ ] 2.6 Say when the rows are written · D-5 · DEC-4 · DEC-9 · small 9
+- [x] 2.6 Say when the rows are written · D-5 · DEC-4 · DEC-9 · small 9
   Files: `skills/architecture/references/architecture-index-page.md`,
   `skills/architecture/references/business-requirements-to-architecture.md`, `TX`
   Steps: `TXT#architecture-skill`, cuts 2 to 6 first; `test_references_name_the_new_cells`.
