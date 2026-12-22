@@ -8,7 +8,19 @@ from pathlib import Path
 
 import rdflib
 
-from tests.test_check_records import FIXTURE, SCHEMA, append, copy_set, new_driver, read_table, table, write_table
+from tests.test_check_records import (
+    FIXTURE,
+    SCHEMA,
+    append,
+    change,
+    copy_set,
+    new_driver,
+    new_row,
+    read_table,
+    table,
+    write_rows,
+    write_table,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "skills/project-setup/assets/templates/quality/render_records.py"
@@ -37,6 +49,25 @@ def test_rdf_answers_driver_without_decision(tmp_path):
     _, rows = read_table(FIXTURE, "drivers.csv")
     assert found == {BASE + r["id"] for r in rows if not r["shapes"]}
     assert (rdflib.URIRef(BASE + "DR-2"), ARCH.shapes, rdflib.URIRef(BASE + "ADR-0001")) in graph
+
+
+def test_rdf_holds_the_new_relations(tmp_path):
+    arch = copy_set(tmp_path)
+    write_rows(arch, "nodes.csv", new_row("DN-1", environment="production"))
+    write_rows(arch, "stakeholders.csv", new_row("SH-1", expectation="Restarts without data loss"))
+    change(arch, "components.csv", "C-1", runs_on="DN-1")
+    change(arch, "contracts.csv", "CT-1", guarded_by="XC-1")
+    change(arch, "drivers.csv", "DR-5", owned_by="SH-1", priority="1")
+    change(arch, "risks.csv", "RK-1", kind="risk", priority="1", measure="Restore from the daily backup",
+           concerns="C-1", mitigated_by="XC-1")
+    out = tmp_path / "records.ttl"
+    result = render(arch, out)
+    assert (result.stderr, result.returncode) == ("", 0)
+    graph = graph_of(out)
+    for subject, slot, target in (("C-1", "runs_on", "DN-1"), ("DR-5", "owned_by", "SH-1"),
+                                  ("CT-1", "guarded_by", "XC-1"), ("RK-1", "concerns", "C-1"),
+                                  ("RK-1", "mitigated_by", "XC-1")):
+        assert (rdflib.URIRef(BASE + subject), ARCH[slot], rdflib.URIRef(BASE + target)) in graph, slot
 
 
 def test_rdf_one_node_per_id(tmp_path):

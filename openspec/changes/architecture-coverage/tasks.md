@@ -40,7 +40,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   `test_appended_risk_dangling_fails`, `test_appended_risks_dangling_fail`.
   Keep: `RELATIONS` holds one string per slot; the script names no id prefix.
   Impact: IC; `dangling_references` is called by `check` only
-- [ ] 1.6 Render the two tables and five relations · DEC-2 · small 2
+- [x] 1.6 Render the two tables and five relations · DEC-2 · small 2
   Files: `Q/render_records.py`, `TR`
   Steps: `SCH#rdf`; `test_rdf_holds_the_new_relations`: a copy with the rows of `SCH#sample-rows` gives a
   triple per relation. Red with a `KeyError`; so before 1.9 adds `nodes.csv` to `F`.
