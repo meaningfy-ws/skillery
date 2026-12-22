@@ -10,27 +10,27 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
 
 ## 1. The form and the projection
 
-- [ ] 1.1 Write the INV-1 checker · D-2 · D-8 · DEC-3 · small 0
+- [x] 1.1 Write the INV-1 checker · D-2 · D-8 · DEC-3 · small 0
   Files: `FORM`
   Steps: write `test_inv1_checker_finds_breaks` (INV-1's three breaks; a valid text); red; write
   `inv1_violations(text)`.
   Done when: it passes.
 
-- [ ] 1.2 Write the INV-2 checker · D-8 · DEC-12 · small 0
+- [x] 1.2 Write the INV-2 checker · D-8 · DEC-12 · small 0
   Files: `FORM`
   Steps: write `test_inv2_checker_finds_breaks` on `tmp_path` trees (a requirement with no row; a
   present row naming a missing file; a present row whose file lacks its requirement; a valid tree
   with a planned row not yet in the file); red; write `inv2_violations(root)`.
   Done when: it passes.
 
-- [ ] 1.3 Add the form checker and the fixture's use case file · D-1 · D-8 · DEC-1 · DEC-4 · small 0
+- [x] 1.3 Add the form checker and the fixture's use case file · D-1 · D-8 · DEC-1 · DEC-4 · small 0
   Files: `U`, `FORM`
   Steps: write `test_form_checker_finds_breaks` (each break D-8 lists) and `test_fixture_is_valid`
   (the three checkers are empty on `U` and `F`); red; write `form_violations(text)` and `U`: D-1's
   text with D-8's `UC-W1.E3a` and `UC-B1.1`, titles as in the rows.
   Keep: the rows. Done when: they and `tests/test_check_records.py` pass.
 
-- [ ] 1.4 Write the projection · D-4 · DEC-13 · small 70
+- [x] 1.4 Write the projection · D-4 · DEC-13 · small 70
   Files: `T/quality/project_specs.py`, `PROJ`
   Steps: tests first, for the default mode: one per state of the design's table (stale twice: use case
   edited; marker absent, equal text; foreign with `UC-` headers and no row); a conflict beside a
@@ -38,13 +38,13 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   the mode.
   Done when: they pass.
 
-- [ ] 1.5 Check the copies · D-4 · DEC-13 · small 10
+- [x] 1.5 Check the copies · D-4 · DEC-13 · small 10
   Files: `T/quality/project_specs.py`, `PROJ`
   Steps: tests first: `--check` is silent on fresh, exits 1 with the line of each other state, notes
   foreign with exit 0, and writes nothing. Then the mode.
   Done when: they pass.
 
-- [ ] 1.6 Absorb an archived change · D-4 · DEC-13 · small 30
+- [x] 1.6 Absorb an archived change · D-4 · DEC-13 · small 30
   Files: `T/quality/project_specs.py`, `PROJ`
   Steps: tests first: merged and new reach the use case folder without the marker and `--check` then
   passes; a lost scenario id is printed; an open, unknown or empty change writes nothing; a merged
