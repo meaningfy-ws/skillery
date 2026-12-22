@@ -30,19 +30,19 @@ D-5; done when `semgrep scan --test` (1.185.0), Q and `make lint` pass.
 
 ## 3. Stage 3: make gates
 
-- [ ] 3.1 Edge pass · D-3 · DEC-9 · small 6
+- [x] 3.1 Edge pass · D-3 · DEC-9 · small 6
   Files: `Makefile.tmpl`, P, C`principles-and-anti-patterns.md`. Tests (Ruff): complexity 6 fails
   in `adapters/`, passes in `services/`.
-- [ ] 3.2 `check-features` · D-4 · DEC-13 · small 10
+- [x] 3.2 `check-features` · D-4 · DEC-13 · small 10
   Files: `Makefile.tmpl`, `tiers.tsv`, P. Tests, a stub `PYTEST` printing S1's lines: unbound
   scenario and `ERROR` fail with one line; the example passes silent; a crash fails. Done when: P
   and `tests/test_assurance_profile.py` pass.
-- [ ] 3.3 Cells of rule 15 and `CC-LSP` · D-5 · DEC-15 · small 0
+- [x] 3.3 Cells of rule 15 and `CC-LSP` · D-5 · DEC-15 · small 0
   Files: C. Done when: Q passes.
 
 ## 4. Stage 4: trial and gate
 
-- [ ] 4.1 Trial, by the lead · D-5 · DEC-7 · small 0
+- [x] 4.1 Trial, by the lead · D-5 · DEC-7 · small 0
   `semgrep scan --metrics=off --config quality/semgrep/report-only` on the project of closing round
   Q5; `evidence/trial-run.md`: each finding true or false. A false one: a rule fix and an `# ok:`
   case; still wrong at the close: report-only (RISK-6).
@@ -51,19 +51,19 @@ Tasks 4.2 to 4.8, D-5, DEC-7, small 0: `git mv` the rule's two files to `quality
 delete `report-only; ` from its cell. Lane: `test_semgrep_rule_fixtures_pass[rules]`, local. Done
 when: Q passes.
 
-- [ ] 4.2 `mfy-test-without-assert`
-- [ ] 4.3 `mfy-model-copy-update`
-- [ ] 4.4 `mfy-skip-without-issue`
-- [ ] 4.5 `mfy-contract-violation-caught`
-- [ ] 4.6 `mfy-model-not-on-strict-base`
-- [ ] 4.7 `mfy-adapter-built-in-service`
-- [ ] 4.8 `mfy-io-in-domain`
-- [ ] 4.9 Region and counts · D-5 · DEC-3 · DEC-5 · small 25
+- [x] 4.2 `mfy-test-without-assert`
+- [x] 4.3 `mfy-model-copy-update`
+- [x] 4.4 `mfy-skip-without-issue`
+- [x] 4.5 `mfy-contract-violation-caught`
+- [x] 4.6 `mfy-model-not-on-strict-base`
+- [x] 4.7 `mfy-adapter-built-in-service` (kept report-only, D-12)
+- [x] 4.8 `mfy-io-in-domain` (kept report-only, D-12)
+- [x] 4.9 Region and counts · D-5 · DEC-3 · DEC-5 · small 25
   Files: `skills/meaningfy-code-review/SKILL.md`, Q (INV-3, INV-4). Done when: both pass; the file
   smaller and C no larger than at the start (planned -42, -51).
-- [ ] 4.10 Lists · DEC-16 · small 0
+- [x] 4.10 Lists · DEC-16 · small 0
   Files: `quality/README.md` (seven rows), `docs/development/quality.md` (end date), `CHANGELOG.md`.
-- [ ] 4.11 Scaffold probe, by the lead · INV-5 · small 0
+- [x] 4.11 Scaffold probe, by the lead · INV-5 · small 0
   `evidence/scaffold-probe.md`: a fresh skeleton, the tree's `quality/` as `.quality/`, `make install
   check-all`, exit 0.
 

@@ -1,18 +1,18 @@
 ## MODIFIED Requirements
 
 ### Requirement: Every Meaningfy Semgrep rule has a fixture test
-A Meaningfy Semgrep rule SHALL have the id prefix `mfy-`, SHALL cite in its message the owner of
-what it checks (a catalogue entry id, a testing checklist item, an entry id of `design-by-contract`,
-or for the suppression rule the suppression convention of `project-setup`), SHALL carry in its
-message the text of the rule it checks and the fix in one sentence, and SHALL ship with a fixture
-file beside it that marks at least one bad case (`ruleid:`) and one good case (`ok:`). A rule file
-SHALL end in `.yaml`; a `.yml` file under `quality/semgrep/` SHALL be refused.
-The fixture check SHALL need no Semgrep installation (harden-checks-and-tests DEC-15, design D-3,
-D-8, D-40; rules-to-checks DEC-10, DEC-19).
+A Meaningfy Semgrep rule SHALL have the id prefix `mfy-`, SHALL carry in its message the text of the
+rule it checks and the fix in one sentence, and SHALL ship with a fixture file beside it that marks
+at least one bad case (`ruleid:`) and one good case (`ok:`) (harden-checks-and-tests DEC-15, design
+D-3, D-8, D-40; rules-to-checks DEC-10).
 
 #### Scenario: A rule file with another extension
 - **WHEN** a change adds `quality/semgrep/rules/mfy-x.yml`
 - **THEN** `make validate` fails, naming the file
+
+#### Scenario: A rule that cites the contract entries
+- **WHEN** `mfy-contract-violation-caught` cites `design-by-contract:AP-CONTRACT-WEAKENED` in its message
+- **THEN** the message form is accepted and `make validate` stays green
 
 #### Scenario: A Semgrep rule without a fixture
 - **WHEN** a rule file under `quality/semgrep/` has no fixture file beside it
@@ -26,11 +26,24 @@ D-8, D-40; rules-to-checks DEC-10, DEC-19).
 - **WHEN** a rule is edited so that it no longer flags its `ruleid:` line, and Semgrep is installed
 - **THEN** the local `make validate` fails, naming the rule
 
-#### Scenario: A rule that cites the contract entries
-- **WHEN** `mfy-contract-violation-caught` cites `design-by-contract:AP-CONTRACT-WEAKENED` in its message
+## ADDED Requirements
+
+### Requirement: A Meaningfy rule cites the owner of what it checks
+A Meaningfy Semgrep rule SHALL cite in its message the owner of what it checks: a catalogue entry
+id, a testing checklist item, an entry id of `design-by-contract`, or for the suppression rule the
+suppression convention of `project-setup`.
+
+#### Scenario: A rule that cites a checklist item
+- **WHEN** a rule's message cites testing checklist item 17
 - **THEN** the message form is accepted and `make validate` stays green
 
-## ADDED Requirements
+### Requirement: Rule files end in yaml and the fixture check needs no Semgrep
+A rule file SHALL end in `.yaml`; a `.yml` file under `quality/semgrep/` SHALL be refused. The
+fixture check SHALL need no Semgrep installation (rules-to-checks DEC-19).
+
+#### Scenario: A fixture check on a machine without Semgrep
+- **WHEN** `make validate` runs where Semgrep is not installed
+- **THEN** the fixture check still runs and passes for a rule with a good and a bad case
 
 ### Requirement: A new Meaningfy rule gates after a trial on a real project
 A new Meaningfy Semgrep rule SHALL start in `quality/semgrep/report-only/`, SHALL be run on one real

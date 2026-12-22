@@ -110,6 +110,17 @@ development
 
 - The four items of the solution outline; files per `tasks.md`; proof per the spec scenarios.
 
+### As delivered
+
+- PRs #811, #815, #820, #821 (stages 1 to 4); acceptance #822, accepted 2026-12-22.
+- Trial on skillery itself (D-9, the open input of DEC-7). Five rules moved to `rules/`; the end
+  dates of the report-only rules are set.
+- Not got: `mfy-adapter-built-in-service` and `mfy-io-in-domain` stay report-only (D-12), because
+  skillery has no `services/` or `domain/` layer to prove them on; their entries
+  (`BP-INJECT-ADAPTERS`, `CC-DIP`, `AP-IO-IN-MODELS`) stay partial and the spec deltas say so. The
+  success measure holds: review-only share 13 of 22 and 19 of 40 (D-11).
+- Archive wording: three over-long requirements split with no change of meaning (D-13).
+
 ## Capabilities
 
 ### New Capabilities

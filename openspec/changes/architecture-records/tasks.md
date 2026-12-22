@@ -154,7 +154,7 @@ lines outside tests and docs.
 
 ## 4. Skills and docs
 
-- [ ] 4.1 Name the records in `architecture` · DEC-4 · DEC-11 · DEC-15 · small 15
+- [x] 4.1 Name the records in `architecture` · DEC-4 · DEC-11 · DEC-15 · small 15
   Files: `skills/architecture/SKILL.md`, `skills/architecture/references/architecture-index-page.md`,
   `CHANGELOG.md`
   Steps: measure the skill's total; add one rule (records are rows of the `architecture/` tables
@@ -166,7 +166,7 @@ lines outside tests and docs.
   at most 24,536 bytes, `grep -c "make check-records"` and `grep -c "Enterprise Architect"` on
   `skills/architecture/SKILL.md` each give at least 1 (both 0 on 2026-12-21; the spec's "The
   skill names the source"), and `make lint` passes.
-- [ ] 4.2 Edit the `architecture` row of the table of homes · DEC-11 · small 5
+- [x] 4.2 Edit the `architecture` row of the table of homes · DEC-11 · small 5
   Files: `skills/living-specification/SKILL.md`
   Steps: `wc -c` the body; in *Homes today*, the `architecture` row names the seven table kinds as
   record tables checked by `make check-records`, no folder path (the owning skill holds it); in
@@ -178,7 +178,7 @@ lines outside tests and docs.
 
 ## 5. Acceptance
 
-- [ ] 5.1 Run the demo · DEC-6 · DEC-13 · small 0
+- [x] 5.1 Run the demo · DEC-6 · DEC-13 · small 0
   Files: `tests/manual/architecture-records.feature` (from `features/`), `evidence/acceptance.md`,
   `evidence/decisions-log.md`
   Steps: copy the `@manual` feature to `tests/manual/`; run its scenarios: scaffold a Standard sample `s` in `/tmp`; build its site with Antora 3.1 and

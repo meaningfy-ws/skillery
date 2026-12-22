@@ -11,6 +11,9 @@ ICON_PROGRESS = [-]
 # No-src layout: the top-level package lives at the repo root.
 REPO_ROOT    = $(shell pwd)
 PACKAGE_NAME = <<PACKAGE>>
+# The Ruff C901 ceiling on entrypoints/ and adapters/ (the root pass keeps its own). An existing
+# repository sets it to its highest edge complexity and lowers it per refactor.
+EDGE_MAX_COMPLEXITY ?= 5
 TEST_PATH    = $(REPO_ROOT)/tests
 BASE        ?= develop
 BUILD_PATH   = $(REPO_ROOT)/dist
@@ -134,7 +137,7 @@ pre-commit: ## Run pre-commit hooks on all files
 # Validation — non-mutating targets
 #-----------------------------------------------------------------------------
 .PHONY: validate-spine lint typecheck check-architecture test test-unit test-feature test-e2e test-integration
-.PHONY: check-port-contracts test-characterisation test-fast test-changed profile-tests
+.PHONY: check-port-contracts check-features test-characterisation test-fast test-changed profile-tests
 
 validate-spine: ## Validate the openspec/ spine (openspec validate --strict)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Validating the spine$(END_BUILD_PRINT)"
@@ -144,6 +147,8 @@ validate-spine: ## Validate the openspec/ spine (openspec validate --strict)
 lint: ## Run Ruff linting checks
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running Ruff checks$(END_BUILD_PRINT)"
 	@ uv run ruff check $(PACKAGE_NAME) $(TEST_PATH)
+	@ edges=$$(find $(PACKAGE_NAME) -type d \( -name entrypoints -o -name adapters \)); [ -z "$$edges" ] \
+	  || uv run ruff check --select C901 --config 'lint.mccabe.max-complexity = $(EDGE_MAX_COMPLEXITY)' $$edges
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Ruff checks passed$(END_BUILD_PRINT)"
 
 typecheck: ## Run mypy type checks
@@ -191,6 +196,11 @@ test-characterisation: ## Run the golden-file pins of a modernisation only
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running characterisation tests$(END_BUILD_PRINT)"
 	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "characterisation$(NOT_QUARANTINE)"
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Characterisation tests passed$(END_BUILD_PRINT)"
+
+check-features: ## Check that each feature scenario is bound to a test (pytest-bdd)
+	@ [ ! -d $(TEST_PATH)/feature ] || { out=$$($(PYTEST) $(TEST_PATH)/feature -q -p no:cacheprovider \
+	  --generate-missing --feature $(TEST_PATH)/feature 2>&1) || { echo "$$out"; exit 1; }; \
+	  bad=$$(echo "$$out" | grep -E '^(Scenario "|ERROR )'); [ -z "$$bad" ] || { echo "$$bad"; exit 1; }; }
 
 test-fast: ## Developer lane: unit and feature tests, no slow ones, no coverage (CI still runs all)
 	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "(unit or feature) and not slow$(NOT_QUARANTINE)"

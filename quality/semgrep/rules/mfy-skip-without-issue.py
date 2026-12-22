@@ -55,3 +55,17 @@ def test_good_skipif():
 def test_good_importorskip():
     # ok: mfy-skip-without-issue
     pytest.importorskip("rdflib")
+
+
+def test_good_runtime_skip_in_if():
+    if no_tool():
+        # ok: mfy-skip-without-issue
+        pytest.skip("tool missing")
+
+
+def test_good_runtime_skip_in_except():
+    try:
+        use_tool()
+    except ImportError:
+        # ok: mfy-skip-without-issue
+        pytest.skip("tool missing")

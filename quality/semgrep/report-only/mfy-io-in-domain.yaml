@@ -22,3 +22,5 @@ rules:
         - "**/domain/**"
         - "**/models/**"
         - "**/mfy-io-in-domain.py"
+      exclude:
+        - "**/tests/**"

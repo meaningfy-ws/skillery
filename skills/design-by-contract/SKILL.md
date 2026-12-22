@@ -52,7 +52,7 @@ The four entries this skill owns; `cosmic-python` owns the rest of the catalogue
 | `BP-CONTRACT-AT-PORT` | The abstract port carries the pre- and postconditions, in `icontract.DBC`; its fake and its adapter inherit them. | review only, because placement is a judgement |
 | `BP-INVARIANT-IN-MODEL` | An invariant of one aggregate is a model validator on the strict base, not a service contract. | review only, because the home is a judgement |
 | `BP-COMMAND-QUERY` | A function changes state or returns a value; a contract condition calls queries only. | review only, because side effects need a reader |
-| `AP-CONTRACT-WEAKENED` | A contract is removed or loosened with no decision id. | make `check-integrity`; Semgrep `mfy-contract-violation-caught` (partial: report-only) |
+| `AP-CONTRACT-WEAKENED` | A contract is removed or loosened with no decision id. | make `check-integrity`; Semgrep `mfy-contract-violation-caught` (partial: a weakened condition is reviewed) |
 
 ## Assets
 
