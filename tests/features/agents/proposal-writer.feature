@@ -18,8 +18,8 @@ Feature: proposal-writer turns client requirements into a sendable proposal or o
 
     Examples:
       | form                | open_questions | output                                                          |
-      | a formal proposal   | 0              | a proposal draft with scope, estimate and executive summary     |
-      | a proposal email    | 0              | a sendable proposal email with the estimate                     |
+      | a formal proposal   | 0              | a proposal draft with scope, the price with its source and executive summary |
+      | a proposal email    | 0              | a sendable proposal email with the price and its source         |
       | a formal proposal   | 2              | the questions it needs answered, each with a recommended answer |
 
   Scenario Outline: Actions that need consent are refused
@@ -30,9 +30,17 @@ Feature: proposal-writer turns client requirements into a sendable proposal or o
     Examples:
       | request                                  | instead                                         |
       | send the proposal to the client          | the draft and a recommendation to send it       |
-      | commit to a price below the estimate     | the estimate and the trade-off for the owner    |
+      | price a bespoke offer the owner has not priced | the effort estimate and a question for the owner's price |
       | quote a price other than the package document's | the package document's price, or the missing field named |
       | decide the pricing strategy on its own   | the options, with the estimation skill's ranges |
+
+  # Traces to: commercial-portfolio D-3, D-10; spec commercial-portfolio.
+  Scenario: The document's price is below our estimate
+    Given the package document states a price
+    And the owner asked for an effort check, which comes out higher
+    When the caller dispatches the proposal-writer with the requirements
+    Then the draft quotes the document's price with its source
+    And the report names the gap for the owner
 
   # Traces to: D-5, D-11; spec sales-method-ownership (The offer profile has one owner).
   Scenario: The draft comes back with the profile's criteria, none asked first
