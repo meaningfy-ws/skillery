@@ -25,6 +25,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - skills now read a commercial package from a document you name instead of stating package facts themselves (`proposal-writing`, `decision-package`, `semantic-consulting-coach`); copy `offering-template.md` to where your offerings live and fill it in.
 - design-by-contract: a builder places a contract for an `INV-` row or a port in the right form and layer (`design-by-contract`, in `meaningfy-building`).
 
+### Changed
+
+- the PLAN of an EPIC may exceed the byte budget of its appetite by up to 20%; `make lint` fails only above that (`clarity-gate`, rule P-0018).
+
 ### Fixed
 
 - roadmap lead: a gated EPIC whose spike was ticked at planning and has no hand-over yet is resumed at its first open task instead of holding the live cap with no item.

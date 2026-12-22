@@ -333,7 +333,8 @@ from the appetite in its `proposal.md`: `TINY` 6 KB, `SMALL` 14 KB, `MEDIUM` 22 
 `VERY LARGE` 44 KB (KB = 1024 raw bytes). `inputs/`, `evidence/` and `specs/` SHALL NOT count. The
 budgets SHALL be read from `skills/clarity-gate/assets/change-budgets.json`. The appetite SHALL be
 parsed as the navigator's `appetiteOf` does: the workflow appetite names, longest match first, on the
-first paragraph under `## Appetite`. `make lint` SHALL fail on an active change over budget or with an
+first paragraph under `## Appetite`. A change MAY exceed its budget by up to 20% (rule P-0018).
+`make lint` SHALL fail on an active change more than 20% over budget or with an
 unparseable appetite, and no exempt list SHALL exist. Changes listed in
 `openspec/changes/.lean-migration-pending` SHALL be skipped while that file exists; a listed id with no active folder SHALL be ignored. Every task in
 `tasks.md` SHALL cite a `D-n` or `DEC-n` id, which the plan lint resolves; a slug anchor
@@ -345,8 +346,12 @@ naming this change's risk; fewer rows SHALL pass with a one-line reason (lean-sh
 DEC-5, DEC-8; D-1, D-2, D-4).
 
 #### Scenario: A MEDIUM change over budget
-- **WHEN** an active `MEDIUM` change has 23 KB in `proposal.md`, `design.md` and `tasks.md` together
+- **WHEN** an active `MEDIUM` change has 27 KB in `proposal.md`, `design.md` and `tasks.md` together
 - **THEN** `make lint` fails and names the change, its appetite and the 22 KB budget
+
+#### Scenario: A MEDIUM change within the 20% tolerance
+- **WHEN** an active `MEDIUM` change has 26 KB in `proposal.md`, `design.md` and `tasks.md` together
+- **THEN** `make lint` passes the budget check
 
 #### Scenario: An archived change over budget
 - **WHEN** an archived change has a `design.md` of 20 KB
@@ -408,7 +413,7 @@ blocking (lean-shaping-planning DEC-5, DEC-8; D-2, D-3).
 - **THEN** `make lint` fails naming `tasks.md`, the line and the unresolved id
 
 #### Scenario: An over-budget change
-- **WHEN** an active `LARGE` change holds 33 KB in `proposal.md`, `design.md` and `tasks.md`
+- **WHEN** an active `LARGE` change holds 39 KB in `proposal.md`, `design.md` and `tasks.md`
 - **THEN** `make lint` fails naming the change and the 32 KB budget
 
 #### Scenario: A foreign id
