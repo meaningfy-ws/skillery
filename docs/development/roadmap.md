@@ -11,12 +11,6 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 - cross-check 2026-12-21 (`commercial-portfolio` with issue 603, `conformance-and-drift` with issue 686): 0 clashes. No other open change carries a `build-lifecycle` delta; `quality-checks` deltas are also in `port-contract-tests` and `rules-to-checks`, each on its own requirements.
 - 2026-12-21 (owner): `mutation-on-changed-code` deferred until a Critical-tier project is named. `invariant-trace` (the trace check that `contracts-in-code` DEC-11 split off) gets a deferred row, so that work package 3 of the handover has a carrier.
 
-### Normal priority EPICs
-
-| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
-|---|---|---|---|---|---|---|
-| 3 | [`conformance-and-drift`](../../openspec/changes/conformance-and-drift/proposal.md) | — | `integrity-guard` | delivered | — | A project is checked against its assurance profile, and setup drift is reported. |
-
 ### Implemented EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
@@ -24,6 +18,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 1 | [`assurance-profile`](../../openspec/changes/archive/2026-12-20-assurance-profile/) | — | none | archived 2026-12-20 | — | An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier. |
 | 2 | [`integrity-guard`](../../openspec/changes/archive/2026-12-20-integrity-guard/) | MEDIUM | `assurance-profile` | archived 2026-12-20 | — | A check cannot be weakened unnoticed; a weakened test or gate needs a decision id. |
 | 2 | [`port-contract-tests`](../../openspec/changes/archive/2026-12-21-port-contract-tests/) | — | `assurance-profile` | archived 2026-12-21 | — | One contract test suite per port, run against the fake and the real adapter. |
+| 3 | [`conformance-and-drift`](../../openspec/changes/archive/2026-12-22-conformance-and-drift/) | — | `integrity-guard` | archived 2026-12-22 | — | A project is checked against its assurance profile, and setup drift is reported. |
 | 3 | [`contracts-in-code`](../../openspec/changes/archive/2026-12-21-contracts-in-code/) | — | `integrity-guard` | archived 2026-12-21 | — | Design by contract in a new small skill: contracts in code, decided per project. |
 | 4 | [`rules-to-checks`](../../openspec/changes/archive/2026-12-22-rules-to-checks/) | MEDIUM | `contracts-in-code`, `port-contract-tests` | archived 2026-12-22 | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
 
@@ -85,7 +80,7 @@ flowchart LR
     n0["assurance-profile<br/>archived 2026-12-20"]
     n1["integrity-guard<br/>archived 2026-12-20"]
     n2["port-contract-tests<br/>archived 2026-12-21"]
-    n3["conformance-and-drift<br/>delivered"]
+    n3["conformance-and-drift<br/>archived 2026-12-22"]
     n4["contracts-in-code<br/>archived 2026-12-21"]
     n5["rules-to-checks<br/>archived 2026-12-22"]
   end
@@ -141,7 +136,7 @@ gantt
   assurance-profile · archived 2026-12-20 :done, t0, 0, 1d
   integrity-guard · archived 2026-12-20 :done, t1, 86400, 3d
   port-contract-tests · archived 2026-12-21 :done, t2, 86400, 1d
-  conformance-and-drift · delivered :active, t3, 345600, 1d
+  conformance-and-drift · archived 2026-12-22 :done, t3, 345600, 1d
   contracts-in-code · archived 2026-12-21 :done, t4, 345600, 1d
   rules-to-checks · archived 2026-12-22 :done, t5, 432000, 3d
   section One source for requirements and architecture
