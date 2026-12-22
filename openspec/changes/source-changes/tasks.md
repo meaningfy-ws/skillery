@@ -134,11 +134,11 @@ Impact, 2026-12-22, upstream, per edited symbol:
   Steps: in the tests, the writes that enter phase `model` go to `architecture/model/`; red; the glob.
   With `artefact-governance` first, the gate `examples` and its test writes move too (D-10).
   Done when: `make mods` passes.
-- [ ] 4.4 Move the architecting glob · D-10 · DEC-9 · small 1
+- [x] 4.4 Move the architecting glob · D-10 · DEC-9 · small 1
   Files: `skills/architecture/assets/workflows/architecting.workflow.json`, `mods/navigator/lib/phase.test.ts`
   Steps: the last write of `toDomain` goes to `architecture/model/core.yaml`; red; the glob.
   Done when: `make mods` passes, the walk still ending `decide`, `domain`.
-- [ ] 4.5 Move the path in the modelling skills · D-10 · DEC-9 · small 0
+- [x] 4.5 Move the path in the modelling skills · D-10 · DEC-9 · small 0
   Files: `skills/conceptual-modelling/SKILL.md`,
   `skills/linkml-engineering/references/generation-and-templates.md`, `U`
   Steps: `test_no_root_model_path`, one case per file: no `model/` that is not part of
