@@ -11,7 +11,7 @@ D-8, D-9 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md D-3 to D-7, specs/.
+Stage 2, task 2.1. Read first: tasks.md §2, design.md, specs/.
 
 ## Prompt
 On feature/architecture-coverage: Start on sonnet (guardrails §5). Act as the team lead. Deliver stage 2 of openspec/changes/architecture-coverage from handover.md.
