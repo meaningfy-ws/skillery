@@ -2,8 +2,11 @@
 
 Design D-1, D-2, D-8; invariants INV-1 (scenario ids) and INV-2 (rows).
 """
+import csv
 import re
+from pathlib import Path
 
+TABLE = "architecture/modules/architecture/examples/use-cases.csv"
 # D-2: the first word of a scenario name; group 1 is the use case id
 SCENARIO_ID = re.compile(r"^(UC-(?:W\d+|B\d+\.\d+))\.(?:MS|A\d+|E\d+[a-z])$")
 REQUIREMENT = "### Requirement: "
@@ -45,6 +48,29 @@ def inv1_violations(text: str) -> list[str]:
     return violations
 
 
+def use_case_ids(path: Path) -> list[str]:
+    """The use case id leading each requirement header of a file; an absent file holds none."""
+    if not path.is_file():
+        return []
+    return [first_word(name) for name, _, _ in requirements(path.read_text(encoding="utf-8"))]
+
+
+def inv2_violations(root: Path) -> list[str]:
+    """INV-2: each requirement's id has a row naming its file, and each present row's file holds its id."""
+    rows = []
+    if (root / TABLE).is_file():
+        with (root / TABLE).open(encoding="utf-8-sig", newline="") as handle:
+            rows = list(csv.DictReader(handle))
+    named = {(row["id"], row["file"]) for row in rows}
+    violations = []
+    for spec in sorted((root / "architecture/use-cases").glob("*/spec.md")):
+        file = spec.relative_to(root).as_posix()
+        violations += [f"{uc}: no row names {file}" for uc in use_case_ids(spec) if (uc, file) not in named]
+    violations += [f"{row['id']}: present, but not in {row['file']}" for row in rows
+                   if row["status"] == "present" and row["id"] not in use_case_ids(root / row["file"])]
+    return violations
+
+
 VALID = """\
 ### Requirement: UC-W1 A client sends a request and gets an answer
 #### Scenario: UC-W1.MS Main success
@@ -65,4 +91,32 @@ def test_inv1_checker_finds_breaks():
     for name, text in breaks.items():
         found = inv1_violations(text)
         assert len(found) == 1, (name, found)
+        assert name in found[0]
+
+
+ROW_FILE = "architecture/use-cases/process-request/spec.md"
+
+
+def inv2_tree(root: Path, rows: list[str]) -> Path:
+    """A project with one use case file holding UC-W1, and these `id,status,file` rows."""
+    spec = root / ROW_FILE
+    spec.parent.mkdir(parents=True)
+    spec.write_text("### Requirement: UC-W1 A client sends a request\n", encoding="utf-8")
+    table = root / TABLE
+    table.parent.mkdir(parents=True)
+    table.write_text("\n".join(["id,status,file", *rows, ""]), encoding="utf-8")
+    return root
+
+
+def test_inv2_checker_finds_breaks(tmp_path):
+    valid = [f"UC-W1,present,{ROW_FILE}", f"UC-B1.2,planned,{ROW_FILE}"]
+    assert inv2_violations(inv2_tree(tmp_path / "valid", valid)) == []
+    breaks = {
+        "no-row": ("UC-W1", []),
+        "missing-file": ("UC-W2", [*valid, "UC-W2,present,architecture/use-cases/gone/spec.md"]),
+        "not-in-file": ("UC-B1.2", [valid[0], f"UC-B1.2,present,{ROW_FILE}"]),
+    }
+    for case, (name, rows) in breaks.items():
+        found = inv2_violations(inv2_tree(tmp_path / case, rows))
+        assert len(found) == 1, (case, found)
         assert name in found[0]

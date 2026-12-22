@@ -16,7 +16,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   `inv1_violations(text)`.
   Done when: it passes.
 
-- [ ] 1.2 Write the INV-2 checker · D-8 · DEC-12 · small 0
+- [x] 1.2 Write the INV-2 checker · D-8 · DEC-12 · small 0
   Files: `FORM`
   Steps: write `test_inv2_checker_finds_breaks` on `tmp_path` trees (a requirement with no row; a
   present row naming a missing file; a present row whose file lacks its requirement; a valid tree
