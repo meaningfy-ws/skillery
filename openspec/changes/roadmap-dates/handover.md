@@ -15,7 +15,7 @@ none
 
 ## Next
 
-Stage 2, task 2.1. Read first: tasks.md §2, design.md D-7 to D-9, specs/ and features/ of the change. The two README lines that still call the page self-contained are task 2.10 (issue #885, I2).
+Stage 2, task 2.1. Read first: tasks.md §2, design.md, specs/ and features/ of the change. The two README lines that still call the page self-contained are task 2.10 (issue #885, I2).
 
 ## Prompt
 
