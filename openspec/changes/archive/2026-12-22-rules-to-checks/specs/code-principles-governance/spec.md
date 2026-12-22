@@ -2,11 +2,10 @@
 
 ### Requirement: A rule with a decidable shape is checked, not reviewed
 Each of `cosmic-python`'s testing rules 6, 14, 15 and 17 SHALL name a gating check in its "Checked
-by" value, and so SHALL the catalogue entries `BP-STRICT-BASE-MODEL`, `BP-INJECT-ADAPTERS`,
-`CC-DIP`, `CC-LSP` and `AP-LOGIC-IN-EDGES`; `AP-IO-IN-MODELS` SHALL also name the Semgrep rule that bans
-standard-library I/O in the domain layer. A partial value SHALL say what stays reviewed. Of the 22
-testing rules at most 14, and of the 40 catalogue entries at most 20, SHALL be "review only"
-(rules-to-checks DEC-3, DEC-4).
+by" value, and so SHALL the catalogue entries `BP-STRICT-BASE-MODEL`, `CC-LSP` and
+`AP-LOGIC-IN-EDGES`. `BP-INJECT-ADAPTERS`, `CC-DIP` and `AP-IO-IN-MODELS` SHALL name their report-only
+Semgrep rule (`mfy-adapter-built-in-service`, `mfy-io-in-domain`) with what stays reviewed, until it
+gates. A partial value SHALL say what stays reviewed (rules-to-checks DEC-3, D-12).
 
 #### Scenario: A test that asserts nothing
 - **WHEN** a test function in `tests/unit/` has no `assert`, no `pytest.raises`, no `pytest.warns` and no call named `assert_*`
@@ -18,7 +17,7 @@ testing rules at most 14, and of the 40 catalogue entries at most 20, SHALL be "
 
 #### Scenario: A concrete adapter built in a service
 - **WHEN** a function in `services/` calls the constructor of a class imported from `adapters/` in its body
-- **THEN** `make check-semgrep` fails with one line citing `BP-INJECT-ADAPTERS`
+- **THEN** `mfy-adapter-built-in-service` reports it as one line citing `BP-INJECT-ADAPTERS`, and `make check-semgrep` still passes while the rule is report-only
 
 #### Scenario: The production default of an injected adapter
 - **WHEN** a service writes `loader = loader or PackageLoader()`
@@ -34,7 +33,7 @@ testing rules at most 14, and of the 40 catalogue entries at most 20, SHALL be "
 
 #### Scenario: A file read in the domain
 - **WHEN** a function in `domain/` calls `open(` or `Path.read_text`
-- **THEN** `make check-semgrep` fails with one line citing `AP-IO-IN-MODELS`
+- **THEN** `mfy-io-in-domain` reports it as one line citing `AP-IO-IN-MODELS`, and `make check-semgrep` still passes while the rule is report-only
 
 #### Scenario: A skip without an issue link
 - **WHEN** a test carries `pytest.mark.skip` whose reason holds no issue link
@@ -55,6 +54,10 @@ testing rules at most 14, and of the 40 catalogue entries at most 20, SHALL be "
 #### Scenario: An expected violation in a test
 - **WHEN** a test asserts a violation with `pytest.raises`
 - **THEN** `make check-semgrep` passes
+
+### Requirement: Few rules stay review only
+Of the 22 testing rules at most 14, and of the 40 catalogue entries at most 20, SHALL be "review
+only" (rules-to-checks DEC-4).
 
 #### Scenario: The count at the close
 - **WHEN** the "Checked by" values are counted when this change closes
