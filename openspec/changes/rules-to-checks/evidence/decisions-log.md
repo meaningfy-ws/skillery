@@ -43,3 +43,4 @@
   - M3 `mfy-io-in-domain` matches any receiver.
   - M4 the commons and tests exclusions have no fixture proof.
   - The partial wording matches stage 1 and differs from D-1's text; stage 4 writes the final cell text (D-6).
+- 2026-12-22 · D-8 · stage 3 (PR 820), builder decision: the sentence of rule 15 in `testing-checklist.md` that named the `bdd-gherkin` traceability check as the full check is dropped, because the `cosmic-python` prose was 20 bytes over its 24576-byte budget and the cell now says it. Review skipped (small stage); checker met 3, unmet 0. Undo: restore the sentence and cut 20 bytes elsewhere.
