@@ -38,3 +38,10 @@ Answers per finding: `evidence/clarity-gate.md`.
 2026-12-22 · tasks 1.3, 1.4 · swapped: rendering before the sample rows · G5, `KeyError` reproduced
 2026-12-22 · baseline · six scripted turns in `evidence/baseline-protocol.md` · G6, A6
 2026-12-22 · proposal · solution outline, shared files, DEC-4's file detail, inputs, RISK-1, RISK-4, a settled rabbit-hole and Modified Capabilities shortened or updated · the size cap and the archive of `architecture-records` on `develop`; no decision or scope changed
+
+## Delivery decisions
+
+Follow-up issue for the findings under the floor: https://github.com/meaningfy-ws/skillery/issues/880
+
+2026-12-22 · D-13 · stage 2 floor: the tester's four Critical findings C1 to C4 (lint bans of `eslint.config.js` bypassed by `live.tsx` or `live/index.ts`, an export specifier or a local `adapter`, `package.json` imports or extensionless JSON with a `.d.ts`, and unlinted root `*.config.js`) are fixed in one pass with a static-gate test each; the reviewer's Major 2 is the same defect as C2; the reviewer's other findings and the tester's Major and Minor ones are rejected under the floor and listed in the issue · INV-1 and INV-2 must hold against a bypass that keeps every gate green (D-6, D-7); the planner's RISK-9 covers only a project that edits its own gate files
+2026-12-22 · D-14 · stage 2 check: C2 stays open for folder adapters (`live/index.ts` importing `../../adapter`, a hand-written `src/domains/adapter.ts`); fixed once by checking the import depth, with a static-gate test · the checker's one unmet item; its two other reproduced bypasses (`adapter<Port>()(impl)` with `impl: Port`, a `package.json` exports self-reference to the mock) are under the floor and added to issue #880 · a second pass is not allowed

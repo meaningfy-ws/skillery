@@ -14,8 +14,8 @@ import pytest
 from tests.test_use_case_form import (
     TABLE,
     form_violations,
-    inv1_violations,
-    inv2_violations,
+    row_problems,
+    scenario_problems,
     white_with_blue,
 )
 
@@ -93,8 +93,8 @@ def read(root: Path, path: str = USE_CASE) -> str:
 
 def assert_whole(root: Path, path: str = USE_CASE) -> None:
     """The three checkers are empty on the project and the copies are fresh."""
-    assert inv1_violations(read(root, path)) == []
-    assert inv2_violations(root) == []
+    assert scenario_problems(read(root, path)) == []
+    assert row_problems(root / "architecture") == []
     assert form_violations(read(root, path)) == []
     checked = specs(root, "--check")
     assert checked.returncode == 0, said(checked)
@@ -183,8 +183,8 @@ def test_rename_keeps_ids(project):
     assert "### Requirement: UC-W1 A client asks and is answered" in read(project)
     assert "### Requirement: UC-W1 A client sends a request and gets an answer" not in read(project)
     assert "#### Scenario: UC-W1.E2a Invalid request" in read(project)
-    assert inv1_violations(read(project)) == []
-    assert inv2_violations(project) == []
+    assert scenario_problems(read(project)) == []
+    assert row_problems(project / "architecture") == []
 
 
 REMOVED = """\
@@ -200,12 +200,12 @@ def test_removed_use_case_leaves_file(project):
     archive(project, "drop-validation", {"process-request": REMOVED})
     assert f"{Path(USE_CASE)}: removed UC-B1.1.MS" in absorb(project, "drop-validation")
     assert "UC-B1.1" not in read(project)
-    assert inv1_violations(read(project)) == []
-    broken = inv2_violations(project)
-    assert len(broken) == 1 and broken[0].startswith("UC-B1.1: present"), broken
+    assert scenario_problems(read(project)) == []
+    broken = row_problems(project / "architecture")
+    assert len(broken) == 1 and broken[0][1].startswith("UC-B1.1: present"), broken
     row = next(line for line in read(project, TABLE).splitlines(keepends=True) if line.startswith("UC-B1.1,"))
     edit(project / TABLE, row, "")
-    assert inv2_violations(project) == []
+    assert row_problems(project / "architecture") == []
 
 
 # hand-written, one requirement; its folder sorts before process-request, so the abort writes nothing (P11)

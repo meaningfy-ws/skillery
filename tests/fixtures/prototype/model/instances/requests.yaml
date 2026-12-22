@@ -1,0 +1,10 @@
+- id: R-1
+  title: Replace the meeting room screen
+  status: open
+  raised_on: 2026-12-01
+  cost: 12.50
+- id: R-2
+  title: Renew the domain name
+  status: approved
+  raised_on: 2026-12-03
+  cost: 30.00

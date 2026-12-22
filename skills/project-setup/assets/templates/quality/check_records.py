@@ -5,7 +5,8 @@
 
 Reads each known table under ARCHITECTURE_DIR/modules/architecture/examples/ and validates each row
 against the class of its table with LinkML. The schema decides every field rule; this script holds
-none. With CHANGES_DIR, a planned row must name an open change there. Prints one line per failure, `table: record: field: message`, and nothing when all pass.
+none. The file that a present row or a planned decision names must exist inside the project.
+With CHANGES_DIR, a planned row must name an open change there. Prints one line per failure, `table: record: field: message`, and nothing when all pass.
 Exit codes: 0 clean, 1 a failure, 2 a setup error (one line on stderr).
 
 Only the standard library is imported before LinkML, so a missing LinkML is a setup error, not a
@@ -18,6 +19,7 @@ from pathlib import Path
 
 PREFIX = "check-records"
 EXAMPLES = Path("modules/architecture/examples")
+PAGES = Path("modules/architecture/pages")  # a decision's `file` cell is relative to it
 
 # table file -> record class (D-2); the schema names no file
 TABLES = {
@@ -142,6 +144,7 @@ def check(architecture: Path, schema: Path) -> tuple[list[tuple], dict]:
     failures += unique_ids(data)
     failures += dangling_references(data, failed)
     failures += unlisted_readers(data, architecture / "readers.txt")
+    failures += missing_files(data, failed, architecture)
     return failures, data
 
 
@@ -196,6 +199,45 @@ def dangling_references(data: dict, failed: set) -> list[tuple]:
                     if ref not in ids[target]:
                         failures.append((name, cells.get("id", f"row {number}"), slot,
                                          f"cites {ref}, which no {target} defines"))
+    return failures
+
+
+def missing_files(data: dict, failed: set, architecture: Path) -> list[tuple]:
+    """Step 6: a present row's file, and a planned decision's, is a file inside the project.
+
+    A decision's path is relative to its page folder, any other's to the folder above architecture/.
+    A contract's https:// address passes unread. A present file may be at the path a planned row of
+    the same id names: that change is moving it.
+    """
+    project = architecture.resolve().parent
+    failures = []
+    for name, rows in data.items():
+        cls = TABLES[name]
+        base = architecture.resolve() / PAGES if cls == "Decision" else project
+
+        def target(cell: str) -> Path | None:
+            """The path a cell names; None when it is absolute or leaves the project."""
+            path = (base / cell).resolve()
+            return path if not Path(cell).is_absolute() and path.is_relative_to(project) else None
+
+        def exists(cell: str) -> bool:
+            path = target(cell)
+            return path is not None and path.is_file()
+
+        moving = {cells.get("id") for _, cells, surplus in rows
+                  if not surplus and cells.get("status") == "planned" and exists(cells.get("file", ""))}
+        for number, cells, surplus in rows:
+            cell, status = cells.get("file"), cells.get("status")
+            checked = status == "present" or (status == "planned" and cls == "Decision")
+            if surplus or not cell or not checked or (name, number, "file") in failed:
+                continue
+            record = record_of(number, cells, surplus)
+            if cls == "Contract" and cell.startswith("https://"):
+                continue
+            if target(cell) is None:
+                failures.append((name, record, "file", f"{cell} is outside the project"))
+            elif not exists(cell) and not (status == "present" and cells.get("id") in moving):
+                failures.append((name, record, "file", f"{cell} does not exist"))
     return failures
 
 

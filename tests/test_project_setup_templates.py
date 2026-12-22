@@ -1683,6 +1683,9 @@ def test_scaffold_projects_a_use_case(tmp_path, archetype):
     use_case = tmp_path / "architecture/use-cases/process-request/spec.md"
     use_case.parent.mkdir()
     shutil.copyfile(USE_CASE, use_case)
+    table = "architecture/modules/architecture/examples/use-cases.csv"  # the rows that name it
+    (tmp_path / table).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ROOT / "tests/fixtures/sample-project" / table, tmp_path / table)
     for target in ("specs-project", "check-specs"):
         done = subprocess.run(["make", target], cwd=tmp_path, capture_output=True, text=True)
         assert done.returncode == 0, done.stdout + done.stderr
