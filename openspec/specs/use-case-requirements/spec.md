@@ -3,7 +3,9 @@
 ## Purpose
 Required behaviour is written once, as use cases in the architecture folder; the OpenSpec specs are the
 generated copy that OpenSpec reads, and the catalogue names each use case.
+
 ## Requirements
+
 ### Requirement: A use case is written once, in the architecture folder
 The `architecture` skill SHALL define the use case file as `architecture/use-cases/<white-name-kebab>/spec.md` in the OpenSpec compact form: one folder per White use case, a `## Purpose` for context, and one `### Requirement:` per use case whose first line is its guarantee as a SHALL statement, followed by `#### Scenario:` blocks.
 
@@ -114,13 +116,14 @@ No scaffold template SHALL call `openspec/specs/` alone the durable truth or let
 - **THEN** each names `architecture/use-cases/` as the truth for use cases, and none says that `openspec/specs/` wins over them
 
 ### Requirement: Stewardship names the use cases among the specs
-`spec-stewardship` SHALL state that a project's use cases live in `architecture/use-cases/` and `openspec/specs/` holds their projection, that a spec a `use-cases.csv` row names is a use case, that a change adding a use case adds its planned row, how an archive starts, is confirmed and absorbed, what it leaves to write by hand, and how a use case file is retired.
+`spec-stewardship` SHALL state that a project's use cases live in `architecture/use-cases/` and `openspec/specs/` holds their projection, that a spec a `use-cases.csv` row names is a use case, that a change adding a use case adds its planned row, how an archive starts, is confirmed and absorbed, that `make records-flip CHANGE=<id>` makes the change's planned rows present, what it leaves to write by hand, and how a use case file is retired.
 
 #### Scenario: The skill states the row rule and the archive steps
 - **WHEN** `spec-stewardship` is read
 - **THEN** it names `architecture/use-cases/`, `use-cases.csv` as what makes a spec a use case, and the planned row a change adds with a use case
 - **AND** before an archive `make check-specs`, and after it `make specs-absorb CHANGE=<id>`, which refuses a change that was not archived, and the reading of each `removed` line
-- **AND** by hand: the placeholder title and Purpose, a Blue use case moved to its White one's file, planned rows made present, the row of a removed use case removed
+- **AND** by hand: the placeholder title and Purpose, a Blue use case moved to its White one's file, the row of a removed use case removed
+- **AND** `make records-flip CHANGE=<id>`, which makes planned rows present, before `make specs-project`
 - **AND** that a whole use case file is retired by deleting its folder and rows, then `make specs-project`
 
 ### Requirement: Gherkin scenarios cite the scenario identifier
@@ -134,4 +137,3 @@ No scaffold template SHALL call `openspec/specs/` alone the durable truth or let
 - **GIVEN** the scaffold's `tests/conftest.py`
 - **WHEN** pytest-bdd applies the tag `UC-W1.E2a`, and then the tag `manual`
 - **THEN** the first is handled as a citation, and the second still becomes a marker
-
