@@ -109,7 +109,9 @@ Impact, 2026-12-22, upstream, per edited symbol:
   `check_fit.py` only. `make records-flip CHANGE=add-cache` in the Standard product prints
   `records-flip: add-cache is not archived` and fails. Red; the render lines.
   Done when: it passes.
-- [ ] 3.4 Cite the two checks in the registry, after 3.2 · D-7 · DEC-7 · small 0
+- [x] 3.4 Cite the two checks in the registry, after 3.2 · D-7 · DEC-7 · small 0
+  *(Not built here: moved to `artefact-governance` task 4.1, AM-2. The owner's wave order of 2026-12-22
+  lands this change first, so `C` does not exist yet and the second to land makes the edit.)*
   Files: `C`, `docs/development/architecture-artefacts.md` (generated)
   Steps: `test_registry_has_no_problem` is red on `fit`; the ids of D-7; `make artefact-overview`.
   Done when: it passes, and `make artefact-overview` leaves no difference.
@@ -160,7 +162,8 @@ Impact, 2026-12-22, upstream, per edited symbol:
   Files: `docs/environment/navigator.md`, `use-cases/UC-W20-conceptual-modeller.md`, `U`
   Steps: add both files to 4.5's test; red; edit.
   Done when: it passes; `make validate` finds no stale page.
-- [ ] 4.9 Move the model in the registry, after 4.1 · D-10 · DEC-9 · small 0
+- [x] 4.9 Move the model in the registry, after 4.1 · D-10 · DEC-9 · small 0
+  *(Not built here: moved to `artefact-governance` task 4.1, AM-3, for the same reason as 3.4.)*
   Files: `C`, `docs/development/architecture-artefacts.md` (generated), `tests/test_model_targets.py`
   Steps: `test_registry_has_no_problem` is red on `model: path`; the two paths, and the check ids of D-7
   on both rows; the model paths in the last file, its assertions kept; `make artefact-overview`.
@@ -196,8 +199,8 @@ Impact, 2026-12-22, upstream, per edited symbol:
 
 - [x] 1.1 to 1.6
 - [x] 2.1, 2.2
-- [ ] 3.1 to 3.4
-- [ ] 4.1 to 4.9
+- [x] 3.1 to 3.4
+- [x] 4.1 to 4.9
 - [x] 5.1 to 5.3
 
 ## Verification
