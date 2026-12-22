@@ -194,7 +194,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
 
 ## Roadmap
 
-- [ ] 1.1 to 1.6
+- [x] 1.1 to 1.6
 - [ ] 2.1, 2.2
 - [ ] 3.1 to 3.4
 - [ ] 4.1 to 4.9
