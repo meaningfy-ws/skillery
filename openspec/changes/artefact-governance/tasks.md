@@ -41,7 +41,7 @@ Impact, 2026-12-22, from grep, index stale:
 
 ## 2. The records and use case files
 
-- [ ] 2.1 Give the fixture the files its rows name · D-4 · small 0
+- [x] 2.1 Give the fixture the files its rows name · D-4 · small 0
   Files: `F/contracts/request-api.yaml`,
   `F/architecture/modules/architecture/pages/decisions/adr-0001-record-architecture-decisions.adoc`
   Done when: every test that reads `F` still passes.
