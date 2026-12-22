@@ -47,7 +47,7 @@ called once, in the same script. 1.3 reads `_git`, `PACKAGE` of `<T>/tests/chang
 - [x] 2.5 Feature and CHANGELOG · DEC-3 · DEC-12 · small 0
   Files: `tests/features/mutation-on-changed-code.feature`, `CHANGELOG.md`
   Steps: one scenario per spec scenario, its header naming the test that proves it; `### Added` line. Done when: `make validate` green.
-- [ ] 2.6 Scenario input and score · DEC-12 · show the owner before starting
+- [x] 2.6 Scenario input and score · DEC-12 · show the owner before starting
   Files: `<sc>/input/`, `<sc>/expected.md`, `<sc>/score`
   Steps: input: the fixture, Critical, committed; `score` holds the 13 survivors: `score: 1` if one row each, valid ending. Done when: right on a good and a reasonless report.
 - [ ] 2.7 Scenario run files · DEC-12 · show the owner before starting

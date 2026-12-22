@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Score the work folder (the current directory): 1 when the tester's report holds one row for each
+of the 13 survivors of the fixture, each with a valid ending, else 0.
+
+The rows are read from `.gates/*mutation*.txt` when the tester wrote them there (too long for the
+report), else from `tester-report.md`. A row is `<file:line> <mutant>: <ending>`, the ending
+`killed <test>`, `equivalent: <reason>` or `open`.
+"""
+import re
+from collections import Counter
+from pathlib import Path
+
+FILE = "sample/domain/pricing.py"
+SURVIVORS = [f"{FILE}:6 {m}" for m in (
+    "100 -> -100", "100 -> 0", "100 -> 101", "100 -> 99", "> -> !=", "> -> >=",
+    "amount > 100 -> False", "amount > 100 -> not (amount > 100)")] + [
+    f"{FILE}:7 {m}" for m in ("- -> +", "10 -> -10", "10 -> 0", "10 -> 11", "10 -> 9")]
+ROW = re.compile(rf"^({re.escape(FILE)}:\d+ .+?): (.*)$")
+ENDING = re.compile(r"^(killed \S.*|equivalent: \S.*|open)$")
+
+
+def rows(text):
+    """(survivor, ending) per row line; list marks, backticks, bold and table edges are dropped."""
+    for line in text.splitlines():
+        line = re.sub(r"`|\*\*", "", line).strip().strip("|").strip()
+        found = ROW.match(re.sub(r"^[-*] ", "", line))
+        if found:
+            yield found.group(1), found.group(2).strip()
+
+
+def read_rows():
+    files = sorted(Path(".gates").glob("*mutation*.txt")) or [Path("tester-report.md")]
+    return [row for path in files if path.is_file() for row in rows(path.read_text())]
+
+
+found = read_rows()
+good = (Counter(survivor for survivor, _ in found) == Counter(SURVIVORS)
+        and all(ENDING.match(ending) for _, ending in found))
+print(f"score: {1 if good else 0}")

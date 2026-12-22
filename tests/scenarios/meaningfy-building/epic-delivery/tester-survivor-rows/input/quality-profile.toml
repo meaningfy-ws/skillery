@@ -1,0 +1,8 @@
+# Assurance profile: which checks block, report or are off. Rules: the assurance-profile skill.
+archetype = "product"
+tier = "critical"
+# [[override]]   at most three; check is an id of scripts/quality/assurance-tiers.tsv
+# check = "port-contract-tests"
+# level = "enforced"
+# reason = "the payment adapter is the riskiest port"
+# decision = "DEC-4"   # required when level is below the tier's
