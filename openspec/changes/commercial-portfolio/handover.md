@@ -14,17 +14,17 @@ none
 
 ## Next
 
-Stage 3 is built. What follows is held on the owner:
+Stage 3 is built. The owner, 2026-12-22 (DEC-16): the actual portfolio is not part of the skills; it
+is configured on each installation, and no real package is awaited.
 
-1. Stage 4, once task 0.2 lands (the Luxembourg SME package, with the location of document 1, price,
-   what is included and terms; RISK-9; the repository is public, so the package stays an input):
-   tasks 4.1 to 4.4 in order; then the docs.
-2. Once OT-1 to OT-11 of `tasks.md` are done (or `make lint` fails, RISK-10): the archive
-   (`spec-stewardship`), which applies the five spec deltas and closes issue #603.
+1. Stage 4, task 4.5 first (the place of the packages comes from the installation, D-12), then 4.1 to
+   4.4 on placeholder packages (D-9). Read first: tasks.md §4, design.md D-9 and D-12.
+2. Held on the owner: once OT-1 to OT-11 of `tasks.md` are done (or `make lint` fails, RISK-10): the
+   archive (`spec-stewardship`), which applies the five spec deltas and closes issue #603.
 
 ## Prompt
 
 Continue the `commercial-portfolio` EPIC (`openspec/changes/commercial-portfolio`) with stage 4, task
-4.1, once task 0.2 has landed, on `feature/commercial-portfolio`. Read `tasks.md`, this note and
+4.5, on `feature/commercial-portfolio`. Read `tasks.md`, this note and
 `inputs/portfolio-review-2026-12-22.md` first. Run `make lint` and `make bundles` while editing and
 `make validate` before every push. Commits: `type: summary`, Why, What, Trace, no AI attribution.

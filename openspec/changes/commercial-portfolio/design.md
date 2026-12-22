@@ -1,4 +1,4 @@
-> Derives from: the EPIC `commercial-portfolio` (`proposal.md`), DEC-1 to DEC-15. Planning record:
+> Derives from: the EPIC `commercial-portfolio` (`proposal.md`), DEC-1 to DEC-16. Planning record:
 > `inputs/planning-2026-12-05.md`; refresh: `inputs/portfolio-review-2026-12-22.md`; history:
 > `evidence/decisions-log.md`.
 
@@ -16,8 +16,8 @@ On `develop` `b521c08d`, 2026-12-22:
 ## Goals / Non-Goals
 
 **Goals (left):** no skill offers a price or a stage from anywhere but the package document or, for
-a bespoke offer, the owner (DEC-1, DEC-10, DEC-14); two packages run through the skills and the
-template holds both.
+a bespoke offer, the owner (DEC-1, DEC-10, DEC-14); the place of the packages is read from the
+installation (DEC-16); two placeholder packages run through the skills and the template holds both.
 
 **Non-Goals:** everything in the EPIC's No-gos; the external method pointers and the
 orchestrator (R2's, delivered); the design of an offer (UC-W12); linking an offering to Odoo (Q-5).
@@ -92,18 +92,27 @@ repository (C-1, 2026-12-14); price, currency, terms and proof read "MISSING: ow
 - `tests/trigger_probes.yaml`: no new probe; 3.6 to 3.12 change no description.
 - `proposal-writer.feature`: 3.10 changes the agent's behaviour, so its scenario changes first.
 
-### D-9 The second package is an input, never content (date OPEN)
+### D-9 Stage 4 runs on placeholder packages (DEC-16)
 
-Stage 4 reads the Luxembourg SME package as the owner supplies it; until then it waits, as
-`<LUX-SME PACKAGE: OPEN, owner supplies>`. Both documents must state price, what is included and
-terms, or step 5 asks for what is missing and no full draft comes out (RISK-9); the owner fills them. The refusal scenarios, and 4.2's
-"no decision deliverable" case, use a placeholder package built from the template.
+No real package is an input. Stage 4 builds two placeholder packages from the template in the
+scratchpad: placeholder A states every field and names a decision deliverable; placeholder B
+states every field, with other stage names and another pricing basis, and names none. Their
+figures are invented and marked as placeholders; neither is D-7's document 1. The refusal
+scenarios use a third, with fields removed.
 
-**Record rule.** This repository is public. `evidence/acceptance.md` calls the packages "document 1"
-and "document 2" and holds, per run: template fields present or missing, "every fact cited: yes" or
-the count that is not, and pass or fail. No package name, review date, stage, amount or quotation.
-The citations stay in the drafts; drafts and the placeholder package stay in the scratchpad, are
-shown at 4.4 and never committed.
+**Record rule.** This repository is public. `evidence/acceptance.md` calls the packages
+"placeholder A" and "placeholder B" and holds, per run: template fields present or missing, "every fact cited: yes" or
+the count that is not, and pass or fail. No stage, amount or quotation. The drafts and the
+placeholder packages stay in the scratchpad, are shown at 4.4 and never committed.
+
+### D-12 The place of the packages is configuration (DEC-16)
+
+Step 2 of the reading protocol takes the place in this order: the installation's offer catalogue,
+when the session has one (the `offer_catalogue` note that `sales-operations`' configuration names;
+its "Where its document lives" column); else the place the user or the session names; else it
+asks. The protocol names `sales-operations` and links nothing (`cross_skill_paths`). The set-up
+pages say that no package ships with the skills and that the catalogue is written after
+installing. Not: a new key, file or environment variable; a package path in skillery.
 
 ### D-10 The offer catalogue becomes the portfolio index (DEC-13)
 
@@ -161,7 +170,7 @@ steps 1 to 6 and *When it goes wrong*. The rest:
 |---|---|---|---|
 | Our estimate exceeds the document's price | effort check | quote the document; tell the owner | the owner decides |
 | An example trips the test | test fails | placeholders | never an allow-list entry |
-| Document 1 or 2 lacks price, inclusions or terms at 4.1 | step 5 | ask the owner to fill it | 4.1 stays open |
+| The catalogue names no place for the package | step 2 | the user's or the session's place, else ask | stop, no draft |
 | No bytes left (`sales-conversations`: 3.7, 3.12) | `prose_budget` | offset in the same PR | the owner decides |
 | Unattended sales-agent run needs a fact | no one to ask | decision card | the deal waits |
 
@@ -170,16 +179,15 @@ steps 1 to 6 and *When it goes wrong*. The rest:
 - **RISK-1** Document 1 is not reachable. Likely: low; impact: high. Mitigation: ask or paste.
 - **RISK-2, RISK-6, RISK-7** Collisions with R2 and `generic-task-test-profiles`; two price sources.
   Closed: both changes are archived, and the catalogue holds no price (D-10).
-- **RISK-3** The Luxembourg package never arrives. Likely: medium; impact: the EPIC cannot close.
-  Mitigation: stages 1–3 deliver value alone; stage 4 parks with a hand-over note.
+- **RISK-3** Closed by DEC-16: no real package is awaited.
 - **RISK-4** The split is wrong for a later package. Likely: medium; impact: low. Accepted: rules
   are expected to grow.
-- **RISK-5** Template fields do not fit the second package. Likely: medium; impact: low. Mitigation:
-  stage 4 revises fields from evidence, owner approves.
+- **RISK-5** Template fields do not fit a real package: placeholders cannot show it. Likely:
+  medium; impact: low. Accepted: the owner's first runs after installing show it; a field change is
+  then a direct PR.
 - **RISK-8** `selling-method.md` cites price ranges the catalogue no longer holds. Certain; impact:
   medium. Mitigation: 3.7.
-- **RISK-9** A document may lack price or terms (D-7 left them "MISSING"). Likely: medium; impact:
-  INV-3 stays unshown. Mitigation: D-9 and 4.1's stop.
+- **RISK-9** Closed by DEC-16: the placeholder packages state price and terms (D-9).
 - **RISK-10** Eleven workflow phases name this EPIC as `none_yet`; `make lint` fails if it is archived
   while one still does. Accepted (owner, 2026-12-22): they stay as OT-1 to OT-11 of `tasks.md`, and
   the change stays open after stage 4 until those are done.
@@ -188,5 +196,5 @@ steps 1 to 6 and *When it goes wrong*. The rest:
 
 ## Open Questions
 
-The Luxembourg SME package (D-9, task 0.2), and the assumed answers listed in
-`inputs/portfolio-review-2026-12-22.md`.
+The assumed answers listed in `inputs/portfolio-review-2026-12-22.md`, and DEC-16's assumption
+that the offer catalogue is the configured place.
