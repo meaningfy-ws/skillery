@@ -15,6 +15,7 @@ makefile	make	check-makefile	off	enforced	enforced	Makefile hygiene
 spine	make	validate-spine	off	enforced	enforced	The openspec/ spine and the clarity gate
 records	make	check-records	off	enforced	enforced	Architecture records against their schema
 specs	make	check-specs	off	enforced	enforced	Specs generated from the use cases
+model	make	check-models	off	enforced	enforced	Generated model files match the schema
 fit	make	check-fit	off	advisory	enforced	Fit of a development change to the source
 tests	make	test	advisory	enforced	enforced	Test tiers and the coverage gate
 features	make	check-features	off	enforced	enforced	Feature scenarios bound to tests

@@ -25,7 +25,7 @@ Impact, 2026-12-22, from grep, index stale:
   with `model-extra` writing `neo4j/constraints.cypher`, both targets pass, and an edit of that file
   fails. Red; D-3.
   Done when: also `make generate-models && make check-models` passes on a scaffold with LinkML installed.
-- [ ] 1.2 Add the tier row · D-3 · DEC-5 · small 1
+- [x] 1.2 Add the tier row · D-3 · DEC-5 · small 1
   Files: `skills/assurance-profile/assets/tiers.tsv`, `tests/test_assurance_profile.py`
   Steps: `test_model_levels_by_tier`: `check-models` in no list at Script, enforced at Standard and
   Critical. Red; the row after `specs`.
