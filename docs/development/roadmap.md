@@ -9,7 +9,13 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 - 2026-12-19 (owner): nine EPICs shaped from the coding toolkit handover; up to four EPICs live at once. `assurance-profile` and `integrity-guard` are archived and stay here while open proposals name them in `Starts after:`.
 - 2026-12-21 (owner): the open issues were placed against the open EPICs; none needs a new EPIC.
 - cross-check 2026-12-21 (`commercial-portfolio` with issue 603, `conformance-and-drift` with issue 686): 0 clashes. No other open change carries a `build-lifecycle` delta; `quality-checks` deltas are also in `port-contract-tests` and `rules-to-checks`, each on its own requirements.
-- 2026-12-21 (owner): `mutation-on-changed-code` deferred until a Critical-tier project is named. `invariant-trace` (the trace check that `contracts-in-code` DEC-11 split off) gets a deferred row, so that work package 3 of the handover has a carrier.
+- 2026-12-21 (owner): `mutation-on-changed-code` deferred until a Critical-tier project is named (resumed on 2026-12-22, see `other-open`). `invariant-trace` (the trace check that `contracts-in-code` DEC-11 split off) gets a deferred row, so that work package 3 of the handover has a carrier.
+
+### Normal priority EPICs
+
+| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
+|---|---|---|---|---|---|---|
+| 4 | [`mutation-on-changed-code`](../../openspec/changes/mutation-on-changed-code/proposal.md) | — | `contracts-in-code` | gated 9.1 | — | Mutation on changed code, run by the tester in the Critical tier; no Critical-tier project is named yet. |
 
 ### Implemented EPICs
 
@@ -49,22 +55,30 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 1 | [`living-specification`](../../openspec/changes/archive/2026-12-21-living-specification/) | — | none | archived 2026-12-21 | — | One small skill for the framework: what is source and what is a view, the three statuses, the four lifetimes, the read-back and the fit test. |
 | 2 | [`architecture-records`](../../openspec/changes/archive/2026-12-22-architecture-records/) | — | `living-specification` | archived 2026-12-22 | — | Architecture records as instances of a LinkML schema in the project's `architecture/` folder: one table per kind, stable ids, typed relations, status and read-back per row, rendered as RDF. |
 
+## Other open changes
+
+- 2026-12-22 (owner): portfolio review. The PLANs of `roadmap-dates`, `mutation-on-changed-code` and the remaining stages of `commercial-portfolio` are refreshed and re-gated. `roadmap-dates` drops the forecast (it may return as its own change once there is more rate data). The placeholders of `commercial-opponents` stay in `commercial-portfolio` as deferred todos; no row returns.
+- 2026-12-22 (owner): `roadmap-dates`, `commercial-portfolio` and `mutation-on-changed-code` are resumed, so that the roadmap lead can start them; `mutation-on-changed-code` returns to its initiative with no Critical-tier project named yet.
+- `commercial-portfolio`: stages 1 and 2 and tasks 3.1 to 3.5 delivered; next are the remaining tasks of stage 3; stage 4 waits for the Luxembourg SME package (task 0.2) from the owner.
+
+### Normal priority EPICs
+
+| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
+|---|---|---|---|---|---|---|
+| 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | gated 9.2 | — | A Gantt in real time, from dated lines in the change folders, and owner targets (absorbs roadmap-projection, 2026-12-17). |
+| 1 | [`commercial-portfolio`](../../openspec/changes/commercial-portfolio/proposal.md) | LARGE | none | delivering stage 1 of 5 | — | More than one commercial package, with a package structure (absorbs commercial-opponents and decision-package-method, 2026-12-17). |
+
 ## Deferred while development is halted
 
 - 2026-12-17 (owner): `template-split` and `vault-lifecycle-method` deferred. They, `reference-graph` and `invariant-trace` have no change folder.
-- `commercial-portfolio`: deferred; stages 1 and 2 and tasks 3.1 to 3.5 delivered; next are the remaining tasks of stage 3, re-gated on 2026-12-22; stage 4 waits for the Luxembourg SME package (task 0.2) from the owner.
-- 2026-12-22 (owner): portfolio review. The PLANs of `roadmap-dates`, `mutation-on-changed-code` and the remaining stages of `commercial-portfolio` are refreshed and re-gated; the three stay deferred. `roadmap-dates` drops the forecast (it may return as its own change once there is more rate data). The placeholders of `commercial-opponents` stay in `commercial-portfolio` as deferred todos; no row returns.
 
 ### Deferred EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | `reference-graph` | — | none | candidate | — | The skill reference graph, its acyclicity and coverage checks, and the anatomy view; then the undeclared mentions sorted and the checks made blocking. Kept from `dependency-lint` (dropped 2026-12-17; its gated PLAN is at `1ab93eaf`), with `reference-sorting` and `phase-coverage` folded in. |
-| 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | gated 9.2 | — | Deferred 2026-12-17 (owner): a Gantt in real time, from dated lines in the change folders, and owner targets (absorbs roadmap-projection, 2026-12-17). |
-| 1 | [`commercial-portfolio`](../../openspec/changes/commercial-portfolio/proposal.md) | LARGE | none | deferred, stage 1 of 5 | — | More than one commercial package, with a package structure (absorbs commercial-opponents and decision-package-method, 2026-12-17). |
 | 1 | `template-split` | LARGE | none | candidate | — | Templates of 15 mixed skills move to copy scripts with copy tests (SK-10). |
 | 1 | `vault-lifecycle-method` | MEDIUM | none | candidate | — | A workflow for `vault-project`, `vault-resume`, `vault-capture`. |
-| 4 | [`mutation-on-changed-code`](../../openspec/changes/mutation-on-changed-code/proposal.md) | — | `contracts-in-code` | gated 9.1 | — | Deferred 2026-12-21 (owner): mutation on changed code, run by the tester in the Critical tier; resumes when a Critical-tier project is named. |
 | 4 | `invariant-trace` | SMALL | `contracts-in-code` | candidate | — | A check that every invariant of a PLAN traces to a contract or a test (split from `contracts-in-code`, DEC-11); not shaped. |
 
 ## General
@@ -85,22 +99,24 @@ flowchart LR
     n3["conformance-and-drift<br/>archived 2026-12-22"]
     n4["contracts-in-code<br/>archived 2026-12-21"]
     n5["rules-to-checks<br/>archived 2026-12-22"]
+    n6["mutation-on-changed-code<br/>gated 9.1"]
   end
   subgraph g1["One source for requirements and architecture"]
-    n6["living-specification<br/>archived 2026-12-21"]
-    n7["architecture-records<br/>archived 2026-12-22"]
-    n8["use-case-requirements<br/>delivering stage 2 of 4"]
-    n9["source-changes<br/>gated 9.1"]
-    n10["generated-views<br/>gated 9.1"]
-    n11["product-discovery<br/>gated 9.0"]
+    n7["living-specification<br/>archived 2026-12-21"]
+    n8["architecture-records<br/>archived 2026-12-22"]
+    n9["use-case-requirements<br/>delivering stage 2 of 4"]
+    n10["source-changes<br/>gated 9.1"]
+    n11["generated-views<br/>gated 9.1"]
+    n12["product-discovery<br/>gated 9.0"]
   end
-  subgraph g2["Deferred while development is halted"]
-    n12["reference-graph<br/>candidate"]
+  subgraph g2["Other open changes"]
     n13["roadmap-dates<br/>gated 9.2"]
-    n14["commercial-portfolio<br/>deferred, stage 1 of 5"]
-    n15["template-split<br/>candidate"]
-    n16["vault-lifecycle-method<br/>candidate"]
-    n17["mutation-on-changed-code<br/>gated 9.1"]
+    n14["commercial-portfolio<br/>delivering stage 1 of 5"]
+  end
+  subgraph g3["Deferred while development is halted"]
+    n15["reference-graph<br/>candidate"]
+    n16["template-split<br/>candidate"]
+    n17["vault-lifecycle-method<br/>candidate"]
     n18["invariant-trace<br/>candidate"]
   end
   n0 --> n1
@@ -109,18 +125,18 @@ flowchart LR
   n1 --> n4
   n4 --> n5
   n2 --> n5
-  n6 --> n7
-  n6 --> n8
+  n4 --> n6
   n7 --> n8
   n7 --> n9
   n8 --> n9
-  n1 --> n9
-  n3 --> n9
-  n7 --> n10
   n8 --> n10
   n9 --> n10
-  n7 --> n11
-  n4 --> n17
+  n1 --> n10
+  n3 --> n10
+  n8 --> n11
+  n9 --> n11
+  n10 --> n11
+  n8 --> n12
   n4 --> n18
 ```
 
@@ -141,19 +157,20 @@ gantt
   conformance-and-drift · archived 2026-12-22 :done, t3, 345600, 1d
   contracts-in-code · archived 2026-12-21 :done, t4, 345600, 1d
   rules-to-checks · archived 2026-12-22 :done, t5, 432000, 3d
+  mutation-on-changed-code · gated 9.1 :t6, 432000, 1d
   section One source for requirements and architecture
-  living-specification · archived 2026-12-21 :done, t6, 0, 1d
-  architecture-records · archived 2026-12-22 :done, t7, 86400, 1d
-  use-case-requirements · delivering stage 2 of 4 :active, t8, 172800, 5d
-  source-changes · gated 9.1 :t9, 604800, 1d
-  generated-views · gated 9.1 :t10, 691200, 1d
-  product-discovery · gated 9.0 :t11, 172800, 1d
-  section Deferred while development is halted
-  reference-graph · candidate :t12, 0, 1d
+  living-specification · archived 2026-12-21 :done, t7, 0, 1d
+  architecture-records · archived 2026-12-22 :done, t8, 86400, 1d
+  use-case-requirements · delivering stage 2 of 4 :active, t9, 172800, 5d
+  source-changes · gated 9.1 :t10, 604800, 1d
+  generated-views · gated 9.1 :t11, 691200, 1d
+  product-discovery · gated 9.0 :t12, 172800, 1d
+  section Other open changes
   roadmap-dates · gated 9.2 :t13, 0, 3d
-  commercial-portfolio · deferred, stage 1 of 5 :t14, 0, 5d
-  template-split · candidate :t15, 0, 5d
-  vault-lifecycle-method · candidate :t16, 0, 3d
-  mutation-on-changed-code · gated 9.1 :t17, 432000, 1d
+  commercial-portfolio · delivering stage 1 of 5 :active, t14, 0, 5d
+  section Deferred while development is halted
+  reference-graph · candidate :t15, 0, 1d
+  template-split · candidate :t16, 0, 5d
+  vault-lifecycle-method · candidate :t17, 0, 3d
   invariant-trace · candidate :t18, 432000, 2d
 ```
