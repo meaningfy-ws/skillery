@@ -20,7 +20,7 @@ called once, in the same script. 1.3 reads `_git`, `PACKAGE` of `<T>/tests/chang
 - [x] 1.5 Tree stays clean · D-2 · DEC-11 · small 5
   Files: `<T>/tests/mutate_changed.py`, `<r>`
   Steps: M-5. Done when: it passes three runs in a row.
-- [ ] 1.6 The `mutate-changed` target · D-1 · D-3 · DEC-6 · small 6
+- [x] 1.6 The `mutate-changed` target · D-1 · D-3 · DEC-6 · small 6
   Files: `<T>/root/Makefile.tmpl`, `<r>`
   Steps: M-6, M-9 red; add S-3. Keep: `CHECKS`, `ADVISORY`, `check-all`, `ci-*`. Done when: M-6 (run, not skipped), M-9, S-3, `tests/test_project_setup_templates.py` pass.
 - [ ] 1.7 The beartype step · D-3 · DEC-8 · small 6 · cut whole if the owner drops it

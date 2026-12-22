@@ -324,6 +324,94 @@ def test_a_run_leaves_the_tree_as_found(project, tmp_path, sig):  # M-5
     assert snapshot(project) == before
 
 
+def clean_env() -> dict[str, str]:
+    """The environment without this run's own make flags and virtual environment."""
+    drop = {"MAKEFLAGS", "MFLAGS", "MAKELEVEL", "VIRTUAL_ENV"}
+    return {name: value for name, value in os.environ.items() if name not in drop}
+
+
+def make(repo: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        ["make", *args], cwd=repo, env=clean_env(), capture_output=True, text=True, timeout=600
+    )
+
+
+@pytest.mark.skipif(shutil.which("uv") is None, reason="uv required")
+def test_the_make_target_prints_the_survivors_and_keeps_the_lock(project):  # M-6
+    subprocess.run(
+        ["uv", "sync", "--all-groups", "--quiet"], cwd=project, env=clean_env(), check=True, timeout=600
+    )
+    head(project)
+    lock = (project / "uv.lock").read_bytes()
+    start = time.monotonic()
+    result = make(project, "mutate-changed", "BASE=develop")
+    assert time.monotonic() - start < 120
+    assert result.returncode == 0, result.stderr
+    found = where(result.stdout)
+    assert len(found) == 13 and {line for _, line in found} == {6, 7}
+    assert "mutation: 1 changed files, 5 killed, 13 survived, 0 undecided; untested: none" in result.stderr
+    assert (project / "uv.lock").read_bytes() == lock
+
+
+def test_the_make_target_passes_both_refs(skeleton):  # M-9
+    result = make(skeleton, "-n", "mutate-changed", "BASE=one", "HEAD=two")
+    assert "python -m tests.mutate_changed one two" in result.stdout, result.stderr
+
+
+def test_the_fermut_pin_is_the_same_in_its_three_homes():  # M-9
+    pins = {
+        "Makefile.tmpl": (ROOT / "skills/project-setup/assets/templates/root/Makefile.tmpl",
+                          r"^FERMUT_VERSION\s*=\s*(\S+)$"),
+        "requirements": (ROOT / "requirements-quality.txt", r"^fermut==(\S+)$"),
+        "workflow": (ROOT / ".github/workflows/validate.yml", r"pip install .*\bfermut==(\S+)"),
+    }
+    found = {name: re.findall(pattern, path.read_text(), re.M) for name, (path, pattern) in pins.items()}
+    assert all(len(version) == 1 for version in found.values()), found
+    assert len({version[0] for version in found.values()}) == 1, found
+
+
+# S-3: neither optional target is in any gate, in any tier.
+OPTIONAL_TARGETS = ("mutate-changed", "beartype-tests")
+
+
+def gated(repo: Path) -> list[str]:
+    """The optional targets that a gate list, a gate target or a CI file of ``repo`` names."""
+    makefile = (repo / "Makefile").read_text()
+    blocks = re.findall(
+        r"^(?:CHECKS =|ADVISORY =|check-all:|check-quality:|ci-[\w-]+:).*(?:\n\t.*)*", makefile, re.M
+    )
+    assert len(blocks) >= 5, blocks
+    blocks += [path.read_text() for path in (repo / ".github").rglob("*") if path.is_file()]
+    return [name for name in OPTIONAL_TARGETS if any(name in block for block in blocks)]
+
+
+def critical_tier(repo: Path, tier: str, tiers: Path | None = None) -> Path:
+    env = {**os.environ, "ASSURANCE_TIERS": str(tiers)} if tiers else None
+    for again in ("--skip-existing", "--force"):
+        subprocess.run(
+            ["bash", str(SCAFFOLD), "-p", "sample", "-n", "Sample", "--assurance", tier,
+             "--no-lock", "--no-docs", "--no-infra", "--target", str(repo), again],
+            env=env, capture_output=True, text=True, check=True,
+        )
+    return repo
+
+
+@pytest.mark.parametrize("tier", ["script", "standard", "critical"])
+def test_no_gate_runs_the_optional_targets(tmp_path, tier):  # S-3
+    repo = critical_tier(tmp_path, tier)
+    assert (repo / ".github").is_dir() == (tier != "script")
+    assert gated(repo) == []
+
+
+def test_the_gate_check_fails_when_the_registry_makes_mutation_a_gate(tmp_path):  # S-3
+    registry = (ROOT / "skills/assurance-profile/assets/tiers.tsv").read_text()
+    changed = registry.replace("mutation\ttester\t-\t", "mutation\tmake\tmutate-changed\t")
+    assert changed != registry
+    (tmp_path / "tiers.tsv").write_text(changed)
+    repo = critical_tier(tmp_path / "repo", "critical", tmp_path / "tiers.tsv")
+    assert gated(repo) == ["mutate-changed"]
+
+
 def test_passes_the_gate_profile_and_the_merge_base(project, tmp_path):  # M-11
     head(project)
     log = tmp_path / "args.json"
