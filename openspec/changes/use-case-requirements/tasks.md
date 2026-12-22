@@ -55,13 +55,13 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
 
 ## 2. The proof with OpenSpec
 
-- [ ] 2.1 Prove strict validation of the use case file · D-8 · DEC-1 · DEC-8 · small 0
+- [x] 2.1 Prove strict validation of the use case file · D-8 · DEC-1 · DEC-8 · small 0
   Files: `SPEC`
   Steps: write `test_validate_use_case` with D-8's set-up: strict validation fails on a copy whose
   `UC-W1` line lacks SHALL, and passes on `F` as it is.
   Keep: no wrapper around OpenSpec. Done when: it passes with `npx`; the module skips without it.
 
-- [ ] 2.2 Prove the archive ends in the use case file · D-7 · D-8 · DEC-10 · DEC-12 · small 0
+- [x] 2.2 Prove the archive ends in the use case file · D-7 · D-8 · DEC-10 · DEC-12 · small 0
   Files: `SPEC`, `F/openspec/changes/add-rate-limit/specs/process-request/spec.md`, `E/use-cases.csv`
   Steps: write `test_archive_merges_into_use_case` (after archive, absorb and the row set to present:
   `UC-W1.E1a` and `UC-B1.2` in the use case file, the three checkers empty, `--check` passes); red;
@@ -69,20 +69,20 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   `UC-B1.1` row with `id` `UC-B1.2`, D-8's title, `status` planned, `realised_by` `add-rate-limit`.
   Done when: it and `tests/test_check_records.py` pass.
 
-- [ ] 2.3 Prove an archive creates a new use case · D-7 · D-8 · DEC-4 · DEC-12 · small 0
+- [x] 2.3 Prove an archive creates a new use case · D-7 · D-8 · DEC-4 · DEC-12 · small 0
   Files: `SPEC`
   Steps: write `test_archive_creates_new_use_case`: a delta ADDS `UC-W2` in capability
   `cancel-request`, with its planned row; archive, absorb; `form_violations` names the placeholder
   title; write the title and Purpose (D-7), project; the three checkers are empty, strict validation passes.
   Done when: it passes.
 
-- [ ] 2.4 Prove a rename keeps the ids · D-2 · DEC-3 · small 0
+- [x] 2.4 Prove a rename keeps the ids · D-2 · DEC-3 · small 0
   Files: `SPEC`
   Steps: write `test_rename_keeps_ids`: a RENAMED delta changes the words after `UC-W1`; archive,
   absorb; assert the new words, INV-1 and INV-2.
   Done when: it passes.
 
-- [ ] 2.5 Prove a removal, and an aborted archive · D-4 · D-7 · D-8 · small 0
+- [x] 2.5 Prove a removal, and an aborted archive · D-4 · D-7 · D-8 · small 0
   Files: `SPEC`
   Steps: write `test_removed_use_case_leaves_file` (a REMOVED delta for `UC-B1.1`: gone from the
   file, INV-1 holds, INV-2 fails until its row is removed) and `test_aborted_archive_is_refused` (P11:
