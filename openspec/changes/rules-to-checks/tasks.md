@@ -56,7 +56,7 @@ when: Q passes.
 - [x] 4.4 `mfy-skip-without-issue`
 - [x] 4.5 `mfy-contract-violation-caught`
 - [x] 4.6 `mfy-model-not-on-strict-base`
-- [ ] 4.7 `mfy-adapter-built-in-service`
+- [x] 4.7 `mfy-adapter-built-in-service`
 - [ ] 4.8 `mfy-io-in-domain`
 - [ ] 4.9 Region and counts · D-5 · DEC-3 · DEC-5 · small 25
   Files: `skills/meaningfy-code-review/SKILL.md`, Q (INV-3, INV-4). Done when: both pass; the file
