@@ -16,6 +16,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+import stubs
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "skills" / "epic-delivery" / "scripts" / "lead-precheck.py"
 CLAIM = ROOT / "skills" / "meaningfy-git-workflow" / "scripts" / "worktree_claim.py"
@@ -29,7 +31,7 @@ TWO_STAGES = "## 1. Stage 1\n\n- [ ] 1.1 a\n\n## 2. Stage 2\n\n- [ ] 2.1 c\n"
 STARTED = "## 1. Stage 1\n\n- [x] 1.1 a\n\n## 2. Stage 2\n\n- [ ] 2.1 c\n"
 ANSWERED = "2026-01-01 · closing round · answered · the owner answered\n"
 
-STUB = r"""#!/usr/bin/env python3
+STUB = r"""
 import json, os, sys
 a = sys.argv[1:]; s = json.load(open(os.environ["GH_STATE"]))
 if s.get("gh_fails"): sys.exit(1)
@@ -47,7 +49,7 @@ def git(cwd, *args):
 def write(root: Path, rel: str, text: str) -> None:
     path = root / rel
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
 
 
 def note(open_text: str = "none", next_text: str = "task 2.1") -> str:
@@ -79,11 +81,11 @@ class World:
         self.state_file = tmp / "gh.json"
         bin_dir = tmp / "bin"
         bin_dir.mkdir()
-        (bin_dir / "gh").write_text(STUB)
-        (bin_dir / "gh").chmod(0o755)
-        (bin_dir / "python3").write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')  # a symlink would lose the venv
-        (bin_dir / "python3").chmod(0o755)
-        self.env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "GH_STATE": str(self.state_file)}
+        stubs.install(bin_dir, "gh", STUB)
+        if not stubs.WINDOWS:  # there the script uses its own interpreter
+            (bin_dir / "python3").write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')  # a symlink would lose the venv
+            (bin_dir / "python3").chmod(0o755)
+        self.env = stubs.env(bin_dir, GH_STATE=str(self.state_file))
         subprocess.run(["git", "init", "-q", "--bare", str(self.remote)], check=True)
         subprocess.run(["git", "init", "-q", "-b", "develop", str(self.repo)], check=True)
         git(self.repo, "remote", "add", "origin", str(self.remote))
@@ -461,6 +463,27 @@ def test_tool_output_is_read_as_utf8():
     pc = load_precheck()
     code = "import sys; sys.stdout.buffer.write('closing round \\u00b7 answered'.encode('utf-8'))"
     assert pc.run([sys.executable, "-c", code]) == pc._ANSWERED
+
+
+@windows
+def test_the_windows_log_lock_holds_a_writer_back_and_no_reader(tmp_path):
+    import msvcrt
+    import threading
+
+    pc = load_precheck()
+    log = tmp_path / "attempts"
+    log.write_text("first\n")
+    writer = threading.Thread(target=pc.append_attempt, args=(log, tmp_path, "a 1 1.1 ready"))
+    with open(log, "a") as fh:
+        os.lseek(fh.fileno(), pc._LOCK_AT, os.SEEK_SET)
+        msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+        writer.start()
+        writer.join(0.5)
+        assert writer.is_alive() and log.read_text() == "first\n"
+        os.lseek(fh.fileno(), pc._LOCK_AT, os.SEEK_SET)
+        msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+    writer.join(10)
+    assert len(log.read_text().splitlines()) == 2
 
 
 @windows

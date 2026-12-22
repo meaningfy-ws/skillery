@@ -66,6 +66,7 @@ def run(tmp_path, scn, prompt=None, stdin=None, args=None, census=None, extra_en
         input=data,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         env={**fake.env(), "STAGE_FEED_CENSUS": str(stub), **(extra_env or {})},
         timeout=60,
     )

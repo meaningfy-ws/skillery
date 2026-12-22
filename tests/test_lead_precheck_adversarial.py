@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 import pytest
+import stubs
 from test_lead_precheck import CLAIM, SCRIPT, World, epic_files, git, plan_files, pr, write  # noqa: F401
 from test_lead_precheck import world  # noqa: F401  (the fixture)
 
@@ -178,12 +179,13 @@ def test_a_design_that_is_a_symlink_on_the_head_is_not_eligible(world):
     del files["openspec/changes/p/design.md"]
     world.pull(5, "p", files)
     git(world.repo, "checkout", "-q", "pr5")
-    link = world.repo / "openspec/changes/p/design.md"
-    link.symlink_to("/etc/passwd")
-    git(world.repo, "add", "-A")
+    (world.tmp / "target").write_text("/etc/passwd", newline="")
+    blob = git(world.repo, "hash-object", "-w", str(world.tmp / "target"))  # a tree entry needs no right to make symlinks
+    git(world.repo, "update-index", "--add", "--cacheinfo", f"120000,{blob},openspec/changes/p/design.md")
     git(world.repo, "commit", "-qm", "symlink")
+    assert git(world.repo, "ls-tree", "HEAD", "openspec/changes/p/design.md").startswith("120000 ")
     git(world.repo, "push", "-q", "-f", "origin", "HEAD:refs/pull/5/head")
-    git(world.repo, "checkout", "-q", "develop")
+    git(world.repo, "checkout", "-q", "-f", "develop")
     world.set_gh(prs=[pr(5, "p")])
     code, out, err = world.run("--peek")
     assert_safe(code, out, err)
@@ -212,11 +214,12 @@ def test_an_attempts_log_whose_parent_is_a_file_exits_two_with_one_line(world):
 def test_an_attempts_log_in_an_uncreatable_directory_exits_two_with_one_line(world):
     world.base(["a"], epic_files("a"))
     world.log = world.tmp / "nope" / "deeper" / "attempts"
-    (world.tmp / "nope").mkdir(mode=0o500)
+    (world.tmp / "nope").mkdir()
+    stubs.deny_writes(world.tmp / "nope")
     try:
         code, out, err = world.run()
     finally:
-        (world.tmp / "nope").chmod(0o700)
+        stubs.allow_writes(world.tmp / "nope")
     assert_safe(code, out, err)
 
 
