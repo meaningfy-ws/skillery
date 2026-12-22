@@ -33,7 +33,7 @@ and 1.7 turn them green before the stage's pull request.
   Steps: `SC-1` present serving `UC-W1 UC-B1.1`, `SC-2` planned by `add-rate-limit`, the
   sample's open change; `test_no_readers_list_fails` counts every `*.csv`.
   Keep: the other tables. Done when: both record test files pass.
-- [ ] 1.5 Name the screens in the homes · DEC-4 · D-10 · small 1
+- [x] 1.5 Name the screens in the homes · DEC-4 · D-10 · small 1
   Files: `skills/living-specification/SKILL.md`
   Steps: the cell lists screens and reads "the record tables", with no number.
   Keep: at most 6,144 bytes; the wording of `architecture-coverage` task 2.7 if it is there.
