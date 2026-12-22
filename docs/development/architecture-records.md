@@ -3,8 +3,8 @@
 How to record, in a project scaffolded by `project-setup`, its drivers, decisions and other
 architecture records as tables, check them, and query them. The rules live in the
 [`architecture`](../../skills/architecture/SKILL.md) and
-[`living-specification`](../../skills/living-specification/SKILL.md) skills; this page only says
-where the records are and how to run the two targets.
+[`living-specification`](../../skills/living-specification/SKILL.md) skills, and every column and
+allowed value in the schema, [`records.yaml`](../../quality/architecture-records/records.yaml).
 
 You need: a scaffolded code repository with an `architecture/` folder (every tier writes it, except
 Script without docs), `make`, `uv`, `curl` and network access, and a `QUALITY_VERSION` in the
@@ -46,7 +46,10 @@ id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation
   or test, or the reason when `reviewed`): always required, as are `id`, `title` and `status`.
 - A relation cell (`shapes`, `depends_on`, `supersedes`, `refines`) holds ids separated by spaces.
   Only a `UC-B` row carries `refines`, and it names `UC-W` ids.
-- A use case's `file` is required, as `architecture/use-cases/<name>/spec.md`.
+- `file` is a path to the record's prose. A decision's is relative to `pages/`
+  (`decisions/adr-0001-….adoc`); a contract's and a use case's are relative to the project root. A
+  use case's is required, as `architecture/use-cases/<name>/spec.md`. The check does not test that
+  the file exists.
 
 List each reader in `architecture/readers.txt`, one person's name per line (create the file; a new
 project has none). Never list an agent. For example, a driver planned by the change
@@ -100,15 +103,16 @@ make records-rdf
 
 It runs `check-records` first, then writes `build/architecture.ttl`: the records as Turtle, a text
 format of RDF (Resource Description Framework). Each id becomes `RECORDS_BASE` plus the id, taken
-from the `present` row when there are two. Records that fail the check are not rendered. The default
-base is `https://example.org/<project>/architecture/`; set your own in the `Makefile`, or per run:
+from the `present` row when there are two. If any record fails the check, nothing is written and an
+earlier file stays. The default base is `https://example.org/<project>/architecture/`; set your own
+in the `Makefile`, or per run:
 
 ```bash
 make records-rdf RECORDS_BASE=https://data.example.com/s/
 ```
 
 To answer "which drivers shape no decision?", save this SPARQL (the RDF query language) script as
-`query.py`:
+`query.py` in the project root:
 
 ```python
 from rdflib import Graph
@@ -135,19 +139,37 @@ https://example.org/s/architecture/DR-2  Orders are acknowledged within two seco
 
 ## Move an existing project
 
-The architecture page and the ADRs moved from `docs/modules/ROOT/pages/` to `architecture/`.
-Re-running `scaffold.sh` with `--skip-existing` adds `architecture/` and the two scripts, and keeps
-every file you already have. Then:
+The architecture page and the ADRs moved from `docs/modules/ROOT/pages/` to `architecture/`. From
+the project root, re-run the scaffold from a skillery checkout, with the archetype and tier flags
+you used before:
+
+```bash
+bash <skillery>/skills/project-setup/scripts/scaffold.sh -p <package> -n "<project name>" --skip-existing
+```
+
+It adds the files you lack, `architecture/` and the two records scripts among them, and keeps every
+file you have. Then:
 
 1. Copy your text from `docs/modules/ROOT/pages/architecture/index.adoc` into
-   `architecture/modules/architecture/pages/index.adoc`, and move your ADRs from
-   `docs/modules/ROOT/pages/adr/` to `pages/decisions/` beside it. Turn your typed driver and
-   decision tables into rows of the two CSV files. Delete the old pages.
-2. In `nav.adoc` and the pages that link there, use `xref:architecture:index.adoc[...]` and
-   `xref:architecture:decisions/<file>.adoc[...]`.
-3. In both `docs/antora-playbook*.yml` files, set `start_paths: [docs, architecture]`. In
-   `.github/workflows/docs.yaml`, add `- "architecture/**"` to the `paths` list.
-4. Add the `check-records` and `records-rdf` targets to the `Makefile` from the
-   [template](../../skills/project-setup/assets/templates/root/Makefile.tmpl) (put your project's
-   name where it says `<<PROJECT_SLUG>>`), set the `CHECKS` list the re-run printed, and raise
-   `QUALITY_VERSION`.
+   `architecture/modules/architecture/pages/index.adoc`. Keep the new page's two `include::` blocks
+   in place of your typed driver and decision tables.
+2. Move your ADRs from `docs/modules/ROOT/pages/adr/` to
+   `architecture/modules/architecture/pages/decisions/`; your ADR-0001 replaces the scaffolded one.
+   Drop each ADR's status table and any mention of the old folder.
+3. Turn your old tables into rows of `drivers.csv` and `decisions.csv`, replacing the placeholder
+   rows. Start each as `draft`, and make it `present` once someone has read it back. Delete the old
+   pages.
+4. In `nav.adoc` and the pages that link there, use `xref:architecture:index.adoc[...]` and
+   `xref:architecture:decisions/<file>.adoc[...]`. In the moved pages, prefix links to other pages
+   with `ROOT:`, as in `xref:ROOT:requirements/index.adoc[...]`.
+5. In both `docs/antora-playbook*.yml` files, replace `start_path: docs` with
+   `start_paths: [docs, architecture]`. In `.github/workflows/docs.yaml`, add
+   `- "architecture/**"` to the `paths` list.
+6. In the `Makefile`, add the `check-records` and `records-rdf` targets from the
+   [template](../../skills/project-setup/assets/templates/root/Makefile.tmpl), with your project's
+   slug (its kebab-case repository name) for `<<PROJECT_SLUG>>`. Set the `CHECKS` list the re-run
+   printed, and copy from the template any target in it that you lack.
+7. Add the `records` line of
+   [`tiers.tsv`](../../skills/assurance-profile/assets/tiers.tsv) to your
+   `scripts/quality/assurance-tiers.tsv`.
+8. Raise `QUALITY_VERSION` to a release newer than 4.6.0, then run `make check-records`.
