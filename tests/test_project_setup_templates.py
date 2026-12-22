@@ -1628,3 +1628,78 @@ def test_script_no_docs_scaffold_check_records_is_silent(tmp_path):
         cwd=tmp_path, capture_output=True, text=True,
     )
     assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
+
+
+# ---- rules-to-checks 3.1 and 3.2: the edge pass and check-features (DEC-9, DEC-13) -----------
+
+SIX_BRANCHES = "def branchy(x):\n" + "".join(f"    if x['{n}']:\n        return x\n" for n in "abcdef") + "    return None\n"
+
+
+def _uv_stub(tmp_path: Path) -> Path:
+    """A `uv` that runs the tool of this repository's environment, so no project sync is needed."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    uv = bin_dir / "uv"
+    uv.write_text(f'#!/bin/sh\nshift\nexec {shutil.which("uv")} run --project {ROOT} "$@"\n', encoding="utf-8")
+    uv.chmod(0o755)
+    return bin_dir
+
+
+def _make_lint(tmp_path: Path, layer: str) -> subprocess.CompletedProcess:
+    _scaffold(tmp_path)
+    (tmp_path / "orders" / layer).mkdir(parents=True, exist_ok=True)
+    (tmp_path / "orders" / layer / "branchy.py").write_text(SIX_BRANCHES, encoding="utf-8")
+    env = {**os.environ, "PATH": f"{_uv_stub(tmp_path)}:{os.environ['PATH']}"}
+    return subprocess.run(["make", "lint"], cwd=tmp_path, capture_output=True, text=True, env=env)
+
+
+def test_lint_declares_the_edge_ceiling():
+    text = _text(MAKEFILE)
+    assert re.search(r"^EDGE_MAX_COMPLEXITY \?= 5$", text, re.M)
+    assert "$(EDGE_MAX_COMPLEXITY)" in _make_target(text, "lint")
+
+
+@needs_make
+def test_complexity_six_fails_in_adapters(tmp_path):
+    out = _make_lint(tmp_path, "adapters")
+    assert out.returncode != 0 and "C901" in out.stdout + out.stderr
+
+
+@needs_make
+def test_complexity_six_passes_in_services(tmp_path):
+    out = _make_lint(tmp_path, "services")
+    assert out.returncode == 0, out.stdout + out.stderr
+
+
+UNBOUND = 'Scenario "Left out" is not bound to any test in the feature "Named" in the file x.feature:5'
+GHOST = "ERROR tests/feature/test_ghost.py - pytest_bdd.exceptions.ScenarioNotFound: S..."
+
+
+def _check_features(tmp_path: Path, body: str, rc: int = 0) -> subprocess.CompletedProcess:
+    _scaffold(tmp_path)
+    stub = tmp_path / "pytest_stub.sh"
+    stub.write_text(f"#!/bin/sh\ncat <<'END'\n{body}\nEND\nexit {rc}\n", encoding="utf-8")
+    stub.chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if k not in ("MAKELEVEL", "MAKEFLAGS", "MFLAGS")}
+    return subprocess.run(["make", "check-features", f"PYTEST={stub}"], cwd=tmp_path, capture_output=True, text=True,
+                          env=env)
+
+
+@needs_make
+@pytest.mark.parametrize("finding", [UNBOUND, GHOST])
+def test_check_features_fails_with_one_line_per_finding(tmp_path, finding):
+    out = _check_features(tmp_path, f"{finding}\ngenerated step code")
+    assert out.returncode != 0
+    assert out.stdout.strip() == finding
+
+
+@needs_make
+def test_check_features_passes_silent_on_the_example(tmp_path):
+    out = _check_features(tmp_path, "generated step code")
+    assert out.returncode == 0 and out.stdout.strip() == "", out.stdout + out.stderr
+
+
+@needs_make
+def test_check_features_fails_when_the_command_crashes(tmp_path):
+    out = _check_features(tmp_path, "INTERNALERROR boom", rc=3)
+    assert out.returncode != 0 and "INTERNALERROR boom" in out.stdout

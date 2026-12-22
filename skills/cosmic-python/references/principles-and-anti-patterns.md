@@ -41,7 +41,7 @@
 | `AP-VERBATIM-EXTERNAL` | Large verbatim chunks of external-library code pasted in | Prefer idiomatic small snippets; respect the licence | Licensing risk; opaque maintenance | review only, because licence is not visible |
 | `AP-DUP-VALIDATION` | The same validation duplicated across many call sites | Validate once at the boundary (`BP-VALIDATE-AT-BOUNDARY`) | Drift; rules diverge silently | review only, because duplication needs a reader |
 | `AP-IO-IN-MODELS` | I/O or framework imports in `models/` | Move to `adapters/`, inject via DIP | Models untestable in isolation | import-linter, a forbidden contract; Semgrep `mfy-io-in-domain` (partial: report-only) |
-| `AP-LOGIC-IN-EDGES` | Business rules in `adapters/`/`entrypoints/` | Move to `services/`/`models/` | Logic scattered, untestable | review only, because placement is a judgement |
+| `AP-LOGIC-IN-EDGES` | Business rules in `adapters/`/`entrypoints/` | Move to `services/`/`models/` | Logic scattered, untestable | Ruff `C901` (partial: ceiling 5 on edges; placement is reviewed) |
 | `AP-CROSS-VARIANT-IMPORT` | Parallel variants importing each other; `core` importing outward; DAG/tools→main reversed | Share via `core`; keep `core` inward-looking; DAG/tools→main one-way only | Cycles, tangled units | import-linter, the tier and layer contracts |
 | `AP-GENERIC-MODULE-NAMES` | `port.py`, `factory.py`, `utils.py`, `helpers.py`, `manager.py` — abstraction-only names | Name for the domain thing held (`graph_store.py`), per `BP-DOMAIN-REVEALING-NAMES` | Must open the file to learn it | ls-lint (partial: only five banned names) |
 | `AP-OVER-FRAGMENTATION` | Many tiny single-purpose files splintering one cohesive concern | Consolidate into fewer cohesive modules (`PR-REUSE-COMPACT`) | Navigation tax | review only, because cohesion needs component names |
@@ -62,7 +62,7 @@ These numbers are Meaningfy's and win over the book rule sets' (function size, e
 | `CC-EXTRACT-THRESHOLD` | Two or three similar lines stay; five or more are extracted into one parameterised form; four is a judgement call (`PR-REUSE-COMPACT`). | review only, because duplication needs a reader |
 | `CC-SRP` | One reason to change per class or function; a second reason means a split. | review only, because a judgement on responsibilities |
 | `CC-OCP` | Extend with a new class or strategy, not with a new branch in existing code. | review only, because a judgement on responsibilities |
-| `CC-LSP` | A subclass keeps its base's contract; an override that breaks expected behaviour is a defect. | review only, because a judgement on responsibilities |
+| `CC-LSP` | A subclass keeps its base's contract; an override that breaks expected behaviour is a defect. | make `test`; make `check-port-contracts` (partial: behaviour beyond a port's contracts and suite is reviewed) |
 | `CC-ISP` | Interfaces are small and cut to what each client uses; no "fat" abstract base. | review only, because a judgement on responsibilities |
 | `CC-DIP` | Depend on the abstract interface and inject the implementation: the layer contract (`BP-ABC-INTERFACES`, `BP-INJECT-ADAPTERS`). | Semgrep `mfy-adapter-built-in-service` (partial: report-only) |
 

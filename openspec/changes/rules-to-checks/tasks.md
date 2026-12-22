@@ -30,14 +30,14 @@ D-5; done when `semgrep scan --test` (1.185.0), Q and `make lint` pass.
 
 ## 3. Stage 3: make gates
 
-- [ ] 3.1 Edge pass · D-3 · DEC-9 · small 6
+- [x] 3.1 Edge pass · D-3 · DEC-9 · small 6
   Files: `Makefile.tmpl`, P, C`principles-and-anti-patterns.md`. Tests (Ruff): complexity 6 fails
   in `adapters/`, passes in `services/`.
-- [ ] 3.2 `check-features` · D-4 · DEC-13 · small 10
+- [x] 3.2 `check-features` · D-4 · DEC-13 · small 10
   Files: `Makefile.tmpl`, `tiers.tsv`, P. Tests, a stub `PYTEST` printing S1's lines: unbound
   scenario and `ERROR` fail with one line; the example passes silent; a crash fails. Done when: P
   and `tests/test_assurance_profile.py` pass.
-- [ ] 3.3 Cells of rule 15 and `CC-LSP` · D-5 · DEC-15 · small 0
+- [x] 3.3 Cells of rule 15 and `CC-LSP` · D-5 · DEC-15 · small 0
   Files: C. Done when: Q passes.
 
 ## 4. Stage 4: trial and gate

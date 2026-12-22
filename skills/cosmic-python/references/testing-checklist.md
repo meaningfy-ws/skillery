@@ -61,8 +61,8 @@ here as a standing rule. A project adds its own beside them, never copies them.
 
 ## Traceability and validated examples
 
-15. Every feature test names the spec scenario it covers. The full check is `bdd-gherkin`'s
-    traceability check. *Checked by:* review only, because `bdd-gherkin` checks it by reading
+15. Every feature test names the spec scenario it covers.
+    *Checked by:* make `check-features` (partial: `bdd-gherkin`'s traceability check is reviewed)
 16. The model's validated example instances and competency questions are kept as tests (see
     `conceptual-modelling`). Compare answers as sets or graphs, never as text. Change one only with
     the model change that needs it, and say why in the commit.
