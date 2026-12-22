@@ -34,8 +34,10 @@ def lines(result: subprocess.CompletedProcess) -> list[tuple[str, str, str]]:
 
 
 def copy_set(tmp_path: Path) -> Path:
+    """The sample's records and the files its rows name, outside architecture/ too."""
     arch = tmp_path / "architecture"
     shutil.copytree(FIXTURE, arch)
+    shutil.copytree(FIXTURE.parent / "contracts", tmp_path / "contracts")
     return arch
 
 
@@ -758,3 +760,116 @@ def test_replaced_node_table_fails(tmp_path):
     assert_passes(arch)
     write_rows(arch, "nodes.csv", new_row("DN-2", environment="production"))
     assert_fails(arch, ("components.csv", "C-1", "runs_on"))
+
+
+# --- the file a row names exists (artefact-governance D-4, INV-4) --------------------------------
+
+ADR_PAGE = "modules/architecture/pages/decisions/adr-0001-record-architecture-decisions.adoc"
+
+
+def append_row(arch: Path, name: str, record: str, file: str, **cells) -> None:
+    """Append a row naming `file`, present unless `cells` say otherwise."""
+    row = {**new_row(record, **BOUND_STATUS["present"]), "file": file, **cells}
+    append(arch, name, **row)
+
+
+def planned(**cells) -> dict:
+    return {**BOUND_STATUS["planned"], **cells}
+
+
+def test_new_row_missing_file(tmp_path):
+    arch = copy_set(tmp_path)
+    append_row(arch, "contracts.csv", "CT-2", "contracts/new-api.yaml")
+    assert_fails(arch, ("contracts.csv", "CT-2", "file"))
+
+
+def test_changed_file_cell(tmp_path):
+    arch = copy_set(tmp_path)
+    change(arch, "contracts.csv", "CT-1", file="contracts/other.yaml")
+    assert_fails(arch, ("contracts.csv", "CT-1", "file"))
+
+
+def test_draft_made_present(tmp_path):
+    arch = copy_set(tmp_path)
+    append_row(arch, "contracts.csv", "CT-2", "contracts/new-api.yaml", status="draft")
+    assert_passes(arch)
+    change(arch, "contracts.csv", "CT-2", status="present")
+    assert_fails(arch, ("contracts.csv", "CT-2", "file"))
+
+
+def test_deleted_page(tmp_path):
+    arch = copy_set(tmp_path)
+    (arch / ADR_PAGE).unlink()
+    assert_fails(arch, ("decisions.csv", "ADR-0001", "file"))
+
+
+def test_flip_without_file(tmp_path):
+    arch, changes = open_project(tmp_path)
+    append_row(arch, "contracts.csv", "CT-2", "contracts/new-api.yaml", **planned())
+    assert_claimed_failures(arch, changes, [])
+    archive(changes, "add-rate-limit")
+    subprocess.run([sys.executable, str(FLIP), "add-rate-limit", str(arch / EXAMPLES), str(changes)],
+                   check=True, capture_output=True, text=True)
+    result = run_claimed(arch, changes)
+    assert (lines(result), result.returncode) == ([("contracts.csv", "CT-2", "file")], 1)
+
+
+def planned_contract_unbuilt(arch: Path) -> None:
+    append_row(arch, "contracts.csv", "CT-2", "contracts/new-api.yaml", **planned())
+
+
+def planned_use_case_unbuilt(arch: Path) -> None:
+    append_row(arch, "use-cases.csv", "UC-W2", "architecture/use-cases/refund/spec.md", **planned())
+
+
+def planned_decision_unwritten(arch: Path) -> None:
+    append_row(arch, "decisions.csv", "ADR-0002", "decisions/adr-0002-next.adoc", **planned())
+
+
+def contract_being_moved(arch: Path) -> None:
+    (arch.parent / "contracts/request-api.yaml").rename(arch.parent / "contracts/v2.yaml")
+    append_row(arch, "contracts.csv", "CT-1", "contracts/v2.yaml", **planned())
+
+
+def contract_absolute(arch: Path) -> None:
+    change(arch, "contracts.csv", "CT-1", file="/etc/hostname")
+
+
+def contract_above_the_project(arch: Path) -> None:
+    (arch.parent.parent / "x.yaml").write_text("a: 1\n", encoding="utf-8")
+    change(arch, "contracts.csv", "CT-1", file="../x.yaml")
+
+
+def contract_on_the_web(arch: Path) -> None:
+    change(arch, "contracts.csv", "CT-1", file="https://example.org/api.yaml")
+
+
+def decision_on_the_web(arch: Path) -> None:
+    change(arch, "decisions.csv", "ADR-0001", file="https://example.org/adr-0001.adoc")
+
+
+# case -> the rows that then fail
+FILE_CASES = {
+    planned_contract_unbuilt: [],
+    planned_use_case_unbuilt: [],
+    planned_decision_unwritten: [("decisions.csv", "ADR-0002", "file")],
+    contract_being_moved: [],
+    contract_absolute: [("contracts.csv", "CT-1", "file")],
+    contract_above_the_project: [("contracts.csv", "CT-1", "file")],
+    contract_on_the_web: [],
+    decision_on_the_web: [("decisions.csv", "ADR-0001", "file")],
+}
+
+
+@pytest.mark.parametrize("case", FILE_CASES, ids=[case.__name__ for case in FILE_CASES])
+def test_file_cases(tmp_path, case):
+    arch = copy_set(tmp_path / "project")
+    case(arch)
+    result = run(arch)
+    assert (lines(result), result.returncode) == (FILE_CASES[case], 1 if FILE_CASES[case] else 0)
+
+
+def test_rejected_file_cell_gives_one_line(tmp_path):
+    arch = copy_set(tmp_path)
+    change(arch, "use-cases.csv", "UC-W1", file="/tmp/gone/spec.md")
+    assert_fails(arch, ("use-cases.csv", "UC-W1", "file"))

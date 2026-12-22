@@ -29,3 +29,4 @@
 ## Delivery decisions
 
 2026-12-22 · D-11 · stage 1 keeps `MODEL_DIR ?= architecture/model` in `Makefile.tmpl`, as D-10 (`source-changes`) set it, where D-3's text says `model` · by recommendation, the checker finds it acceptable · D-3's wording is out of date, not its targets. Follow-up for a later stage: `linkml-engineering` and `project-setup` still describe per-module output that `check-models` does not cover (checker's note, outside the brief).
+2026-12-22 · D-12 · stage 2 findings 1, 3, 4, 5, 6 of the checker rejected under the floor (none Critical); finding 2 fixed in the PR body (suppressions: 1, the E402 noqa in tests/test_use_case_form.py) · by recommendation · finding 1 (architecture-records.md line 64) is task 6.4's page; finding 5 is worth adding to 6.4 when stage 6 is briefed.
