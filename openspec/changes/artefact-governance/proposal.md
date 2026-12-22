@@ -3,7 +3,7 @@
 **Status:** shaped and planned, 2026-12-22; gate run 2 passed, self-scored (`evidence/clarity-gate.md`). DEC-3, DEC-5, DEC-9 and part of DEC-6 and DEC-7 are assumed.
 
 **Parents:** the owner's words (`inputs/qa.md#the-owners-words-2026-12-22`) and round 1 (`inputs/qa.md#round-1-answered-2026-12-22-brought-by-the-lead`); failure cases F-1 to F-7 (`inputs/qa.md#failure-cases-the-recorded-failures-this-epic-answers`); the seeds `inputs/seeds/recheck-artefact-management.md` and `inputs/seeds/handover-architecture-coverage.md`; `architecture-records` DEC-15; `use-case-requirements` RISK-6; `source-changes` DEC-2, DEC-9; `generated-views` DEC-1.
-**Starts after:** `architecture-records`, `assurance-profile` and `conformance-and-drift`, all archived. It runs beside the open changes; shared files: `design.md`, D-10.
+**Starts after:** `architecture-records` archived, `assurance-profile` archived, `conformance-and-drift` archived. It runs beside the open changes; shared files: `design.md`, D-10.
 
 ## Why
 
