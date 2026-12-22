@@ -1,0 +1,22 @@
+id: https://example.org/prototype-fixture
+name: prototype_fixture
+prefixes:
+  linkml: https://w3id.org/linkml/
+  ex: https://example.org/prototype-fixture/
+default_prefix: ex
+imports:
+  - linkml:types
+default_range: string
+enums:
+  Status:
+    permissible_values:
+      open: {}
+      approved: {}
+classes:
+  Request:
+    attributes:
+      id: {identifier: true, pattern: "^R-[0-9]+$"}
+      title: {required: true}
+      status: {range: Status, required: true}
+      raised_on: {range: date, required: true}
+      cost: {range: decimal, required: true}
