@@ -8,24 +8,15 @@
 
 ## Open
 
-- **The gate.** Run 1 on the revised PLAN failed (8.2, independent reader); run 2 passed (9.1,
-  scored by the planner after 7 more gaps were fixed): `evidence/clarity-gate.md`.
-- **Stage 3, tasks 3.6 to 3.12.** Next to build; they need nothing from the owner's package. 3.7 to
-  3.10 and 3.12 are new and assumed: drop them if the owner says no.
-- **Stage 4, tasks 4.1 to 4.4.** Blocked by 0.2, the Luxembourg SME package, from the owner. It also
-  needs the location of document 1; both documents need price, what is included and terms (RISK-9).
-  The repository is public: follow the record rule of D-9.
-- **Archive.** Only after OT-1 to OT-11 of `tasks.md` are done, or `make lint` fails (RISK-10). The
-  owner deferred them on 2026-12-22 and keeps them in this EPIC.
-- The scenarios need no sign-off (R-0033): the owner reads them at the acceptance demo. The header
-  comment of `tests/features/commercial-portfolio.feature` already allows for this.
+none
+
+The owner answered on 2026-12-22 ("Approved as planned; package later"): tasks 3.6 to 3.12 stand as planned, the assumed ones included. Not blockers now, and held in Next: stage 4 waits on task 0.2 (the Luxembourg SME package, with the location of document 1, price, what is included and terms; RISK-9; the repository is public, so follow D-9); the archive waits on OT-1 to OT-11 of `tasks.md` or `make lint` fails (RISK-10), kept in this EPIC by the owner.
 
 ## Next
 
-1. The owner's answers to the assumed questions (`inputs/portfolio-review-2026-12-22.md`).
-2. One pull request with 3.6 to 3.12; the first run of 3.11 comes before any edit.
-3. Stage 4, once 0.2 lands: 4.1 to 4.4 in order; then the docs.
-4. Once OT-1 to OT-11 are done: the archive (`spec-stewardship`), which applies the five spec deltas
+1. One pull request with 3.6 to 3.12; the first run of 3.11 comes before any edit.
+2. Stage 4, once 0.2 lands: 4.1 to 4.4 in order; then the docs.
+3. Once OT-1 to OT-11 are done: the archive (`spec-stewardship`), which applies the five spec deltas
    and closes issue #603.
 
 ## Prompt
