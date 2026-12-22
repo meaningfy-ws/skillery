@@ -56,7 +56,7 @@
   Steps: replace passages 13 to 16 of the same file; `make bundles`.
   Keep: the Odoo tags and pipeline stages (No-go); the prose budget of `sales-conversations`.
   Done when: no file under `skills/sales-*` gives the price to `estimation`, or the ladder to `engagement-lifecycle` or `sales-pipeline-custody`.
-- [ ] 3.10 Let the proposal writer and the lifecycle follow the document's price (assumed) · D-3 · D-10 · DEC-6 · small 8
+- [x] 3.10 Let the proposal writer and the lifecycle follow the document's price (assumed) · D-3 · D-10 · DEC-6 · small 8
   Files: `agents/proposal-writer.md`, `tests/features/agents/proposal-writer.feature`, `skills/semantic-consulting-coach/references/engagement-lifecycle.md`.
   Steps: feature first, then passages 17 to 23 of `inputs/price-texts-2026-12-22.md`: an estimate comes back only in D-3's three cases, and no price is refused for being below it; `make bundles`.
   Keep: the agent's other refusals; the safeguards.
