@@ -55,7 +55,7 @@ when: Q passes.
 - [x] 4.3 `mfy-model-copy-update`
 - [x] 4.4 `mfy-skip-without-issue`
 - [x] 4.5 `mfy-contract-violation-caught`
-- [ ] 4.6 `mfy-model-not-on-strict-base`
+- [x] 4.6 `mfy-model-not-on-strict-base`
 - [ ] 4.7 `mfy-adapter-built-in-service`
 - [ ] 4.8 `mfy-io-in-domain`
 - [ ] 4.9 Region and counts · D-5 · DEC-3 · DEC-5 · small 25
