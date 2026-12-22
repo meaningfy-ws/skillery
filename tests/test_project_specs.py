@@ -190,7 +190,45 @@ def lay(root: Path, use_case: str | None, spec: str | None, name: str = "a") -> 
         put(root, copy(name), spec)
 
 
+def status_rows(root: Path, *rows: tuple[str, str, str]) -> None:
+    """A use-cases.csv of these (id, status, folder) rows."""
+    lines = [f"{uc},{status},{source(name)}" for uc, status, name in rows]
+    put(root, TABLE, "\n".join(["id,status,file", *lines, ""]))
+
+
+ROW = ("UC-W1", "present", "a")
+# case -> (use case text of folder `a`, rows, the problem)
+FORM_BREAKS = {
+    "file no row names": (OLD, [], "no use-cases.csv row names it"),
+    "scenario without an id": (OLD + "#### Scenario: Extra\n", [ROW], "Extra: no scenario id"),
+    "scenario of another use case": (OLD + "#### Scenario: UC-W2.MS Extra\n", [ROW], "UC-W2.MS: under UC-W1"),
+    "scenario twice": (OLD + "#### Scenario: UC-W1.MS Again\n", [ROW], "UC-W1.MS: twice"),
+    "requirement no row names": (OLD + "### Requirement: UC-B1.1 Blue\n", [ROW],
+                                 "UC-B1.1: no row names this file"),
+    "present row not in its file": (OLD, [ROW, ("UC-B1.2", "present", "a")],
+                                    "UC-B1.2: present, but not in this file"),
+}
+
+
+@pytest.mark.parametrize("case", FORM_BREAKS)
+def test_check_reports_form(tmp_path, case):
+    text, rows, problem = FORM_BREAKS[case]
+    status_rows(tmp_path, *rows)
+    lay(tmp_path, text, marked("a", text))
+    before = snapshot(tmp_path)
+    result = run(tmp_path, "--check")
+    assert (result.returncode, result.stdout) == (1, f"{source('a')}: form: {problem}\n"), result.stderr
+    assert snapshot(tmp_path) == before
+
+
+def test_missing_file_is_left_to_records(tmp_path):
+    status_rows(tmp_path, ("UC-W1", "present", "gone"))
+    result = run(tmp_path, "--check")
+    assert (result.returncode, result.stdout) == (0, ""), result.stderr
+
+
 def test_check_is_silent_on_a_fresh_copy(tmp_path):
+    name_rows(tmp_path, "a")
     lay(tmp_path, OLD, marked("a", OLD))
     result = run(tmp_path, "--check")
     assert (result.returncode, result.stdout) == (0, "")
@@ -227,14 +265,15 @@ def text_of(root: Path, path: str) -> str:
 
 def test_absorb_brings_merged_and_new_into_the_use_case_folder(tmp_path):
     name_rows(tmp_path, "a", "b")
+    texts = {"a": NEW, "b": NEW.replace("UC-W1", "UC-W2")}  # each folder holds the use case its row names
     lay(tmp_path, *UNSETTLED["merged"], name="a")
-    lay(tmp_path, None, NEW, name="b")
+    lay(tmp_path, None, texts["b"], name="b")
     archived(tmp_path, "c", "a", "b")
     result = run(tmp_path, "--absorb", "c")
     assert (result.returncode, result.stdout) == (0, ""), result.stderr
-    for name in ("a", "b"):
-        assert text_of(tmp_path, source(name)) == NEW
-        assert text_of(tmp_path, copy(name)) == marked(name, NEW)
+    for name, text in texts.items():
+        assert text_of(tmp_path, source(name)) == text
+        assert text_of(tmp_path, copy(name)) == marked(name, text)
     assert run(tmp_path, "--check").returncode == 0
 
 
@@ -283,6 +322,7 @@ def test_absorb_refuses_a_use_case_spec_that_no_row_names(tmp_path):
 
 @pytest.mark.parametrize("state", ["stale", "missing", "orphan"])
 def test_absorb_leaves_every_use_case_as_it_was(tmp_path, state):
+    name_rows(tmp_path, "a")
     lay(tmp_path, *UNSETTLED[state])
     archived(tmp_path, "c", "a")
     before = snapshot(tmp_path)

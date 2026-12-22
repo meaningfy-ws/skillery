@@ -41,18 +41,18 @@ Impact, 2026-12-22, from grep, index stale:
 
 ## 2. The records and use case files
 
-- [ ] 2.1 Give the fixture the files its rows name · D-4 · small 0
+- [x] 2.1 Give the fixture the files its rows name · D-4 · small 0
   Files: `F/contracts/request-api.yaml`,
   `F/architecture/modules/architecture/pages/decisions/adr-0001-record-architecture-decisions.adoc`
   Done when: every test that reads `F` still passes.
-- [ ] 2.2 Fail a row whose file is missing · D-4 · DEC-6 · small 28
+- [x] 2.2 Fail a row whose file is missing · D-4 · DEC-6 · small 28
   Files: `Q/check_records.py`, `tests/test_check_records.py`
   Steps: INV-4's five tests; `test_file_cases`, one case each: a planned contract and a planned use case
   without a file pass, a planned decision without one fails, a present contract moved to its planned
   row's path passes, `/etc/hostname` and `../x.yaml` are outside, `https://` passes for a contract and
   not for a decision; `test_rejected_file_cell_gives_one_line`. Red; D-4.
   Keep: `test_valid_set_passes`, `test_use_case_file_outside_architecture_fails`.
-- [ ] 2.3 Check the form of a use case file · D-5 · DEC-6 · small 55
+- [x] 2.3 Check the form of a use case file · D-5 · DEC-6 · small 55
   Files: `Q/project_specs.py`, `tests/test_use_case_form.py`, `tests/test_project_specs.py`
   Steps: `test_check_reports_form`, one case each: a file no row names, a scenario without an id, one
   under another use case, one twice, a requirement no row names, a present row not in its file;
@@ -155,7 +155,7 @@ Impact, 2026-12-22, from grep, index stale:
 ## Roadmap
 
 - [x] 1.1, 1.2, 1.3, 1.4
-- [ ] 2.1, 2.2, 2.3
+- [x] 2.1, 2.2, 2.3
 - [ ] 3.1, 3.2, 3.3
 - [ ] 4.1, 4.2, 4.3, 4.4 (after 1.1 and 1.2: the lint resolves `model` and `generate-models`)
 - [ ] 5.1, 5.2, 5.3, 5.4 (after 4.1)

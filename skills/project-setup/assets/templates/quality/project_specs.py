@@ -5,11 +5,14 @@
 
 Each use-cases/<name>/spec.md is copied to specs/<name>/spec.md: one marker line holding the SHA-256
 of the use case text, then that text unchanged. A copy holding text that neither the use case nor the
-marker accounts for is never overwritten or removed. --check writes nothing. --absorb brings an
+marker accounts for is never overwritten or removed. --check writes nothing and also prints one
+`use case file: form: problem` line for a file or requirement no use-cases.csv row names, a bad or
+repeated scenario id, and a present row whose id is not in its file. --absorb brings an
 archived change back into the use cases and writes only in the folders that change's specs/ names.
 Prints one line per folder it leaves unsettled, `copy: state: what to do`, and under --absorb one
 `use case: removed <scenario id>` per id lost. Exit codes: 0 done, 1 a folder is refused, the change is
-not archived or, under --check, a folder is not fresh, 2 a setup error (nothing written).
+not archived or, under --check, a folder is not fresh or a form line is printed, 2 a setup error
+(nothing written).
 
 Standard library only.
 """
@@ -41,6 +44,10 @@ ADVICE = {
 REFUSED = {"merged", "new", "conflict"}
 SCENARIO_ID = re.compile(r"^#### Scenario: (UC-(?:W\d+|B\d+\.\d+)\.(?:MS|A\d+|E\d+[a-z]))(?!\S)", re.MULTILINE)
 UC_HEADER = re.compile(r"^#+ (?:(?:Requirement|Scenario): )?UC-", re.MULTILINE)
+# the first word of a scenario name; group 1 is the use case id
+FORM_ID = re.compile(r"^(UC-(?:W\d+|B\d+\.\d+))\.(?:MS|A\d+|E\d+[a-z])$")
+REQUIREMENT = "### Requirement: "
+SCENARIO = "#### Scenario: "
 
 
 class SetupError(Exception):
@@ -87,11 +94,92 @@ def read(path: Path) -> str | None:
         raise SetupError(f"cannot read {path}") from error
 
 
-def named_files(table: Path) -> set[str]:
+def table_rows(table: Path) -> list[dict]:
     text = read(table)
     if text is None:
-        return set()
-    return {row.get("file") for row in csv.DictReader(text.removeprefix("\ufeff").splitlines())}
+        return []
+    return list(csv.DictReader(text.removeprefix("\ufeff").splitlines()))
+
+
+def named_files(table: Path) -> set[str]:
+    return {row.get("file") for row in table_rows(table)}
+
+
+def requirements(text: str) -> list[tuple[str, list[str], list[str]]]:
+    """Each requirement as (name, body lines before its first scenario, scenario names)."""
+    found = []
+    for line in text.splitlines():
+        if line.startswith(REQUIREMENT):
+            found.append((line.removeprefix(REQUIREMENT), [], []))
+        elif found and line.startswith(SCENARIO):
+            found[-1][2].append(line.removeprefix(SCENARIO))
+        elif found and not found[-1][2]:
+            found[-1][1].append(line)
+    return found
+
+
+def first_word(name: str) -> str:
+    return name.split(" ", 1)[0]
+
+
+def scenario_problems(text: str) -> list[str]:
+    """Each scenario name starts with a scenario id of its requirement's use case, none twice."""
+    problems = []
+    seen = set()
+    for requirement, _, scenarios in requirements(text):
+        for name in scenarios:
+            match = FORM_ID.match(first_word(name))
+            if not match:
+                problems.append(f"{name}: no scenario id")
+            elif match[1] != first_word(requirement):
+                problems.append(f"{match[0]}: under {first_word(requirement)}")
+            elif match[0] in seen:
+                problems.append(f"{match[0]}: twice")
+            else:
+                seen.add(match[0])
+    return problems
+
+
+def use_case_ids(text: str) -> list[str]:
+    """The use case id leading each requirement header."""
+    return [first_word(name) for name, _, _ in requirements(text)]
+
+
+def row_problems(architecture: Path) -> list[tuple[str, str]]:
+    """Each (use case file, problem) between the use case files and use-cases.csv.
+
+    A file is named by a row, and so is each of its requirements; a present row's id is in its file.
+    A present row whose file is missing is check_records.py's to report.
+    """
+    rows = table_rows(architecture / TABLE)
+    named = {(row.get("id"), row.get("file")) for row in rows}
+    files = {file for _, file in named}
+    problems = []
+    for path in sorted((architecture / "use-cases").glob("*/spec.md")):
+        file = HOME.format(path.parent.name)
+        if file not in files:
+            problems.append((file, "no use-cases.csv row names it"))
+            continue
+        problems += [(file, f"{uc}: no row names this file") for uc in use_case_ids(read(path))
+                     if (uc, file) not in named]
+    for row in rows:
+        if row.get("status") != "present" or not row.get("file"):
+            continue
+        text = read(architecture.parent / row["file"])
+        if text is not None and row.get("id") not in use_case_ids(text):
+            problems.append((row["file"], f"{row.get('id')}: present, but not in this file"))
+    return problems
+
+
+def form_problems(architecture: Path) -> list[tuple[str, str]]:
+    """The row problems, and the scenario problems of each use case file a row names."""
+    named = named_files(architecture / TABLE)
+    problems = row_problems(architecture)
+    for path in sorted((architecture / "use-cases").glob("*/spec.md")):
+        file = HOME.format(path.parent.name)
+        if file in named:
+            problems += [(file, problem) for problem in scenario_problems(read(path))]
+    return problems
 
 
 def load(architecture: Path, openspec: Path) -> list[Folder]:
@@ -141,13 +229,19 @@ def project(architecture: Path, openspec: Path) -> int:
 
 
 def check(architecture: Path, openspec: Path) -> int:
-    """Report every folder that is not fresh and write nothing; a foreign spec is only a note."""
+    """Report every folder that is not fresh and every form problem, and write nothing.
+
+    A foreign spec is only a note.
+    """
     status = 0
     for folder in load(architecture, openspec):
         state = state_of(folder)
         if state != "fresh":
             report(openspec / "specs" / folder.name / "spec.md", folder, state)
             status = max(status, int(state != "foreign"))
+    for file, problem in form_problems(architecture):
+        print(f"{file}: form: {problem}")
+        status = 1
     return status
 
 

@@ -2,73 +2,15 @@
 
 Design D-1, D-2, D-8; invariants INV-1 (scenario ids) and INV-2 (rows).
 """
-import csv
 import re
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "skills/project-setup/assets/templates/quality"))
+
+from project_specs import SCENARIO, first_word, requirements, row_problems, scenario_problems  # noqa: E402
+
 TABLE = "architecture/modules/architecture/examples/use-cases.csv"
-# D-2: the first word of a scenario name; group 1 is the use case id
-SCENARIO_ID = re.compile(r"^(UC-(?:W\d+|B\d+\.\d+))\.(?:MS|A\d+|E\d+[a-z])$")
-REQUIREMENT = "### Requirement: "
-SCENARIO = "#### Scenario: "
-
-
-def requirements(text: str) -> list[tuple[str, list[str], list[str]]]:
-    """Each requirement as (name, body lines before its first scenario, scenario names)."""
-    found = []
-    for line in text.splitlines():
-        if line.startswith(REQUIREMENT):
-            found.append((line.removeprefix(REQUIREMENT), [], []))
-        elif found and line.startswith(SCENARIO):
-            found[-1][2].append(line.removeprefix(SCENARIO))
-        elif found and not found[-1][2]:
-            found[-1][1].append(line)
-    return found
-
-
-def first_word(name: str) -> str:
-    return name.split(" ", 1)[0]
-
-
-def inv1_violations(text: str) -> list[str]:
-    """INV-1: each scenario name starts with a D-2 id of its requirement's use case, none twice."""
-    violations = []
-    seen = set()
-    for requirement, _, scenarios in requirements(text):
-        for name in scenarios:
-            match = SCENARIO_ID.match(first_word(name))
-            if not match:
-                violations.append(f"{name}: no scenario id")
-            elif match[1] != first_word(requirement):
-                violations.append(f"{match[0]}: under {first_word(requirement)}")
-            elif match[0] in seen:
-                violations.append(f"{match[0]}: twice")
-            else:
-                seen.add(match[0])
-    return violations
-
-
-def use_case_ids(path: Path) -> list[str]:
-    """The use case id leading each requirement header of a file; an absent file holds none."""
-    if not path.is_file():
-        return []
-    return [first_word(name) for name, _, _ in requirements(path.read_text(encoding="utf-8"))]
-
-
-def inv2_violations(root: Path) -> list[str]:
-    """INV-2: each requirement's id has a row naming its file, and each present row's file holds its id."""
-    rows = []
-    if (root / TABLE).is_file():
-        with (root / TABLE).open(encoding="utf-8-sig", newline="") as handle:
-            rows = list(csv.DictReader(handle))
-    named = {(row["id"], row["file"]) for row in rows}
-    violations = []
-    for spec in sorted((root / "architecture/use-cases").glob("*/spec.md")):
-        file = spec.relative_to(root).as_posix()
-        violations += [f"{uc}: no row names {file}" for uc in use_case_ids(spec) if (uc, file) not in named]
-    violations += [f"{row['id']}: present, but not in {row['file']}" for row in rows
-                   if row["status"] == "present" and row["id"] not in use_case_ids(root / row["file"])]
-    return violations
 
 
 def form_violations(text: str) -> list[str]:
@@ -183,14 +125,14 @@ def test_homes_name_the_use_cases():
 
 
 def test_inv1_checker_finds_breaks():
-    assert inv1_violations(VALID) == []
+    assert scenario_problems(VALID) == []
     breaks = {
         "UC-W1.E2a": VALID.replace("UC-W1.A1 Cached answer", "UC-W1.E2a Cached answer"),
         "UC-W2.MS": VALID.replace("UC-W1.MS Main success", "UC-W2.MS Main success"),
         "Main success": VALID.replace("UC-W1.MS Main success", "Main success"),
     }
     for name, text in breaks.items():
-        found = inv1_violations(text)
+        found = scenario_problems(text)
         assert len(found) == 1, (name, found)
         assert name in found[0]
 
@@ -211,16 +153,15 @@ def inv2_tree(root: Path, rows: list[str]) -> Path:
 
 def test_inv2_checker_finds_breaks(tmp_path):
     valid = [f"UC-W1,present,{ROW_FILE}", f"UC-B1.2,planned,{ROW_FILE}"]
-    assert inv2_violations(inv2_tree(tmp_path / "valid", valid)) == []
+    assert row_problems(inv2_tree(tmp_path / "valid", valid) / "architecture") == []
     breaks = {
-        "no-row": ("UC-W1", []),
-        "missing-file": ("UC-W2", [*valid, "UC-W2,present,architecture/use-cases/gone/spec.md"]),
+        "no-row": ("no use-cases.csv row names it", []),
         "not-in-file": ("UC-B1.2", [valid[0], f"UC-B1.2,present,{ROW_FILE}"]),
     }
     for case, (name, rows) in breaks.items():
-        found = inv2_violations(inv2_tree(tmp_path / case, rows))
+        found = row_problems(inv2_tree(tmp_path / case, rows) / "architecture")
         assert len(found) == 1, (case, found)
-        assert name in found[0]
+        assert found[0][0] == ROW_FILE and name in found[0][1], (case, found)
 
 
 FORM_VALID = """\
@@ -270,9 +211,9 @@ FIXTURE = Path(__file__).resolve().parent / "fixtures/sample-project"
 
 
 def test_fixture_is_valid():
-    assert inv2_violations(FIXTURE) == []
+    assert row_problems(FIXTURE / "architecture") == []
     text = (FIXTURE / "architecture/use-cases/process-request/spec.md").read_text(encoding="utf-8")
-    assert inv1_violations(text) == []
+    assert scenario_problems(text) == []
     assert form_violations(text) == []
 
 
@@ -295,7 +236,7 @@ def test_templates_hold_the_form():
         "UC-W1.MS", "UC-W1.A1", "UC-W1.E1a", "**GIVEN**", "**WHEN** 1.", "**THEN**",
     ):
         assert part in text, part
-    assert inv1_violations(text) == []
+    assert scenario_problems(text) == []
     assert form_violations(text) == []
 
     both = white_with_blue()
@@ -303,5 +244,5 @@ def test_templates_hold_the_form():
     assert "**Supporting actors:**" in both
     assert "**Refines:**" not in both
     assert "restates nothing" in both
-    assert inv1_violations(both) == []
+    assert scenario_problems(both) == []
     assert form_violations(both) == []
