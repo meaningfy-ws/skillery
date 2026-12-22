@@ -26,8 +26,9 @@ release and image (deployable repos) → **ci-cd-delivery**. Commits, branches a
 
 Work is shaped and remembered under `openspec/` (schema `meaningfy`): the EPIC is
 `changes/<id>/proposal.md`, the PLAN is `design.md` + `tasks.md` (clarity gate ≥ 9/10), requirements
-are `changes/<id>/specs/<cap>/spec.md` and merge into `openspec/specs/`, the durable truth, on
-archive. Drive it with `/opsx:*`; artefacts of outside method
+are `changes/<id>/specs/<cap>/spec.md` and merge into `openspec/specs/` on
+archive. The durable truth is the use cases in `architecture/use-cases/`, and `openspec/specs/` for a
+spec no `use-cases.csv` row names. Drive it with `/opsx:*`; artefacts of outside method
 skills land here. Method: **epic-planning**, **clarity-gate**, **spec-stewardship**.
 <</NOT_SCRIPT>>
 
@@ -50,12 +51,13 @@ skills land here. Method: **epic-planning**, **clarity-gate**, **spec-stewardshi
   directly.
 
 <<NOT_SCRIPT>>
-## `.claude/` is a regenerable index — the truth is `openspec/specs/`
+## `.claude/` is a regenerable index — the truth is the use cases in `architecture/use-cases/`, and `openspec/specs/` for a spec no `use-cases.csv` row names
 
 `.claude/memory/MEMORY.md` is a cheap orientation note (≤200 lines; stable patterns only; a
 repository file, not the CLI's own memory). It is an
-**index, not authority**: if it disagrees with `openspec/specs/`, `specs/` wins. Do not reintroduce
-parallel epic files under `.claude/`.
+**index, not authority**: if it disagrees with the use cases in `architecture/use-cases/`, or with
+`openspec/specs/` for a spec no `use-cases.csv` row names, they win. Do not reintroduce parallel epic
+files under `.claude/`.
 <</NOT_SCRIPT>>
 
 Preferences and corrections go to the rulebook, never to the CLI's memory; project state goes to

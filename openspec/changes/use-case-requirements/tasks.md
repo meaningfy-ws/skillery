@@ -91,28 +91,28 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
 
 ## 3. The scaffold
 
-- [ ] 3.1 Wire the targets and the tier row · D-5 · DEC-13 · small 15
+- [x] 3.1 Wire the targets and the tier row · D-5 · DEC-13 · small 15
   Files: `T/root/Makefile.tmpl`, `skills/assurance-profile/assets/tiers.tsv`, `TPT`
   Steps: write `test_check_specs_is_registered_by_tier`, on the model of
   `test_check_records_is_registered_by_tier`: three targets defined, `CHANGE` passed on;
   `check-specs` in `CHECKS` at Standard and Critical, in no list at Script; red; add them.
   Done when: it and `tests/test_assurance_profile.py` pass.
 
-- [ ] 3.2 Scaffold the script, the folder and the README · D-5 · DEC-1 · small 12
+- [x] 3.2 Scaffold the script, the folder and the README · D-5 · DEC-1 · small 12
   Files: `skills/project-setup/scripts/scaffold.sh`, `T/openspec/specs-README.md.tmpl`, `TPT`
   Steps: write `test_scaffold_projects_a_use_case`: a Standard and a documentation-only scaffold given
   `U` run `make specs-project`, then `make check-specs`, both exit 0; Script has neither the script
   nor `openspec/`; the README states D-9; red; edit `scaffold_openspec` and the README.
   Keep: a hand-written spec in an existing project. Done when: it passes.
 
-- [ ] 3.3 Accept a scenario id as a tag · D-6 · DEC-3 · small 10
+- [x] 3.3 Accept a scenario id as a tag · D-6 · DEC-3 · small 10
   Files: `T/tests/conftest.py`, `TPT`
   Steps: write `test_conftest_accepts_scenario_ids`: load the template, call
   `pytest_bdd_apply_tag`: `True` for `UC-W1.E2a` and `UC-B1.1.MS`, `None` for `manual` and `UC-W1`;
   red; add the hook.
   Keep: `pytest.ini`; the scaffold's own type check passes. Done when: it passes.
 
-- [ ] 3.4 Remove the duplicate from the requirements page · DEC-9 · small 6
+- [x] 3.4 Remove the duplicate from the requirements page · DEC-9 · small 6
   Files: `T/docs/modules/ROOT/pages/requirements/index.adoc`, `T/architecture/modules/architecture/pages/index.adoc`, `TPT`
   Steps: write `test_requirements_page_points_to_use_cases` (both scenarios of the spec); red; replace
   the functional table and the use case section with "Functional requirements are the use cases in
@@ -120,12 +120,12 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   plain `UC-W1`.
   Keep: the non-functional table, Related. Done when: it passes.
 
-- [ ] 3.5 Correct the truth in the agent files · D-9 · DEC-1 · small 6
+- [x] 3.5 Correct the truth in the agent files · D-9 · DEC-1 · small 6
   Files: `T/agentic/AGENTS.md.tmpl`, `T/agentic/MEMORY.md.tmpl`, `TPT`
   Steps: write `test_no_template_makes_the_copy_the_truth` for both files; red; edit the lines D-9 names.
   Done when: it passes.
 
-- [ ] 3.6 Correct the truth in the OpenSpec files · D-9 · DEC-1 · small 4
+- [x] 3.6 Correct the truth in the OpenSpec files · D-9 · DEC-1 · small 4
   Files: `T/openspec/config.yaml.tmpl`, `T/openspec/changes-README.md.tmpl`, `TPT`
   Steps: extend 3.5's test to them; red; edit.
   Done when: it passes.

@@ -7,14 +7,7 @@ scenario under `tests/feature/`.
 
 == Functional requirements
 
-[cols="1,4,1",options="header"]
-|===
-| ID | Requirement | Priority
-
-| FR-1 | The system SHALL accept a request and return a result within the configured time budget. | MUST
-| FR-2 | The system SHALL persist each accepted request for audit. | MUST
-| FR-3 | The system SHOULD expose health and readiness endpoints. | SHOULD
-|===
+Functional requirements are the use cases in `architecture/use-cases/`, each named by a row of `use-cases.csv`.
 
 == Non-functional requirements
 
@@ -25,25 +18,6 @@ scenario under `tests/feature/`.
 | NFR-1 | 95th-percentile request latency under nominal load stays within the agreed budget.
 | NFR-2 | The system degrades gracefully when a downstream dependency is unavailable.
 |===
-
-== Use case: UC-1 — Process a request
-
-Use the actor / precondition / main-flow / postcondition skeleton for each use case.
-
-Actor:: End User
-Precondition:: The system is running and its dependencies are reachable.
-Trigger:: The actor submits a request.
-
-.Main flow
-. The actor submits a request to the API.
-. The system validates the request.
-. The system processes it and persists an audit record.
-. The system returns the result.
-
-.Alternate flow — dependency unavailable
-* At step 3, if the datastore is unreachable, the system returns a clear error and does not lose the request.
-
-Postcondition:: The result is returned and an audit record exists.
 
 == Related
 

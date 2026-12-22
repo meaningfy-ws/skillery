@@ -1620,6 +1620,92 @@ def test_check_records_is_registered_by_tier(tmp_path, tier, in_checks):
 
 
 @needs_bash
+@pytest.mark.parametrize(
+    ("tier", "in_checks"), [("script", False), ("standard", True), ("critical", True)]
+)
+def test_check_specs_is_registered_by_tier(tmp_path, tier, in_checks):
+    _scaffold_with(tmp_path, "--assurance", tier, "--no-docs")
+    makefile = _text(tmp_path / "Makefile")
+    assert ("check-specs" in _make_list(makefile, "CHECKS")) is in_checks
+    assert "check-specs" not in _make_list(makefile, "ADVISORY")
+    script = "python3 scripts/quality/project_specs.py architecture openspec"
+    for target, mode in (("specs-project", ""), ("specs-absorb", ' --absorb "$(CHANGE)"'), ("check-specs", " --check")):
+        assert f"{script}{mode}\n" in _make_target(makefile, target) + "\n"
+
+
+USE_CASE = ROOT / "tests/fixtures/sample-project/architecture/use-cases/process-request/spec.md"
+SPECS_README = TPL / "openspec/specs-README.md.tmpl"
+
+
+@needs_make
+@pytest.mark.parametrize("archetype", ["product", "doc-only"])
+def test_scaffold_projects_a_use_case(tmp_path, archetype):
+    hand = tmp_path / "openspec/specs/legacy-billing/spec.md"
+    hand.parent.mkdir(parents=True)
+    hand.write_text("# Billing\n", encoding="utf-8")
+    _scaffold_with(tmp_path, "-a", archetype)
+    assert (tmp_path / "architecture/use-cases/.gitkeep").is_file()
+    use_case = tmp_path / "architecture/use-cases/process-request/spec.md"
+    use_case.parent.mkdir()
+    shutil.copyfile(USE_CASE, use_case)
+    for target in ("specs-project", "check-specs"):
+        done = subprocess.run(["make", target], cwd=tmp_path, capture_output=True, text=True)
+        assert done.returncode == 0, done.stdout + done.stderr
+    assert (tmp_path / "openspec/specs/process-request/spec.md").read_text(encoding="utf-8").endswith(_text(use_case))
+    assert hand.read_text(encoding="utf-8") == "# Billing\n"
+
+
+@needs_bash
+def test_script_scaffold_projects_nothing(tmp_path):
+    _scaffold_with(tmp_path, "--assurance", "script")
+    assert not (tmp_path / "scripts/quality/project_specs.py").exists()
+    assert not (tmp_path / "openspec").exists()
+
+
+def test_specs_readme_names_the_use_cases_as_the_truth():
+    text = _text(SPECS_README)
+    assert "architecture/use-cases/" in text and "use-cases.csv" in text and "make specs-project" in text
+    assert "THE TRUTH" not in text and "specs win" not in text
+
+
+def test_conftest_accepts_scenario_ids():
+    # A child process: the template registers Hypothesis profiles on import.
+    probe = (
+        "import runpy, sys; hook = runpy.run_path(sys.argv[1])['pytest_bdd_apply_tag'];"
+        "print([hook(tag) for tag in sys.argv[2:]])"
+    )
+    done = subprocess.run(
+        [sys.executable, "-c", probe, str(TPL / "tests/conftest.py"),
+         "UC-W1.E2a", "UC-B1.1.MS", "manual", "UC-W1"],
+        check=True, capture_output=True, text=True,
+    )
+    assert done.stdout.strip() == "[True, True, None, None]"
+
+
+def test_requirements_page_points_to_use_cases():
+    page = _text(DOCS_ROOT / "pages/requirements/index.adoc")
+    assert not re.search(r"\bFR-", page) and ".Main flow" not in page and "Actor::" not in page
+    assert "== Non-functional requirements" in page and "== Related" in page
+    assert "`architecture/use-cases/`" in page and "`use-cases.csv`" in page
+    assert re.search(r"^\|_Service name_ \|_one line_ \|UC-W1$", _text(ARCH / "pages/index.adoc"), re.M)
+    assert [str(p) for p in TPL.rglob("*") if p.is_file() and re.search(rb"\bUC-1\b", p.read_bytes())] == []
+
+
+COPY_IS_TRUTH = re.compile(r"openspec/specs/?`?(,| \()? ?the durable truth|truth(:| is) `?openspec/specs|specs/`? wins", re.I)
+
+
+@pytest.mark.parametrize(
+    "rel",
+    ["agentic/AGENTS.md.tmpl", "agentic/MEMORY.md.tmpl", "openspec/config.yaml.tmpl",
+     "openspec/changes-README.md.tmpl"],
+)
+def test_no_template_makes_the_copy_the_truth(rel):
+    text = " ".join(_text(TPL / rel).split())
+    assert not COPY_IS_TRUTH.search(text)
+    assert "use cases in `architecture/use-cases/`" in text and "use-cases.csv" in text
+
+
+@needs_bash
 def test_script_no_docs_scaffold_check_records_is_silent(tmp_path):
     _scaffold_with(tmp_path, "--assurance", "script", "--no-docs")
     schema = ROOT / "quality/architecture-records/records.yaml"
