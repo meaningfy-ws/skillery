@@ -18,7 +18,7 @@ Impact, 2026-12-22, from grep, index stale:
 
 ## 1. The model targets
 
-- [ ] 1.1 Generate and check the model files · D-3 · DEC-5 · small 28
+- [x] 1.1 Generate and check the model files · D-3 · DEC-5 · small 28
   Files: `MK`, `tests/test_model_targets.py`
   Steps: in a product scaffold with a stub `uv` whose generators print the schema's text, INV-3's five
   tests; `test_states_without_files`, one case per row of D-3's table; `test_project_generator_joins`:
