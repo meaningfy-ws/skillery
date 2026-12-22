@@ -41,7 +41,7 @@ called once, in the same script. 1.3 reads `_git`, `PACKAGE` of `<T>/tests/chang
 - [x] 2.3 Reading a run · D-5 · DEC-3 · small 8
   Files: `skills/test-suite-care/references/measuring.md`, `<x>`
   Steps: T-4 red. Done when: T-4 passes; `make lint` green.
-- [ ] 2.4 `ADQ` reason · D-5 · DEC-9 · small 1
+- [x] 2.4 `ADQ` reason · D-5 · DEC-9 · small 1
   Files: `skills/test-strategy/references/software.md`, `<x>`
   Steps: T-3 red. Done when: T-3 and `tests/test_test_strategy*.py` pass.
 - [ ] 2.5 Feature and CHANGELOG · DEC-3 · DEC-12 · small 0

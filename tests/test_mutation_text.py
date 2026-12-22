@@ -14,6 +14,16 @@ def _section(path, heading):
     return path.read_text(encoding="utf-8").split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0]
 
 
+def test_adq_mutation_row_keeps_its_reason_and_names_the_tester():
+    matrix = (SKILLS / "test-strategy" / "references" / "software.md").read_text(encoding="utf-8")
+    row = next(line for line in matrix.splitlines() if "weekly mutation runs dropped" in line)
+    cells = [cell.strip() for cell in row.strip("|").split("|")]
+    assert cells[0] == "ADQ"
+    assert cells[1].startswith("Not covered: weekly mutation runs dropped")
+    assert "the tester runs mutation on changed code in the Critical tier (`epic-delivery`)" in cells[1]
+    assert cells[2:] == ["none yet", "none yet", "none yet", "the developer", "accepted"]
+
+
 def test_measuring_says_how_to_read_a_changed_code_run():
     section = _section(SKILLS / "test-suite-care" / "references" / "measuring.md", "Mutation (W-8)")
     for part in (
