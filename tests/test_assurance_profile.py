@@ -58,9 +58,16 @@ def test_standard_and_critical_check_lists_hold_check_integrity() -> None:
 def test_fit_levels_by_tier() -> None:  # source-changes D-7, DEC-7
     rows = _rows(ASSETS / "tiers.tsv")
     ids = [r[0] for r in rows]
-    fit = rows[ids.index("specs") + 1]
+    fit = rows[ids.index("model") + 1]
     assert fit == ["fit", "make", "check-fit", "off", "advisory", "enforced",
                    "Fit of a development change to the source"]
+
+
+def test_model_levels_by_tier() -> None:  # artefact-governance D-3, DEC-5
+    rows = _rows(ASSETS / "tiers.tsv")
+    ids = [r[0] for r in rows]
+    model = rows[ids.index("specs") + 1]
+    assert model[:6] == ["model", "make", "check-models", "off", "enforced", "enforced"]
 
 
 def test_records_targets() -> None:  # source-changes D-7, DEC-5
