@@ -168,13 +168,13 @@ Impact, 2026-12-22, upstream, per edited symbol:
 
 ## 5. The skill text
 
-- [ ] 5.1 State the rule of change · D-8 · DEC-1 · DEC-10 · small 0
+- [x] 5.1 State the rule of change · D-8 · DEC-1 · DEC-10 · small 0
   Relies on: A-5
   Files: `skills/living-specification/SKILL.md`, `U`
   Steps: `test_rule_of_change_is_stated` (the three statements of the spec's requirement
   "Stewardship covers the whole source", and D-6's ride-along form in the Quick Start); red; D-8.
   Keep: the homes table. Done when: it passes; the body is at most 6,144 bytes (RISK-4).
-- [ ] 5.2 Put the archive step in stewardship · D-8 · DEC-5 · DEC-10 · small 0
+- [x] 5.2 Put the archive step in stewardship · D-8 · DEC-5 · DEC-10 · small 0
   Relies on: A-2, A-5
   Files: `skills/spec-stewardship/SKILL.md`, `U`, `tests/test_use_case_form.py`
   Steps: `test_records_at_archive_in_order`: `make check-specs`, `openspec archive`, `make
@@ -184,7 +184,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
   `test_stewardship_names_use_cases` only the clause on planned rows changes, to `make records-flip`
   (delta `specs/use-case-requirements/spec.md`). Red; D-8.
   Keep: the description; that test's other clauses. Done when: both pass; the file grew by at most 620 bytes.
-- [ ] 5.3 Write the changelog lines · DEC-2 · DEC-5 · DEC-6 · DEC-9 · small 0
+- [x] 5.3 Write the changelog lines · DEC-2 · DEC-5 · DEC-6 · DEC-9 · small 0
   Files: `CHANGELOG.md`
   Steps: under `## [Unreleased]`, Added: the guard watches `architecture/` and each file a present row
   names, and keeps present records and read-backs; `make records-flip` makes an archived change's records present; `make check-fit` reports
@@ -198,7 +198,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
 - [x] 2.1, 2.2
 - [ ] 3.1 to 3.4
 - [ ] 4.1 to 4.9
-- [ ] 5.1 to 5.3
+- [x] 5.1 to 5.3
 
 ## Verification
 
