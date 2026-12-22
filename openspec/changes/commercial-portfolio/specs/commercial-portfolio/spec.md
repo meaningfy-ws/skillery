@@ -4,7 +4,8 @@
 Each sales skill SHALL work from the user's context, the general commercial rules and the matching
 package document. The sales skills are `semantic-consulting-coach`, `proposal-writing` and
 `decision-package`. A sales skill SHALL NOT carry any one package's prices, terms or nuances in its
-own text, and SHALL ask where the packages live when it does not know.
+own text. Where the packages live SHALL come from the installation's configuration, and the skill
+SHALL ask when the installation names no place.
 
 #### Scenario: The user's context is the starting point
 - **WHEN** a user starts work on a sale
@@ -14,8 +15,12 @@ own text, and SHALL ask where the packages live when it does not know.
 - **WHEN** the user asks for a proposal for a Luxembourg SME client and names the package to offer
 - **THEN** the skill reads that package's document, and the offer, stages, prices and perks in the proposal come from it, with the general rules applied
 
+#### Scenario: The installation names where the packages live
+- **WHEN** the installation's offer catalogue names the place of the package the user asks for
+- **THEN** the skill reads the package document from that place and does not ask where the packages live
+
 #### Scenario: Where the packages live is unknown
-- **WHEN** the skill needs a package and does not know where the packages are kept
+- **WHEN** the skill needs a package and neither the installation nor the user names where the packages are kept
 - **THEN** it asks the user where they live, or for the document itself, and invents no commercial terms
 
 ### Requirement: Every package document follows one light template
