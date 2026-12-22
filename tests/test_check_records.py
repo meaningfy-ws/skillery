@@ -91,6 +91,8 @@ def test_valid_set_passes():
 NEW_COLUMNS = [
     ("risks.csv", ("kind", "priority", "measure", "concerns", "mitigated_by")),
     ("components.csv", ("runs_on",)),
+    ("stakeholders.csv", ("expectation",)),
+    ("contracts.csv", ("guarded_by",)),
 ]
 
 

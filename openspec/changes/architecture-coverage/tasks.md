@@ -62,7 +62,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   Files: `F/nodes.csv`, `F/components.csv`, `TC`
   Steps: `SCH#sample-rows`; case `components.csv`; `test_no_readers_list_fails` counts every `*.csv`.
   Impact: as 1.7
-- [ ] 1.10 Add the sample stakeholder and guard · DEC-5 · DEC-7 · small 0
+- [x] 1.10 Add the sample stakeholder and guard · DEC-5 · DEC-7 · small 0
   Files: `F/stakeholders.csv`, `F/contracts.csv`, `TC`
   Steps: `SCH#sample-rows`; cases `stakeholders.csv` and `contracts.csv`.
   Impact: as 1.7
