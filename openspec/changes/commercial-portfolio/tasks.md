@@ -51,7 +51,7 @@
   Steps: replace passages 7 to 12 of `inputs/price-texts-2026-12-22.md`; `make bundles`.
   Keep: guarantees and bonuses *ask first*.
   Done when: the texts are in, and none of the three contains "discovery workshop".
-- [ ] 3.12 The same in the other sales skills (assumed) · D-6 · D-10 · small 4
+- [x] 3.12 The same in the other sales skills (assumed) · D-6 · D-10 · small 4
   Files: `skills/sales-conversations/SKILL.md`, `skills/sales-pipeline-custody/SKILL.md`, `skills/sales-accounts/references/customer-success.md`.
   Steps: replace passages 13 to 16 of the same file; `make bundles`.
   Keep: the Odoo tags and pipeline stages (No-go); the prose budget of `sales-conversations`.
