@@ -42,3 +42,14 @@ run 6 is of that PLAN without the forecast.
   Specificity 9.25, Consistency 9.25, Structure 9.5, Disambiguation 9.25, Reference clarity 9.0 (weighted
   9.2). Held below 10: the start rule stands in DEC-2, D-3 and the spec; the fallback of RISK-4 is one
   clause; some references name a file without an anchor. OT-2 stays with the owner.
+
+## The re-shaped PLAN of 2026-12-22 (appetite and stages, one HTML page)
+
+The runs above are of the PLAN with dates and say nothing about this one. An independent reader gates it.
+
+- Plan attack (inline, by the planner), 2026-12-22, four counterexamples folded in: a dependency listed
+  after its dependent (1.2); the drift tests failing between 2.5 and 2.6 while two pages are written (2.5);
+  a clock read that patching `time.time` misses (2.5); another repository with new skills and an old
+  generator (RISK-3).
+- run 7, 2026-12-22, 9.1/10, pass (independent reader; 4 gaps, folded)
+- run 8, 2026-12-22, 9.2/10, pass (self-scored after the revision and the plan attack)

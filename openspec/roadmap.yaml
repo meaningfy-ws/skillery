@@ -113,7 +113,7 @@ initiatives:
       - "`commercial-portfolio`: stages 1 and 2 and tasks 3.1 to 3.5 delivered; next are the remaining tasks of stage 3; stage 4 waits for the Luxembourg SME package (task 0.2) from the owner."
     epics:
       - id: roadmap-dates
-        summary: "A Gantt in real time, from dated lines in the change folders, and owner targets (absorbs roadmap-projection, 2026-12-17)."
+        summary: "One HTML roadmap page with the Mermaid views, its Gantt sized by appetite and stages, not dates (absorbs roadmap-projection, 2026-12-17)."
         starts_after: []
       - id: commercial-portfolio
         summary: More than one commercial package, with a package structure (absorbs commercial-opponents and decision-package-method, 2026-12-17).
