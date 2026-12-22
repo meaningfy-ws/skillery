@@ -138,6 +138,50 @@ for an `int` hint, with a test that calls it.
 In a scaffolded project icontract comes from the runtime dependencies `contracts-in-code` pins, so
 the CrossHair target adds only `crosshair-tool`.
 
+## Re-run 2026-12-22
+
+On a project scaffolded that day with `--assurance critical`, with the fixture's `pricing.py` and a
+`test_discount` that asserts `isinstance(discount(120), int)`; the base ref was the merge base:
+
+`fermut run --no-cache --no-history --no-coverage --python <venv python> sample/domain --tests
+tests/unit/domain --diff-only <merge base> --pytest-arg=--hypothesis-profile=gate --json <out>`
+
+- fermut 0.9.3 and 0.10.0 (released 2026-12-21): both 13 survivors, on lines 6 and 7, exit 1, about
+  3 s, with the same JSON fields. Only `.fermut/` shows in `git status`. `--pytest-arg
+  --hypothesis-profile=gate`, without the equals sign, does not parse.
+- 0.10.0, `--diff-only HEAD`: nothing scored, exit 0.
+- An expression over several lines with only its last line changed: both versions report survivors on
+  that line only. When the whole expression changed, `original` and `replacement` hold line breaks.
+- CrossHair 0.0.118 on a domain module without contracts: `WARNING: Targets found, but contain no
+  checkable functions.`, exit 0, 3.3 s.
+- beartype 0.23.1 with `-m "unit or feature"`: 8 passed.
+
+## Run with a kill
+
+2026-12-22, the same project, plus a changed function `fee(amount)` with `return amount + 5` on line
+12 and the test `assert fee(10) == 15`. A throwaway runner of the shape of design D-2 was called
+through a make target: `uv run --with fermut==0.9.3 python -m tests.mutate_changed develop HEAD`.
+
+- 0.9.3: `mutation: 1 changed files, 5 killed, 13 survived, 0 undecided`; the 13 survivors are on
+  lines 6 and 7, none on 12; 2.1 s; the hash of `uv.lock` is the same before and after.
+- The same output on Python 3.11.15 with the packages the CI job installs, plus fermut 0.9.3
+  (without `linkml`), run locally, not in CI.
+- `--no-fail`: survivors exit 0. A base that does not exist, and a red baseline, exit 3 with an
+  `Error:` line on stderr; a wrong option exits 2.
+- Every test slowed past `--timeout 1`: 0.9.3 and 0.10.0 both exit 0 with `'killed': 0, 'survived':
+  0, 'timed_out': 18` and `'mutation_score': 100.0`, so an empty survivor list alone says nothing.
+- SIGINT after 2 s, 0.9.3 and 0.10.0: the source file's hash and `git status` unchanged, save
+  `.fermut/`. A red baseline on 0.10.0: the same `Error: baseline test suite is not green`.
+- A source file that differs from the head of the range: the runner exits 2 and names it.
+- 0.10.0 on the same files (`inputs/fixture.md`): the same 13 survived and 5 killed.
+- A comment-only change, 0.9.3 and 0.10.0: exit 0 and a JSON report is written, with `'killed': 0,
+  'survived': 0, 'timed_out': 0, 'errored': 0`; the runner prints `1 changed files, 0 killed, 0
+  survived, 0 undecided`.
+- Signals once the first mutant runs, 0.9.3: a test logs each start to a file outside the tree, and
+  SIGINT or SIGKILL goes to the process group at the second line (3.1 s and 3.4 s, with each test run
+  slowed by 1 s). `git status` shows only `.fermut/` added in both cases.
+- Not run on 0.10.0: SIGKILL and the marker. No mutant ended as errored in any run.
+
 ## Not checked
 
 - Offline runs: every install needed PyPI; a machine without it cannot run any of the three tools

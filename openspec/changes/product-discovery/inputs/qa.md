@@ -152,7 +152,12 @@ Every Q-1 to Q-7 takes the recommended option (the `Answer:` lines below say so)
 - Description probes: positive "let's brainstorm the product with our business user and sketch the
   screens"; near-miss "write a Playwright test for the login page" (`ui-testing`).
 
-## Invariants (proposed, unconfirmed)
+## Invariants
+
+Confirmed by the owner, 2026-12-22, in the lead's question round: "Confirm all three: INV-1, INV-2 as
+narrowed to the JSON files loaded, and INV-3 stand as written. The known gap in INV-2 (hand-typed
+literals) stays recorded as a gap." The wording confirmed is that of `design.md#invariants`; I-1 to
+I-3 below are the proposals it came from.
 
 - I-1. Every domain interface has exactly one mock and one live implementation, and both satisfy it.
   Holds: both adapters compile. Breaks: the live adapter's operation changes its signature and the

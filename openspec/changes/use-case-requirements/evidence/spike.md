@@ -51,7 +51,9 @@ case folder, so that OpenSpec's own validation and archive work with nothing gen
 - 1.4.1 has no link handling of its own; Node follows the link. 2.4.1 states and checks that
   `openspec/`, `changes/` and `specs/` may be project-owned links (`archive.js` lines 1085 to 1104).
 
-## The projection option, costed and not built
+## The projection option, costed and not built (2026-12-20)
+
+Run on 2026-12-22 with a byte copy, which needs neither the parser nor the diff: `spike-projection.md`.
 
 It would need a parser of the AsciiDoc template; a diff of each use case by identifier between the
 merge base and the branch, written as ADDED, MODIFIED, REMOVED and RENAMED; a regeneration of

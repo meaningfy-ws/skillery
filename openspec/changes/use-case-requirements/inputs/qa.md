@@ -108,3 +108,16 @@ writes "the use case folder" and cites that DEC-1.
 
 After the plan attack: spike probe 9 (an archive ADDING `UC-W2` in a new capability creates the
 folder through the link, placeholder title and Purpose, strict validation passes).
+
+## Invariants, 2026-12-22 (the owner's answer, passed on by the lead)
+
+- Asked by the lead: "INV-2: every use case id has its row in the architecture records. INV-3: no
+  command (specs-project, specs-absorb, check-specs) loses hand-written text; an unsafe state writes
+  nothing".
+- Owner, 2026-12-22: "Confirm both: INV-2 and INV-3 stand as written and each gets a named test."
+- INV-1 was not in that question; its answer until then was Q9 above, a main session default. The
+  INV-2 of Q9 was the link's and is gone.
+- Asked by the lead: "INV-1: every scenario id (such as UC-W1.E2a) is unique and matches the use case
+  it sits in. Do you confirm it?"
+- Owner, 2026-12-22: "Confirm: INV-1 stands as written; gate run 2 (9.1, scored by the planner) then
+  passes."

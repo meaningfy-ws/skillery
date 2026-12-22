@@ -1,127 +1,155 @@
-> Derives from: EPIC `roadmap-dates` (`proposal.md`, DEC-1 to DEC-7).
+> Derives from: EPIC `roadmap-dates` (`proposal.md`, DEC-1, DEC-2, DEC-4 to DEC-7).
+
+## Records touched
+
+Living specs `roadmap`, `epic-delivery`; `openspec/schemas/roadmap-schema.yaml`.
 
 ## Context
 
-`tools/roadmap/derive.py` (735 lines) builds the view and the Markdown page from `openspec/roadmap.yaml`
-and the change folders; `page.py` renders the HTML from `view.py`. The Markdown Gantt is relative
-(`dateFormat X`, bars from appetite units, "not time"). Dated lines already exist: the last run line of
-`evidence/clarity-gate.md` (`_RUN`, `_gate_score`) and the archive folder's date (`Changes.archived`).
-`branch` is typed today on the initiative and the EPIC, used by no entry of `roadmap.yaml`; the yaml
-`summary` is required. No HIGH impact result is expected (pasted per task).
-
-**Goals:** the four outcomes of the EPIC's outline. **Non-Goals:** the no-gos, a back-fill, a velocity model.
+`tools/roadmap/derive.py` renders the Markdown page, the only one with a Gantt; `page.py` the HTML. An
+archived EPIC leaves the yaml once no open proposal names it. On 2026-12-22, 49 of 97 archive folders have
+a passing gate line.
 
 ## Decisions
 
-### D-1 Modules (DEC-1, DEC-3)
-`derive.py` is at its size limit of use, so the new logic sits beside it: `schedule.py` is pure (no
-file, no clock): `schedule(epics: dict[id, Dated], order) -> Schedule`; `gantt.py` renders a
-`Schedule` to Mermaid text. `derive.py` only reads files into `Dated(gate, stages, archived, target,
-units, after)` (`gate_date`, `stage_dates`) and calls both. Dates are `datetime.date`, parsed with
-`date.fromisoformat`; an invalid calendar date is a source error (error matrix).
+### D-1 Modules and shared types (DEC-1, DEC-2)
+`schedule.py` is pure (no file, no clock) and holds three frozen dataclasses; dates are `datetime.date`.
+
+| Type | Fields |
+|---|---|
+| `Dated`, an EPIC or an archive folder | `gate`, `archived`, `target`: `date \| None`; `stages: dict[int, date]`; `after: list[str]`; `built: bool` (a stage has every task checked) |
+| `Bar` | `actual`, `planned`: `tuple[date, date] \| None`; `stages: dict[int, date]`; `notes: list[str]`, in D-3's order |
+| `Schedule` | `bars: dict[str, Bar]`, one per EPIC of the yaml; `newest: date \| None`, of all gate, stage and archive dates in both arguments |
+
+`derive.py` reads the arguments of both functions:
+- `schedule(epics: dict[str, Dated], archive: list[Dated]) -> Schedule`: the yaml's entries, every
+  archive folder.
+- `gantt(plan: Schedule, lanes: list[tuple[str, list[tuple[str, str, str]]]]) -> list[str]`, in `gantt.py`: a
+  lane is the initiative's title and its `(id, position label, tag)` in D-5's order.
 
 ### D-2 Dated lines (DEC-1)
-`gate_date`: the date of the last `run <n>, <date>` line of `evidence/clarity-gate.md`, only when
-`_gate_score` accepts it (pass, or fail with `Accepted gaps:` naming a `DEC-`); else none.
-`stage_dates`: every line `stage <n>, <date>, closed` of `evidence/stages.md`; a repeated `n` keeps
-the last; other lines are ignored. Archive date: the folder.
+`stage_dates(folder)`: every `stage <n>, <date>, closed` in `evidence/stages.md`; a repeated `n` keeps the
+last; other lines are ignored. `gate_date(folder, first_stage)`: the date of the last passing run line of
+`evidence/clarity-gate.md` not later than the first stage date, if there is one. A run passes when
+`_gate_score`, given the log up to the next run line, returns a score. So a later failed run, or a new
+gate during delivery, moves no start.
 
-### D-3 One bar per EPIC (DEC-1, DEC-2)
-`a` = gate date, `z` = archive date, else the latest stage date, else `a`. Archived: one `done` bar a
-to z; stage marks are `milestone` rows on each stage date. Without a gate date it is a one-day bar
-ending on z, note `gate date not recorded`. Not archived: an actual `active` bar a to z (omitted when
-z = a; any other bar lasts at least one day, so a same-day gate and archive still draw) and a planned
-bar z to `end`, `end` = `target`, else the forecast end (D-4). No gate date and no target: only a
-forecast bar, else the EPIC is listed under "not drawn" with the reason. An EPIC with no
-`evidence/stages.md` and a gate date carries `stage dates not recorded` (RISK-1).
+`log_date_errors(folder)` applies `date.fromisoformat` to every run line, stage line and archive folder
+name, and returns `<path>:<line>: invalid date <text> — fix: correct the date` (no `<line>` for a folder).
+`_source_errors` calls it for every folder; an error stops the run before the two readers.
 
-### D-4 Forecast (DEC-3, I-3)
-`rate` = Σ(archive − gate days) ÷ Σ units over archived EPICs that have both dates; fewer than 3 such
-EPICs: no rate, no forecast, and the Gantt says `no forecast: fewer than 3 archived EPICs have both
-dates`. Days of a forecast = `(units × Σdays + Σunits // 2) // Σunits`, at least 1 (integer maths, so
-equal bytes everywhere). Start = the later of the latest end of its dependencies (actual, target or
-forecast; none drawn counts as no end) and its own last dated line; none of the two: the newest date
-on the whole roadmap. Resolved depth-first over `starts_after` (the graph is acyclic, validated).
-Never today. The later of the two, because DEC-3 names each source alone and, taken literally, an
-EPIC gated after its dependencies would get a forecast before its own actuals; it agrees with DEC-3
-wherever only one source exists.
+### D-3 Bars (DEC-1, DEC-2)
+`a` = the gate date, else the first stage date, else the archive date. `z` = the archive date, else the
+latest of the stage dates, else `a`. A dependency's **end** is its archive date, else its `target`.
 
-### D-5 Mermaid shape (the EPIC's rabbit-hole)
-One chart, `dateFormat YYYY-MM-DD`, `axisFormat %m-%d`, `todayMarker off`, one `section` per lane
-(initiative), the lane's EPICs ordered by the shared group order, then file order (DEC-4); an EPIC
-overriding the lane group moves within its lane. A bar line `<id> · <label> :<tag>, t<i>, <start>,
-<end>` with the label `archived`, `actual`, `target` or `forecast`; forecast uses tag `crit`, target
-no tag, so the two read apart; the label is the word, never colour alone (I-3). Below the chart, one
-line per EPIC not drawn or with a note. The old relative chart goes (one chart, as Mermaid takes both
-date-only and the actual bars). Ids and labels hold no `:` or `#`. Fallback if GitHub does not render
-it (RISK-4): a table of the same rows, one function swapped.
+| Bar | Drawn for | From, to |
+|---|---|---|
+| actual | every EPIC with one of these dates | `a` to `z`; a gated EPIC shows its gate day |
+| planned | an EPIC not archived, with a `target` | its **start** to the `target` |
 
-### D-6 Typed keys (DEC-2, DEC-5 to DEC-7)
-Schema: EPIC `target` (`^\d{4}-\d{2}-\d{2}$`, calendar-checked by D-1), `summary` no longer required,
-both `branch` keys removed. `validate` adds: an EPIC with no `summary` and no `# EPIC:` title in its
-proposal is an error. Today no entry types `branch` (`grep`), so there is nothing to migrate; the check
-stays in the real-tree test (RISK-3).
+**Start:** the later of its dependencies' latest known end and its own `z`; with neither, `newest`. When
+`target` ≤ start, or nothing gives a start (`newest` is `None`), the bar starts the day before the target.
+A bar is drawn at least one day wide (end = start + 1); a dependent uses the true end.
+
+| Note | Condition |
+|---|---|
+| `gate date not recorded` | archived or `built`, no gate date |
+| `stage dates not recorded` | archived or `built`, no stage date |
+| `target not after its planned start` | `target` ≤ start, equal included |
+| `target set while <id> has no end` | a `target`, and a dependency without an end |
+
+`<id>` is the first such dependency in `starts_after`.
+
+### D-5 Mermaid (DEC-4)
+One chart: `dateFormat YYYY-MM-DD`, `axisFormat %m-%d`, `todayMarker off`; a `section` per lane; EPICs in
+the shared groups' order, then file order; `<i>` counts them across lanes. Per EPIC, in this order:
+
+| Line | Text |
+|---|---|
+| actual | `<id> · <position label> :<tag>t<i>, <start>, <end>` |
+| stage | `<id> · stage <n> :milestone, m<i>_<n>, <date>, 0d` |
+| planned | `<id> · target :p<i>, <start>, <end>`, with no tag |
+
+The tag is today's rule, by position: `done, ` archived; `active, ` delivering or delivered; else none, so
+none for a deferred or waiting EPIC. The heading becomes `## Timeline`; the relative chart and both "not
+time" sentences go, and with them `units`, `_UNITS` and their test: nothing else uses them. Above the
+chart: `Dates are read up to <newest>. A target is the owner's.`; when `newest` is `None`, the first
+sentence is `No date is recorded yet.`
+
+With no bar at all, only the chart is left out. Below, one line per EPIC with a note, `<id>: <note>;
+<note>`; an EPIC with neither bar always has one, `<id>: not drawn`, then `; <note>` for each note.
+
+### D-6 Yaml keys (DEC-2, DEC-5 to DEC-7)
+Schema: `target` (string, `^\d{4}-\d{2}-\d{2}$`), `summary` optional, no `branch` key. PyYAML turns an
+unquoted date into a `date` and raises `ValueError` on `2027-02-30`, so `load` uses a `SafeLoader`
+subclass that keeps timestamps as text; `_source_errors` checks each `target`'s calendar date.
 
 ### D-7 Title and branch (DEC-5, DEC-6)
-Title: the text after `# EPIC:` on the first such line of the proposal (open or archived), else the
-yaml `summary`. Branch: `feature/<id>` while the EPIC is not archived, else `—`; link
-`https://github.com/<repository>/pulls?q=is%3Apr+head%3Afeature%2F<id>` when the file names
-`repository`, else the branch alone. `EpicRow` gains `branch`, `branch_href`; the initiative loses
-`branch`. Both pages (Markdown and HTML) show them; the Gantt is Markdown only.
+`epic_title(epic, found)`: the text after `# EPIC:` in the proposal, open or archived, else the yaml
+`summary`. `_epic_row` puts it in `EpicRow.summary`; `render`'s table prints `row.summary`, not
+`e['summary']`. `_log` uses it for the yaml's EPICs only; an unlisted folder keeps `""`.
+`_source_errors` reports an EPIC with neither (`validate` sees no folder).
+`EpicRow` gains `branch` (`feature/<id>`, `None` once archived) and `branch_href`
+(`https://github.com/<repository>/pulls?q=is%3Apr+head%3Afeature%2F<id>`, `None` without `repository`).
+A deferral reason found only in a shaped EPIC's `summary` moves to its initiative's `notes`.
 
-### D-8 Stage close line (DEC-1)
-One line in `skills/epic-delivery/references/stage-loop.md`, step 6, where the hand-over note is
-committed: the same commit adds `stage <n>, <date>, closed` to
-`openspec/changes/<id>/evidence/stages.md`. The note stays the PR's last commit, and its template and
-parser are untouched. The line is the lead's, in the commit that already exists.
+### D-8 Stage line (DEC-1)
+One sentence in `stage-loop.md`, step 2, where the lead commits a task: the commit of the stage's last
+task adds the line, with the pages `make roadmap` regenerates. Because: under `local-gates`
+`merge-ready.sh` refuses a merge when a file other than the note and the pages changed after the gates.
+
+### D-9 Rewritten tests (DEC-4 to DEC-7)
+All run in `make test`. These lines lift the integrity guard's findings:
+- D-9 · `tests/test_roadmap.py`: the pinned page proves the dated Gantt; the no-appetite test keeps its
+  dash and loses its unit; `test_appetite_units_display_scale` goes with `units`; `test_deterministic`
+  becomes `test_pure`; the schema tests stop typing `branch`.
+- D-9 · `tests/test_roadmap_page.py`: the two tests that type an initiative `branch` prove that none is
+  shown. The deferred-or-waiting test keeps every assertion, with a gate line in its fixtures.
 
 ## Algorithm / approach
 
-`load` → `validate` (D-6) → `changes` → per EPIC read `Dated` (D-2) → `schedule` (D-3, D-4) →
-`gantt.render` (D-5) → compare with the committed page.
+`load` → `_source_errors` → `Dated` → `schedule` → `gantt` → page.
 
-**Example 1.** `a` gated 2026-12-10, stages closed 12-12 and 12-14, archived 12-15: a `done` bar
-12-10 to 12-15, milestones 12-12 and 12-14. Three such archived EPICs of 2, 3 and 3 units with 5, 9 and
-6 days: rate 20 days ÷ 8 units. `b` (5 units) after `a`, no target, `a` ends 2027-01-10: `(5×20+4)//8 = 13`
-days, bar 2027-01-10 to 2027-01-23, `forecast`.
+**Example 1.** `a`: gate 2026-12-10, stages 12-12 and 12-14, archived 12-15: a `done` bar 12-10 to 12-15,
+two milestones. `b` after `a`, no date of its own, target 12-28: a `target` bar 12-15 to 12-28.
+**Example 2.** `d`, deferred, gated 12-05; `e` after `d`, no date: `d` has an untagged bar on 12-05; `e` is
+`not drawn`. With a target, `e` has a bar from `newest` and the note `target set while d has no end`.
+**Example 3.** `y`: gate 12-11, last stage 12-14, gated again 12-22, target 2027-01-31: `active` 12-11 to
+12-14, then `target` 12-14 to 01-31.
 
-**Example 2.** `y` gated 12-11, stages 1 and 2 closed to 12-14, target 2027-01-31: `active` bar 12-11
-to 12-14, then `target` bar 12-14 to 2027-01-31.
+### Anti-patterns
 
-Don't read `date.today()` or git for a bar (I-1), type a start or an end date in the yaml (only
-`target`; I-2), draw a forecast like a fact (I-3), or fail the build when a forecast moves.
+One row: the others would repeat a decision above.
+
+| Don't | Do instead | Why |
+|---|---|---|
+| Tag an open bar `active` because it has dates | Tag by position | A deferred EPIC has dates too |
 
 ## Invariants
 
-| Id | Invariant | Example (holds; breaks) | Write paths that can break it | Test |
-|---|---|---|---|---|
-| INV-1 | The pages are a function of the tree: no clock, network or git | Holds: two runs a day apart equal. Breaks: a forecast starting at today | create: a new stage log; update: a line edited; replace: a change archived (folder moved); delete: a log removed; bulk: many changes archived; internal: the scheduler | `tests/test_roadmap_dates.py::test_pure`: one tmp-tree mutation per path, run twice with `time.time`, `datetime` today and `socket` patched to raise, no `.git` |
-| INV-2 | The only date typed in `roadmap.yaml` is an EPIC's `target` | Holds: `target: 2027-01-31`. Breaks: `started: 2026-12-01` | create: new entry with a date key; update: key added; replace: `target` renamed `due`; delete: none, removing `target` adds no key (reason); bulk: file rewritten; internal: the generator never writes the source | `tests/test_roadmap.py::test_schema_rejects_typed_dates` one case each for create, update, replace, bulk; `test_main_never_writes_source` internal |
-| INV-3 | A forecast is labelled and never drawn for an archived EPIC | Holds: `b · forecast`. Breaks: a bar of an archived EPIC labelled forecast | create: a new candidate; update: archive date added; replace: a target replaces a forecast; delete: archive folder removed, EPIC turns forecastable; bulk: many candidates; internal: rate below 3 archived EPICs | `tests/test_roadmap_dates.py::test_forecast_labelled`: every bar line of each mutated tree is checked: the word `forecast` appears iff the bar is a forecast, none for archived |
-| INV-4 | No bar starts before its dependencies end unless the dated lines say so | Holds: forecast after a dependency. Breaks: a forecast starting at its own gate date, before its dependency | create: a dependency added; update: a stage date moved later; replace: a dependency swapped; delete: a dependency's log removed (its end falls to the archive or target); bulk: a chain of three; internal: the later-of rule | `tests/test_roadmap_dates.py::test_dependencies_respected`: a property over the forecast bars of each path's tree, plus the actual-overlap example |
+INV-1, INV-2 and INV-4 are I-1, I-2 and I-4 of `inputs/qa.md`; I-3 went with the forecast.
+
+| Id | Invariant | Kind | Example (holds; breaks) | Write paths that can break it | Home | Test |
+|---|---|---|---|---|---|---|
+| INV-1 | The pages are a function of the tree: no clock, network or git | state | holds: two runs a day apart are equal; breaks: a target bar that starts today | create: a stage log; update: a line edited; replace: a change archived; delete: a log removed; bulk or import: many archived; internal: the scheduler | service, `derive` | `test_roadmap.py::test_pure[path]`: two runs equal, clock and `socket` raising, no `.git` |
+| INV-2 | The only date in `roadmap.yaml` is an EPIC's `target` | state | holds: `target: 2027-01-31`; breaks: `started: 2026-12-01` | create: an entry with a date key; update: a key added; replace: `target` renamed `due`; delete: none; bulk or import: a file rewritten; internal: the generator | model, the schema | `test_roadmap.py::test_schema_rejects_typed_dates[path]`; internal: `test_main_never_writes_source` |
+| INV-4 | No bar starts before its dependencies end, or while one has no end, unless the dated lines say so or a `target` does, with its note | state | holds: `b`'s target bar starts on `a`'s end; breaks: `b`'s target bar beside an `a` with no end and no note | create: a dependency added; update: a stage date moved; replace: a dependency swapped; delete: a dependency's target removed; bulk or import: a chain of three; internal: the later-of rule | service, `schedule` | `test_roadmap_dates.py::test_dependencies_respected[path]` |
 
 ## Error matrix
 
 | Failure mode | How it is detected | Expected handling |
 |---|---|---|
-| invalid calendar date in a run or stage line or `target` | `date.fromisoformat` | source error naming file and line; nothing written |
-| stage log with a malformed line | regex miss | ignored (a log may carry prose) |
-| no gate line, no stage log, archived | D-3 | one-day bar, note `gate date not recorded` |
-| fewer than 3 archived EPICs with both dates | D-4 | no forecast; the Gantt says why; EPICs listed as not drawn |
-| target earlier than its dependencies end | D-3 | bar one day ending on the target, note `target before its dependencies end`; no error |
-| EPIC with no summary and no title | `validate` | error; fix: add a `summary` or shape the EPIC |
-| yaml still types `branch` | schema | error naming the entry |
-| Gantt not rendered on GitHub | owner reads the PR | RISK-4 fallback |
+| Invalid calendar date in a run or stage line, or a folder name | `log_date_errors` | source error naming file and line; exit 1, nothing written |
+| Invalid calendar date in `target` | `_source_errors` | the same, naming the entry |
+| No passing run, or none before the first stage date | `gate_date` | no gate date; D-3's next source |
+| Archive date before `a` | D-3 | a one-day bar on the archive date |
+| No summary and no title | `_source_errors` | error; fix: add a `summary` |
+| `branch` typed | schema | error naming the entry |
 
 ## Risks / Trade-offs
 
-- **RISK-1 Older changes lack a stage log** (certain, bars thinner) → accepted, labelled
-  `stage dates not recorded`; back-fill is a later issue.
-- **RISK-2 A forecast from few EPICs misleads** (medium) → minimum 3 and the label (I-3).
-- **RISK-3 Dropping `branch` breaks a file typing it** (low, none do) → the real-tree test and the
-  schema error name the entry.
-- **RISK-4 GitHub renders the dated Gantt badly** (low, one view) → owner check (OT-1), table fallback.
-- **RISK-5 The lead forgets the stage line** (medium) → the bar misses a mark, not wrong; D-8 puts it
-  in the commit the lead already makes; a later check is not in scope.
-
-No open question for the owner; OT-2 confirms DEC-7.
+- **RISK-1** Older changes lack a stage log (certain) → accepted, labelled; gated again during delivery,
+  such a change starts at the new gate.
+- **RISK-4** GitHub renders the chart badly (low) → OT-1; fallback: `gantt.py` prints a table.
+- **RISK-5** The lead forgets the stage line (medium) → a missing mark, never a wrong bar. The date is the
+  end of building: a fix pass after it does not move it.

@@ -49,8 +49,9 @@ lives and its status, and SHALL hold no price or price range (DEC-13).
 - **THEN** it is out of conformance; the price belongs to the package document
 
 ### Requirement: No package's facts stay in skillery
-No file under `skills/` SHALL state a package's stages, durations, prices or terms; today's package
-SHALL leave skillery only after the owner confirms its document is placed where offerings live.
+No file under `skills/` SHALL state a package's durations, prices or terms; the name of a stage
+alone is allowed. Today's package SHALL leave skillery only after the owner confirms its document
+is placed where offerings live.
 
 #### Scenario: A skill restates a duration
 - **WHEN** a skill file states "4–6 weeks, calendar-boxed" or "1–2 day workshop" after the change

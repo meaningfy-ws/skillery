@@ -35,7 +35,45 @@ success measure with input, baseline, target and what must not reach it.
 - run 4, 2026-12-20, 9.15/10, pass (inline after revision; Actionability 9.2, Specificity 9.2,
   Consistency 9.1, Structure 9.3, Disambiguation 9.1, Reference clarity 9.0).
 
-## Open gaps after run 2
+Runs 1 to 4 scored the PLAN dropped on 2026-12-21; the runs below score the PLAN derived on 2026-12-22.
 
-- INV-1 to INV-3 and RISK-1 to RISK-4 are confirmed by main session defaults, not by the owner.
-- RISK-5 and RISK-6 wait for the closing round (`design.md`, Open Questions).
+- run 5, 2026-12-22, 8.8/10, fail (independent reader; Actionability 9.0, Specificity 8.8,
+  Consistency 8.9, Structure 9.3, Disambiguation 8.3, Reference clarity 8.5; 10 gaps, G1 blocking).
+  Plan attack, same day, independent: 12 findings, 4 high (A1 to A4), one surplus.
+
+| Gap | Answer |
+|---|---|
+| G1 | fixed: the owner's words in `inputs/qa.md` Q-11, cited above the invariants table |
+| G2, G3 | fixed: D-2 rewritten (text, reading, rewrite, void); 33 cases in the spec outline; a table with no `status` column |
+| G4 | fixed: one printed reason per finding, in the spec |
+| G5 | fixed: a ride-along line starts with `` `<file>`: ride-along ``; three outline rows on it |
+| G6 | fixed: a non-UTF-8 table in `test_flip_refuses`, and a spec scenario |
+| G7, G8 | fixed: task 3.3 names both files per project; DEC-13 and worked example step 4 corrected |
+| G9 | fixed: line numbers of the private original removed, the one-folder rule restated |
+| G10 | fixed: one pointer line before What Changes |
+
+| Finding | Answer |
+|---|---|
+| A1, A3 | fixed in D-2; outline rows and a scenario |
+| A2 | fixed for demotion and hand promotion; rejected for a deleted row outside `decisions.csv` (`decisions-log.md`) |
+| A4, A8, A10 | fixed in D-6 |
+| A5 | RISK-7; the three `Makefile` edits in task 4.7 |
+| A6 | fixed in D-3: only added lines are the branch's own |
+| A7 | fixed: the id as a whole token |
+| A9 | fixed: `read()` passes `pages` |
+| A11 | fixed in D-4 step 4; INV-1 unchanged |
+| A12 | fixed: task 4.1 |
+| Surplus D-11 | removed; its one rule is in D-5 |
+
+- run 6, 2026-12-22, 9.1/10, pass (inline, by the planner that wrote the revision, so not an
+  independent score): Actionability 9.3, Specificity 9.2, Consistency 9.1, Structure 9.0,
+  Disambiguation 9.0, Reference clarity 8.6; weighted 9.09. The invariants clause passes: owner's
+  word in Q-11, all six write paths, a kind, a home and a test on each row. What costs points: the
+  Rewrite and Void rules of D-2 are dense prose, read with the outline beside them; references name
+  a file and a quoted heading or an id, seldom an anchor; the ride-along element is not checked
+  (RISK-3); an existing repository edits its `Makefile` by hand (RISK-7).
+
+## Open gaps
+
+- RISK-1 to RISK-3 are main session defaults, RISK-4 to RISK-7 the planner's; none is confirmed by the owner.
+- `design.md`, Open Questions: three, for the owner.

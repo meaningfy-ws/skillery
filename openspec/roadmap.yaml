@@ -73,6 +73,7 @@ initiatives:
       - "2026-12-21 (owner): rule P-0017, a shaped EPIC whose `starts_after` names an EPIC that is not yet archived carries no PLAN; its PLAN is derived once the predecessors are archived. The PLANs of `use-case-requirements` and `generated-views` are dropped (parked form; in git at `eee2f0dd`). The wider RDF query set over the records (MA 7) moves to `generated-views`; `architecture-records` keeps the rendering and one query test."
       - "2026-12-21 (owner): `product-discovery` shaped from the owner's request; it joins this initiative because it adds a record kind to `architecture-records` and reads the model as example instances. Placement is open question 7 of its proposal."
       - "2026-12-21 (owner): the PLAN of `source-changes` is dropped under P-0017 (parked form; in git at `10294e05`). `rules-to-checks` keeps its PLAN as an owner exception: its one predecessor, `port-contract-tests`, is ready to build. The seven open questions of `product-discovery` are answered as assumed."
+      - "2026-12-22 (owner): P-0017 is overridden for the portfolio review of this day, and this note supersedes the \"PLAN dropped\" parts of the two 2026-12-21 notes: `use-case-requirements`, `source-changes`, `generated-views` and `product-discovery` are re-shaped and each gets a PLAN now, before its predecessors are archived. The spike of `use-case-requirements` passed, so `openspec/specs/` is a projection and the link alternative is gone. `architecture-records` was archived on this day."
     epics:
       - id: living-specification
         summary: "One small skill for the framework: what is source and what is a view, the three statuses, the four lifetimes, the read-back and the fit test."
@@ -90,20 +91,21 @@ initiatives:
         summary: "Views generated from the source: the use cases of `architecture/use-cases/` in the docs site, the import contracts from the components table, and the wider query set over the records' RDF (MA 7)."
         starts_after: [architecture-records, use-case-requirements, source-changes]
       - id: product-discovery
-        summary: "The business user's front end in one new skill: a brainstorm, a live React prototype on the model's example instances with three gates, screen records, and a seed for `epic-planning`; shaped, no PLAN until `architecture-records` is archived."
+        summary: "The business user's front end in one new skill: a brainstorm, a live React prototype on the model's example instances with three gates, screen records, and a seed for `epic-planning`."
         starts_after: [architecture-records]
   - id: deferred
     title: Deferred while development is halted
     group: deferred-epics
     notes:
       - "2026-12-17 (owner): `template-split` and `vault-lifecycle-method` deferred. They, `reference-graph` and `invariant-trace` have no change folder."
-      - "`commercial-portfolio`: stages 1 and 2 delivered, stage 3 in delivery; stage 4 waits for the Luxembourg SME package (task 0.2) from the owner."
+      - "`commercial-portfolio`: deferred; stages 1 and 2 and tasks 3.1 to 3.5 delivered; next are the remaining tasks of stage 3, re-gated on 2026-12-22; stage 4 waits for the Luxembourg SME package (task 0.2) from the owner."
+      - "2026-12-22 (owner): portfolio review. The PLANs of `roadmap-dates`, `mutation-on-changed-code` and the remaining stages of `commercial-portfolio` are refreshed and re-gated; the three stay deferred. `roadmap-dates` drops the forecast (it may return as its own change once there is more rate data). The placeholders of `commercial-opponents` stay in `commercial-portfolio` as deferred todos; no row returns."
     epics:
       - id: reference-graph
         summary: "The skill reference graph, its acyclicity and coverage checks, and the anatomy view; then the undeclared mentions sorted and the checks made blocking. Kept from `dependency-lint` (dropped 2026-12-17; its gated PLAN is at `1ab93eaf`), with `reference-sorting` and `phase-coverage` folded in."
         starts_after: []
       - id: roadmap-dates
-        summary: "Deferred 2026-12-17 (owner): a Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast (absorbs roadmap-projection, 2026-12-17)."
+        summary: "Deferred 2026-12-17 (owner): a Gantt in real time, from dated lines in the change folders, and owner targets (absorbs roadmap-projection, 2026-12-17)."
         starts_after: []
       - id: commercial-portfolio
         summary: More than one commercial package, with a package structure (absorbs commercial-opponents and decision-package-method, 2026-12-17).

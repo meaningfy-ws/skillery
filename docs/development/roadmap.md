@@ -31,15 +31,16 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 - 2026-12-21 (owner): rule P-0017, a shaped EPIC whose `starts_after` names an EPIC that is not yet archived carries no PLAN; its PLAN is derived once the predecessors are archived. The PLANs of `use-case-requirements` and `generated-views` are dropped (parked form; in git at `eee2f0dd`). The wider RDF query set over the records (MA 7) moves to `generated-views`; `architecture-records` keeps the rendering and one query test.
 - 2026-12-21 (owner): `product-discovery` shaped from the owner's request; it joins this initiative because it adds a record kind to `architecture-records` and reads the model as example instances. Placement is open question 7 of its proposal.
 - 2026-12-21 (owner): the PLAN of `source-changes` is dropped under P-0017 (parked form; in git at `10294e05`). `rules-to-checks` keeps its PLAN as an owner exception: its one predecessor, `port-contract-tests`, is ready to build. The seven open questions of `product-discovery` are answered as assumed.
+- 2026-12-22 (owner): P-0017 is overridden for the portfolio review of this day, and this note supersedes the "PLAN dropped" parts of the two 2026-12-21 notes: `use-case-requirements`, `source-changes`, `generated-views` and `product-discovery` are re-shaped and each gets a PLAN now, before its predecessors are archived. The spike of `use-case-requirements` passed, so `openspec/specs/` is a projection and the link alternative is gone. `architecture-records` was archived on this day.
 
 ### Normal priority EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 3 | [`use-case-requirements`](../../openspec/changes/use-case-requirements/proposal.md) | LARGE | `living-specification`, `architecture-records` | gated 9.0 | — | The use case is the requirement: one file in `architecture/use-cases/`, projected into `openspec/specs/`, with a stable id per scenario. |
-| 4 | [`source-changes`](../../openspec/changes/source-changes/proposal.md) | — | `architecture-records`, `use-case-requirements`, `integrity-guard`, `conformance-and-drift` | gated 9.15 | — | A change edits the source on its branch: planned rows name the change, one archive step makes them present, the guard watches `architecture/`, and the model moves into it. |
+| 3 | [`use-case-requirements`](../../openspec/changes/use-case-requirements/proposal.md) | LARGE | `living-specification`, `architecture-records` | gated 9.1 | — | The use case is the requirement: one file in `architecture/use-cases/`, projected into `openspec/specs/`, with a stable id per scenario. |
+| 4 | [`source-changes`](../../openspec/changes/source-changes/proposal.md) | — | `architecture-records`, `use-case-requirements`, `integrity-guard`, `conformance-and-drift` | gated 9.1 | — | A change edits the source on its branch: planned rows name the change, one archive step makes them present, the guard watches `architecture/`, and the model moves into it. |
 | 5 | [`generated-views`](../../openspec/changes/generated-views/proposal.md) | — | `architecture-records`, `use-case-requirements`, `source-changes` | gated 9.1 | — | Views generated from the source: the use cases of `architecture/use-cases/` in the docs site, the import contracts from the components table, and the wider query set over the records' RDF (MA 7). |
-| 3 | [`product-discovery`](../../openspec/changes/product-discovery/proposal.md) | — | `architecture-records` | shaped | — | The business user's front end in one new skill: a brainstorm, a live React prototype on the model's example instances with three gates, screen records, and a seed for `epic-planning`; shaped, no PLAN until `architecture-records` is archived. |
+| 3 | [`product-discovery`](../../openspec/changes/product-discovery/proposal.md) | — | `architecture-records` | gated 9.0 | — | The business user's front end in one new skill: a brainstorm, a live React prototype on the model's example instances with three gates, screen records, and a seed for `epic-planning`. |
 
 ### Implemented EPICs
 
@@ -51,18 +52,19 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 ## Deferred while development is halted
 
 - 2026-12-17 (owner): `template-split` and `vault-lifecycle-method` deferred. They, `reference-graph` and `invariant-trace` have no change folder.
-- `commercial-portfolio`: stages 1 and 2 delivered, stage 3 in delivery; stage 4 waits for the Luxembourg SME package (task 0.2) from the owner.
+- `commercial-portfolio`: deferred; stages 1 and 2 and tasks 3.1 to 3.5 delivered; next are the remaining tasks of stage 3, re-gated on 2026-12-22; stage 4 waits for the Luxembourg SME package (task 0.2) from the owner.
+- 2026-12-22 (owner): portfolio review. The PLANs of `roadmap-dates`, `mutation-on-changed-code` and the remaining stages of `commercial-portfolio` are refreshed and re-gated; the three stay deferred. `roadmap-dates` drops the forecast (it may return as its own change once there is more rate data). The placeholders of `commercial-opponents` stay in `commercial-portfolio` as deferred todos; no row returns.
 
 ### Deferred EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | `reference-graph` | — | none | candidate | — | The skill reference graph, its acyclicity and coverage checks, and the anatomy view; then the undeclared mentions sorted and the checks made blocking. Kept from `dependency-lint` (dropped 2026-12-17; its gated PLAN is at `1ab93eaf`), with `reference-sorting` and `phase-coverage` folded in. |
-| 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | gated 9.2 | — | Deferred 2026-12-17 (owner): a Gantt in real time, from dated lines in the change folders, owner targets and a labelled forecast (absorbs roadmap-projection, 2026-12-17). |
+| 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | gated 9.2 | — | Deferred 2026-12-17 (owner): a Gantt in real time, from dated lines in the change folders, and owner targets (absorbs roadmap-projection, 2026-12-17). |
 | 1 | [`commercial-portfolio`](../../openspec/changes/commercial-portfolio/proposal.md) | LARGE | none | deferred, stage 1 of 5 | — | More than one commercial package, with a package structure (absorbs commercial-opponents and decision-package-method, 2026-12-17). |
 | 1 | `template-split` | LARGE | none | candidate | — | Templates of 15 mixed skills move to copy scripts with copy tests (SK-10). |
 | 1 | `vault-lifecycle-method` | MEDIUM | none | candidate | — | A workflow for `vault-project`, `vault-resume`, `vault-capture`. |
-| 4 | [`mutation-on-changed-code`](../../openspec/changes/mutation-on-changed-code/proposal.md) | — | `contracts-in-code` | gated 9.0 | — | Deferred 2026-12-21 (owner): mutation on changed code, run by the tester in the Critical tier; resumes when a Critical-tier project is named. |
+| 4 | [`mutation-on-changed-code`](../../openspec/changes/mutation-on-changed-code/proposal.md) | — | `contracts-in-code` | gated 9.1 | — | Deferred 2026-12-21 (owner): mutation on changed code, run by the tester in the Critical tier; resumes when a Critical-tier project is named. |
 | 4 | `invariant-trace` | SMALL | `contracts-in-code` | candidate | — | A check that every invariant of a PLAN traces to a contract or a test (split from `contracts-in-code`, DEC-11); not shaped. |
 
 ## General
@@ -87,10 +89,10 @@ flowchart LR
   subgraph g1["One source for requirements and architecture"]
     n6["living-specification<br/>archived 2026-12-21"]
     n7["architecture-records<br/>archived 2026-12-22"]
-    n8["use-case-requirements<br/>gated 9.0"]
-    n9["source-changes<br/>gated 9.15"]
+    n8["use-case-requirements<br/>gated 9.1"]
+    n9["source-changes<br/>gated 9.1"]
     n10["generated-views<br/>gated 9.1"]
-    n11["product-discovery<br/>shaped"]
+    n11["product-discovery<br/>gated 9.0"]
   end
   subgraph g2["Deferred while development is halted"]
     n12["reference-graph<br/>candidate"]
@@ -98,7 +100,7 @@ flowchart LR
     n14["commercial-portfolio<br/>deferred, stage 1 of 5"]
     n15["template-split<br/>candidate"]
     n16["vault-lifecycle-method<br/>candidate"]
-    n17["mutation-on-changed-code<br/>gated 9.0"]
+    n17["mutation-on-changed-code<br/>gated 9.1"]
     n18["invariant-trace<br/>candidate"]
   end
   n0 --> n1
@@ -142,16 +144,16 @@ gantt
   section One source for requirements and architecture
   living-specification · archived 2026-12-21 :done, t6, 0, 1d
   architecture-records · archived 2026-12-22 :done, t7, 86400, 1d
-  use-case-requirements · gated 9.0 :t8, 172800, 5d
-  source-changes · gated 9.15 :t9, 604800, 1d
+  use-case-requirements · gated 9.1 :t8, 172800, 5d
+  source-changes · gated 9.1 :t9, 604800, 1d
   generated-views · gated 9.1 :t10, 691200, 1d
-  product-discovery · shaped :t11, 172800, 1d
+  product-discovery · gated 9.0 :t11, 172800, 1d
   section Deferred while development is halted
   reference-graph · candidate :t12, 0, 1d
   roadmap-dates · gated 9.2 :t13, 0, 3d
   commercial-portfolio · deferred, stage 1 of 5 :t14, 0, 5d
   template-split · candidate :t15, 0, 5d
   vault-lifecycle-method · candidate :t16, 0, 3d
-  mutation-on-changed-code · gated 9.0 :t17, 432000, 1d
+  mutation-on-changed-code · gated 9.1 :t17, 432000, 1d
   invariant-trace · candidate :t18, 432000, 2d
 ```
