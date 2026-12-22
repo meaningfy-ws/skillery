@@ -61,7 +61,7 @@ when: Q passes.
 - [x] 4.9 Region and counts · D-5 · DEC-3 · DEC-5 · small 25
   Files: `skills/meaningfy-code-review/SKILL.md`, Q (INV-3, INV-4). Done when: both pass; the file
   smaller and C no larger than at the start (planned -42, -51).
-- [ ] 4.10 Lists · DEC-16 · small 0
+- [x] 4.10 Lists · DEC-16 · small 0
   Files: `quality/README.md` (seven rows), `docs/development/quality.md` (end date), `CHANGELOG.md`.
 - [ ] 4.11 Scaffold probe, by the lead · INV-5 · small 0
   `evidence/scaffold-probe.md`: a fresh skeleton, the tree's `quality/` as `.quality/`, `make install

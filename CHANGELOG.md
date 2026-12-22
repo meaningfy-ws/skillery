@@ -14,6 +14,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- seven Semgrep rules gate after a trial: `mfy-test-without-assert`, `mfy-model-copy-update`, `mfy-skip-without-issue`, `mfy-contract-violation-caught`, `mfy-model-not-on-strict-base`, `mfy-adapter-built-in-service`, `mfy-io-in-domain`; a report-only rule needs an end date (`make validate`), `make check-features` and an edge complexity pass (ceiling 5) join the gates, and the code-review regions drop the entries a gating check fully enforces (`cosmic-python`, `design-by-contract`, `meaningfy-code-review`, `project-setup`).
 - `architecture` names the architecture records (the `architecture/` tables, checked by `make check-records`) as the source, and an Enterprise Architect model as a view of them; its index-page reference points to the template's includes.
 - profile and setup drift checks: `make check-profile` fails a project whose enforced checks or config floors are not in force, `make check-setup` reports setup drift against the release manifest and never gates (`RUBRIC=1` prints the gap rubric, `FAN=1` the fan counts); the lead runs it at an EPIC's start and the checker reads the profile lines (`assurance-profile`, `project-setup`, `epic-delivery`, `stage-check`).
 - port contract check: `check_port_contracts.py`, `make check-port-contracts`

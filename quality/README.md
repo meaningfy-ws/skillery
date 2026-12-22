@@ -16,13 +16,13 @@ To add a check, a source or a tool, see [`docs/development/quality.md`](../docs/
 | No real sleep in tests | Semgrep, gating | `semgrep/rules/mfy-test-real-sleep.yaml` | `cosmic-python` (testing checklist item 12) |
 | A dict is not a model | Semgrep, report-only | `semgrep/report-only/mfy-dict-as-model.yaml` | `cosmic-python` (catalogue `AP-DICT-AS-MODEL`) |
 | No free string as a key or attribute name | Semgrep, report-only | `semgrep/report-only/mfy-free-string-key.yaml` | `cosmic-python` (catalogue `AP-FREESTR-ANYLAYER`) |
-| A test asserts something | Semgrep, report-only | `semgrep/report-only/mfy-test-without-assert.yaml` | `cosmic-python` (testing checklist item 17) |
-| A model is built through its factory, not `model_copy(update=)` | Semgrep, report-only | `semgrep/report-only/mfy-model-copy-update.yaml` | `cosmic-python` (testing checklist item 6) |
-| A skip or xfail names its issue | Semgrep, report-only | `semgrep/report-only/mfy-skip-without-issue.yaml` | `cosmic-python` (testing checklist item 14) |
-| A contract violation is never caught | Semgrep, report-only | `semgrep/report-only/mfy-contract-violation-caught.yaml` | `design-by-contract` (catalogue `AP-CONTRACT-WEAKENED`) |
-| A domain model sits on the strict base | Semgrep, report-only | `semgrep/report-only/mfy-model-not-on-strict-base.yaml` | `cosmic-python` (catalogue `BP-STRICT-BASE-MODEL`) |
-| A service takes its adapters, never builds them | Semgrep, report-only | `semgrep/report-only/mfy-adapter-built-in-service.yaml` | `cosmic-python` (catalogue `BP-INJECT-ADAPTERS`, `CC-DIP`) |
-| The domain does no file I/O | Semgrep, report-only | `semgrep/report-only/mfy-io-in-domain.yaml` | `cosmic-python` (catalogue `AP-IO-IN-MODELS`) |
+| A test asserts something | Semgrep, gating | `semgrep/rules/mfy-test-without-assert.yaml` | `cosmic-python` (testing checklist item 17) |
+| A model is built through its factory, not `model_copy(update=)` | Semgrep, gating | `semgrep/rules/mfy-model-copy-update.yaml` | `cosmic-python` (testing checklist item 6) |
+| A skip or xfail names its issue | Semgrep, gating | `semgrep/rules/mfy-skip-without-issue.yaml` | `cosmic-python` (testing checklist item 14) |
+| A contract violation is never caught | Semgrep, gating | `semgrep/rules/mfy-contract-violation-caught.yaml` | `design-by-contract` (catalogue `AP-CONTRACT-WEAKENED`) |
+| A domain model sits on the strict base | Semgrep, gating | `semgrep/rules/mfy-model-not-on-strict-base.yaml` | `cosmic-python` (catalogue `BP-STRICT-BASE-MODEL`) |
+| A service takes its adapters, never builds them | Semgrep, gating | `semgrep/rules/mfy-adapter-built-in-service.yaml` | `cosmic-python` (catalogue `BP-INJECT-ADAPTERS`, `CC-DIP`) |
+| The domain does no file I/O | Semgrep, gating | `semgrep/rules/mfy-io-in-domain.yaml` | `cosmic-python` (catalogue `AP-IO-IN-MODELS`) |
 | A suppression carries a reason | Semgrep, own pass | `semgrep/suppressions/mfy-suppression-without-reason.yaml` | `project-setup` (`config-files.md`, *Suppressions*) |
 | External rule sources, pinned by commit | Semgrep | `semgrep/external.json` | `project-setup` |
 | No spaced em or en dash, undefined acronym or passive sentence in documentation | Vale, report-only | `vale/vale.ini` | `technical-writing` |
