@@ -73,65 +73,67 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
 
 ## 2. The page and the text
 
-- [ ] 2.1 Ship the node and component headers · D-3 · small 2
+- [x] 2.1 Ship the node and component headers · D-3 · small 2
   Files: `A/examples/nodes.csv`, `A/examples/components.csv`, `TC`
   Steps: `SHIPPED` in `test_template_headers_match_schema` gains both names.
   Impact: `scaffold.sh` copies `A`; `TPT`
-- [ ] 2.2 Ship the stakeholder and contract headers · D-3 · small 2
+- [x] 2.2 Ship the stakeholder and contract headers · D-3 · small 2
   Files: `A/examples/stakeholders.csv`, `A/examples/contracts.csv`, `TC`
   Steps: as 2.1.
   Impact: as 2.1
-- [ ] 2.3 Ship the risk and rule headers · D-3 · small 2
+- [x] 2.3 Ship the risk and rule headers · D-3 · small 2
   Files: `A/examples/risks.csv`, `A/examples/rules.csv`, `TC`
   Steps: as 2.1.
   Impact: as 2.1
-- [ ] 2.4 Show the four sections by include · D-4 · DEC-2 · small 45
+- [x] 2.4 Show the four sections by include · D-4 · DEC-2 · small 45
   Files: `A/pages/index.adoc`, `TPT`
   Steps: `TXT#page-sections`; `test_page_includes_are_shipped` (the eight includes in that order,
   `rules.csv` last, each a shipped file, no typed row); `test_scaffold_ships_the_included_tables`.
   Impact: as 2.1
-- [ ] 2.5 State the records rule in the `architecture` skill · D-5 · DEC-6 · DEC-9 · RISK-5 · small 5
+- [x] 2.5 State the records rule in the `architecture` skill · D-5 · DEC-6 · DEC-9 · RISK-5 · small 5
   Files: `skills/architecture/SKILL.md`, `TX`
   Steps: `TXT#architecture-skill`, cut 1 with it; `test_skill_names_the_record_kinds_and_the_risk_rule`.
   Impact: none, prose
-- [ ] 2.6 Say when the rows are written · D-5 · DEC-4 · DEC-9 · small 9
+- [x] 2.6 Say when the rows are written · D-5 · DEC-4 · DEC-9 · small 9
   Files: `skills/architecture/references/architecture-index-page.md`,
   `skills/architecture/references/business-requirements-to-architecture.md`, `TX`
   Steps: `TXT#architecture-skill`, cuts 2 to 6 first; `test_references_name_the_new_cells`.
   Done when: the test passes and body plus references are 24,576 bytes or less (`make lint`).
   Impact: none, prose
-- [ ] 2.7 Correct two rows of the homes table · DEC-6 · small 2
+- [x] 2.7 Correct two rows of the homes table · DEC-6 · small 2
   Files: `skills/living-specification/SKILL.md`, `TX`
   Steps: `TXT#homes-table`; `test_homes_place_standing_risks_in_the_records`: no number of tables.
   Impact: `tests/test_use_case_form.py` reads the table
-- [ ] 2.8 Document the tables · D-7 · DEC-12 · RISK-1 · RISK-5 · small 0
+- [x] 2.8 Document the tables · D-7 · DEC-12 · RISK-1 · RISK-5 · small 0
   Files: `docs/development/architecture-records.md`, `TX`
   Steps: `TXT#how-to-page`; `test_how_to_lists_every_table` (each name of `TABLES`);
   `test_how_to_orders_the_move`: `QUALITY_VERSION`, the scripts, the headers, the columns, the sections.
   Impact: none, prose
-- [ ] 2.9 Add the CHANGELOG line and the owner's scenarios · DEC-11 · small 0
+- [x] 2.9 Add the CHANGELOG line and the owner's scenarios · DEC-11 · small 0
   Files: `CHANGELOG.md`, `tests/manual/architecture-coverage.feature`, `TX`
   Steps: `test_changelog_names_the_new_tables`; copy `features/architecture-coverage.feature`.
   Impact: none
-- [ ] 2.10 Fail an archive that loses a record kind from the spec · D-6 · RISK-4 · small 0
+- [x] 2.10 Fail an archive that loses a record kind from the spec · D-6 · RISK-4 · small 0
   Files: `TX`
   Steps: `test_spec_names_every_table`: each name of `TABLES` and each slot of `RELATIONS` stands in
   `openspec/specs/architecture-records/spec.md` or in an open change's delta of it. Red: the same rule on a
   spec text without `nodes.csv` names that table.
   Impact: none
-- [ ] 2.11 Prove the measure on a fresh scaffold · D-3 · DEC-2 · small 0
+- [x] 2.11 Prove the measure on a fresh scaffold · D-3 · DEC-2 · small 0
   Files: `evidence/acceptance.md`
   Steps: `evidence/acceptance-steps.md#set-up` to its end.
   Done when: 8 of 8, 5 of 5 and both builds with no message are recorded.
   Impact: none
-- [ ] 2.12 Keep both texts of the two shared requirements · D-6 · RISK-4 · small 0
+- [x] 2.12 Keep both texts of the two shared requirements · D-6 · RISK-4 · small 0
+  Not triggered, 2026-12-22: the living spec on `develop` does not name `screens.csv`; check again at archive.
   Trigger: `openspec/specs/architecture-records/spec.md` names `screens.csv` when this change is about to
   be archived. If not, tick it "not triggered".
   Files: `specs/architecture-records/spec.md`
   Steps: copy both requirements from the living spec, add this change's text again, validate strictly.
   Done when: `test_spec_names_every_table` passes on the archive branch.
   Impact: none
-- [ ] 2.13 Flip the rows of every table · D-6 · RISK-6 · small 3
+- [x] 2.13 Flip the rows of every table · D-6 · RISK-6 · small 3
+  Not triggered, 2026-12-22: `flip_records.py` is on `develop` but reads every `*.csv`, sorted, not a list.
   Trigger: `Q/flip_records.py` is on `develop` at the last rebase and names its tables in a list. If not,
   tick it "not triggered".
   Files: `Q/flip_records.py`, `tests/test_flip_records.py`

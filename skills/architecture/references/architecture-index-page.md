@@ -1,8 +1,7 @@
 # The architecture index page
 
 The architecture document of a product repo is one index page: `architecture/modules/architecture/pages/index.adoc`.
-It summarises and points; the ADRs, use cases, model and diagrams live on their own pages. This file
-gives its shape, a library's consumer needs, the walkthrough and the spike.
+It summarises and points; the ADRs, use cases, model and diagrams live on their own pages.
 
 ## The shape
 
@@ -13,17 +12,20 @@ Then, in this order:
    linked to its ADR.
 2. **Scope.** In scope as a table: service, what the user can do, use cases. Out of scope as a
    short list, with where it goes later.
-3. **Architecture drivers.** The template includes the driver table (`include::example$drivers.csv[]`);
+3. **Stakeholders**, then **Architecture drivers.** Included;
    a driver with an empty `shapes` cell is a gap. Mark assumptions.
 4. **Context (C4 L1)**, **Containers (L2)**, **Components (L3)**: one diagram each, with a short
    text; L3 has one subsection per container that matters.
 5. **Key flows.** A sequence diagram per flow that crosses containers.
-6. **Decisions.** The template includes the decision table (`include::example$decisions.csv[]`).
+6. **Deployment.** Included: the nodes, then the components (`runs_on`).
+7. **Decisions.** Included.
    Say above it who decided: *Accepted* is the developer's decision; *Proposed* the author's call,
    awaiting review; *Partly accepted* mixes both (the ADR's status line says which). Say where the
    developer's answers are recorded.
-7. **Open questions.** A list, or "none".
-8. **References.** Use case catalogue, conceptual model, libraries' pages, research.
+8. **Risks, debts and threats.** Included, rows by `priority`, 1 first, then the contracts; an empty `mitigated_by` or `guarded_by` is a gap.
+9. **Cross-cutting rules.** Included.
+10. **Open questions.** A list, or "none".
+11. **References.** Use case catalogue, conceptual model, libraries' pages, research.
 
 ## Consumer needs (a library)
 
@@ -34,16 +36,14 @@ for, is a finding for the library.
 
 ## Walkthrough and spike
 
-Both check the architecture before code depends on it; evidence goes to `evidence/` in the change.
+Both check the architecture before code depends on it.
 When they run in a delivery is `epic-delivery`'s.
 
 - **Walkthrough** (the architect, with the developer, while shaping). Trace each in-scope use case,
   step by step, through the C4 views and the ADRs: which container and component does each step,
-  through which contract, with which access check. Then check that every driver is met by at least
+  through which contract, with which access check (the contract's `guarded_by`; a way past it is a `threat` row). Then check that every driver is met by at least
   one decision. A step with no home, or a driver with no decision, sends the ADR back to Proposed.
   Evidence: `evidence/walkthrough.md`.
 - **Spike** (a builder, while shaping). A throw-away experiment that answers one question an ADR
   depends on. It ends with yes or no and the evidence, in `evidence/spike-<topic>.md`. Its code is
   not kept.
-
-An ADR becomes Accepted only after the walkthrough has passed it.
