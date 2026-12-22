@@ -324,7 +324,7 @@
     "scripts/quality/check_fit.py": "0544b2f1ed2df9b90bde33e5eb6469256571d2aecc98a371c7ae9b68e55b6062",
     "scripts/quality/check_port_contracts.py": "268c94c8e995a6c6d5d105b9abb62e85f39356f0fadb831246f5c0230e24818e",
     "scripts/quality/check_profile.py": "1db7a34ee2268a903344a7a04fd83a22b7c8807e8366cd05e8281bc714928b39",
-    "scripts/quality/check_records.py": "5b2bd0f8a04fc61c77be165ac120a24ab27f6fd8bfeb1ea95a8ca082263ee99e",
+    "scripts/quality/check_records.py": "0a3a1f4a28c4fbecb52561c20b5d7f7b1ef3b650c5ce83b7d31fe224e01c979b",
     "scripts/quality/check_setup.py": "71bd12abd24320f30a7685821766c9e51f9f90e383ef9cce84a5eaf2dc35f4fa",
     "scripts/quality/check_test_integrity.py": "34b19f865603e8828f50c8895c4247ba571fb4f09052c093783057de4f841f1e",
     "scripts/quality/external_sources.py": "67db507ea35368fcc9691c76298755c908cf9c21e1fda809543068c44eac9b42",

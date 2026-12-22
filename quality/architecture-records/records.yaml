@@ -89,6 +89,16 @@ slots:
   measure:
     description: What is done about it, or why it is accepted.
     pattern: '\S'
+  concerns:
+    description: The components and decisions the row is about.
+    range: Record
+    multivalued: true
+    pattern: '^(C-[0-9]+|ADR-[0-9]{4})$'
+  mitigated_by:
+    description: The rules, decisions and contracts that mitigate it.
+    range: Record
+    multivalued: true
+    pattern: '^(XC-[0-9]+|ADR-[0-9]{4}|CT-[0-9]+)$'
   level:
     description: The C4 level the decision belongs to.
     range: Level
@@ -230,6 +240,8 @@ classes:
       - kind
       - priority
       - measure
+      - concerns
+      - mitigated_by
     slot_usage:
       id:
         pattern: '^RK-[0-9]+$'

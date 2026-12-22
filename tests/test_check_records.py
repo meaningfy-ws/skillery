@@ -502,6 +502,8 @@ NEW_RELATIONS = [
     ("components.csv", "C-1", "runs_on", "DN-1", "DN-9"),
     ("drivers.csv", "DR-3", "owned_by", "SH-1", "SH-9"),
     ("contracts.csv", "CT-1", "guarded_by", "XC-1", "XC-9"),
+    ("risks.csv", "RK-1", "concerns", "C-1", "C-9"),
+    ("risks.csv", "RK-1", "mitigated_by", "XC-1", "CT-9"),
 ]
 
 
@@ -585,6 +587,43 @@ def test_deleted_node_fails(tmp_path):
     assert_passes(arch)
     write_table(arch, "nodes.csv", read_table(arch, "nodes.csv")[0], [])
     assert_fails(arch, ("components.csv", "C-1", "runs_on"))
+
+
+# (slot, one id of each allowed kind, an id that a row carries but whose kind the slot refuses)
+RISK_LINKS = [
+    ("concerns", "C-1 ADR-0001", "XC-1"),
+    ("mitigated_by", "XC-1 ADR-0001 CT-1", "C-1"),
+]
+
+
+@pytest.mark.parametrize(("slot", "allowed", "refused"), RISK_LINKS, ids=[case[0] for case in RISK_LINKS])
+def test_risk_link_to_wrong_kind_fails(tmp_path, slot, allowed, refused):
+    arch = copy_set(tmp_path)
+    change(arch, "risks.csv", "RK-1", **{slot: allowed})
+    assert_passes(arch)
+    change(arch, "risks.csv", "RK-1", **{slot: refused})
+    assert_fails(arch, ("risks.csv", "RK-1", slot))
+
+
+def with_risk_links(tmp_path: Path) -> Path:
+    """A passing copy of the sample whose risk table has the two link columns."""
+    arch = copy_set(tmp_path)
+    change(arch, "risks.csv", "RK-1", concerns="C-1", mitigated_by="XC-1")
+    assert_passes(arch)
+    return arch
+
+
+def test_appended_risk_dangling_fails(tmp_path):
+    arch = with_risk_links(tmp_path)
+    append(arch, "risks.csv", **new_row("RK-2", kind="risk", concerns="C-9"))
+    assert_fails(arch, ("risks.csv", "RK-2", "concerns"))
+
+
+def test_appended_risks_dangling_fail(tmp_path):
+    arch = with_risk_links(tmp_path)
+    append(arch, "risks.csv", **new_row("RK-2", kind="debt", concerns="C-1 ADR-0099"))
+    append(arch, "risks.csv", **new_row("RK-3", kind="threat", mitigated_by="CT-9"))
+    assert_fails(arch, ("risks.csv", "RK-2", "concerns"), ("risks.csv", "RK-3", "mitigated_by"))
 
 
 def test_replaced_node_table_fails(tmp_path):

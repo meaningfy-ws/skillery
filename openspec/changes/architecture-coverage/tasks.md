@@ -34,7 +34,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   Steps: `SCH#risk-columns`; `test_risk_kind_fails` (`issue`), `test_priority_form_fails` (`0` on RK-1 and
   on DR-5), case `measure` of `test_blank_cell_fails`.
   Impact: `Y` is read by both scripts, `TC`, `TR`
-- [ ] 1.5 Check `concerns` and `mitigated_by` over several kinds · D-1 · DEC-5 · small 16
+- [x] 1.5 Check `concerns` and `mitigated_by` over several kinds · D-1 · DEC-5 · small 16
   Files: `Y`, `Q/check_records.py`, `TC`
   Steps: `SCH#risk-links`; cases `concerns` and `mitigated_by`; `test_risk_link_to_wrong_kind_fails`;
   `test_appended_risk_dangling_fails`, `test_appended_risks_dangling_fail`.
