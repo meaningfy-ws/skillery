@@ -17,7 +17,7 @@ No gate asks for the run: `check-profile` never fails on a `tester` row.
 ## Decisions
 
 ### D-1 fermut via `uv run --with`, pinned in `Makefile.tmpl` (DEC-2, DEC-10)
-`FERMUT_VERSION = 0.9.3`, unless task 1.1 records a newer one. This repository's tests run fermut,
+`FERMUT_VERSION = 0.10.0` (task 1.1, 2026-12-22). This repository's tests run fermut,
 so `requirements-quality.txt` (local) and the `pip install` line of `.github/workflows/validate.yml`
 (CI, Python 3.11) hold the same pin.
 
