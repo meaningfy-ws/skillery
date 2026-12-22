@@ -356,6 +356,19 @@ def test_wording_only_needs_a_decision_id_other_than_its_own(tmp_path):
         f"{DECISIONS_CSV}:2: present record rewritten: ADR-0001: {REWRITE_REASON.format('ADR-0001')}"]
 
 
+READERS = "architecture/readers.txt"
+
+
+@pytest.mark.parametrize("message, lifted", [
+    (f"D-4 {READERS}", False), (f"D-4 {READERS}: readers", True)], ids=["path-alone", "with-readers"])
+def test_readers_changed(tmp_path, message, lifted):
+    sample_repo(tmp_path)
+    commit(tmp_path, message, {READERS: fixture_text(READERS) + "Ana Pop\n"})
+    tail = "lifted by D-4" if lifted else 'no decision line names this path and "readers"'
+    assert run(tmp_path, "develop")[:2] == (0 if lifted else 1, [
+        f"{READERS}:2: source changed: lifted by D-4", f"{READERS}:2: readers changed: {tail}"])
+
+
 PAGE = "architecture/modules/architecture/pages/decisions/adr-0001-record-architecture-decisions.adoc"
 PLANNED_PAGE = PAGE.replace("adr-0001-record-architecture-decisions", "adr-0002-next")
 

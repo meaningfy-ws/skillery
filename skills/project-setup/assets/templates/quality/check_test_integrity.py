@@ -12,8 +12,9 @@ Every file under architecture/, and each file a present row of a records table n
 `source changed` lifts only from the branch's own lines, the ones it added or archived.
 A present row rewritten in a records table, or the page of a present ADR, lifts only by an own line
 with the path, the row's id and "wording only". A row whose text changed after its reading, with no
-later read_on, is `read-back void`, which no line lifts.
-Exit codes: 0 clean or all lifted, 1 an unlifted finding, 2 the repository cannot be read.
+later read_on, is `read-back void`, which no line lifts. A change to architecture/readers.txt also
+needs the word "readers" on its line, beside the path.
+Exit codes: 0 clean or all lifted, 1 an unlifted finding, 2 the repository or a records table cannot be read.
 """
 import ast
 import csv
@@ -45,7 +46,9 @@ PAGES = "architecture/modules/architecture/pages"
 SOURCE_CHANGED = "source changed"
 REWRITTEN = "present record rewritten"
 VOID = "read-back void"
-OWN_ONLY = (SOURCE_CHANGED, REWRITTEN)
+READERS = "architecture/readers.txt"
+READERS_CHANGED = "readers changed"
+OWN_ONLY = (SOURCE_CHANGED, REWRITTEN, READERS_CHANGED)
 META = ("status", "realised_by", "read_by", "read_on")
 WORDING = re.compile(r"\bwording only\b")
 REGISTRY = "scripts/quality/assurance-tiers.tsv"
@@ -207,6 +210,8 @@ def void_rows(before, after, text):
 def record_findings(path, old, new, archived, pages):
     """The present records the tree rewrites and the readings it voids: [(line, what)]. archived holds
     the ids of the archived changes; pages is {page file: id} of the present ADRs of the base."""
+    if old != new and path == READERS:
+        return [(first_difference(old, new), READERS_CHANGED)]
     if old == new or old is None:
         return []
     if path in pages:
@@ -360,6 +365,8 @@ def decision(text, path, what):
         return None
     if kind == REWRITTEN and not (holds(text, ident) and WORDING.search(text)):
         return None
+    if what == READERS_CHANGED and not re.search(r"\breaders\b", text.replace(path, " ")):
+        return None
     return next((found for found in DECISION.findall(text) if kind != REWRITTEN or found != ident), None)
 
 
@@ -370,6 +377,8 @@ def reason(what):
         return f'plan a row beside it, or name this path, {ident} and "wording only" in one decision line'
     if kind == VOID:
         return "read it again and set a later read_on; a draft may empty it"
+    if what == READERS_CHANGED:
+        return 'no decision line names this path and "readers"'
     return "no decision line names this path"
 
 

@@ -58,7 +58,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
   `test_no_line_lifts_a_void_reading`: the spec's reason, whatever line, `wording only` included.
   Red; D-2's void.
   Done when: they pass.
-- [ ] 1.6 Report a changed readers list · D-2 · DEC-14 · small 8
+- [x] 1.6 Report a changed readers list · D-2 · DEC-14 · small 8
   Files: `G`, `TG`
   Steps: `test_readers_changed`: a line with the path alone lifts only `source changed`; one with
   `readers` beside the path lifts both; the spec's reason. Red; D-2's last row.
