@@ -41,7 +41,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 5 | [`generated-views`](../../openspec/changes/generated-views/proposal.md) | — | `architecture-records`, `use-case-requirements`, `source-changes`, `architecture-coverage` | gated 9.1 | — | Views generated from the source: the use cases of `architecture/use-cases/` in the docs site, the import contracts from the components table, and the wider query set over the records' RDF (MA 7). |
+| 5 | [`generated-views`](../../openspec/changes/generated-views/proposal.md) | — | `architecture-records`, `use-case-requirements`, `source-changes`, `architecture-coverage` | delivering stage 2 of 4 | — | Views generated from the source: the use cases of `architecture/use-cases/` in the docs site, the import contracts from the components table, and the wider query set over the records' RDF (MA 7). |
 | 5 | [`product-discovery`](../../openspec/changes/product-discovery/proposal.md) | — | `architecture-records`, `source-changes`, `architecture-coverage` | delivering stage 2 of 4 | — | The business user's front end in one new skill: a brainstorm, a live React prototype on the model's example instances with three gates, screen records, and a seed for `epic-planning`. |
 | 5 | [`artefact-governance`](../../openspec/changes/artefact-governance/proposal.md) | — | `architecture-records`, `assurance-profile`, `conformance-and-drift`, `source-changes`, `architecture-coverage` | delivering stage 3 of 6 | — | One registry of the architecture artefacts: who writes each, in which phase, what derives it and which check guards it; model freshness, a checked read-back of the page, and the architecture checks in CI. |
 
@@ -106,7 +106,7 @@ flowchart LR
     n8["architecture-records<br/>archived 2026-12-22"]
     n9["use-case-requirements<br/>archived 2026-12-22"]
     n10["source-changes<br/>archived 2026-12-22"]
-    n11["generated-views<br/>gated 9.1"]
+    n11["generated-views<br/>delivering stage 2 of 4"]
     n12["product-discovery<br/>delivering stage 2 of 4"]
     n13["architecture-coverage<br/>archived 2026-12-22"]
     n14["artefact-governance<br/>delivering stage 3 of 6"]
@@ -174,7 +174,7 @@ gantt
   architecture-records · archived 2026-12-22 :done, t8, 86400, 1d
   use-case-requirements · archived 2026-12-22 :done, t9, 172800, 5d
   source-changes · archived 2026-12-22 :done, t10, 604800, 1d
-  generated-views · gated 9.1 :t11, 691200, 1d
+  generated-views · delivering stage 2 of 4 :active, t11, 691200, 1d
   product-discovery · delivering stage 2 of 4 :active, t12, 691200, 1d
   architecture-coverage · archived 2026-12-22 :done, t13, 172800, 1d
   artefact-governance · delivering stage 3 of 6 :active, t14, 691200, 1d
