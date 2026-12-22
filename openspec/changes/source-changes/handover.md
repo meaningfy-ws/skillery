@@ -1,17 +1,17 @@
-# Hand-over: source-changes, after stage 1
+# Hand-over: source-changes, after stage 2
 
 ## Done
-Stage 1 (tasks 1.1 to 1.6, the guard), PR #858 (merged by the merge command after this note).
-Merged PRs of this EPIC: #858.
+Stage 2 (tasks 2.1 and 2.2, the archive step and the claimed row), PR #860 (merged by the merge command after this note).
+Merged PRs of this EPIC: #858, #860.
 
 ## Decided since the PLAN
-D-1, D-2 (evidence/decisions-log.md, Delivery decisions). Three findings under the floor: issue #859.
+D-1, D-2 (evidence/decisions-log.md, Delivery decisions). Findings under the floor, stages 1 and 2: issue #859.
 
 ## Open
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md D-4 and D-5, specs/source-changes/spec.md.
+Stage 3, task 3.1. Read first: tasks.md §3, design.md D-6 and D-7, specs/source-changes/spec.md.
 
 ## Prompt
-On feature/source-changes: Start on sonnet (guardrails §5). Act as the roadmap lead. Deliver stage 2 of openspec/changes/source-changes from handover.md.
+On feature/source-changes: Start on sonnet (guardrails §5). Act as the roadmap lead. Deliver stage 3 of openspec/changes/source-changes from handover.md.

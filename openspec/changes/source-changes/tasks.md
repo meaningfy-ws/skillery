@@ -66,7 +66,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
 
 ## 2. The archive step and the claimed row
 
-- [ ] 2.1 Make a change's planned rows present · D-4 · DEC-5 · small 80
+- [x] 2.1 Make a change's planned rows present · D-4 · DEC-5 · small 80
   Relies on: A-4
   Files: `S/flip_records.py`, `tests/test_flip_records.py`
   Steps: `test_flip_worked_example` (both output lines; one DR-3 in the present row's place; DR-2 and
@@ -76,7 +76,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
   names, becomes present; `test_flip_changes_only_its_rows` (INV-1) and `test_flip_twice_is_flip_once`
   (INV-2), Hypothesis. Red; D-4.
   Done when: they pass.
-- [ ] 2.2 Fail a planned row naming no open change · D-5 · DEC-8 · small 15
+- [x] 2.2 Fail a planned row naming no open change · D-5 · DEC-8 · small 15
   Relies on: A-6 (`openspec/changes/add-rate-limit/`)
   Files: `S/check_records.py`, `tests/test_check_records.py`
   Steps: INV-3's five tests; `test_flip_then_check_passes`; `test_claimed_rule_needs_the_folder` (no
@@ -195,7 +195,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
 ## Roadmap
 
 - [x] 1.1 to 1.6
-- [ ] 2.1, 2.2
+- [x] 2.1, 2.2
 - [ ] 3.1 to 3.4
 - [ ] 4.1 to 4.9
 - [ ] 5.1 to 5.3
