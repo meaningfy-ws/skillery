@@ -79,11 +79,108 @@ def test_live_is_mock_fails(prototype: Prototype, text: str, rule: str) -> None:
     ("import { mock } from './domains/requests/mock'\nexport const direct = mock\n", ADAPTER_BAN),
     ("import { mock } from './domains/requests/mock.js'\nexport const direct = mock\n", ADAPTER_BAN),
     ("export const direct = () => import('./domains/requests/mock')\n", "No dynamic import"),
-], ids=["static", "with-extension", "dynamic"])
+    ("import { mock } from './domains/requests/mock/index'\nexport const direct = mock\n", ADAPTER_BAN),
+], ids=["static", "with-extension", "dynamic", "folder-index"])
 def test_adapter_import_fails(prototype: Prototype, text: str, rule: str) -> None:
     prototype.append(APP, text)
 
     prototype.fails("lint", APP, rule)
+
+
+# A live adapter that drops `get`'s parameter; only lint can tell, so each shape of it must be linted.
+UNBUILT = """\
+import type {{ Request }} from '{up}/generated/types'
+import type {{ Port }} from '{port}'
+{declare} = {{
+  list: () => Promise.resolve([] as Request[]),
+  get: () => Promise.resolve(undefined),
+}}
+{export}
+"""
+PLAIN = UNBUILT.format(up="../..", port="./port", declare="const impl: Port", export="EXPORT")
+NOT_BUILT = "Write `adapter<Port>()({ ... })`"
+FAKE = """\
+{head}
+import type {{ Port }} from './port'
+export const live = adapter<Port>()({{
+  list: () => Promise.resolve([]), get: () => Promise.resolve(undefined),
+}})
+"""
+
+
+@pytest.mark.parametrize(("name", "up", "port"), [
+    ("live.tsx", "../..", "./port"),
+    ("live/index.ts", "../../..", "../port"),
+], ids=["tsx", "folder"])
+def test_unlinted_adapter_shape_fails(prototype: Prototype, name: str, up: str, port: str) -> None:
+    (prototype.root / LIVE).unlink()
+    text = UNBUILT.format(up=up, port=port, declare="export const live: Port", export="")
+    prototype.write(f"{DOMAIN}/{name}", text)
+
+    prototype.fails("lint", f"{DOMAIN}/{name}", NOT_BUILT)
+
+
+@pytest.mark.parametrize("text", [
+    PLAIN.replace("EXPORT", "export { impl as live }"),
+    PLAIN.replace("EXPORT", "export default impl\nexport { impl as live }"),
+    "export * from './other'\n",
+    FAKE.format(head="const adapter = <P,>() => (o: P): P => o"),
+    FAKE.format(head="import { adapter } from './other'"),
+], ids=["specifier", "default", "star", "local-adapter", "foreign-adapter"])
+def test_adapter_bypass_fails(prototype: Prototype, text: str) -> None:
+    prototype.write(f"{DOMAIN}/other.ts",
+                    "export const adapter = <P,>() => (o: P): P => o\nexport const live = 1\n")
+    prototype.write(LIVE, text)
+
+    prototype.fails("lint", LIVE, NOT_BUILT)
+
+
+def alias(prototype: Prototype, target: str) -> None:
+    prototype.replace("package.json", '"type": "module",', f'"type": "module",\n  "imports": {{"#m": "{target}"}},')
+
+
+@pytest.mark.parametrize(("file", "text"), [
+    (APP, "import { mock } from '#m'\nexport const direct = mock\n"),
+    (LIVE, "export { mock as live } from '#m'\n"),
+], ids=["screen", "live"])
+def test_aliased_mock_fails(prototype: Prototype, file: str, text: str) -> None:
+    alias(prototype, f"./{MOCK}")
+    prototype.write(file, prototype.read(file) + text if file == APP else text)
+
+    prototype.fails("lint", file, "No # import alias")
+
+
+def test_aliased_json_fails(prototype: Prototype) -> None:
+    prototype.write("src/hand.json", "[]\n")
+    alias(prototype, "./src/hand.json")
+    prototype.append(APP, "import hand from '#m'\nexport const rows = hand\n")
+
+    prototype.fails("lint", APP, "No # import alias")
+
+
+def test_hand_declaration_fails(prototype: Prototype) -> None:
+    prototype.write("src/hand.json", "[]\n")
+    prototype.write("src/hand.d.ts", "declare const rows: string[]\nexport default rows\n")
+    prototype.append(APP, "import hand from './hand'\nexport const rows = hand\n")
+
+    prototype.fails("lint", "src/hand.d.ts", "No hand-written declaration file")
+
+
+def test_extensionless_json_fails(prototype: Prototype) -> None:
+    prototype.write("src/hand.json", "[]\n")
+    # No JSON name in the import, typed by an ambient module in a `.ts` file: the bundler still loads it.
+    prototype.write("src/ambient.ts", "declare module '*/hand' {\n  const rows: string[]\n  export default rows\n}\n")
+    prototype.append(APP, "import hand from './hand'\nexport const rows = hand\n")
+
+    prototype.fails("lint", "src/ambient.ts", "No ambient module declaration")
+
+
+def test_unlinted_root_file_fails(prototype: Prototype) -> None:
+    prototype.write("x.config.js", "import { mock } from './src/domains/requests/mock'\nexport const direct = mock\n")
+    prototype.write("x.config.d.ts", "export declare const direct: unknown\n")
+    prototype.append(APP, "import { direct } from '../x.config'\nexport const rows = direct\n")
+
+    prototype.fails("lint", "x.config.js")
 
 
 @pytest.mark.parametrize(("file", "hand", "text", "rule"), [
