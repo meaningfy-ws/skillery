@@ -68,7 +68,7 @@
 
 ## 4. Configured on install; two packages hold (PR 4)
 
-- [ ] 4.5 The place of the packages comes from the installation · D-12 · DEC-16
+- [x] 4.5 The place of the packages comes from the installation · D-12 · DEC-16
   Files: `skills/semantic-consulting-coach/references/commercial-offerings.md` (step 2 and the *When it goes wrong* row); `tests/features/commercial-portfolio.feature`; `docs/environment/sales-agent.md` and the set-up page of each bundle that ships one of the three skills; `specs/commercial-portfolio/spec.md` (the scenario is written); `CHANGELOG.md`.
   Failure case: a session with a filled offer catalogue asks the user where the packages live.
   Steps: add the `@manual` scenario "The installation names where the packages live" and run it on the text as it is, recording the output; rewrite step 2 in D-12's order; say on each set-up page that no package ships with the skills and that the offer catalogue is written after installing; run the scenario again; `make bundles`.
@@ -118,7 +118,7 @@ In `skills/contract-practice/assets/workflows/contract.workflow.json`:
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7
 - [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6
 - [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 3.8 · [x] 3.9 · [x] 3.10 · [x] 3.11 · [x] 3.12
-- [ ] 4.5 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
+- [x] 4.5 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
 
 3.6 to 3.12 went in one pull request. Stage 4 runs in the order of this line: 4.5 first.
 
