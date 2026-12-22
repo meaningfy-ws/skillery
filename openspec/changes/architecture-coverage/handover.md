@@ -3,7 +3,7 @@
 ## Done
 Accepted by the owner on 2026-12-22 (evidence/acceptance.md), with the failing `make check-records`
 demo criterion. Docs stage: no docs owed (evidence/docs-owed.md).
-Merged PRs of this EPIC: #868, #869. Close PR #871 holds the verdict.
+Merged PRs of this EPIC: #868, #869, #871 (the close PR, which holds the verdict).
 
 ## Decided since the PLAN
 D-8, D-9, D-10, D-11 (evidence/decisions-log.md, Delivery decisions).
