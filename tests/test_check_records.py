@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "skills/project-setup/assets/templates/quality/check_records.py"
@@ -350,6 +351,16 @@ def test_unreadable_readers_list_exits_2(tmp_path):
     result = run(arch)
     assert result.returncode == 2
     assert len(result.stderr.strip().splitlines()) == 1
+
+
+def test_schema_without_class_is_setup_error(tmp_path):
+    data = yaml.safe_load(SCHEMA.read_text(encoding="utf-8"))
+    del data["classes"]["Risk"], data["classes"]["Records"]["attributes"]["risks"]
+    schema = tmp_path / "records.yaml"
+    schema.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+    result = run(FIXTURE, schema=schema)
+    assert result.returncode == 2
+    assert result.stdout == "" and len(result.stderr.strip().splitlines()) == 1
 
 
 def test_missing_schema_exits_2(tmp_path):

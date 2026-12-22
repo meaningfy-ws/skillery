@@ -110,8 +110,10 @@ def check(architecture: Path, schema: Path) -> tuple[list[tuple], dict]:
     try:
         from linkml.validator import Validator
         from linkml.validator.plugins import JsonschemaValidationPlugin
+        from linkml_runtime.utils.schemaview import SchemaView
     except ImportError as error:
         raise SetupError("LinkML missing; run uv sync") from error
+    classes = SchemaView(str(schema)).all_classes()
     validator = Validator(str(schema), validation_plugins=[JsonschemaValidationPlugin(closed=True)])
     failures = []
     failed = set()  # (table, row, field) that step 2 rejected
@@ -120,6 +122,8 @@ def check(architecture: Path, schema: Path) -> tuple[list[tuple], dict]:
         path = examples / name
         if not path.is_file():
             continue
+        if cls not in classes:
+            raise SetupError(f"the schema has no class {cls}; raise QUALITY_VERSION")
         header_failures, rows = load_rows(path, cls)
         for record, field, message in header_failures:
             failures.append((name, record, field, message))

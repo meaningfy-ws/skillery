@@ -12,7 +12,7 @@ outside tests and docs. An edit in `Q/` ends with `make bundles`.
 From 1.2, a test of `architecture-coverage` or `artefact-governance` already on `develop` may be red; 1.6
 and 1.7 turn them green before the stage's pull request.
 
-- [ ] 1.1 Report a schema that lacks a table's class · D-3 · small 5
+- [x] 1.1 Report a schema that lacks a table's class · D-3 · small 5
   Files: `Q/check_records.py`, `tests/test_check_records.py`
   Steps: `test_schema_without_class_is_setup_error` (schema copy without `Risk`), red; edit `check`.
   Keep: every message and exit code. Done when: one line, exit 2, no traceback.
