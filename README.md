@@ -126,6 +126,7 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases` (from the release af
 | Author LinkML / generate typed artefacts | `linkml-engineering` (LinkML → Pydantic/OWL/SHACL, custom templates, gates) |
 | Design a system | `architecture` (C4, ADRs, contracts) |
 | Find or add an executable check (Semgrep rule, ls-lint, checkmake, Vale) | [`quality/README.md`](quality/README.md) lists every check and its owning skill; [`docs/development/quality.md`](docs/development/quality.md) says how to add one |
+| Check that a scaffolded project honours its quality profile, or has drifted from the current scaffold | [`docs/development/conformance-and-drift.md`](docs/development/conformance-and-drift.md) (`make check-profile`, `make check-setup`) |
 | Write a board paper / client note | `executive-communication` |
 | Write docs / a README, or the manuals and architecture pages a change owes (cold-read checked) | `technical-writing` (the documentation workflow; its Quick Start has a worked example) |
 | Write a clear explainer / blog-style explanation | `explanatory-writing` |
