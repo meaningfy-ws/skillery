@@ -28,7 +28,7 @@ and 1.7 turn them green before the stage's pull request.
   (`KeyError`); the `ROOT_SLOTS` line.
   Keep: `turtle`. Done when: `SC-1` is one subject with a triple to `UC-W1`.
   Impact: `ROOT_SLOTS`: 0 callers.
-- [ ] 1.4 Add screen rows to the sample project, after 1.3 · D-8 · small 0
+- [x] 1.4 Add screen rows to the sample project, after 1.3 · D-8 · small 0
   Files: `tests/fixtures/sample-project/architecture/modules/architecture/examples/screens.csv`, `tests/test_check_records.py`
   Steps: `SC-1` present serving `UC-W1 UC-B1.1`, `SC-2` planned by `add-rate-limit`, the
   sample's open change; `test_no_readers_list_fails` counts every `*.csv`.

@@ -430,7 +430,8 @@ def unclaimed(*records: tuple[str, str]) -> list[str]:
 
 
 def all_of_add_rate_limit() -> list[str]:
-    return unclaimed(("drivers.csv", "DR-2"), ("drivers.csv", "DR-7"), ("use-cases.csv", "UC-B1.2"))
+    return unclaimed(("drivers.csv", "DR-2"), ("drivers.csv", "DR-7"), ("use-cases.csv", "UC-B1.2"),
+                     ("screens.csv", "SC-2"))
 
 
 def archive(changes: Path, name: str) -> None:
