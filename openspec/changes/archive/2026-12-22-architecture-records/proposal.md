@@ -164,6 +164,9 @@ decision. Both scripts run directly against this repository's
 - `tests/`: `test_check_records.py`, `test_render_records.py`, `fixtures/sample-project/`,
   `test_project_setup_templates.py`, `manual/architecture-records.feature`. Files per task: `tasks.md`.
 
+As delivered: stages 1 to 5 (PRs 809, 813, 817, 819, 823), the acceptance report (824) and the docs
+stage (828). Nothing the shape promised was left out; the delta merged into `openspec/specs/architecture-records`.
+
 ## Capabilities
 
 ### New Capabilities
