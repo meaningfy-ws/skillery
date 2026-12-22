@@ -156,7 +156,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
   `check-setup`, and the three `Makefile` edits, targets `check-fit` and `records-flip` and
   `openspec/changes` on `check-records` (RISK-7); red; edit, at most 450 bytes more in the reference.
   Done when: they pass.
-- [ ] 4.8 Move the path in the documentation · D-10 · DEC-9 · small 0
+- [x] 4.8 Move the path in the documentation · D-10 · DEC-9 · small 0
   Files: `docs/environment/navigator.md`, `use-cases/UC-W20-conceptual-modeller.md`, `U`
   Steps: add both files to 4.5's test; red; edit.
   Done when: it passes; `make validate` finds no stale page.

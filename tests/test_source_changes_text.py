@@ -14,13 +14,15 @@ SETUP = "skills/project-setup/SKILL.md"
 INTERVIEW = "skills/project-setup/references/interview.md"
 MODERNIZING = "skills/project-setup/references/modernizing-existing-projects.md"
 AGENTS_TEMPLATE = "skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl"
+NAVIGATOR = "docs/environment/navigator.md"
+USE_CASE = "use-cases/UC-W20-conceptual-modeller.md"
 
 
 def _text(path: str) -> str:
     return (ROOT / path).read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("path", [CONCEPTUAL, GENERATION, SETUP, INTERVIEW, MODERNIZING, AGENTS_TEMPLATE])
+@pytest.mark.parametrize("path", [CONCEPTUAL, GENERATION, SETUP, INTERVIEW, MODERNIZING, AGENTS_TEMPLATE, NAVIGATOR, USE_CASE])
 def test_no_root_model_path(path):
     text = _text(path)
     assert not ROOT_MODEL.findall(text)
