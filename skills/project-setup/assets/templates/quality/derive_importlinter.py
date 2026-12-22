@@ -5,6 +5,10 @@ A draft row is left out. The present and the planned rows give the contracts: a 
 what the `depends_on` of any of its rows lists, and a package whose module may not exist yet (planned,
 or moving away) is optional.
 """
+import csv
+import re
+
+COLUMNS = ("id", "status", "package", "depends_on")
 ROOT_FOLDERS = ("__main__", "entrypoints", "services", "adapters", "domain", "commons")
 COMPONENT_LAYERS = ("entrypoints", "services", "adapters", "domain")
 NO_IO = (
@@ -30,6 +34,49 @@ def forbidding(section: str, name: str, sources, forbidden, tail: str = "") -> s
     return contract(section, name, "forbidden", body)
 
 
+class InputErrors(Exception):
+    """The table cannot be used: `lines` holds one message per bad cell."""
+
+    def __init__(self, lines: list[str]) -> None:
+        super().__init__("\n".join(lines))
+        self.lines = lines
+
+
+def error(row: str, field: str, message: str) -> str:
+    return f"components.csv: {row}: {field}: {message}"
+
+
+def read_rows(stream) -> list[dict]:
+    """The rows of an open components.csv whose header has every column read here."""
+    reader = csv.DictReader(stream, restval="")
+    missing = [column for column in COLUMNS if column not in (reader.fieldnames or ())]
+    if missing:
+        raise InputErrors([error("header", column, "column missing") for column in missing])
+    return list(reader)
+
+
+def check_rows(rows: list[dict], root: str) -> None:
+    """Refuse the cells the contracts are built from; a repeated id is check_records.py's."""
+    package = re.compile(rf"{re.escape(root)}\.(?!__)[a-z_][a-z0-9_]*")
+    ids = {row["id"] for row in rows}
+    found = []
+    for position, row in enumerate(rows, start=1):
+        label = row["id"]
+        if not re.fullmatch(r"C-[0-9]+", label):
+            label = f"row {position}"
+            found.append(error(label, "id", "not C-<n>"))
+        if row["status"] not in ("draft", "planned", "present"):
+            found.append(error(label, "status", "not draft, planned or present"))
+        if row["status"] not in ("planned", "present"):
+            continue
+        if row["package"] and not package.fullmatch(row["package"]):
+            found.append(error(label, "package", f"not {root}.<name>"))
+        found += [error(label, "depends_on", f"no row has the id {other}")
+                  for other in row["depends_on"].split() if other not in ids]
+    if found:
+        raise InputErrors(found)
+
+
 def number(id_: str) -> int:
     return int(id_.removeprefix("C-"))
 
@@ -47,6 +94,7 @@ def kept_rows(rows: list[dict]) -> list[dict]:
 
 def render(rows: list[dict], root: str) -> str:
     """The whole text of .importlinter for the rows of components.csv."""
+    check_rows(rows, root)
     kept = kept_rows(rows)
     by_name: dict[str, list[dict]] = {}
     packages: dict[str, set[str]] = {}  # id -> the names its rows have

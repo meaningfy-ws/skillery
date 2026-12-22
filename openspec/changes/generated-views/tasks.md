@@ -22,7 +22,7 @@ so there are no `impact` lines.
   modules equal those of `QT/root/dot-importlinter.tmpl`; `test_render_ignores_row_order`;
   `test_layers_line_names_each_kept_row_once` (INV-2).
   Done when: also `check_contracts.py` exits 0 on the text.
-- [ ] 1.2 Refuse bad rows · D-3 · small 35
+- [x] 1.2 Refuse bad rows · D-3 · small 35
   Files: `QT/quality/derive_importlinter.py`, `TD`
   Steps: `test_bad_rows`, one case per row of CASES, *Input errors*, asserts id and field;
   `test_accepted_rows`: an empty `package`, two present rows on one, a `depends_on` on a draft row.

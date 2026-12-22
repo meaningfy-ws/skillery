@@ -4,11 +4,13 @@ CASES is `openspec/changes/generated-views/evidence/contract-cases.md`; the inva
 that change's design.
 """
 import importlib.util
+import io
 import re
 import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -157,6 +159,38 @@ def test_render_whole_text(tmp_path):
     assert (checked.returncode, checked.stdout) == (0, "")
 
 
+HEADER = "id,status,package,depends_on"
+GOOD = "C-1,present,shop.orders,"
+
+
+@pytest.mark.parametrize(("table", "line"), [
+    *(pytest.param(f"{','.join(c for c in HEADER.split(',') if c != column)}\n", f"header: {column}",
+                   id=f"no {column} column") for column in HEADER.split(",")),
+    pytest.param(f"{HEADER}\n{GOOD}\nK-2,present,shop.billing,\n", "row 2: id", id="id"),
+    pytest.param(f"{HEADER}\nC-1,done,shop.orders,\n", "C-1: status", id="status"),
+    pytest.param(f"{HEADER}\nC-1,present,orders,\n", "C-1: package", id="package without the root"),
+    pytest.param(f"{HEADER}\nC-1,planned,shop.a.b,\n", "C-1: package", id="package two parts deep"),
+    pytest.param(f"{HEADER}\nC-1,present,shop.__main__,\n", "C-1: package", id="package dunder"),
+    pytest.param(f"{HEADER}\nC-1,present,other.orders,\n", "C-1: package", id="package other root"),
+    pytest.param(f"{HEADER}\nC-1,present,shop.orders,C-9\n", "C-1: depends_on", id="depends_on"),
+])
+def test_bad_rows(table, line):
+    with pytest.raises(derive.InputErrors) as refused:
+        derive.render(derive.read_rows(io.StringIO(table, newline="")), "shop")
+    assert [message.rsplit(": ", 1)[0] for message in refused.value.lines] == [f"components.csv: {line}"]
+
+
+@pytest.mark.parametrize("lines", [
+    pytest.param(["C-1,present,,", "C-2,planned,,"], id="empty package"),
+    pytest.param([GOOD, "C-2,present,shop.orders,"], id="two present rows on one package"),
+    pytest.param([GOOD, "C-2,draft,,", "C-3,present,shop.billing,C-2"], id="depends_on a draft row"),
+    pytest.param([GOOD, "C-2,draft,anything,C-9"], id="a draft row is not checked for package or depends_on"),
+])
+def test_accepted_rows(lines):
+    table = "".join(f"{line}\n" for line in (HEADER, *lines))
+    assert derive.render(derive.read_rows(io.StringIO(table, newline="")), "shop")
+
+
 def forbidden(text: str, contract: str) -> list[str]:
     section = text.split(f"[importlinter:contract:{contract}]\n")[1].split("\n\n")[0]
     block = re.search(r"^forbidden_modules =\n((?:    .*\n?)+)", section, re.MULTILINE)
@@ -178,7 +212,10 @@ rows_of_any_table = st.lists(
               st.sampled_from(["draft", "planned", "present"]),
               st.sampled_from(["", "shop.orders", "shop.billing", "shop.domain", "shop.commons"]),
               st.sampled_from(["", "C-1", "C-2 C-3"])),
-    max_size=7, unique_by=lambda r: (r["id"], r["status"]))
+    max_size=7, unique_by=lambda r: (r["id"], r["status"])).map(
+        # a depends_on names only ids that some row has, else the table is refused
+        lambda rows: [{**r, "depends_on": " ".join(i for i in r["depends_on"].split()
+                                                   if any(o["id"] == i for o in rows))} for r in rows])
 
 
 @settings(deadline=None)
