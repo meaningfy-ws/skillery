@@ -113,7 +113,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   Files: `CHANGELOG.md`, `tests/manual/architecture-coverage.feature`, `TX`
   Steps: `test_changelog_names_the_new_tables`; copy `features/architecture-coverage.feature`.
   Impact: none
-- [ ] 2.10 Fail an archive that loses a record kind from the spec · D-6 · RISK-4 · small 0
+- [x] 2.10 Fail an archive that loses a record kind from the spec · D-6 · RISK-4 · small 0
   Files: `TX`
   Steps: `test_spec_names_every_table`: each name of `TABLES` and each slot of `RELATIONS` stands in
   `openspec/specs/architecture-records/spec.md` or in an open change's delta of it. Red: the same rule on a

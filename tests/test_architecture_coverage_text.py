@@ -77,3 +77,24 @@ def test_changelog_names_the_new_tables():
     line = next((ln for ln in unreleased.splitlines() if "`nodes.csv`" in ln), "")
     for name in ("`stakeholders.csv`", "`risks.csv`", "`rules.csv`"):
         assert name in line, name
+
+
+def _records_spec() -> str:
+    """The living spec and every open change's delta of it (an archive replaces a whole requirement)."""
+    spec = "specs/architecture-records/spec.md"
+    paths = [ROOT / "openspec" / spec, *sorted((ROOT / "openspec/changes").glob(f"*/{spec}"))]
+    return "\n".join(_text(path) for path in paths if path.is_file())
+
+
+def _unnamed(spec: str) -> list[str]:
+    """The tables and relation slots the check knows and the spec text does not name."""
+    slots = [slot for relations in check_records.RELATIONS.values() for slot in relations]
+    return [name for name in [*check_records.TABLES, *slots] if f"`{name}`" not in spec]
+
+
+def test_spec_names_every_table():
+    assert _unnamed(_records_spec()) == []
+
+
+def test_a_spec_without_a_table_is_reported():
+    assert _unnamed(_records_spec().replace("`nodes.csv`", "")) == ["nodes.csv"]
