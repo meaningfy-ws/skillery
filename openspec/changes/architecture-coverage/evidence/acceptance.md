@@ -26,4 +26,16 @@ The owner's scenarios, `tests/manual/architecture-coverage.feature`, are not run
 `acceptance-steps.md`. The four scenarios of `tests/manual/architecture-coverage.feature` pass, with
 the sample project's rows (RK-1 set to `threat`) and the script run against this repository's schema.
 `make check-records` in the scaffold exits 2: the pin v4.6.0 has no schema. The measure is in
-`acceptance-report.md`, section 5. No verdict yet: the owner answers the close PR.
+`acceptance-report.md`, section 5.
+
+## Verdict
+
+**ACCEPTED** by the owner ("accept architecture-coverage", item 178), 2026-12-22, on close PR #871.
+
+Shown, as in `acceptance-report.md` section 5: 8 of 8 faulty states rejected with the valid set
+passing, the 5 new links exported, both site builds with the four new sections and their rows, and
+the four scenarios passing.
+
+One demo criterion fails and is accepted with the verdict: `make check-records` in a new project
+exits 2 until a release holds the schema (the pin is v4.6.0). The first criterion is accepted as
+measured by the script.
