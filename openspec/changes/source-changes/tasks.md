@@ -123,7 +123,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
   run's names a root `model/`; in `test_script_skeleton`, `model` becomes `architecture/model` in the
   absent and the present list. Red; D-10.
   Done when: it passes.
-- [ ] 4.2 Report a model left in `model/` · D-10 · DEC-9 · small 0
+- [x] 4.2 Report a model left in `model/` · D-10 · DEC-9 · small 0
   Files: `tests/test_conformance.py`
   Steps: `test_model_left_behind`: a Standard product scaffold is silent on files; with
   `architecture/model/` moved to `model/`, `check_setup.py` prints the spec scenario's two lines.
