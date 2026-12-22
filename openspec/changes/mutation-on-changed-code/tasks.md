@@ -8,7 +8,7 @@ called once, in the same script. 1.3 reads `_git`, `PACKAGE` of `<T>/tests/chang
 - [x] 1.1 Re-check the pin, by the lead · D-1 · DEC-2 · small 0
   Files: `evidence/spike-mutation-tool.md`, `design.md`
   Steps: with the newest fermut: `<S>`'s run with a kill, M-5's signals, a red baseline, a comment-only change (a report exists), the marker; its date and licence. Done when: a dated line gives a result per DEC-2 criterion; if all hold, D-1 names that version.
-- [ ] 1.2 Pin fermut, ignore `.fermut/` · D-1 · D-3 · DEC-10 · small 3
+- [x] 1.2 Pin fermut, ignore `.fermut/` · D-1 · D-3 · DEC-10 · small 3
   Files: `requirements-quality.txt`, `.github/workflows/validate.yml`, `<T>/root/dot-gitignore`
   Done when: after `make install`, `.venv/bin/fermut --version` prints the pin.
 - [ ] 1.3 Print survivors on changed lines · D-2 · DEC-11 · small 50
