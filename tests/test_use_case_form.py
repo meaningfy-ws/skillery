@@ -201,3 +201,20 @@ def test_fixture_is_valid():
     text = (FIXTURE / "architecture/use-cases/process-request/spec.md").read_text(encoding="utf-8")
     assert inv1_violations(text) == []
     assert form_violations(text) == []
+
+
+TEMPLATES = Path(__file__).resolve().parent.parent / "skills/architecture/assets"
+WHITE = TEMPLATES / "use-case-template-white.md"
+
+
+def test_templates_hold_the_form():
+    text = WHITE.read_text(encoding="utf-8")
+    for part in (
+        "**Level:**", "**Primary actor:**", "**Scope:**",
+        "**Stakeholders and Interests:**", "**Brief Description:**", "**Out of Scope:**",
+        "**Notes and Business Rules:**", "**Technology and Data Variations:**", "**Frequency:**",
+        "UC-W1.MS", "UC-W1.A1", "UC-W1.E1a", "**GIVEN**", "**WHEN** 1.", "**THEN**",
+    ):
+        assert part in text, part
+    assert inv1_violations(text) == []
+    assert form_violations(text) == []

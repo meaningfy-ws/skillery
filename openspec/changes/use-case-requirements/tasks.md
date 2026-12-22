@@ -132,7 +132,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
 
 ## 4. The skills
 
-- [ ] 4.1 Write the White template · D-1 · DEC-2 · small 45
+- [x] 4.1 Write the White template · D-1 · DEC-2 · small 45
   Files: `skills/architecture/assets/use-case-template-white.md`, `FORM`
   Steps: write `test_templates_hold_the_form` (every label and key of D-1's table; `inv1_violations`
   and `form_violations` empty); red; write it.
