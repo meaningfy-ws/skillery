@@ -1850,6 +1850,86 @@ def test_page_includes_are_shipped():
     assert [name for name in INCLUDED_TABLES if not (PAGE.parents[1] / "examples" / name).is_file()] == []
 
 
+# ---- the generated import contracts (change generated-views, D-5) -----------
+
+DERIVE_SCRIPT = "scripts/quality/derive_importlinter.py"
+COMPONENTS = f"{ARCH_MODULE}/examples/components.csv"
+STALE_LINE = ".importlinter: stale; run make architecture-derive"
+
+
+def _product_with_printing_uv(tmp_path: Path, *extra: str) -> tuple[Path, dict[str, str]]:
+    """A scaffold, and an environment whose `uv` only prints its arguments."""
+    repo, stubs = tmp_path / "repo", tmp_path / "bin"
+    stubs.mkdir()
+    (stubs / "uv").write_text('#!/bin/sh\necho "uv $*"\n', encoding="utf-8")
+    (stubs / "uv").chmod(0o755)
+    _scaffold(repo, *extra)
+    env = {k: v for k, v in os.environ.items() if k not in ("OVERWRITE", "MAKEFLAGS", "MAKEFILES")}
+    return repo, {**env, "PATH": f"{stubs}{os.pathsep}{env['PATH']}"}
+
+
+def _make_in(repo: Path, env: dict[str, str], *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["make", *args], cwd=repo, env=env, capture_output=True, text=True)
+
+
+def _add_component(repo: Path, line: str) -> None:
+    with (repo / COMPONENTS).open("a", encoding="utf-8") as handle:
+        handle.write(f"{line}\n")
+
+
+@needs_make
+def test_check_architecture_reads_the_table(tmp_path):
+    repo, env = _product_with_printing_uv(tmp_path)
+    _add_component(repo, "C-1,Billing,present,,,,,,orders.billing,,")
+    derived = _make_in(repo, env, "architecture-derive", "OVERWRITE=1")
+    assert derived.returncode == 0, derived.stdout + derived.stderr
+    good = _make_in(repo, env, "check-architecture")
+    assert good.returncode == 0 and "uv run lint-imports" in good.stdout, good.stdout + good.stderr
+
+    def assert_stale():
+        bad = _make_in(repo, env, "check-architecture")
+        assert bad.returncode != 0 and STALE_LINE in bad.stderr
+        assert "lint-imports" not in bad.stdout + bad.stderr
+
+    _add_component(repo, "C-2,Shipping,present,,,,,,orders.shipping,,")
+    assert_stale()
+    assert _make_in(repo, env, "architecture-derive").returncode == 0
+    contracts = repo / ".importlinter"
+    contracts.write_text(_text(contracts).replace("    requests\n", ""), encoding="utf-8")
+    assert_stale()
+
+
+@needs_make
+@pytest.mark.parametrize(("args", "from_env"), [
+    pytest.param((), {}, id="unset"),
+    pytest.param(("OVERWRITE=0",), {}, id="0"),
+    pytest.param(("OVERWRITE=no",), {}, id="no"),
+    pytest.param((), {"OVERWRITE": "yes"}, id="yes from the environment"),
+])
+def test_only_overwrite_1_replaces_a_hand_written_file(tmp_path, args, from_env):
+    repo, env = _product_with_printing_uv(tmp_path)
+    _add_component(repo, "C-1,Billing,present,,,,,,orders.billing,,")
+    before = (repo / ".importlinter").read_bytes()
+    done = _make_in(repo, {**env, **from_env}, "architecture-derive", *args)
+    assert done.returncode != 0 and "hand-written" in done.stderr, done.stdout + done.stderr
+    assert (repo / ".importlinter").read_bytes() == before
+
+
+@needs_make
+def test_derive_is_silent_without_rows(tmp_path):
+    repo, env = _product_with_printing_uv(tmp_path)
+    before = (repo / ".importlinter").read_bytes()
+    done = _make_in(repo, env, "architecture-derive")
+    assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
+    assert (repo / ".importlinter").read_bytes() == before
+
+
+@needs_bash
+def test_library_holds_the_script(tmp_path):
+    _scaffold(tmp_path, "-a", "library")
+    assert (tmp_path / DERIVE_SCRIPT).read_bytes() == (TPL / "quality/derive_importlinter.py").read_bytes()
+
+
 @needs_bash
 def test_scaffold_ships_the_included_tables(tmp_path):
     _scaffold(tmp_path)

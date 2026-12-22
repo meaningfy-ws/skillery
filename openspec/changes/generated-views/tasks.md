@@ -31,7 +31,7 @@ so there are no `impact` lines.
   Steps: `test_modes`, one case per cell of D-4's table and one for `--if-generated` on a file with the
   marker: exit code, line, the file's bytes before and after;
   `test_check_passes_only_on_the_rendered_text` (INV-1); `test_hand_written_file_is_kept` (INV-4).
-- [ ] 1.4 Wire the targets and the scaffold · D-5 · DEC-5 · small 9
+- [x] 1.4 Wire the targets and the scaffold · D-5 · DEC-5 · small 9
   Files: `MK`, `SC`, `TPT`
   Steps: in a product scaffold with a stub `uv` that prints its arguments,
   `test_check_architecture_reads_the_table`: after `make architecture-derive OVERWRITE=1` the check
