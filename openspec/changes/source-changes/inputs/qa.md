@@ -132,6 +132,22 @@ owner**, never as the owner's answer.
   gaps and the attack findings before the gate can pass."
 - → INV-1 to INV-3
 
+## Amendment round, 2026-12-22
+
+The owner's decision, recorded in `inputs/qa.md` of `artefact-governance` (O-3) and relayed by the lead:
+conflicts with the planned `architecture-coverage` and `artefact-governance` are fixed "by small
+amendments to `source-changes`, `product-discovery` and `generated-views`, each re-gated".
+
+Owner decisions that bind the wording, relayed by the lead:
+- The guard also watches every file that a present row's `file` cell names; a cell starting with
+  `https://` names no file. → DEC-2, D-1, D-2
+- The page's read-back record is `openspec/architecture-read-back.txt`, outside `architecture/`. → no
+  exception here
+- A table another change adds is covered by "every table", never by a count, and `check-fit` lets no
+  edit of `risks.csv` through. → D-2, D-4, D-6
+
+What was done with each amendment, and what is assumed: `evidence/decisions-log.md`, last entries.
+
 ## Scenario sign-off
 
 Skipped: the developer is not asked to sign off scenarios (R-0033).

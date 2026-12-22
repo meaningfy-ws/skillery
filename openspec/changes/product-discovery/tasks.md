@@ -5,15 +5,12 @@
 Impact: GitNexus upstream, 2026-12-22; no line, no existing symbol touched. `small <n>`: added lines
 outside tests and docs. An edit in `Q/` ends with `make bundles`.
 
-## 0. Precondition
-
-- [ ] 0.1 Write the delta on `architecture-records` · DEC-4 · D-1 · small 0
-  Files: `specs/architecture-records/spec.md`
-  Steps: on a branch with `openspec/specs/architecture-records/`; MODIFIED copies of "Records
-  are instances of the schema, kept as one table per kind" and "Ids and relations" plus the screen kind.
-  Keep: every other line of both. Done when: strict validation passes.
+`C` is the registry of D-10.
 
 ## 1. The screen kind
+
+From 1.2, a test of `architecture-coverage` or `artefact-governance` already on `develop` may be red; 1.6
+and 1.7 turn them green before the stage's pull request.
 
 - [ ] 1.1 Report a schema that lacks a table's class · D-3 · small 5
   Files: `Q/check_records.py`, `tests/test_check_records.py`
@@ -23,7 +20,7 @@ outside tests and docs. An edit in `Q/` ends with `make bundles`.
 - [ ] 1.2 Check screen rows · D-1 · DEC-4 · DEC-5 · small 25
   Files: `quality/architecture-records/records.yaml`, `Q/check_records.py`, `tests/test_check_records.py`
   Steps: INV-3's tests, `test_screen_passes`, `test_screen_wrong_id_fails`, red; schema, tables.
-  Keep: the seven kinds. Done when: green, each failure naming `screens.csv` and the row.
+  Keep: every existing kind. Done when: green, each failure naming `screens.csv` and the row.
   Impact: `TABLES`, `RELATIONS`: 0 callers (constants, used in the two scripts).
 - [ ] 1.3 Render screens · D-1 · small 1
   Files: `Q/render_records.py`, `tests/test_render_records.py`
@@ -33,11 +30,24 @@ outside tests and docs. An edit in `Q/` ends with `make bundles`.
   Impact: `ROOT_SLOTS`: 0 callers.
 - [ ] 1.4 Add screen rows to the sample project, after 1.3 · D-8 · small 0
   Files: `tests/fixtures/sample-project/architecture/modules/architecture/examples/screens.csv`, `tests/test_check_records.py`
-  Steps: `SC-1` present serving `UC-W1 UC-B1.1`, `SC-2` planned; the eighth table in
-  `test_no_readers_list_fails`. Keep: the other tables. Done when: both record test files pass.
-- [ ] 1.5 Count eight record tables in the homes · DEC-4 · small 1
+  Steps: `SC-1` present serving `UC-W1 UC-B1.1`, `SC-2` planned by `add-rate-limit`, the
+  sample's open change; `test_no_readers_list_fails` counts every `*.csv`.
+  Keep: the other tables. Done when: both record test files pass.
+- [ ] 1.5 Name the screens in the homes · DEC-4 · D-10 · small 1
   Files: `skills/living-specification/SKILL.md`
-  Keep: at most 6,144 bytes. Done when: "seven record tables" is gone, screens named, `make lint` green.
+  Steps: the cell lists screens and reads "the record tables", with no number.
+  Keep: at most 6,144 bytes; the wording of `architecture-coverage` task 2.7 if it is there.
+  Done when: the cell names screens and no number of tables; `make lint` green.
+- [ ] 1.6 Register the screens table, after 1.4 · D-10 · small 1
+  Trigger: `C` is on `develop`. If not, tick it "not triggered": `artefact-governance` adds the row.
+  Files: `C`, `docs/development/architecture-artefacts.md` (by `make artefact-overview`)
+  Steps: D-10's row, owner `architecture`. Done when: `test_registry_has_no_problem` passes.
+- [ ] 1.7 Name the screen kind in a delta of `architecture-records` · D-1 · D-10 · DEC-4 · small 0
+  Files: `specs/architecture-records/spec.md`
+  Steps: MODIFIED copies, from the living spec of that day, of "Records are instances of the schema, kept
+  as one table per kind" and "Ids and relations", plus `screens.csv`, `SC-<n>` and `serves`. An interim
+  text, so that `test_spec_names_every_table` finds them; 4.2 writes the final one.
+  Done when: strict validation passes, and that test where it exists.
 
 ## 2. The template and its gates
 
@@ -99,16 +109,18 @@ outside tests and docs. An edit in `Q/` ends with `make bundles`.
   Files: `skills/product-discovery/references/stack.md`
   Steps: the stack, adding a domain, `uv run npm run dev`, the live mode, shadcn as an option.
   Keep: no token, palette or model path. Done when: 3.3's budget check holds.
-- [ ] 3.3 Write the skill and its seed form · D-2 · D-3 · D-4 · D-11 · DEC-1 · DEC-2 · DEC-7 · DEC-10
+- [ ] 3.3 Write the skill and its seed form · D-2 · D-3 · D-4 · D-11 · D-12 · DEC-1 · DEC-2 · DEC-7 · DEC-10
   Files: `skills/product-discovery/SKILL.md`, `skills/product-discovery/assets/prototype-seed.md`
   Keep: cite `live-conversation`, `ui-testing`, `architecture`, `conceptual-modelling`,
   `living-specification`; restate none.
   Done when: body at most 6,144 bytes, with references at most 24,576; description at most 320
-  characters; `grep -ciE "react|vite|shadcn" SKILL.md` gives 0; the form has DEC-10's eight headings.
-- [ ] 3.4 Register and route the skill · DEC-9 · small 3
-  Files: `bundles.yaml`, `skills/skill-orchestration/references/meaningfy-building.md`
-  Steps: bundle `meaningfy-building`; `make bundles`, `make skill-inventory`. Keep: other bundles.
-  Done when: a second run of both changes nothing.
+  characters; `grep -ciE "react|vite|shadcn" SKILL.md` gives 0; the form has DEC-10's eight headings;
+  the body states D-12's own pull request, its log lines and the page reading.
+- [ ] 3.4 Register and route the skill · DEC-9 · D-10 · small 4
+  Files: `bundles.yaml`, `skills/skill-orchestration/references/meaningfy-building.md`, `C`
+  Steps: bundle `meaningfy-building`; `make bundles`, `make skill-inventory`; where `C` exists, the owner
+  of its row `screens` becomes `product-discovery` and `make artefact-overview` runs. Keep: other bundles.
+  Done when: a second run of each changes nothing.
 - [ ] 3.5 Add probes, tripwire and the manual feature · DEC-1 · D-11 · small 10
   Files: `tests/trigger_probes.yaml`, `tests/ownership.yaml`, `tests/manual/product-discovery.feature` (from `features/`)
   Steps: positive "let's brainstorm the product with our business user and sketch the screens"; add
@@ -118,7 +130,7 @@ outside tests and docs. An edit in `Q/` ends with `make bundles`.
 - [ ] 3.6 Equip the UX designer · DEC-12 · small 3
   Files: `skills/epic-delivery/references/team-and-briefs.md`, `skills/test-strategy/references/ui.md`
   Steps: the row reads "with `product-discovery`, its prototype loop only, on an approved seed; a gap
-  goes to the lead as a question"; `ui.md` no longer calls the design skills external.
+  or a new screen goes to the lead as a question"; `ui.md` no longer calls the design skills external.
   Keep: no new agent. Done when: `grep -rn "the design skills" skills/` prints nothing.
 - [ ] 3.7 Add the user docs · DEC-9 · small 3
   Files: `README.md`, `CHANGELOG.md`
@@ -136,10 +148,17 @@ outside tests and docs. An edit in `Q/` ends with `make bundles`.
   session started there with `claude --plugin-dir <repository>/bundles/meaningfy-building`; link the CI
   run with the six faults.
   Done when: each scenario has pass or fail, date and environment, and the owner accepts.
+- [ ] 4.2 Write the final delta on `architecture-records`, last, just before the archive · D-10 · DEC-4 · small 0
+  Files: `specs/architecture-records/spec.md`
+  Steps: on the archive branch, rebased on `develop`: copy both requirements of 1.7 again from
+  `openspec/specs/architecture-records/spec.md` as they then stand, with every kind and relation other
+  changes added, then add the screen kind. State no number of tables.
+  Done when: against the living spec the two differ only by the screen text; strict validation passes;
+  `test_spec_names_every_table`, where it exists, passes on that branch.
 
 ## Roadmap
 
-- [ ] 0.1 → 1.1 to 1.5 → 2.1 to 2.12 → 3.1 to 3.8 → 4.1, each in order
+- [ ] 1.1 to 1.7 → 2.1 to 2.12 → 3.1 to 3.8 → 4.1 → 4.2, each in order
 
 One pull request per stage. Riskiest: 2.11, 2.12 (a new toolchain in CI).
 

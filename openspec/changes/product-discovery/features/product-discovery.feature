@@ -1,4 +1,4 @@
-# Traces to: openspec/changes/product-discovery/proposal.md Demo, DEC-1, DEC-2, DEC-5, DEC-6, DEC-10; design.md D-4; tasks.md 4.1.
+# Traces to: openspec/changes/product-discovery/proposal.md Demo, DEC-1, DEC-2, DEC-5, DEC-6, DEC-10; design.md D-4, D-12; tasks.md 4.1.
 # Draft for task 3.5, which copies it to tests/manual/. The owner runs it after stage 3 merges;
 # nothing binds the steps. Each run (scenario, pass or fail, date, environment) is recorded in the
 # change's evidence/acceptance.md.
@@ -33,7 +33,14 @@ Feature: A business user talks a product into a prototype and a seed
     When the owner approves the prototype
     Then two planned screen rows, each citing a use case and read by him, pass the record check
     And inputs/seeds/prototype.md holds every section of the seed form
+    And the change's decisions log names each file changed under the architecture folder
+    And, where the project has the page-read target, he is asked to read the architecture page before a reading is recorded
     And he is asked whether the prototype folder is deleted or kept
+
+  Scenario: Discovery is merged before the EPIC is shaped
+    Given the owner has approved the prototype
+    When he asks to shape the EPIC
+    Then he is told that the rows and the seed are merged first, in a pull request without a proposal
 
   Scenario: A field the model lacks goes to the fit test
     Given a screen shows a field the owner asked for and no model class carries

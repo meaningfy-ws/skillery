@@ -127,7 +127,12 @@ The record schema in `quality/architecture-records/records.yaml` SHALL hold a sc
 which `check_records.py` checks and `render_records.py` renders. Each screen row SHALL cite at least
 one use case id (`UC-W<n>`, `UC-B<n>.<m>`), not scenario ids; UX decisions SHALL be recorded as ADRs
 (DEC-4, DEC-5). A screen row SHALL be `draft` until the user approves the prototype and `planned`
-from then, realised by the change that holds the seed and read by that user. In a project without an
+from then, realised by the change that holds the seed and read by that user; it SHALL become `present`
+at the archive of the change it names, and a change that builds the screen SHALL NOT edit it. For each
+file it changes under `architecture/`, the skill SHALL write a line with a decision id and the file's
+path to the change's `evidence/decisions-log.md`, for `readers.txt` also with the word `readers`. Where
+the project records the reading of its architecture page, the skill SHALL ask the approving user to read
+the page and SHALL record the reading only on their word. In a project without an
 `architecture/` folder the skill SHALL create none and SHALL give the screens, each with its use case
 in words, and the UX decisions in the seed only, both headed "no records at this tier". A
 schema that lacks the class of a table present SHALL be a setup error, exit 2.
@@ -137,6 +142,23 @@ schema that lacks the class of a table present SHALL be a setup error, exit 2.
 - **WHEN** the user approves the prototype
 - **THEN** both are `planned`, with the change that holds the seed, the user's name and the date
 - **AND** the record check reports no finding for them
+
+#### Scenario: Each changed architecture file has its line
+- **GIVEN** an approval that changed `screens.csv` and added the user to `readers.txt`
+- **WHEN** the change's `evidence/decisions-log.md` is read
+- **THEN** one line names a decision id and the full path of `screens.csv`
+- **AND** another names a decision id, the full path of `readers.txt` and the word `readers`
+
+#### Scenario: The page reading waits for the user
+- **GIVEN** a project whose `Makefile` has the target `page-read`, and a user who approved the prototype
+  but has not said that they read the architecture page
+- **WHEN** the skill closes the approval
+- **THEN** it asks the user to read the page and records no reading
+
+#### Scenario: The archive makes a screen present
+- **GIVEN** a planned screen row realised by a change that has just been archived
+- **WHEN** the archive step for planned rows has run
+- **THEN** the row is `present`
 
 #### Scenario: No architecture folder, no record
 - **GIVEN** a Script-tier project without an `architecture/` folder
@@ -175,7 +197,13 @@ reads, holding: the approved story or its path; each screen with its `SC-` id an
 ids; the UX decisions' `ADR-` ids; each domain interface with its operations; the model classes and
 example instances used; each field the screens needed that the model lacks, sent to the fit test
 (`skills/living-specification/SKILL.md#fit-test-and-ride-along`); the prototype's commit; and the
-user's approval and date (DEC-10).
+user's approval and date (DEC-10). The seed and the records SHALL be merged before the change has a
+`proposal.md`; a change that has one SHALL NOT be used for a new discovery.
+
+#### Scenario: Discovery is merged before shaping
+- **GIVEN** an approved prototype whose rows and seed are on the change's branch
+- **WHEN** the user asks to shape the EPIC
+- **THEN** the branch is merged first, without a `proposal.md`, and shaping starts on a new branch
 
 #### Scenario: The seed holds every section
 - **WHEN** the user approves the prototype
@@ -199,7 +227,8 @@ component library of their own (DEC-11, No-gos).
 ### Requirement: The UX designer role uses the skill
 The UX designer row of `epic-delivery`'s `references/team-and-briefs.md` SHALL name
 `product-discovery` in place of "the design skills", limited to the prototype loop on an approved seed,
-with each gap returned to the lead as a question; no new agent SHALL be added, and the main session
+with each gap, a new screen included, returned to the lead as a question and nothing written under
+`architecture/`; no new agent SHALL be added, and the main session
 runs the skill otherwise (DEC-12).
 
 #### Scenario: The role names an existing skill

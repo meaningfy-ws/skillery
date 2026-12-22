@@ -1,9 +1,9 @@
 # EPIC: What is true changes only through a change
 
-**Status:** planned, 2026-12-22; scores in `evidence/clarity-gate.md`. Delivery waits for `Starts after:` and the precondition.
+**Status:** planned, 2026-12-22; scores in `evidence/clarity-gate.md`. Delivery waits for the precondition.
 
 **Parents:** seeds `inputs/seeds/handover-living-specification.md` (statements 5 and 6, "How the source changes", LS 2, LS 3, LS 6, LS 9, checks 12, 13, 15, the three phases) and `inputs/seeds/handover-modelling-architecture.md` (MA 3 context, the rules between kinds); `inputs/seeds/session-brief.md`; `architecture-records` DEC-1, DEC-2, DEC-10, DEC-13 to DEC-15; failure cases `inputs/qa.md` F-1, F-4, F-7. Both seeds are pointers: the owner keeps the full texts, so each rule used is restated here; LS n, MA n and "check n" are their labels.
-**Starts after:** `architecture-records` archived (done, 2026-12-22), `use-case-requirements` archived (not built), `integrity-guard` archived (done, 2026-12-20), `conformance-and-drift` archived (done, 2026-12-22). Files shared with open changes that may run beside this one: `Makefile.tmpl`, `scaffold.sh`, `check_test_integrity.py` and its test (`mutation-on-changed-code`); `check_records.py`, `living-specification/SKILL.md` and the fixture project (`product-discovery`); `spec-stewardship/SKILL.md` (`roadmap-dates`, `product-discovery`): the second to land rebases. `generated-views` starts after this EPIC.
+**Starts after:** `architecture-records` archived (done, 2026-12-22), `use-case-requirements` archived (done, 2026-12-22), `integrity-guard` archived (done, 2026-12-20), `conformance-and-drift` archived (done, 2026-12-22). Files shared with open changes that may run beside this one: `Makefile.tmpl`, `scaffold.sh`, `check_test_integrity.py` and its test (`mutation-on-changed-code`); `check_records.py`, `living-specification/SKILL.md` and the fixture project (`product-discovery`); `spec-stewardship/SKILL.md` (`roadmap-dates`, `product-discovery`); of the planned `architecture-coverage`, `check_records.py`, the fixture project and `living-specification/SKILL.md`, and of the planned `artefact-governance` these three, `Makefile.tmpl`, `scaffold.sh`, `tiers.tsv`, the two workflow files and `phase.test.ts`: the second to land rebases. `generated-views` starts after this EPIC.
 **Precondition:** a project the owner names has had its records read back by a person; the owner records its name in `evidence/decisions-log.md` before delivery starts.
 
 ## Why
@@ -70,9 +70,10 @@ DEC-9 follow the owner's ruling of 2026-12-21.
   until read back. The uniqueness rule is `architecture-records` DEC-14, built in
   `check_records.py` (at most one present and one not-present row per id). Because: the table shows what is and what will be, with no delta format,
   parser or merge script. Not: the handover's delta per record merged at archive, nor an edit in place.
-- **DEC-2** The guard watches `architecture/`, the model and use cases included: any added, changed or deleted file there
-  is a finding, lifted by a decision line of the branch's own naming it; `realised_by`
-  lifts nothing. Because: the least new mechanism.
+- **DEC-2** The guard watches `architecture/`, the model and use cases included, and every file that the
+  `file` cell of a present row names, wherever it lives (owner, 2026-12-22; `https://` names none): any
+  such file added, changed or deleted is a finding, lifted by a decision line of the branch's own naming
+  it; `realised_by` lifts nothing. Because: the least new mechanism.
 - **DEC-3** A present record is never rewritten: a finding that only a decision line holding the
   path, the id and `wording only` lifts. Taking `present` from it is a rewrite too; deleting its row
   is not, an ADR's excepted. An ADR is replaced by a new ADR whose `supersedes`
@@ -94,8 +95,7 @@ DEC-9 follow the owner's ruling of 2026-12-21.
 - **DEC-9** The model lives in `architecture/model/`: the scaffold and every text, glob and test
   naming the project's `model/` move to it. Because: the handover's one source folder
   (Why); a root `model/` was a stepping stone. Existing repositories: a new Makefile
-  variable `MODEL_DIR` (default `architecture/model`), read by the `generate-models` recipe
-  `linkml-engineering` gives, lets one keep `model/` until it moves. `make check-setup` reports the
+  variable `MODEL_DIR` (default `architecture/model`), read by the `generate-models` recipe, lets one keep `model/` until it moves. `make check-setup` reports the
   drift, whatever `MODEL_DIR` says. Not: a migration script; keeping `model/`.
 - **DEC-10** `living-specification` states the rule of change, naming no merge of deltas other than
   the spec deltas (its living spec, "The table of homes states what is true today", forbids one);
@@ -112,10 +112,10 @@ DEC-9 follow the owner's ruling of 2026-12-21.
   `architecture-records` owns the list and the check that `read_by` is on it
   (`architecture-records` DEC-15, built).
 
-## Relied on from `use-case-requirements` (planned, not built)
+## Relied on from `use-case-requirements` (delivered, archived 2026-12-22)
 
-Read on 2026-12-22 from its `design.md` ("What this change creates for others";
-`use-case-requirements` D-4, D-7, D-9) and `tasks.md`. Re-read each line when it is archived.
+Read again on 2026-12-22 against `openspec/specs/use-case-requirements/spec.md`, the archive passage of
+`spec-stewardship` and the fixture project: all six hold as delivered.
 
 - **A-1** A use case lives in `architecture/use-cases/<white-name-kebab>/spec.md`. Used by: DEC-2,
   DEC-4, DEC-6.
@@ -173,6 +173,7 @@ The anti-patterns, error matrix, invariants and test decisions are in `design.md
   in their workflow file's `model/**` glob (DEC-9).
 - The same path in `docs/environment/navigator.md`, `use-cases/UC-W20-conceptual-modeller.md` and
   two navigator tests.
+- When `artefact-governance` lands first: its registry `artefacts.csv` and generated overview (D-7, D-10).
 - `tests/`: the files each task of `tasks.md` names; `CHANGELOG.md`.
 
 ## Capabilities
@@ -184,7 +185,7 @@ The anti-patterns, error matrix, invariants and test decisions are in `design.md
 ### Modified Capabilities
 - `test-integrity-guard`: a decision line also lifts from a change archived on the branch (DEC-4),
   and the guard's output covers the source findings besides the seven kinds.
-- `use-case-requirements` (its living spec exists once it is archived): planned rows are made present
+- `use-case-requirements`: planned rows are made present
   by `make records-flip`, no longer by hand (DEC-5).
 
 ## Impact

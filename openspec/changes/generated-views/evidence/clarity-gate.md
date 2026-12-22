@@ -48,6 +48,26 @@ Each was checked in the files first. All 20 are fixed; none rejected, none defer
 
 Weighted: 9.1. Invariants confirmed by the owner. Accepted DECs below the gate: none.
 
+### Run 3 (self-scored by the planner, amendment round 2026-12-22)
+
+9.05/10, pass. Not an independent run. The amendments: `inputs/qa.md#amendment-round-2026-12-22`.
+INV-1 to INV-4 are unchanged in wording, so the owner's confirmation stands. Of the 14 items none
+fails; item 12 is weak (first gap).
+
+| Criterion | Weight | Score | Why not higher |
+|---|---|---|---|
+| Actionability | 0.25 | 9.0 | tasks 3.3, 3.4 and 4.4 build on three changes that are planned, not built |
+| Specificity | 0.20 | 9.5 | as run 2 |
+| Consistency | 0.15 | 9.0 | as run 2 |
+| Structure | 0.15 | 9.0 | as run 2 |
+| Disambiguation | 0.15 | 9.0 | without a screens table the query `serves` returns every White use case; stated, not solved |
+| Reference clarity | 0.10 | 8.5 | COV and GOV point to change folders that are not on this branch yet |
+
+Gaps left open:
+- The files of `architecture-coverage` and `artefact-governance` resolve only once those changes land.
+- `openspec/roadmap.yaml` does not yet hold the longer `Starts after` (outside this folder).
+- The three new queries ran on hand-written Turtle, not on a rendering of the extended schema.
+
 ## The dropped PLAN
 
 Every run below scored the PLAN dropped on 2026-12-21 (`eee2f0dd`).

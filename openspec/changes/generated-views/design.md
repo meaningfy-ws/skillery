@@ -6,15 +6,17 @@ None: Skillery keeps no architecture records.
 
 ## Context
 
-`QT`, `MK`, `SC`, `F` are defined in `tasks.md`; "probe n" and "L n" are rows of `evidence/spike.md`,
+`QT`, `MK`, `SC`, `F`, `C` are defined in `tasks.md`; "probe n" and "L n" are rows of `evidence/spike.md`,
 "case n" and "rule n" of `evidence/contract-cases.md` (CASES), which is part of this PLAN.
 
 ### What this change relies on
 
-Rows of "What this change creates for others" in `openspec/changes/use-case-requirements/design.md`
-(UCR) and `openspec/changes/source-changes/design.md` (SRC). When one moves, re-plan what is beside it.
+Rows of "What this change creates for others" in
+`openspec/changes/archive/2026-12-22-use-case-requirements/design.md` (UCR, delivered) and
+`openspec/changes/source-changes/design.md` (SRC); and decisions of `architecture-coverage` (COV),
+`product-discovery` (PD) and `artefact-governance` (GOV). When one moves, re-plan what is beside it.
 
-| Upstream row | Assumption | Used by |
+| Upstream row | Row of `proposal.md#relied-on-from-other-changes` | Used by |
 |---|---|---|
 | UCR "Use case file" | A-1, A-2 | D-6, 2.1, 2.6 |
 | UCR "Templates" | A-3 | D-9, 2.8 |
@@ -24,6 +26,9 @@ Rows of "What this change creates for others" in `openspec/changes/use-case-requ
 | SRC "Lines of an archived change" | A-7 | D-9, 4.2 |
 | SRC "Archive passage" | A-9 | D-9, 4.2 |
 | SRC "Watched folder": a generated file under `architecture/` needs a decision line | none | D-6 writes to `build/`, so no page needs one |
+| COV `guarded_by`, `mitigated_by`, `kind` | A-10 | D-10, 3.3 |
+| PD "The screen kind" | A-11 | D-10, 3.4 |
+| GOV "The registry", "The lint and the overview" | A-12 | D-11, 4.4 |
 
 ## Goals / Non-Goals
 
@@ -97,7 +102,10 @@ So: it writes no `antora.yml`, whose `nav` would replace the whole site's (probe
   `ext.collector.run.command` = `python3 docs/stage_use_cases.py
   architecture/modules/architecture/examples/use-cases.csv . build/use-cases`;
   `ext.collector.scan.dir` = `build/use-cases` (git-ignored). `SC` renders the script where `WITH_DOCS=1`.
-- `build-docs` passes `--log-failure-level=warn`.
+- `build-docs` passes `--log-failure-level=warn`. So an include that does not resolve
+  (`example$<table>.csv` with no such file) fails the build: `target of include not found`, exit 1.
+  Without the flag it exits 0 and the page shows "Unresolved include directive"; a table with its
+  header only passes (`architecture-coverage`, `evidence/spike.md#missing-include`).
 - `ci/docs.yaml.tmpl` runs `make install-antora` before `make build-docs`. Because: that job
   publishes the site and installs no extension today, so it fails (probe 19); assumed in scope.
 
@@ -113,14 +121,24 @@ So: it writes no `antora.yml`, whose `nav` would replace the whole site's (probe
 |---|---|---|
 | `architecture-guardrails.md`, before *When to add tiers* | "With a `package` in `components.csv`, `make architecture-derive` writes `.importlinter`; the tiers, steps and contracts below are for a project without one. An exception is a `depends_on` entry; a shared top-level module (`config.py`) is a row." | " and passes on an empty skeleton because every layer name is optional"; "Never write contracts from intuition."; the "assumptions (…)" item; "drop optional names that now exist, add contracts for new components," |
 | `spec-stewardship/SKILL.md`, *Records at archive* | a change of `components.csv`, the flip included, may rewrite `.importlinter`: the decision line names both | "; archive blocks on invalid deltas"; "(like codegen, with a CI sync-check)" |
-| the two use case templates | "no Markdown links, tables or HTML comments; cite identifiers", in a `<…>` placeholder: the White's Purpose, the Blue's sentence that it restates nothing | nothing |
+| the two use case templates | "no Markdown links, tables or HTML comments; cite identifiers": in the White's first Purpose placeholder `<…>`; in the Blue's opening comment `<!-- … -->`, with "leave this comment out" before it | nothing |
 
 ### D-10 The queries
-Four files `QT/quality/records-*.rq`, names, texts and counting rule in
+Seven files `QT/quality/records-*.rq`, names, texts and counting rule in
 `evidence/spike.md#the-queries`; line 1 is the question, line 2 `# Run: make records-rdf, then uv run
 sparqlquery build/architecture.ttl --queryfile scripts/quality/<file>`. A draft row never counts. `SC`
 renders them where `CODE=1`. Because: DEC-11; `make check-setup` compares only files directly in
 `scripts/quality/`. So: no target, no script.
+
+### D-11 The registry rows
+In `C`, the registry of GOV, the row `layer-contract` is replaced and `use-case-pages` is added after it:
+
+```csv
+layer-contract,Layer contract of the code (hand-written while no component has a package),.importlinter,cosmic-python,,,components,architecture-derive,layers integrity-guard,
+use-case-pages,Use case pages of the docs site,build/use-cases/modules/architecture/pages/use-cases/*.adoc,project-setup,,,use-cases use-case-files,build-docs,,Built with the site and never committed
+```
+
+`make artefact-overview` then rewrites `docs/development/architecture-artefacts.md`. Because: DEC-12.
 
 ## Algorithm / approach
 
@@ -150,7 +168,9 @@ that of the contract `components`.
 | A firm package absent from the code; a top-level module in no row | import-linter | cases 23, 7 |
 | The copy step exits 1 or 2 | the collector | the build fails, its line shown (probe 18) |
 | A page links a removed use case; a use case raises an Asciidoctor warning | warn level | the build fails naming it (probe 17) |
+| A page includes a table that is absent | warn level | the build fails naming the target (D-7); add the table with its header |
 | An existing project lacks the lines of D-5, D-7 | none | no check, no page; the changelog gives each line |
+| A project has no `screens.csv`, or its pinned schema lacks a relation of D-10 | none | `serves` returns every White use case, `guarded_by` every contract, `mitigated_by` nothing; the changelog says so |
 
 ## Risks / Trade-offs
 
@@ -160,5 +180,5 @@ RISK-1 to RISK-5: `proposal.md#risks`. The planner's:
 
 ## Open Questions
 
-For the owner, with the answer assumed: the install step in `ci/docs.yaml.tmpl` (in scope); the four
-queries (yes).
+For the owner, with the answer assumed: the install step in `ci/docs.yaml.tmpl` (in scope); the seven
+queries (yes); that `Starts after` names three more changes (yes, DEC-12).
