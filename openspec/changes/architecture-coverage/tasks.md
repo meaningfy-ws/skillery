@@ -104,7 +104,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   Files: `skills/living-specification/SKILL.md`, `TX`
   Steps: `TXT#homes-table`; `test_homes_place_standing_risks_in_the_records`: no number of tables.
   Impact: `tests/test_use_case_form.py` reads the table
-- [ ] 2.8 Document the tables · D-7 · DEC-12 · RISK-1 · RISK-5 · small 0
+- [x] 2.8 Document the tables · D-7 · DEC-12 · RISK-1 · RISK-5 · small 0
   Files: `docs/development/architecture-records.md`, `TX`
   Steps: `TXT#how-to-page`; `test_how_to_lists_every_table` (each name of `TABLES`);
   `test_how_to_orders_the_move`: `QUALITY_VERSION`, the scripts, the headers, the columns, the sections.

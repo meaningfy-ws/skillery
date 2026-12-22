@@ -1,10 +1,17 @@
 """The prose of architecture-coverage: the skills, the how-to, the CHANGELOG and the spec (D-5 to D-7)."""
+import importlib.util
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHITECTURE = ROOT / "skills/architecture"
 SKILL = ARCHITECTURE / "SKILL.md"
+HOW_TO = ROOT / "docs/development/architecture-records.md"
+
+_spec = importlib.util.spec_from_file_location(
+    "check_records", ROOT / "skills/project-setup/assets/templates/quality/check_records.py")
+check_records = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(check_records)
 
 
 def _text(path: Path) -> str:
@@ -48,3 +55,18 @@ def test_homes_place_standing_risks_in_the_records():
         assert phrase in records, phrase
     assert not re.search(r"\b(\d+|seven|eight|nine) record tables", records)  # a count goes stale
     assert any(row.startswith("| A change's risks (`RISK-n`) and invariants |") for row in rows)
+
+
+def test_how_to_lists_every_table():
+    listed = re.findall(r"^\| `([a-z-]+\.csv)` \|", _text(HOW_TO), re.M)
+    assert sorted(listed) == sorted(check_records.TABLES)
+
+
+def test_how_to_orders_the_move():
+    """A project with the records layout moves in this order, or the check or the page breaks."""
+    move = _text(HOW_TO).split("## Move an existing project", 1)[1]
+    step = " ".join(move.split("already has the records layout", 1)[1].split())
+    marks = ("`QUALITY_VERSION`", "`check_records.py` and `render_records.py`", "header-only tables",
+             "Unresolved include directive", "new columns", "four sections")
+    at = [step.find(mark) for mark in marks]
+    assert -1 not in at and at == sorted(at), dict(zip(marks, at))
