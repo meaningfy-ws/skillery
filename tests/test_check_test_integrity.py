@@ -372,6 +372,12 @@ def test_suppressions_are_counted_last_with_exit_unchanged(tmp_path):
     assert run(tmp_path, "develop")[0] == 0
 
 
+def test_the_mutation_marker_is_a_suppression(tmp_path):
+    make_repo(tmp_path, {"src/a.py": "x = 1\n"})
+    commit(tmp_path, "edit", {"src/a.py": "x = 1  # fermut: ignore\n"})
+    assert run(tmp_path, "develop")[1] == ["suppressions added: 1"]
+
+
 def test_no_suppressions_prints_no_line(tmp_path):
     make_repo(tmp_path, {"src/a.py": "x = 1  # noqa\n"})
     commit(tmp_path, "edit", {"src/a.py": "y = 2\nx = 1  # noqa\n"})

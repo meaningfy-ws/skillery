@@ -32,3 +32,8 @@
 - 2026-12-22 · D-2, D-3, D-4, M-5, M-13, S-3, tasks 1.1, 2.7 · the nine gaps of the second independent read closed; the fixture's files are in `inputs/fixture.md`; the brief lines have a limit of 200 characters (assumed) · `evidence/clarity-gate.md`
 - 2026-12-22 · RISK-7 · left the risk table · the proposal's rabbit-hole on shared files says the same
 - 2026-12-22 · task 1.1 · checks every DEC-2 criterion and may raise D-1's pin · attack A7
+
+## Delivery decisions
+2026-12-22 · stage 1 · D-8 · review under the floor: design 1 medium and 3 low, correctness 1 medium and 2 low, tester none Critical; none fixed, listed in https://github.com/meaningfy-ws/skillery/issues/844 · undo: fix them from the issue in a later change
+2026-12-22 · stage 1 · D-9 · beartype (1.7, M-10, DEC-8) is kept as built, on the lead's recommendation under the owner's "accept all" of 2026-12-20; no other task depends on it · undo: drop the target, pin, brief line, M-10 and its spec requirement
+2026-12-22 · stage 1 · D-10 · the PR body states `suppressions: 8`, the integrity guard's count: all eight are mentions of marker names (spike note, tasks.md, the SUPPRESSIONS tuple, one test string) and none suppresses a check; the validate workflow is disabled, so the merge rests on the local full gates at a73e9bbb (merge-on: local-gates) · undo: none

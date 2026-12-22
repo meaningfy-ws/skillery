@@ -164,6 +164,7 @@ evidence in `evidence/spike-<topic>.md`, and its code is not kept.
 > (or "none" and why), the test (new or existing), the method, failed on its first run (docstring
 > "found <defect id>" or "probe of <decision id>") + each failing test with what it shows +
 > Upstream findings, the result line, at most `<subagent_report_max_lines>` lines.
+> **Optional, Critical tier only:** `make beartype-tests` (runtime types). A violation becomes a test; a tool error is one report line; it never blocks.
 
 A failing test is a finding: the lead decides it in step 4, under the floor. A failure in our library becomes an
 upstream issue, not a fix here. A report on a Python stage without its property rows is incomplete: the lead returns it and re-runs nothing.

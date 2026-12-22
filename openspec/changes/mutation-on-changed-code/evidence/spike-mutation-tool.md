@@ -182,6 +182,24 @@ through a make target: `uv run --with fermut==0.9.3 python -m tests.mutate_chang
   slowed by 1 s). `git status` shows only `.fermut/` added in both cases.
 - Not run on 0.10.0: SIGKILL and the marker. No mutant ended as errored in any run.
 
+## Pin re-check, task 1.1
+
+**2026-12-22: fermut 0.10.0 (released 2026-12-21, MIT OR Apache-2.0, the newest on PyPI) meets all
+six DEC-2 criteria; it is the pin.** Fixture of `inputs/fixture.md` on a fresh Critical skeleton,
+Python 3.12.3, pytest 9.0.3.
+
+| Criterion | Result |
+|---|---|
+| 1 changed lines only | holds: 13 survivors on lines 6 and 7, 5 killed on 12, `total`'s line skipped as `diff-only`; a comment-only change writes a report with 0 killed, survived, timed out, errored, exit 0 |
+| 2 Python 3.12, pytest 9.0.3 | holds |
+| 3 tree untouched | holds: SIGINT (exit 130) and SIGKILL, sent to the process group once the first mutant ran; only `.fermut/` added, source hash equal |
+| 4 one survivor with `file:line` | holds: JSON `status`, `mutant.file`, `line`, `original`, `replacement` |
+| 5 release and licence | holds: see above |
+| 6 within 2 minutes | holds: 4.1 s |
+
+A red baseline exits 3 with `Error: baseline test suite is not green`; survivors exit 1, or 0 with
+`--no-fail`; `# fermut: ignore` on line 6 removes that line's mutants (13 survivors become 5).
+
 ## Not checked
 
 - Offline runs: every install needed PyPI; a machine without it cannot run any of the three tools

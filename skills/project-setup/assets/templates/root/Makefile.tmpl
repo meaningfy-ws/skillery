@@ -16,6 +16,11 @@ PACKAGE_NAME = <<PACKAGE>>
 EDGE_MAX_COMPLEXITY ?= 5
 TEST_PATH    = $(REPO_ROOT)/tests
 BASE        ?= develop
+HEAD        ?= HEAD
+# The mutation tool of mutate-changed, run by `uv run --with` (not a project dependency).
+FERMUT_VERSION = 0.10.0
+# The runtime type check of beartype-tests, run the same way.
+BEARTYPE_VERSION = 0.23.1
 BUILD_PATH   = $(REPO_ROOT)/dist
 
 # Parallel jobs for `make check-all`: one per core (nproc, then sysctl on macOS, then 2).
@@ -137,7 +142,7 @@ pre-commit: ## Run pre-commit hooks on all files
 # Validation — non-mutating targets
 #-----------------------------------------------------------------------------
 .PHONY: validate-spine lint typecheck check-architecture test test-unit test-feature test-e2e test-integration
-.PHONY: check-port-contracts check-features test-characterisation test-fast test-changed profile-tests
+.PHONY: check-port-contracts check-features test-characterisation test-fast test-changed profile-tests mutate-changed beartype-tests
 
 validate-spine: ## Validate the openspec/ spine (openspec validate --strict)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Validating the spine$(END_BUILD_PRINT)"
@@ -216,6 +221,16 @@ endif
 
 profile-tests: ## The 15 slowest unit and feature tests, by phase
 	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "$(UNIT_OR_FEATURE)" --durations=15 -vv
+
+# Never in a gate: the adversarial tester runs it, and its survivors are read, not counted.
+mutate-changed: ## Surviving mutants on the lines changed between BASE (default develop) and HEAD
+	@ uv run --with fermut==$(FERMUT_VERSION) python -m tests.mutate_changed $(BASE) $(HEAD)
+
+# Never in a gate either: an optional step of the adversarial tester.
+beartype-tests: ## Unit and feature tests with the package's type hints checked at run time (beartype)
+	@ uv run --with beartype==$(BEARTYPE_VERSION) python -c "import sys, pytest; \
+	  from beartype.claw import beartype_package; beartype_package('$(PACKAGE_NAME)'); \
+	  sys.exit(pytest.main(sys.argv[1:]))" -q $(TEST_PATH) -m "$(UNIT_OR_FEATURE)"
 
 <<UI_MAKE_TARGETS>>
 #-----------------------------------------------------------------------------
