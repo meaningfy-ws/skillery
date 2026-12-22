@@ -1,19 +1,20 @@
-# Hand-over: architecture-coverage, after stage 2
+# Hand-over: architecture-coverage, acceptance report open
 
 ## Done
-Stage 2 (tasks 2.1 to 2.13), PR #869 (merged).
+Acceptance report written, close PR #871 open (not merged).
 Merged PRs of this EPIC: #868, #869.
 
 ## Decided since the PLAN
 D-8, D-9, D-10, D-11 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
-none
+The owner's answer on PR #871: `accept architecture-coverage` or `reject architecture-coverage: <what is wrong>`.
+The report marks one criterion failing today: `make check-records` in a new project, until a release holds the schema.
 
 ## Next
-The close: the acceptance report and the close PR for architecture-coverage (every build box is
-ticked), plus the task 2.12 recheck at archive time. Read first: tasks.md §2, evidence/acceptance.md,
-evidence/decisions-log.md.
+The accept step: the owner answers PR #871. On accept: add the verdict to evidence/acceptance.md, merge
+PR #871, then the docs stage, the archive (recheck the task 2.12 trigger first; not triggered on
+2026-12-22) and the close-out. Read first: evidence/acceptance-report.md.
 
 ## Prompt
-On a feature branch off develop: Start on sonnet (guardrails §5). Act as the team lead. Close openspec/changes/architecture-coverage from handover.md: the acceptance report, the close PR, and the task 2.12 recheck before archiving.
+On branch feature/architecture-coverage: Start on sonnet (guardrails §5). Act as the team lead. Take the owner's answer on PR #871 and finish the close of openspec/changes/architecture-coverage from handover.md.
