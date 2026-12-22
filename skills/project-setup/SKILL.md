@@ -23,7 +23,7 @@ change, never in place.
 service, FastAPI, LinkML, PostgreSQL, deployable, package `orders`; the developer confirms. Then
 `scripts/scaffold.sh -p orders -n "Order Processing" -a product --deployable` writes a top-level
 `orders/`, root tool files, `.serena/project.yml`, `tests/` by tier, `AGENTS.md` with its `CLAUDE.md`
-pointer, `openspec/`, `model/`, `docs/`, `infra/`, CI and a `deploy.yaml` stub; `make check-all` is
+pointer, `openspec/`, `architecture/model/`, `docs/`, `infra/`, CI and a `deploy.yaml` stub; `make check-all` is
 green.
 
 ## Workflow
@@ -62,13 +62,13 @@ it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared check
 **Archetypes.** The archetype fixes the gates. CI runs only the light ones; the rest run locally
 with `make check-all`:
 
-| Archetype | `model/` | Deploy | Gates |
+| Archetype | `architecture/model/` | Deploy | Gates |
 |---|---|---|---|
 | product | yes | conditional | `openspec validate --strict`, codegen in sync, `check-architecture`, coverage ≥ 80 %, code review |
 | library | no | no | `openspec validate --strict`, `check-architecture` (domain, adapters), coverage ≥ 80 %, code review |
 | doc-only | no | no | `openspec validate --strict`, docs build, link and structure checks |
 
-- `model/` holds `conceptual-modelling`'s model. Only with LinkML, scaffold `linkml-engineering`'s
+- `architecture/model/` holds `conceptual-modelling`'s model. Only with LinkML, scaffold `linkml-engineering`'s
   layer (`make generate-models` with diagrams, custom templates, one artefact set per module, gates
   chosen with the user); otherwise no LinkML gates.
 - Release seam (`meaningfy-release`'s content): a library gets a `release.yml` stub and
@@ -120,7 +120,7 @@ regenerated in CI, or committed with a codegen check.
 ## Boundary & Related Skills
 
 **Owns:** the scaffold and the spine projection: layout, root configs, test harness, agentic
-files, `openspec/`, docs, CI and infra templates, the `model/` home, the CD stub. It makes the
+files, `openspec/`, docs, CI and infra templates, the `architecture/model/` home, the CD stub. It makes the
 containers; other skills fill them.
 **Delegates:** layering and the code catalogue → `cosmic-python`; ADRs → `architecture`; the model
 → `conceptual-modelling`; LinkML gates → `linkml-engineering`; deploy → `ci-cd-delivery`; release

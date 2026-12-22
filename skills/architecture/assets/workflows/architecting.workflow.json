@@ -40,6 +40,6 @@
     "usecases": { "kind": "file", "glob": "**/*use-case*" },
     "c4": { "kind": "file", "glob": "**/*[Cc]4*" },
     "adr": { "kind": "file", "glob": "**/[Aa][Dd][Rr]-[0-9]*" },
-    "model": { "kind": "file", "glob": "model/**" }
+    "model": { "kind": "file", "glob": "architecture/model/**" }
   }
 }

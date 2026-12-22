@@ -30,7 +30,7 @@ finding reads as a constraint.
 7. Tests into tiers with the marker hook and the coverage gate.
 8. The `/src` lift, alone, with `git mv`: the highest blast radius.
 9. Tighten `.importlinter` to the real contracts until `make check-architecture` passes; violations fixed in their own commits.
-10. Pillars: docs, `infra/`, `model/`, the CD stub, if wanted.
+10. Pillars: docs, `infra/`, `architecture/model/`, the CD stub, if wanted.
 
 Never mix the `/src` lift with a tooling swap.
 
@@ -56,6 +56,10 @@ green.
    (a new ADR where none exists).
 
 To upgrade, raise `QUALITY_VERSION` and copy the newer `scripts/quality/` templates in one commit.
+
+`check-setup` reports a model in a root `model` folder: move it to `architecture/model/`, or set
+`MODEL_DIR=model` in the `Makefile`. It compares no target, so copy three `Makefile` edits from the
+template: add `check-fit` and `records-flip`, and pass `openspec/changes` to `check-records`.
 
 ## 4. Verify
 

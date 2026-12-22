@@ -28,7 +28,7 @@ from it, outside the LLM path. Only product (programming) projects need it; a do
 1. Elicit `Tender`, `Lot` and `Bid` with the developer, each defined; `Lot` is part of a `Tender`.
 2. Decide the source with the team: they model in UML, so model2owl first, then the LinkML
    generators; record the decision.
-3. Put the model in `model/` and run `make generate-models`.
+3. Put the model in `architecture/model/` and run `make generate-models`.
 4. Validate: instances from two real tenders, the question "which lots belong to tender t1?" with
    its agreed answer, and a domain expert's review in `evidence/`.
 
@@ -64,7 +64,7 @@ Once validated, the instances and questions are kept as tests; the review's reco
 ## Rules
 
 **Where the model lives: pick the mode explicitly.**
-- In-project `model/` (the default `project-setup` scaffolds), for a model one product owns;
+- In-project `architecture/model/` (the default `project-setup` scaffolds), for a model one product owns;
   `make generate-models` puts the artefacts in the package (`models/`, see `cosmic-python`).
 - Its own repository, imported as a dependency (a published LinkML package or a versioned library of
   generated artefacts), for a model shared across repos; each consumer regenerates from the pinned

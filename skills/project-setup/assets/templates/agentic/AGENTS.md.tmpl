@@ -72,7 +72,7 @@ the spine and the repository's docs.
 - **Top-level package(s):** `<<PACKAGE>>/` (no `/src`). Multiple deployable units → multiple
   top-level packages.
 - **Modules / bounded contexts:** <!-- e.g. billing, notifications, commons -->
-- **Domain model:** <!-- product only — model/ (LinkML); `make generate-models` regenerates targets -->
+- **Domain model:** <!-- product only — architecture/model/ (LinkML); `make generate-models` regenerates targets -->
 - **Datastores / external systems:** <!-- e.g. MongoDB, Redis, the ERE engine, an OpenAPI client -->
 - **Deployable?** <!-- yes/no — if yes, see ci-cd-delivery; CD stub pending DevOps ratification -->
 - **Checks:** a gate prints its result, not its log. The `no-poll-loops` and `quiet-tools` mods of

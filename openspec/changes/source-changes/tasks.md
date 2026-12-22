@@ -116,47 +116,47 @@ Impact, 2026-12-22, upstream, per edited symbol:
 
 ## 4. The model's home
 
-- [ ] 4.1 Scaffold the model in `architecture/model/` · D-10 · DEC-9 · small 8
+- [x] 4.1 Scaffold the model in `architecture/model/` · D-10 · DEC-9 · small 8
   Files: `SC`, `MK`, `TPT`
   Steps: `test_model_home`: a Standard product scaffold has `architecture/model/schema.yaml` and no
   root `model/`, its Makefile sets `MODEL_DIR ?= architecture/model`; neither its output nor a dry
   run's names a root `model/`; in `test_script_skeleton`, `model` becomes `architecture/model` in the
   absent and the present list. Red; D-10.
   Done when: it passes.
-- [ ] 4.2 Report a model left in `model/` · D-10 · DEC-9 · small 0
+- [x] 4.2 Report a model left in `model/` · D-10 · DEC-9 · small 0
   Files: `tests/test_conformance.py`
   Steps: `test_model_left_behind`: a Standard product scaffold is silent on files; with
   `architecture/model/` moved to `model/`, `check_setup.py` prints the spec scenario's two lines.
   Done when: it passes, and fails against the manifest as it was before 4.1.
-- [ ] 4.3 Move the modelling glob · D-10 · DEC-9 · small 1
+- [x] 4.3 Move the modelling glob · D-10 · DEC-9 · small 1
   Files: `skills/conceptual-modelling/assets/workflows/modelling.workflow.json`,
   `mods/navigator/lib/modelling-workflow.test.ts`, `mods/navigator/lib/phase.test.ts`
   Steps: in the tests, the writes that enter phase `model` go to `architecture/model/`; red; the glob.
   With `artefact-governance` first, the gate `examples` and its test writes move too (D-10).
   Done when: `make mods` passes.
-- [ ] 4.4 Move the architecting glob · D-10 · DEC-9 · small 1
+- [x] 4.4 Move the architecting glob · D-10 · DEC-9 · small 1
   Files: `skills/architecture/assets/workflows/architecting.workflow.json`, `mods/navigator/lib/phase.test.ts`
   Steps: the last write of `toDomain` goes to `architecture/model/core.yaml`; red; the glob.
   Done when: `make mods` passes, the walk still ending `decide`, `domain`.
-- [ ] 4.5 Move the path in the modelling skills · D-10 · DEC-9 · small 0
+- [x] 4.5 Move the path in the modelling skills · D-10 · DEC-9 · small 0
   Files: `skills/conceptual-modelling/SKILL.md`,
   `skills/linkml-engineering/references/generation-and-templates.md`, `U`
   Steps: `test_no_root_model_path`, one case per file: no `model/` that is not part of
   `architecture/model/`; the reference holds `SCHEMA = $(MODEL_DIR)/schema.yaml`, not asserted when
   `Makefile.tmpl` holds the recipe (D-10). Red; edit.
   Done when: it passes; `make lint` passes.
-- [ ] 4.6 Move the path in `project-setup` · D-10 · DEC-9 · small 0
+- [x] 4.6 Move the path in `project-setup` · D-10 · DEC-9 · small 0
   Files: `skills/project-setup/SKILL.md`, `skills/project-setup/references/interview.md`, `U`
   Steps: add both files to 4.5's test; red; edit.
   Done when: it passes; `make lint` passes.
-- [ ] 4.7 Tell an existing repository what to do · D-10 · DEC-9 · small 0
+- [x] 4.7 Tell an existing repository what to do · D-10 · DEC-9 · small 0
   Files: `skills/project-setup/references/modernizing-existing-projects.md`,
   `skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl`, `U`
   Steps: add both files to 4.5's test, and `test_modernizing_names_the_edits`: `MODEL_DIR=model`,
   `check-setup`, and the three `Makefile` edits, targets `check-fit` and `records-flip` and
   `openspec/changes` on `check-records` (RISK-7); red; edit, at most 450 bytes more in the reference.
   Done when: they pass.
-- [ ] 4.8 Move the path in the documentation · D-10 · DEC-9 · small 0
+- [x] 4.8 Move the path in the documentation · D-10 · DEC-9 · small 0
   Files: `docs/environment/navigator.md`, `use-cases/UC-W20-conceptual-modeller.md`, `U`
   Steps: add both files to 4.5's test; red; edit.
   Done when: it passes; `make validate` finds no stale page.

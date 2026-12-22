@@ -1383,7 +1383,7 @@ def test_script_skeleton(tmp_path):  # D-5; Standard and Critical keep the full 
     assert done.returncode == 0, done.stdout + done.stderr
     s = tmp_path / "s"
     for absent in ("openspec", ".importlinter", "orders/domain", "orders/adapters", "orders/services",
-                   "orders/entrypoints", "orders/commons", "model", "tests/unit", "tests/feature",
+                   "orders/entrypoints", "orders/commons", "architecture/model", "tests/unit", "tests/feature",
                    "tests/e2e", "tests/integration", "tests/manual", ".claude/memory/MEMORY.md", ".github"):
         assert not (s / absent).exists(), absent
     assert (s / "tests/test_smoke.py").is_file() and (s / "orders/__init__.py").is_file()
@@ -1392,10 +1392,23 @@ def test_script_skeleton(tmp_path):  # D-5; Standard and Critical keep the full 
     for tier in ("standard", "critical"):
         full = tmp_path / tier
         assert _assure(full, "--assurance", tier).returncode == 0
-        for present in ("openspec/config.yaml", ".importlinter", "orders/domain", "orders/commons/domain", "model",
+        for present in ("openspec/config.yaml", ".importlinter", "orders/domain", "orders/commons/domain", "architecture/model",
                         "tests/unit/test_smoke.py", "tests/feature", "tests/manual", ".claude/memory/MEMORY.md",
                         ".github/workflows/ci.yaml"):
             assert (full / present).exists(), (tier, present)
+
+
+@needs_bash
+def test_model_home(tmp_path):  # DEC-9
+    root_model = re.compile(r"(?<![\w/])model/")
+    dry = _run_scaffold(tmp_path / "dry", "--dry-run")
+    done = _run_scaffold(tmp_path / "p", "--assurance", "standard")
+    for run in (dry, done):
+        assert run.returncode == 0, run.stdout + run.stderr
+        assert not root_model.search(run.stdout), run.stdout
+    assert (tmp_path / "p/architecture/model/schema.yaml").is_file()
+    assert not (tmp_path / "p/model").exists()
+    assert "MODEL_DIR ?= architecture/model" in _text(tmp_path / "p/Makefile")
 
 
 @needs_bash

@@ -9,6 +9,8 @@ One target regenerates everything. Write to a temp file and `mv` it into place o
 a failed run leaves no partial output.
 
 ```makefile
+SCHEMA = $(MODEL_DIR)/schema.yaml   # MODEL_DIR: the project's model folder, set in its Makefile
+
 generate-models:                ## Regenerate all model targets from the LinkML source
 	gen-pydantic --meta None --template-dir $(TEMPLATES)/ $(SCHEMA) > $(GEN_PY).tmp && mv $(GEN_PY).tmp $(GEN_PY)
 	gen-json-schema $(SCHEMA) > $(GEN_JSON)
@@ -92,8 +94,8 @@ Two custom generators ship in `scripts/linkml_neo4j/`, tested by
   `id_`, `db_property` keeping the Neo4j key.
 
 ```bash
-python scripts/gen_neo4j_constraints.py model/schema.yaml --profile community > model/generated/neo4j/constraints.cypher
-python scripts/gen_neomodel.py model/schema.yaml > model/generated/neomodel/ogm.py
+python scripts/gen_neo4j_constraints.py architecture/model/schema.yaml --profile community > architecture/model/generated/neo4j/constraints.cypher
+python scripts/gen_neomodel.py architecture/model/schema.yaml > architecture/model/generated/neomodel/ogm.py
 ```
 
 Needs `linkml click jinja2 neomodel`; wire both into `make generate-models`. A consuming repo gets a
