@@ -38,7 +38,7 @@ and 1.7 turn them green before the stage's pull request.
   Steps: the cell lists screens and reads "the record tables", with no number.
   Keep: at most 6,144 bytes; the wording of `architecture-coverage` task 2.7 if it is there.
   Done when: the cell names screens and no number of tables; `make lint` green.
-- [ ] 1.6 Register the screens table, after 1.4 · D-10 · small 1
+- [x] 1.6 Register the screens table, after 1.4 · D-10 · small 1 · not triggered (`C` not on `develop`, 2026-12-22)
   Trigger: `C` is on `develop`. If not, tick it "not triggered": `artefact-governance` adds the row.
   Files: `C`, `docs/development/architecture-artefacts.md` (by `make artefact-overview`)
   Steps: D-10's row, owner `architecture`. Done when: `test_registry_has_no_problem` passes.
