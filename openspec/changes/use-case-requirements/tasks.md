@@ -112,7 +112,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   red; add the hook.
   Keep: `pytest.ini`; the scaffold's own type check passes. Done when: it passes.
 
-- [ ] 3.4 Remove the duplicate from the requirements page · DEC-9 · small 6
+- [x] 3.4 Remove the duplicate from the requirements page · DEC-9 · small 6
   Files: `T/docs/modules/ROOT/pages/requirements/index.adoc`, `T/architecture/modules/architecture/pages/index.adoc`, `TPT`
   Steps: write `test_requirements_page_points_to_use_cases` (both scenarios of the spec); red; replace
   the functional table and the use case section with "Functional requirements are the use cases in

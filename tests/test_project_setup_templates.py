@@ -1682,6 +1682,15 @@ def test_conftest_accepts_scenario_ids():
     assert done.stdout.strip() == "[True, True, None, None]"
 
 
+def test_requirements_page_points_to_use_cases():
+    page = _text(DOCS_ROOT / "pages/requirements/index.adoc")
+    assert not re.search(r"\bFR-", page) and ".Main flow" not in page and "Actor::" not in page
+    assert "== Non-functional requirements" in page and "== Related" in page
+    assert "`architecture/use-cases/`" in page and "`use-cases.csv`" in page
+    assert re.search(r"^\|_Service name_ \|_one line_ \|UC-W1$", _text(ARCH / "pages/index.adoc"), re.M)
+    assert [str(p) for p in TPL.rglob("*") if p.is_file() and re.search(rb"\bUC-1\b", p.read_bytes())] == []
+
+
 @needs_bash
 def test_script_no_docs_scaffold_check_records_is_silent(tmp_path):
     _scaffold_with(tmp_path, "--assurance", "script", "--no-docs")
