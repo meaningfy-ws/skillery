@@ -51,12 +51,12 @@ and 1.7 turn them green before the stage's pull request.
 
 ## 2. The template and its gates
 
-- [ ] 2.1 Turn model instances into JSON and types · D-5 · DEC-6 · small 60
+- [x] 2.1 Turn model instances into JSON and types · D-5 · DEC-6 · small 60
   Files: `T/scripts/prepare_model.py`, `tests/test_prepare_model.py`
   Steps: red first, on a small schema in a temporary folder: INV-2's model tests,
   `test_dates_and_decimals_are_typed`, one test per prepare-model row of the error matrix.
   Keep: no hand-written type. Done when: green.
-- [ ] 2.2 Write the adapter switch from the domain folders · D-5 · D-6 · DEC-3 · small 25
+- [x] 2.2 Write the adapter switch from the domain folders · D-5 · D-6 · DEC-3 · small 25
   Files: `T/scripts/prepare_model.py`, `tests/test_prepare_model.py`
   Steps: `test_domains_wired`, `test_no_domain_writes_empty_module`, `test_bad_domain_name_fails`, red.
   Done when: the output equals the spike's `domains.ts`.
