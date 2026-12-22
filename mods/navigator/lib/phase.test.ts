@@ -408,7 +408,7 @@ test('Architecture: reloading architecture or spawning system-architect keeps th
 test('Architecture to modelling: conceptual-modelling hands over to modelling and the model gates walk it', () => {
   let s = reduce(archIn(...toDomain), skill('conceptual-modelling', 8))
   assert.deepEqual(where(s), ['modelling', null, 'elicit'])
-  s = reduce(s, write('model/core.yaml', 9))
+  s = reduce(s, write('architecture/model/core.yaml', 9))
   assert.equal(s.phase, 'model')
   s = reduce(s, gatePassed('modelling', 'generate', 10))
   assert.equal(s.phase, 'generate')

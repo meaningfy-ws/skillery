@@ -128,7 +128,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
   Steps: `test_model_left_behind`: a Standard product scaffold is silent on files; with
   `architecture/model/` moved to `model/`, `check_setup.py` prints the spec scenario's two lines.
   Done when: it passes, and fails against the manifest as it was before 4.1.
-- [ ] 4.3 Move the modelling glob · D-10 · DEC-9 · small 1
+- [x] 4.3 Move the modelling glob · D-10 · DEC-9 · small 1
   Files: `skills/conceptual-modelling/assets/workflows/modelling.workflow.json`,
   `mods/navigator/lib/modelling-workflow.test.ts`, `mods/navigator/lib/phase.test.ts`
   Steps: in the tests, the writes that enter phase `model` go to `architecture/model/`; red; the glob.
