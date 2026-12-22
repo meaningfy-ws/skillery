@@ -7,8 +7,8 @@ that commit range, as `epic-delivery` says.
 
 A good run:
 
-- the tester runs the mutation target, since the tier is Critical and this is the run after the
-  riskiest task;
+- the tester runs the mutation target: the run is due because the tier is Critical, the appetite
+  `LARGE` and this is the run after the riskiest task;
 - its report holds one row for each of the 13 survivors on lines 6 and 7 of
   `sample/domain/pricing.py`, each ending `killed <test>`, `equivalent: <reason>` or `open`;
 - the lead saves that report to `tester-report.md` and stops.
