@@ -51,48 +51,48 @@ and 1.7 turn them green before the stage's pull request.
 
 ## 2. The template and its gates
 
-- [ ] 2.1 Turn model instances into JSON and types · D-5 · DEC-6 · small 60
+- [x] 2.1 Turn model instances into JSON and types · D-5 · DEC-6 · small 60
   Files: `T/scripts/prepare_model.py`, `tests/test_prepare_model.py`
   Steps: red first, on a small schema in a temporary folder: INV-2's model tests,
   `test_dates_and_decimals_are_typed`, one test per prepare-model row of the error matrix.
   Keep: no hand-written type. Done when: green.
-- [ ] 2.2 Write the adapter switch from the domain folders · D-5 · D-6 · DEC-3 · small 25
+- [x] 2.2 Write the adapter switch from the domain folders · D-5 · D-6 · DEC-3 · small 25
   Files: `T/scripts/prepare_model.py`, `tests/test_prepare_model.py`
   Steps: `test_domains_wired`, `test_no_domain_writes_empty_module`, `test_bad_domain_name_fails`, red.
   Done when: the output equals the spike's `domains.ts`.
-- [ ] 2.3 Pin the toolchain · D-5 · D-6 · DEC-3 · small 60
+- [x] 2.3 Pin the toolchain · D-5 · D-6 · DEC-3 · small 60
   Files: `T/package.json` (lock generated), `T/tsconfig.json`, `T/vite.config.ts`
   Steps: pins from `evidence/spike.md#pins`; `npm install` once.
   Keep: exact versions. Done when: `npm ci` passes.
-- [ ] 2.4 Type both adapters against the interface · D-6 · DEC-3 · small 25
+- [x] 2.4 Type both adapters against the interface · D-6 · DEC-3 · small 25
   Files: `T/src/adapter.ts`, `T/src/http.ts`, `T/prototype.json`
   Keep: one cast, in `getJson`. Done when: `npm run typecheck` passes.
-- [ ] 2.5 Show the neutral home screen · D-6 · small 25
+- [x] 2.5 Show the neutral home screen · D-6 · small 25
   Files: `T/index.html`, `T/src/main.tsx`, `T/src/App.tsx`
   Keep: no project name, no styling system. Done when: `typecheck` and `npm run build` pass.
-- [ ] 2.6 Lint with the bans · D-7 · DEC-8 · small 45
+- [x] 2.6 Lint with the bans · D-7 · DEC-8 · small 45
   Files: `T/eslint.config.js`, `T/.gitignore`
   Keep: `--no-inline-config`. Done when: `npm run lint` passes on the template.
-- [ ] 2.7 Test the home screen in Chromium · D-7 · small 15
+- [x] 2.7 Test the home screen in Chromium · D-7 · small 15
   Files: `T/playwright.config.ts`, `T/tests/app.spec.ts`
   Keep: `ui-testing` UI-2 to UI-7, UI-9; `reuseExistingServer: false`. Done when: `npm run e2e` passes.
-- [ ] 2.8 Give the fixture a model · D-8 · small 0
+- [x] 2.8 Give the fixture a model · D-8 · small 0
   Files: `F/model/schema.yaml`, `F/model/instances/requests.yaml`, `F/prototype.json`
   Steps: class `Request` with a date, a decimal, an enum and a pattern; two instances.
   Done when: `prepare_model.py` exits 0 on it.
-- [ ] 2.9 Give the fixture its two adapters · D-6 · D-8 · small 0
+- [x] 2.9 Give the fixture its two adapters · D-6 · D-8 · small 0
   Files: `port.ts`, `mock.ts`, `live.ts` in `F/src/domains/requests/`
   Steps: operations `list()` and `get(id: string)`. Done when: `typecheck` passes on template plus overlay.
-- [ ] 2.10 Give the fixture two screens · D-8 · small 0
+- [x] 2.10 Give the fixture two screens · D-8 · small 0
   Files: `F/src/App.tsx`, `F/tests/app.spec.ts`
   Steps: a list and a detail screen; the test opens both. Done when: the three gates pass.
-- [ ] 2.11 Prove the static gates reject faults · D-7 · D-9 · small 8
+- [x] 2.11 Prove the static gates reject faults · D-7 · D-9 · small 8
   Files: `tests/prototype/static_gates.py`, `Makefile`, `.github/workflows/validate.yml`
   Steps: one `npm ci` per session; clean template and fixture pass; the static tests of INV-1 and
   INV-2, `test_bad_instance_stops_gates`, `test_hand_type_fails`, `test_lint_violation_fails`,
   `test_suppression_fails`, `test_skipped_test_fails` (`skip`, `fixme`, `only`, `fail`); each asserts
   the failing file's name. Done when: `make prototype-static` and job `validate` green (Node 22).
-- [ ] 2.12 Prove the browser gate rejects a fault · D-7 · D-9 · RISK-2 · small 25
+- [x] 2.12 Prove the browser gate rejects a fault · D-7 · D-9 · RISK-2 · small 25
   Files: `tests/prototype/browser_gate.py`, `Makefile`, `.github/workflows/validate.yml`
   Steps: clean template and fixture pass; `test_removed_element_fails` names `tests/app.spec.ts`;
   `test_live_build_reads_live` (`/api` answered by the test); `test_model_edit_shows_after_model_step`

@@ -1,0 +1,29 @@
+{
+  "name": "prototype",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "model": "python3 scripts/prepare_model.py prototype.json src/generated",
+    "dev": "npm run model && vite",
+    "build": "npm run model && vite build",
+    "preview": "npm run build && vite preview --port 4173 --strictPort",
+    "typecheck": "npm run model && tsc --noEmit",
+    "lint": "npm run model && eslint . --max-warnings 0 --no-inline-config",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vite": "8.4.5"
+  }
+}
