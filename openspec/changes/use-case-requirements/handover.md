@@ -1,18 +1,18 @@
-# Hand-over: use-case-requirements, after stage 2
+# Hand-over: use-case-requirements, after stage 3
 
 ## Done
-Stage 2 (tasks 2.1 to 2.5), PR #838 (merged by the merge command after this note).
-Merged PRs of this EPIC: #835, #838 (the epic-end set lists the files they share).
-Follow-up issue for the findings under the floor: #836.
+Stage 3 (tasks 3.1 to 3.6), PR #839 (merged by the merge command after this note).
+Merged PRs of this EPIC: #835, #838, #839 (the epic-end set lists the files they share).
+Follow-up issue for the findings under the floor: #836 (stage 3 adds F1, F2 and the `scaffold.sh:311` comment, D-19).
 
 ## Decided since the PLAN
-D-10 to D-17 (evidence/decisions-log.md, Delivery decisions). D-16 and D-17 settle the checker's two findings on the PR body.
+D-10 to D-20 (evidence/decisions-log.md, Delivery decisions). D-18 is the `optionalhook=True` on the conftest hook.
 
 ## Open
 none
 
 ## Next
-Stage 3, task 3.1 (tasks 3.1 to 3.6, "The scaffold"). Read first: tasks.md §3, design.md, D-13 (the Makefile target passes `"$(CHANGE)"` quoted), specs/.
+Stage 4, task 4.1 ("The skills"). Read first: tasks.md §4, design.md, specs/, D-9 and D-19.
 
 ## Prompt
-On feature/use-case-requirements: Start on sonnet (guardrails §5). Act as the team lead. Deliver stage 3 of openspec/changes/use-case-requirements from handover.md.
+On feature/use-case-requirements: Start on sonnet (guardrails §5). Act as the team lead. Deliver stage 4 of openspec/changes/use-case-requirements from handover.md.
