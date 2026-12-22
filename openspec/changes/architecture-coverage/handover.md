@@ -9,10 +9,10 @@ Merged PRs of this EPIC: #868, #869. Close PR #871 holds the verdict.
 D-8, D-9, D-10, D-11 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
-PR #871 is not merged. Follow-up issue #870.
+none
 
 ## Next
-Archive: merge PR #871 after the local gates, then the archive (no docs stage; recheck the task 2.12
+Archive (PR #871 merged after the local gates; follow-up issue #870): the archive (no docs stage; recheck the task 2.12
 trigger first, not triggered on 2026-12-22; the review-cost record before it) and the close-out.
 Read first: evidence/acceptance.md.
 
