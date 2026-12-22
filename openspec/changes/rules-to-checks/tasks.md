@@ -63,7 +63,7 @@ when: Q passes.
   smaller and C no larger than at the start (planned -42, -51).
 - [x] 4.10 Lists · DEC-16 · small 0
   Files: `quality/README.md` (seven rows), `docs/development/quality.md` (end date), `CHANGELOG.md`.
-- [ ] 4.11 Scaffold probe, by the lead · INV-5 · small 0
+- [x] 4.11 Scaffold probe, by the lead · INV-5 · small 0
   `evidence/scaffold-probe.md`: a fresh skeleton, the tree's `quality/` as `.quality/`, `make install
   check-all`, exit 0.
 
