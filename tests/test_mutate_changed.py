@@ -412,6 +412,32 @@ def test_the_gate_check_fails_when_the_registry_makes_mutation_a_gate(tmp_path):
     assert gated(repo) == ["mutate-changed"]
 
 
+@pytest.mark.skipif(shutil.which("uv") is None, reason="uv required")
+def test_the_beartype_target_fails_on_a_wrong_return_type(project):  # M-10
+    subprocess.run(
+        ["uv", "sync", "--all-groups", "--quiet"], cwd=project, env=clean_env(), check=True, timeout=600
+    )
+    result = make(project, "beartype-tests")
+    assert result.returncode == 0, result.stdout + result.stderr
+    write(project, {
+        "sample/domain/labels.py": "def count() -> int:\n    return '6'\n",
+        "tests/unit/domain/test_labels.py": (
+            "from sample.domain.labels import count\n\n\ndef test_count() -> None:\n    assert count()\n"
+        ),
+    })
+    result = make(project, "beartype-tests")
+    assert result.returncode != 0 and "BeartypeCallHintReturnViolation" in result.stdout, result.stdout
+
+
+def test_the_tester_brief_offers_the_beartype_step():  # M-10
+    text = (ROOT / "skills/epic-delivery/references/team-and-briefs.md").read_text()
+    section = text.split("\n## Adversarial tester\n")[1].split("\n## ")[0]
+    lines = [line for line in section.splitlines() if "make beartype-tests" in line]
+    assert len(lines) == 1 and len(lines[0]) <= 200, lines
+    for rule in ("Optional", "Critical", "violation", "test", "one report line", "never blocks"):
+        assert rule in lines[0], rule
+
+
 def test_passes_the_gate_profile_and_the_merge_base(project, tmp_path):  # M-11
     head(project)
     log = tmp_path / "args.json"
