@@ -6,7 +6,7 @@ Merged PRs of this EPIC: #835, #838 (the epic-end set lists the files they share
 Follow-up issue for the findings under the floor: #836.
 
 ## Decided since the PLAN
-D-10 to D-17 (evidence/decisions-log.md, Delivery decisions).
+D-10 to D-17 (evidence/decisions-log.md, Delivery decisions). D-16 and D-17 settle the checker's two findings on the PR body.
 
 ## Open
 none
