@@ -472,7 +472,7 @@ def test_check_all_runs_separate_targets_in_parallel(tmp_path):
     checks, advisory = _registry_lists("standard")  # INV-2: no flag renders the Standard column
     assert _list_of(rendered, "CHECKS") == checks
     assert _list_of(rendered, "ADVISORY") == advisory
-    assert advisory == ["check-port-contracts"]  # DEC-6: advisory at Standard
+    assert advisory == ["check-port-contracts", "check-fit"]  # DEC-6, DEC-7: advisory at Standard
     assert _registry_lists("critical")[0].index("check-port-contracts") == \
         _registry_lists("critical")[0].index("check-architecture") + 1  # enforced after layers
     for name in checks + advisory:

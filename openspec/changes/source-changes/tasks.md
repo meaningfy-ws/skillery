@@ -94,7 +94,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
   silent; an archived change is silent); `test_fit_errors` (no kind, a misspelt one, unknown BASE: exit
   2; a kind after a two-line comment is read). Red; D-6.
   Done when: they pass.
-- [ ] 3.2 Wire the targets and the tier row · D-7 · DEC-5 · DEC-7 · small 12
+- [x] 3.2 Wire the targets and the tier row · D-7 · DEC-5 · DEC-7 · small 12
   Relies on: A-6 (tier row `specs`)
   Files: `MK`, `skills/assurance-profile/assets/tiers.tsv`, `tests/test_assurance_profile.py`
   Steps: `test_fit_levels_by_tier`: `check-fit` in no list at Script, advisory at Standard, enforced

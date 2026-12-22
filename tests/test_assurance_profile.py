@@ -55,6 +55,24 @@ def test_standard_and_critical_check_lists_hold_check_integrity() -> None:
     assert "python3 scripts/quality/check_test_integrity.py $(BASE)" in template
 
 
+def test_fit_levels_by_tier() -> None:  # source-changes D-7, DEC-7
+    rows = _rows(ASSETS / "tiers.tsv")
+    ids = [r[0] for r in rows]
+    fit = rows[ids.index("specs") + 1]
+    assert fit == ["fit", "make", "check-fit", "off", "advisory", "enforced",
+                   "Fit of a development change to the source"]
+
+
+def test_records_targets() -> None:  # source-changes D-7, DEC-5
+    template = MAKEFILE_TMPL.read_text(encoding="utf-8")
+    declared = set(re.findall(r"^([A-Za-z][\w-]*):", template, flags=re.MULTILINE))
+    assert {"check-fit", "records-flip"} <= declared
+    assert "python3 scripts/quality/check_fit.py $(BASE) $(CHANGE)\n" in template
+    assert ('python3 scripts/quality/flip_records.py "$(CHANGE)" architecture/modules/architecture/examples'
+            " openspec/changes\n") in template
+    assert "records.yaml openspec/changes\n" in template
+
+
 def _tier(answers: set[int]) -> str:
     rows = _rows(ASSETS / "questions.tsv")
     given = {r[2] for r in rows if int(r[0]) in answers}
