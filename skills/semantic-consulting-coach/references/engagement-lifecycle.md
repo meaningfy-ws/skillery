@@ -36,7 +36,8 @@ partial delivery**, never a silent overrun.
 
 The skills behind it: `semantic-consulting-coach` coaches which depth fits and holds the
 free→paid line; `proposal-writing` is the **entry skill** (the offer as a fixed frame, the
-**proposal + SoW** with an explicit in/out scope); `estimation` gives it the numbers;
+**proposal + SoW** with an explicit in/out scope); `estimation` gives it effort where the package's
+pricing basis needs it, the owner asks for a check or the offer is bespoke;
 `decision-package` **produces** the paid decision stage's deliverable, including the
 ready-to-contract execution brief that hands off to a build contract.
 
@@ -77,8 +78,8 @@ always in a controlled, scoped way. The blocks are composable, not fixed contrac
 order: a client buys exactly the blocks it needs today and may add more later. Each block is
 catalogued as a sellable line in `docs/practice/ai-sales/semantic-layer-services.md`.
 
-The hand-off into a build contract is the Decision Package's ready-to-contract execution brief,
-which becomes the parent of the first architecture and requirement artefacts; direct-to-build hands
+The hand-off into a build contract is the decision deliverable's ready-to-contract execution brief,
+where the package names one, which becomes the parent of the first architecture and requirement artefacts; direct-to-build hands
 off through its own start-of-contract elicitation.
 
 ## Repeat clients

@@ -101,9 +101,9 @@ Checked by the goal verifier and the recipient reader.
 taxonomy and the library rules; the email patterns, whose turn, the cc rule and the cadence.
 
 **Does NOT own:** the tone of an outreach email (`meaningfy-voice`, channel `outreach-email`);
-answer-first structure and the decision card (`executive-communication`); prices and effort
-(`estimation`, `proposal-writing`); the offer ladder and guarantees (`semantic-consulting-coach`,
-`engagement-lifecycle`); the dossier, MEDDPICC and the five Ps (`sales-qualification`); profiles and
+answer-first structure and the decision card (`executive-communication`); prices and the offer
+ladder (the package document); effort (`estimation`); the proposal (`proposal-writing`);
+guarantees (`semantic-consulting-coach`, `engagement-lifecycle`); the dossier, MEDDPICC and the five Ps (`sales-qualification`); profiles and
 personal details (`sales-accounts`); Odoo writes (`sales-pipeline-custody`).
 
 **Related:** `sales-qualification`, `sales-accounts`, `sales-pipeline-custody`, `sales-operations`,

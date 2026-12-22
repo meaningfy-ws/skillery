@@ -35,6 +35,17 @@ Feature: Skills work from a package document and name the source of every commer
     And `estimation` is not asked for a price
     And no proposal draft is written
 
+  Scenario: The document's price is below our estimate
+    Given a package document that states <price>, and an effort estimate that is higher
+    When the user asks for a proposal for <client>, selling <package>
+    Then the draft states "<price> (source: <package>, reviewed <date>)"
+    And the gap is a note to the owner, and never changes the price
+
+  Scenario: A package's term written in words is caught at review
+    Given a change to a file under `skills/` that states a payment or validity term of one package in words
+    When the lead reads the change before the pull request
+    Then the term is removed or replaced by a pointer to the package document
+
   Scenario: A package offers a free deliverable
     Given a package document that offers <stage> free of charge outside presale
     When the user asks for a proposal for <client>, selling <package>

@@ -31,37 +31,37 @@
 - [x] 3.3 The spec deltas `engagement-model` and `sales-method-ownership` (D-6) re-checked against the swept files (DEC-12); `openspec validate commercial-portfolio --strict` green; follow-up for `openspec/specs/build-lifecycle/spec.md:34` (D-11).
 - [x] 3.4 Offer catalogue to portfolio index (D-10, DEC-13): `offer-catalogue.example.md`, `configuration.md`, `docs/environment/sales-agent.md` and every other reader of the ranges; unattended runs raise a decision card (D-11 #4, #10); `selling-method.md` is R2's, not edited (RISK-8). Spec: "The offer catalogue indexes the portfolio".
 - [x] 3.5 CHANGELOG line for the installer; Quick Start worked example in `commercial-offerings.md` (D-1).
-- [ ] 3.6 Reword what the shallow depth feeds · D-6 · #603 · small 0
+- [x] 3.6 Reword what the shallow depth feeds · D-6 · #603 · small 0
   Files: `docs/practice/ai-coding/build-lifecycle.md`: the first item of the PROJECT tier.
   Steps: use the delta's words, "the paid decision stage of the package in hand", for what the shallow depth feeds and what the deep depth is handed off from.
   Keep: the diagram's `REQ` node (it names no package's stage); the `engagement-lifecycle.md` citation; `openspec/specs/` (changes at archive, which closes #603).
   Done when: that item does not contain "Proof of Value".
-- [ ] 3.7 Take the price from the package document in the selling method and the `offer` phase (assumed) · D-10 · DEC-13 · DEC-14 · small 8
+- [x] 3.7 Take the price from the package document in the selling method and the `offer` phase (assumed) · D-10 · DEC-13 · DEC-14 · small 8
   Files: `skills/sales-conversations/references/selling-method.md`; `skills/sales-operations/assets/workflows/sales.workflow.json`.
   Steps: replace passages 1 to 6 of `inputs/price-texts-2026-12-22.md`; `make bundles`.
   Keep: "never discount"; the phase's `enter`, `loads` and SoW criterion; the prose budget.
   Done when: the texts are in; "approved ranges", "approved price ranges" and "no estimate behind it" are gone; the navigator tests pass.
-- [ ] 3.8 Name the package's paid stage, not the Proof of Value, as what the coach proposes (assumed) · D-6 · DEC-6 · small 6
+- [x] 3.8 Name the package's paid stage, not the Proof of Value, as what the coach proposes (assumed) · D-6 · DEC-6 · small 6
   Files: `presales-discovery.md`, `question-bank.md`, `semantic-consulting-domain.md` in `skills/semantic-consulting-coach/references/`.
   Steps: replace passages 24 to 27 of `inputs/price-texts-2026-12-22.md`; `make bundles`.
   Keep: the free→paid boundary and the questions' intent.
   Done when: none of the three contains "Proof of Value" or "Decision Package". Spec: "A file presents one package as the offer".
-- [ ] 3.9 Correct who owns the price and the ladder in `sales-qualification` (assumed) · D-6 · D-10 · small 6
+- [x] 3.9 Correct who owns the price and the ladder in `sales-qualification` (assumed) · D-6 · D-10 · small 6
   Files: `SKILL.md`, `references/value-equation.md`, `references/five-ps.md` in `skills/sales-qualification/`.
   Steps: replace passages 7 to 12 of `inputs/price-texts-2026-12-22.md`; `make bundles`.
   Keep: guarantees and bonuses *ask first*.
   Done when: the texts are in, and none of the three contains "discovery workshop".
-- [ ] 3.12 The same in the other sales skills (assumed) · D-6 · D-10 · small 4
+- [x] 3.12 The same in the other sales skills (assumed) · D-6 · D-10 · small 4
   Files: `skills/sales-conversations/SKILL.md`, `skills/sales-pipeline-custody/SKILL.md`, `skills/sales-accounts/references/customer-success.md`.
   Steps: replace passages 13 to 16 of the same file; `make bundles`.
   Keep: the Odoo tags and pipeline stages (No-go); the prose budget of `sales-conversations`.
   Done when: no file under `skills/sales-*` gives the price to `estimation`, or the ladder to `engagement-lifecycle` or `sales-pipeline-custody`.
-- [ ] 3.10 Let the proposal writer and the lifecycle follow the document's price (assumed) · D-3 · D-10 · DEC-6 · small 8
+- [x] 3.10 Let the proposal writer and the lifecycle follow the document's price (assumed) · D-3 · D-10 · DEC-6 · small 8
   Files: `agents/proposal-writer.md`, `tests/features/agents/proposal-writer.feature`, `skills/semantic-consulting-coach/references/engagement-lifecycle.md`.
   Steps: feature first, then passages 17 to 23 of `inputs/price-texts-2026-12-22.md`: an estimate comes back only in D-3's three cases, and no price is refused for being below it; `make bundles`.
   Keep: the agent's other refusals; the safeguards.
   Done when: the texts are in, and the feature quotes a document price below our estimate as the document states it.
-- [ ] 3.11 Record the failure case, then the CHANGELOG line · D-8 · D-10 · small 0
+- [x] 3.11 Record the failure case, then the CHANGELOG line · D-8 · D-10 · small 0
   Files: `tests/features/commercial-portfolio.feature`; `evidence/failure-case-price-source.md`; `CHANGELOG.md`.
   Steps: add the two `@manual` scenarios of `inputs/price-texts-2026-12-22.md`; before 3.7, run the first with `proposal-writer` and `selling-method.md` as they are; record the prompt, the output and the expected output; repeat after 3.12; add the installer's line.
   Done when: the file holds both runs and the second ends as the scenario is written. If the first run does not fail, record that and cite the contradicting texts.
@@ -112,7 +112,7 @@ In `skills/contract-practice/assets/workflows/contract.workflow.json`:
 - [x] 0.1 · [ ] 0.2
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7
 - [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6
-- [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8 · [ ] 3.9 · [ ] 3.10 · [ ] 3.11 · [ ] 3.12
+- [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 3.8 · [x] 3.9 · [x] 3.10 · [x] 3.11 · [x] 3.12
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
 
 3.6 to 3.12 need nothing from the owner's package and go in one pull request: the first run of 3.11, then 3.6 to 3.10 and 3.12 (no shared file), then the rest of 3.11; `make lint` after each. Stage 4 runs in order, after them and 0.2.
