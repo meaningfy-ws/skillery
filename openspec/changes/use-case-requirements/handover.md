@@ -1,18 +1,17 @@
-# Hand-over: use-case-requirements, after stage 4
+# Hand-over: use-case-requirements, accepted
 
 ## Done
-Stage 4 (tasks 4.1 to 4.8), PR #840 (merged by the merge command after this note). Every build box is ticked.
-Merged PRs of this EPIC: #835, #838, #839, #840.
-Follow-up issue for the findings under the floor: #836 (stage 4 adds eight review warnings, D-21).
+Accepted on 2026-12-22 (standing instruction of the owner, `evidence/acceptance.md`). Close PR merged.
+Merged PRs of this EPIC: #835, #838, #839, #840 and the close PR.
 
 ## Decided since the PLAN
-D-10 to D-21 (evidence/decisions-log.md, Delivery decisions). D-21 is the stage 4 review, none Critical.
+D-10 to D-21 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
 
 ## Next
-The close, step one: the acceptance report (`evidence/acceptance-report.md`) and the close PR `docs: use-case-requirements acceptance report`, which the lead never merges.
+The docs stage: decide whether docs are owed and write `evidence/docs-owed.md`; then the archive (`spec-stewardship`) and the close-out.
 
 ## Prompt
-On feature/use-case-requirements: Start on sonnet (guardrails §5). Act as the team lead. Run the close of openspec/changes/use-case-requirements from handover.md: the acceptance report and the close PR.
+On feature/use-case-requirements: Start on sonnet (guardrails §5). Act as the team lead. Follow The close after accept: the docs stage, then the archive, then the close-out.
