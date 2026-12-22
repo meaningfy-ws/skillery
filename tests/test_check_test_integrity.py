@@ -338,6 +338,25 @@ def test_wording_only_needs_a_decision_id_other_than_its_own(tmp_path):
         f"{DECISIONS_CSV}:2: present record rewritten: ADR-0001: {REWRITE_REASON.format('ADR-0001')}"]
 
 
+PAGE = "architecture/modules/architecture/pages/decisions/adr-0001-record-architecture-decisions.adoc"
+PLANNED_PAGE = PAGE.replace("adr-0001-record-architecture-decisions", "adr-0002-next")
+
+
+@pytest.mark.parametrize("delete", [False, True], ids=["edited", "deleted"])
+def test_adr_prose_rewritten(tmp_path, delete):
+    table = fixture_text(DECISIONS_CSV) + (
+        "ADR-0002,Next,planned,add-rate-limit,M,2026-12-21,reviewed,x,,decisions/adr-0002-next.adoc,\n")
+    other = PAGE.replace("adr-0001-record-architecture-decisions", "index")
+    sample_repo(tmp_path, {DECISIONS_CSV: table, PAGE: "= One\n", PLANNED_PAGE: "= Two\n", other: "= I\n"})
+    commit(tmp_path, "edit", {PLANNED_PAGE: "= Two!\n", other: "= I!\n",
+                              **({} if delete else {PAGE: "= One!\n"})}, remove=[PAGE] if delete else [])
+    assert records(run(tmp_path, "develop")[1]) == [
+        f"{PAGE}:1: present record rewritten: ADR-0001: {REWRITE_REASON.format('ADR-0001')}"]
+    commit(tmp_path, f"D-4 {PAGE}: ADR-0001 wording only")
+    assert records(run(tmp_path, "develop")[1]) == [
+        f"{PAGE}:1: present record rewritten: ADR-0001: lifted by D-4"]
+
+
 NO_STATUS = "id,title\nDR-3,Three\n"
 
 

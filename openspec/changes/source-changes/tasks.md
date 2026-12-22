@@ -47,7 +47,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
   lift nothing. `test_unreadable_tables`: base absent, or without `status`, none; a tree table without
   `status` exits 2. Red; D-2's rewrite.
   Done when: they pass.
-- [ ] 1.4 Report a present ADR's prose rewritten · D-2 · DEC-3 · small 15
+- [x] 1.4 Report a present ADR's prose rewritten · D-2 · DEC-3 · small 15
   Files: `G`, `TG`
   Steps: `test_adr_prose_rewritten`: the page of a present ADR edited, then deleted, `decisions.csv`
   untouched, gives it; a planned ADR's page and a page no row names do not. Red; `pages` of D-2.

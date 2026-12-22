@@ -10,8 +10,8 @@ those files of a change the branch archived holds a line with a decision id (DEC
 and the finding's path.
 Every file under architecture/, and each file a present row of a records table names, is a source file:
 `source changed` lifts only from the branch's own lines, the ones it added or archived.
-A present row rewritten in a records table lifts only by an own line with the path, the row's id and
-"wording only".
+A present row rewritten in a records table, or the page of a present ADR, lifts only by an own line
+with the path, the row's id and "wording only".
 Exit codes: 0 clean or all lifted, 1 an unlifted finding, 2 the repository cannot be read.
 """
 import ast
@@ -39,6 +39,7 @@ ARCHIVE = "openspec/changes/archive"
 SOURCE = "architecture/"
 TABLES = "architecture/modules/architecture/examples"
 DECISIONS = f"{TABLES}/decisions.csv"
+PAGES = "architecture/modules/architecture/pages"
 SOURCE_CHANGED = "source changed"
 REWRITTEN = "present record rewritten"
 OWN_ONLY = (SOURCE_CHANGED, REWRITTEN)
@@ -145,10 +146,21 @@ def rows_by_id(rows):
     return out
 
 
+def present_pages(tables):
+    """{page file: id} of the present rows of decisions.csv whose file cell names a file."""
+    _header, rows = tables.get(DECISIONS, ([], []))
+    return {posixpath.normpath(f"{PAGES}/{row['file']}"): row.get("id") for _line, row in rows
+            if row.get("status") == "present" and row.get("file") and not row["file"].startswith("https://")}
+
+
 def record_findings(path, old, new, archived, pages):
-    """The present rows of a records table the tree rewrites: [(line, what)]. archived holds the ids
-    of the archived changes; pages is {page file: id} of the present ADRs of the base."""
-    if old == new or old is None or not path.endswith(".csv") or PurePosixPath(path).parent.as_posix() != TABLES:
+    """The present records the tree rewrites: [(line, what)]. archived holds the ids of the archived
+    changes; pages is {page file: id} of the present ADRs of the base."""
+    if old == new or old is None:
+        return []
+    if path in pages:
+        return [(first_difference(old, new), f"{REWRITTEN}: {pages[path]}")]
+    if not path.endswith(".csv") or PurePosixPath(path).parent.as_posix() != TABLES:
         return []
     base = table(old)
     if not base:
@@ -402,7 +414,8 @@ def read(base):
     found, count = [], 0
     tiers = top / REGISTRY
     registry = tiers.read_text(encoding="utf-8", errors="replace") if tiers.is_file() else None
-    named = named_files(base_tables(mb))
+    tables = base_tables(mb)
+    named, pages = named_files(tables), present_pages(tables)
     archived = {re.sub(r"^\d{4}-\d{2}-\d{2}-", "", p.name) for p in top.glob(f"{ARCHIVE}/*") if p.is_dir()}
     for path in sorted({n.decode() for n in names.split(b"\0") if n}):
         shown = git("show", f"{mb}:{path}", check=False)
@@ -411,7 +424,7 @@ def read(base):
             new = decode((top / path).read_bytes()) if (top / path).is_file() else None
         except OSError as error:
             raise Unreadable(f"cannot read: {path}: {error}") from error
-        on_path = findings(path, old, new, registry, named) + record_findings(path, old, new, archived, {})
+        on_path = findings(path, old, new, registry, named) + record_findings(path, old, new, archived, pages)
         found += [(path, *item) for item in on_path]
         count += suppressions(old, new)
     return (found, *decision_lines(top, mb), count)
