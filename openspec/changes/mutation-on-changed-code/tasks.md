@@ -26,7 +26,7 @@ called once, in the same script. 1.3 reads `_git`, `PACKAGE` of `<T>/tests/chang
 - [x] 1.7 The beartype step · D-3 · DEC-8 · small 6 · cut whole if the owner drops it
   Files: `<T>/root/Makefile.tmpl`, `skills/epic-delivery/references/team-and-briefs.md`, `<r>`
   Steps: M-10 red; the target; D-3's brief line. Keep: as 1.6. Done when: M-10 (not skipped), S-3 pass.
-- [ ] 1.8 Count `# fermut: ignore` · D-6 · DEC-2 · small 1
+- [x] 1.8 Count `# fermut: ignore` · D-6 · DEC-2 · small 1
   Files: `<T>/quality/check_test_integrity.py`, `tests/test_check_test_integrity.py`
   Steps: a red test expecting `suppressions added: 1`; `make bundles`. Done when: the file's tests and `tests/test_setup_manifest.py` pass.
 

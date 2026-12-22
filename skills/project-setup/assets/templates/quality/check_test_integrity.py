@@ -30,7 +30,7 @@ RANK = {"off": 0, "advisory": 1, "enforced": 2}
 PROFILE = "quality-profile.toml"
 REGISTRY = "scripts/quality/assurance-tiers.tsv"
 CONTRACTS = ("require", "ensure", "invariant", "model_validator", "field_validator")
-SUPPRESSIONS = ("# noqa", "# type: ignore", "# pragma: no cover", "# nosemgrep")
+SUPPRESSIONS = ("# noqa", "# type: ignore", "# pragma: no cover", "# nosemgrep", "# fermut: ignore")
 
 
 def gate_levels(text):
