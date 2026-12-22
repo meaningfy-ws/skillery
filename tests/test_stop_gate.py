@@ -344,3 +344,51 @@ def test_inv4_blocks_at_most_one_plus_marker_deletions(events):
             blocks += blocked
         assert blocks <= 1 + deletions
         assert gate.reads_only()
+
+
+# --- Windows: no getuid; the folder is named for the user's SID and must be owned by the user ----
+
+windows = pytest.mark.skipif(os.name != "nt", reason="the Windows owner check")
+
+
+def load_gate():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("stop_gate_script", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture
+def private_tmp(tmp_path, monkeypatch):
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    monkeypatch.setattr(tempfile, "tempdir", None)
+    return tmp_path
+
+
+@windows
+def test_windows_marker_folder_is_named_for_and_owned_by_the_user(private_tmp):
+    gate = load_gate()
+    path = gate.marker_path("s1", create=True)
+    assert gate.user_id().startswith("S-1-")
+    assert path == private_tmp / f"stage-gate-{gate.user_id()}" / "s1" and path.parent.is_dir()
+    assert gate.write_marker("s1") and gate.has_marker("s1")
+
+
+@windows
+def test_windows_folder_of_another_owner_is_not_trusted(private_tmp):
+    gate = load_gate()
+    assert gate.owned_by_user(private_tmp)
+    assert not gate.owned_by_user(Path(os.environ["SystemRoot"]))  # TrustedInstaller's
+
+
+@windows
+def test_windows_junction_marker_folder_is_not_followed(private_tmp):
+    gate = load_gate()
+    target = private_tmp / "elsewhere"
+    target.mkdir()
+    link = private_tmp / f"stage-gate-{gate.user_id()}"
+    subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], check=True, capture_output=True)
+    assert gate.marker_path("s1", create=True) is None
+    assert not gate.write_marker("s1") and list(target.iterdir()) == []

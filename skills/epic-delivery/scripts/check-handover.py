@@ -87,10 +87,10 @@ def check_handover(change_dir: Path) -> list[str]:
     log = change_dir / LOG
     return check_texts(
         change_dir.name,
-        note.read_text(),
-        (change_dir / "tasks.md").read_text(),
-        (change_dir / "design.md").read_text(),
-        log.read_text() if log.is_file() else "",
+        note.read_text(encoding="utf-8"),
+        (change_dir / "tasks.md").read_text(encoding="utf-8"),
+        (change_dir / "design.md").read_text(encoding="utf-8"),
+        log.read_text(encoding="utf-8") if log.is_file() else "",
     )
 
 
@@ -114,7 +114,7 @@ class PrChange:
 def _gh(*args: str) -> str:
     """Run one read-only `gh` call; raise OSError on failure, NotFound on a 404."""
     try:
-        done = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=GH_TIMEOUT)
+        done = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8", timeout=GH_TIMEOUT)
     except subprocess.TimeoutExpired as err:
         raise OSError(f"gh timed out after {GH_TIMEOUT} s") from err
     if done.returncode != 0:

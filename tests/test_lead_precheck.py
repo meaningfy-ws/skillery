@@ -432,3 +432,62 @@ def test_a_stall_names_each_blocked_epic_and_its_live_reason_on_stderr(world):
     code, out, err = world.run("--peek")
     assert (code, out) == (1, "")
     assert "a live: delivering, open" in err.splitlines()
+
+
+# --- Windows: no fcntl, no os.uname, no python3; tool output is UTF-8 ----------------------------
+
+windows = pytest.mark.skipif(os.name != "nt", reason="the Windows paths")
+
+
+def load_precheck():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("lead_precheck_script", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_attempts_are_appended_one_line_each(tmp_path):
+    pc = load_precheck()
+    log = tmp_path / "state" / "attempts"
+    pc.append_attempt(log, tmp_path, "a 1 1.1 ready")
+    pc.append_attempt(log, tmp_path, "b 1 1.1 ready")
+    lines = log.read_text(encoding="utf-8").splitlines()
+    assert [ln.split(" ", 1)[1] for ln in lines] == [f"{tmp_path} a 1 1.1 ready", f"{tmp_path} b 1 1.1 ready"]
+
+
+def test_tool_output_is_read_as_utf8():
+    pc = load_precheck()
+    code = "import sys; sys.stdout.buffer.write('closing round \\u00b7 answered'.encode('utf-8'))"
+    assert pc.run([sys.executable, "-c", code]) == pc._ANSWERED
+
+
+@windows
+def test_a_claim_is_judged_by_the_claim_scripts_windows_check():
+    import socket
+
+    pc = load_precheck()
+    live = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    dead = subprocess.Popen([sys.executable, "-c", "pass"])
+    dead.wait()
+    try:
+        claim = {"kind": "stage", "holder": "h", "host": socket.gethostname(), "time": 0.0, "task": None}
+        assert pc.claim_is_live({**claim, "pid": live.pid}, str(CLAIM))
+        assert not pc.claim_is_live({**claim, "pid": dead.pid}, str(CLAIM))
+        assert not pc.claim_is_live({**claim, "pid": live.pid, "started": 1}, str(CLAIM))  # a reused pid
+        assert pc.claim_is_live({**claim, "pid": None}, str(CLAIM))
+        assert pc.claim_is_live({**claim, "pid": dead.pid, "host": "elsewhere"}, str(CLAIM))
+    finally:
+        live.kill()
+        live.wait()
+
+
+@windows
+def test_the_roadmap_runs_on_the_venv_or_this_interpreter_never_the_python3_stub(tmp_path):
+    pc = load_precheck()
+    assert pc.roadmap_python(tmp_path) == sys.executable
+    venv = tmp_path / ".venv" / "Scripts" / "python.exe"
+    venv.parent.mkdir(parents=True)
+    venv.write_bytes(b"")
+    assert pc.roadmap_python(tmp_path) == str(venv)

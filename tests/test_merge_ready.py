@@ -11,6 +11,7 @@ import pathlib
 import re
 import shutil
 import subprocess
+import sys
 
 import pytest
 
@@ -368,6 +369,17 @@ def test_the_repo_venv_python_is_the_default_interpreter(world, tmp_path):
     venv.mkdir(parents=True)
     (venv / "python").write_text(f'#!/bin/sh\ntouch "{venv}/ran"\nexec python3 "$@"\n')
     (venv / "python").chmod(0o755)
+    assert _run(sandbox, "local-gates", {})[:2] == (0, True)
+    assert (venv / "ran").exists()
+
+
+def test_a_windows_venv_python_is_the_default_interpreter(world, tmp_path):
+    """A venv made on Windows keeps its interpreter in Scripts/python.exe, not bin/python."""
+    sandbox = _roadmap_sandbox(world, tmp_path, "new", "new")
+    venv = sandbox["repo"] / ".venv" / "Scripts"
+    venv.mkdir(parents=True)
+    (venv / "python.exe").write_text(f'#!/bin/sh\ntouch "{venv}/ran"\nexec "{sys.executable}" "$@"\n')
+    (venv / "python.exe").chmod(0o755)
     assert _run(sandbox, "local-gates", {})[:2] == (0, True)
     assert (venv / "ran").exists()
 

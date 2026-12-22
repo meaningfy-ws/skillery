@@ -13,17 +13,25 @@ with `--peek`). The session claims. Standard library plus PyYAML (the roadmap's 
 """
 
 import argparse
-import fcntl
+import importlib.util
 import json
 import os
 import re
 import shlex
+import socket
 import subprocess
 import sys
 import tarfile
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+
+WINDOWS = os.name == "nt"
+if WINDOWS:
+    import msvcrt
+else:
+    import fcntl
+_LOCK_AT = 1 << 40  # Windows locks a byte range: one far past the log's text never blocks a reader
 
 LIVE_REASONS = ("pr", "dirty", "claim", "open", "delivering")
 _CHANGE = re.compile(r"openspec/changes/([a-z0-9][a-z0-9-]*)")
@@ -38,7 +46,7 @@ class Failure(Exception):
 
 def run(cmd, cwd=None) -> str:
     try:
-        proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+        proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8")
     except OSError as exc:
         raise Failure(f"{cmd[0]} cannot run: {exc}") from exc
     if proc.returncode:
@@ -79,8 +87,16 @@ def append_attempt(log: Path, repo: Path, line: str) -> None:
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     try:
         with open(log, "a", encoding="utf-8") as fh:
-            fcntl.flock(fh, fcntl.LOCK_EX)
+            if WINDOWS:  # waits up to 10 s, then OSError
+                os.lseek(fh.fileno(), _LOCK_AT, os.SEEK_SET)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_LOCK, 1)
+            else:
+                fcntl.flock(fh, fcntl.LOCK_EX)
             fh.write(f"{stamp} {repo} {line}\n")
+            if WINDOWS:
+                fh.flush()
+                os.lseek(fh.fileno(), _LOCK_AT, os.SEEK_SET)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
     except OSError as exc:
         raise Failure(f"attempts log unwritable: {exc}") from exc
 
@@ -108,13 +124,20 @@ def run_next(repo: Path, tree: Path, roadmap_cmd: str | None = None) -> dict:
     The roadmap command is `--roadmap-cmd`, else the base's `tools.roadmap`, else the installed
     `skillery_roadmap` package (S-7).
     """
-    venv = repo / ".venv" / "bin" / "python"
-    py = str(venv) if venv.is_file() else "python3"
     if roadmap_cmd:
         cmd = shlex.split(roadmap_cmd)
     else:
-        cmd = [py, "-m", "tools.roadmap" if vendors_roadmap(tree) else "skillery_roadmap"]
+        cmd = [roadmap_python(repo), "-m", "tools.roadmap" if vendors_roadmap(tree) else "skillery_roadmap"]
     return run_json([*cmd, "next", "--json"], tree)
+
+
+def roadmap_python(repo: Path) -> str:
+    """The repo's own interpreter, else `python3`; on Windows, where `python3` may be the Store stub,
+    the interpreter running the precheck."""
+    venv = repo / ".venv" / ("Scripts/python.exe" if WINDOWS else "bin/python")
+    if venv.is_file():
+        return str(venv)
+    return sys.executable if WINDOWS else "python3"
 
 
 def open_questions(tree: Path) -> set[str]:
@@ -140,13 +163,17 @@ def worktree_reasons(repo: Path, claim_script: str) -> dict[str, set[str]]:
             if run(["git", "-C", path, "status", "--porcelain"]).strip():
                 reasons.setdefault(id_, set()).add("dirty")
             claim = run_json([sys.executable, claim_script, "--worktree", path, "show", "--json"])
-            if claim and claim_is_live(claim):
+            if claim and claim_is_live(claim, claim_script):
                 reasons.setdefault(id_, set()).add("claim")
     return reasons
 
 
-def claim_is_live(claim: dict) -> bool:
-    """Unreleased, and on this host its pid runs; no pid or another host reads live."""
+def claim_is_live(claim: dict, claim_script: str | None = None) -> bool:
+    """Unreleased, and on this host its pid runs; no pid or another host reads live.
+
+    On Windows `os.kill(pid, 0)` would send Ctrl+C, so the claim script's own check decides."""
+    if WINDOWS:
+        return _windows_claim_is_live(claim, claim_script)
     if claim.get("host") != os.uname().nodename or not isinstance(claim.get("pid"), int):
         return True
     try:
@@ -156,6 +183,18 @@ def claim_is_live(claim: dict) -> bool:
     except OSError:
         return True
     return True
+
+
+def _windows_claim_is_live(claim: dict, claim_script: str | None) -> bool:
+    if claim.get("host") != socket.gethostname() or not isinstance(claim.get("pid"), int):
+        return True
+    try:
+        spec = importlib.util.spec_from_file_location("worktree_claim_script", claim_script)
+        wc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wc)
+        return wc.claim_live(wc.Claim(**claim))
+    except Exception as exc:  # an older claim script without the Windows check, or none
+        raise Failure(f"the claim script cannot judge a claim on Windows: {exc}") from exc
 
 
 def load_derive(tree: Path):
@@ -179,10 +218,12 @@ def load_derive(tree: Path):
 
 
 def pr_head_file(repo: Path, sha: str, path: str) -> str | None:
-    entry = subprocess.run(["git", "ls-tree", sha, "--", path], cwd=repo, capture_output=True, text=True).stdout
+    entry = subprocess.run(["git", "ls-tree", sha, "--", path], cwd=repo, capture_output=True, text=True,
+                           encoding="utf-8").stdout
     if not entry.startswith("100644 blob "):  # absent, a symlink or a directory
         return None
-    proc = subprocess.run(["git", "show", f"{sha}:{path}"], cwd=repo, capture_output=True, text=True)
+    proc = subprocess.run(["git", "show", f"{sha}:{path}"], cwd=repo, capture_output=True, text=True,
+                          encoding="utf-8")
     return proc.stdout if proc.returncode == 0 else None
 
 

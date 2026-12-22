@@ -5,10 +5,13 @@
 (`<git-dir>/claim`), read and written under `flock` on `claim.lock`. `read_claim(worktree)` reads
 without the lock and has no side effect. Exit codes: 0 done, 1 refused (one line naming the holder),
 2 environment failure (not a repository, lock not granted in 10 s). Standard library only.
+
+On Windows the lock is `msvcrt.locking`, the process facts come from the Win32 API, and a claim also
+records its process's start time (`started`): a pid reused by a later process is then neither the
+holder nor alive. A process that cannot be read counts as alive.
 """
 
 import argparse
-import fcntl
 import getpass
 import json
 import os
@@ -20,6 +23,14 @@ from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Callable, Optional
+
+WINDOWS = os.name == "nt"
+if WINDOWS:
+    import ctypes
+    import msvcrt
+    from ctypes import wintypes
+else:
+    import fcntl
 
 KINDS = ("shape", "plan", "stage", "build", "other")
 STRICT_KINDS = ("plan", "stage")  # a dead holder is taken over only over a clean tree
@@ -39,11 +50,60 @@ class Claim:
     host: str
     time: float
     task: Optional[str] = None
+    started: Optional[int] = None  # Windows only: the process creation time, in 100 ns ticks
 
 
 # --- pids ----------------------------------------------------------------------------------------
 
-def pid_alive(pid: int) -> bool:
+_QUERY_LIMITED = 0x1000  # PROCESS_QUERY_LIMITED_INFORMATION
+_STILL_ACTIVE = 259
+_NO_SUCH_PROCESS = 87  # ERROR_INVALID_PARAMETER from OpenProcess
+
+
+def _kernel32():
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    k.OpenProcess.restype = wintypes.HANDLE
+    k.GetExitCodeProcess.argtypes = (wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD))
+    k.GetProcessTimes.argtypes = (wintypes.HANDLE, *[ctypes.POINTER(wintypes.FILETIME)] * 4)
+    k.CloseHandle.argtypes = (wintypes.HANDLE,)
+    k.CreateToolhelp32Snapshot.argtypes = (wintypes.DWORD, wintypes.DWORD)
+    k.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+    return k
+
+
+def _win_process(pid: int) -> tuple[Optional[bool], Optional[int]]:
+    """(alive, start) of `pid` on Windows; None for what cannot be read."""
+    k = _kernel32()
+    handle = k.OpenProcess(_QUERY_LIMITED, False, pid)
+    if not handle:
+        return (False if ctypes.get_last_error() == _NO_SUCH_PROCESS else None), None
+    try:
+        code = wintypes.DWORD()
+        if not k.GetExitCodeProcess(handle, ctypes.byref(code)):
+            return None, None
+        if code.value != _STILL_ACTIVE:  # exited, its handle still held by someone
+            return False, None
+        times = [wintypes.FILETIME() for _ in range(4)]
+        if not k.GetProcessTimes(handle, *map(ctypes.byref, times)):
+            return True, None
+        return True, (times[0].dwHighDateTime << 32) | times[0].dwLowDateTime
+    finally:
+        k.CloseHandle(handle)
+
+
+def pid_started(pid: int) -> Optional[int]:
+    """The process start time on Windows; None elsewhere or when it cannot be read."""
+    return _win_process(pid)[1] if WINDOWS else None
+
+
+def pid_alive(pid: int, started: Optional[int] = None) -> bool:
+    """Whether `pid` runs; on Windows, with `started`, whether it is still that process."""
+    if WINDOWS:
+        alive, start = _win_process(pid)
+        if alive is None or (alive and started is not None and start is None):
+            return True  # unknown is never free
+        return alive and (started is None or start == started)
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
@@ -77,12 +137,60 @@ def _is_claude(pid: int) -> bool:
     return Path(argv0).name == "claude"
 
 
+def _claude_ancestor(pid: int, table: dict[int, tuple[int, str, int]]) -> Optional[int]:
+    """The first `claude` ancestor of `pid` in `table` (pid: parent, image name, start); a parent that
+    started after its child holds a reused pid, so the walk stops there."""
+    for _ in range(64):
+        row = table.get(pid)
+        parent = table.get(row[0]) if row else None
+        if parent is None or parent[2] > row[2]:
+            return None
+        pid = row[0]
+        if parent[1].lower() in ("claude.exe", "claude"):
+            return pid
+    return None
+
+
+def _win_process_table() -> dict[int, tuple[int, str, int]]:
+    """Every process with its parent, image name and start; one whose start cannot be read is left out."""
+    class Entry(ctypes.Structure):  # PROCESSENTRY32W
+        _fields_ = [("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD), ("th32ProcessID", wintypes.DWORD),
+                    ("th32DefaultHeapID", ctypes.c_size_t), ("th32ModuleID", wintypes.DWORD),
+                    ("cntThreads", wintypes.DWORD), ("th32ParentProcessID", wintypes.DWORD),
+                    ("pcPriClassBase", ctypes.c_long), ("dwFlags", wintypes.DWORD),
+                    ("szExeFile", ctypes.c_wchar * 260)]
+
+    k = _kernel32()
+    k.Process32FirstW.argtypes = k.Process32NextW.argtypes = (wintypes.HANDLE, ctypes.POINTER(Entry))
+    snap = k.CreateToolhelp32Snapshot(0x2, 0)  # TH32CS_SNAPPROCESS
+    if snap in (None, wintypes.HANDLE(-1).value):
+        return {}
+    rows = []
+    try:
+        entry = Entry()
+        entry.dwSize = ctypes.sizeof(entry)
+        ok = k.Process32FirstW(snap, ctypes.byref(entry))
+        while ok:
+            rows.append((entry.th32ProcessID, entry.th32ParentProcessID, entry.szExeFile))
+            ok = k.Process32NextW(snap, ctypes.byref(entry))
+    finally:
+        k.CloseHandle(snap)
+    table = {}
+    for pid, parent, name in rows:
+        start = pid_started(pid)
+        if start is not None:
+            table[pid] = (parent, name, start)
+    return table
+
+
 def caller_pid() -> Optional[int]:
     """`WORKTREE_CLAIM_PID` (a number, or `none`), else `ORCA_HOOK_AGENT_PID`, else the first `claude` ancestor."""
     for var in ("WORKTREE_CLAIM_PID", "ORCA_HOOK_AGENT_PID"):
         value = os.environ.get(var)
         if value:
             return int(value) if value.isdigit() else None
+    if WINDOWS:
+        return _claude_ancestor(os.getpid(), _win_process_table())
     pid = os.getppid()
     for _ in range(64):
         if pid <= 1:
@@ -112,11 +220,14 @@ def decide(
     host: str,
     dirty: bool,
     alive: Callable[[int], bool] = pid_alive,
+    caller_started: Optional[int] = None,
 ) -> tuple[bool, str]:
-    """Whether `take` succeeds, and why not. Pure: the facts are arguments."""
+    """Whether `take` succeeds, and why not. Pure: the facts are arguments.
+
+    A claim that records its process's start (Windows) is the caller's only when the starts match too."""
     if existing is None:
         return True, "free"
-    if caller_pid is not None and existing.pid == caller_pid:
+    if caller_pid is not None and existing.pid == caller_pid and existing.started in (None, caller_started):
         return True, "own"
     if is_live(existing, host, alive):
         return False, f"held by {existing.holder} ({existing.kind})"
@@ -132,14 +243,15 @@ def decide(
 
 def git_dir(worktree: Path) -> Path:
     r = subprocess.run(["git", "-C", str(worktree), "rev-parse", "--absolute-git-dir"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8")
     if r.returncode != 0:
         raise ClaimError(f"not a git worktree: {worktree}")
     return Path(r.stdout.strip())
 
 
 def is_dirty(worktree: Path) -> bool:
-    r = subprocess.run(["git", "-C", str(worktree), "status", "--porcelain"], capture_output=True, text=True)
+    r = subprocess.run(["git", "-C", str(worktree), "status", "--porcelain"], capture_output=True, text=True,
+                       encoding="utf-8")
     if r.returncode != 0:
         raise ClaimError(f"git status failed in {worktree}")
     return bool(r.stdout.strip())
@@ -154,9 +266,9 @@ def _parse(path: Path) -> Optional[Claim]:
         return Claim("other", UNKNOWN, None, UNKNOWN, 0.0)
     try:
         d = json.loads(text)
-        pid = d.get("pid")
+        pid, started = d.get("pid"), d.get("started")
         return Claim(str(d["kind"]), str(d["holder"]), int(pid) if pid is not None else None,
-                     str(d["host"]), float(d["time"]), d.get("task"))
+                     str(d["host"]), float(d["time"]), d.get("task"), int(started) if started is not None else None)
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):  # Python 3.11 raises RecursionError on "[" * 5000
         return Claim("other", UNKNOWN, None, UNKNOWN, 0.0)
 
@@ -166,10 +278,35 @@ def read_claim(worktree) -> Optional[Claim]:
     return _parse(git_dir(Path(worktree)) / "claim")
 
 
+def _as_dict(claim: Claim) -> dict:
+    """The claim's fields; `started` only when recorded, so a claim written off Windows is unchanged."""
+    d = asdict(claim)
+    if d["started"] is None:
+        del d["started"]
+    return d
+
+
 def _write(path: Path, claim: Claim) -> None:
     tmp = path.with_name(f"claim.{os.getpid()}.tmp")
-    tmp.write_text(json.dumps(asdict(claim)))
+    tmp.write_text(json.dumps(_as_dict(claim)))
     os.replace(tmp, path)
+
+
+def _try_lock(fh) -> None:
+    """Lock `fh` without waiting; OSError when another holds it."""
+    if WINDOWS:
+        fh.seek(0)
+        msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+    else:
+        fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def _unlock(fh) -> None:
+    if WINDOWS:
+        fh.seek(0)
+        msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+    else:
+        fcntl.flock(fh, fcntl.LOCK_UN)
 
 
 @contextmanager
@@ -178,7 +315,7 @@ def locked(gdir: Path, timeout: float = LOCK_TIMEOUT):
         deadline = time.monotonic() + timeout
         while True:
             try:
-                fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                _try_lock(fh)
                 break
             except OSError:
                 if time.monotonic() >= deadline:
@@ -187,7 +324,7 @@ def locked(gdir: Path, timeout: float = LOCK_TIMEOUT):
         try:
             yield
         finally:
-            fcntl.flock(fh, fcntl.LOCK_UN)
+            _unlock(fh)
 
 
 # --- commands -------------------------------------------------------------------------------------
@@ -201,13 +338,19 @@ def take(worktree: Path, kind: str, holder: Optional[str], task: Optional[str]) 
     holder = holder or default_holder(kind)
     host = socket.gethostname()
     pid = caller_pid()
+    started = None
+    if WINDOWS and pid is not None:
+        alive, started = _win_process(pid)
+        if alive is None or (alive and started is None):  # a live process the claim could not tell apart
+            return 1, f"worktree claim refused: process {pid} cannot be read"
     with locked(gdir):
         existing = _parse(gdir / "claim")
         ok, why = decide(existing, caller_pid=pid, holder=holder, kind=kind, host=host,
-                         dirty=is_dirty(worktree) if existing is not None else False)
+                         dirty=is_dirty(worktree) if existing is not None else False,
+                         alive=lambda p: pid_alive(p, existing.started), caller_started=started)
         if not ok:
             return 1, f"worktree claim refused: {why}"
-        _write(gdir / "claim", Claim(kind, holder, pid, host, time.time(), task))
+        _write(gdir / "claim", Claim(kind, holder, pid, host, time.time(), task, started))
     return 0, f"claimed {kind} as {holder}"
 
 
@@ -220,9 +363,9 @@ def release(worktree: Path, holder: Optional[str], force: bool) -> tuple[int, st
             return 0, "no claim"
         # A holder string alone is not identity (bot sessions share one): it counts only when the
         # recorded pid is dead or unknown, never against a live other pid.
-        by_pid = pid is not None and existing.pid == pid
+        by_pid = pid is not None and existing.pid == pid and existing.started in (None, pid_started(pid))
         by_holder = (holder is not None and existing.holder == holder
-                     and (existing.pid is None or not pid_alive(existing.pid)))
+                     and (existing.pid is None or not pid_alive(existing.pid, existing.started)))
         mine = by_pid or by_holder
         if not (force or mine):
             return 1, f"worktree claim held by {existing.holder} ({existing.kind}); release --force is a person's"
@@ -230,10 +373,15 @@ def release(worktree: Path, holder: Optional[str], force: bool) -> tuple[int, st
     return 0, "released"
 
 
+def claim_live(claim: Claim) -> bool:
+    """`is_live` on this host with the claim's own process check (the precheck's, on Windows)."""
+    return is_live(claim, socket.gethostname(), lambda p: pid_alive(p, claim.started))
+
+
 def show(worktree: Path, as_json: bool) -> str:
     claim = read_claim(worktree)
     if as_json:
-        return json.dumps(asdict(claim) if claim else None)
+        return json.dumps(_as_dict(claim) if claim else None)
     if claim is None:
         return "free"
     age = int(time.time() - claim.time)

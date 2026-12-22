@@ -54,7 +54,9 @@ if git cat-file -e "$sha:tools/roadmap/__main__.py" 2>/dev/null; then
   page=$tree/docs/development/roadmap.html
   cp "$page" "$tree/page.head" 2>/dev/null || :
   py=${PYTHON:-} venv=$(git rev-parse --show-toplevel)/.venv/bin/python # the repo's own interpreter has its dependencies
-  [ -n "$py" ] || { [ -x "$venv" ] && py=$venv || py=python3; }
+  [ -x "$venv" ] || venv=${venv%/bin/python}/Scripts/python.exe # a venv made on Windows
+  # On Windows `python3` may be the Store stub, which runs nothing: then `python`.
+  [ -n "$py" ] || { [ -x "$venv" ] && py=$venv || { python3 -c '' 2>/dev/null && py=python3 || py=python; }; }
   (cd "$tree" && "$py" -m tools.roadmap >/dev/null 2>&1) || refuse "the roadmap generator failed on $sha: run make roadmap"
   [ ! -e "$tree/page.head" ] && [ ! -e "$page" ] || cmp -s "$tree/page.head" "$page" ||
     refuse "the roadmap page is stale at $sha: run make roadmap and commit the page with the note"
