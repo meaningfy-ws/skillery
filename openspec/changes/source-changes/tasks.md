@@ -149,7 +149,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
   Files: `skills/project-setup/SKILL.md`, `skills/project-setup/references/interview.md`, `U`
   Steps: add both files to 4.5's test; red; edit.
   Done when: it passes; `make lint` passes.
-- [ ] 4.7 Tell an existing repository what to do · D-10 · DEC-9 · small 0
+- [x] 4.7 Tell an existing repository what to do · D-10 · DEC-9 · small 0
   Files: `skills/project-setup/references/modernizing-existing-projects.md`,
   `skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl`, `U`
   Steps: add both files to 4.5's test, and `test_modernizing_names_the_edits`: `MODEL_DIR=model`,

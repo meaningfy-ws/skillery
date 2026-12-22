@@ -12,15 +12,24 @@ GENERATION = "skills/linkml-engineering/references/generation-and-templates.md"
 ROOT_MODEL = re.compile(r"(?<![\w-])(?<!architecture/)model/")
 SETUP = "skills/project-setup/SKILL.md"
 INTERVIEW = "skills/project-setup/references/interview.md"
+MODERNIZING = "skills/project-setup/references/modernizing-existing-projects.md"
+AGENTS_TEMPLATE = "skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl"
 
 
 def _text(path: str) -> str:
     return (ROOT / path).read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("path", [CONCEPTUAL, GENERATION, SETUP, INTERVIEW])
+@pytest.mark.parametrize("path", [CONCEPTUAL, GENERATION, SETUP, INTERVIEW, MODERNIZING, AGENTS_TEMPLATE])
 def test_no_root_model_path(path):
     text = _text(path)
     assert not ROOT_MODEL.findall(text)
     if path == GENERATION and "generate-models:" not in MAKEFILE.read_text(encoding="utf-8"):
         assert "SCHEMA = $(MODEL_DIR)/schema.yaml" in text
+
+
+def test_modernizing_names_the_edits():
+    text = " ".join(_text(MODERNIZING).split())
+    for named in ("MODEL_DIR=model", "check-setup", "three `Makefile` edits", "`check-fit`", "`records-flip`",
+                  "`openspec/changes` to `check-records`"):
+        assert named in text, named
