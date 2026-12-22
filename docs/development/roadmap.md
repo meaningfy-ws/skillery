@@ -58,14 +58,14 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 - 2026-12-22 (owner): portfolio review. The PLANs of `roadmap-dates`, `mutation-on-changed-code` and the remaining stages of `commercial-portfolio` are refreshed and re-gated. `roadmap-dates` drops the forecast (it may return as its own change once there is more rate data). The placeholders of `commercial-opponents` stay in `commercial-portfolio` as deferred todos; no row returns.
 - 2026-12-22 (owner): `roadmap-dates`, `commercial-portfolio` and `mutation-on-changed-code` are resumed, so that the roadmap lead can start them; `mutation-on-changed-code` returns to its initiative with no Critical-tier project named yet.
-- `commercial-portfolio`: stages 1 and 2 and tasks 3.1 to 3.5 delivered; next are the remaining tasks of stage 3; stage 4 waits for the Luxembourg SME package (task 0.2) from the owner.
+- `commercial-portfolio`: stages 1 and 2 and tasks 3.1 to 3.5 delivered; stage 3 followed on 2026-12-22. 2026-12-22 (owner): the actual portfolio is not part of the skills and is configured on each installation, so stage 4 awaits no real package and runs on placeholders (DEC-16).
 
 ### Normal priority EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | gated 9.2 | — | A Gantt in real time, from dated lines in the change folders, and owner targets (absorbs roadmap-projection, 2026-12-17). |
-| 1 | [`commercial-portfolio`](../../openspec/changes/commercial-portfolio/proposal.md) | LARGE | none | delivering stage 1 of 5 | — | More than one commercial package, with a package structure (absorbs commercial-opponents and decision-package-method, 2026-12-17). |
+| 1 | [`commercial-portfolio`](../../openspec/changes/commercial-portfolio/proposal.md) | LARGE | none | delivering stage 5 of 5 | — | More than one commercial package, with a package structure (absorbs commercial-opponents and decision-package-method, 2026-12-17). |
 
 ## Deferred while development is halted
 
@@ -112,7 +112,7 @@ flowchart LR
   end
   subgraph g2["Other open changes"]
     n15["roadmap-dates<br/>gated 9.2"]
-    n16["commercial-portfolio<br/>delivering stage 1 of 5"]
+    n16["commercial-portfolio<br/>delivering stage 5 of 5"]
   end
   subgraph g3["Deferred while development is halted"]
     n17["reference-graph<br/>candidate"]
@@ -181,7 +181,7 @@ gantt
   artefact-governance · gated 9.1 :t14, 691200, 1d
   section Other open changes
   roadmap-dates · gated 9.2 :t15, 0, 3d
-  commercial-portfolio · delivering stage 1 of 5 :active, t16, 0, 5d
+  commercial-portfolio · delivering stage 5 of 5 :active, t16, 0, 5d
   section Deferred while development is halted
   reference-graph · candidate :t17, 0, 1d
   template-split · candidate :t18, 0, 5d

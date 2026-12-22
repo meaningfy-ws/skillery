@@ -1,8 +1,9 @@
-# Hand-over: architecture-coverage, after stage 2
+# Hand-over: architecture-coverage, accepted, archive next
 
 ## Done
-Stage 2 (tasks 2.1 to 2.13), PR #869 (merged by the merge command after this note).
-Merged PRs of this EPIC: #868.
+Accepted by the owner on 2026-12-22 (evidence/acceptance.md), with the failing `make check-records`
+demo criterion. Docs stage: no docs owed (evidence/docs-owed.md).
+Merged PRs of this EPIC: #868, #869. Close PR #871 holds the verdict.
 
 ## Decided since the PLAN
 D-8, D-9, D-10, D-11 (evidence/decisions-log.md, Delivery decisions).
@@ -11,9 +12,9 @@ D-8, D-9, D-10, D-11 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-The close: the acceptance report and the close PR for architecture-coverage (every build box is
-ticked), plus the task 2.12 recheck at archive time. Read first: tasks.md §2, evidence/acceptance.md,
-evidence/decisions-log.md.
+Archive (PR #871 merged after the local gates; follow-up issue #870): the archive (no docs stage; recheck the task 2.12
+trigger first, not triggered on 2026-12-22; the review-cost record before it) and the close-out.
+Read first: evidence/acceptance.md.
 
 ## Prompt
-On a feature branch off develop: Start on sonnet (guardrails §5). Act as the team lead. Close openspec/changes/architecture-coverage from handover.md: the acceptance report, the close PR, and the task 2.12 recheck before archiving.
+On branch feature/architecture-coverage: Start on sonnet (guardrails §5). Act as the team lead. Archive openspec/changes/architecture-coverage and close it out, from handover.md.
