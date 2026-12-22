@@ -11,7 +11,7 @@ D-10 to D-21 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-The docs stage: decide whether docs are owed and write `evidence/docs-owed.md`; then the archive (`spec-stewardship`) and the close-out.
+The archive (`spec-stewardship`, review-cost record first), then the close-out. The docs stage is done: no docs owed (`evidence/docs-owed.md`).
 
 ## Prompt
-On feature/use-case-requirements: Start on sonnet (guardrails §5). Act as the team lead. Follow The close after accept for openspec/changes/use-case-requirements: the docs stage, then the archive, then the close-out.
+On feature/use-case-requirements: Start on sonnet (guardrails §5). Act as the team lead. Follow The close after accept for openspec/changes/use-case-requirements: the archive, then the close-out.
