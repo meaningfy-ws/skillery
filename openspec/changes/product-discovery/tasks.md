@@ -101,7 +101,7 @@ and 1.7 turn them green before the stage's pull request.
 
 ## 3. The skill
 
-- [ ] 3.1 Record the baseline without the skill · D-11 · DEC-9
+- [x] 3.1 Record the baseline without the skill · D-11 · DEC-9
   Files: `evidence/baseline.md`
   Steps: the "Before" run of `evidence/baseline-protocol.md#set-up`.
   Done when: replies, scores and date are under `## Before`.
