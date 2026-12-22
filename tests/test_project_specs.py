@@ -3,6 +3,7 @@
 Design D-4 and the state table of its algorithm; tests assert files, exit code and the state word.
 """
 import hashlib
+import itertools
 import subprocess
 import sys
 from pathlib import Path
@@ -213,3 +214,113 @@ def test_check_notes_a_foreign_spec_and_passes(tmp_path):
     assert result.returncode == 0
     assert states(result) == [(copy("a"), "foreign")]
     assert snapshot(tmp_path) == before
+
+
+def archived(root: Path, change: str, *names: str) -> None:
+    for name in names:
+        put(root, f"openspec/changes/archive/2026-01-02-{change}/specs/{name}/spec.md", "## ADDED Requirements\n")
+
+
+def text_of(root: Path, path: str) -> str:
+    return (root / path).read_text(encoding="utf-8")
+
+
+def test_absorb_brings_merged_and_new_into_the_use_case_folder(tmp_path):
+    name_rows(tmp_path, "a", "b")
+    lay(tmp_path, *UNSETTLED["merged"], name="a")
+    lay(tmp_path, None, NEW, name="b")
+    archived(tmp_path, "c", "a", "b")
+    result = run(tmp_path, "--absorb", "c")
+    assert (result.returncode, result.stdout) == (0, ""), result.stderr
+    for name in ("a", "b"):
+        assert text_of(tmp_path, source(name)) == NEW
+        assert text_of(tmp_path, copy(name)) == marked(name, NEW)
+    assert run(tmp_path, "--check").returncode == 0
+
+
+def test_absorb_names_each_scenario_id_the_use_case_loses(tmp_path):
+    lay(tmp_path, NEW, marked("a", OLD, generated_from=NEW))
+    archived(tmp_path, "c", "a")
+    result = run(tmp_path, "--absorb", "c")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == f"{source('a')}: removed UC-W1.E1a\n"
+    assert text_of(tmp_path, source("a")) == OLD
+
+
+@pytest.mark.parametrize("change, code", [("open", 1), ("unknown", 1), ("", 2)])
+def test_absorb_of_a_change_that_is_not_archived_writes_nothing(tmp_path, change, code):
+    lay(tmp_path, *UNSETTLED["merged"])
+    archived(tmp_path, "open", "a")
+    put(tmp_path, "openspec/changes/open/proposal.md", "still open\n")
+    before = snapshot(tmp_path)
+    result = run(tmp_path, "--absorb", change)
+    assert result.returncode == code
+    expected = (f"specs-absorb: {change} is not archived; nothing written\n" if change
+                else "specs-absorb: give CHANGE=<change id>\n")
+    assert result.stderr == expected
+    assert snapshot(tmp_path) == before
+
+
+def test_absorb_leaves_a_merged_copy_outside_the_change(tmp_path):
+    lay(tmp_path, *UNSETTLED["merged"])
+    archived(tmp_path, "c", "other")
+    before = snapshot(tmp_path)
+    result = run(tmp_path, "--absorb", "c")
+    assert result.returncode == 1
+    assert states(result) == [(copy("a"), "merged")]
+    assert snapshot(tmp_path) == before
+
+
+def test_absorb_refuses_a_use_case_spec_that_no_row_names(tmp_path):
+    lay(tmp_path, None, NEW)
+    archived(tmp_path, "c", "a")
+    before = snapshot(tmp_path)
+    result = run(tmp_path, "--absorb", "c")
+    assert result.returncode == 1
+    assert states(result) == [(copy("a"), "foreign")]
+    assert snapshot(tmp_path) == before
+
+
+@pytest.mark.parametrize("state", ["stale", "missing", "orphan"])
+def test_absorb_leaves_every_use_case_as_it_was(tmp_path, state):
+    lay(tmp_path, *UNSETTLED[state])
+    archived(tmp_path, "c", "a")
+    before = snapshot(tmp_path)
+    result = run(tmp_path, "--absorb", "c")
+    assert result.returncode == 0, result.stdout + result.stderr
+    after = snapshot(tmp_path)
+    assert after.get(source("a")) == before.get(source("a"))
+    assert run(tmp_path, "--check").returncode == 0
+
+
+USE_CASES = [None, OLD, NEW]
+# (text, the text its marker was generated from) or None for no copy; a False origin is no marker
+COPIES = [None, (OLD, False), (NEW, False), (HAND, False), (OLD, OLD), (NEW, NEW), (NEW, OLD), (OLD, NEW)]
+MODES = {"project": (), "check": ("--check",), "absorb": ("--absorb", "c"),
+         "absorb-another": ("--absorb", "other"), "absorb-open": ("--absorb", "open")}
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_no_command_loses_text(tmp_path, mode):
+    """INV-3 over every use case, copy and row."""
+    for number, (use_case, spec, row) in enumerate(itertools.product(USE_CASES, COPIES, [True, False])):
+        root = tmp_path / str(number)
+        body, origin = spec or (None, False)
+        lay(root, use_case, body if spec is None or origin is False else marked("a", body, origin))
+        name_rows(root, "a" if row else "elsewhere")
+        archived(root, "c", "a")
+        archived(root, "other", "b")
+        put(root, "openspec/changes/open/proposal.md", "still open\n")
+        before = snapshot(root)
+        run(root, *MODES[mode])
+        after = snapshot(root)
+        case = (use_case, spec, row)
+        absorbable = mode == "absorb" and body is not None and body != use_case and (
+            origin == use_case if use_case is not None else origin is False and row)
+        if after.get(source("a")) != before.get(source("a")):
+            assert absorbable and after[source("a")] == body.encode(), case
+        accounted = body == use_case or body == origin
+        if body is not None and not accounted and after.get(copy("a")) != before[copy("a")]:
+            assert after.get(source("a")) == body.encode(), case
+        if mode in ("check", "absorb-open"):
+            assert after == before, case

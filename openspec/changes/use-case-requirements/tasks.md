@@ -44,7 +44,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   foreign with exit 0, and writes nothing. Then the mode.
   Done when: they pass.
 
-- [ ] 1.6 Absorb an archived change · D-4 · DEC-13 · small 30
+- [x] 1.6 Absorb an archived change · D-4 · DEC-13 · small 30
   Files: `T/quality/project_specs.py`, `PROJ`
   Steps: tests first: merged and new reach the use case folder without the marker and `--check` then
   passes; a lost scenario id is printed; an open, unknown or empty change writes nothing; a merged

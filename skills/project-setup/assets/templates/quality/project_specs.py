@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Project the use cases into openspec/specs.
 
-    python3 scripts/quality/project_specs.py ARCHITECTURE_DIR OPENSPEC_DIR [--check]
+    python3 scripts/quality/project_specs.py ARCHITECTURE_DIR OPENSPEC_DIR [--check | --absorb CHANGE]
 
 Each use-cases/<name>/spec.md is copied to specs/<name>/spec.md: one marker line holding the SHA-256
 of the use case text, then that text unchanged. A copy holding text that neither the use case nor the
-marker accounts for is never overwritten or removed. --check writes nothing. Prints one line per
-folder it leaves unsettled, `copy: state: what to do`. Exit codes: 0 done, 1 a folder is refused or,
-under --check, not fresh, 2 a setup error (nothing written).
+marker accounts for is never overwritten or removed. --check writes nothing. --absorb brings an
+archived change back into the use cases and writes only in the folders that change's specs/ names.
+Prints one line per folder it leaves unsettled, `copy: state: what to do`, and under --absorb one
+`use case: removed <scenario id>` per id lost. Exit codes: 0 done, 1 a folder is refused, the change is
+not archived or, under --check, a folder is not fresh, 2 a setup error (nothing written).
 
 Standard library only.
 """
@@ -37,6 +39,8 @@ ADVICE = {
     "foreign": "no use-cases.csv row names it; left as it is",
 }
 REFUSED = {"merged", "new", "conflict"}
+SCENARIO_ID = re.compile(r"^#### Scenario: (UC-(?:W\d+|B\d+\.\d+)\.(?:MS|A\d+|E\d+[a-z]))(?!\S)", re.MULTILINE)
+UC_HEADER = re.compile(r"^#+ (?:(?:Requirement|Scenario): )?UC-", re.MULTILINE)
 
 
 class SetupError(Exception):
@@ -147,13 +151,71 @@ def check(architecture: Path, openspec: Path) -> int:
     return status
 
 
-def main(argv: list[str]) -> int:
-    if len(argv) < 3 or argv[3:] not in ([], ["--check"]):
-        print(f"usage: {Path(argv[0]).name} ARCHITECTURE_DIR OPENSPEC_DIR [--check]", file=sys.stderr)
+def changed_specs(openspec: Path, change: str) -> set[str] | None:
+    """The folders in an archived change's specs/; None when the change is not archived."""
+    if (openspec / "changes" / change).exists():
+        return None
+    dated = re.compile(r"\d{4}-\d{2}-\d{2}-" + re.escape(change))
+    archives = [path for path in (openspec / "changes" / "archive").glob("*") if dated.fullmatch(path.name)]
+    if not archives:
+        return None
+    return {path.parent.name for archive in archives for path in archive.glob("specs/*/spec.md")}
+
+
+def take(architecture: Path, copy: Path, folder: Folder) -> None:
+    """Write a copy's text to its use case, then the copy; print each scenario id the use case loses."""
+    use_case = architecture / "use-cases" / folder.name / "spec.md"
+    kept = set(SCENARIO_ID.findall(folder.copy))
+    for lost in SCENARIO_ID.findall(folder.source or ""):
+        if lost not in kept:
+            print(f"{use_case}: removed {lost}")
+    use_case.parent.mkdir(parents=True, exist_ok=True)
+    use_case.write_text(folder.copy, encoding="utf-8", newline="\n")
+    write_copy(copy, folder.name, folder.copy)
+
+
+def absorb(architecture: Path, openspec: Path, change: str) -> int:
+    """Bring an archived change into its use cases; write only in the folders that change names."""
+    if not change:
+        print("specs-absorb: give CHANGE=<change id>", file=sys.stderr)
         return 2
-    run = check if argv[3:] else project
+    changed = changed_specs(openspec, change)
+    if changed is None:
+        print(f"specs-absorb: {change} is not archived; nothing written", file=sys.stderr)
+        return 1
+    status = 0
+    for folder in load(architecture, openspec):
+        copy = openspec / "specs" / folder.name / "spec.md"
+        state = state_of(folder)
+        ours = folder.name in changed
+        if state == "fresh":
+            continue
+        if ours and state in ("merged", "new"):
+            take(architecture, copy, folder)
+        elif ours and state in ("missing", "stale"):
+            write_copy(copy, folder.name, folder.source)
+        elif ours and state == "orphan":
+            remove_copy(copy)
+        else:
+            report(copy, folder, state)
+            unnamed_use_case = ours and state == "foreign" and UC_HEADER.search(folder.copy)
+            status = max(status, int(state in REFUSED or bool(unnamed_use_case)))
+    return status
+
+
+def main(argv: list[str]) -> int:
+    mode = argv[3:]
+    if len(argv) < 3 or not (mode in ([], ["--check"]) or (len(mode) == 2 and mode[0] == "--absorb")):
+        print(f"usage: {Path(argv[0]).name} ARCHITECTURE_DIR OPENSPEC_DIR [--check | --absorb CHANGE]",
+              file=sys.stderr)
+        return 2
+    architecture, openspec = Path(argv[1]), Path(argv[2])
     try:
-        return run(Path(argv[1]), Path(argv[2]))
+        if not mode:
+            return project(architecture, openspec)
+        if mode == ["--check"]:
+            return check(architecture, openspec)
+        return absorb(architecture, openspec, mode[1])
     except SetupError as error:
         print(f"{PREFIX}: {error}", file=sys.stderr)
         return 2
