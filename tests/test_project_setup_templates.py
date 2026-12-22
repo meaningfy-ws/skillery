@@ -1924,6 +1924,57 @@ def test_derive_is_silent_without_rows(tmp_path):
     assert (repo / ".importlinter").read_bytes() == before
 
 
+def _with_an_archived_change(repo: Path) -> None:
+    """C-1 present, C-2 planned by the archived change add-billing."""
+    _add_component(repo, "C-1,Ordering,present,,,,,,orders.ordering,,")
+    _add_component(repo, "C-2,Billing,planned,add-billing,,,,,orders.billing,,")
+    (repo / "openspec/changes/archive/2026-12-22-add-billing").mkdir(parents=True)
+
+
+def _layers_line(repo: Path) -> list[str]:
+    text = _text(repo / ".importlinter")
+    block = text.split("[importlinter:contract:components]\n")[1].split("layers =\n")[1]
+    return block.split("\n")[0].strip().split(" : ")
+
+
+@needs_make
+def test_records_flip_derives(tmp_path):
+    repo, env = _product_with_printing_uv(tmp_path)
+    _with_an_archived_change(repo)
+    assert _make_in(repo, env, "architecture-derive", "OVERWRITE=1").returncode == 0
+    assert "(billing)" in _layers_line(repo)
+    done = _make_in(repo, env, "records-flip", "CHANGE=add-billing")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert done.stdout.splitlines() == ["components.csv: C-2: planned -> present"]
+    assert "billing" in _layers_line(repo)
+    check = _make_in(repo, env, "check-architecture")
+    assert check.returncode == 0, check.stdout + check.stderr
+
+
+@needs_make
+def test_records_flip_keeps_a_hand_written_file(tmp_path):
+    repo, env = _product_with_printing_uv(tmp_path)
+    _with_an_archived_change(repo)
+    before = (repo / ".importlinter").read_bytes()
+    done = _make_in(repo, env, "records-flip", "CHANGE=add-billing")
+    assert (done.returncode, done.stderr) == (0, ""), done.stdout + done.stderr
+    assert "C-2,Billing,present," in _text(repo / COMPONENTS)
+    assert (repo / ".importlinter").read_bytes() == before
+    check = _make_in(repo, env, "check-architecture")
+    assert check.returncode != 0 and ".importlinter: hand-written" in check.stderr
+
+
+@needs_make
+def test_records_flip_in_a_doc_only_project(tmp_path):
+    repo, env = _product_with_printing_uv(tmp_path, "-a", "doc-only")
+    _with_an_archived_change(repo)
+    before = (repo / ".importlinter").read_bytes()  # the scaffold writes one for every archetype
+    done = _make_in(repo, env, "records-flip", "CHANGE=add-billing")
+    assert (done.returncode, done.stderr) == (0, ""), done.stdout + done.stderr
+    assert "C-2,Billing,present," in _text(repo / COMPONENTS)
+    assert not (repo / DERIVE_SCRIPT).exists() and (repo / ".importlinter").read_bytes() == before
+
+
 @needs_bash
 def test_library_holds_the_script(tmp_path):
     _scaffold(tmp_path, "-a", "library")

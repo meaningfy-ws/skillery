@@ -44,7 +44,7 @@ so there are no `impact` lines.
   Steps: `import-linter==2.16` in both files; `test_contracts_on_a_scaffold`, the 33 cases of CASES,
   each with `make architecture-derive OVERWRITE=1` and `make check-architecture`, D-8's stub `uv`.
   Done when: also none is skipped.
-- [ ] 1.6 Derive after the archive flip · D-5 · DEC-6 · small 2
+- [x] 1.6 Derive after the archive flip · D-5 · DEC-6 · small 2
   Relies on: SRC "`make records-flip CHANGE=<id>`"
   Files: `MK`, `TPT`
   Steps: `test_records_flip_derives`: C-1 present, C-2 planned by `add-billing`, the file derived, the

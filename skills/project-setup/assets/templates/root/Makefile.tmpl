@@ -348,6 +348,7 @@ check-fit: ## Check that a development change does not edit the architecture sou
 
 records-flip: ## Make the planned records of an archived change present (CHANGE=<id>)
 	@ python3 scripts/quality/flip_records.py "$(CHANGE)" architecture/modules/architecture/examples openspec/changes
+	@ [ ! -f scripts/quality/derive_importlinter.py ] || $(DERIVE) --if-generated
 
 .PHONY: generate-models check-models
 
