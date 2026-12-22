@@ -17,7 +17,7 @@ called once, in the same script. 1.3 reads `_git`, `PACKAGE` of `<T>/tests/chang
 - [x] 1.4 Failures and gaps · D-2 · DEC-11 · small 20
   Files: `<T>/tests/mutate_changed.py`, `<r>`
   Steps: M-3, M-4, M-7, M-8, M-12, M-13 red; D-2 step 1 and the failure line. Done when: they pass.
-- [ ] 1.5 Tree stays clean · D-2 · DEC-11 · small 5
+- [x] 1.5 Tree stays clean · D-2 · DEC-11 · small 5
   Files: `<T>/tests/mutate_changed.py`, `<r>`
   Steps: M-5. Done when: it passes three runs in a row.
 - [ ] 1.6 The `mutate-changed` target · D-1 · D-3 · DEC-6 · small 6

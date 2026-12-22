@@ -3,9 +3,11 @@
 import os
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -278,6 +280,48 @@ def test_source_that_differs_from_the_head_is_a_failure(project, name, committed
 
 def test_an_unknown_base_is_a_failure(project):
     assert_failed(run(project, base="no-such-branch"), "no-such-branch")
+
+
+def snapshot(repo: Path) -> tuple[str, dict[str, bytes]]:
+    """The status and the content of every tracked file."""
+    files = git(repo, "ls-files").splitlines()
+    return git(repo, "status", "--porcelain"), {name: (repo / name).read_bytes() for name in files}
+
+
+@pytest.mark.parametrize("sig", [None, signal.SIGINT, signal.SIGKILL], ids=["run", "sigint", "sigkill"])
+def test_a_run_leaves_the_tree_as_found(project, tmp_path, sig):  # M-5
+    head(project)
+    log = tmp_path / "runs.log"
+    slow = (
+        "import time\n\n\ndef test_slow() -> None:\n"
+        f"    with open({str(log)!r}, 'a') as runs:\n        runs.write('run\\n')\n"
+        "    time.sleep(1)\n"
+    )
+    commit(project, {
+        "sample/adapters/rules.py": RULES,
+        "tests/unit/adapters/__init__.py": "",
+        "tests/unit/adapters/test_a_slow.py": slow,
+        "tests/unit/adapters/test_rules.py": RULES_TEST,
+    }, "two layers")
+    before = snapshot(project)
+    if sig is None:
+        result = run(project)
+        assert result.returncode == 0, result.stderr
+    else:
+        folders = os.pathsep.join([str(Path(sys.executable).parent), os.environ["PATH"]])
+        process = subprocess.Popen(
+            [sys.executable, "-m", "tests.mutate_changed", "develop", "HEAD"], cwd=project,
+            env={**os.environ, "PATH": folders}, start_new_session=True,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        # The first line is the run without a mutant; the second is the first mutant.
+        deadline = time.monotonic() + 60
+        while not log.exists() or len(log.read_text().splitlines()) < 2:
+            assert process.poll() is None and time.monotonic() < deadline, "no mutant ran"
+            time.sleep(0.05)
+        os.killpg(process.pid, sig)
+        assert process.wait(timeout=60) != 0
+    assert snapshot(project) == before
 
 
 def test_passes_the_gate_profile_and_the_merge_base(project, tmp_path):  # M-11
