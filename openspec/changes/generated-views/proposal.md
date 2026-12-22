@@ -3,7 +3,7 @@
 **Planned ahead:** 2026-12-22, the owner overrides P-0017 for this round (`inputs/portfolio-review-2026-12-22.md`). Delivery still waits for the archives below that remain.
 
 **Parents:** seeds in `inputs/seeds/`: `handover-living-specification.md` (LS 4, LS 7, LS 8, checks 8, 10), `handover-modelling-architecture.md` (MA 4's generation half; MA 7's query set, DEC-11), `session-brief.md`; `architecture-records` DEC-1, DEC-2, DEC-14, DEC-16; `use-case-requirements` DEC-1; `source-changes` DEC-1, DEC-5; failure cases DEC-7
-**Starts after:** `architecture-records` archived (done), `use-case-requirements` archived (done), `source-changes` archived; and, for tasks 3.3, 3.4 and 4.4 only (assumed, DEC-12): `architecture-coverage` archived, `product-discovery` archived, `artefact-governance` archived. Files shared with open changes: `Makefile.tmpl` and `scaffold.sh` (`mutation-on-changed-code`), `spec-stewardship` (`roadmap-dates`, `product-discovery`).
+**Starts after:** `architecture-records` archived (done), `use-case-requirements` archived (done), `source-changes` archived, `architecture-coverage` archived (done). Not after `product-discovery` or `artefact-governance` (owner, 2026-12-22): task 3.4 uses the screen kind, already merged; only task 4.4 waits, for the registry of `artefact-governance` on `develop`. Files shared with open changes: `Makefile.tmpl` and `scaffold.sh` (`mutation-on-changed-code`), `spec-stewardship` (`roadmap-dates`, `product-discovery`).
 
 ## Why
 
