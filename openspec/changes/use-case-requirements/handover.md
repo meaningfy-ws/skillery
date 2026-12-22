@@ -14,4 +14,4 @@ none
 The docs stage: decide whether docs are owed and write `evidence/docs-owed.md`; then the archive (`spec-stewardship`) and the close-out.
 
 ## Prompt
-On feature/use-case-requirements: Start on sonnet (guardrails §5). Act as the team lead. Follow The close after accept: the docs stage, then the archive, then the close-out.
+On feature/use-case-requirements: Start on sonnet (guardrails §5). Act as the team lead. Follow The close after accept for openspec/changes/use-case-requirements: the docs stage, then the archive, then the close-out.
