@@ -33,8 +33,8 @@ def test_trigger_has_the_nightly_cron_and_keeps_push_and_pr(wf):
     assert "push" in on and "pull_request" in on
 
 
-def test_job_needs_both_validation_jobs_which_exist(wf, job):
-    assert set(job["needs"]) == {"validate", "validate-spine"}
+def test_job_needs_every_validation_job_which_exists(wf, job):
+    assert set(job["needs"]) == {"validate", "validate-spine", "prototype-e2e"}
     assert set(job["needs"]) <= set(wf["jobs"])
 
 
@@ -70,5 +70,5 @@ def test_create_carries_label_and_title(job):
 
 def test_existing_jobs_have_no_schedule_condition(wf):
     # a red push build keeps today's behaviour: only the issue job is gated on the schedule
-    for name in ("validate", "validate-spine"):
+    for name in ("validate", "validate-spine", "prototype-e2e"):
         assert "if" not in wf["jobs"][name]

@@ -86,13 +86,13 @@ and 1.7 turn them green before the stage's pull request.
 - [x] 2.10 Give the fixture two screens · D-8 · small 0
   Files: `F/src/App.tsx`, `F/tests/app.spec.ts`
   Steps: a list and a detail screen; the test opens both. Done when: the three gates pass.
-- [ ] 2.11 Prove the static gates reject faults · D-7 · D-9 · small 8
+- [x] 2.11 Prove the static gates reject faults · D-7 · D-9 · small 8
   Files: `tests/prototype/static_gates.py`, `Makefile`, `.github/workflows/validate.yml`
   Steps: one `npm ci` per session; clean template and fixture pass; the static tests of INV-1 and
   INV-2, `test_bad_instance_stops_gates`, `test_hand_type_fails`, `test_lint_violation_fails`,
   `test_suppression_fails`, `test_skipped_test_fails` (`skip`, `fixme`, `only`, `fail`); each asserts
   the failing file's name. Done when: `make prototype-static` and job `validate` green (Node 22).
-- [ ] 2.12 Prove the browser gate rejects a fault · D-7 · D-9 · RISK-2 · small 25
+- [x] 2.12 Prove the browser gate rejects a fault · D-7 · D-9 · RISK-2 · small 25
   Files: `tests/prototype/browser_gate.py`, `Makefile`, `.github/workflows/validate.yml`
   Steps: clean template and fixture pass; `test_removed_element_fails` names `tests/app.spec.ts`;
   `test_live_build_reads_live` (`/api` answered by the test); `test_model_edit_shows_after_model_step`
