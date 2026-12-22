@@ -39,9 +39,9 @@ What you derive is draft until read back (`living-specification`).
    drivers: it adds the questions per area, what is not a driver, the traceability chain and the
    twelve-box checklist.
 2. **Use cases.** Write the White/Blue catalogue. Read `references/use-cases-cockburn.md` when
-   writing or reviewing a use case: it adds the two levels, the DRY rule, numbering, the canonical
-   skeleton and the derivation mapping to Gherkin. Copy the skeletons from
-   `assets/use-case-template-white.adoc` and `assets/use-case-template-blue.adoc`.
+   writing or reviewing a use case: it adds the two levels, the DRY rule, the use case file and the
+   derivation mapping to Gherkin. Copy the skeletons from
+   `assets/use-case-template-white.md` and `assets/use-case-template-blue.md`.
 3. **Contracts.** Specs first (OpenAPI, AsyncAPI, JSON Schema or Protobuf for internal messages,
    domain structures from the conceptual model), then ADRs, then diagrams that reference the specs;
    L1–L2 hold no contract detail.

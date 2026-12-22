@@ -132,48 +132,48 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
 
 ## 4. The skills
 
-- [ ] 4.1 Write the White template · D-1 · DEC-2 · small 45
+- [x] 4.1 Write the White template · D-1 · DEC-2 · small 45
   Files: `skills/architecture/assets/use-case-template-white.md`, `FORM`
   Steps: write `test_templates_hold_the_form` (every label and key of D-1's table; `inv1_violations`
   and `form_violations` empty); red; write it.
   Done when: it passes.
 
-- [ ] 4.2 Write the Blue template · D-1 · DEC-2 · DEC-12 · small 20
+- [x] 4.2 Write the Blue template · D-1 · DEC-2 · DEC-12 · small 20
   Files: `skills/architecture/assets/use-case-template-blue.md`, `FORM`, `SPEC`
   Steps: extend 4.1's test to the White file with the Blue block appended (`**Supporting actors:**`,
   no `**Refines:**`); write `test_templates_validate`: that file passes 2.1's validation; red; write it.
   Keep: the sentence that a Blue use case restates nothing. Done when: they pass.
 
-- [ ] 4.3 Rewrite the use case reference · D-3 · DEC-2 · DEC-3 · DEC-11 · small 25
+- [x] 4.3 Rewrite the use case reference · D-3 · DEC-2 · DEC-3 · DEC-11 · small 25
   Files: `skills/architecture/references/use-cases-cockburn.md`, `skills/architecture/SKILL.md`, `FORM`
   Steps: write `test_reference_states_the_form` (D-2's keys, "next unused number", "500", `@UC-W1.E2a`,
   `architecture/use-cases/`, `use-cases.csv`, both `.md` names, no `.adoc` template); red; edit per D-3.
   Keep: two levels, the DRY rule, the mapping table. Done when: it passes; the skill's byte count is
   at most before; `make lint` passes.
 
-- [ ] 4.4 Delete the AsciiDoc templates · DEC-2 · small 0
+- [x] 4.4 Delete the AsciiDoc templates · DEC-2 · small 0
   Files: `skills/architecture/assets/use-case-template-white.adoc`, `skills/architecture/assets/use-case-template-blue.adoc`, `FORM`
   Steps: write `test_no_asciidoc_use_case_template`; red; delete both. Done when: it passes.
 
-- [ ] 4.5 Tag Gherkin scenarios with the scenario id · D-6 · DEC-3 · small 4
+- [x] 4.5 Tag Gherkin scenarios with the scenario id · D-6 · DEC-3 · small 4
   Files: `skills/bdd-gherkin/SKILL.md`, `FORM`
   Steps: write `test_bdd_tags_scenario_ids`; red; the check on use case ids asks for the scenario id
   as a tag (`@UC-W1.E2a`), with D-6's fallback.
   Keep: the description. Done when: it passes.
 
-- [ ] 4.6 Name the use cases in stewardship · D-7 · DEC-10 · small 20
+- [x] 4.6 Name the use cases in stewardship · D-7 · DEC-10 · small 20
   Files: `skills/spec-stewardship/SKILL.md`, `FORM`
   Steps: write `test_stewardship_names_use_cases` (each clause of the spec's scenario); red; D-7 goes
   into the archive steps; "Grooming the durable `specs/`" and "Truth = `openspec/specs/`" take D-9's words.
   Keep: the description; no merge claimed for other records. Done when: it passes.
 
-- [ ] 4.7 Name the home of use cases · DEC-10 · small 2
+- [x] 4.7 Name the home of use cases · DEC-10 · small 2
   Files: `skills/living-specification/SKILL.md`, `FORM`
   Steps: write `test_homes_name_the_use_cases` (the `living-specification` delta's scenarios); red; a
   row for use cases beside the row for SHALL statements; "use cases" leaves the architecture row.
   Done when: it passes; the body is at most 6,144 bytes.
 
-- [ ] 4.8 Write the changelog line · DEC-7 · small 2
+- [x] 4.8 Write the changelog line · DEC-7 · small 2
   Files: `CHANGELOG.md`
   Steps: under `## [Unreleased]`, one line in user language: the use cases' home, the projection, the
   shorter requirements page.

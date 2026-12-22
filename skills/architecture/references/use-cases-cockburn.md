@@ -1,16 +1,15 @@
 # Use cases: Cockburn White and Blue
 
 The conventions of a use case catalogue, after Cockburn's *Writing Effective Use Cases*, as a
-reviewed catalogue (the Entity Resolution System, ERSys) settled them. The skeletons to copy are
-`assets/use-case-template-white.adoc` and `assets/use-case-template-blue.adoc`.
+reviewed catalogue (the Entity Resolution System, ERSys) settled them. Copy
+`assets/use-case-template-white.md` and append `assets/use-case-template-blue.md`.
 
 ## What the catalogue is
 
 The authoritative specification of externally observable behaviour: what the system guarantees to
 its actors, under which conditions, with which limits. A behavioural contract, not an API, a schema
 or an implementation guide; it cross-references the contracts, ADRs and C4 views and never inlines
-schemas or code. It is an annexe of the architecture document (ERSys: *Annexe B*), cross-linked with
-the glossary and the ADRs.
+schemas or code.
 
 ## Two levels only
 
@@ -29,38 +28,43 @@ boundaries, idempotency rules and failure paths, never frameworks, protocols or 
 ## White states the contract, Blue realises it (DRY)
 
 - A White use case is self-contained: the full contract.
-- A Blue use case refines exactly one White parent. It opens with a cross-reference to the parent,
-  names the shared elements (guarantees, scenarios, business rules) and states only the realisation
-  deltas.
+- A Blue use case refines exactly one White parent and states only the realisation deltas.
 - One White may fan out to several Blue, one per realisation surface (sync API, async integration,
   bulk sync).
-- A Blue page that repeats the White guarantees means the split failed: collapse or re-cut it.
+- A Blue use case that repeats the White guarantees means the split failed: collapse or re-cut it.
 
-## Numbering and anchors
+## The use case file
 
-- White `UC-W<n>`, anchor `[#uc-w<n>]`. Blue `UC-B<n>.<m>` refining `UC-W<n>`, anchor `[#uc-b<n>-<m>]`.
-- The doctitle is the use case name and matches the catalogue index link exactly.
+One White use case and its Blue ones are one file,
+`architecture/use-cases/<white-name-kebab>/spec.md`: line 1 `# UC-W<n> <name>`, then `## Purpose`
+and `## Requirements`. Each use case is one `### Requirement: <use case id> <name>`: its guarantee
+as SHALL statements on the first line, a metadata line, then scenarios. White is `UC-W<n>`; Blue,
+`UC-B<n>.<m>`, refines `UC-W<n>`.
 
-## The canonical skeleton
+| Cockburn section | Place |
+|---|---|
+| Level, Primary Actor, Scope; Blue: Supporting Actors | the metadata line |
+| Success Guarantee; Special Requirements | the first line, one SHALL each; the THEN of `MS` |
+| Preconditions; Trigger | the GIVEN of `MS`; its step 1 |
+| Main Success, Alternate Scenarios, Extensions | scenarios `MS`, `A<n>`, `E<step><letter>` |
+| Minimal Guarantees | the THEN of the `E` scenarios |
+| Stakeholders and Interests, Brief Description, Out of Scope, Notes and Business Rules, Technology and Data Variations, Frequency | bold labels in Purpose |
 
-Every page has one `=` doctitle, then `==` sections in a fixed order; a section appears only when it
-has content, always under this name and in this position. Metadata lines after the doctitle:
-**Use Case Level**; **Primary Actor** (a glossary preferred term; the system itself may be primary
-where a large use case is split); **Supporting Actors**, Blue only, the internal components each with
-a one-line role (White has none); **Scope** (Blue narrows it to the realising surface).
-
-Sections: Stakeholders and Interests; Brief Description; Preconditions; Trigger; Success Guarantee
-(Postconditions); Minimal Guarantees (On Failure); Main Success Scenario; Alternate Scenarios;
-Extensions; Out of Scope; Special Requirements; Notes and Business Rules; Technology and Data
-Variations; Frequency of Occurrence.
+- Each scenario is `#### Scenario: <scenario id> <name>`. The scenario id is `<use case id>.<key>`,
+  e.g. `UC-W1.E2a`; it is never reused.
+- Steps are never renumbered: an inserted step takes the next unused number.
+- A requirement's text before its first scenario holds at most 500 characters, and no `####`
+  heading appears but a scenario.
+- Every use case id, White and Blue, has its row in `use-cases.csv`, whose `file` names this file;
+  what a Blue one refines is its row's `refines`, not a line here.
 
 ## Conventions
 
-- Actor names bind to the glossary; a conflict resolves in the glossary's favour.
+- Actor names are glossary preferred terms (the system itself may be primary where a large use case
+  is split); a conflict resolves in the glossary's favour.
 - Guarantees, not steps, carry the contract: observable outcomes independent of the flow.
-- Name the degraded-mode guarantee in Minimal Guarantees (ERSys: a deterministic provisional
+- Name the degraded-mode guarantee in an `E` scenario (ERSys: a deterministic provisional
   identifier on engine timeout).
-- Extensions are step-keyed deltas: `<step><letter>. <condition> — <handling>`.
 - Idempotency, authority and lineage are stated once in White and only realised in Blue.
 - A reading guide opens the catalogue: stakeholders read White; implementers read Blue with the ADRs.
 
@@ -86,11 +90,9 @@ writes the `.feature` files from it.
   acceptance criterion) is a catalogue gap; fix the use case first, then project.
 - Gherkin adds data, not behaviour: `Examples:` rows, boundary values, edge-case data.
 - Project from Blue where it exists (it names the error codes and boundaries); else from White.
-- Tag or name each scenario with its use case id (`UC-W1`, `UC-B1.1`).
+- Tag each scenario with its scenario id (`@UC-W1.E2a`).
 
 ## Building a catalogue
 
 - Each user-visible goal from the drivers is a candidate White use case (typically 3–7 per service);
   each realisation surface of a White becomes one Blue.
-- The index table (`index.adoc`) moves in lockstep: one row per page, link text equal to the
-  doctitle, a one-line purpose that tells White (value) from Blue (realisation).

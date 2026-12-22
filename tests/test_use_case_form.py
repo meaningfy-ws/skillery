@@ -109,6 +109,79 @@ VALID = """\
 """
 
 
+SKILLS = Path(__file__).resolve().parent.parent / "skills"
+
+
+def skill_text(path: str) -> str:
+    return (SKILLS / path).read_text(encoding="utf-8")
+
+
+def test_reference_states_the_form():
+    reference = skill_text("architecture/references/use-cases-cockburn.md")
+    for part in (
+        "`MS`", "`A<n>`", "`E<step><letter>`", "next unused number", "500", "@UC-W1.E2a",
+        "architecture/use-cases/", "use-cases.csv", "refines",
+        "use-case-template-white.md", "use-case-template-blue.md",
+    ):
+        assert part in reference, part
+    skill = skill_text("architecture/SKILL.md")
+    assert "use-case-template-white.md" in skill and "use-case-template-blue.md" in skill
+    for text in (reference, skill):
+        assert ".adoc`" not in text.replace("index.adoc", "")
+        assert "[#uc-" not in text
+
+
+def test_no_asciidoc_use_case_template():
+    assert list(TEMPLATES.glob("use-case-template-*.adoc")) == []
+
+
+def test_bdd_tags_scenario_ids():
+    skill = skill_text("bdd-gherkin/SKILL.md")
+    check = " ".join(skill[skill.index("## Quality checks"):skill.index("## Scenario sign-off")].split())
+    assert "scenario id" in check and "tag" in check and "@UC-W1.E2a" in check
+    assert "start of the scenario's name" in check  # D-6's fallback
+
+
+TRUTH = ("the use cases in `architecture/use-cases/`, and `openspec/specs/` for a spec no "
+         "`use-cases.csv` row names")
+
+
+def test_stewardship_names_use_cases():
+    skill = " ".join(skill_text("spec-stewardship/SKILL.md").split())
+    for part in (
+        "A spec that a `use-cases.csv` row names is a use case",
+        "`openspec/specs/` holds its projection",
+        "a change that adds a use case adds its planned row",
+        "`make check-specs` passes", "`openspec archive <change>`",
+        "`make specs-absorb CHANGE=<change>`", "not archived", "`removed` line",
+        "`# UC-W<n> <name>`", "Purpose", "A Blue use case belongs in its White one's capability",
+        "planned rows become present", "a removed use case loses its row",
+        "delete its folder and rows", "`make specs-project`",
+    ):
+        assert part in skill, part
+    assert skill.count(TRUTH) == 2  # grooming and the orientation index
+    assert "Truth = `openspec/specs/`" not in skill
+    assert "durable truth is `openspec/specs/" not in skill
+
+
+def test_homes_name_the_use_cases():
+    skill = skill_text("living-specification/SKILL.md")
+    table = skill[skill.index("### Homes today"):skill.index("### The four lifetimes")]
+    rows = [[cell.strip() for cell in line.strip("|").split("|")]
+            for line in table.splitlines() if line.startswith("|")]
+    (use_cases,) = [row for row in rows if "`architecture/use-cases/`" in row[1]]
+    assert use_cases[2] == "`architecture`"
+    for part in ("use cases", "`use-cases.csv`", "`openspec/specs/`"):
+        assert part in " ".join(use_cases), part
+    (statements,) = [row for row in rows if row[1] == "`openspec/specs/`"]
+    assert statements[2] == "`spec-stewardship`"
+    assert "SHALL" in statements[0] and "no row names as a use case" in statements[0]
+    assert [row for row in rows if "use cases" in row[0]] == [use_cases]
+    for word in ("openspec/architecture", "specs-project", "make index", "docs-generate", "pages-owed"):
+        assert word not in skill, word
+    assert len(skill.split("\n---\n", 1)[1].encode()) <= 6144
+
+
 def test_inv1_checker_finds_breaks():
     assert inv1_violations(VALID) == []
     breaks = {
@@ -201,3 +274,34 @@ def test_fixture_is_valid():
     text = (FIXTURE / "architecture/use-cases/process-request/spec.md").read_text(encoding="utf-8")
     assert inv1_violations(text) == []
     assert form_violations(text) == []
+
+
+TEMPLATES = Path(__file__).resolve().parent.parent / "skills/architecture/assets"
+WHITE = TEMPLATES / "use-case-template-white.md"
+BLUE = TEMPLATES / "use-case-template-blue.md"
+
+
+def white_with_blue() -> str:
+    """The White template with the Blue block appended, as an author uses them."""
+    return WHITE.read_text(encoding="utf-8") + "\n" + BLUE.read_text(encoding="utf-8")
+
+
+def test_templates_hold_the_form():
+    text = WHITE.read_text(encoding="utf-8")
+    for part in (
+        "**Level:**", "**Primary actor:**", "**Scope:**",
+        "**Stakeholders and Interests:**", "**Brief Description:**", "**Out of Scope:**",
+        "**Notes and Business Rules:**", "**Technology and Data Variations:**", "**Frequency:**",
+        "UC-W1.MS", "UC-W1.A1", "UC-W1.E1a", "**GIVEN**", "**WHEN** 1.", "**THEN**",
+    ):
+        assert part in text, part
+    assert inv1_violations(text) == []
+    assert form_violations(text) == []
+
+    both = white_with_blue()
+    assert "### Requirement: UC-B1.1 " in both and "UC-B1.1.MS" in both
+    assert "**Supporting actors:**" in both
+    assert "**Refines:**" not in both
+    assert "restates nothing" in both
+    assert inv1_violations(both) == []
+    assert form_violations(both) == []

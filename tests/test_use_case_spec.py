@@ -16,6 +16,7 @@ from tests.test_use_case_form import (
     form_violations,
     inv1_violations,
     inv2_violations,
+    white_with_blue,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -107,6 +108,17 @@ def test_validate_use_case(project):
     without_shall = validate(project)
     assert without_shall.returncode != 0, said(without_shall)
     assert "SHALL" in said(without_shall)
+
+
+def test_templates_validate(project):
+    template = project / "architecture/use-cases/from-template/spec.md"
+    template.parent.mkdir()
+    template.write_text(white_with_blue(), encoding="utf-8", newline="\n")
+    projected = specs(project)
+    assert projected.returncode == 0, said(projected)
+    assert (project / "openspec/specs/from-template/spec.md").is_file()
+    validated = validate(project)
+    assert validated.returncode == 0, said(validated)
 
 
 def test_archive_merges_into_use_case(project):
