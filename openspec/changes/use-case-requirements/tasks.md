@@ -30,7 +30,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   text with D-8's `UC-W1.E3a` and `UC-B1.1`, titles as in the rows.
   Keep: the rows. Done when: they and `tests/test_check_records.py` pass.
 
-- [ ] 1.4 Write the projection · D-4 · DEC-13 · small 70
+- [x] 1.4 Write the projection · D-4 · DEC-13 · small 70
   Files: `T/quality/project_specs.py`, `PROJ`
   Steps: tests first, for the default mode: one per state of the design's table (stale twice: use case
   edited; marker absent, equal text; foreign with `UC-` headers and no row); a conflict beside a
