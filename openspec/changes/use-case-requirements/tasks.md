@@ -105,7 +105,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   nor `openspec/`; the README states D-9; red; edit `scaffold_openspec` and the README.
   Keep: a hand-written spec in an existing project. Done when: it passes.
 
-- [ ] 3.3 Accept a scenario id as a tag · D-6 · DEC-3 · small 10
+- [x] 3.3 Accept a scenario id as a tag · D-6 · DEC-3 · small 10
   Files: `T/tests/conftest.py`, `TPT`
   Steps: write `test_conftest_accepts_scenario_ids`: load the template, call
   `pytest_bdd_apply_tag`: `True` for `UC-W1.E2a` and `UC-B1.1.MS`, `None` for `manual` and `UC-W1`;

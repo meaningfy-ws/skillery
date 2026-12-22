@@ -1668,6 +1668,20 @@ def test_specs_readme_names_the_use_cases_as_the_truth():
     assert "THE TRUTH" not in text and "specs win" not in text
 
 
+def test_conftest_accepts_scenario_ids():
+    # A child process: the template registers Hypothesis profiles on import.
+    probe = (
+        "import runpy, sys; hook = runpy.run_path(sys.argv[1])['pytest_bdd_apply_tag'];"
+        "print([hook(tag) for tag in sys.argv[2:]])"
+    )
+    done = subprocess.run(
+        [sys.executable, "-c", probe, str(TPL / "tests/conftest.py"),
+         "UC-W1.E2a", "UC-B1.1.MS", "manual", "UC-W1"],
+        check=True, capture_output=True, text=True,
+    )
+    assert done.stdout.strip() == "[True, True, None, None]"
+
+
 @needs_bash
 def test_script_no_docs_scaffold_check_records_is_silent(tmp_path):
     _scaffold_with(tmp_path, "--assurance", "script", "--no-docs")
