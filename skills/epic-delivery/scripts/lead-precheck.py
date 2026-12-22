@@ -31,7 +31,10 @@ if WINDOWS:
     import msvcrt
 else:
     import fcntl
-_LOCK_AT = 1 << 40  # Windows locks a byte range: one far past the log's text never blocks a reader
+_LOCK_AT = 1 << 30  # Windows locks a byte range: one far past the log's text never blocks a reader
+# Tools speak UTF-8. On Windows a Python child does so only when told, and a tool's stray byte in the
+# code page must not end the reading of its error line.
+_TEXT = {"capture_output": True, "text": True, "encoding": "utf-8", "errors": "replace" if WINDOWS else "strict"}
 
 LIVE_REASONS = ("pr", "dirty", "claim", "open", "delivering")
 _CHANGE = re.compile(r"openspec/changes/([a-z0-9][a-z0-9-]*)")
@@ -45,8 +48,9 @@ class Failure(Exception):
 
 
 def run(cmd, cwd=None) -> str:
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"} if WINDOWS else None
     try:
-        proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8")
+        proc = subprocess.run(cmd, cwd=cwd, env=env, **_TEXT)
     except OSError as exc:
         raise Failure(f"{cmd[0]} cannot run: {exc}") from exc
     if proc.returncode:
@@ -125,7 +129,11 @@ def run_next(repo: Path, tree: Path, roadmap_cmd: str | None = None) -> dict:
     `skillery_roadmap` package (S-7).
     """
     if roadmap_cmd:
-        cmd = shlex.split(roadmap_cmd)
+        words = shlex.shlex(roadmap_cmd, posix=True, punctuation_chars=False)  # as shlex.split
+        words.whitespace_split, words.commenters = True, ""
+        if WINDOWS:
+            words.escape = ""  # a backslash there is a path separator
+        cmd = list(words)
     else:
         cmd = [roadmap_python(repo), "-m", "tools.roadmap" if vendors_roadmap(tree) else "skillery_roadmap"]
     return run_json([*cmd, "next", "--json"], tree)
@@ -218,12 +226,10 @@ def load_derive(tree: Path):
 
 
 def pr_head_file(repo: Path, sha: str, path: str) -> str | None:
-    entry = subprocess.run(["git", "ls-tree", sha, "--", path], cwd=repo, capture_output=True, text=True,
-                           encoding="utf-8").stdout
+    entry = subprocess.run(["git", "ls-tree", sha, "--", path], cwd=repo, **_TEXT).stdout
     if not entry.startswith("100644 blob "):  # absent, a symlink or a directory
         return None
-    proc = subprocess.run(["git", "show", f"{sha}:{path}"], cwd=repo, capture_output=True, text=True,
-                          encoding="utf-8")
+    proc = subprocess.run(["git", "show", f"{sha}:{path}"], cwd=repo, **_TEXT)
     return proc.stdout if proc.returncode == 0 else None
 
 

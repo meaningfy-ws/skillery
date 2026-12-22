@@ -207,8 +207,14 @@ def caller_pid() -> Optional[int]:
 # --- the decision ---------------------------------------------------------------------------------
 
 def is_live(claim: Claim, host: str, alive: Callable[[int], bool]) -> bool:
-    """Unreleased and, on this host, its pid runs; no pid or another host is live until released."""
-    return claim.host != host or claim.pid is None or alive(claim.pid)
+    """Unreleased and, on this host, its pid runs; no pid or another host is live until released.
+
+    A pid whose process started at another time than the claim records (Windows) is a reused one."""
+    if claim.host != host or claim.pid is None:
+        return True
+    if claim.started is not None and pid_started(claim.pid) not in (None, claim.started):
+        return False
+    return alive(claim.pid)
 
 
 def decide(
