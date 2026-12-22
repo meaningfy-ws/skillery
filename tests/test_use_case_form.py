@@ -131,6 +131,10 @@ def test_reference_states_the_form():
         assert "[#uc-" not in text
 
 
+def test_no_asciidoc_use_case_template():
+    assert list(TEMPLATES.glob("use-case-template-*.adoc")) == []
+
+
 def test_inv1_checker_finds_breaks():
     assert inv1_violations(VALID) == []
     breaks = {

@@ -151,7 +151,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   Keep: two levels, the DRY rule, the mapping table. Done when: it passes; the skill's byte count is
   at most before; `make lint` passes.
 
-- [ ] 4.4 Delete the AsciiDoc templates · DEC-2 · small 0
+- [x] 4.4 Delete the AsciiDoc templates · DEC-2 · small 0
   Files: `skills/architecture/assets/use-case-template-white.adoc`, `skills/architecture/assets/use-case-template-blue.adoc`, `FORM`
   Steps: write `test_no_asciidoc_use_case_template`; red; delete both. Done when: it passes.
 
