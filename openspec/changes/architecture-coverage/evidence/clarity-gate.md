@@ -1,5 +1,9 @@
 # Clarity gate runs
 
+- run 1, 2026-12-22, 8.2/10, fail (independent reader; 12 gaps, answered below)
+- run 2, 2026-12-22, 9.3/10, pass (self-scored by the planning session that wrote the PLAN, so not an
+  independent score; INV-1 to INV-3 confirmed by the owner the same day)
+
 ## Run 1
 
 2026-12-22, independent reader, 8.2 of 10: **fail**. Its gaps, and where each is answered:
