@@ -49,3 +49,17 @@ def test_rule_of_change_is_stated():
         assert statement in flat, statement
     quick = " ".join(text[text.index("## Quick Start"):text.index("## Rules")].split())
     assert "`` `schema.yaml`: ride-along, optional `nickname` slot of `Customer` ``" in quick
+
+
+def test_records_at_archive_in_order():
+    text = _text("skills/spec-stewardship/SKILL.md")
+    steps = " ".join(text[text.index("## Archiving in a project"):text.index("## Grooming the durable")].split())
+    order = ["`make check-specs`", "`openspec archive", "`make specs-absorb", "`make records-flip CHANGE=<id>`",
+             "`make specs-project`", "`make fix-spec-links`"]
+    found = [steps.index(command) for command in order]
+    assert found == sorted(found)
+    assert "planned rows become present" not in text
+    assert "a removed use case loses its row, deleted by hand" in steps
+    flat = " ".join(text.split())
+    assert "**Records at archive.**" in flat
+    assert "rule of change: `living-specification`" in flat

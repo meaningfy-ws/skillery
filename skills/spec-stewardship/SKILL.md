@@ -23,6 +23,9 @@ durable truth, grooming that truth, and keeping the cheap orientation index hone
 It does **not** author EPICs/PLANs (that is `epic-planning`) and does **not** define the schema or
 conventions (those are OpenSpec's and the `meaningfy` schema's) — it *runs* them.
 
+Where a project keeps `architecture/`, its records, use cases and model are truth this skill cares
+for (rule of change: `living-specification`).
+
 ## The change lifecycle (maps to the OpenSpec `/opsx` verbs)
 
 ```
@@ -44,6 +47,8 @@ author in openspec/changes/<id>/     (epic-planning: proposal.md + design.md + t
   Before the last merge, `proposal.md` is reconciled too: its reconciliation table rows final, each
   with its PR; What Changes, Capabilities and Impact as delivered; the spec deltas true of the code;
   and what the shape promised but did not get, with the reason.
+- **Records at archive.** With `architecture/`, run `make records-flip CHANGE=<id>` after
+  `openspec archive`; with use cases, at step 5 below.
 - **After archive, run `make fix-spec-links`.** The archive copies a delta's relative links into
   `specs/` verbatim, so a delta nested deeper than its merged home leaves over-deep `../` links.
   The auto-fixer recomputes the depth; the validator's `broken_links` check is the safety net.
@@ -66,8 +71,8 @@ row. To archive:
 3. Read each `removed` line: an id the delta did not mean to remove is put back by a new change.
 4. In a new file, write the title `# UC-W<n> <name>` and the Purpose. A Blue use case belongs in its
    White one's capability; found elsewhere, its block moves there.
-5. In `use-cases.csv`, the change's planned rows become present, and a removed use case loses its row.
-6. `make specs-project`.
+5. `make records-flip CHANGE=<id>`; in `use-cases.csv` a removed use case loses its row, deleted by hand.
+6. `make specs-project`, then `make fix-spec-links`.
 
 To retire a whole use case file, delete its folder and rows and run `make specs-project`: OpenSpec
 refuses to remove a last requirement.
@@ -79,6 +84,7 @@ refuses to remove a last requirement.
 - Grooming happens **at archive review**: fix a freshly-created spec's `Purpose` placeholder, keep
   capability names coherent, and ensure no requirement lost detail in a MODIFIED delta (a common
   pitfall — MODIFIED must carry the full updated requirement, not a fragment).
+- A planned row naming no open change is removed or claimed.
 - Brownfield changes are **delta-only**: `propose` the delta → `apply` → `archive`. Do not rewrite
   the whole spec; express the change as ADDED/MODIFIED/REMOVED/RENAMED.
 
