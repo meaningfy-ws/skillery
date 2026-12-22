@@ -372,7 +372,7 @@ test('Status line: epic-shaping shows its name and phase with no change id, also
 // ---------------------------------------------------------------- architecture, modelling, release (navigator-workflows D-1, D-3, D-4, D-5, D-6)
 const archIn = (...signals: Signal[]) => run(workflows(), read(null), skill('architecture', 3), ...signals)
 const toDomain = [write('docs/architecture/index.adoc', 3.5), write('docs/use-cases/use-case-catalogue.adoc', 4),
-  write('docs/architecture/c4-context.adoc', 5), write('docs/adr/ADR-0001-store.md', 6), write('model/core.yaml', 7)]
+  write('docs/architecture/c4-context.adoc', 5), write('docs/adr/ADR-0001-store.md', 6), write('architecture/model/core.yaml', 7)]
 
 test('Architecture to modelling: architecture walks drivers to domain; Next step names conceptual-modelling', () => {
   assert.deepEqual(where(archIn()), ['architecting', null, 'drivers'])
@@ -380,6 +380,7 @@ test('Architecture to modelling: architecture walks drivers to domain; Next step
   let s = archIn()
   toDomain.forEach((w, i) => { s = reduce(s, w); assert.equal(s.phase, phases[i], w.kind === 'FileTouched' ? w.path : '') })
   assert.equal(nextStep(s), 'conceptual-modelling')
+  assert.equal(s.gates.model?.state, 'ok')
   assert.deepEqual(keys(s), [])
 })
 
