@@ -91,7 +91,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
 
 ## 3. The scaffold
 
-- [ ] 3.1 Wire the targets and the tier row · D-5 · DEC-13 · small 15
+- [x] 3.1 Wire the targets and the tier row · D-5 · DEC-13 · small 15
   Files: `T/root/Makefile.tmpl`, `skills/assurance-profile/assets/tiers.tsv`, `TPT`
   Steps: write `test_check_specs_is_registered_by_tier`, on the model of
   `test_check_records_is_registered_by_tier`: three targets defined, `CHANGE` passed on;

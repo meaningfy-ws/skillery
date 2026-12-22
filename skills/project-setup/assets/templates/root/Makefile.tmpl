@@ -298,6 +298,19 @@ records-rdf: check-records ## Render the architecture records as Turtle
 	@ uv run python scripts/quality/render_records.py architecture \
 	  $(QUALITY_DIR)/architecture-records/records.yaml $(RECORDS_BASE) build/architecture.ttl
 
+.PHONY: specs-project specs-absorb check-specs
+
+specs-project: ## Write openspec/specs/ from the use cases in architecture/use-cases/
+	@ python3 scripts/quality/project_specs.py architecture openspec
+
+specs-absorb: ## Bring an archived change into the use cases (CHANGE=<id>)
+	@ python3 scripts/quality/project_specs.py architecture openspec --absorb "$(CHANGE)"
+
+check-specs: ## Check that openspec/specs/ is the projection of the use cases
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the specs$(END_BUILD_PRINT)"
+	@ python3 scripts/quality/project_specs.py architecture openspec --check
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The specs match the use cases$(END_BUILD_PRINT)"
+
 .PHONY: check-profile
 
 check-profile: ## Check that the enforced checks are in CHECKS and the config floors hold (quality-profile.toml)

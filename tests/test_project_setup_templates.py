@@ -1620,6 +1620,20 @@ def test_check_records_is_registered_by_tier(tmp_path, tier, in_checks):
 
 
 @needs_bash
+@pytest.mark.parametrize(
+    ("tier", "in_checks"), [("script", False), ("standard", True), ("critical", True)]
+)
+def test_check_specs_is_registered_by_tier(tmp_path, tier, in_checks):
+    _scaffold_with(tmp_path, "--assurance", tier, "--no-docs")
+    makefile = _text(tmp_path / "Makefile")
+    assert ("check-specs" in _make_list(makefile, "CHECKS")) is in_checks
+    assert "check-specs" not in _make_list(makefile, "ADVISORY")
+    script = "python3 scripts/quality/project_specs.py architecture openspec"
+    for target, mode in (("specs-project", ""), ("specs-absorb", ' --absorb "$(CHANGE)"'), ("check-specs", " --check")):
+        assert f"{script}{mode}\n" in _make_target(makefile, target) + "\n"
+
+
+@needs_bash
 def test_script_no_docs_scaffold_check_records_is_silent(tmp_path):
     _scaffold_with(tmp_path, "--assurance", "script", "--no-docs")
     schema = ROOT / "quality/architecture-records/records.yaml"
