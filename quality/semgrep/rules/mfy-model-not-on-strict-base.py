@@ -19,6 +19,11 @@ class Line(BaseModel, frozen=True):
     sku: str
 
 
+# ruleid: mfy-model-not-on-strict-base
+class Mixed(Mixin, BaseModel):
+    sku: str
+
+
 # ok: mfy-model-not-on-strict-base
 class Invoice(StrictBaseModel):
     id: str

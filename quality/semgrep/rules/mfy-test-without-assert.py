@@ -65,6 +65,26 @@ def test_assert_helper(mock):
 
 
 # ok: mfy-test-without-assert
+def test_named_check_helper():
+    _check_outcome(compute())
+
+
+# ok: mfy-test-without-assert
+def test_named_expect_helper(world):
+    expect_hit(world, compute())
+
+
+# ok: mfy-test-without-assert
+def test_named_refusal_helper(world):
+    refused(world, compute())
+
+
+# ruleid: mfy-test-without-assert
+def test_unnamed_helper(world):
+    process(world, compute())
+
+
+# ok: mfy-test-without-assert
 def helper_not_a_test():
     compute()
 

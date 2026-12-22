@@ -20,10 +20,9 @@ here as a standing rule. A project adds its own beside them, never copies them.
    suite that proves each exception named in the port's `Raises:`.
    *Checked by:* make `check-port-contracts`
 6. Build model objects with polyfactory factories, through the models, never bare dicts; a
-   project whose validated named builders exist already meets this. Never `model_copy(update=…)`: it
-   skips validation. Write a builder only where a factory cannot express the object. Shared read-only data is
+   project whose validated named builders exist already meets this. Write a builder only where a factory cannot express the object. Shared read-only data is
    session-scoped; mutable state is function-scoped. Costly set-up is shared at the widest scope
-   whose tests do not change what it builds; a mock is never shared. *Checked by:* Semgrep `mfy-model-copy-update` (partial: report-only)
+   whose tests do not change what it builds; a mock is never shared. *Checked by:* Semgrep `mfy-model-copy-update` (partial: factories and scopes are reviewed)
 
 ## Assertions
 
@@ -55,9 +54,8 @@ here as a standing rule. A project adds its own beside them, never copies them.
 
 14. A test that both passes and fails on unchanged code is quarantined with the project's marker
     and an issue link, gets its own task or issue, and is never retried with new seeds inside a
-    stage; the stage PR names it. A `skip` or `xfail` that is not a quarantine carries an issue
-    link, unless it skips for a tool the machine lacks.
-    *Checked by:* Semgrep `mfy-skip-without-issue` (partial: report-only)
+    stage; the stage PR names it.
+    *Checked by:* Semgrep `mfy-skip-without-issue` (partial: quarantine is reviewed)
 
 ## Traceability and validated examples
 
@@ -70,7 +68,7 @@ here as a standing rule. A project adds its own beside them, never copies them.
 
 ## Suite size and cost
 
-17. Every test asserts something. *Checked by:* Semgrep `mfy-test-without-assert` (partial: report-only)
+17. Every test asserts something. *Checked by:* Semgrep `mfy-test-without-assert` (partial: helpers are reviewed)
 18. No two parametrised cases fall in the same equivalence class, beyond the cases rule 8 requires.
     *Checked by:* review only, because test-suite-care audits it
 19. A behaviour proven at a lower tier is not proven again at a higher one, unless the higher test

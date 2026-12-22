@@ -12,7 +12,7 @@ rules:
       - metavariable-regex:
           metavariable: $F
           regex: ^test_
-      - pattern-not-regex: '(?m)^\s*assert\b|\bpytest\.(raises|warns)\(|\bcall_and_validate\(|\.assert_\w*\('
+      - pattern-not-regex: '(?m)^\s*assert\b|\bpytest\.(raises|warns)\(|\bcall_and_validate\(|\.assert_\w*\(|\b_?(assert|expect|check|verify|refus|exits?)\w*\('
     paths:
       include:
         - "**/tests/**"

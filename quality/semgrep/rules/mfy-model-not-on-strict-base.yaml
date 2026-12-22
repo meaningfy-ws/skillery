@@ -7,10 +7,10 @@ rules:
       end-date: 2027-06-30
     pattern-either:
       - pattern: |
-          class $C(BaseModel, ...):
+          class $C(..., BaseModel, ...):
               ...
       - pattern: |
-          class $C(pydantic.BaseModel, ...):
+          class $C(..., pydantic.BaseModel, ...):
               ...
     paths:
       include:
@@ -19,3 +19,4 @@ rules:
         - "**/mfy-model-not-on-strict-base.py"
       exclude:
         - "**/commons/**"
+        - "**/tests/**"

@@ -29,12 +29,12 @@ rules:
       - pattern: |
           try:
               ...
-          except ($X, ViolationError):
+          except (..., ViolationError, ...):
               ...
       - pattern: |
           try:
               ...
-          except ($X, $M.ViolationError):
+          except (..., $M.ViolationError, ...):
               ...
     paths:
       exclude:
