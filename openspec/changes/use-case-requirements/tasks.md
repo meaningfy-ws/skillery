@@ -10,7 +10,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
 
 ## 1. The form and the projection
 
-- [ ] 1.1 Write the INV-1 checker · D-2 · D-8 · DEC-3 · small 0
+- [x] 1.1 Write the INV-1 checker · D-2 · D-8 · DEC-3 · small 0
   Files: `FORM`
   Steps: write `test_inv1_checker_finds_breaks` (INV-1's three breaks; a valid text); red; write
   `inv1_violations(text)`.
