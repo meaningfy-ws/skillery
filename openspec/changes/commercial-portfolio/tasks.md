@@ -112,7 +112,7 @@ In `skills/contract-practice/assets/workflows/contract.workflow.json`:
 - [x] 0.1 · [ ] 0.2
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7
 - [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6
-- [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8 · [ ] 3.9 · [ ] 3.10 · [ ] 3.11 · [ ] 3.12
+- [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 3.8 · [x] 3.9 · [x] 3.10 · [ ] 3.11 · [x] 3.12
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
 
 3.6 to 3.12 need nothing from the owner's package and go in one pull request: the first run of 3.11, then 3.6 to 3.10 and 3.12 (no shared file), then the rest of 3.11; `make lint` after each. Stage 4 runs in order, after them and 0.2.
