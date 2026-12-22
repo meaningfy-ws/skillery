@@ -28,6 +28,7 @@ prose lives in `architecture/modules/architecture/pages/decisions/`.
 | `rules.csv` | Cross-cutting rule | `XC-<n>` | none |
 | `nodes.csv` | Node | `DN-<n>` | `environment` |
 | `stakeholders.csv` | Stakeholder | `SH-<n>` | `expectation` |
+| `screens.csv` | Screen of the prototype | `SC-<n>` | `serves` (use cases) |
 
 A new project ships `drivers.csv` and `decisions.csv`, each with one draft row to replace, and
 `stakeholders.csv`, `nodes.csv`, `components.csv`, `contracts.csv`, `risks.csv` and `rules.csv` with

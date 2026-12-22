@@ -126,6 +126,10 @@ slots:
     description: The White use cases a Blue use case refines.
     range: UseCase
     multivalued: true
+  serves:
+    description: The use cases a screen serves.
+    range: UseCase
+    multivalued: true
 
 classes:
   Record:
@@ -292,6 +296,19 @@ classes:
             refines:
               value_presence: ABSENT
 
+  Screen:
+    is_a: Record
+    description: A screen of the prototype.
+    slots:
+      - serves
+    slot_usage:
+      id:
+        pattern: '^SC-[0-9]+$'
+      serves:
+        required: true
+        minimum_cardinality: 1
+        pattern: '^UC-(W[0-9]+|B[0-9]+\.[0-9]+)$'
+
   Records:
     tree_root: true
     description: All the records of a project, one list per kind.
@@ -330,5 +347,9 @@ classes:
         inlined_as_list: true
       stakeholders:
         range: Stakeholder
+        multivalued: true
+        inlined_as_list: true
+      screens:
+        range: Screen
         multivalued: true
         inlined_as_list: true

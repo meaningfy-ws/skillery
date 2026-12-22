@@ -28,6 +28,7 @@ ROOT_SLOTS = {
     "rules.csv": "rules",
     "nodes.csv": "nodes",
     "stakeholders.csv": "stakeholders",
+    "screens.csv": "screens",
 }
 
 

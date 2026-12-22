@@ -40,7 +40,7 @@ restate.
 |---|---|---|
 | Required behaviour as use cases, each named by a `use-cases.csv` row; OpenSpec reads them through `openspec/specs/` | `architecture/use-cases/` | `architecture` |
 | Required behaviour as SHALL statements and scenarios that no row names as a use case | `openspec/specs/` | `spec-stewardship` |
-| Stakeholders, drivers, ADRs, contracts, components, nodes, standing risks, debts and threats, cross-cutting rules: the record tables, `make check-records`; C4 views | the architecture records | `architecture` |
+| Stakeholders, drivers, ADRs, contracts, components, nodes, screens, standing risks, debts and threats, cross-cutting rules: the record tables, `make check-records`; C4 views | the architecture records | `architecture` |
 | Terms, the model's invariants | the model | `conceptual-modelling` |
 | Work in flight | `openspec/changes/` | `epic-planning` |
 | A change's risks (`RISK-n`) and invariants | the PLAN | `epic-planning` |

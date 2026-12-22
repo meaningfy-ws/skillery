@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "skills/project-setup/assets/templates/quality/check_records.py"
@@ -352,6 +353,16 @@ def test_unreadable_readers_list_exits_2(tmp_path):
     assert len(result.stderr.strip().splitlines()) == 1
 
 
+def test_schema_without_class_is_setup_error(tmp_path):
+    data = yaml.safe_load(SCHEMA.read_text(encoding="utf-8"))
+    del data["classes"]["Risk"], data["classes"]["Records"]["attributes"]["risks"]
+    schema = tmp_path / "records.yaml"
+    schema.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+    result = run(FIXTURE, schema=schema)
+    assert result.returncode == 2
+    assert result.stdout == "" and len(result.stderr.strip().splitlines()) == 1
+
+
 def test_missing_schema_exits_2(tmp_path):
     result = run(FIXTURE, schema=tmp_path / "none.yaml")
     assert result.returncode == 2
@@ -419,7 +430,8 @@ def unclaimed(*records: tuple[str, str]) -> list[str]:
 
 
 def all_of_add_rate_limit() -> list[str]:
-    return unclaimed(("drivers.csv", "DR-2"), ("drivers.csv", "DR-7"), ("use-cases.csv", "UC-B1.2"))
+    return unclaimed(("drivers.csv", "DR-2"), ("drivers.csv", "DR-7"), ("use-cases.csv", "UC-B1.2"),
+                     ("screens.csv", "SC-2"))
 
 
 def archive(changes: Path, name: str) -> None:
@@ -481,6 +493,57 @@ def test_claimed_rule_needs_the_folder(tmp_path):
     shutil.rmtree(changes)
     for result in (run(arch), run_claimed(arch, changes)):
         assert (result.stdout, result.stderr, result.returncode) == ("", "", 0)
+
+
+# --- screen rows (product-discovery D-1, INV-3) --------------------------------------------------
+
+
+def screen(record: str = "SC-1", **cells) -> dict:
+    return {"id": record, "title": "The request list", "status": "draft", "realised_by": "", "read_by": "",
+            "read_on": "", "confirmation_strength": "reviewed", "confirmation": "The user read the screen.",
+            "serves": "UC-W1", **cells}
+
+
+def with_screens(tmp_path: Path, *rows: dict) -> Path:
+    """A copy of the sample whose screen table holds exactly these rows."""
+    arch = copy_set(tmp_path)
+    write_rows(arch, "screens.csv", *rows)
+    return arch
+
+
+def test_screen_passes(tmp_path):
+    assert_passes(with_screens(tmp_path, screen(serves="UC-W1 UC-B1.1")))
+
+
+def test_screen_wrong_id_fails(tmp_path):
+    assert_fails(with_screens(tmp_path, screen("S-1")), ("screens.csv", "S-1", "id"))
+
+
+def test_screen_unknown_use_case_fails(tmp_path):
+    arch = with_screens(tmp_path, screen(), screen("SC-2", serves="UC-W9"))
+    assert_fails(arch, ("screens.csv", "SC-2", "serves"))
+
+
+@pytest.mark.parametrize("cell", ["", "   "], ids=["empty", "spaces"])
+def test_screen_without_use_case_fails(tmp_path, cell):
+    assert_fails(with_screens(tmp_path, screen("SC-3", serves=cell)), ("screens.csv", "SC-3", "serves"))
+
+
+def test_screen_scenario_id_fails(tmp_path):
+    assert_fails(with_screens(tmp_path, screen(serves="UC-W1.S2")), ("screens.csv", "SC-1", "serves"))
+
+
+def test_screen_missing_use_case_table_fails(tmp_path):
+    arch = with_screens(tmp_path, screen())
+    table(arch, "use-cases.csv").unlink()
+    assert ("screens.csv", "SC-1", "serves") in lines(run(arch))
+
+
+def test_screen_deleted_use_case_fails(tmp_path):
+    arch = with_screens(tmp_path, screen(serves="UC-B1.1"))
+    header, rows = read_table(arch, "use-cases.csv")
+    write_table(arch, "use-cases.csv", header, [row for row in rows if row["id"] != "UC-B1.1"])
+    assert_fails(arch, ("screens.csv", "SC-1", "serves"))
 
 
 # --- new record kinds and relations (architecture-coverage) --------------------------------------
