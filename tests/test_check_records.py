@@ -9,6 +9,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "skills/project-setup/assets/templates/quality/check_records.py"
 SCHEMA = ROOT / "quality/architecture-records/records.yaml"
@@ -56,6 +58,7 @@ def write_table(arch: Path, name: str, header: list[str], rows: list[dict]) -> N
 def change(arch: Path, name: str, record: str, **cells) -> None:
     """Set cells on the first row with this id (a value None adds nothing: use '')."""
     header, rows = read_table(arch, name)
+    header += [column for column in cells if column not in header]
     for row in rows:
         if row["id"] == record:
             row.update(cells)
@@ -461,3 +464,99 @@ def test_claimed_rule_needs_the_folder(tmp_path):
     shutil.rmtree(changes)
     for result in (run(arch), run_claimed(arch, changes)):
         assert (result.stdout, result.stderr, result.returncode) == ("", "", 0)
+
+
+# --- new record kinds and relations (architecture-coverage) --------------------------------------
+
+
+def new_row(record: str, **cells) -> dict:
+    base = {"id": record, "title": "A new row", "status": "draft", "confirmation_strength": "checked",
+            "confirmation": "make test-new"}
+    return {**base, **cells}
+
+
+def write_rows(arch: Path, name: str, *rows: dict) -> None:
+    write_table(arch, name, list(rows[0]), list(rows))
+
+
+def with_targets(tmp_path: Path) -> Path:
+    """A copy of the sample with one row in each new table."""
+    arch = copy_set(tmp_path)
+    write_rows(arch, "nodes.csv", new_row("DN-1", environment="production"))
+    return arch
+
+
+def assert_fails(arch: Path, *expected: tuple[str, str, str]) -> None:
+    result = run(arch)
+    assert (lines(result), result.returncode) == (list(expected), 1)
+
+
+def assert_passes(arch: Path) -> None:
+    result = run(arch)
+    assert (result.stdout, result.stderr, result.returncode) == ("", "", 0)
+
+
+# (table, record, relation slot, an id a row carries, an id no row carries)
+NEW_RELATIONS = [
+    ("components.csv", "C-1", "runs_on", "DN-1", "DN-9"),
+]
+
+
+@pytest.mark.parametrize(("name", "record", "slot", "carried", "missing"), NEW_RELATIONS,
+                         ids=[case[2] for case in NEW_RELATIONS])
+def test_new_relation_dangling_fails(tmp_path, name, record, slot, carried, missing):
+    arch = with_targets(tmp_path)
+    change(arch, name, record, **{slot: carried})
+    assert_passes(arch)
+    change(arch, name, record, **{slot: f"{carried} {missing}"})
+    assert_fails(arch, (name, record, slot))
+
+
+def test_empty_relation_cells_pass(tmp_path):
+    arch = with_targets(tmp_path)
+    for name, record, slot, _, _ in NEW_RELATIONS:
+        change(arch, name, record, **{slot: ""})
+    assert_passes(arch)
+
+
+def test_node_without_environment_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    write_rows(arch, "nodes.csv", new_row("DN-1"))
+    assert_fails(arch, ("nodes.csv", "DN-1", "environment"))
+
+
+# (table, a row with one blank cell, that cell's field)
+BLANK_CELLS = [("nodes.csv", new_row("DN-1", environment=" "), "environment")]
+
+
+@pytest.mark.parametrize(("name", "row", "field"), BLANK_CELLS, ids=[case[2] for case in BLANK_CELLS])
+def test_blank_cell_fails(tmp_path, name, row, field):
+    arch = copy_set(tmp_path)
+    write_rows(arch, name, row)
+    assert_fails(arch, (name, row["id"], field))
+
+
+BAD_IDS = [("nodes.csv", new_row("N-1", environment="production"))]
+
+
+@pytest.mark.parametrize(("name", "row"), BAD_IDS, ids=[case[1]["id"] for case in BAD_IDS])
+def test_new_kind_id_form_fails(tmp_path, name, row):
+    arch = copy_set(tmp_path)
+    write_rows(arch, name, row)
+    assert_fails(arch, (name, row["id"], "id"))
+
+
+def test_deleted_node_fails(tmp_path):
+    arch = with_targets(tmp_path)
+    change(arch, "components.csv", "C-1", runs_on="DN-1")
+    assert_passes(arch)
+    write_table(arch, "nodes.csv", read_table(arch, "nodes.csv")[0], [])
+    assert_fails(arch, ("components.csv", "C-1", "runs_on"))
+
+
+def test_replaced_node_table_fails(tmp_path):
+    arch = with_targets(tmp_path)
+    change(arch, "components.csv", "C-1", runs_on="DN-1")
+    assert_passes(arch)
+    write_rows(arch, "nodes.csv", new_row("DN-2", environment="production"))
+    assert_fails(arch, ("components.csv", "C-1", "runs_on"))

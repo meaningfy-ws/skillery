@@ -14,7 +14,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
 
 ## 1. The records
 
-- [ ] 1.1 Check nodes and `runs_on` · D-1 · D-2 · DEC-3 · small 31
+- [x] 1.1 Check nodes and `runs_on` · D-1 · D-2 · DEC-3 · small 31
   Files: `Y`, `Q/check_records.py`, `TC`
   Steps: `SCH#nodes`; `test_new_relation_dangling_fails` (case `runs_on`), `test_empty_relation_cells_pass`,
   `test_node_without_environment_fails`, `test_blank_cell_fails` (`environment`),
