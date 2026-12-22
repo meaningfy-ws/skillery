@@ -1,0 +1,48 @@
+"""Text invariants of mutation-on-changed-code (design.md D-4, D-5; INV-3, INV-4).
+
+T-1 the tester's brief, T-2 the ledger, T-3 the ADQ reason, T-4 measuring.md.
+"""
+
+from pathlib import Path
+
+SKILLS = Path(__file__).resolve().parent.parent / "skills"
+BRIEFS = SKILLS / "epic-delivery" / "references" / "team-and-briefs.md"
+
+
+def _section(path, heading):
+    """The text under a `## ` heading, up to the next one."""
+    return path.read_text(encoding="utf-8").split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0]
+
+
+def test_tester_brief_holds_the_mutation_step():
+    section = _section(BRIEFS, "Adversarial tester")
+    brief = [line for line in section.splitlines() if line.startswith(">")]
+    added = [line for line in brief if "mutat" in line.lower() or "beartype" in line or "survivor" in line]
+    assert len(added) <= 4
+    assert all(len(line) <= 200 for line in added), [len(line) for line in added]
+    text = " ".join(line.removeprefix("> ") for line in added)
+    for rule in (
+        # when (DEC-1, DEC-4, INV-4)
+        'only `tier = "critical"`',
+        "no profile = Standard",
+        "`mutation` not `off`",
+        "after the riskiest task",
+        "MEDIUM: if a `D-n` asks",
+        "make mutate-changed BASE=<base> HEAD=<head>",
+        "brief's range ends",
+        # the count line, or why there is none
+        "stderr line as printed",
+        "`mutation: no, <reason>`",
+        "a condition or `make` fails",
+        "undecided, untested, or 0 killed and 0 survived",
+        # one row per survivor, one ending each (INV-3)
+        "A row per survivor",
+        "`<file:line> <mutant>: killed <test>`",
+        "`equivalent: <reason>`",
+        "`open`",
+        ".gates/<stage>-mutation.txt",
+        "path, 3 counts, open rows",
+        "`test-suite-care` `references/measuring.md`",
+    ):
+        assert rule in text, rule
+    assert "lead reads the rows file and returns a report with a missing row, ending or reason" in section
