@@ -29,7 +29,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   Files: `Y`, `Q/check_records.py`, `TC`
   Steps: `SCH#guard`; case `guarded_by`.
   Impact: IC
-- [ ] 1.4 Accept `kind`, `priority` and `measure`, still optional · D-2 · DEC-4 · DEC-8 · small 24
+- [x] 1.4 Accept `kind`, `priority` and `measure`, still optional · D-2 · DEC-4 · DEC-8 · small 24
   Files: `Y`, `TC`
   Steps: `SCH#risk-columns`; `test_risk_kind_fails` (`issue`), `test_priority_form_fails` (`0` on RK-1 and
   on DR-5), case `measure` of `test_blank_cell_fails`.

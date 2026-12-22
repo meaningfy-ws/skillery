@@ -529,14 +529,36 @@ def test_node_without_environment_fails(tmp_path):
 
 
 # (table, a row with one blank cell, that cell's field)
-BLANK_CELLS = [("nodes.csv", new_row("DN-1", environment=" "), "environment")]
+BLANK_CELLS = [
+    ("nodes.csv", new_row("DN-1"), "environment"),
+    ("risks.csv", new_row("RK-1", kind="risk"), "measure"),
+]
 
 
 @pytest.mark.parametrize(("name", "row", "field"), BLANK_CELLS, ids=[case[2] for case in BLANK_CELLS])
 def test_blank_cell_fails(tmp_path, name, row, field):
     arch = copy_set(tmp_path)
-    write_rows(arch, name, row)
+    write_rows(arch, name, {**row, field: "filled"})
+    assert_passes(arch)
+    write_rows(arch, name, {**row, field: " "})
     assert_fails(arch, (name, row["id"], field))
+
+
+def test_risk_kind_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    change(arch, "risks.csv", "RK-1", kind="debt")
+    assert_passes(arch)
+    change(arch, "risks.csv", "RK-1", kind="issue")
+    assert_fails(arch, ("risks.csv", "RK-1", "kind"))
+
+
+@pytest.mark.parametrize(("name", "record"), [("risks.csv", "RK-1"), ("drivers.csv", "DR-5")])
+def test_priority_form_fails(tmp_path, name, record):
+    arch = copy_set(tmp_path)
+    change(arch, name, record, priority="12")
+    assert_passes(arch)
+    change(arch, name, record, priority="0")
+    assert_fails(arch, (name, record, "priority"))
 
 
 def test_stakeholder_needs_no_expectation(tmp_path):

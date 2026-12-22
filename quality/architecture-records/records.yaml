@@ -33,6 +33,12 @@ enums:
       L2:
       L3:
       L4:
+  RiskKind:
+    description: What a row of the risk table is.
+    permissible_values:
+      risk:
+      debt:
+      threat:
 
 slots:
   id:
@@ -74,6 +80,15 @@ slots:
     description: The cross-cutting rules that guard access to the contract.
     range: CrossCuttingRule
     multivalued: true
+  kind:
+    description: Whether the row is a risk, a debt or a threat.
+    range: RiskKind
+  priority:
+    description: A positive integer, 1 the highest.
+    pattern: '^[1-9][0-9]*$'
+  measure:
+    description: What is done about it, or why it is accepted.
+    pattern: '\S'
   level:
     description: The C4 level the decision belongs to.
     range: Level
@@ -147,6 +162,7 @@ classes:
       - source
       - shapes
       - owned_by
+      - priority
     slot_usage:
       id:
         pattern: '^DR-[0-9]+$'
@@ -209,7 +225,11 @@ classes:
 
   Risk:
     is_a: Record
-    description: A standing risk the design carries.
+    description: A standing risk, debt or threat the design carries.
+    slots:
+      - kind
+      - priority
+      - measure
     slot_usage:
       id:
         pattern: '^RK-[0-9]+$'
