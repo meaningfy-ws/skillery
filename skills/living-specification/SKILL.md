@@ -13,18 +13,18 @@ metadata:
 
 # Living Specification
 
-Corrects two mistakes: a fact written in three places that drift apart, and an artefact an agent
-derived that is treated as true before its owner has read it.
+Corrects two mistakes: a fact written in three places that drift apart, and an agent-derived
+artefact treated as true before its owner has read it.
 
 ## Quick Start
 
 "Customers may give a nickname", a SMALL shape. Consulted: DR-1 to DR-3, ADR-0001 to ADR-0004, the
 L2 view, the `customer` schema. Questions 1 and 2 are no, question 3 is yes.
 
-1. Write to `inputs/qa.md`: `fit: 3 · development, ride-along · consulted: DR-1..3, ADR-0001..0004, L2, customer`.
+1. In `inputs/qa.md`: `fit: 3 · development, ride-along · consulted: DR-1..3, ADR-0001..0004, L2, customer`.
 2. Under What Changes in `proposal.md`: "`customer` schema: optional `nickname` slot, ride-along".
 
-An architect derives UC-W1 to UC-W3 from the owner's story. No PLAN cites them until
+An architect derives UC-W1 to UC-W3 from the owner's story. No PLAN cites them before
 `read-back: UC-W1, UC-W2, UC-W3 · the owner · 2026-12-21` is in the deriving change's `inputs/qa.md`.
 
 ## Rules
@@ -39,13 +39,13 @@ restate.
 | Kind of fact | Home | Owner |
 |---|---|---|
 | Required behaviour as SHALL statements and scenarios | `openspec/specs/` | `spec-stewardship` |
-| Required behaviour as use cases; drivers, ADRs, C4 views, contracts, the catalogue | the architecture records | `architecture` |
+| Required behaviour as use cases; drivers, ADRs, contracts, components, risks, cross-cutting rules: seven record tables, `make check-records`; C4 views | the architecture records | `architecture` |
 | Terms, the model's invariants | the model | `conceptual-modelling` |
 | Work in flight | `openspec/changes/` | `epic-planning` |
 | Risks, a PLAN's invariants | the PLAN | `epic-planning` |
 | Orientation | `openspec/config.yaml` `context:`; a memory file is a pointer index | `spec-stewardship`, `project-setup` |
 
-Say only what is true today: a later EPIC may move a home.
+Say only what is true today; a later EPIC may move a home.
 
 ### The four lifetimes
 
@@ -65,13 +65,11 @@ and names the change that realises it. Present: true now. Marking planned versus
 An artefact an agent derived from the owner's story is draft until its reader has read it. Record
 one line in the deriving change's `inputs/qa.md`: `read-back: <artefact or ids> · <reader> · <date>`.
 A PLAN cites no draft under Records touched. For the model, `conceptual-modelling`'s domain-expert
-review counts as the reading. Show the draft as `live-conversation`'s confirmation. Who verifies and
-who validates is `test-strategy`'s.
+review counts as the reading. Show the draft as `live-conversation`'s confirmation.
 
 ### Fit test and ride-along
 
-At intake, and on each requirement a round brings, the fit test asks four questions in order and
-stops at the first yes:
+At intake and on each new requirement, ask in order, stopping at the first yes:
 
 1. Does it contradict a driver or an accepted ADR, or need a new container or external system in the
    C4 views? An architecture shape first.
@@ -86,8 +84,8 @@ drivers, ADRs or C4 views writes `consulted: none`. An answer of architecture or
 that shape its own EPIC, named in `Starts after:`.
 
 A ride-along adds an optional field, slot or contract field, removes nothing, narrows no range and
-makes no slot required. It is declared under What Changes in `proposal.md`, marked ride-along, with
-no **BREAKING** mark. Any other model or contract change gets its own shape first.
+makes no slot required. Declare it under What Changes in `proposal.md`, marked ride-along, no
+**BREAKING** mark. Any other model or contract change gets its own shape first.
 
 ### Common mistakes
 
@@ -96,7 +94,7 @@ no **BREAKING** mark. Any other model or contract change gets its own shape firs
 | Stating a target home | It may be cut or re-shaped | State today's home and its owner |
 | Restating verify and validate | Two copies drift | Cite `test-strategy` |
 | Making room by deleting a rule from a full skill | The rule is lost | Cut text stated twice |
-| Recording a read-back as a field in the artefact | The artefact is not the record | One `read-back:` line in `inputs/qa.md` |
+| Recording a read-back as a field in the artefact (a record row's `read_by` and `read_on` excepted) | The artefact is not the record | One `read-back:` line in `inputs/qa.md` |
 
 ## Before you hand over
 
