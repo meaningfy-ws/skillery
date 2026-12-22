@@ -300,27 +300,62 @@ MODES = {"project": (), "check": ("--check",), "absorb": ("--absorb", "c"),
          "absorb-another": ("--absorb", "other"), "absorb-open": ("--absorb", "open")}
 
 
+CASES = list(itertools.product(USE_CASES, COPIES, [True, False]))
+
+
+def lay_case(root: Path, name: str, use_case: str | None, spec: tuple | None) -> None:
+    body, origin = spec or (None, False)
+    lay(root, use_case, body if spec is None or origin is False else marked(name, body, origin), name)
+
+
+def assert_nothing_lost(before: dict, after: dict, name: str, case: tuple, absorbing: bool) -> None:
+    """INV-3 for one folder; `absorbing` says this run absorbs a change that names it."""
+    use_case, spec, row = case
+    body, origin = spec or (None, False)
+    absorbable = absorbing and body is not None and body != use_case and (
+        origin == use_case if use_case is not None else origin is False and row)
+    if after.get(source(name)) != before.get(source(name)):
+        assert absorbable and after[source(name)] == body.encode(), (name, case)
+    accounted = body == use_case or body == origin
+    if body is not None and not accounted and after.get(copy(name)) != before[copy(name)]:
+        assert after.get(source(name)) == body.encode(), (name, case)
+
+
+def run_over(root: Path, mode: str) -> tuple[dict, dict]:
+    """The project before and after one run of this mode, which must not end in a setup error."""
+    put(root, "openspec/changes/open/proposal.md", "still open\n")
+    before = snapshot(root)
+    result = run(root, *MODES[mode])
+    assert result.returncode in (0, 1), result.stderr
+    after = snapshot(root)
+    if mode in ("check", "absorb-open"):
+        assert after == before
+    return before, after
+
+
 @pytest.mark.parametrize("mode", MODES)
 def test_no_command_loses_text(tmp_path, mode):
-    """INV-3 over every use case, copy and row."""
-    for number, (use_case, spec, row) in enumerate(itertools.product(USE_CASES, COPIES, [True, False])):
+    """INV-3 over every use case, copy and row, one folder in the project."""
+    for number, case in enumerate(CASES):
         root = tmp_path / str(number)
-        body, origin = spec or (None, False)
-        lay(root, use_case, body if spec is None or origin is False else marked("a", body, origin))
+        use_case, spec, row = case
+        lay_case(root, "a", use_case, spec)
         name_rows(root, "a" if row else "elsewhere")
         archived(root, "c", "a")
         archived(root, "other", "b")
-        put(root, "openspec/changes/open/proposal.md", "still open\n")
-        before = snapshot(root)
-        run(root, *MODES[mode])
-        after = snapshot(root)
-        case = (use_case, spec, row)
-        absorbable = mode == "absorb" and body is not None and body != use_case and (
-            origin == use_case if use_case is not None else origin is False and row)
-        if after.get(source("a")) != before.get(source("a")):
-            assert absorbable and after[source("a")] == body.encode(), case
-        accounted = body == use_case or body == origin
-        if body is not None and not accounted and after.get(copy("a")) != before[copy("a")]:
-            assert after.get(source("a")) == body.encode(), case
-        if mode in ("check", "absorb-open"):
-            assert after == before, case
+        before, after = run_over(root, mode)
+        assert_nothing_lost(before, after, "a", case, mode == "absorb")
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_no_command_loses_text_across_folders(tmp_path, mode):
+    """INV-3's bulk path: every case is a folder of one project, inside and outside the change."""
+    folders = {f"{side}-{number}": case for side in ("in", "out") for number, case in enumerate(CASES)}
+    for name, (use_case, spec, _) in folders.items():
+        lay_case(tmp_path, name, use_case, spec)
+    name_rows(tmp_path, *(name for name, (_, _, row) in folders.items() if row))
+    archived(tmp_path, "c", *(name for name in folders if name.startswith("in-")))
+    archived(tmp_path, "other", "b")
+    before, after = run_over(tmp_path, mode)
+    for name, case in folders.items():
+        assert_nothing_lost(before, after, name, case, mode == "absorb" and name.startswith("in-"))

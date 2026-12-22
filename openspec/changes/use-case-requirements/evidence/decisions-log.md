@@ -93,3 +93,4 @@
 2026-12-22 · stage 1 · D-12 · a header has a `UC-` id when any heading (title, requirement or scenario) starts with `UC-` · undo: narrow `UC_HEADER` to requirement headings
 2026-12-22 · stage 1 · D-13 · `--absorb ""` exits 2 with the CHANGE message (with no argument at all: usage, exit 2), so task 3.1's Makefile target must pass `"$(CHANGE)"` quoted · undo: treat an absent argument as empty in `main`
 2026-12-22 · stage 1 · D-14 · review under the floor: four warnings (C1, C2, C3, D1), none Critical, not fixed, listed in https://github.com/meaningfy-ws/skillery/issues/836 · undo: fix them from the issue in a later change
+2026-12-22 · stage 1 · D-15 · checker finding accepted (verdict fail, one finding): INV-3's bulk path had no test; `test_no_command_loses_text_across_folders` runs every case as folders of one project, inside and outside the change, in every mode; no code change · undo: delete that test
