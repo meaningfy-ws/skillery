@@ -12,7 +12,7 @@ D-10 to D-21 (evidence/decisions-log.md, Delivery decisions). D-21 is the stage 
 none
 
 ## Next
-The close, step one: the acceptance report (`evidence/acceptance-report.md`) and the close PR `docs: use-case-requirements acceptance report`, which the lead never merges.
+Awaiting the owner's accept or reject of the close PR `docs: use-case-requirements acceptance report`, which the lead never merges.
 
 ## Prompt
-On feature/use-case-requirements: Start on sonnet (guardrails §5). Act as the team lead. Run the close of openspec/changes/use-case-requirements from handover.md: the acceptance report and the close PR.
+On feature/use-case-requirements: Start on sonnet (guardrails §5). Act as the team lead. When the owner answers the close PR of openspec/changes/use-case-requirements, follow The close: accept or reject.
