@@ -90,7 +90,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   Steps: `TXT#page-sections`; `test_page_includes_are_shipped` (the eight includes in that order,
   `rules.csv` last, each a shipped file, no typed row); `test_scaffold_ships_the_included_tables`.
   Impact: as 2.1
-- [ ] 2.5 State the records rule in the `architecture` skill · D-5 · DEC-6 · DEC-9 · RISK-5 · small 5
+- [x] 2.5 State the records rule in the `architecture` skill · D-5 · DEC-6 · DEC-9 · RISK-5 · small 5
   Files: `skills/architecture/SKILL.md`, `TX`
   Steps: `TXT#architecture-skill`, cut 1 with it; `test_skill_names_the_record_kinds_and_the_risk_rule`.
   Impact: none, prose
