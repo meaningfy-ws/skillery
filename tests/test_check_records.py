@@ -564,6 +564,51 @@ def test_risk_kind_fails(tmp_path):
     assert_passes(arch)
     change(arch, "risks.csv", "RK-1", kind="issue")
     assert_fails(arch, ("risks.csv", "RK-1", "kind"))
+    change(arch, "risks.csv", "RK-1", kind="")
+    assert_fails(arch, ("risks.csv", "RK-1", "kind"))
+
+
+# cells that put a row at each status the risk rule binds
+BOUND_STATUS = {"present": {"status": "present", "read_by": "Maria Ionescu", "read_on": "2026-12-21"}}
+BOUND_STATUS["planned"] = {**BOUND_STATUS["present"], "status": "planned", "realised_by": "add-rate-limit"}
+
+
+@pytest.mark.parametrize("status", BOUND_STATUS)
+@pytest.mark.parametrize("field", ["priority", "measure"])
+def test_present_risk_needs_priority_and_measure(tmp_path, status, field):
+    arch = copy_set(tmp_path)
+    change(arch, "risks.csv", "RK-1", **BOUND_STATUS[status])
+    assert_passes(arch)
+    change(arch, "risks.csv", "RK-1", **{field: ""})
+    assert_fails(arch, ("risks.csv", "RK-1", field))
+
+
+def test_draft_risk_needs_neither(tmp_path):
+    arch = copy_set(tmp_path)
+    change(arch, "risks.csv", "RK-1", status="draft", priority="", measure="")
+    assert_passes(arch)
+
+
+def test_appended_risk_without_priority_fails(tmp_path):
+    arch = copy_set(tmp_path)
+    append(arch, "risks.csv", **new_row("RK-2", kind="debt", measure="Accepted", **BOUND_STATUS["present"]))
+    assert_fails(arch, ("risks.csv", "RK-2", "priority"))
+
+
+def test_appended_risks_without_priority_fail(tmp_path):
+    arch = copy_set(tmp_path)
+    append(arch, "risks.csv", **new_row("RK-2", kind="debt", measure="Accepted", **BOUND_STATUS["present"]))
+    append(arch, "risks.csv", **new_row("RK-3", kind="threat", measure="Accepted", **BOUND_STATUS["planned"]))
+    assert_fails(arch, ("risks.csv", "RK-2", "priority"), ("risks.csv", "RK-3", "priority"))
+
+
+@pytest.mark.parametrize(("status", "fields"), [("present", ["kind", "measure", "priority"]), ("draft", ["kind"])])
+def test_old_risk_table_fails(tmp_path, status, fields):
+    arch = copy_set(tmp_path)
+    write_rows(arch, "risks.csv", new_row("RK-1", **{**BOUND_STATUS["present"], "status": status}))
+    result = run(arch)
+    assert result.returncode == 1
+    assert sorted(lines(result)) == [("risks.csv", "RK-1", field) for field in fields]
 
 
 @pytest.mark.parametrize(("name", "record"), [("risks.csv", "RK-1"), ("drivers.csv", "DR-5")])

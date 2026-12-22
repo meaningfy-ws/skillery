@@ -83,6 +83,7 @@ slots:
   kind:
     description: Whether the row is a risk, a debt or a threat.
     range: RiskKind
+    required: true
   priority:
     description: A positive integer, 1 the highest.
     pattern: '^[1-9][0-9]*$'
@@ -245,6 +246,18 @@ classes:
     slot_usage:
       id:
         pattern: '^RK-[0-9]+$'
+    rules:
+      - description: A planned or present row has a priority and a measure.
+        preconditions:
+          slot_conditions:
+            status:
+              equals_string_in: [planned, present]
+        postconditions:
+          slot_conditions:
+            priority:
+              required: true
+            measure:
+              required: true
 
   CrossCuttingRule:
     is_a: Record

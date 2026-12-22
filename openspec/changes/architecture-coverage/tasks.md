@@ -51,7 +51,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   moves to `rules.csv`, "row 2", same assertion: it still proves that a surplus cell fails, in `make test`.
   Keep: RK-1 cites no decision; two existing tests expect only DR-2 to cite ADR-0001.
   Impact: `F` is read by `TC`, `TR`
-- [ ] 1.8 Require `kind`, and priority and measure once planned · D-2 · DEC-4 · small 14
+- [x] 1.8 Require `kind`, and priority and measure once planned · D-2 · DEC-4 · small 14
   Files: `Y`, `TC`
   Steps: `SCH#risk-rule`; `test_present_risk_needs_priority_and_measure` (present and planned),
   `test_appended_risk_without_priority_fails`, `test_appended_risks_without_priority_fail`,
