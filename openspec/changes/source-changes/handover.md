@@ -11,7 +11,7 @@ D-1, D-2 (evidence/decisions-log.md, Delivery decisions). Findings under the flo
 none
 
 ## Next
-Stage 3, task 3.1. Read first: tasks.md §3, design.md D-6 and D-7, specs/source-changes/spec.md.
+Stage 3, task 3.1. Read first: tasks.md §3, design.md (the fit check and the wiring), specs/source-changes/spec.md.
 
 ## Prompt
 On feature/source-changes: Start on sonnet (guardrails §5). Act as the roadmap lead. Deliver stage 3 of openspec/changes/source-changes from handover.md.
