@@ -10,6 +10,8 @@ those files of a change the branch archived holds a line with a decision id (DEC
 and the finding's path.
 Every file under architecture/, and each file a present row of a records table names, is a source file:
 `source changed` lifts only from the branch's own lines, the ones it added or archived.
+A present row rewritten in a records table lifts only by an own line with the path, the row's id and
+"wording only".
 Exit codes: 0 clean or all lifted, 1 an unlifted finding, 2 the repository cannot be read.
 """
 import ast
@@ -38,6 +40,10 @@ SOURCE = "architecture/"
 TABLES = "architecture/modules/architecture/examples"
 DECISIONS = f"{TABLES}/decisions.csv"
 SOURCE_CHANGED = "source changed"
+REWRITTEN = "present record rewritten"
+OWN_ONLY = (SOURCE_CHANGED, REWRITTEN)
+META = ("status", "realised_by", "read_by", "read_on")
+WORDING = re.compile(r"\bwording only\b")
 REGISTRY = "scripts/quality/assurance-tiers.tsv"
 CONTRACTS = ("require", "ensure", "invariant", "model_validator", "field_validator")
 SUPPRESSIONS = ("# noqa", "# type: ignore", "# pragma: no cover", "# nosemgrep", "# fermut: ignore")
@@ -130,6 +136,49 @@ def named_files(tables):
             for path, (_header, rows) in tables.items() if path != DECISIONS
             for _line, row in rows
             if row.get("status") == "present" and row.get("file") and not row["file"].startswith("https://")}
+
+
+def rows_by_id(rows):
+    out = {}
+    for line, row in rows:
+        out.setdefault(row.get("id"), []).append((line, row))
+    return out
+
+
+def record_findings(path, old, new, archived, pages):
+    """The present rows of a records table the tree rewrites: [(line, what)]. archived holds the ids
+    of the archived changes; pages is {page file: id} of the present ADRs of the base."""
+    if old == new or old is None or not path.endswith(".csv") or PurePosixPath(path).parent.as_posix() != TABLES:
+        return []
+    base = table(old)
+    if not base:
+        return []
+    tree = table(new) if new is not None else (base[0], [])
+    if not tree:
+        raise Unreadable(f"{path}: cannot parse")
+    columns = [column for column in base[0] if column not in META]
+
+    def text(row):
+        return tuple(row.get(column, "") for column in columns)
+
+    found, after = [], rows_by_id(tree[1])
+    for ident, was in rows_by_id(base[1]).items():
+        held = [line for line, row in was if row.get("status") == "present"]
+        if not held:
+            continue
+        allowed = {text(row) for _line, row in was if row.get("status") == "present"
+                   or row.get("status") == "planned" and row.get("realised_by") in archived}
+        now = after.get(ident, [])
+        present = [(line, row) for line, row in now if row.get("status") == "present"]
+        if present:
+            line = next((line for line, row in present if text(row) not in allowed), None)
+        elif now:
+            line = now[0][0]
+        else:
+            line = held[0] if path == DECISIONS else None
+        if line is not None:
+            found.append((line, f"{REWRITTEN}: {ident}"))
+    return sorted(found)
 
 
 def findings(path, old, new, registry=None, named=()):
@@ -256,18 +305,32 @@ def decode(data):
         return data.decode("latin-1")
 
 
-def decision(text, path):
-    """The decision id of a line that lifts a finding on this path, or None."""
-    found = DECISION.search(text) if holds(text, path) else None
-    return found.group() if found else None
+def decision(text, path, what):
+    """The decision id of a line that lifts this finding, or None. A rewritten record also needs its
+    id and "wording only", and its own id is no decision id."""
+    kind, _, ident = what.partition(": ")
+    if not holds(text, path):
+        return None
+    if kind == REWRITTEN and not (holds(text, ident) and WORDING.search(text)):
+        return None
+    return next((found for found in DECISION.findall(text) if kind != REWRITTEN or found != ident), None)
+
+
+def reason(what):
+    """What to do about a finding that no line lifts."""
+    kind, _, ident = what.partition(": ")
+    if kind == REWRITTEN:
+        return f'plan a row beside it, or name this path, {ident} and "wording only" in one decision line'
+    return "no decision line names this path"
 
 
 def lift(found, lines, own=()):
     """Per finding (path, line, what[, given id]): the given id, else the decision id of the first line
-    that lifts it. A source finding lifts from own, the branch's own lines; any other from lines."""
+    that lifts it. A source or record finding lifts from own, the branch's own lines; any other from
+    lines."""
     return [(given or [None])[0]
-            or next((ident for text in (own if what == SOURCE_CHANGED else lines)
-                     if (ident := decision(text, path))), None)
+            or next((ident for text in (own if what.partition(": ")[0] in OWN_ONLY else lines)
+                     if (ident := decision(text, path, what))), None)
             for path, _line, what, *given in found]
 
 
@@ -340,6 +403,7 @@ def read(base):
     tiers = top / REGISTRY
     registry = tiers.read_text(encoding="utf-8", errors="replace") if tiers.is_file() else None
     named = named_files(base_tables(mb))
+    archived = {re.sub(r"^\d{4}-\d{2}-\d{2}-", "", p.name) for p in top.glob(f"{ARCHIVE}/*") if p.is_dir()}
     for path in sorted({n.decode() for n in names.split(b"\0") if n}):
         shown = git("show", f"{mb}:{path}", check=False)
         old = None if shown.returncode else decode(shown.stdout)
@@ -347,7 +411,8 @@ def read(base):
             new = decode((top / path).read_bytes()) if (top / path).is_file() else None
         except OSError as error:
             raise Unreadable(f"cannot read: {path}: {error}") from error
-        found += [(path, *item) for item in findings(path, old, new, registry, named)]
+        on_path = findings(path, old, new, registry, named) + record_findings(path, old, new, archived, {})
+        found += [(path, *item) for item in on_path]
         count += suppressions(old, new)
     return (found, *decision_lines(top, mb), count)
 
@@ -362,7 +427,7 @@ def main(argv=None):
     unlifted = 0
     for (path, line, what, *_), ident in zip(found, lift(found, lines, own)):
         unlifted += ident is None
-        print(f"{path}:{line}: {what}: " + (f"lifted by {ident}" if ident else "no decision line names this path"))
+        print(f"{path}:{line}: {what}: " + (f"lifted by {ident}" if ident else reason(what)))
     if count:
         print(f"suppressions added: {count}")
     return 1 if unlifted else 0

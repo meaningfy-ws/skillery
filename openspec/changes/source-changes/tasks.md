@@ -37,7 +37,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
   or beside a present row's `https://` cell, is not watched; a `file` cell in `nodes.csv`, a table no
   script names, counts too. Red; D-1 and `named` of D-2.
   Done when: they pass.
-- [ ] 1.3 Report a present row rewritten · D-2 · DEC-3 · small 45
+- [x] 1.3 Report a present row rewritten · D-2 · DEC-3 · small 45
   Files: `G`, `TG`
   Steps: `test_row_cases_rewritten`, one case per row of the outline "A row in the base and in the
   tree" (`specs/source-changes/spec.md`), asserting whether `rewritten` is there; `test_rewrite_edges`:
