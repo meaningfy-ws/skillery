@@ -46,7 +46,13 @@ def _schema_errors(doc):
 
 
 def test_valid_document_passes():
-    assert _schema_errors(_doc(_epic(appetite="LARGE", branch="b"), notes=["n"])) == []
+    assert _schema_errors(_doc(_epic(appetite="LARGE"), notes=["n"], branch="b")) == []  # an initiative's branch is typed
+
+
+def test_schema_rejects_a_typed_epic_branch_and_names_the_entry():
+    """D-5: an EPIC's branch is derived, so the file may not type one."""
+    (error,) = _schema_errors(_doc(_epic(), _epic("beta", branch="feature/beta")))
+    assert "initiatives/0/epics/1" in error and "'branch'" in error
 
 
 def test_schema_file_is_draft_2020_12():
@@ -68,14 +74,14 @@ def test_schema_file_is_draft_2020_12():
     ids=["create", "update", "replace", "bulk"],
 )
 def test_schema_rejects_typed_position(mutate):
-    doc = _doc(_epic(branch="b"))
+    doc = _doc(_epic())
     mutate(doc)
     assert _schema_errors(doc), "a typed position must be refused"
 
 
 def test_schema_rejects_typed_position_delete_case_passes():
-    epic = _epic(branch="b")
-    del epic["branch"]
+    epic = _epic(state="gated")
+    del epic["state"]
     assert _schema_errors(_doc(epic)) == []
 
 
@@ -423,6 +429,32 @@ def test_position_archive_folder_matches_the_whole_id(tmp_path):
 )
 def test_appetite_from_proposal_bold(tmp_path, bold, size):
     _change(tmp_path, "a", proposal=f"# P\n## Appetite\n\n{bold}\n\n## Next\n**HUGE**\n")
+    assert roadmap.appetite(tmp_path, {"id": "a"}, roadmap.changes(tmp_path)) == (size, [])
+
+
+_TEMPLATE_COMMENT = "<!-- One size: TINY / SMALL / MEDIUM / LARGE / VERY LARGE / HUGE. Never days or weeks. -->"
+
+
+@pytest.mark.parametrize(
+    "body, size",
+    [
+        ("MEDIUM. One page out of two", "MEDIUM"),
+        ("**MEDIUM.** bold", "MEDIUM"),
+        ("*SMALL* italic", "SMALL"),
+        ("`LARGE` backticked", "LARGE"),
+        ("**`HUGE`** both", "HUGE"),
+        ("VERY LARGE: many", "VERY LARGE"),
+        (f"{_TEMPLATE_COMMENT}\n\nTINY, one line", "TINY"),
+        (f"<!--\n**HUGE** in a comment\n-->\n**SMALL**", "SMALL"),
+        ("This is **MEDIUM**.", "MEDIUM"),
+        ("Size: **LARGE**", "LARGE"),
+        ("This is MEDIUM.", None),
+        ("MEDIUMS are not a size", None),
+    ],
+)
+def test_appetite_is_read_with_or_without_bold(tmp_path, body, size):
+    """D-11: the size word that starts the text, else the first bold text."""
+    _change(tmp_path, "a", proposal=f"# P\n## Appetite\n\n{body}\n\n## Next\nHUGE\n")
     assert roadmap.appetite(tmp_path, {"id": "a"}, roadmap.changes(tmp_path)) == (size, [])
 
 
