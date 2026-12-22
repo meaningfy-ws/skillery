@@ -76,14 +76,14 @@ and 1.7 turn them green before the stage's pull request.
 - [x] 2.7 Test the home screen in Chromium · D-7 · small 15
   Files: `T/playwright.config.ts`, `T/tests/app.spec.ts`
   Keep: `ui-testing` UI-2 to UI-7, UI-9; `reuseExistingServer: false`. Done when: `npm run e2e` passes.
-- [ ] 2.8 Give the fixture a model · D-8 · small 0
+- [x] 2.8 Give the fixture a model · D-8 · small 0
   Files: `F/model/schema.yaml`, `F/model/instances/requests.yaml`, `F/prototype.json`
   Steps: class `Request` with a date, a decimal, an enum and a pattern; two instances.
   Done when: `prepare_model.py` exits 0 on it.
-- [ ] 2.9 Give the fixture its two adapters · D-6 · D-8 · small 0
+- [x] 2.9 Give the fixture its two adapters · D-6 · D-8 · small 0
   Files: `port.ts`, `mock.ts`, `live.ts` in `F/src/domains/requests/`
   Steps: operations `list()` and `get(id: string)`. Done when: `typecheck` passes on template plus overlay.
-- [ ] 2.10 Give the fixture two screens · D-8 · small 0
+- [x] 2.10 Give the fixture two screens · D-8 · small 0
   Files: `F/src/App.tsx`, `F/tests/app.spec.ts`
   Steps: a list and a detail screen; the test opens both. Done when: the three gates pass.
 - [ ] 2.11 Prove the static gates reject faults · D-7 · D-9 · small 8
