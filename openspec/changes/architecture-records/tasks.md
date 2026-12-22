@@ -178,7 +178,7 @@ lines outside tests and docs.
 
 ## 5. Acceptance
 
-- [ ] 5.1 Run the demo · DEC-6 · DEC-13 · small 0
+- [x] 5.1 Run the demo · DEC-6 · DEC-13 · small 0
   Files: `tests/manual/architecture-records.feature` (from `features/`), `evidence/acceptance.md`,
   `evidence/decisions-log.md`
   Steps: copy the `@manual` feature to `tests/manual/`; run its scenarios: scaffold a Standard sample `s` in `/tmp`; build its site with Antora 3.1 and
