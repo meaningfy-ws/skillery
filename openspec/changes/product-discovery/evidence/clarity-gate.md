@@ -9,6 +9,14 @@
   Specificity 9.0, Consistency 9.0, Structure 9.5, Disambiguation 8.5, Reference clarity 9.0). The
   score reaches the bar with no margin. Item 10's invariants clause failed when the run was scored and
   holds since the owner confirmed INV-1 to INV-3 the same day (`inputs/qa.md#invariants`).
+- run 3, 2026-12-22, 9.0/10, pass: self-scored by the planner, amendment round 2026-12-22, not an
+  independent run (Actionability 9.0, Specificity 9.0, Consistency 9.0, Structure 9.5, Disambiguation
+  8.5, Reference clarity 9.0; no margin). The 14 items hold. Item 10: INV-1 to INV-3 are unchanged in
+  wording, so the owner's confirmation stands.
+
+What holds run 3 down: D-12 is assumed (discovery merged before shaping, the log line's numbers, the
+page reading on the user's word); three of its checks are read from PLANs, not from built code; tasks 1.6
+and the last part of 3.4 depend on which change lands first.
 
 What holds run 2 down: rows typed in `mock.ts` are seen by no gate (RISK-9); several states of the
 skill are assumed and not the owner's (D-2, D-4, D-11); the CI job has not run on a runner.

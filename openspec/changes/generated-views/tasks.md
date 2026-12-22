@@ -1,10 +1,11 @@
 > Derives from: `generated-views` EPIC (`proposal.md`)
 
 `QT` = `skills/project-setup/assets/templates`; `MK` = `QT/root/Makefile.tmpl`; `SC` =
-`skills/project-setup/scripts/scaffold.sh`; `F` = `tests/fixtures/sample-project`; `TPT` =
+`skills/project-setup/scripts/scaffold.sh`; `C` =
+`QT/architecture/modules/architecture/examples/artefacts.csv`; `F` = `tests/fixtures/sample-project`; `TPT` =
 `tests/test_project_setup_templates.py`; `TD`, `TS`, `TQ` = `tests/test_derive_importlinter.py`,
 `tests/test_stage_use_cases.py`, `tests/test_record_queries.py`; CASES =
-`evidence/contract-cases.md`; UCR, SRC: `design.md#what-this-change-relies-on`. In each task the named
+`evidence/contract-cases.md`; UCR, SRC, COV, PD, GOV: `design.md#what-this-change-relies-on`. In each task the named
 tests are written first and seen red; it is done when they pass and the other tests still do. One that
 edits `skills/` ends with `make bundles` (generated: `bundles/`, `quality/setup-manifest.json`).
 Riskiest: 1.5, 2.6.
@@ -91,16 +92,18 @@ so there are no `impact` lines.
   existing `file`, each `<h1>` and navigation text its first heading, and "Getting Started" still in the
   navigation (probe 12). Then a header-only table: the build passes with no use case page.
   Done when: `RUN_ANTORA=1 pytest tests/test_stage_use_cases.py -rs` shows it passed, not skipped.
-- [ ] 2.7 Prove that a link to a removed use case fails · DEC-9 · small 0
+- [ ] 2.7 Prove that a broken link and a broken include fail · D-7 · DEC-9 · small 0
   Files: `TS`
   Steps: `test_link_to_a_removed_use_case_fails`: on 2.6's site a page links one use case and the build
   passes; its rows and file are removed; `make build-docs` fails and names the link.
+  `test_missing_included_table_fails`: `drivers.csv` with its header only: the build passes; the file
+  removed: it fails and names `example$drivers.csv`.
   Done when: as 2.6.
 - [ ] 2.8 State the rule in the use case templates · D-9 · DEC-3 · small 2
   Relies on: UCR "Templates"
   Files: `skills/architecture/assets/use-case-template-white.md`,
   `skills/architecture/assets/use-case-template-blue.md`, `TS`
-  Steps: `test_templates_state_the_rule`, one case per file: D-9's words inside a `<…>` placeholder.
+  Steps: `test_templates_state_the_rule`, one case per file: D-9's words in the place D-9 names.
   Keep: `tests/test_use_case_form.py` and `tests/test_use_case_spec.py` pass.
 
 ## 3. The queries
@@ -115,13 +118,25 @@ so there are no `impact` lines.
   Steps: `test_dependent_components`: C-3 seeded on C-2; the pairs are exactly C-1 C-2, C-1 C-3,
   C-2 C-3; `test_superseded_decisions`: ADR-0002 supersedes ADR-0001; the answer is exactly ADR-0001.
   In both, a draft and a planned row with the same relation change nothing.
-- [ ] 3.3 Install the queries · D-10 · DEC-11 · small 3
+- [ ] 3.3 Ask for the missing guards and mitigations · D-10 · DEC-11 · small 14
+  Relies on: COV `guarded_by`, `mitigated_by`, `kind`
+  Files: `QT/quality/records-unguarded-contracts.rq`, `QT/quality/records-unmitigated-threats.rq`, `TQ`
+  Steps: `test_unguarded_contracts`: with CT-1's cell emptied the answer is exactly CT-1; a draft rule in
+  the cell changes nothing, a planned one empties the answer. `test_unmitigated_threats`: RK-2 a threat,
+  RK-3 a debt, RK-4 a risk, each present with no `mitigated_by`: the answer is exactly RK-2; a draft
+  rule changes nothing, a planned one empties it.
+- [ ] 3.4 Ask for the use cases no screen serves · D-10 · DEC-11 · small 7
+  Relies on: PD "The screen kind"
+  Files: `QT/quality/records-unserved-use-cases.rq`, `TQ`
+  Steps: `test_unserved_use_cases`: one planned screen serves UC-B1.1 and UC-W2 is seeded: the answer is
+  exactly UC-W2; a draft screen serving it changes nothing, a planned one empties the answer.
+- [ ] 3.5 Install the queries · D-10 · DEC-11 · small 6
   Files: `SC`, `TPT`, `TQ`
-  Steps: `test_queries_installed`: a product and a library scaffold hold the four files, equal to the
+  Steps: `test_queries_installed`: a product and a library scaffold hold the seven files, equal to the
   templates. `test_installed_query_runs`: a product scaffold given `F`'s `architecture/` with ADR-0002
   seeded, `quality/` copied to `.quality/` and the Makefile's `QUALITY_VERSION` in `.quality/.version`
-  (so nothing is fetched); each file's line 2 is run with D-8's stub `uv`; exit 0, and the first file's
-  answer is ADR-0002.
+  (so nothing is fetched); each file's line 2 is run with D-8's stub `uv`; exit 0, and the answer of
+  `records-unshaped-decisions.rq` is ADR-0002.
 
 ## 4. The prose
 
@@ -140,10 +155,18 @@ so there are no `impact` lines.
   Files: `CHANGELOG.md`, `docs/development/architecture-records.md`
   Steps: under `## [Unreleased]`, Added, what an existing project copies: in its Makefile the
   `architecture-derive` target, the `--check` line of `check-architecture`, the last line of
-  `records-flip` and the flag of `build-docs`; each docs and workflow file of D-7; the script and the four
-  queries; and what to do with a hand-written `.importlinter`. In the how-to, after "which drivers shape
-  no decision?", the four files and D-10's command.
+  `records-flip` and the flag of `build-docs`; each docs and workflow file of D-7; the script and the seven
+  queries, with the last row of the error matrix; the two rows of D-11; that a page including an absent
+  table now fails the build; and what to do with a hand-written `.importlinter`. In the how-to, after
+  "which drivers shape no decision?", the seven files and D-10's command.
   Done when: `make validate` is green.
+- [ ] 4.4 Register the derived files · D-11 · DEC-12 · small 2
+  Relies on: GOV "The registry", GOV "The lint and the overview"
+  Files: `C`, `docs/development/architecture-artefacts.md` (generated), `TD`
+  Steps: `test_registry_names_the_derived_files`: `layer-contract` is derived from `components` by
+  `architecture-derive`, `use-case-pages` from `use-cases` and `use-case-files` by `build-docs`; then
+  `make artefact-overview`.
+  Done when: also `make artefact-overview` leaves no difference and `test_registry_has_no_problem` passes.
 
 ## Roadmap
 
@@ -152,4 +175,4 @@ Stages 1 to 3 do not depend on each other; stage 4 is last. In a stage, in order
 ## Verification
 
 `make validate` green; `RUN_ANTORA=1 pytest tests/test_stage_use_cases.py -rs` with nothing skipped;
-the Success measure: (a) 2.6; (b) 1.5 (cases 7 and 9), 1.4 twice; (c) 3.1, 3.2.
+the Success measure: (a) 2.6; (b) 1.5 (cases 7 and 9), 1.4 twice; (c) 3.1 to 3.4.

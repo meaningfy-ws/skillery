@@ -132,7 +132,18 @@ present; a row between two present ones on a `depends_on` path is not filtered.
 | `records-dependent-components.rq` | `# Which components depend on each component, directly or through others?` | `SELECT DISTINCT ?component ?dependent WHERE { ?component rec:status "present" . ?dependent rec:status "present" ; rec:depends_on+ ?component } ORDER BY ?component ?dependent` | `C-1 C-2`, `C-1 C-3`, `C-2 C-3` |
 | `records-superseded-decisions.rq` | `# Which decision does a later one supersede?` | `SELECT DISTINCT ?decision WHERE { ?decision rec:status "present" . ?later rec:supersedes ?decision ; rec:status "present" } ORDER BY ?decision` | `ADR-0001` |
 
-A draft row added for each relation changed no answer; a planned driver shaping `ADR-0002` emptied the
+Three more, amendment round of 2026-12-22. Run with rdflib 7.6.0 on a hand-written Turtle file in the
+shape `render_records.py` gives (status and `kind` as plain strings), as the schema does not hold
+these relations yet; tasks 3.3 and 3.4 run them on real renderings. The linked record counts unless it
+is a draft; for `serves` neither the screen nor the use case it names may be one.
+
+| File | Question (line 1) | Line 4 | Seeded, then returned |
+|---|---|---|---|
+| `records-unguarded-contracts.rq` | `# Which contract does no rule guard?` | `SELECT ?contract WHERE { ?contract a rec:Contract ; rec:status "present" . FILTER NOT EXISTS { ?contract rec:guarded_by ?rule . ?rule rec:status ?s . FILTER(?s != "draft") } } ORDER BY ?contract` | contracts with no rule, a present, a draft and a planned one, and a planned and a draft contract; the first and the third |
+| `records-unmitigated-threats.rq` | `# Which threat does nothing mitigate?` | `SELECT ?threat WHERE { ?threat a rec:Risk ; rec:kind "threat" ; rec:status "present" . FILTER NOT EXISTS { ?threat rec:mitigated_by ?by . ?by rec:status ?s . FILTER(?s != "draft") } } ORDER BY ?threat` | a risk, a debt and a threat with no mitigation, a threat each with a present rule, a draft rule, a contract, and a planned and a draft rule; the bare threat and the one with only the draft rule |
+| `records-unserved-use-cases.rq` | `# Which White use case does no screen serve, itself or through a Blue one?` | `SELECT ?white WHERE { ?white a rec:UseCase ; rec:status "present" . FILTER REGEX(STR(?white), "UC-W[0-9]+$") FILTER NOT EXISTS { ?screen rec:serves ?case ; rec:status ?s . ?case rec:refines? ?white ; rec:status ?c . FILTER(?s != "draft" && ?c != "draft") } } ORDER BY ?white` | White ones reached through a Blue one, directly, by a draft screen, through a draft Blue one, and not at all; the last three |
+
+For the first four: a draft row added for each relation changed no answer; a planned driver shaping `ADR-0002` emptied the
 first; a planned component and a planned decision changed nothing. Requiring the driver to be present
 was wrong: in the fixture DR-2, planned, shapes the present `ADR-0001`.
 
