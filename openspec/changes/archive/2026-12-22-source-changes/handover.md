@@ -12,7 +12,7 @@ D-1 to D-5 (evidence/decisions-log.md, Delivery decisions). Findings under the f
 none
 
 ## Next
-No docs owed (D-5). The archive: `spec-stewardship` archive of source-changes, its PR merged after the local gates, then the close-out. Read first: evidence/docs-owed.md.
+Archived 2026-12-22 as 2026-12-22-source-changes. The close-out (`closeout.py source-changes`) follows the merge of the archive PR, in the same session. Nothing else is owed.
 
 ## Prompt
-On feature/source-changes: Start on sonnet (guardrails §5). Act as the roadmap lead. Close openspec/changes/source-changes from handover.md: no docs owed, take the archive step.
+none

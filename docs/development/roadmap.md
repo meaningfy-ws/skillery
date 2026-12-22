@@ -40,7 +40,6 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 4 | [`source-changes`](../../openspec/changes/source-changes/proposal.md) | — | `architecture-records`, `use-case-requirements`, `integrity-guard`, `conformance-and-drift` | delivered | — | A change edits the source on its branch: planned rows name the change, one archive step makes them present, the guard watches `architecture/`, and the model moves into it. |
 | 6 | [`generated-views`](../../openspec/changes/generated-views/proposal.md) | — | `architecture-records`, `use-case-requirements`, `source-changes`, `architecture-coverage`, `product-discovery`, `artefact-governance` | gated 9.1 | — | Views generated from the source: the use cases of `architecture/use-cases/` in the docs site, the import contracts from the components table, and the wider query set over the records' RDF (MA 7). |
 | 5 | [`product-discovery`](../../openspec/changes/product-discovery/proposal.md) | — | `architecture-records`, `source-changes`, `architecture-coverage` | gated 9.0 | — | The business user's front end in one new skill: a brainstorm, a live React prototype on the model's example instances with three gates, screen records, and a seed for `epic-planning`. |
 | 3 | [`architecture-coverage`](../../openspec/changes/architecture-coverage/proposal.md) | — | `architecture-records` | delivered | — | Four needs the records did not cover, found against the twelve arc42 sections: deployment nodes, stakeholders, risks with debt and threats, and rules that guard a contract. |
@@ -53,6 +52,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 1 | [`living-specification`](../../openspec/changes/archive/2026-12-21-living-specification/) | — | none | archived 2026-12-21 | — | One small skill for the framework: what is source and what is a view, the three statuses, the four lifetimes, the read-back and the fit test. |
 | 2 | [`architecture-records`](../../openspec/changes/archive/2026-12-22-architecture-records/) | — | `living-specification` | archived 2026-12-22 | — | Architecture records as instances of a LinkML schema in the project's `architecture/` folder: one table per kind, stable ids, typed relations, status and read-back per row, rendered as RDF. |
 | 3 | [`use-case-requirements`](../../openspec/changes/archive/2026-12-22-use-case-requirements/) | LARGE | `living-specification`, `architecture-records` | archived 2026-12-22 | — | The use case is the requirement: one file in `architecture/use-cases/`, projected into `openspec/specs/`, with a stable id per scenario. |
+| 4 | [`source-changes`](../../openspec/changes/archive/2026-12-22-source-changes/) | — | `architecture-records`, `use-case-requirements`, `integrity-guard`, `conformance-and-drift` | archived 2026-12-22 | — | A change edits the source on its branch: planned rows name the change, one archive step makes them present, the guard watches `architecture/`, and the model moves into it. |
 
 ## Other open changes
 
@@ -104,7 +104,7 @@ flowchart LR
     n7["living-specification<br/>archived 2026-12-21"]
     n8["architecture-records<br/>archived 2026-12-22"]
     n9["use-case-requirements<br/>archived 2026-12-22"]
-    n10["source-changes<br/>delivered"]
+    n10["source-changes<br/>archived 2026-12-22"]
     n11["generated-views<br/>gated 9.1"]
     n12["product-discovery<br/>gated 9.0"]
     n13["architecture-coverage<br/>delivered"]
@@ -174,7 +174,7 @@ gantt
   living-specification · archived 2026-12-21 :done, t7, 0, 1d
   architecture-records · archived 2026-12-22 :done, t8, 86400, 1d
   use-case-requirements · archived 2026-12-22 :done, t9, 172800, 5d
-  source-changes · delivered :active, t10, 604800, 1d
+  source-changes · archived 2026-12-22 :done, t10, 604800, 1d
   generated-views · gated 9.1 :t11, 777600, 1d
   product-discovery · gated 9.0 :t12, 691200, 1d
   architecture-coverage · delivered :active, t13, 172800, 1d
