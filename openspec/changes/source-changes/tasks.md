@@ -116,7 +116,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
 
 ## 4. The model's home
 
-- [ ] 4.1 Scaffold the model in `architecture/model/` · D-10 · DEC-9 · small 8
+- [x] 4.1 Scaffold the model in `architecture/model/` · D-10 · DEC-9 · small 8
   Files: `SC`, `MK`, `TPT`
   Steps: `test_model_home`: a Standard product scaffold has `architecture/model/schema.yaml` and no
   root `model/`, its Makefile sets `MODEL_DIR ?= architecture/model`; neither its output nor a dry
