@@ -11,7 +11,7 @@ D-1, D-2 (evidence/decisions-log.md, Delivery decisions). Three findings under t
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md D-4 and D-5, specs/source-changes/spec.md.
+Stage 2, task 2.1. Read first: tasks.md §2, design.md (the archive step and the claimed row), specs/source-changes/spec.md.
 
 ## Prompt
 On feature/source-changes: Start on sonnet (guardrails §5). Act as the roadmap lead. Deliver stage 2 of openspec/changes/source-changes from handover.md.
