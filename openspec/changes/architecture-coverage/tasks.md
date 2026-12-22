@@ -81,7 +81,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   Files: `A/examples/stakeholders.csv`, `A/examples/contracts.csv`, `TC`
   Steps: as 2.1.
   Impact: as 2.1
-- [ ] 2.3 Ship the risk and rule headers · D-3 · small 2
+- [x] 2.3 Ship the risk and rule headers · D-3 · small 2
   Files: `A/examples/risks.csv`, `A/examples/rules.csv`, `TC`
   Steps: as 2.1.
   Impact: as 2.1
