@@ -205,6 +205,12 @@ def test_fixture_is_valid():
 
 TEMPLATES = Path(__file__).resolve().parent.parent / "skills/architecture/assets"
 WHITE = TEMPLATES / "use-case-template-white.md"
+BLUE = TEMPLATES / "use-case-template-blue.md"
+
+
+def white_with_blue() -> str:
+    """The White template with the Blue block appended, as an author uses them."""
+    return WHITE.read_text(encoding="utf-8") + "\n" + BLUE.read_text(encoding="utf-8")
 
 
 def test_templates_hold_the_form():
@@ -218,3 +224,11 @@ def test_templates_hold_the_form():
         assert part in text, part
     assert inv1_violations(text) == []
     assert form_violations(text) == []
+
+    both = white_with_blue()
+    assert "### Requirement: UC-B1.1 " in both and "UC-B1.1.MS" in both
+    assert "**Supporting actors:**" in both
+    assert "**Refines:**" not in both
+    assert "restates nothing" in both
+    assert inv1_violations(both) == []
+    assert form_violations(both) == []

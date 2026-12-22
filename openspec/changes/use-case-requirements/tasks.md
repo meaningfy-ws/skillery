@@ -138,7 +138,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   and `form_violations` empty); red; write it.
   Done when: it passes.
 
-- [ ] 4.2 Write the Blue template · D-1 · DEC-2 · DEC-12 · small 20
+- [x] 4.2 Write the Blue template · D-1 · DEC-2 · DEC-12 · small 20
   Files: `skills/architecture/assets/use-case-template-blue.md`, `FORM`, `SPEC`
   Steps: extend 4.1's test to the White file with the Blue block appended (`**Supporting actors:**`,
   no `**Refines:**`); write `test_templates_validate`: that file passes 2.1's validation; red; write it.
