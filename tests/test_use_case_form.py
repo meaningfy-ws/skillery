@@ -135,6 +135,13 @@ def test_no_asciidoc_use_case_template():
     assert list(TEMPLATES.glob("use-case-template-*.adoc")) == []
 
 
+def test_bdd_tags_scenario_ids():
+    skill = skill_text("bdd-gherkin/SKILL.md")
+    check = " ".join(skill[skill.index("## Quality checks"):skill.index("## Scenario sign-off")].split())
+    assert "scenario id" in check and "tag" in check and "@UC-W1.E2a" in check
+    assert "start of the scenario's name" in check  # D-6's fallback
+
+
 def test_inv1_checker_finds_breaks():
     assert inv1_violations(VALID) == []
     breaks = {

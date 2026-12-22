@@ -155,7 +155,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   Files: `skills/architecture/assets/use-case-template-white.adoc`, `skills/architecture/assets/use-case-template-blue.adoc`, `FORM`
   Steps: write `test_no_asciidoc_use_case_template`; red; delete both. Done when: it passes.
 
-- [ ] 4.5 Tag Gherkin scenarios with the scenario id · D-6 · DEC-3 · small 4
+- [x] 4.5 Tag Gherkin scenarios with the scenario id · D-6 · DEC-3 · small 4
   Files: `skills/bdd-gherkin/SKILL.md`, `FORM`
   Steps: write `test_bdd_tags_scenario_ids`; red; the check on use case ids asks for the scenario id
   as a tag (`@UC-W1.E2a`), with D-6's fallback.
