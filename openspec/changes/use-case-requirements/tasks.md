@@ -38,7 +38,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   the mode.
   Done when: they pass.
 
-- [ ] 1.5 Check the copies · D-4 · DEC-13 · small 10
+- [x] 1.5 Check the copies · D-4 · DEC-13 · small 10
   Files: `T/quality/project_specs.py`, `PROJ`
   Steps: tests first: `--check` is silent on fresh, exits 1 with the line of each other state, notes
   foreign with exit 0, and writes nothing. Then the mode.

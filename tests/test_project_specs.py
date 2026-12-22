@@ -7,6 +7,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "skills/project-setup/assets/templates/quality/project_specs.py"
 TABLE = "architecture/modules/architecture/examples/use-cases.csv"
@@ -166,4 +168,48 @@ def test_a_file_that_is_not_utf8_writes_nothing(tmp_path):
     result = run(tmp_path)
     assert result.returncode == 2
     assert result.stderr == f"project_specs: cannot read {source('b')}\n"
+    assert snapshot(tmp_path) == before
+
+
+# state -> (use case or None, copy or None) of folder `a`, whose rows name it
+UNSETTLED = {
+    "missing": (OLD, None),
+    "stale": (NEW, marked("a", OLD)),
+    "orphan": (None, marked("a", OLD)),
+    "merged": (OLD, marked("a", NEW, generated_from=OLD)),
+    "new": (None, NEW),
+    "conflict": (OLD, NEW),
+}
+
+
+def lay(root: Path, use_case: str | None, spec: str | None, name: str = "a") -> None:
+    if use_case is not None:
+        put(root, source(name), use_case)
+    if spec is not None:
+        put(root, copy(name), spec)
+
+
+def test_check_is_silent_on_a_fresh_copy(tmp_path):
+    lay(tmp_path, OLD, marked("a", OLD))
+    result = run(tmp_path, "--check")
+    assert (result.returncode, result.stdout) == (0, "")
+
+
+@pytest.mark.parametrize("state", UNSETTLED)
+def test_check_reports_each_unsettled_state_and_writes_nothing(tmp_path, state):
+    name_rows(tmp_path, "a")
+    lay(tmp_path, *UNSETTLED[state])
+    before = snapshot(tmp_path)
+    result = run(tmp_path, "--check")
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert states(result) == [(copy("a"), state)]
+    assert snapshot(tmp_path) == before
+
+
+def test_check_notes_a_foreign_spec_and_passes(tmp_path):
+    lay(tmp_path, None, HAND)
+    before = snapshot(tmp_path)
+    result = run(tmp_path, "--check")
+    assert result.returncode == 0
+    assert states(result) == [(copy("a"), "foreign")]
     assert snapshot(tmp_path) == before

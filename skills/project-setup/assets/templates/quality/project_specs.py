@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Project the use cases into openspec/specs.
 
-    python3 scripts/quality/project_specs.py ARCHITECTURE_DIR OPENSPEC_DIR
+    python3 scripts/quality/project_specs.py ARCHITECTURE_DIR OPENSPEC_DIR [--check]
 
 Each use-cases/<name>/spec.md is copied to specs/<name>/spec.md: one marker line holding the SHA-256
 of the use case text, then that text unchanged. A copy holding text that neither the use case nor the
-marker accounts for is never overwritten or removed. Prints one line per folder it leaves unsettled,
-`copy: state: what to do`. Exit codes: 0 done, 1 a folder is refused, 2 a setup error (nothing
-written).
+marker accounts for is never overwritten or removed. --check writes nothing. Prints one line per
+folder it leaves unsettled, `copy: state: what to do`. Exit codes: 0 done, 1 a folder is refused or,
+under --check, not fresh, 2 a setup error (nothing written).
 
 Standard library only.
 """
@@ -117,6 +117,10 @@ def remove_copy(path: Path) -> None:
         path.parent.rmdir()
 
 
+def report(copy: Path, folder: Folder, state: str) -> None:
+    print(f"{copy}: {state}: {ADVICE[state].format(name=folder.name)}")
+
+
 def project(architecture: Path, openspec: Path) -> int:
     status = 0
     for folder in load(architecture, openspec):
@@ -127,17 +131,29 @@ def project(architecture: Path, openspec: Path) -> int:
         elif state == "orphan":
             remove_copy(copy)
         elif state != "fresh":
-            print(f"{copy}: {state}: {ADVICE[state].format(name=folder.name)}")
+            report(copy, folder, state)
             status = max(status, int(state in REFUSED))
     return status
 
 
+def check(architecture: Path, openspec: Path) -> int:
+    """Report every folder that is not fresh and write nothing; a foreign spec is only a note."""
+    status = 0
+    for folder in load(architecture, openspec):
+        state = state_of(folder)
+        if state != "fresh":
+            report(openspec / "specs" / folder.name / "spec.md", folder, state)
+            status = max(status, int(state != "foreign"))
+    return status
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) != 3:
-        print(f"usage: {Path(argv[0]).name} ARCHITECTURE_DIR OPENSPEC_DIR", file=sys.stderr)
+    if len(argv) < 3 or argv[3:] not in ([], ["--check"]):
+        print(f"usage: {Path(argv[0]).name} ARCHITECTURE_DIR OPENSPEC_DIR [--check]", file=sys.stderr)
         return 2
+    run = check if argv[3:] else project
     try:
-        return project(Path(argv[1]), Path(argv[2]))
+        return run(Path(argv[1]), Path(argv[2]))
     except SetupError as error:
         print(f"{PREFIX}: {error}", file=sys.stderr)
         return 2
