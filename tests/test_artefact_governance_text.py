@@ -20,3 +20,9 @@ def test_recipes_point_to_the_scaffold():
     text = _text(GENERATION)
     for name in ("model-extra", "PYDANTIC_FLAGS", "ruff", "gen_neo4j_constraints.py", "gen_neomodel.py"):
         assert name in text, name
+
+
+def test_generated_folder_is_named():
+    text = _text(SKILLS / "conceptual-modelling/SKILL.md")
+    assert "model/generated/" in text
+    assert "(`models/`" not in text

@@ -35,7 +35,7 @@ Impact, 2026-12-22, from grep, index stale:
   Steps: `test_recipes_point_to_the_scaffold`: neither file defines `generate-models:` or
   `check-models:`; the first names `model-extra` and `PYDANTIC_FLAGS` for templates, `ruff` and the Neo4j
   generators. Red; edit, keeping the advice on templates and pins.
-- [ ] 1.4 Name the generated folder in `conceptual-modelling` · D-3 · small 0
+- [x] 1.4 Name the generated folder in `conceptual-modelling` · D-3 · small 0
   Files: `skills/conceptual-modelling/SKILL.md`, `U`
   Steps: `test_generated_folder_is_named`: it holds `model/generated/` and not `(`models/``. Red; edit.
 
