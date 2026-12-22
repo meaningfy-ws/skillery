@@ -54,7 +54,7 @@ general
 - **DEC-1** Mutation runs on changed code only, by the tester, read by the lead, in the Critical
   tier only. Because: the owner reopened it in this form (decision 5). So: every rule here
   depends on the tier in `quality-profile.toml`; the registry row `mutation` is not edited.
-- **DEC-2** The tool is fermut 0.9.3, the only one of mutmut 3, fermut and irradiate that met all six
+- **DEC-2** The tool is fermut 0.10.0 (shaped on 0.9.3), the only one of mutmut 3, fermut and irradiate that met all six
   criteria (`evidence/spike-mutation-tool.md`): restricts mutation to changed lines; runs on the
   scaffold's pins; leaves the tree untouched, also when interrupted; prints `file:line` per survivor;
   released within 12 months under a compatible licence (P-0004); within SM-2. The pin is re-checked
@@ -121,7 +121,8 @@ general
 - `epic-delivery`: `references/team-and-briefs.md`, `references/stage-loop.md`.
 - `test-strategy`: `references/software.md`.
 - This repository: `requirements-quality.txt`, `.github/workflows/validate.yml`, a feature file, a
-  CHANGELOG line.
+  CHANGELOG line, the `tester-survivor-rows` scenario (no paid run made, D-14), its exclusion in
+  `tests/conftest.py` (D-15), and fermut and beartype rows in `dependencies.yaml` (D-18).
 
 ## Capabilities
 
@@ -134,3 +135,16 @@ general
 ## Impact
 
 - Every code skeleton holds the targets and the runner; only a Critical project's tester runs them.
+
+## Reconciliation
+
+| Delivered | PR |
+|---|---|
+| Stage 1: the targets, the runner and the marker | #843 |
+| Stage 2: the tester step, the reading method and the policy row | #845 |
+| Stage 3: the feature file and the scenario | #846 |
+| Acceptance and close | #847 |
+| Docs stage: the dependency register rows | #851 |
+
+Promised and not got: no paid scenario run (D-14); nothing tried on a real Critical project, none
+being named. Unfixed review findings are in issue #844.
