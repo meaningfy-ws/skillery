@@ -142,6 +142,28 @@ def test_bdd_tags_scenario_ids():
     assert "start of the scenario's name" in check  # D-6's fallback
 
 
+TRUTH = ("the use cases in `architecture/use-cases/`, and `openspec/specs/` for a spec no "
+         "`use-cases.csv` row names")
+
+
+def test_stewardship_names_use_cases():
+    skill = " ".join(skill_text("spec-stewardship/SKILL.md").split())
+    for part in (
+        "A spec that a `use-cases.csv` row names is a use case",
+        "`openspec/specs/` holds its projection",
+        "a change that adds a use case adds its planned row",
+        "`make check-specs` passes", "`openspec archive <change>`",
+        "`make specs-absorb CHANGE=<change>`", "not archived", "`removed` line",
+        "`# UC-W<n> <name>`", "Purpose", "A Blue use case belongs in its White one's capability",
+        "planned rows become present", "a removed use case loses its row",
+        "delete its folder and rows", "`make specs-project`",
+    ):
+        assert part in skill, part
+    assert skill.count(TRUTH) == 2  # grooming and the orientation index
+    assert "Truth = `openspec/specs/`" not in skill
+    assert "durable truth is `openspec/specs/" not in skill
+
+
 def test_inv1_checker_finds_breaks():
     assert inv1_violations(VALID) == []
     breaks = {

@@ -54,9 +54,28 @@ author in openspec/changes/<id>/     (epic-planning: proposal.md + design.md + t
 - **Close with the retrospective.** End the archive message with one line asking the person to type
   `/meaningfy-building:session-retrospective` for the archived change; the model never runs it.
 
+## Archiving in a project that keeps use cases
+
+The use cases live in `architecture/use-cases/`, and `openspec/specs/` holds its projection. A spec
+that a `use-cases.csv` row names is a use case, and a change that adds a use case adds its planned
+row. To archive:
+
+1. `make check-specs` passes and all is committed; then `openspec archive <change>`.
+2. `make specs-absorb CHANGE=<change>`. If it says the change is not archived, restore
+   `openspec/specs/` from git (new folders go), correct the delta and archive again.
+3. Read each `removed` line: an id the delta did not mean to remove is put back by a new change.
+4. In a new file, write the title `# UC-W<n> <name>` and the Purpose. A Blue use case belongs in its
+   White one's capability; found elsewhere, its block moves there.
+5. In `use-cases.csv`, the change's planned rows become present, and a removed use case loses its row.
+6. `make specs-project`.
+
+To retire a whole use case file, delete its folder and rows and run `make specs-project`: OpenSpec
+refuses to remove a last requirement.
+
 ## Grooming the durable `specs/`
 
-- The durable truth is `openspec/specs/<capability>/spec.md` — the merged, machine-validated specs.
+- The durable truth is the use cases in `architecture/use-cases/`, and `openspec/specs/` for a spec
+  no `use-cases.csv` row names.
 - Grooming happens **at archive review**: fix a freshly-created spec's `Purpose` placeholder, keep
   capability names coherent, and ensure no requirement lost detail in a MODIFIED delta (a common
   pitfall — MODIFIED must carry the full updated requirement, not a fragment).
@@ -67,7 +86,8 @@ author in openspec/changes/<id>/     (epic-planning: proposal.md + design.md + t
 
 Per the spine decision (one EPIC is one OpenSpec change):
 
-- **Truth = `openspec/specs/`.** There is no bespoke `MEMORY.md`-as-truth.
+- **Truth = the use cases in `architecture/use-cases/`, and `openspec/specs/` for a spec no
+  `use-cases.csv` row names.** There is no bespoke `MEMORY.md`-as-truth.
 - **Orientation = `openspec/config.yaml`'s `context:` field** (OpenSpec's native sink, injected into
   every artifact's instructions). Keep it short and current.
 - If a generated digest is ever wanted, **regenerate it deterministically** from `specs/` + open

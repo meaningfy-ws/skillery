@@ -161,7 +161,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   as a tag (`@UC-W1.E2a`), with D-6's fallback.
   Keep: the description. Done when: it passes.
 
-- [ ] 4.6 Name the use cases in stewardship · D-7 · DEC-10 · small 20
+- [x] 4.6 Name the use cases in stewardship · D-7 · DEC-10 · small 20
   Files: `skills/spec-stewardship/SKILL.md`, `FORM`
   Steps: write `test_stewardship_names_use_cases` (each clause of the spec's scenario); red; D-7 goes
   into the archive steps; "Grooming the durable `specs/`" and "Truth = `openspec/specs/`" take D-9's words.
