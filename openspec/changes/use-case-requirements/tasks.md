@@ -23,7 +23,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   with a planned row not yet in the file); red; write `inv2_violations(root)`.
   Done when: it passes.
 
-- [ ] 1.3 Add the form checker and the fixture's use case file · D-1 · D-8 · DEC-1 · DEC-4 · small 0
+- [x] 1.3 Add the form checker and the fixture's use case file · D-1 · D-8 · DEC-1 · DEC-4 · small 0
   Files: `U`, `FORM`
   Steps: write `test_form_checker_finds_breaks` (each break D-8 lists) and `test_fixture_is_valid`
   (the three checkers are empty on `U` and `F`); red; write `form_violations(text)` and `U`: D-1's

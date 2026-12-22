@@ -71,6 +71,34 @@ def inv2_violations(root: Path) -> list[str]:
     return violations
 
 
+def form_violations(text: str) -> list[str]:
+    """D-8: the shape of one use case file (title, Purpose, one White, its Blue ones, each block)."""
+    violations = []
+    if not re.match(r"# UC-W\d+ ", text):
+        violations.append("title: line 1 is not '# UC-W<n> '")
+    if not re.search(r"^## Purpose\n\s*(?!## )\S", text, re.MULTILINE):
+        violations.append("Purpose: missing")
+    blocks = requirements(text)
+    ids = [first_word(name) for name, _, _ in blocks]
+    whites = [uc.removeprefix("UC-W") for uc in ids if uc.startswith("UC-W")]
+    if len(whites) != 1:
+        violations.append(f"White: {len(whites)} requirements, not one")
+    else:
+        violations += [f"{uc}: not a Blue of UC-W{whites[0]}" for uc in ids
+                       if uc.startswith("UC-B") and uc.removeprefix("UC-B").split(".")[0] != whites[0]]
+    for uc, (_, body, _) in zip(ids, blocks):
+        prose = "\n".join(body).strip()
+        if "SHALL" not in prose.split("\n")[0]:
+            violations.append(f"{uc}: no SHALL in the first line")
+        if not any(line.startswith("**Level:**") for line in body):
+            violations.append(f"{uc}: no metadata line")
+        if len(prose) > 500:
+            violations.append(f"{uc}: {len(prose)} characters, over 500")
+    violations += [f"{line}: a #### heading that is no scenario" for line in text.splitlines()
+                   if line.startswith("####") and not line.startswith(SCENARIO)]
+    return violations
+
+
 VALID = """\
 ### Requirement: UC-W1 A client sends a request and gets an answer
 #### Scenario: UC-W1.MS Main success
@@ -120,3 +148,56 @@ def test_inv2_checker_finds_breaks(tmp_path):
         found = inv2_violations(inv2_tree(tmp_path / case, rows))
         assert len(found) == 1, (case, found)
         assert name in found[0]
+
+
+FORM_VALID = """\
+# UC-W1 A client sends a request
+
+## Purpose
+A client asks the service for an answer.
+
+## Requirements
+
+### Requirement: UC-W1 A client sends a request and gets an answer
+The system SHALL return an answer.
+**Level:** White · **Primary actor:** Client · **Scope:** the service
+
+#### Scenario: UC-W1.MS Main success
+
+### Requirement: UC-B1.1 The service validates the request
+The system SHALL validate the request.
+**Level:** Blue · **Primary actor:** Client · **Scope:** the handler
+
+#### Scenario: UC-B1.1.MS Main success
+"""
+
+
+def test_form_checker_finds_breaks():
+    assert form_violations(FORM_VALID) == []
+    white = FORM_VALID[FORM_VALID.index("### Requirement: UC-W1"):FORM_VALID.index("### Requirement: UC-B1.1")]
+    breaks = {
+        "title": FORM_VALID.replace("# UC-W1 A client sends a request\n", "# process-request Specification\n"),
+        "no White": FORM_VALID.replace(white, ""),
+        "two White": FORM_VALID + "\n" + white,
+        "UC-B2.1": FORM_VALID.replace("Requirement: UC-B1.1", "Requirement: UC-B2.1"),
+        "Purpose": FORM_VALID.replace("A client asks the service for an answer.\n", ""),
+        "SHALL": FORM_VALID.replace("SHALL return", "will return"),
+        "metadata": FORM_VALID.replace("**Level:** White", "**Scope:** White"),
+        "500": FORM_VALID.replace("return an answer.", "return an answer." + " x" * 250),
+        "####": FORM_VALID.replace("#### Scenario: UC-W1.MS", "#### Notes\n#### Scenario: UC-W1.MS"),
+    }
+    for name, text in breaks.items():
+        found = form_violations(text)
+        expected = "White" if "White" in name else name
+        assert len(found) == 1, (name, found)
+        assert expected in found[0], (name, found)
+
+
+FIXTURE = Path(__file__).resolve().parent / "fixtures/sample-project"
+
+
+def test_fixture_is_valid():
+    assert inv2_violations(FIXTURE) == []
+    text = (FIXTURE / "architecture/use-cases/process-request/spec.md").read_text(encoding="utf-8")
+    assert inv1_violations(text) == []
+    assert form_violations(text) == []
