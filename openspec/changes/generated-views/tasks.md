@@ -26,7 +26,7 @@ so there are no `impact` lines.
   Files: `QT/quality/derive_importlinter.py`, `TD`
   Steps: `test_bad_rows`, one case per row of CASES, *Input errors*, asserts id and field;
   `test_accepted_rows`: an empty `package`, two present rows on one, a `depends_on` on a draft row.
-- [ ] 1.3 Write and check the file · D-4 · DEC-5 · small 55
+- [x] 1.3 Write and check the file · D-4 · DEC-5 · small 55
   Files: `QT/quality/derive_importlinter.py`, `TD`
   Steps: `test_modes`, one case per cell of D-4's table and one for `--if-generated` on a file with the
   marker: exit code, line, the file's bytes before and after;
