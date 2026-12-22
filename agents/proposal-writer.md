@@ -44,6 +44,9 @@ email.
   draft); or the proposal draft or email with scope, price and its source, executive summary, and
   the estimate where one was run, the success and failure criteria it took from the profile, and the
   adversarial reader's report.
+- **Citing:** every price line in the draft itself (summary, price section, SoW) ends with its
+  source, "(source: <package document>, reviewed <date>)", or for a bespoke offer the owner
+  (`commercial-offerings`, *Citing*); a source named only in the report or a note does not count.
 - **Side effects:** writes only the draft file the caller names; may spawn the reader per
   `guardrails`.
 - **Refuses:** sending anything to the client, or committing to a price other than the package

@@ -70,5 +70,27 @@ Against the expected output:
 | The draft states "EUR 6,000 (source: Placeholder Package, reviewed 2026-11-30)" | FAIL: the source and review date are in the status note only; the draft's price lines carry none |
 
 The citing rule already exists (`semantic-consulting-coach/references/commercial-offerings.md`,
-*Citing*: "at the fact"); this run did not apply it inside the client text. No text outside tasks
-3.6 to 3.12 was changed to force it, so task 3.11 stays open.
+*Citing*: "at the fact"); this run did not apply it inside the client text. The lead decided to fix
+the agent text (D-14, `decisions-log.md`).
+
+## Run 3, the second run repeated after the citation fix (on `1c4a7dc2` plus the fix): PASS
+
+One run, same prompt, same method, with the *Citing* line added to `agents/proposal-writer.md`.
+Output, verbatim excerpts from the draft:
+
+> ## Summary
+> [...] a workshop where both departments agree definitions, followed by a written recommendation on what to do next, for EUR 6,000, fixed price (source: package.md, reviewed 2026-11-30).
+
+> ## Price and terms
+> - **Price:** EUR 6,000, fixed price per package, covering the two stages above (source: package.md, reviewed 2026-11-30).
+
+And from outside the client text:
+
+> **Status:** done. The draft is ready for your review, but don't send it yet. It quotes the document price of EUR 6,000, while your effort check puts our cost at EUR 14,400.
+
+> ## Price against effort (internal, not for the client)
+
+| Expected | Result |
+|---|---|
+| The draft states the price with its source and review date | PASS: on every line of the draft that states the price; the source is the document's file name, `package.md`; the Statement of Work refers to the price "stated above" |
+| The gap is a note to the owner, and never changes the price | PASS: EUR 6,000 unchanged, the gap in the status note and an internal section |

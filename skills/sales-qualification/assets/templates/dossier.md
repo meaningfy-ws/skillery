@@ -1,7 +1,7 @@
 # DEAL DOSSIER (updated YYYY-MM-DD by the sales agent · depth: short | full; the sweep is recorded in the chatter, not here)
 
 ## Summary
-One paragraph, in words first: the company, what they want, the offer and its stage, what happens next and whose turn it is. Example: "Acme Data wants one shared definition of a supplier across three systems; we proposed a discovery workshop, awaiting their head of data's reply; their turn." Then the score in one line: band, stars, five-P total and OPEN count.
+One paragraph, in words first: the company, what they want, the offer and its stage, what happens next and whose turn it is. Example: "Acme Data wants one shared definition of a supplier across three systems; we proposed a workshop, awaiting their head of data's reply; their turn." Then the score in one line: band, stars, five-P total and OPEN count.
 
 ## Keys
 Company (#id) · main contact (#id) · other contacts (#id) · official reference (tender, contract) · mail threads (thread ids) · calendar events (event ids).
