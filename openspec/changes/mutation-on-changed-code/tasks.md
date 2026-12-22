@@ -11,7 +11,7 @@ called once, in the same script. 1.3 reads `_git`, `PACKAGE` of `<T>/tests/chang
 - [x] 1.2 Pin fermut, ignore `.fermut/` · D-1 · D-3 · DEC-10 · small 3
   Files: `requirements-quality.txt`, `.github/workflows/validate.yml`, `<T>/root/dot-gitignore`
   Done when: after `make install`, `.venv/bin/fermut --version` prints the pin.
-- [ ] 1.3 Print survivors on changed lines · D-2 · DEC-11 · small 50
+- [x] 1.3 Print survivors on changed lines · D-2 · DEC-11 · small 50
   Files: `<T>/tests/mutate_changed.py`, `skills/project-setup/scripts/scaffold.sh`, `<r>`
   Steps: M-1, M-2, M-11 red; the render line; D-2 steps 2 to 5. Done when: they pass, in CI too; `ruff check` and `mypy` pass on the rendered runner with the skeleton's config.
 - [ ] 1.4 Failures and gaps · D-2 · DEC-11 · small 20

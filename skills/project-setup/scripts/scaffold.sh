@@ -536,6 +536,7 @@ fi  # CODE
 if [[ "$CODE" -eq 1 ]]; then
 render "$TPL/tests/conftest.py"             "$TARGET/tests/conftest.py"
 render "$TPL/tests/changed.py"              "$TARGET/tests/changed.py"
+render "$TPL/tests/mutate_changed.py"       "$TARGET/tests/mutate_changed.py"
 if [[ "$SCRIPT" -eq 1 ]]; then
   render "$TPL/tests/unit/test_smoke.py"    "$TARGET/tests/test_smoke.py"
   pyinit "tests"
