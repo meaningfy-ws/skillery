@@ -22,7 +22,7 @@ and 1.7 turn them green before the stage's pull request.
   Steps: INV-3's tests, `test_screen_passes`, `test_screen_wrong_id_fails`, red; schema, tables.
   Keep: every existing kind. Done when: green, each failure naming `screens.csv` and the row.
   Impact: `TABLES`, `RELATIONS`: 0 callers (constants, used in the two scripts).
-- [ ] 1.3 Render screens · D-1 · small 1
+- [x] 1.3 Render screens · D-1 · small 1
   Files: `Q/render_records.py`, `tests/test_render_records.py`
   Steps: `test_rdf_screen_serves_use_case` on a copy of the sample with its own `screens.csv`, red
   (`KeyError`); the `ROOT_SLOTS` line.

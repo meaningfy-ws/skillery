@@ -70,6 +70,18 @@ def test_rdf_holds_the_new_relations(tmp_path):
         assert (rdflib.URIRef(BASE + subject), ARCH[slot], rdflib.URIRef(BASE + target)) in graph, slot
 
 
+def test_rdf_screen_serves_use_case(tmp_path):
+    arch = copy_set(tmp_path)
+    write_rows(arch, "screens.csv", new_row("SC-1", serves="UC-W1"))
+    out = tmp_path / "records.ttl"
+    result = render(arch, out)
+    assert (result.stderr, result.returncode) == ("", 0)
+    graph = graph_of(out)
+    node = rdflib.URIRef(BASE + "SC-1")
+    assert len(list(graph.triples((node, rdflib.RDF.type, None)))) == 1
+    assert (node, ARCH.serves, rdflib.URIRef(BASE + "UC-W1")) in graph
+
+
 def test_rdf_one_node_per_id(tmp_path):
     out = tmp_path / "records.ttl"
     assert render(FIXTURE, out).returncode == 0
