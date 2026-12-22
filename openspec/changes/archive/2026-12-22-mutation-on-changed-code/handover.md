@@ -5,6 +5,7 @@ Archived 2026-12-22 to `openspec/changes/archive/2026-12-22-mutation-on-changed-
 `proposal.md` reconciled, deltas merged into `openspec/specs/`, roadmap page regenerated, pinned
 `openspec validate --strict` green.
 Merged PRs of this EPIC: #843, #845, #846, #847, #851, then the archive PR.
+`origin/develop` at b8105867 is merged in; the archive PR merges on the local full gates.
 
 ## Open
 none
