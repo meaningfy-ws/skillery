@@ -17,7 +17,7 @@ and 1.7 turn them green before the stage's pull request.
   Steps: `test_schema_without_class_is_setup_error` (schema copy without `Risk`), red; edit `check`.
   Keep: every message and exit code. Done when: one line, exit 2, no traceback.
   Impact: `check` CRITICAL label, false (D-3); d1 `main` in both record scripts; d2 one.
-- [ ] 1.2 Check screen rows · D-1 · DEC-4 · DEC-5 · small 25
+- [x] 1.2 Check screen rows · D-1 · DEC-4 · DEC-5 · small 25
   Files: `quality/architecture-records/records.yaml`, `Q/check_records.py`, `tests/test_check_records.py`
   Steps: INV-3's tests, `test_screen_passes`, `test_screen_wrong_id_fails`, red; schema, tables.
   Keep: every existing kind. Done when: green, each failure naming `screens.csv` and the row.

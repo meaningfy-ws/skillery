@@ -30,6 +30,7 @@ TABLES = {
     "rules.csv": "CrossCuttingRule",
     "nodes.csv": "Node",
     "stakeholders.csv": "Stakeholder",
+    "screens.csv": "Screen",
 }
 # class -> its relation slots and their target class; each a space-separated list of ids in one cell (D-3)
 RELATIONS = {
@@ -39,6 +40,7 @@ RELATIONS = {
     "Decision": {"supersedes": "Decision"},
     "Contract": {"guarded_by": "CrossCuttingRule"},
     "Risk": {"concerns": "Record", "mitigated_by": "Record"},
+    "Screen": {"serves": "UseCase"},
 }
 
 
