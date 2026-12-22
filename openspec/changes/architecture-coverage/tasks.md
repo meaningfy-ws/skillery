@@ -100,7 +100,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   Steps: `TXT#architecture-skill`, cuts 2 to 6 first; `test_references_name_the_new_cells`.
   Done when: the test passes and body plus references are 24,576 bytes or less (`make lint`).
   Impact: none, prose
-- [ ] 2.7 Correct two rows of the homes table · DEC-6 · small 2
+- [x] 2.7 Correct two rows of the homes table · DEC-6 · small 2
   Files: `skills/living-specification/SKILL.md`, `TX`
   Steps: `TXT#homes-table`; `test_homes_place_standing_risks_in_the_records`: no number of tables.
   Impact: `tests/test_use_case_form.py` reads the table

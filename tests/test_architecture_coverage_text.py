@@ -1,4 +1,5 @@
 """The prose of architecture-coverage: the skills, the how-to, the CHANGELOG and the spec (D-5 to D-7)."""
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,3 +39,12 @@ def test_references_name_the_new_cells():
     checklist = _text(ARCHITECTURE / "references/business-requirements-to-architecture.md")
     for phrase in ("(`owned_by`, a `stakeholders.csv` row)", "Drivers prioritised (`priority`)"):
         assert phrase in checklist, phrase
+
+
+def test_homes_place_standing_risks_in_the_records():
+    rows = _text(ROOT / "skills/living-specification/SKILL.md").split("Homes today", 1)[1].splitlines()
+    records = next(row for row in rows if "record tables" in row)
+    for phrase in ("Stakeholders", "nodes", "standing risks, debts and threats", "`make check-records`"):
+        assert phrase in records, phrase
+    assert not re.search(r"\b(\d+|seven|eight|nine) record tables", records)  # a count goes stale
+    assert any(row.startswith("| A change's risks (`RISK-n`) and invariants |") for row in rows)
