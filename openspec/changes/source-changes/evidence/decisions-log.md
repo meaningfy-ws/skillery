@@ -159,6 +159,6 @@
 
 ## Delivery decisions
 
-- D-1 (stage 1, 2026-12-22): `design.md` D-3 says only a source finding lifts from own lines; the D-2 table and the spec say `rewritten` and `readers changed` also lift from an own line. The builder followed the D-2 table and the spec, the more specific text. Recommendation taken, no scope change.
-- D-2 (stage 1, 2026-12-22): the checker found the surface label wrong: the diff adds `git()` calls, a subprocess. The label is now `security surface: yes`. The tester does not run: the calls reuse the guard's existing `git()` helper (an argument list, no shell, refs from `merge-base`, paths after `--`) and open no new trust boundary; the tester's attack would be a path or ref injected into the argument list, which cannot reach a shell. Recommendation taken, no scope change.
+- 2026-12-22 · D-1 · stage 1: `design.md` D-3 says only a source finding lifts from own lines; the D-2 table and the spec say `rewritten` and `readers changed` also lift from an own line. The builder followed the D-2 table and the spec, the more specific text. Recommendation taken, no scope change.
+- 2026-12-22 · D-2 · stage 1: the checker found the surface label wrong: the diff adds `git()` calls, a subprocess. The label is now `security surface: yes`. The tester does not run: the calls reuse the guard's existing `git()` helper (an argument list, no shell, refs from `merge-base`, paths after `--`) and open no new trust boundary; the tester's attack would be a path or ref injected into the argument list, which cannot reach a shell. Recommendation taken, no scope change.
 - Under the floor, stage 1 reviews (none Critical): three findings in issue #859.
