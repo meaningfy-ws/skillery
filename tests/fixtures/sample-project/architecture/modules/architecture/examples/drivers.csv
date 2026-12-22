@@ -1,9 +1,9 @@
-id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,source,shapes
-DR-1,Orders are acknowledged within two seconds,draft,,,,checked,make test-latency,Product owner,
-DR-2,Requests are rate limited per client,planned,add-rate-limit,Maria Ionescu,2026-12-21,checked,make test-rate-limit,Operations,ADR-0001
-DR-3,Every request is logged with its id,present,,Maria Ionescu,2026-12-21,checked,make test-request-log,Audit,
-DR-4,Personal data stays in the EU,present,,Maria Ionescu,2026-12-21,checked,make test-data-residency,Legal,
-DR-5,The service restarts within one minute,present,,Maria Ionescu,2026-12-21,checked,make test-restart,Operations,
-DR-6,The design stays understandable to a new developer,present,,Maria Ionescu,2026-12-21,reviewed,A new developer read the docs and built the service in a day,Engineering lead,
-DR-7,Callers are authenticated,present,,Maria Ionescu,2026-12-21,checked,make test-auth,Security,
-DR-7,Callers are authenticated per client,planned,add-rate-limit,Maria Ionescu,2026-12-21,checked,make test-auth-client,Security,
+id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,source,shapes,owned_by,priority
+DR-1,Orders are acknowledged within two seconds,draft,,,,checked,make test-latency,Product owner,,,
+DR-2,Requests are rate limited per client,planned,add-rate-limit,Maria Ionescu,2026-12-21,checked,make test-rate-limit,Operations,ADR-0001,,
+DR-3,Every request is logged with its id,present,,Maria Ionescu,2026-12-21,checked,make test-request-log,Audit,,,
+DR-4,Personal data stays in the EU,present,,Maria Ionescu,2026-12-21,checked,make test-data-residency,Legal,,,
+DR-5,The service restarts within one minute,present,,Maria Ionescu,2026-12-21,checked,make test-restart,Operations,,SH-1,1
+DR-6,The design stays understandable to a new developer,present,,Maria Ionescu,2026-12-21,reviewed,A new developer read the docs and built the service in a day,Engineering lead,,,
+DR-7,Callers are authenticated,present,,Maria Ionescu,2026-12-21,checked,make test-auth,Security,,,
+DR-7,Callers are authenticated per client,planned,add-rate-limit,Maria Ionescu,2026-12-21,checked,make test-auth-client,Security,,,

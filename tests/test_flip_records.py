@@ -50,7 +50,7 @@ def snapshot(root: Path) -> dict[str, bytes]:
     return {path.name: path.read_bytes() for path in (root / EXAMPLES).iterdir()}
 
 
-PRESENT_DR3 = b"DR-3,Every request is logged with its id,present,,Maria Ionescu,2026-12-21,checked,make test-request-log,Audit,\n"
+PRESENT_DR3 = b"DR-3,Every request is logged with its id,present,,Maria Ionescu,2026-12-21,checked,make test-request-log,Audit,,,\n"
 PLANNED_DR3 = "DR-3,Every request is logged,planned,add-cache,Maria Ionescu,2026-12-22,checked,make test-log,Audit,"
 PLANNED_DR8 = "DR-8,Answers are cached,planned,add-cache,Maria Ionescu,2026-12-22,checked,make test-cache,Operations,"
 

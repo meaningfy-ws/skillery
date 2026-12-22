@@ -1,3 +1,3 @@
-id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,package,depends_on
-C-1,Request store,present,,Maria Ionescu,2026-12-21,reviewed,The component diagram shows the store.,sample.store,
-C-2,Request handler,present,,Maria Ionescu,2026-12-21,reviewed,The component diagram shows the handler.,sample.handler,C-1
+id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,package,depends_on,runs_on
+C-1,Request store,present,,Maria Ionescu,2026-12-21,reviewed,The component diagram shows the store.,sample.store,,DN-1
+C-2,Request handler,present,,Maria Ionescu,2026-12-21,reviewed,The component diagram shows the handler.,sample.handler,C-1,

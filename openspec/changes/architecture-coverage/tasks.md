@@ -14,59 +14,59 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
 
 ## 1. The records
 
-- [ ] 1.1 Check nodes and `runs_on` · D-1 · D-2 · DEC-3 · small 31
+- [x] 1.1 Check nodes and `runs_on` · D-1 · D-2 · DEC-3 · small 31
   Files: `Y`, `Q/check_records.py`, `TC`
   Steps: `SCH#nodes`; `test_new_relation_dangling_fails` (case `runs_on`), `test_empty_relation_cells_pass`,
   `test_node_without_environment_fails`, `test_blank_cell_fails` (`environment`),
   `test_new_kind_id_form_fails` (`N-1`), `test_deleted_node_fails`, `test_replaced_node_table_fails`; the
   tests write their own node table.
   Impact: IC
-- [ ] 1.2 Check stakeholders and `owned_by` · D-2 · DEC-7 · DEC-8 · small 23
+- [x] 1.2 Check stakeholders and `owned_by` · D-2 · DEC-7 · DEC-8 · small 23
   Files: `Y`, `Q/check_records.py`, `TC`
   Steps: `SCH#stakeholders`; cases `owned_by` and `S-1`; `test_stakeholder_needs_no_expectation`.
   Impact: IC
-- [ ] 1.3 Check `guarded_by` · DEC-5 · small 7
+- [x] 1.3 Check `guarded_by` · DEC-5 · small 7
   Files: `Y`, `Q/check_records.py`, `TC`
   Steps: `SCH#guard`; case `guarded_by`.
   Impact: IC
-- [ ] 1.4 Accept `kind`, `priority` and `measure`, still optional · D-2 · DEC-4 · DEC-8 · small 24
+- [x] 1.4 Accept `kind`, `priority` and `measure`, still optional · D-2 · DEC-4 · DEC-8 · small 24
   Files: `Y`, `TC`
   Steps: `SCH#risk-columns`; `test_risk_kind_fails` (`issue`), `test_priority_form_fails` (`0` on RK-1 and
   on DR-5), case `measure` of `test_blank_cell_fails`.
   Impact: `Y` is read by both scripts, `TC`, `TR`
-- [ ] 1.5 Check `concerns` and `mitigated_by` over several kinds · D-1 · DEC-5 · small 16
+- [x] 1.5 Check `concerns` and `mitigated_by` over several kinds · D-1 · DEC-5 · small 16
   Files: `Y`, `Q/check_records.py`, `TC`
   Steps: `SCH#risk-links`; cases `concerns` and `mitigated_by`; `test_risk_link_to_wrong_kind_fails`;
   `test_appended_risk_dangling_fails`, `test_appended_risks_dangling_fail`.
   Keep: `RELATIONS` holds one string per slot; the script names no id prefix.
   Impact: IC; `dangling_references` is called by `check` only
-- [ ] 1.6 Render the two tables and five relations · DEC-2 · small 2
+- [x] 1.6 Render the two tables and five relations · DEC-2 · small 2
   Files: `Q/render_records.py`, `TR`
   Steps: `SCH#rdf`; `test_rdf_holds_the_new_relations`: a copy with the rows of `SCH#sample-rows` gives a
   triple per relation. Red with a `KeyError`; so before 1.9 adds `nodes.csv` to `F`.
   Impact: `ROOT_SLOTS` is read in `render_records.py` only
-- [ ] 1.7 Fill the sample risk row · DEC-4 · small 0
+- [x] 1.7 Fill the sample risk row · DEC-4 · small 0
   Files: `F/risks.csv`, `TC`
   Steps: `SCH#sample-rows`; `test_sample_fills_each_new_column` (case `risks.csv`). `test_extra_cell_fails`
   moves to `rules.csv`, "row 2", same assertion: it still proves that a surplus cell fails, in `make test`.
   Keep: RK-1 cites no decision; two existing tests expect only DR-2 to cite ADR-0001.
   Impact: `F` is read by `TC`, `TR`
-- [ ] 1.8 Require `kind`, and priority and measure once planned · D-2 · DEC-4 · small 14
+- [x] 1.8 Require `kind`, and priority and measure once planned · D-2 · DEC-4 · small 14
   Files: `Y`, `TC`
   Steps: `SCH#risk-rule`; `test_present_risk_needs_priority_and_measure` (present and planned),
   `test_appended_risk_without_priority_fails`, `test_appended_risks_without_priority_fail`,
   `test_old_risk_table_fails` (present: three lines; draft: one), `test_draft_risk_needs_neither`; the empty
   case of `test_risk_kind_fails`.
   Impact: as 1.4
-- [ ] 1.9 Add the sample node · DEC-3 · small 0
+- [x] 1.9 Add the sample node · DEC-3 · small 0
   Files: `F/nodes.csv`, `F/components.csv`, `TC`
   Steps: `SCH#sample-rows`; case `components.csv`; `test_no_readers_list_fails` counts every `*.csv`.
   Impact: as 1.7
-- [ ] 1.10 Add the sample stakeholder and guard · DEC-5 · DEC-7 · small 0
+- [x] 1.10 Add the sample stakeholder and guard · DEC-5 · DEC-7 · small 0
   Files: `F/stakeholders.csv`, `F/contracts.csv`, `TC`
   Steps: `SCH#sample-rows`; cases `stakeholders.csv` and `contracts.csv`.
   Impact: as 1.7
-- [ ] 1.11 Give the drivers tables their two columns · DEC-8 · small 2
+- [x] 1.11 Give the drivers tables their two columns · DEC-8 · small 2
   Files: `F/drivers.csv`, `A/examples/drivers.csv`, `TC`
   Steps: `SCH#sample-rows`; case `drivers.csv`; `test_template_headers_match_schema` holds both headers.
   Impact: as 1.7; `scaffold.sh` copies `A`

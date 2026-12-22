@@ -1,2 +1,2 @@
-id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation
-RK-1,The request store is a single point of failure,present,,Maria Ionescu,2026-12-21,reviewed,The deployment view shows one store and no replica.
+id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,kind,priority,measure,concerns,mitigated_by
+RK-1,The request store is a single point of failure,present,,Maria Ionescu,2026-12-21,reviewed,The deployment view shows one store and no replica.,risk,1,Restore from the daily backup,C-1,XC-1
