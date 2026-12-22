@@ -1,19 +1,15 @@
-# Hand-over: mutation-on-changed-code, docs stage done
+# Hand-over: mutation-on-changed-code, archived
 
 ## Done
-All three stages merged: PRs #843, #845, #846. Accepted 2026-12-22 (`evidence/acceptance.md`), close PR
-#847 merged. Docs stage done (`evidence/docs-owed.md`, D-18): fermut and beartype are in the dependency
-register.
-
-## Decided since the PLAN
-D-8 to D-19 (evidence/decisions-log.md, Delivery decisions).
+Archived 2026-12-22 to `openspec/changes/archive/2026-12-22-mutation-on-changed-code/`: review-cost record (no miss line),
+`proposal.md` reconciled, deltas merged into `openspec/specs/`, roadmap page regenerated, pinned
+`openspec validate --strict` green.
+Merged PRs of this EPIC: #843, #845, #846, #847, #851, then the archive PR.
 
 ## Open
 none
 
 ## Next
-The archive (`spec-stewardship`, with the review-cost record first), then the close-out (stage-loop.md,
-The close).
+close-out: run closeout.py mutation-on-changed-code on the main checkout
 
-## Prompt
-On feature/mutation-on-changed-code: Start on sonnet (guardrails §5). Act as the team lead. Archive openspec/changes/mutation-on-changed-code with spec-stewardship, the review-cost record first, then close out, from handover.md.
+No further stage.
