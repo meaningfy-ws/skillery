@@ -317,7 +317,8 @@ def shop(tmp_path_factory) -> tuple[Path, dict[str, str]]:
     stub.write_text(f'#!/bin/sh\nshift\ntool=$1\nshift\nexec "{Path(sys.executable).parent}/$tool" "$@"\n',
                     encoding="utf-8")
     stub.chmod(0o755)
-    env = {k: v for k, v in os.environ.items() if k not in ("OVERWRITE", "MAKEFLAGS", "MAKEFILES")}
+    env = {k: v for k, v in os.environ.items()
+           if k not in {"OVERWRITE", "MAKEFLAGS", "MAKEFILES", "MFLAGS", "MAKELEVEL"}}
     return repo, {**env, "PATH": f"{stub.parent}{os.pathsep}{env['PATH']}"}
 
 

@@ -1864,7 +1864,8 @@ def _product_with_printing_uv(tmp_path: Path, *extra: str) -> tuple[Path, dict[s
     (stubs / "uv").write_text('#!/bin/sh\necho "uv $*"\n', encoding="utf-8")
     (stubs / "uv").chmod(0o755)
     _scaffold(repo, *extra)
-    env = {k: v for k, v in os.environ.items() if k not in ("OVERWRITE", "MAKEFLAGS", "MAKEFILES")}
+    env = {k: v for k, v in os.environ.items()
+           if k not in {"OVERWRITE", "MAKEFLAGS", "MAKEFILES", "MFLAGS", "MAKELEVEL"}}
     return repo, {**env, "PATH": f"{stubs}{os.pathsep}{env['PATH']}"}
 
 
