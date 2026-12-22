@@ -18,6 +18,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `architecture` names the architecture records (the `architecture/` tables, checked by `make check-records`) as the source, and an Enterprise Architect model as a view of them; its index-page reference points to the template's includes.
 - profile and setup drift checks: `make check-profile` fails a project whose enforced checks or config floors are not in force, `make check-setup` reports setup drift against the release manifest and never gates (`RUBRIC=1` prints the gap rubric, `FAN=1` the fan counts); the lead runs it at an EPIC's start and the checker reads the profile lines (`assurance-profile`, `project-setup`, `epic-delivery`, `stage-check`).
 - port contract check: `check_port_contracts.py`, `make check-port-contracts`
+- architecture records: a scaffolded project keeps them as tables in `architecture/`, `make check-records` rejects a bad row (in `check-all` from Standard) and `make records-rdf` renders them as Turtle ([how-to](docs/development/architecture-records.md)).
+- **Breaking for a re-scaffold:** the architecture page and ADRs move from `docs/modules/ROOT/pages/` to `architecture/`; the how-to says how to move an existing project.
 - skills now read a commercial package from a document you name instead of stating package facts themselves (`proposal-writing`, `decision-package`, `semantic-consulting-coach`); copy `offering-template.md` to where your offerings live and fill it in.
 - design-by-contract: a builder places a contract for an `INV-` row or a port in the right form and layer (`design-by-contract`, in `meaningfy-building`).
 
