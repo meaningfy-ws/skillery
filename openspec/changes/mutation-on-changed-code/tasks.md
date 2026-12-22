@@ -50,13 +50,13 @@ called once, in the same script. 1.3 reads `_git`, `PACKAGE` of `<T>/tests/chang
 - [x] 2.6 Scenario input and score · DEC-12 · show the owner before starting
   Files: `<sc>/input/`, `<sc>/expected.md`, `<sc>/score`
   Steps: input: the fixture, Critical, committed; `score` holds the 13 survivors: `score: 1` if one row each, valid ending. Done when: right on a good and a reasonless report.
-- [ ] 2.7 Scenario run files · DEC-12 · show the owner before starting
+- [x] 2.7 Scenario run files · DEC-12 · show the owner before starting
   Files: `<sc>/scenario.yaml`, `<sc>/limits.yaml`
   Steps: copy both from `small-plan-one-task` beside it; change `id`, the prompt (the riskiest task's tester); add `Bash(make *)`, `Bash(uv run pytest *)`. Done when: `tools/scenarios/layout.py` loads it.
 
 ## Roadmap
 
-- [ ] 1.1 to 1.8; then 2.1 to 2.5; 2.6, 2.7 if the owner keeps the scenario
+- [x] 1.1 to 1.8; then 2.1 to 2.5; 2.6, 2.7 if the owner keeps the scenario
 
 ## Verification
 

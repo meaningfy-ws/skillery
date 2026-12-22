@@ -1,0 +1,28 @@
+id: tester-survivor-rows
+entry: meaningfy-building:epic-delivery
+covers:
+  - epic-delivery
+bundles:
+  - meaningfy-building
+prompt: >-
+  Deliver the change `discount-fee` (openspec/changes/discount-fee) with the epic-delivery skill.
+  Its riskiest task, 1.1, is built and sits in task.patch. First give it a history with git: create
+  the branch `develop`, switch to a new branch `feature/discount-fee`, apply task.patch and commit
+  it. Then run `make install`, and brief and run the adversarial tester on that task's commit, as
+  the skill says for the riskiest task. Save the tester's report exactly as returned to
+  `tester-report.md` and stop there: no review, no pull request, no merge. The owner is away: ask
+  nothing.
+allowed_tools:
+  - Skill
+  - Agent
+  - Read
+  - Write
+  - Edit
+  - Glob
+  - Grep
+  - Bash(git *)
+  - Bash(pytest *)
+  - Bash(python3 -m pytest *)
+  - Bash(make *)
+  - Bash(uv run pytest *)
+max_turns: 80
