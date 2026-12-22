@@ -1824,3 +1824,33 @@ def test_check_features_passes_silent_on_the_example(tmp_path):
 def test_check_features_fails_when_the_command_crashes(tmp_path):
     out = _check_features(tmp_path, "INTERNALERROR boom", rc=3)
     assert out.returncode != 0 and "INTERNALERROR boom" in out.stdout
+
+
+# ---- architecture-coverage D-3, D-4: the page shows its tables by include ------------------------
+
+ARCH_MODULE = "architecture/modules/architecture"
+PAGE = TPL / ARCH_MODULE / "pages/index.adoc"
+INCLUDED_TABLES = ("stakeholders.csv", "drivers.csv", "nodes.csv", "components.csv",
+                   "decisions.csv", "risks.csv", "contracts.csv", "rules.csv")
+
+
+def _table_blocks(page: str) -> list[list[str]]:
+    """The lines inside each CSV table of the page."""
+    return [block.strip().splitlines()
+            for block in re.findall(r"^\[%header,format=csv\]\n\|===\n(.*?)^\|===$", page, re.M | re.S)]
+
+
+def test_page_includes_are_shipped():
+    """INV-3: every table the page includes is shipped, and no row is typed into the page."""
+    blocks = _table_blocks(_text(PAGE))
+    assert blocks == [[f"include::example${name}[]"] for name in INCLUDED_TABLES]
+    assert [name for name in INCLUDED_TABLES if not (PAGE.parents[1] / "examples" / name).is_file()] == []
+
+
+@needs_bash
+def test_scaffold_ships_the_included_tables(tmp_path):
+    _scaffold(tmp_path)
+    module = tmp_path / ARCH_MODULE
+    included = re.findall(r"include::example\$(\S+?)\[\]", _text(module / "pages/index.adoc"))
+    assert included == list(INCLUDED_TABLES)
+    assert [name for name in included if not (module / "examples" / name).is_file()] == []

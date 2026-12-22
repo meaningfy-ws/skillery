@@ -53,8 +53,7 @@ What you derive is draft until read back (`living-specification`).
 5. **Decide.** An ADR per significant decision (below), from `assets/ADR_TEMPLATE.md`.
 6. **Domain.** The domain model is `conceptual-modelling`'s; contracts and views name only concepts it holds.
    The adversarial read (`adversarial-reader`, as the engineer who must build on this architecture) runs once, at the exit of `domain` (or at the exit of the last phase the run reaches), on the views and ADRs, against the criteria of `use-cases`, `c4` and `decide`; inputs: the business context document (`guardrails` `references/adversarial-reader.md` §7).
-7. **Verify and trace.** Each endpoint is realised by a container or component; the deployment
-   view places the containers; mark which decisions are stable and which may change. Read
+7. **Verify and trace.** Each endpoint is realised by a container or component; the deployment view is `nodes.csv` and each component's `runs_on`; mark which decisions are stable and which may change. Read
    `references/architecture-index-page.md` when writing the architecture document or validating
    the design: it adds the index page's shape, a library's consumer needs, and the walkthrough and
    spike to pass before an ADR is Accepted.
@@ -77,7 +76,7 @@ provider realises it; entity evolution is tracked by monotonic versions, not sta
 
 **The architecture shape.** A shape of kind `architecture` (`epic-planning`) answers its drivers with decisions. Its PLAN states the drivers with numbers, the decisions as questions, the use cases in scope and the constraints; it produces drivers, use cases, contracts, ADRs with Confirmation, walkthrough evidence and spike results, never production code. Done when the walkthrough passes every use case step and every driver has a decision with its Confirmation; the developer validates it there; `system-architect` runs it.
 
-**Records.** Drivers, decisions and their links are rows of the `architecture/` tables in `quality/architecture-records/records.yaml`, checked by `make check-records`; `read_by` is a person on `architecture/readers.txt`, never an agent. An Enterprise Architect model is a view of them.
+**Records.** Stakeholders, drivers, decisions, contracts, components, nodes, rules, and risks with debts and threats are rows of the `architecture/` tables in `quality/architecture-records/records.yaml`, checked by `make check-records`; their links are relation cells, not prose; `read_by` is a person on `architecture/readers.txt`, never an agent. Fill or change a present row's cell by a planned row beside it. A development change does not edit `risks.csv`: a `RISK-n` that outlives the archive is written as an `RK` row, then its only home, by a follow-up change after it. An Enterprise Architect model is a view of them.
 
 **Diagrams.** Draw one only if it answers one C4 question and backs a decision; skip one that
 mixes levels or carries meaning in prose labels; unclear scope → an ADR instead. Review a diagram
@@ -107,7 +106,7 @@ by its C4 level, notation, semantic misuse, what to remove or add, the corrected
 
 **This skill owns** system and solution design: C4 levels, ArchiMate/UML/BPMN notation, ADRs, the
 use case catalogue, the architecture index page and the external contracts (OpenAPI/AsyncAPI/LinkML
-as a notation). It is the single source of authority for the ADR template: any other skill or doc
+as a notation). Any other skill or doc
 that needs an ADR uses `assets/ADR_TEMPLATE.md`.
 
 **It does not own** code structure inside a service (`cosmic-python`), where architecture files live

@@ -48,5 +48,5 @@ non-drivers (choices left for later) so they are not mistaken for gaps.
 - [ ] Security and compliance requirements
 - [ ] Domain complexity (key entities, relationships)
 - [ ] Drivers separated from implementation details
-- [ ] An owner for each driver (who cares about it)
-- [ ] Drivers prioritised
+- [ ] An owner for each driver (`owned_by`, a `stakeholders.csv` row)
+- [ ] Drivers prioritised (`priority`)

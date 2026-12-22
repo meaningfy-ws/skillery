@@ -40,10 +40,10 @@ restate.
 |---|---|---|
 | Required behaviour as use cases, each named by a `use-cases.csv` row; OpenSpec reads them through `openspec/specs/` | `architecture/use-cases/` | `architecture` |
 | Required behaviour as SHALL statements and scenarios that no row names as a use case | `openspec/specs/` | `spec-stewardship` |
-| Drivers, ADRs, contracts, components, risks, cross-cutting rules: seven record tables, `make check-records`; C4 views | the architecture records | `architecture` |
+| Stakeholders, drivers, ADRs, contracts, components, nodes, standing risks, debts and threats, cross-cutting rules: the record tables, `make check-records`; C4 views | the architecture records | `architecture` |
 | Terms, the model's invariants | the model | `conceptual-modelling` |
 | Work in flight | `openspec/changes/` | `epic-planning` |
-| Risks, a PLAN's invariants | the PLAN | `epic-planning` |
+| A change's risks (`RISK-n`) and invariants | the PLAN | `epic-planning` |
 | Orientation | `openspec/config.yaml` `context:`; a memory file is a pointer index | `spec-stewardship`, `project-setup` |
 
 Say only what is true today; a later EPIC may move a home.

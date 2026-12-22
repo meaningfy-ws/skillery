@@ -28,13 +28,17 @@ TABLES = {
     "decisions.csv": "Decision",
     "risks.csv": "Risk",
     "rules.csv": "CrossCuttingRule",
+    "nodes.csv": "Node",
+    "stakeholders.csv": "Stakeholder",
 }
 # class -> its relation slots and their target class; each a space-separated list of ids in one cell (D-3)
 RELATIONS = {
-    "Driver": {"shapes": "Decision"},
+    "Driver": {"shapes": "Decision", "owned_by": "Stakeholder"},
     "UseCase": {"refines": "UseCase"},
-    "Component": {"depends_on": "Component"},
+    "Component": {"depends_on": "Component", "runs_on": "Node"},
     "Decision": {"supersedes": "Decision"},
+    "Contract": {"guarded_by": "CrossCuttingRule"},
+    "Risk": {"concerns": "Record", "mitigated_by": "Record"},
 }
 
 
@@ -173,6 +177,7 @@ def dangling_references(data: dict, failed: set) -> list[tuple]:
     table_of = {cls: name for name, cls in TABLES.items()}
     ids = {cls: {cells["id"] for _, cells, _ in data.get(name, []) if "id" in cells}
            for cls, name in table_of.items()}
+    ids["Record"] = set().union(*ids.values())  # a slot of several kinds; the schema's pattern names them
     failures = []
     for name, rows in data.items():
         for number, cells, surplus in rows:
