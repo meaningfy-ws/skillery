@@ -35,7 +35,7 @@ called once, in the same script. 1.3 reads `_git`, `PACKAGE` of `<T>/tests/chang
 - [x] 2.1 Tester brief step · D-4 · DEC-1 · DEC-4 · DEC-5 · small 4
   Files: `skills/epic-delivery/references/team-and-briefs.md`, `<x>`
   Steps: T-1 red. Done when: T-1 passes; `git diff -U0` against the merge base is within D-4's limit, all in *Adversarial tester*.
-- [ ] 2.2 Ledger row · D-5 · DEC-3 · small 1
+- [x] 2.2 Ledger row · D-5 · DEC-3 · small 1
   Files: `skills/epic-delivery/references/stage-loop.md`, `<x>`
   Done when: T-2, first red, passes.
 - [ ] 2.3 Reading a run · D-5 · DEC-3 · small 8

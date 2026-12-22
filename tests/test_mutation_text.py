@@ -14,6 +14,21 @@ def _section(path, heading):
     return path.read_text(encoding="utf-8").split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0]
 
 
+def test_ledger_has_the_mutation_row_after_the_tester():
+    lines = (SKILLS / "epic-delivery" / "references" / "stage-loop.md").read_text(encoding="utf-8").splitlines()
+    tester = next(i for i, line in enumerate(lines) if line.startswith("| Adversarial tester "))
+    row = lines[tester + 1]
+    assert row.startswith("| Mutation on changed code")
+    for part in (
+        "Critical tier (`assurance-profile`)",
+        "after the riskiest task",
+        "MEDIUM: only by a `D-n`",
+        "`test-suite-care` `references/measuring.md`",
+        "| Tester; the lead reads every row and decides the open ones |",
+    ):
+        assert part in row, part
+
+
 def test_tester_brief_holds_the_mutation_step():
     section = _section(BRIEFS, "Adversarial tester")
     brief = [line for line in section.splitlines() if line.startswith(">")]
