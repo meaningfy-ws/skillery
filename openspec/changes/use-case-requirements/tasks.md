@@ -173,7 +173,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   row for use cases beside the row for SHALL statements; "use cases" leaves the architecture row.
   Done when: it passes; the body is at most 6,144 bytes.
 
-- [ ] 4.8 Write the changelog line · DEC-7 · small 2
+- [x] 4.8 Write the changelog line · DEC-7 · small 2
   Files: `CHANGELOG.md`
   Steps: under `## [Unreleased]`, one line in user language: the use cases' home, the projection, the
   shorter requirements page.
