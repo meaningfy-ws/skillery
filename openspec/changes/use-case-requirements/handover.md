@@ -1,18 +1,18 @@
-# Hand-over: use-case-requirements, after stage 3
+# Hand-over: use-case-requirements, after stage 4
 
 ## Done
-Stage 3 (tasks 3.1 to 3.6), PR #839 (merged by the merge command after this note).
-Merged PRs of this EPIC: #835, #838, #839 (the epic-end set lists the files they share).
-Follow-up issue for the findings under the floor: #836 (stage 3 adds F1, F2 and the `scaffold.sh:311` comment, D-19).
+Stage 4 (tasks 4.1 to 4.8), PR #840 (merged by the merge command after this note). Every build box is ticked.
+Merged PRs of this EPIC: #835, #838, #839, #840.
+Follow-up issue for the findings under the floor: #836 (stage 4 adds eight review warnings, D-21).
 
 ## Decided since the PLAN
-D-10 to D-20 (evidence/decisions-log.md, Delivery decisions). D-18 is the `optionalhook=True` on the conftest hook.
+D-10 to D-21 (evidence/decisions-log.md, Delivery decisions). D-21 is the stage 4 review, none Critical.
 
 ## Open
 none
 
 ## Next
-Stage 4, task 4.1 ("The skills"). Read first: tasks.md §4, design.md, specs/, and D-19.
+The close, step one: the acceptance report (`evidence/acceptance-report.md`) and the close PR `docs: use-case-requirements acceptance report`, which the lead never merges.
 
 ## Prompt
-On feature/use-case-requirements: Start on sonnet (guardrails §5). Act as the team lead. Deliver stage 4 of openspec/changes/use-case-requirements from handover.md.
+On feature/use-case-requirements: Start on sonnet (guardrails §5). Act as the team lead. Run the close of openspec/changes/use-case-requirements from handover.md: the acceptance report and the close PR.
