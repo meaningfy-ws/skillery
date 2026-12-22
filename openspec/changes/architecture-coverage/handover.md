@@ -5,7 +5,7 @@ Stage 2 (tasks 2.1 to 2.13), PR #869 (merged by the merge command after this not
 Merged PRs of this EPIC: #868.
 
 ## Decided since the PLAN
-D-8, D-9, D-10 (evidence/decisions-log.md, Delivery decisions).
+D-8, D-9, D-10, D-11 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
