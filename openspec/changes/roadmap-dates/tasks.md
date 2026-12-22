@@ -17,7 +17,7 @@ Impact by grep (GitNexus holds no function of this package): `view` ← `render`
   Files: `G`, `TG`
   Steps: a pinned text with two initiatives, an archived EPIC and an edge between lanes; a `"` in a title;
   an initiative without EPICs and the General section give no subgraph.
-- [ ] 1.2 Write the Gantt from the view (riskiest) · D-2 · DEC-4 · DEC-8 · small 45
+- [x] 1.2 Write the Gantt from the view (riskiest) · D-2 · DEC-4 · DEC-8 · small 45
   Files: `G`, `TG`
   Steps: examples 1 and 2 pinned; `test_length_follows_both[path]` (INV-6); neither appetite nor stages gives
   1; a `tasks.md` with a section 0 and a section without tasks counts both; a dependency listed after its
