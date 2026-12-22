@@ -20,10 +20,9 @@ here as a standing rule. A project adds its own beside them, never copies them.
    suite that proves each exception named in the port's `Raises:`.
    *Checked by:* make `check-port-contracts`
 6. Build model objects with polyfactory factories, through the models, never bare dicts; a
-   project whose validated named builders exist already meets this. Never `model_copy(update=…)`: it
-   skips validation. Write a builder only where a factory cannot express the object. Shared read-only data is
+   project whose validated named builders exist already meets this. Write a builder only where a factory cannot express the object. Shared read-only data is
    session-scoped; mutable state is function-scoped. Costly set-up is shared at the widest scope
-   whose tests do not change what it builds; a mock is never shared. *Checked by:* Semgrep `mfy-model-copy-update` (partial: report-only)
+   whose tests do not change what it builds; a mock is never shared. *Checked by:* Semgrep `mfy-model-copy-update` (partial: factories and scopes are reviewed)
 
 ## Assertions
 

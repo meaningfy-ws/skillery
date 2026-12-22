@@ -52,7 +52,7 @@ delete `report-only; ` from its cell. Lane: `test_semgrep_rule_fixtures_pass[rul
 when: Q passes.
 
 - [x] 4.2 `mfy-test-without-assert`
-- [ ] 4.3 `mfy-model-copy-update`
+- [x] 4.3 `mfy-model-copy-update`
 - [ ] 4.4 `mfy-skip-without-issue`
 - [ ] 4.5 `mfy-contract-violation-caught`
 - [ ] 4.6 `mfy-model-not-on-strict-base`
