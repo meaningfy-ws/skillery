@@ -11,12 +11,6 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 - cross-check 2026-12-21 (`commercial-portfolio` with issue 603, `conformance-and-drift` with issue 686): 0 clashes. No other open change carries a `build-lifecycle` delta; `quality-checks` deltas are also in `port-contract-tests` and `rules-to-checks`, each on its own requirements.
 - 2026-12-21 (owner): `mutation-on-changed-code` deferred until a Critical-tier project is named (resumed on 2026-12-22, see `other-open`). `invariant-trace` (the trace check that `contracts-in-code` DEC-11 split off) gets a deferred row, so that work package 3 of the handover has a carrier.
 
-### Normal priority EPICs
-
-| Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
-|---|---|---|---|---|---|---|
-| 4 | [`mutation-on-changed-code`](../../openspec/changes/mutation-on-changed-code/proposal.md) | — | `contracts-in-code` | delivered | — | Mutation on changed code, run by the tester in the Critical tier; no Critical-tier project is named yet. |
-
 ### Implemented EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
@@ -27,6 +21,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 3 | [`conformance-and-drift`](../../openspec/changes/archive/2026-12-22-conformance-and-drift/) | — | `integrity-guard` | archived 2026-12-22 | — | A project is checked against its assurance profile, and setup drift is reported. |
 | 3 | [`contracts-in-code`](../../openspec/changes/archive/2026-12-21-contracts-in-code/) | — | `integrity-guard` | archived 2026-12-21 | — | Design by contract in a new small skill: contracts in code, decided per project. |
 | 4 | [`rules-to-checks`](../../openspec/changes/archive/2026-12-22-rules-to-checks/) | MEDIUM | `contracts-in-code`, `port-contract-tests` | archived 2026-12-22 | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
+| 4 | [`mutation-on-changed-code`](../../openspec/changes/archive/2026-12-22-mutation-on-changed-code/) | — | `contracts-in-code` | archived 2026-12-22 | — | Mutation on changed code, run by the tester in the Critical tier; no Critical-tier project is named yet. |
 
 ## One source for requirements and architecture
 
@@ -103,7 +98,7 @@ flowchart LR
     n3["conformance-and-drift<br/>archived 2026-12-22"]
     n4["contracts-in-code<br/>archived 2026-12-21"]
     n5["rules-to-checks<br/>archived 2026-12-22"]
-    n6["mutation-on-changed-code<br/>delivered"]
+    n6["mutation-on-changed-code<br/>archived 2026-12-22"]
   end
   subgraph g1["One source for requirements and architecture"]
     n7["living-specification<br/>archived 2026-12-21"]
@@ -174,7 +169,7 @@ gantt
   conformance-and-drift · archived 2026-12-22 :done, t3, 345600, 1d
   contracts-in-code · archived 2026-12-21 :done, t4, 345600, 1d
   rules-to-checks · archived 2026-12-22 :done, t5, 432000, 3d
-  mutation-on-changed-code · delivered :active, t6, 432000, 1d
+  mutation-on-changed-code · archived 2026-12-22 :done, t6, 432000, 1d
   section One source for requirements and architecture
   living-specification · archived 2026-12-21 :done, t7, 0, 1d
   architecture-records · archived 2026-12-22 :done, t8, 86400, 1d
