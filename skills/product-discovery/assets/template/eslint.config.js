@@ -17,16 +17,25 @@ const jsonAnchored = ban('ImportDeclaration[source.value=/\\.json/]:not([source.
 const reexport = ban('ExportNamedDeclaration[source.value=/\\.json/], ExportAllDeclaration[source.value=/\\.json/]', 'Mock data is written by the model step.')
 const skip = ban('MemberExpression[property.name=/^(skip|fixme|only|fail)$/], MemberExpression[property.value=/^(skip|fixme|only|fail)$/]', 'A gate is never passed by skipping a test.')
 const type = ban("TSInterfaceDeclaration[id.name!='Port'], TSTypeAliasDeclaration", 'Domain types come from generated/types.')
-// An adapter file exports only `const x = adapter<Port>()(…)`, with the template's `adapter`.
-const built = [
+// An adapter file exports only `const x = adapter<Port>()(…)`, with the template's `adapter`,
+// which is `up` folders above it: any other depth names a hand-written module.
+const built = (up) => [
   "ExportNamedDeclaration > VariableDeclaration > VariableDeclarator:not([init.callee.callee.name='adapter'][init.callee.typeArguments.params.0.typeName.name='Port'])",
   ":matches(ExportNamedDeclaration:not([declaration.type='VariableDeclaration']), ExportDefaultDeclaration, ExportAllDeclaration, TSExportAssignment)",
-  "Program:not(:has(ImportDeclaration[source.value=/^\\.\\.\\/\\.\\.\\/adapter$/] > ImportSpecifier[imported.name='adapter'][local.name='adapter'])) > ExportNamedDeclaration",
+  `Program:not(:has(ImportDeclaration[source.value=/^(\\.\\.\\/){${up}}adapter$/] > ImportSpecifier[imported.name='adapter'][local.name='adapter'])) > ExportNamedDeclaration`,
 ].map((selector) => ban(selector, 'Write `adapter<Port>()({ ... })`.'))
+const tooDeep = ban(':matches(ExportNamedDeclaration, ExportDefaultDeclaration, ExportAllDeclaration, TSExportAssignment)', 'An adapter file sits at most one folder below its domain.')
 const raw = ban("MemberExpression[property.name='fetch']", 'HTTP goes through src/http.ts.')
 // It would type an import that names no file type, and the bundler would still load the JSON.
 const ambient = ban("TSModuleDeclaration[id.type='Literal']", 'No ambient module declaration: generated types are .ts.')
 const everywhere = [adapter, alias, ambient, dynamic, glob, query, reexport, skip, raw]
+
+// The `live` or `mock` adapter of each domain, as a file or a folder.
+const adapterFiles = (side, data) => [
+  [`${side}.${ext}`, built(2)],
+  [`${side}/*.${ext}`, built(3)],
+  [`${side}/*/**/*.${ext}`, [tooDeep]],
+].map(([path, rules]) => ({ files: [`src/domains/*/${path}`], rules: { 'no-restricted-syntax': ['error', ...everywhere, data, type, ...rules] } }))
 
 export default tseslint.config(
   // Every project file is linted but the three real config files; `eslint.config.js` alone is not typed.
@@ -44,8 +53,8 @@ export default tseslint.config(
     },
   },
   { files: [`src/domains/**/*.${ext}`], rules: { 'no-restricted-syntax': ['error', ...everywhere, json, type] } },
-  { files: [`src/domains/*/live.${ext}`, `src/domains/*/live/**/*.${ext}`], rules: { 'no-restricted-syntax': ['error', ...everywhere, json, type, ...built] } },
-  { files: [`src/domains/*/mock.${ext}`, `src/domains/*/mock/**/*.${ext}`], rules: { 'no-restricted-syntax': ['error', ...everywhere, jsonAnchored, type, ...built] } },
+  ...adapterFiles('live', json),
+  ...adapterFiles('mock', jsonAnchored),
   { files: ['src/http.ts'], rules: { 'no-restricted-globals': 'off' } },
   { files: ['**/*.d.{ts,mts,cts}'], rules: { 'no-restricted-syntax': ['error', ban('Program', 'No hand-written declaration file: generated types are .ts.')] } },
 )

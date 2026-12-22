@@ -120,6 +120,19 @@ def test_unlinted_adapter_shape_fails(prototype: Prototype, name: str, up: str, 
     prototype.fails("lint", f"{DOMAIN}/{name}", NOT_BUILT)
 
 
+def test_folder_adapter_needs_template_adapter(prototype: Prototype) -> None:
+    # One folder deeper, `../../adapter` is a hand-written `src/domains/adapter.ts`, not the template's.
+    (prototype.root / LIVE).unlink()
+    prototype.write("src/domains/adapter.ts", "export const adapter = <P,>() => (o: P): P => o\n")
+    text = FAKE.format(head="import { adapter } from '../../adapter'").replace("'./port'", "'../port'")
+    prototype.write(f"{DOMAIN}/live/index.ts", text)
+
+    prototype.fails("lint", f"{DOMAIN}/live/index.ts", NOT_BUILT)
+
+    prototype.write(f"{DOMAIN}/live/index.ts", text.replace("'../../adapter'", "'../../../adapter'"))
+    prototype.passes("npm", "run", "lint")
+
+
 @pytest.mark.parametrize("text", [
     PLAIN.replace("EXPORT", "export { impl as live }"),
     PLAIN.replace("EXPORT", "export default impl\nexport { impl as live }"),
