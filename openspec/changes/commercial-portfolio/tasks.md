@@ -1,9 +1,9 @@
-> Derives from: the EPIC `commercial-portfolio` (`proposal.md`), DEC-1 to DEC-15; the how is in `design.md`. Four stages, each one pull request into develop; stage 0 is the owner's, no PR. The stage 1 drift note and the delivery decisions are in `evidence/decisions-log.md`.
+> Derives from: the EPIC `commercial-portfolio` (`proposal.md`), DEC-1 to DEC-16; the how is in `design.md`. Four stages, each one pull request into develop; stage 0 is the owner's, no PR. The stage 1 drift note and the delivery decisions are in `evidence/decisions-log.md`.
 
 ## 0. Owner inputs (no PR)
 
 - [x] 0.1 The owner answered Q-1 to Q-6 on 2026-12-05 (`inputs/planning-2026-12-05.md`); re-shapes logged as DEC-12 to DEC-14.
-- [ ] 0.2 The owner supplies the Luxembourg SME package or says when: `<LUX-SME PACKAGE: OPEN, owner supplies>` (D-9). Blocks stage 4 only.
+- [x] 0.2 Not needed: the owner, 2026-12-22 (DEC-16): the actual portfolio is not part of the skills; no real package is an input of this change.
 
 ## 1. Rules, template, protocol (PR 1)
 
@@ -66,16 +66,21 @@
   Steps: add the two `@manual` scenarios of `inputs/price-texts-2026-12-22.md`; before 3.7, run the first with `proposal-writer` and `selling-method.md` as they are; record the prompt, the output and the expected output; repeat after 3.12; add the installer's line.
   Done when: the file holds both runs and the second ends as the scenario is written. If the first run does not fail, record that and cite the contradicting texts.
 
-## 4. Two packages hold (PR 4; waits on 0.2)
+## 4. Configured on install; two packages hold (PR 4)
 
-- [ ] 4.1 Run `proposal-writing` with document 1, then with the Luxembourg SME package · D-9 · INV-3
+- [ ] 4.5 The place of the packages comes from the installation · D-12 · DEC-16
+  Files: `skills/semantic-consulting-coach/references/commercial-offerings.md` (step 2 and the *When it goes wrong* row); `tests/features/commercial-portfolio.feature`; `docs/environment/sales-agent.md` and the set-up page of each bundle that ships one of the three skills; `specs/commercial-portfolio/spec.md` (the scenario is written); `CHANGELOG.md`.
+  Failure case: a session with a filled offer catalogue asks the user where the packages live.
+  Steps: add the `@manual` scenario "The installation names where the packages live" and run it on the text as it is, recording the output; rewrite step 2 in D-12's order; say on each set-up page that no package ships with the skills and that the offer catalogue is written after installing; run the scenario again; `make bundles`.
+  Done when: the second run takes the place from the catalogue and asks nothing; `make validate` is green.
+- [ ] 4.1 Run `proposal-writing` with placeholder A, then with placeholder B · D-9 · INV-3
   Files: `evidence/acceptance.md`.
-  Steps: check that both documents state price, what is included and terms; one missing: ask the owner and stop, the task stays open (RISK-9). Run both; then the four refusal scenarios of `tests/features/commercial-portfolio.feature` (terms, price, free deliverable, unknown place) on a placeholder package.
-  Keep: D-9's record rule: "document 1" and "document 2", never a package's name, date or content; drafts stay in the scratchpad.
-  Done when: both packages gave a full draft with every commercial fact cited, and each refusal scenario ended as it is written: six passes recorded. A refusal of a real package, or any fail, leaves the task open.
+  Steps: build the placeholder packages of D-9 in the scratchpad. Run both; then the four refusal scenarios of `tests/features/commercial-portfolio.feature` (terms, price, free deliverable, unknown place) on the third.
+  Keep: D-9's record rule; nothing of a placeholder package is committed.
+  Done when: both packages gave a full draft with every commercial fact cited, and each refusal scenario ended as it is written: six passes recorded. Any fail leaves the task open.
 - [ ] 4.2 Run `decision-package` with and without a decision deliverable · D-5 · D-9
   Files: `evidence/acceptance.md`.
-  Steps: run document 1 (it names a deliverable); then document 2 if it names none, else a placeholder package.
+  Steps: run placeholder A (it names a deliverable), then placeholder B (it names none).
   Done when: the first run produces the deliverable, the second declines, both recorded as passes under D-9's rule.
 - [ ] 4.3 Propose template field changes from 4.1 and 4.2 · D-1 · RISK-5
   Files: `offering-template.md` and `commercial-offerings.md` (step 5, if a required field changes) of the coach; `tests/test_no_package_facts.py` (if the number of fields changes).
@@ -109,13 +114,13 @@ In `skills/contract-practice/assets/workflows/contract.workflow.json`:
 
 ## Roadmap
 
-- [x] 0.1 · [ ] 0.2
+- [x] 0.1 · [x] 0.2
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7
 - [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6
 - [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 3.8 · [x] 3.9 · [x] 3.10 · [x] 3.11 · [x] 3.12
-- [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
+- [ ] 4.5 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
 
-3.6 to 3.12 need nothing from the owner's package and go in one pull request: the first run of 3.11, then 3.6 to 3.10 and 3.12 (no shared file), then the rest of 3.11; `make lint` after each. Stage 4 runs in order, after them and 0.2.
+3.6 to 3.12 went in one pull request. Stage 4 runs in the order of this line: 4.5 first.
 
 ## Verification
 
