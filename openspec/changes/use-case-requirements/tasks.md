@@ -120,7 +120,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   plain `UC-W1`.
   Keep: the non-functional table, Related. Done when: it passes.
 
-- [ ] 3.5 Correct the truth in the agent files · D-9 · DEC-1 · small 6
+- [x] 3.5 Correct the truth in the agent files · D-9 · DEC-1 · small 6
   Files: `T/agentic/AGENTS.md.tmpl`, `T/agentic/MEMORY.md.tmpl`, `TPT`
   Steps: write `test_no_template_makes_the_copy_the_truth` for both files; red; edit the lines D-9 names.
   Done when: it passes.

@@ -1691,6 +1691,16 @@ def test_requirements_page_points_to_use_cases():
     assert [str(p) for p in TPL.rglob("*") if p.is_file() and re.search(rb"\bUC-1\b", p.read_bytes())] == []
 
 
+COPY_IS_TRUTH = re.compile(r"openspec/specs/?`?(,| \()? ?the durable truth|truth(:| is) `?openspec/specs|specs/`? wins", re.I)
+
+
+@pytest.mark.parametrize("rel", ["agentic/AGENTS.md.tmpl", "agentic/MEMORY.md.tmpl"])
+def test_no_template_makes_the_copy_the_truth(rel):
+    text = " ".join(_text(TPL / rel).split())
+    assert not COPY_IS_TRUTH.search(text)
+    assert "use cases in `architecture/use-cases/`" in text and "use-cases.csv" in text
+
+
 @needs_bash
 def test_script_no_docs_scaffold_check_records_is_silent(tmp_path):
     _scaffold_with(tmp_path, "--assurance", "script", "--no-docs")
