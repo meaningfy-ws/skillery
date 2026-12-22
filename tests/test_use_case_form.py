@@ -109,6 +109,28 @@ VALID = """\
 """
 
 
+SKILLS = Path(__file__).resolve().parent.parent / "skills"
+
+
+def skill_text(path: str) -> str:
+    return (SKILLS / path).read_text(encoding="utf-8")
+
+
+def test_reference_states_the_form():
+    reference = skill_text("architecture/references/use-cases-cockburn.md")
+    for part in (
+        "`MS`", "`A<n>`", "`E<step><letter>`", "next unused number", "500", "@UC-W1.E2a",
+        "architecture/use-cases/", "use-cases.csv", "refines",
+        "use-case-template-white.md", "use-case-template-blue.md",
+    ):
+        assert part in reference, part
+    skill = skill_text("architecture/SKILL.md")
+    assert "use-case-template-white.md" in skill and "use-case-template-blue.md" in skill
+    for text in (reference, skill):
+        assert ".adoc`" not in text.replace("index.adoc", "")
+        assert "[#uc-" not in text
+
+
 def test_inv1_checker_finds_breaks():
     assert inv1_violations(VALID) == []
     breaks = {

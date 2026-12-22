@@ -144,7 +144,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   no `**Refines:**`); write `test_templates_validate`: that file passes 2.1's validation; red; write it.
   Keep: the sentence that a Blue use case restates nothing. Done when: they pass.
 
-- [ ] 4.3 Rewrite the use case reference · D-3 · DEC-2 · DEC-3 · DEC-11 · small 25
+- [x] 4.3 Rewrite the use case reference · D-3 · DEC-2 · DEC-3 · DEC-11 · small 25
   Files: `skills/architecture/references/use-cases-cockburn.md`, `skills/architecture/SKILL.md`, `FORM`
   Steps: write `test_reference_states_the_form` (D-2's keys, "next unused number", "500", `@UC-W1.E2a`,
   `architecture/use-cases/`, `use-cases.csv`, both `.md` names, no `.adoc` template); red; edit per D-3.
