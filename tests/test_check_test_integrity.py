@@ -277,6 +277,24 @@ def records(out):
     return [line for line in out if ": source changed: " not in line]
 
 
+@pytest.mark.parametrize("case", ROW_CASES)
+def test_row_cases_void(tmp_path, case):
+    found, expected = row_case(tmp_path, case)
+    assert ("void" in found) == ("void" in expected)
+
+
+VOID_REASON = "read it again and set a later read_on; a draft may empty it"
+
+
+@pytest.mark.parametrize("words", ["", ": DR-3", ": DR-3 wording only"])
+def test_no_line_lifts_a_void_reading(tmp_path, words):
+    sample_repo(tmp_path, {DRIVERS: drivers("planned old d1")})
+    commit(tmp_path, f"D-4 {DRIVERS}{words}", {DRIVERS: drivers("planned other d1")})
+    assert run(tmp_path, "develop")[:2] == (1, [
+        f"{DRIVERS}:3: source changed: lifted by D-4",
+        f"{DRIVERS}:3: read-back void: DR-3: {VOID_REASON}"])
+
+
 DECISIONS_CSV = f"{T}/decisions.csv"
 
 

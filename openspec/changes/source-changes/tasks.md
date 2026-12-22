@@ -52,7 +52,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
   Steps: `test_adr_prose_rewritten`: the page of a present ADR edited, then deleted, `decisions.csv`
   untouched, gives it; a planned ADR's page and a page no row names do not. Red; `pages` of D-2.
   Done when: it passes.
-- [ ] 1.5 Report a void read-back · D-2 · DEC-14 · small 20
+- [x] 1.5 Report a void read-back · D-2 · DEC-14 · small 20
   Files: `G`, `TG`
   Steps: `test_row_cases_void`, 1.3's cases asserting whether `void` is there;
   `test_no_line_lifts_a_void_reading`: the spec's reason, whatever line, `wording only` included.

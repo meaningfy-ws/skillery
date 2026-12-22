@@ -11,7 +11,8 @@ and the finding's path.
 Every file under architecture/, and each file a present row of a records table names, is a source file:
 `source changed` lifts only from the branch's own lines, the ones it added or archived.
 A present row rewritten in a records table, or the page of a present ADR, lifts only by an own line
-with the path, the row's id and "wording only".
+with the path, the row's id and "wording only". A row whose text changed after its reading, with no
+later read_on, is `read-back void`, which no line lifts.
 Exit codes: 0 clean or all lifted, 1 an unlifted finding, 2 the repository cannot be read.
 """
 import ast
@@ -24,6 +25,7 @@ import subprocess
 import sys
 import tokenize
 from collections import Counter
+from datetime import date
 from pathlib import Path, PurePosixPath
 
 DEFAULT_BASE = "develop"
@@ -42,6 +44,7 @@ DECISIONS = f"{TABLES}/decisions.csv"
 PAGES = "architecture/modules/architecture/pages"
 SOURCE_CHANGED = "source changed"
 REWRITTEN = "present record rewritten"
+VOID = "read-back void"
 OWN_ONLY = (SOURCE_CHANGED, REWRITTEN)
 META = ("status", "realised_by", "read_by", "read_on")
 WORDING = re.compile(r"\bwording only\b")
@@ -153,9 +156,57 @@ def present_pages(tables):
             if row.get("status") == "present" and row.get("file") and not row["file"].startswith("https://")}
 
 
+def iso_date(cell):
+    try:
+        return date.fromisoformat(cell or "")
+    except ValueError:
+        return None
+
+
+def rewritten_rows(path, before, after, archived, text):
+    """[(line, what)] for each present base record of the table that the tree rewrites."""
+    found = []
+    for ident, was in before.items():
+        held = [line for line, row in was if row.get("status") == "present"]
+        if not held:
+            continue
+        allowed = {text(row) for _line, row in was if row.get("status") == "present"
+                   or row.get("status") == "planned" and row.get("realised_by") in archived}
+        now = after.get(ident, [])
+        present = [(line, row) for line, row in now if row.get("status") == "present"]
+        if present:
+            line = next((line for line, row in present if text(row) not in allowed), None)
+        elif now:
+            line = now[0][0]
+        else:
+            line = held[0] if path == DECISIONS else None
+        if line is not None:
+            found.append((line, f"{REWRITTEN}: {ident}"))
+    return found
+
+
+def void_rows(before, after, text):
+    """[(line, what)] for each tree row whose text is not one that was read, and not read since."""
+    found = []
+    for ident, now in after.items():
+        present_now = any(row.get("status") == "present" for _line, row in now)
+        for line, row in now:
+            # A present reading does not count for a row that is not present, beside a present one.
+            read = [(day, was) for _line, was in before.get(ident, []) if (day := iso_date(was.get("read_on")))
+                    and not (present_now and was.get("status") == "present" and row.get("status") != "present")]
+            if not read or text(row) in [text(was) for _day, was in read]:
+                continue
+            if row.get("status") == "draft" and not row.get("read_on"):
+                continue
+            day = iso_date(row.get("read_on"))
+            if not day or day <= max(last for last, _was in read):
+                found.append((line, f"{VOID}: {ident}"))
+    return found
+
+
 def record_findings(path, old, new, archived, pages):
-    """The present records the tree rewrites: [(line, what)]. archived holds the ids of the archived
-    changes; pages is {page file: id} of the present ADRs of the base."""
+    """The present records the tree rewrites and the readings it voids: [(line, what)]. archived holds
+    the ids of the archived changes; pages is {page file: id} of the present ADRs of the base."""
     if old == new or old is None:
         return []
     if path in pages:
@@ -173,24 +224,8 @@ def record_findings(path, old, new, archived, pages):
     def text(row):
         return tuple(row.get(column, "") for column in columns)
 
-    found, after = [], rows_by_id(tree[1])
-    for ident, was in rows_by_id(base[1]).items():
-        held = [line for line, row in was if row.get("status") == "present"]
-        if not held:
-            continue
-        allowed = {text(row) for _line, row in was if row.get("status") == "present"
-                   or row.get("status") == "planned" and row.get("realised_by") in archived}
-        now = after.get(ident, [])
-        present = [(line, row) for line, row in now if row.get("status") == "present"]
-        if present:
-            line = next((line for line, row in present if text(row) not in allowed), None)
-        elif now:
-            line = now[0][0]
-        else:
-            line = held[0] if path == DECISIONS else None
-        if line is not None:
-            found.append((line, f"{REWRITTEN}: {ident}"))
-    return sorted(found)
+    before, after = rows_by_id(base[1]), rows_by_id(tree[1])
+    return sorted(rewritten_rows(path, before, after, archived, text) + void_rows(before, after, text))
 
 
 def findings(path, old, new, registry=None, named=()):
@@ -321,7 +356,7 @@ def decision(text, path, what):
     """The decision id of a line that lifts this finding, or None. A rewritten record also needs its
     id and "wording only", and its own id is no decision id."""
     kind, _, ident = what.partition(": ")
-    if not holds(text, path):
+    if kind == VOID or not holds(text, path):
         return None
     if kind == REWRITTEN and not (holds(text, ident) and WORDING.search(text)):
         return None
@@ -333,6 +368,8 @@ def reason(what):
     kind, _, ident = what.partition(": ")
     if kind == REWRITTEN:
         return f'plan a row beside it, or name this path, {ident} and "wording only" in one decision line'
+    if kind == VOID:
+        return "read it again and set a later read_on; a draft may empty it"
     return "no decision line names this path"
 
 
