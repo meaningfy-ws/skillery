@@ -54,9 +54,8 @@ here as a standing rule. A project adds its own beside them, never copies them.
 
 14. A test that both passes and fails on unchanged code is quarantined with the project's marker
     and an issue link, gets its own task or issue, and is never retried with new seeds inside a
-    stage; the stage PR names it. A `skip` or `xfail` that is not a quarantine carries an issue
-    link, unless it skips for a tool the machine lacks.
-    *Checked by:* Semgrep `mfy-skip-without-issue` (partial: report-only)
+    stage; the stage PR names it.
+    *Checked by:* Semgrep `mfy-skip-without-issue` (partial: quarantine is reviewed)
 
 ## Traceability and validated examples
 

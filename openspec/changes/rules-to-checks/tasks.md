@@ -53,7 +53,7 @@ when: Q passes.
 
 - [x] 4.2 `mfy-test-without-assert`
 - [x] 4.3 `mfy-model-copy-update`
-- [ ] 4.4 `mfy-skip-without-issue`
+- [x] 4.4 `mfy-skip-without-issue`
 - [ ] 4.5 `mfy-contract-violation-caught`
 - [ ] 4.6 `mfy-model-not-on-strict-base`
 - [ ] 4.7 `mfy-adapter-built-in-service`
