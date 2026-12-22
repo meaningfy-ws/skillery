@@ -36,7 +36,7 @@
   Steps: use the delta's words, "the paid decision stage of the package in hand", for what the shallow depth feeds and what the deep depth is handed off from.
   Keep: the diagram's `REQ` node (it names no package's stage); the `engagement-lifecycle.md` citation; `openspec/specs/` (changes at archive, which closes #603).
   Done when: that item does not contain "Proof of Value".
-- [ ] 3.7 Take the price from the package document in the selling method and the `offer` phase (assumed) · D-10 · DEC-13 · DEC-14 · small 8
+- [x] 3.7 Take the price from the package document in the selling method and the `offer` phase (assumed) · D-10 · DEC-13 · DEC-14 · small 8
   Files: `skills/sales-conversations/references/selling-method.md`; `skills/sales-operations/assets/workflows/sales.workflow.json`.
   Steps: replace passages 1 to 6 of `inputs/price-texts-2026-12-22.md`; `make bundles`.
   Keep: "never discount"; the phase's `enter`, `loads` and SoW criterion; the prose budget.
