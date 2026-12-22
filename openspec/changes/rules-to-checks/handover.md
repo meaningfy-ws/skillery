@@ -11,7 +11,7 @@ D-9 to D-12 (evidence/decisions-log.md, Delivery decisions). D-11 reads INV-3 as
 none
 
 ## Next
-The owner's answer to the close PR: `accept rules-to-checks` (then the docs stage, the archive and the close-out) or `reject rules-to-checks: <what is wrong>` (then log it and plan a fix stage). The acceptance report is `evidence/acceptance-report.md`; the close PR is never merged before the answer.
+The owner accepted (2026-12-22, `evidence/acceptance.md`). After close PR 822 merges: the docs stage if the lead finds docs owed (`evidence/docs-owed.md`), else archive per `spec-stewardship`, then the close-out.
 
 ## Prompt
-On feature/rules-to-checks: Start on sonnet (guardrails §5). Act as the team lead. Read the owner's answer to the close PR of openspec/changes/rules-to-checks and run the close from handover.md.
+On feature/rules-to-checks: Start on sonnet (guardrails §5). Act as the team lead. Run the docs stage, archive and close-out of openspec/changes/rules-to-checks from handover.md.
