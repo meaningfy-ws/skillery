@@ -77,6 +77,8 @@ provider realises it; entity evolution is tracked by monotonic versions, not sta
 
 **The architecture shape.** A shape of kind `architecture` (`epic-planning`) answers its drivers with decisions. Its PLAN states the drivers with numbers, the decisions as questions, the use cases in scope and the constraints; it produces drivers, use cases, contracts, ADRs with Confirmation, walkthrough evidence and spike results, never production code. Done when the walkthrough passes every use case step and every driver has a decision with its Confirmation; the developer validates it there; `system-architect` runs it.
 
+**Records.** Drivers, decisions and their links are rows of the `architecture/` tables in `quality/architecture-records/records.yaml`, checked by `make check-records`; `read_by` is a person on `architecture/readers.txt`, never an agent. An Enterprise Architect model is a view of them.
+
 **Diagrams.** Draw one only if it answers one C4 question and backs a decision; skip one that
 mixes levels or carries meaning in prose labels; unclear scope → an ADR instead. Review a diagram
 by its C4 level, notation, semantic misuse, what to remove or add, the corrected end state.
