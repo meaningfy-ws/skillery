@@ -9,6 +9,11 @@
 - Stage 4, runs of 4.1 and 4.2 on placeholder packages, three rounds, in `evidence/acceptance.md`;
   `proposal-writing` and its templates now carry the citing rule (D-15).
 
+## Decided since the PLAN
+
+- D-15: the citing rule is carried into `proposal-writing` and its two templates.
+- D-16: the lead's deviations in stage 4, kept and listed; only the headless runs count.
+
 ## Open
 
 Stage 4 stopped after the second fix round (stage loop). Task 4.1 is not met on every run: in round 2
@@ -25,9 +30,10 @@ Answer with `answer commercial-portfolio: <1, 2 or 3>`.
 
 ## Next
 
-1. On the owner's answer: the third round or the record, then 4.2 (the decision deliverable runs
-   were not repeated after D-15 and are not judged), 4.3 (no field change proposed so far) and 4.4
-   (the owner's verdict). Read first: `evidence/acceptance.md`, `tasks.md` §4, `design.md` D-9, D-12.
+1. On the owner's answer: task 4.1 (the third round or the record), then task 4.2 (the decision
+   deliverable runs were not repeated after D-15 and are not judged), task 4.3 (no field change
+   proposed so far) and task 4.4 (the owner's verdict). Read first: `evidence/acceptance.md`,
+   `tasks.md` §4, and `design.md` on the placeholder packages and D-12.
 2. Held on the owner: OT-1 to OT-11 of `tasks.md` before the archive (RISK-10).
 
 ## Prompt
