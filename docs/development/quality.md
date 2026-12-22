@@ -11,9 +11,10 @@ How to add and test the **Quality check** type: the executable rules and configu
    have been read.
 2. Write the fixture first, beside the rule: `<id>.py` next to `<id>.yaml`. It holds at least one
    `# ruleid:` line (a bad case) and one `# ok:` line (a near miss the rule must leave alone).
-3. Write the rule. The id starts with `mfy-`. Its message cites its owner in one of three forms:
+3. Write the rule. The id starts with `mfy-`. Its message cites its owner in one of four forms:
    `cosmic-python:<ID>` for a catalogue entry, `cosmic-python:testing-checklist#<n>` for a testing
-   checklist item, or `project-setup:config-files#suppressions` for the suppression rule.
+   checklist item, `design-by-contract:<ID>` for a contract entry, or
+   `project-setup:config-files#suppressions` for the suppression rule.
 4. Name the file in the table of `quality/README.md` by its path in backticks, with its tool and
    its owner.
 5. Write the rule's name in the owner's "Checked by" value.

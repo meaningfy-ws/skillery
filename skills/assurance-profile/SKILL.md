@@ -45,8 +45,8 @@ A check's level is its override's `level` in `quality-profile.toml`, else the ti
 ## Changing a level
 
 Edit the override in `quality-profile.toml` (with `reason`, and `decision` when it lowers), then move
-the target between `CHECKS` and `ADVISORY` in the `Makefile` by hand. Do this by hand today:
-`check-profile` (a later EPIC) catches drift between the two.
+the target between `CHECKS` and `ADVISORY` in the `Makefile` by hand; `check-profile` catches
+drift between the two.
 
 ## Adding a check
 
@@ -55,6 +55,16 @@ install line in `scaffold.sh`. Row order is list order, so place the row where i
 
 The integrity guard's rules are `scripts/quality/check_test_integrity.py`'s constants; lowering a
 level needs a decision id.
+
+## Conformance and setup drift
+
+Two targets in a scaffolded project read this skill's data; neither restates a row:
+
+- `make check-profile` runs `scripts/quality/check_profile.py`: it compares the effective levels
+  (`tiers.tsv`) and the config floors (`limits.tsv`) with `CHECKS` and the config files, one
+  `file:line: what: reason` line per finding. It is in `CHECKS` at every tier.
+- `make check-setup` compares the repository with the release manifest and prints one line per
+  drift; it gates nothing. `RUBRIC=1` prints the gap rubric, `assets/setup-rubric.tsv`.
 
 ## Common mistakes
 
@@ -68,5 +78,5 @@ level needs a decision id.
 **Delegates:** scaffolding, the flag, the interview and the templates → `project-setup`; the stage
 loop and its gates → `epic-delivery`; what a test must prove → `test-strategy`; the stage verdict →
 `stage-check`; the plan's readiness → `clarity-gate`.
-**Expected arrival:** the gap-assessment rubric, from `conformance-and-drift`.
+**Owns also:** the gap-assessment rubric, as data. **Delegates:** the modernisation sequence → `project-setup`.
 **Related:** `project-setup`, `epic-delivery`, `test-strategy`, `stage-check`, `clarity-gate`.

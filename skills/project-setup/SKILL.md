@@ -124,7 +124,7 @@ files, `openspec/`, docs, CI and infra templates, the `model/` home, the CD stub
 containers; other skills fill them.
 **Delegates:** layering and the code catalogue → `cosmic-python`; ADRs → `architecture`; the model
 → `conceptual-modelling`; LinkML gates → `linkml-engineering`; deploy → `ci-cd-delivery`; release
-→ `meaningfy-release`; tiers → `assurance-profile`; EPIC and PLAN → `epic-planning`; the spine lifecycle → `spec-stewardship`;
+→ `meaningfy-release`; tiers and the gap rubric → `assurance-profile`; EPIC and PLAN → `epic-planning`; the spine lifecycle → `spec-stewardship`;
 delivery → `epic-delivery`; prose → `technical-writing`; git → `meaningfy-git-workflow`; test
 policy → `test-strategy`.
 **Related:** `ci-cd-delivery`, `meaningfy-release`, `linkml-engineering`; external `ponytail`,

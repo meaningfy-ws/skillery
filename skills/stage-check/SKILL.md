@@ -41,6 +41,8 @@ Nothing else: not the builders' conversations.
      | python3 - origin/<PR base>`. An unlifted line is a no; so is a `lifted by <id>` whose id is in
      no decision file, and a `suppressions added` count that differs from the PR body's
      `suppressions: <n>`.
+   - Also the lines of `scripts/quality/check_profile.py`, run once, where it exists; a line is a
+     no, with that line as evidence.
 2. Every finding re-labelled as Critical: agree or not, one line.
 3. Only for a stage whose review was skipped: traceability, per `bdd-gherkin`: each scenario of the
    stage is covered by a test, and each test names its scenario. Otherwise the `correctness` lens
