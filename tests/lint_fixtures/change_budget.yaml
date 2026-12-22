@@ -1,5 +1,5 @@
 # C4 fixture pair (lean-shaping-planning D-1): proposal + design + tasks of an active change stay within the byte
-# budget of its appetite. The asset is shrunk to 200 bytes so the fail tree is small.
+# budget of its appetite, plus 20% (rule P-0018). The asset is shrunk to 200 bytes so the fail tree is small.
 pass:
   files:
     skills/clarity-gate/assets/change-budgets.json: |
@@ -20,6 +20,7 @@ fail:
       TINY.
     openspec/changes/big-one/design.md: |
       ### D-1 Long
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
       xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
       xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
   expect:

@@ -28,7 +28,8 @@ The full gate for an EPIC or a PLAN (`design.md` and `tasks.md`). Tick 14 items,
 
 Each anti-pattern row, error-matrix row and worked example names this change's risk. Fewer rows
 than the appetite's usual count pass with a one-line reason under the table. The byte budgets of
-the change (proposal, design and tasks together) are in `assets/change-budgets.json`.
+the change (proposal, design and tasks together) are in `assets/change-budgets.json`; `make lint`
+fails a change that exceeds its budget by more than 20%.
 
 The anti-pattern row says what not to do, what to do instead and why. The error row says the
 failure, how it is detected, the response and the fallback.
