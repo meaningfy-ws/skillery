@@ -7,6 +7,9 @@ import pytest
 # Make the repo root importable so `import tools.repo_lint` works from anywhere.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+# A scenario input with its own `tests` package is another project's suite, and its name shadows ours.
+collect_ignore = ["scenarios/meaningfy-building/epic-delivery/tester-survivor-rows/input"]
+
 
 @pytest.fixture(scope="session")
 def roadmap_site(tmp_path_factory):
