@@ -15,4 +15,4 @@ Other 5.1 steps:
 | `tests/test_check_records.py` at linkml 1.12.1 | pass locally (35 passed, `uv run --with linkml==1.12.1`) | The pull request's `validate` run is not linked: PRs #809, #813, #817 and #819 show only `pr-trace` and GitGuardian checks, and `gh run list --workflow validate.yml` shows no run after 2026-12-20. Reported to the lead. |
 | `assurance-profile/choose-tier` (`tools/scenario_run.py affected`, for `tiers.tsv`) | not run | No spend without the owner's dated acceptance. |
 
-Owner acceptance of the demo: pending
+Owner acceptance of the demo: accepted by Eugeniu Costetchi on 2026-12-22 (`accept architecture-records`, answering the acceptance report). What was shown: the three scenarios above and the measurements of `acceptance-report.md`. The four decisions to vet (D-14, D-15 and the two of D-16) stand as recommended; `assurance-profile/choose-tier` stays not run.
