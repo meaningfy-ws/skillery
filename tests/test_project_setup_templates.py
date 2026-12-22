@@ -1680,7 +1680,9 @@ def _check_features(tmp_path: Path, body: str, rc: int = 0) -> subprocess.Comple
     stub = tmp_path / "pytest_stub.sh"
     stub.write_text(f"#!/bin/sh\ncat <<'END'\n{body}\nEND\nexit {rc}\n", encoding="utf-8")
     stub.chmod(0o755)
-    return subprocess.run(["make", "check-features", f"PYTEST={stub}"], cwd=tmp_path, capture_output=True, text=True)
+    env = {k: v for k, v in os.environ.items() if k not in ("MAKELEVEL", "MAKEFLAGS", "MFLAGS")}
+    return subprocess.run(["make", "check-features", f"PYTEST={stub}"], cwd=tmp_path, capture_output=True, text=True,
+                          env=env)
 
 
 @needs_make
