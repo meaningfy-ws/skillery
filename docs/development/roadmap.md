@@ -41,7 +41,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 2 | [`architecture-records`](../../openspec/changes/architecture-records/proposal.md) | — | `living-specification` | delivering stage 6 of 6 | — | Architecture records as instances of a LinkML schema in the project's `architecture/` folder: one table per kind, stable ids, typed relations, status and read-back per row, rendered as RDF. |
+| 2 | [`architecture-records`](../../openspec/changes/architecture-records/proposal.md) | — | `living-specification` | delivered | — | Architecture records as instances of a LinkML schema in the project's `architecture/` folder: one table per kind, stable ids, typed relations, status and read-back per row, rendered as RDF. |
 | 3 | [`use-case-requirements`](../../openspec/changes/use-case-requirements/proposal.md) | LARGE | `living-specification`, `architecture-records` | gated 9.0 | — | The use case is the requirement: one file in `architecture/use-cases/`, projected into `openspec/specs/`, with a stable id per scenario. |
 | 4 | [`source-changes`](../../openspec/changes/source-changes/proposal.md) | — | `architecture-records`, `use-case-requirements`, `integrity-guard`, `conformance-and-drift` | gated 9.15 | — | A change edits the source on its branch: planned rows name the change, one archive step makes them present, the guard watches `architecture/`, and the model moves into it. |
 | 5 | [`generated-views`](../../openspec/changes/generated-views/proposal.md) | — | `architecture-records`, `use-case-requirements`, `source-changes` | gated 9.1 | — | Views generated from the source: the use cases of `architecture/use-cases/` in the docs site, the import contracts from the components table, and the wider query set over the records' RDF (MA 7). |
@@ -91,7 +91,7 @@ flowchart LR
   end
   subgraph g1["One source for requirements and architecture"]
     n6["living-specification<br/>archived 2026-12-21"]
-    n7["architecture-records<br/>delivering stage 6 of 6"]
+    n7["architecture-records<br/>delivered"]
     n8["use-case-requirements<br/>gated 9.0"]
     n9["source-changes<br/>gated 9.15"]
     n10["generated-views<br/>gated 9.1"]
@@ -146,7 +146,7 @@ gantt
   rules-to-checks · delivered :active, t5, 432000, 3d
   section One source for requirements and architecture
   living-specification · archived 2026-12-21 :done, t6, 0, 1d
-  architecture-records · delivering stage 6 of 6 :active, t7, 86400, 1d
+  architecture-records · delivered :active, t7, 86400, 1d
   use-case-requirements · gated 9.0 :t8, 172800, 5d
   source-changes · gated 9.15 :t9, 604800, 1d
   generated-views · gated 9.1 :t10, 691200, 1d
