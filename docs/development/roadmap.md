@@ -64,7 +64,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | gated 9.2 | — | A Gantt in real time, from dated lines in the change folders, and owner targets (absorbs roadmap-projection, 2026-12-17). |
+| 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | gated 9.2 | — | One HTML roadmap page with the Mermaid views, its Gantt sized by appetite and stages, not dates (absorbs roadmap-projection, 2026-12-17). |
 | 1 | [`commercial-portfolio`](../../openspec/changes/commercial-portfolio/proposal.md) | LARGE | none | delivering stage 5 of 5 | — | More than one commercial package, with a package structure (absorbs commercial-opponents and decision-package-method, 2026-12-17). |
 
 ## Deferred while development is halted

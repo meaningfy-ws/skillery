@@ -113,7 +113,7 @@ initiatives:
       - "`commercial-portfolio`: stages 1 and 2 and tasks 3.1 to 3.5 delivered; stage 3 followed on 2026-12-22. 2026-12-22 (owner): the actual portfolio is not part of the skills and is configured on each installation, so stage 4 awaits no real package and runs on placeholders (DEC-16)."
     epics:
       - id: roadmap-dates
-        summary: "A Gantt in real time, from dated lines in the change folders, and owner targets (absorbs roadmap-projection, 2026-12-17)."
+        summary: "One HTML roadmap page with the Mermaid views, its Gantt sized by appetite and stages, not dates (absorbs roadmap-projection, 2026-12-17)."
         starts_after: []
       - id: commercial-portfolio
         summary: More than one commercial package, with a package structure (absorbs commercial-opponents and decision-package-method, 2026-12-17).
