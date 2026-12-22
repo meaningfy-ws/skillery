@@ -26,3 +26,4 @@
 
 - 2026-12-22 · D-8 · stage 1, PR 868: review critical=0, so the floor rejects its three findings: the stale `docs/development/architecture-records.md` (stage 2 tasks 2.8, 2.9 own it), the draft-threat test using kind `risk`, `required` on the global `kind` slot; checker unmet=0; full gate `make validate` passed on 392647a
 - 2026-12-22 · D-9 · two tests the PLAN did not list needed new test data (`PRESENT_DR3`, the absent-table name); one extra commit regenerates the roadmap pages
+- 2026-12-22 · D-10 · stage 2, PR 869: both reviews critical=0, checker unmet=0, so no fix pass: every finding is rejected under the floor, one line each in https://github.com/meaningfy-ws/skillery/issues/870
