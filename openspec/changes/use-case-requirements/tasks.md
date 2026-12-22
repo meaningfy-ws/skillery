@@ -125,7 +125,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   Steps: write `test_no_template_makes_the_copy_the_truth` for both files; red; edit the lines D-9 names.
   Done when: it passes.
 
-- [ ] 3.6 Correct the truth in the OpenSpec files · D-9 · DEC-1 · small 4
+- [x] 3.6 Correct the truth in the OpenSpec files · D-9 · DEC-1 · small 4
   Files: `T/openspec/config.yaml.tmpl`, `T/openspec/changes-README.md.tmpl`, `TPT`
   Steps: extend 3.5's test to them; red; edit.
   Done when: it passes.

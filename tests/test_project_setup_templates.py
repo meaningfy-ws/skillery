@@ -1694,7 +1694,11 @@ def test_requirements_page_points_to_use_cases():
 COPY_IS_TRUTH = re.compile(r"openspec/specs/?`?(,| \()? ?the durable truth|truth(:| is) `?openspec/specs|specs/`? wins", re.I)
 
 
-@pytest.mark.parametrize("rel", ["agentic/AGENTS.md.tmpl", "agentic/MEMORY.md.tmpl"])
+@pytest.mark.parametrize(
+    "rel",
+    ["agentic/AGENTS.md.tmpl", "agentic/MEMORY.md.tmpl", "openspec/config.yaml.tmpl",
+     "openspec/changes-README.md.tmpl"],
+)
 def test_no_template_makes_the_copy_the_truth(rel):
     text = " ".join(_text(TPL / rel).split())
     assert not COPY_IS_TRUTH.search(text)
