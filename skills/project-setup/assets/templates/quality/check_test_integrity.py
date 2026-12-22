@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that no test, scenario, contract or gate was weakened without a decision. Stdlib only.
+"""Check that no test, scenario, contract, gate or source file changed without a decision. Stdlib only.
 
     python3 scripts/quality/check_test_integrity.py [BASE]
 
@@ -8,11 +8,15 @@ Compares the working tree (untracked files included) with the merge base of HEAD
 message since the merge base, an open change's design.md or evidence/decisions-log.md, or one of
 those files of a change the branch archived holds a line with a decision id (DEC-n, D-n or ADR-n)
 and the finding's path.
+Every file under architecture/, and each file a present row of a records table names, is a source file:
+`source changed` lifts only from the branch's own lines, the ones it added or archived.
 Exit codes: 0 clean or all lifted, 1 an unlifted finding, 2 the repository cannot be read.
 """
 import ast
+import csv
 import fnmatch
 import io
+import posixpath
 import re
 import subprocess
 import sys
@@ -30,6 +34,10 @@ LINK = re.compile(r"/issues/\d+|#\d+")
 RANK = {"off": 0, "advisory": 1, "enforced": 2}
 PROFILE = "quality-profile.toml"
 ARCHIVE = "openspec/changes/archive"
+SOURCE = "architecture/"
+TABLES = "architecture/modules/architecture/examples"
+DECISIONS = f"{TABLES}/decisions.csv"
+SOURCE_CHANGED = "source changed"
 REGISTRY = "scripts/quality/assurance-tiers.tsv"
 CONTRACTS = ("require", "ensure", "invariant", "model_validator", "field_validator")
 SUPPRESSIONS = ("# noqa", "# type: ignore", "# pragma: no cover", "# nosemgrep", "# fermut: ignore")
@@ -91,10 +99,45 @@ def open_change_spec(path):
     return len(parts) > 4 and parts[:2] == ("openspec", "changes") and parts[3] == "specs" and parts[2] != "archive"
 
 
-def findings(path, old, new, registry=None):
+def first_difference(old, new):
+    """The first line of new that differs from old; 1 when the file is deleted."""
+    if new is None:
+        return 1
+    before, after = (old or "").splitlines(), new.splitlines()
+    return next((i for i, (a, b) in enumerate(zip(before, after), 1) if a != b), min(len(before), len(after)) + 1)
+
+
+def table(text):
+    """(header, [(line, {column: cell})]) of a records table; None when it cannot be parsed or has
+    no id or status column."""
+    reader = csv.reader(io.StringIO(text, newline=""), strict=True)
+    rows = []
+    try:
+        header = next(reader, [])
+        start = reader.line_num + 1
+        for record in reader:
+            if record:
+                rows.append((start, dict(zip(header, record))))
+            start = reader.line_num + 1
+    except csv.Error:
+        return None
+    return (header, rows) if {"id", "status"} <= set(header) else None
+
+
+def named_files(tables):
+    """The files the file cells of the present rows name, in every table but decisions.csv."""
+    return {posixpath.normpath(row["file"])
+            for path, (_header, rows) in tables.items() if path != DECISIONS
+            for _line, row in rows
+            if row.get("status") == "present" and row.get("file") and not row["file"].startswith("https://")}
+
+
+def findings(path, old, new, registry=None, named=()):
     """Return [(line, what)] for one path; old and new are its text, or None when absent."""
     if old == new:
         return []
+    if path.startswith(SOURCE) or path in named:
+        return [(first_difference(old, new), SOURCE_CHANGED)]
     if path == "Makefile":
         return makefile_findings(old, new)
     if path == PROFILE:
@@ -112,9 +155,7 @@ def findings(path, old, new, registry=None):
         return contract_findings(path, old, new)
     else:
         return []
-    before, after = (old or "").splitlines(), (new or "").splitlines()
-    line = next((i for i, (a, b) in enumerate(zip(before, after), 1) if a != b), min(len(before), len(after)) + 1)
-    return [(line if new is not None else 1, what)]
+    return [(first_difference(old, new), what)]
 
 
 def added(old, new):
@@ -215,10 +256,19 @@ def decode(data):
         return data.decode("latin-1")
 
 
-def lift(found, lines):
-    """Per finding (path, line, what[, own id]): its own id, else the first decision id on a line that holds its path."""
-    return [(own or [None])[0] or next((m.group() for text in lines if holds(text, path) and (m := DECISION.search(text))), None)
-            for path, _line, _what, *own in found]
+def decision(text, path):
+    """The decision id of a line that lifts a finding on this path, or None."""
+    found = DECISION.search(text) if holds(text, path) else None
+    return found.group() if found else None
+
+
+def lift(found, lines, own=()):
+    """Per finding (path, line, what[, given id]): the given id, else the decision id of the first line
+    that lifts it. A source finding lifts from own, the branch's own lines; any other from lines."""
+    return [(given or [None])[0]
+            or next((ident for text in (own if what == SOURCE_CHANGED else lines)
+                     if (ident := decision(text, path))), None)
+            for path, _line, what, *given in found]
 
 
 class Unreadable(Exception):
@@ -235,14 +285,30 @@ def git(*args, check=True):
     return done
 
 
+def base_names(mb, folder, *args):
+    """The paths directly under folder at the merge base, from the repository root."""
+    shown = git("ls-tree", "--full-tree", "--name-only", "-z", *args, mb, "--", f"{folder}/")
+    return [name for name in shown.stdout.decode(errors="replace").split("\0") if name]
+
+
+def base_tables(mb):
+    """{path: table} of every records table at the merge base that can be read."""
+    tables = {}
+    for path in base_names(mb, TABLES):
+        if path.endswith(".csv"):
+            parsed = table(decode(git("show", f"{mb}:{path}").stdout))
+            if parsed:
+                tables[path] = parsed
+    return tables
+
+
 def decision_lines(top, mb):
     """Return (own, all) lines that can lift. Own: the commit messages since the merge base, the lines
     the branch added to an open change's files, and both files of each change it archived. All: own
     plus both files of every open change."""
     own = git("log", "--reverse", "--format=%B", f"{mb}..HEAD").stdout.decode(errors="replace").splitlines()
     opened = []
-    old_archive = set(git("ls-tree", "-d", "--name-only", "-z", mb, "--", f"{ARCHIVE}/")
-                      .stdout.decode(errors="replace").split("\0"))
+    old_archive = set(base_names(mb, ARCHIVE, "-d"))
     for name in ("design.md", "evidence/decisions-log.md"):
         for p in sorted(top.glob(f"openspec/changes/*/{name}")):
             path = p.relative_to(top).as_posix()
@@ -273,6 +339,7 @@ def read(base):
     found, count = [], 0
     tiers = top / REGISTRY
     registry = tiers.read_text(encoding="utf-8", errors="replace") if tiers.is_file() else None
+    named = named_files(base_tables(mb))
     for path in sorted({n.decode() for n in names.split(b"\0") if n}):
         shown = git("show", f"{mb}:{path}", check=False)
         old = None if shown.returncode else decode(shown.stdout)
@@ -280,7 +347,7 @@ def read(base):
             new = decode((top / path).read_bytes()) if (top / path).is_file() else None
         except OSError as error:
             raise Unreadable(f"cannot read: {path}: {error}") from error
-        found += [(path, *item) for item in findings(path, old, new, registry)]
+        found += [(path, *item) for item in findings(path, old, new, registry, named)]
         count += suppressions(old, new)
     return (found, *decision_lines(top, mb), count)
 
@@ -288,12 +355,12 @@ def read(base):
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     try:
-        found, _own, lines, count = read(args[0] if args else DEFAULT_BASE)
+        found, own, lines, count = read(args[0] if args else DEFAULT_BASE)
     except Unreadable as error:
         print(error, file=sys.stderr)
         return 2
     unlifted = 0
-    for (path, line, what, *_), ident in zip(found, lift(found, lines)):
+    for (path, line, what, *_), ident in zip(found, lift(found, lines, own)):
         unlifted += ident is None
         print(f"{path}:{line}: {what}: " + (f"lifted by {ident}" if ident else "no decision line names this path"))
     if count:

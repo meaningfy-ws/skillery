@@ -132,6 +132,77 @@ def test_archived_on_branch_lifts(tmp_path, name, path):
     assert out[0].startswith(f"{path}:1: ") and out[0].endswith(": lifted by D-1")
 
 
+T = "architecture/modules/architecture/examples"
+DRIVERS = f"{T}/drivers.csv"
+ADD_CACHE = "openspec/changes/add-cache/design.md"
+
+
+def fixture_text(path):
+    return (FIXTURE / path).read_text(encoding="utf-8")
+
+
+DRAFT_ROW = "DR-9,A new driver,draft,,,,checked,make test-new,Team,\n"
+
+
+def test_source_changed(tmp_path):
+    sample_repo(tmp_path, {"architecture/model/schema.yaml": "a: 1\n", "model/schema.yaml": "a: 1\n",
+                           "architecture/a.feature": "Feature: a\n"})
+    commit(tmp_path, "edit", {DRIVERS: fixture_text(DRIVERS) + DRAFT_ROW, "model/schema.yaml": "a: 2\n",
+                              "architecture/use-cases/a/spec.md": "# A\n",
+                              "architecture/a.feature": "Feature: b\n"},
+           remove=["architecture/model/schema.yaml"])
+    assert run(tmp_path, "develop")[1] == [
+        f"architecture/a.feature:1: source changed: {NO}",
+        f"architecture/model/schema.yaml:1: source changed: {NO}",
+        f"{DRIVERS}:10: source changed: {NO}",
+        f"architecture/use-cases/a/spec.md:1: source changed: {NO}"]
+
+
+@pytest.mark.parametrize("base_design, message, design, lifted", [
+    (None, f"D-2 {DRIVERS}", None, True),
+    (None, "edit", f"D-2 {DRIVERS}\n", True),
+    (f"D-2 {DRIVERS}\n", "edit", None, False),
+    (f"D-2 {DRIVERS}\n", "edit", f"D-2 {DRIVERS}\nunrelated\n", False),
+], ids=["commit-message", "added-line", "base-line", "base-line-and-unrelated"])
+def test_source_lifts_from_own_lines(tmp_path, base_design, message, design, lifted):
+    sample_repo(tmp_path, {ADD_CACHE: base_design} if base_design else {})
+    files = {DRIVERS: fixture_text(DRIVERS) + DRAFT_ROW}
+    if design:
+        files[ADD_CACHE] = design
+    commit(tmp_path, message, files)
+    tail = "lifted by D-2" if lifted else NO
+    assert run(tmp_path, "develop")[:2] == (0 if lifted else 1, [f"{DRIVERS}:10: source changed: {tail}"])
+
+
+def test_realised_by_lifts_nothing(tmp_path):
+    sample_repo(tmp_path, {ADD_CACHE: f"D-2 {DRIVERS}\n"})
+    row = DRAFT_ROW.replace("draft,,", "planned,add-cache,")
+    commit(tmp_path, "edit", {DRIVERS: fixture_text(DRIVERS) + row})
+    assert run(tmp_path, "develop")[0] == 1
+
+
+API = "contracts/request-api.yaml"
+CONTRACTS_CSV = f"{T}/contracts.csv"
+
+
+@pytest.mark.parametrize("cell", [API, f"./{API}"])
+def test_named_contract_is_watched(tmp_path, cell):
+    table = fixture_text(CONTRACTS_CSV).replace(API, cell) + (
+        "CT-2,Elsewhere,present,,Maria Ionescu,2026-12-21,checked,x,https://example.org/api.yaml\n"
+        "CT-3,Next,planned,add-rate-limit,Maria Ionescu,2026-12-21,checked,x,contracts/new-api.yaml\n")
+    sample_repo(tmp_path, {CONTRACTS_CSV: table, API: "a: 1\n", "contracts/new-api.yaml": "a: 1\n",
+                           "api.yaml": "a: 1\n", "infra/nodes.yaml": "a: 1\n",
+                           f"{T}/nodes.csv": "id,title,status,file\nDN-1,Node,present,infra/nodes.yaml\n"})
+    commit(tmp_path, "edit", {API: "a: 2\n", "contracts/new-api.yaml": "a: 2\n", "api.yaml": "a: 2\n",
+                              "infra/nodes.yaml": "a: 2\n"})
+    nodes = f"infra/nodes.yaml:1: source changed: {NO}"
+    assert run(tmp_path, "develop")[1] == [f"{API}:1: source changed: {NO}", nodes]
+    commit(tmp_path, "delete", remove=[API])
+    assert run(tmp_path, "develop")[1] == [f"{API}:1: source changed: {NO}", nodes]
+    commit(tmp_path, f"D-3 {API} and infra/nodes.yaml\n")
+    assert run(tmp_path, "develop")[0] == 0
+
+
 def test_unlifted_finding_says_no_decision_line(tmp_path):
     make_repo(tmp_path, {"features/a.feature": "Feature: a\n"})
     commit(tmp_path, "edit", {"features/a.feature": "Feature: b\n"})

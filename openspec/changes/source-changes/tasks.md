@@ -24,7 +24,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
   `.importlinter` and on `openspec/specs/a/spec.md`); rename and change the old archive test as D-9
   says; red; `read()` returns own and all.
   Keep: every other test of `TG`. Done when: both pass, and the renamed test has as many assertions as before.
-- [ ] 1.2 Report a changed source file · D-1 · D-2 · DEC-2 · small 30
+- [x] 1.2 Report a changed source file · D-1 · D-2 · DEC-2 · small 30
   Relies on: A-1
   Files: `G`, `TG`
   Steps: `test_source_changed`: an edited table, an added `architecture/use-cases/a/spec.md`, a
