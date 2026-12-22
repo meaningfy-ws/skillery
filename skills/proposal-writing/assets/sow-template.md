@@ -49,7 +49,6 @@ slot in the draft, filled.
 - **Price:** <amount and basis, from the package document> (covers Section 3 only). (source: <package document>, reviewed <date>)
 - **Terms:** <payment schedule and other terms, from the package document> (source: <package document>, reviewed <date>)
   <!-- none in the document: write "Terms: missing from <package>, reviewed <date>" -->
-- Work beyond Section 3 is not covered by this price.
 
 ## 6. Assumptions   <!-- ours: mark "proposed, to confirm"; no source -->
 

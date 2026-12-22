@@ -32,9 +32,12 @@ Keep it tight. Cut anything that could appear in any consultancy's deck about an
 
 Three reasons this is the right next step (drawn from the package's stated purpose):
 
-1. **<What uncertainty the package absorbs before any commitment.>** <evidence>
-2. **<What it produces: its deliverable, not open-ended work.>** <evidence>
-3. **<How it is bounded, and the clean handover that follows.>** <evidence>
+1. **<What uncertainty the package absorbs before any commitment.>** <evidence> <(source: …)>
+2. **<What it produces: its deliverable, not open-ended work.>** <evidence> <(source: …)>
+3. **<How it is bounded, and the clean handover that follows.>** <evidence> <(source: …)>
+
+<!-- A reason that states a stage, duration, price, term or perk ends with its source; a reason
+that is our own argument states none of these, and has no source. -->
 
 ## What <package name> delivers
 
