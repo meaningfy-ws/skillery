@@ -1,8 +1,8 @@
 # Hand-over: architecture-coverage, after stage 2
 
 ## Done
-Stage 2 (tasks 2.1 to 2.13), PR #869 (merged by the merge command after this note).
-Merged PRs of this EPIC: #868.
+Stage 2 (tasks 2.1 to 2.13), PR #869 (merged).
+Merged PRs of this EPIC: #868, #869.
 
 ## Decided since the PLAN
 D-8, D-9, D-10, D-11 (evidence/decisions-log.md, Delivery decisions).
