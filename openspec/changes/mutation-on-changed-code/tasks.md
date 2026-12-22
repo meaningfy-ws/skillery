@@ -32,19 +32,19 @@ called once, in the same script. 1.3 reads `_git`, `PACKAGE` of `<T>/tests/chang
 
 ## 2. Stage 2: the method
 
-- [ ] 2.1 Tester brief step · D-4 · DEC-1 · DEC-4 · DEC-5 · small 4
+- [x] 2.1 Tester brief step · D-4 · DEC-1 · DEC-4 · DEC-5 · small 4
   Files: `skills/epic-delivery/references/team-and-briefs.md`, `<x>`
   Steps: T-1 red. Done when: T-1 passes; `git diff -U0` against the merge base is within D-4's limit, all in *Adversarial tester*.
-- [ ] 2.2 Ledger row · D-5 · DEC-3 · small 1
+- [x] 2.2 Ledger row · D-5 · DEC-3 · small 1
   Files: `skills/epic-delivery/references/stage-loop.md`, `<x>`
   Done when: T-2, first red, passes.
-- [ ] 2.3 Reading a run · D-5 · DEC-3 · small 8
+- [x] 2.3 Reading a run · D-5 · DEC-3 · small 8
   Files: `skills/test-suite-care/references/measuring.md`, `<x>`
   Steps: T-4 red. Done when: T-4 passes; `make lint` green.
-- [ ] 2.4 `ADQ` reason · D-5 · DEC-9 · small 1
+- [x] 2.4 `ADQ` reason · D-5 · DEC-9 · small 1
   Files: `skills/test-strategy/references/software.md`, `<x>`
   Steps: T-3 red. Done when: T-3 and `tests/test_test_strategy*.py` pass.
-- [ ] 2.5 Feature and CHANGELOG · DEC-3 · DEC-12 · small 0
+- [x] 2.5 Feature and CHANGELOG · DEC-3 · DEC-12 · small 0
   Files: `tests/features/mutation-on-changed-code.feature`, `CHANGELOG.md`
   Steps: one scenario per spec scenario, its header naming the test that proves it; `### Added` line. Done when: `make validate` green.
 - [ ] 2.6 Scenario input and score · DEC-12 · show the owner before starting

@@ -1,17 +1,17 @@
-# Hand-over: mutation-on-changed-code, after stage 1
+# Hand-over: mutation-on-changed-code, after stage 2
 
 ## Done
-Stage 1 (tasks 1.1 to 1.8), PR #843 (merged by the merge command after this note).
-Merged PRs of this EPIC: #843.
+Stage 2 (tasks 2.1 to 2.5), PR #845 (merged by the merge command after this note).
+Merged PRs of this EPIC: #843, #845.
 
 ## Decided since the PLAN
-D-8 to D-10 (evidence/decisions-log.md, Delivery decisions).
+D-8 to D-11 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md D-4, D-5, specs/. Tasks 2.6 and 2.7 (the paid scenario) are shown to the owner before they start.
+Stage 3, tasks 2.6 and 2.7 (the paid scenario), the only boxes left in tasks.md. Read first: tasks.md §2, design.md DEC-12, specs/. They are shown to the owner before they start: the session raises them to the owner and starts nothing until the owner keeps or drops the scenario; if dropped, tick neither and take the close.
 
 ## Prompt
-On feature/mutation-on-changed-code: Start on sonnet (guardrails §5). Act as the team lead. Deliver stage 2 of openspec/changes/mutation-on-changed-code from handover.md.
+On feature/mutation-on-changed-code: Start on sonnet (guardrails §5). Act as the team lead. Deliver stage 3 of openspec/changes/mutation-on-changed-code from handover.md.
