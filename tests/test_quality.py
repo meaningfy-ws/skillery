@@ -481,6 +481,47 @@ def test_no_id_has_two_owners():
     assert sorted({x for x in labels if labels.count(x) > 1}) == []
 
 
+# --- the reviewer's share (rules-to-checks INV-3, INV-4) ---------------------------------------
+
+CODE_REVIEW = ROOT / "skills/meaningfy-code-review/SKILL.md"
+REGION_ID = re.compile(r"`((?:PR|BP|AP)-[A-Z0-9-]+)`")
+PROMOTED = ("testing-checklist#6", "testing-checklist#14", "testing-checklist#15", "testing-checklist#17",
+            "BP-INJECT-ADAPTERS", "CC-DIP", "BP-STRICT-BASE-MODEL", "AP-IO-IN-MODELS", "AP-LOGIC-IN-EDGES", "CC-LSP")
+MAX_REVIEW_ONLY = {"items": 14, "ids": 20}
+
+
+def review_only(value):
+    return all(p["tool"] == "review" for p in parse_checked_by(value))
+
+
+def fully_checked(value):
+    """No review part, no partial and no report-only rule (design: INV-4)."""
+    report_only = {f.stem for f in (SEMGREP / "report-only").glob("*.yaml")}
+    return not any(p["tool"] == "review" or p["partial"] or set(p["refs"]) & report_only
+                   for p in parse_checked_by(value))
+
+
+def test_review_only_share():
+    """INV-3: the reviewer reads at most 14 of items 1 to 22 and 20 of the 40 ids, the promoted ones none."""
+    items = source_entries(COSMIC / "references/testing-checklist.md")
+    ids = source_entries(COSMIC / "references/principles-and-anti-patterns.md")
+    assert (len(items), len(ids)) == (22, 40)
+    assert sum(review_only(v) for _, v in items) <= MAX_REVIEW_ONLY["items"]
+    assert sum(review_only(v) for _, v in ids) <= MAX_REVIEW_ONLY["ids"]
+    values = dict(items + ids)
+    assert [p for p in PROMOTED if review_only(values[p])] == []
+
+
+def test_no_region_names_a_fully_checked_entry():
+    """INV-4: a lens region lists no entry that a gating check fully enforces."""
+    values = dict(v for s in CATALOGUE_SOURCES for v in source_entries(s))
+    region = "\n".join(line for line in CODE_REVIEW.read_text(encoding="utf-8").splitlines()
+                       if line.startswith("| **`"))
+    named = sorted(set(REGION_ID.findall(region)))
+    assert named, "no region id found"
+    assert [i for i in named if i in values and fully_checked(values[i])] == []
+
+
 @pytest.mark.parametrize("source", CATALOGUE_SOURCES, ids=lambda s: s.name)
 def test_the_live_catalogue_values_all_parse(source):
     entries = source_entries(source)
