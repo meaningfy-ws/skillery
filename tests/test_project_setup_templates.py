@@ -1124,6 +1124,28 @@ def test_test_queue_is_accepted_for_a_python_archetype(tmp_path, archetype):
     assert done.returncode == 0, done.stdout + done.stderr
 
 
+# ---- source-changes 3.3: the fit check and the archive step are installed (D-7) ----------------
+
+
+@needs_make
+def test_source_scripts_installed(tmp_path):
+    for name, archetype, tier, expected in (
+        ("product", "product", "standard", {"check_fit.py", "flip_records.py"}),
+        ("library", "library", "standard", {"check_fit.py", "flip_records.py"}),
+        ("docs", "doc-only", None, {"flip_records.py"}),
+        ("script", "product", "script", {"check_fit.py"}),
+    ):
+        target = tmp_path / name
+        done = _assure(target, *(("--assurance", tier) if tier and tier != "standard" else ()), archetype=archetype)
+        assert done.returncode == 0, done.stdout + done.stderr
+        quality = target / "scripts/quality"
+        assert {s for s in ("check_fit.py", "flip_records.py") if (quality / s).is_file()} == expected, name
+    flipped = subprocess.run(["make", "records-flip", "CHANGE=add-cache"], cwd=tmp_path / "product",
+                             capture_output=True, text=True, check=False)
+    assert flipped.returncode != 0
+    assert "records-flip: add-cache is not archived" in flipped.stderr
+
+
 # ---- assurance-profile 2.2: the --assurance flag, its refusals, a malformed registry -----------
 
 

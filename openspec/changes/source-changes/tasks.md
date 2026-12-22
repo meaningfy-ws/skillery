@@ -101,7 +101,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
   at Critical; `test_records_targets`: `check-fit` and `records-flip` are targets and `check-records`
   passes `openspec/changes`. Red; D-7.
   Keep: `test_every_make_target_is_a_makefile_target`. Done when: they pass.
-- [ ] 3.3 Install the two scripts · D-7 · DEC-5 · DEC-6 · small 2
+- [x] 3.3 Install the two scripts · D-7 · DEC-5 · DEC-6 · small 2
   Relies on: A-2
   Files: `SC`, `TPT`
   Steps: `test_source_scripts_installed`: a Standard product and library hold `check_fit.py` and
