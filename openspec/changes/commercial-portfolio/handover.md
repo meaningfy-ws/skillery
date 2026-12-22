@@ -6,22 +6,28 @@
   in PR 605, 3.5 in PR 780.
 - The remaining PLAN was revised on 2026-12-22 (`inputs/portfolio-review-2026-12-22.md`).
 
+## Decided since the PLAN
+
+- The owner answered on 2026-12-22 ("Approved as planned; package later"): tasks 3.6 to 3.12 stand as
+  planned, the assumed ones included.
+
 ## Open
 
 none
 
 ## Next
 
-The owner answered on 2026-12-22 ("Approved as planned; package later"): tasks 3.6 to 3.12 stand as planned, the assumed ones included. Not blockers now, and held below: stage 4 waits on task 0.2 (the Luxembourg SME package, with the location of document 1, price, what is included and terms; RISK-9; the repository is public, so follow D-9); the archive waits on OT-1 to OT-11 of `tasks.md` or `make lint` fails (RISK-10), kept in this EPIC by the owner.
-
-1. One pull request with 3.6 to 3.12; the first run of 3.11 comes before any edit.
-2. Stage 4, once 0.2 lands: 4.1 to 4.4 in order; then the docs.
-3. Once OT-1 to OT-11 are done: the archive (`spec-stewardship`), which applies the five spec deltas
-   and closes issue #603.
+1. One pull request with task 3.11 first, then task 3.6 and the rest to 3.12; the first run of 3.11
+   comes before any edit.
+2. Stage 4, once task 0.2 lands (the Luxembourg SME package, with the location of document 1, price,
+   what is included and terms; RISK-9; the repository is public, so the package stays an input):
+   task 4.1 to 4.4 in order; then the docs.
+3. Once OT-1 to OT-11 of `tasks.md` are done (or `make lint` fails, RISK-10): the archive
+   (`spec-stewardship`), which applies the five spec deltas and closes issue #603.
 
 ## Prompt
 
-Continue the `commercial-portfolio` EPIC with the first run of task 3.11, then 3.6, on a new branch
-off `develop`. Read `tasks.md`, this note and `inputs/portfolio-review-2026-12-22.md`
-first. Run `make lint` and `make bundles` while editing and `make validate` before every push.
-Commits: `type: summary`, Why, What, Trace, no AI attribution.
+Continue the `commercial-portfolio` EPIC (`openspec/changes/commercial-portfolio`) with the first run
+of task 3.11, then 3.6, on a new branch off `develop`. Read `tasks.md`, this note and
+`inputs/portfolio-review-2026-12-22.md` first. Run `make lint` and `make bundles` while editing and
+`make validate` before every push. Commits: `type: summary`, Why, What, Trace, no AI attribution.
