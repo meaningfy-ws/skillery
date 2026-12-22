@@ -109,7 +109,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   Steps: `TXT#how-to-page`; `test_how_to_lists_every_table` (each name of `TABLES`);
   `test_how_to_orders_the_move`: `QUALITY_VERSION`, the scripts, the headers, the columns, the sections.
   Impact: none, prose
-- [ ] 2.9 Add the CHANGELOG line and the owner's scenarios · DEC-11 · small 0
+- [x] 2.9 Add the CHANGELOG line and the owner's scenarios · DEC-11 · small 0
   Files: `CHANGELOG.md`, `tests/manual/architecture-coverage.feature`, `TX`
   Steps: `test_changelog_names_the_new_tables`; copy `features/architecture-coverage.feature`.
   Impact: none
