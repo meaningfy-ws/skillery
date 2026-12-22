@@ -1,7 +1,7 @@
-# Hand-over: architecture-records, after stage 5
+# Hand-over: architecture-records, close PR open
 
 ## Done
-Stage 5 (task 5.1, the acceptance demo): the `@manual` feature is in `tests/manual/architecture-records.feature`; its three scenarios pass (`evidence/acceptance.md`); `assurance-profile/choose-tier` is logged not run (D-16). Every build box is ticked. Merged PRs of this EPIC: #809, #813, #817, #819; stage 5 is the PR of this note. Full gates green on the head before this note; review skipped as a small stage (no code added).
+The acceptance report is `evidence/acceptance-report.md`, in the close PR `docs: architecture-records acceptance report`. Stage 5 (task 5.1, the acceptance demo): the `@manual` feature is in `tests/manual/architecture-records.feature`; its three scenarios pass (`evidence/acceptance.md`); `assurance-profile/choose-tier` is logged not run (D-16). Every build box is ticked. Merged PRs of this EPIC: #809, #813, #817, #819, #823.
 
 ## Decided since the PLAN
 D-16: the pull request `validate` run could not be linked (none exists for the stage PRs); the linkml 1.12.1 result is recorded from a local run, 35 passed.
@@ -10,7 +10,7 @@ D-16: the pull request `validate` run could not be linked (none exists for the s
 none
 
 ## Next
-The close: write `evidence/acceptance-report.md` and open the close PR `docs: architecture-records acceptance report`; never merged by the lead before the owner answers.
+The accept: on the owner's `accept architecture-records`, add `evidence/acceptance.md` to the close PR and merge it after the local gates; the docs stage, the archive and the close-out follow. The close PR is not merged before.
 
 ## Prompt
-On feature/architecture-records: Start on sonnet. Act as the roadmap lead. Deliver the close of openspec/changes/architecture-records from handover.md.
+On feature/architecture-records: Start on sonnet. Act as the roadmap lead. Deliver the accept of openspec/changes/architecture-records from handover.md.
