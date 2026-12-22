@@ -10,9 +10,9 @@
 
 none
 
-The owner answered on 2026-12-22 ("Approved as planned; package later"): tasks 3.6 to 3.12 stand as planned, the assumed ones included. Not blockers now, and held in Next: stage 4 waits on task 0.2 (the Luxembourg SME package, with the location of document 1, price, what is included and terms; RISK-9; the repository is public, so follow D-9); the archive waits on OT-1 to OT-11 of `tasks.md` or `make lint` fails (RISK-10), kept in this EPIC by the owner.
-
 ## Next
+
+The owner answered on 2026-12-22 ("Approved as planned; package later"): tasks 3.6 to 3.12 stand as planned, the assumed ones included. Not blockers now, and held below: stage 4 waits on task 0.2 (the Luxembourg SME package, with the location of document 1, price, what is included and terms; RISK-9; the repository is public, so follow D-9); the archive waits on OT-1 to OT-11 of `tasks.md` or `make lint` fails (RISK-10), kept in this EPIC by the owner.
 
 1. One pull request with 3.6 to 3.12; the first run of 3.11 comes before any edit.
 2. Stage 4, once 0.2 lands: 4.1 to 4.4 in order; then the docs.
