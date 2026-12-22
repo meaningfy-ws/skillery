@@ -119,7 +119,7 @@ case "$ARCHETYPE" in
   *) echo "ERROR: unknown archetype '$ARCHETYPE' (use product|library|doc-only)." >&2; exit 2;;
 esac
 [[ "$ARCHETYPE" == "docs-only" ]] && ARCHETYPE="doc-only"   # tolerate the older spelling
-# Derived flags: product gets code layers + a model/; doc-only is non-code.
+# Derived flags: product gets code layers + architecture/model/; doc-only is non-code.
 PRODUCT=0 ; CODE=1
 [[ "$ARCHETYPE" == "product" ]] && PRODUCT=1
 [[ "$ARCHETYPE" == "doc-only" ]] && CODE=0
@@ -334,6 +334,7 @@ scaffold_openspec() {
   keepdir "openspec/changes/archive" "Archived (completed) changes land here after /opsx:archive."
   # The use cases are the source of openspec/specs/ (make specs-project), so both exist together.
   render "$TPL/quality/project_specs.py"        "$TARGET/scripts/quality/project_specs.py"
+  render "$TPL/quality/flip_records.py"         "$TARGET/scripts/quality/flip_records.py"
   keepdir "architecture/use-cases" "One folder per White use case: <name>/spec.md. Then make specs-project."
   # Copy the meaningfy schema PINNED from this skill's assets (skillery's openspec/schemas/meaningfy
   # links here; the pin is OPENSPEC_PIN, kept in sync with skillery's openspec/openspec-version.txt).
@@ -445,6 +446,7 @@ render "$TPL/project/CHANGELOG.md.tmpl"       "$TARGET/CHANGELOG.md"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_contracts.py"  "$TARGET/scripts/quality/check_contracts.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_port_contracts.py" "$TARGET/scripts/quality/check_port_contracts.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_test_integrity.py" "$TARGET/scripts/quality/check_test_integrity.py"
+[[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_fit.py"         "$TARGET/scripts/quality/check_fit.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_records.py"    "$TARGET/scripts/quality/check_records.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/render_records.py"   "$TARGET/scripts/quality/render_records.py"
 
@@ -471,16 +473,16 @@ for layer in domain adapters services; do pyinit "$PACKAGE/commons/$layer"; done
 pyinit "$PACKAGE/commons"
 fi
 
-# Conditional model/ (R5): the PRODUCT archetype scaffolds a LinkML model dir + the
+# Conditional architecture/model/ (R5): the PRODUCT archetype scaffolds a LinkML model dir + the
 # generate-models bridge. The model SOURCE and `make generate-models` are owned by the
 # conceptual-modelling skill — project-setup only lays down the home and a seed schema.
 if [[ "$PRODUCT" -eq 1 && "$SCRIPT" -eq 0 ]]; then
-  keepdir "model" "LinkML conceptual model lives here. \`make generate-models\` renders targets (Pydantic, JSON Schema, OWL, SHACL). Owned by the conceptual-modelling skill."
-  schema_seed="$TARGET/model/schema.yaml"
+  keepdir "architecture/model" "LinkML conceptual model lives here. \`make generate-models\` renders targets (Pydantic, JSON Schema, OWL, SHACL). Owned by the conceptual-modelling skill."
+  schema_seed="$TARGET/architecture/model/schema.yaml"
   if [[ "$DRY_RUN" -eq 1 ]]; then
-    [[ -e "$schema_seed" ]] && echo "  = keep   model/schema.yaml" || echo "  + create model/schema.yaml (LinkML seed)"
+    [[ -e "$schema_seed" ]] && echo "  = keep   architecture/model/schema.yaml" || echo "  + create architecture/model/schema.yaml (LinkML seed)"
   elif [[ -e "$schema_seed" && "$FORCE" -ne 1 ]]; then
-    [[ "$SKIP_EXISTING" -eq 1 ]] && echo "  skip (exists): model/schema.yaml" || echo "  kept existing model/schema.yaml"
+    [[ "$SKIP_EXISTING" -eq 1 ]] && echo "  skip (exists): architecture/model/schema.yaml" || echo "  kept existing architecture/model/schema.yaml"
   else
     cat > "$schema_seed" <<EOF
 # LinkML conceptual model for $PROJECT_NAME (the living, representation-agnostic domain source).
@@ -500,7 +502,7 @@ classes:
   Thing:
     description: Replace with the first real domain entity.
 EOF
-    echo "  wrote model/schema.yaml (LinkML seed — see conceptual-modelling)"
+    echo "  wrote architecture/model/schema.yaml (LinkML seed — see conceptual-modelling)"
   fi
 fi
 
@@ -579,7 +581,7 @@ fi
 # ---- 5. agentic layer (AGENTS.md canonical) + spine (openspec/) ---------------
 scaffold_agentic
 if [[ "$SCRIPT" -eq 1 ]]; then
-  echo "NOTE: Script tier skeleton: no openspec/, .importlinter, layer or commons folders, model/, tests/unit|feature|e2e|integration|manual, MEMORY.md or CI workflow; one tests/test_smoke.py. Re-run with --assurance standard for the full skeleton."
+  echo "NOTE: Script tier skeleton: no openspec/, .importlinter, layer or commons folders, architecture/model/, tests/unit|feature|e2e|integration|manual, MEMORY.md or CI workflow; one tests/test_smoke.py. Re-run with --assurance standard for the full skeleton."
 else
   scaffold_openspec
 fi

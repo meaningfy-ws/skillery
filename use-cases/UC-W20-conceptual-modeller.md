@@ -70,7 +70,7 @@ the LinkML generator wiring beyond the model itself (owned by `linkml-engineerin
 ## Artefacts
 
 - The conceptual model in its agreed source (a LinkML schema, or a UML model for model2owl), in the
-  project's `model/` directory by default; read by the developers, who generate from it, and by the
+  project's `architecture/model/` directory by default; read by the developers, who generate from it, and by the
   domain experts.
 - The glossary of terms and definitions, read by the domain experts and the team.
 - The rendered views (diagrams, OWL, SHACL, HTML) produced from the source, read by the developers

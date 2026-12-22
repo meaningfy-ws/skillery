@@ -393,7 +393,7 @@ NO_STATUS = "id,title\nDR-3,Three\n"
 
 @pytest.mark.parametrize("base", [None, NO_STATUS], ids=["absent", "no-status"])
 def test_unreadable_tables_in_the_base_give_no_record_finding(tmp_path, base):
-    path = f"{T}/nodes.csv"
+    path = f"{T}/gadgets.csv"  # a name the sample project has no table for
     sample_repo(tmp_path, {path: base} if base else {})
     commit(tmp_path, "edit", {path: "id,title\nDR-3,Other\n"})
     code, out, err = run(tmp_path, "develop")

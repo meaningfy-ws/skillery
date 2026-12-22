@@ -40,11 +40,9 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 4 | [`source-changes`](../../openspec/changes/source-changes/proposal.md) | — | `architecture-records`, `use-case-requirements`, `integrity-guard`, `conformance-and-drift` | delivering stage 2 of 5 | — | A change edits the source on its branch: planned rows name the change, one archive step makes them present, the guard watches `architecture/`, and the model moves into it. |
 | 6 | [`generated-views`](../../openspec/changes/generated-views/proposal.md) | — | `architecture-records`, `use-case-requirements`, `source-changes`, `architecture-coverage`, `product-discovery`, `artefact-governance` | gated 9.1 | — | Views generated from the source: the use cases of `architecture/use-cases/` in the docs site, the import contracts from the components table, and the wider query set over the records' RDF (MA 7). |
-| 5 | [`product-discovery`](../../openspec/changes/product-discovery/proposal.md) | — | `architecture-records`, `source-changes`, `architecture-coverage` | gated 9.0 | — | The business user's front end in one new skill: a brainstorm, a live React prototype on the model's example instances with three gates, screen records, and a seed for `epic-planning`. |
-| 3 | [`architecture-coverage`](../../openspec/changes/architecture-coverage/proposal.md) | — | `architecture-records` | gated 9.3 | — | Four needs the records did not cover, found against the twelve arc42 sections: deployment nodes, stakeholders, risks with debt and threats, and rules that guard a contract. |
-| 5 | [`artefact-governance`](../../openspec/changes/artefact-governance/proposal.md) | — | `architecture-records`, `assurance-profile`, `conformance-and-drift`, `source-changes`, `architecture-coverage` | gated 9.1 | — | One registry of the architecture artefacts: who writes each, in which phase, what derives it and which check guards it; model freshness, a checked read-back of the page, and the architecture checks in CI. |
+| 5 | [`product-discovery`](../../openspec/changes/product-discovery/proposal.md) | — | `architecture-records`, `source-changes`, `architecture-coverage` | delivering stage 2 of 4 | — | The business user's front end in one new skill: a brainstorm, a live React prototype on the model's example instances with three gates, screen records, and a seed for `epic-planning`. |
+| 5 | [`artefact-governance`](../../openspec/changes/artefact-governance/proposal.md) | — | `architecture-records`, `assurance-profile`, `conformance-and-drift`, `source-changes`, `architecture-coverage` | delivering stage 2 of 6 | — | One registry of the architecture artefacts: who writes each, in which phase, what derives it and which check guards it; model freshness, a checked read-back of the page, and the architecture checks in CI. |
 
 ### Implemented EPICs
 
@@ -53,19 +51,21 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 1 | [`living-specification`](../../openspec/changes/archive/2026-12-21-living-specification/) | — | none | archived 2026-12-21 | — | One small skill for the framework: what is source and what is a view, the three statuses, the four lifetimes, the read-back and the fit test. |
 | 2 | [`architecture-records`](../../openspec/changes/archive/2026-12-22-architecture-records/) | — | `living-specification` | archived 2026-12-22 | — | Architecture records as instances of a LinkML schema in the project's `architecture/` folder: one table per kind, stable ids, typed relations, status and read-back per row, rendered as RDF. |
 | 3 | [`use-case-requirements`](../../openspec/changes/archive/2026-12-22-use-case-requirements/) | LARGE | `living-specification`, `architecture-records` | archived 2026-12-22 | — | The use case is the requirement: one file in `architecture/use-cases/`, projected into `openspec/specs/`, with a stable id per scenario. |
+| 4 | [`source-changes`](../../openspec/changes/archive/2026-12-22-source-changes/) | — | `architecture-records`, `use-case-requirements`, `integrity-guard`, `conformance-and-drift` | archived 2026-12-22 | — | A change edits the source on its branch: planned rows name the change, one archive step makes them present, the guard watches `architecture/`, and the model moves into it. |
+| 3 | [`architecture-coverage`](../../openspec/changes/archive/2026-12-22-architecture-coverage/) | — | `architecture-records` | archived 2026-12-22 | — | Four needs the records did not cover, found against the twelve arc42 sections: deployment nodes, stakeholders, risks with debt and threats, and rules that guard a contract. |
 
 ## Other open changes
 
 - 2026-12-22 (owner): portfolio review. The PLANs of `roadmap-dates`, `mutation-on-changed-code` and the remaining stages of `commercial-portfolio` are refreshed and re-gated. `roadmap-dates` drops the forecast (it may return as its own change once there is more rate data). The placeholders of `commercial-opponents` stay in `commercial-portfolio` as deferred todos; no row returns.
 - 2026-12-22 (owner): `roadmap-dates`, `commercial-portfolio` and `mutation-on-changed-code` are resumed, so that the roadmap lead can start them; `mutation-on-changed-code` returns to its initiative with no Critical-tier project named yet.
-- `commercial-portfolio`: stages 1 and 2 and tasks 3.1 to 3.5 delivered; next are the remaining tasks of stage 3; stage 4 waits for the Luxembourg SME package (task 0.2) from the owner.
+- `commercial-portfolio`: stages 1 and 2 and tasks 3.1 to 3.5 delivered; stage 3 followed on 2026-12-22. 2026-12-22 (owner): the actual portfolio is not part of the skills and is configured on each installation, so stage 4 awaits no real package and runs on placeholders (DEC-16).
 
 ### Normal priority EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | gated 9.2 | — | A Gantt in real time, from dated lines in the change folders, and owner targets (absorbs roadmap-projection, 2026-12-17). |
-| 1 | [`commercial-portfolio`](../../openspec/changes/commercial-portfolio/proposal.md) | LARGE | none | delivering stage 1 of 5 | — | More than one commercial package, with a package structure (absorbs commercial-opponents and decision-package-method, 2026-12-17). |
+| 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | gated 9.2 | — | One HTML roadmap page with the Mermaid views, its Gantt sized by appetite and stages, not dates (absorbs roadmap-projection, 2026-12-17). |
+| 1 | [`commercial-portfolio`](../../openspec/changes/commercial-portfolio/proposal.md) | LARGE | none | delivering stage 5 of 5 | — | More than one commercial package, with a package structure (absorbs commercial-opponents and decision-package-method, 2026-12-17). |
 
 ## Deferred while development is halted
 
@@ -104,15 +104,15 @@ flowchart LR
     n7["living-specification<br/>archived 2026-12-21"]
     n8["architecture-records<br/>archived 2026-12-22"]
     n9["use-case-requirements<br/>archived 2026-12-22"]
-    n10["source-changes<br/>delivering stage 2 of 5"]
+    n10["source-changes<br/>archived 2026-12-22"]
     n11["generated-views<br/>gated 9.1"]
-    n12["product-discovery<br/>gated 9.0"]
-    n13["architecture-coverage<br/>gated 9.3"]
-    n14["artefact-governance<br/>gated 9.1"]
+    n12["product-discovery<br/>delivering stage 2 of 4"]
+    n13["architecture-coverage<br/>archived 2026-12-22"]
+    n14["artefact-governance<br/>delivering stage 2 of 6"]
   end
   subgraph g2["Other open changes"]
     n15["roadmap-dates<br/>gated 9.2"]
-    n16["commercial-portfolio<br/>delivering stage 1 of 5"]
+    n16["commercial-portfolio<br/>delivering stage 5 of 5"]
   end
   subgraph g3["Deferred while development is halted"]
     n17["reference-graph<br/>candidate"]
@@ -174,14 +174,14 @@ gantt
   living-specification · archived 2026-12-21 :done, t7, 0, 1d
   architecture-records · archived 2026-12-22 :done, t8, 86400, 1d
   use-case-requirements · archived 2026-12-22 :done, t9, 172800, 5d
-  source-changes · delivering stage 2 of 5 :active, t10, 604800, 1d
+  source-changes · archived 2026-12-22 :done, t10, 604800, 1d
   generated-views · gated 9.1 :t11, 777600, 1d
-  product-discovery · gated 9.0 :t12, 691200, 1d
-  architecture-coverage · gated 9.3 :t13, 172800, 1d
-  artefact-governance · gated 9.1 :t14, 691200, 1d
+  product-discovery · delivering stage 2 of 4 :active, t12, 691200, 1d
+  architecture-coverage · archived 2026-12-22 :done, t13, 172800, 1d
+  artefact-governance · delivering stage 2 of 6 :active, t14, 691200, 1d
   section Other open changes
   roadmap-dates · gated 9.2 :t15, 0, 3d
-  commercial-portfolio · delivering stage 1 of 5 :active, t16, 0, 5d
+  commercial-portfolio · delivering stage 5 of 5 :active, t16, 0, 5d
   section Deferred while development is halted
   reference-graph · candidate :t17, 0, 1d
   template-split · candidate :t18, 0, 5d

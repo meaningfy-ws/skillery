@@ -33,6 +33,12 @@ enums:
       L2:
       L3:
       L4:
+  RiskKind:
+    description: What a row of the risk table is.
+    permissible_values:
+      risk:
+      debt:
+      threat:
 
 slots:
   id:
@@ -64,6 +70,36 @@ slots:
     description: The decisions this record shapes.
     range: Decision
     multivalued: true
+  owned_by:
+    description: The stakeholders who care about the driver.
+    range: Stakeholder
+    multivalued: true
+  expectation:
+    description: What the stakeholder expects of the architecture.
+  guarded_by:
+    description: The cross-cutting rules that guard access to the contract.
+    range: CrossCuttingRule
+    multivalued: true
+  kind:
+    description: Whether the row is a risk, a debt or a threat.
+    range: RiskKind
+    required: true
+  priority:
+    description: A positive integer, 1 the highest.
+    pattern: '^[1-9][0-9]*$'
+  measure:
+    description: What is done about it, or why it is accepted.
+    pattern: '\S'
+  concerns:
+    description: The components and decisions the row is about.
+    range: Record
+    multivalued: true
+    pattern: '^(C-[0-9]+|ADR-[0-9]{4})$'
+  mitigated_by:
+    description: The rules, decisions and contracts that mitigate it.
+    range: Record
+    multivalued: true
+    pattern: '^(XC-[0-9]+|ADR-[0-9]{4}|CT-[0-9]+)$'
   level:
     description: The C4 level the decision belongs to.
     range: Level
@@ -79,8 +115,19 @@ slots:
     description: The components this one depends on.
     range: Component
     multivalued: true
+  environment:
+    description: The environment the node belongs to, such as production.
+    pattern: '\S'
+  runs_on:
+    description: The nodes the component runs on.
+    range: Node
+    multivalued: true
   refines:
     description: The White use cases a Blue use case refines.
+    range: UseCase
+    multivalued: true
+  serves:
+    description: The use cases a screen serves.
     range: UseCase
     multivalued: true
 
@@ -129,9 +176,20 @@ classes:
     slots:
       - source
       - shapes
+      - owned_by
+      - priority
     slot_usage:
       id:
         pattern: '^DR-[0-9]+$'
+
+  Stakeholder:
+    is_a: Record
+    description: A role with an interest in the architecture; its title is the role.
+    slots:
+      - expectation
+    slot_usage:
+      id:
+        pattern: '^SH-[0-9]+$'
 
   Decision:
     is_a: Record
@@ -151,6 +209,7 @@ classes:
     description: An interface contract; its file is relative to the repository root.
     slots:
       - file
+      - guarded_by
     slot_usage:
       id:
         pattern: '^CT-[0-9]+$'
@@ -163,16 +222,46 @@ classes:
     slots:
       - package
       - depends_on
+      - runs_on
     slot_usage:
       id:
         pattern: '^C-[0-9]+$'
 
+  Node:
+    is_a: Record
+    description: A place where components run, in one environment.
+    slots:
+      - environment
+    slot_usage:
+      id:
+        pattern: '^DN-[0-9]+$'
+      environment:
+        required: true
+
   Risk:
     is_a: Record
-    description: A standing risk the design carries.
+    description: A standing risk, debt or threat the design carries.
+    slots:
+      - kind
+      - priority
+      - measure
+      - concerns
+      - mitigated_by
     slot_usage:
       id:
         pattern: '^RK-[0-9]+$'
+    rules:
+      - description: A planned or present row has a priority and a measure.
+        preconditions:
+          slot_conditions:
+            status:
+              equals_string_in: [planned, present]
+        postconditions:
+          slot_conditions:
+            priority:
+              required: true
+            measure:
+              required: true
 
   CrossCuttingRule:
     is_a: Record
@@ -207,6 +296,19 @@ classes:
             refines:
               value_presence: ABSENT
 
+  Screen:
+    is_a: Record
+    description: A screen of the prototype.
+    slots:
+      - serves
+    slot_usage:
+      id:
+        pattern: '^SC-[0-9]+$'
+      serves:
+        required: true
+        minimum_cardinality: 1
+        pattern: '^UC-(W[0-9]+|B[0-9]+\.[0-9]+)$'
+
   Records:
     tree_root: true
     description: All the records of a project, one list per kind.
@@ -237,5 +339,17 @@ classes:
         inlined_as_list: true
       rules:
         range: CrossCuttingRule
+        multivalued: true
+        inlined_as_list: true
+      nodes:
+        range: Node
+        multivalued: true
+        inlined_as_list: true
+      stakeholders:
+        range: Stakeholder
+        multivalued: true
+        inlined_as_list: true
+      screens:
+        range: Screen
         multivalued: true
         inlined_as_list: true

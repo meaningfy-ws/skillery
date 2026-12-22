@@ -39,4 +39,23 @@ What stays: D-3's start rule, for target bars (DEC-2), where an end is then an a
 `newest`, still over every archive folder; both `target` notes; INV-4. An EPIC without a target has only
 its actual bar, or the line `not drawn`.
 
+### Re-shape of 2026-12-22
+
+The owner changed the direction: stages instead of dates, one HTML page. His words, and what moved:
+`inputs/reshape-2026-12-22.md`. The lines above are of the EPIC before it.
+
+2026-12-22 · re-shape · EPIC and PLAN rewritten under the same id; the capability `roadmap-dates` and the `epic-delivery` delta are gone, `branch-lifecycle` is new; the parked line goes · the owner's words.
+2026-12-22 · DEC-1 · Dropped: dated lines, the stage line, `evidence/stages.md` · it served dates only.
+2026-12-22 · DEC-2 · Dropped with its invariant INV-2: no `target` · it served dates only.
+2026-12-22 · DEC-3 · Stays dropped, no forecast · the owner, earlier the same day.
+2026-12-22 · DEC-4, DEC-5, DEC-6 · Kept; the lanes take the page's own order, the branch goes to the HTML page, the title is the last stage so that it can be cut · none of them is about dates.
+2026-12-22 · DEC-7 · Dropped: the initiative's typed `branch` stays · never validated, and neither goal needs it.
+2026-12-22 · DEC-8, DEC-9, DEC-10 · New: the stage as the unit, one HTML page, Mermaid from a pinned CDN; the scale, the end of `--format` and the CDN are assumed, to validate (OT-1) · the owner's words and `evidence/spike.md`.
+2026-12-22 · invariants · INV-1 kept, INV-4 restated in slots, INV-5 new (every EPIC in the tables, the graph and the Gantt) · `design.md`.
+2026-12-22 · DEC-8 · Changed by the owner: "bar per epic, apetitie and number of stages must influce the "duration"/length of the epic"; the formula, appetite units + stages, is assumed, to validate (OT-1); INV-6 is new, INV-4 counts units · `inputs/reshape-2026-12-22.md`.
+2026-12-22 · DEC-9 · Decided by the owner: "Local checkout" for reading the page, and "Yes, remove it" for the Markdown output and `--format`; RISK-1 accepted · same file.
+2026-12-22 · DEC-10 · Decided by the owner: "Pinned CDN" · same file.
+2026-12-22 · D-11 · New: a size is read without bold, since 12 of 21 bars would ignore the appetite; the axis ticks every seven units · `evidence/spike.md`, *Length*.
+2026-12-22 · D-1 to D-11 · Revised once after gate run 7 (4 gaps) and the plan attack (10 findings): stages as the generator counts them today; both diagrams after the "General" section, at a fixed size; ticks by chart length; a deferred bar says so; the browser check has an owner and a file; `HTML_PAGE` keeps its name, `PAGE` goes; the summary shows on narrow screens and its owner's facts move to `notes`; RISK-5 and RISK-6 new, RISK-2 folded into the error matrix · `evidence/clarity-gate.md`.
+
 ## Delivery decisions

@@ -12,37 +12,37 @@ outside tests and docs. An edit in `Q/` ends with `make bundles`.
 From 1.2, a test of `architecture-coverage` or `artefact-governance` already on `develop` may be red; 1.6
 and 1.7 turn them green before the stage's pull request.
 
-- [ ] 1.1 Report a schema that lacks a table's class · D-3 · small 5
+- [x] 1.1 Report a schema that lacks a table's class · D-3 · small 5
   Files: `Q/check_records.py`, `tests/test_check_records.py`
   Steps: `test_schema_without_class_is_setup_error` (schema copy without `Risk`), red; edit `check`.
   Keep: every message and exit code. Done when: one line, exit 2, no traceback.
   Impact: `check` CRITICAL label, false (D-3); d1 `main` in both record scripts; d2 one.
-- [ ] 1.2 Check screen rows · D-1 · DEC-4 · DEC-5 · small 25
+- [x] 1.2 Check screen rows · D-1 · DEC-4 · DEC-5 · small 25
   Files: `quality/architecture-records/records.yaml`, `Q/check_records.py`, `tests/test_check_records.py`
   Steps: INV-3's tests, `test_screen_passes`, `test_screen_wrong_id_fails`, red; schema, tables.
   Keep: every existing kind. Done when: green, each failure naming `screens.csv` and the row.
   Impact: `TABLES`, `RELATIONS`: 0 callers (constants, used in the two scripts).
-- [ ] 1.3 Render screens · D-1 · small 1
+- [x] 1.3 Render screens · D-1 · small 1
   Files: `Q/render_records.py`, `tests/test_render_records.py`
   Steps: `test_rdf_screen_serves_use_case` on a copy of the sample with its own `screens.csv`, red
   (`KeyError`); the `ROOT_SLOTS` line.
   Keep: `turtle`. Done when: `SC-1` is one subject with a triple to `UC-W1`.
   Impact: `ROOT_SLOTS`: 0 callers.
-- [ ] 1.4 Add screen rows to the sample project, after 1.3 · D-8 · small 0
+- [x] 1.4 Add screen rows to the sample project, after 1.3 · D-8 · small 0
   Files: `tests/fixtures/sample-project/architecture/modules/architecture/examples/screens.csv`, `tests/test_check_records.py`
   Steps: `SC-1` present serving `UC-W1 UC-B1.1`, `SC-2` planned by `add-rate-limit`, the
   sample's open change; `test_no_readers_list_fails` counts every `*.csv`.
   Keep: the other tables. Done when: both record test files pass.
-- [ ] 1.5 Name the screens in the homes · DEC-4 · D-10 · small 1
+- [x] 1.5 Name the screens in the homes · DEC-4 · D-10 · small 1
   Files: `skills/living-specification/SKILL.md`
   Steps: the cell lists screens and reads "the record tables", with no number.
   Keep: at most 6,144 bytes; the wording of `architecture-coverage` task 2.7 if it is there.
   Done when: the cell names screens and no number of tables; `make lint` green.
-- [ ] 1.6 Register the screens table, after 1.4 · D-10 · small 1
+- [x] 1.6 Register the screens table, after 1.4 · D-10 · small 1 · not triggered (`C` not on `develop`, 2026-12-22)
   Trigger: `C` is on `develop`. If not, tick it "not triggered": `artefact-governance` adds the row.
   Files: `C`, `docs/development/architecture-artefacts.md` (by `make artefact-overview`)
   Steps: D-10's row, owner `architecture`. Done when: `test_registry_has_no_problem` passes.
-- [ ] 1.7 Name the screen kind in a delta of `architecture-records` · D-1 · D-10 · DEC-4 · small 0
+- [x] 1.7 Name the screen kind in a delta of `architecture-records` · D-1 · D-10 · DEC-4 · small 0
   Files: `specs/architecture-records/spec.md`
   Steps: MODIFIED copies, from the living spec of that day, of "Records are instances of the schema, kept
   as one table per kind" and "Ids and relations", plus `screens.csv`, `SC-<n>` and `serves`. An interim

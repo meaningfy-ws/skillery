@@ -155,7 +155,7 @@ def test_stewardship_names_use_cases():
         "`make check-specs` passes", "`openspec archive <change>`",
         "`make specs-absorb CHANGE=<change>`", "not archived", "`removed` line",
         "`# UC-W<n> <name>`", "Purpose", "A Blue use case belongs in its White one's capability",
-        "planned rows become present", "a removed use case loses its row",
+        "`make records-flip", "a removed use case loses its row",
         "delete its folder and rows", "`make specs-project`",
     ):
         assert part in skill, part

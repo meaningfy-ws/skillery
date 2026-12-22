@@ -1,0 +1,66 @@
+"""source-changes: what the skill texts and documents say (the model's home, DEC-9)."""
+import re
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+MAKEFILE = ROOT / "skills/project-setup/assets/templates/root/Makefile.tmpl"
+CONCEPTUAL = "skills/conceptual-modelling/SKILL.md"
+GENERATION = "skills/linkml-engineering/references/generation-and-templates.md"
+# a `model/` folder that is not `architecture/model/`, and not the tail of another word
+ROOT_MODEL = re.compile(r"(?<![\w-])(?<!architecture/)model/")
+SETUP = "skills/project-setup/SKILL.md"
+INTERVIEW = "skills/project-setup/references/interview.md"
+MODERNIZING = "skills/project-setup/references/modernizing-existing-projects.md"
+AGENTS_TEMPLATE = "skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl"
+NAVIGATOR = "docs/environment/navigator.md"
+USE_CASE = "use-cases/UC-W20-conceptual-modeller.md"
+
+
+def _text(path: str) -> str:
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("path", [CONCEPTUAL, GENERATION, SETUP, INTERVIEW, MODERNIZING, AGENTS_TEMPLATE, NAVIGATOR, USE_CASE])
+def test_no_root_model_path(path):
+    text = _text(path)
+    assert not ROOT_MODEL.findall(text)
+    if path == GENERATION and "generate-models:" not in MAKEFILE.read_text(encoding="utf-8"):
+        assert "SCHEMA = $(MODEL_DIR)/schema.yaml" in text
+
+
+def test_modernizing_names_the_edits():
+    text = " ".join(_text(MODERNIZING).split())
+    for named in ("MODEL_DIR=model", "check-setup", "three `Makefile` edits", "`check-fit`", "`records-flip`",
+                  "`openspec/changes` to `check-records`"):
+        assert named in text, named
+
+
+def test_rule_of_change_is_stated():
+    text = _text("skills/living-specification/SKILL.md")
+    flat = " ".join(text.split())
+    for statement in (
+        "A change never edits a present row: it adds a planned row of the same id.",
+        "It names each source file it edits, a file a present row names included, and each its archive "
+        "touches, in a decision line of its `design.md`.",
+        "A planned row replaces or becomes the present row when the change it names is archived.",
+    ):
+        assert statement in flat, statement
+    quick = " ".join(text[text.index("## Quick Start"):text.index("## Rules")].split())
+    assert "`` `schema.yaml`: ride-along, optional `nickname` slot of `Customer` ``" in quick
+
+
+def test_records_at_archive_in_order():
+    text = _text("skills/spec-stewardship/SKILL.md")
+    steps = " ".join(text[text.index("## Archiving in a project"):text.index("## Grooming the durable")].split())
+    order = ["`make check-specs`", "`openspec archive", "`make specs-absorb", "`make records-flip CHANGE=<id>`",
+             "`make specs-project`", "`make fix-spec-links`"]
+    found = [steps.index(command) for command in order]
+    assert found == sorted(found)
+    assert "planned rows become present" not in text
+    assert "a removed use case loses its row, deleted by hand" in steps
+    assert "`make records-flip CHANGE=<id>` makes the planned rows present" in steps
+    flat = " ".join(text.split())
+    assert "**Records at archive.**" in flat
+    assert "rule of change: `living-specification`" in flat

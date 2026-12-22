@@ -110,10 +110,10 @@ initiatives:
     notes:
       - "2026-12-22 (owner): portfolio review. The PLANs of `roadmap-dates`, `mutation-on-changed-code` and the remaining stages of `commercial-portfolio` are refreshed and re-gated. `roadmap-dates` drops the forecast (it may return as its own change once there is more rate data). The placeholders of `commercial-opponents` stay in `commercial-portfolio` as deferred todos; no row returns."
       - "2026-12-22 (owner): `roadmap-dates`, `commercial-portfolio` and `mutation-on-changed-code` are resumed, so that the roadmap lead can start them; `mutation-on-changed-code` returns to its initiative with no Critical-tier project named yet."
-      - "`commercial-portfolio`: stages 1 and 2 and tasks 3.1 to 3.5 delivered; next are the remaining tasks of stage 3; stage 4 waits for the Luxembourg SME package (task 0.2) from the owner."
+      - "`commercial-portfolio`: stages 1 and 2 and tasks 3.1 to 3.5 delivered; stage 3 followed on 2026-12-22. 2026-12-22 (owner): the actual portfolio is not part of the skills and is configured on each installation, so stage 4 awaits no real package and runs on placeholders (DEC-16)."
     epics:
       - id: roadmap-dates
-        summary: "A Gantt in real time, from dated lines in the change folders, and owner targets (absorbs roadmap-projection, 2026-12-17)."
+        summary: "One HTML roadmap page with the Mermaid views, its Gantt sized by appetite and stages, not dates (absorbs roadmap-projection, 2026-12-17)."
         starts_after: []
       - id: commercial-portfolio
         summary: More than one commercial package, with a package structure (absorbs commercial-opponents and decision-package-method, 2026-12-17).

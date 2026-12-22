@@ -25,3 +25,7 @@
 2026-12-22 · INV-1 to INV-6 · confirmed as restated after gate run 1 · owner, round 2
 2026-12-22 · D-1, D-3, D-4, D-6, D-8, DEC-11's place, the file part of DEC-6, the phases of OQ-2 · from assumed to owner · round 2, OQ-1 to OQ-8, every recommendation accepted
 2026-12-22 · gate run 2 · pass, 9.1/10, self-scored · the invariants clause passes on the owner's confirmation; `evidence/clarity-gate.md`
+
+## Delivery decisions
+
+2026-12-22 · D-11 · stage 1 keeps `MODEL_DIR ?= architecture/model` in `Makefile.tmpl`, as D-10 (`source-changes`) set it, where D-3's text says `model` · by recommendation, the checker finds it acceptable · D-3's wording is out of date, not its targets. Follow-up for a later stage: `linkml-engineering` and `project-setup` still describe per-module output that `check-models` does not cover (checker's note, outside the brief).

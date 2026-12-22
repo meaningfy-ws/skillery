@@ -286,6 +286,29 @@ def run_setup(manifest: Path, root: Path, *flags: str):
                           capture_output=True, text=True)
 
 
+def test_model_left_behind(tmp_path) -> None:  # DEC-9
+    import shutil
+    import subprocess
+    if shutil.which("bash") is None:
+        pytest.skip("bash required to run scaffold.sh")
+    root = tmp_path / "p"
+    subprocess.run(
+        ["bash", str(ROOT / "skills/project-setup/scripts/scaffold.sh"), "-p", "orders", "-n", "Order Processing",
+         "-a", "product", "--assurance", "standard", "--no-lock", "--no-docs", "--no-infra", "--target", str(root)],
+        cwd=ROOT, check=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120)
+    manifest = ROOT / "quality/setup-manifest.json"
+
+    def missing() -> list[str]:
+        done = run_setup(manifest, root)
+        assert done.returncode in (0, 1), done.stderr
+        return [line for line in done.stdout.splitlines() if ": files: " in line and "model" in line]
+
+    assert missing() == []
+    (root / "architecture/model").rename(root / "model")
+    assert missing() == ["architecture/model/.gitkeep:1: files: missing",
+                         "architecture/model/schema.yaml:1: files: missing"]
+
+
 def test_current_repo_is_silent(tmp_path) -> None:  # INV-4
     root, manifest = make_setup(tmp_path)
     done = run_setup(manifest, root)

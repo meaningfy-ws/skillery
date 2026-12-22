@@ -47,8 +47,8 @@ general
   `proposal-writing` frames the offer, `decision-package` produces a decision deliverable when the
   package calls for one. Their method stays theirs; the commercial facts come from the document.
 - **Today's package becomes a document.** What is general stays in `engagement-lifecycle.md` as a
-  rule; what belongs to this package goes to the owner as its first package document. The owner's
-  Luxembourg SME package is the second, and the test that the template holds more than one.
+  rule; what belongs to this package goes to the owner as its first package document. That the
+  template holds more than one package is shown on placeholder packages (DEC-16).
 - **Outcome:** for any client, the agent works from the package the user names and the general
   rules, and states the source of every commercial fact it uses.
 
@@ -100,8 +100,14 @@ The owner's except DEC-7 and DEC-8 (proposed); dates in `evidence/decisions-log.
   effort from `estimation`, its price from the owner, and is marked "no package". An offering is
   not linked to Odoo accounts or contacts in this EPIC.
 - **DEC-15** The remaining stages are refreshed and re-gated, and the EPIC is resumed (owner,
-  2026-12-22). So: the rest of stage 3 is built now; stage 4 waits for the Luxembourg SME
-  package.
+  2026-12-22). So: the rest of stage 3 is built now. (Its wait on the Luxembourg SME package is
+  lifted by DEC-16.)
+- **DEC-16** The actual portfolio is not part of the skills (owner, 2026-12-22). Where the packages
+  live is configured on each installation, so that the same skills serve any commercial offer; the
+  place is the installation's offer catalogue (assumed: the existing `offer_catalogue` note, no new
+  mechanism). So: stage 4 states this and runs on placeholder packages; the runs on real packages
+  are the owner's, after he installs the skills, outside this EPIC. Not: a real package as an
+  input of this change.
 
 ## Rabbit-holes
 

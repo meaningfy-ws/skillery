@@ -19,18 +19,26 @@ prose lives in `architecture/modules/architecture/pages/decisions/`.
 
 | Table | Record | Id | Extra columns |
 |---|---|---|---|
-| `drivers.csv` | Driver | `DR-<n>` | `source`, `shapes` (decisions) |
+| `drivers.csv` | Driver | `DR-<n>` | `source`, `shapes` (decisions), `owned_by` (stakeholders), `priority` |
 | `decisions.csv` | Decision | `ADR-<nnnn>` | `level` (`L1` to `L4`), `file`, `supersedes` (decisions) |
 | `use-cases.csv` | Use case | `UC-W<n>`, `UC-B<n>.<m>` | `file`, `refines` |
-| `contracts.csv` | Contract | `CT-<n>` | `file` |
-| `components.csv` | Component | `C-<n>` | `package`, `depends_on` (components) |
-| `risks.csv` | Standing risk | `RK-<n>` | none |
+| `contracts.csv` | Contract | `CT-<n>` | `file`, `guarded_by` (cross-cutting rules) |
+| `components.csv` | Component | `C-<n>` | `package`, `depends_on` (components), `runs_on` (nodes) |
+| `risks.csv` | Standing risk, debt or threat | `RK-<n>` | `kind`, `priority`, `measure`, `concerns` (components, decisions), `mitigated_by` (cross-cutting rules, decisions, contracts) |
 | `rules.csv` | Cross-cutting rule | `XC-<n>` | none |
+| `nodes.csv` | Node | `DN-<n>` | `environment` |
+| `stakeholders.csv` | Stakeholder | `SH-<n>` | `expectation` |
+| `screens.csv` | Screen of the prototype | `SC-<n>` | `serves` (use cases) |
 
-A new project ships `drivers.csv` and `decisions.csv`, each with one draft row to replace. Create
-another table when you have the first record of its kind.
+A new project ships `drivers.csv` and `decisions.csv`, each with one draft row to replace, and
+`stakeholders.csv`, `nodes.csv`, `components.csv`, `contracts.csv`, `risks.csv` and `rules.csv` with
+a header only. Create `use-cases.csv` when you have the first use case.
 
 ## 2. Add or edit a record
+
+The session that designs writes a row, with the project's owner. A person listed in
+`architecture/readers.txt` reads it back (`read_by`, `read_on`) before it is `planned` or `present`,
+and `confirmation_strength` with `confirmation` says what proves it.
 
 Every table starts with these columns, followed by its extra columns:
 
@@ -44,8 +52,13 @@ id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation
   `planned` or `present`.
 - `confirmation_strength` (`generated`, `checked` or `reviewed`) and `confirmation` (the command
   or test, or the reason when `reviewed`): always required, as are `id`, `title` and `status`.
-- A relation cell (`shapes`, `depends_on`, `supersedes`, `refines`) holds ids separated by spaces.
-  Only a `UC-B` row carries `refines`, and it names `UC-W` ids.
+- A relation cell (`shapes`, `owned_by`, `depends_on`, `runs_on`, `guarded_by`, `concerns`,
+  `mitigated_by`, `supersedes`, `refines`) holds ids separated by spaces. Only a `UC-B` row carries
+  `refines`, and it names `UC-W` ids.
+- A `risks.csv` row needs a `kind` (`risk`, `debt` or `threat`); a `planned` or `present` one also
+  needs a `priority` (a positive integer, 1 the highest) and a `measure`, what is done about it or
+  why it is accepted. Keep the rows in priority order, 1 first: the page shows them as they stand.
+- A node needs an `environment`.
 - `file` is a path to the record's prose. A decision's is relative to `pages/`
   (`decisions/adr-0001-….adoc`); a contract's and a use case's are relative to the project root. A
   use case's is required, as `architecture/use-cases/<name>/spec.md`. The check does not test that
@@ -59,8 +72,9 @@ project has none). Never list an agent. For example, a driver planned by the cha
 DR-3,Requests are rate limited per client,planned,add-rate-limit,Maria Ionescu,2026-12-22,checked,make test-rate-limit,Operations,ADR-0001
 ```
 
-To change something that is already `present`, you may add a second, `planned` or `draft`, row with
-the same id beside it. One id has at most one `present` row and one other row per table.
+To change something that is already `present`, including an empty cell or a risk's rank, add a
+second, `planned` or `draft`, row with the same id beside it. One id has at most one `present` row
+and one other row per table.
 
 ## 3. Check the records
 
@@ -111,6 +125,8 @@ in the `Makefile`, or per run:
 make records-rdf RECORDS_BASE=https://data.example.com/s/
 ```
 
+Nothing checks that the file is fresh: run `make records-rdf` again before each query.
+
 To answer "which drivers shape no decision?", save this SPARQL (the RDF query language) script as
 `query.py` in the project root:
 
@@ -151,8 +167,8 @@ It adds the files you lack, `architecture/` and the two records scripts among th
 file you have. Then:
 
 1. Copy your text from `docs/modules/ROOT/pages/architecture/index.adoc` into
-   `architecture/modules/architecture/pages/index.adoc`. Keep the new page's two `include::` blocks
-   in place of your typed driver and decision tables.
+   `architecture/modules/architecture/pages/index.adoc`. Keep the new page's `include::` blocks
+   in place of your typed tables.
 2. Move your ADRs from `docs/modules/ROOT/pages/adr/` to
    `architecture/modules/architecture/pages/decisions/`; your ADR-0001 replaces the scaffolded one.
    Drop each ADR's status table and any mention of the old folder.
@@ -173,3 +189,16 @@ file you have. Then:
    [`tiers.tsv`](../../skills/assurance-profile/assets/tiers.tsv) to your
    `scripts/quality/assurance-tiers.tsv`.
 8. Raise `QUALITY_VERSION` to a release newer than 4.6.0, then run `make check-records`.
+
+A project that already has the records layout skips the steps above and does these, in this order:
+
+1. Raise `QUALITY_VERSION` in the `Makefile` to the release that has `nodes.csv` and
+   `stakeholders.csv`.
+2. Copy `check_records.py` and `render_records.py` again from the skillery checkout,
+   `skills/project-setup/assets/templates/quality/`, over your copies.
+3. Add the header-only tables the page includes (without them the site shows "Unresolved include
+   directive" and the build still passes).
+4. Add the new columns to the tables you have. Fill `kind` on each risk row, and `priority` and
+   `measure` on each `planned` or `present` one.
+5. Copy the four sections (Stakeholders, Deployment, Risks, debts and threats, Cross-cutting rules)
+   into your page, then run `make check-records`.

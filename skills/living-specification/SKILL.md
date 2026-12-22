@@ -22,7 +22,7 @@ artefact treated as true before its owner has read it.
 L2 view, the `customer` schema. Questions 1 and 2 are no, question 3 is yes.
 
 1. In `inputs/qa.md`: `fit: 3 · development, ride-along · consulted: DR-1..3, ADR-0001..0004, L2, customer`.
-2. Under What Changes in `proposal.md`: "`customer` schema: optional `nickname` slot, ride-along".
+2. Under What Changes in `proposal.md`: `` `schema.yaml`: ride-along, optional `nickname` slot of `Customer` ``.
 
 An architect derives UC-W1 to UC-W3 from the owner's story. No PLAN cites them before
 `read-back: UC-W1, UC-W2, UC-W3 · the owner · 2026-12-21` is in the deriving change's `inputs/qa.md`.
@@ -40,10 +40,10 @@ restate.
 |---|---|---|
 | Required behaviour as use cases, each named by a `use-cases.csv` row; OpenSpec reads them through `openspec/specs/` | `architecture/use-cases/` | `architecture` |
 | Required behaviour as SHALL statements and scenarios that no row names as a use case | `openspec/specs/` | `spec-stewardship` |
-| Drivers, ADRs, contracts, components, risks, cross-cutting rules: seven record tables, `make check-records`; C4 views | the architecture records | `architecture` |
+| Stakeholders, drivers, ADRs, contracts, components, nodes, screens, standing risks, debts and threats, cross-cutting rules: the record tables, `make check-records`; C4 views | the architecture records | `architecture` |
 | Terms, the model's invariants | the model | `conceptual-modelling` |
 | Work in flight | `openspec/changes/` | `epic-planning` |
-| Risks, a PLAN's invariants | the PLAN | `epic-planning` |
+| A change's risks (`RISK-n`) and invariants | the PLAN | `epic-planning` |
 | Orientation | `openspec/config.yaml` `context:`; a memory file is a pointer index | `spec-stewardship`, `project-setup` |
 
 Say only what is true today; a later EPIC may move a home.
@@ -59,7 +59,15 @@ Say only what is true today; a later EPIC may move a home.
 
 A statement is one of draft, planned or present. Draft: derived, not read back. Planned: read back,
 and names the change that realises it. Present: true now. Marking planned versus present is
-`clarity-gate`'s lightweight check.
+`clarity-gate`'s lightweight check. At the archive a planned row replaces the present row of its id,
+or becomes present; `spec-stewardship` runs the step.
+
+### Changing the source
+
+A change never edits a present row: it adds a planned row of the same id. It names each source file
+it edits, a file a present row names included, and each its archive touches, in a decision line of
+its `design.md`. A planned row replaces or becomes the present row when the change it names is
+archived. A new ADR replaces a present one by `supersedes`.
 
 ### Read-back
 
@@ -85,8 +93,9 @@ drivers, ADRs or C4 views writes `consulted: none`. An answer of architecture or
 that shape its own EPIC, named in `Starts after:`.
 
 A ride-along adds an optional field, slot or contract field, removes nothing, narrows no range and
-makes no slot required. Declare it under What Changes in `proposal.md`, marked ride-along, no
-**BREAKING** mark. Any other model or contract change gets its own shape first.
+makes no slot required. Declare it under What Changes in `proposal.md` as a line
+`` `<file>`: ride-along ``, then the element (`<file>`: the full path, or the path below
+`architecture/model/`), with no **BREAKING** mark. Any other model or contract change gets its own shape first.
 
 ### Common mistakes
 

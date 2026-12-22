@@ -1,21 +1,19 @@
-# EPIC: roadmap-dates — a Gantt in real time, read from the change folders
+# EPIC: One HTML roadmap page, with a Gantt sized by appetite and stages
 
-**Parked:** 2026-12-17. Resumes when the owner lifts the deferral.
-
-**Parents:** `roadmap-spine` DEC-2, DEC-5, DEC-9 and OQ-1; the living spec `roadmap`; `branch-discipline` DEC-12
+**Parents:** `roadmap-spine` DEC-2, DEC-5, DEC-9 (`openspec/changes/archive/2026-12-15-roadmap-spine/proposal.md`); `branch-discipline` DEC-12 (`openspec/changes/archive/2026-12-17-branch-discipline/proposal.md`); `openspec/specs/roadmap/spec.md`, `openspec/specs/branch-lifecycle/spec.md`
 **Starts after:** none
 
 ## Why
 
-The roadmap's Gantt says of itself "Bars show order and relative appetite, not time". `roadmap-spine`
-left real dates for later because nothing recorded them and the page must stay a pure function of the
-tree (DEC-5). The owner wants the Gantt to say when things happened and when they will land. Most
-dates are already written down, in the gate log and the archive folder's name.
+The roadmap is two generated pages that were never meant to be split (owner, 2026-12-22). The dependency graph
+and the Gantt exist only in `roadmap.md`; the progress, the stages and the archive log only in `roadmap.html`.
+So no page shows the whole roadmap. The Gantt measures an EPIC by its appetite alone, so two MEDIUM EPICs of
+two and six stages look the same. The owner needs no dates: appetite and number of stages set the length.
 
 ## Appetite
 
-**MEDIUM.** One new capability, dated bars on the roadmap's Gantt, with its tests.
-Touched lightly: the roadmap schema, the page's title and branch, one line in `epic-delivery`.
+**MEDIUM.** One page out of two, one new scale, with tests and docs. Touched lightly: the merge scripts, the
+roadmap schema, the command line.
 
 ## Kind
 
@@ -23,74 +21,73 @@ development
 
 ## Solution outline
 
-- Each EPIC's bar shows real dates where the files hold them: gated, each stage closed, archived.
-- An EPIC that has not landed shows the owner's target, when he has typed one.
-- Each initiative is a lane and a Gantt section.
-- The yaml keeps only what spans EPICs; the page still changes only when the tree changes.
+- `docs/development/roadmap.html` holds every feature either page has today, the Mermaid views included;
+  `docs/development/roadmap.md` is gone, and nothing generates, merges or checks it.
+- The Gantt draws one bar per EPIC, longer for a larger appetite and for more stages, after the EPICs it
+  waits for.
 
 ## Success measure
 
-Every EPIC of `openspec/roadmap.yaml` with a passing gate line or an archive folder has a dated bar on
-the committed page. Baseline: none has. Not to be reached by typing a date other than `target`.
-(Assumed 2026-12-22, from the outline.)
+Every row of the table in `design.md#d-4-where-each-feature-lives-dec-9` is on the committed HTML page, and
+one roadmap page is left in the repository. Baseline: 4 of the 8 rows are missing from the HTML page or only
+a tooltip there; two pages.
+Not to be reached by dropping a feature from the table. (Assumed 2026-12-22, from the owner's words.)
 
 ## Demo
 
-The owner opens `docs/development/roadmap.md` on GitHub, sees dated bars per initiative, types one
-`target`, runs `make roadmap` and sees that bar end on it. (Assumed 2026-12-22.)
+The owner opens `docs/development/roadmap.html` from his checkout in a browser and sees the dependency graph
+and the Gantt drawn, without dates. He ticks the last open task of a stage, runs `make roadmap`, reloads, and
+sees the stage done and the bar as long as before. (Assumed 2026-12-22.)
 
 ## Key decisions
 
-The owner's, 2026-12-16, unless marked; reasons in `inputs/qa.md`, the marked changes in
-`inputs/portfolio-review-2026-12-22.md`.
+DEC-4 to DEC-6 are the owner's of 2026-12-16 (`inputs/qa.md#round-1`), DEC-8 to DEC-10 his of 2026-12-22
+(`inputs/reshape-2026-12-22.md#what-moved`), unless marked.
 
-- **DEC-1** Actual dates come only from dated lines in the change folder: the last passing run line of
-  `evidence/clarity-gate.md` not later than the first stage line, so a new gate during delivery hides no
-  work; each `stage <n>, <date>, closed` line of a new `evidence/stages.md`; the date of the archive
-  folder. The lead adds the stage line in the commit of the stage's last task, before the full gates.
-  ("Not later than" and this moment: assumed 2026-12-22, to validate.) Not: git dates (a page cannot
-  know its own commit); GitHub merge dates (network); the hand-over note (its parser would change).
-- **DEC-2** An optional `target: <YYYY-MM-DD>` per EPIC in `roadmap.yaml`, typed by the owner only; it
-  amends `roadmap-spine` INV-1 for this one planned date. Its bar starts at the later of its
-  dependencies' latest end and its own last dated line; with neither, at the newest date on the whole
-  roadmap, never today's. Not: a target in the frozen proposal.
-- **DEC-4** Each initiative is a lane on the page and a section of the Gantt; the shared priority
-  groups order the EPICs inside a lane; an EPIC may override its lane's group. Not: groups per
-  initiative.
-- **DEC-5** The page shows each EPIC's derived branch, `feature/<id>` while it is not archived, with a
-  link to GitHub's pull-request search. So: the typed EPIC `branch` key goes. Not: listing the open
-  PRs, which the tree cannot know.
-- **DEC-6** Once an EPIC is shaped, the page shows its proposal's `# EPIC:` title; the yaml `summary`
-  is needed only for a candidate.
-- **DEC-7** (by recommendation, to validate) The initiative's typed `branch` key goes too, and no
-  initiative branch is shown. Not: deriving one, which means guessing when it exists.
+- **DEC-4** Each initiative is a lane on the page and a section of the Gantt. The EPICs of a lane stand in
+  the order the page lists them: the shared priority groups, then the implemented ones. An EPIC may
+  override its lane's group.
+- **DEC-5** The page shows each EPIC's derived branch, `feature/<id>` while it is not archived, with a link
+  to GitHub's pull-request search. So: the typed EPIC `branch` key goes. Not: listing the open PRs, which
+  the tree cannot know.
+- **DEC-6** Once an EPIC is shaped, the page shows its proposal's `# EPIC:` title; the yaml `summary` is
+  needed only for a candidate.
+- **DEC-8** The Gantt has one bar per EPIC, and both its appetite and its number of stages set the bar's
+  length, never a date. The formula is assumed, to validate: length = appetite units + number of stages,
+  with today's units (TINY 1, SMALL 2, MEDIUM 3, LARGE 5, VERY LARGE 8, HUGE 13; none 1). So: an EPIC
+  without stages is as long as its appetite and grows when it is planned. Not:
+  appetite times stages, which triples a MEDIUM bar the day it gets three stages.
+- **DEC-9** One HTML page holds what both have; the owner opens it from his checkout. The Markdown page, its generator and `--format` go, a breaking change. Not: a Markdown stub or a
+  published site.
+- **DEC-10** The browser loads Mermaid from a public CDN at a pinned version, checked by its integrity hash;
+  without a network the page shows the diagram text. Because: the library is 3.6 MB and the page 47 KB. Not:
+  the library inside the page, which puts 3.6 MB in a file that changes in every stage PR.
 
 ## Rabbit-holes
 
-- **Mermaid's Gantt limits**: a fallback is planned (RISK-4).
+- **A Gantt that shows progress**: the chips and the position already do.
+- **Restyling the page**: what is there stays as it is.
 
 ## No-gos
 
+- No date, target or forecast on the Gantt, and no date typed in `roadmap.yaml`. The archive date in a
+  position label stays: it is the folder's name.
 - No reading of git, a clock or the network by the generator (INV-1).
-- No status, position or actual date typed in `roadmap.yaml`; only `target` (INV-2).
-- No move of tickets to GitHub issues; no change to the priority groups' structure.
-- No change to the hand-over note, its template or `check-handover.py`.
-- No back-fill of past stage dates.
-- No forecast (owner, 2026-12-22): it may come back as its own change once there is more rate data.
+- No change to the hand-over note, the waves, the priority groups or the `next` command.
 
 ---
 
 ## What Changes
 
-- `tools/roadmap/`: dated lines, targets, dated Gantt, proposal title, derived branch.
-- `openspec/schemas/roadmap-schema.yaml`: gains `target`, makes `summary` optional, loses both `branch`
-  keys. **BREAKING** for a file that types `branch`; `openspec/roadmap.yaml` types none.
-- `skills/epic-delivery/`: the stage line. `skills/spec-stewardship/`: the roadmap section.
+- `tools/roadmap/`: the key decisions; an appetite is read without bold. **BREAKING** for a caller of
+  `--format` or a reader of `roadmap.md`, also where `skillery-roadmap` is installed.
+- `openspec/schemas/roadmap-schema.yaml`: `summary` optional; **BREAKING**: no `branch` on an EPIC.
+- `skills/meaningfy-git-workflow/`, `skills/epic-delivery/`: three scripts name one page.
 
 ## Capabilities
 
-New: `roadmap-dates`. Modified: `roadmap`, `epic-delivery`.
+New: none. Modified: `roadmap`, `branch-lifecycle`.
 
 ## Impact
 
-As above, with the tests and the generated pages. No new dependency.
+One new dependency, in the reader's browser: Mermaid.
