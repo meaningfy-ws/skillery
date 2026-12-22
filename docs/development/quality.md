@@ -7,8 +7,9 @@ How to add and test the **Quality check** type: the executable rules and configu
 ## Add a Semgrep rule
 
 1. Decide where it starts. A new rule starts in `quality/semgrep/report-only/`. A rule moves to
-   `semgrep/rules/` by a pull request the owner approves, after its findings on one real project
-   have been read. While it is report-only it carries `metadata: end-date: YYYY-MM-DD`; `make
+   `semgrep/rules/` by a pull request the owner approves, after it has matched real files of one
+   project and its findings have been read; a layer rule stays until a project with its layer ran
+   it. A layer rule never reads `**/tests/**`. While it is report-only it carries `metadata: end-date: YYYY-MM-DD`; `make
    validate` fails a rule with no end date or one that has passed, so it moves or is dropped by
    then. The move is a `git mv` of its two files and the deletion of `report-only; ` from its
    "Checked by" cell.

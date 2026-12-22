@@ -743,6 +743,32 @@ def test_ruff_expectations_are_read_from_marks():
 
 # --- IT-01 Semgrep rule tests (needs semgrep) --------------------------------------------------
 
+# A layer rule reads the project's layers, not its tests: a hit under `tests/` stays silent (D-12).
+LAYER_HITS = {
+    "mfy-adapter-built-in-service": ("services", "from pkg.adapters.db import Db\n\n\ndef run():\n    return Db()\n"),
+    "mfy-io-in-domain": ("domain", "def load(path):\n    return open(path)\n"),
+    "mfy-model-not-on-strict-base": ("models", "from pydantic import BaseModel\n\n\nclass A(BaseModel):\n    x: int\n"),
+}
+
+
+def semgrep_hits(rule, tmp_path, relative, source):
+    """Relative paths of the files in which a rule of either folder fires, run from `tmp_path`."""
+    config = next(p for folder in ("rules", "report-only") for p in [SEMGREP / folder / f"{rule}.yaml"] if p.is_file())
+    target = tmp_path / relative
+    target.parent.mkdir(parents=True)
+    target.write_text(source, encoding="utf-8")
+    done = subprocess.run(["semgrep", "scan", "--metrics=off", "--quiet", "--json", "--config", str(config), relative],
+                          cwd=tmp_path, capture_output=True, text=True, check=False)
+    return {r["path"] for r in json.loads(done.stdout)["results"]}
+
+
+@needs_semgrep
+@pytest.mark.parametrize("rule", sorted(LAYER_HITS))
+def test_a_layer_rule_fires_in_its_layer_and_not_under_tests(rule, tmp_path):
+    layer, source = LAYER_HITS[rule]
+    assert semgrep_hits(rule, tmp_path / "a", f"pkg/{layer}/m.py", source) == {f"pkg/{layer}/m.py"}
+    assert semgrep_hits(rule, tmp_path / "b", f"tests/unit/pkg/{layer}/m.py", source) == set()
+
 @needs_semgrep
 @pytest.mark.parametrize("folder", SEMGREP_FOLDERS)
 def test_semgrep_rule_fixtures_pass(folder):

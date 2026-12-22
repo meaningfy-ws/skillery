@@ -68,7 +68,7 @@ here as a standing rule. A project adds its own beside them, never copies them.
 
 ## Suite size and cost
 
-17. Every test asserts something. *Checked by:* Semgrep `mfy-test-without-assert` (partial: a helper's own assertions are reviewed)
+17. Every test asserts something. *Checked by:* Semgrep `mfy-test-without-assert` (partial: helpers are reviewed)
 18. No two parametrised cases fall in the same equivalence class, beyond the cases rule 8 requires.
     *Checked by:* review only, because test-suite-care audits it
 19. A behaviour proven at a lower tier is not proven again at a higher one, unless the higher test

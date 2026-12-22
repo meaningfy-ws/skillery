@@ -27,8 +27,8 @@
 | `BP-EXCEPTIONS-MODULE` | Exceptions live in a module named **`exceptions.py`**, never `errors.py` or inside a logic module. Place per layer by *kind*: domain/invariant errors in models, I/O/operational errors in adapters, use-case/business errors in services; or one shared module for a small component. **Check `core`/`commons` first**: reuse an exception before minting a local one. | ls-lint; Semgrep `mfy-exception-outside-exceptions-module` (partial: other bases are reviewed) |
 | `BP-CONSTANTS-HOME` | A couple of small reusable constants can live in the package `__init__.py`; don't manufacture a `constants.py` for them. Shared **domain vocabulary** is a *maintained resource* in `core`/`commons`, not an inline dict in an adapter (`PR-SSOT-DRY`). | review only, because placement is a judgement |
 | `BP-ABC-INTERFACES` | An abstract interface is an `abc.ABC` named `<Thing>ABC`, or a `typing.Protocol` where structural typing fits, and lives in `adapters/`; each implementation is named for what it wraps (`RepositoryABC` → `MongoDBRepository`). | review only, because a judgement on responsibilities |
-| `BP-INJECT-ADAPTERS` | A service takes each adapter as a parameter typed by the adapter's `<Thing>ABC`, so a test passes a fake. It may default the parameter to the production implementation (`loader = loader or PackageLoader()`), its only concrete import. | Semgrep `mfy-adapter-built-in-service` (partial: the parameter's type is reviewed) |
-| `BP-STRICT-BASE-MODEL` | The shared Pydantic base in `core`/`commons` rejects unknown fields and validates on assignment (`extra="forbid"`, `validate_assignment=True`). Code reads field names through the model (`fields(Model).x`). | Semgrep `mfy-model-not-on-strict-base` (partial: the base's settings and field reads are reviewed) |
+| `BP-INJECT-ADAPTERS` | A service takes each adapter as a parameter typed by the adapter's `<Thing>ABC`, so a test passes a fake. It may default the parameter to the production implementation (`loader = loader or PackageLoader()`), its only concrete import. | Semgrep `mfy-adapter-built-in-service` (partial: report-only; types are reviewed) |
+| `BP-STRICT-BASE-MODEL` | The shared Pydantic base in `core`/`commons` rejects unknown fields and validates on assignment (`extra="forbid"`, `validate_assignment=True`). Code reads field names through the model (`fields(Model).x`). | Semgrep `mfy-model-not-on-strict-base` (partial: the base is reviewed) |
 
 ## Anti-patterns (the ❌ "don't" — smell → fix)
 
@@ -40,7 +40,7 @@
 | `AP-MISPLACED-SHARED-INFRA` | Reusable infrastructure (a connection pool) buried inside one adapter | Place it where it can be reused; import it back | New consumers re-implement or import sideways | review only, because placement is a judgement |
 | `AP-VERBATIM-EXTERNAL` | Large verbatim chunks of external-library code pasted in | Prefer idiomatic small snippets; respect the licence | Licensing risk; opaque maintenance | review only, because licence is not visible |
 | `AP-DUP-VALIDATION` | The same validation duplicated across many call sites | Validate once at the boundary (`BP-VALIDATE-AT-BOUNDARY`) | Drift; rules diverge silently | review only, because duplication needs a reader |
-| `AP-IO-IN-MODELS` | I/O or framework imports in `models/` | Move to `adapters/`, inject via DIP | Models untestable in isolation | import-linter, a forbidden contract; Semgrep `mfy-io-in-domain` (partial: unlisted clients are reviewed) |
+| `AP-IO-IN-MODELS` | I/O or framework imports in `models/` | Move to `adapters/`, inject via DIP | Models untestable in isolation | import-linter, a forbidden contract; Semgrep `mfy-io-in-domain` (partial: report-only; unlisted clients are reviewed) |
 | `AP-LOGIC-IN-EDGES` | Business rules in `adapters/`/`entrypoints/` | Move to `services/`/`models/` | Logic scattered, untestable | Ruff `C901` (partial: ceiling 5 on edges; placement is reviewed) |
 | `AP-CROSS-VARIANT-IMPORT` | Parallel variants importing each other; `core` importing outward; DAG/tools→main reversed | Share via `core`; keep `core` inward-looking; DAG/tools→main one-way only | Cycles, tangled units | import-linter, the tier and layer contracts |
 | `AP-GENERIC-MODULE-NAMES` | `port.py`, `factory.py`, `utils.py`, `helpers.py`, `manager.py` — abstraction-only names | Name for the domain thing held (`graph_store.py`), per `BP-DOMAIN-REVEALING-NAMES` | Must open the file to learn it | ls-lint (partial: only five banned names) |
@@ -62,9 +62,9 @@ These numbers are Meaningfy's and win over the book rule sets' (function size, e
 | `CC-EXTRACT-THRESHOLD` | Two or three similar lines stay; five or more are extracted into one parameterised form; four is a judgement call (`PR-REUSE-COMPACT`). | review only, because duplication needs a reader |
 | `CC-SRP` | One reason to change per class or function; a second reason means a split. | review only, because a judgement on responsibilities |
 | `CC-OCP` | Extend with a new class or strategy, not with a new branch in existing code. | review only, because a judgement on responsibilities |
-| `CC-LSP` | A subclass keeps its base's contract; an override that breaks expected behaviour is a defect. | make `test`; make `check-port-contracts` (partial: behaviour beyond a port's contracts and suite is reviewed) |
+| `CC-LSP` | A subclass keeps its base's contract; an override that breaks expected behaviour is a defect. | make `test`; make `check-port-contracts` (partial: behaviour beyond a port's contracts is reviewed) |
 | `CC-ISP` | Interfaces are small and cut to what each client uses; no "fat" abstract base. | review only, because a judgement on responsibilities |
-| `CC-DIP` | Depend on the abstract interface and inject the implementation: the layer contract (`BP-ABC-INTERFACES`, `BP-INJECT-ADAPTERS`). | Semgrep `mfy-adapter-built-in-service` (partial: the parameter's type is reviewed) |
+| `CC-DIP` | Depend on the abstract interface and inject the implementation: the layer contract (`BP-ABC-INTERFACES`, `BP-INJECT-ADAPTERS`). | Semgrep `mfy-adapter-built-in-service` (partial: report-only; types are reviewed) |
 
 ## Cross-links (cite, don't restate)
 

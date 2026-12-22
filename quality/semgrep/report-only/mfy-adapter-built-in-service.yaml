@@ -25,3 +25,5 @@ rules:
       include:
         - "**/services/**"
         - "**/mfy-adapter-built-in-service.py"
+      exclude:
+        - "**/tests/**"

@@ -12,8 +12,8 @@ by default, so the files were named. Findings were read in the source.
 | `mfy-model-not-on-strict-base` | 2 | 2 | 2 true |
 | `mfy-model-copy-update` | 0 | 0 | silent |
 | `mfy-contract-violation-caught` | 0 | 0 | silent |
-| `mfy-adapter-built-in-service` | 0 | 0 | silent |
-| `mfy-io-in-domain` | 0 | 0 | silent |
+| `mfy-adapter-built-in-service` | 0 | 0 | silent, never matched a real file: kept report-only (D-12) |
+| `mfy-io-in-domain` | 0 | 0 | silent, never matched a real file: kept report-only (D-12) |
 
 ## `mfy-test-without-assert`
 - False (35): a test whose assertion sits in a named helper (`_check_phase_lines`, `_expect_hit`,
@@ -38,12 +38,14 @@ by default, so the files were named. Findings were read in the source.
 ## `mfy-model-not-on-strict-base`
 True (2): `Customer` and `Order` in a review scenario's input
 (`tests/scenarios/.../misplaced-contract/input/orders/models/order.py`) sit on `BaseModel` by
-design, as test data. The rule is right; a project excludes such a folder.
+design, as test data. The rule was right, and D-12 now excludes `**/tests/**`, so they are silent.
 
 ## Silent rules
 No `model_copy(update=)`, no caught `ViolationError`, no adapter built in a service and no I/O in a
 domain module exists in this repository (it has no `domain/` or `services/` layer). Silence proves
-no false positive, not recall; the fixtures prove recall.
+no false positive, not recall; the fixtures prove recall. A rule that never matched a real file is
+not proven (DEC-7, RISK-6): `mfy-adapter-built-in-service` and `mfy-io-in-domain` stay in
+`report-only/` until a project with those layers runs them (D-12). Only five rules end in `rules/`.
 
 ## Rule gaps taken (D-7)
 H1, a tuple with `ViolationError` anywhere, and M1, `BaseModel` anywhere in the bases: both fixed

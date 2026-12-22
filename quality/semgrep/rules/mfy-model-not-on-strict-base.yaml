@@ -19,3 +19,4 @@ rules:
         - "**/mfy-model-not-on-strict-base.py"
       exclude:
         - "**/commons/**"
+        - "**/tests/**"
