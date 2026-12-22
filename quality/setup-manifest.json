@@ -353,7 +353,7 @@
     "scripts/quality/check_test_integrity.py": "34b19f865603e8828f50c8895c4247ba571fb4f09052c093783057de4f841f1e",
     "scripts/quality/external_sources.py": "67db507ea35368fcc9691c76298755c908cf9c21e1fda809543068c44eac9b42",
     "scripts/quality/flip_records.py": "b2265f739e4de0e3485934f478f48b2af3fa44be4e1241c84f54a7898ae4d3ff",
-    "scripts/quality/project_specs.py": "12bc3939dbe6906cf1f5a75439559736b752a3d76a2d4dfcb17be74bcd05eb40",
+    "scripts/quality/project_specs.py": "5f5842f9813cf53264fc1b9d000d47fd29e5cc1593bd8335abd6a7f8347b2ca0",
     "scripts/quality/render_records.py": "718b9a76d42be337303a167b037dc3573f235493827bbc2cf7898cd5d8bc3ce3",
     "scripts/quality/setup-rubric.tsv": "031b849b8e9dc6cbb85eff09ce1e48eedfbcc28ee09d18f0307e7e86ea86a89a",
     "scripts/quality/tools.sha256": "5f014255afeb3555dd7fee703c801475e5cfaebe5df5d4777dbe9bdad406e1cb"

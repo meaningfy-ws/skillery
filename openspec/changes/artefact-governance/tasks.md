@@ -52,7 +52,7 @@ Impact, 2026-12-22, from grep, index stale:
   row's path passes, `/etc/hostname` and `../x.yaml` are outside, `https://` passes for a contract and
   not for a decision; `test_rejected_file_cell_gives_one_line`. Red; D-4.
   Keep: `test_valid_set_passes`, `test_use_case_file_outside_architecture_fails`.
-- [ ] 2.3 Check the form of a use case file · D-5 · DEC-6 · small 55
+- [x] 2.3 Check the form of a use case file · D-5 · DEC-6 · small 55
   Files: `Q/project_specs.py`, `tests/test_use_case_form.py`, `tests/test_project_specs.py`
   Steps: `test_check_reports_form`, one case each: a file no row names, a scenario without an id, one
   under another use case, one twice, a requirement no row names, a present row not in its file;
@@ -155,7 +155,7 @@ Impact, 2026-12-22, from grep, index stale:
 ## Roadmap
 
 - [x] 1.1, 1.2, 1.3, 1.4
-- [ ] 2.1, 2.2, 2.3
+- [x] 2.1, 2.2, 2.3
 - [ ] 3.1, 3.2, 3.3
 - [ ] 4.1, 4.2, 4.3, 4.4 (after 1.1 and 1.2: the lint resolves `model` and `generate-models`)
 - [ ] 5.1, 5.2, 5.3, 5.4 (after 4.1)
