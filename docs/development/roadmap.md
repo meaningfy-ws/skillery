@@ -16,7 +16,6 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 3 | [`conformance-and-drift`](../../openspec/changes/conformance-and-drift/proposal.md) | — | `integrity-guard` | delivered | — | A project is checked against its assurance profile, and setup drift is reported. |
-| 4 | [`rules-to-checks`](../../openspec/changes/rules-to-checks/proposal.md) | MEDIUM | `contracts-in-code`, `port-contract-tests` | delivered | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
 
 ### Implemented EPICs
 
@@ -26,6 +25,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 | 2 | [`integrity-guard`](../../openspec/changes/archive/2026-12-20-integrity-guard/) | MEDIUM | `assurance-profile` | archived 2026-12-20 | — | A check cannot be weakened unnoticed; a weakened test or gate needs a decision id. |
 | 2 | [`port-contract-tests`](../../openspec/changes/archive/2026-12-21-port-contract-tests/) | — | `assurance-profile` | archived 2026-12-21 | — | One contract test suite per port, run against the fake and the real adapter. |
 | 3 | [`contracts-in-code`](../../openspec/changes/archive/2026-12-21-contracts-in-code/) | — | `integrity-guard` | archived 2026-12-21 | — | Design by contract in a new small skill: contracts in code, decided per project. |
+| 4 | [`rules-to-checks`](../../openspec/changes/archive/2026-12-22-rules-to-checks/) | MEDIUM | `contracts-in-code`, `port-contract-tests` | archived 2026-12-22 | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
 
 ## One source for requirements and architecture
 
@@ -87,7 +87,7 @@ flowchart LR
     n2["port-contract-tests<br/>archived 2026-12-21"]
     n3["conformance-and-drift<br/>delivered"]
     n4["contracts-in-code<br/>archived 2026-12-21"]
-    n5["rules-to-checks<br/>delivered"]
+    n5["rules-to-checks<br/>archived 2026-12-22"]
   end
   subgraph g1["One source for requirements and architecture"]
     n6["living-specification<br/>archived 2026-12-21"]
@@ -143,7 +143,7 @@ gantt
   port-contract-tests · archived 2026-12-21 :done, t2, 86400, 1d
   conformance-and-drift · delivered :active, t3, 345600, 1d
   contracts-in-code · archived 2026-12-21 :done, t4, 345600, 1d
-  rules-to-checks · delivered :active, t5, 432000, 3d
+  rules-to-checks · archived 2026-12-22 :done, t5, 432000, 3d
   section One source for requirements and architecture
   living-specification · archived 2026-12-21 :done, t6, 0, 1d
   architecture-records · delivering stage 6 of 6 :active, t7, 86400, 1d
