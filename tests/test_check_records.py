@@ -93,6 +93,7 @@ NEW_COLUMNS = [
     ("components.csv", ("runs_on",)),
     ("stakeholders.csv", ("expectation",)),
     ("contracts.csv", ("guarded_by",)),
+    ("drivers.csv", ("owned_by", "priority")),
 ]
 
 

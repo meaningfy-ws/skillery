@@ -66,7 +66,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   Files: `F/stakeholders.csv`, `F/contracts.csv`, `TC`
   Steps: `SCH#sample-rows`; cases `stakeholders.csv` and `contracts.csv`.
   Impact: as 1.7
-- [ ] 1.11 Give the drivers tables their two columns · DEC-8 · small 2
+- [x] 1.11 Give the drivers tables their two columns · DEC-8 · small 2
   Files: `F/drivers.csv`, `A/examples/drivers.csv`, `TC`
   Steps: `SCH#sample-rows`; case `drivers.csv`; `test_template_headers_match_schema` holds both headers.
   Impact: as 1.7; `scaffold.sh` copies `A`
