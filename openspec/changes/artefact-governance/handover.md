@@ -3,7 +3,7 @@
 ## Done
 
 Stage 1, tasks 1.1 to 1.4 (the model targets), PR #878 (merged by the merge command after this note).
-Merged PRs of this EPIC: none before it.
+Merged PRs of this EPIC: #878.
 
 ## Decided since the PLAN
 
