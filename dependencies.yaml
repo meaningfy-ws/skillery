@@ -243,6 +243,22 @@
   provenance: not reviewed
   used_by: project-setup templates (the `test` group, from stage 2 of `harden-checks-and-tests`); `tests/test_quality_properties.py` (from stage 3)
   claude_install: pip, from `requirements-quality.txt` (skillery) or the project's `test` group
+- name: fermut
+  kind: framework
+  summary: 'the mutation testing tool of `make mutate-changed`, run by the tester in Critical projects; MIT OR Apache-2.0, [KovantAI/fermut](https://github.com/KovantAI/fermut)'
+  source: PyPI fermut
+  pin: '0.10.0'
+  provenance: not reviewed
+  used_by: project-setup templates (`make mutate-changed`); the tester in Critical projects
+  claude_install: pip, from `requirements-quality.txt` (skillery); a project's `make mutate-changed` fetches it with `uv run --with`
+- name: beartype
+  kind: framework
+  summary: 'optional run-time check of a package''s type hints, `make beartype-tests`; MIT, [beartype/beartype](https://github.com/beartype/beartype)'
+  source: PyPI beartype
+  pin: '0.23.1'
+  provenance: not reviewed
+  used_by: project-setup templates (`make beartype-tests`)
+  claude_install: none to install; `make beartype-tests` fetches it with `uv run --with`
 - name: Schemathesis
   kind: framework
   summary: 'contract-driven API tests from an OpenAPI schema, used by the tester; MIT, [schemathesis/schemathesis](https://github.com/schemathesis/schemathesis)'

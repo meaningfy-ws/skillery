@@ -1,18 +1,19 @@
-# Hand-over: mutation-on-changed-code, at acceptance
+# Hand-over: mutation-on-changed-code, docs stage done
 
 ## Done
-All three stages merged: PRs #843, #845, #846. The acceptance report is written
-(`evidence/acceptance-report.md`) and is in the close PR, which stays unmerged until the owner answers.
+All three stages merged: PRs #843, #845, #846. Accepted 2026-12-22 (`evidence/acceptance.md`), close PR
+#847 merged. Docs stage done (`evidence/docs-owed.md`, D-18): fermut and beartype are in the dependency
+register.
 
 ## Decided since the PLAN
-D-8 to D-17 (evidence/decisions-log.md, Delivery decisions).
+D-8 to D-19 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
 
 ## Next
-Accepted 2026-12-22 (owner's standing instruction, `evidence/acceptance.md`), close PR merged. Next:
-the docs stage (decide docs owed), then the archive and the close-out (stage-loop.md, The close).
+The archive (`spec-stewardship`, with the review-cost record first), then the close-out (stage-loop.md,
+The close).
 
 ## Prompt
-On feature/mutation-on-changed-code: Start on sonnet (guardrails §5). Act as the team lead. Take the owner's answer on openspec/changes/mutation-on-changed-code, then the docs stage and archive, from handover.md.
+On feature/mutation-on-changed-code: Start on sonnet (guardrails §5). Act as the team lead. Archive openspec/changes/mutation-on-changed-code with spec-stewardship, the review-cost record first, then close out, from handover.md.
