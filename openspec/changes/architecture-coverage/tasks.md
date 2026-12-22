@@ -119,7 +119,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   `openspec/specs/architecture-records/spec.md` or in an open change's delta of it. Red: the same rule on a
   spec text without `nodes.csv` names that table.
   Impact: none
-- [ ] 2.11 Prove the measure on a fresh scaffold · D-3 · DEC-2 · small 0
+- [x] 2.11 Prove the measure on a fresh scaffold · D-3 · DEC-2 · small 0
   Files: `evidence/acceptance.md`
   Steps: `evidence/acceptance-steps.md#set-up` to its end.
   Done when: 8 of 8, 5 of 5 and both builds with no message are recorded.
