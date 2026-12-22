@@ -87,6 +87,18 @@ def test_valid_set_passes():
     assert [r["status"] for r in rows if r["id"] == "DR-7"] == ["present", "planned"]
 
 
+# (table, the columns the sample fills in at least one row)
+NEW_COLUMNS = [
+    ("risks.csv", ("kind", "priority", "measure", "concerns", "mitigated_by")),
+]
+
+
+@pytest.mark.parametrize(("name", "columns"), NEW_COLUMNS, ids=[case[0] for case in NEW_COLUMNS])
+def test_sample_fills_each_new_column(name, columns):
+    _, rows = read_table(FIXTURE, name)
+    assert [column for column in columns if not any(row.get(column) for row in rows)] == []
+
+
 def test_no_folder_passes(tmp_path):
     result = run(tmp_path / "absent")
     assert (result.stdout, result.returncode) == ("", 0)
@@ -147,11 +159,11 @@ def test_use_case_file_outside_architecture_fails(tmp_path):
 
 def test_extra_cell_fails(tmp_path):
     arch = copy_set(tmp_path)
-    with table(arch, "risks.csv").open("a", encoding="utf-8") as f:
-        f.write("RK-2,t,present,,Maria Ionescu,2026-12-21,reviewed,why,surplus\n")
+    with table(arch, "rules.csv").open("a", encoding="utf-8") as f:
+        f.write("XC-2,t,present,,Maria Ionescu,2026-12-21,reviewed,why,surplus\n")
     result = run(arch)
     assert result.returncode == 1
-    assert lines(result) == [("risks.csv", "row 2", "cells")]
+    assert lines(result) == [("rules.csv", "row 2", "cells")]
 
 
 def test_unknown_column_fails(tmp_path):

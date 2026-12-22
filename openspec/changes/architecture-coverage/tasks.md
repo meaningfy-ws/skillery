@@ -45,7 +45,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   Steps: `SCH#rdf`; `test_rdf_holds_the_new_relations`: a copy with the rows of `SCH#sample-rows` gives a
   triple per relation. Red with a `KeyError`; so before 1.9 adds `nodes.csv` to `F`.
   Impact: `ROOT_SLOTS` is read in `render_records.py` only
-- [ ] 1.7 Fill the sample risk row · DEC-4 · small 0
+- [x] 1.7 Fill the sample risk row · DEC-4 · small 0
   Files: `F/risks.csv`, `TC`
   Steps: `SCH#sample-rows`; `test_sample_fills_each_new_column` (case `risks.csv`). `test_extra_cell_fails`
   moves to `rules.csv`, "row 2", same assertion: it still proves that a surplus cell fails, in `make test`.
