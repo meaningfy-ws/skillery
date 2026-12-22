@@ -98,7 +98,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   `check-specs` in `CHECKS` at Standard and Critical, in no list at Script; red; add them.
   Done when: it and `tests/test_assurance_profile.py` pass.
 
-- [ ] 3.2 Scaffold the script, the folder and the README · D-5 · DEC-1 · small 12
+- [x] 3.2 Scaffold the script, the folder and the README · D-5 · DEC-1 · small 12
   Files: `skills/project-setup/scripts/scaffold.sh`, `T/openspec/specs-README.md.tmpl`, `TPT`
   Steps: write `test_scaffold_projects_a_use_case`: a Standard and a documentation-only scaffold given
   `U` run `make specs-project`, then `make check-specs`, both exit 0; Script has neither the script

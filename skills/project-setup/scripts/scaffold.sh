@@ -332,6 +332,9 @@ scaffold_openspec() {
   render "$TPL/openspec/specs-README.md.tmpl"  "$TARGET/openspec/specs/README.md"
   render "$TPL/openspec/changes-README.md.tmpl" "$TARGET/openspec/changes/README.md"
   keepdir "openspec/changes/archive" "Archived (completed) changes land here after /opsx:archive."
+  # The use cases are the source of openspec/specs/ (make specs-project), so both exist together.
+  render "$TPL/quality/project_specs.py"        "$TARGET/scripts/quality/project_specs.py"
+  keepdir "architecture/use-cases" "One folder per White use case: <name>/spec.md. Then make specs-project."
   # Copy the meaningfy schema PINNED from this skill's assets (skillery's openspec/schemas/meaningfy
   # links here; the pin is OPENSPEC_PIN, kept in sync with skillery's openspec/openspec-version.txt).
   local schema_src="$SCRIPT_DIR/../assets/openspec-schema/meaningfy"

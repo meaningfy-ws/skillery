@@ -1633,6 +1633,41 @@ def test_check_specs_is_registered_by_tier(tmp_path, tier, in_checks):
         assert f"{script}{mode}\n" in _make_target(makefile, target) + "\n"
 
 
+USE_CASE = ROOT / "tests/fixtures/sample-project/architecture/use-cases/process-request/spec.md"
+SPECS_README = TPL / "openspec/specs-README.md.tmpl"
+
+
+@needs_make
+@pytest.mark.parametrize("archetype", ["product", "doc-only"])
+def test_scaffold_projects_a_use_case(tmp_path, archetype):
+    hand = tmp_path / "openspec/specs/legacy-billing/spec.md"
+    hand.parent.mkdir(parents=True)
+    hand.write_text("# Billing\n", encoding="utf-8")
+    _scaffold_with(tmp_path, "-a", archetype)
+    assert (tmp_path / "architecture/use-cases/.gitkeep").is_file()
+    use_case = tmp_path / "architecture/use-cases/process-request/spec.md"
+    use_case.parent.mkdir()
+    shutil.copyfile(USE_CASE, use_case)
+    for target in ("specs-project", "check-specs"):
+        done = subprocess.run(["make", target], cwd=tmp_path, capture_output=True, text=True)
+        assert done.returncode == 0, done.stdout + done.stderr
+    assert (tmp_path / "openspec/specs/process-request/spec.md").read_text(encoding="utf-8").endswith(_text(use_case))
+    assert hand.read_text(encoding="utf-8") == "# Billing\n"
+
+
+@needs_bash
+def test_script_scaffold_projects_nothing(tmp_path):
+    _scaffold_with(tmp_path, "--assurance", "script")
+    assert not (tmp_path / "scripts/quality/project_specs.py").exists()
+    assert not (tmp_path / "openspec").exists()
+
+
+def test_specs_readme_names_the_use_cases_as_the_truth():
+    text = _text(SPECS_README)
+    assert "architecture/use-cases/" in text and "use-cases.csv" in text and "make specs-project" in text
+    assert "THE TRUTH" not in text and "specs win" not in text
+
+
 @needs_bash
 def test_script_no_docs_scaffold_check_records_is_silent(tmp_path):
     _scaffold_with(tmp_path, "--assurance", "script", "--no-docs")
