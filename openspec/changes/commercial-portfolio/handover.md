@@ -8,6 +8,12 @@
 - Review of PR 861: no Critical finding; one Major and five Minor rejected under the floor, listed on
   issue 862. Checker: pass.
 
+## Decided since the PLAN
+
+- D-14: the proposal writer cites the package document's source and review date on every draft price
+  line, not only in the status note (3.11). The review's Major and Minor findings are under the floor,
+  on issue 862.
+
 ## Open
 
 none
