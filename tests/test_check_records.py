@@ -90,6 +90,7 @@ def test_valid_set_passes():
 # (table, the columns the sample fills in at least one row)
 NEW_COLUMNS = [
     ("risks.csv", ("kind", "priority", "measure", "concerns", "mitigated_by")),
+    ("components.csv", ("runs_on",)),
 ]
 
 
@@ -335,9 +336,8 @@ def test_no_readers_list_fails(tmp_path):
     found = lines(result)
     assert found and {field for _, _, field in found} == {"read_by"}
     rows_with_reader = sum(
-        1 for name in ("drivers.csv", "use-cases.csv", "contracts.csv", "components.csv", "decisions.csv",
-                       "risks.csv", "rules.csv")
-        for row in read_table(arch, name)[1] if row.get("read_by"))
+        1 for path in (arch / EXAMPLES).glob("*.csv")
+        for row in read_table(arch, path.name)[1] if row.get("read_by"))
     assert len(found) == rows_with_reader
 
 
@@ -634,7 +634,8 @@ BAD_IDS = [("nodes.csv", new_row("N-1", environment="production")), ("stakeholde
 @pytest.mark.parametrize(("name", "row"), BAD_IDS, ids=[case[1]["id"] for case in BAD_IDS])
 def test_new_kind_id_form_fails(tmp_path, name, row):
     arch = copy_set(tmp_path)
-    write_rows(arch, name, row)
+    carried = read_table(arch, name)[1] if table(arch, name).is_file() else []
+    write_rows(arch, name, *({**row, **kept} for kept in carried), row)
     assert_fails(arch, (name, row["id"], "id"))
 
 
