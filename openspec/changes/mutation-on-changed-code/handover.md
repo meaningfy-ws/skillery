@@ -11,10 +11,8 @@ D-8 to D-17 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-The owner's answer: `accept mutation-on-changed-code` or `reject mutation-on-changed-code: <what>`.
-On accept: add `evidence/acceptance.md`, merge the close PR after the local gates, then the docs
-stage, the archive and the close-out (stage-loop.md, The close). On reject: log it and plan a fix
-stage.
+Accepted 2026-12-22 (owner's standing instruction, `evidence/acceptance.md`), close PR merged. Next:
+the docs stage (decide docs owed), then the archive and the close-out (stage-loop.md, The close).
 
 ## Prompt
 On feature/mutation-on-changed-code: Start on sonnet (guardrails §5). Act as the team lead. Take the owner's answer on openspec/changes/mutation-on-changed-code, then the docs stage and archive, from handover.md.
