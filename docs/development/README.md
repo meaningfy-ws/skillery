@@ -288,6 +288,7 @@ at any depth below it.
 | `docs/development/token-economy.md` | hand-written | The token economy: why, target shape, how each rule by id is kept and where it lives, and the reasoning; cites the requirement catalogue, never restates a rule | — |
 | `docs/development/mods.md` | hand-written | The Mod type for developers: structure, state contract, bundling, checks | — |
 | `docs/development/quality.md` | hand-written | The Quality check type for developers: add a Semgrep rule, an external source or a tool, and how skillery tests them | — |
+| `docs/development/conformance-and-drift.md` | hand-written | How to run `make check-profile` and `make check-setup` in a scaffolded project and read their lines | — |
 | `docs/environment/navigator.md` | hand-written | Using the navigator mod (CLI and desktop): install, progress report, commands | — |
 | `docs/environment/orca-bot.md` | hand-written | The Orca bot `skillery-lead`: its soul, settings, hooks and automations, and how to re-create them | — |
 | `docs/environment/orca-bot-guide.md` | hand-written | Working with the bot: your part of an EPIC, what the bot picks up, when it needs you | — |
