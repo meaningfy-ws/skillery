@@ -85,7 +85,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   Files: `A/examples/risks.csv`, `A/examples/rules.csv`, `TC`
   Steps: as 2.1.
   Impact: as 2.1
-- [ ] 2.4 Show the four sections by include · D-4 · DEC-2 · small 45
+- [x] 2.4 Show the four sections by include · D-4 · DEC-2 · small 45
   Files: `A/pages/index.adoc`, `TPT`
   Steps: `TXT#page-sections`; `test_page_includes_are_shipped` (the eight includes in that order,
   `rules.csv` last, each a shipped file, no typed row); `test_scaffold_ships_the_included_tables`.

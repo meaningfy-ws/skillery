@@ -27,14 +27,21 @@ The views follow the https://c4model.com[C4 model].
 
 *Out of scope* (later iterations): capabilities deliberately left out, or left to other systems.
 
-== 3. Architecture drivers
+== 3. Stakeholders
+
+[%header,format=csv]
+|===
+include::example$stakeholders.csv[]
+|===
+
+== 4. Architecture drivers
 
 [%header,format=csv]
 |===
 include::example$drivers.csv[]
 |===
 
-== 4. Context (C4 level 1)
+== 5. Context (C4 level 1)
 
 [mermaid]
 ....
@@ -60,20 +67,34 @@ C4Context
 | Datastore | Durable storage for application state.
 |===
 
-== 5. Containers (C4 level 2)
+== 6. Containers (C4 level 2)
 
 // One diagram and one table: container, its one runtime responsibility, technology, and the
 // decision record behind it.
 
-== 6. Components (C4 level 3)
+== 7. Components (C4 level 3)
 
 // One subsection per container that has more than one component worth naming.
 
-== 7. Key flows
+== 8. Key flows
 
 // The few flows that cross containers (a sequence diagram each), with their failure handling.
 
-== 8. Decisions
+== 9. Deployment
+
+.Nodes
+[%header,format=csv]
+|===
+include::example$nodes.csv[]
+|===
+
+.Components and the nodes they run on
+[%header,format=csv]
+|===
+include::example$components.csv[]
+|===
+
+== 10. Decisions
 
 [%header,format=csv]
 |===
@@ -82,7 +103,28 @@ include::example$decisions.csv[]
 
 *Open questions:* none.
 
-== 9. References
+== 11. Risks, debts and threats
+
+.Risks, debts and threats, priority 1 first
+[%header,format=csv]
+|===
+include::example$risks.csv[]
+|===
+
+.Contracts and the rules that guard them
+[%header,format=csv]
+|===
+include::example$contracts.csv[]
+|===
+
+== 12. Cross-cutting rules
+
+[%header,format=csv]
+|===
+include::example$rules.csv[]
+|===
+
+== 13. References
 
 * xref:ROOT:requirements/index.adoc[Requirements] and use cases.
 * The conceptual model, when the project has one.
