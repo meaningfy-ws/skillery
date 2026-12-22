@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from functools import cache
 
-from tools.roadmap.view import EpicRow, View
+from .view import EpicRow, View
 
 # Gantt units per appetite (DEC-8); no appetite gives 1
 UNITS = {"TINY": 1, "SMALL": 2, "MEDIUM": 3, "LARGE": 5, "VERY LARGE": 8, "HUGE": 13}

@@ -65,7 +65,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | delivering stage 1 of 3 | — | One HTML roadmap page with the Mermaid views, its Gantt sized by appetite and stages, not dates (absorbs roadmap-projection, 2026-12-17). |
+| 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | delivering stage 2 of 3 | — | One HTML roadmap page with the Mermaid views, its Gantt sized by appetite and stages, not dates (absorbs roadmap-projection, 2026-12-17). |
 | 1 | [`commercial-portfolio`](../../openspec/changes/commercial-portfolio/proposal.md) | LARGE | none | delivering stage 5 of 5 | — | More than one commercial package, with a package structure (absorbs commercial-opponents and decision-package-method, 2026-12-17). |
 
 ## Deferred while development is halted
@@ -112,7 +112,7 @@ flowchart LR
     n14["artefact-governance<br/>delivering stage 3 of 6"]
   end
   subgraph g2["Other open changes"]
-    n15["roadmap-dates<br/>delivering stage 1 of 3"]
+    n15["roadmap-dates<br/>delivering stage 2 of 3"]
     n16["commercial-portfolio<br/>delivering stage 5 of 5"]
   end
   subgraph g3["Deferred while development is halted"]
@@ -179,7 +179,7 @@ gantt
   architecture-coverage · archived 2026-12-22 :done, t13, 950400, 5d
   artefact-governance · delivering stage 3 of 6 :active, t14, 2073600, 5d
   section Other open changes
-  roadmap-dates · delivering stage 1 of 3 :active, t15, 0, 3d
+  roadmap-dates · delivering stage 2 of 3 :active, t15, 0, 3d
   commercial-portfolio · delivering stage 5 of 5 :active, t16, 0, 5d
   section Deferred while development is halted
   reference-graph · candidate :t17, 0, 1d
