@@ -192,6 +192,94 @@ def test_every_survivor_is_one_line_on_an_added_line_in_each_layer(project):  # 
     assert any(" and score > 50 and " in text for text in result.stdout.splitlines()), result.stdout
 
 
+def assert_failed(result, reason: str) -> None:
+    assert (result.returncode, result.stdout) == (2, ""), result.stderr
+    assert result.stderr.startswith("mutation not run: ") and result.stderr.count("\n") == 1, result.stderr
+    assert reason in result.stderr
+
+
+def test_nothing_changed(project):  # M-3
+    result = run(project)
+    assert (result.returncode, result.stdout) == (0, ""), result.stderr
+    assert result.stderr == "mutation: 0 changed files, 0 killed, 0 survived, 0 undecided; untested: none\n"
+
+
+def test_a_comment_only_change_has_nothing_to_mutate(project):  # M-13
+    commit(project, {"sample/domain/pricing.py": BASE_PRICING + "# a note\n"}, "note")
+    result = run(project)
+    assert (result.returncode, result.stdout) == (0, ""), result.stderr
+    assert result.stderr == "mutation: 1 changed files, 0 killed, 0 survived, 0 undecided; untested: none\n"
+
+
+def test_names_the_files_no_unit_folder_covers(project):  # M-7
+    commit(project, {"sample/settings.py": "LIMIT = 1\n", "sample/services/orders.py": "COUNT = 1\n"}, "gaps")
+    result = run(project)
+    assert (result.returncode, result.stdout) == (0, ""), result.stderr
+    assert result.stderr.endswith("untested: sample/services/orders.py, sample/settings.py\n"), result.stderr
+
+
+def test_a_red_layer_is_a_failure_even_after_another_layer_has_survivors(project):  # M-4
+    head(project)
+    commit(project, {
+        "sample/adapters/rules.py": RULES,
+        "tests/unit/adapters/__init__.py": "",
+        "tests/unit/adapters/test_rules.py": RULES_TEST,
+        "tests/unit/domain/test_red.py": "def test_red() -> None:\n    assert False\n",
+    }, "red domain")
+    assert_failed(run(project), "domain: Error: baseline test suite is not green")
+
+
+def test_without_fermut_is_a_failure(project, tmp_path):  # M-8
+    head(project)
+    folder = tmp_path / "only-git"
+    folder.mkdir()
+    (folder / "git").symlink_to(shutil.which("git"))
+    result = subprocess.run(
+        [sys.executable, "-m", "tests.mutate_changed", "develop", "HEAD"], cwd=project,
+        env={**os.environ, "PATH": str(folder)}, capture_output=True, text=True, timeout=300,
+    )
+    assert_failed(result, "domain: ")
+
+
+@pytest.mark.parametrize("body", ["sys.exit(101)\n", "sys.exit(0)\n"], ids=["exit-101", "no-report"])
+def test_a_broken_fermut_is_a_failure(project, tmp_path, body):  # M-8
+    head(project)
+    assert_failed(run(project, first_on_path=stub_fermut(tmp_path / "bin", body)), "domain: ")
+
+
+def test_mutants_that_all_time_out_are_undecided(project, tmp_path):  # M-8
+    head(project)
+    slow = "import time\n\n\ndef test_slow() -> None:\n    time.sleep(2)\n"
+    # Named to run first, so no mutant is killed before the time limit.
+    commit(project, {"tests/unit/domain/test_a_slow.py": slow}, "slow")
+    real = shutil.which("fermut", path=str(Path(sys.executable).parent)) or shutil.which("fermut")
+    stub = stub_fermut(
+        tmp_path / "bin", f"import os\nos.execv({real!r}, [{real!r}, *sys.argv[1:], '--timeout', '1'])\n"
+    )
+    result = run(project, first_on_path=stub)
+    assert (result.returncode, result.stdout) == (0, ""), result.stderr
+    assert "0 killed, 0 survived, 18 undecided" in result.stderr
+
+
+@pytest.mark.parametrize(("name", "committed"), [
+    ("sample/domain/pricing.py", False),
+    ("sample/domain/new.py", False),
+    ("sample/domain/pricing.py", True),
+], ids=["edited", "added", "committed-after-head"])
+def test_source_that_differs_from_the_head_is_a_failure(project, name, committed):  # M-12
+    head(project)
+    end = git(project, "rev-parse", "HEAD")
+    if committed:
+        commit(project, {name: BASE_PRICING}, "after the range")
+    else:
+        write(project, {name: BASE_PRICING})
+    assert_failed(run(project, to=end), name)
+
+
+def test_an_unknown_base_is_a_failure(project):
+    assert_failed(run(project, base="no-such-branch"), "no-such-branch")
+
+
 def test_passes_the_gate_profile_and_the_merge_base(project, tmp_path):  # M-11
     head(project)
     log = tmp_path / "args.json"
