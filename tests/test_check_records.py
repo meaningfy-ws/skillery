@@ -375,3 +375,89 @@ def test_standard_scaffold_architecture_passes_the_check(tmp_path):
                    cwd=ROOT, check=True, capture_output=True, text=True)
     result = run(tmp_path / "architecture")
     assert (result.returncode, result.stdout, result.stderr) == (0, "", "")
+
+
+# --- a planned row names an open change (source-changes D-5, INV-3) ------------------------------
+
+FLIP = SCRIPT.parent / "flip_records.py"
+
+
+def open_project(tmp_path: Path) -> tuple[Path, Path]:
+    """A copy of the sample project: (architecture folder, changes folder)."""
+    root = tmp_path / "project"
+    shutil.copytree(FIXTURE.parent, root)
+    return root / "architecture", root / "openspec/changes"
+
+
+def run_claimed(arch: Path, changes: Path) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(SCRIPT), str(arch), str(SCHEMA), str(changes)],
+                          capture_output=True, text=True, check=False)
+
+
+def unclaimed(*records: tuple[str, str]) -> list[str]:
+    return [f"{name}: {record}: realised_by: names no open change" for name, record in records]
+
+
+def all_of_add_rate_limit() -> list[str]:
+    return unclaimed(("drivers.csv", "DR-2"), ("drivers.csv", "DR-7"), ("use-cases.csv", "UC-B1.2"))
+
+
+def archive(changes: Path, name: str) -> None:
+    (changes / "archive").mkdir(exist_ok=True)
+    (changes / name).rename(changes / "archive" / f"2026-12-22-{name}")
+
+
+def assert_claimed_failures(arch: Path, changes: Path, expected: list[str]) -> None:
+    result = run_claimed(arch, changes)
+    assert (result.stdout.splitlines(), result.stderr, result.returncode) == (expected, "", 1 if expected else 0)
+
+
+def test_planned_row_without_open_change_fails(tmp_path):
+    arch, changes = open_project(tmp_path)
+    assert_claimed_failures(arch, changes, [])
+    planned = new_driver(status="planned", read_by="Maria Ionescu", read_on="2026-12-21")
+    append(arch, "drivers.csv", id="DR-8", realised_by="old-idea", **planned)
+    append(arch, "drivers.csv", id="DR-9", realised_by="archive", **planned)
+    (changes / "archive").mkdir()
+    assert_claimed_failures(arch, changes, unclaimed(("drivers.csv", "DR-8"), ("drivers.csv", "DR-9")))
+
+
+def test_reclaimed_row_fails(tmp_path):
+    arch, changes = open_project(tmp_path)
+    change(arch, "drivers.csv", "DR-2", realised_by="old-idea")
+    assert_claimed_failures(arch, changes, unclaimed(("drivers.csv", "DR-2")))
+
+
+def test_replaced_table_fails(tmp_path):
+    arch, changes = open_project(tmp_path)
+    header, rows = read_table(arch, "drivers.csv")
+    pasted = [{**row, "realised_by": "old-idea"} if row["status"] == "planned" else row for row in rows]
+    write_table(arch, "drivers.csv", header, pasted)
+    assert_claimed_failures(arch, changes, unclaimed(("drivers.csv", "DR-2"), ("drivers.csv", "DR-7")))
+
+
+def test_cut_change_fails(tmp_path):
+    arch, changes = open_project(tmp_path)
+    shutil.rmtree(changes / "add-rate-limit")
+    assert_claimed_failures(arch, changes, all_of_add_rate_limit())
+
+
+def test_archived_without_flip_fails(tmp_path):
+    arch, changes = open_project(tmp_path)
+    archive(changes, "add-rate-limit")
+    assert_claimed_failures(arch, changes, all_of_add_rate_limit())
+
+
+def test_flip_then_check_passes(tmp_path):
+    arch, changes = open_project(tmp_path)
+    archive(changes, "add-rate-limit")
+    subprocess.run([sys.executable, str(FLIP), "add-rate-limit", str(arch / EXAMPLES), str(changes)],
+                   check=True, capture_output=True, text=True)
+    assert_claimed_failures(arch, changes, [])
+
+
+def test_claimed_rule_needs_the_folder(tmp_path):
+    arch, changes = open_project(tmp_path)
+    shutil.rmtree(changes)
+    for result in (run(arch), run_claimed(arch, changes)):
+        assert (result.stdout, result.stderr, result.returncode) == ("", "", 0)

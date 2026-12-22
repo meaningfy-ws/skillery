@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Check the architecture record tables against the LinkML schema.
 
-    python3 scripts/quality/check_records.py ARCHITECTURE_DIR SCHEMA
+    python3 scripts/quality/check_records.py ARCHITECTURE_DIR SCHEMA [CHANGES_DIR]
 
 Reads each known table under ARCHITECTURE_DIR/modules/architecture/examples/ and validates each row
 against the class of its table with LinkML. The schema decides every field rule; this script holds
-none. Prints one line per failure, `table: record: field: message`, and nothing when all pass.
+none. With CHANGES_DIR, a planned row must name an open change there. Prints one line per failure, `table: record: field: message`, and nothing when all pass.
 Exit codes: 0 clean, 1 a failure, 2 a setup error (one line on stderr).
 
 Only the standard library is imported before LinkML, so a missing LinkML is a setup error, not a
@@ -188,15 +188,31 @@ def dangling_references(data: dict, failed: set) -> list[tuple]:
     return failures
 
 
+def unclaimed_rows(data: dict, changes: Path) -> list[tuple]:
+    """Each planned row's `realised_by` names an open change, a folder of `changes` but `archive`.
+
+    No such folder, no rule; an empty cell is the schema's failure.
+    """
+    if not changes.is_dir():
+        return []
+    named = {folder.name for folder in changes.iterdir() if folder.is_dir()} - {"archive"}
+    return [(name, record_of(number, cells, surplus), "realised_by", "names no open change")
+            for name, rows in data.items()
+            for number, cells, surplus in rows
+            if cells.get("status") == "planned" and cells.get("realised_by") and cells["realised_by"] not in named]
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) != 3:
-        print(f"usage: {Path(argv[0]).name} ARCHITECTURE_DIR SCHEMA", file=sys.stderr)
+    if len(argv) not in (3, 4):
+        print(f"usage: {Path(argv[0]).name} ARCHITECTURE_DIR SCHEMA [CHANGES_DIR]", file=sys.stderr)
         return 2
     try:
-        failures, _ = check(Path(argv[1]), Path(argv[2]))
+        failures, data = check(Path(argv[1]), Path(argv[2]))
     except SetupError as error:
         print(f"{PREFIX}: {error}", file=sys.stderr)
         return 2
+    if len(argv) == 4:
+        failures += unclaimed_rows(data, Path(argv[3]))
     for table, record, field, message in failures:
         print(f"{table}: {record}: {field}: {message}")
     return 1 if failures else 0
