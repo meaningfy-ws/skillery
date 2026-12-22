@@ -483,6 +483,7 @@ def with_targets(tmp_path: Path) -> Path:
     """A copy of the sample with one row in each new table."""
     arch = copy_set(tmp_path)
     write_rows(arch, "nodes.csv", new_row("DN-1", environment="production"))
+    write_rows(arch, "stakeholders.csv", new_row("SH-1"))
     return arch
 
 
@@ -499,6 +500,7 @@ def assert_passes(arch: Path) -> None:
 # (table, record, relation slot, an id a row carries, an id no row carries)
 NEW_RELATIONS = [
     ("components.csv", "C-1", "runs_on", "DN-1", "DN-9"),
+    ("drivers.csv", "DR-3", "owned_by", "SH-1", "SH-9"),
 ]
 
 
@@ -536,7 +538,15 @@ def test_blank_cell_fails(tmp_path, name, row, field):
     assert_fails(arch, (name, row["id"], field))
 
 
-BAD_IDS = [("nodes.csv", new_row("N-1", environment="production"))]
+def test_stakeholder_needs_no_expectation(tmp_path):
+    arch = copy_set(tmp_path)
+    write_rows(arch, "stakeholders.csv", new_row("SH-1", expectation=""))
+    assert_passes(arch)
+    write_rows(arch, "stakeholders.csv", new_row("SH-1", expectation="", title=""))
+    assert_fails(arch, ("stakeholders.csv", "SH-1", "title"))
+
+
+BAD_IDS = [("nodes.csv", new_row("N-1", environment="production")), ("stakeholders.csv", new_row("S-1"))]
 
 
 @pytest.mark.parametrize(("name", "row"), BAD_IDS, ids=[case[1]["id"] for case in BAD_IDS])

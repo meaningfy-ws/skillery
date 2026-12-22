@@ -64,6 +64,12 @@ slots:
     description: The decisions this record shapes.
     range: Decision
     multivalued: true
+  owned_by:
+    description: The stakeholders who care about the driver.
+    range: Stakeholder
+    multivalued: true
+  expectation:
+    description: What the stakeholder expects of the architecture.
   level:
     description: The C4 level the decision belongs to.
     range: Level
@@ -136,9 +142,19 @@ classes:
     slots:
       - source
       - shapes
+      - owned_by
     slot_usage:
       id:
         pattern: '^DR-[0-9]+$'
+
+  Stakeholder:
+    is_a: Record
+    description: A role with an interest in the architecture; its title is the role.
+    slots:
+      - expectation
+    slot_usage:
+      id:
+        pattern: '^SH-[0-9]+$'
 
   Decision:
     is_a: Record
@@ -260,5 +276,9 @@ classes:
         inlined_as_list: true
       nodes:
         range: Node
+        multivalued: true
+        inlined_as_list: true
+      stakeholders:
+        range: Stakeholder
         multivalued: true
         inlined_as_list: true

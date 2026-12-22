@@ -29,10 +29,11 @@ TABLES = {
     "risks.csv": "Risk",
     "rules.csv": "CrossCuttingRule",
     "nodes.csv": "Node",
+    "stakeholders.csv": "Stakeholder",
 }
 # class -> its relation slots and their target class; each a space-separated list of ids in one cell (D-3)
 RELATIONS = {
-    "Driver": {"shapes": "Decision"},
+    "Driver": {"shapes": "Decision", "owned_by": "Stakeholder"},
     "UseCase": {"refines": "UseCase"},
     "Component": {"depends_on": "Component", "runs_on": "Node"},
     "Decision": {"supersedes": "Decision"},

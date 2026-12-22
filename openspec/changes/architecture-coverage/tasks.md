@@ -21,7 +21,7 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   `test_new_kind_id_form_fails` (`N-1`), `test_deleted_node_fails`, `test_replaced_node_table_fails`; the
   tests write their own node table.
   Impact: IC
-- [ ] 1.2 Check stakeholders and `owned_by` · D-2 · DEC-7 · DEC-8 · small 23
+- [x] 1.2 Check stakeholders and `owned_by` · D-2 · DEC-7 · DEC-8 · small 23
   Files: `Y`, `Q/check_records.py`, `TC`
   Steps: `SCH#stakeholders`; cases `owned_by` and `S-1`; `test_stakeholder_needs_no_expectation`.
   Impact: IC
