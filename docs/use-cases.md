@@ -123,7 +123,7 @@ How sure each use case's text is (its Open Points) and the first question only t
 | [UC-W16](../use-cases/UC-W16-contracts-and-ndas.md) | medium | Which gates and strict mode will the contract repository add to the contract workflow? |
 | [UC-W17](../use-cases/UC-W17-graphic-designer.md) | low | Where is the brand guide today, and is it complete enough to check against? |
 | [UC-W18](../use-cases/UC-W18-programming-team-lead.md) | high | The owner's phrase is "team lead of developers, architects, designers, product developers and modellers": should one lead agent dispatch the others, or does the developer stay the orchestrator as today? |
-| [UC-W19](../use-cases/UC-W19-system-architect.md) | high | Where do the architecture artefacts live in a project (`docs/architecture/`, Antora, Enterprise Architect), and does `project-setup` scaffold that place? |
+| [UC-W19](../use-cases/UC-W19-system-architect.md) | high | What does the hand-over at step 6 consist of: an EPIC seed for an `epic-planner` session, or the artefacts alone? |
 | [UC-W20](../use-cases/UC-W20-conceptual-modeller.md) | high | Which of the new ideas from the recent talks should change this use case, and which belong in a new one? |
 | [UC-W21](../use-cases/UC-W21-demo-builder.md) | low | Which stack and which demo domain come first, and who hosts the demo environments? |
 | [UC-W22](../use-cases/UC-W22-advisory-engagement.md) | medium | Which past or current engagement can be recorded as the agent's test? |
