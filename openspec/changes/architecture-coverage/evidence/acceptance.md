@@ -19,3 +19,11 @@ temporary project. Without it Antora stops with "Local content source must be a 
 | The five relations as triples | 5 of 5: `runs_on` `DN-1`, `guarded_by` `XC-1`, `owned_by` `SH-1`, `concerns` `C-1`, `mitigated_by` `XC-1` |
 
 The owner's scenarios, `tests/manual/architecture-coverage.feature`, are not run here.
+
+## Run for the acceptance report
+
+2026-12-22, at `3d104b5c`, run by the lead (agent) on a new scaffold in a temporary folder, steps of
+`acceptance-steps.md`. The four scenarios of `tests/manual/architecture-coverage.feature` pass, with
+the sample project's rows (RK-1 set to `threat`) and the script run against this repository's schema.
+`make check-records` in the scaffold exits 2: the pin v4.6.0 has no schema. The measure is in
+`acceptance-report.md`, section 5. No verdict yet: the owner answers the close PR.
