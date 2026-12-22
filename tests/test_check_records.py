@@ -373,7 +373,8 @@ def test_missing_linkml_exits_2():
 
 
 TEMPLATE = ROOT / "skills/project-setup/assets/templates/architecture"
-SHIPPED = ("drivers.csv", "decisions.csv", "nodes.csv", "components.csv")
+SHIPPED = ("drivers.csv", "decisions.csv", "nodes.csv", "components.csv",
+           "stakeholders.csv", "contracts.csv")
 
 
 def test_template_headers_match_schema():
