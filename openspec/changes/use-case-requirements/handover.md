@@ -12,7 +12,7 @@ D-10 to D-20 (evidence/decisions-log.md, Delivery decisions). D-18 is the `optio
 none
 
 ## Next
-Stage 4, task 4.1 ("The skills"). Read first: tasks.md §4, design.md, specs/, D-9 and D-19.
+Stage 4, task 4.1 ("The skills"). Read first: tasks.md §4, design.md, specs/, and D-19.
 
 ## Prompt
 On feature/use-case-requirements: Start on sonnet (guardrails §5). Act as the team lead. Deliver stage 4 of openspec/changes/use-case-requirements from handover.md.
