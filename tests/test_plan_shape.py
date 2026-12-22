@@ -44,10 +44,19 @@ def test_within_budget_passes(tmp_path):
 
 def test_over_budget_fails_with_message(tmp_path):
     repo = _repo(tmp_path)
-    folder = _change(repo, "a", "TINY", design=7000)
+    folder = _change(repo, "a", "TINY", design=8000)
     (finding,) = plan_shape.change_budget(repo).findings
-    assert finding.message == f"a: {_size(folder)} bytes in proposal+design+tasks, over the TINY budget of 6144"
+    assert finding.message == (f"a: {_size(folder)} bytes in proposal+design+tasks, over the TINY budget of 6144 "
+                               "plus 20% (7372)")
     assert finding.file == "openspec/changes/a" and finding.fix
+
+
+def test_over_budget_within_the_tolerance_passes(tmp_path):
+    """Rule P-0018: a PLAN may exceed the budget of its appetite by up to 20%."""
+    repo = _repo(tmp_path)
+    folder = _change(repo, "a", "TINY", design=7000)
+    assert 6144 < _size(folder) <= 7372
+    assert plan_shape.change_budget(repo).findings == []
 
 
 def test_huge_proposal_only_passes(tmp_path):
@@ -86,8 +95,8 @@ def test_archive_folder_is_skipped(tmp_path):
 
 def test_bytes_not_characters(tmp_path):
     repo = _repo(tmp_path)
-    folder = _change(repo, "a", "TINY", design="é" * 3100)  # 3100 characters, 6200 bytes
-    assert _size(folder) > 6144 and 3100 + folder.joinpath("proposal.md").stat().st_size < 6144
+    folder = _change(repo, "a", "TINY", design="é" * 3700)  # 3700 characters, 7400 bytes
+    assert _size(folder) > 7372 and 3700 + folder.joinpath("proposal.md").stat().st_size < 7372
     assert len(plan_shape.change_budget(repo).findings) == 1
 
 
@@ -97,8 +106,9 @@ def test_budget_property(tmp_path, appetite, delta):
     repo = _repo(tmp_path)
     folder = _change(repo, "a", appetite)
     base = _size(folder)
-    (folder / "design.md").write_text("y" * (BUDGETS[appetite] + delta - base), encoding="utf-8")
-    assert _size(folder) == BUDGETS[appetite] + delta
+    limit = BUDGETS[appetite] * 120 // 100
+    (folder / "design.md").write_text("y" * (limit + delta - base), encoding="utf-8")
+    assert _size(folder) == limit + delta
     assert bool(plan_shape.change_budget(repo).findings) == (delta > 0)
 
 
