@@ -65,7 +65,7 @@ Once validated, the instances and questions are kept as tests; the review's reco
 
 **Where the model lives: pick the mode explicitly.**
 - In-project `architecture/model/` (the default `project-setup` scaffolds), for a model one product owns;
-  `make generate-models` puts the artefacts in the package (`models/`, see `cosmic-python`).
+  `make generate-models` writes the artefacts into `architecture/model/generated/`.
 - Its own repository, imported as a dependency (a published LinkML package or a versioned library of
   generated artefacts), for a model shared across repos; each consumer regenerates from the pinned
   version, and downstream code and specs cite the model's entity IDs across repos (the golden thread's

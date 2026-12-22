@@ -28,10 +28,9 @@ treat it as a violated gate. Exit codes: `0` clean, `1` warnings, `2` errors. Ru
 
 ## Codegen freshness: regenerate and diff
 
-```makefile
-check-models: generate-models
-	git diff --exit-code -- $(GEN_PY) $(GEN_JSON) $(GEN_OWL) $(GEN_SHACL)
-```
+The scaffold's `make check-models` generates into a temporary folder and compares it with
+`$(MODEL_DIR)/generated/`, so a stale file and a hand-edited one both fail; it needs no clean git
+tree. Do not write a second recipe (`generation-and-templates.md` says what a project may change).
 
 A YAML edit without regeneration fails the build: the single most valuable LinkML gate.
 

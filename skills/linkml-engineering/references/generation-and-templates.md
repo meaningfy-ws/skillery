@@ -5,18 +5,22 @@ hand-edit a generated file: change the schema or the template. CI fails on drift
 
 ## The `make generate-models` bridge
 
-One target regenerates everything. Write to a temp file and `mv` it into place only on success, so
-a failed run leaves no partial output.
+The targets `generate-models` and `check-models` are in the Makefile that `project-setup`
+scaffolds; do not write them again. One run writes Pydantic, JSON Schema, OWL and SHACL from
+`$(MODEL_SCHEMA)` into `$(MODEL_DIR)/generated/`, and a failed run leaves the old files. A project
+changes two things in its own Makefile:
+
+- `PYDANTIC_FLAGS`, the flags of `gen-pydantic`, for custom templates:
+  `PYDANTIC_FLAGS ?= --meta None --template-dir templates/`.
+- `model-extra`, its own generators and its `ruff` pass. It is one shell command that writes into
+  the folder `$(1)`, so both targets cover it:
 
 ```makefile
-SCHEMA = $(MODEL_DIR)/schema.yaml   # MODEL_DIR: the project's model folder, set in its Makefile
-
-generate-models:                ## Regenerate all model targets from the LinkML source
-	gen-pydantic --meta None --template-dir $(TEMPLATES)/ $(SCHEMA) > $(GEN_PY).tmp && mv $(GEN_PY).tmp $(GEN_PY)
-	gen-json-schema $(SCHEMA) > $(GEN_JSON)
-	gen-owl   $(SCHEMA) > $(GEN_OWL)
-	gen-shacl $(SCHEMA) > $(GEN_SHACL)
-	ruff check --select F401 --select I --fix $(GEN_PY) && ruff format $(GEN_PY)   # house style
+define model-extra
+mkdir -p "$(1)/neo4j" && \
+uv run python scripts/gen_neo4j_constraints.py $(MODEL_SCHEMA) --profile community > "$(1)/neo4j/constraints.cypher" && \
+uv run ruff check --select F401 --select I --fix "$(1)/model.py" && uv run ruff format "$(1)/model.py"
+endef
 ```
 
 Pin the LinkML version (a codegen dependency, not a runtime one): generators change output between
@@ -94,11 +98,11 @@ Two custom generators ship in `scripts/linkml_neo4j/`, tested by
   `id_`, `db_property` keeping the Neo4j key.
 
 ```bash
-python scripts/gen_neo4j_constraints.py architecture/model/schema.yaml --profile community > architecture/model/generated/neo4j/constraints.cypher
-python scripts/gen_neomodel.py architecture/model/schema.yaml > architecture/model/generated/neomodel/ogm.py
+python scripts/gen_neo4j_constraints.py <schema> --profile community > <folder>/neo4j/constraints.cypher
+python scripts/gen_neomodel.py <schema> > <folder>/neomodel/ogm.py
 ```
 
-Needs `linkml click jinja2 neomodel`; wire both into `make generate-models`. A consuming repo gets a
+Needs `linkml click jinja2 neomodel`; wire both into `model-extra` (above). A consuming repo gets a
 snapshot from `project-setup` (`--neo4j`), refreshed with `--force` and a reviewed diff; inside
 skillery, run them from `scripts/linkml_neo4j/`.
 

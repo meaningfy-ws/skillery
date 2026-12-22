@@ -18,24 +18,24 @@ Impact, 2026-12-22, from grep, index stale:
 
 ## 1. The model targets
 
-- [ ] 1.1 Generate and check the model files · D-3 · DEC-5 · small 28
+- [x] 1.1 Generate and check the model files · D-3 · DEC-5 · small 28
   Files: `MK`, `tests/test_model_targets.py`
   Steps: in a product scaffold with a stub `uv` whose generators print the schema's text, INV-3's five
   tests; `test_states_without_files`, one case per row of D-3's table; `test_project_generator_joins`:
   with `model-extra` writing `neo4j/constraints.cypher`, both targets pass, and an edit of that file
   fails. Red; D-3.
   Done when: also `make generate-models && make check-models` passes on a scaffold with LinkML installed.
-- [ ] 1.2 Add the tier row · D-3 · DEC-5 · small 1
+- [x] 1.2 Add the tier row · D-3 · DEC-5 · small 1
   Files: `skills/assurance-profile/assets/tiers.tsv`, `tests/test_assurance_profile.py`
   Steps: `test_model_levels_by_tier`: `check-models` in no list at Script, enforced at Standard and
   Critical. Red; the row after `specs`.
-- [ ] 1.3 Point the LinkML recipes to the targets · D-3 · DEC-1 · small 0
+- [x] 1.3 Point the LinkML recipes to the targets · D-3 · DEC-1 · small 0
   Files: `skills/linkml-engineering/references/generation-and-templates.md`,
   `skills/linkml-engineering/references/quality-gates.md`, `U`
   Steps: `test_recipes_point_to_the_scaffold`: neither file defines `generate-models:` or
   `check-models:`; the first names `model-extra` and `PYDANTIC_FLAGS` for templates, `ruff` and the Neo4j
   generators. Red; edit, keeping the advice on templates and pins.
-- [ ] 1.4 Name the generated folder in `conceptual-modelling` · D-3 · small 0
+- [x] 1.4 Name the generated folder in `conceptual-modelling` · D-3 · small 0
   Files: `skills/conceptual-modelling/SKILL.md`, `U`
   Steps: `test_generated_folder_is_named`: it holds `model/generated/` and not `(`models/``. Red; edit.
 
@@ -154,7 +154,7 @@ Impact, 2026-12-22, from grep, index stale:
 
 ## Roadmap
 
-- [ ] 1.1, 1.2, 1.3, 1.4
+- [x] 1.1, 1.2, 1.3, 1.4
 - [ ] 2.1, 2.2, 2.3
 - [ ] 3.1, 3.2, 3.3
 - [ ] 4.1, 4.2, 4.3, 4.4 (after 1.1 and 1.2: the lint resolves `model` and `generate-models`)
