@@ -1,4 +1,4 @@
-.PHONY: install validate validate-quiet lint test mods validate-spine fix-spec-links bundles skill-inventory roadmap branches worktree-setup
+.PHONY: install validate validate-quiet lint test mods validate-spine prototype-static prototype-e2e fix-spec-links bundles skill-inventory roadmap branches worktree-setup
 
 install:
 	python3 -m venv .venv && . .venv/bin/activate && pip install -q -r requirements-dev.txt -r requirements-quality.txt
@@ -31,6 +31,14 @@ bundles:
 
 test:
 	. .venv/bin/activate && python -m pytest tests/ -q -n auto
+
+# prototype-static / prototype-e2e = the gates of the product-discovery template: need Node 22, so
+# their files are not test_*.py and `test` does not collect them (CI: jobs validate, prototype-e2e).
+prototype-static:
+	. .venv/bin/activate && python -m pytest tests/prototype/static_gates.py -q
+
+prototype-e2e:
+	. .venv/bin/activate && python -m pytest tests/prototype/browser_gate.py -q
 
 # mods = the mods' tests, in lib/ and beside it, under Node and their type check (navigator DD-24)
 mods:
