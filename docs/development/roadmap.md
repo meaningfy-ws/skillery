@@ -15,7 +15,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 4 | [`mutation-on-changed-code`](../../openspec/changes/mutation-on-changed-code/proposal.md) | — | `contracts-in-code` | delivering stage 2 of 2 | — | Mutation on changed code, run by the tester in the Critical tier; no Critical-tier project is named yet. |
+| 4 | [`mutation-on-changed-code`](../../openspec/changes/mutation-on-changed-code/proposal.md) | — | `contracts-in-code` | delivered | — | Mutation on changed code, run by the tester in the Critical tier; no Critical-tier project is named yet. |
 
 ### Implemented EPICs
 
@@ -99,7 +99,7 @@ flowchart LR
     n3["conformance-and-drift<br/>archived 2026-12-22"]
     n4["contracts-in-code<br/>archived 2026-12-21"]
     n5["rules-to-checks<br/>archived 2026-12-22"]
-    n6["mutation-on-changed-code<br/>delivering stage 2 of 2"]
+    n6["mutation-on-changed-code<br/>delivered"]
   end
   subgraph g1["One source for requirements and architecture"]
     n7["living-specification<br/>archived 2026-12-21"]
@@ -157,7 +157,7 @@ gantt
   conformance-and-drift · archived 2026-12-22 :done, t3, 345600, 1d
   contracts-in-code · archived 2026-12-21 :done, t4, 345600, 1d
   rules-to-checks · archived 2026-12-22 :done, t5, 432000, 3d
-  mutation-on-changed-code · delivering stage 2 of 2 :active, t6, 432000, 1d
+  mutation-on-changed-code · delivered :active, t6, 432000, 1d
   section One source for requirements and architecture
   living-specification · archived 2026-12-21 :done, t7, 0, 1d
   architecture-records · archived 2026-12-22 :done, t8, 86400, 1d
