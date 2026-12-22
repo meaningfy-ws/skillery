@@ -132,7 +132,8 @@ Impact lines are upstream callers, from grep, index stale. IC = `TABLES`, `RELAT
   Steps: copy both requirements from the living spec, add this change's text again, validate strictly.
   Done when: `test_spec_names_every_table` passes on the archive branch.
   Impact: none
-- [ ] 2.13 Flip the rows of every table · D-6 · RISK-6 · small 3
+- [x] 2.13 Flip the rows of every table · D-6 · RISK-6 · small 3
+  Not triggered, 2026-12-22: `flip_records.py` is on `develop` but reads every `*.csv`, sorted, not a list.
   Trigger: `Q/flip_records.py` is on `develop` at the last rebase and names its tables in a list. If not,
   tick it "not triggered".
   Files: `Q/flip_records.py`, `tests/test_flip_records.py`
