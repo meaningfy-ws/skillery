@@ -120,6 +120,18 @@ owner**, never as the owner's answer.
   to the owner.
 - → DEC-10 to DEC-13; RISK-1 to RISK-4; INV-1 to INV-3
 
+## Owner answer, 2026-12-22
+
+## Q: Q-11 Do the three invariants stand?
+- Asked because: Q-10 confirmed them by a main session default; the gate needs the owner's word.
+- Asked by the lead: "INV-1: the archive step (records-flip) changes only the rows of its own change.
+  INV-2: flipping twice equals flipping once. INV-3: no planned row names an archived or missing
+  change. Do you confirm them?"
+- Answer, the owner's own (Eugeniu Costetchi, 2026-12-22): "Confirm all three: INV-1, INV-2 and
+  INV-3 stand as written, each with its named tests. The planner still has to close the other nine
+  gaps and the attack findings before the gate can pass."
+- → INV-1 to INV-3
+
 ## Scenario sign-off
 
 Skipped: the developer is not asked to sign off scenarios (R-0033).

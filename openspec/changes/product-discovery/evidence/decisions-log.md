@@ -1,0 +1,36 @@
+# Decisions log: product-discovery
+
+## Shaping and planning
+
+2026-12-22 · re-shape · DEC-4, DEC-5, DEC-6, RISK-1, RISK-4, the scaffold no-go · corrected against the built `architecture-records` · owner's decision and one row per change in `inputs/portfolio-review-2026-12-22.md`
+2026-12-22 · PLAN · derived before `architecture-records` is archived · owner: "Plan all four now: override P-0017 for this round"
+2026-12-22 · spike · run while planning, so the PLAN has no spike stage; RISK-1 confirmed at 1.12.1 · `evidence/spike.md`
+2026-12-22 · DEC-5 · every screen cites at least one use case · assumed, standing assumption, owner not asked
+2026-12-22 · DEC-4 · this EPIC may edit the two record scripts in `project-setup` · assumed, standing assumption, owner not asked
+2026-12-22 · D-1 · the relation slot is `serves` · assumed: the proposal leaves it to the PLAN and recommends a new slot
+2026-12-22 · D-2 · a screen row is `planned` at approval, `realised_by` the change holding the seed · assumed, owner not asked
+2026-12-22 · D-4 · at the Script tier with no `architecture/` folder no record is written · assumed, owner not asked
+2026-12-22 · D-5 · no runtime validation in the live adapter, bounds stay in the model · assumed, owner not asked
+2026-12-22 · D-7 · `ui-testing` UI-1 and UI-8 do not apply to prototype tests · assumed from the owner's "three gates" answer (Q-5), owner not asked
+2026-12-22 · D-11 · the story's file is `inputs/seeds/story.md` · assumed, no source names it
+2026-12-22 · INV-1, INV-2, INV-3 · confirmed; drawn from I-1, I-2, I-3 of `inputs/qa.md` · owner, in the lead's question round: "Confirm all three: INV-1, INV-2 as narrowed to the JSON files loaded, and INV-3 stand as written. The known gap in INV-2 (hand-typed literals) stays recorded as a gap."
+2026-12-22 · test scenarios · the proposed scenarios of `inputs/qa.md` adopted as they stand · assumed, owner not asked
+2026-12-22 · DEC-13 · the spec deltas were written inline, not by a subagent, though the appetite is LARGE · deviation: the planner is itself a subagent and the delta is four small additions
+2026-12-22 · proposal · RISK-1 marked confirmed; two settled rabbit-holes, the repeated owner-answer list, a repeated capability note and the file list of What Changes shortened · the spike's result and the size cap; no decision or scope changed
+2026-12-22 · spec · added: status at approval, no folder at the Script tier, the old-schema line, `serves`, adapters reached through the domain, JSON from the model step only · follows D-1 to D-7
+
+## After gate run 1 and the plan attack
+
+Answers per finding: `evidence/clarity-gate.md`.
+
+2026-12-22 · gate run 1 · 8.5/10, fail, 9 gaps; plan attack, 11 findings · PLAN revised once against both
+2026-12-22 · D-6 · the switch is generated from the domain folders, and `adapter<Port>()` types each adapter, in place of a hand-written `index.ts` per domain · A1, A2: the hand-written switch could be bypassed with every gate green; run in scratch
+2026-12-22 · D-7 · lint also bans `fail`, dynamic import, `import.meta.glob`, `?` imports, `fetch` outside `http.ts` and hand-declared domain types · A3, A4; run in scratch
+2026-12-22 · RISK-9 · rows typed in `mock.ts`, and a project that edits its own gate files, are seen by no gate · accepted within the three gates of DEC-8; the hand-typed rows by the owner's word on INV-2 (above), the edited gate files by the planner
+2026-12-22 · D-5 · `e2e` builds first and reuses no server; the model step is rerun after a model edit and the page reloads · A5, A8; run in scratch
+2026-12-22 · D-11 · the order of topics, the change id and branch when none exists, building a missing model with the user first, asking delete or keep · assumed, owner not asked (G2, G3)
+2026-12-22 · D-11, DEC-12 · a delivery subagent runs only the prototype loop on an approved seed · assumed, owner not asked (A7)
+2026-12-22 · D-9 · CI installs pytest, and Playwright's browser from the built prototype · G4, A9; not run on a CI runner
+2026-12-22 · tasks 1.3, 1.4 · swapped: rendering before the sample rows · G5, `KeyError` reproduced
+2026-12-22 · baseline · six scripted turns in `evidence/baseline-protocol.md` · G6, A6
+2026-12-22 · proposal · solution outline, shared files, DEC-4's file detail, inputs, RISK-1, RISK-4, a settled rabbit-hole and Modified Capabilities shortened or updated · the size cap and the archive of `architecture-records` on `develop`; no decision or scope changed

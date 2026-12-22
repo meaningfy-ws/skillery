@@ -10,3 +10,25 @@
 - cross-check 2026-12-20: 6 clashes; fixed in D-6, D-7, D-2 anti-patterns, INV-1 to INV-5 (Kind, Home), S-3, `tests/test_mutate_changed.py`
 - 2026-12-20 · closing round · answered, all recommendations accepted (owner 2026-12-20: accept all)
 - 2026-12-21 · parked · deferred until the owner names a Critical-tier project to pilot it; nothing moved to another EPIC and the gated PLAN stays · the owner's decision of 2026-12-21, "I agree with your recommendations go on", on the recommendation "Defer `mutation-on-changed-code` until a Critical-tier project exists". At resume: check the pinned mutation tool is still current, re-gate, and decide whether the symbolic run, the runtime type check and the paid scenario (2.6, 2.7) are cut.
+- 2026-12-22 · PLAN revised · needs a new gate run; the EPIC stays deferred · the owner's refresh of the deferred EPICs (`inputs/portfolio-review-2026-12-22.md`)
+- 2026-12-22 · SM-1 · the fixture's test asserts only the result's type, was assertion-free · `mfy-test-without-assert` (`rules-to-checks`, archived) now blocks the old fixture
+- 2026-12-22 · DEC-2 · fermut stays 0.9.3, re-checked at resume (task 1.1) · 0.10.0 came out on 2026-12-21; both give the same 13 survivors (`evidence/spike-mutation-tool.md#re-run-2026-12-22`)
+- 2026-12-22 · DEC-7 · no contracted function is one report line; the keep-or-cut choice is named · `design-by-contract` puts icontract on ports and services, not on the domain
+- 2026-12-22 · DEC-10 · all three tools through `uv run --with`, was a pin in `pyproject.toml.tmpl` · the closing round accepted D-1
+- 2026-12-22 · DEC-12 · adds a feature file · `AGENTS.md`: a behavioural agent change ships a Gherkin scenario
+- 2026-12-22 · D-2 · reuses `PACKAGE` and `_git` of `tests/changed.py`, passes the `gate` profile, prints a multi-line mutant on one line · `strict-typing` is archived, so nothing blocks the import; the default profile is random; the re-run showed line breaks in `original`
+- 2026-12-22 · D-4 · rows past the report's cap go to a file; the base of a MEDIUM is named · `guardrails` caps a subagent report at 40 lines
+- 2026-12-22 · D-7 · left the design · SM-4 now states the merge base itself
+- 2026-12-22 · RISK-1 · left the risk table · closed by the spike: a tool fits
+- 2026-12-22 · RISK-5 · few contracted domain functions added, likely H · as DEC-7
+- 2026-12-22 · tasks · 1.1 is the pin re-check; the pins (1.2), the targets (1.6, 1.7) and the marker (1.8) are own tasks; the riskiest is 1.3 · at most three files and one behaviour per task; 1.7 can be cut whole
+- 2026-12-22 · plan attack and gate · A1 to A10 and G1 to G9 checked against the files and by runs; all fixed, none rejected; A10 and G3 fell away with CrossHair (`evidence/clarity-gate.md`)
+- 2026-12-22 · DEC-7 · the CrossHair step is cut: target, brief text, spec scenarios, RISK-5; assumed on the lead's recommendation of 2026-12-22, the owner not asked · few domain functions carry icontract contracts, and no success measure needs the step. To undo: the text (DEC-7, D-3, D-4, task 1.5, the second `epic-delivery` requirement) is at commit `deec899a`; the pin and command are in `evidence/spike-mutation-tool.md#invocations`
+- 2026-12-22 · SM-1 · the fixture gains a function whose test kills its mutants · attack A1: printing every mutant would have passed
+- 2026-12-22 · D-2 · takes a head and stops when the source differs from it; `--no-fail`; one failure line on stderr, exit 2; a count line on every run · attack A3, A6; gate G2, G4; a run where all mutants timed out scored 100 (`evidence/spike-mutation-tool.md#run-with-a-kill`)
+- 2026-12-22 · M-6, M-10 · run the real make targets through `uv`; skipped in CI, which has no `uv`, so tasks 1.6 and 1.7 ask for a run that is not skipped · attack A2
+- 2026-12-22 · D-4 · carries the moment and the `D-n`; the lead reads the rows file, in `.gates/` · attack A4, A5; gate G5, G6
+- 2026-12-22 · DEC-8 · the target, its brief line and its test are all in 1.7 · attack A9: one cut removes the step
+- 2026-12-22 · D-2, D-3, D-4, M-5, M-13, S-3, tasks 1.1, 2.7 · the nine gaps of the second independent read closed; the fixture's files are in `inputs/fixture.md`; the brief lines have a limit of 200 characters (assumed) · `evidence/clarity-gate.md`
+- 2026-12-22 · RISK-7 · left the risk table · the proposal's rabbit-hole on shared files says the same
+- 2026-12-22 · task 1.1 · checks every DEC-2 criterion and may raise D-1's pin · attack A7

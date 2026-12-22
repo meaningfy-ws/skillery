@@ -52,3 +52,36 @@
   - open point for the owner: LS names `architecture/` at the root (L228, L531) and `openspec/architecture/` in its skills table (L462-463); this PLAN follows the root
   - not re-gated: the revised PLAN has not been through `plan-attacker` or `clarity-gate`
 - 2026-12-21 · parked form · `design.md` and `tasks.md` removed under the owner's rule P-0017 (an EPIC whose `Starts after:` names an EPIC not yet archived carries no PLAN); the PLAN is derived again when the predecessors are archived; the dropped PLAN is at `eee2f0dd`; the proposal's citations of D-1, D-2, D-5, D-6 and task 0.1 reworded · owner decision, 2026-12-21
+- 2026-12-22 · re-shape against the built predecessors (the bet holds) · owner, 2026-12-22: "Plan all four now: override P-0017 for this round" · each change with its fact in `inputs/portfolio-review-2026-12-22.md`; the Appetite's history (MEDIUM until the ruling of 2026-12-21) leaves the proposal; the gate runs of the dropped PLAN move to `evidence/clarity-gate-dropped-plan.md`
+- 2026-12-22 · PLAN derived (`design.md`, `tasks.md`) with predecessors not all archived · owner, 2026-12-22: "Plan all four now: override P-0017 for this round". The lines below are planner choices; those marked "assumed" were not asked of the owner:
+  - spike of DEC-13 run while planning, not as a first task · it decides the design, so the PLAN holds one branch · verdict pass, `evidence/spike-projection.md`
+  - DEC-13 rewritten to the outcome; the link branch, its scaffold tasks and "the lead follows the verdict" leave · the scope (a projection and its freshness check) is the one the proposal already named
+  - D-4: the marker carries a digest, and an unsafe state writes nothing · the dropped PLAN's projection removed any folder with no source and could overwrite an unabsorbed merge
+  - assumed: a hand-written spec that no row names stays untouched with a note, exit 0 · the proposal's costs say the project moves it by hand
+  - assumed: a documentation-only project gets the script, the folder, the targets and the enforced check · `scaffold.sh` gives it the Standard lists
+  - assumed: D-6, the scaffold's `tests/conftest.py` accepts scenario ids as tags; What Changes names the file · the rabbit-hole allows what a tagged feature needs to pass the scaffold's gates; ids stay tags; the fallback is the id at the start of the scenario's name
+  - `UC-W1` is titled "A client sends a request and gets an answer", as the built fixture row; "Process a request" of the dropped PLAN is not used; the folder stays `process-request`, which the rows name
+  - withdrawn the same day (see A3 below): the four scaffold templates that call `openspec/specs/` the durable truth were to stay unchanged
+  - assumed: the `UC-1` cell of the architecture index page is in scope (DEC-9)
+  - INV-2 and INV-3 were proposed here and confirmed by the owner later the same day (last lines). The INV-2 accepted in round 1 (Q9) was the link's, removed on 2026-12-20; INV-1 rests on that round's main session default, shown to the owner, not on the owner's answer
+  - deviation: the spec deltas were written by the planner, not a subagent, at LARGE · the planner is itself a subagent and its brief kept the work in one hand
+- 2026-12-22 · gate run 1 · independent reader, 8.3/10, fail, 11 gaps (G1 to G11; answers in `evidence/clarity-gate.md`)
+- 2026-12-22 · plan attack · 11 findings, 3 high · each checked in the files, A1, A2 and A4 also against OpenSpec 1.4.1 (`evidence/spike-projection.md`, P11 to P16); all fixed or their remainder accepted as a risk, none rejected:
+  - A1 a failed archive then an absorb looks like success · fixed: `make specs-absorb CHANGE=<id>` refuses a change that is not archived and names each scenario id a use case loses; D-4, D-7, tasks 1.6 and 2.5. The loss itself (P13) is OpenSpec's: it is named, not prevented
+  - A2 the `UC-` prefix, not the row, decided what is a use case · fixed: the row decides, in the spec and D-4; an archived `UC-` spec with no row exits 1; an id-less spec from an archive stays a note
+  - A3 the scaffold's `AGENTS.md`, `MEMORY.md`, `config.yaml` and changes README make the copy win · fixed: D-9, new requirement · assumed, on the lead's recommendation, the owner to confirm · two tasks (3.5, 3.6) because a task holds at most three files
+  - A4 a new file breaks the form and 2.3 passed · fixed: `form_violations`; 2.3 fails before the grooming and passes after; a Blue use case in the wrong folder is caught by the checker on the fixture and by D-7 step 4 in a project (accepted: RISK-6)
+  - A5 sections with no home · fixed: D-1's table
+  - A6 templates not validated by OpenSpec · fixed: task 4.2, `test_templates_validate`
+  - A7 INV-3 had no named test · fixed: `test_no_command_loses_text` in 1.6, with the absorb on stale, missing and orphan
+  - A8 the message led to a hand edit in the use case · fixed: the merged line says "after an archive"; an absorb touches only the named change's specs
+  - A9 a false statement on documentation-only projects · fixed: Impact, D-5, task 3.2
+  - A10 the byte claim unmeasured · fixed: drafted and measured, 543 and 20 bytes under
+  - A11 nobody makes the planned row present · fixed: D-7 step 5, task 2.2
+  - surplus: both anti-pattern rows cut
+- 2026-12-22 · revision for the size cap · RISK-3 (the header states it), RISK-7, RISK-8 (into RISK-1) and RISK-13 dropped; DEC-1's "nothing in `openspec/specs/` is written by hand" reads "no use case", as hand-written specs stay; the Roadmap section reads "In order."
+- 2026-12-22 · gate run 2 · planner, inline · score in `evidence/clarity-gate.md`
+- 2026-12-22 · INV-2 and INV-3 confirmed · owner, 2026-12-22, passed on by the lead: "Confirm both: INV-2 and INV-3 stand as written and each gets a named test." (`inputs/qa.md`) · tests: `inv2_violations` with the tests its row names; `test_no_command_loses_text`
+- 2026-12-22 · INV-1 marked proposed, not confirmed · it was not in that question and rests on a main session default (Q9)
+- 2026-12-22 · INV-1 confirmed · owner, 2026-12-22, passed on by the lead: "Confirm: INV-1 stands as written; gate run 2 (9.1, scored by the planner) then passes." (`inputs/qa.md`) · gate run 2 passes
+- 2026-12-22 · Records touched cites `architecture-records` at its archived path, as on `develop`

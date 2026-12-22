@@ -83,3 +83,59 @@
   again when `architecture-records`, `use-case-requirements` and `conformance-and-drift` are
   archived; the dropped PLAN is at `10294e05`; the proposal's citations of D-1 to D-4, D-6, D-8,
   D-10, `design.md` and "stage 1" reworded. Owner decision, 2026-12-21.
+- 2026-12-22, re-shape against the merged code (portfolio review): the owner overrode P-0017 for this
+  round, so the EPIC is no longer parked. No DEC changed its decision; DEC-4, DEC-8, DEC-9, DEC-10,
+  DEC-13 and DEC-14 are corrected to the code as built; new section "Assumed from
+  `use-case-requirements` (not built)" (A-1 to A-6); new MODIFIED delta `test-integrity-guard`. Rows
+  and reasons: `inputs/portfolio-review-2026-12-22.md`. The gate runs 1 to 4 scored the dropped
+  PLAN, not the one still to be written.
+- 2026-12-22, PLAN derived again (`design.md`, `tasks.md`; the dropped one is at `710ba65b^`) under the
+  owner's override of P-0017, against the merged code and the PLAN of `use-case-requirements`.
+  Proposal: A-1 to A-6 restated from that PLAN, the link alternative dropped; DEC-4 adds the use case
+  copy, DEC-5 the place after `make specs-absorb CHANGE=<id>` and before `make specs-project`, where the
+  step replaces the hand edit of that PLAN's D-7 step 5 (revised since, see the alignment entry below); no DEC changed its decision. Shared files
+  corrected: `mutation-on-changed-code` also edits `check_test_integrity.py` and its test, so the
+  "Shared files" row of `inputs/portfolio-review-2026-12-22.md` is out of date; `product-discovery`
+  and `roadmap-dates` added. The spec delta gains one scenario (a late archive step) and three
+  narrower wordings.
+- 2026-12-22, planner choices, not the owner's words: the source rule runs before every other guard
+  rule (D-1); the record comparison accepts any archived change, not only one archived on the
+  branch, so a forgotten step can be repaired (D-2); a lifting line's id is not the record's own,
+  since an ADR id has the form of a decision id (D-2); `readers` counts only outside the path, which
+  contains it (D-2); an archived folder is the branch's own when absent at the merge base (D-3); the
+  claimed-row rule is a new function and `check()` stays as it is (D-5, D-11); a replacing row lands
+  as planned before the pull request that flips it (error matrix); INV-3's update and replace paths
+  have their own tests.
+- 2026-12-22, impact: GitNexus rates `main` and `check` of `check_records.py` CRITICAL (28 and 23
+  dependants). The listed processes belong to scripts that do not import it; a clash on the name
+  `main` is inferred, not proven. Handled as D-11: task 2.2 edits `main` alone.
+- 2026-12-22, assumptions waiting for the owner: (a) no project with read-back records is named, so
+  the precondition is open and blocks delivery, not planning; (b) an external model at a pinned
+  version is out of scope; (c) generated files under `architecture/model/generated/` are watched.
+- 2026-12-22, aligned to the revised PLAN of `use-case-requirements` (its D-4, D-7, D-9): A-2 holds
+  the six archive steps; `records-flip` replaces only the hand setting of planned rows to present,
+  the row of a removed use case is still deleted by hand; A-4 the row rule; A-5 the truth wording.
+  Its scenario "The skill states the row rule and the archive steps" names that hand edit, so this
+  change owes a MODIFIED delta on `use-case-requirements`; its text is copied from an unbuilt delta
+  and is copied again when that change is archived. No DEC changed its decision.
+- 2026-12-22, planner choice, not the owner's words: a documentation-only project now has use cases
+  and their archive steps, so `flip_records.py` is rendered wherever `openspec/` is (D-7), not for
+  code archetypes only. Not: a second, by-hand order in the skill for those projects.
+- 2026-12-22, owner: INV-1 to INV-3 confirmed as written (`inputs/qa.md`, Q-11).
+- 2026-12-22, revised once on gate run 5 (8.8, 10 gaps) and the plan attack (12 findings); the answers
+  one by one are in `clarity-gate.md`. Verified by running throwaway prototypes, not the scripts to
+  be built: the row comparison on every row of the spec outline (33 of 33) and on copies of the
+  fixture tables; the flip on 20,000 generated tables (untouched records keep their bytes, twice
+  equals once); the id match with the guard's own `holds()`, the own lines with its own `added()`;
+  the ride-along form on six lines.
+- 2026-12-22, planner choices of that revision, not the owner's words: a present row that loses
+  `present` is a rewrite, in every table (DEC-3); a present row deleted outright is not, except in
+  `decisions.csv`. A2 asked for the wider rule; rejected, because the proposal lets a record be
+  removed under a decision line, no `wording only` line could honestly lift it, and a deletion is
+  visible as such. Cost: a row deleted in one branch and added anew in a later one is two reviewed
+  lines, not a rewrite. A reading is any base row with an ISO `read_on`, a draft's included, so an
+  old date cannot vouch for a new text through a draft. A planned row made present by hand with the
+  text that was read gives only `source changed`. `check-fit` passes
+  `architecture/model/generated/`, the guard does not. The ride-along line has one fixed form, so
+  the example in `living-specification` changes with it. D-11 dropped: task 2.2 edits `main` alone,
+  the reason stands in the impact entry above.

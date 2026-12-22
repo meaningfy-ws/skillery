@@ -1,60 +1,46 @@
-> Derives from: the EPIC `commercial-portfolio` (`proposal.md`), DEC-1 to DEC-14. Readiness check,
-> drift and the owner's question round: `inputs/planning-2026-12-05.md`. History and delivery
-> decisions: `evidence/decisions-log.md`.
+> Derives from: the EPIC `commercial-portfolio` (`proposal.md`), DEC-1 to DEC-15. Planning record:
+> `inputs/planning-2026-12-05.md`; refresh: `inputs/portfolio-review-2026-12-22.md`; history:
+> `evidence/decisions-log.md`.
 
 ## Context
 
-On `develop` `5d636db` (detail and drift: the inputs file):
+On `develop` `b521c08d`, 2026-12-22:
 
-- The coach's `engagement-lifecycle.md` mixes general rules with the current package (two depths,
-  1–2 days, 4–6 weeks, the Decision Package); `engagement-model.md` coaches the Proof of Value by
-  name. The coach (32,838 bytes) is `over_budget`; `skill-budget.yaml:7` gives "the commercial
-  engagement model cited by about 20 docs, 6 sales skills and 4 specs" as the reason, and
-  `lean-skills` D-24 names this EPIC as its next cut.
-- `proposal-writing` (body, both templates) frames only the Proof of Value, priced by `estimation`;
-  `decision-package` R6 lives only inside it.
-- 35 files cite `engagement-lifecycle.md`; `pipelines.yaml` restates "4–6 week" three times.
-- The sales agent's offer catalogue (`sales-operations`) holds approved price ranges (DEC-13).
-- R2 (parked) adds pointer lines and a `sales-method-ownership` requirement; no order (DEC-12).
+- Delivered: tasks 1.1 to 3.5. The template, the reading protocol and the no-package-facts test
+  exist; the three skills read a package; the catalogue holds no price.
+- Still naming one package, or the old source of price or ladder: the files of 3.6 to 3.12.
+- R2 is `orchestrate-external-skills`, archived 2026-12-13; its requirements are in the living
+  spec `sales-method-ownership` (DEC-12).
 - Claude Code only (P-0008): one CLI, whatever connector the session has.
 
 ## Goals / Non-Goals
 
-**Goals:** the coach holds only the general rules; the template and the reading protocol exist
-once (DEC-7); `proposal-writing` and `decision-package` work from the package in hand (DEC-1,
-DEC-5); today's package leaves skillery as a document without changing today's position (DEC-2);
-two packages run through the skills and the template holds both.
+**Goals (left):** no skill offers a price or a stage from anywhere but the package document or, for
+a bespoke offer, the owner (DEC-1, DEC-10, DEC-14); two packages run through the skills and the
+template holds both.
 
-**Non-Goals:** everything in the EPIC's No-gos; the sales skills' Voss and Hormozi text and the
-orchestrator (R2's); the design of an offer (UC-W12); linking an offering to Odoo (Q-5).
+**Non-Goals:** everything in the EPIC's No-gos; the external method pointers and the
+orchestrator (R2's, delivered); the design of an offer (UC-W12); linking an offering to Odoo (Q-5).
 
 ## Decisions
 
 ### D-1 Where the three pieces live
 
 - **General rules:** `semantic-consulting-coach/references/engagement-lifecycle.md`, same file name,
-  so the 35 citers keep their path; its heading and opening say "general commercial rules".
-- **Reading protocol:** a new reference `semantic-consulting-coach/references/commercial-offerings.md`
-  (target ≤ 3 KB): the steps of the algorithm below, the error rows a reader meets, the source-citing
-  rule. `proposal-writing` and `decision-package` name `semantic-consulting-coach` and say when to
-  load it; no link (`cross_skill_paths`, D-11). `meaningfy-sales` requires `meaningfy-consulting`.
-- **Template:** `semantic-consulting-coach/assets/offering-template.md`, the EPIC's twelve fields,
-  one line each, placeholders only. An asset, so the owner copies it into wherever offerings live.
+  so its citers keep their path; its heading stays "Discovery & Onboarding".
+- **Reading protocol:** `semantic-consulting-coach/references/commercial-offerings.md` (≤ 3 KB):
+  the steps, the error rows a reader meets, the source-citing rule. Other skills name
+  `semantic-consulting-coach` and say when to load it; no link (`cross_skill_paths`, D-11).
+- **Template:** `semantic-consulting-coach/assets/offering-template.md`, twelve fields, placeholders
+  only; the owner copies it into wherever offerings live.
 
-Not: the template in `sales-operations` (D-10: the index lists, the coach holds the shape); a
-new skill (No-go "no skill per package"); the protocol in each skill (three copies of one fact).
+Not: a new skill (No-go); the protocol in each skill (three copies of one fact).
 
 ### D-2 The split of today's text (owner confirmed, Q-4)
 
-Each passage goes to one side; the row-by-row table is
-`inputs/split-2026-12-05.md`. **General:** presale is the only free
-stage; execution is a separate engagement; direct-to-build without a gate; the safeguard of a
-fixed-frame stage (three options, never a silent overrun); the Semantic Layer and its six blocks;
-repeat clients; the coaching states, signals and posture; Known gaps. **Package:** the two depths and
-their names (discovery workshop, Proof of Value, Scaling); 1–2 days, 4–6 weeks, fixed price and
-duration, not man-day priced; the Decision Package as the Proof of Value's deliverable; the
-keystone section of `engagement-model.md`, rewritten as "the paid decision stage of the package in
-hand".
+Delivered in 2.1 and 3.1; the row-by-row table is `inputs/split-2026-12-05.md`. Package facts are
+the names of the depths, durations, price basis, and the Decision Package as one stage's
+deliverable; the rest is general.
 
 ### D-3 Price: the document sets it (DEC-10, DEC-14)
 
@@ -66,109 +52,84 @@ owner, output marked "no package".
 
 ### D-4 `proposal-writing` after the change
 
-Description and body say "the offer of the package in hand" where they say "the Proof of Value".
-Workflow: confirm the paid boundary → read the package (protocol) → frame its offer → write the
-proposal + SoW. The scope-boundary discipline and "SoW out list = estimate exclusions" stay.
-Templates: Proof of Value headings become slots filled from the package's fields; the stop/extend
-section cites the general safeguard rule and is dropped when the package is not fixed-frame. The
-Quick Start uses placeholders, never real figures.
+Delivered in 2.2: confirm the paid boundary → read the package (protocol) → frame its offer →
+write the proposal and the SoW.
 
 ### D-5 `decision-package` after the change
 
-It produces the deliverable when the package in hand names one (DEC-6). R6 becomes "only inside a
-paid stage whose package names a decision deliverable; presale never". The five parts, the
-discovery flow and the golden-thread root stay. The description loses "of a … Proof of Value" as the
-only home and keeps its trigger words.
+Delivered in 2.3: it produces the deliverable only inside a paid stage whose package names one
+(DEC-6), never in presale.
 
 ### D-6 Specs
 
 - New `commercial-portfolio`: the two shaped requirements plus source citing, the catalogue index
   (D-10) and no package facts in skillery.
-- `engagement-model` (written 2026-12-05): req 2 RENAMED and MODIFIED to "A fixed-frame stage has a
-  safeguards mechanism", duration removed; req 5 MODIFIED: general rules in the lifecycle
-  reference, package facts in package documents; req 1, 3, 4 unchanged; Purpose line at archive.
+- `engagement-model`: req 1 MODIFIED: Discovery & Onboarding is sold in the stages the package
+  states, not at two named depths; req 2 RENAMED and MODIFIED to "A fixed-frame stage has a safeguards
+  mechanism", duration removed; req 5 MODIFIED: general rules in the lifecycle reference, package
+  facts in package documents; Purpose line at archive.
 - `sales-method-ownership` (written 2026-12-05): "The offer ladder has one owner and one set of
-  names" RENAMED and MODIFIED to "The general commercial rules have one owner"; ladder names come
-  from a package. R2's ADDED requirements stay R2's; whichever change archives second rebases
-  (DEC-12, RISK-2).
+  names" RENAMED and MODIFIED to "The general commercial rules have one owner"; stage names come
+  from a package (3.8, 3.9, 3.12). Narrowed on 2026-12-22 (assumed): it binds the text by which a
+  skill advises, frames or writes an offer. The Odoo pipelines and tags (No-go), worked examples,
+  and `docs/practice/`, which describes the roles in today's package, may name its stages. R2's requirements stay (DEC-12).
+- `sales-pipeline-custodianship` (added 2026-12-22): the offer-catalogue requirement MODIFIED: the
+  price comes from the package document the catalogue points to (DEC-13).
 - `build-lifecycle` (#603): the two-depths requirement MODIFIED: the shallow depth feeds "the paid
-  decision stage of the package in hand"; the doc follows in 3.6.
+  decision stage of the package in hand"; the doc follows in 3.6, the living spec at archive.
 
 ### D-7 Today's package becomes document 1
 
-At stage 1 the moved passages are written into the template's fields as `offering-current.md` in
-the session's scratchpad, never in the repository; fields skillery has no source for (price,
-currency, terms, proof) read "MISSING: owner to fill". The owner places it where offerings live
-(DEC-9) and says so. Only then does stage 2 delete the passages from skillery (checkpoint C-1).
-`pipelines.yaml` keeps its stages and only loses the restated duration, replaced by a pointer.
+Delivered: the moved passages fill the template as document 1, placed by the owner outside the
+repository (C-1, 2026-12-14); price, currency, terms and proof read "MISSING: owner to fill".
 
 ### D-8 Checks that move
 
-- `tests/ownership.yaml` is advisory and reads only `SKILL.md` (`ownership_claim_report`), while
-  the moved facts sit in `references/`: it cannot carry INV-1 or INV-2. Its tag `offer-ladder` is
-  **retired** in stage 2 (repointing would flag `decision-package`); the test below carries it.
-- New blocking test `tests/test_no_package_facts.py` (test-first in 1.4; `xfail` until 3.1 ends):
-  walks every file under `skills/`; fails on a number of days or weeks within five words of a
-  **stage or frame word** (workshop, Proof of Value, Discovery, Scaling, frame, pilot; not bare
-  `stage` or `tier`, which match a CRM stage's cadence and an alert tier) or a currency amount (€,
-  EUR, $) within five words of a **package word** (package, offer, offering, stage, tier, workshop,
-  Proof of Value); and on the field line "Price and pricing basis" outside `offering-template.md`.
-  One list in the test; 1.4's regression cases pin it. Stage names alone are allowed. Lane: pytest
-  in `make validate`, CI.
-- `tests/trigger_probes.yaml`: the Proof of Value probes stay; one positive and one near-miss per
-  changed description; line 9 retargeted (`inputs/attack-2026-12-05.md` #9). Lane: probe
-  structure in `make validate`; routing in the local eval.
-- `skill-budget.yaml`: the coach's reason rewritten, or removed under 24 KB; never a new entry.
+- The blocking test `tests/test_no_package_facts.py` (1.4) walks every Markdown and YAML file under
+  `skills/`: a duration near a stage or frame word, a currency amount near a package word, and the
+  field line "Price and pricing basis" outside `offering-template.md` fail. The word lists live in
+  the test; stage names alone are allowed. It pins the template at twelve fields. Lane: `make validate`.
+- `tests/trigger_probes.yaml`: no new probe; 3.6 to 3.12 change no description.
+- `proposal-writer.feature`: 3.10 changes the agent's behaviour, so its scenario changes first.
 
 ### D-9 The second package is an input, never content (date OPEN)
 
-Stage 4 reads the Luxembourg SME package as the owner supplies it. Nothing of it is written
-anywhere beyond field names present or missing and the verdict. Until it arrives, stage 4 waits;
-its placeholder is `<LUX-SME PACKAGE: OPEN, owner supplies>`. The "no decision deliverable" case
-of 4.2 uses a placeholder package built from the template, kept in the scratchpad.
+Stage 4 reads the Luxembourg SME package as the owner supplies it; until then it waits, as
+`<LUX-SME PACKAGE: OPEN, owner supplies>`. Both documents must state price, what is included and
+terms, or step 5 asks for what is missing and no full draft comes out (RISK-9); the owner fills them. The refusal scenarios, and 4.2's
+"no decision deliverable" case, use a placeholder package built from the template.
+
+**Record rule.** This repository is public. `evidence/acceptance.md` calls the packages "document 1"
+and "document 2" and holds, per run: template fields present or missing, "every fact cited: yes" or
+the count that is not, and pass or fail. No package name, review date, stage, amount or quotation.
+The citations stay in the drafts; drafts and the placeholder package stay in the scratchpad, are
+shown at 4.4 and never committed.
 
 ### D-10 The offer catalogue becomes the portfolio index (DEC-13)
 
-`offer-catalogue.example.md` keeps Offerings (offer, package, where its document lives, status),
-Commercial structures and Materials; "Approved price ranges" goes. `configuration.md` and
-`docs/environment/sales-agent.md` follow: a price comes from the package document; none → *ask
-first*, as today. The `sales-agent` feature file changes only if a scenario names a range.
+Delivered in 3.4: the catalogue lists offer, package, where its document lives and status, and no
+price; a price comes from the package document; none → *ask first*. Seven files still take the
+price elsewhere: two each in 3.7, 3.9 and 3.10, one in 3.12. **Which approval rule holds:** that of
+`write-rules.md` in `sales-pipeline-custody`: a price the package document states needs no approval;
+any other is *ask*.
+
+The replacement texts of 3.7 to 3.12 are in `inputs/price-texts-2026-12-22.md`. In the `offer` phase,
+`expect` becomes `[]`, since a fixed package price may need no effort; `enter` and `loads` keep
+`estimation`: they detect the phase and allow the skill, they do not require it.
 
 ### D-11 Attack by subagent, 2026-12-05
 
-Ten findings, each folded as a task, an error row or a RISK; the table is
-`inputs/attack-2026-12-05.md`. `build-lifecycle` spec line 34 was
-raised as issue #603 and is now task 3.6 (D-6).
+Ten findings, each folded as a task, an error row or a RISK: `inputs/attack-2026-12-05.md`.
 
 ## Algorithm / approach
 
-The reading protocol (`commercial-offerings.md`), run each time a skill needs a commercial fact:
+The reading protocol is delivered; its seven steps are in `commercial-offerings.md`, the only copy
+(step 5 checks the fields, step 7 cites). It stores nothing; a rerun differs only if the document
+changed, which step 7 shows.
 
-1. **Context.** Take from the user whom the work addresses and what is sold (DEC-5). Missing →
-   ask once; never choose the package.
-2. **Location.** Use the place the user or session names; unknown → ask where offerings live, or
-   for the document itself (spec).
-3. **Read.** Through the connector the session has (Drive, Confluence, a file path in an offerings
-   repository) or the pasted text. No connector and no paste → say so and stop.
-4. **Match.** The named package only. Two candidates → list them and ask.
-5. **Check.** Each of the template's fields present? Name every missing one; ask for those the work
-   needs (a proposal needs price, included, terms). Status not "active" → say so and ask.
-6. **Apply.** General rules first, then the package's facts. A package fact that contradicts a
-   general rule (a free deliverable, a discount) → stop and ask the owner; neither wins silently.
-7. **Cite.** Every commercial fact in the output names its source: the package document (name,
-   review date) or "general rule".
-
-Idempotent: read-only, nothing stored (No-go); a rerun differs only if the document changed, which
-step 7 shows.
-
-**Examples (shape only).**
-
-1. Terms missing: "Proposal for <client>, selling <package>; offerings in <folder>" → "Terms:
-   missing from <package>, reviewed <date>"; stages and price cited from the document.
-2. Price missing: the same request, no "Price and pricing basis" → "Price: missing from
-   <package>; I need it before the proposal". No call to `estimation` for a price; no draft.
-3. Contradiction: <package> offers <stage> free of charge → "<package> offers <stage> free;
-   the general rule makes presale the only free stage. Which holds?" Nothing is written.
+The three examples (terms missing, price missing, a free deliverable) are scenarios of
+`tests/features/commercial-portfolio.feature`; 3.11 adds the fourth: the document's price is below
+our estimate → the draft quotes the document, and the gap goes to the owner as a note.
 
 ### Anti-patterns
 
@@ -176,66 +137,56 @@ step 7 shows.
 |---|---|---|
 | Fill a missing price | Name the field, ask | DEC-10 |
 | A "typical package" example | Placeholders | No-go |
-| The protocol in each skill | One reference | single source |
-| Delete before document 1 is placed | C-1 first | DEC-2 |
-| Rename `engagement-lifecycle.md` | Keep the path | 35 citers |
+| Rename `engagement-lifecycle.md` | Keep the path | its citers |
 | Change pipeline stages | Pointer only | No-go |
 | Pick the package by sector | Ask | DEC-5 |
 
 ## Invariants
 
-Confirmed by the owner (Q-6, 2026-12-05).
+Confirmed by the owner (Q-6, 2026-12-05); *Kind*, *Home* and the path cells completed 2026-12-22.
 
-| Id | Invariant | Example (holds; breaks) | Write paths that can break it | Test |
-|---|---|---|---|---|
-| INV-1 | No file under `skills/` states a package's duration, price or term | holds: "the package's duration"; breaks: "4–6 weeks, calendar-boxed" in a skill | create, update, replace: any skill edit; delete, bulk or import, internal: none | `tests/test_no_package_facts.py`, one property over every file under `skills/` (D-8) |
-| INV-2 | The template's field list exists in one file | holds: protocol says "the template's fields"; breaks: a skill lists the twelve fields | create, update: skill edits; others none | the same test, the field-line pattern outside `offering-template.md` |
-| INV-3 | Every commercial fact in a produced proposal names its source | holds: "price (source: <package>, reviewed <date>)"; breaks: an uncited price | internal: each skill run; others none | `@manual` scenario in stage 4's acceptance |
+| Id | Invariant | Kind | Home | Example (holds; breaks) | Write paths that can break it | Test |
+|---|---|---|---|---|---|---|
+| INV-1 | No file under `skills/` states a package's duration, price or term | state | the test of D-8 | holds: "the package's duration"; breaks: "4–6 weeks, calendar-boxed" in a skill | create, update, replace, bulk or import: a skill file written; delete, internal: none | each path: `tests/test_no_package_facts.py`, which reads the whole tree, for durations and amounts; a term in words: the `@manual` review scenario (3.11) |
+| INV-2 | The template's field list exists in one file | state | `offering-template.md` | holds: protocol says "the template's fields"; breaks: a skill lists the twelve fields | create, update, replace, bulk or import: a skill file written; delete, internal: none | each path: the same test, the field-line pattern |
+| INV-3 | Every commercial fact in a produced proposal names its source | state | `commercial-offerings.md`, step 7 | holds: "price (source: <package>, reviewed <date>)"; breaks: an uncited price | internal: a skill run writes the draft; create, update, replace, delete, bulk or import: none | `@manual` "Every commercial fact in a proposal names its source" (4.1) |
 
 ## Error matrix
 
+What a reader of a package meets (no location, no connector, two matches, a missing field, a retired
+package, a contradiction, a discount, a bespoke offer) is delivered in `commercial-offerings.md`,
+steps 1 to 6 and *When it goes wrong*. The rest:
+
 | Failure | Detected by | Response | Fallback |
 |---|---|---|---|
-| Location unknown | step 2 | ask where, or for the document | no answer: stop |
-| No connector | tool absent | ask for a paste | none: stop |
-| No package named | step 1 | ask; never choose | no answer: stop |
-| Two documents match | step 4 | list; ask | no answer: stop |
-| Field missing | step 5 | name it; ask; no estimate | no answer: no draft |
-| Package retired or draft | status | say so; ask | no yes: stop |
-| Package contradicts a general rule | step 6 | stop; ask the owner | no answer: nothing written |
-| Old catalogue holds ranges | sales agent | document wins | card to the owner |
-| External skill suggests a discount | conversation | document price stands | owner decides |
-| Bespoke offer, no package | step 3 | owner prices; "no package" | no price: draft held |
-| Passage moved before C-1 | C-1 unsigned | stage 2 waits | revert the passage |
-| Citer missed | the test, link check, 3.1's list | fix in the same PR | follow-up issue |
+| Our estimate exceeds the document's price | effort check | quote the document; tell the owner | the owner decides |
 | An example trips the test | test fails | placeholders | never an allow-list entry |
-| R2 lands first in a moved passage | rebase conflict | keep R2's line (DEC-12) | the coordinator decides |
-| Coach still over 24 KB | `prose_budget` | rewrite the reason | the owner decides |
-| No bytes left (`sales-operations`) | `prose_budget` | offset in the same PR | the owner decides |
+| Document 1 or 2 lacks price, inclusions or terms at 4.1 | step 5 | ask the owner to fill it | 4.1 stays open |
+| No bytes left (`sales-conversations`: 3.7, 3.12) | `prose_budget` | offset in the same PR | the owner decides |
 | Unattended sales-agent run needs a fact | no one to ask | decision card | the deal waits |
 
 ## Risks / Trade-offs
 
-- **RISK-1** Knowledge loss: the skills lose today's package if document 1 is not placed or not
-  reachable. Likely: medium; impact: high. Mitigation: C-1, document 1 drafted from the exact moved
-  text, the ask-or-paste path.
-- **RISK-2** Collision with R2 on the coach, `proposal-writing` and `sales-method-ownership`.
-  Likely: high; impact: medium. Mitigation: the file split of DEC-12; no R2 pointer line here.
+- **RISK-1** Document 1 is not reachable. Likely: low; impact: high. Mitigation: ask or paste.
+- **RISK-2, RISK-6, RISK-7** Collisions with R2 and `generic-task-test-profiles`; two price sources.
+  Closed: both changes are archived, and the catalogue holds no price (D-10).
 - **RISK-3** The Luxembourg package never arrives. Likely: medium; impact: the EPIC cannot close.
   Mitigation: stages 1–3 deliver value alone; stage 4 parks with a hand-over note.
 - **RISK-4** The split is wrong for a later package. Likely: medium; impact: low. Accepted: rules
   are expected to grow.
 - **RISK-5** Template fields do not fit the second package. Likely: medium; impact: low. Mitigation:
   stage 4 revises fields from evidence, owner approves.
-- **RISK-6** The offer catalogue and the documents drift apart (two price sources). Likely: low
-  after D-10; impact: medium. Mitigation: D-10 removes the ranges.
-- **RISK-7** `generic-task-test-profiles` edits the same checklist and workflow and its attack
-  assumes a fixed frame. Likely: high. Agreed order: it lands first; this EPIC rebases D-4 and the
-  checklist, and "fixed frame" applies only where the package states one.
-- **RISK-8** R2's `selling-method.md` (lines 44, 65) cites the price ranges. Likely: high; impact:
-  low. Coordination item for R2 (DEC-12); not edited here.
+- **RISK-8** `selling-method.md` cites price ranges the catalogue no longer holds. Certain; impact:
+  medium. Mitigation: 3.7.
+- **RISK-9** A document may lack price or terms (D-7 left them "MISSING"). Likely: medium; impact:
+  INV-3 stays unshown. Mitigation: D-9 and 4.1's stop.
+- **RISK-10** Eleven workflow phases name this EPIC as `none_yet`; `make lint` fails if it is archived
+  while one still does. Accepted (owner, 2026-12-22): they stay as OT-1 to OT-11 of `tasks.md`, and
+  the change stays open after stage 4 until those are done.
+- **RISK-11** `docs/practice/` and the pipelines keep today's stage names. Accepted; follow-up when a
+  second package is sold (D-6).
 
 ## Open Questions
 
-Only the Luxembourg SME package's date (D-9, task 0.2). Q-1 to Q-6 answered:
-`inputs/planning-2026-12-05.md`.
+The Luxembourg SME package (D-9, task 0.2), and the assumed answers listed in
+`inputs/portfolio-review-2026-12-22.md`.

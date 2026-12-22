@@ -7,5 +7,36 @@
 2026-12-16 · order · The owner ordered this EPIC after `branch-discipline`, which derives a live EPIC's branch (DEC-5) and edits the same files · same files.
 2026-12-16 · migration · Rewritten to the lean shape (`lean-shaping-planning` D-9): the status banner moved here; Why before Appetite; parents on one line; slug anchors replaced by short ids; the DEC form · the skeletons of `plan-shapes.md`.
 2026-12-16 · order · Starts after none: `branch-discipline` was merged into `roadmap-lead`, and the owner chose that both start and the second to land rebases (`roadmap-lead` DEC-15) · the closing round of `roadmap-lead`.
+2026-12-22 · plan · The PLAN was revised against today's repository and needs a new gate run; the scores of 2026-12-16 are of the earlier PLAN. It stays, not dropped as the parked form asks, by the owner's decision to refresh and re-gate · `inputs/portfolio-review-2026-12-22.md`.
+2026-12-22 · DEC-1 · The stage line moves from the last commit before the merge to the commit of the stage's last task; assumed, to validate (OT-2) · `merge-ready.sh` refuses a merge when another file changed after the gates.
+2026-12-22 · DEC-3 · The rate counts every archive folder with a readable appetite; the start is the later of the two dates (already in D-4 of the gated PLAN); the scope is assumed, to validate (OT-2) · archived EPICs leave `roadmap.yaml`.
+2026-12-22 · A1 · Fixed: bars are tagged by position, a deferred EPIC gets no forecast, nor does one waiting for an EPIC with no end (DEC-3, assumed, OT-2); the deferred-or-waiting test keeps every assertion · halted work was drawn as live.
+2026-12-22 · A2 · Fixed: the gate date is the last passing run not later than the first stage line (DEC-1, assumed, OT-2; D-2) · a new gate during delivery hid the work before it and shrank the rate. Not covered: a change without a stage log, which has no date to compare with (RISK-1).
+2026-12-22 · A3 · Fixed: no `crit`, a sentence above the chart, a note for a past end, sizes read without bold (task 2.3, new; the living spec asks no bold) · the forecast read as a commitment. The rate is now 40 days over 197 units, 49 folders. OT-3 is open again and 2.4 waits for the owner's answer.
+2026-12-22 · A4 · Fixed: every EPIC with a date has an actual bar, a gated one on its gate day (D-3) · the success measure broke.
+2026-12-22 · A5 · Fixed: D-2 reads the last passing run line, as DEC-1 and the spec say · a later failed run erased the date.
+2026-12-22 · A6 · Fixed: 1.7 and 2.7 tell the lead to add this change's own stage line; RISK-5 says the date is the end of building · the installed skill may lack the rule.
+2026-12-22 · A7, A8 · Fixed: D-3 gives the note's condition; D-5 gives actual and planned bars distinct ids · same finding as G5 and G1. The three surplus anti-pattern rows are cut.
+2026-12-22 · gate run 4 · The six gaps are fixed: no dated line at all; a target behind an EPIC with no end, and INV-4; the target note's condition; which notes give way under 3 rated EPICs; who finds a bad log date; the "no" branch of OT-3, below. The planned bar's start rule moves from D-4 to D-3, since target bars need it. OT-3 is now asked before stage 2, as 2.1 writes types that depend on it · `evidence/clarity-gate.md`.
+
+2026-12-22 · OT-3, DEC-3 · Closed, no forecast. The owner (Eugeniu Costetchi), in the lead's question round, as the lead relayed it: "Drop the forecast: keep target and actual bars only. Tasks 2.3 and 2.4, the rate and its invariants go; the PLAN gets smaller and its largest open ambiguity closes. It can come back as its own change once there is more rate data." The list below is applied; the start rule moves to DEC-2; tasks 2.5 to 2.7 are now 2.3 to 2.5, the other ids keep their numbers. Beyond the list: `units`, `_UNITS` and their test go in 2.4, since only the relative chart used them. The lines above keep the old numbers · RISK-2, 1 day up to LARGE.
+
+### If OT-3 is answered no
+
+Applied 2026-12-22, kept as the record of what a later forecast change starts from. The planner cuts:
+
+- **EPIC:** DEC-3 and the forecast in the outline and in What Changes.
+- **`design.md`:** D-4, INV-3, RISK-2; in D-1 `units`, `deferred`, `forecast`, `rated`, `days`; D-3's notes
+  `no forecast` and `forecast end has passed`; D-5's `forecast` text, sentence and single line; `b` in
+  example 1; the `no forecast` notes in example 2, where `d` and `e` stay; INV-4's test moves to 2.2; the
+  `forecast` assertion in D-9.
+- **`tasks.md`:** 2.3, 2.4, OT-3; the forecast EPIC in the pinned text of 2.5.
+- **`specs/roadmap-dates/spec.md`:** every forecast sentence; the scenarios "A forecast after a
+  dependency", "Too few archived EPICs" and "An archived EPIC the roadmap no longer lists"; in "A deferred
+  EPIC and the one that waits for it", all but the bar that is not marked active.
+
+What stays: D-3's start rule, for target bars (DEC-2), where an end is then an archive date or a `target`;
+`newest`, still over every archive folder; both `target` notes; INV-4. An EPIC without a target has only
+its actual bar, or the line `not drawn`.
 
 ## Delivery decisions

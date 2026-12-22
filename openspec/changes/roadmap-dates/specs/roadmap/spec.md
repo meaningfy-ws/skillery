@@ -1,11 +1,11 @@
 ## MODIFIED Requirements
 
 ### Requirement: The roadmap is one hand-edited file with a schema
-The repository SHALL keep its roadmap in `openspec/roadmap.yaml`: initiatives, each with an id, a
+The repository SHALL keep its roadmap in `openspec/roadmap.yaml`: an optional `repository`, the
+shared priority `groups`, optional `issues`, and initiatives, each with an id, a
 title, optional `group` and `notes`, and its EPICs; each EPIC with an id, `starts_after` (EPIC ids)
-and optional `group`, `appetite`, `target` (a `YYYY-MM-DD` date) and `summary`; an EPIC with no proposal
-title SHALL have a `summary`. The
-file SHALL meet `openspec/schemas/roadmap-schema.yaml`, a JSON Schema written in YAML and checked
+and optional `group`, `appetite`, `target` (a `YYYY-MM-DD` date, quoted or not) and `summary`; an EPIC
+with no proposal title SHALL have a `summary`. The file SHALL meet `openspec/schemas/roadmap-schema.yaml`, a JSON Schema written in YAML and checked
 with `jsonschema` (X-11), which allows no other key, so no position, score, branch or actual date
 can be typed; `target` is the one date the file may hold, typed by the owner (roadmap-dates DEC-2,
 DEC-5, DEC-7). Ids SHALL be unique, every `starts_after` id SHALL name an EPIC of the file, and the

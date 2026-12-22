@@ -1,4 +1,4 @@
-> Derives from: the EPIC `commercial-portfolio` (`proposal.md`), DEC-1 to DEC-14; the how is in `design.md`. Four stages, each one pull request into develop; stage 0 is the owner's, no PR. The stage 1 drift note and the delivery decisions are in `evidence/decisions-log.md`.
+> Derives from: the EPIC `commercial-portfolio` (`proposal.md`), DEC-1 to DEC-15; the how is in `design.md`. Four stages, each one pull request into develop; stage 0 is the owner's, no PR. The stage 1 drift note and the delivery decisions are in `evidence/decisions-log.md`.
 
 ## 0. Owner inputs (no PR)
 
@@ -32,28 +32,91 @@
 - [x] 3.4 Offer catalogue to portfolio index (D-10, DEC-13): `offer-catalogue.example.md`, `configuration.md`, `docs/environment/sales-agent.md` and every other reader of the ranges; unattended runs raise a decision card (D-11 #4, #10); `selling-method.md` is R2's, not edited (RISK-8). Spec: "The offer catalogue indexes the portfolio".
 - [x] 3.5 CHANGELOG line for the installer; Quick Start worked example in `commercial-offerings.md` (D-1).
 - [ ] 3.6 Reword what the shallow depth feeds · D-6 · #603 · small 0
-  Files: `docs/practice/ai-coding/build-lifecycle.md` (lines 37, 102).
-  Steps: apply the delta `specs/build-lifecycle/spec.md`; `make lint`.
-  Keep: the `engagement-lifecycle.md` citation; `openspec/specs/`.
-  Done when: the doc names no package's stage as what the shallow depth feeds.
+  Files: `docs/practice/ai-coding/build-lifecycle.md`: the first item of the PROJECT tier.
+  Steps: use the delta's words, "the paid decision stage of the package in hand", for what the shallow depth feeds and what the deep depth is handed off from.
+  Keep: the diagram's `REQ` node (it names no package's stage); the `engagement-lifecycle.md` citation; `openspec/specs/` (changes at archive, which closes #603).
+  Done when: that item does not contain "Proof of Value".
+- [ ] 3.7 Take the price from the package document in the selling method and the `offer` phase (assumed) · D-10 · DEC-13 · DEC-14 · small 8
+  Files: `skills/sales-conversations/references/selling-method.md`; `skills/sales-operations/assets/workflows/sales.workflow.json`.
+  Steps: replace passages 1 to 6 of `inputs/price-texts-2026-12-22.md`; `make bundles`.
+  Keep: "never discount"; the phase's `enter`, `loads` and SoW criterion; the prose budget.
+  Done when: the texts are in; "approved ranges", "approved price ranges" and "no estimate behind it" are gone; the navigator tests pass.
+- [ ] 3.8 Name the package's paid stage, not the Proof of Value, as what the coach proposes (assumed) · D-6 · DEC-6 · small 6
+  Files: `presales-discovery.md`, `question-bank.md`, `semantic-consulting-domain.md` in `skills/semantic-consulting-coach/references/`.
+  Steps: replace passages 24 to 27 of `inputs/price-texts-2026-12-22.md`; `make bundles`.
+  Keep: the free→paid boundary and the questions' intent.
+  Done when: none of the three contains "Proof of Value" or "Decision Package". Spec: "A file presents one package as the offer".
+- [ ] 3.9 Correct who owns the price and the ladder in `sales-qualification` (assumed) · D-6 · D-10 · small 6
+  Files: `SKILL.md`, `references/value-equation.md`, `references/five-ps.md` in `skills/sales-qualification/`.
+  Steps: replace passages 7 to 12 of `inputs/price-texts-2026-12-22.md`; `make bundles`.
+  Keep: guarantees and bonuses *ask first*.
+  Done when: the texts are in, and none of the three contains "discovery workshop".
+- [ ] 3.12 The same in the other sales skills (assumed) · D-6 · D-10 · small 4
+  Files: `skills/sales-conversations/SKILL.md`, `skills/sales-pipeline-custody/SKILL.md`, `skills/sales-accounts/references/customer-success.md`.
+  Steps: replace passages 13 to 16 of the same file; `make bundles`.
+  Keep: the Odoo tags and pipeline stages (No-go); the prose budget of `sales-conversations`.
+  Done when: no file under `skills/sales-*` gives the price to `estimation`, or the ladder to `engagement-lifecycle` or `sales-pipeline-custody`.
+- [ ] 3.10 Let the proposal writer and the lifecycle follow the document's price (assumed) · D-3 · D-10 · DEC-6 · small 8
+  Files: `agents/proposal-writer.md`, `tests/features/agents/proposal-writer.feature`, `skills/semantic-consulting-coach/references/engagement-lifecycle.md`.
+  Steps: feature first, then passages 17 to 23 of `inputs/price-texts-2026-12-22.md`: an estimate comes back only in D-3's three cases, and no price is refused for being below it; `make bundles`.
+  Keep: the agent's other refusals; the safeguards.
+  Done when: the texts are in, and the feature quotes a document price below our estimate as the document states it.
+- [ ] 3.11 Record the failure case, then the CHANGELOG line · D-8 · D-10 · small 0
+  Files: `tests/features/commercial-portfolio.feature`; `evidence/failure-case-price-source.md`; `CHANGELOG.md`.
+  Steps: add the two `@manual` scenarios of `inputs/price-texts-2026-12-22.md`; before 3.7, run the first with `proposal-writer` and `selling-method.md` as they are; record the prompt, the output and the expected output; repeat after 3.12; add the installer's line.
+  Done when: the file holds both runs and the second ends as the scenario is written. If the first run does not fail, record that and cite the contradicting texts.
 
 ## 4. Two packages hold (PR 4; waits on 0.2)
 
-- [ ] 4.1 Run `proposal-writing` with document 1, then with the Luxembourg SME package; record per run the fields present or missing, the cited sources and the verdict in `evidence/acceptance.md`, no package content (D-9). Scenarios: all of `commercial-portfolio`, the `@manual` scenarios of 1.7 (INV-3).
-- [ ] 4.2 Run `decision-package` against document 1 (it names the Decision Package) and against a package that names no decision deliverable: the Luxembourg package if it names none, otherwise a placeholder package built from the template and kept in the scratchpad (D-5, D-9); record the verdicts.
-- [ ] 4.3 Propose template field changes from 4.1 and 4.2; the owner approves; update `offering-template.md` (D-1; RISK-5).
-- [ ] 4.4 Acceptance demo to the owner; `make validate` green; hand-over note (D-9).
+- [ ] 4.1 Run `proposal-writing` with document 1, then with the Luxembourg SME package · D-9 · INV-3
+  Files: `evidence/acceptance.md`.
+  Steps: check that both documents state price, what is included and terms; one missing: ask the owner and stop, the task stays open (RISK-9). Run both; then the four refusal scenarios of `tests/features/commercial-portfolio.feature` (terms, price, free deliverable, unknown place) on a placeholder package.
+  Keep: D-9's record rule: "document 1" and "document 2", never a package's name, date or content; drafts stay in the scratchpad.
+  Done when: both packages gave a full draft with every commercial fact cited, and each refusal scenario ended as it is written: six passes recorded. A refusal of a real package, or any fail, leaves the task open.
+- [ ] 4.2 Run `decision-package` with and without a decision deliverable · D-5 · D-9
+  Files: `evidence/acceptance.md`.
+  Steps: run document 1 (it names a deliverable); then document 2 if it names none, else a placeholder package.
+  Done when: the first run produces the deliverable, the second declines, both recorded as passes under D-9's rule.
+- [ ] 4.3 Propose template field changes from 4.1 and 4.2 · D-1 · RISK-5
+  Files: `offering-template.md` and `commercial-offerings.md` (step 5, if a required field changes) of the coach; `tests/test_no_package_facts.py` (if the number of fields changes).
+  Steps: list each field that did not fit; propose the change to the owner; apply what is approved; `make bundles`.
+  Done when: the owner approved each change, or the record says none is needed.
+- [ ] 4.4 Acceptance demo to the owner · D-9
+  Files: `evidence/acceptance.md`; `handover.md`.
+  Steps: show the runs; `make validate`; hand-over note, with the open todos below.
+  Done when: the owner's verdict is in `evidence/acceptance.md`.
+
+## Open todos
+
+DEFERRED 2026-12-22 by owner decision: the `none_yet` opponent placeholders stay in this EPIC, outside stages 3 and 4. Resumes when the owner asks for opponents (assumed). Each todo: name the phase's opponent in place of `none_yet`. Until all are done, this change is not archived (RISK-10).
+
+In `skills/sales-operations/assets/workflows/sales.workflow.json`:
+
+- [ ] OT-1 phase `research`
+- [ ] OT-2 phase `meet`
+- [ ] OT-3 phase `offer`
+- [ ] OT-4 phase `pipeline`
+
+In `skills/contract-practice/assets/workflows/contract.workflow.json`:
+
+- [ ] OT-5 phase `intake`
+- [ ] OT-6 phase `draft`
+- [ ] OT-7 phase `align`
+- [ ] OT-8 phase `review`
+- [ ] OT-9 phase `negotiate`
+- [ ] OT-10 phase `sign`
+- [ ] OT-11 phase `harvest`
 
 ## Roadmap
 
 - [x] 0.1 · [ ] 0.2
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7
 - [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6
-- [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [ ] 3.6
+- [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8 · [ ] 3.9 · [ ] 3.10 · [ ] 3.11 · [ ] 3.12
 - [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
 
-1.2 to 1.4 and 1.7 can run in parallel; 1.5 needs D-2 only. Stage 3 may start in parallel with 2.2 and 2.3 once 2.1 lands.
+3.6 to 3.12 need nothing from the owner's package and go in one pull request: the first run of 3.11, then 3.6 to 3.10 and 3.12 (no shared file), then the rest of 3.11; `make lint` after each. Stage 4 runs in order, after them and 0.2.
 
 ## Verification
 
-`make validate` green per PR (the no-package-facts test for INV-1, INV-2; probes; links; inventory; bundles); `openspec validate --strict` per PR; stage 4's recorded runs prove the scenarios of 1.7 and INV-3; the clarity gate ≥ 9/10 on this pair before stage 1.
+`make validate` (INV-1, INV-2) and `openspec validate --strict` per PR; 4.1's six passes prove INV-3; the clarity gate ≥ 9/10 on this pair before 3.6.

@@ -1,23 +1,18 @@
 # EPIC: use-case-requirements — the use case is the requirement
 
-**Parked:** 2026-12-21. Resumes when `architecture-records` is archived.
-
 **Parents:** seed `inputs/seeds/handover-living-specification.md` statement 3, LS 10 and its fallback; `inputs/seeds/handover-modelling-architecture.md` rule 2 of form; `inputs/seeds/session-brief.md`
-**Starts after:** `living-specification` archived, `architecture-records` archived. Shares `skills/architecture/` with both and the fixture project of `architecture-records` task 1.2 with `source-changes` and `generated-views`: the second to land rebases and offsets its own bytes.
+**Starts after:** `living-specification` archived, `architecture-records` archived. Shares the fixture project, `Makefile.tmpl`, `scaffold.sh` and `tiers.tsv` with `source-changes` and `generated-views`: the second to land rebases and offsets its own bytes.
 
 ## Why
 
 In a scaffolded project, behaviour is written three times by hand: White and Blue use cases
-(`architecture`, `use-cases-cockburn.md`), OpenSpec spec files `openspec/specs/README.md` calls
-"THE TRUTH", and the functional table and use case skeleton of `requirements/index.adoc`. The owner
-reads only the use cases (LS handover). The three copies are the recorded failure (DEC-7).
+(`architecture`, `use-cases-cockburn.md`), OpenSpec spec files the scaffolded
+`openspec/specs/README.md` calls "THE TRUTH", and the functional table and use case skeleton of
+`requirements/index.adoc`. The owner reads only the use cases (LS handover).
 
 ## Appetite
 
-**LARGE.** One reference, its two templates, three skills, one scaffold template and a scaffold
-step, the fixture project's use case files, and one of two ways for OpenSpec to reach the use
-cases, chosen by a spike. Was MEDIUM until the owner's ruling of 2026-12-21 moved the use cases to
-`architecture/use-cases/` and added the spike and the scaffold step.
+**LARGE.** Five skills, the scaffold, the fixture project, and a projection.
 
 ## Kind
 
@@ -25,80 +20,79 @@ general: none of the three defined kinds.
 
 ## Solution outline
 
-- A use case is `architecture/use-cases/<white-name-kebab>/spec.md`, in OpenSpec's compact form: the
-  one file the owner reads (DEC-1).
-- `openspec/specs/` is never written by hand: a spike first tries to generate it from the use cases
-  and to merge a change back into them; if that fails, `openspec/specs` is a relative link to the
-  use case folder (DEC-13).
-- A use case has a row in `use-cases.csv` whose `file` names it; each scenario carries an id that
-  features, tests and pages cite.
-- The requirements page stops repeating the use cases; `spec-stewardship` names them.
+- A use case is one Markdown file, the one the owner reads (DEC-1), with a row that names it; each
+  scenario carries an id that features, tests and pages cite.
+- `openspec/specs/` is generated from it, and an archived change is brought back into it (DEC-13).
+- The requirements page stops repeating the use cases; the skills name their home.
 
-**The costs, in plain words.** Use cases become Markdown, not AsciiDoc; both templates are
-rewritten; OpenSpec sees the use cases only through a generated copy or a link, and a project with
-hand-written specs keeps them until it moves them by hand.
+**The costs, in plain words.** Use cases become Markdown, not AsciiDoc; OpenSpec sees them only
+through a generated, committed copy, and an archive takes one more command; a project with
+hand-written specs keeps them until it moves them by hand, and its `make check-setup` reports the
+new scaffold files as missing until then.
 
 ## Success measure
 
 - **One copy.** Input: the scaffold templates and the `architecture` templates. Baseline: 3 hand-written
   homes of behaviour (above). Target: 1, the use case file. Not by: a second hand-written file, or
   deleting the non-functional table.
-- **OpenSpec still works.** Input: the fixture project of `architecture-records` task 1.2, extended
+- **OpenSpec still works.** Input: the fixture project `tests/fixtures/sample-project/`, extended
   here, with the pinned OpenSpec 1.4.1. Baseline: no test runs OpenSpec on a use case. Target: strict
   validation and an archive that ends in the use case file pass, and every use case has its row.
   Not by: a wrapper script around OpenSpec.
 
 ## Demo
 
-`pytest tests/test_use_case_spec.py -v` shows a use case file under `architecture/use-cases/`
-passing strict validation through `openspec/specs`, a change's new extension merged into it at
-archive, and each use case id with its `use-cases.csv` row.
+`pytest tests/test_use_case_spec.py -v` (created here) shows a use case file passing strict validation
+through `openspec/specs`, a change's new extension merged into it at archive, and each id with its row.
 
 ## Key decisions
 
 DEC-1, DEC-6, DEC-10, DEC-12 and DEC-13 follow the owner's ruling of 2026-12-21 (the EPICs follow
-the handovers), which supersedes round 2's R-A of 2026-12-20 (`evidence/decisions-log.md`). DEC-4
-and DEC-5: owner, 2026-12-20 (R-A, R-E). The detail that makes them buildable is a planner choice,
-logged there. The rest: main session defaults shown to the owner (`inputs/qa.md`).
+the handovers); DEC-4 and DEC-5: owner, 2026-12-20; the rest: main session defaults shown to the
+owner (`inputs/qa.md`).
 
 - **DEC-1** The use case's one home is `architecture/use-cases/<white-name-kebab>/spec.md`
-  (`architecture-records` DEC-1); nothing in `openspec/specs/` is written by hand. Because: LS
-  statement 3 and "One folder" (L19, L228-247, L305). So: the row's `file` names that path.
+  (`architecture-records` DEC-1); no use case is written by hand in `openspec/specs/`. Because: LS
+  statement 3 and "One folder". So: the row's `file` names that path; no scaffold template calls
+  the copy the truth.
 - **DEC-2** Compact form: a SHALL guarantee line and a metadata line, then scenarios; context in
   `## Purpose`. Because: it passes OpenSpec 1.4.1 and 2.4.1 and keeps every testable rule in a delta.
-  So: a Purpose edit is outside deltas and a guard finding a decision line lifts.
+  So: a Purpose edit is outside every delta.
 - **DEC-3** A scenario identifier is `<UC id>.<key>`, e.g. `UC-W1.E2a`; never reused. Steps are
   never renumbered: an inserted step takes the next unused number. Because: it reuses Cockburn's step key the owner reads.
 - **DEC-4** One folder per White use case, holding the White requirement and its Blue ones, each header
   led by its use case id.
 - **DEC-5** Starts after both EPICs of the header archived. Because: the row
-  needs the tables and the fixture project. So: nothing provisional ships.
-- **DEC-6** The integrity guard is not changed here: kind 4's `openspec/specs/*` does not see a use
-  case edit (git records the real path, spike probe 8); `source-changes` watches `architecture/`.
-- **DEC-7** The failure case is the three copies (Why); the owner's account is the reason.
+  needs the tables and the fixture project.
+- **DEC-6** The integrity guard is not changed here: `check_test_integrity.py` sees an edit of a use
+  case only through its copy in `openspec/specs/`, until `source-changes` watches `architecture/`.
+- **DEC-7** The failure case is the three copies (Why), on the owner's account.
 - **DEC-8** Proof is pytest on the fixture project with the pinned OpenSpec through `npx`, skipped when `npx` is
   absent, plus text tests; no paid scenario run, a recorded skip (`docs/development/README.md#9-definition-of-done`).
 - **DEC-9** `requirements/index.adoc` loses its functional table and use case skeleton for one pointer
-  to the use cases; the non-functional table stays (drivers are `architecture-records`').
+  to the use cases; the non-functional table stays (drivers are `architecture-records`'). So: the
+  architecture index page, whose Services row links `UC-1` to that skeleton, cites `UC-W1` instead
+  (assumed: a consequence, not new scope).
 - **DEC-10** `spec-stewardship` states that the use cases in `architecture/use-cases/` are the
   behaviour it cares for, `openspec/specs/` their projection, that a change adding a use case adds
   its planned row, and that its archive replaces OpenSpec's placeholder title and Purpose. So:
-  `living-specification`'s table of homes names that home, offset in its body cap.
+  `living-specification`'s table of homes names that home, within its body cap.
 - **DEC-11** Every byte added to `architecture` is offset in the same skill; no `over_budget` entry.
 - **DEC-12** Level and primary actor stay in the use case file; what a Blue use case refines is its
-  row's `refines` (`architecture-records` DEC-2); `use-cases.csv` keeps one row per use case id,
-  White and Blue. Because: one home per fact. So: a new use case adds its row.
-- **DEC-13** Spike first: can `make specs-project` generate `openspec/specs/` from the
-  use cases, and can a change archived there end in the use case file? Pass: LS 10's test (one use
-  case, two extensions: one requirement, three scenarios, strict validation; a hand-edited copy
-  fails the freshness check) and the merge back; the projection is built. Fail: LS L220's fallback,
-  `openspec/specs` a relative link to `../architecture/use-cases` (the form an earlier plan of
-  this EPIC gated); the link is built. The lead follows the verdict; nobody is asked.
+  row's `refines` (`architecture-records` DEC-2); every use case id, White and Blue, has its row in
+  `use-cases.csv`, at most one present and one not present (`architecture-records` DEC-14). Because:
+  one home per fact. So: a project's first use case creates the table, which the scaffold does not ship.
+- **DEC-13** `openspec/specs/` is a projection: `make specs-project` copies each use case under a
+  marker line, `make check-specs` fails on a copy that is not fresh, `make specs-absorb` writes an
+  archived change back to its use case (all created here). Not: LS 10's
+  fallback, `openspec/specs` as a link. Because: the spike passed LS 10's test and the merge back
+  (`evidence/spike-projection.md`). So: when both sides changed, the command refuses.
 
 ## Rabbit-holes
 
 Migrating a project's existing AsciiDoc catalogue or hand-written specs; checking scenario ids or
-rows in projects by a script; making Antora render Markdown; a projection that changes the text.
+rows in projects by a script; making Antora render Markdown; a projection that changes the text;
+pytest markers beyond what a tagged feature needs to pass the scaffold's gates.
 
 ## No-gos
 
@@ -112,18 +106,22 @@ rows in projects by a script; making Antora render Markdown; a projection that c
 
 ## What Changes
 
-The skills, templates, scaffold and tests the PLAN names; `CHANGELOG.md`.
+- `architecture`: the use case step, its reference, both templates.
+- `bdd-gherkin`, `spec-stewardship`, `living-specification`: wording (DEC-3, DEC-10).
+- `project-setup`: two pages (DEC-9), the tag hook, the projection, and five templates that call
+  `openspec/specs/` the truth (DEC-1); one row of `assurance-profile`'s `tiers.tsv`.
+- Fixture project, tests, `CHANGELOG.md`. Files per task: `tasks.md`.
 
 ## Capabilities
 
 ### New Capabilities
-- `use-case-requirements`: the use case file and its home, how OpenSpec reaches it, its ids and
-  row, and its neighbours' wording.
+- `use-case-requirements`: the use case file, how OpenSpec reaches it, its ids, row and neighbours.
 
 ### Modified Capabilities
 - `living-specification`: the table of homes names `architecture/use-cases/` as the home of use
-  cases and `openspec/specs/` as their projection.
+  cases, and `openspec/specs/` as their projection and the home of specs without one.
 
 ## Impact
 
-New projects write use cases in `architecture/use-cases/`; `openspec/specs` is generated or linked.
+New projects at Standard and Critical, and documentation-only ones, generate and check
+`openspec/specs/`; Script has no `openspec/`.
