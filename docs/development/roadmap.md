@@ -38,14 +38,17 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 - 2026-12-21 (owner): `product-discovery` shaped from the owner's request; it joins this initiative because it adds a record kind to `architecture-records` and reads the model as example instances. Placement is open question 7 of its proposal.
 - 2026-12-21 (owner): the PLAN of `source-changes` is dropped under P-0017 (parked form; in git at `10294e05`). `rules-to-checks` keeps its PLAN as an owner exception: its one predecessor, `port-contract-tests`, is ready to build. The seven open questions of `product-discovery` are answered as assumed.
 - 2026-12-22 (owner): P-0017 is overridden for the portfolio review of this day, and this note supersedes the "PLAN dropped" parts of the two 2026-12-21 notes: `use-case-requirements`, `source-changes`, `generated-views` and `product-discovery` are re-shaped and each gets a PLAN now, before its predecessors are archived. The spike of `use-case-requirements` passed, so `openspec/specs/` is a projection and the link alternative is gone. `architecture-records` was archived on this day.
+- 2026-12-22 (owner): `architecture-coverage` and `artefact-governance` are shaped and planned; `source-changes`, `generated-views` and `product-discovery` are amended to agree with them, each re-gated (self-scored by the planner). No 4.7.0 release before `architecture-coverage` is merged. `generated-views` now also starts after `architecture-coverage`, `product-discovery` and `artefact-governance`, for three of its tasks (assumed by the planner, its DEC-12).
 
 ### Normal priority EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
 | 4 | [`source-changes`](../../openspec/changes/source-changes/proposal.md) | — | `architecture-records`, `use-case-requirements`, `integrity-guard`, `conformance-and-drift` | gated 9.1 | — | A change edits the source on its branch: planned rows name the change, one archive step makes them present, the guard watches `architecture/`, and the model moves into it. |
-| 5 | [`generated-views`](../../openspec/changes/generated-views/proposal.md) | — | `architecture-records`, `use-case-requirements`, `source-changes` | gated 9.1 | — | Views generated from the source: the use cases of `architecture/use-cases/` in the docs site, the import contracts from the components table, and the wider query set over the records' RDF (MA 7). |
+| 5 | [`generated-views`](../../openspec/changes/generated-views/proposal.md) | — | `architecture-records`, `use-case-requirements`, `source-changes`, `architecture-coverage`, `product-discovery`, `artefact-governance` | gated 9.1 | — | Views generated from the source: the use cases of `architecture/use-cases/` in the docs site, the import contracts from the components table, and the wider query set over the records' RDF (MA 7). |
 | 3 | [`product-discovery`](../../openspec/changes/product-discovery/proposal.md) | — | `architecture-records` | gated 9.0 | — | The business user's front end in one new skill: a brainstorm, a live React prototype on the model's example instances with three gates, screen records, and a seed for `epic-planning`. |
+| 3 | [`architecture-coverage`](../../openspec/changes/architecture-coverage/proposal.md) | — | `architecture-records` | planned | — | Four needs the records did not cover, found against the twelve arc42 sections: deployment nodes, stakeholders, risks with debt and threats, and rules that guard a contract. |
+| 4 | [`artefact-governance`](../../openspec/changes/artefact-governance/proposal.md) | — | `architecture-records`, `assurance-profile`, `conformance-and-drift` | gated 9.1 | — | One registry of the architecture artefacts: who writes each, in which phase, what derives it and which check guards it; model freshness, a checked read-back of the page, and the architecture checks in CI. |
 
 ### Implemented EPICs
 
@@ -108,16 +111,18 @@ flowchart LR
     n10["source-changes<br/>gated 9.1"]
     n11["generated-views<br/>gated 9.1"]
     n12["product-discovery<br/>gated 9.0"]
+    n13["architecture-coverage<br/>planned"]
+    n14["artefact-governance<br/>gated 9.1"]
   end
   subgraph g2["Other open changes"]
-    n13["roadmap-dates<br/>gated 9.2"]
-    n14["commercial-portfolio<br/>delivering stage 1 of 5"]
+    n15["roadmap-dates<br/>gated 9.2"]
+    n16["commercial-portfolio<br/>delivering stage 1 of 5"]
   end
   subgraph g3["Deferred while development is halted"]
-    n15["reference-graph<br/>candidate"]
-    n16["template-split<br/>candidate"]
-    n17["vault-lifecycle-method<br/>candidate"]
-    n18["invariant-trace<br/>candidate"]
+    n17["reference-graph<br/>candidate"]
+    n18["template-split<br/>candidate"]
+    n19["vault-lifecycle-method<br/>candidate"]
+    n20["invariant-trace<br/>candidate"]
   end
   n0 --> n1
   n0 --> n2
@@ -136,8 +141,15 @@ flowchart LR
   n8 --> n11
   n9 --> n11
   n10 --> n11
+  n13 --> n11
+  n12 --> n11
+  n14 --> n11
   n8 --> n12
-  n4 --> n18
+  n8 --> n13
+  n8 --> n14
+  n0 --> n14
+  n3 --> n14
+  n4 --> n20
 ```
 
 ## Relative appetite
@@ -165,12 +177,14 @@ gantt
   source-changes · gated 9.1 :t10, 604800, 1d
   generated-views · gated 9.1 :t11, 691200, 1d
   product-discovery · gated 9.0 :t12, 172800, 1d
+  architecture-coverage · planned :t13, 172800, 1d
+  artefact-governance · gated 9.1 :t14, 432000, 1d
   section Other open changes
-  roadmap-dates · gated 9.2 :t13, 0, 3d
-  commercial-portfolio · delivering stage 1 of 5 :active, t14, 0, 5d
+  roadmap-dates · gated 9.2 :t15, 0, 3d
+  commercial-portfolio · delivering stage 1 of 5 :active, t16, 0, 5d
   section Deferred while development is halted
-  reference-graph · candidate :t15, 0, 1d
-  template-split · candidate :t16, 0, 5d
-  vault-lifecycle-method · candidate :t17, 0, 3d
-  invariant-trace · candidate :t18, 432000, 2d
+  reference-graph · candidate :t17, 0, 1d
+  template-split · candidate :t18, 0, 5d
+  vault-lifecycle-method · candidate :t19, 0, 3d
+  invariant-trace · candidate :t20, 432000, 2d
 ```
