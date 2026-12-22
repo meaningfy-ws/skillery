@@ -1,6 +1,7 @@
 """Tests of the integrity guard template (integrity-guard tasks 1.1 and 1.2): fixture git
 repositories in tmp_path, the script run as `python3 S`, as TC-07."""
 import importlib.util
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -99,17 +100,36 @@ def test_decision_line_in_a_commit_message_lifts(tmp_path):
         0, ["features/a.feature:1: scenario or spec changed: lifted by D-3"], "")
 
 
-def test_decision_in_open_change_log_lifts_but_archive_does_not(tmp_path):
-    make_repo(tmp_path, {"features/a.feature": "Feature: a\n"})
-    commit(tmp_path, "edit", {
-        "features/a.feature": "Feature: b\n",
-        "openspec/changes/archive/old/design.md": "D-9 features/a.feature\n"})
+def test_decision_in_change_archived_before_base_does_not_lift(tmp_path):
+    make_repo(tmp_path, {"features/a.feature": "Feature: a\n",
+                         "openspec/changes/archive/old/design.md": "D-9 features/a.feature\n"})
+    commit(tmp_path, "edit", {"features/a.feature": "Feature: b\n"})
     assert run(tmp_path, "develop")[0] == 1
     Path(tmp_path, "openspec/changes/x/evidence").mkdir(parents=True)
     Path(tmp_path, "openspec/changes/x/evidence/decisions-log.md").write_text(
         "D-3 · features/a.feature: merged\n", encoding="utf-8")
     code, out, _ = run(tmp_path, "develop")
     assert (code, out[0]) == (0, "features/a.feature:1: scenario or spec changed: lifted by D-3")
+
+
+FIXTURE = Path(__file__).resolve().parent / "fixtures/sample-project"
+
+
+def sample_repo(tmp_path, files=None):
+    """A git copy of the fixture project (D-9) plus files, committed on develop; on branch feature."""
+    shutil.copytree(FIXTURE, tmp_path, dirs_exist_ok=True)
+    return make_repo(tmp_path, {"README.md": "x\n", **(files or {})})
+
+
+@pytest.mark.parametrize("name", ["design.md", "evidence/decisions-log.md"])
+@pytest.mark.parametrize("path", [".importlinter", "openspec/specs/a/spec.md"])
+def test_archived_on_branch_lifts(tmp_path, name, path):
+    sample_repo(tmp_path, {path: "a\n"})
+    commit(tmp_path, "archive", {path: "b\n",
+                                 f"openspec/changes/archive/2026-12-22-x/{name}": f"D-1 {path}\n"})
+    code, out, _ = run(tmp_path, "develop")
+    assert code == 0
+    assert out[0].startswith(f"{path}:1: ") and out[0].endswith(": lifted by D-1")
 
 
 def test_unlifted_finding_says_no_decision_line(tmp_path):

@@ -5,8 +5,9 @@
 
 Compares the working tree (untracked files included) with the merge base of HEAD and BASE
 (default develop). Prints `file:line: what: reason` per finding; a finding is lifted when a commit
-message since the merge base or an open change's design.md or evidence/decisions-log.md holds a
-line with a decision id (DEC-n, D-n or ADR-n) and the finding's path.
+message since the merge base, an open change's design.md or evidence/decisions-log.md, or one of
+those files of a change the branch archived holds a line with a decision id (DEC-n, D-n or ADR-n)
+and the finding's path.
 Exit codes: 0 clean or all lifted, 1 an unlifted finding, 2 the repository cannot be read.
 """
 import ast
@@ -28,6 +29,7 @@ SKIP = re.compile(r"\b(skip|skipif|xfail|quarantine)\b")
 LINK = re.compile(r"/issues/\d+|#\d+")
 RANK = {"off": 0, "advisory": 1, "enforced": 2}
 PROFILE = "quality-profile.toml"
+ARCHIVE = "openspec/changes/archive"
 REGISTRY = "scripts/quality/assurance-tiers.tsv"
 CONTRACTS = ("require", "ensure", "invariant", "model_validator", "field_validator")
 SUPPRESSIONS = ("# noqa", "# type: ignore", "# pragma: no cover", "# nosemgrep", "# fermut: ignore")
@@ -233,8 +235,32 @@ def git(*args, check=True):
     return done
 
 
+def decision_lines(top, mb):
+    """Return (own, all) lines that can lift. Own: the commit messages since the merge base, the lines
+    the branch added to an open change's files, and both files of each change it archived. All: own
+    plus both files of every open change."""
+    own = git("log", "--reverse", "--format=%B", f"{mb}..HEAD").stdout.decode(errors="replace").splitlines()
+    opened = []
+    old_archive = set(git("ls-tree", "-d", "--name-only", "-z", mb, "--", f"{ARCHIVE}/")
+                      .stdout.decode(errors="replace").split("\0"))
+    for name in ("design.md", "evidence/decisions-log.md"):
+        for p in sorted(top.glob(f"openspec/changes/*/{name}")):
+            path = p.relative_to(top).as_posix()
+            if "archive" in p.relative_to(top).parts:
+                continue
+            text = p.read_text(encoding="utf-8", errors="replace")
+            shown = git("show", f"{mb}:{path}", check=False)
+            opened += text.splitlines()
+            own += [line for _n, line in added(shown.stdout.decode(errors="replace"), text)]
+        for p in sorted(top.glob(f"{ARCHIVE}/*/{name}")):
+            if f"{ARCHIVE}/{p.relative_to(top).parts[3]}" not in old_archive:
+                own += p.read_text(encoding="utf-8", errors="replace").splitlines()
+    return own, own + opened
+
+
 def read(base):
-    """Return (found, decision lines); found is [(path, line, what)] sorted by path, then line."""
+    """Return (found, own lines, all lines, suppressions); found is [(path, line, what)] sorted by
+    path, then line."""
     if git("rev-parse", "--show-toplevel", check=False).returncode:
         raise Unreadable("cannot read: not a git repository")
     top = Path(git("rev-parse", "--show-toplevel").stdout.decode().strip())
@@ -256,18 +282,13 @@ def read(base):
             raise Unreadable(f"cannot read: {path}: {error}") from error
         found += [(path, *item) for item in findings(path, old, new, registry)]
         count += suppressions(old, new)
-    lines = git("log", "--reverse", "--format=%B", f"{mb}..HEAD").stdout.decode(errors="replace").splitlines()
-    for name in ("design.md", "evidence/decisions-log.md"):
-        for p in sorted(top.glob(f"openspec/changes/*/{name}")):
-            if "archive" not in p.relative_to(top).parts:
-                lines += p.read_text(encoding="utf-8", errors="replace").splitlines()
-    return found, lines, count
+    return (found, *decision_lines(top, mb), count)
 
 
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     try:
-        found, lines, count = read(args[0] if args else DEFAULT_BASE)
+        found, _own, lines, count = read(args[0] if args else DEFAULT_BASE)
     except Unreadable as error:
         print(error, file=sys.stderr)
         return 2

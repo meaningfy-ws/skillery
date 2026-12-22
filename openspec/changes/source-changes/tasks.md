@@ -18,7 +18,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
 
 ## 1. The guard
 
-- [ ] 1.1 Read the branch's own lines · D-3 · DEC-4 · small 20
+- [x] 1.1 Read the branch's own lines · D-3 · DEC-4 · small 20
   Files: `G`, `TG`
   Steps: `test_archived_on_branch_lifts` (its `design.md`, then its log, each lift a finding on
   `.importlinter` and on `openspec/specs/a/spec.md`); rename and change the old archive test as D-9
