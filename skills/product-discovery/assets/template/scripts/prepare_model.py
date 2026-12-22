@@ -45,6 +45,29 @@ def read_instances(path: Path, name: str) -> object:
         raise cannot_read(name) from error
 
 
+def drop_blanks(view, target: str, value: object) -> object:
+    """Leave out blank optional values: a ``null`` fails the type check far from its instance."""
+    if isinstance(value, list):
+        return [drop_blanks(view, target, item) for item in value]
+    if not isinstance(value, dict) or target not in view.all_classes():
+        return value
+    from linkml_runtime.utils.formatutils import underscore
+
+    slots = {underscore(slot.alias or slot.name): slot for slot in view.class_induced_slots(target)}
+    kept = {}
+    for key, item in value.items():
+        slot = slots.get(key)
+        if slot is not None:
+            if item is None and not (slot.required or slot.identifier):
+                continue
+            if slot.multivalued and isinstance(item, dict):  # inlined, keyed by identifier
+                item = {k: drop_blanks(view, slot.range, v) for k, v in item.items()}
+            else:
+                item = drop_blanks(view, slot.range, item)
+        kept[key] = item
+    return kept
+
+
 def validate(validator: str, schema: Path, instances: list[tuple[str, str, str]]) -> None:
     """Check each ``(class, file name, JSON text)`` and report every one that breaks the model."""
     failures: list[str] = []
@@ -108,7 +131,8 @@ def build(source: Path, domains: Path) -> dict[str, str]:
 
     schema = source.parent / schema_name
     try:
-        SchemaView(str(schema)).all_classes()
+        view = SchemaView(str(schema))
+        view.all_classes()
     except Exception as error:  # the loader raises many types for a schema it cannot read
         raise cannot_read(schema_name) from error
 
@@ -117,7 +141,7 @@ def build(source: Path, domains: Path) -> dict[str, str]:
         stem = Path(name).stem
         if f"{stem}.json" in files:
             raise Stop(2, f"prepare-model: {stem}: duplicate")
-        data = read_instances(source.parent / name, name)
+        data = drop_blanks(view, target, read_instances(source.parent / name, name))
         text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
         instances.append((target, name, text))
         files[f"{stem}.json"] = text

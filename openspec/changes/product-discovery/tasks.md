@@ -67,13 +67,13 @@ and 1.7 turn them green before the stage's pull request.
 - [x] 2.4 Type both adapters against the interface · D-6 · DEC-3 · small 25
   Files: `T/src/adapter.ts`, `T/src/http.ts`, `T/prototype.json`
   Keep: one cast, in `getJson`. Done when: `npm run typecheck` passes.
-- [ ] 2.5 Show the neutral home screen · D-6 · small 25
+- [x] 2.5 Show the neutral home screen · D-6 · small 25
   Files: `T/index.html`, `T/src/main.tsx`, `T/src/App.tsx`
   Keep: no project name, no styling system. Done when: `typecheck` and `npm run build` pass.
-- [ ] 2.6 Lint with the bans · D-7 · DEC-8 · small 45
+- [x] 2.6 Lint with the bans · D-7 · DEC-8 · small 45
   Files: `T/eslint.config.js`, `T/.gitignore`
   Keep: `--no-inline-config`. Done when: `npm run lint` passes on the template.
-- [ ] 2.7 Test the home screen in Chromium · D-7 · small 15
+- [x] 2.7 Test the home screen in Chromium · D-7 · small 15
   Files: `T/playwright.config.ts`, `T/tests/app.spec.ts`
   Keep: `ui-testing` UI-2 to UI-7, UI-9; `reuseExistingServer: false`. Done when: `npm run e2e` passes.
 - [ ] 2.8 Give the fixture a model · D-8 · small 0

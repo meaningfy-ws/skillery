@@ -104,6 +104,25 @@ def test_dates_and_decimals_are_typed(project: Path) -> None:
     assert rows[0] == {"id": "R-1", "cost": 12.5, "raised_on": "2026-12-01"}
 
 
+def test_blank_optional_value_is_left_out(project: Path) -> None:
+    nested = "      lines: {range: Line, multivalued: true, inlined_as_list: true}\n"
+    line = "  Line:\n    attributes:\n      note: {}\n      count: {required: true}\n"
+    write(project, "model/schema.yaml", SCHEMA + nested + line)
+    write(project, REQUESTS, "- id: R-1\n  cost:\n  lines:\n    - count: one\n      note: ~\n")
+
+    out = prepared(project)
+
+    rows = json.loads((out / "requests.json").read_text(encoding="utf-8"))
+    assert rows == [{"id": "R-1", "lines": [{"count": "one"}]}]
+
+
+def test_blank_required_value_fails(project: Path) -> None:
+    write(project, "model/schema.yaml", SCHEMA + "      owner: {required: true}\n")
+    write(project, REQUESTS, "- id: R-1\n  owner:\n")
+
+    assert_stopped(project, 1, f"{REQUESTS}: ", "owner")
+
+
 def test_bad_instance_fails(project: Path) -> None:
     write(project, REQUESTS, "- cost: 1\n")
 
