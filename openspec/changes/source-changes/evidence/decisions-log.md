@@ -156,3 +156,7 @@
   `architecture/` is watched by the guard only, so `check-fit` passes a development change that edits
   it; (b) `check-fit` stays silent in the CI job of `artefact-governance` (`design.md`, Open
   Questions); (c) a file only a planned row names is not watched.
+
+## Delivery decisions
+
+- D-1 (stage 1, 2026-12-22): `design.md` D-3 says only a source finding lifts from own lines; the D-2 table and the spec say `rewritten` and `readers changed` also lift from an own line. The builder followed the D-2 table and the spec, the more specific text. Recommendation taken, no scope change.
