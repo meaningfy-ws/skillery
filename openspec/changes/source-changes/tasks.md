@@ -86,7 +86,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
 
 ## 3. The fit check and the wiring
 
-- [ ] 3.1 Check that a development change keeps to its kind · D-6 · DEC-6 · small 70
+- [x] 3.1 Check that a development change keeps to its kind · D-6 · DEC-6 · small 70
   Relies on: A-1, A-4
   Files: `S/check_fit.py`, `tests/test_check_fit.py`
   Steps: one test per row of the outline "The fit of a change" (`specs/source-changes/spec.md`);
