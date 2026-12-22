@@ -85,3 +85,11 @@
 - 2026-12-22 · INV-1 marked proposed, not confirmed · it was not in that question and rests on a main session default (Q9)
 - 2026-12-22 · INV-1 confirmed · owner, 2026-12-22, passed on by the lead: "Confirm: INV-1 stands as written; gate run 2 (9.1, scored by the planner) then passes." (`inputs/qa.md`) · gate run 2 passes
 - 2026-12-22 · Records touched cites `architecture-records` at its archived path, as on `develop`
+
+## Delivery decisions
+
+2026-12-22 · stage 1 · D-10 · `specs-absorb` writes only in the archived change's folders (D-4) and only reports missing, stale and orphan copies elsewhere, exit 0, where the state table says "same" · undo: let those three states write outside the change in `absorb` of `project_specs.py`
+2026-12-22 · stage 1 · D-11 · the 500-character limit counts the requirement body before its first scenario · undo: measure the first body line only in `form_violations`
+2026-12-22 · stage 1 · D-12 · a header has a `UC-` id when any heading (title, requirement or scenario) starts with `UC-` · undo: narrow `UC_HEADER` to requirement headings
+2026-12-22 · stage 1 · D-13 · `--absorb ""` exits 2 with the CHANGE message (with no argument at all: usage, exit 2), so task 3.1's Makefile target must pass `"$(CHANGE)"` quoted · undo: treat an absent argument as empty in `main`
+2026-12-22 · stage 1 · D-14 · review under the floor: four warnings (C1, C2, C3, D1), none Critical, not fixed, listed in https://github.com/meaningfy-ws/skillery/issues/836 · undo: fix them from the issue in a later change
