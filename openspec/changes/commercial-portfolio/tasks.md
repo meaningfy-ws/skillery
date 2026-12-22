@@ -41,7 +41,7 @@
   Steps: replace passages 1 to 6 of `inputs/price-texts-2026-12-22.md`; `make bundles`.
   Keep: "never discount"; the phase's `enter`, `loads` and SoW criterion; the prose budget.
   Done when: the texts are in; "approved ranges", "approved price ranges" and "no estimate behind it" are gone; the navigator tests pass.
-- [ ] 3.8 Name the package's paid stage, not the Proof of Value, as what the coach proposes (assumed) · D-6 · DEC-6 · small 6
+- [x] 3.8 Name the package's paid stage, not the Proof of Value, as what the coach proposes (assumed) · D-6 · DEC-6 · small 6
   Files: `presales-discovery.md`, `question-bank.md`, `semantic-consulting-domain.md` in `skills/semantic-consulting-coach/references/`.
   Steps: replace passages 24 to 27 of `inputs/price-texts-2026-12-22.md`; `make bundles`.
   Keep: the free→paid boundary and the questions' intent.

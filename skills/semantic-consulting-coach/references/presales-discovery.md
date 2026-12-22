@@ -1,7 +1,7 @@
 # Pre-sales Discovery: posture and decision
 
 The posture for pre-sales conversations the user runs with prospects: not selling, but deciding
-whether to **stop**, **schedule a focused follow-up** or **propose the Proof of Value**. The coach's
+whether to **stop**, **schedule a focused follow-up** or **propose the paid decision stage of the package in hand**. The coach's
 questions to the user are a different bank ([`question-bank.md`](question-bank.md)).
 
 ## The questions
@@ -16,7 +16,7 @@ full bank only on a scheduled discovery call, and stop when there is no conceptu
 |----------|------|---------|
 | **De-prioritise** | No pressure, no authority, no intent | Walk away politely |
 | **Deepen discovery** | Relevance, but unclear readiness | Schedule a focused follow-up |
-| **Introduce the Proof of Value** | Clear pain, urgency, or sequencing questions | Propose the paid Proof of Value |
+| **Introduce the paid stage** | Clear pain, urgency, or sequencing questions | Propose the paid decision stage of the package in hand |
 
 When the conversation moves from "is this relevant?" to "what should we do?", pre-sales has
 reached its boundary: propose a disciplined next step, not more discussion.
