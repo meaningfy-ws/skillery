@@ -11,7 +11,7 @@ D-1 to D-3 (evidence/decisions-log.md, Delivery decisions). Findings under the f
 none
 
 ## Next
-Stage 5, task 5.1 (tasks 3.4 and 4.9 run in the commit that follows, once `C` is on develop). Read first: tasks.md §5, design.md D-8, specs/source-changes/spec.md.
+Stage 5, task 5.1 (tasks 3.4 and 4.9 run in the commit that follows, once `C` is on develop). Read first: tasks.md §5, design.md (the skill text), specs/source-changes/spec.md.
 
 ## Prompt
 On feature/source-changes: Start on sonnet (guardrails §5). Act as the roadmap lead. Deliver stage 5 of openspec/changes/source-changes from handover.md.
