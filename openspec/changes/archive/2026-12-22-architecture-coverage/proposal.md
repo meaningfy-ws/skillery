@@ -144,3 +144,10 @@ Each DEC says whose it is: the owner's (2026-12-22, `inputs/qa.md`) or assumed.
 
 Projects at the Standard and Critical tiers: a risk row needs a `kind`, and once planned or present a
 priority and a measure. No released project has such rows (RISK-1).
+
+## As delivered
+
+PR #868 (the records) and PR #869 (the page and the text) deliver What Changes, the capability and the
+impact as above; D-8 to D-11 (`evidence/decisions-log.md`) hold what was decided in delivery. Not got:
+`make check-records` in a new project exits 2 until a release holds the schema (`evidence/acceptance.md`).
+Review findings left open: issue #870.
