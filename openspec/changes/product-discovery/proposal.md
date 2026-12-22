@@ -1,7 +1,7 @@
 # EPIC: Product discovery, from a business user's story to a prototype and a seed
 
 **Parents:** seeds `inputs/seeds/owner-request.md` (the request and the owner's four decisions of 2026-12-21) and `inputs/seeds/session-brief.md`; `architecture-records` DEC-1, DEC-2, DEC-3, DEC-9; failure case `inputs/qa.md` F-1, F-2
-**Starts after:** `architecture-records` archived (it owns the record kinds, ids and schema this EPIC adds the screen kind to). Not after `use-case-requirements` (DEC-5). Files shared with open changes (`source-changes`, `architecture-coverage`, `artefact-governance`, `mutation-on-changed-code`): the PLAN, D-10.
+**Starts after:** `architecture-records` archived (it owns the record kinds, ids and schema this EPIC adds the screen kind to); and `source-changes` archived, `architecture-coverage` archived (owner, 2026-12-22: waves). Not after `use-case-requirements` (DEC-5). Files shared with open changes (`source-changes`, `architecture-coverage`, `artefact-governance`, `mutation-on-changed-code`): the PLAN, D-10.
 
 ## Why
 

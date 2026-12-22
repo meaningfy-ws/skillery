@@ -78,6 +78,7 @@ initiatives:
       - "2026-12-21 (owner): the PLAN of `source-changes` is dropped under P-0017 (parked form; in git at `10294e05`). `rules-to-checks` keeps its PLAN as an owner exception: its one predecessor, `port-contract-tests`, is ready to build. The seven open questions of `product-discovery` are answered as assumed."
       - "2026-12-22 (owner): P-0017 is overridden for the portfolio review of this day, and this note supersedes the \"PLAN dropped\" parts of the two 2026-12-21 notes: `use-case-requirements`, `source-changes`, `generated-views` and `product-discovery` are re-shaped and each gets a PLAN now, before its predecessors are archived. The spike of `use-case-requirements` passed, so `openspec/specs/` is a projection and the link alternative is gone. `architecture-records` was archived on this day."
       - "2026-12-22 (owner): `architecture-coverage` and `artefact-governance` are shaped and planned; `source-changes`, `generated-views` and `product-discovery` are amended to agree with them, each re-gated (self-scored by the planner). No 4.7.0 release before `architecture-coverage` is merged. `generated-views` now also starts after `architecture-coverage`, `product-discovery` and `artefact-governance`, for three of its tasks (assumed by the planner, its DEC-12)."
+      - "2026-12-22 (owner): delivery runs in waves because four of these EPICs edit the same files: first `source-changes` and `architecture-coverage`, then `artefact-governance` and `product-discovery`, then `generated-views`. The two EPICs of the second wave gain `source-changes` and `architecture-coverage` in `starts_after`."
     epics:
       - id: living-specification
         summary: "One small skill for the framework: what is source and what is a view, the three statuses, the four lifetimes, the read-back and the fit test."
@@ -96,13 +97,13 @@ initiatives:
         starts_after: [architecture-records, use-case-requirements, source-changes, architecture-coverage, product-discovery, artefact-governance]
       - id: product-discovery
         summary: "The business user's front end in one new skill: a brainstorm, a live React prototype on the model's example instances with three gates, screen records, and a seed for `epic-planning`."
-        starts_after: [architecture-records]
+        starts_after: [architecture-records, source-changes, architecture-coverage]
       - id: architecture-coverage
         summary: "Four needs the records did not cover, found against the twelve arc42 sections: deployment nodes, stakeholders, risks with debt and threats, and rules that guard a contract."
         starts_after: [architecture-records]
       - id: artefact-governance
         summary: "One registry of the architecture artefacts: who writes each, in which phase, what derives it and which check guards it; model freshness, a checked read-back of the page, and the architecture checks in CI."
-        starts_after: [architecture-records, assurance-profile, conformance-and-drift]
+        starts_after: [architecture-records, assurance-profile, conformance-and-drift, source-changes, architecture-coverage]
   - id: other-open
     title: Other open changes
     group: normal
