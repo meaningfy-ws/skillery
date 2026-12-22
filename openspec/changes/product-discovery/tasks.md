@@ -60,11 +60,11 @@ and 1.7 turn them green before the stage's pull request.
   Files: `T/scripts/prepare_model.py`, `tests/test_prepare_model.py`
   Steps: `test_domains_wired`, `test_no_domain_writes_empty_module`, `test_bad_domain_name_fails`, red.
   Done when: the output equals the spike's `domains.ts`.
-- [ ] 2.3 Pin the toolchain · D-5 · D-6 · DEC-3 · small 60
+- [x] 2.3 Pin the toolchain · D-5 · D-6 · DEC-3 · small 60
   Files: `T/package.json` (lock generated), `T/tsconfig.json`, `T/vite.config.ts`
   Steps: pins from `evidence/spike.md#pins`; `npm install` once.
   Keep: exact versions. Done when: `npm ci` passes.
-- [ ] 2.4 Type both adapters against the interface · D-6 · DEC-3 · small 25
+- [x] 2.4 Type both adapters against the interface · D-6 · DEC-3 · small 25
   Files: `T/src/adapter.ts`, `T/src/http.ts`, `T/prototype.json`
   Keep: one cast, in `getJson`. Done when: `npm run typecheck` passes.
 - [ ] 2.5 Show the neutral home screen · D-6 · small 25
