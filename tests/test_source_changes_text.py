@@ -35,3 +35,17 @@ def test_modernizing_names_the_edits():
     for named in ("MODEL_DIR=model", "check-setup", "three `Makefile` edits", "`check-fit`", "`records-flip`",
                   "`openspec/changes` to `check-records`"):
         assert named in text, named
+
+
+def test_rule_of_change_is_stated():
+    text = _text("skills/living-specification/SKILL.md")
+    flat = " ".join(text.split())
+    for statement in (
+        "A change never edits a present row: it adds a planned row of the same id.",
+        "It names each source file it edits, a file a present row names included, and each its archive "
+        "touches, in a decision line of its `design.md`.",
+        "A planned row replaces or becomes the present row when the change it names is archived.",
+    ):
+        assert statement in flat, statement
+    quick = " ".join(text[text.index("## Quick Start"):text.index("## Rules")].split())
+    assert "`` `schema.yaml`: ride-along, optional `nickname` slot of `Customer` ``" in quick
