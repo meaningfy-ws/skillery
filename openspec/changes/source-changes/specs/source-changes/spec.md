@@ -2,7 +2,9 @@
 
 ### Requirement: The guard watches the source
 `check_test_integrity.py` SHALL report every file added, changed or deleted under `architecture/`,
-the model and the use cases included, since the merge base as `source changed`; only a decision line of
+the model and the use cases included, and every such change of a file that the `file` cell of a row
+present at the merge base names, in any records table and wherever the file lives, since the merge base
+as `source changed`; a cell starting with `https://` SHALL name no file. Only a decision line of
 the branch's own naming the file SHALL lift it: one in a commit message since the merge base, one added
 since then to an open change's `design.md` or decisions log, or one in either file of a change
 archived since then. A row's `realised_by` SHALL lift nothing (DEC-2).
@@ -25,6 +27,16 @@ archived since then. A row's `realised_by` SHALL lift nothing (DEC-2).
 #### Scenario: A model edit
 - **WHEN** a branch changes `architecture/model/schema.yaml` and no decision line names it
 - **THEN** the guard reports `source changed` for it and exits 1
+
+#### Scenario: A contract file outside the architecture folder
+- **WHEN** present CT-1 names `contracts/request-api.yaml`, a branch edits or deletes that file, and no
+  decision line names it
+- **THEN** the guard reports `source changed` for it and exits 1
+
+#### Scenario: A file no present row names
+- **WHEN** a branch edits `contracts/new-api.yaml`, which only a planned row names, and the `file` cell
+  of present CT-2 is `https://example.org/api.yaml`
+- **THEN** the guard reports nothing for that file and nothing for CT-2's address
 
 ### Requirement: A present record is never rewritten
 The guard SHALL report `present record rewritten: <id>` when a present row of a records table
@@ -149,8 +161,8 @@ folder added under `openspec/changes/archive/` since the merge base, besides the
 
 ### Requirement: The archive step makes a change's planned rows present
 The archive step SHALL be `flip_records.py <change-id> <tables-dir> <changes-dir>`, run by
-`make records-flip CHANGE=<id>`. For each row planned with `realised_by` equal to the change id it
-SHALL replace the present row of the same id by that row with status present, or, with no present
+`make records-flip CHANGE=<id>`. It SHALL read every `*.csv` file directly in the tables folder and hold
+no list of tables. For each row planned with `realised_by` equal to the change id it SHALL replace the present row of the same id by that row with status present, or, with no present
 row of that id, set its status to present; it SHALL leave every other row's bytes unchanged, keep
 `realised_by`, run no command read from a cell, print one line per row, and refuse a change that is
 not archived or a table with a repeated id (DEC-5).
@@ -161,6 +173,10 @@ not archived or a table with a repeated id (DEC-5).
 - **THEN** the step prints `drivers.csv: DR-3: planned -> present, replaces present` and
   `drivers.csv: DR-8: planned -> present`, one DR-3 remains, present, and DR-2 and every other row
   are byte-identical
+
+#### Scenario: A table another change added
+- **WHEN** `add-cache` is archived and `nodes.csv`, a table no script names, holds DN-2 planned by it
+- **THEN** the step prints `nodes.csv: DN-2: planned -> present`
 
 #### Scenario: A second run
 - **WHEN** the step runs again for `add-cache`
@@ -218,6 +234,8 @@ comment never being read as one; otherwise it SHALL print nothing and exit 0 (DE
   | add-cache | development | SMALL | `architecture/model/generated/neo4j/constraints.cypher` | none | 0 | nothing |
   | add-cache | development | SMALL | `architecture/readers.txt` | "`architecture/readers.txt`: ride-along" | 0 | nothing |
   | add-cache | development | SMALL | `examples/components.csv` | "`architecture/modules/architecture/examples/components.csv`: ride-along" | 1 | needs an architecture shape |
+  | add-cache | development | SMALL | `examples/risks.csv` | none | 1 | needs an architecture shape |
+  | add-cache | development | SMALL | `examples/nodes.csv` | none | 1 | needs an architecture shape |
   | add-cache | development | SMALL | `architecture/use-cases/order/spec.md` | none | 0 | nothing |
   | add-cache | development | SMALL | `examples/use-cases.csv` | none | 0 | nothing |
   | add-cache | development | SMALL | `pages/decisions/adr-0001-record-architecture-decisions.adoc` | its full path, then ": ride-along" | 1 | needs an architecture shape |
@@ -245,7 +263,7 @@ comment never being read as one; otherwise it SHALL print nothing and exit 0 (DE
 and model are truth it cares for, that the archive step runs after `openspec
 archive`, and SHALL cite `living-specification` for the rule of change. `living-specification` SHALL
 state that a change never edits a present row but adds a planned row of the same id, that it names
-each source file it edits, and each its archive touches, in a decision line of its `design.md`, and
+each source file it edits, a file a present row names included, and each its archive touches, in a decision line of its `design.md`, and
 that a planned row replaces or becomes the present row when the change it names is archived; and SHALL
 give the ride-along line in the form `check-fit` reads (DEC-6, DEC-10).
 
@@ -261,7 +279,7 @@ give the ride-along line in the form `check-fit` reads (DEC-6, DEC-10).
 
 ### Requirement: The model lives in architecture/model/
 The scaffold SHALL put the model in `architecture/model/`, `Makefile.tmpl` SHALL define `MODEL_DIR`
-(default `architecture/model`) and the `generate-models` recipe `linkml-engineering` gives SHALL read
+(default `architecture/model`) and the `generate-models` recipe, wherever it is kept, SHALL read
 the schema from it, no skill text or workflow gate SHALL name a root `model/` as the project's model
 folder, and `check-setup` SHALL report a repository whose model is not there (DEC-9).
 

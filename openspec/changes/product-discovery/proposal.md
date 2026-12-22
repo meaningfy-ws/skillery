@@ -1,7 +1,7 @@
 # EPIC: Product discovery, from a business user's story to a prototype and a seed
 
 **Parents:** seeds `inputs/seeds/owner-request.md` (the request and the owner's four decisions of 2026-12-21) and `inputs/seeds/session-brief.md`; `architecture-records` DEC-1, DEC-2, DEC-3, DEC-9; failure case `inputs/qa.md` F-1, F-2
-**Starts after:** `architecture-records` archived (it owns the record kinds, ids and schema this EPIC adds the screen kind to). Not after `use-case-requirements` (DEC-5). Files shared with open changes (`source-changes`, `mutation-on-changed-code`): the PLAN.
+**Starts after:** `architecture-records` archived (it owns the record kinds, ids and schema this EPIC adds the screen kind to). Not after `use-case-requirements` (DEC-5). Files shared with open changes (`source-changes`, `architecture-coverage`, `artefact-governance`, `mutation-on-changed-code`): the PLAN, D-10.
 
 ## Why
 
@@ -131,7 +131,8 @@ quality pin predates the screen kind until a release carries it.
 - `quality/architecture-records/records.yaml`: the screen kind (DEC-4).
 - `project-setup`'s `check_records.py` and `render_records.py`: the screen table (DEC-4).
 - `epic-delivery`'s `team-and-briefs.md`: the UX designer row (DEC-12). One line each that becomes
-  untrue: `test-strategy`'s `ui.md` and `living-specification` ("seven record tables").
+  untrue: `test-strategy`'s `ui.md` and `living-specification` (its list of record tables).
+- The registry of `artefact-governance`, once it is there: the row of `screens.csv`.
 - Registration, generated files, CI, `Makefile`, `CHANGELOG.md`, user docs, and `tests/`. Files per
   task: the PLAN.
 
@@ -143,7 +144,7 @@ quality pin predates the screen kind until a release carries it.
 
 ### Modified Capabilities
 - `architecture-records`: "Records are instances of the schema, kept as one table per kind" and
-  "Ids and relations" gain the screen kind; the delta is the PLAN's first task.
+  "Ids and relations" gain the screen kind; the delta is copied from the living spec last, before the archive.
 
 ## Impact
 
@@ -151,7 +152,8 @@ Projects that prototype a UI before shaping; the UX designer role; this reposito
 
 ## Owner decisions
 
-2026-12-22: the PLAN is derived now; rule P-0017 is overridden for this round
+2026-12-22: conflicts with the other open changes are fixed by small amendments, each re-gated
+(`inputs/qa.md#amendment-round-2026-12-22`). 2026-12-22: the PLAN is derived now; rule P-0017 is overridden for this round
 (`inputs/portfolio-review-2026-12-22.md`). 2026-12-21: the seven open questions are answered as
 assumed (`inputs/qa.md`, "Round 1 answered"): DEC-4, DEC-5, DEC-7, DEC-8, RISK-2; the bundle is
 `meaningfy-building`; the roadmap initiative is `single-source`.

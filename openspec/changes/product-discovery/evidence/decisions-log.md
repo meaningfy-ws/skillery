@@ -19,6 +19,10 @@
 2026-12-22 · proposal · RISK-1 marked confirmed; two settled rabbit-holes, the repeated owner-answer list, a repeated capability note and the file list of What Changes shortened · the spike's result and the size cap; no decision or scope changed
 2026-12-22 · spec · added: status at approval, no folder at the Script tier, the old-schema line, `serves`, adapters reached through the domain, JSON from the model step only · follows D-1 to D-7
 
+## Amendment round
+
+2026-12-22 · D-2, D-10, D-11, D-12, tasks 1.2, 1.4 to 1.7, 3.3, 3.4, 3.6, 4.2 (was 0.1) · agree with `source-changes`, `architecture-coverage` and `artefact-governance` · owner: small amendments, each re-gated; per point and assumptions: `inputs/qa.md#amendment-round-2026-12-22`
+
 ## After gate run 1 and the plan attack
 
 Answers per finding: `evidence/clarity-gate.md`.

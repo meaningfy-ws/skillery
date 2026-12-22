@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The site shows each use case as written
-A scaffolded project's documentation build SHALL publish one page and one navigation entry per distinct `architecture/use-cases/<name>/spec.md` that a `use-cases.csv` row's `file` names and that exists, built from that file's text at build time, and SHALL commit no generated page.
+A scaffolded project's documentation build SHALL publish one page and one navigation entry per distinct `architecture/use-cases/<name>/spec.md` that a `use-cases.csv` row's `file` names and that exists, built from that file's text at build time, and SHALL commit no generated page. `make build-docs` SHALL fail when a page links a page, or includes a record table, that does not exist.
 
 #### Scenario: Each use case file has a page
 - **GIVEN** a project whose `use-cases.csv` names two existing use case files
@@ -27,6 +27,11 @@ A scaffolded project's documentation build SHALL publish one page and one naviga
 - **GIVEN** a page that links a use case page
 - **WHEN** that use case's row and file are removed and the site is built with `make build-docs`
 - **THEN** the build fails naming the link
+
+#### Scenario: An included table that is missing fails the build
+- **GIVEN** a page that includes a record table
+- **WHEN** the table's file is removed and the site is built with `make build-docs`
+- **THEN** the build fails naming the table, and with the table present with its header only it passes
 
 #### Scenario: The templates warn against constructs shown raw
 - **WHEN** the White and Blue use case templates are read
@@ -117,7 +122,7 @@ When a present or planned row of `components.csv` has a package, `derive_importl
 - **THEN** it fails naming the generated file with no rows behind it
 
 ### Requirement: The records' relations are answered by queries
-A project scaffolded with code, product or library, SHALL hold one SPARQL query file in `scripts/quality/` for each of four questions over the file `make records-rdf` writes: which decision no driver shapes, which White use case no Blue use case refines, which components depend on each component directly or through others, and which decisions a later decision supersedes. A draft row SHALL never count, and every record a query returns SHALL be present. A planned driver or Blue use case closes a gap; a planned component or decision adds no dependent and supersedes nothing. The queries SHALL need no change to the rendering or the record schema.
+A project scaffolded with code, product or library, SHALL hold one SPARQL query file in `scripts/quality/` for each of seven questions over the file `make records-rdf` writes: which decision no driver shapes, which White use case no Blue use case refines, which components depend on each component directly or through others, which decisions a later decision supersedes, which contract no rule guards, which threat nothing mitigates, and which White use case no screen serves, itself or through a Blue use case that refines it. A draft row SHALL never count, and every record a query returns SHALL be present. A planned driver, Blue use case, rule, decision, contract or screen closes a gap; a planned component or decision adds no dependent and supersedes nothing. The queries SHALL need no change to the rendering or the record schema.
 
 #### Scenario: A decision no driver shapes
 - **GIVEN** a rendered record set with one decision that no driver's `shapes` names
@@ -143,3 +148,18 @@ A project scaffolded with code, product or library, SHALL hold one SPARQL query 
 - **GIVEN** a decision whose `supersedes` names an earlier one
 - **WHEN** the query runs
 - **THEN** it returns exactly the earlier decision
+
+#### Scenario: A contract no rule guards
+- **GIVEN** a present contract whose `guarded_by` is empty or names only a draft rule
+- **WHEN** the query runs
+- **THEN** it returns exactly that contract
+
+#### Scenario: A threat nothing mitigates
+- **GIVEN** a present threat, a present risk and a present debt, each with an empty `mitigated_by`
+- **WHEN** the query runs
+- **THEN** it returns exactly the threat
+
+#### Scenario: A White use case no screen serves
+- **GIVEN** one White use case whose Blue one a screen's `serves` names, and one that no screen reaches
+- **WHEN** the query runs
+- **THEN** it returns exactly the second

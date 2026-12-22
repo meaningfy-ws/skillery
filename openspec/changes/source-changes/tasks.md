@@ -5,7 +5,9 @@
 `SC` = `skills/project-setup/scripts/scaffold.sh`; `TPT` = `tests/test_project_setup_templates.py`;
 `U` = `tests/test_source_changes_text.py`. Fixture use: D-9. In each task the named tests are written
 first and seen red. Every task keeps the other existing tests green; one that edits `skills/` ends
-with `make bundles` (generated: `bundles/`, `quality/setup-manifest.json`). Riskiest: 1.3.
+with `make bundles` (generated: `bundles/`, `quality/setup-manifest.json`). Riskiest: 1.3. Tasks 3.4
+and 4.9 run only when `C` (D-7) is on `develop` at the last rebase, each in the commit of the task it
+follows, whose edit leaves tests of `artefact-governance` red until then.
 
 Impact, 2026-12-22, upstream, per edited symbol:
 - `findings`, `lift`, `read` in `G`: target not found in the index, risk UNKNOWN. Fallback, by grep:
@@ -22,14 +24,18 @@ Impact, 2026-12-22, upstream, per edited symbol:
   `.importlinter` and on `openspec/specs/a/spec.md`); rename and change the old archive test as D-9
   says; red; `read()` returns own and all.
   Keep: every other test of `TG`. Done when: both pass, and the renamed test has as many assertions as before.
-- [ ] 1.2 Report a changed source file · D-1 · DEC-2 · small 15
+- [ ] 1.2 Report a changed source file · D-1 · D-2 · DEC-2 · small 30
   Relies on: A-1
   Files: `G`, `TG`
   Steps: `test_source_changed`: an edited table, an added `architecture/use-cases/a/spec.md`, a
   deleted `architecture/model/schema.yaml` and an edited `architecture/a.feature` each give exactly one
   `source changed`; root `model/schema.yaml` gives none. `test_source_lifts_from_own_lines`: a commit
   message and a line added to a `design.md` lift; a line of the base does not, its file untouched or
-  given an unrelated line; a `realised_by` cell does not. Red; D-1.
+  given an unrelated line; a `realised_by` cell does not. `test_named_contract_is_watched`: present CT-1
+  names `contracts/request-api.yaml`, written `./contracts/request-api.yaml` in a second case; an edit,
+  then a deletion, is `source changed` until an own line names it; a file named only by a planned row,
+  or beside a present row's `https://` cell, is not watched; a `file` cell in `nodes.csv`, a table no
+  script names, counts too. Red; D-1 and `named` of D-2.
   Done when: they pass.
 - [ ] 1.3 Report a present row rewritten · D-2 · DEC-3 · small 45
   Files: `G`, `TG`
@@ -66,7 +72,8 @@ Impact, 2026-12-22, upstream, per edited symbol:
   Steps: `test_flip_worked_example` (both output lines; one DR-3 in the present row's place; DR-2 and
   a superseded ADR untouched); `test_flip_refuses`: malformed id, open change, `cache` when only
   `add-cache` is archived, a repeated id, then a non-UTF-8 byte, in the last table: exit 2, no file changed; a table without
-  `realised_by` skipped; `test_flip_changes_only_its_rows` (INV-1) and `test_flip_twice_is_flip_once`
+  `realised_by` skipped; `test_flip_reads_every_table`: a planned `DN-2` in `nodes.csv`, a table no script
+  names, becomes present; `test_flip_changes_only_its_rows` (INV-1) and `test_flip_twice_is_flip_once`
   (INV-2), Hypothesis. Red; D-4.
   Done when: they pass.
 - [ ] 2.2 Fail a planned row naming no open change · D-5 · DEC-8 · small 15
@@ -102,6 +109,10 @@ Impact, 2026-12-22, upstream, per edited symbol:
   `check_fit.py` only. `make records-flip CHANGE=add-cache` in the Standard product prints
   `records-flip: add-cache is not archived` and fails. Red; the render lines.
   Done when: it passes.
+- [ ] 3.4 Cite the two checks in the registry, after 3.2 · D-7 · DEC-7 · small 0
+  Files: `C`, `docs/development/architecture-artefacts.md` (generated)
+  Steps: `test_registry_has_no_problem` is red on `fit`; the ids of D-7; `make artefact-overview`.
+  Done when: it passes, and `make artefact-overview` leaves no difference.
 
 ## 4. The model's home
 
@@ -121,6 +132,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
   Files: `skills/conceptual-modelling/assets/workflows/modelling.workflow.json`,
   `mods/navigator/lib/modelling-workflow.test.ts`, `mods/navigator/lib/phase.test.ts`
   Steps: in the tests, the writes that enter phase `model` go to `architecture/model/`; red; the glob.
+  With `artefact-governance` first, the gate `examples` and its test writes move too (D-10).
   Done when: `make mods` passes.
 - [ ] 4.4 Move the architecting glob · D-10 · DEC-9 · small 1
   Files: `skills/architecture/assets/workflows/architecting.workflow.json`, `mods/navigator/lib/phase.test.ts`
@@ -130,7 +142,8 @@ Impact, 2026-12-22, upstream, per edited symbol:
   Files: `skills/conceptual-modelling/SKILL.md`,
   `skills/linkml-engineering/references/generation-and-templates.md`, `U`
   Steps: `test_no_root_model_path`, one case per file: no `model/` that is not part of
-  `architecture/model/`; the reference holds `SCHEMA = $(MODEL_DIR)/schema.yaml`. Red; edit.
+  `architecture/model/`; the reference holds `SCHEMA = $(MODEL_DIR)/schema.yaml`, not asserted when
+  `Makefile.tmpl` holds the recipe (D-10). Red; edit.
   Done when: it passes; `make lint` passes.
 - [ ] 4.6 Move the path in `project-setup` · D-10 · DEC-9 · small 0
   Files: `skills/project-setup/SKILL.md`, `skills/project-setup/references/interview.md`, `U`
@@ -147,6 +160,11 @@ Impact, 2026-12-22, upstream, per edited symbol:
   Files: `docs/environment/navigator.md`, `use-cases/UC-W20-conceptual-modeller.md`, `U`
   Steps: add both files to 4.5's test; red; edit.
   Done when: it passes; `make validate` finds no stale page.
+- [ ] 4.9 Move the model in the registry, after 4.1 · D-10 · DEC-9 · small 0
+  Files: `C`, `docs/development/architecture-artefacts.md` (generated), `tests/test_model_targets.py`
+  Steps: `test_registry_has_no_problem` is red on `model: path`; the two paths, and the check ids of D-7
+  on both rows; the model paths in the last file, its assertions kept; `make artefact-overview`.
+  Done when: both test files pass, and `make artefact-overview` leaves no difference.
 
 ## 5. The skill text
 
@@ -168,8 +186,8 @@ Impact, 2026-12-22, upstream, per edited symbol:
   Keep: the description; that test's other clauses. Done when: both pass; the file grew by at most 620 bytes.
 - [ ] 5.3 Write the changelog lines · DEC-2 · DEC-5 · DEC-6 · DEC-9 · small 0
   Files: `CHANGELOG.md`
-  Steps: under `## [Unreleased]`, Added: the guard watches `architecture/` and keeps present records and
-  read-backs; `make records-flip` makes an archived change's records present; `make check-fit` reports
+  Steps: under `## [Unreleased]`, Added: the guard watches `architecture/` and each file a present row
+  names, and keeps present records and read-backs; `make records-flip` makes an archived change's records present; `make check-fit` reports
   a development change that edits the source. Changed: the model moves to `architecture/model/`;
   `MODEL_DIR=model` keeps it in place.
   Done when: both entries stand there and `make validate` is green.
@@ -178,8 +196,8 @@ Impact, 2026-12-22, upstream, per edited symbol:
 
 - [ ] 1.1 to 1.6
 - [ ] 2.1, 2.2
-- [ ] 3.1 to 3.3
-- [ ] 4.1 to 4.8
+- [ ] 3.1 to 3.4
+- [ ] 4.1 to 4.9
 - [ ] 5.1 to 5.3
 
 ## Verification

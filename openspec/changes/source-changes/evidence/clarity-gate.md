@@ -72,8 +72,16 @@ Runs 1 to 4 scored the PLAN dropped on 2026-12-21; the runs below score the PLAN
   Rewrite and Void rules of D-2 are dense prose, read with the outline beside them; references name
   a file and a quoted heading or an id, seldom an anchor; the ride-along element is not checked
   (RISK-3); an existing repository edits its `Makefile` by hand (RISK-7).
+- run 7, 2026-12-22, 9.1/10, pass, self-scored by the planner, amendment round 2026-12-22 (not an
+  independent run; no plan attack on the amended text): Actionability 9.2, Specificity 9.2,
+  Consistency 9.0, Structure 9.0, Disambiguation 9.0, Reference clarity 8.6; weighted 9.05. The
+  invariants clause passes: INV-1 to INV-3 are word for word those of Q-11, and each row still names
+  its paths, kind, home and tests. What costs points, besides run 6: tasks 3.4 and 4.9 and parts of
+  4.3 and 4.5 depend on whether `artefact-governance` lands first, and cite files that are planned,
+  not on `develop`.
 
 ## Open gaps
 
 - RISK-1 to RISK-3 are main session defaults, RISK-4 to RISK-7 the planner's; none is confirmed by the owner.
-- `design.md`, Open Questions: three, for the owner.
+- `design.md`, Open Questions: four, for the owner.
+- Three assumptions of the amendment round (`decisions-log.md`, last entry), not confirmed by the owner.

@@ -139,3 +139,20 @@
   `architecture/model/generated/`, the guard does not. The ride-along line has one fixed form, so
   the example in `living-specification` changes with it. D-11 dropped: task 2.2 edits `main` alone,
   the reason stands in the impact entry above.
+- 2026-12-22, amendment round (owner's decision: `inputs/qa.md`, *Amendment round*); the source is
+  `evidence/amendments.md` of each change:
+  - `architecture-coverage` AM-1, taken: D-4 step 2 and task 2.1 read every `*.csv` of the folder.
+  - `artefact-governance` AM-1, taken: DEC-2, D-1, D-2, task 1.2, two spec scenarios. Added: the cell is
+    normalised, since `./contracts/x.yaml` never equals a git path.
+  - `artefact-governance` AM-2, adapted: D-7, new task 3.4 (task 3.2 is at three files), only when the
+    registry is on `develop`. The rows `use-cases`, `use-case-files` and `model-files` do not cite
+    `fit`: D-6 passes them unread, so citing it would claim a check that does not run.
+  - `artefact-governance` AM-3, adapted: D-10, tasks 4.3 and 4.5, new task 4.9. Not in the amendment:
+    its recipes then live in `Makefile.tmpl`, so the `SCHEMA` line of task 4.5 falls away, and its
+    `tests/test_model_targets.py` names the old folder.
+  - Stale text: `use-case-requirements` is delivered and archived. A-1 to A-6 read again and unchanged;
+    the MODIFIED delta matches its living spec but for the flip, so the recopy owed above is done.
+- 2026-12-22, assumed in that round, not the owner's words: (a) a file a present row names outside
+  `architecture/` is watched by the guard only, so `check-fit` passes a development change that edits
+  it; (b) `check-fit` stays silent in the CI job of `artefact-governance` (`design.md`, Open
+  Questions); (c) a file only a planned row names is not watched.

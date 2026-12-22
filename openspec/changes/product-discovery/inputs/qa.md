@@ -167,6 +167,24 @@ I-3 below are the proposals it came from.
 - I-3. Every screen record cites at least one use case id that resolves. Breaks: `SC-2` citing
   `UC-W9`, which no row carries.
 
+## Amendment round 2026-12-22
+
+Owner decision, 2026-12-22, brought by the lead: conflicts are fixed "by small amendments to
+source-changes, product-discovery and generated-views, each re-gated". The invariants keep their wording.
+
+| Point | Taken as |
+|---|---|
+| `architecture-coverage` AM-3: the shared spec delta is written last | Task 0.1 is now 4.2. Task 1.7, a first delta in stage 1, is added: AM-3 alone would leave `test_spec_names_every_table` of that change red from stage 1 to the archive |
+| `architecture-coverage` AM-5: D-10, task 1.5 | D-10 and 1.5. D-3 unchanged, as AM-5 says |
+| `artefact-governance` AM-5: a registry row for `screens.csv`, the page reading | D-10, D-12, tasks 1.6 and 3.4. Adapted: the row's owner is `architecture` until the skill exists, because the registry's lint wants `skills/<owner>/SKILL.md` and stage 1 lands before stage 3 |
+| Re-check: guard and fit check on `screens.csv` and `readers.txt`; how a row becomes present | D-2, D-11, D-12, the error matrix; read against `source-changes` as amended the same day, whose archive step reads every table. Found with it: the delivery subagent would have written draft rows in a development change; it now writes none |
+| Re-check: no count of record tables | proposal, tasks 1.2, 1.4, 1.5, 4.2. Records of earlier rounds that quote the old text stay |
+
+Assumed, the owner not asked: the registry phase of `screens` is `architecting/use-cases`; discovery
+merges in a pull request of its own before the EPIC is shaped; a change that has a `proposal.md` gets no new
+discovery; the log lines carry `DEC-<n>` numbers that shaping continues; the skill runs `make page-read` on
+the user's word that they read the page.
+
 ## Risks (proposed; the EPIC's Risks section carries them)
 
 RISK-1 to RISK-7 in `proposal.md`.

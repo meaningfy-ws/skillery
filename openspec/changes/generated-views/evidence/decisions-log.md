@@ -98,3 +98,18 @@ The first two lines are the owner's; every other line is a planner choice. Findi
 - 2026-12-22 · D-10 · draft rows never count, a planned driver or Blue use case closes a gap · the fixture's planned DR-2 shapes a present decision
 - 2026-12-22 · tasks 1.4, 1.5 · swapped: the targets are wired first, then proved with the real import-linter
 - 2026-12-22 · D-9 · the guardrails sentence stands before *When to add tiers* and says that the tiers, steps and contracts below are for a project without a component row · one sentence for the three passages of G8
+
+## Amendment round (2026-12-22)
+
+Under the owner's decision of 2026-12-22 that conflicts between open changes are fixed by small
+amendments, each re-gated (`inputs/qa.md#amendment-round-2026-12-22`). How each was built in is a planner choice.
+
+- 2026-12-22 · DEC-11, D-10 · amendment AM-2 of `architecture-coverage` taken: queries for `guarded_by` and `mitigated_by`; the re-check added `serves` · four queries become seven; the list stays assumed
+- 2026-12-22 · D-10 · a draft rule or screen closes no gap, a planned one does; a screen on a Blue use case serves its White one · the counting rule of the first four; `product-discovery` lets a screen name either kind
+- 2026-12-22 · tasks 3.3, 3.4 new · the former 3.3 is 3.5 · install comes after the texts
+- 2026-12-22 · DEC-12, D-11, task 4.4 · amendment AM-4 of `artefact-governance` taken; one home for both rows, D-11, not D-5 and D-7; the task stands in stage 4, not after 2.4 · its lint needs the target `architecture-derive` of task 1.4, and stages 1 to 3 do not wait on each other
+- 2026-12-22 · DEC-12 · `Starts after` gains `architecture-coverage`, `product-discovery` and `artefact-governance` · assumed: three tasks need their relations or registry
+- 2026-12-22 · DEC-1 · a table of what was handed over and is not built, with where it goes · assumed: each returns as a new change
+- 2026-12-22 · D-7, DEC-9, task 2.7, one spec scenario · an include that does not resolve fails the build · evidence: `architecture-coverage`, its spike
+- 2026-12-22 · A-1 to A-4 · facts now, `use-case-requirements` is archived · read in `skills/architecture/assets/` and `tests/fixtures/sample-project/`
+- 2026-12-22 · D-9, task 2.8 · the Blue template's words go in its opening comment · as built, that sentence is an HTML comment, not a placeholder

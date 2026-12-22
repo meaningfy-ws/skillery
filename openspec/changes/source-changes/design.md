@@ -27,7 +27,7 @@ D-8; A-6 for D-5, D-7, D-9.
 | Planned beside present | DEC-1, D-2 | A change adds a planned row; a present row keeps its meaning cells and its status until that row replaces it. Deleting a present row is allowed under a line, an ADR's excepted |
 | `make records-flip CHANGE=<id>` | `Makefile.tmpl`, D-7 | Runs `scripts/quality/flip_records.py`; one line per row on stdout; a second run prints nothing, exit 0; exit 2 writes nothing. A later recipe line runs only after exit 0 |
 | Lines of an archived change | D-3 | A decision line in a change archived on the branch lifts any finding on its path, `.importlinter` (`gate config changed`) included |
-| Watched folder | D-1, D-3 | Every file under `architecture/`, a generated one too, is `source changed` and needs a line the branch itself added, or one of a change it archived |
+| Watched files | D-1, D-3 | Every file under `architecture/`, a generated one too, and each file a present row of the base names, is `source changed` and needs a line the branch itself added, or one of a change it archived |
 | Planned row, open change | D-5 | `make check-records` fails a planned row naming no folder of `openspec/changes/` |
 | Archive passage | `spec-stewardship/SKILL.md`, bullet *Records at archive*, D-8 | The one home of the archive step |
 | Tier row `fit` | `tiers.tsv`, after `specs`; D-6 | `check-fit`: off, advisory, enforced; it passes `architecture/model/generated/`, no other generated file |
@@ -41,16 +41,19 @@ D-8; A-6 for D-5, D-7, D-9.
 
 ### D-1 The source finding
 In `findings()`, right after the `old == new` test, a path starting with `architecture/` (constant
-`SOURCE`) gives one finding, `source changed`, at its first differing line, or line 1 when deleted.
-No other rule of the guard runs on it, so a `.feature` or `.py` file there gives this finding only.
-Because: DEC-2; one rule per file, and the stricter lift. So: `lift()` takes an optional third
-argument, the own lines (D-3), and lifts a source finding from those only.
+`SOURCE`), or held by the new optional argument `named` (D-2), gives one finding, `source changed`, at
+its first differing line, or line 1 when deleted. No other rule of the guard runs on it, so a
+`.feature` or `.py` file there gives this finding only. Because: DEC-2; one rule per file, and the
+stricter lift. So: `lift()` takes an optional third argument, the own lines (D-3), and lifts a source
+finding from those only.
 
 ### D-2 Present records and the read-back
 A new pure function `record_findings(path, old, new, archived, pages)`, which `read()` calls beside
 `findings()`. `read()` loads once: `archived`, the ids of the archived changes in the tree (date
-prefix dropped), and `pages`, each file a present row of the base `decisions.csv` names (its `file`
-cell joined to `P`) with that row's id. In a table directly under `T`:
+prefix dropped); `pages`, each file a present row of the base `decisions.csv` names (its `file`
+cell joined to `P`) with that row's id; and `named`, the `file` cells, normalised (`./x` is `x`), of
+the present rows of every other `*.csv` of the base directly under `T` that has the column. A cell
+starting with `https://` names no file. In every table directly under `T`, whichever change added it:
 - **Text:** a row's cells in the base header's columns but `status`, `realised_by`, `read_by` and
   `read_on`; an added column is no change. **Reading:** a base row whose `read_on` is an ISO date,
   whatever its status; so a draft never read has none.
@@ -75,7 +78,7 @@ Every case is a row of the outline "A row in the base and in the tree"
 
 Ids match as whole tokens, by the guard's `holds()`: `DR-30` lifts nothing of `DR-3`. The decision id
 on the line is not the record's own: `ADR-0001 wording only` alone lifts nothing. A base table that
-is absent, unparsable or lacks `id` or `status` gives no record finding; a tree table that lacks one
+is absent, unparsable or lacks `id` or `status` gives no record finding and names no file; a tree table that lacks one
 the base has cannot be parsed (error matrix). Because: DEC-3, DEC-14. So: a wording fix needs its line and a new reading.
 
 ### D-3 The branch's own lines
@@ -91,8 +94,8 @@ from all. Because: DEC-4; an old line naming a shared table must not lift an unr
 1. An id not matching `^[a-z0-9]+(-[a-z0-9]+)*$`: `records-flip: CHANGE=<id> is required`, exit 2.
    `<changes-dir>/<id>/` exists, or no folder of `<changes-dir>/archive/` matches
    `^\d{4}-\d{2}-\d{2}-<id>$`: `records-flip: <id> is not archived`, exit 2. No tables folder: exit 0.
-2. Read all seven tables (names from `architecture-records`), sorted, before writing any: UTF-8 with
-   the BOM remembered, the header's line ending kept; `csv.reader` over the lines of
+2. Read every `*.csv` file directly in `<tables-dir>`, sorted by name, before writing any (the folder
+   is the table list: `check_records.py` is not in every project, D-7): UTF-8 with the BOM remembered, the header's line ending kept; `csv.reader` over the lines of
    `io.StringIO(text, newline="")`, each record mapped to its lines by `line_num`.
 3. A header without `id`, `status` or `realised_by`: skip the table. Two present, or two not-present,
    records of one id: `<table>: <id>: duplicate id`, exit 2.
@@ -128,7 +131,7 @@ Only `main` is edited: `check()` keeps its signature for `render_records.py`. Be
 | Path | Result |
 |---|---|
 | `T/use-cases.csv`, or under `architecture/use-cases/` or `architecture/model/generated/` | passes |
-| any other table directly under `T`, or under `P` | fails |
+| any other file directly under `T`, `risks.csv` and a table a later change adds included, or under `P` | fails |
 | any other, the rest of `architecture/model/` included | fails, unless a ride-along covers it |
 
 A ride-along is a line under `## What Changes` that starts, after an optional `- `, with
@@ -146,6 +149,13 @@ openspec/changes`, no tier row), and `check-records` passes `openspec/changes`. 
 `check_fit.py` for code archetypes, and `flip_records.py` in `scaffold_openspec`, so exactly where
 `openspec/` is, a documentation-only project included: `project_specs.py` is there too, and one
 archive order serves every project. Because: DEC-5, DEC-7, DEC-8, A-2.
+
+**The registry.** `C` =
+`skills/project-setup/assets/templates/architecture/modules/architecture/examples/artefacts.csv`, of
+`artefact-governance`, whose lint fails on a tier row that no registry row cites. Only when `C` is on
+`develop` at the last rebase (else that change adds the ids): each row whose `path` starts with
+`architecture/` gains `integrity-guard` in `checks`, and `fit` too, except `use-cases`,
+`use-case-files` and `model-files`, which D-6 passes unread.
 
 ### D-8 Skill text
 | File | Edit | Bytes, at most |
@@ -169,6 +179,11 @@ DEC-11, DEC-12.
 makes `check-setup` report the drift. The navigator globs become `architecture/model/**`. Because:
 DEC-9. So: no existing repository's file moves.
 
+When `artefact-governance` is on `develop` first, its `MODEL_DIR ?= model` takes this default, and its
+recipes, already in `Makefile.tmpl`, use the variable, so `linkml-engineering` gains no `SCHEMA` line;
+in `C` (D-7) the paths of `model` and `model-files` become `architecture/model/schema.yaml` and
+`architecture/model/generated/*`; the modelling gate `examples` becomes `architecture/model/instances/**`.
+
 ## Algorithm / approach
 
 Worked example, on a fixture copy (DR-3 present). `add-cache` (development, SMALL) changes DR-3 and
@@ -182,7 +197,7 @@ adds DR-8.
    -> present, replaces present` and `drivers.csv: DR-8: planned -> present`.
 4. The present DR-3 has the text of the base's planned DR-3, whose change is archived: only `source
    changed`, lifted by D-5 from the archived `design.md`. `check-records` passes: the planned rows
-   left, DR-2 and DR-7, name the open `add-rate-limit`.
+   left, DR-2, DR-7 and UC-B1.2, name the open `add-rate-limit`.
 
 ### Anti-patterns
 | Don't | Do instead | Why |
@@ -211,13 +226,13 @@ tests." (`inputs/qa.md`, Q-11.)
 | A tree table cannot be parsed | guard: `csv.Error`, or no `id` or `status` column (it decodes any bytes); step: `csv.Error`, `UnicodeDecodeError` | `<path>: cannot parse`, exit 2, nothing written |
 | A tree row's `read_on` is no ISO date | `date.fromisoformat` | not later, so `read-back void` stays |
 | The step stops mid-write | `os.replace` per table | each table is whole; rerun (INV-2) |
-| The archive aborted, exit 0 | the change is still open | D-4 step 1, exit 2; `use-case-requirements` D-7 restores and archives again |
+| The archive aborted, exit 0 | the change is still open | D-4 step 1, exit 2; `spec-stewardship`, archive step 2, restores and archives again |
 | The flip was forgotten | D-5 on the next branch | a repair branch runs the step, a commit message names each table; until then the guard still accepts other edits of the table |
 | A replacing row is planned and flipped on one branch | `present record rewritten` | land the planned row in its own pull request first |
 | The line naming a file merged before the branch, or never written | `source changed` not lifted | a commit message or a new log line names the id and the file |
 | A row is planned for a change not yet shaped | D-5 | the row stays draft, or that change's `proposal.md` lands with it |
 | Two open changes plan one id | the uniqueness rule of `check-records` | the second waits for the first's archive |
-| No `feature/<id>` and no `CHANGE` | D-6 step 1 | silent, exit 0 |
+| No `feature/<id>` and no `CHANGE`, as on a detached CI checkout | D-6 step 1 | silent, exit 0 |
 
 ## Risks / Trade-offs
 
@@ -227,7 +242,7 @@ RISK-1 to RISK-3 are main session defaults (`inputs/qa.md`, Q-10); RISK-4 to RIS
 - **RISK-3** A wrong ride-along declaration passes `check-fit`. Possible, medium. Accepted until model changes are classed (No-gos).
 - **RISK-4** `living-specification` passes 6,144 bytes after the upstream edits and D-8. Possible, low. Mitigated by D-8's named cut.
 - **RISK-5** A repository still on `model/` is not watched, and the navigator does not see its model phase. Likely, medium. Accepted: `check-setup` reports it, and its workflow file can `extends` the glob; no second watched path.
-- **RISK-6** The upstream contract moves before it is archived. Possible, medium. Mitigated: the lead re-reads A-1 to A-6 before stage 1, and a moved row re-plans the decisions beside it.
+- **RISK-6** An open change moves what A-1 to A-6 rely on before stage 1. Possible, medium. Mitigated: the lead re-reads them then, and a moved row re-plans the decisions beside it.
 - **RISK-7** An existing repository copies the new scripts but keeps its `Makefile`: no `check-fit`, no `records-flip`, and D-5 off, all silent, since `check-setup` compares no target. Likely, medium. Mitigated: task 4.7 names the three edits.
 
 ## Open Questions
@@ -236,3 +251,5 @@ For the owner; none blocks planning, and the first blocks delivery.
 - Which project has its records read back (the precondition)? None is named today.
 - Where does an external model at a pinned version sit? Assumed: out of scope.
 - Does the guard watch `architecture/model/generated/`? Assumed: yes; `check-fit` does not.
+- Does `check-fit` gate in the CI job of `artefact-governance` at Critical? Assumed: no; it is silent
+  there (error matrix) and blocks in `make check-all`. To gate, that job must pass `CHANGE`.
