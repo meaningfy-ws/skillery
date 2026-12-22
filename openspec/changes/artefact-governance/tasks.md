@@ -29,7 +29,7 @@ Impact, 2026-12-22, from grep, index stale:
   Files: `skills/assurance-profile/assets/tiers.tsv`, `tests/test_assurance_profile.py`
   Steps: `test_model_levels_by_tier`: `check-models` in no list at Script, enforced at Standard and
   Critical. Red; the row after `specs`.
-- [ ] 1.3 Point the LinkML recipes to the targets · D-3 · DEC-1 · small 0
+- [x] 1.3 Point the LinkML recipes to the targets · D-3 · DEC-1 · small 0
   Files: `skills/linkml-engineering/references/generation-and-templates.md`,
   `skills/linkml-engineering/references/quality-gates.md`, `U`
   Steps: `test_recipes_point_to_the_scaffold`: neither file defines `generate-models:` or
