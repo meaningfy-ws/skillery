@@ -31,7 +31,7 @@
 - [x] 3.3 The spec deltas `engagement-model` and `sales-method-ownership` (D-6) re-checked against the swept files (DEC-12); `openspec validate commercial-portfolio --strict` green; follow-up for `openspec/specs/build-lifecycle/spec.md:34` (D-11).
 - [x] 3.4 Offer catalogue to portfolio index (D-10, DEC-13): `offer-catalogue.example.md`, `configuration.md`, `docs/environment/sales-agent.md` and every other reader of the ranges; unattended runs raise a decision card (D-11 #4, #10); `selling-method.md` is R2's, not edited (RISK-8). Spec: "The offer catalogue indexes the portfolio".
 - [x] 3.5 CHANGELOG line for the installer; Quick Start worked example in `commercial-offerings.md` (D-1).
-- [ ] 3.6 Reword what the shallow depth feeds · D-6 · #603 · small 0
+- [x] 3.6 Reword what the shallow depth feeds · D-6 · #603 · small 0
   Files: `docs/practice/ai-coding/build-lifecycle.md`: the first item of the PROJECT tier.
   Steps: use the delta's words, "the paid decision stage of the package in hand", for what the shallow depth feeds and what the deep depth is handed off from.
   Keep: the diagram's `REQ` node (it names no package's stage); the `engagement-lifecycle.md` citation; `openspec/specs/` (changes at archive, which closes #603).
