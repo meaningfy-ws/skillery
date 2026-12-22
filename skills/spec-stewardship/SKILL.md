@@ -71,7 +71,8 @@ row. To archive:
 3. Read each `removed` line: an id the delta did not mean to remove is put back by a new change.
 4. In a new file, write the title `# UC-W<n> <name>` and the Purpose. A Blue use case belongs in its
    White one's capability; found elsewhere, its block moves there.
-5. `make records-flip CHANGE=<id>`; in `use-cases.csv` a removed use case loses its row, deleted by hand.
+5. `make records-flip CHANGE=<id>` makes the planned rows present; in `use-cases.csv` a removed use case
+   loses its row, deleted by hand.
 6. `make specs-project`, then `make fix-spec-links`.
 
 To retire a whole use case file, delete its folder and rows and run `make specs-project`: OpenSpec

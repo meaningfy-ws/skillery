@@ -60,6 +60,7 @@ def test_records_at_archive_in_order():
     assert found == sorted(found)
     assert "planned rows become present" not in text
     assert "a removed use case loses its row, deleted by hand" in steps
+    assert "`make records-flip CHANGE=<id>` makes the planned rows present" in steps
     flat = " ".join(text.split())
     assert "**Records at archive.**" in flat
     assert "rule of change: `living-specification`" in flat
