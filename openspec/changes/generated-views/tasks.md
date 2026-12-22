@@ -15,7 +15,7 @@ so there are no `impact` lines.
 
 ## 1. The generated import contracts
 
-- [ ] 1.1 Render the contracts from the rows · D-1 · D-2 · DEC-4 · small 95
+- [x] 1.1 Render the contracts from the rows · D-1 · D-2 · DEC-4 · small 95
   Relies on: SRC "Planned beside present"
   Files: `QT/quality/derive_importlinter.py`, `TD`
   Steps: `test_render_whole_text` compares CASES' table and text; `test_domain_ban_is_whole`: the
