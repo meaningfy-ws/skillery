@@ -162,6 +162,7 @@ so there are no `impact` lines.
   Done when: `make validate` is green.
 - [ ] 4.4 Register the derived files · D-11 · DEC-12 · small 2
   Relies on: GOV "The registry", GOV "The lint and the overview"
+  Wait: until `artefact-governance` stage 4 is merged into `develop`; if it is not, stop under `## Open`.
   Files: `C`, `docs/development/architecture-artefacts.md` (generated), `TD`
   Steps: `test_registry_names_the_derived_files`: `layer-contract` is derived from `components` by
   `architecture-derive`, `use-case-pages` from `use-cases` and `use-case-files` by `build-docs`; then
