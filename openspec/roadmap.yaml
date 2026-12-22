@@ -41,7 +41,7 @@ initiatives:
       - "2026-12-19 (owner): nine EPICs shaped from the coding toolkit handover; up to four EPICs live at once. `assurance-profile` and `integrity-guard` are archived and stay here while open proposals name them in `Starts after:`."
       - "2026-12-21 (owner): the open issues were placed against the open EPICs; none needs a new EPIC."
       - "cross-check 2026-12-21 (`commercial-portfolio` with issue 603, `conformance-and-drift` with issue 686): 0 clashes. No other open change carries a `build-lifecycle` delta; `quality-checks` deltas are also in `port-contract-tests` and `rules-to-checks`, each on its own requirements."
-      - "2026-12-21 (owner): `mutation-on-changed-code` deferred until a Critical-tier project is named. `invariant-trace` (the trace check that `contracts-in-code` DEC-11 split off) gets a deferred row, so that work package 3 of the handover has a carrier."
+      - "2026-12-21 (owner): `mutation-on-changed-code` deferred until a Critical-tier project is named (resumed on 2026-12-22, see `other-open`). `invariant-trace` (the trace check that `contracts-in-code` DEC-11 split off) gets a deferred row, so that work package 3 of the handover has a carrier."
     epics:
       - id: assurance-profile
         summary: "An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier."
@@ -62,6 +62,9 @@ initiatives:
       - id: rules-to-checks
         summary: Review-only rules promoted to deterministic checks and removed from the review lenses.
         starts_after: [contracts-in-code, port-contract-tests]
+      - id: mutation-on-changed-code
+        summary: "Mutation on changed code, run by the tester in the Critical tier; no Critical-tier project is named yet."
+        starts_after: [contracts-in-code]
   - id: single-source
     title: One source for requirements and architecture
     group: normal
@@ -93,22 +96,28 @@ initiatives:
       - id: product-discovery
         summary: "The business user's front end in one new skill: a brainstorm, a live React prototype on the model's example instances with three gates, screen records, and a seed for `epic-planning`."
         starts_after: [architecture-records]
+  - id: other-open
+    title: Other open changes
+    group: normal
+    notes:
+      - "2026-12-22 (owner): portfolio review. The PLANs of `roadmap-dates`, `mutation-on-changed-code` and the remaining stages of `commercial-portfolio` are refreshed and re-gated. `roadmap-dates` drops the forecast (it may return as its own change once there is more rate data). The placeholders of `commercial-opponents` stay in `commercial-portfolio` as deferred todos; no row returns."
+      - "2026-12-22 (owner): `roadmap-dates`, `commercial-portfolio` and `mutation-on-changed-code` are resumed, so that the roadmap lead can start them; `mutation-on-changed-code` returns to its initiative with no Critical-tier project named yet."
+      - "`commercial-portfolio`: stages 1 and 2 and tasks 3.1 to 3.5 delivered; next are the remaining tasks of stage 3; stage 4 waits for the Luxembourg SME package (task 0.2) from the owner."
+    epics:
+      - id: roadmap-dates
+        summary: "A Gantt in real time, from dated lines in the change folders, and owner targets (absorbs roadmap-projection, 2026-12-17)."
+        starts_after: []
+      - id: commercial-portfolio
+        summary: More than one commercial package, with a package structure (absorbs commercial-opponents and decision-package-method, 2026-12-17).
+        starts_after: []
   - id: deferred
     title: Deferred while development is halted
     group: deferred-epics
     notes:
       - "2026-12-17 (owner): `template-split` and `vault-lifecycle-method` deferred. They, `reference-graph` and `invariant-trace` have no change folder."
-      - "`commercial-portfolio`: deferred; stages 1 and 2 and tasks 3.1 to 3.5 delivered; next are the remaining tasks of stage 3, re-gated on 2026-12-22; stage 4 waits for the Luxembourg SME package (task 0.2) from the owner."
-      - "2026-12-22 (owner): portfolio review. The PLANs of `roadmap-dates`, `mutation-on-changed-code` and the remaining stages of `commercial-portfolio` are refreshed and re-gated; the three stay deferred. `roadmap-dates` drops the forecast (it may return as its own change once there is more rate data). The placeholders of `commercial-opponents` stay in `commercial-portfolio` as deferred todos; no row returns."
     epics:
       - id: reference-graph
         summary: "The skill reference graph, its acyclicity and coverage checks, and the anatomy view; then the undeclared mentions sorted and the checks made blocking. Kept from `dependency-lint` (dropped 2026-12-17; its gated PLAN is at `1ab93eaf`), with `reference-sorting` and `phase-coverage` folded in."
-        starts_after: []
-      - id: roadmap-dates
-        summary: "Deferred 2026-12-17 (owner): a Gantt in real time, from dated lines in the change folders, and owner targets (absorbs roadmap-projection, 2026-12-17)."
-        starts_after: []
-      - id: commercial-portfolio
-        summary: More than one commercial package, with a package structure (absorbs commercial-opponents and decision-package-method, 2026-12-17).
         starts_after: []
       - id: template-split
         summary: Templates of 15 mixed skills move to copy scripts with copy tests (SK-10).
@@ -118,9 +127,6 @@ initiatives:
         summary: A workflow for `vault-project`, `vault-resume`, `vault-capture`.
         starts_after: []
         appetite: MEDIUM
-      - id: mutation-on-changed-code
-        summary: "Deferred 2026-12-21 (owner): mutation on changed code, run by the tester in the Critical tier; resumes when a Critical-tier project is named."
-        starts_after: [contracts-in-code]
       - id: invariant-trace
         summary: "A check that every invariant of a PLAN traces to a contract or a test (split from `contracts-in-code`, DEC-11); not shaped."
         starts_after: [contracts-in-code]

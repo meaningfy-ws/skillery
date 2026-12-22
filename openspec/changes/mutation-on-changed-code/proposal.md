@@ -1,6 +1,6 @@
 # EPIC: Mutation on changed code, run by the tester in the Critical tier
 
-**Deferred:** resumes when the owner names a Critical-tier project (2026-12-21); the PLAN stays.
+**Resumed:** 2026-12-22 by owner decision, after the deferral of 2026-12-21; no Critical-tier project is named yet.
 **Parents:** seed `inputs/seeds/handover.md` gap G4, WP 4 and WP 9 (rest); owner decisions 5, 10 to 16 of 2026-12-19 (`inputs/qa.md`); `test-strategy` `ADQ` accepted-gap row
 **Starts after:** `contracts-in-code` archived
 

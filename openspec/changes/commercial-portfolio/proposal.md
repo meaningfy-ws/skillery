@@ -99,9 +99,9 @@ The owner's except DEC-7 and DEC-8 (proposed); dates in `evidence/decisions-log.
   `orchestrate-external-skills` applies only to `estimation`'s numbers. A bespoke offer gets its
   effort from `estimation`, its price from the owner, and is marked "no package". An offering is
   not linked to Odoo accounts or contacts in this EPIC.
-- **DEC-15** The EPIC stays deferred, and its remaining stages are refreshed and re-gated (owner,
-  2026-12-22). So: stage 4 waits for the Luxembourg SME package; the rest of stage 3 may be built
-  once the new gate passes (assumed).
+- **DEC-15** The remaining stages are refreshed and re-gated, and the EPIC is resumed (owner,
+  2026-12-22). So: the rest of stage 3 is built now; stage 4 waits for the Luxembourg SME
+  package.
 
 ## Rabbit-holes
 
