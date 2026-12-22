@@ -2,7 +2,7 @@
 
 ## Done
 
-Stage 2, tasks 2.1 to 2.3 (the records and use case files), PR #882 (merged by the merge command after this note).
+Stage 2, tasks 2.1 to 2.3 (the records and use case files), PR #882 (merged).
 Merged PRs of this EPIC: #878, #882.
 
 ## Decided since the PLAN
