@@ -40,7 +40,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 4 | [`source-changes`](../../openspec/changes/source-changes/proposal.md) | — | `architecture-records`, `use-case-requirements`, `integrity-guard`, `conformance-and-drift` | gated 9.1 | — | A change edits the source on its branch: planned rows name the change, one archive step makes them present, the guard watches `architecture/`, and the model moves into it. |
+| 4 | [`source-changes`](../../openspec/changes/source-changes/proposal.md) | — | `architecture-records`, `use-case-requirements`, `integrity-guard`, `conformance-and-drift` | delivering stage 2 of 5 | — | A change edits the source on its branch: planned rows name the change, one archive step makes them present, the guard watches `architecture/`, and the model moves into it. |
 | 6 | [`generated-views`](../../openspec/changes/generated-views/proposal.md) | — | `architecture-records`, `use-case-requirements`, `source-changes`, `architecture-coverage`, `product-discovery`, `artefact-governance` | gated 9.1 | — | Views generated from the source: the use cases of `architecture/use-cases/` in the docs site, the import contracts from the components table, and the wider query set over the records' RDF (MA 7). |
 | 5 | [`product-discovery`](../../openspec/changes/product-discovery/proposal.md) | — | `architecture-records`, `source-changes`, `architecture-coverage` | gated 9.0 | — | The business user's front end in one new skill: a brainstorm, a live React prototype on the model's example instances with three gates, screen records, and a seed for `epic-planning`. |
 | 3 | [`architecture-coverage`](../../openspec/changes/architecture-coverage/proposal.md) | — | `architecture-records` | gated 9.3 | — | Four needs the records did not cover, found against the twelve arc42 sections: deployment nodes, stakeholders, risks with debt and threats, and rules that guard a contract. |
@@ -104,7 +104,7 @@ flowchart LR
     n7["living-specification<br/>archived 2026-12-21"]
     n8["architecture-records<br/>archived 2026-12-22"]
     n9["use-case-requirements<br/>archived 2026-12-22"]
-    n10["source-changes<br/>gated 9.1"]
+    n10["source-changes<br/>delivering stage 2 of 5"]
     n11["generated-views<br/>gated 9.1"]
     n12["product-discovery<br/>gated 9.0"]
     n13["architecture-coverage<br/>gated 9.3"]
@@ -174,7 +174,7 @@ gantt
   living-specification · archived 2026-12-21 :done, t7, 0, 1d
   architecture-records · archived 2026-12-22 :done, t8, 86400, 1d
   use-case-requirements · archived 2026-12-22 :done, t9, 172800, 5d
-  source-changes · gated 9.1 :t10, 604800, 1d
+  source-changes · delivering stage 2 of 5 :active, t10, 604800, 1d
   generated-views · gated 9.1 :t11, 777600, 1d
   product-discovery · gated 9.0 :t12, 691200, 1d
   architecture-coverage · gated 9.3 :t13, 172800, 1d

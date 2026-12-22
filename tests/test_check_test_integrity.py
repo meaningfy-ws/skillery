@@ -1,6 +1,7 @@
 """Tests of the integrity guard template (integrity-guard tasks 1.1 and 1.2): fixture git
 repositories in tmp_path, the script run as `python3 S`, as TC-07."""
 import importlib.util
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -99,17 +100,311 @@ def test_decision_line_in_a_commit_message_lifts(tmp_path):
         0, ["features/a.feature:1: scenario or spec changed: lifted by D-3"], "")
 
 
-def test_decision_in_open_change_log_lifts_but_archive_does_not(tmp_path):
-    make_repo(tmp_path, {"features/a.feature": "Feature: a\n"})
-    commit(tmp_path, "edit", {
-        "features/a.feature": "Feature: b\n",
-        "openspec/changes/archive/old/design.md": "D-9 features/a.feature\n"})
+def test_decision_in_change_archived_before_base_does_not_lift(tmp_path):
+    make_repo(tmp_path, {"features/a.feature": "Feature: a\n",
+                         "openspec/changes/archive/old/design.md": "D-9 features/a.feature\n"})
+    commit(tmp_path, "edit", {"features/a.feature": "Feature: b\n"})
     assert run(tmp_path, "develop")[0] == 1
     Path(tmp_path, "openspec/changes/x/evidence").mkdir(parents=True)
     Path(tmp_path, "openspec/changes/x/evidence/decisions-log.md").write_text(
         "D-3 · features/a.feature: merged\n", encoding="utf-8")
     code, out, _ = run(tmp_path, "develop")
     assert (code, out[0]) == (0, "features/a.feature:1: scenario or spec changed: lifted by D-3")
+
+
+FIXTURE = Path(__file__).resolve().parent / "fixtures/sample-project"
+
+
+def sample_repo(tmp_path, files=None):
+    """A git copy of the fixture project (D-9) plus files, committed on develop; on branch feature."""
+    shutil.copytree(FIXTURE, tmp_path, dirs_exist_ok=True)
+    return make_repo(tmp_path, {"README.md": "x\n", **(files or {})})
+
+
+@pytest.mark.parametrize("name", ["design.md", "evidence/decisions-log.md"])
+@pytest.mark.parametrize("path", [".importlinter", "openspec/specs/a/spec.md"])
+def test_archived_on_branch_lifts(tmp_path, name, path):
+    sample_repo(tmp_path, {path: "a\n"})
+    commit(tmp_path, "archive", {path: "b\n",
+                                 f"openspec/changes/archive/2026-12-22-x/{name}": f"D-1 {path}\n"})
+    code, out, _ = run(tmp_path, "develop")
+    assert code == 0
+    assert out[0].startswith(f"{path}:1: ") and out[0].endswith(": lifted by D-1")
+
+
+T = "architecture/modules/architecture/examples"
+DRIVERS = f"{T}/drivers.csv"
+ADD_CACHE = "openspec/changes/add-cache/design.md"
+
+
+def fixture_text(path):
+    return (FIXTURE / path).read_text(encoding="utf-8")
+
+
+DRAFT_ROW = "DR-9,A new driver,draft,,,,checked,make test-new,Team,\n"
+
+
+def test_source_changed(tmp_path):
+    sample_repo(tmp_path, {"architecture/model/schema.yaml": "a: 1\n", "model/schema.yaml": "a: 1\n",
+                           "architecture/a.feature": "Feature: a\n"})
+    commit(tmp_path, "edit", {DRIVERS: fixture_text(DRIVERS) + DRAFT_ROW, "model/schema.yaml": "a: 2\n",
+                              "architecture/use-cases/a/spec.md": "# A\n",
+                              "architecture/a.feature": "Feature: b\n"},
+           remove=["architecture/model/schema.yaml"])
+    assert run(tmp_path, "develop")[1] == [
+        f"architecture/a.feature:1: source changed: {NO}",
+        f"architecture/model/schema.yaml:1: source changed: {NO}",
+        f"{DRIVERS}:10: source changed: {NO}",
+        f"architecture/use-cases/a/spec.md:1: source changed: {NO}"]
+
+
+@pytest.mark.parametrize("base_design, message, design, lifted", [
+    (None, f"D-2 {DRIVERS}", None, True),
+    (None, "edit", f"D-2 {DRIVERS}\n", True),
+    (f"D-2 {DRIVERS}\n", "edit", None, False),
+    (f"D-2 {DRIVERS}\n", "edit", f"D-2 {DRIVERS}\nunrelated\n", False),
+], ids=["commit-message", "added-line", "base-line", "base-line-and-unrelated"])
+def test_source_lifts_from_own_lines(tmp_path, base_design, message, design, lifted):
+    sample_repo(tmp_path, {ADD_CACHE: base_design} if base_design else {})
+    files = {DRIVERS: fixture_text(DRIVERS) + DRAFT_ROW}
+    if design:
+        files[ADD_CACHE] = design
+    commit(tmp_path, message, files)
+    tail = "lifted by D-2" if lifted else NO
+    assert run(tmp_path, "develop")[:2] == (0 if lifted else 1, [f"{DRIVERS}:10: source changed: {tail}"])
+
+
+def test_realised_by_lifts_nothing(tmp_path):
+    sample_repo(tmp_path, {ADD_CACHE: f"D-2 {DRIVERS}\n"})
+    row = DRAFT_ROW.replace("draft,,", "planned,add-cache,")
+    commit(tmp_path, "edit", {DRIVERS: fixture_text(DRIVERS) + row})
+    assert run(tmp_path, "develop")[0] == 1
+
+
+API = "contracts/request-api.yaml"
+CONTRACTS_CSV = f"{T}/contracts.csv"
+
+
+@pytest.mark.parametrize("cell", [API, f"./{API}"])
+def test_named_contract_is_watched(tmp_path, cell):
+    table = fixture_text(CONTRACTS_CSV).replace(API, cell) + (
+        "CT-2,Elsewhere,present,,Maria Ionescu,2026-12-21,checked,x,https://example.org/api.yaml\n"
+        "CT-3,Next,planned,add-rate-limit,Maria Ionescu,2026-12-21,checked,x,contracts/new-api.yaml\n")
+    sample_repo(tmp_path, {CONTRACTS_CSV: table, API: "a: 1\n", "contracts/new-api.yaml": "a: 1\n",
+                           "api.yaml": "a: 1\n", "infra/nodes.yaml": "a: 1\n",
+                           f"{T}/nodes.csv": "id,title,status,file\nDN-1,Node,present,infra/nodes.yaml\n"})
+    commit(tmp_path, "edit", {API: "a: 2\n", "contracts/new-api.yaml": "a: 2\n", "api.yaml": "a: 2\n",
+                              "infra/nodes.yaml": "a: 2\n"})
+    nodes = f"infra/nodes.yaml:1: source changed: {NO}"
+    assert run(tmp_path, "develop")[1] == [f"{API}:1: source changed: {NO}", nodes]
+    commit(tmp_path, "delete", remove=[API])
+    assert run(tmp_path, "develop")[1] == [f"{API}:1: source changed: {NO}", nodes]
+    commit(tmp_path, f"D-3 {API} and infra/nodes.yaml\n")
+    assert run(tmp_path, "develop")[0] == 0
+
+
+# The outline "A row in the base and in the tree": base | tree | add-cache | findings.
+ROW_CASES = """
+present old d1 | present old d1 | open | none
+present old d1 | present old d2 | open | none
+present old d1 | present other d1 | open | rewritten, void
+present old d1 | present other d2 | open | rewritten
+present old d1 | draft old d1 | open | rewritten
+present old d1 | planned other d1 | open | rewritten, void
+present old d1 | draft other - | open | rewritten
+present old d1 | none | open | none
+present old d1 | present old d1 + planned new d1 | open | none
+present old d1 | present new d1 | archived | rewritten, void
+present old d1 + planned new d1 | present old d1 + planned new d1 | archived | none
+present old d1 + planned new d1 | present new d1 | archived | none
+present old d1 + planned new d1 | present new d1 | open | rewritten
+present old d1 + planned new d1 | present other d1 | archived | rewritten, void
+present old d1 + planned new d1 | planned new d1 | open | rewritten
+present old d1 + planned new d1 | present old d1 + planned other d1 | open | void
+present old d1 + planned new d1 | present old d1 | open | none
+none | planned new d1 | open | none
+none | present new d1 | open | none
+planned new d1 | planned other d1 | open | void
+planned new d1 | planned other bad | open | void
+planned new d1 | planned other d2 | open | none
+planned new d1 | draft other d1 | open | void
+planned new d1 | draft other - | open | none
+planned new d1 | present new d1 | archived | none
+planned new d1 | present new d1 | open | none
+planned new d1 | present other d1 | open | void
+planned new d1 | present other d2 | open | none
+planned new d1 | none | open | none
+draft old - | draft other - | open | none
+draft old - | planned new d1 | open | none
+draft old d1 | planned new d1 | open | void
+draft old d1 | planned old d1 | open | none
+""".strip().splitlines()
+DATES = {"d1": "2026-12-21", "d2": "2026-12-30", "bad": "2026-13-40", "-": ""}
+HEADER = "id,title,status,realised_by,read_by,read_on\n"
+REWRITE_REASON = 'plan a row beside it, or name this path, {} and "wording only" in one decision line'
+
+
+def drivers(cell):
+    """A drivers.csv holding an untouched DR-1 and the DR-3 rows of one outline cell."""
+    text = HEADER + "DR-1,Kept,present,,Maria Ionescu,2026-12-21\n"
+    for row in [] if cell == "none" else cell.split(" + "):
+        status, title, date = row.split()
+        change = "add-cache" if status == "planned" else ""
+        text += f"DR-3,{title},{status},{change},Maria Ionescu,{DATES[date]}\n"
+    return text
+
+
+def row_case(tmp_path, case):
+    """Run the guard on one outline row; return the findings of DR-3 it reports, and expects."""
+    base, tree, cache, expected = [part.strip() for part in case.split("|")]
+    folder = "openspec/changes/" + ("archive/2026-12-22-add-cache" if cache == "archived" else "add-cache")
+    sample_repo(tmp_path, {DRIVERS: drivers(base), f"{folder}/proposal.md": "p\n"})
+    commit(tmp_path, "edit", {DRIVERS: drivers(tree)})
+    code, out, err = run(tmp_path, "develop")
+    assert not err
+    kinds = {"present record rewritten: DR-3": "rewritten", "read-back void: DR-3": "void",
+             "source changed": None}
+    return {kinds[": ".join(line.split(": ")[1:-1])] for line in out} - {None}, set(expected.split(", "))
+
+
+@pytest.mark.parametrize("case", ROW_CASES)
+def test_row_cases_rewritten(tmp_path, case):
+    found, expected = row_case(tmp_path, case)
+    assert ("rewritten" in found) == ("rewritten" in expected)
+
+
+def records(out):
+    return [line for line in out if ": source changed: " not in line]
+
+
+@pytest.mark.parametrize("case", ROW_CASES)
+def test_row_cases_void(tmp_path, case):
+    found, expected = row_case(tmp_path, case)
+    assert ("void" in found) == ("void" in expected)
+
+
+VOID_REASON = "read it again and set a later read_on; a draft may empty it"
+
+
+@pytest.mark.parametrize("words", ["", ": DR-3", ": DR-3 wording only"])
+def test_no_line_lifts_a_void_reading(tmp_path, words):
+    sample_repo(tmp_path, {DRIVERS: drivers("planned old d1")})
+    commit(tmp_path, f"D-4 {DRIVERS}{words}", {DRIVERS: drivers("planned other d1")})
+    assert run(tmp_path, "develop")[:2] == (1, [
+        f"{DRIVERS}:3: source changed: lifted by D-4",
+        f"{DRIVERS}:3: read-back void: DR-3: {VOID_REASON}"])
+
+
+DECISIONS_CSV = f"{T}/decisions.csv"
+
+
+def test_rewrite_edges_removed_adr_row(tmp_path):
+    sample_repo(tmp_path)
+    commit(tmp_path, "edit", {DECISIONS_CSV: fixture_text(DECISIONS_CSV).split("ADR-0001")[0]})
+    assert records(run(tmp_path, "develop")[1]) == [
+        f"{DECISIONS_CSV}:2: present record rewritten: ADR-0001: {REWRITE_REASON.format('ADR-0001')}"]
+
+
+def test_rewrite_edges_new_column(tmp_path):
+    sample_repo(tmp_path)
+    text = "".join(line + (",note\n" if n == 0 else ",x\n") for n, line in enumerate(fixture_text(DRIVERS).splitlines()))
+    commit(tmp_path, f"D-4 {DRIVERS}", {DRIVERS: text})
+    assert run(tmp_path, "develop")[:2] == (0, [f"{DRIVERS}:1: source changed: lifted by D-4"])
+
+
+def test_rewrite_edges_unrelated_edit_beside_an_unflipped_row(tmp_path):
+    base = drivers("present old d1 + planned new d1")
+    sample_repo(tmp_path, {DRIVERS: base, "openspec/changes/archive/2026-12-22-add-cache/proposal.md": "p\n"})
+    commit(tmp_path, f"D-4 {DRIVERS}", {DRIVERS: base + "DR-9,More,draft,,,\n"})
+    assert run(tmp_path, "develop")[:2] == (0, [f"{DRIVERS}:5: source changed: lifted by D-4"])
+
+
+TWO_ROWS = HEADER + "DR-3,Three,present,,M,2026-12-21\nDR-4,Four,present,,M,2026-12-21\n"
+TWO_REWRITTEN = HEADER + "DR-3,Three!,present,,M,2026-12-30\nDR-4,Four!,present,,M,2026-12-30\n"
+
+
+def rewrite_two(tmp_path, message):
+    sample_repo(tmp_path, {DRIVERS: TWO_ROWS})
+    commit(tmp_path, message, {DRIVERS: TWO_REWRITTEN})
+    return run(tmp_path, "develop")
+
+
+def unlifted(ident, line):
+    return f"{DRIVERS}:{line}: present record rewritten: {ident}: {REWRITE_REASON.format(ident)}"
+
+
+def test_wording_only_lifts_its_row(tmp_path):
+    code, out, _ = rewrite_two(tmp_path, f"D-4 {DRIVERS}: DR-3 wording only")
+    assert code == 1
+    assert records(out) == [f"{DRIVERS}:2: present record rewritten: DR-3: lifted by D-4", unlifted("DR-4", 3)]
+
+
+@pytest.mark.parametrize("message", [
+    f"D-4 {DRIVERS}: DR-30 wording only",
+    f"D-4 {DRIVERS}: DR-3",
+    "D-4 DR-3 wording only",
+])
+def test_wording_only_needs_path_id_and_words(tmp_path, message):
+    assert records(rewrite_two(tmp_path, message)[1]) == [unlifted("DR-3", 2), unlifted("DR-4", 3)]
+
+
+def test_wording_only_needs_a_decision_id_other_than_its_own(tmp_path):
+    sample_repo(tmp_path)
+    text = fixture_text(DECISIONS_CSV).replace("Record architecture", "Note architecture").replace("2026-12-21", "2026-12-30")
+    commit(tmp_path, f"ADR-0001 {DECISIONS_CSV} wording only", {DECISIONS_CSV: text})
+    assert records(run(tmp_path, "develop")[1]) == [
+        f"{DECISIONS_CSV}:2: present record rewritten: ADR-0001: {REWRITE_REASON.format('ADR-0001')}"]
+
+
+READERS = "architecture/readers.txt"
+
+
+@pytest.mark.parametrize("message, lifted", [
+    (f"D-4 {READERS}", False), (f"D-4 {READERS}: readers", True)], ids=["path-alone", "with-readers"])
+def test_readers_changed(tmp_path, message, lifted):
+    sample_repo(tmp_path)
+    commit(tmp_path, message, {READERS: fixture_text(READERS) + "Ana Pop\n"})
+    tail = "lifted by D-4" if lifted else 'no decision line names this path and "readers"'
+    assert run(tmp_path, "develop")[:2] == (0 if lifted else 1, [
+        f"{READERS}:2: source changed: lifted by D-4", f"{READERS}:2: readers changed: {tail}"])
+
+
+PAGE = "architecture/modules/architecture/pages/decisions/adr-0001-record-architecture-decisions.adoc"
+PLANNED_PAGE = PAGE.replace("adr-0001-record-architecture-decisions", "adr-0002-next")
+
+
+@pytest.mark.parametrize("delete", [False, True], ids=["edited", "deleted"])
+def test_adr_prose_rewritten(tmp_path, delete):
+    table = fixture_text(DECISIONS_CSV) + (
+        "ADR-0002,Next,planned,add-rate-limit,M,2026-12-21,reviewed,x,,decisions/adr-0002-next.adoc,\n")
+    other = PAGE.replace("adr-0001-record-architecture-decisions", "index")
+    sample_repo(tmp_path, {DECISIONS_CSV: table, PAGE: "= One\n", PLANNED_PAGE: "= Two\n", other: "= I\n"})
+    commit(tmp_path, "edit", {PLANNED_PAGE: "= Two!\n", other: "= I!\n",
+                              **({} if delete else {PAGE: "= One!\n"})}, remove=[PAGE] if delete else [])
+    assert records(run(tmp_path, "develop")[1]) == [
+        f"{PAGE}:1: present record rewritten: ADR-0001: {REWRITE_REASON.format('ADR-0001')}"]
+    commit(tmp_path, f"D-4 {PAGE}: ADR-0001 wording only")
+    assert records(run(tmp_path, "develop")[1]) == [
+        f"{PAGE}:1: present record rewritten: ADR-0001: lifted by D-4"]
+
+
+NO_STATUS = "id,title\nDR-3,Three\n"
+
+
+@pytest.mark.parametrize("base", [None, NO_STATUS], ids=["absent", "no-status"])
+def test_unreadable_tables_in_the_base_give_no_record_finding(tmp_path, base):
+    path = f"{T}/nodes.csv"
+    sample_repo(tmp_path, {path: base} if base else {})
+    commit(tmp_path, "edit", {path: "id,title\nDR-3,Other\n"})
+    code, out, err = run(tmp_path, "develop")
+    assert (code, records(out), err) == (1, [], "")
+
+
+@pytest.mark.parametrize("tree", [NO_STATUS, 'id,status\n"DR-3\n', ""], ids=["no-status", "bad-quote", "empty"])
+def test_unreadable_tables_in_the_tree_exit_2(tmp_path, tree):
+    sample_repo(tmp_path)
+    commit(tmp_path, "edit", {DRIVERS: tree})
+    assert run(tmp_path, "develop") == (2, [], f"{DRIVERS}: cannot parse\n")
 
 
 def test_unlifted_finding_says_no_decision_line(tmp_path):

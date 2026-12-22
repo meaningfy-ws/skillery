@@ -18,13 +18,13 @@ Impact, 2026-12-22, upstream, per edited symbol:
 
 ## 1. The guard
 
-- [ ] 1.1 Read the branch's own lines · D-3 · DEC-4 · small 20
+- [x] 1.1 Read the branch's own lines · D-3 · DEC-4 · small 20
   Files: `G`, `TG`
   Steps: `test_archived_on_branch_lifts` (its `design.md`, then its log, each lift a finding on
   `.importlinter` and on `openspec/specs/a/spec.md`); rename and change the old archive test as D-9
   says; red; `read()` returns own and all.
   Keep: every other test of `TG`. Done when: both pass, and the renamed test has as many assertions as before.
-- [ ] 1.2 Report a changed source file · D-1 · D-2 · DEC-2 · small 30
+- [x] 1.2 Report a changed source file · D-1 · D-2 · DEC-2 · small 30
   Relies on: A-1
   Files: `G`, `TG`
   Steps: `test_source_changed`: an edited table, an added `architecture/use-cases/a/spec.md`, a
@@ -37,7 +37,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
   or beside a present row's `https://` cell, is not watched; a `file` cell in `nodes.csv`, a table no
   script names, counts too. Red; D-1 and `named` of D-2.
   Done when: they pass.
-- [ ] 1.3 Report a present row rewritten · D-2 · DEC-3 · small 45
+- [x] 1.3 Report a present row rewritten · D-2 · DEC-3 · small 45
   Files: `G`, `TG`
   Steps: `test_row_cases_rewritten`, one case per row of the outline "A row in the base and in the
   tree" (`specs/source-changes/spec.md`), asserting whether `rewritten` is there; `test_rewrite_edges`:
@@ -47,18 +47,18 @@ Impact, 2026-12-22, upstream, per edited symbol:
   lift nothing. `test_unreadable_tables`: base absent, or without `status`, none; a tree table without
   `status` exits 2. Red; D-2's rewrite.
   Done when: they pass.
-- [ ] 1.4 Report a present ADR's prose rewritten · D-2 · DEC-3 · small 15
+- [x] 1.4 Report a present ADR's prose rewritten · D-2 · DEC-3 · small 15
   Files: `G`, `TG`
   Steps: `test_adr_prose_rewritten`: the page of a present ADR edited, then deleted, `decisions.csv`
   untouched, gives it; a planned ADR's page and a page no row names do not. Red; `pages` of D-2.
   Done when: it passes.
-- [ ] 1.5 Report a void read-back · D-2 · DEC-14 · small 20
+- [x] 1.5 Report a void read-back · D-2 · DEC-14 · small 20
   Files: `G`, `TG`
   Steps: `test_row_cases_void`, 1.3's cases asserting whether `void` is there;
   `test_no_line_lifts_a_void_reading`: the spec's reason, whatever line, `wording only` included.
   Red; D-2's void.
   Done when: they pass.
-- [ ] 1.6 Report a changed readers list · D-2 · DEC-14 · small 8
+- [x] 1.6 Report a changed readers list · D-2 · DEC-14 · small 8
   Files: `G`, `TG`
   Steps: `test_readers_changed`: a line with the path alone lifts only `source changed`; one with
   `readers` beside the path lifts both; the spec's reason. Red; D-2's last row.
@@ -194,7 +194,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
 
 ## Roadmap
 
-- [ ] 1.1 to 1.6
+- [x] 1.1 to 1.6
 - [ ] 2.1, 2.2
 - [ ] 3.1 to 3.4
 - [ ] 4.1 to 4.9
