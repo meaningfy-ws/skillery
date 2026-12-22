@@ -26,6 +26,14 @@ def bad_tuple():
         return None
 
 
+def bad_tuple_first():
+    # ruleid: mfy-contract-violation-caught
+    try:
+        run()
+    except (ViolationError, ValueError, KeyError):
+        return None
+
+
 def good_other_error():
     # ok: mfy-contract-violation-caught
     try:

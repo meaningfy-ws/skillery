@@ -42,7 +42,7 @@ D-5; done when `semgrep scan --test` (1.185.0), Q and `make lint` pass.
 
 ## 4. Stage 4: trial and gate
 
-- [ ] 4.1 Trial, by the lead · D-5 · DEC-7 · small 0
+- [x] 4.1 Trial, by the lead · D-5 · DEC-7 · small 0
   `semgrep scan --metrics=off --config quality/semgrep/report-only` on the project of closing round
   Q5; `evidence/trial-run.md`: each finding true or false. A false one: a rule fix and an `# ok:`
   case; still wrong at the close: report-only (RISK-6).

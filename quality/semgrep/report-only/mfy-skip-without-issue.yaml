@@ -18,6 +18,14 @@ rules:
           - pattern: pytest.skip(...)
           - pattern: pytest.xfail(...)
       - pattern-not-regex: 'https?://|#[0-9]+'
+      - pattern-not-inside: |
+          if $C:
+              ...
+      - pattern-not-inside: |
+          try:
+              ...
+          except ...:
+              ...
     paths:
       include:
         - "**/tests/**"
