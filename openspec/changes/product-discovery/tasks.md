@@ -105,7 +105,7 @@ and 1.7 turn them green before the stage's pull request.
   Files: `evidence/baseline.md`
   Steps: the "Before" run of `evidence/baseline-protocol.md#set-up`.
   Done when: replies, scores and date are under `## Before`.
-- [ ] 3.2 Write the stack reference · D-6 · D-11 · DEC-11
+- [x] 3.2 Write the stack reference · D-6 · D-11 · DEC-11
   Files: `skills/product-discovery/references/stack.md`
   Steps: the stack, adding a domain, `uv run npm run dev`, the live mode, shadcn as an option.
   Keep: no token, palette or model path. Done when: 3.3's budget check holds.
