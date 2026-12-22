@@ -10,13 +10,15 @@ CONCEPTUAL = "skills/conceptual-modelling/SKILL.md"
 GENERATION = "skills/linkml-engineering/references/generation-and-templates.md"
 # a `model/` folder that is not `architecture/model/`, and not the tail of another word
 ROOT_MODEL = re.compile(r"(?<![\w-])(?<!architecture/)model/")
+SETUP = "skills/project-setup/SKILL.md"
+INTERVIEW = "skills/project-setup/references/interview.md"
 
 
 def _text(path: str) -> str:
     return (ROOT / path).read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("path", [CONCEPTUAL, GENERATION])
+@pytest.mark.parametrize("path", [CONCEPTUAL, GENERATION, SETUP, INTERVIEW])
 def test_no_root_model_path(path):
     text = _text(path)
     assert not ROOT_MODEL.findall(text)

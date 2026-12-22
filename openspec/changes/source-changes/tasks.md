@@ -145,7 +145,7 @@ Impact, 2026-12-22, upstream, per edited symbol:
   `architecture/model/`; the reference holds `SCHEMA = $(MODEL_DIR)/schema.yaml`, not asserted when
   `Makefile.tmpl` holds the recipe (D-10). Red; edit.
   Done when: it passes; `make lint` passes.
-- [ ] 4.6 Move the path in `project-setup` · D-10 · DEC-9 · small 0
+- [x] 4.6 Move the path in `project-setup` · D-10 · DEC-9 · small 0
   Files: `skills/project-setup/SKILL.md`, `skills/project-setup/references/interview.md`, `U`
   Steps: add both files to 4.5's test; red; edit.
   Done when: it passes; `make lint` passes.

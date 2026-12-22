@@ -1,7 +1,7 @@
 # Interview
 
 One grouped question call per group, in order. No silent assumptions: each answer picks templates
-and pillars. A `library` skips datastores, framework and `model/`; a `doc-only` runs Q2.2 and skips
+and pillars. A `library` skips datastores, framework and `architecture/model/`; a `doc-only` runs Q2.2 and skips
 groups 3 to 6.
 
 | Group | Ask (recommended first) |
