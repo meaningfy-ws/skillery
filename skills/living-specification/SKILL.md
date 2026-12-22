@@ -38,8 +38,9 @@ restate.
 
 | Kind of fact | Home | Owner |
 |---|---|---|
-| Required behaviour as SHALL statements and scenarios | `openspec/specs/` | `spec-stewardship` |
-| Required behaviour as use cases; drivers, ADRs, contracts, components, risks, cross-cutting rules: seven record tables, `make check-records`; C4 views | the architecture records | `architecture` |
+| Required behaviour as use cases, each named by a `use-cases.csv` row; OpenSpec reads them through `openspec/specs/` | `architecture/use-cases/` | `architecture` |
+| Required behaviour as SHALL statements and scenarios that no row names as a use case | `openspec/specs/` | `spec-stewardship` |
+| Drivers, ADRs, contracts, components, risks, cross-cutting rules: seven record tables, `make check-records`; C4 views | the architecture records | `architecture` |
 | Terms, the model's invariants | the model | `conceptual-modelling` |
 | Work in flight | `openspec/changes/` | `epic-planning` |
 | Risks, a PLAN's invariants | the PLAN | `epic-planning` |

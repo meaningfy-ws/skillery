@@ -167,7 +167,7 @@ existing tests green; one that edits `skills/` ends with `make bundles` (generat
   into the archive steps; "Grooming the durable `specs/`" and "Truth = `openspec/specs/`" take D-9's words.
   Keep: the description; no merge claimed for other records. Done when: it passes.
 
-- [ ] 4.7 Name the home of use cases · DEC-10 · small 2
+- [x] 4.7 Name the home of use cases · DEC-10 · small 2
   Files: `skills/living-specification/SKILL.md`, `FORM`
   Steps: write `test_homes_name_the_use_cases` (the `living-specification` delta's scenarios); red; a
   row for use cases beside the row for SHALL statements; "use cases" leaves the architecture row.

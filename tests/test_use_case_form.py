@@ -164,6 +164,24 @@ def test_stewardship_names_use_cases():
     assert "durable truth is `openspec/specs/" not in skill
 
 
+def test_homes_name_the_use_cases():
+    skill = skill_text("living-specification/SKILL.md")
+    table = skill[skill.index("### Homes today"):skill.index("### The four lifetimes")]
+    rows = [[cell.strip() for cell in line.strip("|").split("|")]
+            for line in table.splitlines() if line.startswith("|")]
+    (use_cases,) = [row for row in rows if "`architecture/use-cases/`" in row[1]]
+    assert use_cases[2] == "`architecture`"
+    for part in ("use cases", "`use-cases.csv`", "`openspec/specs/`"):
+        assert part in " ".join(use_cases), part
+    (statements,) = [row for row in rows if row[1] == "`openspec/specs/`"]
+    assert statements[2] == "`spec-stewardship`"
+    assert "SHALL" in statements[0] and "no row names as a use case" in statements[0]
+    assert [row for row in rows if "use cases" in row[0]] == [use_cases]
+    for word in ("openspec/architecture", "specs-project", "make index", "docs-generate", "pages-owed"):
+        assert word not in skill, word
+    assert len(skill.split("\n---\n", 1)[1].encode()) <= 6144
+
+
 def test_inv1_checker_finds_breaks():
     assert inv1_violations(VALID) == []
     breaks = {
