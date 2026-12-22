@@ -5,9 +5,7 @@
 Where a fact of a project lives and how it becomes true: one source the owner reads, one home per
 kind of fact, cite never restate, the four lifetimes, the three statuses of a statement, the
 read-back and the fit test.
-
 ## Requirements
-
 ### Requirement: One home for the rules of a living specification
 `living-specification` in `meaningfy-architecture` SHALL own: one source the owner reads, one home
 per kind of fact, cite never restate, the four lifetimes (story, shape, change, source), the three
@@ -25,14 +23,18 @@ and SHALL NOT restate them; no other skill SHALL restate a rule it owns (DEC-1, 
 
 ### Requirement: The table of homes states what is true today
 The skill's table of homes SHALL name, for each kind of fact, the home it has today and the skill that
-owns that home. The skill SHALL NOT name a source-folder path, generated spec files, a merge of deltas
-other than the spec deltas, an orientation-index generator or page types (DEC-3, INV-2).
+owns that home. The skill SHALL NOT name a merge of deltas other than the spec deltas, an
+orientation-index generator or page types (DEC-3, INV-2). Use cases SHALL be named at their home
+`architecture/use-cases/`, owned by `architecture`, with `openspec/specs/` as the generated copy
+OpenSpec reads; SHALL statements of a project that keeps no use case for them SHALL stay named at
+`openspec/specs/`, owned by `spec-stewardship`.
 
 #### Scenario: Where required behaviour lives
-- **WHEN** a reader asks where a project's requirement statements live
-- **THEN** the table answers `openspec/specs/`, owned by `spec-stewardship`, and use cases in the catalogue owned by `architecture`
+- **WHEN** a reader asks where a project's required behaviour lives
+- **THEN** the table answers `architecture/use-cases/`, owned by `architecture`, for a use case, each named by a `use-cases.csv` row and reached by OpenSpec through `openspec/specs/`
+- **AND** `openspec/specs/`, owned by `spec-stewardship`, for SHALL statements that no row names as a use case
 
-#### Scenario: A planned framework part
+#### Scenario: Words the skill leaves to other skills
 - **WHEN** the skill's text is searched for `openspec/architecture`, `specs-project`, `make index`, `docs-generate` or `pages-owed`
 - **THEN** the search finds nothing
 
@@ -96,3 +98,4 @@ get its own modelling or architecture shape first (DEC-5).
 #### Scenario: A required slot
 - **WHEN** a `SMALL` development shape needs a new required slot
 - **THEN** the change cannot ride along and the planner names the modelling shape it needs first
+
