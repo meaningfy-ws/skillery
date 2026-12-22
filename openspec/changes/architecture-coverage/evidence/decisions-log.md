@@ -21,3 +21,8 @@
 - 2026-12-22 · D-6 · two tasks with a trigger (2.12, 2.13) and one test (2.10) make this PLAN right under either order · A1, A2
 - 2026-12-22 · D-7 · each gap names its owner or is accepted with a reason; what others need is in `evidence/amendments.md` · A7, G11
 - 2026-12-22 · RISK-3, D-2, DEC-6 · accepted: 107 spare bytes, no check of row order, no check that a `RISK-n` was carried over · reasons in `design.md`
+
+## Delivery decisions
+
+- 2026-12-22 · D-8 · stage 1, PR 868: review critical=0, so the floor rejects its three findings: the stale `docs/development/architecture-records.md` (stage 2 tasks 2.8, 2.9 own it), the draft-threat test using kind `risk`, `required` on the global `kind` slot; checker unmet=0; full gate `make validate` passed on 392647a
+- 2026-12-22 · D-9 · two tests the PLAN did not list needed new test data (`PRESENT_DR3`, the absent-table name); one extra commit regenerates the roadmap pages
