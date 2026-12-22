@@ -11,7 +11,7 @@ D-9 to D-12 (evidence/decisions-log.md, Delivery decisions). D-11 reads INV-3 as
 none
 
 ## Next
-Close: write `evidence/acceptance-report.md` on `feature/rules-to-checks`, open the close PR `docs: rules-to-checks acceptance report` and end; never merge it. Put the two kept report-only rules, the D-11 reading of INV-3 and the trial on skillery itself (not a project with the layers) under *Decisions to vet*.
+The owner's answer to the close PR: `accept rules-to-checks` (then the docs stage, the archive and the close-out) or `reject rules-to-checks: <what is wrong>` (then log it and plan a fix stage). The acceptance report is `evidence/acceptance-report.md`; the close PR is never merged before the answer.
 
 ## Prompt
-On feature/rules-to-checks: Start on sonnet (guardrails §5). Act as the team lead. Run the close of openspec/changes/rules-to-checks from handover.md.
+On feature/rules-to-checks: Start on sonnet (guardrails §5). Act as the team lead. Read the owner's answer to the close PR of openspec/changes/rules-to-checks and run the close from handover.md.
