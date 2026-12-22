@@ -45,7 +45,7 @@ Impact, 2026-12-22, from grep, index stale:
   Files: `F/contracts/request-api.yaml`,
   `F/architecture/modules/architecture/pages/decisions/adr-0001-record-architecture-decisions.adoc`
   Done when: every test that reads `F` still passes.
-- [ ] 2.2 Fail a row whose file is missing · D-4 · DEC-6 · small 28
+- [x] 2.2 Fail a row whose file is missing · D-4 · DEC-6 · small 28
   Files: `Q/check_records.py`, `tests/test_check_records.py`
   Steps: INV-4's five tests; `test_file_cases`, one case each: a planned contract and a planned use case
   without a file pass, a planned decision without one fails, a present contract moved to its planned
