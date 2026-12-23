@@ -12,19 +12,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
-### Fixed
+## [5.1.0] - 2026-12-23
 
-- `epic-planning` now says the `.feature` scenarios are written before the clarity gate, as its workflow file does; the agents page `project-setup` scaffolds now states the default commit authority of `epic-delivery` (an already scaffolded page is not rewritten: edit it by hand).
+The documentation is now a website, <https://meaningfy-ws.github.io/skillery/>, published by each
+release. No action is needed to upgrade an install or a project. Contributors to this repository
+run `make install` once, because `make validate` now builds the site.
 
-### Changed (bundle pages)
-
-- From a third cold read: the sales page has numbered steps from lead to contract; no page calls a sales run read-only; each bundle page verifies after the last install command, and building has one path for a new repository and one for an existing one; `meaningfy-building` shows as optional for architecture; optional dependencies of core are marked; CONTRIBUTING says how to clone, try and check a change; the glossary defines the basic terms; the build pages agree the PLAN is gated while shaping.
-
-- The MCP setup page says that real values are not in it, who sets them and what an Odoo profile is, and its Odoo block now starts with `odoo-mcp run`; the first-proposal section covers both a formal proposal and a proposal email.
-- From a second cold read: each bundle page's install block is complete and ends with the verify step; new [glossary](docs/glossary.md); the README table is grouped by role; build order, sales order, commit authority and the `develop` statement now agree across pages.
-- Each bundle page has worked examples; the sales page says how to write a first proposal and carries the sales configuration keys and examples; dependencies are grouped by who installs them; the OpenSpec install command names the pinned version.
-
-### Added (documentation site)
+### Added
 
 - Each release publishes `docs/` as it is to GitHub Pages, one version per release with a version
   switcher and `latest` (`releases.yml`, jobs `docs` and `pages`; MkDocs with mike).
@@ -33,16 +27,6 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - The usage reports and `docs/rules/` are left out of the site (`exclude_docs` in `mkdocs.yml`).
 - The site's home page is a one-screen landing page, `docs/index.md`; its bundle list is generated
   from `bundles.yaml` by `make skill-inventory`.
-
-### Changed (install documentation)
-
-- `docs/environment/setup-claude.md` is merged into `docs/environment/setup.md`, which now covers
-  install, verify, each bundle's prerequisites, update, uninstall and conflicts. Node is listed for
-  every user, with the minimum each use needs; OpenSpec for `meaningfy-building` and
-  `meaningfy-devops`; ponytail and stream-coding for `meaningfy-building` only.
-
-### Added
-
 - one upgrade guide for projects set up under 2.x, 3.x or 4.x: [Upgrade a project to the 5.x setup](docs/development/upgrading-to-5.md).
 - first steps for contributors in [`CONTRIBUTING.md`](CONTRIBUTING.md#first-steps).
 - one page per bundle, with install command, skills, agents, workflows and external dependencies: [Bundles](docs/bundles/README.md). `make skill-inventory` renders those parts, and `make validate` fails on a bundle with no page.
@@ -50,13 +34,23 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- From a third cold read: the sales page has numbered steps from lead to contract; no page calls a sales run read-only; each bundle page verifies after the last install command, and building has one path for a new repository and one for an existing one; `meaningfy-building` shows as optional for architecture; optional dependencies of core are marked; CONTRIBUTING says how to clone, try and check a change; the glossary defines the basic terms; the build pages agree the PLAN is gated while shaping.
+- The MCP setup page says that real values are not in it, who sets them and what an Odoo profile is, and its Odoo block now starts with `odoo-mcp run`; the first-proposal section covers both a formal proposal and a proposal email.
+- From a second cold read: each bundle page's install block is complete and ends with the verify step; new [glossary](docs/glossary.md); the README table is grouped by role; build order, sales order, commit authority and the `develop` statement now agree across pages.
+- Each bundle page has worked examples; the sales page says how to write a first proposal and carries the sales configuration keys and examples; dependencies are grouped by who installs them; the OpenSpec install command names the pinned version.
+- `docs/environment/setup-claude.md` is merged into `docs/environment/setup.md`, which now covers
+  install, verify, each bundle's prerequisites, update, uninstall and conflicts. Node is listed for
+  every user, with the minimum each use needs; OpenSpec for `meaningfy-building` and
+  `meaningfy-devops`; ponytail and stream-coding for `meaningfy-building` only.
 - developer pages moved into `docs/development/`: the external-dependency register, the three Orca bot pages, the workflow engine, the Langfuse deployment specification and the usage reports.
 - user guides moved next to their bundle page, under `docs/bundles/<bundle>/`: rules, communication, sales agent, devops agents, vault-assistant, navigator, architecture records, conformance and drift. The spine page is now a section of the `meaningfy-building` page. The README's bundle table is generated, and its build loop moved to that page. The per-bundle prerequisites of `setup.md` are on the bundle pages; `setup.md` keeps what every user needs and a link per bundle.
 
 ### Fixed
 
+- `epic-planning` now says the `.feature` scenarios are written before the clarity gate, as its workflow file does; the agents page `project-setup` scaffolds now states the default commit authority of `epic-delivery` (an already scaffolded page is not rewritten: edit it by hand).
 - the install guides, README and marketplace descriptions now match the catalogue: bundle contents, requirements and verify counts, no scenario sign-off, GitNexus use, and four dead section links.
 - `product-discovery`, the known problems of 5.0.0: the use case row carries the full `architecture/use-cases/…` path; approval ends by saying the records and the seed are merged before the EPIC is shaped; the seed sends every listed field to the fit test; loading, empty and error messages and the Back button are asked about or left out; the user is asked outright whether they read the architecture page.
+- `make install` in this repository resolves again with the documentation dependencies: `click` is pinned to the version `semgrep` needs.
 
 ## [5.0.0] - 2026-12-23
 
