@@ -61,7 +61,7 @@ installs `meaningfy-devops` alone to see that consulting does not come with it.
 
 ## Key decisions
 
-DEC-1 to DEC-6 are recommendations until the owner answers round 1 (`inputs/qa.md`).
+DEC-1 to DEC-6 are the owner's decisions of 2026-12-23 (`inputs/qa.md`).
 
 - **DEC-1** The architecture section is Markdown on today's MkDocs site. Because: record tables and Antora would double the work and reverse a release decision of the same day. So: no `architecture/` record tables, no `make check-records`, no Antora.
 - **DEC-2** `executive-communication` moves to `meaningfy-core`. Because: devops needs only its decision card, and a skill shared by bundles that do not require each other belongs in core. So: move it in `bundles.yaml`, drop the devops requirement, mark the rename breaking.
