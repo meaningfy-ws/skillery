@@ -117,6 +117,24 @@ initiatives:
       - id: roadmap-dates
         summary: "One HTML roadmap page with the Mermaid views, its Gantt sized by appetite and stages, not dates (absorbs roadmap-projection, 2026-12-17)."
         starts_after: []
+  - id: development-lifecycles
+    title: A development style per project
+    group: normal
+    notes:
+      - "2026-12-23 (owner): three development styles (`engineered`, `prototype-first`, `low-code`), chosen per project, as paths through two layers (discovery, then engineered or platform realisation), as an initiative; the frame EPIC `development-styles` is shaped first. The three rows after it have no change folder and are not shaped."
+    epics:
+      - id: development-styles
+        summary: "A development style per project (engineered, prototype-first, low-code) in a new small skill: the phases and their owners, the three questions at setup, the promotion gate."
+        starts_after: []
+      - id: prototype-first-workflow
+        summary: "From a narrative to draft requirements and a LinkML model behind the scenes, then the React prototype on a typed port with a mock and a live adapter. Prototyping a workflow (a process to automate) has no owning skill yet. Not shaped."
+        starts_after: [development-styles]
+      - id: static-page-medium
+        summary: "Static pages with JavaScript as a second prototype medium; not shaped."
+        starts_after: [development-styles]
+      - id: low-code-style
+        summary: "The low-code style's setup, tools, maintenance practice and hardening, with the model's instances as demo data; not shaped."
+        starts_after: [development-styles]
   - id: deferred
     title: Deferred while development is halted
     group: deferred-epics

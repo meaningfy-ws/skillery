@@ -1,0 +1,85 @@
+## ADDED Requirements
+
+### Requirement: Two layers and three styles as paths through them
+The skill `development-style` SHALL define two layers, discovery and realisation, realisation being
+either engineered realisation or platform realisation, and SHALL define exactly three development
+styles as paths through them: `engineered` (engineered realisation), `prototype-first` (discovery,
+then the promotion gate) and `low-code` (discovery, then platform realisation). The discovery phases
+SHALL be one list shared by every style that has them. No other skill SHALL restate the layers or
+the styles.
+
+#### Scenario: Two styles share the discovery phases
+- **WHEN** the phases of `prototype-first` and of `low-code` are read
+- **THEN** their discovery phases are the same list, held once
+
+#### Scenario: A prototype medium is not a style
+- **WHEN** a person asks for a React prototype or for static pages
+- **THEN** the style is `prototype-first` and the medium is a property of its discovery, never a fourth style
+
+### Requirement: A repository takes one style at setup
+A repository SHALL have exactly one development style at a time. The setup interview SHALL propose
+the style from three yes or no questions (is a business user steering the work live; is the first
+goal to learn what to build, more than to build it; will the result run on a low-code platform the
+organisation operates), all no giving `engineered`, and SHALL record the style only after the person
+confirms it. A repository with no recorded style SHALL be read as `engineered`.
+
+#### Scenario: All no gives the engineered style
+- **WHEN** the three questions are answered no
+- **THEN** the interview proposes `engineered` and scaffolds as it did before this change
+
+#### Scenario: A mixed product is two repositories
+- **WHEN** a product has a low-code front and an engineered backend
+- **THEN** each repository records its own style, and neither records two
+
+#### Scenario: The style is not recorded without the person's yes
+- **WHEN** the interview has proposed a style and the person has not confirmed it
+- **THEN** no style is written
+
+### Requirement: Each phase names its owner or is marked planned
+Every style SHALL list its phases, the first being project setup, and each phase SHALL name the one
+existing skill that owns it or be marked planned. The interview SHALL say which phases of the chosen
+style are planned, and an agent that reaches a planned phase SHALL stop and say so.
+
+#### Scenario: A planned phase stops the work
+- **WHEN** a `low-code` repository reaches the build on the platform, which is marked planned
+- **THEN** the agent says that no skill owns the phase yet and does not improvise a method
+
+#### Scenario: A phase has one owner
+- **WHEN** a phase that is not planned is read
+- **THEN** it names exactly one skill, and the skill `development-style` restates none of that skill's rules
+
+### Requirement: A style ends or changes only through the promotion gate
+A repository's style SHALL change only through the promotion gate, with a decision id. For
+`prototype-first` the gate SHALL be the fate decision, one of discard the prototype, promote what was
+approved, or drop the idea; a promotion SHALL need the business user's approval of the content and
+the technical owner's approval of the promotion, and SHALL hand over the seed in `product-discovery`'s
+seed form. For `low-code` the gate SHALL be a re-assessment at named moments, one of harden, hand a
+part to engineered realisation, or carry on.
+
+#### Scenario: A build is asked for before the fate decision
+- **WHEN** a `prototype-first` repository is asked to start building and no fate decision is recorded
+- **THEN** the agent asks for the fate decision first and builds nothing
+
+#### Scenario: A promotion with one approval
+- **WHEN** the business user has approved the content and the technical owner has not approved the promotion
+- **THEN** the style does not change
+
+#### Scenario: A style edited without a decision
+- **WHEN** the recorded style differs from the last one a decision id names
+- **THEN** a check reports it
+
+### Requirement: No prototype code enters engineered realisation undecided
+Code written during discovery SHALL NOT enter engineered realisation without a recorded promotion
+decision, and code in engineered realisation SHALL follow that realisation's rules in every style.
+
+#### Scenario: Kept prototype code follows the engineered rules
+- **WHEN** a promotion keeps part of a prototype
+- **THEN** that part is held to the layers and the tests of engineered realisation from then on
+
+### Requirement: A style gives the default assurance tier
+Each style SHALL name its default assurance tier, and a repository whose tier is Critical SHALL take
+the `engineered` style unless a decision id says otherwise.
+
+#### Scenario: A Critical repository asks for a lighter style
+- **WHEN** the tier questions give Critical and the style questions give `low-code`
+- **THEN** the interview proposes `engineered` and names the decision id a lighter style would need
