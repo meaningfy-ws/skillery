@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
+
 SKILLS = Path(__file__).resolve().parents[1] / "skills"
 GENERATION = SKILLS / "linkml-engineering/references/generation-and-templates.md"
 GATES = SKILLS / "linkml-engineering/references/quality-gates.md"
@@ -30,6 +32,16 @@ def test_living_specification_points_to_the_registry():
     assert "accepted ADR" not in " ".join(text.split())
     (mistake,) = [line for line in text.splitlines() if line.startswith("| Recording a read-back")]
     assert "a row's `read_by` and the page's record do not replace" in mistake
+
+
+@pytest.mark.parametrize("name, start", [
+    ("SKILL.md", "**Archetypes.**"),
+    ("references/ci-and-infra.md", "CI is a light lint"),
+])
+def test_ci_statements_name_the_lane(name, start):
+    (statement,) = [p for p in _text(SKILLS / "project-setup" / name).split("\n\n") if p.startswith(start)]
+    words = " ".join(statement.split())
+    assert "job `artefacts`" in words, words
 
 
 def test_generated_folder_is_named():

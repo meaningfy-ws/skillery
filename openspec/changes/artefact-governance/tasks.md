@@ -120,7 +120,7 @@ Impact, 2026-12-22, from grep, index stale:
   `fetch-depth: 0`, `setup-uv` before the two targets, no check named by hand; the header says what the
   job installs and runs, in place of "do not add a full install" for the whole file. Red; edit.
   Keep: the `lint` job and `test_ci_template_is_the_light_set_only`.
-- [ ] 5.4 Say what CI runs · D-7 · DEC-7 · small 0
+- [x] 5.4 Say what CI runs · D-7 · DEC-7 · small 0
   Files: `skills/project-setup/SKILL.md`, `skills/project-setup/references/ci-and-infra.md`, `U`
   Steps: `test_ci_statements_name_the_lane`: "CI runs only the light ones" and "CI is a light lint" each
   name the job for the artefacts. Red; edit.
@@ -158,7 +158,7 @@ Impact, 2026-12-22, from grep, index stale:
 - [x] 2.1, 2.2, 2.3
 - [x] 3.1, 3.2, 3.3
 - [x] 4.1, 4.2, 4.3, 4.4 (after 1.1 and 1.2: the lint resolves `model` and `generate-models`)
-- [ ] 5.1, 5.2, 5.3, 5.4 (after 4.1)
+- [x] 5.1, 5.2, 5.3, 5.4 (after 4.1)
 - [ ] 6.1, 6.2, 6.3, 6.4
 
 ## Verification
