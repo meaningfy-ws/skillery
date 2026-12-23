@@ -1,6 +1,6 @@
 # UI: the matrix
 
-Checks on screens and front ends. Few exist: the design skills are external plugins, not in the catalogue. The UI test checks are owned by `ui-testing`.
+Checks on screens and front ends. Few exist. The UI test checks are owned by `ui-testing`.
 
 | Question | Check | Technique owner | Tool | Moment | Decided by | Status |
 |---|---|---|---|---|---|---|
