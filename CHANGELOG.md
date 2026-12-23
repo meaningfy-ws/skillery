@@ -1330,7 +1330,7 @@ five-lens review set, the full checklist).
   (conflicts, dead rules, minimal fixes), SWI-Prolog for closure and competency questions over a
   knowledge base. One script runs the tests, agreed before the run, and prints each rule's
   paraphrase beside it. Install the engine you need first
-  ([`docs/environment/setup.md`](docs/environment/setup.md#reasoning-engines-for-formal-reasoning-optional));
+  ([`docs/bundles/meaningfy-architecture/README.md`](docs/bundles/meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional));
   the skill never installs it, and says so in one line when none is present.
 - **A guide to the voice and communication skills** ([`docs/environment/communication.md`](docs/bundles/meaningfy-core/communication.md)):
   which skill owns what, the registers and channel profiles, what is covered and what is not yet

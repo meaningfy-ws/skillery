@@ -69,11 +69,11 @@ A **typed only** skill runs when you type its name; the agent never starts it on
 
 ## Way of working
 
-[Using vault-assistant](vault-assistant.md#the-skills-by-moment) maps each moment to its skill. In order:
+[Using vault-assistant](vault-assistant.md#the-skills-by-moment) maps each moment to its skill.
 
-1. **Daily**: [`vault-daily`](../../../skills/vault-daily/SKILL.md) writes the morning note; [`vault-capture`](../../../skills/vault-capture/SKILL.md) records what happened.
-2. **Projects**: [`vault-project`](../../../skills/vault-project/SKILL.md) opens and closes them, [`vault-resume`](../../../skills/vault-resume/SKILL.md) picks one up again.
-3. **Planning**: [`vault-planning`](../../../skills/vault-planning/SKILL.md) for the week and what stands above it.
-4. **Care**: [`vault-promote`](../../../skills/vault-promote/SKILL.md) and [`vault-tidy`](../../../skills/vault-tidy/SKILL.md).
+- **Daily**: [`vault-daily`](../../../skills/vault-daily/SKILL.md) writes the morning note; [`vault-capture`](../../../skills/vault-capture/SKILL.md) records what happened.
+- **Projects**: [`vault-project`](../../../skills/vault-project/SKILL.md) opens and closes them, [`vault-resume`](../../../skills/vault-resume/SKILL.md) picks one up again.
+- **Planning**: [`vault-planning`](../../../skills/vault-planning/SKILL.md) for the week and what stands above it.
+- **Care**: [`vault-promote`](../../../skills/vault-promote/SKILL.md) and [`vault-tidy`](../../../skills/vault-tidy/SKILL.md).
 
 Every note is written one way, set by [`vault-conventions`](../../../skills/vault-conventions/SKILL.md).

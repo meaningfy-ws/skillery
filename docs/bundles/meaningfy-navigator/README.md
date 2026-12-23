@@ -36,7 +36,7 @@ Node 23.6 or later. Its archive check in delivery work runs `openspec validate`,
 
 ## First use
 
-Check `node --version`, restart Claude Code after installing, and open a repository with an `openspec/changes/` folder. [What you see](navigator.md#what-you-see) explains the status line, the band and its buttons.
+Check `node --version`, restart Claude Code after installing, and open a repository with an `openspec/changes/` folder. [What you see](navigator.md#what-you-see) names what reaches you: the progress report, a refusal or warning when a hook acts, and the `/navigator` command.
 
 <!-- GENERATED:bundle:reference -->
 ## Mods

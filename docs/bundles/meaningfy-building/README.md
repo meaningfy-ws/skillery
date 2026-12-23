@@ -151,7 +151,7 @@ One EPIC at a time, on the [build lifecycle](../../practice/ai-coding/build-life
 
 1. **Say what it must do** (optional). [`product-discovery`](../../../skills/product-discovery/SKILL.md) turns a product talk into a clickable prototype and a seed. It is experimental.
 2. **Shape** with [`epic-planner`](../../../agents/epic-planner.md): [`epic-planning`](../../../skills/epic-planning/SKILL.md) writes the EPIC and its plan, [`bdd-gherkin`](../../../skills/bdd-gherkin/SKILL.md) the scenarios, and [`clarity-gate`](../../../skills/clarity-gate/SKILL.md) scores the plan.
-3. **Deliver** with [`team-lead`](../../../agents/team-lead.md), following [`epic-delivery`](../../../skills/epic-delivery/SKILL.md): builders write tested code on [`cosmic-python`](../../../skills/cosmic-python/SKILL.md), then each stage is reviewed ([`meaningfy-code-review`](../../../skills/meaningfy-code-review/SKILL.md)) and checked ([`stage-check`](../../../skills/stage-check/SKILL.md)).
+3. **Deliver** with [`team-lead`](../../../agents/team-lead.md), following [`epic-delivery`](../../../skills/epic-delivery/SKILL.md): builders write tested code on [`cosmic-python`](../../../skills/cosmic-python/SKILL.md), then each stage is reviewed ([`meaningfy-code-review`](../../../skills/meaningfy-code-review/SKILL.md)) and checked ([`stage-check`](../../../skills/stage-check/SKILL.md)) as the appetite sets ([review sets](../../../skills/epic-delivery/assets/workflows/epic-delivery.workflow.json)).
 4. **Close**: [`spec-stewardship`](../../../skills/spec-stewardship/SKILL.md) archives the change into the living specs.
 5. **Release** with [`release-manager`](../../../agents/release-manager.md) and [`meaningfy-release`](../../../skills/meaningfy-release/SKILL.md).
 

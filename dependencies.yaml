@@ -179,7 +179,7 @@
   pin: '>=5.8 (tested 5.8.2)'
   provenance: not reviewed
   used_by: formal-reasoning (`scripts/run_rules.py`, `scripts/check_env.py`)
-  claude_install: pip, as [`setup.md`](../bundles/meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says
+  claude_install: pip, as [the architecture bundle page](../bundles/meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says
 - name: SWI-Prolog
   optional: true
   kind: cli-tool
@@ -188,7 +188,7 @@
   pin: 'unpinned: the OS package (tested 10.0.2)'
   provenance: not reviewed
   used_by: formal-reasoning (`scripts/run_rules.py`, `scripts/check_env.py`)
-  claude_install: a system package per OS, as [`setup.md`](../bundles/meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says
+  claude_install: a system package per OS, as [the architecture bundle page](../bundles/meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says
 - name: Langfuse
   kind: service
   summary: session traces, read by `rule-steward` for rule usage

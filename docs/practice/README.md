@@ -6,7 +6,7 @@ Each [bundle](../bundles/README.md) has its own page with its way of working. Th
 
 **Architecture to building.** [`meaningfy-architecture`](../bundles/meaningfy-architecture/README.md) agrees the drivers, use cases, diagrams, decisions and domain model; [`meaningfy-building`](../bundles/meaningfy-building/README.md) shapes them into EPICs and delivers the code.
 
-**Consulting to sales to legal.** [`meaningfy-consulting`](../bundles/meaningfy-consulting/README.md) thinks an engagement through and produces its decision package; [`meaningfy-sales`](../bundles/meaningfy-sales/README.md) qualifies the deal and writes the offer; [`meaningfy-legal`](../bundles/meaningfy-legal/README.md) drafts and aligns the contract.
+**Consulting to sales to legal.** [`meaningfy-consulting`](../bundles/meaningfy-consulting/README.md) coaches which paid path fits; [`meaningfy-sales`](../bundles/meaningfy-sales/README.md) qualifies the deal and writes the offer; [`meaningfy-legal`](../bundles/meaningfy-legal/README.md) drafts and aligns the contract that follows an accepted offer. Inside the paid stage, consulting produces the decision package where the package document names one, and its execution brief leads into a build contract.
 
 [`meaningfy-core`](../bundles/meaningfy-core/README.md) sits under all of them. Who is accountable for each activity is in [roles and RACI](roles-and-raci.md).
 

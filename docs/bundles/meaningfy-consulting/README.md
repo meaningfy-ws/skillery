@@ -61,8 +61,9 @@ A **typed only** skill runs when you type its name; the agent never starts it on
 ## Way of working
 
 1. **Think it through** with [`semantic-consulting-coach`](../../../skills/semantic-consulting-coach/SKILL.md); where an engagement stands is described in the [engagement lifecycle](../../../skills/semantic-consulting-coach/references/engagement-lifecycle.md).
-2. **Produce the decision package** with [`decision-package`](../../../skills/decision-package/SKILL.md).
-3. **Write it for decision makers** with [`executive-communication`](../../../skills/executive-communication/SKILL.md).
-4. **Price and offer it** with the [sales bundle](../meaningfy-sales/README.md).
+2. **Qualify and offer the paid stage** with the [sales bundle](../meaningfy-sales/README.md). Presale is free and produces no deliverable.
+3. **Produce the decision package** inside the paid stage, with [`decision-package`](../../../skills/decision-package/SKILL.md), where the package document names one.
+4. **Write it for decision makers** with [`executive-communication`](../../../skills/executive-communication/SKILL.md).
+5. **Hand off**: its ready-to-contract execution brief leads into a build contract, which is always a separate engagement.
 
 **Runbook and playbooks:** [the advisory runbook](../../practice/ai-consulting/advisory-runbook.md), [the consulting Definition of Done](../../practice/ai-consulting/consulting-dod.md) and the [Technical Consultant playbook](../../practice/ai-consulting/playbooks/technical-consultant.md). How this bundle chains with the others is in [working across bundles](../../practice/README.md).

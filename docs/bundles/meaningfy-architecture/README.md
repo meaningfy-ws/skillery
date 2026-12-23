@@ -35,8 +35,8 @@ Installing on any machine: [`setup.md`](../../environment/setup.md).
 
 | Dependency | What it is | Install |
 |---|---|---|
-| **clingo** (optional) | the answer-set (ASP) solver run by formal-reasoning for finite rule sets; MIT, [potassco/clingo](https://github.com/potassco/clingo); its scripts need Python >= 3.11 | pip, as [`setup.md`](../meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says |
-| **SWI-Prolog** (optional) | the Prolog engine (`swipl`, with tabling) run by formal-reasoning for closure and competency questions; BSD-2-Clause, [swi-prolog.org](https://www.swi-prolog.org); its scripts need Python >= 3.11 | a system package per OS, as [`setup.md`](../meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says |
+| **clingo** (optional) | the answer-set (ASP) solver run by formal-reasoning for finite rule sets; MIT, [potassco/clingo](https://github.com/potassco/clingo); its scripts need Python >= 3.11 | pip, as [the architecture bundle page](../meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says |
+| **SWI-Prolog** (optional) | the Prolog engine (`swipl`, with tabling) run by formal-reasoning for closure and competency questions; BSD-2-Clause, [swi-prolog.org](https://www.swi-prolog.org); its scripts need Python >= 3.11 | a system package per OS, as [the architecture bundle page](../meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says |
 | **agent-rules-books/meaningfy-architecture** | book rule sets from Meaningfy's fork of ciembor/agent-rules-books, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill domain-driven-design designing-data-intensive-applications patterns-of-enterprise-application-architecture release-it --agent claude-code --global --yes` |
 <!-- /GENERATED -->
 

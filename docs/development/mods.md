@@ -11,7 +11,7 @@ it runs.
 
 skillery has six mods. `navigator` is the modules mod, and it also carries command hooks; people
 install it through the `meaningfy-navigator` bundle, and the user guide is
-[`docs/environment/navigator.md`](../bundles/meaningfy-navigator/navigator.md). The other five are plain:
+[`docs/bundles/meaningfy-navigator/navigator.md`](../bundles/meaningfy-navigator/navigator.md). The other five are plain:
 [`no-poll-loops`](#no-poll-loops), [`no-shell-edits`](#no-shell-edits) and
 [`quiet-tools`](#quiet-tools) and `rules-first` (all in `meaningfy-core`; [`hooks.md`](hooks.md)
 describes `rules-first`), and [`lawyer-refusals`](#lawyer-refusals) (`meaningfy-legal`). This page is for whoever changes
