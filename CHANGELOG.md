@@ -40,6 +40,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- `proposal-writing`: a last cite pass, after the reader's revisions, gives every commercial fact its own written-out source, *Next steps* and other free lines included.
 - roadmap lead: a gated EPIC whose spike was ticked at planning and has no hand-over yet is resumed at its first open task instead of holding the live cap with no item.
 
 ## [4.6.0] - 2026-12-21

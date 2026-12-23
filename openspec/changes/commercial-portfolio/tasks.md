@@ -105,7 +105,7 @@ The owner rejected the stage 4 result (D-20). The pass rules of 4.1, 4.2 and D-9
   Steps: add the `@manual` scenario "The package document is never assumed" first; 5.1's run is its failure. Then, as far as 5.1 confirms H1 and H2: move the sentence on finding the catalogue from `proposal-writing` to step 2; make the first workflow step of `decision-package` a gate that states the document read and the deliverable it names before the template is opened, and says the document is never an input to assume, whatever the request asks; start the Quick Start from that gate; `make bundles`.
   Keep: the five parts; the description; the protocol in one file.
   Done when: one headless run on B declines after reading its document, one on A produces the deliverable, and `make lint` is green.
-- [ ] 5.3 A cite pass closes the proposal, after the last revision · INV-3
+- [x] 5.3 A cite pass closes the proposal, after the last revision · INV-3
   Files: `skills/semantic-consulting-coach/references/commercial-offerings.md` (step 7); `skills/proposal-writing/SKILL.md` (a last step, after the reader); `CHANGELOG.md`.
   Steps: scenario "Every commercial fact in a proposal names its source", failing per 5.1. As far as 5.1 confirms H3: after the reader's revisions, go through the draft sentence by sentence; each sentence, line or cell that states a stage, price, duration, term, perk or count gets its own source or is removed; state the result in one line under the draft, outside it. If 5.1 rejects H3, plan from the cause it found and record a `D-n`; `make bundles`.
   Keep: the templates' source slots; no script and no new key; added text as short as it can be.
@@ -148,7 +148,7 @@ In `skills/contract-practice/assets/workflows/contract.workflow.json`:
 - [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6
 - [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 3.8 · [x] 3.9 · [x] 3.10 · [x] 3.11 · [x] 3.12
 - [x] 4.5 · [ ] 4.1 · [ ] 4.2 · [x] 4.3 · [ ] 4.4
-- [x] 5.1 · [x] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5
+- [x] 5.1 · [x] 5.2 · [x] 5.3 · [ ] 5.4 · [ ] 5.5
 
 3.6 to 3.12 went in one pull request. Stage 4 ran 4.5 first. Stage 5 runs in order; 4.1, 4.2 and 4.4 close through 5.4 and 5.5.
 

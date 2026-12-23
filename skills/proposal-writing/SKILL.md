@@ -71,6 +71,10 @@ boundary and the package document's price.
    figure or date the document does not state, not even a computed total.
 6. **Have it read.** Before hand-over, read `references/adversarial-reader.md` of `guardrails`:
    it holds the brief you start the adversarial reader with, against the review profile below.
+7. **Cite pass.** After the reader's revisions, apply step 7 of the protocol to the proposal and
+   SoW as they will be handed over, *Next steps* and every other free line included; an addition of
+   ours is marked "proposed, to confirm" instead. A count of the package's work needs a source too.
+   State the result in one line under the draft, outside it, and change nothing afterwards.
 
 ## Rules
 

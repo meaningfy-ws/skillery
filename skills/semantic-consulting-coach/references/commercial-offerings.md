@@ -24,7 +24,9 @@ read against are [`engagement-lifecycle.md`](engagement-lifecycle.md). Read-only
    general rule (a free deliverable, a discount): stop and ask the owner. Neither
    wins silently.
 7. **Cite.** Every commercial fact in the output names its source: the package document (its name
-   and review date) or "general rule".
+   and review date) or "general rule". Check this last, on the final text: each sentence, line or
+   cell that states a stage, price, duration, term, perk or count has its own source, written out,
+   never as a key, or is removed.
 
 ## When it goes wrong
 
