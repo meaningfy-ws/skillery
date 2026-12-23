@@ -372,6 +372,15 @@ def appetite(repo: Path, epic: dict, found: Changes) -> tuple[str | None, list[s
     return size or yaml_size, []
 
 
+def epic_title(epic: dict, found: Changes) -> str:
+    """D-10: the proposal's `# EPIC:` title, open or archived; else the yaml `summary`; else empty."""
+    folder = _folder(epic["id"], found)
+    for line in _lines(folder / "proposal.md") if folder else []:
+        if line.startswith("# EPIC:") and (title := line.removeprefix("# EPIC:").strip()):
+            return title
+    return epic.get("summary", "")
+
+
 def starts_after_line(proposal: str) -> list[str] | None:
     """D-5: ids of the proposal's `**Starts after:**` paragraph (blockquote `> ` stripped); None without one."""
     lines = [re.sub(r"^\s*>\s?", "", line) for line in proposal.splitlines()]
@@ -462,9 +471,9 @@ def handover_state(folder: Path | None) -> str:
 
 def _log(doc, found: Changes) -> list[model.Entry]:
     """The archive as a log: the date is the folder's, so nothing is typed (INV-1)."""
-    summaries = {e["id"]: e["summary"] for e in _epics(doc)}
+    titles = {e["id"]: epic_title(e, found) for e in _epics(doc)}
     entries = [
-        model.Entry(date, id_, summaries.get(id_, ""), f"{found.base}openspec/changes/{_ARCHIVE_DIR}/{folder.name}/")
+        model.Entry(date, id_, titles.get(id_, ""),f"{found.base}openspec/changes/{_ARCHIVE_DIR}/{folder.name}/")
         for id_, (date, folder) in found.archived.items()
     ]
     return sorted(sorted(entries, key=lambda e: e.id), key=lambda e: e.date, reverse=True)  # newest first, ties A to Z
@@ -496,7 +505,7 @@ def _epic_row(
     chips = _chips(listed, pos, archived=id_ in found.archived, ready=ready)
     return model.EpicRow(
         id=id_,
-        summary=epic["summary"],
+        summary=epic_title(epic, found),
         wave=wave,
         appetite=appetite(repo, epic, found)[0],
         position=pos.label,

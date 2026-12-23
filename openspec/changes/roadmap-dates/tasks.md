@@ -105,7 +105,7 @@ Impact by grep (GitNexus holds no function of this package): `view` ← `render`
 
 ## 3. Stage 3: the proposal's title
 
-- [ ] 3.1 Show the proposal's title · D-10 · DEC-6 · small 15
+- [x] 3.1 Show the proposal's title · D-10 · DEC-6 · small 15
   Files: `D` (`epic_title`, `_epic_row`, `_log`), `P`
   Steps: the title beats the summary in the row and the log, open and archived; no `# EPIC:` line falls back;
   a candidate shows its summary. Impact: `_epic_row`, `_log` ← `view`
