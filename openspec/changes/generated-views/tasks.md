@@ -155,7 +155,8 @@ so there are no `impact` lines.
   Files: `CHANGELOG.md`, `docs/development/architecture-records.md`
   Steps: under `## [Unreleased]`, Added, what an existing project copies: in its Makefile the
   `architecture-derive` target, the `--check` line of `check-architecture`, the last line of
-  `records-flip` and the flag of `build-docs`; each docs and workflow file of D-7; the script and the seven
+  `records-flip` and the flag of `build-docs`; each docs and workflow file of D-7, `docs/stage_use_cases.py`
+  included, else the docs build fails with the new descriptor (D-15); the script and the seven
   queries, with the last row of the error matrix; the two rows of D-11; that a page including an absent
   table now fails the build; and what to do with a hand-written `.importlinter`. In the how-to, after
   "which drivers shape no decision?", the seven files and D-10's command.
