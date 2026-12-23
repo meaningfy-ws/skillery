@@ -75,17 +75,11 @@ A project SHALL keep one read-back record of its architecture page, outside `arc
 the date and the state of each record table the page was read against. `make check-records` SHALL fail
 when a planned or present record exists and the page or the record is missing, the record is malformed,
 names a reader who is not on `architecture/readers.txt`, or holds another state than the current one. The
-failure SHALL name the tables that differ and ask for a person. A draft row, the order of rows, an empty
-column and the change of a planned row to present SHALL NOT change the state. The check SHALL NOT judge the
-page's prose.
+failure SHALL name the tables that differ and ask for a person.
 
 #### Scenario: A record changes after the reading
 - **WHEN** Ana's reading is recorded and the title of DR-1, a present driver, is then edited
 - **THEN** `make check-records` names `drivers.csv`, says that a person must read the page again, and fails
-
-#### Scenario: A planned record becomes present
-- **WHEN** the page was read with DR-1 planned and its change is archived
-- **THEN** the reading still holds
 
 #### Scenario: The page is deleted
 - **WHEN** DR-1 is present and the architecture page is deleted
@@ -94,6 +88,14 @@ page's prose.
 #### Scenario: Only drafts
 - **WHEN** a fresh scaffold holds draft rows and no read-back record
 - **THEN** the check is silent
+
+### Requirement: What leaves the read-back state unchanged
+A draft row, the order of rows, an empty column and the change of a planned row to present SHALL NOT change the state.
+The check SHALL NOT judge the page's prose.
+
+#### Scenario: A planned record becomes present
+- **WHEN** the page was read with DR-1 planned and its change is archived
+- **THEN** the reading still holds
 
 ### Requirement: A person records the reading
 `make page-read READER="<name>"` SHALL write that record with the current date and states and change no

@@ -11,15 +11,22 @@ Created by `delivery-economy` (stage 1, PR #459); `epic-delivery` holds the comm
 A repository SHALL state its merge policy, if it has one, in its `AGENTS.md` or its rules with two
 keys: `merge-on: ci | local-gates` and `ci-lanes: all | partial`. The lead SHALL read both in
 Prepare and write them in the stage's pull request body. A missing key SHALL mean its default, `local-gates`
-and `partial`; `ci-lanes` SHALL matter only under `merge-on: ci`. A value outside the list, or two
-places that disagree, SHALL be treated as the default and reported to the developer, except that
-two places that disagree SHALL be resolved to `ci` and both reported. A grant MAY set `merge-on`
-for one EPIC; it is recorded as a `D-n` and named in the pull request body (DEC-9, D-1; stage-sessions
-DEC-4, D-2).
+and `partial`; `ci-lanes` SHALL matter only under `merge-on: ci`.
 
 #### Scenario: A repository that says nothing
 - **WHEN** neither `AGENTS.md` nor the rules name `merge-on` or `ci-lanes`
 - **THEN** the lead works with `local-gates` and `partial`, and a repository that wants the merge to wait for CI says `merge-on: ci`
+
+#### Scenario: ci-lanes under local-gates
+- **WHEN** a repository says `merge-on: local-gates` and `ci-lanes: all`
+- **THEN** `ci-lanes` has no effect and the lead reports that
+
+### Requirement: Bad or conflicting merge policy values
+A value outside the list, or two places that disagree, SHALL
+be treated as the default and reported to the developer, except that
+two places that disagree SHALL be resolved to `ci` and both reported. A grant MAY set `merge-on`
+for one EPIC; it is recorded as a `D-n` and named in the pull request body (DEC-9, D-1; stage-sessions
+DEC-4, D-2).
 
 #### Scenario: An unknown value
 - **WHEN** `AGENTS.md` says `merge-on: none`
@@ -29,30 +36,30 @@ DEC-4, D-2).
 - **WHEN** `AGENTS.md` says `merge-on: ci` and a rule says `merge-on: local-gates`
 - **THEN** the lead uses `ci` and reports the disagreement with both places named
 
-#### Scenario: ci-lanes under local-gates
-- **WHEN** a repository says `merge-on: local-gates` and `ci-lanes: all`
-- **THEN** `ci-lanes` has no effect and the lead reports that
-
 ### Requirement: Under local-gates the pasted gate result earns the merge
 Under `merge-on: local-gates` the lead SHALL merge on the full-gates result pasted in the pull
 request body, without waiting for CI. The result SHALL name the commit it ran on, and the merge
 command SHALL refuse when any file other than the change's `handover.md` differs between that commit
-and the head (INV-1, INV-2). The gate sha SHALL be 7 to 40 hexadecimal characters with no `+dirty`,
-and the change id SHALL match `^[a-z0-9-]+$`; a missing, malformed or `+dirty` gate sha, a gate
-commit absent from the local history (a rebase) and an id outside that pattern SHALL each be a named
-refusal, never a usage error. No CI state SHALL block the merge: a failed, missing or pending check SHALL
-be printed as one line `ci: green|red|pending|none (advisory)` and reported in the pull request body,
-and a red run SHALL become a follow-up. A check that must protect the merge SHALL live in the local
-gates. The same command SHALL still refuse on a missing required review and when it cannot read
+and the head (INV-1, INV-2). The same command SHALL still refuse on a missing required review and when it cannot read
 the pull request or the head commit (DEC-4, D-2; DEC-9, D-2).
-
-#### Scenario: CI cannot run
-- **WHEN** the repository says `merge-on: local-gates`, the pasted result is green on the commit before the hand-over note, and the Actions jobs failed with no step because of billing
-- **THEN** the lead merges, and its report says that CI did not run
 
 #### Scenario: The code moved after the gates
 - **WHEN** a source file changed after the commit the pasted result names
 - **THEN** the merge command refuses, and the lead runs the full gates again
+
+#### Scenario: Only the note moved after the gates
+- **WHEN** only `handover.md` differs between the commit the result names and the head
+- **THEN** the merge command prints the `ci:` line and merges
+
+#### Scenario: A required review is missing
+- **WHEN** the repository says `merge-on: local-gates`, the gates are green and a required review has not been given
+- **THEN** nothing is merged and the lead asks the developer for the review
+
+### Requirement: A bad gate verdict is a named refusal
+The gate sha SHALL be 7 to 40 hexadecimal characters with no `+dirty`,
+and the change id SHALL match `^[a-z0-9-]+$`; a missing, malformed or `+dirty` gate sha, a gate
+commit absent from the local history (a rebase) and an id outside that pattern SHALL each be a named
+refusal, never a usage error.
 
 #### Scenario: No verdict
 - **WHEN** the repository says `merge-on: local-gates` and the merge command receives no gate sha, or one that is not 7 to 40 hexadecimal characters
@@ -70,9 +77,15 @@ the pull request or the head commit (DEC-4, D-2; DEC-9, D-2).
 - **WHEN** the change id is `../x` or has an upper-case letter
 - **THEN** the command refuses with a named refusal
 
-#### Scenario: Only the note moved after the gates
-- **WHEN** only `handover.md` differs between the commit the result names and the head
-- **THEN** the merge command prints the `ci:` line and merges
+### Requirement: CI state never blocks a local-gates merge
+No CI state SHALL block the merge: a failed, missing or pending check SHALL
+be printed as one line `ci: green|red|pending|none (advisory)` and reported in the pull request body,
+and a red run SHALL become a follow-up. A check that must protect the merge SHALL live in the local
+gates.
+
+#### Scenario: CI cannot run
+- **WHEN** the repository says `merge-on: local-gates`, the pasted result is green on the commit before the hand-over note, and the Actions jobs failed with no step because of billing
+- **THEN** the lead merges, and its report says that CI did not run
 
 #### Scenario: A check ran and failed
 - **WHEN** the repository says `merge-on: local-gates`, the gates are green on the head and a secret scanner's CI check is red
@@ -82,18 +95,10 @@ the pull request or the head commit (DEC-4, D-2; DEC-9, D-2).
 - **WHEN** the repository says `merge-on: local-gates` and the head commit has a pending run, or none
 - **THEN** the command prints `ci: pending (advisory)` or `ci: none (advisory)` and merges
 
-#### Scenario: A required review is missing
-- **WHEN** the repository says `merge-on: local-gates`, the gates are green and a required review has not been given
-- **THEN** nothing is merged and the lead asks the developer for the review
-
 ### Requirement: Under ci-lanes all the full run after the fix pass is CI
 Under `merge-on: ci` with `ci-lanes: all` the lead SHALL NOT run the local full gates after the fix
 pass; it SHALL run the failing tests, the selected tests and the non-test checks, and the workflow
 runs on the head commit SHALL be the full run. The full gates before the pull request SHALL stay.
-Under `merge-on: local-gates` the full gates SHALL run once per stage before the pull request and
-again after the fix pass only if the fix pass changed code, whatever `ci-lanes` says, and a
-repository that states `local-gates` with `all` SHALL be told that `all` has no effect (DEC-9, D-3;
-stage-sessions DEC-4).
 
 #### Scenario: CI runs every lane
 - **WHEN** a stage of a repository with `merge-on: ci` and `ci-lanes: all` ends its fix pass
@@ -102,6 +107,12 @@ stage-sessions DEC-4).
 #### Scenario: CI skips a lane
 - **WHEN** a repository says `merge-on: ci` with `ci-lanes: partial`
 - **THEN** the local full gates run once after the fix pass, as before
+
+### Requirement: Under local-gates the full gates run once per stage
+Under `merge-on: local-gates` the full gates SHALL run once per stage before the pull request and
+again after the fix pass only if the fix pass changed code, whatever `ci-lanes` says, and a
+repository that states `local-gates` with `all` SHALL be told that `all` has no effect (DEC-9, D-3;
+stage-sessions DEC-4).
 
 #### Scenario: A local-gates fix pass that changed code
 - **WHEN** a repository on `local-gates` ends a fix pass that changed a source file
@@ -119,14 +130,16 @@ stage-sessions DEC-4).
 When a question that is the developer's arises and the session is unattended, the lead SHALL stop the
 stage before the merge, write the question with its options and recommendation under *Open* in
 `handover.md`, commit and end the session. A session SHALL count as unattended when the developer
-said so or when it runs with no person to answer (a scheduled or non-interactive run). The lead MAY proceed only when
-the PLAN or the grant marks that item `reversible` and names the undo; it SHALL then take the
-recommendation and record it as a `D-n` with the undo. It SHALL NOT proceed, whatever the mark, on
-anything that leaves the company. A merge grant alone SHALL NOT be such a mark (DEC-10, D-4).
+said so or when it runs with no person to answer (a scheduled or non-interactive run).
 
 #### Scenario: The default is to stop
 - **WHEN** a PLAN check that goes to the owner fails twice in an unattended session that holds a merge grant
 - **THEN** nothing is merged, `handover.md` holds the question with options and a recommendation under *Open*, and the session ends
+
+### Requirement: When an unattended lead may proceed
+The lead MAY proceed only when the PLAN or the grant marks that item `reversible` and names the undo; it SHALL
+then take the recommendation and record it as a `D-n` with the undo. It SHALL NOT proceed, whatever the mark, on
+anything that leaves the company. A merge grant alone SHALL NOT be such a mark (DEC-10, D-4).
 
 #### Scenario: A reversible item
 - **WHEN** the PLAN marks the item `reversible: undo by reverting the mapping file`
@@ -140,10 +153,17 @@ anything that leaves the company. A merge grant alone SHALL NOT be such a mark (
 A scheduled workflow SHALL run the full gates on `develop` in a clean environment every night; "clean"
 SHALL cover what the `validate` job covers, and the reasoning-engine and LinkML tests, which run only
 locally, stay outside it. Its issue job SHALL need `validate` and `validate-spine`, run only on a
-failure of a scheduled event, and hold `issues: write` at job level. On a red run it SHALL find the
-open issue by the title `nightly validate red` and the label `nightly` and comment on it, or create
-it with that label when none is open, and SHALL NOT open a second issue while one is open. The run
+failure of a scheduled event, and hold `issues: write` at job level. The run
 SHALL be advisory: it SHALL NOT block any merge (DEC-12, D-5).
+
+#### Scenario: A red push build
+- **WHEN** a push or pull request run of `validate` is red, not a scheduled one
+- **THEN** the issue job does not run
+
+### Requirement: The nightly issue job keeps one open issue
+On a red run it SHALL find the
+open issue by the title `nightly validate red` and the label `nightly` and comment on it, or create
+it with that label when none is open, and SHALL NOT open a second issue while one is open.
 
 #### Scenario: The first red night
 - **WHEN** the nightly `validate` or `validate-spine` job is red and no open issue titled `nightly validate red` with the label `nightly` exists
@@ -156,7 +176,3 @@ SHALL be advisory: it SHALL NOT block any merge (DEC-12, D-5).
 #### Scenario: A green night
 - **WHEN** the nightly run is green
 - **THEN** no issue is created and no comment is added
-
-#### Scenario: A red push build
-- **WHEN** a push or pull request run of `validate` is red, not a scheduled one
-- **THEN** the issue job does not run

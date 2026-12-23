@@ -1,0 +1,368 @@
+{
+ "sentences": [
+  {
+   "text": "The Orca binding of a stage session: who starts it, what the coordinator is told at its start, what it must leave at its end (a valid hand-over), and the guard against a stale hand-over.",
+   "in_body": false
+  },
+  {
+   "text": "Two hooks of the `skillery-lead` bot do the telling and the gating, both using one hand-over check.",
+   "in_body": false
+  },
+  {
+   "text": "A stage session SHALL be started only by the Orca bot's automations (`github.pr_merged` for the next stage, `github.pr_opened` with `EPIC` in the title for planning).",
+   "in_body": true
+  },
+  {
+   "text": "The bot's hooks SHALL read GitHub with `gh` only (`gh pr view`, `gh api` without a write method or field) and SHALL NOT start, resume or stop a session or write to Orca (DEC-1, D-4, INV-3).",
+   "in_body": true
+  },
+  {
+   "text": "the feed or the gate runs on any input",
+   "in_body": false
+  },
+  {
+   "text": "every external call it made is a `gh pr view` or a `gh api` read, and no `orca` or `claude` command ran",
+   "in_body": false
+  },
+  {
+   "text": "`skills/epic-delivery/scripts/check-handover.py` SHALL hold the only definition of a valid hand-over: the five headings of the template in order; `Next` names a task id of `tasks.md`, or its first non-blank line starts with `Accept`, or every task box under a numbered stage of `tasks.md` is ticked (#750); `Prompt` names `openspec/changes/<id>`; every `D-n` it cites exists in `design.md`.",
+   "in_body": true
+  },
+  {
+   "text": "`tests/test_handover.py` and both hooks SHALL use this script and define no rule of their own (DEC-9, D-1, D-12, INV-2).",
+   "in_body": true
+  },
+  {
+   "text": "the note has the five headings in order, `Next` names task 1.2 of `tasks.md`, `Prompt` names the change folder and its cited `D-1` exists in `design.md`",
+   "in_body": false
+  },
+  {
+   "text": "the script prints nothing and exits 0",
+   "in_body": false
+  },
+  {
+   "text": "`Next` reads \"Accept, docs and archive in this session\" and names no task",
+   "in_body": false
+  },
+  {
+   "text": "the script prints nothing and exits 0",
+   "in_body": false
+  },
+  {
+   "text": "every build box of `tasks.md` is ticked and `Next` reads \"The archive follows\"",
+   "in_body": false
+  },
+  {
+   "text": "the script prints nothing and exits 0",
+   "in_body": false
+  },
+  {
+   "text": "`Next` names task 9.9, absent from `tasks.md`",
+   "in_body": false
+  },
+  {
+   "text": "the script prints `Next names no existing task: ['9.9']` and exits 1",
+   "in_body": false
+  },
+  {
+   "text": "Given `--pr <n> --repo <owner/name>`, the check SHALL read the pull request's head on GitHub and add the rule that the head commit changes only the note.",
+   "in_body": true
+  },
+  {
+   "text": "Only a stage pull request is checked: one change folder outside `archive/`, whose `tasks.md` exists at the head and which adds neither `tasks.md` nor `design.md`.",
+   "in_body": true
+  },
+  {
+   "text": "Exit codes: 0 clean or not a stage, 1 problems, 2 usage or read error (D-1, D-12).",
+   "in_body": true
+  },
+  {
+   "text": "`--pr` names a stage pull request whose head commit changes `skills/x/SKILL.md` after the note",
+   "in_body": false
+  },
+  {
+   "text": "the script names the last-commit problem and exits 1",
+   "in_body": false
+  },
+  {
+   "text": "`--pr` names a pull request that adds `tasks.md` and `design.md` of a change",
+   "in_body": false
+  },
+  {
+   "text": "the script prints `not a stage PR: #<n>` and exits 0",
+   "in_body": false
+  },
+  {
+   "text": "`--pr` names a pull request touching two change folders outside `archive/`",
+   "in_body": false
+  },
+  {
+   "text": "the script prints `cannot read PR #<n>: ...` and exits 2",
+   "in_body": false
+  },
+  {
+   "text": "The bot's `UserPromptSubmit` hook (`stage-feed.py`) SHALL act only on a prompt holding Orca's `[Orca event: GitHub · pr merged` marker followed by a `Link:` to a pull request of the configured repository.",
+   "in_body": true
+  },
+  {
+   "text": "For a merged stage pull request it SHALL add the note's Prompt, Next and Open sections, at most 60 lines, and, when the check finds problems, a line naming them and saying that no stage may start (DEC-2 amended by D-2).",
+   "in_body": true
+  },
+  {
+   "text": "the first prompt is the merge event of stage pull request #540 whose last commit is a valid `openspec/changes/demo/handover.md`",
+   "in_body": false
+  },
+  {
+   "text": "the session receives `Stage hand-over of openspec/changes/demo from PR #540:` and the note's Prompt, Next and Open sections",
+   "in_body": false
+  },
+  {
+   "text": "the merged stage pull request's note cites `D-7`, absent from `design.md`",
+   "in_body": false
+  },
+  {
+   "text": "the session receives the three sections and a line naming `D-7` and saying that no stage may start",
+   "in_body": false
+  },
+  {
+   "text": "The feed SHALL add nothing to the session for any other prompt, for a pull request that is not a merged stage pull request, or when a GitHub read fails; it SHALL always exit 0 (INV-5).",
+   "in_body": true
+  },
+  {
+   "text": "the first prompt is a failed-check event",
+   "in_body": false
+  },
+  {
+   "text": "the hook prints nothing on stdout and exits 0",
+   "in_body": false
+  },
+  {
+   "text": "`gh` fails or times out",
+   "in_body": false
+  },
+  {
+   "text": "the hook adds nothing, prints one `stage-feed:` line on stderr and exits 0",
+   "in_body": false
+  },
+  {
+   "text": "The bot's `Stop` hook (`stop-gate.py`) SHALL arm only when the session's transcript holds a Bash call of `merge-ready.sh` naming a pull request.",
+   "in_body": true
+  },
+  {
+   "text": "When that pull request is a stage pull request and its check finds problems, the first Stop of the session SHALL block with a reason naming every problem.",
+   "in_body": true
+  },
+  {
+   "text": "An unreadable transcript, a malformed pull request number or a failed GitHub read SHALL never block (DEC-3 amended by D-3, INV-1, INV-5).",
+   "in_body": true
+  },
+  {
+   "text": "the session ran `merge-ready.sh local-gates 541 a1b2c3d demo` and PR #541's last commit changes `skills/x/SKILL.md`",
+   "in_body": false
+  },
+  {
+   "text": "the Stop is blocked once with a reason naming the files and the missing last-commit note",
+   "in_body": false
+  },
+  {
+   "text": "the session ends a turn after starting workers and ran no `merge-ready.sh`",
+   "in_body": false
+  },
+  {
+   "text": "the hook prints nothing and the session ends",
+   "in_body": false
+  },
+  {
+   "text": "After a block, every later Stop of that session SHALL NOT block and SHALL show the remaining problems as a system message.",
+   "in_body": true
+  },
+  {
+   "text": "Once per session SHALL hold across turns: a per-session marker records the block, because `stop_hook_active` resets at each new turn (D-3, INV-4).",
+   "in_body": true
+  },
+  {
+   "text": "the gate blocked and the next Stop arrives with `stop_hook_active` true and the note still invalid",
+   "in_body": false
+  },
+  {
+   "text": "the session ends and a system message names the remaining problems",
+   "in_body": false
+  },
+  {
+   "text": "the gate already blocked this session and, in a later turn with `stop_hook_active` false, the note is still invalid",
+   "in_body": false
+  },
+  {
+   "text": "the session ends and a system message names the remaining problems",
+   "in_body": false
+  },
+  {
+   "text": "The bot's `.claude/settings.json` SHALL call the two scripts through a command that resolves the newest installed `meaningfy-building` version at each run, so that a plugin update needs no settings edit.",
+   "in_body": true
+  },
+  {
+   "text": "`docs/development/orca-bot.md` SHALL record the bot's `SOUL.md`, its settings and hooks block, its app settings and connectors, and the three automations as `orca automations create` commands, with no secret, and SHALL say how to re-create the settings file (DEC-7, D-5, D-7).",
+   "in_body": true
+  },
+  {
+   "text": "a newer `meaningfy-building` version is installed beside the old one",
+   "in_body": false
+  },
+  {
+   "text": "the next hook run executes the newer version's script without a settings change",
+   "in_body": false
+  },
+  {
+   "text": "Before it starts a stage, the coordinator SHALL check with `gh pr list` that the stage named in Next has no open or merged pull request, and SHALL start none when it has; the rule lives in the bot's `SOUL.md` and is recorded on the binding page (DEC-6).",
+   "in_body": true
+  },
+  {
+   "text": "the hand-over names stage 3 and `gh pr list` shows an open stage-3 pull request",
+   "in_body": false
+  },
+  {
+   "text": "the coordinator starts no worker and says why in one line",
+   "in_body": false
+  },
+  {
+   "text": "A shaping session SHALL end with `proposal.md` and `inputs/` committed and pushed on the change's branch and a draft pull request whose title holds `EPIC`, opened by the session's owner; that pull request is the event that starts planning where the bot is installed (DEC-8, D-9).",
+   "in_body": true
+  },
+  {
+   "text": "the EPIC is shaped and no decision is open",
+   "in_body": false
+  },
+  {
+   "text": "a draft pull request titled with `EPIC` holds `proposal.md` and `inputs/`, and the shaping session ends",
+   "in_body": false
+  },
+  {
+   "text": "`docs/development/orca-bot.md` SHALL ship one automation, \"Roadmap lead\", with two triggers: `github.pr_merged` on `develop` and an hourly tick.",
+   "in_body": true
+  },
+  {
+   "text": "Both SHALL use the same precheck and the same prompt, and SHALL replace \"Next stage after merge\" and \"Plan shaped EPICs\".",
+   "in_body": true
+  },
+  {
+   "text": "\"Fix failed CI on a stage PR\" SHALL stay (DEC-6, D-7).",
+   "in_body": true
+  },
+  {
+   "text": "the owner reads `docs/development/orca-bot.md`",
+   "in_body": false
+  },
+  {
+   "text": "it lists \"Roadmap lead\" with the merge and tick triggers and does not list \"Next stage after merge\" or \"Plan shaped EPICs\"",
+   "in_body": false
+  },
+  {
+   "text": "`lead-automation.py` runs",
+   "in_body": false
+  },
+  {
+   "text": "it prints one `orca automations create` per trigger with the same name stem, prompt and precheck, and runs none",
+   "in_body": false
+  },
+  {
+   "text": "spike check L-4 (`pr_merged` filters on the base branch) is verified, or refuted",
+   "in_body": false
+  },
+  {
+   "text": "the rendered `github.pr_merged` command carries the base filter if verified, and omits it if refuted, leaving the precheck to guard the base",
+   "in_body": false
+  },
+  {
+   "text": "The prompt SHALL be `Act as the roadmap lead: follow skills/epic-delivery/references/roadmap-lead.md; unattended run.`, carrying no branch or worktree rule beyond pointers to `meaningfy-git-workflow`; the owner installs it and no agent edits the bot (DEC-11, D-7).",
+   "in_body": true
+  },
+  {
+   "text": "the rendered prompt is read",
+   "in_body": false
+  },
+  {
+   "text": "it names `roadmap-lead.md` and states no prefix, location or deletion rule",
+   "in_body": false
+  },
+  {
+   "text": "Every starter, whether the merge event, the tick or a manual Prompt, SHALL take the worktree claim before its first write (the event and the tick after the precheck) and stop when another session holds it (DEC-7, INV-2).",
+   "in_body": true
+  },
+  {
+   "text": "both pass the precheck at once",
+   "in_body": false
+  },
+  {
+   "text": "one takes the claim and the other ends naming the holder",
+   "in_body": false
+  },
+  {
+   "text": "At the first prompt of a bot session started by a merge event, the stage feed SHALL print one census line after the hand-over text: `branches: clean`, or the number of findings and `run make branches`.",
+   "in_body": true
+  },
+  {
+   "text": "A census that cannot run SHALL add one `stage-feed: <reason>` line on stderr and print nothing else (`branch-discipline` DEC-3, D-7).",
+   "in_body": true
+  },
+  {
+   "text": "a merge-event prompt arrives and the census finds two strays",
+   "in_body": false
+  },
+  {
+   "text": "the feed prints the hand-over text, if any, and then `branches: 2 findings, run make branches`",
+   "in_body": false
+  },
+  {
+   "text": "a merge-event prompt arrives for a pull request that is not a stage PR",
+   "in_body": false
+  },
+  {
+   "text": "the feed prints only the census line",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "Orca starts stage sessions and no hook does",
+  "One definition of a valid hand-over",
+  "The hand-over check reads a pull request",
+  "The coordinator is told its stage's hand-over at its first prompt",
+  "The feed adds nothing it cannot name",
+  "The session that merges a stage is held once without a valid hand-over",
+  "The gate blocks at most once per session",
+  "The bot's hooks have a stable home and a recorded binding",
+  "The coordinator guards against a stale hand-over",
+  "Shaping ends with a draft pull request",
+  "One Roadmap lead automation replaces two",
+  "The prompt points to the skill",
+  "Every starter claims first",
+  "The session start shows the census line"
+ ],
+ "scenarios": [
+  "A hook makes reads only",
+  "A valid note passes",
+  "The last stage's note passes",
+  "A delivered change's note passes",
+  "A broken note is named",
+  "A note that is not the last commit",
+  "A plan pull request is not a stage",
+  "Two changes in one pull request",
+  "A merged stage pull request",
+  "An invalid hand-over",
+  "Another automation's prompt",
+  "GitHub cannot be read",
+  "A code commit after the note",
+  "A waiting turn",
+  "No second block in the same turn",
+  "No second block",
+  "A plugin update",
+  "The next stage already has a pull request",
+  "Shaping is done",
+  "The owner reads the install page",
+  "The renderer prints both triggers",
+  "The base filter depends on L-4",
+  "The prompt text",
+  "A merge event and a tick together",
+  "A merge event with strays",
+  "A merge event that is not a stage"
+ ]
+}

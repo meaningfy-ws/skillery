@@ -18,8 +18,7 @@ stop a session or write to Orca (DEC-1, D-4, INV-3).
 `skills/epic-delivery/scripts/check-handover.py` SHALL hold the only definition of a valid hand-over:
 the five headings of the template in order; `Next` names a task id of `tasks.md`, or its first non-blank
 line starts with `Accept`, or every task box under a numbered stage of `tasks.md` is ticked (#750); `Prompt` names `openspec/changes/<id>`; every `D-n` it cites exists in
-`design.md`. `tests/test_handover.py` and both hooks SHALL use this script and define no rule of their
-own (DEC-9, D-1, D-12, INV-2).
+`design.md`.
 
 #### Scenario: A valid note passes
 - **WHEN** the note has the five headings in order, `Next` names task 1.2 of `tasks.md`, `Prompt` names the change folder and its cited `D-1` exists in `design.md`
@@ -36,6 +35,14 @@ own (DEC-9, D-1, D-12, INV-2).
 #### Scenario: A broken note is named
 - **WHEN** `Next` names task 9.9, absent from `tasks.md`
 - **THEN** the script prints `Next names no existing task: ['9.9']` and exits 1
+
+### Requirement: The test and both hooks share the hand-over check
+`tests/test_handover.py` and both hooks SHALL use this script and define no rule of their
+own (DEC-9, D-1, D-12, INV-2).
+
+#### Scenario: A hook checks a note
+- **WHEN** `tests/test_handover.py` or a hook checks a hand-over
+- **THEN** it uses `check-handover.py` and defines no rule of its own
 
 ### Requirement: The hand-over check reads a pull request
 Given `--pr <n> --repo <owner/name>`, the check SHALL read the pull request's head on GitHub and add the

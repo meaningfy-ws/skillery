@@ -31,12 +31,7 @@ The audit SHALL class each proposal: class 1 splits or shares a fixture, or chan
 lane, and removes no test; class 2 merges parametrised cases; class 3 drops a test. The report
 SHALL list class 1 first. A fixture SHALL be shared only in the part no test changes, and a mock
 SHALL NOT be shared. A class 2 or class 3 proposal SHALL name its survivor, and a survivor SHALL
-take part in no other such proposal of the same audit. A class 3 proposal SHALL require that the
-test and its survivor are mapped to the same scenario with high confidence, except for a test
-that runs no measured line, which needs neither. A test that runs
-something real which the lower-tier test replaces with a fake SHALL NOT be proposed as a duplicate.
-Overlap of covered lines SHALL NOT be the only evidence of a class 2 or class 3 proposal (design
-D-4, D-6).
+take part in no other such proposal of the same audit.
 
 #### Scenario: Set-up dominates
 - **WHEN** the measurements show a function-scoped fixture among the ten costliest, which builds an application no test changes and a store every test writes to
@@ -49,6 +44,14 @@ D-4, D-6).
 #### Scenario: Two tests that contain each other
 - **WHEN** two tests cover exactly the same lines and serve the same scenario with high confidence
 - **THEN** at most one proposal is made, it names the other test as its survivor, and the survivor is in no other proposal
+
+### Requirement: Dropping and duplicate proposals need more than line overlap
+A class 3 proposal SHALL require that the
+test and its survivor are mapped to the same scenario with high confidence, except for a test
+that runs no measured line, which needs neither. A test that runs
+something real which the lower-tier test replaces with a fake SHALL NOT be proposed as a duplicate.
+Overlap of covered lines SHALL NOT be the only evidence of a class 2 or class 3 proposal (design
+D-4, D-6).
 
 #### Scenario: The only test against the real adapter
 - **WHEN** an integration test and a unit test serve the same scenario, and the unit test uses a fake of the adapter
@@ -97,16 +100,7 @@ A project scaffolded by `project-setup` SHALL have a target, `make mutate-change
 HEAD=<ref>`, that mutates only the modules changed between `BASE` and `HEAD`, runs only each
 changed layer's own unit tests, first without a mutant, and prints on standard output one line `file:line: survivor: <mutant>` for
 each surviving mutant on a line the diff adds or changes, and nothing else; a mutant that spans lines
-is still one output line. A mutant that a test kills SHALL NOT be printed. The run SHALL use the
-`gate` profile for property tests, so that two runs on the same code print the same lines.
-
-Every completed run SHALL print one line on standard error with the number of changed files, of
-killed, surviving and undecided (timed out or errored) mutants, and the changed files that no unit
-test folder covers. A run that cannot be done, because the layer's tests fail before mutating, the
-source in the working tree differs from `HEAD`, or a tool fails, SHALL print one line with the reason
-on standard error, nothing on standard output, and exit non-zero. The run SHALL leave the working
-tree as it found it. The target, and the optional beartype target, SHALL NOT be in `CHECKS`, in a CI
-template or in any gate target, in any tier (mutation-on-changed-code DEC-6, DEC-11).
+is still one output line. A mutant that a test kills SHALL NOT be printed.
 
 #### Scenario: A test that asserts too little
 - **WHEN** a stage changed one domain function and its only test asserts just the type of the result, and `make mutate-changed` runs
@@ -124,6 +118,14 @@ template or in any gate target, in any tier (mutation-on-changed-code DEC-6, DEC
 - **WHEN** a changed module holds a function the stage did not touch, and a mutant of it survives
 - **THEN** the output holds no line for that mutant
 
+### Requirement: A mutation run is repeatable and counts what it did
+The run SHALL use the
+`gate` profile for property tests, so that two runs on the same code print the same lines.
+
+Every completed run SHALL print one line on standard error with the number of changed files, of
+killed, surviving and undecided (timed out or errored) mutants, and the changed files that no unit
+test folder covers.
+
 #### Scenario: Nothing changed
 - **WHEN** no module differs between `BASE` and `HEAD`
 - **THEN** standard output is empty, standard error counts no changed file, and the target exits 0
@@ -139,6 +141,12 @@ template or in any gate target, in any tier (mutation-on-changed-code DEC-6, DEC
 #### Scenario: A change with nothing to mutate
 - **WHEN** only a comment changed in a module
 - **THEN** standard error counts the file and no killed, surviving or undecided mutant, and the target exits 0
+
+### Requirement: A mutation run that cannot be done fails and stays outside every gate
+A run that cannot be done, because the layer's tests fail before mutating, the source in the working tree differs from `HEAD`, or a tool fails, SHALL print one line with the reason
+on standard error, nothing on standard output, and exit non-zero. The run SHALL leave the working
+tree as it found it. The target, and the optional beartype target, SHALL NOT be in `CHECKS`, in a CI
+template or in any gate target, in any tier (mutation-on-changed-code DEC-6, DEC-11).
 
 #### Scenario: A red baseline
 - **WHEN** a changed layer's own tests fail before any mutant is applied

@@ -1,0 +1,347 @@
+{
+ "sentences": [
+  {
+   "text": "How a repository says a merge is earned, on green CI or on the lead's pasted local gates, whether CI runs every lane, and what an unattended session does with a question that is the developer's.",
+   "in_body": false
+  },
+  {
+   "text": "Created by `delivery-economy` (stage 1, PR #459); `epic-delivery` holds the commands.",
+   "in_body": false
+  },
+  {
+   "text": "A repository SHALL state its merge policy, if it has one, in its `AGENTS.md` or its rules with two keys: `merge-on: ci | local-gates` and `ci-lanes: all | partial`.",
+   "in_body": true
+  },
+  {
+   "text": "The lead SHALL read both in Prepare and write them in the stage's pull request body.",
+   "in_body": true
+  },
+  {
+   "text": "A missing key SHALL mean its default, `local-gates` and `partial`; `ci-lanes` SHALL matter only under `merge-on: ci`.",
+   "in_body": true
+  },
+  {
+   "text": "A value outside the list, or two places that disagree, SHALL be treated as the default and reported to the developer, except that two places that disagree SHALL be resolved to `ci` and both reported.",
+   "in_body": true
+  },
+  {
+   "text": "A grant MAY set `merge-on` for one EPIC; it is recorded as a `D-n` and named in the pull request body (DEC-9, D-1; stage-sessions DEC-4, D-2).",
+   "in_body": true
+  },
+  {
+   "text": "neither `AGENTS.md` nor the rules name `merge-on` or `ci-lanes`",
+   "in_body": false
+  },
+  {
+   "text": "the lead works with `local-gates` and `partial`, and a repository that wants the merge to wait for CI says `merge-on: ci`",
+   "in_body": false
+  },
+  {
+   "text": "`AGENTS.md` says `merge-on: none`",
+   "in_body": false
+  },
+  {
+   "text": "the lead uses `local-gates` and tells the developer the value is not one of the two",
+   "in_body": false
+  },
+  {
+   "text": "`AGENTS.md` says `merge-on: ci` and a rule says `merge-on: local-gates`",
+   "in_body": false
+  },
+  {
+   "text": "the lead uses `ci` and reports the disagreement with both places named",
+   "in_body": false
+  },
+  {
+   "text": "a repository says `merge-on: local-gates` and `ci-lanes: all`",
+   "in_body": false
+  },
+  {
+   "text": "`ci-lanes` has no effect and the lead reports that",
+   "in_body": false
+  },
+  {
+   "text": "Under `merge-on: local-gates` the lead SHALL merge on the full-gates result pasted in the pull request body, without waiting for CI.",
+   "in_body": true
+  },
+  {
+   "text": "The result SHALL name the commit it ran on, and the merge command SHALL refuse when any file other than the change's `handover.md` differs between that commit and the head (INV-1, INV-2).",
+   "in_body": true
+  },
+  {
+   "text": "The gate sha SHALL be 7 to 40 hexadecimal characters with no `+dirty`, and the change id SHALL match `^[a-z0-9-]+$`; a missing, malformed or `+dirty` gate sha, a gate commit absent from the local history (a rebase) and an id outside that pattern SHALL each be a named refusal, never a usage error.",
+   "in_body": true
+  },
+  {
+   "text": "No CI state SHALL block the merge: a failed, missing or pending check SHALL be printed as one line `ci: green|red|pending|none (advisory)` and reported in the pull request body, and a red run SHALL become a follow-up.",
+   "in_body": true
+  },
+  {
+   "text": "A check that must protect the merge SHALL live in the local gates.",
+   "in_body": true
+  },
+  {
+   "text": "The same command SHALL still refuse on a missing required review and when it cannot read the pull request or the head commit (DEC-4, D-2; DEC-9, D-2).",
+   "in_body": true
+  },
+  {
+   "text": "the repository says `merge-on: local-gates`, the pasted result is green on the commit before the hand-over note, and the Actions jobs failed with no step because of billing",
+   "in_body": false
+  },
+  {
+   "text": "the lead merges, and its report says that CI did not run",
+   "in_body": false
+  },
+  {
+   "text": "a source file changed after the commit the pasted result names",
+   "in_body": false
+  },
+  {
+   "text": "the merge command refuses, and the lead runs the full gates again",
+   "in_body": false
+  },
+  {
+   "text": "the repository says `merge-on: local-gates` and the merge command receives no gate sha, or one that is not 7 to 40 hexadecimal characters",
+   "in_body": false
+  },
+  {
+   "text": "it refuses with a named refusal that says no verdict was given, and not with a usage error",
+   "in_body": false
+  },
+  {
+   "text": "the gate commit the verdict names is not in the local history because the branch was rebased",
+   "in_body": false
+  },
+  {
+   "text": "the command refuses with a named refusal, and the lead runs the full gates again",
+   "in_body": false
+  },
+  {
+   "text": "the verdict names `@a1b2c3d+dirty`",
+   "in_body": false
+  },
+  {
+   "text": "the command refuses with a named refusal, since a dirty tree gates nothing",
+   "in_body": false
+  },
+  {
+   "text": "the change id is `../x` or has an upper-case letter",
+   "in_body": false
+  },
+  {
+   "text": "the command refuses with a named refusal",
+   "in_body": false
+  },
+  {
+   "text": "only `handover.md` differs between the commit the result names and the head",
+   "in_body": false
+  },
+  {
+   "text": "the merge command prints the `ci:` line and merges",
+   "in_body": false
+  },
+  {
+   "text": "the repository says `merge-on: local-gates`, the gates are green on the head and a secret scanner's CI check is red",
+   "in_body": false
+  },
+  {
+   "text": "the command prints `ci: red (advisory)`, the merge goes ahead, the pull request body reports the red check and the lead opens a follow-up",
+   "in_body": false
+  },
+  {
+   "text": "the repository says `merge-on: local-gates` and the head commit has a pending run, or none",
+   "in_body": false
+  },
+  {
+   "text": "the command prints `ci: pending (advisory)` or `ci: none (advisory)` and merges",
+   "in_body": false
+  },
+  {
+   "text": "the repository says `merge-on: local-gates`, the gates are green and a required review has not been given",
+   "in_body": false
+  },
+  {
+   "text": "nothing is merged and the lead asks the developer for the review",
+   "in_body": false
+  },
+  {
+   "text": "Under `merge-on: ci` with `ci-lanes: all` the lead SHALL NOT run the local full gates after the fix pass; it SHALL run the failing tests, the selected tests and the non-test checks, and the workflow runs on the head commit SHALL be the full run.",
+   "in_body": true
+  },
+  {
+   "text": "The full gates before the pull request SHALL stay.",
+   "in_body": true
+  },
+  {
+   "text": "Under `merge-on: local-gates` the full gates SHALL run once per stage before the pull request and again after the fix pass only if the fix pass changed code, whatever `ci-lanes` says, and a repository that states `local-gates` with `all` SHALL be told that `all` has no effect (DEC-9, D-3; stage-sessions DEC-4).",
+   "in_body": true
+  },
+  {
+   "text": "a stage of a repository with `merge-on: ci` and `ci-lanes: all` ends its fix pass",
+   "in_body": false
+  },
+  {
+   "text": "the lead runs the selected tests and the non-test checks, pushes, and merges only after every run on the head commit succeeded",
+   "in_body": false
+  },
+  {
+   "text": "a repository says `merge-on: ci` with `ci-lanes: partial`",
+   "in_body": false
+  },
+  {
+   "text": "the local full gates run once after the fix pass, as before",
+   "in_body": false
+  },
+  {
+   "text": "a repository on `local-gates` ends a fix pass that changed a source file",
+   "in_body": false
+  },
+  {
+   "text": "the full gates run once more and the new verdict names the new head",
+   "in_body": false
+  },
+  {
+   "text": "a repository on `local-gates` ends a fix pass that changed only the hand-over note",
+   "in_body": false
+  },
+  {
+   "text": "the full gates do not run again",
+   "in_body": false
+  },
+  {
+   "text": "a repository states `merge-on: local-gates` and `ci-lanes: all`",
+   "in_body": false
+  },
+  {
+   "text": "the lead reports that `all` has no effect",
+   "in_body": false
+  },
+  {
+   "text": "When a question that is the developer's arises and the session is unattended, the lead SHALL stop the stage before the merge, write the question with its options and recommendation under *Open* in `handover.md`, commit and end the session.",
+   "in_body": true
+  },
+  {
+   "text": "A session SHALL count as unattended when the developer said so or when it runs with no person to answer (a scheduled or non-interactive run).",
+   "in_body": true
+  },
+  {
+   "text": "The lead MAY proceed only when the PLAN or the grant marks that item `reversible` and names the undo; it SHALL then take the recommendation and record it as a `D-n` with the undo.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL NOT proceed, whatever the mark, on anything that leaves the company.",
+   "in_body": true
+  },
+  {
+   "text": "A merge grant alone SHALL NOT be such a mark (DEC-10, D-4).",
+   "in_body": true
+  },
+  {
+   "text": "a PLAN check that goes to the owner fails twice in an unattended session that holds a merge grant",
+   "in_body": false
+  },
+  {
+   "text": "nothing is merged, `handover.md` holds the question with options and a recommendation under *Open*, and the session ends",
+   "in_body": false
+  },
+  {
+   "text": "the PLAN marks the item `reversible: undo by reverting the mapping file`",
+   "in_body": false
+  },
+  {
+   "text": "the lead takes the recommendation, records a `D-n` with that undo, and the stage goes on",
+   "in_body": false
+  },
+  {
+   "text": "the item is a message to a client and the grant marks it reversible",
+   "in_body": false
+  },
+  {
+   "text": "the lead stops all the same",
+   "in_body": false
+  },
+  {
+   "text": "A scheduled workflow SHALL run the full gates on `develop` in a clean environment every night; \"clean\" SHALL cover what the `validate` job covers, and the reasoning-engine and LinkML tests, which run only locally, stay outside it.",
+   "in_body": true
+  },
+  {
+   "text": "Its issue job SHALL need `validate` and `validate-spine`, run only on a failure of a scheduled event, and hold `issues: write` at job level.",
+   "in_body": true
+  },
+  {
+   "text": "On a red run it SHALL find the open issue by the title `nightly validate red` and the label `nightly` and comment on it, or create it with that label when none is open, and SHALL NOT open a second issue while one is open.",
+   "in_body": true
+  },
+  {
+   "text": "The run SHALL be advisory: it SHALL NOT block any merge (DEC-12, D-5).",
+   "in_body": true
+  },
+  {
+   "text": "the nightly `validate` or `validate-spine` job is red and no open issue titled `nightly validate red` with the label `nightly` exists",
+   "in_body": false
+  },
+  {
+   "text": "the workflow creates that issue with the label and the failing verdict line",
+   "in_body": false
+  },
+  {
+   "text": "the nightly run is red and an issue titled `nightly validate red` is already open",
+   "in_body": false
+  },
+  {
+   "text": "the workflow adds a comment to it and opens no second issue",
+   "in_body": false
+  },
+  {
+   "text": "the nightly run is green",
+   "in_body": false
+  },
+  {
+   "text": "no issue is created and no comment is added",
+   "in_body": false
+  },
+  {
+   "text": "a push or pull request run of `validate` is red, not a scheduled one",
+   "in_body": false
+  },
+  {
+   "text": "the issue job does not run",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "A repository states how a merge is earned",
+  "Under local-gates the pasted gate result earns the merge",
+  "Under ci-lanes all the full run after the fix pass is CI",
+  "An unattended escalation stops the stage",
+  "A nightly clean run reports environment drift"
+ ],
+ "scenarios": [
+  "A repository that says nothing",
+  "An unknown value",
+  "Two places disagree",
+  "ci-lanes under local-gates",
+  "CI cannot run",
+  "The code moved after the gates",
+  "No verdict",
+  "A rebased gate",
+  "A dirty verdict",
+  "An unsafe change id",
+  "Only the note moved after the gates",
+  "A check ran and failed",
+  "A check is pending or missing",
+  "A required review is missing",
+  "CI runs every lane",
+  "CI skips a lane",
+  "A local-gates fix pass that changed code",
+  "A local-gates fix pass that changed no code",
+  "Both exceptions at once",
+  "The default is to stop",
+  "A reversible item",
+  "Something that leaves the company",
+  "The first red night",
+  "A red night again",
+  "A green night",
+  "A red push build"
+ ]
+}

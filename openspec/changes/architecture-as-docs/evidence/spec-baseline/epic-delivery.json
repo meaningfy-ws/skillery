@@ -1,0 +1,2302 @@
+{
+ "sentences": [
+  {
+   "text": "How a gated PLAN is delivered by a lean agent team: the main session leads and alone talks to the developer, the loop of a stage scales with the EPIC's appetite, people validate once per EPIC, and a library gap is handled by who owns the library.",
+   "in_body": false
+  },
+  {
+   "text": "In an epic session the main session SHALL act as the lead: it alone SHALL talk to the developer, write briefs, read each diff, commit, keep the spine and docs current and archive the change.",
+   "in_body": true
+  },
+  {
+   "text": "A member subagent SHALL NOT ask the developer, commit or file an issue; it SHALL report to the lead (DEC-1, DEC-5).",
+   "in_body": true
+  },
+  {
+   "text": "The lead SHALL ask in the question format of `live-conversation` (its DEC-2).",
+   "in_body": true
+  },
+  {
+   "text": "a builder meets an open decision during its task",
+   "in_body": false
+  },
+  {
+   "text": "it reports the question to the lead and does not ask the developer",
+   "in_body": false
+  },
+  {
+   "text": "the lead asks the developer in the question format of `live-conversation`",
+   "in_body": false
+  },
+  {
+   "text": "the lead holds three open questions, none depending on another's answer",
+   "in_body": false
+  },
+  {
+   "text": "it asks them in one round",
+   "in_body": false
+  },
+  {
+   "text": "The loop of a stage SHALL be Prepare, Build, Challenge, Decide and fix, Check, Merge, and the Challenge and Check steps SHALL scale with the EPIC's appetite as the review set of the epic-delivery workflow file in `epic-delivery` states for each appetite: every stage of every appetite one run `correctness`+`design`; from LARGE up, no run for a small stage that is not the last build stage, has no recorded risk, touches no security surface and adds at most the file's `small_stage.max_added_lines` lines, the lead writing the count in the PR body.",
+   "in_body": true
+  },
+  {
+   "text": "The count SHALL be every added line outside the top-level folders the file's `small_stage.exclude` lists (`tests/` and `docs/` in the default file), whatever the file type, Markdown included, and the navigator SHALL count the same lines; from MEDIUM up, the last build stage the epic-end set in its place: `correctness` and `design` as two runs over the last stage's own diff, every file listed by at least two of the EPIC's pull requests, the open last-stage one included, the full diff of the stages whose review was skipped, the changed docs and the spec deltas, with the accepted findings of earlier stages.",
+   "in_body": true
+  },
+  {
+   "text": "A security surface is a diff that touches access control, input parsing at a trust boundary, secrets, a subprocess, or serving files; the lead SHALL judge it in Prepare of every stage and record the answer in one line of the PR body.",
+   "in_body": true
+  },
+  {
+   "text": "(stage 2) From MEDIUM up a narrow verifier SHALL read the stage after the fix pass: only the fix diff, the accepted findings and the brief items, and no full re-read of the stage diff; the `correctness` lens SHALL carry traceability, each brief item, decision and spec scenario of the stage having a change and a test, so that the verifier needs no full read (DEC-8, D-7, D-8).",
+   "in_body": true
+  },
+  {
+   "text": "Where a stage's review run is skipped, no lens carried traceability and the verifier SHALL also read the stage diff.",
+   "in_body": true
+  },
+  {
+   "text": "The verifier SHALL test the security line against the diff and the definition; on \"yes\" it SHALL also check that a tester result line exists; a wrong or missing line, or \"yes\" with no tester line, SHALL be an unmet item, and the tester SHALL then run before the merge.",
+   "in_body": true
+  },
+  {
+   "text": "The verifier SHALL also check that each Critical of the tester or CI accepted before the check has its `role=late` result line; a missing one SHALL be an unmet item.",
+   "in_body": true
+  },
+  {
+   "text": "A Critical accepted after the check SHALL get its line from the lead when it is accepted.",
+   "in_body": true
+  },
+  {
+   "text": "On a security surface the adversarial tester SHALL run, briefed with the security checklist of the `security` lens's region.",
+   "in_body": true
+  },
+  {
+   "text": "From LARGE up, when a risk is recorded for the stage, that is a `RISK-` row of the PLAN that names the stage or its files, or a decision the lead records in Prepare, the deep review SHALL run in place of the stage's set: `correctness`, `design` and `security`, with the UX lens when screens changed.",
+   "in_body": true
+  },
+  {
+   "text": "A grouped run SHALL report its findings per lens id.",
+   "in_body": true
+  },
+  {
+   "text": "The verifier and the cold reader SHALL be one subagent when the stage changed no how-to page, and two when it did; a stage without a review run SHALL keep its verifier.",
+   "in_body": true
+  },
+  {
+   "text": "The adversarial tester SHALL be opt-in: none at TINY and SMALL, and at MEDIUM and above only when its condition holds, a security surface being one.",
+   "in_body": true
+  },
+  {
+   "text": "That file SHALL be the only statement of which review set each appetite gets; `epic-delivery`, its references, `meaningfy-code-review`, `guardrails` and the docs SHALL point to it, and worked examples and tests MAY illustrate it (review-restructure DEC-2, DEC-4 to DEC-6, D-2, D-3, D-8; delivery-economy DEC-14, DEC-16 to DEC-18, D-5; stage-sessions DEC-8).",
+   "in_body": true
+  },
+  {
+   "text": "a SMALL EPIC's stage is built",
+   "in_body": false
+  },
+  {
+   "text": "one run through `correctness` and `design` reviews it, and no verifier or tester is dispatched",
+   "in_body": false
+  },
+  {
+   "text": "a MEDIUM stage that is not the last build stage, adds 400 lines and changed no how-to page is built, and no risk is recorded for it",
+   "in_body": false
+  },
+  {
+   "text": "one run `correctness`+`design` reviews it, reporting per lens id, followed by one verifier that also reads as the cold reader",
+   "in_body": false
+  },
+  {
+   "text": "a MEDIUM stage's fix pass changed 30 lines and the review run accepted two findings",
+   "in_body": false
+  },
+  {
+   "text": "the verifier reads the 30-line fix diff, the two accepted findings and the brief items, and not the stage's full diff",
+   "in_body": false
+  },
+  {
+   "text": "a brief item of a MEDIUM stage has no change or no test in the diff",
+   "in_body": false
+  },
+  {
+   "text": "the `correctness` run reports it as a finding, and the verifier does not re-read the stage to find it",
+   "in_body": false
+  },
+  {
+   "text": "a stage of a VERY LARGE EPIC that is not its last adds 90 lines outside tests and docs, with no recorded risk and no security surface",
+   "in_body": false
+  },
+  {
+   "text": "no review run is dispatched, the PR body says \"review: skipped (small stage)\" with the count, and the verifier runs and also reads the stage diff",
+   "in_body": false
+  },
+  {
+   "text": "a stage of a LARGE EPIC that is not its last adds 1,044 lines of Markdown under `skills/`, with no recorded risk and no security surface",
+   "in_body": false
+  },
+  {
+   "text": "the count is 1,044, the stage is not small, and it gets its `correctness`+`design` run",
+   "in_body": false
+  },
+  {
+   "text": "a stage of a LARGE EPIC adds 40 lines that change an access check",
+   "in_body": false
+  },
+  {
+   "text": "the stage gets its `correctness`+`design` run and the tester, briefed with the security checklist",
+   "in_body": false
+  },
+  {
+   "text": "a `RISK-` row of the PLAN names a MEDIUM stage's files",
+   "in_body": false
+  },
+  {
+   "text": "the stage keeps its set, and the brief names the risk as a focus; the deep review applies from LARGE up only",
+   "in_body": false
+  },
+  {
+   "text": "the last build stage of a LARGE EPIC of three stages is built with no recorded risk, and stages 1 and 3 both changed `services/orders.py`",
+   "in_body": false
+  },
+  {
+   "text": "two runs, `correctness` and `design`, review stage 3's own diff, `services/orders.py`, the changed docs, the spec deltas and any skipped stage, no per-stage run is added, and the PR body lists the input",
+   "in_body": false
+  },
+  {
+   "text": "stage 1 of a LARGE EPIC parses uploaded files, with no recorded risk",
+   "in_body": false
+  },
+  {
+   "text": "the PR body says \"security surface: yes\" with the reason, the tester runs with the security checklist and writes its attacks as tests, and no `security` lens run is dispatched",
+   "in_body": false
+  },
+  {
+   "text": "the PR body says \"security surface: yes\", the diff changes an access check, and a tester result line exists",
+   "in_body": false
+  },
+  {
+   "text": "the verifier marks the line met",
+   "in_body": false
+  },
+  {
+   "text": "the PR body says \"security surface: no\" for a diff that parses uploaded files, or says \"yes\" with no tester result line",
+   "in_body": false
+  },
+  {
+   "text": "the verifier reports an unmet item, and the tester runs before the merge",
+   "in_body": false
+  },
+  {
+   "text": "the lead accepted a Critical from the tester and the PR body's `Results` holds no `role=late` line for it",
+   "in_body": false
+  },
+  {
+   "text": "the verifier reports an unmet item, and the lead adds the line before the merge",
+   "in_body": false
+  },
+  {
+   "text": "a MEDIUM EPIC has one build stage",
+   "in_body": false
+  },
+  {
+   "text": "the epic-end set reviews its whole diff, since no stage's review saw it",
+   "in_body": false
+  },
+  {
+   "text": "a stage of a LARGE EPIC that changed screens is built with a recorded risk",
+   "in_body": false
+  },
+  {
+   "text": "the three runs `correctness`, `design` and `security` and the UX lens review it, the tester on its condition, followed by the verifier",
+   "in_body": false
+  },
+  {
+   "text": "the last build stage of a LARGE EPIC has a recorded risk",
+   "in_body": false
+  },
+  {
+   "text": "the three runs of the deep review cover the epic-end input and no epic-end set is added",
+   "in_body": false
+  },
+  {
+   "text": "the developer ends an EPIC after stage 2 of 3, and stage 2 had only its `correctness`+`design` run",
+   "in_body": false
+  },
+  {
+   "text": "the epic-end set runs over the merged stages before the acceptance demo, and an accepted finding is fixed in one pass on its own pull request",
+   "in_body": false
+  },
+  {
+   "text": "a MEDIUM stage that is not the last adds 40 lines with no recorded risk",
+   "in_body": false
+  },
+  {
+   "text": "its one `correctness`+`design` run reviews it; the skip applies from LARGE up only",
+   "in_body": false
+  },
+  {
+   "text": "a stage of any appetite above SMALL changed a how-to page",
+   "in_body": false
+  },
+  {
+   "text": "the verifier and the cold reader run as two separate subagents",
+   "in_body": false
+  },
+  {
+   "text": "a contributor looks up the review set of a MEDIUM EPIC in `epic-delivery`",
+   "in_body": false
+  },
+  {
+   "text": "the skill points to the workflow file, which states the run per stage, the epic-end set and the deep review, and no table in the skill repeats it",
+   "in_body": false
+  },
+  {
+   "text": "The developer SHALL NOT be asked to sign off the scenarios: the developer's test-scenario interview while planning, the traceability check and the acceptance demo validate them.",
+   "in_body": true
+  },
+  {
+   "text": "The acceptance demo SHALL be offered once per EPIC that delivers or changes a use case, after its last build stage and before the docs stage and the archive.",
+   "in_body": true
+  },
+  {
+   "text": "Below LARGE the developer MAY skip it, and the skip (who, why, date) SHALL be recorded in `evidence/acceptance.md`; at LARGE, VERY LARGE and HUGE it SHALL run.",
+   "in_body": true
+  },
+  {
+   "text": "Agents SHALL NOT mark a validation step as done on the developer's behalf.",
+   "in_body": true
+  },
+  {
+   "text": "The demo is provisional until its first run is recorded; the validation review stays provisional until an iteration ends (lean-delivery DEC-8; review-restructure DD-5).",
+   "in_body": true
+  },
+  {
+   "text": "the last build stage of a LARGE EPIC that delivers a use case is merged",
+   "in_body": false
+  },
+  {
+   "text": "the lead demonstrates it against the success measure and records the developer's verdict in `evidence/acceptance.md` before the docs stage and the archive",
+   "in_body": false
+  },
+  {
+   "text": "the developer skips the demo of a SMALL EPIC that changed a use case",
+   "in_body": false
+  },
+  {
+   "text": "`evidence/acceptance.md` records who skipped it, why and when, and the lead archives",
+   "in_body": false
+  },
+  {
+   "text": "A shortcoming in one of our libraries SHALL stop the affected task, be reported upstream as an issue and SHALL NOT be worked around.",
+   "in_body": true
+  },
+  {
+   "text": "A shortcoming in an external library SHALL be resolved by a decision recorded in `design.md` among contributing upstream, forking and releasing from the Meaningfy GitHub, or a local workaround isolated in one adapter with a removal issue.",
+   "in_body": true
+  },
+  {
+   "text": "A choice known at planning SHALL be the developer's, in planning's closing round; one met in building SHALL take the lead's recommendation as a `D-n` with its undo, except that a new dependency, a fork or a contribution to the foreign project is a scope change and SHALL be asked (DEC-8; flow-delivery DEC-5, D-5).",
+   "in_body": true
+  },
+  {
+   "text": "a builder finds that a Meaningfy library lacks a needed capability",
+   "in_body": false
+  },
+  {
+   "text": "the task is marked blocked by the upstream issue and no workaround is written",
+   "in_body": false
+  },
+  {
+   "text": "an external library lacks a needed capability and the planner knows it",
+   "in_body": false
+  },
+  {
+   "text": "the three options with a recommendation go into planning's closing round, and the developer chooses",
+   "in_body": false
+  },
+  {
+   "text": "a builder meets an external library gap that a workaround in one adapter solves",
+   "in_body": false
+  },
+  {
+   "text": "the lead records the options and its recommendation in `design.md` as a `D-n` with its undo and the removal issue, before any code, and asks nobody",
+   "in_body": false
+  },
+  {
+   "text": "the only fix for an external library gap is a fork in the Meaningfy GitHub",
+   "in_body": false
+  },
+  {
+   "text": "the lead asks the developer, as for a scope change",
+   "in_body": false
+  },
+  {
+   "text": "`epic-delivery` SHALL host the epic-delivery workflow file, with its brownfield variant (apply, accept, archive): the phases ready, apply, accept and archive, each phase's owning skill, the skills expected to run, the gates, the review set per appetite and how reviewers, checkers and testers are recognised.",
+   "in_body": true
+  },
+  {
+   "text": "Its full-gates gate SHALL be named `full-gates` and SHALL match the target `project-setup` scaffolds; a repository SHALL set its own command through `extends`.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL cite skills by name (DEC-1, DEC-13; lean-delivery DEC-13, DEC-16).",
+   "in_body": true
+  },
+  {
+   "text": "The file SHALL be the single source of the review set per appetite.",
+   "in_body": true
+  },
+  {
+   "text": "navigator checks a SMALL EPIC's reviewer count",
+   "in_body": false
+  },
+  {
+   "text": "it reads the count from the epic-delivery workflow file in `epic-delivery`",
+   "in_body": false
+  },
+  {
+   "text": "every task of a change is ticked",
+   "in_body": false
+  },
+  {
+   "text": "the band shows `accept`, and the phase's gate passes when `evidence/acceptance.md` is written",
+   "in_body": false
+  },
+  {
+   "text": "A builder SHALL work test-first and SHALL report each gate run with its command, exit code, test counts and duration.",
+   "in_body": true
+  },
+  {
+   "text": "While working it SHALL run only narrow checks: the edited test file and lint, never a lane or a folder.",
+   "in_body": true
+  },
+  {
+   "text": "Before reporting, a builder in its own worktree (alone, or after other builders) SHALL run the project's task gate once.",
+   "in_body": true
+  },
+  {
+   "text": "That gate is, by default, the tests the change selects plus the non-test checks.",
+   "in_body": true
+  },
+  {
+   "text": "Without a selection, it is the test files the task edited or added plus the non-test checks, unless the project's `AGENTS.md` names another gate.",
+   "in_body": true
+  },
+  {
+   "text": "A builder that runs in parallel with other builders in one worktree SHALL run its narrow checks and the non-test checks only.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL report, and not fix, a red check on a file outside its scope.",
+   "in_body": true
+  },
+  {
+   "text": "The builder's task-gate report SHALL be its verification; it SHALL NOT run the gate a second time to prove the claim.",
+   "in_body": true
+  },
+  {
+   "text": "The lead SHALL read the diff and the report, and SHALL name a trigger in the commit body for every check it runs:",
+   "in_body": true
+  },
+  {
+   "text": "**T1**, a report incomplete or contradicting the diff: the lead returns the report for the missing field or log path, and re-runs tests only when the log is missing or contradicts the diff in a way that changes the outcome.",
+   "in_body": true
+  },
+  {
+   "text": "Non-test checks may be re-run.",
+   "in_body": true
+  },
+  {
+   "text": "**T2**, parallel builders touched a shared file: the lead runs only the tests that file selects.",
+   "in_body": true
+  },
+  {
+   "text": "**T3**: the full gates after the fix pass, unless the repository's merge policy makes CI that run (`merge-policy` spec).",
+   "in_body": true
+  },
+  {
+   "text": "The lead SHALL give its own worktree and a normal task gate to the riskiest task named in Prepare, and to a task it records as needing early feedback.",
+   "in_body": true
+  },
+  {
+   "text": "Applying the principle *A check runs only when its result is uncertain* (`test-strategy`) (lean-delivery DEC-4; epic-delivery-test-gates DEC-3 to DEC-8; delivery-economy DEC-9).",
+   "in_body": true
+  },
+  {
+   "text": "a builder's report names every gate run with its fields and agrees with the diff",
+   "in_body": false
+  },
+  {
+   "text": "the lead commits the task without running any check",
+   "in_body": false
+  },
+  {
+   "text": "the diff adds two tests and the reported count is unchanged",
+   "in_body": false
+  },
+  {
+   "text": "the lead returns the report and re-runs the tests, because the outcome is in doubt, and the commit body names T1",
+   "in_body": false
+  },
+  {
+   "text": "a builder's report shows a green task gate with its log, followed by a one-space formatting fix",
+   "in_body": false
+  },
+  {
+   "text": "the lead re-runs at most the non-test checks and runs no test",
+   "in_body": false
+  },
+  {
+   "text": "two builders' diffs both change `tests/conftest.py`",
+   "in_body": false
+  },
+  {
+   "text": "the lead runs only the tests that file selects, not the task gate, and the commit body names T2",
+   "in_body": false
+  },
+  {
+   "text": "four builders share one worktree and one of them edits the root `conftest.py`",
+   "in_body": false
+  },
+  {
+   "text": "no builder runs a test gate, each runs its narrow and non-test checks, and the stage's tests run once in the lead's full gates at Challenge",
+   "in_body": false
+  },
+  {
+   "text": "a builder in a shared worktree sees lint fail on a file outside its task",
+   "in_body": false
+  },
+  {
+   "text": "it reports the failure, does not edit the file, and its report is not blocked",
+   "in_body": false
+  },
+  {
+   "text": "a project has no change-based selection and its `AGENTS.md` names no task gate",
+   "in_body": false
+  },
+  {
+   "text": "a builder's task gate runs the test files the task edited or added plus the non-test checks",
+   "in_body": false
+  },
+  {
+   "text": "`epic-delivery` SHALL list every check of a delivery in one table with its moment and its owner.",
+   "in_body": true
+  },
+  {
+   "text": "The full gates SHALL run once per stage, before the pull request, and again only if the fix pass changed code; the verdict of each run SHALL name the commit it ran on (`merge-policy` spec, INV-2).",
+   "in_body": true
+  },
+  {
+   "text": "Under `merge-on: ci` with `ci-lanes: all` CI on the head commit SHALL be the second run.",
+   "in_body": true
+  },
+  {
+   "text": "Before the pull request the lead SHALL rely on the builders' task gates, and the fix pass SHALL re-run only the narrow checks and the tests it touched, a failing test re-run until green.",
+   "in_body": true
+  },
+  {
+   "text": "(stage 2) Delivery SHALL run no GitNexus `impact` or `detect_changes` at stage start or before the stage commit (D-15): each task's impact lines SHALL be pasted into `tasks.md` at planning (`epic-shape` spec), and the lead SHALL paste a task's lines, at most ten, into its brief.",
+   "in_body": true
+  },
+  {
+   "text": "Builders and reviewers SHALL run no GitNexus tool; the `design` lens SHALL take blast radius from the brief.",
+   "in_body": true
+  },
+  {
+   "text": "A new impact run is allowed only when a task's scope moves, never per edit or per lens.",
+   "in_body": true
+  },
+  {
+   "text": "A reviewer SHALL read the stage's gate verdict line and SHALL NOT re-run the suite.",
+   "in_body": true
+  },
+  {
+   "text": "No workflow phase SHALL repeat a check of the stage loop (DEC-4, DEC-6, DEC-11, D-7; delivery-economy DEC-9, D-3; stage-sessions DEC-6).",
+   "in_body": true
+  },
+  {
+   "text": "the fix pass turns one test red and then green",
+   "in_body": false
+  },
+  {
+   "text": "only that test and the narrow checks are re-run, then the full gates once more through `quiet-gate.sh` with a verdict naming the new head",
+   "in_body": false
+  },
+  {
+   "text": "the fix pass changed only the hand-over note or a doc",
+   "in_body": false
+  },
+  {
+   "text": "the full gates do not run again, and the verdict of the first run stands",
+   "in_body": false
+  },
+  {
+   "text": "the fix pass ends in a repository with `merge-on: ci` and `ci-lanes: all`",
+   "in_body": false
+  },
+  {
+   "text": "the touched tests and the non-test checks run locally and CI on the head commit is the full run",
+   "in_body": false
+  },
+  {
+   "text": "(stage 2) the lead prepares a stage with three tasks and later commits it",
+   "in_body": false
+  },
+  {
+   "text": "it runs no `impact` at start or before the commit, and each brief carries its task's impact lines, at most ten, copied from `tasks.md`",
+   "in_body": false
+  },
+  {
+   "text": "a builder needs the impact of a symbol it changes",
+   "in_body": false
+  },
+  {
+   "text": "it reads it from the brief and calls no GitNexus tool",
+   "in_body": false
+  },
+  {
+   "text": "Docs a change makes false SHALL be fixed within the build stage that made them false, before its PR, and the L2 review lens SHALL check that changed docs agree with the code.",
+   "in_body": true
+  },
+  {
+   "text": "Manuals and architecture pages SHALL be brought up to date in a docs stage, the last stage before archive, run through `technical-writing`'s documentation workflow when the EPIC changed a use case, the architecture, installation or user-facing behaviour; otherwise the lead SHALL record \"no docs owed\" (lean-delivery DEC-9).",
+   "in_body": true
+  },
+  {
+   "text": "an accepted EPIC changed none of a use case, the architecture, installation or user-facing behaviour",
+   "in_body": false
+  },
+  {
+   "text": "the lead records \"no docs owed\" in `evidence/docs-owed.md` and archives without a docs stage",
+   "in_body": false
+  },
+  {
+   "text": "`epic-delivery` SHALL NOT define verification and validation nor hold the V-model table; it SHALL point to `test-strategy` for both and keep the acceptance demo, the validation review, the evidence folder and the provisional steps (test-strategy DEC-4, design D-4).",
+   "in_body": true
+  },
+  {
+   "text": "a lead looks up what \"validation\" means in `epic-delivery`",
+   "in_body": false
+  },
+  {
+   "text": "a pointer leads to `test-strategy`, and the acceptance demo procedure is still in `epic-delivery`",
+   "in_body": false
+  },
+  {
+   "text": "`epic-delivery` SHALL define the mark line once, in the form `mark: change=<id> phase=<shape|plan|deliver> stage=<n|->`, beside the result line.",
+   "in_body": true
+  },
+  {
+   "text": "The lead SHALL write it in its own message at the start of each delivery stage, and a session that carries on from a hand-over note SHALL write it before its first brief (proposal DEC-2, DEC-3).",
+   "in_body": true
+  },
+  {
+   "text": "The mark SHALL stand as a whole line, not inside a code block or a tool input, and a turn that dispatches a worker SHALL repeat it in its last message (design D-22).",
+   "in_body": true
+  },
+  {
+   "text": "the lead starts stage 2 of change `x`",
+   "in_body": false
+  },
+  {
+   "text": "it writes `mark: change=x phase=deliver stage=2` before it briefs a worker",
+   "in_body": false
+  },
+  {
+   "text": "a new session picks up a change from its hand-over note",
+   "in_body": false
+  },
+  {
+   "text": "the lead writes the mark line for the current stage before its first brief",
+   "in_body": false
+  },
+  {
+   "text": "the lead's turn dispatches a worker",
+   "in_body": false
+  },
+  {
+   "text": "the turn's last message holds the mark line again, as a whole line",
+   "in_body": false
+  },
+  {
+   "text": "A review finding SHALL become a fix only when it is Critical on the scale of `meaningfy-code-review`, unless the developer chose the option **fix every finding** for the EPIC.",
+   "in_body": true
+  },
+  {
+   "text": "Findings under the floor SHALL be rejected with the reason \"under the floor\" and listed, one line each, in one follow-up issue per EPIC, which `## Delivery decisions` in `evidence/decisions-log.md` links; the pull request body SHALL give their number.",
+   "in_body": true
+  },
+  {
+   "text": "The lead SHALL open or extend that issue under the same approval as the pull request; where no issue can be opened, the list SHALL stay under `## Delivery decisions` in `evidence/decisions-log.md`.",
+   "in_body": true
+  },
+  {
+   "text": "Under the option *fix every finding*, recorded as a `D-n` when the developer states it, every finding the lead accepts as a defect or an improvement SHALL be fixed in the stage's one fix pass, the reviewers' briefs SHALL say that the report cap is lifted, and a finding the lead rejects SHALL be listed with its reason.",
+   "in_body": true
+  },
+  {
+   "text": "A lead MAY re-label a finding Critical with a recorded reason; the label, not the lens, decides, and the verifier SHALL judge each re-label, a disputed re-label being settled as an unmet item is (below).",
+   "in_body": true
+  },
+  {
+   "text": "A tester's test that failed on its first run for a finding under the floor SHALL be deleted with the reason \"under the floor\".",
+   "in_body": true
+  },
+  {
+   "text": "A stage SHALL have one fix pass: the accepted findings fixed in one batch by one fixer, every finding a fixer brief and none applied by the lead (DEC-3), then the full gates once more only if the pass changed code, and CI where the merge policy makes it the full run.",
+   "in_body": true
+  },
+  {
+   "text": "The fixer's brief SHALL carry `max_red_runs` (the PLAN MAY set it; default 3) and \"one pass\"; at the bound the fixer SHALL stop and return the base report with `result: blocked`, the failing check verbatim in one line, its hypothesis and what it tried in at most five lines.",
+   "in_body": true
+  },
+  {
+   "text": "The lead SHALL then send one fresh fixer briefed with that report, without asking; a second `blocked` report SHALL stop the stage when the finding is Critical, and a third fixer SHALL NOT be dispatched on the same finding.",
+   "in_body": true
+  },
+  {
+   "text": "An item the verifier finds unmet, a finding that arrives after the fix pass and a disputed re-label SHALL each be fixed once, as a `D-n`, by one fixer and, if that fixer changed code, one full-gates run, without asking and without a second fix pass; if that fails, the item SHALL become a follow-up issue, or stop the stage when it is Critical.",
+   "in_body": true
+  },
+  {
+   "text": "Under `merge-on: ci` a red CI run or a refused merge SHALL NOT be a review round: only that failure is fixed and no new finding is accepted (DEC-4, DEC-12, D-5; delivery-economy DEC-7, D-7; stage-sessions DEC-3, DEC-4, D-6; lean-shaping-planning DEC-6; D-5).",
+   "in_body": true
+  },
+  {
+   "text": "a reviewer reports a Warning",
+   "in_body": false
+  },
+  {
+   "text": "the lead rejects it as \"under the floor\", lists it in the EPIC's follow-up issue, which `evidence/decisions-log.md` links under `## Delivery decisions`, and the PR body gives the number of such findings",
+   "in_body": false
+  },
+  {
+   "text": "stage 2 rejects three findings and stage 1 already opened the follow-up issue",
+   "in_body": false
+  },
+  {
+   "text": "the three lines are added to that issue and no second issue is opened",
+   "in_body": false
+  },
+  {
+   "text": "the repository has no issue tracker the lead may write to",
+   "in_body": false
+  },
+  {
+   "text": "the lines stay in `evidence/decisions-log.md` under `## Delivery decisions`",
+   "in_body": false
+  },
+  {
+   "text": "the developer says before stage 1 \"fix every finding in this EPIC\" and a review returns one Critical and eight Warnings, of which the lead accepts seven",
+   "in_body": false
+  },
+  {
+   "text": "a `D-n` records the option, the Critical and the seven Warnings are fixed in the one fix pass, the eighth is listed with its reason, and no second pass starts",
+   "in_body": false
+  },
+  {
+   "text": "the lead judges a Warning to be Critical",
+   "in_body": false
+  },
+  {
+   "text": "it re-labels it with a recorded reason and the finding is fixed in the one pass",
+   "in_body": false
+  },
+  {
+   "text": "a Critical finding changes one line of a file the lead has read",
+   "in_body": false
+  },
+  {
+   "text": "the lead briefs the fixer and does not edit the file itself",
+   "in_body": false
+  },
+  {
+   "text": "an adversarial test failed on its first run for a finding under the floor",
+   "in_body": false
+  },
+  {
+   "text": "the test is deleted with the reason \"under the floor\"",
+   "in_body": false
+  },
+  {
+   "text": "a fixer's third gate run is red and the brief set no `max_red_runs`",
+   "in_body": false
+  },
+  {
+   "text": "it stops, and its report ends `result: blocked` with the failing check in one line, its hypothesis and what it tried in five lines at most",
+   "in_body": false
+  },
+  {
+   "text": "the fresh fixer briefed with a `blocked` report returns `blocked` again on a Critical finding",
+   "in_body": false
+  },
+  {
+   "text": "a Critical finding stops the stage, nobody is asked, and no third fixer is dispatched",
+   "in_body": false
+  },
+  {
+   "text": "the verifier finds an item of the fix pass unmet",
+   "in_body": false
+  },
+  {
+   "text": "the lead fixes it once as a `D-n` with one fixer, runs the full gates again if that fixer changed code, asks nobody, and starts no second fix pass; if it fails again it becomes a follow-up issue, or stops the stage when Critical",
+   "in_body": false
+  },
+  {
+   "text": "the verifier does not agree that a re-labelled Warning is Critical",
+   "in_body": false
+  },
+  {
+   "text": "the lead settles it as an unmet item is: one fix as a `D-n`, then a follow-up issue or a stop, and asks nobody",
+   "in_body": false
+  },
+  {
+   "text": "the tester's report arrives after the fix pass",
+   "in_body": false
+  },
+  {
+   "text": "its findings are settled as an unmet item is, and no second fix pass starts",
+   "in_body": false
+  },
+  {
+   "text": "the repository says `merge-on: ci` and CI is red after the fix pass or the merge is refused",
+   "in_body": false
+  },
+  {
+   "text": "only that failure is fixed, the hand-over note is re-committed last, and no new review finding is accepted",
+   "in_body": false
+  },
+  {
+   "text": "The adversarial tester SHALL NOT run at TINY or SMALL.",
+   "in_body": true
+  },
+  {
+   "text": "At MEDIUM and above, when the PLAN has an `## Invariants` section, it SHALL run when the stage changed code and a row of that section for that code has the tester as its test (its Test cell starts with `tester`), or when the stage touches a security surface.",
+   "in_body": true
+  },
+  {
+   "text": "A PLAN without an `## Invariants` section SHALL keep today's rule: the tester on every stage from LARGE up, and below that only on a stage that touches a security surface.",
+   "in_body": true
+  },
+  {
+   "text": "When a security surface makes the condition hold, the brief SHALL carry the security checklist of the `security` lens's region and SHALL ask for the attacks to be written as tests.",
+   "in_body": true
+  },
+  {
+   "text": "In Prepare the lead SHALL judge the condition and record the answer in one line of the PR body.",
+   "in_body": true
+  },
+  {
+   "text": "From LARGE up, when the condition holds, the lead SHALL also name in Prepare the stage's riskiest task (the one that adds an invariant, a write order, concurrent writes or a security boundary); the tester SHALL run on that task's diff right after its commit, and at Challenge again only if the rest of the stage still meets the condition.",
+   "in_body": true
+  },
+  {
+   "text": "Its findings SHALL be decided at step 4 with the others, except a Critical one that blocks the next task, which goes to a fixer before the next brief (issue #144).",
+   "in_body": true
+  },
+  {
+   "text": "This requirement and the stage loop's Prepare SHALL be the one definition of the condition; the workflow file's `tester` wording SHALL only point to Prepare (DEC-3, D-5; review-restructure DEC-6, D-3).",
+   "in_body": true
+  },
+  {
+   "text": "a MEDIUM stage changed code and an invariant row for that code names the tester",
+   "in_body": false
+  },
+  {
+   "text": "the tester runs with the reviewers and the lead records \"tester: yes\" with the invariant in the PR body",
+   "in_body": false
+  },
+  {
+   "text": "a LARGE stage changed code, the PLAN has an `## Invariants` section, no row for that code names the tester, and the stage touches no security surface",
+   "in_body": false
+  },
+  {
+   "text": "no tester runs and the lead records \"tester: no\" with the reason in the PR body",
+   "in_body": false
+  },
+  {
+   "text": "a LARGE stage is built from a PLAN that has no `## Invariants` section",
+   "in_body": false
+  },
+  {
+   "text": "the tester runs, as it does today, and a MEDIUM stage of the same PLAN that touches no security surface has none",
+   "in_body": false
+  },
+  {
+   "text": "a stage of a TINY or SMALL EPIC changed code with a tester invariant",
+   "in_body": false
+  },
+  {
+   "text": "no tester runs",
+   "in_body": false
+  },
+  {
+   "text": "a LARGE stage of six tasks meets the condition and task 3 adds an invariant with a two-step write order",
+   "in_body": false
+  },
+  {
+   "text": "the lead names task 3 in Prepare, the tester runs on task 3's diff right after its commit, and at Challenge it runs again only if tasks 4 to 6 still meet the condition",
+   "in_body": false
+  },
+  {
+   "text": "the tester's run after the riskiest task finds a Critical defect that the next task builds on",
+   "in_body": false
+  },
+  {
+   "text": "the lead sends a fixer before briefing the next task, and every other finding waits for step 4",
+   "in_body": false
+  },
+  {
+   "text": "a MEDIUM stage whose `## Invariants` rows name no tester adds a check on who may read a file",
+   "in_body": false
+  },
+  {
+   "text": "the tester runs, and its brief carries the `security` checklist and asks for its attacks as tests",
+   "in_body": false
+  },
+  {
+   "text": "The report of a tester, a reviewer and the verifier SHALL end in one result line, so that a script can read what a round found.",
+   "in_body": true
+  },
+  {
+   "text": "The worker SHALL write it with `accepted=-`; the lead SHALL write it again under a `Results` heading in the stage's pull request with the number accepted.",
+   "in_body": true
+  },
+  {
+   "text": "A grouped run SHALL write one line per lens id.",
+   "in_body": true
+  },
+  {
+   "text": "The lead's line MAY carry `critical=<n>`, the accepted Criticals; when it is absent, `accepted` SHALL be read as Criticals, since the floor accepts only Criticals, and the lead SHALL write it when the developer chose the option to fix every finding.",
+   "in_body": true
+  },
+  {
+   "text": "Only the lead SHALL write the form `role=late`, which records a Critical accepted from anything but a reviewer run of its stage, its lens named by the id map from the region the finding belongs to.",
+   "in_body": true
+  },
+  {
+   "text": "The lines MAY also stand, outside code fences, in a change's `evidence/review-cost.md` or `evidence/acceptance.md`, in the same form, and lines that name L1 to L5 SHALL stay legal.",
+   "in_body": true
+  },
+  {
+   "text": "A report without the line is incomplete and the lead SHALL return it without re-running anything.",
+   "in_body": true
+  },
+  {
+   "text": "This requirement SHALL be the one definition of the line (review-restructure DEC-8, D-5; delivery-economy DEC-18; stage-sessions DEC-8, D-7).",
+   "in_body": true
+  },
+  {
+   "text": "The verifier's line keeps `role=checker`, because the workflow role `checker` stays (D-7):",
+   "in_body": true
+  },
+  {
+   "text": "result: stage=<s> role=tester tests=<n> failed-first=<n> findings=<n> accepted=<n|->",
+   "in_body": true
+  },
+  {
+   "text": "result: stage=<s> role=reviewer lens=<correctness|design|security> findings=<n> accepted=<n|-> [critical=<n>]",
+   "in_body": true
+  },
+  {
+   "text": "result: stage=<s> role=checker verdict=<pass|fail> findings=<n> accepted=<n|->",
+   "in_body": true
+  },
+  {
+   "text": "result: stage=<s> role=late source=<checker|tester|ci|after-merge> lens=<correctness|design|security> findings=<n> accepted=<n>",
+   "in_body": true
+  },
+  {
+   "text": "a reviewer finishes",
+   "in_body": false
+  },
+  {
+   "text": "its report ends with its `role=reviewer` line and `accepted=-`",
+   "in_body": false
+  },
+  {
+   "text": "the verifier finishes",
+   "in_body": false
+  },
+  {
+   "text": "its report ends with its `role=checker` line and `accepted=-`",
+   "in_body": false
+  },
+  {
+   "text": "a `correctness`+`design` run finishes",
+   "in_body": false
+  },
+  {
+   "text": "its report ends with one line for `correctness` and one for `design`",
+   "in_body": false
+  },
+  {
+   "text": "the lead has decided which findings to accept",
+   "in_body": false
+  },
+  {
+   "text": "the pull request body holds each line with `accepted=<n>` under `Results`",
+   "in_body": false
+  },
+  {
+   "text": "the developer chose to fix every finding and the lead accepts one Critical and four Warnings",
+   "in_body": false
+  },
+  {
+   "text": "the lead's line carries `accepted=5 critical=1`",
+   "in_body": false
+  },
+  {
+   "text": "the tester finds a Critical in `design` after the stage's review runs",
+   "in_body": false
+  },
+  {
+   "text": "the lead writes `result: stage=2 role=late source=tester lens=design findings=1 accepted=1`",
+   "in_body": false
+  },
+  {
+   "text": "a worker's report ends without the line",
+   "in_body": false
+  },
+  {
+   "text": "the lead returns it as incomplete and re-runs no gate",
+   "in_body": false
+  },
+  {
+   "text": "One session SHALL deliver one stage.",
+   "in_body": true
+  },
+  {
+   "text": "The lead SHALL apply no chore itself: every finding SHALL be a fixer brief, with no light chore and no `lead-fixed` path (DEC-3, D-6).",
+   "in_body": true
+  },
+  {
+   "text": "The lead SHALL read a worker's report, `git diff --stat` and the gate verdict line, and nothing else of a stage: no code file of the diff, no spot-check of the files a report names and no gate log, the reviewers and the verifier reading the code.",
+   "in_body": true
+  },
+  {
+   "text": "The lead SHALL run independent spawns in one message, and every brief SHALL end with the report shape: the base report, its purpose extension and the line cap from `session-thresholds.json`.",
+   "in_body": true
+  },
+  {
+   "text": "The lead SHALL compact at a safe point once its context passes `compact_offer_tokens`, and SHALL offer no `/compact` at a stage merge.",
+   "in_body": true
+  },
+  {
+   "text": "The lead SHALL read several known files in one call, and reading that would cross more than a few files SHALL go to an exploring subagent (DEC-3, DEC-7, DEC-13, D-6, D-8).",
+   "in_body": true
+  },
+  {
+   "text": "a finding changes one line of a file the lead read this stage and needs no new test",
+   "in_body": false
+  },
+  {
+   "text": "the lead briefs a fixer and does not edit the file itself, and no `lead-fixed` line is written",
+   "in_body": false
+  },
+  {
+   "text": "a finding changes six lines but needs a new test",
+   "in_body": false
+  },
+  {
+   "text": "the lead briefs a fixer and does not edit the file itself",
+   "in_body": false
+  },
+  {
+   "text": "a builder reports its task done",
+   "in_body": false
+  },
+  {
+   "text": "the lead reads the report and `git diff --stat`, opens no file the report names, and leaves the code to the reviewers and the verifier",
+   "in_body": false
+  },
+  {
+   "text": "the full gates finish with 40,000 lines of output",
+   "in_body": false
+  },
+  {
+   "text": "the lead's context holds the verdict line and at most 20 failure lines, and the log stays unread",
+   "in_body": false
+  },
+  {
+   "text": "a stage has three tasks that share no file and none is marked small",
+   "in_body": false
+  },
+  {
+   "text": "the lead dispatches the three builders in one message, each brief ending with the report shape and its line cap",
+   "in_body": false
+  },
+  {
+   "text": "the lead's context passes `compact_offer_tokens` during a stage",
+   "in_body": false
+  },
+  {
+   "text": "it compacts at the next safe point, after a commit, not mid-step",
+   "in_body": false
+  },
+  {
+   "text": "the lead needs four known files",
+   "in_body": false
+  },
+  {
+   "text": "it reads them in one call",
+   "in_body": false
+  },
+  {
+   "text": "an answer needs reading across many files",
+   "in_body": false
+  },
+  {
+   "text": "the lead hands it to an exploring subagent",
+   "in_body": false
+  },
+  {
+   "text": "The Merge step SHALL hand the wait to one background command, awaited by its completion notice only and stated once, in `epic-delivery`'s stage loop.",
+   "in_body": true
+  },
+  {
+   "text": "Under `merge-on: ci` the command SHALL, in this order: read the head commit of the pull request; wait for every workflow run of that commit; wait for the pull request's checks; confirm that the commit has at least one run and that every run ended in success, skipped or neutral; confirm that the pull request lists at least one check and that every check passed or was skipped; and merge only that commit (`--match-head-commit`).",
+   "in_body": true
+  },
+  {
+   "text": "A script of the skill MAY do the waits and confirmations; the merge SHALL stay visible in the command.",
+   "in_body": true
+  },
+  {
+   "text": "The confirmations SHALL stand between the waits and the merge, because `gh pr checks --watch` exits 0 when a newer push cancels the run before the new run reports (#283), a pipe after the watch (`| tail`) hides its non-zero exit when no check is registered yet (#337), and the pull request's checks can miss a queued workflow run (#407).",
+   "in_body": true
+  },
+  {
+   "text": "Under `merge-on: local-gates`, the default, the command is the one the `merge-policy` spec describes, no CI wait runs and no CI state refuses the merge.",
+   "in_body": true
+  },
+  {
+   "text": "At step 6 only, after the hand-over note is committed and the approval (or the grant) is given, and where the repository has required checks, `gh pr merge <n> --auto --merge` MAY run in its place, so that the platform merges when the checks pass.",
+   "in_body": true
+  },
+  {
+   "text": "No merge command SHALL delete the EPIC's branch: the next stage continues on it, and the assessment session deletes the branches and worktrees of archived EPICs (initiative-flow DEC-3).",
+   "in_body": true
+  },
+  {
+   "text": "The `--auto` form SHALL NOT run when the pull request opens.",
+   "in_body": true
+  },
+  {
+   "text": "The lead SHALL NOT re-read a running task's output.",
+   "in_body": true
+  },
+  {
+   "text": "On a non-zero exit the lead SHALL first run `gh pr view <n> --json state,mergeStateStatus`, `gh pr checks <n>` and `gh run list --commit <sha>` to tell a red check, a check or run not yet registered or still running, a refused merge and a merge already done.",
+   "in_body": true
+  },
+  {
+   "text": "The merge method SHALL follow the repository's own.",
+   "in_body": true
+  },
+  {
+   "text": "Without the developer's grant for the EPIC, the developer SHALL approve the merge before the command runs (lean-delivery D-23).",
+   "in_body": true
+  },
+  {
+   "text": "A fix after a red check SHALL be committed before the hand-over note, the note re-committed as the last commit, and the command run again (lean-delivery DEC-6, D-7, D-24; issues #283, #337, #407; delivery-economy DEC-9, D-2; stage-sessions DEC-4).",
+   "in_body": true
+  },
+  {
+   "text": "at step 6 the hand-over note is committed, the approval or grant is given, and the repository has required checks",
+   "in_body": false
+  },
+  {
+   "text": "the lead runs `gh pr merge <n> --auto --merge` once, in place of the watch-and-merge command, and the platform merges when the checks pass and keeps the branch",
+   "in_body": false
+  },
+  {
+   "text": "stage 1 of a three-stage EPIC merges",
+   "in_body": false
+  },
+  {
+   "text": "the EPIC's branch still exists and stage 2's session continues on it",
+   "in_body": false
+  },
+  {
+   "text": "the repository has no auto-merge and the head commit lists its first workflow run",
+   "in_body": false
+  },
+  {
+   "text": "the lead starts the one background watch-and-merge command and its notice is the only wait",
+   "in_body": false
+  },
+  {
+   "text": "the background command is still running",
+   "in_body": false
+  },
+  {
+   "text": "the lead reads none of its output until the completion notice arrives",
+   "in_body": false
+  },
+  {
+   "text": "under `merge-on: ci` the command starts before the head commit lists any workflow run or the pull request any check",
+   "in_body": false
+  },
+  {
+   "text": "the command looks once more after a minute; when there is still none, nothing is merged, it exits non-zero, and the lead starts it again, at most three times before asking the developer",
+   "in_body": false
+  },
+  {
+   "text": "under `merge-on: ci` the pull request lists one passing secret-scanner check and the head commit's CI workflow is still queued",
+   "in_body": false
+  },
+  {
+   "text": "the command waits for that run and merges only when it succeeded",
+   "in_body": false
+  },
+  {
+   "text": "under `merge-on: ci` the hand-over note is pushed while CI runs, the first run is cancelled and the watch exits 0 before the new run reports",
+   "in_body": false
+  },
+  {
+   "text": "the command finds the cancelled run or the changed head commit, nothing is merged, and the command exits non-zero",
+   "in_body": false
+  },
+  {
+   "text": "the developer has granted no merge authority for the EPIC",
+   "in_body": false
+  },
+  {
+   "text": "the lead asks the developer to approve the merge before either command runs",
+   "in_body": false
+  },
+  {
+   "text": "the repository says `merge-on: ci` and a check fails",
+   "in_body": false
+  },
+  {
+   "text": "nothing is merged and the lead reads the pull request's state and the failing check",
+   "in_body": false
+  },
+  {
+   "text": "the repository merges on `local-gates` and a CI run is red",
+   "in_body": false
+  },
+  {
+   "text": "the command prints `ci: red (advisory)` and merges, and the red run is a follow-up",
+   "in_body": false
+  },
+  {
+   "text": "under `merge-on: ci` a check fails and that failure is fixed",
+   "in_body": false
+  },
+  {
+   "text": "the fix is committed, the hand-over note is re-committed as the last commit, and the command runs again",
+   "in_body": false
+  },
+  {
+   "text": "An epic session SHALL start from a PLAN that is already gated and SHALL plan nothing.",
+   "in_body": true
+  },
+  {
+   "text": "The Sessions table SHALL NOT list \"the PLAN finished and gated\" as epic-session output, and the Planner row of the team SHALL read \"Shaping only (an `epic-planner` session)\".",
+   "in_body": true
+  },
+  {
+   "text": "The `ready` phase of the delivery workflow SHALL stay and SHALL check that the PLAN arrived gated; the `apply` phase SHALL NOT list `clarity` among its gates, because gate state is per session and a fresh delivery session would be pushed toward a third clarity run (DEC-19, D-17).",
+   "in_body": true
+  },
+  {
+   "text": "a lead opens an epic session",
+   "in_body": false
+  },
+  {
+   "text": "it reads the gated PLAN and starts Stage 1's Prepare, and derives no PLAN",
+   "in_body": false
+  },
+  {
+   "text": "a fresh delivery session reaches the `apply` phase of a PLAN gated in an earlier session",
+   "in_body": false
+  },
+  {
+   "text": "the band does not warn that the clarity gate has not run",
+   "in_body": false
+  },
+  {
+   "text": "the `ready` phase finds the PLAN not gated",
+   "in_body": false
+  },
+  {
+   "text": "the epic session does not start and the change returns to shaping",
+   "in_body": false
+  },
+  {
+   "text": "In step 4 the lead SHALL group the findings of all reviewers and the tester by `file:line` before deciding them, so that one defect raised by several lenses is decided once, under the highest severity any lens gave it (issue #145).",
+   "in_body": true
+  },
+  {
+   "text": "L3, L4 and L5 each raise the same single-line simplification, one of them as a Warning",
+   "in_body": false
+  },
+  {
+   "text": "the lead records one decision for it, at Warning, naming the three finding ids",
+   "in_body": false
+  },
+  {
+   "text": "The adversarial tester's brief SHALL take the adversary stance of `test-strategy` (`ROB`, `RSK`) and SHALL name its methods by pointing to the `cosmic-python` testing checklist: property-based tests and stateful tests with Hypothesis, and Schemathesis where the project has an OpenAPI contract.",
+   "in_body": true
+  },
+  {
+   "text": "The tester SHALL state one property per invariant in the PLAN's `## Invariants` section, or per error-matrix row of the stage where the PLAN has none.",
+   "in_body": true
+  },
+  {
+   "text": "(stage 2) For each invariant it SHALL name the existing test and assert that already proves it, or write the missing test, in the feature file of the capability, and SHALL write a test only where none proves it (testing checklist, the minimal set rule; DEC-9, D-11).",
+   "in_body": true
+  },
+  {
+   "text": "Its report SHALL hold one row per property and per test added: what it attacks, the test (new or existing), the method, and whether it failed on its first run.",
+   "in_body": true
+  },
+  {
+   "text": "A report on a Python stage without these rows is incomplete and the lead SHALL return it.",
+   "in_body": true
+  },
+  {
+   "text": "Where a stage changes no Python code, the tester SHALL say so and report the edge cases it tried instead.",
+   "in_body": true
+  },
+  {
+   "text": "The tester remains a brief for `implementer` (harden-checks-and-tests DEC-9, DEC-14, DEC-16).",
+   "in_body": true
+  },
+  {
+   "text": "the tester is dispatched on a stage that changed a parser and its serialiser, and no test proves the round trip",
+   "in_body": false
+  },
+  {
+   "text": "its report has a row for the round-trip property with the Hypothesis test it wrote, in the feature file, and whether it passed",
+   "in_body": false
+  },
+  {
+   "text": "the stage changed an endpoint of a service that has an OpenAPI contract",
+   "in_body": false
+  },
+  {
+   "text": "the tester runs Schemathesis against that contract and reports the result",
+   "in_body": false
+  },
+  {
+   "text": "a tester's report on a Python stage lists tests and has no property rows",
+   "in_body": false
+  },
+  {
+   "text": "the lead returns it as incomplete",
+   "in_body": false
+  },
+  {
+   "text": "the tester is dispatched on a stage that changed only skill files",
+   "in_body": false
+  },
+  {
+   "text": "its report says no property-based method applied and lists the edge cases it tried",
+   "in_body": false
+  },
+  {
+   "text": "the builder's test `test_order_total_is_never_negative` already asserts the stage's invariant \"an order total is never negative\"",
+   "in_body": false
+  },
+  {
+   "text": "the tester writes no test for it, and its report's row names that test and its assert",
+   "in_body": false
+  },
+  {
+   "text": "no test proves the invariant INV-3 of the PLAN",
+   "in_body": false
+  },
+  {
+   "text": "the tester writes the missing test in the capability's feature file, and no later pass deletes it",
+   "in_body": false
+  },
+  {
+   "text": "When a fault stops every delegation, such as an expired login, the lead SHALL stop the run, tell the person once what failed and what they must do, and SHALL NOT repeat the same report in later turns (D-13).",
+   "in_body": true
+  },
+  {
+   "text": "two spawns in a row fail because the login has expired",
+   "in_body": false
+  },
+  {
+   "text": "the lead stops, names the fault and the command that renews the login, and spawns nothing until the person answers",
+   "in_body": false
+  },
+  {
+   "text": "The archive procedure of `spec-stewardship` SHALL end with one line that asks the person to type `/meaningfy-building:session-retrospective` for the archived change (DEC-9, D-4).",
+   "in_body": true
+  },
+  {
+   "text": "the archive of a change has finished",
+   "in_body": false
+  },
+  {
+   "text": "the closing message holds the command once, and the model does not run the retrospective itself",
+   "in_body": false
+  },
+  {
+   "text": "The lead SHALL write `openspec/changes/<id>/handover.md` as the last commit of each stage's pull request, after the check and before the merge command, with five headings and nothing else: Done, Decided since the PLAN (the `D-n` ids only), Open, Next and Prompt, last.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL point to `design.md` and SHALL NOT copy decisions from it.",
+   "in_body": true
+  },
+  {
+   "text": "The template SHALL live once, as `skills/epic-delivery/assets/templates/handover.md`.",
+   "in_body": true
+  },
+  {
+   "text": "After the merge command the lead SHALL write one line, \"stage n merged; start a fresh session: <Prompt>\", and end its turn; it SHALL offer no `/compact` and SHALL start no next stage's Prepare (DEC-1, D-4).",
+   "in_body": true
+  },
+  {
+   "text": "The next stage SHALL run in a fresh session that starts from `handover.md` and the PLAN.",
+   "in_body": true
+  },
+  {
+   "text": "The session of the last build stage SHALL run accept, docs and archive.",
+   "in_body": true
+  },
+  {
+   "text": "The note SHALL be the resume point: when a session ends or idles past `idle_reset_minutes`, a fresh session SHALL start from its Prompt.",
+   "in_body": true
+  },
+  {
+   "text": "A new EPIC SHALL start in a fresh session (flow-delivery DEC-3, D-4; stage-sessions DEC-1, D-4, INV-3).",
+   "in_body": true
+  },
+  {
+   "text": "stage 1's pull request is merged by the merge command",
+   "in_body": false
+  },
+  {
+   "text": "the lead writes the one line \"stage 1 merged; start a fresh session: <Prompt>\", offers no `/compact`, starts no Prepare for stage 2 and ends its turn",
+   "in_body": false
+  },
+  {
+   "text": "a new session is given only the note's prompt and the change folder",
+   "in_body": false
+  },
+  {
+   "text": "it reaches stage 2's first brief without asking what was decided and without reading `inputs/` or archived changes",
+   "in_body": false
+  },
+  {
+   "text": "the last build stage merges",
+   "in_body": false
+  },
+  {
+   "text": "the lead writes the fresh-session line, and the fresh session that follows runs the acceptance demo, the docs decision and the archive",
+   "in_body": false
+  },
+  {
+   "text": "a note restates decisions of `design.md`",
+   "in_body": false
+  },
+  {
+   "text": "the template is cut back to `D-n` ids and pointers",
+   "in_body": false
+  },
+  {
+   "text": "In building the lead SHALL hold, by default, the developer's grant to commit, push, open the pull request and merge for the EPIC, within the repository's merge policy (`merge-on: local-gates` when the repository names none, DEC-4) and the grant's existing limits.",
+   "in_body": true
+  },
+  {
+   "text": "The developer MAY withdraw it for one named EPIC.",
+   "in_body": true
+  },
+  {
+   "text": "The lead SHALL ask the developer only for a scope change or a breaking change to a public interface.",
+   "in_body": true
+  },
+  {
+   "text": "Every other choice SHALL take the PLAN's recommendation, or the lead's where the PLAN has none, recorded as a `D-n` with its undo under `## Delivery decisions` in `evidence/decisions-log.md`.",
+   "in_body": true
+  },
+  {
+   "text": "A stage that cannot finish inside the PLAN SHALL stop, not ask: a Critical finding still open after the second fixer, a merge refused three times, or a stage blocked as a whole by our library; the lead writes it under Open in `handover.md`, commits, pushes and ends the session (flow-delivery DEC-4, DEC-5, D-5; stage-sessions DEC-4; lean-shaping-planning DEC-6; D-5).",
+   "in_body": true
+  },
+  {
+   "text": "a stage meets a choice the PLAN did not settle that changes no scope and no public interface",
+   "in_body": false
+  },
+  {
+   "text": "the lead takes its recommendation as a `D-n` with its undo in `evidence/decisions-log.md`, and asks nobody",
+   "in_body": false
+  },
+  {
+   "text": "a repository's `AGENTS.md` and rules name no `merge-on`",
+   "in_body": false
+  },
+  {
+   "text": "the lead merges on `local-gates` within the grant, and merges on CI only where the repository says `merge-on: ci`",
+   "in_body": false
+  },
+  {
+   "text": "a fix would add a capability the EPIC's no-gos exclude",
+   "in_body": false
+  },
+  {
+   "text": "the lead asks the developer before going on",
+   "in_body": false
+  },
+  {
+   "text": "a Critical finding is still open after the second fixer",
+   "in_body": false
+  },
+  {
+   "text": "nothing is merged; the lead writes the finding under Open in `handover.md`, commits, pushes and ends the session",
+   "in_body": false
+  },
+  {
+   "text": "the developer has withdrawn the grant for the EPIC",
+   "in_body": false
+  },
+  {
+   "text": "the lead asks before each commit and merge, as the merge requirement says without a grant",
+   "in_body": false
+  },
+  {
+   "text": "a task's impact lines in `tasks.md` report HIGH for a symbol it changes",
+   "in_body": false
+  },
+  {
+   "text": "the lead splits the task, records the split as a `D-n` and briefs the parts, without asking",
+   "in_body": false
+  },
+  {
+   "text": "(stage 2) A builder brief SHALL carry the tasks of `tasks.md` it is given: the lead SHALL send consecutive tasks marked `· small <n>` to one builder in sequence while the sum of their `n` (the estimated added lines outside tests and docs) stays within the workflow file's `small_stage.max_added_lines`, and SHALL give the stage's riskiest task and every unmarked task its own builder; a bundle that would pass the limit SHALL be split.",
+   "in_body": true
+  },
+  {
+   "text": "The builder SHALL write one report section per task (DEC-5, D-9).",
+   "in_body": true
+  },
+  {
+   "text": "A brief that runs past `task_target_minutes` or `task_target_tool_calls` of `guardrails/assets/session-thresholds.json` SHALL be noted under Open in the hand-over note; nothing SHALL stop the builder mid-run (flow-delivery DEC-6, D-6).",
+   "in_body": true
+  },
+  {
+   "text": "a stage has three consecutive tasks marked `· small 40`, `· small 50` and `· small 30`",
+   "in_body": false
+  },
+  {
+   "text": "the lead sends one brief with the three tasks to one builder, and its report holds three sections",
+   "in_body": false
+  },
+  {
+   "text": "the sum of `n` of the marked tasks so far is 150 and the next marked task says `· small 20`",
+   "in_body": false
+  },
+  {
+   "text": "the next task goes to a new builder",
+   "in_body": false
+  },
+  {
+   "text": "the riskiest task of a stage sits between two tasks marked `· small`",
+   "in_body": false
+  },
+  {
+   "text": "it has its own builder and the marked tasks do not bundle with it",
+   "in_body": false
+  },
+  {
+   "text": "a task carries no `· small <n>` mark",
+   "in_body": false
+  },
+  {
+   "text": "it has its own builder",
+   "in_body": false
+  },
+  {
+   "text": "a builder's run took three times `task_target_minutes`",
+   "in_body": false
+  },
+  {
+   "text": "the hand-over note lists it under Open, and the run was not interrupted",
+   "in_body": false
+  },
+  {
+   "text": "The Sessions table SHALL list an **Assessment** session in place of the validation review: started by the developer, occasionally, for the order of EPICs and the roadmap, clean-up of merged branches and worktrees, the retrospective and the validation review (CHK-69).",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL write its findings as seeds or shaping inputs.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL NOT route work between sessions, relay a prompt to another session or start an EPIC session (flow-delivery DEC-7, D-7).",
+   "in_body": true
+  },
+  {
+   "text": "an assessment session is asked to send stage 2 of an EPIC to another session",
+   "in_body": false
+  },
+  {
+   "text": "it declines, and writes what it found as a seed or as a note in that EPIC's change",
+   "in_body": false
+  },
+  {
+   "text": "the developer starts an assessment session after an EPIC is archived",
+   "in_body": false
+  },
+  {
+   "text": "it runs the retrospective and updates the order of the open EPICs",
+   "in_body": false
+  },
+  {
+   "text": "Every gate or test an agent runs SHALL go through `skills/epic-delivery/scripts/quiet-gate.sh <log> <cmd...>` or an equivalent project wrapper (`make validate-quiet`, the task gate).",
+   "in_body": true
+  },
+  {
+   "text": "The wrapper SHALL write the whole output to `<log>`, SHALL print at most 25 lines to its caller, stdout and stderr together, namely `PASS|FAIL <cmd> @<sha7> log:<path>` plus, on FAIL, at most 20 failure lines (the lines that match a failure pattern, and the last 20 lines of the log when none matches), and SHALL exit with the command's exit code.",
+   "in_body": true
+  },
+  {
+   "text": "The verdict SHALL name the commit it ran on, and on a dirty working tree the sha SHALL read `@<sha7>+dirty`.",
+   "in_body": true
+  },
+  {
+   "text": "A run past the timeout (`QUIET_GATE_TIMEOUT`) SHALL print `FAIL <cmd> timeout`.",
+   "in_body": true
+  },
+  {
+   "text": "Logs SHALL live under `.gates/`, which is git-ignored, and a log that is missing SHALL still leave the verdict printed.",
+   "in_body": true
+  },
+  {
+   "text": "No agent SHALL read a log in full or send a subagent to read one; the lead's context SHALL receive the verdict line only (DEC-11, D-1, INV-2, INV-4).",
+   "in_body": true
+  },
+  {
+   "text": "an agent runs `quiet-gate.sh .gates/s1.log make validate` and the command succeeds on commit `a1b2c3d`",
+   "in_body": false
+  },
+  {
+   "text": "stdout is the one line `PASS make validate @a1b2c3d log:.gates/s1.log`, the exit code is 0 and the log holds the full output",
+   "in_body": false
+  },
+  {
+   "text": "a suite prints 40,000 lines and two tests fail",
+   "in_body": false
+  },
+  {
+   "text": "stdout holds the `FAIL` verdict line and the two failure lines, 25 lines at most, the exit code is non-zero and the log holds all 40,000 lines",
+   "in_body": false
+  },
+  {
+   "text": "the fix pass changes code after a green verdict `@a1b2c3d` and the head is `e4f5a6b`",
+   "in_body": false
+  },
+  {
+   "text": "the verdict `@a1b2c3d` is not evidence for the head, and the gates run again",
+   "in_body": false
+  },
+  {
+   "text": "a command fails and no line of its output matches a failure pattern",
+   "in_body": false
+  },
+  {
+   "text": "the failure lines are the last 20 lines of the log, and stdout plus stderr stay within 25 lines",
+   "in_body": false
+  },
+  {
+   "text": "the wrapped command runs past `QUIET_GATE_TIMEOUT`",
+   "in_body": false
+  },
+  {
+   "text": "the wrapper prints `FAIL <cmd> timeout` and exits non-zero",
+   "in_body": false
+  },
+  {
+   "text": "the working tree has uncommitted changes when the gate runs",
+   "in_body": false
+  },
+  {
+   "text": "the verdict reads `@<sha7>+dirty`, and no merge accepts it",
+   "in_body": false
+  },
+  {
+   "text": "a gate writes `.gates/s1.log`",
+   "in_body": false
+  },
+  {
+   "text": "`git status` does not list the log, because `.gates/` is git-ignored",
+   "in_body": false
+  },
+  {
+   "text": "the wrapped command is not found",
+   "in_body": false
+  },
+  {
+   "text": "the verdict reads `FAIL <cmd> @<sha7> log:<path>` with the shell's error line, and the exit code is non-zero",
+   "in_body": false
+  },
+  {
+   "text": "Each EPIC SHALL be delivered from its first stage to its archive on its own branch, named by `meaningfy-git-workflow`, in its own worktree, started from `develop` once its PLAN is there and its `Starts after:` is met; every stage's pull request SHALL come from that branch, and EPICs whose turn has come MAY run in parallel.",
+   "in_body": true
+  },
+  {
+   "text": "Prepare SHALL first confirm the session is on the branch the hand-over note names.",
+   "in_body": true
+  },
+  {
+   "text": "A stage after the first SHALL start by fast-forwarding the branch to `develop`, rebasing when that refuses, and starting the branch afresh from `develop` in a repository that squashes.",
+   "in_body": true
+  },
+  {
+   "text": "The assessment session SHALL delete only the branches and worktrees of archived EPICs (initiative-flow DEC-2, DEC-3, DEC-4; X-16).",
+   "in_body": true
+  },
+  {
+   "text": "an assessment session runs after stage 1 of an EPIC merged and before stage 2",
+   "in_body": false
+  },
+  {
+   "text": "it leaves that EPIC's branch and worktree in place",
+   "in_body": false
+  },
+  {
+   "text": "two EPICs that start after none are ready",
+   "in_body": false
+  },
+  {
+   "text": "each lead works on its own branch in its own worktree, and the second to land rebases",
+   "in_body": false
+  },
+  {
+   "text": "stage 1 merged and the stage 2 session opens in the EPIC's worktree",
+   "in_body": false
+  },
+  {
+   "text": "it fast-forwards the branch to `develop` and continues on the same branch",
+   "in_body": false
+  },
+  {
+   "text": "the repository merges by squash and stage 1 merged",
+   "in_body": false
+  },
+  {
+   "text": "stage 2 starts the branch afresh from `develop`, because every commit of stage 1 is merged",
+   "in_body": false
+  },
+  {
+   "text": "What the next session or agent needs SHALL be written in a file on the branch: the change's `handover.md`, `tasks.md`, `inputs/`, `evidence/` and the roadmap.",
+   "in_body": true
+  },
+  {
+   "text": "A commit message or pull request body SHALL trace and point to them and SHALL NOT hold the only copy of a decision or a next step (initiative-flow DEC-5; X-17).",
+   "in_body": true
+  },
+  {
+   "text": "a session is given only the hand-over Prompt and the branch",
+   "in_body": false
+  },
+  {
+   "text": "it reaches the next brief without reading a pull request body or a commit message",
+   "in_body": false
+  },
+  {
+   "text": "a lead writes the next step in the PR body and not in `handover.md`",
+   "in_body": false
+  },
+  {
+   "text": "the hand-over is incomplete and the step is added to `handover.md` before the merge",
+   "in_body": false
+  },
+  {
+   "text": "When an EPIC's PLAN was gated before an EPIC it starts after was archived, stage 1's Prepare SHALL re-read the PLAN against that EPIC's archived `design.md` and the `## Delivery decisions` of its `evidence/decisions-log.md`; a change inside the PLAN SHALL be a `D-n`, and one that breaks the bet SHALL be a stop with a logged re-shape (initiative-flow DEC-11; lean-shaping-planning DEC-6; D-5).",
+   "in_body": true
+  },
+  {
+   "text": "the archived predecessor named a catalogue field differently from the PLAN's task",
+   "in_body": false
+  },
+  {
+   "text": "the lead records a `D-n` with the new name and briefs the task with it",
+   "in_body": false
+  },
+  {
+   "text": "the archived predecessor dropped the capability the EPIC's outline needs",
+   "in_body": false
+  },
+  {
+   "text": "the stage stops before any brief and the re-shape is logged",
+   "in_body": false
+  },
+  {
+   "text": "A pull request that adds, edits or archives a change folder SHALL name `openspec/changes/<id>` for each such folder in its body, and a CI check SHALL fail while one is unnamed and run again when the body is edited; the event filter of the bot that starts stages relies on that text (initiative-flow DEC-15, DEC-16, DEC-17).",
+   "in_body": true
+  },
+  {
+   "text": "a pull request adds `openspec/changes/hook-driven-sessions/proposal.md` and its body does not name `openspec/changes/hook-driven-sessions`",
+   "in_body": false
+  },
+  {
+   "text": "the check fails, naming `hook-driven-sessions`, and passes once the body is edited to name it",
+   "in_body": false
+  },
+  {
+   "text": "a pull request touches no file under `openspec/changes/`",
+   "in_body": false
+  },
+  {
+   "text": "the check passes whatever the body says",
+   "in_body": false
+  },
+  {
+   "text": "The Close of the stage loop SHALL write the acceptance report to `evidence/acceptance-report.md` (eight sections, plain British English, two pages, with the demo rule of `verification-validation.md`) and open it as the PR `docs: <id> acceptance report`, which the lead SHALL NOT merge (DEC-10, D-8).",
+   "in_body": true
+  },
+  {
+   "text": "the last stage of EPIC `x` has merged and the precheck prints `x close - close`",
+   "in_body": false
+  },
+  {
+   "text": "the lead opens the PR `docs: x acceptance report` and ends without merging it",
+   "in_body": false
+  },
+  {
+   "text": "the close PR is open and the owner has not replied",
+   "in_body": false
+  },
+  {
+   "text": "the EPIC reads as live and no session is started for it",
+   "in_body": false
+  },
+  {
+   "text": "On `accept <id>` the lead SHALL add `evidence/acceptance.md`, merge the close PR, run the docs stage, then the archive, then the close-out.",
+   "in_body": true
+  },
+  {
+   "text": "On `reject <id>: ...` it SHALL log the rejection in `evidence/decisions-log.md` and plan a fix stage (DEC-10, D-8).",
+   "in_body": true
+  },
+  {
+   "text": "the owner replies `accept x`",
+   "in_body": false
+  },
+  {
+   "text": "the lead merges the close PR, runs the docs stage, the archive and the close-out, in that order",
+   "in_body": false
+  },
+  {
+   "text": "the owner replies `reject x: demo fails`",
+   "in_body": false
+  },
+  {
+   "text": "the lead logs the rejection and plans a fix stage, and archives nothing",
+   "in_body": false
+  },
+  {
+   "text": "After the archive PR of an EPIC merges, the lead SHALL run the close-out of `meaningfy-git-workflow`, and the Assessment session SHALL run the census and no cleanup (`branch-discipline` DEC-3, DEC-4).",
+   "in_body": true
+  },
+  {
+   "text": "the archive PR of `x` has merged",
+   "in_body": false
+  },
+  {
+   "text": "the lead runs the close-out for `x`, and a later census reports nothing for `x`",
+   "in_body": false
+  },
+  {
+   "text": "`epic-delivery` SHALL point to `meaningfy-git-workflow` for the location, the names, the resync after a stage merge and the task branches of parallel builders, and SHALL state none of them itself.",
+   "in_body": true
+  },
+  {
+   "text": "a stage runs two builders at once",
+   "in_body": false
+  },
+  {
+   "text": "the brief of each names its task branch and child worktree as `meaningfy-git-workflow` defines them",
+   "in_body": false
+  },
+  {
+   "text": "At Prepare the lead SHALL create `.worktrees/<id>` if missing, take the worktree claim (kind `stage`, with the task), and only then update the worktree.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL release the claim after the hand-over push and before `gh pr merge` (D-6).",
+   "in_body": true
+  },
+  {
+   "text": "another session holds a live claim on `.worktrees/x`",
+   "in_body": false
+  },
+  {
+   "text": "the lead ends with one line naming the holder and writes nothing",
+   "in_body": false
+  },
+  {
+   "text": "The builder brief SHALL hold a `Source:` line: the specification or reference implementation the task follows, by path or URL, or \"none\".",
+   "in_body": true
+  },
+  {
+   "text": "The builder SHALL report each deviation from it as a substitution.",
+   "in_body": true
+  },
+  {
+   "text": "the lead briefs a task that ports a published algorithm",
+   "in_body": false
+  },
+  {
+   "text": "the brief's `Source:` line names the publication or the implementation to follow",
+   "in_body": false
+  },
+  {
+   "text": "A ban in a builder brief SHALL state its purpose and how the result is checked, so that work which keeps the words and defeats the purpose fails the check.",
+   "in_body": true
+  },
+  {
+   "text": "the lead forbids code that depends on the names of the test inputs",
+   "in_body": false
+  },
+  {
+   "text": "the brief says that no rule may serve one known input, by name or by any other property, and how that is checked",
+   "in_body": false
+  },
+  {
+   "text": "The stage checker SHALL answer \"no\" on an item when the mechanism asked for was replaced and no decision allows it, when the gate evidence names no commit or a file the item covers changed after that commit, or when a branch or threshold exists only for one known test input.",
+   "in_body": true
+  },
+  {
+   "text": "Evidence on an earlier commit SHALL count when no file the item covers has changed since (`evidence-scope` design D-3).",
+   "in_body": true
+  },
+  {
+   "text": "an item's result is right, by another mechanism than the brief named, and no decision allows it",
+   "in_body": false
+  },
+  {
+   "text": "the checker answers no and names the replacement",
+   "in_body": false
+  },
+  {
+   "text": "the same replacement is recorded in a decision of `design.md`",
+   "in_body": false
+  },
+  {
+   "text": "the checker answers yes and cites the decision",
+   "in_body": false
+  },
+  {
+   "text": "the gate ran on one commit and a later commit of the stage changed a file the item covers",
+   "in_body": false
+  },
+  {
+   "text": "the checker answers no and names both commits",
+   "in_body": false
+  },
+  {
+   "text": "the gate ran on the task's commit and only the hand-over note changed after it",
+   "in_body": false
+  },
+  {
+   "text": "the checker accepts the evidence",
+   "in_body": false
+  },
+  {
+   "text": "Where a second implementation exists, the adversarial tester SHALL compare the two on small generated inputs and reduce each disagreement, as `test-strategy`'s `check-scope.md` says.",
+   "in_body": true
+  },
+  {
+   "text": "This SHALL NOT change when the tester runs.",
+   "in_body": true
+  },
+  {
+   "text": "the tester runs on a stage that ports a tool whose original can be executed",
+   "in_body": false
+  },
+  {
+   "text": "its report lists the disagreements found, each reduced to its smallest input",
+   "in_body": false
+  },
+  {
+   "text": "A hand-over note's *Open* SHALL list only what blocks the next stage, or \"none\"; checks the owner makes after the fact SHALL stay in `tasks.md` *Open todos* and not be listed under *Open*, because an unattended start of the next stage reads *Open* (initiative-flow DEC-18).",
+   "in_body": true
+  },
+  {
+   "text": "a stage ends with an owner's `@manual` feature run still to do and nothing else pending",
+   "in_body": false
+  },
+  {
+   "text": "*Open* reads \"none\" and the run stays an unticked item in `tasks.md` *Open todos*",
+   "in_body": false
+  },
+  {
+   "text": "the next stage needs the owner's choice between two libraries",
+   "in_body": false
+  },
+  {
+   "text": "*Open* names the question with its options and recommendation, and the next stage does not start",
+   "in_body": false
+  },
+  {
+   "text": "Where the repository has the target, the lead SHALL run `make check-setup` in Prepare of stage 1, and in a stage whose sync with `develop` changed `QUALITY_VERSION`.",
+   "in_body": true
+  },
+  {
+   "text": "The lead SHALL ask nobody about drift: the lines go to the PR body and the close report as follow-ups, and the EPIC fixes none.",
+   "in_body": true
+  },
+  {
+   "text": "the setup check prints a pin behind in stage 1",
+   "in_body": false
+  },
+  {
+   "text": "the line is in the PR body's follow-ups and the stage goes on without a question",
+   "in_body": false
+  },
+  {
+   "text": "the Makefile has no `check-setup` target",
+   "in_body": false
+  },
+  {
+   "text": "the lead skips the step and writes one line saying so in the PR body",
+   "in_body": false
+  },
+  {
+   "text": "In a project whose tier is Critical, from LARGE up, the adversarial tester SHALL run `make mutate-changed` in its run right after the riskiest task, on that task's commit range; a MEDIUM EPIC SHALL get the run only by a recorded `D-n`.",
+   "in_body": true
+  },
+  {
+   "text": "Its report SHALL hold the run's count line, or `mutation: no` with the reason when the run did not take place or failed, and SHALL say why when mutants stayed undecided, changed files were untested, or no mutant was killed or survived.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL hold one row per survivor the target prints, each ending as killed (the name of the new test the tester wrote), equivalent (a non-empty reason) or open.",
+   "in_body": true
+  },
+  {
+   "text": "When the rows pass the report's line limit, they SHALL go to a file that git ignores, and the report SHALL give its path, the count of each ending and the open rows.",
+   "in_body": true
+  },
+  {
+   "text": "The lead SHALL read every row, in the file too, and SHALL return as incomplete a report with a missing row, a row without an ending, or an equivalent row without a reason.",
+   "in_body": true
+  },
+  {
+   "text": "The lead SHALL decide open rows under the existing floor.",
+   "in_body": true
+  },
+  {
+   "text": "Below the Critical tier no mutation run SHALL take place (mutation-on-changed-code DEC-1, DEC-4, DEC-5).",
+   "in_body": true
+  },
+  {
+   "text": "the target prints a survivor and the tester writes a test that fails on that mutant",
+   "in_body": false
+  },
+  {
+   "text": "the report's row for it says killed and names the test",
+   "in_body": false
+  },
+  {
+   "text": "a survivor only changes the text of a problem response's message",
+   "in_body": false
+  },
+  {
+   "text": "the report's row says equivalent with that reason, and the lead returns no report for it",
+   "in_body": false
+  },
+  {
+   "text": "a row of the tester's report, or of its rows file, says \"equivalent\" with nothing after it",
+   "in_body": false
+  },
+  {
+   "text": "the lead returns the report as incomplete",
+   "in_body": false
+  },
+  {
+   "text": "the tester neither kills a survivor nor judges it equivalent",
+   "in_body": false
+  },
+  {
+   "text": "the row says open and the lead decides it under the floor",
+   "in_body": false
+  },
+  {
+   "text": "the survivor rows would take the tester's report past its line limit",
+   "in_body": false
+  },
+  {
+   "text": "the report gives the path of a file that holds all rows, the three counts and the open rows",
+   "in_body": false
+  },
+  {
+   "text": "the target prints no survivor and counts no killed mutant, or counts undecided mutants or untested files",
+   "in_body": false
+  },
+  {
+   "text": "the report holds the count line and the reason, and does not call the changed code clean",
+   "in_body": false
+  },
+  {
+   "text": "the tester runs on a stage of a MEDIUM EPIC in a Critical project, and no `D-n` asks for mutation",
+   "in_body": false
+  },
+  {
+   "text": "it runs no mutation and its report says `mutation: no` with that reason",
+   "in_body": false
+  },
+  {
+   "text": "the tester runs on a stage of a Standard-tier project",
+   "in_body": false
+  },
+  {
+   "text": "it runs no mutation and its report holds no survivor rows",
+   "in_body": false
+  },
+  {
+   "text": "In a Critical-tier project the tester's brief SHALL offer one optional step: the tests under beartype's import hook.",
+   "in_body": true
+  },
+  {
+   "text": "A type violation SHALL become a test the tester writes; a tool error SHALL be one report line.",
+   "in_body": true
+  },
+  {
+   "text": "The step SHALL NOT block the stage or run in production code (mutation-on-changed-code DEC-8).",
+   "in_body": true
+  },
+  {
+   "text": "a function returns a value its type hint does not allow, under the import hook",
+   "in_body": false
+  },
+  {
+   "text": "the tester writes a test from it and reports the test",
+   "in_body": false
+  },
+  {
+   "text": "beartype cannot be installed",
+   "in_body": false
+  },
+  {
+   "text": "the report holds one line saying so, and the stage goes on",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "One lead talks to the developer",
+  "The loop scales with the appetite",
+  "People validate once per EPIC",
+  "Dependencies are handled by ownership",
+  "The delivery workflow is data",
+  "Builders own their quality",
+  "Each check runs once, at its moment, with one owner",
+  "Docs have two homes",
+  "Verification and validation are defined in test-strategy",
+  "The lead marks phase and stage",
+  "Findings pass a severity floor and a stage has one fix pass",
+  "The adversarial tester runs on its condition",
+  "A challenge or check result ends in one line",
+  "The lead stays small",
+  "A pull request is watched and merged by one command",
+  "An epic session starts from a gated PLAN",
+  "Findings are grouped by place before the floor",
+  "The adversarial tester works by stated methods",
+  "A fault that stops delegation stops the run once",
+  "An archived change points to its retrospective",
+  "One session runs one stage",
+  "The lead holds the grant by default and building asks nothing",
+  "One task per brief",
+  "The assessment session assesses and routes no work",
+  "Gates and tests print a verdict, not a log",
+  "An EPIC is delivered on its own branch",
+  "What the next session needs is a file on the branch",
+  "A PLAN planned ahead is re-read at its first stage",
+  "A pull request names the change folders it touches",
+  "The close holds the acceptance report",
+  "Accept and reject close the EPIC",
+  "The close-out follows the archive",
+  "Branch mechanics in the delivery method are cited",
+  "Prepare takes the claim before updating",
+  "A builder brief names the source it follows",
+  "A ban in a brief names its purpose",
+  "The checker fails evidence that does not cover its item",
+  "Two implementations are compared on generated inputs",
+  "A hand-over's Open lists only what blocks the next stage",
+  "The lead runs the setup check at an EPIC's start",
+  "In a Critical project the tester reports surviving mutants",
+  "The tester may run a runtime type check in a Critical project"
+ ],
+ "scenarios": [
+  "A member needs a decision",
+  "Several open questions",
+  "A SMALL EPIC",
+  "A MEDIUM stage with no recorded risk",
+  "The verifier reads narrowly (stage 2)",
+  "Traceability sits in the correctness lens (stage 2)",
+  "A small stage of a large EPIC",
+  "A large stage of Markdown",
+  "A small stage on a security surface",
+  "A MEDIUM stage with a recorded risk",
+  "The last build stage of an EPIC",
+  "A security surface at any stage",
+  "The checker confirms the security line",
+  "A wrong or missing security line",
+  "A late Critical with no line",
+  "A one-stage EPIC",
+  "A LARGE EPIC with screens",
+  "A recorded risk on the last build stage",
+  "An EPIC that stops early",
+  "No small-stage allowance below LARGE",
+  "A stage that changed a how-to page",
+  "The scaling has one source",
+  "Acceptance after the last stage",
+  "A SMALL EPIC's demo is skipped",
+  "Our library lacks a capability",
+  "An external library lacks a capability",
+  "An external library gap met in building",
+  "A gap that needs a fork",
+  "The review set the band checks",
+  "Acceptance is a phase",
+  "A complete report",
+  "A report that contradicts the diff",
+  "A formatting-only fix after a green gate",
+  "Parallel builders touched a shared file",
+  "Builders in a shared worktree",
+  "A red check on another builder's file",
+  "A project with no selection",
+  "One fix after review",
+  "A fix pass that changed no code",
+  "One fix where CI runs every lane",
+  "Impact and change check",
+  "A builder wants the blast radius",
+  "No docs owed",
+  "Looking up verification versus validation during a delivery",
+  "A stage starts",
+  "A session resumes from a hand-over note",
+  "The turn that briefs a worker ends",
+  "A Warning is rejected",
+  "The second stage has Warnings too",
+  "No issue can be opened",
+  "The developer chose to fix every finding",
+  "A Warning re-labelled",
+  "A one-line finding",
+  "A tester test under the floor",
+  "The fixer reaches the bound",
+  "A fresh fixer is also blocked",
+  "The checker finds an unmet item",
+  "The checker disagrees with a re-label",
+  "A late tester finding",
+  "A red CI run",
+  "A stage with a tester invariant",
+  "A stage without a tester invariant",
+  "A PLAN without an Invariants section",
+  "A TINY or SMALL stage",
+  "The riskiest task of a LARGE stage",
+  "A blocking finding after the riskiest task",
+  "A security surface at MEDIUM",
+  "A reviewer report",
+  "A verifier report",
+  "A grouped run",
+  "The lead writes the lines again",
+  "The fix-everything option",
+  "A late Critical",
+  "A report with no result line",
+  "A one-line fix",
+  "A finding that needs a test",
+  "A builder's diff",
+  "A gate result",
+  "Three independent builders",
+  "Context past the compaction offer",
+  "Reading several known files",
+  "Wide reading",
+  "Green checks",
+  "A stage merge keeps the branch",
+  "No auto-merge",
+  "A running watch",
+  "No check registered yet",
+  "A queued workflow beside a passing third-party check",
+  "A run cancelled by a newer push",
+  "No merge authority granted",
+  "A red check",
+  "A red check under local-gates",
+  "A fix after a red check",
+  "A session opens on a gated PLAN",
+  "A fresh session at the apply phase",
+  "A PLAN that is not gated",
+  "One line raised by three lenses",
+  "A stage that changes a parser",
+  "A stage with an OpenAPI contract",
+  "A report without property rows",
+  "A stage without Python code",
+  "An invariant already proven",
+  "An invariant with no proving test (stage 2)",
+  "The login has expired",
+  "A change is archived",
+  "A stage merges and the next one starts",
+  "The session ended between stages",
+  "The last stage merges",
+  "A note that copies the design",
+  "A choice in building",
+  "A repository that names no merge policy",
+  "A scope change in building",
+  "A stage that cannot finish",
+  "The grant withdrawn",
+  "A HIGH impact at stage start",
+  "Three small tasks",
+  "A bundle over the limit",
+  "The riskiest task stands alone",
+  "An unmarked task",
+  "A long brief",
+  "Asked to route a stage",
+  "After an archive",
+  "A passing gate",
+  "A huge failure",
+  "A verdict names its commit",
+  "No failure line matches",
+  "A run past the timeout",
+  "A dirty tree",
+  "Logs are not committed",
+  "A command that cannot start",
+  "An assessment between two stages",
+  "Two EPICs in parallel",
+  "The second stage starts",
+  "A repository that squashes",
+  "A fresh session after an idle reset",
+  "A next step written only in the pull request",
+  "A field renamed by the predecessor",
+  "A predecessor that removed what the EPIC builds on",
+  "A shaping PR that names no folder",
+  "A back-merge",
+  "The last stage merges",
+  "The report is unanswered",
+  "The owner accepts",
+  "The owner rejects",
+  "The EPIC is archived",
+  "A stage with parallel builders",
+  "The claim is refused",
+  "A task that ports an algorithm",
+  "A ban on special-casing test inputs",
+  "A replaced mechanism",
+  "A replacement that a decision allows",
+  "Evidence older than its file",
+  "An earlier commit with nothing changed since",
+  "A port with its original at hand",
+  "A check after the fact that does not block",
+  "A question that blocks",
+  "Drift found",
+  "A repository without the target",
+  "A survivor the tester kills",
+  "An equivalent mutant",
+  "An equivalent row without a reason",
+  "An open survivor",
+  "More rows than the report holds",
+  "A run that decided nothing",
+  "A MEDIUM EPIC without a recorded decision",
+  "A Standard project",
+  "A type violation",
+  "A tool that fails to run"
+ ]
+}

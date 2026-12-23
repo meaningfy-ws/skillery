@@ -63,9 +63,7 @@ stated explicitly, not left implicit in the role blocks alone.
 The catalogue SHALL document the Work Shaper role with: its mandate (developing the WBS, roadmap,
 and Epic pitch, identifying risks, and mapping Epic scope into stories with the Builder), the skill
 it owns and steers (`skills/epic-planning/SKILL.md`, cited by path, not restated), and its
-positioning on the Architect–Builder spectrum, leaning Builder. `docs/practice/roles-and-raci.md` SHALL be
-the authoritative source for this positioning statement; any other document that needs it SHALL
-cite this file rather than restate the positioning independently.
+positioning on the Architect–Builder spectrum, leaning Builder.
 
 #### Scenario: The Work Shaper's mandate is looked up
 - **WHEN** a reader looks up what the Work Shaper is accountable for
@@ -73,15 +71,20 @@ cite this file rather than restate the positioning independently.
   `skills/epic-planning/SKILL.md` as the skill it owns and steers, without restating that skill's
   content
 
-#### Scenario: Another document needs the Architect-Builder positioning
-- **WHEN** another document (e.g. a per-role playbook) needs to describe where Work Shaper sits
-  relative to Solution Architect and Solution Builder
-- **THEN** it cites `docs/practice/roles-and-raci.md`'s positioning statement rather than asserting its own
-  independent version of that positioning
-
 #### Scenario: The Work Shaper is confused with Solution Architect or Solution Shipper
 - **WHEN** a reader is unsure whether an activity belongs to Work Shaper, Solution Architect, or
   Solution Shipper
 - **THEN** the doc's boundary paragraphs distinguish Work Shaper's scoping/planning mandate from the
   Architect's technical-design mandate and the Shipper's delivery-close accountability
+
+### Requirement: The Work Shaper positioning has one authoritative source
+`docs/practice/roles-and-raci.md` SHALL be
+the authoritative source for this positioning statement; any other document that needs it SHALL
+cite this file rather than restate the positioning independently.
+
+#### Scenario: Another document needs the Architect-Builder positioning
+- **WHEN** another document (e.g. a per-role playbook) needs to describe where Work Shaper sits
+  relative to Solution Architect and Solution Builder
+- **THEN** it cites `docs/practice/roles-and-raci.md`'s positioning statement rather than asserting its own
+  independent version of that positioning
 

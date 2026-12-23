@@ -8,10 +8,7 @@ How the catalogue describes what it serves and how its parts fit: one file per u
 Each use case the catalogue serves SHALL be one file `use-cases/<id>-<slug>.md`, a White use case in the
 Cockburn convention of the `architecture` skill, with frontmatter `id` (`UC-W<n>`, matching the file
 name), `title`, `primary_actor`, `trigger`, `success_guarantee`, `area`, `served_by` and `status`,
-and optionally `change`, with a body holding every section of
-`docs/development/use-case-template.md` in its order: Brief Description, Stakeholders and Interests,
-Preconditions, Minimal Guarantees, Main Success Scenario, Extensions, Out of Scope, Artefacts,
-Evidence, Feedback Loop, Slices and Open Points (the last opening with a confidence rating). `area` SHALL be a term of
+and optionally `change`. `area` SHALL be a term of
 the `area` facet, and every name in `served_by` SHALL exist in the catalogue. Validation SHALL fail otherwise.
 
 #### Scenario: Adding a use case
@@ -24,6 +21,14 @@ the `area` facet, and every name in `served_by` SHALL exist in the catalogue. Va
 
 - **WHEN** a use case's `served_by.skills` names `offer-writer` and no such skill exists
 - **THEN** validation fails, naming the use case and the unknown skill
+
+### Requirement: A use-case body follows the template
+
+Each use case the catalogue serves SHALL have a body holding every section of
+`docs/development/use-case-template.md` in its order: Brief Description, Stakeholders and Interests,
+Preconditions, Minimal Guarantees, Main Success Scenario, Extensions, Out of Scope, Artefacts,
+Evidence, Feedback Loop, Slices and Open Points (the last opening with a confidence rating).
+Validation SHALL fail otherwise.
 
 #### Scenario: A use case without its evidence
 
@@ -47,8 +52,7 @@ A resource used by more than one skill SHALL live in a foundation skill that hol
 method, placed in a bundle that every bundle using it
 contains or requires. No file under `skills/<a>/` SHALL link to a path under `skills/<b>/`; a skill
 SHALL cite another skill by name. A workflow file is an asset of its host skill under
-`assets/workflows/` and SHALL name other skills only by name. A mod SHALL read a skill asset only
-through the links `make bundles` renders into its bundle, never through a path into another bundle.
+`assets/workflows/` and SHALL name other skills only by name.
 
 #### Scenario: A cross-skill path
 
@@ -59,6 +63,11 @@ through the links `make bundles` renders into its bundle, never through a path i
 
 - **WHEN** a user installs only `meaningfy-core`
 - **THEN** every resource that `explanatory-writing` cites is installed with it
+
+### Requirement: A mod reads skill assets through its bundle's links
+
+A mod SHALL read a skill asset only
+through the links `make bundles` renders into its bundle, never through a path into another bundle.
 
 #### Scenario: The mod reads a workflow file
 

@@ -1,0 +1,171 @@
+{
+ "sentences": [
+  {
+   "text": "A vault project from charter to archive: the charter gate on creation, one-project session start, capture that keeps hedges and never invents, and closing with an archive move only after a yes.",
+   "in_body": false
+  },
+  {
+   "text": "The `vault-project` skill SHALL, on `new`, confirm the project name, ask the five charter questions (what it is in one sentence, why it matters, what done looks like, which objective it advances, what would make the owner stop), and create `01 Projects/YYYY-MM-DD Name/` with the five standing files `vault-conventions` defines.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL NOT create the folder when the owner cannot state a done that a third person could check; it SHALL offer a note in `02 Ideas/` instead.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL NOT create any other folder, and SHALL create `vault-files/<project folder>/` only when the first binary arrives.",
+   "in_body": true
+  },
+  {
+   "text": "the owner answers all five charter questions and confirms the name",
+   "in_body": false
+  },
+  {
+   "text": "the project folder holds the five standing files and `index.md` answers all five questions",
+   "in_body": false
+  },
+  {
+   "text": "the owner cannot say what done looks like",
+   "in_body": false
+  },
+  {
+   "text": "no project folder exists afterwards, and a note in `02 Ideas/` is offered",
+   "in_body": false
+  },
+  {
+   "text": "The `vault-project` skill SHALL, on `close`, append a final dated entry to `sessions.md`, set `status` to `done` or `dropped` as the owner states, and propose moving the project folder to `06 Archive/`.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL move the folder only after the owner's explicit yes, and only through the external Obsidian CLI so that every wikilink follows the move.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL warn, before asking, that archiving takes the project's notes out of the company memory at the next ingestion run.",
+   "in_body": true
+  },
+  {
+   "text": "the owner closes a project and answers no to the move",
+   "in_body": false
+  },
+  {
+   "text": "`status` and the final entry are written, and the folder stays in `01 Projects/`",
+   "in_body": false
+  },
+  {
+   "text": "The `vault-resume` skill SHALL take a project name and read that project's `index.md`, the most recent entries of `sessions.md`, `decisions.md` and `tasks.md`, then make at most one memory recall whose query holds only the project name.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL read no other project, and SHALL summarise status, open tasks, recent decisions and the next step recorded in the last session.",
+   "in_body": true
+  },
+  {
+   "text": "the owner runs `vault-resume` for a project",
+   "in_body": false
+  },
+  {
+   "text": "the summary covers only that project's status, open tasks and recent decisions",
+   "in_body": false
+  },
+  {
+   "text": "the name matches more than one project folder",
+   "in_body": false
+  },
+  {
+   "text": "the skill lists the matches with their status and last session date, asks, and reads nothing else until the owner chooses",
+   "in_body": false
+  },
+  {
+   "text": "The `vault-capture` skill SHALL take a project name and a source (raw notes the owner pastes, or the current session) and file their signal into that project's files: one dated entry in `sessions.md` (extending today's entry when one exists), `tasks.md`, `decisions.md` only for points actually decided, `index.md` for status and people, and `resources.md` for new files.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL keep the owner's hedges (an undecided point is filed as undecided), turn relative dates into concrete dates, and ask for a summary of anything done outside the session.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL NOT invent substance, create a project as a side effect, restructure a file, or call `remember`.",
+   "in_body": true
+  },
+  {
+   "text": "For the notes of a single meeting it SHALL also write a `kind: meeting` note in the project folder and link it from the session entry.",
+   "in_body": true
+  },
+  {
+   "text": "the notes say a decision is still open",
+   "in_body": false
+  },
+  {
+   "text": "`decisions.md` gains no row, and `sessions.md` records the point as open",
+   "in_body": false
+  },
+  {
+   "text": "a session decided X and rejected Y",
+   "in_body": false
+  },
+  {
+   "text": "`decisions.md` records both with their rationale, and `sessions.md` has one new dated entry",
+   "in_body": false
+  },
+  {
+   "text": "the named project does not exist",
+   "in_body": false
+  },
+  {
+   "text": "nothing is written, and `vault-project new` is offered",
+   "in_body": false
+  },
+  {
+   "text": "`vault-project`, `vault-resume`, `vault-capture` and `vault-planning` SHALL resolve and list projects by the project-homes rule in `vault-conventions`, covering both `01 Projects/` and `07 Perso/`.",
+   "in_body": true
+  },
+  {
+   "text": "`vault-project new` SHALL ask whether the project is personal and, if so, create it in `07 Perso/` with `private: true` on every file.",
+   "in_body": true
+  },
+  {
+   "text": "`vault-project close` SHALL find the project in either home and move it to `06 Archive/` by the procedure in `vault-conventions` (Moving and deleting), after the owner's yes.",
+   "in_body": true
+  },
+  {
+   "text": "`vault-capture` SHALL file a project's non-standing notes into its `artefacts/`.",
+   "in_body": true
+  },
+  {
+   "text": "the owner runs `vault-project new` and answers that the project is personal",
+   "in_body": false
+  },
+  {
+   "text": "the folder is created in `07 Perso/` with its five standing files, each carrying `private: true`, and no `artefacts/` folder yet",
+   "in_body": false
+  },
+  {
+   "text": "`vault-planning` runs a weekly review while one active project is in `07 Perso/`",
+   "in_body": false
+  },
+  {
+   "text": "that project appears in the sweep of active projects",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "A project starts only with a falsifiable done",
+  "Closing a project archives it only after a yes",
+  "Resuming a project reads one project only",
+  "Capture files signal and never invents it",
+  "Project skills resolve projects by the shared rule"
+ ],
+ "scenarios": [
+  "A new project is complete",
+  "No project without a falsifiable done",
+  "The owner declines the archive move",
+  "Context for one project",
+  "An ambiguous project name",
+  "An open decision stays open",
+  "A session decided one option and rejected another",
+  "No project matches",
+  "A personal project is created",
+  "The weekly review sees personal projects"
+ ]
+}

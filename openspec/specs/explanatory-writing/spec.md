@@ -13,11 +13,7 @@ SHALL ship for clear explanatory writing and what stays deferred to a future cor
 The catalogue SHALL provide a `explanatory-writing` skill in `meaningfy-core` that owns the
 topic-independent craft of explanatory prose — one controlling metaphor, concrete-beside-abstract,
 self-answered question pivots, short declaratives, direct address, coin-and-explain, and a confident
-grounded close. It SHALL carry a **Diátaxis fit-map** (Explanation = home, Tutorial = partial,
-How-to / Reference = off), an **8-axis voice schema**, a **knob-gate of positive defaults**, a
-**variant-batch self-check**, and a **boundary** section with a precedence rule and a worked routing
-trace. It SHALL NOT own document structure (`executive-communication`), doc placement
-(`technical-writing`), or the clarity check (`clarity-gate`).
+grounded close.
 
 #### Scenario: Craft is offered for an Explanation page but declined for Reference
 
@@ -25,6 +21,14 @@ trace. It SHALL NOT own document structure (`executive-communication`), doc plac
 - **THEN** the skill applies the craft moves under the knob defaults
 - **WHEN** a drafting request is Reference or How-to
 - **THEN** the fit-map declines and points back to `technical-writing` / how-to form
+
+### Requirement: The explanatory-writing skill states its parts and limits
+
+It SHALL carry a **Diátaxis fit-map** (Explanation = home, Tutorial = partial,
+How-to / Reference = off), an **8-axis voice schema**, a **knob-gate of positive defaults**, a
+**variant-batch self-check**, and a **boundary** section with a precedence rule and a worked routing
+trace. It SHALL NOT own document structure (`executive-communication`), doc placement
+(`technical-writing`), or the clarity check (`clarity-gate`).
 
 #### Scenario: A competing-directive request resolves by precedence
 
@@ -40,10 +44,16 @@ The knob defaults SHALL be cross-linked to their authoritative house sources —
 secondary the Writing-style section of
 [`technical-writing/SKILL.md`](../../../skills/technical-writing/SKILL.md) and
 [`clarity-gate/SKILL.md`](../../../skills/clarity-gate/SKILL.md) — and SHALL NOT restate them.
-`company-voice.md` owns *what the voice is* (including register selection); `explanatory-writing` owns
-*how to execute the craft* within the technical/educational register and introduces no parallel
-register dial. Where a default and its linked source disagree, the linked source SHALL win. Every
-before/after example the skill ships SHALL be vetted against `company-voice.md` and pass `clarity-gate`.
+
+#### Scenario: A knob default points to its house source
+
+- **WHEN** a knob default has an authoritative house source
+- **THEN** it is cross-linked to that source and does not restate it
+
+### Requirement: The house voice and the explanatory craft have separate owners
+
+`company-voice.md` owns *what the voice is* (including register selection); `explanatory-writing` owns *how to execute the craft* within the technical/educational register and introduces no parallel register dial. Where a default and its linked source disagree, the linked source SHALL win.
+Every before/after example the skill ships SHALL be vetted against `company-voice.md` and pass `clarity-gate`.
 
 #### Scenario: A knob default contradicts its linked source
 

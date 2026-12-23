@@ -4,9 +4,7 @@
 
 Each use case the catalogue serves SHALL be one file `architecture/use-cases/<white-name-kebab>/spec.md`, a
 White use case in the Cockburn convention of the `architecture` skill, with one row in `use-cases.csv`
-and its catalogue facts in `catalogue.yaml` beside it. It SHALL also state its Artefacts, Evidence,
-Feedback Loop, Slices and Open Points (the last opening with a confidence rating). Validation SHALL fail
-otherwise.
+and its catalogue facts in `catalogue.yaml` beside it. Validation SHALL fail otherwise.
 
 #### Scenario: Adding a use case
 
@@ -20,10 +18,22 @@ otherwise.
 - **WHEN** a use case's `served_by.skills` names `offer-writer` and no such skill exists
 - **THEN** validation fails, naming the use case and the unknown skill
 
+### Requirement: A use-case body follows the template
+
+A use case file of the catalogue SHALL have the form that the spec `use-case-requirements` and the
+`architecture` skill's reference `use-cases-cockburn.md` state, and `make check-specs` SHALL check it.
+It SHALL also state its Artefacts, Evidence, Feedback Loop, Slices and Open Points (the last opening
+with a confidence rating). Validation SHALL fail otherwise.
+
 #### Scenario: A use case without its evidence
 
 - **WHEN** a use case does not state its Evidence
 - **THEN** validation fails, naming the use case and the missing part
+
+#### Scenario: A scenario without an id
+
+- **WHEN** a scenario of a use case file in the catalogue has no scenario id
+- **THEN** `make check-specs` prints one line naming the file, and exits 1
 
 ### Requirement: The use-case view is generated
 
@@ -101,13 +111,3 @@ exist in the catalogue. Validation SHALL fail otherwise.
 
 - **WHEN** a `catalogue.yaml` names an `area` that `facets.yaml` does not list
 - **THEN** validation fails, naming the use case and the area
-
-### Requirement: Use cases are catalogued one file each, requirement and scenarios
-
-A use case file of the catalogue SHALL have the form that the spec `use-case-requirements` and the
-`architecture` skill's reference `use-cases-cockburn.md` state, and `make check-specs` SHALL check it.
-
-#### Scenario: A scenario without an id
-
-- **WHEN** a scenario of a use case file in the catalogue has no scenario id
-- **THEN** `make check-specs` prints one line naming the file, and exits 1

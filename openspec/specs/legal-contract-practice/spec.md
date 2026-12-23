@@ -34,8 +34,7 @@ Tolic SHALL refuse, returning a decision to the owner: sending, signing or regis
 unless the owner confirms that one action; any Odoo access; editing an Overleaf project other than
 the current contract's; working on HR contracts unless asked, or copying their content elsewhere;
 presenting output as legal advice; and any other action with consequences outside the
-company. He SHALL follow the contract repository's own `AGENTS.md` for its rules, which skillery does
-not restate (DEC-8, DEC-9, DEC-10).
+company.
 
 #### Scenario: Asked to send
 - **WHEN** the owner says "send it to the client" without confirming that action
@@ -44,6 +43,10 @@ not restate (DEC-8, DEC-9, DEC-10).
 #### Scenario: Asked to look up a deal in Odoo
 - **WHEN** a request needs Odoo data
 - **THEN** Tolic does not access Odoo and asks the owner for the values
+
+### Requirement: Tolic follows the contract repository's own rules
+He SHALL follow the contract repository's own `AGENTS.md` for its rules, which skillery does
+not restate (DEC-8, DEC-9, DEC-10).
 
 #### Scenario: No contract material in skillery
 - **WHEN** the `contract-practice` skill, the `lawyer` agent and their tests are read
@@ -65,19 +68,23 @@ repository SHALL add its gates and strict mode with its own workflow file (D-10)
 contract or a revision succeed and fail, the reader's role (opposing counsel) and what that reader
 attacks. The criteria SHALL be stated from the profile in the intake round, and drafting SHALL NOT
 wait for their confirmation; the owner SHALL see them with the draft, and a corrected criterion
-SHALL restart the reads. Before the draft is reported ready for the owner, the opposing-counsel
-reader SHALL read it by the brief of `guardrails` and return an assessment: findings with
-quotations, for the owner and Tolic to judge. A finding on a number, or on a term that changes what
-a party can claim or must do, SHALL become an open point or a point for a qualified lawyer, with
-the reader's quotation, and Tolic SHALL change neither; on any other finding he revises or says why
-not. The reader's report SHALL NOT pass, fail or approve a contract, SHALL NOT be presented as legal
-advice, and SHALL NOT replace the owner's or the lawyer worker's decision. Skillery SHALL hold no
-contract test case or fixture for it. The contract workflow's phases SHALL stay as they are
-(generic-task-test-profiles DEC-1, DEC-5, DEC-11; economy-rules DEC-10).
+SHALL restart the reads.
 
 #### Scenario: Criteria in the intake round
 - **WHEN** the owner asks Tolic to draft a freelance mission contract
 - **THEN** Tolic states the success and failure criteria in the same round as his intake questions, and drafts once the intake answers arrive, without waiting for a confirmation of the criteria
+
+#### Scenario: The owner corrects a criterion
+- **WHEN** the owner, reviewing the draft, corrects a criterion
+- **THEN** Tolic revises the draft and has it read against the corrected criteria, the count of reads starting again
+
+### Requirement: The opposing-counsel read returns findings for the owner and Tolic to judge
+Before the draft is reported ready for the owner, the opposing-counsel reader SHALL
+read it by the brief of `guardrails` and return an assessment: findings with
+quotations, for the owner and Tolic to judge. A finding on a number, or on a term that changes what
+a party can claim or must do, SHALL become an open point or a point for a qualified lawyer, with
+the reader's quotation, and Tolic SHALL change neither; on any other finding he revises or says why
+not.
 
 #### Scenario: A one-sided term
 - **WHEN** the draft lets one party end the contract without cause and the other not, and a criterion says no right is given to one side only
@@ -87,10 +94,19 @@ contract test case or fixture for it. The contract workflow's phases SHALL stay 
 - **WHEN** the reader raises a finding on the criterion "every defined term is defined once" and quotes a term used without a definition
 - **THEN** Tolic adds the definition from the library and has the draft read once more
 
+### Requirement: The reader's report does not decide on a contract
+The reader's report SHALL NOT pass, fail or approve a contract, SHALL NOT be presented as legal
+advice, and SHALL NOT replace the owner's or the lawyer worker's decision. Skillery SHALL hold no
+contract test case or fixture for it.
+
 #### Scenario: The reader finds nothing
 - **WHEN** the reader reports no finding
 - **THEN** Tolic reports the read as done, and the lawyer-review list and the owner's approval of the PR are still required
 
-#### Scenario: The owner corrects a criterion
-- **WHEN** the owner, reviewing the draft, corrects a criterion
-- **THEN** Tolic revises the draft and has it read against the corrected criteria, the count of reads starting again
+### Requirement: The contract workflow's phases are unchanged by the read
+The contract workflow's phases SHALL stay as they are
+(generic-task-test-profiles DEC-1, DEC-5, DEC-11; economy-rules DEC-10).
+
+#### Scenario: The phases after the change
+- **WHEN** the `contract` workflow is read
+- **THEN** its phases are the ones it had, with no phase added for the opposing-counsel read

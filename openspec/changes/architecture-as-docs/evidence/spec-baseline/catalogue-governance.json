@@ -1,0 +1,851 @@
+{
+ "sentences": [
+  {
+   "text": "Govern how the catalogue is organised: skills grouped into role bundles, plus one workflow bundle, with single ownership, a flat skill layout, and external method skills (superpowers) landing in the spine rather than a parallel spec tree.",
+   "in_body": false
+  },
+  {
+   "text": "The durable rules the validator and contributors hold the catalogue to.",
+   "in_body": false
+  },
+  {
+   "text": "The catalogue SHALL group skills, agents and mods into **bundles** declared in `bundles.yaml`: the role bundles (today `meaningfy-core`, `meaningfy-consulting`, `meaningfy-architecture`, `meaningfy-building`), the workflow bundle (`vault-assistant`), which only people who keep a personal vault install, and the Claude Code-only bundle `meaningfy-navigator`.",
+   "in_body": true
+  },
+  {
+   "text": "Every skill SHALL belong to **exactly one** bundle, every agent SHALL belong to **exactly one** bundle, and every mod SHALL belong to **exactly one** bundle, several plain mods and at most one modules mod per bundle (DEC-3).",
+   "in_body": true
+  },
+  {
+   "text": "The disk layout SHALL be flat (`skills/<skill>/`, `agents/<agent>.md`, `mods/<mod>/`); bundle grouping lives only in `bundles.yaml`, and the set of valid bundle names is whatever `bundles.yaml` declares — the validator SHALL NOT pin a second list of names.",
+   "in_body": true
+  },
+  {
+   "text": "the validator runs over `bundles.yaml`",
+   "in_body": false
+  },
+  {
+   "text": "any skill listed under more than one bundle is reported as a placement error",
+   "in_body": false
+  },
+  {
+   "text": "the validator runs over `bundles.yaml` and `agents/`",
+   "in_body": false
+  },
+  {
+   "text": "an agent listed in no bundle, in two bundles, or listed without an `agents/<agent>.md` file is reported as a placement error",
+   "in_body": false
+  },
+  {
+   "text": "the validator runs over `bundles.yaml` and `mods/`",
+   "in_body": false
+  },
+  {
+   "text": "a mod listed in two bundles or a mod listed without a `mods/<mod>/` folder holding the files its kind requires (a plain mod: `hooks.json`; a modules mod: `hooks.json`, `types.d.ts`, `config.json` and `register.tsx`) is reported as a placement error",
+   "in_body": false
+  },
+  {
+   "text": "the validator enumerates `skills/`",
+   "in_body": false
+  },
+  {
+   "text": "each `skills/<skill>/SKILL.md` is discovered and keyed by its directory name",
+   "in_body": false
+  },
+  {
+   "text": "a change adds a bundle entry (e.g. `meaningfy-devops`) to `bundles.yaml`",
+   "in_body": false
+  },
+  {
+   "text": "the validator accepts the bundle name and checks its skills and agents like any other bundle's, with no edit to validator code",
+   "in_body": false
+  },
+  {
+   "text": "a bundle lists two plain mods",
+   "in_body": false
+  },
+  {
+   "text": "`make bundles` renders both hooks files in its `plugin.json`",
+   "in_body": false
+  },
+  {
+   "text": "a bundle listing two modules mods fails `make bundles`",
+   "in_body": false
+  },
+  {
+   "text": "External method skills SHALL NOT create a parallel spec/plan tree; examples are `superpowers` brainstorming / writing-plans / executing-plans, where someone has them installed.",
+   "in_body": true
+  },
+  {
+   "text": "In a spine-wired repo their artifacts SHALL land in `openspec/changes/<id>/`: a brainstorming design feeds the EPIC (`proposal.md`), `writing-plans` is superseded by the PLAN (`design.md` + `tasks.md`), and execution is tracked via `/opsx:apply`.",
+   "in_body": true
+  },
+  {
+   "text": "The catalogue SHALL NOT need them: elicitation is `epic-planning`'s.",
+   "in_body": true
+  },
+  {
+   "text": "a contributor uses `superpowers:brainstorming` in a spine repo",
+   "in_body": false
+  },
+  {
+   "text": "the resulting design is authored as the change's `proposal.md`, not as a separate `docs/superpowers/specs/` file",
+   "in_body": false
+  },
+  {
+   "text": "a person starts `epic-planning` without `superpowers`",
+   "in_body": false
+  },
+  {
+   "text": "the elicitation runs, and the person is not asked to install it",
+   "in_body": false
+  },
+  {
+   "text": "The root `AGENTS.md` SHALL mandate the repo work loop — the change path (EPIC under `openspec/changes/` for a new, renamed, re-bounded or retired skill or agent; a direct PR from a feature branch for a change that moves no boundary), the branch flow (feature branch off `develop`, PR into `develop`), and the Definition of Done — and SHALL route to their substance rather than restate it.",
+   "in_body": true
+  },
+  {
+   "text": "The Definition of Done SHALL exist as exactly one checklist, in `docs/development/README.md` §9; `CONTRIBUTING.md` SHALL link to it and SHALL NOT carry a second checklist.",
+   "in_body": true
+  },
+  {
+   "text": "a contributor looks for what \"done\" means for a skill or agent change",
+   "in_body": false
+  },
+  {
+   "text": "`AGENTS.md` and `CONTRIBUTING.md` both route to `docs/development/README.md` §9, and no other file carries a done or submission checklist for changes to this repository's skills and agents (`docs/practice/ai-coding/` defines the product-project Definition of Done and is out of scope)",
+   "in_body": false
+  },
+  {
+   "text": "the Definition of Done names a command",
+   "in_body": false
+  },
+  {
+   "text": "that command is a `make` target that exists",
+   "in_body": false
+  },
+  {
+   "text": "External skills SHALL be declared as dependencies and linked, not copied into `skills/`; this rule SHALL be stated in `docs/development/governance.md` and checked by the Definition of Done.",
+   "in_body": true
+  },
+  {
+   "text": "A skill adopted into `skills/` from an external source SHALL carry a provenance note (source, commit, licence, date) and SHALL be reviewed in full before any upstream change is pulled.",
+   "in_body": true
+  },
+  {
+   "text": "a reviewer finds a skill under `skills/` whose content originates outside Meaningfy",
+   "in_body": false
+  },
+  {
+   "text": "it carries a provenance note naming source, commit, licence and date, or the review rejects it",
+   "in_body": false
+  },
+  {
+   "text": "Every `agents/<name>.md` SHALL conform to the agent standard in `docs/development/agent-template.md` — its closed frontmatter contract (including a declared `type` of `delegated`, `lead` or `scheduled`), its body cap, its `## Dispatch contract` section with the labels **Input**, **Output**, **Side effects** and **Refuses**, its `## Report` section stating how the agent reports back, and CLI-agnostic body text — and the validator SHALL reject any agent that does not.",
+   "in_body": true
+  },
+  {
+   "text": "The bundle that lists an agent (per \"Skills are organised into role bundles with single ownership\") SHALL also list the agent's primary skill, the first non-namespaced, non-external entry of its `skills:` list.",
+   "in_body": true
+  },
+  {
+   "text": "Each agent SHALL have `tests/features/agents/<name>.feature` containing a Scenario Outline with Examples and a Background that names every entry of the agent's `skills:` list.",
+   "in_body": true
+  },
+  {
+   "text": "Each agent SHALL carry a persona name: its role line reads `You are **<Persona> the <role>**.` and its description starts with the same `<Persona> the <role>`, where `<Persona>` is one capitalised ASCII word; its file and `name` stay the role (named-workers-and-legal DEC-4, D-1).",
+   "in_body": true
+  },
+  {
+   "text": "Every `lead` agent's `tools` list SHALL contain `Agent` (DEC-7, D-2).",
+   "in_body": true
+  },
+  {
+   "text": "the validator reads an agent whose frontmatter has no `type` field",
+   "in_body": false
+  },
+  {
+   "text": "it reports `missing required frontmatter field 'type'` for that agent",
+   "in_body": false
+  },
+  {
+   "text": "an agent's frontmatter carries `bundle: meaningfy-building`",
+   "in_body": false
+  },
+  {
+   "text": "the validator reports that `bundle` is not in the agent contract",
+   "in_body": false
+  },
+  {
+   "text": "an agent declares `type: worker` or `model: claude-opus-4-8`",
+   "in_body": false
+  },
+  {
+   "text": "the validator reports the type as not a known agent type, or the model as not a family alias",
+   "in_body": false
+  },
+  {
+   "text": "an agent's description lacks \"Use when\" or contains an `<example>` block",
+   "in_body": false
+  },
+  {
+   "text": "the validator reports the description defect for that agent",
+   "in_body": false
+  },
+  {
+   "text": "an agent of type `lead` or `scheduled` has a description without \"Not for delegation\"",
+   "in_body": false
+  },
+  {
+   "text": "the validator reports the missing phrase for that agent",
+   "in_body": false
+  },
+  {
+   "text": "an agent body is one line longer than the validator's agent body cap",
+   "in_body": false
+  },
+  {
+   "text": "the validator reports the body as over the cap, and a body exactly at the cap passes",
+   "in_body": false
+  },
+  {
+   "text": "an agent has no `## Dispatch contract` section, or the section lacks `**Refuses:**`",
+   "in_body": false
+  },
+  {
+   "text": "the validator names the missing section or label",
+   "in_body": false
+  },
+  {
+   "text": "an agent body has no `## Report` section",
+   "in_body": false
+  },
+  {
+   "text": "the validator reports the missing section for that agent",
+   "in_body": false
+  },
+  {
+   "text": "an agent body contains `.claude/memory/`",
+   "in_body": false
+  },
+  {
+   "text": "the validator reports the CLI-specific reference for that agent",
+   "in_body": false
+  },
+  {
+   "text": "`code-reviewer` (primary skill `meaningfy-code-review`) is listed in a bundle that does not list `meaningfy-code-review`",
+   "in_body": false
+  },
+  {
+   "text": "the validator reports the bundle and the primary skill it lacks",
+   "in_body": false
+  },
+  {
+   "text": "an agent has no feature file, or its feature file has no Scenario Outline with Examples, or its Background omits one of the agent's skills",
+   "in_body": false
+  },
+  {
+   "text": "the validator names the agent and the missing element",
+   "in_body": false
+  },
+  {
+   "text": "an agent's role line reads `You are the **Lawyer**.`, or its persona is `Ionuț`, or its description does not start with the persona phrase of its role line",
+   "in_body": false
+  },
+  {
+   "text": "the validator names the agent and the persona defect",
+   "in_body": false
+  },
+  {
+   "text": "an agent of type `lead` has a `tools` list without `Agent`",
+   "in_body": false
+  },
+  {
+   "text": "the validator reports that a lead agent's tools must include `Agent`",
+   "in_body": false
+  },
+  {
+   "text": "the validator runs over the repository",
+   "in_body": false
+  },
+  {
+   "text": "every agent in `agents/` produces no agent-standard errors",
+   "in_body": false
+  },
+  {
+   "text": "For every pair of skills whose triggers are known to collide, `tests/trigger_probes.yaml` SHALL hold a near-miss probe: a phrase that sounds like one skill, whose `expect` names the skill that should fire, and whose `near_miss_of` names the skill that should not.",
+   "in_body": true
+  },
+  {
+   "text": "Every `near_miss_of` SHALL name a real skill.",
+   "in_body": true
+  },
+  {
+   "text": "the probe \"explain how the bundle generator works\" is read",
+   "in_body": false
+  },
+  {
+   "text": "it expects `technical-writing` and names `explanatory-writing` in `near_miss_of`",
+   "in_body": false
+  },
+  {
+   "text": "Repo documentation outside `skills/` SHALL state each fact in one place and link to it elsewhere.",
+   "in_body": true
+  },
+  {
+   "text": "A documentation edit SHALL NOT increase the total length of the documents it touches unless it adds a fact that had no home.",
+   "in_body": true
+  },
+  {
+   "text": "the same setup step is written out in two documents",
+   "in_body": false
+  },
+  {
+   "text": "one keeps it and the other links to it",
+   "in_body": false
+  },
+  {
+   "text": "Every `skills/<name>/SKILL.md` frontmatter SHALL use only the top-level keys of the agentskills.io specification (`name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`) or a key on the recorded Claude-only list (`argument-hint`, `disable-model-invocation`), and every `metadata` value SHALL be a string.",
+   "in_body": true
+  },
+  {
+   "text": "A description longer than 1,024 characters SHALL fail validation, for a `procedure` skill too; listed skills are held to the lower caps of `skill-listing-budget`.",
+   "in_body": true
+  },
+  {
+   "text": "`SKILL.md` bodies over 500 lines or about 5,000 tokens SHALL be reported as advisory notes.",
+   "in_body": true
+  },
+  {
+   "text": "a skill's frontmatter has `version: 1.2.0` as a top-level key",
+   "in_body": false
+  },
+  {
+   "text": "validation fails and names the key, and `metadata.version` is accepted instead",
+   "in_body": false
+  },
+  {
+   "text": "a skill description has 1,025 characters",
+   "in_body": false
+  },
+  {
+   "text": "validation fails for that skill",
+   "in_body": false
+  },
+  {
+   "text": "a `SKILL.md` body has 520 lines",
+   "in_body": false
+  },
+  {
+   "text": "validation passes and the advisory notes list the skill",
+   "in_body": false
+  },
+  {
+   "text": "Step-by-step authoring guidance for this repository SHALL live in `docs/development/creating-skills.md` as Meaningfy deltas plus citations of the adopted methods.",
+   "in_body": true
+  },
+  {
+   "text": "`CONTRIBUTING.md` SHALL be a short entry page that links to that guide and to the Definition of Done.",
+   "in_body": true
+  },
+  {
+   "text": "`docs/development/agent-skills-spec.md` SHALL cite the agentskills.io specification and carry only skillery's field notes.",
+   "in_body": true
+  },
+  {
+   "text": "a contributor reads `CONTRIBUTING.md`",
+   "in_body": false
+  },
+  {
+   "text": "it links to `docs/development/creating-skills.md` and to `docs/development/README.md` §9, and holds no authoring steps of its own",
+   "in_body": false
+  },
+  {
+   "text": "`AGENTS.md` or the Definition of Done describes a skill's boundary and related skills",
+   "in_body": false
+  },
+  {
+   "text": "it names the body section `## Boundary & Related Skills`, not frontmatter keys",
+   "in_body": false
+  },
+  {
+   "text": "A bundle in `bundles.yaml` SHALL list, under `requires:`, every other bundle that one of its skills depends on; `meaningfy-core` is implicit and SHALL NOT be listed.",
+   "in_body": true
+  },
+  {
+   "text": "`meaningfy-core` SHALL require no bundle, and the requirement graph SHALL be acyclic.",
+   "in_body": true
+  },
+  {
+   "text": "Every \"depends on\" edge between skills (a skill named on another skill's `**Delegates:**` line) that crosses bundles SHALL point into `meaningfy-core` or into a required bundle.",
+   "in_body": true
+  },
+  {
+   "text": "A hand-off that would break one of these rules SHALL be reworded as \"related\" or the skill moved; a requirement SHALL NOT be added to hide a cycle.",
+   "in_body": true
+  },
+  {
+   "text": "a skill in `meaningfy-consulting` names a `meaningfy-building` skill on its `**Delegates:**` line and `meaningfy-consulting` does not require `meaningfy-building`",
+   "in_body": false
+  },
+  {
+   "text": "validation fails, naming the edge and the missing requirement",
+   "in_body": false
+  },
+  {
+   "text": "`meaningfy-building` requires `meaningfy-architecture` and `meaningfy-architecture` requires `meaningfy-building`",
+   "in_body": false
+  },
+  {
+   "text": "validation fails and names the cycle",
+   "in_body": false
+  },
+  {
+   "text": "a `meaningfy-core` skill names a skill of another bundle on its `**Delegates:**` line",
+   "in_body": false
+  },
+  {
+   "text": "validation fails, because `meaningfy-core` requires nothing",
+   "in_body": false
+  },
+  {
+   "text": "The skillery development method SHALL have one home, `docs/development/`, covering how to build skills and agents, governance, the catalogue model and how to work in this repository; its entry point is `docs/development/README.md`.",
+   "in_body": true
+  },
+  {
+   "text": "`AGENTS.md`, the README's Develop door and `CONTRIBUTING.md` SHALL point to that entry point and restate nothing.",
+   "in_body": true
+  },
+  {
+   "text": "The method SHALL NOT be a skill, SHALL be in no bundle and SHALL never be installed.",
+   "in_body": true
+  },
+  {
+   "text": "a contributor follows the Develop door of the README or the pointer in `AGENTS.md`",
+   "in_body": false
+  },
+  {
+   "text": "they reach `docs/development/README.md`, which lists the authoring guide, the templates, governance and the catalogue model in the same folder",
+   "in_body": false
+  },
+  {
+   "text": "No link in a skill's files SHALL resolve outside that skill's folder: an installed skill has only its own folder.",
+   "in_body": true
+  },
+  {
+   "text": "A skill SHALL state a fact itself or name the skill that owns it.",
+   "in_body": true
+  },
+  {
+   "text": "Validation SHALL fail otherwise.",
+   "in_body": true
+  },
+  {
+   "text": "a skill's file links to `../../docs/<page>.md`",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the file and the link",
+   "in_body": false
+  },
+  {
+   "text": "The repository's top level SHALL hold only the folders `skills/`, `agents/`, `mods/`, `quality/`, `use-cases/`, `openspec/`, `docs/`, `tools/`, `tests/`, `.github/` and `.claude-plugin/`, besides root files, hidden tool folders and the generated, committed `bundles/`.",
+   "in_body": true
+  },
+  {
+   "text": "Validation SHALL fail otherwise (harden-checks-and-tests DEC-4).",
+   "in_body": true
+  },
+  {
+   "text": "a change adds a top-level folder outside that list",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the folder and the allowed list",
+   "in_body": false
+  },
+  {
+   "text": "the repository holds `mods/navigator/`",
+   "in_body": false
+  },
+  {
+   "text": "the top-level folder check passes",
+   "in_body": false
+  },
+  {
+   "text": "the repository holds `quality/semgrep/`",
+   "in_body": false
+  },
+  {
+   "text": "the top-level folder check passes",
+   "in_body": false
+  },
+  {
+   "text": "A scheduled task SHALL invoke the agent's primary skill with a run type where a runtime loads skills but not agent files (Claude Desktop scheduled tasks, gap G-4); the agent file SHALL remain the CLI entry point, and both paths SHALL produce the same run note.",
+   "in_body": true
+  },
+  {
+   "text": "the Desktop task prompt says \"run sales-operations, run type close day\"",
+   "in_body": false
+  },
+  {
+   "text": "the run follows the same contract as `sales-agent` started from the CLI with \"close day\"",
+   "in_body": false
+  },
+  {
+   "text": "The catalogue SHALL have a fifth artifact type, **Mod**, home `mods/<name>/`: a Claude Code hooks module that observes session events, displays state and runs commands a person could type.",
+   "in_body": true
+  },
+  {
+   "text": "A mod SHALL carry no method: no rule text, threshold or phase list that a skill owns; it SHALL read such facts from skill assets (DEC-2, DEC-6).",
+   "in_body": true
+  },
+  {
+   "text": "`docs/development/governance.md` and the `AGENTS.md` type table SHALL list the type and its rule.",
+   "in_body": true
+  },
+  {
+   "text": "a review finds a context-use percentage written as a literal in `mods/navigator/`",
+   "in_body": false
+  },
+  {
+   "text": "it is a finding, and the number moves to the `guardrails` data file the mod reads",
+   "in_body": false
+  },
+  {
+   "text": "`AGENTS.md` and `project-setup`'s agentic `AGENTS.md` template SHALL mandate that every activity states how it succeeds and how it fails before the work, and SHALL route to `test-strategy` for the method, without restating it (test-strategy DEC-2).",
+   "in_body": true
+  },
+  {
+   "text": "`project-setup` scaffolds a project",
+   "in_body": false
+  },
+  {
+   "text": "its `AGENTS.md` carries the mandate and a route to `test-strategy`, and no copy of the questions or the stances",
+   "in_body": false
+  },
+  {
+   "text": "The agentic `AGENTS.md` template of `project-setup` SHALL carry a habits block of four lines under Working conventions (never poll; edit files with the edit tool and not a shell or script, a pipe filtering command output allowed and generated files written only by their generator (D-31); read a range when it is known; read several known files in one call) and one line pointing to the tool table in `guardrails`.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL NOT carry its own tool rules or the word \"mandatory\" for code tools.",
+   "in_body": true
+  },
+  {
+   "text": "The template SHALL state a size budget for `AGENTS.md` once, in a comment on its first line (`<!-- size budget: 12000 characters -->`), and a lint check SHALL fail when this repository's `AGENTS.md` or the template, measured without that comment, is larger.",
+   "in_body": true
+  },
+  {
+   "text": "`CLAUDE.md` SHALL keep only what is Claude-only and point to the table (DEC-8, DEC-12, D-13, D-14).",
+   "in_body": true
+  },
+  {
+   "text": "a project is scaffolded from the template",
+   "in_body": false
+  },
+  {
+   "text": "its `AGENTS.md` holds the four habit lines, the table pointer and the budget comment",
+   "in_body": false
+  },
+  {
+   "text": "`AGENTS.md` is larger than the budget",
+   "in_body": false
+  },
+  {
+   "text": "the lint check fails and the fix is to cut prose, not to raise the figure in the same change",
+   "in_body": false
+  },
+  {
+   "text": "a contributor looks for the tools to use for an activity in the template",
+   "in_body": false
+  },
+  {
+   "text": "it holds a pointer to the table in `guardrails` and no tool list of its own",
+   "in_body": false
+  },
+  {
+   "text": "The instruction template and this repository's `AGENTS.md` SHALL say, the latter in its GitNexus block between its markers, that the code index and the impact check run once at the start of a piece of work (a stage, or a task worked alone), the impact on each task's symbols before its brief, and the change check once before that piece's last commit, both by the lead; that a session without a lead runs the impact check once before its first edit and the change check once before its commit, and brings a HIGH or CRITICAL result to the developer; and SHALL NOT say \"before every edit\", \"before every commit\" or \"per lens\".",
+   "in_body": true
+  },
+  {
+   "text": "The implementer and the reviewer SHALL run neither and SHALL take the impact result from the brief; a HIGH or CRITICAL impact result SHALL reach the developer through the lead before the brief.",
+   "in_body": true
+  },
+  {
+   "text": "The repository SHALL re-index with `npx gitnexus analyze --skip-agents-md` so that the edited block stays, and the template's re-index line SHALL name that full command (DEC-11, D-7).",
+   "in_body": true
+  },
+  {
+   "text": "a single session makes a direct-PR fix with no lead",
+   "in_body": false
+  },
+  {
+   "text": "it runs the impact check once before its first edit and the change check once before its commit, and brings a HIGH or CRITICAL result to the developer",
+   "in_body": false
+  },
+  {
+   "text": "the lead briefs a builder for a task",
+   "in_body": false
+  },
+  {
+   "text": "the impact check has run once on the task's symbols at the stage's start, at most ten lines of its result are in the brief, and the builder runs none",
+   "in_body": false
+  },
+  {
+   "text": "the impact check on a task's symbols returns HIGH or CRITICAL",
+   "in_body": false
+  },
+  {
+   "text": "the lead brings it to the developer before the brief",
+   "in_body": false
+  },
+  {
+   "text": "the `team-lead` agent is read",
+   "in_body": false
+  },
+  {
+   "text": "its `tools:` list carries `mcp__gitnexus__*` and `ToolSearch`, so the lead can run the checks at the two points, and its description is unchanged",
+   "in_body": false
+  },
+  {
+   "text": "the repository is re-indexed with `--skip-agents-md`",
+   "in_body": false
+  },
+  {
+   "text": "the GitNexus block still says the two points of a piece of work",
+   "in_body": false
+  },
+  {
+   "text": "the lead prepares the stage's last commit before its pull request",
+   "in_body": false
+  },
+  {
+   "text": "the index, the change check and the impact check have run once since the stage's tasks were built, and no reviewer ran an impact check of its own",
+   "in_body": false
+  },
+  {
+   "text": "An agent whose `skills:` list holds no local skill (none un-namespaced and not external) SHALL have no primary skill; the validator SHALL place it by `bundles.yaml` alone and SHALL still reject it in zero or several bundles or without its file (D-25).",
+   "in_body": true
+  },
+  {
+   "text": "`implementer` lists only `superpowers:test-driven-development` under `skills:`",
+   "in_body": false
+  },
+  {
+   "text": "the bundle check reports no missing primary skill and still checks that the agent is in exactly one bundle",
+   "in_body": false
+  },
+  {
+   "text": "The catalogue SHALL have a sixth artifact type, **Quality check**, home `quality/`: an executable rule file or a tool configuration that projects fetch and run.",
+   "in_body": true
+  },
+  {
+   "text": "A quality check SHALL carry no rule text of its own: what it enforces and why SHALL stay with the skill that owns the rule, and the check SHALL name that owner.",
+   "in_body": true
+  },
+  {
+   "text": "`docs/development/governance.md`, the `AGENTS.md` type table and `CLAUDE.md` SHALL name six types (harden-checks-and-tests DEC-4, design D-36).",
+   "in_body": true
+  },
+  {
+   "text": "a review finds a rule file under `quality/` whose message restates a catalogue entry's text instead of citing its id",
+   "in_body": false
+  },
+  {
+   "text": "it is a finding, and the message is cut to the entry id and a one-line pointer",
+   "in_body": false
+  },
+  {
+   "text": "`meaningfy-core` SHALL hold `test-driven-development`, `systematic-debugging` and `verification-before-completion`, each with a body of at most 80 lines in our own words and a provenance note that names the upstream source, version, licence and date.",
+   "in_body": true
+  },
+  {
+   "text": "A rule that a catalogue skill already owns SHALL be named, not restated (DEC-10, D-5).",
+   "in_body": true
+  },
+  {
+   "text": "an `implementer` starts a task on a machine without `superpowers`",
+   "in_body": false
+  },
+  {
+   "text": "`test-driven-development` loads from `meaningfy-core`",
+   "in_body": false
+  },
+  {
+   "text": "a reader looks in `verification-before-completion` for which check answers which question",
+   "in_body": false
+  },
+  {
+   "text": "it names `test-strategy` and gives no rule of its own",
+   "in_body": false
+  },
+  {
+   "text": "The development method SHALL require that a change to a skill names its `metadata.type` before the edit and stays inside what that type holds (`requirements.yaml` `holds`): a methodology fix changes its workflow or phase prose; a practice fix its procedure or examples, a client-domain fact going to a reference file; a policy fix a rule, its id and enforcement home; a template fix the copied file (skill-types DEC-10).",
+   "in_body": true
+  },
+  {
+   "text": "a fix to a `practice` skill would add a fact about one client domain to its `SKILL.md`",
+   "in_body": false
+  },
+  {
+   "text": "the fact goes in a reference file or a profile instead",
+   "in_body": false
+  },
+  {
+   "text": "a contributor prepares a fix to `writing-antipatterns`",
+   "in_body": false
+  },
+  {
+   "text": "its frontmatter states `type: policy`, so the fix adds or changes a rule with an id and an enforcement home",
+   "in_body": false
+  },
+  {
+   "text": "Every non-core bundle's generated `.claude-plugin/plugin.json` SHALL carry `dependencies`: `meaningfy-core@<marketplace>` first, then each bundle of its `requires` in file order, in the same form, with no version range; `meaningfy-core`'s manifest SHALL carry none.",
+   "in_body": true
+  },
+  {
+   "text": "A manifest that differs from its rendering SHALL fail the bundle gate (BU-2, DEC-19).",
+   "in_body": true
+  },
+  {
+   "text": "`make bundles` renders `meaningfy-building`, which requires `meaningfy-architecture`",
+   "in_body": false
+  },
+  {
+   "text": "its manifest's `dependencies` is `[\"meaningfy-core@meaningfy-skillery\", \"meaningfy-architecture@meaningfy-skillery\"]`",
+   "in_body": false
+  },
+  {
+   "text": "`make bundles` renders `meaningfy-sales`, which requires `meaningfy-consulting`",
+   "in_body": false
+  },
+  {
+   "text": "its plugin manifest declares `meaningfy-core` and `meaningfy-consulting` as dependencies, while `bundles.yaml` still lists only `meaningfy-consulting`",
+   "in_body": false
+  },
+  {
+   "text": "a contributor removes an entry from a generated manifest by hand",
+   "in_body": false
+  },
+  {
+   "text": "validation fails with \"is stale — run make bundles\"",
+   "in_body": false
+  },
+  {
+   "text": "the maintainer runs `claude plugin validate bundles/<bundle>` for each of the 9 bundles after `make bundles`",
+   "in_body": false
+  },
+  {
+   "text": "each run passes with no warning on `dependencies` and the key is kept; a warning or a stripped key stops the delivery stage for the owner's decision",
+   "in_body": false
+  },
+  {
+   "text": "the maintainer installs `meaningfy-sales@meaningfy-skillery` from the repository as a local marketplace into an empty Claude configuration folder",
+   "in_body": false
+  },
+  {
+   "text": "`claude plugin list` shows `meaningfy-sales`, `meaningfy-core` and `meaningfy-consulting`; otherwise the delivery stage stops for the owner's decision",
+   "in_body": false
+  },
+  {
+   "text": "the owner installs a non-core bundle with its rendered `dependencies` and opens the synced copy in the desktop app before the release",
+   "in_body": false
+  },
+  {
+   "text": "the bundle, `meaningfy-core` and each required bundle are enabled there; otherwise the release waits for the owner's decision",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "Skills are organised into role bundles with single ownership",
+  "External method skills land in the spine",
+  "The repo work loop and the done-checklist are normative",
+  "External skills are referenced, vendored only with provenance",
+  "Agents conform to the agent authoring standard",
+  "Colliding triggers are proven by near-miss probes",
+  "Repo documentation states each fact once",
+  "Skill frontmatter follows the Agent Skills specification",
+  "Authoring guidance has one home",
+  "Bundles declare the bundles they require",
+  "The development method has one home",
+  "An installed skill links nothing outside its own folder",
+  "Only the agreed top-level folders exist",
+  "A scheduled agent runs from its primary skill where agents cannot load",
+  "A mod observes, displays and calls commands",
+  "The bindings mandate the founding principle",
+  "The instruction template carries the habits and a size budget",
+  "Code checks run once per task",
+  "An agent without a local skill has no primary skill",
+  "A quality check is an executable rule and carries no rule text",
+  "Three disciplines ship as our own wrappers",
+  "A skill fix names its type",
+  "Required bundles are rendered into the installed manifest"
+ ],
+ "scenarios": [
+  "A skill registered in two bundles is rejected",
+  "An agent outside exactly one bundle is rejected",
+  "A mod outside exactly one bundle is rejected",
+  "A flat skill directory is discovered",
+  "A new bundle needs no validator change",
+  "A bundle lists several mods",
+  "A brainstorming design is shaped as the EPIC",
+  "Nothing external is installed",
+  "One checklist",
+  "The checklist matches the tooling",
+  "A vendored skill carries provenance",
+  "An agent without a declared type is rejected",
+  "A bundle field in agent frontmatter is rejected",
+  "An unknown type or a pinned model name is rejected",
+  "A description that does not say when to use the agent is rejected",
+  "A lead or scheduled agent that invites delegation is rejected",
+  "A body over the cap is rejected",
+  "A missing dispatch-contract part is rejected",
+  "An agent without a report section is rejected",
+  "A CLI-specific path in an agent body is rejected",
+  "An agent in a bundle without its primary skill is rejected",
+  "An agent without its Gherkin scenarios is rejected",
+  "An agent without a persona name is rejected",
+  "A lead that cannot delegate is rejected",
+  "The catalogue's own agents conform",
+  "A near-miss probe names its neighbour",
+  "A fact restated in two documents",
+  "A skill declares a version at the top level",
+  "A description is too long",
+  "A long body is reported",
+  "A contributor opens CONTRIBUTING.md",
+  "Boundary and related skills are described correctly",
+  "An undeclared cross-bundle dependency",
+  "A cycle between bundles",
+  "Core depends outward",
+  "A contributor looks for how to write a skill",
+  "A skill links into the repository's docs",
+  "A new top-level folder appears",
+  "The mods folder",
+  "The quality folder",
+  "A Desktop scheduled task runs the sales close day",
+  "A threshold written into a mod",
+  "A new project's binding",
+  "A project is scaffolded",
+  "A binding over budget",
+  "The template and the table",
+  "A session without a lead",
+  "A task is briefed",
+  "A HIGH impact result",
+  "The lead can run the checks",
+  "A re-index",
+  "A stage ends",
+  "The implementer preloads only an external skill",
+  "A Semgrep rule that explains its own standard",
+  "The agents find the discipline without superpowers",
+  "What a check covers",
+  "A practice receives a domain fact",
+  "A contributor fixes a policy",
+  "A bundle with requirements",
+  "Core is rendered explicitly",
+  "A hand-edited manifest",
+  "claude plugin validate accepts `dependencies` (@manual)",
+  "A throw-away install pulls the dependencies (@manual)",
+  "A synced copy keeps the bundle enabled (@manual)"
+ ]
+}

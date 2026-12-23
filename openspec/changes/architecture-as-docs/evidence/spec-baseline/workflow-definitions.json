@@ -1,0 +1,1028 @@
+{
+ "sentences": [
+  {
+   "text": "How the workflows navigator follows are defined: data files that name phases, owning skills, expected skills, gates and variants, shipped by the skill that owns each process and overridable per repository.",
+   "in_body": false
+  },
+  {
+   "text": "Archived from the `navigator` change (2026-11-09).",
+   "in_body": false
+  },
+  {
+   "text": "A workflow file SHALL list phases, the owning skill of each phase, the skills expected to run, the gates and, where it applies, the review set per appetite, naming skills and agents only by name; it SHALL NOT restate rule text a skill owns (DEC-1); the review set of the build-tier file is owned by that file itself.",
+   "in_body": true
+  },
+  {
+   "text": "Every skill or agent a default workflow file names SHALL exist in the catalogue or appear in the `skills:` list of a `dependencies.yaml` entry, checked by `make validate` (DEC-14).",
+   "in_body": true
+  },
+  {
+   "text": "a default workflow file names `epic-deliverie`",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the file and the unknown name",
+   "in_body": false
+  },
+  {
+   "text": "The nine default workflow files SHALL live in one host skill each: epic-shaping in `epic-planning`, epic-delivery (with the brownfield variant) in `epic-delivery`, architecting in `architecture`, modelling in `conceptual-modelling`, release in `meaningfy-release`, DevOps (with interactive intervention, incident, check-up and unattended variants) in `infrastructure-operations`, sales in `sales-operations`, documentation in `technical-writing` (DEC-13, DEC-8; lean-delivery DEC-9), and contract in `contract-practice` (named-workers-and-legal D-10).",
+   "in_body": true
+  },
+  {
+   "text": "Each host skill SHALL point to its file.",
+   "in_body": true
+  },
+  {
+   "text": "A skill that hosts a workflow is an activity skill; any other skill is a know-how skill (named-workers-and-legal DEC-3).",
+   "in_body": true
+  },
+  {
+   "text": "a contributor looks for the DevOps phases the navigator uses",
+   "in_body": false
+  },
+  {
+   "text": "`infrastructure-operations` points to its workflow file, which names `service-reliability` for incidents and unattended operations",
+   "in_body": false
+  },
+  {
+   "text": "a contributor looks for the shaping phases the navigator uses",
+   "in_body": false
+  },
+  {
+   "text": "`epic-planning` points to its workflow file, and `epic-delivery`'s file no longer holds them",
+   "in_body": false
+  },
+  {
+   "text": "a contributor looks for the modelling phases the navigator uses",
+   "in_body": false
+  },
+  {
+   "text": "`conceptual-modelling` points to its workflow file, and `architecture`'s file no longer holds them",
+   "in_body": false
+  },
+  {
+   "text": "a contributor looks for the docs-stage phases the navigator uses",
+   "in_body": false
+  },
+  {
+   "text": "`technical-writing` points to its workflow file, whose phases are inventory, write, verify, cold-read and publish",
+   "in_body": false
+  },
+  {
+   "text": "a contributor looks for the contract phases the navigator uses",
+   "in_body": false
+  },
+  {
+   "text": "`contract-practice` points to its workflow file, whose phases are intake, draft, align, review, negotiate, sign and harvest, and which declares no gates",
+   "in_body": false
+  },
+  {
+   "text": "A repository SHALL be able to add or override workflows with files in its own docs.",
+   "in_body": true
+  },
+  {
+   "text": "A repo file with a default's name SHALL replace that default; a repo file that extends a default SHALL replace only the fields it gives; a malformed repo file SHALL be reported with its path and first error, never silently ignored, and the default SHALL stay in force.",
+   "in_body": true
+  },
+  {
+   "text": "a repo has its own `build-tier` workflow file",
+   "in_body": false
+  },
+  {
+   "text": "navigator uses it instead of the default",
+   "in_body": false
+  },
+  {
+   "text": "a repo workflow file is not valid",
+   "in_body": false
+  },
+  {
+   "text": "the navigator reports a warning naming the file and the error, and the default of that name is used",
+   "in_body": false
+  },
+  {
+   "text": "Each process SHALL have a default workflow file in its owning skill, with the phases the owner named (DEC-1..DEC-5): `epic-shaping` (explore, variants, decide, propose, design, revise) in `epic-planning`; `epic-delivery` (ready, apply, accept, archive) in `epic-delivery`; architecting (drivers, use cases, C4, decide, domain) in `architecture`; modelling (elicit, model, generate, validate) in `conceptual-modelling`; release (branch, bump, validate, merge, publish, back-merge) in `meaningfy-release`.",
+   "in_body": true
+  },
+  {
+   "text": "Architecting's `domain` phase SHALL be owned by `conceptual-modelling`, so **Next step** hands the session over to modelling (DEC-3).",
+   "in_body": true
+  },
+  {
+   "text": "`verify` is replaced by `accept` (lean-delivery DEC-13).",
+   "in_body": true
+  },
+  {
+   "text": "Release work SHALL always run the release workflow: the release commands its workflow file lists (creating a `release/` or `hotfix/` branch, `gh release create`, pushing a version tag) SHALL activate it whether or not `meaningfy-release` was loaded, and the navigator SHALL ask for the skill while it is not (navigator-follows-the-work DEC-5, Q-19).",
+   "in_body": true
+  },
+  {
+   "text": "a session loads `epic-planning` and the change has no tasks yet",
+   "in_body": false
+  },
+  {
+   "text": "the navigator reports the six epic-shaping phases and none of ready, apply, accept or archive",
+   "in_body": false
+  },
+  {
+   "text": "a fresh session opens on a change with a PLAN and no task ticked, and loads `epic-delivery`",
+   "in_body": false
+  },
+  {
+   "text": "the phase is placed in `ready`, then enters `apply` and warns while the clarity gate has not passed",
+   "in_body": false
+  },
+  {
+   "text": "an architecture session reaches the `domain` phase and the person presses **Next step**",
+   "in_body": false
+  },
+  {
+   "text": "`conceptual-modelling` runs, and the navigator reports the modelling workflow from `elicit`",
+   "in_body": false
+  },
+  {
+   "text": "a session creates a `release/1.0.0` branch, runs `gh release create v1.0.0` or pushes a `v1.0.0` tag without loading `meaningfy-release`",
+   "in_body": false
+  },
+  {
+   "text": "the release workflow activates and the navigator warns that `meaningfy-release` is not loaded",
+   "in_body": false
+  },
+  {
+   "text": "a session runs `git tag v1.0.0` without pushing it, or deletes a tag",
+   "in_body": false
+  },
+  {
+   "text": "the release workflow does not activate",
+   "in_body": false
+  },
+  {
+   "text": "a session tags a commit or pushes a `release/` branch without loading `meaningfy-release`",
+   "in_body": false
+  },
+  {
+   "text": "the release workflow does not activate",
+   "in_body": false
+  },
+  {
+   "text": "A file gate that a written file matches SHALL advance the phase the way a passed command gate does: into the phase after the gate's phase, when that phase has no `enter`, never backwards, and never selecting a workflow or ending a variant (DEC-6).",
+   "in_body": true
+  },
+  {
+   "text": "No other engine change SHALL be needed for these workflows.",
+   "in_body": true
+  },
+  {
+   "text": "an architecture session in the `c4` phase writes `docs/adr/ADR-0001-storage.md`",
+   "in_body": false
+  },
+  {
+   "text": "the phase moves to `decide`, with the `adr` gate passed",
+   "in_body": false
+  },
+  {
+   "text": "an architecture session in `decide` edits `docs/use-cases/use-case-catalogue.adoc`",
+   "in_body": false
+  },
+  {
+   "text": "the phase stays `decide`",
+   "in_body": false
+  },
+  {
+   "text": "Each default workflow file SHALL have exactly one lead worker: an agent whose primary skill is the workflow's `owner` and whose type is `lead`, or `scheduled` with a human session among its inputs.",
+   "in_body": true
+  },
+  {
+   "text": "The lead worker SHALL be named in the workflow's `activate.agents`.",
+   "in_body": true
+  },
+  {
+   "text": "A `lead` agent's primary skill SHALL host a default workflow.",
+   "in_body": true
+  },
+  {
+   "text": "`make validate` SHALL check both and name the file and the agents on failure (named-workers-and-legal DEC-11, D-3, D-4).",
+   "in_body": true
+  },
+  {
+   "text": "the validator reads `release.workflow.json` (owner `meaningfy-release`)",
+   "in_body": false
+  },
+  {
+   "text": "it finds exactly one lead worker, `release-manager`, named in `activate.agents`",
+   "in_body": false
+  },
+  {
+   "text": "a default workflow's owner is the primary skill of no `lead` agent and of no `scheduled` agent that offers a human session",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the workflow file",
+   "in_body": false
+  },
+  {
+   "text": "two `lead` agents have the same workflow-hosting primary skill",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the file and both agents",
+   "in_body": false
+  },
+  {
+   "text": "the validator reads `sales.workflow.json`",
+   "in_body": false
+  },
+  {
+   "text": "`sales-agent` (scheduled, offers a human session, primary `sales-operations`) is its lead worker and no error is reported",
+   "in_body": false
+  },
+  {
+   "text": "a `lead` agent's primary skill hosts no workflow",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the agent",
+   "in_body": false
+  },
+  {
+   "text": "The epic-delivery phase SHALL move on what happens to the followed change: all tasks ticked enters `accept`; the followed branch's pull request merged, or the change folder moved into `archive/`, enters `archive`.",
+   "in_body": true
+  },
+  {
+   "text": "When the followed change becomes another change, the phase SHALL be placed from the new change's files, with no leave or enter warnings, and the old change's gates and warnings SHALL leave the view (navigator-follows-the-work DEC-5, DEC-6).",
+   "in_body": true
+  },
+  {
+   "text": "the session runs `gh pr merge` and the followed branch's pull request is then merged",
+   "in_body": false
+  },
+  {
+   "text": "the phase is `archive`",
+   "in_body": false
+  },
+  {
+   "text": "the followed change's folder is moved into `openspec/changes/archive/` on the followed branch",
+   "in_body": false
+  },
+  {
+   "text": "the navigator still follows that change and the phase is `archive`",
+   "in_body": false
+  },
+  {
+   "text": "the lead moves from a merged change to a worktree whose branch names `release-pipeline`, with 2 of 5 tasks ticked",
+   "in_body": false
+  },
+  {
+   "text": "the navigator follows `release-pipeline` in `apply`, reports none of the previous change's gates or warnings, and raises no leave or enter warning",
+   "in_body": false
+  },
+  {
+   "text": "Every default workflow that names a lead worker SHALL activate when a session's first act is loading that lead's primary skill (named-workers D-15; navigator-follows-the-work DEC-14, #188).",
+   "in_body": true
+  },
+  {
+   "text": "a session runs a lead worker that owns a default workflow and the lead loads its primary skill",
+   "in_body": false
+  },
+  {
+   "text": "the navigator reports that workflow and a phase of it (the phase the workflow opens in, D-27)",
+   "in_body": false
+  },
+  {
+   "text": "Each phase of a default workflow file SHALL carry `criteria` with two non-empty one-line strings, `succeeds` and `fails`, naming the evidence; `make validate` SHALL fail on a default phase without them.",
+   "in_body": true
+  },
+  {
+   "text": "In a repository's override file `criteria` SHALL be optional, and the navigator SHALL accept it and reject only a malformed value (test-strategy DEC-10, design D-5).",
+   "in_body": true
+  },
+  {
+   "text": "the `decide` phase of `epic-shaping.workflow.json` has no `criteria`",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the file and the phase",
+   "in_body": false
+  },
+  {
+   "text": "a repository's own workflow file has phases without `criteria`",
+   "in_body": false
+  },
+  {
+   "text": "the navigator loads it with no error",
+   "in_body": false
+  },
+  {
+   "text": "a repository's workflow file has `\"criteria\": {\"succeeds\": \"\"}`",
+   "in_body": false
+  },
+  {
+   "text": "the navigator reports the file and the phase as a schema error",
+   "in_body": false
+  },
+  {
+   "text": "The command hooks SHALL derive the workflow state (phase, gates, mode, accepted deviations) from the session's main transcript, the repository's files, the stored check results and the log of the person's prompts, through the same signal reducer as the in-app module.",
+   "in_body": true
+  },
+  {
+   "text": "The model SHALL have no command that sets it.",
+   "in_body": true
+  },
+  {
+   "text": "One transcript entry MAY give several signals, each with its own id.",
+   "in_body": true
+  },
+  {
+   "text": "A cache of the replay SHALL be only a speed-up: a missing, corrupt or foreign cache SHALL cause a full replay.",
+   "in_body": true
+  },
+  {
+   "text": "A half-written last entry SHALL be read at the next call.",
+   "in_body": true
+  },
+  {
+   "text": "With the same repository reads, a full and an incremental replay SHALL give the same state; a full replay after later reads SHALL add no denial.",
+   "in_body": true
+  },
+  {
+   "text": "An unknown entry SHALL be skipped, never raise an error (design D-2, INV-3).",
+   "in_body": true
+  },
+  {
+   "text": "`test-driven-development` was loaded in phase `apply`, the cache file is then deleted and the model commits",
+   "in_body": false
+  },
+  {
+   "text": "the engine replays the whole transcript, the skill still counts, and the commit is allowed",
+   "in_body": false
+  },
+  {
+   "text": "a transcript is replayed in two parts split at any byte, and then replayed whole, with the same repository reads",
+   "in_body": false
+  },
+  {
+   "text": "both results are the same state, with no signal counted twice",
+   "in_body": false
+  },
+  {
+   "text": "the cache file does not parse, or records a size larger than the transcript",
+   "in_body": false
+  },
+  {
+   "text": "the engine ignores it and replays the whole transcript",
+   "in_body": false
+  },
+  {
+   "text": "the transcript holds an entry of a kind the engine does not know",
+   "in_body": false
+  },
+  {
+   "text": "the entry is skipped and the replay continues",
+   "in_body": false
+  },
+  {
+   "text": "A workflow file SHALL be able to declare a gate of kind `check` with `run` (the command), `inline` (default false) and `timeout` (the kill limit in seconds, default 900).",
+   "in_body": true
+  },
+  {
+   "text": "A `check` or `file` gate SHALL be able to carry `guards`, a list of the actions it guards: ship, merge, publish, archive.",
+   "in_body": true
+  },
+  {
+   "text": "`workflowError` SHALL reject a `check` gate without a non-empty `run` and an unknown action.",
+   "in_body": true
+  },
+  {
+   "text": "A gate that guards an action SHALL be a `check` gate or a `file` gate.",
+   "in_body": true
+  },
+  {
+   "text": "A `check` gate SHALL be `ok` at a tree when its result for that tree has exit 0, `fail` when that result has another exit, and `open` when there is none.",
+   "in_body": true
+  },
+  {
+   "text": "The tree SHALL be the git tree of the tracked content, so a check that ran before a commit counts after a commit of exactly that content, and any later change makes it stale.",
+   "in_body": true
+  },
+  {
+   "text": "The tree SHALL leave out `openspec/changes/*/handover.md`, so a hand-over note committed after the check keeps the result.",
+   "in_body": true
+  },
+  {
+   "text": "A `file` gate that guards an action SHALL pass when the file exists and is not empty, in any session.",
+   "in_body": true
+  },
+  {
+   "text": "A gate of kind `command` SHALL only record an event and advance the phase; it SHALL guard nothing and SHALL match only the start of a shell segment outside quotes.",
+   "in_body": true
+  },
+  {
+   "text": "A `check` gate that turns `ok` SHALL advance the phase as a passed command gate does.",
+   "in_body": true
+  },
+  {
+   "text": "The `criteria` text SHALL stay as the human-readable statement of the gate (design D-3, D-5, DEC-7).",
+   "in_body": true
+  },
+  {
+   "text": "the model runs `make validate` or `echo make validate`, whatever its exit",
+   "in_body": false
+  },
+  {
+   "text": "the `validated` gate does not pass, because only its runner records a result",
+   "in_body": false
+  },
+  {
+   "text": "`validated` passed at tree K and a tracked file is then edited and committed as tree L",
+   "in_body": false
+  },
+  {
+   "text": "the gate is `open` at L, and a guarded action that needs it is denied until the check runs again",
+   "in_body": false
+  },
+  {
+   "text": "`full-gates` passes on uncommitted tracked changes and exactly those changes are then committed",
+   "in_body": false
+  },
+  {
+   "text": "the gate is `ok` at the new commit",
+   "in_body": false
+  },
+  {
+   "text": "`full-gates` passed at a commit and the next commit changes only `openspec/changes/release-pipeline/handover.md`",
+   "in_body": false
+  },
+  {
+   "text": "the gate is still `ok` at the new commit, and the merge is allowed",
+   "in_body": false
+  },
+  {
+   "text": "the stored result for the tree has exit code 2",
+   "in_body": false
+  },
+  {
+   "text": "the gate is `fail` and the denial names the exit code",
+   "in_body": false
+  },
+  {
+   "text": "the release workflow is in phase `validate` and `validated` turns `ok`",
+   "in_body": false
+  },
+  {
+   "text": "the phase moves to `merge`",
+   "in_body": false
+  },
+  {
+   "text": "`evidence/acceptance.md` was written before `/clear` and the model then archives the change",
+   "in_body": false
+  },
+  {
+   "text": "the `acceptance` gate passes, because the file exists",
+   "in_body": false
+  },
+  {
+   "text": "a workflow file declares `{\"kind\": \"check\", \"run\": \"\"}`",
+   "in_body": false
+  },
+  {
+   "text": "`workflowError` reports the file, the phase and the gate",
+   "in_body": false
+  },
+  {
+   "text": "The gate runner (`gate.mjs <workflow>/<gate>`) SHALL accept nothing but the name of a declared gate, SHALL run that gate's `run` at the repository root, SHALL pass its output and exit code through, and SHALL write the result by rename to the engine's store inside the git folder, under the workflow, the gate and the tree.",
+   "in_body": true
+  },
+  {
+   "text": "The store SHALL be the same for the runner, the hooks and every worktree.",
+   "in_body": true
+  },
+  {
+   "text": "The runner SHALL list untracked files, which the tree does not cover.",
+   "in_body": true
+  },
+  {
+   "text": "A check that changes tracked files SHALL be recorded as a failure `tree changed`, and one over its `timeout` as a failure `timeout`.",
+   "in_body": true
+  },
+  {
+   "text": "A gate marked `inline` SHALL be run live by the hook at each guarded action, for 10 seconds at most, and never read from a stored result; any other check SHALL never run inside a hook, and the denial SHALL name the runner command.",
+   "in_body": true
+  },
+  {
+   "text": "`{change}` and `{pr}` in a `run` or a `glob` SHALL be filled from the followed change and the action's pull request, only with a safe name; one that cannot be filled SHALL leave the gate `open` (design D-3, error matrix).",
+   "in_body": true
+  },
+  {
+   "text": "pull request 412 was approved, the approval is then dismissed, and the model runs `gh pr merge 412`",
+   "in_body": false
+  },
+  {
+   "text": "the hook reads the review decision again and denies the merge",
+   "in_body": false
+  },
+  {
+   "text": "a guarded action needs a `check` gate that is not `inline` and has no result for the tree",
+   "in_body": false
+  },
+  {
+   "text": "the action is denied, and the reason names the full runner command",
+   "in_body": false
+  },
+  {
+   "text": "the runner is called with a name that no resolved workflow declares",
+   "in_body": false
+  },
+  {
+   "text": "it runs nothing and writes no result",
+   "in_body": false
+  },
+  {
+   "text": "`make generate-models` exits 0 and changed a tracked file",
+   "in_body": false
+  },
+  {
+   "text": "the result is the failure `tree changed`, and the check passes when run again after the commit",
+   "in_body": false
+  },
+  {
+   "text": "a check runs longer than its `timeout`",
+   "in_body": false
+  },
+  {
+   "text": "the result is stored with exit `timeout` and the gate is `fail`",
+   "in_body": false
+  },
+  {
+   "text": "the runner is killed after writing its temporary file and before the rename",
+   "in_body": false
+  },
+  {
+   "text": "no result is recorded for that tree and an earlier one stays in force",
+   "in_body": false
+  },
+  {
+   "text": "A phase SHALL be able to carry `deny`, a list of rules `{\"tools\": [...], \"paths\": [...], \"except\": [...]}`, validated by `workflowError`.",
+   "in_body": true
+  },
+  {
+   "text": "In strict mode the engine SHALL deny a tool call that matches a rule of the current phase, for paths inside the repository only, and SHALL give the phase and the rule as the reason.",
+   "in_body": true
+  },
+  {
+   "text": "All six phases of `epic-shaping` SHALL allow `Edit`, `Write` and `NotebookEdit` only under `openspec/**` and `docs/**`; no other default workflow SHALL carry a `deny` rule in this change.",
+   "in_body": true
+  },
+  {
+   "text": "Loading the clarity gate or the change-update skill SHALL NOT activate `epic-shaping` while the followed change has a ticked task (design D-9).",
+   "in_body": true
+  },
+  {
+   "text": "3 of 8 tasks are ticked, the lead loads `clarity-gate` and then edits a source file",
+   "in_body": false
+  },
+  {
+   "text": "the workflow stays `epic-delivery` and the edit is allowed",
+   "in_body": false
+  },
+  {
+   "text": "an `epic-shaping` session writes a file in a temporary folder outside the repository",
+   "in_body": false
+  },
+  {
+   "text": "the call is allowed",
+   "in_body": false
+  },
+  {
+   "text": "an `epic-shaping` session in a phase that carries the rule calls `Write` on `mods/navigator/lib/state.ts`",
+   "in_body": false
+  },
+  {
+   "text": "the call is denied, naming the phase and the rule",
+   "in_body": false
+  },
+  {
+   "text": "the same session calls `Write` on `openspec/changes/x/design.md`",
+   "in_body": false
+  },
+  {
+   "text": "the call is allowed",
+   "in_body": false
+  },
+  {
+   "text": "a workflow file gives `deny` a rule with no `tools`",
+   "in_body": false
+  },
+  {
+   "text": "`workflowError` reports the file and the phase",
+   "in_body": false
+  },
+  {
+   "text": "the same source edit is attempted in loose mode",
+   "in_body": false
+  },
+  {
+   "text": "the call is allowed",
+   "in_body": false
+  },
+  {
+   "text": "Every repository SHALL be strict by default.",
+   "in_body": true
+  },
+  {
+   "text": "A repository SHALL be loose only when one of its own workflow files declares `\"mode\": \"loose\"`, and the person's session switch SHALL override both for the session; a default workflow file SHALL NOT declare a mode (DEC-3, DEC-5).",
+   "in_body": true
+  },
+  {
+   "text": "A mode SHALL be read only from a valid file: a malformed repository file SHALL NOT make the repository loose, and its mode SHALL stay strict.",
+   "in_body": true
+  },
+  {
+   "text": "a default workflow file declares mode loose or mode strict",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the file",
+   "in_body": false
+  },
+  {
+   "text": "a repository's own valid workflow file declares `\"mode\": \"loose\"`",
+   "in_body": false
+  },
+  {
+   "text": "the repository is loose and a commit that strict mode would block runs with a warning",
+   "in_body": false
+  },
+  {
+   "text": "a repository's workflow files declare no mode",
+   "in_body": false
+  },
+  {
+   "text": "the repository is strict",
+   "in_body": false
+  },
+  {
+   "text": "a repository's own workflow file is malformed and the text names `\"mode\": \"loose\"`",
+   "in_body": false
+  },
+  {
+   "text": "the file is reported with its path and first error, and the repository stays strict",
+   "in_body": false
+  },
+  {
+   "text": "The shape of a workflow file SHALL be defined by one JSON Schema written in YAML, `skills/guardrails/assets/schemas/workflow.schema.yaml`, and checked with the `jsonschema` package.",
+   "in_body": true
+  },
+  {
+   "text": "`make validate` SHALL fail when a default workflow file or a repository override in `docs/navigator/` does not validate against it (DEC-2, DEC-11).",
+   "in_body": true
+  },
+  {
+   "text": "a default workflow file has a phase key the schema does not declare",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the file, the JSON path and `SY-2`",
+   "in_body": false
+  },
+  {
+   "text": "The navigator validator SHALL give the same verdict as the schema on every shape case of `tests/fixtures/workflow-schema-cases.json`, and its accepted keys and enums SHALL equal those of `tests/fixtures/workflow-schema-keys.json`, which SHALL equal the schema's.",
+   "in_body": true
+  },
+  {
+   "text": "Rules the schema cannot state (lens groups, gate references, regular expressions, globs) SHALL stay the navigator's (DEC-2).",
+   "in_body": true
+  },
+  {
+   "text": "the schema gains a phase key that the navigator validator does not accept",
+   "in_body": false
+  },
+  {
+   "text": "the pin test fails, naming the key",
+   "in_body": false
+  },
+  {
+   "text": "a repository override is `{name, gates}`, without `extends`",
+   "in_body": false
+  },
+  {
+   "text": "the schema and the navigator both reject it (DEC-21)",
+   "in_body": false
+  },
+  {
+   "text": "a repository file defines a whole new workflow (`name`, `title`, `owner`, `activate`, `phases`) with no `extends`",
+   "in_body": false
+  },
+  {
+   "text": "the schema and the navigator both accept it",
+   "in_body": false
+  },
+  {
+   "text": "Every phase of a default workflow file SHALL state `loads`, `proponent`, `opponent`, `model` and `next`; its goal and done condition SHALL be its `criteria.succeeds`.",
+   "in_body": true
+  },
+  {
+   "text": "A `next` trigger SHALL be one of `continue`, `developer`, `merge`, `ci`, `schedule`, `webhook` or `none` (DEC-3 to DEC-8, DEC-13).",
+   "in_body": true
+  },
+  {
+   "text": "the lint runs on a default workflow file in which one phase names no opponent",
+   "in_body": false
+  },
+  {
+   "text": "the lint reports the file, the phase and `SK-5`, as a note while the check is advisory and as a failure once it is blocking",
+   "in_body": false
+  },
+  {
+   "text": "Each `loads` entry SHALL name a skill or a file inside one; `proponent` and an opponent role SHALL be roles of `role-inventory.json`; each `next` phase SHALL exist; a `none_yet` opponent SHALL name a change folder or an epic id of `openspec/roadmap.yaml` (DEC-3, DEC-5, DEC-20).",
+   "in_body": true
+  },
+  {
+   "text": "a phase's opponent names the role `tester`, which `role-inventory.json` does not hold",
+   "in_body": false
+  },
+  {
+   "text": "the lint reports the file, the phase, the reference and `SK-4`",
+   "in_body": false
+  },
+  {
+   "text": "A `loads` skill SHALL sit in the bundle of the workflow's owning skill, in `meaningfy-core`, in a bundle that bundle requires, or be an external of `dependencies.yaml` whose `bundle`, if any, is one of those, so installing the bundle installs what its phases load (SK-4, DEC-19).",
+   "in_body": true
+  },
+  {
+   "text": "a phase of `sales.workflow.json` loads `cosmic-python` (`meaningfy-building`) and `meaningfy-sales` does not require `meaningfy-building`",
+   "in_body": false
+  },
+  {
+   "text": "the lint reports the file, the phase, the skill, its bundle and `SK-4`",
+   "in_body": false
+  },
+  {
+   "text": "In a repository override the keys of the phase contract and `decisions` SHALL be optional, and the navigator SHALL check only their shape (DEC-6).",
+   "in_body": true
+  },
+  {
+   "text": "a repository's own workflow file has phases with no `loads`, `next` or `opponent`",
+   "in_body": false
+  },
+  {
+   "text": "the navigator loads it with no error",
+   "in_body": false
+  },
+  {
+   "text": "Every default workflow file SHALL carry `decisions.escalate`, a non-empty list of what waits for the owner (scope change, breaking change to a public interface, and the workflow's irreversible steps); everything else is decided by recommendation and recorded (R1, DEC-9).",
+   "in_body": true
+  },
+  {
+   "text": "a default workflow file has no `decisions`",
+   "in_body": false
+  },
+  {
+   "text": "the lint reports the file and `SK-6`",
+   "in_body": false
+  },
+  {
+   "text": "A review entry MAY be `{\"same_as\": \"<appetite>\"}`; the navigator SHALL expand it to a copy of the named full entry after any `extends` merge and before validation, so every reader sees one full entry per appetite.",
+   "in_body": true
+  },
+  {
+   "text": "An alias that names another alias or an entry absent from the file's resulting `reviews` SHALL be an error (DEC-10).",
+   "in_body": true
+  },
+  {
+   "text": "`epic-delivery.workflow.json` has `\"VERY LARGE\": {\"same_as\": \"LARGE\"}`",
+   "in_body": false
+  },
+  {
+   "text": "the navigator's review set for a VERY LARGE change equals the LARGE entry, and the six appetites stay listed",
+   "in_body": false
+  },
+  {
+   "text": "`\"HUGE\": {\"same_as\": \"VERY LARGE\"}` and `VERY LARGE` is itself an alias",
+   "in_body": false
+  },
+  {
+   "text": "the navigator reports the file and `reviews.HUGE` as an error and keeps the default",
+   "in_body": false
+  },
+  {
+   "text": "a repository override sets `\"reviews\": {\"VERY LARGE\": {\"same_as\": \"LARGE\"}}` with no `LARGE` of its own",
+   "in_body": false
+  },
+  {
+   "text": "the navigator reports the file and `reviews.VERY LARGE` as an error, because the shallow merge replaces the whole `reviews` object, and keeps the default",
+   "in_body": false
+  },
+  {
+   "text": "Each phase of the five default workflows SHALL name an `opponent` that is a `role` of `role-inventory.json` or a `human`, never `none_yet` (DEC-6, DEC-11); the five are `release`, `documentation`, `devops`, `architecting` and `modelling`.",
+   "in_body": true
+  },
+  {
+   "text": "A phase whose output a later read of the same workflow sees SHALL name that read's opponent, and each of these workflows SHALL add at most one new agent read to a run (DEC-6, DEC-13).",
+   "in_body": true
+  },
+  {
+   "text": "the data test reads `release.workflow.json` and the phase `bump` names `{\"none_yet\": \"phase-opponents\"}`",
+   "in_body": false
+  },
+  {
+   "text": "the test fails, naming the file and the phase",
+   "in_body": false
+  },
+  {
+   "text": "A default workflow whose phases, other than documentation's `cold-read`, name `cold-reader` SHALL have, in its owning skill's `SKILL.md`, exactly one line that places the read at the exit of one of those phases (DEC-13, DEC-15).",
+   "in_body": true
+  },
+  {
+   "text": "the data test reads `documentation.workflow.json`, whose `inventory` and `write` name `{\"role\": \"cold-reader\"}`",
+   "in_body": false
+  },
+  {
+   "text": "it passes only if `skills/technical-writing/SKILL.md` holds one line placing the read at the exit of `write`",
+   "in_body": false
+  },
+  {
+   "text": "`modelling.workflow.json` names `{\"role\": \"cold-reader\"}` for `model` and `generate` and `skills/conceptual-modelling/SKILL.md` places no read",
+   "in_body": false
+  },
+  {
+   "text": "the data test fails, naming the workflow and the missing line",
+   "in_body": false
+  },
+  {
+   "text": "In every default workflow, a phase's opponent role SHALL differ from its proponent role, and the role's `tools.allow` in `role-inventory.json` SHALL exist and hold no `Edit`, `Write` or `NotebookEdit` (R2, DEC-8).",
+   "in_body": true
+  },
+  {
+   "text": "a phase with proponent `lead` names `{\"role\": \"lead\"}` as its opponent",
+   "in_body": false
+  },
+  {
+   "text": "the data test fails, naming the file, the phase and the role",
+   "in_body": false
+  },
+  {
+   "text": "a phase names `{\"role\": \"builder\"}` as its opponent",
+   "in_body": false
+  },
+  {
+   "text": "the data test fails, naming the role and the write tool it holds",
+   "in_body": false
+  },
+  {
+   "text": "The `fails` line of release `bump` SHALL also name a changelog line that states a behaviour the release's merged changes do not have, or that another line of its section contradicts (FC-2).",
+   "in_body": true
+  },
+  {
+   "text": "The `fails` line of documentation `write` SHALL also name a page listed in `evidence/docs-owed.md` that still states the behaviour the change replaced (FC-3, DEC-12).",
+   "in_body": true
+  },
+  {
+   "text": "a release's changelog section says delivery runs one session per EPIC while its merged changes and another line say one session per stage",
+   "in_body": false
+  },
+  {
+   "text": "the `bump` phase's own `fails` line names that defect",
+   "in_body": false
+  },
+  {
+   "text": "`docs-owed.md` lists a page as updated and the page still says a stage merge offers no fresh session after the change made it offer one",
+   "in_body": false
+  },
+  {
+   "text": "the `write` phase's own `fails` line names that defect",
+   "in_body": false
+  },
+  {
+   "text": "In a scaffolded project the architecting gate `drivers` SHALL pass on a write of the drivers table, the gate `c4` on a write of the architecture page, and the modelling gate `examples` on a write of an instance file in the model's folder.",
+   "in_body": true
+  },
+  {
+   "text": "A write of another record table SHALL pass none of the three.",
+   "in_body": true
+  },
+  {
+   "text": "an architecture session in phase `drivers` writes `architecture/modules/architecture/examples/drivers.csv`",
+   "in_body": false
+  },
+  {
+   "text": "the phase becomes `use-cases`",
+   "in_body": false
+  },
+  {
+   "text": "a modelling session in phase `generate` writes `architecture/modules/architecture/examples/drivers.csv`",
+   "in_body": false
+  },
+  {
+   "text": "the phase stays `generate`",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "Workflows are data that cite their owning skills",
+  "Default workflow files live in their host skills",
+  "Repo workflow files override",
+  "Work shaping, architecture, modelling and release have workflows",
+  "A passed file gate advances the phase",
+  "Every default workflow has one lead worker",
+  "Repository events move the epic-delivery phase",
+  "A lead session shows its workflow",
+  "Every workflow phase declares how it succeeds and fails",
+  "State is derived, never written by the model",
+  "A gate passes on a result",
+  "A check runs by its runner, within a time budget",
+  "A phase can limit the tools of the model",
+  "A repository opts out of strict mode in its workflow file",
+  "The workflow schema is defined once in core",
+  "The navigator validator is pinned to the schema",
+  "Every workflow phase states its iteration contract",
+  "Every workflow reference resolves",
+  "A phase loads only what its bundle installs",
+  "Repository overrides need not carry the phase contract",
+  "Every workflow states its decision policy",
+  "Identical review entries are written once",
+  "Every phase of the five default workflows names a real opponent",
+  "A phase read is placed by its owning skill",
+  "An opponent is fresh and read-only",
+  "The release and documentation criteria name their recorded failures",
+  "The file gates fit the scaffold"
+ ],
+ "scenarios": [
+  "A default file names a skill that does not exist",
+  "Looking up the DevOps workflow",
+  "Looking up the shaping workflow",
+  "Looking up the modelling workflow",
+  "Looking up the documentation workflow",
+  "Looking up the contract workflow",
+  "A repo override",
+  "A malformed repo file",
+  "A shaping session sees only shaping",
+  "A delivery session on an unstarted PLAN keeps the clarity check",
+  "Architecture hands over to modelling",
+  "Release commands start a release",
+  "A local tag is not a release",
+  "Ordinary work does not start a release",
+  "Writing the first ADR",
+  "Editing an old use case",
+  "The release workflow and its lead",
+  "A workflow with no lead worker",
+  "Two lead workers",
+  "A scheduled agent leads sales",
+  "A lead with a know-how primary skill",
+  "A merged pull request",
+  "An archived change",
+  "Moving to the next change",
+  "A lead session",
+  "A default phase without criteria",
+  "A repository file without criteria",
+  "Malformed criteria in a repository file",
+  "The cache is lost mid-session",
+  "Replay in parts",
+  "A corrupt cache",
+  "An unknown entry",
+  "A typed command passes nothing",
+  "A result for another tree",
+  "A check before the commit",
+  "A hand-over note after the check",
+  "A failing result",
+  "A check moves the phase",
+  "A new session",
+  "A malformed check gate",
+  "An inline check reads remote state",
+  "A long check is not run inline",
+  "The runner accepts only a gate name",
+  "A check that changes files",
+  "A check times out",
+  "The runner is killed during the write",
+  "A re-gate during delivery",
+  "A file outside the repository",
+  "A source edit while shaping",
+  "A change file while shaping",
+  "A malformed rule",
+  "Loose mode",
+  "A default file declares a mode",
+  "A repository opts out",
+  "A repository with no mode",
+  "A malformed file never loosens",
+  "A default file with an unknown key",
+  "Schema and navigator drift apart",
+  "An override with gates but no extends",
+  "A full repository workflow without extends",
+  "A phase without an opponent",
+  "A role that does not exist",
+  "A phase loads a skill of a bundle not required",
+  "A repository override without the new keys",
+  "A workflow without a decision policy",
+  "VERY LARGE reuses LARGE",
+  "An alias of an alias",
+  "An override aliases an entry it does not carry",
+  "A placeholder is left",
+  "A phase covered by a later read",
+  "A paper opponent",
+  "The proponent opposes itself",
+  "An opponent that can write",
+  "A false highlight fails the bump",
+  "A stale passage in a listed page fails the write",
+  "The drivers table",
+  "A record table is no model example"
+ ]
+}
