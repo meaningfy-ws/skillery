@@ -172,6 +172,25 @@ use case files.
 Templates, `scaffold.sh` and `architecture-guardrails.md` of `project-setup`;
 `spec-stewardship/SKILL.md`; the two use case templates; two registry rows; tests; docs. Files: `tasks.md`.
 
+As delivered, also: `import-linter==2.16` in `requirements-quality.txt` and `validate.yml`.
+
+| Promised | Delivered in |
+|---|---|
+| `.importlinter` generated from `components.csv`, freshness checked (DEC-4 to DEC-6) | [#883](https://github.com/meaningfy-ws/skillery/pull/883) |
+| Use case pages, the warn-level build, the two templates (DEC-2, DEC-3, DEC-9) | [#888](https://github.com/meaningfy-ws/skillery/pull/888) |
+| Seven queries (DEC-11) | [#892](https://github.com/meaningfy-ws/skillery/pull/892), fixed in #894 (D-20) |
+| The two prose edits, changelog, how-to (DEC-10) | [#894](https://github.com/meaningfy-ws/skillery/pull/894) |
+| The two registry rows (DEC-12) | rows in [#893](https://github.com/meaningfy-ws/skillery/pull/893) (`artefact-governance`), tested in #894 |
+
+Acceptance: [#899](https://github.com/meaningfy-ws/skillery/pull/899), accepted 2026-12-23; (a), (b) and (c) pass.
+
+Not got:
+- `records-dependent-components` does not list a chain of three or more steps when another chain
+  between the same two components runs through an unbuilt one (D-20).
+- The publishing workflow has not run in a real project.
+- Measured with LinkML 1.11.1, not the 1.12.1 named under Success measure.
+- The review findings left unfixed (D-19, D-21).
+
 ## Capabilities
 
 ### New Capabilities
