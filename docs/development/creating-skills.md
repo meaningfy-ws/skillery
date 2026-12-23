@@ -164,7 +164,7 @@ review rejects it. A path into another skill's `references/` and fenced code are
 
 ### CLI-agnostic bodies
 
-Keep the body CLI-agnostic: no `/opsx:`-style command forms and no `.claude/` paths, unless the case
+Keep the body CLI-agnostic: no CLI-specific command forms and no `.claude/` paths, unless the case
 is on the recorded allow-list. The `body_agnosticism` gate checks it; the principle is in
 [the development method](README.md#2-principles).
 
