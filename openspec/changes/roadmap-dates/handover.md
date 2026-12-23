@@ -2,7 +2,7 @@
 
 ## Done
 
-Stage 3, tasks 3.1 to 3.3 (the proposal's title), PR #895 (merged by the merge command after this note), full gates green on 52beea3b.
+Stage 3, tasks 3.1 to 3.3 (the proposal's title), PR #895 (merged 2026-12-23), full gates green on 52beea3b.
 Merged PRs of this EPIC: #884, #890, #895 (the epic-end set lists the files they share).
 
 ## Decided since the PLAN
