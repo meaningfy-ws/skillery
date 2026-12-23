@@ -94,7 +94,7 @@ Impact, 2026-12-22, from grep, index stale:
   Steps: `test_artefacts_page_includes_the_registry`: the page includes `example$artefacts.csv`, types no
   row, and says that a check runs only where `scripts/quality/assurance-tiers.tsv` exists and the tier
   sets it; the navigation links it. Red; edit.
-- [ ] 4.4 Point to the registry in `living-specification` · D-8 · DEC-3 · small 0
+- [x] 4.4 Point to the registry in `living-specification` · D-8 · DEC-3 · small 0
   Files: `skills/living-specification/SKILL.md`, `U`
   Steps: `test_living_specification_points_to_the_registry`: it names the registry `project-setup`
   scaffolds, no source-folder path (its living spec forbids one) and no "accepted ADR"; its mistake row on
