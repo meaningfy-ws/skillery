@@ -56,6 +56,7 @@ copy their rows.
   which of its phases are planned. `project-setup` asks and writes the record at setup.
 - **One owner per phase.** Follow the skill the phase names; its rules are not repeated here.
 - **Planned phases.** Say that no skill owns the phase yet, and stop. Improvise no method.
+  The workflow prototype phase applies only when a process to automate is built; otherwise skip it, with no stop.
 - **Tier.** The style gives the default tier. A Critical repository takes `engineered` unless a
   decision id says otherwise. Tiers are `assurance-profile`'s.
 - **Code from discovery** enters engineered realisation only through a recorded promotion; what is
