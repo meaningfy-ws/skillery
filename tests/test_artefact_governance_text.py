@@ -37,9 +37,11 @@ def test_living_specification_points_to_the_registry():
 @pytest.mark.parametrize("name, start", [
     ("SKILL.md", "**Archetypes.**"),
     ("references/ci-and-infra.md", "CI is a light lint"),
+    ("assets/templates/project/README.md.tmpl", "`make check-all`"),
+    ("assets/templates/project/CONTRIBUTING.md.tmpl", "CI is a light lint"),
 ])
 def test_ci_statements_name_the_lane(name, start):
-    (statement,) = [p for p in _text(SKILLS / "project-setup" / name).split("\n\n") if p.startswith(start)]
+    (statement,) = [p for p in _text(SKILLS / "project-setup" / name).split("\n\n") if start in p]
     words = " ".join(statement.split())
     assert "job `artefacts`" in words, words
 
