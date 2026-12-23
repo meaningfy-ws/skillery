@@ -5,7 +5,7 @@
 This is the one install page. Meaningfy skills are deliberately small and **reference** external
 skills rather than copying them, so it also says what else to install and how to wire a project.
 (If you're *extending* the catalogue rather than installing it, start at
-[`AGENTS.md` → Maintain](../../AGENTS.md#maintain).)
+[`CONTRIBUTING.md`](../../CONTRIBUTING.md).)
 
 ## 1. Install
 
@@ -37,8 +37,8 @@ In Claude Code:
 ```
 
 Keep the `#releases`: it is the only branch that holds released bundles. Without it the marketplace
-tracks `develop`, which carries unreleased work. To pin one release, use `#vX.Y.Z`
-(releases after 3.3.0). See [`releasing.md`](../development/releasing.md).
+tracks `develop`, which carries unreleased work. To pin one release, use `#vX.Y.Z`.
+See [`releasing.md`](../development/releasing.md).
 
 **Claude Desktop:** claude.ai, which Claude Desktop uses, has no branch field and reads the default
 branch, `develop`, which carries unreleased work. For released bundles, install in Claude Code with

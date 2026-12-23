@@ -77,10 +77,11 @@ EPIC-tier loop below.
    deviation recorded in the change. Owner:
    [`spec-stewardship`](../../../skills/spec-stewardship/SKILL.md).
 
-**Sessions and stages.** Shaping the EPIC (step 1) happens in a *shaping session*. The rest happens
-in an *epic session*: the main session acts as the lead, finishes and gates the PLAN, has the
-developer decide the open questions once (no scenario sign-off, R-0033), then briefs a small team of agents and runs the PLAN stage
-by stage, each stage one PR. Each stage runs the same loop (prepare, build, challenge, decide
+**Sessions and stages.** Shaping the EPIC and deriving and gating its PLAN (steps 1–4) happen in a
+*shaping session*, which ends with the developer deciding the open questions once (no scenario
+sign-off, R-0033). The rest happens in an *epic session*, which starts from the gated PLAN and plans
+nothing (a PLAN not gated returns to shaping): the main session acts as the lead, briefs a small team
+of agents and runs the PLAN stage by stage, each stage one PR. Each stage runs the same loop (prepare, build, challenge, decide
 and fix, check, merge), scaled by the EPIC's appetite. After the last stage, the developer accepts
 the EPIC at the acceptance demo when it delivers or changes a use case, the lead writes any docs the EPIC owes, and archives it. The team, the loop and its scaling are owned by
 [`epic-delivery`](../../../skills/epic-delivery/SKILL.md); the people's view is

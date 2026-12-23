@@ -45,7 +45,7 @@ each one serves, and which skills depend on which — see
 | [**meaningfy-core**](docs/bundles/meaningfy-core/README.md) | `technical-writing` *(workflow)* · `explanatory-writing` · `writing-antipatterns` · `meaningfy-voice` · `live-conversation` · `meaningfy-git-workflow` · `guardrails` · `skillery-feedback` · `rulebook` · `rule-learner` · `rule-steward` · `corpus-repository` · `test-strategy` · `test-driven-development` · `systematic-debugging` · `verification-before-completion` · `skill-orchestration` | Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration). | — |
 | [**meaningfy-consulting**](docs/bundles/meaningfy-consulting/README.md) | `semantic-consulting-coach` · `decision-package` · `executive-communication` | The advisory role: semantic-technologies coaching, the Decision Package, and executive communication. | — |
 | [**meaningfy-sales**](docs/bundles/meaningfy-sales/README.md) | `proposal-writing` · `estimation` · `sales-pipeline-custody` · `sales-accounts` · `sales-qualification` · `sales-conversations` · `sales-operations` *(workflow)* | The commercial role: proposal and offer writing, estimation, and the sales pipeline (daily operations and custody, accounts, qualification, conversations), with a proposal writer and a sales agent. | `meaningfy-consulting` |
-| [**meaningfy-architecture**](docs/bundles/meaningfy-architecture/README.md) | `architecture` *(workflow)* · `conceptual-modelling` *(workflow)* · `modelling-conventions` · `linkml-engineering` · `formal-reasoning` · `living-specification` | The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contracts), the living conceptual model, the shared modelling conventions, and the LinkML craft (LinkML → typed artefacts + OWL/SHACL). | — |
+| [**meaningfy-architecture**](docs/bundles/meaningfy-architecture/README.md) | `architecture` *(workflow)* · `conceptual-modelling` *(workflow)* · `modelling-conventions` · `linkml-engineering` · `formal-reasoning` · `living-specification` | The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contracts), the living conceptual model, the shared modelling conventions, and the LinkML craft (LinkML → typed artefacts + OWL/SHACL). | optional: `meaningfy-building`, to keep decision records |
 | [**meaningfy-building**](docs/bundles/meaningfy-building/README.md) | `product-discovery` · `epic-planning` *(workflow)* · `epic-delivery` *(workflow)* · `epic-portfolio-review` · `session-retrospective` · `spec-stewardship` · `clarity-gate` · `bdd-gherkin` · `meaningfy-code-review` · `stage-check` · `cosmic-python` · `design-by-contract` · `test-suite-care` · `ui-testing` · `project-setup` · `assurance-profile` · `ci-cd-delivery` · `meaningfy-release` *(workflow)* | The delivery / developer role: product discovery, the spine build loop (epic-planning, epic-delivery, portfolio review, session retrospective, spec-stewardship, clarity-gate, BDD, code review, stage check), clean layered Python (cosmic-python, design by contract), test-suite care and UI testing, repo scaffolding and assurance tiers (project-setup, assurance-profile), CD/deploy (ci-cd-delivery), and the release lifecycle (meaningfy-release). | `meaningfy-architecture` |
 | [**meaningfy-devops**](docs/bundles/meaningfy-devops/README.md) | `infrastructure-operations` *(workflow)* · `stack-operations` · `service-reliability` · `infrastructure-security` | The operations role: provision and change servers as code (infrastructure-operations), run and deploy stacks (stack-operations), monitor, check daily, answer incidents and back up (service-reliability), and keep access and secrets safe (infrastructure-security); with an interactive devops agent, an unattended watch and an infrastructure reviewer. | `meaningfy-consulting` |
 | [**meaningfy-legal**](docs/bundles/meaningfy-legal/README.md) | `contract-practice` *(workflow)* | The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation. | — |
@@ -69,9 +69,6 @@ and how one is written: [§ *Workers* of the agent template](docs/development/ag
 the agents: [the roster](docs/development/catalogue-architecture.md#agent-roster). A *workflow
 bundle* such as `vault-assistant` is a different thing: a bundle for one personal routine.
 
-> **Moved:** `proposal-writing` and `estimation` left `meaningfy-consulting` for the new
-> **`meaningfy-sales`** bundle. Install it with `/plugin install meaningfy-sales@meaningfy-skillery`.
-
 > **The spine is a *capability*, not a bundle.** `meaningfy-building` carries the skills that drive
 > it; the durable spine **assets** (`openspec/` + the forked schema + `docs/development/` docs) are *projected*
 > into your repo by the `project-setup` skill. A spine repo reuses OpenSpec-native artifacts: an
@@ -94,7 +91,7 @@ work: do not install from it. claude.ai, which Claude Desktop uses, has no branc
 /plugin install meaningfy-core@meaningfy-skillery        # then the bundles for your role
 ```
 
-Pin one exact release with `#vX.Y.Z` instead of `#releases` (from the release after 3.3.0).
+Pin one exact release with `#vX.Y.Z` instead of `#releases`.
 
 > **Added the marketplace from `meaningfy-ws/skillery`, `#develop` or `#dist`?** It does not follow
 > releases. Re-add it once: `/plugin marketplace remove meaningfy-skillery`, then
@@ -165,6 +162,7 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases` (from the release af
 | I want to… | Reach for (in order) |
 |---|---|
 | Groom the Odoo sales pipeline every day | `sales-agent` (scheduled; setup in [`docs/bundles/meaningfy-sales/sales-agent.md`](docs/bundles/meaningfy-sales/sales-agent.md)) → `sales-operations` |
+| Write a proposal | `proposal-writer` with `proposal-writing`, in `meaningfy-sales` (also needs `meaningfy-consulting`): [writing your first proposal](docs/bundles/meaningfy-sales/README.md#write-your-first-proposal) |
 | Qualify a lead or score a deal | `sales-qualification` (dossier, five Ps, MEDDPICC) → `sales-accounts` (who they are) |
 | Prepare a sales meeting and its follow-up | `sales-conversations` (meeting plan, drafts) |
 

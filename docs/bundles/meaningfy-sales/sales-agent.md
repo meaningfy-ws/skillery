@@ -101,8 +101,10 @@ no package document is *ask first*.
 
 1. Install the bundle: [`setup.md`](../../environment/setup.md), Steps 1 to 6.
 2. Write `sales-config.yaml` and your offer catalogue from the examples.
-3. Run one close day by hand, read-only first: in Claude Code, `claude --agent meaningfy-sales:sales-agent`
-   and say "close day"; check that the run note opens with the decisions it needs from you.
+3. Run one close day by hand: in Claude Code, `claude --agent meaningfy-sales:sales-agent`
+   and say "close day"; check that the run note opens with the decisions it needs from you. The run
+   writes to Odoo and may make mail drafts and calendar holds without guests; each is logged in the
+   run note with its old value, so it can be reversed, and nothing is sent or deleted.
 4. Schedule the runs (below).
 
 ## Scheduling the runs

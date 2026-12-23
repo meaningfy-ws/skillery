@@ -8,7 +8,7 @@ All bundles: [which one to install](../README.md). Terms: [glossary](../../gloss
 
 ## What it is for
 
-System design and the living conceptual (domain) model. Keeping decision records needs a repository scaffolded by `project-setup`, from [`meaningfy-building`](../meaningfy-building/README.md): install that bundle too.
+System design and the living conceptual (domain) model. [`meaningfy-building`](../meaningfy-building/README.md) is optional, for keeping decision records: they need a repository scaffolded by its `project-setup` skill. Install it too for that, then ask Claude Code to *"scaffold a repo"*.
 
 ## What you can do
 
@@ -54,14 +54,12 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 |---|---|---|
 | **wondel-ai-skills/meaningfy-core** | technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes` |
 
-Keeping decision records needs a repository scaffolded by `project-setup`, which is in [`meaningfy-building`](../meaningfy-building/README.md): install it too for that.
-
-Then verify the install: [`setup.md`, Step 6](../../environment/setup.md#step-6--verify).
+[`meaningfy-building`](../meaningfy-building/README.md) is optional, for keeping decision records: they need a repository scaffolded by its `project-setup` skill. Install it too for that, then ask Claude Code to *"scaffold a repo"*.
 <!-- /GENERATED -->
 
 ## Prerequisites
 
-Nothing is required.
+Nothing else is needed beyond the install above.
 
 ### Reasoning engines (for `formal-reasoning`, optional)
 
@@ -71,6 +69,12 @@ The `formal-reasoning` skill runs rules on two engines. It never installs them; 
 |---|---|---|
 | clingo (MIT) | rule sets: conflicts, dead rules, minimal fixes | `pip install "clingo>=5.8"` into the Python that runs the scripts (any OS) |
 | SWI-Prolog (BSD-2-Clause) | closure, lineage, competency questions | a system package that puts `swipl` on PATH: `sudo apt-get install swi-prolog-nox` (Debian/Ubuntu), `brew install swi-prolog` (macOS), `conda install -c conda-forge swi-prolog` (linux-64), or the installer from [swi-prolog.org](https://www.swi-prolog.org/download/stable) (Windows) |
+
+<!-- GENERATED:bundle:verify -->
+## Verify
+
+After every command above, verify the install: [`setup.md`, Step 6](../../environment/setup.md#step-6--verify).
+<!-- /GENERATED -->
 
 ## First use
 

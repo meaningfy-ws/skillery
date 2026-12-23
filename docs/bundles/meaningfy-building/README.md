@@ -72,46 +72,63 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 |---|---|---|
 | **agent-rules-books/meaningfy-architecture** | book rule sets from Meaningfy's fork of ciembor/agent-rules-books, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill domain-driven-design designing-data-intensive-applications patterns-of-enterprise-application-architecture release-it --agent claude-code --global --yes` |
 | **wondel-ai-skills/meaningfy-core** | technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes` |
-
-Then verify the install: [`setup.md`, Step 6](../../environment/setup.md#step-6--verify).
 <!-- /GENERATED -->
 
 ## Prerequisites
 
-Requires `meaningfy-architecture`. OpenSpec needs Node 20.19 or later (npm `engines`).
+Requires `meaningfy-architecture`. OpenSpec needs Node 20.19 or later (npm `engines`). Install these once on your machine, after the plugins above, then run the `npx` commands of the tables above.
 
-**ponytail:**
-
-```bash
-/plugin marketplace add DietrichGebert/ponytail
-/plugin install ponytail@ponytail
-```
-
-**OpenSpec**, the spine engine (`/opsx:*` commands):
-
-```bash
-npm i -g @fission-ai/openspec@1.4.1
-```
-
-**stream-coding:**
-
-```bash
-git clone https://github.com/frmoretto/stream-coding /tmp/stream-coding
-mkdir -p ~/.claude/skills/stream-coding
-cp /tmp/stream-coding/SKILL.md ~/.claude/skills/stream-coding/SKILL.md   # adjust the source path if the repo's layout differs
-```
-
-**In each repository that uses the spine:**
-
-1. Confirm the root binding: `AGENTS.md` (the canonical operating manual) exists, and `CLAUDE.md` exists and points to it. A repository without them gets them from `project-setup` (step 3).
-2. Register the spine commands:
+1. **ponytail**, in Claude Code:
 
    ```bash
-   openspec update --tools claude    # registers /opsx:propose, /opsx:apply, …
+   /plugin marketplace add DietrichGebert/ponytail
+   /plugin install ponytail@ponytail
    ```
 
-3. Project the `meaningfy` schema: in the repository, ask Claude Code to run the **`project-setup`** skill (e.g. *"project the spine / set up openspec here"*). Step 2 registers only the commands; the forked schema is projected by this skill, not by a shell command. What gets projected and how to refresh the pinned copy: [`spine-projection.md`](../../../skills/project-setup/references/spine-projection.md). `project-setup` also writes the hooks ([`hooks.md`](../../development/hooks.md)).
+2. **OpenSpec**, the spine engine (`/opsx:*` commands), in a terminal:
+
+   ```bash
+   npm i -g @fission-ai/openspec@1.4.1
+   ```
+
+3. **stream-coding**, in a terminal:
+
+   ```bash
+   git clone https://github.com/frmoretto/stream-coding /tmp/stream-coding
+   mkdir -p ~/.claude/skills/stream-coding
+   cp /tmp/stream-coding/SKILL.md ~/.claude/skills/stream-coding/SKILL.md   # adjust the source path if the repo's layout differs
+   ```
+
+Then take the path that fits your repository.
+
+### A new repository
+
+1. Open Claude Code in an empty folder and say what you are building. [`project-setup`](../../../skills/project-setup/SKILL.md) interviews you, shows the plan, waits for your yes and scaffolds the repository, with `AGENTS.md`, `CLAUDE.md`, `openspec/` and the `meaningfy` schema ([what gets projected](../../../skills/project-setup/references/spine-projection.md)). A Script-tier skeleton gets no `openspec/`, so steps 3 and 4 do not apply to it.
+2. In a terminal, in the new folder, run `make install`, then `make check-all`. The repository uses [uv](https://docs.astral.sh/uv/getting-started/installation/); if it was not installed when scaffolding, install it and run `make lock` first.
+3. Register the spine commands:
+
+   ```bash
+   npx -y @fission-ai/openspec@1.4.1 init --tools claude --profile core
+   ```
+
 4. Check: run `/opsx:propose` in Claude Code. It should prompt you for a change description rather than say the command is unknown.
+
+### An existing repository
+
+1. Open Claude Code in the repository and ask for [`project-setup`](../../../skills/project-setup/SKILL.md), for example *"project the spine / set up openspec here"*. It [modernises the repository](../../../skills/project-setup/references/modernizing-existing-projects.md) as a shaped change that you approve before any of it lands, assessing first with a dry run that writes nothing. While the change is applied, run `make check-all` after each commit and do not go on while it is red.
+2. Once `openspec/` is there, register the spine commands:
+
+   ```bash
+   npx -y @fission-ai/openspec@1.4.1 init --tools claude --profile core
+   ```
+
+3. Check: run `/opsx:propose` in Claude Code, as above.
+
+<!-- GENERATED:bundle:verify -->
+## Verify
+
+After every command above, verify the install: [`setup.md`, Step 6](../../environment/setup.md#step-6--verify).
+<!-- /GENERATED -->
 
 ## First use
 

@@ -38,14 +38,18 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 | Dependency | What it is | Install |
 |---|---|---|
 | **wondel-ai-skills/meaningfy-core** | technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes` |
-
-Then verify the install: [`setup.md`, Step 6](../../environment/setup.md#step-6--verify).
 <!-- /GENERATED -->
 
 ## Prerequisites
 
 Node 23.6 or later. Its archive check in delivery work runs `openspec validate`; install OpenSpec, in a terminal, with `npm i -g @fission-ai/openspec@1.4.1`
 (Node 20.19 or later). See [using navigator](navigator.md).
+
+<!-- GENERATED:bundle:verify -->
+## Verify
+
+After every command above, verify the install: [`setup.md`, Step 6](../../environment/setup.md#step-6--verify).
+<!-- /GENERATED -->
 
 ## First use
 
