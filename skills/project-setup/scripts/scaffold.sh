@@ -23,7 +23,7 @@ TIERS_FILE="${ASSURANCE_TIERS:-$SCRIPT_DIR/../../assurance-profile/assets/tiers.
 LIMITS_FILE="$SCRIPT_DIR/../../assurance-profile/assets/limits.tsv"
 RUBRIC_FILE="$SCRIPT_DIR/../../assurance-profile/assets/setup-rubric.tsv"
 # OpenSpec version this skill pins schemas against (kept in sync with openspec/openspec-version.txt).
-OPENSPEC_PIN="1.4.1"
+OPENSPEC_PIN="2.4.2"
 
 usage() {
   cat <<'EOF'

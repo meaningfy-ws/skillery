@@ -51,7 +51,7 @@ it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared check
    - Read `references/ci-and-infra.md` when you wire CI, the CD stub or `infra/`: it adds the gates
      per archetype.
 5. **Verify** with *Before you hand over*.
-6. **Hand off.** Install what `AGENTS.md` routes to (OpenSpec 1.4.1 with `--profile core`, the
+6. **Hand off.** Install what `AGENTS.md` routes to (OpenSpec 2.4.2 with `--profile core`, the
    skillery bundles `meaningfy-core` and `meaningfy-building` from `meaningfy-ws/skillery#releases`,
    `ponytail`) with the running CLI's commands (`dependencies.yaml`, skillery's
    `docs/environment/setup.md`); summarise what is made, stubbed and next. If the person declines
