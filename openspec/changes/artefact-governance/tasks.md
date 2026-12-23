@@ -70,7 +70,7 @@ Impact, 2026-12-22, from grep, index stale:
   Files: `Q/check_page.py`, `tests/test_check_page.py`
   Steps: `test_record_then_check_passes`; `test_record_refuses` (unlisted, empty, no page: exit 1, nothing
   written); `test_record_leaves_architecture_alone`. Red; D-6.
-- [ ] 3.3 Wire and install it · D-6 · DEC-11 · small 5
+- [x] 3.3 Wire and install it · D-6 · DEC-11 · small 5
   Files: `MK`, `SC`, `TPT`
   Steps: `test_page_read_back_is_wired`: a Standard scaffold holds the script, `check-records` runs it
   after the records, `page-read` passes `READER`; a fresh scaffold passes with no record, and `make
@@ -156,7 +156,7 @@ Impact, 2026-12-22, from grep, index stale:
 
 - [x] 1.1, 1.2, 1.3, 1.4
 - [x] 2.1, 2.2, 2.3
-- [ ] 3.1, 3.2, 3.3
+- [x] 3.1, 3.2, 3.3
 - [ ] 4.1, 4.2, 4.3, 4.4 (after 1.1 and 1.2: the lint resolves `model` and `generate-models`)
 - [ ] 5.1, 5.2, 5.3, 5.4 (after 4.1)
 - [ ] 6.1, 6.2, 6.3, 6.4
