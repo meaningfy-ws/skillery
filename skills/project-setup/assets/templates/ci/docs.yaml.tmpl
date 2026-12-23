@@ -48,6 +48,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-npm-
 
+      - name: Install the docs toolchain
+        run: make install-antora
+
       - name: Build docs
         run: make build-docs
 

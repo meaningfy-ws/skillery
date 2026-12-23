@@ -2024,6 +2024,77 @@ def test_library_holds_the_script(tmp_path):
     assert (tmp_path / DERIVE_SCRIPT).read_bytes() == (TPL / "quality/derive_importlinter.py").read_bytes()
 
 
+COLLECTOR = "@antora/collector-extension"
+
+
+def _playbook_extensions(name: str) -> list[str]:
+    playbook = yaml.safe_load(_text(TPL / "docs" / name).replace("<<", "").replace(">>", ""))
+    return [extension["require"] for extension in playbook["antora"]["extensions"]]
+
+
+def test_docs_package_pins_the_collector():
+    package = json.loads(_text(TPL / "docs/package.json.tmpl"))
+    assert package["devDependencies"][COLLECTOR] == "1.0.3"
+
+
+def test_local_playbook_requires_the_collector():
+    assert COLLECTOR in _playbook_extensions("antora-playbook.local.yml.tmpl")
+
+
+def test_playbook_requires_the_collector():
+    assert COLLECTOR in _playbook_extensions("antora-playbook.yml.tmpl")
+
+
+def test_docs_workflow_installs_before_it_builds():
+    workflow = yaml.safe_load(_text(TPL / "ci/docs.yaml.tmpl").replace("<<", "").replace(">>", ""))
+    runs = [step["run"] for step in workflow["jobs"]["build"]["steps"] if "run" in step]
+    assert runs.index("make install-antora") < runs.index("make build-docs")
+
+
+@needs_bash
+def test_descriptor_runs_the_copy_step(tmp_path):
+    _scaffold_with(tmp_path)
+    table = tmp_path / ARCH_MODULE / "examples/use-cases.csv"  # not scaffolded: the project adds it
+    table.write_text("id,title,status,file\nUC-W1,Order,present,architecture/use-cases/place-order/spec.md\n",
+                     encoding="utf-8")
+    use_case = tmp_path / "architecture/use-cases/place-order/spec.md"
+    use_case.parent.mkdir(parents=True)
+    use_case.write_text("# UC-W1 Place an order\n", encoding="utf-8")
+
+    descriptor = yaml.safe_load(_text(tmp_path / "docs/antora.yml"))
+    collector = descriptor["ext"]["collector"]
+    done = subprocess.run(collector["run"]["command"], shell=True, cwd=tmp_path, capture_output=True, text=True)
+
+    assert done.returncode == 0, done.stderr
+    assert descriptor["nav"][0] == "modules/ROOT/nav.adoc"
+    staged = tmp_path / collector["scan"]["dir"]
+    assert all((tmp_path / "docs" / entry).is_file() or (staged / entry).is_file() for entry in descriptor["nav"])
+    assert (staged / "modules/architecture/pages/use-cases/place-order.adoc").read_bytes() == use_case.read_bytes()
+
+
+@needs_bash
+def test_scaffold_without_docs_has_no_copy_step(tmp_path):
+    _scaffold_with(tmp_path, "--no-docs")
+    assert not (tmp_path / "docs/stage_use_cases.py").exists()
+
+
+@needs_make
+def test_build_docs_fails_on_a_warning(tmp_path):
+    _scaffold_with(tmp_path)
+    stubs = tmp_path / "bin"
+    stubs.mkdir()
+    (stubs / "npx").write_text('#!/bin/sh\necho "npx $*" > "$NPX_LOG"\nexit "$NPX_EXIT"\n', encoding="utf-8")
+    (stubs / "npx").chmod(0o755)
+    log = tmp_path / "npx.log"
+    env = {**os.environ, "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}", "NPX_LOG": str(log)}
+
+    for exit_code, fails in (("0", False), ("1", True)):
+        done = subprocess.run(["make", "build-docs"], cwd=tmp_path, env={**env, "NPX_EXIT": exit_code},
+                              capture_output=True, text=True, check=False)
+        assert (done.returncode != 0) is fails, done.stdout + done.stderr
+        assert "--log-failure-level=warn" in _text(log).split()
+
+
 @needs_bash
 def test_scaffold_ships_the_included_tables(tmp_path):
     _scaffold(tmp_path)
