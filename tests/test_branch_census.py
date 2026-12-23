@@ -5,6 +5,7 @@ temporary repository. Findings keep the order of the table in `branch-lifecycle.
 """
 
 import json
+import os
 import socket
 import subprocess
 import sys
@@ -13,6 +14,8 @@ from pathlib import Path
 
 from hypothesis import given, settings
 from hypothesis import strategies as st
+
+import stubs
 
 REPO = Path(__file__).resolve().parent.parent
 SCRIPTS = REPO / "skills/meaningfy-git-workflow/scripts"
@@ -176,7 +179,7 @@ def test_a_task_branch_of_an_archived_epic_is_explained_once():
 
 def _env(tmp_path) -> dict[str, str]:
     return {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
-            "GIT_COMMITTER_EMAIL": "t@t", "PATH": "/usr/bin:/bin:/usr/local/bin", "HOME": str(tmp_path)}
+            "GIT_COMMITTER_EMAIL": "t@t", **stubs.bare_env(PATH=stubs.system_path()), "HOME": str(tmp_path)}
 
 
 def _make_repo(tmp_path) -> tuple[Path, Path, dict[str, str]]:
@@ -249,8 +252,7 @@ def test_script_on_a_real_repository(tmp_path):
     subprocess.run(["git", "init", "-q", "--bare", "-b", "develop", str(remote)], check=True)
     work = tmp_path / "work"
     subprocess.run(["git", "init", "-q", "-b", "develop", str(work)], check=True)
-    env = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
-           "GIT_COMMITTER_EMAIL": "t@t", "PATH": "/usr/bin:/bin:/usr/local/bin", "HOME": str(tmp_path)}
+    env = _env(tmp_path)
     for args in (["remote", "add", "origin", str(remote)], ["commit", "-q", "--allow-empty", "-m", "b"],
                  ["push", "-q", "origin", "develop"], ["branch", "feat/stray"]):
         subprocess.run(["git", "-C", str(work), *args], check=True, env=env)
@@ -264,9 +266,13 @@ def test_script_on_a_real_repository(tmp_path):
     assert findings == ["PREFIX feat/stray forbidden prefix"]
 
 
-def test_make_branches_runs_the_census_and_exits_zero():
+def test_make_branches_runs_the_census_and_exits_zero(tmp_path):
     root = Path(__file__).resolve().parent.parent
-    run = subprocess.run(["make", "-s", "branches"], cwd=root, capture_output=True, text=True, check=False)
+    env = dict(os.environ)
+    if stubs.WINDOWS:  # there `python3` is absent, or the Microsoft Store's stand-in that runs nothing
+        stubs.install(tmp_path, "python3", "import subprocess\nsys.exit(subprocess.call([sys.executable, *sys.argv[1:]]))")
+        env = stubs.env(tmp_path)
+    run = subprocess.run(["make", "-s", "branches"], cwd=root, env=env, capture_output=True, text=True, check=False)
     assert run.returncode == 0, run.stderr
     assert run.stdout.strip()  # findings, or `branches: clean`
 
@@ -422,7 +428,7 @@ def test_claimed_lines_only_with_the_claims_flag_and_never_counted(tmp_path):
     assert not any(ln.startswith("CLAIMED") for ln in plain.stdout.splitlines())
     shown = _census(work, env, "--claims")
     claimed = [ln for ln in shown.stdout.splitlines() if ln.startswith("CLAIMED")]
-    assert len(claimed) == 1 and claimed[0].startswith(f"CLAIMED {work} build 3")
+    assert len(claimed) == 1 and claimed[0].startswith(f"CLAIMED {work.as_posix()} build 3")
     assert "branches: clean" in shown.stdout.splitlines()  # claims are information, not findings
     summary = _census(work, env, "--summary", "--claims")
     assert _no_stale(summary) == ["branches: clean"]
@@ -434,5 +440,16 @@ def test_stale_claim_through_the_script_over_a_dirty_tree(tmp_path):
     (work / "f.txt").write_text("x")
     out = _no_stale(_census(work, env))
     assert [ln.split()[0] for ln in out] == ["DIRTY", "STALE-CLAIM"]
-    assert out[1].startswith(f"STALE-CLAIM {work} build ")
+    assert out[1].startswith(f"STALE-CLAIM {work.as_posix()} build ")
     assert _no_stale(_census(work, env, "--summary")) == ["branches: 2 findings, run make branches"]
+
+
+def test_a_dirty_worktree_under_a_non_ascii_path_is_found_and_printed_in_utf8(tmp_path):
+    """git prints paths in UTF-8; read in a Windows code page the folder is not found and never dirty."""
+    _, work, env = _make_repo(tmp_path)
+    other = tmp_path / "équipe→"
+    subprocess.run(["git", "-C", str(work), "worktree", "add", "-q", "-b", "feature/e", str(other)], check=True, env=env)
+    (other / "f.txt").write_text("x")
+    run = subprocess.run([sys.executable, str(SCRIPTS / "census.py"), "--repo", str(work)], capture_output=True, env=env)
+    assert run.returncode == 0, run.stderr
+    assert f"DIRTY {other.as_posix()} uncommitted changes" in run.stdout.decode("utf-8").splitlines()

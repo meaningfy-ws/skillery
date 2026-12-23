@@ -265,3 +265,50 @@ def test_inv4_decision_rule(existing, kind, holder, is_dirty, alive_pids):
         assert ok
     if own_pid:
         assert ok
+
+
+# --- Windows: no fcntl, no /proc; a process is told apart by its start time ----------------------
+
+windows = pytest.mark.skipif(os.name != "nt", reason="the Windows process check")
+
+
+def test_the_claude_ancestor_is_found_by_name_and_start_order():
+    """Each row is pid: (parent pid, image name, start); a parent started after its child is a reused pid."""
+    table = {10: (8, "bash.exe", 300), 8: (6, "claude.exe", 200), 6: (1, "explorer.exe", 100)}
+    assert wc._claude_ancestor(10, table) == 8
+    assert wc._claude_ancestor(10, {10: (8, "bash.exe", 300), 8: (6, "claude.exe", 400)}) is None
+    assert wc._claude_ancestor(10, {10: (8, "bash.exe", 300)}) is None
+
+
+def test_a_worktree_under_a_non_ascii_path_is_claimed(tmp_path, live_pids):
+    """git prints the git dir in UTF-8; a Windows code page would turn `é` into another path."""
+    wt = tmp_path / "équipe"
+    subprocess.run(["git", "init", "-q", str(wt)], check=True)
+    r = run(wt, "take", "build", pid=live_pids[0])
+    assert r.returncode == 0, r.stderr
+    assert json.loads(run(wt, "show", "--json").stdout)["pid"] == live_pids[0]
+
+
+@windows
+def test_windows_pid_check_tells_a_live_a_dead_and_a_reused_pid(dead_pid, live_pids):
+    started = wc.pid_started(live_pids[0])
+    assert started is not None
+    assert wc.pid_alive(live_pids[0]) and wc.pid_alive(live_pids[0], started)
+    assert not wc.pid_alive(dead_pid)
+    assert not wc.pid_alive(live_pids[0], started + 1)  # the same pid, another process
+
+
+@windows
+def test_a_reused_pid_is_neither_the_holder_nor_live(wt, live_pids):
+    gdir = Path(subprocess.run(["git", "-C", str(wt), "rev-parse", "--absolute-git-dir"],
+                               capture_output=True, text=True).stdout.strip())
+    earlier = {"kind": "plan", "holder": "old", "pid": live_pids[0], "host": wc.socket.gethostname(),
+               "time": 0.0, "task": None, "started": 1}
+    (gdir / "claim").write_text(json.dumps(earlier))
+    (wt / "dirty.txt").write_text("x")
+    r = run(wt, "take", "plan", pid=live_pids[0])
+    assert r.returncode == 1 and "stale claim of old" in r.stderr  # not "own": the pid is another process's now
+    (wt / "dirty.txt").unlink()
+    r = run(wt, "take", "plan", pid=live_pids[0])
+    assert r.returncode == 0, r.stderr
+    assert json.loads(run(wt, "show", "--json").stdout)["started"] == wc.pid_started(live_pids[0])

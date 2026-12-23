@@ -112,4 +112,6 @@ def main(argv: list[str], stdin) -> int:
 
 
 if __name__ == "__main__":
+    sys.stdin.reconfigure(encoding="utf-8")  # the hook speaks UTF-8 whatever the locale (Windows)
+    sys.stdout.reconfigure(encoding="utf-8")
     sys.exit(main(sys.argv[1:], sys.stdin))
