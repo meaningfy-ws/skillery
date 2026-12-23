@@ -1,34 +1,34 @@
-# Hand-over: commercial-portfolio, after stage 4
+# Hand-over: commercial-portfolio, after stage 5
 
 ## Done
 
-- Stage 4, PR #889 (merged by the merge command after this note): task 4.5 and four fix rounds.
-  Tasks 4.1, 4.2 and 4.4 stay open (D-21); the owner rejected the stage 4 result (D-20).
-- Merged PRs of this EPIC: #593, #605, #780, #861, #889.
-- Tasks 1.1 to 3.12 are ticked.
+Stage 5, PR #901 (merged by the merge command after this note): tasks 5.1, 5.2 and 5.4; 4.2 holds.
+Merged PRs of this EPIC: #593, #605, #780, #861, #889, #901.
 
 ## Decided since the PLAN
 
-D-15 to D-21 (`evidence/decisions-log.md`, *Delivery decisions*).
+D-22 to D-25 (`evidence/decisions-log.md`, *Delivery decisions*).
 
 ## Open
 
-none
+The owner's verdict (task 5.5), with one question: is an unsourced recommendation sentence in a
+proposal a commercial fact? (`evidence/acceptance.md`, round 6 and *Acceptance demo*.)
+
+- **No, and the demo is accepted (recommended):** tick 4.1, 5.3, 4.4 and 5.5. The sentence is our
+  advice, the numbered reasons under it each name their source, and both fix rounds are spent.
+- **Yes:** 4.1 and 5.3 stay open and a further fix stage is planned.
+
+Also for that verdict: D-23 (the "document read" statement) and the citing unit of protocol step 7
+against the templates (issue #862). Held on the owner: OT-1 to OT-11 before the archive (RISK-10).
 
 ## Next
 
-Stage 5, task 5.1: record the failure cases and find why the written rules did not hold
-(`tasks.md`). Then 5.2 to 5.5, one pull request into develop. 5.1 is not started.
-
-Held on the owner: OT-1 to OT-11 of `tasks.md` before the archive (RISK-10).
-
-The round 4 packages and catalogue in `/tmp/cp-r4-vault` are gone; 5.1 rebuilds them.
+Stage 5 close-out, task 5.5: take the owner's verdict. Read first: `evidence/acceptance.md`, D-24,
+D-25. On an accept the close follows; on a reject, a fix stage is planned in `tasks.md`. No build
+work starts without the verdict.
 
 ## Prompt
 
-On `feature/commercial-portfolio`: act as the team lead and deliver stage 5 of
-`openspec/changes/commercial-portfolio` from task 5.1. Read `tasks.md`, this note,
-`evidence/acceptance.md` and D-20 first; first run
-`git fetch origin && git merge --ff-only origin/develop`. Nothing is archived. Run `make lint` and
-`make bundles` while editing and `make validate` before every push. Commits: `type: summary`, Why,
-What, Trace, no AI attribution.
+On `feature/commercial-portfolio`: act as the team lead for `openspec/changes/commercial-portfolio`.
+Start on sonnet. Read this note, `evidence/acceptance.md`, D-24 and D-25; put the *Open* question to
+the owner, then record the verdict (task 5.5).
