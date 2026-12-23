@@ -14,3 +14,13 @@ asciidoc:
     table-caption: Table@
 nav:
   - modules/ROOT/nav.adoc
+  - modules/architecture/nav-use-cases.adoc
+# The use case pages: copied at build time from the files use-cases.csv names; never committed.
+ext:
+  collector:
+    run:
+      command: >-
+        python3 docs/stage_use_cases.py
+        architecture/modules/architecture/examples/use-cases.csv . build/use-cases
+    scan:
+      dir: build/use-cases

@@ -404,6 +404,7 @@ probes:
   # ui-testing D-1 (task 1.1): the skill and its three neighbours.
   - probe: "write a Playwright test for the login page"
     expect: ui-testing
+    near_miss_of: product-discovery
   - probe: "our Cypress tests use cy.wait(5000), fix them"
     expect: ui-testing
   - probe: "write Gherkin scenarios for this acceptance criterion"
@@ -489,3 +490,6 @@ probes:
   - probe: "write the EPIC for this seed and derive its plan"
     expect: epic-planning
     near_miss_of: living-specification
+  # product-discovery (task 3.5): the brainstorm with the business user and the screens.
+  - probe: "let's brainstorm the product with our business user and sketch the screens"
+    expect: product-discovery

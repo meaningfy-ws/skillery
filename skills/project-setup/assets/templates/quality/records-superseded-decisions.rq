@@ -1,0 +1,4 @@
+# Which decision does a later one supersede?
+# Run: make records-rdf, then uv run sparqlquery build/architecture.ttl --queryfile scripts/quality/records-superseded-decisions.rq
+PREFIX rec: <https://github.com/meaningfy-ws/skillery/quality/architecture-records/>
+SELECT DISTINCT ?decision WHERE { ?decision rec:status "present" . ?later rec:supersedes ?decision ; rec:status "present" } ORDER BY ?decision

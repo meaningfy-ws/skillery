@@ -1,0 +1,4 @@
+# Which threat does nothing mitigate?
+# Run: make records-rdf, then uv run sparqlquery build/architecture.ttl --queryfile scripts/quality/records-unmitigated-threats.rq
+PREFIX rec: <https://github.com/meaningfy-ws/skillery/quality/architecture-records/>
+SELECT ?threat WHERE { ?threat a rec:Risk ; rec:kind "threat" ; rec:status "present" . FILTER NOT EXISTS { ?threat rec:mitigated_by ?by . ?by rec:status ?s . FILTER(?s != "draft") } } ORDER BY ?threat

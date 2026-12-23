@@ -119,6 +119,17 @@ def test_fit_finds_the_change(tmp_path):
     assert run(root, "develop", "add-cache") == (0, [], "")
 
 
+def test_fit_reads_the_head_branch_of_a_detached_checkout(tmp_path, monkeypatch):
+    """A pull request checkout in CI has no current branch; the runner names it in GITHUB_HEAD_REF."""
+    root = project(tmp_path)
+    edit(root, f"{TABLES}/components.csv")
+    git(root, "checkout", "-q", "--detach")
+    monkeypatch.delenv("GITHUB_HEAD_REF", raising=False)
+    assert run(root) == (0, [], "")
+    monkeypatch.setenv("GITHUB_HEAD_REF", "feature/add-cache")
+    assert run(root)[0] == 1
+
+
 @pytest.mark.parametrize("text", ["## Appetite\n\nSMALL\n", proposal("developmnt", "SMALL"),
                                   proposal("<!-- development -->", "SMALL")],
                          ids=["no-kind", "misspelt", "only-a-comment"])

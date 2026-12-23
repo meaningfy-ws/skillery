@@ -113,3 +113,16 @@ amendments, each re-gated (`inputs/qa.md#amendment-round-2026-12-22`). How each 
 - 2026-12-22 · D-7, DEC-9, task 2.7, one spec scenario · an include that does not resolve fails the build · evidence: `architecture-coverage`, its spike
 - 2026-12-22 · A-1 to A-4 · facts now, `use-case-requirements` is archived · read in `skills/architecture/assets/` and `tests/fixtures/sample-project/`
 - 2026-12-22 · D-9, task 2.8 · the Blue template's words go in its opening comment · as built, that sentence is an HTML comment, not a placeholder
+
+## Delivery decisions
+
+- 2026-12-22 · D-12 · task 1.5 plan correction · contract cases 4, 5, 7 gain `orders` under "Code beside the scaffold" (the tests write it; rule 6) · contract-cases.md not edited, the tests rule
+- 2026-12-22 · D-13 · task 1.6 plan correction · a doc-only scaffold has an `.importlinter` (scaffold.sh:418), so the test asserts it unchanged
+- 2026-12-22 · D-14 · reviewer findings under the floor, rejected · ROOT_FOLDERS layer order has no parity test with dot-importlinter.tmpl; helper `error` shares its name with `except ... as error`; contract-cases.md and tasks.md 1.6 wording not updated (see D-12, D-13)
+- 2026-12-23 · D-15 · task 4.3 plan correction · the changelog line for existing projects also names docs/stage_use_cases.py, else their docs build fails with the new descriptor · lead recommendation, stage 2 builder found it
+- 2026-12-23 · D-16 · stage 2 security surface · the checker read the PR line "security surface: no" as yes (the collector runs the copy script; the script chooses published files) · accepted, tester ran, PR body corrected
+- 2026-12-23 · D-17 · tester findings F1, F2 (Critical) on stage_use_cases.py · fixed in the one pass; csv.Error traceback and stderr forging rejected under the floor
+- 2026-12-23 · D-18 · task 3.5 test overlays the page read · `records-rdf` depends on `check-records`, so the test lays F's `architecture/` over the scaffold's and runs `make page-read` first; `evidence/spike.md` line 164 is out of date · stands by recommendation
+- 2026-12-23 · D-19 · checker findings under the floor, rejected · the `records-unserved-use-cases` test seeds no draft or planned subject row, and no draft Blue use case under a screen
+- 2026-12-23 · D-19 · checker findings under the floor, rejected · the two `noqa` (F401, F811) are avoidable with `from tests import test_derive_importlinter as derive`
+- 2026-12-23 · D-19 · checker findings under the floor, rejected · the tests do not cite the scenario names

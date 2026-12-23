@@ -17,7 +17,7 @@ The developer and the domain expert are people (`SKILL.md`, *The team*).
 | Reviewer | `code-reviewer` agent, one per run of the appetite's review set (a lens or a lens group) | A single-lens run is `reviewer-single`, the agent's declared model; a run with `design` or a group is `reviewer-merged`, so the lead passes that role's model when it spawns it; `correctness` or `security` alone is `reviewer-single` (`guardrails/assets/role-inventory.json`) | Every stage, scaled by appetite |
 | Checker | `verifier` agent | Declared (from the inventory) | Once per stage, where the appetite's set has one ([`epic-delivery.workflow.json`](../assets/workflows/epic-delivery.workflow.json)) |
 | Adversarial tester | `implementer` with the tester brief | Declared (sonnet) | Opt-in, on its condition ([`stage-loop.md`](stage-loop.md), Prepare); from LARGE up right after the riskiest task |
-| UX designer | A general-purpose subagent with the design skills | `reviewer-merged` (inventory) | Screens in scope, any size (the UX review lens runs where the appetite's review set has `ux`, when screens changed) |
+| UX designer | A general-purpose subagent with `product-discovery`, its prototype loop only, on an approved seed; a gap or a new screen goes to the lead as a question | `reviewer-merged` (inventory) | Screens in scope, any size (the UX review lens runs where the appetite's review set has `ux`, when screens changed) |
 
 The UX designer is the one general-purpose role; its model is the inventory's `reviewer-merged`
 (judgement work). Every model comes from `guardrails/assets/role-inventory.json` (`guardrails` §5).

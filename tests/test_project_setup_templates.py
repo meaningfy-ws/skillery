@@ -223,6 +223,16 @@ needs_bash = pytest.mark.skipif(shutil.which("bash") is None, reason="bash requi
 GITNEXUS_BLOCK = "\n<!-- gitnexus:start -->\n# GitNexus: Code Intelligence\nblock\n<!-- gitnexus:end -->\n"
 
 
+@needs_bash
+@pytest.mark.parametrize("archetype", ["product", "library"])
+def test_queries_installed(tmp_path, archetype):
+    _scaffold(tmp_path, "-a", archetype)
+    templates = {p.name: p.read_bytes() for p in (SKILL / "assets/templates/quality").glob("records-*.rq")}
+    installed = {p.name: p.read_bytes() for p in (tmp_path / "scripts/quality").glob("records-*.rq")}
+    assert len(templates) == 7
+    assert installed == templates
+
+
 def _bindings(repo: Path) -> subprocess.CompletedProcess:
     return subprocess.run(["make", "check-bindings"], cwd=repo, capture_output=True, text=True)
 
@@ -437,6 +447,23 @@ def test_code_ci_lints_and_installs_only_the_lint_group():
     runs = "\n".join(_ci_runs(CI_CODE))
     assert "make lint" in runs and "make install-lint" in runs
     assert "--only-group lint" in _make_target(_text(MAKEFILE), "install-lint")
+
+
+def test_ci_has_the_artefacts_job():
+    """artefact-governance D-7: pull requests only, against the target branch, naming no check."""
+    text = _text(CI_CODE)
+    jobs = yaml.safe_load(text.replace("<<", "").replace(">>", ""))["jobs"]
+    job = jobs["artefacts"]
+    assert job["if"] == "github.event_name == 'pull_request'"
+    assert job["env"] == {"UV_NO_SYNC": "1", "BASE": "origin/${{ github.base_ref }}"}
+    checkout, setup, install, run = job["steps"]
+    assert checkout["uses"].startswith("actions/checkout@") and checkout["with"] == {"fetch-depth": 0}
+    (lint_setup,) = [s for s in jobs["lint"]["steps"] if s.get("uses", "").startswith("astral-sh/setup-uv@")]
+    assert (setup["uses"], setup["with"]) == (lint_setup["uses"], lint_setup["with"])
+    assert [install["run"], run["run"]] == ["make install-checks", "make check-artefacts"]
+    header = " ".join(line.lstrip("# ") for line in text.split("\nname:", 1)[0].splitlines())
+    assert "make install-checks" in header and "make check-artefacts" in header
+    assert "In the job `lint`, do not add a full install" in header
 
 
 @pytest.mark.parametrize("path", [CI_CODE, CI_DOC_ONLY])
@@ -1668,6 +1695,48 @@ def test_check_specs_is_registered_by_tier(tmp_path, tier, in_checks):
         assert f"{script}{mode}\n" in _make_target(makefile, target) + "\n"
 
 
+@needs_bash
+@needs_make
+@pytest.mark.skipif(shutil.which("npx") is None, reason="npx is absent")
+def test_page_read_back_is_wired(tmp_path):  # artefact-governance 3.3, D-6
+    repo = tmp_path / "repo"
+    _scaffold_with(repo, "--assurance", "standard")
+    assert (repo / "scripts/quality/check_page.py").is_file()
+    # the pinned shared checks, so `quality-fetch` downloads nothing
+    version = re.search(r"^QUALITY_VERSION\s*= (\S+)$", _text(repo / "Makefile"), re.M).group(1)
+    (repo / ".quality/architecture-records").mkdir(parents=True)
+    (repo / ".quality/.version").write_text(f"{version}\n", encoding="utf-8")
+    shutil.copy(ROOT / "quality/architecture-records/records.yaml", repo / ".quality/architecture-records")
+    env = {**os.environ, "PATH": f"{_uv_stub(tmp_path)}:{os.environ['PATH']}",
+           "DO_NOT_TRACK": "1", "OPENSPEC_TELEMETRY": "0"}
+
+    def make(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["make", *args], cwd=repo, env=env, capture_output=True, text=True, timeout=180)
+
+    def passes(*args: str) -> None:
+        done = make(*args)
+        assert done.returncode == 0, done.stdout + done.stderr
+
+    passes("check-records")  # fresh, drafts only: no record
+    change = repo / "openspec/changes/quick"
+    change.mkdir(parents=True)
+    drivers = repo / "architecture/modules/architecture/examples/drivers.csv"
+    draft = _text(drivers)
+    (repo / "architecture/readers.txt").write_text("Ana Pop\n", encoding="utf-8")
+    row = "DR-{},Fast,planned,quick,Ana Pop,2026-12-22,reviewed,make test,,,,\n"
+    # the records are checked first: a broken row hides the page's line
+    drivers.write_text(draft + row.format("x"), encoding="utf-8")
+    done = make("check-records")
+    assert "drivers.csv: DR-x:" in done.stdout and "read-back" not in done.stdout, done.stdout + done.stderr
+    drivers.write_text(draft + row.format(2), encoding="utf-8")
+    done = make("check-records")
+    assert done.returncode != 0 and "architecture page: read-back:" in done.stdout, done.stdout + done.stderr
+    passes("page-read", "READER=Ana Pop")
+    passes("check-records")
+    change.rmdir()  # an empty change is not a spine
+    passes("validate-spine")
+
+
 USE_CASE = ROOT / "tests/fixtures/sample-project/architecture/use-cases/process-request/spec.md"
 SPECS_README = TPL / "openspec/specs-README.md.tmpl"
 
@@ -1848,6 +1917,272 @@ def test_page_includes_are_shipped():
     blocks = _table_blocks(_text(PAGE))
     assert blocks == [[f"include::example${name}[]"] for name in INCLUDED_TABLES]
     assert [name for name in INCLUDED_TABLES if not (PAGE.parents[1] / "examples" / name).is_file()] == []
+
+
+# ---- the generated import contracts (change generated-views, D-5) -----------
+
+DERIVE_SCRIPT = "scripts/quality/derive_importlinter.py"
+COMPONENTS = f"{ARCH_MODULE}/examples/components.csv"
+STALE_LINE = ".importlinter: stale; run make architecture-derive"
+
+
+def _product_with_printing_uv(tmp_path: Path, *extra: str) -> tuple[Path, dict[str, str]]:
+    """A scaffold, and an environment whose `uv` only prints its arguments."""
+    repo, stubs = tmp_path / "repo", tmp_path / "bin"
+    stubs.mkdir()
+    (stubs / "uv").write_text('#!/bin/sh\necho "uv $*"\n', encoding="utf-8")
+    (stubs / "uv").chmod(0o755)
+    _scaffold(repo, *extra)
+    env = {k: v for k, v in os.environ.items()
+           if k not in {"OVERWRITE", "MAKEFLAGS", "MAKEFILES", "MFLAGS", "MAKELEVEL"}}
+    return repo, {**env, "PATH": f"{stubs}{os.pathsep}{env['PATH']}"}
+
+
+def _make_in(repo: Path, env: dict[str, str], *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["make", *args], cwd=repo, env=env, capture_output=True, text=True)
+
+
+def _add_component(repo: Path, line: str) -> None:
+    with (repo / COMPONENTS).open("a", encoding="utf-8") as handle:
+        handle.write(f"{line}\n")
+
+
+@needs_make
+def test_check_architecture_reads_the_table(tmp_path):
+    repo, env = _product_with_printing_uv(tmp_path)
+    _add_component(repo, "C-1,Billing,present,,,,,,orders.billing,,")
+    derived = _make_in(repo, env, "architecture-derive", "OVERWRITE=1")
+    assert derived.returncode == 0, derived.stdout + derived.stderr
+    good = _make_in(repo, env, "check-architecture")
+    assert good.returncode == 0 and "uv run lint-imports" in good.stdout, good.stdout + good.stderr
+
+    def assert_stale():
+        bad = _make_in(repo, env, "check-architecture")
+        assert bad.returncode != 0 and STALE_LINE in bad.stderr
+        assert "lint-imports" not in bad.stdout + bad.stderr
+
+    _add_component(repo, "C-2,Shipping,present,,,,,,orders.shipping,,")
+    assert_stale()
+    assert _make_in(repo, env, "architecture-derive").returncode == 0
+    contracts = repo / ".importlinter"
+    contracts.write_text(_text(contracts).replace("    requests\n", ""), encoding="utf-8")
+    assert_stale()
+
+
+@needs_make
+@pytest.mark.parametrize(("args", "from_env"), [
+    pytest.param((), {}, id="unset"),
+    pytest.param(("OVERWRITE=0",), {}, id="0"),
+    pytest.param(("OVERWRITE=no",), {}, id="no"),
+    pytest.param((), {"OVERWRITE": "yes"}, id="yes from the environment"),
+])
+def test_only_overwrite_1_replaces_a_hand_written_file(tmp_path, args, from_env):
+    repo, env = _product_with_printing_uv(tmp_path)
+    _add_component(repo, "C-1,Billing,present,,,,,,orders.billing,,")
+    before = (repo / ".importlinter").read_bytes()
+    done = _make_in(repo, {**env, **from_env}, "architecture-derive", *args)
+    assert done.returncode != 0 and "hand-written" in done.stderr, done.stdout + done.stderr
+    assert (repo / ".importlinter").read_bytes() == before
+
+
+@needs_make
+def test_derive_is_silent_without_rows(tmp_path):
+    repo, env = _product_with_printing_uv(tmp_path)
+    before = (repo / ".importlinter").read_bytes()
+    done = _make_in(repo, env, "architecture-derive")
+    assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
+    assert (repo / ".importlinter").read_bytes() == before
+
+
+def _with_an_archived_change(repo: Path) -> None:
+    """C-1 present, C-2 planned by the archived change add-billing."""
+    _add_component(repo, "C-1,Ordering,present,,,,,,orders.ordering,,")
+    _add_component(repo, "C-2,Billing,planned,add-billing,,,,,orders.billing,,")
+    (repo / "openspec/changes/archive/2026-12-22-add-billing").mkdir(parents=True)
+
+
+def _layers_line(repo: Path) -> list[str]:
+    text = _text(repo / ".importlinter")
+    block = text.split("[importlinter:contract:components]\n")[1].split("layers =\n")[1]
+    return block.split("\n")[0].strip().split(" : ")
+
+
+@needs_make
+def test_records_flip_derives(tmp_path):
+    repo, env = _product_with_printing_uv(tmp_path)
+    _with_an_archived_change(repo)
+    assert _make_in(repo, env, "architecture-derive", "OVERWRITE=1").returncode == 0
+    assert "(billing)" in _layers_line(repo)
+    done = _make_in(repo, env, "records-flip", "CHANGE=add-billing")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert done.stdout.splitlines() == ["components.csv: C-2: planned -> present"]
+    assert "billing" in _layers_line(repo)
+    check = _make_in(repo, env, "check-architecture")
+    assert check.returncode == 0, check.stdout + check.stderr
+
+
+@needs_make
+def test_records_flip_keeps_a_hand_written_file(tmp_path):
+    repo, env = _product_with_printing_uv(tmp_path)
+    _with_an_archived_change(repo)
+    before = (repo / ".importlinter").read_bytes()
+    done = _make_in(repo, env, "records-flip", "CHANGE=add-billing")
+    assert (done.returncode, done.stderr) == (0, ""), done.stdout + done.stderr
+    assert "C-2,Billing,present," in _text(repo / COMPONENTS)
+    assert (repo / ".importlinter").read_bytes() == before
+    check = _make_in(repo, env, "check-architecture")
+    assert check.returncode != 0 and ".importlinter: hand-written" in check.stderr
+
+
+@needs_make
+def test_records_flip_in_a_doc_only_project(tmp_path):
+    repo, env = _product_with_printing_uv(tmp_path, "-a", "doc-only")
+    _with_an_archived_change(repo)
+    before = (repo / ".importlinter").read_bytes()  # the scaffold writes one for every archetype
+    done = _make_in(repo, env, "records-flip", "CHANGE=add-billing")
+    assert (done.returncode, done.stderr) == (0, ""), done.stdout + done.stderr
+    assert "C-2,Billing,present," in _text(repo / COMPONENTS)
+    assert not (repo / DERIVE_SCRIPT).exists() and (repo / ".importlinter").read_bytes() == before
+
+
+@needs_bash
+def test_library_holds_the_script(tmp_path):
+    _scaffold(tmp_path, "-a", "library")
+    assert (tmp_path / DERIVE_SCRIPT).read_bytes() == (TPL / "quality/derive_importlinter.py").read_bytes()
+
+
+COLLECTOR = "@antora/collector-extension"
+
+
+def _playbook_extensions(name: str) -> list[str]:
+    playbook = yaml.safe_load(_text(TPL / "docs" / name).replace("<<", "").replace(">>", ""))
+    return [extension["require"] for extension in playbook["antora"]["extensions"]]
+
+
+def test_docs_package_pins_the_collector():
+    package = json.loads(_text(TPL / "docs/package.json.tmpl"))
+    assert package["devDependencies"][COLLECTOR] == "1.0.3"
+
+
+def test_local_playbook_requires_the_collector():
+    assert COLLECTOR in _playbook_extensions("antora-playbook.local.yml.tmpl")
+
+
+def test_playbook_requires_the_collector():
+    assert COLLECTOR in _playbook_extensions("antora-playbook.yml.tmpl")
+
+
+def test_docs_workflow_installs_before_it_builds():
+    workflow = yaml.safe_load(_text(TPL / "ci/docs.yaml.tmpl").replace("<<", "").replace(">>", ""))
+    runs = [step["run"] for step in workflow["jobs"]["build"]["steps"] if "run" in step]
+    assert runs.index("make install-antora") < runs.index("make build-docs")
+
+
+@needs_bash
+def test_descriptor_runs_the_copy_step(tmp_path):
+    _scaffold_with(tmp_path)
+    table = tmp_path / ARCH_MODULE / "examples/use-cases.csv"  # not scaffolded: the project adds it
+    table.write_text("id,title,status,file\nUC-W1,Order,present,architecture/use-cases/place-order/spec.md\n",
+                     encoding="utf-8")
+    use_case = tmp_path / "architecture/use-cases/place-order/spec.md"
+    use_case.parent.mkdir(parents=True)
+    use_case.write_text("# UC-W1 Place an order\n", encoding="utf-8")
+
+    descriptor = yaml.safe_load(_text(tmp_path / "docs/antora.yml"))
+    collector = descriptor["ext"]["collector"]
+    done = subprocess.run(collector["run"]["command"], shell=True, cwd=tmp_path, capture_output=True, text=True)
+
+    assert done.returncode == 0, done.stderr
+    assert descriptor["nav"][0] == "modules/ROOT/nav.adoc"
+    staged = tmp_path / collector["scan"]["dir"]
+    assert all((tmp_path / "docs" / entry).is_file() or (staged / entry).is_file() for entry in descriptor["nav"])
+    assert (staged / "modules/architecture/pages/use-cases/place-order.adoc").read_bytes() == use_case.read_bytes()
+
+
+@needs_bash
+def test_scaffold_without_docs_has_no_copy_step(tmp_path):
+    _scaffold_with(tmp_path, "--no-docs")
+    assert not (tmp_path / "docs/stage_use_cases.py").exists()
+
+
+@needs_make
+def test_build_docs_fails_on_a_warning(tmp_path):
+    _scaffold_with(tmp_path)
+    stubs = tmp_path / "bin"
+    stubs.mkdir()
+    (stubs / "npx").write_text('#!/bin/sh\necho "npx $*" > "$NPX_LOG"\nexit "$NPX_EXIT"\n', encoding="utf-8")
+    (stubs / "npx").chmod(0o755)
+    log = tmp_path / "npx.log"
+    env = {**os.environ, "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}", "NPX_LOG": str(log)}
+
+    for exit_code, fails in (("0", False), ("1", True)):
+        done = subprocess.run(["make", "build-docs"], cwd=tmp_path, env={**env, "NPX_EXIT": exit_code},
+                              capture_output=True, text=True, check=False)
+        assert (done.returncode != 0) is fails, done.stdout + done.stderr
+        assert "--log-failure-level=warn" in _text(log).split()
+
+
+def test_artefacts_page_includes_the_registry():
+    """artefact-governance D-1: the site shows the registry itself, and does not promise its checks."""
+    page = _text(TPL / ARCH_MODULE / "pages/artefacts.adoc")
+    assert _table_blocks(page) == [["include::example$artefacts.csv[]"]]
+    assert page.count("|===") == 2  # no other table, so no typed row
+    assert ("A check runs only where `scripts/quality/assurance-tiers.tsv` exists and the project's tier "
+            "sets it.") in " ".join(page.split())
+    assert "** xref:architecture:artefacts.adoc[" in _text(DOCS_ROOT / "nav.adoc")
+
+
+# ---- artefact-governance D-7: the lane of the artefact checks --------------------------------
+
+
+def _lane_repo(tmp_path: Path) -> tuple[Path, dict[str, str]]:
+    """A Standard scaffold, the shared checks already fetched, and a `uv` that runs this Python."""
+    repo = tmp_path / "repo"
+    _scaffold(repo)
+    version = re.search(r"^QUALITY_VERSION\s*=\s*(\S+)", _text(MAKEFILE), re.M).group(1)
+    records = repo / ".quality/architecture-records"
+    records.mkdir(parents=True)
+    shutil.copy(ROOT / "quality/architecture-records/records.yaml", records)
+    (repo / ".quality/.version").write_text(f"{version}\n", encoding="utf-8")
+    stubs = tmp_path / "bin"
+    stubs.mkdir()
+    (stubs / "uv").write_text(
+        f'#!/bin/sh\n[ "$1 $2" = "run python" ] || {{ echo "stub uv: $*" >&2; exit 1; }}\n'
+        f'shift 2\nexec "{sys.executable}" "$@"\n', encoding="utf-8")
+    (stubs / "uv").chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if k not in {"MAKEFLAGS", "MFLAGS", "MAKELEVEL"}}
+    return repo, {**env, "PATH": f"{stubs}{os.pathsep}{env['PATH']}"}
+
+
+def _lane(repo: Path, env: dict[str, str]) -> subprocess.CompletedProcess:
+    return subprocess.run(["make", "check-artefacts", "CHECKS=lint check-records check-specs"],
+                          cwd=repo, env=env, capture_output=True, text=True, check=False)
+
+
+@needs_make
+def test_lane_runs_and_fails(tmp_path):
+    repo, env = _lane_repo(tmp_path)
+    done = _lane(repo, env)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "The architecture records pass" in done.stdout and "The specs match the use cases" in done.stdout
+    assert "Ruff" not in done.stdout
+
+    drivers = repo / ARCH_MODULE / "examples/drivers.csv"
+    drivers.write_text(_text(drivers) + 'DR-x,Fast,draft,,,,reviewed,"Read.",Ana,,,\n', encoding="utf-8")
+    bad = _lane(repo, env)
+    assert bad.returncode != 0
+    assert "drivers.csv" in bad.stdout + bad.stderr and "DR-x" in bad.stdout + bad.stderr
+    assert "The specs match the use cases" in bad.stdout  # -k: the other check still runs
+
+
+@needs_make
+def test_lane_fails_when_its_list_fails(tmp_path):
+    repo, env = _lane_repo(tmp_path)
+    (repo / ARCH_MODULE / "examples/artefacts.csv").unlink()
+    bad = _lane(repo, env)
+    assert bad.returncode != 0
+    assert "artefact-checks: cannot read" in bad.stderr
+    assert "no artefact check" not in bad.stdout
 
 
 @needs_bash

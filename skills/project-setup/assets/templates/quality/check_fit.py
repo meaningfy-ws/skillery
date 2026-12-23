@@ -4,12 +4,13 @@
     python3 scripts/quality/check_fit.py [BASE [CHANGE]]
 
 The change is CHANGE, else the one the branch name gives (`feature/<id>`, `feature/<id>-t<n>-<m>`);
-with none, or no open `openspec/changes/<id>/proposal.md`, the check is silent. For a change of kind
+a detached checkout, as of a pull request in CI, takes the branch from GITHUB_HEAD_REF. With none, or no open `openspec/changes/<id>/proposal.md`, the check is silent. For a change of kind
 development, each changed path under `architecture/` since the merge base of HEAD and BASE (default
 develop) is a failure, except the use cases, their table, the generated model and, in a TINY or SMALL
 change, a model or other file declared as a ride-along. Exit codes: 0 passes, 1 failures (one line
 each), 2 no known kind, or git cannot be read.
 """
+import os
 import re
 import sys
 from pathlib import Path
@@ -67,7 +68,8 @@ def changed_paths(top: Path, base: str) -> list[str]:
 def run(base: str, change: str | None) -> int:
     top = Path(git("rev-parse", "--show-toplevel").stdout.decode().strip())
     if not change:
-        branch = BRANCH.fullmatch(git("branch", "--show-current").stdout.decode().strip())
+        current = git("branch", "--show-current").stdout.decode().strip()
+        branch = BRANCH.fullmatch(current or os.environ.get("GITHUB_HEAD_REF", ""))
         change = branch.group(1) if branch else None
     path = top / "openspec/changes" / (change or "") / "proposal.md"
     if not change or not path.is_file():

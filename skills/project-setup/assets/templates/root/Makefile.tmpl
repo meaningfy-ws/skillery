@@ -97,7 +97,7 @@ help: ## Display available targets
 #-----------------------------------------------------------------------------
 # Install / build (mutating)
 #-----------------------------------------------------------------------------
-.PHONY: install-uv install install-lint lock build
+.PHONY: install-uv install install-lint install-checks lock build
 
 install-uv: ## Check that uv is installed (never installs it)
 	@ command -v uv >/dev/null 2>&1 || { echo "$(ICON_ERROR) uv is not installed: see https://docs.astral.sh/uv/getting-started/installation/" >&2; exit 1; }
@@ -107,8 +107,11 @@ install: install-uv ## Install project dependencies (all groups; does NOT lock)
 	@ uv sync --all-groups --locked
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Dependencies installed$(END_BUILD_PRINT)"
 
-install-lint: install-uv ## Install only the lint group (what CI needs; run with UV_NO_SYNC=1 afterwards)
+install-lint: install-uv ## Install only the lint group (what CI's lint job needs; run with UV_NO_SYNC=1 afterwards)
 	@ uv sync --only-group lint --locked
+
+install-checks: install-uv ## Install the lint and dev groups (what CI's artefacts job needs; run with UV_NO_SYNC=1 afterwards)
+	@ uv sync --only-group lint --only-group dev --locked
 
 lock: ## Update uv.lock
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Locking dependencies$(END_BUILD_PRINT)"
@@ -146,7 +149,7 @@ pre-commit: ## Run pre-commit hooks on all files
 #-----------------------------------------------------------------------------
 # Validation — non-mutating targets
 #-----------------------------------------------------------------------------
-.PHONY: validate-spine lint typecheck check-architecture test test-unit test-feature test-e2e test-integration
+.PHONY: validate-spine lint typecheck architecture-derive check-architecture test test-unit test-feature test-e2e test-integration
 .PHONY: check-port-contracts check-features test-characterisation test-fast test-changed profile-tests mutate-changed beartype-tests
 
 validate-spine: ## Validate the openspec/ spine (openspec validate --strict)
@@ -166,8 +169,16 @@ typecheck: ## Run mypy type checks
 	@ uv run mypy $(PACKAGE_NAME) tests
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Type checks passed$(END_BUILD_PRINT)"
 
+# .importlinter is derived from components.csv once a component has a package (hand-written until then).
+DERIVE = python3 scripts/quality/derive_importlinter.py \
+         architecture/modules/architecture/examples/components.csv $(PACKAGE_NAME) $(REPO_ROOT)/.importlinter
+
+architecture-derive: ## Write .importlinter from components.csv (OVERWRITE=1 replaces a hand-written one)
+	@ $(DERIVE) $(if $(filter-out 1,$(or $(OVERWRITE),0)),,--overwrite)
+
 check-architecture: ## Check architecture constraints with import-linter
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking architecture constraints$(END_BUILD_PRINT)"
+	@ $(DERIVE) --check
 	@ uv run lint-imports --config $(REPO_ROOT)/.importlinter
 	@ python3 scripts/quality/check_contracts.py $(REPO_ROOT)/.importlinter
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Architecture checks passed$(END_BUILD_PRINT)"
@@ -305,12 +316,19 @@ check-integrity: ## Check that no test, scenario, contract or gate was weakened 
 	@ python3 scripts/quality/check_test_integrity.py $(BASE)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) No test, scenario, contract or gate was weakened$(END_BUILD_PRINT)"
 
-.PHONY: check-records records-rdf
+.PHONY: check-records page-read records-rdf
+
+# The reading of the architecture page: `check-records` checks it, `page-read` writes it.
+PAGE_READ_BACK = openspec/architecture-read-back.txt
 
 check-records: quality-fetch ## Check the architecture record tables against their schema
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the architecture records$(END_BUILD_PRINT)"
 	@ uv run python scripts/quality/check_records.py architecture $(QUALITY_DIR)/architecture-records/records.yaml openspec/changes
+	@ uv run python scripts/quality/check_page.py architecture $(PAGE_READ_BACK)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The architecture records pass$(END_BUILD_PRINT)"
+
+page-read: ## Record that a listed person read the architecture page (READER="<name>")
+	@ uv run python scripts/quality/check_page.py architecture $(PAGE_READ_BACK) --record "$(READER)"
 
 RECORDS_BASE ?= https://example.org/<<PROJECT_SLUG>>/architecture/
 records-rdf: check-records ## Render the architecture records as Turtle
@@ -340,6 +358,7 @@ check-fit: ## Check that a development change does not edit the architecture sou
 
 records-flip: ## Make the planned records of an archived change present (CHANGE=<id>)
 	@ python3 scripts/quality/flip_records.py "$(CHANGE)" architecture/modules/architecture/examples openspec/changes
+	@ [ ! -f scripts/quality/derive_importlinter.py ] || $(DERIVE) --if-generated
 
 .PHONY: generate-models check-models
 
@@ -407,7 +426,8 @@ reindex: ## Re-index the code for GitNexus (the lead runs it at stage start and 
 check-quality: lint typecheck check-architecture check-bindings check-semgrep check-layout check-makefile ## Static checks: lint, types, architecture, bindings, Semgrep, layout, Makefile
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) All quality checks passed$(END_BUILD_PRINT)"
 
-# The heavy gate runs here, not in CI (CI stays a light lint). Each check is its own target, so
+# The heavy gate runs here; CI runs only the light lint and, on pull requests, the checks of CHECKS
+# that artefacts.csv cites (`check-artefacts`). Each check is its own target, so
 # make runs them side by side: -j for the jobs, -O to keep each target's output together, -k to
 # report every failure instead of the first. Only `test` writes coverage.xml, test-results.xml and
 # .coverage; keep any other target that writes them (coverage-report) out of CHECKS, or run it
@@ -419,6 +439,14 @@ check-all: ## Full local gate: CHECKS block, ADVISORY reports (quality-profile.t
 	@ $(MAKE) -k -O -j$(JOBS) $(CHECKS)
 	@ $(if $(strip $(ADVISORY)),$(MAKE) -k -O -j$(JOBS) $(ADVISORY) || echo "$(ICON_WARNING) advisory checks failed: $(ADVISORY) (not blocking)")
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Full verification suite passed$(END_BUILD_PRINT)"
+
+.PHONY: check-artefacts
+
+# The list is made first, so a list that cannot be made fails the recipe instead of running nothing.
+check-artefacts: ## Run the checks of CHECKS that the artefact registry cites (CI runs this on pull requests)
+	@ lane=$$(python3 scripts/quality/artefact_checks.py architecture/modules/architecture/examples/artefacts.csv \
+	      scripts/quality/assurance-tiers.tsv $(CHECKS)) || exit $$?; \
+	  if [ -z "$$lane" ]; then echo "$(ICON_DONE) no artefact check to run"; else $(MAKE) -k -O $$lane; fi
 
 ci-quick: check-quality test-unit ## CI fast: quality + unit tests
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) CI quick checks passed$(END_BUILD_PRINT)"
@@ -478,7 +506,7 @@ install-antora: ## Install the Antora doc toolchain (npm) in docs/
 
 build-docs: ## Build the documentation site to docs/build/site/
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Building docs$(END_BUILD_PRINT)"
-	@ cd $(DOCS_DIR) && npx antora --fetch antora-playbook.local.yml
+	@ cd $(DOCS_DIR) && npx antora --fetch --log-failure-level=warn antora-playbook.local.yml
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Docs built at $(DOCS_SITE)$(END_BUILD_PRINT)"
 
 preview-docs: build-docs ## Build then serve docs at http://localhost:8080

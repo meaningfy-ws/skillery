@@ -101,42 +101,42 @@ and 1.7 turn them green before the stage's pull request.
 
 ## 3. The skill
 
-- [ ] 3.1 Record the baseline without the skill · D-11 · DEC-9
+- [x] 3.1 Record the baseline without the skill · D-11 · DEC-9
   Files: `evidence/baseline.md`
   Steps: the "Before" run of `evidence/baseline-protocol.md#set-up`.
   Done when: replies, scores and date are under `## Before`.
-- [ ] 3.2 Write the stack reference · D-6 · D-11 · DEC-11
+- [x] 3.2 Write the stack reference · D-6 · D-11 · DEC-11
   Files: `skills/product-discovery/references/stack.md`
   Steps: the stack, adding a domain, `uv run npm run dev`, the live mode, shadcn as an option.
   Keep: no token, palette or model path. Done when: 3.3's budget check holds.
-- [ ] 3.3 Write the skill and its seed form · D-2 · D-3 · D-4 · D-11 · D-12 · DEC-1 · DEC-2 · DEC-7 · DEC-10
+- [x] 3.3 Write the skill and its seed form · D-2 · D-3 · D-4 · D-11 · D-12 · DEC-1 · DEC-2 · DEC-7 · DEC-10
   Files: `skills/product-discovery/SKILL.md`, `skills/product-discovery/assets/prototype-seed.md`
   Keep: cite `live-conversation`, `ui-testing`, `architecture`, `conceptual-modelling`,
   `living-specification`; restate none.
   Done when: body at most 6,144 bytes, with references at most 24,576; description at most 320
   characters; `grep -ciE "react|vite|shadcn" SKILL.md` gives 0; the form has DEC-10's eight headings;
   the body states D-12's own pull request, its log lines and the page reading.
-- [ ] 3.4 Register and route the skill · DEC-9 · D-10 · small 4
+- [x] 3.4 Register and route the skill · DEC-9 · D-10 · small 4
   Files: `bundles.yaml`, `skills/skill-orchestration/references/meaningfy-building.md`, `C`
   Steps: bundle `meaningfy-building`; `make bundles`, `make skill-inventory`; where `C` exists, the owner
   of its row `screens` becomes `product-discovery` and `make artefact-overview` runs. Keep: other bundles.
   Done when: a second run of each changes nothing.
-- [ ] 3.5 Add probes, tripwire and the manual feature · DEC-1 · D-11 · small 10
+- [x] 3.5 Add probes, tripwire and the manual feature · DEC-1 · D-11 · small 10
   Files: `tests/trigger_probes.yaml`, `tests/ownership.yaml`, `tests/manual/product-discovery.feature` (from `features/`)
   Steps: positive "let's brainstorm the product with our business user and sketch the screens"; add
   `near_miss_of: product-discovery` to the existing "write a Playwright test for the login page"; tag
   `prototype-invents-nothing`, owner `product-discovery`, `claim_patterns: ["prototype invents nothing"]`,
   the phrase in the skill's Rules. Done when: `make validate` green.
-- [ ] 3.6 Equip the UX designer · DEC-12 · small 3
+- [x] 3.6 Equip the UX designer · DEC-12 · small 3
   Files: `skills/epic-delivery/references/team-and-briefs.md`, `skills/test-strategy/references/ui.md`
   Steps: the row reads "with `product-discovery`, its prototype loop only, on an approved seed; a gap
   or a new screen goes to the lead as a question"; `ui.md` no longer calls the design skills external.
   Keep: no new agent. Done when: `grep -rn "the design skills" skills/` prints nothing.
-- [ ] 3.7 Add the user docs · DEC-9 · small 3
+- [x] 3.7 Add the user docs · DEC-9 · small 3
   Files: `README.md`, `CHANGELOG.md`
   Steps: bundle cell, skill count from `bundles.yaml`, an "I want to" row; one `[Unreleased]` line.
   Done when: `make validate` green.
-- [ ] 3.8 Record the run with the skill · D-11 · DEC-9
+- [x] 3.8 Record the run with the skill · D-11 · DEC-9
   Files: `evidence/baseline.md`
   Steps: the same protocol, its "After" set-up. Done when: six of six under `## After`.
 

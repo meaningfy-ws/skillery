@@ -39,7 +39,7 @@ cd <project>
 ```
 
 1. Write `openspec/roadmap.yaml`, with `<skillery>/openspec/roadmap.yaml` as the model.
-2. Generate the roadmap pages: `.venv/bin/skillery-roadmap`.
+2. Generate the roadmap page, `docs/development/roadmap.html`: `.venv/bin/skillery-roadmap`.
 3. Merge it into `develop` by a PR.
 
 A project that runs the roadmap some other way passes the command to the precheck as

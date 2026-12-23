@@ -14,6 +14,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- `product-discovery` (in `meaningfy-building`): a business user talks a product through, sees it as a clickable prototype on model data, and gets a seed for `epic-planning`; UX decisions are kept as ADRs and each screen as an `SC-` record.
 - mutation on changed code, Critical tier only and outside every gate: a re-scaffolded project has `make mutate-changed BASE=<ref> HEAD=<ref>` (fermut) and `make beartype-tests`, the adversarial tester reports each surviving mutant as killed, equivalent or open, and the integrity guard counts `# fermut: ignore` (`project-setup`, `epic-delivery`, `test-suite-care`).
 - architecture records cover stakeholders (`stakeholders.csv`), deployment (`nodes.csv`, `runs_on`), and risks, debts and threats (`risks.csv`); the scaffolded page shows them, the contracts and the cross-cutting rules (`rules.csv`) by include ([how to move an existing project](docs/development/architecture-records.md#move-an-existing-project)) (`project-setup`, `architecture`, `living-specification`).
 - use cases are written once, in `architecture/use-cases/`; `make specs-project` copies them to `openspec/specs/` for OpenSpec (`make specs-absorb CHANGE=<id>` after an archive, `make check-specs` to verify), and the requirements page only points to them.
@@ -31,6 +32,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- **Breaking for a roadmap:** `make roadmap` and `skillery-roadmap` write one page, `docs/development/roadmap.html`, and the `--format` option is gone. Update both the skills and the generator, and delete `docs/development/roadmap.md`. A branch cut before this that merges `develop` gets a modify/delete conflict on that file: run `git rm docs/development/roadmap.md`, then `git commit`. An EPIC entry may no longer type `branch` (it is derived). A size under `## Appetite` is now read without bold, so a yaml `appetite` beside it becomes "typed twice": remove the yaml one.
+- roadmap: a row and the archive log show the proposal's `# EPIC:` title, and the yaml `summary` only where there is none; `summary` is now optional. Move anything only a shaped EPIC's summary says to its initiative's `notes`.
 - the model moves to `architecture/model/`; `MODEL_DIR=model` keeps it in place.
 - the PLAN of an EPIC may exceed the byte budget of its appetite by up to 20%; `make lint` fails only above that (`clarity-gate`, rule P-0018).
 
