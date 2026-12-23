@@ -63,7 +63,7 @@ Impact by grep (GitNexus holds no function of this package): `view` ← `render`
   `tests/test_worktree_setup.py`
   Steps: the stubs write the HTML page only; every scenario of both files passes with it; the attributes
   test asks for the HTML line only.
-- [ ] 2.2 Merge check: one page · D-7 · D-9 · DEC-9 · small 3
+- [x] 2.2 Merge check: one page · D-7 · D-9 · DEC-9 · small 3
   Files: `skills/epic-delivery/scripts/merge-ready.sh`, `tests/test_merge_ready.py`,
   `skills/epic-delivery/references/stage-loop.md` (step 6)
   Steps: the stale and the fresh page case on the HTML page, the message in the singular; a `roadmap.md`
