@@ -195,7 +195,7 @@ The hooks and the precheck are not installed while their EPIC is being delivered
 the bot only through a released `meaningfy-building` plugin (the claim script, through
 `meaningfy-core`). After the release that carries them:
 
-1. Update both plugins for the user that runs Orca (`setup-claude.md`, Step 3) and check that
+1. Update both plugins for the user that runs Orca (`setup.md`, Update) and check that
    `~/.claude/plugins/cache/meaningfy-skillery/` holds the new version of each.
 2. Add the `hooks` block above to the bot's `.claude/settings.json`, and set the two repository
    settings of *App settings and connectors* in Orca.

@@ -12,6 +12,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Changed (install documentation)
+
+- `docs/environment/setup-claude.md` is merged into `docs/environment/setup.md`, which now covers
+  install, verify, each bundle's prerequisites, update, uninstall and conflicts. Node is listed for
+  every user, with the minimum each use needs; OpenSpec for `meaningfy-building` and
+  `meaningfy-devops`; ponytail and stream-coding for `meaningfy-building` only.
+
 ### Added
 
 - one upgrade guide for projects set up under 2.x, 3.x or 4.x: [Upgrade a project to the 5.x setup](docs/development/upgrading-to-5.md).

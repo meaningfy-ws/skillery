@@ -100,7 +100,7 @@ Feature: Our skills stay visible in the listing, and procedures are started by a
 
     # Traces to: distribution, "A new installer"
     Scenario: A new installer
-      Given a person follows docs/environment/setup-claude.md to its last step
+      Given a person follows docs/environment/setup.md to the last step of its install section
       Then no step installs superpowers
       And the three disciplines are listed under meaningfy-core
 

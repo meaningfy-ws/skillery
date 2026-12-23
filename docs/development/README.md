@@ -264,7 +264,7 @@ at any depth below it.
 | `CLAUDE.md` | hand-written | Claude Code-only additions to `AGENTS.md` | — |
 | `docs/development/README.md` | hand-written | How skills and agents are built, changed and accepted | — |
 | `docs/practice/roles-and-raci.md` | hand-written | Roles and who is accountable | — |
-| `docs/environment/setup.md` | hand-written | Installing, external dependencies | — |
+| `docs/environment/setup.md` | hand-written | Installing, verifying, updating and uninstalling; external dependencies; its external-skills table is generated from [`dependencies.yaml`](../../dependencies.yaml) | `make skill-inventory` (that table) |
 | `docs/environment/openspec-setup-guide.md` | hand-written | Setting up OpenSpec in a project | — |
 | `docs/environment/vault-assistant.md` | hand-written | Using the vault-assistant bundle | — |
 | `docs/environment/sales-agent.md` | hand-written | Setting up and scheduling the sales agent | — |
@@ -275,7 +275,6 @@ at any depth below it.
 | `docs/rules/**` | generated | This repository's rules for agents, one note per rule (`P-NNNN`), approved by the owner | the rulebook script (`rules.py add --store repo`) |
 | `docs/development/langfuse-deployment-spec.md` | hand-written | The Langfuse deployment rule-steward needs, specified for the infrastructure stacks repository | — |
 | `docs/environment/langfuse-setup.md` | hand-written | Connect a machine to Langfuse: the plugin for the CLI and Claude Desktop, the user id, the read variables | — |
-| `docs/environment/setup-claude.md` | hand-written | Setting up Claude Code for the catalogue | — |
 | `docs/environment/mcp-setup.md` | hand-written | The MCP servers the bundles use; its dependency table is generated from [`dependencies.yaml`](../../dependencies.yaml) between `GENERATED:dependencies` markers | `make skill-inventory` (that table) |
 | `docs/development/external-dependencies.md` | hand-written | The external-dependency register; its tables are generated from [`dependencies.yaml`](../../dependencies.yaml) between `GENERATED:dependencies` markers | `make skill-inventory` (those tables) |
 | `docs/environment/context-commands.md` | hand-written | The context commands and what each costs | — |
@@ -327,8 +326,7 @@ Routing for questions the table does not answer by name:
   [`tests/trigger_probes.yaml`](../../tests/trigger_probes.yaml); facets:
   [`facets.yaml`](../../facets.yaml); per-skill purpose, facets and dependencies:
   [`skill-inventory.md`](../skill-inventory.md).
-- Operating rules: [`AGENTS.md`](../../AGENTS.md); Claude Code setup:
-  [`environment/setup-claude.md`](../environment/setup-claude.md); installing:
+- Operating rules: [`AGENTS.md`](../../AGENTS.md); installing:
   [`environment/setup.md`](../environment/setup.md).
 - Commits, branches, PRs: [`skills/meaningfy-git-workflow`](../../skills/meaningfy-git-workflow);
   versions and releases: [`skills/meaningfy-release`](../../skills/meaningfy-release); roles:

@@ -50,7 +50,7 @@ BUNDLES_DIR = "docs/bundles"
 DEPENDENCIES_FILE = "dependencies.yaml"
 # The docs whose tables render from the register, between GENERATED:dependencies:<table> markers.
 DEPENDENCY_DOCS = ("docs/development/external-dependencies.md","docs/environment/mcp-setup.md",
-                   "docs/environment/setup-claude.md", "skills/skill-orchestration/assets/install.md")
+                   "docs/environment/setup.md", "skills/skill-orchestration/assets/install.md")
 # The role inventory renders the role page and, between GENERATED:inventory:activities markers, the
 # activity table (agent-runtime D-7).
 ROLE_INVENTORY = "skills/guardrails/assets/role-inventory.json"
