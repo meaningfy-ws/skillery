@@ -2115,6 +2115,59 @@ def test_artefacts_page_includes_the_registry():
     assert "** xref:architecture:artefacts.adoc[" in _text(DOCS_ROOT / "nav.adoc")
 
 
+# ---- artefact-governance D-7: the lane of the artefact checks --------------------------------
+
+
+def _lane_repo(tmp_path: Path) -> tuple[Path, dict[str, str]]:
+    """A Standard scaffold, the shared checks already fetched, and a `uv` that runs this Python."""
+    repo = tmp_path / "repo"
+    _scaffold(repo)
+    version = re.search(r"^QUALITY_VERSION\s*=\s*(\S+)", _text(MAKEFILE), re.M).group(1)
+    records = repo / ".quality/architecture-records"
+    records.mkdir(parents=True)
+    shutil.copy(ROOT / "quality/architecture-records/records.yaml", records)
+    (repo / ".quality/.version").write_text(f"{version}\n", encoding="utf-8")
+    stubs = tmp_path / "bin"
+    stubs.mkdir()
+    (stubs / "uv").write_text(
+        f'#!/bin/sh\n[ "$1 $2" = "run python" ] || {{ echo "stub uv: $*" >&2; exit 1; }}\n'
+        f'shift 2\nexec "{sys.executable}" "$@"\n', encoding="utf-8")
+    (stubs / "uv").chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if k not in {"MAKEFLAGS", "MFLAGS", "MAKELEVEL"}}
+    return repo, {**env, "PATH": f"{stubs}{os.pathsep}{env['PATH']}"}
+
+
+def _lane(repo: Path, env: dict[str, str]) -> subprocess.CompletedProcess:
+    return subprocess.run(["make", "check-artefacts", "CHECKS=lint check-records check-specs"],
+                          cwd=repo, env=env, capture_output=True, text=True, check=False)
+
+
+@needs_make
+def test_lane_runs_and_fails(tmp_path):
+    repo, env = _lane_repo(tmp_path)
+    done = _lane(repo, env)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "The architecture records pass" in done.stdout and "The specs match the use cases" in done.stdout
+    assert "Ruff" not in done.stdout
+
+    drivers = repo / ARCH_MODULE / "examples/drivers.csv"
+    drivers.write_text(_text(drivers) + 'DR-x,Fast,draft,,,,reviewed,"Read.",Ana,,,\n', encoding="utf-8")
+    bad = _lane(repo, env)
+    assert bad.returncode != 0
+    assert "drivers.csv" in bad.stdout + bad.stderr and "DR-x" in bad.stdout + bad.stderr
+    assert "The specs match the use cases" in bad.stdout  # -k: the other check still runs
+
+
+@needs_make
+def test_lane_fails_when_its_list_fails(tmp_path):
+    repo, env = _lane_repo(tmp_path)
+    (repo / ARCH_MODULE / "examples/artefacts.csv").unlink()
+    bad = _lane(repo, env)
+    assert bad.returncode != 0
+    assert "artefact-checks: cannot read" in bad.stderr
+    assert "no artefact check" not in bad.stdout
+
+
 @needs_bash
 def test_scaffold_ships_the_included_tables(tmp_path):
     _scaffold(tmp_path)

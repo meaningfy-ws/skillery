@@ -108,7 +108,7 @@ Impact, 2026-12-22, from grep, index stale:
   Steps: `test_lane_is_the_intersection` (INV-6, Hypothesis); `test_unknown_id_exits_2`;
   `test_folder_without_registry_exits_2`; `test_no_folder_prints_nothing`; `test_script_is_installed`.
   Red; D-7.
-- [ ] 5.2 Add the two targets · D-7 · DEC-7 · small 10
+- [x] 5.2 Add the two targets · D-7 · DEC-7 · small 10
   Files: `MK`, `TPT`
   Steps: with a stub `uv` that runs the test's Python, `test_lane_runs_and_fails`: on a Standard
   scaffold `make check-artefacts CHECKS="lint check-records check-specs"` runs the last two only; with a
