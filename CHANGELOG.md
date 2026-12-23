@@ -16,6 +16,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 - one upgrade guide for projects set up under 2.x, 3.x or 4.x: [Upgrade a project to the 5.x setup](docs/development/upgrading-to-5.md).
 - first steps for contributors in [`CONTRIBUTING.md`](CONTRIBUTING.md#first-steps).
+- one page per bundle, with install command, skills, agents, workflows and external dependencies: [Bundles](docs/bundles/README.md). `make skill-inventory` renders those parts, and `make validate` fails on a bundle with no page.
 
 ### Changed
 

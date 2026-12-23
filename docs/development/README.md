@@ -250,6 +250,7 @@ at any depth below it.
 
 | View | Kind | Source or topic | Rendered by |
 |---|---|---|---|
+| `docs/bundles/**` | hand-written | One page per bundle and the chooser: purpose and uses written by hand; the blocks between `GENERATED` markers come from [`bundles.yaml`](../../bundles.yaml), [`dependencies.yaml`](../../dependencies.yaml) and the skill, agent and workflow files | `make skill-inventory` (those blocks) |
 | `docs/skill-inventory.md` | generated | [`bundles.yaml`](../../bundles.yaml), [`facets.yaml`](../../facets.yaml), the skill and agent files | `make skill-inventory` |
 | `docs/use-cases.md` | generated | the use-case catalogue [`use-cases/`](../../use-cases/) (one White use case per file, `use_case_catalogue` check) and [`facets.yaml`](../../facets.yaml): the gap map by area | `make skill-inventory` |
 | `docs/development/agent-roles.md` | generated | the role inventory [`role-inventory.json`](../../skills/guardrails/assets/role-inventory.json): each role's model, effort and tool ceiling | `make skill-inventory` |
