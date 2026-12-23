@@ -71,7 +71,7 @@ Impact by grep (GitNexus holds no function of this package): `view` ← `render`
 - [x] 2.3 Hand-over check: one page · D-7 · D-9 · DEC-9 · small 2
   Files: `skills/epic-delivery/scripts/check-handover.py`, `tests/test_check_handover_pr.py`
   Steps: the note with the HTML page is clean; with `roadmap.md` beside it, reported, in the singular.
-- [ ] 2.4 Point the docs to the HTML page · D-7 · DEC-9 · small 0
+- [x] 2.4 Point the docs to the HTML page · D-7 · DEC-9 · small 0
   Files: `docs/development/token-economy.md`, `docs/environment/orca-bot-new-project.md`
 - [ ] 2.5 Move the page tests to `HTML_PAGE` · D-9 · DEC-9 · small 0
   Files: `T`, `P`
