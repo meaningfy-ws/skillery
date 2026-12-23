@@ -91,8 +91,9 @@ never in a file (form: `epic-delivery`).
    Run `make lint` before gate run 1.
 8. **Gate the PLAN** (full `clarity-gate`, ≥9/10; run 1 by the named agent `gate-runner` at LARGE and
    above, inline at TINY to MEDIUM; run 2 always inline; when the developer asks for subagents, they
-   attack and run both gate runs at any appetite). Score the `design.md`+`tasks.md` pair; nothing
-   goes to BDD or implementation until it passes. Below 9: list the gaps and **revise the PLAN**,
+   attack and run both gate runs at any appetite). Score the `design.md`+`tasks.md` pair; the
+   `.feature` scenarios are written before the gate, and nothing goes to implementation until it
+   passes. Below 9: list the gaps and **revise the PLAN**,
    never patch code to dodge a gap. The gate runs at most twice, the second run reading only the gaps
    the first listed. Still below 9: the gaps go to the developer as one question round, each with a
    recommendation (fix, accept, re-shape); an accepted gap is a `DEC-` in `design.md`. Each run adds

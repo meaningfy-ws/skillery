@@ -12,6 +12,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Fixed
+
+- `epic-planning` now says the `.feature` scenarios are written before the clarity gate, as its workflow file does; the agents page `project-setup` scaffolds now states the default commit authority of `epic-delivery` (an already scaffolded page is not rewritten: edit it by hand).
+
 ### Changed (bundle pages)
 
 - The MCP setup page says that real values are not in it, who sets them and what an Odoo profile is, and its Odoo block now starts with `odoo-mcp run`; the first-proposal section covers both a formal proposal and a proposal email.
