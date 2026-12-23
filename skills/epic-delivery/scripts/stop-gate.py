@@ -61,21 +61,91 @@ def merged_pr(path: str) -> int | None:
     return int(last) if last is not None and last.isascii() and last.isdigit() else None
 
 
+def _windows_sids() -> tuple[str, str]:
+    """The SIDs of this process's user and of the default owner of what it creates (Administrators when elevated)."""
+    import ctypes
+    from ctypes import wintypes
+
+    advapi, kernel = ctypes.WinDLL("advapi32", use_last_error=True), ctypes.WinDLL("kernel32")
+    kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    advapi.OpenProcessToken.argtypes = (wintypes.HANDLE, wintypes.DWORD, ctypes.POINTER(wintypes.HANDLE))
+    advapi.GetTokenInformation.argtypes = (wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD,
+                                           ctypes.POINTER(wintypes.DWORD))
+    kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
+    token = wintypes.HANDLE()
+    if not advapi.OpenProcessToken(kernel.GetCurrentProcess(), 0x8, ctypes.byref(token)):  # TOKEN_QUERY
+        raise OSError("cannot read the process token")
+    try:
+        sids = []
+        for info_class in (1, 4):  # TokenUser, TokenOwner: each starts with the SID pointer
+            buf, size = ctypes.create_string_buffer(256), wintypes.DWORD()
+            if not advapi.GetTokenInformation(token, info_class, buf, 256, ctypes.byref(size)):
+                raise OSError("cannot read the process token")
+            sids.append(_sid_text(ctypes.cast(buf, ctypes.POINTER(ctypes.c_void_p))[0]))
+        return sids[0], sids[1]
+    finally:
+        kernel.CloseHandle(token)
+
+
+def _sid_text(psid) -> str:
+    import ctypes
+    from ctypes import wintypes
+
+    advapi, kernel = ctypes.WinDLL("advapi32"), ctypes.WinDLL("kernel32")
+    advapi.ConvertSidToStringSidW.argtypes = (ctypes.c_void_p, ctypes.POINTER(wintypes.LPWSTR))
+    kernel.LocalFree.argtypes = (ctypes.c_void_p,)
+    text = wintypes.LPWSTR()
+    if not advapi.ConvertSidToStringSidW(psid, ctypes.byref(text)):
+        raise OSError("cannot read a SID")
+    try:
+        return text.value
+    finally:
+        kernel.LocalFree(ctypes.cast(text, ctypes.c_void_p))
+
+
+def user_id():
+    """The folder's per-user part: the uid, or on Windows the user's SID."""
+    return _windows_sids()[0] if os.name == "nt" else os.getuid()
+
+
+def owned_by_user(path: Path, info=None) -> bool:
+    """Whether this user owns `path`: its uid, or on Windows its owner SID."""
+    if os.name != "nt":
+        return (info or path.lstat()).st_uid == os.getuid()
+    import ctypes
+    from ctypes import wintypes
+
+    advapi, kernel = ctypes.WinDLL("advapi32"), ctypes.WinDLL("kernel32")
+    advapi.GetNamedSecurityInfoW.argtypes = (wintypes.LPCWSTR, ctypes.c_int, wintypes.DWORD,
+                                             *[ctypes.POINTER(ctypes.c_void_p)] * 4,
+                                             ctypes.POINTER(ctypes.c_void_p))
+    kernel.LocalFree.argtypes = (ctypes.c_void_p,)
+    owner, descriptor = ctypes.c_void_p(), ctypes.c_void_p()
+    # SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION
+    if advapi.GetNamedSecurityInfoW(str(path), 1, 1, ctypes.byref(owner), None, None, None, ctypes.byref(descriptor)):
+        return False
+    try:
+        return _sid_text(owner) in _windows_sids()
+    finally:
+        kernel.LocalFree(descriptor)
+
+
 def marker_path(session: str, create: bool) -> Path | None:
     """The session's marker path under a private per-user folder; None when the folder cannot be trusted."""
     if not SAFE_SESSION.fullmatch(session) or session in (".", ".."):
         return None
-    folder = Path(tempfile.gettempdir()) / f"stage-gate-{os.getuid()}"
     try:
+        folder = Path(tempfile.gettempdir()) / f"stage-gate-{user_id()}"
         if create:
             try:
-                folder.mkdir(mode=0o700)
+                folder.mkdir(mode=0o700)  # on Windows, Python 3.13+ makes it private to the user too
             except FileExistsError:
                 pass
         info = folder.lstat()
+        # a junction or other reparse point is never trusted, as a symlink is not
+        if not stat.S_ISDIR(info.st_mode) or getattr(info, "st_reparse_tag", 0) or not owned_by_user(folder, info):
+            return None
     except OSError:
-        return None
-    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
         return None
     return folder / session
 
@@ -155,4 +225,5 @@ def main(argv: list[str], stdin) -> int:
 
 
 if __name__ == "__main__":
+    sys.stdin.reconfigure(encoding="utf-8")  # the hook JSON is UTF-8 whatever the locale (Windows)
     sys.exit(main(sys.argv[1:], sys.stdin))

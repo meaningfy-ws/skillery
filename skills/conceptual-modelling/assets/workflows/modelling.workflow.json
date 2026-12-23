@@ -33,7 +33,7 @@
   "gates": {
     "schema": { "kind": "file", "glob": "architecture/model/**" },
     "generate": { "kind": "check", "run": "make generate-models", "guards": ["ship"] },
-    "examples": { "kind": "file", "glob": "**/examples/**" },
+    "examples": { "kind": "file", "glob": "architecture/model/instances/**" },
     "review": { "kind": "file", "glob": "openspec/changes/*/evidence/**" }
   }
 }

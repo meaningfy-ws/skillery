@@ -1,0 +1,1 @@
+No docs owed: the stages updated the pages with their code (tasks 2.6 and 2.10, CHANGELOG), and a search of the repository's Markdown on 2026-12-23 finds no page outside the changelog and `openspec/` that names `roadmap.md` or the roadmap generator's `--format` option.

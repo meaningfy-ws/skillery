@@ -7,6 +7,7 @@ Standard library only.
 """
 
 import argparse
+import os
 import re
 import socket
 import sys
@@ -209,4 +210,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    if os.name == "nt":  # a path may hold a character the Windows code page lacks
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
     sys.exit(main())

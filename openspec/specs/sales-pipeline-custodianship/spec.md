@@ -8,6 +8,7 @@ installation's commercial facts live in its offer catalogue, and the agent impro
 skillery. Established by `add-sales-bundle` (2026-10-27).
 
 ## Requirements
+
 ### Requirement: The sales agent keeps the CRM in Odoo and holds no CRM data in the catalogue
 The sales skills SHALL hold method only; Odoo ids, staff, partner and client names, partner ratings
 and prices SHALL live in the installation's `sales-config.yaml` or be read live from Odoo (DEC-3).
@@ -99,13 +100,20 @@ that capacity, and SHALL list the rest collapsed under *Later* with counts (DEC-
 - **THEN** the note shows `P2: 14 (+3)` and still lists all 14
 
 ### Requirement: The installation's commercial facts live in its offer catalogue
-Offerings, commercial structures and approved price ranges SHALL be read from the vault note named by
-`offer_catalogue` in `sales-config.yaml`; a price absent from it SHALL be ask-first, and no skill
-SHALL hold them (DEC-3, DEC-14).
+Offerings and commercial structures SHALL be read from the vault note named by `offer_catalogue` in
+`sales-config.yaml`, which lists each offer, its packages, where each package document lives and its
+status. A price SHALL be read from the package document that note points to, and never
+from the note. A price no package document states SHALL be ask-first, and no skill SHALL hold any of
+these facts (DEC-3, DEC-14).
 
 #### Scenario: A draft quotes a price
-- **WHEN** a draft states a price for an offer whose range the catalogue does not list
+- **WHEN** a draft states a price that the package document does not state, or the offer has no
+  package document
 - **THEN** the draft is ask-first and carries a decision card
+
+#### Scenario: A draft quotes the document's price
+- **WHEN** a draft states the price the package document states
+- **THEN** the price names the package document as its source and needs no approval of its own
 
 ### Requirement: A replayed run changes nothing
 A run SHALL write only fields whose current value differs from the intended value, and SHALL create
@@ -123,4 +131,3 @@ decision card whose yes is filing an issue with the failure, the file and the be
 #### Scenario: The weekly review finds a wrong rule
 - **WHEN** the weekly review finds a rule that produced a wrong result
 - **THEN** the note carries a card with the issue text, and no skill file changes
-

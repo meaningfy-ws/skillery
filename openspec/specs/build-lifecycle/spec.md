@@ -4,7 +4,9 @@
 The one build-plane lifecycle doc, `docs/practice/ai-coding/build-lifecycle.md`: the PROJECT and
 EPIC tiers with one owning skill per step, requirements and use cases as one capability at two
 depths, and a diagram and responsibility table in the current vocabulary.
+
 ## Requirements
+
 ### Requirement: PROJECT-tier steps each name their owning skills
 Every PROJECT-tier step in `docs/practice/ai-coding/build-lifecycle.md` (Requirements & UC, ADLC, MDLC-lite, project/repo setup) SHALL cite its owning skill(s) by name and path; the doc SHALL NOT restate those skills' rules.
 
@@ -31,8 +33,8 @@ Every EPIC-tier step (shape the EPIC, derive the PLAN, clarity-gate the PLAN, BD
 
 ### Requirement: Requirements & UC is documented as one capability at two depths, not a pipeline stage
 The doc SHALL present Requirements & UC elicitation as a single capability invoked at two depths
-(deep — White + Blue, feeding ADLC; shallow — White only, feeding the Proof of Value) rather than as a
-sequential pipeline stage, and SHALL cite the shallow invocation to
+(deep: White + Blue, feeding ADLC; shallow: White only, feeding the paid decision stage of the
+package in hand) rather than as a sequential pipeline stage, and SHALL cite the shallow invocation to
 `skills/semantic-consulting-coach/references/engagement-lifecycle.md` rather than restate its
 commercial framing.
 
@@ -87,4 +89,3 @@ retired agent (`gherkin-writer`, `documenter`), `.claude/memory/epics/`, or `MEM
 #### Scenario: No live doc names a retired agent
 - **WHEN** `repo_lint`'s `orphan_agent_references` check runs against `docs/practice/ai-coding/`
 - **THEN** it reports zero references to `gherkin-writer` or `documenter` in that directory
-

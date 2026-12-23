@@ -46,13 +46,13 @@ def good_note(next_task="1.2", decided="D-1, D-2") -> str:
 def change(tmp_path) -> Path:
     d = tmp_path / "openspec/changes" / CHANGE_ID
     d.mkdir(parents=True)
-    (d / "tasks.md").write_text(TASKS)
-    (d / "design.md").write_text(DESIGN)
+    (d / "tasks.md").write_text(TASKS, encoding="utf-8")
+    (d / "design.md").write_text(DESIGN, encoding="utf-8")
     return d
 
 
 def write(change: Path, text: str) -> None:
-    (change / "handover.md").write_text(text)
+    (change / "handover.md").write_text(text, encoding="utf-8")  # as git checks it out, whatever the locale
 
 
 @pytest.mark.parametrize("next_task", ["1.1", "1.2", "2.1"])
@@ -102,7 +102,7 @@ LOG = "# Decisions log\n\n## Delivery decisions\n\n- 2026-12-17 · D-9 · took t
 def test_delivery_decision_in_the_log_holds(change):
     """#679: a delivery D-n lives in evidence/decisions-log.md, not in design.md."""
     (change / "evidence").mkdir()
-    (change / "evidence/decisions-log.md").write_text(LOG)
+    (change / "evidence/decisions-log.md").write_text(LOG, encoding="utf-8")
     write(change, good_note(decided="D-1, D-9"))
     assert check_handover(change) == []
     write(change, good_note(decided="D-1, D-8"))
@@ -143,14 +143,14 @@ DELIVERED = "# Tasks\n\n## 1. One\n\n- [x] 1.1 first\n\n## 2. Two\n\n- [x] 2.1 s
 @pytest.mark.parametrize("next_text", ["The archive follows.", "The close: write the report.", "Docs stage decided."])
 def test_a_delivered_change_needs_no_task_in_next(change, next_text):
     """#750: once every build box is ticked, Next names a step after the build, not a task."""
-    (change / "tasks.md").write_text(DELIVERED)
+    (change / "tasks.md").write_text(DELIVERED, encoding="utf-8")
     write(change, good_note().replace("Stage 2, task 1.2. Read first: design.md D-1.", next_text))
     assert check_handover(change) == []
 
 
 @pytest.mark.parametrize("tasks", [TASKS, DELIVERED.replace("- [x] 2.1", "  - [ ] 2.1"), "# Tasks\n\nno stages\n"])
 def test_an_undelivered_change_still_needs_a_task_in_next(change, tasks):
-    (change / "tasks.md").write_text(tasks)
+    (change / "tasks.md").write_text(tasks, encoding="utf-8")
     write(change, good_note().replace("Stage 2, task 1.2.", "The archive follows."))
     assert any("Next names no existing task" in p for p in check_handover(change))
 
