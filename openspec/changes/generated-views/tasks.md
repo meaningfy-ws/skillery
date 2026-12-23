@@ -66,7 +66,7 @@ so there are no `impact` lines.
   present row's missing file; a table with `;` separators; exit 2: a table not UTF-8);
   `test_byte_order_mark_is_read`; `test_planned_file_missing_is_skipped`;
   `test_pages_match_the_table` (INV-3).
-- [ ] 2.2 Add the collector to the package and the local playbook · D-7 · small 2
+- [x] 2.2 Add the collector to the package and the local playbook · D-7 · small 2
   Files: `QT/docs/package.json.tmpl`, `QT/docs/antora-playbook.local.yml.tmpl`, `TPT`
   Steps: `test_docs_package_pins_the_collector` (`1.0.3`, exact); `test_local_playbook_requires_the_collector`
   parses the YAML.

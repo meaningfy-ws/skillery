@@ -1982,6 +1982,23 @@ def test_library_holds_the_script(tmp_path):
     assert (tmp_path / DERIVE_SCRIPT).read_bytes() == (TPL / "quality/derive_importlinter.py").read_bytes()
 
 
+COLLECTOR = "@antora/collector-extension"
+
+
+def _playbook_extensions(name: str) -> list[str]:
+    playbook = yaml.safe_load(_text(TPL / "docs" / name).replace("<<", "").replace(">>", ""))
+    return [extension["require"] for extension in playbook["antora"]["extensions"]]
+
+
+def test_docs_package_pins_the_collector():
+    package = json.loads(_text(TPL / "docs/package.json.tmpl"))
+    assert package["devDependencies"][COLLECTOR] == "1.0.3"
+
+
+def test_local_playbook_requires_the_collector():
+    assert COLLECTOR in _playbook_extensions("antora-playbook.local.yml.tmpl")
+
+
 @needs_bash
 def test_scaffold_ships_the_included_tables(tmp_path):
     _scaffold(tmp_path)
