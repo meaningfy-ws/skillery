@@ -1,0 +1,5244 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://meaningfy-ws.github.io/skillery/5.1.0/development/mods/">
+      
+      
+        <link rel="prev" href="../lessons-loop/">
+      
+      
+        <link rel="next" href="../orca-bot-guide/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Mods — the developer guide - Skillery</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#mods--the-developer-guide" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Skillery" class="md-header__button md-logo" aria-label="Skillery" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Skillery
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Mods — the developer guide
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/meaningfy-ws/skillery" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Skillery" class="md-nav__button md-logo" aria-label="Skillery" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Skillery
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/meaningfy-ws/skillery" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy Agent Skills (Skillery)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../future-features/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Future features
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../skill-inventory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catalogue map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../use-cases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use cases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bundles
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Bundles
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/meaningfy-architecture/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy architecture
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meaningfy architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/meaningfy-building/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy building
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meaningfy building
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bundles/meaningfy-building/architecture-records/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Keep and check a project's architecture records
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bundles/meaningfy-building/conformance-and-drift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check a project's conformance and setup drift
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/meaningfy-consulting/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy consulting
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meaningfy consulting
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/meaningfy-core/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy core
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_5" id="__nav_6_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meaningfy core
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bundles/meaningfy-core/communication/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Voice and communication skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bundles/meaningfy-core/rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your rules for agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/meaningfy-devops/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy devops
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_6" id="__nav_6_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meaningfy devops
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bundles/meaningfy-devops/devops-agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    devops agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/meaningfy-legal/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy legal
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meaningfy legal
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/meaningfy-navigator/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy navigator
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_8" id="__nav_6_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meaningfy navigator
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bundles/meaningfy-navigator/navigator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Navigator — see where the work stands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/meaningfy-sales/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy sales
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_9" id="__nav_6_9_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meaningfy sales
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bundles/meaningfy-sales/sales-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sales-agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_10" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/vault-assistant/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vault assistant
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_10" id="__nav_6_10_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Vault assistant
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bundles/vault-assistant/vault-assistant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vault-assistant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agent-roles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent roles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agent-skills-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Skills Specification — skillery field notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agent-template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent template — the agent authoring standard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture-artefacts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture artefacts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../catalogue-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catalogue architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../creating-skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Creating Skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../epic-change-memory-mapping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EPIC ↔ change, seeds, and the memory/orientation decision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../external-dependencies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    External-dependency register
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skill-Repo Governance (Portable Meta-Method)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hook-bindings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hook bindings — how each mechanism is implemented
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../langfuse-deployment-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Langfuse for agent-session observability: short specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lessons-loop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The lessons-learned → skill-evolution loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mods — the developer guide
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mods — the developer guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#two-runtimes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Two runtimes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Structure
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Structure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#working-on-the-engine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Working on the engine
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#state-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bundling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bundling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#workflow-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Workflow files
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Workflow files">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adding-a-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a check
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#adding-a-guarded-action" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a guarded action
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#adding-a-strict-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a strict rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#adding-a-role-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a role rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#events-and-signals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Events and signals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-poll-loops" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        no-poll-loops
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-shell-edits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        no-shell-edits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lawyer-refusals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lawyer-refusals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quiet-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        quiet-tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../orca-bot-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working with the skillery bot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../orca-bot-new-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set up a delivery bot for another project
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../orca-bot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Orca bot skillery-lead
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quality/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quality checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../releasing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releasing skillery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../skill-template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skill Title
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Meaningfy Spine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../token-economy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The token economy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../upgrading-to-5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrade a project to the 5.x setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../use-case-template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How a use case is written here
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workflow-engine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Why skillery has its own workflow engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workflows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy spine workflows &amp; profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Environment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../environment/context-commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Context commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../environment/global-prompt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Global prompt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../environment/langfuse-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set up Langfuse for rule monitoring
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../environment/mcp-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP server setup (Claude Code)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../environment/opencode-retired/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    opencode is retired
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../environment/openspec-setup-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenSpec Setup Guide (v2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../environment/setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setup — Install, Verify, Update, Uninstall
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../environment/token-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Token setup: keep sessions small
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../practice/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Practice
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Practice
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/roles-and-raci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roles and RACI: who is accountable for what
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_3" id="__nav_9_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ai coding
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Ai coding
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/build-lifecycle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy AI-Assisted Coding: The Build-Plane Lifecycle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/dod-quality-gates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Definition of Done &amp; Quality Gates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/opsx-runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The /opsx Runbook (v2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/test-suite-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Audit a slow test suite
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/working-with-agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working with agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_3_6" id="__nav_9_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playbooks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_9_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Playbooks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/playbooks/developer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer: playbook (working with the lead)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/playbooks/solution-architect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solution Architect: playbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/playbooks/solution-builder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solution Builder: playbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/playbooks/solution-shipper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solution Shipper: playbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/playbooks/work-shaper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Work Shaper: playbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_4" id="__nav_9_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ai consulting
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Ai consulting
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-consulting/advisory-runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Advisory Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-consulting/consulting-dod/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Consulting DoD: Definition of Done for advisory work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_4_3" id="__nav_9_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Methods
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_9_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Methods
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-consulting/methods/data-maturity-assessment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data maturity assessment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-consulting/methods/enterprise-process-modelling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Enterprise / process modelling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-consulting/methods/gap-analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gap analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-consulting/methods/semantic-maturity-assessment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantic maturity assessment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-consulting/methods/wardley-mapping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wardley mapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_4_4" id="__nav_9_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playbooks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_9_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Playbooks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-consulting/playbooks/technical-consultant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Technical Consultant: playbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_5" id="__nav_9_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ai sales
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Ai sales
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/sales-dod/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sales DoD: Definition of Done for the commercial plane
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/sales-runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Sales Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/semantic-layer-services/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantic Layer services
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_5_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_5_4" id="__nav_9_5_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playbooks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_9_5_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Playbooks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/playbooks/sales-presales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sales/Presales: playbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_5_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../practice/ai-sales/services/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9_5_5" id="__nav_9_5_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_9_5_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_5_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Services
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/services/agentic-framework-development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agentic framework development
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/services/analytics-bi-connections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Analytics / BI connections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/services/data-mappings-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data mappings &amp; integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/services/semantic-ontology-modelling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modelling / ontology
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/services/software-development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Software development
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/services/training-capability-building/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training &amp; capability building
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_6" id="__nav_9_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engineering standards
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Engineering standards
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/engineering-standards/architectural-guardrails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR: Architectural Guardrails for Python (Tooling)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/engineering-standards/coding-prompt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy Coding Prompt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/engineering-standards/documentation-standard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation Standard (Engineering Standard)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/engineering-standards/git-and-collaboration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Git &amp; Collaboration (Engineering Standard)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/engineering-standards/project-structure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project Structure (Engineering Standard)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/engineering-standards/testing-standard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing Standard (Engineering Standard)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/engineering-standards/worked-examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worked examples: layered Python in real code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_6_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_6_8" id="__nav_9_6_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    References
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_9_6_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_6_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    References
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/engineering-standards/references/strategic-blueprint-checklist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Strategic Blueprint Checklist — superseded
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/engineering-standards/references/stream-coding-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stream Coding: Documentation-First Development Methodology
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_7" id="__nav_9_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Philosophy
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Philosophy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/philosophy/art-of-coding-with-an-llm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Art of Coding with an LLM Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#two-runtimes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Two runtimes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Structure
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Structure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#working-on-the-engine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Working on the engine
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#state-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bundling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bundling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#workflow-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Workflow files
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Workflow files">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adding-a-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a check
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#adding-a-guarded-action" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a guarded action
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#adding-a-strict-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a strict rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#adding-a-role-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a role rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#events-and-signals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Events and signals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-poll-loops" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        no-poll-loops
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-shell-edits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        no-shell-edits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lawyer-refusals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lawyer-refusals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quiet-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        quiet-tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="mods--the-developer-guide">Mods — the developer guide</h1>
+<p>A <strong>mod</strong> is the fifth artifact type (see <a href="../governance/"><code>governance.md</code></a>): a Claude Code hooks
+module that watches session events, runs commands a person could type, or denies a command. It carries no method. Every rule, threshold and
+phase list it uses is a data file in the skill that owns it, read at run time.</p>
+<p>A mod is a hooks module in one of two forms. An <strong>engine <code>modules</code> mod</strong> has a <code>hooks.json</code> that
+names <code>modules</code>, plus <code>config.json</code>, <code>types.d.ts</code> and <code>register.tsx</code>; it may carry command hooks as
+well. A <strong>plain command-hooks mod</strong> has only a <code>hooks.json</code> with command hooks, and whatever scripts
+it runs.</p>
+<p>skillery has six mods. <code>navigator</code> is the modules mod, and it also carries command hooks; people
+install it through the <code>meaningfy-navigator</code> bundle, and the user guide is
+<a href="../../bundles/meaningfy-navigator/navigator/"><code>docs/bundles/meaningfy-navigator/navigator.md</code></a>. The other five are plain:
+<a href="#no-poll-loops"><code>no-poll-loops</code></a>, <a href="#no-shell-edits"><code>no-shell-edits</code></a> and
+<a href="#quiet-tools"><code>quiet-tools</code></a> and <code>rules-first</code> (all in <code>meaningfy-core</code>; <a href="../hooks/"><code>hooks.md</code></a>
+describes <code>rules-first</code>), and <a href="#lawyer-refusals"><code>lawyer-refusals</code></a> (<code>meaningfy-legal</code>). This page is for whoever changes
+them; the sections up to <em>Events and signals</em> describe navigator. The design it follows is the PLAN
+of the <code>workflow-engine</code> change (<code>openspec/changes/archive/2026-12-13-workflow-engine/design.md</code>), which builds on the
+<code>navigator</code> change (<code>openspec/changes/navigator/design.md</code>); this page points to them and does not
+restate them.</p>
+<h2 id="two-runtimes">Two runtimes</h2>
+<p>Navigator runs in two places at once, from one <code>hooks.json</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Runtime</th>
+<th>Declared by</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Command hooks</strong></td>
+<td>the <code>hooks</code> entries of <code>hooks.json</code>: <code>PreToolUse</code>, <code>PostToolUse</code>, <code>PostToolUseFailure</code>, <code>UserPromptSubmit</code>, <code>SessionStart</code>, <code>Stop</code>, each running <code>node hook.mjs</code> (30 s)</td>
+<td>decide: allow, warn or deny a call, remind the model, hold a turn, write the progress report</td>
+</tr>
+<tr>
+<td><strong>The in-app module</strong></td>
+<td><code>"modules": ["./register.tsx"]</code></td>
+<td>track the session (events become signals) and answer the <code>/navigator</code> commands; it decides nothing</td>
+</tr>
+</tbody>
+</table>
+<p>The command hooks work in the terminal and in the desktop app alike. Only they refuse. The in-app
+module needs the engine's <code>claude-code</code> declaration to type-check (see <em>Checks</em>). Both read the same
+<code>lib/</code>, so a rule has one home. The command hooks do not keep the state in memory: each call replays
+the session's transcript into the same signals (design D-2), and a cache in the repository's git
+folder only saves time.</p>
+<p>Node 23.6 or later runs <code>hook.mjs</code> and <code>hook.ts</code>, because they are TypeScript that Node runs
+without a flag. The launcher is plain JavaScript so that a failed load can still deny a guarded
+action (design D-7).</p>
+<h2 id="structure">Structure</h2>
+<div class="highlight"><pre><span></span><code>mods/navigator/
+  hooks.json      command hooks (hook.mjs, which decides) beside "modules": ["./register.tsx"]
+  hook.mjs        the launcher: plain JavaScript, one deadline, a built-in fallback when the rest fails to load
+  hook.ts         the hook adapter: `main(input)` turns one hook event into the JSON to print; asks lib/, decides nothing itself
+  hook-io.ts      the adapter's I/O: files, git, gh, processes; lib/ never imports it
+  tree-key.ts     `treeKey`, the one gate function that touches the file system; kept out of lib/ so the in-app module stays free of `node:` imports
+  gate.mjs        the gate runner, `node gate.mjs &lt;workflow&gt;/&lt;gate&gt;` (design D-3)
+  config.json     the settings, rendered into the bundle's plugin.json as userConfig ({} for none)
+  types.d.ts      the $.state contract (interface PluginState); self-contained, no imports
+  register.tsx    tracking: events → signals → reduce → state; the /navigator commands; decides nothing
+  io.ts           register.tsx's I/O half (files, git, the engine); imports only `claude-code` and relative files, never hook-io.ts (the engine refuses `node:` imports)
+  tsconfig.json   strict type check of lib/ and the files above
+  tsconfig.no-engine.json  the same without register.tsx and io.ts, for a machine with no engine declaration
+  lib/*.ts        the pure core: no I/O, tested by the *.test.ts beside them
+</code></pre></div>
+<p>The split is the whole testing strategy. <strong><code>lib/</code> is the pure core</strong>: plain TypeScript that runs
+under Node, so <code>make mods</code> tests it without Claude Code. The two adapters sit on it and share it.
+<code>hook.mjs</code> loads <code>hook.ts</code>, which reads through <code>hook-io.ts</code> and asks <code>lib/</code> for every decision
+(<code>guard.ts</code>, <code>strict.ts</code>, <code>protect.ts</code>, <code>gate-check.ts</code>, <code>progress.ts</code>, <code>transcript.ts</code>). A file in
+<code>lib/</code> imports no I/O module and no skillery-specific path (design D-1); <code>hook.ts</code> and <code>register.tsx</code>
+both import from it. <code>register.tsx</code> and <code>io.ts</code> pass <code>$</code> only to functions declared at the top of a
+file (an engine rule). It reads files, runs git and hooks events; it turns what it sees into
+<em>signals</em> and hands them to <code>reduce</code> in <code>lib/state.ts</code>, the only writer of the state.</p>
+<h3 id="working-on-the-engine">Working on the engine</h3>
+<ul>
+<li>A rule or a decision goes into <code>lib/</code> as a pure function with its test beside it; the adapters
+  only gather the facts it asks for and print what it returns. If a change makes <code>hook.ts</code> decide,
+  move the decision to <code>lib/</code>.</li>
+<li><code>hook.mjs</code> must stay loadable when <code>hook.ts</code> is not: it imports nothing from <code>lib/</code>, and its list
+  of guarded actions is a deliberately coarse copy (design D-7). Change the list and the real
+  recogniser together.</li>
+<li>Run <code>make mods</code> after any change here. It runs the <code>lib/</code> and top-level <code>*.test.ts</code> files under
+  Node (<code>--experimental-strip-types</code>), the <code>*.test.mjs</code> files, and the type check (see <em>Checks</em>).
+  <code>hook-spawns.test.ts</code>, <code>hook-stop.test.ts</code>, <code>hook-reminder.test.ts</code>, <code>hook-adapter.test.ts</code> and
+  <code>hook-perf.test.ts</code> run the adapter end to end; <code>gate.test.ts</code> runs the runner.</li>
+<li>A workflow file's gates have a test per default file (<code>lib/*-workflow.test.ts</code>) that pins what is
+  refused and what is allowed.</li>
+<li>Edit <code>mods/</code>, never the copy under <code>bundles/</code>; run <code>make bundles</code> after.</li>
+</ul>
+<h2 id="state-contract">State contract</h2>
+<p><code>lib/state.ts</code> holds <code>NavState</code>, the <code>Signal</code> union and <code>reduce(state, signal)</code>. Each signal has an
+id (<code>tool_use_id</code>, <code>agentId</code>, a turn id); a signal whose id was already seen leaves the state
+unchanged, so an event delivered twice is harmless. The whole state is one session atom keyed by
+the plugin's name (<code>meaningfy-navigator.state</code>). Its types live in <code>types.d.ts</code>, which the engine
+requires to be self-contained; <code>lib/state.ts</code> imports them from there.</p>
+<p>What the atom holds beyond the change, the phase and the warnings (the decisions are D-1 to D-4 of
+<code>openspec/changes/navigator-follows-the-work/design.md</code>, amended by its delivery log):</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>root</code></td>
+<td>the lead's working tree: <code>path</code> (its toplevel), <code>common</code> (<code>git rev-parse --git-common-dir</code>, absolute) and <code>branch</code>; <code>null</code> outside a repository. Every repository read uses it, never <code>$.session.repo()</code></td>
+</tr>
+<tr>
+<td><code>lastChangeId</code></td>
+<td>the change last followed; an archived change is matched only when its id equals it, and a new id is a hand-off</td>
+</tr>
+<tr>
+<td><code>mergedBranches</code></td>
+<td>branches <code>gh pr view</code> answered <code>MERGED</code> for, this session</td>
+</tr>
+<tr>
+<td><code>skillCalls</code></td>
+<td><code>Skill</code> tool calls in flight, with their <code>agentId</code> (<code>null</code> for the lead)</td>
+</tr>
+<tr>
+<td><code>pendingSpawns</code></td>
+<td><code>agent.spawn</code> calls not yet resolved: an array, one entry per call, matched by its <code>toolUseId</code></td>
+</tr>
+<tr>
+<td><code>subagents[]</code></td>
+<td>one entry per subagent; <code>rootPath</code> is its own working tree (from <code>$.session.cwd()</code> in its first tool call), <code>skills</code> the skills loaded in it</td>
+</tr>
+<tr>
+<td><code>turnEvents[]</code></td>
+<td>skill, tool and spawn events, each with its <code>agent</code> (<code>main</code> or the id), for the unused check</td>
+</tr>
+</tbody>
+</table>
+<p><code>revive</code> keeps an older atom readable: it checks each field's shape and backfills the new ones.
+<code>/clear</code>, <code>/resume</code> and <code>/branch</code> carry <code>root</code> into the new session's atom; nothing else is
+carried. <code>root</code> changes only through <code>RootFollowed</code> (a lead edit in another worktree of the same
+<code>common</code>, the branch re-read at a main turn's end, or the fall-back when the tree is gone); with
+<code>root: null</code> an edit never adopts a repository.</p>
+<h2 id="bundling">Bundling</h2>
+<p>A mod is declared in exactly one bundle of <a href="https://github.com/meaningfy-ws/skillery/blob/bdd06067f2142d01a18e5003c2edcd992338ac54/bundles.yaml"><code>bundles.yaml</code></a> under <code>mods:</code>,
+several plain (hooks-only) mods and at most one modules mod per bundle. <code>make bundles</code> then
+renders, for that bundle:</p>
+<ul>
+<li><code>mods/&lt;name&gt;</code> — a copy of the mod's folder (the engine refuses a hooks module or a types file
+  behind a symlink), compared byte for byte by the gate, so edit <code>mods/</code>, never the copy;</li>
+<li><code>data/</code> — symlinks to the skill assets the mod reads (workflow files, session thresholds);</li>
+<li><code>.claude-plugin/plugin.json</code> — with one <code>hooks</code> entry per mod, in <code>bundles.yaml</code> order, and
+  <code>types</code> and <code>userConfig</code> when the bundle's modules mod has a <code>types.d.ts</code> and a <code>config.json</code>.</li>
+</ul>
+<p>The generator requires <code>hooks.json</code> of every mod, and <code>config.json</code>, <code>types.d.ts</code> and
+<code>register.tsx</code> only when <code>hooks.json</code> names <code>modules</code>. A mod may carry both command hooks and
+<code>modules</code> (navigator does). <code>config.json</code> may be <code>{}</code>, and then the plugin declares no <code>userConfig</code>.
+Only a modules mod gets <code>data/</code>. A mod's <code>*.test.mjs</code> and <code>*.test.ts</code>, and any <code>fixtures</code> folder,
+do not ship, and the byte comparison skips them.</p>
+<p>The mod reads its data only under <code>${plugin root}/data/</code>, which is the same path in development and
+after install. That is the modules mod's seam. A plain mod has a second one: it may read
+<code>${plugin root}/skills/&lt;owner&gt;/</code> when the owner skill is in the same bundle (<code>rules-first</code> reads
+<code>skills/rulebook/assets/</code> and <code>scripts/</code>, and <code>meaningfy-core</code> carries <code>rulebook</code>). It reads no skill of
+another bundle, which may not be installed. Nothing checks this yet; a reviewer does.</p>
+<h2 id="workflow-files">Workflow files</h2>
+<p>A workflow file is JSON: the phases of one activity, the skill that owns each phase, the skills
+expected to run (<code>by: "commit"</code> or <code>by: "exit"</code>), the gates, and, for epic-delivery, the review set
+per appetite. The schema is the <code>Workflow</code> type in
+<a href="https://github.com/meaningfy-ws/skillery/blob/bdd06067f2142d01a18e5003c2edcd992338ac54/mods/navigator/types.d.ts"><code>mods/navigator/types.d.ts</code></a>; its one validator is
+<a href="https://github.com/meaningfy-ws/skillery/blob/bdd06067f2142d01a18e5003c2edcd992338ac54/mods/navigator/lib/workflow.ts"><code>lib/workflow.ts</code></a> (<code>parseWorkflow</code>,
+<code>resolveWorkflows</code>), which the TC-16 test runs on every
+<code>skills/*/assets/workflows/*.workflow.json</code>, so a misspelt skill name fails <code>make validate</code>. A name
+may be a <code>skills/</code> folder, an <code>agents/</code> file, or an external skill listed in the <code>skills: [a, b]</code>
+list of its entry in <a href="https://github.com/meaningfy-ws/skillery/blob/bdd06067f2142d01a18e5003c2edcd992338ac54/dependencies.yaml"><code>dependencies.yaml</code></a>.</p>
+<p>The schema is defined once, in core: <a href="https://github.com/meaningfy-ws/skillery/blob/bdd06067f2142d01a18e5003c2edcd992338ac54/skills/guardrails/assets/schemas/workflow.schema.yaml"><code>workflow.schema.yaml</code></a>.
+<code>validate_workflow</code> and the navigator validator are pinned to it by tests, so a key added to one
+must be added to the other. The keys beyond the phase list:</p>
+<ul>
+<li>Per phase: <code>loads</code> (skills the phase loads), <code>proponent</code> and <code>opponent</code> (roles of
+  <code>role-inventory.json</code>, or <code>{none_yet: &lt;change or epic id&gt;}</code>), <code>model</code> and <code>next</code> (one trigger of
+  <code>continue</code>, <code>developer</code>, <code>merge</code>, <code>ci</code>, <code>schedule</code>, <code>webhook</code>, <code>none</code>, and the phase it leads to).</li>
+<li>Per file: <code>decisions.escalate</code>, the list of what waits for the owner.</li>
+<li>In <code>reviews</code>: <code>{"same_as": "&lt;appetite&gt;"}</code> repeats a full entry; the navigator expands it after any
+  <code>extends</code> merge.</li>
+</ul>
+<p>The default files must carry the phase keys and <code>decisions</code> (five blocking <code>workflow_*</code> checks of
+<code>make lint</code>); a repository's own file may leave them out, and the navigator checks only their shape.
+The rules and their scenarios are the spec <code>workflow-definitions</code> (and, for installing, 
+<code>catalogue-governance</code>) under <code>openspec/</code>.</p>
+<p>A phase may carry a <code>criteria</code> key: <code>{"succeeds": "...", "fails": "..."}</code>, two non-empty strings that
+name the evidence of success and of failure. The validator accepts it, checks its shape when it is
+present and never requires it, so a repository's own file need not have it. The default files all have it
+(<a href="../workflows/#workflow-files"><code>workflows.md</code></a> names the lint that holds that). For example, the
+<code>decide</code> phase of epic shaping:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">"criteria"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"succeeds"</span><span class="p">:</span><span class="w"> </span><span class="s2">"every open question has the developer's answer in inputs/qa.md"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"fails"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a DEC- or a no-go rests on an assumption nobody answered"</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Repository overrides live in <code>&lt;repo&gt;/docs/navigator/*.workflow.json</code> and are resolved over the
+defaults at session start (see <a href="../workflows/#workflow-files"><code>workflows.md</code></a>). A malformed one is
+shown as a warning naming the file, and the default stays in force. Only a repository file may say
+<code>"mode"</code> or <code>"extends"</code>.</p>
+<p><code>lib/phase.ts</code> places the active workflow, variant and phase; <code>lib/process-drift.ts</code> raises the
+process-drift warnings PD-1 to PD-5 and keeps the gate states; each check module mints the keys of
+its own prefix (<code>process:</code>, <code>plan:</code>, <code>hygiene:</code>), and <code>process-drift.ts</code> says which are open; design
+decisions DD-36 and DD-38 record how they read the file.</p>
+<h3 id="adding-a-check">Adding a check</h3>
+<ol>
+<li>Name the rule in the skill that owns it; the mod only applies it.</li>
+<li>If it needs data, add a field to the workflow schema in <code>lib/workflow.ts</code> (and design §4.1) and
+   fill it in the owning skill's file.</li>
+<li>Write the check as a pure function in <code>lib/</code> with its test, give its warning a key
+   <code>&lt;prefix&gt;:&lt;what&gt;:...</code> in its module's prefix, a <code>remedy</code> (the command that puts it right, or
+   <code>null</code>) and the owning skill.</li>
+<li>Call it from <code>reduce</code> in <code>lib/state.ts</code> for the signal that triggers it (or from <code>lib/lean.ts</code>
+   for a subagent or hygiene check), or from <code>navigate</code> in
+   <code>lib/phase.ts</code> when it runs at a phase boundary (leaving or entering).</li>
+</ol>
+<h3 id="adding-a-guarded-action">Adding a guarded action</h3>
+<p>There are no buttons: <code>register.tsx</code> only tracks the session and answers <code>/navigator</code>, and the
+command hooks decide in <code>hook.ts</code> over the pure <code>lib/</code>. A guarded action is a command or tool call
+the engine recognises and may refuse (DEC-6). To guard a new one:</p>
+<ol>
+<li>Teach <code>recognise</code> in <code>lib/guard.ts</code> to return an <code>Action</code> for it, of an existing <code>GuardKind</code>
+   (<code>ship</code>, <code>merge</code>, <code>publish</code>, <code>archive</code>) or one of the rules' kinds (<code>commit</code>, <code>spawn</code>, <code>consent</code>); add its test in <code>lib/guard.test.ts</code>.</li>
+<li>If it needs a fact the hook must read (a tree, a pull request, a file), name it in the action's
+   <code>TreeSpec</code> or <code>Facts</code>; <code>hook.ts</code> gathers the facts (<code>gatherFacts</code>, <code>treeOf</code>) and <code>decide</code> stays pure.</li>
+<li>A workflow file guards it with <code>guards</code> on a <code>check</code> or <code>file</code> gate; <code>gatesGuarding</code> finds them.</li>
+</ol>
+<h3 id="adding-a-strict-rule">Adding a strict rule</h3>
+<ol>
+<li>Add the intent to <a href="https://github.com/meaningfy-ws/skillery/blob/bdd06067f2142d01a18e5003c2edcd992338ac54/hooks.yaml"><code>hooks.yaml</code></a> with a <code>mod</code> binding (<code>phase-gate</code> or
+   <code>quality</code>) and the owning skill as provenance.</li>
+<li>Add an entry with the same <code>id</code> to <code>STRICT_RULES</code> in <code>lib/strict.ts</code> and a pure decision
+   function beside it that returns <code>allow</code>, <code>deny</code> (through <code>denyText</code>, which names every way out)
+   or a rewrite; test it. The lint check <code>mod_bindings_match</code> fails until both sides agree.</li>
+<li>Reach it from <code>decide</code> in <code>lib/guard.ts</code>, which <code>hook.ts</code> calls for a <code>PreToolUse</code> event; the
+   hook answers the person and the model from the <code>Decision</code>. A rule that cannot load or throws
+   does not allow: in a spine repository <code>hook.mjs</code> denies a guarded action and names the error
+   (D-7); only an unguarded action runs. <code>register.tsx</code> asks no rule.</li>
+</ol>
+<h3 id="adding-a-role-rule">Adding a role rule</h3>
+<p>The role rules (user view: <a href="../../bundles/meaningfy-navigator/navigator/#the-role-rules"><code>navigator.md</code></a>) live in
+<code>lib/role-rules.ts</code>: pure functions over a call and the two inventory files, exported as
+<code>ROLE_RULES</code> in the order of design D-5. Only <code>hook.ts</code> imports the file, and <code>boundary.test.ts</code>
+fails if an engine core file (<code>guard.ts</code> among them) does. The inventory is the owning skill's (<code>guardrails</code>); the rules apply it.</p>
+<ol>
+<li>Name the rule's intent in <a href="https://github.com/meaningfy-ws/skillery/blob/bdd06067f2142d01a18e5003c2edcd992338ac54/hooks.yaml"><code>hooks.yaml</code></a> and add its id to <code>STRICT_RULES</code> in
+   <code>lib/strict.ts</code>, as for a strict rule above.</li>
+<li>Write a pure function <code>(call, input) =&gt; RoleVerdict</code> in <code>lib/role-rules.ts</code>, ending its text in
+   <code>[role-rule: &lt;id&gt;]</code>, and add it to <code>ROLE_RULES</code>; test it in <code>lib/role-rules.test.ts</code>. It never
+   throws and does no I/O: the hook reads the files.</li>
+<li>A denial that data can express (a command and its message) is an entry of <code>deny_commands</code> in the
+   inventory, not a new rule.</li>
+</ol>
+<h2 id="events-and-signals">Events and signals</h2>
+<p><code>register.tsx</code> turns engine events into signals (design §5); <code>reduce</code> in <code>lib/state.ts</code> applies
+them, then <code>lib/lean.ts</code> feeds the subagent and hygiene checks.</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Signal(s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>session.start</code>, a <code>clear</code>/<code>resume</code>/<code>branch</code> to a new session</td>
+<td><code>Started</code>, <code>RootFollowed</code> (the start root, or the one carried), <code>ThresholdsRead</code>, <code>WorkflowsRead</code>, <code>ChangeRead</code>, <code>AcceptedRead</code>, <code>PrMerged</code> (when <code>gh pr view</code> says so)</td>
+</tr>
+<tr>
+<td><code>skill.prompt</code></td>
+<td><code>SkillLoaded</code>, credited to an in-flight <code>Skill</code> call, a just-started subagent, a pending spawn, else the lead (<code>lib/attribution.ts</code>)</td>
+</tr>
+<tr>
+<td><code>tool.call</code> Skill</td>
+<td><code>SkillCallStarted</code> before it runs, <code>SkillCallEnded</code> after (in a <code>finally</code>)</td>
+</tr>
+<tr>
+<td><code>tool.call</code> Bash (after it ran; the hook decides)</td>
+<td><code>ToolUsed</code>, <code>ToolRan</code>; after an ok <code>gh pr merge</code>, <code>PrMerged</code> when <code>gh pr view</code> says so</td>
+</tr>
+<tr>
+<td><code>tool.call</code> any other tool but Skill</td>
+<td><code>ToolUsed</code></td>
+</tr>
+<tr>
+<td><code>tool.call</code> by a subagent, any tool</td>
+<td><code>AgentCalled</code>; <code>AgentRooted</code> on its first call</td>
+</tr>
+<tr>
+<td><code>tool.call</code> Edit, Write, NotebookEdit</td>
+<td><code>RootFollowed</code> first when the lead's file is in another worktree of the repository, then <code>FileTouched</code></td>
+</tr>
+<tr>
+<td><code>prompt.submit</code> (typed or Remote Control)</td>
+<td><code>UserPrompted</code></td>
+</tr>
+<tr>
+<td><code>agent.spawn</code> (not a resume)</td>
+<td><code>SpawnAsked</code> before it runs (tracking only; the hook decides), <code>SpawnStarted</code> before, <code>SubagentSpawned</code> and <code>SpawnResolved</code> after</td>
+</tr>
+<tr>
+<td><code>turn.complete</code> of a subagent</td>
+<td><code>SubagentFinished</code></td>
+</tr>
+<tr>
+<td><code>turn.complete</code> of the main loop</td>
+<td><code>RootFollowed</code> (branch re-read, or the fall-back), <code>AnswerShown</code>, <code>ChangeRead</code>, <code>AcceptedRead</code>, <code>PlanRead</code>, <code>PrMerged</code> (when it can matter), <code>TurnEnded</code></td>
+</tr>
+<tr>
+<td><code>session.compact</code></td>
+<td><code>Compacted</code></td>
+</tr>
+<tr>
+<td><code>/navigator …</code></td>
+<td><code>SetMode</code>, <code>Accepted</code>, <code>ToolRan</code> (Validate); <code>mode</code> and <code>accept</code> also append the acts-log line the hook appends</td>
+</tr>
+</tbody>
+</table>
+<h2 id="no-poll-loops">no-poll-loops</h2>
+<p>The plain mod. <code>mods/no-poll-loops/hooks.json</code> holds one <code>PreToolUse</code> command hook, matcher <code>Bash</code>,
+that runs <code>no-poll-loops.mjs</code> (Node, no dependencies). <code>check(command)</code> drops quoted text, heredoc
+bodies and comments, splits the command at shell separators, and denies three things: a <code>sleep</code>
+command word inside a <code>while</code>, <code>until</code> or <code>for</code> loop body; <code>watch</code> whose own options set an
+interval (<code>-n</code>, <code>--interval</code>); and a wait built from <code>tail</code> (<code>tail --pid</code>, a following <code>tail</code>
+piped to a <code>grep</code> that stops at a match, a following <code>tail</code> behind <code>timeout</code>). The intent is in
+<code>hooks.yaml</code>. A single <code>sleep N</code>, <code>gh pr checks --watch</code>, <code>grep watch -n</code> and
+<code>wait</code> run. The hook exits 2 with the message on stderr (the text is in the lean-delivery D-5);
+any error, a malformed input and a missing <code>node</code> let the command run. Input over 64 KB is not
+checked. Its id in <code>hooks.yaml</code> is the folder name, and
+<code>mod_bindings_match</code> requires the pair both ways.</p>
+<h2 id="no-shell-edits">no-shell-edits</h2>
+<p>A plain mod built the same way: <code>mods/no-shell-edits/hooks.json</code> runs <code>no-shell-edits.mjs</code> before
+every <code>Bash</code> call, and <code>meaningfy-core</code> carries it. <code>check(command)</code> denies a file written or
+reverted through the shell: <code>sed -i</code>/<code>--in-place</code>, <code>perl -i</code>, an inline <code>python</code>/<code>node</code> script
+(<code>-c</code>, <code>-e</code> or a heredoc) that opens a file for writing, a <code>cat &gt;</code>/<code>tee</code> heredoc whose target is
+not under <code>/tmp</code>, <code>/dev</code> or <code>$TMPDIR</code>, and <code>git checkout</code>/<code>git restore</code> of a path (<code>--</code> or a name
+with a file extension; <code>git restore --staged</code> and branch checkouts run). Quoted text and heredoc
+bodies fed to other commands (a commit message, a PR body) are not read. It exits 2 with the
+message; errors fail open. The failure case is a builder that edited a worktree with
+<code>python3 - &lt;&lt;E … open(p,'w')</code> under the sandbox bypass; the commands are in its test.</p>
+<h2 id="lawyer-refusals">lawyer-refusals</h2>
+<p>A plain mod that denies, for one agent. <code>mods/lawyer-refusals/hooks.json</code> runs
+<code>lawyer-refusals.mjs</code> before every <code>Bash</code> call and every <code>mcp__odoo__*</code> call, and <code>meaningfy-legal</code>
+carries it. A plugin agent cannot carry its own <code>hooks:</code> (the <code>hooks</code> row of the
+frontmatter table in <a href="../agent-template/"><code>agent-template.md</code></a>), so the mod scopes itself: <code>check(input)</code> takes the whole
+hook input and acts only when <code>agent_type</code> is <code>lawyer</code> or <code>&lt;plugin&gt;:lawyer</code>; any other agent, and a
+session with no agent type, passes. For the lawyer it denies a <code>make</code> target or a script named
+<code>send</code>, <code>sign</code> or <code>register</code> (<code>make send-contract</code>, <code>./scripts/sign.sh</code>, <code>python register.py</code>), an
+Odoo CLI or client (<code>odoo</code>, <code>odoo-bin</code>, <code>odoo_*.py</code>, <code>python -m odoo</code>) and any <code>mcp__odoo__*</code> tool.
+Quoted text, a <code>bash -c</code> body excepted, is not read, so a commit message that says "sign" runs.
+The exit is 2 with a message that tells him to ask the owner to confirm that one action, or to ask
+the owner for the Odoo values; errors fail open. The contract workflow names no command, so the
+match is by name, not by the repository's own file: a command named otherwise is not caught (the
+<code>Refuses</code> prose still holds). His <code>Agent</code> tool is scoped to <code>Explore</code>, <code>verifier</code> and the adversarial reader, so no subagent
+reaches what the hook denies.</p>
+<h2 id="quiet-tools">quiet-tools</h2>
+<p>A plain mod that warns and never denies. <code>mods/quiet-tools/hooks.json</code> runs <code>quiet-tools.mjs</code>
+before every <code>Bash</code> call, and <code>meaningfy-core</code> carries it. <code>check(command)</code> returns one warning
+(the first noisy form found) or <code>null</code>: <code>sed -n</code> with a file, <code>cat</code>, <code>head</code> or <code>tail</code> with a file
+operand, <code>grep</code>/<code>rg</code>/<code>ugrep</code> with a path operand, <code>pytest -v</code>/<code>--verbose</code>, and <code>-vv</code>. A command that
+reads a pipe or a heredoc (<code>make test | tail -n 20</code>, <code>git log | grep fix</code>, <code>cat &lt;&lt;EOF</code>) runs
+unwarned. The warning names the quiet form: the Read tool with a range, the Grep tool, or
+<code>-q -rfE</code>. The hook prints <code>{"hookSpecificOutput": {"hookEventName": "PreToolUse",
+"additionalContext": "&lt;text&gt;"}}</code> on stdout and exits 0, because stderr at exit 0 does not reach the
+model; with no warning, a malformed input or an error it prints nothing and exits 0. The forms
+come from skillery-performance-improvement D-10.</p>
+<h2 id="checks">Checks</h2>
+<ul>
+<li><code>make mods</code> (part of <code>make validate</code>) runs the <code>lib/</code> unit tests and each mod's <code>*.test.mjs</code> with
+  Node's test runner and type-checks the mods that have a <code>tsconfig.json</code> with <code>tsc</code> (through <code>tools/mod_types.sh</code>).
+  <code>register.tsx</code> and <code>io.ts</code> need the engine's <code>claude-code</code> declaration, which Claude Code writes on
+  the machine and which is git-ignored (<code>mods/navigator/.claude-plugin/</code>). The script copies the
+  newest local copy there and checks both files; where none is found (CI) it prints one line, skips
+  the two files (<code>tsconfig.no-engine.json</code>) and checks the rest. Run Claude Code once, or load the
+  mod, to get the declaration locally.</li>
+<li>By hand, after a change to <code>register.tsx</code>: <code>claude plugin validate bundles/meaningfy-navigator</code>,
+  then <code>claude --plugin-dir bundles/meaningfy-navigator</code> in this repo, and check <code>/navigator</code> and a
+  denial on the terminal. On the desktop app, install the bundle from the working-copy
+  marketplace and check the same. The checks and their results are recorded under the change's
+  <code>evidence/</code> folder.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.indexes"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

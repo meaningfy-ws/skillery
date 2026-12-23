@@ -1,0 +1,5507 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://meaningfy-ws.github.io/skillery/5.1.0/environment/setup/">
+      
+      
+        <link rel="prev" href="../openspec-setup-guide/">
+      
+      
+        <link rel="next" href="../token-setup/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Setup — Install, Verify, Update, Uninstall - Skillery</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#setup--install-verify-update-uninstall" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Skillery" class="md-header__button md-logo" aria-label="Skillery" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Skillery
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Setup — Install, Verify, Update, Uninstall
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/meaningfy-ws/skillery" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Skillery" class="md-nav__button md-logo" aria-label="Skillery" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Skillery
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/meaningfy-ws/skillery" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy Agent Skills (Skillery)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../future-features/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Future features
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../skill-inventory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catalogue map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../use-cases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use cases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bundles
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Bundles
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/meaningfy-architecture/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy architecture
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meaningfy architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/meaningfy-building/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy building
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meaningfy building
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bundles/meaningfy-building/architecture-records/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Keep and check a project's architecture records
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bundles/meaningfy-building/conformance-and-drift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check a project's conformance and setup drift
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/meaningfy-consulting/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy consulting
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meaningfy consulting
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/meaningfy-core/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy core
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_5" id="__nav_6_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meaningfy core
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bundles/meaningfy-core/communication/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Voice and communication skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bundles/meaningfy-core/rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your rules for agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/meaningfy-devops/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy devops
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_6" id="__nav_6_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meaningfy devops
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bundles/meaningfy-devops/devops-agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    devops agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/meaningfy-legal/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy legal
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meaningfy legal
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/meaningfy-navigator/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy navigator
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_8" id="__nav_6_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meaningfy navigator
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bundles/meaningfy-navigator/navigator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Navigator — see where the work stands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/meaningfy-sales/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy sales
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_9" id="__nav_6_9_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meaningfy sales
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bundles/meaningfy-sales/sales-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sales-agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_10" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../bundles/vault-assistant/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vault assistant
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_10" id="__nav_6_10_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Vault assistant
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bundles/vault-assistant/vault-assistant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vault-assistant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../development/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/agent-roles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent roles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/agent-skills-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Skills Specification — skillery field notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/agent-template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent template — the agent authoring standard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/architecture-artefacts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture artefacts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/catalogue-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catalogue architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/creating-skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Creating Skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/epic-change-memory-mapping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EPIC ↔ change, seeds, and the memory/orientation decision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/external-dependencies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    External-dependency register
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skill-Repo Governance (Portable Meta-Method)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/hook-bindings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hook bindings — how each mechanism is implemented
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/hooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/langfuse-deployment-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Langfuse for agent-session observability: short specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/lessons-loop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The lessons-learned → skill-evolution loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/mods/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mods — the developer guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/orca-bot-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working with the skillery bot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/orca-bot-new-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set up a delivery bot for another project
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/orca-bot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Orca bot skillery-lead
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/quality/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quality checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/releasing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releasing skillery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/skill-template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skill Title
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/spine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Meaningfy Spine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/token-economy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The token economy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/upgrading-to-5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrade a project to the 5.x setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/use-case-template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How a use case is written here
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/workflow-engine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Why skillery has its own workflow engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/workflows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy spine workflows &amp; profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Environment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../context-commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Context commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../global-prompt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Global prompt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../langfuse-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set up Langfuse for rule monitoring
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP server setup (Claude Code)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opencode-retired/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    opencode is retired
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../openspec-setup-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenSpec Setup Guide (v2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setup — Install, Verify, Update, Uninstall
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setup — Install, Verify, Update, Uninstall
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Install
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Install">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1--check-node" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1 — Check Node
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2--add-the-skillery-marketplace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2 — Add the skillery marketplace
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3--install-the-bundles-for-your-role" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3 — Install the bundle(s) for your role
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4--install-the-external-skills-of-your-bundles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4 — Install the external skills of your bundles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-5--meet-the-prerequisites-of-your-bundles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 5 — Meet the prerequisites of your bundles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-6--verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 6 — Verify
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-external-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. External dependencies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. External dependencies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#needed-by-every-user" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Needed by every user
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#needed-by-some-bundles-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Needed by some bundles only
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#optional--recommended" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional / recommended
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#external-skills-of-your-bundles-per-role" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        External skills of your bundles (per role)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-skill-listing-and-its-budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The skill listing and its budget
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-prerequisites-per-bundle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Prerequisites per bundle
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Prerequisites per bundle">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#meaningfy-core" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        meaningfy-core
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-other-bundles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The other bundles
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Update
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-uninstall-and-conflicts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Uninstall and conflicts
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Uninstall and conflicts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#conflicts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conflicts
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-mcp-servers-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. MCP servers (optional)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-user-level-vs-project-level" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. User level vs project level
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-project-projection-bootstrap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Project projection (bootstrap)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-cicd-external-boundary-deployable-repos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. CI/CD external boundary (deployable repos)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../token-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Token setup: keep sessions small
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../practice/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Practice
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Practice
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/roles-and-raci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roles and RACI: who is accountable for what
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_3" id="__nav_9_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ai coding
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Ai coding
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/build-lifecycle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy AI-Assisted Coding: The Build-Plane Lifecycle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/dod-quality-gates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Definition of Done &amp; Quality Gates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/opsx-runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The /opsx Runbook (v2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/test-suite-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Audit a slow test suite
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/working-with-agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working with agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_3_6" id="__nav_9_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playbooks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_9_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Playbooks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/playbooks/developer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer: playbook (working with the lead)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/playbooks/solution-architect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solution Architect: playbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/playbooks/solution-builder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solution Builder: playbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/playbooks/solution-shipper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solution Shipper: playbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-coding/playbooks/work-shaper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Work Shaper: playbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_4" id="__nav_9_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ai consulting
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Ai consulting
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-consulting/advisory-runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Advisory Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-consulting/consulting-dod/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Consulting DoD: Definition of Done for advisory work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_4_3" id="__nav_9_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Methods
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_9_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Methods
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-consulting/methods/data-maturity-assessment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data maturity assessment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-consulting/methods/enterprise-process-modelling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Enterprise / process modelling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-consulting/methods/gap-analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gap analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-consulting/methods/semantic-maturity-assessment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantic maturity assessment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-consulting/methods/wardley-mapping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wardley mapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_4_4" id="__nav_9_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playbooks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_9_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Playbooks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-consulting/playbooks/technical-consultant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Technical Consultant: playbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_5" id="__nav_9_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ai sales
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Ai sales
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/sales-dod/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sales DoD: Definition of Done for the commercial plane
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/sales-runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Sales Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/semantic-layer-services/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantic Layer services
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_5_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_5_4" id="__nav_9_5_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playbooks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_9_5_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Playbooks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/playbooks/sales-presales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sales/Presales: playbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_5_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../practice/ai-sales/services/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9_5_5" id="__nav_9_5_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_9_5_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_5_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Services
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/services/agentic-framework-development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agentic framework development
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/services/analytics-bi-connections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Analytics / BI connections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/services/data-mappings-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data mappings &amp; integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/services/semantic-ontology-modelling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modelling / ontology
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/services/software-development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Software development
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/ai-sales/services/training-capability-building/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training &amp; capability building
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_6" id="__nav_9_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engineering standards
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Engineering standards
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/engineering-standards/architectural-guardrails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR: Architectural Guardrails for Python (Tooling)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/engineering-standards/coding-prompt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meaningfy Coding Prompt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/engineering-standards/documentation-standard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation Standard (Engineering Standard)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/engineering-standards/git-and-collaboration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Git &amp; Collaboration (Engineering Standard)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/engineering-standards/project-structure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project Structure (Engineering Standard)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/engineering-standards/testing-standard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing Standard (Engineering Standard)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/engineering-standards/worked-examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worked examples: layered Python in real code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_6_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_6_8" id="__nav_9_6_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    References
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_9_6_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_6_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    References
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/engineering-standards/references/strategic-blueprint-checklist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Strategic Blueprint Checklist — superseded
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/engineering-standards/references/stream-coding-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stream Coding: Documentation-First Development Methodology
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_7" id="__nav_9_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Philosophy
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Philosophy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/philosophy/art-of-coding-with-an-llm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Art of Coding with an LLM Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Install
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Install">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1--check-node" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1 — Check Node
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2--add-the-skillery-marketplace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2 — Add the skillery marketplace
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3--install-the-bundles-for-your-role" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3 — Install the bundle(s) for your role
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4--install-the-external-skills-of-your-bundles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4 — Install the external skills of your bundles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-5--meet-the-prerequisites-of-your-bundles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 5 — Meet the prerequisites of your bundles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-6--verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 6 — Verify
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-external-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. External dependencies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. External dependencies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#needed-by-every-user" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Needed by every user
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#needed-by-some-bundles-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Needed by some bundles only
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#optional--recommended" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional / recommended
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#external-skills-of-your-bundles-per-role" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        External skills of your bundles (per role)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-skill-listing-and-its-budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The skill listing and its budget
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-prerequisites-per-bundle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Prerequisites per bundle
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Prerequisites per bundle">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#meaningfy-core" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        meaningfy-core
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-other-bundles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The other bundles
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Update
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-uninstall-and-conflicts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Uninstall and conflicts
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Uninstall and conflicts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#conflicts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conflicts
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-mcp-servers-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. MCP servers (optional)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-user-level-vs-project-level" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. User level vs project level
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-project-projection-bootstrap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Project projection (bootstrap)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-cicd-external-boundary-deployable-repos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. CI/CD external boundary (deployable repos)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="setup--install-verify-update-uninstall">Setup — Install, Verify, Update, Uninstall</h1>
+<p><strong>Audience:</strong> anyone installing the Meaningfy skill catalog into their own machine or project.</p>
+<p>This is the one install page. Meaningfy skills are deliberately small and <strong>reference</strong> external
+skills rather than copying them, so it also says what else to install and how to wire a project.
+(If you're <em>extending</em> the catalogue rather than installing it, start at
+<a href="https://github.com/meaningfy-ws/skillery/blob/bdd06067f2142d01a18e5003c2edcd992338ac54/CONTRIBUTING.md"><code>CONTRIBUTING.md</code></a>.)</p>
+<h2 id="1-install">1. Install</h2>
+<p>The catalogue runs on <strong>Claude Code</strong>. You need <a href="https://docs.claude.com/claude-code">Claude Code</a>
+(CLI, desktop or IDE). Follow the steps in order; each bundle's own extras are in
+<a href="#3-prerequisites-per-bundle">section 3</a>.</p>
+<p>Each command block below says where you type it: <strong>in a terminal</strong>, or <strong>in Claude Code</strong> (in a
+running session).</p>
+<h3 id="step-1--check-node">Step 1 — Check Node</h3>
+<p>In a terminal:</p>
+<div class="highlight"><pre><span></span><code>node<span class="w"> </span>--version
+</code></pre></div>
+<p>Every user needs Node on <code>PATH</code>: the hooks of <code>meaningfy-core</code> run on it, and without it they do not
+run and step 6 does not notice. <a href="#needed-by-every-user">Versions</a> differ by what you install; 23.6
+or later covers all of them.</p>
+<h3 id="step-2--add-the-skillery-marketplace">Step 2 — Add the skillery marketplace</h3>
+<p>In Claude Code:</p>
+<div class="highlight"><pre><span></span><code>/plugin<span class="w"> </span>marketplace<span class="w"> </span>add<span class="w"> </span>meaningfy-ws/skillery#releases
+</code></pre></div>
+<p>Keep the <code>#releases</code>: it is the only branch that holds released bundles. Without it the marketplace
+tracks <code>develop</code>, which carries unreleased work. To pin one release, use <code>#vX.Y.Z</code>.
+See <a href="../../development/releasing/"><code>releasing.md</code></a>.</p>
+<p><strong>Claude Desktop:</strong> claude.ai, which Claude Desktop uses, has no branch field and reads the default
+branch, <code>develop</code>, which carries unreleased work. For released bundles, install in Claude Code with
+<code>#releases</code>, as above.</p>
+<h3 id="step-3--install-the-bundles-for-your-role">Step 3 — Install the bundle(s) for your role</h3>
+<p>Everyone installs <code>meaningfy-core</code>; add the others only if that role is yours. Each bundle pins the
+same root <code>VERSION</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Bundle</th>
+<th>Install if you…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>meaningfy-core</code></td>
+<td>…do anything (cross-cutting basics) — <strong>always install this one</strong></td>
+</tr>
+<tr>
+<td><code>meaningfy-building</code></td>
+<td>…build software with the spine</td>
+</tr>
+<tr>
+<td><code>meaningfy-architecture</code></td>
+<td>…design systems or model a domain</td>
+</tr>
+<tr>
+<td><code>meaningfy-consulting</code></td>
+<td>…do advisory work</td>
+</tr>
+<tr>
+<td><code>meaningfy-sales</code></td>
+<td>…write proposals and offers, or estimate work</td>
+</tr>
+<tr>
+<td><code>meaningfy-devops</code></td>
+<td>…operate servers and stacks</td>
+</tr>
+<tr>
+<td><code>meaningfy-legal</code></td>
+<td>…draft, revise or align contracts</td>
+</tr>
+<tr>
+<td><code>vault-assistant</code></td>
+<td>…keep a personal Obsidian vault (a workflow bundle)</td>
+</tr>
+<tr>
+<td><code>meaningfy-navigator</code></td>
+<td>…want to see, while you work, which change you are on and which skills run (a mod, no skills)</td>
+</tr>
+</tbody>
+</table>
+<p><code>meaningfy-building</code> requires <code>meaningfy-architecture</code>, and <code>meaningfy-sales</code> and <code>meaningfy-devops</code>
+require <code>meaningfy-consulting</code>: install both. Other bundles need only <code>meaningfy-core</code>. The
+<a href="../../skill-inventory/">catalogue map</a> lists every bundle's requirements.</p>
+<p>In Claude Code:</p>
+<div class="highlight"><pre><span></span><code>/plugin<span class="w"> </span>install<span class="w"> </span>meaningfy-core@meaningfy-skillery
+/plugin<span class="w"> </span>install<span class="w"> </span>meaningfy-building@meaningfy-skillery<span class="w">   </span><span class="c1"># repeat with the other bundles you need</span>
+</code></pre></div>
+<h3 id="step-4--install-the-external-skills-of-your-bundles">Step 4 — Install the external skills of your bundles</h3>
+<p>Run the rows of <a href="#external-skills-of-your-bundles-per-role">External skills of your bundles</a> for
+each bundle you installed and the bundles it requires. Those commands are typed in a terminal.</p>
+<h3 id="step-5--meet-the-prerequisites-of-your-bundles">Step 5 — Meet the prerequisites of your bundles</h3>
+<p>Do what <a href="#3-prerequisites-per-bundle">section 3</a> points to for each bundle you installed, and for
+the bundles they require.</p>
+<h3 id="step-6--verify">Step 6 — Verify</h3>
+<p>In Claude Code:</p>
+<div class="highlight"><pre><span></span><code>/plugin
+</code></pre></div>
+<p>Confirm <code>meaningfy-core</code> (and any other bundle you installed) shows as <strong>enabled</strong>, and that each
+bundle loads exactly its own skills and agents (skills / agents): <code>meaningfy-core</code> 17 / 2,
+<code>meaningfy-consulting</code> 3 / 0, <code>meaningfy-sales</code> 7 / 2, <code>meaningfy-architecture</code> 6 / 2,
+<code>meaningfy-building</code> 18 / 8, <code>meaningfy-devops</code> 4 / 3, <code>meaningfy-legal</code> 1 / 1,
+<code>vault-assistant</code> 9 / 0, <code>meaningfy-navigator</code> 0 / 0 (<code>claude plugin details &lt;bundle&gt;</code> lists them).
+With <code>meaningfy-building</code>, the <code>/opsx</code> commands work only after a repository is prepared: check them
+then, as <a href="../../bundles/meaningfy-building/#prerequisites">its prerequisites</a> describe.</p>
+<p><strong>Testing a branch</strong> (maintainers): every branch carries the committed <code>bundles/</code> tree, so
+<code>#releases</code> moves only at releases (<a href="../../development/releasing/"><code>releasing.md</code></a>). To test
+unreleased work, push a throwaway branch (after <code>make bundles</code>) and install that
+(<code>/plugin marketplace add meaningfy-ws/skillery#&lt;branch&gt;</code>); never install from a local path — a
+local-path marketplace does not load the bundles' agents.</p>
+<h2 id="2-external-dependencies">2. External dependencies</h2>
+<p>Meaningfy skills reference these by name. They are <strong>not</strong> vendored here. These tables are the
+reference — <strong>what</strong> each one is, <strong>why</strong> it's needed, and its pinned <strong>source/version</strong>.</p>
+<h3 id="needed-by-every-user">Needed by every user</h3>
+<p><strong>Node</strong>, on <code>PATH</code>. The minimum depends on what runs on it:</p>
+<table>
+<thead>
+<tr>
+<th>What runs on Node</th>
+<th>Who has it</th>
+<th>Minimum version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the hooks of <code>meaningfy-core</code>; the <code>lawyer-refusals</code> hook of <code>meaningfy-legal</code></td>
+<td>every user; legal</td>
+<td>none stated</td>
+</tr>
+<tr>
+<td>the <code>skills</code> installer of step 4 (<code>skills@1.8.1</code>)</td>
+<td>bundles with external skills, <code>meaningfy-core</code> among them</td>
+<td>22.20 (npm <code>engines</code>)</td>
+</tr>
+<tr>
+<td>OpenSpec, the pinned <code>1.4.1</code></td>
+<td><code>meaningfy-building</code>, <code>meaningfy-devops</code></td>
+<td>20.19 (npm <code>engines</code>)</td>
+</tr>
+<tr>
+<td>the hooks of <code>meaningfy-navigator</code></td>
+<td>its users</td>
+<td>23.6 (<a href="../../bundles/meaningfy-navigator/navigator/"><code>navigator.md</code></a>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="needed-by-some-bundles-only">Needed by some bundles only</h3>
+<p>The install commands are on the page of <a href="../../bundles/meaningfy-building/#prerequisites"><code>meaningfy-building</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Why Meaningfy uses it</th>
+<th>Source / pinned version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ponytail</code> (<code>meaningfy-building</code>)</td>
+<td>YAGNI / minimal-code discipline — the routing target for "keep the code minimal, avoid over-engineering" (pairs with <code>cosmic-python</code>; wired into <code>project-setup</code>'s scaffolded <code>CLAUDE.md</code>). Ships <code>/ponytail</code>, <code>/ponytail-review</code>, <code>/ponytail-audit</code>, <code>/ponytail-debt</code></td>
+<td><a href="https://github.com/DietrichGebert/ponytail"><code>DietrichGebert/ponytail</code></a></td>
+</tr>
+<tr>
+<td><code>stream-coding</code> (<code>meaningfy-building</code>)</td>
+<td>The documentation-first delivery method (Work Shape → spec → generate-verify-integrate)</td>
+<td><a href="https://github.com/frmoretto/stream-coding"><code>frmoretto/stream-coding</code></a> — a single <code>SKILL.md</code>, not a plugin package; copied into <code>.claude/skills/stream-coding/</code></td>
+</tr>
+<tr>
+<td><code>@fission-ai/openspec</code> (<code>meaningfy-building</code>, <code>meaningfy-devops</code>)</td>
+<td><strong>The spec-spine engine.</strong> OpenSpec is the artifact-lifecycle engine the Meaningfy spine is built on — it provides the <code>/opsx:*</code> slash-commands (<code>propose</code>, <code>explore</code>, <code>apply</code>, <code>sync</code>, <code>archive</code> on the core profile) and the change → durable-spec store</td>
+<td><a href="https://github.com/Fission-AI/OpenSpec"><code>Fission-AI/OpenSpec</code></a>, npm <code>@fission-ai/openspec</code>. Pinned version: <a href="https://github.com/meaningfy-ws/skillery/blob/bdd06067f2142d01a18e5003c2edcd992338ac54/openspec/openspec-version.txt"><code>openspec-version.txt</code></a> (currently <code>1.4.1</code>). See <a href="../../development/spine/"><code>spine.md</code></a> and <a href="../../development/workflows/"><code>workflows.md</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><code>superpowers</code> is not needed. <code>meaningfy-core</code> carries the three disciplines our skills point to, as
+<code>test-driven-development</code>, <code>systematic-debugging</code> and <code>verification-before-completion</code>. Only
+contributors who write skills need <code>superpowers</code>, for
+<a href="../../development/external-dependencies/#adopted-skill-authoring-methods"><code>writing-skills</code></a>. If it
+is installed, its same-named skills duplicate ours: switch it off unless you are contributing.</p>
+<h3 id="optional--recommended">Optional / recommended</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Why</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>commit-commands</code></td>
+<td>Standardised commit / push / PR mechanics (<code>meaningfy-git-workflow</code> delegates here)</td>
+<td>Claude marketplace <code>claude-plugins-official</code></td>
+</tr>
+<tr>
+<td><code>code-review</code></td>
+<td>Read-only PR review <em>run</em> (pairs with the <code>meaningfy-code-review</code> checklist skill)</td>
+<td>Claude marketplace <code>claude-plugins-official</code> (see <a href="../../development/external-dependencies/"><code>external-dependencies.md</code></a>)</td>
+</tr>
+<tr>
+<td><code>gitnexus-*</code></td>
+<td>Code intelligence; the impact check runs at planning, not at stage start or before the stage commit; the <code>implementer</code> and <code>code-reviewer</code> wrappers carry none</td>
+<td>external plugin + MCP server — see <a href="#6-mcp-servers-optional">MCP servers</a></td>
+</tr>
+<tr>
+<td><code>context7</code></td>
+<td>Up-to-date library documentation via MCP</td>
+<td>external MCP server — see <a href="#6-mcp-servers-optional">MCP servers</a></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Drift warning:</strong> the repo validator <strong>cannot detect</strong> when an external skill is renamed
+or removed upstream — Meaningfy skills reference them by name only. If a referenced skill
+stops resolving, check these tables against the current upstream names. Treat what a bundle
+needs as a release gate when adopting it.</p>
+</blockquote>
+<h3 id="external-skills-of-your-bundles-per-role">External skills of your bundles (per role)</h3>
+<p>These skills come from Meaningfy's forks of public skill sources. Install only the rows of the
+bundles you installed and the bundles they require (for example <code>meaningfy-building</code> brings
+<code>meaningfy-architecture</code>). These skills inform reasoning only; the <code>skill-orchestration</code> skill names
+which one helps a goal and holds the Meaningfy overrides that win over it. Each command pins the
+commit Meaningfy read and turns the installer's telemetry off with <code>DO_NOT_TRACK=1</code>; that is
+POSIX-shell syntax, so in PowerShell set the variable first.</p>
+<!-- GENERATED:dependencies:external-skills-claude -->
+<table>
+<thead>
+<tr>
+<th>Bundle</th>
+<th>Skills</th>
+<th>Install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>meaningfy-building</td>
+<td>refactoring, working-effectively-with-legacy-code, a-philosophy-of-software-design, clean-architecture</td>
+<td><code>DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill refactoring working-effectively-with-legacy-code a-philosophy-of-software-design clean-architecture --agent claude-code --global --yes</code></td>
+</tr>
+<tr>
+<td>meaningfy-architecture</td>
+<td>domain-driven-design, designing-data-intensive-applications, patterns-of-enterprise-application-architecture, release-it</td>
+<td><code>DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill domain-driven-design designing-data-intensive-applications patterns-of-enterprise-application-architecture release-it --agent claude-code --global --yes</code></td>
+</tr>
+<tr>
+<td>meaningfy-sales</td>
+<td>negotiation, hundred-million-offers, mom-test, obviously-awesome, jobs-to-be-done, influence-psychology, predictable-revenue, monetizing-innovation, storybrand-messaging, one-page-marketing, made-to-stick, crossing-the-chasm, scorecard-marketing</td>
+<td><code>DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill negotiation hundred-million-offers mom-test obviously-awesome jobs-to-be-done influence-psychology predictable-revenue monetizing-innovation storybrand-messaging one-page-marketing made-to-stick crossing-the-chasm scorecard-marketing --agent claude-code --global --yes</code></td>
+</tr>
+<tr>
+<td>meaningfy-consulting</td>
+<td>good-strategy-bad-strategy, high-output-management</td>
+<td><code>DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill good-strategy-bad-strategy high-output-management --agent claude-code --global --yes</code></td>
+</tr>
+<tr>
+<td>meaningfy-core</td>
+<td>technical-documentation</td>
+<td><code>DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes</code></td>
+</tr>
+</tbody>
+</table>
+<!-- /GENERATED -->
+
+<h3 id="the-skill-listing-and-its-budget">The skill listing and its budget</h3>
+<p>Claude Code shows the model a listing of every installed skill, each as <code>- &lt;bundle&gt;:&lt;name&gt;:
+&lt;description&gt;</code>. The listing has a budget of 1 % of the model's context. On a model with a 200,000-token
+context that is about a fifth of what the catalogue's descriptions need, so a skill past the budget
+shows its name only and its description cannot fire it. The setting that raises the budget is
+<code>skillListingBudgetFraction</code>. The catalogue keeps descriptions short instead (caps in
+<a href="../../development/creating-skills/"><code>creating-skills.md</code></a>), so each installer need not raise it.</p>
+<p>To see which skills show a description and which show a name only, run in a terminal, from a clone of this repository:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>skills/session-retrospective/scripts/agent_audit.py<span class="w"> </span>listing
+</code></pre></div>
+<p>It prints counts and skill names, never text.</p>
+<h2 id="3-prerequisites-per-bundle">3. Prerequisites per bundle</h2>
+<h3 id="meaningfy-core"><code>meaningfy-core</code></h3>
+<p>Node, for its hooks (<a href="#needed-by-every-user">versions</a>). Procedures are typed by you, not picked by the model:
+<code>/meaningfy-core:rule-steward</code> (and, with <code>meaningfy-building</code>,
+<code>/meaningfy-building:session-retrospective</code>).</p>
+<p>For your own rules (<code>rulebook</code>, <code>rule-learner</code>, <code>rule-steward</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Set where</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MEANINGFY_VAULT</code></td>
+<td>the shell profile of each machine, never in git</td>
+<td>the vault root; lets a session in a code repository load the owner's rules. Not needed in a session started at the vault root. Also set it under the <code>"env"</code> key of <code>~/.claude/settings.json</code>, because the Claude Desktop Code tab may not read the shell profile</td>
+</tr>
+<tr>
+<td><code>LANGFUSE_BASE_URL</code>, <code>LANGFUSE_PUBLIC_KEY</code>, <code>LANGFUSE_SECRET_KEY</code></td>
+<td>the same, never in git</td>
+<td>the Langfuse server and the project keys <code>rule-steward</code> reads usage with</td>
+</tr>
+</tbody>
+</table>
+<p>Rule monitoring also needs the Langfuse Claude Code plugin pointed at the same server; the steps are in
+<a href="../langfuse-setup/"><code>langfuse-setup.md</code></a>. Without these
+settings the steward stops and says so; loading and checking rules still work. The Langfuse
+deployment is specified for the infrastructure stacks repository in
+<a href="../../development/langfuse-deployment-spec/"><code>langfuse-deployment-spec.md</code></a>.</p>
+<p>When a session says the <strong>routing policy is missing</strong>, your global instructions
+(<code>~/.claude/CLAUDE.md</code>) lack the routing sentence. Replace their rules
+bullet with the one in <a href="../global-prompt/"><code>global-prompt.md</code></a> (the bullet starting "Your own rules");
+<code>rules.py where</code> then reports <code>routing policy: present</code>. What the session block and the memory deny
+do is in <a href="../../bundles/meaningfy-core/rules/"><code>rules.md</code></a>.</p>
+<h3 id="the-other-bundles">The other bundles</h3>
+<p>Each bundle's page lists its own prerequisites:</p>
+<ul>
+<li><a href="../../bundles/meaningfy-consulting/#prerequisites"><code>meaningfy-consulting</code></a></li>
+<li><a href="../../bundles/meaningfy-sales/#prerequisites"><code>meaningfy-sales</code></a></li>
+<li><a href="../../bundles/meaningfy-architecture/#prerequisites"><code>meaningfy-architecture</code></a></li>
+<li><a href="../../bundles/meaningfy-building/#prerequisites"><code>meaningfy-building</code></a></li>
+<li><a href="../../bundles/meaningfy-devops/#prerequisites"><code>meaningfy-devops</code></a></li>
+<li><a href="../../bundles/meaningfy-legal/#prerequisites"><code>meaningfy-legal</code></a></li>
+<li><a href="../../bundles/vault-assistant/#prerequisites"><code>vault-assistant</code></a></li>
+<li><a href="../../bundles/meaningfy-navigator/#prerequisites"><code>meaningfy-navigator</code></a></li>
+</ul>
+<h2 id="4-update">4. Update</h2>
+<p>Auto-update is off by default for most third-party marketplaces. To update by hand, in your shell,
+refresh the marketplace and then update each bundle you have:</p>
+<div class="highlight"><pre><span></span><code>claude<span class="w"> </span>plugin<span class="w"> </span>marketplace<span class="w"> </span>update<span class="w"> </span>meaningfy-skillery
+claude<span class="w"> </span>plugin<span class="w"> </span>update<span class="w"> </span>meaningfy-core@meaningfy-skillery<span class="w">   </span><span class="c1"># repeat for each installed bundle</span>
+</code></pre></div>
+<p>The new versions load at the next start of Claude Code, or in a running session after
+<code>/reload-plugins</code>. Inside a session you can instead run <code>/plugin</code>, open the <strong>Marketplaces</strong> tab,
+select <code>meaningfy-skillery</code> and choose <strong>Update marketplace</strong>. Source:
+<a href="https://code.claude.com/docs/en/discover-plugins">Claude Code, discover and install plugins</a>, read
+2026-12-23.</p>
+<p>Before a major upgrade, read the <a href="https://github.com/meaningfy-ws/skillery/blob/bdd06067f2142d01a18e5003c2edcd992338ac54/CHANGELOG.md">CHANGELOG</a>'s "Action required" notes; a project
+on the spine also has <a href="../../development/upgrading-to-5/"><code>upgrading-to-5.md</code></a>.</p>
+<p><strong>Added the marketplace from <code>meaningfy-ws/skillery</code>, <code>#develop</code> or <code>#dist</code>?</strong> It does not follow
+releases. Re-add it once: <code>/plugin marketplace remove meaningfy-skillery</code>, then step 2 above, and
+reinstall your bundles.</p>
+<p>These commands do not update the external tools of section 2, and this page gives no update command
+for them: follow each tool's own documentation.</p>
+<h2 id="5-uninstall-and-conflicts">5. Uninstall and conflicts</h2>
+<p>In your shell:</p>
+<div class="highlight"><pre><span></span><code>claude<span class="w"> </span>plugin<span class="w"> </span>uninstall<span class="w"> </span>meaningfy-building@meaningfy-skillery<span class="w">   </span><span class="c1"># one bundle</span>
+claude<span class="w"> </span>plugin<span class="w"> </span>prune<span class="w">                                             </span><span class="c1"># auto-installed dependencies left behind</span>
+claude<span class="w"> </span>plugin<span class="w"> </span>marketplace<span class="w"> </span>remove<span class="w"> </span>meaningfy-skillery<span class="w">             </span><span class="c1"># the marketplace and its plugins</span>
+</code></pre></div>
+<ul>
+<li><code>uninstall</code> acts on user scope unless you pass <code>--scope project</code> or <code>--scope local</code>.</li>
+<li>Uninstalling a plugin's last installation deletes its data directory
+  (<code>~/.claude/plugins/data/&lt;id&gt;/</code>); <code>--keep-data</code> keeps it.</li>
+<li>To switch a bundle off and keep it: <code>claude plugin disable &lt;bundle&gt;@meaningfy-skillery</code>.</li>
+</ul>
+<p>Sources, read 2026-12-23: Claude Code
+<a href="https://code.claude.com/docs/en/discover-plugins">discover and install plugins</a> and
+<a href="https://code.claude.com/docs/en/plugins-reference">plugins reference</a>. The external tools of
+section 2 are separate installs that these commands do not remove, and this page gives no removal
+command for them.</p>
+<h3 id="conflicts">Conflicts</h3>
+<p>Skillery is additive — it rarely <em>conflicts</em>, but it can <strong>overlap</strong> with plugins you already have.
+To check what you have, open the <code>/plugin</code> menu (or inspect <code>enabledPlugins</code> in
+<code>~/.claude/settings.json</code>). <code>feature-dev</code> and <code>code-review</code> below are <code>@claude-plugins-official</code>
+plugins.</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>What it is</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Upgrading from ≤ 2.11</td>
+<td>3.0.0 changed the install layout (agents only in <code>meaningfy-building</code>; per-bundle plugin roots)</td>
+<td><strong>Follow the action list</strong> in the <a href="https://github.com/meaningfy-ws/skillery/blob/bdd06067f2142d01a18e5003c2edcd992338ac54/CHANGELOG.md#300---2026-10-26">CHANGELOG migration note</a>.</td>
+</tr>
+<tr>
+<td><code>feature-dev@claude-plugins-official</code></td>
+<td>official agents (code-architect/explorer/reviewer) overlapping <code>epic-planner</code>/<code>implementer</code>/<code>code-reviewer</code></td>
+<td><strong>Redundant, not breaking.</strong> Optionally disable <code>feature-dev</code> to avoid two voices on the same task.</td>
+</tr>
+<tr>
+<td><code>code-review@claude-plugins-official</code></td>
+<td>a read-only review <em>runner</em></td>
+<td><strong>Keep</strong> — complementary: it <em>runs</em>, <code>meaningfy-code-review</code> is the <em>checklist</em>.</td>
+</tr>
+<tr>
+<td><code>commit-commands@claude-plugins-official</code></td>
+<td>commit/push/PR mechanics</td>
+<td><strong>Keep</strong> — <code>meaningfy-git-workflow</code> delegates to it.</td>
+</tr>
+<tr>
+<td><code>meaningfy-building</code> without <code>stream-coding</code> / <code>ponytail</code></td>
+<td>external disciplines the bundle needs</td>
+<td><strong>Install them</strong> (<a href="../../bundles/meaningfy-building/#prerequisites"><code>meaningfy-building</code></a>).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-mcp-servers-optional">6. MCP servers (optional)</h2>
+<p>Section 2 is not the full MCP list — GitNexus and context7 are also MCP servers, but so are
+others this catalogue's skills and agents reference, among them <strong>Atlassian</strong> (Confluence/Jira),
+<strong>Google Workspace</strong> (Gmail/Drive/Calendar), <strong>Odoo</strong>, <strong>Neo4j</strong> and <strong>MongoDB</strong>. The full list and
+the literal per-server install steps are in one place: <a href="../mcp-setup/"><code>mcp-setup.md</code></a>.</p>
+<h2 id="7-user-level-vs-project-level">7. User level vs project level</h2>
+<p>Installation splits across two scopes. Put each thing where it belongs and avoid duplication.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>User / machine level</strong> (install once)</th>
+<th><strong>Project / repo level</strong> (per repo)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Skills</strong></td>
+<td>Install the bundles + external skills your bundles need (optional: superpowers for contributors, commit-commands / code-review / gitnexus / context7) globally via <code>/plugin</code>, so every repo can reach them</td>
+<td>Pin the bundles a given project actually uses; wire the <code>openspec/</code> instance via <code>project-setup</code></td>
+</tr>
+<tr>
+<td><strong>Root binding</strong></td>
+<td>The global <code>~/.claude/CLAUDE.md</code> holds the durable coding prompt — engineering standards, layering rules, the <em>constitution</em> that applies everywhere</td>
+<td>The repo <code>./AGENTS.md</code> holds the repo operating manual + routing (<code>./CLAUDE.md</code> points to it) (what this repo is, how to maintain/validate it), complementing — not restating — the global file</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why this split.</strong> Skills are machine-wide tooling, so they live once at user level and propagate
+through <a href="#4-update">update</a>; per-project pinning only records which of them a repo relies on. The
+constitution (durable standards) is the same across all your work, so it belongs in the global
+prompt; the repo file carries only what is specific and local, so the two compose without drift.</p>
+<blockquote>
+<p><strong>AGENTS.md-canonical.</strong> <code>AGENTS.md</code> is the canonical root binding;
+<code>CLAUDE.md</code> is a thin pointer that tells Claude Code to read <code>AGENTS.md</code> and adds only
+Claude-specific addenda — there is no symlink between them (the <code>distribution</code> spec).
+The repo template is
+<code>project-setup</code>'s <a href="https://github.com/meaningfy-ws/skillery/blob/bdd06067f2142d01a18e5003c2edcd992338ac54/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl"><code>AGENTS.md.tmpl</code></a>;
+the personal one is <a href="../global-prompt/"><code>global-prompt.md</code></a>.</p>
+</blockquote>
+<h2 id="8-project-projection-bootstrap">8. Project projection (bootstrap)</h2>
+<p>The <strong>spine is a capability, not a bundle</strong>: <code>meaningfy-building</code> carries the skills that drive it,
+and the durable spine <strong>assets</strong> (<code>openspec/</code> + the forked schema, and <code>docs/development/</code> docs) are
+projected into a repo, not installed as a skill — see
+<a href="../../bundles/meaningfy-building/#the-spine-a-capability-not-a-bundle">the spine, a capability</a>. To project them, with the agentic files
+(<code>AGENTS.md</code> canonical + the thin <code>CLAUDE.md</code> pointer, no symlink) and the <code>.claude/</code> layout, use
+the <strong><code>project-setup</code></strong> skill (in <code>meaningfy-building</code>):</p>
+<ul>
+<li>It is an interview-driven scaffolder that creates the whole Meaningfy-standard repo (layout,
+  root tool configs, tests, agentic files, the <code>openspec/</code> spine wiring, Antora docs, CI).</li>
+<li>It also runs in <strong>brownfield mode</strong> to gap-check and modernise an existing repo.</li>
+<li>Projection is via this skill <strong>only</strong> — there is no init script.</li>
+</ul>
+<h2 id="9-cicd-external-boundary-deployable-repos">9. CI/CD external boundary (deployable repos)</h2>
+<p>For <strong>deployable</strong> application repos, delivery is split:</p>
+<ul>
+<li><strong>CI</strong> (test / lint / guardrail / docs-publish) is owned by <strong><code>project-setup</code></strong> and scaffolded with
+  the repo.</li>
+<li><strong>CD + release + the delivery contract</strong> is owned by the <strong><code>ci-cd-delivery</code></strong> skill (app-repo side:
+  versioned GHCR image, one reusable deploy mechanism, the deploy-trigger contract).</li>
+</ul>
+<p>These are <strong>DevOps-owned and out of the skill's automation scope</strong> — documented as a boundary only:</p>
+<ul>
+<li><strong><code>cloud-infrastructure</code></strong> — Terraform + Ansible VM provisioning/config (DevOps-manual; not automated here).</li>
+<li><strong><code>infrastructure-stacks</code></strong> — Docker Compose stack deploys (rsync + <code>.env</code>-from-Secrets to VMs).</li>
+<li><strong>Vaultwarden</strong> — secret source-of-truth (GitHub Secrets are the deployment copy); <strong>bastion/SSH</strong>
+  is the break-glass path.</li>
+</ul>
+<p>The CD building blocks and the DevOps decisions to ratify are in the
+<a href="https://github.com/meaningfy-ws/skillery/blob/bdd06067f2142d01a18e5003c2edcd992338ac54/skills/ci-cd-delivery/SKILL.md"><code>ci-cd-delivery</code></a> skill.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.indexes"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
