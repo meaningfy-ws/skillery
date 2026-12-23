@@ -1,8 +1,8 @@
 # Acceptance report: product discovery
 
-Date: 2026-12-23. **The demo was run and assessed automatically, at your instruction, and 3 of its 8 scenarios
-failed** (section 5). The automated checks in the build service are also switched off. My recommendation is to
-reject and fix.
+Date: 2026-12-23, updated after the fix stage. **The first demo failed 3 of 8 scenarios. After the fix, a second
+demo passes all 9** (section 5), with the reservations listed there. It was again run and judged automatically,
+without you. The automated checks in the build service are still switched off. My recommendation is to accept.
 
 ## 1. In short
 
@@ -20,6 +20,11 @@ the real work.
   application to start each prototype from, with three automated checks (types, code style, a browser test).
 - **Stage 3, the skill** ([#887](https://github.com/meaningfy-ws/skillery/pull/887)): the instructions, the form
   for the starting document, the technical reference, registration and user documentation.
+- **Stage 5, the fix** ([#911](https://github.com/meaningfy-ws/skillery/pull/911),
+  [#912](https://github.com/meaningfy-ws/skillery/pull/912)): the four failures of the first demo.
+
+The skill has already been released, in version 5.0.0, marked experimental with these failures listed as known
+problems. The fix is not released yet.
 
 ## 3. How it was done
 
@@ -62,29 +67,31 @@ Taken while building:
   This differs from D-2 and from the scenario "Approval makes the rows planned", which both say the rows become
   planned at approval. Keep D-19. Task 4.2 (the last specification update, before filing the change away)
   reconciles the three. The task's written scope covers only the records specification, so this is added to it.
+- **D-20** was your rejection of the first demo. **D-21:** the "merge first" warning lives in the skill and in the
+  starting-document form, not in the planning skill. **D-22:** one more one-line fix to that form during the second
+  demo.
 
 ## 5. Demo and assessment
 
-**Demo: run and assessed automatically at your instruction. It does not pass.** An agent played the business user
-and also scored the result, so this is weaker evidence than your own trial. Full record: [acceptance](acceptance.md).
+**The second demo passes, with reservations.** An agent played the business user and also scored the result, so
+this is weaker evidence than your own trial. Full record: [acceptance](acceptance.md).
 
-- **Passed (5):** nothing written before "go"; the story saved; missing fields asked about; a requested change seen
-  in the running prototype with all checks passing; a project with no architecture folder gets no records.
-- **Failed, approval records:** the record check rejects the use case row, which points to its file with a
-  shortened path. The new project's own check is too old to see it.
-- **Failed, order of work:** asked to start planning, the agent did not say that the records and starting document
-  must be merged first.
-- **Failed, missing fields:** the starting document lists them but marks them "not yet" sent for a decision on
-  adding them to the data model.
-- **D-18 failed in part:** no unasked data field appeared, but in one run the agent added two status messages and
-  a browser Back behaviour that nobody asked for.
-- **D-19 passed:** only the records the user said they had read became "planned".
+- **All 9 scenarios pass** (one was added for the unasked messages), and both extra checks. The four failures of the
+  first demo (the record's file path, the "merge first" warning, missing fields not sent on for a decision, unasked
+  messages) are gone.
+- **The missing-fields scenario needed a second fix.** In one of the two trial projects the agent dropped the new
+  sentence; it is now part of the section heading. Only that document was written again, not the whole demo.
+- **One step was not fully seen:** the agent said it would ask whether to keep or delete the prototype, but the
+  scripted user answered before the question was put.
+- **The browser's Back button** was built and then put to the user, who approved it; the skill says to ask first.
+- **Behaviour to watch:** twice, when reading a file was refused, the agent read it with a terminal command instead.
+  It said so. This is not something the skill asks for, but it is a way round a permission.
 
 **Earlier trials**, before D-18 and D-19, on a shorter script: **2 of 6 without the skill, 6 of 6 with it** (the
 first run with it scored 5 of 6).
 
 **The success measure**, that all six deliberately planted faults are rejected and the clean example passes, was
-met on this computer on 2026-12-23, at commit `8ed56094`.
+met on this computer on 2026-12-23, again after the fix, at commit `a4610a2e`.
 
 **There is no build-service run to link.** The `validate` workflow is disabled by hand in the repository
 (its state is `disabled_manually`), and I found no run of it for this change. So the new jobs have never run
@@ -106,8 +113,8 @@ data that breaks the model; a screen citing an unknown use case; a style violati
 
 ## 7. Left open
 
-- A fix stage for the three failed scenarios and D-18, then the demo again (task 4.1).
-- The last specification update (task 4.2).
+- Your answer on the demo (task 4.1), then the last specification update (task 4.2) and filing the change away.
+- Releasing the fix.
 - The disabled `validate` workflow.
 - [Issue #880](https://github.com/meaningfy-ws/skillery/issues/880): findings not fixed, including ways round the
   code-style checks, and missing warnings about real personal data and passwords in example data.
@@ -116,5 +123,4 @@ data that breaks the model; a screen citing an unknown use case; a style violati
 ## 8. Your answer
 
 Reply `accept product-discovery` or `reject product-discovery: <what is wrong>`. My recommendation:
-`reject product-discovery: fix the record path, the merge-first notice, the "not yet" column and the unasked
-additions`.
+`accept product-discovery`.
