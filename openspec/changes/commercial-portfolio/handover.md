@@ -17,8 +17,10 @@ none
 
 ## Next
 
-Close: write `evidence/acceptance-report.md` on `feature/commercial-portfolio` and open the close PR
-(not merged before the owner answers accept or reject). Held on the owner: OT-1 to OT-11 before the
+Close: `evidence/acceptance-report.md` is in the close PR, which waits for the owner's `accept
+commercial-portfolio` or `reject commercial-portfolio: <text>` and is not merged before. On accept:
+add the verdict to `evidence/acceptance.md`, merge it after the local gates, then the docs stage,
+the archive and the close-out. Held on the owner: OT-1 to OT-11 before the
 archive (RISK-10); D-23 and the citing unit of protocol step 7 (issue #862) stay as recorded.
 Before the archive, `openspec validate commercial-portfolio --strict` warns that one requirement text in
 the `sales-method-ownership` delta is over 500 characters.
