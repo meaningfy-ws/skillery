@@ -29,7 +29,6 @@ def test_make_build_docs_fails_on_a_broken_link(tmp_path, page, passes):
         shutil.copy(ROOT / name, tmp_path / name)
     (tmp_path / ".venv").symlink_to((ROOT / ".venv").resolve())
     (tmp_path / "docs").mkdir()
-    (tmp_path / "README.md").write_text("# Home\n")
     (tmp_path / "docs/other.md").write_text("# Other\n")
     (tmp_path / "docs/page.md").write_text(f"# Page\n\n{page}\n")
     build = subprocess.run(["make", "build-docs"], cwd=tmp_path, capture_output=True, text=True)
@@ -67,7 +66,7 @@ def rewrite(repo, text, source="docs/guide/page.md", page="docs/guide/page.md"):
     ("../../skills/a/", f"{TREE}/skills/a"),
     ("../bundles/core/", "../bundles/core/README.md"),
     ("../raw/", f"{TREE}/docs/raw"),
-    ("../../README.md", "../index.md"),
+    ("../../README.md", f"{BLOB}/README.md"),
     ("missing.md", "missing.md"),
     ("../../skills/none.md", "../../skills/none.md"),
 ])
@@ -90,11 +89,6 @@ def test_code_is_left_alone(repo, text):
 
 def test_link_text_in_backticks_is_still_a_link(repo):
     assert rewrite(repo, "[`AGENTS.md`](../../AGENTS.md)") == f"[`AGENTS.md`]({BLOB}/AGENTS.md)"
-
-
-def test_home_page_is_the_repository_readme(repo):
-    text = "[p](docs/guide/page.md) [a](AGENTS.md)"
-    assert rewrite(repo, text, "README.md", "docs/index.md") == f"[p](guide/page.md) [a]({BLOB}/AGENTS.md)"
 
 
 @pytest.mark.parametrize(("link", "expected"), [

@@ -48,6 +48,7 @@ USE_CASES_DIR = "use-cases"
 USE_CASES_OUTPUT = "docs/use-cases.md"
 BUNDLES_DIR = "docs/bundles"
 PRACTICE_PAGE = "docs/practice/README.md"
+HOME_PAGE = "docs/index.md"
 SALES_PAGE = "docs/bundles/meaningfy-sales/sales-agent.md"
 SALES_SKILL = "skills/sales-operations"
 DEPENDENCIES_FILE = "dependencies.yaml"
@@ -864,6 +865,19 @@ def render_bundle_table(bundles: dict[str, dict], skills: dict[str, dict]) -> st
     return "\n".join(_table(["Bundle", "Skills", "What it holds", "Also needs"], rows))
 
 
+def render_home_roles(bundles: dict[str, dict]) -> str:
+    """The docs home page's role list: each bundle with its description up to the first colon and
+    the bundles it requires. A bundle of mods only is no role and its head says too little, so it
+    reads up to the first comma and says so."""
+    def line(bundle: dict) -> str:
+        mod_only = bundle["mods"] and not bundle["skills"]
+        head = bundle["description"].split("," if mod_only else ":")[0].rstrip(".")
+        needs = f" (also needs {_codes(bundle['requires'])})" if bundle["requires"] else ""
+        return f"{head}{' (not a role)' if mod_only else ''}{needs}"
+
+    return "".join(f"- [`{n}`](bundles/{n}/README.md): {line(b)}\n" for n, b in bundles.items())
+
+
 def render_practice_catalogue(bundles: dict[str, dict], agents: dict[str, dict],
                               workflows: dict[str, list[dict]]) -> str:
     """Every workflow and agent across bundles, for docs/practice/README.md."""
@@ -931,6 +945,7 @@ def _bundle_outputs(repo: Path) -> list[tuple[str, str]]:
             "reference": render_bundle_reference(bundle, skills, agents, workflows[name])})))
     for rel, key, render_block in (
             ("README.md", "table", lambda: render_bundle_table(bundles, skills)),
+            (HOME_PAGE, "roles", lambda: render_home_roles(bundles)),
             (PRACTICE_PAGE, "catalogue", lambda: render_practice_catalogue(bundles, agents, workflows))):
         if (repo / rel).exists():
             outs.append((rel, _splice_bundle_page(rel, (repo / rel).read_text(encoding="utf-8"),

@@ -25,6 +25,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `make build-docs` builds the site with a strict link and anchor check and is part of
   `make validate`: run `make install` once to get the new dependencies (`requirements-docs.txt`).
 - The usage reports and `docs/rules/` are left out of the site (`exclude_docs` in `mkdocs.yml`).
+- The site's home page is a one-screen landing page, `docs/index.md`; its bundle list is generated
+  from `bundles.yaml` by `make skill-inventory`.
 
 ### Changed (install documentation)
 
