@@ -4,7 +4,7 @@
      Saved as openspec/changes/<change-id>/handover.md, the last commit of the stage's PR. -->
 
 ## Done
-Accepted by the owner's standing instruction (evidence/acceptance.md). The close PR merges with this note. No docs owed (evidence/docs-owed.md).
+Accepted by the owner's standing instruction (evidence/acceptance.md). The close PR (#899) merges with this note. No docs owed (evidence/docs-owed.md).
 
 ## Decided since the PLAN
 D-20, D-21 (evidence/decisions-log.md, Delivery decisions).
