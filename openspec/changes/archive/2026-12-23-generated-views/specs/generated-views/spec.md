@@ -38,32 +38,12 @@ A scaffolded project's documentation build SHALL publish one page and one naviga
 - **THEN** each says to use no Markdown links, tables or HTML comments and to cite identifiers
 
 ### Requirement: The import contracts are generated from the components table
-When a present or planned row of `components.csv` has a package, `derive_importlinter.py` SHALL write the whole `.importlinter` from the table: an exhaustive contract over the root package that names each such package once beside the scaffold's own layer folders, one forbidden contract per package naming the packages that none of its component's present or planned rows lists in `depends_on`, the order of the scaffold's layer folders, the layers inside each component, and the domain I/O ban. A package that may not exist yet, or no longer, SHALL NOT make the check fail by its absence. A planned row without a package SHALL take the package of the present row of its id; any other row without a package, and every draft row, SHALL be left out. Without a row that counts, the generator SHALL leave `.importlinter` untouched. It SHALL NOT replace a `.importlinter` that lacks its generated marker unless given the explicit overwrite flag. `make records-flip` SHALL run the generator after the flip in a project that holds it.
+When a present or planned row of `components.csv` has a package, `derive_importlinter.py` SHALL write the whole `.importlinter` from the table: an exhaustive contract over the root package naming each such package once beside the scaffold's layer folders, one forbidden contract per package, the order of the scaffold's layer folders, the layers inside each component, and the domain I/O ban.
 
 #### Scenario: The first component leaves a scaffolded project green
 - **GIVEN** a freshly scaffolded project whose first component row, present or planned, has a package
 - **WHEN** `make architecture-derive OVERWRITE=1` and then `make check-architecture` run
 - **THEN** the check passes, and it still fails when the project's `domain` folder imports its `services` folder
-
-#### Scenario: The archive flip regenerates the contracts
-- **GIVEN** a generated `.importlinter` and a planned component row whose change is archived
-- **WHEN** `make records-flip` runs for that change
-- **THEN** `.importlinter` names the component's package as one that must exist, and `make check-architecture` reports no stale file
-
-#### Scenario: The archive flip keeps a hand-written file
-- **GIVEN** a `.importlinter` without the generated marker and a planned component row whose change is archived
-- **WHEN** `make records-flip` runs for that change
-- **THEN** it exits 0 with the row present and the file unchanged
-
-#### Scenario: A component being changed may use its new dependency
-- **GIVEN** a present component row and a planned row of the same id that adds a dependency
-- **WHEN** the component imports that dependency and `make check-architecture` runs after `make architecture-derive`
-- **THEN** it passes
-
-#### Scenario: A component being moved passes before and after the move
-- **GIVEN** a present component row and a planned row of the same id with another package
-- **WHEN** `make check-architecture` runs after `make architecture-derive`, once with the old package and once with the new one
-- **THEN** it passes both times
 
 #### Scenario: A forbidden import fails
 - **GIVEN** a component that imports another component none of its present or planned rows lists
@@ -75,15 +55,45 @@ When a present or planned row of `components.csv` has a package, `derive_importl
 - **WHEN** `make check-architecture` runs after `make architecture-derive`
 - **THEN** it fails naming the contract `components`
 
+#### Scenario: The domain I/O ban stays whole
+- **GIVEN** a component row with a package
+- **WHEN** `.importlinter` is generated
+- **THEN** its `domain-no-io` contract forbids every module that contract forbids in the scaffold's own `.importlinter`, in the root's `domain` and in each component's, and `check_contracts.py` passes the file
+
+### Requirement: The component rows decide what the contracts allow
+A forbidden contract SHALL name the packages that none of its component's present or planned rows lists in `depends_on`. A package that may not exist yet, or no longer, SHALL NOT fail the check by its absence. A planned row without a package SHALL take the package of the present row of its id; any other row without a package, and every draft row, SHALL be left out. A package that is not the root package plus one name SHALL be refused.
+
+#### Scenario: A component being changed may use its new dependency
+- **GIVEN** a present component row and a planned row of the same id that adds a dependency
+- **WHEN** the component imports that dependency and `make check-architecture` runs after `make architecture-derive`
+- **THEN** it passes
+
+#### Scenario: A component being moved passes before and after the move
+- **GIVEN** a present component row and a planned row of the same id with another package
+- **WHEN** `make check-architecture` runs after `make architecture-derive`, once with the old package and once with the new one
+- **THEN** it passes both times
+
 #### Scenario: The rows that reach the file
 - **GIVEN** one present, one planned and one draft component row, with distinct ids and packages
 - **WHEN** the generator runs
 - **THEN** the present package is named as one that must exist, the planned package as optional, and the draft package is absent
 
-#### Scenario: The domain I/O ban stays whole
-- **GIVEN** a component row with a package
-- **WHEN** `.importlinter` is generated
-- **THEN** its `domain-no-io` contract forbids every module that contract forbids in the scaffold's own `.importlinter`, in the root's `domain` and in each component's, and `check_contracts.py` passes the file
+#### Scenario: A package outside the root package is refused
+- **WHEN** a present or planned row has a `package` that is not the root package plus one name
+- **THEN** the generator prints the table, the row's id and `package`, writes nothing, and exits 1
+
+### Requirement: A hand-owned import contract file is replaced only on request
+Without a row that counts, the generator SHALL leave `.importlinter` untouched. It SHALL NOT replace a `.importlinter` that lacks its generated marker unless given the explicit overwrite flag. `make records-flip` SHALL run the generator after the flip in a project that holds it.
+
+#### Scenario: The archive flip regenerates the contracts
+- **GIVEN** a generated `.importlinter` and a planned component row whose change is archived
+- **WHEN** `make records-flip` runs for that change
+- **THEN** `.importlinter` names the component's package as one that must exist, and `make check-architecture` reports no stale file
+
+#### Scenario: The archive flip keeps a hand-written file
+- **GIVEN** a `.importlinter` without the generated marker and a planned component row whose change is archived
+- **WHEN** `make records-flip` runs for that change
+- **THEN** it exits 0 with the row present and the file unchanged
 
 #### Scenario: No component rows leaves the hand-owned file
 - **GIVEN** a project with no `components.csv`, or one whose rows are drafts or have no package
@@ -99,10 +109,6 @@ When a present or planned row of `components.csv` has a package, `derive_importl
 - **GIVEN** a present component row and a `.importlinter` without the generated marker
 - **WHEN** `make architecture-derive OVERWRITE=1` runs
 - **THEN** `.importlinter` holds the generated text, and any value of `OVERWRITE` other than `1` leaves the file unchanged
-
-#### Scenario: A package outside the root package is refused
-- **WHEN** a present or planned row has a `package` that is not the root package plus one name
-- **THEN** the generator prints the table, the row's id and `package`, writes nothing, and exits 1
 
 ### Requirement: A stale import contract file fails the architecture check
 `make check-architecture` SHALL fail when `.importlinter` differs from what the generator would write from `components.csv`, and SHALL print one line naming the file and `make architecture-derive`.
@@ -122,17 +128,12 @@ When a present or planned row of `components.csv` has a package, `derive_importl
 - **THEN** it fails naming the generated file with no rows behind it
 
 ### Requirement: The records' relations are answered by queries
-A project scaffolded with code, product or library, SHALL hold one SPARQL query file in `scripts/quality/` for each of seven questions over the file `make records-rdf` writes: which decision no driver shapes, which White use case no Blue use case refines, which components depend on each component directly or through others, which decisions a later decision supersedes, which contract no rule guards, which threat nothing mitigates, and which White use case no screen serves, itself or through a Blue use case that refines it. A draft row SHALL never count, and every record a query returns SHALL be present. A planned driver, Blue use case, rule, decision, contract or screen closes a gap; a planned component or decision adds no dependent and supersedes nothing. The queries SHALL need no change to the rendering or the record schema.
+A project scaffolded with code, product or library, SHALL hold one SPARQL query file in `scripts/quality/` for each of seven questions over the file `make records-rdf` writes: decisions no driver shapes, White use cases no Blue one refines, the components depending on each component, superseded decisions, contracts no rule guards, threats nothing mitigates, and White use cases no screen serves. The queries SHALL need no change to the rendering or the record schema.
 
 #### Scenario: A decision no driver shapes
 - **GIVEN** a rendered record set with one decision that no driver's `shapes` names
 - **WHEN** the query runs
 - **THEN** it returns exactly that decision
-
-#### Scenario: A draft row does not close a gap
-- **GIVEN** a present decision that only a draft driver's `shapes` names
-- **WHEN** the query runs
-- **THEN** it returns that decision, and no longer does once the driver is planned
 
 #### Scenario: A White use case nothing refines
 - **GIVEN** a rendered record set with one White use case that no Blue row's `refines` names
@@ -163,3 +164,11 @@ A project scaffolded with code, product or library, SHALL hold one SPARQL query 
 - **GIVEN** one White use case whose Blue one a screen's `serves` names, and one that no screen reaches
 - **WHEN** the query runs
 - **THEN** it returns exactly the second
+
+### Requirement: Only built or planned records count in the queries
+A draft row SHALL never count, and every record a query returns SHALL be present. A planned driver, Blue use case, rule, decision, contract or screen closes a gap; a planned component or decision adds no dependent and supersedes nothing. A chain of dependencies through a draft or planned component SHALL NOT count; the components query MAY omit a chain of three or more steps when another chain between the same two components runs through such a component.
+
+#### Scenario: A draft row does not close a gap
+- **GIVEN** a present decision that only a draft driver's `shapes` names
+- **WHEN** the query runs
+- **THEN** it returns that decision, and no longer does once the driver is planned
