@@ -5,7 +5,7 @@ a root folder.
 
 ## 1. Stage 1: the baseline and the skill
 
-- [ ] 1.1 Commit the three case prompts, then their baseline on 5.1.0 · D-8
+- [x] 1.1 Commit the three case prompts, then their baseline on 5.1.0 · D-8
   Files: `openspec/changes/development-styles/evidence/{cases,baseline}.md`
   Steps: prompts first, in their own commit; one fresh session each; record the style and gate seen.
   Keep: prompts unchanged afterwards. Done when: three rows, before any skill file exists.

@@ -15,3 +15,11 @@
 - 2026-12-23 · resumed · the parked line left the proposal and the PLAN was derived · the owner's go for the PLAN
 - 2026-12-23 · specs · the ADDED delta of `development-styles` gained the record requirement, and "scaffolds as before" now excepts the style record and its check · D-1, D-3
 - 2026-12-23 · closing round · no question for the owner: no scope change, breaking public interface or irreversible step; merge policy is P-0009; no external library; RISK-1..3 accepted in shaping · the owner's constraint on the closing round
+
+## Delivery decisions
+
+- D-9 (stage 1) · the answers each case gets when the interview asks are fixed in `evidence/cases.md` before the baseline; the baseline is one turn per case · B's prompt says only what F-3 records, so without a fixed answer it could resolve to `engineered` · undo: drop the answers table
+- D-10 (stage 1) · one builder per task, no bundle of the small tasks · rule P-0011 · undo: none needed
+- D-11 (stage 1) · `origin/develop` merged into the branch, not rebased · the incoming change is large and the branch is already pushed · undo: rebase before the stage merge
+- D-12 (stage 1) · the task gate is the edited test file plus `make lint`; the full gates are `make validate` and `make validate-spine` · `AGENTS.md` names no *Checks* block · undo: name them there
+- D-13 (stage 1) · merge under `local-gates` with `gh pr merge --admin`, without waiting for CI · rule P-0009, which overrides "merge only on green CI" (#415) · undo: revert the merge commit
