@@ -598,6 +598,8 @@ def _source_errors(repo: Path):
     errors = [*found.errors, *listing_errors(doc, found)]
     for epic in _epics(doc):
         errors += appetite(repo, epic, found)[1]
+        if not epic_title(epic, found):
+            errors.append(f"{ROADMAP_FILE}: {epic['id']} has no `# EPIC:` title and no summary — fix: add a `summary`")
     errors += starts_after_errors(repo, doc, found)
     return doc, errors
 

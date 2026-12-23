@@ -110,7 +110,7 @@ Impact by grep (GitNexus holds no function of this package): `view` ← `render`
   Steps: the title beats the summary in the row and the log, open and archived; no `# EPIC:` line falls back;
   a candidate shows its summary. Impact: `_epic_row`, `_log` ← `view`
   Keep: an archived change the yaml does not list has no text in the log.
-- [ ] 3.2 Make the summary optional · D-10 · DEC-6 · small 6
+- [x] 3.2 Make the summary optional · D-10 · DEC-6 · small 6
   Files: `Y`, `D` (`_source_errors`), `T`
   Steps: a shaped EPIC without `summary` renders; one with neither text is an error naming the entry, and
   nothing is written.
