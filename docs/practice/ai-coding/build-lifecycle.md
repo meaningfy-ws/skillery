@@ -3,8 +3,8 @@
 **Audience:** Developers and technical leads building Meaningfy systems with Claude Code.
 
 **Purpose:** the *why* and *what* of the build-plane lifecycle: how a Meaningfy software contract
-gets built, end to end. For the operational *how*, see [opsx-runbook.md](opsx-runbook.md) (day-to-day
-`/opsx` flow), [openspec-setup-guide.md](../../environment/openspec-setup-guide.md) (the `openspec/` layout), and
+gets built, end to end. For the operational *how*, see [openspec-runbook.md](openspec-runbook.md) (day-to-day
+OpenSpec flow), [openspec-setup-guide.md](../../environment/openspec-setup-guide.md) (the `openspec/` layout), and
 [dod-quality-gates.md](dod-quality-gates.md) (the build-tier gate set). This doc narrates and
 points; it never restates a skill's rules.
 
