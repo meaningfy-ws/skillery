@@ -119,3 +119,6 @@ amendments, each re-gated (`inputs/qa.md#amendment-round-2026-12-22`). How each 
 - 2026-12-22 · D-12 · task 1.5 plan correction · contract cases 4, 5, 7 gain `orders` under "Code beside the scaffold" (the tests write it; rule 6) · contract-cases.md not edited, the tests rule
 - 2026-12-22 · D-13 · task 1.6 plan correction · a doc-only scaffold has an `.importlinter` (scaffold.sh:418), so the test asserts it unchanged
 - 2026-12-22 · D-14 · reviewer findings under the floor, rejected · ROOT_FOLDERS layer order has no parity test with dot-importlinter.tmpl; helper `error` shares its name with `except ... as error`; contract-cases.md and tasks.md 1.6 wording not updated (see D-12, D-13)
+- 2026-12-23 · D-15 · task 4.3 plan correction · the changelog line for existing projects also names docs/stage_use_cases.py, else their docs build fails with the new descriptor · lead recommendation, stage 2 builder found it
+- 2026-12-23 · D-16 · stage 2 security surface · the checker read the PR line "security surface: no" as yes (the collector runs the copy script; the script chooses published files) · accepted, tester ran, PR body corrected
+- 2026-12-23 · D-17 · tester findings F1, F2 (Critical) on stage_use_cases.py · fixed in the one pass; csv.Error traceback and stderr forging rejected under the floor
