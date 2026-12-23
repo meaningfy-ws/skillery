@@ -53,6 +53,8 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 | Dependency | What it is | Install |
 |---|---|---|
 | **wondel-ai-skills/meaningfy-core** | technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes` |
+
+[`meaningfy-building`](../meaningfy-building/README.md) is optional, for keeping decision records: they need a repository scaffolded by its `project-setup` skill. Install it too for that, then ask Claude Code to *"scaffold a repo"*.
 <!-- /GENERATED -->
 
 ## Prerequisites

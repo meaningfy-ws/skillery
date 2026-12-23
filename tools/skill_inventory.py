@@ -755,6 +755,9 @@ def render_bundle_summary(bundle: dict) -> str:
 
 # What a bundle page's install block says beyond the register, keyed by bundle.
 _INSTALL_NOTES = {
+    "meaningfy-architecture": "[`meaningfy-building`](../meaningfy-building/README.md) is optional, for keeping "
+                              "decision records: they need a repository scaffolded by its `project-setup` skill. "
+                              "Install it too for that, then ask Claude Code to *\"scaffold a repo\"*.",
     "meaningfy-sales": "Google Workspace and Odoo serve the sales agent; "
                        "[writing your first proposal](#write-your-first-proposal) needs no Odoo connection.",
 }

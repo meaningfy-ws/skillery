@@ -64,9 +64,11 @@ BUNDLES = [b["name"] for b in yaml.safe_load(_text("bundles.yaml"))["bundles"]]
 
 
 @pytest.mark.parametrize("bundle", BUNDLES)
-def test_every_bundle_page_links_the_glossary_and_ends_its_install_by_verifying(bundle):
+def test_every_bundle_page_links_the_glossary_and_verifies_after_its_last_command(bundle):
     assert "../../glossary.md" in _block(bundle, "summary")
-    assert _block(bundle, "install").rstrip().endswith("setup.md#step-6--verify).")
+    assert _block(bundle, "verify").rstrip().endswith("setup.md#step-6--verify).")
+    after = _text(f"docs/bundles/{bundle}/README.md").split("<!-- GENERATED:bundle:verify -->")[1]
+    assert not re.search(r"^ *```bash|npm i -g |^/plugin ", after, re.MULTILINE)
 
 
 def test_a_bundle_page_lists_the_external_skills_of_the_bundles_it_needs():
