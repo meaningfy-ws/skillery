@@ -23,7 +23,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     outputs:
-      # the version this run released; empty when it was already released
+      # the version this run released; empty when it released nothing
       released: ${{ steps.v.outputs.skip != '1' && steps.v.outputs.tag || '' }}
     env:
       GH_TOKEN: ${{ github.token }}
@@ -31,10 +31,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Read the version; stop if it is already released
         id: v
+        env:
+          REBUILD: ${{ inputs.docs_version }}
         run: |
           v="v$(cat VERSION)"
           echo "tag=$v" >> "$GITHUB_OUTPUT"
-          if git ls-remote --exit-code --tags origin "refs/tags/$v" >/dev/null; then
+          if [ -n "$REBUILD" ]; then
+            echo "docs rebuild: publishing nothing"; echo "skip=1" >> "$GITHUB_OUTPUT"
+          elif git ls-remote --exit-code --tags origin "refs/tags/$v" >/dev/null; then
             echo "$v is already released"; echo "skip=1" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.v.outputs.skip != '1'

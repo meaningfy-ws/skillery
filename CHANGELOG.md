@@ -22,6 +22,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   switcher and `latest` (`releases.yml`, jobs `docs` and `pages`; MkDocs with mike).
 - `make build-docs` builds the site with a strict link and anchor check and is part of
   `make validate`: run `make install` once to get the new dependencies (`requirements-docs.txt`).
+- The usage reports and `docs/rules/` are left out of the site (`exclude_docs` in `mkdocs.yml`).
 
 ### Changed (install documentation)
 

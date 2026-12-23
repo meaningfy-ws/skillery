@@ -7,6 +7,10 @@ edit_uri: ""
 docs_dir: docs
 site_dir: .gates/site  # git-ignored, beside the other gates' output
 strict: true
+# Left out of the site; a link to them leads to GitHub (tools/docs_site/hook.py). The one list.
+exclude_docs: |
+  /development/usage-reports/
+  /rules/
 theme:
   name: material
   font: false  # no request to Google Fonts

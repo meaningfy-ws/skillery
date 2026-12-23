@@ -1,7 +1,7 @@
-.PHONY: build-docs install validatevalidate-quiet lint test mods validate-spine prototype-static prototype-e2e fix-spec-links bundles skill-inventory roadmap branches worktree-setup artefact-overview
+.PHONY: build-docs install validate validate-quiet lint test mods validate-spine prototype-static prototype-e2e fix-spec-links bundles skill-inventory roadmap branches worktree-setup artefact-overview
 
 install:
-	python3 -m venv .venv && . .venv/bin/activate && pip install -q -r requirements-dev.txt -r requirements-quality.txt
+	python3 -m venv .venv && . .venv/bin/activate && pip install -q -r requirements-dev.txt -r requirements-quality.txt -r requirements-docs.txt
 	npm ci --no-audit --no-fund
 
 # validate = the guardrail (CLI report) + the test suite (incl. negative tests) + the strict docs build

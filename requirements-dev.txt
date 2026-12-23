@@ -6,4 +6,3 @@ neomodel>=6.0
 jinja2>=3.1
 clingo>=5.8
 jsonschema>=4.0
--r requirements-docs.txt

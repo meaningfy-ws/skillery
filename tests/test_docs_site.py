@@ -61,6 +61,18 @@ def test_home_page_is_the_repository_readme(repo):
     assert rewrite(repo, text, "README.md", "docs/index.md") == f"[p](guide/page.md) [a]({BLOB}/AGENTS.md)"
 
 
+@pytest.mark.parametrize(("link", "expected"), [
+    ("other.md#s", f"{BLOB}/docs/guide/other.md#s"),
+    ("../raw/data.json", f"{BLOB}/docs/raw/data.json"),
+    ("../bundles/core/", f"{TREE}/docs/bundles/core"),
+])
+def test_a_link_to_an_unpublished_page_leads_to_github(repo, link, expected):
+    unpublished = {"guide/other.md", "raw/data.json", "bundles/core/"}
+    text = hook.rewrite_links(f"[t]({link})", "docs/guide/page.md", "docs/guide/page.md", repo,
+                              "https://github.com/o/r", "abc", unpublished.__contains__)
+    assert text == f"[t]({expected})"
+
+
 @pytest.mark.parametrize(("version", "tags", "expected"), [
     ("5.0.0", [], True),
     ("5.0.0", ["v5.0.0", "v4.6.0"], True),
