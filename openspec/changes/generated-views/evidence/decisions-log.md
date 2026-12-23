@@ -122,3 +122,7 @@ amendments, each re-gated (`inputs/qa.md#amendment-round-2026-12-22`). How each 
 - 2026-12-23 · D-15 · task 4.3 plan correction · the changelog line for existing projects also names docs/stage_use_cases.py, else their docs build fails with the new descriptor · lead recommendation, stage 2 builder found it
 - 2026-12-23 · D-16 · stage 2 security surface · the checker read the PR line "security surface: no" as yes (the collector runs the copy script; the script chooses published files) · accepted, tester ran, PR body corrected
 - 2026-12-23 · D-17 · tester findings F1, F2 (Critical) on stage_use_cases.py · fixed in the one pass; csv.Error traceback and stderr forging rejected under the floor
+- 2026-12-23 · D-18 · task 3.5 test overlays the page read · `records-rdf` depends on `check-records`, so the test lays F's `architecture/` over the scaffold's and runs `make page-read` first; `evidence/spike.md` line 164 is out of date · stands by recommendation
+- 2026-12-23 · D-19 · checker findings under the floor, rejected · the `records-unserved-use-cases` test seeds no draft or planned subject row, and no draft Blue use case under a screen
+- 2026-12-23 · D-19 · checker findings under the floor, rejected · the two `noqa` (F401, F811) are avoidable with `from tests import test_derive_importlinter as derive`
+- 2026-12-23 · D-19 · checker findings under the floor, rejected · the tests do not cite the scenario names
