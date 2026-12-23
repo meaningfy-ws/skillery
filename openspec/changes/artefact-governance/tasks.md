@@ -114,7 +114,7 @@ Impact, 2026-12-22, from grep, index stale:
   scaffold `make check-artefacts CHECKS="lint check-records check-specs"` runs the last two only; with a
   broken driver row it fails and names the row; `test_lane_fails_when_its_list_fails`. Red; edit, the
   comment above `CHECKS` ("not in CI") too.
-- [ ] 5.3 Add the job · D-7 · DEC-7 · small 20
+- [x] 5.3 Add the job · D-7 · DEC-7 · small 20
   Files: `T/ci/ci.yaml.tmpl`, `TPT`
   Steps: `test_ci_has_the_artefacts_job`: on pull requests only, `BASE` from `github.base_ref`,
   `fetch-depth: 0`, `setup-uv` before the two targets, no check named by hand; the header says what the

@@ -449,6 +449,23 @@ def test_code_ci_lints_and_installs_only_the_lint_group():
     assert "--only-group lint" in _make_target(_text(MAKEFILE), "install-lint")
 
 
+def test_ci_has_the_artefacts_job():
+    """artefact-governance D-7: pull requests only, against the target branch, naming no check."""
+    text = _text(CI_CODE)
+    jobs = yaml.safe_load(text.replace("<<", "").replace(">>", ""))["jobs"]
+    job = jobs["artefacts"]
+    assert job["if"] == "github.event_name == 'pull_request'"
+    assert job["env"] == {"UV_NO_SYNC": "1", "BASE": "origin/${{ github.base_ref }}"}
+    checkout, setup, install, run = job["steps"]
+    assert checkout["uses"].startswith("actions/checkout@") and checkout["with"] == {"fetch-depth": 0}
+    (lint_setup,) = [s for s in jobs["lint"]["steps"] if s.get("uses", "").startswith("astral-sh/setup-uv@")]
+    assert (setup["uses"], setup["with"]) == (lint_setup["uses"], lint_setup["with"])
+    assert [install["run"], run["run"]] == ["make install-checks", "make check-artefacts"]
+    header = " ".join(line.lstrip("# ") for line in text.split("\nname:", 1)[0].splitlines())
+    assert "make install-checks" in header and "make check-artefacts" in header
+    assert "In the job `lint`, do not add a full install" in header
+
+
 @pytest.mark.parametrize("path", [CI_CODE, CI_DOC_ONLY])
 def test_ci_templates_build_and_upload_nothing(path):
     text = _text(path).lower()

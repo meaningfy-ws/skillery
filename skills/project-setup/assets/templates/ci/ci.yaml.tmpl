@@ -1,13 +1,16 @@
 # CI workflow for <<PROJECT_NAME>>
 # ============================================================================
-# CI is a light lint (about one minute): the spec check and the linters. The
-# heavy checks (types, architecture, Semgrep, layout, tests, coverage, builds)
-# run locally: `make check-all` runs them in parallel, and the pull request
-# body carries its result line. See the project-setup skill, references/ci-and-infra.md.
+# CI is a light lint (about one minute) and, on pull requests, the artefact checks.
+# The job `lint` runs the spec check and the linters. The job `artefacts` installs
+# the lint and dev groups (`make install-checks`) and runs the checks of `CHECKS`
+# that the artefact registry cites (`make check-artefacts`); it names none here.
+# The other heavy checks (types, layout, tests, coverage, builds) run locally:
+# `make check-all` runs them in parallel, and the pull request body carries its
+# result line. See the project-setup skill, references/ci-and-infra.md.
 #
 # Thin workflow (decision D12): every step calls a `make` target, never an
-# inline tool command. Install only the lint group (`make install-lint`); do
-# not add a full install, a test run or a build here.
+# inline tool command. In the job `lint`, do not add a full install; add no test
+# run or build to either job.
 #
 # Runs on push to <<DEFAULT_BRANCH>> and on PRs targeting <<DEFAULT_BRANCH>>.
 
@@ -67,3 +70,30 @@ jobs:
 
       - name: Bindings check
         run: make check-bindings
+
+  artefacts:
+    name: Artefact checks
+    # Pull requests only: the checks compare against the target branch.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      UV_NO_SYNC: "1"
+      BASE: origin/${{ github.base_ref }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the integrity guard needs the merge base
+
+      - name: Set up uv (Python <<PYTHON_VERSION>>)
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "<<PYTHON_VERSION>>"
+          enable-cache: true
+
+      - name: Install the lint and dev groups
+        run: make install-checks
+
+      - name: Artefact checks
+        run: make check-artefacts
