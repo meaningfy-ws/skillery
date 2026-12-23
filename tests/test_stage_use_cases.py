@@ -239,3 +239,34 @@ def test_site_shows_each_use_case(project):
     assert done.returncode == 0, done.stdout + done.stderr
     assert use_case_pages(project) == {}
     assert list((project / "docs/build/site").glob("**/*.html"))
+
+
+@needs_antora
+def test_link_to_a_removed_use_case_fails(project):
+    page = project / "docs/modules/ROOT/pages/index.adoc"
+    with page.open("a", encoding="utf-8") as handle:
+        handle.write("\nxref:architecture:use-cases/process-request.adoc[The request]\n")
+    done = build_docs(project)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+    table = project / EXAMPLES / "use-cases.csv"
+    table.write_text(table.read_text(encoding="utf-8").splitlines()[0] + "\n", encoding="utf-8")
+    shutil.rmtree(project / "architecture/use-cases/process-request")
+    done = build_docs(project)
+
+    assert done.returncode != 0
+    assert "use-cases/process-request.adoc" in done.stdout + done.stderr
+
+
+@needs_antora
+def test_missing_included_table_fails(project):
+    table = project / EXAMPLES / "drivers.csv"
+    table.write_text(table.read_text(encoding="utf-8").splitlines()[0] + "\n", encoding="utf-8")
+    done = build_docs(project)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+    table.unlink()
+    done = build_docs(project)
+
+    assert done.returncode != 0
+    assert "example$drivers.csv" in done.stdout + done.stderr

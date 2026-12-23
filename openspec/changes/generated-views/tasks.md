@@ -92,7 +92,7 @@ so there are no `impact` lines.
   existing `file`, each `<h1>` and navigation text its first heading, and "Getting Started" still in the
   navigation (probe 12). Then a header-only table: the build passes with no use case page.
   Done when: `RUN_ANTORA=1 pytest tests/test_stage_use_cases.py -rs` shows it passed, not skipped.
-- [ ] 2.7 Prove that a broken link and a broken include fail · D-7 · DEC-9 · small 0
+- [x] 2.7 Prove that a broken link and a broken include fail · D-7 · DEC-9 · small 0
   Files: `TS`
   Steps: `test_link_to_a_removed_use_case_fails`: on 2.6's site a page links one use case and the build
   passes; its rows and file are removed; `make build-docs` fails and names the link.
