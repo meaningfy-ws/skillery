@@ -5,6 +5,9 @@ The company-wide home for working with LLM agents **consistently**: reusable age
 any project. Runs on **Claude Code**; the other CLI's distribution is retired, see
 [`docs/environment/opencode-retired.md`](docs/environment/opencode-retired.md).
 
+**Start here:** pick your role below, then open your bundle's page; [which bundle to install](docs/bundles/README.md)
+lists them all. Terms: [glossary](docs/glossary.md).
+
 ## What this is
 
 A curated, self-validating catalogue. **Skills** carry reusable knowledge; **agents** are thin
@@ -82,8 +85,9 @@ Runs on **Claude Code**.
 one install page: install, verify, update, uninstall and conflicts, with a link to what each bundle needs.
 
 **Always install from the `releases` branch** — it holds only released skills and agents and moves
-only at a release ([the convention](docs/development/releasing.md)). `develop` is for contributors
-and is not installable.
+only at a release ([the convention](docs/development/releasing.md)). `develop` carries unreleased
+work: do not install from it. claude.ai, which Claude Desktop uses, has no branch field and reads
+`develop` anyway; for released bundles, install in Claude Code with `#releases`.
 
 ```bash
 /plugin marketplace add meaningfy-ws/skillery#releases
@@ -114,6 +118,19 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases` (from the release af
 
 **What do I reach for?**
 
+*Everyone*
+
+| I want to… | Reach for (in order) |
+|---|---|
+| Find which skill, ours or an external one, serves a goal, and which Meaningfy rule wins over it | `skill-orchestration` (one row per goal: the owning skill, the external help, the override) |
+| Write docs / a README, or the manuals and architecture pages a change owes (cold-read checked) | `technical-writing` (the documentation workflow; its Quick Start has a worked example) |
+| Write a clear explainer / blog-style explanation | `explanatory-writing` |
+| Keep your rules for agents: load them, learn new ones, review them weekly | `rulebook` · `rule-learner` · `rule-steward`, in `meaningfy-core` (how they work: [`docs/bundles/meaningfy-core/rules.md`](docs/bundles/meaningfy-core/rules.md); settings in [`docs/environment/setup.md`](docs/environment/setup.md); the Langfuse deployment they need: [`docs/development/langfuse-deployment-spec.md`](docs/development/langfuse-deployment-spec.md)) |
+| Know how a piece of work (code, doc, post, offer, contract) will succeed or fail, and which checks it needs | `test-strategy` (the loop, the questions, the matrix per activity family) → the skill that owns each check |
+| Report a skill or agent that did not work, or ask for a new one | `skillery-feedback` (drafts the issue on `meaningfy-ws/skillery`, you approve) |
+
+*Builders / developers*
+
 | I want to… | Reach for (in order) |
 |---|---|
 | Know the code rules (principles, anti-patterns, naming, exceptions, config, layering) | the **[code-principles catalogue](skills/cosmic-python/references/principles-and-anti-patterns.md)** — owned by `cosmic-python`, the single source; every skill/doc cites its `PR-`/`BP-`/`AP-` ids; the four contract entries are `design-by-contract`'s |
@@ -121,35 +138,50 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases` (from the release af
 | Choose how much practice a project enforces | `assurance-profile` skill → the tier (Script, Standard, Critical) and which checks block, report or are off |
 | Say what a product or feature must do and see it as screens | `product-discovery` skill (brainstorm, clickable prototype on model data, a seed) → `epic-planning` |
 | Build one epic | [the build loop](docs/bundles/meaningfy-building/README.md#way-of-working): an `epic-planner` session to shape it, then a `team-lead` session to deliver it (implementer → code-reviewer) |
-| Groom the Odoo sales pipeline every day | `sales-agent` (scheduled; setup in [`docs/bundles/meaningfy-sales/sales-agent.md`](docs/bundles/meaningfy-sales/sales-agent.md)) → `sales-operations` |
-| Qualify a lead or score a deal | `sales-qualification` (dossier, five Ps, MEDDPICC) → `sales-accounts` (who they are) |
-| Find which skill, ours or an external one, serves a goal, and which Meaningfy rule wins over it | `skill-orchestration` (one row per goal: the owning skill, the external help, the override) |
-| Prepare a sales meeting and its follow-up | `sales-conversations` (meeting plan, drafts) |
-| Win / scope a client engagement | `semantic-consulting-coach` (think it through) → `decision-package` (produce it) → `proposal-writing` + `estimation` |
-| Model a domain | `conceptual-modelling` (the living model + source decision) · `modelling-conventions` (shared craft) |
-| Author LinkML / generate typed artefacts | `linkml-engineering` (LinkML → Pydantic/OWL/SHACL, custom templates, gates) |
-| Design a system | `architecture` (C4, ADRs, contracts) |
-| Find or add an executable check (Semgrep rule, ls-lint, checkmake, Vale) | [`quality/README.md`](quality/README.md) lists every check and its owning skill; [`docs/development/quality.md`](docs/development/quality.md) says how to add one |
 | Check that a scaffolded project honours its quality profile, or has drifted from the current scaffold | [`docs/bundles/meaningfy-building/conformance-and-drift.md`](docs/bundles/meaningfy-building/conformance-and-drift.md) (`make check-profile`, `make check-setup`) |
 | Keep, check and query a project's architecture records | [`docs/bundles/meaningfy-building/architecture-records.md`](docs/bundles/meaningfy-building/architecture-records.md) (`make check-records`, `make records-rdf`) |
-| Write a board paper / client note | `executive-communication` |
-| Write docs / a README, or the manuals and architecture pages a change owes (cold-read checked) | `technical-writing` (the documentation workflow; its Quick Start has a worked example) |
-| Write a clear explainer / blog-style explanation | `explanatory-writing` |
-| Understand what the voice and writing skills cover, or add a register, channel or genre | [`docs/bundles/meaningfy-core/communication.md`](docs/bundles/meaningfy-core/communication.md) |
-| Understand how the workflow engine works, and why we do not use LangGraph | [`docs/development/workflow-engine.md`](docs/development/workflow-engine.md) |
-| Have the Orca bot `skillery-lead` deliver your EPICs: your part, what it picks up, when it needs you | [`docs/development/orca-bot-guide.md`](docs/development/orca-bot-guide.md) |
-| Install the bot: its soul, hooks and automations; or set one up for another project | [`docs/development/orca-bot.md`](docs/development/orca-bot.md) · [`docs/development/orca-bot-new-project.md`](docs/development/orca-bot-new-project.md) |
-| Keep your rules for agents: load them, learn new ones, review them weekly | `rulebook` · `rule-learner` · `rule-steward`, in `meaningfy-core` (how they work: [`docs/bundles/meaningfy-core/rules.md`](docs/bundles/meaningfy-core/rules.md); settings in [`docs/environment/setup.md`](docs/environment/setup.md); the Langfuse deployment they need: [`docs/development/langfuse-deployment-spec.md`](docs/development/langfuse-deployment-spec.md)) |
-| Know how a piece of work (code, doc, post, offer, contract) will succeed or fail, and which checks it needs | `test-strategy` (the loop, the questions, the matrix per activity family) → the skill that owns each check |
 | Write or fix UI tests in Cypress or Playwright | `ui-testing` (nine rules, one line per tool, the accessibility, browser and broken-screen checks) → `bdd-gherkin` (the features) |
 | Make a slow test suite quicker | `test-suite-care` (measure, map tests to scenarios, propose; you decide) → `cosmic-python` (the testing checklist); how to run it on a project: [`docs/practice/ai-coding/test-suite-audit.md`](docs/practice/ai-coding/test-suite-audit.md) |
 | Ship a service | `ci-cd-delivery` (deploy contract) |
+| Cut / publish a release | `release-manager` session → `meaningfy-release` (versioning, release branches, PyPI, release notes) |
+
+*Architects / modellers*
+
+| I want to… | Reach for (in order) |
+|---|---|
+| Model a domain | `conceptual-modelling` (the living model + source decision) · `modelling-conventions` (shared craft) |
+| Author LinkML / generate typed artefacts | `linkml-engineering` (LinkML → Pydantic/OWL/SHACL, custom templates, gates) |
+| Design a system | `architecture` (C4, ADRs, contracts) |
+
+*Consultants*
+
+| I want to… | Reach for (in order) |
+|---|---|
+| Win / scope a client engagement | `semantic-consulting-coach` (think it through) → `proposal-writing` + `estimation` → `decision-package` (produce it) |
+| Write a board paper / client note | `executive-communication` |
+
+*Sales people*
+
+| I want to… | Reach for (in order) |
+|---|---|
+| Groom the Odoo sales pipeline every day | `sales-agent` (scheduled; setup in [`docs/bundles/meaningfy-sales/sales-agent.md`](docs/bundles/meaningfy-sales/sales-agent.md)) → `sales-operations` |
+| Qualify a lead or score a deal | `sales-qualification` (dossier, five Ps, MEDDPICC) → `sales-accounts` (who they are) |
+| Prepare a sales meeting and its follow-up | `sales-conversations` (meeting plan, drafts) |
+
+*Operators*
+
+| I want to… | Reach for (in order) |
+|---|---|
 | Change, deploy, resize or retire a server or stack | `devops-engineer` (consent card before anything is applied) → `infrastructure-operations`, `stack-operations` |
 | Check the fleet every day, answer alerts at night | `ops-watch` (scheduled; setup in [`docs/bundles/meaningfy-devops/devops-agents.md`](docs/bundles/meaningfy-devops/devops-agents.md)) → `service-reliability` |
 | Review an infrastructure PR or plan | `infra-reviewer` (read-only; you post its report on the PR) |
-| Report a skill or agent that did not work, or ask for a new one | `skillery-feedback` (drafts the issue on `meaningfy-ws/skillery`, you approve) |
+
+*Legal*
+
+| I want to… | Reach for (in order) |
+|---|---|
 | Draft, revise or align a contract | a `lawyer` session (Tolic) started in your contract repository → `contract-practice` |
-| Cut / publish a release | `release-manager` session → `meaningfy-release` (versioning, release branches, PyPI, release notes) |
+
 
 **The build loop, step by step** (one epic), is on the
 [`meaningfy-building` page](docs/bundles/meaningfy-building/README.md#way-of-working). How the bundles chain, with every
@@ -195,6 +227,16 @@ Change the catalogue itself: add or fix a skill, an agent or a bundle.
 | [`docs/future-features.md`](docs/future-features.md) | the features still to build, the material each needs, and the change that will build it | you want to know what is coming, or have material for a feature |
 | [`openspec/specs/catalogue-governance/`](openspec/specs/catalogue-governance/spec.md) | the governance contract the validator enforces | you need the rule behind a `make validate` failure |
 | `docs/practice/engineering-standards/` | [testing standard](docs/practice/engineering-standards/testing-standard.md), [project structure](docs/practice/engineering-standards/project-structure.md), [coding prompt](docs/practice/engineering-standards/coding-prompt.md) — these **narrate**; the operational rules are the [code-principles catalogue](skills/cosmic-python/references/principles-and-anti-patterns.md) | you want the full engineering standards |
+
+*Contributors and bot owners*
+
+| I want to… | Reach for (in order) |
+|---|---|
+| Find or add an executable check (Semgrep rule, ls-lint, checkmake, Vale) | [`quality/README.md`](quality/README.md) lists every check and its owning skill; [`docs/development/quality.md`](docs/development/quality.md) says how to add one |
+| Understand what the voice and writing skills cover, or add a register, channel or genre | [`docs/bundles/meaningfy-core/communication.md`](docs/bundles/meaningfy-core/communication.md) |
+| Understand how the workflow engine works, and why we do not use LangGraph | [`docs/development/workflow-engine.md`](docs/development/workflow-engine.md) |
+| Have the Orca bot `skillery-lead` deliver your EPICs: your part, what it picks up, when it needs you | [`docs/development/orca-bot-guide.md`](docs/development/orca-bot-guide.md) |
+| Install the bot: its soul, hooks and automations; or set one up for another project | [`docs/development/orca-bot.md`](docs/development/orca-bot.md) · [`docs/development/orca-bot-new-project.md`](docs/development/orca-bot-new-project.md) |
 
 > The `docs/` pages are also published per release at <https://meaningfy-ws.github.io/skillery/>
 > ([how](docs/development/releasing.md#the-documentation-site)).

@@ -266,6 +266,7 @@ at any depth below it.
 | `docs/practice/README.md` | hand-written | How the bundles chain; its list of all workflows and agents is generated between `GENERATED:bundle` markers | `make skill-inventory` (that list) |
 | `docs/practice/roles-and-raci.md` | hand-written | Roles and who is accountable | — |
 | `docs/environment/setup.md` | hand-written | Installing, verifying, updating and uninstalling; external dependencies; its external-skills table is generated from [`dependencies.yaml`](../../dependencies.yaml) | `make skill-inventory` (that table) |
+| `docs/glossary.md` | hand-written | One sentence and a source link per term the other pages use before explaining it | by hand, when the source's definition changes |
 | `docs/environment/openspec-setup-guide.md` | hand-written | Setting up OpenSpec in a project | — |
 | `docs/bundles/vault-assistant/vault-assistant.md` | hand-written | Using the vault-assistant bundle | — |
 | `docs/bundles/meaningfy-sales/sales-agent.md` | hand-written | Setting up and scheduling the sales agent | — |

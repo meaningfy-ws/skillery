@@ -65,10 +65,10 @@ EPIC-tier loop below.
    [`epic-planning`](../../../skills/epic-planning/SKILL.md).
 2. **Derive the PLAN**: the PLAN *is* `design.md` + `tasks.md`. Owner:
    [`epic-planning`](../../../skills/epic-planning/SKILL.md).
-3. **Clarity-gate the PLAN**: scores the PLAN pair (semantic, ≥9/10) before anything is built. Owner:
-   [`clarity-gate`](../../../skills/clarity-gate/SKILL.md).
-4. **BDD features + test data**: executable `.feature` acceptance off the spec deltas. Owner:
+3. **BDD features + test data**: executable `.feature` acceptance off the spec deltas. Owner:
    [`bdd-gherkin`](../../../skills/bdd-gherkin/SKILL.md).
+4. **Clarity-gate the PLAN**: scores the PLAN pair (semantic, ≥9/10) before anything is built. Owner:
+   [`clarity-gate`](../../../skills/clarity-gate/SKILL.md).
 5. **Implement (TDD)**: red-green-refactor inside the cosmic-python layers. Owner:
    [`cosmic-python`](../../../skills/cosmic-python/SKILL.md) (+ `test-driven-development`).
 6. **Review**: agent self-review + peer + human. Owner:
@@ -120,9 +120,9 @@ graph TD
     DELIVERY["Delivery & Release\n(release-manager)\nsee dod-quality-gates.md"]
 
     REQ --> ADLC --> MDLC --> SETUP --> SEEDS
-    SEEDS --> SHAPE --> PLAN --> GATE
+    SEEDS --> SHAPE --> PLAN --> BDD --> GATE
     GATE -- "< 9/10: revise PLAN" --> PLAN
-    GATE -- ">= 9/10" --> BDD --> TDD --> REVIEW
+    GATE -- ">= 9/10" --> TDD --> REVIEW
     REVIEW -- "issues found" --> TDD
     REVIEW -- "last stage merged,\nuse case delivered" --> ACCEPT
     REVIEW -- "last stage merged,\nno use case" --> ARCHIVE
@@ -151,7 +151,7 @@ durable record.
 | MDLC-lite | Reviews and approves the conceptual/data model | Drafts the conceptual model and LinkML schema, applies naming/reuse checks |
 | Project & repo setup | Confirms project-specific choices | Scaffolds layout, tooling, CI, and the spine |
 | Shape the Epic | Provides seeds, answers clarifying questions, approves the shape | `epic-planner` reads seeds, asks questions, writes `proposal.md` |
-| Derive & gate the PLAN | Reviews the scored PLAN | `epic-planner` derives `design.md` + `tasks.md`, runs the clarity gate |
+| Derive the PLAN; gate it once the BDD features (next row) are written | Reviews the scored PLAN | `epic-planner` derives `design.md` + `tasks.md`, runs the clarity gate |
 | BDD features | Reviews features for business accuracy | `epic-planner` writes `.feature` files, fabricates test data |
 | Implement (TDD) | Answers only a scope or breaking change; reads the commits and `D-n` in the PR after the merge | `implementer` implements code, runs and reports its task gate once, proposes the spec fix on design-level failures; `team-lead` records it in `design.md` |
 | Review | Nothing while building: the lead fixes Critical findings and lists the rest in the PR | `code-reviewer` reviews code against `team-lead`'s gate report (does not re-run the suite), reports issues by priority |

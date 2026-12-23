@@ -43,6 +43,7 @@ All patterns use the verbs above verbatim.
 ```
 propose            → author the EPIC (proposal.md, Shape-Up shape)
   → derive PLAN    → design.md + tasks.md (the clarity-gate target)
+  → (bdd)          → .feature acceptance off the spec deltas
   → clarity-gate   → score the PLAN pair ≥9/10 (semantic; not CI)
   → apply          → TDD implementation (test-driven-development + cosmic-python)
   → verify         → change satisfies its specs
@@ -72,6 +73,7 @@ The phases navigator shows are in [`navigator.md`](../bundles/meaningfy-navigato
 ```
 explore  → elicit from seed inputs (changes/<id>/inputs/)
   → propose → shape the EPIC, derive the PLAN
+  → (bdd) → .feature acceptance off the spec deltas
   → clarity-gate
 ```
 The flow ends at the clarity gate; delivery is the next session. The steps are owned by

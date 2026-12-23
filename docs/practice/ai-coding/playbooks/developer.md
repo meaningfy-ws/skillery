@@ -28,8 +28,9 @@ other agents, checks their work and commits. The picture is in
 - Every question comes with its terms explained, the options, and one option recommended with a
   reason. Pick one, or say "choose what is best" and the lead records its choice, which you can
   overrule later.
-- The lead commits only with your consent. To let it run an EPIC on its own, grant it by name, for
-  example "commit, push and merge for this EPIC without asking". The grant ends with the EPIC.
+- By default the lead commits, pushes, opens the pull request and merges for the EPIC it delivers,
+  without asking. To be asked first, withdraw that for a named EPIC, for example "ask before each
+  commit and merge for `<id>`" ([`epic-delivery` → Authority](../../../../skills/epic-delivery/SKILL.md#authority)).
 - Only you, or a domain expert for the model, can validate. The lead prepares the evidence and
   recommends; it never accepts on your behalf.
 

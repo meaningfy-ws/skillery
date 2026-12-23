@@ -8,7 +8,7 @@ convention on top of it.
 
 | Branch | Holds | Who writes it | Installable? |
 |---|---|---|---|
-| `develop` | the sources: `skills/`, `agents/`, `bundles.yaml`, docs, tools; work in progress included | feature PRs | **no** |
+| `develop` | the sources: `skills/`, `agents/`, `bundles.yaml`, docs, tools; work in progress included | feature PRs | **no**: unreleased work, though claude.ai reads it (below) |
 | `release/X.Y.Z` | the release being stabilised (version bump, dated CHANGELOG) | the maintainer | no |
 | `main` | the released sources, one merge per release | release PRs | no |
 | **`releases`** | each released tree with its generated `bundles/`, minus work in progress; one commit per release, tagged `vX.Y.Z` | only `.github/workflows/releases.yml` | **yes, the only install source** |

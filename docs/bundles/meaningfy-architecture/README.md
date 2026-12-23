@@ -3,12 +3,12 @@
 <!-- GENERATED:bundle:summary -->
 The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contracts), the living conceptual model, the shared modelling conventions, and the LinkML craft (LinkML → typed artefacts + OWL/SHACL).
 
-All bundles: [which one to install](../README.md).
+All bundles: [which one to install](../README.md). Terms: [glossary](../../glossary.md).
 <!-- /GENERATED -->
 
 ## What it is for
 
-System design and the living conceptual (domain) model.
+System design and the living conceptual (domain) model. Keeping decision records needs a repository scaffolded by `project-setup`, from [`meaningfy-building`](../meaningfy-building/README.md): install that bundle too.
 
 ## What you can do
 
@@ -21,6 +21,8 @@ System design and the living conceptual (domain) model.
 
 Also needs [`meaningfy-core`](../meaningfy-core/README.md).
 
+First check that Node is on `PATH` (`node --version`): the hooks of `meaningfy-core` run on it, and without it they do not run. 23.6 or later covers every bundle.
+
 In Claude Code:
 
 ```
@@ -29,9 +31,9 @@ In Claude Code:
 /plugin install meaningfy-architecture@meaningfy-skillery
 ```
 
-### External dependencies
+The `npx` commands below are typed in a terminal and need Node 22.20 or later (npm `engines`); `DO_NOT_TRACK=1` is POSIX-shell syntax, so in PowerShell set the variable first.
 
-Installing on any machine: [`setup.md`](../../environment/setup.md).
+### External dependencies
 
 #### Required
 
@@ -45,6 +47,16 @@ Installing on any machine: [`setup.md`](../../environment/setup.md).
 |---|---|---|
 | **clingo** (optional) | the answer-set (ASP) solver run by formal-reasoning for finite rule sets; MIT, [potassco/clingo](https://github.com/potassco/clingo); its scripts need Python >= 3.11 | pip, as [the architecture bundle page](../meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says |
 | **SWI-Prolog** (optional) | the Prolog engine (`swipl`, with tabling) run by formal-reasoning for closure and competency questions; BSD-2-Clause, [swi-prolog.org](https://www.swi-prolog.org); its scripts need Python >= 3.11 | a system package per OS, as [the architecture bundle page](../meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says |
+
+### External skills of the bundles it needs
+
+| Dependency | What it is | Install |
+|---|---|---|
+| **wondel-ai-skills/meaningfy-core** | technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes` |
+
+Keeping decision records needs a repository scaffolded by `project-setup`, which is in [`meaningfy-building`](../meaningfy-building/README.md): install it too for that.
+
+Then verify the install: [`setup.md`, Step 6](../../environment/setup.md#step-6--verify).
 <!-- /GENERATED -->
 
 ## Prerequisites

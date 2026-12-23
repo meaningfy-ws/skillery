@@ -3,7 +3,7 @@
 <!-- GENERATED:bundle:summary -->
 The operations role: provision and change servers as code (infrastructure-operations), run and deploy stacks (stack-operations), monitor, check daily, answer incidents and back up (service-reliability), and keep access and secrets safe (infrastructure-security); with an interactive devops agent, an unattended watch and an infrastructure reviewer.
 
-All bundles: [which one to install](../README.md).
+All bundles: [which one to install](../README.md). Terms: [glossary](../../glossary.md).
 <!-- /GENERATED -->
 
 ## What it is for
@@ -21,6 +21,8 @@ Operating Meaningfy's servers and stacks with an agent ([the devops agents](devo
 
 Also needs [`meaningfy-core`](../meaningfy-core/README.md), [`meaningfy-consulting`](../meaningfy-consulting/README.md).
 
+First check that Node is on `PATH` (`node --version`): the hooks of `meaningfy-core` run on it, and without it they do not run. 23.6 or later covers every bundle.
+
 In Claude Code:
 
 ```
@@ -29,11 +31,23 @@ In Claude Code:
 /plugin install meaningfy-consulting@meaningfy-skillery
 /plugin install meaningfy-devops@meaningfy-skillery
 ```
+
+The `npx` commands below are typed in a terminal and need Node 22.20 or later (npm `engines`); `DO_NOT_TRACK=1` is POSIX-shell syntax, so in PowerShell set the variable first.
+
+### External skills of the bundles it needs
+
+| Dependency | What it is | Install |
+|---|---|---|
+| **wondel-ai-skills/meaningfy-consulting** | strategy and management skills from Meaningfy's fork of wondelai/skills, routed by skill-orchestration | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill good-strategy-bad-strategy high-output-management --agent claude-code --global --yes` |
+| **wondel-ai-skills/meaningfy-core** | technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes` |
+
+Then verify the install: [`setup.md`, Step 6](../../environment/setup.md#step-6--verify).
 <!-- /GENERATED -->
 
 ## Prerequisites
 
-Requires `meaningfy-consulting`. It needs the two infrastructure repositories checked out side by side and a `bw` session ([the devops agents](devops-agents.md)). Infrastructure changes are specified in the `openspec/` spine of `infrastructure-stacks` ([`change-shapes.md`](../../../skills/infrastructure-operations/references/change-shapes.md)): install OpenSpec as under [`meaningfy-building`](../meaningfy-building/README.md#prerequisites).
+Requires `meaningfy-consulting`. It needs the two infrastructure repositories checked out side by side and a `bw` session ([the devops agents](devops-agents.md)). Infrastructure changes are specified in the `openspec/` spine of `infrastructure-stacks` ([`change-shapes.md`](../../../skills/infrastructure-operations/references/change-shapes.md)): install OpenSpec, which needs Node 20.19 or later (npm `engines`), in a terminal: `npm i -g @fission-ai/openspec@1.4.1`
+
 
 ## First use
 

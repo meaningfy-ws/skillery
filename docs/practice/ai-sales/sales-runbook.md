@@ -1,5 +1,7 @@
 # The Sales Runbook
 
+Install and first use: the [`meaningfy-sales` page](../../bundles/meaningfy-sales/README.md).
+
 **Audience:** Sales/Presales and anyone stepping into that role on a Meaningfy engagement.
 
 **Purpose:** the day-to-day operational script for a client relationship, presale through

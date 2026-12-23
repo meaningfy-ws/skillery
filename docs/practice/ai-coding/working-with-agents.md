@@ -81,8 +81,9 @@ decide ([`dependencies.md`](../../../skills/epic-delivery/references/dependencie
 
 ## Commits and authority
 
-By default the lead commits only with your consent. You can grant more for one named EPIC, for
-example "commit, push and merge for this EPIC without asking"; the limits of that grant are in
+By default the lead commits, pushes, opens the pull request and merges for the EPIC it delivers,
+without asking. You can withdraw that for one named EPIC, for example "ask before each commit and
+merge for `<id>`"; the limits of the grant are in
 [`epic-delivery` → Authority](../../../skills/epic-delivery/SKILL.md#authority).
 
 How a merge is earned is the repository's **merge policy**, one line in `AGENTS.md` or a rule:
@@ -91,12 +92,12 @@ How a merge is earned is the repository's **merge policy**, one line in `AGENTS.
 - **Merge policy:** merge-on: local-gates; ci-lanes: partial
 ```
 
-`merge-on: ci`, the default, merges only when every CI run on the pull request's last commit
-succeeded or was skipped. `merge-on: local-gates` lets the full-gates result the lead pasted in the PR body earn
-the merge, for a repository whose CI cannot run every lane; the merge report then says CI was not
-waited for. Under `merge-on: ci`, `ci-lanes: all` says CI runs every lane, so the lead runs no local
-full gates after the fix pass. Silence means `ci` and `partial`. The lead reads the line at the start of every stage and
-writes it in the PR body. A grant can set `local-gates` for one EPIC.
+`merge-on: local-gates`, the default, lets the full-gates result the lead pasted in the PR body earn
+the merge; CI is advisory, and the merge report says when it did not run or was not waited for.
+`merge-on: ci` opts out: the lead merges only when every CI run on the head commit succeeded. Under
+`merge-on: ci`, `ci-lanes: all` says CI runs every lane, so the lead runs no local full gates after
+the fix pass. Silence means `local-gates` and `partial`. The lead reads the line at the start of
+every stage and writes it in the PR body.
 
 Unattended, when nobody can answer, a question that is yours stops the stage before the merge and
 waits for you in the hand-over note. The detail of both is in

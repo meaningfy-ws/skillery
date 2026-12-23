@@ -49,6 +49,39 @@ def test_the_openspec_register_and_install_commands_name_the_pinned_version():
     pin = _text("openspec/openspec-version.txt").strip()
     entry = next(d for d in yaml.safe_load(_text("dependencies.yaml")) if d["name"] == "OpenSpec")
     assert entry["pin"] == pin
-    for path in ("dependencies.yaml", "docs/bundles/meaningfy-building/README.md"):
+    pages = (f"docs/bundles/meaningfy-{b}/README.md" for b in ("building", "devops", "navigator"))
+    for path in ("dependencies.yaml", *pages):
         found = re.findall(r"npm i -g @fission-ai/openspec(\S*?)[`\n]", _text(path))
         assert found and set(found) == {f"@{pin}"}, path
+
+
+def _block(bundle: str, key: str) -> str:
+    page = _text(f"docs/bundles/{bundle}/README.md")
+    return page.split(f"<!-- GENERATED:bundle:{key} -->\n")[1].split("<!-- /GENERATED -->")[0]
+
+
+BUNDLES = [b["name"] for b in yaml.safe_load(_text("bundles.yaml"))["bundles"]]
+
+
+@pytest.mark.parametrize("bundle", BUNDLES)
+def test_every_bundle_page_links_the_glossary_and_ends_its_install_by_verifying(bundle):
+    assert "../../glossary.md" in _block(bundle, "summary")
+    assert _block(bundle, "install").rstrip().endswith("setup.md#step-6--verify).")
+
+
+def test_a_bundle_page_lists_the_external_skills_of_the_bundles_it_needs():
+    install = _block("meaningfy-building", "install")
+    for entry in yaml.safe_load(_text("dependencies.yaml")):
+        if entry.get("bundle") in ("meaningfy-core", "meaningfy-architecture", "meaningfy-building"):
+            assert entry["claude_install"] in install, entry["name"]
+    assert "Node 22.20" in install
+
+
+def test_the_architecture_install_says_decision_records_need_the_building_bundle():
+    assert "meaningfy-building" in _block("meaningfy-architecture", "install")
+
+
+def test_every_glossary_entry_links_its_source_and_the_readme_links_the_glossary():
+    rows = [x for x in _text("docs/glossary.md").splitlines() if x.startswith("| **")]
+    assert rows and all("](" in x for x in rows)
+    assert "](docs/glossary.md)" in _text("README.md")

@@ -1,5 +1,7 @@
 # Solution Architect: playbook
 
+Install and first use: the [`meaningfy-architecture` page](../../../bundles/meaningfy-architecture/README.md).
+
 > Role definition, mandate, and RACI cells:
 > [`roles-and-raci.md`](../../roles-and-raci.md#solution-architect).
 

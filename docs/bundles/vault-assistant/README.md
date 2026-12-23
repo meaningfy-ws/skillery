@@ -3,7 +3,7 @@
 <!-- GENERATED:bundle:summary -->
 The workflow bundle for people who keep a personal Obsidian vault: set it up (vault-setup), write notes one way (vault-conventions), run projects from charter to archive (vault-project, vault-resume, vault-capture), curate (vault-promote, vault-tidy), and keep a rhythm of plans and a morning note (vault-planning, vault-daily). Needs the external obsidian@obsidian-skills plugin and the company memory.
 
-All bundles: [which one to install](../README.md).
+All bundles: [which one to install](../README.md). Terms: [glossary](../../glossary.md).
 <!-- /GENERATED -->
 
 ## What it is for
@@ -22,6 +22,8 @@ Keeping a personal Obsidian vault with an AI assistant in it ([using vault-assis
 
 Also needs [`meaningfy-core`](../meaningfy-core/README.md).
 
+First check that Node is on `PATH` (`node --version`): the hooks of `meaningfy-core` run on it, and without it they do not run. 23.6 or later covers every bundle.
+
 In Claude Code:
 
 ```
@@ -30,13 +32,21 @@ In Claude Code:
 /plugin install vault-assistant@meaningfy-skillery
 ```
 
-### External dependencies
+The `npx` commands below are typed in a terminal and need Node 22.20 or later (npm `engines`); `DO_NOT_TRACK=1` is POSIX-shell syntax, so in PowerShell set the variable first.
 
-Installing on any machine: [`setup.md`](../../environment/setup.md).
+### External dependencies
 
 | Dependency | What it is | Install |
 |---|---|---|
 | **obsidian-skills** | `obsidian@obsidian-skills`: obsidian-markdown, obsidian-bases, obsidian-cli; MIT, [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) | `/plugin marketplace add kepano/obsidian-skills` + `/plugin install obsidian@obsidian-skills` |
+
+### External skills of the bundles it needs
+
+| Dependency | What it is | Install |
+|---|---|---|
+| **wondel-ai-skills/meaningfy-core** | technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes` |
+
+Then verify the install: [`setup.md`, Step 6](../../environment/setup.md#step-6--verify).
 <!-- /GENERATED -->
 
 ## Prerequisites

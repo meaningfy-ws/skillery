@@ -3,7 +3,7 @@
 <!-- GENERATED:bundle:summary -->
 The delivery / developer role: product discovery, the spine build loop (epic-planning, epic-delivery, portfolio review, session retrospective, spec-stewardship, clarity-gate, BDD, code review, stage check), clean layered Python (cosmic-python, design by contract), test-suite care and UI testing, repo scaffolding and assurance tiers (project-setup, assurance-profile), CD/deploy (ci-cd-delivery), and the release lifecycle (meaningfy-release).
 
-All bundles: [which one to install](../README.md).
+All bundles: [which one to install](../README.md). Terms: [glossary](../../glossary.md).
 <!-- /GENERATED -->
 
 ## What it is for
@@ -24,6 +24,8 @@ Building clean, layered, well-tested Python through an AI build loop.
 
 Also needs [`meaningfy-core`](../meaningfy-core/README.md), [`meaningfy-architecture`](../meaningfy-architecture/README.md).
 
+First check that Node is on `PATH` (`node --version`): the hooks of `meaningfy-core` run on it, and without it they do not run. 23.6 or later covers every bundle.
+
 In Claude Code:
 
 ```
@@ -33,9 +35,9 @@ In Claude Code:
 /plugin install meaningfy-building@meaningfy-skillery
 ```
 
-### External dependencies
+The `npx` commands below are typed in a terminal and need Node 22.20 or later (npm `engines`); `DO_NOT_TRACK=1` is POSIX-shell syntax, so in PowerShell set the variable first.
 
-Installing on any machine: [`setup.md`](../../environment/setup.md).
+### External dependencies
 
 #### Required
 
@@ -43,7 +45,7 @@ Installing on any machine: [`setup.md`](../../environment/setup.md).
 |---|---|---|
 | **ponytail** | laziness/YAGNI discipline | plugin marketplace |
 | **stream-coding** | doc-first method | plugin / repo skill |
-| **OpenSpec** | `@fission-ai/openspec`, the spine engine + `/opsx:*` | `npm i -g @fission-ai/openspec@1.4.1`; `openspec update --tools claude` |
+| **OpenSpec** | `@fission-ai/openspec`, the spine engine + `/opsx:*` | `npm i -g @fission-ai/openspec@1.4.1` |
 | **agent-rules-books/meaningfy-building** | book rule sets from Meaningfy's fork of ciembor/agent-rules-books, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill refactoring working-effectively-with-legacy-code a-philosophy-of-software-design clean-architecture --agent claude-code --global --yes` |
 
 #### Optional
@@ -63,11 +65,20 @@ Installing on any machine: [`setup.md`](../../environment/setup.md).
 | **Hypothesis** | the property-based testing library of the tester and, from stage 3 of `harden-checks-and-tests`, of `tests/test_quality_properties.py`; MPL-2.0, [HypothesisWorks/hypothesis](https://github.com/HypothesisWorks/hypothesis) | pip, from `requirements-quality.txt` (skillery) or the project's `test` group |
 | **fermut** | the mutation testing tool of `make mutate-changed`, run by the tester in Critical projects; MIT OR Apache-2.0, [KovantAI/fermut](https://github.com/KovantAI/fermut) | pip, from `requirements-quality.txt` (skillery); a project's `make mutate-changed` fetches it with `uv run --with` |
 | **Schemathesis** | contract-driven API tests from an OpenAPI schema, used by the tester; MIT, [schemathesis/schemathesis](https://github.com/schemathesis/schemathesis) | pip, in the project's `test` group |
+
+### External skills of the bundles it needs
+
+| Dependency | What it is | Install |
+|---|---|---|
+| **agent-rules-books/meaningfy-architecture** | book rule sets from Meaningfy's fork of ciembor/agent-rules-books, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill domain-driven-design designing-data-intensive-applications patterns-of-enterprise-application-architecture release-it --agent claude-code --global --yes` |
+| **wondel-ai-skills/meaningfy-core** | technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes` |
+
+Then verify the install: [`setup.md`, Step 6](../../environment/setup.md#step-6--verify).
 <!-- /GENERATED -->
 
 ## Prerequisites
 
-Requires `meaningfy-architecture`. Versions and sources are in [setup, external dependencies](../../environment/setup.md#needed-by-some-bundles-only).
+Requires `meaningfy-architecture`. OpenSpec needs Node 20.19 or later (npm `engines`).
 
 **ponytail:**
 
@@ -116,7 +127,7 @@ To hand the gated plan over, start the team lead in the repository and name the 
 claude --agent meaningfy-building:team-lead
 ```
 
-One session runs one stage: the stage's merge ends the session, the lead writes the line to start a fresh one with, and after the last stage a fresh session runs the close.
+By default the lead commits, pushes, opens the pull request and merges without asking; you can withdraw that for one named EPIC ([authority](../../../skills/epic-delivery/SKILL.md#authority)). One session runs one stage: the stage's merge ends the session, the lead writes the line to start a fresh one with, and after the last stage a fresh session runs the close.
 
 To release, start the release manager and say what to release or hotfix, for example `cut a release`:
 

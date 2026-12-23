@@ -21,7 +21,7 @@ to add or change a row, edit its entry there and run `make skill-inventory`.
 | **ponytail** (laziness/YAGNI discipline) | project-setup routing, CLAUDE.md | plugin marketplace |
 | **stream-coding** (doc-first method) | clarity-gate, cosmic-python (external method) | plugin / repo skill |
 | **commit-commands** (`commit-commands:commit`) | meaningfy-git-workflow | plugin command |
-| **OpenSpec** (`@fission-ai/openspec`, the spine engine + `/opsx:*`) | the spine (project-setup, epic-planning, spec-stewardship) | `npm i -g @fission-ai/openspec@1.4.1`; `openspec update --tools claude` |
+| **OpenSpec** (`@fission-ai/openspec`, the spine engine + `/opsx:*`) | the spine (project-setup, epic-planning, spec-stewardship) | `npm i -g @fission-ai/openspec@1.4.1` |
 | **obsidian-skills** (`obsidian@obsidian-skills`: obsidian-markdown, obsidian-bases, obsidian-cli; MIT, [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills)) | every `vault-*` skill (mandatory for `vault-assistant`) | `/plugin marketplace add kepano/obsidian-skills` + `/plugin install obsidian@obsidian-skills` |
 | **code-review** (read-only PR-review *runner*) | optional pair for `meaningfy-code-review` | `/plugin install code-review@claude-plugins-official` |
 | **clingo** (the answer-set (ASP) solver run by formal-reasoning for finite rule sets; MIT, [potassco/clingo](https://github.com/potassco/clingo); its scripts need Python >= 3.11) | formal-reasoning (`scripts/run_rules.py`, `scripts/check_env.py`) | pip, as [the architecture bundle page](../bundles/meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says |

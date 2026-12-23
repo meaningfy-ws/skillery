@@ -99,7 +99,7 @@ no package document is *ask first*.
 
 ## Start
 
-1. Install the bundle: [`setup.md`](../../environment/setup.md), Step 3.
+1. Install the bundle: [`setup.md`](../../environment/setup.md), Steps 1 to 6.
 2. Write `sales-config.yaml` and your offer catalogue from the examples.
 3. Run one close day by hand, read-only first: in Claude Code, `claude --agent meaningfy-sales:sales-agent`
    and say "close day"; check that the run note opens with the decisions it needs from you.

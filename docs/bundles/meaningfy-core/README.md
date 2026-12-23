@@ -3,7 +3,7 @@
 <!-- GENERATED:bundle:summary -->
 Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration).
 
-All bundles: [which one to install](../README.md).
+All bundles: [which one to install](../README.md). Terms: [glossary](../../glossary.md).
 <!-- /GENERATED -->
 
 ## What it is for
@@ -23,6 +23,8 @@ The cross-cutting basics of working with an agent, whatever your role.
 
 Needs no other bundle.
 
+First check that Node is on `PATH` (`node --version`): the hooks of `meaningfy-core` run on it, and without it they do not run. 23.6 or later covers every bundle.
+
 In Claude Code:
 
 ```
@@ -30,9 +32,9 @@ In Claude Code:
 /plugin install meaningfy-core@meaningfy-skillery
 ```
 
-### External dependencies
+The `npx` commands below are typed in a terminal and need Node 22.20 or later (npm `engines`); `DO_NOT_TRACK=1` is POSIX-shell syntax, so in PowerShell set the variable first.
 
-Installing on any machine: [`setup.md`](../../environment/setup.md).
+### External dependencies
 
 | Dependency | What it is | Install |
 |---|---|---|
@@ -41,12 +43,19 @@ Installing on any machine: [`setup.md`](../../environment/setup.md).
 | **Langfuse Claude Code plugin** | records every tool call and turn of a Claude Code session in Langfuse | install the plugin and point it at the Langfuse server with the same keys |
 | **Vale** | the prose linter behind `quality/vale/`, report-only; MIT, [errata-ai/vale](https://github.com/errata-ai/vale) | the release binary on PATH, then `vale sync --config <ini>` for the styles `quality/vale/external.json` pins |
 | **wondel-ai-skills/meaningfy-core** | technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes` |
+
+Then verify the install: [`setup.md`, Step 6](../../environment/setup.md#step-6--verify).
 <!-- /GENERATED -->
 
 ## First use
 
-1. Point your global instructions at your rules, as [`setup.md`](../../environment/setup.md) describes, so that every session loads them.
-2. In any repository, work as usual and correct the agent when it does something its way, not yours ("from now on, keep PR descriptions under ten lines"). It drafts the rule for your approval; the [rules Quick Start](rules.md#quick-start) walks through it.
+### Optional: have agents remember your rules
+
+1. Your rules are kept in your vault, one note per rule, which you can read and edit in Obsidian. Set `MEANINGFY_VAULT` to the vault root in your shell profile and under `"env"` in `~/.claude/settings.json` ([`setup.md`](../../environment/setup.md#meaningfy-core)).
+2. Add the bullet starting "Your own rules" of [`global-prompt.md`](../../environment/global-prompt.md) to `~/.claude/CLAUDE.md`, so that every session loads them.
+3. In any repository, work as usual and correct the agent when it does something its way, not yours ("from now on, keep PR descriptions under ten lines"). It drafts the rule for your approval; the [rules Quick Start](rules.md#quick-start) walks through it.
+
+Without a vault, `rulebook` says so once and the session carries on without your rules.
 
 ## Worked examples
 
