@@ -333,7 +333,8 @@ from the appetite in its `proposal.md`: `TINY` 6 KB, `SMALL` 14 KB, `MEDIUM` 22 
 `VERY LARGE` 44 KB (KB = 1024 raw bytes). `inputs/`, `evidence/` and `specs/` SHALL NOT count. The
 budgets SHALL be read from `skills/clarity-gate/assets/change-budgets.json`. The appetite SHALL be
 parsed as the navigator's `appetiteOf` does: the workflow appetite names, longest match first, on the
-first paragraph under `## Appetite`. `make lint` SHALL fail on an active change over budget or with an
+first paragraph under `## Appetite`. A change MAY exceed its budget by up to 20% (rule P-0018).
+`make lint` SHALL fail on an active change more than 20% over budget or with an
 unparseable appetite, and no exempt list SHALL exist. Changes listed in
 `openspec/changes/.lean-migration-pending` SHALL be skipped while that file exists; a listed id with no active folder SHALL be ignored. Every task in
 `tasks.md` SHALL cite a `D-n` or `DEC-n` id, which the plan lint resolves; a slug anchor
@@ -345,8 +346,12 @@ naming this change's risk; fewer rows SHALL pass with a one-line reason (lean-sh
 DEC-5, DEC-8; D-1, D-2, D-4).
 
 #### Scenario: A MEDIUM change over budget
-- **WHEN** an active `MEDIUM` change has 23 KB in `proposal.md`, `design.md` and `tasks.md` together
+- **WHEN** an active `MEDIUM` change has 27 KB in `proposal.md`, `design.md` and `tasks.md` together
 - **THEN** `make lint` fails and names the change, its appetite and the 22 KB budget
+
+#### Scenario: A MEDIUM change within the 20% tolerance
+- **WHEN** an active `MEDIUM` change has 26 KB in `proposal.md`, `design.md` and `tasks.md` together
+- **THEN** `make lint` passes the budget check
 
 #### Scenario: An archived change over budget
 - **WHEN** an archived change has a `design.md` of 20 KB
@@ -408,7 +413,7 @@ blocking (lean-shaping-planning DEC-5, DEC-8; D-2, D-3).
 - **THEN** `make lint` fails naming `tasks.md`, the line and the unresolved id
 
 #### Scenario: An over-budget change
-- **WHEN** an active `LARGE` change holds 33 KB in `proposal.md`, `design.md` and `tasks.md`
+- **WHEN** an active `LARGE` change holds 39 KB in `proposal.md`, `design.md` and `tasks.md`
 - **THEN** `make lint` fails naming the change and the 32 KB budget
 
 #### Scenario: A foreign id
@@ -616,3 +621,33 @@ SHALL NOT be asked to sign off the scenarios (R-0033; integrity-guard DEC-1).
 - **WHEN** a `LARGE` EPIC reaches its PLAN
 - **THEN** one subagent runs the attack and gate run 1, one writes every delta, and gate run 2 runs inline on the listed gaps
 - **AND** a `SMALL` EPIC at the same point does all of it inline, with no subagent
+
+### Requirement: Seed intake runs the fit test
+`epic-planning`'s seed intake SHALL run the fit test of `living-specification` on each new
+requirement before elicitation and SHALL record its `fit:` line in `inputs/qa.md`; the test's
+questions SHALL be cited, not restated (living-specification DEC-4).
+
+#### Scenario: A seed with a new requirement
+- **WHEN** a planner takes in a seed that adds an optional field
+- **THEN** its `inputs/qa.md` holds a `fit:` line naming question 3 and the identifiers it consulted before the first question round
+
+### Requirement: Each invariant names its kind and its home
+Each row of a PLAN's `## Invariants` section SHALL carry a *Kind* cell, `state` or `history`, and a
+*Home* cell: the aggregate the invariant belongs to, and the model validator, contract or test that
+carries it. How a home is chosen SHALL be `design-by-contract`'s rule, which `epic-planning` cites
+and does not restate. Both `design.md` template copies, the `project-setup` one and the repository's
+own spine schema, SHALL hold the two cells and stay identical. `clarity-gate`'s item on placed test
+cases SHALL fail a row without both cells. The edit to `epic-planning` SHALL NOT make its prose
+larger (contracts-in-code DEC-8; owner decision 10).
+
+#### Scenario: An invariant that spans two aggregates
+- **WHEN** `epic-planning` derives a PLAN whose invariant keeps one label the same in two stores
+- **THEN** its Home cell names a service postcondition or an event, not a model validator, and its Kind cell reads `state`
+
+#### Scenario: A status that only moves forward
+- **WHEN** a PLAN holds an invariant that an order's status never moves back
+- **THEN** its Kind cell reads `history`, and its Home cell names a postcondition over the old value and a stateful property
+
+#### Scenario: A row without a home
+- **WHEN** the gate scores a PLAN whose invariant row has no Home cell
+- **THEN** the item on placed test cases fails and the PLAN does not pass

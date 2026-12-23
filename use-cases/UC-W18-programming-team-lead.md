@@ -17,6 +17,7 @@ served_by:
   - release-manager
   - technical-writer
   skills:
+  - product-discovery
   - epic-planning
   - epic-delivery
   - epic-portfolio-review
@@ -27,6 +28,7 @@ served_by:
   - meaningfy-code-review
   - stage-check
   - cosmic-python
+  - design-by-contract
   - test-driven-development
   - systematic-debugging
   - verification-before-completion

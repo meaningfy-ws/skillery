@@ -1,0 +1,2 @@
+id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation
+XC-1,Every component logs through the one logger,present,,Maria Ionescu,2026-12-21,checked,make test-logging

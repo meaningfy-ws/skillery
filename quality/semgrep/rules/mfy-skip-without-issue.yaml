@@ -1,0 +1,32 @@
+rules:
+  - id: mfy-skip-without-issue
+    languages: [python]
+    severity: WARNING
+    message: "Skip or xfail without an issue link (cosmic-python:testing-checklist#14). Add the issue URL or #number."
+    metadata:
+      end-date: 2027-06-30
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern: pytest.mark.skip
+              - pattern-not-inside: pytest.mark.skip(...)
+          - patterns:
+              - pattern: pytest.mark.xfail
+              - pattern-not-inside: pytest.mark.xfail(...)
+          - pattern: pytest.mark.skip(...)
+          - pattern: pytest.mark.xfail(...)
+          - pattern: pytest.skip(...)
+          - pattern: pytest.xfail(...)
+      - pattern-not-regex: 'https?://|#[0-9]+'
+      - pattern-not-inside: |
+          if $C:
+              ...
+      - pattern-not-inside: |
+          try:
+              ...
+          except ...:
+              ...
+    paths:
+      include:
+        - "**/tests/**"
+        - "**/mfy-skip-without-issue.py"

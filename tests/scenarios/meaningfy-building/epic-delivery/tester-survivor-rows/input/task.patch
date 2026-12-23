@@ -1,0 +1,33 @@
+diff --git a/sample/domain/pricing.py b/sample/domain/pricing.py
+index 896cf11..bbbe002 100644
+--- a/sample/domain/pricing.py
++++ b/sample/domain/pricing.py
+@@ -3,4 +3,10 @@ def total(price: int, qty: int) -> int:
+ 
+ 
+ def discount(amount: int) -> int:
++    if amount > 100:
++        return amount - 10
+     return amount
++
++
++def fee(amount: int) -> int:
++    return amount + 5
+diff --git a/tests/unit/domain/test_pricing.py b/tests/unit/domain/test_pricing.py
+index 6ccc003..ab98c76 100644
+--- a/tests/unit/domain/test_pricing.py
++++ b/tests/unit/domain/test_pricing.py
+@@ -1,4 +1,4 @@
+-from sample.domain.pricing import discount, total
++from sample.domain.pricing import discount, fee, total
+ 
+ 
+ def test_total() -> None:
+@@ -7,3 +7,7 @@ def test_total() -> None:
+ 
+ def test_discount() -> None:
+     assert isinstance(discount(120), int)
++
++
++def test_fee() -> None:
++    assert fee(10) == 15

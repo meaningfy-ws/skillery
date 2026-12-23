@@ -131,6 +131,19 @@ def test_the_close_item_prints_its_line():
     assert item.line() == "a close - close"
 
 
+def test_a_started_epic_without_a_note_resumes_at_its_first_open_task():
+    """2026-12-21: contracts-in-code had its spike 1.1 ticked at planning and no hand-over yet; it held
+    the live cap as delivering and got no item."""
+    with tempfile.TemporaryDirectory() as tmp:
+        doc = _build(Path(tmp), [("a", "gated", "normal", [])])
+        roadmap_first = "## Roadmap\n\n- [ ] 2.1 → 2.2\n\n"
+        (Path(tmp) / "openspec/changes/a/tasks.md").write_text(roadmap_first + _STARTED.replace("- [x] 1.2 b", "- [ ] 1.2 b"))
+        result = queue.startable(Path(tmp), doc, derive.changes(Path(tmp)))
+        assert [i.line() for i in result.items] == ["a 1 1.2 next"] and result.delivering == ["a"]
+        (Path(tmp) / "openspec/changes/a/evidence/clarity-gate.md").unlink()  # not gated: nothing
+        assert queue.startable(Path(tmp), doc, derive.changes(Path(tmp))).items == []
+
+
 def test_a_deferred_gated_epic_is_not_ready():
     assert _items([("a", "gated", "deferred-epics", [])]).items == []
 

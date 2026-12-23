@@ -26,13 +26,19 @@ test('gh pr create goes through after the pass; a draft PR and a branch push nev
   assert.ok(clean(judge(open(), 'git push origin feature/x', { gates: { generate: 'fail' } })))
 })
 
-test('the phase walks elicit, model, generate, validate: a file under model/, the pass, examples, then evidence', () => {
+test('the phase walks elicit, model, generate, validate: a file under architecture/model/, the pass, examples, then evidence', () => {
   let s = open()
   assert.equal(s.phase, 'elicit')
-  s = session(resolved, skill('conceptual-modelling', 2), write('model/a.yaml', 3))
+  s = session(resolved, skill('conceptual-modelling', 2), write('architecture/model/a.yaml', 3))
   assert.equal(s.phase, 'model')
-  s = session(resolved, skill('conceptual-modelling', 2), write('model/a.yaml', 3), gatePassed('modelling', 'generate', 4))
+  s = session(resolved, skill('conceptual-modelling', 2), write('architecture/model/a.yaml', 3), gatePassed('modelling', 'generate', 4))
   assert.equal(s.phase, 'generate')
-  s = session(resolved, skill('conceptual-modelling', 2), write('model/a.yaml', 3), gatePassed('modelling', 'generate', 4), write('tests/examples/a.yaml', 5))
+  s = session(resolved, skill('conceptual-modelling', 2), write('architecture/model/a.yaml', 3), gatePassed('modelling', 'generate', 4), write('architecture/model/instances/a.yaml', 5))
   assert.equal(s.phase, 'validate')
+})
+
+test('a record table is no model example: a write of drivers.csv leaves generate', () => {
+  const s = session(resolved, skill('conceptual-modelling', 2), write('architecture/model/a.yaml', 3), gatePassed('modelling', 'generate', 4),
+    write('architecture/modules/architecture/examples/drivers.csv', 5))
+  assert.equal(s.phase, 'generate')
 })

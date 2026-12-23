@@ -34,12 +34,12 @@ up front; they are not sub-steps of the SDLC loop.
 ### PROJECT tier (upfront, human-led)
 
 1. **Requirements & use-case elicitation**: one capability invoked at two depths, not a pipeline
-   stage. The **shallow** depth (White use cases only) feeds Discovery & Onboarding's Proof of Value and is
+   stage. The **shallow** depth (White use cases only) feeds the paid decision stage of the package in hand and is
    documented in
    [`skills/semantic-consulting-coach/references/engagement-lifecycle.md`](../../../skills/semantic-consulting-coach/references/engagement-lifecycle.md)
    (cited here, not restated). The **deep** depth (White + Blue) feeds architecture below, whether
-   handed off from a completed Proof of Value engagement or elicited fresh when a client comes straight to
-   build.
+   handed off from a completed paid decision stage of the package in hand or elicited fresh when a client
+   comes straight to build.
 2. **ADLC: architecture & system design.** Owner: [`architecture`](../../../skills/architecture/SKILL.md)
    (ADRs, C4, UC White/Blue). *Stable, and done FIRST*: the conceptual/system model is front-loaded
    and kept stable before any Epic is carved (see the labelled divergence note in §3). Narrated and

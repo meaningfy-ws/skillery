@@ -14,6 +14,8 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+import stubs
+
 REPO = Path(__file__).resolve().parent.parent
 SCRIPTS = REPO / "skills/meaningfy-git-workflow/scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -24,7 +26,7 @@ from worktree_claim import Claim  # noqa: E402
 
 ENV = {
     "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
-    "GIT_COMMITTER_EMAIL": "t@t", "PATH": "/usr/bin:/bin:/usr/local/bin",
+    "GIT_COMMITTER_EMAIL": "t@t", **stubs.bare_env(PATH=stubs.system_path()),
 }
 HOST = "h"
 OWN, OTHER, DEAD = 100, 200, 300
@@ -123,6 +125,21 @@ def test_the_main_checkout_on_a_target_branch_is_refused():
     assert p.refusals == ["CHECKED-OUT /r feature/x is the main checkout's branch"]
 
 
+@pytest.mark.skipif(not stubs.WINDOWS, reason="Windows only: a claim records its process's start time")
+def test_a_reused_pid_is_neither_the_caller_nor_a_live_holder():
+    """The claim names an earlier process with this test's pid: `is_live` must see it dead, whoever asks."""
+    claim = Claim("stage", "gone", os.getpid(), HOST, 0.0, started=1)
+    assert not co.is_live(claim, HOST, co.pid_alive)
+    unreadable = Claim("stage", "other", os.getpid(), HOST, 0.0, started=1)
+    state = RepoState(worktrees=[Worktree("/r", "develop", True), Worktree("/r/.worktrees/x", "feature/x")],
+                      local_branches={"develop", "feature/x"}, archived_ids={"x"})
+    # were the pid alone the identity, this claim would be the caller's own and the liveness never asked
+    asked = []
+    co.plan("x", state, claims={"/r/.worktrees/x": unreadable}, remote_unmerged=set(), cwd="/r",
+            caller_pid=os.getpid(), host="h", alive=lambda p: asked.append(p) or True, fetched=True)
+    assert not asked  # `is_live` answered from the start time
+
+
 # --- the examples, on real repositories -----------------------------------------------------------
 
 def git(cwd: Path, *args: str) -> str:
@@ -190,7 +207,7 @@ def test_dry_run_prints_the_plan_and_deletes_nothing(repo):
     r = closeout(repo, "x", "--dry-run")
     assert r.returncode == 0
     assert r.stdout.splitlines() == [
-        f"remove worktree {repo / '.worktrees/x'}", "delete branch feature/x",
+        f"remove worktree {(repo / '.worktrees/x').as_posix()}", "delete branch feature/x",
         "delete remote branch origin/feature/x", "prune worktrees"]
     assert (repo / ".worktrees/x").is_dir() and "feature/x" in refs(repo)
 
@@ -206,7 +223,7 @@ def test_unpushed_work_deletes_nothing_and_names_the_worktree_and_commit(repo):
 def test_a_dirty_tree_deletes_nothing(repo):
     (repo / ".worktrees/x/stage1").write_text("edited")
     r = closeout(repo, "x")
-    assert r.returncode == 1 and f"DIRTY {repo / '.worktrees/x'}" in r.stderr
+    assert r.returncode == 1 and f"DIRTY {(repo / '.worktrees/x').as_posix()}" in r.stderr
     assert "feature/x" in refs(repo)
 
 

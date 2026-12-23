@@ -13,6 +13,7 @@ import subprocess
 import tarfile
 import tomllib
 from configparser import ConfigParser
+from datetime import date
 from io import BytesIO
 from pathlib import Path
 
@@ -48,6 +49,7 @@ VALE_FIX = FIX / "vale/vale"
 
 # What a rule's message cites (design D-3): a catalogue entry, a checklist item, the suppression rule.
 MESSAGE_FORM = re.compile(r"cosmic-python:(?:[A-Z]{2}-[A-Z0-9-]+|testing-checklist#\d+)"
+                          r"|design-by-contract:[A-Z]{2}-[A-Z0-9-]+"
                           r"|project-setup:config-files#suppressions")
 RULE_ID_PREFIX = "mfy-"
 
@@ -69,7 +71,26 @@ def fixture_problems(folder):
             if not rule["id"].startswith(RULE_ID_PREFIX):
                 problems.append(f"{name}: rule id '{rule['id']}' does not start with {RULE_ID_PREFIX}")
             if not MESSAGE_FORM.search(rule.get("message", "")):
-                problems.append(f"{name}: message cites none of the three owner forms")
+                problems.append(f"{name}: message cites none of the four owner forms")
+    return problems
+
+
+def end_date_problems(folder, today):
+    """One line per report-only rule with no end date, a malformed one or a passed one (design D-2)."""
+    problems = []
+    for rule_file in sorted(folder.glob("*.yaml")):
+        for rule in yaml.safe_load(rule_file.read_text(encoding="utf-8"))["rules"]:
+            raw = (rule.get("metadata") or {}).get("end-date")
+            if raw is None:
+                problems.append(f"{rule['id']}: no end date")
+                continue
+            try:
+                end = raw if isinstance(raw, date) else date.fromisoformat(str(raw))
+            except ValueError:
+                problems.append(f"{rule['id']}: end date {raw} is not a date")
+                continue
+            if end < today:
+                problems.append(f"{rule['id']}: end date {end} has passed")
     return problems
 
 
@@ -282,7 +303,8 @@ def test_good_rule_has_no_problem(tmp_path):
 @pytest.mark.parametrize("message", [
     "x (cosmic-python:AP-SPARQL-FROM-STRINGS)",
     "x (cosmic-python:testing-checklist#12)",
-    "x (project-setup:config-files#suppressions)"])
+    "x (project-setup:config-files#suppressions)",
+    "x (design-by-contract:AP-CONTRACT-WEAKENED)"])
 def test_each_message_form_is_accepted(tmp_path, message):
     write_rule(tmp_path, "mfy-x", message=message)
     assert fixture_problems(tmp_path) == []
@@ -295,6 +317,7 @@ def test_each_message_form_is_accepted(tmp_path, message):
     ("id without prefix", {"rule_id": "x"}, "mfy-"),
     ("no message form", {"message": "avoid foo"}, "message"),
     ("an unknown owner", {"message": "x (cosmic-python:testing-checklist)"}, "message"),
+    ("a contract owner without an id", {"message": "x (design-by-contract:weakened)"}, "message"),
 ])
 def test_fixture_problem_is_named(tmp_path, case, kwargs, needle):
     write_rule(tmp_path, "mfy-x", **kwargs)
@@ -306,6 +329,35 @@ def test_fixture_problem_is_named(tmp_path, case, kwargs, needle):
 
 def test_a_missing_folder_is_a_problem(tmp_path):
     assert fixture_problems(tmp_path / "nowhere")
+
+
+# --- End date of a report-only rule (design D-2) ------------------------------------------------
+
+TODAY = date(2026, 12, 21)
+
+
+def write_dated_rule(folder, name, end_date=None):
+    folder.mkdir(parents=True, exist_ok=True)
+    rule = {"id": name, "message": "x", "severity": "ERROR", "languages": ["python"], "pattern": "foo()"}
+    if end_date is not None:
+        rule["metadata"] = {"end-date": end_date}
+    (folder / f"{name}.yaml").write_text(yaml.safe_dump({"rules": [rule]}))
+
+
+@pytest.mark.parametrize("end_date, expected", [
+    (None, "mfy-x: no end date"),
+    ("soon", "mfy-x: end date soon is not a date"),
+    ("2026-12-20", "mfy-x: end date 2026-12-20 has passed"),
+    ("2026-12-21", None),
+    ("2027-06-30", None),
+])
+def test_end_date_problems(tmp_path, end_date, expected):
+    write_dated_rule(tmp_path, "mfy-x", end_date)
+    assert end_date_problems(tmp_path, TODAY) == ([expected] if expected else [])
+
+
+def test_report_only_rules_all_have_a_live_end_date():
+    assert end_date_problems(SEMGREP / "report-only", date.today()) == []
 
 
 # --- TC-04 the "Checked by" parser -------------------------------------------------------------
@@ -385,12 +437,19 @@ def test_catalogue_values_are_read_from_table_rows_and_suffixes():
         ("- A bullet", "ls-lint")]
 
 
+DESIGN_BY_CONTRACT = ROOT / "skills/design-by-contract/SKILL.md"
 CATALOGUE_SOURCES = [COSMIC / "references/principles-and-anti-patterns.md",
-                     COSMIC / "references/testing-checklist.md"]  # D-42: SKILL.md holds no entry
+                     COSMIC / "references/testing-checklist.md",
+                     DESIGN_BY_CONTRACT]  # D-42: cosmic-python's SKILL.md holds no entry; design-by-contract owns four
 NUMBERED_ITEM = re.compile(r"(\d+)\. ")
 
 
-def catalogue_entries(text):
+def source_entries(source):
+    """The entries of one source; the skill's numbered steps are a walk-through, not checklist items."""
+    return catalogue_entries(source.read_text(encoding="utf-8"), numbered=source != DESIGN_BY_CONTRACT)
+
+
+def catalogue_entries(text, numbered=True):
     """(label, value) of every catalogue table row and every numbered item; '' when it has no value (D-52)."""
     values, entries, item = dict(catalogue_values(text)), [], None
     for line in [*text.splitlines(), ""]:
@@ -401,7 +460,7 @@ def catalogue_entries(text):
             found = catalogue_values(" ".join(item[1]))
             entries.append((f"testing-checklist#{item[0]}", found[0][1] if found else ""))
             item = None
-        number = NUMBERED_ITEM.match(line)
+        number = NUMBERED_ITEM.match(line) if numbered else None
         if number:
             item = (number.group(1), [line])
         elif line.startswith("| `"):
@@ -417,9 +476,55 @@ def test_the_collector_finds_a_row_and_an_item_with_no_value():
         ("AP-X", "Ruff `E501`"), ("AP-Y", ""), ("testing-checklist#1", "ls-lint"), ("testing-checklist#2", "")]
 
 
+def test_no_id_has_two_owners():
+    labels = [label for s in CATALOGUE_SOURCES for label, _ in source_entries(s)]
+    assert sorted({x for x in labels if labels.count(x) > 1}) == []
+
+
+# --- the reviewer's share (rules-to-checks INV-3, INV-4) ---------------------------------------
+
+CODE_REVIEW = ROOT / "skills/meaningfy-code-review/SKILL.md"
+REGION_ID = re.compile(r"`((?:PR|BP|AP)-[A-Z0-9-]+)`")
+PROMOTED = ("testing-checklist#6", "testing-checklist#14", "testing-checklist#15", "testing-checklist#17",
+            "BP-INJECT-ADAPTERS", "CC-DIP", "BP-STRICT-BASE-MODEL", "AP-IO-IN-MODELS", "AP-LOGIC-IN-EDGES", "CC-LSP")
+MAX_REVIEW_ONLY = {"items": 14, "ids": 20}
+
+
+def review_only(value):
+    return all(p["tool"] == "review" for p in parse_checked_by(value))
+
+
+def fully_checked(value):
+    """No review part, no partial and no report-only rule (design: INV-4)."""
+    report_only = {f.stem for f in (SEMGREP / "report-only").glob("*.yaml")}
+    return not any(p["tool"] == "review" or p["partial"] or set(p["refs"]) & report_only
+                   for p in parse_checked_by(value))
+
+
+def test_review_only_share():
+    """INV-3: the reviewer reads at most 14 of items 1 to 22 and 20 of the 40 ids, the promoted ones none."""
+    items = source_entries(COSMIC / "references/testing-checklist.md")
+    ids = source_entries(COSMIC / "references/principles-and-anti-patterns.md")
+    assert (len(items), len(ids)) == (22, 40)
+    assert sum(review_only(v) for _, v in items) <= MAX_REVIEW_ONLY["items"]
+    assert sum(review_only(v) for _, v in ids) <= MAX_REVIEW_ONLY["ids"]
+    values = dict(items + ids)
+    assert [p for p in PROMOTED if review_only(values[p])] == []
+
+
+def test_no_region_names_a_fully_checked_entry():
+    """INV-4: a lens region lists no entry that a gating check fully enforces."""
+    values = dict(v for s in CATALOGUE_SOURCES for v in source_entries(s))
+    region = "\n".join(line for line in CODE_REVIEW.read_text(encoding="utf-8").splitlines()
+                       if line.startswith("| **`"))
+    named = sorted(set(REGION_ID.findall(region)))
+    assert named, "no region id found"
+    assert [i for i in named if i in values and fully_checked(values[i])] == []
+
+
 @pytest.mark.parametrize("source", CATALOGUE_SOURCES, ids=lambda s: s.name)
 def test_the_live_catalogue_values_all_parse(source):
-    entries = catalogue_entries(source.read_text(encoding="utf-8"))
+    entries = source_entries(source)
     assert entries, source
     for label, value in entries:
         try:
@@ -501,7 +606,7 @@ def test_makefile_targets_and_phony_are_read():
 
 
 def test_the_live_catalogue_names_only_real_checkers():
-    values = dict(v for s in CATALOGUE_SOURCES for v in catalogue_entries(s.read_text(encoding="utf-8")))
+    values = dict(v for s in CATALOGUE_SOURCES for v in source_entries(s))
     template = re.sub(r"^<<\w+>>$", "", RUFF_TMPL.read_text(encoding="utf-8"), flags=re.M)  # a bare placeholder line
     select = ruff_select(template)
     assert cross_check_problems(values, SEMGREP, select, makefile_targets(MAKEFILE_TMPL.read_text())) == []
@@ -637,6 +742,32 @@ def test_ruff_expectations_are_read_from_marks():
 
 
 # --- IT-01 Semgrep rule tests (needs semgrep) --------------------------------------------------
+
+# A layer rule reads the project's layers, not its tests: a hit under `tests/` stays silent (D-12).
+LAYER_HITS = {
+    "mfy-adapter-built-in-service": ("services", "from pkg.adapters.db import Db\n\n\ndef run():\n    return Db()\n"),
+    "mfy-io-in-domain": ("domain", "def load(path):\n    return open(path)\n"),
+    "mfy-model-not-on-strict-base": ("models", "from pydantic import BaseModel\n\n\nclass A(BaseModel):\n    x: int\n"),
+}
+
+
+def semgrep_hits(rule, tmp_path, relative, source):
+    """Relative paths of the files in which a rule of either folder fires, run from `tmp_path`."""
+    config = next(p for folder in ("rules", "report-only") for p in [SEMGREP / folder / f"{rule}.yaml"] if p.is_file())
+    target = tmp_path / relative
+    target.parent.mkdir(parents=True)
+    target.write_text(source, encoding="utf-8")
+    done = subprocess.run(["semgrep", "scan", "--metrics=off", "--quiet", "--json", "--config", str(config), relative],
+                          cwd=tmp_path, capture_output=True, text=True, check=False)
+    return {r["path"] for r in json.loads(done.stdout)["results"]}
+
+
+@needs_semgrep
+@pytest.mark.parametrize("rule", sorted(LAYER_HITS))
+def test_a_layer_rule_fires_in_its_layer_and_not_under_tests(rule, tmp_path):
+    layer, source = LAYER_HITS[rule]
+    assert semgrep_hits(rule, tmp_path / "a", f"pkg/{layer}/m.py", source) == {f"pkg/{layer}/m.py"}
+    assert semgrep_hits(rule, tmp_path / "b", f"tests/unit/pkg/{layer}/m.py", source) == set()
 
 @needs_semgrep
 @pytest.mark.parametrize("folder", SEMGREP_FOLDERS)

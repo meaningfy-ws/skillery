@@ -20,8 +20,8 @@ from pathlib import Path
 
 HEADINGS = ["Done", "Decided since the PLAN", "Open", "Next", "Prompt"]
 LOG = "evidence/decisions-log.md"
-# The pages `make roadmap` regenerates from the note go in the note's commit (stage loop, merge-ready.sh).
-ROADMAP_PAGES = {"docs/development/roadmap.md", "docs/development/roadmap.html"}
+# The page `make roadmap` regenerates from the note goes in the note's commit (stage loop, merge-ready.sh).
+ROADMAP_PAGE = "docs/development/roadmap.html"
 
 
 # `## Open` lists blockers only: what the stage's own merge resolves, or a pointer to a tasks.md todo, is none.
@@ -87,10 +87,10 @@ def check_handover(change_dir: Path) -> list[str]:
     log = change_dir / LOG
     return check_texts(
         change_dir.name,
-        note.read_text(),
-        (change_dir / "tasks.md").read_text(),
-        (change_dir / "design.md").read_text(),
-        log.read_text() if log.is_file() else "",
+        note.read_text(encoding="utf-8"),
+        (change_dir / "tasks.md").read_text(encoding="utf-8"),
+        (change_dir / "design.md").read_text(encoding="utf-8"),
+        log.read_text(encoding="utf-8") if log.is_file() else "",
     )
 
 
@@ -114,7 +114,7 @@ class PrChange:
 def _gh(*args: str) -> str:
     """Run one read-only `gh` call; raise OSError on failure, NotFound on a 404."""
     try:
-        done = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=GH_TIMEOUT)
+        done = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8", timeout=GH_TIMEOUT)
     except subprocess.TimeoutExpired as err:
         raise OSError(f"gh timed out after {GH_TIMEOUT} s") from err
     if done.returncode != 0:
@@ -180,8 +180,8 @@ def check_pr(pr: int, repo: str) -> tuple[PrChange, list[str]]:
         changed = sorted(f["filename"] for f in commit["files"])
     except (ValueError, KeyError, TypeError) as err:
         raise OSError(f"unexpected GitHub answer: {err}") from err
-    if [f for f in changed if f not in ROADMAP_PAGES] != [f"{base}/handover.md"]:
-        problems.append(f"head commit changes {changed}, not only {base}/handover.md and the roadmap pages")
+    if [f for f in changed if f != ROADMAP_PAGE] != [f"{base}/handover.md"]:
+        problems.append(f"head commit changes {changed}, not only {base}/handover.md and the roadmap page")
     return found, problems
 
 

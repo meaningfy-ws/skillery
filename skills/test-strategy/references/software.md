@@ -41,7 +41,7 @@ Checks on code, tests, projects and their delivery. Manual acceptance checks, su
 | ADQ | CHK-18 Checker brief (four-eyes pass) | `epic-delivery` | fresh checker subagent | once per stage, after fixes | the checker | exists |
 | ADQ | CHK-31 Modernisation gap assessment | `project-setup` | 13-dimension rubric | modernising a repository | the checker | exists |
 | ADQ | CHK-145 Test suite audit | `test-suite-care` | `phase_times.py`, `overlap.py` | on request | the developer | exists |
-| ADQ | Not covered: weekly mutation runs dropped, nobody named to read them | none yet | none yet | none yet | the developer | accepted |
+| ADQ | Not covered: weekly mutation runs dropped, nobody named to read them; the tester runs mutation on changed code in the Critical tier (`epic-delivery`) | none yet | none yet | none yet | the developer | accepted |
 | ROB | CHK-5 Property-based and stateful tests (Hypothesis), Schemathesis, instead of the examples | `cosmic-python` | Hypothesis, Schemathesis | writing tests | the adversary | exists |
 | ROB | CHK-12 Review lens `security`, security and safety | `meaningfy-code-review` | reviewer subagent | per stage, on the PR | the developer, on the findings | exists |
 | ROB | CHK-17 Adversarial tester brief (property, stateful and Schemathesis methods; writes only what nothing covers) | `epic-delivery` | tester subagent | on its condition (`stage-loop.md`, Prepare) | the adversary | exists |

@@ -11,8 +11,11 @@ import pathlib
 import re
 import shutil
 import subprocess
+import sys
 
 import pytest
+
+import stubs
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKILL = ROOT / "skills" / "epic-delivery"
@@ -20,13 +23,16 @@ STAGE_LOOP = SKILL / "references" / "stage-loop.md"
 
 pytestmark = pytest.mark.skipif(shutil.which("jq") is None, reason="jq is not installed")
 
-STUB = r"""#!/usr/bin/env python3
+# gh applies a filter itself and prints `\n`; jq on Windows prints `\r\n`, so its output is normalised.
+STUB = r"""
 import json, os, subprocess, sys
 a = sys.argv[1:]; S = os.environ["STATE"]; s = json.load(open(S))
 def save(): json.dump(s, open(S, "w"))
 def out(d):
     q = a[a.index("-q") + 1]
-    sys.exit(subprocess.run(["jq", "-r", q], input=json.dumps(d), text=True).returncode)
+    done = subprocess.run(["jq", "-r", q], input=json.dumps(d), stdout=subprocess.PIPE, text=True)
+    sys.stdout.write(done.stdout)
+    sys.exit(done.returncode)
 if a[:2] == ["pr", "view"]:
     if s.get("gh_fails") and "statusCheckRollup" in a: sys.exit(1)
     out(s["pr"])
@@ -53,14 +59,14 @@ def _git(repo, *args):
 
 def _command(mode: str) -> str:
     """The one-line merge command of `mode`, from the fenced bash blocks of stage-loop.md."""
-    blocks = re.findall(r"```bash\n(.*?)```", STAGE_LOOP.read_text(), re.S)
+    blocks = re.findall(r"```bash\n(.*?)```", STAGE_LOOP.read_text(encoding="utf-8"), re.S)
     found = [b.strip() for b in blocks if f"merge-ready.sh {mode} " in b]
     assert len(found) == 1, f"expected one {mode} command in {STAGE_LOOP.name}, found {len(found)}"
     return found[0]
 
 
 def _expand(command: str, n: str, gate: str, change: str) -> str:
-    for key, value in {"<scripts>": str(SKILL / "scripts"), "<n>": n, "<gate-sha>": gate, "<id>": change}.items():
+    for key, value in {"<scripts>": (SKILL / "scripts").as_posix(), "<n>": n, "<gate-sha>": gate, "<id>": change}.items():
         command = command.replace(key, value)
     return command
 
@@ -70,8 +76,7 @@ def world(tmp_path_factory):
     tmp = tmp_path_factory.mktemp("merge-ready")
     bin_dir = tmp / "bin"
     bin_dir.mkdir()
-    (bin_dir / "gh").write_text(STUB)
-    (bin_dir / "gh").chmod(0o755)
+    stubs.install(bin_dir, "gh", STUB)
     repo = tmp / "r"
     repo.mkdir()
     _git(repo, "init", "-q")
@@ -115,8 +120,8 @@ def _run(world, mode, options):
         state["now"] = options["now"]
     state_file = world["tmp"] / "state.json"
     state_file.write_text(json.dumps(state))
-    env = {**os.environ, "PATH": f"{world['bin']}:{os.environ['PATH']}", "STATE": str(state_file), "RUN_WAIT": "0"}
-    proc = subprocess.run(["bash", "-c", command], cwd=world["repo"] / options.get("cwd", "."), capture_output=True, text=True, env=env)
+    env = stubs.env(world["bin"], STATE=str(state_file), RUN_WAIT="0")
+    proc = subprocess.run([stubs.BASH, "-c", command], cwd=world["repo"] / options.get("cwd", "."), capture_output=True, text=True, env=env)
     return proc.returncode, "merged" in json.loads(state_file.read_text()), proc.stderr
 
 
@@ -223,10 +228,10 @@ def test_refusals_are_named_not_usage(world):
 
 
 def test_local_gates_missing_arguments_refuse_with_exit_1(world):
-    env = {**os.environ, "PATH": f"{world['bin']}:{os.environ['PATH']}", "STATE": str(world["tmp"] / "state.json")}
+    env = stubs.env(world["bin"], STATE=str(world["tmp"] / "state.json"))
     script = str(SKILL / "scripts" / "merge-ready.sh")
     for args in (["local-gates", "1"], ["local-gates", "1", world["gate"]]):
-        proc = subprocess.run(["bash", script, *args], cwd=world["repo"], capture_output=True, text=True, env=env)
+        proc = subprocess.run([stubs.BASH, script, *args], cwd=world["repo"], capture_output=True, text=True, env=env)
         assert proc.returncode == 1, args
         assert proc.stderr.startswith("not ready to merge:"), args
 
@@ -316,7 +321,7 @@ class TestInv2WritePaths:
         assert _run(world, "local-gates", dict(gate=""))[:2] == (1, False)
 
 
-FAKE_GENERATOR = "import pathlib\npathlib.Path('docs/development/roadmap.md').write_text(pathlib.Path('openspec/changes/x/handover.md').read_text())\n"
+FAKE_GENERATOR = "import pathlib\npathlib.Path('docs/development/roadmap.html').write_text(pathlib.Path('openspec/changes/x/handover.md').read_text())\n"
 
 
 def _roadmap_sandbox(world, tmp_path, note, page):
@@ -329,7 +334,7 @@ def _roadmap_sandbox(world, tmp_path, note, page):
         "tools/roadmap/__init__.py": "",
         "tools/roadmap/__main__.py": FAKE_GENERATOR,
         "openspec/changes/x/handover.md": "old",
-        "docs/development/roadmap.md": "old",
+        "docs/development/roadmap.html": "old",
     }
     for path, text in files.items():
         (repo / path).parent.mkdir(parents=True, exist_ok=True)
@@ -338,28 +343,51 @@ def _roadmap_sandbox(world, tmp_path, note, page):
     _git(repo, "commit", "-qm", "base")
     gate = _git(repo, "rev-parse", "HEAD")
     (repo / "openspec/changes/x/handover.md").write_text(note)
-    (repo / "docs/development/roadmap.md").write_text(page)
+    (repo / "docs/development/roadmap.html").write_text(page)
     _git(repo, "commit", "-qam", "note")
     return {**world, "repo": repo, "gate": gate, "noted": _git(repo, "rev-parse", "HEAD")}
 
 
-def test_a_note_with_stale_roadmap_pages_is_refused(world, tmp_path):
+def test_a_note_with_a_stale_roadmap_page_is_refused(world, tmp_path):
     sandbox = _roadmap_sandbox(world, tmp_path, "new", "old")
     code, merged, err = _run(sandbox, "local-gates", {})
     assert (code, merged) == (1, False)
-    assert "roadmap pages are stale" in err and "make roadmap" in err
+    assert "roadmap page is stale" in err and "make roadmap" in err
+
+
+def test_a_markdown_page_changed_after_the_gates_is_refused(world, tmp_path):
+    sandbox = _roadmap_sandbox(world, tmp_path, "new", "new")
+    repo = sandbox["repo"]
+    (repo / "docs/development/roadmap.md").write_text("typed")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "markdown")
+    sandbox["noted"] = _git(repo, "rev-parse", "HEAD")
+    code, merged, err = _run(sandbox, "local-gates", {})
+    assert (code, merged) == (1, False)
+    assert "files changed since the gates ran" in err
 
 
 def test_the_repo_venv_python_is_the_default_interpreter(world, tmp_path):
     sandbox = _roadmap_sandbox(world, tmp_path, "new", "new")
     venv = sandbox["repo"] / ".venv" / "bin"
     venv.mkdir(parents=True)
-    (venv / "python").write_text(f'#!/bin/sh\ntouch "{venv}/ran"\nexec python3 "$@"\n')
+    (venv / "python").write_text(f'#!/bin/sh\ntouch "{venv}/ran"\nexec "{sys.executable}" "$@"\n')
     (venv / "python").chmod(0o755)
     assert _run(sandbox, "local-gates", {})[:2] == (0, True)
     assert (venv / "ran").exists()
 
 
-def test_a_note_with_regenerated_roadmap_pages_merges(world, tmp_path):
+def test_a_windows_venv_python_is_the_default_interpreter(world, tmp_path):
+    """A venv made on Windows keeps its interpreter in Scripts/python.exe, not bin/python."""
+    sandbox = _roadmap_sandbox(world, tmp_path, "new", "new")
+    venv = sandbox["repo"] / ".venv" / "Scripts"
+    venv.mkdir(parents=True)
+    (venv / "python.exe").write_text(f'#!/bin/sh\ntouch "{venv}/ran"\nexec "{sys.executable}" "$@"\n')
+    (venv / "python.exe").chmod(0o755)
+    assert _run(sandbox, "local-gates", {})[:2] == (0, True)
+    assert (venv / "ran").exists()
+
+
+def test_a_note_with_a_regenerated_roadmap_page_merges(world, tmp_path):
     sandbox = _roadmap_sandbox(world, tmp_path, "new", "new")
     assert _run(sandbox, "local-gates", {})[:2] == (0, True)

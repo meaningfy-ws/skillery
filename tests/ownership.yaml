@@ -122,3 +122,7 @@ capabilities:
   - tag: living-specification-rules
     owner: living-specification
     claim_patterns: ["fit test asks", "ride-along", "draft, planned (and|or) present", "four lifetimes"]
+  # product-discovery (task 3.5, D-11): the rule that nothing in the prototype is invented has one home.
+  - tag: prototype-invents-nothing
+    owner: product-discovery
+    claim_patterns: ["prototype invents nothing"]

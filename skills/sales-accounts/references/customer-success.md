@@ -47,7 +47,7 @@ After the review: rescore the health, update the success plan, set the next revi
 
 ## 5. Expansion
 
-The next step on the offer ladder (owned by `sales-pipeline-custody`) is proposed as a new deal when the outcome is reached or in sight, or when the client asks. A new need found in a review (another domain, another team) is a new deal in its own pipeline, with its own dossier. Selling more to an amber or red account is not proposed; fix the account first.
+The next step on the offer ladder (from the package document; its deal in Odoo is `sales-pipeline-custody`'s) is proposed as a new deal when the outcome is reached or in sight, or when the client asks. A new need found in a review (another domain, another team) is a new deal in its own pipeline, with its own dossier. Selling more to an amber or red account is not proposed; fix the account first.
 
 ## 6. Advocacy
 

@@ -2,11 +2,11 @@
 
 ## CI philosophy
 
-CI is a light lint; the heavy checks run locally, in parallel.
+CI is a light lint plus, on pull requests, the job `artefacts`; the rest runs locally.
 
-- **CI** (`ci.yaml`): the spec check and the linters only (`validate-spine`, `lint`,
-  `check-bindings`), each one `make` target (D12); `install-lint` installs the lint group only. No
-  tests, builds or uploads.
+- **CI** (`ci.yaml`, one `make` target a step, D12): `validate-spine`, `lint`, `check-bindings` on
+  `install-lint`; on pull requests `install-checks`, then `check-artefacts` (the `CHECKS` the
+  artefact registry cites). No tests, builds or uploads.
 - **Local**: everything else, with `make check-all`: `$(MAKE) -k -O -j$(JOBS) $(CHECKS)`, one
   target per check (`JOBS` defaults to the core count). Only `test` writes `coverage.xml`; a target
   that writes the same file (`coverage-report`) stays out of `CHECKS`, serial.

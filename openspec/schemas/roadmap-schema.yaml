@@ -56,16 +56,15 @@ properties:
           items:
             type: object
             additionalProperties: false
-            required: [id, summary, starts_after]
+            required: [id, starts_after]
             properties:
               id: {$ref: "#/$defs/id"}
               group: {$ref: "#/$defs/id", description: overrides the initiative's group}
-              summary: {type: string, minLength: 1}
+              summary: {type: string, minLength: 1, description: needed only without a `# EPIC:` title in a proposal}
               starts_after:
                 type: array
                 items: {$ref: "#/$defs/id"}
               appetite: {enum: [TINY, SMALL, MEDIUM, LARGE, VERY LARGE, HUGE]}
-              branch: {type: string, minLength: 1}
 $defs:
   id:
     type: string

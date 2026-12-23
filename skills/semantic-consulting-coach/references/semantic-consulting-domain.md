@@ -28,7 +28,7 @@ which framing wins which deal, and what stays uniquely Meaningfy's.
 
 ## 1. Service families (offering layer)
 
-The **Proof of Value** heads "Strategic data & semantics advisory" and gates everything downstream.
+The paid decision stage of the package in hand, where it has one, heads "Strategic data & semantics advisory"; it informs what follows and is no gate to a build contract (`engagement-lifecycle.md`).
 The **decide vs build** axis matters most: advisory helps the client decide, engineering helps them
 build, and blurring them silently is where margin and IP leak.
 

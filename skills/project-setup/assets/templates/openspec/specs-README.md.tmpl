@@ -1,10 +1,11 @@
-# Durable capability specs — THE TRUTH
+# Durable capability specs
 
-`openspec/specs/<capability>/spec.md` is the merged, machine-validated truth for <<PROJECT_NAME>>:
-the RFC-2119 SHALL requirements + Given/When/Then scenarios that survived `/opsx:archive`.
+The truth for <<PROJECT_NAME>> is the use cases in `architecture/use-cases/`, and
+`openspec/specs/` for a spec no `use-cases.csv` row names.
 
-- **This is authority.** Anything under `.claude/` (incl. `MEMORY.md`) is a regenerable index; if
-  it disagrees with these specs, the specs win.
-- Deltas in `openspec/changes/<id>/specs/` merge **here** on archive — never hand-edit a merged
-  spec to diverge from the change that produced it.
-- Starts empty; fills as changes are archived. Validate shape with `openspec validate --strict`.
+- A `<name>/spec.md` with a marker line is a generated copy of `architecture/use-cases/<name>/spec.md`:
+  edit the use case, then run `make specs-project`. `make check-specs` reports a copy that differs.
+- Deltas in `openspec/changes/<id>/specs/` merge **here** on `/opsx:archive`; then run
+  `make specs-absorb CHANGE=<id>` to bring them into the use cases.
+- Anything under `.claude/` (incl. `MEMORY.md`) is a regenerable index, not authority.
+- Validate shape with `openspec validate --strict`.

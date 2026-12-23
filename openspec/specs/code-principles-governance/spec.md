@@ -14,10 +14,13 @@ consumption from its source.
 ### Requirement: A single catalogue owns the code principles, best-practices, and anti-patterns
 
 `cosmic-python` SHALL own one catalogue file (`skills/cosmic-python/references/principles-and-anti-patterns.md`)
-that is the **single source of authority** for code principles, best-practices, and anti-patterns. Every
-other skill, agent, or binding SHALL reference catalogue entries **by their stable id** and SHALL NOT
-restate the rule text. The catalogue SHALL name the four seed principles explicitly, including
-`design-for-reuse-and-compactness`.
+that is the **single source of authority** for code principles, best-practices, and anti-patterns,
+with one exception: the entries on contracts in code (`BP-CONTRACT-AT-PORT`,
+`BP-INVARIANT-IN-MODEL`, `BP-COMMAND-QUERY`, `AP-CONTRACT-WEAKENED`) SHALL be owned by the
+`design-by-contract` skill, in the same table form. No id SHALL be defined by both skills. Every
+other skill, agent, or binding SHALL reference catalogue entries **by their stable id** and SHALL
+NOT restate the rule text. The catalogue SHALL name the four seed principles explicitly, including
+`design-for-reuse-and-compactness` (contracts-in-code DEC-4; owner decision 10).
 
 #### Scenario: A citer references a rule by id
 
@@ -33,6 +36,11 @@ restate the rule text. The catalogue SHALL name the four seed principles explici
 
 - **WHEN** the catalogue is reviewed against the seed principles
 - **THEN** `design-for-reuse-and-compactness` exists as a named entry, not merely implied by a reuse rule
+
+#### Scenario: A contract entry has one owner
+
+- **WHEN** `BP-COMMAND-QUERY` is looked up
+- **THEN** it is defined in `design-by-contract` only, and `cosmic-python` defines no entry with that id
 
 ### Requirement: Free strings and raw dicts are rejected in every layer
 
@@ -219,13 +227,14 @@ DEC-10; design D-8; harden-checks-and-tests DEC-16, design D-54, D-55; issue #38
 ### Requirement: Every catalogued rule names its checker
 The `cosmic-python` skill SHALL record how each of its rules is checked, for every entry of its
 catalogue, every rule of its clean-code and SOLID sections and every item of its testing
-checklist: one or more of Ruff (with the
+checklist; the `design-by-contract` skill SHALL do the same for each entry it owns. A record is
+one or more of Ruff (with the
 rule code), import-linter, a Meaningfy Semgrep rule (with its id), ls-lint or a `make` gate the
 project template already has, or "review only, because" followed by the reason. A named Semgrep
 rule SHALL exist under `quality/`, and every rule in the gating and the report-only rule folders
 of `quality/` SHALL be named by at least one entry; the suppression rule, which checks a
 `project-setup` convention, is kept in its own folder and is exempt (harden-checks-and-tests
-DEC-2, DEC-3, DEC-15, design D-3, D-6).
+DEC-2, DEC-3, DEC-15, design D-3, D-6; contracts-in-code DEC-4).
 
 #### Scenario: A catalogue entry without a checker
 - **WHEN** a catalogue entry has no "Checked by" value
@@ -242,6 +251,10 @@ DEC-2, DEC-3, DEC-15, design D-3, D-6).
 #### Scenario: A rule nothing cites
 - **WHEN** `quality/semgrep/rules/` holds a rule id that no catalogue entry, bullet or checklist item names
 - **THEN** `make validate` fails, naming the rule id
+
+#### Scenario: A contract entry names a missing make gate
+- **WHEN** the "Checked by" value of `AP-CONTRACT-WEAKENED` names a `make` target the project template does not have
+- **THEN** `make validate` fails, naming the entry and the target
 
 ### Requirement: SPARQL is not built from strings
 The catalogue SHALL hold one anti-pattern entry for a SPARQL query built by formatting or
@@ -278,3 +291,80 @@ scaffolded project SHALL pass the check (harden-checks-and-tests DEC-11, design 
 #### Scenario: An ignored import with a decision
 - **WHEN** the line above the entry is `; ADR-7 legacy bridge, removed with the loader rewrite`
 - **THEN** the check passes
+
+### Requirement: A rule with a decidable shape is checked, not reviewed
+Each of `cosmic-python`'s testing rules 6, 14, 15 and 17 SHALL name a gating check in its "Checked
+by" value, and so SHALL the catalogue entries `BP-STRICT-BASE-MODEL`, `CC-LSP` and
+`AP-LOGIC-IN-EDGES`. `BP-INJECT-ADAPTERS`, `CC-DIP` and `AP-IO-IN-MODELS` SHALL name their report-only
+Semgrep rule (`mfy-adapter-built-in-service`, `mfy-io-in-domain`) with what stays reviewed, until it
+gates. A partial value SHALL say what stays reviewed (rules-to-checks DEC-3, D-12).
+
+#### Scenario: A test that asserts nothing
+- **WHEN** a test function in `tests/unit/` has no `assert`, no `pytest.raises`, no `pytest.warns` and no call named `assert_*`
+- **THEN** `make check-semgrep` fails with one line citing testing rule 17
+
+#### Scenario: A contract as the oracle
+- **WHEN** a property test calls a contracted function and carries a suppression of `mfy-test-without-assert` with its reason
+- **THEN** `make check-semgrep` passes
+
+#### Scenario: A concrete adapter built in a service
+- **WHEN** a function in `services/` calls the constructor of a class imported from `adapters/` in its body
+- **THEN** `mfy-adapter-built-in-service` reports it as one line citing `BP-INJECT-ADAPTERS`, and `make check-semgrep` still passes while the rule is report-only
+
+#### Scenario: The production default of an injected adapter
+- **WHEN** a service writes `loader = loader or PackageLoader()`
+- **THEN** `make check-semgrep` passes
+
+#### Scenario: A model off the strict base
+- **WHEN** a class in `domain/` inherits `BaseModel` directly
+- **THEN** `make check-semgrep` fails with one line citing `BP-STRICT-BASE-MODEL`
+
+#### Scenario: The shared base itself
+- **WHEN** the class in `commons/` that defines the strict base inherits `BaseModel`
+- **THEN** `make check-semgrep` passes
+
+#### Scenario: A file read in the domain
+- **WHEN** a function in `domain/` calls `open(` or `Path.read_text`
+- **THEN** `mfy-io-in-domain` reports it as one line citing `AP-IO-IN-MODELS`, and `make check-semgrep` still passes while the rule is report-only
+
+#### Scenario: A skip without an issue link
+- **WHEN** a test carries `pytest.mark.skip` whose reason holds no issue link
+- **THEN** `make check-semgrep` fails with one line citing testing rule 14
+
+#### Scenario: A skip for a missing tool
+- **WHEN** a test carries `pytest.mark.skipif` on a tool that is not on the machine
+- **THEN** `make check-semgrep` passes
+
+#### Scenario: Validation skipped in a test
+- **WHEN** a test calls `model_copy(update=` on a model
+- **THEN** `make check-semgrep` fails with one line citing testing rule 6
+
+#### Scenario: A caught contract violation
+- **WHEN** code outside `tests/` catches an icontract violation
+- **THEN** `make check-semgrep` fails with one line citing `AP-CONTRACT-WEAKENED`
+
+#### Scenario: An expected violation in a test
+- **WHEN** a test asserts a violation with `pytest.raises`
+- **THEN** `make check-semgrep` passes
+
+### Requirement: Few rules stay review only
+Of the 22 testing rules at most 14, and of the 40 catalogue entries at most 20, SHALL be "review
+only" (rules-to-checks DEC-4).
+
+#### Scenario: The count at the close
+- **WHEN** the "Checked by" values are counted when this change closes
+- **THEN** at most 14 of the 22 testing rules and at most 20 of the 40 catalogue entries say "review only"
+
+### Requirement: A promoted rule's text lives in its check
+When a rule becomes a check, the clause the check enforces SHALL move into the check's message or
+output and SHALL leave the prose of the testing checklist or the catalogue; no other prose file
+SHALL receive it. The edits to `cosmic-python`'s reference files SHALL delete at least as many bytes
+as they add (rules-to-checks DEC-19).
+
+#### Scenario: Rule 6 promoted
+- **WHEN** `mfy-model-copy-update` gates
+- **THEN** its message says that `model_copy(update=…)` skips validation, and testing rule 6 no longer carries that sentence
+
+#### Scenario: The byte sum
+- **WHEN** the change's edits to the two `cosmic-python` reference files are summed
+- **THEN** the sum is zero or negative, and the prose budget lint stays green

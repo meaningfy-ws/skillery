@@ -49,6 +49,7 @@ htmlcov/
 .cache
 .hypothesis/
 .pytest_cache/
+.fermut/
 reports/
 data/
 

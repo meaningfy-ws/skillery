@@ -6,3 +6,5 @@ hypothesis==6.170.15
 coverage==7.17.3
 pytest-cov==7.1.0
 pytest-xdist==3.8.0
+fermut==0.10.0
+import-linter==2.16

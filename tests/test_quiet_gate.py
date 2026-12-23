@@ -10,6 +10,8 @@ import subprocess
 
 import pytest
 
+import stubs
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "skills" / "epic-delivery" / "scripts" / "quiet-gate.sh"
 
@@ -29,12 +31,12 @@ def repo(tmp_path):
 
 
 def _run(repo, log, *cmd, timeout=None):
-    env = {**os.environ}
+    env = {**os.environ, "PATH": stubs.path_with()}
     env.pop("QUIET_GATE_TIMEOUT", None)
     if timeout is not None:
         env["QUIET_GATE_TIMEOUT"] = str(timeout)
     return subprocess.run(
-        ["bash", str(SCRIPT), str(log), *cmd], cwd=repo, env=env, capture_output=True
+        [stubs.BASH, str(SCRIPT), str(log), *cmd], cwd=repo, env=env, capture_output=True
     )
 
 
@@ -113,7 +115,7 @@ def test_missing_log_dir_is_created_and_verdict_prints(repo):
 
 
 def test_usage_error(repo):
-    r = subprocess.run(["bash", str(SCRIPT), "only-a-log"], cwd=repo, capture_output=True)
+    r = subprocess.run([stubs.BASH, str(SCRIPT), "only-a-log"], cwd=repo, capture_output=True)
     assert r.returncode == 2
 
 

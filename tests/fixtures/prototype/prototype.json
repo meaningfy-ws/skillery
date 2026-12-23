@@ -1,0 +1,4 @@
+{
+  "schema": "model/schema.yaml",
+  "instances": [{ "class": "Request", "file": "model/instances/requests.yaml" }]
+}

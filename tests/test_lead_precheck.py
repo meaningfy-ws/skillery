@@ -16,6 +16,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+import stubs
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "skills" / "epic-delivery" / "scripts" / "lead-precheck.py"
 CLAIM = ROOT / "skills" / "meaningfy-git-workflow" / "scripts" / "worktree_claim.py"
@@ -29,7 +31,7 @@ TWO_STAGES = "## 1. Stage 1\n\n- [ ] 1.1 a\n\n## 2. Stage 2\n\n- [ ] 2.1 c\n"
 STARTED = "## 1. Stage 1\n\n- [x] 1.1 a\n\n## 2. Stage 2\n\n- [ ] 2.1 c\n"
 ANSWERED = "2026-01-01 · closing round · answered · the owner answered\n"
 
-STUB = r"""#!/usr/bin/env python3
+STUB = r"""
 import json, os, sys
 a = sys.argv[1:]; s = json.load(open(os.environ["GH_STATE"]))
 if s.get("gh_fails"): sys.exit(1)
@@ -47,7 +49,7 @@ def git(cwd, *args):
 def write(root: Path, rel: str, text: str) -> None:
     path = root / rel
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
 
 
 def note(open_text: str = "none", next_text: str = "task 2.1") -> str:
@@ -79,11 +81,11 @@ class World:
         self.state_file = tmp / "gh.json"
         bin_dir = tmp / "bin"
         bin_dir.mkdir()
-        (bin_dir / "gh").write_text(STUB)
-        (bin_dir / "gh").chmod(0o755)
-        (bin_dir / "python3").write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')  # a symlink would lose the venv
-        (bin_dir / "python3").chmod(0o755)
-        self.env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "GH_STATE": str(self.state_file)}
+        stubs.install(bin_dir, "gh", STUB)
+        if not stubs.WINDOWS:  # there the script uses its own interpreter
+            (bin_dir / "python3").write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')  # a symlink would lose the venv
+            (bin_dir / "python3").chmod(0o755)
+        self.env = stubs.env(bin_dir, GH_STATE=str(self.state_file))
         subprocess.run(["git", "init", "-q", "--bare", str(self.remote)], check=True)
         subprocess.run(["git", "init", "-q", "-b", "develop", str(self.repo)], check=True)
         git(self.repo, "remote", "add", "origin", str(self.remote))
@@ -432,3 +434,83 @@ def test_a_stall_names_each_blocked_epic_and_its_live_reason_on_stderr(world):
     code, out, err = world.run("--peek")
     assert (code, out) == (1, "")
     assert "a live: delivering, open" in err.splitlines()
+
+
+# --- Windows: no fcntl, no os.uname, no python3; tool output is UTF-8 ----------------------------
+
+windows = pytest.mark.skipif(os.name != "nt", reason="the Windows paths")
+
+
+def load_precheck():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("lead_precheck_script", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_attempts_are_appended_one_line_each(tmp_path):
+    pc = load_precheck()
+    log = tmp_path / "state" / "attempts"
+    pc.append_attempt(log, tmp_path, "a 1 1.1 ready")
+    pc.append_attempt(log, tmp_path, "b 1 1.1 ready")
+    lines = log.read_text(encoding="utf-8").splitlines()
+    assert [ln.split(" ", 1)[1] for ln in lines] == [f"{tmp_path} a 1 1.1 ready", f"{tmp_path} b 1 1.1 ready"]
+
+
+def test_tool_output_is_read_as_utf8():
+    pc = load_precheck()
+    code = "import sys; sys.stdout.buffer.write('closing round \\u00b7 answered'.encode('utf-8'))"
+    assert pc.run([sys.executable, "-c", code]) == pc._ANSWERED
+
+
+@windows
+def test_the_windows_log_lock_holds_a_writer_back_and_no_reader(tmp_path):
+    import msvcrt
+    import threading
+
+    pc = load_precheck()
+    log = tmp_path / "attempts"
+    log.write_text("first\n")
+    writer = threading.Thread(target=pc.append_attempt, args=(log, tmp_path, "a 1 1.1 ready"))
+    with open(log, "a") as fh:
+        os.lseek(fh.fileno(), pc._LOCK_AT, os.SEEK_SET)
+        msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+        writer.start()
+        writer.join(0.5)
+        assert writer.is_alive() and log.read_text() == "first\n"
+        os.lseek(fh.fileno(), pc._LOCK_AT, os.SEEK_SET)
+        msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+    writer.join(10)
+    assert len(log.read_text().splitlines()) == 2
+
+
+@windows
+def test_a_claim_is_judged_by_the_claim_scripts_windows_check():
+    import socket
+
+    pc = load_precheck()
+    live = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    dead = subprocess.Popen([sys.executable, "-c", "pass"])
+    dead.wait()
+    try:
+        claim = {"kind": "stage", "holder": "h", "host": socket.gethostname(), "time": 0.0, "task": None}
+        assert pc.claim_is_live({**claim, "pid": live.pid}, str(CLAIM))
+        assert not pc.claim_is_live({**claim, "pid": dead.pid}, str(CLAIM))
+        assert not pc.claim_is_live({**claim, "pid": live.pid, "started": 1}, str(CLAIM))  # a reused pid
+        assert pc.claim_is_live({**claim, "pid": None}, str(CLAIM))
+        assert pc.claim_is_live({**claim, "pid": dead.pid, "host": "elsewhere"}, str(CLAIM))
+    finally:
+        live.kill()
+        live.wait()
+
+
+@windows
+def test_the_roadmap_runs_on_the_venv_or_this_interpreter_never_the_python3_stub(tmp_path):
+    pc = load_precheck()
+    assert pc.roadmap_python(tmp_path) == sys.executable
+    venv = tmp_path / ".venv" / "Scripts" / "python.exe"
+    venv.parent.mkdir(parents=True)
+    venv.write_bytes(b"")
+    assert pc.roadmap_python(tmp_path) == str(venv)

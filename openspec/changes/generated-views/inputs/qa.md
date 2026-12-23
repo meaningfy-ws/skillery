@@ -130,3 +130,29 @@ Run in `/tmp/gv-spike` before deriving the PLAN; recorded in `evidence/spike.md`
 fails on an absent module named in a `forbidden` contract (as source or target), accepts a wildcard
 `<root>.*.domain` that matches some or no modules; the collector merges a scanned `antora.yml`
 holding only `nav:`, and an empty scanned folder builds; an HTML comment renders as visible text.
+
+## Owner answers, 2026-12-22
+
+Given in the lead's question round and passed on by the lead. The option texts are what the owner chose.
+
+| Asked | Chosen | Recorded as |
+|---|---|---|
+| "INV-1: the freshness check passes only on exactly the rendered `.importlinter`. INV-2: its `layers` line names each kept component row once. INV-3: the docs site has one page per distinct existing use case file. INV-4: a hand-written file is changed only with `--overwrite`. Do you confirm them?" | "Confirm all four: INV-1 to INV-4 stand as written, each with its one property test." | Invariants |
+| "generated-views generates the import contracts from the present component rows. A change that adds a new import therefore turns `make check-architecture` red on its branch until that change is archived. How should that be handled?" | "Also allow planned rows: the generated contracts also allow the imports that the change's planned row lists, so the branch stays green. This changes DEC-4 of the EPIC; it is the planner's recommendation." | DEC-4, D-2, RISK-6 |
+
+## Amendment round, 2026-12-22
+
+Owner decision of 2026-12-22, passed on by the lead: conflicts are fixed "by small amendments to
+source-changes, product-discovery and generated-views, each re-gated".
+
+| Amendment or point | Source | Recorded as |
+|---|---|---|
+| Queries for `guarded_by` and `mitigated_by` | `architecture-coverage`, `evidence/amendments.md`, AM-2 | DEC-11, D-10, tasks 3.3, 3.5 |
+| The derived files are registry rows | `artefact-governance`, `evidence/amendments.md`, AM-4 | DEC-12, D-11, task 4.4 |
+| A query for `serves` | re-check | DEC-11, D-10, task 3.4 |
+| `use-case-requirements` is delivered | re-check | A-1 to A-4, DEC-3, D-9 |
+| Items handed over and not built are named | re-check | DEC-1 |
+| An include that does not resolve | re-check | DEC-9, D-7, task 2.7 |
+
+Assumed by the planner, not the owner's words: the query for `serves` and its question; the three
+changes added to `Starts after`; that a deferred or cut item returns as a new change.

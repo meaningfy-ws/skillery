@@ -11,8 +11,21 @@ ICON_PROGRESS = [-]
 # No-src layout: the top-level package lives at the repo root.
 REPO_ROOT    = $(shell pwd)
 PACKAGE_NAME = <<PACKAGE>>
+# The Ruff C901 ceiling on entrypoints/ and adapters/ (the root pass keeps its own). An existing
+# repository sets it to its highest edge complexity and lowers it per refactor.
+EDGE_MAX_COMPLEXITY ?= 5
+# Where the LinkML model lives; `generate-models` reads it. A repository still on `model/` sets that.
+MODEL_DIR ?= architecture/model
+# The schema `generate-models` and `check-models` read; both write and compare $(MODEL_DIR)/generated/.
+MODEL_SCHEMA ?= $(MODEL_DIR)/schema.yaml
+PYDANTIC_FLAGS ?= --meta None
 TEST_PATH    = $(REPO_ROOT)/tests
 BASE        ?= develop
+HEAD        ?= HEAD
+# The mutation tool of mutate-changed, run by `uv run --with` (not a project dependency).
+FERMUT_VERSION = 0.10.0
+# The runtime type check of beartype-tests, run the same way.
+BEARTYPE_VERSION = 0.23.1
 BUILD_PATH   = $(REPO_ROOT)/dist
 
 # Parallel jobs for `make check-all`: one per core (nproc, then sysctl on macOS, then 2).
@@ -44,7 +57,7 @@ COV_FLAGS = --cov=$(PACKAGE_NAME) \
 
 # Shared checks (Semgrep rules, ls-lint, checkmake) fetched from skillery at one pin.
 # Raise the pin by hand; the tool versions move together with scripts/quality/tools.sha256.
-QUALITY_VERSION   = v4.6.0
+QUALITY_VERSION   = v5.0.0
 # scripts/quality/external_sources.py assumes QUALITY_DIR is .quality.
 QUALITY_DIR       = .quality
 SEMGREP_VERSION   = 1.185.0
@@ -84,7 +97,7 @@ help: ## Display available targets
 #-----------------------------------------------------------------------------
 # Install / build (mutating)
 #-----------------------------------------------------------------------------
-.PHONY: install-uv install install-lint lock build
+.PHONY: install-uv install install-lint install-checks lock build
 
 install-uv: ## Check that uv is installed (never installs it)
 	@ command -v uv >/dev/null 2>&1 || { echo "$(ICON_ERROR) uv is not installed: see https://docs.astral.sh/uv/getting-started/installation/" >&2; exit 1; }
@@ -94,8 +107,11 @@ install: install-uv ## Install project dependencies (all groups; does NOT lock)
 	@ uv sync --all-groups --locked
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Dependencies installed$(END_BUILD_PRINT)"
 
-install-lint: install-uv ## Install only the lint group (what CI needs; run with UV_NO_SYNC=1 afterwards)
+install-lint: install-uv ## Install only the lint group (what CI's lint job needs; run with UV_NO_SYNC=1 afterwards)
 	@ uv sync --only-group lint --locked
+
+install-checks: install-uv ## Install the lint and dev groups (what CI's artefacts job needs; run with UV_NO_SYNC=1 afterwards)
+	@ uv sync --only-group lint --only-group dev --locked
 
 lock: ## Update uv.lock
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Locking dependencies$(END_BUILD_PRINT)"
@@ -133,8 +149,8 @@ pre-commit: ## Run pre-commit hooks on all files
 #-----------------------------------------------------------------------------
 # Validation — non-mutating targets
 #-----------------------------------------------------------------------------
-.PHONY: validate-spine lint typecheck check-architecture test test-unit test-feature test-e2e test-integration
-.PHONY: test-characterisation test-fast test-changed profile-tests
+.PHONY: validate-spine lint typecheck architecture-derive check-architecture test test-unit test-feature test-e2e test-integration
+.PHONY: check-port-contracts check-features test-characterisation test-fast test-changed profile-tests mutate-changed beartype-tests
 
 validate-spine: ## Validate the openspec/ spine (openspec validate --strict)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Validating the spine$(END_BUILD_PRINT)"
@@ -144,6 +160,8 @@ validate-spine: ## Validate the openspec/ spine (openspec validate --strict)
 lint: ## Run Ruff linting checks
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running Ruff checks$(END_BUILD_PRINT)"
 	@ uv run ruff check $(PACKAGE_NAME) $(TEST_PATH)
+	@ edges=$$(find $(PACKAGE_NAME) -type d \( -name entrypoints -o -name adapters \)); [ -z "$$edges" ] \
+	  || uv run ruff check --select C901 --config 'lint.mccabe.max-complexity = $(EDGE_MAX_COMPLEXITY)' $$edges
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Ruff checks passed$(END_BUILD_PRINT)"
 
 typecheck: ## Run mypy type checks
@@ -151,11 +169,22 @@ typecheck: ## Run mypy type checks
 	@ uv run mypy $(PACKAGE_NAME) tests
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Type checks passed$(END_BUILD_PRINT)"
 
+# .importlinter is derived from components.csv once a component has a package (hand-written until then).
+DERIVE = python3 scripts/quality/derive_importlinter.py \
+         architecture/modules/architecture/examples/components.csv $(PACKAGE_NAME) $(REPO_ROOT)/.importlinter
+
+architecture-derive: ## Write .importlinter from components.csv (OVERWRITE=1 replaces a hand-written one)
+	@ $(DERIVE) $(if $(filter-out 1,$(or $(OVERWRITE),0)),,--overwrite)
+
 check-architecture: ## Check architecture constraints with import-linter
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking architecture constraints$(END_BUILD_PRINT)"
+	@ $(DERIVE) --check
 	@ uv run lint-imports --config $(REPO_ROOT)/.importlinter
 	@ python3 scripts/quality/check_contracts.py $(REPO_ROOT)/.importlinter
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Architecture checks passed$(END_BUILD_PRINT)"
+
+check-port-contracts: ## Check each port has a shared contract suite (quality-profile.toml)
+	@ python3 scripts/quality/check_port_contracts.py $(PACKAGE_NAME) $(TEST_PATH)
 
 # A gate prints its result: one summary line, the failures, and coverage.xml (no coverage table;
 # the per-file numbers are in coverage.xml). Coverage below the gate fails with one line.
@@ -189,6 +218,11 @@ test-characterisation: ## Run the golden-file pins of a modernisation only
 	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "characterisation$(NOT_QUARANTINE)"
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Characterisation tests passed$(END_BUILD_PRINT)"
 
+check-features: ## Check that each feature scenario is bound to a test (pytest-bdd)
+	@ [ ! -d $(TEST_PATH)/feature ] || { out=$$($(PYTEST) $(TEST_PATH)/feature -q -p no:cacheprovider \
+	  --generate-missing --feature $(TEST_PATH)/feature 2>&1) || { echo "$$out"; exit 1; }; \
+	  bad=$$(echo "$$out" | grep -E '^(Scenario "|ERROR )'); [ -z "$$bad" ] || { echo "$$bad"; exit 1; }; }
+
 test-fast: ## Developer lane: unit and feature tests, no slow ones, no coverage (CI still runs all)
 	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "(unit or feature) and not slow$(NOT_QUARANTINE)"
 
@@ -203,6 +237,16 @@ endif
 
 profile-tests: ## The 15 slowest unit and feature tests, by phase
 	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "$(UNIT_OR_FEATURE)" --durations=15 -vv
+
+# Never in a gate: the adversarial tester runs it, and its survivors are read, not counted.
+mutate-changed: ## Surviving mutants on the lines changed between BASE (default develop) and HEAD
+	@ uv run --with fermut==$(FERMUT_VERSION) python -m tests.mutate_changed $(BASE) $(HEAD)
+
+# Never in a gate either: an optional step of the adversarial tester.
+beartype-tests: ## Unit and feature tests with the package's type hints checked at run time (beartype)
+	@ uv run --with beartype==$(BEARTYPE_VERSION) python -c "import sys, pytest; \
+	  from beartype.claw import beartype_package; beartype_package('$(PACKAGE_NAME)'); \
+	  sys.exit(pytest.main(sys.argv[1:]))" -q $(TEST_PATH) -m "$(UNIT_OR_FEATURE)"
 
 <<UI_MAKE_TARGETS>>
 #-----------------------------------------------------------------------------
@@ -272,6 +316,103 @@ check-integrity: ## Check that no test, scenario, contract or gate was weakened 
 	@ python3 scripts/quality/check_test_integrity.py $(BASE)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) No test, scenario, contract or gate was weakened$(END_BUILD_PRINT)"
 
+.PHONY: check-records page-read records-rdf
+
+# The reading of the architecture page: `check-records` checks it, `page-read` writes it.
+PAGE_READ_BACK = openspec/architecture-read-back.txt
+
+check-records: quality-fetch ## Check the architecture record tables against their schema
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the architecture records$(END_BUILD_PRINT)"
+	@ uv run python scripts/quality/check_records.py architecture $(QUALITY_DIR)/architecture-records/records.yaml openspec/changes
+	@ uv run python scripts/quality/check_page.py architecture $(PAGE_READ_BACK)
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The architecture records pass$(END_BUILD_PRINT)"
+
+page-read: ## Record that a listed person read the architecture page (READER="<name>")
+	@ uv run python scripts/quality/check_page.py architecture $(PAGE_READ_BACK) --record "$(READER)"
+
+RECORDS_BASE ?= https://example.org/<<PROJECT_SLUG>>/architecture/
+records-rdf: check-records ## Render the architecture records as Turtle
+	@ mkdir -p build
+	@ uv run python scripts/quality/render_records.py architecture \
+	  $(QUALITY_DIR)/architecture-records/records.yaml $(RECORDS_BASE) build/architecture.ttl
+
+.PHONY: specs-project specs-absorb check-specs
+
+specs-project: ## Write openspec/specs/ from the use cases in architecture/use-cases/
+	@ python3 scripts/quality/project_specs.py architecture openspec
+
+specs-absorb: ## Bring an archived change into the use cases (CHANGE=<id>)
+	@ python3 scripts/quality/project_specs.py architecture openspec --absorb "$(CHANGE)"
+
+check-specs: ## Check that openspec/specs/ is the projection of the use cases
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the specs$(END_BUILD_PRINT)"
+	@ python3 scripts/quality/project_specs.py architecture openspec --check
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The specs match the use cases$(END_BUILD_PRINT)"
+
+.PHONY: check-fit records-flip
+
+check-fit: ## Check that a development change does not edit the architecture source (CHANGE=<id>)
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the fit of the change$(END_BUILD_PRINT)"
+	@ python3 scripts/quality/check_fit.py $(BASE) $(CHANGE)
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The change keeps to its kind$(END_BUILD_PRINT)"
+
+records-flip: ## Make the planned records of an archived change present (CHANGE=<id>)
+	@ python3 scripts/quality/flip_records.py "$(CHANGE)" architecture/modules/architecture/examples openspec/changes
+	@ [ ! -f scripts/quality/derive_importlinter.py ] || $(DERIVE) --if-generated
+
+.PHONY: generate-models check-models
+
+# A project's own generators and its ruff pass, run after the four below: one shell command that
+# writes into the folder $(1), for example into $(1)/neo4j/. Chain several with && \.
+define model-extra
+endef
+
+# Every generated file of the model, written into the folder $(1).
+define model-files
+uv run gen-pydantic $(PYDANTIC_FLAGS) $(MODEL_SCHEMA) > "$(1)/model.py" && \
+uv run gen-json-schema $(MODEL_SCHEMA) > "$(1)/schema.json" && \
+uv run gen-owl $(MODEL_SCHEMA) > "$(1)/owl.ttl" && \
+uv run gen-shacl $(MODEL_SCHEMA) > "$(1)/shacl.ttl" $(if $(strip $(call model-extra,$(1))),&& $(call model-extra,$(1)))
+endef
+
+# The new files are written aside and swapped in only when every generator passed.
+generate-models: ## Generate the model files into $(MODEL_DIR)/generated/ from $(MODEL_SCHEMA)
+	@ test -f "$(MODEL_SCHEMA)" || { echo "$(ICON_ERROR) no model schema: $(MODEL_SCHEMA)"; exit 2; }
+	@ tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && mkdir "$$tmp/generated" && \
+	  { $(call model-files,$$tmp/generated); } && mkdir -p "$(MODEL_DIR)" && \
+	  rm -rf "$(MODEL_DIR)/generated" && mv "$$tmp/generated" "$(MODEL_DIR)/generated"
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Model files written to $(MODEL_DIR)/generated/$(END_BUILD_PRINT)"
+
+check-models: ## Check that $(MODEL_DIR)/generated/ is what the generators give for $(MODEL_SCHEMA)
+	@ if [ ! -f "$(MODEL_SCHEMA)" ]; then \
+	    [ ! -d "$(MODEL_DIR)/generated" ] || { echo "$(ICON_ERROR) $(MODEL_DIR)/generated/ is there, but no model schema: $(MODEL_SCHEMA)"; exit 1; }; \
+	    echo "$(ICON_DONE) no model schema at $(MODEL_SCHEMA): nothing to check"; \
+	  elif [ ! -d "$(MODEL_DIR)/generated" ]; then \
+	    echo "$(ICON_DONE) no $(MODEL_DIR)/generated/: nothing to check (make generate-models writes it)"; \
+	  else \
+	    tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && mkdir "$$tmp/generated" && \
+	    { $(call model-files,$$tmp/generated); } && \
+	    { diff -rq -x __pycache__ "$(MODEL_DIR)/generated" "$$tmp/generated" || { echo "$(ICON_ERROR) the generated model files are stale: run make generate-models"; exit 1; }; } && \
+	    echo "$(ICON_DONE) The generated model files match the schema"; \
+	  fi
+
+.PHONY: check-profile
+
+check-profile: ## Check that the enforced checks are in CHECKS and the config floors hold (quality-profile.toml)
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the quality profile$(END_BUILD_PRINT)"
+	@ python3 scripts/quality/check_profile.py
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The profile is honoured$(END_BUILD_PRINT)"
+
+# On demand, never in CHECKS or ADVISORY: it needs the network and reports drift, it does not gate.
+# FAN=1 adds the component fan figures, RUBRIC=1 the gap rubric.
+.PHONY: check-setup
+SETUP_MANIFEST_URL ?= https://raw.githubusercontent.com/meaningfy-ws/skillery/releases/quality/setup-manifest.json
+
+check-setup: ## Report drift from the current scaffold (FAN=1 fan figures, RUBRIC=1 gap rubric); not a gate
+	@ tmp=$$(mktemp) && trap 'rm -f "$$tmp"' EXIT; \
+	curl -fsSL "$(SETUP_MANIFEST_URL)" -o "$$tmp" || { echo "$(ICON_ERROR) cannot download $(SETUP_MANIFEST_URL)"; exit 2; }; \
+	python3 scripts/quality/check_setup.py "$$tmp" . $(if $(FAN),--fan) $(if $(RUBRIC),--rubric)
+
 # --skip-agents-md leaves AGENTS.md and CLAUDE.md untouched.
 reindex: ## Re-index the code for GitNexus (the lead runs it at stage start and before the last commit)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Re-indexing the code$(END_BUILD_PRINT)"
@@ -285,7 +426,8 @@ reindex: ## Re-index the code for GitNexus (the lead runs it at stage start and 
 check-quality: lint typecheck check-architecture check-bindings check-semgrep check-layout check-makefile ## Static checks: lint, types, architecture, bindings, Semgrep, layout, Makefile
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) All quality checks passed$(END_BUILD_PRINT)"
 
-# The heavy gate runs here, not in CI (CI stays a light lint). Each check is its own target, so
+# The heavy gate runs here; CI runs only the light lint and, on pull requests, the checks of CHECKS
+# that artefacts.csv cites (`check-artefacts`). Each check is its own target, so
 # make runs them side by side: -j for the jobs, -O to keep each target's output together, -k to
 # report every failure instead of the first. Only `test` writes coverage.xml, test-results.xml and
 # .coverage; keep any other target that writes them (coverage-report) out of CHECKS, or run it
@@ -297,6 +439,14 @@ check-all: ## Full local gate: CHECKS block, ADVISORY reports (quality-profile.t
 	@ $(MAKE) -k -O -j$(JOBS) $(CHECKS)
 	@ $(if $(strip $(ADVISORY)),$(MAKE) -k -O -j$(JOBS) $(ADVISORY) || echo "$(ICON_WARNING) advisory checks failed: $(ADVISORY) (not blocking)")
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Full verification suite passed$(END_BUILD_PRINT)"
+
+.PHONY: check-artefacts
+
+# The list is made first, so a list that cannot be made fails the recipe instead of running nothing.
+check-artefacts: ## Run the checks of CHECKS that the artefact registry cites (CI runs this on pull requests)
+	@ lane=$$(python3 scripts/quality/artefact_checks.py architecture/modules/architecture/examples/artefacts.csv \
+	      scripts/quality/assurance-tiers.tsv $(CHECKS)) || exit $$?; \
+	  if [ -z "$$lane" ]; then echo "$(ICON_DONE) no artefact check to run"; else $(MAKE) -k -O $$lane; fi
 
 ci-quick: check-quality test-unit ## CI fast: quality + unit tests
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) CI quick checks passed$(END_BUILD_PRINT)"
@@ -356,7 +506,7 @@ install-antora: ## Install the Antora doc toolchain (npm) in docs/
 
 build-docs: ## Build the documentation site to docs/build/site/
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Building docs$(END_BUILD_PRINT)"
-	@ cd $(DOCS_DIR) && npx antora --fetch antora-playbook.local.yml
+	@ cd $(DOCS_DIR) && npx antora --fetch --log-failure-level=warn antora-playbook.local.yml
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Docs built at $(DOCS_SITE)$(END_BUILD_PRINT)"
 
 preview-docs: build-docs ## Build then serve docs at http://localhost:8080

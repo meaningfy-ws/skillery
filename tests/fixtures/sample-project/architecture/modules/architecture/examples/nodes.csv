@@ -1,0 +1,2 @@
+id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,environment
+DN-1,Application server,present,,Maria Ionescu,2026-12-21,reviewed,The deployment view shows the server.,production

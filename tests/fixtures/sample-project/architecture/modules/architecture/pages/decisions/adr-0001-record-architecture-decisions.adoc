@@ -1,0 +1,14 @@
+= ADR-0001: Record architecture decisions
+:navtitle: ADR-0001 Record decisions
+
+== Context
+
+The reasons behind the structure of the service are lost without a written record.
+
+== Decision
+
+Each significant decision gets one page under `pages/decisions/` and one row in `decisions.csv`.
+
+== Consequences
+
+A contributor finds why a choice was made, beside the documents it explains.

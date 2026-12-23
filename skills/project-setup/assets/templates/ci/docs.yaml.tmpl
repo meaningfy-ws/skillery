@@ -18,6 +18,7 @@ on:
     branches: [<<DEFAULT_BRANCH>>]
     paths:
       - "docs/**"
+      - "architecture/**"
       - "Makefile"
 
 permissions:
@@ -46,6 +47,9 @@ jobs:
           key: ${{ runner.os }}-npm-${{ hashFiles('Makefile') }}
           restore-keys: |
             ${{ runner.os }}-npm-
+
+      - name: Install the docs toolchain
+        run: make install-antora
 
       - name: Build docs
         run: make build-docs

@@ -41,17 +41,20 @@ boundary and the package document's price.
    is still presale; do **not** write a paid proposal yet (load `semantic-consulting-coach` for
    the boundary discipline). Capture the problem, the deciding persona, the measurable outcome and
    the constraints. State the success and failure criteria from the *Review profile* below,
-   adapted to this offer; draft at once and hand the criteria over with the draft.
-2. **Read the package.** Load `semantic-consulting-coach` and follow its reading protocol to find
-   the package that fits in the package document (pasted or a path). If no document is in hand,
-   name that and ask for it; never write from memory.
+   adapted to this offer; once step 2 has the package document, draft at once and hand the criteria
+   over with the draft.
+2. **Read the package.** Load `semantic-consulting-coach` and follow all seven steps of its reading
+   protocol (`commercial-offerings`), not only finding the package. Only when that gives no
+   document, and none is pasted or named, ask where the offerings live, or for the document itself,
+   and write no draft, not even one with gaps.
 3. **Frame its offer.** State what the package delivers, from its own fields (deliverable,
    duration, price and basis, what is out). Frame it answer-first as the offer that makes
    committing safe, not as open-ended discovery. If the package names a decision deliverable,
    `decision-package` defines it.
    External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
-4. **Settle the price.** The price and its basis come only from the package document. If a field
-   is missing, name the field and ask; never estimate a price. Run `estimation` only where the
+4. **Settle the price.** The price and its basis come only from the package document. No price
+   there: ask for it and stop, writing no draft, not even one with a gap. Another field missing:
+   name it and ask. Never estimate a price. Run `estimation` only where the
    basis needs effort: take back the effort, the assumptions and the exclusions; its number never
    replaces the document's price. A bespoke offer takes effort from `estimation` and the price
    from the owner, and the output is marked "no package". The SoW scope boundary and the
@@ -61,8 +64,18 @@ boundary and the package document's price.
    [`assets/sow-template.md`](assets/sow-template.md). Write the proposal in the executive
    voice (`executive-communication`);
    write the SoW as the contractual companion that pins scope, deliverables, price, and exclusions.
+   In both, every stage, duration, price, term and perk names its source (*Citing* in
+   `commercial-offerings`), one for each block, header line or clause that states one. A draft with
+   a field missing, such as the terms, still cites every fact it does use. A condition,
+   exclusion, assumption or input we add is marked "proposed, to confirm" and gets no source.
+   "General rule" is only what `engagement-lifecycle` says, in its words, nothing added. State no
+   figure or date the document does not state, not even a computed total.
 6. **Have it read.** Before hand-over, read `references/adversarial-reader.md` of `guardrails`:
    it holds the brief you start the adversarial reader with, against the review profile below.
+7. **Cite pass.** After the reader's revisions, apply step 7 of the protocol to the proposal and
+   SoW as they will be handed over, *Next steps* and every other free line included; an addition of
+   ours is marked "proposed, to confirm" instead. A count of the package's work needs a source too.
+   State the result in one line under the draft, outside it, and change nothing afterwards.
 
 ## Rules
 
