@@ -329,3 +329,9 @@ fact (D-27), so the two round 6 fails on it do not count and 4.1 holds six of si
 ## Not done
 
 - No run on a real package (DEC-16: outside this EPIC).
+
+## Acceptance of the change (close)
+
+**Shown:** `evidence/acceptance-report.md` in PR #903. **Verdict, the owner, 2026-12-23: accept.** In
+the owner's words: "I accept your reports and recommendations. I accept all." This includes moving
+OT-1 to OT-11 to their own roadmap row (D-28).

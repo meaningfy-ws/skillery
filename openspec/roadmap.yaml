@@ -125,7 +125,11 @@ initiatives:
     group: deferred-epics
     notes:
       - "2026-12-17 (owner): `template-split` and `vault-lifecycle-method` deferred. They, `reference-graph` and `invariant-trace` have no change folder."
+      - "2026-12-23 (owner): `commercial-opponents` returns as its own row, with the eleven opponent placeholders moved out of `commercial-portfolio` (its OT-1 to OT-11, D-28), so that EPIC can be archived."
     epics:
+      - id: commercial-opponents
+        summary: "An opponent for each of eleven phases that still have none: sales `research`, `meet`, `offer`, `pipeline`; contract `intake`, `draft`, `align`, `review`, `negotiate`, `sign`, `harvest`. Not shaped."
+        starts_after: []
       - id: reference-graph
         summary: "The skill reference graph, its acyclicity and coverage checks, and the anatomy view; then the undeclared mentions sorted and the checks made blocking. Kept from `dependency-lint` (dropped 2026-12-17; its gated PLAN is at `1ab93eaf`), with `reference-sorting` and `phase-coverage` folded in."
         starts_after: []
