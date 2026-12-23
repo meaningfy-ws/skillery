@@ -68,7 +68,7 @@
   claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
   transport: local (stdio)
   notes: '`command` and `args` in `.mcp.json`.'
-  why: code intelligence; the `team-lead` runs it at stage start and before the stage commit; the `implementer`/`code-reviewer` agents carry none
+  why: code intelligence; the impact check runs at planning, not at stage start or before the stage commit; the `implementer`/`code-reviewer` agents carry none
   hosting: local (npm)
 - name: Atlassian / Rovo
   kind: mcp-server

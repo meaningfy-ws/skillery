@@ -948,7 +948,7 @@ flowchart LR
 
 ## meaningfy-core
 
-Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, how to report a skill or agent problem to skillery, your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), and stating and checking how any work succeeds and fails (test-strategy).
+Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, how to report a skill or agent problem to skillery, your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration).
 
 | Skill / agent | Summary | purpose | area | subject | stage | maturity | type | Depends on / loads | Related |
 |---|---|---|---|---|---|---|---|---|---|
@@ -988,7 +988,7 @@ The advisory role: semantic-technologies coaching, the Decision Package, and exe
 
 ## meaningfy-sales
 
-The commercial role: proposal and offer writing, and estimation.
+The commercial role: proposal and offer writing, estimation, and the sales pipeline (daily operations and custody, accounts, qualification, conversations), with a proposal writer and a sales agent.
 
 | Skill / agent | Summary | purpose | area | subject | stage | maturity | type | Depends on / loads | Related |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1019,7 +1019,7 @@ The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contr
 
 ## meaningfy-building
 
-The delivery / developer role: the spine build loop (epic-planning, spec-stewardship, clarity-gate, BDD, code review), clean layered Python (cosmic-python), repo scaffolding (project-setup), CD/deploy (ci-cd-delivery), and the release lifecycle (meaningfy-release).
+The delivery / developer role: product discovery, the spine build loop (epic-planning, epic-delivery, portfolio review, session retrospective, spec-stewardship, clarity-gate, BDD, code review, stage check), clean layered Python (cosmic-python, design by contract), test-suite care and UI testing, repo scaffolding and assurance tiers (project-setup, assurance-profile), CD/deploy (ci-cd-delivery), and the release lifecycle (meaningfy-release).
 
 | Skill / agent | Summary | purpose | area | subject | stage | maturity | type | Depends on / loads | Related |
 |---|---|---|---|---|---|---|---|---|---|

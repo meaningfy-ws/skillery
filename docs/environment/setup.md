@@ -10,7 +10,7 @@ them. This page is the single source for what to install and how to wire a proje
 > step-by-step *how*: [`setup-claude.md`](setup-claude.md). You should not need to open
 > anything else to install the catalogue. (If you're *extending* the catalogue rather than
 > installing it, that's a different audience: start at
-> [`AGENTS.md` → How to maintain / extend](../../AGENTS.md#how-to-maintain--extend-the-catalogue).)
+> [`AGENTS.md` → Maintain](../../AGENTS.md#maintain).)
 
 ## 1. Install the Meaningfy bundles
 
@@ -70,8 +70,8 @@ It prints counts and skill names, never text. To install the bundles, follow
 
 ### Bundle requirements
 
-`meaningfy-building` requires `meaningfy-architecture`: install both. Other bundles need only
-`meaningfy-core`. The [catalogue map](../skill-inventory.md) lists every bundle's requirements.
+`meaningfy-building` requires `meaningfy-architecture`, and `meaningfy-sales` and `meaningfy-devops`
+require `meaningfy-consulting`: install both. Other bundles need only `meaningfy-core`. The [catalogue map](../skill-inventory.md) lists every bundle's requirements.
 
 ### Reasoning engines (for `formal-reasoning`, optional)
 
@@ -103,7 +103,7 @@ instead of restating them. Contributors read them; catalogue users need none of 
 |-----------|-----|--------|
 | `commit-commands` | Standardised commit / push / PR mechanics (`meaningfy-git-workflow` delegates here) | Claude marketplace `claude-plugins-official` |
 | `code-review` | Read-only PR review *run* (pairs with the `meaningfy-code-review` checklist skill) | Claude marketplace `claude-plugins-official` (see [`external-dependencies.md`](../development/external-dependencies.md)) |
-| `gitnexus-*` | Code intelligence; the `team-lead` runs it at stage start and before the stage commit; the `implementer` and `code-reviewer` wrappers carry none | external plugin + MCP server — see **MCP servers** below |
+| `gitnexus-*` | Code intelligence; the impact check runs at planning, not at stage start or before the stage commit; the `implementer` and `code-reviewer` wrappers carry none | external plugin + MCP server — see **MCP servers** below |
 | `context7` | Up-to-date library documentation via MCP | external MCP server — see **MCP servers** below |
 
 > **Drift warning:** the repo validator **cannot detect** when an external skill is renamed

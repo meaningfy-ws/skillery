@@ -18,7 +18,7 @@ Each step is one command or one link; run it, then move on.
 ```
 
 Keep the `#releases`: it is the only branch that holds released bundles. Without it the marketplace
-tracks `develop`, which has no bundles and unreleased work. To pin one release, use `#vX.Y.Z`
+tracks `develop`, which carries unreleased work. To pin one release, use `#vX.Y.Z`
 (releases after 3.3.0). See [`releasing.md`](../development/releasing.md).
 
 ## Step 3 — Install the bundle(s) for your role
@@ -33,7 +33,10 @@ Pick your role(s) from the table, then run the matching install command(s). Ever
 | `meaningfy-architecture` | …design systems or model a domain |
 | `meaningfy-consulting` | …do advisory work |
 | `meaningfy-sales` | …write proposals and offers, or estimate work (requires `meaningfy-consulting`; `/plugin install meaningfy-sales@meaningfy-skillery`). `proposal-writing` and `estimation` moved here from `meaningfy-consulting` |
+| `meaningfy-devops` | …operate servers and stacks (requires `meaningfy-consulting`; see [`devops-agents.md`](devops-agents.md) for its prerequisites) |
+| `meaningfy-legal` | …draft, revise or align contracts (needs a checkout of your contract repository) |
 | `vault-assistant` | …keep a personal Obsidian vault (workflow bundle; see [`vault-assistant.md`](vault-assistant.md) for its prerequisites) |
+| `meaningfy-navigator` | …want to see, while you work, which change you are on and which skills run (a mod, no skills; see [`navigator.md`](navigator.md)) |
 
 No package document ships with `meaningfy-consulting` or `meaningfy-sales`. With `meaningfy-sales`,
 after installing, write your offer catalogue from the
@@ -135,9 +138,10 @@ Run:
 /plugin
 ```
 Confirm `meaningfy-core` (and any other bundle you installed in Step 3) shows as **enabled**, and
-that each bundle loads exactly its own skills and agents (skills / agents): `meaningfy-core` 6 / 0,
-`meaningfy-consulting` 3 / 0, `meaningfy-sales` 2 / 1, `meaningfy-architecture` 4 / 2, `meaningfy-building` 9 / 3,
-`vault-assistant` 9 / 0 (`claude plugin details <bundle>` lists them). Then
+that each bundle loads exactly its own skills and agents (skills / agents): `meaningfy-core` 17 / 2,
+`meaningfy-consulting` 3 / 0, `meaningfy-sales` 7 / 2, `meaningfy-architecture` 6 / 2, `meaningfy-building` 18 / 8,
+`meaningfy-devops` 4 / 3, `meaningfy-legal` 1 / 1, `vault-assistant` 9 / 0, `meaningfy-navigator` 0 / 0
+(`claude plugin details <bundle>` lists them). Then
 confirm the spine registered by running `/opsx:propose` — it should prompt you for a change
 description rather than say the command is unknown.
 

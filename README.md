@@ -23,18 +23,22 @@ Bundles are organised by the **role (hat) you wear** — install `meaningfy-core
 
 - **Builders / developers** — clean, layered, well-tested Python driven through an AI build loop.
 - **Architects / modellers** — system design and the living conceptual (domain) model.
-- **Consultants** — advisory work: semantic-tech coaching, decision packages, proposals, estimation.
+- **Consultants** — advisory work: semantic-tech coaching, decision packages, executive communication.
+- **Sales people** — proposals, estimates and the sales pipeline.
+- **Operators** — servers and stacks as code, daily checks and incidents.
+- **Legal** — contracts in your own contract repository.
+- **Vault keepers** — a personal Obsidian vault.
 
 ## What's inside
 
-65 skills in **7 role bundles and 1 workflow bundle** — every skill and every agent lives in exactly one bundle (no duplication); the
+65 skills in **9 bundles: 7 role bundles, 1 workflow bundle and the `meaningfy-navigator` mod** — every skill and every agent lives in exactly one bundle (no duplication); the
 table below is bundle-level only. For the per-skill picture — purpose, which cross-cutting concern
 each one serves, and which skills depend on which — see
 [`docs/skill-inventory.md`](docs/skill-inventory.md) (a generated map + tables, not hand-maintained).
 
 | Bundle | Skills | Install if you… |
 |--------|--------|-----------------|
-| **meaningfy-core** | **technical-writing** *(workflow)* · **explanatory-writing** · **writing-antipatterns** · **meaningfy-voice** · **live-conversation** · **meaningfy-git-workflow** · **guardrails** · **skillery-feedback** · **rulebook** · **rule-learner** · **rule-steward** · **corpus-repository** · **test-strategy** · **test-driven-development** · **systematic-debugging** · **verification-before-completion** | …do anything (cross-cutting basics) |
+| **meaningfy-core** | **technical-writing** *(workflow)* · **explanatory-writing** · **writing-antipatterns** · **meaningfy-voice** · **live-conversation** · **meaningfy-git-workflow** · **guardrails** · **skillery-feedback** · **rulebook** · **rule-learner** · **rule-steward** · **corpus-repository** · **test-strategy** · **test-driven-development** · **systematic-debugging** · **verification-before-completion** · **skill-orchestration** | …do anything (cross-cutting basics) |
 | **meaningfy-consulting** | **semantic-consulting-coach** · **decision-package** · **executive-communication** | …do advisory work |
 | **meaningfy-sales** | **proposal-writing** · **estimation** · **sales-operations** *(workflow)* · **sales-pipeline-custody** · **sales-accounts** · **sales-qualification** · **sales-conversations** | …write proposals and offers, estimate work, run the daily sales grooming of the Odoo pipelines, qualify a deal, or prepare a meeting and its follow-up (agent setup: [`docs/environment/sales-agent.md`](docs/environment/sales-agent.md)); requires `meaningfy-consulting` |
 | **meaningfy-architecture** | **architecture** *(workflow)* · **conceptual-modelling** *(workflow)* · **modelling-conventions** · **linkml-engineering** · **formal-reasoning** · **living-specification** | …design systems or model a domain |
@@ -45,9 +49,9 @@ each one serves, and which skills depend on which — see
 | **vault-assistant** *(workflow)* | **vault-setup** · **vault-conventions** · **vault-project** · **vault-resume** · **vault-capture** · **vault-promote** · **vault-tidy** · **vault-planning** · **vault-daily** | …keep a personal Obsidian vault; needs a vault, the external `obsidian@obsidian-skills` plugin and the company memory (see [`docs/environment/vault-assistant.md`](docs/environment/vault-assistant.md)) |
 
 Thin **agent** wrappers live in [`agents/`](agents/) — they pin a model + tools and load the skills
-above, and ship with the bundle of their primary skill: `technical-writer` with
-**`meaningfy-core`**; `epic-planner`, `team-lead`, `implementer`, `code-reviewer` and
-`release-manager` with **`meaningfy-building`**; `system-architect` and `conceptual-modeller` with
+above, and ship with the bundle of their primary skill: `technical-writer` and `adversarial-reader`
+with **`meaningfy-core`**; `epic-planner`, `team-lead`, `implementer`, `code-reviewer`, `verifier`,
+`plan-attacker`, `gate-runner` and `release-manager` with **`meaningfy-building`**; `system-architect` and `conceptual-modeller` with
 **`meaningfy-architecture`**; `proposal-writer` and `sales-agent` with **`meaningfy-sales`**; `devops-engineer`, `ops-watch` and
 `infra-reviewer` with **`meaningfy-devops`**; `lawyer` with **`meaningfy-legal`**. `meaningfy-building` requires
 `meaningfy-architecture` (install both); every bundle's requirements are in the
@@ -232,7 +236,7 @@ skillery/
 ├── tools/ + tests/# the validator (make validate), the bundle renderer (make bundles)
 ├── bundles.yaml   # the one bundle definition: each skill and agent in exactly one bundle
 ├── bundles/       # GENERATED per-bundle plugin roots (committed copies; never hand-edit, run make bundles)
-└── .claude-plugin/# RENDERED marketplace (7 role bundles + 1 workflow bundle); make bundles — never hand-edit
+└── .claude-plugin/# RENDERED marketplace (7 role bundles, 1 workflow bundle, 1 mod bundle); make bundles — never hand-edit
 ```
 
 ## Contributing
