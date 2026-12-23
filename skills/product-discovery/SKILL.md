@@ -24,8 +24,9 @@ has it: "The data holds no such field. What should it say, and who fills it in?"
 
 ## Rules
 
-**The prototype invents nothing.** Each screen, field, action, name and value traces to what the
-user said or approved, or to the model's instances. A gap is a question.
+**The prototype invents nothing.** Each screen, field and action traces only to what the user said
+or approved; the model gives only the names and values of what they asked for. A gap is a question,
+and so is a model field they did not mention.
 
 ### 1. Talk, writing nothing
 
@@ -52,8 +53,8 @@ there and fill `prototype.json`, the one place that names the model.
 
 - Mock data is the model's example instances through the model step; never typed rows. A new case
   is a new instance, with the user's values; rerun the step.
-- A field no model class carries: ask before showing it. If wanted, show its label with no value
-  and list it in the seed.
+- A field the user did not mention, in the model or not: ask before showing it. If wanted and no
+  model class carries it, show its label with no value and list it in the seed.
 - The gates `typecheck`, `lint` and `e2e` pass without loosening `strict`, disabling a rule,
   skipping a test, typing `any` or editing their configuration. Playwright craft: `ui-testing`.
 - Each screen gets a row in `architecture/modules/architecture/examples/screens.csv`:
@@ -75,14 +76,15 @@ there and fill `prototype.json`, the one place that names the model.
 
 ### 4. On approval, only on their yes
 
-1. Rows to `planned`: `realised_by` `<id>`, `read_by` the user (on `architecture/readers.txt`, with
-   their agreement), `read_on` today, strength `reviewed`. Rerun the check. The archive makes them
-   `present`; the change that builds a screen edits no row.
+1. Show what each row records (screen row, use case text, ADR text) as `living-specification`'s
+   *Read-back* says. Only rows they say they read and agree with go to `planned`: `realised_by`
+   `<id>`, `read_by` the user (on `architecture/readers.txt`, with their agreement), `read_on`
+   today, strength `reviewed`; the rest stay `draft`. Rerun the check. The archive makes `planned`
+   rows `present`; the change that builds a screen edits no row.
 2. In `openspec/changes/<id>/evidence/decisions-log.md`, one line per file changed under
    `architecture/`: `DEC-<n> <full path>: <why>`; for `readers.txt` also the word `readers`.
 3. Commit the prototype; write `inputs/seeds/prototype.md` from
-   [the seed form](assets/prototype-seed.md). Derived records are read back as
-   `living-specification` says.
+   [the seed form](assets/prototype-seed.md). Read the seed back the same way.
 4. `Makefile` has `page-read`: ask the user to read the architecture page; run
    `make page-read READER="<name>"` only on their word that they did.
 5. Ask: delete `prototype/`, or keep it for a frontend EPIC?
