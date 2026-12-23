@@ -132,7 +132,7 @@ Impact, 2026-12-22, from grep, index stale:
   Steps: `test_one_status_vocabulary`: outside D-8's text, which stands once in the reference, neither
   file holds "accepted" or "proposed" in any case, nor "status line"; `SKILL.md` no larger than
   8,761 bytes. Red; edit.
-- [ ] 6.2 Fit the architecting gates to the scaffold · D-9 · DEC-9 · small 2
+- [x] 6.2 Fit the architecting gates to the scaffold · D-9 · DEC-9 · small 2
   Files: `skills/architecture/assets/workflows/architecting.workflow.json`,
   `mods/navigator/lib/phase.test.ts`, `mods/navigator/lib/shaping-workflows.test.ts`
   Steps: `toDomain` and the drivers test write the scaffold's paths; `artefacts.csv` passes neither

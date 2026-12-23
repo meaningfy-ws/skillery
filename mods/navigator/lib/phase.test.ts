@@ -371,8 +371,10 @@ test('Status line: epic-shaping shows its name and phase with no change id, also
 
 // ---------------------------------------------------------------- architecture, modelling, release (navigator-workflows D-1, D-3, D-4, D-5, D-6)
 const archIn = (...signals: Signal[]) => run(workflows(), read(null), skill('architecture', 3), ...signals)
-const toDomain = [write('docs/architecture/index.adoc', 3.5), write('docs/use-cases/use-case-catalogue.adoc', 4),
-  write('docs/architecture/c4-context.adoc', 5), write('docs/adr/ADR-0001-store.md', 6), write('architecture/model/core.yaml', 7)]
+const ARCH = 'architecture/modules/architecture' // the scaffold's own paths
+const toDomain = [write(`${ARCH}/examples/drivers.csv`, 3.5), write(`${ARCH}/examples/use-cases.csv`, 4),
+  write(`${ARCH}/pages/index.adoc`, 5), write(`${ARCH}/pages/decisions/adr-0001-record-architecture-decisions.adoc`, 6),
+  write('architecture/model/core.yaml', 7)]
 
 test('Architecture to modelling: architecture walks drivers to domain; Next step names conceptual-modelling', () => {
   assert.deepEqual(where(archIn()), ['architecting', null, 'drivers'])
@@ -387,15 +389,17 @@ test('Architecture to modelling: architecture walks drivers to domain; Next step
 test('Architecture: each phase gates on its own artefact, so decide waits for the ADR and the ADR leaves it', () => {
   const s = archIn(toDomain[0]!, toDomain[1]!, toDomain[2]!)
   assert.deepEqual([s.phase, s.gates.adr?.state === 'ok'], ['decide', false])
-  assert.equal(reduce(s, write('docs/use-cases/use-case-catalogue.adoc', 8)).phase, 'decide')
+  assert.equal(reduce(s, write(`${ARCH}/examples/use-cases.csv`, 8)).phase, 'decide')
   const done = reduce(s, toDomain[3]!)
   assert.deepEqual([done.phase, done.gates.adr?.state], ['domain', 'ok'])
 })
 
-test('Architecture: the drivers gate is the business context, not the use case catalogue', () => {
-  const s = archIn(write('docs/use-cases/use-case-catalogue.adoc', 4))
+test('Architecture: the drivers gate is the drivers table, and the registry passes neither it nor c4', () => {
+  const s = archIn(write(`${ARCH}/examples/use-cases.csv`, 4))
   assert.equal(s.gates.drivers?.state === 'ok', false)
   assert.equal(archIn(toDomain[0]!).gates.drivers?.state, 'ok')
+  const registry = archIn(write(`${ARCH}/examples/artefacts.csv`, 4))
+  assert.deepEqual([registry.phase, registry.gates.drivers?.state === 'ok', registry.gates.c4?.state === 'ok'], ['drivers', false, false])
 })
 
 test('Architecture: reloading architecture or spawning system-architect keeps the phase', () => {
