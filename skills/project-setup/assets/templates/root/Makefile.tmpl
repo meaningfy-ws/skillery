@@ -146,7 +146,7 @@ pre-commit: ## Run pre-commit hooks on all files
 #-----------------------------------------------------------------------------
 # Validation — non-mutating targets
 #-----------------------------------------------------------------------------
-.PHONY: validate-spine lint typecheck check-architecture test test-unit test-feature test-e2e test-integration
+.PHONY: validate-spine lint typecheck architecture-derive check-architecture test test-unit test-feature test-e2e test-integration
 .PHONY: check-port-contracts check-features test-characterisation test-fast test-changed profile-tests mutate-changed beartype-tests
 
 validate-spine: ## Validate the openspec/ spine (openspec validate --strict)
@@ -166,8 +166,16 @@ typecheck: ## Run mypy type checks
 	@ uv run mypy $(PACKAGE_NAME) tests
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Type checks passed$(END_BUILD_PRINT)"
 
+# .importlinter is derived from components.csv once a component has a package (hand-written until then).
+DERIVE = python3 scripts/quality/derive_importlinter.py \
+         architecture/modules/architecture/examples/components.csv $(PACKAGE_NAME) $(REPO_ROOT)/.importlinter
+
+architecture-derive: ## Write .importlinter from components.csv (OVERWRITE=1 replaces a hand-written one)
+	@ $(DERIVE) $(if $(filter-out 1,$(or $(OVERWRITE),0)),,--overwrite)
+
 check-architecture: ## Check architecture constraints with import-linter
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking architecture constraints$(END_BUILD_PRINT)"
+	@ $(DERIVE) --check
 	@ uv run lint-imports --config $(REPO_ROOT)/.importlinter
 	@ python3 scripts/quality/check_contracts.py $(REPO_ROOT)/.importlinter
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Architecture checks passed$(END_BUILD_PRINT)"
@@ -340,6 +348,7 @@ check-fit: ## Check that a development change does not edit the architecture sou
 
 records-flip: ## Make the planned records of an archived change present (CHANGE=<id>)
 	@ python3 scripts/quality/flip_records.py "$(CHANGE)" architecture/modules/architecture/examples openspec/changes
+	@ [ ! -f scripts/quality/derive_importlinter.py ] || $(DERIVE) --if-generated
 
 .PHONY: generate-models check-models
 
