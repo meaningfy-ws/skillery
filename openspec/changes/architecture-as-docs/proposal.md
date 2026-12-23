@@ -63,9 +63,9 @@ move the site, and reshape it. Delete or point to a skill before writing; genera
 |---|---|---|
 | `npx @fission-ai/openspec@2.4.2 validate --all --strict` | 26 of 81 pass | 81 of 81 |
 | `make check-records`, `make check-specs` | targets do not exist | both exit 0, with at least one `present` driver, decision, component and all 24 use cases |
-| Markdown pages under `docs/`, outside `docs/rules/` | 103 | 0 |
+| Markdown pages under `docs/`, outside `docs/rules/` and `usage-reports/` | 99 | 0 |
 | Strict Antora build in `make validate` | no Antora build | passes |
-| `opsx:` outside `openspec/changes/` and `CHANGELOG.md` | about 40 files | 0 |
+| Files in which the lint rule `no_opsx_commands` finds `/opsx:` (prose of skills, agents, docs, mods and the registers; matchers, fixtures and history exempt) | 23 | 0 |
 
 **Cold read.** A cold reader, given only the built site, answers each task from the home page in at
 most three pages:
@@ -160,9 +160,11 @@ none
 - `catalogue-architecture`: where use cases live and their two views; the architecture section; where open features live.
 - `catalogue-model`: the map's place and diagrams; the documentation register's paths.
 - `architecture-records`: skillery keeps its own records under the same check.
-- `distribution`, `external-dependency-register`, `drift-detection`: the OpenSpec pin.
-- `assurance-profile`, `ai-domain-model`, `catalogue-governance`, `quality-checks`: the command names.
-- The other specs among the 55: shortened, no rule changed.
+- `distribution`: the command names in skill bodies; the bundle's `audience` key.
+- `ai-domain-model`: the command names.
+- `catalogue-governance`: the top-level folders; devops without consulting; the command names.
+- `sales-method-ownership`: where use cases live.
+- The other specs among the 55: shortened in place, no rule changed; page paths repointed in place.
 
 ## Impact
 
