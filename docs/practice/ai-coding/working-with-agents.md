@@ -11,8 +11,8 @@ read this page for the picture.
 
 ## The short version
 
-You are the product manager and the owner. You set the direction, answer questions, sign off the
-scenarios and accept the EPIC. One agent, the **lead**, runs the work for you. It is the only agent
+You are the product manager and the owner. You set the direction, answer questions and accept the
+EPIC. One agent, the **lead**, runs the work for you. It is the only agent
 that talks to you. It briefs other agents for one job each, checks what they bring back, and
 commits. Agents check that the work is built right. You check that it is the right thing.
 
@@ -62,7 +62,6 @@ large loop on a small change.
 | When | You decide | The lead brings you |
 |---|---|---|
 | Shaping | The why, the appetite and the success measure; each key decision | Options with a recommendation, one plain sentence per term |
-| At the PLAN gate | Whether the scenarios say what you want (sign-off, once per EPIC) | The scenarios, in business language |
 | During a stage | Questions the PLAN did not answer; how to handle a gap in an external library | Options with a recommendation |
 | After the last stage | Whether the EPIC is accepted (the acceptance demo, when it delivers or changes a use case) | The use case, run against the success measure |
 | End of an iteration | What the validation review changes | Each EPIC and decision, against what happened |
@@ -70,8 +69,8 @@ large loop on a small change.
 When you say "choose what is best", the lead decides and records the choice as its own. You can
 overrule it later.
 
-The scenario sign-off (per EPIC) and the validation review are still **provisional**: their first real runs will
-confirm or reshape them
+The acceptance demo's first real run is recorded; the validation review is still **provisional**,
+until its first real run confirms or reshapes it
 ([`verification-validation.md`](../../../skills/epic-delivery/references/verification-validation.md)).
 
 ## Our libraries

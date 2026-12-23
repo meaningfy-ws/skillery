@@ -10,7 +10,7 @@ got, use it on the first try, and report what went wrong**. Everything here serv
 > ([`catalogue-governance`](../../openspec/specs/catalogue-governance/spec.md)).
 
 This document defines the method. The binding that mandates it is
-[`AGENTS.md` → Skills and agents development method](../../AGENTS.md#skills-and-agents-development-method);
+[`AGENTS.md` → Method](../../AGENTS.md#method);
 the structural references it routes to are listed in [§8](#8-where-things-live).
 
 This folder is the method's one home; it is not a skill, is in no bundle and is never installed:
@@ -129,7 +129,7 @@ policy fix a rule, its id and its enforcement home; a template fix the copied fi
 | 3 | **Shape the boundary** — name, the `## Boundary & Related Skills` body section, owned facts, description-as-trigger | Frontmatter and boundary-section draft; `ownership.yaml` entries | [`docs/development/agent-skills-spec.md`](agent-skills-spec.md) |
 | 4 | **Write it lean** — template, Quick Start with one worked example, "when not to use", details in `references/` | `skills/<name>/` | [`docs/development/skill-template.md`](skill-template.md), [`docs/development/creating-skills.md`](creating-skills.md) |
 | 5 | **Prove it** — one positive probe, one near-miss probe for the closest neighbour; baseline or before/after per principle 5; evals with `skill-creator` (used as is) or the hand-started workflow `.github/workflows/plugin-eval.yml` | `tests/trigger_probes.yaml` entries; baseline or before/after in the PR | [`tests/trigger_probes.yaml`](../../tests/trigger_probes.yaml) |
-| 6 | **Register and regenerate** — bundle (`bundles.yaml` + `make bundles`), the six facets, inventory, validate | Green `make validate` | [`AGENTS.md` → How to maintain](../../AGENTS.md#how-to-maintain--extend-the-catalogue) |
+| 6 | **Register and regenerate** — bundle (`bundles.yaml` + `make bundles`), the six facets, inventory, validate | Green `make validate` | [`AGENTS.md` → Maintain](../../AGENTS.md#maintain) |
 | 7 | **Document for the user** — README "I want to…" row if it is a new entry point; CHANGELOG line in user language ("you can now…", not "refactored…") | README, CHANGELOG | [`README.md`](../../README.md) |
 | 8 | **Ship** — conventional commit, PR, review; version only via the release flow | A release note users can read | [`skills/meaningfy-git-workflow`](../../skills/meaningfy-git-workflow), [`skills/meaningfy-release`](../../skills/meaningfy-release) |
 

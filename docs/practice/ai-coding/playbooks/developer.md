@@ -14,8 +14,8 @@ other agents, checks their work and commits. The picture is in
 - **Shaping session**: you decide the why, the appetite and the success measure, and each key
   decision the lead puts to you. See
   [`build-lifecycle.md`](../build-lifecycle.md#epic-tier-one-epic-at-a-time-the-sdlc-loop).
-- **At the PLAN gate**: you sign off the EPIC's scenarios, once. You re-sign only a scenario that
-  changes.
+- **At the PLAN gate**: there is no scenario sign-off; the traceability check, the clarity gate and
+  the acceptance demo validate the scenarios.
 - **During the stages**: you answer the questions the PLAN did not settle, and decide how to handle
   a gap in an external library. A gap in one of our own libraries is never worked around; the lead
   reports it upstream.
@@ -38,7 +38,7 @@ other agents, checks their work and commits. The picture is in
 - [`epic-delivery`](../../../../skills/epic-delivery/SKILL.md): sessions, the team, the loop,
   authority, our libraries.
 - [`epic-planning`](../../../../skills/epic-planning/SKILL.md): the EPIC and the PLAN you approve.
-- [`bdd-gherkin`](../../../../skills/bdd-gherkin/SKILL.md): the scenarios you sign off.
+- [`bdd-gherkin`](../../../../skills/bdd-gherkin/SKILL.md): the EPIC's scenarios.
 
 ## Your done
 
