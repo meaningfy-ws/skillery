@@ -2,9 +2,7 @@
 
 ## Purpose
 How the workflows navigator follows are defined: data files that name phases, owning skills, expected skills, gates and variants, shipped by the skill that owns each process and overridable per repository. Archived from the `navigator` change (2026-11-09).
-
 ## Requirements
-
 ### Requirement: Workflows are data that cite their owning skills
 A workflow file SHALL list phases, the owning skill of each phase, the skills expected to run, the
 gates and, where it applies, the review set per appetite, naming skills and agents only by name; it
@@ -507,3 +505,19 @@ still states the behaviour the change replaced (FC-3, DEC-12).
 - **WHEN** `docs-owed.md` lists a page as updated and the page still says a stage merge offers no
   fresh session after the change made it offer one
 - **THEN** the `write` phase's own `fails` line names that defect
+
+### Requirement: The file gates fit the scaffold
+In a scaffolded project the architecting gate `drivers` SHALL pass on a write of the drivers table, the
+gate `c4` on a write of the architecture page, and the modelling gate `examples` on a write of an
+instance file in the model's folder. A write of another record table SHALL pass none of the three.
+
+#### Scenario: The drivers table
+- **WHEN** an architecture session in phase `drivers` writes
+  `architecture/modules/architecture/examples/drivers.csv`
+- **THEN** the phase becomes `use-cases`
+
+#### Scenario: A record table is no model example
+- **WHEN** a modelling session in phase `generate` writes
+  `architecture/modules/architecture/examples/drivers.csv`
+- **THEN** the phase stays `generate`
+

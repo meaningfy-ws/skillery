@@ -1,5 +1,8 @@
-## ADDED Requirements
+# artefact-governance Specification
 
+## Purpose
+A project's architecture artefacts are listed in one registry, with who writes each, what derives it and which check guards it; the model's derived files are kept current, the architecture page has a checked read-back, and the scaffolded CI runs the enforced checks.
+## Requirements
 ### Requirement: One registry of a project's architecture artefacts
 The scaffold SHALL write `architecture/modules/architecture/examples/artefacts.csv`, one row per
 artefact: its path, its owner skill and the ids of the tier rows that check it, or the reason there is
@@ -101,7 +104,7 @@ other file; it SHALL refuse a name that is not on `architecture/readers.txt`.
 - **THEN** it prints one line, exits with a failure and writes nothing
 
 ### Requirement: The scaffolded CI runs the enforced architecture checks
-The scaffolded CI workflow SHALL have a job of its own that, on each pull request, runs every check that
+The scaffolded CI workflow SHALL have a job of its own that, on each pull request to the default branch, runs every check that
 the project's `CHECKS` holds and a registry row cites, and no other, against the pull request's target
 branch. It SHALL fail when the list cannot be made. The workflow SHALL name none of these checks itself.
 
@@ -122,3 +125,4 @@ decision SHALL keep its row and be named by its successor's `supersedes`.
 - **WHEN** `architecture` and its index page reference are searched, in any case, for accepted and
   proposed as a status
 - **THEN** none is found outside the one passage that maps them, in the reference
+
