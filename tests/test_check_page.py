@@ -6,6 +6,7 @@ import csv
 import re
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -164,6 +165,45 @@ def test_message(read):
     assert "a person on architecture/readers.txt" in output
     assert 'make page-read READER="<name>"' in output
     assert not re.search(r"sha256|[0-9a-f]{64}", output)
+
+
+def record_reading(arch: Path, reader: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, "-B", str(SCRIPT), str(arch), str(record(arch)), "--record", reader],
+                          capture_output=True, text=True)
+
+
+def files(folder: Path) -> dict[Path, bytes]:
+    return {path: path.read_bytes() for path in folder.rglob("*") if path.is_file()}
+
+
+def test_record_then_check_passes(tmp_path):
+    arch = make(tmp_path, row(), row("DR-2", "Small", status="planned", realised_by="c"))
+    fails(arch)
+    before = date.today()
+    result = record_reading(arch, "Ana")
+    assert (result.stdout, result.stderr, result.returncode) == ("", "", 0)
+    head = record(arch).read_text(encoding="utf-8").splitlines()[0]
+    assert head in {f"read-back: Ana · {day.isoformat()}" for day in (before, date.today())}
+    passes(arch)
+
+
+@pytest.mark.parametrize("case", ["unlisted", "empty", "no page"])
+def test_record_refuses(tmp_path, case):
+    arch = make(tmp_path, row())
+    if case == "no page":
+        (arch / PAGE).unlink()
+    result = record_reading(arch, {"unlisted": "epic-planner", "empty": "", "no page": "Ana"}[case])
+    assert (result.returncode, result.stderr, len(result.stdout.splitlines())) == (1, "", 1)
+    assert not record(arch).parent.exists()
+
+
+def test_record_leaves_architecture_alone(tmp_path):
+    arch = make(tmp_path, row())
+    before = files(tmp_path)
+    record_reading(arch, "Ana")
+    after = files(tmp_path)
+    assert after.pop(record(arch))
+    assert after == before
 
 
 @pytest.mark.parametrize("target", ["table", "record", "readers"])

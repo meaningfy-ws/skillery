@@ -66,7 +66,7 @@ Impact, 2026-12-22, from grep, index stale:
   Steps: INV-5's eight tests; `test_silent_cases` (no table, drafts only, no page); `test_what_does_not_void`
   (row order, an empty column, a draft row, prose); `test_message` (names the changed table and a
   person, no state); `test_not_utf8_exits_2`. Red; D-6.
-- [ ] 3.2 Record a reading · D-6 · DEC-11 · small 25
+- [x] 3.2 Record a reading · D-6 · DEC-11 · small 25
   Files: `Q/check_page.py`, `tests/test_check_page.py`
   Steps: `test_record_then_check_passes`; `test_record_refuses` (unlisted, empty, no page: exit 1, nothing
   written); `test_record_leaves_architecture_alone`. Red; D-6.

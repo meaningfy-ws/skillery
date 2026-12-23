@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Check that the architecture page was read against the records as they now are.
 
-    python3 scripts/quality/check_page.py ARCHITECTURE_DIR RECORD
+    python3 scripts/quality/check_page.py ARCHITECTURE_DIR RECORD [--record READER]
 
-RECORD holds `read-back: <reader> · <YYYY-MM-DD>`, then `<table> sha256:<state>` per record table
+With --record, a listed READER's reading of the page is written to RECORD, and nothing else. RECORD holds `read-back: <reader> · <YYYY-MM-DD>`, then `<table> sha256:<state>` per record table
 with a planned or present row, sorted. No such row: silent. It judges no prose of the page. Prints one
 line when the reading does not hold. Exit codes: 0 clean, 1 a failure, 2 a setup error (one line on
 stderr).
@@ -12,6 +12,7 @@ import hashlib
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 from check_records import EXAMPLES, PAGES, TABLES, SetupError, load_rows, unlisted_readers
@@ -83,12 +84,29 @@ def check(architecture: Path, record: Path) -> str | None:
     return failure("the records changed since the reading") if differing else None
 
 
+def record_reading(architecture: Path, record: Path, reader: str) -> str | None:
+    """Write `reader`'s reading of the folder as it now is; or the one line that refuses it."""
+    if not reader or unlisted_readers({"": [(1, {"read_by": reader}, 0)]}, architecture / "readers.txt"):
+        return f'architecture page: read-back: READER "{reader}" is not on architecture/readers.txt'
+    if not (architecture / PAGES / "index.adoc").is_file():
+        return "architecture page: read-back: the page is missing"
+    lines = [f"read-back: {reader} · {date.today().isoformat()}"]
+    lines += [f"{name} sha256:{state}" for name, state in sorted(states(architecture).items())]
+    try:
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    except OSError as error:
+        raise SetupError(f"cannot write {record}") from error
+    return None
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) != 3:
-        print(f"usage: {Path(argv[0]).name} ARCHITECTURE_DIR RECORD", file=sys.stderr)
+    if len(argv) != 3 and not (len(argv) == 5 and argv[3] == "--record"):
+        print(f"usage: {Path(argv[0]).name} ARCHITECTURE_DIR RECORD [--record READER]", file=sys.stderr)
         return 2
     try:
-        failure = check(Path(argv[1]), Path(argv[2]))
+        architecture, record = Path(argv[1]), Path(argv[2])
+        failure = record_reading(architecture, record, argv[4]) if len(argv) == 5 else check(architecture, record)
     except SetupError as error:
         print(f"{PREFIX}: {error}", file=sys.stderr)
         return 2
