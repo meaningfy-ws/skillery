@@ -1,11 +1,16 @@
-.PHONY: install validate validate-quiet lint test mods validate-spine prototype-static prototype-e2e fix-spec-links bundles skill-inventory roadmap branches worktree-setup artefact-overview
+.PHONY: build-docs install validatevalidate-quiet lint test mods validate-spine prototype-static prototype-e2e fix-spec-links bundles skill-inventory roadmap branches worktree-setup artefact-overview
 
 install:
 	python3 -m venv .venv && . .venv/bin/activate && pip install -q -r requirements-dev.txt -r requirements-quality.txt
 	npm ci --no-audit --no-fund
 
-# validate = the guardrail (CLI report) + the test suite (incl. negative tests)
-validate: lint test mods
+# validate = the guardrail (CLI report) + the test suite (incl. negative tests) + the strict docs build
+validate: lint test mods build-docs
+
+# build-docs = the documentation site in .gates/site/; strict, so a broken link or anchor fails (mkdocs.yml).
+# `mkdocs serve` previews it. Publishing is the release workflow's (docs/development/releasing.md).
+build-docs:
+	. .venv/bin/activate && NO_MKDOCS_2_WARNING=1 mkdocs build --quiet
 
 # validate-quiet = validate through the quiet gate: the full log goes to .gates/validate.log,
 # the terminal gets the verdict only.

@@ -52,6 +52,26 @@ convention on top of it.
 If the workflow fails, fix the cause on `main` and re-run it by hand (`workflow_dispatch`); it skips
 a version whose tag already exists.
 
+## The documentation site
+
+`docs/` is published as it is to <https://meaningfy-ws.github.io/skillery/>, one version per release,
+with a version switcher and `latest` on the newest release. The home page is the repository's
+`README.md`; a link to a file outside `docs/` leads to that file on GitHub at the released commit.
+`mkdocs.yml` holds the site config and no navigation: the folders give it.
+
+- **Publishing** is part of `releases.yml`: after a release, the `docs` job builds that release's
+  sources with [MkDocs](https://www.mkdocs.org/) and adds the version to the `gh-pages` branch with
+  [mike](https://github.com/jimporter/mike); the `pages` job deploys the branch. If either fails,
+  the release itself stands.
+- **Rebuild a version:** Actions → `releases` → *Run workflow* on `main`, with `docs_version` set to
+  `X.Y.Z`. It uses that release's pages with `main`'s site config; `latest` moves only for the newest
+  release. A release made before the site existed may fail the strict build on its own links.
+- **Locally:** `make build-docs` writes `.gates/site/`; `mkdocs serve` previews it. The build is strict (a
+  broken link or anchor fails) and is part of `make validate`.
+- **Repository settings, once:** Pages → *Build and deployment* → Source = **GitHub Actions**;
+  Environments → `github-pages` → allow deployment from the `main` branch (only the default branch,
+  `develop`, is allowed at first).
+
 ## Testing unreleased work
 
 Run `make bundles`, push a throwaway branch, install it with `#<branch>` in a scratch config, then delete

@@ -1,0 +1,6 @@
+# The documentation site (mkdocs.yml). MkDocs 2 drops the plugin and hook interface: stay on 1.x.
+mkdocs==1.6.1
+mkdocs-material==9.8.3
+mike==2.2.0
+# lists nested by two or three spaces, as the pages write them for GitHub
+mdx_truly_sane_lists==1.3
