@@ -73,8 +73,8 @@ def test_how_to_orders_the_move():
 
 
 def test_changelog_names_the_new_tables():
-    unreleased = _text(ROOT / "CHANGELOG.md").split("## [Unreleased]", 1)[1].split("\n## [", 1)[0]
-    line = next((ln for ln in unreleased.splitlines() if "`nodes.csv`" in ln), "")
+    since = _text(ROOT / "CHANGELOG.md").split("## [Unreleased]", 1)[1].split("\n## [4.6.0]", 1)[0]
+    line = next((ln for ln in since.splitlines() if "`nodes.csv`" in ln), "")
     for name in ("`stakeholders.csv`", "`risks.csv`", "`rules.csv`"):
         assert name in line, name
 

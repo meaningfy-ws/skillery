@@ -12,6 +12,21 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [5.0.0] - 2026-12-23
+
+**Upgrading from 4.6.** Four changes need your action. Read the entries below for the detail.
+
+- Project already scaffolded: to raise `QUALITY_VERSION` to `v5.0.0`, follow
+  [Move an existing project](docs/development/architecture-records.md#move-an-existing-project), then
+  [Switch on the checks](docs/development/architecture-records.md#switch-on-the-checks).
+- Scaffold run again on an existing project: the architecture page and the ADRs now live in
+  `architecture/`; move your text there and delete the old pages, by the same guide.
+- Roadmap: update the skills and the generator together, delete `docs/development/roadmap.md`, stop
+  passing `--format`, and remove a typed `branch` and any yaml `appetite` that the proposal also states.
+- Sales and consulting skills: write your offer catalogue and package documents
+  ([`sales-agent.md`](docs/environment/sales-agent.md)); without a price in the package document,
+  `proposal-writing` asks for it and writes no draft.
+
 ### Added
 
 - generated views of the architecture records (`project-setup`, `spec-stewardship`): `make architecture-derive` writes `.importlinter` from the `package` and `depends_on` cells of `components.csv`, the docs site gets one page per use case file, and seven record queries ship in `scripts/quality/` ([how-to](docs/development/architecture-records.md#4-query-the-records)). An existing project copies from the templates:
@@ -45,7 +60,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   - a project without the records layout (any project scaffolded by 4.6.0 or earlier) first follows [Move an existing project](docs/development/architecture-records.md#move-an-existing-project); one that has the layout follows the second list there;
   - both then [switch on the checks](docs/development/architecture-records.md#switch-on-the-checks): set `CHECKS` and `ADVISORY` to the lists the scaffold re-run prints, and copy the scripts, targets and CI job `artefacts`.
 
-  `make check-setup` does not compare targets, `CHECKS` or the CI workflow, so follow the lists. Until this change is released, a fresh scaffold's `artefacts` job is red.
+  `make check-setup` does not compare targets, `CHECKS` or the CI workflow, so follow the lists.
 - **Breaking for a roadmap:** `make roadmap` and `skillery-roadmap` write one page, `docs/development/roadmap.html`, and the `--format` option is gone. Update both the skills and the generator, and delete `docs/development/roadmap.md`. A branch cut before this that merges `develop` gets a modify/delete conflict on that file: run `git rm docs/development/roadmap.md`, then `git commit`. An EPIC entry may no longer type `branch` (it is derived). A size under `## Appetite` is now read without bold, so a yaml `appetite` beside it becomes "typed twice": remove the yaml one.
 - roadmap: a row and the archive log show the proposal's `# EPIC:` title, and the yaml `summary` only where there is none; `summary` is now optional. Move anything only a shaped EPIC's summary says to its initiative's `notes`.
 - the model moves to `architecture/model/`; `MODEL_DIR=model` keeps it in place.
