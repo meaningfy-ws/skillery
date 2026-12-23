@@ -39,7 +39,15 @@ used; with none, the page SHALL show no size (DEC-5; design D-4; `roadmap-dates`
 - **WHEN** a proposal's appetite starts with `LARGE` in backticks and the yaml has none
 - **THEN** the page shows `LARGE` for the EPIC
 
+## REMOVED Requirements
+
 ### Requirement: The roadmap page is generated and kept fresh
+**Reason**: the Markdown page and its two scenarios about a Gantt on GitHub are gone (`roadmap-dates` DEC-9).
+**Migration**: replaced by "The roadmap is one generated page, kept fresh".
+
+## ADDED Requirements
+
+### Requirement: The roadmap is one generated page, kept fresh
 `make roadmap` SHALL write one page, `docs/development/roadmap.html`, from the file and the change
 folders. Per initiative it SHALL show the notes as readable text and the EPICs under the shared priority
 groups, each with its wave, position, appetite, `starts_after`, derived branch and text. It SHALL hold one
@@ -75,8 +83,6 @@ same bytes for the same tree; `make test` SHALL fail when the committed page dif
 #### Scenario: @manual The diagrams are drawn in a browser
 - **WHEN** the owner opens `docs/development/roadmap.html` from a checkout in a browser with a network
 - **THEN** the dependency graph and the Gantt are drawn as diagrams
-
-## ADDED Requirements
 
 ### Requirement: The Gantt is sized by appetite and stages
 Each EPIC of the file SHALL have one bar in its initiative's section of the Gantt. Its length SHALL be its
