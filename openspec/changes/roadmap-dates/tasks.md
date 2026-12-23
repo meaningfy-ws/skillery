@@ -68,7 +68,7 @@ Impact by grep (GitNexus holds no function of this package): `view` ← `render`
   `skills/epic-delivery/references/stage-loop.md` (step 6)
   Steps: the stale and the fresh page case on the HTML page, the message in the singular; a `roadmap.md`
   changed after the gates is refused.
-- [ ] 2.3 Hand-over check: one page · D-7 · D-9 · DEC-9 · small 2
+- [x] 2.3 Hand-over check: one page · D-7 · D-9 · DEC-9 · small 2
   Files: `skills/epic-delivery/scripts/check-handover.py`, `tests/test_check_handover_pr.py`
   Steps: the note with the HTML page is clean; with `roadmap.md` beside it, reported, in the singular.
 - [ ] 2.4 Point the docs to the HTML page · D-7 · DEC-9 · small 0

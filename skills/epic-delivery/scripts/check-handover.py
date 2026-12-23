@@ -20,8 +20,8 @@ from pathlib import Path
 
 HEADINGS = ["Done", "Decided since the PLAN", "Open", "Next", "Prompt"]
 LOG = "evidence/decisions-log.md"
-# The pages `make roadmap` regenerates from the note go in the note's commit (stage loop, merge-ready.sh).
-ROADMAP_PAGES = {"docs/development/roadmap.md", "docs/development/roadmap.html"}
+# The page `make roadmap` regenerates from the note goes in the note's commit (stage loop, merge-ready.sh).
+ROADMAP_PAGE = "docs/development/roadmap.html"
 
 
 # `## Open` lists blockers only: what the stage's own merge resolves, or a pointer to a tasks.md todo, is none.
@@ -180,8 +180,8 @@ def check_pr(pr: int, repo: str) -> tuple[PrChange, list[str]]:
         changed = sorted(f["filename"] for f in commit["files"])
     except (ValueError, KeyError, TypeError) as err:
         raise OSError(f"unexpected GitHub answer: {err}") from err
-    if [f for f in changed if f not in ROADMAP_PAGES] != [f"{base}/handover.md"]:
-        problems.append(f"head commit changes {changed}, not only {base}/handover.md and the roadmap pages")
+    if [f for f in changed if f != ROADMAP_PAGE] != [f"{base}/handover.md"]:
+        problems.append(f"head commit changes {changed}, not only {base}/handover.md and the roadmap page")
     return found, problems
 
 
