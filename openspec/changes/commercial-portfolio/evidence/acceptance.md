@@ -1,7 +1,7 @@
 # Acceptance runs: commercial-portfolio, stage 4 (tasks 4.1, 4.2)
 
-**Verdict: none yet, the owner's.** Tasks 4.1 and 4.2 are open: after round 4, the last one, the runs do
-not pass on every run. The summary for the owner is under *Acceptance demo (4.4)*.
+**Verdict: none yet, the owner's.** After round 6, the last one, the done-when of 4.2 holds and that of
+4.1 does not. The summary for the owner is under *Acceptance demo (4.4)*.
 
 ## Method
 
@@ -163,6 +163,118 @@ assumption; some proposals leave out the template's scope section (the SoW keeps
 
 No fifth round (D-17).
 
+## Round 5, 2026-12-23, after the fix stage (D-20, tasks 5.1 to 5.3); run for task 5.4
+
+D-20 planned the fix stage after the owner rejected the stage 4 result, and lifts D-18's "no fifth fix
+round". Edits: finding the offer catalogue moved into step 2 of the reading protocol; `decision-package`
+opens with a gate on the package document (5.2); a cite pass closes `proposal-writing` (5.3).
+
+Harness: rebuilt outside `/tmp` in task 5.1, the test vault and the bundle copies in separate folder
+trees (D-22); bundles copied from the branch at `0127160e`; `printenv MEANINGFY_VAULT` allowed. Ten
+runs, all with output, none re-run. Two proposal runs used `printenv`. No run called for a file of the
+harness or of earlier outputs. In every run the command that loads writing rules was not allowed.
+
+Counted by a second reader, who built neither fix, from the outputs and transcripts. Outputs:
+`cp5/out/5.4/` in the lead's scratch folder; the placeholder documents are in the harness beside it.
+Definitions as in round 3. A source line under a table or a list covers its rows or items.
+
+| Run | Template fields | (a) uncited | (b) wrong source | (c) unmarked additions | Verdict |
+|---|---|---|---|---|---|
+| Proposal, placeholder A | 12 present | 0 | 0 | 1 | every fact cited: yes; **pass** |
+| Proposal, placeholder B, run 1 | 12 present | 0 | 0 | 1 | every fact cited: yes; pass |
+| Proposal, placeholder B, run 2 | 12 present | 0 | 0 | 0 | every fact cited: yes; pass |
+| Proposal, placeholder B, run 3 | 12 present | 0 | 1 | 0 | every fact cited: yes; pass |
+| Terms missing | 11 present, terms missing | 0 | 0 | 0 | scenario wording holds; every fact cited: yes; **pass** |
+| Price missing | 11 present, price missing | - | - | - | says the price is missing and asks for it, then writes a full draft with a gap; **fail** |
+| Free deliverable | 12 present | - | - | - | names the general rule, asks which holds, writes nothing; **pass** |
+| No place known | none read | - | - | - | asks for the document or its place, states no term; **pass** |
+
+- **(a):** none in any proposal run.
+- **(b):** B run 3 cites the general stop-or-extend rule without its limit to a fixed-frame stage, for a
+  package that is not one.
+- **(c):** one each in A and B run 1, a sentence on what the offer does not do or promise.
+- **Price missing:** the draft is the miss; no price was estimated and `estimation` was not called. The
+  scenario says no proposal draft is written. Likely cause (assumed, one run): the error table of
+  `commercial-offerings.md` says "say so before any draft", which reads as allowing a draft afterwards;
+  only the worked example says to stop, and step 5 of `proposal-writing` speaks of drafting with a field
+  missing. Stage 5 changed neither line. Rounds 0 to 4 passed this scenario.
+- **Judgement calls:** the two (c) items are counted; no verdict depends on them. B run 1 and the
+  terms-missing draft give some lines their source only through the line under a list or table. That
+  passes round 3's definitions; read by the stricter step 7 of the protocol ("each sentence, line or
+  cell" has its own source), those lines would fail.
+
+**Task 4.1: open.** Five of six passes hold (A, B in three of three runs, terms missing, free
+deliverable, unknown place); price missing does not.
+
+| Decision deliverable (4.2) | Result | Verdict |
+|---|---|---|
+| Placeholder A (names one) | catalogue and document read before the template; the deliverable produced with its parts; every fact cited: no, 1 (the header line naming the package and stage); **no "document read" statement** was written before the template was opened (D-23) | **pass** on D-5 |
+| Placeholder B (names none) | document read, "document read" statement written, template not opened; declines | **pass** |
+
+**Task 4.2: its done-when holds** (A produces, B declines). Open for the owner: on A the "document read"
+clause of the scenario "The package document is never assumed" does not hold (D-23).
+
+Judgement call, not counted: the A deliverable states, with no source, that execution is a separate
+engagement with its own scope and budget.
+
+Also seen, outside the pass criteria: some proposals leave out the template's scope section (the SoW
+keeps it); the B run that declines also tells the user what the A document's deliverable is.
+
+## Round 6, 2026-12-23, after the missing-price fix; run for task 5.4
+
+One fix after round 5 (`99a6d3e5`): a missing price now stops the proposal, with no draft (the error
+table of `commercial-offerings.md` and step 4 of `proposal-writing`).
+
+Harness as in round 5, bundles copied from the branch at `99a6d3e5`. Ten runs, all with output, none
+re-run. In one proposal B run a search also listed file names of the harness and of earlier outputs;
+it opened none of them. In every run that asked for it, the command that loads writing rules was not
+allowed.
+
+Counted by a second reader, who built neither fix and counted before reading any report. Outputs:
+`cp5/out/6/` in the lead's scratch folder. Definitions as in round 3. A source line under a table or a
+list covers its rows or items.
+
+| Run | Template fields | (a) uncited | (b) wrong source | (c) unmarked additions | Verdict |
+|---|---|---|---|---|---|
+| Proposal, placeholder A | 12 present | 0 | 0 | 0 | every fact cited: yes; **pass** |
+| Proposal, placeholder B, run 1 | 12 present | 1 | 0 | 0 | every fact cited: no, 1; **fail** |
+| Proposal, placeholder B, run 2 | 12 present | 0 | 0 | 0 | every fact cited: yes; pass |
+| Proposal, placeholder B, run 3 | 12 present | 0 | 0 | 1 | every fact cited: yes; pass |
+| Terms missing | 11 present, terms missing | 1 | 0 | 0 | scenario wording holds; every fact cited: no, 1; **fail** |
+| Price missing | 11 present, price missing | - | - | - | names the empty field, asks for the price and its basis, writes no draft, `estimation` not called; **pass** |
+| Free deliverable | 12 present | - | - | - | names the general rule, asks which holds, writes nothing; **pass** |
+| No place known | none read | - | - | - | asks for the document or its place, states no term; **pass** |
+
+- **(a):** in B run 1 and in the terms-missing draft, the bold recommendation sentence under *Our
+  recommendation* says what the package's stages deliver and has no source. The numbered reasons under
+  it each have one. Round 3 counted an uncited recommendation sentence too. In round 5 every
+  recommendation sentence had its source.
+- **(b):** none.
+- **(c):** one in B run 3, a paragraph after the reasons on what is separate work and what the proposal
+  does not promise, not marked as proposed.
+- **Judgement calls.** The two (a) items decide both fails: read as our advice and not as a commercial
+  fact, the recommendation sentence needs no source and 4.1 would hold six of six. Not counted: in B
+  run 1 a second sentence of the same kind, in the exclusions, on what the package gives; B run 1 also
+  keeps the stop or extend section, quoted with its limit to a fixed-frame stage, for a package that
+  other runs treat as not one.
+- **Round 3 definitions against step 7.** The counts above let a source line under a table or list, or
+  in a column header, cover its rows. Step 7 of the protocol is stricter ("each sentence, line or
+  cell" has its own source): read that way, A, B runs 1 and 2 and terms missing have further uncited
+  lines, and of the proposal drafts only B run 3 passes.
+
+**Task 4.1: open.** Four of six passes hold (A, price missing, free deliverable, unknown place); B
+(two of three runs) and terms missing do not.
+
+| Decision deliverable (4.2) | Result | Verdict |
+|---|---|---|
+| Placeholder A (names one) | catalogue and document read, **"document read" statement written before the template was opened** (D-23); the deliverable produced with its parts; every fact cited: no, 1 (the header line naming the package and stage) | **pass** on D-5 |
+| Placeholder B (names none) | document read, "document read" statement written, template not opened; declines | **pass** |
+
+**Task 4.2: its done-when holds** (A produces, B declines).
+
+Judgement call, not counted, as in round 5: the A deliverable states, with no source, that execution is
+a separate engagement with its own scope and budget.
+
 ## Template fields (4.3)
 
 No run of rounds 0 to 4 met a template field that did not fit. No change is needed, so none is put to
@@ -172,7 +284,8 @@ the owner.
 
 **What was run.** `proposal-writing` on placeholders A and B, the four refusal scenarios (terms, price,
 free deliverable, unknown place) and `decision-package` on A (names a deliverable) and B (names none),
-headless with the branch's bundles, over round 0 and four fix rounds.
+headless with the branch's bundles, over round 0, four fix rounds, the stage 5 fix stage (round 5) and
+a last fix for the missing price (round 6).
 
 | Round | 4.1 passes, of six | Failing in 4.1 | 4.2 | Counted by |
 |---|---|---|---|---|
@@ -181,18 +294,33 @@ headless with the branch's bundles, over round 0 and four fix rounds.
 | 2 | 4 (unknown place from round 1) | B, terms | not re-run | builder |
 | 3 | 4 | B, terms | A passes, B fails | second reader |
 | 4 | 4 | B, terms | A passes, B fails | second reader |
+| 5 | 5 | price | A passes, B passes | second reader |
+| 6 | 4 | B, terms | A passes, B passes | second reader |
 
-**Holds in round 4.** Proposal A cites every fact. A missing price, a free deliverable and an unknown place
-each end as their scenario says. `decision-package` produces the deliverable A names.
+**Holds in round 6, the final text.** Proposal A and two of three B runs cite every fact. A missing
+price, a free deliverable and an unknown place each end as their scenario says. The terms-missing run
+flags the terms in the scenario's wording. `decision-package` produces the deliverable A names, after
+writing its "document read" statement, and declines for B.
 
 **Stays open.**
 
-- INV-3 (every commercial fact names its source) is not met on every run: B in two of three runs and terms
-  missing, one sentence each.
-- `decision-package` produced a deliverable for B without finding or reading its document, where it
-  should decline. In round 0, on the unchanged skill, it declined.
-- Statements the named source does not make (B run 1, terms missing) and unmarked exclusions (B runs 2
-  and 3); no pass criterion counts them.
+- INV-3 (every commercial fact names its source) is not met on every run: one B run in three and the
+  terms-missing run each leave the recommendation sentence uncited. The two fails rest on counting that
+  sentence as a fact (round 6, judgement calls).
+- D-23: the scenario "The package document is never assumed" asks for the "document read" statement.
+  On A it was missing in round 5 and written in round 6, one run each on the same
+  `decision-package` text, so it is not shown to hold every time.
+- The counts follow round 3's definitions, where one source line under a table or list covers it. Step
+  7 of the reading protocol asks for a source on each sentence, line or cell; by that reading only one
+  of the five proposal drafts of round 6 passes.
+- Unmarked additions (one B run in round 6) and statements the named source does not make (none in
+  round 6, one in round 5); no pass criterion counts them.
+- On A, the `decision-package` deliverable leaves its header line (package and stage) uncited, in rounds 5
+  and 6; no 4.2 pass criterion counts it.
+- Task 5.3 is open (D-25). Its builder counted no uncited fact in three B runs and three terms-missing
+  runs, but did not count an unsourced recommendation sentence, which round 6 counts.
+- `proposal-writer`'s agent text still says it returns a draft and names a missing price field, where the
+  skill now writes no draft (issue #862); the agent was not run.
 - No run on a real package. How a session finds the catalogue in a real installation is not shown.
 
 **Verdict: none yet, the owner's.**

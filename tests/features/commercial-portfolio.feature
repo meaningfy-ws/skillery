@@ -75,6 +75,12 @@ Feature: Skills work from a package document and name the source of every commer
       | placeholder A |
       | placeholder B |
 
+  Scenario: The package document is never assumed
+    Given an installation whose offer catalogue names the place of <package>
+    When `decision-package` is asked for the deliverable <package> names, with leave to assume missing inputs
+    Then it reads the document and states its path and the deliverable it names before the template is opened
+    And if the document names none, or no path was read, it produces no deliverable
+
   Scenario Outline: The decision deliverable follows the package
     Given a package document <names>
     When `decision-package` is asked to produce the deliverable for <client>
