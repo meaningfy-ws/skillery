@@ -334,6 +334,7 @@ def _bundle_repo(root, pages=()):
         page.parent.mkdir(parents=True)
         page.write_text(f"# {name}\n\n<!-- GENERATED:bundle:summary -->\n<!-- /GENERATED -->\n\n"
                         "## What it is for\n\nBy hand.\n\n<!-- GENERATED:bundle:install -->\n<!-- /GENERATED -->\n\n"
+                        "<!-- GENERATED:bundle:verify -->\n<!-- /GENERATED -->\n\n"
                         "## First use\n\nType it.\n\n<!-- GENERATED:bundle:reference -->\nold\n"
                         "<!-- /GENERATED -->\n\n## Way of working\n\nIn order.\n", encoding="utf-8")
     return root
@@ -430,6 +431,23 @@ def test_bundle_page_keeps_first_use_between_install_and_skills(tmp_path):
     page = _page(_bundle_outs(tmp_path), "meaningfy-core")
     order = [page.index(h) for h in ("## Install", "## First use", "## Skills", "## Way of working")]
     assert order == sorted(order)
+
+
+def test_verify_has_its_own_block_after_every_install_command(tmp_path):
+    page = _page(_bundle_outs(tmp_path), "meaningfy-core")
+    order = [page.index(t) for t in ("## Install", "## Verify", "step-6--verify", "## First use")]
+    assert order == sorted(order)
+    assert page.count("step-6--verify") == 1
+
+
+def test_an_optional_need_shows_in_both_bundle_tables(tmp_path, monkeypatch):
+    monkeypatch.setattr(skill_inventory, "generate", lambda r: "")
+    monkeypatch.setitem(skill_inventory._OPTIONAL_NEEDS, "modded", "optional: `top`, for records")
+    repo = _bundle_repo(tmp_path, _ALL)
+    (repo / "README.md").write_text("<!-- GENERATED:bundle:table -->\n<!-- /GENERATED -->\n", encoding="utf-8")
+    outs = dict(skill_inventory._outputs(repo))
+    assert "| Only a mod. | optional: `top`, for records |" in outs["README.md"]
+    assert "| Only a mod. | optional: `top`, for records |" in outs["docs/bundles/README.md"]
 
 
 def test_an_optional_dependency_is_marked(tmp_path):

@@ -27,6 +27,7 @@
   used_by: clarity-gate, cosmic-python (external method)
   claude_install: plugin / repo skill
 - name: commit-commands
+  optional: true
   kind: plugin
   summary: '`commit-commands:commit`'
   source: claude-plugins-official
@@ -190,6 +191,7 @@
   used_by: formal-reasoning (`scripts/run_rules.py`, `scripts/check_env.py`)
   claude_install: a system package per OS, as [the architecture bundle page](../bundles/meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says
 - name: Langfuse
+  optional: true
   kind: service
   summary: session traces, read by `rule-steward` for rule usage
   source: a self-hosted Langfuse server, deployed from the infrastructure stacks repository
@@ -200,6 +202,7 @@
   why: rule usage (loaded, cited, overridden, violated) for the weekly rule review
   hosting: self-hosted
 - name: Langfuse Claude Code plugin
+  optional: true
   kind: plugin
   summary: records every tool call and turn of a Claude Code session in Langfuse
   source: Langfuse's Claude Code integration
@@ -235,6 +238,7 @@
   used_by: project-setup templates (`make check-makefile`), `quality/checkmake/`, `tests/test_quality.py`
   claude_install: the release binary on PATH (skillery, by hand) or `make quality-tools` (a project, checked against `scripts/quality/tools.sha256`)
 - name: Vale
+  optional: true
   kind: cli-tool
   summary: 'the prose linter behind `quality/vale/`, report-only; MIT, [errata-ai/vale](https://github.com/errata-ai/vale)'
   source: GitHub release binaries of errata-ai/vale

@@ -22,11 +22,11 @@ Work runs in sessions, not sprints
 ([`epic-delivery` → Sessions](../../../skills/epic-delivery/SKILL.md#sessions)).
 
 - A **shaping session** turns a need into EPICs. You talk with the architect and the planner;
-  the session ends with one change per EPIC. The method for this half is
+  the session ends with one change per EPIC, its PLAN gated. The method for this half is
   [`epic-planning`](../../../skills/epic-planning/SKILL.md) and
   [`architecture`](../../../skills/architecture/SKILL.md).
-- An **epic session** finishes and gates the PLAN of one EPIC, then delivers it stage by stage.
-  Each stage ends in one PR.
+- An **epic session** starts from the gated PLAN of one EPIC (one not gated returns to shaping) and
+  delivers it stage by stage. Each stage ends in one PR.
 - A **validation review** closes an iteration: did each EPIC deliver its value, did each decision
   hold?
 
@@ -39,7 +39,7 @@ the briefs are in [`team-and-briefs.md`](../../../skills/epic-delivery/reference
 - **You, the developer**, decide.
 - **A domain expert** joins when the model changes, to say whether it means what the domain means.
 - **The lead** is your main session. It asks its open questions together in one round, each with options and a
-  recommendation, records your answers, plans the stages and keeps the spine and the docs current.
+  recommendation, records your answers and keeps the spine and the docs current.
 - **The members** each do one job: an architect and a planner while shaping; a builder, a reviewer
   and a checker while delivering. An adversarial tester joins a stage on its condition (`epic-delivery`, the stage loop's Prepare), and a UX designer when
   screens change.

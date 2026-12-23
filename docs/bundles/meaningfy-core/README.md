@@ -36,15 +36,26 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 
 ### External dependencies
 
+#### Required
+
 | Dependency | What it is | Install |
 |---|---|---|
-| **commit-commands** | `commit-commands:commit` | plugin command |
-| **Langfuse** | session traces, read by `rule-steward` for rule usage | set `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` on the machine (see `docs/environment/setup.md`) |
-| **Langfuse Claude Code plugin** | records every tool call and turn of a Claude Code session in Langfuse | install the plugin and point it at the Langfuse server with the same keys |
-| **Vale** | the prose linter behind `quality/vale/`, report-only; MIT, [errata-ai/vale](https://github.com/errata-ai/vale) | the release binary on PATH, then `vale sync --config <ini>` for the styles `quality/vale/external.json` pins |
 | **wondel-ai-skills/meaningfy-core** | technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes` |
 
-Then verify the install: [`setup.md`, Step 6](../../environment/setup.md#step-6--verify).
+#### Optional
+
+| Dependency | What it is | Install |
+|---|---|---|
+| **commit-commands** (optional) | `commit-commands:commit` | plugin command |
+| **Langfuse** (optional) | session traces, read by `rule-steward` for rule usage | set `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` on the machine (see `docs/environment/setup.md`) |
+| **Langfuse Claude Code plugin** (optional) | records every tool call and turn of a Claude Code session in Langfuse | install the plugin and point it at the Langfuse server with the same keys |
+| **Vale** (optional) | the prose linter behind `quality/vale/`, report-only; MIT, [errata-ai/vale](https://github.com/errata-ai/vale) | the release binary on PATH, then `vale sync --config <ini>` for the styles `quality/vale/external.json` pins |
+<!-- /GENERATED -->
+
+<!-- GENERATED:bundle:verify -->
+## Verify
+
+After every command above, verify the install: [`setup.md`, Step 6](../../environment/setup.md#step-6--verify).
 <!-- /GENERATED -->
 
 ## First use

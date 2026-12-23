@@ -50,7 +50,13 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 | **wondel-ai-skills/meaningfy-consulting** | strategy and management skills from Meaningfy's fork of wondelai/skills, routed by skill-orchestration | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill good-strategy-bad-strategy high-output-management --agent claude-code --global --yes` |
 | **wondel-ai-skills/meaningfy-core** | technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes` |
 
-Then verify the install: [`setup.md`, Step 6](../../environment/setup.md#step-6--verify).
+Google Workspace and Odoo serve the sales agent; [writing your first proposal](#write-your-first-proposal) needs no Odoo connection.
+<!-- /GENERATED -->
+
+<!-- GENERATED:bundle:verify -->
+## Verify
+
+After every command above, verify the install: [`setup.md`, Step 6](../../environment/setup.md#step-6--verify).
 <!-- /GENERATED -->
 
 ## Write your first proposal
@@ -81,7 +87,7 @@ Requires `meaningfy-consulting`. The sales agent needs Odoo and its config ([set
 ## First use
 
 1. Set up the prerequisites and write your `sales-config.yaml` and offer catalogue, as [setting up the sales agent](sales-agent.md#useful-only-with-its-prerequisites) lists.
-2. Run one close day by hand, read-only first: start Costel and say "close day".
+2. Run one close day by hand: start Costel and say "close day". It writes to Odoo and may make mail drafts and calendar holds without guests; each is logged in the run note with its old value, so it can be reversed, and nothing is sent or deleted.
 
    ```
    claude --agent meaningfy-sales:sales-agent
@@ -131,8 +137,17 @@ A **typed only** skill runs when you type its name; the agent never starts it on
 ## Way of working
 
 - **Every day**: [`sales-agent`](../../../agents/sales-agent.md) runs [`sales-operations`](../../../skills/sales-operations/SKILL.md) and keeps the pipelines through [`sales-pipeline-custody`](../../../skills/sales-pipeline-custody/SKILL.md); you decide and send ([your day and your week](sales-agent.md#your-day-and-your-week)).
-- **Per deal**: [`sales-accounts`](../../../skills/sales-accounts/SKILL.md) says who they are, [`sales-qualification`](../../../skills/sales-qualification/SKILL.md) how good the deal is, and [`sales-conversations`](../../../skills/sales-conversations/SKILL.md) prepares the meeting and its follow-up.
-- **The offer**: [`proposal-writer`](../../../agents/proposal-writer.md) writes it with [`proposal-writing`](../../../skills/proposal-writing/SKILL.md), taking effort from [`estimation`](../../../skills/estimation/SKILL.md) where the package's pricing basis needs it, you ask for a check or the offer is bespoke.
-- **After the yes**: contracts are drafted with the [legal bundle](../meaningfy-legal/README.md).
+
+### From lead to contract
+
+Type each sentence in a Claude Code session, with your own names and facts. Presale is the only free stage: anything that produces a deliverable is sold. Steps 1 to 3 and 6 need Odoo.
+
+1. **Record the person.** Type `Add Anna Schmidt, head of data at Acme Pharma, whom we met at the data summit.` You get the contact, found or added after a search of Odoo, or a decision card when the match is not clear. A name with nothing agreed stays a lead; a meeting held or agreed, a reply that shows interest or an agreed follow-up makes it an opportunity ([`sales-accounts`](../../../skills/sales-accounts/SKILL.md), [`sales-pipeline-custody`](../../../skills/sales-pipeline-custody/SKILL.md)).
+2. **Qualify.** Type `research this lead`, or `Score the Acme Data deal; we had the discovery call yesterday.` You get the dossier in the Odoo opportunity: each MEDDPICC element sourced or open, the five Ps score and the next step ([`sales-qualification`](../../../skills/sales-qualification/SKILL.md)).
+3. **Meet.** Type `Prepare tomorrow's call with the head of data at Acme Pharma.` You get a one-screen plan as an internal note on the deal. Afterwards give your call notes; a follow-up is drafted the same day in Gmail, never sent ([`sales-conversations`](../../../skills/sales-conversations/SKILL.md)).
+4. **Decide the next move.** Tell [`semantic-consulting-coach`](../../../skills/semantic-consulting-coach/SKILL.md) what was said and ask whether to stop, go deeper or propose the paid stage. The choice is de-prioritise, deepen discovery or introduce the paid stage; a client who already knows what they want built goes direct to build, separately scoped.
+5. **Offer.** [Write the proposal](#write-your-first-proposal). You get the draft, or the questions it needs answered first; you send it.
+6. **Record the yes or no.** In the run note, write `Owner: Acme Data is won` (or lost). The next run applies it ([answering the agent](sales-agent.md#answering-the-agent)).
+7. **Contract.** With the [legal bundle](../meaningfy-legal/README.md) installed, start `claude --agent meaningfy-legal:lawyer` in your contract repository and say what was agreed and with whom. Tolic asks in one round for what the documents do not answer, then drafts on a branch; signing and sending stay yours.
 
 **Runbook and playbooks:** [the sales runbook](../../practice/ai-sales/sales-runbook.md), [the sales Definition of Done](../../practice/ai-sales/sales-dod.md), the [Sales/Presales playbook](../../practice/ai-sales/playbooks/sales-presales.md) and the [Semantic Layer services](../../practice/ai-sales/semantic-layer-services.md) we can sell. How this bundle chains with the others is in [working across bundles](../../practice/README.md).

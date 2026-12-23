@@ -755,9 +755,19 @@ def render_bundle_summary(bundle: dict) -> str:
 
 # What a bundle page's install block says beyond the register, keyed by bundle.
 _INSTALL_NOTES = {
-    "meaningfy-architecture": "Keeping decision records needs a repository scaffolded by `project-setup`, which is "
-                              "in [`meaningfy-building`](../meaningfy-building/README.md): install it too for that.",
+    "meaningfy-sales": "Google Workspace and Odoo serve the sales agent; "
+                       "[writing your first proposal](#write-your-first-proposal) needs no Odoo connection.",
 }
+# What a bundle can use without requiring it, shown in both bundle tables.
+_OPTIONAL_NEEDS = {"meaningfy-architecture": "optional: `meaningfy-building`, to keep decision records"}
+
+
+def _needs(name: str, bundle: dict) -> str:
+    optional = _OPTIONAL_NEEDS.get(name)
+    required = _codes(bundle["requires"])
+    if not optional:
+        return required
+    return f"{required}; {optional}" if bundle["requires"] else optional
 
 
 def _dep_name(entry: dict) -> str:
@@ -788,8 +798,13 @@ def render_bundle_install(name: str, bundles: dict[str, dict], marketplace: str,
         out += _table(["Dependency", "What it is", "Install"], _dependency_rows(inherited))
     if note := _INSTALL_NOTES.get(name):
         out += [note, ""]
-    out += ["Then verify the install: [`setup.md`, Step 6](../../environment/setup.md#step-6--verify).", ""]
     return "\n".join(out)
+
+
+def render_bundle_verify() -> str:
+    """Its own block, placed after the page's last install command."""
+    return ("## Verify\n\nAfter every command above, verify the install: "
+            "[`setup.md`, Step 6](../../environment/setup.md#step-6--verify).\n")
 
 
 def _dependency_rows(dependencies: list[dict]) -> list[list[str]]:
@@ -839,7 +854,7 @@ def render_bundle_reference(bundle: dict, skills: dict[str, dict], agents: dict[
 
 
 def render_chooser(bundles: dict[str, dict], entries: list[dict]) -> str:
-    rows = [[f"[`{n}`]({n}/README.md)", f"{b['description'].rstrip('.')}.", _codes(b["requires"]),
+    rows = [[f"[`{n}`]({n}/README.md)", f"{b['description'].rstrip('.')}.", _needs(n, b),
              ", ".join(map(_dep_name, _bundle_dependencies(b, entries))) or "—"]
             for n, b in bundles.items()]
     return "\n".join([
@@ -861,7 +876,7 @@ def render_bundle_table(bundles: dict[str, dict], skills: dict[str, dict]) -> st
         return " · ".join(names) or ", ".join(f"the `{m}` mod" for m in bundle["mods"]) or "—"
 
     rows = [[f"[**{n}**]({BUNDLES_DIR}/{n}/README.md)", holds(b), f"{b['description'].rstrip('.')}.",
-             _codes(b["requires"])] for n, b in bundles.items()]
+             _needs(n, b)] for n, b in bundles.items()]
     return "\n".join(_table(["Bundle", "Skills", "What it holds", "Also needs"], rows))
 
 
@@ -922,7 +937,7 @@ def render_sales_setup(repo: Path) -> dict[str, str]:
 
 def _bundle_skeleton(name: str) -> str:
     return f"# {name}\n\n" + "\n".join(
-        f"<!-- GENERATED:bundle:{key} -->\n<!-- /GENERATED -->\n" for key in ("summary", "install", "reference"))
+        f"<!-- GENERATED:bundle:{key} -->\n<!-- /GENERATED -->\n" for key in ("summary", "install", "verify", "reference"))
 
 
 def _bundle_outputs(repo: Path) -> list[tuple[str, str]]:
@@ -942,6 +957,7 @@ def _bundle_outputs(repo: Path) -> list[tuple[str, str]]:
         outs.append((rel, _splice_bundle_page(rel, text, {
             "summary": render_bundle_summary(bundle),
             "install": render_bundle_install(name, bundles, marketplace, entries),
+            "verify": render_bundle_verify(),
             "reference": render_bundle_reference(bundle, skills, agents, workflows[name])})))
     for rel, key, render_block in (
             ("README.md", "table", lambda: render_bundle_table(bundles, skills)),
