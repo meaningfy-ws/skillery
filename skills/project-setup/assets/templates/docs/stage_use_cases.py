@@ -3,7 +3,8 @@
 Run by the Antora collector (docs/antora.yml) as
 ``python3 docs/stage_use_cases.py <use-cases.csv> <repo root> <out>``: each distinct ``file`` of
 the table becomes one page under ``<out>``, listed in ``nav-use-cases.adoc``. ``<out>`` is recreated.
-Exit 0; 1 on a bad table; 2 on an unreadable input or a failed write.
+Exit 0; 1 on a bad table, a linked use case file or an ``<out>`` outside the repository;
+2 on an unreadable input or a failed write.
 """
 from __future__ import annotations
 
@@ -38,7 +39,10 @@ def select(table: str, root: Path) -> tuple[dict[str, Path], list[str]]:
         if not form:
             problems.append(f"{where} not architecture/use-cases/<folder>/spec.md")
         elif (root / file).is_file():
-            files[form[1]] = root / file
+            if (root / file).resolve() == root.resolve() / file:
+                files[form[1]] = root / file
+            else:  # a link would publish another file, such as .env
+                problems.append(f"{where} {file} is or lies under a symbolic link")
         elif record["status"] == "present":
             problems.append(f"{where} no file {file}")
     return dict(sorted(files.items())), problems
@@ -66,6 +70,8 @@ def main(argv: list[str]) -> int:
         print(f"stage-use-cases: cannot read {table}", file=sys.stderr)
         return 2
     files, problems = select(text, root) if text else ({}, [])
+    if root.resolve() not in out.resolve().parents:  # `out` is deleted and rewritten
+        problems.append(f"stage-use-cases: {out} is not inside {root.resolve()}")
     if problems:
         print("\n".join(problems), file=sys.stderr)
         return 1

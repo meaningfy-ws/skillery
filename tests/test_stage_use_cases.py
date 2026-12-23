@@ -57,7 +57,7 @@ def pages(out: Path) -> dict[str, bytes]:
 
 
 def test_pages_and_navigation(tmp_path):
-    repo, out = tmp_path / "repo", tmp_path / "out"
+    repo, out = tmp_path / "repo", tmp_path / "repo/build/use-cases"
     seed(repo, [row("UC-W2", "present", spec("ship-order")), row("UC-W1", "present", spec("place-order")),
                 row("UC-B1.1", "present", spec("place-order"))], ("place-order", "ship-order"))
 
@@ -73,7 +73,7 @@ def test_pages_and_navigation(tmp_path):
 
 @pytest.mark.parametrize("rows", [None, []], ids=["table-absent", "header-only"])
 def test_no_rows(tmp_path, rows):
-    repo, out = tmp_path / "repo", tmp_path / "out"
+    repo, out = tmp_path / "repo", tmp_path / "repo/build/use-cases"
     seed(repo, rows)
 
     done = run(repo, out)
@@ -91,7 +91,7 @@ def test_no_rows(tmp_path, rows):
     ([row("UC-W1", "present", spec("a")).replace(",", ";")], HEADER.replace(",", ";"), "use-cases.csv: header: id: "),
 ], ids=["other-form", "parent-folder", "nested-parent", "missing-present", "semicolons"])
 def test_refusals(tmp_path, rows, header, line):
-    repo, out = tmp_path / "repo", tmp_path / "out"
+    repo, out = tmp_path / "repo", tmp_path / "repo/build/use-cases"
     seed(repo, rows, header=header)
 
     done = run(repo, out)
@@ -103,7 +103,7 @@ def test_refusals(tmp_path, rows, header, line):
 
 
 def test_refusals_not_utf8(tmp_path):
-    repo, out = tmp_path / "repo", tmp_path / "out"
+    repo, out = tmp_path / "repo", tmp_path / "repo/build/use-cases"
     seed(repo, ["UC-W1,café,present,,,,,,,"], encoding="latin-1")
 
     done = run(repo, out)
@@ -114,7 +114,7 @@ def test_refusals_not_utf8(tmp_path):
 
 
 def test_byte_order_mark_is_read(tmp_path):
-    repo, out = tmp_path / "repo", tmp_path / "out"
+    repo, out = tmp_path / "repo", tmp_path / "repo/build/use-cases"
     seed(repo, [row("UC-W1", "present", spec("a"))], ("a",), encoding="utf-8-sig")
 
     done = run(repo, out)
@@ -125,7 +125,7 @@ def test_byte_order_mark_is_read(tmp_path):
 
 @pytest.mark.parametrize("status", ["planned", "draft"])
 def test_planned_file_missing_is_skipped(tmp_path, status):
-    repo, out = tmp_path / "repo", tmp_path / "out"
+    repo, out = tmp_path / "repo", tmp_path / "repo/build/use-cases"
     seed(repo, [row("UC-W1", "present", spec("a")), row("UC-W2", status, spec("later"))], ("a",))
 
     done = run(repo, out)
@@ -147,9 +147,10 @@ STATE = st.tuples(
 def test_pages_match_the_table(first, second):
     """INV-3: whatever the last build left, `<out>` holds one page per distinct existing file."""
     with tempfile.TemporaryDirectory() as folder:
-        out = Path(folder) / "out"
-        for number, (rows, present_files) in enumerate((first, second)):
-            repo = Path(folder) / f"repo{number}"
+        repo = Path(folder) / "repo"
+        out = repo / "build/use-cases"
+        for rows, present_files in (first, second):
+            shutil.rmtree(repo / "architecture", ignore_errors=True)  # `out` keeps the last state
             # a present row always has its file: a missing one is a refusal, tested above
             files = present_files | {name for name, status in rows if status == "present"}
             seed(repo, [row(f"UC-W{i}", status, spec(name)) for i, (name, status) in enumerate(rows)],
@@ -160,6 +161,49 @@ def test_pages_match_the_table(first, second):
             assert done.returncode == 0, done.stderr
             expected = sorted({name for name, _ in rows if name in files})
             assert sorted(pages(out)) == [f"{name}.adoc" for name in expected]
+
+
+# ---- nothing outside the use case folder is published or written -----------------
+
+SECRET = b"TOKEN=not-for-the-site\n"
+
+
+@pytest.mark.parametrize(("link", "target"), [
+    ("architecture/use-cases/a/spec.md", "../outside/spec.md"),
+    ("architecture/use-cases/a", "../outside"),
+    ("architecture/use-cases", "../outside-tree"),
+    ("architecture/use-cases/a/spec.md", ".env"),
+], ids=["file-out-of-repo", "folder-out-of-repo", "use-cases-out-of-repo", "secret-in-repo"])
+def test_symlink_is_not_published(tmp_path, link, target):
+    repo, out = tmp_path / "repo", tmp_path / "repo/build/use-cases"
+    seed(repo, [row("UC-W1", "present", spec("a"))])
+    for secret in (tmp_path / "outside/spec.md", tmp_path / "outside-tree/a/spec.md", repo / ".env"):
+        secret.parent.mkdir(parents=True, exist_ok=True)
+        secret.write_bytes(SECRET)
+    source = tmp_path / target[3:] if target.startswith("../") else repo / target
+    (repo / link).parent.mkdir(parents=True, exist_ok=True)
+    (repo / link).symlink_to(source)
+
+    done = run(repo, out)
+
+    assert SECRET not in pages(out).values()
+    assert done.returncode == 1, done.stderr
+    assert spec("a") in done.stderr
+
+
+def test_symlinked_build_folder_is_left_alone(tmp_path):
+    """The collector writes to build/use-cases: a `build` link must not move that out of the repo."""
+    repo, outside = tmp_path / "repo", tmp_path / "outside"
+    seed(repo, [row("UC-W1", "present", spec("a"))], ("a",))
+    (outside / "use-cases").mkdir(parents=True)
+    (outside / "use-cases/keep.txt").write_text("keep", encoding="utf-8")
+    (repo / "build").symlink_to(outside)
+
+    done = run(repo, repo / "build/use-cases")
+
+    assert (outside / "use-cases/keep.txt").exists()
+    assert sorted(path.name for path in (outside / "use-cases").iterdir()) == ["keep.txt"]
+    assert done.returncode == 1, done.stderr
 
 
 # ---- the templates state what the site cannot render (D-9) ---------------------
