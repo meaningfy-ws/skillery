@@ -23,3 +23,4 @@
 - D-11 (stage 1) · `origin/develop` merged into the branch, not rebased · the incoming change is large and the branch is already pushed · undo: rebase before the stage merge
 - D-12 (stage 1) · the task gate is the edited test file plus `make lint`; the full gates are `make validate` and `make validate-spine` · `AGENTS.md` names no *Checks* block · undo: name them there
 - D-13 (stage 1) · merge under `local-gates` with `gh pr merge --admin`, without waiting for CI · rule P-0009, which overrides "merge only on green CI" (#415) · undo: revert the merge commit
+- D-14 (stage 1) · task 1.5 also adds the skill's row in `skill-orchestration` and its entry in use case UC-W18; the six facets sit in the skill's frontmatter, so `facets.yaml` is unchanged · `make lint` requires both and the PLAN named neither · undo: revert the two lines

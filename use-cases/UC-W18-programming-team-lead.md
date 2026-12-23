@@ -17,6 +17,7 @@ served_by:
   - release-manager
   - technical-writer
   skills:
+  - development-style
   - product-discovery
   - epic-planning
   - epic-delivery

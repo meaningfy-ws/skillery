@@ -24,7 +24,7 @@ a root folder.
   low-code moments: second EPIC, first dependant, first deployment), planned phases stop,
   `## Boundary & Related Skills`; `make bundles`, `make skill-inventory`.
   Keep: no phase rule restated; no platform or medium knowledge. Done when: `make bundles` passes.
-- [ ] 1.5 Add ownership and trigger probes · DEC-8 · small 0
+- [x] 1.5 Add ownership and trigger probes · DEC-8 · small 0
   Files: `tests/ownership.yaml`, `tests/trigger_probes.yaml`
   Steps: capability `development-styles`; one positive probe and near misses for `product-discovery`
   and `assurance-profile`.
