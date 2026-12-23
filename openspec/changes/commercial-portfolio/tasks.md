@@ -122,24 +122,7 @@ The owner rejected the stage 4 result (D-20). The pass rules of 4.1, 4.2 and D-9
 
 ## Open todos
 
-DEFERRED 2026-12-22 by owner decision: the `none_yet` opponent placeholders stay in this EPIC, outside stages 3 and 4. Resumes when the owner asks for opponents (assumed). Each todo: name the phase's opponent in place of `none_yet`. Until all are done, this change is not archived (RISK-10).
-
-In `skills/sales-operations/assets/workflows/sales.workflow.json`:
-
-- [ ] OT-1 phase `research`
-- [ ] OT-2 phase `meet`
-- [ ] OT-3 phase `offer`
-- [ ] OT-4 phase `pipeline`
-
-In `skills/contract-practice/assets/workflows/contract.workflow.json`:
-
-- [ ] OT-5 phase `intake`
-- [ ] OT-6 phase `draft`
-- [ ] OT-7 phase `align`
-- [ ] OT-8 phase `review`
-- [ ] OT-9 phase `negotiate`
-- [ ] OT-10 phase `sign`
-- [ ] OT-11 phase `harvest`
+Moved on 2026-12-23 (D-28): OT-1 to OT-11, the `none_yet` opponent placeholders, are now the roadmap row `commercial-opponents`.
 
 ## Roadmap
 
