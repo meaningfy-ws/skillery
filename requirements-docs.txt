@@ -1,0 +1,45 @@
+# The documentation site (mkdocs.yml). The whole set is pinned, dependencies included: the release
+# job that installs it holds a token that can push.
+# To move a version, edit the direct pin and re-resolve:
+#   uv pip compile <the five direct pins> --universal --python-version 3.11
+
+# direct. MkDocs 2 drops the plugin and hook interface: stay on 1.x.
+mkdocs==1.6.1
+mkdocs-material==9.8.3
+mike==2.2.0
+# lists nested by two or three spaces, as the pages write them for GitHub
+mdx_truly_sane_lists==1.3
+# Material's fences and slugs, named by mkdocs.yml
+pymdown-extensions==14.0.1; python_full_version >= "3.11.5"
+pymdown-extensions==12.3; python_full_version < "3.11.5"
+
+# their dependencies
+babel==2.19.0
+backrefs==8.3.3
+certifi==2026.11.20
+charset-normalizer==3.5.3
+click==8.5.1
+colorama==0.4.6
+ghp-import==2.1.0
+idna==3.22
+inversion==1.0.1
+jinja2==3.1.6
+markdown==3.11.4
+markupsafe==3.0.4
+mergedeep==1.3.4
+mkdocs-get-deps==0.2.2
+mkdocs-material-extensions==1.3.1
+packaging==26.4
+paginate==0.5.7
+pathspec==1.1.1
+platformdirs==4.16.0
+pygments==2.21.1
+pyparsing==3.3.4
+python-dateutil==4.0.0
+pyyaml==6.0.5
+pyyaml-env-tag==1.1
+requests==2.34.2
+tzdata==2026.6
+urllib3==2.8.1
+verspec==0.2.1
+watchdog==7.1.1

@@ -196,9 +196,8 @@ Change the catalogue itself: add or fix a skill, an agent or a bundle.
 | [`openspec/specs/catalogue-governance/`](openspec/specs/catalogue-governance/spec.md) | the governance contract the validator enforces | you need the rule behind a `make validate` failure |
 | `docs/practice/engineering-standards/` | [testing standard](docs/practice/engineering-standards/testing-standard.md), [project structure](docs/practice/engineering-standards/project-structure.md), [coding prompt](docs/practice/engineering-standards/coding-prompt.md) — these **narrate**; the operational rules are the [code-principles catalogue](skills/cosmic-python/references/principles-and-anti-patterns.md) | you want the full engineering standards |
 
-> **Coming:** the durable docs (`engineering-standards/`, `philosophy/`, architecture/ADRs) will be
-> published to **GitHub Pages** via AsciiDoc + Antora — skillery applying its own documentation
-> standard to itself. Tracked in [`docs/future-features.md`](docs/future-features.md).
+> The `docs/` pages are also published per release at <https://meaningfy-ws.github.io/skillery/>
+> ([how](docs/development/releasing.md#the-documentation-site)).
 
 ## Repository structure
 
