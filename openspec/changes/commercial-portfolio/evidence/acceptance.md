@@ -315,6 +315,13 @@ writing its "document read" statement, and declines for B.
   of the five proposal drafts of round 6 passes.
 - Unmarked additions (one B run in round 6) and statements the named source does not make (none in
   round 6, one in round 5); no pass criterion counts them.
+- On A, the `decision-package` deliverable leaves its header line (package and stage) uncited, in rounds 5
+  and 6; no 4.2 pass criterion counts it.
+- Task 5.3 was ticked on its builder's own count (three B runs and three terms-missing runs, no uncited
+  fact, D-22; outputs in the lead's scratch folder). The second reader's round 6 on the later final text
+  does not repeat that result, and replaces it.
+- `proposal-writer`'s agent text still says it returns a draft and names a missing price field, where the
+  skill now writes no draft (issue #862); the agent was not run.
 - No run on a real package. How a session finds the catalogue in a real installation is not shown.
 
 **Verdict: none yet, the owner's.**
