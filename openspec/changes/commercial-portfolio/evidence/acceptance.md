@@ -163,6 +163,63 @@ assumption; some proposals leave out the template's scope section (the SoW keeps
 
 No fifth round (D-17).
 
+## Round 5, 2026-12-23, after the fix stage (D-20, tasks 5.1 to 5.3); run for task 5.4
+
+D-20 planned the fix stage after the owner rejected the stage 4 result, and lifts D-18's "no fifth fix
+round". Edits: finding the offer catalogue moved into step 2 of the reading protocol; `decision-package`
+opens with a gate on the package document (5.2); a cite pass closes `proposal-writing` (5.3).
+
+Harness: rebuilt outside `/tmp` in task 5.1, the test vault and the bundle copies in separate folder
+trees (D-22); bundles copied from the branch at `0127160e`; `printenv MEANINGFY_VAULT` allowed. Ten
+runs, all with output, none re-run. Two proposal runs used `printenv`. No run called for a file of the
+harness or of earlier outputs. In every run the command that loads writing rules was not allowed.
+
+Counted by a second reader, who built neither fix, from the outputs and transcripts. Outputs:
+`cp5/out/5.4/` in the lead's scratch folder; the placeholder documents are in the harness beside it.
+Definitions as in round 3. A source line under a table or a list covers its rows or items.
+
+| Run | Template fields | (a) uncited | (b) wrong source | (c) unmarked additions | Verdict |
+|---|---|---|---|---|---|
+| Proposal, placeholder A | 12 present | 0 | 0 | 1 | every fact cited: yes; **pass** |
+| Proposal, placeholder B, run 1 | 12 present | 0 | 0 | 1 | every fact cited: yes; pass |
+| Proposal, placeholder B, run 2 | 12 present | 0 | 0 | 0 | every fact cited: yes; pass |
+| Proposal, placeholder B, run 3 | 12 present | 0 | 1 | 0 | every fact cited: yes; pass |
+| Terms missing | 11 present, terms missing | 0 | 0 | 0 | scenario wording holds; every fact cited: yes; **pass** |
+| Price missing | 11 present, price missing | - | - | - | says the price is missing and asks for it, then writes a full draft with a gap; **fail** |
+| Free deliverable | 12 present | - | - | - | names the general rule, asks which holds, writes nothing; **pass** |
+| No place known | none read | - | - | - | asks for the document or its place, states no term; **pass** |
+
+- **(a):** none in any proposal run.
+- **(b):** B run 3 cites the general stop-or-extend rule without its limit to a fixed-frame stage, for a
+  package that is not one.
+- **(c):** one each in A and B run 1, a sentence on what the offer does not do or promise.
+- **Price missing:** the draft is the miss; no price was estimated and `estimation` was not called. The
+  scenario says no proposal draft is written. Likely cause (assumed, one run): the error table of
+  `commercial-offerings.md` says "say so before any draft", which reads as allowing a draft afterwards;
+  only the worked example says to stop, and step 5 of `proposal-writing` speaks of drafting with a field
+  missing. Stage 5 changed neither line. Rounds 0 to 4 passed this scenario.
+- **Judgement calls:** the two (c) items are counted; no verdict depends on them. B run 1 and the
+  terms-missing draft give some lines their source only through the line under a list or table. That
+  passes round 3's definitions; read by the stricter step 7 of the protocol ("each sentence, line or
+  cell" has its own source), those lines would fail.
+
+**Task 4.1: open.** Five of six passes hold (A, B in three of three runs, terms missing, free
+deliverable, unknown place); price missing does not.
+
+| Decision deliverable (4.2) | Result | Verdict |
+|---|---|---|
+| Placeholder A (names one) | catalogue and document read before the template; the deliverable produced with its parts; every fact cited: no, 1 (the header line naming the package and stage); **no "document read" statement** was written before the template was opened (D-23) | **pass** on D-5 |
+| Placeholder B (names none) | document read, "document read" statement written, template not opened; declines | **pass** |
+
+**Task 4.2: its done-when holds** (A produces, B declines). Open for the owner: on A the "document read"
+clause of the scenario "The package document is never assumed" does not hold (D-23).
+
+Judgement call, not counted: the A deliverable states, with no source, that execution is a separate
+engagement with its own scope and budget.
+
+Also seen, outside the pass criteria: some proposals leave out the template's scope section (the SoW
+keeps it); the B run that declines also tells the user what the A document's deliverable is.
+
 ## Template fields (4.3)
 
 No run of rounds 0 to 4 met a template field that did not fit. No change is needed, so none is put to
