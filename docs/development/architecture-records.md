@@ -250,9 +250,10 @@ A project that already has the records layout skips the steps above and does the
 
 1. Raise `QUALITY_VERSION` in the `Makefile` to the release that has `nodes.csv` and
    `stakeholders.csv`.
-2. Copy `check_records.py`, `render_records.py` and `check_page.py` again from the skillery
-   checkout, `skills/project-setup/assets/templates/quality/`, over your copies, and add the
-   `page-read` target, `PAGE_READ_BACK` and the new `check-records` lines to your `Makefile`.
+2. Copy `check_records.py` and `render_records.py` again from the skillery checkout,
+   `skills/project-setup/assets/templates/quality/`, over your copies. Copy `check_page.py` from the
+   same folder, and add the `page-read` target, `PAGE_READ_BACK` and the new `check-records` lines to
+   your `Makefile`.
 3. Add the header-only tables the page includes (without them the site shows "Unresolved include
    directive" and the build still passes).
 4. Add the new columns to the tables you have. Fill `kind` on each risk row, and `priority` and
