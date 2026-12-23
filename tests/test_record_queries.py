@@ -4,7 +4,7 @@ Design D-10. Each test seeds rows in a copy; the fixture is never edited.
 """
 from pathlib import Path
 
-from tests.test_check_records import append, copy_set
+from tests.test_check_records import append, change, copy_set
 from tests.test_render_records import BASE, ROOT, graph_of, render
 
 QUERIES = ROOT / "skills/project-setup/assets/templates/quality"
@@ -68,3 +68,30 @@ def test_superseded_decisions(tmp_path):
     seed(arch, "decisions.csv", "ADR-0003", status="draft", file=ADR_FILE, supersedes="ADR-0002")
     seed(arch, "decisions.csv", "ADR-0004", status="planned", file=ADR_FILE, supersedes="ADR-0002")
     assert answer(arch, name) == [("ADR-0001",)]
+
+
+def test_unguarded_contracts(tmp_path):
+    arch = copy_set(tmp_path)
+    name = "records-unguarded-contracts.rq"
+    change(arch, "contracts.csv", "CT-1", guarded_by="")
+    assert answer(arch, name) == [("CT-1",)]
+    seed(arch, "rules.csv", "XC-2", status="draft")
+    change(arch, "contracts.csv", "CT-1", guarded_by="XC-2")
+    assert answer(arch, name) == [("CT-1",)]
+    seed(arch, "rules.csv", "XC-3", status="planned")
+    change(arch, "contracts.csv", "CT-1", guarded_by="XC-3")
+    assert answer(arch, name) == []
+
+
+def test_unmitigated_threats(tmp_path):
+    arch = copy_set(tmp_path)
+    for record, kind in (("RK-2", "threat"), ("RK-3", "debt"), ("RK-4", "risk")):
+        seed(arch, "risks.csv", record, kind=kind, priority="1", measure="Watched", concerns="C-1")
+    name = "records-unmitigated-threats.rq"
+    assert answer(arch, name) == [("RK-2",)]
+    seed(arch, "rules.csv", "XC-2", status="draft")
+    change(arch, "risks.csv", "RK-2", mitigated_by="XC-2")
+    assert answer(arch, name) == [("RK-2",)]
+    seed(arch, "rules.csv", "XC-3", status="planned")
+    change(arch, "risks.csv", "RK-2", mitigated_by="XC-3")
+    assert answer(arch, name) == []

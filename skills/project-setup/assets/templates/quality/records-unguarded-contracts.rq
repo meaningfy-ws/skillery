@@ -1,0 +1,4 @@
+# Which contract does no rule guard?
+# Run: make records-rdf, then uv run sparqlquery build/architecture.ttl --queryfile scripts/quality/records-unguarded-contracts.rq
+PREFIX rec: <https://github.com/meaningfy-ws/skillery/quality/architecture-records/>
+SELECT ?contract WHERE { ?contract a rec:Contract ; rec:status "present" . FILTER NOT EXISTS { ?contract rec:guarded_by ?rule . ?rule rec:status ?s . FILTER(?s != "draft") } } ORDER BY ?contract
