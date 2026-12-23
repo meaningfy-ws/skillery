@@ -13,7 +13,17 @@ The catalogue runs on **Claude Code**. You need [Claude Code](https://docs.claud
 (CLI, desktop or IDE). Follow the steps in order; each bundle's own extras are in
 [section 3](#3-prerequisites-per-bundle).
 
-### Step 1 — Add the skillery marketplace
+### Step 1 — Check Node
+
+```bash
+node --version
+```
+
+Every user needs Node on `PATH`: the hooks of `meaningfy-core` run on it, and without it they do not
+run and step 6 does not notice. [Versions](#needed-by-every-user) differ by what you install; 23.6
+or later covers all of them.
+
+### Step 2 — Add the skillery marketplace
 
 ```bash
 /plugin marketplace add meaningfy-ws/skillery#releases
@@ -23,7 +33,7 @@ Keep the `#releases`: it is the only branch that holds released bundles. Without
 tracks `develop`, which carries unreleased work. To pin one release, use `#vX.Y.Z`
 (releases after 3.3.0). See [`releasing.md`](../development/releasing.md).
 
-### Step 2 — Install the bundle(s) for your role
+### Step 3 — Install the bundle(s) for your role
 
 Everyone installs `meaningfy-core`; add the others only if that role is yours. Each bundle pins the
 same root `VERSION`.
@@ -49,12 +59,17 @@ require `meaningfy-consulting`: install both. Other bundles need only `meaningfy
 /plugin install meaningfy-building@meaningfy-skillery   # repeat with the other bundles you need
 ```
 
-### Step 3 — Meet the prerequisites of your bundles
+### Step 4 — Install the external skills of your bundles
+
+Run the rows of [External skills of your bundles](#external-skills-of-your-bundles-per-role) for
+each bundle you installed and the bundles it requires.
+
+### Step 5 — Meet the prerequisites of your bundles
 
 Do what [section 3](#3-prerequisites-per-bundle) says under each bundle you installed, and under
 the bundles they require.
 
-### Step 4 — Verify
+### Step 6 — Verify
 
 ```bash
 /plugin
@@ -79,15 +94,26 @@ local-path marketplace does not load the bundles' agents.
 Meaningfy skills reference these by name. They are **not** vendored here. These tables are the
 reference — **what** each one is, **why** it's needed, and its pinned **source/version**.
 
-### Needed by `meaningfy-building` only
+### Needed by every user
+
+**Node**, on `PATH`. The minimum depends on what runs on it:
+
+| What runs on Node | Who has it | Minimum version |
+|---|---|---|
+| the hooks of `meaningfy-core`; the `lawyer-refusals` hook of `meaningfy-legal` | every user; legal | none stated |
+| the `skills` installer of step 4 (`skills@1.8.1`) | bundles with external skills, `meaningfy-core` among them | 22.20 (npm `engines`) |
+| OpenSpec, the pinned `1.4.1` | `meaningfy-building`, `meaningfy-devops` | 20.19 (npm `engines`); the unpinned install command takes the latest release, which needs 22.20 |
+| the hooks of `meaningfy-navigator` | its users | 23.6 ([`navigator.md`](navigator.md)) |
+
+### Needed by some bundles only
 
 The install commands are under [`meaningfy-building`](#meaningfy-building).
 
 | Component | Why Meaningfy uses it | Source / pinned version |
 |-----------|----------------------|--------------------------|
-| `ponytail` | YAGNI / minimal-code discipline — the routing target for "keep the code minimal, avoid over-engineering" (pairs with `cosmic-python`; wired into `project-setup`'s scaffolded `CLAUDE.md`). Ships `/ponytail`, `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt` | [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) |
-| `stream-coding` | The documentation-first delivery method (Work Shape → spec → generate-verify-integrate) | [`frmoretto/stream-coding`](https://github.com/frmoretto/stream-coding) — a single `SKILL.md`, not a plugin package; copied into `.claude/skills/stream-coding/` |
-| `@fission-ai/openspec` (needs Node ≥ 18) | **The spec-spine engine.** OpenSpec is the artifact-lifecycle engine the Meaningfy spine is built on — it provides the `/opsx:*` slash-commands (`propose`, `explore`, `apply`, `sync`, `archive` on the core profile) and the change → durable-spec store | [`Fission-AI/OpenSpec`](https://github.com/Fission-AI/OpenSpec), npm `@fission-ai/openspec`. Pinned version: [`openspec-version.txt`](../../openspec/openspec-version.txt) (currently `1.4.1`). See [`spine.md`](../development/spine.md) and [`workflows.md`](../development/workflows.md) |
+| `ponytail` (`meaningfy-building`) | YAGNI / minimal-code discipline — the routing target for "keep the code minimal, avoid over-engineering" (pairs with `cosmic-python`; wired into `project-setup`'s scaffolded `CLAUDE.md`). Ships `/ponytail`, `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt` | [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) |
+| `stream-coding` (`meaningfy-building`) | The documentation-first delivery method (Work Shape → spec → generate-verify-integrate) | [`frmoretto/stream-coding`](https://github.com/frmoretto/stream-coding) — a single `SKILL.md`, not a plugin package; copied into `.claude/skills/stream-coding/` |
+| `@fission-ai/openspec` (`meaningfy-building`, `meaningfy-devops`) | **The spec-spine engine.** OpenSpec is the artifact-lifecycle engine the Meaningfy spine is built on — it provides the `/opsx:*` slash-commands (`propose`, `explore`, `apply`, `sync`, `archive` on the core profile) and the change → durable-spec store | [`Fission-AI/OpenSpec`](https://github.com/Fission-AI/OpenSpec), npm `@fission-ai/openspec`. Pinned version: [`openspec-version.txt`](../../openspec/openspec-version.txt) (currently `1.4.1`). See [`spine.md`](../development/spine.md) and [`workflows.md`](../development/workflows.md) |
 
 `superpowers` is not needed. `meaningfy-core` carries the three disciplines our skills point to, as
 `test-driven-development`, `systematic-debugging` and `verification-before-completion`. Only
@@ -149,7 +175,7 @@ It prints counts and skill names, never text.
 
 ### `meaningfy-core`
 
-Nothing is required. Procedures are typed by you, not picked by the model:
+Node, for its hooks ([versions](#needed-by-every-user)). Procedures are typed by you, not picked by the model:
 `/meaningfy-core:rule-steward` (and, with `meaningfy-building`,
 `/meaningfy-building:session-retrospective`).
 
@@ -204,7 +230,7 @@ skill folder reports what is present.
 ### `meaningfy-building`
 
 Requires `meaningfy-architecture`. Versions and sources are in
-[section 2](#needed-by-meaningfy-building-only).
+[section 2](#needed-by-some-bundles-only).
 
 **ponytail:**
 
@@ -213,10 +239,9 @@ Requires `meaningfy-architecture`. Versions and sources are in
 /plugin install ponytail@ponytail
 ```
 
-**OpenSpec**, the spine engine (`/opsx:*` commands). Check Node is 18 or later, then install:
+**OpenSpec**, the spine engine (`/opsx:*` commands):
 
 ```bash
-node -v
 npm i -g @fission-ai/openspec
 ```
 
@@ -248,11 +273,15 @@ cp /tmp/stream-coding/SKILL.md ~/.claude/skills/stream-coding/SKILL.md   # adjus
 ### `meaningfy-devops`
 
 Requires `meaningfy-consulting`. It needs the two infrastructure repositories checked out side by
-side and a `bw` session ([`devops-agents.md`](devops-agents.md)).
+side and a `bw` session ([`devops-agents.md`](devops-agents.md)). Infrastructure changes are
+specified in the `openspec/` spine of `infrastructure-stacks`
+([`change-shapes.md`](../../skills/infrastructure-operations/references/change-shapes.md)): install
+OpenSpec as under [`meaningfy-building`](#meaningfy-building).
 
 ### `meaningfy-legal`
 
-It needs a checkout of your contract repository; the Overleaf MCP server is optional.
+It needs a checkout of your contract repository, and Node for its `lawyer-refusals` hook: without
+Node the refusals do not run. The Overleaf MCP server is optional.
 
 ### `vault-assistant`
 
@@ -261,7 +290,8 @@ It needs the `obsidian@obsidian-skills` plugin, Obsidian with its command line a
 
 ### `meaningfy-navigator`
 
-See [`navigator.md`](navigator.md).
+Node 23.6 or later. Its archive check in delivery work runs `openspec validate`, which
+`meaningfy-building`'s prerequisites install. See [`navigator.md`](navigator.md).
 
 ## 4. Update
 
@@ -283,7 +313,7 @@ Before a major upgrade, read the [CHANGELOG](../../CHANGELOG.md)'s "Action requi
 on the spine also has [`upgrading-to-5.md`](../development/upgrading-to-5.md).
 
 **Added the marketplace from `meaningfy-ws/skillery`, `#develop` or `#dist`?** It does not follow
-releases. Re-add it once: `/plugin marketplace remove meaningfy-skillery`, then step 1 above, and
+releases. Re-add it once: `/plugin marketplace remove meaningfy-skillery`, then step 2 above, and
 reinstall your bundles.
 
 These commands do not update the external tools of section 2, and this page gives no update command

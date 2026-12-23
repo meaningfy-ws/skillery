@@ -15,8 +15,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 ### Changed (install documentation)
 
 - `docs/environment/setup-claude.md` is merged into `docs/environment/setup.md`, which now covers
-  install, verify, each bundle's prerequisites, update, uninstall and conflicts. Node, OpenSpec,
-  ponytail and stream-coding are listed for `meaningfy-building` only.
+  install, verify, each bundle's prerequisites, update, uninstall and conflicts. Node is listed for
+  every user, with the minimum each use needs; OpenSpec for `meaningfy-building` and
+  `meaningfy-devops`; ponytail and stream-coding for `meaningfy-building` only.
 
 ### Added
 

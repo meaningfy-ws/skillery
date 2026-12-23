@@ -20,7 +20,7 @@ the infrastructure owner.
 
 ## Start
 
-1. Install the bundle: [`setup.md`](setup.md), Step 2.
+1. Install the bundle: [`setup.md`](setup.md), Step 3.
 2. From your owner folder (`obsidian/<you>/`, not inside the vault), run
    [`vault-setup`](../../skills/vault-setup/SKILL.md) and follow it to its final check. It also writes
    the vault's `README.md` from its README asset (never over an existing one).
