@@ -50,6 +50,11 @@ Feature: Skillery follows its own 5.x setup
     When a page holds an xref to a missing page
     Then "make build-docs" fails
 
+  # Proved by: tests/test_repo_lint_negative.py::test_broken_anchor_fails_lint
+  Scenario: A page links to an anchor that its target page lacks
+    When a page holds an xref to an anchor that its target page lacks
+    Then "make lint" fails and names the page and the anchor
+
   # Proved by: tests/test_docs_site.py::test_deploy_keeps_earlier_versions
   Scenario: A release publishes its documentation
     When the site of a release is published to a branch that holds the 5.1.0 site

@@ -90,6 +90,7 @@ test:   S1, S2 and S3 each found verbatim; no baseline scenario name missing
 | `tests/test_repo_lint_negative.py::test_no_opsx_commands` | 2.5 |
 | `tests/test_architecture_targets.py::test_check_records_fails_unknown_relation`, `::test_present_row_needs_listed_reader`, `::test_check_specs_fails_stale_projection`, `::test_projection_leaves_foreign_specs` | 3.2 |
 | `tests/test_docs_site.py::test_broken_xref_fails_build` | 5.10 |
+| `tests/test_repo_lint_negative.py::test_broken_anchor_fails_lint` | 5.15 |
 | `tests/test_docs_site.py::test_deploy_keeps_earlier_versions` | 5.12 |
 | `tests/test_repo_lint_negative.py::test_record_single_source` | 5.17 |
 | `tests/test_skill_inventory.py::test_use_case_view_groups_by_audience` | 6.3 |

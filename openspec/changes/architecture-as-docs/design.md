@@ -19,7 +19,7 @@ Measurements: `inputs/analysis.md`, `inputs/analysis-upgrade.md`. What the desig
 - A use case is one Cockburn file with YAML frontmatter, from which the lint and the generator read
   `served_by`, `area`, `status` and `change`. No use case has a `SHALL` sentence.
 - CI (`validate.yml`) runs single commands, not `make validate`, on a shallow checkout with no tag.
-- The code index stayed 594 commits behind after a re-index (impact lines: `tasks.md`).
+- The code index is stale; planning's four spikes are in `evidence/planning-spikes.md`.
 
 ## Goals / Non-Goals
 
@@ -85,7 +85,7 @@ The release job builds the release's worktree with the local playbook and copies
 `gh-pages` as `<version>/`, moves `latest/` and adds the version to `versions.json`. Because: DEC-14
 keeps the 5.1.0 folder, and earlier tags hold no Antora sources. So: `publish.py` keeps
 `source-ref`; `deploy` copies a built folder; publishing an older release again never moves
-`latest`. Neither layout was read at planning: task 5.12 records both first.
+`latest`. Both layouts and the mapping: spike 3.
 
 ### D-10 The menu is generated, and it reaches the architecture
 `tools/skill_inventory.py` writes `docs/modules/ROOT/nav.adoc` from the page tree, with entries for
@@ -184,7 +184,7 @@ Worked examples of D-2 and of D-6 to D-8 (UC-W18): `inputs/task-batches.md`.
 | A projected spec name is already a capability | `specs-project` prints `conflict` | D-7's suffix; never rename the capability |
 | `kramdoc` mangles a table, admonition or mermaid block | strict build; page count | hand-fix that page; list it in `evidence/conversion.md` |
 | A link target is missing after the move | Antora strict; `broken_links` | fix the link; never lower the log level |
-| Antora passes a broken anchor | task 5.10's test | the lead asks: drop "or anchor" from the delta, or add an anchor check to `broken_links` |
+| An anchor is broken (Antora passes it: spike 2) | `broken_links`, from task 5.15 | fix the anchor |
 | A release tag holds no `docs/antora.yml` | `publish.py source-ref` | exit 1 naming the tag; the release stays published |
 | An older release is published again | `publish.py deploy` | its folder is rebuilt; `latest` does not move |
 | The owner's reading is not available at stage 7 | lead | stop before the merge and ask |
@@ -210,4 +210,4 @@ Worked examples of D-2 and of D-6 to D-8 (UC-W18): `inputs/task-batches.md`.
 ## Open Questions
 
 - Which archived changes become decision records: the owner marks the list of task 3.5.
-- Whether Antora fails on a broken anchor: task 5.10 finds out.
+- Antora passes a broken anchor: 5.15 adds the check, unless the owner drops "or anchor".

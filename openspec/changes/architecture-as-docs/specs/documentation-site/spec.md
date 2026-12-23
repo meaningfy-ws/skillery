@@ -46,9 +46,14 @@ newest release tag. A run with `docs_version` set SHALL rebuild that version and
 - **THEN** the documentation job exits 1 and names the tag, and the release stays published
 
 ### Requirement: The site build is strict and part of validation
-`make build-docs` SHALL build the site with Antora, SHALL fail on a broken link between pages or a
-broken anchor and SHALL be part of `make validate`.
+`make build-docs` SHALL build the site with Antora, SHALL fail on a broken link between pages and
+SHALL be part of `make validate`. `make lint` SHALL fail on a broken anchor, because Antora passes
+one.
 
 #### Scenario: A broken link
 - **WHEN** a page under `docs/` holds an `xref` to a missing page
 - **THEN** `make build-docs` fails
+
+#### Scenario: A broken anchor
+- **WHEN** a page under `docs/` holds an `xref` to an anchor that its target page lacks
+- **THEN** `make lint` fails and names the page and the anchor
