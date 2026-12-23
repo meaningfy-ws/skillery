@@ -9,7 +9,7 @@ a root folder.
   Files: `openspec/changes/development-styles/evidence/{cases,baseline}.md`
   Steps: prompts first, in their own commit; one fresh session each; record the style and gate seen.
   Keep: prompts unchanged afterwards. Done when: three rows, before any skill file exists.
-- [ ] 1.2 Add the styles and phases data · D-2 · DEC-1 · DEC-4 · small 30
+- [x] 1.2 Add the styles and phases data · D-2 · DEC-1 · DEC-4 · small 30
   Files: `development-style/assets/{styles,phases}.tsv`, `tests/test_development_style.py`
   Steps: test first: three styles; `setup` first; one `discovery` block shared; each owner a
   `skills/` folder, `planned`, or `development-style` (made by 1.4).
