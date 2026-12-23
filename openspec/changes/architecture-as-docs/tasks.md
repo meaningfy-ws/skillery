@@ -58,7 +58,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `docs/development/upgrading-to-5.md`, `docs/development/spine.md`, `docs/environment/setup.md`
   Steps: add to the guide a section "Move to OpenSpec 2.4.2" (raise `OPENSPEC_VERSION`, run `openspec update`, D-4's map, shorten long requirements); change the two pin lines; correct `spine.md`'s note.
   Keep: the guide's other steps. Done when: `make lint` passes.
-- [ ] 2.17 Raise the pin on the three bundle pages · DEC-10 · small 6
+- [x] 2.17 Raise the pin on the three bundle pages · DEC-10 · small 6
   Files: `docs/bundles/meaningfy-building/README.md`, `docs/bundles/meaningfy-devops/README.md`, `docs/bundles/meaningfy-navigator/README.md`
   Steps: change each hand-written `1.4.1`. Run before 2.16.
   Keep: other pins. Done when: `grep -rlw "1\.4\.1" docs skills dependencies.yaml README.md --exclude=package-lock.json` lists nothing.

@@ -44,7 +44,7 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 
 ## Prerequisites
 
-Requires `meaningfy-consulting`. It needs the two infrastructure repositories checked out side by side and a `bw` session ([the devops agents](devops-agents.md)). Infrastructure changes are specified in the `openspec/` spine of `infrastructure-stacks` ([`change-shapes.md`](../../../skills/infrastructure-operations/references/change-shapes.md)): install OpenSpec, which needs Node 20.19 or later (npm `engines`), in a terminal: `npm i -g @fission-ai/openspec@1.4.1`
+Requires `meaningfy-consulting`. It needs the two infrastructure repositories checked out side by side and a `bw` session ([the devops agents](devops-agents.md)). Infrastructure changes are specified in the `openspec/` spine of `infrastructure-stacks` ([`change-shapes.md`](../../../skills/infrastructure-operations/references/change-shapes.md)): install OpenSpec, which needs Node 22.20 or later (npm `engines`), in a terminal: `npm i -g @fission-ai/openspec@2.4.2`
 
 
 <!-- GENERATED:bundle:verify -->

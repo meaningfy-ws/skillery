@@ -76,7 +76,7 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 
 ## Prerequisites
 
-Requires `meaningfy-architecture`. OpenSpec needs Node 20.19 or later (npm `engines`). Install these once on your machine, after the plugins above, then run the `npx` commands of the tables above.
+Requires `meaningfy-architecture`. OpenSpec needs Node 22.20 or later (npm `engines`). Install these once on your machine, after the plugins above, then run the `npx` commands of the tables above.
 
 1. **ponytail**, in Claude Code:
 
@@ -88,7 +88,7 @@ Requires `meaningfy-architecture`. OpenSpec needs Node 20.19 or later (npm `engi
 2. **OpenSpec**, the spine engine (`/openspec-*` skills), in a terminal:
 
    ```bash
-   npm i -g @fission-ai/openspec@1.4.1
+   npm i -g @fission-ai/openspec@2.4.2
    ```
 
 3. **stream-coding**, in a terminal:
@@ -108,7 +108,7 @@ Then take the path that fits your repository.
 3. Register the spine commands:
 
    ```bash
-   npx -y @fission-ai/openspec@1.4.1 init --tools claude --profile core
+   npx -y @fission-ai/openspec@2.4.2 init --tools claude --profile core
    ```
 
 4. Check: run `/openspec-propose` in Claude Code. It should prompt you for a change description rather than say the command is unknown.
@@ -119,7 +119,7 @@ Then take the path that fits your repository.
 2. Once `openspec/` is there, register the spine commands:
 
    ```bash
-   npx -y @fission-ai/openspec@1.4.1 init --tools claude --profile core
+   npx -y @fission-ai/openspec@2.4.2 init --tools claude --profile core
    ```
 
 3. Check: run `/openspec-propose` in Claude Code, as above.
