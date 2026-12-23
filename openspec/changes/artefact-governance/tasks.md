@@ -78,7 +78,7 @@ Impact, 2026-12-22, from grep, index stale:
 
 ## 4. The registry
 
-- [ ] 4.1 Write the registry and its lint · D-1 · D-2 · DEC-3 · small 95
+- [x] 4.1 Write the registry and its lint · D-1 · D-2 · DEC-3 · small 95
   Files: `T/architecture/modules/architecture/examples/artefacts.csv`, `tools/artefact_overview.py`,
   `tests/test_artefact_overview.py`
   Steps: `test_registry_has_no_problem`; INV-1's six tests, each on a copy; `test_row_shape`, one case
