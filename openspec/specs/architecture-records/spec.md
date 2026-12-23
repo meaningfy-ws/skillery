@@ -40,11 +40,11 @@ or `docs/modules/ROOT/pages/adr/`.
 ### Requirement: Records are instances of the schema, kept as one table per kind
 Each record SHALL be an instance of a class of the record schema, kept as one row of its kind's CSV
 table (`architecture-records` DEC-2): `drivers.csv`, `use-cases.csv`, `contracts.csv`,
-`components.csv`, `decisions.csv`, `risks.csv`, `rules.csv`, `nodes.csv` or `stakeholders.csv`. An
-ADR file SHALL hold prose only, its typed fields being its row in `decisions.csv`. A use case's row
-SHALL name its file by `file`, relative to the repository root and under `architecture/use-cases/`.
-A node's row SHALL name its `environment`, not blank; a stakeholder's title SHALL be the role, its row
-MAY hold an `expectation` and SHALL hold no contact.
+`components.csv`, `decisions.csv`, `risks.csv`, `rules.csv`, `nodes.csv`, `stakeholders.csv` or
+`screens.csv`. An ADR file SHALL hold prose only, its typed fields being its row in `decisions.csv`.
+A use case's row SHALL name its file by `file`, relative to the repository root and under
+`architecture/use-cases/`. A node's row SHALL name its `environment`, not blank; a stakeholder's title
+SHALL be the role, its row MAY hold an `expectation` and SHALL hold no contact.
 
 #### Scenario: The index page shows the tables as written
 - **WHEN** the scaffolded `index.adoc` is read
@@ -61,14 +61,15 @@ MAY hold an `expectation` and SHALL hold no contact.
 
 ### Requirement: Ids and relations
 A record's id SHALL match its kind's pattern (`architecture-records` DEC-3): `DR-<n>`, `UC-W<n>` or
-`UC-B<n>.<m>`, `CT-<n>`, `C-<n>`, `ADR-<nnnn>`, `RK-<n>`, `XC-<n>`, `DN-<n>`, `SH-<n>`. A relation
-SHALL be a multivalued slot whose range is its target class, or `Record` with a pattern naming the
-allowed kinds, kept as one cell of space-separated ids: `shapes` (driver to decision), `owned_by`
+`UC-B<n>.<m>`, `CT-<n>`, `C-<n>`, `ADR-<nnnn>`, `RK-<n>`, `XC-<n>`, `DN-<n>`, `SH-<n>`, `SC-<n>`. A
+relation SHALL be a multivalued slot whose range is its target class, or `Record` with a pattern naming
+the allowed kinds, kept as one cell of space-separated ids: `shapes` (driver to decision), `owned_by`
 (driver to stakeholder), `depends_on` (component to component), `runs_on` (component to node),
 `guarded_by` (contract to cross-cutting rule), `concerns` (risk to component or decision),
 `mitigated_by` (risk to cross-cutting rule, decision or contract), `supersedes` (decision to
-decision), `refines` (Blue use case to White use case; only a Blue row carries it). An empty relation
-cell SHALL pass. Per id there SHALL be at most one present row and at most one row that is not
+decision), `refines` (Blue use case to White use case; only a Blue row carries it), `serves` (screen to
+use case; every screen row carries at least one). An empty relation cell SHALL pass, a screen's
+`serves` excepted. Per id there SHALL be at most one present row and at most one row that is not
 present; a reference SHALL resolve when any row of its target class carries the id
 (`architecture-records` DEC-14).
 

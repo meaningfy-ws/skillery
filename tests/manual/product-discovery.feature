@@ -1,4 +1,4 @@
-# Traces to: openspec/changes/product-discovery/proposal.md Demo, DEC-1, DEC-2, DEC-5, DEC-6, DEC-10; design.md D-4, D-12; tasks.md 4.1.
+# Traces to: openspec/changes/archive/2026-12-23-product-discovery/proposal.md Demo, DEC-1, DEC-2, DEC-5, DEC-6, DEC-10; design.md D-4, D-12; tasks.md 4.1.
 # Draft for task 3.5, which copies it to tests/manual/. The owner runs it after stage 3 merges;
 # nothing binds the steps. Each run (scenario, pass or fail, date, environment) is recorded in the
 # change's evidence/acceptance.md.
