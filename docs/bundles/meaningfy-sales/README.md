@@ -3,7 +3,7 @@
 <!-- GENERATED:bundle:summary -->
 The commercial role: proposal and offer writing, estimation, and the sales pipeline (daily operations and custody, accounts, qualification, conversations), with a proposal writer and a sales agent.
 
-All bundles: [which one to install](../README.md).
+All bundles: [which one to install](../README.md). Terms: [glossary](../../glossary.md).
 <!-- /GENERATED -->
 
 ## What it is for
@@ -22,6 +22,8 @@ Commercial work: proposals, estimates and the upkeep of the sales pipelines.
 
 Also needs [`meaningfy-core`](../meaningfy-core/README.md), [`meaningfy-consulting`](../meaningfy-consulting/README.md).
 
+First check that Node is on `PATH` (`node --version`): the hooks of `meaningfy-core` run on it, and without it they do not run. 23.6 or later covers every bundle.
+
 In Claude Code:
 
 ```
@@ -31,32 +33,29 @@ In Claude Code:
 /plugin install meaningfy-sales@meaningfy-skillery
 ```
 
-### External dependencies
+The `npx` commands below are typed in a terminal and need Node 22.20 or later (npm `engines`); `DO_NOT_TRACK=1` is POSIX-shell syntax, so in PowerShell set the variable first.
 
-Installing on any machine: [`setup.md`](../../environment/setup.md).
+### External dependencies
 
 | Dependency | What it is | Install |
 |---|---|---|
 | **Google Workspace** | Gmail, Drive, Calendar | a block in `.mcp.json` ([`mcp-setup.md`](../../environment/mcp-setup.md) Step 3) |
 | **Odoo** | — | a block in `.mcp.json` ([`mcp-setup.md`](../../environment/mcp-setup.md) Step 3) |
 | **wondel-ai-skills/meaningfy-sales** | sales and marketing method skills from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill negotiation hundred-million-offers mom-test obviously-awesome jobs-to-be-done influence-psychology predictable-revenue monetizing-innovation storybrand-messaging one-page-marketing made-to-stick crossing-the-chasm scorecard-marketing --agent claude-code --global --yes` |
+
+### External skills of the bundles it needs
+
+| Dependency | What it is | Install |
+|---|---|---|
+| **wondel-ai-skills/meaningfy-consulting** | strategy and management skills from Meaningfy's fork of wondelai/skills, routed by skill-orchestration | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill good-strategy-bad-strategy high-output-management --agent claude-code --global --yes` |
+| **wondel-ai-skills/meaningfy-core** | technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes` |
+
+Then verify the install: [`setup.md`, Step 6](../../environment/setup.md#step-6--verify).
 <!-- /GENERATED -->
 
-## Prerequisites
-
-Requires `meaningfy-consulting`. The sales agent needs Odoo and its config ([setting up the sales agent](sales-agent.md)). No package document ships with the bundle: after installing, write your offer catalogue from the [example](sales-agent.md#your-offer-catalogue) and name that note in `offer_catalogue` of your `sales-config.yaml` ([setting up the sales agent](sales-agent.md), prerequisites 4 and 5). It says where each package document lives, and the skills read the package from there.
-
-## First use
-
-1. Set up the prerequisites and write your `sales-config.yaml` and offer catalogue, as [setting up the sales agent](sales-agent.md#useful-only-with-its-prerequisites) lists.
-2. Run one close day by hand, read-only first: start Costel and say "close day".
-
-   ```
-   claude --agent meaningfy-sales:sales-agent
-   ```
-3. Check that the run note opens with the decisions it needs from you, then [schedule the runs](sales-agent.md#scheduling-the-runs).
-
 ## Write your first proposal
+
+This needs no Odoo connection and no sales agent setup. It needs no offer catalogue either: give the package document's path or paste it. With a catalogue, `proposal-writing` finds the document itself.
 
 Have ready:
 
@@ -74,6 +73,20 @@ use the proposal-writer agent to write a <formal proposal or proposal email> for
 [`proposal-writer`](../../../agents/proposal-writer.md), with [`proposal-writing`](../../../skills/proposal-writing/SKILL.md), comes back with one of two things: the questions it needs answered, each with a recommended answer and no draft; or, in your file, the proposal draft (with its Statement of Work, the SoW) or the email, with the scope (in and out), the price and its source, the executive summary, the estimate where one was run, and the report of an adversarial reader. Nothing is sent to the client.
 
 The company-style PDF is not built yet.
+
+## Prerequisites
+
+Requires `meaningfy-consulting`. The sales agent needs Odoo and its config ([setting up the sales agent](sales-agent.md)). No package document ships with the bundle: after installing, write your offer catalogue from the [example](sales-agent.md#your-offer-catalogue) and name that note in `offer_catalogue` of your `sales-config.yaml` ([setting up the sales agent](sales-agent.md), prerequisites 4 and 5). It says where each package document lives, and the skills read the package from there.
+
+## First use
+
+1. Set up the prerequisites and write your `sales-config.yaml` and offer catalogue, as [setting up the sales agent](sales-agent.md#useful-only-with-its-prerequisites) lists.
+2. Run one close day by hand, read-only first: start Costel and say "close day".
+
+   ```
+   claude --agent meaningfy-sales:sales-agent
+   ```
+3. Check that the run note opens with the decisions it needs from you, then [schedule the runs](sales-agent.md#scheduling-the-runs).
 
 ## Worked examples
 

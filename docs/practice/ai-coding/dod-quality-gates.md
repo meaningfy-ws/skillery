@@ -86,7 +86,7 @@ A task is done when **all** hold:
 - [ ] Tests green; coverage ≥ 80% (and not lower than before).
 - [ ] Architecture check passes (import-linter).
 - [ ] Code review passed with no open Critical findings.
-- [ ] Committed only with explicit developer consent.
+- [ ] Committed only with the developer's consent; a delivering lead holds it by default ([`epic-delivery` → Authority](../../../skills/epic-delivery/SKILL.md#authority)).
 
 ## Definition of Done (an Epic)
 

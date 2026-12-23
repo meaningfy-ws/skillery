@@ -15,6 +15,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 ### Changed (bundle pages)
 
 - The MCP setup page says that real values are not in it, who sets them and what an Odoo profile is, and its Odoo block now starts with `odoo-mcp run`; the first-proposal section covers both a formal proposal and a proposal email.
+- From a second cold read: each bundle page's install block is complete and ends with the verify step; new [glossary](docs/glossary.md); the README table is grouped by role; build order, sales order, commit authority and the `develop` statement now agree across pages.
 - Each bundle page has worked examples; the sales page says how to write a first proposal and carries the sales configuration keys and examples; dependencies are grouped by who installs them; the OpenSpec install command names the pinned version.
 
 ### Added (documentation site)

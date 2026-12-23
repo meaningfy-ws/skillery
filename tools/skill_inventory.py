@@ -748,7 +748,15 @@ def _table(heads: list[str], rows: list[list[str]]) -> list[str]:
 
 
 def render_bundle_summary(bundle: dict) -> str:
-    return f"{bundle['description'].rstrip('.')}.\n\nAll bundles: [which one to install](../README.md).\n"
+    return (f"{bundle['description'].rstrip('.')}.\n\nAll bundles: [which one to install](../README.md). "
+            "Terms: [glossary](../../glossary.md).\n")
+
+
+# What a bundle page's install block says beyond the register, keyed by bundle.
+_INSTALL_NOTES = {
+    "meaningfy-architecture": "Keeping decision records needs a repository scaffolded by `project-setup`, which is "
+                              "in [`meaningfy-building`](../meaningfy-building/README.md): install it too for that.",
+}
 
 
 def _dep_name(entry: dict) -> str:
@@ -761,14 +769,31 @@ def render_bundle_install(name: str, bundles: dict[str, dict], marketplace: str,
     required = _required(name, bundles)
     needs = ", ".join(f"[`{r}`](../{r}/README.md)" for r in required)
     out = ["## Install", "", f"Also needs {needs}." if required else "Needs no other bundle.", "",
+           "First check that Node is on `PATH` (`node --version`): the hooks of `meaningfy-core` run on it, and "
+           "without it they do not run. 23.6 or later covers every bundle.", "",
            "In Claude Code:", "", "```",
            "/plugin marketplace add meaningfy-ws/skillery#releases",
            *[f"/plugin install {b}@{marketplace}" for b in [*required, name]], "```", ""]
-    if dependencies := _bundle_dependencies(bundle, entries):
-        out += ["### External dependencies", "",
-                "Installing on any machine: [`setup.md`](../../environment/setup.md).", ""]
+    dependencies = _bundle_dependencies(bundle, entries)
+    inherited = [d for d in entries if d.get("bundle") in required]
+    if any("npx skills@" in str(d.get("claude_install")) for d in [*dependencies, *inherited]):
+        out += ["The `npx` commands below are typed in a terminal and need Node 22.20 or later (npm `engines`); "
+                "`DO_NOT_TRACK=1` is POSIX-shell syntax, so in PowerShell set the variable first.", ""]
+    if dependencies:
+        out += ["### External dependencies", ""]
         out += _dependency_tables(dependencies)
+    if inherited:
+        out += ["### External skills of the bundles it needs", ""]
+        out += _table(["Dependency", "What it is", "Install"], _dependency_rows(inherited))
+    if note := _INSTALL_NOTES.get(name):
+        out += [note, ""]
+    out += ["Then verify the install: [`setup.md`, Step 6](../../environment/setup.md#step-6--verify).", ""]
     return "\n".join(out)
+
+
+def _dependency_rows(dependencies: list[dict]) -> list[list[str]]:
+    return [[f"**{d['name']}**{' (optional)' if d.get('optional') else ''}",
+             _register_cell(d.get("summary")), _register_cell(d.get("claude_install"))] for d in dependencies]
 
 
 def _dependency_tables(dependencies: list[dict]) -> list[str]:
@@ -783,10 +808,7 @@ def _dependency_tables(dependencies: list[dict]) -> list[str]:
     for title, rows in filled.items():
         if list(filled) != ["Required"]:
             out += [f"#### {title}", ""]
-        out += _table(["Dependency", "What it is", "Install"],
-                      [[f"**{d['name']}**{' (optional)' if d.get('optional') else ''}",
-                        _register_cell(d.get("summary")), _register_cell(d.get("claude_install"))]
-                       for d in rows])
+        out += _table(["Dependency", "What it is", "Install"], _dependency_rows(rows))
     return out
 
 

@@ -233,7 +233,7 @@ Put the before/after on the failure case in the PR.
 2. Run `make skill-inventory` to regenerate the catalogue map
    [`docs/skill-inventory.md`](../skill-inventory.md). Run it again after any rename,
    re-bundle, description or facet change.
-3. Add the skill to its bundle's cell in the README's **What's inside** table and update the skill
+3. The same command renders the README's **What's inside** table; by hand, update only the skill
    count above it.
 4. Add a row for the skill to `skills/skill-orchestration/references/<bundle>.md`, the file of the
    bundle that declares it; `orchestration_coverage` checks it.

@@ -81,8 +81,9 @@ decide ([`dependencies.md`](../../../skills/epic-delivery/references/dependencie
 
 ## Commits and authority
 
-By default the lead commits only with your consent. You can grant more for one named EPIC, for
-example "commit, push and merge for this EPIC without asking"; the limits of that grant are in
+By default the lead commits, pushes, opens the pull request and merges for the EPIC it delivers,
+without asking. You can withdraw that for one named EPIC, for example "ask before each commit and
+merge for `<id>`"; the limits of the grant are in
 [`epic-delivery` → Authority](../../../skills/epic-delivery/SKILL.md#authority).
 
 How a merge is earned is the repository's **merge policy**, one line in `AGENTS.md` or a rule:
