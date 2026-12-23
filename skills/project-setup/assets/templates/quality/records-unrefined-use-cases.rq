@@ -1,0 +1,4 @@
+# Which White use case does no Blue one refine?
+# Run: make records-rdf, then uv run sparqlquery build/architecture.ttl --queryfile scripts/quality/records-unrefined-use-cases.rq
+PREFIX rec: <https://github.com/meaningfy-ws/skillery/quality/architecture-records/>
+SELECT ?white WHERE { ?white a rec:UseCase ; rec:status "present" . FILTER REGEX(STR(?white), "UC-W[0-9]+$") FILTER NOT EXISTS { ?blue rec:refines ?white ; rec:status ?s . FILTER(?s != "draft") } } ORDER BY ?white

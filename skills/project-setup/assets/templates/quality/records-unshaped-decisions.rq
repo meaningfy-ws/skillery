@@ -1,0 +1,4 @@
+# Which decision does no driver shape?
+# Run: make records-rdf, then uv run sparqlquery build/architecture.ttl --queryfile scripts/quality/records-unshaped-decisions.rq
+PREFIX rec: <https://github.com/meaningfy-ws/skillery/quality/architecture-records/>
+SELECT ?decision WHERE { ?decision a rec:Decision ; rec:status "present" . FILTER NOT EXISTS { ?driver rec:shapes ?decision ; rec:status ?s . FILTER(?s != "draft") } } ORDER BY ?decision

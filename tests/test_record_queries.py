@@ -1,0 +1,49 @@
+"""The record queries (templates/quality/records-*.rq) on rendered copies of the sample project.
+
+Design D-10. Each test seeds rows in a copy; the fixture is never edited.
+"""
+from pathlib import Path
+
+from tests.test_check_records import append, copy_set
+from tests.test_render_records import BASE, ROOT, graph_of, render
+
+QUERIES = ROOT / "skills/project-setup/assets/templates/quality"
+READ = {"read_by": "Maria Ionescu", "read_on": "2026-12-21",
+        "confirmation_strength": "checked", "confirmation": "make test-new"}
+ADR_FILE = "decisions/adr-0001-record-architecture-decisions.adoc"
+UC_FILE = "architecture/use-cases/process-request/spec.md"
+
+
+def seed(arch: Path, name: str, record: str, status: str = "present", **cells) -> None:
+    realised = {"realised_by": "add-rate-limit"} if status == "planned" else {}
+    append(arch, name, id=record, title=f"Seeded {record}", status=status, **realised, **READ, **cells)
+
+
+def answer(arch: Path, name: str) -> list[tuple[str, ...]]:
+    out = arch.parent / "records.ttl"
+    result = render(arch, out)
+    assert (result.stderr, result.returncode) == ("", 0), result.stderr
+    rows = graph_of(out).query((QUERIES / name).read_text(encoding="utf-8"))
+    return [tuple(str(cell).removeprefix(BASE) for cell in row) for row in rows]
+
+
+def test_unshaped_decisions(tmp_path):
+    arch = copy_set(tmp_path)
+    seed(arch, "decisions.csv", "ADR-0002", file=ADR_FILE)
+    name = "records-unshaped-decisions.rq"
+    assert answer(arch, name) == [("ADR-0002",)]
+    seed(arch, "drivers.csv", "DR-8", status="draft", shapes="ADR-0002", source="Audit")
+    assert answer(arch, name) == [("ADR-0002",)]
+    seed(arch, "drivers.csv", "DR-9", status="planned", shapes="ADR-0002", source="Audit")
+    assert answer(arch, name) == []
+
+
+def test_unrefined_use_cases(tmp_path):
+    arch = copy_set(tmp_path)
+    seed(arch, "use-cases.csv", "UC-W2", file=UC_FILE)
+    name = "records-unrefined-use-cases.rq"
+    assert answer(arch, name) == [("UC-W2",)]
+    seed(arch, "use-cases.csv", "UC-B2.1", status="draft", file=UC_FILE, refines="UC-W2")
+    assert answer(arch, name) == [("UC-W2",)]
+    seed(arch, "use-cases.csv", "UC-B2.2", status="planned", file=UC_FILE, refines="UC-W2")
+    assert answer(arch, name) == []
