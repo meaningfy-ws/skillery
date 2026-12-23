@@ -175,6 +175,7 @@ A **typed only** skill runs when you type its name; the agent never starts it on
 | Skill | What it does | Typed only |
 |---|---|---|
 | [`product-discovery`](../../../skills/product-discovery/SKILL.md) | Use when a business user wants to say what a product or feature must do and see it as screens before an EPIC is shaped ("brainstorm the product", "sketch the screens", "show it to me"); it talks it through, builds a clickable prototype on model data and leaves a seed. | — |
+| [`development-style`](../../../skills/development-style/SKILL.md) | Use to choose a repository's development style at setup (engineered, prototype-first, low-code) or at its promotion gate: "can we build from this prototype?", "promote it", "record the fate decision". | — |
 | [`epic-planning`](../../../skills/epic-planning/SKILL.md) | Shape an EPIC from human seeds, then derive its clarity-gated PLAN (design and tasks), Shape-Up style. | — |
 | [`epic-delivery`](../../../skills/epic-delivery/SKILL.md) | Use when a gated PLAN is ready to be delivered by a lean agent team, or when asked how that delivery runs: 'run this epic', 'who does what in the stage loop', 'acceptance demo'. | — |
 | [`epic-portfolio-review`](../../../skills/epic-portfolio-review/SKILL.md) | Review all open EPICs of a spine repo together against a facts report, group them into clusters, and apply the owner decision on merges and deferrals. | — |

@@ -126,3 +126,7 @@ capabilities:
   - tag: prototype-invents-nothing
     owner: product-discovery
     claim_patterns: ["prototype invents nothing"]
+  # development-styles (task 1.5, DEC-8): the layers, styles, style questions and promotion gate have one home.
+  - tag: development-styles
+    owner: development-style
+    claim_patterns: ["only the promotion gate", "the yes of lowest rank wins"]

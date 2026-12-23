@@ -1,0 +1,7 @@
+# Development styles: one row per style, a path through blocks of phases.tsv.
+# Fields, tab-separated: style path default_tier
+# path: block names, comma-separated, in order. default_tier: an assurance tier.
+# Blank lines and lines starting with # are ignored.
+engineered	setup,engineered	standard
+prototype-first	setup,discovery,fate	script
+low-code	setup,discovery,platform,reassessment	script

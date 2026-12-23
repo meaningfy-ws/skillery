@@ -1,0 +1,7 @@
+# Style questions: yes or no, asked at setup.
+# Fields, tab-separated: n question style_if_yes rank
+# The yes of lowest rank gives the style; all no gives engineered.
+# Blank lines and lines starting with # are ignored.
+1	Is a business user steering the work live?	prototype-first	2
+2	Is the first goal to learn what to build, more than to build it?	prototype-first	2
+3	Will the result run on a low-code platform the organisation operates?	low-code	1

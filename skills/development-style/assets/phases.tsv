@@ -1,0 +1,20 @@
+# Phases: one row per phase of a block; styles.tsv orders the blocks into paths.
+# Fields, tab-separated: block n phase owner
+# owner: one skill name, or planned (no skill owns the phase yet).
+# Blank lines and lines starting with # are ignored.
+setup	1	project setup	project-setup
+discovery	1	story	product-discovery
+discovery	2	use cases	architecture
+discovery	3	model and examples	conceptual-modelling
+discovery	4	screens	product-discovery
+discovery	5	workflow prototype	planned
+engineered	1	requirements and architecture	architecture
+engineered	2	schema	linkml-engineering
+engineered	3	shape and plan	epic-planning
+engineered	4	build	epic-delivery
+platform	1	platform setup	planned
+platform	2	build	planned
+platform	3	end-to-end checks	ui-testing
+platform	4	operation	planned
+fate	1	the gate	development-style
+reassessment	1	the gate	development-style
