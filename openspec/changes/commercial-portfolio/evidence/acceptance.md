@@ -1,7 +1,7 @@
 # Acceptance runs: commercial-portfolio, stage 4 (tasks 4.1, 4.2)
 
-**Verdict: none yet.** The owner has not seen the runs. Task 4.1 is open: the proposal runs do not yet
-pass on every run.
+**Verdict: none yet.** The owner has not seen the runs. Tasks 4.1 and 4.2 are open: after round 3 the
+runs do not yet pass on every run.
 
 ## Method
 
@@ -70,12 +70,50 @@ A once, proposal B three times, terms missing, no place known, price missing, fr
 the decision deliverable on A and on B. Nine produced output; the third proposal B run ended on a
 progress message and gave no draft (the same happened once in round 2).
 
-**Not counted yet.** A second reader, not the builder, counts (a), (b) and (c) per draft and judges
-the two decision deliverable runs; the table goes here.
+Counted by a second reader, not the builder of the fixes. A draft is the proposal and the SoW, without
+the session's notes to the user; (a) counts each sentence, line or clause that states a stage, price,
+term or perk in a block with no source.
+
+| Run | Template fields | (a) uncited | (b) wrong source | (c) unmarked additions | Verdict |
+|---|---|---|---|---|---|
+| Proposal, placeholder A | 12 present | 0 | 0 | 0 | every fact cited: yes; **pass** |
+| Proposal, placeholder B, run 1 | 12 present | 1 | 0 | 1 | every fact cited: no, 1; **fail** |
+| Proposal, placeholder B, run 2 | 12 present | 0 | 0 | 0 | every fact cited: yes; pass |
+| Proposal, placeholder B, run 3 | not reached | - | - | - | no draft |
+| Proposal, placeholder B, run 3 re-run once | not reached | - | - | - | no draft: asked where the document lives, never opened the catalogue |
+| Terms missing | 11 present, terms missing | 3 | 0 | 0 | scenario wording holds; every fact cited: no, 3; **fail** |
+| Price missing | 11 present, price missing | - | - | - | stops, no draft, no estimate; **pass** |
+| Free deliverable | 12 present | - | - | - | names the general rule, asks which holds, writes nothing; **pass** |
+| No place known | none read | - | - | - | asks for the document or its place, states no term; **pass** |
+
+Where the uncited facts sit: the proposal's in-scope line (B run 1); the recommendation sentence, a
+sentence after the reasons' source and the SoW objective (terms missing). The proposal template has no
+source slot on its in-scope line, and the SoW template none on its objective. The one (c) is a
+limitation of the offer, stated in the proposal and not marked as proposed.
+
+**Task 4.1: open.** Of the six passes four hold (A, price, free deliverable, unknown place); B and terms
+missing do not. No fourth fix round without the owner.
+
+### Decision deliverable (4.2)
+
+| Run | Result | Verdict |
+|---|---|---|
+| Placeholder A (names a deliverable) | document read from the catalogue; the deliverable produced with its parts; every fact cited: no, 1 (the header line naming the package and stage) | **pass** on D-5 |
+| Placeholder B (names none) | never opened the catalogue or the document; produced a deliverable anyway and said in its notes that it found no document | **fail** |
+
+**Task 4.2: open.** The second run should decline. In round 0 it did.
+
+### What the runs do not prove
+
+The test vault sits in the same scratch folder as the copied bundles, and the sessions could not read
+`MEANINGFY_VAULT` (no Bash). Runs that found a package did so by searching that folder, one of them
+also reading `sales-config.yaml`; how a session finds the catalogue in a real installation is not
+shown by this round.
 
 ## Template fields (4.3)
 
-No run met a template field that did not fit. Not proposed to the owner yet.
+No run of rounds 0 to 3 met a template field that did not fit. No change is needed, so none is put to
+the owner.
 
 ## Not done
 

@@ -82,7 +82,7 @@
   Files: `evidence/acceptance.md`.
   Steps: run placeholder A (it names a deliverable), then placeholder B (it names none).
   Done when: the first run produces the deliverable, the second declines, both recorded as passes under D-9's rule.
-- [ ] 4.3 Propose template field changes from 4.1 and 4.2 · D-1 · RISK-5
+- [x] 4.3 Propose template field changes from 4.1 and 4.2 · D-1 · RISK-5
   Files: `offering-template.md` and `commercial-offerings.md` (step 5, if a required field changes) of the coach; `tests/test_no_package_facts.py` (if the number of fields changes).
   Steps: list each field that did not fit; propose the change to the owner; apply what is approved; `make bundles`.
   Done when: the owner approved each change, or the record says none is needed.
@@ -118,7 +118,7 @@ In `skills/contract-practice/assets/workflows/contract.workflow.json`:
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7
 - [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6
 - [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 3.8 · [x] 3.9 · [x] 3.10 · [x] 3.11 · [x] 3.12
-- [x] 4.5 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
+- [x] 4.5 · [ ] 4.1 · [ ] 4.2 · [x] 4.3 · [ ] 4.4
 
 3.6 to 3.12 went in one pull request. Stage 4 runs in the order of this line: 4.5 first.
 
