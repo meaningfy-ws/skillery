@@ -12,7 +12,7 @@ files and unchanged template copies do not count towards a task's three files. `
 
 ## 1. Stage 1: the specs pass OpenSpec 2.4.2
 
-- [ ] 1.1 Record the baseline and write the guard test · D-2 · D-19 · DEC-10
+- [x] 1.1 Record the baseline and write the guard test · D-2 · D-19 · DEC-10
   Files: `tests/test_spec_shortening.py`, `evidence/spec-shortening.tsv`, `evidence/spec-baseline/` (generated: per spec its sentences, requirement names and scenario names at `develop`)
   Steps: test first, over the baseline's specs only (every baseline sentence found verbatim, whitespace ignored, or in a `reworded` row whose new text is in the spec; a `docs/` path token compared as a placeholder; no baseline scenario name missing; every name absent from the baseline is a row of the table, whose columns the worked example names); write the baseline.
   Keep: no spec edited. Done when: the test passes on the untouched specs and fails on two fixtures: a sentence dropped; a `reworded` row whose new text is absent.

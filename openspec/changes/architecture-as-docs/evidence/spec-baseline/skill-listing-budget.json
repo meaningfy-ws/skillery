@@ -1,0 +1,119 @@
+{
+ "sentences": [
+  {
+   "text": "Keep the catalogue's entry skills visible in Claude Code's skill listing: every skill declares how it is started (`metadata.invocation`), procedures are hidden from model invocation and started by a person, and descriptions stay within caps measured from the listing budget.",
+   "in_body": false
+  },
+  {
+   "text": "Created by `agent-runtime`.",
+   "in_body": false
+  },
+  {
+   "text": "Known gap: with superpowers installed, 16 entry skills still show a name only (`changes/archive/2026-12-13-agent-runtime/deviations.md`, DV-2; issue #445); a follow-up EPIC cuts further.",
+   "in_body": false
+  },
+  {
+   "text": "A skill SHALL be a procedure, started only by a person typing its command, exactly when its `SKILL.md` carries `disable-model-invocation: true`; every other skill is listed and fired by the model.",
+   "in_body": true
+  },
+  {
+   "text": "No other field SHALL say how a skill is started (`metadata.invocation` is retired, `skill-types` DEC-2).",
+   "in_body": true
+  },
+  {
+   "text": "No agent SHALL preload a procedure under `skills:`; `make lint` SHALL fail otherwise (DEC-8, D-2).",
+   "in_body": true
+  },
+  {
+   "text": "`rule-steward` loses `disable-model-invocation: true`",
+   "in_body": false
+  },
+  {
+   "text": "it is a listed skill: its description is capped by its type and counted in the sum",
+   "in_body": false
+  },
+  {
+   "text": "a skill typed `practice` carries `disable-model-invocation: true`",
+   "in_body": false
+  },
+  {
+   "text": "the lint treats it as a procedure: not capped, not summed, not preloadable, whatever its type",
+   "in_body": false
+  },
+  {
+   "text": "an agent lists `session-retrospective` under `skills:`",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` fails and names the agent and the skill",
+   "in_body": false
+  },
+  {
+   "text": "A listed skill's description SHALL have at most 320 characters when typed `methodology` or `practice`, 200 when `policy` or `template`; listed lines `- <bundle>:<name>: <description>` SHALL sum to at most 19,000; procedures are neither capped nor counted.",
+   "in_body": true
+  },
+  {
+   "text": "The check `description_caps` (SK-3, blocking) SHALL fail above a cap and list procedures as exempt; the numbers stand once, in it (DEC-7, D-1).",
+   "in_body": true
+  },
+  {
+   "text": "a listed `practice` skill (formerly `entry`) has a description of 320 characters",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` passes, and at 321 it fails and names the skill, its length and the cap",
+   "in_body": false
+  },
+  {
+   "text": "a `policy` skill has a description of 201 characters",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` fails and names the skill, its length and the cap 200",
+   "in_body": false
+  },
+  {
+   "text": "every description is within its cap and the listed skills together have 19,001 characters",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` fails and prints the sum and the limit",
+   "in_body": false
+  },
+  {
+   "text": "a session starts on a model with a 1,000,000-token context, with the bundles and the other plugins of the measurement before the change",
+   "in_body": false
+  },
+  {
+   "text": "the skill listing shows the description of every installed listed skill",
+   "in_body": false
+  },
+  {
+   "text": "A skill, an agent or a hook text that needs a `procedure` skill SHALL ask the person to type its full command, such as `/meaningfy-core:rule-steward`, and SHALL NOT tell the model to run it (D-3).",
+   "in_body": true
+  },
+  {
+   "text": "`vault-planning` reaches the rules step of the weekly review",
+   "in_body": false
+  },
+  {
+   "text": "it asks the owner to type `/meaningfy-core:rule-steward`",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "Every skill declares how it is started",
+  "Descriptions fit the measured listing budget",
+  "A caller of a procedure asks the person to type it"
+ ],
+ "scenarios": [
+  "A procedure without the flag",
+  "A hidden skill that is not a procedure",
+  "An agent preloads a procedure",
+  "An entry description at its cap",
+  "A policy description over its cap",
+  "The catalogue outgrows its share",
+  "Entry skills stay visible",
+  "The weekly review reaches its rules step"
+ ]
+}

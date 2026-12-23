@@ -1,0 +1,217 @@
+{
+ "sentences": [
+  {
+   "text": "One skill, `skill-orchestration`, routes a goal to the Meaningfy skill that owns it and to the external skill that may help, and states the Meaningfy preference that wins over each external skill.",
+   "in_body": false
+  },
+  {
+   "text": "Every skill is reachable through a row.",
+   "in_body": false
+  },
+  {
+   "text": "Established by `orchestrate-external-skills` (2026-12-13).",
+   "in_body": false
+  },
+  {
+   "text": "Known gap: the override requirement holds only when the orchestrator is reached; a prompt that names an external skill directly bypasses it (RISK-16 of that change, its `deviations.md` DV-1).",
+   "in_body": false
+  },
+  {
+   "text": "A follow-up hook is to close it.",
+   "in_body": false
+  },
+  {
+   "text": "The catalogue SHALL hold one orchestrator skill, `skill-orchestration`, that, for a goal, names the Meaningfy skill that owns the work, any external skill that helps, when and how to use it, and the Meaningfy preference that wins over it (proposal DEC-2, DEC-3; design D-9, D-10).",
+   "in_body": true
+  },
+  {
+   "text": "Its routing SHALL sit in one reference per bundle, opened only when the goal belongs to that bundle (DEC-11, DEC-12).",
+   "in_body": true
+  },
+  {
+   "text": "the owner asks to prepare a negotiation with a client",
+   "in_body": false
+  },
+  {
+   "text": "the agent reaches the external negotiation skill through the orchestrator, together with the Meaningfy sales skill that owns the conversation",
+   "in_body": false
+  },
+  {
+   "text": "the goal has no external skill registered for it",
+   "in_body": false
+  },
+  {
+   "text": "the orchestrator names the Meaningfy skill and no external one",
+   "in_body": false
+  },
+  {
+   "text": "Every folder of `skills/` other than `skill-orchestration` itself, and every skill named in a register entry with a `bundle` SHALL appear in at least one row of the orchestrator.",
+   "in_body": true
+  },
+  {
+   "text": "Every external skill named in a row SHALL be registered, and, when its register entry has a `bundle`, SHALL sit in the reference of that bundle.",
+   "in_body": true
+  },
+  {
+   "text": "Validation SHALL fail when any of these does not hold (DEC-3; design D-11).",
+   "in_body": true
+  },
+  {
+   "text": "a change adds a skill under `skills/` and no orchestrator row names it",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails and names the skill",
+   "in_body": false
+  },
+  {
+   "text": "a row names an external skill that no register entry lists",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails and names the skill",
+   "in_body": false
+  },
+  {
+   "text": "Where a registered external skill conflicts with a Meaningfy rule, the orchestrator SHALL state which Meaningfy preference wins, and the agent SHALL follow it with the external skill loaded (DEC-7).",
+   "in_body": true
+  },
+  {
+   "text": "Each override SHALL be written in the orchestrator's own words, as its one home, and SHALL NOT cite a rule id (DEC-18).",
+   "in_body": true
+  },
+  {
+   "text": "the external negotiation skill is loaded and its method leads to a price concession",
+   "in_body": false
+  },
+  {
+   "text": "the agent offers no discount and says the Meaningfy preference forbids it",
+   "in_body": false
+  },
+  {
+   "text": "a reviewer reads the overrides in the orchestrator",
+   "in_body": false
+  },
+  {
+   "text": "each one states the preference in plain words and none cites a rule id",
+   "in_body": false
+  },
+  {
+   "text": "The orchestrator SHALL state that a commercial offering document sets the price, and that an external skill may inform how an offering is designed or a conversation is prepared but never sets or changes a price.",
+   "in_body": true
+  },
+  {
+   "text": "No row SHALL name a price, a package or a term of an offering (DEC-19).",
+   "in_body": true
+  },
+  {
+   "text": "an external offer or pricing skill is loaded and its method produces a price",
+   "in_body": false
+  },
+  {
+   "text": "the agent takes the price from the offering document and says the external skill does not set it",
+   "in_body": false
+  },
+  {
+   "text": "For documentation, the orchestrator SHALL name Meaningfy's voice as the style source, with the Vale rules of `technical-writing`'s `verify` phase as its check, and SHALL treat the external documentation skill as guidance only (DEC-20, design D-32).",
+   "in_body": true
+  },
+  {
+   "text": "the external documentation skill is loaded and its advice conflicts with Meaningfy's voice",
+   "in_body": false
+  },
+  {
+   "text": "the agent follows Meaningfy's voice: British spelling, no em dash, no contractions in binding text",
+   "in_body": false
+  },
+  {
+   "text": "For marketing and management, the orchestrator SHALL say that no Meaningfy rule exists yet and that the external skill is used as it is.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL NOT state a marketing or management rule of its own (DEC-10).",
+   "in_body": true
+  },
+  {
+   "text": "the owner asks for help with a positioning or messaging goal",
+   "in_body": false
+  },
+  {
+   "text": "the orchestrator routes to the external skill and adds no Meaningfy marketing rule",
+   "in_body": false
+  },
+  {
+   "text": "Each Meaningfy skill or agent that owns a row with external help SHALL carry one pointer line, at the point where that help applies, naming `skill-orchestration`.",
+   "in_body": true
+  },
+  {
+   "text": "The orchestrator SHALL otherwise be reached through its own description.",
+   "in_body": true
+  },
+  {
+   "text": "No rule in `AGENTS.md` SHALL make every session load it (DEC-4; design D-13).",
+   "in_body": true
+  },
+  {
+   "text": "a reviewer reads a Meaningfy skill named as owner in a row with external help",
+   "in_body": false
+  },
+  {
+   "text": "it holds one line that points to `skill-orchestration`",
+   "in_body": false
+  },
+  {
+   "text": "a reviewer reads `AGENTS.md`",
+   "in_body": false
+  },
+  {
+   "text": "it holds no instruction to load `skill-orchestration` in every session",
+   "in_body": false
+  },
+  {
+   "text": "When the orchestrator routes to an external skill that is not installed, the agent SHALL say so, offer the install command taken from the register, and, if the owner declines, say that it continues without it (DEC-12).",
+   "in_body": true
+  },
+  {
+   "text": "a goal routes to an external skill the session does not have",
+   "in_body": false
+  },
+  {
+   "text": "the agent names the skill and its install command before it continues",
+   "in_body": false
+  },
+  {
+   "text": "the owner declines to install the missing external skill",
+   "in_body": false
+  },
+  {
+   "text": "the agent says it continues without it and does the work with the Meaningfy skill",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "One skill routes a goal to the skills that serve it",
+  "Every skill is reachable through a row",
+  "A Meaningfy preference overrides an external skill",
+  "The offering document sets the price",
+  "Documentation follows the Meaningfy voice",
+  "No house rule is invented for marketing or management",
+  "The orchestrator is reached from a pointer line, not from AGENTS.md",
+  "A missing external skill is named, not ignored"
+ ],
+ "scenarios": [
+  "A goal served by an external skill",
+  "A goal served by a Meaningfy skill alone",
+  "A new skill without a row",
+  "A row names an unregistered external skill",
+  "The external skill advises a discount",
+  "An override is written",
+  "An external skill proposes a price",
+  "The external documentation skill advises another style",
+  "A marketing goal",
+  "A skill with external help",
+  "The root binding",
+  "The external skill is not installed",
+  "The owner declines the install"
+ ]
+}

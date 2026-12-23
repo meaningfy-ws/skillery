@@ -1,0 +1,426 @@
+{
+ "sentences": [
+  {
+   "text": "How the lead takes work from the roadmap: what may start and in what order, the guards and claim before any start, the rule for merging a plan pull request, and the stop at the owner's acceptance.",
+   "in_body": false
+  },
+  {
+   "text": "The lead SHALL start only an item that `python -m tools.roadmap next --json` prints, read from the base branch tree, or an eligible plan PR, and never an EPIC that is unlisted, deferred, or whose `starts_after` EPICs are not archived.",
+   "in_body": true
+  },
+  {
+   "text": "No prompt SHALL parse proposal prose or the Markdown page (DEC-3, DEC-5, D-3, I-2).",
+   "in_body": true
+  },
+  {
+   "text": "a gated EPIC sits in `deferred-epics`",
+   "in_body": false
+  },
+  {
+   "text": "the precheck prints nothing for it and the lead starts nothing",
+   "in_body": false
+  },
+  {
+   "text": "`b` has `starts_after: [demo]` and `demo` is delivered but not archived",
+   "in_body": false
+  },
+  {
+   "text": "no start is printed for `b`",
+   "in_body": false
+  },
+  {
+   "text": "`lead-precheck.py` SHALL write nothing to the repository.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL print the first eligible plan PR as `<id> plan <pr> plan`, else the first item left as `<id> <stage> <task> <kind>`, append `<utc-iso> <repo> <line>` to the attempts log under `flock` and exit 0; with nothing eligible it SHALL exit 1.",
+   "in_body": true
+  },
+  {
+   "text": "`--peek` SHALL print and log nothing.",
+   "in_body": true
+  },
+  {
+   "text": "A failure of `git`, `gh`, the archive, `next` or the claim script SHALL exit 2 with one stderr line (D-4, INV-2).",
+   "in_body": true
+  },
+  {
+   "text": "no plan PR is eligible and no item is left",
+   "in_body": false
+  },
+  {
+   "text": "the precheck exits 1 and the session ends in one line",
+   "in_body": false
+  },
+  {
+   "text": "`gh` is offline",
+   "in_body": false
+  },
+  {
+   "text": "the precheck exits 2 with one stderr line and prints nothing",
+   "in_body": false
+  },
+  {
+   "text": "the precheck runs with `--peek` and prints a line",
+   "in_body": false
+  },
+  {
+   "text": "the attempts log is unchanged",
+   "in_body": false
+  },
+  {
+   "text": "an eligible plan PR and a `ready` item both exist",
+   "in_body": false
+  },
+  {
+   "text": "the precheck prints `<id> plan <pr> plan`",
+   "in_body": false
+  },
+  {
+   "text": "The precheck SHALL exit 1 with `base head is red` when a run on the base head commit concluded `failure` or `timed_out`, before any other check (DEC-12, D-4).",
+   "in_body": true
+  },
+  {
+   "text": "the base head's CI run concluded `failure`",
+   "in_body": false
+  },
+  {
+   "text": "the precheck prints `base head is red`, exits 1 and starts nothing",
+   "in_body": false
+  },
+  {
+   "text": "After the base check the precheck SHALL exit 1 when today's UTC lines in the attempts log reach `--max-per-day` (default 3).",
+   "in_body": true
+  },
+  {
+   "text": "Every printed line, of any kind and including a plan, counts, whatever happens to the session afterwards (DEC-12, D-4, RISK-5).",
+   "in_body": true
+  },
+  {
+   "text": "the attempts log holds three lines dated today, one of them a plan line, with `--max-per-day 3`",
+   "in_body": false
+  },
+  {
+   "text": "the precheck exits 1 and prints nothing",
+   "in_body": false
+  },
+  {
+   "text": "an attempt was printed and its session died before `take`",
+   "in_body": false
+  },
+  {
+   "text": "the attempt still counts toward the cap",
+   "in_body": false
+  },
+  {
+   "text": "An EPIC SHALL be live when an open PR body names `openspec/changes/<id>`, its `feature/<id>` worktree is dirty, a live claim is held there, `## Open` of its note on the base is not `none`, or its position is `delivering`.",
+   "in_body": true
+  },
+  {
+   "text": "The precheck SHALL skip an item of a live EPIC, except a `next` or `close` item whose only live reason is `delivering` (DEC-12, D-4, INV-2).",
+   "in_body": true
+  },
+  {
+   "text": "an open PR body names `openspec/changes/demo`",
+   "in_body": false
+  },
+  {
+   "text": "no item is printed for `demo`",
+   "in_body": false
+  },
+  {
+   "text": "the worktree of `feature/demo` has uncommitted changes",
+   "in_body": false
+  },
+  {
+   "text": "no item is printed for `demo`",
+   "in_body": false
+  },
+  {
+   "text": "`demo` is delivering, nothing else makes it live, and its note names open task 2.1",
+   "in_body": false
+  },
+  {
+   "text": "the precheck prints `demo 2 2.1 next`",
+   "in_body": false
+  },
+  {
+   "text": "A `ready` item SHALL be skipped when the live set already holds `--max-live` ids (default 2) (DEC-12, D-4).",
+   "in_body": true
+  },
+  {
+   "text": "An EPIC that waits on the owner, live only as `open` or `open` and `delivering`, SHALL NOT count toward the cap (owner rule, 2026-12-20: a started EPIC is finished head to tail; another moves only while it waits on the owner).",
+   "in_body": true
+  },
+  {
+   "text": "Only an EPIC the base roadmap lists SHALL count toward the cap; a PR naming an unlisted change SHALL NOT.",
+   "in_body": true
+  },
+  {
+   "text": "A `ready` item held back by the cap SHALL be named on stderr as `<id> held: live cap <n> full: <id> (<reasons>), ...`.",
+   "in_body": true
+  },
+  {
+   "text": "three EPICs are `ready` and two EPICs are live with `--max-live 2`",
+   "in_body": false
+  },
+  {
+   "text": "no `ready` item is printed",
+   "in_body": false
+  },
+  {
+   "text": "one EPIC is live only for an `## Open` question, another is `ready`, and `--max-live 1`",
+   "in_body": false
+  },
+  {
+   "text": "the precheck prints the `ready` item",
+   "in_body": false
+  },
+  {
+   "text": "a draft PR names `openspec/changes/x`, `x` is not on the base roadmap, another EPIC is `ready`, and `--max-live 1`",
+   "in_body": false
+  },
+  {
+   "text": "the precheck prints the `ready` item",
+   "in_body": false
+  },
+  {
+   "text": "The lead SHALL merge a plan PR only when it is not a draft, its head is `feature/<id>`, its body names `openspec/changes/<id>`, `<id>` is listed outside `deferred-epics` in the head's yaml, the head is gated (next requirement) and the local gates are green.",
+   "in_body": true
+  },
+  {
+   "text": "The plan PR is opened as a draft and the lead never marks one ready.",
+   "in_body": true
+  },
+  {
+   "text": "The precheck reads each head with `git fetch origin pull/<n>/head` (DEC-8, D-5, INV-3).",
+   "in_body": true
+  },
+  {
+   "text": "the owner marks PR 9 of `demo` ready, and the head's gate line passes and its closing-round line exists",
+   "in_body": false
+  },
+  {
+   "text": "the precheck prints `demo plan 9 plan`",
+   "in_body": false
+  },
+  {
+   "text": "the plan PR is a draft",
+   "in_body": false
+  },
+  {
+   "text": "the precheck prints no plan line for it and it is never merged",
+   "in_body": false
+  },
+  {
+   "text": "The head SHALL hold `design.md` and `tasks.md`, the last run line of `evidence/clarity-gate.md` SHALL pass or name its accepted DEC ids, and `evidence/decisions-log.md` SHALL have a line with `closing round · answered`.",
+   "in_body": true
+  },
+  {
+   "text": "The session SHALL then run `make validate`, `merge-ready.sh local-gates <pr> <head> <id>` and `gh pr merge --merge` (DEC-8, D-5).",
+   "in_body": true
+  },
+  {
+   "text": "the precheck printed `demo plan 9 plan` and the local gates are green",
+   "in_body": false
+  },
+  {
+   "text": "the session runs `gh pr merge --merge` on PR 9",
+   "in_body": false
+  },
+  {
+   "text": "the decisions log holds `closing round` but not `closing round · answered`",
+   "in_body": false
+  },
+  {
+   "text": "the precheck prints no plan line for it",
+   "in_body": false
+  },
+  {
+   "text": "The session SHALL run `gh pr ready --undo` and comment the reason when a plan PR is not merged, for red gates, a conflict, a required review or branch protection, so that a draft is never retried (DEC-8, D-5).",
+   "in_body": true
+  },
+  {
+   "text": "`make validate` is red on the head of a plan PR",
+   "in_body": false
+  },
+  {
+   "text": "the PR goes back to draft with a comment naming the failing check",
+   "in_body": false
+  },
+  {
+   "text": "`gh pr merge` is refused by branch protection",
+   "in_body": false
+  },
+  {
+   "text": "the PR goes back to draft with a comment giving the reason",
+   "in_body": false
+  },
+  {
+   "text": "The session SHALL run the precheck with `--peek`, create `.worktrees/<id>` on `feature/<id>` if it is missing, run `take <kind> --task <task>` there (kind `plan` or `stage`), ending with a line naming the holder if refused, and only then bring the worktree up to date (DEC-7, D-6).",
+   "in_body": true
+  },
+  {
+   "text": "a merge event and a tick both print an item for `demo`",
+   "in_body": false
+  },
+  {
+   "text": "exactly one `take` succeeds and the other session ends before any write",
+   "in_body": false
+  },
+  {
+   "text": "the session holds the claim on `demo`",
+   "in_body": false
+  },
+  {
+   "text": "it updates the worktree afterwards, never before `take`",
+   "in_body": false
+  },
+  {
+   "text": "After a stage the session SHALL commit and push the hand-over, and release the claim before `gh pr merge`, so that the merge event finds the EPIC free.",
+   "in_body": true
+  },
+  {
+   "text": "A plan session releases after D-5 (D-6, RISK-9).",
+   "in_body": true
+  },
+  {
+   "text": "the session has pushed the hand-over of stage 2",
+   "in_body": false
+  },
+  {
+   "text": "the claim is released before `gh pr merge` runs",
+   "in_body": false
+  },
+  {
+   "text": "A session that dies after its claim, before any PR, over a clean tree SHALL leave a dead claim that the next start takes over and resumes; over a dirty tree nothing starts and the census reports `STALE-CLAIM` (DEC-7, D-6).",
+   "in_body": true
+  },
+  {
+   "text": "the holder's pid is dead, the tree is clean and the note names open task 2.1",
+   "in_body": false
+  },
+  {
+   "text": "the next tick prints `demo 2 2.1 next` and the new session takes over the claim",
+   "in_body": false
+  },
+  {
+   "text": "the holder's pid is dead and the tree is dirty",
+   "in_body": false
+  },
+  {
+   "text": "nothing is printed and the census reports `STALE-CLAIM`",
+   "in_body": false
+  },
+  {
+   "text": "When the lead needs the owner (an open question, a scope change, a breaking public interface) it SHALL commit the question under `## Open`, push, set the stage PR to draft, release the claim and end, so that the EPIC reads as live until the owner answers (DEC-3, D-6).",
+   "in_body": true
+  },
+  {
+   "text": "stage 2 raises a scope question",
+   "in_body": false
+  },
+  {
+   "text": "the question is committed under `## Open`, the stage PR is a draft, and the next tick starts nothing for the EPIC",
+   "in_body": false
+  },
+  {
+   "text": "The owner's `answer <id>: ...`, `accept <id>` and `reject <id>: ...` SHALL each name the EPIC and be handled by the loop after its own claim; no other start SHALL bypass the precheck.",
+   "in_body": true
+  },
+  {
+   "text": "On `answer` the session SHALL clear `## Open`, mark the PR ready and resume the stage (DEC-12, D-6, I-2).",
+   "in_body": true
+  },
+  {
+   "text": "the owner sends `answer demo: use option B`",
+   "in_body": false
+  },
+  {
+   "text": "the session takes the claim, clears `## Open`, marks the stage PR ready and resumes the stage",
+   "in_body": false
+  },
+  {
+   "text": "the owner asks the lead to start a deferred EPIC with any other Prompt",
+   "in_body": false
+  },
+  {
+   "text": "the precheck prints nothing and the lead starts nothing",
+   "in_body": false
+  },
+  {
+   "text": "The lead SHALL run every stage up to the acceptance report and SHALL NOT accept an EPIC without the owner's `accept <id>`.",
+   "in_body": true
+  },
+  {
+   "text": "The queue SHALL print `<id> close - close` for every delivered, unarchived EPIC, whatever its note's Next says (#750); the session SHALL take the one step after the build that Next names and end; without the owner's accept that step is at most the report and the close PR, which the lead SHALL NOT merge (DEC-3, DEC-10, D-6).",
+   "in_body": true
+  },
+  {
+   "text": "the precheck prints `demo close - close` and no acceptance report exists",
+   "in_body": false
+  },
+  {
+   "text": "the session opens the close PR, releases the claim and ends, and the lead does not merge it",
+   "in_body": false
+  },
+  {
+   "text": "`demo` is accepted and its note's Next reads \"The archive follows\"",
+   "in_body": false
+  },
+  {
+   "text": "the precheck prints `demo close - close` and the session archives the change",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "The roadmap is the only queue",
+  "The precheck reads, logs attempts and exits by outcome",
+  "Nothing starts on a red base",
+  "The daily cap counts every printed attempt",
+  "A live EPIC is not started",
+  "The live cap counts the live set",
+  "A plan PR merges only when every check holds",
+  "A plan PR head is gated and the session merges after local gates",
+  "Any outcome other than a merge sets a plan PR back to draft",
+  "The lead creates, claims, then updates",
+  "The claim is released before the merge",
+  "A stalled EPIC resumes by takeover",
+  "A stop for the owner leaves a draft stage PR",
+  "The owner has three manual Prompts",
+  "The lead stops at the acceptance report"
+ ],
+ "scenarios": [
+  "A deferred EPIC",
+  "A delivered dependency",
+  "Nothing to start",
+  "A tool fails",
+  "Peek logs nothing",
+  "Plan PRs come first",
+  "A red base head",
+  "The daily cap is reached",
+  "A session that died before its claim",
+  "A PR names the EPIC",
+  "A dirty worktree",
+  "A delivering EPIC resumes",
+  "The live cap",
+  "An EPIC waiting on the owner does not fill the cap",
+  "A draft PR of an unlisted change",
+  "A gated plan PR",
+  "A draft plan PR",
+  "Green gates",
+  "A closing round not answered",
+  "make validate fails",
+  "The merge is refused",
+  "Two starters at once",
+  "Update follows the claim",
+  "A stage merges",
+  "A clean stall",
+  "A dirty stall",
+  "An open question",
+  "The owner answers",
+  "A manual start of a deferred EPIC",
+  "The last stage",
+  "The archive is next"
+ ]
+}

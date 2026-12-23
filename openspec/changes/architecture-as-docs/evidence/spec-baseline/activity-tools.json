@@ -1,0 +1,171 @@
+{
+ "sentences": [
+  {
+   "text": "Give every agent one table that names, per activity, the tools to use and a fallback, by names the CLI actually exposes to that agent, so that agents reach for the right tool without each skill or agent restating it.",
+   "in_body": false
+  },
+  {
+   "text": "A lint check (`activity_tools_table`) keeps the table honest.",
+   "in_body": false
+  },
+  {
+   "text": "The table SHALL recommend Serena for every code operation it supports (symbol and reference search, file overviews, symbol-level edits, rename, safe delete, diagnostics) and SHALL say how to reach those operations on each CLI (proposal DEC-9).",
+   "in_body": true
+  },
+  {
+   "text": "A subagent SHALL receive the five Serena essentials (`get_symbols_overview`, `find_symbol`, `find_referencing_symbols`, `replace_symbol_body`, `insert_after_symbol`) in the builder card of its brief and SHALL NOT call `initial_instructions`; the `activity-tools.md` Serena row SHALL say so (D-15, D-3).",
+   "in_body": true
+  },
+  {
+   "text": "an agent needs the references to a symbol in a repository where Serena is connected",
+   "in_body": false
+  },
+  {
+   "text": "the guidance leads it to Serena's reference search, not to a text search over the files",
+   "in_body": false
+  },
+  {
+   "text": "an implementer is spawned with the builder card for a task in a repository where Serena is connected",
+   "in_body": false
+  },
+  {
+   "text": "the card names the five essentials, and the implementer finds the symbol with `find_symbol` and its callers with `find_referencing_symbols` without a call to `initial_instructions`",
+   "in_body": false
+  },
+  {
+   "text": "an agent reads the Serena row of `references/activity-tools.md`",
+   "in_body": false
+  },
+  {
+   "text": "the row points a subagent to the five essentials in its brief and names `initial_instructions` as a read the lead makes once per session, if at all",
+   "in_body": false
+  },
+  {
+   "text": "Every agent SHALL ask a tool for its result, not its log: the quiet form of the command (`pytest -q -rfE`, `git diff --stat`, `openspec validate` piped through `tail`, a `make` target without `-v`), long output sent to a file under `$TMPDIR` with only the lines that decide the next step read back, and never a file printed to read it (Read with offset and limit, Grep and Serena read files).",
+   "in_body": true
+  },
+  {
+   "text": "`guardrails` SHALL carry the principle in §Session hygiene and in the header of `references/activity-tools.md`; every brief template SHALL carry it in one line.",
+   "in_body": true
+  },
+  {
+   "text": "The `quiet-tools` mod (PreToolUse on Bash) SHALL warn, and never deny, on `sed -n`, `head`, `tail` or `cat` with a file argument, `grep` on a path, `pytest -v` and `--verbose`; the warning SHALL name the quiet form (DEC-14, D-10).",
+   "in_body": true
+  },
+  {
+   "text": "a builder's brief names the gate command `make test`",
+   "in_body": false
+  },
+  {
+   "text": "the brief carries the one-line principle, and the gate prints the failures-and-errors summary, not one line per passing test",
+   "in_body": false
+  },
+  {
+   "text": "an agent runs `sed -n '40,80p' tools/repo_lint.py` or `cat AGENTS.md` through Bash",
+   "in_body": false
+  },
+  {
+   "text": "the `quiet-tools` mod shows a warning that names Read with offset and limit as the quiet form, and the command still runs",
+   "in_body": false
+  },
+  {
+   "text": "an agent runs `pytest -v tests/` or `uv run pytest --verbose`",
+   "in_body": false
+  },
+  {
+   "text": "the mod warns and names `pytest -q -rfE`; the command is not denied",
+   "in_body": false
+  },
+  {
+   "text": "a command would print more than the lines that decide the next step, such as a 400-line test log",
+   "in_body": false
+  },
+  {
+   "text": "the agent sends the output to a file under `$TMPDIR` and reads back only the failing lines",
+   "in_body": false
+  },
+  {
+   "text": "a `grep` that filters a command's output through a pipe raises no warning",
+   "in_body": false
+  },
+  {
+   "text": "The catalogue SHALL hold one table, in `guardrails`, that names the recommended tools for each activity and a fallback for each.",
+   "in_body": true
+  },
+  {
+   "text": "The table SHALL be rendered from the role inventory (`skills/guardrails/assets/role-inventory.json`) and SHALL NOT be edited by hand.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL name a tool only by a name the CLI exposes to the agent.",
+   "in_body": true
+  },
+  {
+   "text": "Agents, delivery briefs and the instruction template SHALL point to the table and SHALL NOT carry their own tool rules (proposal DEC-8).",
+   "in_body": true
+  },
+  {
+   "text": "A worker's side-effect limit, such as the reviewer's read-only use of a code tool, is not a tool rule and stays in the agent (D-29).",
+   "in_body": true
+  },
+  {
+   "text": "an agent starts a task that reads or changes code",
+   "in_body": false
+  },
+  {
+   "text": "the table gives it the recommended tools for that activity under names it can call, and the fallback when one is absent",
+   "in_body": false
+  },
+  {
+   "text": "a row's Claude Code cell names a tool that an agent named in that row's Agents cell does not carry in its `tools:` list, globs included",
+   "in_body": false
+  },
+  {
+   "text": "the lint check `activity_tools_table` fails and names the row and the agent",
+   "in_body": false
+  },
+  {
+   "text": "a row's Agents cell says `lead`",
+   "in_body": false
+  },
+  {
+   "text": "the check maps it to the agent `team-lead` and compares that agent's `tools:` list",
+   "in_body": false
+  },
+  {
+   "text": "a row's Fallback cell names a tool no agent carries",
+   "in_body": false
+  },
+  {
+   "text": "the lint check `activity_tools_table` does not fail on it",
+   "in_body": false
+  },
+  {
+   "text": "an implementer has edited a Python file or a code reviewer reads one",
+   "in_body": false
+  },
+  {
+   "text": "the diagnostics row names both agents and `mcp__serena__get_diagnostics_for_file`, and both can call it",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "Serena is encouraged for everything it supports",
+  "A tool call returns a result, not a log",
+  "One table recommends the Claude Code tools for each activity"
+ ],
+ "scenarios": [
+  "Finding the callers of a function",
+  "A builder starts from its card",
+  "The table's Serena row",
+  "A gate run named in a brief",
+  "A file read through the shell",
+  "A verbose test run",
+  "Long output",
+  "An agent looks up the tools for code work",
+  "The table names a tool an agent cannot call",
+  "The lead row",
+  "The Fallback column is not checked",
+  "Diagnostics after an edit"
+ ]
+}

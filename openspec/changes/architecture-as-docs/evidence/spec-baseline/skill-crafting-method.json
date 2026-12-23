@@ -1,0 +1,207 @@
+{
+ "sentences": [
+  {
+   "text": "What skillery's skill-development method owns and what it adopts by reference from the published methods: proportionate tests, the description rule, hooks for must-hold rules, third-party content, on-demand evals, and why the method stays inside skillery for now.",
+   "in_body": false
+  },
+  {
+   "text": "`docs/development/README.md` SHALL keep as its own text only what no published method covers: the three readers, the principles of ownership and installability, the change path, the posture rule, the agent lifecycle, the issue loop, and the Definition of Done.",
+   "in_body": true
+  },
+  {
+   "text": "For writing and testing a single skill, it SHALL cite the adopted methods instead of restating them: superpowers `writing-skills`, the agentskills.io specification and its guides, the Claude Code skill and eval docs, and OWASP Agentic Skills Top 10.",
+   "in_body": true
+  },
+  {
+   "text": "Each adopted method SHALL be declared as a dependency in `docs/environment/setup.md` with the version or date it was read.",
+   "in_body": true
+  },
+  {
+   "text": "The size of a skill is skillery's own rule, the lean standard (`lean-skill-standard`): the method SHALL link to it, and the agentskills.io limits SHALL be cited only as the specification's outer limit.",
+   "in_body": true
+  },
+  {
+   "text": "the method needs the description limits of a skill",
+   "in_body": false
+  },
+  {
+   "text": "it cites the agentskills.io specification and its guide",
+   "in_body": false
+  },
+  {
+   "text": "the method needs the size budget of a skill",
+   "in_body": false
+  },
+  {
+   "text": "it links to the lean standard in `creating-skills.md`, which states 24 KB of prose and a 6 KB body target",
+   "in_body": false
+  },
+  {
+   "text": "a reader looks up `skill-creator` in `docs/environment/setup.md`",
+   "in_body": false
+  },
+  {
+   "text": "its source and the date or version it was read are listed",
+   "in_body": false
+  },
+  {
+   "text": "A new skill, a boundary move or a change to a discipline rule SHALL be proven by a behavioural baseline: the same scenarios run without the skill (or with the previous version) and with it, repeated, as `writing-skills` and agentskills.io describe.",
+   "in_body": true
+  },
+  {
+   "text": "A wording, link or description change SHALL be proven by trigger probes (one positive, one near-miss) without a baseline run.",
+   "in_body": true
+  },
+  {
+   "text": "a pull request only rewords a skill's description",
+   "in_body": false
+  },
+  {
+   "text": "it ships with a positive and a near-miss probe and needs no baseline run",
+   "in_body": false
+  },
+  {
+   "text": "a pull request adds a new skill",
+   "in_body": false
+  },
+  {
+   "text": "it records a baseline run without the skill and a run with it on the same scenarios",
+   "in_body": false
+  },
+  {
+   "text": "A skill description SHALL state what the skill does and when to use it, in the imperative form the agentskills.io guide recommends, in at most 1,024 characters, with an advisory target of 600 characters.",
+   "in_body": true
+  },
+  {
+   "text": "A `Not for…` clause SHALL appear only where a near-miss probe needs it.",
+   "in_body": true
+  },
+  {
+   "text": "a description lists the skill's steps but not when to use it",
+   "in_body": false
+  },
+  {
+   "text": "review asks for the when-to-use sentence before merge",
+   "in_body": false
+  },
+  {
+   "text": "The method SHALL state that a rule which must hold every time belongs in a hook, declared in `hooks.yaml` and rendered per CLI, not in skill prose and not in skill frontmatter.",
+   "in_body": true
+  },
+  {
+   "text": "an agent repeatedly skips a rule that must never be skipped",
+   "in_body": false
+  },
+  {
+   "text": "the fix is a hook intent in `hooks.yaml`, not stronger wording in the skill",
+   "in_body": false
+  },
+  {
+   "text": "Every file of an external skill, and every URL it tells the agent to read, SHALL be read before the skill is declared or vendored.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL be pinned to a commit or content hash, and a provenance note (source, commit, licence, date, reviewer) SHALL be recorded.",
+   "in_body": true
+  },
+  {
+   "text": "A skill body SHALL NOT tell the agent to fetch and follow live remote instructions.",
+   "in_body": true
+  },
+  {
+   "text": "An agent SHALL get the fewest tools its job needs, and a tool denial SHALL survive rendering to every CLI or be recorded as a gap.",
+   "in_body": true
+  },
+  {
+   "text": "An agent whose job needs the project's code-intelligence tools MAY omit its tool list and inherit the session's tools, only when it denies `Agent` and its body limits it to those tools (lean-delivery DEC-11).",
+   "in_body": true
+  },
+  {
+   "text": "The method SHALL cite OWASP AST01, AST02, AST03, AST05, AST07 and AST10 for these rules.",
+   "in_body": true
+  },
+  {
+   "text": "a skill body instructs the agent to fetch a remote page and follow it",
+   "in_body": false
+  },
+  {
+   "text": "review asks for a snapshot in `references/` instead",
+   "in_body": false
+  },
+  {
+   "text": "an agent declares no tool list",
+   "in_body": false
+  },
+  {
+   "text": "the catalogue's lint accepts it only if its `disallowedTools` names `Agent`",
+   "in_body": false
+  },
+  {
+   "text": "Skill evals SHALL use `skill-creator` on Claude Code, as shipped, with the agentskills.io trigger method as the default numbers.",
+   "in_body": true
+  },
+  {
+   "text": "The repository SHALL provide a GitHub Actions workflow that runs `claude plugin eval` for one bundle, started by hand only, with a cost ceiling, a pinned model and no publication of the report.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL NOT run on push, pull request or release.",
+   "in_body": true
+  },
+  {
+   "text": "a maintainer starts the eval workflow for `meaningfy-consulting` with a cost ceiling of 5 USD",
+   "in_body": false
+  },
+  {
+   "text": "the suite under `tests/evals/meaningfy-consulting/` runs, stops before exceeding the ceiling, and its results are uploaded as an artefact",
+   "in_body": false
+  },
+  {
+   "text": "a pull request is opened or updated",
+   "in_body": false
+  },
+  {
+   "text": "the eval workflow does not run",
+   "in_body": false
+  },
+  {
+   "text": "The owned method SHALL stay as documentation inside skillery until a team or repository outside skillery asks to run a catalogue the Meaningfy way.",
+   "in_body": true
+  },
+  {
+   "text": "Meanwhile the validator SHALL name its method checks as a set distinct from its catalogue checks, and the method checks SHALL run against any repository root that has a `skills/` directory, so a later separation needs no rewrite.",
+   "in_body": true
+  },
+  {
+   "text": "the method checks run on a root containing only `skills/foo/SKILL.md` with a `## Boundary & Related Skills` section",
+   "in_body": false
+  },
+  {
+   "text": "they report no error; the catalogue checks are not part of that run",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "The method states what it owns and what it adopts by reference",
+  "Behavioural tests are proportionate to the change",
+  "Descriptions say what the skill does and when to use it",
+  "Rules that must hold every time are hooks",
+  "Third-party content is read, pinned and recorded",
+  "Behavioural evals run on demand",
+  "The method stays in skillery until an outside consumer appears"
+ ],
+ "scenarios": [
+  "An adopted rule is cited, not restated",
+  "The size budget is skillery's own",
+  "An adopted method is declared",
+  "A description is reworded",
+  "A new skill is proposed",
+  "A description summarises only the workflow",
+  "A skill rule keeps being skipped",
+  "A skill tells the agent to read a live URL",
+  "An agent inherits the session's tools",
+  "Someone wants evidence for a bundle",
+  "A pull request is opened",
+  "The method checks run on a minimal tree"
+ ]
+}

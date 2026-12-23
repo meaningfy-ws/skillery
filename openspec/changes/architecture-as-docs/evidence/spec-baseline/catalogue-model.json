@@ -1,0 +1,188 @@
+{
+ "sentences": [
+  {
+   "text": "How the catalogue describes itself: the facets every skill and agent declares from one vocabulary file, the bundles each bundle requires, the generated catalogue map, and the documentation register.",
+   "in_body": false
+  },
+  {
+   "text": "Every `skills/<name>/SKILL.md` and every `agents/<name>.md` SHALL declare five facets as string values under frontmatter `metadata`: `purpose`, `area`, `subject`, `stage` and `maturity`.",
+   "in_body": true
+  },
+  {
+   "text": "Each skill SHALL also declare the skill-only facet `type` (capability `skill-types`).",
+   "in_body": true
+  },
+  {
+   "text": "Each value SHALL be one of the values listed for that facet in `facets.yaml` at the repository root.",
+   "in_body": true
+  },
+  {
+   "text": "A facet SHALL hold exactly one value.",
+   "in_body": true
+  },
+  {
+   "text": "Validation SHALL fail for a missing facet, a list, or a value outside the vocabulary.",
+   "in_body": true
+  },
+  {
+   "text": "a skill declares `metadata.stage: deploy` and `facets.yaml` lists no `deploy` under `stage`",
+   "in_body": false
+  },
+  {
+   "text": "validation fails, naming the skill, the facet and the allowed values",
+   "in_body": false
+  },
+  {
+   "text": "an agent file has no `metadata.stage`",
+   "in_body": false
+  },
+  {
+   "text": "validation fails for that agent",
+   "in_body": false
+  },
+  {
+   "text": "an agent declares the five facets and `type: delegated`, and no `metadata.type`",
+   "in_body": false
+  },
+  {
+   "text": "validation passes for that agent",
+   "in_body": false
+  },
+  {
+   "text": "`facets.yaml` SHALL be the only place where facet values and their one-line explanations are defined: the facets of skills and agents under `facets:`, the skill-only facets under `skill_facets:`.",
+   "in_body": true
+  },
+  {
+   "text": "The inventory generator and the validator SHALL read it, and no other file SHALL hold a list of purposes or categories.",
+   "in_body": true
+  },
+  {
+   "text": "The skill type names SHALL equal those defined in `requirements.yaml`.",
+   "in_body": true
+  },
+  {
+   "text": "The generator SHALL fail on an unknown `type` and not on a missing one, whose presence the lint checks.",
+   "in_body": true
+  },
+  {
+   "text": "a contributor needs a new `subject` value",
+   "in_body": false
+  },
+  {
+   "text": "they add one line to `facets.yaml`, and no change to the generator or the validator is needed",
+   "in_body": false
+  },
+  {
+   "text": "some skills have no `metadata.type` yet and `make skill-inventory` runs",
+   "in_body": false
+  },
+  {
+   "text": "it writes the map, showing `—` in their `type` cell",
+   "in_body": false
+  },
+  {
+   "text": "`docs/skill-inventory.md` SHALL be generated from `bundles.yaml`, `facets.yaml` and the skill and agent files: by bundle (requirements, edges, mods), a table per facet listing skills and agents per value, a `type` table for skills, and the type work list.",
+   "in_body": true
+  },
+  {
+   "text": "Mods declare no facets.",
+   "in_body": true
+  },
+  {
+   "text": "The drift test SHALL fail when the file differs from what the generator produces.",
+   "in_body": true
+  },
+  {
+   "text": "an agent's `metadata.stage` changes and the map is not regenerated",
+   "in_body": false
+  },
+  {
+   "text": "the drift test fails",
+   "in_body": false
+  },
+  {
+   "text": "a reader looks for skills by kind after `posture` retired",
+   "in_body": false
+  },
+  {
+   "text": "the map has no `posture` table, and its `type` table's `policy` row lists every skill declaring `type: policy`, and no agent",
+   "in_body": false
+  },
+  {
+   "text": "a reader opens the map's by-bundle view",
+   "in_body": false
+  },
+  {
+   "text": "`meaningfy-navigator` lists the mod `navigator` and no facet table lists it",
+   "in_body": false
+  },
+  {
+   "text": "`docs/development/README.md` §8 SHALL hold the documentation register.",
+   "in_body": true
+  },
+  {
+   "text": "Each row SHALL name a view (a path or a glob), its kind (generated or hand-written), its source or the one topic it owns, and the make target that renders it when it is generated.",
+   "in_body": true
+  },
+  {
+   "text": "Every `docs/**/*.md` file, and `README.md`, `AGENTS.md` and `CLAUDE.md`, SHALL match a row.",
+   "in_body": true
+  },
+  {
+   "text": "Validation SHALL fail for a file that matches none.",
+   "in_body": true
+  },
+  {
+   "text": "a contributor adds `docs/environment/new-guide.md` and no register row matches it",
+   "in_body": false
+  },
+  {
+   "text": "validation fails, naming the file",
+   "in_body": false
+  },
+  {
+   "text": "a reader looks up `docs/skill-inventory.md` in the register",
+   "in_body": false
+  },
+  {
+   "text": "its row says it is generated, from which sources, by `make skill-inventory`",
+   "in_body": false
+  },
+  {
+   "text": "The values of the `purpose` facet in `facets.yaml` SHALL be Meaningfy's activities (software development, modelling, client delivery, advising, content, offers, proposals, CRM, devops and personal knowledge, as approved by the owner), and a new value SHALL be added only with the owner's approval.",
+   "in_body": true
+  },
+  {
+   "text": "A bundle's skills and agents SHALL each declare the activity they serve.",
+   "in_body": true
+  },
+  {
+   "text": "a skill declares `metadata.purpose: quality` after the vocabulary change",
+   "in_body": false
+  },
+  {
+   "text": "validation fails, naming the skill and listing the activity values",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "Every skill and agent declares its facets",
+  "Facet vocabularies live in one file",
+  "The catalogue map is generated and covers skills and agents",
+  "The documentation register covers every documentation view",
+  "The purpose facet names Meaningfy's activities"
+ ],
+ "scenarios": [
+  "A value outside the vocabulary",
+  "An agent without facets",
+  "An agent needs no skill type",
+  "A new value is needed",
+  "The map during the migration",
+  "An agent's facet changes",
+  "Looking up the reusable skills",
+  "The navigator bundle in the map",
+  "A new doc without a register row",
+  "A generated view",
+  "A skill tagged with a retired purpose"
+ ]
+}

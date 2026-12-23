@@ -1,0 +1,403 @@
+{
+ "sentences": [
+  {
+   "text": "How the roadmap is kept: one hand-edited file lists the EPICs, their groups and what each starts after; each EPIC's position is read from its change folder, never typed; one command writes the status page, and a test fails when the page is stale.",
+   "in_body": false
+  },
+  {
+   "text": "The repository SHALL keep its roadmap in `openspec/roadmap.yaml`: an optional `repository`, the shared priority `groups`, optional `issues`, and initiatives, each with an id, a title, optional `group`, `branch` and `notes`, and its EPICs; each EPIC with an id, `starts_after` (EPIC ids) and optional `group`, `appetite` and `summary`.",
+   "in_body": true
+  },
+  {
+   "text": "An EPIC whose proposal has no `# EPIC:` title SHALL have a `summary`.",
+   "in_body": true
+  },
+  {
+   "text": "The file SHALL meet `openspec/schemas/roadmap-schema.yaml`, a JSON Schema written in YAML and checked with `jsonschema` (X-11), which allows no other key, so no position, score, date or EPIC branch can be typed.",
+   "in_body": true
+  },
+  {
+   "text": "Ids SHALL be unique, every `starts_after` id SHALL name an EPIC of the file, and the graph SHALL be acyclic (DEC-2, DEC-3, DEC-6; design D-1; `roadmap-dates` DEC-5, DEC-6).",
+   "in_body": true
+  },
+  {
+   "text": "an EPIC entry carries `state: gated`",
+   "in_body": false
+  },
+  {
+   "text": "the roadmap check reports a schema error naming the entry and `make test` fails",
+   "in_body": false
+  },
+  {
+   "text": "EPIC A starts after B and B starts after A",
+   "in_body": false
+  },
+  {
+   "text": "the roadmap check reports the cycle path `A → B → A`",
+   "in_body": false
+  },
+  {
+   "text": "an EPIC entry carries `branch: feature/x`",
+   "in_body": false
+  },
+  {
+   "text": "the roadmap check reports a schema error naming the entry",
+   "in_body": false
+  },
+  {
+   "text": "a candidate has no `summary` and no change folder",
+   "in_body": false
+  },
+  {
+   "text": "the roadmap check reports the entry and the generator writes nothing",
+   "in_body": false
+  },
+  {
+   "text": "`tools/roadmap/derive.py` SHALL derive each EPIC's position from its change folder, first match wins: `archived <date>` (a folder `openspec/changes/archive/<date>-<id>/`), `delivered`, `delivering stage <k> of <m>` (task boxes under the numbered sections of `tasks.md`), `gated <score>` (the last run line of `evidence/clarity-gate.md`), `planned`, `shaped` (a `## No-gos` heading), `sliced`, `candidate` (no folder).",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL never guess a score: a gate log without a run line gives `planned` with the note `gate log unread` (design D-3).",
+   "in_body": true
+  },
+  {
+   "text": "a change's last gate run line reads `run 2, 2026-12-15, 9.3/10 …, pass` and no task box is checked",
+   "in_body": false
+  },
+  {
+   "text": "its position is `gated 9.3`",
+   "in_body": false
+  },
+  {
+   "text": "task 1.1 of a three-stage `tasks.md` is checked and 1.2 is not",
+   "in_body": false
+  },
+  {
+   "text": "its position is `delivering stage 1 of 3`",
+   "in_body": false
+  },
+  {
+   "text": "An EPIC SHALL take its appetite from its proposal when that states a size under `## Appetite`, as the first word after any comment, bold or not, or else at the start of the first bold text, and a yaml `appetite` beside it SHALL be an error.",
+   "in_body": true
+  },
+  {
+   "text": "Otherwise the yaml `appetite` SHALL be used; with none, the page SHALL show no size (DEC-5; design D-4; `roadmap-dates` D-11).",
+   "in_body": true
+  },
+  {
+   "text": "a proposal says `**MEDIUM.**` and its yaml entry has `appetite: SMALL`",
+   "in_body": false
+  },
+  {
+   "text": "the roadmap check reports an error whose fix is to remove the yaml appetite",
+   "in_body": false
+  },
+  {
+   "text": "a proposal's appetite starts with `LARGE` in backticks and the yaml has none",
+   "in_body": false
+  },
+  {
+   "text": "the page shows `LARGE` for the EPIC",
+   "in_body": false
+  },
+  {
+   "text": "`openspec/roadmap.yaml` SHALL be the order of record.",
+   "in_body": true
+  },
+  {
+   "text": "Where a proposal has a `**Starts after:**` line, the backticked ids followed by `archived` SHALL equal the entry's `starts_after`; a proposal without the line SHALL not be checked (DEC-2; design D-5).",
+   "in_body": true
+  },
+  {
+   "text": "a proposal starts after `lint-contract` and its entry starts after `economy-rules`",
+   "in_body": false
+  },
+  {
+   "text": "the roadmap check reports both sets, naming the proposal",
+   "in_body": false
+  },
+  {
+   "text": "Every folder `openspec/changes/<id>/` holding a `proposal.md` SHALL have exactly one entry; a folder without `proposal.md` SHALL not count (design D-2).",
+   "in_body": true
+  },
+  {
+   "text": "a planner creates `openspec/changes/new-epic/proposal.md` and adds no entry",
+   "in_body": false
+  },
+  {
+   "text": "the roadmap check reports the folder with the fix \"add an entry to openspec/roadmap.yaml\"",
+   "in_body": false
+  },
+  {
+   "text": "`python -m tools.roadmap next [--json] [--repo PATH]` SHALL print one line per startable item, `<id> <stage> <task> <kind>`, in group order and then yaml order.",
+   "in_body": true
+  },
+  {
+   "text": "`ready` SHALL mean stage 1 of a gated EPIC outside `deferred-epics` with every `starts_after` id archived, not merely delivered; `next` SHALL mean a `delivering` EPIC whose `## Next` names an unchecked task, or, for a gated one with no hand-over yet (a task ticked at planning, such as a spike), its first unchecked task.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL write nothing and exit 0 (items or not), 1 on a source error, 2 on a bad call (DEC-5, D-3, INV-1).",
+   "in_body": true
+  },
+  {
+   "text": "`b` has `starts_after: [demo]` with `demo` delivered but not archived, and `c` is gated in `deferred-epics`",
+   "in_body": false
+  },
+  {
+   "text": "`next` prints no line for `b` or `c`",
+   "in_body": false
+  },
+  {
+   "text": "`demo` is listed in an active group, gated, with `starts_after: []`",
+   "in_body": false
+  },
+  {
+   "text": "`next` prints `demo 1 1.1 ready`",
+   "in_body": false
+  },
+  {
+   "text": "the note of a delivering EPIC names `task 2.1`, unchecked",
+   "in_body": false
+  },
+  {
+   "text": "`next` prints `<id> 2 2.1 next`",
+   "in_body": false
+  },
+  {
+   "text": "a gated EPIC has task 1.1 ticked, 1.2 unchecked and no hand-over note",
+   "in_body": false
+  },
+  {
+   "text": "`next` prints `<id> 1 1.2 next`",
+   "in_body": false
+  },
+  {
+   "text": "`next` SHALL print `<id> close - close` for an EPIC whose position is `delivered` and that is not archived, whatever its `## Next` says (D-3, #750).",
+   "in_body": true
+  },
+  {
+   "text": "`demo` is `delivered` and its `## Next` reads \"The archive follows\"",
+   "in_body": false
+  },
+  {
+   "text": "`next` prints `demo close - close`",
+   "in_body": false
+  },
+  {
+   "text": "`next --json` SHALL print `{\"startable\": [...], \"delivering\": [ids]}`, where `delivering` lists every EPIC whose position kind is `delivering` (D-3).",
+   "in_body": true
+  },
+  {
+   "text": "`next --json` runs with one startable item and two delivering EPICs",
+   "in_body": false
+  },
+  {
+   "text": "the object holds one `startable` entry and both ids under `delivering`",
+   "in_body": false
+  },
+  {
+   "text": "`make roadmap` SHALL write one page, `docs/development/roadmap.html`, from the file and the change folders.",
+   "in_body": true
+  },
+  {
+   "text": "Per initiative it SHALL show the notes as readable text and the EPICs under the shared priority groups, each with its wave, position, appetite, `starts_after`, derived branch and text.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL hold one Mermaid dependency graph and one Mermaid Gantt over all initiatives, and the archive log.",
+   "in_body": true
+  },
+  {
+   "text": "The branch SHALL be `feature/<id>` for an EPIC that is not archived, with a link to the repository's pull-request search when the file names a `repository`; an archived EPIC SHALL show none.",
+   "in_body": true
+  },
+  {
+   "text": "The text SHALL be the proposal's `# EPIC:` title, and the yaml `summary` where there is none.",
+   "in_body": true
+  },
+  {
+   "text": "Waves SHALL be derived.",
+   "in_body": true
+  },
+  {
+   "text": "The page SHALL load one external resource, Mermaid at a pinned version checked by its integrity hash, and SHALL show the Mermaid text when it does not load.",
+   "in_body": true
+  },
+  {
+   "text": "The generator SHALL read no git, clock or network and SHALL give the same bytes for the same tree; `make test` SHALL fail when the committed page differs from a fresh run (DEC-4, DEC-8, DEC-10; design D-6, D-7; `roadmap-dates` DEC-4 to DEC-6, DEC-9, DEC-10).",
+   "in_body": true
+  },
+  {
+   "text": "the last task of a stage is checked and `make roadmap` is not run",
+   "in_body": false
+  },
+  {
+   "text": "`make test` fails with the fix `make roadmap`",
+   "in_body": false
+  },
+  {
+   "text": "`make roadmap` runs twice on the same commit, a day apart",
+   "in_body": false
+  },
+  {
+   "text": "both runs write the same bytes",
+   "in_body": false
+  },
+  {
+   "text": "`make roadmap` runs in a repository without a roadmap page",
+   "in_body": false
+  },
+  {
+   "text": "it writes `docs/development/roadmap.html` and no `docs/development/roadmap.md`",
+   "in_body": false
+  },
+  {
+   "text": "the EPIC `x` has an open change folder",
+   "in_body": false
+  },
+  {
+   "text": "its row shows `feature/x` with a link to the pull requests whose head is `feature/x`",
+   "in_body": false
+  },
+  {
+   "text": "the proposal of `x` starts `# EPIC: One title` and the yaml summary says another text",
+   "in_body": false
+  },
+  {
+   "text": "the row shows `One title`",
+   "in_body": false
+  },
+  {
+   "text": "the owner opens `docs/development/roadmap.html` from a checkout in a browser with a network",
+   "in_body": false
+  },
+  {
+   "text": "the dependency graph and the Gantt are drawn as diagrams",
+   "in_body": false
+  },
+  {
+   "text": "Each EPIC of the file SHALL have one bar in its initiative's section of the Gantt.",
+   "in_body": true
+  },
+  {
+   "text": "Its length SHALL be its appetite units (TINY 1, SMALL 2, MEDIUM 3, LARGE 5, VERY LARGE 8, HUGE 13, none 1) plus its number of stages, done ones included; every numbered section of `tasks.md` counts as a stage, a section 0 and a section without tasks included.",
+   "in_body": true
+  },
+  {
+   "text": "A bar SHALL start where the last of the EPICs in its `starts_after` ends, and at unit 1 without one.",
+   "in_body": true
+  },
+  {
+   "text": "The axis SHALL show no date and SHALL number every unit up to 28 units, and every seventh unit (1, 8, 15) on a longer chart.",
+   "in_body": true
+  },
+  {
+   "text": "The bar of an EPIC in the group `deferred-epics` SHALL say that it is deferred.",
+   "in_body": true
+  },
+  {
+   "text": "The page SHALL say how long a bar is and that bars show order and size, not time (`roadmap-dates` DEC-4, DEC-8, INV-4, INV-6).",
+   "in_body": true
+  },
+  {
+   "text": "`a` is MEDIUM with three stages, and `b`, SMALL with two stages, starts after `a`",
+   "in_body": false
+  },
+  {
+   "text": "the bar of `a` fills units 1 to 6 and the bar of `b` units 7 to 10",
+   "in_body": false
+  },
+  {
+   "text": "`d` starts after `a`, MEDIUM with three stages, and `e`, LARGE with five",
+   "in_body": false
+  },
+  {
+   "text": "the bar of `d` starts at unit 11",
+   "in_body": false
+  },
+  {
+   "text": "a candidate is LARGE and has no dependency",
+   "in_body": false
+  },
+  {
+   "text": "its bar fills units 1 to 5",
+   "in_body": false
+  },
+  {
+   "text": "a candidate has no appetite and no dependency",
+   "in_body": false
+  },
+  {
+   "text": "its bar fills unit 1 only",
+   "in_body": false
+  },
+  {
+   "text": "a SMALL EPIC's `tasks.md` has the sections 0, 1 and 2, and section 2 has no task yet",
+   "in_body": false
+  },
+  {
+   "text": "its bar is 5 units long",
+   "in_body": false
+  },
+  {
+   "text": "a candidate is in the group `deferred-epics`",
+   "in_body": false
+  },
+  {
+   "text": "its bar reads `candidate, deferred`",
+   "in_body": false
+  },
+  {
+   "text": "the last task of a stage is ticked and the page is generated again",
+   "in_body": false
+  },
+  {
+   "text": "no bar changes its start or its length",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "The roadmap is one hand-edited file with a schema",
+  "Each EPIC's position is derived from its change folder",
+  "The appetite has one source",
+  "The proposal's Starts-after line agrees with the roadmap",
+  "Every open change is on the roadmap",
+  "A next command prints what may start",
+  "The next command prints the close of a delivered EPIC",
+  "The next command has a JSON form",
+  "The roadmap is one generated page, kept fresh",
+  "The Gantt is sized by appetite and stages"
+ ],
+ "scenarios": [
+  "A typed position",
+  "A cycle",
+  "A typed branch",
+  "An EPIC without any text",
+  "A gated PLAN",
+  "A stage in delivery",
+  "Appetite typed twice",
+  "A size without bold",
+  "A mismatch",
+  "A new change without an entry",
+  "A waiting and a deferred EPIC",
+  "A ready EPIC",
+  "A delivering EPIC",
+  "A gated EPIC started at planning",
+  "A delivered EPIC awaits its next step",
+  "JSON output",
+  "A stale page",
+  "The same page a day later",
+  "One page",
+  "A derived branch",
+  "The title of a shaped EPIC",
+  "@manual The diagrams are drawn in a browser",
+  "A planned EPIC and its dependent",
+  "Two dependencies of unequal length",
+  "An EPIC without stages",
+  "An EPIC without appetite or stages",
+  "A section without tasks",
+  "A deferred candidate",
+  "A stage is finished"
+ ]
+}

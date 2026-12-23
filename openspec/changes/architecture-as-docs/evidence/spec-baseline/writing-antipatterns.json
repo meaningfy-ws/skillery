@@ -1,0 +1,189 @@
+{
+ "sentences": [
+  {
+   "text": "Define the `writing-antipatterns` skill: the register/genre-conditional catalogue of how writing fails — a genre map, a short unguarded-defect list, and a single-sourced inversion matrix of genre-conditional antipatterns.",
+   "in_body": false
+  },
+  {
+   "text": "Governs what the catalogue SHALL ship and the boundary that keeps this skill from duplicating model-structure antipatterns or restating other skills' owned content.",
+   "in_body": false
+  },
+  {
+   "text": "The catalogue SHALL provide a `writing-antipatterns` skill in `meaningfy-core` that owns a cross-cutting genre map (8 genres, each naming its owning skill and register signature), a short list of unguarded defects that apply regardless of genre, and a canonical inversion matrix of genre-conditional antipatterns (each entry stating where it fails, where the same move is required, the guard question, the detection cue, and the fix).",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL NOT own the voice profile (`company-voice.md`), the Diátaxis quadrant definitions (`explanatory-writing`'s fit-map), model or diagram-structure antipatterns (`modelling-conventions`, `architecture`), or a genre for any domain (sales, PM, BI) that already maps onto one of the 8 named genres.",
+   "in_body": true
+  },
+  {
+   "text": "a skill is producing prose in one of the 8 named genres",
+   "in_body": false
+  },
+  {
+   "text": "it cites `writing-antipatterns` and uses that genre's column of the inversion matrix rather than restating antipattern guidance inline",
+   "in_body": false
+  },
+  {
+   "text": "a contributor considers adding a new genre for a domain (e.g. \"sales\", \"PM\", \"BI\")",
+   "in_body": false
+  },
+  {
+   "text": "the genre map's existing 8 genres are checked first; the domain artefact is classified as a flavour of an existing genre unless no current skill could plausibly own it",
+   "in_body": false
+  },
+  {
+   "text": "a proposed addition concerns model or diagram structure rather than prose/rhetoric (e.g. \"god-class\", \"free strings where a controlled set belongs\")",
+   "in_body": false
+  },
+  {
+   "text": "it is rejected from this skill and pointed at `modelling-conventions` or `architecture`, whichever already owns it",
+   "in_body": false
+  },
+  {
+   "text": "The skill SHALL separate defects that hold in every genre (unguarded, stated once in `SKILL.md`) from defects whose correctness depends on genre (guarded, stated in `inversion-matrix.md` with an explicit guard question).",
+   "in_body": true
+  },
+  {
+   "text": "Hedging (guarded) and weasel words / unattributed authority (unguarded) SHALL be documented as distinct entries.",
+   "in_body": true
+  },
+  {
+   "text": "a claim uses an epistemic qualifier on the author's own statement",
+   "in_body": false
+  },
+  {
+   "text": "it is classified under the guarded Hedging entry, not the unguarded weasel-words entry",
+   "in_body": false
+  },
+  {
+   "text": "a claim reads \"studies show\" or \"some experts believe\" with no named source",
+   "in_body": false
+  },
+  {
+   "text": "it is classified under the unguarded weasel-words entry regardless of genre",
+   "in_body": false
+  },
+  {
+   "text": "Every writing-family skill SHALL carry one `Related:` reference to `writing-antipatterns` and SHALL NOT copy any antipattern content inline.",
+   "in_body": true
+  },
+  {
+   "text": "The family is `technical-writing`, `explanatory-writing`, `executive-communication`, `proposal-writing`, `decision-package`, `architecture`, and `semantic-consulting-coach`.",
+   "in_body": true
+  },
+  {
+   "text": "the reference audit checks a writing-family skill's `Related:` section",
+   "in_body": false
+  },
+  {
+   "text": "`writing-antipatterns` is listed, and no antipattern smell/fix/cue text is duplicated in that skill's own body",
+   "in_body": false
+  },
+  {
+   "text": "`writing-antipatterns` SHALL list two unguarded defects about claim accuracy:",
+   "in_body": true
+  },
+  {
+   "text": "**Claim exceeds the mechanism:** a claim states an outcome, an intensifier, a vague evaluative word or a category that the method cannot guarantee or an outsider cannot check.",
+   "in_body": true
+  },
+  {
+   "text": "The fix names the mechanism or the checkable property.",
+   "in_body": true
+  },
+  {
+   "text": "**Impossible predicate:** a verb that is not physically or logically possible for its subject.",
+   "in_body": true
+  },
+  {
+   "text": "Their examples SHALL come from at least two domains.",
+   "in_body": true
+  },
+  {
+   "text": "Spelling out an acronym at first use SHALL be added to the existing guarded *Deferred definitions* entry, not as a new entry.",
+   "in_body": true
+  },
+  {
+   "text": "The writing skills' own examples SHALL NOT show either defect.",
+   "in_body": true
+  },
+  {
+   "text": "copy says an approach makes answers \"defensible\"",
+   "in_body": false
+  },
+  {
+   "text": "it is classified as Claim exceeds the mechanism, and the fix names a checkable property such as \"traceable\"",
+   "in_body": false
+  },
+  {
+   "text": "copy says \"data disagrees\"",
+   "in_body": false
+  },
+  {
+   "text": "it is classified as Impossible predicate, whatever the genre",
+   "in_body": false
+  },
+  {
+   "text": "The inversion matrix SHALL hold a guarded entry for negative framing and double negation: a defect in Decision and persuasive headlines, slogans and governing thoughts, and required in Contract/specification text, where prohibitions are stated as prohibitions.",
+   "in_body": true
+  },
+  {
+   "text": "The entry SHALL carry a status for each of the eight genres.",
+   "in_body": true
+  },
+  {
+   "text": "a specification states \"the service MUST NOT store the token\"",
+   "in_body": false
+  },
+  {
+   "text": "the negative framing is not reported as a defect",
+   "in_body": false
+  },
+  {
+   "text": "Each antipattern SHALL have exactly one canonical prose entry in `references/inversion-matrix.md`, and the compact matrix there SHALL give its status in each of the eight genres.",
+   "in_body": true
+  },
+  {
+   "text": "No other file of the skill SHALL restate an entry's smell, fix or detection cue.",
+   "in_body": true
+  },
+  {
+   "text": "a new genre-conditional antipattern is documented",
+   "in_body": false
+  },
+  {
+   "text": "it is added as one entry in `inversion-matrix.md` and one row of the compact matrix with a status for all eight genres, and no antipattern text is duplicated in another file",
+   "in_body": false
+  },
+  {
+   "text": "a reviewer checks a Decision record",
+   "in_body": false
+  },
+  {
+   "text": "the Decision record column of the compact matrix gives every move's status, and the reviewer opens an entry only for a move it flags",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "writing-antipatterns owns the register/genre-conditional antipattern catalogue",
+  "Unguarded and guarded defects are kept distinct",
+  "Every writing-family skill cross-references without restating",
+  "Claim accuracy is catalogued as unguarded defects",
+  "Negative framing is a guarded antipattern",
+  "Antipattern entries are single-sourced in the inversion matrix"
+ ],
+ "scenarios": [
+  "A genre is looked up for a drafting task",
+  "A domain is mistaken for a genre",
+  "A model-structure antipattern is proposed for inclusion",
+  "Hedging is confused with weasel words",
+  "A claim is attributed to an unnamed source",
+  "A writing-family skill's boundary section is audited",
+  "An evaluative word with no checkable property",
+  "An abstract subject with a physical verb",
+  "A prohibition in a specification",
+  "A new antipattern is added",
+  "One genre's view is needed"
+ ]
+}
