@@ -113,8 +113,12 @@ When reality and spec disagree, fix the **spec**, not by quietly editing code:
 ## The roadmap
 
 Where a repository keeps `openspec/roadmap.yaml`, that file is the order of record: initiatives, and
-per EPIC an id, a summary, `starts_after` and an optional appetite. It meets
+per EPIC an id, `starts_after`, an optional appetite and an optional summary. It meets
 `openspec/schemas/roadmap-schema.yaml`, which allows no position, score or date key.
+
+- **The text has one source:** the proposal's `# EPIC:` title, else the yaml summary, which an EPIC
+  without a title needs. A shaped EPIC's summary is not shown, so put what only it says in the
+  initiative's `notes`.
 
 - **Positions are derived**, first match wins: `archived <date>`, `delivered`, `delivering stage <k>
   of <m>`, `gated <score>`, `planned`, `shaped`, `sliced`, `candidate`. Never type one.

@@ -97,7 +97,7 @@ help: ## Display available targets
 #-----------------------------------------------------------------------------
 # Install / build (mutating)
 #-----------------------------------------------------------------------------
-.PHONY: install-uv install install-lint lock build
+.PHONY: install-uv install install-lint install-checks lock build
 
 install-uv: ## Check that uv is installed (never installs it)
 	@ command -v uv >/dev/null 2>&1 || { echo "$(ICON_ERROR) uv is not installed: see https://docs.astral.sh/uv/getting-started/installation/" >&2; exit 1; }
@@ -107,8 +107,11 @@ install: install-uv ## Install project dependencies (all groups; does NOT lock)
 	@ uv sync --all-groups --locked
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Dependencies installed$(END_BUILD_PRINT)"
 
-install-lint: install-uv ## Install only the lint group (what CI needs; run with UV_NO_SYNC=1 afterwards)
+install-lint: install-uv ## Install only the lint group (what CI's lint job needs; run with UV_NO_SYNC=1 afterwards)
 	@ uv sync --only-group lint --locked
+
+install-checks: install-uv ## Install the lint and dev groups (what CI's artefacts job needs; run with UV_NO_SYNC=1 afterwards)
+	@ uv sync --only-group lint --only-group dev --locked
 
 lock: ## Update uv.lock
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Locking dependencies$(END_BUILD_PRINT)"
@@ -423,7 +426,8 @@ reindex: ## Re-index the code for GitNexus (the lead runs it at stage start and 
 check-quality: lint typecheck check-architecture check-bindings check-semgrep check-layout check-makefile ## Static checks: lint, types, architecture, bindings, Semgrep, layout, Makefile
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) All quality checks passed$(END_BUILD_PRINT)"
 
-# The heavy gate runs here, not in CI (CI stays a light lint). Each check is its own target, so
+# The heavy gate runs here; CI runs only the light lint and, on pull requests, the checks of CHECKS
+# that artefacts.csv cites (`check-artefacts`). Each check is its own target, so
 # make runs them side by side: -j for the jobs, -O to keep each target's output together, -k to
 # report every failure instead of the first. Only `test` writes coverage.xml, test-results.xml and
 # .coverage; keep any other target that writes them (coverage-report) out of CHECKS, or run it
@@ -435,6 +439,14 @@ check-all: ## Full local gate: CHECKS block, ADVISORY reports (quality-profile.t
 	@ $(MAKE) -k -O -j$(JOBS) $(CHECKS)
 	@ $(if $(strip $(ADVISORY)),$(MAKE) -k -O -j$(JOBS) $(ADVISORY) || echo "$(ICON_WARNING) advisory checks failed: $(ADVISORY) (not blocking)")
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Full verification suite passed$(END_BUILD_PRINT)"
+
+.PHONY: check-artefacts
+
+# The list is made first, so a list that cannot be made fails the recipe instead of running nothing.
+check-artefacts: ## Run the checks of CHECKS that the artefact registry cites (CI runs this on pull requests)
+	@ lane=$$(python3 scripts/quality/artefact_checks.py architecture/modules/architecture/examples/artefacts.csv \
+	      scripts/quality/assurance-tiers.tsv $(CHECKS)) || exit $$?; \
+	  if [ -z "$$lane" ]; then echo "$(ICON_DONE) no artefact check to run"; else $(MAKE) -k -O $$lane; fi
 
 ci-quick: check-quality test-unit ## CI fast: quality + unit tests
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) CI quick checks passed$(END_BUILD_PRINT)"

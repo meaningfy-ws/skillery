@@ -48,6 +48,9 @@ restate.
 
 Say only what is true today; a later EPIC may move a home.
 
+Which artefact is a source, who reads it back and what checks it: the registry `artefacts.csv` that
+`project-setup` scaffolds.
+
 ### The four lifetimes
 
 - **Story**: `inputs/`, kept, never the truth.
@@ -80,7 +83,7 @@ review counts as the reading. Show the draft as `live-conversation`'s confirmati
 
 At intake and on each new requirement, ask in order, stopping at the first yes:
 
-1. Does it contradict a driver or an accepted ADR, or need a new container or external system in the
+1. Does it contradict a driver or a planned or present ADR, or need a new container or external system in the
    C4 views? An architecture shape first.
 2. Does it need a new or changed concept, or break an invariant or a contract? A modelling shape; an
    architecture shape for a contract.
@@ -104,7 +107,7 @@ makes no slot required. Declare it under What Changes in `proposal.md` as a line
 | Stating a target home | It may be cut or re-shaped | State today's home and its owner |
 | Restating verify and validate | Two copies drift | Cite `test-strategy` |
 | Making room by deleting a rule from a full skill | The rule is lost | Cut text stated twice |
-| Recording a read-back as a field in the artefact (a record row's `read_by` and `read_on` excepted) | The artefact is not the record | One `read-back:` line in `inputs/qa.md` |
+| Recording a read-back as a field in the artefact (a record row's `read_by` and `read_on` excepted) | The artefact is not the record | One `read-back:` line in `inputs/qa.md`; a row's `read_by` and the page's record do not replace it |
 
 ## Before you hand over
 

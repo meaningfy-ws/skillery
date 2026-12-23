@@ -190,9 +190,29 @@ def test_log_is_the_archive_newest_first(tmp_path):
 
 
 def test_log_lists_an_archived_change_the_roadmap_does_not(tmp_path):
-    _change(tmp_path, "gone", archived="2026-01-02")
+    _change(tmp_path, "gone", proposal="# EPIC: Gone\n", archived="2026-01-02")
     (entry,) = _view(tmp_path, _doc(_epic("alpha"))).log
     assert (entry.id, entry.summary) == ("gone", "")
+
+
+@pytest.mark.parametrize("archived", [None, "2026-01-02"])
+def test_the_proposal_title_beats_the_summary_in_the_row_and_the_log(tmp_path, archived):
+    _change(tmp_path, "alpha", proposal="# EPIC: One title\n\ntext\n", archived=archived)
+    view = _view(tmp_path, _doc(_epic("alpha")))
+    assert view.epics[0].summary == "One title"
+    assert [e.summary for e in view.log] == (["One title"] if archived else [])
+
+
+def test_a_proposal_without_a_title_line_shows_the_summary(tmp_path):
+    _change(tmp_path, "alpha", proposal="# P\n\nnot an # EPIC: here\n")
+    _change(tmp_path, "old", archived="2026-01-02")
+    view = _view(tmp_path, _doc(_epic("alpha"), _epic("old")))
+    assert [e.summary for e in view.epics] == ["S", "S"]
+    assert [e.summary for e in view.log] == ["S"]
+
+
+def test_a_candidate_shows_its_summary(tmp_path):
+    assert _view(tmp_path, _doc(_epic("cand"))).epics[0].summary == "S"
 
 
 def test_log_and_state_reach_the_page_escaped(tmp_path):
