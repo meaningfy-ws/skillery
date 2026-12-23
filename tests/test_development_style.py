@@ -1,5 +1,7 @@
-"""The development-style data files: the styles and their phases (D-2)."""
+"""The development-style data files: styles, phases, questions and gate (D-2)."""
 from pathlib import Path
+
+import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 SKILLS = REPO / "skills"
@@ -60,3 +62,56 @@ def test_every_owner_is_a_skill_or_planned() -> None:
     skills = {path.parent.name for path in SKILLS.glob("*/SKILL.md")}
     for row in _rows(ASSETS / "phases.tsv"):
         assert row[3] in skills | {"planned", "development-style"}, row
+
+
+def test_the_three_questions_their_wording_styles_and_ranks() -> None:
+    assert _rows(ASSETS / "questions.tsv") == [
+        ["1", "Is a business user steering the work live?", "prototype-first", "2"],
+        ["2", "Is the first goal to learn what to build, more than to build it?",
+         "prototype-first", "2"],
+        ["3", "Will the result run on a low-code platform the organisation operates?",
+         "low-code", "1"],
+    ]
+
+
+def _resolve(answers: tuple[bool, ...]) -> str:
+    """The style of the yes with the lowest rank; engineered when all are no."""
+    rows = _rows(ASSETS / "questions.tsv")
+    yes = [(int(rank), style) for (_, _, style, rank), answer in zip(rows, answers) if answer]
+    return min(yes)[1] if yes else "engineered"
+
+
+@pytest.mark.parametrize(
+    ("live", "learn", "platform", "style"),
+    [
+        (False, False, False, "engineered"),
+        (True, False, False, "prototype-first"),
+        (False, True, False, "prototype-first"),
+        (True, True, False, "prototype-first"),
+        (False, False, True, "low-code"),
+        (True, False, True, "low-code"),
+        (False, True, True, "low-code"),
+        (True, True, True, "low-code"),
+    ],
+)
+def test_every_answer_set_gives_one_style(
+    live: bool, learn: bool, platform: bool, style: str
+) -> None:
+    assert _resolve((live, learn, platform)) == style
+    assert style in _paths()
+
+
+def test_the_gate_has_six_rows() -> None:
+    assert sorted(_rows(ASSETS / "gate.tsv")) == [
+        ["low-code", "carry-on", "low-code"],
+        ["low-code", "hand-over", "low-code"],
+        ["low-code", "harden", "low-code"],
+        ["prototype-first", "discard", "prototype-first"],
+        ["prototype-first", "drop", "prototype-first"],
+        ["prototype-first", "promote", "engineered"],
+    ]
+
+
+def test_only_promote_changes_a_style() -> None:
+    changing = {outcome for style, outcome, after in _rows(ASSETS / "gate.tsv") if style != after}
+    assert changing == {"promote"}

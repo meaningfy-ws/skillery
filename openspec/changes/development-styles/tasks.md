@@ -14,7 +14,7 @@ a root folder.
   Steps: test first: three styles; `setup` first; one `discovery` block shared; each owner a
   `skills/` folder, `planned`, or `development-style` (made by 1.4).
   Keep: D-2's values. Done when: the tests pass.
-- [ ] 1.3 Add the questions and gate data · D-2 · DEC-6 · small 15
+- [x] 1.3 Add the questions and gate data · D-2 · DEC-6 · small 15
   Files: `development-style/assets/{questions,gate}.tsv`, `tests/test_development_style.py`
   Steps: test first: all eight answer sets; six gate rows; only `promote` changes a style.
   Keep: DEC-6's wording. Done when: the tests pass.
