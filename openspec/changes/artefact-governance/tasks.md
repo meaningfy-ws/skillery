@@ -78,23 +78,23 @@ Impact, 2026-12-22, from grep, index stale:
 
 ## 4. The registry
 
-- [ ] 4.1 Write the registry and its lint · D-1 · D-2 · DEC-3 · small 95
+- [x] 4.1 Write the registry and its lint · D-1 · D-2 · DEC-3 · small 95
   Files: `T/architecture/modules/architecture/examples/artefacts.csv`, `tools/artefact_overview.py`,
   `tests/test_artefact_overview.py`
   Steps: `test_registry_has_no_problem`; INV-1's six tests, each on a copy; `test_row_shape`, one case
   per shape rule of D-1 and D-2. Red; the rows of `evidence/registry-rows.md#the-rows`, plus those of
   AM-2 to AM-6 (`evidence/amendments.md`) whose change is already on `develop`; `problems`.
-- [ ] 4.2 Generate the overview · D-2 · DEC-4 · small 50
+- [x] 4.2 Generate the overview · D-2 · DEC-4 · small 50
   Files: `tools/artefact_overview.py`, `tests/test_artefact_overview.py`, `Makefile`
   Steps: `test_overview_is_fresh`; `test_render_resolves`: no row shows `cold-reader`, `use-cases` shows
   the record's `read_by`, `model` shows `domain expert`, `drivers` shows `off, enforced, enforced`;
   `test_problem_writes_nothing`. Red; `render`, `make artefact-overview`.
-- [ ] 4.3 Show the registry in a project's site · D-1 · DEC-4 · small 1
+- [x] 4.3 Show the registry in a project's site · D-1 · DEC-4 · small 1
   Files: `T/architecture/modules/architecture/pages/artefacts.adoc`, `T/docs/modules/ROOT/nav.adoc`, `TPT`
   Steps: `test_artefacts_page_includes_the_registry`: the page includes `example$artefacts.csv`, types no
   row, and says that a check runs only where `scripts/quality/assurance-tiers.tsv` exists and the tier
   sets it; the navigation links it. Red; edit.
-- [ ] 4.4 Point to the registry in `living-specification` · D-8 · DEC-3 · small 0
+- [x] 4.4 Point to the registry in `living-specification` · D-8 · DEC-3 · small 0
   Files: `skills/living-specification/SKILL.md`, `U`
   Steps: `test_living_specification_points_to_the_registry`: it names the registry `project-setup`
   scaffolds, no source-folder path (its living spec forbids one) and no "accepted ADR"; its mistake row on
@@ -103,24 +103,24 @@ Impact, 2026-12-22, from grep, index stale:
 
 ## 5. The CI lane
 
-- [ ] 5.1 List the lane's checks · D-7 · DEC-7 · small 30
+- [x] 5.1 List the lane's checks · D-7 · DEC-7 · small 30
   Files: `Q/artefact_checks.py`, `tests/test_artefact_checks.py`, `SC`
   Steps: `test_lane_is_the_intersection` (INV-6, Hypothesis); `test_unknown_id_exits_2`;
   `test_folder_without_registry_exits_2`; `test_no_folder_prints_nothing`; `test_script_is_installed`.
   Red; D-7.
-- [ ] 5.2 Add the two targets · D-7 · DEC-7 · small 10
+- [x] 5.2 Add the two targets · D-7 · DEC-7 · small 10
   Files: `MK`, `TPT`
   Steps: with a stub `uv` that runs the test's Python, `test_lane_runs_and_fails`: on a Standard
   scaffold `make check-artefacts CHECKS="lint check-records check-specs"` runs the last two only; with a
   broken driver row it fails and names the row; `test_lane_fails_when_its_list_fails`. Red; edit, the
   comment above `CHECKS` ("not in CI") too.
-- [ ] 5.3 Add the job · D-7 · DEC-7 · small 20
+- [x] 5.3 Add the job · D-7 · DEC-7 · small 20
   Files: `T/ci/ci.yaml.tmpl`, `TPT`
   Steps: `test_ci_has_the_artefacts_job`: on pull requests only, `BASE` from `github.base_ref`,
   `fetch-depth: 0`, `setup-uv` before the two targets, no check named by hand; the header says what the
   job installs and runs, in place of "do not add a full install" for the whole file. Red; edit.
   Keep: the `lint` job and `test_ci_template_is_the_light_set_only`.
-- [ ] 5.4 Say what CI runs · D-7 · DEC-7 · small 0
+- [x] 5.4 Say what CI runs · D-7 · DEC-7 · small 0
   Files: `skills/project-setup/SKILL.md`, `skills/project-setup/references/ci-and-infra.md`, `U`
   Steps: `test_ci_statements_name_the_lane`: "CI runs only the light ones" and "CI is a light lint" each
   name the job for the artefacts. Red; edit.
@@ -157,8 +157,8 @@ Impact, 2026-12-22, from grep, index stale:
 - [x] 1.1, 1.2, 1.3, 1.4
 - [x] 2.1, 2.2, 2.3
 - [x] 3.1, 3.2, 3.3
-- [ ] 4.1, 4.2, 4.3, 4.4 (after 1.1 and 1.2: the lint resolves `model` and `generate-models`)
-- [ ] 5.1, 5.2, 5.3, 5.4 (after 4.1)
+- [x] 4.1, 4.2, 4.3, 4.4 (after 1.1 and 1.2: the lint resolves `model` and `generate-models`)
+- [x] 5.1, 5.2, 5.3, 5.4 (after 4.1)
 - [ ] 6.1, 6.2, 6.3, 6.4
 
 ## Verification

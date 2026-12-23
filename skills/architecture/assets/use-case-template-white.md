@@ -1,7 +1,7 @@
 # UC-W1 <goal as an active verb and object>
 
 ## Purpose
-<The value the primary actor gets and relies on, and the standing rules that always hold.>
+<The value the primary actor gets and relies on, and the standing rules that always hold; no Markdown links, tables or HTML comments; cite identifiers.>
 
 **Stakeholders and Interests:** <stakeholder> requires <what they rely on>.
 

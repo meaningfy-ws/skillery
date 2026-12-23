@@ -1,0 +1,21 @@
+id,title,path,owner,phase,read_back,derived_from,command,checks,unchecked
+architecture-page,The architecture page with its C4 views,architecture/modules/architecture/pages/index.adoc,architecture,architecting/c4,page,,,records integrity-guard fit,
+drivers,Architecture drivers,architecture/modules/architecture/examples/drivers.csv,architecture,architecting/drivers,row,,,records integrity-guard fit,
+stakeholders,Stakeholders,architecture/modules/architecture/examples/stakeholders.csv,architecture,architecting/drivers,row,,,records integrity-guard fit,
+use-cases,Use case catalogue,architecture/modules/architecture/examples/use-cases.csv,architecture,architecting/use-cases,row,,,records integrity-guard fit,
+use-case-files,Use case files,architecture/use-cases/*/spec.md,architecture,architecting/use-cases,line,,,records specs integrity-guard fit,
+screens,Screens of the prototype,architecture/modules/architecture/examples/screens.csv,product-discovery,architecting/use-cases,row,,,records integrity-guard fit,
+decisions,Architecture decisions,architecture/modules/architecture/examples/decisions.csv,architecture,architecting/decide,row,,,records integrity-guard fit,
+decision-pages,Decision pages,architecture/modules/architecture/pages/decisions/*.adoc,architecture,architecting/decide,row,,,records integrity-guard fit,
+components,Components,architecture/modules/architecture/examples/components.csv,architecture,architecting/c4,row,,,records integrity-guard fit,
+nodes,Deployment nodes,architecture/modules/architecture/examples/nodes.csv,architecture,architecting/c4,row,,,records integrity-guard fit,
+contracts,Interface contracts,architecture/modules/architecture/examples/contracts.csv,architecture,architecting/c4,row,,,records integrity-guard fit,
+risks,Standing risks,architecture/modules/architecture/examples/risks.csv,architecture,architecting/decide,row,,,records integrity-guard fit,
+rules,Cross-cutting rules,architecture/modules/architecture/examples/rules.csv,architecture,architecting/decide,row,,,records integrity-guard fit,
+readers,People who may read a record back,architecture/readers.txt,architecture,architecting/drivers,pull-request,,,records integrity-guard fit,
+layer-contract,Layer contract of the code (hand-written while no component has a package),.importlinter,cosmic-python,,,components,architecture-derive,layers integrity-guard,
+model,Conceptual model,architecture/model/schema.yaml,conceptual-modelling,modelling/validate,expert,,,model integrity-guard fit,
+model-files,Model files in other formats,architecture/model/generated/*,linkml-engineering,,,model,generate-models,model integrity-guard fit,
+specs,Living specs of the use cases,openspec/specs/*/spec.md,spec-stewardship,,,use-case-files,specs-project,specs,
+use-case-pages,Use case pages of the docs site,build/use-cases/modules/architecture/pages/use-cases/*.adoc,project-setup,,,use-cases use-case-files,build-docs,,Built with the site and never committed
+records-graph,Records as Turtle,build/architecture.ttl,architecture,,,tables,records-rdf,,Built on demand and never committed

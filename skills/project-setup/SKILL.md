@@ -59,8 +59,8 @@ it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared check
 
 ## Rules
 
-**Archetypes.** The archetype fixes the gates. CI runs only the light ones; the rest run locally
-with `make check-all`:
+**Archetypes.** The archetype fixes the gates. CI runs only the light ones and, for product or library
+(never doc-only), the job `artefacts`; the rest run locally with `make check-all`:
 
 | Archetype | `architecture/model/` | Deploy | Gates |
 |---|---|---|---|

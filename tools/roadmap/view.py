@@ -43,7 +43,7 @@ class Entry:
 
     date: str
     id: str
-    summary: str  # from the roadmap file; empty when the roadmap no longer lists it
+    summary: str  # the proposal's title, else the yaml summary; empty when the roadmap no longer lists it
     href: str  # relative to the page
 
 

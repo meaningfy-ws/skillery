@@ -57,7 +57,7 @@ so there are no `impact` lines.
 
 ## 2. The use case pages
 
-- [ ] 2.1 Write the copy step · D-6 · DEC-2 · small 55
+- [x] 2.1 Write the copy step · D-6 · DEC-2 · small 55
   Relies on: UCR "Use case file"
   Files: `QT/docs/stage_use_cases.py`, `TS`
   Steps: `test_pages_and_navigation` (two files, three rows: two pages byte-equal to their sources,
@@ -66,25 +66,25 @@ so there are no `impact` lines.
   present row's missing file; a table with `;` separators; exit 2: a table not UTF-8);
   `test_byte_order_mark_is_read`; `test_planned_file_missing_is_skipped`;
   `test_pages_match_the_table` (INV-3).
-- [ ] 2.2 Add the collector to the package and the local playbook · D-7 · small 2
+- [x] 2.2 Add the collector to the package and the local playbook · D-7 · small 2
   Files: `QT/docs/package.json.tmpl`, `QT/docs/antora-playbook.local.yml.tmpl`, `TPT`
   Steps: `test_docs_package_pins_the_collector` (`1.0.3`, exact); `test_local_playbook_requires_the_collector`
   parses the YAML.
-- [ ] 2.3 Add it to the remote playbook, and the install to the workflow · D-7 · DEC-2 · small 4
+- [x] 2.3 Add it to the remote playbook, and the install to the workflow · D-7 · DEC-2 · small 4
   Files: `QT/docs/antora-playbook.yml.tmpl`, `QT/ci/docs.yaml.tmpl`, `TPT`
   Steps: `test_playbook_requires_the_collector`; `test_docs_workflow_installs_before_it_builds`: among
   the job's `run` steps `make install-antora` stands before `make build-docs`.
-- [ ] 2.4 Run the copy step from the descriptor · D-7 · DEC-2 · small 9
+- [x] 2.4 Run the copy step from the descriptor · D-7 · DEC-2 · small 9
   Files: `QT/docs/antora.yml.tmpl`, `SC`, `TPT`
   Steps: `test_descriptor_runs_the_copy_step`: a scaffold with one use case row and file; run the
   command its `docs/antora.yml` holds, in the project's root; each `nav` entry exists under `docs/` or
   under the descriptor's `scan.dir`, and the page is there; `--no-docs` has no script.
   Keep: the first `nav` entry.
-- [ ] 2.5 Fail the docs build on a warning · D-7 · DEC-9 · small 1
+- [x] 2.5 Fail the docs build on a warning · D-7 · DEC-9 · small 1
   Files: `MK`, `TPT`
   Steps: `test_build_docs_fails_on_a_warning`: a stub `npx` records its arguments, among them
   `--log-failure-level=warn`, and `make build-docs` fails when the stub does.
-- [ ] 2.6 Build the site of a scaffolded project · D-7 · D-8 · small 0
+- [x] 2.6 Build the site of a scaffolded project · D-7 · D-8 · small 0
   Relies on: UCR "Use case file", UCR "Fixture"
   Files: `TS`
   Steps: `test_site_shows_each_use_case`: a scaffold in a git repository with one commit, given `F`'s
@@ -92,14 +92,14 @@ so there are no `impact` lines.
   existing `file`, each `<h1>` and navigation text its first heading, and "Getting Started" still in the
   navigation (probe 12). Then a header-only table: the build passes with no use case page.
   Done when: `RUN_ANTORA=1 pytest tests/test_stage_use_cases.py -rs` shows it passed, not skipped.
-- [ ] 2.7 Prove that a broken link and a broken include fail · D-7 · DEC-9 · small 0
+- [x] 2.7 Prove that a broken link and a broken include fail · D-7 · DEC-9 · small 0
   Files: `TS`
   Steps: `test_link_to_a_removed_use_case_fails`: on 2.6's site a page links one use case and the build
   passes; its rows and file are removed; `make build-docs` fails and names the link.
   `test_missing_included_table_fails`: `drivers.csv` with its header only: the build passes; the file
   removed: it fails and names `example$drivers.csv`.
   Done when: as 2.6.
-- [ ] 2.8 State the rule in the use case templates · D-9 · DEC-3 · small 2
+- [x] 2.8 State the rule in the use case templates · D-9 · DEC-3 · small 2
   Relies on: UCR "Templates"
   Files: `skills/architecture/assets/use-case-template-white.md`,
   `skills/architecture/assets/use-case-template-blue.md`, `TS`
@@ -108,29 +108,29 @@ so there are no `impact` lines.
 
 ## 3. The queries
 
-- [ ] 3.1 Ask for the gaps · D-10 · DEC-11 · small 14
+- [x] 3.1 Ask for the gaps · D-10 · DEC-11 · small 14
   Files: `QT/quality/records-unshaped-decisions.rq`, `QT/quality/records-unrefined-use-cases.rq`, `TQ`
   Steps: both run the query file on a rendered copy of `F`. `test_unshaped_decisions`: with ADR-0002
   seeded the answer is exactly ADR-0002; a draft driver shaping it changes nothing, a planned one empties
   it. `test_unrefined_use_cases`: the same with UC-W2 and a Blue row.
-- [ ] 3.2 Ask for the relations · D-10 · DEC-11 · small 12
+- [x] 3.2 Ask for the relations · D-10 · DEC-11 · small 12
   Files: `QT/quality/records-dependent-components.rq`, `QT/quality/records-superseded-decisions.rq`, `TQ`
   Steps: `test_dependent_components`: C-3 seeded on C-2; the pairs are exactly C-1 C-2, C-1 C-3,
   C-2 C-3; `test_superseded_decisions`: ADR-0002 supersedes ADR-0001; the answer is exactly ADR-0001.
   In both, a draft and a planned row with the same relation change nothing.
-- [ ] 3.3 Ask for the missing guards and mitigations · D-10 · DEC-11 · small 14
+- [x] 3.3 Ask for the missing guards and mitigations · D-10 · DEC-11 · small 14
   Relies on: COV `guarded_by`, `mitigated_by`, `kind`
   Files: `QT/quality/records-unguarded-contracts.rq`, `QT/quality/records-unmitigated-threats.rq`, `TQ`
   Steps: `test_unguarded_contracts`: with CT-1's cell emptied the answer is exactly CT-1; a draft rule in
   the cell changes nothing, a planned one empties the answer. `test_unmitigated_threats`: RK-2 a threat,
   RK-3 a debt, RK-4 a risk, each present with no `mitigated_by`: the answer is exactly RK-2; a draft
   rule changes nothing, a planned one empties it.
-- [ ] 3.4 Ask for the use cases no screen serves · D-10 · DEC-11 · small 7
+- [x] 3.4 Ask for the use cases no screen serves · D-10 · DEC-11 · small 7
   Relies on: PD "The screen kind"
   Files: `QT/quality/records-unserved-use-cases.rq`, `TQ`
   Steps: `test_unserved_use_cases`: one planned screen serves UC-B1.1 and UC-W2 is seeded: the answer is
   exactly UC-W2; a draft screen serving it changes nothing, a planned one empties the answer.
-- [ ] 3.5 Install the queries · D-10 · DEC-11 · small 6
+- [x] 3.5 Install the queries · D-10 · DEC-11 · small 6
   Files: `SC`, `TPT`, `TQ`
   Steps: `test_queries_installed`: a product and a library scaffold hold the seven files, equal to the
   templates. `test_installed_query_runs`: a product scaffold given `F`'s `architecture/` with ADR-0002
@@ -155,7 +155,8 @@ so there are no `impact` lines.
   Files: `CHANGELOG.md`, `docs/development/architecture-records.md`
   Steps: under `## [Unreleased]`, Added, what an existing project copies: in its Makefile the
   `architecture-derive` target, the `--check` line of `check-architecture`, the last line of
-  `records-flip` and the flag of `build-docs`; each docs and workflow file of D-7; the script and the seven
+  `records-flip` and the flag of `build-docs`; each docs and workflow file of D-7, `docs/stage_use_cases.py`
+  included, else the docs build fails with the new descriptor (D-15); the script and the seven
   queries, with the last row of the error matrix; the two rows of D-11; that a page including an absent
   table now fails the build; and what to do with a hand-written `.importlinter`. In the how-to, after
   "which drivers shape no decision?", the seven files and D-10's command.

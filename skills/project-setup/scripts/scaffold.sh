@@ -451,6 +451,11 @@ render "$TPL/project/CHANGELOG.md.tmpl"       "$TARGET/CHANGELOG.md"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_records.py"    "$TARGET/scripts/quality/check_records.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/render_records.py"   "$TARGET/scripts/quality/render_records.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_page.py"       "$TARGET/scripts/quality/check_page.py"
+[[ "$CODE" -eq 1 ]] && render "$TPL/quality/artefact_checks.py"  "$TARGET/scripts/quality/artefact_checks.py"
+# The record queries (D-10): run on `make records-rdf` output.
+if [[ "$CODE" -eq 1 ]]; then
+  for q in "$TPL"/quality/records-*.rq; do render "$q" "$TARGET/scripts/quality/${q##*/}"; done
+fi
 
 # The architecture source folder (design D-6): every tier, except Script without docs.
 if [[ "$SCRIPT" -eq 0 || "$WITH_DOCS" -eq 1 ]]; then
@@ -613,6 +618,7 @@ if [[ "$WITH_DOCS" -eq 1 ]]; then
   render "$TPL/docs/antora-playbook.yml.tmpl"       "$TARGET/docs/antora-playbook.yml"
   render "$TPL/docs/antora-playbook.local.yml.tmpl" "$TARGET/docs/antora-playbook.local.yml"
   render "$TPL/docs/antora.yml.tmpl"                "$TARGET/docs/antora.yml"
+  render "$TPL/docs/stage_use_cases.py"             "$TARGET/docs/stage_use_cases.py"
   render "$TPL/docs/package.json.tmpl"              "$TARGET/docs/package.json"
   while IFS= read -r f; do
     rel="${f#"$TPL"/docs/}"; render "$f" "$TARGET/docs/$rel"
