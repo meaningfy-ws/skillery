@@ -69,8 +69,8 @@ large loop on a small change.
 When you say "choose what is best", the lead decides and records the choice as its own. You can
 overrule it later.
 
-The acceptance demo and the validation review are still **provisional**: their first real runs will
-confirm or reshape them
+The acceptance demo's first real run is recorded; the validation review is still **provisional**,
+until its first real run confirms or reshapes it
 ([`verification-validation.md`](../../../skills/epic-delivery/references/verification-validation.md)).
 
 ## Our libraries
