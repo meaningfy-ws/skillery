@@ -287,3 +287,129 @@ def test_type_table_lists_skills_by_type(tmp_path, monkeypatch):
     text = skill_inventory.generate(repo)
     assert "### type" in text and "| `policy` | o | `a` |" in text
     assert "### purpose" in text  # the `facets:` tables are unchanged
+
+
+# Bundle pages: the generated blocks of docs/bundles/<bundle>/README.md and the chooser.
+def _bundle_repo(root, pages=()):
+    """core (two skills, two agents, a workflow), `mid`, `top` requiring it, and a mods-only bundle."""
+    import json
+
+    import yaml
+    (root / "facets.yaml").write_text(_FACETS, encoding="utf-8")
+    for name, extra in (("write", ""), ("typed", "disable-model-invocation: true\n"), ("mid-skill", "")):
+        skill = root / "skills" / name
+        skill.mkdir(parents=True)
+        (skill / "SKILL.md").write_text(
+            f"---\nname: {name}\ndescription: Does {name}. Trigger words.\n{extra}metadata:\n  purpose: content\n"
+            "---\nbody\n", encoding="utf-8")
+    flows = root / "skills/write/assets/workflows"
+    flows.mkdir(parents=True)
+    (flows / "w.workflow.json").write_text(json.dumps(
+        {"title": "Writing", "owner": "write", "activate": {"agents": ["helper", "writer"]},
+         "phases": [{"id": "draft"}, {"id": "verify"}]}), encoding="utf-8")
+    (root / "mods/nav").mkdir(parents=True)
+    (root / "mods/nav/hooks.json").write_text("{}", encoding="utf-8")
+    (root / "agents").mkdir()
+    for name, type_ in (("writer", "lead"), ("helper", "delegated")):
+        (root / "agents" / f"{name}.md").write_text(
+            f"---\ntype: {type_}\ndescription: {name} helps. More.\nskills:\n  - write\n"
+            "metadata:\n  purpose: content\n---\nbody\n", encoding="utf-8")
+    bundle = {"skills": [], "agents": []}
+    (root / "bundles.yaml").write_text(yaml.safe_dump({"name": "market", "owner": {"name": "o", "email": "o@x"},
+                                                       "description": "d", "bundles": [
+        {**bundle, "name": "meaningfy-core", "description": "The basics", "skills": ["write", "typed"],
+         "agents": ["writer", "helper"]},
+        {**bundle, "name": "mid", "description": "Middle", "skills": ["mid-skill"]},
+        {**bundle, "name": "top", "description": "Top.", "requires": ["mid"]},
+        {**bundle, "name": "modded", "description": "Only a mod", "mods": ["nav"]},
+    ]}, sort_keys=False), encoding="utf-8")
+    (root / "dependencies.yaml").write_text(yaml.safe_dump([
+        {"name": "by-name", "kind": "plugin", "used_by": "`write` only", "summary": "a [page](setup.md#x)",
+         "claude_install": "see [web](https://example.org)"},
+        {"name": "by-field", "kind": "skill", "bundle": "mid", "used_by": "write", "claude_install": "`add`"},
+        {"name": "nobody", "kind": "plugin", "used_by": "typed-more, rewrite", "claude_install": "x"},
+    ]), encoding="utf-8")
+    for name in pages:
+        page = root / "docs/bundles" / name / "README.md"
+        page.parent.mkdir(parents=True)
+        page.write_text(f"# {name}\n\n<!-- GENERATED:bundle:summary -->\n<!-- /GENERATED -->\n\n"
+                        "## What it is for\n\nBy hand.\n\n<!-- GENERATED:bundle:reference -->\nold\n"
+                        "<!-- /GENERATED -->\n", encoding="utf-8")
+    return root
+
+
+_ALL = ("meaningfy-core", "mid", "top", "modded")
+
+
+def _bundle_outs(root):
+    return dict(skill_inventory._bundle_outputs(_bundle_repo(root, _ALL)))
+
+
+def _page(outs, name):
+    return outs[f"docs/bundles/{name}/README.md"]
+
+
+def test_bundle_page_lists_skills_agents_workflows_and_keeps_hand_text(tmp_path):
+    page = _page(_bundle_outs(tmp_path), "meaningfy-core")
+    assert "By hand." in page and "\nold\n" not in page
+    assert "The basics." in page
+    assert "| [`write`](../../../skills/write/SKILL.md) | Does write. | — |" in page
+    assert "| [`typed`](../../../skills/typed/SKILL.md) | Does typed. | yes |" in page
+    assert "| [`writer`](../../../agents/writer.md) | `lead` | writer helps. |" in page
+    assert "| Writing | [`write`](../../../skills/write/SKILL.md) | `writer` | draft → verify |" in page
+    assert "Needs no other bundle." in page
+
+
+def test_bundle_page_installs_the_requirements_first(tmp_path):
+    page = _page(_bundle_outs(tmp_path), "top")
+    install = [line.split("@")[0].rsplit(" ", 1)[1] for line in page.splitlines()
+               if line.startswith("/plugin install")]
+    assert install == ["meaningfy-core", "mid", "top"]
+    assert "/plugin marketplace add meaningfy-ws/skillery#releases" in page
+    assert "Top.." not in page
+
+
+def test_bundle_page_names_its_external_dependencies_and_rebases_their_links(tmp_path):
+    outs = _bundle_outs(tmp_path)
+    core = _page(outs, "meaningfy-core")
+    assert "| **by-name** | a [page](../../development/setup.md#x) | see [web](https://example.org) |" in core
+    assert skill_inventory._register_cell("[up](../environment/setup.md#y)") == "[up](../../environment/setup.md#y)"
+    assert "by-field" not in core and "nobody" not in core
+    assert "| **by-field** | — | `add` |" in _page(outs, "mid")
+    assert "External dependencies" not in _page(outs, "top")
+
+
+def test_bundle_page_omits_empty_sections(tmp_path):
+    page = _page(_bundle_outs(tmp_path), "modded")
+    assert "[`nav`](../../../mods/nav/)" in page
+    for heading in ("## Skills", "## Agents", "## Workflows"):
+        assert heading not in page
+
+
+def test_chooser_lists_every_bundle_with_requirements(tmp_path):
+    text = _bundle_outs(tmp_path)["docs/bundles/README.md"]
+    assert "| [`top`](top/README.md) | Top. | `mid` | — |" in text
+    assert "| [`meaningfy-core`](meaningfy-core/README.md) | The basics. | — | by-name |" in text
+    assert "b_top --> b_mid" in text
+
+
+def test_a_bundle_without_a_page_fails_the_drift_gate(tmp_path, monkeypatch):
+    monkeypatch.setattr(skill_inventory, "generate", lambda r: "")
+    repo = _bundle_repo(tmp_path, ("meaningfy-core", "mid", "top"))
+    for rel, text in skill_inventory._outputs(repo):
+        if rel != "docs/bundles/modded/README.md":
+            (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+            (repo / rel).write_text(text, encoding="utf-8")
+    assert skill_inventory.drift_errors(repo) == ["missing generated file: docs/bundles/modded/README.md"]
+
+
+def test_a_bundle_page_without_its_markers_fails_generation(tmp_path):
+    repo = _bundle_repo(tmp_path, _ALL)
+    (repo / "docs/bundles/mid/README.md").write_text("# mid\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="docs/bundles/mid/README.md"):
+        skill_inventory._bundle_outputs(repo)
+
+
+def test_every_bundle_of_the_catalogue_has_a_page():
+    names = [b["name"] for b in skill_inventory._bundles(REPO)]
+    assert [n for n in names if not (REPO / "docs/bundles" / n / "README.md").is_file()] == []
