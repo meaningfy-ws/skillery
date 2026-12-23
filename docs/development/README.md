@@ -304,7 +304,7 @@ at any depth below it.
 | `docs/development/creating-skills.md` | hand-written | Step-by-step authoring, structure, scripts, assets | — |
 | `docs/development/agent-template.md` | hand-written | The agent contract (type, dispatch, body cap) | — |
 | `docs/development/spine.md` | hand-written | How skillery runs its own spine (OpenSpec + the `meaningfy` schema) | — |
-| `docs/development/workflows.md` | hand-written | The `/opsx` verbs and how superpowers lands in the spine | — |
+| `docs/development/workflows.md` | hand-written | The OpenSpec verbs and how superpowers lands in the spine | — |
 | `docs/development/epic-change-memory-mapping.md` | hand-written | EPIC ≡ change, and memory = `openspec/specs/` + `context:` | — |
 | `docs/development/lessons-loop.md` | hand-written | How lessons flow back into skills and specs | — |
 | `docs/development/upgrading-to-5.md` | hand-written | How to upgrade a project from 2.x, 3.x or 4.x to the 5.x setup | — |

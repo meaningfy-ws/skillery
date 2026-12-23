@@ -38,7 +38,7 @@ Terms the pages use before they explain them. Each links to the skill or page th
 | **Presale** | The only free stage, which produces no deliverable. | [engagement lifecycle](../skills/semantic-consulting-coach/references/engagement-lifecycle.md) |
 | **Rot** | A deal rots when its rot clock, the days since its last stage change, exceeds the stage's days to rot. | [`sales-pipeline-custody`](../skills/sales-pipeline-custody/SKILL.md), [goal loop](../skills/sales-operations/references/goal-loop.md) |
 | **Run note** | The note a sales run writes or continues in the vault; it opens with the decisions it needs from you. | [`sales-operations`](../skills/sales-operations/SKILL.md), [answering the agent](bundles/meaningfy-sales/sales-agent.md#answering-the-agent) |
-| **Seeds** | The inputs to an EPIC, not its spec: any brief, note, codebase analysis or ticket. | [the `/opsx` runbook](practice/ai-coding/opsx-runbook.md) |
+| **Seeds** | The inputs to an EPIC, not its spec: any brief, note, codebase analysis or ticket. | [the OpenSpec runbook](practice/ai-coding/openspec-runbook.md) |
 | **Skill** | Reusable knowledge or method, loaded on demand. | [governance](development/governance.md) |
 | **SoW** | Statement of Work: the contractual companion of a proposal, which pins scope, deliverables, price and exclusions. | [`proposal-writing`](../skills/proposal-writing/SKILL.md) |
 | **Spine** | The durable, traceable specification backbone, built on OpenSpec. | [spine](development/spine.md) |

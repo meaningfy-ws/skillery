@@ -24,7 +24,7 @@ as the artifact-lifecycle engine, with a thin Meaningfy fork of its schema.
 
 ## Conventions (this directory)
 
-- [`workflows.md`](workflows.md) — the `/opsx` verb roster, the named Meaningfy
+- [`workflows.md`](workflows.md) — the OpenSpec verb roster, the named Meaningfy
   workflow patterns, the profile, and the command → driving-skill map.
 - [`workflows.md#work-shaping`](workflows.md#work-shaping-seed--gated-plan) — how an initiative's
   EPICs are shaped on one branch and each delivered on its own.
