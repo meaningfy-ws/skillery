@@ -273,8 +273,8 @@ A project that already has the records layout skips the steps above and does the
 
 Both lists above end here. `make check-setup` does not compare targets, `CHECKS` or the CI workflow.
 
-1. Raise `QUALITY_VERSION` in the `Makefile` to a release newer than 4.6.0. Until that release is
-   out, the `artefacts` job fails.
+1. Raise `QUALITY_VERSION` in the `Makefile` to `v5.0.0` or later; with an older one the
+   `artefacts` job fails.
 2. Re-run the scaffold as above: it adds the files you still lack and prints your `CHECKS` and
    `ADVISORY` lists. It keeps old copies, so copy every `.py` file of
    `skills/project-setup/assets/templates/quality/` over `scripts/quality/`. Copy the whole of

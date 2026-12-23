@@ -12,6 +12,21 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [5.0.0] - 2026-12-23
+
+**Upgrading from 4.6.** Four changes need your action. Read the entries below for the detail.
+
+- Project already scaffolded: to raise `QUALITY_VERSION` to `v5.0.0`, follow
+  [Move an existing project](docs/development/architecture-records.md#move-an-existing-project), then
+  [Switch on the checks](docs/development/architecture-records.md#switch-on-the-checks).
+- Scaffold run again on an existing project: the architecture page and the ADRs now live in
+  `architecture/`; move your text there and delete the old pages, by the same guide.
+- Roadmap: update the skills and the generator together, delete `docs/development/roadmap.md`, stop
+  passing `--format`, and remove a typed `branch` and any yaml `appetite` that the proposal also states.
+- Sales and consulting skills: write your offer catalogue and package documents
+  ([`sales-agent.md`](docs/environment/sales-agent.md)); without a price in the package document,
+  `proposal-writing` asks for it and writes no draft.
+
 ### Added
 
 - generated views of the architecture records (`project-setup`, `spec-stewardship`): `make architecture-derive` writes `.importlinter` from the `package` and `depends_on` cells of `components.csv`, the docs site gets one page per use case file, and seven record queries ship in `scripts/quality/` ([how-to](docs/development/architecture-records.md#4-query-the-records)). An existing project copies from the templates:
@@ -21,7 +36,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   - `architecture/modules/architecture/examples/artefacts.csv`, the registry: replace the `layer-contract` row and add the `use-case-pages` row.
   - A page that includes an absent table now fails the docs build: add the table with its header.
   - A hand-written `.importlinter` stays as it is until a component has a `package`; then `make check-architecture` fails: move its rules to `components.csv` and run `make architecture-derive OVERWRITE=1`.
-- `product-discovery` (in `meaningfy-building`): a business user talks a product through, sees it as a clickable prototype on model data, and gets a seed for `epic-planning`; UX decisions are kept as ADRs and each screen as an `SC-` record.
+- `product-discovery` (in `meaningfy-building`): a business user talks a product through, sees it as a clickable prototype on model data, and gets a seed for `epic-planning`; UX decisions are kept as ADRs and each screen as an `SC-` record. **Experimental:** its demo of 23 December 2026 failed three of eight scenarios, and a fix is planned. Known problems:
+  - the use case row it saves can carry a wrong file path: correct it to `architecture/use-cases/<name>/spec.md`, or `make check-records` fails;
+  - it does not say that the records and the seed must be merged before the EPIC is shaped: merge them first, in a pull request without a `proposal.md`;
+  - the seed lists the fields your model lacks but does not send them to the fit test: raise them yourself when you shape the EPIC;
+  - it may add small screen texts or behaviour nobody asked for, such as a loading or error message: check the prototype for them before you approve.
 - mutation on changed code, Critical tier only and outside every gate: a re-scaffolded project has `make mutate-changed BASE=<ref> HEAD=<ref>` (fermut) and `make beartype-tests`, the adversarial tester reports each surviving mutant as killed, equivalent or open, and the integrity guard counts `# fermut: ignore` (`project-setup`, `epic-delivery`, `test-suite-care`).
 - architecture records cover stakeholders (`stakeholders.csv`), deployment (`nodes.csv`, `runs_on`), and risks, debts and threats (`risks.csv`); the scaffolded page shows them, the contracts and the cross-cutting rules (`rules.csv`) by include ([how to move an existing project](docs/development/architecture-records.md#move-an-existing-project)) (`project-setup`, `architecture`, `living-specification`).
 - use cases are written once, in `architecture/use-cases/`; `make specs-project` copies them to `openspec/specs/` for OpenSpec (`make specs-absorb CHANGE=<id>` after an archive, `make check-specs` to verify), and the requirements page only points to them.
@@ -45,7 +64,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   - a project without the records layout (any project scaffolded by 4.6.0 or earlier) first follows [Move an existing project](docs/development/architecture-records.md#move-an-existing-project); one that has the layout follows the second list there;
   - both then [switch on the checks](docs/development/architecture-records.md#switch-on-the-checks): set `CHECKS` and `ADVISORY` to the lists the scaffold re-run prints, and copy the scripts, targets and CI job `artefacts`.
 
-  `make check-setup` does not compare targets, `CHECKS` or the CI workflow, so follow the lists. Until this change is released, a fresh scaffold's `artefacts` job is red.
+  `make check-setup` does not compare targets, `CHECKS` or the CI workflow, so follow the lists.
 - **Breaking for a roadmap:** `make roadmap` and `skillery-roadmap` write one page, `docs/development/roadmap.html`, and the `--format` option is gone. Update both the skills and the generator, and delete `docs/development/roadmap.md`. A branch cut before this that merges `develop` gets a modify/delete conflict on that file: run `git rm docs/development/roadmap.md`, then `git commit`. An EPIC entry may no longer type `branch` (it is derived). A size under `## Appetite` is now read without bold, so a yaml `appetite` beside it becomes "typed twice": remove the yaml one.
 - roadmap: a row and the archive log show the proposal's `# EPIC:` title, and the yaml `summary` only where there is none; `summary` is now optional. Move anything only a shaped EPIC's summary says to its initiative's `notes`.
 - the model moves to `architecture/model/`; `MODEL_DIR=model` keeps it in place.
