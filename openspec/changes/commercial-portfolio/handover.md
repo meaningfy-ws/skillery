@@ -18,7 +18,7 @@
 
 ## Open
 
-none
+- Stage 4 stops on the owner after fix round 4 (commit c7249651; counted by the fix builder, no second reader). Task 4.1: five of six pass, terms missing has one uncited fact. Task 4.2: decision deliverable on A passes; on B it again produced a deliverable without reading its package. Decide: a fifth fix round, a second-reader count of round 4 and the acceptance report with 4.1 and 4.2 as they stand, or a change of what counts. Answer with `answer commercial-portfolio: <text>`.
 
 ## Next
 
