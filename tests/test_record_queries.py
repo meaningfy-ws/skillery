@@ -47,3 +47,24 @@ def test_unrefined_use_cases(tmp_path):
     assert answer(arch, name) == [("UC-W2",)]
     seed(arch, "use-cases.csv", "UC-B2.2", status="planned", file=UC_FILE, refines="UC-W2")
     assert answer(arch, name) == []
+
+
+def test_dependent_components(tmp_path):
+    arch = copy_set(tmp_path)
+    seed(arch, "components.csv", "C-3", depends_on="C-2")
+    name = "records-dependent-components.rq"
+    pairs = [("C-1", "C-2"), ("C-1", "C-3"), ("C-2", "C-3")]
+    assert answer(arch, name) == pairs
+    seed(arch, "components.csv", "C-4", status="draft", depends_on="C-3")
+    seed(arch, "components.csv", "C-5", status="planned", depends_on="C-3")
+    assert answer(arch, name) == pairs
+
+
+def test_superseded_decisions(tmp_path):
+    arch = copy_set(tmp_path)
+    seed(arch, "decisions.csv", "ADR-0002", file=ADR_FILE, supersedes="ADR-0001")
+    name = "records-superseded-decisions.rq"
+    assert answer(arch, name) == [("ADR-0001",)]
+    seed(arch, "decisions.csv", "ADR-0003", status="draft", file=ADR_FILE, supersedes="ADR-0002")
+    seed(arch, "decisions.csv", "ADR-0004", status="planned", file=ADR_FILE, supersedes="ADR-0002")
+    assert answer(arch, name) == [("ADR-0001",)]
