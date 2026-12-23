@@ -138,7 +138,8 @@ def shortening_problems(name: str, baseline: Spec, current: str, rows: list[Row]
 def read_rows(table: Path) -> list[Row]:
     header, *lines = table.read_text(encoding="utf-8").splitlines()
     assert header.split("\t") == COLUMNS, f"{table.name}: header must be {COLUMNS}"
-    return [Row(*line.split("\t")) for line in lines if line.strip()]
+    cells = [line.split("\t") for line in lines if line.strip()]
+    return [Row(*c, *[""] * (len(COLUMNS) - len(c))) for c in cells]  # editors strip tabs
 
 
 def read_baseline(path: Path) -> Spec:
@@ -237,6 +238,12 @@ def test_new_names_need_rows():
     problems = check(SPLIT, [])
     for name in ("A log", "A, second rule", "No write"):
         assert any(name in p for p in problems)
+
+
+def test_row_without_trailing_old_column_is_read(tmp_path):
+    table = tmp_path / "table.tsv"
+    table.write_text("\t".join(COLUMNS) + "\ndemo\tA\tnew-name\tA, second rule\n")
+    assert read_rows(table) == [Row("demo", "A", "new-name", "A, second rule", "")]
 
 
 if __name__ == "__main__":
