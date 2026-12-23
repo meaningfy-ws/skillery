@@ -206,6 +206,26 @@ default base, it prints:
 https://example.org/s/architecture/DR-2  Orders are acknowledged within two seconds
 ```
 
+A product or library project also has seven ready queries in `scripts/quality/`; a draft row never
+counts:
+
+| File | Question |
+|---|---|
+| `records-dependent-components.rq` | Which components depend on each component, directly or through others? |
+| `records-superseded-decisions.rq` | Which decision does a later one supersede? |
+| `records-unguarded-contracts.rq` | Which contract does no rule guard? |
+| `records-unmitigated-threats.rq` | Which threat does nothing mitigate? |
+| `records-unrefined-use-cases.rq` | Which White use case does no Blue one refine? |
+| `records-unserved-use-cases.rq` | Which White use case does no screen serve, itself or through a Blue one? |
+| `records-unshaped-decisions.rq` | Which decision does no driver shape? |
+
+Run one with its file name:
+
+```bash
+make records-rdf
+uv run sparqlquery build/architecture.ttl --queryfile scripts/quality/records-unshaped-decisions.rq
+```
+
 ## Move an existing project
 
 The architecture page and the ADRs moved from `docs/modules/ROOT/pages/` to `architecture/`. From

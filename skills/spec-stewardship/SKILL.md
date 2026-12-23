@@ -39,7 +39,7 @@ author in openspec/changes/<id>/     (epic-planning: proposal.md + design.md + t
 ```
 
 - **Archive is deterministic** — keep it out of the LLM-generation path. Run
-  `openspec validate --strict` first; archive blocks on invalid deltas.
+  `openspec validate --strict` first.
 - **No open plan drift at archive.** A change is archived only when what was built matches its
   EPIC and PLAN: each drift is either reconciled into the PLAN or recorded as a deviation, with its
   reason, in the change's `deviations.md`. The navigator mod's *Archive check* lists what is open, and the person, not the model, types
@@ -48,12 +48,13 @@ author in openspec/changes/<id>/     (epic-planning: proposal.md + design.md + t
   with its PR; What Changes, Capabilities and Impact as delivered; the spec deltas true of the code;
   and what the shape promised but did not get, with the reason.
 - **Records at archive.** With `architecture/`, run `make records-flip CHANGE=<id>` after
-  `openspec archive`; with use cases, at step 5 below.
+  `openspec archive`; with use cases, at step 5 below. A change of `components.csv`, the flip
+  included, may rewrite `.importlinter`: the decision line names both.
 - **After archive, run `make fix-spec-links`.** The archive copies a delta's relative links into
   `specs/` verbatim, so a delta nested deeper than its merged home leaves over-deep `../` links.
   The auto-fixer recomputes the depth; the validator's `broken_links` check is the safety net.
 - **Seed inputs survive.** `changes/<id>/inputs/` (and `evidence/`, when present) is preserved
-  with the archived change — never deleted or groomed (traceability).
+  with the archived change — never deleted or groomed.
 - **Who archives.** In an EPIC's delivery, the lead runs the archive at the end of the epic session
   (`epic-delivery`).
 - **Close with the retrospective.** End the archive message with one line asking the person to type
@@ -98,8 +99,8 @@ Per the spine decision (one EPIC is one OpenSpec change):
 - **Orientation = `openspec/config.yaml`'s `context:` field** (OpenSpec's native sink, injected into
   every artifact's instructions). Keep it short and current.
 - If a generated digest is ever wanted, **regenerate it deterministically** from `specs/` + open
-  changes **into `context:`** (like codegen, with a CI sync-check) — never hand-curate a parallel
-  index that silently diverges. Building that generator is deferred until it is proven needed.
+  changes **into `context:`** — never hand-curate a parallel
+  index. Building that generator is deferred until it is needed.
 
 ## The Rule of Divergence (stewardship view)
 
