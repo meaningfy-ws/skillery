@@ -17,7 +17,7 @@ slot in the draft, filled.
 
 ## 1. Objective
 
-<One sentence: deliver the package's deliverable, as the package document states its purpose.>
+<One sentence: deliver the package's deliverable, as the package document states its purpose.> (source: <package document>, reviewed <date>)
 
 ## 2. Deliverables
 

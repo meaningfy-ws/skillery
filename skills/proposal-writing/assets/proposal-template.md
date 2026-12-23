@@ -48,7 +48,7 @@ that they may execute with us or take it elsewhere, if the package says so.>
 
 ## Scope boundary   <!-- the load-bearing in/out — mirrors the SoW exactly -->
 
-**In scope:** <the package's activities and its deliverable.>
+**In scope:** <the package's activities and its deliverable.> (source: <package document>, reviewed <date>)
 **Out of scope:** <what the package document puts out> (source: <package document>, reviewed <date>)
 <our own exclusions> (proposed, to confirm)
 

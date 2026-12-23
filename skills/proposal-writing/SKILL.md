@@ -44,9 +44,11 @@ boundary and the package document's price.
    adapted to this offer; once step 2 has the package document, draft at once and hand the criteria
    over with the draft.
 2. **Read the package.** Load `semantic-consulting-coach` and follow all seven steps of its reading
-   protocol (`commercial-offerings`), not only finding the package. If no document is pasted or
-   found, ask where the offerings live, or for the document itself, and write no draft, not even
-   one with gaps.
+   protocol (`commercial-offerings`), not only finding the package. Read the offer catalogue before
+   you ask where a document lives: the note `offer_catalogue` names in `sales-config.yaml`, in the
+   user's vault (`MEANINGFY_VAULT`), then the document at the place its row gives. Only when that
+   gives no document, and none is pasted or named, ask where the offerings live, or for the document
+   itself, and write no draft, not even one with gaps.
 3. **Frame its offer.** State what the package delivers, from its own fields (deliverable,
    duration, price and basis, what is out). Frame it answer-first as the offer that makes
    committing safe, not as open-ended discovery. If the package names a decision deliverable,
@@ -64,7 +66,8 @@ boundary and the package document's price.
    voice (`executive-communication`);
    write the SoW as the contractual companion that pins scope, deliverables, price, and exclusions.
    In both, every stage, duration, price, term and perk names its source (*Citing* in
-   `commercial-offerings`), one for each block, header line or clause that states one. A condition,
+   `commercial-offerings`), one for each block, header line or clause that states one. A draft with
+   a field missing, such as the terms, still cites every fact it does use. A condition,
    exclusion, assumption or input we add is marked "proposed, to confirm" and gets no source.
    "General rule" is only what `engagement-lifecycle` says, in its words, nothing added. State no
    figure or date the document does not state, not even a computed total.
