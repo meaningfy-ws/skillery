@@ -114,6 +114,21 @@ checks (DEC-7). The rest are recommendations, assumed.
 
 ---
 
+## As delivered
+
+| Part | Stage PR |
+|---|---|
+| Model targets and their tier row | #878 |
+| Named files exist; use case file form | #882 |
+| Page read-back | #886 |
+| Registry, its lint and the overview | #893 |
+| CI job in the scaffold | #896 |
+| Decision statuses, three gate globs, documentation | #898 |
+
+Accepted on 2026-12-23. Departures from the PLAN are D-11 to D-20 in `evidence/decisions-log.md`,
+each with its reason. Not shown: the demo's pull-request scenario on a GitHub runner. What was left
+open is section 7 of `evidence/acceptance-report.md`.
+
 ## What Changes
 
 - `skills/project-setup/`: `Makefile.tmpl`, `ci.yaml.tmpl`, the docs navigation, the registry and the
