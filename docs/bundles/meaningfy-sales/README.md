@@ -44,7 +44,7 @@ Installing on any machine: [`setup.md`](../../environment/setup.md).
 
 ## Prerequisites
 
-Requires `meaningfy-consulting`. The sales agent needs Odoo and its config ([setting up the sales agent](sales-agent.md)). No package document ships with the bundle: after installing, write your offer catalogue from the [example](../../../skills/sales-operations/assets/offer-catalogue.example.md) and name that note in `offer_catalogue` of your `sales-config.yaml` ([setting up the sales agent](sales-agent.md), prerequisites 4 and 5). It says where each package document lives, and the skills read the package from there.
+Requires `meaningfy-consulting`. The sales agent needs Odoo and its config ([setting up the sales agent](sales-agent.md)). No package document ships with the bundle: after installing, write your offer catalogue from the [example](sales-agent.md#your-offer-catalogue) and name that note in `offer_catalogue` of your `sales-config.yaml` ([setting up the sales agent](sales-agent.md), prerequisites 4 and 5). It says where each package document lives, and the skills read the package from there.
 
 ## First use
 
@@ -55,6 +55,36 @@ Requires `meaningfy-consulting`. The sales agent needs Odoo and its config ([set
    claude --agent meaningfy-sales:sales-agent
    ```
 3. Check that the run note opens with the decisions it needs from you, then [schedule the runs](sales-agent.md#scheduling-the-runs).
+
+## Write your first proposal
+
+Have ready:
+
+- the client's requirements;
+- the package document, pasted or as a path, when the offer is a package: the price and its basis come only from it. For a bespoke offer, the price comes from you;
+- the form you want, a formal proposal or a proposal email;
+- the name of the file for the draft.
+
+The client is past presale: they ask what to do first and why, not whether this is relevant to them. Then, in a Claude Code session, type for example:
+
+```
+write a proposal for <client>: <their requirements>. The package document is at <path>. Put the draft in <file>.
+```
+
+[`proposal-writer`](../../../agents/proposal-writer.md), with [`proposal-writing`](../../../skills/proposal-writing/SKILL.md), comes back with one of two things: the questions it needs answered, each with a recommended answer and no draft; or the draft in your file, with the scope (in and out), the price and its source, the executive summary, the estimate where one was run, and the report of an adversarial reader. Nothing is sent to the client.
+
+The company-style PDF is not built yet.
+
+## Worked examples
+
+In a Claude Code session, type the sentence with your own names and facts.
+
+| To | Type | What happens |
+|---|---|---|
+| Estimate work | `estimate this engagement`, with its parts of work | [`estimation`](../../../skills/estimation/SKILL.md) gives each part a three-point effort, adds contingency and lists the assumptions and exclusions; never the price of a package. |
+| Run the sales day | `open the sales day` | [`sales-operations`](../../../skills/sales-operations/SKILL.md) works the Odoo pipeline and writes one run note. |
+| Qualify or score a deal | `Score the Acme Data deal; we had the discovery call yesterday.` | [`sales-qualification`](../../../skills/sales-qualification/SKILL.md) reads the deal and the call notes, fills MEDDPICC with each element sourced or open, scores the five Ps and names the next step. |
+| Prepare a meeting | `Prepare tomorrow's call with the head of data at Acme Pharma; we met at the data summit.` | [`sales-conversations`](../../../skills/sales-conversations/SKILL.md) reads the dossier and the person's profile and fills a meeting plan: the commitment to ask for, an insight and calibrated questions. |
 
 <!-- GENERATED:bundle:reference -->
 ## Skills

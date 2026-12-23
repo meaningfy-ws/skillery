@@ -428,6 +428,20 @@ def test_an_optional_dependency_is_marked(tmp_path):
     assert "**by-field** (optional)" not in _page(outs, "mid")
 
 
+def test_bundle_page_groups_its_dependencies_by_who_installs_them(tmp_path):
+    repo = _bundle_repo(tmp_path, _ALL)
+    register = repo / "dependencies.yaml"
+    extra = "".join(f"- {{name: {n}, kind: plugin, used_by: write, claude_install: x, {flag}: true}}\n"
+                    for n, flag in (("extra", "optional"), ("tool", "per_project")))
+    register.write_text(register.read_text(encoding="utf-8") + extra, encoding="utf-8")
+    outs = dict(skill_inventory._bundle_outputs(repo))
+    core = _page(outs, "meaningfy-core")
+    order = [core.index(t) for t in ("#### Required", "**by-name**", "#### Optional", "**extra**",
+                                     "#### Installed by a project's own commands", "**tool**")]
+    assert order == sorted(order)
+    assert "####" not in _page(outs, "mid")  # one required group needs no heading
+
+
 def test_readme_table_lists_each_bundle_with_skills_and_requirements(tmp_path, monkeypatch):
     monkeypatch.setattr(skill_inventory, "generate", lambda r: "")
     repo = _bundle_repo(tmp_path, _ALL)

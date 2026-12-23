@@ -12,6 +12,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Changed (bundle pages)
+
+- Each bundle page has worked examples; the sales page says how to write a first proposal and carries the sales configuration keys and examples; dependencies are grouped by who installs them; the OpenSpec install command names the pinned version.
+
 ### Changed (install documentation)
 
 - `docs/environment/setup-claude.md` is merged into `docs/environment/setup.md`, which now covers

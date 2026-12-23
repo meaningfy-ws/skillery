@@ -38,6 +38,14 @@ Node 23.6 or later. Its archive check in delivery work runs `openspec validate`,
 
 Check `node --version`, restart Claude Code after installing, and open a repository with an `openspec/changes/` folder. [What you see](navigator.md#what-you-see) names what reaches you: the progress report, a refusal or warning when a hook acts, and the `/navigator` command.
 
+## Worked examples
+
+| To | Type | What happens |
+|---|---|---|
+| See why an action was refused | `/navigator` | prints this session's last denial, with its accept line. |
+| Run the current phase's checks | `/navigator validate` | runs the gate commands of the current phase. |
+| Have guarded actions refused | `/navigator mode strict` | switches the mode for this session. |
+
 <!-- GENERATED:bundle:reference -->
 ## Mods
 

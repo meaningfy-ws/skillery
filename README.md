@@ -79,8 +79,7 @@ bundle* such as `vault-assistant` is a different thing: a bundle for one persona
 Runs on **Claude Code**.
 
 **Start here:** [`docs/environment/setup.md`](docs/environment/setup.md). It's the canonical
-one install page: install, verify, what each bundle needs, update, uninstall and conflicts. You shouldn't need to go looking for any other doc to get
-installed.
+one install page: install, verify, update, uninstall and conflicts, with a link to what each bundle needs.
 
 **Always install from the `releases` branch** — it holds only released skills and agents and moves
 only at a release ([the convention](docs/development/releasing.md)). `develop` is for contributors
@@ -121,7 +120,7 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases` (from the release af
 | Stand up a new repo | `project-setup` skill → scaffolds layout, tooling, tests, docs, CI, and the spine |
 | Choose how much practice a project enforces | `assurance-profile` skill → the tier (Script, Standard, Critical) and which checks block, report or are off |
 | Say what a product or feature must do and see it as screens | `product-discovery` skill (brainstorm, clickable prototype on model data, a seed) → `epic-planning` |
-| Build one epic | the loop below: an `epic-planner` session to shape it, then a `team-lead` session to deliver it (implementer → code-reviewer) |
+| Build one epic | [the build loop](docs/bundles/meaningfy-building/README.md#way-of-working): an `epic-planner` session to shape it, then a `team-lead` session to deliver it (implementer → code-reviewer) |
 | Groom the Odoo sales pipeline every day | `sales-agent` (scheduled; setup in [`docs/bundles/meaningfy-sales/sales-agent.md`](docs/bundles/meaningfy-sales/sales-agent.md)) → `sales-operations` |
 | Qualify a lead or score a deal | `sales-qualification` (dossier, five Ps, MEDDPICC) → `sales-accounts` (who they are) |
 | Find which skill, ours or an external one, serves a goal, and which Meaningfy rule wins over it | `skill-orchestration` (one row per goal: the owning skill, the external help, the override) |
@@ -174,16 +173,17 @@ Set up the catalogue on your machine, for Claude Code.
 
 ### Use
 
-Find the agent or skill that does your job, then its Quick Start.
+Start at your bundle's page: it has a worked example for each main job.
 
 | Where | What | Read it when… |
 |---|---|---|
+| [`docs/bundles/`](docs/bundles/README.md) | one page per bundle: install, first use, worked examples and way of working | you want to do your own job |
 | [`docs/use-cases.md`](docs/use-cases.md) | every use case the catalogue serves, by area, with the agents and skills that serve it and what is still missing | you want to know what the catalogue can do for you |
-| [`docs/practice/ai-coding/`](docs/practice/ai-coding/) | the build-plane lifecycle + the `/opsx` runbook + DoD/quality gates + role playbooks | you're learning how we build with agents |
+| [`docs/practice/ai-coding/`](docs/practice/ai-coding/build-lifecycle.md) | the build-plane lifecycle + the `/opsx` runbook + DoD/quality gates + role playbooks | you're learning how we build with agents |
 | [`docs/practice/ai-sales/`](docs/practice/ai-sales/sales-runbook.md) | the sales runbook and DoD (the commercial [engagement lifecycle](skills/semantic-consulting-coach/references/engagement-lifecycle.md) ships with `semantic-consulting-coach`), and the sellable services catalogue (one page per Semantic Layer building block, or a named gap) | you're scoping or describing a commercial offering to a client |
 | [`docs/practice/ai-consulting/`](docs/practice/ai-consulting/advisory-runbook.md) | the Deep-tier advisory runbook, the consulting DoD, and the method docs (gap analysis, and four named-but-unowned technique stubs) | you're running or reviewing a Discovery & Onboarding Deep-tier engagement |
 | [`docs/practice/roles-and-raci.md`](docs/practice/roles-and-raci.md) | the six project roles and the RACI matrix, cited by every domain's playbooks | you want to know who is accountable for what |
-| [`docs/practice/philosophy/`](docs/practice/philosophy/) | the mindset behind it all | you want the *why* |
+| [`docs/practice/philosophy/`](docs/practice/philosophy/art-of-coding-with-an-llm.md) | the mindset behind it all | you want the *why* |
 
 ### Develop
 
@@ -194,7 +194,7 @@ Change the catalogue itself: add or fix a skill, an agent or a bundle.
 | [`docs/development/README.md`](docs/development/README.md) | the skillery development method, its one home: how skills and agents are conceived, documented, tested, installed, improved and retired, the authoring guide and templates, governance, the catalogue model, and how to work in this repo | you're writing, changing, reviewing or reporting on a skill or agent, or deciding where something belongs |
 | [`docs/future-features.md`](docs/future-features.md) | the features still to build, the material each needs, and the change that will build it | you want to know what is coming, or have material for a feature |
 | [`openspec/specs/catalogue-governance/`](openspec/specs/catalogue-governance/spec.md) | the governance contract the validator enforces | you need the rule behind a `make validate` failure |
-| [`docs/practice/engineering-standards/`](docs/practice/engineering-standards/) | testing standard, project structure, coding prompt — these **narrate**; the operational rules are the [code-principles catalogue](skills/cosmic-python/references/principles-and-anti-patterns.md) | you want the full engineering standards |
+| `docs/practice/engineering-standards/` | [testing standard](docs/practice/engineering-standards/testing-standard.md), [project structure](docs/practice/engineering-standards/project-structure.md), [coding prompt](docs/practice/engineering-standards/coding-prompt.md) — these **narrate**; the operational rules are the [code-principles catalogue](skills/cosmic-python/references/principles-and-anti-patterns.md) | you want the full engineering standards |
 
 > **Coming:** the durable docs (`engineering-standards/`, `philosophy/`, architecture/ADRs) will be
 > published to **GitHub Pages** via AsciiDoc + Antora — skillery applying its own documentation

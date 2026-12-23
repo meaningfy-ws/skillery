@@ -1686,10 +1686,11 @@ def test_dependency_bundle_valid_passes(tmp_path):
     assert _bundle_repo(tmp_path, _BUNDLE_DEP) == []
 
 
+@pytest.mark.parametrize("key", ["optional", "per_project"])
 @pytest.mark.parametrize("value, problems", [(True, 0), ("yes", 1)])
-def test_dependency_optional_is_a_known_boolean_key(tmp_path, value, problems):
-    found = _bundle_repo(tmp_path, {**_BUNDLE_DEP, "optional": value})
-    assert len(found) == problems and all("'optional'" in m for m in found)
+def test_dependency_flags_are_known_boolean_keys(tmp_path, key, value, problems):
+    found = _bundle_repo(tmp_path, {**_BUNDLE_DEP, key: value})
+    assert len(found) == problems and all(f"'{key}'" in m for m in found)
 
 
 def test_tc1_dependency_bundle_not_in_bundles_yaml_is_flagged(tmp_path):

@@ -23,7 +23,7 @@ Where a Meaningfy rule below differs from a source, the Meaningfy rule wins in t
    [§3 of the method](README.md#3-lifecycle--skills).
 2. **Decide it is a skill**, not an agent, doc or binding, and that nothing in the catalogue or among
    the declared external skills already owns the job: check
-   [`skill-repo-governance.md`](governance.md),
+   [`governance.md`](governance.md),
    [`docs/skill-inventory.md`](../skill-inventory.md) and
    [`tests/ownership.yaml`](../../tests/ownership.yaml).
 3. **Record the failure case**: the prompt, what came out, what should have. It goes in the EPIC's

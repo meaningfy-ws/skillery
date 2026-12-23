@@ -37,20 +37,32 @@ In Claude Code:
 
 Installing on any machine: [`setup.md`](../../environment/setup.md).
 
+#### Required
+
 | Dependency | What it is | Install |
 |---|---|---|
 | **ponytail** | laziness/YAGNI discipline | plugin marketplace |
 | **stream-coding** | doc-first method | plugin / repo skill |
-| **OpenSpec** | `@fission-ai/openspec`, the spine engine + `/opsx:*` | `npm i -g @fission-ai/openspec`; `openspec update --tools claude` |
+| **OpenSpec** | `@fission-ai/openspec`, the spine engine + `/opsx:*` | `npm i -g @fission-ai/openspec@1.4.1`; `openspec update --tools claude` |
+| **agent-rules-books/meaningfy-building** | book rule sets from Meaningfy's fork of ciembor/agent-rules-books, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill refactoring working-effectively-with-legacy-code a-philosophy-of-software-design clean-architecture --agent claude-code --global --yes` |
+
+#### Optional
+
+| Dependency | What it is | Install |
+|---|---|---|
 | **code-review** (optional) | read-only PR-review *runner* | `/plugin install code-review@claude-plugins-official` |
+| **beartype** (optional) | optional run-time check of a package's type hints, `make beartype-tests`; MIT, [beartype/beartype](https://github.com/beartype/beartype) | none to install; `make beartype-tests` fetches it with `uv run --with` |
+
+#### Installed by a project's own commands
+
+| Dependency | What it is | Install |
+|---|---|---|
 | **Semgrep** | the static-rule engine that runs the Meaningfy rules of `quality/semgrep/`; LGPL-2.1, [semgrep/semgrep](https://github.com/semgrep/semgrep) | pip, from `requirements-quality.txt` (skillery) or `make quality-tools` (a project) |
 | **ls-lint** | the file-name linter behind `quality/ls-lint/`; MIT, [loeffel-io/ls-lint](https://github.com/loeffel-io/ls-lint) | the release binary on PATH (skillery, by hand) or `make quality-tools` (a project, checked against `scripts/quality/tools.sha256`) |
 | **checkmake** | the Makefile linter behind `quality/checkmake/`; MIT, [checkmake/checkmake](https://github.com/checkmake/checkmake) | the release binary on PATH (skillery, by hand) or `make quality-tools` (a project, checked against `scripts/quality/tools.sha256`) |
 | **Hypothesis** | the property-based testing library of the tester and, from stage 3 of `harden-checks-and-tests`, of `tests/test_quality_properties.py`; MPL-2.0, [HypothesisWorks/hypothesis](https://github.com/HypothesisWorks/hypothesis) | pip, from `requirements-quality.txt` (skillery) or the project's `test` group |
 | **fermut** | the mutation testing tool of `make mutate-changed`, run by the tester in Critical projects; MIT OR Apache-2.0, [KovantAI/fermut](https://github.com/KovantAI/fermut) | pip, from `requirements-quality.txt` (skillery); a project's `make mutate-changed` fetches it with `uv run --with` |
-| **beartype** (optional) | optional run-time check of a package's type hints, `make beartype-tests`; MIT, [beartype/beartype](https://github.com/beartype/beartype) | none to install; `make beartype-tests` fetches it with `uv run --with` |
 | **Schemathesis** | contract-driven API tests from an OpenAPI schema, used by the tester; MIT, [schemathesis/schemathesis](https://github.com/schemathesis/schemathesis) | pip, in the project's `test` group |
-| **agent-rules-books/meaningfy-building** | book rule sets from Meaningfy's fork of ciembor/agent-rules-books, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill refactoring working-effectively-with-legacy-code a-philosophy-of-software-design clean-architecture --agent claude-code --global --yes` |
 <!-- /GENERATED -->
 
 ## Prerequisites
@@ -67,7 +79,7 @@ Requires `meaningfy-architecture`. Versions and sources are in [setup, external 
 **OpenSpec**, the spine engine (`/opsx:*` commands):
 
 ```bash
-npm i -g @fission-ai/openspec
+npm i -g @fission-ai/openspec@1.4.1
 ```
 
 **stream-coding:**
@@ -88,6 +100,7 @@ cp /tmp/stream-coding/SKILL.md ~/.claude/skills/stream-coding/SKILL.md   # adjus
    ```
 
 3. Project the `meaningfy` schema: in the repository, ask Claude Code to run the **`project-setup`** skill (e.g. *"project the spine / set up openspec here"*). Step 2 registers only the commands; the forked schema is projected by this skill, not by a shell command. What gets projected and how to refresh the pinned copy: [`spine-projection.md`](../../../skills/project-setup/references/spine-projection.md). `project-setup` also writes the hooks ([`hooks.md`](../../development/hooks.md)).
+4. Check: run `/opsx:propose` in Claude Code. It should prompt you for a change description rather than say the command is unknown.
 
 ## First use
 
@@ -96,6 +109,33 @@ For a new repository, open a session in an empty folder and say what you are bui
 ```
 claude --agent meaningfy-building:epic-planner
 ```
+
+To hand the gated plan over, start the team lead in the repository and name the change whose plan passed the clarity gate (its `evidence/clarity-gate.md` records a pass), for example `run this epic: <change-id>`:
+
+```
+claude --agent meaningfy-building:team-lead
+```
+
+To release, start the release manager and say what to release or hotfix, for example `cut a release`:
+
+```
+claude --agent meaningfy-building:release-manager
+```
+
+## Worked examples
+
+In a Claude Code session, type the sentence with your own facts.
+
+| To | Type | What happens |
+|---|---|---|
+| Stand up a repository | `A REST API for order processing, on PostgreSQL, that we deploy.` | [`project-setup`](../../../skills/project-setup/SKILL.md) interviews you, you confirm, and it scaffolds the layout, tests, agent files, `openspec/`, docs and CI. |
+| Say what a product must do | `Our clerks lose track of requests; show me.` | [`product-discovery`](../../../skills/product-discovery/SKILL.md) asks, reads back, waits for your go, then builds screens on example data. |
+| Shape an EPIC | to the planner: `the lint should flag a skill over 24 KB` | [`epic-planning`](../../../skills/epic-planning/SKILL.md) asks one round of questions, writes the proposal, then derives, attacks and gates the plan. |
+| Deliver it | to the team lead: `run this epic: <change-id>` | [`epic-delivery`](../../../skills/epic-delivery/SKILL.md) prepares each stage, briefs builders, checks their reports and merges one pull request per stage. |
+| Review before a pull request | `pre-PR review` | [`meaningfy-code-review`](../../../skills/meaningfy-code-review/SKILL.md) reviews the change through its lenses. |
+| Write a UI test | `a user logs in, then filters the list of orders by status` | [`ui-testing`](../../../skills/ui-testing/SKILL.md) writes the scenario and its test, with stable selectors, no fixed waits and an accessibility check. |
+| Speed up a slow test suite | `our tests take too long` | [`test-suite-care`](../../../skills/test-suite-care/SKILL.md) measures, maps tests to scenarios and proposes; you decide what lands. |
+| Ship a service | `how do we deploy this repo` | [`ci-cd-delivery`](../../../skills/ci-cd-delivery/SKILL.md) sets the release job that pushes an image and the deploy request in `infrastructure-stacks`. |
 
 <!-- GENERATED:bundle:reference -->
 ## Skills
@@ -164,7 +204,7 @@ The build loop, step by step, with its `/opsx` verbs (full map in [workflows](..
 | 3 | Derive the PLAN (`design.md` + `tasks.md`) **+ author `.feature` scenarios** (design-phase artifact) | — | **epic-planner** lead ◦ `epic-planning` **+ `bdd-gherkin`** |
 | 4 | Gate the PLAN (≥9/10, **incl. scenario coverage**) | — | `clarity-gate` skill |
 | 5 | Deliver stage by stage: **step definitions + code** (TDD, layered), review and check scaled to the appetite, the lead commits | `apply` | `epic-delivery` (the lead) → **implementer** agent ◦ `cosmic-python` + `test-driven-development` |
-| 6 | Review lenses, dispatched within each stage of step 5 (not a separate later step) | `verify` | **code-reviewer** agent ◦ `meaningfy-code-review` |
+| 6 | Review lenses, dispatched within each stage of step 5 (not a separate later step) | `verify` (opt-in, enabled with `openspec config`) | **code-reviewer** agent ◦ `meaningfy-code-review` |
 | 7 | Acceptance demo (per EPIC, when it delivers or changes a use case), then merge deltas into the living specs | `sync` / `archive` | `epic-delivery` + `spec-stewardship` skill |
 
 BDD scenario authoring is a **design-phase** activity (the `.feature` files are a PLAN artifact the clarity gate scores for coverage); only **step definitions** are written at implement time.

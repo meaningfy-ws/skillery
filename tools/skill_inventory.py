@@ -765,11 +765,27 @@ def render_bundle_install(name: str, bundles: dict[str, dict], marketplace: str,
     if dependencies := _bundle_dependencies(bundle, entries):
         out += ["### External dependencies", "",
                 "Installing on any machine: [`setup.md`](../../environment/setup.md).", ""]
+        out += _dependency_tables(dependencies)
+    return "\n".join(out)
+
+
+def _dependency_tables(dependencies: list[dict]) -> list[str]:
+    """One table per group of who installs what; a page with required ones only needs no heading."""
+    groups = {"Required": [], "Optional": [], "Installed by a project's own commands": []}
+    for d in dependencies:
+        title = ("Optional" if d.get("optional")
+                 else "Installed by a project's own commands" if d.get("per_project") else "Required")
+        groups[title].append(d)
+    filled = {title: rows for title, rows in groups.items() if rows}
+    out: list[str] = []
+    for title, rows in filled.items():
+        if list(filled) != ["Required"]:
+            out += [f"#### {title}", ""]
         out += _table(["Dependency", "What it is", "Install"],
                       [[f"**{d['name']}**{' (optional)' if d.get('optional') else ''}",
                         _register_cell(d.get("summary")), _register_cell(d.get("claude_install"))]
-                       for d in dependencies])
-    return "\n".join(out)
+                       for d in rows])
+    return out
 
 
 def render_bundle_reference(bundle: dict, skills: dict[str, dict], agents: dict[str, dict],

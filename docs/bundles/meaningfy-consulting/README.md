@@ -46,6 +46,14 @@ Nothing is required. No package document ships with it: name the package documen
 
 In a session, put the question you are stuck on in your own words, for example "a government agency wants a free proof of concept before the tender; is it worth it?". [`semantic-consulting-coach`](../../../skills/semantic-consulting-coach/SKILL.md#quick-start) questions it with you and then helps you structure the recommendation.
 
+## Worked examples
+
+| To | Type | What happens |
+|---|---|---|
+| Think an engagement through | `A government agency wants a free PoC knowledge graph before the tender. Worth it?` | [`semantic-consulting-coach`](../../../skills/semantic-consulting-coach/SKILL.md) asks what a free proof of concept buys and exposes, names the tension and, when you ask, structures a recommendation. |
+| Produce the Decision Package | `produce a decision package` | [`decision-package`](../../../skills/decision-package/SKILL.md) first reads the package document and states the deliverable it names; the package then lands at `openspec/decisions/<id>.md`. With no document or no named deliverable it stops. |
+| Write a board paper | `Leadership wants to know whether to productise it. Write it up for the board.`, with the facts | [`executive-communication`](../../../skills/executive-communication/SKILL.md) works out what the board decides and believes, then writes answer-first. |
+
 <!-- GENERATED:bundle:reference -->
 ## Skills
 

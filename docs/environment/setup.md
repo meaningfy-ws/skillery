@@ -13,7 +13,12 @@ The catalogue runs on **Claude Code**. You need [Claude Code](https://docs.claud
 (CLI, desktop or IDE). Follow the steps in order; each bundle's own extras are in
 [section 3](#3-prerequisites-per-bundle).
 
+Each command block below says where you type it: **in a terminal**, or **in Claude Code** (in a
+running session).
+
 ### Step 1 — Check Node
+
+In a terminal:
 
 ```bash
 node --version
@@ -25,6 +30,8 @@ or later covers all of them.
 
 ### Step 2 — Add the skillery marketplace
 
+In Claude Code:
+
 ```bash
 /plugin marketplace add meaningfy-ws/skillery#releases
 ```
@@ -32,6 +39,10 @@ or later covers all of them.
 Keep the `#releases`: it is the only branch that holds released bundles. Without it the marketplace
 tracks `develop`, which carries unreleased work. To pin one release, use `#vX.Y.Z`
 (releases after 3.3.0). See [`releasing.md`](../development/releasing.md).
+
+**Claude Desktop:** claude.ai, which Claude Desktop uses, has no branch field and reads the default
+branch, `develop`, which carries unreleased work. For released bundles, install in Claude Code with
+`#releases`, as above.
 
 ### Step 3 — Install the bundle(s) for your role
 
@@ -54,6 +65,8 @@ same root `VERSION`.
 require `meaningfy-consulting`: install both. Other bundles need only `meaningfy-core`. The
 [catalogue map](../skill-inventory.md) lists every bundle's requirements.
 
+In Claude Code:
+
 ```bash
 /plugin install meaningfy-core@meaningfy-skillery
 /plugin install meaningfy-building@meaningfy-skillery   # repeat with the other bundles you need
@@ -62,7 +75,7 @@ require `meaningfy-consulting`: install both. Other bundles need only `meaningfy
 ### Step 4 — Install the external skills of your bundles
 
 Run the rows of [External skills of your bundles](#external-skills-of-your-bundles-per-role) for
-each bundle you installed and the bundles it requires.
+each bundle you installed and the bundles it requires. Those commands are typed in a terminal.
 
 ### Step 5 — Meet the prerequisites of your bundles
 
@@ -70,6 +83,8 @@ Do what [section 3](#3-prerequisites-per-bundle) points to for each bundle you i
 the bundles they require.
 
 ### Step 6 — Verify
+
+In Claude Code:
 
 ```bash
 /plugin
@@ -80,8 +95,8 @@ bundle loads exactly its own skills and agents (skills / agents): `meaningfy-cor
 `meaningfy-consulting` 3 / 0, `meaningfy-sales` 7 / 2, `meaningfy-architecture` 6 / 2,
 `meaningfy-building` 18 / 8, `meaningfy-devops` 4 / 3, `meaningfy-legal` 1 / 1,
 `vault-assistant` 9 / 0, `meaningfy-navigator` 0 / 0 (`claude plugin details <bundle>` lists them).
-With `meaningfy-building`, also run `/opsx:propose`: it should prompt you for a change description
-rather than say the command is unknown.
+With `meaningfy-building`, the `/opsx` commands work only after a repository is prepared: check them
+then, as [its prerequisites](../bundles/meaningfy-building/README.md#prerequisites) describe.
 
 **Testing a branch** (maintainers): every branch carries the committed `bundles/` tree, so
 `#releases` moves only at releases ([`releasing.md`](../development/releasing.md)). To test
@@ -102,7 +117,7 @@ reference — **what** each one is, **why** it's needed, and its pinned **source
 |---|---|---|
 | the hooks of `meaningfy-core`; the `lawyer-refusals` hook of `meaningfy-legal` | every user; legal | none stated |
 | the `skills` installer of step 4 (`skills@1.8.1`) | bundles with external skills, `meaningfy-core` among them | 22.20 (npm `engines`) |
-| OpenSpec, the pinned `1.4.1` | `meaningfy-building`, `meaningfy-devops` | 20.19 (npm `engines`); the unpinned install command takes the latest release, which needs 22.20 |
+| OpenSpec, the pinned `1.4.1` | `meaningfy-building`, `meaningfy-devops` | 20.19 (npm `engines`) |
 | the hooks of `meaningfy-navigator` | its users | 23.6 ([`navigator.md`](../bundles/meaningfy-navigator/navigator.md)) |
 
 ### Needed by some bundles only
@@ -163,7 +178,7 @@ shows its name only and its description cannot fire it. The setting that raises 
 `skillListingBudgetFraction`. The catalogue keeps descriptions short instead (caps in
 [`creating-skills.md`](../development/creating-skills.md)), so each installer need not raise it.
 
-To see which skills show a description and which show a name only, run from a clone of this repository:
+To see which skills show a description and which show a name only, run in a terminal, from a clone of this repository:
 
 ```bash
 python skills/session-retrospective/scripts/agent_audit.py listing

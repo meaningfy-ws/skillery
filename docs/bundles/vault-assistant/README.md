@@ -49,6 +49,17 @@ It needs the `obsidian@obsidian-skills` plugin, Obsidian with its command line a
 2. From your owner folder (`obsidian/<you>/`, not inside the vault), type `/vault-setup` and follow it to its final check.
 3. Open Obsidian on the `vault/` folder and start your sessions at the vault root.
 
+## Worked examples
+
+In a session at the vault root.
+
+| To | Type | What happens |
+|---|---|---|
+| Start a project | `vault-project new <name>` | [`vault-project`](../../../skills/vault-project/SKILL.md) runs the charter gate: the project needs a done a third person could check. |
+| Curate your notes | `/vault-tidy` | [`vault-tidy`](../../../skills/vault-tidy/SKILL.md) surveys the vault and writes a plan; nothing moves without your yes. |
+| Get the morning note | `/vault-daily` | [`vault-daily`](../../../skills/vault-daily/SKILL.md) reads calendar, mail and your to-do list and writes today's note; it drafts replies and sends nothing. |
+| Plan the week | `vault-planning plan week` | [`vault-planning`](../../../skills/vault-planning/SKILL.md) puts last week's focus to you, asks for three to five outcomes and records the week. |
+
 <!-- GENERATED:bundle:reference -->
 ## Skills
 
