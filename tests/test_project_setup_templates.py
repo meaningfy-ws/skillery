@@ -11,6 +11,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -392,6 +393,7 @@ def test_missing_template_fails_naming_the_template_and_leaves_no_temp_file(tmp_
     skill = tmp_path / "skill"
     shutil.copytree(SKILL, skill)
     shutil.copytree(ROOT / "skills/assurance-profile", tmp_path / "assurance-profile")  # the registry sibling
+    shutil.copytree(ROOT / "skills/development-style", tmp_path / "development-style")  # the style data sibling
     (skill / "assets/templates/root/dot-serena-project.yml.tmpl").unlink()
     target = tmp_path / "out"
     done = _run_scaffold(target, "--skip-existing", script=skill / "scripts/scaffold.sh")
@@ -2192,3 +2194,227 @@ def test_scaffold_ships_the_included_tables(tmp_path):
     included = re.findall(r"include::example\$(\S+?)\[\]", _text(module / "pages/index.adoc"))
     assert included == list(INCLUDED_TABLES)
     assert [name for name in included if not (module / "examples" / name).is_file()] == []
+
+
+# ---- development-styles 2.2: the --style flag and development-style.toml ---------------------------
+
+STYLE_RECORD = "development-style.toml"
+STYLE_CHECK = "scripts/quality/check_style.py"
+STYLE_GATE = "scripts/quality/style-gate.tsv"
+STYLE_DATA = ROOT / "skills/development-style/assets"
+
+
+def _record(repo: Path) -> dict:
+    return tomllib.loads(_text(repo / STYLE_RECORD))
+
+
+def _check_style(repo: Path) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, STYLE_CHECK], cwd=repo, capture_output=True, text=True)
+
+
+@needs_bash
+@pytest.mark.parametrize(("flags", "style", "decision"), [
+    ((), "engineered", None),
+    (("--style", "engineered"), "engineered", None),
+    (("--style", "prototype-first"), "prototype-first", None),
+    (("--style", "low-code:DEC-7"), "low-code", "DEC-7"),
+])
+def test_style_is_recorded(tmp_path, flags, style, decision):  # INV-1
+    done = _assure(tmp_path, *flags)
+    assert done.returncode == 0, done.stdout + done.stderr
+    record = _record(tmp_path)
+    [entry] = record["gate"]
+    assert record["style"] == style
+    assert (entry["outcome"], entry["to"], entry.get("decision")) == ("setup", style, decision)
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry["date"])
+    checked = _check_style(tmp_path)
+    assert checked.returncode == 0, checked.stdout + checked.stderr
+
+
+@needs_bash
+@pytest.mark.parametrize(("flags", "tier"), [
+    ((), "standard"),
+    (("--style", "engineered"), "standard"),
+    (("--style", "prototype-first"), "script"),
+    (("--style", "low-code"), "script"),
+    (("--style", "low-code", "--assurance", "standard"), "standard"),
+])
+def test_default_tier_follows_the_style(tmp_path, flags, tier):  # D-4
+    done = _assure(tmp_path, *flags)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert f'tier = "{tier}"' in _text(tmp_path / "quality-profile.toml")
+
+
+@needs_bash
+def test_recorded_style_gives_the_tier_on_a_rerun_and_a_profile_wins(tmp_path):  # D-4
+    assert _assure(tmp_path, "--style", "low-code").returncode == 0
+    (tmp_path / "quality-profile.toml").unlink()
+    again = _assure(tmp_path, "--skip-existing")
+    assert again.returncode == 0, again.stdout + again.stderr
+    assert 'tier = "script"' in _text(tmp_path / "quality-profile.toml")
+    profile = tmp_path / "quality-profile.toml"
+    profile.write_text(_text(profile).replace('tier = "script"', 'tier = "standard"'), encoding="utf-8")
+    assert "assurance: standard" in _assure(tmp_path, "--dry-run").stdout
+
+
+@needs_bash
+def test_critical_light_style_refused(tmp_path):
+    done = _assure(tmp_path, "--style", "low-code", "--assurance", "critical")
+    assert done.returncode == 2, done.stdout + done.stderr
+    assert "critical" in done.stderr and "decision id" in done.stderr
+    assert not list(tmp_path.iterdir())
+
+
+@needs_bash
+def test_critical_light_style_with_a_decision_id_passes_and_reruns(tmp_path):
+    done = _assure(tmp_path, "--style", "low-code:DEC-9", "--assurance", "critical")
+    assert done.returncode == 0, done.stdout + done.stderr
+    checked = _check_style(tmp_path)
+    assert checked.returncode == 0, checked.stdout + checked.stderr
+    again = _assure(tmp_path, "--skip-existing")  # the record holds the decision id
+    assert again.returncode == 0, again.stdout + again.stderr
+
+
+@needs_bash
+def test_critical_profile_refuses_a_recorded_light_style_without_a_decision(tmp_path):
+    assert _assure(tmp_path, "--style", "low-code").returncode == 0
+    profile = tmp_path / "quality-profile.toml"
+    profile.write_text(_text(profile).replace('tier = "script"', 'tier = "critical"'), encoding="utf-8")
+    before = _snapshot(tmp_path)
+    done = _assure(tmp_path, "--skip-existing")
+    assert done.returncode == 2, done.stdout + done.stderr
+    assert _snapshot(tmp_path) == before
+
+
+@needs_bash
+@pytest.mark.parametrize("value", [
+    "waterfall", "", "Low-Code", "low\\x2dcode", "low-code:", "low-code:DEC 1", 'low-code:DEC-1"\nstyle = "x',
+    "low-code:DEC-1:x", "low-code:-", "low-code\n", "low-code:DEC-1\n", "engineered|prototype-first",
+])
+def test_bad_style_value_refused(tmp_path, value):
+    done = _assure(tmp_path, "--style", value)
+    assert done.returncode == 2, done.stdout + done.stderr
+    assert done.stderr.startswith("ERROR:") and "--style" in done.stderr
+    assert not list(tmp_path.iterdir())
+
+
+@needs_bash
+def test_style_without_a_value_refused(tmp_path):
+    done = _assure(tmp_path, "--style")
+    assert done.returncode == 2 and "--style" in done.stderr
+    assert not list(tmp_path.iterdir())
+
+
+@needs_bash
+@pytest.mark.parametrize("present", [
+    {STYLE_RECORD: 'style = "prototype-first"\n'},
+    {"openspec/config.yaml": "schema: meaningfy\n"},
+    {"quality-profile.toml": 'tier = "standard"\n'},
+])
+@pytest.mark.parametrize("extra", [(), ("--minimal",)])
+def test_style_other_than_the_recorded_one_refused(tmp_path, present, extra):
+    for name, body in present.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(body, encoding="utf-8")
+    before = _snapshot(tmp_path)
+    done = _assure(tmp_path, "--style", "low-code", "--skip-existing", *extra)
+    assert done.returncode == 2, done.stdout + done.stderr
+    assert "recorded" in done.stderr
+    assert _snapshot(tmp_path) == before
+
+
+@needs_bash
+@pytest.mark.parametrize("body", ['style = "waterfall"\n', "nothing\n"])
+def test_unreadable_or_unknown_record_refused(tmp_path, body):
+    (tmp_path / STYLE_RECORD).write_text(body, encoding="utf-8")
+    done = _assure(tmp_path, "--skip-existing")
+    assert done.returncode == 2, done.stdout + done.stderr
+    assert STYLE_RECORD in done.stderr
+    assert _snapshot(tmp_path) == {STYLE_RECORD: body.encode()}
+
+
+@needs_bash
+@pytest.mark.parametrize("extra", [
+    ("--force",), ("--skip-existing",), ("--force", "--style", "prototype-first:DEC-2"),
+    ("--force", "--minimal", "--style", "prototype-first"),
+])
+def test_existing_record_not_overwritten(tmp_path, extra):  # INV-1, INV-2
+    assert _assure(tmp_path, "--style", "prototype-first").returncode == 0
+    record = tmp_path / STYLE_RECORD
+    record.write_text(_text(record) + "# kept by hand\n", encoding="utf-8")
+    before = record.read_bytes()
+    done = _assure(tmp_path, *extra)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert record.read_bytes() == before
+
+
+@needs_bash
+def test_engineered_differs_only_by_the_record_and_the_check(tmp_path):
+    assert _assure(tmp_path / "plain").returncode == 0
+    assert _assure(tmp_path / "flag", "--style", "engineered").returncode == 0
+    plain, flag = _snapshot(tmp_path / "plain"), _snapshot(tmp_path / "flag")
+    assert plain == flag
+    assert "Development style" not in _text(tmp_path / "plain/AGENTS.md")
+
+
+@needs_bash
+@pytest.mark.parametrize("extra", [(), ("-a", "doc-only"), ("-a", "library", "--assurance", "script")])
+def test_style_check_installed(tmp_path, extra):  # D-5
+    done = _assure(tmp_path, *extra)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert (tmp_path / STYLE_CHECK).read_bytes() == (TPL / "quality/check_style.py").read_bytes()
+    assert (tmp_path / STYLE_GATE).read_bytes() == (STYLE_DATA / "gate.tsv").read_bytes()
+    assert _record(tmp_path)["style"] == "engineered"
+
+
+@needs_bash
+def test_minimal_writes_the_record_only_with_style(tmp_path):
+    assert _assure(tmp_path / "plain", "--minimal").returncode == 0
+    assert not (tmp_path / "plain" / STYLE_RECORD).exists()
+    assert _assure(tmp_path / "styled", "--minimal", "--style", "prototype-first").returncode == 0
+    assert _record(tmp_path / "styled")["style"] == "prototype-first"
+    added = set(_snapshot(tmp_path / "styled")) - set(_snapshot(tmp_path / "plain"))
+    assert added == {STYLE_RECORD}
+
+
+@needs_bash
+def test_dry_run_with_style_writes_nothing(tmp_path):
+    done = _assure(tmp_path, "--style", "low-code", "--dry-run")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert f"+ create {STYLE_RECORD}" in done.stdout
+    assert not list(tmp_path.iterdir())
+
+
+@needs_bash
+def test_kept_makefile_without_check_style_is_warned_about(tmp_path):
+    (tmp_path / "Makefile").write_text("check-all:\n", encoding="utf-8")
+    done = _assure(tmp_path, "--skip-existing")
+    assert done.returncode == 0, done.stdout + done.stderr
+    [warning] = [line for line in done.stdout.splitlines() if "check-style" in line and "WARNING" in line]
+    assert "python3 scripts/quality/check_style.py" in warning and "check-all" in warning
+
+
+@needs_bash
+@pytest.mark.parametrize("makefile", [None, "check-style:\n"])
+def test_no_check_style_warning_without_a_kept_makefile_that_lacks_it(tmp_path, makefile):
+    if makefile:
+        (tmp_path / "Makefile").write_text(makefile, encoding="utf-8")
+    done = _assure(tmp_path, "--skip-existing")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "without the style check" not in done.stdout
+
+
+@needs_bash
+@pytest.mark.parametrize("extra", [(), ("--minimal", "--style", "low-code")])
+def test_missing_development_style_data_names_the_bundle(tmp_path, extra):
+    skills = tmp_path / "skills"
+    for name in ("project-setup", "assurance-profile"):
+        shutil.copytree(ROOT / "skills" / name, skills / name)
+    done = subprocess.run(
+        ["bash", str(skills / "project-setup/scripts/scaffold.sh"), "-p", "orders", "-n", "Orders",
+         "--no-lock", "--target", str(tmp_path / "out"), *extra],
+        cwd=tmp_path, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+    )
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "development-style" in done.stderr and "meaningfy-building" in done.stderr
+    assert not (tmp_path / "out").exists()

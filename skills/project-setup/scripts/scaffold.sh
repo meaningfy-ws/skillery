@@ -22,6 +22,9 @@ ASSURANCE="standard" ; ASSURANCE_SET=0
 TIERS_FILE="${ASSURANCE_TIERS:-$SCRIPT_DIR/../../assurance-profile/assets/tiers.tsv}"
 LIMITS_FILE="$SCRIPT_DIR/../../assurance-profile/assets/limits.tsv"
 RUBRIC_FILE="$SCRIPT_DIR/../../assurance-profile/assets/setup-rubric.tsv"
+STYLES_FILE="$SCRIPT_DIR/../../development-style/assets/styles.tsv"
+STYLE_GATE_FILE="$SCRIPT_DIR/../../development-style/assets/gate.tsv"
+STYLE="" ; STYLE_ARG="" ; STYLE_GIVEN=0 ; DECISION_ID=""
 # OpenSpec version this skill pins schemas against (kept in sync with openspec/openspec-version.txt).
 OPENSPEC_PIN="1.4.1"
 
@@ -49,7 +52,11 @@ Options:
                          TypeScript with --typescript or a frontend/ folder, else Python (Playwright)
       --assurance TIER   script|standard|critical  (default: standard; product|library) which checks
                          block, report or are off (rules: the assurance-profile skill)
-      --test-queue       add the test queue to a Python package (product|library); a doc-only
+      --style NAME[:ID]  engineered|prototype-first|low-code, with a decision id (letters, digits,
+                         hyphens) where needed (default: the recorded style, else engineered), written
+                         once to development-style.toml; gives the default --assurance tier
+                         (rules: the development-style skill)
+      --test-queue      add the test queue to a Python package (product|library); a doc-only
                          repository is refused (exit 2)
       --python VER       Python version           (default: 3.12)
       --org ORG          GitHub org               (default: meaningfy-ws)
@@ -96,6 +103,8 @@ while [[ $# -gt 0 ]]; do
     --ui-tool)    UI_TOOL="$2"; shift 2;;
     --test-queue) TEST_QUEUE=1; shift;;
     --assurance)  ASSURANCE="$2"; ASSURANCE_SET=1; shift 2;;
+    --style)      [[ $# -ge 2 ]] || { echo "ERROR: --style needs a value." >&2; exit 2; }
+                  STYLE_ARG="$2"; STYLE_GIVEN=1; shift 2;;
     --linkml-generators) LINKML_NEO4J_DIR="$2"; shift 2;;
     --minimal)    MINIMAL=1; shift;;
     --no-docs)    WITH_DOCS=0; shift;;
@@ -137,6 +146,40 @@ case "$UI_TOOL" in
 esac
 [[ "$UI_TOOL" != "none" && "$ARCHETYPE" != "product" ]] && { echo "ERROR: --ui-tool needs the product archetype." >&2; exit 2; }
 [[ "$TEST_QUEUE" -eq 1 && "$ARCHETYPE" == "doc-only" ]] && { echo "ERROR: --test-queue needs a Python package (not the doc-only archetype)." >&2; exit 2; }
+# Development style (development-styles D-3): the value reaches a TOML file, so both parts are
+# matched whole against strict patterns before anything else reads them.
+STYLE_NAME_RE='^[a-z]+(-[a-z]+)*$' ; DECISION_RE='^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$'
+if [[ "$STYLE_GIVEN" -eq 1 ]]; then
+  STYLE="${STYLE_ARG%%:*}"
+  [[ "$STYLE" =~ $STYLE_NAME_RE ]] || { echo "ERROR: unknown --style (use engineered|prototype-first|low-code)." >&2; exit 2; }
+  if [[ "$STYLE_ARG" == *:* ]]; then
+    DECISION_ID="${STYLE_ARG#*:}"
+    [[ "$DECISION_ID" =~ $DECISION_RE ]] || { echo "ERROR: the --style decision id must be letters, digits and hyphens." >&2; exit 2; }
+  fi
+fi
+# The recorded style: the record's, else engineered for a repository set up before the record.
+RECORD="$TARGET/development-style.toml" ; RECORDED="" ; HAS_RECORD=0
+if [[ -e "$RECORD" || -L "$RECORD" ]]; then
+  HAS_RECORD=1
+  [[ -f "$RECORD" ]] && RECORDED="$(sed -n -E "s/^style[[:space:]]*=[[:space:]]*[\"']([a-z-]+)[\"'][[:space:]]*(#.*)?\$/\\1/p" "$RECORD")"
+  [[ "$RECORDED" =~ $STYLE_NAME_RE ]] || { echo "ERROR: development-style.toml has no readable style: expected the line style = \"<name>\"." >&2; exit 2; }
+elif [[ -d "$TARGET/openspec" || -f "$TARGET/quality-profile.toml" ]]; then
+  RECORDED="engineered"
+fi
+if [[ "$STYLE_GIVEN" -eq 1 && -n "$RECORDED" && "$STYLE" != "$RECORDED" ]]; then
+  echo "ERROR: the recorded style is $RECORDED but --style says $STYLE; a style changes only through the promotion gate (development-style)." >&2; exit 2
+fi
+STYLE="${STYLE:-${RECORDED:-engineered}}"
+# The style's data lives in the sibling skill; a --minimal run without --style needs none of it.
+if [[ "$MINIMAL" -eq 0 || "$STYLE_GIVEN" -eq 1 ]]; then
+  for f in "$STYLES_FILE" "$STYLE_GATE_FILE"; do
+    [[ -f "$f" ]] || { echo "MISSING: $f (the development-style skill; reinstall meaningfy-building)" >&2; exit 1; }
+  done
+  DEFAULT_TIER="$(awk -F'\t' -v style="$STYLE" '!/^#/ && $1 == style { print $3 }' "$STYLES_FILE")"
+  [[ -n "$DEFAULT_TIER" ]] || { echo "ERROR: unknown style '$STYLE' (--style or development-style.toml; see $(basename "$STYLES_FILE"))." >&2; exit 2; }
+  # The style's tier is a default: --assurance and, below, an existing profile win over it.
+  [[ "$ASSURANCE_SET" -eq 0 && "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]] && ASSURANCE="$DEFAULT_TIER"
+fi
 # Assurance tier (design D-4): the default never triggers a refusal, only a given flag does.
 case "$ASSURANCE" in
   script|standard|critical) ;;
@@ -156,6 +199,18 @@ if [[ -f "$PROFILE" && "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]]; then
   grep -q '^\[\[override\]\]' "$PROFILE" \
     && echo "NOTE: quality-profile.toml has [[override]] tables: move their targets between CHECKS and ADVISORY in the Makefile by hand."
 fi
+# A lighter style on a critical tier needs a decision id (D-3). An existing record is never
+# rewritten, so there the id is the one its last gate entry holds, not the flag's.
+if [[ "$ASSURANCE" == "critical" && "$STYLE" != "engineered" ]]; then
+  if [[ "$HAS_RECORD" -eq 1 ]]; then
+    decided="$(awk '/^\[\[gate\]\]/ { found = 0 } /^[[:space:]]*decision[[:space:]]*=[[:space:]]*["\047][^"\047]/ { found = 1 }
+      END { if (found) print 1 }' "$RECORD")"
+  else decided="$DECISION_ID"; fi
+  [[ -n "$decided" ]] || { echo "ERROR: a critical repository takes the engineered style; $STYLE needs a decision id (--style $STYLE:<id>, or on the last entry of an existing development-style.toml)." >&2; exit 2; }
+fi
+# The AGENTS.md style line (D-3): a lighter style only.
+STYLE_LINE=""
+[[ "$STYLE" != "engineered" ]] && STYLE_LINE="- **Development style:** $STYLE (development-style.toml) → **development-style**"
 SCRIPT=0 ; [[ "$ASSURANCE" == "script" && "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]] && SCRIPT=1
 [[ "$SCRIPT" -eq 1 ]] && WITH_CI=0   # Script writes no CI workflow (design D-5)
 # The AGENTS.md tier line (design D-7): only where a profile is written.
@@ -256,6 +311,10 @@ render() {
   # The tier line shows only when a profile is written; Script drops the spine and layering ranges.
   if [[ -n "$ASSURANCE_LINE" ]]; then ui_sed+=(-e "s|^<<ASSURANCE_LINE>>\$|$(esc "$ASSURANCE_LINE")|")
   else ui_sed+=(-e "/^<<ASSURANCE_LINE>>\$/d"); fi
+  if [[ -n "$STYLE_LINE" ]]; then ui_sed+=(-e "s|^<<STYLE_LINE>>\$|$(esc "$STYLE_LINE")|")
+  else ui_sed+=(-e "/^<<STYLE_LINE>>\$/d"); fi
+  if [[ -n "$DECISION_ID" ]]; then ui_sed+=(-e "s|^<<DECISION_LINE>>\$|decision = \"$(esc "$DECISION_ID")\"|")
+  else ui_sed+=(-e "/^<<DECISION_LINE>>\$/d"); fi
   if [[ "$SCRIPT" -eq 1 ]]; then ui_sed+=(-e "/^<<NOT_SCRIPT>>\$/,/^<<\\/NOT_SCRIPT>>\$/d")
   else ui_sed+=(-e "/^<<\\/\\{0,1\\}NOT_SCRIPT>>\$/d"); fi
   if [[ -n "$UI_LINE" ]]; then ui_sed+=(-e "s|^<<UI_TESTS_LINE>>\$|- $(esc "$UI_LINE")|")
@@ -277,11 +336,18 @@ render() {
            -e "s|<<ADVISORY>>|$(esc "$ADVISORY_LIST")|g" \
            -e "s|<<ASSURANCE_TIER>>|$(esc "$ASSURANCE")|g" \
            -e "s|<<ARCHETYPE>>|$(esc "$ARCHETYPE")|g" \
+           -e "s|<<STYLE>>|$(esc "$STYLE")|g" \
+           -e "s|<<DATE>>|$(date +%Y-%m-%d)|g" \
            > "$dst.tmp"; then
     echo "  RENDER FAILED: $src" >&2; rm -f "$dst.tmp"; exit 1
   fi
   mv "$dst.tmp" "$dst"
   echo "  wrote ${dst#"$TARGET"/}"
+}
+
+write_record() { # development-style.toml is written once and never overwritten, --force included
+  if [[ -e "$RECORD" || -L "$RECORD" ]]; then echo "  = keep   development-style.toml"; return 0; fi
+  render "$TPL/root/development-style.toml.tmpl" "$RECORD"
 }
 
 pyinit() { # create a package dir with an __init__.py if absent
@@ -392,6 +458,7 @@ scaffold_neo4j_generators() {
 if [[ "$MINIMAL" -eq 1 ]]; then
   echo "MINIMAL mode — agentic files (AGENTS.md + CLAUDE.md pointer) + .claude/ layout only."
   scaffold_agentic
+  [[ "$STYLE_GIVEN" -eq 1 ]] && write_record
   cat <<EOF
 
 Minimal scaffold complete. Install the spine + skillery so AGENTS.md's routing resolves:
@@ -416,7 +483,12 @@ render "$TPL/root/dot-gitignore"                  "$TARGET/.gitignore"
 render "$TPL/root/dot-semgrepignore"              "$TARGET/.semgrepignore"
 render "$TPL/root/dot-serena-project.yml.tmpl"    "$TARGET/.serena/project.yml"
 [[ "$SCRIPT" -eq 1 ]] || render "$TPL/root/dot-importlinter.tmpl" "$TARGET/.importlinter"
+MAKEFILE_KEPT=0 ; [[ -f "$TARGET/Makefile" && "$FORCE" -ne 1 ]] && MAKEFILE_KEPT=1
 render "$TPL/root/Makefile.tmpl"                  "$TARGET/Makefile"
+# The style record and its check (D-1, D-5): every archetype and tier.
+write_record
+render "$TPL/quality/check_style.py"              "$TARGET/scripts/quality/check_style.py"
+render "$STYLE_GATE_FILE"                         "$TARGET/scripts/quality/style-gate.tsv"
 # The profile and a copy of the registry (design D-5): product and library only.
 if [[ "$CODE" -eq 1 ]]; then
   render "$TPL/root/quality-profile.toml.tmpl"    "$TARGET/quality-profile.toml"
@@ -610,6 +682,9 @@ if [[ "$CODE" -eq 1 && "$DRY_RUN" -eq 0 ]]; then
     || echo "  WARNING: Makefile was kept with other gate lists: set CHECKS = $CHECKS_LIST and ADVISORY = $ADVISORY_LIST"
   [[ "$MINIMAL" -eq 1 ]] || grep -qxF -- "$ASSURANCE_LINE" "$TARGET/AGENTS.md" 2>/dev/null \
     || echo "  WARNING: AGENTS.md was kept without the tier line: add '$ASSURANCE_LINE'"
+fi
+if [[ "$MAKEFILE_KEPT" -eq 1 && "$DRY_RUN" -eq 0 ]] && ! grep -q '^check-style:' "$TARGET/Makefile"; then
+  echo "  WARNING: Makefile was kept without the style check: add the target 'check-style:' running 'python3 scripts/quality/check_style.py', and check-style to the prerequisites of check-all"
 fi
 [[ "$PRODUCT" -eq 1 && "$NEO4J" -eq 1 ]] && scaffold_neo4j_generators
 

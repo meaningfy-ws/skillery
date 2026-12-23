@@ -37,7 +37,7 @@ a root folder.
   Steps: the Invariants tests first, plus clean record, no record and finding (e); then pure
   functions returning findings, and `main`.
   Keep: stdlib only. Done when: the tests pass.
-- [ ] 2.2 Add `--style` and the record · D-1 · D-3 · D-4 · DEC-3 · DEC-7
+- [x] 2.2 Add `--style` and the record · D-1 · D-3 · D-4 · DEC-3 · DEC-7
   Files: `project-setup/scripts/scaffold.sh`, `project-setup/assets/templates/root/development-style.toml.tmpl`, `tests/test_project_setup_templates.py`
   Steps: tests first: recorded; `engineered` differs only by record and check; default tier
   per style; D-3's refusals write nothing; record kept under `--force`; `--minimal`; installs
