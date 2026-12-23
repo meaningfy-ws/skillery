@@ -117,7 +117,7 @@ reference — **what** each one is, **why** it's needed, and its pinned **source
 |---|---|---|
 | the hooks of `meaningfy-core`; the `lawyer-refusals` hook of `meaningfy-legal` | every user; legal | none stated |
 | the `skills` installer of step 4 (`skills@1.8.1`) | bundles with external skills, `meaningfy-core` among them | 22.20 (npm `engines`) |
-| OpenSpec, the pinned `2.4.2` | `meaningfy-building`, `meaningfy-devops` | 20.19 (npm `engines`) |
+| OpenSpec, the pinned `2.4.2` | `meaningfy-building`, `meaningfy-devops` | 22.20 (npm `engines`) |
 | the hooks of `meaningfy-navigator` | its users | 23.6 ([`navigator.md`](../bundles/meaningfy-navigator/navigator.md)) |
 
 ### Needed by some bundles only

@@ -175,7 +175,8 @@ Every release up to 4.6.0 came before architecture records, so all of these proj
 
 ### Move to OpenSpec 2.4.2
 
-1. **Raise the pin:** set `OPENSPEC_VERSION = 2.4.2` in the `Makefile`.
+1. **Raise the pin:** set `OPENSPEC_VERSION = 2.4.2` in the `Makefile`. OpenSpec 2.4.2 needs Node
+   22.20 or later.
 2. **Update the tool files:** run `npx @fission-ai/openspec@2.4.2 update`, then read `git status`.
    With no tool folder it changes nothing. With the OpenSpec skills in `.claude/skills/`, it moves
    them to `.agents/skills/` and leaves links behind. Add `.agents/` to `.gitignore` if you keep

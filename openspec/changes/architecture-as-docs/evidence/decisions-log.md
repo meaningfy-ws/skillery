@@ -13,6 +13,7 @@
 2026-12-24 · D-28 · stage 2 restores one scenario name ("Without the flag the lists are the Standard column's") in the `assurance-profile` delta of the live EPIC `development-styles`: the delta renamed it, which OpenSpec 2.4.2 refuses, so raising the pin would fail the gates; nothing else of that EPIC is touched · undo: rename it back and keep the pin at 1.4.1
 2026-12-24 · D-29 · stage 2 also shortens the three requirements over 500 characters in that EPIC's `development-styles` and `product-discovery` deltas, by D-2 (split, every sentence kept), so that its archive cannot break the specs under 2.4.2 (this supersedes "nothing else" in D-28) · undo: revert the commit
 2026-12-24 · D-30 · the navigator's typed-command check also matches `/openspec-archive-change`, beside the kept old matcher (RISK-4), because OpenSpec 2.0.0 removed the old command and the pre-check would otherwise never run; the bundle page's stale "verb" column header is renamed with it · undo: revert the commit
+2026-12-24 · D-31 · OpenSpec 2.4.2 declares Node `>=22.20.0` (npm `engines`), so the setup table, the upgrade step and the `validate-spine` CI job move to it; users of these bundles already need 22.20 for the skills installer · undo: revert the commit
 
 ## Shaping and planning
 
