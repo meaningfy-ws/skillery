@@ -99,7 +99,7 @@ so there are no `impact` lines.
   `test_missing_included_table_fails`: `drivers.csv` with its header only: the build passes; the file
   removed: it fails and names `example$drivers.csv`.
   Done when: as 2.6.
-- [ ] 2.8 State the rule in the use case templates · D-9 · DEC-3 · small 2
+- [x] 2.8 State the rule in the use case templates · D-9 · DEC-3 · small 2
   Relies on: UCR "Templates"
   Files: `skills/architecture/assets/use-case-template-white.md`,
   `skills/architecture/assets/use-case-template-blue.md`, `TS`

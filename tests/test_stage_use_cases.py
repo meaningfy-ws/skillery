@@ -162,6 +162,22 @@ def test_pages_match_the_table(first, second):
             assert sorted(pages(out)) == [f"{name}.adoc" for name in expected]
 
 
+# ---- the templates state what the site cannot render (D-9) ---------------------
+
+RULE = "no Markdown links, tables or HTML comments; cite identifiers"
+
+
+@pytest.mark.parametrize(("name", "place", "before"), [
+    ("use-case-template-white.md", r"## Purpose\n(<[^>]*>)", ""),
+    ("use-case-template-blue.md", r"\A(<!--.*?-->)", "leave this comment out"),
+], ids=["white", "blue"])
+def test_templates_state_the_rule(name, place, before):
+    text = (ROOT / "skills/architecture/assets" / name).read_text(encoding="utf-8")
+    words = " ".join(re.search(place, text, re.S).group(1).split()).lower()
+    assert RULE.lower() in words
+    assert before in words.split(RULE.lower())[0]
+
+
 # ---- the built site (D-7, D-8): downloads packages, so only with RUN_ANTORA=1 ---
 
 FIXTURE = ROOT / "tests/fixtures/sample-project"
