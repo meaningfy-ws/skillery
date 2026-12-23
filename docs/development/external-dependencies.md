@@ -78,7 +78,7 @@ All MCP servers are **documented per-tool setup**, not generated (DEC-9). See
 | **GitNexus** | local (stdio) | `command` and `args` in `.mcp.json`. |
 | **Atlassian / Rovo** (Confluence, Jira) | remote (http) | `type: http` + `headers`. |
 | **Google Workspace** (Gmail, Drive, Calendar) | remote (OAuth) | per-product or gateway endpoint; OAuth. |
-| **Odoo** | local | `odoo-mcp` CLI; env-var credentials. |
+| **Odoo** | local | `odoo-mcp` CLI; credentials in its profiles (`odoo-mcp add-profile`). |
 | **Overleaf** | local | one Overleaf project per contract; Tolic edits only the current contract's project. |
 | **Neo4j** (per DB) | local | one server per database. |
 | **MongoDB** | local | `mongodb-mcp-server`. |
