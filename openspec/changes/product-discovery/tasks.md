@@ -109,14 +109,14 @@ and 1.7 turn them green before the stage's pull request.
   Files: `skills/product-discovery/references/stack.md`
   Steps: the stack, adding a domain, `uv run npm run dev`, the live mode, shadcn as an option.
   Keep: no token, palette or model path. Done when: 3.3's budget check holds.
-- [ ] 3.3 Write the skill and its seed form · D-2 · D-3 · D-4 · D-11 · D-12 · DEC-1 · DEC-2 · DEC-7 · DEC-10
+- [x] 3.3 Write the skill and its seed form · D-2 · D-3 · D-4 · D-11 · D-12 · DEC-1 · DEC-2 · DEC-7 · DEC-10
   Files: `skills/product-discovery/SKILL.md`, `skills/product-discovery/assets/prototype-seed.md`
   Keep: cite `live-conversation`, `ui-testing`, `architecture`, `conceptual-modelling`,
   `living-specification`; restate none.
   Done when: body at most 6,144 bytes, with references at most 24,576; description at most 320
   characters; `grep -ciE "react|vite|shadcn" SKILL.md` gives 0; the form has DEC-10's eight headings;
   the body states D-12's own pull request, its log lines and the page reading.
-- [ ] 3.4 Register and route the skill · DEC-9 · D-10 · small 4
+- [x] 3.4 Register and route the skill · DEC-9 · D-10 · small 4
   Files: `bundles.yaml`, `skills/skill-orchestration/references/meaningfy-building.md`, `C`
   Steps: bundle `meaningfy-building`; `make bundles`, `make skill-inventory`; where `C` exists, the owner
   of its row `screens` becomes `product-discovery` and `make artefact-overview` runs. Keep: other bundles.
