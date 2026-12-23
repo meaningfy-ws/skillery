@@ -4,7 +4,7 @@
      Saved as openspec/changes/<change-id>/handover.md, the last commit of the stage's PR. -->
 
 ## Done
-Stage 3, tasks 3.1 to 3.5, PR #892 (merged by the merge command after this note).
+Stage 3, tasks 3.1 to 3.5, PR #892, `develop` merged in (merged by the merge command after this note).
 Merged PRs of this EPIC: #883 (stage 1), #888 (stage 2).
 
 ## Decided since the PLAN
