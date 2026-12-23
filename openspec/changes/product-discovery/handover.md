@@ -16,7 +16,7 @@ recorded (2026-12-23). PR #891 is not merged before it. The demo does not pass: 
 check fail (evidence/acceptance.md). Task 4.1 stays unticked. The `validate` workflow is disabled.
 
 ## Next
-On reject: a fix stage, then the demo again. On accept: the docs stage, then 4.2 on the archive branch, which also
+Task 4.1, on the owner's answer. On reject: a fix stage, then the demo again. On accept: the docs stage, then 4.2 on the archive branch, which also
 reconciles D-19 with design.md D-2 and the scenario "Approval makes the rows planned".
 
 ## Prompt
