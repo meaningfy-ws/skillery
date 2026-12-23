@@ -127,7 +127,7 @@ Impact, 2026-12-22, from grep, index stale:
 
 ## 6. Words, gates and docs
 
-- [ ] 6.1 Use the row's status words · D-8 · DEC-8 · small 0
+- [x] 6.1 Use the row's status words · D-8 · DEC-8 · small 0
   Files: `skills/architecture/SKILL.md`, `skills/architecture/references/architecture-index-page.md`, `U`
   Steps: `test_one_status_vocabulary`: outside D-8's text, which stands once in the reference, neither
   file holds "accepted" or "proposed" in any case, nor "status line"; `SKILL.md` no larger than
@@ -142,7 +142,7 @@ Impact, 2026-12-22, from grep, index stale:
   `mods/navigator/lib/modelling-workflow.test.ts`, `mods/navigator/lib/phase.test.ts`
   Steps: the example writes go to `model/instances/`; a write of `drivers.csv` does not pass. Red; the
   glob. Done when: `make mods` passes.
-- [ ] 6.4 Document it · DEC-4 · DEC-10 · small 0
+- [x] 6.4 Document it · DEC-4 · DEC-10 · small 0
   Files: `docs/development/architecture-records.md`, `docs/development/README.md`, `CHANGELOG.md`
   Steps: the guide says when a row's file must exist, how to record a reading, that the reader of the
   planned rows does it in the same sitting, what it does not prove, and that an unattended lead stops;
