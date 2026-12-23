@@ -394,7 +394,8 @@ SHIPPED = ("drivers.csv", "decisions.csv", "nodes.csv", "components.csv",
 def test_template_headers_match_schema():
     """Each shipped table has the columns of the schema-valid sample's table of the same name."""
     shipped = sorted(p.name for p in (TEMPLATE / EXAMPLES).glob("*"))
-    assert shipped == sorted(SHIPPED)  # no other table, no readers.txt
+    # no other table, no readers.txt; artefacts.csv is the registry, not a record table
+    assert shipped == sorted((*SHIPPED, "artefacts.csv"))
     for name in SHIPPED:
         want, _ = read_table(FIXTURE, name)
         got, _ = read_table(TEMPLATE, name)
