@@ -140,18 +140,18 @@ so there are no `impact` lines.
 
 ## 4. The prose
 
-- [ ] 4.1 Name the generator in the guardrails · D-9 · DEC-10 · small 0
+- [x] 4.1 Name the generator in the guardrails · D-9 · DEC-10 · small 0
   Files: `skills/project-setup/references/architecture-guardrails.md`, `TD`
   Steps: `test_guardrails_name_the_generator`: `components.csv`, `make architecture-derive` and
   `depends_on` stand before *When to add tiers*; D-9's cut words are gone.
   Done when: also the file has no more bytes than before, and `make lint` passes.
-- [ ] 4.2 Name `.importlinter` at the archive · D-9 · DEC-6 · DEC-10 · small 0
+- [x] 4.2 Name `.importlinter` at the archive · D-9 · DEC-6 · DEC-10 · small 0
   Relies on: SRC "Archive passage", SRC "Lines of an archived change"
   Files: `skills/spec-stewardship/SKILL.md`, `TD`
   Steps: `test_archive_step_names_the_contracts`: the bullet *Records at archive* holds
   `components.csv` and `.importlinter`; D-9's cut words are gone.
   Keep: the order of the archive steps. Done when: as 4.1.
-- [ ] 4.3 Write the changelog and the how-to · DEC-7 · DEC-11 · small 0
+- [x] 4.3 Write the changelog and the how-to · DEC-7 · DEC-11 · small 0
   Files: `CHANGELOG.md`, `docs/development/architecture-records.md`
   Steps: under `## [Unreleased]`, Added, what an existing project copies: in its Makefile the
   `architecture-derive` target, the `--check` line of `check-architecture`, the last line of
