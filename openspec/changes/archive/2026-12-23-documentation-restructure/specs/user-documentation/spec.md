@@ -2,8 +2,8 @@
 
 ### Requirement: One install page
 `docs/environment/setup.md` SHALL be the one install page: install, verify, external dependencies,
-prerequisites (those of one bundle on that bundle's page, linked from here), update, and uninstall and
-conflicts.
+prerequisites, update, and uninstall and conflicts. The prerequisites of one bundle SHALL be on that
+bundle's page, linked from `setup.md`, except those of `meaningfy-core`, which stay in `setup.md`.
 
 #### Scenario: A reader removes the catalogue
 - **WHEN** a reader looks for how to uninstall
@@ -20,7 +20,10 @@ no page, or a stale generated block, SHALL fail validation.
 - **THEN** it fails and names the missing or stale file
 
 ### Requirement: User guides sit with their bundle
-A user guide of one bundle SHALL sit in that bundle's folder under `docs/bundles/`. Each bundle page
+These user guides SHALL sit in their bundle's folder under `docs/bundles/`: `rules.md` and
+`communication.md` (`meaningfy-core`), `architecture-records.md` and `conformance-and-drift.md`
+(`meaningfy-building`), `sales-agent.md`, `devops-agents.md`, `navigator.md` and `vault-assistant.md`.
+The upgrade guide is not among them: it is `docs/development/upgrading-to-5.md`. Each bundle page
 SHALL carry hand-written `First use` and `Way of working` sections.
 
 #### Scenario: A reader has installed a bundle

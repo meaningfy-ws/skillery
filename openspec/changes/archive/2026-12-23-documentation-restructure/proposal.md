@@ -31,8 +31,8 @@ glossary. Lists that follow the catalogue are generated and drift-checked. Each 
 
 ## Success measure
 
-No target was set before delivery. What was measured: three cold reads of `develop`, each by one
-reader simulating several readers, scores out of 10.
+No target was set before delivery. What was measured: three cold reads of `develop` that scored it,
+out of 10, for several kinds of reader. The first says that one reader simulated them.
 
 | Read | Commit | Developer | Sales | Architect | Contributor |
 |---|---|---|---|---|---|
@@ -106,13 +106,19 @@ Taken by the owner. Where no reason was recorded, none is given.
 - Modified: `external-dependency-register` (bundle-page grouping added; two requirements renamed
   paths), `distribution`, `session-retrospective`, `stage-automation` (renamed paths only). #917 and
   #926 had already edited those path strings in the living specs, with no change folder; the MODIFIED
-  deltas record that text and change nothing.
+  deltas record that text and change nothing. For `distribution` the delta holds only the superpowers
+  requirement: #926 also renamed paths in "Claude install runbook" and "Single-home authoring rule",
+  which no delta restates because their text is listed under Open.
 
 ## Impact
 
 `docs/`, `README.md`, `CONTRIBUTING.md`, `mkdocs.yml`, `requirements-docs.txt`, `Makefile`,
-`tools/skill_inventory.py`, `tools/docs_site/`, `.github/workflows/`, `bundles.yaml`,
-`dependencies.yaml`, and their tests. Contributors run `make install` once.
+`tools/skill_inventory.py`, `tools/docs_site/`, `tools/repo_lint/`, `.github/workflows/`,
+`bundles.yaml`, `dependencies.yaml`, `hooks.yaml`, `use-cases/`, `CHANGELOG.md`, and tests. Under
+`skills/`: `epic-delivery`, `epic-planning`, `formal-reasoning`, `project-setup`, `sales-operations`,
+`service-reliability`, `session-retrospective` and `spec-stewardship`. The generated
+`bundles/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`. Contributors run
+`make install` once.
 
 ## Proposed by the analysis and not delivered
 
@@ -120,6 +126,8 @@ Taken by the owner. Where no reason was recorded, none is given.
   its steps had been run.
 - `semantic-layer-services.md` was not merged into `services/index.md`.
 - `catalogue-architecture.md` keeps its agent roster.
+- No bundle page has the "Limits and troubleshooting" section of the proposed page skeleton.
+- No bundle page lists the use cases it serves.
 
 ## Open
 
