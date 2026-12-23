@@ -56,8 +56,9 @@ If the `publish` job fails, fix the cause on `main` and re-run it by hand (`work
 ## The documentation site
 
 `docs/` is published as it is to <https://meaningfy-ws.github.io/skillery/>, one version per release,
-with a version switcher and `latest` on the newest release. The home page is the repository's
-`README.md`; a link to a file outside `docs/` leads to that file on GitHub at the released commit.
+with a version switcher and `latest` on the newest release. The home page is `docs/index.md`, whose
+role list is generated (`make skill-inventory`); a link to a file outside `docs/` leads to that file
+on GitHub at the released commit.
 `mkdocs.yml` holds the site config and no navigation: the folders give it.
 
 - **Left out of the site:** `docs/development/usage-reports/` (they name a machine) and `docs/rules/`.

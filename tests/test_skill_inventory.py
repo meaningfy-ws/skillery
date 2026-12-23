@@ -394,6 +394,21 @@ def test_chooser_lists_every_bundle_with_requirements(tmp_path):
     assert "b_top --> b_mid" in text
 
 
+def test_home_page_lists_every_bundle_by_the_head_of_its_description(tmp_path):
+    repo = _bundle_repo(tmp_path, _ALL)
+    (repo / "docs/index.md").write_text(
+        "Intro.\n\n<!-- GENERATED:bundle:roles -->\nold\n<!-- /GENERATED -->\n", encoding="utf-8")
+    home = dict(skill_inventory._bundle_outputs(repo))["docs/index.md"]
+    assert home.startswith("Intro.") and "\nold\n" not in home
+    assert "- [`top`](bundles/top/README.md): Top (also needs `mid`)\n" in home
+    assert "- [`modded`](bundles/modded/README.md): Only a mod (not a role)\n" in home
+    role = {"description": "The role: much, detail.", "requires": [], "skills": ["s"], "mods": []}
+    mod = {**role, "description": "Do this: with hooks, and more.", "skills": [], "mods": ["m"]}
+    assert skill_inventory.render_home_roles({"a": role, "b": mod}) == (
+        "- [`a`](bundles/a/README.md): The role\n"
+        "- [`b`](bundles/b/README.md): Do this: with hooks (not a role)\n")
+
+
 def test_a_bundle_without_a_page_fails_the_drift_gate(tmp_path, monkeypatch):
     monkeypatch.setattr(skill_inventory, "generate", lambda r: "")
     repo = _bundle_repo(tmp_path, ("meaningfy-core", "mid", "top"))

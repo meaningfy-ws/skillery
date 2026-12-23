@@ -2,7 +2,7 @@
 
 The pages link to files outside docs/ (skills, agents, specs). Such a link, when its target
 exists, becomes a link to that file on GitHub at the built commit (DOCS_REF). A link to a missing
-file is left alone, so the strict build fails on it. The home page is the repository's README.md.
+file is left alone, so the strict build fails on it.
 """
 
 import os
@@ -31,7 +31,7 @@ def _target(link, source, page, root, repo_url, ref, excluded):
         return link
     in_docs = resolved.startswith(f"{DOCS}/")
     unpublished = in_docs and excluded(resolved[len(DOCS) + 1:] + ("/" if file.is_dir() else ""))
-    if resolved in ("README.md", DOCS):
+    if resolved == DOCS:
         resolved = HOME
     elif in_docs and not unpublished and file.is_dir() and (file / "README.md").is_file():
         resolved = f"{resolved}/README.md"
@@ -72,19 +72,9 @@ def _root(config):
     return Path(config["config_file_path"]).parent
 
 
-def on_files(files, config):
-    from mkdocs.structure.files import File
-
-    if not any(files.get_file_from_path(name) for name in ("index.md", "README.md")):
-        readme = (_root(config) / "README.md").read_text(encoding="utf-8")
-        files.append(File.generated(config, "index.md", content=readme))
-    return files
-
-
 def on_page_markdown(markdown, page, config, files):
     published = f"{DOCS}/{page.file.src_uri}"
-    source = "README.md" if page.file.generated_by else published
     spec = config["exclude_docs"]
-    return rewrite_links(markdown, source, published, _root(config),
+    return rewrite_links(markdown, published, published, _root(config),
                          config["repo_url"].rstrip("/"), os.environ.get("DOCS_REF", "develop"),
                          spec.match_file if spec else lambda path: False)
