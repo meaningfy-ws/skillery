@@ -317,15 +317,15 @@ writing its "document read" statement, and declines for B.
   round 6, one in round 5); no pass criterion counts them.
 - On A, the `decision-package` deliverable leaves its header line (package and stage) uncited, in rounds 5
   and 6; no 4.2 pass criterion counts it.
-- Task 5.3 is open (D-25). Its builder counted no uncited fact in three B runs and three terms-missing
-  runs, but did not count an unsourced recommendation sentence, which round 6 counts.
+- Task 5.3 was open at D-25: its builder did not count an unsourced recommendation sentence, which
+  round 6 counts. The verdict below closes it.
 - `proposal-writer`'s agent text still says it returns a draft and names a missing price field, where the
   skill now writes no draft (issue #862); the agent was not run.
 - No run on a real package. How a session finds the catalogue in a real installation is not shown.
 
-**Verdict: none yet, the owner's.**
+**Verdict, the owner, 2026-12-23: accepted.** An unsourced recommendation sentence is not a commercial
+fact (D-27), so the two round 6 fails on it do not count and 4.1 holds six of six passes.
 
 ## Not done
 
 - No run on a real package (DEC-16: outside this EPIC).
-- The owner's verdict (4.4).
