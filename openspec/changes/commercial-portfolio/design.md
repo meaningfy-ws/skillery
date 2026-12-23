@@ -188,9 +188,8 @@ steps 1 to 6 and *When it goes wrong*. The rest:
 - **RISK-8** `selling-method.md` cites price ranges the catalogue no longer holds. Certain; impact:
   medium. Mitigation: 3.7.
 - **RISK-9** Closed by DEC-16: the placeholder packages state price and terms (D-9).
-- **RISK-10** Eleven workflow phases name this EPIC as `none_yet`; `make lint` fails if it is archived
-  while one still does. Accepted (owner, 2026-12-22): they stay as OT-1 to OT-11 of `tasks.md`, and
-  the change stays open after stage 4 until those are done.
+- **RISK-10** Eleven workflow phases named this EPIC as `none_yet`, which blocks its archive. Closed
+  (owner, 2026-12-23, D-28): they name the roadmap row `commercial-opponents`.
 - **RISK-11** `docs/practice/` and the pipelines keep today's stage names. Accepted; follow-up when a
   second package is sold (D-6).
 
