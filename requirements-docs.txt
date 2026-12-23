@@ -18,7 +18,7 @@ babel==2.19.0
 backrefs==8.3.3
 certifi==2026.11.20
 charset-normalizer==3.5.3
-click==8.5.1
+click==8.4.2  # held for semgrep (requirements-quality.txt): make install resolves all files at once
 colorama==0.4.6
 ghp-import==2.1.0
 idna==3.22
