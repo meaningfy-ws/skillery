@@ -313,12 +313,19 @@ check-integrity: ## Check that no test, scenario, contract or gate was weakened 
 	@ python3 scripts/quality/check_test_integrity.py $(BASE)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) No test, scenario, contract or gate was weakened$(END_BUILD_PRINT)"
 
-.PHONY: check-records records-rdf
+.PHONY: check-records page-read records-rdf
+
+# The reading of the architecture page: `check-records` checks it, `page-read` writes it.
+PAGE_READ_BACK = openspec/architecture-read-back.txt
 
 check-records: quality-fetch ## Check the architecture record tables against their schema
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the architecture records$(END_BUILD_PRINT)"
 	@ uv run python scripts/quality/check_records.py architecture $(QUALITY_DIR)/architecture-records/records.yaml openspec/changes
+	@ uv run python scripts/quality/check_page.py architecture $(PAGE_READ_BACK)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The architecture records pass$(END_BUILD_PRINT)"
+
+page-read: ## Record that a listed person read the architecture page (READER="<name>")
+	@ uv run python scripts/quality/check_page.py architecture $(PAGE_READ_BACK) --record "$(READER)"
 
 RECORDS_BASE ?= https://example.org/<<PROJECT_SLUG>>/architecture/
 records-rdf: check-records ## Render the architecture records as Turtle
