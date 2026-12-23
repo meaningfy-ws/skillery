@@ -257,7 +257,7 @@ files and unchanged template copies do not count towards a task's three files. `
 
 ## 7. Stage 7: close
 
-- [ ] 7.1 Run the baseline cold read · DEC-3 · small 0
+- [x] 7.1 Run the baseline cold read · DEC-3 · small 0
   Files: `evidence/cold-read.md`
   Steps: the Success measure's five tasks on the published 5.1.0 site, by `adversarial-reader`; record the pages opened per task. Run before stage 1.
   Keep: no hint. Done when: five results are recorded.
@@ -282,7 +282,7 @@ files and unchanged template copies do not count towards a task's three files. `
 
 Stage 0 is task 7.1 alone. Each stage is one pull request into `develop`.
 
-- [ ] 7.1
+- [x] 7.1
 - [ ] 1.1, 1.2, 1.3 to 1.29, 1.31, 1.30
 - [ ] 2.1 to 2.5, 2.6 to 2.12, 2.13 to 2.15, 2.17, 2.16
 - [ ] 3.1 to 3.9
