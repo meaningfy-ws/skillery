@@ -269,6 +269,8 @@ Both lists above end here. `make check-setup` does not compare targets, `CHECKS`
      `DERIVE`;
    - macros: `model-extra`, `model-files`.
 
+   Where you already have `check-records`, `check-architecture` or `records-flip`, replace it with
+   the template's: an older copy skips the page reading or the `.importlinter` derivation.
    Write your project's slug (its kebab-case repository name) for `<<PROJECT_SLUG>>`.
 4. Product and library projects: copy the job `artefacts` of
    [`ci.yaml.tmpl`](../../skills/project-setup/assets/templates/ci/ci.yaml.tmpl) into
