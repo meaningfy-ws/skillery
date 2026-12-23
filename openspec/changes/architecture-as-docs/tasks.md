@@ -1,9 +1,7 @@
 > Derives from: EPIC `architecture-as-docs` (`proposal.md`)
 
-Impact at planning: `_table` MEDIUM (10 direct, in `tools/skill_inventory.py`,
-`tools/artefact_overview.py`, `tools/roadmap/page.py`), `_bundle_outputs` MEDIUM (10 direct). The
-index is stale; by text search every other changed symbol is used only in its own file and its
-tests (`evidence/planning-spikes.md`, spike 4): none is HIGH.
+Impact at planning (spike 4 of `evidence/planning-spikes.md`): `_table` and `_bundle_outputs`
+MEDIUM; every other changed symbol is used only in its own file and its tests.
 
 Every stage ends with `make validate` and the pinned `openspec validate --all --strict` (INV-2);
 the stage checks of stages 5 and 6 repeat task 2.16 (INV-3: stage 5 adds no line, stage 6 only the
@@ -16,29 +14,30 @@ files and unchanged template copies do not count towards a task's three files. `
 
 - [ ] 1.1 Record the baseline and write the guard test · D-2 · D-19 · DEC-10
   Files: `tests/test_spec_shortening.py`, `evidence/spec-shortening.tsv`, `evidence/spec-baseline/` (generated: per spec its sentences, requirement names and scenario names at `develop`)
-  Steps: test first (every baseline sentence found verbatim, a `docs/` path token compared as a placeholder; no baseline scenario name missing; every name absent from the baseline is a row of the table); write the baseline.
-  Keep: no spec edited. Done when: the test passes on the untouched specs and fails on a fixture with one sentence dropped.
+  Steps: test first, over the baseline's specs only (every baseline sentence found verbatim, whitespace ignored, or in a `reworded` row whose new text is in the spec; a `docs/` path token compared as a placeholder; no baseline scenario name missing; every name absent from the baseline is a row of the table, whose columns the worked example names); write the baseline.
+  Keep: no spec edited. Done when: the test passes on the untouched specs and fails on two fixtures: a sentence dropped; a `reworded` row whose new text is absent.
 - [ ] 1.2 Trial: shorten `workflow-definitions` · D-1 · D-2 · RISK-1 · small 0
   Files: `openspec/specs/workflow-definitions/spec.md`, the table of 1.1
-  Steps: run `npx @fission-ai/openspec@2.4.2 validate workflow-definitions --type spec --strict`; move sentences by D-2; add a row per new name and written scenario; run 1.1's test.
-  Keep: every sentence; `1.4.1` passes. Done when: the spec passes `2.4.2` strict and 1.1's test passes.- [ ] 1.3 to 1.29 Shorten two specs each · D-1 · D-2 · DEC-10 · small 0
+  Steps: run `npx @fission-ai/openspec@2.4.2 validate workflow-definitions --type spec --strict`; apply D-2 (the trial: `inputs/shortening-trial/workflow-definitions.diff`); add a row per new name, written scenario and split sentence; run 1.1's test.
+  Keep: D-2; `1.4.1` passes. Done when: the spec passes `2.4.2` strict and 1.1's test passes.
+- [ ] 1.3 to 1.29 Shorten two specs each · D-1 · D-2 · DEC-10 · small 0
   Files: the row's two `spec.md`, the table of 1.1
   Steps: as 1.2, for each.
   Keep: as 1.2. Done when: the two pass `2.4.2` strict and 1.1's test passes.
 - [ ] 1.30 Check the whole set · DEC-10 · small 0
   Files: none
-  Steps: run `validate --all --strict` under `2.4.2` and under `1.4.1`.
+  Steps: after 1.31, run `validate --all --strict` under `2.4.2` and under `1.4.1`.
   Keep: the pin. Done when: both exit 0 with no failed item.
 - [ ] 1.31 Re-base this change's deltas · D-17
   Files: the delta files under `specs/` of this change whose spec has a new-name row, three per brief
-  Steps: add a `MODIFIED` entry for each split part whose words the EPIC changes; drop an entry a split made a duplicate (`catalogue-governance`, "dependency edges"); validate the change under `2.4.2`, strict.
+  Steps: add a `MODIFIED` entry for each split part whose words the EPIC changes; copy each new scenario into its requirement's `MODIFIED` block; drop an entry a split made a duplicate (`catalogue-governance`, "dependency edges"); validate the change under `2.4.2`, strict.
   Keep: the deltas' meaning. Done when: the command exits 0.
 
 ## 2. Stage 2: OpenSpec 2.4.2 everywhere
 
 - [ ] 2.1 Raise the repository pin and refresh the generated skills · D-3 · DEC-10
   Files: `openspec/openspec-version.txt`, `.gitignore`; generated, never committed: `.agents/skills/`
-  Steps: set `2.4.2`; ignore `.agents/`; run `npx @fission-ai/openspec@2.4.2 update`; read `git status` (spike 1: only the pin changes); run `schema validate meaningfy`.
+  Steps: set `2.4.2`; ignore `.agents/`; run `npx @fission-ai/openspec@2.4.2 update`; read `git status` (spike 1); run `schema validate meaningfy`.
   Keep: `openspec/schemas/meaningfy/`, `openspec/config.yaml`. Done when: `make validate-spine` passes.
 - [ ] 2.2 to 2.4 Raise the pin in the register, the scaffold and the scenario fixture, one each · DEC-10 · small 10
   Files, Steps: the task's row.
@@ -76,15 +75,15 @@ files and unchanged template copies do not count towards a task's three files. `
 
 - [ ] 3.1 Copy the architecture component · D-5 · DEC-1
   Files: `architecture/` (copy of `skills/project-setup/assets/templates/architecture/`), `tools/repo_lint/lint.py`
-  Steps: copy; fill the placeholders with `Skillery` and `skillery`; add `architecture` to `TOP_LEVEL_FOLDERS`.
+  Steps: copy; fill the placeholders with `Skillery` and `skillery`; write `version: ~` unquoted in `architecture/antora.yml`; add `architecture` to `TOP_LEVEL_FOLDERS`.
   Keep: the template. Done when: `make lint` passes.
 - [ ] 3.2 Add the check targets · D-5 · DEC-15 · small 25
   Files: `Makefile`, `tests/test_architecture_targets.py`, `.gitignore`
-  Steps: tests first (each target exits 0 on the copied component; `check-records` exits 1 on an unknown relation and on a `present` row whose reader is not listed; `check-specs` exits 1 on a use case edited after projection; `test_projection_leaves_foreign_specs`); add `check-records`, `page-read`, `records-rdf`, `check-specs`, `specs-project` calling the template scripts; `check-records` joins `validate`; ignore `build/`.
+  Steps: tests first (each target exits 0 on the copied component; `check-records` exits 1 on an unknown relation and on a `present` row whose reader is not listed; `check-specs` exits 1 on a use case edited after projection; `test_projection_leaves_foreign_specs`); add `check-records`, `page-read`, `records-rdf`, `check-specs`, `specs-project` calling the template scripts with `.venv`'s Python (arguments: spike 6); `check-records` joins `validate`; ignore `build/`.
   Keep: no `QUALITY_VERSION`; `page-read` outside `validate`. Done when: the tests pass.
 - [ ] 3.3 Wire the checks into the lint and CI · D-5 · small 10
   Files: `tools/repo_lint/lint.py`, `tests/test_repo_lint_negative.py`, `.github/workflows/validate.yml`
-  Steps: test first (a `build/` folder on disk passes the folder check); add `build` to the generated folders; add the `make check-records` step.
+  Steps: tests first (a `build/` folder on disk passes the folder check; a `docs/node_modules/x/README.md` passes the lint); add `build` to the generated folders; each rule that walks `docs/` skips `_SKIP_DIRS`; add the `make check-records` step.
   Keep: the check for any other unknown folder. Done when: `make records-rdf`, then `make lint`, pass.
 - [ ] 3.4 Write the driver rows · D-14 · DEC-16
   Files: `architecture/modules/architecture/examples/drivers.csv`
@@ -137,20 +136,20 @@ files and unchanged template copies do not count towards a task's three files. `
 ## 5. Stage 5: the Antora site
 
 - [ ] 5.1 Add the site scaffold · DEC-11 · D-12
-  Files: `docs/antora.yml`, `docs/antora-playbook.yml`, `docs/antora-playbook.local.yml`; copied unchanged: `docs/supplemental-ui/`, `docs/stage_use_cases.py`, `package.json`
-  Steps: copy from `templates/docs/`; fill the placeholders; write `version: ~` unquoted (spike 2).
-  Keep: the templates and their Antora versions. Done when: `npx antora docs/antora-playbook.local.yml` builds the architecture component.
-- [ ] 5.2 Trial the conversion on ten pages · DEC-12 · D-11 · RISK-2 · small 0
+  Files: `docs/antora.yml`, `docs/antora-playbook.yml`, `docs/antora-playbook.local.yml`; copied unchanged: `docs/supplemental-ui/`, `docs/stage_use_cases.py`, `docs/package.json`; generated: `docs/package-lock.json`; until 5.3 and 5.9, a stub ROOT `nav.adoc` and `index.adoc` that link only to each other
+  Steps: copy from `templates/docs/`; fill the placeholders; write `version: ~` unquoted; `npm install --prefix docs`; add an empty `supplemental-ui/.nojekyll` (spike 6).
+  Keep: the templates and their Antora versions; the root `package.json`. Done when: in a clone of the branch, `npx --prefix docs antora --log-failure-level=warn docs/antora-playbook.local.yml` exits 0.
+- [ ] 5.2 Rehearse the conversion on all pages · DEC-12 · D-11 · RISK-2 · small 0
   Files: `evidence/conversion.md`
-  Steps: pick ten pages holding a table, an admonition, a mermaid block, a relative link and an anchor link; convert them in a temporary folder; record the commands, the script and each defect.
-  Keep: the tree clean. Done when: the evidence holds all three.
+  Steps: adapt `inputs/kramdoc-trial/` (image, commands, `fix.py`) to D-12's paths; run it on the 99 pages in a temporary folder; record commands, script, each defect and the map of old to new anchors.
+  Keep: the tree clean. Done when: the rehearsal's strict build exits 0 and the evidence holds all four.
 - [ ] 5.3 Convert the pages in one run · DEC-12 · D-11 · D-12
   Files: every page under `docs/` outside `docs/rules/` and `usage-reports/` (converted), `evidence/conversion.md`
-  Steps: from a clean tree run 5.2's commands by D-12; links between pages become `xref:`, links to files outside the site GitHub addresses; build strict; hand-fix only rejected pages and list each.
+  Steps: from a clean tree run 5.2's commands by D-12; links between pages become `xref:`, anchors follow 5.2's map, links to files outside the site GitHub addresses; build strict; hand-fix only rejected pages and list each.
   Keep: wording; 99 pages in, 99 out. Done when: the strict local build passes and `find docs -name '*.md'` lists only `docs/rules/` and `usage-reports/`.
 - [ ] 5.4 to 5.7 Make the renderers of `tools/skill_inventory.py` write AsciiDoc, one group each: helpers; map and use cases; bundles; home, chooser, practice and roles · DEC-13
   Files: `tools/skill_inventory.py`, `tests/test_skill_inventory.py` (5.6 also `tests/test_bundle_pages_text.py`)
-  Steps: tests first; change the row's functions.
+  Steps: tests first; change the row's functions; a generated-file marker is `// GENERATED: …`.
   Keep: every generated row, edge and fact. Done when: the row's check passes.
 - [ ] 5.8 Make the artefact overview write AsciiDoc · DEC-13 · small 30
   Files: `tools/artefact_overview.py`, `tests/test_artefact_overview.py`
@@ -162,16 +161,16 @@ files and unchanged template copies do not count towards a task's three files. `
   Keep: no hand-written entry. Done when: the drift test passes.
 - [ ] 5.10 Build with Antora · DEC-11
   Files: `Makefile`, `.github/workflows/validate.yml`, `tests/test_docs_site.py`
-  Steps: test first (a broken `xref` fails `make build-docs`); `build-docs` runs the local playbook with `--log-failure-level=warn` into `.gates/site`; the workflow installs the Node packages.
-  Keep: `build-docs` inside `validate`. Done when: the tests and `make build-docs` pass.
+  Steps: tests first (a broken `xref` fails `make build-docs`; it passes when run in a linked worktree); `build-docs` copies the files of `git ls-files -co --exclude-standard` to a `mktemp` folder, links `docs/node_modules` into it, commits there and builds (spike 6) with `--log-failure-level=warn --to-dir` the checkout's `.gates/site`; `install` and the workflow run `npm ci --prefix docs`.
+  Keep: `build-docs` inside `validate`. Done when: the tests and `make build-docs` pass in this worktree.
 - [ ] 5.11 Remove MkDocs · DEC-11 · small 0
   Files: removed: `mkdocs.yml`, `tools/docs_site/hook.py`, `requirements-docs.txt`
   Steps: delete the three; remove their mentions from `Makefile`.
   Keep: `tools/docs_site/publish.py`. Done when: `make build-docs` passes.
 - [ ] 5.12 Publish a version with Antora · D-9 · DEC-14
   Files: `tools/docs_site/publish.py`, `tests/test_docs_site.py`, `.github/workflows/releases.yml`
-  Steps: tests first, on spike 3's layouts (deploy copies a built folder to `<version>/`; `latest` moves to the newest version; `5.1.0/` stays byte-equal; an older version published again leaves `latest` and the newest entry; a tag with no `docs/antora.yml` exits 1); change `deploy` and the job.
-  Keep: `source-ref`; the `gh-pages` layout. Done when: the tests pass and a dry run on a copy of `gh-pages` leaves `5.1.0/` unchanged.
+  Steps: tests first, on spike 3's layouts (deploy copies a built folder to `<version>/`; `latest` moves to the newest version; `5.1.0/` stays byte-equal; an older version published again leaves `latest` and the newest entry; a tag with no `docs/antora.yml` exits 1); change `deploy` and the job, which clones the tag.
+  Keep: `source-ref`; the `gh-pages` layout and its root `.nojekyll`. Done when: the tests pass and a dry run on a copy of `gh-pages` leaves `5.1.0/` unchanged.
 - [ ] 5.13 Show the versions in the site header · D-9 · RISK-7 · small 30
   Files: `docs/supplemental-ui/partials/header-content.hbs`, `docs/supplemental-ui/css/site.css`
   Steps: list the versions of `versions.json`; build; open the page. If the partial cannot read the file, one link to `5.1.0` on the home page, logged.
@@ -194,7 +193,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Keep: citing is allowed. Done when: the lint tests and `make lint` pass.
 - [ ] 5.18 to 5.51 Repoint `docs/….md` paths in three files each · D-12 · D-13 · small 0
   Files: the files beside the task's number in `inputs/path-files.txt`
-  Steps: replace each path by D-12; in a test, the expected path; a use case file is edited at its new place, then `make specs-project`; `make bundles` after a skill or agent.
+  Steps: replace each path by D-12, and an anchor after it by 5.2's map; in a test, the expected path; a use case file is edited at its new place, then `make specs-project`; `make bundles` after a skill or agent.
   Keep: link text; test intent; `AGENTS.md` under its size limit. Done when: the link check reports nothing for the files and their own tests pass (the tools' tests after 5.51).
 - [ ] 5.52 to 5.58 Repoint the page paths in three living specs each · D-20 · small 0
   Files: the files beside the task's number in `inputs/path-files.txt`
@@ -284,7 +283,7 @@ files and unchanged template copies do not count towards a task's three files. `
 Stage 0 is task 7.1 alone. Each stage is one pull request into `develop`.
 
 - [ ] 7.1
-- [ ] 1.1, 1.2, 1.3 to 1.29, 1.30, 1.31
+- [ ] 1.1, 1.2, 1.3 to 1.29, 1.31, 1.30
 - [ ] 2.1 to 2.5, 2.6 to 2.12, 2.13 to 2.15, 2.17, 2.16
 - [ ] 3.1 to 3.9
 - [ ] 4.1, 4.2 to 4.24, 4.25, 4.26, 4.27

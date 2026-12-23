@@ -1,6 +1,7 @@
 # Planning spikes
 
-Run on 2026-12-23, after the gate, in throwaway folders under `/tmp` (removed afterwards). Each
+Run on 2026-12-23, after the gate, in throwaway folders under `/tmp` (removed afterwards); spikes
+5 to 7 by subagents. Each
 finding names the command that showed it. Nothing here was delivered: no file of the repository
 changed.
 
@@ -107,8 +108,107 @@ the site tools are called from `Makefile` (lines 4, 15: install and `mkdocs buil
 110 to 117: install, `source-ref`, `cp mkdocs.yml`, `deploy`). Tasks 5.10, 5.11 and 5.12 list these
 three files.
 
+## 5. Shortening three living specs by D-2
+
+Run by a subagent in a throwaway worktree; its diffs and the list of sentences are in
+`inputs/shortening-trial/`.
+
+- Baseline under `2.4.2 validate --all --strict`: 55 of 81 specs fail, one error kind, 201 times:
+  `Requirement text is very long (>500 characters)`. Under `1.4.1`: 82 of 82 pass.
+- What is measured: the non-blank body lines of a requirement up to its first `####` heading,
+  without the name line, fenced code and `**Key**:` lines. Lists and later paragraphs count.
+- `workflow-definitions` (27 to 41 requirements), `subagent-dispatch` (18 to 43) and
+  `epic-delivery` (42, the overflow moved into scenarios) were shortened with no sentence changed.
+  All three still failed `2.4.2`, because of sentences longer than 500 characters on their own:
+  23 such sentences in 16 specs (`long-sentences.tsv`).
+- `1.4.1` reads `SHALL` or `MUST` on the first physical line of a requirement only: a wrapped new
+  requirement failed until the lines were joined.
+- Adding a scenario to a requirement that this change's delta modifies made the change fail
+  `2.4.2` (`MODIFIED … omits scenario(s)`): the deltas are re-based before the whole-set check.
+- The `epic-delivery` diff turns binding sentences into scenario text. It keeps every sentence and
+  weakens the rules, so it is not to be reused: D-2 now keeps `SHALL` and `MUST` sentences in
+  requirements.
+- `repo_lint` exits 0 on the shortened specs; no test reads living spec text; original names
+  survive, so citations resolve.
+
+Owner's decision, 2026-12-23: a sentence over 500 characters is split at a clause boundary,
+repeating only the subject and `SHALL`, and logged as `reworded` with both texts.
+
+## 6. The real scaffold, applied to this repository
+
+Run by a subagent with `scaffold.sh -p skillery -n Skillery -s skillery -a doc-only`, Antora
+`3.1.14` and the three extensions.
+
+- **Antora refuses a linked worktree**: `fatal: Local content source must be a git repository
+  (url: ./..)`. A clone builds, also detached; a temporary copy with `git init` and one commit
+  builds uncommitted files. This repository is developed in worktrees and `make validate` runs
+  there, and the release job uses `git worktree add --detach`.
+- With only the files task 5.1 listed, the build fails: `Could not resolve nav entry …
+  modules/ROOT/nav.adoc`, `Start page … not found`, `target of xref not found:
+  ROOT:requirements/index.adoc`. The template's ROOT nav and index fix the first two; the
+  requirements link has no target here.
+- The Node manifest is `docs/package.json`, apart from the root one; installs need
+  `npm ci --prefix docs` and a committed `docs/package-lock.json`. `npm install` took 14 s; the
+  build about 1.5 s. `npm audit` lists 12 vulnerabilities in the pinned packages.
+- `repo_lint` walks `docs/node_modules` (over 250 `doc_register_complete` failures).
+- `architecture/antora.yml` holds `version: '~'` too; both descriptors need the unquoted form, or
+  the component splits and cross-links break.
+- A use case file is published as it is: a Markdown link or table shows as literal text with no
+  message, a mermaid fence as code. Skillery's 24 use cases hold none of the three. Step numbers
+  that do not ascend warn (`list item index: expected 6, got 5`) and fail the strict build.
+- `supplemental-ui/ui.yml` names `.nojekyll`; the template ships no such file, so none is built.
+- The UI bundle is downloaded on a cold cache and on `--fetch`; a warm cache builds offline.
+- Output: `docs/build/site` (relative to the playbook); `--to-dir` is relative to the current
+  folder. Top level: `index.html`, `search-index.js`, `_/`, `skillery/`. Architecture pages:
+  `skillery/architecture/{index,artefacts}.html`, `…/decisions/adr-0001-….html`,
+  `…/use-cases/<folder>.html`.
+- The collector step works without `use-cases.csv` and writes only the ignored
+  `build/use-cases/`, with `nav-use-cases.adoc`.
+
+Check scripts, run where they are:
+
+| Script and arguments | Needs | Exit |
+|---|---|---|
+| `check_records.py architecture quality/architecture-records/records.yaml openspec/changes` | LinkML (`requirements-dev.txt`) | 0 |
+| `render_records.py architecture <schema> <base> build/architecture.ttl` | LinkML | 0 |
+| `check_page.py architecture openspec/architecture-read-back.txt` | standard library | 0 |
+| `project_specs.py architecture openspec [--check]` | standard library | 1 before projection, 0 after |
+
+The projected spec passes strict validation under both versions. The template's Make targets use
+`uv run`, which here creates a `.venv` without LinkML: skillery's targets call `.venv`'s Python.
+
+Not verified: CI and GitHub Pages runs, the version switcher, search in a browser, a real
+converted UC-W18.
+
+## 7. `kramdoc` on all 99 pages
+
+Run by a subagent; the machine has no Ruby, so `kramdoc` 2.1.1 ran in a container (`ruby:3.3-slim`
+plus the gem). Image, commands and the prototype script are in `inputs/kramdoc-trial/`.
+
+With a step before `kramdoc` and one after it, all 99 pages built under Antora `3.1.14` with exit
+0 and no message; two pages need a hand fix (`creating-skills`: wrapped prose holding `|` becomes
+a false table; `upgrading-to-5`: `# -- <reason>` leaves a stray passthrough).
+
+| Construct | Result | Pages | Fix |
+|---|---|---|---|
+| `.md` link | `xref:….adoc`; `../` forms fail in Antora | 76 | after: module-relative ids, `README` to `index` |
+| `.md#anchor` | stays `link:x.md#a` | 67 | after |
+| Anchor ids | 39 links differ (`from-2x`, Antora `from-2-x`) | 23 | after: map old to new |
+| Link outside the site | a dead `xref` | 83 | after: GitHub address |
+| Em dash | becomes `--` | not counted | after: restore |
+| `<placeholder>` | garbled `+++` passthrough | 4 | before: escape, join wrapped code spans |
+| `__` in a code span | underscores lost | 3 seen | after: `` `+…+` `` |
+| `<<NAME>>` in code | becomes a cross reference | 1 seen | after: escape |
+| Table followed by a comment | left as Markdown | bundle pages | before: blank lines round comments |
+| Tables, mermaid, headings, fences, lists | correct | all | none |
+| `GENERATED` comment | becomes `// GENERATED:…` | 20 | generators write that form |
+| Admonition (`!!!`, `> [!NOTE]`) | not converted | 0 pages hold one | none |
+
+Options: `--wrap preserve`, no `--auto-ids` (Antora makes the ids). Files outside `docs/` also link
+to `docs/….md#anchor`; they follow the same anchor map. Not verified: how GitHub renders the
+`.adoc` ids, and the mermaid diagrams in a browser.
+
 ## Not done
 
-- The ten-page `kramdoc` trial (task 5.2) and the trial shortening of `workflow-definitions`
-  (task 1.2): both are the first tasks of their stages and write delivery evidence.
-- A build of the real scaffold with its three extensions (mermaid, lunr, collector).
+- A converted UC-W18 built by Antora (task 4.1 converts it; task 5.10 is the first strict build).
+- A run of the release job against GitHub Pages.

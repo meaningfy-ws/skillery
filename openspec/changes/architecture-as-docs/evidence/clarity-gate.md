@@ -2,6 +2,12 @@
 
 run 1, 2026-12-23, 7/10, fail
 run 2, 2026-12-23, 9/10, pass
+run 3, 2026-12-23, 8/10, fail
+run 4, 2026-12-23, 10/10, pass
+
+Runs 3 and 4 re-gate the PLAN as revised after the seven planning spikes
+(`evidence/planning-spikes.md`): run 3 by `gate-runner` on the whole pair, run 4 inline on run 3's
+five gaps.
 
 ## Run 1, by `gate-runner`
 
@@ -30,3 +36,17 @@ Seventeen gaps, each fixed in the PLAN before run 2:
 All seventeen closed. What keeps the score from 10: three behaviours are not verified at planning and are tested by the task that meets them first (the layout of an Antora build and of the publishing branch, task 5.12; whether Antora fails on a broken anchor, task 5.10; what `openspec update` rewrites, task 2.1), and the code index gave impact lines for two symbols only.
 
 Not scored: the Success measure counts 23 files with `/opsx:`; the gate runner found 22 inside D-4's scope. Task 2.5 measures it again once the rule exists.
+
+## Run 3, by `gate-runner`, on the PLAN revised after the spikes
+
+Items 1 (actionable) and 5 (prompt-ready) failed. Five gaps, each fixed before run 4:
+
+1. Task 5.1 copied the template's menu, which links to pages skillery does not have, so its strict build and 5.3's could not pass: 5.1 writes a stub menu and index that link only to each other, until 5.3 and 5.9.
+2. Task 5.10 built a copy inside `.gates/`, which the lint would read, and did not say how the copy finds the Node packages: the copy goes to a `mktemp` folder, from `git ls-files -co --exclude-standard`, with `docs/node_modules` linked.
+3. The guard test of task 1.1 excused a `reworded` sentence without asking for its new text, and was not limited to the baseline's specs: both stated, the table's columns named in the worked example, a second failing fixture added.
+4. Task 1.2 pointed builders at all three trial diffs, one of which D-2 now forbids: it names `workflow-definitions.diff` only.
+5. The error matrix placed the first strict build at 5.10: it is 5.1's.
+
+## Run 4, inline, over the gaps of run 3
+
+All five closed; no other item changed. The three behaviours that kept run 2 from 10 are verified by spikes 1 to 3, and the impact lines by spike 4. Not verified, and left to the task that meets it first: a converted use case built by Antora (5.1's build), the release job against GitHub Pages (5.12), how GitHub renders the `.adoc` ids.

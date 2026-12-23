@@ -2,6 +2,16 @@
 
 Secondary to `tasks.md`: the file lists of its numbered ranges. One row is one task, briefed alone.
 
+## D-4 map: the new command names
+
+| Removed | Now |
+|---|---|
+| `/opsx:explore` | `/openspec-explore` |
+| `/opsx:propose` | `/openspec-propose` |
+| `/opsx:apply` | `/openspec-apply-change` |
+| `/opsx:archive` | `/openspec-archive-change` |
+| `/opsx:sync` | `/openspec-sync-specs` |
+
 ## D-4 exemptions: where `/opsx:` stays
 
 | Left as it is | Why |
@@ -10,6 +20,17 @@ Secondary to `tasks.md`: the file lists of its numbered ranges. One row is one t
 | `tests/`, `mods/**/fixtures/`, `mods/**/*.test.ts` | recorded inputs; the rule's fixtures |
 | the upgrade guide's section "Move to OpenSpec 2.4.2" | it states the map |
 | `openspec/`, `CHANGELOG.md`, `tools/repo_lint/` | history; the rule itself |
+
+## D-12 paths: where each file goes
+
+| Today | After |
+|---|---|
+| `docs/<section>/<page>.md` | `docs/modules/ROOT/pages/<section>/<page>.adoc` |
+| `docs/<section>/README.md` | `docs/modules/ROOT/pages/<section>/index.adoc` |
+| `docs/<page>.md` | `docs/modules/ROOT/pages/<page>.adoc` |
+| images, `.puml`, `.svg` beside a page | `docs/modules/ROOT/images/<section>/` |
+| `docs/rules/`, `docs/development/usage-reports/` | unchanged, Markdown, outside the component |
+| `opsx-runbook.md` | `openspec-runbook.adoc` |
 
 ## D-14 sources: where the record rows come from
 
@@ -82,6 +103,26 @@ tsv:    <spec>  A  new-name  "A, second rule"   |   <spec>  A, second rule  writ
 test:   S1, S2 and S3 each found verbatim; no baseline scenario name missing
 ```
 
+The table `evidence/spec-shortening.tsv` has five tab-separated columns: `spec`, `requirement`,
+`kind` (`new-name`, `written-scenario` or `reworded`), `text` (the new name, the scenario name, or
+the new sentences) and `old` (the baseline sentence, for `reworded` only).
+
+A sentence over 500 characters on its own (D-2, the owner's decision of 2026-12-23):
+
+```text
+before: "The nine files SHALL live in one host skill each: a in x, b in y, … , i in z."   (551)
+after:  "The nine files SHALL live in one host skill each. The files a to d SHALL live in x, y, … .
+         The files e to i SHALL live in … , z."
+        cut at a clause boundary; only the subject and SHALL are repeated; no fact added or dropped;
+        each part under 500 and, where it opens a requirement, SHALL on that first line
+tsv:    <spec>  <requirement>  reworded  "<the new sentences>"  "<the baseline sentence>"
+test:   the baseline sentence is excused by its row; the row's new text is found in the spec
+```
+
+The trial's `epic-delivery.diff` and `subagent-dispatch.diff` are kept as a record only: the first
+moves binding sentences into scenarios, which D-2 now forbids. Builders start from
+`workflow-definitions.diff`.
+
 ## Tests: which task writes which, and where rewritten tests still run
 
 | Test | Task |
@@ -90,6 +131,8 @@ test:   S1, S2 and S3 each found verbatim; no baseline scenario name missing
 | `tests/test_repo_lint_negative.py::test_no_opsx_commands` | 2.5 |
 | `tests/test_architecture_targets.py::test_check_records_fails_unknown_relation`, `::test_present_row_needs_listed_reader`, `::test_check_specs_fails_stale_projection`, `::test_projection_leaves_foreign_specs` | 3.2 |
 | `tests/test_docs_site.py::test_broken_xref_fails_build` | 5.10 |
+| `tests/test_docs_site.py::test_build_docs_runs_in_a_linked_worktree` | 5.10 |
+| `tests/test_repo_lint_negative.py::test_installed_node_folder_passes_lint` | 3.3 |
 | `tests/test_repo_lint_negative.py::test_broken_anchor_fails_lint` | 5.15 |
 | `tests/test_docs_site.py::test_deploy_keeps_earlier_versions` | 5.12 |
 | `tests/test_repo_lint_negative.py::test_record_single_source` | 5.17 |
