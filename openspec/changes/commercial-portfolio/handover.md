@@ -18,7 +18,7 @@
 
 ## Open
 
-none
+- Stage 4 stops on the owner. Round 3 counted by a second reader (2026-12-23): task 4.1 has four of six passes (proposal B run 1 has one uncited fact; terms missing has three; a second proposal B run gave no draft twice). Task 4.2: the deliverable run on A passes, the run on B produced a deliverable though its package names none. Task 4.3 is ticked: no field fails to fit. Likely cause: no source slot on the proposal in-scope line or the SoW objective. Decide: approve a fourth fix round on `proposal-writing` and `decision-package`, or accept the result as it stands. Answer with `answer commercial-portfolio: <text>`.
 
 ## Next
 
