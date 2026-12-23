@@ -65,7 +65,7 @@
   pin: 'unpinned: latest at install'
   provenance: not reviewed
   used_by: the skills and agents that query it (see `mcp-setup.md`)
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: local (stdio)
   notes: '`command` and `args` in `.mcp.json`.'
   why: code intelligence; the impact check runs at planning, not at stage start or before the stage commit; the `implementer`/`code-reviewer` agents carry none
@@ -77,7 +77,7 @@
   pin: 'unpinned: latest at install'
   provenance: not reviewed
   used_by: the skills and agents that query it (see `mcp-setup.md`)
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: remote (http)
   notes: '`type: http` + `headers`.'
   why: ticket/doc lookups
@@ -89,7 +89,7 @@
   pin: 'unpinned: latest at install'
   provenance: not reviewed
   used_by: the skills and agents that query it (see `mcp-setup.md`); `sales-agent` and the five `sales-*` skills (see `sales-agent.md`)
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: remote (OAuth)
   notes: per-product or gateway endpoint; OAuth.
   why: mail/doc/calendar lookups
@@ -100,7 +100,7 @@
   pin: 'unpinned: latest at install'
   provenance: not reviewed
   used_by: the skills and agents that query it (see `mcp-setup.md`); `sales-agent` and the five `sales-*` skills (see `sales-agent.md`)
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: local
   notes: '`odoo-mcp` CLI; env-var credentials.'
   why: ERP data access
@@ -111,7 +111,7 @@
   pin: 'unpinned: none chosen'
   provenance: not reviewed
   used_by: '`lawyer` (optional: without it Tolic works through git and the repository''s Overleaf sync)'
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: local
   notes: one Overleaf project per contract; Tolic edits only the current contract's project.
   why: edit and compile a contract's LaTeX in its Overleaf project
@@ -123,7 +123,7 @@
   pin: 'unpinned: latest at install'
   provenance: not reviewed
   used_by: the skills and agents that query it (see `mcp-setup.md`)
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: local
   notes: one server per database.
   why: graph queries
@@ -134,7 +134,7 @@
   pin: 'unpinned: latest at install'
   provenance: not reviewed
   used_by: the skills and agents that query it (see `mcp-setup.md`)
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: local
   notes: '`mongodb-mcp-server`.'
   why: document-store queries
@@ -146,7 +146,7 @@
   pin: 'unpinned: latest at install'
   provenance: not reviewed
   used_by: the skills and agents that query it (see `mcp-setup.md`)
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: local
   notes: '`@upstash/context7-mcp`.'
   why: live library documentation
@@ -157,7 +157,7 @@
   pin: 'unpinned: latest at install'
   provenance: not reviewed
   used_by: the skills and agents that query it (see `mcp-setup.md`)
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: remote
   notes: interactively-authenticated; may be absent in headless/cron runs (documented caveat).
 - name: Miro
@@ -166,7 +166,7 @@
   pin: 'unpinned: latest at install'
   provenance: not reviewed
   used_by: the skills and agents that query it (see `mcp-setup.md`)
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: remote
   notes: interactively-authenticated; may be absent in headless/cron runs (documented caveat).
 - name: clingo
