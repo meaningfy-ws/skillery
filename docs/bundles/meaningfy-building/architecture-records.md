@@ -2,9 +2,9 @@
 
 How to record, in a project scaffolded by `project-setup`, its drivers, decisions and other
 architecture records as tables, check them, and query them. The rules live in the
-[`architecture`](../../skills/architecture/SKILL.md) and
-[`living-specification`](../../skills/living-specification/SKILL.md) skills, and every column and
-allowed value in the schema, [`records.yaml`](../../quality/architecture-records/records.yaml).
+[`architecture`](../../../skills/architecture/SKILL.md) and
+[`living-specification`](../../../skills/living-specification/SKILL.md) skills, and every column and
+allowed value in the schema, [`records.yaml`](../../../quality/architecture-records/records.yaml).
 
 You need: a scaffolded code repository with an `architecture/` folder (every tier writes it, except
 Script without docs), `make`, `uv`, `curl` and network access, and a `QUALITY_VERSION` in the
@@ -34,7 +34,7 @@ A new project ships `drivers.csv` and `decisions.csv`, each with one draft row t
 `stakeholders.csv`, `nodes.csv`, `components.csv`, `contracts.csv`, `risks.csv` and `rules.csv` with
 a header only. Create `use-cases.csv` when you have the first use case. The `artefacts.csv` in the
 same folder is not a records table: it lists the project's architecture artefacts and what checks
-each ([overview](architecture-artefacts.md)).
+each ([overview](../../development/architecture-artefacts.md)).
 
 ## 2. Add or edit a record
 
@@ -278,10 +278,10 @@ Both lists above end here. `make check-setup` does not compare targets, `CHECKS`
 2. Re-run the scaffold as above: it adds the files you still lack and prints your `CHECKS` and
    `ADVISORY` lists. It keeps old copies, so copy every `.py` file of
    `skills/project-setup/assets/templates/quality/` over `scripts/quality/`. Copy the whole of
-   [`tiers.tsv`](../../skills/assurance-profile/assets/tiers.tsv) over
+   [`tiers.tsv`](../../../skills/assurance-profile/assets/tiers.tsv) over
    `scripts/quality/assurance-tiers.tsv`, and `limits.tsv` beside it over `assurance-limits.tsv`.
 3. Set `CHECKS` and `ADVISORY` in the `Makefile` to the printed lists. From the
-   [template](../../skills/project-setup/assets/templates/root/Makefile.tmpl), copy each target in
+   [template](../../../skills/project-setup/assets/templates/root/Makefile.tmpl), copy each target in
    them that you lack, and these:
    - targets: `generate-models`, `page-read`, `records-rdf`, `specs-project`, `specs-absorb`,
      `records-flip`, `install-checks`, `check-artefacts`;
@@ -293,7 +293,7 @@ Both lists above end here. `make check-setup` does not compare targets, `CHECKS`
    the template's: an older copy skips the page reading or the `.importlinter` derivation.
    Write your project's slug (its kebab-case repository name) for `<<PROJECT_SLUG>>`.
 4. Product and library projects: copy the job `artefacts` of
-   [`ci.yaml.tmpl`](../../skills/project-setup/assets/templates/ci/ci.yaml.tmpl) into
+   [`ci.yaml.tmpl`](../../../skills/project-setup/assets/templates/ci/ci.yaml.tmpl) into
    `.github/workflows/ci.yaml`, with your Python version for `<<PYTHON_VERSION>>`.
 5. Add `** xref:architecture:artefacts.adoc[Artefacts]` to `docs/modules/ROOT/nav.adoc`, and delete
    any status section left in your ADR pages: a decision's status is its row's.

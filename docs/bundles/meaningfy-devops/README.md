@@ -8,7 +8,7 @@ All bundles: [which one to install](../README.md).
 
 ## What it is for
 
-Operating Meaningfy's servers and stacks with an agent ([the devops agents](../../environment/devops-agents.md)).
+Operating Meaningfy's servers and stacks with an agent ([the devops agents](devops-agents.md)).
 
 ## What you can do
 
@@ -16,7 +16,7 @@ Operating Meaningfy's servers and stacks with an agent ([the devops agents](../.
 - Check the fleet every day and answer alerts at night.
 - Get a second reading of an infrastructure change before it runs or merges.
 
-<!-- GENERATED:bundle:reference -->
+<!-- GENERATED:bundle:install -->
 ## Install
 
 Also needs [`meaningfy-core`](../meaningfy-core/README.md), [`meaningfy-consulting`](../meaningfy-consulting/README.md).
@@ -29,7 +29,23 @@ In Claude Code:
 /plugin install meaningfy-consulting@meaningfy-skillery
 /plugin install meaningfy-devops@meaningfy-skillery
 ```
+<!-- /GENERATED -->
 
+## Prerequisites
+
+Requires `meaningfy-consulting`. It needs the two infrastructure repositories checked out side by side and a `bw` session ([the devops agents](devops-agents.md)). Infrastructure changes are specified in the `openspec/` spine of `infrastructure-stacks` ([`change-shapes.md`](../../../skills/infrastructure-operations/references/change-shapes.md)): install OpenSpec as under [`meaningfy-building`](../meaningfy-building/README.md#prerequisites).
+
+## First use
+
+Check out `infrastructure-stacks` with `cloud-infrastructure` beside it, unlock your Vaultwarden session, start Sandu in `infrastructure-stacks` and say what you need:
+
+```
+claude --agent meaningfy-devops:devops-engineer
+```
+
+Nothing is applied until you answer yes on the consent card. The full steps are in [the devops agents](devops-agents.md#interactive-sessions-devops-engineer).
+
+<!-- GENERATED:bundle:reference -->
 ## Skills
 
 A **typed only** skill runs when you type its name; the agent never starts it on its own.
@@ -55,3 +71,11 @@ A **typed only** skill runs when you type its name; the agent never starts it on
 |---|---|---|---|
 | DevOps | [`infrastructure-operations`](../../../skills/infrastructure-operations/SKILL.md) | `devops-engineer` | read → triage → check → plan → dry-run → card → apply → verify → record |
 <!-- /GENERATED -->
+
+## Way of working
+
+- **A change you ask for**: [`devops-engineer`](../../../agents/devops-engineer.md) follows [`infrastructure-operations`](../../../skills/infrastructure-operations/SKILL.md) from reading the state to recording what was done, using [`stack-operations`](../../../skills/stack-operations/SKILL.md) for stacks and [`infrastructure-security`](../../../skills/infrastructure-security/SKILL.md) for access and secrets.
+- **A second reading**: [`infra-reviewer`](../../../agents/infra-reviewer.md) reviews the change before it runs or merges.
+- **While nobody is there**: [`ops-watch`](../../../agents/ops-watch.md) runs the daily check-up and answers alerts with [`service-reliability`](../../../skills/service-reliability/SKILL.md); [setting up the watch](devops-agents.md#the-unattended-watch-ops-watch).
+
+Runbooks for your servers and stacks live in the infrastructure repositories, not here. How this bundle chains with the others is in [working across bundles](../../practice/README.md).

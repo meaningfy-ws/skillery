@@ -16,7 +16,7 @@ Advisory work: winning and scoping a client engagement, and writing for decision
 - Produce the Decision Package.
 - Write a board paper or a client note.
 
-<!-- GENERATED:bundle:reference -->
+<!-- GENERATED:bundle:install -->
 ## Install
 
 Also needs [`meaningfy-core`](../meaningfy-core/README.md).
@@ -31,12 +31,22 @@ In Claude Code:
 
 ### External dependencies
 
-How to set them up: [`setup.md`](../../environment/setup.md).
+Installing on any machine: [`setup.md`](../../environment/setup.md).
 
 | Dependency | What it is | Install |
 |---|---|---|
 | **wondel-ai-skills/meaningfy-consulting** | strategy and management skills from Meaningfy's fork of wondelai/skills, routed by skill-orchestration | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill good-strategy-bad-strategy high-output-management --agent claude-code --global --yes` |
+<!-- /GENERATED -->
 
+## Prerequisites
+
+Nothing is required. No package document ships with it: name the package document, or its place, when a skill asks.
+
+## First use
+
+In a session, put the question you are stuck on in your own words, for example "a government agency wants a free proof of concept before the tender; is it worth it?". [`semantic-consulting-coach`](../../../skills/semantic-consulting-coach/SKILL.md#quick-start) questions it with you and then helps you structure the recommendation.
+
+<!-- GENERATED:bundle:reference -->
 ## Skills
 
 A **typed only** skill runs when you type its name; the agent never starts it on its own.
@@ -47,3 +57,12 @@ A **typed only** skill runs when you type its name; the agent never starts it on
 | [`decision-package`](../../../skills/decision-package/SKILL.md) | Produce the Decision Package, the deliverable of a paid consulting stage: recommendation, scope, roadmap, execution brief. | — |
 | [`executive-communication`](../../../skills/executive-communication/SKILL.md) | Use when turning rough input into a persuasive executive message: a board paper, proposal, client recommendation or email. | — |
 <!-- /GENERATED -->
+
+## Way of working
+
+1. **Think it through** with [`semantic-consulting-coach`](../../../skills/semantic-consulting-coach/SKILL.md); where an engagement stands is described in the [engagement lifecycle](../../../skills/semantic-consulting-coach/references/engagement-lifecycle.md).
+2. **Produce the decision package** with [`decision-package`](../../../skills/decision-package/SKILL.md).
+3. **Write it for decision makers** with [`executive-communication`](../../../skills/executive-communication/SKILL.md).
+4. **Price and offer it** with the [sales bundle](../meaningfy-sales/README.md).
+
+**Runbook and playbooks:** [the advisory runbook](../../practice/ai-consulting/advisory-runbook.md), [the consulting Definition of Done](../../practice/ai-consulting/consulting-dod.md) and the [Technical Consultant playbook](../../practice/ai-consulting/playbooks/technical-consultant.md). How this bundle chains with the others is in [working across bundles](../../practice/README.md).

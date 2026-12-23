@@ -655,13 +655,13 @@ def test_descriptions_cover_any_session_and_stay_short(skill):
 
 
 def test_user_docs_name_the_move():
-    rules = _text("docs/environment/rules.md")
+    rules = _text("docs/bundles/meaningfy-core/rules.md")
     assert "## Where your rules work" in rules and "## Quick Start" in rules
     assert "vault-assistant" not in rules.split("All three skills are")[1].split("\n")[0]
     assert '"env"' in _text("docs/environment/setup.md")
     rows = {r.split("|")[1].strip().split("**")[1]: r for r in _text("README.md").splitlines()
-            if r.startswith("| **")}
-    assert all(f"**{s}**" in rows["meaningfy-core"] and f"**{s}**" not in rows["vault-assistant"]
+            if r.startswith("| [**")}
+    assert all(f"`{s}`" in rows["meaningfy-core"] and f"`{s}`" not in rows["vault-assistant"]
                for s in SKILLS)
     # The rule skills first shipped in 3.8.0, already in meaningfy-core, so no user had the old path.
     assert any("`meaningfy-core`" in b and "rulebook" in b for b in _text("CHANGELOG.md").split("\n- "))
@@ -1196,7 +1196,7 @@ def test_steward_lints_the_vault_only_and_project_setup_only_cites():
 
 
 def test_user_docs_cover_the_repository_store():
-    rules = _text("docs/environment/rules.md").split("## Rules in a repository")[1].split("\n## ")[0]
+    rules = _text("docs/bundles/meaningfy-core/rules.md").split("## Rules in a repository")[1].split("\n## ")[0]
     assert all(s in rules for s in ("P-0001", "to vault", "CONFLICT R-0001 vs P-0002"))
     assert "docs/rules/" in _text("CHANGELOG.md")
 

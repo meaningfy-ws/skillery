@@ -12,13 +12,13 @@ The cross-cutting basics of working with an agent, whatever your role.
 
 ## What you can do
 
-- Write documentation, explainers and posts in the company voice ([voice and communication skills](../../environment/communication.md)).
-- Have agents remember how you like your work done ([your rules for agents](../../environment/rules.md)).
+- Write documentation, explainers and posts in the company voice ([voice and communication skills](communication.md)).
+- Have agents remember how you like your work done ([your rules for agents](rules.md)).
 - Commit, branch and open pull requests the Meaningfy way.
 - State how a piece of work succeeds or fails, work test-first and debug from the root cause.
 - Find which skill serves a goal, or report a skill or agent that did not work.
 
-<!-- GENERATED:bundle:reference -->
+<!-- GENERATED:bundle:install -->
 ## Install
 
 Needs no other bundle.
@@ -32,7 +32,7 @@ In Claude Code:
 
 ### External dependencies
 
-How to set them up: [`setup.md`](../../environment/setup.md).
+Installing on any machine: [`setup.md`](../../environment/setup.md).
 
 | Dependency | What it is | Install |
 |---|---|---|
@@ -41,7 +41,14 @@ How to set them up: [`setup.md`](../../environment/setup.md).
 | **Langfuse Claude Code plugin** | records every tool call and turn of a Claude Code session in Langfuse | install the plugin and point it at the Langfuse server with the same keys |
 | **Vale** | the prose linter behind `quality/vale/`, report-only; MIT, [errata-ai/vale](https://github.com/errata-ai/vale) | the release binary on PATH, then `vale sync --config <ini>` for the styles `quality/vale/external.json` pins |
 | **wondel-ai-skills/meaningfy-core** | technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes` |
+<!-- /GENERATED -->
 
+## First use
+
+1. Point your global instructions at your rules, as [`setup.md`](../../environment/setup.md) describes, so that every session loads them.
+2. In any repository, work as usual and correct the agent when it does something its way, not yours ("from now on, keep PR descriptions under ten lines"). It drafts the rule for your approval; the [rules Quick Start](rules.md#quick-start) walks through it.
+
+<!-- GENERATED:bundle:reference -->
 ## Skills
 
 A **typed only** skill runs when you type its name; the agent never starts it on its own.
@@ -86,3 +93,14 @@ A **typed only** skill runs when you type its name; the agent never starts it on
 - [`quiet-tools`](../../../mods/quiet-tools/)
 - [`rules-first`](../../../mods/rules-first/)
 <!-- /GENERATED -->
+
+## Way of working
+
+These skills sit under the work of every other bundle:
+
+1. **Start**: [`rulebook`](../../../skills/rulebook/SKILL.md) loads your rules for the activity, [`skill-orchestration`](../../../skills/skill-orchestration/SKILL.md) names the skill that owns the goal, and [`test-strategy`](../../../skills/test-strategy/SKILL.md) says how you will know it succeeded.
+2. **Do**: for code, [`test-driven-development`](../../../skills/test-driven-development/SKILL.md) and [`systematic-debugging`](../../../skills/systematic-debugging/SKILL.md); for text, [`technical-writing`](../../../skills/technical-writing/SKILL.md) with Viorica the [`technical-writer`](../../../agents/technical-writer.md), [`explanatory-writing`](../../../skills/explanatory-writing/SKILL.md), [`writing-antipatterns`](../../../skills/writing-antipatterns/SKILL.md) and [`meaningfy-voice`](../../../skills/meaningfy-voice/SKILL.md) ([how they fit together](communication.md)).
+3. **Finish**: [`verification-before-completion`](../../../skills/verification-before-completion/SKILL.md), then [`meaningfy-git-workflow`](../../../skills/meaningfy-git-workflow/SKILL.md) for the commit and pull request.
+4. **Improve**: corrections go to [`rule-learner`](../../../skills/rule-learner/SKILL.md) and the periodic review to [`rule-steward`](../../../skills/rule-steward/SKILL.md); a skill that misbehaves is reported with [`skillery-feedback`](../../../skills/skillery-feedback/SKILL.md).
+
+[`guardrails`](../../../skills/guardrails/SKILL.md) covers what an agent may decide and how subagents are briefed; [`live-conversation`](../../../skills/live-conversation/SKILL.md) how it asks and reports; [`corpus-repository`](../../../skills/corpus-repository/SKILL.md) how it works in an external repository of house material. How the bundles chain is in [working across bundles](../../practice/README.md).

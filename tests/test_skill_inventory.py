@@ -333,8 +333,9 @@ def _bundle_repo(root, pages=()):
         page = root / "docs/bundles" / name / "README.md"
         page.parent.mkdir(parents=True)
         page.write_text(f"# {name}\n\n<!-- GENERATED:bundle:summary -->\n<!-- /GENERATED -->\n\n"
-                        "## What it is for\n\nBy hand.\n\n<!-- GENERATED:bundle:reference -->\nold\n"
-                        "<!-- /GENERATED -->\n", encoding="utf-8")
+                        "## What it is for\n\nBy hand.\n\n<!-- GENERATED:bundle:install -->\n<!-- /GENERATED -->\n\n"
+                        "## First use\n\nType it.\n\n<!-- GENERATED:bundle:reference -->\nold\n"
+                        "<!-- /GENERATED -->\n\n## Way of working\n\nIn order.\n", encoding="utf-8")
     return root
 
 
@@ -408,6 +409,48 @@ def test_a_bundle_page_without_its_markers_fails_generation(tmp_path):
     (repo / "docs/bundles/mid/README.md").write_text("# mid\n", encoding="utf-8")
     with pytest.raises(ValueError, match="docs/bundles/mid/README.md"):
         skill_inventory._bundle_outputs(repo)
+
+
+def test_bundle_page_keeps_first_use_between_install_and_skills(tmp_path):
+    page = _page(_bundle_outs(tmp_path), "meaningfy-core")
+    order = [page.index(h) for h in ("## Install", "## First use", "## Skills", "## Way of working")]
+    assert order == sorted(order)
+
+
+def test_an_optional_dependency_is_marked(tmp_path):
+    repo = _bundle_repo(tmp_path, _ALL)
+    register = repo / "dependencies.yaml"
+    register.write_text(register.read_text(encoding="utf-8").replace("name: by-name", "name: by-name\n  optional: true"),
+                        encoding="utf-8")
+    outs = dict(skill_inventory._bundle_outputs(repo))
+    assert "| **by-name** (optional) |" in _page(outs, "meaningfy-core")
+    assert "| by-name (optional) |" in outs["docs/bundles/README.md"]
+    assert "**by-field** (optional)" not in _page(outs, "mid")
+
+
+def test_readme_table_lists_each_bundle_with_skills_and_requirements(tmp_path, monkeypatch):
+    monkeypatch.setattr(skill_inventory, "generate", lambda r: "")
+    repo = _bundle_repo(tmp_path, _ALL)
+    (repo / "README.md").write_text("Intro.\n<!-- GENERATED:bundle:table -->\nold\n<!-- /GENERATED -->\n",
+                                    encoding="utf-8")
+    text = dict(skill_inventory._outputs(repo))["README.md"]
+    assert text.startswith("Intro.\n") and "\nold\n" not in text
+    assert ("| [**meaningfy-core**](docs/bundles/meaningfy-core/README.md) | `write` *(workflow)* · `typed` "
+            "| The basics. | — |") in text
+    assert "| [**top**](docs/bundles/top/README.md) | — | Top. | `mid` |" in text
+    assert "| [**modded**](docs/bundles/modded/README.md) | the `nav` mod | Only a mod. | — |" in text
+
+
+def test_practice_page_lists_every_workflow_and_agent(tmp_path, monkeypatch):
+    monkeypatch.setattr(skill_inventory, "generate", lambda r: "")
+    repo = _bundle_repo(tmp_path, _ALL)
+    page = repo / "docs/practice/README.md"
+    page.parent.mkdir(parents=True)
+    page.write_text("By hand.\n<!-- GENERATED:bundle:catalogue -->\n<!-- /GENERATED -->\n", encoding="utf-8")
+    text = dict(skill_inventory._outputs(repo))["docs/practice/README.md"]
+    core = "[`meaningfy-core`](../bundles/meaningfy-core/README.md)"
+    assert f"| Writing | {core} | [`write`](../../skills/write/SKILL.md) | `writer` | draft → verify |" in text
+    assert f"| [`helper`](../../agents/helper.md) | {core} | `delegated` | helper helps. |" in text
 
 
 def test_every_bundle_of_the_catalogue_has_a_page():

@@ -5,7 +5,7 @@ how far its tasks have got, which step of the Meaningfy workflow you are in, and
 subagents are running. When a step of the workflow is skipped, it says so, and in strict mode (a
 repository opts in to it) it refuses the actions that need a passed check. It works through command hooks, and it
 works in the terminal (CLI) and in the desktop app. Why it exists, and how it compares with LangGraph and other tools, is in
-[`workflow-engine.md`](../development/workflow-engine.md).
+[`workflow-engine.md`](../../development/workflow-engine.md).
 
 ## Install
 
@@ -13,11 +13,12 @@ In Claude Code, CLI or desktop:
 
 ```
 /plugin marketplace add meaningfy-ws/skillery#releases
+/plugin install meaningfy-core@meaningfy-skillery
 /plugin install meaningfy-navigator@meaningfy-skillery
 ```
 
-Tested with Claude Code 2.1.319. Restart the session. Navigator needs no other bundle, but it says more in a repository that has an
-`openspec/changes/` folder.
+Tested with Claude Code 2.1.319. Restart the session. Navigator needs `meaningfy-core` and no other bundle, and it says more in a repository
+that has an `openspec/changes/` folder.
 
 **Node 23.6 or later is required** to run the hook; check with `node --version`. Navigator does not
 check the version and does not warn at session start. On an older Node, loading `hook.ts` fails, and
@@ -107,7 +108,7 @@ contract repository adds its own). Loading `technical-writing` in the middle of 
 shaping has the phases explore, variants, decide, propose, design and revise; EPIC delivery has
 ready, apply, accept and archive; its variant `brownfield` (tasks and no design) has apply, accept and
 archive. Each file lists its own phases, and each workflow has one lead agent
-([`workflows.md`](../development/workflows.md#workflow-files) names it).
+([`workflows.md`](../../development/workflows.md#workflow-files) names it).
 It picks the workflow from the skills you load and the subagents you start; with an open change and nothing else loaded, it
 is EPIC delivery, starting at `ready`. The phase follows the skills you load and the state of the change's files: ticking
 the last task of `tasks.md` moves `apply` to `accept`, and `accept` passes its gate when
@@ -141,7 +142,7 @@ has a ticked task, loading `clarity-gate` or `openspec-update-change` no longer 
 shaping, so a re-gate in the middle of a build leaves the delivery where it is.
 
 A repository can change a workflow with its own file in `docs/navigator/`; see
-[`workflows.md`](../development/workflows.md#workflow-files). A file navigator cannot read shows as a
+[`workflows.md`](../../development/workflows.md#workflow-files). A file navigator cannot read shows as a
 warning naming the file, and the default is used.
 
 ## When a step is skipped
@@ -207,7 +208,7 @@ These are advice in a warning; there is no button, and you compact or start the 
 A stage merge inside an open EPIC (a followed change that is not archived and still has an unticked
 task) offers a fresh session: the stage ends at its merge, and the next starts from the hand-over
 note. Where the Orca bot is installed, the next stage starts by itself on the merge
-([`orca-bot.md`](../development/orca-bot.md)); otherwise start it yourself from the note's Prompt.
+([`orca-bot.md`](../../development/orca-bot.md)); otherwise start it yourself from the note's Prompt.
 The stage ends with a hand-over note committed as its pull request's last commit (`epic-delivery`).
 A merged PR after the archive still offers a fresh session.
 
@@ -241,7 +242,7 @@ that disagree on the mode, keep the repository strict: the safe side stays.
 A repository whose files live elsewhere changes a glob with `extends`. The merge is shallow: a field
 you give replaces the whole field of the default. To move the use-case glob, give the full `gates`
 object, not only the one glob (copy `gates` from the
-[default file](../../skills/architecture/assets/workflows/architecting.workflow.json) and change the one glob):
+[default file](../../../skills/architecture/assets/workflows/architecting.workflow.json) and change the one glob):
 
 ```json
 { "name": "architecting", "extends": "architecting",
@@ -370,7 +371,7 @@ logged. `navigator: accept` without a key and a quoted reason answers with its u
 ### Known leaks
 
 Strict mode is a guard rail, not a security boundary (see
-[`workflow-engine.md`](../development/workflow-engine.md#what-it-does-not-guarantee-today)). What it does not catch:
+[`workflow-engine.md`](../../development/workflow-engine.md#what-it-does-not-guarantee-today)). What it does not catch:
 
 - **Writes by a path it cannot see.** A script written elsewhere and then run, a path or command
   built at run time, and a symlink under a path a phase allows (the shaping limit does not resolve
@@ -390,7 +391,7 @@ Strict mode is a guard rail, not a security boundary (see
 CI and review remain the boundary.
 
 Navigator does not read the repository's merge policy, the `merge-on:` and `ci-lanes:` line in
-`AGENTS.md` or a rule ([`epic-delivery` → Authority](../../skills/epic-delivery/SKILL.md#authority)).
+`AGENTS.md` or a rule ([`epic-delivery` → Authority](../../../skills/epic-delivery/SKILL.md#authority)).
 It sees a `gh pr merge` and moves the phase; it neither waits for CI nor checks the pasted gate
 result. Those checks belong to the merge command of the stage loop and its script,
 `merge-ready.sh`. One gap remains: the `apply` phase's criterion still names green CI before the
@@ -410,7 +411,7 @@ to loose, or try strict in a loose one (the default). The next session follows t
 ## The role rules
 
 Four rules hold a session's agents to their role. What a role is, and which agent plays it, is the
-inventory of [`guardrails`](../../skills/guardrails/SKILL.md) (`assets/role-inventory.json`); Navigator
+inventory of [`guardrails`](../../../skills/guardrails/SKILL.md) (`assets/role-inventory.json`); Navigator
 only applies it. The rules run in this order on every tool call:
 
 1. **Inventory notes** warns when the inventory, or a repository file over it, could not be used.
@@ -488,4 +489,4 @@ allows everything. You also need it when navigator itself breaks (a failed load,
 is denied with the error named, and every other call goes through. A repository known to be loose (a cached
 loose mode for the session, or, by default, no workflow file naming `"mode": "strict"`, none unreadable) is not denied.
 
-Developers changing navigator: see [`docs/development/mods.md`](../development/mods.md).
+Developers changing navigator: see [`docs/development/mods.md`](../../development/mods.md).

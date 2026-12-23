@@ -121,8 +121,8 @@ Every release up to 4.6.0 came before architecture records, so all of these proj
    Passed when it lists what it would create and keep, and prints your `CHECKS` and `ADVISORY` lists.
    Keep those two lines.
 2. **Move the records.** Follow
-   [Move an existing project](architecture-records.md#move-an-existing-project), which ends in
-   [Switch on the checks](architecture-records.md#switch-on-the-checks). Steps 3 to 5 below add
+   [Move an existing project](../bundles/meaningfy-building/architecture-records.md#move-an-existing-project), which ends in
+   [Switch on the checks](../bundles/meaningfy-building/architecture-records.md#switch-on-the-checks). Steps 3 to 5 below add
    what those lists do not spell out; do them before their `make check-profile`.
    Passed when `make check-records` succeeds.
 3. **Complete the `Makefile`, `pyproject.toml` and `.gitignore`,** which running the scaffold again
@@ -144,7 +144,7 @@ Every release up to 4.6.0 came before architecture records, so all of these proj
 6. **Fix the use cases and name each change's kind.**
    - Write use cases in `architecture/use-cases/<name>/spec.md`, list each in `use-cases.csv`, then
      run `make specs-project`. The form rules are under
-     [Check the use case files](architecture-records.md#check-the-use-case-files). A spec the table
+     [Check the use case files](../bundles/meaningfy-building/architecture-records.md#check-the-use-case-files). A spec the table
      does not list stays in `openspec/specs/`.
    - Add `## Kind` to each open `openspec/changes/<id>/proposal.md`: `architecture`, `modelling`,
      `development` or `general`. `make check-fit` uses it to say whether a development change edits
@@ -258,14 +258,14 @@ None of these is needed to pass Tier 1.
 | Critical tier ([`assurance-profile`](../../skills/assurance-profile/SKILL.md)) | optional | the two checks above block, and surviving mutants must be dealt with | Is this held to the standard a critical system needs? | `make check-profile` |
 | Mutation testing (copy the `mutate-changed` target and its test helpers) | optional | shows changed lines that can be broken without any test noticing; blocks nothing | Would the tests catch a mistake here? | `make mutate-changed BASE=<ref> HEAD=<ref>` runs |
 | Run-time type checks (copy the `beartype-tests` target) | optional | a test that passes a value of the wrong type fails | Are the declared types true when the code runs? | `make beartype-tests` runs |
-| More [records](architecture-records.md#1-find-the-records): stakeholders, nodes, contracts, risks, rules, use cases, screens | optional | the architecture page shows them, and wrong entries fail | Who cares, where does it run, what is at risk? | `make check-records` |
-| [Record queries](architecture-records.md#4-query-the-records) | optional | finds gaps across the records | Which decision answers no need, which contract has no rule guarding it, which threat has no defence? | `make records-rdf` |
+| More [records](../bundles/meaningfy-building/architecture-records.md#1-find-the-records): stakeholders, nodes, contracts, risks, rules, use cases, screens | optional | the architecture page shows them, and wrong entries fail | Who cares, where does it run, what is at risk? | `make check-records` |
+| [Record queries](../bundles/meaningfy-building/architecture-records.md#4-query-the-records) | optional | finds gaps across the records | Which decision answers no need, which contract has no rule guarding it, which threat has no defence? | `make records-rdf` |
 | Layer rules generated from the component list (list each component's package and dependencies, then `make architecture-derive OVERWRITE=1`) | optional; once a component is listed with a package, the layering check requires it | the layering rules follow the design and are never maintained twice | Do the enforced rules still match the design? | `make check-architecture` |
 | [Artefact registry](architecture-artefacts.md) | optional | one list of the architecture documents and what checks each | Who confirms each one, and what checks it? | `make check-artefacts` |
 | Use case pages on the docs site (copy the docs and docs-workflow [templates](../../skills/project-setup/assets/templates/); copy all of them, or the site build fails) | optional | one readable page per use case | What can the system do, for readers outside the code? | `make build-docs` |
 | Current [proposal templates](../../skills/project-setup/assets/openspec-schema/meaningfy/) (copy over `openspec/schemas/meaningfy/`) | optional | new proposals ask for the kind of change, the success measure and the demo | Why this change, and how will we know it worked? | `make validate-spine` |
 | Light CI job `lint` (from the [CI template](../../skills/project-setup/assets/templates/ci/ci.yaml.tmpl)) | optional | about a minute of checks on every pull request | Is anything obviously broken? | green on the pull request |
-| Gap rubric or coupling figures | optional | a sixteen-point [rating of the setup](conformance-and-drift.md#2-report-drift-from-the-current-scaffold), or how much the packages depend on each other | Where are the gaps, and where is the code tangled? | `make check-setup RUBRIC=1` or `FAN=1` prints them |
+| Gap rubric or coupling figures | optional | a sixteen-point [rating of the setup](../bundles/meaningfy-building/conformance-and-drift.md#2-report-drift-from-the-current-scaffold), or how much the packages depend on each other | Where are the gaps, and where is the code tangled? | `make check-setup RUBRIC=1` or `FAN=1` prints them |
 | Test queue (`scaffold.sh --test-queue`) | optional | several test runs on one machine wait their turn instead of colliding, and unreliable tests are kept out of parallel runs | Can parallel work be tested without false failures? | `make test` |
 | UI testing tool (`scaffold.sh --ui-tool`) | optional | the project is set up for tests that drive the user interface | Does the interface still work for a user? | `make test-e2e` |
 

@@ -27,7 +27,7 @@ another location.
 
 ## Interactive sessions: devops-engineer
 
-1. Install the bundle: [`setup.md`](setup.md), Step 3.
+1. Install the bundle: [`setup.md`](../../environment/setup.md), Step 3.
 2. Unlock your Vaultwarden session in the terminal you start the agent from (`bw unlock`, then export
    the session as `bw` tells you). The agent uses **your** session: it pipes each credential from
    `bw` straight into the command that needs it, and never prints, stores, commits or reports a

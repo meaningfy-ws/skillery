@@ -16,7 +16,7 @@ System design and the living conceptual (domain) model.
 - Model a domain and decide its source.
 - Author LinkML and generate typed artefacts.
 
-<!-- GENERATED:bundle:reference -->
+<!-- GENERATED:bundle:install -->
 ## Install
 
 Also needs [`meaningfy-core`](../meaningfy-core/README.md).
@@ -31,14 +31,39 @@ In Claude Code:
 
 ### External dependencies
 
-How to set them up: [`setup.md`](../../environment/setup.md).
+Installing on any machine: [`setup.md`](../../environment/setup.md).
 
 | Dependency | What it is | Install |
 |---|---|---|
-| **clingo** | the answer-set (ASP) solver run by formal-reasoning for finite rule sets; MIT, [potassco/clingo](https://github.com/potassco/clingo); its scripts need Python >= 3.11 | pip, as [`setup.md`](../../environment/setup.md#reasoning-engines-for-formal-reasoning-optional) says |
-| **SWI-Prolog** | the Prolog engine (`swipl`, with tabling) run by formal-reasoning for closure and competency questions; BSD-2-Clause, [swi-prolog.org](https://www.swi-prolog.org); its scripts need Python >= 3.11 | a system package per OS, as [`setup.md`](../../environment/setup.md#reasoning-engines-for-formal-reasoning-optional) says |
+| **clingo** (optional) | the answer-set (ASP) solver run by formal-reasoning for finite rule sets; MIT, [potassco/clingo](https://github.com/potassco/clingo); its scripts need Python >= 3.11 | pip, as [`setup.md`](../meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says |
+| **SWI-Prolog** (optional) | the Prolog engine (`swipl`, with tabling) run by formal-reasoning for closure and competency questions; BSD-2-Clause, [swi-prolog.org](https://www.swi-prolog.org); its scripts need Python >= 3.11 | a system package per OS, as [`setup.md`](../meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says |
 | **agent-rules-books/meaningfy-architecture** | book rule sets from Meaningfy's fork of ciembor/agent-rules-books, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill domain-driven-design designing-data-intensive-applications patterns-of-enterprise-application-architecture release-it --agent claude-code --global --yes` |
+<!-- /GENERATED -->
 
+## Prerequisites
+
+Nothing is required.
+
+### Reasoning engines (for `formal-reasoning`, optional)
+
+The `formal-reasoning` skill runs rules on two engines. It never installs them; install the one you need, on any CLI. Its scripts need Python 3.11 or later, and `python scripts/check_env.py` in the skill folder reports what is present.
+
+| Engine | Used for | Install |
+|---|---|---|
+| clingo (MIT) | rule sets: conflicts, dead rules, minimal fixes | `pip install "clingo>=5.8"` into the Python that runs the scripts (any OS) |
+| SWI-Prolog (BSD-2-Clause) | closure, lineage, competency questions | a system package that puts `swipl` on PATH: `sudo apt-get install swi-prolog-nox` (Debian/Ubuntu), `brew install swi-prolog` (macOS), `conda install -c conda-forge swi-prolog` (linux-64), or the installer from [swi-prolog.org](https://www.swi-prolog.org/download/stable) (Windows) |
+
+## First use
+
+In the repository you want to design, start a session with Ana the architect and describe the system in your own words:
+
+```
+claude --agent meaningfy-architecture:system-architect
+```
+
+The first session extracts the drivers and agrees the use cases and system diagrams; a second one records the decisions and sketches the domain. To work on the domain model itself, start `claude --agent meaningfy-architecture:conceptual-modeller` and name the domain.
+
+<!-- GENERATED:bundle:reference -->
 ## Skills
 
 A **typed only** skill runs when you type its name; the agent never starts it on its own.
@@ -66,3 +91,12 @@ A **typed only** skill runs when you type its name; the agent never starts it on
 | Architecture | [`architecture`](../../../skills/architecture/SKILL.md) | `system-architect` | drivers → use-cases → c4 → decide → domain |
 | Conceptual modelling | [`conceptual-modelling`](../../../skills/conceptual-modelling/SKILL.md) | `conceptual-modeller` | elicit → model → generate → validate |
 <!-- /GENERATED -->
+
+## Way of working
+
+1. **Shape the architecture** with [`system-architect`](../../../agents/system-architect.md), who follows [`architecture`](../../../skills/architecture/SKILL.md) from drivers to use cases, diagrams, decisions and a domain sketch. The [`modelling-conventions`](../../../skills/modelling-conventions/SKILL.md) apply to every artefact, and [`living-specification`](../../../skills/living-specification/SKILL.md) says where each fact lives and how it is read back.
+2. **Model the domain** with [`conceptual-modeller`](../../../agents/conceptual-modeller.md): [`conceptual-modelling`](../../../skills/conceptual-modelling/SKILL.md) covers eliciting, modelling, generating and validating, and [`linkml-engineering`](../../../skills/linkml-engineering/SKILL.md) derives typed artefacts from the model. [`formal-reasoning`](../../../skills/formal-reasoning/SKILL.md) is for a question an engine can settle exactly.
+3. **Keep the records** as the system changes: [how to keep, check and query them](../meaningfy-building/architecture-records.md).
+4. **Hand over to building**: the [building bundle](../meaningfy-building/README.md) takes the architecture into EPICs and code.
+
+For the role that holds this work, see the [Solution Architect playbook](../../practice/ai-coding/playbooks/solution-architect.md). How this bundle chains with the others is in [working across bundles](../../practice/README.md).

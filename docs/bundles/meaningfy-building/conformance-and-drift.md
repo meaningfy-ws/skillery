@@ -2,7 +2,7 @@
 
 How to find out, in a project scaffolded by `project-setup`, two things: whether the checks its
 quality profile says must run really run, and whether its setup has fallen behind the current
-scaffold. The rules live in the [`assurance-profile`](../../skills/assurance-profile/SKILL.md)
+scaffold. The rules live in the [`assurance-profile`](../../../skills/assurance-profile/SKILL.md)
 skill; this page only says how to run the two targets and read their lines.
 
 You need: a scaffolded repository (it has `scripts/quality/` and a `quality-profile.toml`),
@@ -66,4 +66,4 @@ To bring a stale file up to date, re-run the scaffold's `scaffold.sh` for that p
 | `make check-setup RUBRIC=1` | The sixteen-dimension gap rubric, one `rubric: <id>: ...` line per row. Rows that read `rate by hand` you rate as conformant, partial or missing; rows that read `enforced, <n> findings` or `advisory, <n> findings` are rated by `check-profile` (`<n>` is its finding count). |
 
 The rubric is the one used when modernising an existing project
-([`modernizing-existing-projects.md`](../../skills/project-setup/references/modernizing-existing-projects.md)).
+([`modernizing-existing-projects.md`](../../../skills/project-setup/references/modernizing-existing-projects.md)).

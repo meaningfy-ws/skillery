@@ -263,14 +263,15 @@ at any depth below it.
 | `AGENTS.md` | hand-written | The repo operating rules for any CLI, and the pointer `CLAUDE.md` adds to | — |
 | `CLAUDE.md` | hand-written | Claude Code-only additions to `AGENTS.md` | — |
 | `docs/development/README.md` | hand-written | How skills and agents are built, changed and accepted | — |
+| `docs/practice/README.md` | hand-written | How the bundles chain; its list of all workflows and agents is generated between `GENERATED:bundle` markers | `make skill-inventory` (that list) |
 | `docs/practice/roles-and-raci.md` | hand-written | Roles and who is accountable | — |
 | `docs/environment/setup.md` | hand-written | Installing, verifying, updating and uninstalling; external dependencies; its external-skills table is generated from [`dependencies.yaml`](../../dependencies.yaml) | `make skill-inventory` (that table) |
 | `docs/environment/openspec-setup-guide.md` | hand-written | Setting up OpenSpec in a project | — |
-| `docs/environment/vault-assistant.md` | hand-written | Using the vault-assistant bundle | — |
-| `docs/environment/sales-agent.md` | hand-written | Setting up and scheduling the sales agent | — |
-| `docs/environment/devops-agents.md` | hand-written | Running the devops agents; the unattended runtime contract | — |
-| `docs/environment/communication.md` | hand-written | How the voice and communication skills fit together, what they cover, how to extend them | — |
-| `docs/environment/rules.md` | hand-written | How the three rule skills learn, apply and review the owner's rules, and what they need | — |
+| `docs/bundles/vault-assistant/vault-assistant.md` | hand-written | Using the vault-assistant bundle | — |
+| `docs/bundles/meaningfy-sales/sales-agent.md` | hand-written | Setting up and scheduling the sales agent | — |
+| `docs/bundles/meaningfy-devops/devops-agents.md` | hand-written | Running the devops agents; the unattended runtime contract | — |
+| `docs/bundles/meaningfy-core/communication.md` | hand-written | How the voice and communication skills fit together, what they cover, how to extend them | — |
+| `docs/bundles/meaningfy-core/rules.md` | hand-written | How the three rule skills learn, apply and review the owner's rules, and what they need | — |
 | `docs/environment/token-setup.md` | hand-written | Where session tokens go, which settings cut them, how to measure and roll back | — |
 | `docs/rules/**` | generated | This repository's rules for agents, one note per rule (`P-NNNN`), approved by the owner | the rulebook script (`rules.py add --store repo`) |
 | `docs/development/langfuse-deployment-spec.md` | hand-written | The Langfuse deployment rule-steward needs, specified for the infrastructure stacks repository | — |
@@ -289,9 +290,9 @@ at any depth below it.
 | `docs/development/token-economy.md` | hand-written | The token economy: why, target shape, how each rule by id is kept and where it lives, and the reasoning; cites the requirement catalogue, never restates a rule | — |
 | `docs/development/mods.md` | hand-written | The Mod type for developers: structure, state contract, bundling, checks | — |
 | `docs/development/quality.md` | hand-written | The Quality check type for developers: add a Semgrep rule, an external source or a tool, and how skillery tests them | — |
-| `docs/development/conformance-and-drift.md` | hand-written | How to run `make check-profile` and `make check-setup` in a scaffolded project and read their lines | — |
-| `docs/development/architecture-records.md` | hand-written | How to keep, check and query the architecture records of a scaffolded project | — |
-| `docs/environment/navigator.md` | hand-written | Using the navigator mod (CLI and desktop): install, progress report, commands | — |
+| `docs/bundles/meaningfy-building/conformance-and-drift.md` | hand-written | How to run `make check-profile` and `make check-setup` in a scaffolded project and read their lines | — |
+| `docs/bundles/meaningfy-building/architecture-records.md` | hand-written | How to keep, check and query the architecture records of a scaffolded project | — |
+| `docs/bundles/meaningfy-navigator/navigator.md` | hand-written | Using the navigator mod (CLI and desktop): install, progress report, commands | — |
 | `docs/development/orca-bot.md` | hand-written | The Orca bot `skillery-lead`: its soul, settings, hooks and automations, and how to re-create them | — |
 | `docs/development/orca-bot-guide.md` | hand-written | Working with the bot: your part of an EPIC, what the bot picks up, when it needs you | — |
 | `docs/development/orca-bot-new-project.md` | hand-written | Setting up a delivery bot for another repository | — |
@@ -301,7 +302,6 @@ at any depth below it.
 | `docs/development/creating-skills.md` | hand-written | Step-by-step authoring, structure, scripts, assets | — |
 | `docs/development/agent-template.md` | hand-written | The agent contract (type, dispatch, body cap) | — |
 | `docs/development/spine.md` | hand-written | How skillery runs its own spine (OpenSpec + the `meaningfy` schema) | — |
-| `docs/development/meaningfy-spine.md` | hand-written | The spine as a capability, not a bundle: the skills that drive it and the assets they project | — |
 | `docs/development/workflows.md` | hand-written | The `/opsx` verbs and how superpowers lands in the spine | — |
 | `docs/development/epic-change-memory-mapping.md` | hand-written | EPIC ≡ change, and memory = `openspec/specs/` + `context:` | — |
 | `docs/development/lessons-loop.md` | hand-written | How lessons flow back into skills and specs | — |

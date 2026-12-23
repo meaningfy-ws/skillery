@@ -20,9 +20,9 @@ the infrastructure owner.
 
 ## Start
 
-1. Install the bundle: [`setup.md`](setup.md), Step 3.
+1. Install the bundle: [`setup.md`](../../environment/setup.md), Step 3.
 2. From your owner folder (`obsidian/<you>/`, not inside the vault), run
-   [`vault-setup`](../../skills/vault-setup/SKILL.md) and follow it to its final check. It also writes
+   [`vault-setup`](../../../skills/vault-setup/SKILL.md) and follow it to its final check. It also writes
    the vault's `README.md` from its README asset (never over an existing one).
 3. Open Obsidian on the `vault/` folder, and start sessions at the vault root.
 
@@ -44,12 +44,12 @@ the infrastructure owner.
 | the weekly review | `/meaningfy-core:rule-steward`, which `vault-planning review week` asks you to type |
 
 The three rule skills ship in `meaningfy-core` and work in any session; in the vault they run as
-here. How they work together: [`rules.md`](rules.md).
+here. How they work together: [`rules.md`](../meaningfy-core/rules.md).
 
 `vault-conventions` is used by all of them whenever a note is written. Moving, renaming and deleting
-notes follow its one procedure: [Moving and deleting](../../skills/vault-conventions/SKILL.md#moving-and-deleting).
+notes follow its one procedure: [Moving and deleting](../../../skills/vault-conventions/SKILL.md#moving-and-deleting).
 
 ## Changing the method
 
 Agents never edit these skills. When something is wrong, the agent (or you) stages a `skill-change` note
-([`vault-conventions` → Staging](../../skills/vault-conventions/SKILL.md#staging)), and a person opens a pull request here.
+([`vault-conventions` → Staging](../../../skills/vault-conventions/SKILL.md#staging)), and a person opens a pull request here.

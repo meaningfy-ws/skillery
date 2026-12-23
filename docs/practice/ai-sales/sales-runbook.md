@@ -21,7 +21,7 @@ owed. See
 [`engagement-lifecycle.md#presale-free-no-deliverable`](../../../skills/semantic-consulting-coach/references/engagement-lifecycle.md#presale-free-no-deliverable)
 for the boundary itself, and [`roles-and-raci.md`](../roles-and-raci.md#raci-matrix) for who is
 accountable. Daily grooming, qualification and meeting preparation run through the `sales-agent`
-([`sales-agent.md`](../../environment/sales-agent.md)).
+([`sales-agent.md`](../../bundles/meaningfy-sales/sales-agent.md)).
 
 ## 2. Discovery & Onboarding (discovery workshop or Proof of Value)
 

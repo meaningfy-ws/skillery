@@ -375,7 +375,7 @@ def use_case_coverage(repo: Path) -> list[str]:
 
 
 _DEP_REQUIRED = ("name", "kind", "source", "pin", "provenance", "used_by", "claude_install")
-_DEP_OPTIONAL = ("summary", "transport", "notes", "why", "hosting", "skills", "bundle")
+_DEP_OPTIONAL = ("summary", "transport", "notes", "why", "hosting", "skills", "bundle", "optional")
 _KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
@@ -400,6 +400,8 @@ def dependencies_register(repo: Path) -> list[str]:
         who = f"{path.name}: '{d.get('name', '?')}'"
         out += [f"{who} unknown key '{k}'" for k in d if k not in _DEP_REQUIRED + _DEP_OPTIONAL]
         out += [f"{who} missing '{k}'" for k in _DEP_REQUIRED if not d.get(k)]
+        if not isinstance(d.get("optional", False), bool):
+            out.append(f"{who} 'optional' must be true or false")
         if d.get("kind") and d["kind"] not in skill_inventory.DEPENDENCY_KINDS:
             out.append(f"{who} kind '{d['kind']}'; allowed: {', '.join(skill_inventory.DEPENDENCY_KINDS)}")
         if d.get("kind") == "mcp-server" and not d.get("transport"):

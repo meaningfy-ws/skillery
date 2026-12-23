@@ -3,7 +3,7 @@
 This guide connects one machine to the company Langfuse server. Langfuse records every tool call
 of a Claude Code session, and `rule-steward` reads those records back to see which rules are used.
 Setup takes two parts: the Langfuse plugin writes the traces, and three environment variables let
-`stats` read them. How the rules work is in [`rules.md`](rules.md); the server itself is specified in
+`stats` read them. How the rules work is in [`rules.md`](../bundles/meaningfy-core/rules.md); the server itself is specified in
 [`langfuse-deployment-spec.md`](../development/langfuse-deployment-spec.md).
 
 The same traces show where the work went: which repository, which branch, which subagent, how many
