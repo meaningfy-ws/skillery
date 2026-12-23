@@ -2,7 +2,7 @@
 
 ## Done
 
-Stage 1, tasks 1.1 to 1.8 (the HTML page holds every feature), PR #884 (merged by the merge command after this note), with `develop` merged in and the full gates green on 2c4ac568.
+Stage 1, tasks 1.1 to 1.8 (the HTML page holds every feature), PR #884 (merged by the merge command after this note), with `develop` merged in and the full gates green on 42e382e8.
 Merged PRs of this EPIC: #884.
 
 ## Decided since the PLAN
