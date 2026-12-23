@@ -7,6 +7,9 @@
 2026-12-23 · D-23 · one task per builder brief, no small-task bundles (P-0011 over `epic-delivery`'s bundle) · undo: bundle the `small` tasks
 2026-12-23 · D-24 · merge policy `local-gates`, `partial` (P-0009): `gh pr merge --admin` without waiting for CI, which overrides the older rule "merge only on green CI" (#415) · undo: say `merge-on: ci`
 
+2026-12-23 · D-25 · **owner's answer** (amends D-2): a split of a long list sentence may also repeat the words before the list, plus the few words needed to keep the rule the same (a count, a missing `SHALL`); each case is a `reworded` row with both texts, read by the owner in stage 1's pull request
+2026-12-23 · D-26 · the stage 1 shortening tasks are committed as batches, not one commit per task, because parallel builders share one table · undo: none needed
+
 ## Shaping and planning
 
 2026-12-23 · DEC-1 · re-shaped: from "Markdown on today's MkDocs site, no record tables, no Antora" to "5.x architecture records in `architecture/`, published by Antora" · the owner asked that skillery follow its own 5.x setup and architecture specs (`inputs/seeds/owner-request-2026-12-23-upgrade.md`; `inputs/qa.md`, round 2)
