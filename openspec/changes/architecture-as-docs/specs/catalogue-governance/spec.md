@@ -28,7 +28,9 @@ their artifacts SHALL land in `openspec/changes/<id>/`. The catalogue SHALL NOT 
 
 A bundle in `bundles.yaml` SHALL list, under `requires:`, every other bundle that one of its skills
 depends on; `meaningfy-core` is implicit and SHALL NOT be listed. `meaningfy-core` SHALL require no
-bundle, and the requirement graph SHALL be acyclic.
+bundle, and the requirement graph SHALL be acyclic. Every "depends on" edge between skills (a skill
+named on another skill's `**Delegates:**` line) that crosses bundles SHALL point into `meaningfy-core`
+or into a required bundle.
 
 #### Scenario: An undeclared cross-bundle dependency
 
@@ -69,18 +71,3 @@ otherwise (harden-checks-and-tests DEC-4).
 #### Scenario: The quality folder
 - **WHEN** the repository holds `quality/semgrep/`
 - **THEN** the top-level folder check passes
-
-## ADDED Requirements
-
-### Requirement: Bundles declare the bundles they require, dependency edges
-
-Every "depends on" edge between skills (a skill named on another skill's `**Delegates:**` line) that crosses bundles SHALL point
-into `meaningfy-core` or into a required bundle. A hand-off that would break
-a rule on required bundles SHALL be reworded as "related" or the skill moved; a requirement SHALL NOT be
-added to hide a cycle.
-
-#### Scenario: A hand-off that would close a cycle
-
-- **WHEN** a hand-off between two skills would close a cycle between their bundles
-- **THEN** it is reworded as "related" or the skill is moved, and no requirement is added to hide the
-  cycle
