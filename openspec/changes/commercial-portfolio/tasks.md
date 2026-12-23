@@ -78,7 +78,7 @@
   Steps: build the placeholder packages of D-9 in the scratchpad. Run both; then the four refusal scenarios of `tests/features/commercial-portfolio.feature` (terms, price, free deliverable, unknown place) on the third.
   Keep: D-9's record rule; nothing of a placeholder package is committed.
   Done when: both packages gave a full draft with every commercial fact cited, and each refusal scenario ended as it is written: six passes recorded. Any fail leaves the task open.
-- [ ] 4.2 Run `decision-package` with and without a decision deliverable · D-5 · D-9
+- [x] 4.2 Run `decision-package` with and without a decision deliverable · D-5 · D-9
   Files: `evidence/acceptance.md`.
   Steps: run placeholder A (it names a deliverable), then placeholder B (it names none).
   Done when: the first run produces the deliverable, the second declines, both recorded as passes under D-9's rule.
@@ -110,7 +110,7 @@ The owner rejected the stage 4 result (D-20). The pass rules of 4.1, 4.2 and D-9
   Steps: scenario "Every commercial fact in a proposal names its source", failing per 5.1. As far as 5.1 confirms H3: after the reader's revisions, go through the draft sentence by sentence; each sentence, line or cell that states a stage, price, duration, term, perk or count gets its own source or is removed; state the result in one line under the draft, outside it. If 5.1 rejects H3, plan from the cause it found and record a `D-n`; `make bundles`.
   Keep: the templates' source slots; no script and no new key; added text as short as it can be.
   Done when: one headless run on B and the terms-missing run have no uncited fact, and `make lint` is green.
-- [ ] 5.4 Re-run stage 4, counted by a second reader · D-9 · D-18
+- [x] 5.4 Re-run stage 4, counted by a second reader · D-9 · D-18
   Files: `evidence/acceptance.md`; `tasks.md`.
   Steps: on the fixed text, all of 4.1's runs (proposal B three times) and both runs of 4.2; a reader who built neither fix counts them by round 3's definitions; record as round 5.
   Keep: D-9's record rule; the earlier rounds as written. At most two fix rounds, then stop and ask the owner.
@@ -147,8 +147,8 @@ In `skills/contract-practice/assets/workflows/contract.workflow.json`:
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7
 - [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6
 - [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 3.8 · [x] 3.9 · [x] 3.10 · [x] 3.11 · [x] 3.12
-- [x] 4.5 · [ ] 4.1 · [ ] 4.2 · [x] 4.3 · [ ] 4.4
-- [x] 5.1 · [x] 5.2 · [x] 5.3 · [ ] 5.4 · [ ] 5.5
+- [x] 4.5 · [ ] 4.1 · [x] 4.2 · [x] 4.3 · [ ] 4.4
+- [x] 5.1 · [x] 5.2 · [x] 5.3 · [x] 5.4 · [ ] 5.5
 
 3.6 to 3.12 went in one pull request. Stage 4 ran 4.5 first. Stage 5 runs in order; 4.1, 4.2 and 4.4 close through 5.4 and 5.5.
 
