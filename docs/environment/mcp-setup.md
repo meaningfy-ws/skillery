@@ -64,7 +64,9 @@ self-configuring MCP):
 **3c. Google Workspace** (Gmail / Drive / Calendar) — no local package either; same shape as
 Atlassian, or use Claude Code's built-in Google Workspace connector (Gmail, Drive, Calendar each
 their own connector). Only self-configure the raw MCP server if you're pointing at your own gateway —
-one server per product, or a combined gateway, following the provider's MCP endpoint + OAuth:
+one server per product, or a combined gateway, following the provider's MCP endpoint + OAuth.
+The endpoint URL and the OAuth token are not in this page: for Google's hosted MCP endpoint, take
+both from Google's documentation.
 ```jsonc
 "google-workspace": { "type": "http", "url": "https://<google-mcp-endpoint>/mcp",
                       "headers": { "Authorization": "Bearer ${GOOGLE_OAUTH_TOKEN}" } }
@@ -75,7 +77,11 @@ one server per product, or a combined gateway, following the provider's MCP endp
 ```bash
 pip install odoo-mcp-multi
 ```
-This provides the `odoo-mcp` console command used below:
+This provides the `odoo-mcp` console command used below. An Odoo profile is a named connection
+(URL, database and credentials: user and password before Odoo 19, an API key from 19), which the tool
+keeps in `~/.config/odoo-mcp/profiles.json` on macOS and Linux. Create yours in a terminal with
+`odoo-mcp add-profile`, which asks for these and tests the connection; none of them is in this page,
+and `${ODOO_PROFILE}` is the name you gave the profile.
 ```jsonc
 "odoo": { "command": "odoo-mcp", "args": ["serve", "--profile", "${ODOO_PROFILE}"],
           "env": { "ODOO_API_KEY": "${ODOO_API_KEY}" } }
@@ -106,4 +112,5 @@ call (rather than "server not found") tells you the config loaded but the creden
 useful distinction when troubleshooting.
 
 > ⚠️ These templates are **illustrative defaults** — confirm the exact command/endpoint/auth against
-> each tool's own current docs before use. Endpoints and package names change.
+> each tool's own current docs before use. Endpoints and package names change. They hold no real
+> value: fill in your own paths and keys.

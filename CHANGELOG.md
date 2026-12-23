@@ -14,6 +14,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed (bundle pages)
 
+- The MCP setup page says that real values are not in it and what an Odoo profile is; the first-proposal section covers both a formal proposal and a proposal email.
 - Each bundle page has worked examples; the sales page says how to write a first proposal and carries the sales configuration keys and examples; dependencies are grouped by who installs them; the OpenSpec install command names the pinned version.
 
 ### Added (documentation site)

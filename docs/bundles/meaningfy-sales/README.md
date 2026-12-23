@@ -68,10 +68,10 @@ Have ready:
 The client is past presale: they ask what to do first and why, not whether this is relevant to them. Then, in a Claude Code session, type for example:
 
 ```
-use the proposal-writer agent to write a proposal and Statement of Work for <client>: <their requirements>. The package document is at <path>. Put the draft in <file>.
+use the proposal-writer agent to write a <formal proposal or proposal email> for <client>: <their requirements>. The package document is at <path>. Put the draft in <file>.
 ```
 
-[`proposal-writer`](../../../agents/proposal-writer.md), with [`proposal-writing`](../../../skills/proposal-writing/SKILL.md), comes back with one of two things: the questions it needs answered, each with a recommended answer and no draft; or the draft in your file (the proposal with its Statement of Work, the SoW), with the scope (in and out), the price and its source, the executive summary, the estimate where one was run, and the report of an adversarial reader. Nothing is sent to the client.
+[`proposal-writer`](../../../agents/proposal-writer.md), with [`proposal-writing`](../../../skills/proposal-writing/SKILL.md), comes back with one of two things: the questions it needs answered, each with a recommended answer and no draft; or the proposal draft or email in your file, with the scope (in and out), the price and its source, the executive summary, the estimate where one was run, and the report of an adversarial reader. Nothing is sent to the client.
 
 The company-style PDF is not built yet.
 
