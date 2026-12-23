@@ -44,7 +44,7 @@ a root folder.
   `check_style.py` and `style-gate.tsv`; a kept `Makefile` without `check-style` is warned about.
   Keep: flags and output of existing runs; `tiers.tsv`. Done when: the tests pass;
   `tools/setup_manifest.py` output is in sync.
-- [ ] 2.3 Wire the gate and the agent line · D-3 · D-5 · small 10
+- [x] 2.3 Wire the gate and the agent line · D-3 · D-5 · small 10
   Files: `project-setup/assets/templates/root/Makefile.tmpl`, `.../agentic/AGENTS.md.tmpl`, `tests/test_project_setup_templates.py`
   Steps: tests first: `check-all` fails on a finding at every tier; a lighter style renders D-3's
   line.

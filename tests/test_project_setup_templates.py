@@ -1484,7 +1484,7 @@ def test_minimal_agents_unchanged(tmp_path):
         line.replace("<<PROJECT_NAME>>", "Order Processing").replace("<<PACKAGE>>", "orders")
         .replace("<<DEFAULT_BRANCH>>", "develop")
         for line in _text(AGENTS).splitlines(keepends=True)
-        if not re.fullmatch(r"<<(/?NOT_SCRIPT|ASSURANCE_LINE|UI_TESTS_LINE)>>", line.strip())
+        if not re.fullmatch(r"<<(/?NOT_SCRIPT|ASSURANCE_LINE|STYLE_LINE|UI_TESTS_LINE)>>", line.strip())
     )
     assert _text(tmp_path / "AGENTS.md") == expected
     assert "Assurance tier" not in expected
@@ -2402,6 +2402,34 @@ def test_no_check_style_warning_without_a_kept_makefile_that_lacks_it(tmp_path, 
     done = _assure(tmp_path, "--skip-existing")
     assert done.returncode == 0, done.stdout + done.stderr
     assert "without the style check" not in done.stdout
+
+
+@needs_make
+@pytest.mark.parametrize("tier", ["script", "standard", "critical"])
+def test_check_all_fails_on_a_style_finding_at_every_tier(tmp_path, tier):  # development-styles 2.3, D-5
+    assert _assure(tmp_path, "--assurance", tier).returncode == 0
+    (tmp_path / "stub.mk").write_text("ok:\n\t@true\n", encoding="utf-8")
+    env = {**os.environ, "MAKEFILES": "stub.mk"}
+    args = ("check-all", "JOBS=1", "CHECKS=ok", "ADVISORY=")
+    clean = _make_in(tmp_path, env, *args)
+    assert clean.returncode == 0, clean.stdout + clean.stderr
+    record = tmp_path / STYLE_RECORD
+    record.write_text(_text(record).replace('style = "engineered"', 'style = "waterfall"'), encoding="utf-8")
+    out = _make_in(tmp_path, env, *args)
+    assert out.returncode != 0 and "Full verification suite passed" not in out.stdout
+    assert STYLE_RECORD in out.stdout + out.stderr
+
+
+@needs_bash
+@pytest.mark.parametrize("style", ["prototype-first", "low-code"])
+def test_lighter_style_renders_the_agents_line(tmp_path, style):  # development-styles 2.3, D-3
+    assert _assure(tmp_path, "--style", style).returncode == 0
+    lines = _text(tmp_path / "AGENTS.md").splitlines()
+    line = f"- **Development style:** {style} (development-style.toml) → **development-style**"
+    assert lines.count(line) == 1
+    assert lines[lines.index(line) - 1].startswith("- **Assurance tier:**")
+    checked = _check_style(tmp_path)
+    assert checked.returncode == 0, checked.stdout + checked.stderr
 
 
 @needs_bash
