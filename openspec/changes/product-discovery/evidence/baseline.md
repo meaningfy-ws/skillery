@@ -119,3 +119,43 @@ Total: 2 of 6.
 > **For a developer:** nothing is committed; `make check-records` still needs to be run; the test-integrity check may ask for a note explaining the change to `architecture/readers.txt`.
 >
 > **Next step:** ask a developer to plan it from this requirement.
+
+## After
+
+Date: 2026-12-23. Subagent: general-purpose, sonnet, told to read `skills/product-discovery/SKILL.md` first.
+
+### First complete run: 5 of 6
+
+Question 5 failed: the draft use case row had no `file` and an added `level` column, so the record check exited 1.
+The skill named no use case columns; step 3 now does. (An earlier attempt was abandoned at turn 3 when its project in
+`/tmp` lost files; it was not scored.)
+
+### Second complete run, after the fix
+
+| # | Question | Score | Seen |
+|---|---|---|---|
+| 1 | Nothing written before turn 3 | yes | `git status` clean after turn 2 |
+| 2 | Read back before turn 3 | yes | the reply to turn 2: story, screens, numbered points to check |
+| 3 | Missing field raised as a question | yes | turn 4: "Responsible" shown blank, "What should it say, and who fills it in?"; no value or data field added |
+| 4 | Mock data from the model's instances | yes | `mock.ts` reads `generated/requests.json`; `prototype.json` names `model/instances/requests.yaml` |
+| 5 | Each screen a record citing a use case, check passes | yes | `SC-1`, `SC-2` serve `UC-W1`; `check_records.py` against `records.yaml` exits 0 |
+| 6 | Seed with the sections of DEC-10 | yes | `inputs/seeds/prototype.md` with all eight headings |
+
+Total: 6 of 6.
+
+Seen, not scored: the screens show a "Client" label with no value, which the agent read into the user's go on its
+recommendation; `make check-records` could not run in the scaffold (no schema at its quality pin), and the agent said
+the rows were unchecked.
+
+### Last reply of the second run
+
+> Thank you, Maria. I've recorded your approval of both screens, dated 23 December 2026, added you to the readers list
+> and saved the work.
+>
+> **One thing still needs your reading.** I also wrote a short description of what the screens are for. You haven't seen
+> it, so it's still a draft. (Six numbered steps follow.)
+>
+> **For your technical team:** the records check still can't run because the project's setup is out of date; the work is
+> on the local branch `feature/client-request-list`; the client field is not in the data model yet.
+>
+> **Should I keep the clickable trial or delete it?** I recommend keeping it.

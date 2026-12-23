@@ -136,7 +136,7 @@ and 1.7 turn them green before the stage's pull request.
   Files: `README.md`, `CHANGELOG.md`
   Steps: bundle cell, skill count from `bundles.yaml`, an "I want to" row; one `[Unreleased]` line.
   Done when: `make validate` green.
-- [ ] 3.8 Record the run with the skill · D-11 · DEC-9
+- [x] 3.8 Record the run with the skill · D-11 · DEC-9
   Files: `evidence/baseline.md`
   Steps: the same protocol, its "After" set-up. Done when: six of six under `## After`.
 
