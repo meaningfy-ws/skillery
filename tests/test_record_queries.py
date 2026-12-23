@@ -4,7 +4,7 @@ Design D-10. Each test seeds rows in a copy; the fixture is never edited.
 """
 from pathlib import Path
 
-from tests.test_check_records import append, change, copy_set
+from tests.test_check_records import append, change, copy_set, read_table, write_table
 from tests.test_render_records import BASE, ROOT, graph_of, render
 
 QUERIES = ROOT / "skills/project-setup/assets/templates/quality"
@@ -94,4 +94,18 @@ def test_unmitigated_threats(tmp_path):
     assert answer(arch, name) == [("RK-2",)]
     seed(arch, "rules.csv", "XC-3", status="planned")
     change(arch, "risks.csv", "RK-2", mitigated_by="XC-3")
+    assert answer(arch, name) == []
+
+
+def test_unserved_use_cases(tmp_path):
+    arch = copy_set(tmp_path)
+    header, _ = read_table(arch, "screens.csv")
+    write_table(arch, "screens.csv", header, [])
+    seed(arch, "screens.csv", "SC-1", status="planned", serves="UC-B1.1")
+    seed(arch, "use-cases.csv", "UC-W2", file=UC_FILE)
+    name = "records-unserved-use-cases.rq"
+    assert answer(arch, name) == [("UC-W2",)]
+    seed(arch, "screens.csv", "SC-2", status="draft", serves="UC-W2")
+    assert answer(arch, name) == [("UC-W2",)]
+    seed(arch, "screens.csv", "SC-3", status="planned", serves="UC-W2")
     assert answer(arch, name) == []
