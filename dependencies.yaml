@@ -103,7 +103,7 @@
   used_by: the skills and agents that query it (see `mcp-setup.md`); `sales-agent` and the five `sales-*` skills (see `sales-agent.md`)
   claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: local
-  notes: '`odoo-mcp` CLI; env-var credentials.'
+  notes: '`odoo-mcp` CLI; credentials in its profiles (`odoo-mcp add-profile`).'
   why: ERP data access
   hosting: local (PyPI)
 - name: Overleaf
