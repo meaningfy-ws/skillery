@@ -32,7 +32,7 @@ a root folder.
 
 ## 2. Stage 2: the scaffold records and checks the style
 
-- [ ] 2.1 Write the style check · D-1 · D-5 · DEC-10
+- [x] 2.1 Write the style check · D-1 · D-5 · DEC-10
   Files: `project-setup/assets/templates/quality/check_style.py`, `tests/test_check_style.py`
   Steps: the Invariants tests first, plus clean record, no record and finding (e); then pure
   functions returning findings, and `main`.
