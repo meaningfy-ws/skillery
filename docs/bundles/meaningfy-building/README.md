@@ -226,9 +226,9 @@ One EPIC at a time, on the [build lifecycle](../../practice/ai-coding/build-life
 4. **Close**: [`spec-stewardship`](../../../skills/spec-stewardship/SKILL.md) archives the change into the living specs.
 5. **Release** with [`release-manager`](../../../agents/release-manager.md) and [`meaningfy-release`](../../../skills/meaningfy-release/SKILL.md).
 
-The build loop, step by step, with its `/opsx` verbs (full map in [workflows](../../development/workflows.md)):
+The build loop, step by step, with its OpenSpec verbs (full map in [workflows](../../development/workflows.md)):
 
-| # | Step | `/opsx` verb | Driven by |
+| # | Step | OpenSpec verb | Driven by |
 |---|------|-------------|-----------|
 | 1 | Gather seeds + elicit (incl. test-scenario interview) | `explore` | **epic-planner** lead (asks you in the session) ◦ `epic-planning` |
 | 2 | Shape the EPIC (= `proposal.md`) | `propose` | **epic-planner** lead ◦ `epic-planning` |
