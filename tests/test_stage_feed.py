@@ -6,6 +6,7 @@ a subprocess with a recording fake `gh` alone on PATH; INV-3 (reads only) and IN
 """
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -65,6 +66,7 @@ def run(tmp_path, scn, prompt=None, stdin=None, args=None, census=None, extra_en
         input=data,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         env={**fake.env(), "STAGE_FEED_CENSUS": str(stub), **(extra_env or {})},
         timeout=60,
     )
@@ -184,3 +186,12 @@ def test_bad_stdin_adds_nothing_and_exits_zero(tmp_path):
     """Bad stdin is no reason to fail a prompt (INV-5)."""
     done, fake = run(tmp_path, scenario(), stdin="not json")
     assert done.stdout == "" and done.stderr.startswith("stage-feed: ") and fake.calls() == []
+
+
+def test_the_merge_event_is_recognised_in_utf8_stdin(tmp_path):
+    """The marker's `·` arrives as UTF-8 bytes; read in a Windows code page it is missed and the hook is silent."""
+    data = json.dumps({"prompt": event()}, ensure_ascii=False).encode("utf-8")
+    env = {"PATH": str(tmp_path), "SYSTEMROOT": os.environ.get("SYSTEMROOT", "")}  # no gh: the event shows as its failure
+    done = subprocess.run([sys.executable, "-I", str(SCRIPT), "--repo", SLUG], input=data, capture_output=True,
+                          env=env, timeout=60)
+    assert done.returncode == 0 and done.stderr.decode().startswith("stage-feed: "), done.stderr

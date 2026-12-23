@@ -9,9 +9,11 @@ read against are [`engagement-lifecycle.md`](engagement-lifecycle.md). Read-only
 
 1. **Context.** Take from the user whom the work addresses and what is sold. Missing: ask once.
    Never choose the package.
-2. **Location.** First the installation's offer catalogue, the note `sales-operations`' configuration
-   names: the package's row, "Where its document lives". No catalogue: the place the user or the
-   session names. Still unknown: ask where offerings live, or for the document itself.
+2. **Location.** First the installation's offer catalogue, read before you ask where a document
+   lives: the note `offer_catalogue` names in `sales-config.yaml` (`sales-operations`'
+   configuration), in the user's vault (`printenv MEANINGFY_VAULT`): the package's row, "Where its
+   document lives". No catalogue: the place the user or the session names. Still unknown: ask where
+   offerings live, or for the document itself.
 3. **Read.** Through the session's connector (Drive, Confluence, a repository path) or the pasted
    text. No connector and no paste: say so and stop.
 4. **Match.** The named package only. Two candidates: list them and ask.
@@ -22,14 +24,16 @@ read against are [`engagement-lifecycle.md`](engagement-lifecycle.md). Read-only
    general rule (a free deliverable, a discount): stop and ask the owner. Neither
    wins silently.
 7. **Cite.** Every commercial fact in the output names its source: the package document (its name
-   and review date) or "general rule".
+   and review date) or "general rule". Check this last, on the final text: each sentence, line or
+   cell that states a stage, price, duration, term, perk or count has its own source, written out,
+   never as a key, or is removed.
 
 ## When it goes wrong
 
 | What you meet | Do | Never |
 |---|---|---|
 | A field is missing | name it and ask | fill it, or estimate a price |
-| The price is missing | say so before any draft | call `estimation` for a price |
+| The price is missing | ask for it and stop | draft, even with a gap, or call `estimation` for a price |
 | The catalogue names no place for the package | try the place the user or the session names, else ask | guess a place |
 | Two documents match | list both and ask | pick by sector or recency |
 | The package is retired or draft | say so and ask | use it as if active |
