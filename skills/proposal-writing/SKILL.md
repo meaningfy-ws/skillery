@@ -52,8 +52,9 @@ boundary and the package document's price.
    committing safe, not as open-ended discovery. If the package names a decision deliverable,
    `decision-package` defines it.
    External skills help here; `skill-orchestration` names them, when to use them and the Meaningfy rule that wins.
-4. **Settle the price.** The price and its basis come only from the package document. If a field
-   is missing, name the field and ask; never estimate a price. Run `estimation` only where the
+4. **Settle the price.** The price and its basis come only from the package document. No price
+   there: ask for it and stop, writing no draft, not even one with a gap. Another field missing:
+   name it and ask. Never estimate a price. Run `estimation` only where the
    basis needs effort: take back the effort, the assumptions and the exclusions; its number never
    replaces the document's price. A bespoke offer takes effort from `estimation` and the price
    from the owner, and the output is marked "no package". The SoW scope boundary and the

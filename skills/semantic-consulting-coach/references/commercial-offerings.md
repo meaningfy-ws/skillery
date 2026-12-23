@@ -33,7 +33,7 @@ read against are [`engagement-lifecycle.md`](engagement-lifecycle.md). Read-only
 | What you meet | Do | Never |
 |---|---|---|
 | A field is missing | name it and ask | fill it, or estimate a price |
-| The price is missing | say so before any draft | call `estimation` for a price |
+| The price is missing | ask for it and stop | draft, even with a gap, or call `estimation` for a price |
 | The catalogue names no place for the package | try the place the user or the session names, else ask | guess a place |
 | Two documents match | list both and ask | pick by sector or recency |
 | The package is retired or draft | say so and ask | use it as if active |
