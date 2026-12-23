@@ -45,7 +45,7 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 |---|---|---|
 | **ponytail** | laziness/YAGNI discipline | plugin marketplace |
 | **stream-coding** | doc-first method | plugin / repo skill |
-| **OpenSpec** | `@fission-ai/openspec`, the spine engine + `/opsx:*` | `npm i -g @fission-ai/openspec@1.4.1` |
+| **OpenSpec** | `@fission-ai/openspec`, the spine engine + `/opsx:*` | `npm i -g @fission-ai/openspec@2.4.2` |
 | **agent-rules-books/meaningfy-building** | book rule sets from Meaningfy's fork of ciembor/agent-rules-books, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill refactoring working-effectively-with-legacy-code a-philosophy-of-software-design clean-architecture --agent claude-code --global --yes` |
 
 #### Optional

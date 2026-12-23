@@ -251,7 +251,7 @@ PROFILE_COPY = "scripts/quality/check_profile.py"
 CRITICAL_FILES = ["Makefile", "AGENTS.md", "extra.txt"]
 
 
-def make_setup(tmp_path: Path, *, quality="v4.6.0", template="3.1.0", openspec="1.4.1", profile=True,
+def make_setup(tmp_path: Path, *, quality="v4.6.0", template="3.1.0", openspec="2.4.2", profile=True,
                script_bytes=None) -> tuple[Path, Path]:
     """A current repository (the clean profile fixture plus pins, AGENTS.md and the profile script)
     and the manifest that describes it. Returns (root, manifest)."""
@@ -268,7 +268,7 @@ def make_setup(tmp_path: Path, *, quality="v4.6.0", template="3.1.0", openspec="
     (root / PROFILE_COPY).write_bytes(script if script_bytes is None else script_bytes)
     files = sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
     manifest = {
-        "version": "4.6.0", "quality_version": "v4.6.0", "template_version": "3.1.0", "openspec_version": "1.4.1",
+        "version": "4.6.0", "quality_version": "v4.6.0", "template_version": "3.1.0", "openspec_version": "2.4.2",
         "files": {"product/standard": files, "product/critical": CRITICAL_FILES},
         "scripts": {PROFILE_COPY: hashlib.sha256(script).hexdigest()},
     }
@@ -488,8 +488,8 @@ def test_openspec_pin_has_one_value() -> None:  # INV-6
 
 
 @pytest.mark.parametrize("pin, expected", [
-    pytest.param("1.4.0", "Makefile:9: versions: OPENSPEC_VERSION 1.4.0 is behind 1.4.1\n", id="behind"),
-    pytest.param("1.5.0", "", id="ahead"),
+    pytest.param("1.4.1", "Makefile:9: versions: OPENSPEC_VERSION 1.4.1 is behind 2.4.2\n", id="behind"),
+    pytest.param("2.5.0", "", id="ahead"),
     pytest.param(None, "Makefile:1: versions: OPENSPEC_VERSION missing\n", id="missing"),
 ])
 def test_openspec_pin_line(tmp_path, pin, expected) -> None:
