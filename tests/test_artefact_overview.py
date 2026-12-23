@@ -110,6 +110,34 @@ def test_check_both_cited_and_other(repo):
     assert line.startswith("tiers.tsv: checks: ruff ")
 
 
+# ---- INV-2: the published overview is what render gives -----------------------------------------
+
+
+def _overview_row(text: str, row_id: str) -> str:
+    (line,) = [line for line in text.splitlines() if line.startswith(f"| `{row_id}` |")]
+    return line
+
+
+def test_overview_is_fresh():
+    page = REPO / artefact_overview.OUTPUT
+    assert page.read_text(encoding="utf-8") == artefact_overview.render(REPO), "run `make artefact-overview`"
+
+
+def test_render_resolves():
+    text = artefact_overview.render(REPO)
+    assert "cold-reader" not in text
+    assert "the person in the record's `read_by`" in _overview_row(text, "use-cases")
+    assert "domain expert" in _overview_row(text, "model")
+    assert "off, enforced, enforced" in _overview_row(text, "drivers")
+
+
+def test_problem_writes_nothing(repo, capsys):
+    _set(repo, "drivers", checks="record")
+    assert artefact_overview.main(repo) == 1
+    assert not (repo / artefact_overview.OUTPUT).exists()
+    assert "drivers: checks: " in capsys.readouterr().out
+
+
 # ---- the shape of a row: D-1 and D-2 ------------------------------------------------------------
 
 

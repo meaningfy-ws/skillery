@@ -84,7 +84,7 @@ Impact, 2026-12-22, from grep, index stale:
   Steps: `test_registry_has_no_problem`; INV-1's six tests, each on a copy; `test_row_shape`, one case
   per shape rule of D-1 and D-2. Red; the rows of `evidence/registry-rows.md#the-rows`, plus those of
   AM-2 to AM-6 (`evidence/amendments.md`) whose change is already on `develop`; `problems`.
-- [ ] 4.2 Generate the overview · D-2 · DEC-4 · small 50
+- [x] 4.2 Generate the overview · D-2 · DEC-4 · small 50
   Files: `tools/artefact_overview.py`, `tests/test_artefact_overview.py`, `Makefile`
   Steps: `test_overview_is_fresh`; `test_render_resolves`: no row shows `cold-reader`, `use-cases` shows
   the record's `read_by`, `model` shows `domain expert`, `drivers` shows `off, enforced, enforced`;
