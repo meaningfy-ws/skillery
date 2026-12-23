@@ -58,9 +58,15 @@ there and fill `prototype.json`, the one place that names the model.
   skipping a test, typing `any` or editing their configuration. Playwright craft: `ui-testing`.
 - Each screen gets a row in `architecture/modules/architecture/examples/screens.csv`:
   `id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,serves`; id
-  `SC-<n>`, status `draft`, strength `generated`, `serves` one or more use case ids. No use case
-  covers it: a draft use case row first (`architecture`, `references/use-cases-cockburn.md`).
-  UX decisions are ADRs (`architecture`, *Rules*).
+  `SC-<n>`, status `draft`, strength `generated`, `serves` one or more use case ids, every other
+  cell filled but `realised_by`, `read_by`, `read_on`.
+- No use case covers it: first write `architecture/use-cases/<kebab-name>/spec.md` in the form of
+  `architecture`'s `references/use-cases-cockburn.md`, then its row in
+  `architecture/modules/architecture/examples/use-cases.csv`:
+  `id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,file,refines`.
+  Fill `id`, `title`, `status` `draft`, strength `generated`, `confirmation` (why it stands),
+  `file` (that path); `refines` only on a Blue row; the rest stay empty. UX decisions are ADRs
+  (`architecture`, *Rules*).
 - Run `make check-records`. First grep `scripts/quality/check_records.py` for `screens.csv`; absent,
   or exit 2 on the schema (raise `QUALITY_VERSION`), say the rows are unchecked and the scaffold
   needs updating.
