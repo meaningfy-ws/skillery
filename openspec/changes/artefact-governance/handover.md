@@ -7,7 +7,7 @@ Merged PRs of this EPIC: #878, #882, #886, #893.
 
 ## Decided since the PLAN
 
-D-14 (evidence/decisions-log.md, Delivery decisions).
+D-14 (evidence/decisions-log.md, Delivery decisions): the stage 4 review, no Critical, rejected under the floor.
 
 ## Open
 
