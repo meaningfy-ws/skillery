@@ -105,6 +105,9 @@ initiatives:
       - id: artefact-governance
         summary: "One registry of the architecture artefacts: who writes each, in which phase, what derives it and which check guards it; model freshness, a checked read-back of the page, and the architecture checks in CI."
         starts_after: [architecture-records, assurance-profile, conformance-and-drift, source-changes, architecture-coverage]
+      - id: architecture-as-docs
+        summary: "Skillery follows its own 5.x setup: OpenSpec 2.4.2, architecture records with their checks, an Antora site for two audiences, readable views, removal of dated pages, and devops freed from consulting."
+        starts_after: []
   - id: other-open
     title: Other open changes
     group: normal

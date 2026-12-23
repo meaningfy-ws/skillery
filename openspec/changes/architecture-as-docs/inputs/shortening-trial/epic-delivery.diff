@@ -1,0 +1,282 @@
+diff --git a/openspec/specs/epic-delivery/spec.md b/openspec/specs/epic-delivery/spec.md
+index 6ea32af9..397065dd 100644
+--- a/openspec/specs/epic-delivery/spec.md
++++ b/openspec/specs/epic-delivery/spec.md
+@@ -26,7 +26,12 @@ Challenge and Check steps SHALL scale with the EPIC's appetite as the review set
+ epic-delivery workflow file in `epic-delivery` states for each appetite: every stage of every
+ appetite one run `correctness`+`design`; from LARGE up, no run for a small stage that is not the
+ last build stage, has no recorded risk, touches no security surface and adds at most the file's
+-`small_stage.max_added_lines` lines, the lead writing the count in the PR body. The count SHALL be
++`small_stage.max_added_lines` lines, the lead writing the count in the PR body.
++
++#### Scenario: Loop, further rules
++- **WHEN** an EPIC is delivered
++- **THEN** these rules hold
++- **AND** The count SHALL be
+ every added line outside the top-level folders the file's `small_stage.exclude` lists (`tests/`
+ and `docs/` in the default file), whatever the file type, Markdown included, and the navigator
+ SHALL count the same lines; from MEDIUM up, the last build stage the epic-end set in its place: `correctness` and
+@@ -141,7 +146,12 @@ DEC-16 to DEC-18, D-5; stage-sessions DEC-8).
+ 
+ ### Requirement: People validate once per EPIC
+ The developer SHALL NOT be asked to sign off the scenarios: the developer's test-scenario interview
+-while planning, the traceability check and the acceptance demo validate them. The acceptance demo SHALL be offered once per
++while planning, the traceability check and the acceptance demo validate them.
++
++#### Scenario: Validation, further rules
++- **WHEN** an EPIC is validated
++- **THEN** these rules hold
++- **AND** The acceptance demo SHALL be offered once per
+ EPIC that delivers or changes a use case, after its last build stage and before the docs stage and
+ the archive. Below LARGE the developer MAY skip it, and the skip (who, why, date) SHALL be recorded in `evidence/acceptance.md`; at LARGE,
+ VERY LARGE and HUGE it SHALL run. Agents SHALL NOT mark a validation step as done on the
+@@ -158,7 +168,12 @@ stays provisional until an iteration ends (lean-delivery DEC-8; review-restructu
+ 
+ ### Requirement: Dependencies are handled by ownership
+ A shortcoming in one of our libraries SHALL stop the affected task, be reported upstream as an
+-issue and SHALL NOT be worked around. A shortcoming in an external library SHALL be resolved by a
++issue and SHALL NOT be worked around.
++
++#### Scenario: Dependencies, further rules
++- **WHEN** a dependency falls short
++- **THEN** these rules hold
++- **AND** A shortcoming in an external library SHALL be resolved by a
+ decision recorded in `design.md` among contributing upstream, forking and releasing from the
+ Meaningfy GitHub, or a local workaround isolated in one adapter with a removal issue. A choice known
+ at planning SHALL be the developer's, in planning's closing round; one met in building SHALL take the
+@@ -184,7 +199,12 @@ contribution to the foreign project is a scope change and SHALL be asked (DEC-8;
+ ### Requirement: The delivery workflow is data
+ `epic-delivery` SHALL host the epic-delivery workflow file, with its brownfield variant (apply,
+ accept, archive): the phases ready, apply, accept and archive, each phase's owning skill, the skills expected to run, the gates,
+-the review set per appetite and how reviewers, checkers and testers are recognised. Its full-gates
++the review set per appetite and how reviewers, checkers and testers are recognised.
++
++#### Scenario: Workflow data, further rules
++- **WHEN** the workflow is read
++- **THEN** these rules hold
++- **AND** Its full-gates
+ gate SHALL be named `full-gates` and SHALL match the target `project-setup` scaffolds; a repository
+ SHALL set its own command through `extends`. It SHALL cite skills by name (DEC-1, DEC-13;
+ lean-delivery DEC-13, DEC-16). The file SHALL be the single source of the review set per appetite.
+@@ -199,7 +219,12 @@ lean-delivery DEC-13, DEC-16). The file SHALL be the single source of the review
+ 
+ ### Requirement: Builders own their quality
+ A builder SHALL work test-first and SHALL report each gate run with its command, exit code, test
+-counts and duration. While working it SHALL run only narrow checks: the edited test file and lint,
++counts and duration.
++
++#### Scenario: Builders, further rules
++- **WHEN** a builder works
++- **THEN** these rules hold
++- **AND** While working it SHALL run only narrow checks: the edited test file and lint,
+ never a lane or a folder. Before reporting, a builder in its own worktree (alone, or after other builders) SHALL run the project's
+ task gate once. That gate is, by default, the tests the change selects plus the non-test checks.
+ Without a selection, it is the test files the task edited or added plus the non-test checks,
+@@ -252,7 +277,11 @@ DEC-8; delivery-economy DEC-9).
+ 
+ ### Requirement: Each check runs once, at its moment, with one owner
+ `epic-delivery` SHALL list every check of a delivery in one table with its moment and its owner.
+-The full gates SHALL run once per stage, before the pull request, and again only if the fix pass
++
++#### Scenario: Checks, further rules
++- **WHEN** a check is due
++- **THEN** these rules hold
++- **AND** The full gates SHALL run once per stage, before the pull request, and again only if the fix pass
+ changed code; the verdict of each run SHALL name the commit it ran on (`merge-policy` spec, INV-2).
+ Under `merge-on: ci` with `ci-lanes: all` CI on the head commit SHALL be the second run. Before
+ the pull request the lead SHALL rely on the builders' task gates, and the fix pass SHALL re-run only
+@@ -307,7 +336,12 @@ folder and the provisional steps (test-strategy DEC-4, design D-4).
+ 
+ ### Requirement: The lead marks phase and stage
+ `epic-delivery` SHALL define the mark line once, in the form
+-`mark: change=<id> phase=<shape|plan|deliver> stage=<n|->`, beside the result line. The lead SHALL
++`mark: change=<id> phase=<shape|plan|deliver> stage=<n|->`, beside the result line.
++
++#### Scenario: Marks, further rules
++- **WHEN** the lead marks a phase
++- **THEN** these rules hold
++- **AND** The lead SHALL
+ write it in its own message at the start of each delivery stage, and a session that carries on from
+ a hand-over note SHALL write it before its first brief (proposal DEC-2, DEC-3). The mark SHALL stand
+ as a whole line, not inside a code block or a tool input, and a turn that dispatches a worker SHALL
+@@ -328,7 +362,11 @@ repeat it in its last message (design D-22).
+ ### Requirement: Findings pass a severity floor and a stage has one fix pass
+ A review finding SHALL become a fix only when it is Critical on the scale of `meaningfy-code-review`,
+ unless the developer chose the option **fix every finding** for the EPIC.
+-Findings under the floor SHALL be rejected with the reason "under the floor" and listed, one line
++
++#### Scenario: Severity floor, further rules
++- **WHEN** findings arrive
++- **THEN** these rules hold
++- **AND** Findings under the floor SHALL be rejected with the reason "under the floor" and listed, one line
+ each, in one follow-up issue per EPIC, which `## Delivery decisions` in `evidence/decisions-log.md` links; the pull
+ request body SHALL give their number. The lead SHALL open or extend that issue under the same
+ approval as the pull request; where no issue can be opened, the list SHALL stay under
+@@ -406,7 +444,12 @@ accepted (DEC-4, DEC-12, D-5; delivery-economy DEC-7, D-7; stage-sessions DEC-3,
+ - **THEN** only that failure is fixed, the hand-over note is re-committed last, and no new review finding is accepted
+ 
+ ### Requirement: The adversarial tester runs on its condition
+-The adversarial tester SHALL NOT run at TINY or SMALL. At MEDIUM and above, when the PLAN has an
++The adversarial tester SHALL NOT run at TINY or SMALL.
++
++#### Scenario: Tester condition, further rules
++- **WHEN** the appetite is read
++- **THEN** these rules hold
++- **AND** At MEDIUM and above, when the PLAN has an
+ `## Invariants` section, it SHALL run when the stage changed code and a row of that section for
+ that code has the tester as its test (its Test cell starts with `tester`), or when the stage
+ touches a security surface. A PLAN without an `## Invariants` section SHALL keep today's rule: the
+@@ -453,7 +496,12 @@ review-restructure DEC-6, D-3).
+ 
+ ### Requirement: A challenge or check result ends in one line
+ The report of a tester, a reviewer and the verifier SHALL end in one result line, so that a script
+-can read what a round found. The worker SHALL write it with `accepted=-`; the lead SHALL write it
++can read what a round found.
++
++#### Scenario: Result line, further rules
++- **WHEN** a result is written
++- **THEN** these rules hold
++- **AND** The worker SHALL write it with `accepted=-`; the lead SHALL write it
+ again under a `Results` heading in the stage's pull request with the number accepted. A grouped
+ run SHALL write one line per lens id. The lead's line MAY carry `critical=<n>`, the accepted
+ Criticals; when it is absent, `accepted` SHALL be read as Criticals, since the floor accepts only
+@@ -503,7 +551,12 @@ result: stage=<s> role=late source=<checker|tester|ci|after-merge> lens=<correct
+ - **THEN** the lead returns it as incomplete and re-runs no gate
+ 
+ ### Requirement: The lead stays small
+-One session SHALL deliver one stage. The lead SHALL apply no chore itself: every finding SHALL be
++One session SHALL deliver one stage.
++
++#### Scenario: Small lead, further rules
++- **WHEN** a session runs
++- **THEN** these rules hold
++- **AND** The lead SHALL apply no chore itself: every finding SHALL be
+ a fixer brief, with no light chore and no `lead-fixed` path (DEC-3, D-6). The lead SHALL read a
+ worker's report, `git diff --stat` and the gate verdict line, and nothing else of a stage: no code
+ file of the diff, no spot-check of the files a report names and no gate log, the reviewers and the
+@@ -548,7 +601,12 @@ exploring subagent (DEC-3, DEC-7, DEC-13, D-6, D-8).
+ 
+ ### Requirement: A pull request is watched and merged by one command
+ The Merge step SHALL hand the wait to one background command, awaited by its completion notice only
+-and stated once, in `epic-delivery`'s stage loop. Under `merge-on: ci` the command SHALL, in this
++and stated once, in `epic-delivery`'s stage loop.
++
++#### Scenario: Merge command, further rules
++- **WHEN** a pull request is watched
++- **THEN** these rules hold
++- **AND** Under `merge-on: ci` the command SHALL, in this
+ order: read the head commit of the pull request; wait for every workflow run of that commit; wait
+ for the pull request's checks; confirm that the commit has at least one run and that every run ended
+ in success, skipped or neutral; confirm that the pull request lists at least one check and that
+@@ -618,7 +676,12 @@ before the hand-over note, the note re-committed as the last commit, and the com
+ - **THEN** the fix is committed, the hand-over note is re-committed as the last commit, and the command runs again
+ 
+ ### Requirement: An epic session starts from a gated PLAN
+-An epic session SHALL start from a PLAN that is already gated and SHALL plan nothing. The Sessions
++An epic session SHALL start from a PLAN that is already gated and SHALL plan nothing.
++
++#### Scenario: Gated start, further rules
++- **WHEN** an epic session starts
++- **THEN** these rules hold
++- **AND** The Sessions
+ table SHALL NOT list "the PLAN finished and gated" as epic-session output, and the Planner row of
+ the team SHALL read "Shaping only (an `epic-planner` session)". The `ready` phase of the delivery
+ workflow SHALL stay and SHALL check that the PLAN arrived gated; the `apply` phase SHALL NOT list
+@@ -650,7 +713,12 @@ severity any lens gave it (issue #145).
+ The adversarial tester's brief SHALL take the adversary stance of `test-strategy` (`ROB`, `RSK`)
+ and SHALL name its methods by pointing to the `cosmic-python` testing checklist: property-based
+ tests and stateful tests with Hypothesis, and Schemathesis where the project has an OpenAPI
+-contract. The tester SHALL state one property per invariant in the PLAN's `## Invariants`
++contract.
++
++#### Scenario: Methods, further rules
++- **WHEN** the tester works
++- **THEN** these rules hold
++- **AND** The tester SHALL state one property per invariant in the PLAN's `## Invariants`
+ section, or per error-matrix row of the stage where the PLAN has none. (stage 2) For each invariant it SHALL
+ name the existing test and assert that already proves it, or write the missing test, in the
+ feature file of the capability, and SHALL write a test only where none proves it (testing checklist,
+@@ -704,7 +772,12 @@ The archive procedure of `spec-stewardship` SHALL end with one line that asks th
+ ### Requirement: One session runs one stage
+ The lead SHALL write `openspec/changes/<id>/handover.md` as the last commit of each stage's pull
+ request, after the check and before the merge command, with five headings and nothing else: Done,
+-Decided since the PLAN (the `D-n` ids only), Open, Next and Prompt, last. It SHALL point to
++Decided since the PLAN (the `D-n` ids only), Open, Next and Prompt, last.
++
++#### Scenario: One stage, further rules
++- **WHEN** a stage ends
++- **THEN** these rules hold
++- **AND** It SHALL point to
+ `design.md` and SHALL NOT copy decisions from it. The template SHALL live once, as
+ `skills/epic-delivery/assets/templates/handover.md`. After the merge command the lead SHALL write
+ one line, "stage n merged; start a fresh session: <Prompt>", and end its turn; it SHALL offer no
+@@ -733,7 +806,12 @@ session (flow-delivery DEC-3, D-4; stage-sessions DEC-1, D-4, INV-3).
+ ### Requirement: The lead holds the grant by default and building asks nothing
+ In building the lead SHALL hold, by default, the developer's grant to commit, push, open the pull
+ request and merge for the EPIC, within the repository's merge policy (`merge-on: local-gates` when
+-the repository names none, DEC-4) and the grant's existing limits. The developer MAY withdraw it for
++the repository names none, DEC-4) and the grant's existing limits.
++
++#### Scenario: Grant, further rules
++- **WHEN** building runs
++- **THEN** these rules hold
++- **AND** The developer MAY withdraw it for
+ one named EPIC. The lead SHALL ask the developer only for a scope change or a breaking change to a
+ public interface. Every other choice SHALL take the PLAN's recommendation, or the lead's where the
+ PLAN has none, recorded as a `D-n` with its undo under `## Delivery decisions` in `evidence/decisions-log.md`. A stage that cannot
+@@ -771,7 +849,12 @@ stage-sessions DEC-4; lean-shaping-planning DEC-6; D-5).
+ consecutive tasks marked `· small <n>` to one builder in sequence while the sum of their `n` (the
+ estimated added lines outside tests and docs) stays within the workflow file's
+ `small_stage.max_added_lines`, and SHALL give the stage's riskiest task and every
+-unmarked task its own builder; a bundle that would pass the limit SHALL be split. The builder SHALL
++unmarked task its own builder; a bundle that would pass the limit SHALL be split.
++
++#### Scenario: Briefs, further rules
++- **WHEN** a task is briefed
++- **THEN** these rules hold
++- **AND** The builder SHALL
+ write one report section per task (DEC-5, D-9). A brief that runs past `task_target_minutes` or
+ `task_target_tool_calls` of `guardrails/assets/session-thresholds.json` SHALL be noted under Open in
+ the hand-over note; nothing SHALL stop the builder mid-run (flow-delivery DEC-6, D-6).
+@@ -813,7 +896,12 @@ start an EPIC session (flow-delivery DEC-7, D-7).
+ 
+ ### Requirement: Gates and tests print a verdict, not a log
+ Every gate or test an agent runs SHALL go through `skills/epic-delivery/scripts/quiet-gate.sh <log>
+-<cmd...>` or an equivalent project wrapper (`make validate-quiet`, the task gate). The wrapper SHALL
++<cmd...>` or an equivalent project wrapper (`make validate-quiet`, the task gate).
++
++#### Scenario: Verdict, further rules
++- **WHEN** a gate runs
++- **THEN** these rules hold
++- **AND** The wrapper SHALL
+ write the whole output to `<log>`, SHALL print at most 25 lines to its caller, stdout and stderr
+ together, namely `PASS|FAIL <cmd> @<sha7> log:<path>` plus, on FAIL, at most 20 failure lines (the
+ lines that match a failure pattern, and the last 20 lines of the log when none matches), and SHALL
+@@ -859,7 +947,12 @@ to read one; the lead's context SHALL receive the verdict line only (DEC-11, D-1
+ Each EPIC SHALL be delivered from its first stage to its archive on its own branch, named by
+ `meaningfy-git-workflow`, in its own worktree, started from `develop` once its PLAN is there and its
+ `Starts after:` is met; every stage's pull request SHALL come from that branch, and EPICs whose turn
+-has come MAY run in parallel. Prepare SHALL first confirm the session is on the branch the hand-over
++has come MAY run in parallel.
++
++#### Scenario: Branch, further rules
++- **WHEN** an EPIC starts
++- **THEN** these rules hold
++- **AND** Prepare SHALL first confirm the session is on the branch the hand-over
+ note names. A stage after the first SHALL start by fast-forwarding the branch to `develop`, rebasing
+ when that refuses, and starting the branch afresh from `develop` in a repository that squashes. The
+ assessment session SHALL delete only the branches and worktrees of archived EPICs (initiative-flow
+@@ -1053,7 +1146,12 @@ drift: the lines go to the PR body and the close report as follow-ups, and the E
+ ### Requirement: In a Critical project the tester reports surviving mutants
+ In a project whose tier is Critical, from LARGE up, the adversarial tester SHALL run
+ `make mutate-changed` in its run right after the riskiest task, on that task's commit range; a MEDIUM
+-EPIC SHALL get the run only by a recorded `D-n`. Its report SHALL hold the run's count line, or
++EPIC SHALL get the run only by a recorded `D-n`.
++
++#### Scenario: Mutants, further rules
++- **WHEN** the tester runs
++- **THEN** these rules hold
++- **AND** Its report SHALL hold the run's count line, or
+ `mutation: no` with the reason when the run did not take place or failed, and SHALL say why when
+ mutants stayed undecided, changed files were untested, or no mutant was killed or survived. It SHALL hold one row per survivor the
+ target prints, each ending as killed (the name of the new test the tester wrote), equivalent (a
