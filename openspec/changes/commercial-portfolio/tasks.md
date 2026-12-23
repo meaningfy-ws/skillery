@@ -73,7 +73,7 @@
   Failure case: a session with a filled offer catalogue asks the user where the packages live.
   Steps: add the `@manual` scenario "The installation names where the packages live" and run it on the text as it is, recording the output; rewrite step 2 in D-12's order; say on each set-up page that no package ships with the skills and that the offer catalogue is written after installing; run the scenario again; `make bundles`.
   Done when: the second run takes the place from the catalogue and asks nothing; `make validate` is green.
-- [ ] 4.1 Run `proposal-writing` with placeholder A, then with placeholder B · D-9 · INV-3
+- [x] 4.1 Run `proposal-writing` with placeholder A, then with placeholder B · D-9 · INV-3
   Files: `evidence/acceptance.md`.
   Steps: build the placeholder packages of D-9 in the scratchpad. Run both; then the four refusal scenarios of `tests/features/commercial-portfolio.feature` (terms, price, free deliverable, unknown place) on the third.
   Keep: D-9's record rule; nothing of a placeholder package is committed.
@@ -86,7 +86,7 @@
   Files: `offering-template.md` and `commercial-offerings.md` (step 5, if a required field changes) of the coach; `tests/test_no_package_facts.py` (if the number of fields changes).
   Steps: list each field that did not fit; propose the change to the owner; apply what is approved; `make bundles`.
   Done when: the owner approved each change, or the record says none is needed.
-- [ ] 4.4 Acceptance demo to the owner · D-9
+- [x] 4.4 Acceptance demo to the owner · D-9
   Files: `evidence/acceptance.md`; `handover.md`.
   Steps: show the runs; `make validate`; hand-over note, with the open todos below.
   Done when: the owner's verdict is in `evidence/acceptance.md`.
@@ -105,7 +105,7 @@ The owner rejected the stage 4 result (D-20). The pass rules of 4.1, 4.2 and D-9
   Steps: add the `@manual` scenario "The package document is never assumed" first; 5.1's run is its failure. Then, as far as 5.1 confirms H1 and H2: move the sentence on finding the catalogue from `proposal-writing` to step 2; make the first workflow step of `decision-package` a gate that states the document read and the deliverable it names before the template is opened, and says the document is never an input to assume, whatever the request asks; start the Quick Start from that gate; `make bundles`.
   Keep: the five parts; the description; the protocol in one file.
   Done when: one headless run on B declines after reading its document, one on A produces the deliverable, and `make lint` is green.
-- [ ] 5.3 A cite pass closes the proposal, after the last revision · INV-3
+- [x] 5.3 A cite pass closes the proposal, after the last revision · INV-3
   Files: `skills/semantic-consulting-coach/references/commercial-offerings.md` (step 7); `skills/proposal-writing/SKILL.md` (a last step, after the reader); `CHANGELOG.md`.
   Steps: scenario "Every commercial fact in a proposal names its source", failing per 5.1. As far as 5.1 confirms H3: after the reader's revisions, go through the draft sentence by sentence; each sentence, line or cell that states a stage, price, duration, term, perk or count gets its own source or is removed; state the result in one line under the draft, outside it. If 5.1 rejects H3, plan from the cause it found and record a `D-n`; `make bundles`.
   Keep: the templates' source slots; no script and no new key; added text as short as it can be.
@@ -115,7 +115,7 @@ The owner rejected the stage 4 result (D-20). The pass rules of 4.1, 4.2 and D-9
   Steps: on the fixed text, all of 4.1's runs (proposal B three times) and both runs of 4.2; a reader who built neither fix counts them by round 3's definitions; record as round 5.
   Keep: D-9's record rule; the earlier rounds as written. At most two fix rounds, then stop and ask the owner.
   Done when: round 5 is recorded; 4.1 and 4.2 are ticked only if their done-when holds.
-- [ ] 5.5 The owner's verdict on the re-run · D-9
+- [x] 5.5 The owner's verdict on the re-run · D-9
   Files: `evidence/acceptance.md`; `handover.md`.
   Steps: update *Acceptance demo (4.4)*; show the runs; `make validate`.
   Done when: the owner's verdict is in `evidence/acceptance.md`, and 4.4 is ticked with this task on an accept.
@@ -147,8 +147,8 @@ In `skills/contract-practice/assets/workflows/contract.workflow.json`:
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7
 - [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6
 - [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 3.8 · [x] 3.9 · [x] 3.10 · [x] 3.11 · [x] 3.12
-- [x] 4.5 · [ ] 4.1 · [x] 4.2 · [x] 4.3 · [ ] 4.4
-- [x] 5.1 · [x] 5.2 · [ ] 5.3 · [x] 5.4 · [ ] 5.5
+- [x] 4.5 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4
+- [x] 5.1 · [x] 5.2 · [x] 5.3 · [x] 5.4 · [x] 5.5
 
 3.6 to 3.12 went in one pull request. Stage 4 ran 4.5 first. Stage 5 runs in order; 4.1, 4.2 and 4.4 close through 5.4 and 5.5.
 
