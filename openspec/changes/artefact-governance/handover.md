@@ -1,12 +1,12 @@
-# Hand-over: artefact-governance, after the acceptance report
+# Hand-over: artefact-governance, accepted
 
 ## Done
 
-All six build stages (PRs #878, #882, #886, #893, #896, #898). The acceptance report is in `evidence/acceptance-report.md`, in the close PR `docs: artefact-governance acceptance report`.
+All six build stages (PRs #878, #882, #886, #893, #896, #898). Accepted on 2026-12-23 (`evidence/acceptance.md`); the close PR is #900.
 
 ## Decided since the PLAN
 
-D-11 to D-20 (evidence/decisions-log.md, Delivery decisions).
+D-11 to D-21 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 
@@ -14,8 +14,8 @@ none
 
 ## Next
 
-The owner answers the close PR: `accept artefact-governance` or `reject artefact-governance: <what is wrong>`. On accept: `evidence/acceptance.md`, merge the close PR, docs stage, archive, close-out. On reject: log it and plan a fix stage. Read first: evidence/acceptance-report.md, epic-delivery stage-loop.md "The close".
+Docs owed (`evidence/docs-owed.md`), then the archive of the change in one PR. Read first: epic-delivery stage-loop.md "The close".
 
 ## Prompt
 
-On feature/artefact-governance: start on sonnet. Act as the roadmap lead. Take the owner's answer to the close PR of openspec/changes/artefact-governance from handover.md and carry out the close.
+On feature/artefact-governance: start on sonnet. Act as the roadmap lead. Archive openspec/changes/artefact-governance as handover.md says.
