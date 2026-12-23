@@ -49,7 +49,7 @@ a root folder.
   Steps: tests first: `check-all` fails on a finding at every tier; a lighter style renders D-3's
   line.
   Keep: `CHECKS`, `ADVISORY`. Done when: the tests pass.
-- [ ] 2.4 Run the check in CI · D-5 · small 6
+- [x] 2.4 Run the check in CI · D-5 · small 6
   Files: `project-setup/assets/templates/ci/{ci,ci-doc-only}.yaml.tmpl`
   Steps: one `make check-style` step in the light job of each.
   Keep: other steps. Done when: the template tests pass.

@@ -474,6 +474,13 @@ def test_ci_templates_build_and_upload_nothing(path):
     assert "upload-artifact" not in text and "sonar" not in text and "coverage.xml" not in text
 
 
+@pytest.mark.parametrize(("path", "job"), [(CI_CODE, "lint"), (CI_DOC_ONLY, "spec")])
+def test_ci_light_job_checks_the_style_once(path, job):  # development-styles 2.4, D-5
+    jobs = yaml.safe_load(_text(path).replace("<<", "").replace(">>", ""))["jobs"]
+    assert [step.get("run") for step in jobs[job]["steps"]].count("make check-style") == 1
+    assert _ci_runs(path).count("make check-style") == 1
+
+
 TIERS_TSV = ROOT / "skills/assurance-profile/assets/tiers.tsv"
 
 
@@ -2365,6 +2372,13 @@ def test_style_check_installed(tmp_path, extra):  # D-5
     assert (tmp_path / STYLE_CHECK).read_bytes() == (TPL / "quality/check_style.py").read_bytes()
     assert (tmp_path / STYLE_GATE).read_bytes() == (STYLE_DATA / "gate.tsv").read_bytes()
     assert _record(tmp_path)["style"] == "engineered"
+
+
+@needs_make
+def test_doc_only_scaffold_runs_the_ci_style_step(tmp_path):  # development-styles 2.4, D-5
+    assert _assure(tmp_path, "-a", "doc-only").returncode == 0
+    done = _make_in(tmp_path, dict(os.environ), "check-style")
+    assert done.returncode == 0, done.stdout + done.stderr
 
 
 @needs_bash
