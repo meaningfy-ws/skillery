@@ -11,7 +11,7 @@ D-9 to D-17 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md D-1, D-3, D-4, D-5 and Invariants,
+Stage 2, task 2.1. Read first: tasks.md §2, design.md (Decisions and Invariants),
 specs/development-styles/spec.md, D-17 (what stage 1 left for later stages).
 
 ## Prompt
