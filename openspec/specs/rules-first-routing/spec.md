@@ -102,8 +102,8 @@ its report that the block is missing.
 - **THEN** the output is 4 rule lines, one per rule with its id and text, and no playbook paragraph
 
 ### Requirement: The lead briefs the rules to other subagents
-For every other subagent, and for a task of another activity or context than the role's, the lead SHALL
-run it and paste its output into the brief under a `Rules`
+For a subagent whose role has no activity in the role inventory, and for a task of another activity or context than the role's, the lead SHALL
+run `load --brief --activity <a>` and paste its output into the brief under a `Rules`
 heading. A subagent SHALL NOT run `load` and its agent
 body SHALL NOT say "load the rulebook"; the rules it follows are those given at its start or in its brief.
 

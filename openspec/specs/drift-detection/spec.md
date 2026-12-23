@@ -337,7 +337,7 @@ other tool call SHALL be allowed on an engine error.
 - **THEN** the call is allowed
 
 ### Requirement: An old or missing Node
-When the installed Node is too old to run the engine, the launcher SHALL apply the same rule and
+When the installed Node is too old to run the engine, the launcher SHALL apply the rule of *Fail closed on guarded actions only* and
 name Node 23.6 or later. When Node is missing no
 hook can run; the person SHALL be told at session start (design D-7, DEC-16).
 

@@ -9,6 +9,7 @@
 
 2026-12-23 · D-25 · **owner's answer** (amends D-2): a split of a long list sentence may also repeat the words before the list, plus the few words needed to keep the rule the same (a count, a missing `SHALL`); each case is a `reworded` row with both texts, read by the owner in stage 1's pull request
 2026-12-23 · D-26 · the stage 1 shortening tasks are committed as batches, not one commit per task, because parallel builders share one table · undo: none needed
+2026-12-23 · D-27 · stage 1 review: five Criticals accepted (a split left "the requirement *…*", "neither", "the same rule", "it"/"every other subagent" or "otherwise" pointing at nothing or at the wrong rule); two Warnings re-labelled Critical because DEC-10 forbids a rule change (the GitNexus lead-only rule read as variant-only; "exit 0 otherwise" lost its condition). Each is fixed by naming what was pointed at, as a `reworded` row. The other Warnings stay under the floor: "that profile" (`sales-method-ownership`), "the list" and "that item" (`merge-policy`), "That file" and "in its place" (`epic-delivery`), the ride-along exemption stated twice (`source-changes`), and the guard keying `reworded` rows by `old` alone (the guard goes in task 7.5; a separate check found every reworded text in its spec) · undo: revert the fix commit
 
 ## Shaping and planning
 

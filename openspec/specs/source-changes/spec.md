@@ -277,7 +277,7 @@ table or a page.
 
 ### Requirement: The fit check refuses a kind it cannot read
 A kind that is missing or none of architecture, modelling, development and general SHALL exit 2, a
-comment never being read as one; otherwise it SHALL print nothing and exit 0 (DEC-6).
+comment never being read as one; for a readable kind with no failed file, it SHALL print nothing and exit 0 (DEC-6).
 
 #### Scenario: A kind that cannot be read
 - **WHEN** `## Kind` holds a comment over two lines and then `development`, and in a second case `developmnt`

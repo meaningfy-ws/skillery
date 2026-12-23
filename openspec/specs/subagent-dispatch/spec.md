@@ -70,7 +70,7 @@ the one measured under 40 k tokens at start (D-3).
 When the exact-name variant is selected, builder and fixer SHALL name the six Serena essentials `serena.get_symbols_overview`, `find_symbol`,
 `find_referencing_symbols`, `replace_symbol_body`, `insert_after_symbol`, `get_diagnostics_for_file` and
 `ast-grep.find_code`;
-reviewers the Serena read tools and `get_diagnostics_for_file` only. GitNexus tools SHALL be on the lead only. `ToolSearch` stays
+reviewers the Serena read tools and `get_diagnostics_for_file` only. For every subagent, GitNexus tools SHALL be on the lead only. `ToolSearch` stays
 for the rare tool outside the list.
 
 #### Scenario: A reviewer's tool list
@@ -326,8 +326,8 @@ reader, a fresh subagent.
 - **THEN** it finds it in `guardrails`, in `references/adversarial-reader.md`
 
 ### Requirement: The reader's brief states every part a brief asks for
-The brief SHALL state every part the requirement *A subagent starts
-fresh from a brief* asks for, among them: the goal and why (to read the draft in a role and try to break it,
+The brief SHALL state every part the requirement *A brief states what
+the subagent needs* asks for, among them: the goal and why (to read the draft in a role and try to break it,
 so the author can fix it before the recipient reads it, with one line about who receives the
 piece); and the draft as a path.
 
@@ -336,7 +336,7 @@ piece); and the draft as a path.
 - **THEN** it states the goal and why, and names the draft as a path
 
 ### Requirement: The reader's brief also states what is decided, the no-gos and the report
-The brief SHALL state every part the requirement *A subagent starts fresh from a brief* asks for, also:
+The brief SHALL state every part the requirement *A brief states what the subagent needs* asks for, also:
 what is already decided (the criteria and the Review profile they
 were stated from, the attack list its owning skill supplies, and, at a second read, the points
 already open with the owner, or "none"); the no-gos (no rewrite, no proposed wording, no verdict);

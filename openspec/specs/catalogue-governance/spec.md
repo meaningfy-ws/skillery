@@ -396,7 +396,7 @@ edit", "before every commit" or "per lens".
 - **THEN** it runs the impact check once before its first edit and the change check once before its commit, and brings a HIGH or CRITICAL result to the developer
 
 ### Requirement: Builders take the impact result and the re-index keeps the block
-The implementer and the reviewer SHALL run neither and
+The implementer and the reviewer SHALL run neither the impact check nor the change check and
 SHALL take the impact result from the brief; a HIGH or CRITICAL impact result SHALL reach the
 developer through the lead before the brief. The repository SHALL re-index with
 `npx gitnexus analyze --skip-agents-md` so that the edited block stays, and the template's re-index

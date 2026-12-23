@@ -292,7 +292,7 @@ under `Raises:` in a port method's docstring appears in no `pytest.raises` of th
 
 ### Requirement: The port contract check's exit codes and tier settings
 It SHALL
-print nothing and exit 0 otherwise, and exit 2 when a path cannot be read or parsed. The assurance
+print nothing and exit 0 when it has no finding, and exit 2 when a path cannot be read or parsed. The assurance
 profile SHALL list the target as off in Script, advisory in Standard and enforced in Critical
 (port-contract-tests DEC-2 to DEC-6).
 
