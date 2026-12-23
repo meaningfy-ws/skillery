@@ -2010,6 +2010,33 @@ def test_docs_workflow_installs_before_it_builds():
 
 
 @needs_bash
+def test_descriptor_runs_the_copy_step(tmp_path):
+    _scaffold_with(tmp_path)
+    table = tmp_path / ARCH_MODULE / "examples/use-cases.csv"  # not scaffolded: the project adds it
+    table.write_text("id,title,status,file\nUC-W1,Order,present,architecture/use-cases/place-order/spec.md\n",
+                     encoding="utf-8")
+    use_case = tmp_path / "architecture/use-cases/place-order/spec.md"
+    use_case.parent.mkdir(parents=True)
+    use_case.write_text("# UC-W1 Place an order\n", encoding="utf-8")
+
+    descriptor = yaml.safe_load(_text(tmp_path / "docs/antora.yml"))
+    collector = descriptor["ext"]["collector"]
+    done = subprocess.run(collector["run"]["command"], shell=True, cwd=tmp_path, capture_output=True, text=True)
+
+    assert done.returncode == 0, done.stderr
+    assert descriptor["nav"][0] == "modules/ROOT/nav.adoc"
+    staged = tmp_path / collector["scan"]["dir"]
+    assert all((tmp_path / "docs" / entry).is_file() or (staged / entry).is_file() for entry in descriptor["nav"])
+    assert (staged / "modules/architecture/pages/use-cases/place-order.adoc").read_bytes() == use_case.read_bytes()
+
+
+@needs_bash
+def test_scaffold_without_docs_has_no_copy_step(tmp_path):
+    _scaffold_with(tmp_path, "--no-docs")
+    assert not (tmp_path / "docs/stage_use_cases.py").exists()
+
+
+@needs_bash
 def test_scaffold_ships_the_included_tables(tmp_path):
     _scaffold(tmp_path)
     module = tmp_path / ARCH_MODULE

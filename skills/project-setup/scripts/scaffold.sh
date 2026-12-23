@@ -612,6 +612,7 @@ if [[ "$WITH_DOCS" -eq 1 ]]; then
   render "$TPL/docs/antora-playbook.yml.tmpl"       "$TARGET/docs/antora-playbook.yml"
   render "$TPL/docs/antora-playbook.local.yml.tmpl" "$TARGET/docs/antora-playbook.local.yml"
   render "$TPL/docs/antora.yml.tmpl"                "$TARGET/docs/antora.yml"
+  render "$TPL/docs/stage_use_cases.py"             "$TARGET/docs/stage_use_cases.py"
   render "$TPL/docs/package.json.tmpl"              "$TARGET/docs/package.json"
   while IFS= read -r f; do
     rel="${f#"$TPL"/docs/}"; render "$f" "$TARGET/docs/$rel"

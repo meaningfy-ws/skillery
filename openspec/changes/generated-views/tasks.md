@@ -74,7 +74,7 @@ so there are no `impact` lines.
   Files: `QT/docs/antora-playbook.yml.tmpl`, `QT/ci/docs.yaml.tmpl`, `TPT`
   Steps: `test_playbook_requires_the_collector`; `test_docs_workflow_installs_before_it_builds`: among
   the job's `run` steps `make install-antora` stands before `make build-docs`.
-- [ ] 2.4 Run the copy step from the descriptor · D-7 · DEC-2 · small 9
+- [x] 2.4 Run the copy step from the descriptor · D-7 · DEC-2 · small 9
   Files: `QT/docs/antora.yml.tmpl`, `SC`, `TPT`
   Steps: `test_descriptor_runs_the_copy_step`: a scaffold with one use case row and file; run the
   command its `docs/antora.yml` holds, in the project's root; each `nav` entry exists under `docs/` or
