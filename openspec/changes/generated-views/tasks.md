@@ -15,23 +15,23 @@ so there are no `impact` lines.
 
 ## 1. The generated import contracts
 
-- [ ] 1.1 Render the contracts from the rows · D-1 · D-2 · DEC-4 · small 95
+- [x] 1.1 Render the contracts from the rows · D-1 · D-2 · DEC-4 · small 95
   Relies on: SRC "Planned beside present"
   Files: `QT/quality/derive_importlinter.py`, `TD`
   Steps: `test_render_whole_text` compares CASES' table and text; `test_domain_ban_is_whole`: the
   modules equal those of `QT/root/dot-importlinter.tmpl`; `test_render_ignores_row_order`;
   `test_layers_line_names_each_kept_row_once` (INV-2).
   Done when: also `check_contracts.py` exits 0 on the text.
-- [ ] 1.2 Refuse bad rows · D-3 · small 35
+- [x] 1.2 Refuse bad rows · D-3 · small 35
   Files: `QT/quality/derive_importlinter.py`, `TD`
   Steps: `test_bad_rows`, one case per row of CASES, *Input errors*, asserts id and field;
   `test_accepted_rows`: an empty `package`, two present rows on one, a `depends_on` on a draft row.
-- [ ] 1.3 Write and check the file · D-4 · DEC-5 · small 55
+- [x] 1.3 Write and check the file · D-4 · DEC-5 · small 55
   Files: `QT/quality/derive_importlinter.py`, `TD`
   Steps: `test_modes`, one case per cell of D-4's table and one for `--if-generated` on a file with the
   marker: exit code, line, the file's bytes before and after;
   `test_check_passes_only_on_the_rendered_text` (INV-1); `test_hand_written_file_is_kept` (INV-4).
-- [ ] 1.4 Wire the targets and the scaffold · D-5 · DEC-5 · small 9
+- [x] 1.4 Wire the targets and the scaffold · D-5 · DEC-5 · small 9
   Files: `MK`, `SC`, `TPT`
   Steps: in a product scaffold with a stub `uv` that prints its arguments,
   `test_check_architecture_reads_the_table`: after `make architecture-derive OVERWRITE=1` the check
@@ -39,12 +39,12 @@ so there are no `impact` lines.
   stale line and never prints `lint-imports`. `test_only_overwrite_1_replaces_a_hand_written_file`:
   `OVERWRITE` unset, `0`, `no`, and `yes` from the environment: exit not 0, the file unchanged.
   `test_derive_is_silent_without_rows`. `test_library_holds_the_script`.
-- [ ] 1.5 Prove the contracts with import-linter · D-1 · D-2 · D-8 · DEC-7 · DEC-8 · small 1
+- [x] 1.5 Prove the contracts with import-linter · D-1 · D-2 · D-8 · DEC-7 · DEC-8 · small 1
   Files: `TD`, `requirements-quality.txt`, `.github/workflows/validate.yml`
   Steps: `import-linter==2.16` in both files; `test_contracts_on_a_scaffold`, the 33 cases of CASES,
   each with `make architecture-derive OVERWRITE=1` and `make check-architecture`, D-8's stub `uv`.
   Done when: also none is skipped.
-- [ ] 1.6 Derive after the archive flip · D-5 · DEC-6 · small 2
+- [x] 1.6 Derive after the archive flip · D-5 · DEC-6 · small 2
   Relies on: SRC "`make records-flip CHANGE=<id>`"
   Files: `MK`, `TPT`
   Steps: `test_records_flip_derives`: C-1 present, C-2 planned by `add-billing`, the file derived, the
