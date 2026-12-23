@@ -93,7 +93,7 @@ Impact by grep (GitNexus holds no function of this package): `view` ← `render`
 - [x] 2.8 Remove the Markdown renderer and its units · D-8 · D-9 · DEC-8 · DEC-9 · small 0
   Files: `D` (`render`, `units`, `_UNITS`, `_cell`, `_ids`, `_epic_link`), `T`, `P`
   Steps: the tests D-9 names go or move; no name of `D` is left unused.
-- [ ] 2.9 Name one page in the build files · D-7 · DEC-9 · small 0
+- [x] 2.9 Name one page in the build files · D-7 · DEC-9 · small 0
   Files: `.gitattributes`, `Makefile` (comment), `pyproject.toml` (description)
 - [ ] 2.10 Tell the users · D-7 · D-11 · RISK-3 · RISK-4 · DEC-9 · small 0
   Files: `tools/roadmap/README.md`, `CHANGELOG.md`, `tests/manual/roadmap-page.feature` (copied from
