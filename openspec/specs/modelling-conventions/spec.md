@@ -17,14 +17,18 @@ The catalogue SHALL provide a `modelling-conventions` skill in the `meaningfy-ar
 owns representation-agnostic modelling best-practice: naming discipline, anti-patterns, and the
 editor-guiding guardrails a modeller follows while working. It SHALL be authored as a reuse layer —
 declared as a `related_skills` dependency by `conceptual-modelling` and `linkml-engineering` — in the
-same way `cosmic-python` is reused by the build skills. It SHALL NOT contain representation-specific
-mechanics (LinkML syntax, UML profiles, OWL axioms); those belong to the consuming skills.
+same way `cosmic-python` is reused by the build skills.
 
 #### Scenario: A modelling skill needs generic conventions
 
 - **WHEN** `conceptual-modelling` or `linkml-engineering` needs naming, anti-pattern, or guardrail
   guidance
 - **THEN** it references `modelling-conventions` and does not restate that guidance inline
+
+### Requirement: modelling-conventions holds no representation-specific mechanics
+
+It SHALL NOT contain representation-specific
+mechanics (LinkML syntax, UML profiles, OWL axioms); those belong to the consuming skills.
 
 #### Scenario: Representation-specific detail is proposed for the shared skill
 
@@ -73,6 +77,12 @@ no committed per-CLI copy), and its body SHALL stay CLI-agnostic.
 where consistency lives: each aggregate has one root that owns its invariants, a value object has
 no identity of its own, and an invariant across two aggregates is not a model rule. It SHALL name
 no annotation syntax and no rung of the constraint ladder, which `linkml-engineering` owns.
+
+#### Scenario: The principle has one home
+- **WHEN** the skills under `skills/` are searched for "where consistency lives"
+- **THEN** only `modelling-conventions/SKILL.md` states it
+
+### Requirement: The elicit step asks where consistency lives
 `conceptual-modelling`'s elicit step SHALL ask the developer for the aggregates, their roots and
 value objects, and each aggregate's invariants with an example that holds and one that breaks,
 citing this principle rather than restating it (`model-behaviour` DEC-2, DEC-6).
@@ -80,7 +90,3 @@ citing this principle rather than restating it (`model-behaviour` DEC-2, DEC-6).
 #### Scenario: Modelling an ordering domain
 - **WHEN** an agent models `Order`, `OrderLine`, `Address` and `Customer` with the developer
 - **THEN** it asks which class is the aggregate root, treats `Address` as a value object, and asks for at least one invariant with an example that holds and one that breaks
-
-#### Scenario: The principle has one home
-- **WHEN** the skills under `skills/` are searched for "where consistency lives"
-- **THEN** only `modelling-conventions/SKILL.md` states it

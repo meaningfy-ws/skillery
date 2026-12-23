@@ -92,17 +92,7 @@ or `file:///` links.
 work, and `07 Perso/YYYY-MM-DD Name/` for personal projects, where every note carries `private: true`
 and `memory` is never set. It SHALL define one project-folder shape for both homes: the five standing
 files at the folder root; every other note in an `artefacts/` subfolder, created when the first
-artefact is filed; binaries in `vault-files/<project folder>/`, never in `artefacts/`. It SHALL define
-one resolution rule: a project name is matched against both homes; one match is used; several matches
-or a vague name are listed and the owner chooses; no match writes nothing and offers
-`vault-project new`. Every other `vault-*` skill SHALL cite these rules and SHALL NOT name a project
-home path on its own. A deployed agent's run notes SHALL go in `04 Daily/<agent>/`, never in the
-project that builds the agent.
-
-#### Scenario: A personal project is resolved
-
-- **WHEN** a skill is asked to work on a project that exists only in `07 Perso/`
-- **THEN** it resolves that project by the rule in `vault-conventions` and does not report "no project"
+artefact is filed; binaries in `vault-files/<project folder>/`, never in `artefacts/`.
 
 #### Scenario: An artefact is filed into a project
 
@@ -110,30 +100,67 @@ project that builds the agent.
 - **THEN** `artefacts/` is created and the note goes there, and the project root keeps only its
   standing files
 
+### Requirement: vault-conventions resolves a project name by one rule
+
+It SHALL define one resolution rule: a project name is matched against both homes; one match is used;
+several matches or a vague name are listed and the owner chooses; no match writes nothing and offers
+`vault-project new`. Every other `vault-*` skill SHALL cite these rules and SHALL NOT name a project
+home path on its own.
+
+#### Scenario: A personal project is resolved
+
+- **WHEN** a skill is asked to work on a project that exists only in `07 Perso/`
+- **THEN** it resolves that project by the rule in `vault-conventions` and does not report "no project"
+
 #### Scenario: A home path is restated
 
 - **WHEN** a `vault-*` skill other than `vault-conventions` is checked for the literal `01 Projects/`
   or `07 Perso/` in a rule that locates projects
 - **THEN** none is found, and the skill cites `vault-conventions` instead
 
+### Requirement: A deployed agent's run notes have their own folder
+
+A deployed agent's run notes SHALL go in `04 Daily/<agent>/`, never in the project that builds the
+agent.
+
+#### Scenario: An agent files its run notes
+
+- **WHEN** a deployed agent writes its run notes
+- **THEN** they go in `04 Daily/<agent>/` and not in the project that builds the agent
+
 ### Requirement: Moving and deleting at the owner's request follow one procedure
 
 `vault-conventions` SHALL own the one procedure for moving, renaming and deleting notes and folders,
 cited by every skill that moves or deletes. An agent SHALL act only when the owner asks in the session
 and names the notes or identifies them unambiguously, or when an invoking skill's written plan was
-approved. It SHALL never act on its own initiative. Before acting, it SHALL list every path with the
-destination of each move, report the inbound wikilinks of every note it will delete, and say when a
-`memory: common` note leaves a shared folder. A move SHALL use the Obsidian CLI when it answers;
-otherwise it SHALL be a file move, made only after checking that no other note in the vault has the
-same name. A delete SHALL move the note to the vault's `.trash/`. A permanent delete SHALL happen only
-when the owner asks for it explicitly. `vault-files/_shared/` SHALL change only by a person. When the
-session's tools cannot act, the agent SHALL say so in one line and list the exact paths.
+approved. It SHALL never act on its own initiative.
 
 #### Scenario: The owner asks to delete two named notes
 
 - **WHEN** the owner asks in the session to delete two named notes, one of which has inbound links
 - **THEN** the agent lists both paths and the linking notes, moves both notes to `.trash/`, and
   deletes nothing permanently
+
+#### Scenario: No owner request
+
+- **WHEN** an agent finds a note it judges to be a duplicate, and the owner has not asked
+- **THEN** it moves and deletes nothing, and proposes the change through `vault-tidy` or a staged note
+
+### Requirement: An agent lists the effects before acting
+
+Before acting, it SHALL list every path with the destination of each move, report the inbound
+wikilinks of every note it will delete, and say when a `memory: common` note leaves a shared folder.
+
+#### Scenario: A move or delete is about to start
+
+- **WHEN** an agent is about to move or delete notes
+- **THEN** it first lists every path and destination, reports the inbound wikilinks of each note to
+  delete, and says when a `memory: common` note leaves a shared folder
+
+### Requirement: A move uses the Obsidian CLI or a checked file move
+
+A move SHALL use the Obsidian CLI when it answers; otherwise it SHALL be a file move, made only after
+checking that no other note in the vault has the same name.
 
 #### Scenario: A move without the Obsidian CLI
 
@@ -146,25 +173,47 @@ session's tools cannot act, the agent SHALL say so in one line and list the exac
 - **WHEN** the Obsidian CLI does not answer and another note in the vault has the same name
 - **THEN** the agent moves nothing and names the colliding note
 
-#### Scenario: No owner request
+### Requirement: Deletes go to the trash and shared files stay with people
 
-- **WHEN** an agent finds a note it judges to be a duplicate, and the owner has not asked
-- **THEN** it moves and deletes nothing, and proposes the change through `vault-tidy` or a staged note
+A delete SHALL move the note to the vault's `.trash/`. A permanent delete SHALL happen only when the
+owner asks for it explicitly. `vault-files/_shared/` SHALL change only by a person.
+
+#### Scenario: A delete without a request for permanence
+
+- **WHEN** the owner asks to delete a note and does not ask for a permanent delete
+- **THEN** the note moves to `.trash/`, and nothing in `vault-files/_shared/` is changed by the agent
+
+### Requirement: An agent that cannot act says so
+
+When the session's tools cannot act, the agent SHALL say so in one line and list the exact paths.
+
+#### Scenario: The tools cannot move a note
+
+- **WHEN** the session's tools cannot carry out a move or delete
+- **THEN** the agent says so in one line and lists the exact paths
 
 ### Requirement: Structured kinds declare their required sections
 
 `references/kinds.md` SHALL list, for each kind with a fixed body, its required sections beside its
 required properties, and the list SHALL include `impact-filter` (sections: Purpose, Importance, Best
 result, Worst result, Success criteria; properties: `date`, `project`) and `work-shape` (sections:
-Boundaries, Gherkin features, Elements, Risks; properties: `date`, `project`, `appetite`). The usual
-folder of every kind filed into a project, other than the five standing files, SHALL be the
-project's `artefacts/`.
+Boundaries, Gherkin features, Elements, Risks; properties: `date`, `project`, `appetite`).
 
 #### Scenario: A work shape is written
 
 - **WHEN** an agent writes a Shape Up work shape for a team project
 - **THEN** the note carries `kind: work-shape`, the three required properties and the four required
   sections, and it sits in the project's `artefacts/`
+
+### Requirement: Kinds filed into a project live in artefacts
+
+The usual folder of every kind filed into a project, other than the five standing files, SHALL be the
+project's `artefacts/`.
+
+#### Scenario: A project note of a listed kind
+
+- **WHEN** a note of a kind filed into a project, not one of the five standing files, is filed
+- **THEN** its usual folder is the project's `artefacts/`
 
 ### Requirement: Tables are checked before a note is saved
 
@@ -181,13 +230,17 @@ stays with `obsidian@obsidian-skills`.
 ### Requirement: Rules and playbooks have a home under 08 How to
 The vault conventions SHALL list the kinds `rule` (folder `08 How to/Rules/`) and `playbook` (folder
 `08 How to/Playbooks/`), with their required properties listed in vault-conventions like every other kind, and their meaning defined by the rulebook skill. Rule lifecycle stages use the existing `status` vocabulary (`idea`, `active`, `dropped`). Rule notes SHALL be
-written only through the rulebook script. A rule candidate an agent drafts and the owner has not yet
-approved SHALL be staged in `00 Inbox/proposed/` like any other unasked claim. Moving an approved candidate
-into `08 How to/Rules/` SHALL be done by the rulebook script, following the vault's move procedure, not by vault-promote.
+written only through the rulebook script.
 
 #### Scenario: Where a rule note goes
 - **WHEN** an agent asks where an approved rule belongs in the vault
 - **THEN** vault-conventions answers `08 How to/Rules/`, kind `rule`, written through the rulebook script
+
+### Requirement: Rule candidates are staged and then moved by the rulebook script
+A rule candidate an agent drafts and the owner has not yet approved SHALL be staged in
+`00 Inbox/proposed/` like any other unasked claim. Moving an approved candidate into
+`08 How to/Rules/` SHALL be done by the rulebook script, following the vault's move procedure, not by
+vault-promote.
 
 #### Scenario: A deferred candidate
 - **WHEN** the owner defers a rule candidate at the end of a session

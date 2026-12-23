@@ -10,8 +10,6 @@ A scaffolded project SHALL keep its architecture records in `architecture/` at t
 root, a second Antora start path of the docs component, with prose records in
 `architecture/modules/architecture/pages/` (ADRs under `pages/decisions/`), tables in
 `architecture/modules/architecture/examples/` and the readers list in `architecture/readers.txt`.
-The same folder SHALL be the home of the use cases, `architecture/use-cases/`, and of the model,
-`architecture/model/` (`openspec/changes/architecture-records/proposal.md#key-decisions`, DEC-1).
 
 #### Scenario: A Standard-tier scaffold has the source folder
 - **WHEN** `scaffold.sh` scaffolds a product at the Standard tier
@@ -23,6 +21,14 @@ The same folder SHALL be the home of the use cases, `architecture/use-cases/`, a
 - **WHEN** the scaffolded playbooks are read
 - **THEN** both list `start_paths: [docs, architecture]`, and the docs workflow's path filter lists
   `architecture/**`
+
+### Requirement: The records folder is also the home of use cases and the model
+The same folder SHALL be the home of the use cases, `architecture/use-cases/`, and of the model,
+`architecture/model/` (`openspec/changes/architecture-records/proposal.md#key-decisions`, DEC-1).
+
+#### Scenario: Where use cases and the model are kept
+- **WHEN** a project's use cases and model are looked for
+- **THEN** they are under `architecture/use-cases/` and `architecture/model/`
 
 ### Requirement: Where the folder renders
 The scaffold SHALL write `architecture/` at the Standard and Critical tiers with or without docs,
@@ -43,8 +49,7 @@ table (`architecture-records` DEC-2): `drivers.csv`, `use-cases.csv`, `contracts
 `components.csv`, `decisions.csv`, `risks.csv`, `rules.csv`, `nodes.csv`, `stakeholders.csv` or
 `screens.csv`. An ADR file SHALL hold prose only, its typed fields being its row in `decisions.csv`.
 A use case's row SHALL name its file by `file`, relative to the repository root and under
-`architecture/use-cases/`. A node's row SHALL name its `environment`, not blank; a stakeholder's title
-SHALL be the role, its row MAY hold an `expectation` and SHALL hold no contact.
+`architecture/use-cases/`.
 
 #### Scenario: The index page shows the tables as written
 - **WHEN** the scaffolded `index.adoc` is read
@@ -55,23 +60,30 @@ SHALL be the role, its row MAY hold an `expectation` and SHALL hold no contact.
 - **WHEN** a `use-cases.csv` row's `file` is `docs/use-cases/x.md`
 - **THEN** the check prints one line naming that use case and `file`, and exits 1
 
+### Requirement: What node and stakeholder rows hold
+A node's row SHALL name its `environment`, not blank; a stakeholder's title
+SHALL be the role, its row MAY hold an `expectation` and SHALL hold no contact.
+
 #### Scenario: A node with no environment
 - **WHEN** node `DN-1` has an empty `environment`
 - **THEN** the check prints one line naming `DN-1` and `environment`, and exits 1
 
 ### Requirement: Ids and relations
 A record's id SHALL match its kind's pattern (`architecture-records` DEC-3): `DR-<n>`, `UC-W<n>` or
-`UC-B<n>.<m>`, `CT-<n>`, `C-<n>`, `ADR-<nnnn>`, `RK-<n>`, `XC-<n>`, `DN-<n>`, `SH-<n>`, `SC-<n>`. A
-relation SHALL be a multivalued slot whose range is its target class, or `Record` with a pattern naming
+`UC-B<n>.<m>`, `CT-<n>`, `C-<n>`, `ADR-<nnnn>`, `RK-<n>`, `XC-<n>`, `DN-<n>`, `SH-<n>`, `SC-<n>`.
+
+#### Scenario: An id follows its kind's pattern
+- **WHEN** a driver record and a decision record are given ids
+- **THEN** the ids have the forms `DR-<n>` and `ADR-<nnnn>`
+
+### Requirement: Relations between records
+A relation SHALL be a multivalued slot whose range is its target class, or `Record` with a pattern naming
 the allowed kinds, kept as one cell of space-separated ids: `shapes` (driver to decision), `owned_by`
 (driver to stakeholder), `depends_on` (component to component), `runs_on` (component to node),
 `guarded_by` (contract to cross-cutting rule), `concerns` (risk to component or decision),
 `mitigated_by` (risk to cross-cutting rule, decision or contract), `supersedes` (decision to
 decision), `refines` (Blue use case to White use case; only a Blue row carries it), `serves` (screen to
-use case; every screen row carries at least one). An empty relation cell SHALL pass, a screen's
-`serves` excepted. Per id there SHALL be at most one present row and at most one row that is not
-present; a reference SHALL resolve when any row of its target class carries the id
-(`architecture-records` DEC-14).
+use case; every screen row carries at least one).
 
 #### Scenario: A relation names the wrong kind
 - **WHEN** DR-2's `shapes` cell holds `C-1`
@@ -81,14 +93,6 @@ present; a reference SHALL resolve when any row of its target class carries the 
 - **WHEN** a White row `UC-W2` carries `refines`, or Blue `UC-B1.1`'s `refines` names `UC-B1.1`
 - **THEN** the check prints one line naming that use case and `refines`, and exits 1
 
-#### Scenario: A planned row sits beside its present row
-- **WHEN** `drivers.csv` holds `DR-7` present and `DR-7` planned
-- **THEN** the check passes both rows
-
-#### Scenario: A second present row is a duplicate
-- **WHEN** a third `DR-7` row, present, is appended
-- **THEN** the check prints one line naming `DR-7` and `id`, and exits 1
-
 #### Scenario: A new relation cites a missing record
 - **WHEN** one of these cells cites an id no row carries: C-1's `runs_on`, CT-1's `guarded_by`, DR-5's
   `owned_by`, RK-1's `concerns`, RK-1's `mitigated_by`
@@ -97,6 +101,20 @@ present; a reference SHALL resolve when any row of its target class carries the 
 #### Scenario: A risk concerns a rule
 - **WHEN** RK-1's `concerns` cell holds `XC-1`
 - **THEN** the check prints one line naming RK-1 and `concerns`, and exits 1
+
+### Requirement: Empty relation cells and rows per id
+An empty relation cell SHALL pass, a screen's
+`serves` excepted. Per id there SHALL be at most one present row and at most one row that is not
+present; a reference SHALL resolve when any row of its target class carries the id
+(`architecture-records` DEC-14).
+
+#### Scenario: A planned row sits beside its present row
+- **WHEN** `drivers.csv` holds `DR-7` present and `DR-7` planned
+- **THEN** the check passes both rows
+
+#### Scenario: A second present row is a duplicate
+- **WHEN** a third `DR-7` row, present, is appended
+- **THEN** the check prints one line naming `DR-7` and `id`, and exits 1
 
 ### Requirement: Every record carries its standing
 Every row SHALL carry `id`, `title`, `status` (draft, planned or present, as `living-specification`
@@ -229,14 +247,15 @@ by a follow-up change after the archive, since a development change does not edi
 ### Requirement: The file a row names exists
 `make check-records` SHALL fail with one line, naming the table, the record and `file`, when the file
 that a present row or a planned decision names does not exist or lies outside the project: a decision's
-relative to the architecture pages, any other's relative to the project's root. A draft row, an empty
-cell, a contract's `https://` address, and a planned row of another kind, whose file is written by the
-change that builds it, SHALL pass; so SHALL a present row whose file is at the path that a planned row of
-the same id names.
+relative to the architecture pages, any other's relative to the project's root.
 
 #### Scenario: A decision page is deleted
 - **WHEN** ADR-0001 is present and its page is deleted
 - **THEN** the check prints one line naming `decisions.csv`, `ADR-0001` and `file`, and exits 1
+
+### Requirement: Rows that pass without their file
+A draft row, an empty cell, a contract's `https://` address, and a planned row of another kind, whose file is written by the change that builds it, SHALL pass;
+so SHALL a present row whose file is at the path that a planned row of the same id names.
 
 #### Scenario: A planned contract is not built yet
 - **WHEN** CT-2 is planned and the contract file it names does not exist yet

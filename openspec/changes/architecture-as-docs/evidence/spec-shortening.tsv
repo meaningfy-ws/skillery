@@ -1,1 +1,411 @@
 spec	requirement	kind	text	old
+workflow-definitions	Default workflow files live in their host skills	new-name	Host skills point to their workflow files	
+workflow-definitions	Default workflow files live in their host skills	reworded	The nine default workflow files SHALL live in one host skill each: epic-shaping in `epic-planning`, epic-delivery (with the brownfield variant) in `epic-delivery`, architecting in `architecture`, modelling in `conceptual-modelling`, release in `meaningfy-release`, DevOps (with interactive intervention, incident, check-up and unattended variants) in `infrastructure-operations`, sales in `sales-operations`, documentation in `technical-writing` (DEC-13, DEC-8; lean-delivery DEC-9). The nine default workflow files SHALL live: contract in `contract-practice` (named-workers-and-legal D-10).	The nine default workflow files SHALL live in one host skill each: epic-shaping in `epic-planning`, epic-delivery (with the brownfield variant) in `epic-delivery`, architecting in `architecture`, modelling in `conceptual-modelling`, release in `meaningfy-release`, DevOps (with interactive intervention, incident, check-up and unattended variants) in `infrastructure-operations`, sales in `sales-operations`, documentation in `technical-writing` (DEC-13, DEC-8; lean-delivery DEC-9), and contract in `contract-practice` (named-workers-and-legal D-10).
+workflow-definitions	Work shaping, architecture, modelling and release have workflows	new-name	Modelling owns the domain phase	
+workflow-definitions	Work shaping, architecture, modelling and release have workflows	new-name	Release work always runs the release workflow	
+workflow-definitions	Work shaping, architecture, modelling and release have workflows	reworded	Each process SHALL have a default workflow file in its owning skill, with the phases the owner named (DEC-1..DEC-5): `epic-shaping` (explore, variants, decide, propose, design, revise) in `epic-planning`; `epic-delivery` (ready, apply, accept, archive) in `epic-delivery`; architecting (drivers, use cases, C4, decide, domain) in `architecture`; modelling (elicit, model, generate, validate) in `conceptual-modelling`. Each process SHALL have release (branch, bump, validate, merge, publish, back-merge) in `meaningfy-release`.	Each process SHALL have a default workflow file in its owning skill, with the phases the owner named (DEC-1..DEC-5): `epic-shaping` (explore, variants, decide, propose, design, revise) in `epic-planning`; `epic-delivery` (ready, apply, accept, archive) in `epic-delivery`; architecting (drivers, use cases, C4, decide, domain) in `architecture`; modelling (elicit, model, generate, validate) in `conceptual-modelling`; release (branch, bump, validate, merge, publish, back-merge) in `meaningfy-release`.
+workflow-definitions	State is derived, never written by the model	new-name	The derived state is replayed	
+workflow-definitions	State is derived, never written by the model	new-name	Full and incremental replay agree	
+workflow-definitions	Agate passes on a result	new-name	A gate names the actions it guards	
+workflow-definitions	Agate passes on a result	new-name	A check gate reads the result of a tree	
+workflow-definitions	Agate passes on a result	new-name	Hand-over notes and file gates	
+workflow-definitions	Agate passes on a result	new-name	Command gates only record and advance	
+workflow-definitions	Acheck runs by its runner, within a time budget	new-name	The result store is shared	
+workflow-definitions	Acheck runs by its runner, within a time budget	new-name	Inline gates run live	
+workflow-definitions	Acheck runs by its runner, within a time budget	new-name	Placeholders in gate commands are filled safely	
+workflow-definitions	Placeholders in gate commands are filled safely	written-scenario	A placeholder that cannot be filled	
+workflow-definitions	Aphase can limit the tools of the model	new-name	Strict mode denies what a phase rule matches	
+workflow-definitions	Aphase can limit the tools of the model	new-name	A re-gate does not restart shaping
+activity-tools	Serena is encouraged for everything it supports	new-name	A subagent gets the Serena essentials in its brief
+activity-tools	A tool call returns a result, not a log	new-name	The quiet form is carried in briefs and warned for
+activity-tools	One table recommends the Claude Code tools for each activity	new-name	Tool rules live in the table only
+activity-tools	Tool rules live in the table only	written-scenario	A brief points to the table
+agent-decision-requests	Every request for the owner's decision is a self-contained card	new-name	A decision card is short and stands on its own
+agent-decision-requests	A decision card is short and stands on its own	written-scenario	A card that only points elsewhere
+design-by-contract	Contracts have their own small building skill	new-name	Enforced rules stay out of prose and contract rules out of cosmic-python
+design-by-contract	Enforced rules stay out of prose and contract rules out of cosmic-python	written-scenario	A contract rule offered to cosmic-python
+design-by-contract	A contract states only what a row names	new-name	A contract does not repeat trust-boundary validation
+design-by-contract	A contract does not repeat trust-boundary validation	written-scenario	A contract that repeats boundary validation
+design-by-contract	The scaffold pins the contract library after a spike	new-name	The scaffold template pins what the spike confirms
+company-voice	A public post is drafted against confirmed criteria and read by a stranger	new-name	A post is drafted at once and read before hand-over
+company-voice	A public post is drafted against confirmed criteria and read by a stranger	new-name	A post is assessed, not tested, and not published by the agent
+company-voice	A public post is drafted against confirmed criteria and read by a stranger	new-name	Channel files point to the default voice until their tone is written
+company-voice	A post is assessed, not tested, and not published by the agent	written-scenario	A finished post
+company-voice	Channel files point to the default voice until their tone is written	written-scenario	A channel with no tone yet
+corpus-repository	A worker operates a material repository by its own instructions	new-name	The corpus-repository skill names nothing specific
+corpus-repository	The corpus-repository skill names nothing specific	written-scenario	A generic skill
+architecture-records	One source folder for architecture records	new-name	The records folder is also the home of use cases and the model
+architecture-records	The records folder is also the home of use cases and the model	written-scenario	Where use cases and the model are kept
+architecture-records	Records are instances of the schema, kept as one table per kind	new-name	What node and stakeholder rows hold
+architecture-records	Ids and relations	written-scenario	An id follows its kind's pattern
+architecture-records	Ids and relations	new-name	Relations between records
+architecture-records	Ids and relations	new-name	Empty relation cells and rows per id
+architecture-records	The file a row names exists	new-name	Rows that pass without their file
+artefact-governance	The architecture page has a checked read-back	new-name	What leaves the read-back state unchanged
+branch-lifecycle	Generated roadmap pages merge without conflict	new-name	A merge driver and hooks regenerate the roadmap page
+branch-lifecycle	Generated roadmap pages merge without conflict	new-name	A roadmap merge that cannot regenerate does not commit silently
+branch-lifecycle	A merge driver and hooks regenerate the roadmap page	written-scenario	A merge concluded by git commit
+catalogue-architecture	Use cases are catalogued one file each	new-name	A use-case body follows the template
+catalogue-architecture	Use cases are catalogued one file each	reworded	Each use case the catalogue serves SHALL be one file `use-cases/<id>-<slug>.md`, a White use case in the Cockburn convention of the `architecture` skill, with frontmatter `id` (`UC-W<n>`, matching the file name), `title`, `primary_actor`, `trigger`, `success_guarantee`, `area`, `served_by` and `status`, and optionally `change`. Each use case the catalogue serves SHALL have a body holding every section of `docs/development/use-case-template.md` in its order: Brief Description, Stakeholders and Interests, Preconditions, Minimal Guarantees, Main Success Scenario, Extensions, Out of Scope, Artefacts, Evidence, Feedback Loop, Slices and Open Points (the last opening with a confidence rating).	Each use case the catalogue serves SHALL be one file `use-cases/<id>-<slug>.md`, a White use case in the Cockburn convention of the `architecture` skill, with frontmatter `id` (`UC-W<n>`, matching the file name), `title`, `primary_actor`, `trigger`, `success_guarantee`, `area`, `served_by` and `status`, and optionally `change`, with a body holding every section of `docs/development/use-case-template.md` in its order: Brief Description, Stakeholders and Interests, Preconditions, Minimal Guarantees, Main Success Scenario, Extensions, Out of Scope, Artefacts, Evidence, Feedback Loop, Slices and Open Points (the last opening with a confidence rating).
+catalogue-architecture	Shared resources live in foundation skills, cited by name	new-name	A mod reads skill assets through its bundle's links
+executive-communication	The register is chosen by purpose, including binding text	new-name	The bind register is formal and plain
+executive-communication	The bind register is formal and plain	written-scenario	Binding text is drafted
+executive-communication	The register is chosen by purpose, including binding text	new-name	Contractual and client-facing documents
+executive-communication	A message is written against stated criteria and read by a busy recipient	new-name	A reader runs for a recipient outside Meaningfy
+executive-communication	A reader runs for a recipient outside Meaningfy	written-scenario	A message leaves the company
+executive-communication	A message is written against stated criteria and read by a busy recipient	new-name	Internal messages and offer messages
+explanatory-writing	explanatory-writing owns the voice/texture craft for explanatory prose	new-name	The explanatory-writing skill states its parts and limits
+explanatory-writing	The new skill inherits the house voice rather than forking it	written-scenario	A knob default points to its house source
+explanatory-writing	The new skill inherits the house voice rather than forking it	new-name	The house voice and the explanatory craft have separate owners
+catalogue-governance	Skills are organised into role bundles with single ownership	new-name	Each skill, agent and mod has one bundle and the layout is flat
+catalogue-governance	The repo work loop and the done-checklist are normative	new-name	The Definition of Done is one checklist
+catalogue-governance	Agents conform to the agent authoring standard	new-name	An agent ships with its primary skill and its scenarios
+catalogue-governance	Agents conform to the agent authoring standard	new-name	Agents carry a persona name and lead agents can delegate
+catalogue-governance	Skill frontmatter follows the Agent Skills specification	new-name	Long skill bodies are reported
+catalogue-governance	Bundles declare the bundles they require	new-name	A hand-off that breaks a bundle rule is reworded or moved
+catalogue-governance	A hand-off that breaks a bundle rule is reworded or moved	written-scenario	A hand-off would break a bundle rule
+catalogue-governance	The instruction template carries the habits and a size budget	new-name	The instruction template states a size budget
+catalogue-governance	Code checks run once per task	new-name	Builders take the impact result and the re-index keeps the block
+code-principles-governance	A single catalogue owns the code principles, best-practices, and anti-patterns	new-name	Catalogue entries are cited by id and name the seed principles
+code-principles-governance	The validator enforces single-source-of-authority	new-name	Validation checks workflow files, dependency skill lists and mod rules
+code-principles-governance	The testing checklist carries the rules that keep a suite small and quick	written-scenario	A behaviour already proven lower
+code-principles-governance	The testing checklist carries the rules that keep a suite small and quick	new-name	The testing checklist bounds shared set-up, skips and the test set
+code-principles-governance	The testing checklist carries the rules that keep a suite small and quick	new-name	The testing checklist rules on rule tables and property-based tests
+code-principles-governance	The testing checklist carries the rules that keep a suite small and quick	new-name	Scenario quality checks and the coverage entry keep the suite small
+code-principles-governance	The testing checklist carries the rules that keep a suite small and quick	new-name	The test-suite-care skill cites the testing rules by number
+code-principles-governance	Every catalogued rule names its checker	new-name	Semgrep rules and catalogue entries name each other
+distribution	Claude install runbook	new-name	Version pins are linked from the runbook
+distribution	Hook intent inventory	new-name	Hook bindings are classified
+distribution	Hook intent inventory	new-name	Setup projects the hook inventory
+distribution	Single-home authoring rule	new-name	Installation documentation forms one hierarchy
+distribution	Skills and agents are installed from their single source	new-name	Bundles reach their sources through generated links
+distribution	Skills and agents are installed from their single source	new-name	Bundle links and manifests are generated and checked
+distribution	Committed renderings	written-scenario	A rendering no tool reads from the repository
+distribution	Committed renderings	new-name	Three renderings are committed
+distribution	opencode is retired	written-scenario	No opencode distribution is shipped
+distribution	opencode is retired	new-name	A lint fails on opencode mentions
+distribution	opencode is retired	new-name	The opencode lint ignores links to the retirement note
+distribution	opencode is retired	new-name	The retirement note says what was removed
+documentation-workflow	Vale runs in the verify phase and does not block	new-name	The Vale step leaves phases and gates as they are
+documentation-workflow	The Vale step leaves phases and gates as they are	written-scenario	Phases and gates after the Vale step
+linkml-engineering	linkml-engineering owns the operational LinkML craft	new-name	linkml-engineering declares its boundary and what it does not own
+linkml-engineering	LinkML-specific authoring mechanics	new-name	External authority for URI, datatype and naming
+linkml-engineering	External authority for URI, datatype and naming	written-scenario	A URI or naming question is settled
+linkml-engineering	Complete and correct OWL and SHACL generation	new-name	Required OWL and SHACL elements are enumerated
+linkml-engineering	Custom templates and make-target automation	new-name	Generated artefacts are never hand-edited
+linkml-engineering	Generated artefacts are never hand-edited	written-scenario	A generated artefact needs a change
+linkml-engineering	Single-source shipping and deferred scope	new-name	Deferred scope and custom generator code
+linkml-engineering	Tested Neo4j-targeting custom generators, shipped with the skill	new-name	The generators live in the skill's scripts folder
+linkml-engineering	The generators live in the skill's scripts folder	written-scenario	An installed skill runs a generator
+linkml-engineering	Tested Neo4j-targeting custom generators, shipped with the skill	new-name	Generators resolve abstract relationship targets
+linkml-engineering	Tested Neo4j-targeting custom generators, shipped with the skill	new-name	The Cypher generator emits verified constraints and indexes
+linkml-engineering	Tested Neo4j-targeting custom generators, shipped with the skill	new-name	No application-layer validation as a substitute
+linkml-engineering	Tested Neo4j-targeting custom generators, shipped with the skill	new-name	project-setup projects both generators
+linkml-engineering	The model marks where consistency lives, with what each target does stated	new-name	The skill states what the generators do with the annotations
+lint-contract	A contract check is registered with its requirement and level	new-name	Rows that break the registry contract are reported
+lint-contract	Every contract check is proven both ways by a fixture pair	new-name	A row without a readable fixture is reported
+lint-contract	One run writes one deterministic JSON result	new-name	Checks stay off the model, the network, git and the clock
+lint-contract	Checks stay off the model, the network, git and the clock	written-scenario	A lint run with no network
+drift-detection	Subagent rules	new-name	A model is denied, never rewritten
+drift-detection	Strict mode	new-name	Blocking with an active workflow
+drift-detection	Strict mode	new-name	Strict mode without an active workflow
+drift-detection	Strict mode	new-name	A block names its reason, not the way out
+drift-detection	Strict mode	new-name	Leaving strict mode and failed strict checks
+drift-detection	The engine's own files are protected	new-name	What counts as a write through Bash
+drift-detection	The engine's own files are protected	new-name	Launcher calls, loose mode and the limit of the protection
+drift-detection	Launcher calls, loose mode and the limit of the protection	written-scenario	The model runs the hook launcher
+drift-detection	Human acts come only from the person's prompts	new-name	What is logged and where an acceptance holds
+drift-detection	Human acts come only from the person's prompts	new-name	Answering a consent card
+drift-detection	Answering a consent card	written-scenario	A refusal does not answer the card
+drift-detection	Guarded actions are the transitions	new-name	A guarded action is recognised behind wrappers
+drift-detection	Guarded actions are the transitions	new-name	Gates guard ship, merge, publish and archive
+drift-detection	Guarded actions are the transitions	new-name	Commits, consent commands and denials
+drift-detection	Fail closed on guarded actions only	new-name	The engine error message and other tool calls
+drift-detection	Fail closed on guarded actions only	new-name	An old or missing Node
+drift-detection	An old or missing Node	written-scenario	A Node too old for the engine
+economy-rules	A catalogue entry says where it came from	new-name	Catalogue ids keep the handbook's names
+economy-rules	The rules sit in the guardrails sections they govern	new-name	Guardrails keeps its section numbers and prose budget
+living-specification	The table of homes states what is true today	new-name	Homes of use cases and SHALL statements
+merge-policy	A repository states how a merge is earned	new-name	Bad or conflicting merge policy values
+merge-policy	Under local-gates the pasted gate result earns the merge	new-name	A bad gate verdict is a named refusal
+merge-policy	Under local-gates the pasted gate result earns the merge	new-name	CI state never blocks a local-gates merge
+merge-policy	Under ci-lanes all the full run after the fix pass is CI	new-name	Under local-gates the full gates run once per stage
+merge-policy	An unattended escalation stops the stage	new-name	When an unattended lead may proceed
+merge-policy	A nightly clean run reports environment drift	new-name	The nightly issue job keeps one open issue
+lean-project-templates	The AGENTS template carries only what is specific to the repository	new-name	The AGENTS template points to the owning skills for the rest
+lean-project-templates	The AGENTS template carries only what is specific to the repository	reworded	`assets/templates/agentic/AGENTS.md.tmpl` SHALL keep only the sections that depend on the repository (the project header, *Skill routing*, *The spine*, *Project specifics* with its checks, libraries and GitNexus repo name, the working conventions that name the repository's layers, and the note that `.claude/` is a regenerable index). `assets/templates/agentic/AGENTS.md.tmpl` SHALL point to the owning skill for the rest in one line each (`guardrails` for session hygiene, dispatch and the tools table; `epic-delivery` for how work runs; `test-strategy` for success and failure first).	`assets/templates/agentic/AGENTS.md.tmpl` SHALL keep only the sections that depend on the repository (the project header, *Skill routing*, *The spine*, *Project specifics* with its checks, libraries and GitNexus repo name, the working conventions that name the repository's layers, and the note that `.claude/` is a regenerable index) and SHALL point to the owning skill for the rest in one line each (`guardrails` for session hygiene, dispatch and the tools table; `epic-delivery` for how work runs; `test-strategy` for success and failure first).
+lean-project-templates	The AGENTS template points to the owning skills for the rest	written-scenario	A rule owned by a skill
+lean-project-templates	The AGENTS template carries only what is specific to the repository	new-name	CLAUDE.md carries no GitNexus block
+lean-project-templates	The testing reference keeps parallel test sessions apart	new-name	The testing reference names the lane conventions
+lean-project-templates	The testing reference names the lane conventions	reworded	`project-setup` `references/testing-setup.md` SHALL name the lane conventions: markers stamped by folder, `slow` and `quarantine` set by hand, coverage flags only in the Makefile, `--dist loadgroup` with `xdist_group` for tests that share state, and `timeout_method = signal`.	It SHALL name the lane conventions: markers stamped by folder, `slow` and `quarantine` set by hand, coverage flags only in the Makefile, `--dist loadgroup` with `xdist_group` for tests that share state, and `timeout_method = signal`.
+lean-project-templates	The testing reference keeps parallel test sessions apart	new-name	The testing reference fits the prose budget of project-setup
+lean-project-templates	The test queue is an opt-in profile	new-name	Testmon data is ignored with and without the test queue
+lean-project-templates	Testmon data is ignored with and without the test queue	written-scenario	Testmon data in a scaffolded repository
+lean-project-templates	The test queue is an opt-in profile	new-name	The test queue code stays outside skillery
+lean-project-templates	The test queue code stays outside skillery	written-scenario	Where the profile is documented
+legal-contract-practice	Tolic refuses actions with effect outside the company	new-name	Tolic follows the contract repository's own rules
+legal-contract-practice	A contract is drafted against confirmed criteria and read by opposing counsel	new-name	The opposing-counsel read returns findings for the owner and Tolic to judge
+legal-contract-practice	A contract is drafted against confirmed criteria and read by opposing counsel	new-name	The reader's report does not decide on a contract
+legal-contract-practice	A contract is drafted against confirmed criteria and read by opposing counsel	new-name	The contract workflow's phases are unchanged by the read
+legal-contract-practice	The contract workflow's phases are unchanged by the read	written-scenario	The phases after the change
+role-accountability-model	The Work Shaper role is documented with its mandate and its positioning citation	new-name	The Work Shaper positioning has one authoritative source
+role-inventory	One data file states what each role may use	new-name	Another change may add to the inventory
+role-inventory	One data file states what each role may use	written-scenario	The agents that are not ours have rows
+role-inventory	One audit shows how subagents ran	new-name	The audit prints counts and names only
+role-inventory	The audit prints counts and names only	written-scenario	The audit runs without the inventory
+role-inventory	A spawn names an agent with a model, or passes one	new-name	The spawn mode changes to deny only on audit evidence
+role-inventory	The spawn mode changes to deny only on audit evidence	written-scenario	Too many warnings in the audit
+role-inventory	Opponent roles have named agents (stage 3)	new-name	Opponent roles are dispatched by name (stage 3)
+role-inventory	A role with no catalogue agent records why	new-name	The merged reviewer and gate run 2 have set players
+modelling-conventions	modelling-conventions is the shared modelling-craft layer	new-name	modelling-conventions holds no representation-specific mechanics
+modelling-conventions	State where consistency lives	new-name	The elicit step asks where consistency lives
+pr-review-modes	The default review is two grouped runs	new-name	The standalone review set outside an EPIC
+pr-review-modes	The default review is two grouped runs	new-name	Each run reports per lens id
+pr-review-modes	Each run reports per lens id	written-scenario	A run of two lenses reports
+pr-review-modes	Refactor recommendations carry gitnexus blast radius	new-name	A review says when the blast radius was not computed
+pr-review-modes	A review reports what can be fixed	new-name	Critical is calibrated per lens
+pr-review-modes	Critical is calibrated per lens	written-scenario	A guard that fails open
+pr-review-modes	A lens skips what a static check enforces	new-name	The security lens always checks queries built from strings
+rule-learning	One rule model, owned by rulebook	new-name	The rule skills cite the model
+rule-learning	The rule skills cite the model	written-scenario	A rule skill needs the model
+rule-learning	The rule set is linted	new-name	The lint reports its findings
+rule-learning	The rule set is linted	written-scenario	A write that adds only a warning
+rule-learning	Learning comes only from the owner's words, approved per session	new-name	Candidates are approved before they are written
+rule-learning	Candidates are approved before they are written	written-scenario	A deferred candidate
+rule-learning	Weekly stewardship reads usage from Langfuse	new-name	Retiring keeps the note and no Langfuse stops the steward
+rule-learning	Rules reach every interactive session	new-name	Activity starts and corrections are routed to the rule skills
+rule-learning	Rules reach every interactive session	new-name	Rules outside a git repository are stored in the vault
+rules-first-routing	Memory writes of preferences are denied	new-name	Other notes and files pass
+rules-first-routing	Rules reach a subagent through its brief	new-name	The lead briefs the rules to other subagents
+rules-first-routing	Rules reach a subagent through its brief	new-name	The session-start block stays for sessions only
+rules-first-routing	A due rule review is nudged at load	new-name	Some loads print no nudge
+roadmap	The roadmap is one hand-edited file with a schema	new-name	The roadmap file meets its schema and its graph holds
+roadmap	Each EPIC's position is derived from its change folder	new-name	The derivation in derive.py never guesses a score
+roadmap	The derivation in derive.py never guesses a score	written-scenario	A gate log without a run line
+roadmap	A next command prints what may start	new-name	The kinds ready and next have fixed meanings
+roadmap	The roadmap is one generated page, kept fresh	new-name	The page derives each EPIC's branch, text and wave
+roadmap	The roadmap is one generated page, kept fresh	new-name	The page loads one pinned resource and is reproducible
+roadmap	The Gantt is sized by appetite and stages	new-name	The Gantt axis and labels show order and size
+roadmap-lead	The live cap counts the live set	new-name	An item held back by the live cap is named
+roadmap-lead	An item held back by the live cap is named	written-scenario	A held item on stderr
+product-discovery	Screens and UX decisions are records	new-name	A screen row's status follows approval and archive
+product-discovery	Screens and UX decisions are records	new-name	Architecture changes are logged and the page reading is asked
+product-discovery	Screens and UX decisions are records	new-name	A project without an architecture folder gets no records
+product-discovery	Screens and UX decisions are records	new-name	A schema without a present table's class is a setup error
+product-discovery	An approved prototype becomes a seed	new-name	The discovery is merged before shaping
+quality-checks	The quality folder holds the shared checks	new-name	The quality folder holds no other prose and no script
+quality-checks	External rule sources are recorded, pinned and never copied	new-name	A project checks every external source entry again
+quality-checks	Projects fetch the checks at one pin	new-name	Skillery writes the quality pin into the Makefile template
+quality-checks	Projects run the shared checks through make	new-name	The test rules and the layout check cover the project
+quality-checks	Vale's styles are pinned, never copied	new-name	Vale's styles are pinned by release tag
+quality-checks	Vale's styles are pinned, never copied	new-name	Only Vale rules marked worth fixing are enabled
+quality-checks	Only Vale rules marked worth fixing are enabled	written-scenario	A rule not marked worth fixing
+quality-checks	Vale's styles are pinned, never copied	new-name	Vale's tool test runs locally and skips in CI
+quality-checks	Vale's tool test runs locally and skips in CI	written-scenario	CI without Vale
+quality-checks	Ports are proven by one shared suite	new-name	The port contract check fails on each unproven port
+quality-checks	Ports are proven by one shared suite	new-name	The port contract check's exit codes and tier settings
+vault-curation	Promotion checks the kind before a note leaves staging	new-name	Promotion moves by the conventions and keeps the privacy marks
+vault-curation	Promotion moves by the conventions and keeps the privacy marks	written-scenario	A private note is promoted
+vault-curation	Tidying waits for an explicit yes	new-name	The tidying plan flags and proposes moves
+vault-daily	The morning note is written from live sources	new-name	The morning note takes its connectors from the owner profile
+vault-daily	The master to-do list stays one line per item	new-name	To-do items are single linked lines and doubtful ticks stay
+vault-daily	To-do items are single linked lines and doubtful ticks stay	written-scenario	A tick matches no item with confidence
+source-changes	The guard watches the source	new-name	Only the branch's own decision line lifts a source change
+source-changes	A present record is never rewritten	new-name	An unlifted rewritten record prints its reason
+source-changes	The archive step makes a change's planned rows present	new-name	The archive step flips each planned row of the change
+source-changes	A development change keeps to its kind	new-name	The fit check refuses a kind it cannot read
+source-changes	Stewardship covers the whole source	new-name	living-specification states how a present row changes
+source-changes	living-specification states how a present row changes	written-scenario	The rule of change is looked up
+stage-automation	One definition of a valid hand-over	new-name	The test and both hooks share the hand-over check
+stage-automation	The test and both hooks share the hand-over check	written-scenario	A hook checks a note
+sales-method-ownership	The offer profile has one owner	new-name	The proposal writer states its criteria and starts the reader
+sales-method-ownership	Sales messages take the message profile	reworded	Sales emails and follow-ups to clients and partners SHALL take the message profile of `executive-communication` (its `## Review profile` section): the reader's role (a busy recipient) and what that reader attacks, with the criteria of a piece taken from `sales-conversations`' acceptance criteria. `sales-conversations` SHALL hold no review profile of its own (design D-38, the owner, 2026-11-16), and SHALL point each draft it makes to that profile in its after-meeting step, naming no role of its own (DEC-18, design D-71).	Sales emails and follow-ups to clients and partners SHALL take the message profile of `executive-communication` (its `## Review profile` section): the reader's role (a busy recipient) and what that reader attacks, with the criteria of a piece taken from `sales-conversations`' acceptance criteria; `sales-conversations` SHALL hold no review profile of its own (design D-38, the owner, 2026-11-16), and SHALL point each draft it makes to that profile in its after-meeting step, naming no role of its own (DEC-18, design D-71).
+sales-method-ownership	Sales messages take the message profile	new-name	Sales conversations point to the message profile
+sales-method-ownership	Sales messages take the message profile	new-name	A sales draft is read before it is ready to send
+sales-method-ownership	A sales draft is read before it is ready to send	written-scenario	A draft in an attended session
+sales-method-ownership	Sales messages take the message profile	new-name	Scheduled sales drafts and sending
+session-navigation	The navigator follows the worktree being worked	new-name	Subagents and the followed change
+session-navigation	The navigator warns in tokens	new-name	Hygiene warnings show their number and block nothing
+session-navigation	Enforcement runs as command hooks	new-name	Subagent actions and the in-app module
+session-navigation	Enforcement runs as command hooks	new-name	The core boundary and the hook time budget
+session-navigation	A progress report after important points	new-name	The progress report's stage, silence and advisory nature
+session-navigation	The navigator offers a fresh session at a stage merge and a phase exit	new-name	When a boundary counts for the fresh offer
+unattended-operations	Unattended actions follow a written three-tier policy	new-name	Unlisted actions are parked
+vault-conventions	Project homes are defined once	new-name	vault-conventions resolves a project name by one rule
+vault-conventions	Project homes are defined once	new-name	A deployed agent's run notes have their own folder
+vault-conventions	A deployed agent's run notes have their own folder	written-scenario	An agent files its run notes
+vault-conventions	Moving and deleting at the owner's request follow one procedure	new-name	An agent lists the effects before acting
+vault-conventions	An agent lists the effects before acting	written-scenario	A move or delete is about to start
+vault-conventions	Moving and deleting at the owner's request follow one procedure	new-name	A move uses the Obsidian CLI or a checked file move
+vault-conventions	Moving and deleting at the owner's request follow one procedure	new-name	Deletes go to the trash and shared files stay with people
+vault-conventions	Deletes go to the trash and shared files stay with people	written-scenario	A delete without a request for permanence
+vault-conventions	Moving and deleting at the owner's request follow one procedure	new-name	An agent that cannot act says so
+vault-conventions	An agent that cannot act says so	written-scenario	The tools cannot move a note
+vault-conventions	Structured kinds declare their required sections	new-name	Kinds filed into a project live in artefacts
+vault-conventions	Kinds filed into a project live in artefacts	written-scenario	A project note of a listed kind
+vault-conventions	Rules and playbooks have a home under 08 How to	new-name	Rule candidates are staged and then moved by the rulebook script
+session-retrospective	Phase and stage come from the latest mark	new-name	A subagent takes the mark in force at its spawn
+session-retrospective	A Langfuse usage report is reproducible	new-name	A missing pinned field marks the report not comparable
+session-retrospective	A Langfuse usage report is reproducible	new-name	The window's models are priced and the traces stay read-only
+session-retrospective	Usage reports form a comparable series	new-name	Stage pages compare each stage with the baseline
+session-retrospective	An inventory separates used from unused	new-name	Disabling waits for the owner, per machine
+session-retrospective	A review-cost record counts runs, tokens and findings per lens	new-name	The review-cost file holds counts only and reaches the evidence
+skill-crafting-method	The method states what it owns and what it adopts by reference	new-name	Adopted methods are cited and declared
+skill-crafting-method	The method states what it owns and what it adopts by reference	new-name	The size of a skill is skillery's own rule
+skill-crafting-method	Third-party content is read, pinned and recorded	new-name	An agent gets the fewest tools its job needs
+skill-crafting-method	Third-party content is read, pinned and recorded	new-name	The third-party rules cite OWASP
+skill-crafting-method	The method states what it owns and what it adopts by reference	written-scenario	The method keeps only its own text
+skill-crafting-method	The third-party rules cite OWASP	written-scenario	The rules name their source
+vault-planning	Planning and review are separate sessions	new-name	Planning starts from the last review and the owner's objectives
+vault-project-lifecycle	A project starts only with a falsifiable done	new-name	Project creation makes no other folder
+vault-project-lifecycle	Project creation makes no other folder	written-scenario	The binary folder waits for a binary
+vault-project-lifecycle	Capture files signal and never invents it	new-name	Capture keeps hedges and invents nothing
+vault-project-lifecycle	Capture files signal and never invents it	new-name	Single-meeting notes get a meeting note
+vault-project-lifecycle	Single-meeting notes get a meeting note	written-scenario	Notes of one meeting are captured
+vault-project-lifecycle	Project skills resolve projects by the shared rule	new-name	Closing and capture cover a project's home and artefacts
+vault-project-lifecycle	Closing and capture cover a project's home and artefacts	written-scenario	A personal project is closed
+vault-setup	Permission settings are written per CLI	new-name	A permission a CLI cannot express is stated to the owner
+vault-setup	A permission a CLI cannot express is stated to the owner	written-scenario	A CLI lacks a deny
+vault-setup	Permission settings are written per CLI	new-name	Scheduled command lines deny mv and rm
+vault-setup	What cannot be automated is guided and checked	written-scenario	Setup is guided step by step
+vault-setup	What cannot be automated is guided and checked	new-name	Setup ends with a check and writes no personal value
+vault-setup	Setup ends with a check and writes no personal value	reworded	`vault-setup` SHALL end with a check that names every prerequisite still missing.	It SHALL end with a check that names every prerequisite still missing.
+vault-setup	The vault ships a human pointer page and answers from itself	new-name	The shipped AGENTS.md and skill-change template
+writing-antipatterns	writing-antipatterns owns the register/genre-conditional antipattern catalogue	new-name	writing-antipatterns does not own what other skills own
+writing-antipatterns	writing-antipatterns does not own what other skills own	reworded	The `writing-antipatterns` skill SHALL NOT own the voice profile (`company-voice.md`), the Diátaxis quadrant definitions (`explanatory-writing`'s fit-map), model or diagram-structure antipatterns (`modelling-conventions`, `architecture`), or a genre for any domain (sales, PM, BI) that already maps onto one of the 8 named genres.	It SHALL NOT own the voice profile (`company-voice.md`), the Diátaxis quadrant definitions (`explanatory-writing`'s fit-map), model or diagram-structure antipatterns (`modelling-conventions`, `architecture`), or a genre for any domain (sales, PM, BI) that already maps onto one of the 8 named genres.
+writing-antipatterns	Claim accuracy is catalogued as unguarded defects	new-name	Acronym spell-out joins the Deferred definitions entry
+writing-antipatterns	Acronym spell-out joins the Deferred definitions entry	written-scenario	The acronym rule is catalogued
+writing-antipatterns	Claim accuracy is catalogued as unguarded defects	new-name	The writing skills' examples show neither claim-accuracy defect
+writing-antipatterns	The writing skills' examples show neither claim-accuracy defect	written-scenario	A writing skill's example is checked
+test-strategy	Every activity family has a matrix	new-name	Closed families and the cross-cutting reference
+test-strategy	The gate ladder names each rung's owner and queue	new-name	Heavy lanes queue and the ladder is cited
+test-strategy	The software rows name the static and import-contract checks	new-name	Software rows point to the catalogue for rule detail
+test-strategy	The generic-writing matrix holds the profiles as rows	new-name	The generic-writing rows name their tool, gaps and no role
+test-strategy	The generic-writing matrix holds the profiles as rows	new-name	Quotations of the generic-writing rows agree with them
+test-suite-care	Proposals are classed by what they can lose	new-name	Dropping and duplicate proposals need more than line overlap
+test-suite-care	A Critical project has a changed-code mutation run outside every gate	new-name	A mutation run is repeatable and counts what it did
+test-suite-care	A Critical project has a changed-code mutation run outside every gate	new-name	A mutation run that cannot be done fails and stays outside every gate
+subagent-dispatch	A subagent starts fresh from a brief	new-name	A brief states what the subagent needs
+subagent-dispatch	A subagent starts fresh from a brief	new-name	A catalogue agent preloads one skill
+subagent-dispatch	A subagent starts fresh from a brief	new-name	The measured variant decides how an agent names its tools
+subagent-dispatch	The measured variant decides how an agent names its tools	written-scenario	The variant is applied
+subagent-dispatch	A subagent starts fresh from a brief	new-name	Exact-name agents name their tools one by one
+subagent-dispatch	Exact-name agents name their tools one by one	written-scenario	A reviewer's tool list
+subagent-dispatch	A subagent starts fresh from a brief	new-name	A read-only verifier checks finished work
+subagent-dispatch	A subagent starts fresh from a brief	new-name	Builder and fixer briefs use the builder card
+subagent-dispatch	A subagent starts fresh from a brief	new-name	The task definition bounds a run
+subagent-dispatch	The task definition bounds a run	written-scenario	A long run
+subagent-dispatch	A subagent starts fresh from a brief	reworded	Whether the agent lists the `Skill` tool, and whether its MCP tools are named exactly or by wildcard, SHALL follow the variant task 1.4 selects, the one measured under 40 k tokens at start (D-3). When the exact-name variant is selected, builder and fixer SHALL name the six Serena essentials `serena.get_symbols_overview`, `find_symbol`, `find_referencing_symbols`, `replace_symbol_body`, `insert_after_symbol`, `get_diagnostics_for_file` and `ast-grep.find_code`; reviewers the Serena read tools and `get_diagnostics_for_file` only.	Whether the agent lists the `Skill` tool, and whether its MCP tools are named exactly or by wildcard, SHALL follow the variant task 1.4 selects, the one measured under 40 k tokens at start (D-3); when the exact-name variant is selected, builder and fixer name the six Serena essentials `serena.get_symbols_overview`, `find_symbol`, `find_referencing_symbols`, `replace_symbol_body`, `insert_after_symbol`, `get_diagnostics_for_file` and `ast-grep.find_code`; reviewers the Serena read tools and `get_diagnostics_for_file` only.
+subagent-dispatch	The subagent's agent and model are the cheapest that fit	new-name	The role inventory states each role's model once
+subagent-dispatch	The subagent's agent and model are the cheapest that fit	new-name	Stage 3 spawns the opponent and verifier roles by name
+subagent-dispatch	The subagent's agent and model are the cheapest that fit	new-name	An agent's model and effort match its role
+subagent-dispatch	The subagent's agent and model are the cheapest that fit	new-name	A spawn passes the model its role asks for
+subagent-dispatch	The subagent's agent and model are the cheapest that fit	new-name	Workflows and briefs name roles, not models
+subagent-dispatch	Every subagent returns the base report, extended per purpose	new-name	A report adds the fields of its purpose
+subagent-dispatch	Every subagent returns the base report, extended per purpose	new-name	Material too long for the report goes to a file
+subagent-dispatch	Dispatch and hygiene thresholds are data	new-name	Thresholds are read in tokens and held in one file
+subagent-dispatch	Long commands are awaited without polling	new-name	A hook denies sleep loops and waits built from tail
+subagent-dispatch	Long commands are awaited without polling	written-scenario	A long command runs in the background
+subagent-dispatch	The adversarial reader has one brief	written-scenario	The brief is looked up
+subagent-dispatch	The adversarial reader has one brief	new-name	The reader's brief states every part a brief asks for
+subagent-dispatch	The adversarial reader has one brief	new-name	The reader's brief names its tools from guardrails
+subagent-dispatch	The adversarial reader has one brief	new-name	The reader's brief carries no dossier
+subagent-dispatch	The reader's brief carries no dossier	written-scenario	The author has a dossier
+subagent-dispatch	The adversarial reader has one brief	new-name	The reader returns an assessment, not a verdict
+subagent-dispatch	The adversarial reader has one brief	new-name	A finding outside the criteria is a proposed criterion
+subagent-dispatch	The adversarial reader has one brief	new-name	No other file copies the reader's brief
+subagent-dispatch	The reader runs on what leaves the company	new-name	A piece that leaves the company is read before hand-over
+subagent-dispatch	The reader runs on what leaves the company	new-name	Internal pieces, single profiles and reader roles
+subagent-dispatch	The reader runs on what leaves the company	new-name	An unattended run starts the reader and sends nothing
+subagent-dispatch	The reader runs on what leaves the company	new-name	The reader's findings send the work back, for two reads
+subagent-dispatch	The reader runs on what leaves the company	new-name	A corrected criterion starts the reads again
+subagent-dispatch	The reader runs on what leaves the company	new-name	A piece with no reader is marked unread
+subagent-dispatch	The lead's model follows the appetite	new-name	A mid-model lead spawns the large model for a hard call
+subagent-dispatch	The lead's model follows the appetite	new-name	The rule of the lead's model is stated in one place
+subagent-dispatch	A stage merge inside an EPIC is a task boundary	new-name	No text says a session goes on past a stage merge
+test-control	The wait hook denies a wait built from tail	new-name	Other uses of tail and timeout pass
+test-control	Heavy lanes and environment syncs belong to the lead	new-name	The lead's runs and the task gate's lanes pass
+test-control	Heavy lanes and environment syncs belong to the lead	new-name	Without the denial, a builder's heavy run makes a T1 report
+test-control	The stage start seeds and every builder brief carries the guards	new-name	Every builder brief carries a guards line and a stop line
+epic-delivery	The loop scales with the appetite	reworded	The loop of a stage SHALL be Prepare, Build, Challenge, Decide and fix, Check, Merge. The Challenge and Check steps SHALL scale with the EPIC's appetite as the review set of the epic-delivery workflow file in `epic-delivery` states for each appetite: every stage of every appetite one run `correctness`+`design`; from LARGE up, no run for a small stage that is not the last build stage, has no recorded risk, touches no security surface and adds at most the file's `small_stage.max_added_lines` lines, the lead writing the count in the PR body.	The loop of a stage SHALL be Prepare, Build, Challenge, Decide and fix, Check, Merge, and the Challenge and Check steps SHALL scale with the EPIC's appetite as the review set of the epic-delivery workflow file in `epic-delivery` states for each appetite: every stage of every appetite one run `correctness`+`design`; from LARGE up, no run for a small stage that is not the last build stage, has no recorded risk, touches no security surface and adds at most the file's `small_stage.max_added_lines` lines, the lead writing the count in the PR body.
+epic-delivery	The loop scales with the appetite	new-name	The review set scales with the appetite
+epic-delivery	The loop scales with the appetite	new-name	A narrow verifier reads after the fix pass
+epic-delivery	The loop scales with the appetite	new-name	The added-line count and the epic-end set
+epic-delivery	The loop scales with the appetite	new-name	Late Criticals and the tester on a security surface
+epic-delivery	The loop scales with the appetite	new-name	The lead judges the security surface at every stage
+epic-delivery	The loop scales with the appetite	new-name	The verifier checks the security line and the late lines
+epic-delivery	The loop scales with the appetite	new-name	A recorded risk brings the deep review
+epic-delivery	The loop scales with the appetite	new-name	The verifier, the cold reader and the opt-in tester
+epic-delivery	The loop scales with the appetite	new-name	The workflow file is the one statement of the review sets
+epic-delivery	People validate once per EPIC	new-name	No agent marks a validation step done
+epic-delivery	No agent marks a validation step done	written-scenario	An agent leaves a validation step open
+epic-delivery	Dependencies are handled by ownership	new-name	Who chooses the remedy of a dependency gap
+epic-delivery	The delivery workflow is data	new-name	The workflow file names its gate and cites skills
+epic-delivery	Builders own their quality	written-scenario	A builder at work
+epic-delivery	Builders own their quality	new-name	A builder runs the task gate once before reporting
+epic-delivery	Builders own their quality	new-name	Builders in a shared worktree run narrow checks only
+epic-delivery	Builders own their quality	new-name	The lead names a trigger for each check it runs
+epic-delivery	Builders own their quality	new-name	The riskiest task gets the lead's worktree
+epic-delivery	The riskiest task gets the lead's worktree	written-scenario	The riskiest task of a stage
+epic-delivery	Each check runs once, at its moment, with one owner	new-name	The fix pass re-runs only what it touched
+epic-delivery	Each check runs once, at its moment, with one owner	new-name	Impact is run at planning, not in delivery
+epic-delivery	Each check runs once, at its moment, with one owner	new-name	A reviewer and a workflow phase repeat no check
+epic-delivery	A reviewer and a workflow phase repeat no check	written-scenario	A reviewer reads the verdict
+epic-delivery	The lead marks phase and stage	new-name	The mark line stands whole
+epic-delivery	Findings pass a severity floor and a stage has one fix pass	new-name	The lead keeps the follow-up issue of rejected findings
+epic-delivery	Findings pass a severity floor and a stage has one fix pass	new-name	The developer may choose to fix every finding
+epic-delivery	Findings pass a severity floor and a stage has one fix pass	new-name	Re-labels and tester tests under the floor
+epic-delivery	Findings pass a severity floor and a stage has one fix pass	new-name	A stage has one fix pass
+epic-delivery	Findings pass a severity floor and a stage has one fix pass	new-name	The fixer works within a bound
+epic-delivery	Findings pass a severity floor and a stage has one fix pass	new-name	Late and unmet items are fixed once
+epic-delivery	Findings pass a severity floor and a stage has one fix pass	new-name	A red CI run is no review round
+epic-delivery	The adversarial tester runs on its condition	new-name	The tester's brief and the recorded condition
+epic-delivery	The adversarial tester runs on its condition	new-name	The tester runs early on the riskiest task
+epic-delivery	The adversarial tester runs on its condition	new-name	The tester's findings and the one definition of its condition
+epic-delivery	A challenge or check result ends in one line	new-name	The lead writes the accepted counts and late lines
+epic-delivery	A challenge or check result ends in one line	new-name	Where result lines stand and their forms
+epic-delivery	The lead stays small	new-name	The lead spawns, compacts and reads economically
+epic-delivery	A pull request is watched and merged by one command	new-name	The merge command under merge-on ci
+epic-delivery	A pull request is watched and merged by one command	new-name	The merge stays visible in the command
+epic-delivery	The merge stays visible in the command	written-scenario	A script does the waits
+epic-delivery	A pull request is watched and merged by one command	new-name	The confirmations stand between the waits and the merge
+epic-delivery	A pull request is watched and merged by one command	new-name	Auto-merge at step 6 and the branch kept
+epic-delivery	A pull request is watched and merged by one command	new-name	The lead reads no watch output and checks a failed command
+epic-delivery	The lead reads no watch output and checks a failed command	written-scenario	A non-zero exit
+epic-delivery	A pull request is watched and merged by one command	new-name	Approval without a grant and a fix after a red check
+epic-delivery	An epic session starts from a gated PLAN	new-name	The ready phase checks that the PLAN arrived gated
+epic-delivery	The adversarial tester works by stated methods	new-name	The tester proves each invariant once
+epic-delivery	The adversarial tester works by stated methods	new-name	The tester's report holds one row per property
+epic-delivery	One session runs one stage	new-name	The lead ends its turn after the merge
+epic-delivery	One session runs one stage	new-name	The hand-over note is the resume point
+epic-delivery	The lead holds the grant by default and building asks nothing	new-name	Other choices in building are recorded, not asked
+epic-delivery	The lead holds the grant by default and building asks nothing	new-name	A stage that cannot finish stops
+epic-delivery	One task per brief	new-name	Bundle reports and long briefs
+epic-delivery	Gates and tests print a verdict, not a log	written-scenario	An agent runs a gate
+epic-delivery	Gates and tests print a verdict, not a log	new-name	The wrapper prints a verdict and logs the output
+epic-delivery	Gates and tests print a verdict, not a log	new-name	Gate timeouts and logs
+epic-delivery	An EPIC is delivered on its own branch	new-name	A later stage syncs the EPIC's branch
+epic-delivery	In a Critical project the tester reports surviving mutants	new-name	The mutation report and its rows
+epic-delivery	In a Critical project the tester reports surviving mutants	new-name	The lead reads every survivor row
+epic-delivery	In a Critical project the tester reports surviving mutants	new-name	Open rows follow the floor and lower tiers run no mutation
+epic-shape	The EPIC and PLAN templates speak plain language	reworded	The `meaningfy` schema's instructions and its `proposal`, `design` and `tasks` templates SHALL state their guidance in common, precise words, without method jargon such as "golden thread", "spine", "altitude", "bet", "Shape-Up" or lists of acronyms. The files and headings of the `meaningfy` schema's instructions and its `proposal`, `design` and `tasks` templates SHALL stay as they are (DEC-12), except that the `design` template gains the headings `## Invariants` (activity-test-profiles DEC-5) and `## Records touched` (shape-kinds DEC-5), and the `proposal` template gains `## Kind`, `## Success measure` and `## Demo` (shape-kinds DEC-1, DEC-3).	The `meaningfy` schema's instructions and its `proposal`, `design` and `tasks` templates SHALL state their guidance in common, precise words, without method jargon such as "golden thread", "spine", "altitude", "bet", "Shape-Up" or lists of acronyms; their files and headings SHALL stay as they are (DEC-12), except that the `design` template gains the headings `## Invariants` (activity-test-profiles DEC-5) and `## Records touched` (shape-kinds DEC-5), and the `proposal` template gains `## Kind`, `## Success measure` and `## Demo` (shape-kinds DEC-1, DEC-3).
+epic-shape	The EPIC and PLAN templates speak plain language	new-name	Template files and headings stay
+epic-shape	Planning effort follows the appetite	new-name	Elicitation rounds are capped by appetite
+epic-shape	The PLAN records invariants	new-name	Invariant tests and a section that is never empty
+epic-shape	Invariant tests and a section that is never empty	written-scenario	A test cell for two paths
+epic-shape	The PLAN records invariants	new-name	Missing interview answers are proposed, not None
+epic-shape	Invariants reach the tester	new-name	Where no tester runs, the builder's test is named
+epic-shape	The gate checks every write path	new-name	No accepted gap waives the write-path item
+epic-shape	EPICs depend on EPICs, never stages on stages	new-name	The roadmap records the EPIC order
+epic-shape	An initiative is shaped and planned on one branch	new-name	A lone EPIC stays on its own branch
+epic-shape	A change has a size budget by appetite	written-scenario	Files that do not count
+epic-shape	A change has a size budget by appetite	new-name	The budget check reads the appetite and fails lint
+epic-shape	A change has a size budget by appetite	new-name	Pending changes are skipped and tasks cite ids
+epic-shape	A change has a size budget by appetite	new-name	The clarity-gate checklist is small
+epic-shape	A plan lint runs before gate run 1	new-name	What the plan lint counts as a defined or foreign id
+epic-shape	A plan lint runs before gate run 1	new-name	The plan lint is advisory before it blocks
+epic-shape	The plan lint is advisory before it blocks	written-scenario	Rules not yet in the skills
+epic-shape	EPIC and PLAN entries follow fixed skeletons	new-name	A task entry and the pointer sections
+epic-shape	Active changes migrate with a fact check	new-name	The migration fact check loses no id
+epic-shape	A shape names one kind	new-name	The readiness check fails a shape with no kind
+epic-shape	Each invariant names its kind and its home	new-name	The gate fails a row without kind and home

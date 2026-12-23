@@ -88,8 +88,7 @@ A `ready` item SHALL be skipped when the live set already holds `--max-live` ids
 An EPIC that waits on the owner, live only as `open` or `open` and `delivering`, SHALL NOT count
 toward the cap (owner rule, 2026-12-20: a started EPIC is finished head to tail; another moves only
 while it waits on the owner). Only an EPIC the base roadmap lists SHALL count toward the cap; a PR
-naming an unlisted change SHALL NOT. A `ready` item held back by the cap SHALL be named on stderr as
-`<id> held: live cap <n> full: <id> (<reasons>), ...`.
+naming an unlisted change SHALL NOT.
 
 #### Scenario: The live cap
 - **WHEN** three EPICs are `ready` and two EPICs are live with `--max-live 2`
@@ -102,6 +101,14 @@ naming an unlisted change SHALL NOT. A `ready` item held back by the cap SHALL b
 #### Scenario: A draft PR of an unlisted change
 - **WHEN** a draft PR names `openspec/changes/x`, `x` is not on the base roadmap, another EPIC is `ready`, and `--max-live 1`
 - **THEN** the precheck prints the `ready` item
+
+### Requirement: An item held back by the live cap is named
+A `ready` item held back by the cap SHALL be named on stderr as
+`<id> held: live cap <n> full: <id> (<reasons>), ...`.
+
+#### Scenario: A held item on stderr
+- **WHEN** a `ready` item is skipped because the live set is full
+- **THEN** stderr reads `<id> held: live cap <n> full: <id> (<reasons>), ...`
 
 ### Requirement: A plan PR merges only when every check holds
 The lead SHALL merge a plan PR only when it is not a draft, its head is `feature/<id>`, its body

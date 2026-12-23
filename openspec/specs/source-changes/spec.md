@@ -10,25 +10,13 @@ The architecture source (records, model, use cases) changes only through a chang
 `check_test_integrity.py` SHALL report every file added, changed or deleted under `architecture/`,
 the model and the use cases included, and every such change of a file that the `file` cell of a row
 present at the merge base names, in any records table and wherever the file lives, since the merge base
-as `source changed`; a cell starting with `https://` SHALL name no file. Only a decision line of
-the branch's own naming the file SHALL lift it: one in a commit message since the merge base, one added
-since then to an open change's `design.md` or decisions log, or one in either file of a change
-archived since then. A row's `realised_by` SHALL lift nothing (DEC-2).
+as `source changed`; a cell starting with `https://` SHALL name no file.
 
 #### Scenario: A record edited outside any change
 - **WHEN** a branch changes a row of `architecture/modules/architecture/examples/drivers.csv` and no
   decision line names that path
 - **THEN** the guard prints `architecture/modules/architecture/examples/drivers.csv:<line>: source
   changed: no decision line names this path` and exits 1
-
-#### Scenario: The same edit inside a change
-- **WHEN** the branch adds an open change whose `design.md` holds `D-2 architecture/modules/architecture/examples/drivers.csv`
-- **THEN** the guard prints the finding `lifted by D-2` and exits 0
-
-#### Scenario: Another change's line
-- **WHEN** that line was already on the base, and the branch leaves that `design.md` as it is or adds
-  an unrelated line to it
-- **THEN** the finding is not lifted and the guard exits 1
 
 #### Scenario: A model edit
 - **WHEN** a branch changes `architecture/model/schema.yaml` and no decision line names it
@@ -44,15 +32,26 @@ archived since then. A row's `realised_by` SHALL lift nothing (DEC-2).
   of present CT-2 is `https://example.org/api.yaml`
 - **THEN** the guard reports nothing for that file and nothing for CT-2's address
 
+### Requirement: Only the branch's own decision line lifts a source change
+Only a decision line of the branch's own naming the file SHALL lift it: one in a commit message since
+the merge base, one added since then to an open change's `design.md` or decisions log, or one in
+either file of a change archived since then. A row's `realised_by` SHALL lift nothing (DEC-2).
+
+#### Scenario: The same edit inside a change
+- **WHEN** the branch adds an open change whose `design.md` holds `D-2 architecture/modules/architecture/examples/drivers.csv`
+- **THEN** the guard prints the finding `lifted by D-2` and exits 0
+
+#### Scenario: Another change's line
+- **WHEN** that line was already on the base, and the branch leaves that `design.md` as it is or adds
+  an unrelated line to it
+- **THEN** the finding is not lifted and the guard exits 1
+
 ### Requirement: A present record is never rewritten
 The guard SHALL report `present record rewritten: <id>` when a present row of a records table
 changes in a meaning cell (any column but `status`, `realised_by`, `read_by`, `read_on`) or is no
 longer present while a row of its id remains, when a present `decisions.csv` row is removed, or when
 the prose file a present ADR's `file` cell names changes; only a decision line holding the path, the
 id as a whole token and `wording only`, whose decision id is not the record's own, SHALL lift it.
-Without one it SHALL print the reason `plan a row beside it, or name this path, <id> and "wording
-only" in one decision line`. A present row that equals the base's planned row of its id, realised
-by an archived change, SHALL give no such finding (DEC-3).
 
 #### Scenario Outline: A row in the base and in the tree
 - **WHEN** `drivers.csv` holds the rows `<base>` of DR-3 at the merge base and `<tree>` on the branch,
@@ -122,14 +121,19 @@ by an archived change, SHALL give no such finding (DEC-3).
   present DR-4, which no line names
 - **THEN** the DR-3 finding is lifted, `present record rewritten: DR-4` is not, and the guard exits 1
 
+#### Scenario: A decision replaced
+- **WHEN** a branch adds ADR-0002, planned, whose `supersedes` cell names present ADR-0001, and leaves ADR-0001 untouched
+- **THEN** the guard reports only `source changed` on `decisions.csv`, which a decision line lifts
+
+### Requirement: An unlifted rewritten record prints its reason
+Without one it SHALL print the reason `plan a row beside it, or name this path, <id> and "wording
+only" in one decision line`. A present row that equals the base's planned row of its id, realised
+by an archived change, SHALL give no such finding (DEC-3).
+
 #### Scenario: A late archive step
 - **WHEN** `add-cache` was archived before the branch began, without its archive step, and the branch
   runs the step for DR-3
 - **THEN** the guard reports no `present record rewritten: DR-3`
-
-#### Scenario: A decision replaced
-- **WHEN** a branch adds ADR-0002, planned, whose `supersedes` cell names present ADR-0001, and leaves ADR-0001 untouched
-- **THEN** the guard reports only `source changed` on `decisions.csv`, which a decision line lifts
 
 ### Requirement: A read-back is void when its text changes
 The guard SHALL report `read-back void: <id>`, with the reason `read it again and set a later read_on;
@@ -168,10 +172,22 @@ folder added under `openspec/changes/archive/` since the merge base, besides the
 ### Requirement: The archive step makes a change's planned rows present
 The archive step SHALL be `flip_records.py <change-id> <tables-dir> <changes-dir>`, run by
 `make records-flip CHANGE=<id>`. It SHALL read every `*.csv` file directly in the tables folder and hold
-no list of tables. For each row planned with `realised_by` equal to the change id it SHALL replace the present row of the same id by that row with status present, or, with no present
-row of that id, set its status to present; it SHALL leave every other row's bytes unchanged, keep
-`realised_by`, run no command read from a cell, print one line per row, and refuse a change that is
-not archived or a table with a repeated id (DEC-5).
+no list of tables.
+
+#### Scenario: A table another change added
+- **WHEN** `add-cache` is archived and `nodes.csv`, a table no script names, holds DN-2 planned by it
+- **THEN** the step prints `nodes.csv: DN-2: planned -> present`
+
+#### Scenario: A table that cannot be read
+- **WHEN** one table holds a byte that is not UTF-8
+- **THEN** the step prints `<path>: cannot parse`, writes no table and exits 2
+
+### Requirement: The archive step flips each planned row of the change
+For each row planned with `realised_by` equal to the change id it SHALL replace the present row of
+the same id by that row with status present, or, with no present row of that id, set its status to
+present; it SHALL leave every other row's bytes unchanged, keep `realised_by`, run no command read
+from a cell, print one line per row, and refuse a change that is not archived or a table with a
+repeated id (DEC-5).
 
 #### Scenario: Flip after archive
 - **WHEN** `add-cache` is archived and `drivers.csv` holds present DR-3, DR-3 and DR-8 planned by
@@ -180,10 +196,6 @@ not archived or a table with a repeated id (DEC-5).
   `drivers.csv: DR-8: planned -> present`, one DR-3 remains, present, and DR-2 and every other row
   are byte-identical
 
-#### Scenario: A table another change added
-- **WHEN** `add-cache` is archived and `nodes.csv`, a table no script names, holds DN-2 planned by it
-- **THEN** the step prints `nodes.csv: DN-2: planned -> present`
-
 #### Scenario: A second run
 - **WHEN** the step runs again for `add-cache`
 - **THEN** it prints nothing, changes nothing and exits 0
@@ -191,10 +203,6 @@ not archived or a table with a repeated id (DEC-5).
 #### Scenario: The last line goes
 - **WHEN** a table without a final line terminator ends in the planned row that replaces a present one
 - **THEN** that line goes and every other row keeps its bytes, its terminator included
-
-#### Scenario: A table that cannot be read
-- **WHEN** one table holds a byte that is not UTF-8
-- **THEN** the step prints `<path>: cannot parse`, writes no table and exits 2
 
 #### Scenario: A change still open
 - **WHEN** the step runs for a change whose folder is not under `openspec/changes/archive/`
@@ -220,9 +228,7 @@ under `architecture/` other than `use-cases.csv`, the use case files and the mod
 architecture shape, and each file changed under `architecture/model/` other than its `generated/`
 folder, naming a modelling shape, unless the appetite is TINY or SMALL and a line under What Changes
 starts with `` `<file>`: ride-along ``, `<file>` being the full path or the path below
-`architecture/model/`, which never exempts a record table or a page; any other path SHALL pass. A
-kind that is missing or none of architecture, modelling, development and general SHALL exit 2, a
-comment never being read as one; otherwise it SHALL print nothing and exit 0 (DEC-6).
+`architecture/model/`, which never exempts a record table or a page; any other path SHALL pass.
 
 #### Scenario Outline: The fit of a change
 - **WHEN** change `<id>` of kind `<kind>` and appetite `<appetite>` changes `<file>` with `<declaration>`
@@ -247,14 +253,18 @@ comment never being read as one; otherwise it SHALL print nothing and exit 0 (DE
   | add-cache | development | SMALL | `pages/decisions/adr-0001-record-architecture-decisions.adoc` | its full path, then ": ride-along" | 1 | needs an architecture shape |
   | shape-api | general | SMALL | `examples/components.csv` | none | 0 | nothing |
 
+#### Scenario: No open change
+- **WHEN** the branch is `main` and no `CHANGE` is given
+- **THEN** the check prints nothing and exits 0
+
+### Requirement: The fit check refuses a kind it cannot read
+A kind that is missing or none of architecture, modelling, development and general SHALL exit 2, a
+comment never being read as one; otherwise it SHALL print nothing and exit 0 (DEC-6).
+
 #### Scenario: A kind that cannot be read
 - **WHEN** `## Kind` holds a comment over two lines and then `development`, and in a second case `developmnt`
 - **THEN** the first is read as development, and the second prints `check-fit: add-cache: no known kind
   in proposal.md` and exits 2
-
-#### Scenario: No open change
-- **WHEN** the branch is `main` and no `CHANGE` is given
-- **THEN** the check prints nothing and exits 0
 
 ### Requirement: The fit check is advisory at Standard
 `tiers.tsv` SHALL hold the row `fit make check-fit off advisory enforced` (DEC-7), and
@@ -267,11 +277,7 @@ comment never being read as one; otherwise it SHALL print nothing and exit 0 (DE
 ### Requirement: Stewardship covers the whole source
 `spec-stewardship` SHALL state that where a project keeps `architecture/`, its records, use cases
 and model are truth it cares for, that the archive step runs after `openspec
-archive`, and SHALL cite `living-specification` for the rule of change. `living-specification` SHALL
-state that a change never edits a present row but adds a planned row of the same id, that it names
-each source file it edits, a file a present row names included, and each its archive touches, in a decision line of its `design.md`, and
-that a planned row replaces or becomes the present row when the change it names is archived; and SHALL
-give the ride-along line in the form `check-fit` reads (DEC-6, DEC-10).
+archive`, and SHALL cite `living-specification` for the rule of change.
 
 #### Scenario: An archive in a project with records
 - **WHEN** a lead archives a change per `spec-stewardship` in a project with `architecture/`
@@ -282,6 +288,18 @@ give the ride-along line in the form `check-fit` reads (DEC-6, DEC-10).
 #### Scenario: A documentation-only project
 - **WHEN** `scaffold.sh` scaffolds a documentation-only project
 - **THEN** `scripts/quality/flip_records.py` exists beside `openspec/`, and `check_fit.py` does not
+
+### Requirement: living-specification states how a present row changes
+`living-specification` SHALL state that a change never edits a present row but adds a planned row of
+the same id, that it names each source file it edits, a file a present row names included, and each
+its archive touches, in a decision line of its `design.md`, and that a planned row replaces or becomes
+the present row when the change it names is archived; and SHALL give the ride-along line in the form
+`check-fit` reads (DEC-6, DEC-10).
+
+#### Scenario: The rule of change is looked up
+- **WHEN** a contributor reads `living-specification`
+- **THEN** it says a change adds a planned row of the same id instead of editing a present row, and gives
+  the ride-along line in the form `check-fit` reads
 
 ### Requirement: The model lives in architecture/model/
 The scaffold SHALL put the model in `architecture/model/`, `Makefile.tmpl` SHALL define `MODEL_DIR`

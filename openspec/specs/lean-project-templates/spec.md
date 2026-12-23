@@ -31,17 +31,27 @@ without `--cov-report=term-missing`; `--cov-fail-under=80` stays (D-13).
 `assets/templates/agentic/AGENTS.md.tmpl` SHALL keep only the sections that depend on the
 repository (the project header, *Skill routing*, *The spine*, *Project specifics* with its checks,
 libraries and GitNexus repo name, the working conventions that name the repository's layers, and
-the note that `.claude/` is a regenerable index) and SHALL point to the owning skill for the rest in one line each
-(`guardrails` for session hygiene, dispatch and the tools table; `epic-delivery` for how work runs;
-`test-strategy` for success and failure first). `CLAUDE.md.tmpl` SHALL carry no GitNexus block;
-`project-setup` SHALL ship the "no GitNexus block in `CLAUDE.md`" check as a Makefile target
-(`check-bindings`, run by the quality gate; it needs no network and no pin bump, which a shared
-`quality/` module would), and the Makefile template's re-index target SHALL run
-`npx gitnexus analyze --skip-agents-md` (D-13, D-49).
+the note that `.claude/` is a regenerable index).
 
 #### Scenario: A scaffolded AGENTS.md
 - **WHEN** `scripts/scaffold.sh -p orders -n "Order Processing" -a product` writes `AGENTS.md`
 - **THEN** the file holds the project header, *Skill routing*, *The spine* and *Project specifics*, and no sentence restates a `guardrails` rule (a fresh session at a task boundary, the base report): the pointer stands in its place
+
+### Requirement: The AGENTS template points to the owning skills for the rest
+`assets/templates/agentic/AGENTS.md.tmpl` SHALL point to the owning skill for the rest in one line each
+(`guardrails` for session hygiene, dispatch and the tools table; `epic-delivery` for how work runs;
+`test-strategy` for success and failure first).
+
+#### Scenario: A rule owned by a skill
+- **WHEN** a reader looks in a scaffolded `AGENTS.md` for how work runs
+- **THEN** one line points to `epic-delivery`
+
+### Requirement: CLAUDE.md carries no GitNexus block
+`CLAUDE.md.tmpl` SHALL carry no GitNexus block;
+`project-setup` SHALL ship the "no GitNexus block in `CLAUDE.md`" check as a Makefile target
+(`check-bindings`, run by the quality gate; it needs no network and no pin bump, which a shared
+`quality/` module would), and the Makefile template's re-index target SHALL run
+`npx gitnexus analyze --skip-agents-md` (D-13, D-49).
 
 #### Scenario: A GitNexus block lands in CLAUDE.md
 - **WHEN** a repository's `CLAUDE.md` contains the `# GitNexus — Code Intelligence` heading
@@ -123,10 +133,7 @@ SHALL change nothing (DEC-5, design D-6).
 testcontainers fixtures, one `COMPOSE_PROJECT_NAME=<prefix>-<uuid>` per session and a free host
 port passed to the compose file through a variable. It SHALL say that only the conftests of the
 container folders load the container plugin, from `pytest_configure`, so the unit lanes run without
-testcontainers. It SHALL name the lane conventions: markers stamped by folder, `slow` and
-`quarantine` set by hand, coverage flags only in the Makefile, `--dist loadgroup` with
-`xdist_group` for tests that share state, and `timeout_method = signal`. `project-setup` SHALL stay
-within the 24,576-byte prose budget without an exception (test-gate-ladder DEC-4, DEC-5).
+testcontainers.
 
 #### Scenario: Two repositories run their container lanes at once
 - **WHEN** two sessions on one machine start their datastore tests at the same time
@@ -136,9 +143,18 @@ within the 24,576-byte prose budget without an exception (test-gate-ladder DEC-4
 - **WHEN** a project runs its unit lane, which ignores the container folders
 - **THEN** testcontainers is not loaded, because only the container folders' conftests import the plugin
 
+### Requirement: The testing reference names the lane conventions
+`project-setup` `references/testing-setup.md` SHALL name the lane conventions: markers stamped by folder, `slow` and
+`quarantine` set by hand, coverage flags only in the Makefile, `--dist loadgroup` with
+`xdist_group` for tests that share state, and `timeout_method = signal`.
+
 #### Scenario: Tests that share state under xdist
 - **WHEN** two tests share a file or a database and the lane runs with `-n`
 - **THEN** the reference says to put them in one `xdist_group` and run the lane with `--dist loadgroup`
+
+### Requirement: The testing reference fits the prose budget of project-setup
+`project-setup` SHALL stay
+within the 24,576-byte prose budget without an exception (test-gate-ladder DEC-4, DEC-5).
 
 #### Scenario: The budget
 - **WHEN** `make lint` runs on the change
@@ -149,9 +165,7 @@ within the 24,576-byte prose budget without an exception (test-gate-ladder DEC-4
 scaffold SHALL write `test-control.mk`, which sends each heavy lane through the queue of
 `rdf-persistence-test-control`, adds `test-seed` and a testmon `test-changed`, and runs plain pytest
 when `CI` is set; it SHALL pin that package in the test group and add the lane-check test. Without
-it the scaffold SHALL keep serial lanes and gain no dependency. `.testmondata*` SHALL be ignored by
-git in both cases. Skillery SHALL hold no queue code, and `project-setup` SHALL stay within its
-prose budget, so the profile is documented in the header of `test-control.mk` (DEC-4, D-11).
+it the scaffold SHALL keep serial lanes and gain no dependency.
 
 #### Scenario: A project opts in
 - **WHEN** a product is scaffolded with `--test-queue`
@@ -176,6 +190,22 @@ prose budget, so the profile is documented in the header of `test-control.mk` (D
 #### Scenario: A doc-only repository asks for the queue
 - **WHEN** a doc-only repository is scaffolded with `--test-queue`
 - **THEN** the scaffold exits 2 and says the option needs a Python package
+
+### Requirement: Testmon data is ignored with and without the test queue
+`.testmondata*` SHALL be ignored by
+git in both cases.
+
+#### Scenario: Testmon data in a scaffolded repository
+- **WHEN** a `.testmondata` file appears in a repository scaffolded with or without `--test-queue`
+- **THEN** git ignores it
+
+### Requirement: The test queue code stays outside skillery
+Skillery SHALL hold no queue code, and `project-setup` SHALL stay within its
+prose budget, so the profile is documented in the header of `test-control.mk` (DEC-4, D-11).
+
+#### Scenario: Where the profile is documented
+- **WHEN** a developer of an opted-in project looks for how the test queue profile works
+- **THEN** the header of `test-control.mk` documents it
 
 ### Requirement: The scaffold checks types strictly with one checker
 A scaffolded Python repository SHALL run mypy in strict mode with the Pydantic plugin over its

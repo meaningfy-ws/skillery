@@ -11,8 +11,7 @@ instructions, so the catalogue never restates a repository's rules, layout or co
 that holds house material by that repository's own instructions — it works in the repository the
 session runs in or one the person names, reads its `AGENTS.md` and docs before acting, uses the
 repository's own commands, stops when the repository's checks fail, never edits what the repository
-declares immutable, and reports what the instructions left unclear. The skill SHALL name no
-repository, domain, command or layout (DEC-13, D-8, D-9).
+declares immutable, and reports what the instructions left unclear.
 
 #### Scenario: Instructions first
 - **WHEN** a worker with `corpus-repository` is asked to add material to a repository it has not read
@@ -30,4 +29,11 @@ repository, domain, command or layout (DEC-13, D-8, D-9).
 #### Scenario: No instructions
 - **WHEN** the repository has no `AGENTS.md` or README describing how to work in it
 - **THEN** the worker says so and asks the person before writing
+
+### Requirement: The corpus-repository skill names nothing specific
+The skill SHALL name no repository, domain, command or layout (DEC-13, D-8, D-9).
+
+#### Scenario: A generic skill
+- **WHEN** the `corpus-repository` skill is read
+- **THEN** it names no repository, domain, command or layout
 

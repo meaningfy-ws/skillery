@@ -49,8 +49,7 @@ project's docs gate from the project's fetched `.quality/` folder, naming the ch
 and pointing to its row of `quality/README.md`, which SHALL state the command, when it runs, that
 it does not block and what it costs (design D-40). The rules enabled SHALL be those the developer
 marked against Meaningfy's voice (design D-39). Its findings SHALL be reported in the PR
-description. The workflow's phases and gates, and the project's docs gate command, SHALL stay as
-they are (activity-test-profiles DEC-4, DEC-8; design D-12).
+description.
 
 #### Scenario: Vale finds a problem in a how-to page
 - **WHEN** the writer runs the `verify` phase on a project that fetched `.quality/` and has Vale installed, and Vale reports a finding
@@ -59,6 +58,14 @@ they are (activity-test-profiles DEC-4, DEC-8; design D-12).
 #### Scenario: A project without Vale
 - **WHEN** a project has not fetched `.quality/`, or has no Vale installed
 - **THEN** the `verify` phase runs the snippets and the docs gate as before, and the step is skipped with a one-line note in the PR description
+
+### Requirement: The Vale step leaves phases and gates as they are
+The workflow's phases and gates, and the project's docs gate command, SHALL stay as
+they are (activity-test-profiles DEC-4, DEC-8; design D-12).
+
+#### Scenario: Phases and gates after the Vale step
+- **WHEN** Vale is a step of the `verify` phase
+- **THEN** the workflow's phases and gates and the project's docs gate command are unchanged
 
 ### Requirement: The docs stage checks for stale, unproven and unsafe pages
 `technical-writing` SHALL hold three checks in `references/docs-checks.md`, each tied to the

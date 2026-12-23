@@ -13,16 +13,20 @@ The catalogue SHALL provide a `writing-antipatterns` skill in `meaningfy-core` t
 cross-cutting genre map (8 genres, each naming its owning skill and register signature), a short
 list of unguarded defects that apply regardless of genre, and a canonical inversion matrix of
 genre-conditional antipatterns (each entry stating where it fails, where the same move is
-required, the guard question, the detection cue, and the fix). It SHALL NOT own the voice profile
-(`company-voice.md`), the Diátaxis quadrant definitions (`explanatory-writing`'s fit-map), model or
-diagram-structure antipatterns (`modelling-conventions`, `architecture`), or a genre for any domain
-(sales, PM, BI) that already maps onto one of the 8 named genres.
+required, the guard question, the detection cue, and the fix).
 
 #### Scenario: A genre is looked up for a drafting task
 
 - **WHEN** a skill is producing prose in one of the 8 named genres
 - **THEN** it cites `writing-antipatterns` and uses that genre's column of the inversion matrix
   rather than restating antipattern guidance inline
+
+### Requirement: writing-antipatterns does not own what other skills own
+
+The `writing-antipatterns` skill SHALL NOT own the voice profile (`company-voice.md`), the Diátaxis
+quadrant definitions (`explanatory-writing`'s fit-map), model or diagram-structure antipatterns
+(`modelling-conventions`, `architecture`), or a genre for any domain (sales, PM, BI) that already maps
+onto one of the 8 named genres.
 
 #### Scenario: A domain is mistaken for a genre
 
@@ -76,9 +80,7 @@ SHALL NOT copy any antipattern content inline. The family is `technical-writing`
   mechanism or the checkable property.
 - **Impossible predicate:** a verb that is not physically or logically possible for its subject.
 
-Their examples SHALL come from at least two domains. Spelling out an acronym at first use SHALL be
-added to the existing guarded *Deferred definitions* entry, not as a new entry. The writing skills'
-own examples SHALL NOT show either defect.
+Their examples SHALL come from at least two domains.
 
 #### Scenario: An evaluative word with no checkable property
 
@@ -90,6 +92,25 @@ own examples SHALL NOT show either defect.
 
 - **WHEN** copy says "data disagrees"
 - **THEN** it is classified as Impossible predicate, whatever the genre
+
+### Requirement: Acronym spell-out joins the Deferred definitions entry
+
+Spelling out an acronym at first use SHALL be added to the existing guarded *Deferred definitions*
+entry, not as a new entry.
+
+#### Scenario: The acronym rule is catalogued
+
+- **WHEN** the rule to spell out an acronym at first use is added
+- **THEN** it sits in the *Deferred definitions* entry, and no new entry is made
+
+### Requirement: The writing skills' examples show neither claim-accuracy defect
+
+The writing skills' own examples SHALL NOT show either defect.
+
+#### Scenario: A writing skill's example is checked
+
+- **WHEN** an example in a writing skill is reviewed
+- **THEN** it shows neither Claim exceeds the mechanism nor Impossible predicate
 
 ### Requirement: Negative framing is a guarded antipattern
 

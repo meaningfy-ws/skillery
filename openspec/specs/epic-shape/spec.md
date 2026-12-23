@@ -26,16 +26,24 @@ edited.
 ### Requirement: The EPIC and PLAN templates speak plain language
 The `meaningfy` schema's instructions and its `proposal`, `design` and `tasks` templates SHALL state
 their guidance in common, precise words, without method jargon such as "golden thread", "spine",
-"altitude", "bet", "Shape-Up" or lists of acronyms; their files and headings SHALL stay as they are (DEC-12),
-except that the `design` template gains the headings `## Invariants` (activity-test-profiles DEC-5)
-and `## Records touched` (shape-kinds DEC-5), and the `proposal` template gains `## Kind`,
-`## Success measure` and `## Demo` (shape-kinds DEC-1, DEC-3). `epic-planning` SHALL have no second
+"altitude", "bet", "Shape-Up" or lists of acronyms. `epic-planning` SHALL have no second
 EPIC template (DEC-13). The templates SHALL be edited in `project-setup`'s copy only; the repository's
 `openspec/schemas/meaningfy/` SHALL be the copy `make bundles` writes.
 
 #### Scenario: The parent citation is asked for in plain words
 - **WHEN** a reader opens the `design` or `tasks` template
 - **THEN** it asks them to name the EPIC the plan derives from, without the term "golden thread"
+
+#### Scenario: The generated copy follows its source
+- **WHEN** the template in `project-setup`'s copy changes and `make bundles` runs
+- **THEN** `openspec/schemas/meaningfy/` equals it, and a hand edit of that copy fails `make lint`
+  as a stale copy
+
+### Requirement: Template files and headings stay
+The files and headings of the `meaningfy` schema's instructions and its `proposal`, `design` and `tasks` templates SHALL stay as they are (DEC-12),
+except that the `design` template gains the headings `## Invariants` (activity-test-profiles DEC-5)
+and `## Records touched` (shape-kinds DEC-5), and the `proposal` template gains `## Kind`,
+`## Success measure` and `## Demo` (shape-kinds DEC-1, DEC-3).
 
 #### Scenario: The proposal template's three new headings
 - **WHEN** the proposal template is compared with the one before shape-kinds
@@ -47,20 +55,12 @@ EPIC template (DEC-13). The templates SHALL be edited in `project-setup`'s copy 
 - **THEN** its `##` headings are identical except for `## Invariants`, placed before `## Error matrix`,
   and `## Records touched`, placed first
 
-#### Scenario: The generated copy follows its source
-- **WHEN** the template in `project-setup`'s copy changes and `make bundles` runs
-- **THEN** `openspec/schemas/meaningfy/` equals it, and a hand edit of that copy fails `make lint`
-  as a stale copy
-
 ### Requirement: Planning effort follows the appetite
 A PLAN's depth SHALL follow its appetite. At every appetite, and on any re-gate, the clarity gate
 SHALL run at most twice, the second run reading only the gaps the first listed. Gaps left
 after the second run SHALL go to the developer as one question round, and a gap the developer
 accepts SHALL be recorded as a `DEC-` in `design.md`, the one case where a PLAN proceeds below
-9/10 (lean-delivery DEC-2). Elicitation SHALL ask its questions in rounds, capped per EPIC by appetite: `TINY`
-and `SMALL` at most 2, `MEDIUM` at most 3, `LARGE` and above at most 4; a round's answers SHALL
-be confirmed inside the next round, never in a round of their own. The
-`epic-planner` SHALL NOT preload `stream-coding` (lean-delivery DEC-6, DEC-7; D-8, DEC-16).
+9/10 (lean-delivery DEC-2).
 
 #### Scenario: A SMALL PLAN at 8.6 after two runs
 - **WHEN** a SMALL PLAN scores 8.6 on its second clarity-gate run
@@ -73,6 +73,12 @@ be confirmed inside the next round, never in a round of their own. The
 #### Scenario: A re-gate
 - **WHEN** a gated PLAN is changed and gated again
 - **THEN** the gate runs at most twice for that re-gate, and its second run reads only the gaps the first listed
+
+### Requirement: Elicitation rounds are capped by appetite
+Elicitation SHALL ask its questions in rounds, capped per EPIC by appetite: `TINY`
+and `SMALL` at most 2, `MEDIUM` at most 3, `LARGE` and above at most 4; a round's answers SHALL
+be confirmed inside the next round, never in a round of their own. The
+`epic-planner` SHALL NOT preload `stream-coding` (lean-delivery DEC-6, DEC-7; D-8, DEC-16).
 
 #### Scenario: A MEDIUM EPIC reaches its third round
 - **WHEN** three rounds of a `MEDIUM` EPIC are answered and gaps remain
@@ -118,16 +124,25 @@ A PLAN's `design.md` SHALL hold an `## Invariants` section directly before `## E
 table with one row per invariant the change introduces or relies on, each with an id `INV-<n>`, the invariant, an example, the write paths that can break it and the
 test that proves it on each path, or one line "None" with the reason. The write-path cell SHALL
 address each of six kinds (create, update, replace, delete, bulk or import, internal), with that
-kind's paths or "none". The test cell SHALL name one test per path, an example per path or one
-property over the listed paths, never both. The section SHALL NOT be empty. Where the interview
-holds no answer to the invariants question, PLAN derivation SHALL propose invariants from the EPIC,
-mark each "proposed, not confirmed" and put them to the developer before the gate, and SHALL NOT
-write "None". A PLAN derived before the template held the section need not gain it
-(activity-test-profiles DEC-5, DEC-12; design D-1, D-2, D-51).
+kind's paths or "none".
 
 #### Scenario: A write path left out
 - **WHEN** `epic-planning` derives the PLAN of an EPIC that keeps one label in two stores and offers create, rename and replace
 - **THEN** the PLAN ties create to both stores, because the write-path cell must address create, update, replace, delete, bulk or import and internal
+
+### Requirement: Invariant tests and a section that is never empty
+The test cell SHALL name one test per path, an example per path or one
+property over the listed paths, never both. The section SHALL NOT be empty.
+
+#### Scenario: A test cell for two paths
+- **WHEN** an invariant row lists two write paths
+- **THEN** its test cell names a test per path or one property over both, never both ways
+
+### Requirement: Missing interview answers are proposed, not None
+Where the interview holds no answer to the invariants question, PLAN derivation SHALL propose invariants from the EPIC,
+mark each "proposed, not confirmed" and put them to the developer before the gate, and SHALL NOT
+write "None". A PLAN derived before the template held the section need not gain it
+(activity-test-profiles DEC-5, DEC-12; design D-1, D-2, D-51).
 
 #### Scenario: A PLAN whose interview had no invariants answer
 - **WHEN** `epic-planning` derives the PLAN of an EPIC shaped before the invariants question existed, which keeps one label in two stores
@@ -140,32 +155,31 @@ write "None". A PLAN derived before the template held the section need not gain 
 ### Requirement: Invariants reach the tester
 An invariant left to the adversarial tester SHALL have a test cell that starts with `tester`. Which
 properties the tester takes, and when it runs, are the rules of the tester's brief and the stage
-loop in `epic-delivery`; `epic-planning` SHALL point to them and SHALL NOT restate them. Where no
-tester runs on the stage, the test cell SHALL NOT start with `tester`: it SHALL name the builder's
-test or scenario that proves the invariant on each write path; the developer confirmed this on
-2026-12-03 (activity-test-profiles DEC-5, DEC-7, DEC-11; design D-24, D-49, D-50).
+loop in `epic-delivery`; `epic-planning` SHALL point to them and SHALL NOT restate them.
 
 #### Scenario: A tester dispatched on an invariant left to it
 - **WHEN** the tester is dispatched on a stage whose PLAN holds `INV-1` with a test cell starting with `tester`
 - **THEN** the tester's report has a row for `INV-1` naming the test that proves it, new or existing, with its result
 
-#### Scenario: A stage without a tester
-- **WHEN** `epic-planning` derives the PLAN of an EPIC whose stage changes no code, so no tester runs on it, and the PLAN holds an invariant
-- **THEN** the invariant's test cell names the builder's test for each write path and does not start with `tester`
-
 #### Scenario: Deriving a PLAN with an invariant left to the tester
 - **WHEN** `epic-planning` derives a PLAN after the developer answered "leave it to the tester" for an invariant
 - **THEN** the row is not marked proposed, its write-path cell addresses all six kinds, and its test cell starts with `tester`
+
+### Requirement: Where no tester runs, the builder's test is named
+Where no tester runs on the stage, the test cell SHALL NOT start with `tester`: it SHALL name the builder's
+test or scenario that proves the invariant on each write path; the developer confirmed this on
+2026-12-03 (activity-test-profiles DEC-5, DEC-7, DEC-11; design D-24, D-49, D-50).
+
+#### Scenario: A stage without a tester
+- **WHEN** `epic-planning` derives the PLAN of an EPIC whose stage changes no code, so no tester runs on it, and the PLAN holds an invariant
+- **THEN** the invariant's test cell names the builder's test for each write path and does not start with `tester`
 
 ### Requirement: The gate checks every write path
 `clarity-gate`'s checklist SHALL ask, within its existing item on placed test cases, that every
 row of a PLAN's `## Invariants` section addresses the six write-path kinds and names a test for
 each path; a path that cannot break the invariant SHALL be written `none` without a reason. A PLAN
 with a row that does not, or with a row still marked "proposed, not confirmed",
-SHALL NOT pass the gate, whatever its score. No accepted-gap decision SHALL waive this item: the
-route by which the developer accepts a gap and lets a PLAN proceed below 9 SHALL NOT apply to it,
-and the PLAN SHALL be revised until every row passes. The checklist SHALL hold 14 items, item 14
-*Necessary* (activity-test-profiles DEC-12; design D-52; issue #143; lean-shaping-planning DEC-5; D-4).
+SHALL NOT pass the gate, whatever its score.
 
 #### Scenario: A PLAN whose invariant misses a write path
 - **WHEN** the gate scores a PLAN whose invariant row lists only rename and replace for a label held in two stores
@@ -175,22 +189,26 @@ and the PLAN SHALL be revised until every row passes. The checklist SHALL hold 1
 - **WHEN** the gate scores a PLAN whose invariant row writes `none` for delete, with no reason
 - **THEN** the item passes on that path
 
-#### Scenario: An accepted gap offered for the item
-- **WHEN** the developer offers to accept, by a decision, an invariant row that lists no create path
-- **THEN** the gate still does not pass, and the row is revised to address create
-
 #### Scenario: The gate reads a None line
 - **WHEN** the gate scores a PLAN whose section holds "None" with a reason
 - **THEN** the item passes on that line
+
+### Requirement: No accepted gap waives the write-path item
+No accepted-gap decision SHALL waive this item: the
+route by which the developer accepts a gap and lets a PLAN proceed below 9 SHALL NOT apply to it,
+and the PLAN SHALL be revised until every row passes. The checklist SHALL hold 14 items, item 14
+*Necessary* (activity-test-profiles DEC-12; design D-52; issue #143; lean-shaping-planning DEC-5; D-4).
+
+#### Scenario: An accepted gap offered for the item
+- **WHEN** the developer offers to accept, by a decision, an invariant row that lists no create path
+- **THEN** the gate still does not pass, and the row is revised to address create
 
 ### Requirement: EPICs depend on EPICs, never stages on stages
 A proposal SHALL name the EPIC it starts after, archived (`Starts after: <id> archived`), or `none`.
 No task and no stage SHALL name another EPIC's task or stage: a part that needs another EPIC's output
 SHALL be split off as a later EPIC, or the whole EPIC SHALL start after the other is archived. Two
 EPICs that edit the same files SHALL both start; the second to land SHALL rebase. The proposal
-template SHALL carry the `Starts after:` line (flow-delivery DEC-2, D-1). Where the repository keeps
-`openspec/roadmap.yaml`, the shaping session SHALL record each EPIC there with its `starts_after`, the
-file SHALL be the order of record, and the proposal's line SHALL agree with it (roadmap-spine DEC-2).
+template SHALL carry the `Starts after:` line (flow-delivery DEC-2, D-1).
 
 #### Scenario: A stage needs another EPIC's stage
 - **WHEN** a planner finds that stage 2 needs the output of stage 3 of another open EPIC
@@ -199,6 +217,10 @@ file SHALL be the order of record, and the proposal's line SHALL agree with it (
 #### Scenario: Two EPICs share files only
 - **WHEN** two EPICs edit the same skill but neither needs the other's output
 - **THEN** both start with `Starts after: none`, and the proposal says the second to land rebases
+
+### Requirement: The roadmap records the EPIC order
+Where the repository keeps `openspec/roadmap.yaml`, the shaping session SHALL record each EPIC there with its `starts_after`, the
+file SHALL be the order of record, and the proposal's line SHALL agree with it (roadmap-spine DEC-2).
 
 #### Scenario: The roadmap records the order
 - **WHEN** a shaping session slices an initiative into EPICs in a repository with `openspec/roadmap.yaml`
@@ -279,9 +301,7 @@ The EPICs of one initiative SHALL be shaped and planned on one branch, named by
 `meaningfy-git-workflow`, that holds spine files only (`openspec/` and the roadmap); the EPICs SHALL
 be shaped and planned in one session that the owner compacts between them, or each in a planner
 subagent. The branch's pull request SHALL merge, under the repository's merge policy, only when
-every PLAN on it is gated and the PLANs have been checked together. A lone EPIC SHALL be shaped,
-planned and delivered on its own branch (initiative-flow DEC-1, DEC-6; X-16; lean-shaping-planning
-DEC-2, D-8).
+every PLAN on it is gated and the PLANs have been checked together.
 
 #### Scenario: Several EPICs in one initiative
 - **WHEN** a lead shapes and plans eight EPICs of one initiative
@@ -290,6 +310,11 @@ DEC-2, D-8).
 #### Scenario: An EPIC added after the others were gated
 - **WHEN** a ninth EPIC is added to the branch after the others passed their gates
 - **THEN** the pull request does not merge until that PLAN is gated and the check is run again
+
+### Requirement: A lone EPIC stays on its own branch
+A lone EPIC SHALL be shaped,
+planned and delivered on its own branch (initiative-flow DEC-1, DEC-6; X-16; lean-shaping-planning
+DEC-2, D-8).
 
 #### Scenario: A lone EPIC
 - **WHEN** one EPIC is shaped outside any initiative
@@ -331,19 +356,18 @@ rely on a globally installed `openspec` (initiative-flow DEC-12).
 `proposal.md`, `design.md` and `tasks.md` of an active change SHALL together stay within a budget read
 from the appetite in its `proposal.md`: `TINY` 6 KB, `SMALL` 14 KB, `MEDIUM` 22 KB, `LARGE` 32 KB,
 `VERY LARGE` 44 KB (KB = 1024 raw bytes). `inputs/`, `evidence/` and `specs/` SHALL NOT count. The
-budgets SHALL be read from `skills/clarity-gate/assets/change-budgets.json`. The appetite SHALL be
+budgets SHALL be read from `skills/clarity-gate/assets/change-budgets.json`.
+
+#### Scenario: Files that do not count
+- **WHEN** a change holds large files under `inputs/`, `evidence/` and `specs/`
+- **THEN** they do not count against its budget
+
+### Requirement: The budget check reads the appetite and fails lint
+The appetite SHALL be
 parsed as the navigator's `appetiteOf` does: the workflow appetite names, longest match first, on the
 first paragraph under `## Appetite`. A change MAY exceed its budget by up to 20% (rule P-0018).
 `make lint` SHALL fail on an active change more than 20% over budget or with an
-unparseable appetite, and no exempt list SHALL exist. Changes listed in
-`openspec/changes/.lean-migration-pending` SHALL be skipped while that file exists; a listed id with no active folder SHALL be ignored. Every task in
-`tasks.md` SHALL cite a `D-n` or `DEC-n` id, which the plan lint resolves; a slug anchor
-(`design.md#d-n`) SHALL NOT be required. The checklist
-`clarity-gate/references/clarity-gate-checklist.md` SHALL hold 14 items, the 6-criterion rubric and the
-score reading in at most 4 KB. Its minimums SHALL be rows by appetite (anti-pattern rows `TINY` 2,
-`SMALL` 3, `MEDIUM` 4, `LARGE` 5; error-matrix rows the same; worked examples 1, 1, 2, 3), each row
-naming this change's risk; fewer rows SHALL pass with a one-line reason (lean-shaping-planning DEC-3,
-DEC-5, DEC-8; D-1, D-2, D-4).
+unparseable appetite, and no exempt list SHALL exist.
 
 #### Scenario: A MEDIUM change over budget
 - **WHEN** an active `MEDIUM` change has 27 KB in `proposal.md`, `design.md` and `tasks.md` together
@@ -357,17 +381,29 @@ DEC-5, DEC-8; D-1, D-2, D-4).
 - **WHEN** an archived change has a `design.md` of 20 KB
 - **THEN** `make lint` passes without a message about it
 
-#### Scenario: A change awaiting migration
-- **WHEN** a change is listed in `openspec/changes/.lean-migration-pending` and is over budget
-- **THEN** `make lint` skips it
-
 #### Scenario: An unparseable appetite
 - **WHEN** an active change's first paragraph under `## Appetite` names no workflow appetite
 - **THEN** `make lint` fails naming the change and the paragraph it could not parse
 
+### Requirement: Pending changes are skipped and tasks cite ids
+Changes listed in `openspec/changes/.lean-migration-pending` SHALL be skipped while that file exists; a listed id with no active folder SHALL be ignored. Every task in
+`tasks.md` SHALL cite a `D-n` or `DEC-n` id, which the plan lint resolves; a slug anchor
+(`design.md#d-n`) SHALL NOT be required.
+
+#### Scenario: A change awaiting migration
+- **WHEN** a change is listed in `openspec/changes/.lean-migration-pending` and is over budget
+- **THEN** `make lint` skips it
+
 #### Scenario: A task without an id
 - **WHEN** a task line in `tasks.md` cites no `D-n` or `DEC-n`
 - **THEN** the clarity gate lists it as a gap
+
+### Requirement: The clarity-gate checklist is small
+The checklist `clarity-gate/references/clarity-gate-checklist.md` SHALL hold 14 items, the 6-criterion rubric and the
+score reading in at most 4 KB. Its minimums SHALL be rows by appetite (anti-pattern rows `TINY` 2,
+`SMALL` 3, `MEDIUM` 4, `LARGE` 5; error-matrix rows the same; worked examples 1, 1, 2, 3), each row
+naming this change's risk; fewer rows SHALL pass with a one-line reason (lean-shaping-planning DEC-3,
+DEC-5, DEC-8; D-1, D-2, D-4).
 
 #### Scenario: A TINY PLAN with fewer rows and a reason
 - **WHEN** a `TINY` PLAN has 1 anti-pattern row and 1 error-matrix row, and a one-line reason under the table
@@ -393,12 +429,7 @@ blocks and code spans blanked so lines keep their numbers and HTML comments read
 run `make lint` before gate run 1. It SHALL fail on five rules, each error naming file, line and
 rule: a line matching `^\W*STATUS\b` (banner); `superseded by` in any case; `Amended` or
 `As delivered`; a `## Delivery decisions` heading in `design.md`; a `D-n` or `DEC-n` defined nowhere
-in the change. Defined SHALL mean `**DEC-n**` in `proposal.md`, `### D-n` or `**D-n**` in
-`design.md`, or the id field of a line of `evidence/decisions-log.md`. An id SHALL be foreign, and
-skipped, when it follows the name of an active or archived change with only backticks, spaces or
-"design" between, and so SHALL every id joined to a foreign id by `, `, ` and ` or ` to `. The check
-SHALL be advisory until the rules it enforces are in `epic-planning` and `epic-delivery`, then
-blocking (lean-shaping-planning DEC-5, DEC-8; D-2, D-3).
+in the change.
 
 #### Scenario: A status banner
 - **WHEN** a shaped file holds the line `STATUS: re-shaped`
@@ -408,25 +439,39 @@ blocking (lean-shaping-planning DEC-5, DEC-8; D-2, D-3).
 - **WHEN** `proposal.md` holds `DEC-5 (superseded by DEC-18)`
 - **THEN** `make lint` fails naming the file, the line and the rule superseded
 
-#### Scenario: An unresolved design id
-- **WHEN** a task cites `D-9` and `design.md` defines no `D-9`
-- **THEN** `make lint` fails naming `tasks.md`, the line and the unresolved id
-
 #### Scenario: An over-budget change
 - **WHEN** an active `LARGE` change holds 39 KB in `proposal.md`, `design.md` and `tasks.md`
 - **THEN** `make lint` fails naming the change and the 32 KB budget
-
-#### Scenario: A foreign id
-- **WHEN** a task reads `` `stage-sessions` DEC-10, D-36 `` and `stage-sessions` is a change
-- **THEN** the lint skips both ids
 
 #### Scenario: A banner in a comment
 - **WHEN** `proposal.md` opens with `<!-- STATUS 2026-12-16: DEFERRED -->`
 - **THEN** `make lint` fails with the rule banner
 
+### Requirement: What the plan lint counts as a defined or foreign id
+Defined SHALL mean `**DEC-n**` in `proposal.md`, `### D-n` or `**D-n**` in
+`design.md`, or the id field of a line of `evidence/decisions-log.md`. An id SHALL be foreign, and
+skipped, when it follows the name of an active or archived change with only backticks, spaces or
+"design" between, and so SHALL every id joined to a foreign id by `, `, ` and ` or ` to `.
+
+#### Scenario: An unresolved design id
+- **WHEN** a task cites `D-9` and `design.md` defines no `D-9`
+- **THEN** `make lint` fails naming `tasks.md`, the line and the unresolved id
+
+#### Scenario: A foreign id
+- **WHEN** a task reads `` `stage-sessions` DEC-10, D-36 `` and `stage-sessions` is a change
+- **THEN** the lint skips both ids
+
 #### Scenario: A superseded decision moved to the log
 - **WHEN** `tasks.md` cites `DEC-5` and only `evidence/decisions-log.md` holds a line for `DEC-5`
 - **THEN** the id resolves and the lint passes
+
+### Requirement: The plan lint is advisory before it blocks
+The check SHALL be advisory until the rules it enforces are in `epic-planning` and `epic-delivery`, then
+blocking (lean-shaping-planning DEC-5, DEC-8; D-2, D-3).
+
+#### Scenario: Rules not yet in the skills
+- **WHEN** the rules the check enforces are not yet in `epic-planning` and `epic-delivery`
+- **THEN** the check is advisory
 
 ### Requirement: Shaped files hold the current state only
 `proposal.md`, `design.md` and `tasks.md` SHALL hold what is true now. History and delivery decisions
@@ -448,13 +493,16 @@ INV-3; D-5).
 point to it. A work shape SHALL open with Why, then Appetite, so that the bet can be judged from its
 first 15 lines, with parents on one line. A DEC SHALL read decision, because, so, with "Not:" only for
 an alternative a reviewer would propose. A `D-n` SHALL read `### D-n <title>`, then decision, because,
-so. A task SHALL give a verb phrase, `D-n` and `DEC-n`, at most 3 files, steps with the test first,
-what must not change, done when and size. What Changes and Impact SHALL be pointers
-(lean-shaping-planning DEC-7, DEC-11; D-6).
+so.
 
 #### Scenario: A proposal's first lines
 - **WHEN** a reader opens a shaped `proposal.md`
 - **THEN** Why comes before Appetite and the bet is stated within the first 15 lines
+
+### Requirement: A task entry and the pointer sections
+A task SHALL give a verb phrase, `D-n` and `DEC-n`, at most 3 files, steps with the test first,
+what must not change, done when and size. What Changes and Impact SHALL be pointers
+(lean-shaping-planning DEC-7, DEC-11; D-6).
 
 #### Scenario: A task in the skeleton
 - **WHEN** a task is written
@@ -480,18 +528,10 @@ current skeletons in one PR per change, with `evidence/fact-checklist.md` and it
 `specs/` SHALL stay untouched. A held change (another worktree on a branch naming it, uncommitted edits
 under its folder, or an open PR touching it) SHALL be skipped and stay listed. A change with every task
 checked SHALL be archived through `spec-stewardship` instead.
-`tools/migration_facts.py <id> <base>` SHALL exit 1 when a `DEC-`, `D-`, `RISK-` or `INV-` id, a task
-id, a checkbox state or a no-go is lost, and SHALL accept an id defined in the log; for a parked
-change it SHALL check the proposal and name the commit that holds the dropped PLAN (lean-shaping-planning
-DEC-12; D-9; INV-2).
 
 #### Scenario: A change migrates
 - **WHEN** a listed change is not held and has open tasks
 - **THEN** one PR rewrites it, adds `evidence/fact-checklist.md`, removes its id from the list, and `tools/migration_facts.py` exits 0
-
-#### Scenario: A lost id
-- **WHEN** a migrated proposal no longer holds `DEC-4` and the log does not either
-- **THEN** `tools/migration_facts.py` exits 1 naming `DEC-4`
 
 #### Scenario: A held change
 - **WHEN** a worktree other than the migration's is on a branch naming the change
@@ -500,6 +540,16 @@ DEC-12; D-9; INV-2).
 #### Scenario: A fully delivered change
 - **WHEN** every task of a listed change is checked
 - **THEN** it goes to `spec-stewardship` for archive and is not rewritten
+
+### Requirement: The migration fact check loses no id
+`tools/migration_facts.py <id> <base>` SHALL exit 1 when a `DEC-`, `D-`, `RISK-` or `INV-` id, a task
+id, a checkbox state or a no-go is lost, and SHALL accept an id defined in the log; for a parked
+change it SHALL check the proposal and name the commit that holds the dropped PLAN (lean-shaping-planning
+DEC-12; D-9; INV-2).
+
+#### Scenario: A lost id
+- **WHEN** a migrated proposal no longer holds `DEC-4` and the log does not either
+- **THEN** `tools/migration_facts.py` exits 1 naming `DEC-4`
 
 ### Requirement: A success measure names its limits
 Before hand-over, `epic-planning` SHALL ask whether each success measure of an EPIC names its inputs, its
@@ -537,8 +587,7 @@ Every EPIC SHALL name one kind as the first word under `## Kind`: `architecture`
 `development` or `general`. The kinds SHALL be listed once, in the kinds table of `epic-planning`'s
 `references/plan-shapes.md`, and the lint SHALL read them from there. A lint check SHALL fail each
 active change whose `proposal.md` has no `## Kind`, an empty one, or a first word that is not a
-kind; no list SHALL exempt a change; archived changes SHALL be skipped. The EPIC readiness check SHALL
-fail a shape with no kind.
+kind; no list SHALL exempt a change; archived changes SHALL be skipped.
 
 #### Scenario: A proposal with no kind fails the lint
 - **WHEN** an active change's `proposal.md` has no `## Kind` section, or one with no text
@@ -552,6 +601,10 @@ fail a shape with no kind.
 - **WHEN** the first word under `## Kind` is `architecture`, `modelling`, `development` or `general`,
   bare or in backticks, followed by text or not
 - **THEN** the check reports nothing for that change
+
+### Requirement: The readiness check fails a shape with no kind
+The EPIC readiness check SHALL
+fail a shape with no kind.
 
 #### Scenario: The readiness check refuses a shape with no kind
 - **WHEN** the planner runs the EPIC readiness check on a proposal with no kind
@@ -636,9 +689,7 @@ Each row of a PLAN's `## Invariants` section SHALL carry a *Kind* cell, `state` 
 *Home* cell: the aggregate the invariant belongs to, and the model validator, contract or test that
 carries it. How a home is chosen SHALL be `design-by-contract`'s rule, which `epic-planning` cites
 and does not restate. Both `design.md` template copies, the `project-setup` one and the repository's
-own spine schema, SHALL hold the two cells and stay identical. `clarity-gate`'s item on placed test
-cases SHALL fail a row without both cells. The edit to `epic-planning` SHALL NOT make its prose
-larger (contracts-in-code DEC-8; owner decision 10).
+own spine schema, SHALL hold the two cells and stay identical.
 
 #### Scenario: An invariant that spans two aggregates
 - **WHEN** `epic-planning` derives a PLAN whose invariant keeps one label the same in two stores
@@ -647,6 +698,10 @@ larger (contracts-in-code DEC-8; owner decision 10).
 #### Scenario: A status that only moves forward
 - **WHEN** a PLAN holds an invariant that an order's status never moves back
 - **THEN** its Kind cell reads `history`, and its Home cell names a postcondition over the old value and a stateful property
+
+### Requirement: The gate fails a row without kind and home
+`clarity-gate`'s item on placed test cases SHALL fail a row without both cells. The edit to `epic-planning` SHALL NOT make its prose
+larger (contracts-in-code DEC-8; owner decision 10).
 
 #### Scenario: A row without a home
 - **WHEN** the gate scores a PLAN whose invariant row has no Home cell
