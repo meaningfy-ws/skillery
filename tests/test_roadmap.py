@@ -748,6 +748,27 @@ def test_main_source_error_exits_1_and_writes_nothing(tmp_path, capsys):
     assert "unlisted" in capsys.readouterr().out
 
 
+def _untitled(id_="alpha"):
+    return {"id": id_, "starts_after": []}
+
+
+def test_a_shaped_epic_without_summary_renders(tmp_path):
+    _change(tmp_path, "alpha", proposal="# EPIC: One title\n")
+    _write_yaml(tmp_path, _doc(_untitled()))
+    assert roadmap.main(tmp_path) == 0
+    assert "One title" in (tmp_path / roadmap.HTML_PAGE).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("proposal", [None, "# P\n"], ids=["candidate", "untitled-change"])
+def test_an_epic_with_neither_title_nor_summary_is_an_error(tmp_path, capsys, proposal):
+    if proposal:
+        _change(tmp_path, "alpha", proposal=proposal)
+    _write_yaml(tmp_path, _doc(_untitled()))
+    assert roadmap.main(tmp_path) == 1
+    assert not (tmp_path / roadmap.HTML_PAGE).exists()
+    assert "alpha has no `# EPIC:` title and no summary" in capsys.readouterr().out
+
+
 def test_real_repo_generation_is_noop():
     """INV-2 internal: the committed page equals a fresh render, and every open change is listed."""
     assert roadmap.drift_errors(REPO) == []
