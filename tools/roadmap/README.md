@@ -1,8 +1,9 @@
 # skillery-roadmap
 
-Generates a roadmap from a repo's `openspec/roadmap.yaml` and its change folders: a markdown page, or
-one self-contained HTML page (inline CSS and script, no external resource). Nothing is typed, so the
-page cannot disagree with the spine.
+Generates a roadmap from a repo's `openspec/roadmap.yaml` and its change folders: one HTML page with
+inline CSS and script. To draw the dependency graph and the Gantt the page loads Mermaid from the
+network (a pinned version, checked by its hash); without it the diagrams show as text. Nothing is typed,
+so the page cannot disagree with the spine.
 
 ## Install
 
@@ -17,18 +18,16 @@ In this repo: `pip install -e .` gives the same command.
 Run it at the root of a repo that has `openspec/roadmap.yaml`.
 
 ```bash
-skillery-roadmap                                   # docs/development/roadmap.md and roadmap.html
-skillery-roadmap --format html                     # only the HTML page, in its usual place
-skillery-roadmap --format html --out roadmap.html  # one file, anywhere
-skillery-roadmap --repo ../other-repo --format html --out site/roadmap.html
+skillery-roadmap                      # docs/development/roadmap.html
+skillery-roadmap --out roadmap.html   # the same page, anywhere
+skillery-roadmap --repo ../other-repo --out site/roadmap.html
 ```
 
 | Option | Meaning |
 |---|---|
 | `--repo PATH` | The repo to read; default the current directory. |
-| `--format md\|html\|both` | Which page; default both. |
-| `--out FILE` | Write this one file; needs `--format md` or `html`. Links into the repo are rebased to where the file sits. |
-| `--base-url URL` | Prefix every link into the repo with this URL (for a page published away from the repo). Without `--out` it also rewrites the links of the default pages, so use it with `--out`. |
+| `--out FILE` | Write the page to this file. Links into the repo are rebased to where the file sits. |
+| `--base-url URL` | Prefix every link into the repo with this URL (for a page published away from the repo). Without `--out` it also rewrites the links of the default page, so use it with `--out`. |
 
 Exit codes: 0 written; 1 the source is wrong (errors printed, nothing written); 2 a bad call.
 

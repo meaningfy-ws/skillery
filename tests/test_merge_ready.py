@@ -316,7 +316,7 @@ class TestInv2WritePaths:
         assert _run(world, "local-gates", dict(gate=""))[:2] == (1, False)
 
 
-FAKE_GENERATOR = "import pathlib\npathlib.Path('docs/development/roadmap.md').write_text(pathlib.Path('openspec/changes/x/handover.md').read_text())\n"
+FAKE_GENERATOR = "import pathlib\npathlib.Path('docs/development/roadmap.html').write_text(pathlib.Path('openspec/changes/x/handover.md').read_text())\n"
 
 
 def _roadmap_sandbox(world, tmp_path, note, page):
@@ -329,7 +329,7 @@ def _roadmap_sandbox(world, tmp_path, note, page):
         "tools/roadmap/__init__.py": "",
         "tools/roadmap/__main__.py": FAKE_GENERATOR,
         "openspec/changes/x/handover.md": "old",
-        "docs/development/roadmap.md": "old",
+        "docs/development/roadmap.html": "old",
     }
     for path, text in files.items():
         (repo / path).parent.mkdir(parents=True, exist_ok=True)
@@ -338,16 +338,28 @@ def _roadmap_sandbox(world, tmp_path, note, page):
     _git(repo, "commit", "-qm", "base")
     gate = _git(repo, "rev-parse", "HEAD")
     (repo / "openspec/changes/x/handover.md").write_text(note)
-    (repo / "docs/development/roadmap.md").write_text(page)
+    (repo / "docs/development/roadmap.html").write_text(page)
     _git(repo, "commit", "-qam", "note")
     return {**world, "repo": repo, "gate": gate, "noted": _git(repo, "rev-parse", "HEAD")}
 
 
-def test_a_note_with_stale_roadmap_pages_is_refused(world, tmp_path):
+def test_a_note_with_a_stale_roadmap_page_is_refused(world, tmp_path):
     sandbox = _roadmap_sandbox(world, tmp_path, "new", "old")
     code, merged, err = _run(sandbox, "local-gates", {})
     assert (code, merged) == (1, False)
-    assert "roadmap pages are stale" in err and "make roadmap" in err
+    assert "roadmap page is stale" in err and "make roadmap" in err
+
+
+def test_a_markdown_page_changed_after_the_gates_is_refused(world, tmp_path):
+    sandbox = _roadmap_sandbox(world, tmp_path, "new", "new")
+    repo = sandbox["repo"]
+    (repo / "docs/development/roadmap.md").write_text("typed")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "markdown")
+    sandbox["noted"] = _git(repo, "rev-parse", "HEAD")
+    code, merged, err = _run(sandbox, "local-gates", {})
+    assert (code, merged) == (1, False)
+    assert "files changed since the gates ran" in err
 
 
 def test_the_repo_venv_python_is_the_default_interpreter(world, tmp_path):
@@ -360,6 +372,6 @@ def test_the_repo_venv_python_is_the_default_interpreter(world, tmp_path):
     assert (venv / "ran").exists()
 
 
-def test_a_note_with_regenerated_roadmap_pages_merges(world, tmp_path):
+def test_a_note_with_a_regenerated_roadmap_page_merges(world, tmp_path):
     sandbox = _roadmap_sandbox(world, tmp_path, "new", "new")
     assert _run(sandbox, "local-gates", {})[:2] == (0, True)

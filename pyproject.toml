@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "skillery-roadmap"
 dynamic = ["version"]
-description = "Generate the roadmap page (markdown or one self-contained HTML file) from a repo's openspec spine."
+description = "Generate the roadmap page (one HTML file) from a repo's openspec spine."
 readme = "tools/roadmap/README.md"
 requires-python = ">=3.10"
 license-files = ["LICENSE"]
