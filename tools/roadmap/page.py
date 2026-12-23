@@ -1,8 +1,9 @@
 """The HTML roadmap page: presentation of a derived view, nothing else.
 
 `tools/roadmap/derive.py` derives the `View` (`tools/roadmap/view.py`) from openspec/roadmap.yaml and the
-change folders; this module turns it into one self-contained page (inline CSS from `page.css` and the
-script from `page.js`, no external resource). A pure function of the view, so the same tree gives the same bytes (INV-6).
+change folders; this module turns it into one page (inline CSS from `page.css` and the script from
+`page.js`; the one external resource is Mermaid, pinned and checked by its hash, which draws the diagrams).
+A pure function of the view, so the same tree gives the same bytes (INV-6).
 """
 from __future__ import annotations
 
@@ -10,13 +11,17 @@ import re
 from html import escape
 from pathlib import Path
 
+from .diagrams import UNITS, dependency_graph, epic_gantt
 from .view import Chip, EpicRow, Group, IssueRow, Section, View
 
 CSS_PATH = Path(__file__).with_name("page.css")
 JS_PATH = Path(__file__).with_name("page.js")
+MERMAID_URL = "https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"
+MERMAID_SRI = "sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2"
 
 STATES = ("done", "build", "ready", "wait")
 _STATE_LABEL = {"done": "done", "build": "being built", "ready": "ready to start", "wait": "waiting"}
+_DRAWN_BY = "Shown as text? The page loads Mermaid from the network to draw it."
 
 
 def _text(value: str) -> str:
@@ -34,6 +39,16 @@ def _chip(chip: Chip) -> str:
     return f'<div class="chip {chip.state}"><em>{escape(head)}{_text(chip.title)}</em>{detail}</div>'
 
 
+def _branch(row: EpicRow) -> str:
+    """The EPIC's branch, linked to its pull requests where the view has a link; nothing once archived."""
+    if not row.branch:
+        return ""
+    name = f"<code>{escape(row.branch)}</code>"
+    if row.branch_href:
+        name = f'<a href="{escape(row.branch_href)}">{name}</a>'
+    return f"<small>{name}</small>"
+
+
 def _epic_cell(row: EpicRow) -> str:
     name = f'<a href="{escape(row.href)}">{escape(row.id)}</a>' if row.href else escape(row.id)
     pct = _percent(row.stages_done, row.stages_total)
@@ -43,7 +58,7 @@ def _epic_cell(row: EpicRow) -> str:
     state = f'<p class="state">{_text(row.state)}</p>' if row.state else ""
     return (
         f'<th scope="row" class="ep">{progress}<b>{name}</b><small>{escape(row.position)}{size}</small>'
-        f"<p>{_text(row.summary)}</p>{state}{after}"
+        f"<p>{_text(row.summary)}</p>{state}{after}{_branch(row)}"
         f'<div class="mini"><i style="width:{pct}%"></i></div></th>'
     )
 
@@ -107,8 +122,16 @@ def _implemented(rows: list[EpicRow], waves: int) -> str:
     )
 
 
+def _notes(notes: list[str]) -> str:
+    """The initiative's notes, folded: its heading's tooltip cannot be read on a touch screen."""
+    if not notes:
+        return ""
+    items = "".join(f"<li>{_text(n)}</li>" for n in notes)
+    return f'<details class="grp notes-fold"><summary>Notes</summary><ul class=notes>{items}</ul></details>'
+
+
 def _section(section: Section, waves: int) -> str:
-    """An initiative: its notes and branch, then its non-empty groups, then its implemented EPICs."""
+    """An initiative: its branch and notes, then its non-empty groups, then its implemented EPICs."""
     init = section.initiative
     title = _text(init.title) if init else "General"
     branch = f"<p>Branch: <code>{escape(init.branch)}</code></p>" if init and init.branch else ""
@@ -120,7 +143,7 @@ def _section(section: Section, waves: int) -> str:
     groups = "".join(_group(g, waves) for g in section.groups if g.epics or g.issues)
     return (
         f'<details class="grp init" open><summary{tip}>{title}<span class="sum">{summary}</span></summary>'
-        f"{branch}{groups}{_implemented(section.implemented, waves)}</details>"
+        f"{branch}{_notes(init.notes if init else [])}{groups}{_implemented(section.implemented, waves)}</details>"
     )
 
 
@@ -150,6 +173,29 @@ def _controls(view: View) -> str:
         '<div class="bar" hidden>'
         '<button class="tall">Expand all groups</button>'
         '<button class="tnone">Collapse all groups</button></div>'
+    )
+
+
+def _diagram(title: str, text: str, *sentences: str) -> str:
+    """One fold with what the diagram shows and its Mermaid text, which stays readable when nothing draws it."""
+    said = "".join(f'<p class="note">{s}</p>' for s in sentences)
+    return (
+        f'<details class="grp diagram" open><summary>{title}</summary>{said}'
+        f'<pre class="mermaid">{escape(text)}</pre></details>'
+    )
+
+
+def _diagrams(view: View) -> str:
+    """The dependency graph and the Gantt; neither without an EPIC."""
+    if not view.epics:
+        return ""
+    units = ", ".join([f"{size} {n}" for size, n in UNITS.items()] + ["none 1"])
+    bars = (
+        "Bars show order and size, not time. A bar is as long as its appetite "
+        f"({units}) plus its number of stages."
+    )
+    return _diagram("Dependencies", dependency_graph(view), _DRAWN_BY) + _diagram(
+        "Gantt", epic_gantt(view), bars, _DRAWN_BY
     )
 
 
@@ -188,6 +234,7 @@ def render_html(view: View, css: str | None = None, js: str | None = None) -> st
         "<p class=\"lede\">Generated by <code>make roadmap</code> from <code>openspec/roadmap.yaml</code> "
         "and the change folders; do not edit. Columns are waves derived from the dependencies: they give "
         "order, not dates. A stage is done when every task in it is ticked.</p>\n"
-        f"{_figures(view)}\n{_progress(view)}\n{_key()}\n{_controls(view)}\n{sections}\n{_log(view)}\n{_controls(view)}\n</main>"
+        f"{_figures(view)}\n{_progress(view)}\n{_key()}\n{_controls(view)}\n{sections}\n{_diagrams(view)}\n{_log(view)}\n{_controls(view)}\n</main>"
+        f'<script src="{MERMAID_URL}" integrity="{MERMAID_SRI}" crossorigin="anonymous"></script>'
         f"<script>\n{script}</script></body></html>\n"
     )
