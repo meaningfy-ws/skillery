@@ -21,6 +21,7 @@ import yaml
 
 from tools.bundle_gen import gen as bundle_gen
 from tools import skill_inventory
+from tools.repo_lint.contract import CheckResult, Finding  # no cycle: `contract` imports `lint` inside `run`
 
 SKILLS_DIR = "skills"
 README = "README.md"
@@ -1814,6 +1815,35 @@ def opencode_retired(repo: Path) -> list[str]:
         out += [f"{rel}:{n}: {_OPENCODE_MESSAGE}" for n, line in enumerate(lines, 1)
                 if _OPENCODE_RE.search(line.replace(_OPENCODE_NOTE, ""))]
     return out
+
+
+# ---------------------------------------- removed `/opsx:` commands (architecture-as-docs D-4)
+_OPSX_RE = re.compile(r"/opsx:[\w-]*")
+_OPSX_PATHS = ("skills", "agents", "docs", "mods", "README.md", "hooks.yaml", "dependencies.yaml")
+_OPSX_EXEMPT = ("mods/navigator/hook.ts", "skills/session-retrospective/scripts/*",  # match old transcripts
+                "mods/*/fixtures/*", "mods/*.test.ts")
+_OPSX_GUIDE = "docs/development/upgrading-to-5.md"
+# that guide's section, up to the next heading of its level or higher: it states the command map
+_OPSX_MAP = re.compile(r"^(##+) Move to OpenSpec 2\.4\.2$.*?(?=^(?!\1#)##+ |\Z)", re.MULTILINE | re.DOTALL)
+
+
+def no_opsx_commands(repo: Path) -> CheckResult:
+    """OpenSpec 2.0.0 removed the `/opsx:` commands: nothing the catalogue ships names one."""
+    findings: list[Finding] = []
+    for top in _OPSX_PATHS:
+        root = repo / top
+        for path in [root] if root.is_file() else sorted(root.rglob("*")):
+            rel = path.relative_to(repo).as_posix()
+            if (not path.is_file() or {"__pycache__", *_INSTALLED_FOLDERS} & set(path.parts)
+                    or any(fnmatch.fnmatch(rel, g) for g in _OPSX_EXEMPT)):
+                continue
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            if rel == _OPSX_GUIDE:  # blank the section, keep the line numbers
+                text = _OPSX_MAP.sub(lambda m: "\n" * m[0].count("\n"), text)
+            findings += [Finding(rel, n, f"`{command}` was removed by OpenSpec 2.0.0",
+                                 "name the `/openspec-…` skill instead (design D-4)")
+                         for n, line in enumerate(text.splitlines(), 1) for command in _OPSX_RE.findall(line)]
+    return CheckResult(findings)
 
 
 _ORCH_SKILL = "skill-orchestration"

@@ -1,0 +1,14 @@
+# SK-4 fixture (architecture-as-docs D-4): no `/opsx:` command in the catalogue's own text; the
+# matchers of old transcripts are exempt.
+pass:
+  files:
+    skills/a/SKILL.md: |
+      Run /openspec-propose.
+    mods/navigator/hook.ts: |
+      const removed = "/opsx:propose";
+fail:
+  files:
+    skills/a/SKILL.md: |
+      Run /opsx:propose.
+  expect:
+    - {file: skills/a/SKILL.md, message: "`/opsx:propose` was removed"}

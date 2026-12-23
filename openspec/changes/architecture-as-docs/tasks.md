@@ -42,7 +42,7 @@ files and unchanged template copies do not count towards a task's three files. `
 - [ ] 2.2 to 2.4 Raise the pin in the register, the scaffold and the scenario fixture, one each · DEC-10 · small 10
   Files, Steps: the task's row.
   Keep: other pins; every other template line. Done when: the row's test passes.
-- [ ] 2.5 Add the lint rule for removed commands · D-4 · small 40
+- [x] 2.5 Add the lint rule for removed commands · D-4 · small 40
   Files: `tools/repo_lint/lint.py`, `tests/test_repo_lint_negative.py`, `tests/lint_fixtures/`
   Steps: tests first (`/opsx:propose` in a skill fails; the same text under `tests/`, in `mods/navigator/hook.ts` and in the guide's map section passes); add `no_opsx_commands`, advisory, with D-4's paths and exemptions.
   Keep: other rules. Done when: the lint tests pass.
