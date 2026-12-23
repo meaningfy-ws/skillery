@@ -61,7 +61,7 @@ PrReader = Callable[[Path], list[str]]
 def _git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
     try:
         proc = subprocess.run(
-            ["git", "-C", str(repo), *args], capture_output=True, text=True, check=False
+            ["git", "-C", str(repo), *args], capture_output=True, text=True, encoding="utf-8", check=False
         )
     except OSError as exc:
         raise GitError(f"git not runnable: {exc}") from exc
@@ -154,7 +154,7 @@ def gh_open_pr_heads(repo: Path) -> list[str]:
     """Heads of open PRs from `gh`; raises on any failure (`read` turns that into `prs_read=False`)."""
     proc = subprocess.run(
         ["gh", "pr", "list", "--state", "open", "--limit", "200", "--json", "headRefName"],
-        cwd=str(repo), capture_output=True, text=True, check=False, timeout=30,
+        cwd=str(repo), capture_output=True, text=True, encoding="utf-8", check=False, timeout=30,
     )
     if proc.returncode != 0:
         raise RuntimeError(proc.stderr.strip() or "gh pr list failed")
