@@ -180,7 +180,7 @@ Every release up to 4.6.0 came before architecture records, so all of these proj
 2. **Update the tool files:** run `npx @fission-ai/openspec@2.4.2 update`, then read `git status`.
    With no tool folder it changes nothing. With the OpenSpec skills in `.claude/skills/`, it moves
    them to `.agents/skills/` and leaves links behind. Add `.agents/` to `.gitignore` if you keep
-   these generated files out of git.
+   these generated files out of git. An `openspec archive` that aborts now exits 1, not 0.
 3. **Use the new command names.** OpenSpec 2.0.0 removed the `/opsx:` commands. Replace them
    wherever your own instructions and documents name them:
 

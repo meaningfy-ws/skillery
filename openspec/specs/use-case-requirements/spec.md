@@ -88,7 +88,7 @@ A change's spec delta against a use case SHALL end, after the pinned `openspec a
 - **THEN** the capability's folder under `architecture/use-cases/` holds `UC-W2` in the form of a use case file
 
 #### Scenario: An aborted archive is not taken for a merge
-- **GIVEN** a change whose archive OpenSpec aborts with exit 0, so that the change is still open
+- **GIVEN** a change whose archive OpenSpec aborts, so that the change is still open
 - **WHEN** `make specs-absorb CHANGE=<id>` runs
 - **THEN** it says that the change is not archived, writes nothing and exits 1
 
