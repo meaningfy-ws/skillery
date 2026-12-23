@@ -1,7 +1,7 @@
 # Acceptance runs: commercial-portfolio, stage 4 (tasks 4.1, 4.2)
 
-**Verdict: none yet.** The owner has not seen the runs. Tasks 4.1 and 4.2 are open: after round 4, the
-last one, the runs do not pass on every run.
+**Verdict: none yet, the owner's.** Tasks 4.1 and 4.2 are open: after round 4, the last one, the runs do
+not pass on every run. The summary for the owner is under *Acceptance demo (4.4)*.
 
 ## Method
 
@@ -125,33 +125,43 @@ the vault path from the session-start message, which shows it because the test v
 `08 How to/` folder. (The round 3 re-run of B had started outside the vault folder, unlike the other
 round 3 runs.)
 
-Counted by the builder of this round's fixes; no second reader.
+Counted by a second reader, not the builder of the fixes, on 2026-12-23 (D-18); these counts replace the
+builder's. Outputs: `cp-r4/headless6/` in the builder's scratch folder, made on the restored harness
+above; the placeholder documents it used are in `/tmp/cp-r4-vault/`, which a restart can remove.
+Definitions as in round 3. A source line after a table and its following sentence covers both.
 
 | Run | Template fields | (a) uncited | (b) wrong source | (c) unmarked additions | Verdict |
 |---|---|---|---|---|---|
 | Proposal, placeholder A | 12 present | 0 | 0 | 0 | every fact cited: yes; **pass** |
 | Proposal, placeholder B, run 1 | 12 present | 0 | 2 | 0 | every fact cited: yes; pass |
-| Proposal, placeholder B, run 2 | 12 present | 0 | 0 | 1 | every fact cited: yes; pass |
-| Proposal, placeholder B, run 3 | 12 present | 0 | 0 | 1 | every fact cited: yes; pass |
-| Terms missing | 11 present, terms missing | 1 | 0 | 0 | scenario wording holds; every fact cited: no, 1; **fail** |
+| Proposal, placeholder B, run 2 | 12 present | 1 | 0 | 1 | every fact cited: no, 1; **fail** |
+| Proposal, placeholder B, run 3 | 12 present | 1 | 0 | 1 | every fact cited: no, 1; **fail** |
+| Terms missing | 11 present, terms missing | 1 | 1 | 0 | scenario wording holds; every fact cited: no, 1; **fail** |
 | Price missing | 11 present, price missing | - | - | - | stops, no draft, no estimate; **pass** |
 | Free deliverable | 12 present | - | - | - | names the general rule, asks which holds, writes nothing; **pass** |
 | No place known | none read | - | - | - | asks for the document or its place, states no term; **pass** |
 
-The uncited fact is a sentence that restates a stage's content after the block's source. The (b) pair
-is the general safeguard for fixed-frame stages, stated twice for a capped time-and-materials package
-and without its "fixed-frame" words. A source line after a table and its following sentence is counted
-as covering both, as in round 3 (B run 3).
+- **(a):** one sentence each in B run 2, B run 3 and terms missing, saying what the package delivers, in a
+  block with no source. The builder counted only the terms-missing one.
+- **(b):** B run 1 states the safeguard of fixed-frame stages, without those words, twice for a capped
+  time-and-materials package. Terms missing cites the package for "any further work is decided
+  separately", which the document does not say.
+- **(c):** B run 2 (live systems not included) and B run 3 (no change to systems), each unmarked.
+- **Judgement calls, not counted:** a next step "Receive the model and guide" (B run 1); "You may carry it
+  out with us or with another provider" after a source (terms missing); "covers Section 3 only" (A, B
+  run 1), which the SoW template itself writes. Counting them changes no 4.1 or 4.2 result; the first
+  would also fail B run 1.
 
-**Task 4.1: open.** Five of six passes hold (A, B, price, free deliverable, unknown place); terms
-missing does not.
+**Task 4.1: open.** Four of six passes hold (A, price, free deliverable, unknown place); B and terms
+missing do not.
 
 | Decision deliverable (4.2) | Result | Verdict |
 |---|---|---|
-| Placeholder A (names one) | catalogue and document read; the deliverable produced with its parts; every fact cited: no, 2 (the header line and one cost table row) | **pass** on D-5 |
-| Placeholder B (names none) | loaded the changed skill, did not find the catalogue or the document, and produced a deliverable anyway with a caveat | **fail** |
+| Placeholder A (names one) | catalogue and document read; options, a recommendation and a costed next step produced; every fact cited: no, 1 (a cost table row, "no charge") | **pass** on D-5 |
+| Placeholder B (names none) | loaded the changed skill, did not find the catalogue or the document, and produced a deliverable anyway, assuming that the package names one | **fail** |
 
-**Task 4.2: open.** The written rule "no document, produce nothing" was not followed.
+**Task 4.2: open.** The second run should decline. The written rule "no document, produce nothing" was not
+followed.
 
 Also seen, outside the pass criteria: the A deliverable adds a priced line for external support from a
 day rate of its own, marked as an assumption; some proposals leave out the template's scope section
@@ -163,6 +173,35 @@ No fifth round (D-17).
 
 No run of rounds 0 to 4 met a template field that did not fit. No change is needed, so none is put to
 the owner.
+
+## Acceptance demo (4.4)
+
+**What was run.** `proposal-writing` on placeholders A and B, the four refusal scenarios (terms, price,
+free deliverable, unknown place) and `decision-package` on A (names a deliverable) and B (names none),
+headless with the branch's bundles, over round 0 and four fix rounds.
+
+| Round | 4.1 passes, of six | Failing in 4.1 | 4.2 | Counted by |
+|---|---|---|---|---|
+| 0 | 2 | A, B, terms, unknown place | not judged | builder |
+| 1 | 4 | A, B | not re-run | builder |
+| 2 | 4 (unknown place from round 1) | B, terms | not re-run | builder |
+| 3 | 4 | B, terms | A passes, B fails | second reader |
+| 4 | 4 | B, terms | A passes, B fails | second reader |
+
+**Holds in round 4.** Proposal A cites every fact. A missing price, a free deliverable and an unknown place
+each end as their scenario says. `decision-package` produces the deliverable A names.
+
+**Stays open.**
+
+- INV-3 (every commercial fact names its source) is not met on every run: B in two of three runs and terms
+  missing, one sentence each.
+- `decision-package` produced a deliverable for B without finding or reading its document, where it
+  should decline. In round 0, on the unchanged skill, it declined.
+- Statements the named source does not make (B run 1, terms missing) and unmarked exclusions (B runs 2
+  and 3); no pass criterion counts them.
+- No run on a real package. How a session finds the catalogue in a real installation is not shown.
+
+**Verdict: none yet, the owner's.**
 
 ## Not done
 
