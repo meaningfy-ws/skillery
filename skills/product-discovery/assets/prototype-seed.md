@@ -33,11 +33,10 @@
 
 <classes and instance files used; the model is the home of their patterns and value bounds>
 
-## Fields the model lacks
+## Fields the model lacks, sent to the fit test
 
-<!-- Write "none" if there is none. -->
-
-Every field listed here is sent to the fit test of `living-specification`, run at intake.
+<!-- Write "none" if there is none. Every field listed is sent to the fit test of
+     `living-specification`, run at intake. -->
 
 | Field | Screen | What the user said |
 |---|---|---|
