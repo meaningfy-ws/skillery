@@ -35,9 +35,13 @@ Pick your role(s) from the table, then run the matching install command(s). Ever
 | `meaningfy-sales` | …write proposals and offers, or estimate work (requires `meaningfy-consulting`; `/plugin install meaningfy-sales@meaningfy-skillery`). `proposal-writing` and `estimation` moved here from `meaningfy-consulting` |
 | `vault-assistant` | …keep a personal Obsidian vault (workflow bundle; see [`vault-assistant.md`](vault-assistant.md) for its prerequisites) |
 
-No commercial package ships with `meaningfy-consulting` or `meaningfy-sales`. After installing, write
-your offer catalogue ([`sales-agent.md`](sales-agent.md), prerequisite 5): it names where each package
-document lives, and the skills read the package from there.
+No package document ships with `meaningfy-consulting` or `meaningfy-sales`. With `meaningfy-sales`,
+after installing, write your offer catalogue from the
+[example](../../skills/sales-operations/assets/offer-catalogue.example.md) and name that note in
+`offer_catalogue` of your `sales-config.yaml` ([`sales-agent.md`](sales-agent.md), prerequisites 4
+and 5): it says where each package document lives, and the skills read the package from there. With
+`meaningfy-consulting` alone there is no catalogue to write: name the package document, or its place,
+when a skill asks.
 
 ```bash
 /plugin install meaningfy-core@meaningfy-skillery

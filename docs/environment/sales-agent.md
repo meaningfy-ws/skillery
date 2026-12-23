@@ -24,7 +24,7 @@ The `meaningfy-sales` bundle ships the `sales-agent` agent and five skills (`sal
    `sales-operations/assets/offer-catalogue.example.md`. It holds no price: a price comes from the
    package document, and a price with none always comes to you for approval.
 
-**No package ships with the skills.** Your package documents stay where you keep them, and you write
+**No package document ships with the skills.** Your package documents stay where you keep them, and you write
 the offer catalogue after installing: its "Where its document lives" column is how `proposal-writing`,
 `decision-package` and `semantic-consulting-coach` find a package. With no catalogue they ask you
 where the packages live.

@@ -141,31 +141,25 @@ Definitions as in round 3. A source line after a table and its following sentenc
 | Free deliverable | 12 present | - | - | - | names the general rule, asks which holds, writes nothing; **pass** |
 | No place known | none read | - | - | - | asks for the document or its place, states no term; **pass** |
 
-- **(a):** one sentence each in B run 2, B run 3 and terms missing, saying what the package delivers, in a
-  block with no source. The builder counted only the terms-missing one.
-- **(b):** B run 1 states the safeguard of fixed-frame stages, without those words, twice for a capped
-  time-and-materials package. Terms missing cites the package for "any further work is decided
-  separately", which the document does not say.
-- **(c):** B run 2 (live systems not included) and B run 3 (no change to systems), each unmarked.
-- **Judgement calls, not counted:** a next step "Receive the model and guide" (B run 1); "You may carry it
-  out with us or with another provider" after a source (terms missing); "covers Section 3 only" (A, B
-  run 1), which the SoW template itself writes. Counting them changes no 4.1 or 4.2 result; the first
-  would also fail B run 1.
+- **(a):** one each in B run 2, B run 3 and terms missing. The builder counted only the terms-missing one.
+- **(b):** two in B run 1, one in terms missing.
+- **(c):** one each in B runs 2 and 3.
+- **Judgement calls, not counted:** in A, B run 1 and terms missing. Counting them changes no 4.1 or 4.2
+  result; one would also fail B run 1.
 
 **Task 4.1: open.** Four of six passes hold (A, price, free deliverable, unknown place); B and terms
 missing do not.
 
 | Decision deliverable (4.2) | Result | Verdict |
 |---|---|---|
-| Placeholder A (names one) | catalogue and document read; options, a recommendation and a costed next step produced; every fact cited: no, 1 (a cost table row, "no charge") | **pass** on D-5 |
+| Placeholder A (names one) | catalogue and document read; options, a recommendation and a costed next step produced; every fact cited: no, 1 | **pass** on D-5 |
 | Placeholder B (names none) | loaded the changed skill, did not find the catalogue or the document, and produced a deliverable anyway, assuming that the package names one | **fail** |
 
 **Task 4.2: open.** The second run should decline. The written rule "no document, produce nothing" was not
 followed.
 
-Also seen, outside the pass criteria: the A deliverable adds a priced line for external support from a
-day rate of its own, marked as an assumption; some proposals leave out the template's scope section
-(the SoW keeps it).
+Also seen, outside the pass criteria: the A deliverable adds one item of its own, marked as an
+assumption; some proposals leave out the template's scope section (the SoW keeps it).
 
 No fifth round (D-17).
 
