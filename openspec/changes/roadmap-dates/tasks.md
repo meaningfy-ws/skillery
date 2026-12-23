@@ -85,7 +85,7 @@ Impact by grep (GitNexus holds no function of this package): `view` ← `render`
   Files: `D` (`FORMATS`, `PAGE`), `TC`, `docs/development/README.md` (both rows become one); `git rm
   docs/development/roadmap.md`
   Steps: a default run writes the HTML page and no `roadmap.md`; `TC`'s Markdown cases go.
-- [ ] 2.7 Remove `--format` · D-8 · D-9 · DEC-9 · small 5
+- [x] 2.7 Remove `--format` · D-8 · D-9 · DEC-9 · small 5
   Files: `C`, `D` (`main`, `_pages`, `FORMATS`), `TC`
   Steps: `--out` alone writes one file; `--format html` exits 2 and writes nothing; `--base-url` as before.
   Impact: `main` ← `cli.run`

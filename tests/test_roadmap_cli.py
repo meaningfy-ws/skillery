@@ -43,22 +43,23 @@ def test_the_repo_defaults_to_the_current_directory(tmp_path, monkeypatch):
 def test_out_writes_one_file_and_nothing_else(tmp_path):
     repo = _source(tmp_path / "repo")
     out = tmp_path / "site" / "roadmap.html"
-    assert cli.run(["--repo", str(repo), "--format", "html", "--out", str(out)]) == 0
+    assert cli.run(["--repo", str(repo), "--out", str(out)]) == 0
     assert out.is_file()
     assert not (repo / "docs").exists()
 
 
-def test_out_needs_one_format(tmp_path):
+def test_format_is_no_longer_an_option(tmp_path):
     repo = _source(tmp_path)
     with pytest.raises(SystemExit) as stop:
-        cli.run(["--repo", str(repo), "--out", str(tmp_path / "x.html")])
+        cli.run(["--repo", str(repo), "--format", "html"])
     assert stop.value.code == 2
+    assert not (repo / "docs").exists()
 
 
 def test_links_are_rebased_to_the_folder_of_the_output(tmp_path):
     repo = _source(tmp_path / "repo")
     out = repo / "site" / "roadmap.html"
-    cli.run(["--repo", str(repo), "--format", "html", "--out", str(out)])
+    cli.run(["--repo", str(repo), "--out", str(out)])
     assert 'href="../openspec/changes/alpha/proposal.md"' in out.read_text(encoding="utf-8")
 
 
@@ -72,7 +73,7 @@ def test_base_url_makes_the_links_absolute(tmp_path):
     repo = _source(tmp_path / "repo")
     out = tmp_path / "roadmap.html"
     base = "https://github.com/o/r/blob/main/"
-    cli.run(["--repo", str(repo), "--format", "html", "--out", str(out), "--base-url", base])
+    cli.run(["--repo", str(repo), "--out", str(out), "--base-url", base])
     page = out.read_text(encoding="utf-8")
     assert f'href="{base}openspec/changes/alpha/proposal.md"' in page
     assert 'href="../' not in page
@@ -81,23 +82,15 @@ def test_base_url_makes_the_links_absolute(tmp_path):
 def test_a_base_url_without_a_slash_gets_one(tmp_path):
     repo = _source(tmp_path / "repo")
     out = tmp_path / "roadmap.html"
-    cli.run(["--repo", str(repo), "--format", "html", "--out", str(out), "--base-url", "https://x.test/blob/main"])
+    cli.run(["--repo", str(repo), "--out", str(out), "--base-url", "https://x.test/blob/main"])
     assert 'href="https://x.test/blob/main/openspec/changes/alpha/proposal.md"' in out.read_text(encoding="utf-8")
 
 
 def test_an_output_outside_the_repo_still_links_to_it(tmp_path):
     repo = _source(tmp_path / "work" / "repo")
     out = tmp_path / "site" / "roadmap.html"
-    cli.run(["--repo", str(repo), "--format", "html", "--out", str(out)])
+    cli.run(["--repo", str(repo), "--out", str(out)])
     assert 'href="../work/repo/openspec/changes/alpha/proposal.md"' in out.read_text(encoding="utf-8")
-
-
-@pytest.mark.parametrize("formats, out", [(("md", "html"), True), ((), False), (("pdf",), False)])
-def test_main_refuses_formats_it_cannot_write(tmp_path, formats, out):
-    repo = _source(tmp_path)
-    with pytest.raises(ValueError):
-        roadmap.main(repo, formats, tmp_path / "x" if out else None)
-    assert not (repo / "docs").exists()
 
 
 def test_the_package_works_under_its_installed_name(tmp_path):
@@ -112,7 +105,7 @@ def test_the_package_works_under_its_installed_name(tmp_path):
         spec.loader.exec_module(package)
         installed = importlib.import_module("skillery_roadmap.cli")
         repo = _source(tmp_path)
-        assert installed.run(["--repo", str(repo), "--format", "html"]) == 0
+        assert installed.run(["--repo", str(repo)]) == 0
         assert (repo / roadmap.HTML_PAGE).is_file()
     finally:
         for name in [n for n in sys.modules if n == "skillery_roadmap" or n.startswith("skillery_roadmap.")]:
@@ -121,7 +114,7 @@ def test_the_package_works_under_its_installed_name(tmp_path):
 
 def test_a_source_error_exits_1_and_writes_nothing(tmp_path):
     out = tmp_path / "roadmap.html"
-    assert cli.run(["--repo", str(tmp_path), "--format", "html", "--out", str(out)]) == 1
+    assert cli.run(["--repo", str(tmp_path), "--out", str(out)]) == 1
     assert not out.exists()
 
 
