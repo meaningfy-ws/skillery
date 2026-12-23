@@ -3,9 +3,7 @@
 ## Purpose
 
 The Orca binding of a stage session: who starts it, what the coordinator is told at its start, what it must leave at its end (a valid hand-over), and the guard against a stale hand-over. Two hooks of the `skillery-lead` bot do the telling and the gating, both using one hand-over check.
-
 ## Requirements
-
 ### Requirement: Orca starts stage sessions and no hook does
 A stage session SHALL be started only by the Orca bot's automations (`github.pr_merged` for the next
 stage, `github.pr_opened` with `EPIC` in the title for planning). The bot's hooks SHALL read GitHub
@@ -190,3 +188,4 @@ A census that cannot run SHALL add one `stage-feed: <reason>` line on stderr and
 #### Scenario: A merge event that is not a stage
 - **WHEN** a merge-event prompt arrives for a pull request that is not a stage PR
 - **THEN** the feed prints only the census line
+
