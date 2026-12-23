@@ -10,6 +10,8 @@
   stay open: B and terms missing fail 4.1, and `decision-package` does not decline on B. The summary for
   the owner is in `evidence/acceptance.md`, *Acceptance demo (4.4)*.
 
+- The owner rejected the stage 4 result on 2026-12-23; stage 5, a fix stage, is planned (D-20).
+
 ## Decided since the PLAN
 
 - D-15: the citing rule is carried into `proposal-writing` and its two templates.
@@ -25,16 +27,21 @@ none
 
 ## Next
 
-The roadmap lead coordinates from here. Stage 4, one pull request into develop:
+Stage 5, task 5.1: record the failure cases and find why the written rules did not hold
+(`tasks.md`). Then 5.2 to 5.5, one pull request into develop.
 
-1. The stage's review set and check, the full gates, the pull request, as the stage loop says.
-2. Task 4.4: the owner's verdict on `evidence/acceptance.md`.
-3. Held on the owner: OT-1 to OT-11 of `tasks.md` before the archive (RISK-10).
+Stage 4's pull request 889 is open and unmerged, and this plan's commit is on it. The lead settles
+it before stage 5's pull request: recommended, merge it with 4.1, 4.2 and 4.4 open, since the branch
+carries one pull request at a time.
+
+Held on the owner: OT-1 to OT-11 of `tasks.md` before the archive (RISK-10).
+
+The round 4 packages and catalogue in `/tmp/cp-r4-vault` are gone; 5.1 rebuilds them.
 
 ## Prompt
 
 Continue the `commercial-portfolio` EPIC (`openspec/changes/commercial-portfolio`) on
-`feature/commercial-portfolio`: the stage 4 review set and check, then the pull request into develop.
-Read `tasks.md`, this note and `evidence/acceptance.md` first. No further fix round (D-18). Run
-`make lint` and `make bundles` while editing and `make validate` before every push. Commits:
-`type: summary`, Why, What, Trace, no AI attribution.
+`feature/commercial-portfolio`: stage 5 from task 5.1. Read `tasks.md`, this note,
+`evidence/acceptance.md` and D-20 first. Nothing is archived. Run `make lint` and `make bundles` while
+editing and `make validate` before every push. Commits: `type: summary`, Why, What, Trace, no AI
+attribution.
