@@ -491,3 +491,37 @@ def test_hand_written_file_is_kept(rows, before, flags):
     """INV-4."""
     with tempfile.TemporaryDirectory() as folder:
         assert run(Path(folder), table_of(rows), before, *flags)[2] == before
+
+
+def flat_text(path: str) -> str:
+    return " ".join((ROOT / path).read_text("utf-8").split())
+
+
+def test_guardrails_name_the_generator():
+    text = flat_text("skills/project-setup/references/architecture-guardrails.md")
+    head = text.split("## When to add tiers")[0]
+    for name in ("components.csv", "make architecture-derive", "depends_on"):
+        assert name in head
+    for cut in (
+        "and passes on an empty skeleton because every layer name is optional",
+        "Never write contracts from intuition",
+        "assumptions (",
+        "drop optional names that now exist, add contracts for new components",
+    ):
+        assert cut not in text
+
+
+def test_registry_names_the_derived_files():
+    registry = TPL / "architecture/modules/architecture/examples/artefacts.csv"
+    with registry.open(encoding="utf-8", newline="") as handle:
+        rows = {row["id"]: (row["derived_from"], row["command"]) for row in csv.DictReader(handle)}
+    assert rows["layer-contract"] == ("components", "architecture-derive")
+    assert rows.get("use-case-pages") == ("use-cases use-case-files", "build-docs")
+
+
+def test_archive_step_names_the_contracts():
+    text = (ROOT / "skills/spec-stewardship/SKILL.md").read_text("utf-8")
+    bullet = text.split("- **Records at archive.**")[1].split("\n- **")[0]
+    assert "components.csv" in bullet and ".importlinter" in bullet
+    for cut in ("archive blocks on invalid deltas", "like codegen, with a CI sync-check"):
+        assert cut not in " ".join(text.split())
