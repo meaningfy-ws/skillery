@@ -33,14 +33,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 ### Changed
 
 - **Breaking for an existing project:** `make check-records` fails a `present` row or `planned` decision whose file is missing, and a page with no current reading once a row is `planned` or `present`; `make check-specs` now fails on use case form ([guide](docs/development/architecture-records.md#3-check-the-records)). To upgrade:
-  - raise `QUALITY_VERSION` to the release that holds this change (until it is released, a fresh scaffold's `artefacts` job is red);
-  - copy `check_records.py`, `check_page.py`, `check_fit.py`, `project_specs.py`, `artefact_checks.py`, `assurance-tiers.tsv`, the registry `artefacts.csv`, its page `artefacts.adoc` and its `nav.adoc` line;
-  - copy from `Makefile.tmpl` the targets `generate-models`, `check-models`, `check-records`, `page-read`, `install-checks` and `check-artefacts`, with `MODEL_DIR`, `MODEL_SCHEMA`, `PYDANTIC_FLAGS`, `model-extra`, `model-files` and `PAGE_READ_BACK`; add `check-models` to `CHECKS` (Standard and Critical);
-  - copy the CI job `artefacts` (product and library, not doc-only);
-  - delete the status section of your ADR pages: a decision's status is its row's;
-  - record one reading with `make page-read`.
+  - a project without the records layout (any project scaffolded by 4.6.0 or earlier) first follows [Move an existing project](docs/development/architecture-records.md#move-an-existing-project); one that has the layout follows the second list there;
+  - both then [switch on the checks](docs/development/architecture-records.md#switch-on-the-checks): set `CHECKS` and `ADVISORY` to the lists the scaffold re-run prints, and copy the scripts, targets and CI job `artefacts`.
 
-  `make check-setup` does not compare targets, `CHECKS` or the CI workflow, so follow the list.
+  `make check-setup` does not compare targets, `CHECKS` or the CI workflow, so follow the lists. Until this change is released, a fresh scaffold's `artefacts` job is red.
 - **Breaking for a roadmap:** `make roadmap` and `skillery-roadmap` write one page, `docs/development/roadmap.html`, and the `--format` option is gone. Update both the skills and the generator, and delete `docs/development/roadmap.md`. A branch cut before this that merges `develop` gets a modify/delete conflict on that file: run `git rm docs/development/roadmap.md`, then `git commit`. An EPIC entry may no longer type `branch` (it is derived). A size under `## Appetite` is now read without bold, so a yaml `appetite` beside it becomes "typed twice": remove the yaml one.
 - roadmap: a row and the archive log show the proposal's `# EPIC:` title, and the yaml `summary` only where there is none; `summary` is now optional. Move anything only a shaped EPIC's summary says to its initiative's `notes`.
 - the model moves to `architecture/model/`; `MODEL_DIR=model` keeps it in place.

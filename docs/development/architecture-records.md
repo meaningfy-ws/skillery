@@ -234,29 +234,48 @@ file you have. Then:
 5. In both `docs/antora-playbook*.yml` files, replace `start_path: docs` with
    `start_paths: [docs, architecture]`. In `.github/workflows/docs.yaml`, add
    `- "architecture/**"` to the `paths` list.
-6. In the `Makefile`, add the `check-records`, `page-read` and `records-rdf` targets and
-   `PAGE_READ_BACK` from the
-   [template](../../skills/project-setup/assets/templates/root/Makefile.tmpl), with your project's
-   slug (its kebab-case repository name) for `<<PROJECT_SLUG>>`. Set the `CHECKS` list the re-run
-   printed, and copy from the template any target in it that you lack.
-7. Add the `records` line of
-   [`tiers.tsv`](../../skills/assurance-profile/assets/tiers.tsv) to your
-   `scripts/quality/assurance-tiers.tsv`.
-8. Raise `QUALITY_VERSION` to a release newer than 4.6.0, [record a
-   reading](#record-a-reading-of-the-page) if any row is `planned` or `present`, then run
-   `make check-records`.
+6. [Switch on the checks](#switch-on-the-checks).
 
 A project that already has the records layout skips the steps above and does these, in this order:
 
 1. Raise `QUALITY_VERSION` in the `Makefile` to the release that has `nodes.csv` and
    `stakeholders.csv`.
 2. Copy `check_records.py` and `render_records.py` again from the skillery checkout,
-   `skills/project-setup/assets/templates/quality/`, over your copies. Copy `check_page.py` from the
-   same folder, and add the `page-read` target, `PAGE_READ_BACK` and the new `check-records` lines to
-   your `Makefile`.
+   `skills/project-setup/assets/templates/quality/`, over your copies.
 3. Add the header-only tables the page includes (without them the site shows "Unresolved include
    directive" and the build still passes).
 4. Add the new columns to the tables you have. Fill `kind` on each risk row, and `priority` and
    `measure` on each `planned` or `present` one.
 5. Copy the four sections (Stakeholders, Deployment, Risks, debts and threats, Cross-cutting rules)
-   into your page, [record a reading](#record-a-reading-of-the-page), then run `make check-records`.
+   into your page, then [switch on the checks](#switch-on-the-checks).
+
+### Switch on the checks
+
+Both lists above end here. `make check-setup` does not compare targets, `CHECKS` or the CI workflow.
+
+1. Raise `QUALITY_VERSION` in the `Makefile` to a release newer than 4.6.0. Until that release is
+   out, the `artefacts` job fails.
+2. Re-run the scaffold as above: it adds the files you still lack and prints your `CHECKS` and
+   `ADVISORY` lists. It keeps old copies, so copy every `.py` file of
+   `skills/project-setup/assets/templates/quality/` over `scripts/quality/`. Copy the whole of
+   [`tiers.tsv`](../../skills/assurance-profile/assets/tiers.tsv) over
+   `scripts/quality/assurance-tiers.tsv`, and `limits.tsv` beside it over `assurance-limits.tsv`.
+3. Set `CHECKS` and `ADVISORY` in the `Makefile` to the printed lists. From the
+   [template](../../skills/project-setup/assets/templates/root/Makefile.tmpl), copy each target in
+   them that you lack, and these:
+   - targets: `generate-models`, `page-read`, `records-rdf`, `specs-project`, `specs-absorb`,
+     `records-flip`, `install-checks`, `check-artefacts`;
+   - variables: `MODEL_DIR`, `MODEL_SCHEMA`, `PYDANTIC_FLAGS`, `PAGE_READ_BACK`, `RECORDS_BASE`,
+     `DERIVE`;
+   - macros: `model-extra`, `model-files`.
+
+   Write your project's slug (its kebab-case repository name) for `<<PROJECT_SLUG>>`.
+4. Product and library projects: copy the job `artefacts` of
+   [`ci.yaml.tmpl`](../../skills/project-setup/assets/templates/ci/ci.yaml.tmpl) into
+   `.github/workflows/ci.yaml`, with your Python version for `<<PYTHON_VERSION>>`.
+5. Add `** xref:architecture:artefacts.adoc[Artefacts]` to `docs/modules/ROOT/nav.adoc`, and delete
+   any status section left in your ADR pages: a decision's status is its row's.
+6. [Record a reading](#record-a-reading-of-the-page) if any row is `planned` or `present`, then run
+   `make install`, `make check-records` and `make check-profile`.
+7. `make check-integrity` lists each gate script and source file you added or changed. Name those
+   paths in a commit message of the branch, on a line with a decision id (such as `D-1`).
