@@ -3,7 +3,7 @@
 ## Done
 
 Stage 4, tasks 4.1 to 4.4 (the registry), PR #893.
-Merged PRs of this EPIC: #878, #882, #886, #893.
+Merged PRs of this EPIC: #878, #882, #886, #893 (merged 2026-12-23).
 
 ## Decided since the PLAN
 
