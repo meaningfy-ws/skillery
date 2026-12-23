@@ -1,18 +1,19 @@
-# Hand-over: product-discovery, after stage 3
+# Hand-over: product-discovery, accepted, close PR merged
 
 ## Done
-Stage 3, the skill (tasks 3.1 to 3.8), PR #887 (merged by the merge command after this note).
-Merged PRs of this EPIC: #877, #879 (the epic-end set lists the files they share).
+The owner accepted on 2026-12-23 (D-23, `evidence/acceptance.md`). #891 carries the acceptance report, the demo
+record and fix stage 5 (#911, #912) into `develop`. `make validate`, `validate-spine`, `prototype-static` and
+`prototype-e2e` passed at 79ff7248, locally.
 
 ## Decided since the PLAN
-D-13 to D-19 (evidence/decisions-log.md, Delivery decisions). Findings under the floor: issue #880.
+D-13 to D-23 (evidence/decisions-log.md, Delivery decisions). Findings under the floor: issue #880.
 
 ## Open
-none
+None.
 
 ## Next
-The close, task 4.1 (demo with the owner), then 4.2; no build stage is left. Read first: tasks.md §4, evidence/baseline.md.
-The baseline runs predate D-18 and D-19, so the demo exercises both. The delta reconciles D-19 with design.md D-2 and the scenario "Approval makes the rows planned".
+The close, one item per session: docs owed (`evidence/docs-owed.md`), then on the archive branch task 4.2 last and
+the archive, one archive PR; then the close-out. The `validate` workflow is disabled.
 
 ## Prompt
-On a branch off develop: Start on sonnet. Act as the team lead. Close openspec/changes/product-discovery from handover.md: the acceptance demo (task 4.1), then the delta (4.2).
+Deliver the next close item of openspec/changes/product-discovery from handover.md.
