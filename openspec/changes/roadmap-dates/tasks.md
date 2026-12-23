@@ -58,7 +58,7 @@ Impact by grep (GitNexus holds no function of this package): `view` ← `render`
 
 ## 2. Stage 2: one page
 
-- [ ] 2.1 Merge hook: one page · D-7 · D-9 · DEC-9 · small 1
+- [x] 2.1 Merge hook: one page · D-7 · D-9 · DEC-9 · small 1
   Files: `skills/meaningfy-git-workflow/scripts/roadmap-merge-hook.sh`, `tests/test_roadmap_merge.py`,
   `tests/test_worktree_setup.py`
   Steps: the stubs write the HTML page only; every scenario of both files passes with it; the attributes
