@@ -1,7 +1,11 @@
 """The copy step that turns the use case files into Antora pages (generated-views D-6, D-7)."""
 from __future__ import annotations
 
-import importlib.util
+import csv
+import html
+import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -156,3 +160,82 @@ def test_pages_match_the_table(first, second):
             assert done.returncode == 0, done.stderr
             expected = sorted({name for name, _ in rows if name in files})
             assert sorted(pages(out)) == [f"{name}.adoc" for name in expected]
+
+
+# ---- the built site (D-7, D-8): downloads packages, so only with RUN_ANTORA=1 ---
+
+FIXTURE = ROOT / "tests/fixtures/sample-project"
+SCAFFOLD = ROOT / "skills/project-setup/scripts/scaffold.sh"
+EXAMPLES = Path("architecture/modules/architecture/examples")
+
+needs_antora = pytest.mark.skipif(os.environ.get("RUN_ANTORA") != "1", reason="set RUN_ANTORA=1 to build the site")
+
+
+def make(repo: Path, target: str) -> subprocess.CompletedProcess:
+    env = {k: v for k, v in os.environ.items() if k not in {"MAKEFLAGS", "MAKEFILES", "MFLAGS", "MAKELEVEL"}}
+    return subprocess.run(["make", target], cwd=repo, env=env, capture_output=True, text=True, check=False)
+
+
+def build_docs(repo: Path) -> subprocess.CompletedProcess:
+    shutil.rmtree(repo / "docs/build", ignore_errors=True)  # Antora keeps the pages of the last build
+    return make(repo, "build-docs")
+
+
+@pytest.fixture(scope="module")
+def site(tmp_path_factory) -> Path:
+    """A scaffolded product in a git repository, with the fixture's use cases and the toolchain."""
+    repo = tmp_path_factory.mktemp("site") / "repo"
+    subprocess.run(["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "-a", "product", "--no-lock",
+                    "--no-infra", "--target", str(repo), "--skip-existing"],
+                   check=True, capture_output=True, text=True)
+    shutil.copy(FIXTURE / EXAMPLES / "use-cases.csv", repo / EXAMPLES)
+    shutil.copytree(FIXTURE / "architecture/use-cases", repo / "architecture/use-cases", dirs_exist_ok=True)
+    for command in (["init", "-q", "-b", "develop"], ["add", "-A"],
+                    ["-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-qm", "init",
+                     "--no-verify"]):
+        subprocess.run(["git", *command], cwd=repo, check=True, capture_output=True)
+    done = make(repo, "install-antora")
+    assert done.returncode == 0, done.stdout + done.stderr
+    return repo
+
+
+@pytest.fixture
+def project(site, tmp_path) -> Path:
+    repo = tmp_path / "repo"
+    shutil.copytree(site, repo, symlinks=True)
+    return repo
+
+
+def use_case_pages(repo: Path) -> dict[str, str]:
+    return {path.stem: path.read_text(encoding="utf-8")
+            for path in (repo / "docs/build/site").glob("**/use-cases/*.html")}
+
+
+def texts(page: str, pattern: str) -> list[str]:
+    return [html.unescape(re.sub(r"<[^>]+>", "", found)).strip() for found in re.findall(pattern, page, re.S)]
+
+
+@needs_antora
+def test_site_shows_each_use_case(project):
+    with (project / EXAMPLES / "use-cases.csv").open(encoding="utf-8", newline="") as handle:
+        files = {row["file"] for row in csv.DictReader(handle) if row["file"] and (project / row["file"]).is_file()}
+    titles = {Path(file).parent.name: (project / file).read_text(encoding="utf-8").splitlines()[0].removeprefix("# ")
+              for file in files}
+
+    done = build_docs(project)
+
+    assert done.returncode == 0, done.stdout + done.stderr
+    built = use_case_pages(project)
+    assert built and set(built) == set(titles)
+    for name, page in built.items():
+        assert texts(page, r"<h1[^>]*>(.*?)</h1>") == [titles[name]]
+        links = texts(page, r'<a class="nav-link"[^>]*>(.*?)</a>')
+        assert set(titles.values()) <= set(links) and "Getting Started" in links
+
+    table = project / EXAMPLES / "use-cases.csv"
+    table.write_text(table.read_text(encoding="utf-8").splitlines()[0] + "\n", encoding="utf-8")
+    done = build_docs(project)
+
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert use_case_pages(project) == {}
+    assert list((project / "docs/build/site").glob("**/*.html"))

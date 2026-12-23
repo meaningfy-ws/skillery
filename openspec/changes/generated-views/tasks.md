@@ -84,7 +84,7 @@ so there are no `impact` lines.
   Files: `MK`, `TPT`
   Steps: `test_build_docs_fails_on_a_warning`: a stub `npx` records its arguments, among them
   `--log-failure-level=warn`, and `make build-docs` fails when the stub does.
-- [ ] 2.6 Build the site of a scaffolded project · D-7 · D-8 · small 0
+- [x] 2.6 Build the site of a scaffolded project · D-7 · D-8 · small 0
   Relies on: UCR "Use case file", UCR "Fixture"
   Files: `TS`
   Steps: `test_site_shows_each_use_case`: a scaffold in a git repository with one commit, given `F`'s
