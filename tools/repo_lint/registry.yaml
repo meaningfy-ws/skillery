@@ -80,6 +80,4 @@ checks:
   - id: no_opsx_commands
     function: tools.repo_lint.lint:no_opsx_commands
     requirement: SK-4
-    level: advisory
-    owner: team-lead
-    due: 2026-12-31
+    level: blocking

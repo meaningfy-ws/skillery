@@ -62,7 +62,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `docs/bundles/meaningfy-building/README.md`, `docs/bundles/meaningfy-devops/README.md`, `docs/bundles/meaningfy-navigator/README.md`
   Steps: change each hand-written `1.4.1`. Run before 2.16.
   Keep: other pins. Done when: `grep -rlw "1\.4\.1" docs skills dependencies.yaml README.md --exclude=package-lock.json` lists nothing.
-- [ ] 2.15 Make the rule blocking · D-4 · small 5
+- [x] 2.15 Make the rule blocking · D-4 · small 5
   Files: `tools/repo_lint/lint.py`, `tests/test_repo_lint_negative.py`
   Steps: change the expected severity first; switch the rule.
   Keep: D-4's exemptions. Done when: `make lint` passes.

@@ -2176,6 +2176,6 @@ def test_no_opsx_commands_exempts_only_the_guide_map_section(tmp_path):
     assert _opsx(tmp_path, _GUIDE, text) == [(_GUIDE, 13, "`/opsx:sync` was removed by OpenSpec 2.0.0")]
 
 
-def test_no_opsx_commands_is_advisory():
+def test_no_opsx_commands_is_blocking():
     rows = contract.load_registry(contract.REGISTRY)
-    assert [r.level for r in rows if r.id == "no_opsx_commands"] == ["advisory"]
+    assert [(r.level, r.due) for r in rows if r.id == "no_opsx_commands"] == [("blocking", None)]
