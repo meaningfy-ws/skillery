@@ -161,7 +161,7 @@ so there are no `impact` lines.
   table now fails the build; and what to do with a hand-written `.importlinter`. In the how-to, after
   "which drivers shape no decision?", the seven files and D-10's command.
   Done when: `make validate` is green.
-- [ ] 4.4 Register the derived files · D-11 · DEC-12 · small 2
+- [x] 4.4 Register the derived files · D-11 · DEC-12 · small 2
   Relies on: GOV "The registry", GOV "The lint and the overview"
   Wait: until `artefact-governance` stage 4 is merged into `develop`; if it is not, stop under `## Open`.
   Files: `C`, `docs/development/architecture-artefacts.md` (generated), `TD`

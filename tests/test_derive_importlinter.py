@@ -511,6 +511,14 @@ def test_guardrails_name_the_generator():
         assert cut not in text
 
 
+def test_registry_names_the_derived_files():
+    registry = TPL / "architecture/modules/architecture/examples/artefacts.csv"
+    with registry.open(encoding="utf-8", newline="") as handle:
+        rows = {row["id"]: (row["derived_from"], row["command"]) for row in csv.DictReader(handle)}
+    assert rows["layer-contract"] == ("components", "architecture-derive")
+    assert rows.get("use-case-pages") == ("use-cases use-case-files", "build-docs")
+
+
 def test_archive_step_names_the_contracts():
     text = (ROOT / "skills/spec-stewardship/SKILL.md").read_text("utf-8")
     bullet = text.split("- **Records at archive.**")[1].split("\n- **")[0]

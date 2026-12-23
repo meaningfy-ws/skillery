@@ -18,6 +18,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   - `Makefile`: the `DERIVE` variable, the `architecture-derive` target, the `--check` line of `check-architecture`, the last line of `records-flip` and `--log-failure-level=warn` in `build-docs`.
   - docs and workflow: `docs/package.json`, both Antora playbooks, `docs/antora.yml`, `docs/stage_use_cases.py` and `.github/workflows/docs.yaml` (it now runs `make install-antora`); keep `build/` git-ignored. Without `stage_use_cases.py` the docs build fails with the new descriptor.
   - `scripts/quality/`: `derive_importlinter.py` and the seven `records-*.rq` files. With no `screens.csv`, or a pinned schema that lacks a relation a query reads, `records-unserved-use-cases` returns every White use case, `records-unguarded-contracts` every contract and `records-unmitigated-threats` nothing.
+  - `architecture/modules/architecture/examples/artefacts.csv`, the registry: replace the `layer-contract` row and add the `use-case-pages` row.
   - A page that includes an absent table now fails the docs build: add the table with its header.
   - A hand-written `.importlinter` stays as it is until a component has a `package`; then `make check-architecture` fails: move its rules to `components.csv` and run `make architecture-derive OVERWRITE=1`.
 - `product-discovery` (in `meaningfy-building`): a business user talks a product through, sees it as a clickable prototype on model data, and gets a seed for `epic-planning`; UX decisions are kept as ADRs and each screen as an `SC-` record.
