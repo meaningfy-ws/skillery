@@ -19,7 +19,7 @@ and a recommendation.
 No. Agents verify; people validate (the acceptance demo, the model review).
 
 *Can an agent commit and merge on its own?*::
-Only when the developer grants it for a named EPIC. See <<authority>>.
+Yes, the lead agent does by default, for the EPIC it delivers. See <<authority>>.
 
 == Sessions
 
