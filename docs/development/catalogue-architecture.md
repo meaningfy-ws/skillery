@@ -31,7 +31,7 @@ The model has no machine-readable source. The files below are the truth; the pic
 | action | **Agent** | `agents/<name>.md`, written to [`docs/development/agent-template.md`](agent-template.md) | `agent_conformance`, `agent_bundle_membership` |
 | action | **DispatchContract** | the dispatch section of each agent body | `agent_conformance` |
 | action | **Runtime** | planned (change `extend-agent-template`) | — |
-| external | **ExternalDependency** | prose tables in [`external-dependencies.md`](../environment/external-dependencies.md) and [`mcp-setup.md`](../environment/mcp-setup.md); a structured register is planned (change `add-external-dependency-register`) | — |
+| external | **ExternalDependency** | prose tables in [`external-dependencies.md`](external-dependencies.md) and [`mcp-setup.md`](../environment/mcp-setup.md); a structured register is planned (change `add-external-dependency-register`) | — |
 | external | **MemoryStore** | planned (change `add-odoo-memory-skill` for Odoo; the others with the agent that needs them) | — |
 | intent | **UseCase** | [`use-cases/`](../../use-cases/), one White use case per file; the view [`use-cases.md`](../use-cases.md) | `use_case_catalogue`, the drift test of `make skill-inventory` |
 | assurance | **Test** | probes [`tests/trigger_probes.yaml`](../../tests/trigger_probes.yaml), trigger sets and eval cases in [`tests/evals/`](../../tests/evals/README.md), agent Gherkin in `tests/features/agents/`, lint checks in `tools/repo_lint/` | `make validate` |

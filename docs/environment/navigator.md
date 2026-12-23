@@ -5,7 +5,7 @@ how far its tasks have got, which step of the Meaningfy workflow you are in, and
 subagents are running. When a step of the workflow is skipped, it says so, and in strict mode (a
 repository opts in to it) it refuses the actions that need a passed check. It works through command hooks, and it
 works in the terminal (CLI) and in the desktop app. Why it exists, and how it compares with LangGraph and other tools, is in
-[`workflow-engine.md`](workflow-engine.md).
+[`workflow-engine.md`](../development/workflow-engine.md).
 
 ## Install
 
@@ -207,7 +207,7 @@ These are advice in a warning; there is no button, and you compact or start the 
 A stage merge inside an open EPIC (a followed change that is not archived and still has an unticked
 task) offers a fresh session: the stage ends at its merge, and the next starts from the hand-over
 note. Where the Orca bot is installed, the next stage starts by itself on the merge
-([`orca-bot.md`](orca-bot.md)); otherwise start it yourself from the note's Prompt.
+([`orca-bot.md`](../development/orca-bot.md)); otherwise start it yourself from the note's Prompt.
 The stage ends with a hand-over note committed as its pull request's last commit (`epic-delivery`).
 A merged PR after the archive still offers a fresh session.
 
@@ -370,7 +370,7 @@ logged. `navigator: accept` without a key and a quoted reason answers with its u
 ### Known leaks
 
 Strict mode is a guard rail, not a security boundary (see
-[`workflow-engine.md`](workflow-engine.md#what-it-does-not-guarantee-today)). What it does not catch:
+[`workflow-engine.md`](../development/workflow-engine.md#what-it-does-not-guarantee-today)). What it does not catch:
 
 - **Writes by a path it cannot see.** A script written elsewhere and then run, a path or command
   built at run time, and a symlink under a path a phase allows (the shaping limit does not resolve

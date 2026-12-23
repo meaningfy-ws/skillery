@@ -24,7 +24,7 @@ flowchart LR
   skill scaffolds it).
 - The user who runs Orca has `gh` signed in with merge rights on the project, the Orca GitHub app
   installed on it, and the `meaningfy-building` and `meaningfy-core` plugins
-  ([`setup-claude.md`](setup-claude.md)).
+  ([`setup-claude.md`](../environment/setup-claude.md)).
 
 ## 1. Give the project a roadmap
 

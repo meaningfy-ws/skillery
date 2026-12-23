@@ -144,7 +144,7 @@ If Langfuse cannot be reached, the steward stops rather than guess which rules a
 |---|---|---|
 | using and learning rules | `meaningfy-core` installed, and a vault of the Meaningfy shape (see `vault-setup`) | [`vault-assistant.md`](vault-assistant.md), `vault-setup` |
 | rules in a code repository's session | `MEANINGFY_VAULT` set to your vault, on your machine only | [`setup.md`](setup.md) |
-| the weekly review | Langfuse, its Claude Code plugin, and `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | [`langfuse-setup.md`](langfuse-setup.md); the deployment: [`langfuse-deployment-spec.md`](langfuse-deployment-spec.md) |
+| the weekly review | Langfuse, its Claude Code plugin, and `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | [`langfuse-setup.md`](langfuse-setup.md); the deployment: [`langfuse-deployment-spec.md`](../development/langfuse-deployment-spec.md) |
 
 ## Rules in a repository
 

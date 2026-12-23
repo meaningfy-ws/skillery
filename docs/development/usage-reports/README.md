@@ -2,7 +2,7 @@
 
 A series of dated pages that count where agent-session tokens, time and calls went, so a change to
 the method can be judged against a number and not a feeling. The procedure that produces a page
-belongs to the [`session-retrospective`](../../../../skills/session-retrospective/SKILL.md) skill
+belongs to the [`session-retrospective`](../../../skills/session-retrospective/SKILL.md) skill
 (`references/langfuse-report.md`); this folder holds the results.
 
 ## What a page holds

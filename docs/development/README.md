@@ -272,11 +272,11 @@ at any depth below it.
 | `docs/environment/rules.md` | hand-written | How the three rule skills learn, apply and review the owner's rules, and what they need | — |
 | `docs/environment/token-setup.md` | hand-written | Where session tokens go, which settings cut them, how to measure and roll back | — |
 | `docs/rules/**` | generated | This repository's rules for agents, one note per rule (`P-NNNN`), approved by the owner | the rulebook script (`rules.py add --store repo`) |
-| `docs/environment/langfuse-deployment-spec.md` | hand-written | The Langfuse deployment rule-steward needs, specified for the infrastructure stacks repository | — |
+| `docs/development/langfuse-deployment-spec.md` | hand-written | The Langfuse deployment rule-steward needs, specified for the infrastructure stacks repository | — |
 | `docs/environment/langfuse-setup.md` | hand-written | Connect a machine to Langfuse: the plugin for the CLI and Claude Desktop, the user id, the read variables | — |
 | `docs/environment/setup-claude.md` | hand-written | Setting up Claude Code for the catalogue | — |
 | `docs/environment/mcp-setup.md` | hand-written | The MCP servers the bundles use; its dependency table is generated from [`dependencies.yaml`](../../dependencies.yaml) between `GENERATED:dependencies` markers | `make skill-inventory` (that table) |
-| `docs/environment/external-dependencies.md` | hand-written | The external-dependency register; its tables are generated from [`dependencies.yaml`](../../dependencies.yaml) between `GENERATED:dependencies` markers | `make skill-inventory` (those tables) |
+| `docs/development/external-dependencies.md` | hand-written | The external-dependency register; its tables are generated from [`dependencies.yaml`](../../dependencies.yaml) between `GENERATED:dependencies` markers | `make skill-inventory` (those tables) |
 | `docs/environment/context-commands.md` | hand-written | The context commands and what each costs | — |
 | `docs/environment/opencode-retired.md` | hand-written | Why the second CLI's distribution was retired and what a user of it does | — |
 | `docs/practice/ai-coding/**` | hand-written | The AI-assisted build lifecycle and its role playbooks | — |
@@ -284,6 +284,7 @@ at any depth below it.
 | `docs/practice/ai-sales/**` | hand-written | The sales runbook, service offers and playbook | — |
 | `docs/practice/engineering-standards/**` | hand-written | Engineering standards for Meaningfy code projects | — |
 | `docs/practice/philosophy/**` | hand-written | Essays on working with an LLM | — |
+| `docs/development/usage-reports/**` | hand-written | Dated usage reports of how the catalogue is used in real sessions | — |
 | `docs/development/governance.md` | hand-written | Artifact types and placement rules | — |
 | `docs/development/token-economy.md` | hand-written | The token economy: why, target shape, how each rule by id is kept and where it lives, and the reasoning; cites the requirement catalogue, never restates a rule | — |
 | `docs/development/mods.md` | hand-written | The Mod type for developers: structure, state contract, bundling, checks | — |
@@ -291,10 +292,10 @@ at any depth below it.
 | `docs/development/conformance-and-drift.md` | hand-written | How to run `make check-profile` and `make check-setup` in a scaffolded project and read their lines | — |
 | `docs/development/architecture-records.md` | hand-written | How to keep, check and query the architecture records of a scaffolded project | — |
 | `docs/environment/navigator.md` | hand-written | Using the navigator mod (CLI and desktop): install, progress report, commands | — |
-| `docs/environment/orca-bot.md` | hand-written | The Orca bot `skillery-lead`: its soul, settings, hooks and automations, and how to re-create them | — |
-| `docs/environment/orca-bot-guide.md` | hand-written | Working with the bot: your part of an EPIC, what the bot picks up, when it needs you | — |
-| `docs/environment/orca-bot-new-project.md` | hand-written | Setting up a delivery bot for another repository | — |
-| `docs/environment/workflow-engine.md` | hand-written | Why skillery has its own workflow engine (navigator), how it works, its limits, and how it compares with LangGraph and other tools | — |
+| `docs/development/orca-bot.md` | hand-written | The Orca bot `skillery-lead`: its soul, settings, hooks and automations, and how to re-create them | — |
+| `docs/development/orca-bot-guide.md` | hand-written | Working with the bot: your part of an EPIC, what the bot picks up, when it needs you | — |
+| `docs/development/orca-bot-new-project.md` | hand-written | Setting up a delivery bot for another repository | — |
+| `docs/development/workflow-engine.md` | hand-written | Why skillery has its own workflow engine (navigator), how it works, its limits, and how it compares with LangGraph and other tools | — |
 | `docs/development/agent-skills-spec.md` | hand-written | The skill file format and metadata | — |
 | `docs/development/skill-template.md` | hand-written | The skill file template | — |
 | `docs/development/creating-skills.md` | hand-written | Step-by-step authoring, structure, scripts, assets | — |

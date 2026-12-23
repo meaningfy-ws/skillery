@@ -68,7 +68,7 @@ def test_use_cases_render_groups_by_area_in_facet_order():
 
 _DEP = {"name": "stream-coding", "kind": "skill", "summary": "doc-first method", "used_by": "clarity-gate",
         "claude_install": "plugin"}
-_COMPAT = "docs/environment/external-dependencies.md"
+_COMPAT = "docs/development/external-dependencies.md"
 
 
 def test_plugins_table_has_the_claude_columns_only():

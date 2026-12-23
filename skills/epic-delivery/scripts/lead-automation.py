@@ -22,7 +22,7 @@ from pathlib import Path
 PROMPT = ("Act as the roadmap lead for {github} (checkout {repo}): "
           "follow skills/epic-delivery/references/roadmap-lead.md; unattended run.")
 _CACHE = '"$HOME"/.claude/plugins/cache/meaningfy-skillery'
-# Newest installed plugin versions, as the hook commands of docs/environment/orca-bot.md resolve them.
+# Newest installed plugin versions, as the hook commands of docs/development/orca-bot.md resolve them.
 # A missing plugin exits 1, which Orca records as a skipped run. The checkout's own `.venv` runs the
 # precheck when it has one: the roadmap code needs PyYAML, which a bare `python3` may lack.
 _PRECHECK = (
