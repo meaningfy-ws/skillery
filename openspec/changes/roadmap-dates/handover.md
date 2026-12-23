@@ -15,8 +15,8 @@ none
 
 ## Next
 
-The owner's answer on the close PR: `accept roadmap-dates` or `reject roadmap-dates: <what is wrong>` (evidence/acceptance-report.md; OT-2 is still the owner's).
+The owner accepted (evidence/acceptance.md). Close PR #897 merges, then the docs owed and the archive in one archive PR; branches and worktrees stay for a later close-out.
 
 ## Prompt
 
-On feature/roadmap-dates: start on sonnet. Act as the roadmap lead. Take the owner's answer to the close PR of openspec/changes/roadmap-dates from handover.md.
+On feature/roadmap-dates: start on sonnet. Act as the roadmap lead. Record the docs owed of openspec/changes/roadmap-dates, then archive it per spec-stewardship.
