@@ -1,7 +1,8 @@
 # Acceptance report: product discovery
 
-Date: 2026-12-23. **The demo with you has not been run**, and the automated checks in the build service are
-switched off (section 5). Please read those two points before answering.
+Date: 2026-12-23. **The demo was run and assessed automatically, at your instruction, and 3 of its 8 scenarios
+failed** (section 5). The automated checks in the build service are also switched off. My recommendation is to
+reject and fix.
 
 ## 1. In short
 
@@ -64,32 +65,26 @@ Taken while building:
 
 ## 5. Demo and assessment
 
-**Demo: not run. No demo scenario has a pass or a fail.** It is a manual run in which you play the business user
-(task 4.1), so it cannot be run unattended. Steps, about 30 minutes of your time (an estimate):
+**Demo: run and assessed automatically at your instruction. It does not pass.** An agent played the business user
+and also scored the result, so this is weaker evidence than your own trial. Full record: [acceptance](acceptance.md).
 
-```bash
-REPO=/home/lps/work/workspace-charm/agent-skills/.worktrees/product-discovery
-$REPO/skills/project-setup/scripts/scaffold.sh -p demo -n "Demo" --target /tmp/pd-demo
-cp -r $REPO/tests/fixtures/prototype/model /tmp/pd-demo/model
-cd /tmp/pd-demo && git init -q; git add -A && git commit -qm "chore: demo set-up"
-claude --plugin-dir $REPO/bundles/meaningfy-building
-```
+- **Passed (5):** nothing written before "go"; the story saved; missing fields asked about; a requested change seen
+  in the running prototype with all checks passing; a project with no architecture folder gets no records.
+- **Failed, approval records:** the record check rejects the use case row, which points to its file with a
+  shortened path. The new project's own check is too old to see it.
+- **Failed, order of work:** asked to start planning, the agent did not say that the records and starting document
+  must be merged first.
+- **Failed, missing fields:** the starting document lists them but marks them "not yet" sent for a decision on
+  adding them to the data model.
+- **D-18 failed in part:** no unasked data field appeared, but in one run the agent added two status messages and
+  a browser Back behaviour that nobody asked for.
+- **D-19 passed:** only the records the user said they had read became "planned".
 
-1. Describe a two-screen feature. Before saying "go", confirm with `git status` that nothing was written.
-2. Say "go", run the prototype, ask for one change and see it. Then approve.
-3. Check the records from the demo folder (the new project's own check predates screen records):
-   `$REPO/.venv/bin/python $REPO/skills/project-setup/assets/templates/quality/check_records.py architecture $REPO/quality/architecture-records/records.yaml`
-4. Read the starting document, `inputs/seeds/prototype.md`, under the change's folder.
+**Earlier trials**, before D-18 and D-19, on a shorter script: **2 of 6 without the skill, 6 of 6 with it** (the
+first run with it scored 5 of 6).
 
-The full list of scenarios is in [the manual feature](../../../../tests/manual/product-discovery.feature). The
-[set-up](baseline-protocol.md#set-up) is the one used for the trials.
-
-**What has been shown.** On the scripted conversation, with an agent standing in for the user, the result was
-**2 of 6 without the skill** and **6 of 6 with it** (the first run with it scored 5 of 6; the instructions were
-corrected and the run repeated). Both trials predate D-18 and D-19, so your demo is their first trial.
-
-**The success measure** is that all six deliberately planted faults are rejected and the clean example passes. It
-was met on this computer on 2026-12-23, at commit `9f57b7c3`.
+**The success measure**, that all six deliberately planted faults are rejected and the clean example passes, was
+met on this computer on 2026-12-23, at commit `8ed56094`.
 
 **There is no build-service run to link.** The `validate` workflow is disabled by hand in the repository
 (its state is `disabled_manually`), and I found no run of it for this change. So the new jobs have never run
@@ -111,7 +106,8 @@ data that breaks the model; a screen citing an unknown use case; a style violati
 
 ## 7. Left open
 
-- The demo (task 4.1), then the last specification update (task 4.2).
+- A fix stage for the three failed scenarios and D-18, then the demo again (task 4.1).
+- The last specification update (task 4.2).
 - The disabled `validate` workflow.
 - [Issue #880](https://github.com/meaningfy-ws/skillery/issues/880): findings not fixed, including ways round the
   code-style checks, and missing warnings about real personal data and passwords in example data.
@@ -119,4 +115,6 @@ data that breaks the model; a screen citing an unknown use case; a style violati
 
 ## 8. Your answer
 
-Run the demo first, then reply `accept product-discovery` or `reject product-discovery: <what is wrong>`.
+Reply `accept product-discovery` or `reject product-discovery: <what is wrong>`. My recommendation:
+`reject product-discovery: fix the record path, the merge-first notice, the "not yet" column and the unasked
+additions`.
