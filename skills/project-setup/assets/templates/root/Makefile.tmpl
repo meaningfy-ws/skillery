@@ -487,7 +487,7 @@ install-antora: ## Install the Antora doc toolchain (npm) in docs/
 
 build-docs: ## Build the documentation site to docs/build/site/
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Building docs$(END_BUILD_PRINT)"
-	@ cd $(DOCS_DIR) && npx antora --fetch antora-playbook.local.yml
+	@ cd $(DOCS_DIR) && npx antora --fetch --log-failure-level=warn antora-playbook.local.yml
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Docs built at $(DOCS_SITE)$(END_BUILD_PRINT)"
 
 preview-docs: build-docs ## Build then serve docs at http://localhost:8080

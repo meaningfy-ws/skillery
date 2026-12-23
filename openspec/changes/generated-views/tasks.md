@@ -80,7 +80,7 @@ so there are no `impact` lines.
   command its `docs/antora.yml` holds, in the project's root; each `nav` entry exists under `docs/` or
   under the descriptor's `scan.dir`, and the page is there; `--no-docs` has no script.
   Keep: the first `nav` entry.
-- [ ] 2.5 Fail the docs build on a warning · D-7 · DEC-9 · small 1
+- [x] 2.5 Fail the docs build on a warning · D-7 · DEC-9 · small 1
   Files: `MK`, `TPT`
   Steps: `test_build_docs_fails_on_a_warning`: a stub `npx` records its arguments, among them
   `--log-failure-level=warn`, and `make build-docs` fails when the stub does.

@@ -2036,6 +2036,23 @@ def test_scaffold_without_docs_has_no_copy_step(tmp_path):
     assert not (tmp_path / "docs/stage_use_cases.py").exists()
 
 
+@needs_make
+def test_build_docs_fails_on_a_warning(tmp_path):
+    _scaffold_with(tmp_path)
+    stubs = tmp_path / "bin"
+    stubs.mkdir()
+    (stubs / "npx").write_text('#!/bin/sh\necho "npx $*" > "$NPX_LOG"\nexit "$NPX_EXIT"\n', encoding="utf-8")
+    (stubs / "npx").chmod(0o755)
+    log = tmp_path / "npx.log"
+    env = {**os.environ, "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}", "NPX_LOG": str(log)}
+
+    for exit_code, fails in (("0", False), ("1", True)):
+        done = subprocess.run(["make", "build-docs"], cwd=tmp_path, env={**env, "NPX_EXIT": exit_code},
+                              capture_output=True, text=True, check=False)
+        assert (done.returncode != 0) is fails, done.stdout + done.stderr
+        assert "--log-failure-level=warn" in _text(log).split()
+
+
 @needs_bash
 def test_scaffold_ships_the_included_tables(tmp_path):
     _scaffold(tmp_path)
