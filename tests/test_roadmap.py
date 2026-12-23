@@ -3,6 +3,7 @@
 INV-1 to INV-5 of openspec/changes/roadmap-spine/design.md.
 """
 
+import ast
 import copy
 from pathlib import Path
 
@@ -716,22 +717,6 @@ def test_render_without_appetite_shows_dash_and_one_unit(tmp_path):
     assert "solo · candidate :t0, 0, 1d" in page
 
 
-def test_deterministic(tmp_path, monkeypatch):
-    import socket
-    import time
-
-    tree = _tree(tmp_path)
-    first = roadmap.render(tree, _TREE_DOC)
-
-    def boom(*args, **kwargs):
-        raise AssertionError("clock or network read")
-
-    monkeypatch.setattr(socket, "socket", boom)
-    monkeypatch.setattr(time, "time", boom)
-    assert not (tree / ".git").exists()
-    assert roadmap.render(tree, _TREE_DOC) == first
-
-
 # ---------- 2.2 drift_errors and main (INV-1, INV-2) ----------
 
 _TASKS = "## 1. A\n\n- [x] 1.1 a\n\n## 2. B\n\n- [ ] 2.1 b\n"
@@ -753,7 +738,7 @@ def _repo(tmp_path):
 
 
 def _stale_only(errors):
-    return len(errors) == 1 and "docs/development/roadmap.md" in errors[0] and "make roadmap" in errors[0]
+    return len(errors) == 1 and "docs/development/roadmap.html" in errors[0] and "make roadmap" in errors[0]
 
 
 def test_drift_errors_clean_tree(tmp_path):
@@ -762,7 +747,7 @@ def test_drift_errors_clean_tree(tmp_path):
 
 def test_drift_errors_missing_page_is_stale(tmp_path):
     repo = _repo(tmp_path)
-    (repo / roadmap.PAGE).unlink()
+    (repo / roadmap.HTML_PAGE).unlink()
     assert _stale_only(roadmap.drift_errors(repo))
 
 
@@ -793,14 +778,47 @@ def test_stale_page_named(tmp_path, mutate):
     repo = _repo(tmp_path)
     mutate(repo)
     assert _stale_only(roadmap.drift_errors(repo))
-    first = roadmap.render(repo, roadmap.load(repo))
-    assert roadmap.render(repo, roadmap.load(repo)) == first  # INV-6 after each mutation (clock and network: 2.1)
+
+
+def _internal(repo):
+    """The renderer itself: nothing in the tree changes."""
+
+
+@pytest.mark.parametrize("mutate", [_create, _update, _replace, _delete, _bulk, _internal], ids=lambda f: f.__name__[1:])
+def test_pure(tmp_path, monkeypatch, mutate):
+    """INV-1: after each write path two runs give the same page, with no clock, network, process or git."""
+    import socket
+    import subprocess
+    import time
+
+    repo = _repo(tmp_path)
+    mutate(repo)
+
+    def boom(*args, **kwargs):
+        raise AssertionError("clock, network or process read")
+
+    monkeypatch.setattr(time, "time", boom)
+    monkeypatch.setattr(socket, "socket", boom)
+    monkeypatch.setattr(subprocess, "Popen", boom)
+    assert not (repo / ".git").exists()
+    first = roadmap.render_html(repo, roadmap.load(repo))
+    assert roadmap.render_html(repo, roadmap.load(repo)) == first
+
+
+def test_no_module_of_the_package_reads_the_date():
+    calls = [
+        f"{path.name}:{node.lineno}"
+        for path in sorted((REPO / "tools" / "roadmap").glob("*.py"))
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+        if isinstance(node, ast.Call) and getattr(node.func, "attr", getattr(node.func, "id", "")) in {"now", "today"}
+    ]
+    assert calls == []
 
 
 def test_stale_page_internal_renderer_edited(tmp_path):
     repo = _repo(tmp_path)
-    page = repo / roadmap.PAGE
-    page.write_text(page.read_text().replace("Roadmap", "Roadmap!", 1))
+    page = repo / roadmap.HTML_PAGE
+    page.write_text(page.read_text().replace("<title>", "<title>!", 1))
     assert _stale_only(roadmap.drift_errors(repo))
 
 
@@ -841,7 +859,7 @@ def test_main_source_error_exits_1_and_writes_nothing(tmp_path, capsys):
     _change(tmp_path, "unlisted")
     _write_yaml(tmp_path, _doc(_epic("alpha")))
     assert roadmap.main(tmp_path) == 1
-    assert not (tmp_path / roadmap.PAGE).exists()
+    assert not (tmp_path / roadmap.HTML_PAGE).exists()
     assert "unlisted" in capsys.readouterr().out
 
 
@@ -849,7 +867,7 @@ def test_real_repo_generation_is_noop():
     """INV-2 internal: the committed page equals a fresh render, and every open change is listed."""
     assert roadmap.drift_errors(REPO) == []
     doc = roadmap.load(REPO)
-    assert (REPO / roadmap.PAGE).read_text(encoding="utf-8") == roadmap.render(REPO, doc)
+    assert (REPO / roadmap.HTML_PAGE).read_text(encoding="utf-8") == roadmap.render_html(REPO, doc)
 
 
 def test_real_repo_candidates_after_roadmap_spine():

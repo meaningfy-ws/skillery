@@ -524,9 +524,9 @@ def test_page_is_deterministic(tmp_path):
 # ---------- drift: the page is checked and written with the markdown page ----------
 
 
-def test_main_writes_both_pages(tmp_path):
+def test_main_writes_the_html_page(tmp_path):
     repo = _repo(tmp_path)
-    assert (repo / roadmap.PAGE).is_file() and (repo / roadmap.HTML_PAGE).is_file()
+    assert (repo / roadmap.HTML_PAGE).is_file()
     assert roadmap.drift_errors(repo) == []
 
 
@@ -535,14 +535,13 @@ def test_missing_page_is_named_as_missing(tmp_path):
     (repo / roadmap.HTML_PAGE).unlink()
     (error,) = roadmap.drift_errors(repo)
     assert f"{roadmap.HTML_PAGE} (missing)" in error and "make roadmap" in error
-    assert roadmap.PAGE not in error
 
 
 def test_stale_html_page_is_named(tmp_path):
     repo = _repo(tmp_path)
     (repo / "openspec/changes/alpha/tasks.md").write_text(_TASKS.replace("- [ ]", "- [x]"))
     (error,) = roadmap.drift_errors(repo)
-    assert roadmap.PAGE in error and roadmap.HTML_PAGE in error
+    assert roadmap.HTML_PAGE in error
 
 
 def test_a_source_error_writes_no_page(tmp_path):

@@ -73,7 +73,7 @@ Impact by grep (GitNexus holds no function of this package): `view` ← `render`
   Steps: the note with the HTML page is clean; with `roadmap.md` beside it, reported, in the singular.
 - [x] 2.4 Point the docs to the HTML page · D-7 · DEC-9 · small 0
   Files: `docs/development/token-economy.md`, `docs/environment/orca-bot-new-project.md`
-- [ ] 2.5 Move the page tests to `HTML_PAGE` · D-9 · DEC-9 · small 0
+- [x] 2.5 Move the page tests to `HTML_PAGE` · D-9 · DEC-9 · small 0
   Files: `T`, `P`
   Steps: in `T`, `_stale_only` and every use of `roadmap.PAGE`; `test_real_repo_generation_is_noop` compares
   with `render_html`; `test_deterministic` and the second run of `test_stale_page_named` become
