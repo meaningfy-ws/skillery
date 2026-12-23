@@ -57,7 +57,7 @@ so there are no `impact` lines.
 
 ## 2. The use case pages
 
-- [ ] 2.1 Write the copy step · D-6 · DEC-2 · small 55
+- [x] 2.1 Write the copy step · D-6 · DEC-2 · small 55
   Relies on: UCR "Use case file"
   Files: `QT/docs/stage_use_cases.py`, `TS`
   Steps: `test_pages_and_navigation` (two files, three rows: two pages byte-equal to their sources,
