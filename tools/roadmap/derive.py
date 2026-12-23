@@ -350,17 +350,27 @@ def _positions(repo: Path, doc, found: Changes) -> dict[str, Position]:
     }
 
 
+def _sized(text: str, marks: str = "") -> str | None:
+    """The size word `text` starts with, after any of `marks`; the longest name first."""
+    return next((s for s in SIZES if re.match(rf"{marks}{s}\b", text)), None)
+
+
+def _stated_size(proposal: str) -> str | None:
+    """D-11: under `## Appetite`, HTML comments aside, the size word that starts the text, else the one the
+    first bold text starts with."""
+    section = re.search(r"^## Appetite\b(.*?)(?=^## |\Z)", proposal, re.M | re.S)
+    if not section:
+        return None
+    heading, _, body = re.sub(r"<!--.*?-->", "", section.group(1), flags=re.S).partition("\n")
+    bold = re.search(r"\*\*(.+?)\*\*", f"{heading}\n{body}", re.S)
+    return _sized(body.lstrip(), r"[*`]*") or (_sized(bold.group(1)) if bold else None)
+
+
 def appetite(repo: Path, epic: dict, found: Changes) -> tuple[str | None, list[str]]:
-    """D-4: the size the proposal's `## Appetite` bold text starts with, else the yaml's, else none."""
+    """D-4: the size the proposal's `## Appetite` states, else the yaml's, else none."""
     id_ = epic["id"]
     folder = found.open.get(id_) or (found.archived[id_][1] if id_ in found.archived else None)
-    size = None
-    if folder is not None:
-        text = "\n".join(_lines(folder / "proposal.md"))
-        section = re.search(r"^## Appetite\b(.*?)(?=^## |\Z)", text, re.M | re.S)
-        bold = re.search(r"\*\*(.+?)\*\*", section.group(1), re.S) if section else None
-        if bold:
-            size = next((s for s in SIZES if re.match(rf"{s}\b", bold.group(1))), None)
+    size = _stated_size("\n".join(_lines(folder / "proposal.md"))) if folder is not None else None
     yaml_size = epic.get("appetite")
     if size and yaml_size:
         return size, [
@@ -475,9 +485,20 @@ def _issue_row(issue: dict, repository: str | None) -> model.IssueRow:
     return model.IssueRow(issue["id"], issue["title"], number, href)
 
 
-def _epic_row(repo: Path, epic: dict, found: Changes, wave: int, pos: Position, finished: set[str]) -> model.EpicRow:
-    """One EPIC of the view: its position, its appetite and one chip per stage."""
+def _branch(id_: str, found: Changes, repository: str | None) -> tuple[str | None, str | None]:
+    """The EPIC's branch and the link to its pull requests; neither once archived, no link without a repository."""
+    if id_ in found.archived:
+        return None, None
+    href = f"https://github.com/{repository}/pulls?q=is%3Apr+head%3Afeature%2F{id_}" if repository else None
+    return f"feature/{id_}", href
+
+
+def _epic_row(
+    repo: Path, epic: dict, found: Changes, wave: int, pos: Position, finished: set[str], repository: str | None
+) -> model.EpicRow:
+    """One EPIC of the view: its position, its appetite, its branch and one chip per stage."""
     id_ = epic["id"]
+    branch, branch_href = _branch(id_, found, repository)
     listed = stages(repo, id_, found)
     ready = pos.label.startswith("gated") and set(epic["starts_after"]) <= finished
     chips = _chips(listed, pos, archived=id_ in found.archived, ready=ready)
@@ -494,6 +515,8 @@ def _epic_row(repo: Path, epic: dict, found: Changes, wave: int, pos: Position, 
         stages_total=len(listed),
         implemented=id_ in found.archived,
         state=handover_state(_folder(id_, found)),
+        branch=branch,
+        branch_href=branch_href,
     )
 
 
@@ -524,7 +547,10 @@ def view(repo: Path, doc, found: Changes | None = None) -> model.View:
     sections, every = [], []
     for init in doc["initiatives"]:
         rows = [  # (group id, row), in file order
-            (epic_group(init, e), _epic_row(repo, e, found, wave[e["id"]], pos[e["id"]], finished))
+            (
+                epic_group(init, e),
+                _epic_row(repo, e, found, wave[e["id"]], pos[e["id"]], finished, doc.get("repository")),
+            )
             for e in init["epics"]
         ]
         every += [r for _, r in rows]

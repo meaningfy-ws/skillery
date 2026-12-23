@@ -59,3 +59,7 @@ The owner changed the direction: stages instead of dates, one HTML page. His wor
 2026-12-22 · D-1 to D-11 · Revised once after gate run 7 (4 gaps) and the plan attack (10 findings): stages as the generator counts them today; both diagrams after the "General" section, at a fixed size; ticks by chart length; a deferred bar says so; the browser check has an owner and a file; `HTML_PAGE` keeps its name, `PAGE` goes; the summary shows on narrow screens and its owner's facts move to `notes`; RISK-5 and RISK-6 new, RISK-2 folded into the error matrix · `evidence/clarity-gate.md`.
 
 ## Delivery decisions
+
+2026-12-22 · D-1 · Stage 1, tasks 1.3 to 1.8 built by one bundled builder in one tree and committed as one commit, not six · the tasks share files and the page tests fail between them; one gate run covers the six.
+2026-12-22 · D-2 · Stage 1 review (PR #884, correctness and design, 0 Critical, 2 Important, 4 Minor): all six rejected under the floor, listed in issue #885 · only a Critical is fixed; the browser check on the stage head (I1) stays with OT-2, and the README and CHANGELOG lines (I2) are tasks 2.6 and 2.10.
+2026-12-22 · D-3 · `tools/roadmap/diagrams.py` imports `view` relatively · the first full gates failed three tests because the installed package `skillery_roadmap` could not import `tools.roadmap.view`.
