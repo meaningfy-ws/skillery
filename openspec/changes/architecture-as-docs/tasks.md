@@ -35,26 +35,26 @@ files and unchanged template copies do not count towards a task's three files. `
 
 ## 2. Stage 2: OpenSpec 2.4.2 everywhere
 
-- [ ] 2.1 Raise the repository pin and refresh the generated skills · D-3 · DEC-10
+- [x] 2.1 Raise the repository pin and refresh the generated skills · D-3 · DEC-10
   Files: `openspec/openspec-version.txt`, `.gitignore`; generated, never committed: `.agents/skills/`
   Steps: set `2.4.2`; ignore `.agents/`; run `npx @fission-ai/openspec@2.4.2 update`; read `git status` (spike 1); run `schema validate meaningfy`.
   Keep: `openspec/schemas/meaningfy/`, `openspec/config.yaml`. Done when: `make validate-spine` passes.
-- [ ] 2.2 to 2.4 Raise the pin in the register, the scaffold and the scenario fixture, one each · DEC-10 · small 10
+- [x] 2.2 to 2.4 Raise the pin in the register, the scaffold and the scenario fixture, one each · DEC-10 · small 10
   Files, Steps: the task's row.
   Keep: other pins; every other template line. Done when: the row's test passes.
 - [x] 2.5 Add the lint rule for removed commands · D-4 · small 40
   Files: `tools/repo_lint/lint.py`, `tests/test_repo_lint_negative.py`, `tests/lint_fixtures/`
   Steps: tests first (`/opsx:propose` in a skill fails; the same text under `tests/`, in `mods/navigator/hook.ts` and in the guide's map section passes); add `no_opsx_commands`, advisory, with D-4's paths and exemptions.
   Keep: other rules. Done when: the lint tests pass.
-- [ ] 2.6 to 2.12 Rename the commands in three files each · D-4 · small 0
+- [x] 2.6 to 2.12 Rename the commands in three files each · D-4 · small 0
   Files: the row's three files
   Steps: replace by D-4's map; for a generated page change its source and regenerate; `make bundles` after a skill.
   Keep: each sentence's meaning; body budgets; each changed template line joins `evidence/scaffold-diff.md`. Done when: the rule reports nothing for the three files.
-- [ ] 2.13 Rename the runbook · D-4 · D-12 · small 0
+- [x] 2.13 Rename the runbook · D-4 · D-12 · small 0
   Files: `docs/practice/ai-coding/opsx-runbook.md` (moved to `openspec-runbook.md`), at most two pages that link to it (more: a new task from the lead)
   Steps: `git mv`; replace the commands; fix the links; update the documentation register.
   Keep: the runbook's steps. Done when: `make lint` passes.
-- [ ] 2.14 State the pin and the command map in the guides · DEC-10 · small 30
+- [x] 2.14 State the pin and the command map in the guides · DEC-10 · small 30
   Files: `docs/development/upgrading-to-5.md`, `docs/development/spine.md`, `docs/environment/setup.md`
   Steps: add to the guide a section "Move to OpenSpec 2.4.2" (raise `OPENSPEC_VERSION`, run `openspec update`, D-4's map, shorten long requirements); change the two pin lines; correct `spine.md`'s note.
   Keep: the guide's other steps. Done when: `make lint` passes.
@@ -66,7 +66,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `tools/repo_lint/lint.py`, `tests/test_repo_lint_negative.py`
   Steps: change the expected severity first; switch the rule.
   Keep: D-4's exemptions. Done when: `make lint` passes.
-- [ ] 2.16 Record the scaffold comparison · D-18 · INV-3 · small 0
+- [x] 2.16 Record the scaffold comparison · D-18 · INV-3 · small 0
   Files: `evidence/scaffold-diff.md`
   Steps: scaffold a project from `v5.1.0` and one from the branch into two temporary folders; `diff -r`; record the command and each differing line under its allowed kind.
   Keep: no template edited. Done when: every differing line is a pin or a command name.
@@ -284,7 +284,7 @@ Stage 0 is task 7.1 alone. Each stage is one pull request into `develop`.
 
 - [x] 7.1
 - [x] 1.1, 1.2, 1.3 to 1.29, 1.31, 1.30
-- [ ] 2.1 to 2.5, 2.6 to 2.12, 2.13 to 2.15, 2.17, 2.16
+- [x] 2.1 to 2.5, 2.6 to 2.12, 2.13 to 2.15, 2.17, 2.16
 - [ ] 3.1 to 3.9
 - [ ] 4.1, 4.2 to 4.24, 4.25, 4.26, 4.27
 - [ ] 5.1 to 5.17, 5.18 to 5.51, 5.52 to 5.58
