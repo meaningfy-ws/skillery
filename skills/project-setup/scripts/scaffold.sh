@@ -451,6 +451,7 @@ render "$TPL/project/CHANGELOG.md.tmpl"       "$TARGET/CHANGELOG.md"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_records.py"    "$TARGET/scripts/quality/check_records.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/render_records.py"   "$TARGET/scripts/quality/render_records.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_page.py"       "$TARGET/scripts/quality/check_page.py"
+[[ "$CODE" -eq 1 ]] && render "$TPL/quality/artefact_checks.py"  "$TARGET/scripts/quality/artefact_checks.py"
 # The record queries (D-10): run on `make records-rdf` output.
 if [[ "$CODE" -eq 1 ]]; then
   for q in "$TPL"/quality/records-*.rq; do render "$q" "$TARGET/scripts/quality/${q##*/}"; done

@@ -103,7 +103,7 @@ Impact, 2026-12-22, from grep, index stale:
 
 ## 5. The CI lane
 
-- [ ] 5.1 List the lane's checks · D-7 · DEC-7 · small 30
+- [x] 5.1 List the lane's checks · D-7 · DEC-7 · small 30
   Files: `Q/artefact_checks.py`, `tests/test_artefact_checks.py`, `SC`
   Steps: `test_lane_is_the_intersection` (INV-6, Hypothesis); `test_unknown_id_exits_2`;
   `test_folder_without_registry_exits_2`; `test_no_folder_prints_nothing`; `test_script_is_installed`.
