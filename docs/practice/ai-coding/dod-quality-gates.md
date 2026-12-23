@@ -28,8 +28,8 @@ stage gates (the Discovery & Onboarding safeguards, for example), see
 and checking a stage gets depends on the EPIC's size. The review set of each appetite is in
 [`epic-delivery.workflow.json`](../../../skills/epic-delivery/assets/workflows/epic-delivery.workflow.json).
 
-**Validation points, per EPIC.** The gates above verify. People validate at a few fixed points: the
-scenario sign-off once at the PLAN gate, the model review when the model changes, the acceptance
+**Validation points, per EPIC.** The gates above verify. People validate at a few fixed points (there is no
+scenario sign-off): the model review when the model changes, the acceptance
 demo after the last stage when the EPIC delivers or changes a use case, and the validation review at the end of an iteration. Who owns each is in
 the matrix of [`test-strategy`](../../../skills/test-strategy/SKILL.md); where its evidence goes is in
 [`verification-validation.md`](../../../skills/epic-delivery/references/verification-validation.md).
@@ -86,7 +86,7 @@ A task is done when **all** hold:
 - [ ] Tests green; coverage ≥ 80% (and not lower than before).
 - [ ] Architecture check passes (import-linter).
 - [ ] Code review passed with no open Critical findings.
-- [ ] Committed only with explicit developer consent.
+- [ ] Committed only with the developer's consent; a delivering lead holds it by default ([`epic-delivery` → Authority](../../../skills/epic-delivery/SKILL.md#authority)).
 
 ## Definition of Done (an Epic)
 

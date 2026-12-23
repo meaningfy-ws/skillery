@@ -61,7 +61,7 @@ the source:
 
 This is the migration away from the legacy `.claude/memory/epics/` pattern (frozen-but-local specs
 dying at implementation) towards the durable `openspec/` store — see
-[`docs/development/epic-change-memory-mapping.md`](../development/epic-change-memory-mapping.md#migration-claudememoryepics--spine).
+[`docs/development/epic-change-memory-mapping.md`](../development/epic-change-memory-mapping.md#migration-claudememoryepics--spine-r10).
 
 ---
 

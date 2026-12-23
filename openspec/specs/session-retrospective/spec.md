@@ -121,7 +121,7 @@ procedure SHALL be read-only on the traces (D-11, DEC-6).
 - **THEN** the per-day query returns a cost greater than 0 for each day with traffic
 
 ### Requirement: Usage reports form a comparable series
-Every usage report SHALL be a dated page `docs/practice/ai-coding/usage-reports/<date>.md`, produced
+Every usage report SHALL be a dated page `docs/development/usage-reports/<date>.md`, produced
 by the reference procedure, with a `README.md` in the folder that names the series and how to add a
 page. The first two pages SHALL be `2026-11-22.md` from this change's seed and `2026-11-09.md`
 linking the `lean-delivery` evidence, not copying it. A page SHALL state its window and work mix

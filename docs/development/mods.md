@@ -11,7 +11,7 @@ it runs.
 
 skillery has six mods. `navigator` is the modules mod, and it also carries command hooks; people
 install it through the `meaningfy-navigator` bundle, and the user guide is
-[`docs/environment/navigator.md`](../environment/navigator.md). The other five are plain:
+[`docs/bundles/meaningfy-navigator/navigator.md`](../bundles/meaningfy-navigator/navigator.md). The other five are plain:
 [`no-poll-loops`](#no-poll-loops), [`no-shell-edits`](#no-shell-edits) and
 [`quiet-tools`](#quiet-tools) and `rules-first` (all in `meaningfy-core`; [`hooks.md`](hooks.md)
 describes `rules-first`), and [`lawyer-refusals`](#lawyer-refusals) (`meaningfy-legal`). This page is for whoever changes
@@ -223,7 +223,7 @@ the engine recognises and may refuse (DEC-6). To guard a new one:
 
 ### Adding a role rule
 
-The role rules (user view: [`navigator.md`](../environment/navigator.md#the-role-rules)) live in
+The role rules (user view: [`navigator.md`](../bundles/meaningfy-navigator/navigator.md#the-role-rules)) live in
 `lib/role-rules.ts`: pure functions over a call and the two inventory files, exported as
 `ROLE_RULES` in the order of design D-5. Only `hook.ts` imports the file, and `boundary.test.ts`
 fails if an engine core file (`guard.ts` among them) does. The inventory is the owning skill's (`guardrails`); the rules apply it.

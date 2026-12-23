@@ -19,7 +19,7 @@ and a recommendation.
 No. Agents verify; people validate (the acceptance demo, the model review).
 
 *Can an agent commit and merge on its own?*::
-Only when the developer grants it for a named EPIC. See <<authority>>.
+Yes, the lead agent does by default, for the EPIC it delivers. See <<authority>>.
 
 == Sessions
 
@@ -60,8 +60,9 @@ Every brief carries the project's standing rules. Ours:
 [#authority]
 == Authority
 
-By default, agents commit only with the developer's consent. The developer may grant more for one
-named EPIC; the limits of that grant are in the `epic-delivery` skill.
+By default, the lead agent commits, pushes, opens the pull request and merges for the EPIC it
+delivers, without asking. The developer may withdraw that for one named EPIC; the limits of the
+grant are in the `epic-delivery` skill.
 
 // Optional: this project's habits (AI attribution in commits or not, where temporary files go,
 // how often the code index is refreshed).

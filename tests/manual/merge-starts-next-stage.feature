@@ -1,6 +1,6 @@
 # Traces to: openspec/changes/hook-driven-sessions/design.md D-2, D-3, D-5, D-11 (DEC-1, DEC-2, DEC-3,
 # DEC-6). Run by the owner after the release that ships the stage hooks and the settings install from
-# docs/environment/orca-bot.md; each run is recorded in evidence/acceptance.md (scenario, pass or fail,
+# docs/development/orca-bot.md; each run is recorded in evidence/acceptance.md (scenario, pass or fail,
 # date, environment).
 @manual
 Feature: A merged stage starts the next stage with no prompt typed

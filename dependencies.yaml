@@ -1,6 +1,6 @@
 # External dependency register (rebundle-by-activity D-7): one entry per dependency the catalogue
 # references but does not ship. `make skill-inventory` renders the tables in
-# docs/environment/external-dependencies.md and mcp-setup.md; `make validate` checks the fields.
+# docs/development/external-dependencies.md and mcp-setup.md; `make validate` checks the fields.
 - name: superpowers
   kind: plugin
   summary: optional, for contributors (writing-skills, brainstorming, review and subagent harness skills); switch it off otherwise, since three wrappers in meaningfy-core carry the same skill names
@@ -27,6 +27,7 @@
   used_by: clarity-gate, cosmic-python (external method)
   claude_install: plugin / repo skill
 - name: commit-commands
+  optional: true
   kind: plugin
   summary: '`commit-commands:commit`'
   source: claude-plugins-official
@@ -38,11 +39,11 @@
   kind: cli-tool
   summary: '`@fission-ai/openspec`, the spine engine + `/opsx:*`'
   source: npm @fission-ai/openspec
-  pin: 'unpinned: installed from the source head'
+  pin: '1.4.1'
   provenance: not reviewed
   used_by: the spine (project-setup, epic-planning, spec-stewardship)
   skills: [openspec-explore, openspec-propose, openspec-apply-change, openspec-archive-change, openspec-update-change, openspec-sync-specs]
-  claude_install: '`npm i -g @fission-ai/openspec`; `openspec update --tools claude`'
+  claude_install: '`npm i -g @fission-ai/openspec@1.4.1`'
 - name: obsidian-skills
   kind: plugin
   summary: '`obsidian@obsidian-skills`: obsidian-markdown, obsidian-bases, obsidian-cli; MIT, [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills)'
@@ -52,6 +53,7 @@
   used_by: every `vault-*` skill (mandatory for `vault-assistant`)
   claude_install: '`/plugin marketplace add kepano/obsidian-skills` + `/plugin install obsidian@obsidian-skills`'
 - name: code-review
+  optional: true
   kind: plugin
   summary: read-only PR-review *runner*
   source: claude-plugins-official
@@ -65,10 +67,10 @@
   pin: 'unpinned: latest at install'
   provenance: not reviewed
   used_by: the skills and agents that query it (see `mcp-setup.md`)
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: local (stdio)
   notes: '`command` and `args` in `.mcp.json`.'
-  why: code intelligence; the `team-lead` runs it at stage start and before the stage commit; the `implementer`/`code-reviewer` agents carry none
+  why: code intelligence; the impact check runs at planning, not at stage start or before the stage commit; the `implementer`/`code-reviewer` agents carry none
   hosting: local (npm)
 - name: Atlassian / Rovo
   kind: mcp-server
@@ -77,7 +79,7 @@
   pin: 'unpinned: latest at install'
   provenance: not reviewed
   used_by: the skills and agents that query it (see `mcp-setup.md`)
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: remote (http)
   notes: '`type: http` + `headers`.'
   why: ticket/doc lookups
@@ -89,7 +91,7 @@
   pin: 'unpinned: latest at install'
   provenance: not reviewed
   used_by: the skills and agents that query it (see `mcp-setup.md`); `sales-agent` and the five `sales-*` skills (see `sales-agent.md`)
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: remote (OAuth)
   notes: per-product or gateway endpoint; OAuth.
   why: mail/doc/calendar lookups
@@ -100,18 +102,19 @@
   pin: 'unpinned: latest at install'
   provenance: not reviewed
   used_by: the skills and agents that query it (see `mcp-setup.md`); `sales-agent` and the five `sales-*` skills (see `sales-agent.md`)
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: local
-  notes: '`odoo-mcp` CLI; env-var credentials.'
+  notes: '`odoo-mcp` CLI; credentials in its profiles (`odoo-mcp add-profile`).'
   why: ERP data access
   hosting: local (PyPI)
 - name: Overleaf
+  optional: true
   kind: mcp-server
   source: an Overleaf MCP server of the installer's choice (tools named `mcp__overleaf__*`)
   pin: 'unpinned: none chosen'
   provenance: not reviewed
   used_by: '`lawyer` (optional: without it Tolic works through git and the repository''s Overleaf sync)'
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: local
   notes: one Overleaf project per contract; Tolic edits only the current contract's project.
   why: edit and compile a contract's LaTeX in its Overleaf project
@@ -123,7 +126,7 @@
   pin: 'unpinned: latest at install'
   provenance: not reviewed
   used_by: the skills and agents that query it (see `mcp-setup.md`)
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: local
   notes: one server per database.
   why: graph queries
@@ -134,7 +137,7 @@
   pin: 'unpinned: latest at install'
   provenance: not reviewed
   used_by: the skills and agents that query it (see `mcp-setup.md`)
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: local
   notes: '`mongodb-mcp-server`.'
   why: document-store queries
@@ -146,7 +149,7 @@
   pin: 'unpinned: latest at install'
   provenance: not reviewed
   used_by: the skills and agents that query it (see `mcp-setup.md`)
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: local
   notes: '`@upstash/context7-mcp`.'
   why: live library documentation
@@ -157,7 +160,7 @@
   pin: 'unpinned: latest at install'
   provenance: not reviewed
   used_by: the skills and agents that query it (see `mcp-setup.md`)
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: remote
   notes: interactively-authenticated; may be absent in headless/cron runs (documented caveat).
 - name: Miro
@@ -166,26 +169,29 @@
   pin: 'unpinned: latest at install'
   provenance: not reviewed
   used_by: the skills and agents that query it (see `mcp-setup.md`)
-  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](mcp-setup.md) Step 3)
+  claude_install: a block in `.mcp.json` ([`mcp-setup.md`](../environment/mcp-setup.md) Step 3)
   transport: remote
   notes: interactively-authenticated; may be absent in headless/cron runs (documented caveat).
 - name: clingo
+  optional: true
   kind: framework
   summary: 'the answer-set (ASP) solver run by formal-reasoning for finite rule sets; MIT, [potassco/clingo](https://github.com/potassco/clingo); its scripts need Python >= 3.11'
   source: PyPI clingo
   pin: '>=5.8 (tested 5.8.2)'
   provenance: not reviewed
   used_by: formal-reasoning (`scripts/run_rules.py`, `scripts/check_env.py`)
-  claude_install: pip, as [`setup.md`](setup.md#reasoning-engines-for-formal-reasoning-optional) says
+  claude_install: pip, as [the architecture bundle page](../bundles/meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says
 - name: SWI-Prolog
+  optional: true
   kind: cli-tool
   summary: 'the Prolog engine (`swipl`, with tabling) run by formal-reasoning for closure and competency questions; BSD-2-Clause, [swi-prolog.org](https://www.swi-prolog.org); its scripts need Python >= 3.11'
   source: system package (swi-prolog.org)
   pin: 'unpinned: the OS package (tested 10.0.2)'
   provenance: not reviewed
   used_by: formal-reasoning (`scripts/run_rules.py`, `scripts/check_env.py`)
-  claude_install: a system package per OS, as [`setup.md`](setup.md#reasoning-engines-for-formal-reasoning-optional) says
+  claude_install: a system package per OS, as [the architecture bundle page](../bundles/meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says
 - name: Langfuse
+  optional: true
   kind: service
   summary: session traces, read by `rule-steward` for rule usage
   source: a self-hosted Langfuse server, deployed from the infrastructure stacks repository
@@ -196,6 +202,7 @@
   why: rule usage (loaded, cited, overridden, violated) for the weekly rule review
   hosting: self-hosted
 - name: Langfuse Claude Code plugin
+  optional: true
   kind: plugin
   summary: records every tool call and turn of a Claude Code session in Langfuse
   source: Langfuse's Claude Code integration
@@ -204,6 +211,7 @@
   used_by: rule-steward (the only capture of rule usage; the catalogue ships no hook)
   claude_install: install the plugin and point it at the Langfuse server with the same keys
 - name: Semgrep
+  per_project: true
   kind: cli-tool
   summary: 'the static-rule engine that runs the Meaningfy rules of `quality/semgrep/`; LGPL-2.1, [semgrep/semgrep](https://github.com/semgrep/semgrep)'
   source: PyPI semgrep
@@ -212,6 +220,7 @@
   used_by: project-setup templates (`make check-semgrep`), `quality/semgrep/`, `tests/test_quality.py`
   claude_install: pip, from `requirements-quality.txt` (skillery) or `make quality-tools` (a project)
 - name: ls-lint
+  per_project: true
   kind: cli-tool
   summary: 'the file-name linter behind `quality/ls-lint/`; MIT, [loeffel-io/ls-lint](https://github.com/loeffel-io/ls-lint)'
   source: GitHub release binaries of loeffel-io/ls-lint
@@ -220,6 +229,7 @@
   used_by: project-setup templates (`make check-layout`), `quality/ls-lint/`, `tests/test_quality.py`
   claude_install: the release binary on PATH (skillery, by hand) or `make quality-tools` (a project, checked against `scripts/quality/tools.sha256`)
 - name: checkmake
+  per_project: true
   kind: cli-tool
   summary: 'the Makefile linter behind `quality/checkmake/`; MIT, [checkmake/checkmake](https://github.com/checkmake/checkmake)'
   source: GitHub release binaries of checkmake/checkmake
@@ -228,6 +238,7 @@
   used_by: project-setup templates (`make check-makefile`), `quality/checkmake/`, `tests/test_quality.py`
   claude_install: the release binary on PATH (skillery, by hand) or `make quality-tools` (a project, checked against `scripts/quality/tools.sha256`)
 - name: Vale
+  optional: true
   kind: cli-tool
   summary: 'the prose linter behind `quality/vale/`, report-only; MIT, [errata-ai/vale](https://github.com/errata-ai/vale)'
   source: GitHub release binaries of errata-ai/vale
@@ -236,6 +247,7 @@
   used_by: technical-writing (the `verify` phase of the documentation workflow), `quality/vale/`, `tests/test_quality.py`
   claude_install: the release binary on PATH, then `vale sync --config <ini>` for the styles `quality/vale/external.json` pins
 - name: Hypothesis
+  per_project: true
   kind: framework
   summary: 'the property-based testing library of the tester and, from stage 3 of `harden-checks-and-tests`, of `tests/test_quality_properties.py`; MPL-2.0, [HypothesisWorks/hypothesis](https://github.com/HypothesisWorks/hypothesis)'
   source: PyPI hypothesis
@@ -244,6 +256,7 @@
   used_by: project-setup templates (the `test` group, from stage 2 of `harden-checks-and-tests`); `tests/test_quality_properties.py` (from stage 3)
   claude_install: pip, from `requirements-quality.txt` (skillery) or the project's `test` group
 - name: fermut
+  per_project: true
   kind: framework
   summary: 'the mutation testing tool of `make mutate-changed`, run by the tester in Critical projects; MIT OR Apache-2.0, [KovantAI/fermut](https://github.com/KovantAI/fermut)'
   source: PyPI fermut
@@ -252,6 +265,7 @@
   used_by: project-setup templates (`make mutate-changed`); the tester in Critical projects
   claude_install: pip, from `requirements-quality.txt` (skillery); a project's `make mutate-changed` fetches it with `uv run --with`
 - name: beartype
+  optional: true
   kind: framework
   summary: 'optional run-time check of a package''s type hints, `make beartype-tests`; MIT, [beartype/beartype](https://github.com/beartype/beartype)'
   source: PyPI beartype
@@ -260,6 +274,7 @@
   used_by: project-setup templates (`make beartype-tests`)
   claude_install: none to install; `make beartype-tests` fetches it with `uv run --with`
 - name: Schemathesis
+  per_project: true
   kind: framework
   summary: 'contract-driven API tests from an OpenAPI schema, used by the tester; MIT, [schemathesis/schemathesis](https://github.com/schemathesis/schemathesis)'
   source: PyPI schemathesis

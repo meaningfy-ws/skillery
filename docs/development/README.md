@@ -10,7 +10,7 @@ got, use it on the first try, and report what went wrong**. Everything here serv
 > ([`catalogue-governance`](../../openspec/specs/catalogue-governance/spec.md)).
 
 This document defines the method. The binding that mandates it is
-[`AGENTS.md` → Skills and agents development method](../../AGENTS.md#skills-and-agents-development-method);
+[`AGENTS.md` → Method](../../AGENTS.md#method);
 the structural references it routes to are listed in [§8](#8-where-things-live).
 
 This folder is the method's one home; it is not a skill, is in no bundle and is never installed:
@@ -129,7 +129,7 @@ policy fix a rule, its id and its enforcement home; a template fix the copied fi
 | 3 | **Shape the boundary** — name, the `## Boundary & Related Skills` body section, owned facts, description-as-trigger | Frontmatter and boundary-section draft; `ownership.yaml` entries | [`docs/development/agent-skills-spec.md`](agent-skills-spec.md) |
 | 4 | **Write it lean** — template, Quick Start with one worked example, "when not to use", details in `references/` | `skills/<name>/` | [`docs/development/skill-template.md`](skill-template.md), [`docs/development/creating-skills.md`](creating-skills.md) |
 | 5 | **Prove it** — one positive probe, one near-miss probe for the closest neighbour; baseline or before/after per principle 5; evals with `skill-creator` (used as is) or the hand-started workflow `.github/workflows/plugin-eval.yml` | `tests/trigger_probes.yaml` entries; baseline or before/after in the PR | [`tests/trigger_probes.yaml`](../../tests/trigger_probes.yaml) |
-| 6 | **Register and regenerate** — bundle (`bundles.yaml` + `make bundles`), the six facets, inventory, validate | Green `make validate` | [`AGENTS.md` → How to maintain](../../AGENTS.md#how-to-maintain--extend-the-catalogue) |
+| 6 | **Register and regenerate** — bundle (`bundles.yaml` + `make bundles`), the six facets, inventory, validate | Green `make validate` | [`AGENTS.md` → Maintain](../../AGENTS.md#maintain) |
 | 7 | **Document for the user** — README "I want to…" row if it is a new entry point; CHANGELOG line in user language ("you can now…", not "refactored…") | README, CHANGELOG | [`README.md`](../../README.md) |
 | 8 | **Ship** — conventional commit, PR, review; version only via the release flow | A release note users can read | [`skills/meaningfy-git-workflow`](../../skills/meaningfy-git-workflow), [`skills/meaningfy-release`](../../skills/meaningfy-release) |
 
@@ -250,6 +250,8 @@ at any depth below it.
 
 | View | Kind | Source or topic | Rendered by |
 |---|---|---|---|
+| `docs/index.md` | hand-written | The documentation site's home page; its role list is generated from [`bundles.yaml`](../../bundles.yaml) between `GENERATED` markers | `make skill-inventory` (that list) |
+| `docs/bundles/**` | hand-written | One page per bundle and the chooser: purpose and uses written by hand; the blocks between `GENERATED` markers come from [`bundles.yaml`](../../bundles.yaml), [`dependencies.yaml`](../../dependencies.yaml) and the skill, agent and workflow files | `make skill-inventory` (those blocks) |
 | `docs/skill-inventory.md` | generated | [`bundles.yaml`](../../bundles.yaml), [`facets.yaml`](../../facets.yaml), the skill and agent files | `make skill-inventory` |
 | `docs/use-cases.md` | generated | the use-case catalogue [`use-cases/`](../../use-cases/) (one White use case per file, `use_case_catalogue` check) and [`facets.yaml`](../../facets.yaml): the gap map by area | `make skill-inventory` |
 | `docs/development/agent-roles.md` | generated | the role inventory [`role-inventory.json`](../../skills/guardrails/assets/role-inventory.json): each role's model, effort and tool ceiling | `make skill-inventory` |
@@ -262,21 +264,22 @@ at any depth below it.
 | `AGENTS.md` | hand-written | The repo operating rules for any CLI, and the pointer `CLAUDE.md` adds to | — |
 | `CLAUDE.md` | hand-written | Claude Code-only additions to `AGENTS.md` | — |
 | `docs/development/README.md` | hand-written | How skills and agents are built, changed and accepted | — |
+| `docs/practice/README.md` | hand-written | How the bundles chain; its list of all workflows and agents is generated between `GENERATED:bundle` markers | `make skill-inventory` (that list) |
 | `docs/practice/roles-and-raci.md` | hand-written | Roles and who is accountable | — |
-| `docs/environment/setup.md` | hand-written | Installing, external dependencies | — |
+| `docs/environment/setup.md` | hand-written | Installing, verifying, updating and uninstalling; external dependencies; its external-skills table is generated from [`dependencies.yaml`](../../dependencies.yaml) | `make skill-inventory` (that table) |
+| `docs/glossary.md` | hand-written | One sentence and a source link per term the other pages use before explaining it | by hand, when the source's definition changes |
 | `docs/environment/openspec-setup-guide.md` | hand-written | Setting up OpenSpec in a project | — |
-| `docs/environment/vault-assistant.md` | hand-written | Using the vault-assistant bundle | — |
-| `docs/environment/sales-agent.md` | hand-written | Setting up and scheduling the sales agent | — |
-| `docs/environment/devops-agents.md` | hand-written | Running the devops agents; the unattended runtime contract | — |
-| `docs/environment/communication.md` | hand-written | How the voice and communication skills fit together, what they cover, how to extend them | — |
-| `docs/environment/rules.md` | hand-written | How the three rule skills learn, apply and review the owner's rules, and what they need | — |
+| `docs/bundles/vault-assistant/vault-assistant.md` | hand-written | Using the vault-assistant bundle | — |
+| `docs/bundles/meaningfy-sales/sales-agent.md` | hand-written | Setting up and scheduling the sales agent | — |
+| `docs/bundles/meaningfy-devops/devops-agents.md` | hand-written | Running the devops agents; the unattended runtime contract | — |
+| `docs/bundles/meaningfy-core/communication.md` | hand-written | How the voice and communication skills fit together, what they cover, how to extend them | — |
+| `docs/bundles/meaningfy-core/rules.md` | hand-written | How the three rule skills learn, apply and review the owner's rules, and what they need | — |
 | `docs/environment/token-setup.md` | hand-written | Where session tokens go, which settings cut them, how to measure and roll back | — |
 | `docs/rules/**` | generated | This repository's rules for agents, one note per rule (`P-NNNN`), approved by the owner | the rulebook script (`rules.py add --store repo`) |
-| `docs/environment/langfuse-deployment-spec.md` | hand-written | The Langfuse deployment rule-steward needs, specified for the infrastructure stacks repository | — |
+| `docs/development/langfuse-deployment-spec.md` | hand-written | The Langfuse deployment rule-steward needs, specified for the infrastructure stacks repository | — |
 | `docs/environment/langfuse-setup.md` | hand-written | Connect a machine to Langfuse: the plugin for the CLI and Claude Desktop, the user id, the read variables | — |
-| `docs/environment/setup-claude.md` | hand-written | Setting up Claude Code for the catalogue | — |
 | `docs/environment/mcp-setup.md` | hand-written | The MCP servers the bundles use; its dependency table is generated from [`dependencies.yaml`](../../dependencies.yaml) between `GENERATED:dependencies` markers | `make skill-inventory` (that table) |
-| `docs/environment/external-dependencies.md` | hand-written | The external-dependency register; its tables are generated from [`dependencies.yaml`](../../dependencies.yaml) between `GENERATED:dependencies` markers | `make skill-inventory` (those tables) |
+| `docs/development/external-dependencies.md` | hand-written | The external-dependency register; its tables are generated from [`dependencies.yaml`](../../dependencies.yaml) between `GENERATED:dependencies` markers | `make skill-inventory` (those tables) |
 | `docs/environment/context-commands.md` | hand-written | The context commands and what each costs | — |
 | `docs/environment/opencode-retired.md` | hand-written | Why the second CLI's distribution was retired and what a user of it does | — |
 | `docs/practice/ai-coding/**` | hand-written | The AI-assisted build lifecycle and its role playbooks | — |
@@ -284,26 +287,27 @@ at any depth below it.
 | `docs/practice/ai-sales/**` | hand-written | The sales runbook, service offers and playbook | — |
 | `docs/practice/engineering-standards/**` | hand-written | Engineering standards for Meaningfy code projects | — |
 | `docs/practice/philosophy/**` | hand-written | Essays on working with an LLM | — |
+| `docs/development/usage-reports/**` | hand-written | Dated usage reports of how the catalogue is used in real sessions | — |
 | `docs/development/governance.md` | hand-written | Artifact types and placement rules | — |
 | `docs/development/token-economy.md` | hand-written | The token economy: why, target shape, how each rule by id is kept and where it lives, and the reasoning; cites the requirement catalogue, never restates a rule | — |
 | `docs/development/mods.md` | hand-written | The Mod type for developers: structure, state contract, bundling, checks | — |
 | `docs/development/quality.md` | hand-written | The Quality check type for developers: add a Semgrep rule, an external source or a tool, and how skillery tests them | — |
-| `docs/development/conformance-and-drift.md` | hand-written | How to run `make check-profile` and `make check-setup` in a scaffolded project and read their lines | — |
-| `docs/development/architecture-records.md` | hand-written | How to keep, check and query the architecture records of a scaffolded project | — |
-| `docs/environment/navigator.md` | hand-written | Using the navigator mod (CLI and desktop): install, progress report, commands | — |
-| `docs/environment/orca-bot.md` | hand-written | The Orca bot `skillery-lead`: its soul, settings, hooks and automations, and how to re-create them | — |
-| `docs/environment/orca-bot-guide.md` | hand-written | Working with the bot: your part of an EPIC, what the bot picks up, when it needs you | — |
-| `docs/environment/orca-bot-new-project.md` | hand-written | Setting up a delivery bot for another repository | — |
-| `docs/environment/workflow-engine.md` | hand-written | Why skillery has its own workflow engine (navigator), how it works, its limits, and how it compares with LangGraph and other tools | — |
+| `docs/bundles/meaningfy-building/conformance-and-drift.md` | hand-written | How to run `make check-profile` and `make check-setup` in a scaffolded project and read their lines | — |
+| `docs/bundles/meaningfy-building/architecture-records.md` | hand-written | How to keep, check and query the architecture records of a scaffolded project | — |
+| `docs/bundles/meaningfy-navigator/navigator.md` | hand-written | Using the navigator mod (CLI and desktop): install, progress report, commands | — |
+| `docs/development/orca-bot.md` | hand-written | The Orca bot `skillery-lead`: its soul, settings, hooks and automations, and how to re-create them | — |
+| `docs/development/orca-bot-guide.md` | hand-written | Working with the bot: your part of an EPIC, what the bot picks up, when it needs you | — |
+| `docs/development/orca-bot-new-project.md` | hand-written | Setting up a delivery bot for another repository | — |
+| `docs/development/workflow-engine.md` | hand-written | Why skillery has its own workflow engine (navigator), how it works, its limits, and how it compares with LangGraph and other tools | — |
 | `docs/development/agent-skills-spec.md` | hand-written | The skill file format and metadata | — |
 | `docs/development/skill-template.md` | hand-written | The skill file template | — |
 | `docs/development/creating-skills.md` | hand-written | Step-by-step authoring, structure, scripts, assets | — |
 | `docs/development/agent-template.md` | hand-written | The agent contract (type, dispatch, body cap) | — |
 | `docs/development/spine.md` | hand-written | How skillery runs its own spine (OpenSpec + the `meaningfy` schema) | — |
-| `docs/development/meaningfy-spine.md` | hand-written | The spine as a capability, not a bundle: the skills that drive it and the assets they project | — |
 | `docs/development/workflows.md` | hand-written | The `/opsx` verbs and how superpowers lands in the spine | — |
 | `docs/development/epic-change-memory-mapping.md` | hand-written | EPIC ≡ change, and memory = `openspec/specs/` + `context:` | — |
 | `docs/development/lessons-loop.md` | hand-written | How lessons flow back into skills and specs | — |
+| `docs/development/upgrading-to-5.md` | hand-written | How to upgrade a project from 2.x, 3.x or 4.x to the 5.x setup | — |
 | `docs/development/releasing.md` | hand-written | Skillery's release convention: install only from the `releases` branch, tags on it, and the release steps | — |
 | `docs/development/use-case-template.md` | hand-written | How a use case is written: the Cockburn core plus slices, artefacts, evidence and the feedback loop (`use_case_catalogue` checks its sections) | — |
 | `docs/development/hooks.md` | hand-written | The hook intent register (`hooks.yaml`) and how to read it | — |
@@ -324,8 +328,7 @@ Routing for questions the table does not answer by name:
   [`tests/trigger_probes.yaml`](../../tests/trigger_probes.yaml); facets:
   [`facets.yaml`](../../facets.yaml); per-skill purpose, facets and dependencies:
   [`skill-inventory.md`](../skill-inventory.md).
-- Operating rules: [`AGENTS.md`](../../AGENTS.md); Claude Code setup:
-  [`environment/setup-claude.md`](../environment/setup-claude.md); installing:
+- Operating rules: [`AGENTS.md`](../../AGENTS.md); installing:
   [`environment/setup.md`](../environment/setup.md).
 - Commits, branches, PRs: [`skills/meaningfy-git-workflow`](../../skills/meaningfy-git-workflow);
   versions and releases: [`skills/meaningfy-release`](../../skills/meaningfy-release); roles:

@@ -2,6 +2,33 @@
 
 Thank you for contributing. This page is the entry point; the detail lives in the pages it links to.
 
+## First steps
+
+Clone the repository; if you are external, fork it first and clone your fork:
+
+```bash
+git clone https://github.com/meaningfy-ws/skillery        # maintainers
+git clone https://github.com/<your-account>/skillery      # external, your fork
+```
+
+In the clone, with Python 3.11 or later and Node 23.6 or later (or 22.18 or later in the 22 line) on your machine:
+
+1. `make install`: creates `.venv`, installs the Python requirements and runs `npm ci`.
+2. `make lint`: the repository guardrail; run it while editing.
+3. `make validate`: lint, the test suite, the mods' tests and the docs build; run it before every PR.
+4. `make bundles`: after a bundle membership, agent frontmatter or `VERSION` change, renders the
+   marketplace, `bundles/` and the package version. Commit what it writes; never edit it by hand.
+5. `make skill-inventory`: after you add, rename, re-bundle or re-describe a skill, or change its
+   facets, rewrites the generated map and tables. Every change also gets its user docs and a line in
+   [`CHANGELOG.md`](CHANGELOG.md).
+6. To try unreleased work, from your fork or a branch: run `make bundles`, push a throwaway branch,
+   install it with `#<branch>` in a scratch config, then delete the branch. Never install from a
+   local path ([testing unreleased work](docs/development/releasing.md#testing-unreleased-work)).
+7. Releases are cut by a maintainer, as [`releasing.md`](docs/development/releasing.md#cutting-a-release)
+   describes.
+
+Then read the method, [`docs/development/README.md`](docs/development/README.md).
+
 ## How a change gets in
 
 1. **Raise or pick an issue.** Use the templates in [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/):

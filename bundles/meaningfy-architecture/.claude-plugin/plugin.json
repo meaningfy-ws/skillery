@@ -1,6 +1,6 @@
 {
   "name": "meaningfy-architecture",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "description": "The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contracts), the living conceptual model, the shared modelling conventions, and the LinkML craft (LinkML → typed artefacts + OWL/SHACL)",
   "author": {
     "name": "Meaningfy"

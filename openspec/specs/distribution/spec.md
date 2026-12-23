@@ -72,7 +72,7 @@ generated.
 - **THEN** `make validate` fails and names the entry
 
 ### Requirement: Claude install runbook
-`docs/environment/setup-claude.md` SHALL present the Claude Code install path as a literal numbered
+`docs/environment/setup.md` SHALL present the Claude Code install path as a literal numbered
 sequence of steps, where each step names exactly one runnable action — a copy-paste command block
 or a single external link — plus at most one line of rationale, and the sequence SHALL end with a
 verification step naming a command and its expected output. Each bundle, role or workflow SHALL
@@ -146,7 +146,7 @@ canonical with `CLAUDE.md` a pointer, strict-YAML frontmatter, CLI-agnostic skil
 `VERSION` with one manifest (`bundles.yaml`, with `make bundles` after a membership change). Other
 documents SHALL link this rule rather than restate it. Installation documentation SHALL form a
 single hierarchy: `README.md` (front door) → `docs/environment/setup.md` (canon) →
-`docs/environment/setup-claude.md` (runbook).
+`docs/environment/setup.md` (runbook).
 
 #### Scenario: Authoring rule has one home
 - **WHEN** a contributor looks up the target and the authoring habits for a change
@@ -156,7 +156,7 @@ single hierarchy: `README.md` (front door) → `docs/environment/setup.md` (cano
 #### Scenario: Install entry is the canon
 - **WHEN** a reader sets out to install the catalogue
 - **THEN** the documented install path starts at `docs/environment/setup.md` (front door
-  `README.md`) and leads to `docs/environment/setup-claude.md`
+  `README.md`) and leads to `docs/environment/setup.md`
 
 ### Requirement: One neutral bundle manifest
 The repository SHALL define every bundle once, in the root `bundles.yaml`, as an ordered list of
@@ -389,7 +389,7 @@ a person who has it installed may switch it off, since the catalogue ships skill
 (DEC-10, D-5).
 
 #### Scenario: A new installer
-- **WHEN** a person follows `docs/environment/setup-claude.md` to its last step
+- **WHEN** a person follows `docs/environment/setup.md` to its last step
 - **THEN** no step installs `superpowers`, and the three disciplines are listed under `meaningfy-core`
 
 ### Requirement: The setup guide explains the skill listing

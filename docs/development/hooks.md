@@ -57,7 +57,7 @@ in [`hooks.yaml`](../../hooks.yaml):
   `navigator-role-denied-commands` denies a subagent's denied command (the pattern kill always),
   `navigator-role-spawn-model` warns on a spawn with no model or a fork with no reason, and
   `navigator-role-sandbox-bypass` warns on a bypass outside the role's command families. What they
-  do and what does not work: [Navigator](../environment/navigator.md#the-role-rules).
+  do and what does not work: [Navigator](../bundles/meaningfy-navigator/navigator.md#the-role-rules).
 
 Highest-leverage: `skill-first-discipline` (load the process skill before build/write/review),
 `clarity-gate-before-apply`, `regenerate-no-drift`, `impact-before-edit`, `import-linter-contracts`.

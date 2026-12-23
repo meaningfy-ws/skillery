@@ -27,7 +27,7 @@
 - [`executive-communication`](../../../../skills/executive-communication/SKILL.md): client-facing
   messaging and board-level framing.
 - The `sales-agent` and its five skills: daily pipeline grooming, accounts, qualification, meeting
-  plans and drafts; setup in [`sales-agent.md`](../../../environment/sales-agent.md).
+  plans and drafts; setup in [`sales-agent.md`](../../../bundles/meaningfy-sales/sales-agent.md).
 
 Full list: [`roles-and-raci.md`](../../roles-and-raci.md#salespresales).
 

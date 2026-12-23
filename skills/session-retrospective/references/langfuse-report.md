@@ -1,6 +1,6 @@
 # Langfuse usage report
 
-The procedure behind a dated page of `docs/practice/ai-coding/usage-reports/`. It reads the Langfuse
+The procedure behind a dated page of `docs/development/usage-reports/`. It reads the Langfuse
 project that records every Claude Code turn, with the `queryMetrics` tool and nothing else; it never
 writes to the traces. Two people who run it over the same window must get the same numbers.
 

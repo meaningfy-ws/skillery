@@ -5,6 +5,9 @@ The company-wide home for working with LLM agents **consistently**: reusable age
 any project. Runs on **Claude Code**; the other CLI's distribution is retired, see
 [`docs/environment/opencode-retired.md`](docs/environment/opencode-retired.md).
 
+**Start here:** pick your role below, then open your bundle's page; [which bundle to install](docs/bundles/README.md)
+lists them all. Terms: [glossary](docs/glossary.md).
+
 ## What this is
 
 A curated, self-validating catalogue. **Skills** carry reusable knowledge; **agents** are thin
@@ -23,31 +26,37 @@ Bundles are organised by the **role (hat) you wear** — install `meaningfy-core
 
 - **Builders / developers** — clean, layered, well-tested Python driven through an AI build loop.
 - **Architects / modellers** — system design and the living conceptual (domain) model.
-- **Consultants** — advisory work: semantic-tech coaching, decision packages, proposals, estimation.
+- **Consultants** — advisory work: semantic-tech coaching, decision packages, executive communication.
+- **Sales people** — proposals, estimates and the sales pipeline.
+- **Operators** — servers and stacks as code, daily checks and incidents.
+- **Legal** — contracts in your own contract repository.
+- **Vault keepers** — a personal Obsidian vault.
 
 ## What's inside
 
-65 skills in **7 role bundles and 1 workflow bundle** — every skill and every agent lives in exactly one bundle (no duplication); the
+65 skills in **9 bundles: 7 role bundles, 1 workflow bundle and the `meaningfy-navigator` mod** — every skill and every agent lives in exactly one bundle (no duplication); the
 table below is bundle-level only. For the per-skill picture — purpose, which cross-cutting concern
 each one serves, and which skills depend on which — see
 [`docs/skill-inventory.md`](docs/skill-inventory.md) (a generated map + tables, not hand-maintained).
 
-| Bundle | Skills | Install if you… |
-|--------|--------|-----------------|
-| **meaningfy-core** | **technical-writing** *(workflow)* · **explanatory-writing** · **writing-antipatterns** · **meaningfy-voice** · **live-conversation** · **meaningfy-git-workflow** · **guardrails** · **skillery-feedback** · **rulebook** · **rule-learner** · **rule-steward** · **corpus-repository** · **test-strategy** · **test-driven-development** · **systematic-debugging** · **verification-before-completion** | …do anything (cross-cutting basics) |
-| **meaningfy-consulting** | **semantic-consulting-coach** · **decision-package** · **executive-communication** | …do advisory work |
-| **meaningfy-sales** | **proposal-writing** · **estimation** · **sales-operations** *(workflow)* · **sales-pipeline-custody** · **sales-accounts** · **sales-qualification** · **sales-conversations** | …write proposals and offers, estimate work, run the daily sales grooming of the Odoo pipelines, qualify a deal, or prepare a meeting and its follow-up (agent setup: [`docs/environment/sales-agent.md`](docs/environment/sales-agent.md)); requires `meaningfy-consulting` |
-| **meaningfy-architecture** | **architecture** *(workflow)* · **conceptual-modelling** *(workflow)* · **modelling-conventions** · **linkml-engineering** · **formal-reasoning** · **living-specification** | …design systems or model a domain |
-| **meaningfy-building** | **product-discovery** · **epic-planning** *(workflow)* · **epic-delivery** *(workflow)* · **epic-portfolio-review** · **session-retrospective** · **spec-stewardship** · **clarity-gate** · **bdd-gherkin** · **meaningfy-code-review** · **stage-check** · **cosmic-python** · **design-by-contract** · **test-suite-care** · **ui-testing** · **project-setup** · **assurance-profile** · **ci-cd-delivery** · **meaningfy-release** *(workflow)* | …build software with the spine |
-| **meaningfy-devops** | **infrastructure-operations** *(workflow)* · **stack-operations** · **service-reliability** · **infrastructure-security** | …operate servers and stacks, run the daily check-up, answer alerts or review an infrastructure change (agent setup: [`docs/environment/devops-agents.md`](docs/environment/devops-agents.md)); requires `meaningfy-consulting` |
-| **meaningfy-legal** | **contract-practice** *(workflow)* | …draft, revise or align contracts in your own contract repository, with Tolic the lawyer (no live trial yet) |
-| **meaningfy-navigator** *(Claude Code only)* | the **navigator** mod — no skills | …want to see, while you work, which change you are on, its task progress and which skills and subagents run (CLI and desktop; see [`docs/environment/navigator.md`](docs/environment/navigator.md)) |
-| **vault-assistant** *(workflow)* | **vault-setup** · **vault-conventions** · **vault-project** · **vault-resume** · **vault-capture** · **vault-promote** · **vault-tidy** · **vault-planning** · **vault-daily** | …keep a personal Obsidian vault; needs a vault, the external `obsidian@obsidian-skills` plugin and the company memory (see [`docs/environment/vault-assistant.md`](docs/environment/vault-assistant.md)) |
+<!-- GENERATED:bundle:table -->
+| Bundle | Skills | What it holds | Also needs |
+|---|---|---|---|
+| [**meaningfy-core**](docs/bundles/meaningfy-core/README.md) | `technical-writing` *(workflow)* · `explanatory-writing` · `writing-antipatterns` · `meaningfy-voice` · `live-conversation` · `meaningfy-git-workflow` · `guardrails` · `skillery-feedback` · `rulebook` · `rule-learner` · `rule-steward` · `corpus-repository` · `test-strategy` · `test-driven-development` · `systematic-debugging` · `verification-before-completion` · `skill-orchestration` | Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration). | — |
+| [**meaningfy-consulting**](docs/bundles/meaningfy-consulting/README.md) | `semantic-consulting-coach` · `decision-package` · `executive-communication` | The advisory role: semantic-technologies coaching, the Decision Package, and executive communication. | — |
+| [**meaningfy-sales**](docs/bundles/meaningfy-sales/README.md) | `proposal-writing` · `estimation` · `sales-pipeline-custody` · `sales-accounts` · `sales-qualification` · `sales-conversations` · `sales-operations` *(workflow)* | The commercial role: proposal and offer writing, estimation, and the sales pipeline (daily operations and custody, accounts, qualification, conversations), with a proposal writer and a sales agent. | `meaningfy-consulting` |
+| [**meaningfy-architecture**](docs/bundles/meaningfy-architecture/README.md) | `architecture` *(workflow)* · `conceptual-modelling` *(workflow)* · `modelling-conventions` · `linkml-engineering` · `formal-reasoning` · `living-specification` | The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contracts), the living conceptual model, the shared modelling conventions, and the LinkML craft (LinkML → typed artefacts + OWL/SHACL). | optional: `meaningfy-building`, to keep decision records |
+| [**meaningfy-building**](docs/bundles/meaningfy-building/README.md) | `product-discovery` · `epic-planning` *(workflow)* · `epic-delivery` *(workflow)* · `epic-portfolio-review` · `session-retrospective` · `spec-stewardship` · `clarity-gate` · `bdd-gherkin` · `meaningfy-code-review` · `stage-check` · `cosmic-python` · `design-by-contract` · `test-suite-care` · `ui-testing` · `project-setup` · `assurance-profile` · `ci-cd-delivery` · `meaningfy-release` *(workflow)* | The delivery / developer role: product discovery, the spine build loop (epic-planning, epic-delivery, portfolio review, session retrospective, spec-stewardship, clarity-gate, BDD, code review, stage check), clean layered Python (cosmic-python, design by contract), test-suite care and UI testing, repo scaffolding and assurance tiers (project-setup, assurance-profile), CD/deploy (ci-cd-delivery), and the release lifecycle (meaningfy-release). | `meaningfy-architecture` |
+| [**meaningfy-devops**](docs/bundles/meaningfy-devops/README.md) | `infrastructure-operations` *(workflow)* · `stack-operations` · `service-reliability` · `infrastructure-security` | The operations role: provision and change servers as code (infrastructure-operations), run and deploy stacks (stack-operations), monitor, check daily, answer incidents and back up (service-reliability), and keep access and secrets safe (infrastructure-security); with an interactive devops agent, an unattended watch and an infrastructure reviewer. | `meaningfy-consulting` |
+| [**meaningfy-legal**](docs/bundles/meaningfy-legal/README.md) | `contract-practice` *(workflow)* | The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation. | — |
+| [**vault-assistant**](docs/bundles/vault-assistant/README.md) | `vault-setup` · `vault-conventions` · `vault-project` · `vault-resume` · `vault-capture` · `vault-promote` · `vault-tidy` · `vault-planning` · `vault-daily` | The workflow bundle for people who keep a personal Obsidian vault: set it up (vault-setup), write notes one way (vault-conventions), run projects from charter to archive (vault-project, vault-resume, vault-capture), curate (vault-promote, vault-tidy), and keep a rhythm of plans and a morning note (vault-planning, vault-daily). Needs the external obsidian@obsidian-skills plugin and the company memory. | — |
+| [**meaningfy-navigator**](docs/bundles/meaningfy-navigator/README.md) | the `navigator` mod | Keep Claude Code on the workflow: hooks that guard actions by the workflow's checks, a reminder, a progress line, plan drift warnings and hygiene prompts (Claude Code only, CLI and desktop). | — |
+<!-- /GENERATED -->
 
 Thin **agent** wrappers live in [`agents/`](agents/) — they pin a model + tools and load the skills
-above, and ship with the bundle of their primary skill: `technical-writer` with
-**`meaningfy-core`**; `epic-planner`, `team-lead`, `implementer`, `code-reviewer` and
-`release-manager` with **`meaningfy-building`**; `system-architect` and `conceptual-modeller` with
+above, and ship with the bundle of their primary skill: `technical-writer` and `adversarial-reader`
+with **`meaningfy-core`**; `epic-planner`, `team-lead`, `implementer`, `code-reviewer`, `verifier`,
+`plan-attacker`, `gate-runner` and `release-manager` with **`meaningfy-building`**; `system-architect` and `conceptual-modeller` with
 **`meaningfy-architecture`**; `proposal-writer` and `sales-agent` with **`meaningfy-sales`**; `devops-engineer`, `ops-watch` and
 `infra-reviewer` with **`meaningfy-devops`**; `lawyer` with **`meaningfy-legal`**. `meaningfy-building` requires
 `meaningfy-architecture` (install both); every bundle's requirements are in the
@@ -60,9 +69,6 @@ and how one is written: [§ *Workers* of the agent template](docs/development/ag
 the agents: [the roster](docs/development/catalogue-architecture.md#agent-roster). A *workflow
 bundle* such as `vault-assistant` is a different thing: a bundle for one personal routine.
 
-> **Moved:** `proposal-writing` and `estimation` left `meaningfy-consulting` for the new
-> **`meaningfy-sales`** bundle. Install it with `/plugin install meaningfy-sales@meaningfy-skillery`.
-
 > **The spine is a *capability*, not a bundle.** `meaningfy-building` carries the skills that drive
 > it; the durable spine **assets** (`openspec/` + the forked schema + `docs/development/` docs) are *projected*
 > into your repo by the `project-setup` skill. A spine repo reuses OpenSpec-native artifacts: an
@@ -73,21 +79,19 @@ bundle* such as `vault-assistant` is a different thing: a bundle for one persona
 Runs on **Claude Code**.
 
 **Start here:** [`docs/environment/setup.md`](docs/environment/setup.md). It's the canonical
-entry point — what to install and why — and links you into the literal,
-copy-paste step-by-step (bundles, mandatory deps, root binding, spine commands, an MCP server if you
-want one, and a verify step) from there. You shouldn't need to go looking for any other doc to get
-installed.
+one install page: install, verify, update, uninstall and conflicts, with a link to what each bundle needs.
 
 **Always install from the `releases` branch** — it holds only released skills and agents and moves
-only at a release ([the convention](docs/development/releasing.md)). `develop` is for contributors
-and is not installable.
+only at a release ([the convention](docs/development/releasing.md)). `develop` carries unreleased
+work: do not install from it. claude.ai, which Claude Desktop uses, has no branch field and reads
+`develop` anyway; for released bundles, install in Claude Code with `#releases`.
 
 ```bash
 /plugin marketplace add meaningfy-ws/skillery#releases
 /plugin install meaningfy-core@meaningfy-skillery        # then the bundles for your role
 ```
 
-Pin one exact release with `#vX.Y.Z` instead of `#releases` (from the release after 3.3.0).
+Pin one exact release with `#vX.Y.Z` instead of `#releases`.
 
 > **Added the marketplace from `meaningfy-ws/skillery`, `#develop` or `#dist`?** It does not follow
 > releases. Re-add it once: `/plugin marketplace remove meaningfy-skillery`, then
@@ -111,74 +115,79 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases` (from the release af
 
 **What do I reach for?**
 
+*Everyone*
+
+| I want to… | Reach for (in order) |
+|---|---|
+| Find which skill, ours or an external one, serves a goal, and which Meaningfy rule wins over it | `skill-orchestration` (one row per goal: the owning skill, the external help, the override) |
+| Write docs / a README, or the manuals and architecture pages a change owes (cold-read checked) | `technical-writing` (the documentation workflow; its Quick Start has a worked example) |
+| Write a clear explainer / blog-style explanation | `explanatory-writing` |
+| Keep your rules for agents: load them, learn new ones, review them weekly | `rulebook` · `rule-learner` · `rule-steward`, in `meaningfy-core` (how they work: [`docs/bundles/meaningfy-core/rules.md`](docs/bundles/meaningfy-core/rules.md); settings in [`docs/environment/setup.md`](docs/environment/setup.md); the Langfuse deployment they need: [`docs/development/langfuse-deployment-spec.md`](docs/development/langfuse-deployment-spec.md)) |
+| Know how a piece of work (code, doc, post, offer, contract) will succeed or fail, and which checks it needs | `test-strategy` (the loop, the questions, the matrix per activity family) → the skill that owns each check |
+| Report a skill or agent that did not work, or ask for a new one | `skillery-feedback` (drafts the issue on `meaningfy-ws/skillery`, you approve) |
+
+*Builders / developers*
+
 | I want to… | Reach for (in order) |
 |---|---|
 | Know the code rules (principles, anti-patterns, naming, exceptions, config, layering) | the **[code-principles catalogue](skills/cosmic-python/references/principles-and-anti-patterns.md)** — owned by `cosmic-python`, the single source; every skill/doc cites its `PR-`/`BP-`/`AP-` ids; the four contract entries are `design-by-contract`'s |
 | Stand up a new repo | `project-setup` skill → scaffolds layout, tooling, tests, docs, CI, and the spine |
 | Choose how much practice a project enforces | `assurance-profile` skill → the tier (Script, Standard, Critical) and which checks block, report or are off |
 | Say what a product or feature must do and see it as screens | `product-discovery` skill (brainstorm, clickable prototype on model data, a seed) → `epic-planning` |
-| Build one epic | the loop below: an `epic-planner` session to shape it, then a `team-lead` session to deliver it (implementer → code-reviewer) |
-| Groom the Odoo sales pipeline every day | `sales-agent` (scheduled; setup in [`docs/environment/sales-agent.md`](docs/environment/sales-agent.md)) → `sales-operations` |
-| Qualify a lead or score a deal | `sales-qualification` (dossier, five Ps, MEDDPICC) → `sales-accounts` (who they are) |
-| Find which skill, ours or an external one, serves a goal, and which Meaningfy rule wins over it | `skill-orchestration` (one row per goal: the owning skill, the external help, the override) |
-| Prepare a sales meeting and its follow-up | `sales-conversations` (meeting plan, drafts) |
-| Win / scope a client engagement | `semantic-consulting-coach` (think it through) → `decision-package` (produce it) → `proposal-writing` + `estimation` |
-| Model a domain | `conceptual-modelling` (the living model + source decision) · `modelling-conventions` (shared craft) |
-| Author LinkML / generate typed artefacts | `linkml-engineering` (LinkML → Pydantic/OWL/SHACL, custom templates, gates) |
-| Design a system | `architecture` (C4, ADRs, contracts) |
-| Find or add an executable check (Semgrep rule, ls-lint, checkmake, Vale) | [`quality/README.md`](quality/README.md) lists every check and its owning skill; [`docs/development/quality.md`](docs/development/quality.md) says how to add one |
-| Check that a scaffolded project honours its quality profile, or has drifted from the current scaffold | [`docs/development/conformance-and-drift.md`](docs/development/conformance-and-drift.md) (`make check-profile`, `make check-setup`) |
-| Keep, check and query a project's architecture records | [`docs/development/architecture-records.md`](docs/development/architecture-records.md) (`make check-records`, `make records-rdf`) |
-| Write a board paper / client note | `executive-communication` |
-| Write docs / a README, or the manuals and architecture pages a change owes (cold-read checked) | `technical-writing` (the documentation workflow; its Quick Start has a worked example) |
-| Write a clear explainer / blog-style explanation | `explanatory-writing` |
-| Understand what the voice and writing skills cover, or add a register, channel or genre | [`docs/environment/communication.md`](docs/environment/communication.md) |
-| Understand how the workflow engine works, and why we do not use LangGraph | [`docs/environment/workflow-engine.md`](docs/environment/workflow-engine.md) |
-| Have the Orca bot `skillery-lead` deliver your EPICs: your part, what it picks up, when it needs you | [`docs/environment/orca-bot-guide.md`](docs/environment/orca-bot-guide.md) |
-| Install the bot: its soul, hooks and automations; or set one up for another project | [`docs/environment/orca-bot.md`](docs/environment/orca-bot.md) · [`docs/environment/orca-bot-new-project.md`](docs/environment/orca-bot-new-project.md) |
-| Keep your rules for agents: load them, learn new ones, review them weekly | `rulebook` · `rule-learner` · `rule-steward`, in `meaningfy-core` (how they work: [`docs/environment/rules.md`](docs/environment/rules.md); settings in [`docs/environment/setup.md`](docs/environment/setup.md); the Langfuse deployment they need: [`docs/environment/langfuse-deployment-spec.md`](docs/environment/langfuse-deployment-spec.md)) |
-| Know how a piece of work (code, doc, post, offer, contract) will succeed or fail, and which checks it needs | `test-strategy` (the loop, the questions, the matrix per activity family) → the skill that owns each check |
+| Build one epic | [the build loop](docs/bundles/meaningfy-building/README.md#way-of-working): an `epic-planner` session to shape it, then a `team-lead` session to deliver it (implementer → code-reviewer) |
+| Check that a scaffolded project honours its quality profile, or has drifted from the current scaffold | [`docs/bundles/meaningfy-building/conformance-and-drift.md`](docs/bundles/meaningfy-building/conformance-and-drift.md) (`make check-profile`, `make check-setup`) |
+| Keep, check and query a project's architecture records | [`docs/bundles/meaningfy-building/architecture-records.md`](docs/bundles/meaningfy-building/architecture-records.md) (`make check-records`, `make records-rdf`) |
 | Write or fix UI tests in Cypress or Playwright | `ui-testing` (nine rules, one line per tool, the accessibility, browser and broken-screen checks) → `bdd-gherkin` (the features) |
 | Make a slow test suite quicker | `test-suite-care` (measure, map tests to scenarios, propose; you decide) → `cosmic-python` (the testing checklist); how to run it on a project: [`docs/practice/ai-coding/test-suite-audit.md`](docs/practice/ai-coding/test-suite-audit.md) |
 | Ship a service | `ci-cd-delivery` (deploy contract) |
-| Change, deploy, resize or retire a server or stack | `devops-engineer` (consent card before anything is applied) → `infrastructure-operations`, `stack-operations` |
-| Check the fleet every day, answer alerts at night | `ops-watch` (scheduled; setup in [`docs/environment/devops-agents.md`](docs/environment/devops-agents.md)) → `service-reliability` |
-| Review an infrastructure PR or plan | `infra-reviewer` (read-only; you post its report on the PR) |
-| Report a skill or agent that did not work, or ask for a new one | `skillery-feedback` (drafts the issue on `meaningfy-ws/skillery`, you approve) |
-| Draft, revise or align a contract | a `lawyer` session (Tolic) started in your contract repository → `contract-practice` |
 | Cut / publish a release | `release-manager` session → `meaningfy-release` (versioning, release branches, PyPI, release notes) |
 
-**The build loop, step by step** (one epic). Drives the OpenSpec `/opsx` verbs — full map in
-[`docs/development/workflows.md`](docs/development/workflows.md):
+*Architects / modellers*
 
-| # | Step | `/opsx` verb | Driven by |
-|---|------|-------------|-----------|
-| 1 | Gather seeds + elicit (incl. test-scenario interview) | `explore` | **epic-planner** lead (asks you in the session) ◦ `epic-planning` |
-| 2 | Shape the EPIC (= `proposal.md`) | `propose` | **epic-planner** lead ◦ `epic-planning` |
-| 3 | Derive the PLAN (`design.md` + `tasks.md`) **+ author `.feature` scenarios** (design-phase artifact) | — | **epic-planner** lead ◦ `epic-planning` **+ `bdd-gherkin`** |
-| 4 | Gate the PLAN (≥9/10, **incl. scenario coverage**) | — | `clarity-gate` skill |
-| 5 | Deliver stage by stage: **step definitions + code** (TDD, layered), review and check scaled to the appetite, the lead commits | `apply` | `epic-delivery` (the lead) → **implementer** agent ◦ `cosmic-python` + `test-driven-development` |
-| 6 | Review lenses, dispatched within each stage of step 5 (not a separate later step) | `verify` | **code-reviewer** agent ◦ `meaningfy-code-review` |
-| 7 | Acceptance demo (per EPIC, when it delivers or changes a use case), then merge deltas into the living specs | `sync` / `archive` | `epic-delivery` + `spec-stewardship` skill |
+| I want to… | Reach for (in order) |
+|---|---|
+| Model a domain | `conceptual-modelling` (the living model + source decision) · `modelling-conventions` (shared craft) |
+| Author LinkML / generate typed artefacts | `linkml-engineering` (LinkML → Pydantic/OWL/SHACL, custom templates, gates) |
+| Design a system | `architecture` (C4, ADRs, contracts) |
 
-> BDD scenario authoring is a **design-phase** activity (the `.feature` files are a PLAN artifact the
-> clarity gate scores for coverage); only **step definitions** are written at implement time.
+*Consultants*
+
+| I want to… | Reach for (in order) |
+|---|---|
+| Win / scope a client engagement | `semantic-consulting-coach` (think it through) → `proposal-writing` + `estimation` → `decision-package` (produce it) |
+| Write a board paper / client note | `executive-communication` |
+
+*Sales people*
+
+| I want to… | Reach for (in order) |
+|---|---|
+| Groom the Odoo sales pipeline every day | `sales-agent` (scheduled; setup in [`docs/bundles/meaningfy-sales/sales-agent.md`](docs/bundles/meaningfy-sales/sales-agent.md)) → `sales-operations` |
+| Write a proposal | `proposal-writer` with `proposal-writing`, in `meaningfy-sales` (also needs `meaningfy-consulting`): [writing your first proposal](docs/bundles/meaningfy-sales/README.md#write-your-first-proposal) |
+| Qualify a lead or score a deal | `sales-qualification` (dossier, five Ps, MEDDPICC) → `sales-accounts` (who they are) |
+| Prepare a sales meeting and its follow-up | `sales-conversations` (meeting plan, drafts) |
+
+*Operators*
+
+| I want to… | Reach for (in order) |
+|---|---|
+| Change, deploy, resize or retire a server or stack | `devops-engineer` (consent card before anything is applied) → `infrastructure-operations`, `stack-operations` |
+| Check the fleet every day, answer alerts at night | `ops-watch` (scheduled; setup in [`docs/bundles/meaningfy-devops/devops-agents.md`](docs/bundles/meaningfy-devops/devops-agents.md)) → `service-reliability` |
+| Review an infrastructure PR or plan | `infra-reviewer` (read-only; you post its report on the PR) |
+
+*Legal*
+
+| I want to… | Reach for (in order) |
+|---|---|
+| Draft, revise or align a contract | a `lawyer` session (Tolic) started in your contract repository → `contract-practice` |
+
+
+**The build loop, step by step** (one epic), is on the
+[`meaningfy-building` page](docs/bundles/meaningfy-building/README.md#way-of-working). How the bundles chain, with every
+workflow and agent: [`docs/practice/README.md`](docs/practice/README.md).
 
 ## Uninstall & conflicts
 
-Skillery is additive — it rarely *conflicts*, but it can **overlap** with plugins you already have.
-
-**Check what you have:** open the `/plugin` menu (or inspect `enabledPlugins` in
-`~/.claude/settings.json`). The overlaps below are **Claude-plugin** overlaps (`feature-dev`,
-`code-review` are `@claude-plugins-official`).
-
-| Situation | What it is | What to do |
-|---|---|---|
-| Upgrading from ≤ 2.11 | 3.0.0 changed the install layout (agents only in `meaningfy-building`; per-bundle plugin roots) | **Follow the action list** in the [CHANGELOG migration note](CHANGELOG.md#300---2026-10-26). |
-| `feature-dev@claude-plugins-official` | official agents (code-architect/explorer/reviewer) overlapping `epic-planner`/`implementer`/`code-reviewer` | **Redundant, not breaking.** Optionally disable `feature-dev` to avoid two voices on the same task. |
-| `code-review@claude-plugins-official` | a read-only review *runner* | **Keep** — complementary: it *runs*, `meaningfy-code-review` is the *checklist*. |
-| `commit-commands@claude-plugins-official` | commit/push/PR mechanics | **Keep** — `meaningfy-git-workflow` delegates to it. |
-| No `stream-coding` / `ponytail` | mandatory external disciplines | **Install them** (see [`setup.md` §2](docs/environment/setup.md#2-external-dependencies)). |
+See [`setup.md` → Uninstall and conflicts](docs/environment/setup.md#5-uninstall-and-conflicts).
 
 ## Documentation
 
@@ -194,16 +203,17 @@ Set up the catalogue on your machine, for Claude Code.
 
 ### Use
 
-Find the agent or skill that does your job, then its Quick Start.
+Start at your bundle's page: it has a worked example for each main job.
 
 | Where | What | Read it when… |
 |---|---|---|
+| [`docs/bundles/`](docs/bundles/README.md) | one page per bundle: install, first use, worked examples and way of working | you want to do your own job |
 | [`docs/use-cases.md`](docs/use-cases.md) | every use case the catalogue serves, by area, with the agents and skills that serve it and what is still missing | you want to know what the catalogue can do for you |
-| [`docs/practice/ai-coding/`](docs/practice/ai-coding/) | the build-plane lifecycle + the `/opsx` runbook + DoD/quality gates + role playbooks | you're learning how we build with agents |
+| [`docs/practice/ai-coding/`](docs/practice/ai-coding/build-lifecycle.md) | the build-plane lifecycle + the `/opsx` runbook + DoD/quality gates + role playbooks | you're learning how we build with agents |
 | [`docs/practice/ai-sales/`](docs/practice/ai-sales/sales-runbook.md) | the sales runbook and DoD (the commercial [engagement lifecycle](skills/semantic-consulting-coach/references/engagement-lifecycle.md) ships with `semantic-consulting-coach`), and the sellable services catalogue (one page per Semantic Layer building block, or a named gap) | you're scoping or describing a commercial offering to a client |
 | [`docs/practice/ai-consulting/`](docs/practice/ai-consulting/advisory-runbook.md) | the Deep-tier advisory runbook, the consulting DoD, and the method docs (gap analysis, and four named-but-unowned technique stubs) | you're running or reviewing a Discovery & Onboarding Deep-tier engagement |
 | [`docs/practice/roles-and-raci.md`](docs/practice/roles-and-raci.md) | the six project roles and the RACI matrix, cited by every domain's playbooks | you want to know who is accountable for what |
-| [`docs/practice/philosophy/`](docs/practice/philosophy/) | the mindset behind it all | you want the *why* |
+| [`docs/practice/philosophy/`](docs/practice/philosophy/art-of-coding-with-an-llm.md) | the mindset behind it all | you want the *why* |
 
 ### Develop
 
@@ -214,11 +224,20 @@ Change the catalogue itself: add or fix a skill, an agent or a bundle.
 | [`docs/development/README.md`](docs/development/README.md) | the skillery development method, its one home: how skills and agents are conceived, documented, tested, installed, improved and retired, the authoring guide and templates, governance, the catalogue model, and how to work in this repo | you're writing, changing, reviewing or reporting on a skill or agent, or deciding where something belongs |
 | [`docs/future-features.md`](docs/future-features.md) | the features still to build, the material each needs, and the change that will build it | you want to know what is coming, or have material for a feature |
 | [`openspec/specs/catalogue-governance/`](openspec/specs/catalogue-governance/spec.md) | the governance contract the validator enforces | you need the rule behind a `make validate` failure |
-| [`docs/practice/engineering-standards/`](docs/practice/engineering-standards/) | testing standard, project structure, coding prompt — these **narrate**; the operational rules are the [code-principles catalogue](skills/cosmic-python/references/principles-and-anti-patterns.md) | you want the full engineering standards |
+| `docs/practice/engineering-standards/` | [testing standard](docs/practice/engineering-standards/testing-standard.md), [project structure](docs/practice/engineering-standards/project-structure.md), [coding prompt](docs/practice/engineering-standards/coding-prompt.md) — these **narrate**; the operational rules are the [code-principles catalogue](skills/cosmic-python/references/principles-and-anti-patterns.md) | you want the full engineering standards |
 
-> **Coming:** the durable docs (`engineering-standards/`, `philosophy/`, architecture/ADRs) will be
-> published to **GitHub Pages** via AsciiDoc + Antora — skillery applying its own documentation
-> standard to itself. Tracked in [`docs/future-features.md`](docs/future-features.md).
+*Contributors and bot owners*
+
+| I want to… | Reach for (in order) |
+|---|---|
+| Find or add an executable check (Semgrep rule, ls-lint, checkmake, Vale) | [`quality/README.md`](quality/README.md) lists every check and its owning skill; [`docs/development/quality.md`](docs/development/quality.md) says how to add one |
+| Understand what the voice and writing skills cover, or add a register, channel or genre | [`docs/bundles/meaningfy-core/communication.md`](docs/bundles/meaningfy-core/communication.md) |
+| Understand how the workflow engine works, and why we do not use LangGraph | [`docs/development/workflow-engine.md`](docs/development/workflow-engine.md) |
+| Have the Orca bot `skillery-lead` deliver your EPICs: your part, what it picks up, when it needs you | [`docs/development/orca-bot-guide.md`](docs/development/orca-bot-guide.md) |
+| Install the bot: its soul, hooks and automations; or set one up for another project | [`docs/development/orca-bot.md`](docs/development/orca-bot.md) · [`docs/development/orca-bot-new-project.md`](docs/development/orca-bot-new-project.md) |
+
+> The `docs/` pages are also published per release at <https://meaningfy-ws.github.io/skillery/>
+> ([how](docs/development/releasing.md#the-documentation-site)).
 
 ## Repository structure
 
@@ -232,7 +251,7 @@ skillery/
 ├── tools/ + tests/# the validator (make validate), the bundle renderer (make bundles)
 ├── bundles.yaml   # the one bundle definition: each skill and agent in exactly one bundle
 ├── bundles/       # GENERATED per-bundle plugin roots (committed copies; never hand-edit, run make bundles)
-└── .claude-plugin/# RENDERED marketplace (7 role bundles + 1 workflow bundle); make bundles — never hand-edit
+└── .claude-plugin/# RENDERED marketplace (7 role bundles, 1 workflow bundle, 1 mod bundle); make bundles — never hand-edit
 ```
 
 ## Contributing

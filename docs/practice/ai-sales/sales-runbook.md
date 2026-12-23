@@ -1,5 +1,7 @@
 # The Sales Runbook
 
+Install and first use: the [`meaningfy-sales` page](../../bundles/meaningfy-sales/README.md).
+
 **Audience:** Sales/Presales and anyone stepping into that role on a Meaningfy engagement.
 
 **Purpose:** the day-to-day operational script for a client relationship, presale through
@@ -21,7 +23,7 @@ owed. See
 [`engagement-lifecycle.md#presale-free-no-deliverable`](../../../skills/semantic-consulting-coach/references/engagement-lifecycle.md#presale-free-no-deliverable)
 for the boundary itself, and [`roles-and-raci.md`](../roles-and-raci.md#raci-matrix) for who is
 accountable. Daily grooming, qualification and meeting preparation run through the `sales-agent`
-([`sales-agent.md`](../../environment/sales-agent.md)).
+([`sales-agent.md`](../../bundles/meaningfy-sales/sales-agent.md)).
 
 ## 2. Discovery & Onboarding (discovery workshop or Proof of Value)
 

@@ -43,6 +43,7 @@ All patterns use the verbs above verbatim.
 ```
 propose            → author the EPIC (proposal.md, Shape-Up shape)
   → derive PLAN    → design.md + tasks.md (the clarity-gate target)
+  → (bdd)          → .feature acceptance off the spec deltas
   → clarity-gate   → score the PLAN pair ≥9/10 (semantic; not CI)
   → apply          → TDD implementation (test-driven-development + cosmic-python)
   → verify         → change satisfies its specs
@@ -66,12 +67,13 @@ stage 2 merged; start a fresh session: <Prompt from the hand-over note>
 
 The gate prints one verdict line (and at most 20 failure lines on FAIL), the merge checks the gated
 commit and the review but not CI, and the lead stops at the advice; the next stage opens in a new session.
-The phases navigator shows are in [`navigator.md`](../environment/navigator.md); their order is owned by `epic-delivery`.
+The phases navigator shows are in [`navigator.md`](../bundles/meaningfy-navigator/navigator.md); their order is owned by `epic-delivery`.
 
 ### Work shaping (seed → gated PLAN)
 ```
 explore  → elicit from seed inputs (changes/<id>/inputs/)
   → propose → shape the EPIC, derive the PLAN
+  → (bdd) → .feature acceptance off the spec deltas
   → clarity-gate
 ```
 The flow ends at the clarity gate; delivery is the next session. The steps are owned by
@@ -90,7 +92,7 @@ propose (delta-only)  → apply  → archive (merge into specs/)
 ### Workflow files
 
 The phases of these patterns, and of the other Meaningfy activities, are also data: one workflow
-file per activity, kept in the skill that owns it. The [navigator](../environment/navigator.md) mod
+file per activity, kept in the skill that owns it. The [navigator](../bundles/meaningfy-navigator/navigator.md) mod
 reads them to show the phase and to warn when a step is skipped. A skill that hosts one is an
 *activity skill* ([`creating-skills.md`](creating-skills.md#activity-skills)).
 
@@ -137,7 +139,7 @@ not a file only skillery has). A repository's own file may add criteria and need
 | Conceptual modelling | [`conceptual-modelling`](../../skills/conceptual-modelling/assets/workflows/modelling.workflow.json) | `conceptual-modeller` | — |
 | Release | [`meaningfy-release`](../../skills/meaningfy-release/assets/workflows/release.workflow.json) | `release-manager` | — |
 | DevOps | [`infrastructure-operations`](../../skills/infrastructure-operations/assets/workflows/devops.workflow.json) | `devops-engineer` | intervention, incident, check-up, unattended |
-| Sales (provisional) | [`sales-operations`](../../skills/sales-operations/assets/workflows/sales.workflow.json) | `sales-agent` | — |
+| Sales (simple) | [`sales-operations`](../../skills/sales-operations/assets/workflows/sales.workflow.json) | `sales-agent` | — |
 | Contract (provisional, no gates) | [`contract-practice`](../../skills/contract-practice/assets/workflows/contract.workflow.json) | `lawyer` | — |
 | Documentation | [`technical-writing`](../../skills/technical-writing/assets/workflows/documentation.workflow.json) | `technical-writer` | — |
 
@@ -148,7 +150,7 @@ A repository can change them with its own files in `docs/navigator/*.workflow.js
 the name of a default replaces it; a file with `"extends": "<name>"` replaces only the fields it
 gives; a file with a new name adds a workflow. The smallest one declares the repository strict,
 so navigator blocks a skipped step (what strict refuses is in
-[`navigator.md`](../environment/navigator.md#loose-and-strict)):
+[`navigator.md`](../bundles/meaningfy-navigator/navigator.md#loose-and-strict)):
 
 ```json
 { "name": "epic-delivery", "extends": "epic-delivery", "mode": "strict" }

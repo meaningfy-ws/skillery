@@ -20,7 +20,7 @@ an unknown `kind`, or a missing `pin` (the per-CLI fields left with opencode, de
 
 ### Requirement: The compatibility tables are rendered from the register
 
-The dependency tables in `docs/environment/external-dependencies.md` and `mcp-setup.md` SHALL be
+The dependency tables in `docs/development/external-dependencies.md` and `mcp-setup.md` SHALL be
 generated from `dependencies.yaml` between generated-section markers, and drift between the register
 and the docs SHALL fail validation. The prose around the tables stays hand-written.
 
@@ -81,7 +81,7 @@ updated.
 ### Requirement: The per-bundle install table is generated from the register
 The register SHALL generate a table of external skills per bundle, with their Claude Code install
 commands, from the entries that have a `bundle` key, between generated-section markers, in
-`docs/environment/setup-claude.md`. Drift between the register and that document SHALL fail
+`docs/environment/setup.md`. Drift between the register and that document SHALL fail
 validation. Nothing SHALL install these skills automatically (D-7; Claude Code only, D-28).
 
 #### Scenario: A register edit without regeneration
