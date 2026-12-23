@@ -223,6 +223,16 @@ needs_bash = pytest.mark.skipif(shutil.which("bash") is None, reason="bash requi
 GITNEXUS_BLOCK = "\n<!-- gitnexus:start -->\n# GitNexus: Code Intelligence\nblock\n<!-- gitnexus:end -->\n"
 
 
+@needs_bash
+@pytest.mark.parametrize("archetype", ["product", "library"])
+def test_queries_installed(tmp_path, archetype):
+    _scaffold(tmp_path, "-a", archetype)
+    templates = {p.name: p.read_bytes() for p in (SKILL / "assets/templates/quality").glob("records-*.rq")}
+    installed = {p.name: p.read_bytes() for p in (tmp_path / "scripts/quality").glob("records-*.rq")}
+    assert len(templates) == 7
+    assert installed == templates
+
+
 def _bindings(repo: Path) -> subprocess.CompletedProcess:
     return subprocess.run(["make", "check-bindings"], cwd=repo, capture_output=True, text=True)
 

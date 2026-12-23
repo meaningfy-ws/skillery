@@ -451,6 +451,10 @@ render "$TPL/project/CHANGELOG.md.tmpl"       "$TARGET/CHANGELOG.md"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_records.py"    "$TARGET/scripts/quality/check_records.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/render_records.py"   "$TARGET/scripts/quality/render_records.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_page.py"       "$TARGET/scripts/quality/check_page.py"
+# The record queries (D-10): run on `make records-rdf` output.
+if [[ "$CODE" -eq 1 ]]; then
+  for q in "$TPL"/quality/records-*.rq; do render "$q" "$TARGET/scripts/quality/${q##*/}"; done
+fi
 
 # The architecture source folder (design D-6): every tier, except Script without docs.
 if [[ "$SCRIPT" -eq 0 || "$WITH_DOCS" -eq 1 ]]; then

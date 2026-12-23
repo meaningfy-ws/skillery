@@ -2,9 +2,21 @@
 
 Design D-10. Each test seeds rows in a copy; the fixture is never edited.
 """
+import re
+import shlex
+import shutil
+import subprocess
 from pathlib import Path
 
-from tests.test_check_records import append, change, copy_set, read_table, write_table
+from tests.test_check_records import (
+    FIXTURE,
+    append,
+    change,
+    copy_set,
+    read_table,
+    write_table,
+)
+from tests.test_derive_importlinter import shop  # noqa: F401  (fixture: a product scaffold, stub uv)
 from tests.test_render_records import BASE, ROOT, graph_of, render
 
 QUERIES = ROOT / "skills/project-setup/assets/templates/quality"
@@ -109,3 +121,30 @@ def test_unserved_use_cases(tmp_path):
     assert answer(arch, name) == [("UC-W2",)]
     seed(arch, "screens.csv", "SC-3", status="planned", serves="UC-W2")
     assert answer(arch, name) == []
+
+
+def test_installed_query_runs(shop, tmp_path):  # noqa: F811
+    template, env = shop
+    repo = tmp_path / "repo"
+    shutil.copytree(template, repo)
+    # over the scaffold's architecture/, so its page stays: check-records wants one, read
+    for folder in ("architecture", "contracts", "openspec"):
+        shutil.copytree(FIXTURE.parent / folder, repo / folder, dirs_exist_ok=True)
+    seed(repo / "architecture", "decisions.csv", "ADR-0002", file=ADR_FILE)
+    shutil.copytree(ROOT / "quality", repo / ".quality")
+    version = re.search(r"^QUALITY_VERSION\s*=\s*(\S+)", (repo / "Makefile").read_text(encoding="utf-8"), re.MULTILINE)
+    (repo / ".quality/.version").write_text(f"{version.group(1)}\n", encoding="utf-8")
+
+    def run(command: list[str]) -> str:
+        result = subprocess.run(command, cwd=repo, env=env, capture_output=True, text=True, check=False)
+        assert result.returncode == 0, result.stdout + result.stderr
+        return result.stdout
+
+    run(["make", "page-read", "READER=Maria Ionescu"])
+    run(["make", "records-rdf"])
+    queries = sorted((repo / "scripts/quality").glob("records-*.rq"))
+    answers = {q.name: run(shlex.split(q.read_text(encoding="utf-8").splitlines()[1].split("then ", 1)[1]))
+               for q in queries}
+    assert len(answers) == 7
+    assert "architecture/ADR-0002" in answers["records-unshaped-decisions.rq"]
+    assert "ADR-0001" not in answers["records-unshaped-decisions.rq"]
