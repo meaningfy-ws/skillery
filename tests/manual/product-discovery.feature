@@ -23,6 +23,10 @@ Feature: A business user talks a product into a prototype and a seed
     When the agent reaches that screen
     Then it asks him about the field before showing it
 
+  Scenario: Nothing unasked is shown
+    When the owner tries each screen of the prototype
+    Then each message, state and navigation behaviour he meets is one he said or approved
+
   Scenario: A requested change is seen at once
     Given the prototype runs on data from the model's example instances
     When the owner asks for a change to a screen
