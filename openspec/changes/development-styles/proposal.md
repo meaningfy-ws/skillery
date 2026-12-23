@@ -1,7 +1,5 @@
 # EPIC: Development styles
 
-**Parked:** 2026-12-23. Resumes when the owner gives the go for the PLAN.
-
 **Parents:** seed `inputs/seeds/2026-12-23-owner-seed.md`; failure case `inputs/failure-case.md` F-1, F-2; the owner's decisions of 2026-12-23 (`inputs/qa.md`, rounds 2 to 4)
 **Starts after:** none. Shares `project-setup` (interview, `scaffold.sh`, `SKILL.md`), `assurance-profile` and `product-discovery` with any change that edits them: the second to land rebases.
 
@@ -99,7 +97,6 @@ for the fate decision first.
 ## Rabbit-holes
 
 - **The setup of the lighter styles.** What a `prototype-first` or `low-code` scaffold holds beyond the recorded style is each later EPIC's; here the style is asked, confirmed and written.
-- **Where the style is recorded.** One place a check can read; which file is the PLAN's decision.
 - **The moments of the low-code re-assessment.** Named here from the Script tier's re-assessment (second EPIC, first dependant, first deployment); the low-code EPIC may add its own.
 - **Per-EPIC styles.** A style is chosen per project; a single EPIC keeps scaling by appetite.
 
@@ -116,18 +113,12 @@ for the fate decision first.
 
 ## What Changes
 
-- New skill `development-style`, a policy skill in `meaningfy-building`: the two layers, the styles with their phases, the three questions, the promotion gate.
-- `project-setup`: the interview asks the style first; `scaffold.sh` takes it and records it.
-- `assurance-profile`: the default tier comes from the style.
-- `product-discovery`: its closing question becomes the fate decision, cited from the new skill.
-- Rule P-0013 scoped to engineered realisation (`docs/rules/`, through the rulebook script).
-- `tests/ownership.yaml`, trigger probes, bundle, facets, inventory, a README row and a CHANGELOG line.
-- `docs/practice/ai-coding/build-lifecycle.md` names the layers and the styles and points to the skill.
+- New skill `development-style`; neighbours, P-0013 and the lifecycle doc (DEC-3..9).
 
 ## Capabilities
 
 ### New Capabilities
-- `development-styles`: the two layers, the styles as paths through them, how a project chooses one, the phases and their owners, the promotion gate and its invariants.
+- `development-styles`: the layers, the styles, their phases and owners, the promotion gate.
 
 ### Modified Capabilities
 - `assurance-profile`: the default tier is the style's.
@@ -136,7 +127,5 @@ for the fate decision first.
 
 ## Impact
 
-- `skills/development-style/` (new), `skills/project-setup/`, `skills/assurance-profile/`, `skills/product-discovery/`.
-- `docs/rules/` (P-0013), `docs/practice/ai-coding/build-lifecycle.md`, `README.md`, `CHANGELOG.md`.
-- `bundles.yaml`, `facets.yaml`, `tests/ownership.yaml`, `tests/trigger_probes.yaml`, `docs/skill-inventory.md` (generated).
+- Files: see `tasks.md`.
 - Projects scaffolded before this EPIC have no recorded style and are read as `engineered`.

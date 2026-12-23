@@ -25,7 +25,7 @@ confirms it. A repository with no recorded style SHALL be read as `engineered`.
 
 #### Scenario: All no gives the engineered style
 - **WHEN** the three questions are answered no
-- **THEN** the interview proposes `engineered` and scaffolds as it did before this change
+- **THEN** the interview proposes `engineered` and scaffolds as it did before this change, apart from the style record and its check
 
 #### Scenario: A mixed product is two repositories
 - **WHEN** a product has a low-code front and an engineered backend
@@ -83,3 +83,16 @@ the `engineered` style unless a decision id says otherwise.
 #### Scenario: A Critical repository asks for a lighter style
 - **WHEN** the tier questions give Critical and the style questions give `low-code`
 - **THEN** the interview proposes `engineered` and names the decision id a lighter style would need
+
+### Requirement: The style is recorded in one file and held by a check
+The scaffold SHALL record the style in `development-style.toml` at the repository root, with one
+entry per gate passed, SHALL never overwrite it, and SHALL install a check that `make check-all` runs
+at every tier.
+
+#### Scenario: A lighter style scaffolded
+- **WHEN** a repository is scaffolded with `--style low-code`
+- **THEN** the record holds `low-code` with one `setup` entry and `make check-all` runs the style check
+
+#### Scenario: A re-run does not rewrite the record
+- **WHEN** the scaffold runs again with `--force`
+- **THEN** the record is unchanged
