@@ -61,3 +61,18 @@ def test_generated_folder_is_named():
     text = _text(SKILLS / "conceptual-modelling/SKILL.md")
     assert "model/generated/" in text
     assert "(`models/`" not in text
+
+
+def test_one_status_vocabulary():
+    skill = SKILLS / "architecture/SKILL.md"
+    reference = SKILLS / "architecture/references/architecture-index-page.md"
+    mapping = (
+        "A decision's status is its row's: draft while proposed; planned or present once the developer "
+        "accepted it, after the walkthrough. A superseded one keeps its row, its successor's "
+        "`supersedes` names it; a rejected one's draft row and page are removed."
+    )
+    words = " ".join(_text(reference).split())
+    assert words.count(mapping) == 1
+    for name, text in ((skill.name, " ".join(_text(skill).split())), (reference.name, words.replace(mapping, ""))):
+        assert not re.findall(r"accepted|proposed|status line", text, re.I), name
+    assert skill.stat().st_size <= 9063

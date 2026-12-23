@@ -31,14 +31,21 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - port contract check: `check_port_contracts.py`, `make check-port-contracts`
 - architecture records: a scaffolded project keeps them as tables in `architecture/`, `make check-records` rejects a bad row (in `check-all` from Standard) and `make records-rdf` renders them as Turtle ([how-to](docs/development/architecture-records.md)).
 - **Breaking for a re-scaffold:** the architecture page and ADRs move from `docs/modules/ROOT/pages/` to `architecture/`; the how-to says how to move an existing project.
+- `decision-package` starts with a package gate: it states the document read and the deliverable it names before it opens the template, and never assumes the package document; the reading protocol now says where the offer catalogue is configured (`sales-config.yaml`, `MEANINGFY_VAULT`).
 - skills now read a commercial package from a document you name instead of stating package facts themselves (`proposal-writing`, `decision-package`, `semantic-consulting-coach`); copy `offering-template.md` to where your offerings live and fill it in.
-- the sales skills, the sales workflow and `proposal-writer` take the price from the package document, or from you for a bespoke offer, and no longer from `estimation`; a document price below the estimate is quoted as it stands and the gap reported to you (`sales-conversations`, `sales-qualification`, `sales-pipeline-custody`, `sales-accounts`, `sales-operations`, `semantic-consulting-coach`).
+- the sales skills, the sales workflow and `proposal-writer` take the price from the package document, or from you for a bespoke offer, and no longer from `estimation`; a document price below the estimate is quoted as it stands and the gap reported to you; with no price in the document, `proposal-writing` asks for it and writes no draft (`sales-conversations`, `sales-qualification`, `sales-pipeline-custody`, `sales-accounts`, `sales-operations`, `semantic-consulting-coach`).
 - where the packages live is read from your installation: `proposal-writing`, `decision-package` and `semantic-consulting-coach` take the place of a package document from your offer catalogue ("Where its document lives") and ask only when it names none; no package document ships with the skills, so write the catalogue after installing ([`sales-agent.md`](docs/environment/sales-agent.md)).
 - design-by-contract: a builder places a contract for an `INV-` row or a port in the right form and layer (`design-by-contract`, in `meaningfy-building`).
 - the guard watches `architecture/` and each file a present row names, and keeps present records and read-backs; `make records-flip CHANGE=<id>` makes an archived change's records present; `make check-fit` reports a development change that edits the source (`integrity-guard`, `project-setup`, `living-specification`, `spec-stewardship`).
+- artefact governance: a scaffolded project lists its architecture artefacts in `artefacts.csv` ([overview](docs/development/architecture-artefacts.md)), has `make generate-models` and `make check-models`, records who read the architecture page (`make page-read READER="<name>"`), and, for product and library projects, runs the checks of `CHECKS` that the registry cites on every pull request (CI job `artefacts`, `make check-artefacts`) (`project-setup`, `assurance-profile`).
 
 ### Changed
 
+- **Breaking for an existing project:** `make check-records` fails a `present` row or `planned` decision whose file is missing, and a page with no current reading once a row is `planned` or `present`; `make check-specs` now fails on use case form ([guide](docs/development/architecture-records.md#3-check-the-records)). To upgrade:
+  - a project without the records layout (any project scaffolded by 4.6.0 or earlier) first follows [Move an existing project](docs/development/architecture-records.md#move-an-existing-project); one that has the layout follows the second list there;
+  - both then [switch on the checks](docs/development/architecture-records.md#switch-on-the-checks): set `CHECKS` and `ADVISORY` to the lists the scaffold re-run prints, and copy the scripts, targets and CI job `artefacts`.
+
+  `make check-setup` does not compare targets, `CHECKS` or the CI workflow, so follow the lists. Until this change is released, a fresh scaffold's `artefacts` job is red.
 - **Breaking for a roadmap:** `make roadmap` and `skillery-roadmap` write one page, `docs/development/roadmap.html`, and the `--format` option is gone. Update both the skills and the generator, and delete `docs/development/roadmap.md`. A branch cut before this that merges `develop` gets a modify/delete conflict on that file: run `git rm docs/development/roadmap.md`, then `git commit`. An EPIC entry may no longer type `branch` (it is derived). A size under `## Appetite` is now read without bold, so a yaml `appetite` beside it becomes "typed twice": remove the yaml one.
 - roadmap: a row and the archive log show the proposal's `# EPIC:` title, and the yaml `summary` only where there is none; `summary` is now optional. Move anything only a shaped EPIC's summary says to its initiative's `notes`.
 - the model moves to `architecture/model/`; `MODEL_DIR=model` keeps it in place.
@@ -46,7 +53,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- `proposal-writing`: a last cite pass, after the reader's revisions, gives every commercial fact its own written-out source, *Next steps* and other free lines included.
 - roadmap lead: a gated EPIC whose spike was ticked at planning and has no hand-over yet is resumed at its first open task instead of holding the live cap with no item.
+- the delivery-lead scripts run on native Windows (Git Bash, CPython): `lead-precheck.py` and `worktree_claim.py` no longer need `fcntl` or `/proc`, and a claim made on Windows records its process's start time, so a reused pid is neither the holder nor alive; `stop-gate.py` names its marker folder for the user's SID and trusts it only when that user owns it; tool output, notes and hook input are read as UTF-8; the precheck and `merge-ready.sh` use a Windows venv or the running interpreter, not the `python3` Store stub; `closeout.py` refuses to remove the worktree it is run from, and it and `census.py` apply the same reused-pid rule (`epic-delivery`, `meaningfy-git-workflow`). Linux and macOS behave as before.
 
 ## [4.6.0] - 2026-12-21
 

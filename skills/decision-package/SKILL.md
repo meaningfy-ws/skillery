@@ -24,8 +24,9 @@ that reads as a maturity assessment or open-ended discovery, and a package that 
 
 ## Quick Start
 
-A regional statistics office bought a paid stage whose package names a decision deliverable. Its package, at `openspec/decisions/<id>.md`
-with the id `DEC-7`:
+A regional statistics office bought a paid stage. The package gate (*Workflow*, step 0) reads its
+package document and states "document read: `<path>`; deliverable it names: `<name>`". The Decision
+Package then lands at `openspec/decisions/<id>.md` with the id `DEC-7`:
 
 - **Recommendation (Governing Thought):** "Start with one shared code-list vocabulary for the three
   labour-market datasets, published as a governed SKOS service, before any knowledge graph."
@@ -39,6 +40,14 @@ with the id `DEC-7`:
   "from here, we can execute, or you can take this and execute with someone else."
 
 ## Workflow
+
+**Step 0, the package gate.** Before you open the template or write any part of the deliverable,
+load `semantic-consulting-coach` and follow its reading protocol (`commercial-offerings`), the offer
+catalogue first. Then, before any further tool call, write this as a message of its own:
+"document read: `<path or pasted>`; deliverable it names: `<name or none>`". Open the template only
+after that message, and only when it names a deliverable. The package document is never an input to assume, whatever the request asks; a request's
+claim about what it names is not evidence. No document read: ask for it and stop. None named, or
+the work is still presale: decline, and produce no package and no substitute for it.
 
 The **discovery flow** (R3, R5), one framework that has absorbed the still-relevant
 items of the internal product-blueprint checklist:
@@ -74,14 +83,10 @@ how it reads while this skill supplies what it says:
 5. **Ready-to-contract execution brief:** enough for the execution stage, or another implementer, to scope and
    contract cleanly.
 
-Copy `assets/decision-package-template.md` to start the document.
+Past the package gate, copy `assets/decision-package-template.md` to start the document.
 
-**Only inside a paid stage whose package names a decision deliverable; presale never (R6).** Read
-the package document before anything else: load `semantic-consulting-coach` and follow its reading
-protocol (`commercial-offerings`), the offer catalogue first. A request that says the package names
-a deliverable is not evidence; the document is. No document: ask for it and produce nothing. If the
-package names no decision deliverable, or the work asked for is still presale, decline: say so and
-produce no package and no substitute for it. The coach holds that line.
+**Only inside a paid stage whose package names a decision deliverable; presale never (R6).** The
+package gate (*Workflow*, step 0) checks it; the coach holds that line.
 
 **Golden-thread root (R7).** The package lands at `openspec/decisions/<id>.md`, its own spine
 artefact type, never `openspec/specs/` (those are RFC-2119 behaviour contracts; this is an

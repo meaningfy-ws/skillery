@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pytest
 
+import stubs
+
 REPO = Path(__file__).resolve().parent.parent
 SCRIPTS = REPO / "skills/meaningfy-git-workflow/scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -22,7 +24,7 @@ from worktree_claim import Claim  # noqa: E402
 
 ENV = {
     "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
-    "GIT_COMMITTER_EMAIL": "t@t", "PATH": "/usr/bin:/bin:/usr/local/bin",
+    "GIT_COMMITTER_EMAIL": "t@t", **stubs.bare_env(PATH=stubs.system_path()),
 }
 HOST = socket.gethostname()
 
@@ -219,7 +221,7 @@ def test_a_locked_worktree_stops_the_run_with_nothing_else_deleted(repo):
 
 def test_a_symlinked_cwd_into_a_target_is_refused(repo, tmp_path):
     link = tmp_path / "link"
-    link.symlink_to(repo / ".worktrees/x")
+    stubs.link_folder(link, repo / ".worktrees/x")
     r = closeout(repo, "x", cwd=link)
     assert r.returncode == 1 and "CWD" in r.stderr
     assert untouched(repo)
@@ -229,7 +231,7 @@ def test_a_worktree_registered_through_a_symlink_is_still_guarded_by_cwd(repo, t
     """The worktree path git records may be the symlinked spelling; cwd is resolved."""
     real = tmp_path / "real"
     real.mkdir()
-    (tmp_path / "alias").symlink_to(real)
+    stubs.link_folder(tmp_path / "alias", real)
     git(repo, "worktree", "add", "-q", "-b", "feature/x-t1-1", str(tmp_path / "alias" / "x--t1-1"), "develop")
     r = closeout(repo, "x", cwd=real / "x--t1-1")
     assert r.returncode == 1 and "CWD" in r.stderr
@@ -238,7 +240,7 @@ def test_a_worktree_registered_through_a_symlink_is_still_guarded_by_cwd(repo, t
 
 def test_a_symlinked_repo_argument_works_and_guards_cwd(repo, tmp_path):
     alias = tmp_path / "repo-alias"
-    alias.symlink_to(repo)
+    stubs.link_folder(alias, repo)
     r = closeout(alias, "x", cwd=repo / ".worktrees/x")
     assert r.returncode == 1 and "CWD" in r.stderr
     assert untouched(repo)

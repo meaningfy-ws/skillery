@@ -59,6 +59,6 @@ for (const [file, skillName, last] of [
 
 test('architecting: its file gates still advance the phase as before', () => {
   const r = load(['skills/architecture/assets/workflows/architecting.workflow.json'])
-  const s = session(r, skill('architecture', 2), write('docs/architecture/index.md', 3))
+  const s = session(r, skill('architecture', 2), write('architecture/modules/architecture/examples/drivers.csv', 3))
   assert.equal(s.phase, 'use-cases')
 })

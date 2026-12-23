@@ -14,6 +14,7 @@ Exit 2 with one stderr line on a usage error. Standard library only.
 """
 
 import argparse
+import os
 import shlex
 import sys
 from pathlib import Path
@@ -28,11 +29,14 @@ _PRECHECK = (
     "b=$(ls -d {cache}/meaningfy-building/*/ 2>/dev/null | sort -V | tail -n 1); "
     "c=$(ls -d {cache}/meaningfy-core/*/ 2>/dev/null | sort -V | tail -n 1); "
     '[ -n "$b" ] && [ -n "$c" ] || exit 1; '
-    'p={repo}/.venv/bin/python; [ -x "$p" ] || p=python3; '
+    'p={repo}/.venv/bin/python; [ -x "$p" ] || {fallback}; '
     'exec "$p" -I "${{b}}skills/epic-delivery/scripts/lead-precheck.py" --repo {repo} '
     '--claim-script "${{c}}skills/meaningfy-git-workflow/scripts/worktree_claim.py" '
     "--max-per-day {per_day} --max-live {live}"
 )
+# On Windows a venv keeps its python in Scripts, and `python3` may be the Store stub, which runs nothing.
+_WINDOWS_FALLBACK = ('p={repo}/.venv/Scripts/python.exe; [ -x "$p" ] || p=python3; '
+                     '"$p" -c "" >/dev/null 2>&1 || p=python')
 
 
 class Usage(argparse.ArgumentParser):
@@ -49,7 +53,9 @@ def positive(text: str) -> int:
 
 
 def precheck(repo: str, per_day: int, live: int, roadmap_cmd: str | None = None) -> str:
-    inner = _PRECHECK.format(cache=_CACHE, repo=shlex.quote(repo), per_day=per_day, live=live)
+    quoted = shlex.quote(repo)
+    fallback = "{ " + _WINDOWS_FALLBACK.format(repo=quoted) + "; }" if os.name == "nt" else "p=python3"
+    inner = _PRECHECK.format(cache=_CACHE, repo=quoted, per_day=per_day, live=live, fallback=fallback)
     if roadmap_cmd:
         inner += f" --roadmap-cmd {shlex.quote(roadmap_cmd)}"
     return f"sh -c {shlex.quote(inner)}"
