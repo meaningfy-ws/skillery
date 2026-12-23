@@ -53,7 +53,7 @@ a root folder.
   Files: `project-setup/assets/templates/ci/{ci,ci-doc-only}.yaml.tmpl`
   Steps: one `make check-style` step in the light job of each.
   Keep: other steps. Done when: the template tests pass.
-- [ ] 2.5 Ask the style in the interview · D-3 · D-4 · DEC-3 · DEC-6 · small 0
+- [x] 2.5 Ask the style in the interview · D-3 · D-4 · DEC-3 · DEC-6 · small 0
   Files: `project-setup/references/interview.md`, `project-setup/SKILL.md`
   Steps: a style group between identity and archetype, citing `development-style`'s data; D-4's
   assurance rule; echo the planned phases; the flag; one Delegates entry.
