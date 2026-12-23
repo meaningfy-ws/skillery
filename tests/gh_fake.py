@@ -15,11 +15,12 @@ test can assert that only reads happened. The fake answers the four calls of `ch
 """
 
 import json
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-_FAKE = '''#!{python}
+import stubs
+
+_FAKE = '''
 import json, os, sys
 
 scenario = json.loads(open(os.environ["GH_FAKE_SCENARIO"]).read())
@@ -47,7 +48,7 @@ if args[:1] == ["api"]:
     if "/commits/" in endpoint:
         sha = endpoint.rsplit("/", 1)[1]
         files = scenario["commits"][sha]
-        print(json.dumps({{"files": [{{"filename": f}} for f in files]}}))
+        print(json.dumps({"files": [{"filename": f} for f in files]}))
         sys.exit(0)
 print("gh: unexpected call " + " ".join(args), file=sys.stderr)
 sys.exit(1)
@@ -62,7 +63,9 @@ class GhFake:
 
     def env(self) -> dict[str, str]:
         """An environment with the fake `gh` alone on PATH."""
-        return {"PATH": str(self.bin_dir), "GH_FAKE_SCENARIO": str(self.scenario), "GH_FAKE_LOG": str(self.log)}
+        return stubs.bare_env(
+            PATH=str(self.bin_dir), GH_FAKE_SCENARIO=str(self.scenario), GH_FAKE_LOG=str(self.log)
+        )
 
     def calls(self) -> list[list[str]]:
         if not self.log.exists():
@@ -73,9 +76,7 @@ class GhFake:
 def install(tmp_path: Path, scenario: dict) -> GhFake:
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
-    gh = bin_dir / "gh"
-    gh.write_text(_FAKE.format(python=sys.executable))
-    gh.chmod(0o755)
+    stubs.install(bin_dir, "gh", _FAKE)
     scenario_file = tmp_path / "gh-scenario.json"
     scenario_file.write_text(json.dumps(scenario))
     return GhFake(bin_dir=bin_dir, log=tmp_path / "gh-calls.log", scenario=scenario_file)

@@ -72,6 +72,20 @@ def test_dependent_components(tmp_path):
     assert answer(arch, name) == pairs
 
 
+def test_dependent_components_stop_at_a_component_that_is_not_present(tmp_path):
+    arch = copy_set(tmp_path)
+    for middle, status, dependent in (("C-3", "draft", "C-4"), ("C-5", "planned", "C-6")):
+        seed(arch, "components.csv", middle, status=status, depends_on="C-1")
+        seed(arch, "components.csv", dependent, depends_on=middle)
+    name = "records-dependent-components.rq"
+    pairs = [("C-1", "C-2")]
+    assert answer(arch, name) == pairs
+    seed(arch, "components.csv", "C-7", depends_on="C-2")
+    seed(arch, "components.csv", "C-8", depends_on="C-7")
+    assert answer(arch, name) == [*pairs, ("C-1", "C-7"), ("C-1", "C-8"), ("C-2", "C-7"), ("C-2", "C-8"),
+                                  ("C-7", "C-8")]
+
+
 def test_superseded_decisions(tmp_path):
     arch = copy_set(tmp_path)
     seed(arch, "decisions.csv", "ADR-0002", file=ADR_FILE, supersedes="ADR-0001")

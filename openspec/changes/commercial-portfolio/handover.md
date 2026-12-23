@@ -1,12 +1,15 @@
-# Hand-over: commercial-portfolio, revised 2026-12-22
+# Hand-over: commercial-portfolio, after the owner verdict
 
 ## Done
 
-- Tasks 1.1 to 3.12 are ticked: stages 1 and 2, 3.1 and 3.2 in PR 593, 3.3 and 3.4 in PR 605, 3.5 in
-  PR 780, 3.6 to 3.12 in PR 861 (the price comes from the package document; D-14 fixed the citation of
-  3.11).
-- Review of PR 861: no Critical finding; one Major and five Minor rejected under the floor, listed on
-  issue 862. Checker: pass.
+Stage 5, PR #901 (merged). Owner verdict 5.5 (D-27): an unsourced recommendation sentence is not a
+commercial fact; the demo is accepted. Tasks 4.1, 4.4, 5.3 and 5.5 are ticked; every build box is ticked.
+The verdict is recorded by PR #902 (merged by the merge command after this note).
+Merged PRs of this EPIC: #593, #605, #780, #861, #889, #901, #902.
+
+## Decided since the PLAN
+
+D-22 to D-27 (`evidence/decisions-log.md`, *Delivery decisions*).
 
 ## Open
 
@@ -14,17 +17,13 @@ none
 
 ## Next
 
-Stage 3 is built. The owner, 2026-12-22 (DEC-16): the actual portfolio is not part of the skills; it
-is configured on each installation, and no real package is awaited.
-
-1. Stage 4, task 4.5 first (the place of the packages comes from the installation, D-12), then 4.1 to
-   4.4 on placeholder packages (D-9). Read first: tasks.md §4, design.md D-9 and D-12.
-2. Held on the owner: once OT-1 to OT-11 of `tasks.md` are done (or `make lint` fails, RISK-10): the
-   archive (`spec-stewardship`), which applies the five spec deltas and closes issue #603.
+Close: write `evidence/acceptance-report.md` on `feature/commercial-portfolio` and open the close PR
+(not merged before the owner answers accept or reject). Held on the owner: OT-1 to OT-11 before the
+archive (RISK-10); D-23 and the citing unit of protocol step 7 (issue #862) stay as recorded.
+Before the archive, `openspec validate commercial-portfolio --strict` warns that one requirement text in
+the `sales-method-ownership` delta is over 500 characters.
 
 ## Prompt
 
-Continue the `commercial-portfolio` EPIC (`openspec/changes/commercial-portfolio`) with stage 4, task
-4.5, on `feature/commercial-portfolio`. Read `tasks.md`, this note and
-`inputs/portfolio-review-2026-12-22.md` first. Run `make lint` and `make bundles` while editing and
-`make validate` before every push. Commits: `type: summary`, Why, What, Trace, no AI attribution.
+On `feature/commercial-portfolio`: act as the team lead for `openspec/changes/commercial-portfolio`.
+Start on sonnet. Read this note and the decisions log; take the close step named under *Next*.

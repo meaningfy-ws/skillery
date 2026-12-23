@@ -10,12 +10,18 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
+import stubs
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "skills" / "epic-delivery" / "scripts" / "lead-automation.py"
 
-PROMPT = ("Act as the roadmap lead for meaningfy-ws/skillery (checkout /work/skillery): "
+ROOT_DIR = "C:/work" if stubs.WINDOWS else "/work"  # an absolute path of the platform
+CHECKOUT = f"{ROOT_DIR}/skillery"
+PROMPT = (f"Act as the roadmap lead for meaningfy-ws/skillery (checkout {CHECKOUT}): "
           "follow skills/epic-delivery/references/roadmap-lead.md; unattended run.")
-BASE = ["--repo-path", "/work/skillery"]
+BASE = ["--repo-path", CHECKOUT]
 
 
 def render(*args):
@@ -55,13 +61,13 @@ def test_the_two_argvs_are_pinned_whole():
 def test_two_repos_get_distinct_names_and_prompts():
     """S-8: one bot serves several repos; each automation names its repo, so none collides."""
     a = commands(render(*BASE, "--github", "acme/alpha").stdout)
-    b = commands(render("--repo-path", "/work/beta", "--github", "acme/beta").stdout)
+    b = commands(render("--repo-path", f"{ROOT_DIR}/beta", "--github", "acme/beta").stdout)
     for first, second in zip(a, b):
         assert option(first, "--name") != option(second, "--name")
         assert option(first, "--prompt") != option(second, "--prompt")
     assert option(a[0], "--name") == "Roadmap lead alpha: merge"
     assert option(a[1], "--name") == "Roadmap lead alpha: tick"
-    assert "acme/alpha" in option(a[0], "--prompt") and "/work/skillery" in option(a[0], "--prompt")
+    assert "acme/alpha" in option(a[0], "--prompt") and CHECKOUT in option(a[0], "--prompt")
 
 
 def test_roadmap_cmd_is_rendered_into_the_precheck_only_when_given():
@@ -96,7 +102,7 @@ def test_the_precheck_resolves_both_plugins_and_passes_the_caps():
     assert "meaningfy-building" in pre and "meaningfy-core" in pre
     assert "skills/epic-delivery/scripts/lead-precheck.py" in pre
     assert "skills/meaningfy-git-workflow/scripts/worktree_claim.py" in pre
-    assert "--repo /work/skillery" in pre
+    assert f"--repo {CHECKOUT}" in pre
     assert "--max-per-day 3" in pre and "--max-live 2" in pre
     assert "--peek" not in pre  # the automation's precheck counts the attempt (D-4 step 6)
 
@@ -105,7 +111,8 @@ def test_a_missing_plugin_skips_the_run():
     """The precheck exits 1 (a skipped run) when either plugin is not installed."""
     merged, _ = commands(render(*BASE).stdout)
     inner = shlex.split(precheck(merged))[2]
-    done = subprocess.run(["sh", "-c", inner], env={"HOME": "/nonexistent", "PATH": "/usr/bin:/bin"})
+    env = stubs.bare_env(HOME="/nonexistent", PATH=stubs.path_with(inherit=False))
+    done = subprocess.run([stubs.SH, "-c", inner], env=env)
     assert done.returncode == 1
 
 
@@ -137,8 +144,8 @@ def _run_precheck(tmp_path: Path, with_venv: bool) -> str:
         (venv / "python").chmod(0o755)
     merged, _ = commands(render("--repo-path", str(repo)).stdout)
     inner = shlex.split(precheck(merged))[2]
-    env = {"HOME": str(home), "PATH": f"{bin_dir}:/usr/bin:/bin"}
-    return subprocess.run(["sh", "-c", inner], env=env, capture_output=True, text=True).stdout.strip()
+    env = stubs.bare_env(HOME=str(home), PATH=stubs.path_with(bin_dir, inherit=False))
+    return subprocess.run([stubs.SH, "-c", inner], env=env, capture_output=True, text=True).stdout.strip()
 
 
 def test_the_precheck_runs_with_the_repos_own_python(tmp_path):
@@ -148,6 +155,26 @@ def test_the_precheck_runs_with_the_repos_own_python(tmp_path):
 
 def test_without_a_venv_the_precheck_falls_back_to_python3(tmp_path):
     assert _run_precheck(tmp_path, with_venv=False) == "system"
+
+
+@pytest.mark.skipif(not stubs.WINDOWS, reason="Windows only: a venv with Scripts/python.exe and the python3 Store stub")
+def test_on_windows_the_precheck_finds_the_scripts_venv_and_passes_over_the_store_stub(tmp_path):
+    home, repo, bin_dir = tmp_path / "home", tmp_path / "repo", tmp_path / "bin"
+    _plugins(home, "")
+    bin_dir.mkdir()
+    (bin_dir / "python3").write_text("#!/bin/sh\necho 'Python was not found' >&2\nexit 49\n")
+    stubs.install(bin_dir, "python", "print('path python')\n")
+    inner = shlex.split(precheck(commands(render("--repo-path", str(repo)).stdout)[0]))[2]
+
+    def run():
+        env = stubs.bare_env(HOME=str(home), PATH=stubs.path_with(bin_dir, inherit=False))
+        return subprocess.run([stubs.SH, "-c", inner], env=env, capture_output=True, text=True).stdout.strip()
+
+    assert run() == "path python"
+    venv = repo / ".venv" / "Scripts"
+    venv.mkdir(parents=True)
+    stubs.install(venv, "python", "print('venv')\n")
+    assert run() == "venv"
 
 
 def test_the_cap_flags_are_carried_into_the_precheck():
