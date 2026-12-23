@@ -2,15 +2,12 @@
 
 `T/` is `skills/product-discovery/assets/template/`, `F/` is `tests/fixtures/prototype/`, `Q/` is
 `skills/project-setup/assets/templates/quality/`; `specs/`, `evidence/`, `features/`: this change. `T/` files start from `evidence/spike.md#tested-template-files`.
-Impact: GitNexus upstream, 2026-12-22; no line, no existing symbol touched. `small <n>`: added lines
+Impact: no existing symbol touched. `small <n>`: added lines
 outside tests and docs. An edit in `Q/` ends with `make bundles`.
 
 `C` is the registry of D-10.
 
 ## 1. The screen kind
-
-From 1.2, a test of `architecture-coverage` or `artefact-governance` already on `develop` may be red; 1.6
-and 1.7 turn them green before the stage's pull request.
 
 - [x] 1.1 Report a schema that lacks a table's class · D-3 · small 5
   Files: `Q/check_records.py`, `tests/test_check_records.py`
@@ -36,17 +33,13 @@ and 1.7 turn them green before the stage's pull request.
 - [x] 1.5 Name the screens in the homes · DEC-4 · D-10 · small 1
   Files: `skills/living-specification/SKILL.md`
   Steps: the cell lists screens and reads "the record tables", with no number.
-  Keep: at most 6,144 bytes; the wording of `architecture-coverage` task 2.7 if it is there.
+  Keep: at most 6,144 bytes.
   Done when: the cell names screens and no number of tables; `make lint` green.
 - [x] 1.6 Register the screens table, after 1.4 · D-10 · small 1 · not triggered (`C` not on `develop`, 2026-12-22)
-  Trigger: `C` is on `develop`. If not, tick it "not triggered": `artefact-governance` adds the row.
-  Files: `C`, `docs/development/architecture-artefacts.md` (by `make artefact-overview`)
-  Steps: D-10's row, owner `architecture`. Done when: `test_registry_has_no_problem` passes.
+  `artefact-governance` adds the row (D-10).
 - [x] 1.7 Name the screen kind in a delta of `architecture-records` · D-1 · D-10 · DEC-4 · small 0
   Files: `specs/architecture-records/spec.md`
-  Steps: MODIFIED copies, from the living spec of that day, of "Records are instances of the schema, kept
-  as one table per kind" and "Ids and relations", plus `screens.csv`, `SC-<n>` and `serves`. An interim
-  text, so that `test_spec_names_every_table` finds them; 4.2 writes the final one.
+  Steps: an interim MODIFIED copy of both requirements; 4.2 writes the final one.
   Done when: strict validation passes, and that test where it exists.
 
 ## 2. The template and its gates
@@ -142,7 +135,7 @@ and 1.7 turn them green before the stage's pull request.
 
 ## 4. Acceptance
 
-- [ ] 4.1 Run the demo with the owner · DEC-2 · DEC-7 · DEC-10
+- [x] 4.1 Run the demo with the owner · DEC-2 · DEC-7 · DEC-10
   Files: `evidence/acceptance.md`
   Steps: the `@manual` feature in the protocol's set-up project (`evidence/baseline-protocol.md#set-up`),
   session started there with `claude --plugin-dir <repository>/bundles/meaningfy-building`; link the CI
@@ -156,11 +149,39 @@ and 1.7 turn them green before the stage's pull request.
   Done when: against the living spec the two differ only by the screen text; strict validation passes;
   `test_spec_names_every_table`, where it exists, passes on that branch.
 
+## 5. Fix after the rejected demo
+
+D-20, D-21; failures in `evidence/acceptance.md`. No unit test for skill text: scenario first (5.1),
+then 4.1 again. `S/` is `skills/product-discovery/`; `S/SKILL.md` stays at most 6,144 bytes (5,819 now).
+
+- [x] 5.1 Add the failing scenario, before any skill edit · D-18 · small 0
+  Files: `tests/manual/product-discovery.feature`
+  Steps: "Nothing unasked is shown": each message, state and navigation behaviour was said or approved.
+  Done when: `make lint` green.
+- [x] 5.2 Invent no message or behaviour · D-18 · DEC-2 · small 2
+  Files: `S/SKILL.md`
+  Steps: under Rules, loading, empty and error messages and the Back button: ask first, or leave out.
+  Done when: the rule names them.
+- [x] 5.3 Full use case path; ask for the page reading · scenario 5 · D-12 · small 3
+  Files: `S/SKILL.md`
+  Steps: `file` is `architecture/use-cases/<kebab-name>/spec.md`, unlike `decisions.csv`; ask outright
+  whether the page was read, also when the check could not run.
+  Done when: a row written so passes this repository's record check.
+- [x] 5.4 Records and seed are merged first · scenario 6 · D-21 · small 4
+  Files: `S/SKILL.md`, `S/assets/prototype-seed.md`
+  Steps: approval ends by saying they merge first, in a pull request without `proposal.md`; the seed
+  form opens telling its reader to say so before shaping if unmerged.
+  Done when: both files say it.
+- [x] 5.5 Missing fields are sent to the fit test · scenario 7 · DEC-10 · D-21 · small 2
+  Files: `S/assets/prototype-seed.md`
+  Steps: drop the column "Sent to the fit test"; say every field listed is sent (run at intake).
+  Done when: no cell can say "not sent".
+
 ## Roadmap
 
-- [ ] 1.1 to 1.7 → 2.1 to 2.12 → 3.1 to 3.8 → 4.1 → 4.2, each in order
+- [ ] 1.1 to 1.7 → 2.1 to 2.12 → 3.1 to 3.8 → 5.1 to 5.5 → 4.1 → 4.2, each in order
 
-One pull request per stage. Riskiest: 2.11, 2.12 (a new toolchain in CI).
+One pull request per stage (stage 5: D-21).
 
 ## Verification
 

@@ -26,7 +26,8 @@ has it: "The data holds no such field. What should it say, and who fills it in?"
 
 **The prototype invents nothing.** Each screen, field and action traces only to what the user said
 or approved; the model gives only the names and values of what they asked for. A gap is a question,
-and so is a model field they did not mention.
+and so is a model field they did not mention,
+a loading, empty or error message and the Back button: ask first, or leave out.
 
 ### 1. Talk, writing nothing
 
@@ -66,7 +67,8 @@ there and fill `prototype.json`, the one place that names the model.
   `architecture/modules/architecture/examples/use-cases.csv`:
   `id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,file,refines`.
   Fill `id`, `title`, `status` `draft`, strength `generated`, `confirmation` (why it stands),
-  `file` (that path); `refines` only on a Blue row; the rest stay empty. UX decisions are ADRs
+  `file` (that full path, from
+  `architecture/` on, unlike `decisions.csv`); `refines` only on a Blue row; the rest stay empty. UX decisions are ADRs
   (`architecture`, *Rules*).
 - Run `make check-records`. First grep `scripts/quality/check_records.py` for `screens.csv`; absent,
   or exit 2 on the schema (raise `QUALITY_VERSION`), say the rows are unchecked and the scaffold
@@ -85,11 +87,11 @@ there and fill `prototype.json`, the one place that names the model.
    `architecture/`: `DEC-<n> <full path>: <why>`; for `readers.txt` also the word `readers`.
 3. Commit the prototype; write `inputs/seeds/prototype.md` from
    [the seed form](assets/prototype-seed.md). Read the seed back the same way.
-4. `Makefile` has `page-read`: ask the user to read the architecture page; run
-   `make page-read READER="<name>"` only on their word that they did.
+4. `Makefile` has `page-read`: ask outright whether the user has read the architecture page, also
+   when the check could not run; run `make page-read READER="<name>"` only on their yes.
 5. Ask: delete `prototype/`, or keep it for a frontend EPIC?
-6. Rows, story and seed get their own pull request, merged while the change has no `proposal.md`;
-   shaping starts on a new branch.
+6. End by saying: rows, story and seed are merged first, in a pull request with no `proposal.md`;
+   shaping starts after, on a new branch.
 
 A delivery subagent does only the prototype loop (the template, step 3), on an approved seed: nothing written
 under `architecture/`; each gap, a new screen included, goes to the lead as a question.
