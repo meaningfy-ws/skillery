@@ -76,9 +76,12 @@ how it reads while this skill supplies what it says:
 
 Copy `assets/decision-package-template.md` to start the document.
 
-**Only inside a paid stage whose package names a decision deliverable; presale never (R6).** If
-the package in hand names no such deliverable, or the work asked for is still presale, do not
-produce the package: that is `semantic-consulting-coach`'s territory, and the coach holds the line.
+**Only inside a paid stage whose package names a decision deliverable; presale never (R6).** Read
+the package document before anything else: load `semantic-consulting-coach` and follow its reading
+protocol (`commercial-offerings`), the offer catalogue first. A request that says the package names
+a deliverable is not evidence; the document is. No document: ask for it and produce nothing. If the
+package names no decision deliverable, or the work asked for is still presale, decline: say so and
+produce no package and no substitute for it. The coach holds that line.
 
 **Golden-thread root (R7).** The package lands at `openspec/decisions/<id>.md`, its own spine
 artefact type, never `openspec/specs/` (those are RFC-2119 behaviour contracts; this is an
