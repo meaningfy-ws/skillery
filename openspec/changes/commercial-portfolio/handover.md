@@ -1,12 +1,15 @@
-# Hand-over: commercial-portfolio, revised 2026-12-22
+# Hand-over: commercial-portfolio, after stage 4
 
 ## Done
 
-- Tasks 1.1 to 3.12 are ticked: stages 1 and 2, 3.1 and 3.2 in PR 593, 3.3 and 3.4 in PR 605, 3.5 in
-  PR 780, 3.6 to 3.12 in PR 861 (the price comes from the package document; D-14 fixed the citation of
-  3.11).
-- Review of PR 861: no Critical finding; one Major and five Minor rejected under the floor, listed on
-  issue 862. Checker: pass.
+- Stage 4, PR #889 (merged by the merge command after this note): task 4.5 and four fix rounds.
+  Tasks 4.1, 4.2 and 4.4 stay open (D-21); the owner rejected the stage 4 result (D-20).
+- Merged PRs of this EPIC: #593, #605, #780, #861, #889.
+- Tasks 1.1 to 3.12 are ticked.
+
+## Decided since the PLAN
+
+D-15 to D-21 (`evidence/decisions-log.md`, *Delivery decisions*).
 
 ## Open
 
@@ -14,17 +17,18 @@ none
 
 ## Next
 
-Stage 3 is built. The owner, 2026-12-22 (DEC-16): the actual portfolio is not part of the skills; it
-is configured on each installation, and no real package is awaited.
+Stage 5, task 5.1: record the failure cases and find why the written rules did not hold
+(`tasks.md`). Then 5.2 to 5.5, one pull request into develop. 5.1 is not started.
 
-1. Stage 4, task 4.5 first (the place of the packages comes from the installation, D-12), then 4.1 to
-   4.4 on placeholder packages (D-9). Read first: tasks.md §4, design.md D-9 and D-12.
-2. Held on the owner: once OT-1 to OT-11 of `tasks.md` are done (or `make lint` fails, RISK-10): the
-   archive (`spec-stewardship`), which applies the five spec deltas and closes issue #603.
+Held on the owner: OT-1 to OT-11 of `tasks.md` before the archive (RISK-10).
+
+The round 4 packages and catalogue in `/tmp/cp-r4-vault` are gone; 5.1 rebuilds them.
 
 ## Prompt
 
-Continue the `commercial-portfolio` EPIC (`openspec/changes/commercial-portfolio`) with stage 4, task
-4.5, on `feature/commercial-portfolio`. Read `tasks.md`, this note and
-`inputs/portfolio-review-2026-12-22.md` first. Run `make lint` and `make bundles` while editing and
-`make validate` before every push. Commits: `type: summary`, Why, What, Trace, no AI attribution.
+On `feature/commercial-portfolio`: act as the team lead and deliver stage 5 of
+`openspec/changes/commercial-portfolio` from task 5.1. Read `tasks.md`, this note,
+`evidence/acceptance.md` and D-20 first; first run
+`git fetch origin && git merge --ff-only origin/develop`. Nothing is archived. Run `make lint` and
+`make bundles` while editing and `make validate` before every push. Commits: `type: summary`, Why,
+What, Trace, no AI attribution.

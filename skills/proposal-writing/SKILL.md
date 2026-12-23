@@ -41,10 +41,14 @@ boundary and the package document's price.
    is still presale; do **not** write a paid proposal yet (load `semantic-consulting-coach` for
    the boundary discipline). Capture the problem, the deciding persona, the measurable outcome and
    the constraints. State the success and failure criteria from the *Review profile* below,
-   adapted to this offer; draft at once and hand the criteria over with the draft.
-2. **Read the package.** Load `semantic-consulting-coach` and follow its reading protocol to find
-   the package that fits in the package document (pasted or a path). If no document is in hand,
-   name that and ask for it; never write from memory.
+   adapted to this offer; once step 2 has the package document, draft at once and hand the criteria
+   over with the draft.
+2. **Read the package.** Load `semantic-consulting-coach` and follow all seven steps of its reading
+   protocol (`commercial-offerings`), not only finding the package. Read the offer catalogue before
+   you ask where a document lives: the note `offer_catalogue` names in `sales-config.yaml`, in the
+   user's vault (`MEANINGFY_VAULT`), then the document at the place its row gives. Only when that
+   gives no document, and none is pasted or named, ask where the offerings live, or for the document
+   itself, and write no draft, not even one with gaps.
 3. **Frame its offer.** State what the package delivers, from its own fields (deliverable,
    duration, price and basis, what is out). Frame it answer-first as the offer that makes
    committing safe, not as open-ended discovery. If the package names a decision deliverable,
@@ -61,6 +65,12 @@ boundary and the package document's price.
    [`assets/sow-template.md`](assets/sow-template.md). Write the proposal in the executive
    voice (`executive-communication`);
    write the SoW as the contractual companion that pins scope, deliverables, price, and exclusions.
+   In both, every stage, duration, price, term and perk names its source (*Citing* in
+   `commercial-offerings`), one for each block, header line or clause that states one. A draft with
+   a field missing, such as the terms, still cites every fact it does use. A condition,
+   exclusion, assumption or input we add is marked "proposed, to confirm" and gets no source.
+   "General rule" is only what `engagement-lifecycle` says, in its words, nothing added. State no
+   figure or date the document does not state, not even a computed total.
 6. **Have it read.** Before hand-over, read `references/adversarial-reader.md` of `guardrails`:
    it holds the brief you start the adversarial reader with, against the review profile below.
 
