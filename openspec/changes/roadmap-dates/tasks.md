@@ -81,7 +81,7 @@ Impact by grep (GitNexus holds no function of this package): `view` ← `render`
   raising, and one check that no module of the package calls `now` or `today`. In `P`, the three assertions
   on `roadmap.PAGE` go. The one drift error names every stale page, so the tests pass before and after 2.6.
   Keep: every other assertion; the code.
-- [ ] 2.6 Stop writing the Markdown page · D-7 · D-8 · D-9 · DEC-9 · small 0
+- [x] 2.6 Stop writing the Markdown page · D-7 · D-8 · D-9 · DEC-9 · small 0
   Files: `D` (`FORMATS`, `PAGE`), `TC`, `docs/development/README.md` (both rows become one); `git rm
   docs/development/roadmap.md`
   Steps: a default run writes the HTML page and no `roadmap.md`; `TC`'s Markdown cases go.

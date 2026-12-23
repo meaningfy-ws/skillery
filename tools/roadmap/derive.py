@@ -412,7 +412,6 @@ def starts_after_errors(repo: Path, doc, found: Changes) -> list[str]:
     return errors
 
 
-PAGE = "docs/development/roadmap.md"
 HTML_PAGE = "docs/development/roadmap.html"
 
 
@@ -706,11 +705,11 @@ def drift_errors(repo: Path) -> list[str]:
     return [f"{', '.join(stale)}: stale — fix: run make roadmap"] if stale else []
 
 
-FORMATS = {"md": PAGE, "html": HTML_PAGE}
+FORMATS = {"html": HTML_PAGE}
 
 
 def _pages(repo: Path, doc, base: str = DEFAULT_BASE, formats=tuple(FORMATS)) -> list[tuple[str, str]]:
-    """The generated pages of the roadmap with their expected text, markdown first.
+    """The generated pages of the roadmap with their expected text.
 
     `base` prefixes every link into the repo; the default fits the committed pages.
     """

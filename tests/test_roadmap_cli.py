@@ -26,10 +26,11 @@ def _source(tmp_path):
     return tmp_path
 
 
-def test_default_writes_both_pages_of_the_given_repo(tmp_path):
+def test_default_writes_the_html_page_of_the_given_repo_and_no_other(tmp_path):
     repo = _source(tmp_path)
     assert cli.run(["--repo", str(repo)]) == 0
-    assert (repo / roadmap.PAGE).is_file() and (repo / roadmap.HTML_PAGE).is_file()
+    assert (repo / roadmap.HTML_PAGE).is_file()
+    assert not (repo / "docs/development/roadmap.md").exists()
 
 
 def test_the_repo_defaults_to_the_current_directory(tmp_path, monkeypatch):
@@ -37,12 +38,6 @@ def test_the_repo_defaults_to_the_current_directory(tmp_path, monkeypatch):
     monkeypatch.chdir(repo)
     assert cli.run([]) == 0
     assert (repo / roadmap.HTML_PAGE).is_file()
-
-
-def test_format_html_writes_only_the_html_page(tmp_path):
-    repo = _source(tmp_path)
-    assert cli.run(["--repo", str(repo), "--format", "html"]) == 0
-    assert (repo / roadmap.HTML_PAGE).is_file() and not (repo / roadmap.PAGE).exists()
 
 
 def test_out_writes_one_file_and_nothing_else(tmp_path):
@@ -69,8 +64,8 @@ def test_links_are_rebased_to_the_folder_of_the_output(tmp_path):
 
 def test_the_default_location_keeps_the_links_of_the_committed_page(tmp_path):
     repo = _source(tmp_path)
-    cli.run(["--repo", str(repo), "--format", "md"])
-    assert "](../../openspec/changes/alpha/proposal.md)" in (repo / roadmap.PAGE).read_text(encoding="utf-8")
+    cli.run(["--repo", str(repo)])
+    assert 'href="../../openspec/changes/alpha/proposal.md"' in (repo / roadmap.HTML_PAGE).read_text(encoding="utf-8")
 
 
 def test_base_url_makes_the_links_absolute(tmp_path):
@@ -85,9 +80,9 @@ def test_base_url_makes_the_links_absolute(tmp_path):
 
 def test_a_base_url_without_a_slash_gets_one(tmp_path):
     repo = _source(tmp_path / "repo")
-    out = tmp_path / "roadmap.md"
-    cli.run(["--repo", str(repo), "--format", "md", "--out", str(out), "--base-url", "https://x.test/blob/main"])
-    assert "](https://x.test/blob/main/openspec/changes/alpha/proposal.md)" in out.read_text(encoding="utf-8")
+    out = tmp_path / "roadmap.html"
+    cli.run(["--repo", str(repo), "--format", "html", "--out", str(out), "--base-url", "https://x.test/blob/main"])
+    assert 'href="https://x.test/blob/main/openspec/changes/alpha/proposal.md"' in out.read_text(encoding="utf-8")
 
 
 def test_an_output_outside_the_repo_still_links_to_it(tmp_path):
