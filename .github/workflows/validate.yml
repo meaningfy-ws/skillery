@@ -33,7 +33,7 @@ jobs:
       - run: python -m pytest tests/ -q -n auto
       # the strict docs build the release runs: a broken link or anchor fails before it, not after
       - run: pip install -r requirements-docs.txt
-      - run: mkdocs build --quiet
+      - run: mkdocs build  # never --quiet: strict then counts no warnings
         env:
           NO_MKDOCS_2_WARNING: "1"  # Material's banner about MkDocs 2
       - uses: actions/setup-node@v4

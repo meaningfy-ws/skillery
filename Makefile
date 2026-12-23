@@ -10,7 +10,10 @@ validate: lint test mods build-docs
 # build-docs = the documentation site in .gates/site/; strict, so a broken link or anchor fails (mkdocs.yml).
 # `mkdocs serve` previews it. Publishing is the release workflow's (docs/development/releasing.md).
 build-docs:
-	. .venv/bin/activate && NO_MKDOCS_2_WARNING=1 mkdocs build --quiet
+	@mkdir -p .gates
+	@# never --quiet: in MkDocs 1.x it hides the warnings before strict counts them, so nothing fails
+	. .venv/bin/activate && NO_MKDOCS_2_WARNING=1 mkdocs build > .gates/build-docs.log 2>&1 \
+		|| { cat .gates/build-docs.log; exit 1; }
 
 # validate-quiet = validate through the quiet gate: the full log goes to .gates/validate.log,
 # the terminal gets the verdict only.

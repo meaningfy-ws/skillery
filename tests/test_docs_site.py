@@ -1,11 +1,47 @@
-"""The docs site: links that leave docs/ and the choice of `latest`."""
+"""The docs site: the strict build, links that leave docs/ and the choice of `latest`."""
+
+import shutil
+import subprocess
+from importlib.util import find_spec
+from pathlib import Path
 
 import pytest
 
 from tools.docs_site import hook, publish
 
+ROOT = Path(__file__).resolve().parent.parent
+
 BLOB = "https://github.com/o/r/blob/abc"
 TREE = "https://github.com/o/r/tree/abc"
+
+
+@pytest.mark.skipif(not (find_spec("mkdocs") and (ROOT / ".venv").exists()),
+                    reason="needs the docs toolchain in .venv (make install)")
+@pytest.mark.parametrize(("page", "passes"), [
+    ("[ok](other.md)", True),
+    ("[broken](missing.md)", False),
+    ("[broken](other.md#no-such-anchor)", False),
+])
+def test_make_build_docs_fails_on_a_broken_link(tmp_path, page, passes):
+    """The real target on a small site: a quiet flag once made strict pass everything."""
+    for name in ("Makefile", "mkdocs.yml", "tools/docs_site/hook.py"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / name, tmp_path / name)
+    (tmp_path / ".venv").symlink_to((ROOT / ".venv").resolve())
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "README.md").write_text("# Home\n")
+    (tmp_path / "docs/other.md").write_text("# Other\n")
+    (tmp_path / "docs/page.md").write_text(f"# Page\n\n{page}\n")
+    build = subprocess.run(["make", "build-docs"], cwd=tmp_path, capture_output=True, text=True)
+    assert (build.returncode == 0) is passes, build.stdout + build.stderr
+
+
+@pytest.mark.parametrize("name", [".github/workflows/validate.yml", ".github/workflows/releases.yml",
+                                  "tools/docs_site/publish.py"])
+def test_no_docs_build_is_quietened(name):
+    builds = [line.split("#")[0] for line in (ROOT / name).read_text().splitlines()
+              if "mkdocs build" in line or '"mike"' in line]
+    assert not [line for line in builds if "--quiet" in line or " -q" in line]
 
 
 @pytest.fixture
