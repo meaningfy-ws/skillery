@@ -18,15 +18,15 @@
 
 ## Delivery decisions
 
-- D-9 (stage 1) · the answers each case gets when the interview asks are fixed in `evidence/cases.md` before the baseline; the baseline is one turn per case · B's prompt says only what F-3 records, so without a fixed answer it could resolve to `engineered` · undo: drop the answers table
-- D-10 (stage 1) · one builder per task, no bundle of the small tasks · rule P-0011 · undo: none needed
-- D-11 (stage 1) · `origin/develop` merged into the branch, not rebased · the incoming change is large and the branch is already pushed · undo: rebase before the stage merge
-- D-12 (stage 1) · the task gate is the edited test file plus `make lint`; the full gates are `make validate` and `make validate-spine` · `AGENTS.md` names no *Checks* block · undo: name them there
-- D-13 (stage 1) · merge under `local-gates` with `gh pr merge --admin`, without waiting for CI · rule P-0009, which overrides "merge only on green CI" (#415) · undo: revert the merge commit
-- D-14 (stage 1) · task 1.5 also adds the skill's row in `skill-orchestration` and its entry in use case UC-W18; the six facets sit in the skill's frontmatter, so `facets.yaml` is unchanged · `make lint` requires both and the PLAN named neither · undo: revert the two lines
-- D-15 (stage 1) · the review ran on `sonnet`, not the inventory's `opus` · the navigator refuses a subagent above the lead's model · undo: none needed
-- D-16 (stage 1) · the design warning on the `workflow prototype` phase is re-labelled Critical and fixed: the skill applies the phase only to a process to automate · followed literally, every `prototype-first` and `low-code` project stops before its gate, which defeats the success measure and the demo · undo: revert the fix commit
-- D-17 (stage 1) · the other review warnings stay below the floor, listed here and not in a follow-up issue · the owner's rule against unrequested follow-up issues · undo: open the issue from these lines:
+- 2026-12-23 · D-9 · stage 1: the answers each case gets when the interview asks are fixed in `evidence/cases.md` before the baseline; the baseline is one turn per case · B's prompt says only what F-3 records, so without a fixed answer it could resolve to `engineered` · undo: drop the answers table
+- 2026-12-23 · D-10 · stage 1: one builder per task, no bundle of the small tasks · rule P-0011 · undo: none needed
+- 2026-12-23 · D-11 · stage 1: `origin/develop` merged into the branch, not rebased · the incoming change is large and the branch is already pushed · undo: rebase before the stage merge
+- 2026-12-23 · D-12 · stage 1: the task gate is the edited test file plus `make lint`; the full gates are `make validate` and `make validate-spine` · `AGENTS.md` names no *Checks* block · undo: name them there
+- 2026-12-23 · D-13 · stage 1: merge under `local-gates` with `gh pr merge --admin`, without waiting for CI · rule P-0009, which overrides "merge only on green CI" (#415) · undo: revert the merge commit
+- 2026-12-23 · D-14 · stage 1: task 1.5 also adds the skill's row in `skill-orchestration` and its entry in use case UC-W18; the six facets sit in the skill's frontmatter, so `facets.yaml` is unchanged · `make lint` requires both and the PLAN named neither · undo: revert the two lines
+- 2026-12-23 · D-15 · stage 1: the review ran on `sonnet`, not the inventory's `opus` · the navigator refuses a subagent above the lead's model · undo: none needed
+- 2026-12-23 · D-16 · stage 1: the design warning on the `workflow prototype` phase is re-labelled Critical and fixed: the skill applies the phase only to a process to automate · followed literally, every `prototype-first` and `low-code` project stops before its gate, which defeats the success measure and the demo · undo: revert the fix commit
+- 2026-12-23 · D-17 · stage 1: the other review warnings stay below the floor, listed here and not in a follow-up issue · the owner's rule against unrequested follow-up issues · undo: open the issue from these lines:
   - case B's prompt says "low-code", so it proves the record of that style, not its inference; `trial.md` (3.5) says so
   - `tests/features/development-styles.feature` cites tests that tasks 2.1 and 2.2 do not name, `test_critical_light_style_refused` among them
   - `SKILL.md` says `project-setup` asks and writes the record, true from stage 2
