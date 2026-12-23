@@ -33,7 +33,7 @@ Keep the server names `odoo` and `google-workspace`: the agent's tool rules name
 
 ## Start
 
-1. Install the bundle: [`setup-claude.md`](setup-claude.md), Step 3.
+1. Install the bundle: [`setup.md`](setup.md), Step 2.
 2. Write `sales-config.yaml` and your offer catalogue from the examples.
 3. Run one close day by hand, read-only first: in Claude Code, `claude --agent meaningfy-sales:sales-agent`
    and say "close day"; check that the run note opens with the decisions it needs from you.

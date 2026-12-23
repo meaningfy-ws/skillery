@@ -2,7 +2,7 @@
 
 **Audience: skillery contributors** — checking or recording an external dependency before
 referencing it from a skill or bundle. Not install documentation: an installer following
-[`setup-claude.md`](../environment/setup-claude.md) already gets the correct command; come here to double-check
+[`setup.md`](../environment/setup.md) already gets the correct command; come here to double-check
 what a dependency is, or to add a new dependency's row.
 
 First-party artifacts (`skills/`, `agents/`, every bundle) ship from this repository, so they are
@@ -53,6 +53,19 @@ hundred-million-offers to …") loads that skill alone, and its advice is not ch
 rules. Ask which skill to use first. A hook that closes this gap is a planned follow-up.
 
 > **gitnexus** and **context7** are MCP servers, not skill-packs; see the *MCP servers* table below.
+
+## Adopted skill-authoring methods
+
+The skill-development method ([`README.md`](README.md)) cites these instead of restating them.
+Contributors read them; catalogue users need none of them.
+
+| Method | What skillery adopts from it | Source / version read |
+|--------|------------------------------|-----------------------|
+| `writing-skills` (inside `superpowers`) | writing and testing one skill: baseline runs, RED → GREEN → REFACTOR, matching the form to the failure | [obra/superpowers `skills/writing-skills`](https://github.com/obra/superpowers/tree/main/skills/writing-skills), tested version 7.0.0 |
+| `skill-creator` | behavioural and trigger evals on Claude Code, used as is | Claude marketplace `claude-plugins-official`, read 2026-10-26 |
+| Agent Skills specification and guides | frontmatter format, body budget, description and evaluation method | [agentskills.io/specification](https://agentskills.io/specification), read 2026-10-26 |
+| Claude Code skill and eval docs | must-hold rules become hooks; `claude plugin eval` (the on-demand workflow `.github/workflows/plugin-eval.yml`) | [code.claude.com/docs/en/skills](https://code.claude.com/docs/en/skills), [plugin-evals](https://code.claude.com/docs/en/plugin-evals), read 2026-10-26 |
+| OWASP Agentic Skills Top 10 | third-party content rules (AST01, AST02, AST03, AST05, AST07, AST10) | [owasp.org/www-project-agentic-skills-top-10](https://owasp.org/www-project-agentic-skills-top-10/), v1.0 (public review) |
 
 ## MCP servers
 

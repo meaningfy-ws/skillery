@@ -77,9 +77,7 @@ bundle* such as `vault-assistant` is a different thing: a bundle for one persona
 Runs on **Claude Code**.
 
 **Start here:** [`docs/environment/setup.md`](docs/environment/setup.md). It's the canonical
-entry point — what to install and why — and links you into the literal,
-copy-paste step-by-step (bundles, mandatory deps, root binding, spine commands, an MCP server if you
-want one, and a verify step) from there. You shouldn't need to go looking for any other doc to get
+one install page: install, verify, what each bundle needs, update, uninstall and conflicts. You shouldn't need to go looking for any other doc to get
 installed.
 
 **Always install from the `releases` branch** — it holds only released skills and agents and moves
@@ -170,19 +168,7 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases` (from the release af
 
 ## Uninstall & conflicts
 
-Skillery is additive — it rarely *conflicts*, but it can **overlap** with plugins you already have.
-
-**Check what you have:** open the `/plugin` menu (or inspect `enabledPlugins` in
-`~/.claude/settings.json`). The overlaps below are **Claude-plugin** overlaps (`feature-dev`,
-`code-review` are `@claude-plugins-official`).
-
-| Situation | What it is | What to do |
-|---|---|---|
-| Upgrading from ≤ 2.11 | 3.0.0 changed the install layout (agents only in `meaningfy-building`; per-bundle plugin roots) | **Follow the action list** in the [CHANGELOG migration note](CHANGELOG.md#300---2026-10-26). |
-| `feature-dev@claude-plugins-official` | official agents (code-architect/explorer/reviewer) overlapping `epic-planner`/`implementer`/`code-reviewer` | **Redundant, not breaking.** Optionally disable `feature-dev` to avoid two voices on the same task. |
-| `code-review@claude-plugins-official` | a read-only review *runner* | **Keep** — complementary: it *runs*, `meaningfy-code-review` is the *checklist*. |
-| `commit-commands@claude-plugins-official` | commit/push/PR mechanics | **Keep** — `meaningfy-git-workflow` delegates to it. |
-| No `stream-coding` / `ponytail` | mandatory external disciplines | **Install them** (see [`setup.md` §2](docs/environment/setup.md#2-external-dependencies)). |
+See [`setup.md` → Uninstall and conflicts](docs/environment/setup.md#5-uninstall-and-conflicts).
 
 ## Documentation
 
